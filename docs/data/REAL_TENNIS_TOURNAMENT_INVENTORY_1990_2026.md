@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 81 HOTOVO, 14 ROZPRACOVÁNO, 2458 NEZAHÁJENO; zbývá 2472 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 82 HOTOVO, 14 ROZPRACOVÁNO, 2457 NEZAHÁJENO; zbývá 2471 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -23,6 +23,8 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 - Stav profilů: hlavní registr na commitu `45e981b38ce73df35050ecd2819838b04bd7e817`, blob `32cdb465fa999f45ec92040f1872322ae316aa20`. Všechny jeho řádky byly jednoznačně přiřazeny k inventuře; Marseille = lyon, Lyon 2024 = lyon_old, Montreal = canadian_open, Antwerp = brussels; Adelaide 1990 = brisbane a Wellington 1990 = wellington_1992. Žádný řádek profilu nezůstal bez klíče.
 - Grand Slamy: čtyři série pro každý zdrojový rok; [oficiální potvrzení zrušení Wimbledonu 2020](https://www.usopen.org/en_US/news/articles/2020-04-01/2020_wimbledon_canceled_due_to_covid19_pandemic_atp_and_wta_suspension_extends_to_july.html). Roční ATP archive uveden níže; detailní Grand Slam ověřování zůstává ve frontě.
 - 2026: všech 56 ATP edic je převzato z předběžného publikovaného kalendářního snapshotu, ne potvrzeno jako dokončené výsledky. [Next Gen Finals 9.–13. 12. 2026](https://www.nextgenatpfinals.com/en/event/overview) jsou k datu inventury budoucí. [Oficiální přehled 2026](https://www.atptour.com/en/news/what-is-the-2026-atp-tour-calendar) uvádí také nepojmenovaný ATP250 slot 8.–14. 11. (TBD); identita ani uskutečnění nejsou doloženy a tento slot **není započítán**. Zůstává úkolem závěrečné inventury 2026, bez umělého ID. Přímé otevření aktuálního ATP archive 2026 vracelo 403; indexovaný záznam a oficiální Next Gen stránka byly dostupné. Po skončení sezony revidovat jmenovatel a finální kalendář.
+
+**Aktualizace pokrytí:** Madrid 2025 dokončen v registru na commitu `c3fd6f3b5962aab88c302bbb0b9d423063d101f2`; původní inventurní snapshot provenience výše zachován.
 
 ## Historické pokrytí po sezonách (bez budoucích edic)
 
@@ -63,9 +65,9 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
 | 2023 | 62 | 4 | 66 | 0 | 0 | 66 | 66 | 0 |
 | 2024 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
-| 2025 | 57 | 4 | 61 | 19 | 8 | 34 | 42 | 0 |
+| 2025 | 57 | 4 | 61 | 20 | 8 | 33 | 41 | 0 |
 | 2026 | 55 | 4 | 59 | 0 | 0 | 59 | 59 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **81** | **14** | **2458** | **2472** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **82** | **14** | **2457** | **2471** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2803,7 +2805,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `monte_carlo` | [Monte-Carlo](REAL_TENNIS_TOURNAMENT_REGISTER.md#monte-carlo-2025) | — | Masters 1000 | 2025-04-06 – 2025-04-13 | HOTOVO |
 | `barcelona` | [Barcelona](REAL_TENNIS_TOURNAMENT_REGISTER.md#barcelona-2025) | — | ATP 500 | 2025-04-14 – 2025-04-20 | HOTOVO |
 | `munich` | [Munich](REAL_TENNIS_TOURNAMENT_REGISTER.md#munich-2025) | — | ATP 500 | 2025-04-14 – 2025-04-20 | HOTOVO |
-| `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2025-04-23 – 2025-05-04 | NEZAHÁJENO |
+| `madrid` | [Madrid](REAL_TENNIS_TOURNAMENT_REGISTER.md#madrid-2025) | Madrid | Masters 1000 | 2025-04-23 – 2025-05-04 | HOTOVO |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2025-05-07 – 2025-05-18 | NEZAHÁJENO |
 | `geneva` | Geneva Open [alias] | — | ATP 250 | 2025-05-18 – 2025-05-24 | NEZAHÁJENO |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2025-05-18 – 2025-05-24 | NEZAHÁJENO |

@@ -1,6 +1,6 @@
 # Historický registr tenisových turnajů — mužská dvouhra
 
-**Stav k 2026-11-28: 103 ročníků: nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
+**Stav k 2026-11-28: 104 ročníků: nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
 
 ## Rozhodnutí vlastníka — 2026-11-27: plán je referencí
 
@@ -137,10 +137,11 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 2025 | ['s-Hertogenbosch](#s-hertogenbosch-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Halle](#halle-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Queen's](#queens-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
+| 2025 | [Mallorca](#mallorca-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 
 `*` H: doložena okna kol; přesné původní počty zápasů jednotlivých dnů u vícedenních kol se nedokládají odhadem. Z: dobové zdroje jsou dohledatelné, některé pouze indexovaným textem; chybějí nezávisle získané PDF bajty/otisky. Obojí je transparentně zaznamenáno. U 2025 E*: datum uzávěrek odvozeno z dobového předpisu, hodina losu Q neověřena, ale Main los doložen; ATP rankingový předpis 2025 byl následně úspěšně zkontrolován i vizuálně na tištěné str. 264. AO 2024 H*: oficiální říjnový program textově dostupný, obrazové vykreslení selhalo; potvrzen dobovým programem pořadatele a předturnajovým přehledem. R*: dobový Grand Slam předpis v textovém zrcadle a ATP oznámení bodů; přímé PDF rulebooků nebylo dostupné.
 
-**Součet registru:** 103 zpracovaných ročníků; 88 hotových v nominálním rozsahu; 15 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
+**Součet registru:** 104 zpracovaných ročníků; 89 hotových v nominálním rozsahu; 15 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
 
 ### Fronta dalších ročníků (pracovní pořadí, nikoli převzaté důkazy)
 
@@ -250,6 +251,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 101 | 's-Hertogenbosch 2025 | HOTOVO (nominální rozsah) |
 | 102 | Halle 2025 | HOTOVO (nominální rozsah) |
 | 103 | Queen's 2025 | HOTOVO (nominální rozsah) |
+| 104 | Mallorca 2025 | HOTOVO (nominální rozsah) |
 | 71 | Audit existujících edic 2024 | PROBÍHÁ (bez dalších soutěží mimo rozsah) |
 
 Po prvním bloku Grand Slamů 2024–2025 zpracovávat ostatní turnaje ATP 2024 a 2025 chronologicky podle dobového kalendáře, následně další ročníky postupně. Startovní inventura: `buuk` commit `29784d51d01d9d747705be8abae30f0c82706c1e`, soubor `config/reference_packages/atp_tour_1990_2026/calendar_dates_v1.json` obsahuje 62 datovaných záznamů roku 2024, prvně Brisbane, Hong Kong, Adelaide, Auckland. Jde o pracovní seznam, ne potvrzený celkový počet historických akcí; ověřovat identitu jednotlivých položek; dle rozhodnutí vlastníka z 28.11. týmové a obdobné soutěže mimo rozsah nedoplňovat. Neoznačovat celý rok hotový pouze podle těchto 62 položek. Záznamy nikdy nevyplňovat pouze z podobného ročníku. Přesný postup u každého ročníku: (1) identita a dobový detail sheet; (2) plán fází a kol; (3) nominální struktura Main/Q a entry; (4) dobový rulebook, body a odměny; (5) porovnání nezávislého dokladu/losu, aritmetické kontroly, záznam rozporů; (6) aktualizace tabulky pokrytí. Při blokujícím neověřeném povinném údaji jej označit, necertifikovat profil a nejdříve řešit jeho doložení. Po opakované a zdokumentované neúspěšné rešerši lze konkrétní mezeru odložit do otevřeného seznamu a pokračovat dalším ročníkem; nedochází k povýšení stavu a položka se znovu kontroluje při získání lepšího zdroje.
@@ -11203,7 +11205,95 @@ Main 1882255 EUR + Q 85560 EUR = 1967815 EUR nominálních singlových odměn. M
 
 Otevřené doplňky H*/E*/P*/Z*: původní Main/Q ATP losy, původní Q finanční originál, signed acceptance/DS, přesné rank dates/uzávěrky/hodiny losů, úplné předturnajové a denní OOP, individuální SE/A+/LL ledger a míče. Další Mallorca 2025.
 
+## Mallorca 2025
+
+**Stav: HOTOVO (nominální rozsah 9/9; H/E/Z s omezeními).** Rešerše 2026-11-28. Originální konečný Main (FTIB), dva originální Q exporty (FTIB a RFET) str.1 vizuálně ověřeny. Obě finanční tabulky primární; Main také nezávislý dobový ATP Day1. Plánované překrytí Q2 a R32 a rozložení raných kol potvrzeny předdenními pořadatelskými programy. Dva chybné datové titulky v pořadatelských článcích odděleny od skutečných dat.
+
+### 1. Identita
+
+Mallorca Championships presented by ecotrans Group, ATP250 ID8994, pátý ročník, Mallorca Country Club, Santa Ponça (Calvià), Španělsko, venkovní přírodní tráva, EUR, Europe/Madrid CEST UTC+2. ATP supervisor Roland Herfel z obou originálů. Nezaměňovat s historickým antukovým turnajem ani současným sponzorským názvem. Model míčů, referee, ředitel a originální DS zde neověřeny.
+
+### 2. Termíny a přihlášky
+
+| Pole | Hodnota |
+|---|---|
+| Main původní rank date/cutoff | 26.5.2025 / 61 dle TennisTeen a LiveTennis, 18 původních DA |
+| Q list date / původní cutoff | 2.6.2025 / 106 dle LiveTennis (datum listiny, ne samostatně ověřené rank date) |
+| Standardní Main/Q deadline | 26.5./2.6. 12:00 EDT = 18:00 CEST, odvozeno z normy a pondělního týdne, ne skutečný log |
+| Q los | před 21.6., přesná hodina neověřena |
+| Main los | před startem 22.6., přesné datum/hodina neověřeny |
+| Q | 21.–22.6. |
+| Main | 22.–28.6. |
+| F | 28.6. NB15:00 CEST, ATP Day1 |
+| Konečný last DA Main | Rinderknech75 (originál) |
+| Konečný last DA Q | Gueymard Wayenburg263 (oba originály) |
+
+Osm kalendářních dnů, Q2 a Main začínají souběžně 22.6. Květnové pořadatelské oznámení a městský kalendář potvrzují 21.–28.6.; ATP kalendář a losy uvádějí Main okno 22.–28.6. Datový titulek pořadatelského Q1 reportu 22.6. je opožděný vůči sobotě 21.6., kterou potvrzují výsledky a nedělní program v témže článku. LiveTennis hlavička 23.6. je pondělní referenční týden, nikoli skutečný nedělní začátek Main; výslovně uvádí Sunday start. Release Q 23.6.19:37:08 a 25.6.15:58:12, Main 28.6.17:22:34 jsou časy výsledkových exportů, nikoli losování; timezone hlavičky nedoloženo. Původní signed acceptance/DS nezískány.
+
+### 3. Nominální harmonogram
+
+| Kolo | Místní okno | Uzly |
+|---|---|---:|
+| Q1 | 21.6. | 8 |
+| Q2 | 22.6. | 4 |
+| R32 | 22.–24.6. | 12 |
+| R16 | 24.–25.6. | 8 |
+| QF | 26.6. | 4 |
+| SF | 27.6. | 2 |
+| F | 28.6. | 1 |
+
+Předdenní program neděle: 4 Q2 a 2 R32, Main Altmaier/Fognini a Djere/Bu. Pořadatelský report 22.6. vypisuje pondělí (chybně nadpis „Monday, 24 June“; pondělí bylo 23.6.) se 7 R32. Report 23.6. uvádí úterní program 24.6. se 3 R32 + 4 R16. Celkem R32 2+7+3, R16 4+4 (druhý den potvrzen výsledkovým archivem); předdenní program nelze vydávat za úplný původní předturnajový plán. Čtvrtfinále ve čtvrtek, SF v pátek, F v sobotu potvrzují pořadatelské reporty a ATP Day1. Main27+Q12=39 nominálních zápasů, čtyři BYE nejsou zápasy. Q1/Q2 sekundární StatPick mylně pojmenovává Q R2/R3, reálná geometrie podle originálů je dvě kola. Přesné původní hodiny všech kol, kompletní OOP před startem a celý Q1 OOP nezískány.
+
+### 4. Struktura a kvóty
+
+| Parametr | Main | Q |
+|---|---:|---:|
+| Hráči / pozice | 28 / 32 | 16 / 16 |
+| DA při všech rezervách | 18 | 14 |
+| SE rezerva | 2 | 0 |
+| LE rezerva | 1 | 0 |
+| WC | 3 | 2 |
+| Řádné Q postupy | 4 | 4 |
+| Nominální seedy | 8 | 8 |
+| BYE | 4 | 0 |
+| Formát | BO3 | BO3 |
+| Uzly | 27 | 12 |
+
+Nominální kvóty přímo potvrzuje dobový TennisUpToDate 30.5. (18 jmen, 3 WC, 2 SE, 1 LE, 4 Q), DartsRankings u stažených rezerv výslovně 2 SE a 1 LE; shoda s ATP Competition 20.5.2025 §7.08 B/E. Přepisy mohou sdílet původ. TennisTeen hlavička SE0/LE0 s 18 DA dává jen 25 míst, není důkazem nulových nominálních rezerv. LiveTennis agregované pole „3/6“ SE nelze interpretovat jako šest samostatných rezerv. Konečný Main originál: 21 DA + 3 WC (Engel/Fognini/Hijikata) + 4 Q (Tomic/Quinn/Holt/Basavareddy), bez označených SE/LE/LL; 8 seedů a čtyři BYE pro top4. Q originály 14 neoznačených vstupů + 2 WC (Tsitsipas/Crawford), 8 seedů, 4 sekce po4, žádné BYE, 4 vítězové přesně shodní s Main. Ofnerovo odstoupení v Q1 nemění nominální geometrii. ATP Day1 označuje Engel/Tien jako mladé hráče #NextGenATP, nikoli doklad rezervovaného NG vstupu; Engel skutečně WC, Tien standardní DA. Přesná individuální administrativa uvolnění SE/LE není doložena, bez navyšování kapacity.
+
+### 5. Dobová pravidla
+
+ATP Competition 20.5.2025 §7.08/7.09/7.12/7.15–20 (dříve ověřeno v registru), standard 28/16, 8 seedů v obou fázích, top4 Main BYE, BO3, Q postupující obsazují 4 vyhrazená místa. ATP Day1 Main body 250/165/100/50/25/0 a Q oba originály 13/7/0. ATP Day1 explicitní pravidlo, že hráč s BYE, který prohraje první hraný zápas, dostane body za první kolo (0); nominální R16 prize money není tímto pravidlem snížena. Q body jsou aditivní k Main. Individuální kompenzace, přesné uvolňování rezerv a signed DS zůstávají otevřené.
+
+### 6. Body a odměny (EUR)
+
+| Výsledek | Nominální příjemci | Body | EUR |
+|---|---:|---:|---:|
+| W | 1 | 250 | 90675 |
+| F | 1 | 165 | 52890 |
+| SF | 2 | 100 | 31090 |
+| QF | 4 | 50 | 18015 |
+| R16 | 8 | 25* | 10460 |
+| R32 | 12 | 0 | 6390 |
+| Q postup | 4 | 13 | 0 |
+| Q2 prohra | 4 | 7 | 3200 |
+| Q1 prohra | 8 | 0 | 1745 |
+
+Main 438165 EUR + Q 26760 EUR = 464925 EUR nominálních mužských singlových odměn. 28 Main + 12 nepostupujících Q příjemců. Obě finanční tabulky vizuálně z originálních losů; Main navíc shodný dobový ATP Day1. Částka 596035 EUR v hlavičce ATP není singles součet. IT Wiki uvádí nesprávné částky 141795/82715 atd. (stejné jako DE přehled roku 2024); odmítnuto proti třem originálním dokumentům. Hvězdička R16 je výše popsaná BYE výjimka pro body.
+
+### 7. Zdroje a omezení (MAL25)
+
+- [FTIB konečný Main ATP](https://storage.googleapis.com/cloud-gadmin_1/Ftib/68626a970ad20/RESULTADO%20FINAL%20FF%20-%20ATP%20MALLORCA.pdf), [FTIB Q export 23.6.](https://storage.googleapis.com/cloud-gadmin_1/Ftib/685a7dd98388c/RESULTADO%20FINAL%20FP%20-%20ATP%20MALLORCA.pdf), [RFET Q export 25.6.](https://www.rfet.es/descargar/file-competicion-cuadros/22650_Cuadro/2025-mallorca-championships-presented-by-ecotrans-group-previa.pdf), str.1 všech tří vizuálně. [ATP přímý Main](https://www.protennislive.com/posting/2025/8994/mds.pdf) indexovaný text; [Tennis Europe event](https://www.tenniseurope.org/calendarevent/85659/Mallorca-Championships-presented-by-ecotrans-Group).
+- [ATP Preview & Day1 22.6.](https://www.atptour.com/-/media/e596798a9fc3468aa9cea9162913621d.pdf) textově str.1, screenshot403; [ATP kalendář 10.6.](https://www.atptour.com/en/news/what-is-the-2025-atp-tour-calendar), [pořadatelské oznámení 27.5.](https://www.mallorcachampionships.com/en/noticias/news/tabilo-returns-to-defend-title-at-the-mallorca-championships-presented-by-ecotrans-group), [město Calvià](https://www.calvia.com/en/calvia-a-day/agenda/mallorca-championships-2025-atp-tennis-tournament?set_language=en).
+- [TennisTeen 2025 entry](https://www.tennisteen.it/entry-list/atp/24373-atp-entry-list-23-29-giugno-2025.html), [LiveTennis 20.6.](https://www.livetennis.it/post/441593/atp-250-eastbourne-e-maiorca-entry-list-md-e-qualificazioni-sette-azzurri-tra-md-e-quali/), [TennisUpToDate 30.5.](https://tennisuptodate.com/atp/entry-list-mallorca-championships-2025-including-casper-ruud-ben-shelton-and-felix-auger-aliassime), [DartsRankings snapshot 2025](https://www.dartsrankings.com/tennis/mallorca); dobové kvóty a stažené rezervy.
+- [Pořadatelský Q1/Sunday preview](https://www.mallorcachampionships.com/en/noticias/news/qualy-day-1-and-sunday-preview), [Sunday report/Monday OOP](https://www.mallorcachampionships.com/en/noticias/news/recap-first-competition-day-sunday-22nd), [Monday report/Tuesday OOP](https://www.mallorcachampionships.com/en/noticias/news/resumen-lunes-y-previa-martes), [QF/SF report](https://www.mallorcachampionships.com/en/noticias/news/michelsen-into-semis), [ATP Sunday report](https://www.atptour.com/en/news/mallorca-2025-sunday-report), [ATP finále](https://www.atptour.com/en/news/griekspoor-moutet-mallorca-2025-final).
+- [StatPick denní výsledky](https://www.statpick.ai/tournaments/tennis/mallorca/2025) (nesprávné názvy Q kol), [TennisExplorer Q](https://www.tennisexplorer.com/mallorca/2025/atp-men/?phase=qualification), [EN ročník](https://en.wikipedia.org/wiki/2025_Mallorca_Championships), [DE ročník](https://de.wikipedia.org/wiki/Mallorca_Championships_2025), [IT ročník](https://it.wikipedia.org/wiki/Mallorca_Championships_2025) chybné ceny. [ATP Competition 20.5.2025](https://www.atptour.com/-/media/files/rulebook/2025/2025-rulebook-chapter-7_the-competition_20may.pdf) nyní403, dřívější kontrola Halle25; žádný pozdější prosincový předpis použit zpětně.
+
+Otevřené doplňky H*/E*/Z*: originální signed acceptance/DS, původní předstartovní Main/Q, skutečné uzávěrky a losovací hodiny, kompletní původní denní OOP, individuální uvolňování rezerv a míče. Dvě finanční tabulky primární vizuálně; žádný otevřený povinný gate. Další Eastbourne 2025.
+
 ## Otevřené položky k opakované kontrole
+
+**Mallorca 2025 — H*/E*/Z*:** originální signed acceptance/DS, předstartovní losy, skutečné uzávěrky a losovací hodiny, kompletní původní OOP, individuální SE/LE ledger a míče. Main a dva Q výsledkové ATP originály vizuálně, oba finanční rozpisy primární; rozpor IT Wiki odmítnut. Q2/Main překrytí a R32 2+7+3, R16 4+4 podloženy předdenními programy/výsledky.
 
 **Queen's 2025 — H*/E*/P*/Z*:** původní ATP Main/Q, Q finanční originál (10080/5655 EUR sekundární shoda), signed acceptance/DS, skutečné uzávěrky/losy, kompletní OOP, individuální SE/A+/LL ledger a míče. LTA Main export a tři OOP vizuálně, chybná škála doubles bodů odmítnuta podle ATP rulebooku; 16.6. Q finále bylo doubles, nikoli singles.
 

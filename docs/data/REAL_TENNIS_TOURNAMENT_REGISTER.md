@@ -1,6 +1,6 @@
 # Historický registr tenisových turnajů — mužská dvouhra
 
-**Stav k 2026-11-28: 100 ročníků: nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
+**Stav k 2026-11-28: 101 ročníků: nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
 
 ## Rozhodnutí vlastníka — 2026-11-27: plán je referencí
 
@@ -134,10 +134,11 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 2025 | [Hamburg](#hamburg-2025) | ✓ | ✓ | ✓* | ? | ✓ | ✓ | ✓ | ✓* | ✓* | ROZPRACOVÁNO (8/9; E: Main rezervy) |
 | 2025 | [Geneva](#geneva-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Stuttgart](#stuttgart-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
+| 2025 | ['s-Hertogenbosch](#s-hertogenbosch-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 
 `*` H: doložena okna kol; přesné původní počty zápasů jednotlivých dnů u vícedenních kol se nedokládají odhadem. Z: dobové zdroje jsou dohledatelné, některé pouze indexovaným textem; chybějí nezávisle získané PDF bajty/otisky. Obojí je transparentně zaznamenáno. U 2025 E*: datum uzávěrek odvozeno z dobového předpisu, hodina losu Q neověřena, ale Main los doložen; ATP rankingový předpis 2025 byl následně úspěšně zkontrolován i vizuálně na tištěné str. 264. AO 2024 H*: oficiální říjnový program textově dostupný, obrazové vykreslení selhalo; potvrzen dobovým programem pořadatele a předturnajovým přehledem. R*: dobový Grand Slam předpis v textovém zrcadle a ATP oznámení bodů; přímé PDF rulebooků nebylo dostupné.
 
-**Součet registru:** 100 zpracovaných ročníků; 85 hotových v nominálním rozsahu; 15 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
+**Součet registru:** 101 zpracovaných ročníků; 86 hotových v nominálním rozsahu; 15 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
 
 ### Fronta dalších ročníků (pracovní pořadí, nikoli převzaté důkazy)
 
@@ -244,6 +245,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 98 | Hamburg 2025 | ROZPRACOVÁNO (E: Main rezervy) |
 | 99 | Geneva 2025 | HOTOVO (nominální rozsah) |
 | 100 | Stuttgart 2025 | HOTOVO (nominální rozsah) |
+| 101 | 's-Hertogenbosch 2025 | HOTOVO (nominální rozsah) |
 | 71 | Audit existujících edic 2024 | PROBÍHÁ (bez dalších soutěží mimo rozsah) |
 
 Po prvním bloku Grand Slamů 2024–2025 zpracovávat ostatní turnaje ATP 2024 a 2025 chronologicky podle dobového kalendáře, následně další ročníky postupně. Startovní inventura: `buuk` commit `29784d51d01d9d747705be8abae30f0c82706c1e`, soubor `config/reference_packages/atp_tour_1990_2026/calendar_dates_v1.json` obsahuje 62 datovaných záznamů roku 2024, prvně Brisbane, Hong Kong, Adelaide, Auckland. Jde o pracovní seznam, ne potvrzený celkový počet historických akcí; ověřovat identitu jednotlivých položek; dle rozhodnutí vlastníka z 28.11. týmové a obdobné soutěže mimo rozsah nedoplňovat. Neoznačovat celý rok hotový pouze podle těchto 62 položek. Záznamy nikdy nevyplňovat pouze z podobného ročníku. Přesný postup u každého ročníku: (1) identita a dobový detail sheet; (2) plán fází a kol; (3) nominální struktura Main/Q a entry; (4) dobový rulebook, body a odměny; (5) porovnání nezávislého dokladu/losu, aritmetické kontroly, záznam rozporů; (6) aktualizace tabulky pokrytí. Při blokujícím neověřeném povinném údaji jej označit, necertifikovat profil a nejdříve řešit jeho doložení. Po opakované a zdokumentované neúspěšné rešerši lze konkrétní mezeru odložit do otevřeného seznamu a pokračovat dalším ročníkem; nedochází k povýšení stavu a položka se znovu kontroluje při získání lepšího zdroje.
@@ -10896,7 +10898,7 @@ ATP preview potvrzuje Q/Main/F, místní SportRegion před turnajem potvrzuje Q 
 | Formát | BO3 | BO3 |
 | Uzly | 27 | 12 |
 
-Dobový §7.08 B.1.c/E.1: 18 DA+2 SE+1 LE+3 WC+4 Q=28; Q14 DA+2 WC=16. Týden pouze dva individuální ATP250, standardní NG rezervace pro tři ATP turnaje se neuplatňuje. TennisTeen hlavička 18 DA+3 WC+4 Q+0 SE+0 LE=25 je mezistav, nikoli důkaz 25členné kapacity; LiveTennis označuje 3/6 SE bez detailu, nelze interpretovat jako šest SE v Stuttgart. DartsRankings výslovně uvádí v seznamu stažených rezerv 1 LE a 2 SE a v konečném soupisu 21 běžných DA+3 WC+4 Q. Předstartovní originální Main má stejných 21 DA, 3 WC (Fognini, Struff, Engel), 4 Q placeholdery v pozicích12/20/27/28, osm seedů a BYE v pozicích2/10/23/31. Konečný Main Q Herbert, Duckworth, Hanfmann, Fucsovics, žádný LL, stejné WC a BYE. Q konečný originál: 16 hráčů, osm seedů, WC Wiskandt/Zahraj, Alt Marterer, čtyři sekce po4, dva seedy na sekci, čtyři vítězové; Alt v rámci kapacity. Konkrétní okamžiky uvolnění všech rezerv a původní signed acceptance chybí; nominální rozdělení doloženo shodou normy, označených rezerv a skutečného losu.
+Dobový §7.08 B.1.c/E.1: 18 DA+2 SE+1 LE+3 WC+4 Q=28; Q14 DA+2 WC=16. Týden má dva individuální ATP250, ale ATP 7.2.2025 výslovně rozšířila způsobilost NG na týden 24 (Stuttgart/'s-Hertogenbosch). V Main Stuttgart není označený NG; 18 běžných DA při rezervách je doloženo jeho seznamem. Viz [ATP rozšíření 7.2.](https://www.atptour.com/en/news/next-gen-accelerator-pathway-expansion-february-2025) a profil HER25; přesnou distribuci Q příležitostí v týdnu nepředpokládat. TennisTeen hlavička 18 DA+3 WC+4 Q+0 SE+0 LE=25 je mezistav, nikoli důkaz 25členné kapacity; LiveTennis označuje 3/6 SE bez detailu, nelze interpretovat jako šest SE v Stuttgart. DartsRankings výslovně uvádí v seznamu stažených rezerv 1 LE a 2 SE a v konečném soupisu 21 běžných DA+3 WC+4 Q. Předstartovní originální Main má stejných 21 DA, 3 WC (Fognini, Struff, Engel), 4 Q placeholdery v pozicích12/20/27/28, osm seedů a BYE v pozicích2/10/23/31. Konečný Main Q Herbert, Duckworth, Hanfmann, Fucsovics, žádný LL, stejné WC a BYE. Q konečný originál: 16 hráčů, osm seedů, WC Wiskandt/Zahraj, Alt Marterer, čtyři sekce po4, dva seedy na sekci, čtyři vítězové; Alt v rámci kapacity. Konkrétní okamžiky uvolnění všech rezerv a původní signed acceptance chybí; nominální rozdělení doloženo shodou normy, označených rezerv a skutečného losu.
 
 ### 5. Dobová pravidla
 
@@ -10928,7 +10930,101 @@ Main 552540 EUR + Q 33740 EUR = 586280 EUR nominální singlové odměny. Všech
 
 Otevřené doplňky H*/E*/Z*: originální acceptance/DS, předstartovní Q, úplné původní OOP a přesný denní R32 split, skutečné časy uzávěrek/losů, interní SE/LE ledger, model míčů. Finanční tabulky primárně bez konfliktu. Další 's-Hertogenbosch 2025.
 
+
+## 's-Hertogenbosch 2025
+
+**Stav: HOTOVO (nominální rozsah 9/9; H/E/Z s omezeními).** Rešerše 2026-11-28. Oba konečné ATP singlové losy, předstartovní Main, společný finálový OOP a pořadatelské denní programy 10. a 12.6. vizuálně ověřeny. Obě finanční tabulky primární. Výslovná rozšiřující zpráva ATP 7.2.2025 potvrzuje Next Gen výjimku pro týden 24; doložený NG vstup nesmí být zaměněn s WC ani zobecněn na každý dvouturnajový týden.
+
+### 1. Identita
+
+Libéma Open, ATP250 ID440, Autotron Rosmalen, 's-Hertogenbosch, Nizozemsko, venkovní tráva, EUR, Europe/Amsterdam CEST UTC+2. Ředitel Marcel Hunze, ATP supervisoři Carlos Sanches a Jorge Mandl, referees Patrick Mackenstein a Michel Willems, tour manager Nicolas Rakitin dle finálového společného OOP. 34. edice dle EN/DE ročníkového přehledu, sekundárně. WTA250 ve stejném areálu má jiné prize money, draw size a pravidla, nezaměňovat. DS a model míčů nedoloženy.
+
+### 2. Termíny a přihlášky
+
+| Pole | Hodnota |
+|---|---|
+| Main rank date / původní cutoff | 12.5.2025 / 50 dle TennisTeen; LiveTennis list date 13.5. a cutoff50 |
+| Q rank date / původní cutoff | 19.5.2025 / 99 dle TennisTeen; pořadatel 20.5. potvrzuje Mackenzie McDonald99 jako poslední jmenovaný |
+| Main/Q standardní deadline | 12./19.5. 12:00 EDT = 18:00 CEST; odvozeno z dobových pravidel, nikoli skutečný timestamp |
+| LE standardní deadline | 5.6. 10:00 EDT = 16:00 CEST dle §7.04 |
+| Main los | 7.6., předstartovní release 14:34:39, timezone release neověřeno |
+| Q los | před Q1 7.6., přesná hodina neověřena |
+| Q | 7.–8.6., od11:00 dle ATP preview |
+| Main | 9.–15.6. |
+| F | 15.6. NB14:30 CEST, společný originální OOP |
+| Main last DA | Hijikata82, oba originální Main losy |
+| Q last DA | Denolly302, konečný ATP Q |
+
+Pořadatel 13.5. uvádí 28 hráčů a obecné složení 21 přímých vstupů, 3 WC, 4 Q; aktuální vypsaná jména na stránce nejsou úplným původním acceptance dokumentem. Pořadatel 20.5. explicitně uvádí kvalifikační víkend 7.–8.6. a pondělní začátek Main. DE Main i DE Q uvádějí nesprávně 8.–9.6.; oficiální předturnajové zdroje mají přednost. Konečný Main/Q release 15.6.16:56:37 není okamžik losování. Původní signed acceptance/DS nezískány; TennisTeen chybně nadepisuje oba mužské bloky WTA250, jejich seznamy a geometrie jsou však jednoznačně ATP.
+
+### 3. Nominální harmonogram
+
+| Kolo | Místní okno | Uzly |
+|---|---|---:|
+| Q1 | 7.6. | 8 |
+| Q2 | 8.6. | 4 |
+| R32 | 9.–10.6. | 12 |
+| R16 | 11.–12.6. | 8 |
+| QF | 13.6. | 4 |
+| SF | 14.6. | 2 |
+| F | 15.6. | 1 |
+
+ATP a pořadatel potvrzují datum Q a Main; denní pořadatelský bulletin 10.6. vizuálně uvádí osm R32 a zbývající čtyři R32 potvrzují pondělní ATP zpráva a výsledky (rekonstrukce 4+8, ne důkaz předlosového plánu). Bulletin 12.6. vizuálně obsahuje šest plánovaných R16, další dva ve středu dle výsledků; jedno z těchto šesti čtvrtečních utkání skončilo walkover (další walkover také v R16). Nezapočítávat walkover jako nový uzel. Reuters dokládá dešťové narušení 10.6.; předlosové denní počty nejsou doloženy. QF pátek potvrzuje výsledkový denní přehled, finále neděle původní OOP. Devět kalendářních dní bez nominálního Q/Main souběhu. Main27+Q12=39 uzlů.
+
+### 4. Struktura a vstupní kvóty
+
+| Parametr | Main | Q |
+|---|---:|---:|
+| Hráči / pozice | 28 / 32 | 16 / 16 |
+| Běžné DA při rezervách | 17 | 14 |
+| NG (Main) | 1 | 0 doložených v této edici |
+| SE rezervy | 2 | 0 |
+| LE rezervováno | 1 | 0 |
+| WC | 3 | 2 |
+| Řádné Q postupy | 4 | 4 |
+| Nominální seedy | 8 | 8 |
+| BYE | 4 | 0 |
+| Formát | BO3 | BO3 |
+| Uzly | 27 | 12 |
+
+Standard §7.08 pro ATP25028: 18 DA včetně případného NG, 2 SE, 1 LE, 3 WC, 4 Q. V této edici původní dobový přepis TennisTeen má 17 běžných jmen + Basavareddy (NG5), tj. 18 vstupů, 3 WC, 4 Q a chybějící tři rezervy. DartsRankings explicitně uvádí v seznamu stažených rezerv 1 LE a 2 SE; předstartovní úplný seznam CanalTenis a DartsRankings i ATP Main potvrzují 20 běžných DA+1 NG+3 WC+4 Q=28. ATP předstartovní Main: osm seedů, BYE pozice2/10/23/31, čtyři Q placeholdery pozice3/12/14/30, WC de Jong / van de Zandschulp / Virtanen a NG Basavareddy26. Finální originál: čtyři Q Evans, Blockx, Lajal, McDonald; dva LL Mannarino a Opelka po odstoupení Tabila a van de Zandschulpa (Q/LL alokace revidována, žádné nové sloty). Dvě skutečně aktivní WC značky nezmění původní kvótu tři. Q finální ATP originál: 16 hráčů, dva WC Rottgering/Boogaard, Alt Sels a Dutra da Silva, čtyři sekce po4, čtyři vítězové. Původních osm nominálních seedů, jen sedm označených ve finálním originálu; DartsRankings předstartovní seznam uvádí seed7 Guy Den Ouden, ve finálním Q nahrazen, přesné administrativní okolnosti nedoloženy. Žádný označený NG v Q této edice; konkrétní týdenní distribuce dvou Q příležitostí mezi Stuttgart a Rosmalen není doložena, nevytvářet zvláštní další sloty.
+
+### 5. Dobová pravidla a Next Gen výjimka
+
+ATP Competition §7.04, §7.08, §7.09, §7.15–20: standard BO3, 4 BYE pro nejvyšší čtyři seedy, kvalifikační vítězové do vyhrazených Main pozic; LL uvnitř kapacity. Únorový rulebook obecně uvádí Next Gen příležitosti ve třítur­na­jových týdnech. **ATP zpráva 7.2.2025 výslovně rozšířila program o týden 24 ('s-Hertogenbosch/Stuttgart) a 45 (Metz/Belgrade), na deset týdnů sezony.** ATP scouting report 7.6. a pondělní zpráva 9.6. potvrzují konkrétní NG vstup Basavareddyho a tuto výjimku. Nejde o porušení normy; dobové oznámení doplňuje obecnou formulaci rulebooku. Jedna Main a dvě Q příležitosti v rámci programu nejsou automaticky tři dodatečné pozice každého turnaje. Související Stuttgart25 opraven v tomto commitu: týden způsobilý, žádný označený NG v jeho Main, nominální 18 běžných DA doloženo jeho seznamem. U Metz/Belgrade 2025 výjimku prověřit při jejich rešerši.
+
+Bodování obou originálních losů 250/165/100/50/25/0, Q13/7/0; Q body navíc dle §9.03. Prohra v prvním skutečně hraném zápase po BYE znamená nula bodů, viz dobový ATP rankingový předpis a již ověřené Stuttgart25. TennisTemple Q12/6 a částky3475/1895 EUR jsou proti ročníkovým originálům nesprávné. Individuální kompenzace, skutečné hodiny deadline a LL/SE/LE ledger nedoloženy.
+
+### 6. Body a odměny (EUR)
+
+| Výsledek | Nominální příjemci | Body | EUR |
+|---|---:|---:|---:|
+| W | 1 | 250 | 107490 |
+| F | 1 | 165 | 62720 |
+| SF | 2 | 100 | 36870 |
+| QF | 4 | 50 | 21365 |
+| R16 | 8 | 25* | 12405 |
+| R32 | 12 | 0 | 7580 |
+| Q postup | 4 | 13 | 0 |
+| Q2 prohra | 4 | 7 | 3795 |
+| Q1 prohra | 8 | 0 | 2065 |
+
+Main 519610 EUR + Q 31700 EUR = 551310 EUR nominální singlové odměny. Originální konečné oba losy vizuálně, Main shodně předstartovní los a ATP preview, Q shodně DE ročníková tabulka. Event prize money706850 EUR zahrnuje další disciplínu; nepřičítat rozdíl jako singlovou odměnu. Společný finálový OOP má v hlavičce WTA prize money239212 EUR, nepřebírat do ATP. *Výjimka BYE viz výše.
+
+### 7. Zdroje a omezení (HER25)
+
+- [ATP konečný Main](https://www.protennislive.com/posting/2025/440/mds.pdf), [ATP konečný Q](https://www.protennislive.com/posting/2025/440/qs.pdf), [předstartovní ATP Main](https://www.fantatennis.net/_downloads/79898808de76a913178720d9870c526b), všechny str.1 vizuálně. [Společný finálový OOP](https://wtafiles.wtatennis.com/pdf/draws/2025/822/OP.pdf) str.1 vizuálně.
+- [ATP preview](https://www.atptour.com/en/news/s-hertogenbosch-atp-250-history-draw-schedule), indexovaný text, přímé403; [Tennis Europe](https://www.tenniseurope.org/calendarevent/85656/Libema-Open), [pořadatel Main 13.5.](https://libema-open.nl/en/2025/05/13/top-matches-guaranteed-at-atp-tournament-libema-open/), [pořadatel Q 20.5.](https://libema-open.nl/en/2025/05/20/qualifying-tournament-filled-with-top100-players/).
+- [TennisTeen](https://www.tennisteen.it/entry-list/atp/24361-atp-entry-list-9-15-giugno-2025.html), [LiveTennis 6.6.](https://www.livetennis.it/post/439678/atp-250-stoccarda-e-s-hertogenbosch-la-situazione-aggiornata-md-e-qualificazioni-fognini-wild-card-md-a-stoccarda/), [DartsRankings](https://www.dartsrankings.com/tennis/s-hertogenbosch), [CanalTenis](https://canaltenis.com/entry-list-atp-hertogenbosch-2025/). Přepisy mohou sdílet původ.
+- [Pořadatelský úterní program](https://libema-open.nl/dagjournaals/2025/10062025_dagjournaal_dinsdag.pdf?v1=), [čtvrteční program](https://libema-open.nl/dagjournaals/2025/12062025_dagjournaal_donderdag.pdf), str.1 obou vizuálně; [ATP pondělní zpráva](https://www.atptour.com/en/news/jarry-s-hertogenbosch-2025-monday), [Reuters déšť 10.6.](https://www.reuters.com/sports/tennis/andreescu-alexandrova-off-winning-start-rain-stops-play-s-hertogenbosch-2025-06-10/), [TennisTemple QF den](https://en.tennistemple.com/competitions/libema/2025/orderofplay/2025-06-13).
+- [ATP Competition 10.2.2025](https://www.atptour.com/-/media/files/rulebook/2025/2025-rulebook_10feb.pdf), §7.04 a NG text, screenshot403; [ATP Next Gen rozšíření 7.2.](https://www.atptour.com/en/news/next-gen-accelerator-pathway-expansion-february-2025), [ATP scouting 7.6.](https://www.atptour.com/en/news/suttgart-shertogenbosch-scouting-report-2025), indexované dobové zprávy.
+- [DE Main](https://de.wikipedia.org/wiki/Lib%C3%A9ma_Open_2025/Herren), [DE Q](https://de.wikipedia.org/wiki/Lib%C3%A9ma_Open_2025/Herren/Qualifikation), nesprávné Q termíny; [EN ročník](https://en.wikipedia.org/wiki/2025_Lib%C3%A9ma_Open), [TennisTemple Q](https://en.tennistemple.com/competitions/libema/2025/draw-qualifications), nesprávné Q finance/body; [OpenEraRankings](https://openerarankings.com/Draws?tID=27379), 32 pozic nesmí být vydáváno za 32 účastníků.
+
+Otevřené doplňky H*/E*/Z*: původní signed acceptance/DS, předstartovní Q, úplné předlosové OOP a denní splity, přesné deadline/losy, individuální NG/LE/SE/LL ledger a Q distribuce v týdnu, model míčů. Obě finanční tabulky a nominální vstupní struktura bez otevřeného gate. Další Halle 2025.
+
 ## Otevřené položky k opakované kontrole
+
+**'s-Hertogenbosch 2025 — H*/E*/Z*:** signed acceptance/DS, předstartovní Q, úplné původní OOP, skutečné deadline/losy, individuální NG/LE/SE/LL ledger a distribuce Q příležitostí, míče. Oba finální losy, předstartovní Main, finálový OOP, denní bulletiny 10./12.6. vizuálně; oba finanční rozpisy primární. Výjimka NG týdne 24 i 45 doložena ATP 7.2.; Stuttgart25 upřesněn.
 
 **Stuttgart 2025 — H*/E*/Z*:** původní acceptance/DS, předstartovní Q, kompletní OOP, R32 denní split, skutečné deadline/losy, SE/LE ledger a míče. Oba konečné ATP losy i předstartovní Main vizuálně, obě finanční tabulky primární; 18 DA+2 SE+1 LE+3 WC+4 Q doloženo normou a explicitními staženými rezervami v DartsRankings.
 

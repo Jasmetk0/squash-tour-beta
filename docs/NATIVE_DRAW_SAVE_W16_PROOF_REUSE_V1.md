@@ -171,7 +171,16 @@ observer's own hashing. The fix peaks at 7.1–7.2 GiB for the complete request.
   `test_calendar_global_slots.py`, `test_native_full_simulation_prepared_step.py`
   and `test_saved_revision_history_api.py` on `buuk` + fix: 67 passed,
   0 failed or skipped (Python 3.11.18, pinned lock).
-- Final-head and combined-tree runs: pending (recorded in the PR).
+- **Final source head `a0e18e8`** (the only later commit is this document):
+  the new file, `test_calendar_tour_appended_slot_verification.py`,
+  `test_calendar_global_slots.py`, `test_native_full_simulation_prepared_step.py`,
+  `test_saved_revision_history_api.py` and `test_calendar_tour_flow.py` gave
+  **68 passed** in 41 min, 0 failed or skipped.
+- **Combined measurement tree `fix`** (#1936 pins + #1945 + this change):
+  the new file plus #1945's `test_committed_global_source_oversize.py` and
+  `test_save_committed_oversize_text.py`, and `test_save_prepared_checkpoint.py`,
+  the appended-slot, global-slot, prepared-step and history suites, gave
+  **101 passed** in 39 min, 0 failed or skipped.
 
 ## Limitations and remaining margin
 

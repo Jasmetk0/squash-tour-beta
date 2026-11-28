@@ -32,7 +32,8 @@ export function ATPSavedRunWeekDetails({runId, branchId, revisionId, years}: {
   const result = active && preview.isSuccess && !preview.isFetching ? preview.data : undefined
   const bindings = result?.source_tour_bindings.selected_occurrences
   const allRows=result?[...result.events,...result.outside_horizon]:[]
-  const categoryOptions=bindings?[...new Set(allRows.map(row=>bindings[row.source_identity].historical_category_label))].sort():[]
+  const categoryOptions=bindings?[...new Set(allRows.map(row=>bindings[row.source_identity].historical_category_label))]
+    .sort((a,b)=>a.localeCompare(b,language)):[]
   const needsReview=(row:{review_flags:string[];run_weeks?:unknown[]})=>
     row.review_flags.length>0||(row.run_weeks?.length??0)>=3
   const reviewCount=result?.events.filter(needsReview).length??0

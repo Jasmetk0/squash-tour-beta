@@ -15,6 +15,23 @@ import {SavedFinalLookupLink,SavedPlayerProfileLink} from './savedTourPlayerLink
 const PAGE=25
 // Guard against absurd unbounded URL offsets before the first archived read.
 const MAX_LINKED_RALLY=100_000
+function RallyWinnerCounts({rallies,match,cs}:{
+  rallies:readonly SavedTourRallyFrame[];
+  match:Pick<SavedTourMatchDetail,'player_a_id'|'player_b_id'>;
+  cs:boolean
+}):JSX.Element {
+  // Count only recorded winners. A rally winner is not a point total.
+  const {player_a_id,player_b_id}=match
+  return <dl>
+    <dt>{cs?'Výměny s vítězem A':'Rallies won by A'} ({player_a_id})</dt>
+    <dd>{rallies.filter(rally=>rally.winner_player_id===player_a_id).length}</dd>
+    <dt>{cs?'Výměny s vítězem B':'Rallies won by B'} ({player_b_id})</dt>
+    <dd>{rallies.filter(rally=>rally.winner_player_id===player_b_id).length}</dd>
+    <dt>{cs?'Bez zaznamenaného vítěze výměny':'No recorded rally winner'}</dt>
+    <dd>{rallies.filter(rally=>rally.winner_player_id===null).length}</dd>
+  </dl>
+}
+
 export function SavedTourMatchDetailPage():JSX.Element{
   const {runId='',eventId='',matchId=''}=useParams()
   const [params]=useSearchParams()
@@ -135,13 +152,7 @@ function HistoricalMatchReplay():JSX.Element{
   const sections=['overview','statistics','replay'] as const
   const sectionLabels=cs?['Přehled','Statistiky','Průběh a Replay']:
     ['Overview','Statistics','Course & Replay']
-  // Count only explicitly recorded rally winners on this validated page.
-  // A rally winner is not necessarily equivalent to one scored point.
-  const counts=data?.replay_status==='available'&&data.rallies.length>0?{
-    a:data.rallies.filter(r=>r.winner_player_id===data.player_a_id).length,
-    b:data.rallies.filter(r=>r.winner_player_id===data.player_b_id).length,
-    none:data.rallies.filter(r=>r.winner_player_id===null).length,
-  }:null
+  const hasPageRallies=data?.replay_status==='available'&&data.rallies.length>0
   // Whole-archive statistics are an opt-in view of already read pages only.
   // Never fan out GETs or call the MatchEngine to fill missing history.
   let completeArchive:SavedTourRallyFrame[]|null=null
@@ -161,11 +172,6 @@ function HistoricalMatchReplay():JSX.Element{
     }
     if(frames.length===data.total_rallies)completeArchive=frames
   }
-  const archiveCounts=completeArchive&&data?{
-    a:completeArchive.filter(r=>r.winner_player_id===data.player_a_id).length,
-    b:completeArchive.filter(r=>r.winner_player_id===data.player_b_id).length,
-    none:completeArchive.filter(r=>r.winner_player_id===null).length,
-  }:null
   const completedGames=completeArchive?.filter(r=>r.set_complete)??[]
   // Player profile is current-HEAD-only. Never substitute it for a prior Saved match.
   const sameHead=Boolean(data&&revision&&selectedBranch?.run_id===runId
@@ -249,16 +255,12 @@ function HistoricalMatchReplay():JSX.Element{
     </section>}
     {section==='statistics'&&<section aria-label={sectionLabels[1]}>
       <h3>{sectionLabels[1]}</h3>
-      {counts?<><p>{cs?'Archivovaných výměn celkem':'Total archived rallies'}: {data.total_rallies}</p>
+      {hasPageRallies?<><p>{cs?'Archivovaných výměn celkem':'Total archived rallies'}: {data.total_rallies}</p>
         <p className="status">{cs?'Rozsah ověřené stránky':'Verified page range'}:
           {' '}{data.rallies[0].rally_index}–{data.rallies[data.rallies.length-1].rally_index}
           {' / '}{data.total_rallies}. {cs?'Nejde o statistiky celého zápasu.':
             'These are not whole-match statistics.'}</p>
-        <dl>
-          <dt>{cs?'Výměny s vítězem A':'Rallies won by A'} ({data.player_a_id})</dt><dd>{counts.a}</dd>
-          <dt>{cs?'Výměny s vítězem B':'Rallies won by B'} ({data.player_b_id})</dt><dd>{counts.b}</dd>
-          <dt>{cs?'Bez zaznamenaného vítěze výměny':'No recorded rally winner'}</dt><dd>{counts.none}</dd>
-        </dl>
+        <RallyWinnerCounts rallies={data.rallies} match={data} cs={cs}/>
         <div className="grid">
           <button type="button" disabled={offset===0}
             onClick={()=>moveToRally(offset-PAGE+1)}>
@@ -267,15 +269,11 @@ function HistoricalMatchReplay():JSX.Element{
             onClick={()=>moveToRally(offset+PAGE+1)}>
             {cs?'Další stránka výměn':'Next rally page'}</button>
         </div>
-        {archiveCounts?<section aria-label={cs?'Statistiky úplného archivu':'Complete archive statistics'}>
+        {completeArchive?<section aria-label={cs?'Statistiky úplného archivu':'Complete archive statistics'}>
           <h4>{cs?'Statistiky úplného archivu':'Complete archive statistics'}</h4>
           <p>{cs?'Všechny uložené výměny byly načteny a jejich návaznost ověřena.':
             'All stored rallies have been read and their continuity verified.'}</p>
-          <dl>
-            <dt>{cs?'Výměny s vítězem A':'Rallies won by A'} ({data.player_a_id})</dt><dd>{archiveCounts.a}</dd>
-            <dt>{cs?'Výměny s vítězem B':'Rallies won by B'} ({data.player_b_id})</dt><dd>{archiveCounts.b}</dd>
-            <dt>{cs?'Bez zaznamenaného vítěze výměny':'No recorded rally winner'}</dt><dd>{archiveCounts.none}</dd>
-          </dl>
+          <RallyWinnerCounts rallies={completeArchive} match={data} cs={cs}/>
           {completedGames.length>0&&<div className="table-responsive">
             <table aria-label={cs?'Doložené dokončené gamy':'Recorded completed games'}>
               <thead><tr><th>Game</th><th>{data.player_a_id}</th><th>{data.player_b_id}</th>
@@ -372,7 +370,7 @@ function HistoricalMatchReplay():JSX.Element{
           {landmarks.map(mark=><button key={mark.rally+':'+mark.kind} type="button"
             disabled={mark.rally===index+1||mark.rally>MAX_LINKED_RALLY}
             onClick={()=>moveToRally(mark.rally)}>
-            {cs?'Game':'Game'} {mark.game} · {mark.kind==='start'?
+            Game {mark.game} · {mark.kind==='start'?
               (cs?'začátek':'start'):(cs?'konec':'end')} · #{mark.rally}
           </button>)}
         </div>:<p className="status">{cs?'Na této stránce není doložený začátek ani konec gamu.':

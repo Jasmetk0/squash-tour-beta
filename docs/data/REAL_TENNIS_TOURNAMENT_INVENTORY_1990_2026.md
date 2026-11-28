@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 89 HOTOVO, 15 ROZPRACOVÁNO, 2449 NEZAHÁJENO; zbývá 2464 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 90 HOTOVO, 15 ROZPRACOVÁNO, 2448 NEZAHÁJENO; zbývá 2463 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -41,6 +41,8 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 **Aktualizace pokrytí:** Queen's 2025 dokončen v registru ve stejném atomickém commitu jako tato změna inventury; původní ATP Q finanční tabulka otevřený doplněk.
 
 **Aktualizace pokrytí:** Mallorca 2025 dokončena v registru ve stejném atomickém commitu jako tato změna inventury; oba finanční rozpisy primární vizuálně.
+
+**Aktualizace pokrytí:** Eastbourne 2025 dokončen v registru ve stejném atomickém commitu jako tato změna inventury; Q finanční originál zůstává otevřený doplněk.
 
 ## Historické pokrytí po sezonách (bez budoucích edic)
 
@@ -81,9 +83,9 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
 | 2023 | 62 | 4 | 66 | 0 | 0 | 66 | 66 | 0 |
 | 2024 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
-| 2025 | 57 | 4 | 61 | 27 | 9 | 25 | 34 | 0 |
+| 2025 | 57 | 4 | 61 | 28 | 9 | 24 | 33 | 0 |
 | 2026 | 55 | 4 | 59 | 0 | 0 | 59 | 59 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **89** | **15** | **2449** | **2464** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **90** | **15** | **2448** | **2463** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2830,7 +2832,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `halle` | [Halle](REAL_TENNIS_TOURNAMENT_REGISTER.md#halle-2025) | Halle | ATP 500 | 2025-06-16 – 2025-06-22 | HOTOVO |
 | `queens_club` | [Queen's](REAL_TENNIS_TOURNAMENT_REGISTER.md#queens-2025) | London | ATP 500 | 2025-06-16 – 2025-06-22 | HOTOVO |
 | `mallorca` | [Mallorca](REAL_TENNIS_TOURNAMENT_REGISTER.md#mallorca-2025) | Santa Ponça | ATP 250 | 2025-06-22 – 2025-06-28 | HOTOVO |
-| `eastbourne` | Eastbourne Open [alias] | — | ATP 250 | 2025-06-23 – 2025-06-28 | NEZAHÁJENO |
+| `eastbourne` | [Eastbourne](REAL_TENNIS_TOURNAMENT_REGISTER.md#eastbourne-2025) | Eastbourne | ATP 250 | 2025-06-23 – 2025-06-28 | HOTOVO |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2025-07-14 – 2025-07-20 | NEZAHÁJENO |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2025-07-14 – 2025-07-20 | NEZAHÁJENO |
 | `los_cabos` | Los Cabos Open [alias] | — | ATP 250 | 2025-07-14 – 2025-07-19 | NEZAHÁJENO |

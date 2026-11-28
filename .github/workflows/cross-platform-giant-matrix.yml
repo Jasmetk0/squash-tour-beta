@@ -147,7 +147,7 @@ jobs:
           $follow = @('ea9978fb3e41558fef5e9f00778f2cc18cf513ba','dfb2e3a0d98bfca700ce1f9d801929ccec2544bf')
           $old = @('72764c49f2b3b0ea7203352358ee41ff2d3688a0','47beee7a2a999cce7d9fd71aea0412e95b1d56ac','091ac6c79852ddd1fc976c0fff808795703359f5')
           $core = @('1372c31849e242cc2ca0f0a2d67cd73af04c816f','47beee7a2a999cce7d9fd71aea0412e95b1d56ac','091ac6c79852ddd1fc976c0fff808795703359f5','1935e53555c1f6d3d11481d3e83cb9687bceb3cd','18bf7156cb056e25a5fb22a306609597a2517fd0','c1513a52ab725c67764ca693c4e262efd7612253')
-          $pool = 'b5e1ab34fd0574565224f28ac398b1a613cf4d18'
+          $pool = '6e3dca6c214ca16ccbcb20812576398cf3171a86' # #1944 includes #1909
           foreach ($pin in ($follow + $old + $core + @($pool) | Select-Object -Unique)) {
             git fetch --no-tags origin $pin
           }
@@ -168,6 +168,10 @@ jobs:
             $pins = $core
             if ('${{ matrix.variant }}'.StartsWith('pool-')) { $pins += $pool }
             Assemble $pins
+          }
+          if ('${{ matrix.variant }}'.StartsWith('pool-')) {
+            git merge-base --is-ancestor b5e1ab34fd0574565224f28ac398b1a613cf4d18 HEAD
+            git merge-base --is-ancestor $pool HEAD
           }
           $candidate = (git rev-parse HEAD).Trim()
           @{
@@ -225,18 +229,27 @@ jobs:
           $root = Join-Path $env:RUNNER_TEMP 'giant-evidence'
           Remove-Item Env:BETA_ENGINE_NEW_RUN_SAVED_STORAGE -ErrorAction SilentlyContinue
           $tests = @('tests/domain/test_calendar_match_state_hash_once.py','tests/domain/test_match_worker_generations.py','tests/domain/test_slot_match_batch.py','tests/domain/test_slot_match_replay_memo.py','tests/api/test_slot_match_workers.py')
-          python ../orchestration/scripts/run_giant_correctness_portable.py -q $tests 2>&1 | Tee-Object -FilePath (Join-Path $root 'worker-gate.log')
+          if ($IsWindows) {
+            python ../orchestration/scripts/run_giant_correctness_portable.py -q $tests 2>&1 | Tee-Object -FilePath (Join-Path $root 'worker-gate.log')
+          } else {
+            $tests += 'tests/tools/test_run_bounded_gate.py'
+            python scripts/run_bounded_gate.py --limit-seconds 690 --grace-seconds 5 --log (Join-Path $root 'worker-gate.log') -- python ../orchestration/scripts/run_giant_correctness_portable.py -q $tests
+          }
           if ($LASTEXITCODE -ne 0) { throw 'Worker correctness gate failed' }
       - name: Independent HTTP worker fault replay and teardown
         if: startsWith(matrix.variant, 'pool-')
         working-directory: engine
-        timeout-minutes: 12
+        timeout-minutes: 18
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $env:PYTHONPATH = @('src','.','tests/api') -join [IO.Path]::PathSeparator
           $root = Join-Path $env:RUNNER_TEMP 'giant-evidence'
           Remove-Item Env:BETA_ENGINE_NEW_RUN_SAVED_STORAGE -ErrorAction SilentlyContinue
-          python ../orchestration/scripts/run_giant_correctness_portable.py -q -rA tests/api/test_slot_worker_faults_http.py 2>&1 | Tee-Object -FilePath (Join-Path $root 'worker-http-gate.log')
+          if ($IsWindows) {
+            python ../orchestration/scripts/run_giant_correctness_portable.py -q -rA tests/api/test_slot_worker_faults_http.py 2>&1 | Tee-Object -FilePath (Join-Path $root 'worker-http-gate.log')
+          } else {
+            python scripts/run_bounded_gate.py --limit-seconds 1050 --grace-seconds 5 --log (Join-Path $root 'worker-http-gate.log') -- python ../orchestration/scripts/run_giant_correctness_portable.py -q -rA tests/api/test_slot_worker_faults_http.py
+          }
           if ($LASTEXITCODE -ne 0) { throw 'Worker HTTP fault and replay gate failed' }
           if ($IsWindows) {
             $cleanup = Select-String -Path (Join-Path $root 'worker-http-gate.log') -Pattern 'REPLAY_SQLITE_POOL_DISPOSED'

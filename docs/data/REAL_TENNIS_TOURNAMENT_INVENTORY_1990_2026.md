@@ -1,17 +1,19 @@
-# Inventura historických turnajových edic — 1990–2026
+# Inventura historických a budoucích turnajových edic — od 1990
 
 **Stav k 28. 11. 2026.** Úplná pracovní fronta podle dosavadního kanonického soupisu ATP a rozsahu schváleného vlastníkem. Navazuje na [hlavní rešeršní registr](REAL_TENNIS_TOURNAMENT_REGISTER.md). Nejde o nový sportovní profil, ověření všech detailů ani o převod do enginu.
 
 ## Souhrn
 
-- 2554 edic k rešerši: 2407 datovaných ATP (včetně Finals a Next Gen Finals), 147 Grand Slamů mimo nekonaný Wimbledon 2020. Včetně předběžné sezony 2026.
-- 81 HOTOVO, 14 ROZPRACOVÁNO, 2459 NEZAHÁJENO; zbývá 2473 dokončit v PR #1919.
-- 25 samostatně evidovaných známých nekonaných edic (24 ATP + Wimbledon 2020); celkem 2579 řádků. Nekonané nejsou ve jmenovateli sportovní rešerše. Nejde o nezávisle ověřený soupis všech historicky navržených a později stažených akcí.
-- 37 sezon, jedna řádka na zdrojový rok + stabilní ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 81 HOTOVO, 14 ROZPRACOVÁNO, 2458 NEZAHÁJENO; zbývá 2472 historických profilů.
+- 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
+- 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
+- 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
 
 ## Jak číst inventuru
 
 Stav rešerše je **výhradně stav hlavního registru v tomto PR**, nikoli stav ostatních PR nebo enginu. HOTOVO znamená nominální rozsah podle jeho devíti oblastí; ne absolutní úplnost všech podkladů. NEZAHÁJENO znamená bez samostatného profilu v tomto registru, ne bez jakýchkoli existujících zdrojů. Při dalším doplnění registru synchronizovat stav příslušného řádku podle klíče rok + ID a přepočítat souhrn. Žádné položky neslučovat jen podle názvu města (např. dvě historické edice v Tokiu nebo Sydney).
+
+**BUDOUCÍ** = identifikovaná oficiálně oznámená edice, která ještě neproběhla; datum nebo město mohou být TBD. **PŘEDBĚŽNÉ** = nepojmenovaný slot nebo podmíněný záměr, který dosud nezakládá definitivní edici. U budoucích lze sbírat publikované plány, ale nezapočítávat je do historické míry dokončení. Po konání ověřit skutečný stav, převést do historické fronty bez duplikace a zachovat již získané plánované podklady. Při každém novém oficiálním kalendáři rozšířit horizont; nevytvářet automaticky opakované turnaje pro dosud nepublikované roky.
 
 Sloupec označení slouží k identifikaci: přednost má název profilu nebo doložené město daného roku; [alias] je název ze zdrojového registru sérií, **nikoli tvrzení o dobovém sponzorovi nebo místě**. Pomlčka ve městě značí, že tento export nepoužívá neověřený hostitelský údaj z jiného roku. Samotné stabilní ID není dobový název. Kalendářní okno je původní ATP archive event window, nikoli termíny kvalifikace ani jednotlivých kol. Grand Slam termíny zde záměrně nedoplňujeme; předmětem tohoto kroku je pouze identifikace edic. Datum známých nekonaných edic se nevymýšlí. Řádky ATP se řadí podle zdrojového začátku, Grand Slamy jsou zvlášť na konci každé sezony, ne jako tvrzení o chronologii vůči ATP.
 
@@ -22,7 +24,7 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 - Grand Slamy: čtyři série pro každý zdrojový rok; [oficiální potvrzení zrušení Wimbledonu 2020](https://www.usopen.org/en_US/news/articles/2020-04-01/2020_wimbledon_canceled_due_to_covid19_pandemic_atp_and_wta_suspension_extends_to_july.html). Roční ATP archive uveden níže; detailní Grand Slam ověřování zůstává ve frontě.
 - 2026: všech 56 ATP edic je převzato z předběžného publikovaného kalendářního snapshotu, ne potvrzeno jako dokončené výsledky. [Next Gen Finals 9.–13. 12. 2026](https://www.nextgenatpfinals.com/en/event/overview) jsou k datu inventury budoucí. [Oficiální přehled 2026](https://www.atptour.com/en/news/what-is-the-2026-atp-tour-calendar) uvádí také nepojmenovaný ATP250 slot 8.–14. 11. (TBD); identita ani uskutečnění nejsou doloženy a tento slot **není započítán**. Zůstává úkolem závěrečné inventury 2026, bez umělého ID. Přímé otevření aktuálního ATP archive 2026 vracelo 403; indexovaný záznam a oficiální Next Gen stránka byly dostupné. Po skončení sezony revidovat jmenovatel a finální kalendář.
 
-## Pokrytí po sezonách
+## Historické pokrytí po sezonách (bez budoucích edic)
 
 | Rok | ATP | GS | K rešerši | Hotovo | Rozprac. | Nezahájeno | Zbývá | Nekonáno |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -62,8 +64,10 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2023 | 62 | 4 | 66 | 0 | 0 | 66 | 66 | 0 |
 | 2024 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
 | 2025 | 57 | 4 | 61 | 19 | 8 | 34 | 42 | 0 |
-| 2026 | 56 | 4 | 60 | 0 | 0 | 60 | 60 | 0 |
-| **Celkem** | **2407** | **147** | **2554** | **81** | **14** | **2459** | **2473** | **25** |
+| 2026 | 55 | 4 | 59 | 0 | 0 | 59 | 59 | 0 |
+| **Celkem** | **2406** | **147** | **2553** | **81** | **14** | **2458** | **2472** | **25** |
+
+Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
 ## Seznam jednotlivých edic
 
@@ -2840,7 +2844,7 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 
 ### 2026 — předběžná sezona
 
-[ATP roční archiv](https://www.atptour.com/en/news/what-is-the-2026-atp-tour-calendar/) · 60 edic k rešerši; 0 známých nekonaných.
+[ATP roční archiv](https://www.atptour.com/en/news/what-is-the-2026-atp-tour-calendar/) · 59 historických edic k rešerši + 1 budoucí; 0 známých nekonaných.
 
 | Stabilní ID série | Označení | Doložené město | Kategorie | ATP okno | Stav v PR #1919 |
 |---|---|---|---|---|---|
@@ -2899,8 +2903,96 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | `paris_masters` | Paris | Paris | Masters 1000 | 2026-11-02 – 2026-11-08 | NEZAHÁJENO |
 | `stockholm` | Stockholm | Stockholm | ATP 250 | 2026-11-08 – 2026-11-14 | NEZAHÁJENO |
 | `atp_finals` | ATP Finals | Turin | ATP Finals | 2026-11-15 – 2026-11-22 | NEZAHÁJENO |
-| `next_gen_atp_finals` | Next Gen ATP Finals | Reggio Calabria | Next Gen Finals | [2026-12-09 – 2026-12-13](https://www.nextgenatpfinals.com/en/news/reggio-calabria-to-host-2026-next-gen-atp-finals) | NEZAHÁJENO |
+| `next_gen_atp_finals` | Next Gen ATP Finals | Reggio Calabria | Next Gen Finals | [2026-12-09 – 2026-12-13](https://www.nextgenatpfinals.com/en/news/reggio-calabria-to-host-2026-next-gen-atp-finals) | BUDOUCÍ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | NEZAHÁJENO |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | NEZAHÁJENO |
 | `grand_slam_us_open` | US Open | New York | Grand Slam | — | NEZAHÁJENO |
 | `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | — | NEZAHÁJENO |
+
+## Budoucí edice — oficiální plán, nikoli historický výsledek
+
+Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.com/en/news/2027-atp-tour-calendar-release), [aktualizovaný PDF, obě strany vizuálně ověřeny](https://www.atptour.com/-/media/files/calendar-pdfs/2026/2027-atp-tour-calendar-14-january-2026-updated.pdf). **Rozpor v souhrnu:** tisková zpráva uvádí 29 ATP 250; PDF má 29 pojmenovaných ATP 250 a navíc anonymní ATP 250 slot W45. Neodstraňovat žádný pojmenovaný řádek ani anonymní slot započítávat jako jistou edici. Dále 16 ATP 500, 9 Masters, 2 Finals a 4 GS. Tři týmové soutěže mimo rozsah. 56 identifikovaných ATP + 4 GS = 60 identifikovaných edic. Datum je pouze publikovaný začátek; konce, kvalifikace, odměny a detailní pravidla zatím nejsou předmětem rešerše. [Turin 2027 a Itálie do 2030](https://www.atptour.com/en/news/nitto-atp-finals-2027-turin-extension) potvrzeny červencovým oznámením ATP. Doha a Dubai zůstávají v oznámeném kalendáři, ale [ATP předseda 20. 11. 2026 upozornil na nejistotu](https://www.tennismajors.com/atp/nitto-atp-finals-atp/gulf-on-hold-saudi-on-course-fewer-250s-gaudenzi-maps-out-the-atps-future-calendar-867432.html); před konáním revidovat. Sídlo Next Gen Finals 2027 v citovaném kalendáři TBD; nepřebírat historického hostitele.
+
+| Rok | Identifikované budoucí | Předběžné mimo jmenovatel |
+|---|---:|---:|
+| 2026 | 1 (záznam výše) | 0 |
+| 2027 | 60 | 1 |
+| 2028–2030 | 3 | 1 |
+| Celkem | 64 | 2 |
+
+### 2027 — publikovaný plán
+
+| Stabilní ID série | Místo/označení | Kategorie | Publikovaný začátek | Stav |
+|---|---|---|---|---|
+| `brisbane` | Brisbane | ATP 250 | 2027-01-04 | BUDOUCÍ |
+| `hong_kong` | Hong Kong | ATP 250 | 2027-01-04 | BUDOUCÍ |
+| `adelaide` | Adelaide | ATP 250 | 2027-01-11 | BUDOUCÍ |
+| `auckland` | Auckland | ATP 250 | 2027-01-11 | BUDOUCÍ |
+| `grand_slam_australian_open` | Melbourne | Grand Slam | 2027-01-17 | BUDOUCÍ |
+| `montpellier` | Montpellier | ATP 250 | 2027-02-01 | BUDOUCÍ |
+| `dallas` | Dallas | ATP 500 | 2027-02-08 | BUDOUCÍ |
+| `rotterdam` | Rotterdam | ATP 500 | 2027-02-08 | BUDOUCÍ |
+| `buenos_aires` | Buenos Aires | ATP 250 | 2027-02-08 | BUDOUCÍ |
+| `doha` | Doha | ATP 500 | 2027-02-15 | BUDOUCÍ |
+| `rio` | Rio de Janeiro | ATP 500 | 2027-02-15 | BUDOUCÍ |
+| `delray_beach` | Delray Beach | ATP 250 | 2027-02-15 | BUDOUCÍ |
+| `acapulco` | Acapulco | ATP 500 | 2027-02-22 | BUDOUCÍ |
+| `dubai` | Dubai | ATP 500 | 2027-02-22 | BUDOUCÍ |
+| `santiago` | Santiago | ATP 250 | 2027-02-22 | BUDOUCÍ |
+| `indian_wells` | Indian Wells | Masters 1000 | 2027-03-03 | BUDOUCÍ |
+| `miami` | Miami | Masters 1000 | 2027-03-17 | BUDOUCÍ |
+| `bucharest` | Bucharest | ATP 250 | 2027-03-29 | BUDOUCÍ |
+| `houston` | Houston | ATP 250 | 2027-03-29 | BUDOUCÍ |
+| `marrakech` | Marrakech | ATP 250 | 2027-03-29 | BUDOUCÍ |
+| `monte_carlo` | Monte-Carlo | Masters 1000 | 2027-04-04 | BUDOUCÍ |
+| `barcelona` | Barcelona | ATP 500 | 2027-04-12 | BUDOUCÍ |
+| `munich` | Munich | ATP 500 | 2027-04-12 | BUDOUCÍ |
+| `madrid` | Madrid | Masters 1000 | 2027-04-21 | BUDOUCÍ |
+| `rome` | Rome | Masters 1000 | 2027-05-05 | BUDOUCÍ |
+| `hamburg` | Hamburg | ATP 500 | 2027-05-16 | BUDOUCÍ |
+| `geneva` | Geneva | ATP 250 | 2027-05-16 | BUDOUCÍ |
+| `grand_slam_roland_garros` | Paris | Grand Slam | 2027-05-23 | BUDOUCÍ |
+| `s_hertogenbosch` | 's-Hertogenbosch | ATP 250 | 2027-06-07 | BUDOUCÍ |
+| `stuttgart` | Stuttgart | ATP 250 | 2027-06-07 | BUDOUCÍ |
+| `halle` | Halle | ATP 500 | 2027-06-14 | BUDOUCÍ |
+| `queens_club` | London (Queen's) | ATP 500 | 2027-06-14 | BUDOUCÍ |
+| `mallorca` | Mallorca | ATP 250 | 2027-06-20 | BUDOUCÍ |
+| `eastbourne` | Eastbourne | ATP 250 | 2027-06-21 | BUDOUCÍ |
+| `grand_slam_wimbledon` | London (Wimbledon) | Grand Slam | 2027-06-28 | BUDOUCÍ |
+| `bastad` | Båstad | ATP 250 | 2027-07-12 | BUDOUCÍ |
+| `gstaad` | Gstaad | ATP 250 | 2027-07-12 | BUDOUCÍ |
+| `umag` | Umag | ATP 250 | 2027-07-12 | BUDOUCÍ |
+| `kitzbuhel` | Kitzbühel | ATP 250 | 2027-07-19 | BUDOUCÍ |
+| `estoril` | Estoril | ATP 250 | 2027-07-19 | BUDOUCÍ |
+| `washington` | Washington, D.C. | ATP 500 | 2027-07-26 | BUDOUCÍ |
+| `los_cabos` | Los Cabos | ATP 250 | 2027-07-26 | BUDOUCÍ |
+| `canadian_open` | Toronto | Masters 1000 | 2027-08-01 | BUDOUCÍ |
+| `cincinnati` | Cincinnati | Masters 1000 | 2027-08-12 | BUDOUCÍ |
+| `winston_salem` | Winston-Salem | ATP 250 | 2027-08-22 | BUDOUCÍ |
+| `grand_slam_us_open` | New York | Grand Slam | 2027-08-29 | BUDOUCÍ |
+| `chengdu` | Chengdu | ATP 250 | 2027-09-22 | BUDOUCÍ |
+| `hangzhou` | Hangzhou | ATP 250 | 2027-09-22 | BUDOUCÍ |
+| `tokyo` | Tokyo | ATP 500 | 2027-09-29 | BUDOUCÍ |
+| `beijing` | Beijing | ATP 500 | 2027-09-29 | BUDOUCÍ |
+| `shanghai` | Shanghai | Masters 1000 | 2027-10-06 | BUDOUCÍ |
+| `almaty` | Almaty | ATP 250 | 2027-10-18 | BUDOUCÍ |
+| `stockholm` | Stockholm | ATP 250 | 2027-10-18 | BUDOUCÍ |
+| `lyon` | Lyon | ATP 250 | 2027-10-18 | BUDOUCÍ |
+| `basel` | Basel | ATP 500 | 2027-10-25 | BUDOUCÍ |
+| `vienna` | Vienna | ATP 500 | 2027-10-25 | BUDOUCÍ |
+| `paris_masters` | Paris | Masters 1000 | 2027-11-01 | BUDOUCÍ |
+| `brussels` | Brussels | ATP 250 | 2027-11-07 | BUDOUCÍ |
+| `atp_finals` | Turin | ATP Finals | 2027-11-14 | BUDOUCÍ |
+| `next_gen_atp_finals` | TBD | Next Gen Finals | TBD (W50) | BUDOUCÍ |
+| `slot_2027_w45_tbd` | TBD (referenční klíč, nikoli ID série) | ATP 250 | W45 (listopad) | PŘEDBĚŽNÉ |
+
+### 2028 a později — jednotlivá oznámení, ne úplný kalendář
+
+| Rok/horizont | ID / referenční klíč | Místo/označení | Kategorie | Stav |
+|---|---|---|---|---|
+| 2028 | `atp_finals` | Itálie, město TBD | ATP Finals | BUDOUCÍ |
+| 2029 | `atp_finals` | Itálie, město TBD | ATP Finals | BUDOUCÍ |
+| 2030 | `atp_finals` | Itálie, město TBD | ATP Finals | BUDOUCÍ |
+| Nejdříve 2028 | `saudi_masters_announced` (referenční klíč) | Saúdská Arábie | Masters 1000 | PŘEDBĚŽNÉ |
+
+[ATP oznámení nového Masters v Saúdské Arábii](https://www.atptour.com/en/news/saudi-atp-masters-1000-announcement-october-2025) uvádí nejdřívější start v roce 2028, nikoli definitivní konkrétní edici; proto pouze jeden podmíněný záznam. Po roce 2027 nebyl tímto krokem potvrzen úplný roční soupis; další oznámení, včetně jednotlivých Grand Slamů a dalších pořadatelských smluv, doplnit se zdrojem, ne extrapolací. Nevyřešený slot 2026 zůstává výše jako historická inventurní nejistota, nikoli budoucí edice.

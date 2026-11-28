@@ -136,7 +136,7 @@ export function SavedRevisionHistoryPanel({
     [revision.revision_id,revision.kind,revision.revision_branch_id,revision.parent_revision_id??'',
       typeof revision.change_summary?.summary==='string'?revision.change_summary.summary:'',String(revision.sequence)]
       .some(value=>value.toLowerCase().includes(historySearch.trim().toLowerCase())))
-  const kindOptions=[...new Set(loaded.map(revision=>revision.kind))].sort()
+  const kindOptions=[...new Set(loaded.map(revision=>revision.kind))].sort((a,b)=>a.localeCompare(b,language))
   const sharedCount=loaded.filter(revision=>revision.is_shared_revision).length
   const recoveryActivityQuery = useQuery({
     queryKey: ['saved-revision-recovery-activity', runId, branchId],

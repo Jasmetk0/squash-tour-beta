@@ -246,7 +246,8 @@ export function SavedTourEditionPage():JSX.Element {
       {Array.from({length:groupSchedule.group_count},(_,i)=>i+1).map(groupIndex=>{
         const fixtures=groupSchedule.matches.filter(m=>m.group_index===groupIndex)
           .sort((a,b)=>a.match_day_ordinal-b.match_day_ordinal||a.match_order-b.match_order)
-        const members=[...new Set(fixtures.flatMap(m=>[m.top_player_id,m.bottom_player_id]))].sort()
+        const members=[...new Set(fixtures.flatMap(m=>[m.top_player_id,m.bottom_player_id]))]
+          .sort((a,b)=>a.localeCompare(b))
         const rows=groupStandings?.groups.find(g=>g.group_index===groupIndex)?.rows
         const finalRows=rows&&rows.length===members.length&&rows.every(r=>members.includes(r.player_id))?rows:null
         const publishedCount=fixtures.filter(m=>matches.some(r=>r.match_id===m.match_id&&r.draw_type==='group')).length

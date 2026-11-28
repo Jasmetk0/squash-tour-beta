@@ -214,7 +214,17 @@ jobs:
           }
           Remove-Item Env:BETA_ENGINE_NEW_RUN_SAVED_STORAGE -ErrorAction SilentlyContinue
           if ($IsWindows -and '${{ matrix.variant }}' -ne 'control') {
-            python ../orchestration/scripts/run_giant_correctness_portable.py -q $tests 2>&1 | Tee-Object -FilePath (Join-Path $root 'preflight.log')
+            # The prepared Save module opens many real HTTP/SQLite servers. Run
+            # it in a clean interpreter, rather than after other server-heavy
+            # modules. Preserve all assertions, startup/request limits and the
+            # shared 30-minute step cap; no retry or failure suppression.
+            $saveTests = @($tests | Where-Object { $_ -eq 'tests/api/test_save_prepared_checkpoint.py' })
+            if ($saveTests.Count -ne 1) { throw 'Prepared Save gate must be selected exactly once' }
+            $otherTests = @($tests | Where-Object { $_ -ne $saveTests[0] })
+            if ($otherTests.Count + $saveTests.Count -ne $tests.Count) { throw 'Correctness test partition mismatch' }
+            python ../orchestration/scripts/run_giant_correctness_portable.py -q -rA $saveTests 2>&1 | Tee-Object -FilePath (Join-Path $root 'preflight-save.log')
+            if ($LASTEXITCODE -ne 0) { throw 'Isolated prepared Save correctness gate failed' }
+            python ../orchestration/scripts/run_giant_correctness_portable.py -q $otherTests 2>&1 | Tee-Object -FilePath (Join-Path $root 'preflight.log')
           } else {
             python -m pytest -q $tests 2>&1 | Tee-Object -FilePath (Join-Path $root 'preflight.log')
           }

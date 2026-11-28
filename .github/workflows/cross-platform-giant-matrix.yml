@@ -112,7 +112,7 @@ jobs:
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       # Owner-authorized one-shot full run; ordinary workflow pushes stay pilot.
-      MODE: ${{ inputs.mode || (github.event_name == 'push' && github.event.head_commit.message == 'test: launch full giant matrix 2026-11-28' && 'full' || 'pilot') }}
+      MODE: "${{ inputs.mode || (github.event_name == 'push' && github.event.head_commit.message == 'test: launch full giant matrix 2026-11-28' && 'full' || 'pilot') }}"
     steps:
       - name: Configure Git for portable checkouts
         run: |

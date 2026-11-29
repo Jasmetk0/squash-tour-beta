@@ -216,7 +216,55 @@ and an exact retry of the same Save request (an uncertain response). Order
 
 ## Restart, reader, rollback and interrupted Save
 
-VERIFICATION_RESULTS
+Each case ran as a fresh process on a fresh SHA-checked copy. It used the same ID
+sequence as the A/B trials, so its logical state can be compared with them.
+
+- **Week Transition A/B pair** (input after both W16 confirms,
+  `w16-pre-transition.sqlite` `e7e05927…7242`, transition + Save + exact retry):
+
+  | | A | B |
+  |---|---:|---:|
+  | WAL frames | 112,170 | **58,525** (−47.8 %) |
+  | process write | 909 MB | **477 MB** |
+  | WAL file | 441 MB | **230 MB** |
+  | COMMIT | 1.18 s | **0.49 s** |
+  | DB size | 573.0 MB | 573.0 MB |
+
+  Transition wall time was 148.7 / 150.3 s and its Save 101.6 / 99.0 s, with peak
+  RSS 8.1 / 7.9 GiB. The logical state is identical in both arms, as are the
+  inspection digest `35918147…4384` and the new HEAD `saved-revision-2ab3d486…`.
+  The retry of the same Save request returned 409.
+- **Restart** of the uninterrupted post-Save state of both arms (03-B, 04-A): a new
+  process, first cold read 225 / 235 s, Tour inspection equal to the pre-restart
+  inspection (`d6c96b60…`). `verify_saved_history_http` and the complete
+  SQLite Saved v2 ancestry check passed (99 revisions). The restart changed no
+  logical row, and the post-Save states of A and B are logically identical.
+- **Rollback after a flushed write** (B): a diagnostic hook raised after the slot
+  command had flushed its 211 MB live-row rewrite, inside the production
+  transaction. Before the rollback, 211 MB of uncommitted pages had already
+  spilled into the WAL file; `mxFrame` stayed 0. HTTP returned 409. Saved HEAD,
+  checkpoint and Tour fingerprints and draft version were unchanged. The real
+  command then committed 54,142 frames. The final logical state and inspection
+  equal the uninterrupted B trials.
+- **Controlled termination right after the Save COMMIT** (A and B):
+  `os._exit` ran inside the COMMIT wrapper. There was no HTTP response, no
+  post-commit Python, no explicit checkpoint and no connection close. The
+  receipt was therefore lost, exactly as with a crash. A new process opened the
+  file with its `-wal`/`-shm`. HEAD was the committed revision, 99 revisions
+  passed the history API and ancestry checks, and the inspection equalled the
+  uninterrupted run. The logical state equalled the uninterrupted trials. This
+  Save appended 1,989 frames, more than `wal_autocheckpoint`, so the COMMIT had
+  already backfilled them. The WAL-only case is next.
+- CRASH_DRAW_RESULT
+- **Concurrent reader.** The production HTTP read of a historical revision
+  (`GET …/saved-revisions/{id}`, revisions 50 and 20) concurrently with the slot
+  Save was **killed by the 15 GiB container OOM limit** in all four attempts. The
+  in-process uvicorn held the Save and the read at the same time: 12.6–13.9 GiB
+  anon RSS, `dmesg` "Memory cgroup out of memory". The read validates the
+  complete reachable lineage while the Save holds ~8 GiB. That is a memory
+  finding outside physical persistence. It is recorded here because the 120 s
+  Save acceptance cannot be shown with such a reader on a 15 GiB host, let alone
+  the 8 GB reference PC. HELD_READER_RESULT
 
 ## Is physical persistence the next priority?
 

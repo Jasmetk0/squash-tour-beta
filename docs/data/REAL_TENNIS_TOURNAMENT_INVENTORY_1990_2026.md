@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 162 HOTOVO, 12 ROZPRACOVÁNO, 2379 NEZAHÁJENO; zbývá 2391 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 163 HOTOVO, 12 ROZPRACOVÁNO, 2378 NEZAHÁJENO; zbývá 2390 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -2976,7 +2976,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `next_gen_atp_finals` | Next Gen ATP Finals | Reggio Calabria | Next Gen Finals | [2026-12-09 – 2026-12-13](https://www.nextgenatpfinals.com/en/news/reggio-calabria-to-host-2026-next-gen-atp-finals) | BUDOUCÍ |
 | `grand_slam_australian_open` | [Australian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#australian-open-2026) | Melbourne | Grand Slam | 2026-01-18 – 2026-02-01 | HOTOVO |
 | `grand_slam_roland_garros` | [Roland Garros](REAL_TENNIS_TOURNAMENT_REGISTER.md#roland-garros-2026) | Paris | Grand Slam | 2026-05-24 – 2026-06-07 | HOTOVO |
-| `grand_slam_us_open` | US Open | New York | Grand Slam | — | NEZAHÁJENO |
+| `grand_slam_us_open` | [US Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#us-open-2026) | New York | Grand Slam | 2026-08-30 – 2026-09-13 | HOTOVO |
 | `grand_slam_wimbledon` | [Wimbledon](REAL_TENNIS_TOURNAMENT_REGISTER.md#wimbledon-2026) | London (Wimbledon) | Grand Slam | 2026-06-29 – 2026-07-12 | HOTOVO |
 
 ## Budoucí edice — oficiální plán, nikoli historický výsledek
@@ -3156,3 +3156,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-29:** Montreal doplňkový audit, E/B/P beze změny. Cincinnati 2026 nominálně dokončeno; pořadatel potvrzuje 48Q/12 a Q11.–12.8., Main finanční originál textově a Q sekundární shoda, standardní SE rezerva odvozena z dobové normy; registr a inventura synchronizovány.
 
 **Aktualizace pokrytí 2026-11-29:** Winston-Salem 2026 rozpracován; kompletní pořadatelský plán, specifické PB a body 8/4, Main finance primární text a Q sekundární shoda; E otevřeno kvůli původní alokaci rezerv. Registr a inventura synchronizovány.
+
+**Aktualizace pokrytí 2026-11-29:** Winston-Salem doplňkový audit E beze změny. US Open 2026 nominálně dokončen; 128/128, 239 uzlů, Main acceptance a pravidla vizuálně, Q plán vs dešťový posun oddělen, WC Challenge v rámci 9 WC. Registry synchronizovány.

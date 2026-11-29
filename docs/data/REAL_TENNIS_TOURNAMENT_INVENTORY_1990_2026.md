@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 127 HOTOVO, 9 ROZPRACOVÁNO, 2417 NEZAHÁJENO; zbývá 2426 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 128 HOTOVO, 9 ROZPRACOVÁNO, 2416 NEZAHÁJENO; zbývá 2425 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -2924,7 +2924,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `auckland` | [Auckland](REAL_TENNIS_TOURNAMENT_REGISTER.md#auckland-2026) | Auckland | ATP 250 | 2026-01-12 – 2026-01-17 | ROZPRACOVÁNO |
 | `montpellier` | [Montpellier](REAL_TENNIS_TOURNAMENT_REGISTER.md#montpellier-2026) | Montpellier | ATP 250 | 2026-02-02 – 2026-02-08 | ROZPRACOVÁNO |
 | `buenos_aires` | [Buenos Aires](REAL_TENNIS_TOURNAMENT_REGISTER.md#buenos-aires-2026) | Buenos Aires | ATP 250 | 2026-02-09 – 2026-02-15 | HOTOVO |
-| `dallas` | Dallas | Dallas | ATP 500 | 2026-02-09 – 2026-02-15 | NEZAHÁJENO |
+| `dallas` | [Dallas](REAL_TENNIS_TOURNAMENT_REGISTER.md#dallas-2026) | Dallas | ATP 500 | 2026-02-09 – 2026-02-15 | HOTOVO |
 | `rotterdam` | Rotterdam | Rotterdam | ATP 500 | 2026-02-09 – 2026-02-15 | NEZAHÁJENO |
 | `delray_beach` | Delray Beach | Delray Beach | ATP 250 | 2026-02-16 – 2026-02-22 | NEZAHÁJENO |
 | `doha` | Doha | Doha | ATP 500 | [2026-02-16 – 2026-02-21](https://www.atptour.com/en/scores/results-archive?year=2026) | NEZAHÁJENO |
@@ -3080,3 +3080,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-29:** Montpellier 2026 zahájeno; E/R otevřeny, čtyři WC doloženy, inventura a registr synchronizovány.
 
 **Aktualizace pokrytí 2026-11-29:** Buenos Aires 2026 nominálně dokončen; původní Main acceptance, program, Main/Q finance a dobová NG norma ověřeny; registr a inventura synchronizovány.
+
+**Aktualizace pokrytí 2026-11-29:** Dallas 2026 nominálně dokončen; Q originál a lednový rulebook vizuálně, R32/R16 překryv a rozdíl 1 USD dokumentovány; registr a inventura synchronizovány.

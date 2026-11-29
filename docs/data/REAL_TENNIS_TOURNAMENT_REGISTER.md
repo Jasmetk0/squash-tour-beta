@@ -1,6 +1,6 @@
 # Historický registr tenisových turnajů — mužská dvouhra
 
-**Stav k 2026-11-29: 136 ročníků: nově dokončeno Buenos Aires 2026; nově rozpracováno Montpellier 2026; nově Australian Open 2026 dokončen v nominálním rozsahu; nově rozpracováno Auckland 2026; nově rozpracováno Adelaide 2026; nově rozpracováno Hong Kong 2026; nově rozpracováno Brisbane 2026; audit uzavřel P u Auckland 2024/2025, Santiago 2024, Buenos Aires 2025, Paris a Miami 2025 a E u Marseille 2024 a Hamburg 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Shanghai 2024 P a Montpellier 2025 E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
+**Stav k 2026-11-29: 137 ročníků: nově dokončeno Dallas 2026; nově dokončeno Buenos Aires 2026; nově rozpracováno Montpellier 2026; nově Australian Open 2026 dokončen v nominálním rozsahu; nově rozpracováno Auckland 2026; nově rozpracováno Adelaide 2026; nově rozpracováno Hong Kong 2026; nově rozpracováno Brisbane 2026; audit uzavřel P u Auckland 2024/2025, Santiago 2024, Buenos Aires 2025, Paris a Miami 2025 a E u Marseille 2024 a Hamburg 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Shanghai 2024 P a Montpellier 2025 E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
 
 ## Rozhodnutí vlastníka — 2026-11-27: plán je referencí
 
@@ -170,10 +170,11 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 2026 | [Australian Open](#australian-open-2026) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2026 | [Montpellier](#montpellier-2026) | ✓ | ✓ | ✓* | ? | ✓ | ? | ✓ | ✓* | ✓* | ROZPRACOVÁNO |
 | 2026 | [Buenos Aires](#buenos-aires-2026) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
+| 2026 | [Dallas](#dallas-2026) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 
 `*` H: doložena okna kol; přesné původní počty zápasů jednotlivých dnů u vícedenních kol se nedokládají odhadem. Z: dobové zdroje jsou dohledatelné, některé pouze indexovaným textem; chybějí nezávisle získané PDF bajty/otisky. Obojí je transparentně zaznamenáno. U 2025 E*: datum uzávěrek odvozeno z dobového předpisu, hodina losu Q neověřena, ale Main los doložen; ATP rankingový předpis 2025 byl následně úspěšně zkontrolován i vizuálně na tištěné str. 264. AO 2024 H*: oficiální říjnový program textově dostupný, obrazové vykreslení selhalo; potvrzen dobovým programem pořadatele a předturnajovým přehledem. R*: dobový Grand Slam předpis v textovém zrcadle a ATP oznámení bodů; přímé PDF rulebooků nebylo dostupné.
 
-**Součet registru:** 136 zpracovaných ročníků; 127 hotových v nominálním rozsahu; 9 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
+**Součet registru:** 137 zpracovaných ročníků; 128 hotových v nominálním rozsahu; 9 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
 
 ### Fronta dalších ročníků (pracovní pořadí, nikoli převzaté důkazy)
 
@@ -316,6 +317,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 134 | Australian Open 2026 | HOTOVO (nominální rozsah) |
 | 135 | Montpellier 2026 | ROZPRACOVÁNO |
 | 136 | Buenos Aires 2026 | HOTOVO (nominální rozsah) |
+| 137 | Dallas 2026 | HOTOVO (nominální rozsah) |
 | 71 | Audit existujících edic 2024 | PROBÍHÁ (bez dalších soutěží mimo rozsah) |
 
 Po prvním bloku Grand Slamů 2024–2025 zpracovávat ostatní turnaje ATP 2024 a 2025 chronologicky podle dobového kalendáře, následně další ročníky postupně. Startovní inventura: `buuk` commit `29784d51d01d9d747705be8abae30f0c82706c1e`, soubor `config/reference_packages/atp_tour_1990_2026/calendar_dates_v1.json` obsahuje 62 datovaných záznamů roku 2024, prvně Brisbane, Hong Kong, Adelaide, Auckland. Jde o pracovní seznam, ne potvrzený celkový počet historických akcí; ověřovat identitu jednotlivých položek; dle rozhodnutí vlastníka z 28.11. týmové a obdobné soutěže mimo rozsah nedoplňovat. Neoznačovat celý rok hotový pouze podle těchto 62 položek. Záznamy nikdy nevyplňovat pouze z podobného ročníku. Přesný postup u každého ročníku: (1) identita a dobový detail sheet; (2) plán fází a kol; (3) nominální struktura Main/Q a entry; (4) dobový rulebook, body a odměny; (5) porovnání nezávislého dokladu/losu, aritmetické kontroly, záznam rozporů; (6) aktualizace tabulky pokrytí. Při blokujícím neověřeném povinném údaji jej označit, necertifikovat profil a nejdříve řešit jeho doložení. Po opakované a zdokumentované neúspěšné rešerši lze konkrétní mezeru odložit do otevřeného seznamu a pokračovat dalším ročníkem; nedochází k povýšení stavu a položka se znovu kontroluje při získání lepšího zdroje.
@@ -14032,7 +14034,74 @@ Main 496475 USD + Q 30300 USD = 526775 USD. Main ATP Day1 vizuálně a originál
 - [Infobae 7.2.](https://www.infobae.com/deportes/2026/02/07/con-11-representantes-locales-se-sorteo-el-cuadro-principal-del-argentina-open/), [El Gráfico 7.2.](https://www.elgrafico.com.ar/articulo/atp/97488/se-definio-el-cuadro-principal-del-argentina-open), [DEPORTV](https://deportv.gob.ar/tenis/correntino-midon-cuadro-principal-argentina-open-tenis-nid%3A11083), [Canal Tenis losy](https://canaltenis.com/cuadro-argentina-open-2026/), [ES ročník](https://es.wikipedia.org/wiki/Torneo_de_Buenos_Aires_2026).
 - H*/E*/R*/Z*: Q acceptance/DS, přesné časy a denní splity, individuální NG/SE/LE ledger, předstartovní a konečné losy po finále, vizuální načtení obou archivních exportů; nominální kvóty a finance doloženy. Další Dallas 2026.
 
+## Dallas 2026
+
+**HOTOVO (nominální rozsah, 9/9 s H*/E*/R*/Z*).** Rešerše 29.11.2026. Pouze reálný tenis, samostatné právní posouzení #1947.
+
+### 1. Identita a harmonogram
+
+Nexo Dallas Open, ATP 500 ID424, Ford Center at The Star, Frisco (ATP označení Dallas), Texas, USA; halový tvrdý povrch, America/Chicago (CST UTC−6). Pátá místní edice od 2022, 58. edice širší série podle ATP; ATP 500 od 2025. Q 7.–8.2., Main 9.–15.2.2026, bez překryvu. ATP preview 3.2. předem oznamuje Main los 7.2. 14:00, Q1 10:00, Q2 12:00, Main po–pá sessions 12:00/19:00, SF sobota 12:00/17:00 a F neděle 13:00. Areál pro SF uvádí 12:00/18:00; rozdílné oznámené session hodiny zachovány, přesný původní SF OOP nezískán. Finálový ATP OOP vizuálně potvrzuje 13:00. Sobotní All-American Classic je mimo mužskou ATP dvouhru, ne další Q fáze.
+
+| Kolo | Plánované místní okno | Nominální uzly |
+|---|---|---:|
+| Q1 | 7.2. | 8 |
+| Q2 | 8.2. | 4 |
+| R32 | 9.–11.2. | 16 |
+| R16 | 11.–12.2. | 8 |
+| QF | 13.2. | 4 |
+| SF | 14.2. | 2 |
+| F | 15.2. | 1 |
+
+R32/R16 překryv 11.2. přímo dokládá předdenní ATP Day3 (čtyři zbývající R32 v plánu), nikoli mimořádný jednotlivý přesun. Pořadatelské výsledky místních dnů potvrzují R32 4+8+4 a R16 3+5; nepoužívat UTC den z agregátoru. Nezískán kompletní původní předturnajový denní plán ani OOP kromě F. Sekundární KhelNow R32 jen 9.–10.2. je příliš úzké proti dobovému Day3. QF/SF termíny přímo v programu areálu.
+
+### 2. Geometrie a vstupní kvóty
+
+| Parametr | Main | Q |
+|---|---:|---:|
+| Účastníci / pozice | 32 / 32 | 16 / 16 |
+| DA (při rezervaci SE a A+) | 23 | 13 |
+| Standardní WC | 3 | 3 |
+| Podmíněná A+ WC | 1 | 0 |
+| SE rezerva | 1 | 0 |
+| Q postupy | 4 | 4 |
+| Nasazení | 8 | 8 |
+| BYE | 0 | 0 |
+| Uzly | 31 | 12 |
+
+Dobový předpis ATP revize 25.1.2026 §7.08 B/E a §7.12 A: Main 23–25 DA, 3 běžné WC + podmíněná regionální A+ WC, 0–1 SE, 4 Q; při neuplatnění rezerv přechází místo do DA. A+ jmenování do pátku 10:00 ET. Q16 pro ATP500 znamená 13 DA+3 WC (nikoli ATP250 14+2). ATP250 NG rezervy v tomto týdnu patří do ATP250, nelze je přičíst Dallasu. Dva dobové sekundární Main přepisy ukazují 24 DA+4 WC+4 Q, SE0; jde o předběžnou alokaci, ne doklad využití A+. Pořadatelské oznámení 14.1. zveřejnilo seznam DA a první WC, ne podepsaný kompletní acceptance. TennisTeen Q hlavička 14 DA+2 WC odporuje předpisu a konečnému Q se třemi označenými WC; proto nominálně 13+3. Original cutoffs Main70/Q175, rank dates 12.1./19.1. dle dobového přepisu, nikoli originální acceptance. ATP Day1 a pořadatelský Main potvrzují tři skutečné WC, čtyři Q; jeden pozdější LL Kypson nahrazuje hráče, nemění kapacitu. Archivní Main 9.2. má last DA Duckworth86, 8 seedů; přímý konečný Main PDF nezískán. Konečný Q ATP vizuálně 8 seedů, 3 WC, 2 Alt, 1 PR, last DA Kwiatkowski340. 16+8+4+2+1=31, Q8+4=12, celkem 43 uzlů.
+
+### 3. Dobová pravidla, body a finance
+
+ATP §7.03/7.08/7.10/7.12/7.13, BO3 s tiebreaky, rozdělení Q do čtyř sekcí a postup vítězů, náhradníci a LL dle tehdejší normy. Main deadline odvozen 12.1. 12:00 ET, Q 19.1. 12:00 ET, skutečné uzávěrky a Q losovací čas nedoloženy; přesný Main los dle preview je plán. Žádná BYE bodová výjimka v této geometrii.
+
+| Výsledek | Nominální příjemci | Body | USD |
+|---|---:|---:|---:|
+| W | 1 | 500 | 529945 |
+| F | 1 | 330 | 285095 |
+| SF | 2 | 200 | 151935 |
+| QF | 4 | 100 | 77625 |
+| R16 | 8 | 50 | 41435 |
+| R32 | 16 | 0 | 22095 |
+| Q postup | 4 | 25 | 0 samostatně |
+| Q2 prohra | 4 | 13 | 11325 |
+| Q1 prohra | 8 | 0 | 6355 |
+
+Main 2114410 USD + Q 96140 USD = 2210550 USD nominální mužské dvouhry. Main tabulka ATP Day1 str.2 vizuálně, archivní ATP Main textově a preview 3.2. shodně 22095 USD za R32. Oddělený oficiální článek prize money 4.2. uvádí 22096; pracovní rozhodnutí pro nominální registr je 22095 dle novějšího Day1 a losu, nikoli průměr a nikoli potvrzení skutečné individuální platby. Q obě sazby a body primárně vizuálně v ATP Q originálu a textově v archivní kopii. Eventová dotace 2833335 USD v ročníkových primárních dokladech; overview uvádí odlišných 2760000 a 28 hráčů v zastaralém obecném popisu, nepřebírat pro 2026.
+
+### 4. Evidence a limity
+
+- DAL26-1 [ATP/pořadatel preview 3.2.](https://www.dallasopen.com/en/media/news/dallas-2026-history-draw-schedule), [areál program 2026](https://thestarinfrisco.com/calendar/nexo-dallas-open-2026/), [oznámení losu 7.2.](https://www.dallasopen.com/en/media/news/dallas-2026-draw-saturday), [ATP F OOP](https://www.protennislive.com/posting/2026/424/op.pdf) vizuálně.
+- DAL26-2 [ATP Day1](https://www.atptour.com/-/media/da291ab89be545f5b3c8b073f2cccc33.pdf) str.2 vizuálně, [ATP Day3](https://www.atptour.com/-/media/faf1d774c81d4568a4bed344e9650a19.pdf) str.1 vizuálně, [Day6](https://www.atptour.com/-/media/12285a0a5e894c9fa39e84f6388e4a9c.pdf) str.1 vizuálně.
+- DAL26-3 [originální ATP Q](https://www.protennislive.com/posting/2026/424/qs.pdf) vizuálně; [archiv Main](https://britwatchsports.com/wp-content/uploads/2021/11/ATP-Dallas-S-20260902-1.pdf), [archiv Q](https://britwatchsports.com/wp-content/uploads/2021/11/ATP-Dallas-QS-20260902-1.pdf), textově (screenshoty 403). [Pořadatelský Main](https://www.dallasopen.com/en/scores/draw).
+- DAL26-4 [ATP Competition 25.1.2026](https://www.atptour.com/-/media/files/rulebook/2026/2026-rulebook-chapter-7_the-competition_25jan26.pdf) tištěné str.161/163/164 vizuálně, relevantní §§ textově. [TennisTeen](https://www.tennisteen.it/entry-list/atp/24479-atp-entry-list-9-15-febbraio-2026.html), [Canal Tenis](https://canaltenis.com/entry-list-atp-dallas-2026/), [pořadatel field 14.1.](https://www.dallasopen.com/en/media/news/2026-nexo-dallas-open-player-field).
+- DAL26-5 [prize money 4.2.](https://www.dallasopen.com/en/media/news/dallas-2026-prize-money), [ATP overview](https://www.atptour.com/en/tournaments/nexo-dallas-open/424/overview), [DE ročník](https://de.wikipedia.org/wiki/Dallas_Open_2026), [FR ročník](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Dallas_(ATP_2026)).
+- DAL26-6 [pořadatelské výsledky 9.2.](https://www.dallasopen.com/en/scores/results?resultDay=3), [10.2.](https://www.dallasopen.com/en/scores/results?resultDay=4), [11.2.](https://www.dallasopen.com/en/scores/results?resultDay=5), [12.2.](https://www.dallasopen.com/en/scores/results?resultDay=6), [ATP 11.2.](https://www.atptour.com/en/news/paul-brooksby-dallas-2026-wednesday).
+- H*/E*/R*/Z*: původní signed acceptance/DS, skutečné uzávěrky a Q los, kompletní předturnajové OOP, SF hodina, individuální SE/A+ release, konečný Main PDF a vizuální archiv Main, míče/model povrchu, skutečné platby. Nominální geometrie, body a obě finanční tabulky doloženy. Další Rotterdam 2026.
+
 ## Otevřené položky k opakované kontrole
+
+**Dallas 2026 — H*/E*/R*/Z*:** signed acceptance/DS, Q los, skutečné uzávěrky, úplné OOP a SF session 17/18, A+/SE release, konečný Main a vizuální archiv Main, skutečné platby. Nominální R32 22095 USD dle losu/Day1, 22096 v článku 4.2. ponecháno jako rozpor.
+
 
 **Buenos Aires 2026 — H*/E*/R*/Z*:** Q acceptance/DS, skutečné časy, NG/SE/LE ledger, předstartovní a konečné losy, úplné OOP; obě finanční tabulky primární, Main vizuálně a Q textově.
 

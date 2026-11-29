@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 125 HOTOVO, 6 ROZPRACOVÁNO, 2422 NEZAHÁJENO; zbývá 2428 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 125 HOTOVO, 7 ROZPRACOVÁNO, 2421 NEZAHÁJENO; zbývá 2428 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -134,8 +134,8 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2023 | 62 | 4 | 66 | 0 | 0 | 66 | 66 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
-| 2026 | 55 | 4 | 59 | 0 | 2 | 57 | 59 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **125** | **6** | **2422** | **2428** | **25** |
+| 2026 | 55 | 4 | 59 | 0 | 3 | 56 | 59 | 0 |
+| **Celkem** | **2406** | **147** | **2553** | **125** | **7** | **2421** | **2428** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2920,7 +2920,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 |---|---|---|---|---|---|
 | `brisbane` | [Brisbane](REAL_TENNIS_TOURNAMENT_REGISTER.md#brisbane-2026) | Brisbane | ATP 250 | [2026-01-04 – 2026-01-11](https://www.atptour.com/en/scores/results-archive?year=2026) | ROZPRACOVÁNO |
 | `hong_kong` | [Hong Kong](REAL_TENNIS_TOURNAMENT_REGISTER.md#hong-kong-2026) | Hong Kong | ATP 250 | 2026-01-05 – 2026-01-11 | ROZPRACOVÁNO |
-| `adelaide` | Adelaide | Adelaide | ATP 250 | 2026-01-12 – 2026-01-17 | NEZAHÁJENO |
+| `adelaide` | [Adelaide](REAL_TENNIS_TOURNAMENT_REGISTER.md#adelaide-2026) | Adelaide | ATP 250 | 2026-01-12 – 2026-01-17 | ROZPRACOVÁNO |
 | `auckland` | Auckland | Auckland | ATP 250 | 2026-01-12 – 2026-01-17 | NEZAHÁJENO |
 | `montpellier` | Montpellier | Montpellier | ATP 250 | 2026-02-02 – 2026-02-08 | NEZAHÁJENO |
 | `buenos_aires` | Buenos Aires | Buenos Aires | ATP 250 | 2026-02-09 – 2026-02-15 | NEZAHÁJENO |
@@ -3070,3 +3070,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-29:** Brisbane 2026 zahájeno; E/R otevřeny, inventura a registr synchronizovány.
 
 **Aktualizace pokrytí 2026-11-29:** Hong Kong 2026 zahájeno; E/R otevřeny, inventura a registr synchronizovány.
+
+**Aktualizace pokrytí 2026-11-29:** Adelaide 2026 zahájeno; R otevřeno, E* doloženo nominálně, inventura a registr synchronizovány.

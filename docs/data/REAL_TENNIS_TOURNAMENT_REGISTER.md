@@ -1,6 +1,6 @@
 # Historický registr tenisových turnajů — mužská dvouhra
 
-**Stav k 2026-11-29: 131 ročníků: nově rozpracováno Hong Kong 2026; nově rozpracováno Brisbane 2026; audit uzavřel P u Auckland 2024/2025, Santiago 2024, Buenos Aires 2025, Paris a Miami 2025 a E u Marseille 2024 a Hamburg 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Shanghai 2024 P a Montpellier 2025 E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
+**Stav k 2026-11-29: 132 ročníků: nově rozpracováno Adelaide 2026; nově rozpracováno Hong Kong 2026; nově rozpracováno Brisbane 2026; audit uzavřel P u Auckland 2024/2025, Santiago 2024, Buenos Aires 2025, Paris a Miami 2025 a E u Marseille 2024 a Hamburg 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Shanghai 2024 P a Montpellier 2025 E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
 
 ## Rozhodnutí vlastníka — 2026-11-27: plán je referencí
 
@@ -165,10 +165,11 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 2025 | [Next Gen ATP Finals](#next-gen-atp-finals-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2026 | [Brisbane](#brisbane-2026) | ✓ | ✓ | ✓* | ? | ✓ | ? | ✓ | ✓ | ✓* | ROZPRACOVÁNO |
 | 2026 | [Hong Kong](#hong-kong-2026) | ✓ | ✓ | ✓* | ? | ✓ | ? | ✓* | ✓* | ✓* | ROZPRACOVÁNO |
+| 2026 | [Adelaide](#adelaide-2026) | ✓ | ✓ | ✓* | ✓* | ✓ | ? | ✓ | ✓* | ✓* | ROZPRACOVÁNO |
 
 `*` H: doložena okna kol; přesné původní počty zápasů jednotlivých dnů u vícedenních kol se nedokládají odhadem. Z: dobové zdroje jsou dohledatelné, některé pouze indexovaným textem; chybějí nezávisle získané PDF bajty/otisky. Obojí je transparentně zaznamenáno. U 2025 E*: datum uzávěrek odvozeno z dobového předpisu, hodina losu Q neověřena, ale Main los doložen; ATP rankingový předpis 2025 byl následně úspěšně zkontrolován i vizuálně na tištěné str. 264. AO 2024 H*: oficiální říjnový program textově dostupný, obrazové vykreslení selhalo; potvrzen dobovým programem pořadatele a předturnajovým přehledem. R*: dobový Grand Slam předpis v textovém zrcadle a ATP oznámení bodů; přímé PDF rulebooků nebylo dostupné.
 
-**Součet registru:** 131 zpracovaných ročníků; 125 hotových v nominálním rozsahu; 6 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
+**Součet registru:** 132 zpracovaných ročníků; 125 hotových v nominálním rozsahu; 7 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
 
 ### Fronta dalších ročníků (pracovní pořadí, nikoli převzaté důkazy)
 
@@ -306,6 +307,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 129 | Next Gen ATP Finals 2025 | HOTOVO (nominální rozsah) |
 | 130 | Brisbane 2026 | ROZPRACOVÁNO |
 | 131 | Hong Kong 2026 | ROZPRACOVÁNO |
+| 132 | Adelaide 2026 | ROZPRACOVÁNO |
 | 71 | Audit existujících edic 2024 | PROBÍHÁ (bez dalších soutěží mimo rozsah) |
 
 Po prvním bloku Grand Slamů 2024–2025 zpracovávat ostatní turnaje ATP 2024 a 2025 chronologicky podle dobového kalendáře, následně další ročníky postupně. Startovní inventura: `buuk` commit `29784d51d01d9d747705be8abae30f0c82706c1e`, soubor `config/reference_packages/atp_tour_1990_2026/calendar_dates_v1.json` obsahuje 62 datovaných záznamů roku 2024, prvně Brisbane, Hong Kong, Adelaide, Auckland. Jde o pracovní seznam, ne potvrzený celkový počet historických akcí; ověřovat identitu jednotlivých položek; dle rozhodnutí vlastníka z 28.11. týmové a obdobné soutěže mimo rozsah nedoplňovat. Neoznačovat celý rok hotový pouze podle těchto 62 položek. Záznamy nikdy nevyplňovat pouze z podobného ročníku. Přesný postup u každého ročníku: (1) identita a dobový detail sheet; (2) plán fází a kol; (3) nominální struktura Main/Q a entry; (4) dobový rulebook, body a odměny; (5) porovnání nezávislého dokladu/losu, aritmetické kontroly, záznam rozporů; (6) aktualizace tabulky pokrytí. Při blokujícím neověřeném povinném údaji jej označit, necertifikovat profil a nejdříve řešit jeho doložení. Po opakované a zdokumentované neúspěšné rešerši lze konkrétní mezeru odložit do otevřeného seznamu a pokračovat dalším ročníkem; nedochází k povýšení stavu a položka se znovu kontroluje při získání lepšího zdroje.
@@ -13680,6 +13682,74 @@ Main 514635 USD + Q 31420 USD = 546055 USD. Main ročníkový rozpis vizuálně 
 - HK26-7 předsezonní ATP Rulebook, kapitola VII, 19.12.2025, §7.04, 7.08, 7.10, 7.18, textové indexované pasáže, screenshot 403; pouze interpretace relevantních pravidel, ne reprodukce dokumentu.
 - HK26-8 [TennisTeen ročníková listina](https://www.tennisteen.it/entry-list/atp/24460-atp-entry-list-5-11-gennaio-2026.html); HK26-9 [Tenis-Živě](https://www.tenis-zive.cz/rubriky/atp/atp-hong-kong-program-vysledky-pavouk-live-stream_2177.html); HK26-10 [CZ ročník](https://web.kurzy.cz/wiki/Bank_of_China_Hong_Kong_Tennis_Open_2026); HK26-11 [TennisCompanion](https://tenniscompanion.org/prize-money/hong-kong/) indexované údaje, otevření 403.
 - Z* zdrojové limity výše; sportovní stav není právní clearance. E/R otevřeny, B*/P*/H* doplňky. Další Adelaide 2026.
+
+## Adelaide 2026
+
+**ROZPRACOVÁNO (8/9; R otevřeno).** Rešerše 29.11.2026; jednotlivá fakta, vlastní interpretace a výpočty. Bez reprodukce zdrojových losů, výsledků či dokumentů; právní clearance samostatně #1947.
+
+### 1. Identita a termíny
+
+ATP 250, Memorial Drive Tennis Centre (The Drive), Adelaide, Austrálie, venkovní tvrdý povrch; Australia/Adelaide (v lednu ACDT, UTC+10:30). Main 12.–17.1.2026, mužské Q 11.–12.1.2026. Předturnajová vládní zpráva ADL26-1 a ročníkové mediální přehledy ADL26-2/3. Obecný harmonogram společné akce uvádí Q 10.–11.1.; mužské Q je odlišné. Nepoužívat mediální AEDT časy jako místní.
+
+| Kolo | Místní okno | Nominální uzly |
+|---|---|---:|
+| Q1 | 11.1. | 8 |
+| Q2 | 12.1. | 4 |
+| R32 | 12.–13.1. | 12 |
+| R16 | 14.1. | 8 |
+| QF | 15.1. | 4 |
+| SF | 16.1. | 2 |
+| F | 17.1. | 1 |
+
+H*: ADL26-2 předturnajové oznámení pozdních kol, ADL26-3 mužské denní výsledky a ADL26-4 pořadatelská zpráva z 10.1. Rozdělení Q1/Q2 a pozdních kol potvrzeno. Main/Q překryv 12.1.; pozorované R32 5+7, nikoli jistý předturnajový split. Pozdější walkover nemění nominálních osm R16. Původní kompletní OOP zatím neověřen.
+
+### 2. Geometrie a nominální vstupy
+
+| Parametr | Main | Q |
+|---|---:|---:|
+| Účastníci / pozice | 28 / 32 | 16 / 16 |
+| DA při rezervách | 18 | 14 |
+| SE rezervy | 2 | 0 |
+| LE rezerva | 1 | 0 |
+| WC | 3 | 2 |
+| Řádné Q postupy | 4 | 4 |
+| Nasazení | 8 | 8 |
+| BYE | 4 | 0 |
+| Uzly | 27 | 12 |
+
+Main 18+2+1+3+4=28; Q14+2=16. Nevyužité rezervy nejsou dalšími účastníky. Předsezonní listina ADL26-5 výslovně uvádí obě alokace, soulad s §7.08 předpisu 19.12.2025 (str.161 vizuálně). Q čtyři sekce po čtyřech, 8+4=12; Main 12+8+4+2+1=27, dohromady 39. Předstartovní Main publikovaný 11.1. v 18:53 potvrzuje textově 4 BYE (první čtyři seedy), 8 seedů, 3 WC a 4 Q placeholdery; Q dokument z téhož dne textově potvrzuje 8 seedů, sekundární úplný Q přehled 2 WC a 2 alternates. Skutečný jeden LL není nominální kvóta. E*: přesná individuální administrace SE/LE, původní podepsaná acceptance/DS a skutečný okamžik losování nedoloženy. Listina uvádí ranking date 17.11.2025 (výslovně zveřejněný údaj, ne výpočet standardní lhůty). Finální cutoff není původní cutoff.
+
+### 3. Pravidla
+
+BO3 v obou fázích. Předsezonní §7.04 (str.150 vizuálně) potvrzuje samostatnou LE rezervu; §7.04 NG výslovně vylučuje týden se dvěma ATP akcemi, pokud se koná GS Q. Týden Adelaide/Auckland je právě takový (Australian Open mužská kvalifikace od 12.1.), proto se standardní NG rezervy nepřičítají. §7.20: LL přednostně z posledního Q kola, při nedostatku dřívější; při existující jedné volné pozici na konci Q los mezi dvěma nejvýše postavenými způsobilými hráči, při více volných místech velikost losované skupiny o jedno vyšší než počet odstoupení; bez volného místa na konci Q řazení podle příslušného rankingu. Denní přihlášení LL půl hodiny před prvním plánovaným zápasem. R zatím otevřeno: porovnat také novější předturnajovou revizi 22.12.2025 a ověřit úplná pravidla umístění kvalifikantů, náhrad a losování. Nepovažovat revizi 19.12. automaticky za poslední platnou.
+
+### 4. Body a odměny
+
+| Výsledek | Nominální příjemci | Body | USD |
+|---|---:|---:|---:|
+| W | 1 | 250 | 106490 |
+| F | 1 | 165 | 62115 |
+| SF | 2 | 100 | 36520 |
+| QF | 4 | 50 | 21155 |
+| R16 | 8 | 25* | 12285 |
+| R32 | 12 | 0 | 7510 |
+| Q postup | 4 | 13 | 0 samostatně |
+| Q2 prohra | 4 | 7 | 3755 |
+| Q1 prohra | 8 | 0 | 2050 |
+
+Main 514665 USD + Q 31420 USD = 546085 USD. *Po BYE při první prohře R16 body jako za R32 (0); předsezonní ATP rankingový předpis ADL26-8, text. ADL26-6 a ADL26-7 shodné Main/Q sazby z dobových dokumentů (text, screenshot obou 403) a mediální rozpis ADL26-9. Tennis365 chybně v souvislém textu přiřazuje R16 částku QF; vlastní tabulka i ostatní doklady uvádějí správnou sazbu. Nominální singlový součet není eventová dotace 700045 USD; neodvozovat individuální výplaty ani přepočtené AUD. P* a Z* kvůli nedostupné obrazové kontrole obou losů.
+
+### 5. Zdroje
+
+- ADL26-1 [vláda Jižní Austrálie, předturnajová zpráva](https://www.weare.sa.gov.au/news/novak-djokovic-to-headline-adelaide-international).
+- ADL26-2 [Tennis365, předturnajový harmonogram](https://www.tennis365.com/tennis-features/2026-atp-adelaide-international-entry-list-prize-money-ranking-points-key-dates); [DE ročník](https://de.wikipedia.org/wiki/Adelaide_International_2026/Herren) a [DE kvalifikace](https://de.wikipedia.org/wiki/Adelaide_International_2026/Herren/Qualifikation).
+- ADL26-3 [Sporting News, mužský program a denní výsledky](https://www.sportingnews.com/au/tennis/news/adelaide-international-schedule-draw-results-scores-2026-tennis-tournament/0190e5cde3c496b75be9ffb6).
+- ADL26-4 Tennis Australia, předstartovní zpráva 10.1.2026 „Aussies everywhere as Summer of Tennis hits Adelaide, Hobart“; navazující zpráva 11.1. potvrzuje souběžný Australian Open Q. Zdroje identifikovány, dokumenty nekopírovány.
+- ADL26-5 [TennisTeen, původní týdenní entry list](https://www.tennisteen.it/entry-list/atp/24465-atp-entry-list-12-18-gennaio-2026.html).
+- ADL26-6/7 Britwatchsports, dobové přílohy ATP-Adelaide-S-20261101 a ATP-Adelaide-QS-20261101, oba release 11.1.2026 18:53:21, textové údaje; obrazové načtení neúspěšné, PDF nekopírovány.
+- ADL26-8 ATP Rulebook 19.12.2025, kap. VII, §7.04/7.08/7.20; str.150 a 161 vizuálně, str.151 a 183 textově; kap. IX 19.12.2025, rankingový text k BYE a Q bodům. Revize 22.12.2025 identifikována, dosud neporovnána.
+- ADL26-9 [Sporting News, finanční přehled 17.1.](https://www.sportingnews.com/us/tennis/news/adelaide-international-2026-prize-money-how-much-winners-earn-total-pool/de41a21d8f44bd54b22d08b1), [TennisCompanion](https://tenniscompanion.org/prize-money/adelaide/) podpůrně.
+- Z*: podrobné limity výše; žádné tvrzení o právní clearance, viz #1947. Další Auckland 2026.
 
 ## Otevřené položky k opakované kontrole
 

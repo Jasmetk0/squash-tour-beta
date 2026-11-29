@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 110 HOTOVO, 19 ROZPRACOVÁNO, 2424 NEZAHÁJENO; zbývá 2443 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 112 HOTOVO, 17 ROZPRACOVÁNO, 2424 NEZAHÁJENO; zbývá 2441 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -123,9 +123,9 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
 | 2023 | 62 | 4 | 66 | 0 | 0 | 66 | 66 | 0 |
 | 2024 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
-| 2025 | 57 | 4 | 61 | 48 | 13 | 0 | 13 | 0 |
+| 2025 | 57 | 4 | 61 | 50 | 11 | 0 | 11 | 0 |
 | 2026 | 55 | 4 | 59 | 0 | 0 | 59 | 59 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **110** | **19** | **2424** | **2443** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **112** | **17** | **2424** | **2441** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2840,8 +2840,8 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 
 | Stabilní ID série | Označení | Doložené město | Kategorie | ATP okno | Stav v PR #1919 |
 |---|---|---|---|---|---|
-| `brisbane` | [Brisbane](REAL_TENNIS_TOURNAMENT_REGISTER.md#brisbane-2025) | — | ATP 250 | 2024-12-29 – 2025-01-05 | ROZPRACOVÁNO |
-| `hong_kong` | [Hong Kong](REAL_TENNIS_TOURNAMENT_REGISTER.md#hong-kong-2025) | — | ATP 250 | 2024-12-30 – 2025-01-05 | ROZPRACOVÁNO |
+| `brisbane` | [Brisbane](REAL_TENNIS_TOURNAMENT_REGISTER.md#brisbane-2025) | — | ATP 250 | 2024-12-29 – 2025-01-05 | HOTOVO |
+| `hong_kong` | [Hong Kong](REAL_TENNIS_TOURNAMENT_REGISTER.md#hong-kong-2025) | — | ATP 250 | 2024-12-30 – 2025-01-05 | HOTOVO |
 | `adelaide` | [Adelaide](REAL_TENNIS_TOURNAMENT_REGISTER.md#adelaide-2025) | — | ATP 250 | 2025-01-06 – 2025-01-11 | HOTOVO |
 | `auckland` | [Auckland](REAL_TENNIS_TOURNAMENT_REGISTER.md#auckland-2025) | — | ATP 250 | 2025-01-06 – 2025-01-11 | ROZPRACOVÁNO |
 | `montpellier` | [Montpellier](REAL_TENNIS_TOURNAMENT_REGISTER.md#montpellier-2025) | — | ATP 250 | 2025-01-27 – 2025-02-02 | ROZPRACOVÁNO |

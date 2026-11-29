@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 108 HOTOVO, 19 ROZPRACOVÁNO, 2426 NEZAHÁJENO; zbývá 2445 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 109 HOTOVO, 19 ROZPRACOVÁNO, 2425 NEZAHÁJENO; zbývá 2444 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -123,9 +123,9 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
 | 2023 | 62 | 4 | 66 | 0 | 0 | 66 | 66 | 0 |
 | 2024 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
-| 2025 | 57 | 4 | 61 | 46 | 13 | 2 | 15 | 0 |
+| 2025 | 57 | 4 | 61 | 47 | 13 | 1 | 14 | 0 |
 | 2026 | 55 | 4 | 59 | 0 | 0 | 59 | 59 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **108** | **19** | **2426** | **2445** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **109** | **19** | **2425** | **2444** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2895,7 +2895,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `paris_masters` | [Paris](REAL_TENNIS_TOURNAMENT_REGISTER.md#paris-2025) | Paris (Nanterre) | Masters 1000 | 2025-10-27 – 2025-11-02 | ROZPRACOVÁNO |
 | `belgrade` | [Athens](REAL_TENNIS_TOURNAMENT_REGISTER.md#athens-2025) | Athens | ATP 250 | 2025-11-02 – 2025-11-08 | HOTOVO |
 | `metz` | [Metz](REAL_TENNIS_TOURNAMENT_REGISTER.md#metz-2025) | Metz | ATP 250 | 2025-11-02 – 2025-11-08 | HOTOVO |
-| `atp_finals` | ATP Finals | — | ATP Finals | 2025-11-09 – 2025-11-16 | NEZAHÁJENO |
+| `atp_finals` | [ATP Finals](REAL_TENNIS_TOURNAMENT_REGISTER.md#atp-finals-2025) | Turin | ATP Finals | 2025-11-09 – 2025-11-16 | HOTOVO |
 | `next_gen_atp_finals` | Next Gen ATP Finals | — | Next Gen Finals | 2025-12-17 – 2025-12-21 | NEZAHÁJENO |
 | `grand_slam_australian_open` | [Australian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#australian-open-2025) | Melbourne | Grand Slam | — | HOTOVO |
 | `grand_slam_roland_garros` | [Roland Garros](REAL_TENNIS_TOURNAMENT_REGISTER.md#roland-garros-2025) | Paris | Grand Slam | — | HOTOVO |

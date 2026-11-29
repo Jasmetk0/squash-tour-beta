@@ -298,6 +298,30 @@ sequence as the A/B trials, so its logical state can be compared with them.
   harness itself has no concurrent reader: every read transaction it made was
   request-scoped and none spanned a commit.
 
+## Tests actually run (final source, Python 3.11.18, pinned lock)
+
+- New `tests/infrastructure/test_sqlite_secure_delete_fast.py` (`pr_critical`):
+  - every production connection reports `secure_delete=2`, with WAL and
+    foreign keys unchanged;
+  - a changed-length rewrite of a 2 MB row through the production engine writes
+    only its new pages (vs. a forced `secure_delete=1` baseline that also
+    rewrites the old chain); the value, `integrity_check` and a reopened engine
+    are correct;
+  - a database written with `secure_delete=1` opens, reads and updates unchanged.
+
+  On `buuk` sources (Ubuntu SQLite) the first two fail and the compatibility test
+  passes.
+- That file plus `tests/infrastructure/test_saved_v2_store.py` and
+  `test_process_measurement.py`: 45 passed, 1 skipped (Windows-only reader).
+- Real HTTP/SQLite: the new file, `test_saved_revision_history_api.py`, all
+  `tests/api/test_saved_v2_*.py` and `test_calendar_tour_flow.py`: **37 passed,
+  4 deselected** (the four `two_closed_seasons` widths, run by the
+  `saved-v2-acceptance` workflow, 300 min). Took 24 min 42 s.
+- **Not run:** the complete `pr_critical` (without the CI changed-module filter
+  it is thousands of tests; Fast CI runs its filtered set on the PR), the full
+  suite, the Ready/manual acceptance workflows (Draft), Windows and the
+  five-season matrix.
+
 ## Is physical persistence the next priority?
 
 No. For Save, the physical cost is ≤ 0.13 s per 70–98 s lock and ≤ 8 MB. For

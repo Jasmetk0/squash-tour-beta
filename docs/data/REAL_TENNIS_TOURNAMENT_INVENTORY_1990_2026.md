@@ -1,10 +1,10 @@
 # Inventura historických a budoucích turnajových edic — od 1990
 
-**Stav k 28. 11. 2026.** Úplná pracovní fronta podle dosavadního kanonického soupisu ATP a rozsahu schváleného vlastníkem. Navazuje na [hlavní rešeršní registr](REAL_TENNIS_TOURNAMENT_REGISTER.md). Nejde o nový sportovní profil, ověření všech detailů ani o převod do enginu.
+**Stav k 29. 11. 2026.** Úplná pracovní fronta podle dosavadního kanonického soupisu ATP a rozsahu schváleného vlastníkem. Navazuje na [hlavní rešeršní registr](REAL_TENNIS_TOURNAMENT_REGISTER.md). Nejde o nový sportovní profil, ověření všech detailů ani o převod do enginu.
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 94 HOTOVO, 16 ROZPRACOVÁNO, 2443 NEZAHÁJENO; zbývá 2459 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 95 HOTOVO, 16 ROZPRACOVÁNO, 2442 NEZAHÁJENO; zbývá 2458 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -54,6 +54,8 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 
 **Aktualizace pokrytí 2026-11-29:** Kitzbühel 2025 dokončen ve stejném atomickém commitu jako inventura; originální Main acceptance, Main/Q finanční tabulky a osm OOP vizuálně.
 
+**Aktualizace pokrytí 2026-11-29:** Washington 2025 dokončen ve stejném atomickém commitu jako inventura; dva ATP Main vizuálně, Q finanční originál zůstává otevřený doplněk.
+
 ## Historické pokrytí po sezonách (bez budoucích edic)
 
 | Rok | ATP | GS | K rešerši | Hotovo | Rozprac. | Nezahájeno | Zbývá | Nekonáno |
@@ -93,9 +95,9 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
 | 2023 | 62 | 4 | 66 | 0 | 0 | 66 | 66 | 0 |
 | 2024 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
-| 2025 | 57 | 4 | 61 | 32 | 10 | 19 | 29 | 0 |
+| 2025 | 57 | 4 | 61 | 33 | 10 | 18 | 28 | 0 |
 | 2026 | 55 | 4 | 59 | 0 | 0 | 59 | 59 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **94** | **16** | **2443** | **2459** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **95** | **16** | **2442** | **2458** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2848,7 +2850,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `los_cabos` | [Los Cabos](REAL_TENNIS_TOURNAMENT_REGISTER.md#los-cabos-2025) | Los Cabos | ATP 250 | 2025-07-14 – 2025-07-19 | ROZPRACOVÁNO |
 | `umag` | [Umag](REAL_TENNIS_TOURNAMENT_REGISTER.md#umag-2025) | Umag | ATP 250 | 2025-07-20 – 2025-07-26 | HOTOVO |
 | `kitzbuhel` | [Kitzbühel](REAL_TENNIS_TOURNAMENT_REGISTER.md#kitzbühel-2025) | Kitzbühel | ATP 250 | 2025-07-21 – 2025-07-26 | HOTOVO |
-| `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2025-07-21 – 2025-07-27 | NEZAHÁJENO |
+| `washington` | [Washington](REAL_TENNIS_TOURNAMENT_REGISTER.md#washington-2025) | Washington D.C. | ATP 500 | 2025-07-21 – 2025-07-27 | HOTOVO |
 | `canadian_open` | Toronto | Toronto | Masters 1000 | 2025-07-27 – 2025-08-07 | NEZAHÁJENO |
 | `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2025-08-07 – 2025-08-18 | NEZAHÁJENO |
 | `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2025-08-17 – 2025-08-23 | NEZAHÁJENO |

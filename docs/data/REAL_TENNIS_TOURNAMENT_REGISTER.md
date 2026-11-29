@@ -1,6 +1,6 @@
 # Historický registr tenisových turnajů — mužská dvouhra
 
-**Stav k 2026-11-29: 129 ročníků: audit uzavřel E u Marseille 2024 a Hamburg 2025 a P u Paris a Miami 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Auckland P a Buenos Aires P (Q; Main R32 nově doloženo) a Montpellier E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
+**Stav k 2026-11-29: 129 ročníků: audit uzavřel P u Auckland 2024/2025, Santiago 2024, Buenos Aires 2025, Paris a Miami 2025 a E u Marseille 2024 a Hamburg 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Shanghai 2024 P a Montpellier 2025 E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
 
 ## Rozhodnutí vlastníka — 2026-11-27: plán je referencí
 
@@ -45,7 +45,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 2024 | [Brisbane](#brisbane-2024) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Hong Kong](#hong-kong-2024) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Adelaide](#adelaide-2024) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
-| 2024 | [Auckland](#auckland-2024) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ? | ✓* | ROZPRACOVÁNO (8/9; P: Q odměny) |
+| 2024 | [Auckland](#auckland-2024) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Montpellier](#montpellier-2024) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Córdoba](#córdoba-2024) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Dallas](#dallas-2024) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
@@ -58,7 +58,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 2024 | [Los Cabos](#los-cabos-2024) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Acapulco](#acapulco-2024) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓ | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Dubai](#dubai-2024) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓ | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
-| 2024 | [Santiago](#santiago-2024) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | ✓ | ? | ✓* | ROZPRACOVÁNO (8/9; P: rozpor odměn Main) |
+| 2024 | [Santiago](#santiago-2024) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Indian Wells](#indian-wells-2024) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Miami](#miami-2024) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Marrakech](#marrakech-2024) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
@@ -109,11 +109,11 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 2025 | [Brisbane](#brisbane-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Hong Kong](#hong-kong-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Adelaide](#adelaide-2025) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
-| 2025 | [Auckland](#auckland-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ? | ✓* | ROZPRACOVÁNO (8/9; P: vítězova odměna) |
+| 2025 | [Auckland](#auckland-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Montpellier](#montpellier-2025) | ✓ | ✓ | ✓ | ? | ✓ | ✓* | ✓ | ✓* | ✓* | ROZPRACOVÁNO (8/9; E: čtvrtá WC a rezervy) |
 | 2025 | [Dallas](#dallas-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Rotterdam](#rotterdam-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
-| 2025 | [Buenos Aires](#buenos-aires-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ? | ✓* | ROZPRACOVÁNO (8/9; P: Q finance) |
+| 2025 | [Buenos Aires](#buenos-aires-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Delray Beach](#delray-beach-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Marseille](#marseille-2025) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Doha](#doha-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
@@ -166,7 +166,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 
 `*` H: doložena okna kol; přesné původní počty zápasů jednotlivých dnů u vícedenních kol se nedokládají odhadem. Z: dobové zdroje jsou dohledatelné, některé pouze indexovaným textem; chybějí nezávisle získané PDF bajty/otisky. Obojí je transparentně zaznamenáno. U 2025 E*: datum uzávěrek odvozeno z dobového předpisu, hodina losu Q neověřena, ale Main los doložen; ATP rankingový předpis 2025 byl následně úspěšně zkontrolován i vizuálně na tištěné str. 264. AO 2024 H*: oficiální říjnový program textově dostupný, obrazové vykreslení selhalo; potvrzen dobovým programem pořadatele a předturnajovým přehledem. R*: dobový Grand Slam předpis v textovém zrcadle a ATP oznámení bodů; přímé PDF rulebooků nebylo dostupné.
 
-**Součet registru:** 129 zpracovaných ročníků; 121 hotových v nominálním rozsahu; 8 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
+**Součet registru:** 129 zpracovaných ročníků; 125 hotových v nominálním rozsahu; 4 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
 
 ### Fronta dalších ročníků (pracovní pořadí, nikoli převzaté důkazy)
 
@@ -183,7 +183,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 9 | Brisbane 2024 | HOTOVO (nominální rozsah) |
 | 10 | Hong Kong 2024 | HOTOVO (nominální rozsah) |
 | 11 | Adelaide 2024 | HOTOVO (nominální rozsah) |
-| 12 | Auckland 2024 | ROZPRACOVÁNO (P: rozpor odměn Q) |
+| 12 | Auckland 2024 | HOTOVO (nominální rozsah) |
 | 13 | Montpellier 2024 | HOTOVO (nominální rozsah) |
 | 14 | Córdoba 2024 | HOTOVO (nominální rozsah) |
 | 15 | Dallas 2024 | HOTOVO (nominální rozsah) |
@@ -196,7 +196,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 22 | Los Cabos 2024 | HOTOVO (nominální rozsah) |
 | 23 | Acapulco 2024 | HOTOVO (nominální rozsah) |
 | 24 | Dubai 2024 | HOTOVO (nominální rozsah) |
-| 25 | Santiago 2024 | ROZPRACOVÁNO (P: rozpor odměn Main) |
+| 25 | Santiago 2024 | HOTOVO (nominální rozsah) |
 | 26 | Indian Wells 2024 | HOTOVO (nominální rozsah) |
 | 27 | Miami 2024 | HOTOVO (nominální rozsah) |
 | 28 | Marrakech 2024 | HOTOVO (nominální rozsah) |
@@ -248,11 +248,11 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 73 | Brisbane 2025 | HOTOVO (nominální rozsah) |
 | 74 | Hong Kong 2025 | HOTOVO (nominální rozsah) |
 | 75 | Adelaide 2025 | HOTOVO (nominální rozsah) |
-| 76 | Auckland 2025 | ROZPRACOVÁNO (P: vítězova odměna) |
+| 76 | Auckland 2025 | HOTOVO (nominální rozsah) |
 | 77 | Montpellier 2025 | ROZPRACOVÁNO (E: čtvrtá WC a rezervy) |
 | 78 | Dallas 2025 | HOTOVO (nominální rozsah) |
 | 79 | Rotterdam 2025 | HOTOVO (nominální rozsah) |
-| 80 | Buenos Aires 2025 | ROZPRACOVÁNO (P: Q finance) |
+| 80 | Buenos Aires 2025 | HOTOVO (nominální rozsah) |
 | 81 | Delray Beach 2025 | HOTOVO (nominální rozsah) |
 | 82 | Marseille 2025 | HOTOVO (nominální rozsah) |
 | 83 | Doha 2025 | HOTOVO (nominální rozsah) |
@@ -1833,7 +1833,7 @@ I/T/H/D/B/P doloženy, E*: mužský Main rank date z dobového přepisu, deadlin
 
 ## Auckland 2024
 
-**Stav:** ROZPRACOVÁNO (8/9). P: Main odměny jednoznačně doloženy; přesná Q odměna v ročníkových zdrojích rozporná. Kandidáta uchovat, necertifikovat jako fakt, dokud není získán lepší doklad. Rešerše 2026-11-27. Žádný převod na engine.
+**Stav:** HOTOVO (nominální rozsah, 9/9 s H*/E*/R*/Z*). P uzavřeno 29.11.2026 po vizuálním ověření konečného ATP Main a Q. Žádný převod na engine.
 
 ### 1. Identita
 
@@ -1912,15 +1912,15 @@ Dobový ATP rulebook 2024 §7.03/7.08/7.10/7.12/7.15–16/7.20 (viz ADL24-8 a BR
 | QF | 4 | 50 | 19995 | primární |
 | R16 | 8 | 25 (0 při první prohře po BYE) | 11610 | primární |
 | R32 | 12 | 0 | 7095 | primární |
-| Q postupující | 4 | 13 | 0 samostatně (sekundární) | kandidát |
-| Q2 prohra | 4 | 7 | 3550 | kandidát, neověřeno primárně |
-| Q1 prohra | 8 | 0 | 1935 | kandidát, neověřeno primárně |
+| Q postupující | 4 | 13 | 0 samostatně | primární |
+| Q2 prohra | 4 | 7 | 3550 | primární |
+| Q1 prohra | 8 | 0 | 1935 | primární |
 
-Main šest hodnot a body shodně v obou vizuálně zkontrolovaných kopiích originálního ATP Main losu (AKL24-1/2), dobové ATP Preview (AKL24-3, text) a TennisExplorer (AKL24-15). Main nominální součet 486365 USD. Q částky 3550/1935 uvádí TennisTemple AKL24-6; další tabulky se rozcházejí: německý přehled AKL24-16 uvádí 3650/2050, ale i Main částky 100000/57845/34000/20000/11600/7200, v přímém rozporu s primárními doklady. CanalTenis AKL24-17 uvádí 3600/2000 a Main částky odpovídající Brisbane 2024, nikoli Aucklandu. Oba jsou pro Main prokazatelně chybné; to však samo o sobě nedokazuje přesnou Q odměnu. Kandidát Q 29680 USD, hypotetický součet Main+Q 516045 USD; alternativní Q součty 31000 nebo 30400 USD. Dokud není přímý Q PDF nebo jiná spolehlivá ročníková tabulka získána, P zůstává otevřeno. Celková mužská dotace 661585 USD podle AKL24-18 a total financial commitment 739945 USD z Main losu jsou odlišné veličiny a neslouží k dopočtení Q bez doložení všech položek. Stejné odměny jiného turnaje (Adelaide) nejsou důkaz Aucklandu.
+Main 486365 USD potvrzen konečným ATP Main a dřívějšími kopiemi a ATP Preview. Konečný ATP Q přímo vizuálně potvrzuje 0/3550/1935 USD a 13/7/0 bodů. Nominální Q 29680 USD; Main+Q 516045 USD. Konfliktní sekundární Q 3650/2050 (AKL24-16, také chybný Main) a 3600/2000 (AKL24-17, přepis Brisbane) odmítnuty. Celková dotace 661585 USD a commitment 739945 USD jsou jiné agregáty, ne singlový součet.
 
 ### 7. Evidence / další krok
 
-I/T/D/B pokryty, H*: Q data rekonstruována z denních výsledků, Main plán doložen ATP OOP a notes; E*: deadline odvozeny, losovací časy a Q rank date neznámé; R*: společný dobový předpis a konkrétní Main BYE poznámka, ATP PDF screenshoty 403; Z*: dvě originální Main kopie vizuálně, Q los pouze nezávislé archivy, ATP originální Main/Q/DS URL nedostupné. P je otevřeno; neoznačovat za hotový profil ani za definitivní odměny. Doplnit přímé kvalifikační PDF, ročníkovou tabulku nebo spolehlivý finanční předpis s konkrétním rozpisem; potom znovu posoudit. Katalog `buuk` již uvádí Main 8.–13.1., v prověřeném sportovním katalogu není Auckland 2024. Žádný engine převod. Po opakované rešerši P zůstává otevřeno, viz doplňkový audit AKL24-19–24; Montpellier zpracován samostatně, žádná změna stavu Aucklandu.
+I/T/D/B/P pokryty. H*: přesné předturnajové Q OOP nedoloženy. E*: odvozené deadline, chybí signed Q acceptance, původní rank date, DS a skutečné hodiny losů; konečný Q cutoff Kypson191 potvrzen. R*: společný dobový předpis, Z*: konečný ATP Main/Q vizuálně ověřeny, některé další PDF screenshoty blokovány. Starší neúspěšné audity níže zachovány jako historie. Bez runtime změn.
 
 ### 8. Zdroje (AKL24)
 
@@ -1953,6 +1953,9 @@ Třetí kopie originálního ATP Main losu (AKL24-19, vizuálně str. 1) a dobov
 - AKL24-22: [ATP Rulebook 2024, 10.7.](https://www.atptour.com/-/media/files/rulebook/2024/2024-rulebook_10jul.pdf), Exhibit J, tištěná str. 326, indexovaný text, pokus o screenshot 403; pozdější verze se zde používá pouze jako vysvětlení, proč nedopočítávat neověřený rozpis.
 - AKL24-23: [MyKhel mužský denní archiv](https://www.mykhel.com/tennis/asb-classic-2024-mens-singles-scores-c10460/), potvrzení 8 Q1 a 4 Q2; zobrazené časy nejsou místní.
 - AKL24-24: původní /2024/301/qs.pdf, /2024/0301/qs.pdf, /2024/301/ds.pdf a /2024/301/mdd.pdf opakovaně nedostupné; zkoušeny též Matchstat a Stevegtennis (bez použitelného Q rozpisu). TennisCompanion aktuálně nezávisle nepotvrzuje mužskou Q tabulku, záměna s ženskými hodnotami možná.
+
+**Rozhodující audit 29.11.2026:** [konečný ATP Main](https://www.protennislive.com/posting/2024/301/mds.pdf) otevřen přes [TennisTonic Printed Draw](https://tennistonic.com/tournament/atp/19354/ASB-Classic---Auckland/); [konečný ATP Q](https://www.protennislive.com/posting/2024/301/qs.pdf) přes odkaz v [DE kvalifikaci](https://de.wikipedia.org/wiki/ASB_Classic_2024/Herren/Qualifikation). Oba str.1 vizuálně. Q 16/4 sekce, 2 WC Loutit/Becroft, 5 Alt, PR Vesely; v seed tabulce přeškrtnuti Bonzi, Daniel, Garin, skutečně 5 označených seedů, nominálně 8. Last DA Kypson191, supervisor Armstrong. Oba originály uvádějí Greenset. Main 100640/58705/34510/19995/11610/7095, Q 3550/1935 USD. P uzavřeno, předchozí otevřené závěry překonány. Žádný nový důkaz skutečné účetní výplaty.
+
 
 ## Montpellier 2024
 
@@ -3373,7 +3376,7 @@ I/T/H/D/R/B doloženy. E*: uzávěrky odvozené, původní acceptance lists/DS, 
 
 ## Santiago 2024
 
-**Stav:** ROZPRACOVÁNO (8/9; P blokuje HOTOVO). Rešerše 2026-11-27. Dobový oficiální ATP Preview a více ročníkových finančních přehledů se liší o 5 USD u vítěze i finalisty; původní Main/Q PDF nedostupné. Nominální geometrie, plán kol, vstupní kvóty a body doloženy nezávisle na tomto rozporu.
+**Stav:** HOTOVO (nominální rozsah, 9/9 s E*/R*/Z*). P uzavřeno 29.11.2026 po vizuálním ověření obou konečných ATP losů.
 
 ### 1. Identita a místo
 
@@ -3448,9 +3451,9 @@ ATP zpráva 25.2. SCL24-13 výslovně potvrzuje plánovaný SE vstup Mariana Nav
 
 **Next Gen:** v týdnu Acapulco/Dubai/Santiago byly tři ATP akce, pouze Santiago ATP 250. §7.04 (tištěná str. 137) a §7.08 B.1.c (str. 147) verze 16.2. výslovně upravují NG rezervy pro týdny se třemi akcemi, způsobilost hráčů narozených 2004 a později a rankingové hranice, nevyužité místo se vrací na dalšího podle rankingu. Jedno Main a dvě Q příležitosti pro způsobilé hráče Top 250 není důkaz, že právě v Santiago byly využity. Fonseca je v oficiálních ATP notes pořadatelská WC, nikoli doložený NG vstup. Q Buse je WC v předturnajovém přepisu. Originální listina s NG označením ani doklad o propadu rezervy nebyly získány; nominální počet zůstává 28 a 16, individuální alokace R* otevřená. Znovu prověřit při získání původní acceptance listiny.
 
-### 6. Body a odměny (USD) — rozpor P
+### 6. Body a odměny (USD) — přijato dle konečného ATP losu
 
-| Výsledek | Nominální příjemci | ATP body | ATP Preview SCL24-1 | Ročníkové přehledy SCL24-11/12/20/22 |
+| Výsledek | Nominální příjemci | ATP body | ATP Preview SCL24-1 | Konečný ATP los (přijato) |
 |---|---:|---:|---:|---:|
 | Vítěz | 1 | 250 | 100635 | 100640 |
 | Finalista | 1 | 165 | 58700 | 58705 |
@@ -3462,13 +3465,13 @@ ATP zpráva 25.2. SCL24-13 výslovně potvrzuje plánovaný SE vstup Mariana Nav
 | Q2 prohra | 4 | 7 | v notes není Q tabulka | 3550 |
 | Q1 prohra | 8 | 0 | v notes není Q tabulka | 1935 |
 
-Main ATP Preview (str. 1) 100635/58700 USD. Dobové nezávisle publikované zprávy před i po turnaji SCL24-11/22, historické rozpisy SCL24-12 a výsledkový archiv SCL24-20 uvádějí 100640/58705. Nelze rozhodnout, zda ATP Preview obsahuje překlep či pozdější úpravu nebo sekundární zdroje používají jiný zaokrouhlený rozpis. Rozdíl je 5 USD u každé z prvních dvou cen, 10 USD celkem. ATP Preview je silný primární doklad původně publikovaného plánu, ale bez originálního losu/DS a při rozsáhlé ročníkové shodě proti němu nepovyšujeme P na HOTOVO. Nezaměňovat s Delray, které má originální Main 100635/58700, ani s Aucklandem, kde je jiný nevyřešený Q rozpor.
+Main ATP Preview uvádí 100635/58700 USD; konečný ATP Main přímo vizuálně 100640/58705, ostatní sazby shodné. Přijata konečná tabulka, která je navíc shodná s dobovými místními zprávami a ročníkovými přehledy. Příčina rozdílu 5 USD v každé sazbě není doložena; neoznačovat automaticky za překlep.
 
-Q 3550/1935 USD shodně v SCL24-12/20/22; Q body v dobovém předpisu. Q postupující nemají samostatnou nominální Q odměnu; LL může dostat Q odměnu navíc k Main (skutečný součet 10645 USD pro LL v SCL24-20), nepromítat historický dodatečný payout do nominálního modelu. Nominální Main varianta A 486355 USD, varianta B 486365 USD; Q kandidát 29680 USD; singlový součet A 516035 USD / B 516045 USD. Ani jeden celek dosud není certifikován. Turnajová dotace 661585 USD a total financial commitment 742350 USD jsou samostatné veličiny, ne singlový součet.
+Q 3550/1935 USD a body 13/7/0 přímo z konečného ATP Q. Nominální Main 486365 USD, Q 29680 USD, celkem 516045 USD. Alternativní Main+Q 516035 USD dle Preview není přijata. LL může obdržet Q odměnu navíc, nikoli nominální navýšení kapacity. Dotace 661585 a commitment 742350 USD jsou samostatné veličiny.
 
 ### 7. Kontrola a mezery
 
-I/T/H/E*/D/R*/B/Z* doloženy; P zůstává blokující rozpor. H: všechny termíny kol doloženy, R16 denní split pouze výsledkový. E*: odvozené termíny uzávěrek, chybějí originální acceptance lists/DS a časy losování. R*: NG alokace nedoložena, předpis ano. Z*: ATP Preview a rulebook 16.2. textově ověřeny, screenshoty 403; žádný Main/Q originál nebyl získán ani vizuálně zkontrolován. Neuvádět neexistující SHA-256. Kontrola kvót, 8/8 seedů, 27/12 zápasů, denních součtů a obou finančních variant prošla. Opakovaná rešerše: přímé ATP PDF, dobové odkazy SuperTennis, ATP notes, více dobových a archivních finančních zdrojů, hledání alternativních Main PDF kopií bez získání ročníkového originálu. Vyžaduje další primární doklad; poté pokračovat Indian Wells 2024, první ATP Masters 1000 v registru. Bez runtime změn.
+I/T/H/E*/D/R*/B/P/Z* doloženy. Konečný Main i Q vizuálně ověřeny; Main cutoff při deadline Tirante109, v losu Dellien111; Q Cecchinato197. Chybí signed acceptance/DS, původní rank date, skutečné hodiny losu, konkrétní NG alokace; R16 denní split výsledkový. ATP Preview a rulebook textově. Bez runtime změn.
 
 ### 8. Zdroje (SCL24)
 
@@ -3497,6 +3500,8 @@ I/T/H/E*/D/R*/B/Z* doloženy; P zůstává blokující rozpor. H: všechny term�
 - [Původní Main PDF](https://www.protennislive.com/posting/2024/8996/mds.pdf) a [Q PDF](https://www.protennislive.com/posting/2024/8996/qs.pdf) nedostupné; DS nezískán.
 
 **Další audit 29.11.2026 — dobové lokální zprávy:** [chilská TV T13/Deportes13, 3.3.2024 po finále](https://www.t13.cl/noticia/deportes13/el-millonario-premio-que-gano-alejandro-tabilo-tras-su-caida-en-la-final-del-chile-open-2024) explicitně uvádí Báez 100640 a Tabilo 58705 USD; [Emol, 4.3.2024](https://www.emol.com/noticias/Deportes/2024/03/03/1123580/alejandrotabilo-finalista-chileopen-atpsantiago-puntos.html) potvrzuje Tabilo 58705 výhradně za singles. [Chilská veřejnoprávní TV 24horas, 23.2.2024](https://www.24horas.cl/amp/deportes/tenis/el-millonario-premio-economico-que-entregara-el-chile-open) potvrzuje plán 100640 před startem. Jde o časově i redakčně různá zpravodajství, ne nezávislé účetní doklady; podporují kandidáta 100640/58705, neprokazují důvod rozdílu v ATP Preview. P ponecháno otevřené. Původní Main PDF stále nedostupné.
+
+**Rozhodující audit 29.11.2026:** [konečný ATP Main](https://www.protennislive.com/posting/2024/8996/mds.pdf) přes [TennisTonic Printed Draw](https://tennistonic.com/tournament/atp/19369/Movistar-Chile-Open---Santiago/?yk=1), [konečný ATP Q](https://www.protennislive.com/posting/2024/8996/qs.pdf) přes [DE Q](https://de.wikipedia.org/wiki/Movistar_Chile_Open_2024/Qualifikation), oba str.1 vizuálně. Main 28/32, 8 seedů, 3 WC, 4 Q, 2 LL Comesana/Bagnis; Q16, 2 WC Buse/Soto, 4 Alt, seed4 H. Dellien přeškrtnut, 7 skutečných seed štítků (nominálně 8). Main/Q supervisor Jorge Mandl. Main 100640/58705/34510/19995/11610/7095, Q 3550/1935. P uzavřeno; předchozí negativní audity jsou historické. Nejde o účetní doklad.
 
 
 ## Indian Wells 2024
@@ -8753,7 +8758,7 @@ Zbývá získat originální acceptance/DS, původní předstartovní losy, skut
 
 ## Auckland 2025
 
-**Stav: ROZPRACOVÁNO (8/9; P otevřeno — rozpor o vítězovu cenu).** Rešerše 2026-11-28. Nominální vstupní kvóty doloženy lépe než u Brisbane/Hongkongu 2025. Finanční rozpor zachovat, nikoli mechanicky převzít tabulku Adelaide či Hongkongu.
+**Stav: HOTOVO (nominální rozsah, 9/9 s H*/E*/R*/Z*).** P uzavřeno 29.11.2026 po vizuálním ověření konečných ATP Main/Q.
 
 ### 1. Identita
 
@@ -8771,7 +8776,7 @@ ASB Classic, ATP250 ID301, ASB Tennis Arena/Centre, Auckland, Nový Zéland, ven
 | Main Day1 začátek | 12:00 NZDT dle OOP (ověřit konkrétní kurt při dalším čtení) |
 | F | 11.1. NB14:00 NZDT, ATP Day1 |
 | Main LL sign-in 6.1. | 11:00 NZDT |
-| Hodina losů, skutečné uzávěrky a konečné cutoffy | neověřeny |
+| Konečné cutoffy Main/Q | Bu65 / Masur254 (originální losy); hodiny losů a skutečné uzávěrky neověřeny |
 
 Q sobota 4.1. předem oznámena novozélandskou 1News z 1.–2.1., datum Q v dobovém přepisu entry; Q2 neděle a čtyři postupující doloženi výsledky a pondělním Day1. OOP 6.1. vydán 5.1. 16:41:06, to není čas losování. Main konec 11.1. potvrzuje ATP kalendář, Day1 a dobové finále, nikoli týdenní ITF konec 12.1. Q a Main se v tomto ročníku nepřekrývají. Ženské OOP 5.1. nebrat jako mužský program.
 
@@ -8812,7 +8817,7 @@ ATP Competition 2025, verze 23.12.2024 §7.03/7.04/7.08/7.10/7.12/7.15–20, vč
 
 | Výsledek | Nominální příjemci | Body | USD |
 |---|---:|---:|---:|
-| W | 1 | 250 | 103455 kandidát / 103445 ATP Day1 |
+| W | 1 | 250 | 103455 (konečný ATP Main; Day1 103445 je rozpor) |
 | F | 1 | 165 | 60350 |
 | SF | 2 | 100 | 35480 |
 | QF | 4 | 50 | 20555 |
@@ -8822,7 +8827,7 @@ ATP Competition 2025, verze 23.12.2024 §7.03/7.04/7.08/7.10/7.12/7.15–20, vč
 | Q2 prohra | 4 | 7 | 3650 |
 | Q1 prohra | 8 | 0 | 1990 |
 
-Main kandidát 500005 USD, při Day1 hodnotě 499995 USD; Q kandidát 30520 USD, součet 530525 nebo 530515 USD. ATP Day1 původní text uvádí W103445 (ostatní Main sazby shodné). Dobový Sportface, EN/DE/IT Wiki, TennisTemple, TennisExplorer a pozdější Tennis365 uvádějí 103455; silnější pracovní kandidát, ale nezískán původní finální ATP los. TennisInfinity uvádí 103525, shodné s Adelaide 2025, nepřevzít. ATP dokument „Alphabetical List - Singles Main Draw 2025 Auckland“ obsahuje 103455 v **YTD** řádku Mullera (předturnajová hongkongská výhra), nikoli u Monfilse; odmítnuto jako potvrzení Aucklandu. Q3650/1990 přímo shodné DE tabulka a TennisTemple, bez primárního Q originálu (P* dílčí). TennisCompanion aktuálně zobrazí ženské tabulky 36300 pro vítězku, ne důkaz mužské ceny. Commitment 766290 USD v mužském OOP, prize money 680140 USD z ročníkové EN tabulky; nelze z toho odvodit přesnou singlovou cenu. P zůstává otevřeno, dokud se nepodaří získat originál či rovnocenné primární potvrzení. Final score 6:3,6:4 potvrzen ATP, TennisDB chybný štítek RET nepřepisovat do nominálního formátu.
+Main 500005 USD a Q 30520 USD, celkem 530525 USD, přímo z obou konečných ATP losů. ATP Day1 text W103445 (alternativní Main 499995) není přijat. TennisInfinity v textu 103455, ve vlastní tabulce 103525; tabulka odmítnuta, nikoli samostatný důkaz. YTD $103455 Mullera v předturnajovém Alphabetical List není Monfilsova odměna. Q3650/1990 potvrzeno originálem; commitment 766290 a prize money 680140 USD jiné agregáty. P uzavřeno, příčina rozdílu Day1 není doložena.
 
 ### 7. Zdroje (AUC25)
 
@@ -8836,6 +8841,8 @@ Main kandidát 500005 USD, při Day1 hodnotě 499995 USD; Q kandidát 30520 USD,
 Audit 29.11.2026: [dobový lotyšský report z finálového dne Sportacentrs](https://sportacentrs.com/teniss/11012025-monfiss_klust_par_vecako_atp_cempionu_kop) potvrzuje kandidáta 103455 USD a F60350; [TenisPortal](https://www.tenisportal.cz/auckland/2025/atp-muzi/?phase=main) shodně. Originální finanční tabulka Main ani jiný rovnocenný primární důkaz nezískány; P nadále blokující, nepřepsat Day1. Otevřeno P: vítězova částka 103445/103455 USD, originální Q finance; dále originální Main/Q/acceptance/DS, úplné OOP, přesné skutečné entry/losovací časy, model míčů/kurtu a individuální LL/SE/LE administrativa. Žádné PDF hashe netvrzeny. Auckland 2024 zůstává samostatný otevřený případ, neřešit automaticky hodnotami 2025. Další Montpellier 2025.
 
 Druhý audit 29.11.2026: [ATP Monfils Player Activity 2025](https://www.atptour.com/es/players/gael-monfils/mc65/player-activity?matchType=Singles&tournament=all&year=2025) přímé načtení 403, index nevrátil jeho turnajovou výplatu. Hledání hypotetického YTD 114410/114400 USD (předchozí turnaj 10955 + kandidátní výhra) nepřineslo srovnatelný primární snapshot po Aucklandu a před AO; nepoužít jako důkaz. P beze změny.
+
+**Rozhodující audit 29.11.2026:** [konečný ATP Main](https://www.protennislive.com/posting/2025/301/mds.pdf) přes [TennisTonic Printed Draw](https://tennistonic.com/tournament/atp/20314/ASB%20Classic%20-%20Auckland/); [konečný ATP Q](https://www.protennislive.com/posting/2025/301/qs.pdf) přes [DE Q](https://de.wikipedia.org/wiki/ASB_Classic_2025/Herren/Qualifikation). Obě str.1 vizuálně. Main W103455, F60350, SF35480, QF20555, R1611935, R327295 USD; Q1 1990, Q2 3650, postup0, body0/7/13. Main cutoff Bu65, Q Masur254, obě vydání 16.1.2025 02:38:36 (timezone release neověřena), supervisor Armstrong. Konečný Main 5 LL, 2 skutečné WC, 4 Q, 4 BYE, seed5 Mpetshi Perricard přeškrtnut, 7 skutečně označených seedů; nominální kvóty se nemění. Q16, 8 seedů, 2 WC, 2 Alt, PR Stricker. P uzavřeno; starší otevřené audity překonány. Doplňky: signed acceptance/DS, hodiny losů, kompletní OOP, míče a individuální release.
 
 
 ## Montpellier 2025
@@ -9115,7 +9122,7 @@ Otevřené doplňky: původní předstartovní Main/Q PDF, podpis acceptance/DS,
 
 ## Buenos Aires 2025
 
-**Stav: ROZPRACOVÁNO (8/9; P otevřeno pro Q finance).** Audit 29.11.2026 doložil Main R32 dvěma individuálními záznamy ATP. Rešerše 2026-11-28. Původní ATP Official Player Acceptance List a předstartovní Main los vizuálně ověřeny; ATP Day1/Day2/Day3 a dobový pořadatelský plán. Rozpor mezi dvěma primárními finančními tabulkami a mezi sekundárními Q sazbami zachován.
+**Stav: HOTOVO (nominální rozsah, 9/9 s H*/E*/R*/Z*).** P uzavřeno 29.11.2026 po vizuálním ověření konečných ATP Main/Q.
 
 ### 1. Identita
 
@@ -9186,11 +9193,11 @@ ATP Competition 23.12.2024 §7.03/7.04/7.08–12 a 7.15–20. Standardní ATP250
 | QF | 4 | 50 | 19900 |
 | R16 | 8 | 25* | 11555 |
 | R32 | 12 | 0 | 7060 (přijato; ATP Day1 6890 je rozpor) |
-| Q postup | 4 | 13 | 0 kandidát |
-| Q2 prohra | 4 | 7 | 3535 kandidát / 3543 DE / 3565 dobová zpráva o Nagalovi |
-| Q1 prohra | 8 | 0 | 1925 kandidát |
+| Q postup | 4 | 13 | 0 (ATP Q) |
+| Q2 prohra | 4 | 7 | 3535 (ATP Q; ostatní hodnoty rozpor) |
+| Q1 prohra | 8 | 0 | 1925 (ATP Q) |
 
-**P otevřeno.** Audit 29.11.2026: [OpenEraRankings ročníkový pavouk](https://openerarankings.com/Draws?tID=26863) uvádí u konkrétních účastníků R32 7060 a Q2 3535; [IT ročník](https://it.wikipedia.org/wiki/Argentina_Open_2025) má stejný nominální vektor a [TennisUpToDate](https://tennisuptodate.com/atp/here-is-how-much-you-can-earn-in-prize-money-at-argentina-open-buenos-aires-2025) shodně. Nová kontrola aktuálního indexu DE ročníku navíc vrací konfliktní částku 3580 v kvalifikačním řádku; nelze ji považovat za autoritativní korekci dříve zaznamenaných 3543/1925 bez ověření provenience. Přímé otevření ATP finálního Main a Q znovu nedostupné. [ITF](https://www.itftennis.com/en/tournament/buenos-aires-250/arg/2025/m-250-arg-2025-001/draws-and-results/) potvrzuje agregát 658390 USD, ne jednotlivé výplaty. Sekundární shoda posiluje 7060/3535/1925. Nový audit níže řeší Main R32, nikoli primární Q mezeru; bez změny statusu. Původní předstartovní Main vizuálně uvádí 7060; ATP Day1 text 6890 (shodné s tabulkou 2024 v TennisUpToDate). Ostatní Main sazby shodné. 7060 podporují dobové TennisUpToDate, TenisAlDia (pravděpodobně společný původ) a zpráva o Nagalovi, ale konečný Main originál nedostupný. Q3535/1925 shodně TennisTemple, SteveGTennis (chybně A$) a TennisUpToDate; DE3543 a dobová zpráva3565 jsou konfliktní, originální Q finanční dokument chybí. Nominální Main 484030 USD je doložen; alternativní Day1 součet 481990 odmítnut. Q 29540 USD při 3535 a celkem 513570 USD zůstávají pracovní variantou, ne potvrzenou úplnou finanční tabulkou. Nezaměňovat celkovou dotaci: Main header 688985 USD, ITF 658390 USD, DE infobox 744540 commitment a 658390 prize money; DE text má zjevně jiné částky 680140/766290, další účetní ověření nutné. Žádné směšování commitment/prize money se singles sumou.
+**P uzavřeno:** konečný ATP Main (velká písmena MDS.pdf) potvrzuje 7060 USD za R32 shodně s předstartovním losem a individuálními záznamy ATP, Day1 6890 odmítnuto. Konečný ATP Q potvrzuje 3535/1925 USD a 7/0 bodů; sekundární 3543/3565/3580 nepřijaty. Main 484030 USD, Q 29540 USD, celkem 513570 USD. Agregáty 688985/658390/744540 z různých zdrojů nejsou singlové sumy a nejsou dopočítávány. Dřívější audity zachovány jako historie rešerše.
 
 ### 7. Zdroje a omezení (BUE25)
 
@@ -9202,6 +9209,8 @@ ATP Competition 23.12.2024 §7.03/7.04/7.08–12 a 7.15–20. Standardní ATP250
 - [Main originál finální](https://www.protennislive.com/posting/2025/506/mds.pdf), [Q originál](https://www.protennislive.com/posting/2025/506/qs.pdf) nedostupné. Otevřeno P: Q2 sazby a Q1/Q finanční originál; agregovaná dotace je doplňkový kontext; dále DS, Q acceptance, hodiny losů, úplné OOP, model míčů. Žádné smyšlené hashe. Další Delray Beach 2025 (stejný týden Marseille).
 
 **Navazující audit 29.11.2026 — Main R32 rozhodnuto:** [ATP Nicolás Jarry – Actividad del jugador 2025](https://www.atptour.com/es/players/nicolas-jarry/j551/player-activity?matchType=Singles&tournament=all&year=2025) uvádí Buenos Aires 10.2.2025, R32 proti Schwartzmanovi, 0 bodů, rank40, $7060. [ATP Roberto Carballés Baena – Actividad del jugador](https://www.atptour.com/es/players/jawiki/cf59/player-activity) uvádí stejný turnaj a datum, R32 proti Lajovićovi, 0 bodů, rank50, $7060. Oba kompletní výřezy indexované a výsledky ověřeny v [Tennis Abstract](https://www.tennisabstract.com/cgi-bin/tourney.cgi?t=2025Buenos_Aires). Společně s předstartovním ATP losem potvrzují nominální sazbu 7060; 6890 v Day1 zachováno jako rozpor, ne přijatá sazba. Nejde o nezávislé účetní audity. Q2 poražení bez LL: Juan Bautista Torres a Felipe Meligeni Alves; Coria a Nagal byli LL, jejich Main odměny nepoužívat jako čisté Q2 sazby. U [Torresova ATP profilu](https://www.atptour.com/en/players/enwiki/t0dm/player-activity?matchType=Singles&tournament=all&year=2025) dostupná jen dynamická šablona bez dat; ani index nevrátil konkrétní finanční řádek Meligeniho. [ATP Monteiro 2025](https://www.atptour.com/es/players/thiago-monteiro/mj08/player-activity?matchType=Singles&tournament=all&year=2025) pro Q1 rovněž šablona bez dat. Proto P zůstává blokující pro Q. Main aritmetika 100160+58420+2×34345+4×19900+8×11555+12×7060=484030 USD.
+
+**Rozhodující audit 29.11.2026:** [ATP konečný Main](https://www.protennislive.com/posting/2025/506/MDS.pdf) přes [EN ročníkový pavouk](https://en.wikipedia.org/wiki/2025_Argentina_Open_%E2%80%93_Singles), [ATP konečný Q](https://www.protennislive.com/posting/2025/506/qs.pdf) přes [DE Q](https://de.wikipedia.org/wiki/IEB%2B_Argentina_Open_2025/Qualifikation). Obě str.1 vizuálně. Main R327060/R1611555/QF19900/SF34345/F58420/W100160 USD; Q1 1925, Q2 3535, postup0, body0/7/13. Obě vydání 18.2.2025 11:03:16 (timezone neověřena), supervisors Sanches/Schneider; Main last DA Dzumhur82, Q Juan Manuel Cerundolo139. Main tři skutečné Q, dva LL (Passaro odstoupil po Q; nominální 4 Q nezměněno), tři WC a čtyři BYE. Q16, 2 WC Torres/Ficovich, 4 Alt, sedm skutečných seedů (chybí seed7, nominálně 8). P uzavřeno, předchozí tvrzení o nedostupnosti originálů a otevřeném Q překonána. Doplňky: signed Q acceptance/DS, individuální administrativní ledger, hodiny losů, kompletní OOP, míče. Žádný nový runtime závazek.
 
 
 ## Delray Beach 2025
@@ -13637,7 +13646,7 @@ Otevřené E*/H*/R*/Z*: selection snapshot a účinnost změny §4.04 B, individ
 
 **Delray Beach 2025 — E*/H*/P*/R*/Z*:** nominální ledger uzavřen 29.11. (18 původních DA+2 SE+1 LE+3 WC+4 Q), původní acceptance/DS a individuální NG/SE/LE administrativa před veřejným snapshotem zůstávají doplňky. P*: originální Q los bez bodové/finanční tabulky; sekundární shoda 3650/1990 USD. Předstartovní Main body všechny nulové, finální Main a Day1 potvrzují správné sazby.
 
-**Buenos Aires 2025 — P otevřeno pro Q:** Main R32 7060 USD potvrzují ATP předstartovní los a individuální záznamy Jarryho/Carballése Baeny; Day1 6890 zachováno jako rozpor. Q2 3535/3543/3565 USD, čisté Q2 individuální záznamy Torres/Meligeni nezískány, originální Q a finální Main chybí. E*: originální acceptance přímo potvrzuje NG a souhrn tří rezerv, nikoli samostatnou administrativní LE/SE evidenci.
+**Buenos Aires 2025 — H*/E*/R*/Z*:** P uzavřeno: konečné ATP Main R327060 a Q3535/1925 oba vizuálně. Day1 a sekundární rozpory zachovány. Q cutoff Cerundolo139, Main Dzumhur82. E*: signed Q acceptance/DS, individuální LE/SE release, hodiny losů, OOP a míče doplňky.
 
 **Rotterdam 2025 — H*/E*/R*/Z*:** původní předstartovní Main/Q, acceptance/DS, přesné skutečné losy/uzávěrky, individuální SE/LL administrativa, zbývající denní OOP a model míčů/kurtu; A+ WC konkrétně potvrzena pořadatelem, obě finanční tabulky primárně vizuálně.
 
@@ -13645,7 +13654,7 @@ Otevřené E*/H*/R*/Z*: selection snapshot a účinnost změny §4.04 B, individ
 
 **Montpellier 2025 — E otevřeno:** audit 29.11. potvrzuje rozdíl mezi pořadatelským plánem 2025 (3 WC) a 2026 (4 WC), nelze retroaktivně použít; 4 WC v původním předstartovním Main/Day1 proti standardu 3 a staršímu formátu pořadatele; získat schválenou ročníkovou alokaci, Main acceptance/DS. Q odměny 3200/1745 EUR sekundární shoda. Navazující audit: dva přepisy 1.–2.1. publikují 18 DA+2 SE+4 WC+4 Q již před odhlášeními; konečný ATP Main str.1 nově vizuálně ověřen, čtyři WC, Gasquet129, finanční sazby shodné. §7.03 A.7 emergency substitution možný, top4 odhlášení Korda/Mpetshi Perricard splňují sportovní podmínku, ale čas oznámení Rubleva a původní 4 WC placeholder brání tvrdit skutečné využití. E stále otevřeno pro LE/WC administrativu.
 
-**Auckland 2025 — P otevřeno:** ATP Day1 103445 USD vs dobový Sportface a více sekundárních zdrojů 103455 USD; audit 29.11. přidává dobový Sportacentrs, ale originální finální Main a Q finanční tabulky chybí. Nezaměňovat s Adelaide 103525 ani s Mullerovou YTD výhrou v Hongkongu.
+**Auckland 2025 — H*/E*/R*/Z*:** P uzavřeno: konečný ATP Main W103455 a Q3650/1990, oba vizuálně. Day1 W103445 zachován jako rozpor. Cutoff Bu65/Masur254. Doplňky signed acceptance/DS, OOP, hodiny losů, míče, individuální administrativa.
 
 **Adelaide 2025 — E*/R*/Z*:** originální acceptance/DS, přesné uzávěrky a hodiny losů, předstartovní Main/Q, individuální SE/LE administrativa, Q1 OOP a pravidla vizuálně, model míčů.
 
@@ -13661,7 +13670,7 @@ Otevřené E*/H*/R*/Z*: selection snapshot a účinnost změny §4.04 B, individ
 
 | Ročník | Oblast | Priorita / další požadovaný doklad |
 |---|---|---|
-| Auckland 2024 | P – Q prize money, blokuje HOTOVO | originální ATP Q draw/Detail Sheet nebo ročníková spolehlivá tabulka potvrzující konkrétní hodnoty; kandidát 3550/1935 USD není certifikovaný |
+| Auckland 2024 | H*/E*/R*/Z* – doplňky | P uzavřeno: konečný ATP Q vizuálně 3550/1935 USD, last DA Kypson191; Main originál také vizuálně. Původní acceptance/DS a přesné časy losů, Q OOP zůstávají doplňky |
 | Hong Kong 2024 | P* – sekundární Q prize money | originální Q tabulka; kandidát 3550/1935 USD doložen sekundární shodou |
 | Montpellier 2024 | P* – sekundární Q prize money | originální Q tabulka, kandidát 3105/1695 EUR doložen sekundární shodou |
 | Marseille 2024 | inventura – historická identita doložena, interní series metadata neověřena | ATP 496 se přesunul do Lyonu 2026; samostatný Lyon 7694; historické místo Marseille, neměnit runtime; MRS24-4/7/8/9 |
@@ -13677,7 +13686,7 @@ Otevřené E*/H*/R*/Z*: selection snapshot a účinnost změny §4.04 B, individ
 | Los Cabos 2024 | P* / E* / Z* | originální Q finanční tabulka (sekundární shoda 4910/2675 USD), acceptance list/DS, časy losování a pondělní OOP; Q NG alokace stále otevřená |
 | Acapulco 2024 | E*/P*/Z* | originální acceptance list/DS, čas losu, Q cutoff a primární Q finanční tabulka (sekundární shoda 8820/4945 USD); screenshot pořadatelských PDF nedostupný |
 | Dubai 2024 | E*/P*/Z* | originální Q PDF a jeho finanční tabulka (sekundární shoda 11760/6595 USD), acceptance list/DS, Q cutoff a čas losu; původní OOP Q1/R16 nezískán |
-| Santiago 2024 | P – Main prize money, blokuje HOTOVO | ATP Preview 100635/58700 vs více ročníkových zdrojů 100640/58705 USD; opakovaná kontrola 27.11. (https://www.encancha.cl/polideportivo/tenis/2024/02/26/los-millones-del-atp-de-santiago-cuanto-dinero-reparte-en-premios-el-chile-open/ a https://www.tennisexplorer.com/santiago/2024/atp-men/ potvrzují 100640, https://dewiki.de/Lexikon/Movistar_Chile_Open_2024 uvádí 100635) další primární los nepřinesla; nový audit dobových chilských T13/Emol/24horas posílil kandidáta 100640/58705 před i po akci; zůstává otevřeno, Q shoda 3550/1935 USD, NG a časy losu neověřeny |
+| Santiago 2024 | E*/R*/Z* – doplňky | P uzavřeno: konečný ATP Main 100640/58705 USD, Q 3550/1935 USD, oba vizuálně. Preview 100635/58700 zachován jako rozpor; signed acceptance/DS, NG alokace a časy losů doplňky |
 | Indian Wells 2024 | H*/E*/P*/Z* | původní denní R64/R32/R16 OOP, originální Q/DS a acceptance listy, Q čas losu a cutoff, Q odměny 14400/7800 USD sekundární shoda; body Q 20/10/0 primárně ověřeny |
 | Miami 2024 | H*/E*/Z* | původní acceptance listy/DS a čas Q losu, kompletní první OOP a denní R64/R32 splity před deštěm; obě finanční tabulky primárně vizuálně ověřeny |
 | Marrakech 2024 | H*/E*/R*/P*/Z* | originální Q/DS a acceptance listy, časy losů, původní OOP, skutečná alokace NG v týdnu Marrakech/Estoril/Houston; Q 3105/1695 EUR sekundární shoda 2024, 3020/1645 přesně odpovídá roku 2023, nikoli rovnocenný ročníkový doklad |

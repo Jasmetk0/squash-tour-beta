@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 121 HOTOVO, 8 ROZPRACOVÁNO, 2424 NEZAHÁJENO; zbývá 2432 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 125 HOTOVO, 4 ROZPRACOVÁNO, 2424 NEZAHÁJENO; zbývá 2428 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -92,6 +92,8 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 
 **Aktualizace pokrytí 2026-11-29:** Marseille 2024 E* uzavřeno ve stejném atomickém commitu: nominální Q14 DA+2 WC dle jmenné listiny a předpisu; opakovaný press kit rozpor archivován, konečný ATP Q vizuálně ověřen.
 
+**Aktualizace pokrytí 2026-11-29:** P uzavřeno u Auckland 2024/2025, Santiago 2024 a Buenos Aires 2025; konečné ATP Main/Q pro všechny čtyři vizuálně ověřeny přes odkazy archivů. Registr a inventura atomicky synchronizovány.
+
 ## Historické pokrytí po sezonách (bez budoucích edic)
 
 | Rok | ATP | GS | K rešerši | Hotovo | Rozprac. | Nezahájeno | Zbývá | Nekonáno |
@@ -130,10 +132,10 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2021 | 58 | 4 | 62 | 0 | 0 | 62 | 62 | 7 |
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
 | 2023 | 62 | 4 | 66 | 0 | 0 | 66 | 66 | 0 |
-| 2024 | 62 | 4 | 66 | 63 | 3 | 0 | 3 | 0 |
-| 2025 | 57 | 4 | 61 | 58 | 3 | 0 | 3 | 0 |
+| 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
+| 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
 | 2026 | 55 | 4 | 59 | 0 | 0 | 59 | 59 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **121** | **8** | **2424** | **2432** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **125** | **4** | **2424** | **2428** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2778,7 +2780,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `brisbane` | [Brisbane](REAL_TENNIS_TOURNAMENT_REGISTER.md#brisbane-2024) | — | ATP 250 | 2023-12-31 – 2024-01-07 | HOTOVO |
 | `hong_kong` | [Hong Kong](REAL_TENNIS_TOURNAMENT_REGISTER.md#hong-kong-2024) | Hong Kong | ATP 250 | 2024-01-01 – 2024-01-07 | HOTOVO |
 | `adelaide` | [Adelaide](REAL_TENNIS_TOURNAMENT_REGISTER.md#adelaide-2024) | — | ATP 250 | 2024-01-08 – 2024-01-13 | HOTOVO |
-| `auckland` | [Auckland](REAL_TENNIS_TOURNAMENT_REGISTER.md#auckland-2024) | — | ATP 250 | 2024-01-08 – 2024-01-13 | ROZPRACOVÁNO |
+| `auckland` | [Auckland](REAL_TENNIS_TOURNAMENT_REGISTER.md#auckland-2024) | — | ATP 250 | 2024-01-08 – 2024-01-13 | HOTOVO |
 | `montpellier` | [Montpellier](REAL_TENNIS_TOURNAMENT_REGISTER.md#montpellier-2024) | — | ATP 250 | 2024-01-29 – 2024-02-04 | HOTOVO |
 | `cordoba` | [Córdoba](REAL_TENNIS_TOURNAMENT_REGISTER.md#córdoba-2024) | — | ATP 250 | 2024-02-05 – 2024-02-11 | HOTOVO |
 | `dallas` | [Dallas](REAL_TENNIS_TOURNAMENT_REGISTER.md#dallas-2024) | — | ATP 250 | 2024-02-05 – 2024-02-11 | HOTOVO |
@@ -2791,7 +2793,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `rio` | [Rio de Janeiro](REAL_TENNIS_TOURNAMENT_REGISTER.md#rio-de-janeiro-2024) | — | ATP 500 | 2024-02-19 – 2024-02-25 | HOTOVO |
 | `acapulco` | [Acapulco](REAL_TENNIS_TOURNAMENT_REGISTER.md#acapulco-2024) | — | ATP 500 | 2024-02-26 – 2024-03-02 | HOTOVO |
 | `dubai` | [Dubai](REAL_TENNIS_TOURNAMENT_REGISTER.md#dubai-2024) | — | ATP 500 | 2024-02-26 – 2024-03-02 | HOTOVO |
-| `santiago` | [Santiago](REAL_TENNIS_TOURNAMENT_REGISTER.md#santiago-2024) | — | ATP 250 | 2024-02-26 – 2024-03-03 | ROZPRACOVÁNO |
+| `santiago` | [Santiago](REAL_TENNIS_TOURNAMENT_REGISTER.md#santiago-2024) | — | ATP 250 | 2024-02-26 – 2024-03-03 | HOTOVO |
 | `indian_wells` | [Indian Wells](REAL_TENNIS_TOURNAMENT_REGISTER.md#indian-wells-2024) | — | Masters 1000 | 2024-03-06 – 2024-03-17 | HOTOVO |
 | `miami` | [Miami](REAL_TENNIS_TOURNAMENT_REGISTER.md#miami-2024) | — | Masters 1000 | 2024-03-20 – 2024-03-31 | HOTOVO |
 | `estoril` | [Estoril](REAL_TENNIS_TOURNAMENT_REGISTER.md#estoril-2024) | — | ATP 250 | 2024-04-01 – 2024-04-07 | HOTOVO |
@@ -2851,11 +2853,11 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `brisbane` | [Brisbane](REAL_TENNIS_TOURNAMENT_REGISTER.md#brisbane-2025) | — | ATP 250 | 2024-12-29 – 2025-01-05 | HOTOVO |
 | `hong_kong` | [Hong Kong](REAL_TENNIS_TOURNAMENT_REGISTER.md#hong-kong-2025) | — | ATP 250 | 2024-12-30 – 2025-01-05 | HOTOVO |
 | `adelaide` | [Adelaide](REAL_TENNIS_TOURNAMENT_REGISTER.md#adelaide-2025) | — | ATP 250 | 2025-01-06 – 2025-01-11 | HOTOVO |
-| `auckland` | [Auckland](REAL_TENNIS_TOURNAMENT_REGISTER.md#auckland-2025) | — | ATP 250 | 2025-01-06 – 2025-01-11 | ROZPRACOVÁNO |
+| `auckland` | [Auckland](REAL_TENNIS_TOURNAMENT_REGISTER.md#auckland-2025) | — | ATP 250 | 2025-01-06 – 2025-01-11 | HOTOVO |
 | `montpellier` | [Montpellier](REAL_TENNIS_TOURNAMENT_REGISTER.md#montpellier-2025) | — | ATP 250 | 2025-01-27 – 2025-02-02 | ROZPRACOVÁNO |
 | `dallas` | [Dallas](REAL_TENNIS_TOURNAMENT_REGISTER.md#dallas-2025) | — | ATP 500 | 2025-02-03 – 2025-02-09 | HOTOVO |
 | `rotterdam` | [Rotterdam](REAL_TENNIS_TOURNAMENT_REGISTER.md#rotterdam-2025) | — | ATP 500 | 2025-02-03 – 2025-02-09 | HOTOVO |
-| `buenos_aires` | [Buenos Aires](REAL_TENNIS_TOURNAMENT_REGISTER.md#buenos-aires-2025) | — | ATP 250 | 2025-02-10 – 2025-02-16 | ROZPRACOVÁNO |
+| `buenos_aires` | [Buenos Aires](REAL_TENNIS_TOURNAMENT_REGISTER.md#buenos-aires-2025) | — | ATP 250 | 2025-02-10 – 2025-02-16 | HOTOVO |
 | `delray_beach` | [Delray Beach](REAL_TENNIS_TOURNAMENT_REGISTER.md#delray-beach-2025) | — | ATP 250 | 2025-02-10 – 2025-02-16 | HOTOVO |
 | `lyon` | [Marseille](REAL_TENNIS_TOURNAMENT_REGISTER.md#marseille-2025) | Marseille | ATP 250 | 2025-02-10 – 2025-02-16 | HOTOVO |
 | `doha` | [Doha](REAL_TENNIS_TOURNAMENT_REGISTER.md#doha-2025) | — | ATP 500 | 2025-02-17 – 2025-02-22 | HOTOVO |

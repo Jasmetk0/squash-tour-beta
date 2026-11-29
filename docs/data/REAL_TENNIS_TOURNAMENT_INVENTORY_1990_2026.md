@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 162 HOTOVO, 11 ROZPRACOVÁNO, 2380 NEZAHÁJENO; zbývá 2391 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 162 HOTOVO, 12 ROZPRACOVÁNO, 2379 NEZAHÁJENO; zbývá 2391 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -2959,7 +2959,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `washington` | [Washington, D.C.](REAL_TENNIS_TOURNAMENT_REGISTER.md#washington-2026) | Washington, D.C. | ATP 500 | 2026-07-27 – 2026-08-02 | ROZPRACOVÁNO |
 | `canadian_open` | [Montreal](REAL_TENNIS_TOURNAMENT_REGISTER.md#montreal-2026) | Montreal | Masters 1000 | [2026-08-02 – 2026-08-13](https://www.atptour.com/en/scores/results-archive?year=2026) | ROZPRACOVÁNO |
 | `cincinnati` | [Cincinnati](REAL_TENNIS_TOURNAMENT_REGISTER.md#cincinnati-2026) | Cincinnati | Masters 1000 | 2026-08-13 – 2026-08-23 | HOTOVO |
-| `winston_salem` | Winston-Salem | Winston-Salem | ATP 250 | 2026-08-23 – 2026-08-29 | NEZAHÁJENO |
+| `winston_salem` | [Winston-Salem](REAL_TENNIS_TOURNAMENT_REGISTER.md#winston-salem-2026) | Winston-Salem | ATP 250 | 2026-08-23 – 2026-08-29 | ROZPRACOVÁNO |
 | `chengdu` | Chengdu | Chengdu | ATP 250 | 2026-09-23 – 2026-09-29 | NEZAHÁJENO |
 | `hangzhou` | Hangzhou | Hangzhou | ATP 250 | 2026-09-23 – 2026-09-29 | NEZAHÁJENO |
 | `beijing` | Beijing | Beijing | ATP 500 | 2026-09-30 – 2026-10-06 | NEZAHÁJENO |
@@ -3154,3 +3154,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-29:** Washington doplňkový audit, stav beze změny. Montreal 2026 rozpracován; pořadatel potvrzuje 32Q/16 postupů v jediném kole, Main finanční chyba vyřešena, E/B/P otevřeny. Registr a inventura synchronizovány.
 
 **Aktualizace pokrytí 2026-11-29:** Montreal doplňkový audit, E/B/P beze změny. Cincinnati 2026 nominálně dokončeno; pořadatel potvrzuje 48Q/12 a Q11.–12.8., Main finanční originál textově a Q sekundární shoda, standardní SE rezerva odvozena z dobové normy; registr a inventura synchronizovány.
+
+**Aktualizace pokrytí 2026-11-29:** Winston-Salem 2026 rozpracován; kompletní pořadatelský plán, specifické PB a body 8/4, Main finance primární text a Q sekundární shoda; E otevřeno kvůli původní alokaci rezerv. Registr a inventura synchronizovány.

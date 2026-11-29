@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 161 HOTOVO, 10 ROZPRACOVÁNO, 2382 NEZAHÁJENO; zbývá 2392 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 161 HOTOVO, 11 ROZPRACOVÁNO, 2381 NEZAHÁJENO; zbývá 2392 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -2957,7 +2957,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `kitzbuhel` | [Kitzbühel](REAL_TENNIS_TOURNAMENT_REGISTER.md#kitzbühel-2026) | Kitzbühel | ATP 250 | [2026-07-20 – 2026-07-25](https://www.atptour.com/en/scores/results-archive?year=2026) | HOTOVO |
 | `los_cabos` | [Los Cabos](REAL_TENNIS_TOURNAMENT_REGISTER.md#los-cabos-2026) | Los Cabos | ATP 250 | [2026-07-27 – 2026-08-01](https://www.atptour.com/en/scores/results-archive?year=2026) | HOTOVO |
 | `washington` | [Washington, D.C.](REAL_TENNIS_TOURNAMENT_REGISTER.md#washington-2026) | Washington, D.C. | ATP 500 | 2026-07-27 – 2026-08-02 | ROZPRACOVÁNO |
-| `canadian_open` | Montreal | Montreal | Masters 1000 | [2026-08-02 – 2026-08-13](https://www.atptour.com/en/scores/results-archive?year=2026) | NEZAHÁJENO |
+| `canadian_open` | [Montreal](REAL_TENNIS_TOURNAMENT_REGISTER.md#montreal-2026) | Montreal | Masters 1000 | [2026-08-02 – 2026-08-13](https://www.atptour.com/en/scores/results-archive?year=2026) | ROZPRACOVÁNO |
 | `cincinnati` | Cincinnati | Cincinnati | Masters 1000 | 2026-08-13 – 2026-08-23 | NEZAHÁJENO |
 | `winston_salem` | Winston-Salem | Winston-Salem | ATP 250 | 2026-08-23 – 2026-08-29 | NEZAHÁJENO |
 | `chengdu` | Chengdu | Chengdu | ATP 250 | 2026-09-23 – 2026-09-29 | NEZAHÁJENO |
@@ -3150,3 +3150,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-29:** Los Cabos 2026 nominálně dokončen; dvě Main kopie, Q a tři OOP vizuálně, oba finanční rozpisy potvrzeny, staré sazby odmítnuty, NG a SE doloženy. Registr a inventura synchronizovány.
 
 **Aktualizace pokrytí 2026-11-29:** Washington 2026 rozpracován; 32/24 a šest Q proti staršímu 48S, E/R/B/P otevřeny kvůli výjimce a odlišným finančním tabulkám. Registr a inventura synchronizovány.
+
+**Aktualizace pokrytí 2026-11-29:** Washington doplňkový audit, stav beze změny. Montreal 2026 rozpracován; pořadatel potvrzuje 32Q/16 postupů v jediném kole, Main finanční chyba vyřešena, E/B/P otevřeny. Registr a inventura synchronizovány.

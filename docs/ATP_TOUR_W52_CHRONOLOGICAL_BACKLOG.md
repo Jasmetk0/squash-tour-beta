@@ -6,6 +6,10 @@ Tento postup platí pro ChatGPT, Claude, Codex i jiné AI pracující na histori
 
 Edice je jedna série v jednom zdrojovém roce. Rozsah zahrnuje mužskou dvouhru hlavních úrovní ATP Tour, ATP Finals a Next Gen ATP Finals v příslušných letech a všechny čtyři Grand Slamy. ATP Tour a Grand Slamy mají vlastní zdrojové balíčky. Challenger, nižší okruh ITF, čtyřhra, olympijské a týmové soutěže a samostatný Grand Slam Cup jsou mimo rozsah. Pro zrušené, neúplné a budoucí ročníky eviduj stav doložený zdroji.
 
+## Právní a licenční podmínky (29. listopadu 2026)
+
+Před další systematickou rešerší a před jakoukoli externí distribucí postupuj podle [právní a licenční brány](TENNIS_DATA_RIGHTS_RELEASE_GATE.md). Work eviduje oprávnění ke sběru a distribuci odděleně od sportovní úplnosti a schválení W52. U omezených či právně nejasných zdrojů pozastav systematické získávání do doložení oprávnění nebo právně posouzeného základu. Nevyřešené balíčky se nesmějí veřejně šířit; interní technická akceptace a fiktivní FAX zůstávají samostatné.
+
 ## 1. Rešerše původních tenisových dat
 
 - Ověř aktuální `buuk`, [AGENTS.md](../AGENTS.md), [stav projektu](../CURRENT_STATE.md), [historickou referenci ATP Tour](ATP_TOUR_1990_2026_REFERENCE_PACKAGES.md) a skutečné commity a soubory aktivních PR. Odvoď inventuru z ročních seznamů, stabilních identit Category/Series a kalendářních výskytů. Současný název stabilního ID sám nedokládá dobový název ani místo.

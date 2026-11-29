@@ -1,6 +1,6 @@
 # Historický registr tenisových turnajů — mužská dvouhra
 
-**Stav k 2026-11-29: 129 ročníků: audit uzavřel E u Hamburg 2025 a P u Paris a Miami 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Auckland P a Buenos Aires P (Q; Main R32 nově doloženo) a Montpellier E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
+**Stav k 2026-11-29: 129 ročníků: audit uzavřel E u Marseille 2024 a Hamburg 2025 a P u Paris a Miami 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Auckland P a Buenos Aires P (Q; Main R32 nově doloženo) a Montpellier E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
 
 ## Rozhodnutí vlastníka — 2026-11-27: plán je referencí
 
@@ -49,7 +49,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 2024 | [Montpellier](#montpellier-2024) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Córdoba](#córdoba-2024) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Dallas](#dallas-2024) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
-| 2024 | [Marseille](#marseille-2024) | ✓ | ✓ | ✓ | ? | ✓ | ✓* | ✓ | ✓ | ✓* | ROZPRACOVÁNO (8/9; E: nominální Q WC) |
+| 2024 | [Marseille](#marseille-2024) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Buenos Aires](#buenos-aires-2024) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Rotterdam](#rotterdam-2024) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2024 | [Delray Beach](#delray-beach-2024) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
@@ -166,7 +166,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 
 `*` H: doložena okna kol; přesné původní počty zápasů jednotlivých dnů u vícedenních kol se nedokládají odhadem. Z: dobové zdroje jsou dohledatelné, některé pouze indexovaným textem; chybějí nezávisle získané PDF bajty/otisky. Obojí je transparentně zaznamenáno. U 2025 E*: datum uzávěrek odvozeno z dobového předpisu, hodina losu Q neověřena, ale Main los doložen; ATP rankingový předpis 2025 byl následně úspěšně zkontrolován i vizuálně na tištěné str. 264. AO 2024 H*: oficiální říjnový program textově dostupný, obrazové vykreslení selhalo; potvrzen dobovým programem pořadatele a předturnajovým přehledem. R*: dobový Grand Slam předpis v textovém zrcadle a ATP oznámení bodů; přímé PDF rulebooků nebylo dostupné.
 
-**Součet registru:** 129 zpracovaných ročníků; 120 hotových v nominálním rozsahu; 9 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
+**Součet registru:** 129 zpracovaných ročníků; 121 hotových v nominálním rozsahu; 8 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
 
 ### Fronta dalších ročníků (pracovní pořadí, nikoli převzaté důkazy)
 
@@ -187,7 +187,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 13 | Montpellier 2024 | HOTOVO (nominální rozsah) |
 | 14 | Córdoba 2024 | HOTOVO (nominální rozsah) |
 | 15 | Dallas 2024 | HOTOVO (nominální rozsah) |
-| 16 | Marseille 2024 | ROZPRACOVÁNO (E: nominální Q WC) |
+| 16 | Marseille 2024 | HOTOVO (nominální rozsah) |
 | 17 | Buenos Aires 2024 | HOTOVO (nominální rozsah) |
 | 18 | Rotterdam 2024 | HOTOVO (nominální rozsah) |
 | 19 | Delray Beach 2024 | HOTOVO (nominální rozsah) |
@@ -2300,7 +2300,7 @@ I/T/D/B doloženy dobovými ATP/SMU materiály a úplnými sekundárními pavouk
 
 ## Marseille 2024
 
-**Stav:** ROZPRACOVÁNO (8/9). E: rozpor konkrétní nominální kvalifikační WC kvóty mezi pořadatelským press kitem a dobovým přepisem ATP acceptance listu. Ostatní oblasti pokryty, včetně primárních Q odměn a historické identity série. Rešerše 2026-11-27.
+**Stav:** HOTOVO (nominální rozsah, 9/9 s E*/R*/Z*). E uzavřeno 29.11.2026 pro nominální Q 14 DA + 2 WC; rozpor pořadatelského press kitu zachován jako provenience, nikoli přijatá kvóta. Ostatní oblasti pokryty, včetně primárních Q odměn a historické identity série. Rešerše 2026-11-27.
 
 ### 1. Identita a mapování série
 
@@ -2355,9 +2355,9 @@ Předem vydaný pořadatelský press kit MRS24-3, oddíl Programme prévisionnel
 |---|---:|---:|
 | Kapacita pavouka | 32 | 16 |
 | Účastníci | 28 | 16 |
-| Základní DA | 18 dle originální ATP listiny | 14 dle přepisu ATP listiny / 12 dle press kitu |
+| Základní DA | 18 dle originální ATP listiny | 14 (přijato dle předpisu a jmenné listiny) |
 | Rezervy | 3 souhrnně v originální listině; standard ATP 2 SE + 1 LE | nevztahuje se |
-| WC | 3 | 2 dle přepisu / 4 dle press kitu – otevřeno |
+| WC | 3 | 2 (nominální; press kit 4 je rozpor) |
 | Řádné Q postupy | 4 | 4 vítězové sekcí |
 | Nasazení | 8 | 8 |
 | BYE | 4, top 4 | 0 |
@@ -2366,9 +2366,9 @@ Předem vydaný pořadatelský press kit MRS24-3, oddíl Programme prévisionnel
 
 Originální ATP Main acceptance list (MRS24-4, vydání 9.1. 03:19) výslovně uvádí 18 DA, 3 WC, 4 Q a 3 možné SE (součet 28). Standard §7.08 lednové verze rozlišuje 2 SE a 1 LE; dobový přepis z 20.1. uvádí 18 DA, 1 LE, 1 SE, 3 WC a 4 Q, tj. mezistav bez úplného součtu. Neprohlašovat 3 souhrnné rezervy ve starší listině za tři definitivní SE podle pozdějšího členění. Press kit uvádí 19 DA + 2 SE + 4 Q + 3 WC, což je jiné členění a pravděpodobně obecný starší popis; nemáme doklad, že tento popis byl skutečně závazný pro ročník. Main základní standard 18+2+1+3+4=28 s otevřenou specifickou NextGen alokací uvnitř pevné kapacity.
 
-**Blokující E:** Q press kit uvádí 12 DA + 4 WC (MRS24-3); ročníkový přepis acceptance listu uvádí 14 DA + 2 WC (MRS24-10), což odpovídá standardu ATP 250. Originální výsledkový Q los (MRS24-2) viditelně označuje pouze jednu WC, pět Alt a osm seedů; nevyužití WC neřeší otázku původní nominální kvóty. Obě nominální varianty mají 16 míst. Nelze bez původního Q acceptance listu, DS nebo výslovného vyjádření ATP určit, zda byla ročníková výjimka 4 WC, či je press kit zastaralý. Preferovaný kandidát 14+2, nikoli certifikovaná hodnota. E zůstává otevřeno.
+**E* — nominální Q rozhodnuto:** dobový přepis ATP listiny MRS24-10 skutečně uvádí 14 konkrétních přímých účastníků a cutoff Berrettini 124, vedle dvou WC, v souladu s předturnajovým §7.08 E.1 (MRS24-16). Opakovaný text press kitu 12+4 je shodný i ve verzích 2022 a 2025, zatímco 2022 konečný ATP Q má dvě označené WC a 2025 dobový Q přepis 14+2. Nově vizuálně ověřený konečný ATP Q 2024 má jednu označenou WC (Pouille), pět Alt, osm seedů, 16 pozic a konečný last DA Hemery189. Počet skutečně využitých WC sám o sobě nedokazuje nominální kvótu. Konkrétní jmenná listina a předpis mají pro plán vyšší váhu než opakovaná obecná brožura. Přijato 14 DA + 2 WC =16, nikoli závěr o přesném důvodu chyby brožury nebo kategorické vyloučení výjimky. Originální Q acceptance/DS a individuální WC release stále chybí; E*.
 
-Vizuálně ověřená předstartovní Main kopie MRS24-11: BYE 2/10/23/31, Q placeholdery 11/26/27/30, WC 3/12/18, Alt 7/28 a osm seedů. Originální verze 6.2. potvrzuje čtyři Q, jeden LL (Zeppieri na místě 20), dva Alt a tři WC. Q text originálu má všech 16 hráčů a osm seedů, čtyři sekce po čtyřech, 8+4 zápasů. Main 12+8+4+2+1=27; BYE není zápas. Skutečné výměny nepromítat do nominálního plánu.
+Vizuálně ověřená předstartovní Main kopie MRS24-11: BYE 2/10/23/31, Q placeholdery 11/26/27/30, WC 3/12/18, Alt 7/28 a osm seedů. Originální verze 6.2. potvrzuje čtyři Q, jeden LL (Zeppieri na místě 20), dva Alt a tři WC. Konečný Q originál vizuálně potvrzuje všech 16 hráčů a osm seedů, čtyři sekce po čtyřech, 8+4 zápasů. Main 12+8+4+2+1=27; BYE není zápas. Skutečné výměny nepromítat do nominálního plánu.
 
 ### 5. Dobová pravidla
 
@@ -2390,11 +2390,11 @@ Next Gen: ATP §7.04 v ročníkové verzi z 10.7.2024 (MRS24-14) výslovně popi
 | Q2 prohra | 4 | 7 | 3885 |
 | Q1 prohra | 8 | 0 | 2120 |
 
-Main přímo originální Main los MRS24-1 (text), vizuálně zkontrolovaná předstartovní kopie MRS24-11 a dobové ATP Media Notes MRS24-6. Q hodnoty v originálním ATP Q losu zveřejněném pořadatelem MRS24-2 (text v zápatí, screenshot 502). Q body dle stejné tabulky 13/7/0, přičtení dle ročníkových pravidel. Nominální součet Main 532245 EUR, Q 32500 EUR, celkem 564745 EUR. Prize pool dle pořadatelského press kitu 724015 EUR; total financial commitment 801335 EUR z losů je odlišný. Nezaměňovat s nominálním singlovým součtem.
+Main přímo originální Main los MRS24-1 (text), vizuálně zkontrolovaná předstartovní kopie MRS24-11 a dobové ATP Media Notes MRS24-6. Q hodnoty v originálním ATP Q losu zveřejněném pořadatelem MRS24-2 (text v zápatí, screenshot 502) a nově vizuálně potvrzeném konečném ATP Q MRS24-18. Q body dle stejné tabulky 13/7/0, přičtení dle ročníkových pravidel. Nominální součet Main 532245 EUR, Q 32500 EUR, celkem 564745 EUR. Prize pool dle pořadatelského press kitu 724015 EUR; total financial commitment 801335 EUR z losů je odlišný. Nezaměňovat s nominálním singlovým součtem.
 
 ### 7. Kontrola a mezery
 
-I/T/H/D/B/P doloženy. E otevřeno kvůli rozporu 12+4 versus 14+2 Q; nominální Main administrativní rezervy odděleny od historické realizace. R* dobové ATP pravidlo doloženo textem, NextGen přesná alokace otevřena. Z* Main předstartovní originální kopie vizuálně; pořadatelský originál Q/Main, press kit, OOP a Main acceptance list textově, screenshoty 502; ATP notes screenshot 403, žádné vymyšlené hashe. Další krok dohledat originální Q acceptance list/DS či písemný ročníkový Q WC předpis. Poté Buenos Aires 2024 (při přetrvávajícím bloku po dokumentované opakované rešerši pokračovat bez povýšení stavu). Runtime beze změny.
+I/T/H/D/B/P doloženy; E* nominální Q 14+2 přijato dle §7.08 a jmenného přepisu 14 DA; press kit 12+4 zachován jako zdrojový rozpor. Main administrativní rezervy odděleny od historické realizace. R* přesné turnajové NextGen vyhrazení otevřeno. Z* Main předstartovní a konečný ATP Q vizuálně; pořadatelské kopie, press kit, OOP a Main acceptance textově, screenshoty blokovány; žádné vymyšlené hashe. Doplňky: původní Q acceptance/DS, individuální WC/SE/LE uvolnění, přesné časy losu, interní series metadata. Bez runtime změn.
 
 ### 8. Zdroje (MRS24)
 
@@ -2420,6 +2420,15 @@ I/T/H/D/B/P doloženy. E otevřeno kvůli rozporu 12+4 versus 14+2 Q; nomináln�
 - MRS24-16: [ATP Rulebook, kapitola VII, 21.12.2023](https://www.atptour.com/-/media/files/rulebook/2024/2024-rulebook-chapter-7_the-competition_21dec.pdf), §7.08 E.1, tištěné str. 149–150: řádek pro ATP 250 rozlišuje 16 míst, 14 DA a 2 WC; stejný předpis v [lednové verzi 22.1.2024](https://www.atptour.com/-/media/files/rulebook/2024/2024-rulebook_22jan.pdf). Prosincová kapitola textově dostupná; screenshot 403. Lednová verze indexovaný text, přímý přístup 403.
 - MRS24-17: [press kit pořadatele 2025](https://www.open13.fr/wp-content/uploads/2025/02/DOSSIER-DE-PRESSE-202590.pdf), oddíl průběhu soutěže opakuje 12 DA + 4 WC a Main 19 DA + 2 SE + 4 Q + 3 WC; jde o jiný ročník, nikoli důkaz hodnoty pro 2024. Text dostupný, screenshot 502. Opakování zvyšuje podezření na šablonový popis, ale neprokazuje absenci schválené ročníkové výjimky.
 - Nová kontrola tedy zesiluje kandidáta 14+2 (dobový předpis i ročníkový přepis MRS24-10). Původní ročníkový Q acceptance list/DS ani výslovnou výjimku jsme nezískali. Rozpor nezamlčujeme, E zůstává otevřeno; po dokumentovaném opakování pokračujeme dalším ročníkem bez povýšení Marseille.
+
+### 10. Rozhodující audit E — 2026-11-29
+
+- MRS24-18: [konečný ATP Q 2024](https://www.protennislive.com/posting/2024/496/qs.pdf), str. 1 vizuálně ověřena: 16 pozic, 8 seedů, 4 sekce/12 uzlů, Pouille WC, pět viditelných Alt (Herbert, Sanchez Izquierdo, Jorda Sanchis, Damm, Moro Canas); Marterer v patičce Alt, nikoli další hráč v pavouku. Konečný last DA Calvin Hemery189. Finance 0/3885/2120 EUR, body 13/7/0. [Pořadatelská verze Q 4.2.](https://www.open13.fr/wp-content/uploads/2024/02/QS_040224.pdf) textově shodná, screenshot nedostupný. Nepovažovat za předstartovní listinu: již obsahuje výsledky Q1.
+- MRS24-19: [TennisTeen 20.1.2024](https://www.tennisteen.it/entry-list/atp/24110-atp-entry-list-5-11-febbraio-2024.html), plný HTML řádek Marseille Q, 14 jmen v přímé sekci (Bautista Agut až Berrettini), následně samostatná sekce alternates; deklaruje 16/14/2 a cutoff124. Nejde pouze o šablonovou hlavičku. [Předturnajový ATP Competition 21.12.2023](https://www.atptour.com/-/media/files/rulebook/2024/2024-rulebook-chapter-7_the-competition_21dec.pdf) indexovaný řádek §7.08 E.1 16/14/2; nové přímé otevření 403, původní textová evidence MRS24-16 zachována.
+- MRS24-20: [press kit 2022](https://www.open13.fr/wp-content/uploads/2022/09/dossier_presse.pdf), [2024](https://www.open13.fr/wp-content/uploads/2024/02/DOSSIER-DE-PRESSE-V2.pdf) a [2025](https://www.open13.fr/wp-content/uploads/2025/02/DOSSIER-DE-PRESSE-202590.pdf), v každém opakován identický obecný rozpis 12 DA+4 WC a Main 19 DA+2 SE+4 Q+3 WC. Textově ověřeny, screenshoty 502. [ATP Q Marseille 2022](https://www.protennislive.com/posting/2022/496/qs.pdf), str.1 vizuálně: dvě skutečné WC Legout/Blanchet, ne čtyři; [ATP Competition 2.2.2022](https://www.atptour.com/-/media/files/rulebook/2022/2022-atp-rulebook_chapter-7_the-competition-02feb.pdf) indexovaný text 16/14/2. [Dobový Q přepis Marseille 2025](https://www.tennisteen.it/entry-list/atp/24301-atp-entry-list-10-16-febbraio-2025.html) rovněž 14/2. Jiné ročníky pouze kontext provenience opakovaného textu, nikoli primární důkaz 2024. Samotná skutečná dvě WC v 2022 neprokazují nominální maximum.
+
+**Rozhodnutí:** E* pro nominální model 14+2 uzavřeno na základě jmenné listiny 2024 a předturnajového předpisu, s novou podporou opakované provenience brožury. Předešlý otevřený audit v §9 je historický stav, překonaný tímto rozhodnutím. Chybějící signed Q acceptance/DS a hypotetická výjimka nezamlčeny; přesný NextGen a individuální release zůstávají doplňkové. Celkový nominální počet zápasů 39 a finance 564745 EUR beze změny.
+
 
 ## Buenos Aires 2024
 
@@ -13656,7 +13665,7 @@ Otevřené E*/H*/R*/Z*: selection snapshot a účinnost změny §4.04 B, individ
 | Hong Kong 2024 | P* – sekundární Q prize money | originální Q tabulka; kandidát 3550/1935 USD doložen sekundární shodou |
 | Montpellier 2024 | P* – sekundární Q prize money | originální Q tabulka, kandidát 3105/1695 EUR doložen sekundární shodou |
 | Marseille 2024 | inventura – historická identita doložena, interní series metadata neověřena | ATP 496 se přesunul do Lyonu 2026; samostatný Lyon 7694; historické místo Marseille, neměnit runtime; MRS24-4/7/8/9 |
-| Marseille 2024 | E – nominální Q WC, blokuje HOTOVO | 12+4 press kit vs 14+2 dobový ATP předpis a přepis listiny; opakovaná kontrola MRS24-16/17 nezískala originální Q listinu/DS ani výjimku; kandidát 14+2, stále otevřeno |
+| Marseille 2024 | E*/R*/Z* – doplňky | nominální Q 14+2 přijato dle 14 jmen v dobové listině a předpisu; 12+4 opakováno v press kitech 2022/24/25, není přijato jako plán. Konečný ATP Q nově vizuálně potvrzen (Pouille WC, Hemery189, finance 3885/2120). Původní signed Q listina/DS, release WC/SE/LE a NextGen alokace zůstávají otevřeny jako doplňky |
 | Córdoba/Dallas/Marseille 2024 | R* – Next Gen rezervy v týdnu tří ATP akcí | ověřit přesnou alokaci mezi akcemi a případné individuální využití, nepřidávat mimo pevnou kapacitu; COR24-17 |
 | Dallas 2024 | P* – sekundární Q prize money | původní ATP Q PDF nebo Detail Sheet; 4055/2210 USD shoda sekundárních zdrojů, DAL24-17/19/20 |
 | Buenos Aires 2024 | P* – sekundární Q prize money | originální Q draw/DS; sekundární shoda 3445/1880 USD (BUE24-16/17/18) |

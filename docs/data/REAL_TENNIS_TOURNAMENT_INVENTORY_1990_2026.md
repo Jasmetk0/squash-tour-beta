@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 120 HOTOVO, 9 ROZPRACOVÁNO, 2424 NEZAHÁJENO; zbývá 2433 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 121 HOTOVO, 8 ROZPRACOVÁNO, 2424 NEZAHÁJENO; zbývá 2432 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -90,6 +90,8 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 
 **Aktualizace pokrytí 2026-11-29:** Hamburg 2025 E uzavřeno ve stejném atomickém commitu; předturnajový ATP §7.04 explicitně povoluje ročníkovou LE rezervu, 22 DA+1 LE+1 SE+4 WC+4 Q=32.
 
+**Aktualizace pokrytí 2026-11-29:** Marseille 2024 E* uzavřeno ve stejném atomickém commitu: nominální Q14 DA+2 WC dle jmenné listiny a předpisu; opakovaný press kit rozpor archivován, konečný ATP Q vizuálně ověřen.
+
 ## Historické pokrytí po sezonách (bez budoucích edic)
 
 | Rok | ATP | GS | K rešerši | Hotovo | Rozprac. | Nezahájeno | Zbývá | Nekonáno |
@@ -128,10 +130,10 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2021 | 58 | 4 | 62 | 0 | 0 | 62 | 62 | 7 |
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
 | 2023 | 62 | 4 | 66 | 0 | 0 | 66 | 66 | 0 |
-| 2024 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
+| 2024 | 62 | 4 | 66 | 63 | 3 | 0 | 3 | 0 |
 | 2025 | 57 | 4 | 61 | 58 | 3 | 0 | 3 | 0 |
 | 2026 | 55 | 4 | 59 | 0 | 0 | 59 | 59 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **120** | **9** | **2424** | **2433** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **121** | **8** | **2424** | **2432** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2780,7 +2782,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `montpellier` | [Montpellier](REAL_TENNIS_TOURNAMENT_REGISTER.md#montpellier-2024) | — | ATP 250 | 2024-01-29 – 2024-02-04 | HOTOVO |
 | `cordoba` | [Córdoba](REAL_TENNIS_TOURNAMENT_REGISTER.md#córdoba-2024) | — | ATP 250 | 2024-02-05 – 2024-02-11 | HOTOVO |
 | `dallas` | [Dallas](REAL_TENNIS_TOURNAMENT_REGISTER.md#dallas-2024) | — | ATP 250 | 2024-02-05 – 2024-02-11 | HOTOVO |
-| `lyon` | [Marseille](REAL_TENNIS_TOURNAMENT_REGISTER.md#marseille-2024) | Marseille | ATP 250 | 2024-02-05 – 2024-02-11 | ROZPRACOVÁNO |
+| `lyon` | [Marseille](REAL_TENNIS_TOURNAMENT_REGISTER.md#marseille-2024) | Marseille | ATP 250 | 2024-02-05 – 2024-02-11 | HOTOVO |
 | `buenos_aires` | [Buenos Aires](REAL_TENNIS_TOURNAMENT_REGISTER.md#buenos-aires-2024) | — | ATP 250 | 2024-02-12 – 2024-02-18 | HOTOVO |
 | `delray_beach` | [Delray Beach](REAL_TENNIS_TOURNAMENT_REGISTER.md#delray-beach-2024) | — | ATP 250 | 2024-02-12 – 2024-02-18 | HOTOVO |
 | `rotterdam` | [Rotterdam](REAL_TENNIS_TOURNAMENT_REGISTER.md#rotterdam-2024) | — | ATP 500 | 2024-02-12 – 2024-02-18 | HOTOVO |

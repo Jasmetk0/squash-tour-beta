@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 95 HOTOVO, 18 ROZPRACOVÁNO, 2440 NEZAHÁJENO; zbývá 2458 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 96 HOTOVO, 18 ROZPRACOVÁNO, 2439 NEZAHÁJENO; zbývá 2457 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -60,6 +60,8 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 
 **Aktualizace pokrytí 2026-11-29:** Cincinnati 2025 rozpracováno (P: Q finance), nové 96S/48Q a 14 dnů doloženy. Změna atomicky s registrem.
 
+**Aktualizace pokrytí 2026-11-29:** Winston-Salem 2025 dokončeno; oba originální losy/finance vizuálně, PB/ES pravidlo a skutečné nulové PB doloženy. Změna atomicky s registrem.
+
 ## Historické pokrytí po sezonách (bez budoucích edic)
 
 | Rok | ATP | GS | K rešerši | Hotovo | Rozprac. | Nezahájeno | Zbývá | Nekonáno |
@@ -99,9 +101,9 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
 | 2023 | 62 | 4 | 66 | 0 | 0 | 66 | 66 | 0 |
 | 2024 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
-| 2025 | 57 | 4 | 61 | 33 | 12 | 16 | 28 | 0 |
+| 2025 | 57 | 4 | 61 | 34 | 12 | 15 | 27 | 0 |
 | 2026 | 55 | 4 | 59 | 0 | 0 | 59 | 59 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **95** | **18** | **2440** | **2458** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **96** | **18** | **2439** | **2457** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2857,7 +2859,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `washington` | [Washington](REAL_TENNIS_TOURNAMENT_REGISTER.md#washington-2025) | Washington D.C. | ATP 500 | 2025-07-21 – 2025-07-27 | HOTOVO |
 | `canadian_open` | [Toronto](REAL_TENNIS_TOURNAMENT_REGISTER.md#toronto-2025) | Toronto | Masters 1000 | 2025-07-27 – 2025-08-07 | ROZPRACOVÁNO |
 | `cincinnati` | [Cincinnati](REAL_TENNIS_TOURNAMENT_REGISTER.md#cincinnati-2025) | Mason | Masters 1000 | 2025-08-07 – 2025-08-18 | ROZPRACOVÁNO |
-| `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2025-08-17 – 2025-08-23 | NEZAHÁJENO |
+| `winston_salem` | [Winston-Salem](REAL_TENNIS_TOURNAMENT_REGISTER.md#winston-salem-2025) | Winston-Salem | ATP 250 | 2025-08-17 – 2025-08-23 | HOTOVO |
 | `chengdu` | Chengdu Open [alias] | — | ATP 250 | 2025-09-17 – 2025-09-23 | NEZAHÁJENO |
 | `hangzhou` | Hangzhou Open [alias] | — | ATP 250 | 2025-09-17 – 2025-09-23 | NEZAHÁJENO |
 | `tokyo` | Japan Open [alias] | — | ATP 500 | 2025-09-24 – 2025-09-30 | NEZAHÁJENO |

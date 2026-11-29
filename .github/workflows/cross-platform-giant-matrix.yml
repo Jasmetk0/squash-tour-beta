@@ -1,8 +1,8 @@
-name: Cross-platform giant engine matrix
+name: Nov 29 optimized cross-platform giant engine matrix
 
 on:
   push:
-    branches: [test/cross-platform-giant-matrix-20261128]
+    branches: [test/giant-optimized-20261129-night]
     paths: ['.github/workflows/cross-platform-giant-matrix.yml']
   workflow_dispatch:
     inputs:
@@ -104,6 +104,21 @@ jobs:
             lock: windows
             variant: pool-3
             workers: '3'
+          - platform: linux-x64
+            runner: ubuntu-24.04
+            lock: linux
+            variant: pool-3-b
+            workers: '3'
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+            lock: arm
+            variant: pool-3-b
+            workers: '3'
+          - platform: windows-x64
+            runner: windows-latest
+            lock: windows
+            variant: pool-3-b
+            workers: '3'
     defaults:
       run:
         shell: pwsh
@@ -112,7 +127,7 @@ jobs:
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
       # Owner-authorized one-shot full run; ordinary workflow pushes stay pilot.
-      MODE: "${{ inputs.mode || (github.event_name == 'push' && github.event.head_commit.message == 'test: launch full giant matrix 2026-11-28' && 'full' || 'pilot') }}"
+      MODE: "${{ inputs.mode || (github.event_name == 'push' && github.event.head_commit.message == 'test: launch full optimized giant matrix 2026-11-29' && 'full' || 'pilot') }}"
     steps:
       - name: Configure Git for portable checkouts
         run: |
@@ -142,14 +157,17 @@ jobs:
           New-Item -ItemType Directory -Force $root | Out-Null
           git config user.name 'Diagnostic build'
           git config user.email 'diagnostic@example.invalid'
-          $env:GIT_AUTHOR_DATE = '2026-11-28T09:00:00Z'
+          $env:GIT_AUTHOR_DATE = '2026-11-29T21:40:00Z'
           $env:GIT_COMMITTER_DATE = $env:GIT_AUTHOR_DATE
           $base = '29784d51d01d9d747705be8abae30f0c82706c1e'
           $follow = @('ea9978fb3e41558fef5e9f00778f2cc18cf513ba','dfb2e3a0d98bfca700ce1f9d801929ccec2544bf')
           $old = @('72764c49f2b3b0ea7203352358ee41ff2d3688a0','47beee7a2a999cce7d9fd71aea0412e95b1d56ac','091ac6c79852ddd1fc976c0fff808795703359f5')
           $core = @('1372c31849e242cc2ca0f0a2d67cd73af04c816f','47beee7a2a999cce7d9fd71aea0412e95b1d56ac','091ac6c79852ddd1fc976c0fff808795703359f5','1935e53555c1f6d3d11481d3e83cb9687bceb3cd','18bf7156cb056e25a5fb22a306609597a2517fd0','c1513a52ab725c67764ca693c4e262efd7612253')
           $pool = '6e3dca6c214ca16ccbcb20812576398cf3171a86' # #1944 includes #1909
-          foreach ($pin in ($follow + $old + $core + @($pool) | Select-Object -Unique)) {
+          # Source/test-only commits from #1938, #1945, #1946, #1949, #1950.
+          # secure_delete=FAST is experimental on synthetic diagnostic DBs only; no merge.
+          $today = @('17c744d6cb3ec4ec9097c9813f42f935d2b927fa','807ef660a9688b4885aad2380bfe286f3210ca73','89ab1958ba4081937613fbeae64195bbeb70b81f','e1ded04b06b86e19e17becbe48910210bc4d9eea','61e2a590d4fe51c9423f5cb762407d69a0f861d4','44edd01de767c62029aa0379635707b99ab927a4','e486e85a737c3c308df86133b98797cedd37ffbd','106d53e65b2fd755d52e62b9b47bfe592db043d5')
+          foreach ($pin in ($follow + $old + $core + @($pool) + $today | Select-Object -Unique)) {
             git fetch --no-tags origin $pin
           }
           function Assemble($pins) {
@@ -169,6 +187,9 @@ jobs:
             $pins = $core
             if ('${{ matrix.variant }}'.StartsWith('pool-')) { $pins += $pool }
             Assemble $pins
+            git cherry-pick -x $today
+            git diff --exit-code
+            git diff --cached --exit-code
           }
           if ('${{ matrix.variant }}'.StartsWith('pool-')) {
             git merge-base --is-ancestor b5e1ab34fd0574565224f28ac398b1a613cf4d18 HEAD
@@ -179,9 +200,9 @@ jobs:
             control = $control; candidate = $candidate
             tree = (git rev-parse 'HEAD^{tree}').Trim()
             platform = '${{ matrix.platform }}'; variant = '${{ matrix.variant }}'
-            workers = '${{ matrix.workers }}'; mode = $env:MODE
+            workers = '${{ matrix.workers }}'; mode = $env:MODE; today_pins = $today; core_pins = $core; worker_pin = $pool
           } | ConvertTo-Json | Set-Content (Join-Path $root 'configuration.json')
-          git log -16 --format='%H %s' | Set-Content (Join-Path $root 'candidate.txt')
+          git log -35 --format='%H %s' | Set-Content (Join-Path $root 'candidate.txt')
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12.10'
@@ -211,7 +232,7 @@ jobs:
           $root = Join-Path $env:RUNNER_TEMP 'giant-evidence'
           $tests = @('tests/domain/test_native_official_ranking_seams.py','tests/domain/test_calendar_sporting_week_kernel_equivalence.py','tests/infrastructure/test_saved_v2_store.py','tests/application/test_native_week_ab_diagnostic.py','tests/api/test_calendar_tour_appended_slot_verification.py','tests/api/test_native_full_simulation_appended_slot.py','tests/api/test_save_prepared_checkpoint.py','tests/domain/test_calendar_native_health_preparation.py')
           if ('${{ matrix.variant }}' -ne 'control') {
-            $tests += @('tests/core/test_rng_byte_equivalence.py','tests/domain/test_match_engine_single_log_validation.py','tests/domain/test_match_engine_performance_equivalence.py','tests/api/test_calendar_tour_inspection_decode.py','tests/infrastructure/test_calendar_checkpoint_decoded_body.py')
+            $tests += @('tests/core/test_rng_byte_equivalence.py','tests/domain/test_match_engine_single_log_validation.py','tests/domain/test_match_engine_performance_equivalence.py','tests/api/test_calendar_tour_inspection_decode.py','tests/infrastructure/test_calendar_checkpoint_decoded_body.py','tests/api/test_native_transition_initial_world_parse_once.py','tests/infrastructure/test_saved_initial_world_parse_scope.py','tests/api/test_save_committed_oversize_text.py','tests/infrastructure/test_committed_global_source_oversize.py','tests/api/test_tour_save_first_entry_proof.py','tests/api/test_tour_execute_saved_source_reuse.py','tests/infrastructure/test_sqlite_secure_delete_fast.py')
           }
           Remove-Item Env:BETA_ENGINE_NEW_RUN_SAVED_STORAGE -ErrorAction SilentlyContinue
           if ($IsWindows -and '${{ matrix.variant }}' -ne 'control') {

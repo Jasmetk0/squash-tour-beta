@@ -2938,8 +2938,8 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `houston` | [Houston](REAL_TENNIS_TOURNAMENT_REGISTER.md#houston-2026) | Houston | ATP 250 | 2026-03-30 – 2026-04-05 | HOTOVO |
 | `marrakech` | [Marrakech](REAL_TENNIS_TOURNAMENT_REGISTER.md#marrakech-2026) | Marrakech | ATP 250 | 2026-03-30 – 2026-04-05 | HOTOVO |
 | `monte_carlo` | [Monte-Carlo](REAL_TENNIS_TOURNAMENT_REGISTER.md#monte-carlo-2026) | Monte-Carlo | Masters 1000 | 2026-04-05 – 2026-04-12 | HOTOVO |
-| `barcelona` | [Barcelona](REAL_TENNIS_TOURNAMENT_REGISTER.md#barcelona-2026) | Barcelona | ATP 500 | 2026-04-13 – 2026-04-19 | ROZPRACOVÁNO |
-| `munich` | Munich | Munich | ATP 500 | 2026-04-13 – 2026-04-19 | NEZAHÁJENO |
+| `barcelona` | [Barcelona](REAL_TENNIS_TOURNAMENT_REGISTER.md#barcelona-2026) | Barcelona | ATP 500 | 2026-04-13 – 2026-04-19 | HOTOVO |
+| `munich` | [Munich](REAL_TENNIS_TOURNAMENT_REGISTER.md#munich-2026) | Munich | ATP 500 | 2026-04-13 – 2026-04-19 | HOTOVO |
 | `madrid` | Madrid | Madrid | Masters 1000 | 2026-04-22 – 2026-05-03 | NEZAHÁJENO |
 | `rome` | Rome | Rome | Masters 1000 | 2026-05-06 – 2026-05-17 | NEZAHÁJENO |
 | `geneva` | Geneva | Geneva | ATP 250 | 2026-05-17 – 2026-05-23 | NEZAHÁJENO |
@@ -3110,3 +3110,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-29:** Monte-Carlo 2026 nominálně dokončen; 56/28, 76 uzlů, předstartovní Main i konečné Main/Q vizuálně, skutečný čtvrtý LL potvrzen pořadatelem proti neúplnému označení ATP losu; registr a inventura synchronizovány.
 
 **Aktualizace pokrytí 2026-11-29:** Barcelona 2026 rozpracována (E); ročníkové 32/24 a 6 Q, finance z originálů, R32 0 místo25 v Day1, chybí doklad původních dvou Main rezerv; registr a inventura synchronizovány.
+
+**Aktualizace pokrytí 2026-11-29:** Barcelona 2026 E uzavřena dobovou zprávou z 16.3. (21 DA/4 WC/6 Q/1 SE); Munich 2026 nominálně dokončen, 32/16, obě finanční tabulky vizuálně, Q10235/5745 místo starých9995/5605. Registr a inventura synchronizovány.

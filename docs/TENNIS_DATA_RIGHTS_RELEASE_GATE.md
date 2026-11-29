@@ -2,6 +2,8 @@
 
 **Owner request, 2026-11-29.** Work must plan for source permissions and intellectual-property clearance of the historical ATP/Grand Slam packages before any public release. This document records an operational precaution and open legal questions, not a legal opinion, granted licence or assertion that existing research is lawful/unlawful. Technical acceptance and rights clearance are independent. Do not change the Master's sporting rules or internal technical acceptance criteria on this basis.
 
+This is the tennis-specific workstream under the [product-wide legal, compliance and external-release gate](PRODUCT_RELEASE_COMPLIANCE_GATE.md). Both gates apply; completion of this workstream alone cannot clear the entire product for external release.
+
 ## 1. Immediate research boundary
 
 - Treat PR #1919 and other historical references as uncleared research, not a redistributable dataset. Verify repository/artifact visibility and access; do not publish or mirror uncleared data, PDFs, logos or screenshots. Escalate any existing public exposure to Work and the owner; do not silently delete history or change visibility.

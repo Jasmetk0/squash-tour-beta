@@ -255,7 +255,14 @@ sequence as the A/B trials, so its logical state can be compared with them.
   uninterrupted run. The logical state equalled the uninterrupted trials. This
   Save appended 1,989 frames, more than `wal_autocheckpoint`, so the COMMIT had
   already backfilled them. The WAL-only case is next.
-- CRASH_DRAW_RESULT
+- **Termination with the committed Save only in the WAL** (B). Input:
+  `w16-after-plan-save.sqlite` (`0894ef47…067e`). The run performed Edition 1
+  submit/approve/draw and the Draw Save, then exited right after its COMMIT.
+  The COMMIT appended 60 frames and backfilled none (`nBackfill` 0). The main
+  file still had 130,117 pages and lacked the new revision. A new process
+  recovered from the WAL: HEAD `saved-revision-b241a811…`, 97 revisions,
+  history API and ancestry checks passed. Inspection and every logical row
+  equal an uninterrupted run with the same ID sequence (`ref-draw-B`).
 - **Concurrent reader.** The production HTTP read of a historical revision
   (`GET …/saved-revisions/{id}`, revisions 50 and 20) concurrently with the slot
   Save was **killed by the 15 GiB container OOM limit** in all four attempts. The

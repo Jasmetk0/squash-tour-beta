@@ -1,6 +1,6 @@
 # Historický registr tenisových turnajů — mužská dvouhra
 
-**Stav k 2026-11-29: 145 ročníků: nově dokončeno Indian Wells 2026; nově dokončeno Santiago 2026; nově dokončeno Dubai 2026; nově dokončeno Acapulco 2026; nově dokončeno Rio de Janeiro 2026; nově dokončeno Doha 2026; nově dokončeno Delray Beach 2026; nově dokončeno Rotterdam 2026; nově dokončeno Dallas 2026; nově dokončeno Buenos Aires 2026; nově rozpracováno Montpellier 2026; nově Australian Open 2026 dokončen v nominálním rozsahu; nově rozpracováno Auckland 2026; nově rozpracováno Adelaide 2026; nově rozpracováno Hong Kong 2026; nově rozpracováno Brisbane 2026; audit uzavřel P u Auckland 2024/2025, Santiago 2024, Buenos Aires 2025, Paris a Miami 2025 a E u Marseille 2024 a Hamburg 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Shanghai 2024 P a Montpellier 2025 E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
+**Stav k 2026-11-29: 146 ročníků: nově dokončeno Miami 2026; nově dokončeno Indian Wells 2026; nově dokončeno Santiago 2026; nově dokončeno Dubai 2026; nově dokončeno Acapulco 2026; nově dokončeno Rio de Janeiro 2026; nově dokončeno Doha 2026; nově dokončeno Delray Beach 2026; nově dokončeno Rotterdam 2026; nově dokončeno Dallas 2026; nově dokončeno Buenos Aires 2026; nově rozpracováno Montpellier 2026; nově Australian Open 2026 dokončen v nominálním rozsahu; nově rozpracováno Auckland 2026; nově rozpracováno Adelaide 2026; nově rozpracováno Hong Kong 2026; nově rozpracováno Brisbane 2026; audit uzavřel P u Auckland 2024/2025, Santiago 2024, Buenos Aires 2025, Paris a Miami 2025 a E u Marseille 2024 a Hamburg 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Shanghai 2024 P a Montpellier 2025 E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
 
 ## Rozhodnutí vlastníka — 2026-11-27: plán je referencí
 
@@ -179,10 +179,11 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 2026 | [Dubai](#dubai-2026) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2026 | [Santiago](#santiago-2026) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2026 | [Indian Wells](#indian-wells-2026) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
+| 2026 | [Miami](#miami-2026) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 
 `*` H: doložena okna kol; přesné původní počty zápasů jednotlivých dnů u vícedenních kol se nedokládají odhadem. Z: dobové zdroje jsou dohledatelné, některé pouze indexovaným textem; chybějí nezávisle získané PDF bajty/otisky. Obojí je transparentně zaznamenáno. U 2025 E*: datum uzávěrek odvozeno z dobového předpisu, hodina losu Q neověřena, ale Main los doložen; ATP rankingový předpis 2025 byl následně úspěšně zkontrolován i vizuálně na tištěné str. 264. AO 2024 H*: oficiální říjnový program textově dostupný, obrazové vykreslení selhalo; potvrzen dobovým programem pořadatele a předturnajovým přehledem. R*: dobový Grand Slam předpis v textovém zrcadle a ATP oznámení bodů; přímé PDF rulebooků nebylo dostupné.
 
-**Součet registru:** 145 zpracovaných ročníků; 136 hotových v nominálním rozsahu; 9 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
+**Součet registru:** 146 zpracovaných ročníků; 137 hotových v nominálním rozsahu; 9 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
 
 ### Fronta dalších ročníků (pracovní pořadí, nikoli převzaté důkazy)
 
@@ -334,6 +335,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 143 | Dubai 2026 | HOTOVO (nominální rozsah) |
 | 144 | Santiago 2026 | HOTOVO (nominální rozsah) |
 | 145 | Indian Wells 2026 | HOTOVO (nominální rozsah) |
+| 146 | Miami 2026 | HOTOVO (nominální rozsah) |
 | 71 | Audit existujících edic 2024 | PROBÍHÁ (bez dalších soutěží mimo rozsah) |
 
 Po prvním bloku Grand Slamů 2024–2025 zpracovávat ostatní turnaje ATP 2024 a 2025 chronologicky podle dobového kalendáře, následně další ročníky postupně. Startovní inventura: `buuk` commit `29784d51d01d9d747705be8abae30f0c82706c1e`, soubor `config/reference_packages/atp_tour_1990_2026/calendar_dates_v1.json` obsahuje 62 datovaných záznamů roku 2024, prvně Brisbane, Hong Kong, Adelaide, Auckland. Jde o pracovní seznam, ne potvrzený celkový počet historických akcí; ověřovat identitu jednotlivých položek; dle rozhodnutí vlastníka z 28.11. týmové a obdobné soutěže mimo rozsah nedoplňovat. Neoznačovat celý rok hotový pouze podle těchto 62 položek. Záznamy nikdy nevyplňovat pouze z podobného ročníku. Přesný postup u každého ročníku: (1) identita a dobový detail sheet; (2) plán fází a kol; (3) nominální struktura Main/Q a entry; (4) dobový rulebook, body a odměny; (5) porovnání nezávislého dokladu/losu, aritmetické kontroly, záznam rozporů; (6) aktualizace tabulky pokrytí. Při blokujícím neověřeném povinném údaji jej označit, necertifikovat profil a nejdříve řešit jeho doložení. Po opakované a zdokumentované neúspěšné rešerši lze konkrétní mezeru odložit do otevřeného seznamu a pokračovat dalším ročníkem; nedochází k povýšení stavu a položka se znovu kontroluje při získání lepšího zdroje.
@@ -14642,7 +14644,77 @@ Main 6988520 USD + Q 345480 USD = 7334000 USD nominální mužské dvouhry. Main
 - IW26-4 [ATP prize](https://www.atptour.com/en/news/indian-wells-2026-prize-money), [ATP preview](https://www.atptour.com/en/news/indian-wells-2026-atp-masters-1000-history-draw-schedule), [ATP QF preview](https://www.atptour.com/en/news/indian-wells-2026-qf-all-you-need-to-know) indexované texty; [Laykold 2026](https://laykold-courts.squarespace.com/news/2026-bnp-paribas-open), [partner pořadatele](https://bnpparibasopen.com/partners/laykold).
 - H*/E*/R*/Z*: signed acceptance/DS, skutečné uzávěrky, hodina Q losu a skutečný Main los, úplné původní denní OOP, originální konečný Main PDF a ověření individuálního připsání bodů, míče a PDF hashe. Nominální body normativně vyřešeny, obě finanční tabulky primárně. Další Miami 2026.
 
+## Miami 2026
+
+**HOTOVO (nominální rozsah, 9/9 s H*/E*/R*/P*/Z*).** Rešerše 29.11.2026. Právní posouzení samostatně #1947; faktické parametry a vlastní výpočty, bez přebírání kompletního pavouku.
+
+### 1. Identita a harmonogram
+
+Miami Open presented by Itau, ATP Masters 1000 ID403, Hard Rock Stadium, Miami Gardens, Florida, USA; venkovní hard Laykold (společný WTA dokument uvádí konkrétní povrch, mužský originál jen hard). 41. edice dle ATP Day1. America/New_York, EDT UTC−4 po celou akci. Mužská Q 16.–17.3., Main 18.–29.3.2026 bez překryvu. Pořadatel uvádí společnou akci 15.–29.3., ale 15.3. pouze ženská Q a 17.3. začátek ženské Main. ATP plánovaný mužský Main los 16.3.13:00 místně, Q od 11:00; skutečné časy losů nedoloženy.
+
+| Kolo | Plánované místní okno | Nominální uzly |
+|---|---|---:|
+| Q1 | 16.3. | 24 |
+| Q2 | 17.3. | 12 |
+| R128 | 18.–19.3. | 32 |
+| R64 | 20.–21.3. | 32 |
+| R32 | 22.–23.3. | 16 |
+| R16 | 24.3. | 8 |
+| QF | 25.–26.3. | 4 |
+| SF | 27.3. | 2 |
+| volno ATP singles | 28.3. | 0 |
+| F | 29.3. | 1 |
+
+Dobový předběžný program v japonském zrcadle vizuálně ověřen: do 24.3. denní/večerní bloky 11:00/19:00, 25.–27.3. 13:00/19:00; nejde o závazné začátky jednotlivých zápasů. ATP Day1 str.2 přímo potvrzuje F NB15:00 EDT; 12:30 je zahájení celodenního společného programu. LTA 10.3. chybně označuje 24.3. jako ATP QF; předběžný program, dobový rozpis Tennis Channel a Miami Living potvrzují R16 24.3. a QF 25.–26.3. Dobové výsledky AP a Setlex dokládají odklady R128 na 19.–20.3. (první středeční den narušen deštěm); Reuters potvrzuje dešťové narušení. Nezaměňovat pozdější skutečnost s plánem. Přesné původní denní splity vícedenních kol a kompletní OOP nedoloženy.
+
+### 2. Geometrie a vstupní kvóty
+
+| Parametr | Main | Q |
+|---|---:|---:|
+| Účastníci / pozice | 96 / 128 | 48 / 48 |
+| DA | 78–79 | 43 |
+| SE | 0–1 | 0 |
+| WC | 5 | 5 |
+| Řádné Q postupy | 12 | 12 |
+| Nominální nasazení | 32 | 24 |
+| BYE | 32 | 0 |
+| Uzly | 95 | 36 |
+
+Dobový ATP rulebook §7.08 B/E, stejná 96/48 geometrie jako Indian Wells, 78–79 DA podle SE; dobová transkripce TennisTeen přímo uvádí 79 DA, 0 SE, 5 WC, 12 Q a Q43 DA+5 WC. Main original cutoff77/rank date16.2., Q139/23.2. z TennisTeen, nikoli původní podepsané listiny. Main konečný originál obě strany vizuálně: 32 BYE, 31 aktivních seedů po odstoupení seed4, 5 WC, 12 Q a 2 LL; Vukic zdědil BYE po přesunu v pavouku, Tirante je druhý LL. ATP Day1 str.2 ještě uvádí 32 seedů a pouze Tirante jako LL; historický stav se změnil. Originální pole last DA Arnaldi85, nikoli původní cutoff77. Q sekundární kompletní los TennisTemple a DE Wikipedia potvrzují 48 míst, 24 seedů a 12 sekcí. TennisTemple označuje jen 4 WC a jednoho Alt; není to důkaz změny nominálních pěti WC. Pátá nominální WC a přesná administrace náhrady nedoložena. Main32+32+16+8+4+2+1=95; Q24+12=36; celkem131 uzlů. Lednový Challenger kalendář v indexovaném textu uvádí u Miami Main98, proti dobovému ATP losu a řádné kvótě96; neinterpretovat jako zvýšení kapacity.
+
+### 3. Pravidla, body a finance
+
+BO3 s tiebreaky, automatické přihlášení oprávněných hráčů do mandatory Masters1000 dle dobového §7; Q dvanáct čtyřčlenných sekcí, LL a alternates dle §7. Normativní Main/Q datum 16.2./23.2. 12:00 ET podle 28/21denní lhůty, nikoliv skutečný timestamp. Q alternate sign-in 15.3. nejpozději od14:00 do16:00 místně dle §7.08, další sign-in půl hodiny před prvním zápasem Q1; skutečný ledger chybí.
+
+| Výsledek | Nominální příjemci | Body | USD |
+|---|---:|---:|---:|
+| W | 1 | 1000 | 1151380 |
+| F | 1 | 650 | 612340 |
+| SF | 2 | 400 | 340190 |
+| QF | 4 | 200 | 193645 |
+| R16 | 8 | 100 | 105720 |
+| R32 | 16 | 50 | 61865 |
+| R64 | 32 | 30* | 36110 |
+| R128 | 32 | 10* | 24335 |
+| Q postup | 12 | 20 | 0 samostatně |
+| Q2 prohra | 12 | 10 | 14130* |
+| Q1 prohra | 24 | 0 | 7330* |
+
+**Rozpor R64:** konečný ATP los (obě strany vizuálně) uvádí 25 bodů, zatímco přímo dobový ATP Day1 str.3 vizuálně a ATP dvě webové zprávy uvádějí 30, shodně s dobovým rankingovým rulebookem §9.03 G ověřeným v profilu Indian Wells 2026. Nominální hodnota30, chybný údaj25 evidován; skutečné individuální připsání neauditováno. ATP Day1 explicitně: první prohra po BYE 10 bodů, Main WC při prohře R128 0. Q postupové body navíc podle §9.03 G. Německá Wikipedia uvádí R128 24334 USD, obě primární tabulky a ATP prize announcement 24335 USD, druhá hodnota přijata. Q 14130/7330 a body20/10/0 dle TennisTemple, DE Wikipedia a LiveTennis (P*, původní Q finanční PDF chybí, nezávislost sekundárních zdrojů nepotvrzena); společný WTA Q dokument není důkaz mužských bodů.
+
+Main 6988520 USD + Q 345480 USD = 7334000 USD nominální mužské dvouhry. Main oba originální listy a ATP Day1 str.3 finančně vizuálně shodné. Eventová dotace 9415725 USD dle dobového losu a ATP announcement, ATP overview uvádí 9193540 USD; různé eventové ukazatele nerozřešeny, nemění primární singlovou tabulku. Nejde o účetní audit individuálních plateb.
+
+### 4. Evidence a limity
+
+- MIA26-1 [pořadatel oznámení](https://www.miamiopen.com/latest-news/miami-open-presented-by-itau-announces-2026-singles-player-field/), [ATP preview a los](https://www.atptour.com/en/news/miami-2026-atp-masters-1000-history-draw-schedule) indexovaný text, [předběžný program PDF](https://www.flight-ltd.com/sports/tennis/atpmit_ProvisionalScheduleOfPlay2026.pdf) str.1 vizuálně, [LTA 10.3.](https://prod.lta.org.uk/news/2026/march/what-is-the-schedule-for-the-miami-open-2026/), [Tennis Channel](https://www.tennis.com/news/articles/where-to-watch-2026-miami-open-tennis-channel), [Miami Living](https://www.miamilivingmagazine.com/post/miami-open-2026-tennis-tournament-schedule-match-dates-tickets), [AP Q2](https://wtop.com/sports/2026/03/world-tour-miami-open-results/), [Setlex výsledky](https://setlex.co/en/tournaments/miami/2026/men/draw).
+- MIA26-2 [konečný originál Main v klubovém archivu](https://www.tenislosalcazares.com/cuadros/masters/miami26.pdf) obě strany vizuálně, release29.3.20:00:09; [ATP Day1](https://www.atptour.com/-/media/c6ec8d0d441a427fa5825bd742d7937a.pdf) str.1–3 vizuálně; [pořadatel WC](https://www.miamiopen.com/latest-news/miami-open-wild-cards/). Přímé ATP 403/mds.pdf a qs.pdf nedostupné.
+- MIA26-3 [TennisTeen](https://www.tennisteen.it/entry-list/atp/24497-atp-entry-list-16-29-marzo-2026.html), [CanalTenis](https://canaltenis.com/entry-list-miami-open-2026/), [ATP rulebook 22.12.2025](https://www.atptour.com/-/media/files/rulebook/2026/2026-rulebook_22dec25.pdf) relevantní text, screenshot403; [ATP prize](https://www.atptour.com/en/news/miami-2026-prize-money), [ATP overview](https://www.atptour.com/en/tournaments/miami/403/overview) indexované texty.
+- MIA26-4 [TennisTemple Q](https://en.tennistemple.com/competitions/miami-2026/81461/draw-qualifications), [DE Q](https://de.wikipedia.org/wiki/Miami_Open_2026/Herren/Qualifikation), [DE finance](https://de.wikipedia.org/wiki/Miami_Open_2026/Herren), [LiveTennis finance](https://www.livetennis.com/tournaments/miami-open/miami-open-prize-money), [WTA Q povrch – nikoli ATP body](https://wtafiles.wtatennis.com/pdf/draws/2026/902/QS.pdf) pouze indexovaný text.
+- H*/E*/R*/P*/Z*: signed acceptance/DS, skutečné deadline a losy, originální Q a předstartovní Main, kompletní předdešťový OOP, přesná administrace páté Q WC, individuální ranking/platební ledger, míče a hashe. Main vizuálně, Q finance sekundární shoda. Další Bucharest 2026.
+
 ## Otevřené položky k opakované kontrole
+
+**Miami 2026 — H*/E*/R*/P*/Z*:** originální Q/finance (sekundární shoda), předstartovní Main, signed acceptance/DS, skutečné deadline a losy, původní OOP, pátá Q WC, individuální ranking/platební ledger, míče a hashe. R64 rozpor25/30 normativně vyřešen, Main vizuálně.
 
 **Indian Wells 2026 — H*/E*/R*/Z*:** signed acceptance/DS, skutečné deadline a losy, úplné OOP, konečný Main PDF, individuální rankingový ledger (25 v losu vs závazných 30 normativně vyřešeno), míče a hashe. Obě finanční tabulky vizuálně.
 

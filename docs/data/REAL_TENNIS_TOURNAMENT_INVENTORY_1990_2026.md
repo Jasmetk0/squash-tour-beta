@@ -2936,7 +2936,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `miami` | [Miami](REAL_TENNIS_TOURNAMENT_REGISTER.md#miami-2026) | Miami | Masters 1000 | 2026-03-18 – 2026-03-29 | HOTOVO |
 | `bucharest` | [Bucharest](REAL_TENNIS_TOURNAMENT_REGISTER.md#bucharest-2026) | Bucharest | ATP 250 | 2026-03-30 – 2026-04-05 | HOTOVO |
 | `houston` | [Houston](REAL_TENNIS_TOURNAMENT_REGISTER.md#houston-2026) | Houston | ATP 250 | 2026-03-30 – 2026-04-05 | HOTOVO |
-| `marrakech` | Marrakech | Marrakech | ATP 250 | 2026-03-30 – 2026-04-05 | NEZAHÁJENO |
+| `marrakech` | [Marrakech](REAL_TENNIS_TOURNAMENT_REGISTER.md#marrakech-2026) | Marrakech | ATP 250 | 2026-03-30 – 2026-04-05 | HOTOVO |
 | `monte_carlo` | Monte-Carlo | Monte-Carlo | Masters 1000 | 2026-04-05 – 2026-04-12 | NEZAHÁJENO |
 | `barcelona` | Barcelona | Barcelona | ATP 500 | 2026-04-13 – 2026-04-19 | NEZAHÁJENO |
 | `munich` | Munich | Munich | ATP 500 | 2026-04-13 – 2026-04-19 | NEZAHÁJENO |
@@ -3104,3 +3104,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-29:** Bucharest 2026 nominálně dokončen; původní Q29.–30.3./Main30.3.–5.4. zachovány proti dešťovým odkladům, pořadatelem potvrzená NG kvóta a obě originální finanční tabulky, registr a inventura synchronizovány.
 
 **Aktualizace pokrytí 2026-11-29:** Houston 2026 nominálně dokončen; oba originální losy a finanční tabulky, všech devět OOP, R32/R16 překryv 1.4., rozpor soupeře v pořadatelských výsledcích a neúplné kvóty sekundárního přepisu zaznamenány; registr a inventura synchronizovány.
+
+**Aktualizace pokrytí 2026-11-29:** Marrakech 2026 nominálně dokončen; Q29.–30.3. proti chybě DE Q, Main NG skutečně potvrzená originálním losem a ATP Day2, obě finanční tabulky vizuálně; registr a inventura synchronizovány.

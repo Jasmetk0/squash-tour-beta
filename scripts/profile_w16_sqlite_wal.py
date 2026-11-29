@@ -348,8 +348,27 @@ def run_stages(server, ns, stages, out: Path, db: Path, args) -> list[dict]:
                                                "tour_fingerprint", "draft_version")}})
                     assert code != 201 and FAIL["fired"] and all(log[-1]["unchanged"].values()), log[-1]
                     view = after_fail
+                held = None
+                if args.hold_reader and count == 1:
+                    import subprocess
+                    status_file, release = out / "hold-reader.json", out / "hold-reader.release"
+                    held = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "hold-reader",
+                                             "--database", str(db), "--revision", args.hold_reader,
+                                             "--status", str(status_file), "--release", str(release)])
+                    while not status_file.exists():
+                        if held.poll() is not None:
+                            raise SystemExit("hold-reader failed")
+                        time.sleep(0.2)
+                    log.append({"step": "hold-reader-snapshot", **json.loads(status_file.read_text()),
+                                "shm": probe.shm_header(db)})
                 execute(server, command(view, "next-slot", name=f"load-s{season_index + 1}-w{week_no}-slot-{count}"))
                 saved(f"slot:{count}")
+                if held is not None:
+                    release.touch()
+                    held.wait(timeout=600)
+                    log.append({"step": "hold-reader-released", **json.loads(status_file.read_text()),
+                                "shm": probe.shm_header(db), "sizes": probe.file_sizes(db)})
+                    log.append({"step": "deferred-checkpoint", **deferred_checkpoint(db)})
                 if args.max_slots and count >= args.max_slots:
                     break
         elif stage == "confirm":
@@ -410,6 +429,52 @@ def cmd_run(args):
     for suffix in ("", "-wal", "-shm"):
         Path(str(work) + suffix).unlink(missing_ok=True)
     print(json.dumps({k: result[k] for k in ("total_wall_s", "start_position", "final_position", "steps")}, indent=1, default=str))
+
+
+def cmd_hold_reader(args):
+    """Separate process: one SQLite read transaction over a real historical
+    revision's actual bytes (envelope + every reachable Saved v2 node), held
+    until the release file appears. Reads only; never checkpoints."""
+    started = time.perf_counter()
+    connection = sqlite3.connect(Path(args.database).resolve().as_uri() + "?mode=ro", uri=True,
+                                 isolation_level=None)
+    connection.execute("BEGIN")
+    envelope = connection.execute("SELECT payload_json FROM branch_saved_revisions WHERE revision_id = ?",
+                                  (args.revision,)).fetchone()[0]
+    root = json.loads(envelope)["saved_v2"]["root"]
+    seen, stack, total, digest = set(), [root], 0, hashlib.sha256()
+    while stack:
+        node = stack.pop()
+        if node in seen:
+            continue
+        seen.add(node)
+        body = connection.execute("SELECT body FROM saved_revision_nodes WHERE run_id = 'run' AND digest = ?",
+                                  (node,)).fetchone()[0]
+        total += len(body)
+        digest.update(body.encode())
+        header = json.loads(body.partition("\n")[0])
+        stack.extend(header["c"])
+    status = {"snapshot_taken_s": time.perf_counter() - started, "nodes": len(seen), "chars": total,
+              "logical_chars": json.loads(envelope)["saved_v2"]["chars"], "nodes_sha256": digest.hexdigest()}
+    Path(args.status).write_text(json.dumps(status))
+    release = Path(args.release)
+    while not release.exists() and time.perf_counter() - started < 7200:
+        time.sleep(0.2)
+    connection.execute("COMMIT")
+    connection.close()
+    status["held_s"] = time.perf_counter() - started
+    Path(args.status).write_text(json.dumps(status))
+
+
+def deferred_checkpoint(db: Path) -> dict:
+    """Instrumented only: the checkpoint a held reader postponed."""
+    before = probe.shm_header(db)
+    with contextlib.closing(sqlite3.connect(db, isolation_level=None)) as c:
+        t0 = time.perf_counter()
+        busy, log_frames, done = c.execute("PRAGMA wal_checkpoint(PASSIVE)").fetchone()
+        elapsed = time.perf_counter() - t0
+    return {"shm_before": before, "busy": busy, "wal_frames": log_frames, "checkpointed": done,
+            "seconds": elapsed, "shm_after": probe.shm_header(db), "sizes": probe.file_sizes(db)}
 
 
 def sqlite_library() -> dict:
@@ -628,6 +693,14 @@ def main():
     r.add_argument("--reader-delay", type=float, default=0.0)
     r.add_argument("--retry-saves", action="store_true")
     r.add_argument("--fail-first-execute", action="store_true")
+    r.add_argument("--hold-reader", default=None,
+                   help="historical revision whose bytes a separate process reads in one SQLite "
+                        "read transaction held across the first slot command and its Save")
+    h = sub.add_parser("hold-reader")
+    h.add_argument("--database", required=True)
+    h.add_argument("--revision", required=True)
+    h.add_argument("--status", required=True)
+    h.add_argument("--release", required=True)
     q = sub.add_parser("restart")
     q.add_argument("--input", type=Path, required=True)
     q.add_argument("--sha", required=True)
@@ -643,7 +716,7 @@ def main():
         return report(args.dir, args.only)
     if args.cmd == "compare":
         return compare(args.dir)
-    {"run": cmd_run, "restart": cmd_restart}[args.cmd](args)
+    {"run": cmd_run, "restart": cmd_restart, "hold-reader": cmd_hold_reader}[args.cmd](args)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Historický registr tenisových turnajů — mužská dvouhra
 
-**Stav k 2026-11-29: 153 ročníků: nově dokončeno Madrid 2026; nově dokončeno Munich 2026; audit uzavřel E Barcelona 2026; nově dokončeno Monte-Carlo 2026; nově dokončeno Marrakech 2026; nově dokončeno Houston 2026; nově dokončeno Bucharest 2026; nově dokončeno Miami 2026; nově dokončeno Indian Wells 2026; nově dokončeno Santiago 2026; nově dokončeno Dubai 2026; nově dokončeno Acapulco 2026; nově dokončeno Rio de Janeiro 2026; nově dokončeno Doha 2026; nově dokončeno Delray Beach 2026; nově dokončeno Rotterdam 2026; nově dokončeno Dallas 2026; nově dokončeno Buenos Aires 2026; nově rozpracováno Montpellier 2026; nově Australian Open 2026 dokončen v nominálním rozsahu; nově rozpracováno Auckland 2026; nově rozpracováno Adelaide 2026; nově rozpracováno Hong Kong 2026; nově rozpracováno Brisbane 2026; audit uzavřel P u Auckland 2024/2025, Santiago 2024, Buenos Aires 2025, Paris a Miami 2025 a E u Marseille 2024 a Hamburg 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Shanghai 2024 P a Montpellier 2025 E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
+**Stav k 2026-11-29: 154 ročníků: nově dokončeno Rome 2026; nově dokončeno Madrid 2026; nově dokončeno Munich 2026; audit uzavřel E Barcelona 2026; nově dokončeno Monte-Carlo 2026; nově dokončeno Marrakech 2026; nově dokončeno Houston 2026; nově dokončeno Bucharest 2026; nově dokončeno Miami 2026; nově dokončeno Indian Wells 2026; nově dokončeno Santiago 2026; nově dokončeno Dubai 2026; nově dokončeno Acapulco 2026; nově dokončeno Rio de Janeiro 2026; nově dokončeno Doha 2026; nově dokončeno Delray Beach 2026; nově dokončeno Rotterdam 2026; nově dokončeno Dallas 2026; nově dokončeno Buenos Aires 2026; nově rozpracováno Montpellier 2026; nově Australian Open 2026 dokončen v nominálním rozsahu; nově rozpracováno Auckland 2026; nově rozpracováno Adelaide 2026; nově rozpracováno Hong Kong 2026; nově rozpracováno Brisbane 2026; audit uzavřel P u Auckland 2024/2025, Santiago 2024, Buenos Aires 2025, Paris a Miami 2025 a E u Marseille 2024 a Hamburg 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Shanghai 2024 P a Montpellier 2025 E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
 
 ## Rozhodnutí vlastníka — 2026-11-27: plán je referencí
 
@@ -187,10 +187,11 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 2026 | [Barcelona](#barcelona-2026) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2026 | [Munich](#munich-2026) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2026 | [Madrid](#madrid-2026) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
+| 2026 | [Rome](#rome-2026) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 
 `*` H: doložena okna kol; přesné původní počty zápasů jednotlivých dnů u vícedenních kol se nedokládají odhadem. Z: dobové zdroje jsou dohledatelné, některé pouze indexovaným textem; chybějí nezávisle získané PDF bajty/otisky. Obojí je transparentně zaznamenáno. U 2025 E*: datum uzávěrek odvozeno z dobového předpisu, hodina losu Q neověřena, ale Main los doložen; ATP rankingový předpis 2025 byl následně úspěšně zkontrolován i vizuálně na tištěné str. 264. AO 2024 H*: oficiální říjnový program textově dostupný, obrazové vykreslení selhalo; potvrzen dobovým programem pořadatele a předturnajovým přehledem. R*: dobový Grand Slam předpis v textovém zrcadle a ATP oznámení bodů; přímé PDF rulebooků nebylo dostupné.
 
-**Součet registru:** 153 zpracovaných ročníků; 144 hotových v nominálním rozsahu; 9 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
+**Součet registru:** 154 zpracovaných ročníků; 145 hotových v nominálním rozsahu; 9 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
 
 ### Fronta dalších ročníků (pracovní pořadí, nikoli převzaté důkazy)
 
@@ -350,6 +351,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 151 | Barcelona 2026 | HOTOVO (nominální rozsah) |
 | 152 | Munich 2026 | HOTOVO (nominální rozsah) |
 | 153 | Madrid 2026 | HOTOVO (nominální rozsah) |
+| 154 | Rome 2026 | HOTOVO (nominální rozsah) |
 | 71 | Audit existujících edic 2024 | PROBÍHÁ (bez dalších soutěží mimo rozsah) |
 
 Po prvním bloku Grand Slamů 2024–2025 zpracovávat ostatní turnaje ATP 2024 a 2025 chronologicky podle dobového kalendáře, následně další ročníky postupně. Startovní inventura: `buuk` commit `29784d51d01d9d747705be8abae30f0c82706c1e`, soubor `config/reference_packages/atp_tour_1990_2026/calendar_dates_v1.json` obsahuje 62 datovaných záznamů roku 2024, prvně Brisbane, Hong Kong, Adelaide, Auckland. Jde o pracovní seznam, ne potvrzený celkový počet historických akcí; ověřovat identitu jednotlivých položek; dle rozhodnutí vlastníka z 28.11. týmové a obdobné soutěže mimo rozsah nedoplňovat. Neoznačovat celý rok hotový pouze podle těchto 62 položek. Záznamy nikdy nevyplňovat pouze z podobného ročníku. Přesný postup u každého ročníku: (1) identita a dobový detail sheet; (2) plán fází a kol; (3) nominální struktura Main/Q a entry; (4) dobový rulebook, body a odměny; (5) porovnání nezávislého dokladu/losu, aritmetické kontroly, záznam rozporů; (6) aktualizace tabulky pokrytí. Při blokujícím neověřeném povinném údaji jej označit, necertifikovat profil a nejdříve řešit jeho doložení. Po opakované a zdokumentované neúspěšné rešerši lze konkrétní mezeru odložit do otevřeného seznamu a pokračovat dalším ročníkem; nedochází k povýšení stavu a položka se znovu kontroluje při získání lepšího zdroje.
@@ -15180,7 +15182,77 @@ Main6112710 EUR + Q302160 EUR =6414870 EUR nominální mužské dvouhry. Main ob
 - MAD26-4 [ATP prize 15.4.](https://www.atptour.com/en/news/madrid-2026-prize-money), [ATP overview](https://www.atptour.com/en/tournaments/mutua-madrid-open/1536/overview), [DE finance](https://de.wikipedia.org/wiki/Mutua_Madrid_Open_2026/Herren).
 - H*/E*/R*/Z*: signed acceptance/DS, skutečné deadline a losy, původní Q a finální Main vizuální verze, kompletní denní OOP a denní singlové splity, individuální SE/LL ledger, míče/směs antuky, PDF hashe. Nominální geometrie, body a obě finanční tabulky doloženy. Další Rome 2026.
 
+## Rome 2026
+
+**HOTOVO (nominální rozsah, 9/9 s H*/E*/R*/Z*).** Rešerše 29.11.2026; vlastní výpočty z dobových podkladů, právní posouzení samostatně #1947.
+
+### 1. Identita a harmonogram
+
+Internazionali BNL d'Italia, ATP Masters1000 ID416, 83. edice, Foro Italico, Řím, Itálie, venkovní antuka, Europe/Rome CEST UTC+2. Mužská Q 4.–5.5., Main 6.–17.5., bez překryvu. Main los 4.5. (ATP preview, předstartovní PDF release 13:06:09); Q los 3.5. dle dobového zpravodajství, skutečná hodina nezjištěna. Společný turnaj a ITF datum 4.5. zahrnují Q; ženská Main od 5.5. není mužský začátek.
+
+| Kolo | Plánované místní okno | Nominální uzly |
+|---|---|---:|
+| Q1 | 4.5. | 24 |
+| Q2 | 5.5. | 12 |
+| R128 | 6.–7.5. | 32 |
+| R64 | 8.–9.5. | 32 |
+| R32 | 10.–11.5. | 16 |
+| R16 | 12.5. | 8 |
+| QF | 13.–14.5. | 4 |
+| SF | 15.5. | 2 |
+| volno ATP singles | 16.5. | 0 |
+| F | 17.5. | 1 |
+
+Dobové předturnajové přehledy Sky 5.5., LTA 28.4. a Tenngrand potvrzují okna; Sky uvádí start 11:00 do R16, QF od13:00, SF od13:30 a F17:00; večerní session od19:00 6.–15.5. (společný ATP/WTA program). LTA chybuje v číselném datu finálového víkendu (sobota17.5./neděle18.5. místo 16./17.5.); ATP výsledková zpráva a dobový Sky potvrzují 17.5. SF Sinner–Medvedev byla přerušena a dokončena 16.5., dle ATP zprávy 16.5.; nejde o plánovaný druhý den SF. Přesné původní denní singlové splity ve vícedenních kolech nedoloženy.
+
+### 2. Geometrie a vstupní kvóty
+
+| Parametr | Main | Q |
+|---|---:|---:|
+| Účastníci / pozice | 96 / 128 | 48 / 48 |
+| DA (nominální počáteční plán) | 79 | 43 |
+| SE | 0 v původní listině | 0 |
+| WC | 5 | 5 |
+| Řádné Q postupy | 12 | 12 |
+| Nominální seedy | 32 | 24 |
+| BYE | 32 | 0 |
+| Uzly | 95 | 36 |
+
+FITP-hosted ATP Original Player Acceptance List 6.4.2026, str.1 vizuálně: 79 DA+5 WC+12 Q, rank date 6.4., original cutoff78 (PR Zhang rank60 zahrnut; první alternate Bellucci79), tisk 12:20:41; datum akce 4.5. není Main start. ATP §7.08 B připouští 78–79 DA/0–1 SE, skutečný počáteční plán této edice 79+0. Normativní uzávěrky Main/Q 6.4./13.4.12:00 ET odvozené z předpisu, ne skutečné entry timestampy. Q sekundární TennisTeen uvádí rank date13.4., original cutoff131 a hlavičku 42 DA+6 WC; samotná jmenná listina má 43 DA. Dubnové oznámení FITP na konferenci (Sky14.4.: tři jmenované Q WC + dvě z místní prequal), ATP §7.08 E.1 (43+5) a originální Q se skutečnými pěti WC shodně potvrzují 43+5; sekundární hlavička není rovnocenný důkaz výjimky. Místní FITP prequal 28.4.–1.5. je oddělená soutěž o WC, ne třetí ATP Q kolo; pravidla FITP str.3 potvrzují dva mužské Q WC, skutečně Bondioli a Martin Manzano, další Basile/Carboni/Vasamì. Individuální přerozdělení WC se nepřenáší do nominálního plánu.
+
+Předstartovní Main obě stránky vizuálně (4.5.13:06:09), 32 seedů, 32 BYE, 5 WC, 12 Q placeholderů, last DA Blockx91. Main meziverze 14.5.21:57:34 obě stránky vizuálně, 30 aktivně označených seedů po odstoupení seed14 Vacherot a seed22 Rinderknech; LL Landaluce a Kovacevic oba zdědili BYE. 12 řádných Q, 5 WC, 1 PR, nominální počet se nemění. Q originál vizuálně (5.5.09:57:06, Q2 ještě nekompletní): 24 seedů, 5 WC, 2 Alt, 1 PR, last DA Harris148; Wawrinka W/O. Main 32+32+16+8+4+2+1=95, Q 24+12=36, celkem131 uzlů, nikoli počet skutečně odehraných zápasů.
+
+### 3. Pravidla, body a finance
+
+BO3 s tiebreaky, mandatory Masters1000, automatická registrace, standardní náhrady a losování dle dobového ATP §7.08–7.11; Q body přičítány k Main dle §9.03 G, první prohra po BYE za body R128, WC prohrávající první kolo bez bodů dle příslušné normy. R64=30 přímo v originálním Main (shoda s rankingovým předpisem); Q20/10/0 přímo originální Q.
+
+| Výsledek | Nominální příjemci | Body | EUR |
+|---|---:|---:|---:|
+| W | 1 | 1000 | 1007165 |
+| F | 1 | 650 | 535585 |
+| SF | 2 | 400 | 297550 |
+| QF | 4 | 200 | 169375 |
+| R16 | 8 | 100 | 92470 |
+| R32 | 16 | 50 | 54110 |
+| R64 | 32 | 30* | 31585 |
+| R128 | 32 | 10* | 21285 |
+| Q postup | 12 | 20 | 0 samostatně |
+| Q2 prohra | 12 | 10 | 12360 |
+| Q1 prohra | 24 | 0 | 6410 |
+
+Main6112710 EUR + Q302160 EUR =6414870 EUR nominální mužské dvouhry; shodné sazby jako Madrid 2026, zde však ověřené samostatnými římskými originály. Eventová dotace8235540 EUR dle losů a ATP prize report; není totožná se součtem singlů ani potvrzením individuálních plateb. Místní prequal prize money odděleno.
+
+### 4. Evidence a limity
+
+- ROM26-1 [ATP preview](https://www.atptour.com/en/news/rome-2026-atp-masters-1000-history-draw-schedule) index, [ITF](https://www.world.tennis/en/tournament/rome-atp-1000/ita/2026/m-1000-ita-2026-001/draws-and-results/), [Sky 5.5.](https://sport.sky.it/tennis/2026/05/05/internazionali-roma-2026-calendario-guida), [LTA 28.4.](https://www.lta.org.uk/news/2026/april/what-is-the-schedule-for-the-2026-italian-open/), [Tenngrand](https://tenngrand.com/rome-masters-dates-schedule-draw-everything-else-you-need-to-know-2026/), [ATP výsledky 17.5.](https://www.atptour.com/en/news/rome-2026-results), [ATP 16.5.](https://www.atptour.com/en/news/rome-2026-schedule) index/403, [Q los 3.5.](https://www.lottomatica.sport/news/tennis/internazionali-ditalia/tabellone-qualificazioni-atp-roma-2026-sette-italiani-al-via/).
+- ROM26-2 [ATP Main](https://www.protennislive.com/posting/2026/416/mds.pdf) obě stránky vizuálně (meziverze14.5.), [předstartovní Main](https://www.perfect-tennis.com/wp-content/uploads/2026/05/rome-draw-2026-no-qual.pdf) obě stránky vizuálně, [ATP Q](https://www.protennislive.com/posting/2026/416/qs.pdf) vizuálně (meziverze5.5.); všechny sazby/pozice ověřeny nezávisle na jiných ročnících.
+- ROM26-3 [ATP originální Main acceptance FITP](https://www.fitp.it/media/File_pdf/20260406_Rome_MDS___2026.pdf) str.1 vizuálně, str.2–3 textově; [TennisTeen](https://www.tennisteen.it/entry-list/atp/24521-atp-entry-list-4-17-maggio-2026.html) včetně rozporné Q hlavičky; [Sky14.4.](https://sport.sky.it/tennis/2026/04/14/internazionali-roma-2026-novita) zveřejněný plán WC; [Q jména](https://www.spaziotennis.com/atp/tabellone-maschile-qualificazioni-internazionali-ditalia-2026-tutti-gli-accoppiamenti/128834); [FITP pravidla prequal](https://www.fitp.it/media/FIT/Federtennis/Tornei_e_Classifiche/Campionati_Nazionali/20260420_Regolamento_Prequalificazioni_Foro_Italico_2026.pdf) str.3 vizuálně.
+- ROM26-4 [ATP Competition31.3.2026](https://www.atptour.com/-/media/files/rulebook/2026/2026-rulebook-chapter-7_the-competition_31mar26.pdf), [ATP Ranking31.3.2026](https://www.atptour.com/-/media/files/rulebook/2026/2026-rulebook-chapter-9_pif-atp-rankings_31mar26.pdf) dle předchozího ověření; [lednový rulebook ITF](https://www.itftennis.com/media/15604/atp-2026-rulebook.pdf) §7.08 E.1 text; [ATP prize](https://www.atptour.com/en/news/rome-2026-prize-money/), [IT Q](https://it.wikipedia.org/wiki/Internazionali_d%27Italia_2026_-_Qualificazioni_singolare_maschile), [DE Q](https://de.wikipedia.org/wiki/Internazionali_BNL_d%E2%80%99Italia_2026/Herren/Qualifikation).
+- H*/E*/R*/Z*: původní Q acceptance/DS, skutečné uzávěrky a hodiny losů (release není los), kompletní denní OOP a denní splity, finální Main/Q vizuální stav, individuální WC/LL ledger, model míčů a PDF hashe; žádná blokující nominální mezera. Další Geneva 2026.
+
 ## Otevřené položky k opakované kontrole
+
+**Rome 2026 — H*/E*/R*/Z*:** původní Q acceptance/DS, skutečné uzávěrky/losy, kompletní OOP a denní splity, finální Main/Q vizuálně, individuální WC/LL ledger, míče a hashe. Q hlavička 42+6 odmítnuta proti 43 jménům, pořadatelskému plánu 3+2, pravidlu a pěti skutečným WC. Main acceptance a oba finanční rozpisy vizuálně.
 
 **Madrid 2026 — H*/E*/R*/Z*:** signed acceptance/DS, skutečné uzávěrky/losy, úplné OOP a denní splity, původní Q a konečný Main vizuálně (meziverze vizuálně), individuální SE/LL ledger, míče a hashe. Main/Q finance vizuálně; rozdíly cache výslovně evidovány.
 

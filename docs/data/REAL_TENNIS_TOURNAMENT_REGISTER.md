@@ -1,6 +1,6 @@
 # Historický registr tenisových turnajů — mužská dvouhra
 
-**Stav k 2026-11-29: 124 ročníků: nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
+**Stav k 2026-11-29: 125 ročníků: nově rozpracované Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
 
 ## Rozhodnutí vlastníka — 2026-11-27: plán je referencí
 
@@ -158,10 +158,11 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 2025 | [Stockholm](#stockholm-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Basel](#basel-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Vienna](#vienna-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
+| 2025 | [Paris](#paris-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ? | ✓* | ROZPRACOVÁNO (8/9; P) |
 
 `*` H: doložena okna kol; přesné původní počty zápasů jednotlivých dnů u vícedenních kol se nedokládají odhadem. Z: dobové zdroje jsou dohledatelné, některé pouze indexovaným textem; chybějí nezávisle získané PDF bajty/otisky. Obojí je transparentně zaznamenáno. U 2025 E*: datum uzávěrek odvozeno z dobového předpisu, hodina losu Q neověřena, ale Main los doložen; ATP rankingový předpis 2025 byl následně úspěšně zkontrolován i vizuálně na tištěné str. 264. AO 2024 H*: oficiální říjnový program textově dostupný, obrazové vykreslení selhalo; potvrzen dobovým programem pořadatele a předturnajovým přehledem. R*: dobový Grand Slam předpis v textovém zrcadle a ATP oznámení bodů; přímé PDF rulebooků nebylo dostupné.
 
-**Součet registru:** 124 zpracovaných ročníků; 106 hotových v nominálním rozsahu; 18 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
+**Součet registru:** 125 zpracovaných ročníků; 106 hotových v nominálním rozsahu; 19 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
 
 ### Fronta dalších ročníků (pracovní pořadí, nikoli převzaté důkazy)
 
@@ -292,6 +293,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 122 | Stockholm 2025 | HOTOVO (nominální rozsah) |
 | 123 | Basel 2025 | HOTOVO (nominální rozsah) |
 | 124 | Vienna 2025 | HOTOVO (nominální rozsah) |
+| 125 | Paris 2025 | ROZPRACOVÁNO (P: Q1 finance) |
 | 71 | Audit existujících edic 2024 | PROBÍHÁ (bez dalších soutěží mimo rozsah) |
 
 Po prvním bloku Grand Slamů 2024–2025 zpracovávat ostatní turnaje ATP 2024 a 2025 chronologicky podle dobového kalendáře, následně další ročníky postupně. Startovní inventura: `buuk` commit `29784d51d01d9d747705be8abae30f0c82706c1e`, soubor `config/reference_packages/atp_tour_1990_2026/calendar_dates_v1.json` obsahuje 62 datovaných záznamů roku 2024, prvně Brisbane, Hong Kong, Adelaide, Auckland. Jde o pracovní seznam, ne potvrzený celkový počet historických akcí; ověřovat identitu jednotlivých položek; dle rozhodnutí vlastníka z 28.11. týmové a obdobné soutěže mimo rozsah nedoplňovat. Neoznačovat celý rok hotový pouze podle těchto 62 položek. Záznamy nikdy nevyplňovat pouze z podobného ročníku. Přesný postup u každého ročníku: (1) identita a dobový detail sheet; (2) plán fází a kol; (3) nominální struktura Main/Q a entry; (4) dobový rulebook, body a odměny; (5) porovnání nezávislého dokladu/losu, aritmetické kontroly, záznam rozporů; (6) aktualizace tabulky pokrytí. Při blokujícím neověřeném povinném údaji jej označit, necertifikovat profil a nejdříve řešit jeho doložení. Po opakované a zdokumentované neúspěšné rešerši lze konkrétní mezeru odložit do otevřeného seznamu a pokračovat dalším ročníkem; nedochází k povýšení stavu a položka se znovu kontroluje při získání lepšího zdroje.
@@ -13067,7 +13069,95 @@ Main 2042395 EUR + Q 92880 EUR = 2135275 EUR nominální dvouhry. Main obě verz
 
 Otevřené doplňky H*/E*/Z*: signed acceptance/DS, Q rank date/cutoff, skutečné deadline a Q losovací hodina, úplné předturnajové denní splity, individuální A+/SE/NG a WC release, vizuální ověření Q exportu a OOP (403), konečný Main po F, míče/povrch. Q finanční sazby primárně textově a oficiálním preview, bez blokující finanční mezery. Další Paris 2025.
 
+
+## Paris 2025
+
+**Stav: ROZPRACOVÁNO (8/9; P: rozpor Q1).** Rešerše 2026-11-29. Předstartovní a průběžný ATP Main, dokončený Q a ATP Day1 str.3 vizuálně ověřeny. Q originál nemá finanční tabulku. ATP preview Q1 6750 EUR vs dobové sekundární 6570 EUR: ponechat otevřené, 6570 lépe sekundárně podloženo, ale není definitivní. Bodový rozpor F600/650 rozhodnut primárním losem a Day1.
+
+### 1. Identita
+
+Rolex Paris Masters, ATP Masters 1000 ID352, Paris La Défense Arena, Nanterre, Francie, indoor hard, EUR, Europe/Paris (25.10. CEST UTC+2, od 26.10. CET UTC+1). 40. edice novodobé série 1986–2025 dle ATP a pořadatele; širší historické číslování 53. dle EN Wiki. Přesun z Bercy, čtyři soutěžní kurty namísto dřívějších tří; rozšíření čtyřhry z 24 na 28 párů, nikoli singlu (stále 56S/28Q). Tournament director Cédric Pioline; ATP supervisors Gerry Armstrong, Carlos Sanches, Cedric Mourier. Model míčů/povrchu a DS nedoloženy. Stabilní klíč paris_masters, olympijská Paříž ani wheelchair event nejsou součástí profilu.
+
+### 2. Termíny a přihlášky
+
+| Pole | Hodnota |
+|---|---|
+| Main rank date / původní cutoff | 29.9.2025 / 44 Bergs, TennisTeen; LiveTennis snapshot 2.10. s cutoff44 |
+| Q rank date / původní cutoff | LiveTennis listina 6.10. cutoff72 (Quinn), nikoli originální signed ATP listina |
+| Standardní Main/Q deadline | 29.9./6.10. odvozeno z 28/21denního pravidla vůči 27.10.; skutečné logy neověřeny |
+| Main los | 24.10. 18:30 CEST, ATP a pořadatel, skutečný den i čas dobový tisk |
+| Q los | před 25.10.; přesná hodina nedoložena |
+| Q | 25.–26.10., Q1 od 10:30 dle pořadatele |
+| Main | 27.10.–2.11. |
+| F | 2.11. NB15:00 CET |
+| Main/Q last DA | pole prázdná v dostupných ATP exportech |
+
+Předstartovní Main release 24.10.21:21:02, Main před F a dokončený Q release 1.11.18:41:10; nejde o časy losování. Timezone exportů neověřena. ATP Main/Q PDF hlavička 27.10.–2.11. je referenční Main, nikoli datum singlové kvalifikace. Devět dnů bez překrytí mužské Q/Main. Q cutoff72 je sekundární přepis se snapshot datem, nikoli potvrzení původní rank date.
+
+### 3. Nominální harmonogram
+
+| Místní datum | Kolo | Uzly podle provizorního plánu |
+|---|---|---:|
+| 25.10. | Q1 | 14 |
+| 26.10. | Q2 | 7 |
+| 27.10. | R64 | 14 |
+| 28.10. | R64 + R32 | 10+4 |
+| 29.10. | R32 | 12 |
+| 30.10. | R16 | 8 |
+| 31.10. | QF | 4 |
+| 1.11. | SF | 2 |
+| 2.11. | F | 1 |
+
+Počty přímo z textu archivního Provisional Schedule of Play (japonská cestovní kopie; screenshot404). R64 14+10=24, R32 4+12=16, Q14+7=21. Pořadatel 23.10. potvrzuje předturnajový devítidenní program a zveřejňuje grafiku, jejíž samostatné načtení selhalo. ATP Day1 a Day2 potvrzují příslušné dny (Day2 zde pouze indexovaný text). Plán Q1 5+5+4 na třech vedlejších kurtech, Q2 4+3, centrální kurt během Q pouze trénink dle pořadatele. Main počáteční day session 11:00 a night NB19:00; SF 14:00/NB16:30, F NB15:00 podle ATP. Úplný skutečný denní split nebyl auditován. Nominálně 55 Main+21 Q=76 uzlů, osm BYE nejsou zápasy; walkovery a skreče nemění geometrii.
+
+### 4. Struktura a kvóty
+
+| Parametr | Main | Q |
+|---|---:|---:|
+| Hráči / pozice | 56 / 64 | 28 / 28 |
+| DA podle rezerv | 44–45 | 24 |
+| SE rezerva | 0–1 | 0 |
+| WC | 4 | 4 |
+| Řádné Q postupy | 7 | 7 |
+| Nasazení | 16 | 14 |
+| BYE | 8 | 0 |
+| Formát | BO3 | BO3 |
+| Uzly | 55 | 21 |
+
+§7.08 44 DA+1 SE+4 WC+7 Q=56; při nevyužité SE 45 DA. Srpnový předpis dostupný jako indexovaný přepis (přímé ATP PDF403), dobové normy viz BEI25 a PAR24; pozdější prosincový předpis pouze corroboration, nikoli předturnajový. TennisTeen 44 DA+4 WC+7 Q+0 SE=55 není úplný ledger. Předstartovní Main přímo 45 ostatních vstupů, 4 WC Atmane/Cazaux/Rinderknech/Vacherot, 7 Q placeholderů, 16 seedů a 8 BYE. ATP Day1 potvrzuje sedm Q Comesana/Dzumhur/Etcheverry/Fearnley/Korda/Quinn/Vukic a dva LL Kovacevic/Opelka. Main 1.11. navíc LL Royer po Humbertovi; 42 ostatních +4 WC+7 Q+3 LL=56. Nominální seed16 Mensik odstoupil; Cerundolo přesunut do jeho slotu, místo doplněno LL, viz rozdíl originálních losů. Skutečně 15 označených seedů v průběžném Main, nominálně16. Q originál 24 ostatních vstupů (2 Alt Hanfmann/Medjedovic) +4 WC Blanchet/Herbert/Jacquet/Van Assche, 14 seedů, sedm sekcí po4. Pořadatel původně oznámil WC Gaston místo Van Assche; skutečnou změnu zachytit, důvod neověřen. Žádná další singlová WC z wheelchair soutěže. Individuální SE release a signed acceptance otevřeny.
+
+### 5. Dobová pravidla a body
+
+ATP Competition §§7.08–09, 7.15–20 (srpnová verze dříve ověřena v registru), Ranking 10.2.2025 §9.03 G. BO3 Main/Q; 56S/28Q, 8 BYE pro top8. Main 1000/650/400/200/100/50/10; BYE prohra R32 pouze 10 bodů, WC prohra R64 0 bodů (obě výjimky přímo ATP Day1 str.3). ATP článek prize money 27.10. chybně F600, předstartovní a průběžný Main i Day1 a ATP preview potvrzují 650. Q postup 30 aditivně, Q2 prohra16, Q1 prohra0 dle dobového rankingu a ATP preview. Dvě Q kola, nikoli třetí kolo z označení TennisTemple. LL individuální platby nejsou součástí nominálního poolu.
+
+### 6. Body a odměny (EUR)
+
+| Výsledek | Nominální příjemci | Body | EUR |
+|---|---:|---:|---:|
+| W | 1 | 1000 | 946610 |
+| F | 1 | 650 | 516925 |
+| SF | 2 | 400 | 282650 |
+| QF | 4 | 200 | 154170 |
+| R16 | 8 | 100 | 82465 |
+| R32 | 16 | 50* | 44220 |
+| R64 | 24 | 10** | 24500 |
+| Q postup | 7 | 30 | 0 samostatně |
+| Q2 prohra | 7 | 16 | 12550 |
+| Q1 prohra | 14 | 0 | **NEUZAVŘENO 6570 vs 6750** |
+
+Main 4600755 EUR přímo z obou ATP Main a Day1. Q2 12550 shodně ATP preview a dobové přehledy. Q1 ATP preview 6750 vs TennisActu 6570, Univers Tennis 19.10. 6570, TennisTemple 6570 a DE/EN Wiki 6570; sekundární zdroje mohou sdílet provenienci. Dokončený Q originál vizuálně neobsahuje finanční tabulku. Silnější sekundární hypotéza 6570, nikoli certifikovaný vstup. Q součet 179830 (6570) nebo 182350 (6750), Main+Q 4780585 nebo 4783105 EUR, rozdíl 2520. Eventová dotace 6128940 není singlový součet; ani součet nominálního singlu a deblu z Day1 nedává přesnou eventovou dotaci (rozdíl 153225 nebo 150705), takže tím nelze rozhodnout Q1. *BYE výjimka, **WC výjimka. P zůstává blokující, neuzavírat na základě majority.
+
+### 7. Zdroje a omezení (PAR25)
+
+- [Předstartovní ATP Main 24.10.](https://www.fantatennis.net/_downloads/45f4403658676b8b240701d109f1c1dc), [ATP Main 1.11. před F](https://www.protennislive.com/posting/2025/352/mds.pdf), [ATP dokončený Q](https://www.protennislive.com/posting/2025/352/qs.pdf), všechny str.1 vizuálně; Q bez finanční tabulky. [ATP Day1](https://www.atptour.com/-/media/92890a5b962840149739b6662e630986.pdf) str.3 vizuálně, str.2 textově. [ATP Day2](https://www.atptour.com/-/media/bf51fef9db0a4314ba8c5d99c71588a3.pdf) indexovaný text.
+- [ATP preview](https://www.atptour.com/en/news/paris-2025-atp-1000-history-draw-schedule) indexovaný plný text, přímé403, Q1 6750. [ATP prize article 27.10.](https://www.atptour.com/en/news/paris-2025-prize-money) indexovaný plný text, Q finance chybí, F600 chyba. [Pořadatel plán 23.10.](https://www.rolexparismasters.com/en/news/article/2025-edition-full-tournament-schedule-qualifying-rounds-main-draw-singles-doubles-wheelchair) text, grafika nenačtena; [provisional schedule PDF](https://www.flight-ltd.com/sports/tennis/atppat_ProvisionalScheduleOfPlay2025.pdf) textově, screenshot404; [Q1 preview](https://www.rolexparismasters.com/en/news/article/qualifying-first-round-social-club-saturday-october-25-brooksby-korda-mannarino-blanchet); [WC 21.10.](https://www.rolexparismasters.com/en/news/article/2025-edition-wild-cards-vacherot-rinderknech-main-draw-qualifying-rounds-wheelchair); [ATP venue move](https://www.atptour.com/en/news/paris-venue-announcement-press-release-january-2024), [los 24.10.](https://www.20minutes.fr/sport/tennis/4181487-20251025-rolex-paris-masters-2025-decouvrez-tableau-complet).
+- [TennisTeen](https://www.tennisteen.it/entry-list/atp/24434-atp-entry-list-27-ottobre-2-novembre-2025.html), [LiveTennis 24.10.](https://www.livetennis.it/post/450294/masters-1000-parigi-la-situazione-aggiornata-md-e-qualificazioni-tsitsipas-da-ancora-forfait/), [DE ročník](https://de.wikipedia.org/wiki/Rolex_Paris_Masters_2025), [EN ročník](https://en.wikipedia.org/wiki/2025_Rolex_Paris_Masters), [TennisTemple Q](https://en.tennistemple.com/competitions/paris/2025/draw-qualifications), [TennisActu Q](https://www.tennisactu.net/news-rolex-paris-masters-combien-ont-empoche-les-joueurs-en-sortant-des-qualifs-119762.html), [Univers Tennis 19.10.](https://www.universtennis.com/2025/10/19/rolex-paris-masters-la-dotation-complete-de-ledition-2025-devoilee/). Dobové rulebook viz PAR24/BEI25, [srpnový přepis](https://www.scribd.com/document/962999922/2025-Rulebook-19aug) index; [Ranking 10.2.2025](https://www.atptour.com/-/media/files/rulebook/2025/2025-rulebook-chapter-9_pif-atp-rankings_10feb.pdf) index a dřívější vizuální kontrola.
+
+Blokující P: původní Q finanční tabulka nebo účetní/pořadatelský doklad k Q1 6570/6750. Doplňky H*/E*/Z*: signed acceptance/DS, skutečné deadline a Q losovací čas, oba last DA, původní pořadatelská grafika a denní OOP, individuální SE release a změna Q WC, konečný Main po F, míče/povrch. Další Athens 2025.
+
 ## Otevřené položky k opakované kontrole
+
+**Paris 2025 — P (blokující), H*/E*/Z*:** Q1 6570 vs 6750 EUR, sekundární shoda vs ATP preview, Q originál bez finanční tabulky; signed acceptance/DS, skutečné deadline/los Q, last DA, původní grafika/denní OOP, SE release a Q WC změna, konečný Main a míče. Main F650 rozhodnuto ATP losy/Day1, 56S/28Q beze změny proti 2024; 76 uzlů.
 
 **Vienna 2025 — H*/E*/Z*:** signed acceptance/DS, Q rank date/cutoff, skutečné deadline a Q losovací hodina, úplný předturnajový OOP, individuální A+/SE/NG a WC release, Q export/OOP vizuálně nedostupné (403), finální Main, míče. Main oba exporty a Day1 str.2 vizuálně; Q ceny primární text a oficiální preview. IT Wiki starší ceny odmítnuty; F NB14 CET, nikoli CEST.
 

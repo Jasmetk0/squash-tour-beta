@@ -121,9 +121,10 @@ verification, **W** write.
 
 Notes:
 
-- The `/save` commit lands 2.6–3.3 s before the response; the Execute commit
-  1.1–2.2 s before it (`last_commit_after_send_s`). Session.commit itself is
-  not where the time goes.
+- The commit lands 1–5 s before the response, for `/save` and Execute alike
+  (`last_commit_after_send_s`; receipt construction and the router's
+  projection after the transaction). The commit itself is not where the time
+  goes; flush/write is 0–3 s.
 - **Cold first GET after a restart (209 s):** 190 s is the complete lineage
   walk of the Saved history (`lineage (validated)`), including six historical
   checkpoint replays (56 s) and 87 origin verifications. This is the #1921
@@ -200,11 +201,192 @@ Simulation's own `_verify_installed` calls never see a carrier.
 
 ## 7. A/B and A/A (same machine, fresh processes, copies of the same SQLite)
 
-_Pending: the measurement batch and the final-head test run are still in progress; this section is filled before the Draft PR is opened._
+Every run is a fresh interpreter on a fresh SHA-checked copy of the same
+read-only checkpoint, arms N and B alternate, nothing else runs. Cells: client
+wall time to the response in seconds, with the moment the SQLAlchemy
+transaction committed (seconds after the request was sent) in brackets.
+**Bold** = above 120 s. The client keeps the unchanged 120 s transport for
+every `/save`; other requests use a long setup transport so that a scenario can
+continue, and their real duration is reported. Peak RSS is the process
+high-water mark during that one request (`/proc/self/clear_refs` before each).
+No request in any run had an uncertain answer; every retry is in the tables.
+
+### 7.1 Continuation after restart from `after-W17` (order N B B N)
+
+The harness's next steps: first cold GET, plan both W20 Editions
+(`create-edition` Execute + Save each; the ARM nightly timed out on this
+Execute), W18 Edition submit, approve, draw, Draw Save, and an exact retry of
+that Save.
+
+| request | 1-N | 2-B | 3-B | 4-N |
+|---|---:|---:|---:|---:|
+| w18 first cold inspect GET | **281.3** | **274.7** | **288.6** | **269.2** |
+| w18 plan W20 #1 Execute | 114.1 (111.4) | 88.7 (87.4) | 84.0 (82.5) | 107.7 (105.2) |
+| w18 plan W20 #1 Save | 101.4 (97.8) | 97.7 (94.3) | 116.4 (111.5) | 97.9 (94.4) |
+| w18 plan W20 #2 Execute | 113.9 (111.6) | 81.6 (80.3) | 86.7 (85.1) | 107.6 (105.3) |
+| w18 plan W20 #2 Save | 93.1 (89.5) | 97.5 (94.0) | 99.7 (95.7) | 101.8 (97.9) |
+| w18 W18 Edition submit Execute | 105.3 (102.9) | 86.5 (85.1) | 79.8 (78.4) | **122.8 (118.2)** |
+| w18 W18 Edition approve Execute | **129.4 (127.1)** | 114.2 (112.8) | 111.4 (110.0) | **144.2 (141.0)** |
+| w18 W18 Edition draw Execute | **132.5 (130.1)** | 114.2 (112.8) | 109.4 (108.0) | **133.6 (131.0)** |
+| w18-draw-save Save | 94.2 (91.0) | 99.8 (95.9) | 93.2 (90.0) | 99.5 (96.2) |
+| process CPU / wall (s) | 1925 / 1933 | 1879 / 1884 | 1853 / 1858 | 1987 / 1991 |
+
+| CPU s · peak RSS GiB | 1-N | 2-B | 3-B | 4-N |
+|---|---:|---:|---:|---:|
+| w18 plan W20 #1 Execute | 113.6 · 7.55 | 88.3 · 6.54 | 83.8 · 6.50 | 107.6 · 7.49 |
+| w18 plan W20 #1 Save | 101.1 · 8.62 | 97.7 · 8.55 | 116.4 · 8.52 | 97.7 · 8.57 |
+| w18 plan W20 #2 Execute | 113.7 · 7.62 | 81.5 · 6.61 | 86.8 · 6.57 | 107.3 · 7.56 |
+| w18 plan W20 #2 Save | 92.7 · 8.43 | 97.4 · 8.36 | 99.6 · 8.33 | 101.6 · 8.38 |
+| w18 W18 Edition submit Execute | 104.7 · 7.65 | 86.3 · 6.63 | 79.6 · 6.60 | 122.7 · 7.56 |
+| w18 W18 Edition approve Execute | 129.0 · 7.57 | 114.1 · 6.56 | 111.1 · 6.52 | 144.0 · 7.49 |
+| w18 W18 Edition draw Execute | 131.9 · 7.57 | 114.0 · 6.56 | 109.2 · 6.52 | 133.3 · 7.49 |
+| w18-draw-save Save | 93.9 · 8.47 | 99.8 · 8.40 | 92.9 · 8.37 | 99.5 · 8.38 |
+
+| sum per run (s) | 1-N | 2-B | 3-B | 4-N |
+|---|---:|---:|---:|---:|
+| all five Executes | 595.2 | 485.3 | 471.3 | 615.8 |
+| all Saves incl. retry | 294.1 | 301.5 | 315.4 | 305.1 |
+| all other GET + preview (excl. the cold GET) | 752.7 | 810.6 | 773.0 | 792.1 |
+| all requests | 1923.3 | 1872.1 | 1848.3 | 1982.2 |
+
+- Executes: mean −127 s per run (−21 %). Every Execute is faster in both B runs
+  than in both N runs: plan −25/−27 s, submit −31 s, approve −24 s, draw −21 s.
+- The worst Execute falls from 129.4–144.2 s (N; 5 of 10 Executes above
+  120 s) to 109.4–114.2 s (B; none above 120 s). **That is only a 6–11 s margin
+  on this machine.**
+- Saves are unchanged within the A/A spread (B/B plan Save 97.7 vs 116.4 s).
+- All other requests (Saves, GETs and previews, the cold GET excluded) are
+  +28 s in B's mean (1100 vs 1072 s), against an N/N spread of 50 s for the
+  same sum. The instrumented pair in 7.3 shows no moved work for the
+  same kind of request (identical call counts), so this is attributed to
+  machine variance, but a small real shift cannot be excluded from four runs.
+- Process total: N 1933 / 1991 s, B 1884 / 1858 s (−91 s mean).
+
+### 7.2 W17 → W18 transition (order B N N B, then N B N B)
+
+From `w17-pre-transition`: cold GET, preview, transition Execute, the
+harness's exact replay of the same Execute (it repeats every `transition`;
+the receipt is found after the pre-write context, so this request is
+unchanged by the fix and serves as an in-process speed reference), GET, Save,
+exact Save retry.
+
+| request | 1-B | 2-N | 3-N | 4-B | 5-N | 6-B | 7-N | 8-B |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| transition inspect GET | **294.1** | **263.2** | **250.3** | **246.4** | **248.8** | **250.8** | **251.1** | **250.6** |
+| transition execute preview | 35.1 | 32.9 | 30.8 | 30.3 | 29.1 | 31.4 | 31.1 | 30.0 |
+| transition execute Execute | **161.3 (157.9)** | **143.9 (141.6)** | **141.1 (138.9)** | 116.5 (114.9) | **138.0 (135.9)** | 116.1 (114.4) | **138.7 (136.6)** | 115.8 (113.8) |
+| transition execute Execute (exact replay) | 112.7 (111.3) | 79.8 (78.5) | 78.4 (77.3) | 79.5 (78.3) | 78.4 (77.4) | 83.3 (82.1) | 81.5 (80.5) | 82.1 (81.0) |
+| transition-save inspect GET | 96.4 | 86.1 | 80.5 | 81.7 | 82.3 | 86.5 | 83.6 | 83.0 |
+| transition-save Save | 112.3 (109.1) | 102.6 (99.5) | 99.1 (96.2) | 100.6 (97.6) | 98.8 (96.0) | 103.8 (100.9) | 100.6 (97.9) | 103.6 (100.3) |
+| process CPU / wall (s) | 853 / 856 | 747 / 750 | 718 / 721 | 692 / 695 | 712 / 716 | 709 / 713 | 725 / 727 | 707 / 710 |
+
+| CPU s · peak RSS GiB | 1-B | 2-N | 3-N | 4-B | 5-N | 6-B | 7-N | 8-B |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| transition execute preview | 34.9 · 3.75 | 32.6 · 3.75 | 30.7 · 3.75 | 30.2 · 3.75 | 29.0 · 3.75 | 31.1 · 3.75 | 30.9 · 3.63 | 30.0 · 3.75 |
+| transition execute Execute | 160.5 · 7.55 | 142.9 · 8.47 | 140.2 · 8.47 | 115.7 · 7.55 | 136.9 · 8.47 | 115.3 · 7.55 | 137.9 · 8.36 | 115.0 · 7.55 |
+| transition execute Execute (exact replay) | 112.6 · 6.07 | 79.7 · 6.07 | 78.3 · 6.07 | 79.2 · 6.07 | 78.1 · 6.07 | 82.9 · 6.07 | 81.4 · 5.96 | 81.9 · 6.07 |
+| transition-save Save | 112.1 · 9.36 | 102.2 · 9.35 | 98.9 · 9.36 | 100.3 · 9.36 | 98.4 · 9.36 | 103.6 · 9.35 | 100.3 · 9.27 | 103.4 · 9.35 |
+
+- Transition Execute: N 143.9 / 141.1 / 138.0 / 138.7 s (all four above 120 s,
+  A/A spread 5.9 s); B 116.5 / 116.1 / 115.8 s (spread 0.7 s): **−24.3 s
+  (−17 %)**, from always above to always below 120 s, with **only a 3.5–4.2 s
+  margin**. Commit 113.8–114.9 s after send.
+- Run 1-B ran during a slow period of the container: its unchanged replay
+  reference took 112.7 s against 78–83 s in every other run, its cold GET
+  294 s against 246–263 s and its whole process 856 s against 695–750 s. Its
+  Execute (161.3 s) is reported, not used for the means. Normalised by that
+  reference, Execute/replay is B 1.43 / 1.46 / 1.39 / 1.41 against N
+  1.80 / 1.80 / 1.76 / 1.70.
+- Replay +2.1 s, Save +2.4 s, the GETs +2–4 s in B's mean (see 7.3). Total per
+  run: N 721–750 s, B 695–713 s (−22 s mean, 1-B excluded).
+- Execute peak RSS: N 8.36–8.47 GiB, B 7.55 GiB (−0.9 GiB). Save 9.3 GiB in both.
+
+### 7.3 The same transition, instrumented, one run per arm
+
+`--mode identity`, same input. Difference B − N of inclusive CPU per function,
+largest first:
+
+| request | N wall | B wall | B − N per function (CPU s, calls N→B) |
+| --- | ---: | ---: | --- |
+| transition Execute | 141.7 | 116.3 | Saved HEAD decode −20.4 (**2→1**); strict checkpoint decode −11.6 (3→2); `json.dumps` −11.6; fingerprints −6.1 (37→34); peak RSS 8.38 → 7.45 GiB |
+| exact replay Execute | 83.4 | 82.6 | all within ±1.4, identical call counts |
+| GET before Save | 84.2 | 87.0 | +2.9 total, spread over `verify_tour_origins` +1.6, `json.loads` +1.0, … ; identical call counts |
+| Save | 101.2 | 107.0 | +5.6 total, spread over origins +2.2, match capture +1.6, Tour capture +1.5, `json.*` +2.2, flush +0.8; **identical call counts** (`json.dumps` 63,802 in both) |
+
+The fix removes exactly the second decode and nothing else. No request
+afterwards performs more calls; their small increase is distributed
+proportionally over unrelated functions, the signature of slower execution
+rather than moved work. GC: 514 vs 513 collections, 2.42 s in both.
+
+### 7.4 W16 Draw Save after the first Tour entry (control, order N B)
+
+Fresh process on `w16e1-pre-save`: cold GET 208.0 / 210.7 s, then Save
+**71.6 (69.5) / 73.6 (71.4) s**, 7.06 GiB in both, retry 409 in both. The Save
+path is untouched by this change and, with #1946 in both arms, its HEAD
+replay is already skipped; the arms are equal as expected. (#1946 measured
+76–85 s for the same Save on its machine.)
+
+### 7.5 Identical results
+
+In every case all runs of both arms end with the identical Saved HEAD,
+revision count, head content hash, history digest, audit digest, Merkle node
+digest and clean Working Draft (w18: `saved-revision-66aa0122…`, 114
+revisions, content `05a6dd4c3596…`; transition: 111 revisions, content
+`7680ac88d140…`; Draw Save: 97 revisions, content `b65c54def223…`). Every
+exact Save retry returned `409` without a new revision, and the following
+GET reported `saved=true` with the same HEAD.
 
 ## 8. Tests (actually run)
 
-_Pending: the measurement batch and the final-head test run are still in progress; this section is filled before the Draft PR is opened._
+Python 3.12.3, pinned `fast-ci-linux.lock.txt`, `BETA_ENGINE_NEW_RUN_SAVED_STORAGE`
+unset (as in CI's gates; the new test selects v1/v2 itself).
+
+`tests/api/test_tour_execute_saved_source_reuse.py` (new, smoke): real
+HTTP/SQLite/MatchEngine on a genuinely produced 8-player Run, Saved v1 and v2,
+deterministic Saved/audit ids per arm so that both arms mint identical ids.
+Each case compares the default path with the forced original path (the
+post-write context decodes again).
+
+- **Identical results:** submit, approve, draw, every slot, confirm and
+  transition, Save after each step. Every Execute result, the final Saved
+  payload, the inspection, the live checkpoint and Tour rows and the complete
+  Saved history (ids, sequence, content hash) are equal. The original path
+  decodes exactly once more per reusing Execute; submit, approve, draw,
+  confirm and transition each reuse once, a proven `next-slot` never needs it.
+- **Changed input:** the HEAD moved to its parent between the pre- and
+  post-write context, inside the real transaction: no reuse, 409, complete
+  rollback, the same response as the original path.
+- **Corrupt data:** the Saved HEAD row rewritten (change summary) between the
+  contexts: the post-write lineage gate still rejects it with 409 and rolls
+  everything back, although the reuse binding itself would have matched. The
+  physical Saved check is therefore not bypassed.
+- **Rollback:** a fault after the post-write verification: 409, nothing written,
+  the reuse had happened; the same request then succeeds with a fresh carrier.
+- **Retry after a lost response:** the identical Execute again returns the
+  identical receipt; the identical Save again returns 409 without a revision.
+- **Restart:** a fresh process continues with the next command (which reuses
+  again) and Saves; results equal the original path.
+- **Fork:** a native fork is created; its reads keep their own path, the
+  carrier is never offered for the fork, and the fork state is unchanged by
+  the original Branch's next command.
+
+Runs (all actually executed, 0 failed, 0 skipped):
+
+- Final source head (`buuk 76cc5ec` + this PR, code commit `e486e85`):
+  the new file, `test_calendar_tour_appended_slot_verification.py`,
+  `test_calendar_global_slots.py`, `test_native_full_simulation_prepared_step.py`,
+  `test_saved_revision_history_api.py`, `test_calendar_tour_flow.py`:
+  **72 passed**. (An earlier run with `BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2`
+  left exported by the measurement environment failed 5 v1-tampering cases of
+  `test_calendar_global_slots.py`; with the variable unset, as in CI, all 28 pass.)
+- Combined measurement tree B (nightly + #1946 + this change): the new file,
+  #1946's `test_tour_save_first_entry_proof.py`, #1945's
+  `test_save_committed_oversize_text.py` and
+  `test_committed_global_source_oversize.py`, `test_save_prepared_checkpoint.py`,
+  `test_calendar_tour_appended_slot_verification.py`: **60 passed**.
+- On `buuk` without the change the new file cannot run (the reuse module does
+  not exist); its decode-count assertions are what the change adds.
+- Not run: full `pr_critical`, the full suite, Ready/manual workflows (Draft).
 
 ## 9. Recorded separately
 
@@ -275,8 +457,40 @@ python $TOOL measure --case draw-save --mode timing --retry --input runs/advance
 criterion. It reuses #1945's `repro_w16_draw_save.py` helpers (copy with SHA
 check, read-only backup with `quick_check`, Saved history digests,
 deterministic Saved/audit ids) through `REPRO_SCRIPT`. The copy committed here
-differs from the one used for the runs only in its module docstring.
+differs from the one used for the A/B runs only in its module docstring; the
+fixture `advance` ran with an earlier copy that lacked only the `w18` case and the
+per-process totals (the `advance` code path is identical).
 
 ## 11. Limitations and next dependency
 
-_Pending: the measurement batch and the final-head test run are still in progress; this section is filled before the Draft PR is opened._
+- **Target only partly met.** On this machine the problematic Executes are now
+  under 120 s in every clean run, but with a thin margin: transition 3.5–4.2 s,
+  W18 approve/draw 6–11 s. The nightly x64 runner was faster than this
+  container (its W19 approve/draw took 106–107 s without #1946 and without
+  this change), so the CI margin is probably larger. **That is an estimate,
+  not CI evidence.**
+- **Next confirmed duplicate (recommended next task):** inside one transition
+  Execute the fingerprint of the same new live checkpoint is computed 4×
+  (3.3–5.3 s each, about 16 s), on four different objects (strict decode,
+  `load_checkpoint`, `model_dump` in `native_working_context`,
+  `saved_checkpoint`). Removing it needs a value-equality proof between those
+  objects or one shared strict decode, which is an owner-reviewed proof
+  boundary.
+- **Also measured, not changed:** 3× canonical encoding of the complete
+  223–249 MB payload in Save (≈6–9 s; `ensure_ascii` differs between the proof
+  hash and the row text); the Saved HEAD decoded again in every separate
+  request (GET, preview, Execute, Save inspection), excluded because it needs
+  a cross-transaction proof or a larger retention budget.
+- **Cold first GET after a restart: 246–294 s**, almost entirely the full
+  Saved lineage walk (#1921 boundary). Unchanged and still above 120 s; the
+  driver logs it with the long setup transport, exactly as #1945/#1946.
+- Workers: measured with `BETA_ENGINE_MATCH_WORKERS=0` (the nightly used 3).
+  Only `next-slot` plays matches and it does not take this path; the worker
+  code is unchanged.
+- Python 3.12.3 here vs 3.12.10 in CI; same pinned wheels.
+- Not run: the full `pr_critical` and full suite, the Ready/manual acceptance
+  workflows (Draft) and the five-season matrix. A new nightly on the combined
+  tree is the CI evidence still missing.
+- The fixture checkpoints (0.5–0.65 GB each) are not committed; section 10
+  rebuilds them deterministically from the verified after-W15 artifact, and
+  their SHA-256 values are listed in section 3.

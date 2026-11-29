@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 131 HOTOVO, 9 ROZPRACOVÁNO, 2413 NEZAHÁJENO; zbývá 2422 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 132 HOTOVO, 9 ROZPRACOVÁNO, 2412 NEZAHÁJENO; zbývá 2421 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -2928,7 +2928,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `rotterdam` | [Rotterdam](REAL_TENNIS_TOURNAMENT_REGISTER.md#rotterdam-2026) | Rotterdam | ATP 500 | 2026-02-09 – 2026-02-15 | HOTOVO |
 | `delray_beach` | [Delray Beach](REAL_TENNIS_TOURNAMENT_REGISTER.md#delray-beach-2026) | Delray Beach | ATP 250 | 2026-02-16 – 2026-02-22 | HOTOVO |
 | `doha` | [Doha](REAL_TENNIS_TOURNAMENT_REGISTER.md#doha-2026) | Doha | ATP 500 | [2026-02-16 – 2026-02-21](https://www.atptour.com/en/scores/results-archive?year=2026) | HOTOVO |
-| `rio` | Rio de Janeiro | Rio de Janeiro | ATP 500 | 2026-02-16 – 2026-02-22 | NEZAHÁJENO |
+| `rio` | [Rio de Janeiro](REAL_TENNIS_TOURNAMENT_REGISTER.md#rio-de-janeiro-2026) | Rio de Janeiro | ATP 500 | 2026-02-16 – 2026-02-22 | HOTOVO |
 | `acapulco` | Acapulco | Acapulco | ATP 500 | 2026-02-23 – 2026-02-28 | NEZAHÁJENO |
 | `dubai` | Dubai | Dubai | ATP 500 | [2026-02-23 – 2026-02-28](https://www.atptour.com/en/scores/results-archive?year=2026) | NEZAHÁJENO |
 | `santiago` | Santiago | Santiago | ATP 250 | 2026-02-23 – 2026-03-01 | NEZAHÁJENO |
@@ -3088,3 +3088,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-29:** Delray Beach 2026 nominálně dokončen; oba Main vizuálně, NG přímo potvrzeno, chybný archivní Q odkaz odmítnut, Q finance sekundární shoda; registr a inventura synchronizovány.
 
 **Aktualizace pokrytí 2026-11-29:** Doha 2026 nominálně dokončen; sobotní F, obě finanční tabulky a Q kvóty potvrzeny, odmítnuta chybná sekundární Q sazba; registr a inventura synchronizovány.
+
+**Aktualizace pokrytí 2026-11-29:** Rio de Janeiro 2026 nominálně dokončen; kvóty pořadatele, oba finanční rozpisy, plán SF a dešťový přesun, registr a inventura synchronizovány.

@@ -1,6 +1,6 @@
 # Historický registr tenisových turnajů — mužská dvouhra
 
-**Stav k 2026-11-29: 129 ročníků: audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025; Auckland/Buenos Aires/Miami P a Montpellier/Hamburg E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově rozpracované Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
+**Stav k 2026-11-29: 129 ročníků: audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Auckland/Buenos Aires/Miami P a Montpellier/Hamburg E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově rozpracované Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
 
 ## Rozhodnutí vlastníka — 2026-11-27: plán je referencí
 
@@ -141,12 +141,12 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 2025 | [Eastbourne](#eastbourne-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Båstad](#båstad-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Gstaad](#gstaad-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
-| 2025 | [Los Cabos](#los-cabos-2025) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓ | ✓ | ? | ✓* | ROZPRACOVÁNO (8/9; P: Main F) |
+| 2025 | [Los Cabos](#los-cabos-2025) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓ | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Umag](#umag-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Kitzbühel](#kitzbühel-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Washington](#washington-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
-| 2025 | [Toronto](#toronto-2025) | ✓ | ✓ | ✓* | ✓* | ✓* | ✓ | ? | ? | ✓* | ROZPRACOVÁNO (7/9; B/P) |
-| 2025 | [Cincinnati](#cincinnati-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ? | ✓* | ROZPRACOVÁNO (8/9; P) |
+| 2025 | [Toronto](#toronto-2025) | ✓ | ✓ | ✓* | ✓* | ✓* | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
+| 2025 | [Cincinnati](#cincinnati-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Winston-Salem](#winston-salem-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Chengdu](#chengdu-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Hangzhou](#hangzhou-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |
@@ -166,7 +166,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 
 `*` H: doložena okna kol; přesné původní počty zápasů jednotlivých dnů u vícedenních kol se nedokládají odhadem. Z: dobové zdroje jsou dohledatelné, některé pouze indexovaným textem; chybějí nezávisle získané PDF bajty/otisky. Obojí je transparentně zaznamenáno. U 2025 E*: datum uzávěrek odvozeno z dobového předpisu, hodina losu Q neověřena, ale Main los doložen; ATP rankingový předpis 2025 byl následně úspěšně zkontrolován i vizuálně na tištěné str. 264. AO 2024 H*: oficiální říjnový program textově dostupný, obrazové vykreslení selhalo; potvrzen dobovým programem pořadatele a předturnajovým přehledem. R*: dobový Grand Slam předpis v textovém zrcadle a ATP oznámení bodů; přímé PDF rulebooků nebylo dostupné.
 
-**Součet registru:** 129 zpracovaných ročníků; 114 hotových v nominálním rozsahu; 15 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
+**Součet registru:** 129 zpracovaných ročníků; 117 hotových v nominálním rozsahu; 12 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
 
 ### Fronta dalších ročníků (pracovní pořadí, nikoli převzaté důkazy)
 
@@ -280,12 +280,12 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 105 | Eastbourne 2025 | HOTOVO (nominální rozsah) |
 | 106 | Båstad 2025 | HOTOVO (nominální rozsah) |
 | 107 | Gstaad 2025 | HOTOVO (nominální rozsah) |
-| 108 | Los Cabos 2025 | ROZPRACOVÁNO (P: Main F) |
+| 108 | Los Cabos 2025 | HOTOVO (nominální rozsah) |
 | 109 | Umag 2025 | HOTOVO (nominální rozsah) |
 | 110 | Kitzbühel 2025 | HOTOVO (nominální rozsah) |
 | 111 | Washington 2025 | HOTOVO (nominální rozsah) |
-| 112 | Toronto 2025 | ROZPRACOVÁNO (B/P: Q a W rozpor) |
-| 113 | Cincinnati 2025 | ROZPRACOVÁNO (P: Q finance) |
+| 112 | Toronto 2025 | HOTOVO (nominální rozsah) |
+| 113 | Cincinnati 2025 | HOTOVO (nominální rozsah) |
 | 114 | Winston-Salem 2025 | HOTOVO (nominální rozsah) |
 | 115 | Chengdu 2025 | HOTOVO (nominální rozsah) |
 | 116 | Hangzhou 2025 | HOTOVO (nominální rozsah) |
@@ -11606,7 +11606,7 @@ Otevřené doplňky H*/E*/Z*: signed acceptance/DS, původní Q předstartovní 
 
 ## Los Cabos 2025
 
-**Stav: ROZPRACOVÁNO (8/9; P otevřeno: Main F 78695 vs 78965 USD).** Rešerše 2026-11-28. Tři originální ATP Main exporty, ATP Day1 str.1 a všech osm denních OOP vizuálně ověřeny. Předstartovní Main se liší v ceně finalisty od pozdějších ATP exportů a Day1. Pozdější hodnota je silnější pracovní kandidát, nikoli certifikovaná nominální sazba bez dalšího rozřešení. Q finanční originál nedostupný.
+**Stav: HOTOVO (nominální rozsah, 9/9 s E*/P*/Z*).** Audit 2026-11-29 uzavřel nominální F sazbu pomocí originálního losu pro finálový den a nezávislé po-turnajové zprávy. Rešerše 2026-11-28. Tři originální ATP Main exporty, ATP Day1 str.1 a všech osm denních OOP vizuálně ověřeny. Předstartovní Main se liší v ceně finalisty od pozdějších ATP exportů a Day1. Pozdější hodnota 78965 je nyní doložená jako nominální sazba platná pro finálový den; starší 78695 je zachována jako historický konflikt. Q finanční originál nedostupný.
 
 ### 1. Identita
 
@@ -11669,7 +11669,7 @@ ATP Competition 20.5.2025 §7.08 B/E a §7.09/7.12/7.15–20, již ověřená do
 | Výsledek | Nominální příjemci | Body | USD |
 |---|---:|---:|---:|
 | W | 1 | 250 | 135325 |
-| F | 1 | 165 | 78965 kandidát; 78695 předstartovní |
+| F | 1 | 165 | 78965 |
 | SF | 2 | 100 | 46420 |
 | QF | 4 | 50 | 26895 |
 | R16 | 8 | 25* | 15615 |
@@ -11678,7 +11678,7 @@ ATP Competition 20.5.2025 §7.08 B/E a §7.09/7.12/7.15–20, již ověřená do
 | Q2 prohra | 4 | 7 | 4775 |
 | Q1 prohra | 8 | 0 | 2605 |
 
-**P otevřeno:** předstartovní ATP Main vydaný 13.7.21:48 má finalistovi 78695, vizuálně ověřeno; ATP Day1 a ATP Main 15.7.00:51 a 17.7.23:50 mají 78965, všechny vizuálně. Dva pozdější exporty sdílejí původ, ale jejich konzistence s Day1 posiluje kandidáta 78965. Sekundární DE Wiki a SteveGTennis podporují 78965 (SteveGTennis mylně A$), TennisTemple/TenisPortal/TennisCompanion podporují 78695 (TennisCompanion navíc chybně W136325). Bez konečného originálu nebo individuálního oficiálního ATP záznamu nelze spor definitivně uzavřít. ATP aktivita Kovacevic 2025 vrací 403. Hlavička Q a Main předstartovní 889890 USD, pozdější Main/OOP 920480 USD; nelze je zaměnit za singlový součet nebo z rozdílu odvodit individuální F cenu. Q 4775/2605 sekundárně shodně TennisTemple/DE Wiki/SteveGTennis, původní finanční Q PDF nedostupný. Při F78965 Main 654170 USD + Q 39940 USD = 694110 USD; při F78695 Main 653900 + Q 39940 = 693840 USD. Rozdíl 270 USD, obě varianty explicitně zachovány. Hvězdička R16 označuje BYE bodovou výjimku.
+**Historický rozpor P, nominálně uzavřen auditem 29.11.2026:** předstartovní ATP Main vydaný 13.7.21:48 má finalistovi 78695, vizuálně ověřeno; ATP Day1 a ATP Main 15.7.00:51 a 17.7.23:50 mají 78965, všechny vizuálně. Dva pozdější exporty sdílejí původ, ale jejich konzistence s Day1 posiluje kandidáta 78965. Sekundární DE Wiki a SteveGTennis podporují 78965 (SteveGTennis mylně A$), TennisTemple/TenisPortal/TennisCompanion podporují 78695 (TennisCompanion navíc chybně W136325). Nově získaný [originální Main pro finálový den 19.7.](https://loscabostennisopen.com/wp-content/uploads/2025/07/mds_19jul.pdf), release 18.7.23:36:32, str.1 vizuálně, potvrzuje 78965 USD při již určených obou finalistech. [El Economista 20.7.2025](https://www.eleconomista.com.mx/deportes/denis-shapovalov-noveno-campeon-historia-abierto-cabos-20250720-768934.html?facet=app&mode=dark) po finále výslovně uvádí Kovacevic 165 bodů/78965 USD a Shapovalov 250/135325. Tento novější ročníkový primární dokument, ATP Day1 a po-turnajová zpráva společně postačují pro nominální sazbu. Není to účetní doklad skutečně připsané platby; konečný povýherní los nadále nedostupný. ATP aktivita Kovacevic 2025 vrací 403. Hlavička Q a Main předstartovní 889890 USD, pozdější Main/OOP 920480 USD; nelze je zaměnit za singlový součet nebo z rozdílu odvodit individuální F cenu. Q 4775/2605 sekundárně shodně TennisTemple/DE Wiki/SteveGTennis, původní finanční Q PDF nedostupný. Při F78965 Main 654170 USD + Q 39940 USD = 694110 USD; při F78695 Main 653900 + Q 39940 = 693840 USD. Rozdíl 270 USD; druhá varianta je historický předstartovní rozpor, nikoli druhý platný nominální plán. Hvězdička R16 označuje BYE bodovou výjimku.
 
 ### 7. Zdroje a omezení (LCA25)
 
@@ -11688,7 +11688,7 @@ ATP Competition 20.5.2025 §7.08 B/E a §7.09/7.12/7.15–20, již ověřená do
 - [EN ročník](https://en.wikipedia.org/wiki/2025_Los_Cabos_Open), [DE ročník](https://de.wikipedia.org/wiki/Mifel_Tennis_Open_2025), [ES ročník](https://es.wikipedia.org/wiki/Torneo_de_Los_Cabos_2025), [IT ročník](https://it.wikipedia.org/wiki/Los_Cabos_Open_2025), [TennisTemple Main](https://en.tennistemple.com/competitions/los-cabos-atp/2025/draw) a [Q](https://en.tennistemple.com/competitions/los-cabos-atp/2025/draw-qualifications), [TenisPortal](https://www.tenisportal.cz/los-cabos/2025/atp-muzi/), [TennisCompanion](https://tenniscompanion.org/prize-money/los-cabos/), [SteveGTennis](https://www.stevegtennis.com/draw-results/atp/Mifel%20Tennis%20Open%20-%20Los%20Cabos/2025), [ATP Kovacevic 2025 activity](https://www.atptour.com/en/players/aleksandar-kovacevic/k0az/player-activity?matchType=Singles&tournament=all&year=2025) 403.
 - [ATP Competition 20.5.2025](https://www.atptour.com/-/media/files/rulebook/2025/2025-rulebook-chapter-7_the-competition_20may.pdf), [ATP Ranking 10.2.2025](https://www.atptour.com/-/media/files/rulebook/2025/2025-rulebook-chapter-9_pif-atp-rankings_10feb.pdf), dříve ověřené dobové předpisy.
 
-P blokuje HOTOVO do vyřešení F rozporu, prioritně dohledat konečný ATP Main nebo oficiální individuální výplatu. Opakovaný audit 28.11.: [TennisInfinity 22.6.2025](https://tennis-infinity.com/news/2025-los-cabos-open-atp-prize-money-points-overview) výslovně předturnajově 78695; [Sportskeeda 20.7.](https://hindi3.sportskeeda.com/tennis/news-los-cabos-open-2025-prize-money-breakdown-how-much-champion-denis-shapovalov-runner-up-aleksandar-kovacevic-earn) po finále rovněž 78695, ale chybně W136190, není účetní doklad; Q4775/2605 potvrzuje. Nebyl získán konečný primární los ani individuální výplata; P nadále otevřeno, pokračování Umag bez povýšení stavu. Doplňky E*/Z*: originální Q los a finance, signed acceptance/DS, skutečné uzávěrky/losovací hodiny, model míčů a interní SE/LE/NG ledger. Po zdokumentovaném opakovaném pokusu lze pokračovat Umag 2025, bez povýšení stavu.
+P nominálně uzavřen auditem 29.11.; Q finance sekundárně concordantní (P*). Opakovaný audit 28.11.: [TennisInfinity 22.6.2025](https://tennis-infinity.com/news/2025-los-cabos-open-atp-prize-money-points-overview) výslovně předturnajově 78695; [Sportskeeda 20.7.](https://hindi3.sportskeeda.com/tennis/news-los-cabos-open-2025-prize-money-breakdown-how-much-champion-denis-shapovalov-runner-up-aleksandar-kovacevic-earn) po finále rovněž 78695, ale chybně W136190, není účetní doklad; Q4775/2605 potvrzuje. Tento audit 28.11. byl neúspěšný; pozdější audit 29.11. výše uzavírá nominální F sazbu. Doplňky E*/Z*: originální Q los a finance, signed acceptance/DS, skutečné uzávěrky/losovací hodiny, model míčů a interní SE/LE/NG ledger. Konečný povýherní Main, účetní výplaty a originální Q finance zůstávají doplňky.
 
 ## Umag 2025
 
@@ -11953,7 +11953,7 @@ Otevřené doplňky H*/E*/P*/Z*: původní Q los a finanční tabulka, signed ac
 
 ## Toronto 2025
 
-**Stav: ROZPRACOVÁNO (7/9; B/P otevřeny: specifická bodová sazba pro prohru v jediném kole Q a Q finance, rozpor W20 USD).** Rešerše 2026-11-29. Předstartovní a konečný ATP Main (oba listy), dvě oficiální Main acceptance listiny, původní pořadatelská Q listina a oznámení nového formátu 12.6.2024 vizuálně ověřeny. Výjimka Canada 96S/32Q s jediným kolem Q a 16 postupy přímo doložena, nepoužívat obecný dvoukolový Masters 96S/48Q.
+**Stav: HOTOVO (nominální rozsah, 9/9 s H*/E*/D*/Z*).** Audit 2026-11-29 uzavřel B/P primárními ročníkovými ATP záznamy a oficiální tabulkou. Rešerše 2026-11-29. Předstartovní a konečný ATP Main (oba listy), dvě oficiální Main acceptance listiny, původní pořadatelská Q listina a oznámení nového formátu 12.6.2024 vizuálně ověřeny. Výjimka Canada 96S/32Q s jediným kolem Q a 16 postupy přímo doložena, nepoužívat obecný dvoukolový Masters 96S/48Q.
 
 ### 1. Identita
 
@@ -12012,13 +12012,13 @@ Předstartovní Main 75 DA (včetně PR Ofner/Brooksby), 5 WC Arseneault/Pospisi
 
 ### 5. Dobová pravidla a body
 
-ATP Competition 20.5.2025 §7.08, §7.09, §7.15–20; 96S používá 128 pozic a 32 seedů, Q sekce odpovídají počtu postupujících. Specifická 32Q/16 postupů přednostně dle eventu. §7.09/7.12 výjimka Canada z dřívějšího 14–16h Q alternate sign-in: standard 16–18h místně den před Q; nejde o ověřený eventový log. BO3 v obou fázích. ATP Ranking 10.2.2025 §9.03 G: Main 1000/650/400/200/100/50/30/10; prohra prvního hraného zápasu po BYE 10 bodů, WC při prohře R128 0. ATP Day1 chybně uvádí F600, oba ATP Main potvrzují 650 a shodu normy. Q postupující 20 bodů aditivně k Main. **B otevřeno:** pro jediný Q zápas je pravděpodobný loser 0 (první kolo, EN ročník Q1=0); obecné pravidlo současně uvádí 10 bodů za prohru v posledním kole u Main větším než 56. Bez eventového Q originálu nebo individuálního ATP bodového dokladu nerozhodovat 0 vs 10 pouze analogií se standardním dvoukolovým Q.
+ATP Competition 20.5.2025 §7.08, §7.09, §7.15–20; 96S používá 128 pozic a 32 seedů, Q sekce odpovídají počtu postupujících. Specifická 32Q/16 postupů přednostně dle eventu. §7.09/7.12 výjimka Canada z dřívějšího 14–16h Q alternate sign-in: standard 16–18h místně den před Q; nejde o ověřený eventový log. BO3 v obou fázích. ATP Ranking 10.2.2025 §9.03 G: Main 1000/650/400/200/100/50/30/10; prohra prvního hraného zápasu po BYE 10 bodů, WC při prohře R128 0. ATP Day1 chybně uvádí F600, oba ATP Main potvrzují 650 a shodu normy. Q postupující 20 bodů aditivně k Main. **B uzavřeno:** [ATP Player Activity Taro Daniel](https://www.atptour.com/en/players/taro-daniel/da81/player-activity) indexovaný úplný text při Canada Toronto 28.7.25 výslovně Q1 prohra s Danem Martinem, 0 bodů, 21080 USD; [ATP Patrick Kypson](https://www.atptour.com/en/players/patrick-kypson/k0a3/player-activity?matchType=Singles&tournament=1000&year=all) indexovaný text stejně 0/21080. [OpenEraRankings Q](https://openerarankings.com/Draws?DrawType=QS&tID=27877) indexovaný konkrétní Q loser Mitchell Krueger 0/21080; přímé otevření503. [ATP Tristan Boyer](https://www.atptour.com/en/players/tristan-boyer/b0ej/player-activity?matchType=Singles&tournament=1000&year=all) Q1 výhra a prohra R64 po R128 výhře =50 bodů (20+30). ATP Ranking §9.03 G str.264 znovu vizuálně ověřen: prohra prvního Q kola 0, standardní 10 bodů za Q2 není aplikováno na tuto jednokolovou výjimku. Nezaměnit za Q2 standardní Masters.
 
 ### 6. Body a odměny (USD)
 
 | Výsledek | Nominální příjemci | Body | USD |
 |---|---:|---:|---:|
-| W | 1 | 1000 | 1124380 (oba losy); Day1 1124360 |
+| W | 1 | 1000 | 1124380 |
 | F | 1 | 650 | 597890 |
 | SF | 2 | 400 | 332160 |
 | QF | 4 | 200 | 189075 |
@@ -12027,9 +12027,9 @@ ATP Competition 20.5.2025 §7.08, §7.09, §7.15–20; 96S používá 128 pozic 
 | R64 | 32 | 30* | 35260 |
 | R128 | 32 | 10** | 23760 |
 | Q postup | 16 | 20 | 0 samostatná nominální sazba |
-| Q1 prohra | 16 | 0 kandidát / 10 nevyřešeno | nedoloženo |
+| Q1 prohra | 16 | 0 | 21080 |
 
-Main 6823730 USD podle obou originálů, 6823710 USD podle W sazby Day1. Předstartovní i konečný Main vizuálně shodně W1124380, což podporuje také po-turnajový Tennis365; Day1 W1124360, předturnajový Tennis365 opakuje nižší částku. Kandidát 1124380 silnější, rozpor 20 USD zachován; EN Wiki SF332180 a TennisActu F597690 jsou v rozporu s oběma losy, nepoužít. TennisActu navíc chybně F600 bodů stejně jako Day1. P otevřeno i kvůli chybějící Q loser ceně, žádný singlový celkový součet Main+Q bez ní. ATP celková dotace 9193540 USD není singlový součet. TennisExplorer na Q stránce zobrazuje Main sazby, ne důkaz Q ceny. Hvězdičky: *BYE, **WC první kolo 0 bodů. Individuální LL platby oddělit od nominálního poolu.
+Main 6823730 USD podle obou originálů, 6823710 USD podle W sazby Day1. Předstartovní i konečný Main vizuálně shodně W1124380, což podporuje také po-turnajový Tennis365; Day1 W1124360, předturnajový Tennis365 opakuje nižší částku. [ATP prize money 24.7.2025](https://www.atptour.com/en/news/toronto-2025-prize-money) nově plný indexovaný text explicitně W1124380, stejně oba Main originály; tím nominální W uzavřeno, Day1 1124360 je historický konflikt. Oficiální web také chybně uvádí F600 bodů; pro body rozhoduje dobový §9.03 a oba losy.  EN Wiki SF332180 a TennisActu F597690 jsou v rozporu s oběma losy, nepoužít. TennisActu navíc chybně F600 bodů stejně jako Day1. P uzavřeno: Q1 loser 21080 USD z primárních individuálních ATP záznamů Daniel/Kypson výše a historického [TennisCompanion ATP Singles 2025](https://tenniscompanion.org/prize-money/montreal-and-toronto/) USD sloupce; jeho další řádek Q2 neodpovídá skutečnému jednokolovému formátu a nepoužívat. Q nominální pool 16×21080=337280 USD, Main+Q=7161010 USD. Účetní součet reálných plateb tím není doložen. ATP celková dotace 9193540 USD není singlový součet. TennisExplorer na Q stránce zobrazuje Main sazby, ne důkaz Q ceny. Hvězdičky: *BYE, **WC první kolo 0 bodů. Individuální LL platby oddělit od nominálního poolu.
 
 ### 7. Zdroje a omezení (TOR25)
 
@@ -12038,12 +12038,12 @@ Main 6823730 USD podle obou originálů, 6823710 USD podle W sazby Day1. Předst
 - [ATP Day1](https://www.atptour.com/-/media/4da91b5110144d208bb317db39b9f70b.pdf) str.2 textově, screenshot403; [ATP prize money](https://www.atptour.com/en/news/toronto-2025-prize-money) indexované, přímé403; [ATP Ranking 10.2.2025](https://www.atptour.com/-/media/files/rulebook/2025/2025-rulebook-chapter-9_pif-atp-rankings_10feb.pdf) textově, screenshot403; [ATP Competition 20.5.2025](https://www.atptour.com/-/media/files/rulebook/2025/2025-rulebook-chapter-7_the-competition_20may.pdf) textově, dřívější vizuální ověření v registru.
 - [TennisTeen](https://www.tennisteen.it/entry-list/atp/24389-atp-entry-list-28-luglio-10-agosto-2025.html), [DartsRankings](https://www.dartsrankings.com/tennis/toronto), [TennisExplorer Q](https://www.tennisexplorer.com/toronto/2025/atp-men/?phase=qualification), [EN ročník](https://en.wikipedia.org/wiki/2025_National_Bank_Open), [EN Main/Q](https://en.wikipedia.org/wiki/2025_National_Bank_Open_%E2%80%93_Men%27s_singles), [DE Q](https://de.wikipedia.org/wiki/National_Bank_Open_2025/Herren/Qualifikation), [TennisActu](https://www.tennisactu.net/news-atp-toronto-combien-vont-gagner-les-joueurs-a-toronto-le-prize-money-ici-117663.html), [Tennis365 předturnajový](https://www.tennis365.com/tennis-features/2025-atp-canadian-open-draw-date-prize-money-points-available) a [po-turnajový](https://www.tennis365.com/tennis-features/how-much-prize-money-how-many-points-ben-shelton-karen-khachanov-earn-canadian-open).
 
-B/P blokují HOTOVO: originální Q bodová a finanční tabulka, W rozpor 20 USD. Prioritně dohledat eventový Q PDF či ATP individuální activity/payout; H*/E*/D*/Z*: původní denní OOP a splity, signed acceptance/DS, skutečné uzávěrky a losovací hodiny, formální Q seeding, individuální SE/LL evidence, míče. Další Cincinnati 2025 po opakovaném pokusu.
+B/P uzavřeny auditem 29.11. na základě primárních ATP individuálních záznamů a oficiálního W plánu; původní Q PDF stále nedostupný, ale eventová sazba doložena. H*/E*/D*/Z*: původní denní OOP a splity, signed acceptance/DS, skutečné uzávěrky a losovací hodiny, formální Q seeding, individuální SE/LL evidence, míče. Další Cincinnati 2025 po opakovaném pokusu.
 
 
 ## Cincinnati 2025
 
-**Stav: ROZPRACOVÁNO (8/9; P otevřeno: Q finanční sazby nemají nezávislé ročníkové potvrzení).** Rešerše 2026-11-29. Obě strany předstartovního Main 6.8. a finálního Main 18.8., průběžný Q 5.8. a původní ATP acceptance str.1 vizuálně ověřeny. Zásadní změna proti 2024: 96S/48Q, 14 kalendářních dnů včetně Q, 12 řádných postupů.
+**Stav: HOTOVO (nominální rozsah, 9/9 s H*/E*/Z*).** Audit 2026-11-29 uzavřel P a opravil Q sazby podle primárních individuálních ATP záznamů a dalších historických tabulek. Rešerše 2026-11-29. Obě strany předstartovního Main 6.8. a finálního Main 18.8., průběžný Q 5.8. a původní ATP acceptance str.1 vizuálně ověřeny. Zásadní změna proti 2024: 96S/48Q, 14 kalendářních dnů včetně Q, 12 řádných postupů.
 
 ### 1. Identita
 
@@ -12115,10 +12115,10 @@ ATP Competition 20.5.2025 §7.08, §7.09, §7.15–20 a Ranking 10.2.2025 §9.03
 | R64 | 32 | 30* | 35260 |
 | R128 | 32 | 10** | 23760 |
 | Q postup | 12 | 20 | 0 samostatná nominální sazba |
-| Q2 prohra | 12 | 10 | 14730 kandidát |
-| Q1 prohra | 24 | 0 | 7640 kandidát |
+| Q2 prohra | 12 | 10 | 13795 |
+| Q1 prohra | 24 | 0 | 7155 |
 
-Main 6823730 USD, oba originály shodné. ATP eventová dotace 9193540 USD zahrnuje i jiné složky, ne singlový součet. P otevřeno: TennisTemple uvádí Q2 14730/Q1 7640, ale stejné hodnoty zobrazuje i pro Cincinnati 2026 a Indian Wells 2025; jazykové mutace nejsou nezávislé potvrzení. Původní Q export 5.8. finanční tabulku vůbec nemá. Pracovní Q pool 360120 USD, celkem 7183850 USD pouze pokud budou obě sazby potvrzeny; necertifikovat. *BYE, **WC první kolo 0 bodů. LL individuální platby mimo nominální pool.
+Main 6823730 USD, oba originály shodné. ATP eventová dotace 9193540 USD zahrnuje i jiné složky, ne singlový součet. **P uzavřeno auditem 29.11.2026:** [ATP Christopher Eubanks Player Activity](https://www.atptour.com/en/players/christopher-eubanks/e865/player-activity?tournament=1000&year=all) indexovaný úplný text explicitně Cincinnati 4.8.25 Q1 prohra s Basilashvilim 0 bodů a 7155 USD (tentýž hráč Indian Wells 2025 Q1 7640, důležitá kontrola záměny ročníku/turnaje); [ATP Taro Daniel](https://www.atptour.com/en/players/taro-daniel/da81/player-activity) Cincinnati Q1 prohra s Galanem 0/7155. [ATP Mariano Navone](https://www.atptour.com/en/players/mariano-navone/n0bs/player-activity?matchType=Singles&tournament=1000&year=all) Cincinnati Q1 výhra nad Struffem, Q2 prohra s Navou, následný LL R128 prohra s Waltonem, 20 celkových bodů a 13795 USD; LL záznam není čistá Q2 účast, ale finanční sazba je shodná s dvěma ročníkovými sekundárními tabulkami [TennisCompanion ATP Singles USD 2025](https://tenniscompanion.org/prize-money/cincinnati/) a [SteveGTennis 2025](https://www.stevegtennis.com/draw-results/atp/Cincinnati%20Open%20-%20Cincinnati/2025) (nesprávný symbol A$, hodnoty 13795/7155). ATP individuální a dvě ročníkové tabulky dávají dostatečný nominální důkaz, nikoli certifikaci LL účetní politiky. Původní Q export 5.8. znovu vizuálně ověřen bez finanční tabulky. TennisTemple 14730/7640 odmítnuto jako nesprávný ročníkový vektor, jazykové mutace nejsou nezávislé zdroje. Q pool 12×13795+24×7155=337260 USD, Main+Q=7160990 USD. Dřívější kandidát 360120/7183850 je neplatný. *BYE, **WC první kolo 0 bodů. LL individuální platby mimo nominální pool.
 
 ### 7. Zdroje a omezení (CIN25)
 
@@ -12127,7 +12127,7 @@ Main 6823730 USD, oba originály shodné. ATP eventová dotace 9193540 USD zahrn
 - [ATP preview](https://www.atptour.com/en/news/cincinnati-2025-atp-masters-1000-history-draw-schedule), [ATP ceny](https://www.atptour.com/en/news/cincinnati-2025-prize-money) indexované texty, přímé403; [ATP Competition 20.5.](https://www.atptour.com/-/media/files/rulebook/2025/2025-rulebook-chapter-7_the-competition_20may.pdf), [Ranking 10.2.](https://www.atptour.com/-/media/files/rulebook/2025/2025-rulebook-chapter-9_pif-atp-rankings_10feb.pdf), [ITF kopie předpisu](https://m.itftennis.com/media/13919/2025-atp-rulebook.pdf) textově, screenshot502.
 - [TennisTeen entry](https://www.tennisteen.it/entry-list/atp/24393-atp-entry-list-11-17-agosto-2025.html), [EN ročník](https://en.wikipedia.org/wiki/2025_Cincinnati_Open), [DE ročník](https://de.wikipedia.org/wiki/Cincinnati_Open_2025/Herren), [TennisTemple Q](https://en.tennistemple.com/competitions/cincinnati/2025/draw-qualifications), [Tennisnerd](https://www.tennisnerd.net/news/2025-cincinnati-open-prize-money-breakdown/57998).
 
-P blokuje HOTOVO: získat eventovou Q finanční tabulku nebo ročníkové individuální ATP výplaty. H*/E*/Z*: kompletní pre-event denní OOP, originální Q acceptance/DS, skutečné uzávěrky/losovací hodiny, individuální SE a přesné míče/povrch, konečný Q export. Toronto B/P zůstávají otevřené; nový cílený pokus přes Toronto ATP prize announcement a TennisExplorer nepřinesl sazby Q. Další Winston-Salem 2025.
+P nominálně uzavřen: ročníkové ATP individuální záznamy a sekundární finanční tabulky; eventový Q finanční originál a čistý Q2 individuální účetní záznam zůstávají doplňky. H*/E*/Z*: kompletní pre-event denní OOP, originální Q acceptance/DS, skutečné uzávěrky/losovací hodiny, individuální SE a přesné míče/povrch, konečný Q export. Dřívější cílený pokus o Toronto B/P byl neúspěšný; audit 29.11. nyní uzavřel obě položky v profilu TOR25. Další Winston-Salem 2025.
 
 
 ## Winston-Salem 2025
@@ -13544,9 +13544,9 @@ Otevřené E*/H*/R*/Z*: selection snapshot a účinnost změny §4.04 B, individ
 
 **Winston-Salem 2025 — H*/E*/Z*:** signed acceptance/DS, skutečné uzávěrky/losy, kompletní OOP a původní denní split, individuální PB/SE/ES ledger, Q WC→Alt Blanch, míče/povrch, předstartovní losy. Oba finanční rozpisy primárně vizuálně, chybná Q buňka $8/0pts opravena normou 8 bodů/0 samostatné sazby. Nominální 35 DA+2 SE+1 LE+2 PB+4 WC+4 Q, 0 skutečných PB.
 
-**Cincinnati 2025 — P otevřeno:** Q2/Q1 14730/7640 USD pouze TennisTemple, stejná tabulka i pro 2026; původní Q 5.8. bez cen. H*/E*/Z*: úplné OOP, Q acceptance/DS, skutečné deadline/losy, individuální SE, míče/povrch, finální Q. Main oba losy a acceptance primárně vizuálně; 96S/48Q, 131 uzlů.
+**Cincinnati 2025 — H*/E*/P*/Z*:** P nominálně uzavřen 29.11., Q2/Q1 13795/7155 USD (ATP individuální záznamy Eubanks, Daniel, Navone a TennisCompanion/SteveGTennis). Eventový Q finanční originál a čistý individuální Q2 záznam nedostupné; původní Q 5.8. bez cen. OOP, acceptance/DS, skutečné deadline/losy, SE, míče/povrch, finální Q doplňky.
 
-**Toronto 2025 — B/P otevřeny:** specifická Q1 loser bodová sazba 0 vs 10, Q1 loser finanční sazba nedoložena, W1124380 oba originální Main vs Day1 1124360 USD. H*/E*/D*/Z*: Q originál/formální nasazení, signed acceptance/DS, skutečné uzávěrky/losy, denní OOP/splity, individuální rezervy, míče. Canada 96/32Q jedno kolo, 16 postupů a 74 DA+5 WC+1 SE doloženy eventovými originály.
+**Toronto 2025 — H*/E*/D*/Z*:** B/P uzavřeny 29.11.; ATP Daniel a Kypson potvrzují Q1 loser 0 bodů/21080 USD, ATP oficiální prize money a oba Main W1124380. Q originál a formální seeding, signed acceptance/DS, skutečné deadline/losy, úplné OOP, individuální rezervy, míče doplňky.
 
 **Washington 2025 — H*/E*/P*/Z*:** originální Q los/finance (4905/2800 USD sekundární shoda), signed acceptance/DS, přesné uzávěrky/losy, všechny OOP kromě F, individuální SE/A+ ledger, míče. Dva ATP Main a finálový OOP vizuálně; Q body 16/8/0 pro 48S, chybné DE Wiki 25/13 odmítnuty.
 
@@ -13554,7 +13554,7 @@ Otevřené E*/H*/R*/Z*: selection snapshot a účinnost změny §4.04 B, individ
 
 **Umag 2025 — H*/E*/Z*:** signed acceptance/DS, Q1 OOP, skutečné losovací hodiny a rozpor dne ceremonie, individuální ES/SE/LE a Q NG ledger, míče; oba finanční rozpisy primární textově, screenshoty selhaly. Sedm Main OOP textově. NG Engel patří do Kitzbühelu, ne Umagu.
 
-**Los Cabos 2025 — P otevřeno:** předstartovní ATP Main 78695 USD F vs ATP Day1 a Main 15./17.7. 78965 USD; pozdější kandidát silnější, potvrdit konečným losem/individuální oficiální výplatou. Q 4775/2605 sekundární shoda, Q finanční originál nedostupný. Osm OOP a tři Main vizuálně. E*/Z*: signed acceptance/DS, skutečné uzávěrky/losy, míče, individuální rezervy.
+**Los Cabos 2025 — E*/P*/Z*:** P nominálně uzavřen 29.11.; originální Main pro finálový den a po-turnajový El Economista potvrzují F78965 USD, předstartovní 78695 archivováno jako konflikt. Originální Q finance a povýherní Main nadále nedostupné; signed acceptance/DS, skutečné uzávěrky/losy, míče a individuální rezervy doplňky.
 
 **Gstaad 2025 — H*/E*/Z*:** signed acceptance/DS, předstartovní Q, skutečné uzávěrky/losy, původní denní OOP/splity, individuální SE/LE/ES kompenzační ledger a Q NG alokace, míče. Předstartovní Main, oba konečné losy a pořadatelský předprodej vizuálně, obě finanční tabulky primární. NG Landaluce přímo v losu, ES Wawrinka doložena dobovým sekundárním přepisem; bez navyšování kapacity.
 

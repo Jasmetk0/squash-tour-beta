@@ -1,6 +1,6 @@
 # Historický registr tenisových turnajů — mužská dvouhra
 
-**Stav k 2026-11-28: 109 ročníků: nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
+**Stav k 2026-11-29: 110 ročníků: nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
 
 ## Rozhodnutí vlastníka — 2026-11-27: plán je referencí
 
@@ -143,10 +143,11 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 2025 | [Gstaad](#gstaad-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 | 2025 | [Los Cabos](#los-cabos-2025) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓ | ✓ | ? | ✓* | ROZPRACOVÁNO (8/9; P: Main F) |
 | 2025 | [Umag](#umag-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
+| 2025 | [Kitzbühel](#kitzbühel-2025) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |
 
 `*` H: doložena okna kol; přesné původní počty zápasů jednotlivých dnů u vícedenních kol se nedokládají odhadem. Z: dobové zdroje jsou dohledatelné, některé pouze indexovaným textem; chybějí nezávisle získané PDF bajty/otisky. Obojí je transparentně zaznamenáno. U 2025 E*: datum uzávěrek odvozeno z dobového předpisu, hodina losu Q neověřena, ale Main los doložen; ATP rankingový předpis 2025 byl následně úspěšně zkontrolován i vizuálně na tištěné str. 264. AO 2024 H*: oficiální říjnový program textově dostupný, obrazové vykreslení selhalo; potvrzen dobovým programem pořadatele a předturnajovým přehledem. R*: dobový Grand Slam předpis v textovém zrcadle a ATP oznámení bodů; přímé PDF rulebooků nebylo dostupné.
 
-**Součet registru:** 109 zpracovaných ročníků; 93 hotových v nominálním rozsahu; 16 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
+**Součet registru:** 110 zpracovaných ročníků; 94 hotových v nominálním rozsahu; 16 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
 
 ### Fronta dalších ročníků (pracovní pořadí, nikoli převzaté důkazy)
 
@@ -262,6 +263,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 107 | Gstaad 2025 | HOTOVO (nominální rozsah) |
 | 108 | Los Cabos 2025 | ROZPRACOVÁNO (P: Main F) |
 | 109 | Umag 2025 | HOTOVO (nominální rozsah) |
+| 110 | Kitzbühel 2025 | HOTOVO (nominální rozsah) |
 | 71 | Audit existujících edic 2024 | PROBÍHÁ (bez dalších soutěží mimo rozsah) |
 
 Po prvním bloku Grand Slamů 2024–2025 zpracovávat ostatní turnaje ATP 2024 a 2025 chronologicky podle dobového kalendáře, následně další ročníky postupně. Startovní inventura: `buuk` commit `29784d51d01d9d747705be8abae30f0c82706c1e`, soubor `config/reference_packages/atp_tour_1990_2026/calendar_dates_v1.json` obsahuje 62 datovaných záznamů roku 2024, prvně Brisbane, Hong Kong, Adelaide, Auckland. Jde o pracovní seznam, ne potvrzený celkový počet historických akcí; ověřovat identitu jednotlivých položek; dle rozhodnutí vlastníka z 28.11. týmové a obdobné soutěže mimo rozsah nedoplňovat. Neoznačovat celý rok hotový pouze podle těchto 62 položek. Záznamy nikdy nevyplňovat pouze z podobného ročníku. Přesný postup u každého ročníku: (1) identita a dobový detail sheet; (2) plán fází a kol; (3) nominální struktura Main/Q a entry; (4) dobový rulebook, body a odměny; (5) porovnání nezávislého dokladu/losu, aritmetické kontroly, záznam rozporů; (6) aktualizace tabulky pokrytí. Při blokujícím neověřeném povinném údaji jej označit, necertifikovat profil a nejdříve řešit jeho doložení. Po opakované a zdokumentované neúspěšné rešerši lze konkrétní mezeru odložit do otevřeného seznamu a pokračovat dalším ročníkem; nedochází k povýšení stavu a položka se znovu kontroluje při získání lepšího zdroje.
@@ -11735,7 +11737,97 @@ Main 438165 EUR + Q 26760 EUR = 464925 EUR nominální mužské singlové odměn
 
 Otevřené doplňky H*/E*/Z*: signed acceptance/DS, skutečné uzávěrky a hodiny losů, rozpor plánované ceremonie, Q1 OOP, předstartovní splity, vizuální rendering PDF, individuální ES/SE/LE kompenzace a Q NG ledger, míče. Další Kitzbühel 2025.
 
+## Kitzbühel 2025
+
+**Stav: HOTOVO (nominální rozsah 9/9; H/E/Z s omezeními).** Rešerše 2026-11-29. Originální ATP Main, průběžný Q, původní Official Player Acceptance List z 23.6. a všech osm OOP vizuálně ověřeny; ATP Day1 textově. Původní listina přímo potvrzuje 18 DA včetně NG a tři rezervy souhrnně vedené jako SE; dobové rozpisy rozlišují 2 SE+1 LE. Dvě SE skutečně použity a označeny v konečném Main. Obě finanční tabulky primární.
+
+### 1. Identita
+
+Generali Open, ATP250 ID319, Kitzbüheler Tennisclub / Tennisstadion Kitzbühel, Rakousko, venkovní červená antuka, EUR, Europe/Vienna CEST UTC+2. ATP Day1 uvádí 57. ročník v open-era evidenci 1968–2009 a od 2011; nejde o počet všech historických edic. Ředitel Alex Antonitsch, ATP supervisors Anne Lasserre a Carlos Sanches, referee Manuel Weiss, tour manager Konstantin Haerle dle OOP. Souběžný Kitz Rising je oddělená juniorská soutěž, mimo ATP singles profil. Míče a DS nedoloženy.
+
+### 2. Termíny a přihlášky
+
+| Pole | Hodnota |
+|---|---|
+| Main rank date / původní cutoff | 23.6.2025 / 105 (Galan), přímo originální ATP acceptance list |
+| Main export | 23.6.2025 12:33:22, označen Original; časové pásmo exportu nedoloženo |
+| Q list date / původní cutoff | 30.6.2025 / pracovní 152 (Buse, poslední ze 14 jmen v LiveTennis; vlastní pole cutoff uvádí 0, nikoli potvrzený cutoff) |
+| Standardní Main/Q deadline | 23./30.6. 12:00 EDT = 18:00 CEST, odvozeno z dobové normy, nikoli log uzávěrky |
+| Main los | 19.7. dle datovaného reportu pořadatele; přesný čas nedoložen |
+| Q los | nejpozději 18.7. (Q1 OOP release 20:43:15) |
+| Q | 19.–20.7., od 11:00 CEST oba dny |
+| Main | 21.–26.7. pondělí–sobota |
+| F | 26.7. původní ATP Day1 14:00, pozdější oficiální OOP NB14:30 |
+| Main/Q last DA | Tirante122 / Albot298, z ATP originálů |
+
+Osm dnů bez překrytí Q/Main. Hlavička průběžného Q a některých OOP 20.–26.7. ani text LiveTennis Sunday start nedokazují nedělní Main: nedělní OOP má výhradně Q2 a pondělní ATP Day1 první Main. Originální Main acceptance má datum turnaje 21.7. a konečný Main totéž. Q release 19.7.18:32:45 je po Q1, nikoli konečný Q ani čas losování. Main release 26.7.16:22:45 je konečný export. Q1 on-site alternate sign-in 10:30 a Main LL sign-in 10:30 ve dnech 21.–23.7. nejsou online uzávěrky. Original ATP acceptance obsahuje prázdnou certifikační linku, není podepsaná; podepsaná verze a originální Q acceptance nedostupné.
+
+### 3. Nominální harmonogram
+
+| Kolo | Místní okno | Uzly | Denní OOP |
+|---|---|---:|---|
+| Q1 | 19.7. | 8 | 8 |
+| Q2 | 20.7. | 4 | 4 |
+| R32 | 21.–22.7. | 12 | 5+7 |
+| R16 | 23.7. | 8 | 8 |
+| QF | 24.7. | 4 | 4 |
+| SF | 25.7. | 2 | 2 |
+| F | 26.7. | 1 | 1 |
+
+Všech osm OOP z archivu pořadatele str.1 vizuálně. Sobota 3+3+2 Q1 na třech kurtech, neděle 4 Q2 na dvou. Pondělí 4+1 R32, úterý 4+3 R32, středeční Revised OOP 4+3+1 R16, čtvrtek čtyři QF na Center Court od 11:00, pátek dvě SF NB12:30 a NB14:30, sobota F NB14:30. Čtyřhra a Kitz Rising v týchž OOP nezapočítány. Déšť v pondělí dokumentuje ÖTV report 21.7.; čtvrteční OOP má pro poslední QF ještě alternativu vítěze Bautista Agut/Seyboth Wild, nejde o dodatečný QF ani důvod přepsat nominální R16. Main27+Q12=39 uzlů. Denní OOP jsou publikované plány před konkrétním dnem (včetně revidované středy), nikoli důkaz závazného denního rozdělení již při entry deadline. Původní jednotný předturnajový plán s denními počty nedoložen.
+
+### 4. Struktura a kvóty
+
+| Parametr | Main | Q |
+|---|---:|---:|
+| Hráči / pozice | 28 / 32 | 16 / 16 |
+| Běžná DA při všech rezervách | 17 | 14 |
+| NG uvnitř DA | 1 | týdenní alokace nedoložena |
+| SE rezerva | 2 | 0 |
+| LE rezerva | 1 | 0 |
+| WC | 3 | 2 |
+| Řádné Q postupy | 4 | 4 |
+| Nominální seedy | 8 | 8 |
+| BYE | 4 | 0 |
+| Formát | BO3 | BO3 |
+| Uzly | 27 | 12 |
+
+Původní Official Player Acceptance List přímo z ÖTV: 18 DA (17 běžných a Engel NG9), 3 WC, 4 Q, 3 Special Exempts v souhrnné hlavičce, celkem 28. Souhrnné 3 rezervy rozdělit na 2 SE+1 LE na základě dobového TennisInfinity 25.6., explicitního staženého LE v DartsRankings a dobového §7.08; originální hlavičku nepřepisovat na tři samostatná SE plus LE. Nejde o zpětné použití současné stránky pořadatele, která výslovně popisuje 2026. ÖTV dobové oznámení přímo potvrzuje udělení NG pro Engel. Po uvolnění jednoho LE konečný Main obsahuje 18 běžných DA + 1 NG + 2 SE (Cazaux, Buse) + 3 WC (Jarry, Neumayer, Schwaerzler) + 4 Q (Struff, Bagnis, Gombos, Hanfmann). Konečný originál explicitně označuje všechny tyto zvláštní vstupy. Žádný LL. Původně zamýšlené WC Misolic/Ofner se uvolnily, protože oba později získali DA; nejde o další WC. Osm seedů a čtyři BYE top4.
+
+Q průběžný originál po Q1: 16 hráčů, osm seedů, dvě WC Hipfl/Kopp, tři ALT Martin/Gombos/Oberleitner, PR Bagnis v rámci 14 ne-WC míst, čtyři sekce po čtyřech. Q2 OOP čtyři finále a konečný Main čtyři Q postupující, shoda EN ročníku. Originální Q PDF je průběžné, jeho pravá strana neobsahuje vítěze Q2, neoznačovat za kompletní výsledkový export. Žádný NG štítek v Q, týdenní Q NG alokace nedoložena. Skutečné použití obou SE v témže R32 je legitimní výsledek, nepřidává uzel ani hráče.
+
+### 5. Dobová pravidla
+
+ATP Competition 20.5.2025 §7.08 B/E a §7.09/7.12/7.15–20 (dříve ověřená verze), standard BO3, 28/16, osm seedů v každé fázi, čtyři Main BYE top4. Q vítězové obsadí čtyři Main místa; Q body aditivní. ATP Day1 výslovně potvrzuje 0 bodů při prohře prvního hraného zápasu po BYE, nominální R16 prize money zůstává. SE/LE/NG jsou vstupní režimy uvnitř kapacity; interní časový ledger jednotlivých rezerv nedostupný. Q1 a Q2 body přímo z originálu.
+
+### 6. Body a odměny (EUR)
+
+| Výsledek | Nominální příjemci | Body | EUR |
+|---|---:|---:|---:|
+| W | 1 | 250 | 90675 |
+| F | 1 | 165 | 52890 |
+| SF | 2 | 100 | 31090 |
+| QF | 4 | 50 | 18015 |
+| R16 | 8 | 25* | 10460 |
+| R32 | 12 | 0 | 6390 |
+| Q postup | 4 | 13 | 0 |
+| Q2 prohra | 4 | 7 | 3200 |
+| Q1 prohra | 8 | 0 | 1745 |
+
+Main 438165 EUR + Q 26760 EUR = 464925 EUR nominální mužské singlové odměny. Main a Q finanční tabulky vizuálně z originálů, Main shodně ATP Day1 textově. Celková turnajová dotace 596035 EUR není singles součet; sekundární údaj 622K ve SteveGTennis není doklad odlišných jednotlivých sazeb. Hvězdička R16 je BYE bodová výjimka.
+
+### 7. Zdroje a omezení (KIT25)
+
+- [Konečný ATP Main](https://www.generaliopen.com/data/docs/MDS_final.pdf), [průběžný ATP Q](https://www.generaliopen.com/data/docs/raster/2025/QS.pdf), [Official Player Acceptance List 23.6.](https://oetv.at/fileadmin/00_oetv/News/2025/ATP_Generali_Open_Kitzbuehel_Acceptance_List.pdf), všechny str.1 vizuálně. [Oficiální archiv losů](https://www.generaliopen.com/de/Turnierraster/), [ATP Day1](https://www.atptour.com/-/media/e85232b9a44a4a589fe17bd693085219.pdf) textově, screenshot403.
+- [Oficiální archiv OOP](https://www.generaliopen.com/de/spielplan/), všech osm str.1 vizuálně: [19.7.](https://www.generaliopen.com/data/docs/Spielplaene/2025/quali-samstag.pdf), [20.7.](https://www.generaliopen.com/data/docs/Spielplaene/2025/quali-sonntag.pdf), [21.7.](https://www.generaliopen.com/data/docs/Spielplaene/2025/montag-op.pdf), [22.7.](https://www.generaliopen.com/data/docs/Spielplaene/2025/dienstag-OP.pdf), [23.7. Revised](https://www.generaliopen.com/data/docs/Spielplaene/2025/mittwoch-op.pdf), [24.7.](https://www.generaliopen.com/data/docs/Spielplaene/2025/donnerstag-op.pdf), [25.7.](https://www.generaliopen.com/data/docs/Spielplaene/2025/freitag-op.pdf), [26.7.](https://www.generaliopen.com/data/docs/Spielplaene/2025/samstag-finale-op.pdf).
+- [ÖTV původní entry a NG](https://oetv.at/news-detail/generali-open-kitzbuehel-berrettini-kehrt-in-die-gamsstadt-zurueck), [ÖTV Q preview 18.7.](https://ttv.oetv.at/news-detail/generali-open-kitzbuehel-qualifikation-mit-oetv-quartett), [pořadatel Main los 19.7.](https://www.generaliopen.com/de/news/Auslosung%3A%2BBublik%2Bstartet%2Bals%2BFavorit%2C%2BMisolic%2Bmit%2Bhartem%2BLos/), [ÖTV déšť 21.7.](https://stv.oetv.at/news-detail/generali-open-kitzbuehel-schwaerzler-sorgt-fuer-lichtblicke-an-regnerischem-tag).
+- [TennisInfinity 25.6. původní entry](https://tennis-infinity.com/news/2025-kitzbuhel-open-atp-entry-list-berrettini-bublik-cilic-more), [DartsRankings](https://www.dartsrankings.com/tennis/kitzbuehel), [LiveTennis 18.7.](https://www.livetennis.it/post/443261/atp-500-washington-e-atp-250-kitzbuhel-e-umago-la-situazione-aggiornata-md-e-qualificazioni-arrivano-i-forfait-di-paul-e-tsitsipas/), [CanalTenis](https://canaltenis.com/entry-list-atp-kitzbuhel-2025/), [EN ročník](https://en.wikipedia.org/wiki/2025_Generali_Open_Kitzb%C3%BChel), [DE ročník](https://de.wikipedia.org/wiki/Generali_Open_2025), [EN Main/Q](https://en.wikipedia.org/wiki/2025_Generali_Open_Kitzb%C3%BChel_%E2%80%93_Singles), [ATP Competition 20.5.2025](https://www.atptour.com/-/media/files/rulebook/2025/2025-rulebook-chapter-7_the-competition_20may.pdf) dříve ověřen.
+
+Otevřené doplňky H*/E*/Z*: originální Q acceptance/rank date/cutoff a konečný Q export, podepsaný Main acceptance/DS, skutečné uzávěrky a losovací hodiny, jednotný předturnajový denní plán, evidence jednotlivých rezerv a Q NG alokace, míče. Obě finanční tabulky primární vizuálně. Další Washington 2025.
+
 ## Otevřené položky k opakované kontrole
+
+**Kitzbühel 2025 — H*/E*/Z*:** originální Q acceptance/rank date/cutoff a konečný Q export, podepsaný Main acceptance/DS, skutečné uzávěrky/losy, jednotný předturnajový denní plán, individuální rezervy/Q NG alokace, míče. Original ATP Main acceptance 23.6. vizuálně: 18 DA včetně NG, 3 rezervy souhrnně; 2 SE+1 LE rozlišeny dobovými zdroji. Oba ATP losy a osm OOP vizuálně, obě finanční tabulky primární.
 
 **Umag 2025 — H*/E*/Z*:** signed acceptance/DS, Q1 OOP, skutečné losovací hodiny a rozpor dne ceremonie, individuální ES/SE/LE a Q NG ledger, míče; oba finanční rozpisy primární textově, screenshoty selhaly. Sedm Main OOP textově. NG Engel patří do Kitzbühelu, ne Umagu.
 

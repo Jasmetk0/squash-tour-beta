@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 167 HOTOVO, 12 ROZPRACOVÁNO, 2374 NEZAHÁJENO; zbývá 2386 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 168 HOTOVO, 12 ROZPRACOVÁNO, 2373 NEZAHÁJENO; zbývá 2385 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -134,8 +134,8 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2023 | 62 | 4 | 66 | 0 | 0 | 66 | 66 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
-| 2026 | 55 | 4 | 59 | 42 | 8 | 9 | 17 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **167** | **12** | **2374** | **2386** | **25** |
+| 2026 | 55 | 4 | 59 | 43 | 8 | 8 | 16 | 0 |
+| **Celkem** | **2406** | **147** | **2553** | **168** | **12** | **2373** | **2385** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2964,7 +2964,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `hangzhou` | [Hangzhou](REAL_TENNIS_TOURNAMENT_REGISTER.md#hangzhou-2026) | Hangzhou | ATP 250 | 2026-09-23 – 2026-09-29 | HOTOVO |
 | `beijing` | [Beijing](REAL_TENNIS_TOURNAMENT_REGISTER.md#beijing-2026) | Beijing | ATP 500 | 2026-09-30 – 2026-10-06 | HOTOVO |
 | `tokyo` | [Tokyo](REAL_TENNIS_TOURNAMENT_REGISTER.md#tokyo-2026) | Tokyo | ATP 500 | 2026-09-30 – 2026-10-06 | HOTOVO |
-| `shanghai` | Shanghai | Shanghai | Masters 1000 | 2026-10-07 – 2026-10-18 | NEZAHÁJENO |
+| `shanghai` | [Shanghai](REAL_TENNIS_TOURNAMENT_REGISTER.md#shanghai-2026) | Shanghai | Masters 1000 | 2026-10-07 – 2026-10-18 | HOTOVO |
 | `almaty` | Almaty | Almaty | ATP 250 | 2026-10-19 – 2026-10-25 | NEZAHÁJENO |
 | `brussels` | Brussels | Brussels | ATP 250 | 2026-10-19 – 2026-10-25 | NEZAHÁJENO |
 | `lyon` | Lyon | Lyon | ATP 250 | 2026-10-19 – 2026-10-25 | NEZAHÁJENO |
@@ -3166,3 +3166,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-29:** Beijing 2026 nominálně dokončeno; ročníková A+ WC přímo pořadatelem, 23 DA+4 WC+1 SE+4 Q, Q meziverze vizuálně, Main/Q finance primární text. Registr a inventura synchronizovány.
 
 **Aktualizace pokrytí 2026-11-29:** Tokyo 2026 nominálně dokončeno; pořadatelský program a roster 24 DA+3 WC+1 SE+4 Q, Main finance primární text a Q sekundární shoda, neúplná hlavička přepisu a ITF konec odmítnuty. Roční souhrnná tabulka přepočtena z historických řádků. Registr a inventura synchronizovány.
+
+**Aktualizace pokrytí 2026-11-29:** Shanghai 2026 nominálně dokončeno; obě Main meziverze a Q vizuálně, ročníkové kvóty z čínského oznámení, staré R128 23760 odmítnuto proti 24335 z obou originálů, chybný finálový den v ATP preview oddělen. Registr a inventura synchronizovány.

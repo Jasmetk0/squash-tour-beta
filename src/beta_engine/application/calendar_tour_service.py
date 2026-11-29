@@ -208,7 +208,8 @@ def _fault_injection_point(name):
 class CalendarTourService:
     repository: object
 
-    def _context(self, session, run_id, branch_id, *, _fingerprints=None, _save_values=None):
+    def _context(self, session, run_id, branch_id, *, _fingerprints=None, _save_values=None,
+                 _saved_sources=None):
         from beta_engine.application.calendar_standalone_match_service import (
             CalendarStandaloneMatchService,
         )
@@ -231,7 +232,7 @@ class CalendarTourService:
         with global_replay_projection_scope():
             result = self._context_from_saved(
                 session, run_id, branch_id, proofs, clock, revision, world,
-                _save_values=_save_values,
+                _save_values=_save_values, _saved_sources=_saved_sources,
             )
             if _fingerprints is not None:
                 # Carry only this operation's already computed canonical hashes
@@ -244,7 +245,8 @@ class CalendarTourService:
             retain_origin_projection_values(self.repository, proofs)
             return result
 
-    def _context_from_saved(self, session, run_id, branch_id, proofs, clock, revision, world, *, _save_values=None):
+    def _context_from_saved(self, session, run_id, branch_id, proofs, clock, revision, world, *, _save_values=None,
+                            _saved_sources=None):
         from beta_engine.application.calendar_knockout_health import saved_knockout_health
         from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
             load_checkpoint, verify_checkpoint,
@@ -273,14 +275,26 @@ class CalendarTourService:
             # and original match evidence on a miss. The whole-DTO adapter and
             # unchanged-checkpoint reader share one retained checkpoint under
             # complete-value keys and the existing bounded data-cache budget.
-            saved_evidence, saved, signed = decoded_global_tour_source(
-                self.repository, revision.saved_revision,
-                lambda source: decode_prevalidated_calendar_sources(
-                    source.payload, run_id=run_id, branch_id=branch_id,
-                    _global_value_proofs=proofs, _repository=self.repository,
-                ),
-                _retain_miss=False,
+            from beta_engine.application.calendar_tour_saved_source_reuse import (
+                remember_saved_sources, reusable_saved_sources,
             )
+
+            # Execute's post-write context may reuse ONLY its own pre-write
+            # decode of this identical, just re-authenticated Saved HEAD in the
+            # same transaction (see calendar_tour_saved_source_reuse).
+            reused = reusable_saved_sources(_saved_sources, session, revision)
+            if reused is not None:
+                saved_evidence, saved, signed = reused
+            else:
+                saved_evidence, saved, signed = decoded_global_tour_source(
+                    self.repository, revision.saved_revision,
+                    lambda source: decode_prevalidated_calendar_sources(
+                        source.payload, run_id=run_id, branch_id=branch_id,
+                        _global_value_proofs=proofs, _repository=self.repository,
+                    ),
+                    _retain_miss=False,
+                )
+                remember_saved_sources(_saved_sources, session, revision, (saved_evidence, saved, signed))
         else:
             saved_evidence, saved, signed = decoded_global_tour_source(
                 self.repository, revision.saved_revision,
@@ -1058,7 +1072,11 @@ class CalendarTourService:
             # increment against exactly this authenticated pre-write snapshot.
             appended_slot = command.action == "next-slot"
             pre_values = save_values if save_values is not None or not appended_slot else {}
-            loaded = self._context(session, run_id, branch_id, _fingerprints=fingerprints, _save_values=pre_values)
+            # One carrier per Execute transaction: the pre-write decode of the
+            # authenticated Saved HEAD, offered only to this post-write check.
+            saved_sources = {}
+            loaded = self._context(session, run_id, branch_id, _fingerprints=fingerprints, _save_values=pre_values,
+                                   _saved_sources=saved_sources)
             _, current, _ = loaded
             if current:
                 for receipt in current.receipts:
@@ -1097,11 +1115,12 @@ class CalendarTourService:
             post_context = self._verify_installed(
                 session, run_id, branch_id, successor,
                 _fingerprints=post_fingerprints, _save_values=save_values,
-                _increment=increment,
+                _increment=increment, _saved_sources=saved_sources,
             )
             if include_inspection:
                 if post_context is None:
-                    post_context = self._context(session, run_id, branch_id, _fingerprints=post_fingerprints, _save_values=save_values)
+                    post_context = self._context(session, run_id, branch_id, _fingerprints=post_fingerprints, _save_values=save_values,
+                                                 _saved_sources=saved_sources)
                 # Returning exits the transaction context first: a failed
                 # projection/commit cannot deliver a successful inspection.
                 # The receipt stored above remains the original small result.
@@ -1146,13 +1165,15 @@ class CalendarTourService:
         return result, successor
 
     def _verify_installed(self, session, run_id, branch_id, successor, *, _fingerprints=None, _save_values=None,
-                          _increment=None):
+                          _increment=None, _saved_sources=None):
         """Independently re-read and authenticate the coupled rows just written.
 
         Returns the post-write context, or None for legacy Tour schemas that
         never had this pre-commit replay. Rejects before the caller commits.
         ``_increment`` is Execute's own authenticated pre-write snapshot of an
         ordinary native next-slot; an unproven increment uses the full path.
+        ``_saved_sources`` is Execute's own carrier of its pre-write Saved HEAD
+        decode; it is reused only for the identical re-authenticated HEAD.
         """
         if successor.schema_version not in {
             "calendar_tour_authority.v3",
@@ -1173,7 +1194,8 @@ class CalendarTourService:
                 return post_context
         # Reject any coupled-write discrepancy before this transaction
         # commits, not on the next inspection or eventual manual Save.
-        post_context = self._context(session, run_id, branch_id, _fingerprints=_fingerprints, _save_values=_save_values)
+        post_context = self._context(session, run_id, branch_id, _fingerprints=_fingerprints, _save_values=_save_values,
+                                     _saved_sources=_saved_sources)
         _fault_injection_point("after_native_replay")
         return post_context
 

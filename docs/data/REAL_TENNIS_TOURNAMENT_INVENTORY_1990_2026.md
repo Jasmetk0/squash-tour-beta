@@ -2934,7 +2934,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `santiago` | [Santiago](REAL_TENNIS_TOURNAMENT_REGISTER.md#santiago-2026) | Santiago | ATP 250 | 2026-02-23 – 2026-03-01 | HOTOVO |
 | `indian_wells` | [Indian Wells](REAL_TENNIS_TOURNAMENT_REGISTER.md#indian-wells-2026) | Indian Wells | Masters 1000 | 2026-03-04 – 2026-03-15 | HOTOVO |
 | `miami` | [Miami](REAL_TENNIS_TOURNAMENT_REGISTER.md#miami-2026) | Miami | Masters 1000 | 2026-03-18 – 2026-03-29 | HOTOVO |
-| `bucharest` | Bucharest | Bucharest | ATP 250 | 2026-03-30 – 2026-04-05 | NEZAHÁJENO |
+| `bucharest` | [Bucharest](REAL_TENNIS_TOURNAMENT_REGISTER.md#bucharest-2026) | Bucharest | ATP 250 | 2026-03-30 – 2026-04-05 | HOTOVO |
 | `houston` | Houston | Houston | ATP 250 | 2026-03-30 – 2026-04-05 | NEZAHÁJENO |
 | `marrakech` | Marrakech | Marrakech | ATP 250 | 2026-03-30 – 2026-04-05 | NEZAHÁJENO |
 | `monte_carlo` | Monte-Carlo | Monte-Carlo | Masters 1000 | 2026-04-05 – 2026-04-12 | NEZAHÁJENO |
@@ -3100,3 +3100,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-29:** Indian Wells 2026 nominálně dokončen; mužská Q 2.–3.3., původní Main/Q finanční tabulky vizuálně, R64 30 dle dobového rulebooku oproti 25 v losu, registr a inventura synchronizovány.
 
 **Aktualizace pokrytí 2026-11-29:** Miami 2026 nominálně dokončen; R16 24.3. proti chybě LTA, R64 30 proti25 v originálním losu, Main finance vizuálně a Q sekundární shoda, registr a inventura synchronizovány.
+
+**Aktualizace pokrytí 2026-11-29:** Bucharest 2026 nominálně dokončen; původní Q29.–30.3./Main30.3.–5.4. zachovány proti dešťovým odkladům, pořadatelem potvrzená NG kvóta a obě originální finanční tabulky, registr a inventura synchronizovány.

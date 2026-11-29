@@ -213,13 +213,14 @@ class LongReader:
     """Reads one real historical Saved revision through the history API while
     the next Save commits. Started right before the Save request."""
 
-    def __init__(self, server, revision_id: str):
-        self.server, self.revision_id = server, revision_id
+    def __init__(self, server, revision_id: str, delay: float = 0.0):
+        self.server, self.revision_id, self.delay = server, revision_id, delay
         self.result: dict = {}
         self.thread = threading.Thread(target=self._run, name="long-reader", daemon=True)
 
     def _run(self):
         from tests.api.test_saved_revision_history_api import _request
+        time.sleep(self.delay)
         url = (self.server.base_url + f"/run-containers/run/branches/branch/saved-revisions/{self.revision_id}")
         t0 = time.perf_counter()
         code, body = _request("GET", url)
@@ -244,9 +245,8 @@ def run_stages(server, ns, stages, out: Path, db: Path, args) -> list[dict]:
     def saved(step):
         if args.reader:
             revision = args.reader
-            reader = LongReader(server, revision)
-            reader.start()
-            time.sleep(args.reader_delay)
+            # Starts its own read args.reader_delay seconds after the Save is sent.
+            reader = LongReader(server, revision, args.reader_delay)
         from tests.api.test_calendar_tour_flow import tour_url
         from tests.api.test_saved_revision_history_api import _request
         view = inspect(server)
@@ -254,6 +254,8 @@ def run_stages(server, ns, stages, out: Path, db: Path, args) -> list[dict]:
         body = {"expected_draft_version": view["draft_version"],
                 "expected_calendar_tour_fingerprint": view["tour_fingerprint"]}
         t0 = time.perf_counter()
+        if args.reader:
+            reader.start()
         try:
             code, receipt = _request("POST", tour_url(server) + "/save", body)
         except TimeoutError:

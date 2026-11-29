@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 102 HOTOVO, 18 ROZPRACOVÁNO, 2433 NEZAHÁJENO; zbývá 2451 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 103 HOTOVO, 18 ROZPRACOVÁNO, 2432 NEZAHÁJENO; zbývá 2450 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -74,6 +74,8 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 
 **Aktualizace pokrytí 2026-11-29:** Almaty 2025 dokončeno; oba finanční rozpisy primární vizuálně, konečný plán Q bez překrytí Main. Změna atomicky s registrem.
 
+**Aktualizace pokrytí 2026-11-29:** Brussels 2025 dokončeno; původní acceptance a denní plán vizuálně, Q finance sekundární shoda P*. Změna atomicky s registrem.
+
 ## Historické pokrytí po sezonách (bez budoucích edic)
 
 | Rok | ATP | GS | K rešerši | Hotovo | Rozprac. | Nezahájeno | Zbývá | Nekonáno |
@@ -113,9 +115,9 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
 | 2023 | 62 | 4 | 66 | 0 | 0 | 66 | 66 | 0 |
 | 2024 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
-| 2025 | 57 | 4 | 61 | 40 | 12 | 9 | 21 | 0 |
+| 2025 | 57 | 4 | 61 | 41 | 12 | 8 | 20 | 0 |
 | 2026 | 55 | 4 | 59 | 0 | 0 | 59 | 59 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **102** | **18** | **2433** | **2451** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **103** | **18** | **2432** | **2450** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2878,7 +2880,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `beijing` | [Beijing](REAL_TENNIS_TOURNAMENT_REGISTER.md#beijing-2025) | Beijing | ATP 500 | 2025-09-25 – 2025-10-01 | HOTOVO |
 | `shanghai` | [Shanghai](REAL_TENNIS_TOURNAMENT_REGISTER.md#shanghai-2025) | Shanghai | Masters 1000 | 2025-10-01 – 2025-10-12 | HOTOVO |
 | `almaty` | [Almaty](REAL_TENNIS_TOURNAMENT_REGISTER.md#almaty-2025) | Almaty | ATP 250 | 2025-10-13 – 2025-10-19 | HOTOVO |
-| `brussels` | Brussels | Brussels | ATP 250 | 2025-10-13 – 2025-10-19 | NEZAHÁJENO |
+| `brussels` | [Brussels](REAL_TENNIS_TOURNAMENT_REGISTER.md#brussels-2025) | Brussels | ATP 250 | 2025-10-13 – 2025-10-19 | HOTOVO |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2025-10-13 – 2025-10-19 | NEZAHÁJENO |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2025-10-20 – 2025-10-26 | NEZAHÁJENO |
 | `vienna` | Erste Bank Open [alias] | — | ATP 500 | 2025-10-20 – 2025-10-26 | NEZAHÁJENO |

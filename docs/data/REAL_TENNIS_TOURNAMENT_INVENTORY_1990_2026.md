@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 150 HOTOVO, 9 ROZPRACOVÁNO, 2394 NEZAHÁJENO; zbývá 2403 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 151 HOTOVO, 9 ROZPRACOVÁNO, 2393 NEZAHÁJENO; zbývá 2402 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -134,8 +134,8 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2023 | 62 | 4 | 66 | 0 | 0 | 66 | 66 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
-| 2026 | 55 | 4 | 59 | 25 | 5 | 29 | 34 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **150** | **9** | **2394** | **2403** | **25** |
+| 2026 | 55 | 4 | 59 | 26 | 5 | 28 | 33 | 0 |
+| **Celkem** | **2406** | **147** | **2553** | **151** | **9** | **2393** | **2402** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2946,7 +2946,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `hamburg` | [Hamburg](REAL_TENNIS_TOURNAMENT_REGISTER.md#hamburg-2026) | Hamburg | ATP 500 | 2026-05-17 – 2026-05-23 | HOTOVO |
 | `s_hertogenbosch` | ['s-Hertogenbosch](REAL_TENNIS_TOURNAMENT_REGISTER.md#s-hertogenbosch-2026) | ’s-Hertogenbosch | ATP 250 | 2026-06-08 – 2026-06-14 | HOTOVO |
 | `stuttgart` | [Stuttgart](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-2026) | Stuttgart | ATP 250 | 2026-06-08 – 2026-06-14 | HOTOVO |
-| `halle` | Halle | Halle | ATP 500 | 2026-06-15 – 2026-06-21 | NEZAHÁJENO |
+| `halle` | [Halle](REAL_TENNIS_TOURNAMENT_REGISTER.md#halle-2026) | Halle | ATP 500 | 2026-06-15 – 2026-06-21 | HOTOVO |
 | `queens_club` | London | London | ATP 500 | 2026-06-15 – 2026-06-21 | NEZAHÁJENO |
 | `mallorca` | Mallorca | Mallorca | ATP 250 | 2026-06-21 – 2026-06-27 | NEZAHÁJENO |
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2026-06-22 – 2026-06-27 | NEZAHÁJENO |
@@ -3126,3 +3126,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-29:** 's-Hertogenbosch 2026 nominálně dokončeno; Main/Q originály a finance vizuálně, počáteční kvóty a program doloženy, NG dvouturnajová norma a rozpor předběžných WC zaznamenány. Registr a inventura synchronizovány.
 
 **Aktualizace pokrytí 2026-11-29:** Stuttgart 2026 nominálně dokončen; Main a Day1 vizuálně, Q finance sekundární shoda, NG Engel doložen přímo pořadatelem, chybná kvalifikační data z roku2025 odmítnuta. Registr a inventura synchronizovány.
+
+**Aktualizace pokrytí 2026-11-29:** Halle 2026 nominálně dokončeno; předstartovní/konečný Main a dvě OOP vizuálně, Q finance sekundární shoda, staré Q body/odměny odmítnuty, venue heristo-arena ověřeno. Registr a inventura synchronizovány.

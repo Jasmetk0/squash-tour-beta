@@ -271,7 +271,32 @@ sequence as the A/B trials, so its logical state can be compared with them.
   complete reachable lineage while the Save holds ~8 GiB. That is a memory
   finding outside physical persistence. It is recorded here because the 120 s
   Save acceptance cannot be shown with such a reader on a 15 GiB host, let alone
-  the 8 GB reference PC. HELD_READER_RESULT
+  the 8 GB reference PC.
+- **Long reader holding a historical revision across the commits** (separate
+  process, A and B). One SQLite read transaction read the actual bytes of
+  revision 50: its envelope and all 7,399 reachable Saved v2 nodes,
+  52.4 M characters (111.1 M logical). It held that snapshot for 311–315 s
+  across slot 1 and its Save, then released it. The mechanism:
+
+  | | A | B |
+  |---|---:|---:|
+  | slot command frames / backfilled in its COMMIT | 103,857 / **0** | 54,142 / **0** |
+  | Save frames / backfilled | 1,989 / **0** (appended, no WAL reset) | 1,989 / **0** |
+  | WAL frames held when the reader ends | 105,846 | 56,131 |
+  | WAL file | 436 MB | 231 MB |
+  | deferred PASSIVE checkpoint after release (separate instrumented call) | 105,846 frames, 0.82 s | 56,131 frames, 0.53 s |
+
+  Throughout the reader's lifetime, the reader keeps every later commit in the
+  WAL. No checkpoint can backfill past its snapshot, and the next writer cannot
+  restart the WAL, so all commits made in that time add up. Writers are not
+  blocked: lock wait stayed 0.00 s, and the Save took 87.3 / 92.5 s with the
+  same frames. The copy work moves out of the commands to whoever checkpoints
+  after the reader ends. For the command, `write_bytes` was 221 vs 426 MB.
+  The logical state equals the A/B trials of the same arm. This explains how a
+  WAL can exceed one rewrite, for example several slot commands during one long
+  Viewer/Task Center read. The change halves each such retained commit. The
+  harness itself has no concurrent reader: every read transaction it made was
+  request-scoped and none spanned a commit.
 
 ## Is physical persistence the next priority?
 
@@ -281,8 +306,8 @@ commands, after this change the physical cost is ≈ the row being rewritten, on
 would need a different live storage layout for the sporting checkpoint, which is a
 live-schema change and outside this task. CPU optimization of verification under
 the writer lock should continue first: #1945 hand-off 2–4, and the 76 s no-op
-retry above. The OOM in the first reader attempt (see above) is a memory, not a
-physical persistence, problem.
+retry above. The OOM of the concurrent production history read during a Save
+(above) is a memory problem, not a physical persistence problem, and needs its own task.
 
 ## Reproduction commands
 
@@ -293,18 +318,40 @@ physical persistence, problem.
 export PYTHONPATH=src:.:tests/api BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 \
   BETA_ENGINE_MATCH_WORKERS=0 PYTHONHASHSEED=0 REPRO_HARNESS=<harness 51dbde8>/scripts
 P=<this PR checkout>/scripts/profile_w16_sqlite_wal.py
-# attribution (slow): page owners for every committed frame
-PROBE_FRAMES=1 PROBE_DBSTAT=1 python $P run --input after-W15.sqlite \
+# baseline profile (explore-1 without, explore-2 with page attribution; slow)
+PROBE_FRAMES=1 python $P run --input after-W15.sqlite \
   --sha 3f443dd390dab3a97891f04929cbca2e402efdf444f0e5a66cd4d7584593a304 \
-  --stages plan,draw1 --keep-each-save --out runs/explore-1
-python $P run --input runs/explore-1/after-02-*.sqlite --sha <its sha> \
+  --stages plan,draw1 --keep-each-save --id-seed w16-phys --out runs/explore-1
+PROBE_FRAMES=1 PROBE_DBSTAT=1 PROBE_FRAME_HASH=1 python $P run \
+  --input runs/explore-1/after-02-*.sqlite --sha <its sha> \
   --stages drawrest,slots,confirm,transition --keep-each-save --id-seed w16-phys-rest --out runs/explore-2
 python $P report runs/explore-2
-# timing trials, one process each, order A B B A A B, from the post-Draw-2 backup
+# timing trials, one process each, order A B B A A B, from the post-Draw-2 backup (pre-slot1)
 python $P run --input runs/explore-2/after-01-*.sqlite --sha <its sha> --stages slots \
-  --max-slots 1 --retry-saves --keep --id-seed ab-fixed --out ab/01-A     # from the arm-A tree
+  --max-slots 1 --retry-saves --keep --id-seed ab-fixed --out ab/01-A     # cwd: the arm-A tree
 python $P compare ab
+# transition pair from the backup after both confirms (after-06)
+python $P run --input pre-transition.sqlite --sha <sha> --stages transition --retry-saves --keep \
+  --id-seed ab-fixed-tr --out tr/01-A
+# restart of a kept post-Save state
+python $P restart --input ab/03-B/post.sqlite --sha <sha> --expect-inspection <final_inspection_sha256> --out restart-03-B
+# rollback after a flushed write (diagnostic hook in the driver process only)
+python $P run --input pre-slot1.sqlite --sha <sha> --stages slots --max-slots 1 --retry-saves \
+  --id-seed ab-fixed --fail-first-execute --out rollback-B
+# termination right after the Save COMMIT, then recovery from SQLite/WAL (exit code 86 expected)
+PROBE_EXIT_AFTER_COMMIT=/calendar-tour/save python $P run --input after-plan-save.sqlite --sha <sha> \
+  --stages draw1 --id-seed crash-draw --out crash-draw-B
+python $P restart --input crash-draw-B/work.sqlite --sha <sha of work.sqlite> \
+  --expect-inspection <inspection of the uninterrupted ref-draw-B run> --out recover-draw-B
+# one SQLite read transaction over revision 50 held across slot 1 and its Save
+python $P run --input pre-slot1.sqlite --sha <sha> --stages slots --max-slots 1 --retry-saves \
+  --id-seed ab-fixed --hold-reader saved-revision-6fb67f71564249b082f2f72c96672963 --out held-reader-B
 ```
+
+The timing, restart, rollback and termination trials ran an earlier copy of the
+same probe and driver, with identical measured code. The repository version adds
+Windows portability, `report`/`compare` and `--hold-reader`. The held-reader and
+WAL-only termination trials ran the repository version.
 
 Windows x64 (PowerShell, same locked dependencies; not run in this task):
 

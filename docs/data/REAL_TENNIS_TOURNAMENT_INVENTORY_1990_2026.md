@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 133 HOTOVO, 9 ROZPRACOVÁNO, 2411 NEZAHÁJENO; zbývá 2420 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 134 HOTOVO, 9 ROZPRACOVÁNO, 2410 NEZAHÁJENO; zbývá 2419 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -2930,7 +2930,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `doha` | [Doha](REAL_TENNIS_TOURNAMENT_REGISTER.md#doha-2026) | Doha | ATP 500 | [2026-02-16 – 2026-02-21](https://www.atptour.com/en/scores/results-archive?year=2026) | HOTOVO |
 | `rio` | [Rio de Janeiro](REAL_TENNIS_TOURNAMENT_REGISTER.md#rio-de-janeiro-2026) | Rio de Janeiro | ATP 500 | 2026-02-16 – 2026-02-22 | HOTOVO |
 | `acapulco` | [Acapulco](REAL_TENNIS_TOURNAMENT_REGISTER.md#acapulco-2026) | Acapulco | ATP 500 | 2026-02-23 – 2026-02-28 | HOTOVO |
-| `dubai` | Dubai | Dubai | ATP 500 | [2026-02-23 – 2026-02-28](https://www.atptour.com/en/scores/results-archive?year=2026) | NEZAHÁJENO |
+| `dubai` | [Dubai](REAL_TENNIS_TOURNAMENT_REGISTER.md#dubai-2026) | Dubai | ATP 500 | [2026-02-23 – 2026-02-28](https://www.atptour.com/en/scores/results-archive?year=2026) | HOTOVO |
 | `santiago` | Santiago | Santiago | ATP 250 | 2026-02-23 – 2026-03-01 | NEZAHÁJENO |
 | `indian_wells` | Indian Wells | Indian Wells | Masters 1000 | 2026-03-04 – 2026-03-15 | NEZAHÁJENO |
 | `miami` | Miami | Miami | Masters 1000 | 2026-03-18 – 2026-03-29 | NEZAHÁJENO |
@@ -3092,3 +3092,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-29:** Rio de Janeiro 2026 nominálně dokončen; kvóty pořadatele, oba finanční rozpisy, plán SF a dešťový přesun, registr a inventura synchronizovány.
 
 **Aktualizace pokrytí 2026-11-29:** Acapulco 2026 nominálně dokončen; sobotní F, R32 7+9, původní ATP finanční tabulky a vstupní kvóty doloženy; registr a inventura synchronizovány.
+
+**Aktualizace pokrytí 2026-11-29:** Dubai 2026 nominálně dokončen; R32 4+12, středeční R16, oba finanční rozpisy vizuálně, finálový W/O oddělen od plánu; registr a inventura synchronizovány.

@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 229 HOTOVO, 18 ROZPRACOVÁNO, 2306 NEZAHÁJENO; zbývá 2324 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 230 HOTOVO, 18 ROZPRACOVÁNO, 2305 NEZAHÁJENO; zbývá 2323 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -131,7 +131,7 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2020 | 29 | 3 | 32 | 0 | 0 | 32 | 32 | 13 |
 | 2021 | 58 | 4 | 62 | 0 | 0 | 62 | 62 | 7 |
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
-| 2023 | 62 | 4 | 66 | 55 | 4 | 7 | 11 | 0 |
+| 2023 | 62 | 4 | 66 | 56 | 4 | 6 | 10 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
 | 2026 | 55 | 4 | 59 | 49 | 10 | 0 | 10 | 0 |
@@ -2759,7 +2759,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `brussels` | European Open | Antwerp | ATP 250 | 2023-10-16 – 2023-10-22 | HOTOVO |
 | `stockholm` | BNP Paribas Nordic Open | Stockholm | ATP 250 | 2023-10-16 – 2023-10-22 | HOTOVO |
 | `tokyo` | Japan Open | Tokyo | ATP 500 | 2023-10-16 – 2023-10-22 | HOTOVO |
-| `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2023-10-23 – 2023-10-29 | NEZAHÁJENO |
+| `basel` | Basel 2023 | Basel | ATP 500 | 2023-10-23 – 2023-10-29 | HOTOVO |
 | `vienna` | Erste Bank Open [alias] | — | ATP 500 | 2023-10-23 – 2023-10-29 | NEZAHÁJENO |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2023-10-30 – 2023-11-05 | NEZAHÁJENO |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2023-11-05 – 2023-11-11 | NEZAHÁJENO |
@@ -3292,3 +3292,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-30:** Stockholm 2023 nominálně dokončen; předstartovní Main vizuálně, konečný Main a oba kalendáře primárně textově, Q finance sekundární shoda P*. Svaz potvrdil obě Q WC z místní předkvalifikace; Machac LL zděděný BYE a změna session odděleny. Registry synchronizovány.
 
 **Aktualizace pokrytí 2026-11-30:** Tokyo 2023 nominálně dokončeno; dvě Main a dvě Q originální verze, pět OOP a JTA kalendář vizuálně, obě finanční tabulky primární, Top30 vstup a dobové kvóty doloženy. Registry synchronizovány.
+
+**Aktualizace pokrytí 2026-11-30:** Basel 2023 nominálně dokončen; původní Main acceptance, oba Main a konečný Q vizuálně, obě finanční tabulky primární, původní kvóta23+4+4+1 a Q13+3 doloženy. Registry synchronizovány.

@@ -145,7 +145,7 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
 | 2026 | 55 | 4 | 59 | 49 | 10 | 0 | 10 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **254** | **20** | **2279** | **2299** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **255** | **20** | **2278** | **2298** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 

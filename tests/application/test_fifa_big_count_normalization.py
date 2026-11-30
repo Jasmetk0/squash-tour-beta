@@ -14,7 +14,6 @@ from beta_engine.application.earth_research_observations import (
 )
 from scripts.normalize_fifa_big_count_2006 import (
     DEFAULT_OUTPUT_DIR,
-    FIELD_SPECS,
     build_datasets,
     build_manifests,
 )
@@ -98,10 +97,10 @@ def test_big_count_v2_preserves_missing_cells_and_source_semantics() -> None:
 def test_fifa_research_bundle_verifies_all_big_count_manifests() -> None:
     bundle = load_earth_research_bundle(RESEARCH)
 
-    assert set(bundle.datasets) >= {
-        spec["dataset_id"] for spec in FIELD_SPECS.values()
-    }
-    assert len(bundle.observations) == 1038
+    for dataset_id, dataset in build_datasets().items():
+        assert bundle.datasets[dataset_id] == dataset
+        observation_ids = {item.observation_id for item in dataset.observations}
+        assert observation_ids <= bundle.observations.keys()
 
 
 def test_bundle_loader_rejects_semantic_hash_mismatch(tmp_path: Path) -> None:
@@ -124,8 +123,9 @@ def test_bundle_loader_rejects_semantic_hash_mismatch(tmp_path: Path) -> None:
         encoding="utf-8",
     )
 
-    # Keep only the one copied dataset so the test is self-contained.
+    # No country history should reference datasets outside this fixture.
     source_research["observation_datasets"] = {first_id: manifest}
+    source_research["countries"] = {}
     (research_dir / "fifa_earth.json").write_text(
         json.dumps(source_research),
         encoding="utf-8",

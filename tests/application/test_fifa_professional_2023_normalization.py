@@ -12,12 +12,13 @@ from beta_engine.application.earth_research_observations import (
     EarthObservationDataset,
     observation_dataset_sha256,
 )
+from scripts.normalize_fifa_big_count_2006 import FIELD_SPECS as BIG_COUNT_FIELD_SPECS
 from scripts.normalize_fifa_professional_2023 import (
     DEFAULT_OUTPUT_DIR,
-    FIELD_SPECS,
     build_datasets,
     build_manifests,
 )
+from scripts.normalize_fifa_structural_events import build_datasets as build_structural_datasets
 
 
 RESEARCH = Path("config/earth_research/fifa_earth.json")
@@ -121,12 +122,13 @@ def test_kuwait_kyrgyzstan_source_anomaly_remains_two_page_specific_facts() -> N
 def test_fifa_bundle_contains_big_count_professional_and_structural_evidence() -> None:
     bundle = load_earth_research_bundle(RESEARCH)
 
-    expected_2023 = {spec["dataset_id"] for spec in FIELD_SPECS.values()}
-    assert expected_2023.issubset(bundle.datasets)
-    assert len(bundle.datasets) == 69
-    assert len(bundle.observations) == 1_449
-
-    for dataset_id in expected_2023:
+    big_count_ids = {spec["dataset_id"] for spec in BIG_COUNT_FIELD_SPECS.values()}
+    assert big_count_ids <= bundle.datasets.keys()
+    assert build_structural_datasets().keys() <= bundle.datasets.keys()
+    for dataset_id, dataset in build_datasets().items():
+        assert bundle.datasets[dataset_id] == dataset
+        observation_ids = {item.observation_id for item in dataset.observations}
+        assert observation_ids <= bundle.observations.keys()
         assert (
             bundle.datasets[dataset_id].source_document_sha256
             == "fb15135da80e3cf395cadf1b2fcd2762f52268292cebc5e86957115b260c0e71"

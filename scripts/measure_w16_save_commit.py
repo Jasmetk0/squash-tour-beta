@@ -6,6 +6,7 @@ writes commits.json and a summary next to the repro's result.json: time to
 response (client), time to the Save transaction's commit (server), service
 CPU, request peak RSS. ``REPRO_SCRIPT`` = the #1945 reproduction script.
 Diagnostic only; never part of pytest or CI; timings are never a pass criterion.
+Use a fresh output directory inside the working directory.
 See docs/NATIVE_DRAW_SAVE_W16_PROOF_REUSE_V1.md.
 """
 from __future__ import annotations
@@ -60,11 +61,28 @@ def summarize(out: Path) -> dict:
     return summary
 
 
+def _output_directory(value: str) -> Path:
+    workspace = Path.cwd().resolve()
+    candidate = workspace / value
+    if candidate.is_symlink():
+        raise SystemExit(f"refusing to overwrite {candidate}")
+    path = candidate.resolve()
+    if path == workspace or not path.is_relative_to(workspace):
+        raise SystemExit("--out must be a fresh directory inside the working directory")
+    if path.exists():
+        raise SystemExit(f"refusing to overwrite {path}")
+    return path
+
+
 def main():
     args = sys.argv[1:]
-    out = Path(args[args.index("--out") + 1])
-    if out.exists() or out.is_symlink():
-        raise SystemExit(f"refusing to overwrite {out}")
+    if args.count("--out") != 1 or any(arg.startswith("--out=") for arg in args):
+        raise SystemExit("supply one --out directory")
+    output_index = args.index("--out") + 1
+    if output_index == len(args):
+        raise SystemExit("supply a path after --out")
+    out = _output_directory(args[output_index])
+    args[output_index] = str(out)
     install()
     sys.argv = [str(REPRO), *args]
     try:

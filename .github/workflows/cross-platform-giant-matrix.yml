@@ -166,7 +166,7 @@ jobs:
           $pool = '6e3dca6c214ca16ccbcb20812576398cf3171a86' # #1944 includes #1909
           # Source/test-only commits from #1938, #1945, #1946, #1949, #1950.
           # secure_delete=FAST is experimental on synthetic diagnostic DBs only; no merge.
-          $today = @('17c744d6cb3ec4ec9097c9813f42f935d2b927fa','807ef660a9688b4885aad2380bfe286f3210ca73','89ab1958ba4081937613fbeae64195bbeb70b81f','e1ded04b06b86e19e17becbe48910210bc4d9eea','61e2a590d4fe51c9423f5cb762407d69a0f861d4','44edd01de767c62029aa0379635707b99ab927a4','e486e85a737c3c308df86133b98797cedd37ffbd','106d53e65b2fd755d52e62b9b47bfe592db043d5')
+          $today = @('17c744d6cb3ec4ec9097c9813f42f935d2b927fa','807ef660a9688b4885aad2380bfe286f3210ca73','89ab1958ba4081937613fbeae64195bbeb70b81f','e1ded04b06b86e19e17becbe48910210bc4d9eea','649e858a9d6bdcedd2d802990a9982697fd150ac','a2cfc1aeec078f0fbb581734f17d3a16aec23803','61e2a590d4fe51c9423f5cb762407d69a0f861d4','44edd01de767c62029aa0379635707b99ab927a4','e486e85a737c3c308df86133b98797cedd37ffbd','106d53e65b2fd755d52e62b9b47bfe592db043d5')
           foreach ($pin in ($follow + $old + $core + @($pool) + $today | Select-Object -Unique)) {
             git fetch --no-tags origin $pin
           }

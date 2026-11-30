@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 265 HOTOVO, 20 ROZPRACOVÁNO, 2268 NEZAHÁJENO; zbývá 2288 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 266 HOTOVO, 20 ROZPRACOVÁNO, 2267 NEZAHÁJENO; zbývá 2287 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -2704,7 +2704,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `hangzhou` | Hangzhou Open [alias] | — | ATP 250 | — | NEKONÁNO |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | — | NEKONÁNO |
 | `grand_slam_australian_open` | [Australian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#australian-open-2022) | Melbourne | Grand Slam | — | HOTOVO |
-| `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | NEZAHÁJENO |
+| `grand_slam_roland_garros` | [Roland Garros](REAL_TENNIS_TOURNAMENT_REGISTER.md#roland-garros-2022) | Paris | Grand Slam | — | HOTOVO |
 | `grand_slam_us_open` | US Open | New York | Grand Slam | — | NEZAHÁJENO |
 | `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | — | NEZAHÁJENO |
 
@@ -3368,3 +3368,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-30:** Geneva 2022 nominálně dokončena; předstartovní a konečný pořadatelský Main vizuálně, RTS dobový plán, dobová vstupní listina a rulebook. Q finance2870/1565 EUR sekundární shoda P*, chybné staré tabulky odmítnuty. Main28/Q16, 39 uzlů, Q2/Main a skutečný úterní R32/R16 překryv odděleny od plánu. Registry synchronizovány.
 
 **Aktualizace pokrytí 2026-11-30:** Lyon 2022 nominálně dokončen; ATP Q a Day1 vizuálně, oba finanční rozpisy primární, dobový úplný Main/Q přepis a předturnajový program. Main28/Q16, 39 uzlů, Q2/Main překryv, plánované středeční R16 odlišeno od skutečného průběhu. Registry synchronizovány.
+
+**Aktualizace pokrytí 2026-11-30:** Roland Garros 2022 nominálně dokončen; obě předstartovní Main strany a původní plán FFT3.3. vizuálně, konečný Q a mužská Q acceptance textově. Main128/Q128, 239 uzlů, nový desetibodový rozhodující TB, Q25/16/8/0 a nominální Main/Q18544800 EUR (Q finance P*). Registry synchronizovány.

@@ -1,6 +1,6 @@
 # Historický registr tenisových turnajů — mužská dvouhra
 
-**Stav k 2026-11-30: 203 ročníků: nově dokončeno Acapulco 2023; nově dokončeno Rio de Janeiro 2023; nově dokončeno Marseille 2023; nově dokončeno Doha 2023; nově dokončeno Rotterdam 2023; nově dokončeno Delray Beach 2023; nově dokončeno Buenos Aires 2023; nově dokončeno Montpellier 2023; nově dokončeno Dallas 2023; nově dokončeno Córdoba 2023; nově dokončeno Australian Open 2023; nově dokončeno Auckland 2023; nově dokončeno Adelaide 2 2023; nově dokončeno Pune 2023; nově dokončeno Adelaide 1 2023; nově rozpracováno ATP Finals 2026; nově dokončeno Stockholm 2026; nově dokončeno Paris 2026; nově dokončeno Vienna 2026; nově dokončeno Basel 2026; nově rozpracováno Lyon 2026; nově dokončeno Brussels 2026; nově dokončeno Almaty 2026; nově dokončeno Shanghai 2026; nově dokončeno Tokyo 2026; nově dokončeno Beijing 2026; nově dokončeno Hangzhou 2026; nově dokončeno Chengdu 2026; nově dokončeno US Open 2026; nově rozpracováno Winston-Salem 2026; nově dokončeno Cincinnati 2026; nově rozpracováno Montreal 2026; nově rozpracováno Washington 2026; nově dokončeno Los Cabos 2026; nově dokončeno Kitzbühel 2026; nově dokončeno Estoril 2026; nově dokončeno Umag 2026; nově dokončeno Gstaad 2026; nově dokončeno Båstad 2026; nově dokončeno Wimbledon 2026; nově dokončeno Eastbourne 2026; nově dokončeno Mallorca 2026; nově dokončeno Queen's Club 2026; nově dokončeno Halle 2026; nově dokončeno Stuttgart 2026; nově dokončeno 's-Hertogenbosch 2026; nově dokončeno Roland Garros 2026; nově dokončeno Hamburg 2026; nově dokončeno Geneva 2026; nově dokončeno Rome 2026; nově dokončeno Madrid 2026; nově dokončeno Munich 2026; audit uzavřel E Barcelona 2026; nově dokončeno Monte-Carlo 2026; nově dokončeno Marrakech 2026; nově dokončeno Houston 2026; nově dokončeno Bucharest 2026; nově dokončeno Miami 2026; nově dokončeno Indian Wells 2026; nově dokončeno Santiago 2026; nově dokončeno Dubai 2026; nově dokončeno Acapulco 2026; nově dokončeno Rio de Janeiro 2026; nově dokončeno Doha 2026; nově dokončeno Delray Beach 2026; nově dokončeno Rotterdam 2026; nově dokončeno Dallas 2026; nově dokončeno Buenos Aires 2026; nově rozpracováno Montpellier 2026; nově Australian Open 2026 dokončen v nominálním rozsahu; nově rozpracováno Auckland 2026; nově rozpracováno Adelaide 2026; nově rozpracováno Hong Kong 2026; nově rozpracováno Brisbane 2026; audit uzavřel P u Auckland 2024/2025, Santiago 2024, Buenos Aires 2025, Paris a Miami 2025 a E u Marseille 2024 a Hamburg 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Shanghai 2024 P a Montpellier 2025 E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
+**Stav k 2026-11-30: 204 ročníků: nově dokončeno Dubai 2023; nově dokončeno Acapulco 2023; nově dokončeno Rio de Janeiro 2023; nově dokončeno Marseille 2023; nově dokončeno Doha 2023; nově dokončeno Rotterdam 2023; nově dokončeno Delray Beach 2023; nově dokončeno Buenos Aires 2023; nově dokončeno Montpellier 2023; nově dokončeno Dallas 2023; nově dokončeno Córdoba 2023; nově dokončeno Australian Open 2023; nově dokončeno Auckland 2023; nově dokončeno Adelaide 2 2023; nově dokončeno Pune 2023; nově dokončeno Adelaide 1 2023; nově rozpracováno ATP Finals 2026; nově dokončeno Stockholm 2026; nově dokončeno Paris 2026; nově dokončeno Vienna 2026; nově dokončeno Basel 2026; nově rozpracováno Lyon 2026; nově dokončeno Brussels 2026; nově dokončeno Almaty 2026; nově dokončeno Shanghai 2026; nově dokončeno Tokyo 2026; nově dokončeno Beijing 2026; nově dokončeno Hangzhou 2026; nově dokončeno Chengdu 2026; nově dokončeno US Open 2026; nově rozpracováno Winston-Salem 2026; nově dokončeno Cincinnati 2026; nově rozpracováno Montreal 2026; nově rozpracováno Washington 2026; nově dokončeno Los Cabos 2026; nově dokončeno Kitzbühel 2026; nově dokončeno Estoril 2026; nově dokončeno Umag 2026; nově dokončeno Gstaad 2026; nově dokončeno Båstad 2026; nově dokončeno Wimbledon 2026; nově dokončeno Eastbourne 2026; nově dokončeno Mallorca 2026; nově dokončeno Queen's Club 2026; nově dokončeno Halle 2026; nově dokončeno Stuttgart 2026; nově dokončeno 's-Hertogenbosch 2026; nově dokončeno Roland Garros 2026; nově dokončeno Hamburg 2026; nově dokončeno Geneva 2026; nově dokončeno Rome 2026; nově dokončeno Madrid 2026; nově dokončeno Munich 2026; audit uzavřel E Barcelona 2026; nově dokončeno Monte-Carlo 2026; nově dokončeno Marrakech 2026; nově dokončeno Houston 2026; nově dokončeno Bucharest 2026; nově dokončeno Miami 2026; nově dokončeno Indian Wells 2026; nově dokončeno Santiago 2026; nově dokončeno Dubai 2026; nově dokončeno Acapulco 2026; nově dokončeno Rio de Janeiro 2026; nově dokončeno Doha 2026; nově dokončeno Delray Beach 2026; nově dokončeno Rotterdam 2026; nově dokončeno Dallas 2026; nově dokončeno Buenos Aires 2026; nově rozpracováno Montpellier 2026; nově Australian Open 2026 dokončen v nominálním rozsahu; nově rozpracováno Auckland 2026; nově rozpracováno Adelaide 2026; nově rozpracováno Hong Kong 2026; nově rozpracováno Brisbane 2026; audit uzavřel P u Auckland 2024/2025, Santiago 2024, Buenos Aires 2025, Paris a Miami 2025 a E u Marseille 2024 a Hamburg 2025; dřívější audit uzavřel E u Brisbane, Hong Kong, Delray Beach a Marseille 2025 a B/P u Toronto, P u Los Cabos a Cincinnati 2025; Shanghai 2024 P a Montpellier 2025 E nadále otevřeno; nově Next Gen ATP Finals 2025; nově ATP Finals 2025; nově Metz 2025; nově Athens 2025; nově Paris 2025; nově Vienna 2025; nově Basel 2025; nově Stockholm 2025; nově Brussels 2025; nově Almaty 2025; nově Shanghai 2025; nově Beijing 2025; nově Tokyo 2025; nově Hangzhou 2025; nově Chengdu 2025; nově Winston-Salem 2025; nově rozpracované Cincinnati 2025; nově rozpracované Toronto 2025; nově Washington 2025; nově Kitzbühel 2025; nově Umag 2025; nově rozpracované Los Cabos 2025; nově Gstaad 2025; nově Båstad 2025; nově Eastbourne 2025; nově Mallorca 2025; nově Queen's 2025; nově Halle 2025; nově 's-Hertogenbosch 2025; nově Stuttgart 2025; nově Geneva 2025; nově Hamburg 2025; nově Rome 2025; nově Madrid 2025; nově Munich 2025; nově Barcelona 2025; nově Monte-Carlo 2025; nově Bucharest 2025; nově Houston 2025; nově Marrakech 2025; nově Miami 2025; nově Indian Wells 2025; nově Santiago 2025; nově Dubai 2025; nově Acapulco 2025; nově Rio de Janeiro 2025; nově Doha 2025; nově Marseille 2025; nově Delray Beach 2025; nově Buenos Aires 2025; nově Rotterdam 2025; nově Dallas 2025; nově Montpellier 2025; nově Auckland 2025; nově Adelaide 2025; nově Hong Kong 2025; nově Brisbane 2025; nově rozpracované Adelaide a Wellington 1990; dřívějších 70 ročníků: všechny Grand Slamy 2024 a 2025, Brisbane, Hong Kong, Adelaide, Montpellier, Córdoba, Dallas, Buenos Aires, Rotterdam, Delray Beach, Rio de Janeiro, Doha, Los Cabos, Acapulco, Dubai, Indian Wells, Miami, Marrakech, Estoril, Houston, Monte-Carlo, Barcelona, Munich, Bucharest, Madrid, Rome, Geneva, Lyon, Stuttgart, 's-Hertogenbosch, Halle, Queen's, Mallorca, Eastbourne, Hamburg, Båstad, Gstaad, Newport, Kitzbühel, Umag, Atlanta, Washington, Montreal, Cincinnati, Winston-Salem, Chengdu, Hangzhou, Tokyo, Beijing, Almaty, Antwerp, Stockholm, Basel, Vienna, Paris, Metz, Belgrade, ATP Finals, Next Gen ATP Finals a rozpracované Auckland, Marseille, Santiago a Shanghai 2024.** Tento jediný rozšiřitelný dokument je rešeršní registr reálného tenisu. Není autoritativním runtime balíčkem. Neobsahuje převod na squash, Run, simulační týdny, sloty, vlastní bodování ani změny existujících katalogů. Navazujeme vždy jedním ročníkem; další nepřidávat, dokud není předchozí zkontrolován proti povinnému seznamu a jeho zbývající mezery výslovně zařazeny. Rozsah: mužská profesionální dvouhra včetně kvalifikací; další disciplíny pouze jako kontext souhrnných financí či kalendáře.
 
 ## Rozhodnutí vlastníka — 2026-11-27: plán je referencí
 
@@ -235,7 +235,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 
 `*` H: doložena okna kol; přesné původní počty zápasů jednotlivých dnů u vícedenních kol se nedokládají odhadem. Z: dobové zdroje jsou dohledatelné, některé pouze indexovaným textem; chybějí nezávisle získané PDF bajty/otisky. Obojí je transparentně zaznamenáno. U 2025 E*: datum uzávěrek odvozeno z dobového předpisu, hodina losu Q neověřena, ale Main los doložen; ATP rankingový předpis 2025 byl následně úspěšně zkontrolován i vizuálně na tištěné str. 264. AO 2024 H*: oficiální říjnový program textově dostupný, obrazové vykreslení selhalo; potvrzen dobovým programem pořadatele a předturnajovým přehledem. R*: dobový Grand Slam předpis v textovém zrcadle a ATP oznámení bodů; přímé PDF rulebooků nebylo dostupné.
 
-**Součet registru:** 203 zpracovaných ročníků; 189 hotových v nominálním rozsahu; 14 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
+**Součet registru:** 204 zpracovaných ročníků; 190 hotových v nominálním rozsahu; 14 rozpracovaných; ostatní ročníky zatím nejsou v registru, bez ohledu na stav jiných PR.
 
 ### Fronta dalších ročníků (pracovní pořadí, nikoli převzaté důkazy)
 
@@ -445,6 +445,7 @@ Stavy: **HOTOVO (nominální rozsah)** = všechny povinné oblasti doložené na
 | 201 | Marseille 2023 | HOTOVO (nominální rozsah) |
 | 202 | Rio de Janeiro 2023 | HOTOVO (nominální rozsah) |
 | 203 | Acapulco 2023 | HOTOVO (nominální rozsah) |
+| 204 | Dubai 2023 | HOTOVO (nominální rozsah) |
 | 71 | Audit existujících edic 2024 | PROBÍHÁ (bez dalších soutěží mimo rozsah) |
 
 Po prvním bloku Grand Slamů 2024–2025 zpracovávat ostatní turnaje ATP 2024 a 2025 chronologicky podle dobového kalendáře, následně další ročníky postupně. Startovní inventura: `buuk` commit `29784d51d01d9d747705be8abae30f0c82706c1e`, soubor `config/reference_packages/atp_tour_1990_2026/calendar_dates_v1.json` obsahuje 62 datovaných záznamů roku 2024, prvně Brisbane, Hong Kong, Adelaide, Auckland. Jde o pracovní seznam, ne potvrzený celkový počet historických akcí; ověřovat identitu jednotlivých položek; dle rozhodnutí vlastníka z 28.11. týmové a obdobné soutěže mimo rozsah nedoplňovat. Neoznačovat celý rok hotový pouze podle těchto 62 položek. Záznamy nikdy nevyplňovat pouze z podobného ročníku. Přesný postup u každého ročníku: (1) identita a dobový detail sheet; (2) plán fází a kol; (3) nominální struktura Main/Q a entry; (4) dobový rulebook, body a odměny; (5) porovnání nezávislého dokladu/losu, aritmetické kontroly, záznam rozporů; (6) aktualizace tabulky pokrytí. Při blokujícím neověřeném povinném údaji jej označit, necertifikovat profil a nejdříve řešit jeho doložení. Po opakované a zdokumentované neúspěšné rešerši lze konkrétní mezeru odložit do otevřeného seznamu a pokračovat dalším ročníkem; nedochází k povýšení stavu a položka se znovu kontroluje při získání lepšího zdroje.
@@ -18540,7 +18541,78 @@ Main1502940 + Q68320 =1571260 USD nominální mužské dvouhry. Main sazby shodn
 - H*/E*/R*/Z*: signed acceptance/DS, skutečné entry timestamps, původní úplné OOP a předturnajové denní splity, hodina Q losu, individuální SE/A+ release ledger, předstartovní Q, míče/hashe. Všechny nominální sazby a geometrie primárně vizuálně, kvóty potvrzeny dobovým přepisem a normou. Další Dubai 2023.
 
 
+## Dubai 2023
+
+**Stav: HOTOVO (nominální rozsah, 9/9 s doplňky H*/E*/R*/Z*).** Rešerše 2026-11-30. Oba konečné ATP losy, předstartovní Main a OOP28.2. str.1 vizuálně; ATP Day1 textově.
+
+### 1. Identita a termíny
+
+Dubai Duty Free Tennis Championships, ATP500 ID495, 31. ročník dle ATP a pořadatele, Dubai Duty Free Tennis Stadium (Aviation Club), SAE, outdoor hard DecoTurf 2, Asia/Dubai UTC+4, USD. Supervisoři Roland Herfel/Cedric Mourier. Q25.–26.2., Main27.2.–4.3.2023, pondělí–sobota. Pořadatel potvrzuje Main los25.2.; přesná hodina nedoložena. Q od11:00 dle ATP preview, finále4.3.19:00 dle Day1. Commitment3020535 USD přímo ve všech třech losech; EN jej označuje jako prize money, ITF uvádí prize money2855495 USD a konec5.3.; termín ITF odmítnut proti originálům, souhrnnou dotaci nezaměňovat za singlový součet. WTA termíny mimo rozsah.
+
+### 2. Nominální harmonogram
+
+| Datum UTC+4 | Fáze | Zápasy |
+|---|---|---:|
+| 25.2.2023 | Q1 | 8 |
+| 26.2. | Q2 | 4 |
+| 27.2. | R32 | 7 |
+| 28.2. | R32 | 9 |
+| 1.3. | R16 | 8 |
+| 2.3. | QF | 4 |
+| 3.3. | SF | 2 |
+| 4.3. | F | 1 |
+
+31 Main+12 Q=43 uzlů, osm dnů bez překryvu fází či kol. OOP28.2. vydaný 27.2.23:20 vizuálně potvrzuje devět mužských R32, start14:00 a LL sign-in13:30; ostatní počty rekonstruovány z lokálně datovaných výsledků CanalTenis, nikoli z úplného původního předturnajového OOP. Retirements nemění nominální uzly.
+
+### 3. Vstup a dobová pravidla
+
+| Parametr | Main | Q |
+|---|---:|---:|
+| Hráči / pozice | 32/32 | 16/16 |
+| Nasazení | 8 | 8 |
+| BYE | 0 | 0 |
+| Základní DA | 23 | 13 |
+| SE rezerva | 1 | 0 |
+| WC | 3 + 1 podmíněná A+ | 3 |
+| Q postupy | 4 | 4 |
+| DA po uvolnění rezerv | 25 | 13 |
+| Zápasy | 31 | 12 |
+
+Dobový §7.08 B/E (prosinec2022, revize23.2.2023): 23–25 DA, 3–4 WC (čtvrtá podmíněná regionální A+), 0–1 SE, 4 Q. CanalTenis úplný Main seznam 23+4 WC včetně placeholderu+1 SE+4 Q a Q13+3 přímo potvrzuje nominální rezervy. TennisTeen neúplná Main hlavička 23+3+4+0 dává pouze30, nepřepisovat nominální plán; Q13+3 souhlasí. Původní cutoff Main52/ranking30.1., Q100/ranking6.2. dle TennisTeen, konečný Main cutoff Murray64 v obou polích, Q Kotov128. Skutečné deadline, signed acceptance/DS a individuální uvolnění rezerv neověřeny.
+Předstartovní Main osm seedů, 3 WC Popyrin/Kokkinakis/Jaziri a pět Q/LL placeholderů (pozice2/6/10/12/14); nejde o pět kvalifikantů. Konečný Main 4 Q Machac/Kotov/Lazarov/O'Connell, 4 LL Shevchenko/Passaro/Arnaldi/Halys, osm seedů, tři WC. ATP Day1 uvádí tři LL, další doložen v OOP28.2. i konečném losu; odlišné časové snapshoty. Murray v dobovém oznámení WC, předstartovní los již bez označení WC; přesný ledger změny neověřen. Q osm seedů, 3 WC Al Allaf/Carr/Lazarov, PR Bhambri v DA. Čtyři sekce po čtyřech; BO3 v obou fázích, LL dle dobového ATP předpisu. LE/NG z2024 nepřenášet.
+
+### 4. Body a odměny USD
+
+| Main | Počet | Body | USD |
+|---|---:|---:|---:|
+| W | 1 | 500 | 533990 |
+| F | 1 | 300 | 287320 |
+| SF | 2 | 180 | 153125 |
+| QF | 4 | 90 | 78235 |
+| R16 | 8 | 45 | 41765 |
+| R32 | 16 | 0 | 22270 |
+
+| Q | Počet | Body | USD |
+|---|---:|---:|---:|
+| Postup | 4 | 20 | 0 |
+| Q2 porážka | 4 | 10 | 11415 |
+| Q1 porážka | 8 | 0 | 6405 |
+
+Main2130940 + Q96900 =2227840 USD nominální dvouhry. Obě finanční tabulky vizuálně z konečných ATP losů, Main navíc předstartovní los a Day1 text shodně. Q body přičitatelné dle dobového pravidla, nikoli ledger individuálních LL výplat. Pozor na zaměňování commitment a prize money.
+
+### 5. Evidence a limity
+
+- DUB23-1 [ATP Main](https://www.protennislive.com/posting/2023/495/mds.pdf), [ATP Q](https://www.protennislive.com/posting/2023/495/qs.pdf), [předstartovní ATP Main](https://www.fantatennis.net/_downloads/4e333f848b82f3f67d3efccf7ee34eb5), všechny str.1 vizuálně.
+- DUB23-2 [ATP Day1](https://www.atptour.com/-/media/624803e05aa045a8b843216ee861daea.pdf), str.2–3 text, screenshot403; [ATP preview](https://www.atptour.com/en/news/dubai-2023-history-draw-schedule) index, přímé otevření403; [ATP archiv](https://www.atptour.com/en/scores/results-archive?tournamentType=atp&year=2023).
+- DUB23-3 [pořadatel los25.2.](https://dubaidutyfreetennischampionships.com/mens-draw-for-2023-dubai-duty-free-tennis-championships-revealed-on-saturday/), [OOP28.2.](https://dubaidutyfreetennischampionships.com/wp-content/uploads/2023/02/OP-27feb23-240pm.pdf) str.1 vizuálně, [CanalTenis výsledky](https://canaltenis.com/resultados-atp-dubai-2023/).
+- DUB23-4 [CanalTenis entry](https://canaltenis.com/entry-list-atp-dubai-2023/), [TennisTeen18.2.](https://www.tennisteen.it/entry-list/atp/23941-atp-entry-list-27-febbraio-5-marzo-2023.html), [ATP §7.08 prosinec2022](https://www.atptour.com/-/media/files/rulebook/2023/2023-atp-rulebook_chapter-7_the-competition-22dec.pdf) a [revize23.2.](https://www.atptour.com/-/media/files/rulebook/2023/2023-atp-rulebook_23feb.pdf) indexované pasáže, [textové zrcadlo](https://studylib.net/doc/26110577/2023-atp-rulebook-23feb).
+- DUB23-5 [EN](https://en.wikipedia.org/wiki/2023_Dubai_Tennis_Championships), [DE Main](https://de.wikipedia.org/wiki/Dubai_Duty_Free_Tennis_Championships_2023/Herren), [ES](https://es.wikipedia.org/wiki/Torneo_de_Dub%C3%A1i_2023), [CZ](https://web.kurzy.cz/wiki/Dubai_Tennis_Championships_2023), [ITF](https://www.itftennis.com/en/tournament/dubai/uae/2023/m-500-uae-01a-2023/draws-and-results/) konfliktní konec.
+- H*/E*/R*/Z*: signed acceptance/DS, skutečné entry timestamps a losovací hodiny, úplné původní OOP, individuální A+/SE/WC/LL ledger, předstartovní Q, model míčů/hashe, eventový účetní ledger. Obě nominální finanční tabulky a geometrie primárně vizuálně, plánované kvóty dobovými listinami a normou. Další Santiago 2023.
+
+
 ## Otevřené položky k opakované kontrole
+
+**Dubai 2023 — H*/E*/R*/Z*:** signed acceptance/DS, entry timestamps a losy, úplné OOP, individuální A+/SE/WC/LL ledger, předstartovní Q, míče/hashe a eventový ledger. Předstartovní Main, oba konečné losy a OOP28.2. vizuálně; 4 Q a 4 LL odděleny, nominální rezervy doloženy.
 
 **Acapulco 2023 — H*/E*/R*/Z*:** signed acceptance/DS, entry timestamps, úplné původní OOP a denní splity, Q losovací čas, individuální A+/SE ledger, předstartovní Q, míče/hashe. Předstartovní Main a oba konečné losy vizuálně; Q13+3 a sobotní konec potvrzeny proti konfliktním přepisům.
 

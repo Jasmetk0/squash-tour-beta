@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 209 HOTOVO, 15 ROZPRACOVÁNO, 2329 NEZAHÁJENO; zbývá 2344 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 212 HOTOVO, 18 ROZPRACOVÁNO, 2323 NEZAHÁJENO; zbývá 2341 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -131,7 +131,7 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2020 | 29 | 3 | 32 | 0 | 0 | 32 | 32 | 13 |
 | 2021 | 58 | 4 | 62 | 0 | 0 | 62 | 62 | 7 |
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
-| 2023 | 62 | 4 | 66 | 35 | 1 | 30 | 31 | 0 |
+| 2023 | 62 | 4 | 66 | 38 | 4 | 24 | 28 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
 | 2026 | 55 | 4 | 59 | 49 | 10 | 0 | 10 | 0 |
@@ -2738,11 +2738,11 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `halle` | [Halle](REAL_TENNIS_TOURNAMENT_REGISTER.md#halle-2023) | Halle (Westfalen) | ATP 500 | 2023-06-19 – 2023-06-25 | HOTOVO |
 | `queens_club` | [Queen's Club](REAL_TENNIS_TOURNAMENT_REGISTER.md#queens-club-2023) | London | ATP 500 | 2023-06-19 – 2023-06-25 | HOTOVO |
 | `mallorca` | [Mallorca](REAL_TENNIS_TOURNAMENT_REGISTER.md#mallorca-2023) | Calvià (Santa Ponça) | ATP 250 | 2023-06-24 – 2023-07-01 | HOTOVO |
-| `eastbourne` | Eastbourne Open [alias] | — | ATP 250 | 2023-06-26 – 2023-07-01 | NEZAHÁJENO |
-| `bastad` | Nordea Open [alias] | — | ATP 250 | 2023-07-17 – 2023-07-23 | NEZAHÁJENO |
-| `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2023-07-17 – 2023-07-23 | NEZAHÁJENO |
-| `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2023-07-17 – 2023-07-23 | NEZAHÁJENO |
-| `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2023-07-24 – 2023-07-30 | NEZAHÁJENO |
+| `eastbourne` | [Eastbourne](REAL_TENNIS_TOURNAMENT_REGISTER.md#eastbourne-2023) | Eastbourne | ATP 250 | 2023-06-26 – 2023-07-01 | ROZPRACOVÁNO |
+| `bastad` | [Båstad](REAL_TENNIS_TOURNAMENT_REGISTER.md#båstad-2023) | Båstad | ATP 250 | 2023-07-17 – 2023-07-23 | HOTOVO |
+| `gstaad` | [Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#gstaad-2023) | Gstaad | ATP 250 | 2023-07-17 – 2023-07-23 | HOTOVO |
+| `newport` | [Newport](REAL_TENNIS_TOURNAMENT_REGISTER.md#newport-2023) | Newport | ATP 250 | 2023-07-17 – 2023-07-23 | ROZPRACOVÁNO |
+| `atlanta` | [Atlanta](REAL_TENNIS_TOURNAMENT_REGISTER.md#atlanta-2023) | Atlanta | ATP 250 | 2023-07-24 – 2023-07-30 | HOTOVO |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2023-07-24 – 2023-07-30 | NEZAHÁJENO |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2023-07-24 – 2023-07-30 | NEZAHÁJENO |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2023-07-31 – 2023-08-05 | NEZAHÁJENO |
@@ -2769,7 +2769,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `grand_slam_australian_open` | [Australian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#australian-open-2023) | Melbourne | Grand Slam | — | HOTOVO |
 | `grand_slam_roland_garros` | [Roland Garros](REAL_TENNIS_TOURNAMENT_REGISTER.md#roland-garros-2023) | Paris | Grand Slam | — | HOTOVO |
 | `grand_slam_us_open` | US Open | New York | Grand Slam | — | NEZAHÁJENO |
-| `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | — | NEZAHÁJENO |
+| `grand_slam_wimbledon` | [Wimbledon](REAL_TENNIS_TOURNAMENT_REGISTER.md#wimbledon-2023) | London (Wimbledon) | Grand Slam | — | ROZPRACOVÁNO |
 
 ### 2024
 
@@ -3256,3 +3256,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-30:** Queen's Club 2023 rozpracován (P: W477795/410515 EUR). Oba Main, Q, lednový LTA dopis, Day1 str.2 a dva OOP vizuálně; primární finanční rozpor zachován, Q finance potvrzeny. Registry synchronizovány.
 
 **Aktualizace pokrytí 2026-11-30:** Queen's Club 2023 P uzavřeno: primární ATP YTD snapshoty a tři kontrolní hráči potvrzují W410515 EUR. Mallorca 2023 nominálně dokončena, oba Main originály vizuálně, Q finance sekundární shoda, nedělní překryv a přerušení R32 odděleny. Registry synchronizovány.
+
+**Aktualizace pokrytí 2026-11-30:** Synchronizováno pět již existujících profilů (Eastbourne, Wimbledon, Newport rozpracované; Båstad, Gstaad hotové) bez přepisování důkazů. Atlanta 2023 nominálně dokončena; oba ATP losy a finance vizuálně, dobové Main/Q kvóty, skutečné dvě SE, pořadatelský Q roster a program doloženy. Registry synchronizovány.

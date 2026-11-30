@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 234 HOTOVO, 18 ROZPRACOVÁNO, 2301 NEZAHÁJENO; zbývá 2319 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 235 HOTOVO, 18 ROZPRACOVÁNO, 2300 NEZAHÁJENO; zbývá 2318 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -94,6 +94,8 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 
 **Aktualizace pokrytí 2026-11-29:** P uzavřeno u Auckland 2024/2025, Santiago 2024 a Buenos Aires 2025; konečné ATP Main/Q pro všechny čtyři vizuálně ověřeny přes odkazy archivů. Registr a inventura atomicky synchronizovány.
 
+**Aktualizace pokrytí 2026-11-30:** ATP Finals 2023 dokončeno; nominální 8 DA, 15 uzlů, dobový snapshot, primární body/finance. PDF screenshoty nedostupné. Registr a inventura atomicky synchronizovány.
+
 ## Historické pokrytí po sezonách (bez budoucích edic)
 
 | Rok | ATP | GS | K rešerši | Hotovo | Rozprac. | Nezahájeno | Zbývá | Nekonáno |
@@ -131,11 +133,11 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2020 | 29 | 3 | 32 | 0 | 0 | 32 | 32 | 13 |
 | 2021 | 58 | 4 | 62 | 0 | 0 | 62 | 62 | 7 |
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
-| 2023 | 62 | 4 | 66 | 60 | 4 | 2 | 6 | 0 |
+| 2023 | 62 | 4 | 66 | 61 | 4 | 1 | 5 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
 | 2026 | 55 | 4 | 59 | 49 | 10 | 0 | 10 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **202** | **14** | **2337** | **2351** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **235** | **18** | **2300** | **2318** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2764,7 +2766,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `paris_masters` | Paris 2023 | Paris | Masters 1000 | 2023-10-30 – 2023-11-05 | HOTOVO |
 | `metz` | Metz 2023 | Metz | ATP 250 | 2023-11-05 – 2023-11-11 | HOTOVO |
 | `sofia` | Sofia 2023 | Sofia | ATP 250 | 2023-11-06 – 2023-11-11 | HOTOVO |
-| `atp_finals` | ATP Finals | — | ATP Finals | 2023-11-12 – 2023-11-19 | NEZAHÁJENO |
+| `atp_finals` | [ATP Finals](REAL_TENNIS_TOURNAMENT_REGISTER.md#atp-finals-2023) | Turín | ATP Finals | 2023-11-12 – 2023-11-19 | HOTOVO |
 | `next_gen_atp_finals` | Next Gen ATP Finals | — | Next Gen Finals | 2023-11-28 – 2023-12-02 | NEZAHÁJENO |
 | `grand_slam_australian_open` | [Australian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#australian-open-2023) | Melbourne | Grand Slam | — | HOTOVO |
 | `grand_slam_roland_garros` | [Roland Garros](REAL_TENNIS_TOURNAMENT_REGISTER.md#roland-garros-2023) | Paris | Grand Slam | — | HOTOVO |

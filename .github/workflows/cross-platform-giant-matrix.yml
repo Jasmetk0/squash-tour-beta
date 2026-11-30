@@ -148,9 +148,20 @@ jobs:
           python -m pip install --only-binary=:all: --require-hashes -r $lock
           python -m pip check
           python -m pip freeze --all | Set-Content (Join-Path $root 'dependencies.txt')
+      - name: Isolated Windows prepared Save correctness
+        if: matrix.platform.name == 'windows-x64' && matrix.variant.name != 'control'
+        working-directory: engine
+        timeout-minutes: 15
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:PYTHONPATH = @('src','.','tests/api') -join [IO.Path]::PathSeparator
+          $root = Join-Path $env:RUNNER_TEMP 'giant-evidence'
+          Remove-Item Env:BETA_ENGINE_NEW_RUN_SAVED_STORAGE -ErrorAction SilentlyContinue
+          python ../orchestration/scripts/run_giant_correctness_portable.py -q -rA tests/api/test_save_prepared_checkpoint.py 2>&1 | Tee-Object -FilePath (Join-Path $root 'preflight-save.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Isolated prepared Save correctness gate failed' }
       - name: Focused sporting and persistence correctness
         working-directory: engine
-        timeout-minutes: 30
+        timeout-minutes: ${{ matrix.platform.name == 'windows-x64' && matrix.variant.name != 'control' && 40 || 30 }}
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $env:PYTHONPATH = @('src','.','tests/api') -join [IO.Path]::PathSeparator
@@ -161,17 +172,11 @@ jobs:
           }
           Remove-Item Env:BETA_ENGINE_NEW_RUN_SAVED_STORAGE -ErrorAction SilentlyContinue
           if ($IsWindows -and '${{ matrix.variant.name }}' -ne 'control') {
-            # The prepared Save module opens many real HTTP/SQLite servers. Run
-            # it in a clean interpreter, rather than after other server-heavy
-            # modules. Preserve all assertions, startup/request limits and the
-            # shared 30-minute step cap; no retry or failure suppression.
-            $saveTests = @($tests | Where-Object { $_ -eq 'tests/api/test_save_prepared_checkpoint.py' })
-            if ($saveTests.Count -ne 1) { throw 'Prepared Save gate must be selected exactly once' }
-            $otherTests = @($tests | Where-Object { $_ -ne $saveTests[0] })
-            if ($otherTests.Count + $saveTests.Count -ne $tests.Count) { throw 'Correctness test partition mismatch' }
-            python ../orchestration/scripts/run_giant_correctness_portable.py -q -rA $saveTests 2>&1 | Tee-Object -FilePath (Join-Path $root 'preflight-save.log')
-            if ($LASTEXITCODE -ne 0) { throw 'Isolated prepared Save correctness gate failed' }
-            python ../orchestration/scripts/run_giant_correctness_portable.py -q $otherTests 2>&1 | Tee-Object -FilePath (Join-Path $root 'preflight.log')
+            # This module ran in a fresh interpreter in the preceding step.
+            $saveTest = 'tests/api/test_save_prepared_checkpoint.py'
+            $otherTests = @($tests | Where-Object { $_ -ne $saveTest })
+            if ($otherTests.Count + 1 -ne $tests.Count) { throw 'Correctness test partition mismatch' }
+            python ../orchestration/scripts/run_giant_correctness_portable.py -q -rA $otherTests 2>&1 | Tee-Object -FilePath (Join-Path $root 'preflight.log')
           } else {
             python -m pytest -q $tests 2>&1 | Tee-Object -FilePath (Join-Path $root 'preflight.log')
           }

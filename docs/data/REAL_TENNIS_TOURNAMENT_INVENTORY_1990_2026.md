@@ -3263,4 +3263,4 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 
 **Aktualizace pokrytí 2026-11-30:** Umag 2023 nominálně dokončen; pořadatelský Main a úterní OOP vizuálně, Q a další denní gazety textově, Main finance primární, Q sekundární ročníková shoda. Chybný konec ATP31.7., zastaralé ceny Q2022 a dešťové posuny odděleny. Registry synchronizovány.
 
-**Aktualizace pokrytí 2026-11-30:** Kitzbühel 2023 nominálně dokončen; oba konečné ATP losy a finanční tabulky vizuálně, dobové kvóty a kalendář doloženy; přesný předstartovní R32 split otevřený doplněk. Registry synchronizovány.
+**Aktualizace pokrytí 2026-11-30:** Kitzbühel 2023 nominálně dokončen; předstartovní Main, oba konečné ATP losy a finanční tabulky a všech osm OOP vizuálně; dobové kvóty, skutečný SE Popyrin nahrazený LL Cerundolem a přesný R32 split 6+6 doloženy. Registry synchronizovány.

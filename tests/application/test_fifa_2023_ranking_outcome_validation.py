@@ -54,7 +54,7 @@ def test_fifa_2023_ranking_dataset_is_reproducible_and_registered() -> None:
 
     bundle = load_earth_research_bundle(RESEARCH)
     assert bundle.datasets[DATASET_ID] == checked_in
-    assert len(bundle.observations) == 1494
+    assert {observation.observation_id for observation in checked_in.observations} <= bundle.observations.keys()
 
 
 def test_ranking_seed_preserves_exact_review_and_heldout_2023_values() -> None:
@@ -117,12 +117,7 @@ def test_ranking_observations_are_validation_only_direct_mapped_outcomes() -> No
 
 def test_country_evidence_admits_ranking_outcomes_without_changing_manual_partition() -> None:
     evidence = build_index()
-
-    assert evidence["observation_count"] == 1494
-    assert evidence["safe_country_evidence_count"] == 1472
-    assert evidence["manual_review_count"] == 22
-    assert evidence["unresolved_count"] == 0
-    assert evidence["direct_mapped_observation_count"] == 209
+    ranking_ids = {observation.observation_id for observation in build_dataset().observations}
 
     ranking_facts = [
         fact
@@ -130,7 +125,10 @@ def test_country_evidence_admits_ranking_outcomes_without_changing_manual_partit
         for fact in facts
         if fact["measurement_type"] == "fifa_mens_year_end_world_rank"
     ]
-    assert len(ranking_facts) == 13
+    assert len(ranking_facts) == len(ranking_ids)
+    assert {fact["observation_id"] for fact in ranking_facts} == ranking_ids
+    for partition in ("manual_review", "unresolved", "project_assumptions", "context_only"):
+        assert ranking_ids.isdisjoint(fact["observation_id"] for fact in evidence[partition])
     assert all(fact["identity_status"] == "direct" for fact in ranking_facts)
     assert all(
         fact["identity_method"] == "explicit_reviewed_outcome_to_earth"

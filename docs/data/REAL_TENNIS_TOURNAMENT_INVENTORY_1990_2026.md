@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 192 HOTOVO, 14 ROZPRACOVÁNO, 2347 NEZAHÁJENO; zbývá 2361 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 193 HOTOVO, 14 ROZPRACOVÁNO, 2346 NEZAHÁJENO; zbývá 2360 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -131,11 +131,11 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2020 | 29 | 3 | 32 | 0 | 0 | 32 | 32 | 13 |
 | 2021 | 58 | 4 | 62 | 0 | 0 | 62 | 62 | 7 |
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
-| 2023 | 62 | 4 | 66 | 18 | 0 | 48 | 48 | 0 |
+| 2023 | 62 | 4 | 66 | 19 | 0 | 47 | 47 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
 | 2026 | 55 | 4 | 59 | 49 | 10 | 0 | 10 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **192** | **14** | **2347** | **2361** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **193** | **14** | **2346** | **2360** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2721,7 +2721,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `dubai` | [Dubai](REAL_TENNIS_TOURNAMENT_REGISTER.md#dubai-2023) | Dubai | ATP 500 | 2023-02-27 – 2023-03-04 | HOTOVO |
 | `santiago` | [Santiago](REAL_TENNIS_TOURNAMENT_REGISTER.md#santiago-2023) | Santiago | ATP 250 | 2023-02-27 – 2023-03-05 | HOTOVO |
 | `indian_wells` | [Indian Wells](REAL_TENNIS_TOURNAMENT_REGISTER.md#indian-wells-2023) | Indian Wells | Masters 1000 | 2023-03-08 – 2023-03-19 | HOTOVO |
-| `miami` | Miami Open [alias] | — | Masters 1000 | 2023-03-22 – 2023-04-02 | NEZAHÁJENO |
+| `miami` | [Miami](REAL_TENNIS_TOURNAMENT_REGISTER.md#miami-2023) | Miami | Masters 1000 | 2023-03-22 – 2023-04-02 | HOTOVO |
 | `estoril` | Millennium Estoril Open [alias] | — | ATP 250 | 2023-04-03 – 2023-04-09 | NEZAHÁJENO |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2023-04-03 – 2023-04-09 | NEZAHÁJENO |
 | `marrakech` | Grand Prix Hassan II [alias] | — | ATP 250 | 2023-04-03 – 2023-04-09 | NEZAHÁJENO |
@@ -3220,3 +3220,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-30:** Santiago 2023 nominálně dokončeno; oba konečné ATP losy vizuálně, Q14+2 proti chybné italské hlavičce, obě finanční tabulky primární. Registry synchronizovány.
 
 **Aktualizace pokrytí 2026-11-30:** Indian Wells 2023 nominálně dokončeno; předstartovní a konečný Main obě strany, předstartovní Q vizuálně, obě finanční tabulky primární; R32 55770 a Q16/8/0 potvrzeny. Registry synchronizovány.
+
+**Aktualizace pokrytí 2026-11-30:** Miami 2023 nominálně dokončeno; obě strany dvou průběžných Main verzí a konečný Q vizuálně, obě finanční tabulky primární; chybné záhlaví commitment odmítnuto, QF plán oddělen od deště. Registry synchronizovány.

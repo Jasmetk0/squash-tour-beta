@@ -8,6 +8,10 @@ full, custom and compact branch data exports, historical career and season
 views, and performance on a modest Windows PC. Selective Save and the advanced
 interfaces and analyses named in §31.41 are later milestones.
 
+## External-release compliance — owner decision 29 November 2026
+
+Independent of the internal Master pre-alpha acceptance, Work must plan and maintain the [product-wide release compliance register and GO/NO-GO gate](docs/PRODUCT_RELEASE_COMPLIANCE_GATE.md) for every external release candidate. Identify material risks during development; before external testing or public distribution verify rights, licences, privacy, security, platforms, commercial obligations and other applicable requirements for the exact artifact and intended markets. Resolve or exclude blockers; obtain qualified review when needed and explicit owner approval. The [historical tennis rights gate](docs/TENNIS_DATA_RIGHTS_RELEASE_GATE.md) is one specialised track. This does not change the internal sporting scope or replace its tests.
+
 # Claude follow-on packages — 12 November 2026
 
 Work's #1784/#1785 are owner-merged at `buuk 6e4066a8359307be4d89c0f9202260bcc69a4e92`.

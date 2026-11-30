@@ -4,25 +4,26 @@
 after writing: it decodes the unchanged Saved HEAD again, strictly decodes and
 deep-copies the whole new live checkpoint (every earlier rally log), and
 replays every command since the Saved HEAD. This module verifies the same
-write against the prefix that the SAME ``BEGIN IMMEDIATE`` transaction fully
-authenticated just before the write, and re-reads the actual increment from
-SQLite. It returns ``None`` whenever it cannot prove the case; the caller then
-runs the original complete post-write ``_context`` unchanged, which accepts or
-rejects exactly as before.
+write against a fully authenticated pre-write prefix and re-reads the actual
+increment from SQLite. When it cannot prove the case, it returns ``None`` and
+the caller runs the original complete post-write ``_context`` to decide.
 
 Trust boundary
 --------------
-Trusted: what the pre-write ``_context`` of this same transaction authenticated
-(the Saved HEAD lineage and every Saved/live component it checked) and the
-private frozen strict models it returned for them. These are the same values
-Execute already primes by identity for ``_prepare``; nothing here comes from a
-cache, another request or the values handed to the writer.
+Trusted: the Saved HEAD lineage and Saved/live components authenticated by
+``_context``, and the private strict models it returned. Execute authenticates
+them in its ``BEGIN IMMEDIATE`` transaction. The prepared Full Simulation
+worker authenticates them in a read snapshot on the same pinned connection.
+After taking the writer lock, the worker requires unchanged SQLite
+``data_version``, parent, Saved HEAD, Working Draft and execution lease before
+using that snapshot. The verifier binds the private models to their original
+hashes again before accepting the write.
 
 Re-read and verified here, before the caller commits:
 
 * Physical scope of the write. SQLite ``total_changes`` of this connection must
-  grow by exactly two rows between the pre-write context and this check, and
-  both the checkpoint and the Tour row must differ from the authenticated
+  grow by exactly two rows after capturing the writer's baseline. Both the
+  checkpoint and the Tour row must differ from the authenticated
   values. Every INSERT/UPDATE/DELETE, including trigger programs, counts at
   least one change, so no other row (Saved revision, lifecycle, Health, Entry,
   match, Run/Branch/draft) changed. ``BEGIN IMMEDIATE`` holds the writer lock,
@@ -33,9 +34,9 @@ Re-read and verified here, before the caller commits:
   exact serialization of the authenticated checkpoint up to its final
   ``events`` bracket, followed by exactly one complete JSON event and the
   closing ``]}``. Only that event is decoded, with the same strict per-event
-  model as the full reader, and the full checkpoint model validator runs. Its
-  canonical hash extends the authenticated prefix digest and must equal the
-  row's fingerprint column.
+  model as the full reader, and the full checkpoint model validator runs. A
+  fresh canonical hash covers the reassembled checkpoint, including the prefix
+  and the append, and must equal the row's fingerprint column.
 * The Tour row is read with a fresh SELECT and decoded completely.
 * Lifecycle, Health, Entry and prospect rows are captured again and must equal
   the authenticated candidate; match evidence is reloaded and compared.
@@ -44,10 +45,9 @@ Re-read and verified here, before the caller commits:
   owners and must reproduce exactly the decoded checkpoint and Tour rows;
   Tour origins and lifecycle/Entry coupling are checked as in ``_context``.
 
-Anything else (other actions, forks, legacy schemas, a replaced partial slot,
-a different write count, any decode/replay mismatch) uses the full path. Native
-Full Simulation children call ``_verify_installed`` without a snapshot and keep
-the full path.
+Other actions, forks, legacy schemas, a replaced partial slot, a different write
+count or any decode/replay mismatch use the full path. Full Simulation pause,
+stop and target signals propagate to the caller.
 
 After success it leaves the same evidence the full post-write context leaves
 in the existing repository caches: the strict decode value of exactly the new
@@ -189,6 +189,7 @@ def verify_appended_slot(service, session, run_id, branch_id, successor, base, *
 def _verify(service, session, run_id, branch_id, successor, base, *, _fingerprints, _save_values):
     from beta_engine.application.calendar_native_tour_context import (
         _verified_health_head,
+        capture_live_tour_entry_triggers,
         remember_working_proof,
         working_proof_signature,
     )
@@ -329,6 +330,7 @@ def _verify(service, session, run_id, branch_id, successor, base, *, _fingerprin
         capture_saved_application_submissions(session, payload, run_id=run_id, branch_id=branch_id)
         capture_saved_lifecycle(session, payload, run_id=run_id, branch_id=branch_id)
         capture_saved_health(session, payload, run_id=run_id, branch_id=branch_id)
+        capture_live_tour_entry_triggers(session, payload, run_id=run_id, branch_id=branch_id)
         content, content_pre = payload['content'], payload_pre['content']
         if (set(payload) != set(payload_pre)
                 or any(payload[key] != payload_pre[key] for key in payload if key != 'content')

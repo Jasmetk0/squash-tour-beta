@@ -2003,5 +2003,24 @@ class CalendarPlayerSportingCheckpointModel(Base):
     payload_json: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class CalendarPlayerSportingCheckpointSegmentModel(Base):
+    """Opt-in segmented live storage of one v13 sporting checkpoint (prototype).
+
+    Additive and empty unless ``BETA_ENGINE_LIVE_CHECKPOINT_STORAGE=segmented``
+    stored a checkpoint this way. The owning row in
+    ``calendar_player_sporting_checkpoints`` then holds only a small header with
+    the hash chain of these ordered segments: ordinal 0 is the competition root,
+    ordinals 1..n the events. See ``calendar_sporting_checkpoint_storage``.
+    """
+    __tablename__ = 'calendar_player_sporting_checkpoint_segments'
+    run_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    branch_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    ordinal: Mapped[int] = mapped_column(Integer, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    char_length: Mapped[int] = mapped_column(Integer, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    payload_json: Mapped[str] = mapped_column(Text, nullable=False)
+
+
 # Saved v2 insert/immutability hooks need the mapped classes above.
 from beta_engine.infrastructure.db import saved_v2_hooks as _saved_v2_hooks  # noqa: E402,F401

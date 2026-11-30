@@ -337,7 +337,13 @@ def read_native_task_progress(session, *, run_id, branch_id, parent):
         return _read_fork_task_progress(session, run_id, branch_id, parent, head)
     # The original Branch needs only the verified clock, not the payload.
     available_clock = _verified_saved_calendar(session, run_id=run_id, branch=branch, head=head)
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint_storage import (
+        is_segmented_payload, read_live_row,
+    )
     checkpoint_row = session.get(CalendarPlayerSportingCheckpointModel, (run_id, branch_id))
+    if checkpoint_row is not None and is_segmented_payload(checkpoint_row.payload_json):
+        # Opt-in segmented layout: the verified, byte-identical monolithic text.
+        checkpoint_row = read_live_row(session, run_id=run_id, branch_id=branch_id)
     tour_row = session.get(CalendarTourAuthorityModel, (run_id, branch_id))
     if checkpoint_row is None or tour_row is None:
         raise ValueError("Native task progress lacks its sporting/Tour owner")

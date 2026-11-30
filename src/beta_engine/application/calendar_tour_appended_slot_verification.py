@@ -105,9 +105,13 @@ def begin_appended_slot(session, loaded, fingerprints, pre_values):
     changes = _total_changes(session)
     if changes is None:
         return None
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint_storage import (
+        segment_row_changes,
+    )
     return {
         'transaction': session.get_transaction(),
         'changes': changes,
+        'segment_changes': segment_row_changes(session, checkpoint.run_id, checkpoint.branch_id),
         'loaded': loaded,
         'fingerprints': dict(fingerprints),
         'checkpoint_fingerprint': known[1],
@@ -232,10 +236,21 @@ def _verify(service, session, run_id, branch_id, successor, base, *, _fingerprin
     # 1. Physical write scope: exactly the two coupled rows of this command.
     session.flush()
     changes = _total_changes(session)
-    if changes is None or changes - base['changes'] != _CHANGED_ROWS:
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint_storage import (
+        compose_checkpoint_text,
+        segment_row_changes,
+    )
+    # Opt-in segmented layout: the checkpoint writer also inserted/deleted
+    # rows of the same checkpoint's own segment table. Every such row is
+    # accounted for by that writer in this session and re-read below.
+    segment_changes = segment_row_changes(session, run_id, branch_id) - base.get('segment_changes', 0)
+    if changes is None or changes - base['changes'] != _CHANGED_ROWS + segment_changes:
         return None
     checkpoint_row, tour_row = _fresh_rows(session, run_id, branch_id)
     if checkpoint_row is None or tour_row is None:
+        return None
+    segmented = getattr(checkpoint_row, 'manifest', None) is not None
+    if segment_changes and not segmented:
         return None
     new_raw, new_fingerprint = checkpoint_row
     tour_raw, tour_fingerprint = tour_row
@@ -260,7 +275,11 @@ def _verify(service, session, run_id, branch_id, successor, base, *, _fingerprin
         return None
 
     # 3. Checkpoint: the authenticated prefix plus one strictly decoded event.
-    event = _appended_event(cp_pre.model_dump_json(), new_raw)
+    # The exact serialization of the authenticated prefix. For a segmented row
+    # it is composed from its parts (byte-identical for this exact shape)
+    # instead of one whole-checkpoint dump through the outer union serializer.
+    reference = compose_checkpoint_text(cp_pre) if segmented else None
+    event = _appended_event(reference if reference is not None else cp_pre.model_dump_json(), new_raw)
     if event is None:
         return None
     with global_replay_projection_scope():

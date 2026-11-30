@@ -55,6 +55,7 @@ from beta_engine.infrastructure.db.models import (
     SimulationSlotModel,
     StandaloneMatchWorkspaceModel,
     CalendarStandaloneMatchModel, CalendarPlayerSportingCheckpointModel,
+    CalendarPlayerSportingCheckpointSegmentModel,
     TournamentApplicationSubmissionAuthorityModel,
     TournamentDrawAuthorityModel,
     TournamentDrawInputAuthorityModel,
@@ -163,7 +164,7 @@ COMPONENT_COVERAGE: tuple[SavedRevisionComponentCoverage, ...] = (
     SavedRevisionComponentCoverage(
         component_key='calendar_player_sporting_checkpoint',
         label='calendar-native population sporting checkpoint',
-        models=(CalendarPlayerSportingCheckpointModel,),
+        models=(CalendarPlayerSportingCheckpointModel, CalendarPlayerSportingCheckpointSegmentModel),
     ),
     SavedRevisionComponentCoverage(
         component_key=CALENDAR_MATCH_COMPONENT_KEY,

@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 266 HOTOVO, 20 ROZPRACOVÁNO, 2267 NEZAHÁJENO; zbývá 2287 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 267 HOTOVO, 20 ROZPRACOVÁNO, 2266 NEZAHÁJENO; zbývá 2286 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -2664,7 +2664,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `rome` | [Internazionali BNL d’Italia](REAL_TENNIS_TOURNAMENT_REGISTER.md#rome-2022) | Rome | Masters 1000 | 2022-05-08 – 2022-05-15 | HOTOVO |
 | `geneva` | [Gonet Geneva Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#geneva-2022) | Geneva | ATP 250 | 2022-05-15 – 2022-05-21 | HOTOVO |
 | `lyon_old` | [Open Parc Auvergne-Rhône-Alpes Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#lyon-2022) | Lyon | ATP 250 | 2022-05-15 – 2022-05-21 | HOTOVO |
-| `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2022-06-06 – 2022-06-12 | NEZAHÁJENO |
+| `s_hertogenbosch` | [Libéma Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#s-hertogenbosch-2022) | 's-Hertogenbosch | ATP 250 | 2022-06-06 – 2022-06-12 | HOTOVO |
 | `stuttgart` | BOSS OPEN [alias] | — | ATP 250 | 2022-06-06 – 2022-06-12 | NEZAHÁJENO |
 | `halle` | Terra Wortmann Open [alias] | — | ATP 500 | 2022-06-13 – 2022-06-19 | NEZAHÁJENO |
 | `queens_club` | Queen’s Club Championships [alias] | — | ATP 500 | 2022-06-13 – 2022-06-19 | NEZAHÁJENO |
@@ -3370,3 +3370,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-30:** Lyon 2022 nominálně dokončen; ATP Q a Day1 vizuálně, oba finanční rozpisy primární, dobový úplný Main/Q přepis a předturnajový program. Main28/Q16, 39 uzlů, Q2/Main překryv, plánované středeční R16 odlišeno od skutečného průběhu. Registry synchronizovány.
 
 **Aktualizace pokrytí 2026-11-30:** Roland Garros 2022 nominálně dokončen; obě předstartovní Main strany a původní plán FFT3.3. vizuálně, konečný Q a mužská Q acceptance textově. Main128/Q128, 239 uzlů, nový desetibodový rozhodující TB, Q25/16/8/0 a nominální Main/Q18544800 EUR (Q finance P*). Registry synchronizovány.
+
+**Aktualizace pokrytí 2026-11-30:** 's-Hertogenbosch 2022 nominálně dokončeno; konečný Main, obě Q verze, dva pořadatelské bulletiny a F OOP vizuálně. Main28/Q16, 39 uzlů, Q12/6/0, obě finanční tabulky primární; dešťové prodloužení Q do7.6. odděleno od víkendového plánu. Registry synchronizovány.

@@ -8,10 +8,24 @@ hash comparison. Persisted events are validated with their original hash.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from contextvars import ContextVar
 
 _deferred: ContextVar[list | None] = ContextVar("deferred_event_hash_check", default=None)
 _PLACEHOLDER_HASH = "0" * 64
+
+# The event hash payloads are freshly serialized JSON trees. The historical
+# encoder settings determine the bytes. Cycle bookkeeping adds no information
+# for those trees and each event still runs its hash comparison when validated.
+_EVENT_HASH_ENCODER = json.JSONEncoder(
+    ensure_ascii=False, separators=(",", ":"), sort_keys=True, check_circular=False
+)
+
+
+def canonical_sha256(payload: dict[str, object]) -> str:
+    """Hash the historical JSON representation of an event payload."""
+    return hashlib.sha256(_EVENT_HASH_ENCODER.encode(payload).encode("utf-8")).hexdigest()
 
 
 def create_with_input_hash(cls, values: dict, hash_field: str, compute_hash):

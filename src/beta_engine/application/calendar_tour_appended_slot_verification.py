@@ -179,6 +179,7 @@ def verify_appended_slot(service, session, run_id, branch_id, successor, base, *
 def _verify(service, session, run_id, branch_id, successor, base, *, _fingerprints, _save_values):
     from beta_engine.application.calendar_native_tour_context import (
         _verified_health_head,
+        capture_live_tour_entry_triggers,
         remember_working_proof,
         working_proof_signature,
     )
@@ -304,6 +305,7 @@ def _verify(service, session, run_id, branch_id, successor, base, *, _fingerprin
         capture_saved_application_submissions(session, payload, run_id=run_id, branch_id=branch_id)
         capture_saved_lifecycle(session, payload, run_id=run_id, branch_id=branch_id)
         capture_saved_health(session, payload, run_id=run_id, branch_id=branch_id)
+        capture_live_tour_entry_triggers(session, payload, run_id=run_id, branch_id=branch_id)
         content, content_pre = payload['content'], payload_pre['content']
         if set(content) != set(content_pre) or any(
             content[key] != content_pre[key] for key in content

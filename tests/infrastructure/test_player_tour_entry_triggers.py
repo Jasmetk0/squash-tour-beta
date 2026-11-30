@@ -1,5 +1,8 @@
 import pytest
 
+from beta_engine.application.calendar_native_tour_context import (
+    capture_live_tour_entry_triggers,
+)
 from beta_engine.domain.players.tour_entry import PlayerTourEntryTrigger
 from beta_engine.domain.rankings.official import RankingWeek
 from beta_engine.infrastructure.db.engine import (
@@ -71,6 +74,28 @@ def _trigger(**overrides):
     }
     payload.update(overrides)
     return PlayerTourEntryTrigger(**payload)
+
+
+@pytest.mark.pr_critical
+def test_native_tour_replay_candidate_captures_only_supported_entry_evidence(database):
+    scope = {"run_id": "run", "branch_id": "branch"}
+    legacy = {"content": {}}
+    saved = {"content": {}}
+    with database.begin() as session:
+        capture_saved_tour_entry_triggers(session, saved, **scope)
+        candidate = {"content": dict(saved["content"])}
+        trigger = _trigger()
+        PlayerTourEntryTriggerStore(session).append(trigger)
+
+        capture_live_tour_entry_triggers(session, legacy, **scope)
+        capture_live_tour_entry_triggers(session, candidate, **scope)
+        expected = {"content": {}}
+        capture_saved_tour_entry_triggers(session, expected, **scope)
+
+    assert legacy == {"content": {}}
+    assert load_saved_tour_entry_triggers(saved, **scope) == ()
+    assert load_saved_tour_entry_triggers(candidate, **scope) == (trigger,)
+    assert candidate == expected
 
 
 @pytest.mark.pr_critical

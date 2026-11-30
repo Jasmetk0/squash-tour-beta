@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 239 HOTOVO, 19 ROZPRACOVÁNO, 2295 NEZAHÁJENO; zbývá 2314 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 240 HOTOVO, 19 ROZPRACOVÁNO, 2294 NEZAHÁJENO; zbývá 2313 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -140,12 +140,12 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2019 | 63 | 4 | 67 | 0 | 0 | 67 | 67 | 0 |
 | 2020 | 29 | 3 | 32 | 0 | 0 | 32 | 32 | 13 |
 | 2021 | 58 | 4 | 62 | 0 | 0 | 62 | 62 | 7 |
-| 2022 | 65 | 4 | 69 | 3 | 1 | 65 | 66 | 4 |
+| 2022 | 65 | 4 | 69 | 4 | 1 | 64 | 65 | 4 |
 | 2023 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
 | 2026 | 55 | 4 | 59 | 49 | 10 | 0 | 10 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **239** | **19** | **2295** | **2314** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **240** | **19** | **2294** | **2313** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2703,7 +2703,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `chengdu` | Chengdu Open [alias] | — | ATP 250 | — | NEKONÁNO |
 | `hangzhou` | Hangzhou Open [alias] | — | ATP 250 | — | NEKONÁNO |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | — | NEKONÁNO |
-| `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | NEZAHÁJENO |
+| `grand_slam_australian_open` | [Australian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#australian-open-2022) | Melbourne | Grand Slam | — | HOTOVO |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | NEZAHÁJENO |
 | `grand_slam_us_open` | US Open | New York | Grand Slam | — | NEZAHÁJENO |
 | `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | — | NEZAHÁJENO |
@@ -3314,3 +3314,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-30:** Sofia 2023 nominálně dokončena; ATP/federace potvrdily jednorázovou náhradu zrušeného Tel Avivu, dvě haly a skutečný singlový Main7.–11.11. vs kalendář6.–11.11.; Main finance primární text, Q finance tři sekundární shody, 39 uzlů. Registry synchronizovány.
 
 **Aktualizace pokrytí 2026-11-30:** Sydney 2022 nominálně dokončeno; oba ATP losy a finance, hráčský předturnajový plán 23.12.2021 a finálový OOP vizuálně, Q9.–10.1./Main10.–15.1., dobové kvóty, 39 uzlů a Q12/6/0 doloženy. Registry synchronizovány.
+
+**Aktualizace pokrytí 2026-11-30:** Australian Open 2022 nominálně dokončen; předturnajový Draft D 28.11.2021, obě předstartovní Main stránky a historická finanční tabulka AO vizuálně; celý plán Q10.–14.1./Main17.–30.1., 239 uzlů, 104+16+8/Q119+9 a 29682000 AUD doloženy. Registry synchronizovány.

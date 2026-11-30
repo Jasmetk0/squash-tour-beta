@@ -4,25 +4,26 @@
 after writing: it decodes the unchanged Saved HEAD again, strictly decodes and
 deep-copies the whole new live checkpoint (every earlier rally log), and
 replays every command since the Saved HEAD. This module verifies the same
-write against the prefix that the SAME ``BEGIN IMMEDIATE`` transaction fully
-authenticated just before the write, and re-reads the actual increment from
-SQLite. It returns ``None`` whenever it cannot prove the case; the caller then
-runs the original complete post-write ``_context`` unchanged, which accepts or
-rejects exactly as before.
+write against a fully authenticated pre-write prefix and re-reads the actual
+increment from SQLite. When it cannot prove the case, it returns ``None`` and
+the caller runs the original complete post-write ``_context`` to decide.
 
 Trust boundary
 --------------
-Trusted: what the pre-write ``_context`` of this same transaction authenticated
-(the Saved HEAD lineage and every Saved/live component it checked) and the
-private frozen strict models it returned for them. These are the same values
-Execute already primes by identity for ``_prepare``; nothing here comes from a
-cache, another request or the values handed to the writer.
+Trusted: the Saved HEAD lineage and Saved/live components authenticated by
+``_context``, and the private strict models it returned. Execute authenticates
+them in its ``BEGIN IMMEDIATE`` transaction. The prepared Full Simulation
+worker authenticates them in a read snapshot on the same pinned connection.
+After taking the writer lock, the worker requires unchanged SQLite
+``data_version``, parent, Saved HEAD, Working Draft and execution lease before
+using that snapshot. The verifier binds the private models to their original
+hashes again before accepting the write.
 
 Re-read and verified here, before the caller commits:
 
 * Physical scope of the write. SQLite ``total_changes`` of this connection must
-  grow by exactly two rows between the pre-write context and this check, and
-  both the checkpoint and the Tour row must differ from the authenticated
+  grow by exactly two rows after capturing the writer's baseline. Both the
+  checkpoint and the Tour row must differ from the authenticated
   values. Every INSERT/UPDATE/DELETE, including trigger programs, counts at
   least one change, so no other row (Saved revision, lifecycle, Health, Entry,
   match, Run/Branch/draft) changed. ``BEGIN IMMEDIATE`` holds the writer lock,
@@ -33,9 +34,9 @@ Re-read and verified here, before the caller commits:
   exact serialization of the authenticated checkpoint up to its final
   ``events`` bracket, followed by exactly one complete JSON event and the
   closing ``]}``. Only that event is decoded, with the same strict per-event
-  model as the full reader, and the full checkpoint model validator runs. Its
-  canonical hash extends the authenticated prefix digest and must equal the
-  row's fingerprint column.
+  model as the full reader, and the full checkpoint model validator runs. A
+  fresh canonical hash covers the reassembled checkpoint, including the prefix
+  and the append, and must equal the row's fingerprint column.
 * The Tour row is read with a fresh SELECT and decoded completely.
 * Lifecycle, Health, Entry and prospect rows are captured again and must equal
   the authenticated candidate; match evidence is reloaded and compared.
@@ -44,10 +45,9 @@ Re-read and verified here, before the caller commits:
   owners and must reproduce exactly the decoded checkpoint and Tour rows;
   Tour origins and lifecycle/Entry coupling are checked as in ``_context``.
 
-Anything else (other actions, forks, legacy schemas, a replaced partial slot,
-a different write count, any decode/replay mismatch) uses the full path. Native
-Full Simulation children call ``_verify_installed`` without a snapshot and keep
-the full path.
+Other actions, forks, legacy schemas, a replaced partial slot, a different write
+count or any decode/replay mismatch use the full path. Full Simulation pause,
+stop and target signals propagate to the caller.
 
 After success it leaves the same evidence the full post-write context leaves
 in the existing repository caches: the strict decode value of exactly the new
@@ -166,9 +166,19 @@ def _appended_event(reference, new_raw):
 def verify_appended_slot(service, session, run_id, branch_id, successor, base, *,
                          _fingerprints=None, _save_values=None):
     """The post-write context of a proven append, or None (use the full path)."""
+    from beta_engine.infrastructure.db.full_simulation_execution_guard import (
+        FullSimulationPauseRequested,
+        FullSimulationStopped,
+        FullSimulationTargetReached,
+    )
+
     try:
         return _verify(service, session, run_id, branch_id, successor, base,
                        _fingerprints=_fingerprints, _save_values=_save_values)
+    except (FullSimulationPauseRequested, FullSimulationStopped, FullSimulationTargetReached):
+        # A Full Simulation control fence is never an unproven increment: it
+        # must reach the driver exactly as from the complete path.
+        raise
     except Exception:  # noqa: BLE001 - fallback only; the full path decides
         # Any unproven case (pydantic ValidationError included). The complete
         # original post-write context then decides and reports acceptance or
@@ -298,19 +308,35 @@ def _verify(service, session, run_id, branch_id, successor, base, *, _fingerprin
         ):
             return None
 
-        # 5. Every other live component again, against the authenticated candidate.
+        # The private prefix models must still be exactly the authenticated
+        # values: a nested mutable value changed after authentication would
+        # change this complete fresh canonical hash (no memo, no scope).
+        if (base['tour_fingerprint'] is None
+                or canonical_hash(state_pre.model_dump(mode='json')) != base['tour_fingerprint']):
+            return None
+        saved_tour_component = revision.saved_revision.payload.get('content', {}).get(TOUR_KEY)
+        if (not isinstance(saved_tour_component, dict)
+                or canonical_hash(signed.model_dump(mode='json')) != saved_tour_component.get('fingerprint')):
+            return None
+
+        # 5. Every other live component again. Build the candidate from the
+        # Saved payload just re-validated above, exactly as
+        # native_working_context does, and require it to equal the
+        # authenticated pre-write candidate outside the two written rows.
         payload_pre = base['payload']
-        payload = {**payload_pre, 'content': dict(payload_pre['content'])}
+        saved_payload = revision.saved_revision.payload
+        payload = {**saved_payload, 'content': dict(saved_payload['content'])}
         validate_live_run_prospect_source_against_saved(session, payload, run_id=run_id)
         capture_saved_application_submissions(session, payload, run_id=run_id, branch_id=branch_id)
         capture_saved_lifecycle(session, payload, run_id=run_id, branch_id=branch_id)
         capture_saved_health(session, payload, run_id=run_id, branch_id=branch_id)
         capture_live_tour_entry_triggers(session, payload, run_id=run_id, branch_id=branch_id)
         content, content_pre = payload['content'], payload_pre['content']
-        if set(content) != set(content_pre) or any(
-            content[key] != content_pre[key] for key in content
-            if key not in (SPORTING_KEY, TOUR_KEY)
-        ):
+        if (set(payload) != set(payload_pre)
+                or any(payload[key] != payload_pre[key] for key in payload if key != 'content')
+                or set(content) != set(content_pre)
+                or any(content[key] != content_pre[key] for key in content
+                       if key not in (SPORTING_KEY, TOUR_KEY))):
             return None
         # The same component body native_working_context builds for a changed Tour.
         tour_body = state.model_dump(mode='json')
@@ -319,6 +345,11 @@ def _verify(service, session, run_id, branch_id, successor, base, *, _fingerprin
         # builds it, so the recorded proof below keys the payload that the
         # next reader or Save captures from these same rows.
         checkpoint_body = checkpoint.model_dump(mode='json')
+        # Complete fresh canonical hash of the actual value: binds every
+        # prefix event object to the authenticated digest (a mutated private
+        # prefix cannot pass) and the appended event to the stored column.
+        if canonical_hash(checkpoint_body) != fingerprint:
+            return None
         content[SPORTING_KEY] = {'state': checkpoint_body, 'fingerprint': fingerprint}
         rows = load_match_rows(session, run_id=run_id, branch_id=branch_id)
         evidence = rows[0] if len(rows) == 1 else None

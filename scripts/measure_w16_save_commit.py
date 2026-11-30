@@ -55,20 +55,24 @@ def summarize(out: Path) -> dict:
         "history": {k: result["history"][k] for k in ("saved_head_revision_id", "revision_count", "head_content_hash",
                                                      "history_sha256", "audit_sha256", "nodes_sha256", "working_drafts")},
     }
-    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    with (out / "summary.json").open("x", encoding="utf-8") as stream:
+        stream.write(json.dumps(summary, indent=2) + "\n")
     return summary
 
 
 def main():
     args = sys.argv[1:]
     out = Path(args[args.index("--out") + 1])
+    if out.exists() or out.is_symlink():
+        raise SystemExit(f"refusing to overwrite {out}")
     install()
     sys.argv = [str(REPRO), *args]
     try:
         runpy.run_path(str(REPRO), run_name="__main__")
     finally:
-        out.mkdir(parents=True, exist_ok=True)
-        (out / "commits.json").write_text(json.dumps(COMMITS) + "\n")
+        if out.is_dir() and not out.is_symlink():
+            with (out / "commits.json").open("x", encoding="utf-8") as stream:
+                stream.write(json.dumps(COMMITS) + "\n")
     print("SUMMARY", json.dumps(summarize(out)), flush=True)
 
 

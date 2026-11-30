@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -20,6 +21,8 @@ if TYPE_CHECKING:
     from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingCheckpoint
 
 COMPONENT_KEY = 'calendar_player_sporting_checkpoint'
+# Opt-in live storage layout (calendar_sporting_checkpoint_storage.MODE_ENV).
+_STORAGE_MODE_ENV = 'BETA_ENGINE_LIVE_CHECKPOINT_STORAGE'
 _MAX_GLOBAL_PART_BYTES = 16 * 1024 * 1024
 _MAX_GLOBAL_PARTS = 128
 
@@ -141,9 +144,21 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None):
 
 
 def load_checkpoint(session, *, run_id, branch_id, _verified_source=None, _repository=None):
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint_storage import (
+        is_segmented_payload, read_live_row,
+    )
+
     row = session.get(CalendarPlayerSportingCheckpointModel, (run_id, branch_id))
     if row is None:
         return None
+    if is_segmented_payload(row.payload_json):
+        # Opt-in segmented layout: the verified, byte-identical monolithic text.
+        row = read_live_row(session, run_id=run_id, branch_id=branch_id)
+    return _checkpoint_from_row(row, run_id=run_id, branch_id=branch_id,
+                                _verified_source=_verified_source, _repository=_repository)
+
+
+def _checkpoint_from_row(row, *, run_id, branch_id, _verified_source=None, _repository=None):
     if (_verified_source is not None
         and (_verified_source.run_id,_verified_source.branch_id)==(run_id,branch_id)):
         from beta_engine.domain.run_packages import canonical_hash
@@ -188,11 +203,10 @@ class _SaveCheckpointRead:
 
 def _read_checkpoint_columns(session: Session, *, run_id, branch_id):
     # Read the actual row even if the ORM identity map has an older value.
-    model = CalendarPlayerSportingCheckpointModel
-    return session.execute(
-        select(model.payload_json, model.fingerprint)
-        .where(model.run_id == run_id, model.branch_id == branch_id)
-    ).one_or_none()
+    # A segmented row yields its verified, byte-identical monolithic text.
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint_storage import read_live_row
+
+    return read_live_row(session, run_id=run_id, branch_id=branch_id)
 
 
 def read_checkpoint_for_save(session: Session, *, run_id, branch_id, repository):
@@ -225,14 +239,14 @@ def _checkpoint_for_capture(session, *, run_id, branch_id, repository, previous_
         run_id=run_id, branch_id=branch_id, repository=repository)
 
 
-def put_checkpoint(session, state):
+def put_checkpoint(session, state, *, _layout_hint=None):
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint_storage import (
+        write_live_checkpoint,
+    )
+
     if session.get(CalendarPlayerSportingCheckpointModel, (state.run_id, state.branch_id)):
         raise ValueError('Calendar sporting checkpoint already exists; cannot overwrite')
-    session.add(CalendarPlayerSportingCheckpointModel(
-        run_id=state.run_id, branch_id=state.branch_id,
-        fingerprint=state.fingerprint, payload_json=state.model_dump_json(),
-    ))
-    session.flush()
+    write_live_checkpoint(session, state, current=None, layout_hint=_layout_hint)
 
 
 def _knockout(evidence):
@@ -497,23 +511,41 @@ def restore_checkpoint(session, *, current_payload, target_payload, current, tar
     live = load_checkpoint(session, run_id=run_id, branch_id=branch_id)
     if live != expected:
         raise ValueError('Live calendar sporting checkpoint differs from current Saved HEAD')
-    row = session.get(CalendarPlayerSportingCheckpointModel, (run_id, branch_id))
-    if row is not None:
-        session.delete(row)
-        session.flush()
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint_storage import (
+        delete_live_checkpoint,
+    )
+
+    # The replacement keeps the restored Branch's stored layout (see modes).
+    layout = delete_live_checkpoint(session, run_id=run_id, branch_id=branch_id)
     if replacement is not None:
-        put_checkpoint(session, replacement)
+        put_checkpoint(session, replacement, _layout_hint=layout)
 
 
 def replace_checkpoint(session, *, previous, successor, _verified_previous=None, _repository=None):
     # Reuse only the fingerprint of the complete actual bytes already decoded
     # by this repository. The current row, owner/hash and expected-value CAS
     # remain mandatory; different bytes take the original strict decode path.
-    live = load_checkpoint(session, run_id=previous.run_id, branch_id=previous.branch_id,
-        _verified_source=_verified_previous, _repository=_repository)
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint_storage import (
+        is_segmented_payload, read_live_row, write_live_checkpoint,
+    )
+
+    row = session.get(CalendarPlayerSportingCheckpointModel, (previous.run_id, previous.branch_id))
+    current = None
+    if row is not None and (is_segmented_payload(row.payload_json)
+                            or os.environ.get(_STORAGE_MODE_ENV, '').strip()):
+        # Opt-in storage path: one fresh verified read of the actual row and
+        # its segments serves both the CAS below and the incremental write.
+        current = read_live_row(session, run_id=previous.run_id, branch_id=previous.branch_id)
+        row = current
+    live = (_checkpoint_from_row(row, run_id=previous.run_id, branch_id=previous.branch_id,
+                                 _verified_source=_verified_previous, _repository=_repository)
+            if row is not None else None)
     if live != previous or (successor.run_id, successor.branch_id) != (previous.run_id, previous.branch_id):
         raise ValueError('Population sporting checkpoint changed before atomic replacement')
-    row = session.get(CalendarPlayerSportingCheckpointModel, (previous.run_id, previous.branch_id))
-    row.fingerprint = successor.fingerprint
-    row.payload_json = successor.model_dump_json()
-    session.flush()
+    if current is None:
+        # Default: the original monolithic rewrite, unchanged.
+        row.fingerprint = successor.fingerprint
+        row.payload_json = successor.model_dump_json()
+        session.flush()
+        return
+    write_live_checkpoint(session, successor, current=current, previous=previous)

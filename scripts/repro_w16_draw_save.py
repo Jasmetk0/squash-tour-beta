@@ -72,7 +72,7 @@ def backup(database: Path, destination: Path) -> dict:
             contextlib.closing(sqlite3.connect(destination)) as dst:
         src.backup(dst)
         assert dst.execute("PRAGMA quick_check").fetchall() == [("ok",)]
-    os.chmod(destination, 0o444)
+    os.chmod(destination, 0o400)
     return {"database": destination.name, "sha256": sha256(destination),
             "size_bytes": destination.stat().st_size}
 
@@ -433,7 +433,7 @@ def cmd_prepare(args):
     from tests.api.test_calendar_tour_flow import command, execute, inspect
 
     out = args.out
-    out.mkdir(parents=True, exist_ok=False)
+    out.mkdir(mode=0o700, parents=True, exist_ok=False)
     work = out / "work.sqlite"
     copy_input(args.golden, args.golden_sha, work)
     deterministic_ids("repro-prepare")
@@ -506,7 +506,7 @@ def cmd_save(args):
     from tests.api.test_calendar_tour_flow import command, execute, inspect, tour_url
 
     out = args.out
-    out.mkdir(parents=True, exist_ok=False)
+    out.mkdir(mode=0o700, parents=True, exist_ok=False)
     work = out / "work.sqlite"
     copy_input(args.input, args.sha, work)
     deterministic_ids("repro-save")
@@ -571,7 +571,7 @@ def cmd_save(args):
 def cmd_restart(args):
     from tests.api.test_calendar_tour_flow import command, execute, inspect
     out = args.out
-    out.mkdir(parents=True, exist_ok=False)
+    out.mkdir(mode=0o700, parents=True, exist_ok=False)
     work = out / "work.sqlite"
     copy_input(args.input, args.sha, work)
     deterministic_ids("repro-restart")

@@ -245,7 +245,13 @@ already identical here (final digest `4489c91d9fbb…`).
 
 ## Reproduce
 
+The profiling script and its original CLI are retained in the measured PR
+history. Use an isolated worktree of the pinned diagnostic commit and a
+trusted local SQLite backup.
+
 ```bash
+git worktree add --detach ../squash-tour-inspection-profile c1513a52ab725c67764ca693c4e262efd7612253
+cd ../squash-tour-inspection-profile
 PYTHONHASHSEED=0 BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 python scripts/profile_native_tour_inspection.py \
   --input after-W09.sqlite --sha256 438f70915ff88e23d27cddcfdbe8cd38522d09ac2d46b042f21f1582d03e932c \
   --root <fresh-empty-dir> --out result.json --scenario states --mode timing

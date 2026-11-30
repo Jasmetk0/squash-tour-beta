@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 263 HOTOVO, 20 ROZPRACOVÁNO, 2270 NEZAHÁJENO; zbývá 2290 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 264 HOTOVO, 20 ROZPRACOVÁNO, 2269 NEZAHÁJENO; zbývá 2289 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -2662,7 +2662,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `munich` | [BMW Open by American Express](REAL_TENNIS_TOURNAMENT_REGISTER.md#munich-2022) | Munich | ATP 250 | 2022-04-25 – 2022-05-01 | HOTOVO |
 | `madrid` | [Mutua Madrid Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#madrid-2022) | Madrid | Masters 1000 | 2022-05-01 – 2022-05-08 | HOTOVO |
 | `rome` | [Internazionali BNL d’Italia](REAL_TENNIS_TOURNAMENT_REGISTER.md#rome-2022) | Rome | Masters 1000 | 2022-05-08 – 2022-05-15 | HOTOVO |
-| `geneva` | Geneva Open [alias] | — | ATP 250 | 2022-05-15 – 2022-05-21 | NEZAHÁJENO |
+| `geneva` | [Gonet Geneva Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#geneva-2022) | Geneva | ATP 250 | 2022-05-15 – 2022-05-21 | HOTOVO |
 | `lyon_old` | Open Parc Auvergne-Rhône-Alpes Lyon (pre-2025 edition) [alias] | — | ATP 250 | 2022-05-15 – 2022-05-21 | NEZAHÁJENO |
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2022-06-06 – 2022-06-12 | NEZAHÁJENO |
 | `stuttgart` | BOSS OPEN [alias] | — | ATP 250 | 2022-06-06 – 2022-06-12 | NEZAHÁJENO |
@@ -3364,3 +3364,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-30:** Madrid 2022 nominálně dokončen; předstartovní Main a oba konečné ATP losy a finance vizuálně, dobový rulebook a Day1 textově. Main56/Q28, 76 uzlů, Q25/16/0, EUR proti chybnému dolarovému symbolu a překryv Q2/Main doloženy. Registry synchronizovány.
 
 **Aktualizace pokrytí 2026-11-30:** Rome 2022 nominálně dokončeno; oba konečné ATP losy a finanční tabulky, všechny čtyři stránky Main/Q originálních acceptance vizuálně. Main44+1+4+7, Q24+4 proti původní předběžné 21+3+4, cutoff42/73 a konečný47/89, 76 uzlů, Q25/16/0 a nedělní překryv doloženy. Registry synchronizovány.
+
+**Aktualizace pokrytí 2026-11-30:** Geneva 2022 nominálně dokončena; předstartovní a konečný pořadatelský Main vizuálně, RTS dobový plán, dobová vstupní listina a rulebook. Q finance2870/1565 EUR sekundární shoda P*, chybné staré tabulky odmítnuty. Main28/Q16, 39 uzlů, Q2/Main a skutečný úterní R32/R16 překryv odděleny od plánu. Registry synchronizovány.

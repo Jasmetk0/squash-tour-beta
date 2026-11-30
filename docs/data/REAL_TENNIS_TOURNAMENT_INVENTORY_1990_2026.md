@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 253 HOTOVO, 20 ROZPRACOVÁNO, 2280 NEZAHÁJENO; zbývá 2300 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 254 HOTOVO, 20 ROZPRACOVÁNO, 2279 NEZAHÁJENO; zbývá 2299 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -140,12 +140,12 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2019 | 63 | 4 | 67 | 0 | 0 | 67 | 67 | 0 |
 | 2020 | 29 | 3 | 32 | 0 | 0 | 32 | 32 | 13 |
 | 2021 | 58 | 4 | 62 | 0 | 0 | 62 | 62 | 7 |
-| 2022 | 65 | 4 | 69 | 17 | 2 | 50 | 52 | 4 |
+| 2022 | 65 | 4 | 69 | 18 | 2 | 49 | 51 | 4 |
 | 2023 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
 | 2026 | 55 | 4 | 59 | 49 | 10 | 0 | 10 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **253** | **20** | **2280** | **2300** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **254** | **20** | **2279** | **2299** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2652,7 +2652,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `dubai` | [Dubai Duty Free Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#dubai-2022) | Dubai | ATP 500 | 2022-02-21 – 2022-02-26 | HOTOVO |
 | `santiago` | [Chile Dove Men+Care Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#santiago-2022) | Santiago | ATP 250 | 2022-02-21 – 2022-02-27 | HOTOVO |
 | `indian_wells` | [BNP Paribas Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#indian-wells-2022) | Indian Wells | Masters 1000 | 2022-03-10 – 2022-03-20 | HOTOVO |
-| `miami` | Miami Open [alias] | — | Masters 1000 | 2022-03-23 – 2022-04-03 | NEZAHÁJENO |
+| `miami` | [Miami Open presented by Itaú](REAL_TENNIS_TOURNAMENT_REGISTER.md#miami-2022) | Miami Gardens | Masters 1000 | 2022-03-23 – 2022-04-03 | HOTOVO |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2022-04-04 – 2022-04-10 | NEZAHÁJENO |
 | `marrakech` | Grand Prix Hassan II [alias] | — | ATP 250 | 2022-04-04 – 2022-04-10 | NEZAHÁJENO |
 | `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2022-04-10 – 2022-04-17 | NEZAHÁJENO |
@@ -3344,3 +3344,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-30:** Santiago 2022 nominálně dokončeno; oba konečné ATP losy a finance vizuálně, dobový rulebook a listina potvrzují Main19+2SE+3WC+4Q/Q14+2. Q12/6/0, 39 uzlů, Q19.–20.2./Main21.–27.2., R32 4+8, R16 4+4, Main los19.2.18:30 a F27.2.18:00 místně doloženy. Registry synchronizovány.
 
 **Aktualizace pokrytí 2026-11-30:** Indian Wells 2022 nominálně dokončeno; obě stránky předstartovního i konečného Main a konečný Q vizuálně. Main96/128, 32 BYE, Q48/24 seedů, 12 postupů, nominální kvóty 78–79 DA+0–1 SE+5 WC+12 Q a Q43+5, 131 uzlů, dobové Q16/8/0, Main6468645+Q231060 USD. Registry synchronizovány.
+
+**Aktualizace pokrytí 2026-11-30:** Miami 2022 nominálně dokončeno; obě stránky konečného ATP Main, Q a F OOP vizuálně, pořadatelská listina/WC, dobový rulebook a TV plán. Main96/128, Q48, 32 BYE, 131 uzlů, Main6458645+Q231060 USD, Q16/8/0, volný singlový den2.4. a F3.4.13:00. Registry synchronizovány.

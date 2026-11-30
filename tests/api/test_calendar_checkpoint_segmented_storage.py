@@ -286,7 +286,11 @@ def test_restore_and_fork_keep_independent_histories(tmp_path, prepared_slots, m
         save_tour(server)
         restore(server, saved["revision_id"])
         restored = live(path)
-        assert restored.payload_json == accepted.payload_json and restored.manifest is not None
+        # Restore installs the Saved value (mapping keys sorted), in either
+        # layout; compare the value and its canonical fingerprint, not bytes.
+        from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
+        assert restored.fingerprint == accepted.fingerprint and restored.manifest is not None
+        assert parse_checkpoint_json(restored.payload_json) == parse_checkpoint_json(accepted.payload_json)
         assert inspect(server)["next_slot"] == accepted_view["next_slot"]
         assert _request("POST", tour_url(server) + "/execute", request) == (201, first)
         created = fork(server, saved["revision_id"], name="Segmented source fork")

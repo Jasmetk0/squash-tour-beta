@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 218 HOTOVO, 18 ROZPRACOVÁNO, 2317 NEZAHÁJENO; zbývá 2335 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 219 HOTOVO, 18 ROZPRACOVÁNO, 2316 NEZAHÁJENO; zbývá 2334 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -131,7 +131,7 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2020 | 29 | 3 | 32 | 0 | 0 | 32 | 32 | 13 |
 | 2021 | 58 | 4 | 62 | 0 | 0 | 62 | 62 | 7 |
 | 2022 | 65 | 4 | 69 | 0 | 0 | 69 | 69 | 4 |
-| 2023 | 62 | 4 | 66 | 44 | 4 | 18 | 22 | 0 |
+| 2023 | 62 | 4 | 66 | 45 | 4 | 17 | 21 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
 | 2026 | 55 | 4 | 59 | 49 | 10 | 0 | 10 | 0 |
@@ -2749,7 +2749,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `los_cabos` | [Los Cabos](REAL_TENNIS_TOURNAMENT_REGISTER.md#los-cabos-2023) | Los Cabos | ATP 250 | 2023-07-31 – 2023-08-05 | HOTOVO |
 | `washington` | [Washington](REAL_TENNIS_TOURNAMENT_REGISTER.md#washington-2023) | Washington D.C. | ATP 500 | 2023-07-31 – 2023-08-06 | HOTOVO |
 | `canadian_open` | [Toronto](REAL_TENNIS_TOURNAMENT_REGISTER.md#toronto-2023) | Toronto | Masters 1000 | 2023-08-07 – 2023-08-13 | HOTOVO |
-| `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2023-08-13 – 2023-08-20 | NEZAHÁJENO |
+| `cincinnati` | [Cincinnati](REAL_TENNIS_TOURNAMENT_REGISTER.md#cincinnati-2023) | Mason | Masters 1000 | 2023-08-13 – 2023-08-20 | HOTOVO |
 | `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2023-08-20 – 2023-08-26 | NEZAHÁJENO |
 | `chengdu` | Chengdu Open [alias] | — | ATP 250 | 2023-09-20 – 2023-09-26 | NEZAHÁJENO |
 | `hangzhou` | Zhuhai | Zhuhai | ATP 250 | 2023-09-20 – 2023-09-26 | NEZAHÁJENO |
@@ -3270,3 +3270,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-30:** Washington 2023 nominálně dokončen; konečný ATP Main vizuálně, Q finance sekundární shoda, dobové 48+24 kvóty a 10/4/0 body potvrzeny, chybná EUR hlavička Day1 a dešťové posuny odděleny. Registry synchronizovány.
 
 **Aktualizace pokrytí 2026-11-30:** Toronto 2023 nominálně dokončeno; oba konečné ATP losy a finanční tabulky vizuálně, dobové Main44+4+7+1 a Q24+4, 25/16/0 Q body, R64/R32 13+11 a 1+15 doloženy. Rozpor Q cutoff42/85 a odstoupení Q seed11 odděleny. Registry synchronizovány.
+
+**Aktualizace pokrytí 2026-11-30:** Cincinnati 2023 nominálně dokončeno; oba předstartovní a konečné ATP losy, úterní Main, pondělní OOP revize3 a F OOP vizuálně, 44+4+7+1 a Q24+4, obě finanční tabulky primární. Nedělní překryv a pondělní déšť odděleny. Registry synchronizovány.

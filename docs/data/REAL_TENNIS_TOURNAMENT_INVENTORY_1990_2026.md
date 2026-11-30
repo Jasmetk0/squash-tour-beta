@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 249 HOTOVO, 20 ROZPRACOVÁNO, 2284 NEZAHÁJENO; zbývá 2304 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 250 HOTOVO, 20 ROZPRACOVÁNO, 2283 NEZAHÁJENO; zbývá 2303 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -140,12 +140,12 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2019 | 63 | 4 | 67 | 0 | 0 | 67 | 67 | 0 |
 | 2020 | 29 | 3 | 32 | 0 | 0 | 32 | 32 | 13 |
 | 2021 | 58 | 4 | 62 | 0 | 0 | 62 | 62 | 7 |
-| 2022 | 65 | 4 | 69 | 13 | 2 | 54 | 56 | 4 |
+| 2022 | 65 | 4 | 69 | 14 | 2 | 53 | 55 | 4 |
 | 2023 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
 | 2026 | 55 | 4 | 59 | 49 | 10 | 0 | 10 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **249** | **20** | **2284** | **2304** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **250** | **20** | **2283** | **2303** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2648,7 +2648,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `doha` | [Qatar ExxonMobil Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#doha-2022) | Doha | ATP 250 | 2022-02-14 – 2022-02-19 | HOTOVO |
 | `lyon` | [Open 13 Provence](REAL_TENNIS_TOURNAMENT_REGISTER.md#marseille-2022) | Marseille | ATP 250 | 2022-02-14 – 2022-02-20 | ROZPRACOVÁNO |
 | `rio` | [Rio Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#rio-de-janeiro-2022) | Rio de Janeiro | ATP 500 | 2022-02-14 – 2022-02-20 | HOTOVO |
-| `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2022-02-21 – 2022-02-26 | NEZAHÁJENO |
+| `acapulco` | [Abierto Mexicano Telcel](REAL_TENNIS_TOURNAMENT_REGISTER.md#acapulco-2022) | Acapulco | ATP 500 | 2022-02-21 – 2022-02-26 | HOTOVO |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2022-02-21 – 2022-02-26 | NEZAHÁJENO |
 | `santiago` | Chile Open [alias] | — | ATP 250 | 2022-02-21 – 2022-02-27 | NEZAHÁJENO |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2022-03-10 – 2022-03-20 | NEZAHÁJENO |
@@ -3336,3 +3336,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-30:** Rio de Janeiro 2022 nominálně dokončeno; oba konečné ATP losy a finance vizuálně, pořadatelský magazín a lednové vstupní listiny potvrzují výjimečný Main28/Q16, 39 uzlů, dobové A+/SE a Q rezervy a Q20/10/0. Registry synchronizovány.
 
 **Aktualizace pokrytí 2026-11-30:** Marseille 2022 rozpracována (E: Q14+2 vs12+4). Oba konečné ATP losy a finance vizuálně, pořadatelský plán, dobová vstupní listina a rulebook textově. Oba plánované překryvy a 39 uzlů doloženy; spor o Q WC zachován. Registry synchronizovány.
+
+**Aktualizace pokrytí 2026-11-30:** Acapulco 2022 nominálně dokončeno; oba konečné ATP losy a finance vizuálně, dobová úplná vstupní listina a pořadatel potvrzují nominální Main23+3WC+1 podmíněná WC+1SE+4Q/Q13+3, Q20/10/0, 43 uzlů a plán Q19.–20.2./Main21.–26.2. Doplňeny také dvě dříve vynechané checklistové řádky Rio/Marseille 2022 bez změny jejich stavu. Registry synchronizovány.

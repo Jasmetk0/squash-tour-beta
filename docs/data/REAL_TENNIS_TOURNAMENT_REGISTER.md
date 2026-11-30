@@ -24082,7 +24082,7 @@ Pořadatelské zprávy 4./5.6. potvrzují víkendovou kvalifikaci, nedělní čt
 | Řádné Q postupy | — | 4 |
 | Uzly | 27 | 12 |
 
-Main12+8+4+2+1=27, Q8+4=12, celkem39 nominálních uzlů; BO3, čtyři Q sekce po čtyřech, dvě výhry k postupu. ATP Day1 explicitně stanoví 0 bodů za první prohru po BYE, odměna R16 tím nemění pásmo. Skutečný walkover v QF a odstoupení v Q2/R16 nezmenšují plánovanou kapacitu.
+Main12+8+4+2+1=27, Q8+4=12, celkem39 nominálních uzlů; BO3, čtyři Q sekce po čtyřech, dvě výhry k postupu. ATP Day1 explicitně stanoví 0 bodů za první prohru po BYE, odměna R16 tím nemění pásmo. Skutečný walkover v QF a odstoupení v Q2/QF nezmenšují plánovanou kapacitu.
 
 ### 5. Body a odměny (EUR)
 

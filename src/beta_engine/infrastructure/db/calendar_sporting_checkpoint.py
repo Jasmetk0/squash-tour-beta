@@ -246,7 +246,15 @@ def put_checkpoint(session, state, *, _layout_hint=None):
 
     if session.get(CalendarPlayerSportingCheckpointModel, (state.run_id, state.branch_id)):
         raise ValueError('Calendar sporting checkpoint already exists; cannot overwrite')
-    write_live_checkpoint(session, state, current=None, layout_hint=_layout_hint)
+    if _layout_hint == 'segmented' or os.environ.get(_STORAGE_MODE_ENV, '').strip():
+        write_live_checkpoint(session, state, current=None, layout_hint=_layout_hint)
+        return
+    # Default: the original monolithic insert, unchanged.
+    session.add(CalendarPlayerSportingCheckpointModel(
+        run_id=state.run_id, branch_id=state.branch_id,
+        fingerprint=state.fingerprint, payload_json=state.model_dump_json(),
+    ))
+    session.flush()
 
 
 def _knockout(evidence):
@@ -512,13 +520,22 @@ def restore_checkpoint(session, *, current_payload, target_payload, current, tar
     if live != expected:
         raise ValueError('Live calendar sporting checkpoint differs from current Saved HEAD')
     from beta_engine.infrastructure.db.calendar_sporting_checkpoint_storage import (
-        delete_live_checkpoint,
+        delete_live_checkpoint, is_segmented_payload,
     )
 
-    # The replacement keeps the restored Branch's stored layout (see modes).
-    layout = delete_live_checkpoint(session, run_id=run_id, branch_id=branch_id)
+    row = session.get(CalendarPlayerSportingCheckpointModel, (run_id, branch_id))
+    if row is not None and is_segmented_payload(getattr(row, 'payload_json', None)):
+        # Opt-in segmented layout: delete the row with every segment; the
+        # replacement keeps the restored Branch's stored layout (see modes).
+        layout = delete_live_checkpoint(session, run_id=run_id, branch_id=branch_id)
+        if replacement is not None:
+            put_checkpoint(session, replacement, _layout_hint=layout)
+        return
+    if row is not None:
+        session.delete(row)
+        session.flush()
     if replacement is not None:
-        put_checkpoint(session, replacement, _layout_hint=layout)
+        put_checkpoint(session, replacement)
 
 
 def replace_checkpoint(session, *, previous, successor, _verified_previous=None, _repository=None):

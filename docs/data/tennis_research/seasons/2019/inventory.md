@@ -20,7 +20,7 @@
 | `rio` | Rio Open [alias] | — | ATP 500 | 2019-02-18 – 2019-02-24 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2019-02-25 – 2019-03-02 | @@STATUS:acapulco@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2019-02-25 – 2019-03-02 | @@STATUS:dubai@@ |
-| `sao_paulo` | Brasil Open São Paulo [alias] | — | ATP 250 | 2019-02-25 – 2019-03-03 | @@STATUS:sao_paulo@@ |
+| `sao_paulo` | [Brasil Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#brasil-open-2019) | São Paulo | ATP 250 | 2019-02-25 – 2019-03-03 | @@STATUS:sao_paulo@@ |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2019-03-07 – 2019-03-17 | @@STATUS:indian_wells@@ |
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2019-03-20 – 2019-03-31 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2019-04-08 – 2019-04-14 | @@STATUS:houston@@ |

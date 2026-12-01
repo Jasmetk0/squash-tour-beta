@@ -13,6 +13,8 @@ case "${1:?case}" in
   w12-aa) WEEK=12; MODE=timing ;;
   w15-aa) WEEK=15; MODE=timing ;;
   w15-replay) WEEK=15; MODE=replay ;;
+  w12-prewarm) WEEK=12; MODE=prewarm ;;
+  w15-prewarm) WEEK=15; MODE=prewarm ;;
   *) exit 2 ;;
 esac
 export WEEK MODE

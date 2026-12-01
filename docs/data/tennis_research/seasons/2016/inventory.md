@@ -14,7 +14,7 @@
 | `sofia` | Sofia | Sofia | ATP 250 | 2016-02-01 – 2016-02-07 | @@STATUS:sofia@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2016-02-08 – 2016-02-14 | @@STATUS:buenos_aires@@ |
 | `dallas` | Memphis | Memphis | ATP 250 | 2016-02-08 – 2016-02-14 | @@STATUS:dallas@@ |
-| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2016-02-08 – 2016-02-14 | @@STATUS:rotterdam@@ |
+| `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2016) | Rotterdam | ATP 500 | 2016-02-08 – 2016-02-14 | @@STATUS:rotterdam@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2016-02-15 – 2016-02-21 | @@STATUS:delray_beach@@ |
 | `lyon` | Marseille | Marseille | ATP 250 | 2016-02-15 – 2016-02-21 | @@STATUS:lyon@@ |
 | `rio` | Rio Open [alias] | — | ATP 500 | 2016-02-15 – 2016-02-21 | @@STATUS:rio@@ |

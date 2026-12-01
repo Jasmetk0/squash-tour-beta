@@ -11,6 +11,7 @@ import math
 from copy import deepcopy
 from dataclasses import fields, is_dataclass
 from enum import Enum
+from itertools import islice
 from types import SimpleNamespace
 from typing import NamedTuple
 
@@ -352,8 +353,73 @@ def remember_committed_global_sources(repository, source, captured, *, _take_own
             decode=lambda _component: captured[1])
 
 
+def _decoded_checkpoint_exceeds_budget(component, limit):
+    """Prove only an admission lower bound for an already decoded JSON v13 body.
+
+    Count disjoint pieces of the actual player records, never extrapolate from
+    a sample or a declared hash. JSON string encoding needs at least len(s)+2
+    characters (escapes/UTF-8 can only increase the byte count); a key also
+    needs its colon. Every JSON value needs at least one character; a list
+    needs brackets, separators and one character per item. For attribute pairs
+    ["name", value], replace that item's one-character lower bound with its
+    own bracket/string/separator/value minimum. Ignore all other data.
+    A strict excess is sufficient; an inconclusive scan uses the original
+    serialization/cache path. No serialized data, proof or model is retained.
+
+    Fixed scan caps only limit the optimization, never parsing or validation.
+    This is called ONLY for actual JSON-decoded private Saved payloads; the
+    normal strict decoder and actual fingerprint/scope check still run.
+    """
+    if type(component) is not dict:
+        return False
+    state = component.get('state')
+    if type(state) is not dict or state.get('schema_version') != 'calendar_sporting_checkpoint.v13':
+        return False
+    events = state.get('events')
+    if type(events) is not list:
+        return False
+    # Cap the amount of additional Python work even for an inconclusive
+    # checkpoint. Every counted occurrence is a distinct serialized path.
+    remaining_rows = 48_000
+    total = 0
+    for event in islice(events, 128):
+        if type(event) is not dict:
+            continue
+        advance = event.get('advance')
+        groups = [event.get('players')]
+        if type(advance) is dict:
+            groups.extend(advance.get(key) for key in (
+                'completed_players', 'developed_players', 'recovered_players', 'target_players',
+            ))
+        for group in groups:
+            if type(group) is not list:
+                continue
+            for record in islice(group, remaining_rows):
+                remaining_rows -= 1
+                if type(record) is dict:
+                    for key, value in islice(record.items(), 32):
+                        if type(key) is not str:
+                            continue
+                        total += len(key) + 3
+                        if type(value) is str:
+                            total += len(value) + 2
+                        elif type(value) is list:
+                            total += max(2, 1 + 2 * len(value))
+                            if key == 'attributes':
+                                for pair in islice(value, 64):
+                                    if type(pair) is list and len(pair) == 2 and type(pair[0]) is str:
+                                        total += len(pair[0]) + 5
+                        else:
+                            total += 1
+                    if total > limit:
+                        return True
+            if remaining_rows == 0:
+                return False
+    return False
+
+
 def decoded_global_checkpoint_component(repository, component, *, run_id, branch_id, decode,
-                                       _component_text=None):
+                                       _component_text=None, _decoded_saved_json=False):
     """Strict v13 decode data bound to the complete actual component.
 
     Tour-only Saves need not decode an unchanged 1,000-player checkpoint again.
@@ -361,6 +427,8 @@ def decoded_global_checkpoint_component(repository, component, *, run_id, branch
     full physical Saved, ownership, dependency and math gates stay mandatory.
     ``_component_text`` may only be the proven canonical span of exactly
     ``component`` (canonical_json(component)); it replaces re-encoding it.
+    ``_decoded_saved_json`` is internal to the authenticated Saved JSON reader;
+    it permits only a conservative cache-admission lower bound, never a proof.
     """
     def checked(source):
         value = decode(source.payload['calendar_player_sporting_checkpoint'])
@@ -370,9 +438,15 @@ def decoded_global_checkpoint_component(repository, component, *, run_id, branch
         payload={'calendar_player_sporting_checkpoint': component})
     serialized = (('{"calendar_player_sporting_checkpoint":' + _component_text + '}')
         if type(_component_text) is str else None)
-    value = _decoded_value(repository, source, checked,
-        cache_name='_global_tour_projection_cache', byte_limit=MAX_GLOBAL_TOUR_BYTES,
-        entry_limit=4, _serialized=serialized)
+    if (repository is not None and _decoded_saved_json and serialized is None
+            and _decoded_checkpoint_exceeds_budget(component, MAX_GLOBAL_TOUR_BYTES)):
+        # No possible retained entry can fit. Match the ordinary oversize
+        # branch of _decoded_value: strict decode/check; no lookup or retention.
+        value = checked(source)
+    else:
+        value = _decoded_value(repository, source, checked,
+            cache_name='_global_tour_projection_cache', byte_limit=MAX_GLOBAL_TOUR_BYTES,
+            entry_limit=4, _serialized=serialized)
     # checked() bound the strict decode to this entire component. Every hit
     # rehashes that full envelope and returns a defensive private copy.
     from beta_engine.domain.tournaments.calendar_global_slots import _prime_private_fingerprint

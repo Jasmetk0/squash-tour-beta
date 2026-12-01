@@ -2,7 +2,7 @@
 # Same-host paired screening only: exact A and diagnostic-only scheduling B.
 set -euo pipefail
 WEEK="${1:?week}"
-[[ "$WEEK" == 12 || "$WEEK" == 15 ]]
+[[ "$WEEK" == 09 || "$WEEK" == 12 || "$WEEK" == 15 ]]
 export WEEK
 export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 BETA_ENGINE_MATCH_WORKERS=0 PYTHONHASHSEED=0 PYTHONUNBUFFERED=1
 ROOT_EVIDENCE="$RUNNER_TEMP/cold-order-evidence"
@@ -37,6 +37,7 @@ for ((i=0;i<${#ORDER};i++)); do
   engine="engine-${variant,,}"
   export EVIDENCE="$ROOT_EVIDENCE/$((i+1))-$variant"
   export COLD_COPY="$RUNNER_TEMP/cold-copy-$((i+1))-$variant"
+  echo "COLD_SCREEN_ARM $variant after-W$WEEK"
   mkdir -p "$EVIDENCE" "$COLD_COPY"
   (cd "$engine" && PYTHONPATH=src:.:scripts python - <<'PY'
 import os,json,shutil
@@ -59,7 +60,7 @@ assert snap["saved_revision_count"]==row["saved_revision_count"]
 PY
 )
   set +e
-  (cd "$engine" && PYTHONPATH=src:.:scripts timeout --kill-after=20s 8m python - <<'PY'
+  (cd "$engine" && PYTHONPATH=src:.:scripts python ../diag/scripts/run_guarded_cold.py --out "$EVIDENCE/guard.jsonl" --max-rss-mib 5632 --max-seconds 240 -- python - <<'PY'
 import os,sys,json,time
 from pathlib import Path
 e=Path(os.environ["EVIDENCE"])

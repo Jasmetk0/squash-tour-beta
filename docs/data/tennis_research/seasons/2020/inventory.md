@@ -14,7 +14,7 @@
 | `dallas` | [New York Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#new-york-open-2020) | New York | ATP 250 | 2020-02-10 – 2020-02-16 | @@STATUS:dallas@@ |
 | `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2020) | Rotterdam | ATP 500 | 2020-02-10 – 2020-02-16 | @@STATUS:rotterdam@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2020-02-17 – 2020-02-23 | @@STATUS:delray_beach@@ |
-| `lyon` | Grand Prix Auvergne-Rhône-Alpes [alias] | — | ATP 250 | 2020-02-17 – 2020-02-23 | @@STATUS:lyon@@ |
+| `lyon` | [Open 13 Provence](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-13-provence-2020) | Marseille | ATP 250 | 2020-02-17 – 2020-02-23 | @@STATUS:lyon@@ |
 | `rio` | Rio Open [alias] | — | ATP 500 | 2020-02-17 – 2020-02-23 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2020-02-24 – 2020-02-29 | @@STATUS:acapulco@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2020-02-24 – 2020-02-29 | @@STATUS:dubai@@ |

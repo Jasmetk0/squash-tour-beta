@@ -64,7 +64,7 @@
 | `moscow` | [VTB Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#vtb-kremlin-cup-2018) | Moscow | ATP 250 | 2018-10-15 – 2018-10-21 | @@STATUS:moscow@@ |
 | `stockholm` | [Intrum Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#intrum-stockholm-open-2018) | Stockholm | ATP 250 | 2018-10-15 – 2018-10-21 | @@STATUS:stockholm@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2018-10-22 – 2018-10-28 | @@STATUS:basel@@ |
-| `vienna` | Erste Bank Open [alias] | — | ATP 500 | 2018-10-22 – 2018-10-28 | @@STATUS:vienna@@ |
+| `vienna` | [Erste Bank Open 500](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-500-2018) | Vienna | ATP 500 | 2018-10-22 – 2018-10-28 | @@STATUS:vienna@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2018-10-29 – 2018-11-04 | @@STATUS:paris_masters@@ |
 | `next_gen_atp_finals` | Next Gen ATP Finals | — | Next Gen Finals | 2018-11-06 – 2018-11-10 | @@STATUS:next_gen_atp_finals@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2018-11-11 – 2018-11-18 | @@STATUS:atp_finals@@ |

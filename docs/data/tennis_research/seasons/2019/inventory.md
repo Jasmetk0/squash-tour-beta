@@ -62,7 +62,7 @@
 | `brussels` | [European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#european-open-2019) | Antwerp | ATP 250 | 2019-10-14 – 2019-10-20 | @@STATUS:brussels@@ |
 | `moscow` | [VTB Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#vtb-kremlin-cup-2019) | Moskva | ATP 250 | 2019-10-14 – 2019-10-20 | @@STATUS:moscow@@ |
 | `stockholm` | [Intrum Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#intrum-stockholm-open-2019) | Stockholm | ATP 250 | 2019-10-14 – 2019-10-20 | @@STATUS:stockholm@@ |
-| `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2019-10-21 – 2019-10-27 | @@STATUS:basel@@ |
+| `basel` | [Swiss Indoors Basel](REAL_TENNIS_TOURNAMENT_REGISTER.md#swiss-indoors-basel-2019) | Basel | ATP 500 | 2019-10-21 – 2019-10-27 | @@STATUS:basel@@ |
 | `vienna` | Erste Bank Open [alias] | — | ATP 500 | 2019-10-21 – 2019-10-27 | @@STATUS:vienna@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2019-10-28 – 2019-11-03 | @@STATUS:paris_masters@@ |
 | `next_gen_atp_finals` | Next Gen ATP Finals | — | Next Gen Finals | 2019-11-05 – 2019-11-09 | @@STATUS:next_gen_atp_finals@@ |

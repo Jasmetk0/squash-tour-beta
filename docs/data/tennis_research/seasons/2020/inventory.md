@@ -19,7 +19,7 @@
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2020-02-24 – 2020-02-29 | @@STATUS:acapulco@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2020-02-24 – 2020-02-29 | @@STATUS:dubai@@ |
 | `santiago` | Chile Open [alias] | — | ATP 250 | 2020-02-24 – 2020-03-01 | @@STATUS:santiago@@ |
-| `cincinnati` | New York | New York | Masters 1000 | 2020-08-22 – 2020-08-29 | @@STATUS:cincinnati@@ |
+| `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-open-2020) | New York | Masters 1000 | 2020-08-22 – 2020-08-29 | @@STATUS:cincinnati@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2020-09-08 – 2020-09-13 | @@STATUS:kitzbuhel@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2020-09-14 – 2020-09-21 | @@STATUS:rome@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2020-09-21 – 2020-09-27 | @@STATUS:hamburg@@ |

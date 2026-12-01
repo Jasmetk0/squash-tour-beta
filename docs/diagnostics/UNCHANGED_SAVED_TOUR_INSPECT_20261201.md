@@ -111,3 +111,41 @@ Instead of the previously proposed cross-request scalar hint, use a purely opera
 Run 46700756684 regression job 142833294359 failed in new real HTTP test test_authenticated_oversize_reads_match_original_and_reject_corrupt_head, specifically first `both(server)` after explicit Save, assertion `any(used)` with empty list. Earlier clean/repeated/dirty reads passed the actual-bound and response/physical equality assertions. Unit step passed; remaining HTTP suite reported only this failure. A/B matrix correctly skipped; no production timing evidence. Artifact 15515114114 (GitHub-reported SHA 7278fbdbf1430e58b969bcc0b246960be5813a507643b21471e500948a85b7be). Source review: when existing canonical span is available, original admission already avoids re-encoding and candidate intentionally does not scan. This is a plausible explanation for the first-after-Save assertion failure on small fixture, not yet observed directly in the failed test. Do not equate absence of the new helper with an integrity regression or assume the span cause without retest.
 
 Test-only correction ce67f17cc2873dfd94d324f96d989d5f97472ec8 observes the actual checkpoint admission call's decoded-Saved opt-in and known span length; requires calls, requires helper invocation exactly for no-span inputs, requires real bound success on this fixture, and verifies present span is genuinely oversize under the reduced budget. Initial repeat unchanged must still use actual bound. Full response/physical equality checks and restart/corruption assertions unchanged. No production modification. Re-run [46703345652](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46703345652), workflow 7b6ba55f9a633d51b8a78f46f735445c45905218, diagnostic pin 849b4347d657edf0bc13a76c4d3d10d2b0453954, B exact ce67f17c, A unchanged af3762c. Regression must pass before W09 AB and W15 BA start. No claim of passing corrected test or measured production speedup yet.
+
+
+## Corrected regression and initial production A/B — success
+
+Run [46703345652](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46703345652), all three jobs success. Independently downloaded and checked ZIP integrity and GitHub SHA-256:
+- Regression 15519071509, c3e8439af9fce138f046c8d54e63631dd3e8a35b875d40269c20be81eefc3ebd; 72 infrastructure and 26 HTTP successes (count of success markers in quiet pytest logs), including corrected real HTTP test, changed Saved bytes, corruption, restart, fork, restore, rollback and previous cache/Save/Execute regression cases. No failing markers. Existing SQLAlchemy deprecation warnings. Full project suite not yet run.
+- W09 15520580930, 65067c5064a0de355adf90180d43a2d78f8af9c6359453a2eb43a6036badeeca, AB.
+- W15 15522600597, 00cb3c27d2d415b4832150fe88d0b47036aa4ccfad3e1fedfa155c152dde7978, BA.
+
+Exact A af3762c and B ce67f17c verified, clean source trees and input snapshots. Independently compared reports: input snapshot, logical history, exact Saved table digests, final view, all ordered full response JSON excluding only two documented Save creation timestamps, restart view equal. W09 54 revisions / 53 audit / 8527 nodes; W15 96 / 95 / 15209. No extra HTTP operations. Actual production lower-bound candidate, not forced bypass.
+
+| operation | W09 A→B wall (s) | W15 A→B wall (s) |
+| --- | ---: | ---: |
+| cold setup | 60.006→60.833 | 174.123→169.954 |
+| repeat unchanged | 9.838→9.208 | 21.977→19.858 |
+| Preview | 9.641→8.700 | 20.833→19.203 |
+| Execute | 18.444→17.577 | 44.386→41.683 |
+| first dirty Inspect | 13.123→12.295 | 30.294→28.510 |
+| dirty repeats | 13.102/13.328/12.896→12.046/12.305/11.988 | 30.815/30.385/30.595→28.270/28.638/28.464 |
+| Save | 20.903→20.861 | 52.247→53.047 |
+| first after Save | 10.068→8.927 (-11.33%) | 21.984→19.995 (-9.05%) |
+| repeat after Save | 10.283→8.980 (-12.67%) | 21.576→19.899 (-7.77%) |
+| sequence incl cold setup | 197.634→189.203 (-4.27%) | 485.694→464.816 (-4.30%) |
+| sequence CPU | 196.588→188.551 | 483.388→462.125 |
+| final restart GET | 62.605→61.060 | 174.768→177.782 |
+| total including restart/evidence | 270.466→259.323 | 677.789→658.917 |
+| parent peak RSS MiB | 3944.2→3900.6 | 7492.3→7423.4 |
+| first post-Save RSS after MiB | 1940.8→1894.2 | 3100.0→3059.6 |
+
+One pair per depth, different machines across depths, not a final speedup estimate. W15 cold setup/final restart exceed 120s for both arms; cold work intentionally deferred, no timeout changed. Save small +1.53% W15 needs repeats. HWM cumulative; no leak conclusion. Results warrant repeated same-host measurement.
+
+## Repeated benchmark and real attribution launched
+
+[46711105026](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46711105026), workflow dfdc05d5ee42cae6796ad5fdd64fd1d6c3d1b48e, diagnostic pin 6c5438f1611fd360ac29c58c72e969b7072ad153, observer 15e36995af7d11a2260e2e9f310c942398750f3b. Same unchanged source A af3762c, B ce67f17c (the tested source tree; later PR commits documentation only).
+- W12 ABBA, two independent complete sequences per arm on one runner.
+- W15 ABBAABBAAB, five independent complete sequences per arm on one runner. Fresh copy/process and final restart per trial; no A/B mixing across hosts. Standard 120s violations reported, diagnostic workflow time budget only.
+- W15 BA separate instrumented pair: actual production bound invocation/success/CPU, existing actual envelope encoding count/characters/CPU, existing span use, detailed strict decode/fingerprint/copy/phase counts and GC. Both original functions called; no force-bypass and no extra serialization. Instrumented results not mixed with timing acceptance.
+All continue exact full response, physical history, receipt and restart gates. No production modification or merge. Full W13/W16 benchmark after repeat/attribution results confirm meaningful improvement and bounded overhead; no broad matrix yet.

@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 0a7fda0e21a07a951f8a910e65004add18ccfde0
+          ref: af3762cbaded50fc8b3422394d4f7a639365ecfa
           path: engine-b
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

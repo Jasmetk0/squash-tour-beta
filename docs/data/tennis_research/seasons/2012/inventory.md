@@ -25,7 +25,7 @@
 | `miami` | [Sony Ericsson Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sony-ericsson-open-2012) | Miami | Masters 1000 | 2012-03-21 – 2012-04-01 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2012-04-09 – 2012-04-15 | @@STATUS:houston@@ |
 | `marrakech` | Casablanca | Casablanca | ATP 250 | 2012-04-09 – 2012-04-15 | @@STATUS:marrakech@@ |
-| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2012-04-15 – 2012-04-22 | @@STATUS:monte_carlo@@ |
+| `monte_carlo` | [Monte-Carlo Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#monte-carlo-rolex-masters-2012) | Monte Carlo | Masters 1000 | 2012-04-15 – 2012-04-22 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2012-04-23 – 2012-04-29 | @@STATUS:barcelona@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | ATP 250 | 2012-04-23 – 2012-04-29 | @@STATUS:belgrade_clay_2021@@ |
 | `belgrade_2012` | Belgrade | Belgrade | ATP 250 | 2012-04-30 – 2012-05-06 | @@STATUS:belgrade_2012@@ |

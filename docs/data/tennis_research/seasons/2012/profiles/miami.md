@@ -1,7 +1,7 @@
-<!-- tennis-profile {"anchor":"sony-ericsson-open-2012","coverage":"| 2012 | [Sony Ericsson Open](#sony-ericsson-open-2012) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"sony-ericsson-open-2012","coverage":"| 2012 | [Sony Ericsson Open](#sony-ericsson-open-2012) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓ | HOTOVO (nominální rozsah) |","summary":null} -->
 ## Sony Ericsson Open 2012
 
-**Stav: ROZPRACOVÁNO**
+**Stav: HOTOVO**
 
 ### I — Identita
 Sony Ericsson Open, ATP World Tour Masters 1000, ATP ID 403, ITF M-1000-USA-02A-2012, stabilní ID miami. Tennis Center at Crandon Park, Key Biscayne, Miami, Florida, USA; venkovní tvrdý Laykold (oba originální ATP losy). America/New_York, EDT UTC−04:00. Ředitel Adam Barrett doložen dobovým průvodcem, právní pořadatel neověřen. Historický název opraven pouze v příslušném sezonním řádku; název Sony Open až od 2013. Mužská dvouhra oddělena od WTA. [MIA12-1/2/3/4/5]
@@ -45,12 +45,12 @@ On-site prize money 3973050 USD, total financial commitment 4828050 USD dle dobo
 | R32 | 45 | 23210 |
 | R64 | 25 | 12530 |
 | R96 | 10 | 7680 |
-| Q postup | 16 | samostatně neuvedena |
+| Q postup | 16 | 0 samostatně (odvozeno) |
 | Q2 porážka | 8 | 2290 |
 | Q1 porážka | 0 | 1170 |
 
 Částky i body z obrazů původních ATP singlových losů; Q1 body dle dobového předpisu, prázdné pole v Q losu. Q postupové body přičteny k Main, první porážka po BYE přináší 10 bodů a odměnu 12530. Odlišné italské sekundární hodnoty 712000 atd. odpovídají ženské soutěži a nesmí být přeneseny na mužskou.
-Součet doložených nominálních singlových odměn 3054195 USD. Kontrolní součet deblových odměn z originálního MDD dokumentu (32 párů; částky za pár) 770690 USD. Dohromady 3824885 USD, rozdíl proti on-site prize money 148165 USD. Tento zbytek nelze bez schváleného detailního rozpočtu přisoudit Q postupujícím, dalším složkám či změně rozpočtu. Samostatnou postupovou odměnu nelze definitivně označit nulou pouze z prázdné kolonky; všechny porážkové odměny jsou doloženy. [MIA12-1/2/8/9/10/11]
+Součet nominálních singlových odměn 3054195 USD a deblových 770690 USD přesně odpovídá oběma rozpočtům v Exhibit J ATP 2012, str. 268–269 (USD, Miami). Z on-site 3973050 USD je 99325 USD určeno na retirement a 48840 USD na player promotion; jejich součet 148165 USD přesně vysvětluje dříve otevřený rozdíl. Players money 3824885 USD = 3054195 + 770690. Celý nominální singles rozpočet vyčerpán, žádná samostatná Q postupová odměna. §9.03 navíc výslovně stanoví nulové body WC při první porážce v Main Masters 1000. [MIA12-1/2/8/9/10/12]
 
 ### Z — Zdroje (přístup 2026-12-01)
 - MIA12-1: [ATP Main draw 2012](https://www.protennislive.com/posting/2012/403/mds.pdf), obě strany obrazově ověřeny.
@@ -65,5 +65,7 @@ Součet doložených nominálních singlových odměn 3054195 USD. Kontrolní so
 - MIA12-10: [ATP originální deblový los](https://www.protennislive.com/posting/2012/403/mdd.pdf), str. 1, obrazově ověřeno, pouze kontrola agregovaného rozpočtu.
 - MIA12-11: [anglický přehled](https://en.wikipedia.org/wiki/2012_Sony_Ericsson_Open), [italský přehled](https://it.wikipedia.org/wiki/Miami_Open_2012), sekundární kontrola a riziko záměny ženských odměn.
 
-Všechny tři originální ATP dokumenty vizuálně ověřeny, původní bajty a hash nezískány. Otevřené položky samostatně.
+- MIA12-12: [ATP Official Rulebook 2012, Exhibit J, str. 268–269](https://de.scribd.com/document/123211453/ATP-rulebook-2012), tabulka USD Masters 1000, sloupec Miami; explicitní jednotlivé finanční složky a singles/doubles rozpočty.
+
+Všechny tři originální ATP dokumenty vizuálně ověřeny, původní bajty a hash nezískány. Nominální rozsah dokončen, doplňkové položky samostatně.
 

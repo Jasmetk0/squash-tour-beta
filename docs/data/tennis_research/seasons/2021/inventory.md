@@ -10,7 +10,7 @@
 | `melbourne_2_2021` | Murray River Open [alias] | — | ATP 250 | 2021-02-01 – 2021-02-07 | @@STATUS:melbourne_2_2021@@ |
 | `cordoba` | Córdoba Open [alias] | — | ATP 250 | 2021-02-22 – 2021-02-28 | @@STATUS:cordoba@@ |
 | `montpellier` | [Open Sud de France](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sud-de-france-2021) | Montpellier | ATP 250 | 2021-02-22 – 2021-02-28 | @@STATUS:montpellier@@ |
-| `singapore_2021` | Singapore Open [alias] | — | ATP 250 | 2021-02-22 – 2021-02-28 | @@STATUS:singapore_2021@@ |
+| `singapore_2021` | [Singapore Tennis Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#singapore-tennis-open-2021) | Singapore | ATP 250 | 2021-02-22 – 2021-02-28 | @@STATUS:singapore_2021@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2021-03-01 – 2021-03-07 | @@STATUS:buenos_aires@@ |
 | `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2021-03-01 – 2021-03-07 | @@STATUS:rotterdam@@ |
 | `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2021-03-08 – 2021-03-13 | @@STATUS:doha@@ |

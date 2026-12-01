@@ -25578,7 +25578,7 @@ Main12+8+4+2+1=27, Q8+4=12, celkem39. BO3, standardní tiebreak ve všech setech
 | Q2 porážka | 4 | 6 | 2870 |
 | Q1 porážka | 8 | 0 | 1565 |
 
-Main392950 + Q24000 =416950 EUR nominální mužské dvouhry. Main tabulky shodné v originálním losu, ATP Day1 a press kitu. Q tabulka primární pořadatelský press kit, sekundární DE potvrzení. *BYE výjimka výše. Doubles aritmeticky 117600 EUR (po dvojicích); součet všech nominálních tabulek 534550 EUR se od publikovaných 534555 liší o 5 EUR, bez individuálních účetních dokladů rozdíl nepřidělovat. Nejde o skutečné jednotlivé výplaty.
+Main392950 + Q24000 =416950 EUR nominální mužské dvouhry. Main tabulky shodné v originálním losu, ATP Day1 a press kitu. Q tabulka primární pořadatelský press kit, sekundární DE potvrzení. *BYE výjimka výše. Doubles aritmeticky 104240 EUR (po dvojicích); součet publikovaných nominálních tabulek 521190 EUR se od deklarovaných 534555 liší o 13365 EUR. Rozdíl eventového fondu není rozporem jednotlivých singlových sazeb; bez dalšího dokladu jej nepřidělovat. Nejde o skutečné jednotlivé výplaty.
 
 ### 6. Evidence a omezení (MET22)
 
@@ -25589,7 +25589,7 @@ Main392950 + Q24000 =416950 EUR nominální mužské dvouhry. Main tabulky shodn
 
 ## Otevřené položky k opakované kontrole
 
-**Metz 2022 — H*/E*/R*/Z*:** kompletní předstartovní OOP, přesné původní denní splity a příčina přesahu R32, signed acceptance/DS, Q cutoff, skutečné deadline/rank dates a hodiny losů, předstartovní Main a původní Q PDF, individuální SE, hashe a vizuály. Primární press kit, Main a Day1 textově potvrzují nominální parametry; Q14+2, Q12/6/0, míče a původní program přímo pořadatel; rozdíl eventového součtu 5 EUR nepřidělen.
+**Metz 2022 — H*/E*/R*/Z*:** kompletní předstartovní OOP, přesné původní denní splity a příčina přesahu R32, signed acceptance/DS, Q cutoff, skutečné deadline/rank dates a hodiny losů, předstartovní Main a původní Q PDF, individuální SE, hashe a vizuály. Primární press kit, Main a Day1 textově potvrzují nominální parametry; Q14+2, Q12/6/0, míče a původní program přímo pořadatel; rozdíl eventového součtu 13365 EUR nepřidělen.
 
 **US Open 2022 — H*/E*/R*/Z*:** kompletní předstartovní OOP a původní denní splity, Q acceptance/DS, původní cutoffy, skutečná Q uzávěrka a hodiny losů, předstartovní a konečný Main/Q originál, individuální LL, míče/přesný povrch, dobový GS rulebook, hashe a vizuál ATP preview/rulebooku. Main entry list a průběžný Main los vizuálně; 8/9 WC a 32/32 seedů doloženo, Q PDF 404, nezávislé Q pavouky a pořadatel; sazby/2022 body doloženy, 239 nominálních uzlů.
 

@@ -23,7 +23,7 @@
 | `marbella_2021` | [AnyTech365 Andalucía Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#anytech365-andalucía-open-2021) | Marbella | ATP 250 | 2021-04-05 – 2021-04-11 | @@STATUS:marbella_2021@@ |
 | `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2021-04-11 – 2021-04-18 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2021-04-19 – 2021-04-25 | @@STATUS:barcelona@@ |
-| `belgrade_clay_2021` | Belgrade | Belgrade | ATP 250 | 2021-04-19 – 2021-04-25 | @@STATUS:belgrade_clay_2021@@ |
+| `belgrade_clay_2021` | [Serbia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#serbia-open-2021) | Belgrade | ATP 250 | 2021-04-19 – 2021-04-25 | @@STATUS:belgrade_clay_2021@@ |
 | `estoril` | Millennium Estoril Open [alias] | — | ATP 250 | 2021-04-26 – 2021-05-02 | @@STATUS:estoril@@ |
 | `munich` | BMW Open [alias] | — | ATP 250 | 2021-04-26 – 2021-05-02 | @@STATUS:munich@@ |
 | `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2021-05-02 – 2021-05-09 | @@STATUS:madrid@@ |

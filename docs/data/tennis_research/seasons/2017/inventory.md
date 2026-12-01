@@ -20,7 +20,7 @@
 | `rio` | [Rio Open presented by Claro](REAL_TENNIS_TOURNAMENT_REGISTER.md#rio-open-presented-by-claro-2017) | Rio de Janeiro | ATP 500 | 2017-02-20 – 2017-02-26 | @@STATUS:rio@@ |
 | `acapulco` | [Abierto Mexicano Telcel presentado por HSBC](REAL_TENNIS_TOURNAMENT_REGISTER.md#abierto-mexicano-telcel-presentado-por-hsbc-2017) | Acapulco | ATP 500 | 2017-02-27 – 2017-03-04 | @@STATUS:acapulco@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2017-02-27 – 2017-03-04 | @@STATUS:dubai@@ |
-| `sao_paulo` | Brasil Open São Paulo [alias] | — | ATP 250 | 2017-02-27 – 2017-03-06 | @@STATUS:sao_paulo@@ |
+| `sao_paulo` | [Brasil Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#brasil-open-2017) | São Paulo | ATP 250 | 2017-02-27 – 2017-03-05 | @@STATUS:sao_paulo@@ |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2017-03-09 – 2017-03-19 | @@STATUS:indian_wells@@ |
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2017-03-22 – 2017-04-02 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2017-04-10 – 2017-04-16 | @@STATUS:houston@@ |

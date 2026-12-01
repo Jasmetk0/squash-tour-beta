@@ -6,9 +6,11 @@ case "${1:?case}" in
   w12-phases) WEEK=12; MODE=phases; TRIALS=1 ;;
   w15-phases) WEEK=15; MODE=phases; TRIALS=1 ;;
   w15-aa) WEEK=15; MODE=timing; TRIALS=2 ;;
+  w15-admission-screen) WEEK=15; MODE=timing; TRIALS=2 ;;
   *) exit 2 ;;
 esac
 export WEEK MODE TRIALS
+export CASE_NAME="$1"
 export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 BETA_ENGINE_MATCH_WORKERS=0 PYTHONHASHSEED=0 PYTHONUNBUFFERED=1
 EVIDENCE="$RUNNER_TEMP/warm-evidence"
 export EVIDENCE
@@ -46,6 +48,11 @@ PY
 for ((i=1;i<=TRIALS;i++)); do
   root="$RUNNER_TEMP/warm-$i"
   echo "WARM_TRIAL $i $MODE W$WEEK"
+  export WARM_INSPECT_SCREEN=""
+  if [[ "$CASE_NAME" == w15-admission-screen ]]; then
+    if [[ "$i" == 1 ]]; then WARM_INSPECT_SCREEN=observe-checkpoint-admission; else WARM_INSPECT_SCREEN=bypass-checkpoint-admission; fi
+    export WARM_INSPECT_SCREEN
+  fi
   (cd engine && PYTHONPATH=src:.:scripts WARM_INSPECT_MODE="$MODE" timeout --kill-after=20s 22m python scripts/profile_unchanged_saved_inspect.py --input "$db" --sha256 "$sha" --root "$root" --out "$EVIDENCE/trial-$i.json" --scenario states --mode timing --no-restart) 2>&1 | tee "$EVIDENCE/trial-$i.log"
   rm -rf -- "$root"
 done
@@ -83,6 +90,12 @@ metrics={}
 for i,x in enumerate(rows[0]["requests"]):
     samples=[r["requests"][i] for r in rows]
     metrics[x["label"]]={k:{"samples":[y[k] for y in samples],"median":statistics.median(y[k] for y in samples)} for k in ("wall","process_cpu","rss_mib_after","peak_rss_mib")}
+if os.environ["CASE_NAME"]=="w15-admission-screen":
+    sizes=[int(line.split()[1]) for line in (e/"trial-1.log").read_text().splitlines() if line.startswith("WARM_SCREEN_ADMISSION_TEXT ")]
+    bypasses=sum(line.startswith("WARM_SCREEN_BYPASS_CHECKPOINT_ADMISSION ") for line in (e/"trial-2.log").read_text().splitlines())
+    assert sizes and min(sizes)>64*2**20, sizes
+    assert bypasses>0
+    (e/"admission-screen.json").write_text(json.dumps({"arm_order":"AB","observed_a_admission_text_lengths":sizes,"b_bypasses":bypasses,"note":"diagnostic forced bypass only; not a production eligibility implementation"},indent=2))
 out={"trials":len(rows),"mode":os.environ["MODE"],"metrics":metrics,"equal":True,"note":"No restart after final Save in this screening run; final acceptance includes restart. Instrumented and timing runs not directly compared."}
 (e/"summary.json").write_text(json.dumps(out,indent=2))
 print("WARM_SUMMARY",json.dumps(out))

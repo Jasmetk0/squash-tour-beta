@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | `brisbane` | Brisbane International [alias] | — | ATP 250 | 2017-12-31 – 2018-01-07 | @@STATUS:brisbane@@ |
 | `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2018-01-01 – 2018-01-06 | @@STATUS:doha@@ |
-| `hong_kong` | Pune | Pune | ATP 250 | 2018-01-01 – 2018-01-06 | @@STATUS:hong_kong@@ |
+| `hong_kong` | [Tata Open Maharashtra](REAL_TENNIS_TOURNAMENT_REGISTER.md#tata-open-maharashtra-2018) | Pune | ATP 250 | 2018-01-01 – 2018-01-06 | @@STATUS:hong_kong@@ |
 | `sydney_2019` | Sydney International 2019 [alias] | — | ATP 250 | 2018-01-07 – 2018-01-13 | @@STATUS:sydney_2019@@ |
 | `auckland` | ASB Classic [alias] | — | ATP 250 | 2018-01-08 – 2018-01-13 | @@STATUS:auckland@@ |
 | `cordoba` | Quito | Quito | ATP 250 | 2018-02-05 – 2018-02-11 | @@STATUS:cordoba@@ |

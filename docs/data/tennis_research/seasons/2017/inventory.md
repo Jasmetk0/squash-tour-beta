@@ -56,7 +56,7 @@
 | `metz` | [Moselle Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#moselle-open-2017) | Metz | ATP 250 | 2017-09-18 – 2017-09-24 | @@STATUS:metz@@ |
 | `st_petersburg` | [St. Petersburg Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#st-petersburg-open-2017) | Saint Petersburg | ATP 250 | 2017-09-18 – 2017-09-24 | @@STATUS:st_petersburg@@ |
 | `chengdu` | [Chengdu Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#chengdu-open-2017) | Chengdu | ATP 250 | 2017-09-25 – 2017-10-01 | @@STATUS:chengdu@@ |
-| `shenzhen_2018` | Shenzhen Open (2018) [alias] | — | ATP 250 | 2017-09-25 – 2017-10-01 | @@STATUS:shenzhen_2018@@ |
+| `shenzhen_2018` | [Shenzhen Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#shenzhen-open-2017) | Shenzhen | ATP 250 | 2017-09-25 – 2017-10-01 | @@STATUS:shenzhen_2018@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | 2017-10-02 – 2017-10-08 | @@STATUS:beijing@@ |
 | `tokyo` | Japan Open [alias] | — | ATP 500 | 2017-10-02 – 2017-10-08 | @@STATUS:tokyo@@ |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2017-10-08 – 2017-10-15 | @@STATUS:shanghai@@ |

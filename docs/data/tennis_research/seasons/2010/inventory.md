@@ -28,7 +28,7 @@
 | `monte_carlo` | [Monte-Carlo Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#monte-carlo-rolex-masters-2010) | Monte Carlo (Roquebrune-Cap-Martin) | Masters 1000 | 2010-04-11 – 2010-04-18 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2010-04-19 – 2010-04-25 | @@STATUS:barcelona@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2010-04-25 – 2010-05-02 | @@STATUS:rome@@ |
-| `munich` | BMW Open [alias] | — | ATP 250 | 2010-05-02 – 2010-05-09 | @@STATUS:munich@@ |
+| `munich` | [BMW Open by FWU Retakaful](REAL_TENNIS_TOURNAMENT_REGISTER.md#bmw-open-by-fwu-retakaful-2010) | Munich | ATP 250 | 2010-05-02 – 2010-05-09 | @@STATUS:munich@@ |
 | `belgrade_2012` | Belgrade | Belgrade | ATP 250 | 2010-05-03 – 2010-05-09 | @@STATUS:belgrade_2012@@ |
 | `estoril` | Estoril | Estoril | ATP 250 | 2010-05-03 – 2010-05-09 | @@STATUS:estoril@@ |
 | `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2010-05-09 – 2010-05-16 | @@STATUS:madrid@@ |

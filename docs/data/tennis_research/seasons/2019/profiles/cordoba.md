@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"cordoba-2019","coverage":"| 2019 | [Córdoba](#cordoba-2019) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓ | HOTOVO (nominální rozsah) |","summary":null} -->
+<!-- tennis-profile {"anchor":"córdoba-2019","coverage":"| 2019 | [Córdoba](#córdoba-2019) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓ | HOTOVO (nominální rozsah) |","summary":null} -->
 ## Córdoba 2019
 
 **Stav: HOTOVO (nominální rozsah)** — 2026-12-01; mužská dvouhra.
@@ -65,13 +65,13 @@ Oficiální losy COR19-1/2 a Exhibit J, tištěná str. 289 (COR19-16), vizuáln
 - COR19-3: [ATP Media Guide 2019, adresář, str. 17](https://www.atptour.com/-/media/files/media-guide/2019/2019-atp-media-guide.pdf#page=17), indexovaný text.
 - COR19-4: [Argentinská Poslanecká sněmovna, 5204-D-2018](https://www.hcdn.gob.ar/comisiones/permanentes/cdeportes/proyecto.html?exp=5204-D-2018); [dobový report o dříve plánovaném místě](https://viapais.com.ar/cordoba/563695-el-cordoba-lawn-tennis-sera-sede-de-un-atp250-en-2019/).
 - COR19-5: [Vía País, předturnajové Q/Main termíny](https://viapais.com.ar/cordoba/831125-cordoba-open-con-la-baja-de-thiem-fognini-es-el-primer-preclasificado/), [30.1.2019](https://viapais.com.ar/cordoba/834015-cordoba-open-asi-se-prepara-el-predio-del-kempes-para-recibir-al-atp-250/).
-- COR19-6: [TennisTemple 2.2.](https://es.tennistemple.com/competitions/cordoba-2019/4185/orderofplay/2019-02-02).
-- COR19-7: [TennisTemple 3.2.](https://pt.tennistemple.com/competitions/cordoba-2019/4185/orderofplay/2019-02-03).
+- COR19-6: [TennisTemple 2.2.](https://es.tennistemple.com/competitions/córdoba-2019/4185/orderofplay/2019-02-02).
+- COR19-7: [TennisTemple 3.2.](https://pt.tennistemple.com/competitions/córdoba-2019/4185/orderofplay/2019-02-03).
 - COR19-8: [Vía País, program 4.2.](https://viapais.com.ar/cordoba/841676-cordoba-open-que-partidos-se-pueden-ver-este-lunes-4-de-febrero/).
 - COR19-9: [Vía País, program 5.2.](https://viapais.com.ar/cordoba/842531-cordoba-open-que-partidos-se-pueden-ver-el-martes-5-de-febrero/).
 - COR19-10: [Vía País, program 6.2. a plán 7.2.](https://viapais.com.ar/cordoba/844646-cordoba-open-que-partidos-se-pueden-ver-el-miercoles-6-de-febrero/).
-- COR19-11: [TennisTemple 5.2.](https://es.tennistemple.com/competitions/cordoba-2019/4185/orderofplay/2019-02-05), [6.2.](https://es.tennistemple.com/competitions/cordoba-2019/4185/orderofplay/2019-02-06), [7.2.](https://es.tennistemple.com/competitions/cordoba-2019/4185/orderofplay/2019-02-07).
-- COR19-12: [TennisTemple 8.2.](https://es.tennistemple.com/competitions/cordoba-2019/4185/orderofplay/2019-02-08), [9.2.](https://es.tennistemple.com/competitions/cordoba-2019/4185/orderofplay/2019-02-09), [10.2.](https://en.tennistemple.com/competitions/cordoba-2019/4185/orderofplay).
+- COR19-11: [TennisTemple 5.2.](https://es.tennistemple.com/competitions/córdoba-2019/4185/orderofplay/2019-02-05), [6.2.](https://es.tennistemple.com/competitions/córdoba-2019/4185/orderofplay/2019-02-06), [7.2.](https://es.tennistemple.com/competitions/córdoba-2019/4185/orderofplay/2019-02-07).
+- COR19-12: [TennisTemple 8.2.](https://es.tennistemple.com/competitions/córdoba-2019/4185/orderofplay/2019-02-08), [9.2.](https://es.tennistemple.com/competitions/córdoba-2019/4185/orderofplay/2019-02-09), [10.2.](https://en.tennistemple.com/competitions/córdoba-2019/4185/orderofplay).
 - COR19-13: [ITF archiv](https://www.itftennis.com/en/tournament/cordoba-open/arg/2019/m-250-arg-04a-2019/draws-and-results/), [TennisSharp Main](https://tennissharp.com/en/tournaments/cordoba-atp-2019), [španělská Wikipedia](https://es.wikipedia.org/wiki/Torneo_de_C%C3%B3rdoba_2019).
 - COR19-14: [Punto de Break, 9.2.2019](https://www.puntodebreak.com/2019/02/09/tres-argentinos-semifinales-del-cordoba-open), přerušení QF.
 - COR19-15: [LaRed21, 10.2.2019](https://www.lr21.com.uy/deportes/1392115-cuevas-perdio-en-semifinales-del-cordoba-open), sobotní dohrávka.

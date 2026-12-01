@@ -1,0 +1,179 @@
+name: Tour Inspect compact origin A-B Dec 1
+on:
+  push:
+    branches: [diag/tour-inspect-scaling-20261201]
+    paths: ['.github/workflows/tour-inspect-origin-ab-20261201.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: tour-inspect-origin-ab-20261201
+  cancel-in-progress: false
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: f737756e2b6a8381664ab4582485d5d2fe8caef6
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Install pinned dependencies
+        run: python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - name: Targeted cache and trust-boundary tests
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/inspect-regression"
+          python -m pytest -q tests/infrastructure/test_compact_played_origin_projection.py tests/infrastructure/test_cold_tour_read_reuse.py tests/infrastructure/test_calendar_global_part_decoding.py tests/infrastructure/test_saved_v2_text_digest_reuse.py 2>&1 | tee "$RUNNER_TEMP/inspect-regression/unit.log"
+      - name: Real HTTP SQLite regression, Save and restart
+        run: |
+          set -o pipefail
+          python -m pytest -q tests/api/test_tour_compact_played_origin.py tests/api/test_calendar_tour_inspection_decode.py 2>&1 | tee "$RUNNER_TEMP/inspect-regression/http.log"
+      - name: Preserve regression results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tour-origin-regressions-${{ github.run_id }}
+          path: ${{ runner.temp }}/inspect-regression
+          retention-days: 14
+  compare:
+    name: W${{ matrix.week }} / ${{ matrix.mode }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - week: 12
+            mode: timing
+            order: ABBA
+          - week: 15
+            mode: timing
+            order: ABBA
+          - week: 15
+            mode: phases
+            order: AB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    env:
+      PYTHONHASHSEED: '0'
+      PYTHONUNBUFFERED: '1'
+      BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      WEEK: ${{ matrix.week }}
+      MODE: ${{ matrix.mode }}
+      ORDER: ${{ matrix.order }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4394afc6da0307b7889eb69c4553b49971ae43bf
+          path: engine-a
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: f737756e2b6a8381664ab4582485d5d2fe8caef6
+          path: engine-b
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c1513a52ab725c67764ca693c4e262efd7612253
+          path: harness
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Shared locked environment and hardware evidence
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/inspect-evidence"
+          cmp engine-a/.github/requirements/fast-ci-linux.lock.txt engine-b/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r engine-a/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip freeze --all > "$RUNNER_TEMP/inspect-evidence/dependencies.txt"
+          git -C engine-a rev-parse HEAD HEAD:src > "$RUNNER_TEMP/inspect-evidence/engine-a.txt"
+          git -C engine-b rev-parse HEAD HEAD:src > "$RUNNER_TEMP/inspect-evidence/engine-b.txt"
+          lscpu > "$RUNNER_TEMP/inspect-evidence/cpu.txt"
+          free -b > "$RUNNER_TEMP/inspect-evidence/memory.txt"
+      - name: Verify genuine snapshots from artifact 15245414522
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/15245414522/zip > "$RUNNER_TEMP/snapshots.zip"
+          echo '00d901d41d70ab196d462e5770f469e3e95c4d44e90dc31d75edd365e3e2be60  '"$RUNNER_TEMP/snapshots.zip" | sha256sum -c
+          mkdir "$RUNNER_TEMP/snapshots"
+          unzip -q "$RUNNER_TEMP/snapshots.zip" -d "$RUNNER_TEMP/snapshots"
+          python - <<'PY'
+          import hashlib, json, os, re, sqlite3
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          manifest, = (root / "snapshots").rglob("manifest.jsonl")
+          rows = [json.loads(line) for line in manifest.read_text().splitlines() if line.strip()]
+          evidence = root / "inspect-evidence"
+          verified = {}
+          for week in (12, 15):
+              filename = f"after-W{week:02d}.sqlite"
+              row, = [r for r in rows if r.get("completed_week") == week and r.get("database") == filename and r.get("status") == "ok"]
+              db = manifest.parent / filename
+              expected = row["sha256"]
+              assert re.fullmatch(r"[a-f0-9]{64}", expected)
+              with db.open("rb") as f:
+                  assert hashlib.file_digest(f, "sha256").hexdigest() == expected
+              assert db.stat().st_size == row["size_bytes"]
+              with sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True) as c:
+                  assert c.execute("PRAGMA quick_check").fetchall() == [("ok",)]
+                  head, = c.execute("SELECT saved_head_revision_id FROM run_branches WHERE run_id='run' AND branch_id='branch'").fetchone()
+                  assert head == row["saved_head_revision_id"]
+              verified[str(week)] = {"path": str(db.resolve()), "sha256": expected, "manifest": row}
+          (evidence / "verified-inputs.json").write_text(json.dumps(verified, indent=2))
+          print(json.dumps(verified, indent=2))
+          PY
+      - name: Prepare byte-identical diagnostic harness for both arms
+        run: |
+          set -euo pipefail
+          cp engine-b/scripts/diagnose_tour_inspect_origin_ab.py engine-a/scripts/
+          for engine in engine-a engine-b; do
+            python engine-b/scripts/diagnose_tour_inspect_origin_ab.py patch harness/scripts/profile_native_tour_inspection.py "$engine/scripts/profile_native_tour_inspection.py"
+            git -C "$engine" diff --exit-code -- src tests
+          done
+          cmp engine-a/scripts/profile_native_tour_inspection.py engine-b/scripts/profile_native_tour_inspection.py
+          cmp engine-a/scripts/diagnose_tour_inspect_origin_ab.py engine-b/scripts/diagnose_tour_inspect_origin_ab.py
+          sha256sum engine-a/scripts/profile_native_tour_inspection.py engine-a/scripts/diagnose_tour_inspect_origin_ab.py > "$RUNNER_TEMP/inspect-evidence/harness-sha256.txt"
+      - name: Paired fresh-process real HTTP measurements
+        timeout-minutes: 78
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/inspect-evidence"
+          db=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]]["path"])' "$evidence/verified-inputs.json" "$WEEK")
+          sha=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]]["sha256"])' "$evidence/verified-inputs.json" "$WEEK")
+          status=0
+          for ((i=0; i<${#ORDER}; i++)); do
+            variant="${ORDER:i:1}"
+            label="$((i+1))-$variant"
+            engine="engine-${variant,,}"
+            root="$RUNNER_TEMP/inspect-$label"
+            echo "TRIAL $label W$WEEK $MODE"
+            set +e
+            (cd "$engine" && timeout --kill-after=20s 17m python scripts/profile_native_tour_inspection.py --input "$db" --sha256 "$sha" --root "$root" --out "$evidence/$label.json" --scenario states --mode "$MODE") 2>&1 | tee "$evidence/$label.log"
+            rc=${PIPESTATUS[0]}
+            set -e
+            printf '%s %s\n' "$label" "$rc" >> "$evidence/trial-status.txt"
+            rm -rf -- "$root"
+            if [ "$rc" -ne 0 ]; then status=1; fi
+          done
+          echo "$sha  $db" | sha256sum -c
+          python engine-b/scripts/diagnose_tour_inspect_origin_ab.py compare "$evidence" "$ORDER" || status=1
+          exit "$status"
+      - name: Preserve all results, including incomplete trials
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tour-origin-ab-W${{ matrix.week }}-${{ matrix.mode }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/inspect-evidence
+          if-no-files-found: error
+          retention-days: 14

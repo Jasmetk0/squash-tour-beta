@@ -41,7 +41,7 @@
 | `queens_club` | [Aegon Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2017) | London | ATP 500 | 2017-06-19 – 2017-06-25 | @@STATUS:queens_club@@ |
 | `antalya_2019` | [Antalya Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#antalya-open-2017) | Belek | ATP 250 | 2017-06-25 – 2017-07-01 | @@STATUS:antalya_2019@@ |
 | `eastbourne` | [Aegon International Eastbourne](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-international-eastbourne-2017) | Eastbourne | ATP 250 | 2017-06-26 – 2017-07-01 | @@STATUS:eastbourne@@ |
-| `bastad` | Nordea Open [alias] | — | ATP 250 | 2017-07-17 – 2017-07-23 | @@STATUS:bastad@@ |
+| `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2017) | Båstad | ATP 250 | 2017-07-17 – 2017-07-23 | @@STATUS:bastad@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2017-07-17 – 2017-07-23 | @@STATUS:newport@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2017-07-17 – 2017-07-23 | @@STATUS:umag@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2017-07-24 – 2017-07-30 | @@STATUS:atlanta@@ |

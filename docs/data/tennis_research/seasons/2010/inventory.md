@@ -35,7 +35,7 @@
 | `lyon_old` | [Open de Nice Côte d’Azur](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-nice-côte-dazur-2010) | Nice | ATP 250 | 2010-05-16 – 2010-05-22 | @@STATUS:lyon_old@@ |
 | `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2010) | Halle (Westfalen) | ATP 250 | 2010-06-07 – 2010-06-13 | @@STATUS:halle@@ |
 | `queens_club` | [AEGON Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2010) | London (Queen’s Club) | ATP 250 | 2010-06-07 – 2010-06-13 | @@STATUS:queens_club@@ |
-| `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2010-06-13 – 2010-06-19 | @@STATUS:eastbourne@@ |
+| `eastbourne` | [AEGON International](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-international-2010) | Eastbourne | ATP 250 | 2010-06-13 – 2010-06-19 | @@STATUS:eastbourne@@ |
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2010-06-13 – 2010-06-19 | @@STATUS:s_hertogenbosch@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2010-07-05 – 2010-07-11 | @@STATUS:newport@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2010-07-12 – 2010-07-18 | @@STATUS:bastad@@ |

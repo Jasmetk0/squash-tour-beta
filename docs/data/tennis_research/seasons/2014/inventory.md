@@ -7,7 +7,7 @@
 | `brisbane` | Brisbane International [alias] | — | ATP 250 | 2013-12-29 – 2014-01-05 | @@STATUS:brisbane@@ |
 | `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2013-12-30 – 2014-01-04 | @@STATUS:doha@@ |
 | `hong_kong` | Chennai | Chennai | ATP 250 | 2013-12-30 – 2014-01-05 | @@STATUS:hong_kong@@ |
-| `auckland` | ASB Classic [alias] | — | ATP 250 | 2014-01-06 – 2014-01-11 | @@STATUS:auckland@@ |
+| `auckland` | [Heineken Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#heineken-open-2014) | Auckland | ATP 250 | 2014-01-06 – 2014-01-11 | @@STATUS:auckland@@ |
 | `sydney_2019` | Sydney International 2019 [alias] | — | ATP 250 | 2014-01-06 – 2014-01-11 | @@STATUS:sydney_2019@@ |
 | `cordoba` | Viña del Mar | Viña del Mar | ATP 250 | 2014-02-03 – 2014-02-09 | @@STATUS:cordoba@@ |
 | `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2014-02-03 – 2014-02-09 | @@STATUS:montpellier@@ |

@@ -1,7 +1,7 @@
-<!-- tennis-profile {"anchor":"bnp-paribas-open-2016","coverage":"| 2016 | [BNP Paribas Open](#bnp-paribas-open-2016) | ✓ | ✓ | ? | ✓* | ✓ | ✓* | ✓ | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"bnp-paribas-open-2016","coverage":"| 2016 | [BNP Paribas Open](#bnp-paribas-open-2016) | ✓ | ✓ | ? | ✓* | ✓ | ✓* | ✓ | ✓* | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## BNP Paribas Open 2016
 
-**Stav: ROZPRACOVÁNO** — rešerše 2026-12-01; H/P vyžadují reprodukovatelné primární doklady; E/R/Z s omezeními níže. První Masters 1000 sezony, Main96/Q48, dvanáct řádných kvalifikantů a 32 BYE. Mužský harmonogram oddělen od WTA; pracovní rekonstrukce předturnajového session programu naznačuje středeční R16, čtvrteční/páteční QF, sobotní SF a nedělní F.
+**Stav: ROZPRACOVÁNO** — rešerše 2026-12-01; H vyžaduje reprodukovatelný dobový plán; P dodatečně ověřeno; E/R/Z s omezeními níže. První Masters 1000 sezony, Main96/Q48, dvanáct řádných kvalifikantů a 32 BYE. Mužský harmonogram oddělen od WTA; pracovní rekonstrukce předturnajového session programu naznačuje středeční R16, čtvrteční/páteční QF, sobotní SF a nedělní F.
 
 ### 1. Identita (I)
 
@@ -45,13 +45,13 @@ Main má 96 hráčů ve 128slotovém pavouku; první kolo R128 pouze 32 zápasů
 | Místa v pavouku | 128 | 48 |
 | Nasazení | 32 | 24 |
 | BYE | 32 (všichni seeds) | 0 |
-| Přímé akceptace (DA) | 79 | 43 |
+| Přímé akceptace (DA) | 78–79 | 43 |
 | WC | 5 | 5 |
 | Řádné Q postupy | 12 | 12 |
-| SE rezervy | 0 | — |
+| SE rezervy | 1 (0–1 využití) | — |
 | Nominální zápasy | 95 | 36 |
 
-Dobové §7.08 B.1.a a B.3.a: Masters 1000 Main96 = 79 DA + 12 Q + 5 WC, žádná SE rezerva pro tento formát; Q48 = 43 DA + 5 WC. Nezaměňovat s Main56/Q28 jiných Masters či novějšími změnami kvót. Main 32/32/16/8/4/2/1, Q dvanáct sekcí po čtyřech, dvě kola po 24/12; dva seedy na sekci, celkem 24. IW16-1/2/8. Nominální kapacita nezměněna jednotlivými odstoupeními, walkovery ani LL. Main los a Q pavouk potvrzují všech 12 kvalifikačních míst; neoznačené vstupy nejsou bez důkazu klasifikovány podle konkrétního typu rankingu, nasazení není přídavná nominální kvóta. Samostatnou moderní LE kvótu nedoplňujeme.
+Dobové §7.08 B.1.a a B.3.a: Masters 1000 Main96 = 78–79 DA + 12 Q + 5 WC + 0–1 SE, podle využití jedné rezervy SE; Q48 = 43 DA + 5 WC. Nezaměňovat s Main56/Q28 jiných Masters či novějšími změnami kvót. Main 32/32/16/8/4/2/1, Q dvanáct sekcí po čtyřech, dvě kola po 24/12; dva seedy na sekci, celkem 24. IW16-1/2/8. Nominální kapacita nezměněna jednotlivými odstoupeními, walkovery ani LL. Main los a Q pavouk potvrzují všech 12 kvalifikačních míst; neoznačené vstupy nejsou bez důkazu klasifikovány podle konkrétního typu rankingu, nasazení není přídavná nominální kvóta. Nevyužitá SE rezerva se vrací k DA; skutečné využití SE v edici neověřeno. Samostatnou moderní LE kvótu nedoplňujeme.
 
 ### 5. Dobová pravidla (R)
 
@@ -61,19 +61,19 @@ IW16-8, prosincová verze ATP Rulebook 2016, kapitola VII §§7.03, 7.08–09, 7
 
 | Výsledek | ATP body | USD |
 |---|---:|---:|
-| W | 1000 | 1021300 |
+| W | 1000 | 1028300 |
 | F | 600 | 501815 |
 | SF | 360 | 251500 |
 | QF | 180 | 128215 |
-| R16 | 90 | 67390 |
-| R32 | 45 | 36090 |
-| R64 | 25 | 19485 |
-| R128 | 10 | 11345 |
+| R16 | 90 | 67590 |
+| R32 | 45 | 36170 |
+| R64 | 25 | 19530 |
+| R128 | 10 | 11970 |
 | Q postup | 16 | 0 (následná Main odměna) |
-| Q2 porážka | 8 | 5500 |
-| Q1 porážka | 0 | 2600 |
+| Q2 porážka | 8 | 3565 |
+| Q1 porážka | 0 | 1825 |
 
-Pracovní Main/Q hodnoty k ověření proti přesnému sloupci dobové tabulky IW16-1/2/13/14; P otevřeno. Pro 96draw Masters se používají 16/8/0 Q body, nikoli 25/16/0 z menšího Masters formátu. Řádné Q postupové body se přičtou k Main výsledku, nikoli k bodům za porážku ve finále Q. TFC 7037905 USD odlišeno od prize money 6134700 USD; společný ATP/WTA finanční součet není mužský fond. Měna USD. Primární Main/Q los textově kontrolován; vizuální kontrola přímých PDF nedostupná, přesný sloupec výplatní tabulky vyžaduje reprodukovatelné ověření. Neprohlašujeme originální hashe za ověřené.
+Main hodnoty potvrzuje přímo ATP Day 1 (IW16-15), shodně s dobovým Exhibit J společného sloupce Miami/Indian Wells; Q částky z Exhibit J a německého přehledu IW16-16. Pro 96draw Masters se používají 16/8/0 Q body, nikoli 25/16/0 z menšího Masters formátu. Řádné Q postupové body se přičtou k Main výsledku, nikoli k bodům za porážku ve finále Q. TFC 7037595 USD odlišeno od prize money 6134605 USD; společný ATP/WTA finanční součet není mužský fond. Měna USD. Přímé Main/Q PDF nebylo možné při následné kontrole otevřít; Main a Q výplaty jsou doloženy uvedenými alternativními zdroji. Screenshot ATP Day 1 a Exhibit J HTTP 403, použity textové tabulky. Neprohlašujeme originální hashe za ověřené.
 
 ### 7. Zdroje, rozpory a omezení (Z)
 
@@ -92,5 +92,8 @@ Pracovní Main/Q hodnoty k ověření proti přesnému sloupci dobové tabulky I
 - IW16-13: [ATP Rulebook 2016, Exhibit J, říjnová revize](https://www.atptour.com/-/media/files/rulebook/2016/2016-atp-rulebook_13oct16.pdf), dobová výplatní tabulka.
 - IW16-14: [ATP 2016 kalendář, revize 7.9., str. 1](https://www.fichier-pdf.fr/2016/10/16/atp-calendar-2016-2017-2018-rev-7-sept-rev/atp-calendar-2016-2017-2018-rev-7-sept-rev.pdf#page=1), prize money/TFC odděleny.
 
-Povinné mezery H/P: stabilní archivní URL konkrétního předturnajového session programu a přesný sloupec výplatní tabulky s kontrolou všech částek. Doplňkové mezery: původní detail sheet, samostatné předzápasové Q OOP, přesné časy losování a původní acceptance listy, vizuální ověření primárních PDF a nezávislé hashe. Bez převodu do enginu.
+- IW16-15: [ATP Day 1 10.3.2016, str. 8](https://www.atptour.com/~/media/ff4c8c58908e4c92b3edcfc12b4c72e6.pdf#page=8), přímo potvrzuje všechny Main odměny a body; screenshot HTTP 403.
+- IW16-16: [ATP Exhibit J, dubnová revize, str. 279, společný sloupec Miami/Indian Wells](https://www.atptour.com/-/media/files/rulebook/2016/2016-rulebook_chapter-x_3apr16.pdf#page=77), textově; [DE přehled](https://de.wikipedia.org/wiki/BNP_Paribas_Open_2016/Herren), shodné Q odměny 3565/1825. [ITF](https://www.itftennis.com/en/tournament/indian-wells/usa/2016/m-1000-usa-01a-2016/draws-and-results/) potvrzuje fond 6134605; [dobový kalendář ATP](https://www.fichier-pdf.fr/2016/10/16/atp-calendar-2016-2017-2018-rev-7-sept-rev/atp-calendar-2016-2017-2018-rev-7-sept-rev.pdf#page=1) potvrzuje TFC 7037595. Opravena také nominální SE rezerva podle §7.08 B.1.a.
+
+Povinná mezera H: stabilní archivní URL konkrétního předturnajového session programu. P dodatečně ověřeno. Doplňkové mezery: původní detail sheet, samostatné předzápasové Q OOP, přesné časy losování a původní acceptance listy, vizuální ověření primárních PDF a nezávislé hashe. Bez převodu do enginu.
 

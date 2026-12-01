@@ -32,7 +32,7 @@
 | `lyon_old` | [Open Parc Auvergne-Rhône-Alpes Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-parc-auvergne-rhône-alpes-lyon-2021) | Lyon | ATP 250 | 2021-05-17 – 2021-05-23 | @@STATUS:lyon_old@@ |
 | `belgrade_2_2021` | [Belgrade Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#belgrade-open-2021) | Belgrade | ATP 250 | 2021-05-23 – 2021-05-29 | @@STATUS:belgrade_2_2021@@ |
 | `parma_2021` | [Emilia-Romagna Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#emilia-romagna-open-2021) | Parma | ATP 250 | 2021-05-23 – 2021-05-29 | @@STATUS:parma_2021@@ |
-| `stuttgart` | BOSS OPEN [alias] | — | ATP 250 | 2021-06-08 – 2021-06-13 | @@STATUS:stuttgart@@ |
+| `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2021) | Stuttgart | ATP 250 | 2021-06-08 – 2021-06-13 | @@STATUS:stuttgart@@ |
 | `halle` | Terra Wortmann Open [alias] | — | ATP 500 | 2021-06-14 – 2021-06-20 | @@STATUS:halle@@ |
 | `queens_club` | Queen’s Club Championships [alias] | — | ATP 500 | 2021-06-14 – 2021-06-20 | @@STATUS:queens_club@@ |
 | `mallorca` | Mallorca Championships [alias] | — | ATP 250 | 2021-06-20 – 2021-06-26 | @@STATUS:mallorca@@ |

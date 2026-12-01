@@ -39,7 +39,7 @@
 | `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2015) | Stuttgart | ATP 250 | 2015-06-08 – 2015-06-14 | @@STATUS:stuttgart@@ |
 | `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2015) | Halle (Westfalen) | ATP 500 | 2015-06-15 – 2015-06-21 | @@STATUS:halle@@ |
 | `queens_club` | [Aegon Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2015) | London (Queen’s Club) | ATP 500 | 2015-06-15 – 2015-06-21 | @@STATUS:queens_club@@ |
-| `eastbourne` | Nottingham | Nottingham | ATP 250 | 2015-06-21 – 2015-06-28 | @@STATUS:eastbourne@@ |
+| `eastbourne` | Nottingham | Nottingham | ATP 250 | 2015-06-21 – 2015-06-27 | @@STATUS:eastbourne@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2015-07-13 – 2015-07-19 | @@STATUS:newport@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2015-07-20 – 2015-07-26 | @@STATUS:bastad@@ |
 | `los_cabos` | Bogotá | Bogotá | ATP 250 | 2015-07-20 – 2015-07-26 | @@STATUS:los_cabos@@ |

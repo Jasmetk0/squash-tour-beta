@@ -55,7 +55,7 @@
 | `sofia` | Sofia Open [alias] | — | ATP 250 | 2021-09-27 – 2021-10-03 | @@STATUS:sofia@@ |
 | `indian_wells` | [BNP Paribas Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-open-2021) | Indian Wells | Masters 1000 | 2021-10-07 – 2021-10-17 | @@STATUS:indian_wells@@ |
 | `brussels` | [European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#european-open-2021) | Antwerp | ATP 250 | 2021-10-18 – 2021-10-24 | @@STATUS:brussels@@ |
-| `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2021-10-18 – 2021-10-24 | @@STATUS:moscow@@ |
+| `moscow` | [VTB Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#vtb-kremlin-cup-2021) | Moscow | ATP 250 | 2021-10-18 – 2021-10-24 | @@STATUS:moscow@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2021-10-25 – 2021-10-31 | @@STATUS:st_petersburg@@ |
 | `vienna` | Erste Bank Open [alias] | — | ATP 500 | 2021-10-25 – 2021-10-31 | @@STATUS:vienna@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2021-11-01 – 2021-11-07 | @@STATUS:paris_masters@@ |

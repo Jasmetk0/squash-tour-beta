@@ -65,7 +65,7 @@
 | `stockholm` | [Intrum Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#intrum-stockholm-open-2017) | Stockholm | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:stockholm@@ |
 | `basel` | [Swiss Indoors Basel](REAL_TENNIS_TOURNAMENT_REGISTER.md#swiss-indoors-basel-2017) | Basel | ATP 500 | 2017-10-23 – 2017-10-29 | @@STATUS:basel@@ |
 | `vienna` | [Erste Bank Open 500](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-500-2017) | Vienna | ATP 500 | 2017-10-23 – 2017-10-29 | @@STATUS:vienna@@ |
-| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2017-10-30 – 2017-11-05 | @@STATUS:paris_masters@@ |
+| `paris_masters` | [Rolex Paris Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#rolex-paris-masters-2017) | Paris | Masters 1000 | 2017-10-30 – 2017-11-05 | @@STATUS:paris_masters@@ |
 | `next_gen_atp_finals` | Next Gen ATP Finals | — | Next Gen Finals | 2017-11-07 – 2017-11-11 | @@STATUS:next_gen_atp_finals@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2017-11-12 – 2017-11-19 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |

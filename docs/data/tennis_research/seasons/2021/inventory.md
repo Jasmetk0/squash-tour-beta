@@ -1,0 +1,76 @@
+### 2021
+
+[ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=2021) · 62 edic k rešerši; 7 známých nekonaných.
+
+| Stabilní ID série | Označení | Doložené město | Kategorie | ATP okno | Stav v PR #1919 |
+|---|---|---|---|---|---|
+| `antalya_2021` | Antalya Open [alias] | — | ATP 250 | 2021-01-07 – 2021-01-13 | @@STATUS:antalya_2021@@ |
+| `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2021-01-07 – 2021-01-13 | @@STATUS:delray_beach@@ |
+| `melbourne_1_2021` | Great Ocean Road Open [alias] | — | ATP 250 | 2021-02-01 – 2021-02-07 | @@STATUS:melbourne_1_2021@@ |
+| `melbourne_2_2021` | Murray River Open [alias] | — | ATP 250 | 2021-02-01 – 2021-02-07 | @@STATUS:melbourne_2_2021@@ |
+| `cordoba` | Córdoba Open [alias] | — | ATP 250 | 2021-02-22 – 2021-02-28 | @@STATUS:cordoba@@ |
+| `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2021-02-22 – 2021-02-28 | @@STATUS:montpellier@@ |
+| `singapore_2021` | Singapore Open [alias] | — | ATP 250 | 2021-02-22 – 2021-02-28 | @@STATUS:singapore_2021@@ |
+| `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2021-03-01 – 2021-03-07 | @@STATUS:buenos_aires@@ |
+| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2021-03-01 – 2021-03-07 | @@STATUS:rotterdam@@ |
+| `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2021-03-08 – 2021-03-13 | @@STATUS:doha@@ |
+| `lyon` | Grand Prix Auvergne-Rhône-Alpes [alias] | — | ATP 250 | 2021-03-08 – 2021-03-14 | @@STATUS:lyon@@ |
+| `santiago` | Chile Open [alias] | — | ATP 250 | 2021-03-08 – 2021-03-14 | @@STATUS:santiago@@ |
+| `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2021-03-14 – 2021-03-20 | @@STATUS:dubai@@ |
+| `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2021-03-15 – 2021-03-20 | @@STATUS:acapulco@@ |
+| `miami` | Miami Open [alias] | — | Masters 1000 | 2021-03-24 – 2021-04-04 | @@STATUS:miami@@ |
+| `cagliari_2021` | Sardegna Open [alias] | — | ATP 250 | 2021-04-05 – 2021-04-11 | @@STATUS:cagliari_2021@@ |
+| `marbella_2021` | Andalucia Open Marbella [alias] | — | ATP 250 | 2021-04-05 – 2021-04-11 | @@STATUS:marbella_2021@@ |
+| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2021-04-11 – 2021-04-18 | @@STATUS:monte_carlo@@ |
+| `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2021-04-19 – 2021-04-25 | @@STATUS:barcelona@@ |
+| `belgrade_clay_2021` | Belgrade | Belgrade | ATP 250 | 2021-04-19 – 2021-04-25 | @@STATUS:belgrade_clay_2021@@ |
+| `estoril` | Millennium Estoril Open [alias] | — | ATP 250 | 2021-04-26 – 2021-05-02 | @@STATUS:estoril@@ |
+| `munich` | BMW Open [alias] | — | ATP 250 | 2021-04-26 – 2021-05-02 | @@STATUS:munich@@ |
+| `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2021-05-02 – 2021-05-09 | @@STATUS:madrid@@ |
+| `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2021-05-09 – 2021-05-16 | @@STATUS:rome@@ |
+| `geneva` | Geneva Open [alias] | — | ATP 250 | 2021-05-16 – 2021-05-22 | @@STATUS:geneva@@ |
+| `lyon_old` | Open Parc Auvergne-Rhône-Alpes Lyon (pre-2025 edition) [alias] | — | ATP 250 | 2021-05-17 – 2021-05-23 | @@STATUS:lyon_old@@ |
+| `belgrade_2_2021` | Belgrade Open 2 [alias] | — | ATP 250 | 2021-05-23 – 2021-05-29 | @@STATUS:belgrade_2_2021@@ |
+| `parma_2021` | Emilia-Romagna Open [alias] | — | ATP 250 | 2021-05-23 – 2021-05-29 | @@STATUS:parma_2021@@ |
+| `stuttgart` | BOSS OPEN [alias] | — | ATP 250 | 2021-06-08 – 2021-06-13 | @@STATUS:stuttgart@@ |
+| `halle` | Terra Wortmann Open [alias] | — | ATP 500 | 2021-06-14 – 2021-06-20 | @@STATUS:halle@@ |
+| `queens_club` | Queen’s Club Championships [alias] | — | ATP 500 | 2021-06-14 – 2021-06-20 | @@STATUS:queens_club@@ |
+| `mallorca` | Mallorca Championships [alias] | — | ATP 250 | 2021-06-20 – 2021-06-26 | @@STATUS:mallorca@@ |
+| `eastbourne` | Eastbourne Open [alias] | — | ATP 250 | 2021-06-21 – 2021-06-26 | @@STATUS:eastbourne@@ |
+| `bastad` | Nordea Open [alias] | — | ATP 250 | 2021-07-12 – 2021-07-18 | @@STATUS:bastad@@ |
+| `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2021-07-12 – 2021-07-18 | @@STATUS:hamburg@@ |
+| `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2021-07-12 – 2021-07-18 | @@STATUS:newport@@ |
+| `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2021-07-19 – 2021-07-25 | @@STATUS:gstaad@@ |
+| `los_cabos` | Los Cabos Open [alias] | — | ATP 250 | 2021-07-19 – 2021-07-24 | @@STATUS:los_cabos@@ |
+| `umag` | Croatia Open [alias] | — | ATP 250 | 2021-07-19 – 2021-07-25 | @@STATUS:umag@@ |
+| `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2021-07-26 – 2021-08-01 | @@STATUS:atlanta@@ |
+| `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2021-07-26 – 2021-07-31 | @@STATUS:kitzbuhel@@ |
+| `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2021-08-02 – 2021-08-08 | @@STATUS:washington@@ |
+| `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2021-08-09 – 2021-08-15 | @@STATUS:canadian_open@@ |
+| `cincinnati` | Cincinnati | Cincinnati | Masters 1000 | 2021-08-15 – 2021-08-22 | @@STATUS:cincinnati@@ |
+| `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2021-08-22 – 2021-08-28 | @@STATUS:winston_salem@@ |
+| `almaty` | Nur-Sultan | Nur-Sultan | ATP 250 | 2021-09-20 – 2021-09-26 | @@STATUS:almaty@@ |
+| `metz` | Moselle Open [alias] | — | ATP 250 | 2021-09-20 – 2021-09-26 | @@STATUS:metz@@ |
+| `san_diego_2021` | San Diego Open 2021 [alias] | — | ATP 250 | 2021-09-27 – 2021-10-03 | @@STATUS:san_diego_2021@@ |
+| `sofia` | Sofia Open [alias] | — | ATP 250 | 2021-09-27 – 2021-10-03 | @@STATUS:sofia@@ |
+| `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2021-10-07 – 2021-10-17 | @@STATUS:indian_wells@@ |
+| `brussels` | European Open [alias] | — | ATP 250 | 2021-10-18 – 2021-10-24 | @@STATUS:brussels@@ |
+| `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2021-10-18 – 2021-10-24 | @@STATUS:moscow@@ |
+| `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2021-10-25 – 2021-10-31 | @@STATUS:st_petersburg@@ |
+| `vienna` | Erste Bank Open [alias] | — | ATP 500 | 2021-10-25 – 2021-10-31 | @@STATUS:vienna@@ |
+| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2021-11-01 – 2021-11-07 | @@STATUS:paris_masters@@ |
+| `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2021-11-07 – 2021-11-13 | @@STATUS:stockholm@@ |
+| `next_gen_atp_finals` | Next Gen ATP Finals | — | Next Gen Finals | 2021-11-09 – 2021-11-13 | @@STATUS:next_gen_atp_finals@@ |
+| `atp_finals` | ATP Finals | — | ATP Finals | 2021-11-14 – 2021-11-21 | @@STATUS:atp_finals@@ |
+| `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | — | NEKONÁNO |
+| `beijing` | China Open [alias] | — | ATP 500 | — | NEKONÁNO |
+| `chengdu` | Chengdu Open [alias] | — | ATP 250 | — | NEKONÁNO |
+| `hangzhou` | Hangzhou Open [alias] | — | ATP 250 | — | NEKONÁNO |
+| `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | — | NEKONÁNO |
+| `rio` | Rio Open [alias] | — | ATP 500 | — | NEKONÁNO |
+| `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | — | NEKONÁNO |
+| `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
+| `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
+| `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |
+| `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | — | @@STATUS:grand_slam_wimbledon@@ |
+

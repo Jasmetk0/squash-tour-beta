@@ -1,0 +1,4 @@
+## Historická sezona 1990 — zahájení
+
+Rozhodnutí vlastníka 2026-11-28: pokračovat rokem 1990 ve stejném registru. Používat dobové kategorie World Series / Championship Series / Championship Series Single Week, nikoli dnešní ATP250/500/1000. Týmové soutěže (Hopman Cup, Davis Cup, World Team Cup), exhibice a další akce mimo stanovený individuální rozsah se nepřidávají. Pracovní inventura [PR #1891](https://github.com/Jasmetk0/squash-tour-beta/pull/1891), HEAD 5c14e3683b96da9ed322787589c12493c6d8dc1e, obsahuje 75 ATP výskytů včetně Finals, bez Grand Slamů; přesný jmenovatel tohoto registru ještě ověřit proti ATP a EN/DE/FR kalendářům. Z #1891 přebírat pouze rešeršní vodítka, nikoli engine adaptaci. Oddělovat pozorovaný Main los, uváděnou nominální kapacitu Q a hypotetickou geometrii. Nepřenášet moderní entry lhůty ani body, nevyplňovat neznámé hodnoty nulou.
+

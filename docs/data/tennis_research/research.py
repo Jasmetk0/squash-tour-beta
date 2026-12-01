@@ -12,6 +12,13 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent
 REGISTER = "REAL_TENNIS_TOURNAMENT_REGISTER.md"
 INVENTORY = "REAL_TENNIS_TOURNAMENT_INVENTORY_1990_2026.md"
+ARCHIVED_STATE = "baseline/state.json"
+# Pinned migration inputs. Check the original bytes even when live views grow.
+SNAPSHOT_SHA256 = {
+    REGISTER: "755957902871b368474d2d9687ff5b6c54286a026c2c125c4ad38db436fa48cd",
+    INVENTORY: "2a39f272f58cf73d3fa2c0bcb667cbfc103871e2ad8132bc1871dce2d9ce6527",
+    ARCHIVED_STATE: "af8db38ea1137723524b9e9dc5995875b7cdba40d73d87124de311d85edba8ec",
+}
 DONE, OPEN, TODO = "HOTOVO", "ROZPRACOVÁNO", "NEZAHÁJENO"
 STATUSES = (DONE, OPEN, TODO, "NEKONÁNO", "BUDOUCÍ", "PŘEDBĚŽNÉ")
 PREFIX = "<!-- tennis-profile "
@@ -20,6 +27,7 @@ MARKER = re.compile(r"@@STATUS:([^@]+)@@")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 ROW = re.compile(r"^\| (.+) \|$")
 SEASON_ROW = re.compile(r"^\| \x60([^\x60]+)\x60 \| (.*?) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \|$")
+BODY_STATUS = re.compile(r"^\*\*(?:Stav(?::\*\*\s+|:\s+))?(HOTOVO|ROZPRACOVÁNO)\b", re.M)
 def require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -47,12 +55,22 @@ def blob_hash(text):
 def dump(obj):
     return json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
 
+
+def inventory_title(label, year):
+    label = label.removesuffix(" [alias]").removesuffix(f" (one-year {year} licence)")
+    return label.removesuffix(f" {year}")
+
+
 class Research:
     def __init__(self, root=ROOT):
         self.root = Path(root)
         self.layout = load(self.root / "register-layout.json")
         self.inventory_layout = load(self.root / "inventory-layout.json")
         self.evidence = load(self.root / "migration-evidence.json")
+        legacy = load(self.root / "baseline/profile-exceptions.json")
+        self.legacy_titles = legacy["unlinked_titles"]
+        self.legacy_no_status = legacy["missing_body_status"]
+        self.legacy_summary_status = legacy["summary_status"]
         self.profiles = {}
         self.open = {}
         self.rows = {}
@@ -82,18 +100,28 @@ class Research:
             self.anchors.add(anchor)
             require(not re.search(r"^## ", body[1:], re.M), f"multiple profiles in {key}")
             row = cells(meta["coverage"])
-            require(len(row) == 12 and row[0] == year and row[1].endswith("(#" + anchor + ")"),
+            title = heading[3:-(len(year) + 1)]
+            require(len(row) == 12 and row[0] == year and row[1] == f"[{title}](#{anchor})",
                     f"coverage row: {key}")
             gates = row[2:11]
             require(all(g in ("✓", "✓*", "?") for g in gates), f"unknown gate: {key}")
+            require(row[11] == "HOTOVO (nominální rozsah)"
+                    or re.fullmatch(r"ROZPRACOVÁNO(?: \(.+\))?", row[11]),
+                    f"invalid profile status: {key}")
             status = row[11].split(" ", 1)[0]
-            require(status in (DONE, OPEN), f"invalid profile status: {key}")
             require((status == DONE) == ("?" not in gates), f"gate/status mismatch: {key}")
+            body_statuses = BODY_STATUS.findall(body)
+            require(body_statuses == [status] or (not body_statuses and self.legacy_no_status.get(key) == status),
+                    f"body/metadata status mismatch: {key}")
             if meta["summary"] is not None:
                 summary = cells(meta["summary"])
                 require(len(summary) == 6 and summary[0] == f"[{year}](#{anchor})",
                         f"summary row: {key}")
-            self.profiles[key] = dict(meta, body=body, status=status)
+                summary_status = re.match(r"(HOTOVO|ROZPRACOVÁNO)\b", summary[-1])
+                require((summary_status and summary_status[1] == status)
+                        or (status == DONE and self.legacy_summary_status.get(key) == summary[-1]),
+                        f"summary/metadata status mismatch: {key}")
+            self.profiles[key] = dict(meta, body=body, status=status, title=title)
 
     def _load_inventory(self):
         for year in range(1990, 2027):
@@ -131,6 +159,9 @@ class Research:
                 if anchor:
                     require(profile is not None and anchor[1] == profile["anchor"],
                             f"broken inventory profile link: {key}")
+                elif profile:
+                    expected = self.legacy_titles.get(key, inventory_title(label, y))
+                    require(profile["title"] == expected, f"profile title differs from inventory identity: {key}")
                 self.rows[key] = dict(status=status, label=label, category=category, anchor=anchor[1] if anchor else None)
             self.season_counts[y] = stats
         require(set(self.profiles) <= set(self.rows), "profile without inventory ID")
@@ -141,6 +172,9 @@ class Research:
         old = [x["profile"] for x in self.layout["layout"] if "profile" in x]
         require(len(old) == len(set(old)) == self.layout["baseline_profiles"], "baseline layout duplicates")
         require(set(old) <= set(self.profiles), "missing baseline profile")
+        exceptions = set(self.legacy_titles) | set(self.legacy_no_status) | set(self.legacy_summary_status)
+        require(exceptions <= set(old),
+                "profile exceptions require a baseline edition")
         require(set(self.layout["coverage"]) == set(old)
                 and len(self.layout["coverage"]) == len(old), "coverage layout mismatch")
         summary = self.layout["summary"]
@@ -296,6 +330,7 @@ class Research:
         return "".join(out)
 
     def validate(self):
+        self.check_snapshots()
         reg, inv = self.render_register(), self.render_inventory()
         require("@@COVERAGE@@" not in reg and "@@SUMMARY@@" not in reg
                 and "@@SEASON_TOTALS@@" not in inv and not MARKER.search(inv), "unresolved template marker")
@@ -334,6 +369,13 @@ class Research:
                 f"Celkem {len(status_rows)} řádků:" in intro, "inventory total summary mismatch")
         return reg, inv
 
+    def check_snapshots(self):
+        require(not (self.root / "state.json").exists(), "tracked state belongs in baseline/state.json")
+        for name, expected in SNAPSHOT_SHA256.items():
+            base = self.root if name == ARCHIVED_STATE else self.root.parent
+            require(hashlib.sha256((base / name).read_bytes()).hexdigest() == expected,
+                    f"archival snapshot changed: {name}")
+
     def check_baseline(self):
         reg, inv = self.validate()
         blobs = self.evidence["source_blobs"]
@@ -341,7 +383,7 @@ class Research:
         require(blob_hash(inv) == blobs["inventory"], "baseline inventory Git blob differs")
         require(reg.encode("utf-8") == (self.root.parent / REGISTER).read_bytes(), "register bytes differ")
         require(inv.encode("utf-8") == (self.root.parent / INVENTORY).read_bytes(), "inventory bytes differ")
-        require(self.state() == load(self.root / "state.json"), "baseline state differs")
+        require(self.state() == load(self.root / ARCHIVED_STATE), "baseline state differs")
         require((len(reg.encode("utf-8")), len(inv.encode("utf-8"))) ==
                 (self.evidence["register_bytes"], self.evidence["inventory_bytes"]), "baseline byte counts differ")
         return {"register_blob":blob_hash(reg),"inventory_blob":blob_hash(inv),"profiles":len(self.profiles),"exact":True}
@@ -357,6 +399,7 @@ def main():
     queue.add_argument("year")
     render = sub.add_parser("render")
     render.add_argument("--output-dir", type=Path, required=True)
+    render.add_argument("--source-commit", help="Git commit of a clean source checkout")
     args = parser.parse_args()
     try:
         research = Research(args.root)
@@ -369,9 +412,19 @@ def main():
         else:
             reg, inv = research.validate()
             if args.command == "render":
-                args.output_dir.mkdir(parents=True, exist_ok=True)
-                for name, value in ((REGISTER,reg),(INVENTORY,inv),("state.json",dump(research.state()))):
-                    (args.output_dir / name).write_bytes(value.encode("utf-8"))
+                state = research.state()
+                if args.source_commit is not None:
+                    require(re.fullmatch(r"[0-9a-f]{40}", args.source_commit), "invalid source commit")
+                    state["source_commit"] = args.source_commit
+                output = args.output_dir.resolve()
+                source = research.root.resolve()
+                require(output != source.parent and not output.is_relative_to(source),
+                        "render output must be outside the research sources")
+                output.mkdir(parents=True, exist_ok=True)
+                for name, value in ((REGISTER,reg),(INVENTORY,inv),("state.json",dump(state))):
+                    destination = output / name
+                    require(not destination.is_symlink(), f"render output is a symlink: {destination}")
+                    destination.write_bytes(value.encode("utf-8"))
             print(dump({"profiles":len(research.profiles),"register_bytes":len(reg.encode("utf-8")),
                         "inventory_bytes":len(inv.encode("utf-8")),"valid":True}), end="")
     except (ValueError, KeyError, OSError, TypeError) as exc:

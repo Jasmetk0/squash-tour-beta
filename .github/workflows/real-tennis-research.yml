@@ -2,6 +2,15 @@ name: Real tennis research views
 on:
   pull_request:
     paths:
+      - 'docs/data/AGENTS.md'
+      - 'docs/data/tennis_research/**'
+      - 'docs/data/REAL_TENNIS_TOURNAMENT_*.md'
+      - '.github/workflows/real-tennis-research.yml'
+  push:
+    branches:
+      - 'data/**'
+    paths:
+      - 'docs/data/AGENTS.md'
       - 'docs/data/tennis_research/**'
       - 'docs/data/REAL_TENNIS_TOURNAMENT_*.md'
       - '.github/workflows/real-tennis-research.yml'
@@ -13,26 +22,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Validate source and generate combined views
+      - name: Run ongoing research regressions
+        run: python -m unittest discover -s docs/data/tennis_research -p 'test_research.py'
+      - name: Validate source and publish state for the checked-out commit
         run: |
-          python docs/data/tennis_research/research.py validate
-          python docs/data/tennis_research/research.py render --output-dir "$RUNNER_TEMP/tennis-research"
-      - name: Verify the migration if source remains at its baseline
-        shell: bash
-        run: |
-          if [ "$(git rev-parse HEAD:docs/data/tennis_research/seasons)" = "$(git rev-parse 41056d19de4fa88f2b6c2d20fd1d8faa567554a4:docs/data/tennis_research/seasons 2>/dev/null || true)" ]; then
-            python docs/data/tennis_research/research.py check-baseline
-            python -m unittest discover -s docs/data/tennis_research -p 'test_research.py'
-          else
-            # The migration PR itself must prove exact reconstruction even with a shallow checkout.
-            if [ "${{ github.head_ref }}" = "data/tennis-register-sharded" ]; then
-              python docs/data/tennis_research/research.py check-baseline
-              python -m unittest discover -s docs/data/tennis_research -p 'test_research.py'
-            fi
-          fi
+          output="$RUNNER_TEMP/tennis-research"
+          python docs/data/tennis_research/research.py render --output-dir "$output" --source-commit "$(git rev-parse HEAD)"
+          echo 'TENNIS_RESEARCH_STATE'
+          cat "$output/state.json"
       - uses: actions/upload-artifact@v4
         with:
           name: real-tennis-research-views

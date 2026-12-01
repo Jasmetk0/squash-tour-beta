@@ -1,0 +1,43 @@
+{
+  "unlinked_titles": {
+    "2022/almaty": "Astana",
+    "2023/almaty": "Astana",
+    "2023/basel": "Basel",
+    "2023/beijing": "Beijing",
+    "2023/brussels": "Antwerp",
+    "2023/metz": "Metz",
+    "2023/paris_masters": "Paris",
+    "2023/shanghai": "Shanghai",
+    "2023/sofia": "Sofia",
+    "2023/stockholm": "Stockholm",
+    "2023/tokyo": "Tokyo",
+    "2023/vienna": "Vienna"
+  },
+  "missing_body_status": {
+    "2024/almaty": "HOTOVO",
+    "2024/atp_finals": "HOTOVO",
+    "2024/basel": "HOTOVO",
+    "2024/beijing": "HOTOVO",
+    "2024/belgrade": "HOTOVO",
+    "2024/brussels": "HOTOVO",
+    "2024/canadian_open": "HOTOVO",
+    "2024/chengdu": "HOTOVO",
+    "2024/cincinnati": "HOTOVO",
+    "2024/grand_slam_wimbledon": "HOTOVO",
+    "2024/hangzhou": "HOTOVO",
+    "2024/metz": "HOTOVO",
+    "2024/next_gen_atp_finals": "HOTOVO",
+    "2024/paris_masters": "HOTOVO",
+    "2024/shanghai": "ROZPRACOVÁNO",
+    "2024/stockholm": "HOTOVO",
+    "2024/tokyo": "HOTOVO",
+    "2024/vienna": "HOTOVO",
+    "2024/winston_salem": "HOTOVO"
+  },
+  "summary_status": {
+    "2024/auckland": "ROZPRACOVÁNO: Q odměny",
+    "2024/bastad": "ROZPRACOVÁNO; pondělní překryv Q/Main, NG alokace",
+    "2024/lyon": "ROZPRACOVÁNO: nominální Q WC",
+    "2024/santiago": "ROZPRACOVÁNO; finanční rozpor Main, termíny doloženy"
+  }
+}

@@ -29,7 +29,7 @@
 | `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2017-04-24 – 2017-04-30 | @@STATUS:barcelona@@ |
 | `belgrade_clay_2021` | [Gazprom Hungarian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gazprom-hungarian-open-2017) | Budapest | ATP 250 | 2017-04-24 – 2017-04-30 | @@STATUS:belgrade_clay_2021@@ |
 | `estoril` | Millennium Estoril Open [alias] | — | ATP 250 | 2017-05-01 – 2017-05-07 | @@STATUS:estoril@@ |
-| `istanbul_2018` | Istanbul Open (2018) [alias] | — | ATP 250 | 2017-05-01 – 2017-05-07 | @@STATUS:istanbul_2018@@ |
+| `istanbul_2018` | [TEB BNP Paribas Istanbul Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#teb-bnp-paribas-istanbul-open-2017) | Istanbul | ATP 250 | 2017-05-01 – 2017-05-07 | @@STATUS:istanbul_2018@@ |
 | `munich` | BMW Open [alias] | — | ATP 250 | 2017-05-01 – 2017-05-07 | @@STATUS:munich@@ |
 | `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2017-05-07 – 2017-05-14 | @@STATUS:madrid@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2017-05-14 – 2017-05-21 | @@STATUS:rome@@ |

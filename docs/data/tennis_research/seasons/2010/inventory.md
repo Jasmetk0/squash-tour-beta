@@ -25,7 +25,7 @@
 | `miami` | [Sony Ericsson Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sony-ericsson-open-2010) | Miami (Key Biscayne) | Masters 1000 | 2010-03-24 – 2010-04-04 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2010-04-05 – 2010-04-11 | @@STATUS:houston@@ |
 | `marrakech` | [Grand Prix Hassan II](REAL_TENNIS_TOURNAMENT_REGISTER.md#grand-prix-hassan-ii-2010) | Casablanca | ATP 250 | 2010-04-05 – 2010-04-11 | @@STATUS:marrakech@@ |
-| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2010-04-11 – 2010-04-18 | @@STATUS:monte_carlo@@ |
+| `monte_carlo` | [Monte-Carlo Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#monte-carlo-rolex-masters-2010) | Monte Carlo (Roquebrune-Cap-Martin) | Masters 1000 | 2010-04-11 – 2010-04-18 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2010-04-19 – 2010-04-25 | @@STATUS:barcelona@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2010-04-25 – 2010-05-02 | @@STATUS:rome@@ |
 | `munich` | BMW Open [alias] | — | ATP 250 | 2010-05-02 – 2010-05-09 | @@STATUS:munich@@ |

@@ -120,6 +120,21 @@ def compare(directory, order):
     def request_evidence(row):
         return [(x["kind"], x["label"], x["status"], x["complete_json_sha256"])
                 for x in row["requests"] if x["kind"] != "POST save"]
+    def receipt_evidence(row):
+        # The completed states A/B confirmed precisely these two Save receipt
+        # fields are wall-clock metadata. Preserve everything else.
+        result = []
+        for x in row["requests"]:
+            if x["kind"] != "POST save":
+                continue
+            value = json.loads(json.dumps(x["save_receipt"]))
+            for field in ("audit_event", "saved_revision"):
+                timestamp = value[field].pop("created_at")
+                if not isinstance(timestamp, str) or not timestamp:
+                    raise ValueError(f"Missing creation timestamp: {field}")
+            result.append((x["label"], x["status"], digest(value)))
+        return result
+
     if rows:
         first = rows[0][1]
         for variant, row in rows:
@@ -128,6 +143,8 @@ def compare(directory, order):
                     failures.append(f"{variant} {field} differs")
             if request_evidence(row) != request_evidence(first):
                 failures.append(f"{variant} complete non-Save JSON differs")
+            if receipt_evidence(row) != receipt_evidence(first):
+                failures.append(f"{variant} Save receipt differs beyond two creation timestamps")
             if not row.get("restart_view_equal"):
                 failures.append(f"{variant} restart mismatch")
             if row["src_dirty"]:
@@ -154,7 +171,33 @@ def compare(directory, order):
             a = metrics[label]["A"]["wall"]["median"]
             b = metrics[label]["B"]["wall"]["median"]
             metrics[label]["wall_delta_pct"] = 100 * (b / a - 1)
-    result = {"status": "equal" if not failures else "failed",
+    sequences = []
+    for arm, row in rows:
+        # Distinguish potentially dirty Inspect requests using the successful
+        # command sequence, not guessed per-Edition counts. A no-op Execute
+        # can still be counted as potentially dirty, so it is only a proxy.
+        dirty = None
+        groups = {}
+        for x in row["requests"]:
+            if x["kind"] == "POST execute":
+                dirty = True
+            elif x["kind"] == "POST save":
+                dirty = False
+            if x.get("process") == "restart-child":
+                group = "restart"
+            elif x["kind"] == "GET":
+                group = "GET_after_execute" if dirty else "GET_after_save" if dirty is False else "GET_initial"
+            else:
+                group = x["kind"]
+            totals = groups.setdefault(group, {"calls": 0, "wall": 0.0, "cpu": 0.0})
+            totals["calls"] += 1
+            totals["wall"] += x["wall"]
+            totals["cpu"] += x["process_cpu"]
+        sequences.append({"arm": arm, "sequence_wall": row["sequence_wall"],
+            "sequence_cpu": row["sequence_process_cpu"], "elapsed_total": row["elapsed_total"],
+            "peak_parent_rss_mib": row["peak_rss_mib_parent"], "groups": groups,
+            "week": row.get("week"), "saved_tables": {k: v["count"] for k, v in row["exact_saved_tables"].items()}})
+    result = {"status": "equal" if not failures else "failed", "sequences": sequences,
               "failures": failures, "trials": [v for v, _ in rows],
               "metrics": metrics,
               "save_receipts": [x["save_receipt"] for _, row in rows for x in row["requests"] if x["kind"] == "POST save"],

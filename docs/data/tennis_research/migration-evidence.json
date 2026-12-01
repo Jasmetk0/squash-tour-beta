@@ -1,0 +1,33 @@
+{
+  "baseline_commit": "c2f9c8630d9fc27d3e6a29552078bc161bd8916e",
+  "source_blobs": {
+    "register": "5d4154d58925ab82ae49700e839ade3a3e892281",
+    "inventory": "83144890cfd2278b74b799f1697b59a4c77cd712"
+  },
+  "register_bytes": 2861710,
+  "inventory_bytes": 348799,
+  "before_total_bytes": 3210509,
+  "profile_count": 313,
+  "open_editions": 292,
+  "sharded_files": 663,
+  "method_bytes": 7948,
+  "state_bytes": 5826,
+  "season_2022_bytes": 11272,
+  "example_profile_bytes": 6980,
+  "legacy_unlinked": [
+    "2023/almaty",
+    "2023/beijing",
+    "2023/shanghai",
+    "2023/brussels",
+    "2023/stockholm",
+    "2023/tokyo",
+    "2023/basel",
+    "2023/vienna",
+    "2023/paris_masters",
+    "2023/metz",
+    "2023/sofia",
+    "2022/almaty"
+  ],
+  "exact_register": true,
+  "exact_inventory": true
+}

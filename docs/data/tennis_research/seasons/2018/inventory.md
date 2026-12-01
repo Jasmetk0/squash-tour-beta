@@ -67,7 +67,7 @@
 | `vienna` | [Erste Bank Open 500](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-500-2018) | Vienna | ATP 500 | 2018-10-22 – 2018-10-28 | @@STATUS:vienna@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2018-10-29 – 2018-11-04 | @@STATUS:paris_masters@@ |
 | `next_gen_atp_finals` | Next Gen ATP Finals | — | Next Gen Finals | 2018-11-06 – 2018-11-10 | @@STATUS:next_gen_atp_finals@@ |
-| `atp_finals` | ATP Finals | — | ATP Finals | 2018-11-11 – 2018-11-18 | @@STATUS:atp_finals@@ |
+| `atp_finals` | [Nitto ATP Finals](REAL_TENNIS_TOURNAMENT_REGISTER.md#nitto-atp-finals-2018) | London | ATP Finals | 2018-11-11 – 2018-11-18 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | 2018-05-27 – 2018-06-10 | @@STATUS:grand_slam_roland_garros@@ |
 | `grand_slam_us_open` | [US Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#us-open-2018) | New York | Grand Slam | 2018-08-27 – 2018-09-09 | @@STATUS:grand_slam_us_open@@ |

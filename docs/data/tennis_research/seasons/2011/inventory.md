@@ -31,7 +31,7 @@
 | `belgrade_2012` | Belgrade | Belgrade | ATP 250 | 2011-04-25 – 2011-05-01 | @@STATUS:belgrade_2012@@ |
 | `estoril` | Estoril | Estoril | ATP 250 | 2011-04-25 – 2011-05-01 | @@STATUS:estoril@@ |
 | `madrid` | [Mutua Madrid Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#mutua-madrid-open-2011) | Madrid | Masters 1000 | 2011-05-01 – 2011-05-08 | @@STATUS:madrid@@ |
-| `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2011-05-08 – 2011-05-15 | @@STATUS:rome@@ |
+| `rome` | [Internazionali BNL d'Italia](REAL_TENNIS_TOURNAMENT_REGISTER.md#internazionali-bnl-ditalia-2011) | Rome | Masters 1000 | 2011-05-08 – 2011-05-15 | @@STATUS:rome@@ |
 | `lyon_old` | Nice | Nice | ATP 250 | 2011-05-15 – 2011-05-21 | @@STATUS:lyon_old@@ |
 | `halle` | Terra Wortmann Open [alias] | — | ATP 250 | 2011-06-06 – 2011-06-12 | @@STATUS:halle@@ |
 | `queens_club` | Queen’s Club Championships [alias] | — | ATP 250 | 2011-06-06 – 2011-06-12 | @@STATUS:queens_club@@ |

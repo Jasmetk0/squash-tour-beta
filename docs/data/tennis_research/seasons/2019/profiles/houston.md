@@ -1,11 +1,11 @@
-<!-- tennis-profile {"anchor":"us-mens-clay-court-championship-2019","coverage":"| 2019 | [U.S. Men's Clay Court Championship](#us-mens-clay-court-championship-2019) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓ | HOTOVO (nominální rozsah) |","summary":null} -->
-## U.S. Men's Clay Court Championship 2019
+<!-- tennis-profile {"anchor":"us-mens-clay-court-championship-2019","coverage":"| 2019 | [U.S. Men’s Clay Court Championship](#us-mens-clay-court-championship-2019) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓ | HOTOVO (nominální rozsah) |","summary":null} -->
+## U.S. Men’s Clay Court Championship 2019
 
 **Stav: HOTOVO (nominální rozsah)** — 2026-12-01; mužská dvouhra. Plán Q a QF oddělen od mimořádných dešťových přesunů. Chybná velikost Main v tabulce odměn vyřešena originálním losem.
 
 ### 1. Identita (I)
 
-Stabilní ID `houston`, ATP tournament ID 717, Fayez Sarofim & Co. U.S. Men's Clay Court Championship, ATP 250, River Oaks Country Club, Houston, Texas, USA; venkovní červená antuka, dle ročníkových losů HOU19-1/2 a dobové vstupní listiny HOU19-3. IANA America/Chicago, CDT UTC−05:00 v dubnu 2019. Ředitelka Bronwyn Greer dle oficiálního programu HOU19-4, str. 40. Jubileum 85 let River Oaks, nikoli 85. ročník celého amerického antukového mistrovství. Právní pořadatelský subjekt konkrétní edice samostatně neověřen.
+Stabilní ID `houston`, ATP tournament ID 717, Fayez Sarofim & Co. U.S. Men’s Clay Court Championship, ATP 250, River Oaks Country Club, Houston, Texas, USA; venkovní červená antuka, dle ročníkových losů HOU19-1/2 a dobové vstupní listiny HOU19-3. IANA America/Chicago, CDT UTC−05:00 v dubnu 2019. Ředitelka Bronwyn Greer dle oficiálního programu HOU19-4, str. 40. Jubileum 85 let River Oaks, nikoli 85. ročník celého amerického antukového mistrovství. Právní pořadatelský subjekt konkrétní edice samostatně neověřen.
 
 ### 2. Termíny (T)
 

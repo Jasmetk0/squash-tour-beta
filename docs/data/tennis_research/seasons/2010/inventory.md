@@ -17,7 +17,7 @@
 | `sao_paulo` | [Brasil Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#brasil-open-2010) | Costa do Sauípe | ATP 250 | 2010-02-08 – 2010-02-14 | @@STATUS:sao_paulo@@ |
 | `buenos_aires` | [Copa Telmex](REAL_TENNIS_TOURNAMENT_REGISTER.md#copa-telmex-2010) | Buenos Aires | ATP 250 | 2010-02-15 – 2010-02-21 | @@STATUS:buenos_aires@@ |
 | `lyon` | [Open 13](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-13-2010) | Marseille | ATP 250 | 2010-02-15 – 2010-02-21 | @@STATUS:lyon@@ |
-| `rio` | Memphis | Memphis | ATP 500 | 2010-02-15 – 2010-02-21 | @@STATUS:rio@@ |
+| `rio` | [Regions Morgan Keegan Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#regions-morgan-keegan-championships-2010) | Memphis | ATP 500 | 2010-02-15 – 2010-02-21 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2010-02-22 – 2010-02-27 | @@STATUS:acapulco@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2010-02-22 – 2010-02-28 | @@STATUS:delray_beach@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2010-02-22 – 2010-02-27 | @@STATUS:dubai@@ |

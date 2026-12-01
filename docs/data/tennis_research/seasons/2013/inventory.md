@@ -21,7 +21,7 @@
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2013-02-25 – 2013-03-02 | @@STATUS:acapulco@@ |
 | `delray_beach` | [Delray Beach International Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#delray-beach-international-tennis-championships-2013) | Delray Beach | ATP 250 | 2013-02-25 – 2013-03-03 | @@STATUS:delray_beach@@ |
 | `dubai` | [Dubai Duty Free Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#dubai-duty-free-tennis-championships-2013) | Dubai | ATP 500 | 2013-02-25 – 2013-03-02 | @@STATUS:dubai@@ |
-| `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2013-03-07 – 2013-03-17 | @@STATUS:indian_wells@@ |
+| `indian_wells` | [BNP Paribas Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-open-2013) | Indian Wells | Masters 1000 | 2013-03-07 – 2013-03-17 | @@STATUS:indian_wells@@ |
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2013-03-20 – 2013-03-31 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2013-04-08 – 2013-04-14 | @@STATUS:houston@@ |
 | `marrakech` | Casablanca | Casablanca | ATP 250 | 2013-04-08 – 2013-04-14 | @@STATUS:marrakech@@ |

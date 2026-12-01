@@ -12,6 +12,7 @@ case "${1:?case}" in
   w15-identities) WEEK=15; MODE=identities ;;
   w12-aa) WEEK=12; MODE=timing ;;
   w15-aa) WEEK=15; MODE=timing ;;
+  w15-replay) WEEK=15; MODE=replay ;;
   *) exit 2 ;;
 esac
 export WEEK MODE

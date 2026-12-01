@@ -46,7 +46,7 @@
 | `umag` | [Plava Laguna Croatia Open Umag](REAL_TENNIS_TOURNAMENT_REGISTER.md#plava-laguna-croatia-open-umag-2018) | Umag | ATP 250 | 2018-07-16 – 2018-07-22 | @@STATUS:umag@@ |
 | `atlanta` | [BB&T Atlanta Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bbt-atlanta-open-2018) | Atlanta | ATP 250 | 2018-07-23 – 2018-07-29 | @@STATUS:atlanta@@ |
 | `gstaad` | [J. Safra Sarasin Swiss Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#j-safra-sarasin-swiss-open-gstaad-2018) | Gstaad | ATP 250 | 2018-07-23 – 2018-07-29 | @@STATUS:gstaad@@ |
-| `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2018-07-23 – 2018-07-29 | @@STATUS:hamburg@@ |
+| `hamburg` | [German Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#german-tennis-championships-2018) | Hamburg | ATP 500 | 2018-07-23 – 2018-07-29 | @@STATUS:hamburg@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2018-07-30 – 2018-08-04 | @@STATUS:kitzbuhel@@ |
 | `los_cabos` | Los Cabos Open [alias] | — | ATP 250 | 2018-07-30 – 2018-08-04 | @@STATUS:los_cabos@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2018-07-30 – 2018-08-05 | @@STATUS:washington@@ |

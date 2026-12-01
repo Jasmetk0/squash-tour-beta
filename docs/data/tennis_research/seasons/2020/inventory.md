@@ -22,7 +22,7 @@
 | `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-open-2020) | New York | Masters 1000 | 2020-08-22 – 2020-08-29 | @@STATUS:cincinnati@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2020-09-08 – 2020-09-13 | @@STATUS:kitzbuhel@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2020-09-14 – 2020-09-21 | @@STATUS:rome@@ |
-| `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2020-09-21 – 2020-09-27 | @@STATUS:hamburg@@ |
+| `hamburg` | [Hamburg European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#hamburg-european-open-2020) | Hamburg | ATP 500 | 2020-09-21 – 2020-09-27 | @@STATUS:hamburg@@ |
 | `cologne_1_2020` | Cologne 1 (bett1HULKS Indoors 2020) [alias] | — | ATP 250 | 2020-10-12 – 2020-10-18 | @@STATUS:cologne_1_2020@@ |
 | `sardinia_2020` | Forte Village Sardegna Open (2020) [alias] | — | ATP 250 | 2020-10-12 – 2020-10-18 | @@STATUS:sardinia_2020@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 500 | 2020-10-12 – 2020-10-18 | @@STATUS:st_petersburg@@ |

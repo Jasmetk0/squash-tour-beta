@@ -30,7 +30,7 @@
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2021-05-09 – 2021-05-16 | @@STATUS:rome@@ |
 | `geneva` | [Gonet Geneva Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gonet-geneva-open-2021) | Geneva | ATP 250 | 2021-05-16 – 2021-05-22 | @@STATUS:geneva@@ |
 | `lyon_old` | [Open Parc Auvergne-Rhône-Alpes Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-parc-auvergne-rhône-alpes-lyon-2021) | Lyon | ATP 250 | 2021-05-17 – 2021-05-23 | @@STATUS:lyon_old@@ |
-| `belgrade_2_2021` | Belgrade Open 2 [alias] | — | ATP 250 | 2021-05-23 – 2021-05-29 | @@STATUS:belgrade_2_2021@@ |
+| `belgrade_2_2021` | [Belgrade Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#belgrade-open-2021) | Belgrade | ATP 250 | 2021-05-23 – 2021-05-29 | @@STATUS:belgrade_2_2021@@ |
 | `parma_2021` | Emilia-Romagna Open [alias] | — | ATP 250 | 2021-05-23 – 2021-05-29 | @@STATUS:parma_2021@@ |
 | `stuttgart` | BOSS OPEN [alias] | — | ATP 250 | 2021-06-08 – 2021-06-13 | @@STATUS:stuttgart@@ |
 | `halle` | Terra Wortmann Open [alias] | — | ATP 500 | 2021-06-14 – 2021-06-20 | @@STATUS:halle@@ |

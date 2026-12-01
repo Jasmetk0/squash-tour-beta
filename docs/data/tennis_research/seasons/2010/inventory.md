@@ -29,7 +29,7 @@
 | `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2010-04-19 – 2010-04-25 | @@STATUS:barcelona@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2010-04-25 – 2010-05-02 | @@STATUS:rome@@ |
 | `munich` | [BMW Open by FWU Retakaful](REAL_TENNIS_TOURNAMENT_REGISTER.md#bmw-open-by-fwu-retakaful-2010) | Munich | ATP 250 | 2010-05-02 – 2010-05-09 | @@STATUS:munich@@ |
-| `belgrade_2012` | Belgrade | Belgrade | ATP 250 | 2010-05-03 – 2010-05-09 | @@STATUS:belgrade_2012@@ |
+| `belgrade_2012` | [Serbia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#serbia-open-2010) | Belgrade | ATP 250 | 2010-05-03 – 2010-05-09 | @@STATUS:belgrade_2012@@ |
 | `estoril` | Estoril | Estoril | ATP 250 | 2010-05-03 – 2010-05-09 | @@STATUS:estoril@@ |
 | `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2010-05-09 – 2010-05-16 | @@STATUS:madrid@@ |
 | `lyon_old` | Nice | Nice | ATP 250 | 2010-05-16 – 2010-05-22 | @@STATUS:lyon_old@@ |

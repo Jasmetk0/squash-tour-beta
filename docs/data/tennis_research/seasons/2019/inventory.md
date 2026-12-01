@@ -37,7 +37,7 @@
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2019-06-10 – 2019-06-16 | @@STATUS:s_hertogenbosch@@ |
 | `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2019) | Stuttgart | ATP 250 | 2019-06-10 – 2019-06-16 | @@STATUS:stuttgart@@ |
 | `halle` | [NOVENTI OPEN](REAL_TENNIS_TOURNAMENT_REGISTER.md#noventi-open-2019) | Halle (Westfalen) | ATP 500 | 2019-06-17 – 2019-06-23 | @@STATUS:halle@@ |
-| `queens_club` | Queen’s Club Championships [alias] | — | ATP 500 | 2019-06-17 – 2019-06-23 | @@STATUS:queens_club@@ |
+| `queens_club` | [Fever-Tree Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#fever-tree-championships-2019) | London | ATP 500 | 2019-06-17 – 2019-06-23 | @@STATUS:queens_club@@ |
 | `antalya_2019` | Antalya Open 2019 (grass) [alias] | — | ATP 250 | 2019-06-23 – 2019-06-29 | @@STATUS:antalya_2019@@ |
 | `eastbourne` | Eastbourne Open [alias] | — | ATP 250 | 2019-06-24 – 2019-06-29 | @@STATUS:eastbourne@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2019-07-14 – 2019-07-21 | @@STATUS:newport@@ |

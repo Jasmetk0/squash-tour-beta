@@ -10,7 +10,7 @@
 | `sydney_2019` | [Apia International Sydney](REAL_TENNIS_TOURNAMENT_REGISTER.md#apia-international-sydney-2017) | Sydney | ATP 250 | 2017-01-08 – 2017-01-14 | @@STATUS:sydney_2019@@ |
 | `auckland` | ASB Classic [alias] | — | ATP 250 | 2017-01-09 – 2017-01-14 | @@STATUS:auckland@@ |
 | `cordoba` | Quito | Quito | ATP 250 | 2017-02-06 – 2017-02-12 | @@STATUS:cordoba@@ |
-| `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2017-02-06 – 2017-02-12 | @@STATUS:montpellier@@ |
+| `montpellier` | [Open Sud de France](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sud-de-france-2017) | Montpellier | ATP 250 | 2017-02-06 – 2017-02-12 | @@STATUS:montpellier@@ |
 | `sofia` | Sofia Open [alias] | — | ATP 250 | 2017-02-06 – 2017-02-12 | @@STATUS:sofia@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2017-02-13 – 2017-02-19 | @@STATUS:buenos_aires@@ |
 | `dallas` | Memphis | Memphis | ATP 250 | 2017-02-13 – 2017-02-19 | @@STATUS:dallas@@ |

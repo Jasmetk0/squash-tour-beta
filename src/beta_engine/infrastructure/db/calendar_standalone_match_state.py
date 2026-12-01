@@ -477,6 +477,7 @@ def decode_prevalidated_calendar_sources(payload: dict, *, run_id: str, branch_i
                 decode=strict_decode,
                 _component_text=(span(payload_proof, ("content", "calendar_player_sporting_checkpoint"))
                     if payload_proof is not None else None),
+                _decoded_saved_json=True,
             )
         elif checkpoint is None:
             checkpoint = parse_checkpoint_json(json.dumps(cp_raw["state"]))

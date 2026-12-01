@@ -19,7 +19,7 @@
 | `lyon` | [Open 13](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-13-2013) | Marseille | ATP 250 | 2013-02-18 – 2013-02-24 | @@STATUS:lyon@@ |
 | `rio` | [US National Indoor Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#us-national-indoor-tennis-championships-2013) | Memphis | ATP 500 | 2013-02-18 – 2013-02-24 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2013-02-25 – 2013-03-02 | @@STATUS:acapulco@@ |
-| `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2013-02-25 – 2013-03-03 | @@STATUS:delray_beach@@ |
+| `delray_beach` | [Delray Beach International Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#delray-beach-international-tennis-championships-2013) | Delray Beach | ATP 250 | 2013-02-25 – 2013-03-03 | @@STATUS:delray_beach@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2013-02-25 – 2013-03-02 | @@STATUS:dubai@@ |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2013-03-07 – 2013-03-17 | @@STATUS:indian_wells@@ |
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2013-03-20 – 2013-03-31 | @@STATUS:miami@@ |

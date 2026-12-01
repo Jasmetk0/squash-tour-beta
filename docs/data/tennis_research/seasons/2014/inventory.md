@@ -38,7 +38,7 @@
 | `queens_club` | [Aegon Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2014) | London | ATP 250 | 2014-06-09 – 2014-06-15 | @@STATUS:queens_club@@ |
 | `s_hertogenbosch` | [Topshelf Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#topshelf-open-2014) | Rosmalen, ’s-Hertogenbosch | ATP 250 | 2014-06-15 – 2014-06-21 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2014-06-16 – 2014-06-21 | @@STATUS:eastbourne@@ |
-| `bastad` | Nordea Open [alias] | — | ATP 250 | 2014-07-07 – 2014-07-13 | @@STATUS:bastad@@ |
+| `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2014) | Båstad | ATP 250 | 2014-07-07 – 2014-07-13 | @@STATUS:bastad@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2014-07-07 – 2014-07-13 | @@STATUS:newport@@ |
 | `stuttgart` | Stuttgart (clay) | Stuttgart (clay) | ATP 250 | 2014-07-07 – 2014-07-13 | @@STATUS:stuttgart@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2014-07-14 – 2014-07-20 | @@STATUS:hamburg@@ |

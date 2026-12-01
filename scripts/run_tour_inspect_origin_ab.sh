@@ -2,6 +2,8 @@
 # Diagnostic only. Invoked from the shared checkout root with pinned engine A/B.
 set -euo pipefail
 mkdir -p "$RUNNER_TEMP/inspect-evidence"
+SCENARIO=states
+TRIAL_LIMIT=17m
 case "${1:?case required}" in
   regression)
     cd engine-b
@@ -14,6 +16,8 @@ case "${1:?case required}" in
   w12-timing) WEEK=12; MODE=timing; ORDER=ABBA ;;
   w15-timing) WEEK=15; MODE=timing; ORDER=ABBA ;;
   w15-phases) WEEK=15; MODE=phases; ORDER=AB ;;
+  w12-week) WEEK=12; MODE=timing; ORDER=AB; SCENARIO=week; TRIAL_LIMIT=70m ;;
+  w15-week) WEEK=15; MODE=timing; ORDER=BA; SCENARIO=week; TRIAL_LIMIT=70m ;;
   *) exit 2 ;;
 esac
 export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2
@@ -83,7 +87,7 @@ for ((i=0; i<${#ORDER}; i++)); do
   root="$RUNNER_TEMP/inspect-$label"
   echo "TRIAL $label W$WEEK $MODE"
   set +e
-  (cd "$engine" && timeout --kill-after=20s 17m python scripts/profile_native_tour_inspection.py --input "$db" --sha256 "$sha" --root "$root" --out "$evidence/$label.json" --scenario states --mode "$MODE") 2>&1 | tee "$evidence/$label.log"
+  (cd "$engine" && timeout --kill-after=20s "$TRIAL_LIMIT" python scripts/profile_native_tour_inspection.py --input "$db" --sha256 "$sha" --root "$root" --out "$evidence/$label.json" --scenario "$SCENARIO" --mode "$MODE") 2>&1 | tee "$evidence/$label.log"
   rc=${PIPESTATUS[0]}
   set -e
   printf '%s %s\n' "$label" "$rc" >> "$evidence/trial-status.txt"

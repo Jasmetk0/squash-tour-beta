@@ -9,6 +9,7 @@ case "${1:?case}" in
   w09-alloc) WEEK=09; MODE=alloc ;;
   w12-fingerprints) WEEK=12; MODE=fingerprints ;;
   w15-fingerprints) WEEK=15; MODE=fingerprints ;;
+  w15-identities) WEEK=15; MODE=identities ;;
   *) exit 2 ;;
 esac
 export WEEK MODE

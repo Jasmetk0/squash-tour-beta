@@ -33,7 +33,7 @@
 | `estoril` | [Estoril Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#estoril-open-2010) | Oeiras (Jamor) | ATP 250 | 2010-05-03 – 2010-05-09 | @@STATUS:estoril@@ |
 | `madrid` | [Mutua Madrileña Madrid Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#mutua-madrileña-madrid-open-2010) | Madrid | Masters 1000 | 2010-05-09 – 2010-05-16 | @@STATUS:madrid@@ |
 | `lyon_old` | [Open de Nice Côte d’Azur](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-nice-côte-dazur-2010) | Nice | ATP 250 | 2010-05-16 – 2010-05-22 | @@STATUS:lyon_old@@ |
-| `halle` | Terra Wortmann Open [alias] | — | ATP 250 | 2010-06-07 – 2010-06-13 | @@STATUS:halle@@ |
+| `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2010) | Halle (Westfalen) | ATP 250 | 2010-06-07 – 2010-06-13 | @@STATUS:halle@@ |
 | `queens_club` | Queen’s Club Championships [alias] | — | ATP 250 | 2010-06-07 – 2010-06-13 | @@STATUS:queens_club@@ |
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2010-06-13 – 2010-06-19 | @@STATUS:eastbourne@@ |
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2010-06-13 – 2010-06-19 | @@STATUS:s_hertogenbosch@@ |

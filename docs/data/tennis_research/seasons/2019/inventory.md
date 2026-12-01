@@ -33,7 +33,7 @@
 | `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2019-05-05 – 2019-05-12 | @@STATUS:madrid@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2019-05-12 – 2019-05-19 | @@STATUS:rome@@ |
 | `geneva` | Geneva Open [alias] | — | ATP 250 | 2019-05-19 – 2019-05-25 | @@STATUS:geneva@@ |
-| `lyon_old` | Open Parc Auvergne-Rhône-Alpes Lyon (pre-2025 edition) [alias] | — | ATP 250 | 2019-05-19 – 2019-05-25 | @@STATUS:lyon_old@@ |
+| `lyon_old` | [Open Parc Auvergne-Rhône-Alpes Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-parc-auvergne-rhône-alpes-lyon-2019) | Lyon | ATP 250 | 2019-05-19 – 2019-05-25 | @@STATUS:lyon_old@@ |
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2019-06-10 – 2019-06-16 | @@STATUS:s_hertogenbosch@@ |
 | `stuttgart` | BOSS OPEN [alias] | — | ATP 250 | 2019-06-10 – 2019-06-16 | @@STATUS:stuttgart@@ |
 | `halle` | Terra Wortmann Open [alias] | — | ATP 500 | 2019-06-17 – 2019-06-23 | @@STATUS:halle@@ |

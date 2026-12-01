@@ -93,7 +93,7 @@ def read_trial(path, sha, root, output, repeats):
             if expected is None: expected = actual
             assert actual == expected
             record = {"label":"cold" if i==0 else f"warm-{i}", "wall":seconds,
-                      "cpu":cpu_seconds, "response_sha256":actual}
+                      "cpu":cpu_seconds, "response_sha256":actual, "memory":memory_kib()}
             records.append(record)
             print("FITTING_REQUEST",json.dumps(record),flush=True)
         repo = server.app.state.runtime.repository

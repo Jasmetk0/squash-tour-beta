@@ -33,7 +33,7 @@
 | `madrid` | [Mutua Madrid Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#mutua-madrid-open-2013) | Madrid | Masters 1000 | 2013-05-05 – 2013-05-12 | @@STATUS:madrid@@ |
 | `rome` | [Internazionali BNL d’Italia](REAL_TENNIS_TOURNAMENT_REGISTER.md#internazionali-bnl-ditalia-2013) | Rome | Masters 1000 | 2013-05-12 – 2013-05-19 | @@STATUS:rome@@ |
 | `geneva` | [Power Horse Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#power-horse-cup-2013) | Düsseldorf | ATP 250 | 2013-05-19 – 2013-05-25 | @@STATUS:geneva@@ |
-| `lyon_old` | Nice | Nice | ATP 250 | 2013-05-19 – 2013-05-25 | @@STATUS:lyon_old@@ |
+| `lyon_old` | [Open de Nice Côte d’Azur](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-nice-côte-dazur-2013) | Nice | ATP 250 | 2013-05-19 – 2013-05-25 | @@STATUS:lyon_old@@ |
 | `halle` | Terra Wortmann Open [alias] | — | ATP 250 | 2013-06-10 – 2013-06-16 | @@STATUS:halle@@ |
 | `queens_club` | Queen’s Club Championships [alias] | — | ATP 250 | 2013-06-10 – 2013-06-16 | @@STATUS:queens_club@@ |
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2013-06-16 – 2013-06-22 | @@STATUS:s_hertogenbosch@@ |

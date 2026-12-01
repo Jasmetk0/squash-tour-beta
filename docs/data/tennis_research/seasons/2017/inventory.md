@@ -44,7 +44,7 @@
 | `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2017) | Båstad | ATP 250 | 2017-07-17 – 2017-07-23 | @@STATUS:bastad@@ |
 | `newport` | [Dell Technologies Hall of Fame Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#dell-technologies-hall-of-fame-open-2017) | Newport | ATP 250 | 2017-07-17 – 2017-07-23 | @@STATUS:newport@@ |
 | `umag` | [Plava Laguna Croatia Open Umag](REAL_TENNIS_TOURNAMENT_REGISTER.md#plava-laguna-croatia-open-umag-2017) | Umag | ATP 250 | 2017-07-17 – 2017-07-23 | @@STATUS:umag@@ |
-| `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2017-07-24 – 2017-07-30 | @@STATUS:atlanta@@ |
+| `atlanta` | [BB&T Atlanta Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bbt-atlanta-open-2017) | Atlanta | ATP 250 | 2017-07-24 – 2017-07-30 | @@STATUS:atlanta@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2017-07-24 – 2017-07-30 | @@STATUS:gstaad@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2017-07-24 – 2017-07-30 | @@STATUS:hamburg@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2017-07-31 – 2017-08-05 | @@STATUS:kitzbuhel@@ |

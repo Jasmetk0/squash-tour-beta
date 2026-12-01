@@ -14,7 +14,7 @@
 | `sofia` | Sofia Open [alias] | — | ATP 250 | 2019-02-04 – 2019-02-10 | @@STATUS:sofia@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2019-02-11 – 2019-02-17 | @@STATUS:buenos_aires@@ |
 | `dallas` | New York | New York | ATP 250 | 2019-02-11 – 2019-02-17 | @@STATUS:dallas@@ |
-| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2019-02-11 – 2019-02-17 | @@STATUS:rotterdam@@ |
+| `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2019) | Rotterdam | ATP 500 | 2019-02-11 – 2019-02-17 | @@STATUS:rotterdam@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2019-02-18 – 2019-02-24 | @@STATUS:delray_beach@@ |
 | `lyon` | Marseille | Marseille | ATP 250 | 2019-02-18 – 2019-02-24 | @@STATUS:lyon@@ |
 | `rio` | Rio Open [alias] | — | ATP 500 | 2019-02-18 – 2019-02-24 | @@STATUS:rio@@ |

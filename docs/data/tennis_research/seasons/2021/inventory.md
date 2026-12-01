@@ -34,7 +34,7 @@
 | `parma_2021` | [Emilia-Romagna Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#emilia-romagna-open-2021) | Parma | ATP 250 | 2021-05-23 – 2021-05-29 | @@STATUS:parma_2021@@ |
 | `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2021) | Stuttgart | ATP 250 | 2021-06-08 – 2021-06-13 | @@STATUS:stuttgart@@ |
 | `halle` | [Noventi Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#noventi-open-2021) | Halle (Westfalen) | ATP 500 | 2021-06-14 – 2021-06-20 | @@STATUS:halle@@ |
-| `queens_club` | Queen’s Club Championships [alias] | — | ATP 500 | 2021-06-14 – 2021-06-20 | @@STATUS:queens_club@@ |
+| `queens_club` | [cinch Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#cinch-championships-2021) | London | ATP 500 | 2021-06-14 – 2021-06-20 | @@STATUS:queens_club@@ |
 | `mallorca` | Mallorca Championships [alias] | — | ATP 250 | 2021-06-20 – 2021-06-26 | @@STATUS:mallorca@@ |
 | `eastbourne` | Eastbourne Open [alias] | — | ATP 250 | 2021-06-21 – 2021-06-26 | @@STATUS:eastbourne@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2021-07-12 – 2021-07-18 | @@STATUS:bastad@@ |

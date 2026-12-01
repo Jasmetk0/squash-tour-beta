@@ -34,7 +34,7 @@
 | `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2015-05-03 – 2015-05-10 | @@STATUS:madrid@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2015-05-10 – 2015-05-17 | @@STATUS:rome@@ |
 | `geneva` | Geneva | Geneva | ATP 250 | 2015-05-17 – 2015-05-23 | @@STATUS:geneva@@ |
-| `lyon_old` | Nice | Nice | ATP 250 | 2015-05-17 – 2015-05-24 | @@STATUS:lyon_old@@ |
+| `lyon_old` | Nice | Nice | ATP 250 | 2015-05-17 – 2015-05-23 | @@STATUS:lyon_old@@ |
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2015-06-08 – 2015-06-14 | @@STATUS:s_hertogenbosch@@ |
 | `stuttgart` | BOSS OPEN [alias] | — | ATP 250 | 2015-06-08 – 2015-06-14 | @@STATUS:stuttgart@@ |
 | `halle` | Terra Wortmann Open [alias] | — | ATP 500 | 2015-06-15 – 2015-06-21 | @@STATUS:halle@@ |

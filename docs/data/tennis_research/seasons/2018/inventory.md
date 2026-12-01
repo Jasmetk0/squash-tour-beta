@@ -70,6 +70,6 @@
 | `atp_finals` | ATP Finals | — | ATP Finals | 2018-11-11 – 2018-11-18 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | 2018-05-27 – 2018-06-10 | @@STATUS:grand_slam_roland_garros@@ |
-| `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |
+| `grand_slam_us_open` | [US Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#us-open-2018) | New York | Grand Slam | 2018-08-27 – 2018-09-09 | @@STATUS:grand_slam_us_open@@ |
 | `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | 2018-07-02 – 2018-07-15 | @@STATUS:grand_slam_wimbledon@@ |
 

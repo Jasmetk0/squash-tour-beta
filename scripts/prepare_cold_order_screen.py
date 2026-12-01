@@ -6,6 +6,7 @@ validators and the final lineage walk remain unmodified. No timeout change.
 """
 from pathlib import Path
 import sys
+import os
 
 path = Path(sys.argv[1]) / "src/beta_engine/infrastructure/db/repositories.py"
 text = path.read_text()
@@ -30,5 +31,34 @@ replacement = """            # DIAGNOSTIC ONLY: screen actual oldest-first gates
             except (BranchRevisionStateConflictError, KeyError, TypeError, ValueError):
                 return  # ordinary walk remains authoritative
 """
-path.write_text(text[:begin] + replacement + text[end:])
+text = text[:begin] + replacement + text[end:]
+if os.environ.get("COLD_ORDER_SCREEN_VARIANT") == "bounded-parent":
+    # Separate diagnostic hypothesis: a materialized parent record is needed
+    # only while verifying its child. Remove the completed full-record memo
+    # entries after each ordinary ancestor validator has returned. This is
+    # conservative eviction, not proof creation. The metadata-only proof and
+    # all original integrity checks remain; later full consumers revalidate.
+    start = text.index("    def _prevalidate_unproven_oldest_first(")
+    stop = text.index("\n    def _validated_branch_revision_lineage_in_session(", start)
+    segment = text[start:stop]
+    marker = "            # Its metadata proof is complete;"
+    assert segment.count(marker) == 1
+    segment = segment.replace(marker, """            # DIAGNOSTIC ONLY: count and drop complete materialized records
+            # from this snapshot's memo after the validator returns.
+            from beta_engine.infrastructure.db.native_fork_runtime_state import snapshot_proofs
+            memo = snapshot_proofs(session)
+            full_keys = [
+                key for key in memo
+                if type(key) is tuple and len(key) == 3
+                and key[0] == id(session) and key[2] is True
+                and isinstance(memo[key], BranchSavedRevisionRecord)
+                and memo[key].payload
+            ]
+            if full_keys:
+                print("COLD_FULL_PARENT_EVICT", model.sequence, len(full_keys), flush=True)
+            for key in full_keys:
+                del memo[key]
+""" + marker)
+    text = text[:start] + segment + text[stop:]
+path.write_text(text)
 print("Applied diagnostic-only orchestration substitution")

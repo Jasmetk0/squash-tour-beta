@@ -69,7 +69,7 @@
 | `next_gen_atp_finals` | Next Gen ATP Finals | — | Next Gen Finals | 2018-11-06 – 2018-11-10 | @@STATUS:next_gen_atp_finals@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2018-11-11 – 2018-11-18 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
-| `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
+| `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | 2018-05-27 – 2018-06-10 | @@STATUS:grand_slam_roland_garros@@ |
 | `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |
 | `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | — | @@STATUS:grand_slam_wimbledon@@ |
 

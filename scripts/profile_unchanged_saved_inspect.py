@@ -18,6 +18,34 @@ import diagnose_cold_tour_inspect as observer
 
 MODE = os.environ.get("WARM_INSPECT_MODE", "timing")
 assert MODE in ("timing","phases")
+
+# One upper-bound feasibility screen, NOT an implementation. The actual
+# authenticated checkpoint is still strictly decoded and fingerprint-checked
+# by checked(source); no mutable or decoded value is retained or reused here.
+# Only this scoped cache call is skipped on B. Every other cache operation
+# (including post-commit Save admission) remains original.
+SCREEN = os.environ.get("WARM_INSPECT_SCREEN", "")
+assert SCREEN in ("", "bypass-checkpoint-admission")
+if SCREEN:
+    from beta_engine.infrastructure.db import native_fork_source_projection as _p
+    from types import SimpleNamespace
+    import sys
+    original_checkpoint = _p.decoded_global_checkpoint_component
+    def screen_checkpoint(repository, component, *, run_id, branch_id, decode, _component_text=None):
+        # The W15 screen uses actual >64MiB checkpoints; the forced bypass is
+        # deliberately NOT a general eligibility policy. All validation remains.
+        value = _p._checked_checkpoint(decode(component),component,run_id,branch_id)
+        from beta_engine.domain.tournaments.calendar_global_slots import _prime_private_fingerprint
+        _prime_private_fingerprint(value,component["fingerprint"])
+        print("WARM_SCREEN_BYPASS_CHECKPOINT_ADMISSION",run_id,branch_id,flush=True)
+        return value
+    _p.decoded_global_checkpoint_component = screen_checkpoint
+    for module_name,module in list(sys.modules.items()):
+        if module is not None and module_name.startswith("beta_engine."):
+            for name,value in list(vars(module).items()):
+                if value is original_checkpoint:
+                    setattr(module,name,screen_checkpoint)
+
 if MODE == "phases":
     from tests.api.test_saved_revision_history_api import ApiServer
     from beta_engine.infrastructure.db import native_fork_source_projection as projection

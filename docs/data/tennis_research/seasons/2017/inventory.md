@@ -7,7 +7,7 @@
 | `brisbane` | Brisbane International [alias] | — | ATP 250 | 2017-01-01 – 2017-01-08 | @@STATUS:brisbane@@ |
 | `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2017-01-02 – 2017-01-07 | @@STATUS:doha@@ |
 | `hong_kong` | Chennai | Chennai | ATP 250 | 2017-01-02 – 2017-01-08 | @@STATUS:hong_kong@@ |
-| `sydney_2019` | Sydney International 2019 [alias] | — | ATP 250 | 2017-01-08 – 2017-01-14 | @@STATUS:sydney_2019@@ |
+| `sydney_2019` | [Apia International Sydney](REAL_TENNIS_TOURNAMENT_REGISTER.md#apia-international-sydney-2017) | Sydney | ATP 250 | 2017-01-08 – 2017-01-14 | @@STATUS:sydney_2019@@ |
 | `auckland` | ASB Classic [alias] | — | ATP 250 | 2017-01-09 – 2017-01-14 | @@STATUS:auckland@@ |
 | `cordoba` | Quito | Quito | ATP 250 | 2017-02-06 – 2017-02-12 | @@STATUS:cordoba@@ |
 | `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2017-02-06 – 2017-02-12 | @@STATUS:montpellier@@ |

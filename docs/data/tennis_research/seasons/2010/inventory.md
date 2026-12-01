@@ -19,7 +19,7 @@
 | `lyon` | [Open 13](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-13-2010) | Marseille | ATP 250 | 2010-02-15 – 2010-02-21 | @@STATUS:lyon@@ |
 | `rio` | [Regions Morgan Keegan Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#regions-morgan-keegan-championships-2010) | Memphis | ATP 500 | 2010-02-15 – 2010-02-21 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2010-02-22 – 2010-02-27 | @@STATUS:acapulco@@ |
-| `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2010-02-22 – 2010-02-28 | @@STATUS:delray_beach@@ |
+| `delray_beach` | [Delray Beach International Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#delray-beach-international-tennis-championships-2010) | Delray Beach | ATP 250 | 2010-02-22 – 2010-02-28 | @@STATUS:delray_beach@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2010-02-22 – 2010-02-27 | @@STATUS:dubai@@ |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2010-03-11 – 2010-03-21 | @@STATUS:indian_wells@@ |
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2010-03-24 – 2010-04-04 | @@STATUS:miami@@ |

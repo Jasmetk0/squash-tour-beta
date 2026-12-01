@@ -29,7 +29,7 @@
 | `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2015-04-20 – 2015-04-26 | @@STATUS:barcelona@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | ATP 250 | 2015-04-20 – 2015-04-26 | @@STATUS:belgrade_clay_2021@@ |
 | `estoril` | Millennium Estoril Open [alias] | — | ATP 250 | 2015-04-27 – 2015-05-03 | @@STATUS:estoril@@ |
-| `istanbul_2018` | Istanbul Open (2018) [alias] | — | ATP 250 | 2015-04-27 – 2015-05-03 | @@STATUS:istanbul_2018@@ |
+| `istanbul_2018` | [TEB BNP Paribas Istanbul Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#teb-bnp-paribas-istanbul-open-2015) | Istanbul | ATP 250 | 2015-04-27 – 2015-05-03 | @@STATUS:istanbul_2018@@ |
 | `munich` | BMW Open [alias] | — | ATP 250 | 2015-04-27 – 2015-05-03 | @@STATUS:munich@@ |
 | `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2015-05-03 – 2015-05-10 | @@STATUS:madrid@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2015-05-10 – 2015-05-17 | @@STATUS:rome@@ |

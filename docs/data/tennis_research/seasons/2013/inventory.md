@@ -35,7 +35,7 @@
 | `geneva` | [Power Horse Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#power-horse-cup-2013) | Düsseldorf | ATP 250 | 2013-05-19 – 2013-05-25 | @@STATUS:geneva@@ |
 | `lyon_old` | [Open de Nice Côte d’Azur](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-nice-côte-dazur-2013) | Nice | ATP 250 | 2013-05-19 – 2013-05-25 | @@STATUS:lyon_old@@ |
 | `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2013) | Halle | ATP 250 | 2013-06-10 – 2013-06-16 | @@STATUS:halle@@ |
-| `queens_club` | Queen’s Club Championships [alias] | — | ATP 250 | 2013-06-10 – 2013-06-16 | @@STATUS:queens_club@@ |
+| `queens_club` | [Aegon Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2013) | London | ATP 250 | 2013-06-10 – 2013-06-16 | @@STATUS:queens_club@@ |
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2013-06-16 – 2013-06-22 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2013-06-17 – 2013-06-22 | @@STATUS:eastbourne@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:bastad@@ |

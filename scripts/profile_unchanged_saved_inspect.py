@@ -25,12 +25,26 @@ assert MODE in ("timing","phases")
 # Only this scoped cache call is skipped on B. Every other cache operation
 # (including post-commit Save admission) remains original.
 SCREEN = os.environ.get("WARM_INSPECT_SCREEN", "")
-assert SCREEN in ("", "bypass-checkpoint-admission")
+assert SCREEN in ("", "observe-checkpoint-admission", "bypass-checkpoint-admission")
 if SCREEN:
     from beta_engine.infrastructure.db import native_fork_source_projection as _p
-    from types import SimpleNamespace
     import sys
     original_checkpoint = _p.decoded_global_checkpoint_component
+    original_json = _p.canonical_json
+    def observe_json(payload):
+        text = original_json(payload)
+        if type(payload) is dict and tuple(payload) == ("calendar_player_sporting_checkpoint",):
+            print("WARM_SCREEN_ADMISSION_TEXT",len(text),text.isascii(),flush=True)
+        return text
+    _p.canonical_json = observe_json
+    original_value = _p._decoded_value
+    def observe_value(repository,source,decode,**kwargs):
+        payload = source.payload
+        raw = kwargs.get("_serialized")
+        if type(payload) is dict and tuple(payload) == ("calendar_player_sporting_checkpoint",) and type(raw) is str:
+            print("WARM_SCREEN_ADMISSION_TEXT",len(raw),raw.isascii(),flush=True)
+        return original_value(repository,source,decode,**kwargs)
+    _p._decoded_value = observe_value
     def screen_checkpoint(repository, component, *, run_id, branch_id, decode, _component_text=None):
         # The W15 screen uses actual >64MiB checkpoints; the forced bypass is
         # deliberately NOT a general eligibility policy. All validation remains.
@@ -39,12 +53,13 @@ if SCREEN:
         _prime_private_fingerprint(value,component["fingerprint"])
         print("WARM_SCREEN_BYPASS_CHECKPOINT_ADMISSION",run_id,branch_id,flush=True)
         return value
-    _p.decoded_global_checkpoint_component = screen_checkpoint
-    for module_name,module in list(sys.modules.items()):
-        if module is not None and module_name.startswith("beta_engine."):
-            for name,value in list(vars(module).items()):
-                if value is original_checkpoint:
-                    setattr(module,name,screen_checkpoint)
+    if SCREEN == "bypass-checkpoint-admission":
+        _p.decoded_global_checkpoint_component = screen_checkpoint
+        for module_name,module in list(sys.modules.items()):
+            if module is not None and module_name.startswith("beta_engine."):
+                for name,value in list(vars(module).items()):
+                    if value is original_checkpoint:
+                        setattr(module,name,screen_checkpoint)
 
 if MODE == "phases":
     from tests.api.test_saved_revision_history_api import ApiServer

@@ -4,20 +4,20 @@
 **Stav: ROZPRACOVÁNO**
 
 ### I — Identita
-- Stabilní ID `estoril`, ATP 468, 22. ročník Estoril Open, ATP World Tour 250. Complexo Desportivo do Jamor, Oeiras, Portugalsko, venkovní červená antuka; Europe/Lisbon WEST UTC+01. Ředitel João Lagos dle dobových zpráv, ATP supervisor Lars Graff dle losu. Dnešní Estoril Open v Cascais je odlišné dějiště; nezaměňovat s ročníky po přesunu. Ženská soutěž WTA International ve stejném areálu je oddělena. [EST11-1–5]
+- Stabilní ID `estoril`, ATP 468, 22. ročník Estoril Open, ATP World Tour 250. Complexo Desportivo do Jamor, Oeiras, Portugalsko, venkovní červená antuka; Europe/Lisbon WEST UTC+01. Ředitel João Lagos dle dobových zpráv, ATP supervisor Carlos Sanches dle obou losů; pořadatel João Lagos Sports, S.A. dle dobového oznámení areálu. Dnešní Estoril Open v Cascais je odlišné dějiště; nezaměňovat s ročníky po přesunu. Ženská soutěž WTA International ve stejném areálu je oddělena. [EST11-1–5]
 
 ### T — Termíny
 - Nominální Main 2011-04-25–2011-05-01 potvrzen ATP losy, ATP ročním archivem a dobovým předturnajovým oznámením. Širší společné okno od 23.04. zahrnuje Q.
 - Q 2011-04-23–25 dle historického přehledu a skutečných dat. Dobová zpráva před začátkem potvrzuje víkendovou kvalifikaci, původní explicitní pondělní Q finále nebo povolení třetího dne dle §1.02.D 2011 dosud nedoloženy. Nezaměňovat ženské a mužské Q termíny. Oba ATP losy uvádějí Main týden. [EST11-1–4,6,7,10]
 
 ### H — Harmonogram
-- Skutečné Q1 23.04., Q2 24.04., Q3 25.04.; přesný předturnajový denní plán a schválené třídenní okno nezískány.
+- Q1 skutečně 23.–24.04. (déšť zrušil sobotní dopolední program a některá první kola přesunul na neděli), Q2 24.04., Q3 25.04.; doloženo dobovou portugalskou reportáží a RTP. Přesný předturnajový denní plán a schválené třídenní okno nezískány. [EST11-11–14]
 - Main skutečný průběh R32 25–26.04., R16 27–28.04., QF 29.04., SF 30.04., F 01.05. dle výsledkových zdrojů, s ohledem na místní čas. Dobový program potvrzuje mužské finále v neděli 01.05.; úplný původní nominální rozpis všech raných kol nedoložen. Skutečné denní počty nepovažovat za plán. [EST11-3,6–8]
 
 ### E — Vstup
 - Nominální Main28: 3 WC, 4 Q, dalších 21 míst; kandidátní 19 DA + 2 rezervy SE odvozeno z dříve evidované obecné rezervy ATP Rulebooku 2011 §7.08/7.10 (CHE11-9), ediční důkazy 19/2 v Costa do Sauípe a Bělehradě podporují strukturu, ale nenahrazují příslušný normativní řádek a ediční entry list Estorilu. Q32 nominálně 28 DA + 4 WC dle dříve evidovaného 2011 předpisu.
-- Skutečné Main WC Del Potro, Gil, Sousa; čtyři Q, žádný označený LL. Q skutečné čtyři WC a osm nasazených; přesné přiřazení z originálního losu má přednost před sekundárním přehledem. Neoznačené vstupy nejsou důkaz čisté DA bez PR. [EST11-1,2,4,5]
-- Main deadline 42 dní před 25.04. = 2011-03-14 odvozeno §7.03; předpokládaný Q sign-in 22.04. 19:00–21:00 a následný los dle dříve evidovaného 2011 předpisu. Přesná skutečná data a hodiny losů nedoloženy. [EST11-10]
+- Skutečné Main WC Tsonga (současně seed 3), João Sousa, Gastão Elias; čtyři Q (Pedro Sousa, Roger-Vasselin, Nielsen, Cipolla), žádný označený LL. Last DA Alejandro Falla 101. Q WC Gonçalo Falcão, Frederico Ferreira Silva, Diogo Rocha, João Domingues; last DA Daniel Glancy 1051. Neoznačené vstupy nejsou důkaz čisté DA bez PR. [EST11-1,2,4,5]
+- Main deadline 42 dní před 25.04. = 2011-03-14 odvozeno §7.03; předpokládaný Q sign-in 22.04. 19:00–21:00 a následný los dle dříve evidovaného 2011 předpisu. Main los předem oznámen na 23.04. 15:00 v přímém přenosu RTP2; přesný skutečný čas a čas Q losu nedoloženy. [EST11-10,11]
 
 ### D — Struktura
 | Fáze | Kapacita | Nasazení | BYE | Nominální uzly |
@@ -56,5 +56,11 @@ Originální ATP Main/Q los, EUR. [EST11-1,2]
 - EST11-8: [TennisTemple Main](https://en.tennistemple.com/competitions/estoril/2011/draw), doplňková kontrola Main.
 - EST11-9: [ITF historický archiv](https://www.itftennis.com/en/tournament/estoril/por/2011/m-250-por-01a-2011/draws-and-results/), termín, povrch a finanční kontext.
 - EST11-10: [ATP Official Rulebook 2011, archiv 17.10.2011](https://web.archive.org/web/20111017065753if_/http://www.atpworldtour.com/~/media/2F1A2D2FDD954D1BBC96BDEDFBF40D53.ashx), dříve evidován při Chennai; konkrétní Main28/BYE a Exhibit J neznovu ověřeny.
-- Blokující mezery H/E/R/P: úplný nominální plán, konkrétní Main28 normativní řádek a ediční entry list, dobové pravidlo po BYE a schválení třetího Q dne, Exhibit J a Q1/samostatná Q odměna. Doplňkově přesné hodiny losů, právní pořadatel a PDF hashe. Inventurní název a stabilní ID zachovány.
+- EST11-11: [RTP 23.04.2011](https://www.rtp.pt/noticias/outras-modalidades/chuva-atrasa-arranque-do-estoril-open_d435868), dobový plán Main losu 15:00 a déšť.
+- EST11-12: [FerFilTenis 23.04.2011](https://ferfiltenis.blogspot.com/2011/04/estoril-open-2011-qualificacao-dia-1.html), odklad sobotního dopoledne.
+- EST11-13: [FerFilTenis 24.04.2011](https://ferfiltenis.blogspot.com/2011/04/estoril-open-2011-qualificacao-dia-2.html), přesunuté Q1 zápasy.
+- EST11-14: [FerFilTenis 25.04.2011](https://ferfiltenis.blogspot.com/2011/04/estoril-open-2011-dia-3.html), všechna čtyři Q3 a první Main den.
+- EST11-15: [oficiální oznámení areálu Jamor](https://jamor.ipdj.pt/index.php?id=595&lang=pt&s=noticias&title=), celkové okno, 22. ročník a právní pořadatel João Lagos Sports, S.A.
+- EST11-16: [Diário de Notícias/Lusa 20.04.2011](https://www.dn.pt/arquivo/diario-de-noticias/tenis%3A-22.%C2%BA-estoril-open---frederico-gil-e-rui-machado-confirmados-no-quadro-principal.html), předem potvrzený Main start; oznámené WC Machado se liší od konečného losu.
+- Blokující mezery H/E/R/P: úplný nominální plán, konkrétní Main28 normativní řádek a ediční entry list, dobové pravidlo po BYE a schválení třetího Q dne, Exhibit J a Q1/samostatná Q odměna. Doplňkově skutečné hodiny losů a PDF hashe. Inventurní název a stabilní ID zachovány.
 

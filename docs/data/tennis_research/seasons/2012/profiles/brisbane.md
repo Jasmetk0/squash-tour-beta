@@ -1,4 +1,4 @@
-<!-- {"anchor":"brisbane-international-2012","coverage":"| 2012 | Brisbane International | ✓ | ? | ? | ? | ✓ | ? | ✓ | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"brisbane-international-2012","coverage":"| 2012 | [Brisbane International](#brisbane-international-2012) | ✓ | ? | ? | ? | ✓ | ? | ✓ | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## Brisbane International 2012
 
 **Stav: ROZPRACOVÁNO**

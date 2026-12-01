@@ -39,3 +39,47 @@ Driver: from separate checkouts `engine`, `harness`, `diag`, call `bash diag/scr
 ## Next verified checkpoint
 
 Inspect job conclusions and downloadable artifact digests, independently compare response hashes across all modes at each snapshot and physical before/after. Investigate actual hottest functions/exclusive CPU and repeated bytes, not simply inclusive phase ranking. If profiler/alloc fails, preserve failure and use a bounded sample/memory method. Before starting production branch, verify #1959 merged and fetch actual buuk. Recheck all overlapping PRs. Pin integrated baseline A, run uninstrumented A/A fresh processes on one host, compare the pre-merge diagnostic source tree to new base, then select ONE independent safe candidate only with supporting evidence. Record fresh A/B, Save/restart/corruption and unchanged HTTP/history. No benchmark or production patch in this stage establishes a cold speedup yet.
+
+
+## Preliminary profiles completed — 2026-12-01
+
+All five jobs in 46657992279 succeeded. Independently downloaded ZIPs match GitHub SHA-256 metadata; each physical-before equals physical-after, and complete HTTP JSON hashes agree between modes at the same depth (W09 phases/alloc, W15 phases/cProfile). Engine pin remains af3762c (not yet merged; buuk still 4394afc6). No production source changed.
+
+| Phase observation | after-W09 | after-W12 | after-W15 |
+| --- | ---: | ---: | ---: |
+| HTTP wall (s) | 64.411 | 95.335 | 127.416 |
+| HTTP process CPU (s) | 64.309 | 93.692 | 125.368 |
+| process launch to ready (s) | 4.669 | 4.809 | 4.429 |
+| peak RSS MiB | 3335.891 | 4453.551 | 5391.664 |
+| RSS after response MiB | 1695.312 | 2136.312 | 2480.539 |
+| cold prevalidation inclusive thread CPU (s) | 54.375 | 81.541 | 111.139 |
+| canonical.verify_text calls / observed CPU (s) | 105 / 9.936 | 151 / 13.957 | 189 / 17.809 |
+| canonical.verify_text direct input text Gi-character-equivalent | 5.522 | 11.775 | 18.744 |
+| physical.materialize calls / inclusive CPU (s) | 107 / 2.386 | 153 / 4.905 | 191 / 7.548 |
+| physical.flatten calls / output Gi-character-equivalent | 53 / 2.818 | 80 / 6.600 | 136 / 15.926 |
+| strict checkpoint parser calls / inclusive CPU (s) | 8 / 3.134 | 8 / 3.976 | 8 / 4.468 |
+| strict part calls | 24 | 35 | 44 |
+| replay.incremental_checkpoint calls / CPU (s) | 109 / 6.611 | 178 / 8.198 | 277 / 11.068 |
+| canonical.span_hash calls / CPU (s) | 822 / 2.886 | 1464 / 5.237 | 2106 / 8.147 |
+| canonical_hash calls / CPU (s) | 2560 / 6.867 | 3567 / 7.102 | 5064 / 8.255 |
+| release_snapshot_saved_text calls / self relative to observed children (s) | 207 / 3.199 | 299 / 6.309 | 375 / 9.385 |
+| global origins self relative to observed children (s) | 4.011 | 6.769 | 9.866 |
+
+Different runners: do not infer controlled scaling curve or speedup from raw timings. Inclusive phases overlap; self is relative to observed children, not complete exclusive attribution. Input/output char counters count repeated visits and references, including cache hits, not physical SQLite reads or heap allocations. W15 observed physical node fetch direct output 0.103 Gi-character-equivalent (1240 calls), physical SHA direct input 0.098 Gi-character-equivalent (15202 calls). SQL trace is incomplete: only 4 SELECT, 1 BEGIN, 38-ish statements categorized as "--" in phase summaries because statements with comments and SQLite UDF nested queries are not fully attributed; cProfile shows 2123/1334 sqlite Cursor.execute and 2119 fetchall calls. Do not equate trace buckets to total SQL query count. Further instrumentation should distinguish ORM and raw direct fetches.
+
+Large raw inputs to strict checkpoint parser: exactly one largest input per snapshot (109564764, 161910125, 203637954 characters respectively), plus repeated two separate 1991112-character smaller inputs twice each and three other smaller inputs once. Four of eight parser calls carry a proven body. Whole checkpoint is not repeatedly passed as identical raw string in this measured parser; this does not exclude other large JSON operations or model reconstruction. W15 checkpoint.saved inclusive 33.381s, self relative to observed children 12.627s; checkpoint.live inclusive 3.680s. Candidate needs finer attribution beyond checkpoint parse.
+
+W15 cProfile (separate instrumented request 230.231s; handler profile 228.440s) top true internal times: json.encoder.iterencode 41.067s, json.decoder.raw_decode 28.079s, Pydantic to_python 13.517s, sqlite fetchall 12.326s, str.encode 12.186s, openssl_sha256 11.990s, sqlite execute 11.961s, str.join 11.392s. cProfile overhead prevents using these as uninstrumented savings. `_incremental_checkpoint_fingerprint` 277 calls / 20.600s inclusive (local encode 171 calls / 10.604s); `GlobalSlot.snapshot_fingerprint` 254 calls / 7.231s inclusive, including 168 canonical_hash calls / 4.752s. `_simulate_slot_match` 58 calls / 12.617s inclusive, actual MatchEngine.simulate 58 calls / 12.054s; no assumption identical match inputs. Existing identity memo (scope 256 objects, up to 4 roots and 4 chains) may already reuse substantial prefix work. Need identify actual repeat bytes and cache hit behavior before selecting a change; avoid duplicating #1875 canonical proof/hash experiments.
+
+W09 tracemalloc: handler traced peak 2741 MiB, traced current 302 MiB (not same as process RSS). Instrumented peak process RSS 5838.477 MiB, after-response 3841.648 MiB, 394.986s HTTP; major profiler overhead. Not evidence of production memory leak or actual uninstrumented savings. No specific allocation-type census yet. Complete response SHA W09 c553293375ae736f2ef1c504b99a6a29fe8f08e16b813c11555648d7f0ff21fb; W12 728f0b81ebb49a853b57dccf85589453f2e2c3b83b3a54e982a9c8594dea64cc; W15 49f135f2a571e0fa5a0de802fe3a2c4cd6343c40376c64b4ba18e43a714afc71.
+
+Verified artifacts:
+- W09 phase 15492797158: dd253adcb09819efa8f132239b2642eb9f5969f318cf78290735059a46385f78
+- W12 phase 15492757240: a74e02a0dcb2c2e7ca334b5c8cfc202473c52835e7731815940bdc1070662532
+- W15 phase 15493181786: dd5e1e40ab3cfe68576fc3d8e8a5b1d86f5cf43579a9ac22a097770d4247191e
+- W15 profile 15492563142: 6fe471bd25a0734bf82eafaddde7a5ab48324aff4d30889145efdb0208afeab0
+- W09 alloc 15494401336: 69071ae67091415d499eb8f06dc5cd40d50b591858af644e17ee92b7863f7097
+
+## Focused follow-up (no production patch)
+
+Run [46660067177](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46660067177), workflow commit 52fc4d6bd77cc1f24fe4a6737922abeccc0a7e37, diagnostic pin 0300155d36a075285e8cc1256f1a96341b5e11bc, same af3762c engine. Two parallel W12/W15 fingerprint observation jobs started. New observer groups actual UTF-8 encoded output >=1 MiB by caller and SHA-256; measures count, total bytes, original encoding CPU, additional diagnostic hash overhead; counts actual canonical_hash results by caller/digest; observes existing checkpoint prefix root/chain hits and shared event prefix length before original function. All observers call original code unchanged, do not memoize production results, and keep only digests/counters. This specifically tests whether private replay fingerprint work repeats identical serialization (including identical events represented by distinct model instances) rather than assuming it. Compare exact response hash and physical history, report repeated bytes and CPU lower bounds (large output only); if candidate overlaps an active PR, coordinate. No source change, no speedup claimed. After #1959 merge, create isolated production branch from actual buuk, pin A and perform same-host A/A; do not use pre-merge profiling timing as acceptance baseline.

@@ -36,7 +36,7 @@
 | `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2011) | Halle (Westfalen) | ATP 250 | 2011-06-06 – 2011-06-12 | @@STATUS:halle@@ |
 | `queens_club` | [Aegon Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2011) | London (Queen's Club) | ATP 250 | 2011-06-06 – 2011-06-12 | @@STATUS:queens_club@@ |
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2011-06-12 – 2011-06-18 | @@STATUS:eastbourne@@ |
-| `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2011-06-12 – 2011-06-18 | @@STATUS:s_hertogenbosch@@ |
+| `s_hertogenbosch` | [UNICEF Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#unicef-open-2011) | Rosmalen ('s-Hertogenbosch) | ATP 250 | 2011-06-12 – 2011-06-18 | @@STATUS:s_hertogenbosch@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2011-07-04 – 2011-07-10 | @@STATUS:newport@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2011-07-11 – 2011-07-17 | @@STATUS:bastad@@ |
 | `stuttgart` | Stuttgart | Stuttgart | ATP 250 | 2011-07-11 – 2011-07-17 | @@STATUS:stuttgart@@ |

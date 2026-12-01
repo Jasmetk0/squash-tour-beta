@@ -1,0 +1,61 @@
+name: Warm Tour Inspect repeated candidate and attribution
+on:
+  push:
+    branches:
+      - diag/tour-origin-full-week-20261201
+    paths:
+      - '.github/workflows/tour-warm-admission-repeat-20261201.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  screen:
+    name: ${{ matrix.case }}
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        case: [w12-repeat, w15-repeat, w15-attribution]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 245
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: af3762cbaded50fc8b3422394d4f7a639365ecfa
+          path: engine-a
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ce67f17cc2873dfd94d324f96d989d5f97472ec8
+          path: engine-b
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c1513a52ab725c67764ca693c4e262efd7612253
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 6c5438f1611fd360ac29c58c72e969b7072ad153
+          path: diag
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Real paired HTTP states and restart
+        shell: bash
+        timeout-minutes: 235
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CASE: ${{ matrix.case }}
+        run: |
+          bash -n diag/scripts/run_saved_admission_repeat.sh
+          bash diag/scripts/run_saved_admission_repeat.sh "$CASE"
+      - name: Preserve reports only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: admission-${{ matrix.case }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/admission-evidence
+          if-no-files-found: warn
+          retention-days: 14

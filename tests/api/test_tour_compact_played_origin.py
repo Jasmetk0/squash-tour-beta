@@ -69,6 +69,7 @@ def test_changed_draft_compact_origins_equal_uncached_and_reject_physical_corrup
         assert final["saved"]
     with ApiServer(database_url=f"sqlite:///{path}") as restarted:
         assert inspect(restarted) == final
+        assert any(k[3] == played[0] for k in _compact_keys(restarted.app.state.runtime.repository))
         # The real physical Saved v2 node of an earlier played origin is
         # changed after a successful read. No retained decode can authorize it.
         with sqlite3.connect(path) as db:
@@ -77,10 +78,18 @@ def test_changed_draft_compact_origins_equal_uncached_and_reject_physical_corrup
                 (played[0],),
             ).fetchone()
             root, _ = saved_v2_store.parse_envelope(stored, run_id="run")
-            result = db.execute(
-                "UPDATE saved_revision_nodes SET body=body || ' ' WHERE run_id=? AND digest=?",
-                ("run", root),
-            )
+            sql = "UPDATE saved_revision_nodes SET body=body || ' ' WHERE run_id=? AND digest=?"
+            with pytest.raises(sqlite3.IntegrityError, match="insert-only"):
+                db.execute(sql, ("run", root))
+            # Deliberately simulate out-of-band damage in THIS disposable copy.
+            # Restore the actual trigger before asking the production reader
+            # to authenticate the corrupted bytes; never change engine DDL.
+            trigger, = db.execute(
+                "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='saved_revision_nodes_no_update'"
+            ).fetchone()
+            db.execute("DROP TRIGGER saved_revision_nodes_no_update")
+            result = db.execute(sql, ("run", root))
             assert result.rowcount == 1
+            db.execute(trigger)
         status, _ = _request("GET", tour_url(restarted))
         assert status >= 400

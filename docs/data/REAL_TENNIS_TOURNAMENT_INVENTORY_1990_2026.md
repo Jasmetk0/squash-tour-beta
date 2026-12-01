@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 278 HOTOVO, 20 ROZPRACOVÁNO, 2255 NEZAHÁJENO; zbývá 2275 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 290 HOTOVO, 20 ROZPRACOVÁNO, 2243 NEZAHÁJENO; zbývá 2263 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -140,12 +140,12 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2019 | 63 | 4 | 67 | 0 | 0 | 67 | 67 | 0 |
 | 2020 | 29 | 3 | 32 | 0 | 0 | 32 | 32 | 13 |
 | 2021 | 58 | 4 | 62 | 0 | 0 | 62 | 62 | 7 |
-| 2022 | 65 | 4 | 69 | 42 | 2 | 25 | 27 | 4 |
+| 2022 | 65 | 4 | 69 | 54 | 2 | 13 | 15 | 4 |
 | 2023 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
 | 2026 | 55 | 4 | 59 | 49 | 10 | 0 | 10 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **278** | **20** | **2255** | **2275** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **290** | **20** | **2243** | **2263** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2675,18 +2675,18 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `gstaad` | [EFG Swiss Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#gstaad-2022) | Gstaad | ATP 250 | 2022-07-18 – 2022-07-24 | HOTOVO |
 | `hamburg` | [Hamburg European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#hamburg-2022) | Hamburg | ATP 500 | 2022-07-18 – 2022-07-24 | HOTOVO |
 | `atlanta` | [Atlanta Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#atlanta-2022) | Atlanta | ATP 250 | 2022-07-25 – 2022-07-31 | HOTOVO |
-| `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2022-07-25 – 2022-07-30 | NEZAHÁJENO |
-| `umag` | Croatia Open [alias] | — | ATP 250 | 2022-07-25 – 2022-07-31 | NEZAHÁJENO |
-| `los_cabos` | Los Cabos Open [alias] | — | ATP 250 | 2022-08-01 – 2022-08-06 | NEZAHÁJENO |
-| `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2022-08-01 – 2022-08-07 | NEZAHÁJENO |
-| `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2022-08-08 – 2022-08-14 | NEZAHÁJENO |
-| `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2022-08-14 – 2022-08-21 | NEZAHÁJENO |
-| `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2022-08-21 – 2022-08-27 | NEZAHÁJENO |
-| `metz` | Moselle Open [alias] | — | ATP 250 | 2022-09-19 – 2022-09-25 | NEZAHÁJENO |
-| `san_diego_2022` | San Diego Open (one-year 2022 licence) [alias] | — | ATP 250 | 2022-09-19 – 2022-09-25 | NEZAHÁJENO |
-| `seoul_2022` | Korea Open (one-year 2022 licence) [alias] | — | ATP 250 | 2022-09-26 – 2022-10-02 | NEZAHÁJENO |
+| `kitzbuhel` | [Generali Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#kitzbühel-2022) | Kitzbühel | ATP 250 | 2022-07-25 – 2022-07-30 | HOTOVO |
+| `umag` | [Croatia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#umag-2022) | Umag | ATP 250 | 2022-07-25 – 2022-07-31 | HOTOVO |
+| `los_cabos` | [Los Cabos Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#los-cabos-2022) | Los Cabos | ATP 250 | 2022-08-01 – 2022-08-06 | HOTOVO |
+| `washington` | [Citi Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#washington-2022) | Washington | ATP 500 | 2022-08-01 – 2022-08-07 | HOTOVO |
+| `canadian_open` | [National Bank Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#montreal-2022) | Montreal | Masters 1000 | 2022-08-08 – 2022-08-14 | HOTOVO |
+| `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#cincinnati-2022) | Mason | Masters 1000 | 2022-08-14 – 2022-08-21 | HOTOVO |
+| `winston_salem` | [Winston-Salem Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#winston-salem-2022) | Winston-Salem | ATP 250 | 2022-08-21 – 2022-08-27 | HOTOVO |
+| `metz` | [Moselle Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#metz-2022) | Metz | ATP 250 | 2022-09-19 – 2022-09-25 | HOTOVO |
+| `san_diego_2022` | [San Diego Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#san-diego-2022) | San Diego | ATP 250 | 2022-09-19 – 2022-09-25 | HOTOVO |
+| `seoul_2022` | [Eugene Korea Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#seoul-2022) | Seoul | ATP 250 | 2022-09-26 – 2022-10-02 | HOTOVO |
 | `sofia` | Sofia Open [alias] | — | ATP 250 | 2022-09-26 – 2022-10-02 | NEZAHÁJENO |
-| `tel_aviv_2022` | Tel Aviv Open (one-year 2022 licence) [alias] | — | ATP 250 | 2022-09-26 – 2022-10-02 | NEZAHÁJENO |
+| `tel_aviv_2022` | [Tel Aviv Watergen Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#tel-aviv-2022) | Tel Aviv | ATP 250 | 2022-09-26 – 2022-10-02 | HOTOVO |
 | `almaty` | Astana | Astana | ATP 500 | 2022-10-03 – 2022-10-09 | NEZAHÁJENO |
 | `tokyo` | Japan Open [alias] | — | ATP 500 | 2022-10-03 – 2022-10-09 | NEZAHÁJENO |
 | `florence_2022` | UniCredit Firenze Open (one-year 2022 licence) [alias] | — | ATP 250 | 2022-10-10 – 2022-10-16 | NEZAHÁJENO |
@@ -2705,7 +2705,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | — | NEKONÁNO |
 | `grand_slam_australian_open` | [Australian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#australian-open-2022) | Melbourne | Grand Slam | — | HOTOVO |
 | `grand_slam_roland_garros` | [Roland Garros](REAL_TENNIS_TOURNAMENT_REGISTER.md#roland-garros-2022) | Paris | Grand Slam | — | HOTOVO |
-| `grand_slam_us_open` | US Open | New York | Grand Slam | — | NEZAHÁJENO |
+| `grand_slam_us_open` | [US Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#us-open-2022) | New York | Grand Slam | — | HOTOVO |
 | `grand_slam_wimbledon` | [Wimbledon](REAL_TENNIS_TOURNAMENT_REGISTER.md#wimbledon-2022) | London (Wimbledon) | Grand Slam | — | HOTOVO |
 
 ### 2023
@@ -3394,3 +3394,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-12-01:** Hamburg 2022 nominálně dokončen; oba ATP losy vizuálně, červnová listina a dobový předpis textově potvrzují 23 DA+1 SE+3 WC+1 podmíněná WC+4 Q, Q13+3. Q16.–17.7., Main18.–24.7., 43 uzlů, 1381665 EUR nominálních singlových odměn, středeční R32 oddělen. Registry synchronizovány.
 
 **Aktualizace pokrytí 2026-12-01:** Atlanta 2022 nominálně dokončena; oba ATP losy a Day2 str.1 vizuálně, 28/16, 8/8 nominálních seedů proti skutečným6/7, Q23.–24.7., Main25.–31.7., 39 uzlů, 552655 USD singlových odměn, chybný čtvrtý WC placeholder sekundární listiny odmítnut. Registry synchronizovány.
+
+**Aktualizace pokrytí 2026-12-01:** Tel Aviv 2022 nominálně dokončen; ATP Day1 textově, dobový izraelský plán a listina, Q finance5090/2775 sekundární shoda P*, Q2/Main překryv a rozdíl session16:00 vs singlové F18:30. Zpětně synchronizováno 11 již hotových profilů od Kitzbühelu po Seoul včetně US Open 2022; 54/69 hotovo, 2 otevřené, 13 nezahájeno v roce 2022.

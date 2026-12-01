@@ -51,7 +51,7 @@
 | `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2021-08-22 – 2021-08-28 | @@STATUS:winston_salem@@ |
 | `almaty` | [Astana Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#astana-open-2021) | Nur-Sultan | ATP 250 | 2021-09-20 – 2021-09-26 | @@STATUS:almaty@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2021-09-20 – 2021-09-26 | @@STATUS:metz@@ |
-| `san_diego_2021` | San Diego Open 2021 [alias] | — | ATP 250 | 2021-09-27 – 2021-10-03 | @@STATUS:san_diego_2021@@ |
+| `san_diego_2021` | [San Diego Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#san-diego-open-2021) | San Diego | ATP 250 | 2021-09-27 – 2021-10-03 | @@STATUS:san_diego_2021@@ |
 | `sofia` | Sofia Open [alias] | — | ATP 250 | 2021-09-27 – 2021-10-03 | @@STATUS:sofia@@ |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2021-10-07 – 2021-10-17 | @@STATUS:indian_wells@@ |
 | `brussels` | European Open [alias] | — | ATP 250 | 2021-10-18 – 2021-10-24 | @@STATUS:brussels@@ |

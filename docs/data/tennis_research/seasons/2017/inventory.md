@@ -62,7 +62,7 @@
 | `shanghai` | [Shanghai Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#shanghai-rolex-masters-2017) | Shanghai | Masters 1000 | 2017-10-08 – 2017-10-15 | @@STATUS:shanghai@@ |
 | `brussels` | [European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#european-open-2017) | Antwerp | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:brussels@@ |
 | `moscow` | [VTB Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#vtb-kremlin-cup-2017) | Moscow | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:moscow@@ |
-| `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:stockholm@@ |
+| `stockholm` | [Intrum Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#intrum-stockholm-open-2017) | Stockholm | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:stockholm@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2017-10-23 – 2017-10-29 | @@STATUS:basel@@ |
 | `vienna` | Erste Bank Open [alias] | — | ATP 500 | 2017-10-23 – 2017-10-29 | @@STATUS:vienna@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2017-10-30 – 2017-11-05 | @@STATUS:paris_masters@@ |

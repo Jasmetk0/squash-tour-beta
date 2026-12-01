@@ -1,7 +1,7 @@
-<!-- tennis-profile {"anchor":"open-sud-de-france-2021","coverage":"| 2021 | [Open Sud de France](#open-sud-de-france-2021) | ✓ | ✓ | ✓* | ? | ✓ | ✓* | ✓ | ✓ | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"open-sud-de-france-2021","coverage":"| 2021 | [Open Sud de France](#open-sud-de-france-2021) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |","summary":null} -->
 ## Open Sud de France 2021
 
-**Stav: ROZPRACOVÁNO**
+**Stav: HOTOVO (nominální rozsah)**
 
 ### I — Identita
 ATP Tour 250, dobový název Open Sud de France, ATP ID 375, stabilní ID `montpellier`. 11. ročník v Montpellier (EN počítá 34. edici celé série včetně Lyonu; rozdílný rozsah číslování). Sud de France Arena, Montpellier (Pérols), Francie; indoor hard GreenSet (MTC), Europe/Paris, CET UTC+01:00. TV Sport Events, ředitel Sébastien Grosjean, ATP supervisor Cedric Mourier. Kvůli pandemii přesunut na týden po AO, bez diváků. Moderní název Open Occitanie v inventuře nahrazen doloženým dobovým názvem, stabilní ID zachován. [MPL21-1/2/3/4/5]
@@ -26,6 +26,8 @@ Vysílací plán z 28.1.: pondělí–čtvrtek od 13:00 a 19:00, pátek čtvrtfi
 - Q 16 hráčů, 8 seedů, bez BYE, čtyři čtyřčlenné sekce, 2 kola 8/4; 4 vítězové Q2 postupují. Nominální 14 DA (včetně případného PR) + 2 WC podle entry listiny i dobového předpisu. Finální los 2 WC a 14 ostatních míst, bez označeného ALT. [MPL21-2/5/10]
 - Main ranking date 25.1., původní cut-off 63, konečný 103. Q ranking date 1.2., původní cut-off 119, konečný 212. Main entry list zveřejněna 26.1. podle reportu 27.1. Main los zveřejněn nejpozději ráno 21.2. před začátkem Q; dobový článek má současně vadnou automatickou hlavičku 1970 a explicitní datum 21.2.2021 v patičce. Q los hotov před prvními zápasy 21.2. Přesná data a časy losování ani skutečné uzávěrky neověřeny. [MPL21-1/2/5/11/12]
 - Standardní §7.03 uvádí Main 42 dní a Q 21 dní před pondělím turnaje v poledne US Eastern. Pro 22.2. by standard znamenal 11.1. a 1.2. Main ranking date 25.1. se standardním 42denním odpočtem nesouhlasí; není doloženo, zda jde o speciální uzávěrku či jiný rozhodný ranking. Nepřebírat standardní termín jako skutečný. [MPL21-10]
+
+Při závěrečném auditu sezony 2021 byly E kvóty uznány za doložené: dobové vstupní listiny, obě rozhodná ranking data a oba ATP losy potvrzují nominální alokace. Přesné uzávěrky a časy losování po přesunu zůstávají doplňkové, nikoli odvozené jako skutečnost.
 
 ### R — Dobový předpis
 Single elimination, singl na dva vítězné tie-break sety, doložené oba losy. ATP Rulebook 01.02.2021 §7.08 potvrzuje 28 Main/16 Q, čtyři postupující, tři Main WC, 19–21 DA a 0–2 SE. Obecná pravidla §7.09–20: seedy 1/2 na krajích Main losu, 3/4 a 5–8 v odpovídajících skupinách; BYE nejvyšším seedům; Q čtyři sekce po dvou seedech; DA podle rankingu/PR, PR neslouží k nasazení. LL primárně z poražených Q2, při potřebě z předchozího kola; při známých vakancích na konci Q los mezi nejvýše postavenými oprávněnými kandidáty (počet vakancí +1), jinak podle rankingu. Při prohře po BYE obdrží hráč odměnu druhého kola, ale body prvního (4 000 EUR a 0 bodů). Q body za dosaženou fázi se nesčítají, postupové body se přičtou k bodům Main. Kvalifikační sign-in a vacancy pravidla se řídí §7.20; konkrétní místní hodiny nezjištěny. Kapitola VII 19.2. byla otevřena textově, opakované požadavky/screenshot 403; nominální struktura potvrzena i verzí 1.2. Pandemický rankingový režim odlišujeme od nominálních bodů kola. [MPL21-1/2/10/13]

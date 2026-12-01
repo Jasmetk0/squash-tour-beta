@@ -1,7 +1,7 @@
-<!-- tennis-profile {"anchor":"wimbledon-2021","coverage":"| 2021 | [Wimbledon](#wimbledon-2021) | ✓ | ✓ | ✓* | ? | ✓ | ✓* | ✓ | ✓ | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"wimbledon-2021","coverage":"| 2021 | [Wimbledon](#wimbledon-2021) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |","summary":null} -->
 ## Wimbledon 2021
 
-**Stav: ROZPRACOVÁNO**
+**Stav: HOTOVO (nominální rozsah)**
 
 ### I — Identita
 Grand Slam, The Championships, Wimbledon, ATP ID 540, stabilní ID `grand_slam_wimbledon`. 134. historická edice, 53. v Open Era. Pořadatel All England Lawn Tennis Club (AELTC), Main All England Lawn Tennis and Croquet Club, Wimbledon, Londýn; Q Bank of England Sports Ground, Roehampton, Londýn. Venkovní tráva na obou místech, Centre Court a No.1 Court se zatahovací střechou; Europe/London, BST UTC+01:00. Referee Denise Parnell dle oficiálního Q programu. Návrat po zrušeném ročníku 2020 kvůli pandemii. Zde pouze mužský singl. [WIM21-1/2/3/4/5]
@@ -36,6 +36,8 @@ Déšť 21.6. způsobil odklad Q1, nikoli změnu původního nominálního plán
 - Main128, 32 seedů, bez BYE, sedm kol 64/32/16/8/4/2/1. GS Rule Book 2021 čl. I Z.2.e: nominálně 104 DA (včetně případného PR) +8 WC +16 Q. Oficiální WC oznámení explicitně potvrzuje osm rezervovaných míst, šest udělených WC a dvě nevyužité WC vrácené dalším přímým vstupům. Před náhradami tedy 106 DA/PR +6 WC +16 Q, nikoli snížení nominální WC kapacity na šest. Konečný vizuální Main los 16 Q, 6 WC, 2 LL (Van de Zandschulp, Uchiyama) a 104 ostatních míst. Entry list 24.6. označuje dva PR (Lu, Kohlschreiber) a ještě jednoho LL; konečný los je pozdější stav. LL nenavyšuje řádné Q postupy. [WIM21-4/14/15/16]
 - Q128, 32 seedů, bez BYE, 16 osmičlenných sekcí a tři kola 64/32/16. GS Rule Book 2021 čl. I Z.3.d: 119 DA +9 WC; všechny devět mužských Q WC přímo v oficiálním oznámení, potvrzeny na obou stranách vizuálního Q losu (5+4). Q entry list 20.6. uvádí 119 DA včetně tří PR a devět WC; poslední DA Moraing 243 v tomto snapshotu. Q seedy 1–16 v horních pozicích sekcí, 17–32 losovány do spodních pozic. Main i Q nominální počet seedů potvrzen originálním losem. [WIM21-4/14/15/17]
 - Main entry ranking date 17.5.2021 a Q 31.5.2021 explicitně v primárních listinách. GS Rule Book 2021 čl. I Z.1.a předepisuje uzávěrky 42/28 dní před prvním pondělím Main; vychází 17.5./31.5., přesně odpovídající oficiálním rank dates. Uzávěrky tedy doloženy odvozením z předpisu a rank dates, nikoli samostatným časovaným formulářem; konkrétní hodiny a případné lokální změny neověřeny. Main los proběhl 25.6. v 10:00 BST podle dobových zdrojů; Q los před 21.6., původní Q1 OOP doložen, přesný den/hodina losování a místní sign-in nezískány. Main seed ranking 21.6. dle dobového přehledu; nasazení podle rankingu, nikoli dřívější zvláštní travnaté formule. [WIM21-14/16/17/18/19]
+
+Při závěrečném auditu sezony 2021 byly E kvóty uznány za doložené: dobový GS předpis, primární Main/Q listiny, potvrzené rank dates a Main los; samostatný časovaný formulář uzávěrky a přesná Q administrativa zůstávají doplňkové.
 
 ### R — Dobový předpis a odchylky
 Single elimination. Main mužský singl na tři vítězné sety. Q1/Q2 na dva vítězné, Q3 na tři vítězné sety; potvrzují dobový Wimbledon Compendium (indexovaný text) a oba Q losy s výsledky na pět setů. Běžné sety tie-break při 6:6; v rozhodujícím setu všech disciplín včetně Q dobový Wimbledon předpis od 2019 stanoví tie-break při 12:12 na sedm bodů s rozdílem dvou. Q los výslovně dokládá rozhodující třetí set 10:8 a pátý 11:9. Nezaměňovat s jednotným desetibodovým tie-breakem při 6:6 zavedeným v roce 2022. [WIM21-4/14/20/21/22]

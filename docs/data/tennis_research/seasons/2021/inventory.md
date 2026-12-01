@@ -28,7 +28,7 @@
 | `munich` | BMW Open [alias] | — | ATP 250 | 2021-04-26 – 2021-05-02 | @@STATUS:munich@@ |
 | `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2021-05-02 – 2021-05-09 | @@STATUS:madrid@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2021-05-09 – 2021-05-16 | @@STATUS:rome@@ |
-| `geneva` | Geneva Open [alias] | — | ATP 250 | 2021-05-16 – 2021-05-22 | @@STATUS:geneva@@ |
+| `geneva` | [Gonet Geneva Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gonet-geneva-open-2021) | Geneva | ATP 250 | 2021-05-16 – 2021-05-22 | @@STATUS:geneva@@ |
 | `lyon_old` | Open Parc Auvergne-Rhône-Alpes Lyon (pre-2025 edition) [alias] | — | ATP 250 | 2021-05-17 – 2021-05-23 | @@STATUS:lyon_old@@ |
 | `belgrade_2_2021` | Belgrade Open 2 [alias] | — | ATP 250 | 2021-05-23 – 2021-05-29 | @@STATUS:belgrade_2_2021@@ |
 | `parma_2021` | Emilia-Romagna Open [alias] | — | ATP 250 | 2021-05-23 – 2021-05-29 | @@STATUS:parma_2021@@ |

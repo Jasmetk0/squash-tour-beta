@@ -59,7 +59,7 @@
 | `beijing` | [China Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#china-open-2019) | Beijing | ATP 500 | 2019-09-30 – 2019-10-06 | @@STATUS:beijing@@ |
 | `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2019) | Tokyo | ATP 500 | 2019-09-30 – 2019-10-06 | @@STATUS:tokyo@@ |
 | `shanghai` | [Rolex Shanghai Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#rolex-shanghai-masters-2019) | Shanghai | Masters 1000 | 2019-10-06 – 2019-10-13 | @@STATUS:shanghai@@ |
-| `brussels` | Antwerp | Antwerp | ATP 250 | 2019-10-14 – 2019-10-20 | @@STATUS:brussels@@ |
+| `brussels` | [European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#european-open-2019) | Antwerp | ATP 250 | 2019-10-14 – 2019-10-20 | @@STATUS:brussels@@ |
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2019-10-14 – 2019-10-20 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2019-10-14 – 2019-10-20 | @@STATUS:stockholm@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2019-10-21 – 2019-10-27 | @@STATUS:basel@@ |

@@ -12,7 +12,7 @@
 | `montpellier` | [Open Sud de France](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sud-de-france-2021) | Montpellier | ATP 250 | 2021-02-22 – 2021-02-28 | @@STATUS:montpellier@@ |
 | `singapore_2021` | [Singapore Tennis Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#singapore-tennis-open-2021) | Singapore | ATP 250 | 2021-02-22 – 2021-02-28 | @@STATUS:singapore_2021@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2021-03-01 – 2021-03-07 | @@STATUS:buenos_aires@@ |
-| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2021-03-01 – 2021-03-07 | @@STATUS:rotterdam@@ |
+| `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2021) | Rotterdam | ATP 500 | 2021-03-01 – 2021-03-07 | @@STATUS:rotterdam@@ |
 | `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2021-03-08 – 2021-03-13 | @@STATUS:doha@@ |
 | `lyon` | Grand Prix Auvergne-Rhône-Alpes [alias] | — | ATP 250 | 2021-03-08 – 2021-03-14 | @@STATUS:lyon@@ |
 | `santiago` | Chile Open [alias] | — | ATP 250 | 2021-03-08 – 2021-03-14 | @@STATUS:santiago@@ |

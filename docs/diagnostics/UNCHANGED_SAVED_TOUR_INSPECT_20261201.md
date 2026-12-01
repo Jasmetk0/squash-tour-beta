@@ -149,3 +149,37 @@ One pair per depth, different machines across depths, not a final speedup estima
 - W15 ABBAABBAAB, five independent complete sequences per arm on one runner. Fresh copy/process and final restart per trial; no A/B mixing across hosts. Standard 120s violations reported, diagnostic workflow time budget only.
 - W15 BA separate instrumented pair: actual production bound invocation/success/CPU, existing actual envelope encoding count/characters/CPU, existing span use, detailed strict decode/fingerprint/copy/phase counts and GC. Both original functions called; no force-bypass and no extra serialization. Instrumented results not mixed with timing acceptance.
 All continue exact full response, physical history, receipt and restart gates. No production modification or merge. Full W13/W16 benchmark after repeat/attribution results confirm meaningful improvement and bounded overhead; no broad matrix yet.
+
+
+## Repeated same-host candidate measurement — passed
+
+Run [46711105026](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46711105026): all three jobs success. Independently downloaded archives, verified exact SHA-256 and ZIP integrity, comparison status equal with no failures:
+- W12 ABBA artifact 15525026977, 8a5af34b584f8833fc131f7d600ee69bd76944fb0194e2c5a8023e95f51135d7.
+- W15 ABBAABBAAB artifact 15534499538, a15c2f1454d9d75762c0a21846494828db905ba305cc178dbee834d005da77fa.
+- W15 BA separate attribution artifact 15521579925, f7f97dcbbb0d4cea2ad9dfcd4e6de1a67bf70497ec5cf03e1ec623c86d473be1.
+A af3762cbaded50fc8b3422394d4f7a639365ecfa / source tree 3e72eb4a55cb6c80a0dbe128cfb3b228c4f86989; B ce67f17cc2873dfd94d324f96d989d5f97472ec8 / source tree 367bddc04f2e372e64653abf957a9c5e4617f2d3. All fresh processes and copies, exact ordered full HTTP and physical Saved evidence, receipt timestamps only exclusions, final restart equality. Two independent samples per arm at W12, five per arm at W15. No comparison of timing across different runner hosts.
+
+| metric (median wall seconds unless noted) | W12 A→B | W15 A→B |
+| --- | ---: | ---: |
+| cold setup | 139.719→140.269 | 195.185→193.665 |
+| repeat unchanged | 20.394→19.013 (-6.77%) | 25.078→22.819 (-9.01%) |
+| Preview | 19.145→18.008 (-5.93%) | 23.618→21.494 (-8.99%) |
+| Execute | 39.090→37.693 (-3.57%) | 49.445→47.098 (-4.75%) |
+| dirty GET sum | 107.555→100.895 (-6.19%) | 136.372→126.979 (-6.89%) |
+| Save | 45.043→44.413 (-1.40%) | 57.724→58.102 (+0.65%) |
+| first after Save | 19.866→18.007 (-9.36%) | 24.581→22.327 (-9.17%) |
+| repeat after Save | 19.835→18.175 (-8.37%) | 24.438→22.450 (-8.13%) |
+| both post-Save GETs sum | 39.701→36.182 (-8.86%) | 49.013→44.725 (-8.75%) |
+| sequence incl setup | 419.182→404.821 (-3.43%) | 542.729→520.863 (-4.03%) |
+| sequence CPU | 414.547→400.698 (-3.34%) | 535.493→513.670 (-4.08%) |
+| restart GET | 143.140→141.863 | 196.507→196.533 |
+| total including restart/evidence | 575.878→560.500 | 753.654→733.946 |
+| parent peak RSS MiB | 5773.9→5736.25 (-0.65%) | 7492.7→7443.5 (-0.66%) |
+
+W15 first post-Save A samples in trial order: 24.581,24.551,24.340,25.088,25.326; B: 22.082,22.327,22.770,22.255,22.694. Every B faster than fastest A. W15 main sequence A range 539.308–548.633, B 519.044–530.747. W15 peak A range 7461.1–7494.5, B 7429.8–7502.1 MiB. No meaningful peak regression in this sample; no leak conclusion. Cold setup/restart 8/8 W12 and 20/20 W15 exceed 120s, no warm request over standard threshold in these runs; cold work deferred. Small fitting-cache timing not yet separately quantified. W15 Save +0.65% within observed sample spread, not proof of no regression.
+
+Attribution pair (instrumented only): nine warm checkpoint admission calls in each arm, no known span; A encoded nine exact 203638085-character envelopes (total 1832742765 ASCII characters/bytes, 22.349667808 CPU seconds); B zero envelope encodes, nine real bound calls / nine successes, 3.444083575 CPU seconds. Difference in observed CPU ~18.906s; not a controlled isolated CPU saving estimate because measurement includes observer overhead and distinct processes. Actual strict parse calls unchanged (two per warm request), fingerprint check count unchanged (one), defensive copy counts unchanged; Save still independently parses its live checkpoint. Confirms candidate removes the unwanted admission work, not strict validation. Separate instrumented pair exact response/history/restart evidence equal. Attribution HWM 7429.1→7495.3 MiB; do not combine this with uninstrumented timing/RSS sample.
+
+## Full week validation launched
+
+[46735704976](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46735704976), workflow 78b57488509deeb89f6ef4a9928d82c44f08a4b2, diagnostic pin ef320c73a5cf17588b2dd21f5dca01a04ad3b5ea. Exact same tested A/B source and pinned real #1959 harness, scenario week; W13 from after-W12 AB, W16 from after-W15 BA, one independent paired full-week sequence per runner with identical HTTP requests, full physical and response evidence, restart. Diagnostic trial outer limits 80m / 100m, workflow 245m; no change to standard 120s acceptance or production timeouts. Results pending. No broader season matrix. #1959 unchanged and unmerged, #1970 remains Draft. No additional production code changes. Final review after full-week evidence; fitting-cache overhead and any CI/check gaps explicitly report rather than claim all workloads improved.

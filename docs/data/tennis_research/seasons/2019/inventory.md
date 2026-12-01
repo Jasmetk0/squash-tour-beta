@@ -66,7 +66,7 @@
 | `vienna` | [Erste Bank Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-2019) | Vienna | ATP 500 | 2019-10-21 – 2019-10-27 | @@STATUS:vienna@@ |
 | `paris_masters` | [Rolex Paris Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#rolex-paris-masters-2019) | Paris | Masters 1000 | 2019-10-28 – 2019-11-03 | @@STATUS:paris_masters@@ |
 | `next_gen_atp_finals` | [Next Gen ATP Finals](REAL_TENNIS_TOURNAMENT_REGISTER.md#next-gen-atp-finals-2019) | Milan | Next Gen Finals | 2019-11-05 – 2019-11-09 | @@STATUS:next_gen_atp_finals@@ |
-| `atp_finals` | ATP Finals | — | ATP Finals | 2019-11-10 – 2019-11-17 | @@STATUS:atp_finals@@ |
+| `atp_finals` | [Nitto ATP Finals](REAL_TENNIS_TOURNAMENT_REGISTER.md#nitto-atp-finals-2019) | London | ATP Finals | 2019-11-10 – 2019-11-17 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
 | `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |

@@ -7,7 +7,7 @@
 | `brisbane` | Brisbane International [alias] | — | ATP 250 | 2010-01-03 – 2010-01-10 | @@STATUS:brisbane@@ |
 | `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2010-01-04 – 2010-01-09 | @@STATUS:doha@@ |
 | `hong_kong` | Chennai | Chennai | ATP 250 | 2010-01-04 – 2010-01-10 | @@STATUS:hong_kong@@ |
-| `auckland` | ASB Classic [alias] | — | ATP 250 | 2010-01-11 – 2010-01-16 | @@STATUS:auckland@@ |
+| `auckland` | [Heineken Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#heineken-open-2010) | Auckland | ATP 250 | 2010-01-11 – 2010-01-16 | @@STATUS:auckland@@ |
 | `sydney_2019` | Sydney International 2019 [alias] | — | ATP 250 | 2010-01-11 – 2010-01-16 | @@STATUS:sydney_2019@@ |
 | `cordoba` | Santiago | Santiago | ATP 250 | 2010-02-01 – 2010-02-07 | @@STATUS:cordoba@@ |
 | `johannesburg_2011` | SA Tennis Open Johannesburg (2010–2011) [alias] | — | ATP 250 | 2010-02-01 – 2010-02-07 | @@STATUS:johannesburg_2011@@ |

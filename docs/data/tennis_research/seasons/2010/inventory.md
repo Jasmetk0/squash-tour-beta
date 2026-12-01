@@ -13,7 +13,7 @@
 | `johannesburg_2011` | [SA Tennis Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sa-tennis-open-2010) | Johannesburg | ATP 250 | 2010-02-01 – 2010-02-07 | @@STATUS:johannesburg_2011@@ |
 | `sofia` | [PBZ Zagreb Indoors](REAL_TENNIS_TOURNAMENT_REGISTER.md#pbz-zagreb-indoors-2010) | Zagreb | ATP 250 | 2010-02-01 – 2010-02-07 | @@STATUS:sofia@@ |
 | `dallas` | [SAP Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sap-open-2010) | San Jose | ATP 250 | 2010-02-08 – 2010-02-14 | @@STATUS:dallas@@ |
-| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2010-02-08 – 2010-02-14 | @@STATUS:rotterdam@@ |
+| `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2010) | Rotterdam | ATP 500 | 2010-02-08 – 2010-02-14 | @@STATUS:rotterdam@@ |
 | `sao_paulo` | Costa do Sauípe | Costa do Sauípe | ATP 250 | 2010-02-08 – 2010-02-14 | @@STATUS:sao_paulo@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2010-02-15 – 2010-02-21 | @@STATUS:buenos_aires@@ |
 | `lyon` | Marseille | Marseille | ATP 250 | 2010-02-15 – 2010-02-21 | @@STATUS:lyon@@ |

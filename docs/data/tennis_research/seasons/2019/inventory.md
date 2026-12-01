@@ -10,7 +10,7 @@
 | `sydney_2019` | Sydney International 2019 [alias] | — | ATP 250 | 2019-01-06 – 2019-01-12 | @@STATUS:sydney_2019@@ |
 | `auckland` | ASB Classic [alias] | — | ATP 250 | 2019-01-07 – 2019-01-12 | @@STATUS:auckland@@ |
 | `cordoba` | Córdoba | Córdoba | ATP 250 | 2019-02-04 – 2019-02-10 | @@STATUS:cordoba@@ |
-| `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2019-02-04 – 2019-02-10 | @@STATUS:montpellier@@ |
+| `montpellier` | [Open Sud de France](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sud-de-france-2019) | Montpellier | ATP 250 | 2019-02-04 – 2019-02-10 | @@STATUS:montpellier@@ |
 | `sofia` | Sofia Open [alias] | — | ATP 250 | 2019-02-04 – 2019-02-10 | @@STATUS:sofia@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2019-02-11 – 2019-02-17 | @@STATUS:buenos_aires@@ |
 | `dallas` | New York | New York | ATP 250 | 2019-02-11 – 2019-02-17 | @@STATUS:dallas@@ |

@@ -227,6 +227,113 @@ def install_observers():
     wrap(saved_v2_store, "connection_fetch", "sqlite.node_fetch_factory", fetch_factory=True)
 
 
+def install_fingerprint_observers():
+    """Track actual encoded bytes and private prefix hit rates; no reuse."""
+    from beta_engine.domain.tournaments import calendar_global_slots as slots
+    from beta_engine.domain import run_packages
+    original_dumps = json.dumps
+    original_hash = run_packages.canonical_hash
+    hashes = collections.defaultdict(collections.Counter)
+    encodings = collections.defaultdict(collections.Counter)
+    prefix = collections.Counter()
+    tracked = {
+        ("calendar_global_slots.py", "encode"),
+        ("calendar_global_slots.py", "_canonical_bytes"),
+        ("calendar_native_competition.py", "_verify_competition_payload"),
+        ("calendar_sporting_checkpoint.py", "saved_checkpoint"),
+        ("calendar_sporting_checkpoint.py", "_parsed_global_part"),
+        ("calendar_sporting_checkpoint.py", "parse_checkpoint_json"),
+        ("calendar_standalone_match_state.py", "load_saved_calendar_sources"),
+        ("run_packages.py", "canonical_hash"),
+    }
+
+    def source(frame):
+        return os.path.basename(frame.f_code.co_filename), frame.f_code.co_name
+
+    @functools.wraps(original_dumps)
+    def observed_dumps(*args, **kwargs):
+        if not active:
+            return original_dumps(*args, **kwargs)
+        caller = sys._getframe(1)
+        location = source(caller)
+        if location not in tracked:
+            return original_dumps(*args, **kwargs)
+        if location == ("run_packages.py", "canonical_hash"):
+            # Preserve the original caller despite the diagnostic hash wrapper.
+            caller = caller.f_back
+            if caller.f_code.co_name == "observed_hash":
+                caller = caller.f_back
+            location = source(caller)
+        start = time.thread_time_ns()
+        value = original_dumps(*args, **kwargs)
+        cpu = time.thread_time_ns() - start
+        if len(value) >= 1 << 20:
+            hstart = time.thread_time_ns()
+            digest = hashlib.sha256()
+            byte_count = 0
+            for i in range(0, len(value), 1 << 20):
+                part = value[i:i+(1 << 20)].encode("utf-8")
+                byte_count += len(part)
+                digest.update(part)
+            overhead = time.thread_time_ns() - hstart
+            encodings[("/".join(location), digest.hexdigest())].update(
+                calls=1, total_bytes=byte_count, cpu_ns=cpu, diagnostic_hash_cpu_ns=overhead)
+        return value
+
+    @functools.wraps(original_hash)
+    def observed_hash(*args, **kwargs):
+        if not active:
+            return original_hash(*args, **kwargs)
+        location = source(sys._getframe(1))
+        start = time.thread_time_ns()
+        digest = original_hash(*args, **kwargs)
+        hashes[("/".join(location), digest)].update(calls=1, cpu_ns=time.thread_time_ns()-start)
+        return digest
+
+    json.dumps = observed_dumps
+    for module_name, module in list(sys.modules.items()):
+        if module is None or not module_name.startswith("beta_engine."):
+            continue
+        for key, value in list(vars(module).items()):
+            if value is original_hash:
+                setattr(module, key, observed_hash)
+    original_incremental = slots._incremental_checkpoint_fingerprint
+
+    @functools.wraps(original_incremental)
+    def observed_incremental(value, scope):
+        if not active or not isinstance(value, slots.GlobalCompetitionCheckpoint):
+            return original_incremental(value, scope)
+        cache = scope.get("checkpoint_prefixes", {})
+        key = (id(value.competition_root), value.run_id, value.branch_id, value.schema_version)
+        entry = cache.get(key)
+        root_hit = entry is not None and entry["root"] is value.competition_root
+        first = value.events[0] if value.events else None
+        chain = entry["chains"].get(id(first)) if root_hit else None
+        chain_hit = chain is not None and chain["first"] is first
+        shared = 0
+        if chain_hit:
+            for a,b in zip(chain["events"], value.events):
+                if a is not b:
+                    break
+                shared += 1
+        prefix.update(calls=1, root_hits=int(root_hit), chain_hits=int(chain_hit),
+                      events_total=len(value.events), shared_events=shared,
+                      events_to_encode=len(value.events)-shared,
+                      auxiliary_requested=int(scope.get("collect_checkpoint_value_hashes",False)))
+        return original_incremental(value, scope)
+
+    slots._incremental_checkpoint_fingerprint = observed_incremental
+
+    def report():
+        def rows(table):
+            return [{"caller":caller,"sha256":digest,**dict(values)}
+                    for (caller,digest),values in table.items()]
+        return {"canonical_hash_outputs":rows(hashes),"large_json_encodings":rows(encodings),
+                "incremental_checkpoint_prefix":dict(prefix),
+                "notes":"Actual encoded UTF-8 bytes >=1 MiB, extra digest overhead measured. Identical bytes do not imply safe reuse across mutable objects or validation boundaries."}
+    return report
+
+
 def read_memory():
     m = harness.memory_kib()
     return {key: round(m.get(key, 0) / 1024, 3) for key in ("VmRSS", "VmHWM")}
@@ -237,7 +344,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--sha256", required=True)
-    parser.add_argument("--mode", choices=("timing", "phases", "profile", "alloc"), required=True)
+    parser.add_argument("--mode", choices=("timing", "phases", "profile", "alloc", "fingerprints"), required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.root = args.root.resolve()
@@ -248,6 +355,10 @@ def main():
         # Import app first so exact aliases can be observed before startup.
         from tests.api.test_saved_revision_history_api import ApiServer
         install_observers()
+    fingerprints = None
+    if args.mode == "fingerprints":
+        from tests.api.test_saved_revision_history_api import ApiServer
+        fingerprints = install_fingerprint_observers()
     hargs = SimpleNamespace(sha256=args.sha256, scenario="states", mode=args.mode if args.mode in ("profile", "alloc") else "timing", root=args.root)
     server, client, log = harness.serve(database, hargs, stage="cold-diagnostic")
     samples = []
@@ -269,7 +380,7 @@ def main():
             before = read_memory()
             gc_before = gc.get_stats()
             allocated_before = getattr(sys, "getallocatedblocks", lambda: None)()
-            active = args.mode == "phases"
+            active = args.mode in ("phases", "fingerprints")
             request_start = time.monotonic_ns()
             try:
                 view = harness.Tour(client, "run", "branch").inspect("first-after-restart")
@@ -301,6 +412,8 @@ def main():
         "profiler": log[0].get("profiler"),
         "notes": "Self time excludes only nested observed spans; direct text chars and ASCII bytes are lower bounds, not recursively estimated model sizes. Diagnostic hashes and tracing add overhead. HTTP 120s remains unchanged; long diagnostic transport measures timeout violations.",
     }
+    if fingerprints is not None:
+        args.out.with_name("fingerprints.json").write_text(json.dumps(fingerprints(), indent=2))
     args.out.write_text(json.dumps(result, indent=2))
     print("COLD_RESULT", json.dumps({k:v for k,v in result.items() if k not in ("rss_samples","phases","repeated_large_raw_checkpoint_inputs")}), flush=True)
     if args.mode == "profile":

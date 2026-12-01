@@ -46,7 +46,7 @@
 | `umag` | [Plava Laguna Croatia Open Umag](REAL_TENNIS_TOURNAMENT_REGISTER.md#plava-laguna-croatia-open-umag-2017) | Umag | ATP 250 | 2017-07-17 – 2017-07-23 | @@STATUS:umag@@ |
 | `atlanta` | [BB&T Atlanta Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bbt-atlanta-open-2017) | Atlanta | ATP 250 | 2017-07-24 – 2017-07-30 | @@STATUS:atlanta@@ |
 | `gstaad` | [J. Safra Sarasin Swiss Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#j-safra-sarasin-swiss-open-gstaad-2017) | Gstaad | ATP 250 | 2017-07-24 – 2017-07-30 | @@STATUS:gstaad@@ |
-| `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2017-07-24 – 2017-07-30 | @@STATUS:hamburg@@ |
+| `hamburg` | [German Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#german-tennis-championships-2017) | Hamburg | ATP 500 | 2017-07-24 – 2017-07-30 | @@STATUS:hamburg@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2017-07-31 – 2017-08-05 | @@STATUS:kitzbuhel@@ |
 | `los_cabos` | Los Cabos Open [alias] | — | ATP 250 | 2017-07-31 – 2017-08-05 | @@STATUS:los_cabos@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2017-07-31 – 2017-08-06 | @@STATUS:washington@@ |

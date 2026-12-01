@@ -604,8 +604,18 @@ def retain_origin_projection_values(repository, proofs):
                 continue  # walk-private derived values are never retained
             cache.pop(key, None)
             cache[key] = value
+        # Reserve at most 4 MiB of the existing 32 MiB retained JSON budget
+        # for compact played-origin inputs. Large whole-Tour projections must
+        # not evict these small, repeatedly read historical values first.
+        compact = [key for key in cache if _is_compact_played_origin(key)]
+        compact_bytes = sum(cache[key][0] for key in compact)
+        for key in compact:
+            if compact_bytes <= _MAX_RETAINED_PLAYED_ORIGIN_BYTES:
+                break
+            compact_bytes -= cache.pop(key)[0]
         while len(cache) > 128 or sum(value[0] for value in cache.values()) > 32 * 1024 * 1024:
-            cache.pop(next(iter(cache)))
+            oldest_full = next((key for key in cache if not _is_compact_played_origin(key)), None)
+            cache.pop(oldest_full if oldest_full is not None else next(iter(cache)))
 
 
 def _origin_projection(payload, *, with_health=False):
@@ -684,6 +694,14 @@ def _origin_inputs(row, cache, *, with_health=False, _decode_tour=True):
 
 
 _PLAYED_ORIGIN_AUTHORITIES = ("played-origin-authorities",)
+_COMPACT_PLAYED_ORIGIN_TAG = "played-origin-json"
+_MAX_RETAINED_PLAYED_ORIGIN_BYTES = 4 * 1024 * 1024
+
+
+def _is_compact_played_origin(key):
+    # The original projection key has five fields. This six-field namespace
+    # cannot collide with any Run/Branch/revision/health projection key.
+    return len(key) == 6 and key[0] == _COMPACT_PLAYED_ORIGIN_TAG
 
 
 def _played_origin_authority(row, cache, edition_id):
@@ -694,16 +712,21 @@ def _played_origin_authority(row, cache, edition_id):
     again for each Edition's played origin. Within ONE walk's private origin
     cache, the result for the same exact row bytes (signature-bound projection
     key) and Edition is reused: the authority is a frozen model and the clock is
-    returned as a fresh decode, so no caller can alter another's value.
+    returned as a fresh decode. Across requests retain only bounded compact JSON
+    inputs, not models or proofs; the strict authority decoder runs on each new
+    walk. Every lookup still binds the actual row text and every caller still
+    performs its full origin comparisons.
     """
     memo = None
     key = None
+    compact_key = None
     if cache is not None:
         holder = cache.pop(_PLAYED_ORIGIN_AUTHORITIES, None) or (0, {})
         cache[_PLAYED_ORIGIN_AUTHORITIES] = holder  # most recently used; no bytes counted
         memo = holder[1]
         key = (row.run_id, row.branch_id, row.revision_id,
             row_text_sha256(row, 'payload_json'), edition_id)
+        compact_key = (_COMPACT_PLAYED_ORIGIN_TAG, *key)
         known = memo.get(key)
         if known is not None:
             # Keep the source projection as recently used as a direct read would,
@@ -711,13 +734,34 @@ def _played_origin_authority(row, cache, edition_id):
             projection_key = key[:4] + (False,)
             if projection_key in cache:
                 cache[projection_key] = cache.pop(projection_key)
+            if compact_key in cache:
+                cache[compact_key] = cache.pop(compact_key)
             return json.loads(known[0]), known[1]
-    origin_payload, _ = _origin_inputs(row, cache, _decode_tour=False)
-    run_calendar = origin_payload["run"]["run_calendar"]
-    body = origin_payload.get('content', {}).get(COMPONENT_KEY, {}).get('state', {})
-    edition = next((a for a in body.get('editions', [])
-        if a.get('edition', {}).get('edition_id') == edition_id), None)
+
+    # Reuse only raw JSON derived from the exact complete actual row bytes,
+    # never a prior validation result or a shared mutable Pydantic model.
+    # Run, Branch, revision, full text SHA-256 and Edition all bind this key.
+    compact = cache.pop(compact_key, None) if cache is not None else None
+    if compact is not None:
+        cache[compact_key] = compact
+        run_calendar, edition = json.loads(compact[1])
+    else:
+        origin_payload, _ = _origin_inputs(row, cache, _decode_tour=False)
+        run_calendar = origin_payload["run"]["run_calendar"]
+        body = origin_payload.get('content', {}).get(COMPONENT_KEY, {}).get('state', {})
+        edition = next((a for a in body.get('editions', [])
+            if a.get('edition', {}).get('edition_id') == edition_id), None)
     frozen = CalendarEditionAuthority.model_validate_json(json.dumps(edition)) if edition else None
+    if compact is None and cache is not None and frozen is not None:
+        # Keep a compact decode input only after strict validation. The caller
+        # still checks actual reachability, clock, draw and provenance.
+        encoded = json.dumps((run_calendar, edition))
+        size = len(encoded.encode("utf-8"))
+        if size <= _MAX_RETAINED_PLAYED_ORIGIN_BYTES:
+            cache[compact_key] = (size, encoded)
+            while (len(cache) > _MAX_WALK_ORIGIN_PROJECTIONS
+                   or sum(value[0] for value in cache.values()) > _MAX_WALK_ORIGIN_PROJECTION_BYTES):
+                cache.pop(next(iter(cache)))
     if memo is not None:
         memo[key] = (json.dumps(run_calendar), frozen)
         while len(memo) > 4096:

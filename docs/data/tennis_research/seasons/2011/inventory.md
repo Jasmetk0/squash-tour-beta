@@ -19,7 +19,7 @@
 | `lyon` | Marseille | Marseille | ATP 250 | 2011-02-14 – 2011-02-20 | @@STATUS:lyon@@ |
 | `rio` | Memphis | Memphis | ATP 500 | 2011-02-14 – 2011-02-20 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2011-02-21 – 2011-02-26 | @@STATUS:acapulco@@ |
-| `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2011-02-21 – 2011-02-27 | @@STATUS:delray_beach@@ |
+| `delray_beach` | [Delray Beach International Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#delray-beach-international-tennis-championships-2011) | Delray Beach | ATP 250 | 2011-02-21 – 2011-02-27 | @@STATUS:delray_beach@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2011-02-21 – 2011-02-26 | @@STATUS:dubai@@ |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2011-03-10 – 2011-03-20 | @@STATUS:indian_wells@@ |
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2011-03-23 – 2011-04-03 | @@STATUS:miami@@ |

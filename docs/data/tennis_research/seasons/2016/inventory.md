@@ -25,7 +25,7 @@
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2016-03-23 – 2016-04-03 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2016-04-04 – 2016-04-10 | @@STATUS:houston@@ |
 | `marrakech` | Marrakech | Marrakech | ATP 250 | 2016-04-04 – 2016-04-10 | @@STATUS:marrakech@@ |
-| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2016-04-10 – 2016-04-17 | @@STATUS:monte_carlo@@ |
+| `monte_carlo` | [Monte-Carlo Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#monte-carlo-rolex-masters-2016) | Monte Carlo | Masters 1000 | 2016-04-10 – 2016-04-17 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2016-04-18 – 2016-04-24 | @@STATUS:barcelona@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | ATP 250 | 2016-04-18 – 2016-04-24 | @@STATUS:belgrade_clay_2021@@ |
 | `estoril` | Millennium Estoril Open [alias] | — | ATP 250 | 2016-04-25 – 2016-05-01 | @@STATUS:estoril@@ |

@@ -14,7 +14,7 @@
 | `sofia` | [Garanti Koza Sofia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#garanti-koza-sofia-open-2017) | Sofia | ATP 250 | 2017-02-06 – 2017-02-12 | @@STATUS:sofia@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2017-02-13 – 2017-02-19 | @@STATUS:buenos_aires@@ |
 | `dallas` | Memphis | Memphis | ATP 250 | 2017-02-13 – 2017-02-19 | @@STATUS:dallas@@ |
-| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2017-02-13 – 2017-02-19 | @@STATUS:rotterdam@@ |
+| `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2017) | Rotterdam | ATP 500 | 2017-02-13 – 2017-02-19 | @@STATUS:rotterdam@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2017-02-20 – 2017-02-26 | @@STATUS:delray_beach@@ |
 | `lyon` | Marseille | Marseille | ATP 250 | 2017-02-20 – 2017-02-26 | @@STATUS:lyon@@ |
 | `rio` | Rio Open [alias] | — | ATP 500 | 2017-02-20 – 2017-02-26 | @@STATUS:rio@@ |

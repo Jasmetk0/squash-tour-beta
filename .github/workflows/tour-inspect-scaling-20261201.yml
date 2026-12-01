@@ -1,0 +1,136 @@
+name: Tour Inspect scaling baseline Dec 1
+on:
+  push:
+    branches: [diag/tour-inspect-scaling-20261201]
+    paths: ['.github/workflows/tour-inspect-scaling-20261201.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: tour-inspect-scaling-20261201
+  cancel-in-progress: false
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      PYTHONHASHSEED: '0'
+      PYTHONUNBUFFERED: '1'
+      BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4394afc6da0307b7889eb69c4553b49971ae43bf
+          path: engine
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c1513a52ab725c67764ca693c4e262efd7612253
+          path: harness
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Install exact baseline dependencies
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/inspect-evidence"
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/inspect-evidence/engine.txt"
+          git -C ../harness rev-parse HEAD > "$RUNNER_TEMP/inspect-evidence/harness.txt"
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip freeze --all > "$RUNNER_TEMP/inspect-evidence/dependencies.txt"
+          lscpu > "$RUNNER_TEMP/inspect-evidence/cpu.txt"
+          free -b > "$RUNNER_TEMP/inspect-evidence/memory.txt"
+      - name: Verify genuine snapshots from artifact 15245414522
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/15245414522/zip > "$RUNNER_TEMP/snapshots.zip"
+          echo '00d901d41d70ab196d462e5770f469e3e95c4d44e90dc31d75edd365e3e2be60  '"$RUNNER_TEMP/snapshots.zip" | sha256sum -c
+          mkdir "$RUNNER_TEMP/snapshots"
+          unzip -q "$RUNNER_TEMP/snapshots.zip" -d "$RUNNER_TEMP/snapshots"
+          python - <<'PY'
+          import hashlib, json, os, re, sqlite3
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          manifest, = (root / "snapshots").rglob("manifest.jsonl")
+          rows = [json.loads(line) for line in manifest.read_text().splitlines() if line.strip()]
+          evidence = root / "inspect-evidence"
+          verified = {}
+          for week in (12, 15):
+              filename = f"after-W{week:02d}.sqlite"
+              row, = [r for r in rows if r.get("completed_week") == week and r.get("database") == filename and r.get("status") == "ok"]
+              db = manifest.parent / filename
+              expected = row["sha256"]
+              assert re.fullmatch(r"[a-f0-9]{64}", expected)
+              with db.open("rb") as f:
+                  assert hashlib.file_digest(f, "sha256").hexdigest() == expected
+              assert db.stat().st_size == row["size_bytes"]
+              with sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True) as c:
+                  assert c.execute("PRAGMA quick_check").fetchall() == [("ok",)]
+                  head, = c.execute("SELECT saved_head_revision_id FROM run_branches WHERE run_id='run' AND branch_id='branch'").fetchone()
+                  assert head == row["saved_head_revision_id"]
+              verified[str(week)] = {"path": str(db.resolve()), "sha256": expected, "manifest": row}
+          (evidence / "verified-inputs.json").write_text(json.dumps(verified, indent=2))
+          print(json.dumps(verified, indent=2))
+          PY
+      - name: Prepare identical diagnostic harness without production changes
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          cp ../harness/scripts/profile_native_tour_inspection.py scripts/
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/profile_native_tour_inspection.py")
+          s = p.read_text()
+          # Emit all measurements incrementally, before any subsequent request can fail.
+          old = 'print(json.dumps({k: record[k] for k in ("stage", "kind", "label", "status", "wall", "response_bytes")}),\n              flush=True)'
+          new = 'print("REQUEST " + json.dumps(record), flush=True)'
+          assert s.count(old) == 1
+          s = s.replace(old, new)
+          # Full response content digest, without silently normalizing arbitrary metadata.
+          old = 'value = json.loads(raw) if raw else {}\n        if code >= 300:'
+          new = 'value = json.loads(raw) if raw else {}\n        record["complete_json_sha256"] = hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()\n        record["over_120s"] = seconds > 120\n        print("RESPONSE " + json.dumps(record), flush=True)\n        if code >= 300:'
+          assert s.count(old) == 1
+          s = s.replace(old, new)
+          p.write_text(s)
+          compile(s, str(p), "exec")
+          PY
+          sha256sum scripts/profile_native_tour_inspection.py > "$RUNNER_TEMP/inspect-evidence/harness-sha256.txt"
+          git diff --exit-code -- src tests
+      - name: Profile both depths and repeat A/A timing on one host
+        working-directory: engine
+        timeout-minutes: 85
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/inspect-evidence"
+          # Profile and uninstrumented timing are separate. The old diagnostic HTTP
+          # timeout is intentionally NOT acceptance evidence; >120s is flagged.
+          # Bound each trial and leave upload reserve, even on failure.
+          status=0
+          for spec in 12:phases:1 15:phases:1 12:timing:1 15:timing:1 15:timing:2 12:timing:2; do
+            IFS=: read -r week mode trial <<< "$spec"
+            label="W${week}-${mode}-${trial}"
+            db=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]]["path"])' "$evidence/verified-inputs.json" "$week")
+            sha=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]]["sha256"])' "$evidence/verified-inputs.json" "$week")
+            root="$RUNNER_TEMP/inspect-$label"
+            set +e
+            timeout --kill-after=20s 13m python scripts/profile_native_tour_inspection.py --input "$db" --sha256 "$sha" --root "$root" --out "$evidence/$label.json" --scenario states --mode "$mode" 2>&1 | tee "$evidence/$label.log"
+            rc=${PIPESTATUS[0]}
+            set -e
+            printf '%s %s\n' "$label" "$rc" >> "$evidence/trial-status.txt"
+            rm -rf -- "$root"
+            if [ "$rc" -ne 0 ]; then status=1; fi
+          done
+          exit "$status"
+      - name: Preserve partial and complete evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tour-inspect-baseline-${{ github.run_id }}
+          path: ${{ runner.temp }}/inspect-evidence
+          if-no-files-found: error
+          retention-days: 14

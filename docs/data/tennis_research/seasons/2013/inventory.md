@@ -23,7 +23,7 @@
 | `dubai` | [Dubai Duty Free Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#dubai-duty-free-tennis-championships-2013) | Dubai | ATP 500 | 2013-02-25 – 2013-03-02 | @@STATUS:dubai@@ |
 | `indian_wells` | [BNP Paribas Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-open-2013) | Indian Wells | Masters 1000 | 2013-03-07 – 2013-03-17 | @@STATUS:indian_wells@@ |
 | `miami` | [Sony Open Tennis](REAL_TENNIS_TOURNAMENT_REGISTER.md#sony-open-tennis-2013) | Miami / Key Biscayne | Masters 1000 | 2013-03-20 – 2013-03-31 | @@STATUS:miami@@ |
-| `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2013-04-08 – 2013-04-14 | @@STATUS:houston@@ |
+| `houston` | [U.S. Men's Clay Court Championship](REAL_TENNIS_TOURNAMENT_REGISTER.md#us-mens-clay-court-championship-2013) | Houston | ATP 250 | 2013-04-08 – 2013-04-14 | @@STATUS:houston@@ |
 | `marrakech` | Casablanca | Casablanca | ATP 250 | 2013-04-08 – 2013-04-14 | @@STATUS:marrakech@@ |
 | `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2013-04-14 – 2013-04-21 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2013-04-22 – 2013-04-28 | @@STATUS:barcelona@@ |

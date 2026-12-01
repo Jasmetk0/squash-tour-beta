@@ -32,7 +32,7 @@
 | `vienna` | Erste Bank Open [alias] | — | ATP 500 | 2020-10-26 – 2020-11-01 | @@STATUS:vienna@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2020-11-02 – 2020-11-08 | @@STATUS:paris_masters@@ |
 | `sofia` | Sofia Open [alias] | — | ATP 250 | 2020-11-08 – 2020-11-14 | @@STATUS:sofia@@ |
-| `atp_finals` | ATP Finals | — | ATP Finals | 2020-11-15 – 2020-11-22 | @@STATUS:atp_finals@@ |
+| `atp_finals` | [Nitto ATP Finals](REAL_TENNIS_TOURNAMENT_REGISTER.md#nitto-atp-finals-2020) | London | ATP Finals | 2020-11-15 – 2020-11-22 | @@STATUS:atp_finals@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | — | NEKONÁNO |
 | `canadian_open` | National Bank Open [alias] | — | Masters 1000 | — | NEKONÁNO |
 | `chengdu` | Chengdu Open [alias] | — | ATP 250 | — | NEKONÁNO |

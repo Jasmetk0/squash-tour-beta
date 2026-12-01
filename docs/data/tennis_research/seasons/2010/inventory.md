@@ -22,7 +22,7 @@
 | `delray_beach` | [Delray Beach International Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#delray-beach-international-tennis-championships-2010) | Delray Beach | ATP 250 | 2010-02-22 – 2010-02-28 | @@STATUS:delray_beach@@ |
 | `dubai` | [Barclays Dubai Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#barclays-dubai-tennis-championships-2010) | Dubai | ATP 500 | 2010-02-22 – 2010-02-27 | @@STATUS:dubai@@ |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2010-03-11 – 2010-03-21 | @@STATUS:indian_wells@@ |
-| `miami` | Miami Open [alias] | — | Masters 1000 | 2010-03-24 – 2010-04-04 | @@STATUS:miami@@ |
+| `miami` | [Sony Ericsson Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sony-ericsson-open-2010) | Miami (Key Biscayne) | Masters 1000 | 2010-03-24 – 2010-04-04 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2010-04-05 – 2010-04-11 | @@STATUS:houston@@ |
 | `marrakech` | Casablanca | Casablanca | ATP 250 | 2010-04-05 – 2010-04-11 | @@STATUS:marrakech@@ |
 | `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2010-04-11 – 2010-04-18 | @@STATUS:monte_carlo@@ |

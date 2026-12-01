@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"western-southern-open-2017","coverage":"| 2017 | [Western & Southern Open](#western-southern-open-2017) | ✓ | ✓ | ? | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"western--southern-open-2017","coverage":"| 2017 | [Western & Southern Open](#western--southern-open-2017) | ✓ | ✓ | ? | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## Western & Southern Open 2017
 
 **Stav: ROZPRACOVÁNO** — rešerše 2026-12-01; H otevřeno pro úplný původní plán prvních dvou kol.
@@ -57,7 +57,7 @@ Oba ATP losy a Exhibit J, tištěná str. 281, vizuálně ověřeny; všechny in
 - CI17-6: [Německá Wikipedia](https://de.wikipedia.org/wiki/Western_%26_Southern_Open_2017/Herren), [Q](https://de.wikipedia.org/wiki/Western_%26_Southern_Open_2017/Herren/Qualifikation), [anglická Wikipedia dvouhra](https://en.wikipedia.org/wiki/2017_Western_%26_Southern_Open_%E2%80%93_Men%27s_singles), sekundární kontrola; [WLWT, dobové předprodejní avízo](https://www.wlwt.com/article/tickets-on-sale-for-western-and-southern-open-tuesday/8989730), celé okno 12.–20.8.
 - CI17-7: [ESPN, předturnajový program 21.7.2017](https://espnpressroom.com/press-release/espn-tennis-us-open-series-begins-monday-espn2-espn3-streaming-live-espn-app/), Week Four, výslovně R16/QF/SF/F.
 - CI17-8: [AP/Tennis.com 17.8.2017](https://www.tennis.com/news/articles/grigor-dimitrov-rallies-past-juan-martin-del-potro-in-ohio), dobový doklad dešťového přesunu.
-- CI17-9: [TennisConnected archiv OOP](https://tennisconnected.com/tag/western-southern-open-2017-order-of-play/), dobové odkazy na programy, úplné originály nezískány.
+- CI17-9: [TennisConnected archiv OOP](https://tennisconnected.com/tag/western--southern-open-2017-order-of-play/), dobové odkazy na programy, úplné originály nezískány.
 - CI17-10: [ATP Official Rulebook 2017](https://www.tenislosalcazares.com/documentos/atprules.pdf), tištěné str. 77–78, 89–90, 281 vizuálně ověřeny; další sezónní ustanovení dle metodiky.
 - CI17-11: [LiveTennis, průběžný entry přehled 11.–12.8.2017](https://www.livetennis.it/post/277125/masters-1000-cincinnati-la-situazione-aggiornata-main-draw-e-qualificazioni-2/), datum aktualizace a dobové diskusní avízo losu, nikoli neměnný originál.
 

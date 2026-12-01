@@ -50,8 +50,8 @@
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2017-07-31 – 2017-08-05 | @@STATUS:kitzbuhel@@ |
 | `los_cabos` | [Abierto Mexicano de Tenis Mifel presentado por Cinemex](REAL_TENNIS_TOURNAMENT_REGISTER.md#abierto-mexicano-de-tenis-mifel-presentado-por-cinemex-2017) | Cabo San Lucas | ATP 250 | 2017-07-31 – 2017-08-05 | @@STATUS:los_cabos@@ |
 | `washington` | [Citi Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#citi-open-2017) | Washington, D.C. | ATP 500 | 2017-07-31 – 2017-08-06 | @@STATUS:washington@@ |
-| `canadian_open` | [Rogers Cup Montréal](REAL_TENNIS_TOURNAMENT_REGISTER.md#rogers-cup-montreal-2017) | Montréal | Masters 1000 | 2017-08-07 – 2017-08-13 | @@STATUS:canadian_open@@ |
-| `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western-southern-open-2017) | Mason (Cincinnati) | Masters 1000 | 2017-08-13 – 2017-08-20 | @@STATUS:cincinnati@@ |
+| `canadian_open` | [Rogers Cup Montréal](REAL_TENNIS_TOURNAMENT_REGISTER.md#rogers-cup-montréal-2017) | Montréal | Masters 1000 | 2017-08-07 – 2017-08-13 | @@STATUS:canadian_open@@ |
+| `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-open-2017) | Mason (Cincinnati) | Masters 1000 | 2017-08-13 – 2017-08-20 | @@STATUS:cincinnati@@ |
 | `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2017-08-20 – 2017-08-26 | @@STATUS:winston_salem@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2017-09-18 – 2017-09-24 | @@STATUS:metz@@ |
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | ATP 250 | 2017-09-18 – 2017-09-24 | @@STATUS:st_petersburg@@ |

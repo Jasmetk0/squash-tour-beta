@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"rogers-cup-montreal-2017","coverage":"| 2017 | [Rogers Cup Montréal](#rogers-cup-montreal-2017) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | ✓ | ✓ | ✓ | HOTOVO (nominální rozsah) |","summary":null} -->
+<!-- tennis-profile {"anchor":"rogers-cup-montréal-2017","coverage":"| 2017 | [Rogers Cup Montréal](#rogers-cup-montréal-2017) | ✓ | ✓ | ✓ | ✓* | ✓ | ✓* | ✓ | ✓ | ✓ | HOTOVO (nominální rozsah) |","summary":null} -->
 ## Rogers Cup Montréal 2017
 
 **Stav: HOTOVO (nominální rozsah)** — rešerše 2026-12-01.

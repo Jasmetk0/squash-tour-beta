@@ -67,7 +67,7 @@
 | `vienna` | [Erste Bank Open 500](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-500-2017) | Vienna | ATP 500 | 2017-10-23 – 2017-10-29 | @@STATUS:vienna@@ |
 | `paris_masters` | [Rolex Paris Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#rolex-paris-masters-2017) | Paris | Masters 1000 | 2017-10-30 – 2017-11-05 | @@STATUS:paris_masters@@ |
 | `next_gen_atp_finals` | [Next Gen ATP Finals](REAL_TENNIS_TOURNAMENT_REGISTER.md#next-gen-atp-finals-2017) | Milan | Next Gen Finals | 2017-11-07 – 2017-11-11 | @@STATUS:next_gen_atp_finals@@ |
-| `atp_finals` | ATP Finals | — | ATP Finals | 2017-11-12 – 2017-11-19 | @@STATUS:atp_finals@@ |
+| `atp_finals` | [Nitto ATP Finals](REAL_TENNIS_TOURNAMENT_REGISTER.md#nitto-atp-finals-2017) | London | ATP Finals | 2017-11-12 – 2017-11-19 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
 | `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |

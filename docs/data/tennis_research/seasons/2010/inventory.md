@@ -15,7 +15,7 @@
 | `dallas` | [SAP Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sap-open-2010) | San Jose | ATP 250 | 2010-02-08 – 2010-02-14 | @@STATUS:dallas@@ |
 | `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2010) | Rotterdam | ATP 500 | 2010-02-08 – 2010-02-14 | @@STATUS:rotterdam@@ |
 | `sao_paulo` | [Brasil Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#brasil-open-2010) | Costa do Sauípe | ATP 250 | 2010-02-08 – 2010-02-14 | @@STATUS:sao_paulo@@ |
-| `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2010-02-15 – 2010-02-21 | @@STATUS:buenos_aires@@ |
+| `buenos_aires` | [Copa Telmex](REAL_TENNIS_TOURNAMENT_REGISTER.md#copa-telmex-2010) | Buenos Aires | ATP 250 | 2010-02-15 – 2010-02-21 | @@STATUS:buenos_aires@@ |
 | `lyon` | Marseille | Marseille | ATP 250 | 2010-02-15 – 2010-02-21 | @@STATUS:lyon@@ |
 | `rio` | Memphis | Memphis | ATP 500 | 2010-02-15 – 2010-02-21 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2010-02-22 – 2010-02-27 | @@STATUS:acapulco@@ |

@@ -10,7 +10,7 @@
 | `auckland` | [Heineken Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#heineken-open-2012) | Auckland | ATP 250 | 2012-01-09 – 2012-01-14 | @@STATUS:auckland@@ |
 | `sydney_2019` | [Apia International Sydney](REAL_TENNIS_TOURNAMENT_REGISTER.md#apia-international-sydney-2012) | Sydney | ATP 250 | 2012-01-09 – 2012-01-14 | @@STATUS:sydney_2019@@ |
 | `cordoba` | Viña del Mar | Viña del Mar | ATP 250 | 2012-01-30 – 2012-02-05 | @@STATUS:cordoba@@ |
-| `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2012-01-30 – 2012-02-05 | @@STATUS:montpellier@@ |
+| `montpellier` | [Open Sud de France](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sud-de-france-2012) | Montpellier | ATP 250 | 2012-01-30 – 2012-02-05 | @@STATUS:montpellier@@ |
 | `sofia` | Zagreb | Zagreb | ATP 250 | 2012-01-30 – 2012-02-05 | @@STATUS:sofia@@ |
 | `dallas` | Dallas Open [alias] | — | ATP 250 | 2012-02-13 – 2012-02-19 | @@STATUS:dallas@@ |
 | `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2012-02-13 – 2012-02-19 | @@STATUS:rotterdam@@ |

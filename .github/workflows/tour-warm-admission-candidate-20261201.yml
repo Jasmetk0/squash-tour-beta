@@ -1,0 +1,93 @@
+name: Warm Tour Inspect bounded admission candidate
+on:
+  push:
+    branches:
+      - diag/tour-origin-full-week-20261201
+    paths:
+      - '.github/workflows/tour-warm-admission-candidate-20261201.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 0cc7bfb0bd01b0386d64e9eca892878ec40d8d9c
+          path: engine-b
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 74c1cd5ffaaf86de854ac37f2cdb4e548f25ff4c
+          path: diag
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Targeted strict admission and HTTP regression
+        shell: bash
+        run: |
+          test "$(git -C engine-b rev-parse HEAD)" = 0cc7bfb0bd01b0386d64e9eca892878ec40d8d9c
+          bash -n diag/scripts/run_saved_admission_ab.sh
+          bash diag/scripts/run_saved_admission_ab.sh regression
+      - name: Preserve reports only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: admission-regression-${{ github.run_id }}
+          path: ${{ runner.temp }}/admission-evidence
+          if-no-files-found: warn
+          retention-days: 14
+  screen:
+    needs: regression
+    name: ${{ matrix.case }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: [w09-screen, w15-screen]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: af3762cbaded50fc8b3422394d4f7a639365ecfa
+          path: engine-a
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 0cc7bfb0bd01b0386d64e9eca892878ec40d8d9c
+          path: engine-b
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c1513a52ab725c67764ca693c4e262efd7612253
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 74c1cd5ffaaf86de854ac37f2cdb4e548f25ff4c
+          path: diag
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Real paired HTTP states and restart
+        shell: bash
+        timeout-minutes: 49
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CASE: ${{ matrix.case }}
+        run: |
+          bash -n diag/scripts/run_saved_admission_ab.sh
+          bash diag/scripts/run_saved_admission_ab.sh "$CASE"
+      - name: Preserve reports only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: admission-${{ matrix.case }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/admission-evidence
+          if-no-files-found: warn
+          retention-days: 14

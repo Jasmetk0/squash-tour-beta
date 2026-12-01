@@ -36,7 +36,7 @@
 | `halle` | [Noventi Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#noventi-open-2021) | Halle (Westfalen) | ATP 500 | 2021-06-14 – 2021-06-20 | @@STATUS:halle@@ |
 | `queens_club` | [cinch Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#cinch-championships-2021) | London | ATP 500 | 2021-06-14 – 2021-06-20 | @@STATUS:queens_club@@ |
 | `mallorca` | Mallorca Championships [alias] | — | ATP 250 | 2021-06-20 – 2021-06-26 | @@STATUS:mallorca@@ |
-| `eastbourne` | Eastbourne Open [alias] | — | ATP 250 | 2021-06-21 – 2021-06-26 | @@STATUS:eastbourne@@ |
+| `eastbourne` | [Viking International Eastbourne](REAL_TENNIS_TOURNAMENT_REGISTER.md#viking-international-eastbourne-2021) | Eastbourne | ATP 250 | 2021-06-21 – 2021-06-26 | @@STATUS:eastbourne@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2021-07-12 – 2021-07-18 | @@STATUS:bastad@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2021-07-12 – 2021-07-18 | @@STATUS:hamburg@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2021-07-12 – 2021-07-18 | @@STATUS:newport@@ |

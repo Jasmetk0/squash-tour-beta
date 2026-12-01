@@ -36,7 +36,7 @@
 | `lyon_old` | [Open Parc Auvergne-Rhône-Alpes Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-parc-auvergne-rhône-alpes-lyon-2019) | Lyon | ATP 250 | 2019-05-19 – 2019-05-25 | @@STATUS:lyon_old@@ |
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2019-06-10 – 2019-06-16 | @@STATUS:s_hertogenbosch@@ |
 | `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2019) | Stuttgart | ATP 250 | 2019-06-10 – 2019-06-16 | @@STATUS:stuttgart@@ |
-| `halle` | Terra Wortmann Open [alias] | — | ATP 500 | 2019-06-17 – 2019-06-23 | @@STATUS:halle@@ |
+| `halle` | [NOVENTI OPEN](REAL_TENNIS_TOURNAMENT_REGISTER.md#noventi-open-2019) | Halle (Westfalen) | ATP 500 | 2019-06-17 – 2019-06-23 | @@STATUS:halle@@ |
 | `queens_club` | Queen’s Club Championships [alias] | — | ATP 500 | 2019-06-17 – 2019-06-23 | @@STATUS:queens_club@@ |
 | `antalya_2019` | Antalya Open 2019 (grass) [alias] | — | ATP 250 | 2019-06-23 – 2019-06-29 | @@STATUS:antalya_2019@@ |
 | `eastbourne` | Eastbourne Open [alias] | — | ATP 250 | 2019-06-24 – 2019-06-29 | @@STATUS:eastbourne@@ |

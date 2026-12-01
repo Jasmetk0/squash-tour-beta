@@ -11,7 +11,7 @@
 | `auckland` | ASB Classic [alias] | — | ATP 250 | 2018-01-08 – 2018-01-13 | @@STATUS:auckland@@ |
 | `cordoba` | [Ecuador Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ecuador-open-2018) | Quito | ATP 250 | 2018-02-05 – 2018-02-11 | @@STATUS:cordoba@@ |
 | `montpellier` | [Open Sud de France](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sud-de-france-2018) | Montpellier | ATP 250 | 2018-02-05 – 2018-02-11 | @@STATUS:montpellier@@ |
-| `sofia` | Sofia Open [alias] | — | ATP 250 | 2018-02-05 – 2018-02-11 | @@STATUS:sofia@@ |
+| `sofia` | [Diema Xtra Sofia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#diema-xtra-sofia-open-2018) | Sofia | ATP 250 | 2018-02-05 – 2018-02-11 | @@STATUS:sofia@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2018-02-12 – 2018-02-18 | @@STATUS:buenos_aires@@ |
 | `dallas` | New York | New York | ATP 250 | 2018-02-12 – 2018-02-18 | @@STATUS:dallas@@ |
 | `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2018-02-12 – 2018-02-18 | @@STATUS:rotterdam@@ |

@@ -128,3 +128,41 @@ Run 46661303023 job 142691277584 succeeded. Artifact 15494004197 ZIP SHA-256 ae5
 At last check #1959 is Ready for review but still open/unmerged; buuk 4394afc6. No new production branch. Diagnostic-only commit ad2982e4 extends the verified runner to perform five sequential fresh-process/copy timing samples on a single runner per depth, one dependency install/extraction, exact input hash/quick_check and physical before/after per sample. All five full HTTP JSON hashes must match. Reports median/range, CPU, RSS, startup-to-complete, 120s violations. No OS page-cache flush claim. This is a preliminary variability screen on af3762c, not final baseline A unless actual merged source is subsequently verified and official A/A repeated as appropriate.
 
 Commit e1ed726c adds replay gate attribution: original `has_replayed_global_components` result, candidate selection hit/absence, actual replay receipt/event lengths, supplied prefix lengths, original replay CPU, exact MatchEngine memo key grouping and actual existing hits. No validation bypass, memo changes or reuse of observed digests. The profile's two competition replays (62.469s inclusive cProfile; 58 actual match simulations) need to be explained before attempting replay optimization; may be legitimate different histories. Diagnostic pin 52ec5f53, workflow ce05858c1a5f17da40147e6f709b739c6bfa8cc5, cases w12-aa, w15-aa, w15-replay. All remain on af3762c and separate from the production PR. Verify actual workflow registration and results next. Once #1959 merged, pin actual buuk and begin official integrated-base A/A; do not make a speculative cold patch in advance.
+
+
+## Preliminary A/A and replay boundary evidence — completed
+
+Run 46662866595: all three jobs SUCCESS. Independently downloaded archives match GitHub SHA-256 metadata, ZIP integrity checked; all 11 physical before/after reports equal and full HTTP JSON SHA matches previously recorded corresponding depth. Exact engine af3762c; at last verification #1959 remains open / Ready for review, buuk 4394afc6. Not an integrated-base acceptance A/A.
+
+| Uninstrumented timing | after-W12 | after-W15 |
+| --- | --- | --- |
+| HTTP wall samples (s) | 113.573,113.890,114.100,115.009,113.901 | 148.922,147.572,147.064,149.289,147.147 |
+| HTTP wall median (s) | 113.901 | 147.572 |
+| HTTP wall range (s) | 113.573–115.009 | 147.064–149.289 |
+| CPU median (s) | 112.241 | 146.890 |
+| launch-to-ready median (s) | 3.613 | 3.291 |
+| launch-to-response median (s) | 117.763 | 150.925 |
+| peak RSS median (MiB) | 4381.613 | 5322.430 |
+| response RSS median (MiB) | 1969.531 | 2243.086 |
+| HTTP >120s | 0/5 | 5/5 |
+
+Each depth has one runner with five fresh processes, independently verified copies. Page cache not flushed. Across-depth comparison is descriptive, not a same-host scaling experiment. 18.68% reduction of W15 median required to meet 120s HTTP goal; startup-to-response is separate. Diagnostic transport remains longer solely to measure violations.
+
+Artifacts:
+- W12 A/A 15496606630 SHA-256 42b8b41625039cca4a108f3844325f200a7cb4ad8f93d04eb3055ac48e08e9fa
+- W15 A/A 15495074388 SHA-256 c93b1714521f97e4b41fb7677b3c622e0219e375e710b23b3105cd1998d14da1
+- W15 replay 15496136641 SHA-256 05e9433ab1fd113bba6151870d272c1fe97ca0935de552249832240d2d4ab086
+
+Replay observer: W15 HTTP wall 149.505s (instrumented). 96 component-gate calls, 86 accepted replay evidence (89.6%), 87 candidates present, 9 absent and 1 candidate present but actual-value check did not accept. Gate CPU 10.309s; raw input binding 89 calls / 0.834s (nested, not additive). Two successful independent competition replays:
+1. v13, 42 events, 116 receipts, no supplied prefix, 30.886s thread CPU, 58 simulated matches.
+2. v13, zero events, two receipts, no supplied prefix, 1.206s thread CPU, zero simulated matches.
+
+All 58 exact MatchEngine input keys unique, cache enabled for all, zero existing memo hits, total actual match CPU 4.902s, diagnostic extra key CPU 0.002s. No evidence that this cold request repeats match simulation or repeats the same full replay. Reject a larger MatchEngine result cache or dropping the second replay. No reason to bypass the one candidate-value mismatch; it can represent a legitimate difference and actual-value checks must remain. These results disprove the proposed duplicate-replay hypothesis on this workload.
+
+## Coordination decision before any production change
+
+The three strongest screened standalone cache hypotheses (event bytes, slot snapshot identity, MatchEngine replay) did not support material improvement: zero observed event identity hits, ~1.16s maximum observed slot CPU opportunity, zero repeated MatchEngine keys. Do not combine these to claim savings. The largest remaining measured work is prevalidation and canonical proof/decode/materialization across the 95-revision lineage. The currently integrated #1841 specifically trades additional reads for bounded RSS and already optimizes canonical span hashes and private replay prefixes. Its earlier W12 data shows why simply holding all old payloads is unacceptable. #1875 already experimentally covers authenticated subtree reuse, relocated layout sharing, streaming hashes, chunked comparison, encoded spans and sampled canonical prewarm; synthetic gains did not establish large real end-to-end cold gains. Its sampled prewarm experiment raised RSS and was rejected. Do not reproduce those experiments or remove release calls to save wall time.
+
+Proposed coordination with owner / #1875 agent: share the verified W15 phase and actual replay evidence. Investigate the prewarm -> release -> oldest-first validation sequence at a deeper architectural level only as an agreed nonoverlapping task, e.g. whether a bounded exact-text proof representation can hand off across consecutive stages of the SAME SQLite snapshot while dropping the large text and retaining enough independently authenticated evidence to check every current actual byte. This is a question, not an accepted design: actual current-row binding, invalidation on writes/savepoints, Run/Branch scope, canonical validation, content hash, source/reachability, corruption, and bounded memory must all survive. Digest-only shortcuts relying on declared fingerprints or unverified physical rows are forbidden. Do not create a competing proof-layout/graph patch independently. An alternate local candidate could be selected only after new concrete evidence outside that overlap. Report architecture-level blocker rather than force low-value optimization.
+
+**Next action:** owner/Work integrate #1959 if appropriate; verify actual buuk and source tree. Establish the official A/A and coordinate scope before any production candidate. No separate production branch has been created; no source or tests changed, no merge. No further broad CI profiling launched after this result; existing evidence suffices to make a coordination decision. No cold speedup claimed. Original fixture archive was privately backed up as documented above.

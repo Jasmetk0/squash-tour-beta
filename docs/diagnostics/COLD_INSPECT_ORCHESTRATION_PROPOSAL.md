@@ -40,3 +40,39 @@ Test reattachment only after genuine canonical proof + exact actual fresh read; 
 ## Open decision
 
 This is a technical proposal, not a proven implementation. The full performance target likely needs additional coordinated architecture work; even eliminating all duplicated canonical proof computation alone may be insufficient. The technical lead should verify boundary with #1875 and review the exact proof lifetime/invalidation design. No production changes have been made.
+
+
+## Feasibility evidence — detached full layout handoff rejected
+
+Run [46682584997](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46682584997), exact A af3762c. Both jobs succeeded. Independently downloaded ZIPs match GitHub SHA-256 metadata, ZIP integrity checked; physical before/after equal, complete HTTP JSON hashes equal prior observations.
+
+| | W12 | W15 |
+| --- | ---: | ---: |
+| Artifact | 15507885800 | 15506371597 |
+| Prewarm actual verifications | 76 | 95 |
+| Prewarm observed CPU (s) | 10.0245 | 11.3557 |
+| Oldest-first actual verifications | 75 | 94 |
+| Oldest-first observed CPU (s) | 9.7550 | 10.5086 |
+| Same actual SHA / exact digest memo binding / exact refreshed identity | 75/75 each | 94/94 each |
+| Sum per-proof layout graph footprint for ancestors (MiB) | 605.179 | 943.195 |
+| Max individual proof including HEAD (MiB) | 16.272 | 20.489 |
+| All prewarm layouts incl HEAD, summed nodes | 4,693,520 | 7,276,436 |
+| Instrumented HTTP wall (s) | 154.104 | 184.421 |
+
+W12 ZIP SHA-256 8c4ebcdefaf9c4c6b94e43a05c804eaa185544369f94b86af15e76a5551eb9ef; W15 78b5b74c6681e9c48c0c0ae158ef6a33d03b02bddf6b3c358090789a7de6f977. Response digests respectively 728f0b81ebb49a853b57dccf85589453f2e2c3b83b3a54e982a9c8594dea64cc / 49f135f2a571e0fa5a0de802fe3a2c4cd6343c40376c64b4ba18e43a714afc71.
+
+Size census recursively deduplicates within one layout but sums across proofs; shared metadata across proofs may be counted multiple times, excludes tickets and text, not actual incremental RSS. These are conservative budget calculations, not a memory benchmark. Oldest-first repeated-proof CPU is instrumented and is not equal to saved wall time. No layout cache was implemented. A deterministic contiguous oldest prefix budget (preserves consecutive predecessor continuity) gives:
+
+| Budget | Eligible ancestor count W12 / W15 | Observed repeated verify CPU W12 / W15 (s) |
+| --- | ---: | ---: |
+| 32 MiB | 17 / 17 | 1.494 / 1.209 |
+| 64 MiB | 24 / 24 | 2.476 / 1.982 |
+| 128 MiB | 34 / 34 | 3.540 / 2.746 |
+| 256 MiB | 48 / 48 | 5.450 / 4.296 |
+| 512 MiB | 68 / 68 | 8.686 / 6.943 |
+
+Even a hindsight greedy selection with 128 MiB accounts for only 5.273 / 4.233s of observed repeat CPU, before discontinuity/fallback/retention/lookup costs; not an implementable policy justified by this data. Full retention could require substantial RAM and would still not close the ~27.6s W15 HTTP gap on the timing host. A compressed/shared layout representation would intersect #1875. Therefore reject full detached layout cache as the principal optimization; do not make a new layout/hash algorithm or weaken the exact-string canonical verifier. Exact snapshot binding was encouraging, but not a proof of safe ticket reattachment.
+
+## Alternative orchestration screen: one oldest-first validation pass (conditional)
+
+Investigate a different scheduling choice using only existing validators/scopes: after ordinary cold metadata discovery, recognize HEAD with existing routing gate, then run ordinary oldest-first complete revision validation with existing authenticated parent prefix/replay evidence and shared decode scope. Let the unchanged standard lineage walk validate HEAD and all requested records afterwards. This removes the separate speculative canonical prewarm and HEAD/boundary component replay as a package; the latter are pre-seeding work, not the mandatory revision gates. Horizon changes still go through existing exact-value and prefix authentication; never assume a prefix is compatible. Do NOT bypass current-row checks, content hashes, component/owner/dependency/origin/closure checks, source reachability or standard lineage validation. No writer sessions. Original fallback on errors. This is intentionally a diagnostic hypothesis, not a production patch: skipping HEAD pre-seeding can increase strict redecoding/replay, repeated hashing, or memory, and change error ordering if fallback is mishandled. It differs from #1875's sampled prewarm (which retains the HEAD-first architecture). Test against exact pinned A using fresh actual W12/W15 snapshots and independent processes; compare full response/physical history, bounded memory and elapsed/CPU. Stop if clearly regresses. Only if promising and independently reviewed should production implementation and full regression/ABBA follow. Keep all diagnostics outside the stacked PR's production diff. No speedup claim.

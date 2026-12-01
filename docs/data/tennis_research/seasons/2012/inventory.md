@@ -35,7 +35,7 @@
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2012-05-13 – 2012-05-20 | @@STATUS:rome@@ |
 | `lyon_old` | Nice | Nice | ATP 250 | 2012-05-20 – 2012-05-26 | @@STATUS:lyon_old@@ |
 | `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2012) | Halle | ATP 250 | 2012-06-11 – 2012-06-17 | @@STATUS:halle@@ |
-| `queens_club` | Queen’s Club Championships [alias] | — | ATP 250 | 2012-06-11 – 2012-06-17 | @@STATUS:queens_club@@ |
+| `queens_club` | [AEGON Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2012) | London | ATP 250 | 2012-06-11 – 2012-06-17 | @@STATUS:queens_club@@ |
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2012-06-17 – 2012-06-23 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2012-06-18 – 2012-06-23 | @@STATUS:eastbourne@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:bastad@@ |

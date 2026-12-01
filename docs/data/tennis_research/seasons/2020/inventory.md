@@ -28,7 +28,7 @@
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 500 | 2020-10-12 – 2020-10-18 | @@STATUS:st_petersburg@@ |
 | `brussels` | [European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#european-open-2020) | Antwerp | ATP 250 | 2020-10-19 – 2020-10-25 | @@STATUS:brussels@@ |
 | `cologne_2_2020` | [bett1HULKS Championship](REAL_TENNIS_TOURNAMENT_REGISTER.md#bett1hulks-championship-2020) | Cologne | ATP 250 | 2020-10-19 – 2020-10-25 | @@STATUS:cologne_2_2020@@ |
-| `almaty` | Nur-Sultan | Nur-Sultan | ATP 250 | 2020-10-26 – 2020-11-01 | @@STATUS:almaty@@ |
+| `almaty` | [Astana Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#astana-open-2020) | Nur-Sultan | ATP 250 | 2020-10-26 – 2020-11-01 | @@STATUS:almaty@@ |
 | `vienna` | Erste Bank Open [alias] | — | ATP 500 | 2020-10-26 – 2020-11-01 | @@STATUS:vienna@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2020-11-02 – 2020-11-08 | @@STATUS:paris_masters@@ |
 | `sofia` | Sofia Open [alias] | — | ATP 250 | 2020-11-08 – 2020-11-14 | @@STATUS:sofia@@ |

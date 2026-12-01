@@ -24,7 +24,7 @@
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2020-09-14 – 2020-09-21 | @@STATUS:rome@@ |
 | `hamburg` | [Hamburg European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#hamburg-european-open-2020) | Hamburg | ATP 500 | 2020-09-21 – 2020-09-27 | @@STATUS:hamburg@@ |
 | `cologne_1_2020` | [bett1HULKS Indoors](REAL_TENNIS_TOURNAMENT_REGISTER.md#bett1hulks-indoors-2020) | Cologne | ATP 250 | 2020-10-12 – 2020-10-18 | @@STATUS:cologne_1_2020@@ |
-| `sardinia_2020` | Forte Village Sardegna Open (2020) [alias] | — | ATP 250 | 2020-10-12 – 2020-10-18 | @@STATUS:sardinia_2020@@ |
+| `sardinia_2020` | [Forte Village Sardegna Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#forte-village-sardegna-open-2020) | Santa Margherita di Pula | ATP 250 | 2020-10-12 – 2020-10-18 | @@STATUS:sardinia_2020@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 500 | 2020-10-12 – 2020-10-18 | @@STATUS:st_petersburg@@ |
 | `brussels` | European Open [alias] | — | ATP 250 | 2020-10-19 – 2020-10-25 | @@STATUS:brussels@@ |
 | `cologne_2_2020` | Cologne 2 (bett1HULKS Championships 2020) [alias] | — | ATP 250 | 2020-10-19 – 2020-10-25 | @@STATUS:cologne_2_2020@@ |

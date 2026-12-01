@@ -17,7 +17,7 @@
 | `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2017) | Rotterdam | ATP 500 | 2017-02-13 – 2017-02-19 | @@STATUS:rotterdam@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2017-02-20 – 2017-02-26 | @@STATUS:delray_beach@@ |
 | `lyon` | Marseille | Marseille | ATP 250 | 2017-02-20 – 2017-02-26 | @@STATUS:lyon@@ |
-| `rio` | Rio Open [alias] | — | ATP 500 | 2017-02-20 – 2017-02-26 | @@STATUS:rio@@ |
+| `rio` | [Rio Open presented by Claro](REAL_TENNIS_TOURNAMENT_REGISTER.md#rio-open-presented-by-claro-2017) | Rio de Janeiro | ATP 500 | 2017-02-20 – 2017-02-26 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2017-02-27 – 2017-03-04 | @@STATUS:acapulco@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2017-02-27 – 2017-03-04 | @@STATUS:dubai@@ |
 | `sao_paulo` | Brasil Open São Paulo [alias] | — | ATP 250 | 2017-02-27 – 2017-03-06 | @@STATUS:sao_paulo@@ |

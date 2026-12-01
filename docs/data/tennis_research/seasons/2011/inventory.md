@@ -10,7 +10,7 @@
 | `auckland` | [Heineken Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#heineken-open-2011) | Auckland | ATP 250 | 2011-01-10 – 2011-01-15 | @@STATUS:auckland@@ |
 | `sydney_2019` | [Medibank International Sydney](REAL_TENNIS_TOURNAMENT_REGISTER.md#medibank-international-sydney-2011) | Sydney | ATP 250 | 2011-01-10 – 2011-01-15 | @@STATUS:sydney_2019@@ |
 | `cordoba` | Santiago | Santiago | ATP 250 | 2011-01-31 – 2011-02-06 | @@STATUS:cordoba@@ |
-| `johannesburg_2011` | SA Tennis Open Johannesburg (2010–2011) [alias] | — | ATP 250 | 2011-01-31 – 2011-02-06 | @@STATUS:johannesburg_2011@@ |
+| `johannesburg_2011` | [SA Tennis Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sa-tennis-open-2011) | Johannesburg | ATP 250 | 2011-01-31 – 2011-02-06 | @@STATUS:johannesburg_2011@@ |
 | `sofia` | Zagreb | Zagreb | ATP 250 | 2011-01-31 – 2011-02-06 | @@STATUS:sofia@@ |
 | `dallas` | Dallas Open [alias] | — | ATP 250 | 2011-02-07 – 2011-02-13 | @@STATUS:dallas@@ |
 | `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2011-02-07 – 2011-02-13 | @@STATUS:rotterdam@@ |

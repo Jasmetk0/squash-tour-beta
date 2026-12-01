@@ -53,7 +53,7 @@
 | `canadian_open` | [Rogers Cup Montréal](REAL_TENNIS_TOURNAMENT_REGISTER.md#rogers-cup-montréal-2017) | Montréal | Masters 1000 | 2017-08-07 – 2017-08-13 | @@STATUS:canadian_open@@ |
 | `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-open-2017) | Mason (Cincinnati) | Masters 1000 | 2017-08-13 – 2017-08-20 | @@STATUS:cincinnati@@ |
 | `winston_salem` | [Winston-Salem Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#winston-salem-open-2017) | Winston-Salem | ATP 250 | 2017-08-20 – 2017-08-26 | @@STATUS:winston_salem@@ |
-| `metz` | Moselle Open [alias] | — | ATP 250 | 2017-09-18 – 2017-09-24 | @@STATUS:metz@@ |
+| `metz` | [Moselle Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#moselle-open-2017) | Metz | ATP 250 | 2017-09-18 – 2017-09-24 | @@STATUS:metz@@ |
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | ATP 250 | 2017-09-18 – 2017-09-24 | @@STATUS:st_petersburg@@ |
 | `chengdu` | Chengdu Open [alias] | — | ATP 250 | 2017-09-25 – 2017-10-01 | @@STATUS:chengdu@@ |
 | `shenzhen_2018` | Shenzhen Open (2018) [alias] | — | ATP 250 | 2017-09-25 – 2017-10-01 | @@STATUS:shenzhen_2018@@ |

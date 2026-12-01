@@ -8,7 +8,7 @@
 | `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2012-01-02 – 2012-01-07 | @@STATUS:doha@@ |
 | `hong_kong` | Chennai | Chennai | ATP 250 | 2012-01-02 – 2012-01-08 | @@STATUS:hong_kong@@ |
 | `auckland` | [Heineken Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#heineken-open-2012) | Auckland | ATP 250 | 2012-01-09 – 2012-01-14 | @@STATUS:auckland@@ |
-| `sydney_2019` | Sydney International 2019 [alias] | — | ATP 250 | 2012-01-09 – 2012-01-14 | @@STATUS:sydney_2019@@ |
+| `sydney_2019` | [Apia International Sydney](REAL_TENNIS_TOURNAMENT_REGISTER.md#apia-international-sydney-2012) | Sydney | ATP 250 | 2012-01-09 – 2012-01-14 | @@STATUS:sydney_2019@@ |
 | `cordoba` | Viña del Mar | Viña del Mar | ATP 250 | 2012-01-30 – 2012-02-05 | @@STATUS:cordoba@@ |
 | `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2012-01-30 – 2012-02-05 | @@STATUS:montpellier@@ |
 | `sofia` | Zagreb | Zagreb | ATP 250 | 2012-01-30 – 2012-02-05 | @@STATUS:sofia@@ |

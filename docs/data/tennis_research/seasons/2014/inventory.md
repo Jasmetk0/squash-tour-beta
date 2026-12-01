@@ -12,7 +12,7 @@
 | `cordoba` | Viña del Mar | Viña del Mar | ATP 250 | 2014-02-03 – 2014-02-09 | @@STATUS:cordoba@@ |
 | `montpellier` | [Open Sud de France](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sud-de-france-2014) | Montpellier | ATP 250 | 2014-02-03 – 2014-02-09 | @@STATUS:montpellier@@ |
 | `sofia` | Zagreb | Zagreb | ATP 250 | 2014-02-03 – 2014-02-09 | @@STATUS:sofia@@ |
-| `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2014-02-10 – 2014-02-16 | @@STATUS:buenos_aires@@ |
+| `buenos_aires` | [Copa Claro](REAL_TENNIS_TOURNAMENT_REGISTER.md#copa-claro-2014) | Buenos Aires | ATP 250 | 2014-02-10 – 2014-02-16 | @@STATUS:buenos_aires@@ |
 | `dallas` | Memphis | Memphis | ATP 250 | 2014-02-10 – 2014-02-16 | @@STATUS:dallas@@ |
 | `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2014-02-10 – 2014-02-16 | @@STATUS:rotterdam@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2014-02-17 – 2014-02-23 | @@STATUS:delray_beach@@ |

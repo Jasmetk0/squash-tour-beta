@@ -13,7 +13,7 @@
 | `montpellier` | [Open Sud de France](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sud-de-france-2012) | Montpellier | ATP 250 | 2012-01-30 – 2012-02-05 | @@STATUS:montpellier@@ |
 | `sofia` | Zagreb | Zagreb | ATP 250 | 2012-01-30 – 2012-02-05 | @@STATUS:sofia@@ |
 | `dallas` | [SAP Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sap-open-2012) | San Jose | ATP 250 | 2012-02-13 – 2012-02-19 | @@STATUS:dallas@@ |
-| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2012-02-13 – 2012-02-19 | @@STATUS:rotterdam@@ |
+| `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2012) | Rotterdam | ATP 500 | 2012-02-13 – 2012-02-19 | @@STATUS:rotterdam@@ |
 | `sao_paulo` | São Paulo | São Paulo | ATP 250 | 2012-02-13 – 2012-02-19 | @@STATUS:sao_paulo@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2012-02-20 – 2012-02-26 | @@STATUS:buenos_aires@@ |
 | `lyon` | Marseille | Marseille | ATP 250 | 2012-02-20 – 2012-02-26 | @@STATUS:lyon@@ |

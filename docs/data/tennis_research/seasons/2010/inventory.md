@@ -11,7 +11,7 @@
 | `sydney_2019` | [Medibank International Sydney](REAL_TENNIS_TOURNAMENT_REGISTER.md#medibank-international-sydney-2010) | Sydney | ATP 250 | 2010-01-11 – 2010-01-16 | @@STATUS:sydney_2019@@ |
 | `cordoba` | [Movistar Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#movistar-open-2010) | Santiago (Chicureo, Colina) | ATP 250 | 2010-02-01 – 2010-02-07 | @@STATUS:cordoba@@ |
 | `johannesburg_2011` | [SA Tennis Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sa-tennis-open-2010) | Johannesburg | ATP 250 | 2010-02-01 – 2010-02-07 | @@STATUS:johannesburg_2011@@ |
-| `sofia` | Zagreb | Zagreb | ATP 250 | 2010-02-01 – 2010-02-07 | @@STATUS:sofia@@ |
+| `sofia` | [PBZ Zagreb Indoors](REAL_TENNIS_TOURNAMENT_REGISTER.md#pbz-zagreb-indoors-2010) | Zagreb | ATP 250 | 2010-02-01 – 2010-02-07 | @@STATUS:sofia@@ |
 | `dallas` | Dallas Open [alias] | — | ATP 250 | 2010-02-08 – 2010-02-14 | @@STATUS:dallas@@ |
 | `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2010-02-08 – 2010-02-14 | @@STATUS:rotterdam@@ |
 | `sao_paulo` | Costa do Sauípe | Costa do Sauípe | ATP 250 | 2010-02-08 – 2010-02-14 | @@STATUS:sao_paulo@@ |

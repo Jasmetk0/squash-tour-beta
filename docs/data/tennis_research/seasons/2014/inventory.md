@@ -14,7 +14,7 @@
 | `sofia` | Zagreb | Zagreb | ATP 250 | 2014-02-03 – 2014-02-09 | @@STATUS:sofia@@ |
 | `buenos_aires` | [Copa Claro](REAL_TENNIS_TOURNAMENT_REGISTER.md#copa-claro-2014) | Buenos Aires | ATP 250 | 2014-02-10 – 2014-02-16 | @@STATUS:buenos_aires@@ |
 | `dallas` | Memphis | Memphis | ATP 250 | 2014-02-10 – 2014-02-16 | @@STATUS:dallas@@ |
-| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2014-02-10 – 2014-02-16 | @@STATUS:rotterdam@@ |
+| `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2014) | Rotterdam | ATP 500 | 2014-02-10 – 2014-02-16 | @@STATUS:rotterdam@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2014-02-17 – 2014-02-23 | @@STATUS:delray_beach@@ |
 | `lyon` | Marseille | Marseille | ATP 250 | 2014-02-17 – 2014-02-23 | @@STATUS:lyon@@ |
 | `rio` | Rio de Janeiro | Rio de Janeiro | ATP 500 | 2014-02-17 – 2014-02-23 | @@STATUS:rio@@ |

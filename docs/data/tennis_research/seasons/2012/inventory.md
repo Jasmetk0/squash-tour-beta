@@ -36,7 +36,7 @@
 | `lyon_old` | Nice | Nice | ATP 250 | 2012-05-20 – 2012-05-26 | @@STATUS:lyon_old@@ |
 | `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2012) | Halle | ATP 250 | 2012-06-11 – 2012-06-17 | @@STATUS:halle@@ |
 | `queens_club` | [AEGON Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2012) | London | ATP 250 | 2012-06-11 – 2012-06-17 | @@STATUS:queens_club@@ |
-| `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2012-06-17 – 2012-06-23 | @@STATUS:s_hertogenbosch@@ |
+| `s_hertogenbosch` | [UNICEF Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#unicef-open-2012) | ’s-Hertogenbosch | ATP 250 | 2012-06-17 – 2012-06-23 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2012-06-18 – 2012-06-23 | @@STATUS:eastbourne@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:bastad@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:newport@@ |

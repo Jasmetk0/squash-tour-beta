@@ -39,7 +39,7 @@
 | `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2017) | Stuttgart | ATP 250 | 2017-06-12 – 2017-06-18 | @@STATUS:stuttgart@@ |
 | `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2017) | Halle (Westfalen) | ATP 500 | 2017-06-19 – 2017-06-25 | @@STATUS:halle@@ |
 | `queens_club` | [Aegon Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2017) | London | ATP 500 | 2017-06-19 – 2017-06-25 | @@STATUS:queens_club@@ |
-| `antalya_2019` | Antalya Open 2019 (grass) [alias] | — | ATP 250 | 2017-06-25 – 2017-07-01 | @@STATUS:antalya_2019@@ |
+| `antalya_2019` | [Antalya Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#antalya-open-2017) | Belek | ATP 250 | 2017-06-25 – 2017-07-01 | @@STATUS:antalya_2019@@ |
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2017-06-26 – 2017-07-01 | @@STATUS:eastbourne@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2017-07-17 – 2017-07-23 | @@STATUS:bastad@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2017-07-17 – 2017-07-23 | @@STATUS:newport@@ |

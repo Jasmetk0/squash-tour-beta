@@ -39,7 +39,7 @@
 | `eastbourne` | [Viking International Eastbourne](REAL_TENNIS_TOURNAMENT_REGISTER.md#viking-international-eastbourne-2021) | Eastbourne | ATP 250 | 2021-06-21 – 2021-06-26 | @@STATUS:eastbourne@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2021-07-12 – 2021-07-18 | @@STATUS:bastad@@ |
 | `hamburg` | [Hamburg European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#hamburg-european-open-2021) | Hamburg | ATP 500 | 2021-07-12 – 2021-07-18 | @@STATUS:hamburg@@ |
-| `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2021-07-12 – 2021-07-18 | @@STATUS:newport@@ |
+| `newport` | [Hall of Fame Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#hall-of-fame-open-2021) | Newport | ATP 250 | 2021-07-12 – 2021-07-18 | @@STATUS:newport@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2021-07-19 – 2021-07-25 | @@STATUS:gstaad@@ |
 | `los_cabos` | Los Cabos Open [alias] | — | ATP 250 | 2021-07-19 – 2021-07-24 | @@STATUS:los_cabos@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2021-07-19 – 2021-07-25 | @@STATUS:umag@@ |

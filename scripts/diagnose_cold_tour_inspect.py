@@ -573,6 +573,130 @@ def install_replay_observers():
                     "notes":"Candidate presence only selects diagnostics; mismatch is not a classified integrity failure. Prefix lengths describe supplied prefix, not necessarily accepted prefix. No original checks skipped."}
 
 
+def install_prewarm_handoff_observers():
+    """Observe feasibility of a detached proof handoff, never use one.
+
+    Each digest is independently computed over actual text only for diagnostics.
+    No layouts, proof objects, row models or text strings are retained by the
+    observer; size estimates count the complete layout graph of EACH proof,
+    overcounting shared allocations. Actual existing proof machinery runs.
+    """
+    from beta_engine.infrastructure.db import canonical_text as ct
+    from beta_engine.infrastructure.db import native_fork_runtime_state as rt
+    from beta_engine.infrastructure.db.exact_text_digest import DIGESTS
+    from sqlalchemy import inspect as orm_inspect
+
+    original_prove = ct.CanonicalTextProofs.prove
+    original_verify = ct.verify_canonical_text
+    prewarm = {}
+    later = []
+    counts = collections.defaultdict(collections.Counter)
+    proof_context = threading.local()
+
+    def locate_model(text):
+        frame = sys._getframe(1)
+        while frame is not None:
+            name = frame.f_code.co_name
+            if name in ("_prevalidate_cold_global_lineage", "_prevalidate_unproven_oldest_first"):
+                model = frame.f_locals.get("model")
+                if model is not None and orm_inspect(model).dict.get("payload_json") is text:
+                    return ("prewarm" if name == "_prevalidate_cold_global_lineage" else "oldest"), model
+            frame = frame.f_back
+        return "other", None
+
+    def digest_text(text):
+        start = time.thread_time_ns()
+        h = hashlib.sha256()
+        for i in range(0,len(text),1<<20):
+            h.update(text[i:i+(1<<20)].encode("utf-8"))
+        return h.hexdigest(), time.thread_time_ns()-start
+
+    def layout_size(root):
+        seen = set()
+        stack = [root]
+        total = nodes = 0
+        while stack:
+            obj = stack.pop()
+            if id(obj) in seen:
+                continue
+            seen.add(id(obj))
+            total += sys.getsizeof(obj)
+            if type(obj) is ct.Layout:
+                nodes += 1
+                stack.extend((obj.start,obj.end,obj.keys,obj.items,obj.same))
+            elif type(obj) is dict:
+                stack.extend(obj.keys())
+                stack.extend(obj.values())
+            elif type(obj) is list:
+                stack.extend(obj)
+        return total,nodes
+
+    @functools.wraps(original_verify)
+    def observed_verify(text, reference=None):
+        stage = getattr(proof_context,"stage","other")
+        start = time.thread_time_ns()
+        result = original_verify(text, reference)
+        cpu = time.thread_time_ns()-start
+        if active:
+            counts[stage].update(actual_verify_calls=1,actual_verify_cpu_ns=cpu)
+            proof_context.last_verify = cpu
+        return result
+
+    @functools.wraps(original_prove)
+    def observed_prove(self,text,*,scope):
+        if not active:
+            return original_prove(self,text,scope=scope)
+        stage,model = locate_model(text)
+        previous = getattr(proof_context,"stage","other")
+        previous_cpu = getattr(proof_context,"last_verify",None)
+        proof_context.stage = stage
+        proof_context.last_verify = None
+        start = time.thread_time_ns()
+        try:
+            proof = original_prove(self,text,scope=scope)
+            cpu = time.thread_time_ns()-start
+            verify_cpu = proof_context.last_verify
+        finally:
+            proof_context.stage = previous
+            proof_context.last_verify = previous_cpu
+        counts[stage].update(prove_calls=1,prove_cpu_ns=cpu)
+        if proof is None or model is None or type(text) is not str:
+            return proof
+        key = (model.run_id,model.revision_id)
+        if stage == "prewarm" and key not in prewarm:
+            start = time.thread_time_ns()
+            size,nodes = layout_size(proof.layout)
+            census_cpu = time.thread_time_ns()-start
+            digest,extra_cpu = digest_text(text)
+            reference = proof.reference() if proof.reference is not None else None
+            # Metadata only; ids are for observation, never used to bind proof.
+            prewarm[key] = {"run_id":key[0],"revision_id":key[1],
+                            "chars":len(text),"sha256":digest,"layout_bytes_upper":size,
+                            "layout_nodes":nodes,"proof_id":id(proof),
+                            "reference_id":id(reference) if reference is not None else None,
+                            "verify_cpu_ns":verify_cpu,"census_cpu_ns":census_cpu,
+                            "diagnostic_sha_cpu_ns":extra_cpu}
+        if stage == "oldest" and key in prewarm and verify_cpu is not None:
+            digest,extra_cpu = digest_text(text)
+            state = orm_inspect(model)
+            memo = rt._proofs.get()
+            entry = memo.get(("native_dependency_physical_rows",state.session)) if memo is not None else None
+            cache = entry[1] if entry is not None else {}
+            bound = cache.get(DIGESTS,{}).get((*key,"payload_json"))
+            refreshed = cache.get("refreshed_texts",{}).get(key)
+            later.append({"run_id":key[0],"revision_id":key[1],"chars":len(text),
+                          "same_actual_digest":digest==prewarm[key]["sha256"],
+                          "exact_digest_memo_binding":bound is not None and bound[0] is text and bound[1].hex()==digest,
+                          "exact_refresh_identity":refreshed is text,
+                          "verify_cpu_ns":verify_cpu,"diagnostic_sha_cpu_ns":extra_cpu})
+        return proof
+
+    ct.verify_canonical_text = observed_verify
+    ct.CanonicalTextProofs.prove = observed_prove
+    return lambda: {"stages":dict(counts),"prewarm":list(prewarm.values()),"oldest_reproved":later,
+                    "notes":"Layout footprint sums per-proof reachable Python allocations, deliberately double-counts cross-proof shared metadata; excludes ticket overhead and text. Diagnostic SHA/census overhead separate. Exact digest equality alone never grants integrity or reuse. No proof/text retained by observer, no production gate bypass."}
+
+
 def read_memory():
     m = harness.memory_kib()
     return {key: round(m.get(key, 0) / 1024, 3) for key in ("VmRSS", "VmHWM")}
@@ -583,7 +707,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--sha256", required=True)
-    parser.add_argument("--mode", choices=("timing", "phases", "profile", "alloc", "fingerprints", "identities", "replay"), required=True)
+    parser.add_argument("--mode", choices=("timing", "phases", "profile", "alloc", "fingerprints", "identities", "replay", "prewarm"), required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.root = args.root.resolve()
@@ -606,6 +730,10 @@ def main():
     if args.mode == "replay":
         from tests.api.test_saved_revision_history_api import ApiServer
         replay = install_replay_observers()
+    prewarm = None
+    if args.mode == "prewarm":
+        from tests.api.test_saved_revision_history_api import ApiServer
+        prewarm = install_prewarm_handoff_observers()
     hargs = SimpleNamespace(sha256=args.sha256, scenario="states", mode=args.mode if args.mode in ("profile", "alloc") else "timing", root=args.root)
     server, client, log = harness.serve(database, hargs, stage="cold-diagnostic")
     samples = []
@@ -627,7 +755,7 @@ def main():
             before = read_memory()
             gc_before = gc.get_stats()
             allocated_before = getattr(sys, "getallocatedblocks", lambda: None)()
-            active = args.mode in ("phases", "fingerprints", "identities", "replay")
+            active = args.mode in ("phases", "fingerprints", "identities", "replay", "prewarm")
             request_start = time.monotonic_ns()
             try:
                 view = harness.Tour(client, "run", "branch").inspect("first-after-restart")
@@ -665,6 +793,8 @@ def main():
         args.out.with_name("identities.json").write_text(json.dumps(identities(), indent=2))
     if replay is not None:
         args.out.with_name("replay.json").write_text(json.dumps(replay(), indent=2))
+    if prewarm is not None:
+        args.out.with_name("prewarm.json").write_text(json.dumps(prewarm(), indent=2))
     args.out.write_text(json.dumps(result, indent=2))
     print("COLD_RESULT", json.dumps({k:v for k,v in result.items() if k not in ("rss_samples","phases","repeated_large_raw_checkpoint_inputs")}), flush=True)
     if args.mode == "profile":

@@ -113,12 +113,18 @@ def test_compact_origin_requires_exact_current_bytes_and_scope(tmp_path, monkeyp
         calendar_tour.retain_origin_projection_values(repo, p)
 
         # The same bytes must not cross Run/Branch/Edition scope.
-        for column, value in (("run", "other-run"), ("branch", "other-branch"), ("revision", "r2")):
-            db.execute(f"UPDATE origins SET {column}=?", (value,))
+        for statement, value in (
+            ("UPDATE origins SET run=?", "other-run"),
+            ("UPDATE origins SET branch=?", "other-branch"),
+            ("UPDATE origins SET revision=?", "r2"),
+        ):
+            before = len(calls)
+            db.execute(statement, (value,))
             db.commit()
             p = _borrow(repo)
             calendar_tour._played_origin_authority(_row(db), p["_global_origin_inputs"], "played-a")
-            assert len(calls) >= 4
+            assert len(calls) == before + 1
+            calendar_tour.retain_origin_projection_values(repo, p)
         p = _borrow(repo)
         before = len(calls)
         _, missing = calendar_tour._played_origin_authority(

@@ -33,7 +33,7 @@
 | `munich` | [BMW Open by FWU](REAL_TENNIS_TOURNAMENT_REGISTER.md#bmw-open-by-fwu-2017) | Munich | ATP 250 | 2017-05-01 – 2017-05-07 | @@STATUS:munich@@ |
 | `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2017-05-07 – 2017-05-14 | @@STATUS:madrid@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2017-05-14 – 2017-05-21 | @@STATUS:rome@@ |
-| `geneva` | Geneva Open [alias] | — | ATP 250 | 2017-05-21 – 2017-05-27 | @@STATUS:geneva@@ |
+| `geneva` | [Banque Eric Sturdza Geneva Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#banque-eric-sturdza-geneva-open-2017) | Geneva | ATP 250 | 2017-05-21 – 2017-05-27 | @@STATUS:geneva@@ |
 | `lyon_old` | Lyon | Lyon | ATP 250 | 2017-05-21 – 2017-05-27 | @@STATUS:lyon_old@@ |
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2017-06-12 – 2017-06-18 | @@STATUS:s_hertogenbosch@@ |
 | `stuttgart` | BOSS OPEN [alias] | — | ATP 250 | 2017-06-12 – 2017-06-18 | @@STATUS:stuttgart@@ |

@@ -111,5 +111,9 @@ def test_changed_draft_compact_origins_equal_uncached_and_reject_physical_corrup
             assert db.execute(
                 "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='saved_revision_nodes_no_update'"
             ).fetchone() == (trigger,)
-        status, _ = _request("GET", tour_url(restarted))
-        assert status >= 400
+        status, body = _request("GET", tour_url(restarted))
+        assert status == 409, (status, body)
+        assert body["detail"] == {
+            "code": "calendar_tour_conflict",
+            "message": f"v2 node {root[:12]} does not match its digest",
+        }

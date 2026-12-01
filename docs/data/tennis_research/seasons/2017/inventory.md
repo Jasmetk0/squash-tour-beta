@@ -22,7 +22,7 @@
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2017-02-27 – 2017-03-04 | @@STATUS:dubai@@ |
 | `sao_paulo` | [Brasil Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#brasil-open-2017) | São Paulo | ATP 250 | 2017-02-27 – 2017-03-05 | @@STATUS:sao_paulo@@ |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2017-03-09 – 2017-03-19 | @@STATUS:indian_wells@@ |
-| `miami` | Miami Open [alias] | — | Masters 1000 | 2017-03-22 – 2017-04-02 | @@STATUS:miami@@ |
+| `miami` | [Miami Open presented by ITAU](REAL_TENNIS_TOURNAMENT_REGISTER.md#miami-open-presented-by-itau-2017) | Key Biscayne | Masters 1000 | 2017-03-22 – 2017-04-02 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2017-04-10 – 2017-04-16 | @@STATUS:houston@@ |
 | `marrakech` | Grand Prix Hassan II [alias] | — | ATP 250 | 2017-04-10 – 2017-04-16 | @@STATUS:marrakech@@ |
 | `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2017-04-16 – 2017-04-23 | @@STATUS:monte_carlo@@ |

@@ -1,0 +1,62 @@
+name: Cold Tour Inspect W09 bounded-parent screen
+on:
+  push:
+    branches:
+      - diag/tour-origin-full-week-20261201
+    paths:
+      - '.github/workflows/tour-cold-order-bounded-parent-20261201.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  profile:
+    name: ${{ matrix.case }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        case: ['09']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: af3762cbaded50fc8b3422394d4f7a639365ecfa
+          path: engine-a
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: af3762cbaded50fc8b3422394d4f7a639365ecfa
+          path: engine-b
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c1513a52ab725c67764ca693c4e262efd7612253
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: cf41c6d14aecb38f341be66a4ee62470e4ce2221
+          path: diag
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Run cold diagnostic
+        shell: bash
+        timeout-minutes: 49
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COLD_ORDER_SCREEN_VARIANT: bounded-parent
+          CASE: ${{ matrix.case }}
+        run: |
+          bash -n diag/scripts/run_cold_order_screen.sh
+          bash diag/scripts/run_cold_order_screen.sh "$CASE"
+      - name: Preserve diagnostic reports only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cold-order-w${{ matrix.case }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/cold-order-evidence
+          if-no-files-found: warn
+          retention-days: 14

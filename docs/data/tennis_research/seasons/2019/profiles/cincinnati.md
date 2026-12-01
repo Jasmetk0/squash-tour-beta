@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"western-southern-open-2019","coverage":"| 2019 | [Western & Southern Open](#western-southern-open-2019) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓ | HOTOVO (nominální rozsah) |","summary":null} -->
+<!-- tennis-profile {"anchor":"western--southern-open-2019","coverage":"| 2019 | [Western & Southern Open](#western--southern-open-2019) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓ | HOTOVO (nominální rozsah) |","summary":null} -->
 ## Western & Southern Open 2019
 
 **Stav: HOTOVO (nominální rozsah)** — 2026-12-01; mužská dvouhra. Plánovaný nedělní Main start doložen pořadatelem a ATP media notes, v rozporu s pondělním datem v hlavičkách losů. Nominální Main56/Q28, sedm řádných kvalifikantů.

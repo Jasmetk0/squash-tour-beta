@@ -50,8 +50,8 @@
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2019-07-29 – 2019-08-03 | @@STATUS:kitzbuhel@@ |
 | `los_cabos` | [Abierto Mexicano de Tenis Mifel presentado por Cinemex](REAL_TENNIS_TOURNAMENT_REGISTER.md#abierto-mexicano-de-tenis-mifel-presentado-por-cinemex-2019) | — | ATP 250 | 2019-07-29 – 2019-08-03 | @@STATUS:los_cabos@@ |
 | `canadian_open` | [Coupe Rogers](REAL_TENNIS_TOURNAMENT_REGISTER.md#coupe-rogers-2019) | Montréal | Masters 1000 | 2019-08-05 – 2019-08-11 | @@STATUS:canadian_open@@ |
-| `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western-southern-open-2019) | Mason (Cincinnati) | Masters 1000 | 2019-08-11 – 2019-08-18 | @@STATUS:cincinnati@@ |
-| `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2019-08-18 – 2019-08-24 | @@STATUS:winston_salem@@ |
+| `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-open-2019) | Mason (Cincinnati) | Masters 1000 | 2019-08-11 – 2019-08-18 | @@STATUS:cincinnati@@ |
+| `winston_salem` | [Winston-Salem Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#winston-salem-open-2019) | Winston-Salem | ATP 250 | 2019-08-18 – 2019-08-24 | @@STATUS:winston_salem@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2019-09-15 – 2019-09-22 | @@STATUS:metz@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2019-09-15 – 2019-09-22 | @@STATUS:st_petersburg@@ |
 | `chengdu` | Chengdu Open [alias] | — | ATP 250 | 2019-09-23 – 2019-09-29 | @@STATUS:chengdu@@ |

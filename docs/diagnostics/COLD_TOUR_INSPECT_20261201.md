@@ -83,3 +83,32 @@ Verified artifacts:
 ## Focused follow-up (no production patch)
 
 Run [46660067177](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46660067177), workflow commit 52fc4d6bd77cc1f24fe4a6737922abeccc0a7e37, diagnostic pin 0300155d36a075285e8cc1256f1a96341b5e11bc, same af3762c engine. Two parallel W12/W15 fingerprint observation jobs started. New observer groups actual UTF-8 encoded output >=1 MiB by caller and SHA-256; measures count, total bytes, original encoding CPU, additional diagnostic hash overhead; counts actual canonical_hash results by caller/digest; observes existing checkpoint prefix root/chain hits and shared event prefix length before original function. All observers call original code unchanged, do not memoize production results, and keep only digests/counters. This specifically tests whether private replay fingerprint work repeats identical serialization (including identical events represented by distinct model instances) rather than assuming it. Compare exact response hash and physical history, report repeated bytes and CPU lower bounds (large output only); if candidate overlaps an active PR, coordinate. No source change, no speedup claimed. After #1959 merge, create isolated production branch from actual buuk, pin A and perform same-host A/A; do not use pre-merge profiling timing as acceptance baseline.
+
+
+## Actual-byte fingerprint attribution completed
+
+Run 46660067177: both W12/W15 jobs success. Downloaded artifact ZIP hashes match GitHub metadata: W12 15493513618 SHA-256 4ba356c9d48fbc5f67e498426f2dbbb9fb3ee5a0e57e14fbeaef1b2d7de37ec1, W15 15494895711 SHA-256 ce4b6a82736eedb15d349e04ceef78cc35dfccdf5d7e58dc97ce892e892da3be. Both physical before/after reports equal; exact complete HTTP JSON hashes equal earlier phase profiles at respective depths. Observed HTTP walls 103.247s / 148.393s (instrumented, not timing acceptance). Prefix counters below restricted to actual GlobalCompetitionCheckpoint invocations of incremental function, not calls for other model types.
+
+| Observation | W12 | W15 |
+| --- | ---: | ---: |
+| checkpoint prefix function calls | 45 | 71 |
+| root identity hits | 42 | 68 |
+| chain identity hits | 40 | 66 |
+| total event positions visited | 666 | 1239 |
+| shared event positions | 565 | 1094 |
+| event positions newly encoded | 101 | 145 |
+| auxiliary requested | 43 | 69 |
+| local encode JSON >=1MiB calls / unique actual digests | 116 / 40 | 160 / 49 |
+| local encode bytes total / repeated (decimal GB) | 0.513 / 0.343 | 0.717 / 0.505 |
+| local encode CPU total / estimated repeat CPU | 5.385 / 3.599s | 7.751 / 5.459s |
+| slot snapshot canonical hash calls / unique digests | 132 / 22 | 168 / 28 |
+| slot snapshot canonical hash CPU / estimated repeat CPU | 2.886 / 2.405s | 3.792 / 3.160s |
+| slot snapshot >=1MiB JSON bytes total / repeated (decimal GB) | 0.246 / 0.205 | 0.313 / 0.261 |
+
+Repeated bytes per digest = total bytes minus one occurrence; repeat CPU estimate = sum(group CPU*(1-1/group calls)), not an observed optimization. Large JSON threshold and caller grouping limit scope. Local encode includes roots and auxiliary encodings, not only events. The slot snapshot JSON CPU is inside its canonical hash CPU, not additive. Actual-byte equality does NOT establish safe identity reuse; many equal values may originate from different decoded instances. Existing checkpoint prefix memo already shares 565/666 and 1094/1239 event positions. One full live checkpoint canonical JSON serialization remains required to match the actual live value. Do not remove it or rely on row declarations. Repeated hashes of initial world also observed but smaller (~0.6s) and not a candidate yet.
+
+## One additional narrow identity-only screen
+
+#1959 still not merged (Ready for review, buuk 4394afc6). No production branch/patch yet. Source inspection: GlobalSlot.snapshot_fingerprint uses slot object identity in the private scope, but accept_slot makes a model_copy updating accepted/walkovers, sometimes schema version; frozen snapshot projection depends only on effective v4-vs-legacy schema, Run/Branch, week, number, source fingerprints, players, authorities. Different slots can share those exact contributing private objects even if accepted evidence changes. Existing replay_scope.identity_values supports composite identity values with explicit immutable scalar key. Potential candidate would stay entirely in private replay scope; full hash outside, no physical proof change. Need prove actual useful identity hits before deciding, and test v4, changed owner, week, participants/authority, same slot with accepted progress, mutation outside scope and corruption. Alternative event serialization reuse is only plausible for exact same live object within scope, and must be bounded by retained bytes; do not cache equal digests alone or widen mutable ownership. Existing result_match_json does related reuse for exact match objects. Do not combine independent candidates.
+
+Run [46661303023](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46661303023) launched one W15 identity-only shadow observer, workflow 346541fc2f585b99166af8a55ec997e9399ee4dd, diagnostic pin ce4ea0fe7008db3d714eab912c7afc63e514096f. It calls every original operation, tracks scoped vs outside-scope snapshot calculations, existing identity hits, exact tuple/member identity potential hits and actual digest disagreement, weak refs without extending lifetime, bounded hypothetical event encoded-byte LRUs 16/32/64 MiB with same live event object and actual encoded SHA match. Reports measured serialization CPU on potential hits, excluding model_dump; does not return cached results or modify engine source. Counter estimates only, not A/B. Compare full response and physical history, then decide if identity screen supports a small candidate. Official A/A and production branch await actual #1959 integration as instructed. No need for more broad profiling without concrete hypothesis.

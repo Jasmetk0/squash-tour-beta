@@ -36,7 +36,7 @@
 | `lyon_old` | Nice | Nice | ATP 250 | 2014-05-18 – 2014-05-24 | @@STATUS:lyon_old@@ |
 | `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2014) | Halle (Westfalen) | ATP 250 | 2014-06-09 – 2014-06-15 | @@STATUS:halle@@ |
 | `queens_club` | [Aegon Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2014) | London | ATP 250 | 2014-06-09 – 2014-06-15 | @@STATUS:queens_club@@ |
-| `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2014-06-15 – 2014-06-21 | @@STATUS:s_hertogenbosch@@ |
+| `s_hertogenbosch` | [Topshelf Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#topshelf-open-2014) | Rosmalen, ’s-Hertogenbosch | ATP 250 | 2014-06-15 – 2014-06-21 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2014-06-16 – 2014-06-21 | @@STATUS:eastbourne@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2014-07-07 – 2014-07-13 | @@STATUS:bastad@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2014-07-07 – 2014-07-13 | @@STATUS:newport@@ |

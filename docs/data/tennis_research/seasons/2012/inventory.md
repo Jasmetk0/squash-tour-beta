@@ -22,7 +22,7 @@
 | `delray_beach` | [Delray Beach International Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#delray-beach-international-tennis-championships-2012) | Delray Beach | ATP 250 | 2012-02-27 – 2012-03-04 | @@STATUS:delray_beach@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2012-02-27 – 2012-03-03 | @@STATUS:dubai@@ |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2012-03-08 – 2012-03-18 | @@STATUS:indian_wells@@ |
-| `miami` | Miami Open [alias] | — | Masters 1000 | 2012-03-21 – 2012-04-01 | @@STATUS:miami@@ |
+| `miami` | [Sony Ericsson Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sony-ericsson-open-2012) | Miami | Masters 1000 | 2012-03-21 – 2012-04-01 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2012-04-09 – 2012-04-15 | @@STATUS:houston@@ |
 | `marrakech` | Casablanca | Casablanca | ATP 250 | 2012-04-09 – 2012-04-15 | @@STATUS:marrakech@@ |
 | `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2012-04-15 – 2012-04-22 | @@STATUS:monte_carlo@@ |

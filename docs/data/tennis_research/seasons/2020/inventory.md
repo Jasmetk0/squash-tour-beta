@@ -9,7 +9,7 @@
 | `auckland` | ASB Classic [alias] | — | ATP 250 | 2020-01-13 – 2020-01-18 | @@STATUS:auckland@@ |
 | `cordoba` | Córdoba Open [alias] | — | ATP 250 | 2020-02-03 – 2020-02-09 | @@STATUS:cordoba@@ |
 | `hong_kong` | Pune | Pune | ATP 250 | 2020-02-03 – 2020-02-09 | @@STATUS:hong_kong@@ |
-| `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2020-02-03 – 2020-02-09 | @@STATUS:montpellier@@ |
+| `montpellier` | [Open Sud de France](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sud-de-france-2020) | Montpellier | ATP 250 | 2020-02-03 – 2020-02-09 | @@STATUS:montpellier@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2020-02-10 – 2020-02-16 | @@STATUS:buenos_aires@@ |
 | `dallas` | New York | New York | ATP 250 | 2020-02-10 – 2020-02-16 | @@STATUS:dallas@@ |
 | `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2020-02-10 – 2020-02-16 | @@STATUS:rotterdam@@ |

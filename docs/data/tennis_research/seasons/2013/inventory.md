@@ -30,7 +30,7 @@
 | `belgrade_clay_2021` | [BRD Năstase Țiriac Trophy](REAL_TENNIS_TOURNAMENT_REGISTER.md#brd-năstase-țiriac-trophy-2013) | Bucharest | ATP 250 | 2013-04-22 – 2013-04-28 | @@STATUS:belgrade_clay_2021@@ |
 | `estoril` | [Portugal Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#portugal-open-2013) | Oeiras | ATP 250 | 2013-04-29 – 2013-05-05 | @@STATUS:estoril@@ |
 | `munich` | [BMW Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bmw-open-2013) | Munich | ATP 250 | 2013-04-29 – 2013-05-05 | @@STATUS:munich@@ |
-| `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2013-05-05 – 2013-05-12 | @@STATUS:madrid@@ |
+| `madrid` | [Mutua Madrid Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#mutua-madrid-open-2013) | Madrid | Masters 1000 | 2013-05-05 – 2013-05-12 | @@STATUS:madrid@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2013-05-12 – 2013-05-19 | @@STATUS:rome@@ |
 | `geneva` | Düsseldorf | Düsseldorf | ATP 250 | 2013-05-19 – 2013-05-25 | @@STATUS:geneva@@ |
 | `lyon_old` | Nice | Nice | ATP 250 | 2013-05-19 – 2013-05-25 | @@STATUS:lyon_old@@ |

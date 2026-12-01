@@ -10,7 +10,7 @@
 | `auckland` | [Heineken Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#heineken-open-2014) | Auckland | ATP 250 | 2014-01-06 – 2014-01-11 | @@STATUS:auckland@@ |
 | `sydney_2019` | [Apia International Sydney](REAL_TENNIS_TOURNAMENT_REGISTER.md#apia-international-sydney-2014) | Sydney | ATP 250 | 2014-01-06 – 2014-01-11 | @@STATUS:sydney_2019@@ |
 | `cordoba` | Viña del Mar | Viña del Mar | ATP 250 | 2014-02-03 – 2014-02-09 | @@STATUS:cordoba@@ |
-| `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2014-02-03 – 2014-02-09 | @@STATUS:montpellier@@ |
+| `montpellier` | [Open Sud de France](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sud-de-france-2014) | Montpellier | ATP 250 | 2014-02-03 – 2014-02-09 | @@STATUS:montpellier@@ |
 | `sofia` | Zagreb | Zagreb | ATP 250 | 2014-02-03 – 2014-02-09 | @@STATUS:sofia@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2014-02-10 – 2014-02-16 | @@STATUS:buenos_aires@@ |
 | `dallas` | Memphis | Memphis | ATP 250 | 2014-02-10 – 2014-02-16 | @@STATUS:dallas@@ |

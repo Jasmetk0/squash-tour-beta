@@ -34,7 +34,7 @@
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2014-05-11 – 2014-05-18 | @@STATUS:rome@@ |
 | `geneva` | Düsseldorf | Düsseldorf | ATP 250 | 2014-05-18 – 2014-05-24 | @@STATUS:geneva@@ |
 | `lyon_old` | Nice | Nice | ATP 250 | 2014-05-18 – 2014-05-24 | @@STATUS:lyon_old@@ |
-| `halle` | Terra Wortmann Open [alias] | — | ATP 250 | 2014-06-09 – 2014-06-15 | @@STATUS:halle@@ |
+| `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2014) | Halle (Westfalen) | ATP 250 | 2014-06-09 – 2014-06-15 | @@STATUS:halle@@ |
 | `queens_club` | Queen’s Club Championships [alias] | — | ATP 250 | 2014-06-09 – 2014-06-15 | @@STATUS:queens_club@@ |
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2014-06-15 – 2014-06-21 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2014-06-16 – 2014-06-21 | @@STATUS:eastbourne@@ |

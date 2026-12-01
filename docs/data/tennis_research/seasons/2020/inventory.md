@@ -27,7 +27,7 @@
 | `sardinia_2020` | [Forte Village Sardegna Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#forte-village-sardegna-open-2020) | Santa Margherita di Pula | ATP 250 | 2020-10-12 – 2020-10-18 | @@STATUS:sardinia_2020@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 500 | 2020-10-12 – 2020-10-18 | @@STATUS:st_petersburg@@ |
 | `brussels` | [European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#european-open-2020) | Antwerp | ATP 250 | 2020-10-19 – 2020-10-25 | @@STATUS:brussels@@ |
-| `cologne_2_2020` | Cologne 2 (bett1HULKS Championships 2020) [alias] | — | ATP 250 | 2020-10-19 – 2020-10-25 | @@STATUS:cologne_2_2020@@ |
+| `cologne_2_2020` | [bett1HULKS Championship](REAL_TENNIS_TOURNAMENT_REGISTER.md#bett1hulks-championship-2020) | Cologne | ATP 250 | 2020-10-19 – 2020-10-25 | @@STATUS:cologne_2_2020@@ |
 | `almaty` | Nur-Sultan | Nur-Sultan | ATP 250 | 2020-10-26 – 2020-11-01 | @@STATUS:almaty@@ |
 | `vienna` | Erste Bank Open [alias] | — | ATP 500 | 2020-10-26 – 2020-11-01 | @@STATUS:vienna@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2020-11-02 – 2020-11-08 | @@STATUS:paris_masters@@ |

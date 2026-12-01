@@ -28,7 +28,7 @@
 
 ### Vstupy a struktura (E, D)
 - Main: 128 hráčů, 128 pozic, 32 seedů, sedm kol, bez BYE. Nominální 104 DA (včetně případného PR) + 16 Q + 8 WC přímo doloženo USTA 9.8. Dvě náhrady LL (Lacko a Mayer) uvedeny v sekundárním losu; nejde o další řádné Q. USTA 15.8. oznámila WC včetně recipročních dohod s Francií a Austrálií. Přesný finální rozpis všech vstupních typů a originální neměnný Main los nezískány; ITF archiv a sekundární pavouk potvrzují kapacitu. [US17-1/10/11]
-- Q: 128 hráčů, 32 seedů, 16 sekcí po osmi, tři kola, 16 postupů, bez nominálních BYE. USTA výslovně potvrzuje Q128; nominální 119 DA + 9 WC je pracovní odvození z oznámených Q WC a kapacity, nikoli samostatně ověřený úplný předpis. Finální členění PR/Alt a původní Q los nezískány; sekundární los potvrzuje 16 sekcí a postupy. [US17-4/10/12]
+- Q: 128 hráčů, 32 seedů, 16 sekcí po osmi, tři kola, 16 postupů, bez nominálních BYE. USTA výslovně potvrzuje Q128; nominální 119 DA + 9 WC potvrzuje retrospektivní Independent Review 2018, odst. 355.1 a pozn. 263; nejde o úplný dobový předpis. Finální členění PR/Alt a původní Q los nezískány; sekundární los potvrzuje 16 sekcí a postupy. [US17-4/10/12]
 - Oficiální USTA uvádí Main ranking datum 17.7.2017. Dobový LiveTennis přepis uvádí Main entry-list datum 17.7. (cutoff 99) a Q 31.7. (cutoff 238). Jde o data listin/rankingu, ne automaticky přesné uzávěrky. Retrospektivní ATP fact sheet 2018 potvrzuje Q cutoff 238, po odhláškách 249, ale jeho pravidla a deadline 2018 nepřenášíme. Úplný dobový GS předpis 2017 nebyl získán; přesné hodiny uzávěrek a losování nejsou doloženy. E otevřeno. [US17-1/13/14]
 
 ### Dobová pravidla (R)
@@ -49,11 +49,11 @@
 | R64 | 45 | 86000 |
 | R128 | 10 (WC 0) | 50000 |
 | Q postup | 25 | 0 (následuje Main odměna) |
-| Q3 prohra | 16 | 16350 |
-| Q2 prohra | 8 | 10900 |
-| Q1 prohra | 0 | 5606 |
+| Q3 prohra | 16 | ? |
+| Q2 prohra | 8 | ? |
+| Q1 prohra | 0 | 8000 (retrospektivní kontrola, primární rozpis 2017 nezískán) |
 
-Main peněžní sazby přímo USTA oznámení 18.7. a dobový ATP Tournament Preview str. 2 (strukturovaný text, screenshot 403); Main body shodné s ATP preview. Q sazby doloženy sekundárními přehledy Wikipedia a SalarySport, primární USTA uvádí souhrn více než 2,9 milionu USD za obě Q soutěže. Kontrolní výpočet 2 × (64 × 5606 + 32 × 10900 + 16 × 16350) = 1931968 USD, tj. **nesouhlasí** s oficiálním souhrnem; individuální Q sazby vyžadují další primární ověření, nelze zaručit jejich správnost. Celkový turnaj všech soutěží a kompenzací 50,4 milionu USD dle USTA. Nekumulativní odměny. [US17-17–20]
+Main peněžní sazby přímo USTA oznámení 18.7. a dobový ATP Tournament Preview str. 2 (strukturovaný text, screenshot 403); Main body shodné s ATP preview. Sekundární přehledy Wikipedia a SalarySport chybně uvádějí Q sazby 5606/10900/16350 USD, které jsou přesně shodné s originální USTA tabulkou **2016** (vizuálně ověřená PDF str. 2). Jejich nominální součet za obě Q soutěže činí 1938368 USD, proti oficiálnímu souhrnu 2017 přes 2,9 milionu USD. Z tabulky 2017 jsou proto vyloučeny. Independent Review of Integrity in Tennis (2018), kap. 4 odst. 70.2, uvádí 8000 USD za Q1 prohru US Open v kontextu sezony 2017; jde o retrospektivní kontrolu, nikoli primární rozpis 2017. Q2 a Q3 zatím neověřeny. Celkový turnaj všech soutěží a kompenzací 50,4 milionu USD dle USTA. Nekumulativní odměny. [US17-17–20]
 
 ### Zdroje (Z)
 - US17-1: [USTA, Main field 9.8.2017](https://www.usopen.org/en_US/news/articles/2017-08-09/federer_nadal_lead_stacked_2017_us_open_mens_field.html), indexovaný text: Main/Q termíny, WC, ranking date.
@@ -77,5 +77,8 @@ Main peněžní sazby přímo USTA oznámení 18.7. a dobový ATP Tournament Pre
 - US17-19: [ATP Tournament Preview 2017](https://www.atptour.com/-/media/5bcf2e3eefa84ca3b8a51ca64db2b76a.pdf#page=2), strukturovaný text str. 2, screenshot 403.
 - US17-20: [Wikipedia souhrn](https://en.wikipedia.org/wiki/2017_US_Open_(tennis)), [SalarySport](https://salarysport.com/tennis/us-open/2017/prize-money/), sekundární Q sazby s nevyřešeným rozporem.
 
-Omezení: nezískány originální losy, úplný Q plán, přesné uzávěrky, neměnné entry listy, úplný GS Rulebook 2017 a primární jednotlivé Q odměny. Q sazby v sekundárních zdrojích jsou v rozporu s oficiální celkovou Q dotací a nejsou definitivní. PDF bajty/SHA-256 nezískány. H/E/R/P otevřeny. Bez převodu do runtime.
+- US17-21: [USTA fact sheet 2016](https://s3.amazonaws.com/ustaassets/assets/1/15/us_open_fact_sheet_2016_wta_7.142.pdf#page=2), PDF str. 2 vizuálně ověřena, dokládá nesprávné přenesení sazeb 2016 do sekundárních zdrojů 2017.
+- US17-22: [Independent Review of Integrity in Tennis 2018](https://www.atptour.com/-/media/files/independent-review-of-integrity-in-tennis-document-2018.pdf), odst. 99–101, 355.1 a pozn. 263 potvrzují identitu, dvě LL, 119 DA a devět Q WC v roce 2017; odst. 70.2 kap. 4 uvádí Q1 8000 USD. Strukturovaný text dostupný, screenshot 403.
+
+Omezení: nezískány originální losy, úplný Q plán, přesné uzávěrky, neměnné entry listy, úplný GS Rulebook 2017 a primární jednotlivé Q odměny. Sekundární Q sazby byly prokazatelně převzaty z roku 2016, proto vyloučeny; Q1 8000 USD retrospektivně, Q2/Q3 neověřeny. PDF bajty/SHA-256 nezískány. H/E/R/P otevřeny. Bez převodu do runtime.
 

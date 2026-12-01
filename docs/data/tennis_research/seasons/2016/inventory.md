@@ -8,7 +8,7 @@
 | `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2016-01-04 – 2016-01-10 | @@STATUS:doha@@ |
 | `hong_kong` | Chennai | Chennai | ATP 250 | 2016-01-04 – 2016-01-10 | @@STATUS:hong_kong@@ |
 | `auckland` | ASB Classic [alias] | — | ATP 250 | 2016-01-11 – 2016-01-17 | @@STATUS:auckland@@ |
-| `sydney_2019` | Sydney International 2019 [alias] | — | ATP 250 | 2016-01-11 – 2016-01-17 | @@STATUS:sydney_2019@@ |
+| `sydney_2019` | [Apia International Sydney](REAL_TENNIS_TOURNAMENT_REGISTER.md#apia-international-sydney-2016) | Sydney | ATP 250 | 2016-01-11 – 2016-01-17 | @@STATUS:sydney_2019@@ |
 | `cordoba` | Quito | Quito | ATP 250 | 2016-02-01 – 2016-02-07 | @@STATUS:cordoba@@ |
 | `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2016-02-01 – 2016-02-07 | @@STATUS:montpellier@@ |
 | `sofia` | Sofia | Sofia | ATP 250 | 2016-02-01 – 2016-02-07 | @@STATUS:sofia@@ |

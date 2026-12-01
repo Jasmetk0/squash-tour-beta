@@ -16,7 +16,7 @@
 | `dallas` | [New York Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#new-york-open-2018) | New York | ATP 250 | 2018-02-12 – 2018-02-18 | @@STATUS:dallas@@ |
 | `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2018) | Rotterdam | ATP 500 | 2018-02-12 – 2018-02-18 | @@STATUS:rotterdam@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2018-02-19 – 2018-02-25 | @@STATUS:delray_beach@@ |
-| `lyon` | Marseille | Marseille | ATP 250 | 2018-02-19 – 2018-02-25 | @@STATUS:lyon@@ |
+| `lyon` | [Open 13 Provence](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-13-provence-2018) | Marseille | ATP 250 | 2018-02-19 – 2018-02-25 | @@STATUS:lyon@@ |
 | `rio` | Rio Open [alias] | — | ATP 500 | 2018-02-19 – 2018-02-25 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2018-02-26 – 2018-03-03 | @@STATUS:acapulco@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2018-02-26 – 2018-03-03 | @@STATUS:dubai@@ |

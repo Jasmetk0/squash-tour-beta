@@ -53,7 +53,7 @@
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2021-09-20 – 2021-09-26 | @@STATUS:metz@@ |
 | `san_diego_2021` | [San Diego Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#san-diego-open-2021) | San Diego | ATP 250 | 2021-09-27 – 2021-10-03 | @@STATUS:san_diego_2021@@ |
 | `sofia` | Sofia Open [alias] | — | ATP 250 | 2021-09-27 – 2021-10-03 | @@STATUS:sofia@@ |
-| `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2021-10-07 – 2021-10-17 | @@STATUS:indian_wells@@ |
+| `indian_wells` | [BNP Paribas Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-open-2021) | Indian Wells | Masters 1000 | 2021-10-07 – 2021-10-17 | @@STATUS:indian_wells@@ |
 | `brussels` | European Open [alias] | — | ATP 250 | 2021-10-18 – 2021-10-24 | @@STATUS:brussels@@ |
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2021-10-18 – 2021-10-24 | @@STATUS:moscow@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2021-10-25 – 2021-10-31 | @@STATUS:st_petersburg@@ |

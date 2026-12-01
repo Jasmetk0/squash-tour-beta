@@ -48,7 +48,7 @@
 | `gstaad` | [J. Safra Sarasin Swiss Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#j-safra-sarasin-swiss-open-gstaad-2017) | Gstaad | ATP 250 | 2017-07-24 – 2017-07-30 | @@STATUS:gstaad@@ |
 | `hamburg` | [German Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#german-tennis-championships-2017) | Hamburg | ATP 500 | 2017-07-24 – 2017-07-30 | @@STATUS:hamburg@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2017-07-31 – 2017-08-05 | @@STATUS:kitzbuhel@@ |
-| `los_cabos` | Los Cabos Open [alias] | — | ATP 250 | 2017-07-31 – 2017-08-05 | @@STATUS:los_cabos@@ |
+| `los_cabos` | [Abierto Mexicano de Tenis Mifel presentado por Cinemex](REAL_TENNIS_TOURNAMENT_REGISTER.md#abierto-mexicano-de-tenis-mifel-presentado-por-cinemex-2017) | Cabo San Lucas | ATP 250 | 2017-07-31 – 2017-08-05 | @@STATUS:los_cabos@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2017-07-31 – 2017-08-06 | @@STATUS:washington@@ |
 | `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2017-08-07 – 2017-08-13 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2017-08-13 – 2017-08-20 | @@STATUS:cincinnati@@ |

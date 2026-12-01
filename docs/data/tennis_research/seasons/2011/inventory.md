@@ -26,7 +26,7 @@
 | `houston` | [U.S. Men's Clay Court Championship](REAL_TENNIS_TOURNAMENT_REGISTER.md#us-mens-clay-court-championship-2011) | Houston | ATP 250 | 2011-04-04 – 2011-04-10 | @@STATUS:houston@@ |
 | `marrakech` | Casablanca | Casablanca | ATP 250 | 2011-04-04 – 2011-04-10 | @@STATUS:marrakech@@ |
 | `monte_carlo` | [Monte-Carlo Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#monte-carlo-rolex-masters-2011) | Roquebrune-Cap-Martin / Monte-Carlo | Masters 1000 | 2011-04-10 – 2011-04-17 | @@STATUS:monte_carlo@@ |
-| `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2011-04-18 – 2011-04-24 | @@STATUS:barcelona@@ |
+| `barcelona` | [Barcelona Open Banc Sabadell](REAL_TENNIS_TOURNAMENT_REGISTER.md#barcelona-open-banc-sabadell-2011) | Barcelona | ATP 500 | 2011-04-18 – 2011-04-24 | @@STATUS:barcelona@@ |
 | `munich` | BMW Open [alias] | — | ATP 250 | 2011-04-24 – 2011-05-01 | @@STATUS:munich@@ |
 | `belgrade_2012` | Belgrade | Belgrade | ATP 250 | 2011-04-25 – 2011-05-01 | @@STATUS:belgrade_2012@@ |
 | `estoril` | Estoril | Estoril | ATP 250 | 2011-04-25 – 2011-05-01 | @@STATUS:estoril@@ |

@@ -25,7 +25,7 @@
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2015-03-25 – 2015-04-05 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2015-04-06 – 2015-04-12 | @@STATUS:houston@@ |
 | `marrakech` | Casablanca | Casablanca | ATP 250 | 2015-04-06 – 2015-04-12 | @@STATUS:marrakech@@ |
-| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2015-04-12 – 2015-04-19 | @@STATUS:monte_carlo@@ |
+| `monte_carlo` | [Monte-Carlo Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#monte-carlo-rolex-masters-2015) | Roquebrune-Cap-Martin | Masters 1000 | 2015-04-12 – 2015-04-19 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2015-04-20 – 2015-04-26 | @@STATUS:barcelona@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | ATP 250 | 2015-04-20 – 2015-04-26 | @@STATUS:belgrade_clay_2021@@ |
 | `estoril` | Millennium Estoril Open [alias] | — | ATP 250 | 2015-04-27 – 2015-05-03 | @@STATUS:estoril@@ |

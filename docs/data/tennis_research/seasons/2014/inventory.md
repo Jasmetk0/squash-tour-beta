@@ -20,7 +20,7 @@
 | `rio` | Rio de Janeiro | Rio de Janeiro | ATP 500 | 2014-02-17 – 2014-02-23 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2014-02-24 – 2014-03-01 | @@STATUS:acapulco@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2014-02-24 – 2014-03-01 | @@STATUS:dubai@@ |
-| `sao_paulo` | Brasil Open São Paulo [alias] | — | ATP 250 | 2014-02-24 – 2014-03-02 | @@STATUS:sao_paulo@@ |
+| `sao_paulo` | [Brasil Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#brasil-open-2014) | São Paulo | ATP 250 | 2014-02-24 – 2014-03-02 | @@STATUS:sao_paulo@@ |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2014-03-06 – 2014-03-16 | @@STATUS:indian_wells@@ |
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2014-03-19 – 2014-03-30 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2014-04-07 – 2014-04-13 | @@STATUS:houston@@ |

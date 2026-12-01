@@ -43,7 +43,7 @@
 | `newport` | [Hall of Fame Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#hall-of-fame-open-2019) | — | ATP 250 | 2019-07-15 – 2019-07-21 | @@STATUS:newport@@ |
 | `bastad` | [Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#swedish-open-2019) | — | ATP 250 | 2019-07-15 – 2019-07-21 | @@STATUS:bastad@@ |
 | `umag` | [Plava Laguna Croatia Open Umag](REAL_TENNIS_TOURNAMENT_REGISTER.md#plava-laguna-croatia-open-umag-2019) | — | ATP 250 | 2019-07-15 – 2019-07-21 | @@STATUS:umag@@ |
-| `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2019-07-22 – 2019-07-28 | @@STATUS:atlanta@@ |
+| `atlanta` | [BB&T Atlanta Open presented by First Data](REAL_TENNIS_TOURNAMENT_REGISTER.md#bbt-atlanta-open-presented-by-first-data-2019) | — | ATP 250 | 2019-07-22 – 2019-07-28 | @@STATUS:atlanta@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2019-07-22 – 2019-07-28 | @@STATUS:gstaad@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2019-07-22 – 2019-07-28 | @@STATUS:hamburg@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2019-07-27 – 2019-08-04 | @@STATUS:washington@@ |

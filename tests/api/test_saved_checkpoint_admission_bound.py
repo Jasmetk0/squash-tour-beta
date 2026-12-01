@@ -29,6 +29,16 @@ def test_authenticated_oversize_reads_match_original_and_reject_corrupt_head(
     monkeypatch.setattr(projection, "MAX_LIVE_COMPONENT_BYTES", 512)
     original = projection._decoded_checkpoint_exceeds_budget
     used = []
+    admissions = []
+    original_admission = projection.decoded_global_checkpoint_component
+
+    def observe_admission(repository, component, **kwargs):
+        text = kwargs.get("_component_text")
+        admissions.append((kwargs.get("_decoded_saved_json"),
+                           len(text) if type(text) is str else None))
+        return original_admission(repository, component, **kwargs)
+
+    monkeypatch.setattr(projection, "decoded_global_checkpoint_component", observe_admission)
 
     def observe(component, limit):
         result = original(component, limit)
@@ -37,12 +47,20 @@ def test_authenticated_oversize_reads_match_original_and_reject_corrupt_head(
 
     monkeypatch.setattr(projection, "_decoded_checkpoint_exceeds_budget", observe)
 
-    def both(server, *, expect_bound=True):
+    def both(server, *, require_bound=False):
         before = _physical(path)
         used.clear()
+        admissions.clear()
         actual = inspect(server)
-        if expect_bound:
-            assert any(used), "warm read never used the real lower bound"
+        assert admissions, "warm read never reached checkpoint admission"
+        assert all(enabled for enabled, _ in admissions)
+        without_text = sum(length is None for _, length in admissions)
+        assert len(used) == without_text, (admissions, used)
+        assert all(used), "fixture without a proven span must exceed the reduced cache limit"
+        assert all(length is None or length > projection.MAX_GLOBAL_TOUR_BYTES
+                   for _, length in admissions)
+        if require_bound:
+            assert any(used), "fixture must exercise the actual bound, not only a proven span"
         with monkeypatch.context() as disabled:
             disabled.setattr(projection, "_decoded_checkpoint_exceeds_budget", lambda *args: False)
             assert inspect(server) == actual
@@ -51,9 +69,9 @@ def test_authenticated_oversize_reads_match_original_and_reject_corrupt_head(
 
     with ApiServer(database_url=f"sqlite:///{path}") as server:
         inspect(server)
-        saved = both(server)
+        saved = both(server, require_bound=True)
         assert saved["saved"]
-        assert both(server) == saved
+        assert both(server, require_bound=True) == saved
         week = saved["state"]["week"]
         execute(server, command(saved, "create-edition", name="admission:create", data={
             "schema_version": "calendar_tournament_edition.v2", "simulation_seed": 17,

@@ -26,7 +26,7 @@
 | `houston` | [U.S. Men's Clay Court Championship](REAL_TENNIS_TOURNAMENT_REGISTER.md#us-mens-clay-court-championship-2013) | Houston | ATP 250 | 2013-04-08 – 2013-04-14 | @@STATUS:houston@@ |
 | `marrakech` | [Grand Prix Hassan II](REAL_TENNIS_TOURNAMENT_REGISTER.md#grand-prix-hassan-ii-2013) | Casablanca | ATP 250 | 2013-04-08 – 2013-04-14 | @@STATUS:marrakech@@ |
 | `monte_carlo` | [Monte-Carlo Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#monte-carlo-rolex-masters-2013) | Monte-Carlo / Roquebrune-Cap-Martin | Masters 1000 | 2013-04-14 – 2013-04-21 | @@STATUS:monte_carlo@@ |
-| `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2013-04-22 – 2013-04-28 | @@STATUS:barcelona@@ |
+| `barcelona` | [Barcelona Open Banc Sabadell](REAL_TENNIS_TOURNAMENT_REGISTER.md#barcelona-open-banc-sabadell-2013) | Barcelona | ATP 500 | 2013-04-22 – 2013-04-28 | @@STATUS:barcelona@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | ATP 250 | 2013-04-22 – 2013-04-28 | @@STATUS:belgrade_clay_2021@@ |
 | `estoril` | Oeiras | Oeiras | ATP 250 | 2013-04-29 – 2013-05-05 | @@STATUS:estoril@@ |
 | `munich` | BMW Open [alias] | — | ATP 250 | 2013-04-29 – 2013-05-05 | @@STATUS:munich@@ |

@@ -1,4 +1,4 @@
-<!-- {"anchor":"brisbane-international-2017","coverage":"| 2017 | Brisbane International 2017 | ✓ | ? | ? | ✓* | ✓ | ✓* | ✓ | ✓ | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"brisbane-international-2017","coverage":"| 2017 | [Brisbane International](#brisbane-international-2017) | ✓ | ? | ? | ✓* | ✓ | ✓* | ✓ | ✓ | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## Brisbane International 2017
 
 **Stav: ROZPRACOVÁNO**

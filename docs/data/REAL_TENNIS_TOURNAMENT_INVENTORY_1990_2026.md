@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 269 HOTOVO, 20 ROZPRACOVÁNO, 2264 NEZAHÁJENO; zbývá 2284 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 270 HOTOVO, 20 ROZPRACOVÁNO, 2263 NEZAHÁJENO; zbývá 2283 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -140,7 +140,7 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2019 | 63 | 4 | 67 | 0 | 0 | 67 | 67 | 0 |
 | 2020 | 29 | 3 | 32 | 0 | 0 | 32 | 32 | 13 |
 | 2021 | 58 | 4 | 62 | 0 | 0 | 62 | 62 | 7 |
-| 2022 | 65 | 4 | 69 | 27 | 2 | 40 | 44 | 4 |
+| 2022 | 65 | 4 | 69 | 28 | 2 | 39 | 44 | 4 |
 | 2023 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
@@ -2667,7 +2667,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `s_hertogenbosch` | [Libéma Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#s-hertogenbosch-2022) | 's-Hertogenbosch | ATP 250 | 2022-06-06 – 2022-06-12 | HOTOVO |
 | `stuttgart` | [BOSS OPEN](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-2022) | Stuttgart | ATP 250 | 2022-06-06 – 2022-06-12 | HOTOVO |
 | `halle` | [Terra Wortmann Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#halle-2022) | Halle | ATP 500 | 2022-06-13 – 2022-06-19 | HOTOVO |
-| `queens_club` | Queen’s Club Championships [alias] | — | ATP 500 | 2022-06-13 – 2022-06-19 | NEZAHÁJENO |
+| `queens_club` | [cinch Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#queens-club-2022) | London | ATP 500 | 2022-06-13 – 2022-06-19 | HOTOVO |
 | `mallorca` | Mallorca Championships [alias] | — | ATP 250 | 2022-06-19 – 2022-06-25 | NEZAHÁJENO |
 | `eastbourne` | Eastbourne Open [alias] | — | ATP 250 | 2022-06-20 – 2022-06-25 | NEZAHÁJENO |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2022-07-11 – 2022-07-17 | NEZAHÁJENO |
@@ -3376,3 +3376,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-11-30:** Stuttgart 2022 nominálně dokončen; oba konečné ATP losy a finance vizuálně, Q4.–5.6./Main6.–12.6., dobové kvóty, 39 uzlů a Q12/6/0. Doplněno 13 chybějících checklistových řádků již existujících edic 2022 bez změny jejich stavu. Registry synchronizovány.
 
 **Aktualizace pokrytí 2026-11-30:** Halle 2022 nominálně dokončeno; dvě kopie konečného Main a předstartovní Q vizuálně, obě finanční tabulky primární, chybná EN tabulka odmítnuta. Dobové kvóty, skutečný SE, 43 uzlů, Q20/10/0, TV plán proti skutečnému středečnímu R32 doloženy. Registry synchronizovány.
+
+**Aktualizace pokrytí 2026-12-01:** Queen's Club 2022 nominálně dokončen; konečný ATP Main a předturnajový LTA plán vizuálně, Q finance sekundární shoda P*, dobová A+/SE kvóta, Murray SE následně LL, 43 uzlů, 20.6. pouze rezervní den. Registry synchronizovány.

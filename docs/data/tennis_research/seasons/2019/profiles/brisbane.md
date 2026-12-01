@@ -24,12 +24,12 @@ Datum 28.12. v hlavičce není důkaz začátku mužské kvalifikace; veřejný 
 | Q1 | 2018-12-29 | 8 |
 | Q2 | 2018-12-30 | 4 |
 | R28 | 2018-12-31 – 2019-01-01 | 12 |
-| R16 | 2019-01-01 – 2019-01-03 (nejisté plánované okno; doložené výsledky 1.–2.1.) | 8 |
+| R16 | 2019-01-01 – 2019-01-03 (pracovní okno; 3.1. doložen skutečný poslední R16) | 8 |
 | QF | 2019-01-03 – 2019-01-04 | 4 |
 | SF | 2019-01-05 | 2 |
 | F | 2019-01-06 | 1 |
 
-Okna z výsledků BRI19-5/7 jsou pouze rekonstrukce, nikoli potvrzený původní plán; předturnajová brožura BRI19-4 je dostupná jen v indexovaném výňatku a zahrnuje i ženský turnaj. Finále mužů 6.1. doloženo. Přesné plánované hranice prvních kol, přestávky a rozdělení zápasů neověřeny; žádné mechanické rozdělení 50/50.
+Okna z výsledků BRI19-5/7 jsou rekonstrukce, nikoli potvrzený původní mužský plán. Závěrečný audit 2026-12-01: úplná indexovaná tabulka předturnajové brožury BRI19-4 dokládá společný program R32 31.12.–1.1., R16 1.–2.1., QF 3.–4.1., SF mužů 5.1. a F mužů 6.1. (AEST); screenshot přesměrovává na současný web. Dva nezávislé datované výsledkové archivy [BRI19-A1/A2] potvrzují poslední mužské R16 Tsonga–Daniel 3.1. souběžně se dvěma mužskými QF. Tím opravena dřívější neúplná formulace skutečného okna R16; nelze rozhodnout, zda šlo o od počátku plánovanou mužskou výjimku vůči společnému programu nebo změnu během turnaje. Finále mužů 6.1. doloženo. Přesné plánované hranice prvních kol, přestávky a rozdělení zápasů neověřeny; žádné mechanické rozdělení 50/50.
 
 ### 4. Vstupy a losování (E)
 
@@ -74,4 +74,6 @@ Body za úspěšnou Q se přičítají k dosaženým Main bodům dle dobových p
 - BRI19-9: [Tennis Australia archiv losů](https://www.tennis.com.au/brisbane-international/tournament/past-draws) — druhé úložiště dobových losů.
 
 PDF bajty a SHA-256 nebyly nezávisle získány. Žádné převody do squashového enginu.
+
+**Doplňkové zdroje závěrečného auditu:** BRI19-A1 [TennisSharp, datované výsledky](https://tennissharp.com/en/tournaments/brisbane-atp-2019), BRI19-A2 [TennisLive, R16 3.1.](https://www.tennislive.net/atp/match/jo-wilfried-tsonga-VS-taro-taro/brisbane-international-brisbane-2019/); oba potvrzují poslední R16. [BRI19-4, společná předturnajová tabulka](https://www.brisbaneinternational.com.au/wp-content/uploads/2018/09/BI-2019-Corporate-Campaign-Brochure.pdf#page=10) textově dostupná, screenshot přesměrován. H zůstává otevřeno.
 

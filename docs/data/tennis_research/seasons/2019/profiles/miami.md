@@ -82,3 +82,5 @@ Výjimky BYE a WC viz §9.03 G. Vizuálně ověřeny originální Main i Q losy,
 
 Úplné PDF bajty ani SHA-256 nezískány. Žádné převody do enginu.
 
+**Doplnění závěrečného auditu 2026-12-01:** [Oficiální pořadatelské preview 24.3.2019](https://www.miamiopen.com/latest-news/day-7-preview-djokovic-and-halep-on-stadium-court-venus-on-grandstand/) přímo potvrzuje nedělní mužské R32 (Isner–Ramos-Viñolas o osmifinále); [pořadatelské zrušení session 2 dne 19.3.](https://www.miamiopen.com/announcements/session-2-cancelled/) dokládá předchozí narušení programu. Preview však vzniklo až po dešťové změně, není tedy nezávislým předdešťovým plánem. H zůstává otevřeno.
+

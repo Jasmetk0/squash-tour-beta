@@ -37,7 +37,7 @@
 | `geneva` | [Banque Eric Sturdza Geneva Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#banque-eric-sturdza-geneva-open-2018) | Geneva | ATP 250 | 2018-05-20 – 2018-05-26 | @@STATUS:geneva@@ |
 | `s_hertogenbosch` | [Libéma Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#libéma-open-2018) | — | ATP 250 | 2018-06-11 – 2018-06-17 | @@STATUS:s_hertogenbosch@@ |
 | `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2018) | Stuttgart | ATP 250 | 2018-06-11 – 2018-06-17 | @@STATUS:stuttgart@@ |
-| `halle` | Terra Wortmann Open [alias] | — | ATP 500 | 2018-06-18 – 2018-06-24 | @@STATUS:halle@@ |
+| `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2018) | Halle (Westfalen) | ATP 500 | 2018-06-18 – 2018-06-24 | @@STATUS:halle@@ |
 | `queens_club` | Queen’s Club Championships [alias] | — | ATP 500 | 2018-06-18 – 2018-06-24 | @@STATUS:queens_club@@ |
 | `antalya_2019` | Antalya Open 2019 (grass) [alias] | — | ATP 250 | 2018-06-24 – 2018-06-30 | @@STATUS:antalya_2019@@ |
 | `eastbourne` | Eastbourne Open [alias] | — | ATP 250 | 2018-06-25 – 2018-06-30 | @@STATUS:eastbourne@@ |

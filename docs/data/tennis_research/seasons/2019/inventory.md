@@ -39,7 +39,7 @@
 | `halle` | [NOVENTI OPEN](REAL_TENNIS_TOURNAMENT_REGISTER.md#noventi-open-2019) | Halle (Westfalen) | ATP 500 | 2019-06-17 – 2019-06-23 | @@STATUS:halle@@ |
 | `queens_club` | [Fever-Tree Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#fever-tree-championships-2019) | London | ATP 500 | 2019-06-17 – 2019-06-23 | @@STATUS:queens_club@@ |
 | `antalya_2019` | [Turkish Airlines Open Antalya](REAL_TENNIS_TOURNAMENT_REGISTER.md#turkish-airlines-open-antalya-2019) | — | ATP 250 | 2019-06-23 – 2019-06-29 | @@STATUS:antalya_2019@@ |
-| `eastbourne` | Eastbourne Open [alias] | — | ATP 250 | 2019-06-24 – 2019-06-29 | @@STATUS:eastbourne@@ |
+| `eastbourne` | [Nature Valley International](REAL_TENNIS_TOURNAMENT_REGISTER.md#nature-valley-international-2019) | — | ATP 250 | 2019-06-24 – 2019-06-29 | @@STATUS:eastbourne@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2019-07-14 – 2019-07-21 | @@STATUS:newport@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2019-07-15 – 2019-07-21 | @@STATUS:bastad@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2019-07-15 – 2019-07-21 | @@STATUS:umag@@ |

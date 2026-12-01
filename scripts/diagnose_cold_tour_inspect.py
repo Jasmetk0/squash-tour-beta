@@ -465,6 +465,114 @@ def install_identity_observers():
                     "notes":"Weak references, scope-local identity shadow only, all actual work runs unchanged. Byte budgets count hypothetical canonical event bytes, not retained objects or auxiliary encodings. CPU excludes model_dump and diagnostic overhead; hits are conservative due to weak refs."}
 
 
+def install_replay_observers():
+    """Explain actual replay boundaries and whether an existing cache hits.
+
+    Never bypass the component gate, change a scope, or return cached outputs.
+    Only record counts, digests and durations. Recomputed diagnostic input
+    keys are observational, not authentication.
+    """
+    from beta_engine.infrastructure.db import calendar_native_competition as comp
+    from beta_engine.domain.tournaments import calendar_global_slots as slots
+
+    gate = collections.Counter()
+    misses = collections.Counter()
+    replay_rows = []
+    matches = collections.Counter()
+    match_keys = collections.Counter()
+    raw_inputs = collections.Counter()
+    original_gate = comp.has_replayed_global_components
+    original_replay = comp._verify_competition_payload
+    original_match = slots._simulate_slot_match
+    original_raw = comp._raw_global_inputs
+
+    @functools.wraps(original_gate)
+    def observed_gate(payload, proofs, *, _payload_proof=None):
+        if not active:
+            return original_gate(payload,proofs,_payload_proof=_payload_proof)
+        known = (proofs or {}).get("_prefixes",{}).get("_global_replayed_values",{})
+        content = payload.get("content",{})
+        cp = content.get("calendar_player_sporting_checkpoint",{})
+        tour = content.get("calendar_tour_authority",{})
+        identity = (cp.get("fingerprint"),tour.get("fingerprint")) if isinstance(cp,dict) and isinstance(tour,dict) else None
+        candidate = identity in known if identity is not None else False
+        start = time.thread_time_ns()
+        result = original_gate(payload,proofs,_payload_proof=_payload_proof)
+        gate.update(calls=1, accepted=int(result), candidate_present=int(candidate),
+                    proof_present=int(_payload_proof is not None),
+                    cpu_ns=time.thread_time_ns()-start)
+        if not result:
+            misses["candidate_value_mismatch" if candidate else "candidate_absent"] += 1
+        return result
+
+    @functools.wraps(original_raw)
+    def observed_raw(*args, **kwargs):
+        if not active:
+            return original_raw(*args, **kwargs)
+        start = time.thread_time_ns()
+        result = original_raw(*args, **kwargs)
+        raw_inputs.update(calls=1,cpu_ns=time.thread_time_ns()-start)
+        return result
+
+    @functools.wraps(original_replay)
+    def observed_replay(payload, checkpoint, evidence=None, *, verified_global_prefix=None, source_proofs=None):
+        if not active:
+            return original_replay(payload,checkpoint,evidence,
+                                   verified_global_prefix=verified_global_prefix,source_proofs=source_proofs)
+        body=payload.get("content",{}).get("calendar_tour_authority",{})
+        state=body.get("state",{}) if isinstance(body,dict) else {}
+        entry={"checkpoint_schema":getattr(checkpoint,"schema_version",None),
+               "event_count":len(getattr(checkpoint,"events",())),
+               "receipt_count":len(state.get("receipts",())),
+               "prefix_event_count":len(getattr(verified_global_prefix[0],"events",())) if verified_global_prefix is not None else None,
+               "prefix_receipt_count":len(getattr(verified_global_prefix[1],"receipts",())) if verified_global_prefix is not None else None,
+               "match_calls_before":matches["calls"]}
+        start=time.thread_time_ns()
+        try:
+            result=original_replay(payload,checkpoint,evidence,
+                                   verified_global_prefix=verified_global_prefix,source_proofs=source_proofs)
+            entry["success"]=True
+            return result
+        finally:
+            entry["cpu_ns"]=time.thread_time_ns()-start
+            entry["match_calls_during"]=matches["calls"]-entry["match_calls_before"]
+            replay_rows.append(entry)
+
+    @functools.wraps(original_match)
+    def observed_match(context, *, seed, anchor, health):
+        if not active:
+            return original_match(context,seed=seed,anchor=anchor,health=health)
+        start=time.thread_time_ns()
+        key=(seed,anchor,context.model_dump_json().encode(),health.model_dump_json().encode())
+        # Exact byte comparison uses the same key as the existing production
+        # memo, with a length-framed diagnostic digest solely for aggregation.
+        digest=hashlib.sha256()
+        for part in (str(seed).encode(),anchor.encode(),key[2],key[3]):
+            digest.update(len(part).to_bytes(8,"big"))
+            digest.update(part)
+        scope=slots._replay_projections.get()
+        cache=scope.get("match_results") if scope is not None else None
+        matches.update(calls=1,cache_enabled=int(cache is not None),
+                       existing_hits=int(cache is not None and key in cache),
+                       diagnostic_cpu_ns=time.thread_time_ns()-start)
+        match_keys[digest.hexdigest()]+=1
+        start=time.thread_time_ns()
+        result=original_match(context,seed=seed,anchor=anchor,health=health)
+        matches["original_cpu_ns"]+=time.thread_time_ns()-start
+        return result
+
+    comp.has_replayed_global_components=observed_gate
+    comp._raw_global_inputs=observed_raw
+    comp._verify_competition_payload=observed_replay
+    slots._simulate_slot_match=observed_match
+    return lambda: {"component_gate":dict(gate),"gate_misses":dict(misses),
+                    "replays":replay_rows,"raw_inputs":dict(raw_inputs),
+                    "match_memo":dict(matches),
+                    "match_key_unique":len(match_keys),
+                    "match_key_repeated":sum(n-1 for n in match_keys.values()),
+                    "notes":"Candidate presence only selects diagnostics; mismatch is not a classified integrity failure. Prefix lengths describe supplied prefix, not necessarily accepted prefix. No original checks skipped."}
+
+
 def read_memory():
     m = harness.memory_kib()
     return {key: round(m.get(key, 0) / 1024, 3) for key in ("VmRSS", "VmHWM")}
@@ -475,7 +583,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--sha256", required=True)
-    parser.add_argument("--mode", choices=("timing", "phases", "profile", "alloc", "fingerprints", "identities"), required=True)
+    parser.add_argument("--mode", choices=("timing", "phases", "profile", "alloc", "fingerprints", "identities", "replay"), required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.root = args.root.resolve()
@@ -494,6 +602,10 @@ def main():
     if args.mode == "identities":
         from tests.api.test_saved_revision_history_api import ApiServer
         identities = install_identity_observers()
+    replay = None
+    if args.mode == "replay":
+        from tests.api.test_saved_revision_history_api import ApiServer
+        replay = install_replay_observers()
     hargs = SimpleNamespace(sha256=args.sha256, scenario="states", mode=args.mode if args.mode in ("profile", "alloc") else "timing", root=args.root)
     server, client, log = harness.serve(database, hargs, stage="cold-diagnostic")
     samples = []
@@ -515,7 +627,7 @@ def main():
             before = read_memory()
             gc_before = gc.get_stats()
             allocated_before = getattr(sys, "getallocatedblocks", lambda: None)()
-            active = args.mode in ("phases", "fingerprints", "identities")
+            active = args.mode in ("phases", "fingerprints", "identities", "replay")
             request_start = time.monotonic_ns()
             try:
                 view = harness.Tour(client, "run", "branch").inspect("first-after-restart")
@@ -551,6 +663,8 @@ def main():
         args.out.with_name("fingerprints.json").write_text(json.dumps(fingerprints(), indent=2))
     if identities is not None:
         args.out.with_name("identities.json").write_text(json.dumps(identities(), indent=2))
+    if replay is not None:
+        args.out.with_name("replay.json").write_text(json.dumps(replay(), indent=2))
     args.out.write_text(json.dumps(result, indent=2))
     print("COLD_RESULT", json.dumps({k:v for k,v in result.items() if k not in ("rss_samples","phases","repeated_large_raw_checkpoint_inputs")}), flush=True)
     if args.mode == "profile":

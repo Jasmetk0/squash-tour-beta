@@ -49,7 +49,7 @@
 | `canadian_open` | [National Bank Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#national-bank-open-2021) | Toronto | Masters 1000 | 2021-08-09 – 2021-08-15 | @@STATUS:canadian_open@@ |
 | `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-open-2021) | Mason (Cincinnati) | Masters 1000 | 2021-08-15 – 2021-08-22 | @@STATUS:cincinnati@@ |
 | `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2021-08-22 – 2021-08-28 | @@STATUS:winston_salem@@ |
-| `almaty` | Nur-Sultan | Nur-Sultan | ATP 250 | 2021-09-20 – 2021-09-26 | @@STATUS:almaty@@ |
+| `almaty` | [Astana Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#astana-open-2021) | Nur-Sultan | ATP 250 | 2021-09-20 – 2021-09-26 | @@STATUS:almaty@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2021-09-20 – 2021-09-26 | @@STATUS:metz@@ |
 | `san_diego_2021` | San Diego Open 2021 [alias] | — | ATP 250 | 2021-09-27 – 2021-10-03 | @@STATUS:san_diego_2021@@ |
 | `sofia` | Sofia Open [alias] | — | ATP 250 | 2021-09-27 – 2021-10-03 | @@STATUS:sofia@@ |

@@ -28,7 +28,7 @@ cmp engine-a/.github/requirements/fast-ci-linux.lock.txt engine-b/.github/requir
 python -m pip install --only-binary=:all: --require-hashes -r engine-a/.github/requirements/fast-ci-linux.lock.txt
 python -m pip freeze --all > "$RUNNER_TEMP/admission-evidence/dependencies.txt"
 test "$(git -C engine-a rev-parse HEAD)" = af3762cbaded50fc8b3422394d4f7a639365ecfa
-test "$(git -C engine-b rev-parse HEAD)" = 0cc7bfb0bd01b0386d64e9eca892878ec40d8d9c
+test "$(git -C engine-b rev-parse HEAD)" = ce67f17cc2873dfd94d324f96d989d5f97472ec8
 git -C engine-a rev-parse HEAD HEAD:src > "$RUNNER_TEMP/admission-evidence/engine-a.txt"
 git -C engine-b rev-parse HEAD HEAD:src > "$RUNNER_TEMP/admission-evidence/engine-b.txt"
 lscpu > "$RUNNER_TEMP/admission-evidence/cpu.txt"

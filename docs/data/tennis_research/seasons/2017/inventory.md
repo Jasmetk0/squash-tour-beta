@@ -58,7 +58,7 @@
 | `chengdu` | [Chengdu Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#chengdu-open-2017) | Chengdu | ATP 250 | 2017-09-25 – 2017-10-01 | @@STATUS:chengdu@@ |
 | `shenzhen_2018` | [Shenzhen Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#shenzhen-open-2017) | Shenzhen | ATP 250 | 2017-09-25 – 2017-10-01 | @@STATUS:shenzhen_2018@@ |
 | `beijing` | [China Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#china-open-2017) | Beijing | ATP 500 | 2017-10-02 – 2017-10-08 | @@STATUS:beijing@@ |
-| `tokyo` | Japan Open [alias] | — | ATP 500 | 2017-10-02 – 2017-10-08 | @@STATUS:tokyo@@ |
+| `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2017) | Tokyo | ATP 500 | 2017-10-02 – 2017-10-08 | @@STATUS:tokyo@@ |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2017-10-08 – 2017-10-15 | @@STATUS:shanghai@@ |
 | `brussels` | Antwerp | Antwerp | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:brussels@@ |
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:moscow@@ |

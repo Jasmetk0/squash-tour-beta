@@ -28,7 +28,7 @@
 | `monte_carlo` | [Monte-Carlo Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#monte-carlo-rolex-masters-2013) | Monte-Carlo / Roquebrune-Cap-Martin | Masters 1000 | 2013-04-14 – 2013-04-21 | @@STATUS:monte_carlo@@ |
 | `barcelona` | [Barcelona Open Banc Sabadell](REAL_TENNIS_TOURNAMENT_REGISTER.md#barcelona-open-banc-sabadell-2013) | Barcelona | ATP 500 | 2013-04-22 – 2013-04-28 | @@STATUS:barcelona@@ |
 | `belgrade_clay_2021` | [BRD Năstase Țiriac Trophy](REAL_TENNIS_TOURNAMENT_REGISTER.md#brd-năstase-țiriac-trophy-2013) | Bucharest | ATP 250 | 2013-04-22 – 2013-04-28 | @@STATUS:belgrade_clay_2021@@ |
-| `estoril` | Oeiras | Oeiras | ATP 250 | 2013-04-29 – 2013-05-05 | @@STATUS:estoril@@ |
+| `estoril` | [Portugal Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#portugal-open-2013) | Oeiras | ATP 250 | 2013-04-29 – 2013-05-05 | @@STATUS:estoril@@ |
 | `munich` | BMW Open [alias] | — | ATP 250 | 2013-04-29 – 2013-05-05 | @@STATUS:munich@@ |
 | `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2013-05-05 – 2013-05-12 | @@STATUS:madrid@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2013-05-12 – 2013-05-19 | @@STATUS:rome@@ |

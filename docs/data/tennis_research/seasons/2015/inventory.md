@@ -13,7 +13,7 @@
 | `montpellier` | [Open Sud de France](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sud-de-france-2015) | Pérols (Montpellier) | ATP 250 | 2015-02-02 – 2015-02-08 | @@STATUS:montpellier@@ |
 | `sofia` | Zagreb | Zagreb | ATP 250 | 2015-02-02 – 2015-02-08 | @@STATUS:sofia@@ |
 | `dallas` | Memphis | Memphis | ATP 250 | 2015-02-09 – 2015-02-15 | @@STATUS:dallas@@ |
-| `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2015-02-09 – 2015-02-15 | @@STATUS:rotterdam@@ |
+| `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2015) | Rotterdam | ATP 500 | 2015-02-09 – 2015-02-15 | @@STATUS:rotterdam@@ |
 | `sao_paulo` | Brasil Open São Paulo [alias] | — | ATP 250 | 2015-02-09 – 2015-02-15 | @@STATUS:sao_paulo@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2015-02-16 – 2015-02-22 | @@STATUS:delray_beach@@ |
 | `lyon` | Marseille | Marseille | ATP 250 | 2015-02-16 – 2015-02-22 | @@STATUS:lyon@@ |

@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"brd-nastase-tiriac-trophy-2013","coverage":"| 2013 | [BRD Năstase Țiriac Trophy](#brd-nastase-tiriac-trophy-2013) | ✓ | ✓ | ✓* | ✓ | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |","summary":null} -->
+<!-- tennis-profile {"anchor":"brd-năstase-țiriac-trophy-2013","coverage":"| 2013 | [BRD Năstase Țiriac Trophy](#brd-năstase-țiriac-trophy-2013) | ✓ | ✓ | ✓* | ✓ | ✓ | ✓ | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |","summary":null} -->
 ## BRD Năstase Țiriac Trophy 2013
 **Stav: HOTOVO (nominální rozsah)**
 

@@ -20,7 +20,7 @@
 | `rio` | Rio Open [alias] | — | ATP 500 | 2016-02-15 – 2016-02-21 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2016-02-22 – 2016-02-27 | @@STATUS:acapulco@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2016-02-22 – 2016-02-27 | @@STATUS:dubai@@ |
-| `sao_paulo` | Brasil Open São Paulo [alias] | — | ATP 250 | 2016-02-22 – 2016-02-28 | @@STATUS:sao_paulo@@ |
+| `sao_paulo` | [Brasil Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#brasil-open-2016) | São Paulo | ATP 250 | 2016-02-22 – 2016-02-28 | @@STATUS:sao_paulo@@ |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2016-03-10 – 2016-03-20 | @@STATUS:indian_wells@@ |
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2016-03-23 – 2016-04-03 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2016-04-04 – 2016-04-10 | @@STATUS:houston@@ |

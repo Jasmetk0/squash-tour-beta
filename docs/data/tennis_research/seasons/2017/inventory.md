@@ -37,7 +37,7 @@
 | `lyon_old` | [Open Parc Auvergne-Rhone-Alpes Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-parc-auvergne-rhone-alpes-lyon-2017) | Lyon | ATP 250 | 2017-05-21 – 2017-05-27 | @@STATUS:lyon_old@@ |
 | `s_hertogenbosch` | [Ricoh Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ricoh-open-2017) | Rosmalen | ATP 250 | 2017-06-12 – 2017-06-18 | @@STATUS:s_hertogenbosch@@ |
 | `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2017) | Stuttgart | ATP 250 | 2017-06-12 – 2017-06-18 | @@STATUS:stuttgart@@ |
-| `halle` | Terra Wortmann Open [alias] | — | ATP 500 | 2017-06-19 – 2017-06-25 | @@STATUS:halle@@ |
+| `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2017) | Halle (Westfalen) | ATP 500 | 2017-06-19 – 2017-06-25 | @@STATUS:halle@@ |
 | `queens_club` | Queen’s Club Championships [alias] | — | ATP 500 | 2017-06-19 – 2017-06-25 | @@STATUS:queens_club@@ |
 | `antalya_2019` | Antalya Open 2019 (grass) [alias] | — | ATP 250 | 2017-06-25 – 2017-07-01 | @@STATUS:antalya_2019@@ |
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2017-06-26 – 2017-07-01 | @@STATUS:eastbourne@@ |

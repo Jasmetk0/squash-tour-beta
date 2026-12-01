@@ -56,7 +56,7 @@
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2018-09-17 – 2018-09-23 | @@STATUS:metz@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2018-09-17 – 2018-09-23 | @@STATUS:st_petersburg@@ |
 | `chengdu` | Chengdu Open [alias] | — | ATP 250 | 2018-09-24 – 2018-09-30 | @@STATUS:chengdu@@ |
-| `shenzhen_2018` | Shenzhen Open (2018) [alias] | — | ATP 250 | 2018-09-24 – 2018-09-30 | @@STATUS:shenzhen_2018@@ |
+| `shenzhen_2018` | [Shenzhen Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#shenzhen-open-2018) | Shenzhen | ATP 250 | 2018-09-24 – 2018-09-30 | @@STATUS:shenzhen_2018@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | 2018-10-01 – 2018-10-07 | @@STATUS:beijing@@ |
 | `tokyo` | Japan Open [alias] | — | ATP 500 | 2018-10-01 – 2018-10-07 | @@STATUS:tokyo@@ |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2018-10-07 – 2018-10-14 | @@STATUS:shanghai@@ |

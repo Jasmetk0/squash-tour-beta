@@ -1,0 +1,56 @@
+name: Cold Tour Inspect private identity attribution
+on:
+  push:
+    branches:
+      - diag/tour-origin-full-week-20261201
+    paths:
+      - '.github/workflows/tour-cold-identity-diagnostic-20261201.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  profile:
+    name: ${{ matrix.case }}
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        case: [w15-identities]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: af3762cbaded50fc8b3422394d4f7a639365ecfa
+          path: engine
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c1513a52ab725c67764ca693c4e262efd7612253
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ce4ea0fe7008db3d714eab912c7afc63e514096f
+          path: diag
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Run cold diagnostic
+        shell: bash
+        timeout-minutes: 49
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CASE: ${{ matrix.case }}
+        run: |
+          bash -n diag/scripts/run_cold_inspect_diagnostic.sh
+          bash diag/scripts/run_cold_inspect_diagnostic.sh "$CASE"
+      - name: Preserve diagnostic reports only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cold-inspect-${{ matrix.case }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/cold-evidence
+          if-no-files-found: warn
+          retention-days: 14

@@ -15,7 +15,7 @@
 | `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2021) | Rotterdam | ATP 500 | 2021-03-01 – 2021-03-07 | @@STATUS:rotterdam@@ |
 | `doha` | Qatar ExxonMobil Open [alias] | — | ATP 250 | 2021-03-08 – 2021-03-13 | @@STATUS:doha@@ |
 | `lyon` | [Open 13 Provence](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-13-provence-2021) | Marseille | ATP 250 | 2021-03-08 – 2021-03-14 | @@STATUS:lyon@@ |
-| `santiago` | Chile Open [alias] | — | ATP 250 | 2021-03-08 – 2021-03-14 | @@STATUS:santiago@@ |
+| `santiago` | [Chile Dove Men+Care Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#chile-dove-mencare-open-2021) | Santiago | ATP 250 | 2021-03-08 – 2021-03-14 | @@STATUS:santiago@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2021-03-14 – 2021-03-20 | @@STATUS:dubai@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2021-03-15 – 2021-03-20 | @@STATUS:acapulco@@ |
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2021-03-24 – 2021-04-04 | @@STATUS:miami@@ |

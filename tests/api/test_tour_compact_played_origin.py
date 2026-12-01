@@ -99,9 +99,17 @@ def test_changed_draft_compact_origins_equal_uncached_and_reject_physical_corrup
             trigger, = db.execute(
                 "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='saved_revision_nodes_no_update'"
             ).fetchone()
+            expected_trigger = (
+                "CREATE TRIGGER saved_revision_nodes_no_update BEFORE UPDATE ON "
+                "saved_revision_nodes BEGIN SELECT RAISE(ABORT, 'saved_revision_nodes is insert-only'); END"
+            )
+            assert trigger == expected_trigger
             db.execute("DROP TRIGGER saved_revision_nodes_no_update")
             result = db.execute(sql, ("run", root))
             assert result.rowcount == 1
-            db.execute(trigger)
+            db.execute(expected_trigger)
+            assert db.execute(
+                "SELECT sql FROM sqlite_master WHERE type='trigger' AND name='saved_revision_nodes_no_update'"
+            ).fetchone() == (trigger,)
         status, _ = _request("GET", tour_url(restarted))
         assert status >= 400

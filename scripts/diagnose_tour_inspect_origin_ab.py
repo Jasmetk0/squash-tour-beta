@@ -62,7 +62,7 @@ def patch(source, target):
         record["over_120s"] = seconds > 120
         if kind == "POST save":
             record["save_receipt"] = value
-        repo = self._diagnostic_repository
+        repo = self._diagnostic_server.app.state.runtime.repository
         with repo._revision_validation_lock:
             entries = getattr(repo, "_origin_projection_values", {})
             compact = [v for k, v in entries.items() if len(k) == 6 and k[0] == "played-origin-json"]
@@ -86,7 +86,7 @@ def patch(source, target):
         '    return server, Client(server.base_url, log, stage=stage, profiler=profiler,\n                          phases=args.mode == "phases"), log',
         '''    client = Client(server.base_url, log, stage=stage, profiler=profiler,
                     phases=args.mode == "phases")
-    client._diagnostic_repository = server.app.state.runtime.repository
+    client._diagnostic_server = server
     return server, client, log''',
     )
     change(

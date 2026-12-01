@@ -4,7 +4,7 @@
 
 ## Souhrn
 
-- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 291 HOTOVO, 20 ROZPRACOVÁNO, 2242 NEZAHÁJENO; zbývá 2262 historických profilů.
+- 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 292 HOTOVO, 20 ROZPRACOVÁNO, 2241 NEZAHÁJENO; zbývá 2261 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
 - 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
@@ -140,12 +140,12 @@ Sloupec označení slouží k identifikaci: přednost má název profilu nebo do
 | 2019 | 63 | 4 | 67 | 0 | 0 | 67 | 67 | 0 |
 | 2020 | 29 | 3 | 32 | 0 | 0 | 32 | 32 | 13 |
 | 2021 | 58 | 4 | 62 | 0 | 0 | 62 | 62 | 7 |
-| 2022 | 65 | 4 | 69 | 55 | 2 | 12 | 14 | 4 |
+| 2022 | 65 | 4 | 69 | 56 | 2 | 11 | 13 | 4 |
 | 2023 | 62 | 4 | 66 | 62 | 4 | 0 | 4 | 0 |
 | 2024 | 62 | 4 | 66 | 65 | 1 | 0 | 1 | 0 |
 | 2025 | 57 | 4 | 61 | 60 | 1 | 0 | 1 | 0 |
 | 2026 | 55 | 4 | 59 | 49 | 10 | 0 | 10 | 0 |
-| **Celkem** | **2406** | **147** | **2553** | **291** | **20** | **2242** | **2262** | **25** |
+| **Celkem** | **2406** | **147** | **2553** | **292** | **20** | **2241** | **2261** | **25** |
 
 Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historickém součtu.
 
@@ -2685,7 +2685,7 @@ Next Gen Finals 2026 je níže v ročníku 2026 jako BUDOUCÍ, nikoli v historic
 | `metz` | [Moselle Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#metz-2022) | Metz | ATP 250 | 2022-09-19 – 2022-09-25 | HOTOVO |
 | `san_diego_2022` | [San Diego Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#san-diego-2022) | San Diego | ATP 250 | 2022-09-19 – 2022-09-25 | HOTOVO |
 | `seoul_2022` | [Eugene Korea Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#seoul-2022) | Seoul | ATP 250 | 2022-09-26 – 2022-10-02 | HOTOVO |
-| `sofia` | Sofia Open [alias] | — | ATP 250 | 2022-09-26 – 2022-10-02 | NEZAHÁJENO |
+| `sofia` | [Sofia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sofia-2022) | Sofia | ATP 250 | 2022-09-26 – 2022-10-02 | HOTOVO |
 | `tel_aviv_2022` | [Tel Aviv Watergen Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#tel-aviv-2022) | Tel Aviv | ATP 250 | 2022-09-26 – 2022-10-02 | HOTOVO |
 | `almaty` | Astana | Astana | ATP 500 | 2022-10-03 – 2022-10-09 | HOTOVO |
 | `tokyo` | Japan Open [alias] | — | ATP 500 | 2022-10-03 – 2022-10-09 | NEZAHÁJENO |
@@ -3398,3 +3398,5 @@ Zdroj pro 2027: [ATP kalendář zveřejněný 14. 1. 2026](https://www.atptour.c
 **Aktualizace pokrytí 2026-12-01:** Tel Aviv 2022 nominálně dokončen; ATP Day1 textově, dobový izraelský plán a listina, Q finance5090/2775 sekundární shoda P*, Q2/Main překryv a rozdíl session16:00 vs singlové F18:30. Zpětně synchronizováno 11 již hotových profilů od Kitzbühelu po Seoul včetně US Open 2022; 54/69 hotovo, 2 otevřené, 13 nezahájeno v roce 2022.
 
 **Aktualizace pokrytí 2026-12-01:** Astana 2022 nominálně dokončena; oba konečné ATP losy a finanční tabulky, ATP Media Information 2.10. vizuálně, Main23+1SE+3+1 podmíněná WC+4Q/Q13+3, Q20/10/0, 43 uzlů a USD proti chybnému záhlaví EUR doloženy. Registry synchronizovány; opraven zastaralý součet hlavního registru a doplněna chybějící fronta Tel Aviv.
+
+**Aktualizace pokrytí 2026-12-01:** Sofia 2022 nominálně dokončena; oba konečné ATP losy vizuálně, původní červencový denní plán, 28/16 a 39 uzlů, Q12/6/0, 416950 EUR singlových odměn, skutečné dvě Main WC proti třem nominálním. Registry synchronizovány.

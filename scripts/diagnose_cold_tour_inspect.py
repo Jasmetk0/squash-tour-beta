@@ -334,6 +334,137 @@ def install_fingerprint_observers():
     return report
 
 
+def install_identity_observers():
+    """Conservative shadow cache of exact private objects, never used to return values.
+
+    Retain weak references to the source models only, so the observer cannot
+    extend their lifetime. Scope-local metadata disappears with the existing
+    private replay scope. A dead source is a miss (under-counts feasible reuse).
+    Actual fingerprint/serialization still runs on EVERY original call.
+    """
+    import inspect
+    import weakref
+    from beta_engine.domain.tournaments import calendar_global_slots as slots
+
+    counts = collections.Counter()
+    enc = collections.Counter()
+    descriptor = slots.GlobalSlot.__dict__["snapshot_fingerprint"]
+    original = descriptor.fget
+    original_dumps = json.dumps
+    source_lines, first = inspect.getsourcelines(slots._incremental_checkpoint_fingerprint)
+    event_line, = [first+i for i,line in enumerate(source_lines)
+                   if "encoded = encode(event.model_dump(mode='json'))" in line]
+
+    @functools.wraps(original)
+    def observed_snapshot(value):
+        if not active:
+            return original(value)
+        scope = slots._replay_projections.get()
+        counts["calls"] += 1
+        if scope is None:
+            counts["outside_scope"] += 1
+            return original(value)
+        memo = scope["fingerprints"]
+        known = memo.get((id(value), "slot_snapshot"))
+        if known is not None and known[0] is value:
+            counts["existing_hits"] += 1
+            return original(value)
+        counts["actual_scoped_computations"] += 1
+        # The snapshot is a function ONLY of these scalar fields, week, players
+        # and authorities. accepted/scheduled/walkovers do not participate.
+        scalar = (value.schema_version == "calendar_global_slot.v4", value.run_id,
+                  value.branch_id, value.number, value.source_checkpoint_fingerprint,
+                  value.source_health_fingerprint)
+        objects = (value.week, value.players, value.authorities)
+        index = (scalar, tuple(id(x) for x in objects))
+        shadow = scope.setdefault("_diag_snapshot_identity", {})
+        prior = shadow.get(index)
+        old = prior[0]() if prior else None
+        hit = old is not None and old.week is value.week and old.players is value.players and old.authorities is value.authorities
+        # More permissive exact-element key, useful if Pydantic reconstructed
+        # only a tuple wrapper. Still compare identity of every constituent.
+        member_key = (scalar, id(value.week), tuple(map(id,value.players)),
+                      tuple(map(id,value.authorities)))
+        members = scope.setdefault("_diag_snapshot_members", {})
+        prior_m = members.get(member_key)
+        old_m = prior_m[0]() if prior_m else None
+        hit_m = (old_m is not None and old_m.week is value.week
+                 and len(old_m.players)==len(value.players) and len(old_m.authorities)==len(value.authorities)
+                 and all(a is b for a,b in zip(old_m.players,value.players))
+                 and all(a is b for a,b in zip(old_m.authorities,value.authorities)))
+        start = time.thread_time_ns()
+        result = original(value)
+        cpu = time.thread_time_ns()-start
+        counts["actual_scoped_cpu_ns"] += cpu
+        if hit:
+            counts["same_tuple_hits"] += 1
+            counts["same_tuple_cpu_ns"] += cpu
+            if result != prior[1]:
+                counts["same_tuple_digest_mismatch"] += 1
+        if hit_m:
+            counts["same_member_hits"] += 1
+            counts["same_member_cpu_ns"] += cpu
+            if result != prior_m[1]:
+                counts["same_member_digest_mismatch"] += 1
+        try:
+            ref = weakref.ref(value)
+        except TypeError:
+            counts["weakref_unavailable"] += 1
+        else:
+            shadow[index] = (ref,result)
+            members[member_key] = (ref,result)
+            for table in (shadow,members):
+                while len(table)>128:
+                    table.pop(next(iter(table)))
+        return result
+
+    slots.GlobalSlot.snapshot_fingerprint = property(observed_snapshot, descriptor.fset, descriptor.fdel, descriptor.__doc__)
+
+    @functools.wraps(original_dumps)
+    def observed_dumps(*args, **kwargs):
+        if not active:
+            return original_dumps(*args, **kwargs)
+        caller = sys._getframe(1)
+        if caller.f_code.co_name != "encode" or caller.f_back is None:
+            return original_dumps(*args, **kwargs)
+        outer = caller.f_back
+        if outer.f_code.co_name != "_incremental_checkpoint_fingerprint" or outer.f_lineno != event_line:
+            return original_dumps(*args, **kwargs)
+        event = outer.f_locals["event"]
+        scope = outer.f_locals["scope"]
+        start = time.thread_time_ns()
+        value = original_dumps(*args, **kwargs)
+        cpu = time.thread_time_ns()-start
+        raw = value.encode("utf-8")
+        size = len(raw)
+        digest = hashlib.sha256(raw).digest()
+        enc.update(calls=1,bytes=size,cpu_ns=cpu)
+        try:
+            ref = weakref.ref(event)
+        except TypeError:
+            enc["weakref_unavailable"] += 1
+            return value
+        # Simulate several bounded byte budgets with metadata ONLY. A hit is
+        # counted only for same live object and exactly equal actual encoding.
+        for limit in (16,32,64):
+            table = scope.setdefault(f"_diag_event_lru_{limit}", collections.OrderedDict())
+            prior = table.pop(id(event),None)
+            if prior is not None and prior[0]() is event:
+                if prior[1] == digest and prior[2] == size:
+                    enc.update({f"hit_{limit}":1,f"hit_bytes_{limit}":size,f"hit_cpu_ns_{limit}":cpu})
+                else:
+                    enc[f"digest_mismatch_{limit}"] += 1
+            if size <= limit*1024*1024:
+                table[id(event)] = (ref,digest,size)
+                while sum(x[2] for x in table.values()) > limit*1024*1024 or len(table)>128:
+                    table.popitem(last=False)
+        return value
+
+    json.dumps = observed_dumps
+    return lambda: {"slot_snapshot":dict(counts),"event_encoding":dict(enc),
+                    "notes":"Weak references, scope-local identity shadow only, all actual work runs unchanged. Byte budgets count hypothetical canonical event bytes, not retained objects or auxiliary encodings. CPU excludes model_dump and diagnostic overhead; hits are conservative due to weak refs."}
+
+
 def read_memory():
     m = harness.memory_kib()
     return {key: round(m.get(key, 0) / 1024, 3) for key in ("VmRSS", "VmHWM")}
@@ -344,7 +475,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--sha256", required=True)
-    parser.add_argument("--mode", choices=("timing", "phases", "profile", "alloc", "fingerprints"), required=True)
+    parser.add_argument("--mode", choices=("timing", "phases", "profile", "alloc", "fingerprints", "identities"), required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     args.root = args.root.resolve()
@@ -359,6 +490,10 @@ def main():
     if args.mode == "fingerprints":
         from tests.api.test_saved_revision_history_api import ApiServer
         fingerprints = install_fingerprint_observers()
+    identities = None
+    if args.mode == "identities":
+        from tests.api.test_saved_revision_history_api import ApiServer
+        identities = install_identity_observers()
     hargs = SimpleNamespace(sha256=args.sha256, scenario="states", mode=args.mode if args.mode in ("profile", "alloc") else "timing", root=args.root)
     server, client, log = harness.serve(database, hargs, stage="cold-diagnostic")
     samples = []
@@ -380,7 +515,7 @@ def main():
             before = read_memory()
             gc_before = gc.get_stats()
             allocated_before = getattr(sys, "getallocatedblocks", lambda: None)()
-            active = args.mode in ("phases", "fingerprints")
+            active = args.mode in ("phases", "fingerprints", "identities")
             request_start = time.monotonic_ns()
             try:
                 view = harness.Tour(client, "run", "branch").inspect("first-after-restart")
@@ -414,6 +549,8 @@ def main():
     }
     if fingerprints is not None:
         args.out.with_name("fingerprints.json").write_text(json.dumps(fingerprints(), indent=2))
+    if identities is not None:
+        args.out.with_name("identities.json").write_text(json.dumps(identities(), indent=2))
     args.out.write_text(json.dumps(result, indent=2))
     print("COLD_RESULT", json.dumps({k:v for k,v in result.items() if k not in ("rss_samples","phases","repeated_large_raw_checkpoint_inputs")}), flush=True)
     if args.mode == "profile":

@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"mutua-madrilea-madrid-open-2010","coverage":"| 2010 | [Mutua Madrileña Madrid Open](#mutua-madrilea-madrid-open-2010) | ✓ | ✓* | ? | ? | ✓ | ? | ✓* | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"mutua-madrileña-madrid-open-2010","coverage":"| 2010 | [Mutua Madrileña Madrid Open](#mutua-madrileña-madrid-open-2010) | ✓ | ✓* | ? | ? | ✓ | ? | ✓* | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## Mutua Madrileña Madrid Open 2010
 
 **Stav: ROZPRACOVÁNO**

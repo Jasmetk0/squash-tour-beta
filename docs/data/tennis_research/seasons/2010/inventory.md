@@ -31,8 +31,8 @@
 | `munich` | [BMW Open by FWU Retakaful](REAL_TENNIS_TOURNAMENT_REGISTER.md#bmw-open-by-fwu-retakaful-2010) | Munich | ATP 250 | 2010-05-02 – 2010-05-09 | @@STATUS:munich@@ |
 | `belgrade_2012` | [Serbia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#serbia-open-2010) | Belgrade | ATP 250 | 2010-05-03 – 2010-05-09 | @@STATUS:belgrade_2012@@ |
 | `estoril` | [Estoril Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#estoril-open-2010) | Oeiras (Jamor) | ATP 250 | 2010-05-03 – 2010-05-09 | @@STATUS:estoril@@ |
-| `madrid` | [Mutua Madrileña Madrid Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#mutua-madrilea-madrid-open-2010) | Madrid | Masters 1000 | 2010-05-09 – 2010-05-16 | @@STATUS:madrid@@ |
-| `lyon_old` | Nice | Nice | ATP 250 | 2010-05-16 – 2010-05-22 | @@STATUS:lyon_old@@ |
+| `madrid` | [Mutua Madrileña Madrid Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#mutua-madrileña-madrid-open-2010) | Madrid | Masters 1000 | 2010-05-09 – 2010-05-16 | @@STATUS:madrid@@ |
+| `lyon_old` | [Open de Nice Côte d’Azur](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-nice-côte-dazur-2010) | Nice | ATP 250 | 2010-05-16 – 2010-05-22 | @@STATUS:lyon_old@@ |
 | `halle` | Terra Wortmann Open [alias] | — | ATP 250 | 2010-06-07 – 2010-06-13 | @@STATUS:halle@@ |
 | `queens_club` | Queen’s Club Championships [alias] | — | ATP 250 | 2010-06-07 – 2010-06-13 | @@STATUS:queens_club@@ |
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2010-06-13 – 2010-06-19 | @@STATUS:eastbourne@@ |

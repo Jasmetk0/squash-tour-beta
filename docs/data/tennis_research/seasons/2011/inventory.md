@@ -22,7 +22,7 @@
 | `delray_beach` | [Delray Beach International Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#delray-beach-international-tennis-championships-2011) | Delray Beach | ATP 250 | 2011-02-21 – 2011-02-27 | @@STATUS:delray_beach@@ |
 | `dubai` | [Dubai Duty Free Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#dubai-duty-free-tennis-championships-2011) | Dubai | ATP 500 | 2011-02-21 – 2011-02-26 | @@STATUS:dubai@@ |
 | `indian_wells` | [BNP Paribas Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-open-2011) | Indian Wells | Masters 1000 | 2011-03-10 – 2011-03-20 | @@STATUS:indian_wells@@ |
-| `miami` | Miami Open [alias] | — | Masters 1000 | 2011-03-23 – 2011-04-03 | @@STATUS:miami@@ |
+| `miami` | [Sony Ericsson Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sony-ericsson-open-2011) | Key Biscayne | Masters 1000 | 2011-03-23 – 2011-04-03 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2011-04-04 – 2011-04-10 | @@STATUS:houston@@ |
 | `marrakech` | Casablanca | Casablanca | ATP 250 | 2011-04-04 – 2011-04-10 | @@STATUS:marrakech@@ |
 | `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2011-04-10 – 2011-04-17 | @@STATUS:monte_carlo@@ |

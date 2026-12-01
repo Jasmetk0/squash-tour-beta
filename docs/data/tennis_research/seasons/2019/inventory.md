@@ -46,7 +46,7 @@
 | `atlanta` | [BB&T Atlanta Open presented by First Data](REAL_TENNIS_TOURNAMENT_REGISTER.md#bbt-atlanta-open-presented-by-first-data-2019) | — | ATP 250 | 2019-07-22 – 2019-07-28 | @@STATUS:atlanta@@ |
 | `gstaad` | [J. Safra Sarasin Swiss Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#j-safra-sarasin-swiss-open-gstaad-2019) | — | ATP 250 | 2019-07-22 – 2019-07-28 | @@STATUS:gstaad@@ |
 | `hamburg` | [Hamburg European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#hamburg-european-open-2019) | — | ATP 500 | 2019-07-22 – 2019-07-28 | @@STATUS:hamburg@@ |
-| `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2019-07-27 – 2019-08-04 | @@STATUS:washington@@ |
+| `washington` | [Citi Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#citi-open-2019) | — | ATP 500 | 2019-07-29 – 2019-08-04 | @@STATUS:washington@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2019-07-29 – 2019-08-03 | @@STATUS:kitzbuhel@@ |
 | `los_cabos` | Los Cabos Open [alias] | — | ATP 250 | 2019-07-29 – 2019-08-03 | @@STATUS:los_cabos@@ |
 | `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2019-08-05 – 2019-08-11 | @@STATUS:canadian_open@@ |

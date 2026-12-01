@@ -38,7 +38,7 @@
 | `eastbourne` | [AEGON International](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-international-2010) | Eastbourne | ATP 250 | 2010-06-13 – 2010-06-19 | @@STATUS:eastbourne@@ |
 | `s_hertogenbosch` | [UNICEF Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#unicef-open-2010) | Rosmalen ('s-Hertogenbosch) | ATP 250 | 2010-06-13 – 2010-06-19 | @@STATUS:s_hertogenbosch@@ |
 | `newport` | [Campbell’s Hall of Fame Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#campbells-hall-of-fame-tennis-championships-2010) | Newport | ATP 250 | 2010-07-05 – 2010-07-11 | @@STATUS:newport@@ |
-| `bastad` | Nordea Open [alias] | — | ATP 250 | 2010-07-12 – 2010-07-18 | @@STATUS:bastad@@ |
+| `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2010) | Båstad | ATP 250 | 2010-07-12 – 2010-07-18 | @@STATUS:bastad@@ |
 | `stuttgart` | Stuttgart | Stuttgart | ATP 250 | 2010-07-12 – 2010-07-18 | @@STATUS:stuttgart@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2010-07-19 – 2010-07-25 | @@STATUS:atlanta@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2010-07-19 – 2010-07-25 | @@STATUS:hamburg@@ |

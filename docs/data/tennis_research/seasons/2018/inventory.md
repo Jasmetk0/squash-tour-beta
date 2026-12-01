@@ -33,8 +33,8 @@
 | `munich` | [BMW Open by FWU](REAL_TENNIS_TOURNAMENT_REGISTER.md#bmw-open-by-fwu-2018) | Munich | ATP 250 | 2018-04-30 – 2018-05-06 | @@STATUS:munich@@ |
 | `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2018-05-06 – 2018-05-13 | @@STATUS:madrid@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2018-05-13 – 2018-05-20 | @@STATUS:rome@@ |
-| `lyon_old` | [Open Parc Auvergne-Rhône-Alpes Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-parc-auvergne-rhone-alpes-lyon-2018) | Lyon | ATP 250 | 2018-05-20 – 2018-05-26 | @@STATUS:lyon_old@@ |
-| `geneva` | Geneva Open [alias] | — | ATP 250 | 2018-05-21 – 2018-05-26 | @@STATUS:geneva@@ |
+| `lyon_old` | [Open Parc Auvergne-Rhône-Alpes Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-parc-auvergne-rhône-alpes-lyon-2018) | Lyon | ATP 250 | 2018-05-20 – 2018-05-26 | @@STATUS:lyon_old@@ |
+| `geneva` | [Banque Eric Sturdza Geneva Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#banque-eric-sturdza-geneva-open-2018) | Geneva | ATP 250 | 2018-05-20 – 2018-05-26 | @@STATUS:geneva@@ |
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2018-06-11 – 2018-06-17 | @@STATUS:s_hertogenbosch@@ |
 | `stuttgart` | BOSS OPEN [alias] | — | ATP 250 | 2018-06-11 – 2018-06-17 | @@STATUS:stuttgart@@ |
 | `halle` | Terra Wortmann Open [alias] | — | ATP 500 | 2018-06-18 – 2018-06-24 | @@STATUS:halle@@ |

@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"open-parc-auvergne-rhone-alpes-lyon-2018","coverage":"| 2018 | [Open Parc Auvergne-Rhône-Alpes Lyon](#open-parc-auvergne-rhone-alpes-lyon-2018) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |","summary":null} -->
+<!-- tennis-profile {"anchor":"open-parc-auvergne-rhône-alpes-lyon-2018","coverage":"| 2018 | [Open Parc Auvergne-Rhône-Alpes Lyon](#open-parc-auvergne-rhône-alpes-lyon-2018) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |","summary":null} -->
 ## Open Parc Auvergne-Rhône-Alpes Lyon 2018
 
 **Stav: HOTOVO** (nominální rozsah) — rešerše 2026-12-01; mužská dvouhra.

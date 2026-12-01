@@ -61,6 +61,7 @@ class Research:
         self._load_profiles()
         self._load_inventory()
         self._validate_layout()
+        self._load_future_inventory()
         self._load_open()
 
     def _load_profiles(self):
@@ -149,6 +150,44 @@ class Research:
         season_paths = {f"seasons/{year}/inventory.md" for year in range(1990, 2031)}
         require(season_paths <= set(self.inventory_layout), "missing seasonal inventory layout")
         self.new = sorted(set(self.profiles) - set(old))
+
+    def _load_future_inventory(self):
+        # The 2026 future row is part of the six-column seasonal inventory.
+        # Later announced editions have a different, preserved table shape.
+        self.future_keys = {k for k, row in self.rows.items() if row["status"] in ("BUDOUCÍ", "PŘEDBĚŽNÉ")}
+        self.future_counts = {label:sum(row["status"] == label for row in self.rows.values())
+                              for label in ("BUDOUCÍ", "PŘEDBĚŽNÉ")}
+        for year in range(2027, 2031):
+            path = self.root / "seasons" / str(year) / "inventory.md"
+            for line in read(path).splitlines():
+                if not re.search(r"\| (BUDOUCÍ|PŘEDBĚŽNÉ) \|$", line):
+                    continue
+                row = cells(line)
+                if year == 2027:
+                    require(len(row) == 5, f"future inventory shape: {year}")
+                    ident = row[0]
+                else:
+                    require(len(row) == 5 and row[0] == str(year), f"future inventory year: {year}")
+                    ident = row[1]
+                require(re.fullmatch(r"\x60[a-z0-9_][a-z0-9_-]*\x60", ident),
+                        f"future inventory ID: {ident}")
+                key = str(year) + "/" + ident[1:-1]
+                require(key not in self.future_keys, f"duplicate future inventory ID: {key}")
+                self.future_keys.add(key)
+                self.future_counts[row[-1]] += 1
+        horizon = read(self.root / "baseline/future-horizon-and-history.md")
+        for line in horizon.splitlines():
+            if not re.search(r"\| (BUDOUCÍ|PŘEDBĚŽNÉ) \|$", line):
+                continue
+            row = cells(line)
+            require(len(row) == 5 and row[-1] == "PŘEDBĚŽNÉ",
+                    "conditional horizon row shape")
+            ident = re.fullmatch(r"\x60([a-z0-9_][a-z0-9_-]*)\x60 \(referenční klíč\)", row[1])
+            require(ident, "conditional horizon reference")
+            key = row[0] + "/" + ident[1]
+            require(key not in self.future_keys, f"duplicate future reference: {key}")
+            self.future_keys.add(key)
+            self.future_counts[row[-1]] += 1
 
     def _load_open(self):
         for path in sorted(self.root.glob("seasons/*/open/*.json")):
@@ -276,6 +315,23 @@ class Research:
         s = self.state()
         for label, field in ((DONE,"done"),(OPEN,"open"),(TODO,"unstarted")):
             require(status_rows.count(label) == s[field], f"rendered inventory count: {label}")
+        for label, count in self.future_counts.items():
+            require(status_rows.count(label) == count, f"future inventory count: {label}")
+        cancelled = sum(t["cancelled"] for t in self.season_counts.values())
+        require(status_rows.count("NEKONÁNO") == cancelled, "cancelled inventory count")
+        # Guard the preserved census/provenance summary against accidental calendar changes.
+        historical = s["done"] + s["open"] + s["unstarted"]
+        atp = sum(t["atp"] for t in self.season_counts.values())
+        gs = sum(t["gs"] for t in self.season_counts.values())
+        intro = read(self.root / "baseline/inventory-intro.md")
+        require(f"{historical} historických edic k rešerši podle dosavadního soupisu ({atp} ATP + {gs} Grand Slamů" in intro,
+                "historical census summary must be reconciled in a separate calendar audit")
+        require(f"{self.future_counts['BUDOUCÍ']} identifikovaných budoucích edic:" in intro,
+                "future census summary mismatch")
+        require(f"{self.future_counts['PŘEDBĚŽNÉ']} předběžné záznamy" in intro,
+                "conditional census summary mismatch")
+        require(f"{cancelled} známých nekonaných edic" in intro and
+                f"Celkem {len(status_rows)} řádků:" in intro, "inventory total summary mismatch")
         return reg, inv
 
     def check_baseline(self):

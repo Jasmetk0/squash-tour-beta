@@ -15,6 +15,17 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(a.validate(), Research().validate())
         self.assertEqual(a.state(), Research().state())
 
+    def test_duplicate_future_edition(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "research"
+            shutil.copytree(ROOT, root)
+            path = root / "seasons/2027/inventory.md"
+            source = read(path)
+            row = next(line for line in source.splitlines() if line.endswith("| BUDOUCÍ |"))
+            path.write_text(source + "\n" + row + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate future inventory ID"):
+                Research(root)
+
     def test_parallel_new_profiles_and_invalid_gate(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "research"

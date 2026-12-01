@@ -29,5 +29,17 @@
     "2022/almaty"
   ],
   "exact_register": true,
-  "exact_inventory": true
+  "exact_inventory": true,
+  "context_measurement": {
+    "baseline_full_documents_bytes": 3210509,
+    "method_bytes": 7948,
+    "state_snapshot_bytes": 5826,
+    "season_2022_inventory_bytes": 11272,
+    "agent_readme_bytes": 5465,
+    "example_tokyo_2022_profile_bytes": 6980,
+    "example_open_item_bytes": 339,
+    "new_edition_bytes": 30511,
+    "existing_edition_audit_bytes": 37830,
+    "note": "UTF-8 file sizes; excludes external sources, tool overhead and tokenization. Full original files are a comparison baseline, not a claim that every prior agent read all bytes."
+  }
 }

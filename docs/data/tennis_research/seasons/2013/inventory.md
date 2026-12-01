@@ -16,7 +16,7 @@
 | `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2013) | Rotterdam | ATP 500 | 2013-02-11 – 2013-02-17 | @@STATUS:rotterdam@@ |
 | `sao_paulo` | [Brasil Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#brasil-open-2013) | São Paulo | ATP 250 | 2013-02-11 – 2013-02-17 | @@STATUS:sao_paulo@@ |
 | `buenos_aires` | [Copa Claro](REAL_TENNIS_TOURNAMENT_REGISTER.md#copa-claro-2013) | Buenos Aires | ATP 250 | 2013-02-18 – 2013-02-24 | @@STATUS:buenos_aires@@ |
-| `lyon` | Marseille | Marseille | ATP 250 | 2013-02-18 – 2013-02-24 | @@STATUS:lyon@@ |
+| `lyon` | [Open 13](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-13-2013) | Marseille | ATP 250 | 2013-02-18 – 2013-02-24 | @@STATUS:lyon@@ |
 | `rio` | Memphis | Memphis | ATP 500 | 2013-02-18 – 2013-02-24 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2013-02-25 – 2013-03-02 | @@STATUS:acapulco@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2013-02-25 – 2013-03-03 | @@STATUS:delray_beach@@ |

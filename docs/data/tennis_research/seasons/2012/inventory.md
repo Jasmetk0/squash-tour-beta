@@ -30,7 +30,7 @@
 | `belgrade_clay_2021` | Bucharest | Bucharest | ATP 250 | 2012-04-23 – 2012-04-29 | @@STATUS:belgrade_clay_2021@@ |
 | `belgrade_2012` | Belgrade | Belgrade | ATP 250 | 2012-04-30 – 2012-05-06 | @@STATUS:belgrade_2012@@ |
 | `estoril` | Oeiras | Oeiras | ATP 250 | 2012-04-30 – 2012-05-06 | @@STATUS:estoril@@ |
-| `munich` | BMW Open [alias] | — | ATP 250 | 2012-04-30 – 2012-05-06 | @@STATUS:munich@@ |
+| `munich` | [BMW Open by Atlanticlux](REAL_TENNIS_TOURNAMENT_REGISTER.md#bmw-open-by-atlantislux-2012) | Munich | ATP 250 | 2012-04-30 – 2012-05-06 | @@STATUS:munich@@ |
 | `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2012-05-06 – 2012-05-13 | @@STATUS:madrid@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2012-05-13 – 2012-05-20 | @@STATUS:rome@@ |
 | `lyon_old` | Nice | Nice | ATP 250 | 2012-05-20 – 2012-05-26 | @@STATUS:lyon_old@@ |

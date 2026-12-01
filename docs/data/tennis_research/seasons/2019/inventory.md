@@ -64,7 +64,7 @@
 | `stockholm` | [Intrum Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#intrum-stockholm-open-2019) | Stockholm | ATP 250 | 2019-10-14 – 2019-10-20 | @@STATUS:stockholm@@ |
 | `basel` | [Swiss Indoors Basel](REAL_TENNIS_TOURNAMENT_REGISTER.md#swiss-indoors-basel-2019) | Basel | ATP 500 | 2019-10-21 – 2019-10-27 | @@STATUS:basel@@ |
 | `vienna` | [Erste Bank Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-2019) | Vienna | ATP 500 | 2019-10-21 – 2019-10-27 | @@STATUS:vienna@@ |
-| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2019-10-28 – 2019-11-03 | @@STATUS:paris_masters@@ |
+| `paris_masters` | [Rolex Paris Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#rolex-paris-masters-2019) | Paris | Masters 1000 | 2019-10-28 – 2019-11-03 | @@STATUS:paris_masters@@ |
 | `next_gen_atp_finals` | Next Gen ATP Finals | — | Next Gen Finals | 2019-11-05 – 2019-11-09 | @@STATUS:next_gen_atp_finals@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2019-11-10 – 2019-11-17 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |

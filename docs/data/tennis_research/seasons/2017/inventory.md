@@ -60,7 +60,7 @@
 | `beijing` | [China Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#china-open-2017) | Beijing | ATP 500 | 2017-10-02 – 2017-10-08 | @@STATUS:beijing@@ |
 | `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2017) | Tokyo | ATP 500 | 2017-10-02 – 2017-10-08 | @@STATUS:tokyo@@ |
 | `shanghai` | [Shanghai Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#shanghai-rolex-masters-2017) | Shanghai | Masters 1000 | 2017-10-08 – 2017-10-15 | @@STATUS:shanghai@@ |
-| `brussels` | Antwerp | Antwerp | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:brussels@@ |
+| `brussels` | [European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#european-open-2017) | Antwerp | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:brussels@@ |
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2017-10-16 – 2017-10-22 | @@STATUS:stockholm@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2017-10-23 – 2017-10-29 | @@STATUS:basel@@ |

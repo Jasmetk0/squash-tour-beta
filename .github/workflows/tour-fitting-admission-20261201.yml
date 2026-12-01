@@ -1,0 +1,118 @@
+name: Tour Inspect focused fitting-cache regression
+on:
+  push:
+    branches:
+      - diag/tour-origin-full-week-20261201
+    paths:
+      - '.github/workflows/tour-fitting-admission-20261201.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  screen:
+    name: fitting-${{ matrix.population }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        population: [8, 512]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: af3762cbaded50fc8b3422394d4f7a639365ecfa
+          path: engine-a
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e4d0953b59bb2a8d19906e874213ee92049189df
+          path: engine-b
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c1513a52ab725c67764ca693c4e262efd7612253
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 7d538ddbdf85806209ff5fa239c45af476c8213a
+          path: diag
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Generate actual fitting Saved fixture once and alternate fresh-process reads
+        shell: bash
+        timeout-minutes: 59
+        env:
+          POPULATION: ${{ matrix.population }}
+          BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+          BETA_ENGINE_MATCH_WORKERS: '0'
+          PYTHONHASHSEED: '0'
+          PYTHONUNBUFFERED: '1'
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/admission-evidence"
+          mkdir -p "$e"
+          test "$(git -C engine-a rev-parse HEAD)" = af3762cbaded50fc8b3422394d4f7a639365ecfa
+          test "$(git -C engine-b rev-parse HEAD)" = e4d0953b59bb2a8d19906e874213ee92049189df
+          test "$(git -C engine-b rev-parse HEAD:src)" = 367bddc04f2e372e64653abf957a9c5e4617f2d3
+          cmp engine-a/.github/requirements/fast-ci-linux.lock.txt engine-b/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r engine-a/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip freeze --all > "$e/dependencies.txt"
+          lscpu > "$e/cpu.txt"
+          for engine in engine-a engine-b; do
+            cp diag/scripts/{profile_fitting_saved_checkpoint.py,diagnose_tour_inspect_origin_ab.py} "$engine/scripts/"
+            cp harness/scripts/profile_native_tour_inspection.py "$engine/scripts/"
+            git -C "$engine" rev-parse HEAD HEAD:src > "$e/$engine.txt"
+            git -C "$engine" diff --exit-code -- src tests
+          done
+          db="$RUNNER_TEMP/fitting.sqlite"
+          (cd engine-a && PYTHONPATH=src:.:scripts timeout --kill-after=20s 28m python scripts/profile_fitting_saved_checkpoint.py --build "$db" --population "$POPULATION") 2>&1 | tee "$e/build.log"
+          sha=$(sha256sum "$db" | cut -d' ' -f1)
+          echo "$sha" > "$e/input-sha256.txt"
+          ORDER=ABBAAB
+          for ((i=0;i<${#ORDER};i++)); do
+            arm="${ORDER:i:1}"
+            label="$((i+1))-$arm"
+            echo "FITTING_TRIAL $label"
+            (cd "engine-${arm,,}" && PYTHONPATH=src:.:scripts timeout --kill-after=20s 4m python scripts/profile_fitting_saved_checkpoint.py --input "$db" --sha256 "$sha" --root "$RUNNER_TEMP/fit-$label" --out "$e/$label.json" --repeats 10) 2>&1 | tee "$e/$label.log"
+            rm -rf "$RUNNER_TEMP/fit-$label"
+          done
+          echo "$sha  $db" | sha256sum -c
+          python - <<'PY'
+          import json, os, statistics
+          from pathlib import Path
+          e=Path(os.environ["RUNNER_TEMP"])/"admission-evidence"
+          reports=[(p.stem[-1],json.loads(p.read_text())) for p in sorted(e.glob("[1-6]-[AB].json"))]
+          assert len(reports)==6
+          baseline=reports[0][1]
+          for arm,r in reports:
+              assert all(r[k]==baseline[k] for k in ("snapshot","physical","component_bytes","cache_limit"))
+              assert [q["response_sha256"] for q in r["requests"]]==[q["response_sha256"] for q in baseline["requests"]]
+              assert len(r["requests"])==11
+          summary={"population":int(os.environ["POPULATION"]),"component_bytes":baseline["component_bytes"],
+                   "equal":True,"arms":{}}
+          for arm in "AB":
+              subset=[r for a,r in reports if a==arm]
+              assert len(subset)==3
+              samples=[statistics.median(q["wall"] for q in r["requests"][1:]) for r in subset]
+              cpu=[statistics.median(q["cpu"] for q in r["requests"][1:]) for r in subset]
+              summary["arms"][arm]={"warm_wall_trial_medians":samples,"warm_wall_median":statistics.median(samples),
+                  "warm_cpu_trial_medians":cpu,"warm_cpu_median":statistics.median(cpu),
+                  "cold_wall":[r["requests"][0]["wall"] for r in subset],
+                  "peak_rss_kib":[max(q["memory"]["VmHWM"] for q in r["requests"]) for r in subset],
+                  "admission_observations":[r["admission_observation"] for r in subset],
+                  "cache_entry_sizes":[r["cache_entry_sizes"] for r in subset]}
+          (e/"summary.json").write_text(json.dumps(summary,indent=2))
+          print("FITTING_SUMMARY",json.dumps(summary))
+          PY
+      - name: Preserve reports only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fitting-admission-${{ matrix.population }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/admission-evidence
+          if-no-files-found: warn
+          retention-days: 14

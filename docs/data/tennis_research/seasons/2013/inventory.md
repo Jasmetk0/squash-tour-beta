@@ -38,7 +38,7 @@
 | `queens_club` | [Aegon Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2013) | London | ATP 250 | 2013-06-10 – 2013-06-16 | @@STATUS:queens_club@@ |
 | `s_hertogenbosch` | [Topshelf Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#topshelf-open-2013) | Rosmalen / ’s-Hertogenbosch | ATP 250 | 2013-06-16 – 2013-06-22 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | [Aegon International](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-international-2013) | Eastbourne | ATP 250 | 2013-06-17 – 2013-06-22 | @@STATUS:eastbourne@@ |
-| `bastad` | Nordea Open [alias] | — | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:bastad@@ |
+| `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2013) | Båstad | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:bastad@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:newport@@ |
 | `stuttgart` | Stuttgart | Stuttgart | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:stuttgart@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2013-07-15 – 2013-07-21 | @@STATUS:hamburg@@ |

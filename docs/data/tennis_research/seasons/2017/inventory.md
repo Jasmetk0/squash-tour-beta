@@ -27,7 +27,7 @@
 | `marrakech` | Grand Prix Hassan II [alias] | — | ATP 250 | 2017-04-10 – 2017-04-16 | @@STATUS:marrakech@@ |
 | `monte_carlo` | [Monte-Carlo Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#monte-carlo-rolex-masters-2017) | Roquebrune-Cap-Martin | Masters 1000 | 2017-04-16 – 2017-04-23 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2017-04-24 – 2017-04-30 | @@STATUS:barcelona@@ |
-| `belgrade_clay_2021` | Budapest | Budapest | ATP 250 | 2017-04-24 – 2017-04-30 | @@STATUS:belgrade_clay_2021@@ |
+| `belgrade_clay_2021` | [Gazprom Hungarian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gazprom-hungarian-open-2017) | Budapest | ATP 250 | 2017-04-24 – 2017-04-30 | @@STATUS:belgrade_clay_2021@@ |
 | `estoril` | Millennium Estoril Open [alias] | — | ATP 250 | 2017-05-01 – 2017-05-07 | @@STATUS:estoril@@ |
 | `istanbul_2018` | Istanbul Open (2018) [alias] | — | ATP 250 | 2017-05-01 – 2017-05-07 | @@STATUS:istanbul_2018@@ |
 | `munich` | BMW Open [alias] | — | ATP 250 | 2017-05-01 – 2017-05-07 | @@STATUS:munich@@ |

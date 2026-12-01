@@ -13,7 +13,7 @@
 | `montpellier` | [Open Sud de France](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sud-de-france-2018) | Montpellier | ATP 250 | 2018-02-05 – 2018-02-11 | @@STATUS:montpellier@@ |
 | `sofia` | [Diema Xtra Sofia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#diema-xtra-sofia-open-2018) | Sofia | ATP 250 | 2018-02-05 – 2018-02-11 | @@STATUS:sofia@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2018-02-12 – 2018-02-18 | @@STATUS:buenos_aires@@ |
-| `dallas` | New York | New York | ATP 250 | 2018-02-12 – 2018-02-18 | @@STATUS:dallas@@ |
+| `dallas` | [New York Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#new-york-open-2018) | New York | ATP 250 | 2018-02-12 – 2018-02-18 | @@STATUS:dallas@@ |
 | `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2018-02-12 – 2018-02-18 | @@STATUS:rotterdam@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2018-02-19 – 2018-02-25 | @@STATUS:delray_beach@@ |
 | `lyon` | Marseille | Marseille | ATP 250 | 2018-02-19 – 2018-02-25 | @@STATUS:lyon@@ |

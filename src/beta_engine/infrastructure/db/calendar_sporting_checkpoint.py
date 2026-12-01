@@ -175,21 +175,23 @@ def load_checkpoint(session, *, run_id, branch_id, _verified_source=None, _repos
     row = session.get(CalendarPlayerSportingCheckpointModel, (run_id, branch_id))
     if row is None:
         return None
+    # A different row fingerprint already disqualifies Saved-model reuse.
+    # The strict decoder below still authenticates the actual live row.
     if (_verified_source is not None
-        and (_verified_source.run_id,_verified_source.branch_id)==(run_id,branch_id)):
+        and (_verified_source.run_id, _verified_source.branch_id) == (run_id, branch_id)
+        and row.fingerprint == _verified_source.fingerprint):
         from beta_engine.domain.run_packages import canonical_hash
         from beta_engine.infrastructure.db.native_fork_source_projection import (
             known_live_value_fingerprint, remember_live_value_fingerprint,
         )
 
-        expected = _verified_source.fingerprint
         actual = known_live_value_fingerprint(_repository, run_id=run_id, branch_id=branch_id,
             kind=COMPONENT_KEY, raw=row.payload_json)
         if actual is None:
             actual = canonical_hash(json.loads(row.payload_json))
             remember_live_value_fingerprint(_repository, run_id=run_id, branch_id=branch_id,
                 kind=COMPONENT_KEY, raw=row.payload_json, fingerprint=actual)
-        if row.fingerprint == expected and actual == expected:
+        if actual == row.fingerprint:
             # Saved serialization sorts mapping keys (e.g. sets_won), while
             # live MatchEngine JSON retains insertion order. Compare canonical
             # values; a known decode result is bound to every actual raw byte,

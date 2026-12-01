@@ -41,7 +41,7 @@
 | `antalya_2019` | [Turkish Airlines Open Antalya](REAL_TENNIS_TOURNAMENT_REGISTER.md#turkish-airlines-open-antalya-2019) | — | ATP 250 | 2019-06-23 – 2019-06-29 | @@STATUS:antalya_2019@@ |
 | `eastbourne` | [Nature Valley International](REAL_TENNIS_TOURNAMENT_REGISTER.md#nature-valley-international-2019) | — | ATP 250 | 2019-06-24 – 2019-06-29 | @@STATUS:eastbourne@@ |
 | `newport` | [Hall of Fame Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#hall-of-fame-open-2019) | — | ATP 250 | 2019-07-15 – 2019-07-21 | @@STATUS:newport@@ |
-| `bastad` | Nordea Open [alias] | — | ATP 250 | 2019-07-15 – 2019-07-21 | @@STATUS:bastad@@ |
+| `bastad` | [Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#swedish-open-2019) | — | ATP 250 | 2019-07-15 – 2019-07-21 | @@STATUS:bastad@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2019-07-15 – 2019-07-21 | @@STATUS:umag@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2019-07-22 – 2019-07-28 | @@STATUS:atlanta@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2019-07-22 – 2019-07-28 | @@STATUS:gstaad@@ |

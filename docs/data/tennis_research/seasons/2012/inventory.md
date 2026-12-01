@@ -15,7 +15,7 @@
 | `dallas` | [SAP Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sap-open-2012) | San Jose | ATP 250 | 2012-02-13 – 2012-02-19 | @@STATUS:dallas@@ |
 | `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2012) | Rotterdam | ATP 500 | 2012-02-13 – 2012-02-19 | @@STATUS:rotterdam@@ |
 | `sao_paulo` | São Paulo | São Paulo | ATP 250 | 2012-02-13 – 2012-02-19 | @@STATUS:sao_paulo@@ |
-| `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2012-02-20 – 2012-02-26 | @@STATUS:buenos_aires@@ |
+| `buenos_aires` | [Copa Claro](REAL_TENNIS_TOURNAMENT_REGISTER.md#copa-claro-2012) | Buenos Aires | ATP 250 | 2012-02-20 – 2012-02-26 | @@STATUS:buenos_aires@@ |
 | `lyon` | Marseille | Marseille | ATP 250 | 2012-02-20 – 2012-02-26 | @@STATUS:lyon@@ |
 | `rio` | Memphis | Memphis | ATP 500 | 2012-02-20 – 2012-02-26 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2012-02-27 – 2012-03-03 | @@STATUS:acapulco@@ |

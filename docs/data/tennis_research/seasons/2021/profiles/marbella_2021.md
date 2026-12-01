@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"anytech365-andalucia-open-2021","coverage":"| 2021 | [AnyTech365 Andalucía Open](#anytech365-andalucia-open-2021) | ✓ | ✓ | ✓* | ? | ✓ | ✓* | ✓ | ✓* | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"anytech365-andalucía-open-2021","coverage":"| 2021 | [AnyTech365 Andalucía Open](#anytech365-andalucía-open-2021) | ✓ | ✓ | ✓* | ? | ✓ | ✓* | ✓ | ✓* | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## AnyTech365 Andalucía Open 2021
 
 **Stav: ROZPRACOVÁNO**

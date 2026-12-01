@@ -20,7 +20,7 @@
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2021-03-15 – 2021-03-20 | @@STATUS:acapulco@@ |
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2021-03-24 – 2021-04-04 | @@STATUS:miami@@ |
 | `cagliari_2021` | Sardegna Open [alias] | — | ATP 250 | 2021-04-05 – 2021-04-11 | @@STATUS:cagliari_2021@@ |
-| `marbella_2021` | [AnyTech365 Andalucía Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#anytech365-andalucia-open-2021) | Marbella | ATP 250 | 2021-04-05 – 2021-04-11 | @@STATUS:marbella_2021@@ |
+| `marbella_2021` | [AnyTech365 Andalucía Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#anytech365-andalucía-open-2021) | Marbella | ATP 250 | 2021-04-05 – 2021-04-11 | @@STATUS:marbella_2021@@ |
 | `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2021-04-11 – 2021-04-18 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2021-04-19 – 2021-04-25 | @@STATUS:barcelona@@ |
 | `belgrade_clay_2021` | Belgrade | Belgrade | ATP 250 | 2021-04-19 – 2021-04-25 | @@STATUS:belgrade_clay_2021@@ |

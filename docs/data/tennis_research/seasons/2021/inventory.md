@@ -46,7 +46,7 @@
 | `atlanta` | [Truist Atlanta Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#truist-atlanta-open-2021) | Atlanta | ATP 250 | 2021-07-26 – 2021-08-01 | @@STATUS:atlanta@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2021-07-26 – 2021-07-31 | @@STATUS:kitzbuhel@@ |
 | `washington` | [Citi Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#citi-open-2021) | Washington, D.C. | ATP 500 | 2021-08-02 – 2021-08-08 | @@STATUS:washington@@ |
-| `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2021-08-09 – 2021-08-15 | @@STATUS:canadian_open@@ |
+| `canadian_open` | [National Bank Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#national-bank-open-2021) | Toronto | Masters 1000 | 2021-08-09 – 2021-08-15 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati | Cincinnati | Masters 1000 | 2021-08-15 – 2021-08-22 | @@STATUS:cincinnati@@ |
 | `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2021-08-22 – 2021-08-28 | @@STATUS:winston_salem@@ |
 | `almaty` | Nur-Sultan | Nur-Sultan | ATP 250 | 2021-09-20 – 2021-09-26 | @@STATUS:almaty@@ |

@@ -11,7 +11,7 @@
 | `hong_kong` | Pune | Pune | ATP 250 | 2020-02-03 – 2020-02-09 | @@STATUS:hong_kong@@ |
 | `montpellier` | [Open Sud de France](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sud-de-france-2020) | Montpellier | ATP 250 | 2020-02-03 – 2020-02-09 | @@STATUS:montpellier@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2020-02-10 – 2020-02-16 | @@STATUS:buenos_aires@@ |
-| `dallas` | New York | New York | ATP 250 | 2020-02-10 – 2020-02-16 | @@STATUS:dallas@@ |
+| `dallas` | [New York Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#new-york-open-2020) | New York | ATP 250 | 2020-02-10 – 2020-02-16 | @@STATUS:dallas@@ |
 | `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2020-02-10 – 2020-02-16 | @@STATUS:rotterdam@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2020-02-17 – 2020-02-23 | @@STATUS:delray_beach@@ |
 | `lyon` | Grand Prix Auvergne-Rhône-Alpes [alias] | — | ATP 250 | 2020-02-17 – 2020-02-23 | @@STATUS:lyon@@ |

@@ -69,6 +69,18 @@ def test_changed_draft_compact_origins_equal_uncached_and_reject_physical_corrup
         assert final["saved"]
     with ApiServer(database_url=f"sqlite:///{path}") as restarted:
         assert inspect(restarted) == final
+        # Exercise a second changed Draft on the restarted process so the
+        # cross-request compact inputs are certainly warm before corruption.
+        week = final["state"]["week"]
+        execute(restarted, command(final, "create-edition", name="compact:restart-create", data={
+            "schema_version": "calendar_tournament_edition.v2", "simulation_seed": 19,
+            "edition_id": "compact-restart", "name": "Compact restart",
+            "week": {**week, "week": week["week"] + 3},
+            "announcement_week": {**week, "week": week["week"] + 2},
+            "start_slot": 1, "main_entrant_count": 4, "ranked": True, "validity_weeks": 52,
+            "point_table": {"champion": 100, "finalist": 60, "semifinal": 30},
+        }))
+        assert not inspect(restarted)["saved"]
         assert any(k[3] == played[0] for k in _compact_keys(restarted.app.state.runtime.repository))
         # The real physical Saved v2 node of an earlier played origin is
         # changed after a successful read. No retained decode can authorize it.

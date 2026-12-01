@@ -43,7 +43,7 @@
 | `eastbourne` | [Nature Valley International](REAL_TENNIS_TOURNAMENT_REGISTER.md#nature-valley-international-2018) | Eastbourne | ATP 250 | 2018-06-25 – 2018-06-30 | @@STATUS:eastbourne@@ |
 | `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2018) | Båstad | ATP 250 | 2018-07-16 – 2018-07-22 | @@STATUS:bastad@@ |
 | `newport` | [Dell Technologies Hall of Fame Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#dell-technologies-hall-of-fame-open-2018) | Newport | ATP 250 | 2018-07-16 – 2018-07-22 | @@STATUS:newport@@ |
-| `umag` | Croatia Open [alias] | — | ATP 250 | 2018-07-16 – 2018-07-22 | @@STATUS:umag@@ |
+| `umag` | [Plava Laguna Croatia Open Umag](REAL_TENNIS_TOURNAMENT_REGISTER.md#plava-laguna-croatia-open-umag-2018) | Umag | ATP 250 | 2018-07-16 – 2018-07-22 | @@STATUS:umag@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2018-07-23 – 2018-07-29 | @@STATUS:atlanta@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2018-07-23 – 2018-07-29 | @@STATUS:gstaad@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2018-07-23 – 2018-07-29 | @@STATUS:hamburg@@ |

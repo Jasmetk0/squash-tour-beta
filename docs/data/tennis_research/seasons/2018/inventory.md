@@ -60,7 +60,7 @@
 | `beijing` | China Open [alias] | — | ATP 500 | 2018-10-01 – 2018-10-07 | @@STATUS:beijing@@ |
 | `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2018) | Chofu (Tokyo) | ATP 500 | 2018-10-01 – 2018-10-07 | @@STATUS:tokyo@@ |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2018-10-07 – 2018-10-14 | @@STATUS:shanghai@@ |
-| `brussels` | Antwerp | Antwerp | ATP 250 | 2018-10-15 – 2018-10-21 | @@STATUS:brussels@@ |
+| `brussels` | [European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#european-open-2018) | Antwerp | ATP 250 | 2018-10-15 – 2018-10-21 | @@STATUS:brussels@@ |
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2018-10-15 – 2018-10-21 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2018-10-15 – 2018-10-21 | @@STATUS:stockholm@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2018-10-22 – 2018-10-28 | @@STATUS:basel@@ |

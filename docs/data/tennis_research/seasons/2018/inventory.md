@@ -41,7 +41,7 @@
 | `queens_club` | [Fever-Tree Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#fever-tree-championships-2018) | London | ATP 500 | 2018-06-18 – 2018-06-24 | @@STATUS:queens_club@@ |
 | `antalya_2019` | [Turkish Airlines Open Antalya](REAL_TENNIS_TOURNAMENT_REGISTER.md#turkish-airlines-open-antalya-2018) | Belek (Antalya) | ATP 250 | 2018-06-24 – 2018-06-30 | @@STATUS:antalya_2019@@ |
 | `eastbourne` | [Nature Valley International](REAL_TENNIS_TOURNAMENT_REGISTER.md#nature-valley-international-2018) | Eastbourne | ATP 250 | 2018-06-25 – 2018-06-30 | @@STATUS:eastbourne@@ |
-| `bastad` | Nordea Open [alias] | — | ATP 250 | 2018-07-16 – 2018-07-22 | @@STATUS:bastad@@ |
+| `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2018) | Båstad | ATP 250 | 2018-07-16 – 2018-07-22 | @@STATUS:bastad@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2018-07-16 – 2018-07-22 | @@STATUS:newport@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2018-07-16 – 2018-07-22 | @@STATUS:umag@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2018-07-23 – 2018-07-29 | @@STATUS:atlanta@@ |

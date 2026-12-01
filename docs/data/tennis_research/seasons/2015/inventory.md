@@ -36,7 +36,7 @@
 | `geneva` | Geneva | Geneva | ATP 250 | 2015-05-17 – 2015-05-23 | @@STATUS:geneva@@ |
 | `lyon_old` | Nice | Nice | ATP 250 | 2015-05-17 – 2015-05-23 | @@STATUS:lyon_old@@ |
 | `s_hertogenbosch` | [Topshelf Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#topshelf-open-2015) | Rosmalen | ATP 250 | 2015-06-08 – 2015-06-14 | @@STATUS:s_hertogenbosch@@ |
-| `stuttgart` | BOSS OPEN [alias] | — | ATP 250 | 2015-06-08 – 2015-06-14 | @@STATUS:stuttgart@@ |
+| `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2015) | Stuttgart | ATP 250 | 2015-06-08 – 2015-06-14 | @@STATUS:stuttgart@@ |
 | `halle` | Terra Wortmann Open [alias] | — | ATP 500 | 2015-06-15 – 2015-06-21 | @@STATUS:halle@@ |
 | `queens_club` | Queen’s Club Championships [alias] | — | ATP 500 | 2015-06-15 – 2015-06-21 | @@STATUS:queens_club@@ |
 | `eastbourne` | Nottingham | Nottingham | ATP 250 | 2015-06-21 – 2015-06-28 | @@STATUS:eastbourne@@ |

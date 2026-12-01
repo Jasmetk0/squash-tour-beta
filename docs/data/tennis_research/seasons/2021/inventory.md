@@ -41,7 +41,7 @@
 | `hamburg` | [Hamburg European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#hamburg-european-open-2021) | Hamburg | ATP 500 | 2021-07-12 – 2021-07-18 | @@STATUS:hamburg@@ |
 | `newport` | [Hall of Fame Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#hall-of-fame-open-2021) | Newport | ATP 250 | 2021-07-12 – 2021-07-18 | @@STATUS:newport@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2021-07-19 – 2021-07-25 | @@STATUS:gstaad@@ |
-| `los_cabos` | Los Cabos Open [alias] | — | ATP 250 | 2021-07-19 – 2021-07-24 | @@STATUS:los_cabos@@ |
+| `los_cabos` | [Mifel Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#mifel-open-2021) | Los Cabos | ATP 250 | 2021-07-19 – 2021-07-24 | @@STATUS:los_cabos@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2021-07-19 – 2021-07-25 | @@STATUS:umag@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2021-07-26 – 2021-08-01 | @@STATUS:atlanta@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2021-07-26 – 2021-07-31 | @@STATUS:kitzbuhel@@ |

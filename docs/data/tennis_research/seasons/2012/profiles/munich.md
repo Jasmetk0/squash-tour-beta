@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"bmw-open-by-atlantislux-2012","coverage":"| 2012 | [BMW Open by Atlanticlux](#bmw-open-by-atlantislux-2012) | ✓ | ? | ? | ✓* | ✓ | ✓* | ✓ | ✓ | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"bmw-open-by-atlanticlux-2012","coverage":"| 2012 | [BMW Open by Atlanticlux](#bmw-open-by-atlanticlux-2012) | ✓ | ? | ? | ✓* | ✓ | ✓* | ✓ | ✓ | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## BMW Open by Atlanticlux 2012
 
 **Stav: ROZPRACOVÁNO**

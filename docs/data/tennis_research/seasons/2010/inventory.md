@@ -56,7 +56,7 @@
 | `beijing` | [China Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#china-open-2010) | Beijing | ATP 500 | 2010-10-04 – 2010-10-10 | @@STATUS:beijing@@ |
 | `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2010) | Tokyo | ATP 500 | 2010-10-04 – 2010-10-10 | @@STATUS:tokyo@@ |
 | `shanghai` | [Shanghai Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#shanghai-rolex-masters-2010) | Shanghai | Masters 1000 | 2010-10-10 – 2010-10-17 | @@STATUS:shanghai@@ |
-| `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2010-10-18 – 2010-10-24 | @@STATUS:moscow@@ |
+| `moscow` | [Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#kremlin-cup-2010) | Moscow | ATP 250 | 2010-10-18 – 2010-10-24 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2010-10-18 – 2010-10-24 | @@STATUS:stockholm@@ |
 | `montpellier` | Open Occitanie [alias] | — | ATP 250 | 2010-10-25 – 2010-10-31 | @@STATUS:montpellier@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2010-10-25 – 2010-10-31 | @@STATUS:st_petersburg@@ |

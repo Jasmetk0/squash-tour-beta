@@ -64,7 +64,7 @@
 | `stockholm` | [If Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#if-stockholm-open-2016) | Stockholm | ATP 250 | 2016-10-17 – 2016-10-23 | @@STATUS:stockholm@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2016-10-24 – 2016-10-30 | @@STATUS:basel@@ |
 | `vienna` | [Erste Bank Open 500](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-500-2016) | Vienna | ATP 500 | 2016-10-24 – 2016-10-30 | @@STATUS:vienna@@ |
-| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2016-10-31 – 2016-11-06 | @@STATUS:paris_masters@@ |
+| `paris_masters` | [BNP Paribas Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-masters-2016) | Paris | Masters 1000 | 2016-10-31 – 2016-11-06 | @@STATUS:paris_masters@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2016-11-13 – 2016-11-20 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |

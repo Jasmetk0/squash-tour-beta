@@ -44,7 +44,7 @@
 | `hamburg` | [bet-at-home Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bet-at-home-open-2014) | Hamburg | ATP 500 | 2014-07-14 – 2014-07-20 | @@STATUS:hamburg@@ |
 | `los_cabos` | [Claro Open Colombia](REAL_TENNIS_TOURNAMENT_REGISTER.md#claro-open-colombia-2014) | Bogotá | ATP 250 | 2014-07-14 – 2014-07-20 | @@STATUS:los_cabos@@ |
 | `atlanta` | [BB&T Atlanta Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bbt-atlanta-open-2014) | Atlanta | ATP 250 | 2014-07-21 – 2014-07-27 | @@STATUS:atlanta@@ |
-| `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2014-07-21 – 2014-07-27 | @@STATUS:gstaad@@ |
+| `gstaad` | [Crédit Agricole Suisse Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#crédit-agricole-suisse-open-gstaad-2014) | Gstaad | ATP 250 | 2014-07-21 – 2014-07-27 | @@STATUS:gstaad@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2014-07-21 – 2014-07-27 | @@STATUS:umag@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2014-07-27 – 2014-08-02 | @@STATUS:kitzbuhel@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2014-07-28 – 2014-08-03 | @@STATUS:washington@@ |

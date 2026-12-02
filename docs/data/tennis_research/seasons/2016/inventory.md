@@ -58,7 +58,7 @@
 | `shenzhen_2018` | [Shenzhen Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#shenzhen-open-2016) | Shenzhen | ATP 250 | 2016-09-26 – 2016-10-02 | @@STATUS:shenzhen_2018@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | 2016-10-03 – 2016-10-09 | @@STATUS:beijing@@ |
 | `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2016) | Tokyo | ATP 500 | 2016-10-03 – 2016-10-09 | @@STATUS:tokyo@@ |
-| `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2016-10-09 – 2016-10-16 | @@STATUS:shanghai@@ |
+| `shanghai` | [Shanghai Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#shanghai-rolex-masters-2016) | Shanghai | Masters 1000 | 2016-10-09 – 2016-10-16 | @@STATUS:shanghai@@ |
 | `brussels` | Antwerp | Antwerp | ATP 250 | 2016-10-17 – 2016-10-23 | @@STATUS:brussels@@ |
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2016-10-17 – 2016-10-23 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2016-10-17 – 2016-10-23 | @@STATUS:stockholm@@ |

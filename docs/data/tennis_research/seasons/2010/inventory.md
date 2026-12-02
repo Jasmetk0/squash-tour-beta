@@ -41,7 +41,7 @@
 | `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2010) | Båstad | ATP 250 | 2010-07-12 – 2010-07-18 | @@STATUS:bastad@@ |
 | `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2010) | Stuttgart | ATP 250 | 2010-07-12 – 2010-07-18 | @@STATUS:stuttgart@@ |
 | `atlanta` | [Atlanta Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#atlanta-tennis-championships-2010) | Johns Creek (Atlanta) | ATP 250 | 2010-07-19 – 2010-07-25 | @@STATUS:atlanta@@ |
-| `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2010-07-19 – 2010-07-25 | @@STATUS:hamburg@@ |
+| `hamburg` | [International German Open Hamburg](REAL_TENNIS_TOURNAMENT_REGISTER.md#international-german-open-hamburg-2010) | Hamburg | ATP 500 | 2010-07-19 – 2010-07-25 | @@STATUS:hamburg@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2010-07-25 – 2010-08-01 | @@STATUS:gstaad@@ |
 | `los_cabos` | Los Angeles | Los Angeles | ATP 250 | 2010-07-26 – 2010-08-01 | @@STATUS:los_cabos@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2010-07-26 – 2010-08-01 | @@STATUS:umag@@ |

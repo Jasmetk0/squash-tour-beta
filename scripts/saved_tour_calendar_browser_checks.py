@@ -160,7 +160,9 @@ def verify_saved_tour_calendar(page, run_url: str, artifacts, port: int, source:
     expect(page.get_by_text("Direct Main entrants", exact=False)).to_be_visible()
     expect(page.get_by_text(source["player_id"], exact=False).first).to_be_visible()
     page.get_by_role("button", name="Settings").click()
-    expect(page.get_by_text("Saved Edition parameters", exact=False)).to_be_visible()
+    expect(page.get_by_text(
+        "Saved Edition parameters (not the live settings editor):", exact=True
+    )).to_be_visible()
     page.get_by_role("button", name="Overview").click()
     expect(page.get_by_text("Authoritative lifecycle status: unavailable.", exact=False)).to_be_visible()
     page.screenshot(path=str(artifacts / f"{prefix}saved-tour-edition.png"), full_page=True)

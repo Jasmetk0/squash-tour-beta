@@ -50,7 +50,7 @@
 | `canadian_open` | [Rogers Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#rogers-cup-2011) | — | Masters 1000 | 2011-08-08 – 2011-08-14 | @@STATUS:canadian_open@@ |
 | `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-open-2011) | — | Masters 1000 | 2011-08-14 – 2011-08-21 | @@STATUS:cincinnati@@ |
 | `winston_salem` | [Winston-Salem Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#winston-salem-open-2011) | — | ATP 250 | 2011-08-21 – 2011-08-27 | @@STATUS:winston_salem@@ |
-| `belgrade_clay_2021` | Bucharest | Bucharest | ATP 250 | 2011-09-19 – 2011-09-25 | @@STATUS:belgrade_clay_2021@@ |
+| `belgrade_clay_2021` | [BRD Năstase Țiriac Trophy](REAL_TENNIS_TOURNAMENT_REGISTER.md#brd-năstase-țiriac-trophy-2011) | Bucharest | ATP 250 | 2011-09-19 – 2011-09-25 | @@STATUS:belgrade_clay_2021@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2011-09-19 – 2011-09-25 | @@STATUS:metz@@ |
 | `bangkok_2013` | Thailand Open Bangkok 2013 [alias] | — | ATP 250 | 2011-09-26 – 2011-10-02 | @@STATUS:bangkok_2013@@ |
 | `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2011-09-26 – 2011-10-02 | @@STATUS:chengdu@@ |

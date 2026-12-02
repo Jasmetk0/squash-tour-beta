@@ -60,9 +60,20 @@ def _reset_peak():
         handle.write("5")
 
 
+_ARMED = True
+
+
+def arm(flag):
+    """Probe only Saves issued while armed (a scenario's preparation Saves are not)."""
+    global _ARMED
+    _ARMED = bool(flag)
+
+
 def begin(label="request"):
     """Start a probed Save request: reset the kernel peak at its entry."""
     global _ACTIVE, _SEQ
+    if not _ARMED:
+        return
     _ACTIVE = True
     _SEQ = 0
     mark("begin:" + label)

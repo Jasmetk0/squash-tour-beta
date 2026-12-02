@@ -16,7 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # w09 and w12 completed in run 46901229623 at 79ff65f.
+        # w09 and w12 completed in run 46901229623 at 79ff65f; w15 sporting needs
+        # its Editions drawn and Saved first (preparation Saves are not probed).
         case: [w15-sporting]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

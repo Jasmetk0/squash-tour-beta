@@ -22,19 +22,23 @@ def evidence(out, label):
     assert report["scenario"] == "states" and report["mode"] == "timing"
     assert report["restart_view_equal"] is True
     requests = report["requests"]
-    assert len(requests) == 10 and requests[-1]["process"] == "restart-child"
+    assert len(requests) >= 10 and requests[-1]["process"] == "restart-child"
     assert all(200 <= r["status"] < 300 for r in requests)
     over = [(r["label"], r["wall"]) for r in requests if r["over_120s"]]
     if over:
         # Reported, never waived: the transport bound was raised for diagnosis only.
         print(f"PERFORMANCE VIOLATION {label}: requests over 120 s: {over}")
         assert os.environ.get("REPORT_OVER_120S") == "1", over
-    save, = [r for r in requests if r["kind"] == "POST save"]
-    receipt = json.loads(json.dumps(save["save_receipt"]))
-    stamps = {}
-    for field in ("audit_event", "saved_revision"):
-        stamps[field] = receipt[field].pop("created_at")
-        assert isinstance(stamps[field], str) and stamps[field]
+    saves = [r for r in requests if r["kind"] == "POST save"]
+    save = saves[-1]  # the probed Save; earlier ones are scenario preparation
+    receipts, stamps = {}, {}
+    for row in saves:
+        receipt = json.loads(json.dumps(row["save_receipt"]))
+        for field in ("audit_event", "saved_revision"):
+            stamp = receipt[field].pop("created_at")
+            assert isinstance(stamp, str) and stamp
+            stamps.setdefault(field, []).append(stamp)
+        receipts[id(row)] = digest(receipt)
     ev = {k: report[k] for k in ("snapshot", "history", "exact_saved_tables", "final_view_digest", "states")}
     with sqlite3.connect(Path(root, "run.db").resolve().as_uri() + "?mode=ro", uri=True) as db:
         assert db.execute("PRAGMA quick_check").fetchall() == [("ok",)]
@@ -43,7 +47,7 @@ def evidence(out, label):
             "draft_version, draft_schema_version, changes_json FROM branch_working_drafts ORDER BY draft_id").fetchall())
         ev["branch"] = digest(db.execute("SELECT * FROM run_branches ORDER BY branch_id").fetchall())
         ev["run"] = digest(db.execute("SELECT run_id, official_branch_id FROM runs ORDER BY run_id").fetchall())
-    ev["http"] = [(r["kind"], r["label"], r["status"], digest(receipt) if r is save else r["complete_json_sha256"])
+    ev["http"] = [(r["kind"], r["label"], r["status"], receipts[id(r)] if id(r) in receipts else r["complete_json_sha256"])
                   for r in requests]
     metrics = {"save_wall": save["wall"], "save_cpu": save["process_cpu"],
                "requests_wall": [(r["label"], r["wall"]) for r in requests],

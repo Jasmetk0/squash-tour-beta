@@ -14,7 +14,7 @@ def row(out, label):
     summary, phases = timeline(out / f"{label}.log", out / f"{label}-samples.jsonl")
     marks = load(out / f"{label}.log")
     report = json.loads((out / f"{label}-result.json").read_text())
-    save, = [r for r in report["requests"] if r["kind"] == "POST save"]
+    save = [r for r in report["requests"] if r["kind"] == "POST save"][-1]
     # Target phase: from the last staged vto.receipts_done to the end of verify_tour_origins.
     idx = max(i for i, m in enumerate(marks) if m["label"] == TARGET[0])
     end = next(i for i in range(idx, len(marks)) if marks[i]["label"] == TARGET[1])

@@ -18,11 +18,11 @@ import weakref
 
 from pydantic import BaseModel
 
-CAP = 6_000_000
+CAP = 21_000_000
 TEXT_BYTES = 16 * 1024
 LARGE_TEXT = 4 * 1024 * 1024
 SLICE = 8_192
-SECONDS = 55
+SECONDS = 70
 CP = "calendar_player_sporting_checkpoint"
 
 
@@ -42,7 +42,7 @@ def measure_roots(roots, treated_slots=(), *, cap=CAP, seconds=SECONDS):
         typ = type(value)
         if value is None or typ in (bool, int, float, complex, type) or isinstance(value, weakref.ReferenceType):
             return
-        if typ in (str, bytes, bytearray) and len(value) < TEXT_BYTES // 4:
+        if typ in (str, bytes, bytearray) and len(value) < (TEXT_BYTES - 128) // 4:
             return
         if depth > 80:
             max_depth[name] += 1
@@ -134,6 +134,8 @@ def measure_roots(roots, treated_slots=(), *, cap=CAP, seconds=SECONDS):
     big = sorted(((seen[oid] >> width, seen[oid] & mask) for oid in large_texts), reverse=True)
     return {
         "unique_objects": len(seen),
+        "identity_limit": cap,
+        "observer_seconds_limit": seconds,
         "stop_reason": stop_reason,
         "depth_cutoffs": dict(max_depth),
         "finished_roots": finished,

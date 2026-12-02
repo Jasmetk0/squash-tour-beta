@@ -71,7 +71,7 @@ for week in $weeks; do
   sha=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]]["sha256"])' "$EVIDENCE/verified-inputs.json" "$week")
   echo "MEMORY_TRIAL W$week $MEMORY_PROFILE_MODE"
   set +e
-  (cd engine && PYTHONPATH=src:.:scripts python scripts/run_guarded_memory_profile.py --out "$EVIDENCE/w$week-samples.jsonl" --limit-mib 11264 --seconds "$seconds" -- python scripts/profile_memory_lifetime.py --input "$db" --sha256 "$sha" --root "$RUNNER_TEMP/mem-$week" --out "$EVIDENCE/w$week-result.json" --scenario states --mode timing) 2>&1 | tee "$EVIDENCE/w$week.log"
+  (cd engine && PYTHONPATH=src:.:scripts python scripts/run_guarded_memory_profile.py --out "$EVIDENCE/w$week-samples.jsonl" --limit-mib 8192 --seconds "$seconds" -- python scripts/profile_memory_lifetime.py --input "$db" --sha256 "$sha" --root "$RUNNER_TEMP/mem-$week" --out "$EVIDENCE/w$week-result.json" --scenario states --mode timing) 2>&1 | tee "$EVIDENCE/w$week.log"
   rc=${PIPESTATUS[0]}
   set -e
   printf '%s %s\n' "$week" "$rc" >> "$EVIDENCE/trial-status.txt"

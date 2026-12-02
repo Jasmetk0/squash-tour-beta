@@ -50,7 +50,7 @@
 | `washington` | [Citi Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#citi-open-2013) | Washington, D.C. | ATP 500 | 2013-07-29 – 2013-08-04 | @@STATUS:washington@@ |
 | `canadian_open` | [Rogers Cup presented by National Bank](REAL_TENNIS_TOURNAMENT_REGISTER.md#rogers-cup-presented-by-national-bank-2013) | Montréal | Masters 1000 | 2013-08-05 – 2013-08-11 | @@STATUS:canadian_open@@ |
 | `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-open-2013) | Mason / Cincinnati | Masters 1000 | 2013-08-11 – 2013-08-18 | @@STATUS:cincinnati@@ |
-| `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2013-08-18 – 2013-08-24 | @@STATUS:winston_salem@@ |
+| `winston_salem` | [Winston-Salem Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#winston-salem-open-2013) | Winston-Salem | ATP 250 | 2013-08-18 – 2013-08-24 | @@STATUS:winston_salem@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2013-09-16 – 2013-09-22 | @@STATUS:metz@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2013-09-16 – 2013-09-22 | @@STATUS:st_petersburg@@ |
 | `bangkok_2013` | Thailand Open Bangkok 2013 [alias] | — | ATP 250 | 2013-09-23 – 2013-09-29 | @@STATUS:bangkok_2013@@ |

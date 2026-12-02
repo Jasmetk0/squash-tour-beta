@@ -40,7 +40,7 @@
 | `newport` | [Campbell's Hall of Fame Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#campbells-hall-of-fame-championships-2011) | — | ATP 250 | 2011-07-04 – 2011-07-10 | @@STATUS:newport@@ |
 | `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2011) | — | ATP 250 | 2011-07-11 – 2011-07-17 | @@STATUS:bastad@@ |
 | `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2011) | Stuttgart | ATP 250 | 2011-07-11 – 2011-07-17 | @@STATUS:stuttgart@@ |
-| `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2011-07-18 – 2011-07-24 | @@STATUS:atlanta@@ |
+| `atlanta` | [Atlanta Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#atlanta-tennis-championships-2011) | — | ATP 250 | 2011-07-18 – 2011-07-24 | @@STATUS:atlanta@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2011-07-18 – 2011-07-24 | @@STATUS:hamburg@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2011-07-25 – 2011-07-31 | @@STATUS:gstaad@@ |
 | `los_cabos` | Los Angeles | Los Angeles | ATP 250 | 2011-07-25 – 2011-07-31 | @@STATUS:los_cabos@@ |

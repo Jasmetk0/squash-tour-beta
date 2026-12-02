@@ -54,7 +54,7 @@
 | `winston_salem` | [Winston-Salem Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#winston-salem-open-2016) | Winston-Salem | ATP 250 | 2016-08-21 – 2016-08-27 | @@STATUS:winston_salem@@ |
 | `metz` | [Moselle Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#moselle-open-2016) | Metz | ATP 250 | 2016-09-19 – 2016-09-25 | @@STATUS:metz@@ |
 | `st_petersburg` | [St. Petersburg Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#st-petersburg-open-2016) | Saint Petersburg | ATP 250 | 2016-09-19 – 2016-09-25 | @@STATUS:st_petersburg@@ |
-| `chengdu` | Chengdu | Chengdu | ATP 250 | 2016-09-26 – 2016-10-02 | @@STATUS:chengdu@@ |
+| `chengdu` | [Chengdu Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#chengdu-open-2016) | Chengdu | ATP 250 | 2016-09-26 – 2016-10-02 | @@STATUS:chengdu@@ |
 | `shenzhen_2018` | Shenzhen Open (2018) [alias] | — | ATP 250 | 2016-09-26 – 2016-10-02 | @@STATUS:shenzhen_2018@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | 2016-10-03 – 2016-10-09 | @@STATUS:beijing@@ |
 | `tokyo` | Japan Open [alias] | — | ATP 500 | 2016-10-03 – 2016-10-09 | @@STATUS:tokyo@@ |

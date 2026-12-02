@@ -58,7 +58,7 @@
 | `beijing` | [China Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#china-open-2012) | Beijing | ATP 500 | 2012-10-01 – 2012-10-07 | @@STATUS:beijing@@ |
 | `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2012) | Tokyo | ATP 500 | 2012-10-01 – 2012-10-07 | @@STATUS:tokyo@@ |
 | `shanghai` | [Shanghai Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#shanghai-rolex-masters-2012) | Shanghai | Masters 1000 | 2012-10-07 – 2012-10-14 | @@STATUS:shanghai@@ |
-| `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2012-10-15 – 2012-10-21 | @@STATUS:moscow@@ |
+| `moscow` | [Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#kremlin-cup-2012) | Moscow | ATP 250 | 2012-10-15 – 2012-10-21 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2012-10-15 – 2012-10-21 | @@STATUS:stockholm@@ |
 | `vienna` | Vienna | Vienna | ATP 250 | 2012-10-15 – 2012-10-21 | @@STATUS:vienna@@ |
 | `brussels` | Valencia | Valencia | ATP 500 | 2012-10-21 – 2012-10-28 | @@STATUS:brussels@@ |

@@ -17,7 +17,7 @@
 | `dallas` | [SAP Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sap-open-2008) | San Jose | International Series | 2008-02-18 – 2008-02-24 | @@STATUS:dallas@@ |
 | `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2008) | Rotterdam | International Series Gold | 2008-02-18 – 2008-02-24 | @@STATUS:rotterdam@@ |
 | `acapulco` | [Abierto Mexicano Telcel](REAL_TENNIS_TOURNAMENT_REGISTER.md#abierto-mexicano-telcel-2008) | Acapulco | International Series Gold | 2008-02-25 – 2008-03-02 | @@STATUS:acapulco@@ |
-| `rio` | Memphis | Memphis | International Series Gold | 2008-02-25 – 2008-03-02 | @@STATUS:rio@@ |
+| `rio` | [Regions Morgan Keegan Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#regions-morgan-keegan-championships-2008) | Memphis | International Series Gold | 2008-02-25 – 2008-03-02 | @@STATUS:rio@@ |
 | `sofia` | Zagreb | Zagreb | International Series | 2008-02-25 – 2008-03-02 | @@STATUS:sofia@@ |
 | `dubai` | Dubai | Dubai | International Series Gold | 2008-03-03 – 2008-03-09 | @@STATUS:dubai@@ |
 | `las_vegas_2008` | Tennis Channel Open Las Vegas [alias] | — | International Series | 2008-03-03 – 2008-03-09 | @@STATUS:las_vegas_2008@@ |

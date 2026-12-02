@@ -40,7 +40,7 @@
 | `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2016) | Halle (Westfalen) | ATP 500 | 2016-06-13 – 2016-06-19 | @@STATUS:halle@@ |
 | `queens_club` | [Aegon Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2016) | London | ATP 500 | 2016-06-13 – 2016-06-19 | @@STATUS:queens_club@@ |
 | `eastbourne` | [Aegon Open Nottingham](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-open-nottingham-2016) | Nottingham | ATP 250 | 2016-06-19 – 2016-06-25 | @@STATUS:eastbourne@@ |
-| `bastad` | Nordea Open [alias] | — | ATP 250 | 2016-07-11 – 2016-07-17 | @@STATUS:bastad@@ |
+| `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2016) | Båstad | ATP 250 | 2016-07-11 – 2016-07-17 | @@STATUS:bastad@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2016-07-11 – 2016-07-17 | @@STATUS:hamburg@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2016-07-11 – 2016-07-17 | @@STATUS:newport@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2016-07-18 – 2016-07-24 | @@STATUS:gstaad@@ |

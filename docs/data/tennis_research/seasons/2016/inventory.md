@@ -43,7 +43,7 @@
 | `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2016) | Båstad | ATP 250 | 2016-07-11 – 2016-07-17 | @@STATUS:bastad@@ |
 | `hamburg` | [German Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#german-tennis-championships-2016) | Hamburg | ATP 500 | 2016-07-11 – 2016-07-17 | @@STATUS:hamburg@@ |
 | `newport` | [Hall of Fame Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#hall-of-fame-tennis-championships-2016) | Newport, Rhode Island | ATP 250 | 2016-07-11 – 2016-07-17 | @@STATUS:newport@@ |
-| `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2016-07-18 – 2016-07-24 | @@STATUS:gstaad@@ |
+| `gstaad` | [J. Safra Sarasin Swiss Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#j-safra-sarasin-swiss-open-gstaad-2016) | Gstaad | ATP 250 | 2016-07-18 – 2016-07-24 | @@STATUS:gstaad@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2016-07-18 – 2016-07-23 | @@STATUS:kitzbuhel@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2016-07-18 – 2016-07-24 | @@STATUS:umag@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2016-07-18 – 2016-07-24 | @@STATUS:washington@@ |

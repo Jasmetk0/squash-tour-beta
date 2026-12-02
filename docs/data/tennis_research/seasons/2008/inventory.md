@@ -30,7 +30,7 @@
 | `barcelona` | [Open Sabadell Atlántico Barcelona](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sabadell-atlántico-barcelona-2008) | Barcelona | International Series Gold | 2008-04-28 – 2008-05-04 | @@STATUS:barcelona@@ |
 | `munich` | [BMW Open by FWU AG](REAL_TENNIS_TOURNAMENT_REGISTER.md#bmw-open-by-fwu-ag-2008) | Munich | International Series | 2008-04-28 – 2008-05-04 | @@STATUS:munich@@ |
 | `rome` | [Internazionali BNL d'Italia](REAL_TENNIS_TOURNAMENT_REGISTER.md#internazionali-bnl-ditalia-2008) | Rome | Masters Series | 2008-05-05 – 2008-05-11 | @@STATUS:rome@@ |
-| `hamburg` | Hamburg Open [alias] | — | Masters Series | 2008-05-11 – 2008-05-18 | @@STATUS:hamburg@@ |
+| `hamburg` | [Masters Series Hamburg presented by EON Hanse](REAL_TENNIS_TOURNAMENT_REGISTER.md#masters-series-hamburg-presented-by-eon-hanse-2008) | Hamburg | Masters Series | 2008-05-11 – 2008-05-18 | @@STATUS:hamburg@@ |
 | `marrakech` | Casablanca | Casablanca | International Series | 2008-05-18 – 2008-05-25 | @@STATUS:marrakech@@ |
 | `poertschach_2008` | Hypo Group Tennis International Pörtschach [alias] | — | International Series | 2008-05-18 – 2008-05-25 | @@STATUS:poertschach_2008@@ |
 | `halle` | Terra Wortmann Open [alias] | — | International Series | 2008-06-09 – 2008-06-15 | @@STATUS:halle@@ |

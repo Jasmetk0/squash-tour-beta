@@ -31,7 +31,7 @@
 | `estoril` | Estoril | Estoril | International Series | 2007-04-29 – 2007-05-06 | @@STATUS:estoril@@ |
 | `munich` | Munich | Munich | International Series | 2007-04-30 – 2007-05-06 | @@STATUS:munich@@ |
 | `rome` | [Internazionali BNL d’Italia](REAL_TENNIS_TOURNAMENT_REGISTER.md#internazionali-bnl-ditalia-2007) | Rome | Masters Series | 2007-05-07 – 2007-05-13 | @@STATUS:rome@@ |
-| `hamburg` | Hamburg Open [alias] | — | Masters Series | 2007-05-14 – 2007-05-20 | @@STATUS:hamburg@@ |
+| `hamburg` | [Masters Series Hamburg presented by E.ON Hanse](REAL_TENNIS_TOURNAMENT_REGISTER.md#masters-series-hamburg-presented-by-eon-hanse-2007) | Hamburg | Masters Series | 2007-05-14 – 2007-05-20 | @@STATUS:hamburg@@ |
 | `poertschach_2008` | Pörtschach | Pörtschach | International Series | 2007-05-20 – 2007-05-27 | @@STATUS:poertschach_2008@@ |
 | `halle` | Halle | Halle | International Series | 2007-06-11 – 2007-06-17 | @@STATUS:halle@@ |
 | `queens_club` | London | London | International Series | 2007-06-11 – 2007-06-17 | @@STATUS:queens_club@@ |

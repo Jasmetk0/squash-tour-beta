@@ -43,7 +43,7 @@
 | `newport` | [Hall of Fame Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#hall-of-fame-tennis-championships-2015) | Newport | ATP 250 | 2015-07-13 – 2015-07-19 | @@STATUS:newport@@ |
 | `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2015) | Båstad | ATP 250 | 2015-07-20 – 2015-07-26 | @@STATUS:bastad@@ |
 | `los_cabos` | [Claro Open Colombia](REAL_TENNIS_TOURNAMENT_REGISTER.md#claro-open-colombia-2015) | Bogotá | ATP 250 | 2015-07-20 – 2015-07-26 | @@STATUS:los_cabos@@ |
-| `umag` | Croatia Open [alias] | — | ATP 250 | 2015-07-20 – 2015-07-26 | @@STATUS:umag@@ |
+| `umag` | [Konzum Croatia Open Umag](REAL_TENNIS_TOURNAMENT_REGISTER.md#konzum-croatia-open-umag-2015) | Umag | ATP 250 | 2015-07-20 – 2015-07-26 | @@STATUS:umag@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2015-07-27 – 2015-08-02 | @@STATUS:atlanta@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2015-07-27 – 2015-08-02 | @@STATUS:gstaad@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2015-07-27 – 2015-08-02 | @@STATUS:hamburg@@ |

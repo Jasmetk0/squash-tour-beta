@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"indian-wells-2007","coverage":"| 2007 | [Pacific Life Open](#indian-wells-2007) | ✓ | ✓* | ? | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"pacific-life-open-2007","coverage":"| 2007 | [Pacific Life Open](#pacific-life-open-2007) | ✓ | ✓* | ? | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## Pacific Life Open 2007
 **Stav: ROZPRACOVÁNO**
 
@@ -52,7 +52,7 @@ Dobový ATP Entry Ranking, nikoli dnešní 1000 bodů ani ATP Race. USD. Exhibit
 - IW07-2 [Historická identita](https://en.wikipedia.org/wiki/2007_Pacific_Life_Open), [sekundární kompletní Main los](https://en.wikipedia.org/wiki/2007_Pacific_Life_Open_%E2%80%93_Men%27s_singles).
 - IW07-3 [ATP Main PDF](https://www.protennislive.com/posting/2007/404/mds.pdf), [Q PDF](https://www.protennislive.com/posting/2007/404/qs.pdf), [doubles PDF](https://www.protennislive.com/posting/2007/404/mdd.pdf) — všechny získány a vizuálně ověřeny (Main s. 1–2, Q a doubles s. 1), přes [odkazy na originály v historickém přehledu](https://www.dewiki.de/Lexikon/Pacific_Life_Open_2007%2FHerren).
 - IW07-4 [Dobový sekundární přepis údajů 4.3.2007](https://nene700.blogspot.com/2007/03/pacific-life-open-indian-wells-ca-usa.html) — plán termínu, losování, deadline a body; není originálním fact sheetem, rozpor Q2 bodů.
-- IW07-5 [Q1 7.3. a Q2 8.3. datace](https://www.tennislive.net/atp/match/chris-guccione-VS-jesse-witten/pacific-life-open-indian-wells-2007/), [nezávislá Q/Main chronologie](https://www.gamesetpredict.com/fr/tournoi/pacific-life-open-2007-atp/).
+- IW07-5 [Q1 7.3. a Q2 8.3. datace](https://www.tennislive.net/atp/match/chris-guccione-VS-jesse-witten/pacific-life-open-pacific-life-open-2007/), [nezávislá Q/Main chronologie](https://www.gamesetpredict.com/fr/tournoi/pacific-life-open-2007-atp/).
 - IW07-6 [Main chronologie](https://www.tennisexplorer.com/indian-wells/2007/atp-men/), [dobové R128 výsledky 10.3.](https://archive.timesleader.com/article/1115989/tennisatp-wta-tour-pacific-life-openat-the-players-club-s).
 - IW07-7 [Los Angeles Times 19.3.2007, finále a vítězná odměna](https://www.latimes.com/archives/la-xpm-2007-mar-19-sp-tennis19-story.html).
 - IW07-8 [Los Angeles Times 14.3.2007, úterní R16](https://www.latimes.com/archives/la-xpm-2007-mar-14-sp-tenmen14-story.html), [dobové výsledky 14.3.](https://iol.co.za/capeargus/sport/2007-03-14-latest-results-march-14-2007/).

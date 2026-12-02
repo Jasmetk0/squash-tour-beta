@@ -46,7 +46,7 @@
 | `atlanta` | [BB&T Atlanta Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bbt-atlanta-open-2013) | Atlanta | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:atlanta@@ |
 | `gstaad` | [Crédit Agricole Suisse Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#crédit-agricole-suisse-open-gstaad-2013) | Gstaad | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:gstaad@@ |
 | `umag` | [ATP Vegeta Croatia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#atp-vegeta-croatia-open-2013) | Umag | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:umag@@ |
-| `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2013-07-28 – 2013-08-03 | @@STATUS:kitzbuhel@@ |
+| `kitzbuhel` | [Bet-at-home Cup Kitzbühel](REAL_TENNIS_TOURNAMENT_REGISTER.md#bet-at-home-cup-kitzbühel-2013) | Kitzbühel | ATP 250 | 2013-07-28 – 2013-08-03 | @@STATUS:kitzbuhel@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2013-07-29 – 2013-08-04 | @@STATUS:washington@@ |
 | `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2013-08-05 – 2013-08-11 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2013-08-11 – 2013-08-18 | @@STATUS:cincinnati@@ |

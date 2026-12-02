@@ -42,7 +42,7 @@
 | `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2011) | Stuttgart | ATP 250 | 2011-07-11 – 2011-07-17 | @@STATUS:stuttgart@@ |
 | `atlanta` | [Atlanta Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#atlanta-tennis-championships-2011) | — | ATP 250 | 2011-07-18 – 2011-07-24 | @@STATUS:atlanta@@ |
 | `hamburg` | [bet-at-home Open German Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#bet-at-home-open-german-tennis-championships-2011) | — | ATP 500 | 2011-07-18 – 2011-07-24 | @@STATUS:hamburg@@ |
-| `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2011-07-25 – 2011-07-31 | @@STATUS:gstaad@@ |
+| `gstaad` | [Crédit Agricole Suisse Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#crédit-agricole-suisse-open-gstaad-2011) | — | ATP 250 | 2011-07-25 – 2011-07-31 | @@STATUS:gstaad@@ |
 | `los_cabos` | Los Angeles | Los Angeles | ATP 250 | 2011-07-25 – 2011-07-31 | @@STATUS:los_cabos@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2011-07-25 – 2011-07-31 | @@STATUS:umag@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2011-07-31 – 2011-08-06 | @@STATUS:kitzbuhel@@ |

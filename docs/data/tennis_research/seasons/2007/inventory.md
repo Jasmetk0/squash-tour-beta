@@ -35,7 +35,7 @@
 | `poertschach_2008` | Pörtschach | Pörtschach | International Series | 2007-05-20 – 2007-05-27 | @@STATUS:poertschach_2008@@ |
 | `halle` | Halle | Halle | International Series | 2007-06-11 – 2007-06-17 | @@STATUS:halle@@ |
 | `queens_club` | London | London | International Series | 2007-06-11 – 2007-06-17 | @@STATUS:queens_club@@ |
-| `s_hertogenbosch` | 's-Hertogenbosch | 's-Hertogenbosch | International Series | 2007-06-17 – 2007-06-24 | @@STATUS:s_hertogenbosch@@ |
+| `s_hertogenbosch` | 's-Hertogenbosch | 's-Hertogenbosch | International Series | 2007-06-17 – 2007-06-23 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | Nottingham | Nottingham | International Series | 2007-06-18 – 2007-06-24 | @@STATUS:eastbourne@@ |
 | `bastad` | Båstad | Båstad | International Series | 2007-07-09 – 2007-07-15 | @@STATUS:bastad@@ |
 | `gstaad` | Gstaad | Gstaad | International Series | 2007-07-09 – 2007-07-15 | @@STATUS:gstaad@@ |

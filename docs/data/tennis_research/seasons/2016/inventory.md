@@ -45,7 +45,7 @@
 | `newport` | [Hall of Fame Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#hall-of-fame-tennis-championships-2016) | Newport, Rhode Island | ATP 250 | 2016-07-11 – 2016-07-17 | @@STATUS:newport@@ |
 | `gstaad` | [J. Safra Sarasin Swiss Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#j-safra-sarasin-swiss-open-gstaad-2016) | Gstaad | ATP 250 | 2016-07-18 – 2016-07-24 | @@STATUS:gstaad@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2016-07-18 – 2016-07-23 | @@STATUS:kitzbuhel@@ |
-| `umag` | Croatia Open [alias] | — | ATP 250 | 2016-07-18 – 2016-07-24 | @@STATUS:umag@@ |
+| `umag` | [Konzum Croatia Open Umag](REAL_TENNIS_TOURNAMENT_REGISTER.md#konzum-croatia-open-umag-2016) | Umag | ATP 250 | 2016-07-18 – 2016-07-24 | @@STATUS:umag@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2016-07-18 – 2016-07-24 | @@STATUS:washington@@ |
 | `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2016-07-25 – 2016-07-31 | @@STATUS:canadian_open@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2016-08-01 – 2016-08-07 | @@STATUS:atlanta@@ |

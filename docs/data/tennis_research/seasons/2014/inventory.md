@@ -56,7 +56,7 @@
 | `shenzhen_2018` | [Shenzhen Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#shenzhen-open-2014) | Shenzhen | ATP 250 | 2014-09-22 – 2014-09-28 | @@STATUS:shenzhen_2018@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | 2014-09-29 – 2014-10-05 | @@STATUS:beijing@@ |
 | `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2014) | Tokyo | ATP 500 | 2014-09-29 – 2014-10-05 | @@STATUS:tokyo@@ |
-| `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2014-10-05 – 2014-10-12 | @@STATUS:shanghai@@ |
+| `shanghai` | [Shanghai Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#shanghai-rolex-masters-2014) | Shanghai | Masters 1000 | 2014-10-05 – 2014-10-12 | @@STATUS:shanghai@@ |
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2014-10-13 – 2014-10-19 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2014-10-13 – 2014-10-19 | @@STATUS:stockholm@@ |
 | `vienna` | Vienna | Vienna | ATP 250 | 2014-10-13 – 2014-10-19 | @@STATUS:vienna@@ |

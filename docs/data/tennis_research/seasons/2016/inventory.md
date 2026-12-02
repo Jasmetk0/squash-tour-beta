@@ -38,7 +38,7 @@
 | `s_hertogenbosch` | [Ricoh Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ricoh-open-2016) | ’s-Hertogenbosch | ATP 250 | 2016-06-06 – 2016-06-12 | @@STATUS:s_hertogenbosch@@ |
 | `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2016) | Stuttgart | ATP 250 | 2016-06-06 – 2016-06-12 | @@STATUS:stuttgart@@ |
 | `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2016) | Halle (Westfalen) | ATP 500 | 2016-06-13 – 2016-06-19 | @@STATUS:halle@@ |
-| `queens_club` | Queen’s Club Championships [alias] | — | ATP 500 | 2016-06-13 – 2016-06-19 | @@STATUS:queens_club@@ |
+| `queens_club` | [Aegon Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2016) | London | ATP 500 | 2016-06-13 – 2016-06-19 | @@STATUS:queens_club@@ |
 | `eastbourne` | Nottingham | Nottingham | ATP 250 | 2016-06-19 – 2016-06-25 | @@STATUS:eastbourne@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2016-07-11 – 2016-07-17 | @@STATUS:bastad@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2016-07-11 – 2016-07-17 | @@STATUS:hamburg@@ |

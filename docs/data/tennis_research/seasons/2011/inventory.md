@@ -62,7 +62,7 @@
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2011-10-24 – 2011-10-30 | @@STATUS:st_petersburg@@ |
 | `vienna` | [Erste Bank Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-2011) | Vienna | ATP 250 | 2011-10-24 – 2011-10-30 | @@STATUS:vienna@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2011-10-31 – 2011-11-06 | @@STATUS:basel@@ |
-| `brussels` | Valencia | Valencia | ATP 500 | 2011-10-31 – 2011-11-06 | @@STATUS:brussels@@ |
+| `brussels` | [Valencia Open 500](REAL_TENNIS_TOURNAMENT_REGISTER.md#valencia-open-500-2011) | Valencia | ATP 500 | 2011-10-31 – 2011-11-06 | @@STATUS:brussels@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2011-11-07 – 2011-11-13 | @@STATUS:paris_masters@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2011-11-20 – 2011-11-27 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |

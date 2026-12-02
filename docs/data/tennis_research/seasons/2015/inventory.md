@@ -44,7 +44,7 @@
 | `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2015) | Båstad | ATP 250 | 2015-07-20 – 2015-07-26 | @@STATUS:bastad@@ |
 | `los_cabos` | [Claro Open Colombia](REAL_TENNIS_TOURNAMENT_REGISTER.md#claro-open-colombia-2015) | Bogotá | ATP 250 | 2015-07-20 – 2015-07-26 | @@STATUS:los_cabos@@ |
 | `umag` | [Konzum Croatia Open Umag](REAL_TENNIS_TOURNAMENT_REGISTER.md#konzum-croatia-open-umag-2015) | Umag | ATP 250 | 2015-07-20 – 2015-07-26 | @@STATUS:umag@@ |
-| `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2015-07-27 – 2015-08-02 | @@STATUS:atlanta@@ |
+| `atlanta` | [BB&T Atlanta Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bbt-atlanta-open-2015) | Atlanta | ATP 250 | 2015-07-27 – 2015-08-02 | @@STATUS:atlanta@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2015-07-27 – 2015-08-02 | @@STATUS:gstaad@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2015-07-27 – 2015-08-02 | @@STATUS:hamburg@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2015-08-03 – 2015-08-08 | @@STATUS:kitzbuhel@@ |

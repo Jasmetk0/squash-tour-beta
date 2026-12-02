@@ -1,0 +1,50 @@
+name: Tour Save W09 last-use A/B
+on:
+  push:
+    branches:
+      - diag/w09-save-release-ab-20261202
+    paths:
+      - '.github/workflows/tour-save-w09-release-ab-20261202.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  memory:
+    name: W09 matched planning Save
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e4d0953b59bb2a8d19906e874213ee92049189df
+          path: engine
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c1513a52ab725c67764ca693c4e262efd7612253
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: diag
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Compare one W09 Save per arm on the same runner
+        shell: bash
+        timeout-minutes: 20
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash -n diag/scripts/run_w09_save_release_ab.sh
+          bash diag/scripts/run_w09_save_release_ab.sh
+      - name: Preserve diagnostic reports only, including partial guards
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: w09-save-release-ab-${{ github.run_id }}
+          path: ${{ runner.temp }}/memory-evidence
+          if-no-files-found: warn
+          retention-days: 14

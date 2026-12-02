@@ -36,7 +36,7 @@
 | `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2008) | Halle (Westfalen) | International Series | 2008-06-09 – 2008-06-15 | @@STATUS:halle@@ |
 | `queens_club` | [The Artois Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#the-artois-championships-2008) | London | International Series | 2008-06-09 – 2008-06-15 | @@STATUS:queens_club@@ |
 | `warsaw_2008` | [Orange Warsaw Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#orange-warsaw-open-2008) | Warsaw | International Series | 2008-06-09 – 2008-06-15 | @@STATUS:warsaw_2008@@ |
-| `s_hertogenbosch` | Libema Open [alias] | — | International Series | 2008-06-15 – 2008-06-22 | @@STATUS:s_hertogenbosch@@ |
+| `s_hertogenbosch` | [Ordina Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ordina-open-2008) | Rosmalen ('s-Hertogenbosch) | International Series | 2008-06-15 – 2008-06-22 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | Nottingham | Nottingham | International Series | 2008-06-16 – 2008-06-22 | @@STATUS:eastbourne@@ |
 | `bastad` | Nordea Open [alias] | — | International Series | 2008-07-07 – 2008-07-13 | @@STATUS:bastad@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | International Series | 2008-07-07 – 2008-07-13 | @@STATUS:gstaad@@ |

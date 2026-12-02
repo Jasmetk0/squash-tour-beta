@@ -51,7 +51,7 @@
 | `atlanta` | [BB&T Atlanta Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bbt-atlanta-open-2016) | Atlanta | ATP 250 | 2016-08-01 – 2016-08-07 | @@STATUS:atlanta@@ |
 | `los_cabos` | [Abierto Mexicano Los Cabos](REAL_TENNIS_TOURNAMENT_REGISTER.md#abierto-mexicano-los-cabos-2016) | Cabo San Lucas | ATP 250 | 2016-08-08 – 2016-08-13 | @@STATUS:los_cabos@@ |
 | `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-open-2016) | Mason, Ohio (Cincinnati) | Masters 1000 | 2016-08-14 – 2016-08-21 | @@STATUS:cincinnati@@ |
-| `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2016-08-21 – 2016-08-27 | @@STATUS:winston_salem@@ |
+| `winston_salem` | [Winston-Salem Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#winston-salem-open-2016) | Winston-Salem | ATP 250 | 2016-08-21 – 2016-08-27 | @@STATUS:winston_salem@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2016-09-19 – 2016-09-25 | @@STATUS:metz@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2016-09-19 – 2016-09-25 | @@STATUS:st_petersburg@@ |
 | `chengdu` | Chengdu | Chengdu | ATP 250 | 2016-09-26 – 2016-10-02 | @@STATUS:chengdu@@ |

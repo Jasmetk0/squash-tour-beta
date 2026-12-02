@@ -769,6 +769,26 @@ def _played_origin_authority(row, cache, edition_id):
     return run_calendar, frozen
 
 
+def _origin_source_row(session, revision_id):
+    """One actual Saved origin row whose payload text is not loaded up front.
+
+    An origin gate needs the row's identity fields and the SHA-256 of its stored
+    payload text (the key of every origin projection/authority lookup). Inside a
+    native read scope the physical reader of the current snapshot supplies that
+    digest (Saved v2: the stored envelope and re-hashed nodes), exactly as for
+    the lineage walk's deferred ancestors. A lookup that misses still reads the
+    actual stored text from SQLite when it accesses ``payload_json``. Loading
+    every played origin's complete text only to hash it kept each text alive in
+    the snapshot's digest memo until the snapshot ended.
+    """
+    from sqlalchemy.orm import defer
+
+    from beta_engine.infrastructure.db.models import BranchSavedRevisionModel
+
+    return session.get(BranchSavedRevisionModel, revision_id,
+                       options=[defer(BranchSavedRevisionModel.payload_json)])
+
+
 def verify_tour_origins(session, state, *, _reachable_revision_ids=None, _origin_cache=None,
                         _verified_global_prefix=None):
     """Each played event must reference a Signed revision already owning its draw."""
@@ -889,7 +909,7 @@ def verify_tour_origins(session, state, *, _reachable_revision_ids=None, _origin
         previous_source = None
         if start > root_count:
             previous_id = state.receipts[start - 1].request["command"]["expected_saved_head"]
-            previous_row = session.get(BranchSavedRevisionModel, previous_id)
+            previous_row = _origin_source_row(session, previous_id)
             if previous_id not in reachable or previous_row is None or (
                 previous_row.run_id, previous_row.branch_id
             ) != (state.run_id, state.branch_id):
@@ -900,7 +920,7 @@ def verify_tour_origins(session, state, *, _reachable_revision_ids=None, _origin
         for index, receipt in enumerate(state.receipts[start:], start=start - root_count):
             command = receipt.request["command"]
             source_id = command["expected_saved_head"]
-            row = session.get(BranchSavedRevisionModel, source_id)
+            row = _origin_source_row(session, source_id)
             if (
                 source_id not in reachable
                 or row is None
@@ -989,7 +1009,7 @@ def verify_tour_origins(session, state, *, _reachable_revision_ids=None, _origin
             continue
         if not authority.played_saved_head:
             continue
-        row = session.get(BranchSavedRevisionModel, authority.played_saved_head)
+        row = _origin_source_row(session, authority.played_saved_head)
         if (
             row is None
             or authority.played_saved_head not in reachable

@@ -63,7 +63,7 @@
 | `vienna` | [Erste Bank Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-2012) | Vienna | ATP 250 | 2012-10-15 – 2012-10-21 | @@STATUS:vienna@@ |
 | `brussels` | [Valencia Open 500](REAL_TENNIS_TOURNAMENT_REGISTER.md#valencia-open-500-2012) | Valencia | ATP 500 | 2012-10-21 – 2012-10-28 | @@STATUS:brussels@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2012-10-22 – 2012-10-28 | @@STATUS:basel@@ |
-| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2012-10-29 – 2012-11-04 | @@STATUS:paris_masters@@ |
+| `paris_masters` | [BNP Paribas Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-masters-2012) | Paris | Masters 1000 | 2012-10-29 – 2012-11-04 | @@STATUS:paris_masters@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2012-11-05 – 2012-11-12 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |

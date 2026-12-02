@@ -21,7 +21,7 @@
 | `acapulco` | [Abierto Mexicano Telcel](REAL_TENNIS_TOURNAMENT_REGISTER.md#abierto-mexicano-telcel-2009) | Acapulco | ATP 500 | 2009-02-23 – 2009-03-01 | @@STATUS:acapulco@@ |
 | `delray_beach` | [Delray Beach International Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#delray-beach-international-tennis-championships-2009) | Delray Beach | ATP 250 | 2009-02-23 – 2009-03-01 | @@STATUS:delray_beach@@ |
 | `dubai` | [Barclays Dubai Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#barclays-dubai-tennis-championships-2009) | Dubai | ATP 500 | 2009-02-23 – 2009-03-01 | @@STATUS:dubai@@ |
-| `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2009-03-12 – 2009-03-22 | @@STATUS:indian_wells@@ |
+| `indian_wells` | [BNP Paribas Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-open-2009) | Indian Wells | Masters 1000 | 2009-03-12 – 2009-03-22 | @@STATUS:indian_wells@@ |
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2009-03-25 – 2009-04-05 | @@STATUS:miami@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | ATP 250 | 2009-04-06 – 2009-04-12 | @@STATUS:houston@@ |
 | `marrakech` | Casablanca | Casablanca | ATP 250 | 2009-04-06 – 2009-04-12 | @@STATUS:marrakech@@ |

@@ -57,7 +57,7 @@
 | `chengdu` | [Malaysian Open, Kuala Lumpur](REAL_TENNIS_TOURNAMENT_REGISTER.md#malaysian-open-kuala-lumpur-2015) | Kuala Lumpur | ATP 250 | 2015-09-28 – 2015-10-04 | @@STATUS:chengdu@@ |
 | `shenzhen_2018` | [Shenzhen Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#shenzhen-open-2015) | Shenzhen | ATP 250 | 2015-09-28 – 2015-10-04 | @@STATUS:shenzhen_2018@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | 2015-10-05 – 2015-10-11 | @@STATUS:beijing@@ |
-| `tokyo` | Japan Open [alias] | — | ATP 500 | 2015-10-05 – 2015-10-11 | @@STATUS:tokyo@@ |
+| `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2015) | Tokio | ATP 500 | 2015-10-05 – 2015-10-11 | @@STATUS:tokyo@@ |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2015-10-11 – 2015-10-18 | @@STATUS:shanghai@@ |
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2015-10-19 – 2015-10-25 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2015-10-19 – 2015-10-25 | @@STATUS:stockholm@@ |

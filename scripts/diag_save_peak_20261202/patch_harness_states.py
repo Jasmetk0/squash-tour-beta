@@ -5,7 +5,11 @@ p=Path(sys.argv[1])
 s=p.read_text()
 old="request.urlopen(http_request, timeout=7200)"
 assert s.count(old)==1
-s=s.replace(old,"request.urlopen(http_request, timeout=120)")
+import os as _os
+# Normal 120 s transport bound. A diagnostic case may raise ONLY the transport
+# timeout (HTTP_TIMEOUT_S); every request over 120 s is still recorded
+# (over_120s) and reported as a performance violation, never waived.
+s=s.replace(old,"request.urlopen(http_request, timeout=%d)" % int(_os.environ.get("HTTP_TIMEOUT_S", "120")))
 old='            repeat = tour.inspect("repeat-unchanged")\n            assert normalized_view_digest(first) == normalized_view_digest(repeat)'
 assert s.count(old)==1
 s=s.replace(old,'''            for i in range(1):

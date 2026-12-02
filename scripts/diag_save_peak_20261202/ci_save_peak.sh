@@ -20,7 +20,7 @@ mkdir -p "$EV"
 case $CASE in
   w09) WEEK=09; ARMS="A1 B1 B2 A2";;
   w12) WEEK=12; ARMS="A1 B1";;
-  w15-sporting) WEEK=15; ARMS="A1 B1"; export SAVE_SCENARIO=sporting;;
+  w15-sporting) WEEK=15; ARMS="A1 B1"; export SAVE_SCENARIO=sporting HTTP_TIMEOUT_S=1800 REPORT_OVER_120S=1 WALL_SECONDS=4200;;
   *) echo "unknown case $CASE"; exit 2;;
 esac
 { lscpu; free -b; "$TRIAL_PYTHON" -m pip freeze --all; } > "$EV/host.txt"

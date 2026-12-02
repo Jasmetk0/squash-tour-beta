@@ -23,7 +23,7 @@
 | `las_vegas_2008` | [Tennis Channel Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#tennis-channel-open-2008) | Las Vegas | International Series | 2008-03-03 – 2008-03-09 | @@STATUS:las_vegas_2008@@ |
 | `indian_wells` | [Pacific Life Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#pacific-life-open-2008) | Indian Wells | Masters Series | 2008-03-13 – 2008-03-23 | @@STATUS:indian_wells@@ |
 | `miami` | [Sony Ericsson Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sony-ericsson-open-2008) | Miami (Key Biscayne) | Masters Series | 2008-03-26 – 2008-04-06 | @@STATUS:miami@@ |
-| `brussels` | Valencia | Valencia | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:brussels@@ |
+| `brussels` | [Open de Tenis Comunidad Valenciana](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-tenis-comunidad-valenciana-2008) | Valencia | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:brussels@@ |
 | `estoril` | Millennium Estoril Open [alias] | — | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:estoril@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:houston@@ |
 | `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters Series | 2008-04-20 – 2008-04-27 | @@STATUS:monte_carlo@@ |

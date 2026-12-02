@@ -54,7 +54,7 @@
 | `bangkok_2013` | [PTT Thailand Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ptt-thailand-open-2010) | Bangkok (Muang Thong Thani) | ATP 250 | 2010-09-27 – 2010-10-03 | @@STATUS:bangkok_2013@@ |
 | `chengdu` | [Malaysian Open, Kuala Lumpur](REAL_TENNIS_TOURNAMENT_REGISTER.md#malaysian-open-kuala-lumpur-2010) | Kuala Lumpur | ATP 250 | 2010-09-27 – 2010-10-03 | @@STATUS:chengdu@@ |
 | `beijing` | [China Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#china-open-2010) | Beijing | ATP 500 | 2010-10-04 – 2010-10-10 | @@STATUS:beijing@@ |
-| `tokyo` | Japan Open [alias] | — | ATP 500 | 2010-10-04 – 2010-10-10 | @@STATUS:tokyo@@ |
+| `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2010) | Tokyo | ATP 500 | 2010-10-04 – 2010-10-10 | @@STATUS:tokyo@@ |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2010-10-10 – 2010-10-17 | @@STATUS:shanghai@@ |
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2010-10-18 – 2010-10-24 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2010-10-18 – 2010-10-24 | @@STATUS:stockholm@@ |

@@ -44,7 +44,7 @@
 | `hamburg` | [International German Open Hamburg](REAL_TENNIS_TOURNAMENT_REGISTER.md#international-german-open-hamburg-2010) | Hamburg | ATP 500 | 2010-07-19 – 2010-07-25 | @@STATUS:hamburg@@ |
 | `gstaad` | [Allianz Suisse Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#allianz-suisse-open-gstaad-2010) | Gstaad | ATP 250 | 2010-07-25 – 2010-08-01 | @@STATUS:gstaad@@ |
 | `los_cabos` | [Farmers Classic](REAL_TENNIS_TOURNAMENT_REGISTER.md#farmers-classic-2010) | Los Angeles | ATP 250 | 2010-07-26 – 2010-08-01 | @@STATUS:los_cabos@@ |
-| `umag` | Croatia Open [alias] | — | ATP 250 | 2010-07-26 – 2010-08-01 | @@STATUS:umag@@ |
+| `umag` | [Studena Croatia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#studena-croatia-open-2010) | Umag | ATP 250 | 2010-07-26 – 2010-08-01 | @@STATUS:umag@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2010-08-01 – 2010-08-08 | @@STATUS:washington@@ |
 | `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2010-08-09 – 2010-08-15 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2010-08-15 – 2010-08-22 | @@STATUS:cincinnati@@ |

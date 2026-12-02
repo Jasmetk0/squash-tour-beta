@@ -12,7 +12,7 @@
 | `cordoba` | [Movistar Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#movistar-open-2009) | Viña del Mar | ATP 250 | 2009-02-02 – 2009-02-08 | @@STATUS:cordoba@@ |
 | `johannesburg_2011` | [SA Tennis Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sa-tennis-open-2009) | Johannesburg | ATP 250 | 2009-02-02 – 2009-02-08 | @@STATUS:johannesburg_2011@@ |
 | `sofia` | [PBZ Zagreb Indoors](REAL_TENNIS_TOURNAMENT_REGISTER.md#pbz-zagreb-indoors-2009) | Zagreb | ATP 250 | 2009-02-02 – 2009-02-08 | @@STATUS:sofia@@ |
-| `dallas` | Dallas Open [alias] | — | ATP 250 | 2009-02-09 – 2009-02-15 | @@STATUS:dallas@@ |
+| `dallas` | [SAP Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sap-open-2009) | San Jose | ATP 250 | 2009-02-09 – 2009-02-15 | @@STATUS:dallas@@ |
 | `rotterdam` | ABN AMRO Open [alias] | — | ATP 500 | 2009-02-09 – 2009-02-15 | @@STATUS:rotterdam@@ |
 | `sao_paulo` | Costa do Sauípe | Costa do Sauípe | ATP 250 | 2009-02-09 – 2009-02-15 | @@STATUS:sao_paulo@@ |
 | `buenos_aires` | Argentina Open [alias] | — | ATP 250 | 2009-02-16 – 2009-02-22 | @@STATUS:buenos_aires@@ |

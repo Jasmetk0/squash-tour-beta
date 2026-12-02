@@ -53,7 +53,7 @@
 | `winston_salem` | [Winston-Salem Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#winston-salem-open-2013) | Winston-Salem | ATP 250 | 2013-08-18 – 2013-08-24 | @@STATUS:winston_salem@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2013-09-16 – 2013-09-22 | @@STATUS:metz@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2013-09-16 – 2013-09-22 | @@STATUS:st_petersburg@@ |
-| `bangkok_2013` | Thailand Open Bangkok 2013 [alias] | — | ATP 250 | 2013-09-23 – 2013-09-29 | @@STATUS:bangkok_2013@@ |
+| `bangkok_2013` | [PTT Thailand Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ptt-thailand-open-2013) | Bangkok | ATP 250 | 2013-09-23 – 2013-09-29 | @@STATUS:bangkok_2013@@ |
 | `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2013-09-23 – 2013-09-29 | @@STATUS:chengdu@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | 2013-09-30 – 2013-10-06 | @@STATUS:beijing@@ |
 | `tokyo` | Japan Open [alias] | — | ATP 500 | 2013-09-30 – 2013-10-06 | @@STATUS:tokyo@@ |

@@ -46,7 +46,7 @@
 | `gstaad` | [J. Safra Sarasin Swiss Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#j-safra-sarasin-swiss-open-gstaad-2016) | Gstaad | ATP 250 | 2016-07-18 – 2016-07-24 | @@STATUS:gstaad@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2016-07-18 – 2016-07-23 | @@STATUS:kitzbuhel@@ |
 | `umag` | [Konzum Croatia Open Umag](REAL_TENNIS_TOURNAMENT_REGISTER.md#konzum-croatia-open-umag-2016) | Umag | ATP 250 | 2016-07-18 – 2016-07-24 | @@STATUS:umag@@ |
-| `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2016-07-18 – 2016-07-24 | @@STATUS:washington@@ |
+| `washington` | [Citi Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#citi-open-2016) | Washington, D.C. | ATP 500 | 2016-07-18 – 2016-07-24 | @@STATUS:washington@@ |
 | `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2016-07-25 – 2016-07-31 | @@STATUS:canadian_open@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2016-08-01 – 2016-08-07 | @@STATUS:atlanta@@ |
 | `los_cabos` | Los Cabos | Los Cabos | ATP 250 | 2016-08-08 – 2016-08-13 | @@STATUS:los_cabos@@ |

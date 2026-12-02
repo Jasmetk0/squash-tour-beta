@@ -1,25 +1,159 @@
-"""Diagnostic-only Save liveness census, with explicit roots and no frame locals.
+"""Fair, bounded Save root census for container/model bytes and large text.
 
-A bounded identity visitor records integer ids, sizes and root-group masks.
-It does NOT hold objects between observations, follow frames/functions/weakrefs
-or call application properties/model_dump. Python shallow-size sum for supported
-containers/models only; it is not RSS, a complete heap census, or proof of
-exclusive ownership outside enumerated roots. No release experiment here.
+Small scalar leaves are outside scope. Use integer identities and root masks,
+without retaining the objects themselves beyond the temporary walk. Unknown
+strong-reference wrappers remain opaque and are grouped by owning root.
 """
 from __future__ import annotations
+
 import ast
-from collections import Counter, OrderedDict, defaultdict
+from collections import Counter, OrderedDict, defaultdict, deque
 from dataclasses import fields, is_dataclass
+from itertools import islice
 import json
 from pathlib import Path
 import sys
 import time
 import weakref
+
 from pydantic import BaseModel
 
-CAP = 3_000_000
-BIG = 4 * 1024 * 1024
+CAP = 6_000_000
+TEXT_BYTES = 16 * 1024
+LARGE_TEXT = 4 * 1024 * 1024
+SLICE = 8_192
+SECONDS = 55
 CP = "calendar_player_sporting_checkpoint"
+
+
+def measure_roots(roots, treated_slots=(), *, cap=CAP, seconds=SECONDS):
+    start = time.monotonic()
+    names = list(roots)
+    width = len(names)
+    mask = (1 << width) - 1
+    seen = {}
+    unknown = {name: Counter() for name in names}
+    max_depth = Counter()
+    large_texts = set()
+    stop_reason = None
+
+    def visit(value, name, bit, depth):
+        nonlocal stop_reason
+        typ = type(value)
+        if value is None or typ in (bool, int, float, complex, type) or isinstance(value, weakref.ReferenceType):
+            return
+        if typ in (str, bytes, bytearray) and len(value) < TEXT_BYTES // 4:
+            return
+        if depth > 80:
+            max_depth[name] += 1
+            return
+        oid = id(value)
+        packed = seen.get(oid)
+        if packed is None:
+            size = sys.getsizeof(value)
+            if typ in (str, bytes, bytearray) and size < TEXT_BYTES:
+                return
+            if len(seen) >= cap:
+                stop_reason = "identity limit"
+                return
+            seen[oid] = (size << width) | bit
+        elif packed & bit:
+            return
+        else:
+            size = packed >> width
+            seen[oid] = packed | bit
+        yield None
+        if stop_reason:
+            return
+        if typ in (str, bytes, bytearray):
+            if size >= LARGE_TEXT:
+                large_texts.add(oid)
+            return
+        if typ is dict or typ is OrderedDict:
+            for k, v in value.items():
+                yield from visit(k, name, bit, depth + 1)
+                yield from visit(v, name, bit, depth + 1)
+                if stop_reason:
+                    return
+        elif typ in (list, set, frozenset) or isinstance(value, tuple):
+            for v in value:
+                yield from visit(v, name, bit, depth + 1)
+                if stop_reason:
+                    return
+        elif isinstance(value, BaseModel):
+            yield from visit(object.__getattribute__(value, "__dict__"), name, bit, depth + 1)
+            for attr in ("__pydantic_fields_set__", "__pydantic_extra__", "__pydantic_private__"):
+                try:
+                    child = object.__getattribute__(value, attr)
+                except AttributeError:
+                    continue
+                yield from visit(child, name, bit, depth + 1)
+        elif is_dataclass(value) and not isinstance(value, type):
+            if hasattr(value, "__dict__"):
+                yield from visit(object.__getattribute__(value, "__dict__"), name, bit, depth + 1)
+            else:
+                for field in fields(value):
+                    yield from visit(object.__getattribute__(value, field.name), name, bit, depth + 1)
+        elif typ in treated_slots:
+            for attr in typ.__slots__:
+                if attr not in ("__weakref__", "reference"):
+                    yield from visit(object.__getattribute__(value, attr), name, bit, depth + 1)
+        elif typ.__module__ == "beta_engine.infrastructure.db.models":
+            yield from visit(object.__getattribute__(value, "__dict__"), name, bit, depth + 1)
+        else:
+            unknown[name][typ.__module__ + "." + typ.__qualname__] += 1
+
+    def walk(name, bit):
+        for value in roots[name]:
+            yield from visit(value, name, bit, 0)
+
+    work = deque((name, walk(name, 1 << idx)) for idx, name in enumerate(names))
+    finished = []
+    work_counts = Counter()
+    while work and not stop_reason:
+        name, iterator = work.popleft()
+        visited = sum(1 for _ in islice(iterator, SLICE))
+        work_counts[name] += visited
+        if visited < SLICE and not stop_reason:
+            finished.append(name)
+        else:
+            work.append((name, iterator))
+        if work and not stop_reason and time.monotonic() - start > seconds:
+            stop_reason = "observer time limit"
+    work.clear()
+    del iterator
+
+    sums = defaultdict(lambda: [0, 0])
+    for packed in seen.values():
+        row = sums[packed & mask]
+        row[0] += packed >> width
+        row[1] += 1
+    candidate_mask = (1 << names.index("assembled")) | (1 << names.index("predecessor"))
+    complete_supported_walk = not stop_reason and not max_depth
+    observed_candidate_only = sum(v[0] for m, v in sums.items() if not m & ~candidate_mask)
+    big = sorted(((seen[oid] >> width, seen[oid] & mask) for oid in large_texts), reverse=True)
+    return {
+        "unique_objects": len(seen),
+        "stop_reason": stop_reason,
+        "depth_cutoffs": dict(max_depth),
+        "finished_roots": finished,
+        "walk_observations_by_root": dict(work_counts),
+        "unknown_by_root": {name: dict(v.most_common(30)) for name, v in unknown.items() if v},
+        "complete_supported_walk": complete_supported_walk,
+        "candidate_only_bytes_within_supported_walk": observed_candidate_only if complete_supported_walk else None,
+        "total_tracked_bytes_observed": sum(v[0] for v in sums.values()),
+        "candidate_bytes_observed": sum(v[0] for m, v in sums.items() if m & candidate_mask),
+        "candidate_bytes_observed_under_a_retaining_root": sum(v[0] for m, v in sums.items() if m & candidate_mask and m & ~candidate_mask),
+        "observed_root_mask_bytes": [
+            {"groups": [n for i, n in enumerate(names) if m & (1 << i)], "bytes": v[0], "objects": v[1]}
+            for m, v in sorted(sums.items())
+        ],
+        "large_texts_observed": [
+            {"groups": [n for i, n in enumerate(names) if owners & (1 << i)], "bytes": size}
+            for size, owners in big[:100]
+        ],
+        "large_texts_count": len(big),
+    }
 
 def census(label, repository, session, assembled, predecessor, models, receipt, canonical, other):
     from beta_engine.infrastructure.db import canonical_text, native_fork_runtime_state as runtime, saved_v2_store
@@ -47,72 +181,6 @@ def census(label, repository, session, assembled, predecessor, models, receipt, 
                           saved_v2_store.KNOWN._by_prefix,saved_v2_store.KNOWN._roots,
                           saved_v2_store.TEXT_DIGESTS._entries),
     }
-    names=list(roots)
-    # id -> packed (shallow byte size << number of roots) | ownership mask.
-    # No object is stored in this map. Distinct groups rewalk only if a new
-    # bit is added; each object's bytes are counted once in the union.
-    width=len(names)
-    mask=(1<<width)-1
-    seen={}
-    unknown=Counter()
-    large_texts={}
-    capped=False
-    def visit(value,bit,depth=0):
-        nonlocal capped
-        if depth>80:
-            unknown["depth_limit"]+=1
-            return
-        typ=type(value)
-        if value is None or typ is bool or typ is type or isinstance(value,weakref.ReferenceType):
-            return
-        oid=id(value)
-        packed=seen.get(oid)
-        if packed is None:
-            if len(seen)>=CAP:
-                capped=True
-                return
-            size=sys.getsizeof(value)
-            seen[oid]=(size<<width)|bit
-        elif packed&bit:
-            return
-        else:
-            seen[oid]=packed|bit
-            size=packed>>width
-        if typ in (str,bytes,bytearray,int,float,complex):
-            if typ in (str,bytes) and size>=BIG:
-                large_texts[oid]=(size,seen[oid]&mask)
-            return
-        if typ is dict or typ is OrderedDict:
-            for k,v in value.items():
-                visit(k,bit,depth+1)
-                visit(v,bit,depth+1)
-        elif typ in (tuple,list,set,frozenset):
-            for v in value:visit(v,bit,depth+1)
-        elif isinstance(value,BaseModel):
-            # Real stored fields; don't call Pydantic validators or computed fields.
-            visit(object.__getattribute__(value,"__dict__"),bit,depth+1)
-            for attr in ("__pydantic_fields_set__","__pydantic_extra__","__pydantic_private__"):
-                try:child=object.__getattribute__(value,attr)
-                except AttributeError:continue
-                visit(child,bit,depth+1)
-        elif is_dataclass(value) and not isinstance(value,type):
-            if hasattr(value,"__dict__"):
-                visit(object.__getattribute__(value,"__dict__"),bit,depth+1)
-            else:
-                for field in fields(value):
-                    visit(object.__getattribute__(value,field.name),bit,depth+1)
-        elif typ in (canonical_text.Layout,canonical_text.ProvenCanonicalText):
-            for attr in typ.__slots__:
-                if attr in ("__weakref__","reference"):continue
-                visit(object.__getattribute__(value,attr),bit,depth+1)
-        elif typ.__module__=="beta_engine.infrastructure.db.models":
-            # Never traverse ORM instance state, mapper, session or descriptors.
-            data=object.__getattribute__(value,"__dict__")
-            visit(data,bit,depth+1)
-        elif isinstance(value,tuple):
-            for v in value:visit(v,bit,depth+1)
-        else:
-            unknown[typ.__module__+"."+typ.__qualname__]+=1
     alias={
         "constructed_checkpoint_is_parent": assembled[0]["content"].get(CP) is predecessor[5],
         "old_payload_is_state_payload":predecessor[1] is predecessor[0].saved_revision.payload,
@@ -122,32 +190,11 @@ def census(label, repository, session, assembled, predecessor, models, receipt, 
         "receipt_checkpoint_is_constructed":receipt[0].payload["content"].get(CP) is assembled[0]["content"].get(CP),
         "captured_checkpoint_is_checkpoint_read":bool(models[0] is not None and models[1] is not None and models[0].state is models[1][1]),
     }
-    for i,name in enumerate(names):
-        visit(roots[name],1<<i)
-    # Summaries by exact bitmask; no application refs or per-object ids in artifact.
-    sums=defaultdict(lambda:[0,0])
-    for packed in seen.values():
-        row=sums[packed&mask]
-        row[0]+=packed>>width
-        row[1]+=1
-    group_totals={name:sum(v[0] for m,v in sums.items() if m&(1<<i)) for i,name in enumerate(names)}
-    candidate_mask=(1<<names.index("assembled"))|(1<<names.index("predecessor"))
-    total=sum(v[0] for v in sums.values())
-    result={"label":label,"aliases":alias,"unique_objects":len(seen),"capped":capped,
-            "unknown_shallow_types":dict(unknown.most_common(30)),
-            "group_reachable_bytes":group_totals,"union_bytes":total,
-            "exclusive_assembled_bytes":sums[1<<names.index("assembled")][0],
-            "exclusive_predecessor_bytes":sums[1<<names.index("predecessor")][0],
-            "exclusive_combined_candidate_bytes":sum(v[0] for m,v in sums.items() if m and not m&~candidate_mask),
-            "large_text_groups":[{"bytes":size,"groups":[n for i,n in enumerate(names) if m&(1<<i)]}
-                                 for size,m in large_texts.values()],
-            "ownership_masks":[{"groups":[n for i,n in enumerate(names) if m&(1<<i)],
-                                "bytes":v[0],"objects":v[1]} for m,v in sorted(sums.items()) if v[1]],
-            "rss_before":before,"rss_with_visitor":memory_kib(),
-            "observer_wall":time.monotonic()-start,
-            "note":"Known Python container/model reachable sizes only. Exclusive relative to listed roots; hidden owners, native and allocator memory not measured. Unknown types shallow only."}
-    del seen,roots,repo_values,orm_values,large_texts
-    print("SAVE_OWNERSHIP",json.dumps(result,sort_keys=True),flush=True)
+    result = measure_roots(roots, (canonical_text.Layout, canonical_text.ProvenCanonicalText))
+    result.update(label=label, aliases=alias, rss_before=before, rss_after_walk=memory_kib(),
+                  observer_wall=time.monotonic() - start,
+                  note="Container/model sizes plus large scalar text. Opaque wrappers and external owners are not enumerated; no exact freed-byte or RSS claim.")
+    print("SAVE_OWNERSHIP", json.dumps(result, sort_keys=True), flush=True)
 
 # Instrument only the already authenticated global Tour path, after all existing
 # exact byte, payload and owner equality checks, before staged source gates.

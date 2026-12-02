@@ -38,7 +38,7 @@ PY
 python -m py_compile engine/scripts/{profile_memory_lifetime.py,run_guarded_memory_profile.py,profile_native_tour_inspection.py,diagnose_save_ownership.py}
 python engine/scripts/diagnose_save_ownership.py engine/src/beta_engine/infrastructure/db/repositories.py | tee "$EVIDENCE/static-last-use.log"
 git -C engine diff -- src > "$EVIDENCE/observer-only.patch"
-sha256sum engine/scripts/{profile_memory_lifetime.py,run_guarded_memory_profile.py,profile_native_tour_inspection.py,diagnose_tour_inspect_origin_ab.py} > "$EVIDENCE/diagnostic-sha256.txt"
+sha256sum engine/scripts/{profile_memory_lifetime.py,run_guarded_memory_profile.py,profile_native_tour_inspection.py,diagnose_tour_inspect_origin_ab.py,diagnose_save_ownership.py} > "$EVIDENCE/diagnostic-sha256.txt"
 gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/15245414522/zip > "$RUNNER_TEMP/snapshots.zip"
 echo '00d901d41d70ab196d462e5770f469e3e95c4d44e90dc31d75edd365e3e2be60  '"$RUNNER_TEMP/snapshots.zip" | sha256sum -c
 unzip -q "$RUNNER_TEMP/snapshots.zip" -d "$RUNNER_TEMP/snapshots"

@@ -28,7 +28,7 @@
 | `monte_carlo` | [Monte-Carlo Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#monte-carlo-rolex-masters-2009) | Roquebrune-Cap-Martin | Masters 1000 | 2009-04-12 – 2009-04-19 | @@STATUS:monte_carlo@@ |
 | `barcelona` | [Barcelona Open Banco Sabadell](REAL_TENNIS_TOURNAMENT_REGISTER.md#barcelona-open-banco-sabadell-2009) | Barcelona | ATP 500 | 2009-04-20 – 2009-04-26 | @@STATUS:barcelona@@ |
 | `rome` | [Internazionali BNL d’Italia](REAL_TENNIS_TOURNAMENT_REGISTER.md#internazionali-bnl-ditalia-2009) | Rome | Masters 1000 | 2009-04-27 – 2009-05-03 | @@STATUS:rome@@ |
-| `estoril` | Estoril | Estoril | ATP 250 | 2009-05-03 – 2009-05-10 | @@STATUS:estoril@@ |
+| `estoril` | [Estoril Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#estoril-open-2009) | Oeiras | ATP 250 | 2009-05-03 – 2009-05-10 | @@STATUS:estoril@@ |
 | `munich` | BMW Open [alias] | — | ATP 250 | 2009-05-03 – 2009-05-10 | @@STATUS:munich@@ |
 | `belgrade_2012` | Belgrade | Belgrade | ATP 250 | 2009-05-04 – 2009-05-10 | @@STATUS:belgrade_2012@@ |
 | `madrid` | Mutua Madrid Open [alias] | — | Masters 1000 | 2009-05-10 – 2009-05-17 | @@STATUS:madrid@@ |

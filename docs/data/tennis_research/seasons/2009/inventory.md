@@ -35,7 +35,7 @@
 | `kitzbuhel` | [Interwetten Austrian Open Kitzbühel](REAL_TENNIS_TOURNAMENT_REGISTER.md#interwetten-austrian-open-kitzbühel-2009) | Kitzbühel | ATP 250 | 2009-05-17 – 2009-05-24 | @@STATUS:kitzbuhel@@ |
 | `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2009) | Halle (Westfalen) | ATP 250 | 2009-06-08 – 2009-06-14 | @@STATUS:halle@@ |
 | `queens_club` | [AEGON Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2009) | London | ATP 250 | 2009-06-08 – 2009-06-14 | @@STATUS:queens_club@@ |
-| `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2009-06-14 – 2009-06-21 | @@STATUS:eastbourne@@ |
+| `eastbourne` | [AEGON International](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-international-2009) | Eastbourne | ATP 250 | 2009-06-14 – 2009-06-21 | @@STATUS:eastbourne@@ |
 | `s_hertogenbosch` | Libema Open [alias] | — | ATP 250 | 2009-06-14 – 2009-06-21 | @@STATUS:s_hertogenbosch@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2009-07-06 – 2009-07-12 | @@STATUS:newport@@ |
 | `bastad` | Nordea Open [alias] | — | ATP 250 | 2009-07-13 – 2009-07-19 | @@STATUS:bastad@@ |

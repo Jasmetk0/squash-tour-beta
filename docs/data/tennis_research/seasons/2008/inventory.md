@@ -38,7 +38,7 @@
 | `warsaw_2008` | [Orange Warsaw Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#orange-warsaw-open-2008) | Warsaw | International Series | 2008-06-09 – 2008-06-15 | @@STATUS:warsaw_2008@@ |
 | `s_hertogenbosch` | [Ordina Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ordina-open-2008) | Rosmalen ('s-Hertogenbosch) | International Series | 2008-06-15 – 2008-06-22 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | [The Slazenger Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#the-slazenger-open-2008) | Nottingham | International Series | 2008-06-16 – 2008-06-22 | @@STATUS:eastbourne@@ |
-| `bastad` | Nordea Open [alias] | — | International Series | 2008-07-07 – 2008-07-13 | @@STATUS:bastad@@ |
+| `bastad` | [Catella Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#catella-swedish-open-2008) | Båstad | International Series | 2008-07-07 – 2008-07-13 | @@STATUS:bastad@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | International Series | 2008-07-07 – 2008-07-13 | @@STATUS:gstaad@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | International Series | 2008-07-07 – 2008-07-13 | @@STATUS:newport@@ |
 | `stuttgart` | Stuttgart | Stuttgart | International Series Gold | 2008-07-07 – 2008-07-13 | @@STATUS:stuttgart@@ |

@@ -48,7 +48,7 @@
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2015-07-27 – 2015-08-02 | @@STATUS:gstaad@@ |
 | `hamburg` | [bet-at-home Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bet-at-home-open-2015) | Hamburg | ATP 500 | 2015-07-27 – 2015-08-02 | @@STATUS:hamburg@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2015-08-03 – 2015-08-08 | @@STATUS:kitzbuhel@@ |
-| `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2015-08-03 – 2015-08-09 | @@STATUS:washington@@ |
+| `washington` | [Citi Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#citi-open-2015) | Washington, D.C. | ATP 500 | 2015-08-03 – 2015-08-09 | @@STATUS:washington@@ |
 | `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2015-08-10 – 2015-08-16 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2015-08-16 – 2015-08-23 | @@STATUS:cincinnati@@ |
 | `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2015-08-23 – 2015-08-30 | @@STATUS:winston_salem@@ |

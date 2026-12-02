@@ -16,7 +16,7 @@
 | `rotterdam` | [ABN AMRO World Tennis Tournament](REAL_TENNIS_TOURNAMENT_REGISTER.md#abn-amro-world-tennis-tournament-2009) | Rotterdam | ATP 500 | 2009-02-09 – 2009-02-15 | @@STATUS:rotterdam@@ |
 | `sao_paulo` | [Brasil Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#brasil-open-2009) | Costa do Sauípe | ATP 250 | 2009-02-09 – 2009-02-15 | @@STATUS:sao_paulo@@ |
 | `buenos_aires` | [Copa Telmex](REAL_TENNIS_TOURNAMENT_REGISTER.md#copa-telmex-2009) | Buenos Aires | ATP 250 | 2009-02-16 – 2009-02-22 | @@STATUS:buenos_aires@@ |
-| `lyon` | Marseille | Marseille | ATP 250 | 2009-02-16 – 2009-02-22 | @@STATUS:lyon@@ |
+| `lyon` | [Open 13](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-13-2009) | Marseille | ATP 250 | 2009-02-16 – 2009-02-22 | @@STATUS:lyon@@ |
 | `rio` | Memphis | Memphis | ATP 500 | 2009-02-16 – 2009-02-22 | @@STATUS:rio@@ |
 | `acapulco` | Abierto Mexicano Telcel [alias] | — | ATP 500 | 2009-02-23 – 2009-03-01 | @@STATUS:acapulco@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2009-02-23 – 2009-03-01 | @@STATUS:delray_beach@@ |

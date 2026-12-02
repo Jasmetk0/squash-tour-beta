@@ -45,7 +45,7 @@
 | `los_cabos` | [Claro Open Colombia](REAL_TENNIS_TOURNAMENT_REGISTER.md#claro-open-colombia-2013) | Bogotá | ATP 250 | 2013-07-15 – 2013-07-21 | @@STATUS:los_cabos@@ |
 | `atlanta` | [BB&T Atlanta Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bbt-atlanta-open-2013) | Atlanta | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:atlanta@@ |
 | `gstaad` | [Crédit Agricole Suisse Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#crédit-agricole-suisse-open-gstaad-2013) | Gstaad | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:gstaad@@ |
-| `umag` | Croatia Open [alias] | — | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:umag@@ |
+| `umag` | [ATP Vegeta Croatia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#atp-vegeta-croatia-open-2013) | Umag | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:umag@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2013-07-28 – 2013-08-03 | @@STATUS:kitzbuhel@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2013-07-29 – 2013-08-04 | @@STATUS:washington@@ |
 | `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2013-08-05 – 2013-08-11 | @@STATUS:canadian_open@@ |

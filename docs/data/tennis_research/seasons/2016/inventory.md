@@ -60,7 +60,7 @@
 | `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2016) | Tokyo | ATP 500 | 2016-10-03 – 2016-10-09 | @@STATUS:tokyo@@ |
 | `shanghai` | [Shanghai Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#shanghai-rolex-masters-2016) | Shanghai | Masters 1000 | 2016-10-09 – 2016-10-16 | @@STATUS:shanghai@@ |
 | `brussels` | [European Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#european-open-2016) | Antwerp | ATP 250 | 2016-10-17 – 2016-10-23 | @@STATUS:brussels@@ |
-| `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2016-10-17 – 2016-10-23 | @@STATUS:moscow@@ |
+| `moscow` | [VTB Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#vtb-kremlin-cup-2016) | Moscow | ATP 250 | 2016-10-17 – 2016-10-23 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2016-10-17 – 2016-10-23 | @@STATUS:stockholm@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2016-10-24 – 2016-10-30 | @@STATUS:basel@@ |
 | `vienna` | Erste Bank Open [alias] | — | ATP 500 | 2016-10-24 – 2016-10-30 | @@STATUS:vienna@@ |

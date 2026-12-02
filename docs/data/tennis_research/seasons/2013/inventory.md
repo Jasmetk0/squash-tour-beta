@@ -40,7 +40,7 @@
 | `eastbourne` | [Aegon International](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-international-2013) | Eastbourne | ATP 250 | 2013-06-17 – 2013-06-22 | @@STATUS:eastbourne@@ |
 | `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2013) | Båstad | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:bastad@@ |
 | `newport` | [Hall of Fame Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#hall-of-fame-tennis-championships-2013) | Newport | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:newport@@ |
-| `stuttgart` | Stuttgart | Stuttgart | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:stuttgart@@ |
+| `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2013) | Stuttgart | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:stuttgart@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2013-07-15 – 2013-07-21 | @@STATUS:hamburg@@ |
 | `los_cabos` | Bogotá | Bogotá | ATP 250 | 2013-07-15 – 2013-07-21 | @@STATUS:los_cabos@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:atlanta@@ |

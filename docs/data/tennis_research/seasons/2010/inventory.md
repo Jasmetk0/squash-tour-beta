@@ -50,7 +50,7 @@
 | `cincinnati` | [Western & Southern Financial Group Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-financial-group-masters-2010) | Mason (Cincinnati) | Masters 1000 | 2010-08-15 – 2010-08-22 | @@STATUS:cincinnati@@ |
 | `winston_salem` | [Pilot Pen Tennis at Yale](REAL_TENNIS_TOURNAMENT_REGISTER.md#pilot-pen-tennis-at-yale-2010) | New Haven | ATP 250 | 2010-08-22 – 2010-08-28 | @@STATUS:winston_salem@@ |
 | `belgrade_clay_2021` | [BCR Open Romania](REAL_TENNIS_TOURNAMENT_REGISTER.md#bcr-open-romania-2010) | Bucharest | ATP 250 | 2010-09-20 – 2010-09-26 | @@STATUS:belgrade_clay_2021@@ |
-| `metz` | Moselle Open [alias] | — | ATP 250 | 2010-09-20 – 2010-09-26 | @@STATUS:metz@@ |
+| `metz` | [Open de Moselle](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-moselle-2010) | Metz | ATP 250 | 2010-09-20 – 2010-09-26 | @@STATUS:metz@@ |
 | `bangkok_2013` | Thailand Open Bangkok 2013 [alias] | — | ATP 250 | 2010-09-27 – 2010-10-03 | @@STATUS:bangkok_2013@@ |
 | `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2010-09-27 – 2010-10-03 | @@STATUS:chengdu@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | 2010-10-04 – 2010-10-10 | @@STATUS:beijing@@ |

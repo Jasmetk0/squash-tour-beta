@@ -29,7 +29,7 @@
 | `monte_carlo` | [Masters Series Monte-Carlo presented by ROLEX](REAL_TENNIS_TOURNAMENT_REGISTER.md#masters-series-monte-carlo-presented-by-rolex-2008) | Roquebrune-Cap-Martin | Masters Series | 2008-04-20 – 2008-04-27 | @@STATUS:monte_carlo@@ |
 | `barcelona` | [Open Sabadell Atlántico Barcelona](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-sabadell-atlántico-barcelona-2008) | Barcelona | International Series Gold | 2008-04-28 – 2008-05-04 | @@STATUS:barcelona@@ |
 | `munich` | [BMW Open by FWU AG](REAL_TENNIS_TOURNAMENT_REGISTER.md#bmw-open-by-fwu-ag-2008) | Munich | International Series | 2008-04-28 – 2008-05-04 | @@STATUS:munich@@ |
-| `rome` | Internazionali BNL d’Italia [alias] | — | Masters Series | 2008-05-05 – 2008-05-11 | @@STATUS:rome@@ |
+| `rome` | [Internazionali BNL d'Italia](REAL_TENNIS_TOURNAMENT_REGISTER.md#internazionali-bnl-ditalia-2008) | Rome | Masters Series | 2008-05-05 – 2008-05-11 | @@STATUS:rome@@ |
 | `hamburg` | Hamburg Open [alias] | — | Masters Series | 2008-05-11 – 2008-05-18 | @@STATUS:hamburg@@ |
 | `marrakech` | Casablanca | Casablanca | International Series | 2008-05-18 – 2008-05-25 | @@STATUS:marrakech@@ |
 | `poertschach_2008` | Hypo Group Tennis International Pörtschach [alias] | — | International Series | 2008-05-18 – 2008-05-25 | @@STATUS:poertschach_2008@@ |

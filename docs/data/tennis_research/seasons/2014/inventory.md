@@ -53,7 +53,7 @@
 | `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2014-08-17 – 2014-08-23 | @@STATUS:winston_salem@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2014-09-15 – 2014-09-21 | @@STATUS:metz@@ |
 | `chengdu` | [Malaysian Open, Kuala Lumpur](REAL_TENNIS_TOURNAMENT_REGISTER.md#malaysian-open-kuala-lumpur-2014) | Kuala Lumpur | ATP 250 | 2014-09-22 – 2014-09-28 | @@STATUS:chengdu@@ |
-| `shenzhen_2018` | Shenzhen Open (2018) [alias] | — | ATP 250 | 2014-09-22 – 2014-09-28 | @@STATUS:shenzhen_2018@@ |
+| `shenzhen_2018` | [Shenzhen Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#shenzhen-open-2014) | Shenzhen | ATP 250 | 2014-09-22 – 2014-09-28 | @@STATUS:shenzhen_2018@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | 2014-09-29 – 2014-10-05 | @@STATUS:beijing@@ |
 | `tokyo` | Japan Open [alias] | — | ATP 500 | 2014-09-29 – 2014-10-05 | @@STATUS:tokyo@@ |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2014-10-05 – 2014-10-12 | @@STATUS:shanghai@@ |

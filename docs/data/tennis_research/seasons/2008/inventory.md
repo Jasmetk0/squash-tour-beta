@@ -12,7 +12,7 @@
 | `cordoba` | [Movistar Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#movistar-open-2008) | Viña del Mar | International Series | 2008-01-28 – 2008-02-03 | @@STATUS:cordoba@@ |
 | `delray_beach` | [Delray Beach International Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#delray-beach-international-tennis-championships-2008) | Delray Beach | International Series | 2008-02-11 – 2008-02-17 | @@STATUS:delray_beach@@ |
 | `lyon` | [Open 13](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-13-2008) | Marseille | International Series | 2008-02-11 – 2008-02-17 | @@STATUS:lyon@@ |
-| `sao_paulo` | Costa do Sauípe | Costa do Sauípe | International Series | 2008-02-11 – 2008-02-17 | @@STATUS:sao_paulo@@ |
+| `sao_paulo` | [Brasil Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#brasil-open-2008) | Costa do Sauípe | International Series | 2008-02-11 – 2008-02-17 | @@STATUS:sao_paulo@@ |
 | `buenos_aires` | Argentina Open [alias] | — | International Series | 2008-02-18 – 2008-02-24 | @@STATUS:buenos_aires@@ |
 | `dallas` | Dallas Open [alias] | — | International Series | 2008-02-18 – 2008-02-24 | @@STATUS:dallas@@ |
 | `rotterdam` | Rotterdam | Rotterdam | International Series Gold | 2008-02-18 – 2008-02-24 | @@STATUS:rotterdam@@ |

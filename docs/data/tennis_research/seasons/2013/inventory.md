@@ -56,7 +56,7 @@
 | `bangkok_2013` | [PTT Thailand Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ptt-thailand-open-2013) | Bangkok | ATP 250 | 2013-09-23 – 2013-09-29 | @@STATUS:bangkok_2013@@ |
 | `chengdu` | [Malaysian Open, Kuala Lumpur](REAL_TENNIS_TOURNAMENT_REGISTER.md#malaysian-open-kuala-lumpur-2013) | Kuala Lumpur | ATP 250 | 2013-09-23 – 2013-09-29 | @@STATUS:chengdu@@ |
 | `beijing` | [China Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#china-open-2013) | Beijing | ATP 500 | 2013-09-30 – 2013-10-06 | @@STATUS:beijing@@ |
-| `tokyo` | Japan Open [alias] | — | ATP 500 | 2013-09-30 – 2013-10-06 | @@STATUS:tokyo@@ |
+| `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2013) | Tokyo | ATP 500 | 2013-09-30 – 2013-10-06 | @@STATUS:tokyo@@ |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2013-10-07 – 2013-10-13 | @@STATUS:shanghai@@ |
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2013-10-14 – 2013-10-20 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2013-10-14 – 2013-10-20 | @@STATUS:stockholm@@ |

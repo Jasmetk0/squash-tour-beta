@@ -38,7 +38,7 @@
 | `queens_club` | [AEGON Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-championships-2012) | London | ATP 250 | 2012-06-11 – 2012-06-17 | @@STATUS:queens_club@@ |
 | `s_hertogenbosch` | [UNICEF Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#unicef-open-2012) | ’s-Hertogenbosch | ATP 250 | 2012-06-17 – 2012-06-23 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2012-06-18 – 2012-06-23 | @@STATUS:eastbourne@@ |
-| `bastad` | Nordea Open [alias] | — | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:bastad@@ |
+| `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2012) | Båstad | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:bastad@@ |
 | `newport` | Hall of Fame Open Newport [alias] | — | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:newport@@ |
 | `stuttgart` | Stuttgart | Stuttgart | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:stuttgart@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:umag@@ |

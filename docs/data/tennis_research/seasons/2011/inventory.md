@@ -56,7 +56,7 @@
 | `chengdu` | [Malaysian Open, Kuala Lumpur](REAL_TENNIS_TOURNAMENT_REGISTER.md#malaysian-open-kuala-lumpur-2011) | Kuala Lumpur | ATP 250 | 2011-09-26 – 2011-10-02 | @@STATUS:chengdu@@ |
 | `beijing` | [China Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#china-open-2011) | — | ATP 500 | 2011-10-03 – 2011-10-09 | @@STATUS:beijing@@ |
 | `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2011) | — | ATP 500 | 2011-10-03 – 2011-10-09 | @@STATUS:tokyo@@ |
-| `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2011-10-09 – 2011-10-16 | @@STATUS:shanghai@@ |
+| `shanghai` | [Shanghai Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#shanghai-rolex-masters-2011) | — | Masters 1000 | 2011-10-09 – 2011-10-16 | @@STATUS:shanghai@@ |
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2011-10-17 – 2011-10-23 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2011-10-17 – 2011-10-23 | @@STATUS:stockholm@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2011-10-24 – 2011-10-30 | @@STATUS:st_petersburg@@ |

@@ -45,7 +45,7 @@
 | `gstaad` | [Crédit Agricole Suisse Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#crédit-agricole-suisse-open-gstaad-2011) | — | ATP 250 | 2011-07-25 – 2011-07-31 | @@STATUS:gstaad@@ |
 | `los_cabos` | [Farmers Classic](REAL_TENNIS_TOURNAMENT_REGISTER.md#farmers-classic-2011) | Los Angeles | ATP 250 | 2011-07-25 – 2011-07-31 | @@STATUS:los_cabos@@ |
 | `umag` | [ATP Studena Croatia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#atp-studena-croatia-open-2011) | — | ATP 250 | 2011-07-25 – 2011-07-31 | @@STATUS:umag@@ |
-| `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2011-07-31 – 2011-08-06 | @@STATUS:kitzbuhel@@ |
+| `kitzbuhel` | [Bet-at-home Cup Kitzbühel](REAL_TENNIS_TOURNAMENT_REGISTER.md#bet-at-home-cup-kitzbühel-2011) | — | ATP 250 | 2011-07-31 – 2011-08-06 | @@STATUS:kitzbuhel@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2011-07-31 – 2011-08-07 | @@STATUS:washington@@ |
 | `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2011-08-08 – 2011-08-14 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2011-08-14 – 2011-08-21 | @@STATUS:cincinnati@@ |

@@ -36,7 +36,7 @@
 | `geneva` | Geneva Open [alias] | — | ATP 250 | 2016-05-15 – 2016-05-21 | @@STATUS:geneva@@ |
 | `lyon_old` | Nice | Nice | ATP 250 | 2016-05-15 – 2016-05-21 | @@STATUS:lyon_old@@ |
 | `s_hertogenbosch` | [Ricoh Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ricoh-open-2016) | ’s-Hertogenbosch | ATP 250 | 2016-06-06 – 2016-06-12 | @@STATUS:s_hertogenbosch@@ |
-| `stuttgart` | BOSS OPEN [alias] | — | ATP 250 | 2016-06-06 – 2016-06-13 | @@STATUS:stuttgart@@ |
+| `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2016) | Stuttgart | ATP 250 | 2016-06-06 – 2016-06-12 | @@STATUS:stuttgart@@ |
 | `halle` | Terra Wortmann Open [alias] | — | ATP 500 | 2016-06-13 – 2016-06-19 | @@STATUS:halle@@ |
 | `queens_club` | Queen’s Club Championships [alias] | — | ATP 500 | 2016-06-13 – 2016-06-19 | @@STATUS:queens_club@@ |
 | `eastbourne` | Nottingham | Nottingham | ATP 250 | 2016-06-19 – 2016-06-25 | @@STATUS:eastbourne@@ |

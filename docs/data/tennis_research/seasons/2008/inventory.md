@@ -22,7 +22,7 @@
 | `dubai` | [Barclays Dubai Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#barclays-dubai-tennis-championships-2008) | Dubai | International Series Gold | 2008-03-03 – 2008-03-09 | @@STATUS:dubai@@ |
 | `las_vegas_2008` | [Tennis Channel Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#tennis-channel-open-2008) | Las Vegas | International Series | 2008-03-03 – 2008-03-09 | @@STATUS:las_vegas_2008@@ |
 | `indian_wells` | [Pacific Life Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#pacific-life-open-2008) | Indian Wells | Masters Series | 2008-03-13 – 2008-03-23 | @@STATUS:indian_wells@@ |
-| `miami` | Miami Open [alias] | — | Masters Series | 2008-03-27 – 2008-04-06 | @@STATUS:miami@@ |
+| `miami` | [Sony Ericsson Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sony-ericsson-open-2008) | Miami (Key Biscayne) | Masters Series | 2008-03-26 – 2008-04-06 | @@STATUS:miami@@ |
 | `brussels` | Valencia | Valencia | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:brussels@@ |
 | `estoril` | Millennium Estoril Open [alias] | — | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:estoril@@ |
 | `houston` | U.S. Men’s Clay Court Championship [alias] | — | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:houston@@ |

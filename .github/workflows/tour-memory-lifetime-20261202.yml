@@ -1,0 +1,56 @@
+name: Tour memory lifetime and isolated allocation attribution
+on:
+  push:
+    branches:
+      - diag/tour-origin-full-week-20261201
+    paths:
+      - '.github/workflows/tour-memory-lifetime-20261202.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  memory:
+    name: ${{ matrix.case }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: [lifetime, attribution]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e4d0953b59bb2a8d19906e874213ee92049189df
+          path: engine
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c1513a52ab725c67764ca693c4e262efd7612253
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: f04a64e93855341a7f5e247d6afe3fc32614cc8e
+          path: diag
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Short genuine HTTP states with bounded memory observation
+        shell: bash
+        timeout-minutes: 75
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CASE: ${{ matrix.case }}
+        run: |
+          bash -n diag/scripts/run_memory_lifetime.sh
+          bash diag/scripts/run_memory_lifetime.sh "$CASE"
+      - name: Preserve diagnostic reports only, including partial guards
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: memory-lifetime-${{ matrix.case }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/memory-evidence
+          if-no-files-found: warn
+          retention-days: 14

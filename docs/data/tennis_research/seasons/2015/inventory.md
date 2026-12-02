@@ -64,7 +64,7 @@
 | `vienna` | [Erste Bank Open 500](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-500-2015) | Vídeň | ATP 500 | 2015-10-19 – 2015-10-25 | @@STATUS:vienna@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2015-10-26 – 2015-11-01 | @@STATUS:basel@@ |
 | `brussels` | [Valencia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#valencia-open-2015) | Valencia | ATP 250 | 2015-10-26 – 2015-11-01 | @@STATUS:brussels@@ |
-| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2015-11-02 – 2015-11-08 | @@STATUS:paris_masters@@ |
+| `paris_masters` | [BNP Paribas Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-masters-2015) | Paříž | Masters 1000 | 2015-11-02 – 2015-11-08 | @@STATUS:paris_masters@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2015-11-15 – 2015-11-22 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |

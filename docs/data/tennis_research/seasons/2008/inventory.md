@@ -19,7 +19,7 @@
 | `acapulco` | [Abierto Mexicano Telcel](REAL_TENNIS_TOURNAMENT_REGISTER.md#abierto-mexicano-telcel-2008) | Acapulco | International Series Gold | 2008-02-25 – 2008-03-02 | @@STATUS:acapulco@@ |
 | `rio` | [Regions Morgan Keegan Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#regions-morgan-keegan-championships-2008) | Memphis | International Series Gold | 2008-02-25 – 2008-03-02 | @@STATUS:rio@@ |
 | `sofia` | [PBZ Zagreb Indoors](REAL_TENNIS_TOURNAMENT_REGISTER.md#pbz-zagreb-indoors-2008) | Zagreb | International Series | 2008-02-25 – 2008-03-02 | @@STATUS:sofia@@ |
-| `dubai` | Dubai | Dubai | International Series Gold | 2008-03-03 – 2008-03-09 | @@STATUS:dubai@@ |
+| `dubai` | [Barclays Dubai Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#barclays-dubai-tennis-championships-2008) | Dubai | International Series Gold | 2008-03-03 – 2008-03-09 | @@STATUS:dubai@@ |
 | `las_vegas_2008` | Tennis Channel Open Las Vegas [alias] | — | International Series | 2008-03-03 – 2008-03-09 | @@STATUS:las_vegas_2008@@ |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters Series | 2008-03-13 – 2008-03-23 | @@STATUS:indian_wells@@ |
 | `miami` | Miami Open [alias] | — | Masters Series | 2008-03-27 – 2008-04-06 | @@STATUS:miami@@ |

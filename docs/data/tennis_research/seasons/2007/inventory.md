@@ -22,7 +22,7 @@
 | `dubai` | Dubai | Dubai | International Series Gold | 2007-02-26 – 2007-03-04 | @@STATUS:dubai@@ |
 | `las_vegas_2008` | Las Vegas | Las Vegas | International Series | 2007-02-26 – 2007-03-04 | @@STATUS:las_vegas_2008@@ |
 | `indian_wells` | Pacific Life Open | Indian Wells | Masters Series | 2007-03-05 – 2007-03-18 | @@STATUS:indian_wells@@ |
-| `miami` | Miami Open [alias] | — | Masters Series | 2007-03-19 – 2007-04-01 | @@STATUS:miami@@ |
+| `miami` | Sony Ericsson Open | Key Biscayne | Masters Series | 2007-03-19 – 2007-04-01 | @@STATUS:miami@@ |
 | `brussels` | Valencia | Valencia | International Series | 2007-04-09 – 2007-04-15 | @@STATUS:brussels@@ |
 | `houston` | Houston | Houston | International Series | 2007-04-09 – 2007-04-15 | @@STATUS:houston@@ |
 | `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters Series | 2007-04-15 – 2007-04-22 | @@STATUS:monte_carlo@@ |

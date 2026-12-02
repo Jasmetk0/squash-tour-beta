@@ -48,7 +48,7 @@
 | `umag` | [Konzum Croatia Open Umag](REAL_TENNIS_TOURNAMENT_REGISTER.md#konzum-croatia-open-umag-2016) | Umag | ATP 250 | 2016-07-18 – 2016-07-24 | @@STATUS:umag@@ |
 | `washington` | [Citi Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#citi-open-2016) | Washington, D.C. | ATP 500 | 2016-07-18 – 2016-07-24 | @@STATUS:washington@@ |
 | `canadian_open` | [Rogers Cup presented by National Bank](REAL_TENNIS_TOURNAMENT_REGISTER.md#rogers-cup-presented-by-national-bank-2016) | Toronto | Masters 1000 | 2016-07-25 – 2016-07-31 | @@STATUS:canadian_open@@ |
-| `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2016-08-01 – 2016-08-07 | @@STATUS:atlanta@@ |
+| `atlanta` | [BB&T Atlanta Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bbt-atlanta-open-2016) | Atlanta | ATP 250 | 2016-08-01 – 2016-08-07 | @@STATUS:atlanta@@ |
 | `los_cabos` | Los Cabos | Los Cabos | ATP 250 | 2016-08-08 – 2016-08-13 | @@STATUS:los_cabos@@ |
 | `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2016-08-14 – 2016-08-21 | @@STATUS:cincinnati@@ |
 | `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2016-08-21 – 2016-08-27 | @@STATUS:winston_salem@@ |

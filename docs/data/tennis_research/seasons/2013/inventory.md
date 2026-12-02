@@ -63,7 +63,7 @@
 | `vienna` | [Erste Bank Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-2013) | Vienna | ATP 250 | 2013-10-14 – 2013-10-20 | @@STATUS:vienna@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2013-10-21 – 2013-10-27 | @@STATUS:basel@@ |
 | `brussels` | [Valencia Open 500](REAL_TENNIS_TOURNAMENT_REGISTER.md#valencia-open-500-2013) | Valencia | ATP 500 | 2013-10-21 – 2013-10-27 | @@STATUS:brussels@@ |
-| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2013-10-28 – 2013-11-03 | @@STATUS:paris_masters@@ |
+| `paris_masters` | [BNP Paribas Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-masters-2013) | Paris | Masters 1000 | 2013-10-28 – 2013-11-03 | @@STATUS:paris_masters@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2013-11-04 – 2013-11-11 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |

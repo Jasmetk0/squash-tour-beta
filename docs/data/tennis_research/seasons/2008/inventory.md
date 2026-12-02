@@ -33,7 +33,7 @@
 | `hamburg` | [Masters Series Hamburg presented by EON Hanse](REAL_TENNIS_TOURNAMENT_REGISTER.md#masters-series-hamburg-presented-by-eon-hanse-2008) | Hamburg | Masters Series | 2008-05-11 – 2008-05-18 | @@STATUS:hamburg@@ |
 | `marrakech` | [Grand Prix Hassan II](REAL_TENNIS_TOURNAMENT_REGISTER.md#grand-prix-hassan-ii-2008) | Casablanca | International Series | 2008-05-18 – 2008-05-25 | @@STATUS:marrakech@@ |
 | `poertschach_2008` | [The Hypo Group Tennis International](REAL_TENNIS_TOURNAMENT_REGISTER.md#the-hypo-group-tennis-international-2008) | Pörtschach | International Series | 2008-05-18 – 2008-05-25 | @@STATUS:poertschach_2008@@ |
-| `halle` | Terra Wortmann Open [alias] | — | International Series | 2008-06-09 – 2008-06-15 | @@STATUS:halle@@ |
+| `halle` | [Gerry Weber Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#gerry-weber-open-2008) | Halle (Westfalen) | International Series | 2008-06-09 – 2008-06-15 | @@STATUS:halle@@ |
 | `queens_club` | Queen’s Club Championships [alias] | — | International Series | 2008-06-09 – 2008-06-15 | @@STATUS:queens_club@@ |
 | `warsaw_2008` | Warsaw | Warsaw | International Series | 2008-06-09 – 2008-06-15 | @@STATUS:warsaw_2008@@ |
 | `s_hertogenbosch` | Libema Open [alias] | — | International Series | 2008-06-15 – 2008-06-22 | @@STATUS:s_hertogenbosch@@ |

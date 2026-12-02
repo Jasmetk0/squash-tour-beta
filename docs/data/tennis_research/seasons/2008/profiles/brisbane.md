@@ -1,4 +1,4 @@
-<!-- {"anchor":"adelaide-2008","coverage":"| 2008 | Adelaide 2008 | ✓ | ✓* | ? | ✓* | ? | ✓ | ✓ | ✓ | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"adelaide-2008","coverage":"| 2008 | [Adelaide](#adelaide-2008) | ✓ | ✓* | ? | ✓* | ? | ✓ | ✓ | ✓ | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## Adelaide 2008
 **Stav: ROZPRACOVÁNO**
 

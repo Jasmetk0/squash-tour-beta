@@ -42,7 +42,7 @@
 | `newport` | [Hall of Fame Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#hall-of-fame-tennis-championships-2014) | Newport, Rhode Island | ATP 250 | 2014-07-07 – 2014-07-13 | @@STATUS:newport@@ |
 | `stuttgart` | Stuttgart (clay) | Stuttgart (clay) | ATP 250 | 2014-07-07 – 2014-07-13 | @@STATUS:stuttgart@@ |
 | `hamburg` | [bet-at-home Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bet-at-home-open-2014) | Hamburg | ATP 500 | 2014-07-14 – 2014-07-20 | @@STATUS:hamburg@@ |
-| `los_cabos` | Bogotá | Bogotá | ATP 250 | 2014-07-14 – 2014-07-20 | @@STATUS:los_cabos@@ |
+| `los_cabos` | [Claro Open Colombia](REAL_TENNIS_TOURNAMENT_REGISTER.md#claro-open-colombia-2014) | Bogotá | ATP 250 | 2014-07-14 – 2014-07-20 | @@STATUS:los_cabos@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2014-07-21 – 2014-07-27 | @@STATUS:atlanta@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2014-07-21 – 2014-07-27 | @@STATUS:gstaad@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2014-07-21 – 2014-07-27 | @@STATUS:umag@@ |

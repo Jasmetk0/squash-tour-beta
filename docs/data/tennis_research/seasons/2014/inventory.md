@@ -62,7 +62,7 @@
 | `vienna` | [Erste Bank Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-2014) | Vienna | ATP 250 | 2014-10-13 – 2014-10-19 | @@STATUS:vienna@@ |
 | `basel` | [Swiss Indoors Basel](REAL_TENNIS_TOURNAMENT_REGISTER.md#swiss-indoors-basel-2014) | Basel | ATP 500 | 2014-10-20 – 2014-10-26 | @@STATUS:basel@@ |
 | `brussels` | [Valencia Open 500](REAL_TENNIS_TOURNAMENT_REGISTER.md#valencia-open-500-2014) | Valencia | ATP 500 | 2014-10-20 – 2014-10-26 | @@STATUS:brussels@@ |
-| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2014-10-27 – 2014-11-02 | @@STATUS:paris_masters@@ |
+| `paris_masters` | [BNP Paribas Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-masters-2014) | Paris | Masters 1000 | 2014-10-27 – 2014-11-02 | @@STATUS:paris_masters@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2014-11-09 – 2014-11-16 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |

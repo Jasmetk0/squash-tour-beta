@@ -26,7 +26,7 @@
 | `brussels` | [Open de Tenis Comunidad Valenciana](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-tenis-comunidad-valenciana-2008) | Valencia | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:brussels@@ |
 | `estoril` | [Estoril Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#estoril-open-2008) | Oeiras (Jamor) | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:estoril@@ |
 | `houston` | [US Men's Clay Court Championship](REAL_TENNIS_TOURNAMENT_REGISTER.md#us-mens-clay-court-championship-2008) | Houston | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:houston@@ |
-| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters Series | 2008-04-20 – 2008-04-27 | @@STATUS:monte_carlo@@ |
+| `monte_carlo` | [Masters Series Monte-Carlo presented by ROLEX](REAL_TENNIS_TOURNAMENT_REGISTER.md#masters-series-monte-carlo-presented-by-rolex-2008) | Roquebrune-Cap-Martin | Masters Series | 2008-04-20 – 2008-04-27 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona | Barcelona | International Series Gold | 2008-04-28 – 2008-05-04 | @@STATUS:barcelona@@ |
 | `munich` | BMW Open [alias] | — | International Series | 2008-04-28 – 2008-05-04 | @@STATUS:munich@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters Series | 2008-05-05 – 2008-05-11 | @@STATUS:rome@@ |

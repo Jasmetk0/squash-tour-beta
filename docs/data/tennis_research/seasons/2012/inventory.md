@@ -49,7 +49,7 @@
 | `los_cabos` | [Farmers Classic](REAL_TENNIS_TOURNAMENT_REGISTER.md#farmers-classic-2012) | Los Angeles | ATP 250 | 2012-07-23 – 2012-07-29 | @@STATUS:los_cabos@@ |
 | `washington` | [Citi Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#citi-open-2012) | Washington, D.C. | ATP 500 | 2012-07-30 – 2012-08-05 | @@STATUS:washington@@ |
 | `canadian_open` | [Rogers Cup presented by National Bank](REAL_TENNIS_TOURNAMENT_REGISTER.md#rogers-cup-presented-by-national-bank-2012) | Toronto | Masters 1000 | 2012-08-06 – 2012-08-12 | @@STATUS:canadian_open@@ |
-| `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2012-08-12 – 2012-08-19 | @@STATUS:cincinnati@@ |
+| `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-open-2012) | Mason (Cincinnati) | Masters 1000 | 2012-08-12 – 2012-08-19 | @@STATUS:cincinnati@@ |
 | `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2012-08-19 – 2012-08-25 | @@STATUS:winston_salem@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2012-09-17 – 2012-09-23 | @@STATUS:metz@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2012-09-17 – 2012-09-23 | @@STATUS:st_petersburg@@ |

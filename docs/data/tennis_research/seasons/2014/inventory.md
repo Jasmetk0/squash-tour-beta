@@ -43,7 +43,7 @@
 | `stuttgart` | Stuttgart (clay) | Stuttgart (clay) | ATP 250 | 2014-07-07 – 2014-07-13 | @@STATUS:stuttgart@@ |
 | `hamburg` | [bet-at-home Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bet-at-home-open-2014) | Hamburg | ATP 500 | 2014-07-14 – 2014-07-20 | @@STATUS:hamburg@@ |
 | `los_cabos` | [Claro Open Colombia](REAL_TENNIS_TOURNAMENT_REGISTER.md#claro-open-colombia-2014) | Bogotá | ATP 250 | 2014-07-14 – 2014-07-20 | @@STATUS:los_cabos@@ |
-| `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2014-07-21 – 2014-07-27 | @@STATUS:atlanta@@ |
+| `atlanta` | [BB&T Atlanta Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bbt-atlanta-open-2014) | Atlanta | ATP 250 | 2014-07-21 – 2014-07-27 | @@STATUS:atlanta@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2014-07-21 – 2014-07-27 | @@STATUS:gstaad@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2014-07-21 – 2014-07-27 | @@STATUS:umag@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2014-07-27 – 2014-08-02 | @@STATUS:kitzbuhel@@ |

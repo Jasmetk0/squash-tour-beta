@@ -49,7 +49,7 @@
 | `kitzbuhel` | [bet-at-home Cup Kitzbühel](REAL_TENNIS_TOURNAMENT_REGISTER.md#bet-at-home-cup-kitzbühel-2014) | Kitzbühel | ATP 250 | 2014-07-27 – 2014-08-02 | @@STATUS:kitzbuhel@@ |
 | `washington` | [Citi Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#citi-open-2014) | Washington, D.C. | ATP 500 | 2014-07-28 – 2014-08-03 | @@STATUS:washington@@ |
 | `canadian_open` | [Rogers Cup presented by National Bank](REAL_TENNIS_TOURNAMENT_REGISTER.md#rogers-cup-presented-by-national-bank-2014) | Toronto | Masters 1000 | 2014-08-04 – 2014-08-10 | @@STATUS:canadian_open@@ |
-| `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2014-08-10 – 2014-08-17 | @@STATUS:cincinnati@@ |
+| `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-open-2014) | Mason (Cincinnati) | Masters 1000 | 2014-08-10 – 2014-08-17 | @@STATUS:cincinnati@@ |
 | `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2014-08-17 – 2014-08-23 | @@STATUS:winston_salem@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2014-09-15 – 2014-09-21 | @@STATUS:metz@@ |
 | `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2014-09-22 – 2014-09-28 | @@STATUS:chengdu@@ |

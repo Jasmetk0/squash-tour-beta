@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"western-southern-open-2016","coverage":"| 2016 | [Western & Southern Open](#western-southern-open-2016) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |","summary":null} -->
+<!-- tennis-profile {"anchor":"western--southern-open-2016","coverage":"| 2016 | [Western & Southern Open](#western--southern-open-2016) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓* | ✓ | ✓ | ✓* | HOTOVO (nominální rozsah) |","summary":null} -->
 ## Western & Southern Open 2016
 
 **Stav: HOTOVO (nominální rozsah)** — rešerše 2026-12-02; oba originální ATP losy vizuálně ověřeny, skutečné nedělní zahájení Main doloženo dobovým předzápasovým programem. H/E/R/Z s omezeními.

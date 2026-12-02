@@ -25,7 +25,7 @@
 | `miami` | Sony Ericsson Open | Key Biscayne | Masters Series | 2007-03-19 – 2007-04-01 | @@STATUS:miami@@ |
 | `brussels` | Valencia | Valencia | International Series | 2007-04-09 – 2007-04-15 | @@STATUS:brussels@@ |
 | `houston` | Houston | Houston | International Series | 2007-04-09 – 2007-04-15 | @@STATUS:houston@@ |
-| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters Series | 2007-04-15 – 2007-04-22 | @@STATUS:monte_carlo@@ |
+| `monte_carlo` | [Masters Series Monte-Carlo presented by Rolex](REAL_TENNIS_TOURNAMENT_REGISTER.md#masters-series-monte-carlo-presented-by-rolex-2007) | Roquebrune-Cap-Martin | Masters Series | 2007-04-15 – 2007-04-22 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona | Barcelona | International Series Gold | 2007-04-23 – 2007-04-29 | @@STATUS:barcelona@@ |
 | `marrakech` | Casablanca | Casablanca | International Series | 2007-04-23 – 2007-04-29 | @@STATUS:marrakech@@ |
 | `estoril` | Estoril | Estoril | International Series | 2007-04-29 – 2007-05-06 | @@STATUS:estoril@@ |

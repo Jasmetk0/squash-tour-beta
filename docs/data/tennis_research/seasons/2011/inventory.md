@@ -38,7 +38,7 @@
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2011-06-12 – 2011-06-18 | @@STATUS:eastbourne@@ |
 | `s_hertogenbosch` | [UNICEF Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#unicef-open-2011) | Rosmalen ('s-Hertogenbosch) | ATP 250 | 2011-06-12 – 2011-06-18 | @@STATUS:s_hertogenbosch@@ |
 | `newport` | [Campbell's Hall of Fame Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#campbells-hall-of-fame-championships-2011) | — | ATP 250 | 2011-07-04 – 2011-07-10 | @@STATUS:newport@@ |
-| `bastad` | Nordea Open [alias] | — | ATP 250 | 2011-07-11 – 2011-07-17 | @@STATUS:bastad@@ |
+| `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2011) | — | ATP 250 | 2011-07-11 – 2011-07-17 | @@STATUS:bastad@@ |
 | `stuttgart` | Stuttgart | Stuttgart | ATP 250 | 2011-07-11 – 2011-07-17 | @@STATUS:stuttgart@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2011-07-18 – 2011-07-24 | @@STATUS:atlanta@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2011-07-18 – 2011-07-24 | @@STATUS:hamburg@@ |

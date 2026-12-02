@@ -58,7 +58,7 @@
 | `tokyo` | [Rakuten Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-tennis-championships-2014) | Tokyo | ATP 500 | 2014-09-29 – 2014-10-05 | @@STATUS:tokyo@@ |
 | `shanghai` | [Shanghai Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#shanghai-rolex-masters-2014) | Shanghai | Masters 1000 | 2014-10-05 – 2014-10-12 | @@STATUS:shanghai@@ |
 | `moscow` | [Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#kremlin-cup-2014) | Moscow | ATP 250 | 2014-10-13 – 2014-10-19 | @@STATUS:moscow@@ |
-| `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2014-10-13 – 2014-10-19 | @@STATUS:stockholm@@ |
+| `stockholm` | [If Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#if-stockholm-open-2014) | Stockholm | ATP 250 | 2014-10-13 – 2014-10-19 | @@STATUS:stockholm@@ |
 | `vienna` | Vienna | Vienna | ATP 250 | 2014-10-13 – 2014-10-19 | @@STATUS:vienna@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2014-10-20 – 2014-10-26 | @@STATUS:basel@@ |
 | `brussels` | Valencia | Valencia | ATP 500 | 2014-10-20 – 2014-10-26 | @@STATUS:brussels@@ |

@@ -25,7 +25,7 @@
 | `miami` | [Sony Ericsson Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sony-ericsson-open-2008) | Miami (Key Biscayne) | Masters Series | 2008-03-26 – 2008-04-06 | @@STATUS:miami@@ |
 | `brussels` | [Open de Tenis Comunidad Valenciana](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-tenis-comunidad-valenciana-2008) | Valencia | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:brussels@@ |
 | `estoril` | [Estoril Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#estoril-open-2008) | Oeiras (Jamor) | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:estoril@@ |
-| `houston` | U.S. Men’s Clay Court Championship [alias] | — | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:houston@@ |
+| `houston` | [US Men's Clay Court Championship](REAL_TENNIS_TOURNAMENT_REGISTER.md#us-mens-clay-court-championship-2008) | Houston | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:houston@@ |
 | `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters Series | 2008-04-20 – 2008-04-27 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona | Barcelona | International Series Gold | 2008-04-28 – 2008-05-04 | @@STATUS:barcelona@@ |
 | `munich` | BMW Open [alias] | — | International Series | 2008-04-28 – 2008-05-04 | @@STATUS:munich@@ |

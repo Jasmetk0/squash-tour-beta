@@ -63,7 +63,7 @@
 | `vienna` | [Bank Austria Tennis Trophy](REAL_TENNIS_TOURNAMENT_REGISTER.md#bank-austria-tennis-trophy-2010) | Vienna | ATP 250 | 2010-10-25 – 2010-10-31 | @@STATUS:vienna@@ |
 | `brussels` | [Valencia Open 500](REAL_TENNIS_TOURNAMENT_REGISTER.md#valencia-open-500-2010) | Valencia | ATP 500 | 2010-10-31 – 2010-11-07 | @@STATUS:brussels@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2010-11-01 – 2010-11-07 | @@STATUS:basel@@ |
-| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2010-11-07 – 2010-11-14 | @@STATUS:paris_masters@@ |
+| `paris_masters` | [BNP Paribas Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-masters-2010) | Paris | Masters 1000 | 2010-11-07 – 2010-11-14 | @@STATUS:paris_masters@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2010-11-21 – 2010-11-28 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |

@@ -9,7 +9,7 @@
 | `hong_kong` | Chennai | Chennai | ATP 250 | 2009-01-05 – 2009-01-11 | @@STATUS:hong_kong@@ |
 | `auckland` | [Heineken Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#heineken-open-2009) | Auckland | ATP 250 | 2009-01-12 – 2009-01-18 | @@STATUS:auckland@@ |
 | `sydney_2019` | [Medibank International](REAL_TENNIS_TOURNAMENT_REGISTER.md#medibank-international-2009) | Sydney | ATP 250 | 2009-01-12 – 2009-01-18 | @@STATUS:sydney_2019@@ |
-| `cordoba` | Viña del Mar | Viña del Mar | ATP 250 | 2009-02-02 – 2009-02-08 | @@STATUS:cordoba@@ |
+| `cordoba` | [Movistar Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#movistar-open-2009) | Viña del Mar | ATP 250 | 2009-02-02 – 2009-02-08 | @@STATUS:cordoba@@ |
 | `johannesburg_2011` | SA Tennis Open Johannesburg (2010–2011) [alias] | — | ATP 250 | 2009-02-02 – 2009-02-08 | @@STATUS:johannesburg_2011@@ |
 | `sofia` | Zagreb | Zagreb | ATP 250 | 2009-02-02 – 2009-02-08 | @@STATUS:sofia@@ |
 | `dallas` | Dallas Open [alias] | — | ATP 250 | 2009-02-09 – 2009-02-15 | @@STATUS:dallas@@ |

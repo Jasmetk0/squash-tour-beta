@@ -61,7 +61,7 @@
 | `shanghai` | [Shanghai Rolex Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#shanghai-rolex-masters-2015) | Šanghaj | Masters 1000 | 2015-10-11 – 2015-10-18 | @@STATUS:shanghai@@ |
 | `moscow` | [Kremlin Cup by Bank of Moscow](REAL_TENNIS_TOURNAMENT_REGISTER.md#kremlin-cup-by-bank-of-moscow-2015) | Moskva | ATP 250 | 2015-10-19 – 2015-10-25 | @@STATUS:moscow@@ |
 | `stockholm` | [If Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#if-stockholm-open-2015) | Stockholm | ATP 250 | 2015-10-19 – 2015-10-25 | @@STATUS:stockholm@@ |
-| `vienna` | Erste Bank Open [alias] | — | ATP 500 | 2015-10-19 – 2015-10-25 | @@STATUS:vienna@@ |
+| `vienna` | [Erste Bank Open 500](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-500-2015) | Vídeň | ATP 500 | 2015-10-19 – 2015-10-25 | @@STATUS:vienna@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2015-10-26 – 2015-11-01 | @@STATUS:basel@@ |
 | `brussels` | Valencia | Valencia | ATP 250 | 2015-10-26 – 2015-11-01 | @@STATUS:brussels@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2015-11-02 – 2015-11-08 | @@STATUS:paris_masters@@ |

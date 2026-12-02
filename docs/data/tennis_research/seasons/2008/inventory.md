@@ -8,7 +8,7 @@
 | `doha` | Qatar ExxonMobil Open [alias] | — | International Series | 2007-12-31 – 2008-01-06 | @@STATUS:doha@@ |
 | `hong_kong` | Chennai | Chennai | International Series | 2007-12-31 – 2008-01-06 | @@STATUS:hong_kong@@ |
 | `auckland` | [Heineken Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#heineken-open-2008) | Auckland | International Series | 2008-01-07 – 2008-01-13 | @@STATUS:auckland@@ |
-| `sydney_2019` | Sydney International 2019 [alias] | — | International Series | 2008-01-07 – 2008-01-13 | @@STATUS:sydney_2019@@ |
+| `sydney_2019` | [Medibank International](REAL_TENNIS_TOURNAMENT_REGISTER.md#medibank-international-2008) | Sydney | International Series | 2008-01-07 – 2008-01-13 | @@STATUS:sydney_2019@@ |
 | `cordoba` | Viña del Mar | Viña del Mar | International Series | 2008-01-28 – 2008-02-03 | @@STATUS:cordoba@@ |
 | `delray_beach` | Delray Beach Open [alias] | — | International Series | 2008-02-11 – 2008-02-17 | @@STATUS:delray_beach@@ |
 | `lyon` | Marseille | Marseille | International Series | 2008-02-11 – 2008-02-17 | @@STATUS:lyon@@ |

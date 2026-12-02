@@ -47,3 +47,69 @@ These are three concrete code-directed hypotheses, NOT ranked measured memory so
 
 ## Remaining #1970 gates
 Technical lead accepts 512-player tradeoff, requests short near-limit fitting checkpoint and extended integration CI before integration. Keep Draft and exact tested production tree unchanged. Not started in this memory run; handle separately with a genuine fitting fixture and scoped integration CI, not repeated long W13/W16 or season matrix. No merge.
+
+
+## Completed first profile — 2026-12-02 — technical decision requested
+
+Both jobs in [46850378081](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46850378081) succeeded. Downloaded actual archives into local runtime, independently computed SHA-256 and checked ZIP CRC (no bad entries):
+- Lifetime artifact 15590838479: 1f8ffe07e4e0b8d1510f51b14a22f64622657ae869e7fa98ac7a2d4361d1a316.
+- Attribution artifact 15588852659: cd40d789ededd5c1069fed6b1e90785831a40952899b519823a01dc46a5bbdcd.
+Reports confirm exact HEAD e4d0953 and source tree 367bddc04f2e372e64653abf957a9c5e4617f2d3, clean src, all three input SHA-256, quick_check, manifest HEAD/revision counts. Lifetime host AMD EPYC 7763, 4 visible CPUs, pinned Python 3.11.18, independent processes, same runner for three depths. Attribution separate runner and instrumentation, not timing/RSS comparison. All 64 actual HTTP requests succeeded (16 per depth + 16 attribution). Full final JSON SHA equals independent restart GET at every depth. W09 attribution vs lifetime all ordered HTTP hashes identical except Save receipt; after removing only audit_event.created_at and saved_revision.created_at the actual receipts equal. Exact history and physical table digests also equal across these two W09 runs. Each starts clean, uses real create-edition Preview/Execute, explicit Save, then final fresh restart. This is a planning-only Draft change (not MatchEngine slot or sporting transition). No guard tripped. W12/W15 cold setup and restart exceed 120 s; other requests within standard threshold except W09 *instrumented* Save (168.574s). Diagnostic observation does not change production timeout.
+
+### Same-host lifetime results
+
+MiB, RSS **after Client.call return** (includes client-parsed response but no server request retained by observer); HWM is process cumulative. Sampled per-request maxima are not the same as cumulative HWM. One sequence per depth, not a population-statistical distribution.
+
+| Boundary | W09 current / HWM | W12 current / HWM | W15 current / HWM |
+| --- | ---: | ---: | ---: |
+| Before first GET | 216.8 / — | 208.4 / — | 208.5 / — |
+| Cold | 1566.7 / 3289.6 | 1921.6 / 4360.6 | 2268.9 / 5355.6 |
+| unchanged #1 | 1590.4 / 3289.6 | 2008.1 / 4360.6 | 2313.4 / 5355.6 |
+| unchanged #2 | 1645.5 / 3289.6 | 2012.3 / 4360.6 | 2294.5 / 5355.6 |
+| unchanged #3 | 1764.0 / 3289.6 | 2062.0 / 4360.6 | 2383.2 / 5355.6 |
+| unchanged #4 | 1672.6 / 3289.6 | 2110.9 / 4360.6 | 2459.0 / 5355.6 |
+| unchanged #5 | 1679.4 / 3289.6 | 2158.5 / 4360.6 | 2521.8 / 5355.6 |
+| Preview | 1780.8 / 3289.6 | 2320.2 / 4360.6 | 2698.6 / 5355.6 |
+| Execute | 1931.9 / 3289.6 | 2575.3 / 4673.9 | 2924.5 / 5630.5 |
+| first dirty GET | 1801.1 / 3289.6 | 2490.5 / 4673.9 | 2841.1 / 5630.5 |
+| last dirty repeat | 1897.1 / 3289.6 | 2590.0 / 4673.9 | 2967.5 / 5630.5 |
+| Save | 2036.8 / 4019.0 | 2833.1 / 5833.3 | 3252.3 / 7378.3 |
+| first after Save | 2048.0 / 4019.0 | 2710.9 / 5833.3 | 3087.6 / 7378.3 |
+| repeat after Save | 2006.8 / 4019.0 | 2753.5 / 5833.3 | 3117.2 / 7378.3 |
+| fresh restart GET | 1479.2 / 3183.3 | 1909.1 / 4443.2 | 2264.6 / 5331.7 |
+
+Save is the operation that creates the highest HWM at every depth: peak-current gaps 1982.2 / 3000.2 / 4126.0 MiB. External sampler aligned by parent PID / monotonic timestamps: Save sampled maxima 3912.4 / 5680.3 / 7358.9 MiB, of which max RssAnon 3892.0 / 5659.9 / 7338.3 MiB. File RSS only ~20.4–20.6 MiB, no swap. Anonymous resident pages include Python and native allocator/SQLite memory, not proof of Python ownership. W15 unchanged GET sampled peak range 3401.5–3496.6 MiB with no upward trend; current rises +252.9 MiB from cold boundary to fifth repeat, not monotonic in every sample. W12 current +236.9; W09 +112.7, fluctuating. All measured process cache counts unchanged through five identical reads. W15 origin budget 28.63 MiB (17 entries), live cached Tour 9.16 MiB (1 entry), no oversize resident sporting checkpoint; these declared-size counters do NOT establish deep retained bytes. After Execute two live entries (18.32 MiB declared), one working proof; after Save native dependency proof entries 87→183, after fresh restart 88. This is intentional bounded proof metadata pending deep census, not established culprit. Measured global cache metadata alone cannot account for multi-GiB request peaks.
+
+External sampled process-group peaks including coexisting restart child 5164.7 / 7042.8 / 8324.0 MiB; never use sum as main-process peak. No guard. Actual elapsed 408.577 / 644.853 / 859.058 s (31.88 min total excluding setup); no full simulation week. Attribution elapsed 617.828 s.
+
+### Separate W09 allocation attribution — concrete evidence and limitations
+
+tracemalloc started immediately before each of one warm GET and Save. Incremental newly allocated Python live memory relative to trace start, not entire heap, excludes native allocations. Boundary increases inclusive and overlapping, not additive. Observer phase peak-seen is cumulative request peak, NOT each phase's independent peak. Instrumented Save HWM 6423.7 MiB must not be used as baseline (untraced W09 4019.0 MiB). Instrumented GET 88.654 s and Save 168.574 s, not performance regression evidence.
+
+| Trace measure | Warm unchanged GET | Save |
+| --- | ---: | ---: |
+| Incremental peak MiB | 1314.95 | 2883.55 |
+| Incremental live at return MiB | 20.51 | 5.71 |
+| Tracer metadata at return MiB | 10.57 | 6.87 |
+| _to_branch_saved_revision calls / max positive boundary delta MiB | 1 / 560.97 | 2 / 560.97 |
+| _validated_branch_revision_state_in_session delta MiB | 688.36 | 799.63 |
+| parse_checkpoint_json calls / max delta MiB | 2 / 369.97 | 2 / 369.97 |
+| _decode_checkpoint_row delta MiB | not called (Saved model reuse) | 369.98 |
+| materialize calls / max delta MiB | 1 / 121.51 | 19 / 121.51 |
+| read_payload calls | 2 | 22 |
+
+Warm _context holds +1118.4 MiB newly traced at its return, _context_from_saved adds +456.01 MiB inside it; strict decode overlaps the already decoded revision. At Save's late materialize boundaries maximum observed traced live memory on entry 2763.86 MiB, exit 2867.80 MiB (not necessarily same individual call; maxima); request peak 2883.55 MiB. At _to_branch_saved_revision (two calls) maximum traced live entry 1377.55 MiB and exit 1938.52 MiB. At _decode_checkpoint_row entry 821.07 MiB, exit 1191.05 MiB. The 19 materializations are call count, not evidence that 19 full texts remain alive together; per-call max increase must NOT be multiplied by count. Missing targets list empty.
+
+Warm GET after-return traced allocation sites: JSON decoder.py:353 14.71 MiB (195799 allocations), encoder.py:203 5.67 MiB (one allocation), rest ~0.13 MiB. Includes client response JSON/hash and any newly live server objects; no ownership claim. Save after-return top allocation sites are saved_v2_store.py:447–452 (KnownValueIndex.add; ~2.25 MiB across five reported lines), SQLAlchemy and Pydantic smaller allocations. 5.71 MiB traced live at return vs 2883.55 MiB peak: overwhelming majority of **new traced bytes** do not remain live at the measurement boundary, NOT evidence that entire RSS was freed or all old objects released. Most retained RSS after return is anonymous; allocator retention/fragmentation, older live heap and native allocations still need separation. Five GETs not enough to prove plateau or leak. No forced GC, total heap census, SQLite native allocator counter or retaining-reference census yet. Cannot quantify exact RSS savings from these traces.
+
+### Ranked targets for technical lead (no production patch)
+
+1. **Late Save coexistence / request-local representation lifetime (P0).** Largest observed peak: real W15 Save HWM 7378.3 MiB; W09 traced peak 2883.55 MiB during Save, late physical work observed at 2.7–2.8 GiB traced live. In repositories.py save_viewer_branch_selection_atomically (6386+), previous authenticated state, constructed payload, captured checkpoint and canonical payload text can coexist with the independently decoded flushed receipt (around 7085–7140) and staged/installed physical verification (7140–7210). Second _to_branch_saved_revision produces up to +560.97 MiB. Concrete candidate to investigate: shorten lifetime of the now-redundant constructed payload (and predecessor data only if proven last-use/independent) **after** exact byte, model equality, identity and all relevant source checks have passed. Do not bypass second decode/comparison or change receipt schema; confirm actual retaining owners (including alias locals, memo, ORM/proofs) before releasing anything. Read-only owner/liveness observation immediately before and after the checks, then short guarded W09 Save A/B if approved. If no meaningful freed bytes, reject. Risk: payload/old Saved state still needed for closure/fork/prefix/rollback/commit cache, shared aliases; ensure exact physical, owner, source, rollback/restart and HTTP checks. Not #1907 ownership transfer or #1945 admission bypass.
+
+2. **Saved and checkpoint materialization overlap (P1).** repositories.py:4481 _to_branch_saved_revision loads exact payload dictionary; observed +560.97 MiB. calendar_tour_service.py:211–332 retains authenticated Saved revision plus strict checkpoint for context; calendar_sporting_checkpoint.py:88–172 strict root/event parsing produces +369.97 MiB, Save's independent _decode_checkpoint_row at 204–213 / read_checkpoint_for_save at 231–240 adds +369.98 MiB. This overlaps previous source and is not independently additive. Candidate: remove a proven dead request-local intermediate only after last-use census, not weaken strict model validation, reuse live models unsafely or edit storage representation. Overlap #1825, #1907, #1921/#1957/#1949; need precise coordination. Likely secondary after Save lifetime.
+
+3. **Historical physical materialization lifetime in writer (P1; architectural coordination).** saved_v2_store.py:196 materialize / :264 _materialize_nodes; native_fork_runtime_state.py:94–238 physical snapshot cache and already implemented release_snapshot_saved_text, :1081+ actual_dependency_signature. Save 19 materializations vs warm GET 1, each up to +121.51 MiB newly traced; late Save overlap with 2.8 GiB traced request heap. Existing release calls in repositories.py:2964–3066 are bounded cold-lineage paths, not authority to expire other rows during writer proof. Need attribution of retained unique raw-text IDs, scope/cache holders, number and bytes concurrently alive across staged/install phases. This may overlap #1875/#1841 and #1967's rejected proof orchestration; do not implement a competing graph/layout/hash algorithm. Consult technical lead first, preserve exact-byte/digest/source gates.
+
+Secondary question: after-return anonymous RSS increase during repeated clean GET with unchanged cache counts and near-constant sampled peak. Dedicated limited diagnostic could separate allocator retention vs reachable Python values (sample at same idle boundary with controlled client response ownership, separate GC/allocator observations, process RSS/anonymous and Python heap or native malloc counter). No production GC/trim recommendation from this trace. Not a justified reason to remove caches.
+
+**Recommended decision:** prioritize P0 short Save lifetime / last-use diagnosis and one bounded test only after review. The highest peaks are transient overlap, not demonstrated leak. No safe production improvement proven yet; no merges, no change to #1970/#1959/#1967, no further workflow launched. Remaining near-64 MiB fitting checkpoint and extended integration CI for #1970 are separately tracked. Request technical lead choice before changing production code.

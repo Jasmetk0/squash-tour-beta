@@ -51,7 +51,7 @@
 | `washington` | [Citi Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#citi-open-2015) | Washington, D.C. | ATP 500 | 2015-08-03 – 2015-08-09 | @@STATUS:washington@@ |
 | `canadian_open` | [Rogers Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#rogers-cup-2015) | Montréal | Masters 1000 | 2015-08-10 – 2015-08-16 | @@STATUS:canadian_open@@ |
 | `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-open-2015) | Mason (Cincinnati) | Masters 1000 | 2015-08-16 – 2015-08-23 | @@STATUS:cincinnati@@ |
-| `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2015-08-23 – 2015-08-30 | @@STATUS:winston_salem@@ |
+| `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2015-08-23 – 2015-08-29 | @@STATUS:winston_salem@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2015-09-21 – 2015-09-27 | @@STATUS:metz@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2015-09-21 – 2015-09-27 | @@STATUS:st_petersburg@@ |
 | `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2015-09-28 – 2015-10-04 | @@STATUS:chengdu@@ |

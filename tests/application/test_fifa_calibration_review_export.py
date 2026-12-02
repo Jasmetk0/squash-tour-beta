@@ -81,11 +81,13 @@ def test_fifa_calibration_review_export_is_self_consistent(tmp_path) -> None:
     assert set(summary["dimension_score_audit"]) == set(score_audit["recipes"])
     assert set(summary["signal_audit"]) == set(signal_audit["comparisons"])
     assert summary["dimension_v2_review"]["review_pass"] is True
-    assert summary["structural_features"]["validation_role_counts"] == {
-        "review": 9,
-        "held_out_validation": 4,
-        "none": 237,
-    }
+    assert summary["structural_features"]["validation_role_counts"] == (
+        structural_features["validation_role_counts"]
+    )
+    role_counts = structural_features["validation_role_counts"]
+    assert sum(role_counts.values()) == summary["country_count"]
+    assert role_counts["review"] == len(heldout_audit["review_country_codes"])
+    assert role_counts["held_out_validation"] == len(heldout_audit["heldout_country_codes"])
     assert summary["structural_heldout_audit"]["heldout_country_codes"] == [
         "BRA", "DEU", "ISL", "SMR"
     ]

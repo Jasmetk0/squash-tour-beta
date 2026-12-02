@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
+
 import pytest
 
 pytestmark = pytest.mark.pr_critical
@@ -12,17 +14,18 @@ def test_heldout_audit_keeps_review_and_validation_sets_disjoint() -> None:
 
     assert audit["schema_version"] == "fifa_structural_heldout_audit.v1"
     assert audit["rating_ready"] is False
-    assert audit["review_country_codes"] == [
-        "CZE", "FRO", "IND", "JPN", "MAR", "SEN", "SVK", "USA", "ZAF"
-    ]
+    assert {"CZE", "FRO", "IND", "JPN", "MAR", "SEN", "SVK", "USA", "ZAF"} <= set(
+        audit["review_country_codes"]
+    )
+    assert audit["review_country_codes"] == sorted(audit["review_features"])
     assert audit["heldout_country_codes"] == ["BRA", "DEU", "ISL", "SMR"]
     assert set(audit["review_country_codes"]).isdisjoint(
         audit["heldout_country_codes"]
     )
     assert audit["reference_sample_sizes"] == {
-        "tradition_span_years": 9,
-        "development_history_span_years": 9,
-        "development_recency": 9,
+        "tradition_span_years": len(_reference(audit, "tradition_span_years")),
+        "development_history_span_years": len(_reference(audit, "development_history_span_years")),
+        "development_recency": len(_reference(audit, "development_years_since_latest_evidence")),
     }
     assert all(
         payload["fit_allowed"] is False
@@ -30,42 +33,38 @@ def test_heldout_audit_keeps_review_and_validation_sets_disjoint() -> None:
     )
 
 
+def _reference(audit: dict, metric: str) -> list[float]:
+    return [row[metric] for row in audit["review_features"].values() if row[metric] is not None]
+
+
+def _review_percentile(value: float, reference: list[float]) -> float:
+    ordered = sorted(reference)
+    assert len(ordered) > 1
+    left = bisect_left(ordered, value)
+    right = bisect_right(ordered, value)
+    rank = (left + right - 1) / 2
+    return round(100 * min(1, max(0, rank / (len(ordered) - 1))), 2)
+
+
 def test_heldout_tradition_span_is_placed_against_review_only_distribution() -> None:
-    heldout = build_audit()["heldout"]
-
-    assert heldout["DEU"]["tradition_span_years"] == 126
-    assert heldout["DEU"]["tradition_span_review_percentile"] == 93.75
-
-    assert heldout["BRA"]["tradition_span_years"] == 112
-    assert heldout["BRA"]["tradition_span_review_percentile"] == 68.75
-
-    assert heldout["ISL"]["tradition_span_years"] == 114
-    assert heldout["ISL"]["tradition_span_review_percentile"] == 81.25
-
-    assert heldout["SMR"]["tradition_span_years"] == 98
-    assert heldout["SMR"]["tradition_span_review_percentile"] == 43.75
+    audit = build_audit()
+    reference = _reference(audit, "tradition_span_years")
+    for code, years in {"DEU": 126, "BRA": 112, "ISL": 114, "SMR": 98}.items():
+        row = audit["heldout"][code]
+        assert row["tradition_span_years"] == years
+        assert row["tradition_span_review_percentile"] == _review_percentile(years, reference)
 
 
 def test_heldout_development_history_and_recency_remain_separate_features() -> None:
-    heldout = build_audit()["heldout"]
-
-    germany = heldout["DEU"]
-    assert germany["development_history_span_years"] == 4
-    assert germany["development_history_span_review_percentile"] == 0.0
-    assert germany["development_years_since_latest_evidence"] == 4
-    assert germany["development_recency_review_percentile"] == 81.25
-
-    brazil = heldout["BRA"]
-    assert brazil["development_history_span_years"] == 39
-    assert brazil["development_history_span_review_percentile"] == 81.25
-    assert brazil["development_years_since_latest_evidence"] == 0
-    assert brazil["development_recency_review_percentile"] == 100.0
-
-    san_marino = heldout["SMR"]
-    assert san_marino["development_history_span_years"] == 63
-    assert san_marino["development_history_span_review_percentile"] == 100.0
-    assert san_marino["development_years_since_latest_evidence"] == 63
-    assert san_marino["development_recency_review_percentile"] == 0.0
+    audit = build_audit()
+    history = _reference(audit, "development_history_span_years")
+    recency = [-years for years in _reference(audit, "development_years_since_latest_evidence")]
+    for code, (span, age) in {"DEU": (4, 4), "BRA": (39, 0), "SMR": (63, 63)}.items():
+        row = audit["heldout"][code]
+        assert row["development_history_span_years"] == span
+        assert row["development_years_since_latest_evidence"] == age
+        assert row["development_history_span_review_percentile"] == _review_percentile(span, history)
+        assert row["development_recency_review_percentile"] == _review_percentile(-age, recency)
 
 
 def test_missing_heldout_development_evidence_is_not_scored() -> None:

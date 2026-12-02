@@ -40,7 +40,7 @@
 | `eastbourne` | Eastbourne | Eastbourne | ATP 250 | 2012-06-18 – 2012-06-23 | @@STATUS:eastbourne@@ |
 | `bastad` | [SkiStar Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#skistar-swedish-open-2012) | Båstad | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:bastad@@ |
 | `newport` | [Campbell's Hall of Fame Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#campbells-hall-of-fame-tennis-championships-2012) | Newport | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:newport@@ |
-| `stuttgart` | Stuttgart | Stuttgart | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:stuttgart@@ |
+| `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2012) | Stuttgart | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:stuttgart@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2012-07-09 – 2012-07-15 | @@STATUS:umag@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2012-07-16 – 2012-07-22 | @@STATUS:atlanta@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2012-07-16 – 2012-07-22 | @@STATUS:gstaad@@ |

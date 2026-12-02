@@ -47,7 +47,7 @@
 | `umag` | [Studena Croatia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#studena-croatia-open-2010) | Umag | ATP 250 | 2010-07-26 – 2010-08-01 | @@STATUS:umag@@ |
 | `washington` | [Legg Mason Tennis Classic](REAL_TENNIS_TOURNAMENT_REGISTER.md#legg-mason-tennis-classic-2010) | Washington, D.C. | ATP 500 | 2010-08-01 – 2010-08-08 | @@STATUS:washington@@ |
 | `canadian_open` | [Rogers Cup presented by National Bank](REAL_TENNIS_TOURNAMENT_REGISTER.md#rogers-cup-presented-by-national-bank-2010) | Toronto | Masters 1000 | 2010-08-09 – 2010-08-15 | @@STATUS:canadian_open@@ |
-| `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2010-08-15 – 2010-08-22 | @@STATUS:cincinnati@@ |
+| `cincinnati` | [Western & Southern Financial Group Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-financial-group-masters-2010) | Mason (Cincinnati) | Masters 1000 | 2010-08-15 – 2010-08-22 | @@STATUS:cincinnati@@ |
 | `winston_salem` | New Haven | New Haven | ATP 250 | 2010-08-22 – 2010-08-28 | @@STATUS:winston_salem@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | ATP 250 | 2010-09-20 – 2010-09-26 | @@STATUS:belgrade_clay_2021@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2010-09-20 – 2010-09-26 | @@STATUS:metz@@ |

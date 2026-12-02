@@ -46,7 +46,7 @@
 | `gstaad` | [Crédit Agricole Suisse Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#crédit-agricole-suisse-open-gstaad-2012) | Gstaad | ATP 250 | 2012-07-16 – 2012-07-22 | @@STATUS:gstaad@@ |
 | `hamburg` | [bet-at-home Open - German Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#bet-at-home-open---german-tennis-championships-2012) | Hamburg | ATP 500 | 2012-07-16 – 2012-07-22 | @@STATUS:hamburg@@ |
 | `kitzbuhel` | [Bet-at-home Cup Kitzbühel](REAL_TENNIS_TOURNAMENT_REGISTER.md#bet-at-home-cup-kitzbühel-2012) | Kitzbühel | ATP 250 | 2012-07-22 – 2012-07-28 | @@STATUS:kitzbuhel@@ |
-| `los_cabos` | Los Angeles | Los Angeles | ATP 250 | 2012-07-23 – 2012-07-29 | @@STATUS:los_cabos@@ |
+| `los_cabos` | [Farmers Classic](REAL_TENNIS_TOURNAMENT_REGISTER.md#farmers-classic-2012) | Los Angeles | ATP 250 | 2012-07-23 – 2012-07-29 | @@STATUS:los_cabos@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2012-07-30 – 2012-08-05 | @@STATUS:washington@@ |
 | `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2012-08-06 – 2012-08-12 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2012-08-12 – 2012-08-19 | @@STATUS:cincinnati@@ |

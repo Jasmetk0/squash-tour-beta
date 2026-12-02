@@ -42,7 +42,7 @@
 | `newport` | [Hall of Fame Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#hall-of-fame-tennis-championships-2013) | Newport | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:newport@@ |
 | `stuttgart` | [MercedesCup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedescup-2013) | Stuttgart | ATP 250 | 2013-07-08 – 2013-07-14 | @@STATUS:stuttgart@@ |
 | `hamburg` | [Bet-at-home Open German Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#bet-at-home-open-german-tennis-championships-2013) | Hamburg | ATP 500 | 2013-07-15 – 2013-07-21 | @@STATUS:hamburg@@ |
-| `los_cabos` | Bogotá | Bogotá | ATP 250 | 2013-07-15 – 2013-07-21 | @@STATUS:los_cabos@@ |
+| `los_cabos` | [Claro Open Colombia](REAL_TENNIS_TOURNAMENT_REGISTER.md#claro-open-colombia-2013) | Bogotá | ATP 250 | 2013-07-15 – 2013-07-21 | @@STATUS:los_cabos@@ |
 | `atlanta` | Atlanta Open [alias] | — | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:atlanta@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:gstaad@@ |
 | `umag` | Croatia Open [alias] | — | ATP 250 | 2013-07-22 – 2013-07-28 | @@STATUS:umag@@ |

@@ -19,7 +19,7 @@
 | `lyon` | [Open 13](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-13-2009) | Marseille | ATP 250 | 2009-02-16 – 2009-02-22 | @@STATUS:lyon@@ |
 | `rio` | [Regions Morgan Keegan Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#regions-morgan-keegan-championships-2009) | Memphis | ATP 500 | 2009-02-16 – 2009-02-22 | @@STATUS:rio@@ |
 | `acapulco` | [Abierto Mexicano Telcel](REAL_TENNIS_TOURNAMENT_REGISTER.md#abierto-mexicano-telcel-2009) | Acapulco | ATP 500 | 2009-02-23 – 2009-03-01 | @@STATUS:acapulco@@ |
-| `delray_beach` | Delray Beach Open [alias] | — | ATP 250 | 2009-02-23 – 2009-03-01 | @@STATUS:delray_beach@@ |
+| `delray_beach` | [Delray Beach International Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#delray-beach-international-tennis-championships-2009) | Delray Beach | ATP 250 | 2009-02-23 – 2009-03-01 | @@STATUS:delray_beach@@ |
 | `dubai` | Dubai Duty Free Tennis Championships [alias] | — | ATP 500 | 2009-02-23 – 2009-03-01 | @@STATUS:dubai@@ |
 | `indian_wells` | BNP Paribas Open [alias] | — | Masters 1000 | 2009-03-12 – 2009-03-22 | @@STATUS:indian_wells@@ |
 | `miami` | Miami Open [alias] | — | Masters 1000 | 2009-03-25 – 2009-04-05 | @@STATUS:miami@@ |

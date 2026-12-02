@@ -55,7 +55,7 @@
 | `st_petersburg` | [St. Petersburg Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#st-petersburg-open-2012) | St. Petersburg | ATP 250 | 2012-09-17 – 2012-09-23 | @@STATUS:st_petersburg@@ |
 | `bangkok_2013` | [PTT Thailand Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ptt-thailand-open-2012) | Bangkok | ATP 250 | 2012-09-24 – 2012-09-30 | @@STATUS:bangkok_2013@@ |
 | `chengdu` | [Malaysian Open, Kuala Lumpur](REAL_TENNIS_TOURNAMENT_REGISTER.md#malaysian-open-kuala-lumpur-2012) | Kuala Lumpur | ATP 250 | 2012-09-24 – 2012-09-30 | @@STATUS:chengdu@@ |
-| `beijing` | China Open [alias] | — | ATP 500 | 2012-10-01 – 2012-10-07 | @@STATUS:beijing@@ |
+| `beijing` | [China Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#china-open-2012) | Beijing | ATP 500 | 2012-10-01 – 2012-10-07 | @@STATUS:beijing@@ |
 | `tokyo` | Japan Open [alias] | — | ATP 500 | 2012-10-01 – 2012-10-07 | @@STATUS:tokyo@@ |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2012-10-07 – 2012-10-14 | @@STATUS:shanghai@@ |
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2012-10-15 – 2012-10-21 | @@STATUS:moscow@@ |

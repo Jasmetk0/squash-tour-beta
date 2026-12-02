@@ -52,7 +52,7 @@
 | `belgrade_clay_2021` | [BCR Open Romania](REAL_TENNIS_TOURNAMENT_REGISTER.md#bcr-open-romania-2010) | Bucharest | ATP 250 | 2010-09-20 – 2010-09-26 | @@STATUS:belgrade_clay_2021@@ |
 | `metz` | [Open de Moselle](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-moselle-2010) | Metz | ATP 250 | 2010-09-20 – 2010-09-26 | @@STATUS:metz@@ |
 | `bangkok_2013` | [PTT Thailand Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ptt-thailand-open-2010) | Bangkok (Muang Thong Thani) | ATP 250 | 2010-09-27 – 2010-10-03 | @@STATUS:bangkok_2013@@ |
-| `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2010-09-27 – 2010-10-03 | @@STATUS:chengdu@@ |
+| `chengdu` | [Malaysian Open, Kuala Lumpur](REAL_TENNIS_TOURNAMENT_REGISTER.md#malaysian-open-kuala-lumpur-2010) | Kuala Lumpur | ATP 250 | 2010-09-27 – 2010-10-03 | @@STATUS:chengdu@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | 2010-10-04 – 2010-10-10 | @@STATUS:beijing@@ |
 | `tokyo` | Japan Open [alias] | — | ATP 500 | 2010-10-04 – 2010-10-10 | @@STATUS:tokyo@@ |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2010-10-10 – 2010-10-17 | @@STATUS:shanghai@@ |

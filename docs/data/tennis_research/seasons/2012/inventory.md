@@ -53,7 +53,7 @@
 | `winston_salem` | [Winston-Salem Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#winston-salem-open-2012) | Winston-Salem | ATP 250 | 2012-08-19 – 2012-08-25 | @@STATUS:winston_salem@@ |
 | `metz` | [Moselle Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#moselle-open-2012) | Metz | ATP 250 | 2012-09-17 – 2012-09-23 | @@STATUS:metz@@ |
 | `st_petersburg` | [St. Petersburg Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#st-petersburg-open-2012) | St. Petersburg | ATP 250 | 2012-09-17 – 2012-09-23 | @@STATUS:st_petersburg@@ |
-| `bangkok_2013` | Thailand Open Bangkok 2013 [alias] | — | ATP 250 | 2012-09-24 – 2012-09-30 | @@STATUS:bangkok_2013@@ |
+| `bangkok_2013` | [PTT Thailand Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ptt-thailand-open-2012) | Bangkok | ATP 250 | 2012-09-24 – 2012-09-30 | @@STATUS:bangkok_2013@@ |
 | `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2012-09-24 – 2012-09-30 | @@STATUS:chengdu@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | 2012-10-01 – 2012-10-07 | @@STATUS:beijing@@ |
 | `tokyo` | Japan Open [alias] | — | ATP 500 | 2012-10-01 – 2012-10-07 | @@STATUS:tokyo@@ |

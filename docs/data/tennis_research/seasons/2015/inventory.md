@@ -65,7 +65,7 @@
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2015-10-26 – 2015-11-01 | @@STATUS:basel@@ |
 | `brussels` | [Valencia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#valencia-open-2015) | Valencia | ATP 250 | 2015-10-26 – 2015-11-01 | @@STATUS:brussels@@ |
 | `paris_masters` | [BNP Paribas Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-masters-2015) | Paříž | Masters 1000 | 2015-11-02 – 2015-11-08 | @@STATUS:paris_masters@@ |
-| `atp_finals` | ATP Finals | — | ATP Finals | 2015-11-15 – 2015-11-22 | @@STATUS:atp_finals@@ |
+| `atp_finals` | [Barclays ATP World Tour Finals](REAL_TENNIS_TOURNAMENT_REGISTER.md#barclays-atp-world-tour-finals-2015) | Londýn | ATP Finals | 2015-11-15 – 2015-11-22 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
 | `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |

@@ -60,7 +60,7 @@
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2011-10-17 – 2011-10-23 | @@STATUS:moscow@@ |
 | `stockholm` | [If Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#if-stockholm-open-2011) | — | ATP 250 | 2011-10-17 – 2011-10-23 | @@STATUS:stockholm@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2011-10-24 – 2011-10-30 | @@STATUS:st_petersburg@@ |
-| `vienna` | Vienna | Vienna | ATP 250 | 2011-10-24 – 2011-10-30 | @@STATUS:vienna@@ |
+| `vienna` | [Erste Bank Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#erste-bank-open-2011) | Vienna | ATP 250 | 2011-10-24 – 2011-10-30 | @@STATUS:vienna@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2011-10-31 – 2011-11-06 | @@STATUS:basel@@ |
 | `brussels` | Valencia | Valencia | ATP 500 | 2011-10-31 – 2011-11-06 | @@STATUS:brussels@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2011-11-07 – 2011-11-13 | @@STATUS:paris_masters@@ |

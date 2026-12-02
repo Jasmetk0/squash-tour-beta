@@ -1,0 +1,60 @@
+name: Dispatch reviewed PR acceptance manually
+on:
+  push:
+    branches:
+      - diag/pr-acceptance-20261202
+    paths:
+      - '.github/workflows/dispatch-reviewed-pr-acceptance-20261202.yml'
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch only the pinned acceptance workflows
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          failures=0
+          dispatch() {
+            local pr="$1" branch="$2" expected="$3" workflow actual existing
+            shift 3
+            if ! actual=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" --jq .object.sha); then
+              echo "PR $pr: failed to verify branch head"
+              failures=$((failures + 1))
+              return
+            fi
+            if [[ "$actual" != "$expected" ]]; then
+              echo "PR $pr: branch moved from $expected to $actual"
+              failures=$((failures + 1))
+              return
+            fi
+            for workflow in "$@"; do
+              if ! existing=$(gh api --method GET \
+                  "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs" \
+                  -f head_sha="$expected" \
+                  --jq '[.workflow_runs[] | select(.conclusion != "skipped")] | length'); then
+                failures=$((failures + 1))
+                continue
+              fi
+              if [[ "$existing" != 0 ]]; then
+                echo "PR $pr workflow $workflow already has an execution at $expected"
+                continue
+              fi
+              if gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$branch"; then
+                echo "DISPATCHED PR=$pr workflow=$workflow head=$expected"
+              else
+                echo "DISPATCH_FAILED PR=$pr workflow=$workflow head=$expected"
+                failures=$((failures + 1))
+              fi
+            done
+          }
+          dispatch 1979 claude/determined-goodall-bmrx3p 1f1bf9e0cea4a4e6acceeee69c82b70eea3209ee 393981515 398024933 417659577 388629555 395058502 388772788 389462074 391033597
+          dispatch 1899 perf/native-health-carry-20261126 bac63196675714dc0b0118995e19875850f41432 388772788 395058502 398024933
+          dispatch 1922 feat/admin-saved-replay-scoreboard a9746b2d19626dc76759b0b3edf9a07e802dd595 381113573
+          dispatch 1923 feat/admin-saved-edition-phase-layout 69140f6e8a44bcbb855a335d5974a3985c9de9ec 381113573 383245632
+          test "$failures" -eq 0

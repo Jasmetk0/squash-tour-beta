@@ -22,6 +22,10 @@ from beta_engine.infrastructure.db.player_health_state import (
     load_saved_health,
 )
 from beta_engine.infrastructure.db.player_lifecycle_state import capture_saved_lifecycle
+from beta_engine.infrastructure.db.player_tour_entry_triggers import (
+    PLAYER_TOUR_ENTRY_COMPONENT_KEY,
+    capture_saved_tour_entry_triggers,
+)
 from beta_engine.infrastructure.db.run_prospect_source_state import (
     validate_live_run_prospect_source_against_saved,
 )
@@ -58,6 +62,19 @@ def remember_working_proof(repository, signature):
         cache[signature] = True
         while len(cache) > 8:
             cache.pop(next(iter(cache)))
+
+
+def capture_live_tour_entry_triggers(session, payload, *, run_id, branch_id):
+    """Carry the actual first-entry rows exactly as manual Tour Save captures them.
+
+    A valid submit appends these rows. The complete replay below never reads
+    this component, so it adds no sporting evidence; it only makes this
+    candidate the exact payload a Save captures from the same rows. A proof is
+    still reused only for byte-identical complete input. A Saved HEAD without
+    the component keeps its original candidate (and the Save its full replay).
+    """
+    if PLAYER_TOUR_ENTRY_COMPONENT_KEY in payload["content"]:
+        capture_saved_tour_entry_triggers(session, payload, run_id=run_id, branch_id=branch_id)
 
 
 def native_working_context(
@@ -104,6 +121,7 @@ def native_working_context(
         capture_saved_application_submissions(session, payload, run_id=run_id, branch_id=branch_id)
     capture_saved_lifecycle(session, payload, run_id=run_id, branch_id=branch_id)
     capture_saved_health(session, payload, run_id=run_id, branch_id=branch_id)
+    capture_live_tour_entry_triggers(session, payload, run_id=run_id, branch_id=branch_id)
     # The caller authenticated this immutable Saved HEAD in this transaction.
     # Reuse it only if EVERY captured live component is still exactly equal.
     # Different live bytes always get the independent full replay below.

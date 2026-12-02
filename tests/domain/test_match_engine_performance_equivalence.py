@@ -10,6 +10,7 @@ state.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 
@@ -109,6 +110,17 @@ def _match(seed=4242, best_of=5):
     b = bench._player("EQ-B", 80, style="counter-punching", archetype="durable grinder")
     context = bench.context_for("eq", a, b, best_of)
     return context, MatchEngine(rng=DeterministicRng(seed)).simulate(context)
+
+
+def test_event_encoder_matches_historical_json_bytes():
+    payload = {
+        "příjem": {"10": "návrat 🏟", "2": -0.0},
+        "samples": [True, None, 2**130, 5e-324, ["\\\"\n"]],
+    }
+    historical = json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+    assert content_hash.canonical_sha256(payload) == hashlib.sha256(historical).hexdigest()
 
 
 def test_every_created_event_hash_equals_the_full_original_computation():

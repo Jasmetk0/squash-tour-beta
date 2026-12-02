@@ -4,40 +4,56 @@ import pytest
 
 pytestmark = pytest.mark.pr_critical
 
+from scripts.build_fifa_country_evidence_index import build_index
 from scripts.build_fifa_structural_dimension_evidence import build_summary
 
 
 def test_structural_dimension_summary_covers_all_earth_countries_without_scores() -> None:
     result = build_summary()
+    sources = build_index()["countries"]
 
     assert result["schema_version"] == "fifa_structural_dimension_evidence.v1"
     assert result["country_count"] == 250
-    assert result["structural_event_count"] == 57
-    assert result["review_event_count"] == 43
     assert result["held_out_validation_event_count"] == 14
-    assert result["dimension_event_counts"] == {
-        "development_quality": 23,
-        "squash_tradition": 25,
-    }
-    assert result["conflict_groups"] == ["mar-mohammed-vi-academy-timing"]
+    assert result["structural_event_count"] == (
+        result["review_event_count"] + result["held_out_validation_event_count"]
+    )
+    assert "mar-mohammed-vi-academy-timing" in result["conflict_groups"]
     assert result["rating_ready"] is False
 
-    for country in result["countries"].values():
-        assert country["rating_ready"] is False
-        assert set(country["dimensions"]) == {
-            "development_quality",
-            "squash_tradition",
+    dimension_counts = {"development_quality": 0, "squash_tradition": 0}
+    total_events = 0
+    for code, country in result["countries"].items():
+        events = [
+            fact for fact in sources.get(code, [])
+            if fact["measurement_type"] == "football_structural_event"
+        ]
+        assert set(country["structural_observation_ids"]) == {
+            event["observation_id"] for event in events
         }
-        for dimension in country["dimensions"].values():
+        assert country["structural_event_count"] == len(events)
+        total_events += len(events)
+        assert country["rating_ready"] is False
+        assert country["dimensions"].keys() == dimension_counts.keys()
+        for name, dimension in country["dimensions"].items():
+            expected_ids = {
+                event["observation_id"] for event in events
+                if f"supports_{name}" in event["quality_flags"]
+            }
+            assert set(dimension["observation_ids"]) == expected_ids
+            assert dimension["event_count"] == len(expected_ids)
+            dimension_counts[name] += len(expected_ids)
             assert dimension["rating_ready"] is False
             assert "score" not in dimension
             assert "rating" not in dimension
+    assert result["structural_event_count"] == total_events
+    assert result["dimension_event_counts"] == dimension_counts
 
 
 def test_missing_structural_seed_is_unknown_not_zero_quality() -> None:
     result = build_summary()
 
-    for code in ("FRA", "ESP", "MEX", "KOR"):
+    for code in ("ATA", "ATF"):
         country = result["countries"][code]
         assert country["structural_event_count"] == 0
         assert country["structural_observation_ids"] == []

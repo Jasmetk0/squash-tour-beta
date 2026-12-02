@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"delray-beach-2007","coverage":"| 2007 | [Delray Beach](#delray-beach-2007) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ✓* | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"delray-beach-2007","coverage":"| 2007 | [Delray Beach](#delray-beach-2007) | ✓ | ✓ | ✓* | ✓* | ✓ | ✓ | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## Delray Beach 2007
 **Stav: ROZPRACOVÁNO**
 
@@ -18,7 +18,7 @@ Originální losy uvádějí 27.1.–4.2.2007 (včetně Q). Předturnajové ozn�
 | SF | 2007-02-03 | 2 |
 | F | 2007-02-04 | 1 |
 
-Main okna podpořena dobovým předturnajovým oznámením, předpisovým vzorem (MDE 4+4; RR 4+8+8+4), pondělními MDE a čtvrtečními RR výsledky. Přesná denní alokace není vydávána za turnajový OOP; bez plánované přestávky ve vzoru. [DB07-6/7/8/9]
+Main okna podpořena dobovým předturnajovým oznámením, předpisovým vzorem (MDE 4+4; RR 4+8+8+4), pondělními MDE a čtvrtečními RR výsledky. Přesná denní alokace není vydávána za turnajový OOP; bez plánované přestávky ve vzoru. Finále bylo kvůli dešti přerušeno v neděli 4.2. a dokončeno v pondělí 5.2.; tato skutečná odchylka nemění nominální datum. [DB07-6/7/8/9/10]
 
 ### E/D — Vstup a struktura
 §6.22 B, s. 86–89: Q16 = 13 DA + 3 WC, osm seedů, čtyři sekce po čtyřech, dvě kola, čtyři Q, bez BYE. Originální Q los potvrzuje všech 16 hráčů, tři WC, osm seedů a 12 zápasů. Main32 = 23 základních DA + 2 rezervy SE (nevyužité přecházejí na DA) + 4 Q + 3 WC. Šestnáct nejvýše postavených hráčů podle rankingu pro nasazení vstupuje přímo do RR; MDE16 = 12 hráčů acceptance listu + 4 Q, osm seedů, osm vítězů do RR. RR24 = osm skupin po třech, osm hlavních seedů, dva zápasy na hráče, 24 plánovaných zápasů, jeden postup z každé skupiny. QF8/SF4/F2, 4/2/1 zápasů. Main celkem 39 postupových zápasů, Q 12, celkem 51. Žádné nominální BYE. Originální Q/MDE los potvrzuje 4 Q a 3 Main WC v MDE, dva skreče po zahájení MDE, bez LL; Main RR los potvrzuje osm skupin, osm seedů a kompletní finals. Z Q do RR skutečně prošli dva kvalifikanti (Jenkins, Levine). Doubles16, 14 DA + 2 WC, čtyři seedy, 15 zápasů, bez Q; potvrzeno originálním losem. Main deadline 42 dní před pondělím 29.1. = 2006-12-18 (odvozeno); Q sign-in/los pátek 26.1. 21:00 místně; MDE/RR los nejpozději sobota 27.1., přesné hodiny NEOVĚŘENO. [DB07-1/2/3/8]
@@ -57,5 +57,7 @@ Položky bodů a USD podle originální RR tabulky jsou vedeny odděleně; nezdv
 - DB07-8 [ATP Official Rulebook 2007, textové zrcadlo](https://www.scribd.com/document/36161354/ATP-Rulebook-2007) §6.04, §6.22 B s. 86–89, §8.04 E, Exhibit P s. 221, Exhibit Q s. 223; [druhé zrcadlo](https://pdfcoffee.com/atp-rulebook-2007-pdf-free.html). Originální PDF bajty nedostupné.
 - DB07-9 [Dobové pondělní MDE výsledky, 2007-01-30](https://iol.co.za/capeargus/sport/2007-01-30-latest-results-january-30-2007/), [čtvrteční RR výsledky](https://archive.timesleader.com/article/1101575/tennisatp-tour-delray-beach-international-championshipsthursday), [chronologie](https://www.tennisexplorer.com/delray-beach/2007/atp-men/).
 
-Blokující P: finální Q odměny a nejednoznačné zarovnání Exhibit P; doplňkově ověřit přesné hodiny losování, OOP, EP/SE, úplný originální rulebook a způsob kombinace bodových bonusů. Žádný převod do enginu.
+- DB07-10 [Dobová zpráva o odloženém finále, 6.2.2007](https://www.rediff.com/sports/report/mal/20070206.htm), [nezávislé potvrzení ABC](https://www.abc.net.au/news/2007-02-06/malisse-takes-delray-final/2188732).
+
+Blokující B/P: přesný způsob kombinace bodových bonusů hybridu, finální Q odměny a nejednoznačné zarovnání Exhibit P; doplňkově ověřit přesné hodiny losování, OOP, EP/SE a úplný originální rulebook. Žádný převod do enginu.
 

@@ -24,7 +24,7 @@
 | `indian_wells` | [BNP Paribas Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-open-2009) | Indian Wells | Masters 1000 | 2009-03-12 – 2009-03-22 | @@STATUS:indian_wells@@ |
 | `miami` | [Sony Ericsson Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sony-ericsson-open-2009) | Miami | Masters 1000 | 2009-03-25 – 2009-04-05 | @@STATUS:miami@@ |
 | `houston` | [US Men's Clay Court Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#us-mens-clay-court-championships-2009) | Houston | ATP 250 | 2009-04-06 – 2009-04-12 | @@STATUS:houston@@ |
-| `marrakech` | Casablanca | Casablanca | ATP 250 | 2009-04-06 – 2009-04-12 | @@STATUS:marrakech@@ |
+| `marrakech` | [Grand Prix Hassan II](REAL_TENNIS_TOURNAMENT_REGISTER.md#grand-prix-hassan-ii-2009) | Casablanca | ATP 250 | 2009-04-06 – 2009-04-12 | @@STATUS:marrakech@@ |
 | `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters 1000 | 2009-04-12 – 2009-04-19 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona Open Banc Sabadell [alias] | — | ATP 500 | 2009-04-20 – 2009-04-26 | @@STATUS:barcelona@@ |
 | `rome` | Internazionali BNL d’Italia [alias] | — | Masters 1000 | 2009-04-27 – 2009-05-03 | @@STATUS:rome@@ |

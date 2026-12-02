@@ -51,7 +51,7 @@
 | `canadian_open` | [Rogers Cup presented by National Bank](REAL_TENNIS_TOURNAMENT_REGISTER.md#rogers-cup-presented-by-national-bank-2012) | Toronto | Masters 1000 | 2012-08-06 – 2012-08-12 | @@STATUS:canadian_open@@ |
 | `cincinnati` | [Western & Southern Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-open-2012) | Mason (Cincinnati) | Masters 1000 | 2012-08-12 – 2012-08-19 | @@STATUS:cincinnati@@ |
 | `winston_salem` | [Winston-Salem Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#winston-salem-open-2012) | Winston-Salem | ATP 250 | 2012-08-19 – 2012-08-25 | @@STATUS:winston_salem@@ |
-| `metz` | Moselle Open [alias] | — | ATP 250 | 2012-09-17 – 2012-09-23 | @@STATUS:metz@@ |
+| `metz` | [Moselle Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#moselle-open-2012) | Metz | ATP 250 | 2012-09-17 – 2012-09-23 | @@STATUS:metz@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2012-09-17 – 2012-09-23 | @@STATUS:st_petersburg@@ |
 | `bangkok_2013` | Thailand Open Bangkok 2013 [alias] | — | ATP 250 | 2012-09-24 – 2012-09-30 | @@STATUS:bangkok_2013@@ |
 | `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2012-09-24 – 2012-09-30 | @@STATUS:chengdu@@ |

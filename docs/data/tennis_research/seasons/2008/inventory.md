@@ -14,7 +14,7 @@
 | `lyon` | [Open 13](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-13-2008) | Marseille | International Series | 2008-02-11 – 2008-02-17 | @@STATUS:lyon@@ |
 | `sao_paulo` | [Brasil Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#brasil-open-2008) | Costa do Sauípe | International Series | 2008-02-11 – 2008-02-17 | @@STATUS:sao_paulo@@ |
 | `buenos_aires` | [Copa Telmex](REAL_TENNIS_TOURNAMENT_REGISTER.md#copa-telmex-2008) | Buenos Aires | International Series | 2008-02-18 – 2008-02-24 | @@STATUS:buenos_aires@@ |
-| `dallas` | Dallas Open [alias] | — | International Series | 2008-02-18 – 2008-02-24 | @@STATUS:dallas@@ |
+| `dallas` | [SAP Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#sap-open-2008) | San Jose | International Series | 2008-02-18 – 2008-02-24 | @@STATUS:dallas@@ |
 | `rotterdam` | Rotterdam | Rotterdam | International Series Gold | 2008-02-18 – 2008-02-24 | @@STATUS:rotterdam@@ |
 | `acapulco` | Acapulco | Acapulco | International Series Gold | 2008-02-25 – 2008-03-02 | @@STATUS:acapulco@@ |
 | `rio` | Memphis | Memphis | International Series Gold | 2008-02-25 – 2008-03-02 | @@STATUS:rio@@ |

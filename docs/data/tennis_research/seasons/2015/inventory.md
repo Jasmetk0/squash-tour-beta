@@ -46,7 +46,7 @@
 | `umag` | [Konzum Croatia Open Umag](REAL_TENNIS_TOURNAMENT_REGISTER.md#konzum-croatia-open-umag-2015) | Umag | ATP 250 | 2015-07-20 – 2015-07-26 | @@STATUS:umag@@ |
 | `atlanta` | [BB&T Atlanta Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bbt-atlanta-open-2015) | Atlanta | ATP 250 | 2015-07-27 – 2015-08-02 | @@STATUS:atlanta@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2015-07-27 – 2015-08-02 | @@STATUS:gstaad@@ |
-| `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2015-07-27 – 2015-08-02 | @@STATUS:hamburg@@ |
+| `hamburg` | [bet-at-home Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#bet-at-home-open-2015) | Hamburg | ATP 500 | 2015-07-27 – 2015-08-02 | @@STATUS:hamburg@@ |
 | `kitzbuhel` | Generali Open [alias] | — | ATP 250 | 2015-08-03 – 2015-08-08 | @@STATUS:kitzbuhel@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2015-08-03 – 2015-08-09 | @@STATUS:washington@@ |
 | `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2015-08-10 – 2015-08-16 | @@STATUS:canadian_open@@ |

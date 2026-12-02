@@ -54,7 +54,7 @@
 | `winston_salem` | Winston-Salem Open [alias] | — | ATP 250 | 2015-08-23 – 2015-08-29 | @@STATUS:winston_salem@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2015-09-21 – 2015-09-27 | @@STATUS:metz@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2015-09-21 – 2015-09-27 | @@STATUS:st_petersburg@@ |
-| `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2015-09-28 – 2015-10-04 | @@STATUS:chengdu@@ |
+| `chengdu` | [Malaysian Open, Kuala Lumpur](REAL_TENNIS_TOURNAMENT_REGISTER.md#malaysian-open-kuala-lumpur-2015) | Kuala Lumpur | ATP 250 | 2015-09-28 – 2015-10-04 | @@STATUS:chengdu@@ |
 | `shenzhen_2018` | Shenzhen Open (2018) [alias] | — | ATP 250 | 2015-09-28 – 2015-10-04 | @@STATUS:shenzhen_2018@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | 2015-10-05 – 2015-10-11 | @@STATUS:beijing@@ |
 | `tokyo` | Japan Open [alias] | — | ATP 500 | 2015-10-05 – 2015-10-11 | @@STATUS:tokyo@@ |

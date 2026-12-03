@@ -12,6 +12,7 @@ never a validation proof, never crosses a replay and is never persisted.
 Outside the scope every caller computes its value freshly, exactly as before.
 """
 
+from collections import OrderedDict
 from contextlib import contextmanager
 from contextvars import ContextVar
 
@@ -22,7 +23,7 @@ _memo = ContextVar("native_replay_value_memo", default=None)
 
 @contextmanager
 def replay_value_scope():
-    token = _memo.set({"identity": {}}) if _memo.get() is None else None
+    token = _memo.set({"identity": OrderedDict()}) if _memo.get() is None else None
     try:
         yield
     finally:
@@ -48,7 +49,7 @@ def identity_value(value, name, compute):
     result = compute()
     values[key] = (value, result)
     while len(values) > MAX_IDENTITY_VALUES:
-        values.pop(next(iter(values)))
+        values.popitem(last=False)
     return result
 
 
@@ -63,7 +64,9 @@ def identity_values(name, objects, compute, *, key=()):
     memo = _memo.get()
     if memo is None:
         return compute()
-    values = memo.setdefault("composite", {})
+    values = memo.get("composite")
+    if values is None:
+        values = memo["composite"] = OrderedDict()
     index = (name, tuple(id(o) for o in objects), key)
     known = values.get(index)
     if known is not None and len(known[0]) == len(objects) and all(
@@ -73,7 +76,7 @@ def identity_values(name, objects, compute, *, key=()):
     result = compute()
     values[index] = (tuple(objects), result)
     while len(values) > MAX_IDENTITY_VALUES:
-        values.pop(next(iter(values)))
+        values.popitem(last=False)
     return result
 
 
@@ -82,7 +85,10 @@ def already_checked(name, objects):
     memo = _memo.get()
     if memo is None:
         return False
-    known = memo.setdefault("checked", {}).get((name, tuple(id(o) for o in objects)))
+    checked = memo.get("checked")
+    if checked is None:
+        checked = memo["checked"] = OrderedDict()
+    known = checked.get((name, tuple(id(o) for o in objects)))
     return known is not None and len(known) == len(objects) and all(a is b for a, b in zip(known, objects))
 
 
@@ -91,7 +97,9 @@ def remember_checked(name, objects):
     memo = _memo.get()
     if memo is None:
         return
-    checked = memo.setdefault("checked", {})
+    checked = memo.get("checked")
+    if checked is None:
+        checked = memo["checked"] = OrderedDict()
     checked[(name, tuple(id(o) for o in objects))] = tuple(objects)
     while len(checked) > MAX_IDENTITY_VALUES:
-        checked.pop(next(iter(checked)))
+        checked.popitem(last=False)

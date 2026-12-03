@@ -1040,3 +1040,86 @@ one bounded repair (no repeat synthetic timing). If passes, record raw
 phase wall/CPU/RSS plus history hashes, consider bigger but bounded
 fixture only if worthwhile; report B separately from C and other rounds.
 Still Draft DO NOT MERGE.
+
+
+## Round 10 — real Saved v2 streaming A/B: correctness PASS, speed unproven
+
+Fast CI run 47074029035 / Backend PR critical job 144140574333:
+https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47074029035/job/144140574333
+HEAD 04f5e67e249d3e30e97a6de9acd3aa588d7314c5. The log contains the
+actual EXPERIMENT03_NATIVE_AB JSON and the test took 142.05s.
+67 passed, 6498 deselected, 1 warning in 178.14s.
+Full raw machine-readable record (exact log JSON):
+`docs/diagnostics/ENGINE_SPEED_EXPERIMENT_03_NATIVE_AB_ROUND10.json`.
+
+A = be945627247998984b065050d9f473dd9bd172cd, B = temporary runner-local
+95e458229b92296f9430a6bf903c451a8b14d174 (only the streaming change at Health history hash).
+Source trees 3e72eb4a55cb6c80a0dbe128cfb3b228c4f86989 / 9c21da82853cbe652f48b35b25c64b1e590737c3.
+The local B commit is not a pushed ref; the reproduction test creates it.
+Same real 8-starting-player, width 8, 2-season, signed births, actual
+4-player ranked Edition, saved W6 input. SHA-256:
+e6365fa2db5f2f684b7a415112fe2cb4f771393196b3b87c06fb149097523ecf.
+Intel Xeon Platinum 8573C, Linux x86_64, Python 3.11.18,
+4 logical CPUs, same runner; one A then B pair, no instrumentation.
+Both completed authentic HTTP Preview, Execute, Save and cold restart
+in fresh processes; stock continuation Preview succeeded.
+Both SQLite quick_check results ok, same 18 logical Saved revisions,
+same input bytes, identical complete inspection and evidence JSON.
+Exact digests (from log):
+- full inspection: 64000e591552cce28f2029d7a7282d99b647a89a6b8677b177405af0dc9a3eec
+- evidence: 52e889cc0ab8d0ef68dcf1d898a51d3afe8f8eb4c19eb1b9c83f2f7ccb0017af
+- logical Saved history: 210f30b69daa6d69fbd6dc98e3f6438d5dc9fc1c4ad3aadef95c6e373e74c354
+No independently separate Race-specific assertion beyond exact complete
+inspection and logical saved payload comparison.
+
+| Phase | Wall A s | Wall B s | CPU A s | CPU B s |
+|---|---:|---:|---:|---:|
+| cold_get | 3.347 | 3.427 | 3.354 | 3.438 |
+| preview | 0.689 | 0.706 | 0.691 | 0.708 |
+| execute | 1.561 | 1.605 | 1.526 | 1.573 |
+| draft_get | 0.948 | 0.983 | 0.951 | 0.985 |
+| save | 1.368 | 1.407 | 1.371 | 1.409 |
+| first_saved_get | 0.549 | 0.557 | 0.550 | 0.559 |
+| restart_cold_get | 3.461 | 3.532 | 3.469 | 3.541 |
+| restart_continuation_preview | 0.709 | 0.721 | 0.711 | 0.723 |
+
+Stock diagnostic Preview+Execute+Save+first Saved GET:
+4.167 -> 4.275 s (+2.59%). Preview+Execute CPU 2.217 -> 2.281 s
+(+2.89%). Process peak RSS 418.7 -> 429.9 MiB (+11.2 MiB / +2.67%);
+restart process 402.1 -> 402.2 MiB. Peak DB+WAL bytes 20400832 both.
+No measured native benefit; the single pair and globally slower B
+(including phases outside the changed helper) cannot establish a stable
+regression either. No time/memory credit for the whole engine.
+Do not rerun this tiny fixture solely to chase noise.
+B remains promising for a substantially longer history, but only
+component-level gains have been shown there, on reconstructed DTOs.
+
+### Next evidence step (new test)
+
+Added tests/domain/test_experiment_03_health_model_scaling.py using the
+already committed Round 7 reproduction script and real repository
+Pydantic classes. Two cases: 1040 players, 52 or 120 Health states;
+5 hashes of consecutive growing histories, separate replay scope each
+time. Three pairs per case, AB/BA/AB, new child process per variant,
+same runner. 12 processes / 60 measured hashes in total. Record raw
+wall, CPU, peak RSS and pre-timer high-water RSS, exact digest, no
+performance threshold. This measures B only (no prefix reuse, no other
+round runtime change); the script's synthetic data uses actual DTOs
+but is NOT an authenticated Saved history or true lifecycle preparation.
+The actual model validator runs for each Health state; sparse profile
+updates use model_copy. The benchmark excludes fixture construction
+from timings but includes it in RSS; measure the increment over the
+pre-timer peak as a secondary indicator, not actual allocated bytes.
+The prior integrated correctness test remains unchanged. No shared CI,
+test selector or production changes. No current result for the new test.
+
+Reproduce:
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/domain/test_experiment_03_health_model_scaling.py --maxfail=1
+```
+Next "pokračuj": read CI logs for EXPERIMENT03_HEALTH_MODEL_SCALING,
+record exact raw evidence and decide if a longer authenticated stage
+fixture is justified. If not, close the Health direction for general
+engine speed; preserve the correctness evidence and component-level
+memory candidate. Do not start a long season build or rerun synthetic
+benchmarks merely to get a positive number. No merge.

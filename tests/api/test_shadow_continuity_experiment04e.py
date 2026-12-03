@@ -79,8 +79,12 @@ def test_experiment04e_shadow_dirty_inspect(tmp_path, prepared_slots, monkeypatc
         save_tour(server)
         final = service.inspect(run_id="run", branch_id="branch")
         assert final["saved"] and seen[-1][0] is False
+        # Compare the same HTTP representation before and after reopening.
+        # Service returns tuples; JSON transport represents them as arrays.
+        wire = inspect(server)
+        assert wire == json.loads(json.dumps(final))
     with ApiServer(database_url=f"sqlite:///{path}") as reopened:
-        assert inspect(reopened) == final
+        assert inspect(reopened) == wire
     with capsys.disabled():
         print("EXPERIMENT04E_SHADOW " + json.dumps({
             "clean_fallback": True, "cold_proof_fallback": True,

@@ -1622,3 +1622,72 @@ prior small/unstable development results. If material, test a narrow
 exact-type immutable tuple value-equality shortcut preserving the
 original fallback and all summary fields, with independent baseline
 inputs and no #1986 change. Draft DO NOT MERGE.
+
+
+## Round 20 — summary profile complete; close and consolidate handoff
+
+Round 19 was only an in-progress CI status check. Fast CI
+47115964068 / Backend PR critical job 144287091089 at HEAD
+23ef477f5c6a1252bf027d7e00948c106841190e: 67 passed, 6503 deselected, 1 warning in 50.35s.
+https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47115964068/job/144287091089
+Exact raw record: docs/diagnostics/ENGINE_SPEED_EXPERIMENT_03_SUMMARY_ROUND20.json.
+Actual unmodified baseline development kernel and exact AST-extracted
+summary, synthetic 1040-player population, 30 kernel and 600 summary
+calls, GC paused, no Signed transition. Repeated exact full ordered
+summary digest in every case; no candidate or changed runtime.
+
+| W/O | Scenario | Changed rows | Equal attribute tuple values | Same tuple identity | Pair comparisons | Actual changed attributes | Median summary CPU ms | Median kernel CPU ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 52/35 | default | 899 | 815 | 0 | 51243 | 89 | 3.386 | 59.478 |
+| 52/35 | recovery_only | 899 | 899 | 0 | 51243 | 0 | 3.329 | 20.251 |
+| 61/37 | default | 899 | 841 | 0 | 51243 | 63 | 3.214 | 60.714 |
+| 61/37 | recovery_only | 899 | 899 | 0 | 51243 | 0 | 3.466 | 21.557 |
+| 80/80 | default | 899 | 831 | 0 | 51243 | 73 | 4.063 | 66.308 |
+| 80/80 | recovery_only | 899 | 899 | 0 | 51243 | 0 | 3.734 | 24.640 |
+
+Default policy: 90.66–93.55% of included rows have equal attribute
+values; zero shared tuple identity on untouched baseline. Entire
+summary costs only 3.21–4.06ms, including whole-model comparison
+and row creation, so a shortcut cannot remove all of that time.
+Recovery-only policy is a synthetic sensitivity case, not frequency
+evidence. Summary CPU as % of development kernel 5.29–6.13% default,
+15.15–16.44% recovery-only; NOT fraction of full native transition.
+**CLOSE** this direction without implementation. No additional cache,
+identity shortcut, or interaction with #1986's tuple allocation change.
+Own completed diagnostic moved to smoke for manual reproduction only;
+no shared CI changes, and no failed gate hidden.
+
+### Handoff: independent candidates and non-additive evidence
+
+The branch contains three actual runtime edits relative to common base:
+run_calendar.py (Round 3), calendar_tour.py (Round 6), canonical_text.py
+(Round 1). The latter is a CLOSED overlapping hypothesis; it must
+NOT be taken into production. All later runtime prototypes are isolated
+scripts/patches; the Health B was inserted into a disposable local
+runner commit only, never this branch's runtime. Do not merge this PR
+as a unit. Exact comparison:
+https://github.com/Jasmetk0/squash-tour-beta/compare/be945627247998984b065050d9f473dd9bd172cd...23ef477f5c6a1252bf027d7e00948c106841190e
+
+| Direction | Evidence | Disposition |
+|---|---|---|
+| Lazy layout relocation | Three-source comparison, overlapping #1875, no consistent read-path benefit | Reject; do not cherry-pick Round 1 |
+| Allocation-free ordinal | Ranking component -6.8 to -22.3%, independently corroborated #1982/#1986 | Shared candidate owned by joint integration; count once |
+| Disciplinary zero indexing | -23.8% at 16, -63.2% at 128; weak at low prevalence; #1982/#1986 overlap | Conditional on actual counts; count once |
+| Result source hash reuse | -81.1% same tuple, +13.4% fresh scope; reconstructed helper only, real hit rate unknown | Conditional; no integration without real hit-rate/retention evidence |
+| Edition fingerprint hoist | -67.9 to -77.4% conversion only; <=2.51ms absolute per 128 awards; stand-in terminal validator | Small no-cache candidate, needs actual canonical match/award gate |
+| Health B streaming | Actual DTO phase growth 134.125 -> 0.500 MiB at 120 states; 3 real small Saved v2 A/B correctness passes, no native speed benefit | Strong component memory candidate, large real fixture needed before engine claims |
+| Health C prefix | Actual DTO correctness, reconstructed scope-local timing only | Conditional on measured identity reuse; separately from B |
+| Roster projection | 0.17% optimistic CPU bound on real W6 stage | Closed on current evidence |
+| Sporting age hoist | Correct, 1040 -> 1 getter calls; unstable timing | Closed |
+| Preview summary | <=4.06ms entire summary on production DTOs | Closed |
+
+Next "pokračuj": focus on a missing actual correctness gate for the
+small Round 6 Edition fingerprint hoist if still independent: inspect
+existing canonical Q/Main ranked API fixture and domain terminal
+authority tests, use original common baseline and only that change.
+Compare ordered result DTOs, actual_terminal validation, full source
+fingerprints and rejection paths, not synthetic timing again.
+Alternatively, if existing long authenticated fixture is already
+available, measure Health B against it using the exact stock
+diagnostic; no new long fixture generation. No more microbenchmark
+churn for closed hypotheses. Preserve Draft DO NOT MERGE.

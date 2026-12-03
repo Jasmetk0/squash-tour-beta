@@ -49,6 +49,9 @@ from beta_engine.domain.tournaments.result_authority import (
     TournamentResultAuthority,
 )
 from beta_engine.application.season_point_awards_service import FrozenPointAwardAuthority
+from beta_engine.domain.run_revisions import (
+    VIEWER_BRANCH_SELECTION_SAVED_REVISION_KIND,
+)
 from beta_engine.infrastructure.db.engine import (
     DatabaseSettings,
     create_session_factory,
@@ -57,6 +60,7 @@ from beta_engine.infrastructure.db.engine import (
 from beta_engine.infrastructure.db.models import (
     AuthoritativeWorldStateModel,
     Base,
+    BranchSavedRevisionModel,
     BranchWorkingDraftModel,
     PublishedOfficialRankingModel,
     RunBranchModel,
@@ -74,6 +78,11 @@ from beta_engine.infrastructure.db.player_lifecycle_state import (
 from beta_engine.infrastructure.db.player_sporting_state import (
     put_completed_context,
     put_sporting,
+)
+
+from tests.support.legacy_saved_head import (
+    install_empty_health_chain,
+    install_legacy_saved_head,
 )
 
 
@@ -112,6 +121,7 @@ def _install_boundary(session, *, season_index=0, with_players=False):
             saved_head_revision_id="revision-1",
         )
     )
+    install_legacy_saved_head(session, revision_id="revision-1")
     session.add(
         BranchWorkingDraftModel(
             draft_id="draft",
@@ -214,6 +224,8 @@ def _install_boundary(session, *, season_index=0, with_players=False):
             provenance="explicit empty W61 test context",
         ),
     )
+    if season_index == 0:
+        install_empty_health_chain(session, through=week)
     return week, official, sporting
 
 
@@ -346,12 +358,35 @@ def test_configuration_fails_closed_after_saved_head_changes(database):
                 BranchWorkingDraftModel.branch_id == "branch"
             )
         )
+        # A real successor head: staleness, not missing authority, must reject.
+        install_legacy_saved_head(
+            session,
+            revision_id="revision-2",
+            sequence=2,
+            parent_revision_id="revision-1",
+            kind=VIEWER_BRANCH_SELECTION_SAVED_REVISION_KIND,
+        )
         branch.saved_head_revision_id = "revision-2"
         draft.base_revision_id = "revision-2"
         session.flush()
 
         with pytest.raises(ValueError, match="configuration is stale"):
             validate_season_transition_configuration(session, config)
+
+
+@pytest.mark.pr_critical
+def test_configuration_rejects_missing_saved_head_authority(database):
+    with database.begin() as session:
+        _install_boundary(session)
+        session.delete(session.get(BranchSavedRevisionModel, "revision-1"))
+        session.flush()
+
+        with pytest.raises(ValueError, match="Saved head is missing"):
+            resolve_season_transition_configuration(
+                session,
+                run_id="run",
+                branch_id="branch",
+            )
 
 
 def test_final_season_has_no_incoming_configuration(database):

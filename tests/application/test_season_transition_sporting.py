@@ -60,6 +60,8 @@ from beta_engine.infrastructure.db.player_sporting_state import (
     stage_sporting_transition,
 )
 
+from tests.support.legacy_saved_head import install_legacy_saved_head
+
 
 @pytest.fixture
 def database(tmp_path):
@@ -96,6 +98,7 @@ def _install_empty_w61_boundary(session):
             saved_head_revision_id="revision-1",
         )
     )
+    install_legacy_saved_head(session, revision_id="revision-1")
     session.add(
         BranchWorkingDraftModel(
             draft_id="draft",

@@ -1,0 +1,72 @@
+name: "EXPERIMENT 07 ONLY — one native slot/transition attribution (DO NOT MERGE)"
+on:
+  push:
+    branches:
+      - experiment/engine-speed-20261203-07
+    paths:
+      - '.github/workflows/experiment-engine-speed-07-attribution.yml'
+permissions:
+  contents: read
+concurrency:
+  group: experiment-engine-speed-07-attribution
+  cancel-in-progress: false
+jobs:
+  profile:
+    if: github.ref == 'refs/heads/experiment/engine-speed-20261203-07'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+      PYTHONPATH: 'src:.'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Confirm unchanged baseline source and install locked dependencies
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:src)" = 3e72eb4a55cb6c80a0dbe128cfb3b228c4f86989
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+          python tools/check_fast_ci_python_lock.py
+          python scripts/experiments/engine_speed_07_step_attribution.py --self-test
+          python scripts/experiments/engine_speed_07_context_attribution.py --self-test
+      - name: H5 Signed lifecycle transition attribution — real 32-player fixture
+        env:
+          GITHUB_EVENT_NAME: experiment_07_native_attribution
+        run: |
+          set -euo pipefail
+          python scripts/experiments/engine_speed_07_transition_attribution.py --self-test
+          python scripts/profile_native_full_simulation_step.py --clock global --population 32 --root "$RUNNER_TEMP/exp07-h5-input" --prepare
+          python - "$RUNNER_TEMP/exp07-h5-input/start.db" <<'PY'
+          import sqlite3
+          import sys
+          from contextlib import closing
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          with closing(sqlite3.connect(path)) as db:
+              busy, log, done = db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+              assert busy == 0 and log == done
+              assert db.execute("PRAGMA quick_check").fetchone() == ("ok",)
+          wal = Path(str(path) + "-wal")
+          assert not wal.exists() or wal.stat().st_size == 0
+          PY
+          python scripts/experiments/engine_speed_07_transition_attribution.py --clock global --input "$RUNNER_TEMP/exp07-h5-input" --root "$RUNNER_TEMP/exp07-h5-profile"
+          git diff --exit-code HEAD -- src
+      - name: Preserve transition reports only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: experiment-07-h5-transition
+          path: |
+            ${{ runner.temp }}/exp07-h5-profile/report.json
+            ${{ runner.temp }}/exp07-h5-profile/receipt-attribution.json
+            ${{ runner.temp }}/exp07-h5-profile/transition-attribution.json
+            ${{ runner.temp }}/exp07-h5-input/input.json
+          retention-days: 7
+          if-no-files-found: warn

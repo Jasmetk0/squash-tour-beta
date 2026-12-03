@@ -5,6 +5,7 @@ application replay. Uses pinned source definitions and read-only node fetching.
 """
 import argparse
 import ast
+import concurrent.futures
 import hashlib
 import json
 from pathlib import Path
@@ -18,7 +19,9 @@ from replay_saved_v2_index_experiment import BASE, SOURCE, load_source
 from process_measurement import peak_rss_kib
 
 
-def run(database, mode, seq):
+def run(database, mode, seq, hash_workers=None):
+    if hash_workers is not None and mode != "BC":
+        raise ValueError("Parallel probe compares only BC with BC plus independent hashing")
     m = load_source("base", None)
     if mode in ("B", "BC"):
         m._decoder = json.JSONDecoder(object_hook=lambda _object: None)
@@ -29,7 +32,24 @@ def run(database, mode, seq):
         cls = next(n for n in ast.parse(candidate).body
                    if isinstance(n, ast.ClassDef) and n.name == "KnownValueIndex")
         method = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "add")
-        exec(compile(ast.Module(body=[method], type_ignores=[]), SOURCE, "exec"), m.__dict__)
+        if hash_workers is not None:
+            # Experiment-only precomputation, on a private single-writer index.
+            # Do not expose this as a production cache API: simultaneous writes,
+            # evictions and failure atomicity need independent validation.
+            import textwrap
+            code = textwrap.dedent(ast.get_source_segment(candidate, method))
+            # ast.get_source_segment starts at 'def', not its class indentation.
+            lines = code.splitlines()
+            code = lines[0] + "\n" + textwrap.indent(textwrap.dedent("\n".join(lines[1:])), "    ")
+            start = code.index("    block = 1024 * 1024")
+            end = code.index("    with self._lock:", start)
+            original = code[start:end]
+            assert "sha = hasher.digest()" in original
+            code = code[:start] + "    sha = _precomputed.get((run_id, digest, start, end))\n    if sha is None:\n" + textwrap.indent(original, "    ") + code[end:]
+            m._precomputed = {}
+            exec(code, m.__dict__)
+        else:
+            exec(compile(ast.Module(body=[method], type_ignores=[]), SOURCE, "exec"), m.__dict__)
         m.KnownValueIndex.add = m.add
     base = subprocess.check_output(["git", "show", f"{BASE}:{SOURCE}"], text=True)
     materialize = next(n for n in ast.parse(base).body
@@ -95,12 +115,53 @@ def run(database, mode, seq):
                 todo.extend(data[d][1])
         return seen
 
+    task_stats = {}
+
+    def add_many(label, text, marks):
+        if not hash_workers:
+            for d, s, e in marks:
+                index.add("run", d, text, s, e)
+            task_stats[label] = {"large_tasks": 0, "large_chars": 0}
+            return
+        candidates = {}
+        for d, s, e in marks:
+            if e-s > 1024*1024 and ("run", d) not in index._entries:
+                candidates.setdefault(d, (d, s, e))
+
+        def one(mark):
+            d, s, e = mark
+            assert 0 <= s <= e <= len(text)
+            hasher = hashlib.sha256()
+            for position in range(s, e, 1024*1024):
+                hasher.update(text[position:min(position+1024*1024, e)].encode("utf-8"))
+            return ("run", d, s, e), hasher.digest()
+
+        assert not m._precomputed
+        with concurrent.futures.ThreadPoolExecutor(max_workers=hash_workers) as pool:
+            m._precomputed = dict(pool.map(one, candidates.values()))
+        try:
+            # The original serial LRU publication order is retained. The
+            # memo is keyed to the exact span and this one immutable text.
+            for d, s, e in marks:
+                index.add("run", d, text, s, e)
+        finally:
+            m._precomputed = {}
+        task_stats[label] = {"large_tasks": len(candidates),
+                             "large_chars": sum(e-s for _, s, e in candidates.values())}
+
     # Target text remains live while warming its parent, approximating the
     # actual before-insert lifetime. Do not retain parent text after warmup.
     text = timed("target_read", lambda: read(target))
-    parent_text = timed("warm_parent", lambda: read(
-        parent, lambda d,t,s,e: index.add("run", d,t,s,e)))
-    del parent_text
+    if hash_workers is None:
+        parent_text = timed("warm_parent", lambda: read(
+            parent, lambda d,t,s,e: index.add("run", d,t,s,e)))
+        del parent_text
+    else:
+        marks = []
+        parent_text = timed("materialize_parent", lambda: read(
+            parent, lambda d,t,s,e: marks.append((d,s,e))))
+        timed("warm_hash", lambda: add_many("warm", parent_text, marks))
+        del parent_text, marks
     warm_sha, warm_count = index_sha(), len(index._entries)
     encoder = m.Encoder("run", index=index)
     root = timed("encode", lambda: encoder.encode(text))
@@ -120,9 +181,13 @@ def run(database, mode, seq):
             index.add("run", d,text,s,e)
         index.remember_root("run", root)
 
-    timed("index_new", publish)
+    if hash_workers is None:
+        timed("index_new", publish)
+    else:
+        timed("new_hash", lambda: add_many("new", text, encoder.value_nodes))
+        index.remember_root("run", root)
     peak = peak_rss_kib()
-    return dict(mode=mode, seq=seq, phases=phases,
+    return dict(mode=mode, seq=seq, hash_workers=hash_workers, task_stats=task_stats, phases=phases,
         total_wall=sum(p["wall"] for p in phases.values()),
         total_cpu=sum(p["cpu"] for p in phases.values()), peak=peak,
         warm_index_sha=warm_sha, warm_entries=warm_count,
@@ -137,5 +202,7 @@ if __name__ == "__main__":
     p.add_argument("database", type=Path)
     p.add_argument("mode", choices=("A","B","C","BC"))
     p.add_argument("--seq", type=int, default=95)
+    p.add_argument("--hash-workers", type=int, choices=(0, 2, 4),
+                   help="Experimental D: compare serial 0 against 2/4 workers on private BC index")
     args = p.parse_args()
-    print(json.dumps(run(args.database,args.mode,args.seq),sort_keys=True))
+    print(json.dumps(run(args.database,args.mode,args.seq,args.hash_workers),sort_keys=True))

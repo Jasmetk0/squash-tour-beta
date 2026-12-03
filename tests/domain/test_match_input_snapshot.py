@@ -59,7 +59,8 @@ def _snapshot() -> MatchInputSnapshot:
 
 def test_match_input_snapshot_round_trips_exact_current_engine_inputs() -> None:
     snapshot = _snapshot()
-    restored = MatchInputSnapshot.model_validate(snapshot.model_dump(mode="json"))
+    # Stored snapshots are JSON bytes; strict Health tuples arrive as JSON arrays.
+    restored = MatchInputSnapshot.model_validate_json(snapshot.model_dump_json())
 
     assert restored == snapshot
     assert restored.context.player_a.player.player_id == "A"
@@ -209,7 +210,7 @@ def test_match_input_snapshot_rejects_protected_input_tampering() -> None:
             payload["effective_match_health"]["unsupported_components"].pop()
 
         with pytest.raises(ValidationError, match="snapshot hash mismatch"):
-            MatchInputSnapshot.model_validate(payload)
+            MatchInputSnapshot.model_validate_json(json.dumps(payload))
 
 
 def test_match_input_snapshot_rejects_format_context_mismatch() -> None:
@@ -217,7 +218,7 @@ def test_match_input_snapshot_rejects_format_context_mismatch() -> None:
     payload["context"]["games_to"] = 9
 
     with pytest.raises(ValidationError, match="does not match effective format"):
-        MatchInputSnapshot.model_validate(payload)
+        MatchInputSnapshot.model_validate_json(json.dumps(payload))
 
 
 @pytest.mark.parametrize(

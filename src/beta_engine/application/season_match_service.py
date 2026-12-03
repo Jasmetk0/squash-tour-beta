@@ -53,6 +53,25 @@ ProgressionStatusValue = Literal["not_started", "in_progress", "completed", "not
 EventProgressionStatusValue = Literal["not_started", "in_progress", "completed", "blocked"]
 ProgressionAction = Literal["process_byes", "refresh_status", "simulate_round", "simulate_draw", "promote_qualifiers", "advance_completed"]
 MATCH_ENGINE_VERSION = "match_engine_v9"
+# Stored replay generations. v11 adds only the hash-protected Health projection on top
+# of the v10 rules/Sharpness input, so it keeps the v6 rally log and v4+ stamina truth.
+_RULES_GENERATION_SNAPSHOT_VERSIONS = frozenset(
+    {
+        "match_input_snapshot.v9",
+        "match_input_snapshot.v10",
+        "match_input_snapshot.v11",
+    }
+)
+_STAMINA_SNAPSHOT_VERSIONS = frozenset(
+    {
+        "match_input_snapshot.v4",
+        "match_input_snapshot.v5",
+        "match_input_snapshot.v6",
+        "match_input_snapshot.v7",
+        "match_input_snapshot.v8",
+        *_RULES_GENERATION_SNAPSHOT_VERSIONS,
+    }
+)
 
 
 
@@ -382,10 +401,9 @@ class SeasonMatchService:
         if match.match_input_snapshot is None or match.simulated_result.rally_log is None:
             raise ValueError(f"Match '{match_id}' predates the authoritative rally-log schema.")
         rally_log = match.simulated_result.rally_log
-        current_rules = match.match_input_snapshot.schema_version in {
-            "match_input_snapshot.v9",
-            "match_input_snapshot.v10",
-        }
+        current_rules = (
+            match.match_input_snapshot.schema_version in _RULES_GENERATION_SNAPSHOT_VERSIONS
+        )
         if current_rules != (rally_log.schema_version == "match_rally_log.v6"):
             raise ValueError("Stored rules snapshot and rally log generations do not agree.")
         if rally_log.input_snapshot_hash != match.match_input_snapshot.snapshot_hash:
@@ -393,15 +411,7 @@ class SeasonMatchService:
         timeline_log = match.simulated_result.timeline_log
         stamina_log = match.simulated_result.stamina_log
         effective_stamina = match.match_input_snapshot.effective_match_stamina
-        if match.match_input_snapshot.schema_version in {
-            "match_input_snapshot.v4",
-            "match_input_snapshot.v5",
-            "match_input_snapshot.v6",
-            "match_input_snapshot.v7",
-            "match_input_snapshot.v8",
-            "match_input_snapshot.v9",
-            "match_input_snapshot.v10",
-        }:
+        if match.match_input_snapshot.schema_version in _STAMINA_SNAPSHOT_VERSIONS:
             if stamina_log is None or effective_stamina is None:
                 raise ValueError("Stored v4 match is missing authoritative stamina data.")
             stamina_log.validate_effective_snapshot(effective_stamina)
@@ -1298,7 +1308,11 @@ class SeasonMatchService:
     def _load_registry(self) -> SeasonMatchesRegistry:
         if not self.matches_path.exists():
             return SeasonMatchesRegistry()
-        return SeasonMatchesRegistry.model_validate(json.loads(self.matches_path.read_text(encoding="utf-8")))
+        # Validate the stored JSON bytes directly. Strict frozen inputs (for example the
+        # v11 Health projection) declare tuples, which JSON can only carry as arrays;
+        # JSON-mode validation accepts that encoding while every snapshot/log hash
+        # validator still runs. Reading never rewrites the stored bytes.
+        return SeasonMatchesRegistry.model_validate_json(self.matches_path.read_bytes())
 
     def _save_registry(self, registry: SeasonMatchesRegistry) -> None:
         self.matches_path.parent.mkdir(parents=True, exist_ok=True)

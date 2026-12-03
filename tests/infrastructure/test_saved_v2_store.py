@@ -417,3 +417,59 @@ def test_native_snapshot_trace_ignores_only_nested_selects():
     connection.set_trace_callback(seen.append)
     connection.execute("SELECT nested()").fetchone()
     assert "-- SELECT 2" in seen
+
+
+def test_index_same_length_candidates_hash_identical_slice_once(monkeypatch):
+    # All revisions share the prefix, length and tail, but differ in the middle.
+    # Use genuine content-addressed node bodies, not the digest of the value.
+    values = [
+        canonical({"history": "a" * 100 + str(i).zfill(4) + "ž" * 5000})
+        for i in range(32)
+    ]
+    index = st.KnownValueIndex()
+    digests = []
+    for value in values:
+        digest = st.sha256_hex(st.node_body("v", [value]))
+        index.add("run", digest, value, 0, len(value))
+        digests.append(digest)
+
+    original = st.hashlib.sha256
+    hashed = []
+
+    def recording_sha(data):
+        hashed.append(data)
+        return original(data)
+
+    with monkeypatch.context() as m:
+        m.setattr(st.hashlib, "sha256", recording_sha)
+        assert index.match("run", "[" + values[-1] + "]", 1) == (
+            len(values[-1]) + 1, digests[-1],
+        )
+        assert hashed == [values[-1].encode("utf-8")]
+        hashed.clear()
+        changed = values[-1].replace("0031", "9999")
+        assert index.match("run", changed, 0) is False
+        assert hashed == [changed.encode("utf-8")]
+        hashed.clear()
+        assert index.match("run", values[-1] + "x", 0) is False
+        assert index.match("other", values[-1], 0) is None
+        assert hashed == []
+
+
+def test_index_distinct_lengths_and_unicode_still_require_exact_match():
+    index = st.KnownValueIndex(max_entries=3)
+    values = [
+        canonical({"history": "a" * 100 + "x" * n},)
+        for n in (5000, 10000)
+    ]
+    values.append(values[0].replace("x", "ž"))
+    for i, value in enumerate(values):
+        index.add("run", str(i), value, 0, len(value))
+    for i, value in enumerate(values):
+        assert index.match("run", value, 0) == (len(value), str(i))
+    index.add("run", "new", values[0], 0, len(values[0]))
+    assert index.match("run", values[0], 0) == (len(values[0]), "new")
+    index.add("run", "duplicate", values[0], 0, len(values[0]))
+    assert index.match("run", values[0], 0) == (len(values[0]), "new")
+    index.clear()
+    assert index.match("run", values[0], 0) is None

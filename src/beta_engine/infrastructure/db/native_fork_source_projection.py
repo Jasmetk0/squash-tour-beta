@@ -352,45 +352,6 @@ def remember_committed_global_sources(repository, source, captured, *, _take_own
             decode=lambda _component: captured[1])
 
 
-
-def _remember_committed_global_sources_from_written_row(repository, source, captured, *, canonical_payload_text):
-    """Private Save-coordinator path, after commit of its verified actual row.
-
-    The caller owns the exact text that it generated, hashed, inserted and
-    compared against the flushed row. Never accept a declared hash or an
-    arbitrary reader's supplied text. The generic handoff keeps its existing
-    contract. Build a fresh private decode from those exact characters, not
-    the mutable receipt that passed through other validation functions.
-    The extra decode is part of the cost of this conservative experiment.
-    """
-    import json
-
-    if type(canonical_payload_text) is not str or not canonical_payload_text.isascii():
-        return  # cache retention is optional; do not bind an uncertain key
-    if len(canonical_payload_text) > MAX_GLOBAL_TOUR_BYTES:
-        # Keep the original oversize handling; no additional full decode.
-        return remember_committed_global_sources(
-            repository, source, captured, _take_ownership=True,
-            _payload_text=canonical_payload_text,
-        )
-    payload = json.loads(canonical_payload_text)
-    if type(payload) is not dict:
-        return
-    run, branch = payload.get("run"), payload.get("branch")
-    if (type(run) is not dict or type(branch) is not dict
-        or run.get("run_id") != source.run_id or branch.get("branch_id") != source.branch_id):
-        return
-    private_source = SimpleNamespace(run_id=source.run_id, branch_id=source.branch_id, payload=payload)
-    component = _global_component(private_source)
-    if component is None:
-        return  # not a native v13/v5 decode-cache adapter
-    key = (source.run_id, source.branch_id, hashlib.sha256(canonical_payload_text.encode("ascii")).digest())
-    return _decoded_global_source(
-        repository, private_source, component, lambda _source: captured,
-        _identity=(len(canonical_payload_text), key), _take_ownership=True,
-    )
-
-
 def decoded_global_checkpoint_component(repository, component, *, run_id, branch_id, decode,
                                        _component_text=None):
     """Strict v13 decode data bound to the complete actual component.

@@ -100,7 +100,10 @@ _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 _SCALAR = re.compile(
     r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?|true|false|null|NaN|-?Infinity"
 )
-_decoder = json.JSONDecoder()
+# Only raw_decode's end offset is used by the writer. Keep the standard JSON
+# scanner and its validation, but discard each completed object instead of
+# retaining the entire decoded tree solely to find a container boundary.
+_decoder = json.JSONDecoder(object_hook=lambda _object: None)
 
 
 class SavedV2IntegrityError(ValueError):

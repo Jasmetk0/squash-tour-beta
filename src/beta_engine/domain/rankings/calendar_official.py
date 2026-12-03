@@ -110,7 +110,8 @@ class CalendarOfficialRankingSnapshot(FrozenInput):
     @model_validator(mode="after")
     def validate_snapshot(self):
         calendar = RunCalendar.from_metadata(self.run_calendar)
-        clock = _ordinal(calendar, self.week)
+        ordinal = _ordinal_lookup(calendar)
+        clock = ordinal(self.week)
         if tuple(row.rank for row in self.rows) != tuple(range(1, len(self.rows) + 1)):
             raise ValueError("Calendar ranking positions are not canonical")
         if len({row.player_id for row in self.rows}) != len(self.rows):
@@ -123,20 +124,20 @@ class CalendarOfficialRankingSnapshot(FrozenInput):
                 raise ValueError("Counted results exceed Best N after zeros")
             ordering = tuple(sorted(
                 row.counted_results,
-                key=lambda r: (-r.points, -_ordinal(calendar, r.completed_week), r.edition_id),
+                key=lambda r: (-r.points, -ordinal(r.completed_week), r.edition_id),
             ))
             if ordering != row.counted_results:
                 raise ValueError("Counted result profile is not canonical")
             for result in row.counted_results:
-                age = clock - _ordinal(calendar, result.first_publication_week)
+                age = clock - ordinal(result.first_publication_week)
                 if (
-                    _ordinal(calendar, result.completed_week)
-                    >= _ordinal(calendar, result.first_publication_week)
+                    ordinal(result.completed_week)
+                    >= ordinal(result.first_publication_week)
                     or not result.ranked or not 0 <= age < _validity(calendar, result)
                 ):
                     raise ValueError("Counted result is ineligible for this calendar week")
             for zero in row.disciplinary_zeros:
-                age = clock - _ordinal(calendar, zero.effective_week)
+                age = clock - ordinal(zero.effective_week)
                 if (
                     (zero.run_id, zero.branch_id) != (self.run_id, self.branch_id)
                     or zero.zero_id in all_zero_ids
@@ -153,6 +154,27 @@ class CalendarOfficialRankingSnapshot(FrozenInput):
 
 def _ordinal(calendar: RunCalendar, week: CalendarRankingWeek) -> int:
     return calendar.ordinal(week.season_index, week.week)
+
+
+def _ordinal_lookup(calendar: RunCalendar):
+    """Memoize only successful strict clock conversions in one calculation/check."""
+    cache: dict[tuple[int, int], int] = {}
+
+    def ordinal(week: CalendarRankingWeek) -> int:
+        season, number = week.season_index, week.week
+        # bool, int subclasses and malformed model_construct values must not
+        # hit an entry for an equal ordinary int or fail at dict hashing.
+        if type(season) is not int or type(number) is not int:
+            return calendar.ordinal(season, number)
+        key = (season, number)
+        value = cache.get(key)
+        if value is None:
+            value = calendar.ordinal(season, number)
+            if len(cache) < 4096:
+                cache[key] = value
+        return value
+
+    return ordinal
 
 
 def _validity(calendar: RunCalendar, result: CalendarRankingResult) -> int:
@@ -192,7 +214,8 @@ def calculate_calendar_official_ranking(
     """
     if run_calendar.schema_version != "run_calendar.v1":
         raise ValueError("Calendar ranking requires explicit versioned Run clock")
-    target = _ordinal(run_calendar, week)
+    ordinal = _ordinal_lookup(run_calendar)
+    target = ordinal(week)
     if previous is not None:
         previous = CalendarOfficialRankingSnapshot.model_validate_json(previous.model_dump_json())
         previous_clock = RunCalendar.from_metadata(previous.run_calendar)
@@ -208,7 +231,7 @@ def calculate_calendar_official_ranking(
             (previous.run_id, previous.branch_id) != (run_id, branch_id)
             or not same_time_basis
             or previous_clock.season_count > run_calendar.season_count
-            or _ordinal(run_calendar, previous.week) + 1 != target
+            or ordinal(previous.week) + 1 != target
         ):
             raise ValueError("Previous calendar ranking candidate must be exact preceding week and scope")
     ids = [p.player_id for p in players]
@@ -219,7 +242,7 @@ def calculate_calendar_official_ranking(
         raise ValueError("Duplicate ranking tie-break token")
     known = set(ids)
     for player in players:
-        if _ordinal(run_calendar, player.tour_entry_week) > target:
+        if ordinal(player.tour_entry_week) > target:
             raise ValueError("Future Tour entrant is not valid input for this week")
     keys = [(r.edition_id, r.player_id) for r in results]
     if len(keys) != len(set(keys)):
@@ -227,8 +250,8 @@ def calculate_calendar_official_ranking(
     if any(r.player_id not in known for r in results):
         raise ValueError("Unknown ranking result player")
     for result in results:
-        completed = _ordinal(run_calendar, result.completed_week)
-        published = _ordinal(run_calendar, result.first_publication_week)
+        completed = ordinal(result.completed_week)
+        published = ordinal(result.first_publication_week)
         if not completed < published <= target:
             raise ValueError("Ranking publication must follow completion without future leakage")
         _validity(run_calendar, result)
@@ -248,7 +271,7 @@ def calculate_calendar_official_ranking(
     # Group once instead of rescanning all zeros for each player.
     grouped: dict[str, list[CalendarDisciplinaryZero]] = {}
     for zero in verified_zeros:
-        effective = _ordinal(run_calendar, zero.effective_week)
+        effective = ordinal(zero.effective_week)
         if effective > target:
             raise ValueError("Future disciplinary zero cannot enter this snapshot")
         if target - effective < zero.duration_weeks:
@@ -261,7 +284,7 @@ def calculate_calendar_official_ranking(
     prior_ranks = {r.player_id: r.rank for r in previous.rows} if previous else {}
     by_player = {p: [] for p in ids}
     for result in results:
-        age = target - _ordinal(run_calendar, result.first_publication_week)
+        age = target - ordinal(result.first_publication_week)
         if result.ranked and 0 <= age < _validity(run_calendar, result):
             by_player[result.player_id].append(result)
 
@@ -269,14 +292,14 @@ def calculate_calendar_official_ranking(
     for player in players:
         # Same as historical Official Ranking: retiree not classified;
         # newly entering player becomes eligible in the *next* snapshot.
-        if player.retired or _ordinal(run_calendar, player.tour_entry_week) >= target:
+        if player.retired or ordinal(player.tour_entry_week) >= target:
             continue
         counted = tuple(sorted(
             by_player[player.player_id],
-            key=lambda r: (-r.points, -_ordinal(run_calendar, r.completed_week), r.edition_id),
+            key=lambda r: (-r.points, -ordinal(r.completed_week), r.edition_id),
         )[:max(0, policy.best_n - len(active.get(player.player_id, ())))])
         profile = tuple(-r.points for r in counted) + (0,) * (policy.best_n - len(counted))
-        age_profile = tuple(-_ordinal(run_calendar, r.completed_week) for r in counted)
+        age_profile = tuple(-ordinal(r.completed_week) for r in counted)
         age_profile += (1,) * (policy.best_n - len(counted))
         points = sum(r.points for r in counted)
         if points == 0:

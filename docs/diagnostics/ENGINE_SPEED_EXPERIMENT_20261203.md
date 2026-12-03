@@ -502,3 +502,59 @@ Lokálně --source ranking_baseline_full.py --clock-source baseline_full.py pro 
 5. Lokální ordinal memo a hybrid nepřevádět.
 
 Další konkrétní krok: diagnostická ablace history scénáře z kola 8, na stejném stroji v krátkých fresh-process interleaved blocích porovnat baseline, ordinal-only, ordinal+zero index, +input batches, +output batches. Všechny refy existují v historii; původní clock pouze baseline, ostatní optimized. Pokud příčina rozdílu zůstane neprůkazná, zaznamenat nejasnost, neoptimalizovat bez profilu. Úplný native Tour/SQLite/Save/restart důkaz stále chybí, příkaz stage/measure v kole 2; výsledky nejsou zrychlením celé sezony. 
+
+
+## Kolo 9 — ablace dlouhé historie na pěti verzích
+
+**Potvrzený kompromis rychlost/paměť, nikoli univerzální zrychlení. DO NOT MERGE.** Beze změny produkčního kódu. Opakování history scénáře z kola 8, přesně stejný fixture, stejný benchmark `scripts/benchmark_ranking_cumulative_experiment02.py`. Pět fresh-process opakování každé z pěti variant; pět bloků cyklického latinského čtverce ABCDE, BCDEA, CDEAB, DEABC, EABCD (každá varianta na každé pozici jednou). Celkem 25 plain měření. Linux x86_64, CPython 3.13.5, Pydantic 2.13.5. Lokální source tree jako kolo 8; official.py pouze přesně převzaté použité definice, ne celý checkout. Všechny níže uvedené source bloby porovnány proti GitHubu i git hash-object.
+
+| Varianta | Ref | Ranking blob | Clock |
+|---|---|---|---|
+| A původní | be945627247998984b065050d9f473dd9bd172cd | 8032358559af4c5e51934923a328cbf64bdf499a | původní |
+| B ordinal | 9c07d6cdc408c8d88d0310493301c6a91892b674 | 8032358559af4c5e51934923a328cbf64bdf499a | optimalizovaný |
+| C +zero index | 9c20aff30ea9336e170f18db5ace6012a982aea1 | 54d4948dba5334006945a8e3e509e45a1c965f95 | optimalizovaný |
+| D +input batches | 8c743bf2ef7bccef0191b124cf71999f1a54a0df | 23946064fcdeb3a5bd995d8e91db12b22dc80f9c | optimalizovaný |
+| E +output batches | 09758c99b1697be7697976c2032106a3904e58b0 | 8e308dd3fa0f6db5084d9971b83fe9bf95c49dac | optimalizovaný |
+
+Clock A ec92f8b3fbe46ac409b51609d25d37febe3e4de6, B–E 63107bd03bb2cad838fa84f213cbd2a5d7f237f5. E produkční zdroj identický s HEAD kola 8. Před měřením instalována exact ordinal metoda a načten celý příslušný ranking modul; žádná změna fixture. 1040 hráčů, 25216 výsledků, 16 nul, 1029 rows, 3424 counted results, seed 1982, FAX W61; previous skutečně přepočten s rozšířenou historií mimo měřený úsek. Čas calculation + první output fingerprint bez replay scope, RSS whole-process high-water včetně přípravy. Kontrola canonical legacy hash, serializace a loader po timing/RSS. Bez instrumentace a bez nového tracemalloc (viz kolo 8).
+
+| Varianta | Ranking wall ms | Output hash wall ms | Total wall ms | Total CPU ms | Peak RSS KiB |
+|---|---:|---:|---:|---:|---:|
+| A | 356.447 | 14.819 | 370.956 | 370.953 | 185488 |
+| B | 262.602 | 14.823 | 277.375 | 277.352 | 185464 |
+| C | 265.679 | 14.982 | 280.569 | 280.214 | 185468 |
+| D | 366.786 | 16.821 | 385.270 | 384.594 | 159280 |
+| E | 360.109 | 15.349 | 374.928 | 374.211 | 158312 |
+
+Mediány po sloupcích; medián součtu nemusí být součet mediánů. B proti A −25.23 % wall (všech 5 B rychlejší než nejrychlejší A); C proti B +1.15 %, rozptyl se překrývá. D proti C +37.32 % wall, **všech 5 D pomalejší než nejpomalejší C**, současně RSS −26188 KiB (−25.57 MiB, −14.12 %). Toto je měřitelný kompromis konkrétního vstupního dávkování na history fixture, nikoli prokázaná mikroarchitektonická příčina (možné náklady opakované serializace/GC/alokací vyžadují profil). E proti D −2.68 % wall (překrývající se rozptyl), RSS −968 KiB. E proti A +1.07 % wall, RSS −27176 KiB (−26.54 MiB). Opakování podporuje smíšený výsledek kola 8 (původně +4.40 % wall), nikoli univerzální zrychlení. Dřívější samostatná výhra kola 5 se zde nepotvrdila, nelze ji používat jako obecnou predikci.
+
+Raw (calculation wall s, output hash wall s, total CPU s, peak RSS KiB), pořadí podle bloku:
+```text
+A: (.356447,.014508,.370953,185492),(.360719,.017258,.377561,185452),(.323467,.014731,.338195,185496),(.363674,.020176,.383859,185488),(.327890,.014819,.342700,185480)
+B: (.262602,.014773,.277352,185448),(.265321,.015950,.280884,185452),(.251783,.015055,.266162,185488),(.261617,.014194,.275818,185500),(.266280,.014823,.280911,185464)
+C: (.268155,.014982,.283135,185468),(.247002,.014659,.261667,185400),(.265679,.014890,.280214,185404),(.264525,.014990,.279507,185492),(.287753,.015919,.303681,185496)
+D: (.344693,.015400,.360081,159272),(.383411,.023614,.407026,159280),(.417267,.016821,.433615,159348),(.366786,.018484,.384594,159292),(.358446,.016449,.374888,159264)
+E: (.376552,.014642,.390860,158312),(.356523,.015672,.372182,158328),(.373141,.016953,.390091,158324),(.333215,.015349,.348571,158264),(.360109,.014818,.374211,158276)
+```
+25/25 legacy canonical hash parity, JSON SHA-256, input/previous/output fingerprint parity (shodné i s history scénářem kola 8), 25/25 loader round-trip. Output fingerprint 6d825a777f1acd5a5f8110c4f8ccc5d3e16407160914f34e7477928256013906, previous 68ef53329a7a3a1eb1934512e603219ed5126b310f0f21998618a22b41553d1b, input 7001bdbfe466f38f038150e5b42e6a730db84a8136075fce82ccf2795314150d, JSON SHA-256 4d02ac3af9e0c9bcf4bbbe94eae325b70eefbbd15c1754fe0c3b07c97655a96c. 45/45 aktivních pytest v 0.21 s, očekávaný unchecked-list warning.
+
+Reprodukce v checkoutu reportu:
+```sh
+A=be945627247998984b065050d9f473dd9bd172cd
+B=9c07d6cdc408c8d88d0310493301c6a91892b674
+C=9c20aff30ea9336e170f18db5ace6012a982aea1
+D=8c743bf2ef7bccef0191b124cf71999f1a54a0df
+E=09758c99b1697be7697976c2032106a3904e58b0
+for order in 'A B C D E' 'B C D E A' 'C D E A B' 'D E A B C' 'E A B C D'; do
+  for v in $order; do
+    eval "ref=\${$v}"
+    python scripts/benchmark_ranking_cumulative_experiment02.py --scenario history --ref "$ref"
+  done
+done
+PYTHONPATH=src python -m pytest -q tests/domain/test_calendar_ranking_snapshot_hash_experiment02.py tests/domain/test_calendar_ranking_fingerprint_experiment02.py tests/domain/test_calendar_ranking_zeros_experiment02.py tests/domain/calendar/test_ordinal_experiment02.py
+```
+Lokálně --source ranking_baseline_full.py / ranking_round3_full.py / ranking_round5_full.py / ranking_round6_full.py, --clock-source baseline_full.py nebo src/beta_engine/domain/calendar/run_calendar.py; pytest -o markers=pr_critical.
+
+### Rozhodnutí a další konkrétní krok
+
+Ordinal zůstává nejsilnější rychlostní kandidát. Input batching zatím **neoznačovat za rychlostní optimalizaci**; v tomto testu výrazně šetří RSS za cenu CPU. Ponechat v izolovaném Draftu jako paměťovou variantu pro další měření, nikoli jako automatický produkční návrh. V dalším kole izolovaně profilovat skutečný input fingerprint na history fixture, porovnat full hash vs několik velikostí dávek (např. 128, 512, 2048) při totožném canonical hash a změřit CPU, RSS i traced peak, pak případného vítěze ověřit v celém ranking + output hash. Pokud žádná velikost nevyřeší kompromis, zachovat negativní výsledek a nepřidávat další kalibraci do produkce bez reálného workloadu. Native Tour/SQLite/Save/restart důkaz stále chybí.

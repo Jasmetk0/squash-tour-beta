@@ -173,15 +173,20 @@ def group_bracket(authority, standings):
 
 def group_plan(authority, matches, decisions=()):
     """(id, global slot, participants, best of) from existing authorities."""
+    return _group_plan_with_evidence(authority, matches, decisions)[0]
+
+
+def _group_plan_with_evidence(authority, matches, decisions=()):
+    """Return the plan and the already derived standings/bracket, if available."""
     if not authority.draw:
-        return ()
+        return (), None, None
     schedule = authority.draw.schedule
     config = authority.edition.group_configuration
     result = [(m.match_id, authority.edition.start_slot + 2 + m.match_day_ordinal,
                (m.top_player_id, m.bottom_player_id), m.effective_match_format.format.best_of)
               for m in schedule.matches]
     if any(mid not in matches for mid, *_ in result):
-        return tuple(result)
+        return tuple(result), None, None
     standings = group_standings(authority, matches, decisions)
     bracket = group_bracket(authority, standings)
     if bracket:
@@ -192,7 +197,7 @@ def group_plan(authority, matches, decisions=()):
                          for s in m.participant_sources)
             result.append((m.match_id, authority.edition.start_slot + 2 + schedule.match_day_count + m.round_number,
                            pids, config.knockout_best_of))
-    return tuple(result)
+    return tuple(result), standings, bracket
 
 
 def group_progress(authority, slots):
@@ -304,15 +309,13 @@ def completed_group_result(authority, slots, *, owner=None):
     accepted = group_resolved_matches(slots)
     decisions = group_decisions(slots, eid)
     try:
-        plan = group_plan(authority, accepted, decisions)
+        plan, standings, bracket = _group_plan_with_evidence(authority, accepted, decisions)
         if not plan or any(mid not in accepted for mid, *_ in plan):
             return None
-        standings = group_standings(authority, accepted, decisions)
     except TournamentGroupStandingsUnresolvedTie:
         return None
     if standings is None:
         return None
-    bracket = group_bracket(authority, standings)
     stages = {}
     if bracket:
         for m in bracket.matches:

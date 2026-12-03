@@ -197,14 +197,21 @@ def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, coun
         # per-player parts once gives the identical hashed text per attribute.
         prefix = "|".join(str(part) for part in (policy.policy_id, source, seed, player.player_id))
         attrs = []
-        for name, value in player.attributes:
+        unchanged = type(player.attributes) is tuple
+        for pair in player.attributes:
+            name, value = pair
             direction = directions[_USES_PHYSICAL_DECLINE[name]]
             if direction and remainder:
                 step = whole + (1 if _roll(prefix, name, modulus=modulus) < remainder else 0)
             else:
                 step = whole
-            attrs.append((name, min(200, max(0, value + direction * step))))
-        developed_player = player.model_copy(update={"attributes": tuple(attrs)})
+            updated = min(200, max(0, value + direction * step))
+            if updated == value and type(pair) is tuple and type(name) is str and type(value) is int:
+                attrs.append(pair)
+            else:
+                unchanged = False
+                attrs.append((name, updated))
+        developed_player = player.model_copy(update={"attributes": player.attributes if unchanged else tuple(attrs)})
         developed.append(developed_player)
         difference = player.long_term_form_norm - player.current_form
         regression = (abs(difference) // old.form_regression_divisor) * (

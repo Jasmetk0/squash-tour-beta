@@ -1,0 +1,67 @@
+name: Diagnostic merge prep 1980 1989 1979
+on:
+  push:
+    branches:
+      - diag/merge-prep-1980-1989-1979-20261203
+    paths:
+      - .github/workflows/diag-merge-prep-1980-1989-1979.yml
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Verify the exact candidate blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          verify_blob() {
+            test "$(git rev-parse "HEAD:$1")" = "$2"
+          }
+          verify_blob tests/application/test_native_sporting_legacy_fence.py 7e3b746d49447bd5d97df8ab6d0ca0603d752087
+          verify_blob tests/application/test_real_hybrid_progression_browser_contract.py 47cbdd49ee4cce33e54ca4e08f5fea28a76619b3
+          verify_blob tests/application/test_season_transition_configuration.py 2883634e109da9066f7aaa19b53aa9b8aa4b9cd9
+          verify_blob tests/application/test_season_transition_sporting.py aa855a4acc295e0eec60eb2f9c60661f9bf8af95
+          verify_blob tests/domain/test_calendar_postseason_knockout_version.py 7231cab27c529c604388bbab68c7feef7085c212
+          verify_blob tests/infrastructure/test_ranking_fork_transition_command_remap.py 1aebe333832c5e2e255a51a270bcdbb62b785514
+          verify_blob tests/support/legacy_saved_head.py 1c96e7f24fda18191790a795e3cd4ef0e9c239d9
+          verify_blob src/beta_engine/application/season_match_service.py a85ab87f6035feb5fe840c5395545fbbeaede853
+          verify_blob tests/api/test_admin_matches_api.py f56c8dc80b053c058ba93fb610dc2dd4aa1647ac
+          verify_blob tests/application/test_authoritative_simulation_stabilization.py 04fa22d180bc9590192c9dfdc79c32e2a22fa87e
+          verify_blob tests/application/test_season_match_service.py d4543b77e75c0dc9a5af2eca6474fbf2052c7c96
+          verify_blob tests/domain/test_match_input_snapshot.py ae8607c22d01bf5cbc194329ddee351c482c20fc
+          verify_blob tests/domain/test_rally_rules.py a246f16054421e450dfda240aad3c9dcfdfb6019
+          verify_blob tests/support/legacy_match_snapshot.py e313178a4d58a68cbfab3de96660dceb2c0d857b
+          verify_blob docs/diagnostics/SAVE_PEAK_PHASE_P0_20261202.md 885d91ba8253f72e9db664170212f8c594b20681
+          verify_blob src/beta_engine/infrastructure/db/calendar_tour.py 7b48bcafff8f0811041b29919344baf924237680
+          verify_blob tests/api/test_tour_save_deferred_origin_rows.py 18805179688f91c5a0c4bf264a06c2c0470ae65d
+          echo "Base be945627247998984b065050d9f473dd9bd172cd"
+          echo "PR 1980 276ae128c19aac53e0a301e85cb3de4c8163e663"
+          echo "PR 1989 e04782d1f0d070e99a7e1ea421b6fcfbe30d7094"
+          echo "PR 1979 1f1bf9e0cea4a4e6acceeee69c82b70eea3209ee"
+      - name: Install locked dependencies
+        run: python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - name: Run real Save and legacy match regressions together
+        env:
+          GITHUB_EVENT_NAME: combined_merge_acceptance
+        run: |
+          PYTHONPATH=src:. python -m pytest -q --maxfail=1 --durations=12 \
+            tests/application/test_native_sporting_legacy_fence.py \
+            tests/application/test_real_hybrid_progression_browser_contract.py \
+            tests/application/test_season_transition_configuration.py \
+            tests/application/test_season_transition_sporting.py \
+            tests/domain/test_calendar_postseason_knockout_version.py \
+            tests/infrastructure/test_ranking_fork_transition_command_remap.py \
+            tests/api/test_admin_matches_api.py \
+            tests/application/test_authoritative_simulation_stabilization.py::test_legacy_replay_reader_accepts_v10_snapshot \
+            tests/application/test_season_match_service.py \
+            tests/domain/test_match_input_snapshot.py \
+            tests/domain/test_rally_rules.py \
+            tests/api/test_tour_save_deferred_origin_rows.py

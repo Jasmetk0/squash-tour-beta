@@ -16,8 +16,6 @@ from beta_engine.application.season_match_service import (
 from beta_engine.application.authoritative_slot_matches import (
     AuthoritativeSlotMatchExecutor,
 )
-from beta_engine.core import DeterministicRng
-from beta_engine.domain.matches import MatchEngine, MatchInputSnapshot
 from beta_engine.infrastructure.db.models import (
     AuthoritativeSimulationCommandModel,
     OwnedTournamentRankingSourceModel,
@@ -32,6 +30,7 @@ from beta_engine.infrastructure.db.owned_tournament_sources import (
 
 from test_authoritative_slot_matches import _driver_command, _driver_fixture
 from test_season_match_service import make_match_service
+from tests.support.legacy_match_snapshot import store_legacy_generation_result
 
 
 pytestmark = pytest.mark.smoke
@@ -406,102 +405,25 @@ def test_legacy_replay_reader_accepts_v10_snapshot(tmp_path):
         for match in package.qualification_matches + package.main_draw_matches
         if match.status == "completed"
     )
-    old = completed.match_input_snapshot
-    assert old is not None
-    current = MatchInputSnapshot.create(
-        context=old.context,
-        effective_match_format=old.effective_match_format,
-        simulation_seed=old.simulation_seed,
-        match_engine_version="match_engine_v10",
-        effective_match_timing=old.effective_match_timing,
-        effective_match_stamina=old.effective_match_stamina,
-        rally_calibration_profile=old.rally_calibration_profile,
-        effective_match_gameplans=old.effective_match_gameplans,
-        effective_rally_rules=old.effective_rally_rules,
+    # MatchInputSnapshot.create now writes v11, so build a genuine v10 record
+    # (its own hash identity, no Health projection) instead of relabelling one.
+    legacy = store_legacy_generation_result(
+        service,
+        event_id=event_id,
+        match_id=completed.match_id,
+        schema_version="match_input_snapshot.v10",
     )
-    result = MatchEngine(rng=DeterministicRng(current.simulation_seed)).simulate(
-        current.context,
-        log_anchor_hash=current.snapshot_hash,
-        effective_match_timing=current.effective_match_timing,
-        effective_match_stamina=current.effective_match_stamina,
-        rally_calibration_profile=current.rally_calibration_profile,
-        effective_match_gameplans=current.effective_match_gameplans,
-        effective_rally_rules=current.effective_rally_rules,
-    )
-    result_payload = result.model_dump(mode="json")
-    result_fp = service._fingerprint(
-        {
-            "event_id": event_id,
-            "match_id": completed.match_id,
-            "match_input_snapshot_hash": current.snapshot_hash,
-            "result": result_payload,
-        }
-    )
-
-    registry = service._load_registry()
-    stored = next(
+    stored_package = service._load_registry().matches_by_event_id[event_id]
+    result_fp = next(
         match
-        for match in (
-            registry.matches_by_event_id[event_id].qualification_matches
-            + registry.matches_by_event_id[event_id].main_draw_matches
-        )
+        for match in stored_package.qualification_matches + stored_package.main_draw_matches
         if match.match_id == completed.match_id
-    )
-    prior = stored.simulated_result
-    assert prior is not None
-    scoreline = service._scoreline(result.winner_player_id, result.sets)
-    match_log_hash = (
-        result.stamina_log.match_log_hash
-        if result.stamina_log is not None
-        else result.timeline_log.match_log_hash
-        if result.timeline_log is not None
-        else result.rally_log.match_log_hash
-        if result.rally_log is not None
-        else None
-    )
-    rally_elapsed_seconds = (
-        result.rally_log.rally_elapsed_seconds if result.rally_log is not None else None
-    )
-    match_elapsed_seconds = (
-        result.timeline_log.total_elapsed_seconds
-        if result.timeline_log is not None
-        else rally_elapsed_seconds
-    )
-
-    stored.match_input_snapshot = current
-    stored.winner_player_id = result.winner_player_id
-    stored.loser_player_id = result.loser_player_id
-    stored.scoreline = scoreline
-    stored.simulated_result = prior.model_copy(
-        update={
-            "winner_player_id": result.winner_player_id,
-            "loser_player_id": result.loser_player_id,
-            "scoreline": scoreline,
-            "games": [item.model_dump(mode="json") for item in result.sets],
-            "points_summary": {
-                "sets_won": result.sets_won,
-                "best_of": result.best_of,
-                "games_to": result.games_to,
-                "win_by": result.win_by,
-            },
-            "retired": result.retired_player_id is not None,
-            "walkover": False,
-            "simulation_fingerprint": result_fp,
-            "seed": current.simulation_seed,
-            "rally_log": result.rally_log,
-            "timeline_log": result.timeline_log,
-            "stamina_log": result.stamina_log,
-            "match_log_hash": match_log_hash,
-            "rally_elapsed_seconds": rally_elapsed_seconds,
-            "match_elapsed_seconds": match_elapsed_seconds,
-        }
-    )
-    stored.result_fingerprint = result_fp
-    stored.simulation_seed = current.simulation_seed
-    service._save_registry(registry)
+    ).result_fingerprint
 
     replay = service.get_match_replay(event_id=event_id, match_id=completed.match_id)
     assert replay.verified is True
     assert replay.match_input_snapshot.schema_version == "match_input_snapshot.v10"
+    assert replay.match_input_snapshot.snapshot_hash == legacy.snapshot_hash
+    assert replay.match_input_snapshot.effective_match_health is None
     assert replay.final_result.simulation_fingerprint == result_fp
     assert replay.rng_rerun is False

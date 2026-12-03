@@ -77,3 +77,59 @@ position B: (0.225477,0.224526,96652), (0.229624,0.229587,96652), (0.244890,0.24
 11/11 cílených lokálních pytest případů prošlo (0.08 s; izolovaný source tree, marker pr_critical registrován parametrem -o). Pokryto 9163 validních pozic na W1/W7/W52/W61/W80, legacy a extended clock, 45 invalidních kombinací včetně shody textu výjimek, test zakazuje konstrukci pozice na ordinal cestě. Žádný nový balíček ani změna licencí. Lokálně nespouštěny kompletní stávající testy, skutečný ranking, HTTP/SQLite, Save, restart nebo sezona, protože kompletní checkout není dostupný. Draft CI případné skipy nejsou důkazem.
 
 **Doporučení pro společné vyhodnocení:** malý, levný kandidát pro samostatné produkční PR, pouze po změření reálného native ranking stage a full simulation na stejném Saved snapshotu, s ověřením fingerprintů/byte shody a Save/restartu. Zisk v end-to-end závisí na podílu ordinal výpočtu; žádný odhad sezonního zrychlení z mikrobenchmarku. Pokud je podíl zanedbatelný, vyhodnotit jako dílčí úspěch bez zásadního dopadu. Draft ponechat otevřený bez auto-merge.
+
+
+## Kolo 2 — skutečný doménový Official Ranking, 3. 12. 2026
+
+**Pozitivní omezený experiment; DO NOT MERGE.** Měří celý skutečný `calculate_calendar_official_ranking`, nikoli native Tour service, SQLite, skutečnou sezonu či MatchEngine. Existující harness `profile_native_official_ranking.py stage` vyžaduje úplný checkout a Saved fixture, které zde stále nejsou (DNS GitHub raw nedostupné). Místo opakování mikrobenchmarku vznikl reprodukovatelný benchmark doménové cesty s deterministickou syntetickou historií.
+
+### Metoda
+
+- A: společný baseline `be945627247998984b065050d9f473dd9bd172cd`, clock blob `ec92f8b3fbe46ac409b51609d25d37febe3e4de6`. B: `9c07d6cdc408c8d88d0310493301c6a91892b674`, clock blob `63107bd03bb2cad838fa84f213cbd2a5d7f237f5`. Harness zamění pouze metodu ordinal načtenou z příslušného zdrojového souboru; všechny ostatní vstupy i implementace identické.
+- Lokálně byte-identický plný produkční modul calendar_official.py `8032358559af4c5e51934923a328cbf64bdf499a`, replay_scope.py `9f90147694f58d2d4937df5d8ed4d508cee26f64`, run_calendar a season_labels ověřené v kole 1. Z official.py (blob `6ef1f26eedc18e5ca7583c26527687f3b9d94b89`) převzaty pouze dvě skutečně importované definice FrozenInput a OfficialRankingPolicy, nikoli celý soubor; na úplném checkoutu script importuje celý modul normálně. Lokální běh tedy není plná integrace ani úplná reprodukce všech importů produkce.
+- Linux x86_64, CPython 3.13.5, Pydantic 2.13.5, stejný stroj pro obě varianty. 7 čerstvých procesů A a B v alternujícím pořadí AB/BA; seed 1982, FAX W61/O37, 1040 hráčů, 121 syntetických edic po 64 hráčích, 7744 výsledků, 16 disciplinárních nul; mixed validity, Unranked, Abandoned, retired. Cílový ordinal 121 (S2W61 při 1-based označení sezon a týdnů); předchozí snapshot z ordinal 120. Výsledných 1029 ranking rows, 3424 započtených výsledků. Fixture a předchozí snapshot identické a vytvořené mimo měřený úsek. Měří se celý výpočet včetně opětovné validace předchozího snapshotu, Best N, input fingerprintu a vytvoření/validace nového snapshotu. Výstupní serializace, hash a ověřené načtení jsou kontrola mimo časování. RSS high-water celého procesu do konce výpočtu (včetně přípravy).
+- Lokální příkazy: `python scripts/benchmark_ranking_ordinal_experiment02.py --source baseline_full.py` a bez parametru B, stejný postup s `--profile`. Na úplném checkoutu (Linux):
+```sh
+BASE=be945627247998984b065050d9f473dd9bd172cd
+for i in 1 2 3 4 5 6 7; do
+  if [ $((i % 2)) -eq 1 ]; then
+    python scripts/benchmark_ranking_ordinal_experiment02.py --ref "$BASE"
+    python scripts/benchmark_ranking_ordinal_experiment02.py
+  else
+    python scripts/benchmark_ranking_ordinal_experiment02.py
+    python scripts/benchmark_ranking_ordinal_experiment02.py --ref "$BASE"
+  fi
+done
+python scripts/benchmark_ranking_ordinal_experiment02.py --ref "$BASE" --profile
+python scripts/benchmark_ranking_ordinal_experiment02.py --profile
+```
+
+### Naměřeno
+
+| Metrika (medián 7×) | A | B | Změna |
+|---|---:|---:|---:|
+| Celý ranking wall | 237.626 ms | 164.317 ms | −30.85 %, 1.45× |
+| Celý ranking CPU | 235.934 ms | 164.319 ms | −30.35 % |
+| Peak RSS | 140412 KiB | 140440 KiB | +28 KiB, šum |
+| ordinal volání (samostatný profil) | 76205 | 76205 | stejné |
+| season_to_calendar volání v profilu | 76205 | 0 | −76205 |
+
+Samostatný cProfile s process_time: ordinal cumulative CPU A 0.349672 s z root 0.833582 s (~42.0 %); B 0.085876 s z root 0.452068 s (~19.0 %). Instrumentace má významný overhead (zejména při mnoha krátkých voláních) a reentrantní Pydantic validace; jde o orientační podíl profilované CPU, nikoli neinstrumentovaný podíl ani predikci end-to-end. Profily nejsou součástí výše uvedených mediánů.
+
+Surové řádky (wall s, CPU s, peak RSS KiB):
+```text
+A: (0.245415,0.245352,140412), (0.269116,0.268571,140404), (0.183575,0.183577,140404), (0.208952,0.208959,140528), (0.240371,0.239427,140416), (0.237626,0.235934,140396), (0.187892,0.187897,140460)
+B: (0.151466,0.151470,140528), (0.142882,0.142860,140408), (0.172659,0.170781,140396), (0.164317,0.164319,140524), (0.173556,0.173337,140392), (0.170931,0.170717,140452), (0.137006,0.136465,140440)
+```
+
+Ve všech 14 časovaných procesech shodný kompletní snapshot JSON (SHA-256 `b7704958d1208d53c8b2bcdaec745ecc1e8eb3c4c3956cb9a39c405efa5d0b14`), shodné input `c1a73278b3d4c440ddcf2b57c3d7b8b3b01d038ac9a0749ec272f4f98a999e51`, previous `c2e7a3fed45c71bbe6904e1ddc6fc1f463b7a7f37265c29fed09f1626f6041b4` a output `bf5d3e330c4e9b59b2b2c6b1bcfd0e7b1ec161ae2f8d88fe1a9b21841321a3a8` fingerprinty. 14/14 skutečných domain loader round-trip kontrol prošlo (plus oba profilované běhy), nikoli fyzický restart Saved Runu.
+
+### Následující krok
+
+Má-li technické vedení plný checkout a společný Saved snapshot konce týdne s Ranked Editions a 1000+ hráči, v obou oddělených worktrees A/B spustit:
+```sh
+python scripts/profile_native_official_ranking.py stage --input /absolute/path/to/immutable-week.db --root /absolute/path/to/unique-stage-output --repeat 3
+```
+Použít identické vstupní SHA-256, nepoužívat --same-scope, porovnat stage.json (ranking.best_n, celková CPU, peak RSS, preview fingerprint/body a successor checkpoint fingerprint). Samostatné stage timing není end-to-end. Pro skutečný Save/restart navazuje `measure --input ... --root ...` v každé worktree a `report ROOT_A ROOT_B`. Tyto příkazy **nebyly spuštěny**. Nečekat opakovaně na tentýž blokátor: další lokální krátká hypotéza může zkoumat kartézský průchod hráči × disciplinární nuly ve stejném ranking modulu, s vlastním scale A/B a validací odmítnutí budoucí nuly; nepovažovat jej za hotovou změnu ani za bottleneck celé sezony bez důkazu.
+
+Produkční zdroj v kole 2 beze změny. Výsledek dokládá, že úspora primitiva přechází do skutečného doménového výpočtu rankingu, ne že celá sezona zrychlí o 31 %. Draft zachován.

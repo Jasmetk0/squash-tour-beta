@@ -1738,3 +1738,41 @@ traceback; record exact result/award/match evidence. If gate passes,
 retain as small no-cache candidate, not an engine breakthrough; if
 fails, one focused fix only when attributable to fixture. Do not
 rerun synthetic timing or long native matrix. Draft DO NOT MERGE.
+
+
+## Round 23 — fix child collection environment; no sporting result yet
+
+Round 22 only checked in-progress CI. Fast CI 47117584675, backend
+144292725233, tested HEAD 247502180d23f59dcf611c92447c61f0924392e2: failure.
+https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47117584675/job/144292725233
+1 failed, 6504 deselected, 1 warning in 35.06s; outer Edition gate
+stopped first (4.92s), child pytest exit 5, no collected/selected
+test executed. No EXPERIMENT03_EDITION_REAL record.
+Confirmed baseline tests/conftest.py lines 48–114: inherited
+GITHUB_EVENT_NAME=pull_request and GITHUB_EVENT_PATH make the child
+select tracked changed test paths between base and HEAD. The detached
+baseline has no tracked test diff and its disposable inner test is
+untracked. The fallback applies only to markexpr == pr_critical, not
+this explicit local invocation. This is a collection failure, NOT
+a failed MatchEngine/award comparison.
+
+Repair only the experiment wrapper: clear these two event variables
+in the child environment, making the explicitly selected disposable
+baseline test a local pytest invocation as conftest intends. Outer
+PR CI selection, baseline checkout, test assertions, candidate and
+production files unchanged. Use direct subprocess capture and
+pytest.fail with returncode and full bounded stdout to fix the
+previous truncated assertion diagnostic (reported only "e").
+No dependency/validation bypass; child must return success and emit
+exactly one EXPERIMENT03_EDITION_REAL record. Same timeout, inputs and
+baseline. No numeric result claimed.
+
+Reproduce:
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/domain/test_experiment_03_edition_real_gate.py --maxfail=1
+```
+Next "pokračuj": inspect repaired CI; if actual gate succeeds, record
+all evidence and close as small no-cache candidate. If it fails, do
+not chase repeated fixture fixes without new correctness evidence;
+diagnose the full captured traceback and either close or hand off
+with explicit remaining blocker. Draft DO NOT MERGE.

@@ -3,8 +3,9 @@ import ast
 import os
 from pathlib import Path
 import sys
+import subprocess
 import pytest
-from tests.api.test_experiment_03_health_stream_native_ab import BASE, git, run
+from tests.api.test_experiment_03_health_stream_native_ab import BASE, git
 
 pytestmark = pytest.mark.pr_critical
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,11 +29,19 @@ def test_experiment03_edition_real_gate(tmp_path, capsys):
         env = {**os.environ,
                "PYTHONPATH": f"{checkout / 'src'}{os.pathsep}{checkout}",
                "PYTHONHASHSEED": "0"}
-        try:
-            output = run(checkout, [sys.executable, "-B", "-m", "pytest", "-q",
-                         "-s", str(target), "--maxfail=1"], env=env, timeout=180)
-        except AssertionError as exc:
-            pytest.fail(str(exc.args[0][-1]), pytrace=False)
+        # The child is an explicitly selected local test in the baseline
+        # worktree, NOT the outer PR's changed-test collection. Otherwise
+        # conftest excludes its disposable untracked test path.
+        env.pop("GITHUB_EVENT_NAME", None)
+        env.pop("GITHUB_EVENT_PATH", None)
+        proc = subprocess.run(
+            [sys.executable, "-B", "-m", "pytest", "-q", "-s", str(target), "--maxfail=1"],
+            cwd=checkout, env=env, text=True, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, timeout=180,
+        )
+        if proc.returncode:
+            pytest.fail(f"child pytest exit {proc.returncode}:\n{proc.stdout[-18000:]}", pytrace=False)
+        output = proc.stdout
         lines = [line for line in output.splitlines() if line.startswith("EXPERIMENT03_EDITION_REAL ")]
         assert len(lines) == 1, output[-8000:]
         assert git(checkout, "rev-parse", "HEAD") == BASE

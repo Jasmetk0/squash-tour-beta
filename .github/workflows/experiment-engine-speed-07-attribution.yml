@@ -36,14 +36,14 @@ jobs:
           python tools/check_fast_ci_python_lock.py
           python scripts/experiments/engine_speed_07_step_attribution.py --self-test
           python scripts/experiments/engine_speed_07_context_attribution.py --self-test
-      - name: H4 global slot phase attribution — real 32-player fixture
+      - name: H5 Signed lifecycle transition attribution — real 32-player fixture
         env:
           GITHUB_EVENT_NAME: experiment_07_native_attribution
         run: |
           set -euo pipefail
-          python scripts/experiments/engine_speed_07_slot_attribution.py --self-test
-          python scripts/profile_native_full_simulation_step.py --clock global --population 32 --root "$RUNNER_TEMP/exp07-h4-input" --prepare
-          python - "$RUNNER_TEMP/exp07-h4-input/start.db" <<'PY'
+          python scripts/experiments/engine_speed_07_transition_attribution.py --self-test
+          python scripts/profile_native_full_simulation_step.py --clock global --population 32 --root "$RUNNER_TEMP/exp07-h5-input" --prepare
+          python - "$RUNNER_TEMP/exp07-h5-input/start.db" <<'PY'
           import sqlite3
           import sys
           from contextlib import closing
@@ -56,17 +56,17 @@ jobs:
           wal = Path(str(path) + "-wal")
           assert not wal.exists() or wal.stat().st_size == 0
           PY
-          python scripts/experiments/engine_speed_07_slot_attribution.py --clock global --input "$RUNNER_TEMP/exp07-h4-input" --root "$RUNNER_TEMP/exp07-h4-profile"
+          python scripts/experiments/engine_speed_07_transition_attribution.py --clock global --input "$RUNNER_TEMP/exp07-h5-input" --root "$RUNNER_TEMP/exp07-h5-profile"
           git diff --exit-code HEAD -- src
-      - name: Preserve slot reports only
+      - name: Preserve transition reports only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: experiment-07-h4-slots
+          name: experiment-07-h5-transition
           path: |
-            ${{ runner.temp }}/exp07-h4-profile/report.json
-            ${{ runner.temp }}/exp07-h4-profile/receipt-attribution.json
-            ${{ runner.temp }}/exp07-h4-profile/slot-attribution.json
-            ${{ runner.temp }}/exp07-h4-input/input.json
+            ${{ runner.temp }}/exp07-h5-profile/report.json
+            ${{ runner.temp }}/exp07-h5-profile/receipt-attribution.json
+            ${{ runner.temp }}/exp07-h5-profile/transition-attribution.json
+            ${{ runner.temp }}/exp07-h5-input/input.json
           retention-days: 7
           if-no-files-found: warn

@@ -36,7 +36,7 @@ jobs:
           python tools/check_fast_ci_python_lock.py
           python scripts/experiments/engine_speed_07_step_attribution.py --self-test
           python scripts/experiments/engine_speed_07_context_attribution.py --self-test
-      - name: Real 8-player fixture and instrumented native worker
+      - name: Real 8-player fixture and paired H2b A/B
         env:
           GITHUB_EVENT_NAME: experiment_07_native_attribution
         run: |
@@ -56,7 +56,13 @@ jobs:
           wal = Path(str(path) + "-wal")
           assert not wal.exists() or wal.stat().st_size == 0
           PY
-          python scripts/experiments/engine_speed_07_context_attribution.py --clock global --input "$RUNNER_TEMP/exp07-input" --root "$RUNNER_TEMP/exp07-profile"
+          mkdir -p "$RUNNER_TEMP/exp07-ab"
+          python scripts/experiments/engine_speed_07_checkpoint_ab.py audit --clock global --input "$RUNNER_TEMP/exp07-input" --root "$RUNNER_TEMP/exp07-ab/audit"
+          for case in A1 B1 B2 A2; do
+            python scripts/experiments/engine_speed_07_checkpoint_ab.py "${case:0:1}" --clock global --input "$RUNNER_TEMP/exp07-input" --root "$RUNNER_TEMP/exp07-ab/$case"
+            python scripts/experiments/engine_speed_07_checkpoint_ab.py reopen "$RUNNER_TEMP/exp07-ab/$case"
+          done
+          python scripts/experiments/engine_speed_07_checkpoint_ab.py compare "$RUNNER_TEMP/exp07-ab"
           git diff --exit-code HEAD -- src
       - name: Preserve reports only
         if: always()
@@ -64,9 +70,10 @@ jobs:
         with:
           name: experiment-07-attribution
           path: |
-            ${{ runner.temp }}/exp07-profile/report.json
-            ${{ runner.temp }}/exp07-profile/receipt-attribution.json
-            ${{ runner.temp }}/exp07-profile/context-attribution.json
+            ${{ runner.temp }}/exp07-ab/**/report.json
+            ${{ runner.temp }}/exp07-ab/**/receipt-attribution.json
+            ${{ runner.temp }}/exp07-ab/**/cold-inspection.json
+            ${{ runner.temp }}/exp07-ab/h2b-comparison.json
             ${{ runner.temp }}/exp07-input/input.json
           retention-days: 7
           if-no-files-found: warn

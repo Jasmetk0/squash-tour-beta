@@ -17,16 +17,70 @@ from unittest.mock import patch
 ROUTES = ("inspect", "preview", "execute", "save")
 
 
+def attribute_hot_leaves(samples, start_ns, end_ns):
+    """Exclusive sampled leaf CPU grouped by the first three engine callers.
+
+    Use the original sampler's interval accounting. Do not double charge an
+    interval to several callers; a path is a single bucket. Missing engine
+    frames stay explicitly unattributed to an engine owner.
+    """
+    totals = Counter()
+    previous = start_ns
+    for stamp, stack in samples:
+        if stamp <= previous or stamp > end_ns:
+            continue
+        elapsed = stamp - previous
+        previous = stamp
+        if not stack:
+            continue
+        file, line, name = stack[0]
+        if (Path(file).name, name) not in {
+            ("encoder.py", "iterencode"), ("decoder.py", "raw_decode"),
+            ("copy.py", "deepcopy"), ("copy.py", "_deepcopy_dict"),
+        }:
+            continue
+        owners = [
+            f"{f.rsplit('/beta_engine/', 1)[-1]}:{n}:{fn}"
+            for f, n, fn in stack[1:] if "/beta_engine/" in f
+        ][:3]
+        key = (f"{Path(file).name}:{name}", " <- ".join(owners) or "<no engine frame>")
+        totals[key] += elapsed
+    return [{"leaf": leaf, "owners": owners, "cpu_ns": ns}
+            for (leaf, owners), ns in totals.most_common()]
+
+
+def check_attribution():
+    encoder = ("/usr/lib/python3.11/json/encoder.py", 205, "iterencode")
+    owner = ("/repo/src/beta_engine/domain/run_packages.py", 17, "canonical_hash")
+    caller = ("/repo/src/beta_engine/domain/example.py", 9, "compute")
+    other = ("/usr/lib/python3.11/copy.py", 128, "deepcopy")
+    # Include a stale sample, an empty stack, an out-of-window sample,
+    # and a leaf with no engine frame. Last unsampled interval stays out.
+    rows = attribute_hot_leaves([
+        (12, [encoder, owner, caller]), (12, [other]),
+        (17, []), (20, [other]), (25, [encoder, owner, caller]),
+        (31, [encoder]),
+    ], 10, 30)
+    assert rows == [
+        {"leaf": "encoder.py:iterencode",
+         "owners": "domain/run_packages.py:17:canonical_hash <- domain/example.py:9:compute",
+         "cpu_ns": 7},
+        {"leaf": "copy.py:deepcopy", "owners": "<no engine frame>", "cpu_ns": 3},
+    ], rows
+
+
 def summarize(records):
     output = {}
     for route in ROUTES:
         items = [profile for name, profile in records if name == route]
-        categories, functions, replay = Counter(), Counter(), Counter()
+        categories, functions, replay, hot = Counter(), Counter(), Counter(), Counter()
         for profile in items:
             categories.update(profile["exclusive_cpu_s"])
             for row in profile["top_exclusive_functions"]:
                 key = (row["file"], row["line"], row["function"])
                 functions[key] += row["cpu_s"]
+            for row in profile.get("hot_leaf_owners", ()):
+                hot[(row["leaf"], row["owners"])] += row["cpu_ns"]
             for key, row in profile["replay_entry_cpu_s"].items():
                 replay[key] += row["inclusive_cpu_s"]
         total = sum(p["exclusive_total_cpu_s"] for p in items)
@@ -38,6 +92,12 @@ def summarize(records):
             "inclusive_replay_s": dict(replay),
             # Existing sampler emits only top 12 functions per request.
             # Sum of reported functions is a lower bound, not a full profile.
+            "hot_leaf_owner_totals_s": {leaf: sum(ns for (k, _), ns in hot.items() if k == leaf) / 1e9
+                                         for leaf in sorted({k for k, _ in hot})},
+            "hot_leaf_owners": [
+                {"leaf": leaf, "owners": owners, "cpu_s": ns / 1e9}
+                for (leaf, owners), ns in hot.most_common(24)
+            ],
             "top_functions_lower_bound": [
                 {"file": f, "line": line, "function": name, "cpu_s": seconds}
                 for (f, line, name), seconds in functions.most_common(15)
@@ -51,7 +111,14 @@ def main():
     root = Path(__file__).resolve().parents[1]
     sys.path[:0] = [str(root / "src"), str(root)]
     import pytest
-    from scripts.profile_native_week_ab import profile_endpoints
+    from scripts import profile_native_week_ab as sampler
+    check_attribution()
+    original_summary = sampler.summarize_cpu_samples
+
+    def summary_with_owners(samples, start_ns, end_ns):
+        report = original_summary(samples, start_ns, end_ns)
+        report['hot_leaf_owners'] = attribute_hot_leaves(samples, start_ns, end_ns)
+        return report
     from tests.api.test_saved_revision_history_api import ApiServer
 
     # Assert production src is bit-for-bit baseline; do not profile FIFO variant.
@@ -96,10 +163,11 @@ def main():
 
     def profiled_enter(server):
         if phase == "call":
-            batches.append(profile_endpoints(server.app))
+            batches.append(sampler.profile_endpoints(server.app))
         return original(server)
 
-    with patch.object(ApiServer, "__enter__", profiled_enter):
+    with patch.object(ApiServer, "__enter__", profiled_enter), patch.object(
+            sampler, "summarize_cpu_samples", summary_with_owners):
         status = pytest.main([
             "-q", "-s", "--maxfail=1",
             str(root / "tests/api/test_calendar_global_slots.py") +
@@ -117,6 +185,8 @@ def main():
         raise SystemExit(int(status))
     assert len(batches) == 2, len(batches)
     assert all(r["requests"] > 0 and r["samples"] > 0 for r in report["routes"].values())
+    assert sum(r["hot_leaf_owner_totals_s"].get("encoder.py:iterencode", 0)
+               for r in report["routes"].values()) > 0
 
 
 if __name__ == "__main__":

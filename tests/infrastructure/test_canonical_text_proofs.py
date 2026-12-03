@@ -459,3 +459,36 @@ def test_composite_proven_hash_equals_canonical_hash_of_the_plain_structure():
         "missing": None}, "run": decoded["run"], "list": [2, {"b": 1, "a": "é"}]}
     assert canonical_text.composite_proven_hash(composite) == canonical_hash(plain)
     assert canonical_text.composite_proven_hash(plain) == canonical_hash(plain)
+
+
+def test_lazy_offset_views_return_exact_spans_after_forward_backward_and_changed_history():
+    import hashlib
+
+    previous = None
+    data = {"a": "", "history": {"events": [
+        {"id": i, "body": "x" * 17000, "n": [i, i + 1]} for i in range(6)
+    ], "metadata": {"schema": 1}}, "z": 42}
+    paths = (("history",), ("history", "events"), ("history", "events", 2),
+             ("history", "events", 2, "body"), ("history", "events", 5, "n"))
+    for i, size in enumerate((0, 7, 100, 0, 14, 0, 99, 0)):
+        data["a"] = "q" * size
+        if i in (4, 6):
+            data["history"]["events"][2]["body"] = "y" * (17000 + i)
+        text = canonical_json(data)
+        proof = verify_canonical_text(text, previous[0] if previous else None)
+        assert proof is not None
+        decoded = canonical_text.decode_sharing(proof, previous)
+        assert decoded == json.loads(text)
+        for path in paths:
+            expected = data
+            for key in path:
+                expected = expected[key]
+            expected = canonical_json(expected)
+            assert span(proof, path) == expected
+            assert canonical_text.span_canonical_hash(proof, path) == hashlib.sha256(
+                expected.encode()).hexdigest()
+        assert "events" in proof.layout.keys["history"].keys
+        for invalid in (text + " ", text.replace('"z":42', '"z":042'),
+                        text.replace('"z":42', '"z":42,"z":42')):
+            assert verify_canonical_text(invalid, proof) is None
+        previous = (proof, decoded)

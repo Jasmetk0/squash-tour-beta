@@ -130,12 +130,68 @@ def _value(text, pos, ref_text, ref, depth):
     return _leaf(text, pos), None
 
 
+class _ShiftedKeys:
+    """Read-only offset view; flatten previous views, never retain a proof/text."""
+    __slots__ = ("source", "shift")
+
+    def __init__(self, source, shift):
+        if type(source) is _ShiftedKeys:
+            shift += source.shift
+            source = source.source
+        self.source, self.shift = source, shift
+
+    def __len__(self):
+        return len(self.source)
+
+    def __iter__(self):
+        return iter(self.source)
+
+    def __contains__(self, key):
+        return key in self.source
+
+    def __getitem__(self, key):
+        return _shift_layout(self.source[key], self.shift)
+
+    def get(self, key, default=None):
+        child = self.source.get(key)
+        return default if child is None else _shift_layout(child, self.shift)
+
+    def items(self):
+        return ((key, _shift_layout(child, self.shift)) for key, child in self.source.items())
+
+
+class _ShiftedItems:
+    """Read-only sequence of children with lazily adjusted absolute offsets."""
+    __slots__ = ("source", "shift")
+
+    def __init__(self, source, shift):
+        if type(source) is _ShiftedItems:
+            shift += source.shift
+            source = source.source
+        self.source, self.shift = source, shift
+
+    def __len__(self):
+        return len(self.source)
+
+    def __getitem__(self, index):
+        if isinstance(index, slice):
+            return [_shift_layout(child, self.shift) for child in self.source[index]]
+        return _shift_layout(self.source[index], self.shift)
+
+
+def _shift_layout(ref, shift):
+    # Even a net zero shift must clear old same markers if it was reached
+    # through a relocated container. The enclosing comparison marks its own
+    # root; these descendants are never themselves proven against a new text.
+    keys = None if ref.keys is None else _ShiftedKeys(ref.keys, shift)
+    items = None if ref.items is None else _ShiftedItems(ref.items, shift)
+    return Layout(ref.start + shift, ref.end + shift, keys, items)
+
+
 def _relocated(ref, shift):
     if shift == 0:
         return ref
-    keys = None if ref.keys is None else {k: _relocated(v, shift) for k, v in ref.keys.items()}
-    items = None if ref.items is None else [_relocated(v, shift) for v in ref.items]
-    return Layout(ref.start + shift, ref.end + shift, keys, items)
+    return _shift_layout(ref, shift)
 
 
 def _container_layout(text, start, end, depth):

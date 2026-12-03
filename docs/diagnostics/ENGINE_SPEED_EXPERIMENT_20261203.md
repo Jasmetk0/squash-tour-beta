@@ -133,3 +133,68 @@ python scripts/profile_native_official_ranking.py stage --input /absolute/path/t
 Použít identické vstupní SHA-256, nepoužívat --same-scope, porovnat stage.json (ranking.best_n, celková CPU, peak RSS, preview fingerprint/body a successor checkpoint fingerprint). Samostatné stage timing není end-to-end. Pro skutečný Save/restart navazuje `measure --input ... --root ...` v každé worktree a `report ROOT_A ROOT_B`. Tyto příkazy **nebyly spuštěny**. Nečekat opakovaně na tentýž blokátor: další lokální krátká hypotéza může zkoumat kartézský průchod hráči × disciplinární nuly ve stejném ranking modulu, s vlastním scale A/B a validací odmítnutí budoucí nuly; nepovažovat jej za hotovou změnu ani za bottleneck celé sezony bez důkazu.
 
 Produkční zdroj v kole 2 beze změny. Výsledek dokládá, že úspora primitiva přechází do skutečného doménového výpočtu rankingu, ne že celá sezona zrychlí o 31 %. Draft zachován.
+
+
+## Kolo 3 — index disciplinárních nul (3. 12. 2026)
+
+**Pozitivní zátěžový experiment, smíšený výsledek při nízké zátěži. DO NOT MERGE.** Původní skutečná doménová cesta pro každého hráče znovu validuje datum každé již ověřené disciplinární nuly. Pro P hráčů a Z nul má samotný průchod P×Z kontrol. Nová varianta ověřuje každou nulu jednou, rozděluje aktivní nuly podle player_id a kanonicky řadí jen jednotlivé skupiny: O(P+Z+sum(k log k)) včetně vyhledávání a řazení, mimo ostatní výpočet rankingu. Zachována validace duplicity, rozsahu, scope, expirace, budoucnosti i u neklasifikovaných hráčů, pořadí zero_id, Best N a kanonické fingerprinty. Žádné nové pravidlo či persistentní cache.
+
+### Metoda
+
+A = HEAD před kolem 3 `60b8e817b50678f1b16657e6c1659c8a8a09f944`, ranking blob `8032358559af4c5e51934923a328cbf64bdf499a`. B = commit s tímto reportem, ranking blob `54d4948dba5334006945a8e3e509e45a1c965f95`. Obě varianty mají stejný optimalizovaný clock blob `63107bd03bb2cad838fa84f213cbd2a5d7f237f5` (izoluje dodatečný efekt kola 3, nikoli kumulativní efekt). Lokální zdrojový strom z kola 2, stejné omezení importu official.py (pouze přesné použité definice); nejde o úplný checkout nebo API.
+
+Harness načte skutečnou funkci z přesného blobu přes AST do stejných globals/DTO/helperů, předchozí snapshot připravuje aktuální doménová cesta mimo měření. Fixture z kola 2 (seed 1982, 1040 hráčů, 7744 výsledků, FAX W61); mění jen aktuální syntetické nuly 0/16/128/512 s mixem expirovaných a aktivních, předchozí snapshot fixní. 5 čerstvých procesů každé varianty na každou velikost, alternování AB/BA, celkem 40 časovaných běhů. Stejný Linux x86_64 stroj, CPython 3.13.5, Pydantic 2.13.5. V čase je veškeré nové indexování i celý ranking, nikoli společná příprava fixture, výstupní serializace a loader kontrola. RSS high-water včetně přípravy. Profilovací měření samostatně. Reálná frekvence disciplinárních nul v dlouhém Runu neznámá; 128/512 jsou záměrný syntetický stress, ne běžná sezona.
+
+```sh
+BASE=60b8e817b50678f1b16657e6c1659c8a8a09f944
+for z in 0 16 128 512; do
+  for i in 1 2 3 4 5; do
+    if [ $((i % 2)) -eq 1 ]; then
+      python scripts/benchmark_ranking_zeros_experiment02.py --zeros "$z" --ref "$BASE"
+      python scripts/benchmark_ranking_zeros_experiment02.py --zeros "$z"
+    else
+      python scripts/benchmark_ranking_zeros_experiment02.py --zeros "$z"
+      python scripts/benchmark_ranking_zeros_experiment02.py --zeros "$z" --ref "$BASE"
+    fi
+  done
+done
+python scripts/benchmark_ranking_zeros_experiment02.py --zeros 512 --ref "$BASE" --profile
+python scripts/benchmark_ranking_zeros_experiment02.py --zeros 512 --profile
+PYTHONPATH=src python -m pytest -q tests/domain/test_calendar_ranking_zeros_experiment02.py tests/domain/calendar/test_ordinal_experiment02.py
+```
+
+Lokálně místo --ref použit --source ranking_baseline_full.py (ověřený blob A); pytest v izolovaném stromu s `-o markers=pr_critical`.
+
+### Výsledky
+
+| Nul | Wall A ms | Wall B ms | Wall změna | CPU A/B ms | RSS A/B KiB |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 143.169 | 140.552 | −1.83 % | 143.176 / 140.560 | 140464 / 140464 |
+| 16 | 133.734 | 148.267 | +10.87 % | 133.742 / 147.883 | 140472 / 140512 |
+| 128 | 182.010 | 125.190 | −31.22 % | 182.017 / 125.191 | 140916 / 140932 |
+| 512 | 240.296 | 138.236 | −42.47 % | 239.733 / 138.098 | 142400 / 142392 |
+
+Při 16 nulách medián horší, překrývající se jednotlivé časy; bez prokázaného přínosu pro malou zátěž, ani nelze prohlásit regresi za vyvrácenou. Jedna dřívější pilotní dvojice při 16 nulách byla A 171.709 ms/B 164.081 ms, nezahrnuta do předem zvolených pěti opakování. Vysoký stress pozitivní. RSS prakticky beze změny. Profily 512: ordinal 592413 → 60445 volání, přesně o (1040−1)×512 = 531968 méně; celkové profilované CPU 1.554102 → 0.454049 s, neporovnávat s neinstrumentovaným časem.
+
+Surové řádky wall s, CPU s, peak RSS KiB:
+```text
+0 A: (0.168627,0.168634,140464),(0.161410,0.161412,140464),(0.135976,0.135978,140460),(0.122228,0.122215,140472),(0.143169,0.143176,140468)
+0 B: (0.146996,0.146969,140464),(0.142094,0.141845,140464),(0.116835,0.116825,140424),(0.140552,0.140560,140352),(0.133179,0.132910,140468)
+16 A: (0.157201,0.157208,140540),(0.127023,0.127030,140464),(0.166768,0.166762,140460),(0.124170,0.124177,140528),(0.133734,0.133742,140472)
+16 B: (0.148267,0.147883,140660),(0.141954,0.141471,140508),(0.137343,0.137316,140428),(0.148364,0.148370,140512),(0.168358,0.165459,140536)
+128 A: (0.202391,0.202375,140916),(0.148010,0.147992,140948),(0.184385,0.184298,140908),(0.182010,0.182017,140916),(0.168248,0.168237,140916)
+128 B: (0.158637,0.158635,140976),(0.120571,0.120573,140932),(0.125190,0.125191,140932),(0.123107,0.123115,140924),(0.135489,0.135342,140804)
+512 A: (0.246374,0.246380,142416),(0.240296,0.239733,142392),(0.231782,0.231736,142400),(0.261573,0.261430,142344),(0.230910,0.230412,142464)
+512 B: (0.137341,0.137334,142392),(0.158320,0.158226,142468),(0.138236,0.138098,142224),(0.157369,0.157227,142388),(0.134814,0.134472,142396)
+```
+Shoda kompletního JSON SHA-256, input/previous/output fingerprintů v rámci každé skupiny A/B 10/10 (40/40 celkem), skutečný loader round-trip 40/40. V každé skupině 1029 řádků, 3424 counted results, 0/12/95/380 aktivních klasifikovaných nul. SHA-256 kompletního snapshot JSON:
+- 0: `4f836b8b41f2367fd23f1622a15fa2f9ad03cb515b04de53170ed9da31aae549`
+- 16: `13adf264ea9401514c435ad2640611b709962cfbe6eb9a2b6f3e3c76309f65af`
+- 128: `e0aaa1201c5e52c6a0697a443e7312cfe7aaa130085483360373888034adb0b5`
+- 512: `788447cae729c0c3d2b492446e7bfdd002d8389a2e32684c2b830f5cba1ab95a`
+
+23/23 lokálních cílených pytest případů (12 nových + 11 z kola 1) prošlo v 0.10 s. Pokryty empty/no-zero, exact expiry, active at target, více nul blokuje Best N, kanonické pořadí při permutaci, future zero i pro retired/new, duplicate/foreign/unknown a neplatné hodiny. Stále bez native Tour/SQLite/Save/restart důkazu.
+
+### Další krok
+
+Nesčítat procenta kol 2 a 3 ani je nepřenášet na celou sezonu. Před produkčním návrhem potvrdit nulovou či nízkou zátěž delším párovým A/B na stejném stroji a zjistit reálné množství nul v dostupném Saved fixture; případný praktický přínos posoudit až podle toho. Jestliže je typická zátěž zanedbatelná, nepovažovat index za prioritní produkční optimalizaci. Další nezávislá hypotéza bez checkoutu: profil Pydantic validace předchozího snapshotu a opakovaných ordinalů při výsledkovém profilu; nevypínat validaci ani nevynechávat historii. Draft zůstává izolovaný.

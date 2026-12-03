@@ -244,16 +244,19 @@ def calculate_calendar_official_ranking(
         for z in verified_zeros
     ):
         raise ValueError("Disciplinary zero has foreign scope or unknown player")
-    active: dict[str, tuple[CalendarDisciplinaryZero, ...]] = {}
-    for player in players:
-        found = []
-        for zero in verified_zeros:
-            effective = _ordinal(run_calendar, zero.effective_week)
-            if effective > target:
-                raise ValueError("Future disciplinary zero cannot enter this snapshot")
-            if zero.player_id == player.player_id and target - effective < zero.duration_weeks:
-                found.append(zero)
-        active[player.player_id] = tuple(sorted(found, key=lambda z: z.zero_id))
+    # Verify each zero's clock even for retired or not-yet-classified players.
+    # Group once instead of rescanning all zeros for each player.
+    grouped: dict[str, list[CalendarDisciplinaryZero]] = {}
+    for zero in verified_zeros:
+        effective = _ordinal(run_calendar, zero.effective_week)
+        if effective > target:
+            raise ValueError("Future disciplinary zero cannot enter this snapshot")
+        if target - effective < zero.duration_weeks:
+            grouped.setdefault(zero.player_id, []).append(zero)
+    active = {
+        pid: tuple(sorted(found, key=lambda z: z.zero_id))
+        for pid, found in grouped.items()
+    }
 
     prior_ranks = {r.player_id: r.rank for r in previous.rows} if previous else {}
     by_player = {p: [] for p in ids}
@@ -271,7 +274,7 @@ def calculate_calendar_official_ranking(
         counted = tuple(sorted(
             by_player[player.player_id],
             key=lambda r: (-r.points, -_ordinal(run_calendar, r.completed_week), r.edition_id),
-        )[:max(0, policy.best_n - len(active[player.player_id]))])
+        )[:max(0, policy.best_n - len(active.get(player.player_id, ())))])
         profile = tuple(-r.points for r in counted) + (0,) * (policy.best_n - len(counted))
         age_profile = tuple(-_ordinal(run_calendar, r.completed_week) for r in counted)
         age_profile += (1,) * (policy.best_n - len(counted))
@@ -300,6 +303,6 @@ def calculate_calendar_official_ranking(
         }),
         rows=tuple(CalendarRankingRow(
             rank=i, player_id=pid, points=points,
-            counted_results=counted, disciplinary_zeros=active[pid],
+            counted_results=counted, disciplinary_zeros=active.get(pid, ()),
         ) for i, (_, pid, points, counted) in enumerate(candidates, start=1)),
     )

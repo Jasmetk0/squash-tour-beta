@@ -22,6 +22,9 @@ ROUNDS = {
     12: ("a24cd1ce72c1273d70d94939508b6d40fffeaff0", ["test_calendar_native_competition.py"]),
     14: ("bf46adf2047fe63f9bcc428f6859e7d7ec39fa36", ["test_calendar_global_slot_contracts.py"]),
     15: ("adc48671bde0e11f758d62c7863a7ad083193a73", ["test_calendar_global_slot_contracts.py"]),
+    18: ("344c5e9504543cc0891e4656f477d6df97d6300a", ["test_calendar_native_groups_contract.py", "test_native_group_slot_dependencies.py"]),
+    19: ("c9d64f9cbe8d60bff60f6b7859cc578e1a2d6292", ["test_calendar_official_ranking.py"]),
+    20: ("35c5f51001f47c9248fb893239591d490e511a75", ["test_calendar_global_slot_contracts.py"]),
 }
 
 

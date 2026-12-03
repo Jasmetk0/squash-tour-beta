@@ -572,7 +572,7 @@ class CalendarTourService:
         with self.repository._session_factory() as session:
             session.execute(text("BEGIN"))
             fingerprints = {}
-            save_values = {}
+            save_values = {"_experiment04e_inspect": True}
             loaded = self._context(session, run_id, branch_id, _fingerprints=fingerprints, _save_values=save_values)
             return self._project_inspection(session, run_id, branch_id, loaded, fingerprints, save_values)
 
@@ -599,6 +599,12 @@ class CalendarTourService:
                 result["save_projection_fingerprint"] = saved_inspection_value_fingerprint(
                     session, save_values["payload"], expected_head=result["saved_head_revision_id"],
                 )
+                # Shadow experiment: the original late result remains the
+                # answer. A mismatch disproves the proposed early reuse.
+                if "_experiment04e_shadow" in save_values:
+                    expected = (result["saved_head_revision_id"], result["save_projection_fingerprint"])
+                    if save_values["_experiment04e_shadow"] != expected:
+                        raise AssertionError("experiment04e early continuity differs from late value")
             return result
 
     def _execution_inspection(self, session, run_id, branch_id, result, loaded, fingerprints, save_values=None):

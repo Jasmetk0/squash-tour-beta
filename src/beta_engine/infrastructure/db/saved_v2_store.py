@@ -449,7 +449,17 @@ class KnownValueIndex:
                 return
         prefix = text[start:start + INDEX_PREFIX]
         tail = text[end - INDEX_TAIL:end]
-        sha = hashlib.sha256(text[start:end].encode("utf-8")).digest()
+        # Large authenticated values may be hundreds of MiB. Hash in bounded
+        # character blocks rather than allocating a complete slice AND its
+        # UTF-8 bytes simultaneously. Preserve exact SHA-256 and slice behavior.
+        block = 1024 * 1024
+        if end - start <= block or not (0 <= start <= end <= len(text)):
+            sha = hashlib.sha256(text[start:end].encode("utf-8")).digest()
+        else:
+            hasher = hashlib.sha256()
+            for position in range(start, end, block):
+                hasher.update(text[position:min(position + block, end)].encode("utf-8"))
+            sha = hasher.digest()
         with self._lock:
             self._entries[key] = (prefix, end - start, tail, sha)
             self._by_prefix.setdefault((run_id, prefix), {})[digest] = (end - start, tail, sha)

@@ -802,7 +802,7 @@ def test_multiweek_fork_rejects_missing_receipt_and_event_as_a_pair(missing_inde
     source = source.model_copy(update={"authoritative_transition_state": corrupt})
     with pytest.raises(
         WeekTransitionForkAuditUnsupportedError,
-        match="lack exactly paired Week Transition receipts",
+        match="lack exactly paired Week/Season Transition evidence",
     ):
         _bind_pair(source, target)
 

@@ -3206,6 +3206,13 @@ class SimulationPersistenceRepository:
             head_proof = PROOFS.lookup(head_model.payload_json)
             if head_proof is not None:
                 sporting_component_proofs['_saved_head_payload_proof'] = (lineage[0].payload, head_proof)
+        if lineage[0].payload:
+            # The complete physical signature this walk validated HEAD under
+            # (all metadata and SHA-256 of the exact stored bytes), bound to the
+            # identity of the payload decoded from them. Readers may key only
+            # derived admission verdicts by it, never a value or authority.
+            sporting_component_proofs['_saved_head_validation_signature'] = (
+                lineage[0].payload, _saved_revision_validation_signature(head_model))
         return lineage
 
     @staticmethod

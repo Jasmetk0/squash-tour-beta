@@ -1465,3 +1465,40 @@ or failure. If actual reduction is tiny/overlaps, close; if robust,
 consider isolated production implementation and existing native
 correctness gate, never attribute #1986 savings to this change.
 Draft DO NOT MERGE.
+
+
+## Round 15 — repair strict JSON fixture decoding, no measured result yet
+
+Fast CI run 47113940154 / backend job 144279833287, HEAD
+ec5085b7a6360f558e3272a43f6dc16c496e9fd3, failure:
+https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47113940154/job/144279833287
+13 passed, 1 failed, 6502 deselected, 1 warning in 37.86s.
+The single failure is test_experiment03_sporting_age_hoist, child
+process exit 1 during fixture construction (4.72s test total).
+Pytest's tuple repr truncates the original traceback; visible error
+is Pydantic tuple_type, input list of attribute name/value pairs
+ending in Touch=131. No EXPERIMENT03_SPORTING_AGE record, so there is
+no actual A/B measurement or getter count to report.
+
+Source confirmed PlayerSportingRecord.attributes is
+tuple[tuple[str,int], ...], with strict FrozenInput validation.
+The experiment used model_dump(mode="json") (arrays) followed by
+model_validate(raw) (strict Python input, rejects lists).
+Change ONLY fixture deserialization to model_validate_json(json.dumps(raw)),
+preserving actual strict JSON validation and canonical 57-attribute
+validator. No weakening of validation, no model_construct, no change
+to candidate or timings, no production source change. Also make the
+experiment's own subprocess assertion show the complete captured child
+traceback via pytest.fail if it fails, rather than a truncated tuple.
+No shared helper/workflow changes. One bounded repair, same baseline.
+
+Reproduce:
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/domain/test_experiment_03_sporting_age.py --maxfail=1
+```
+
+Next "pokračuj": inspect new Fast CI job and actual
+EXPERIMENT03_SPORTING_AGE record; if timing is tiny or overlapping,
+close this hypothesis. If a distinct fixture issue remains, inspect
+the now-complete traceback, avoid repeated repairs without new evidence.
+Do not claim optimization or merge before results. Draft DO NOT MERGE.

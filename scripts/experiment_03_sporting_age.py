@@ -55,7 +55,9 @@ def fixture(width, offset, n):
         # Actual validated sporting records and lifecycle identity DTOs.
         raw = base.players[i % len(base.players)].model_dump(mode="json")
         raw["player_id"] = pid
-        player = type(base.players[0]).model_validate(raw)
+        # JSON-mode attributes are arrays; strict Python-mode validation
+        # requires tuples. Use the actual strict JSON decoder instead.
+        player = type(base.players[0]).model_validate_json(json.dumps(raw))
         age = 15 + i % 36
         birth_year = date.calendar_year - age
         identity = life.players[0].model_copy(update={

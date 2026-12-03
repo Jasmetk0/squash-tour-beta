@@ -18,8 +18,13 @@ def test_experiment03_sporting_age_hoist(tmp_path, capsys):
         env = {**os.environ,
                "PYTHONPATH": f"{checkout / 'src'}{os.pathsep}{checkout}",
                "PYTHONHASHSEED": "0"}
-        output = run(checkout, [sys.executable, "-B",
-                     str(ROOT / "scripts/experiment_03_sporting_age.py")], env=env)
+        try:
+            output = run(checkout, [sys.executable, "-B",
+                         str(ROOT / "scripts/experiment_03_sporting_age.py")], env=env)
+        except AssertionError as exc:
+            # pytest truncates tuple reprs in assertion output; preserve the
+            # complete captured child traceback for a diagnosable failure.
+            pytest.fail(str(exc.args[0][-1]), pytrace=False)
         rows = [line for line in output.splitlines() if line.startswith("EXPERIMENT03_SPORTING_AGE ")]
         assert len(rows) == 1, output[-8000:]
         records = json.loads(rows[0].split(" ", 1)[1])

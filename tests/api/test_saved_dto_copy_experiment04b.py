@@ -11,7 +11,7 @@ import pytest
 pytestmark = [pytest.mark.pr_critical, pytest.mark.skipif(sys.platform != "linux", reason="Linux RSS")]
 
 
-def test_experiment04b_saved_dto_copy_ab(tmp_path, prepared_slots):
+def test_experiment04b_saved_dto_copy_ab(tmp_path, prepared_slots, capsys):
     from beta_engine.domain.run_revisions import canonical_json
     from tests.api.test_calendar_global_slots import copy_database
     from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour
@@ -47,5 +47,6 @@ def test_experiment04b_saved_dto_copy_ab(tmp_path, prepared_slots):
             "cpu_s": median(median(t[1] for t in r["times_wall_cpu_s"]) for r in group),
             "peak_rss_kib": median(r["peak_rss_kib"] for r in group),
         }
-    print("EXPERIMENT04B_COPY_AB " + json.dumps({"summary": summary, "runs": results},
-                                             sort_keys=True), flush=True)
+    with capsys.disabled():
+        print("EXPERIMENT04B_COPY_AB " + json.dumps({"summary": summary, "runs": results},
+                                                 sort_keys=True), flush=True)

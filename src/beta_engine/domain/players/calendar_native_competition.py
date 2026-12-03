@@ -299,11 +299,15 @@ def play_native_tournament(
         validity_weeks=authority.edition.validity_weeks,
         **authority.edition.point_table,
     )
+    # The exact v12 input is unchanged throughout this synchronous bracket.
+    # Do not reuse the value for fork views or other checkpoint types.
+    reuse_initial_fingerprint = type(initial) is CalendarNativeCompetitionCheckpoint
+    initial_fingerprint = checkpoint.fingerprint
     inner_command = {
         "command_id": command.command_id,
         "tournament_id": authority.edition.edition_id,
         "expected_saved_head": command.expected_saved_head,
-        "expected_checkpoint_fingerprint": checkpoint.fingerprint,
+        "expected_checkpoint_fingerprint": initial_fingerprint,
         "entrant_ids": list(ids),
         "seed": command.seed,
         "operator_label": command.operator_label,
@@ -334,7 +338,7 @@ def play_native_tournament(
                 players=prior_players,
                 fingerprint=canonical_hash(
                     {
-                        "checkpoint": initial.fingerprint,
+                        "checkpoint": (initial_fingerprint if reuse_initial_fingerprint else initial.fingerprint),
                         "round": start,
                         "slot": native_match_slot(authority, index),
                         "edition_authority_fingerprint": authority.execution_fingerprint,
@@ -433,7 +437,7 @@ def play_native_tournament(
         tournament_id=authority.edition.edition_id,
         command_id=command.command_id,
         source_saved_head=command.expected_saved_head,
-        source_checkpoint_fingerprint=initial.fingerprint,
+        source_checkpoint_fingerprint=(initial_fingerprint if reuse_initial_fingerprint else initial.fingerprint),
         week=lifecycle.week,
         seed=command.seed,
         entrant_ids=ids,

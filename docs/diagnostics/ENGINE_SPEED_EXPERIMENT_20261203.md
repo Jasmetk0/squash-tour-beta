@@ -373,3 +373,63 @@ PYTHONPATH=src python -m pytest -q tests/domain/test_calendar_ranking_snapshot_h
 Lokálně --source ranking_round5_full.py místo --ref; pytest -o markers=pr_critical.
 
 Další krok: rozhodovací A/B/C (původní full hash, bezpodmínečné dávky, hybrid pouze nad měřitelnou hranicí velikosti) s celým ranking výpočtem, včetně previous hash a oddělené paměťové špičky samotného hashování; zvážit náklady a potvrdit nebo vyřadit output kandidáta. Nenahrazovat reálný stage/measure důkaz. 
+
+
+## Kolo 7 — full vs batch vs hybrid output hash, celý ranking
+
+**Smíšený výsledek; hybrid zatím vyřazen, dávkování z kola 6 ponecháno experimentálně. DO NOT MERGE.** Hypotéza: hybrid přepínající podle počtu rankingových řádků odstraní malý-snapshot overhead, ale zachová bounded-memory vlastnost velkého snapshotu. Zvolena experimentální hranice 2048 řádků před měřením, nikoli odvozená produkční kalibrace. Počet řádků není přesná velikost payloadu (Best N a délky stringů kolísají). Žádná nová cache, formát, pravidlo či změna validace.
+
+A = kolo 5 `8c743bf2ef7bccef0191b124cf71999f1a54a0df` (full output hash, blob 23946064fcdeb3a5bd995d8e91db12b22dc80f9c). B = kolo 6 `09758c99b1697be7697976c2032106a3904e58b0` (batch output hash, blob 8e308dd3fa0f6db5084d9971b83fe9bf95c49dac). C = archivovaný hybrid `0e5e1358760c1738fa9ecbb6a2bb7726049b61d7` (blob 0b8b1d65a00dde4e4f349c7ad54b55a3a41cc5e4). Všechny mají identický optimalizovaný clock, index nul a input fingerprint. Lokální Git blob SHA ověřeny, stejné Linux x86_64/AMD EPYC 9V74, CPython 3.13/Pydantic 2.13.5 jako předchozí kola; izolovaný source tree z kola 6, official.py obsahuje jen skutečně importované definice, nikoli celý checkout. Pokus git ls-remote znovu selhal DNS. 
+
+### Metoda
+
+1040 hráčů, 7744 výsledků, 1029 rows, 3424 counted results, 16 nul (seed 1982, FAX W61); scale 3 = 3120 hráčů, 23232 výsledků, 3087 rows, 10272 counted results, 48 nul. Na rozdíl od kola 6 je větší **vstup** plně rozšířen o unikátní ID hráčů, tokenů, edic a nul, předchozí snapshot přepočten skutečným algoritmem z historie do předchozího týdne. Syntetická historie, nikoli skutečně odsimulovaná sezona. Celý kalkulační čas zahrnuje revalidaci previous, previous hash, Best N, input fingerprint i snapshot validation. Navíc měřeno první čtení nového fingerprintu bez replay scope a jeho samostatná tracked memory. Total = součet obou časovaných úseků, fixture a kontrolní legacy hash, serializace a loader mimo timing. RSS whole-process high-water včetně přípravy. 6 fresh-process běhů každé varianty na velikost (všech 6 permutací pořadí A/B/C, celkem 36 plain), 2+2+2 oddělené traced běhy na velikost (12). Malý traced blok přerušen časovým limitem nástroje po 5/6 dokončených procesech, zbývající A dokončen později, žádný dokončený výsledek vynechán. Traced peak pouze hash nového snapshotu, ne celý ranking.
+
+| Rows | Varianta | Ranking wall ms | Output hash ms | Total wall ms | Total CPU ms | Peak RSS KiB | Hash traced peak bytes |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 1029 | A | 177.489 | 17.238 | 194.505 | 194.409 | 137778 | 4687797 |
+| 1029 | B | 167.184 | 16.366 | 183.196 | 183.083 | 136546 | 885909 |
+| 1029 | C | 148.891 | 19.292 | 175.832 | 175.841 | 137734 | 4687837 |
+| 3087 | A | 622.727 | 61.912 | 684.862 | 684.142 | 202078 | 14195241 |
+| 3087 | B | 600.407 | 56.863 | 656.805 | 655.666 | 197852 | 1077538 |
+| 3087 | C | 593.371 | 54.712 | 643.616 | 643.309 | 197846 | 1077538 |
+
+Mediány po sloupcích (medián součtu není součet mediánů). Velký B vs A total −4.10 %, RSS −4226 KiB (~4.13 MiB, −2.09 %), hash traced peak −92.41 %. Velký C vs A total −6.02 %, RSS −4232 KiB; C vs B total −2.01 % při identické batching cestě nad hranicí, tedy přirozený rozptyl, nikoli efekt hybridního přepínače. Malý B vs A total −5.81 %, C vs A −9.60 %, ale silně překrývající se časy (C a A mají stejnou full hash cestu); izolovaný hash C pomalejší než B, C ztrácí ~81 % tracked-memory úsporu B. Kolo 6 malý isolated timing se v tomto měření nepotvrdil jako výhoda full hashe. Nevyvozovat spolehlivou časovou výhru hybridu; jednoduchá B varianta zůstává paměťovým kandidátem. Hybrid zbytečně přidává kalibraci a větev bez doloženého přínosu, proto je archivován v historii a aktivní zdroj obnoven na B.
+
+Raw neinstrumentované řádky v pořadí opakování (ranking wall s, output hash wall s, total CPU s, peak RSS KiB):
+```text
+1 A: (.179101,.015468,.194579,137796),(.196071,.021522,.217597,137804),(.133534,.018181,.151764,137760),(.185916,.016191,.201789,137816),(.139048,.016294,.155259,137756),(.175877,.018564,.194240,137704)
+1 B: (.161048,.015980,.177039,136468),(.145949,.016688,.162622,136536),(.204273,.018762,.223036,136496),(.185699,.019561,.205269,136572),(.173320,.016044,.189128,136616),(.127008,.015681,.142579,136556)
+1 C: (.171407,.016547,.187898,137736),(.148221,.022038,.170262,137732),(.149562,.031844,.181420,137724),(.138881,.015405,.154295,137716),(.168445,.024586,.193019,137796),(.123096,.014975,.137870,137824)
+3 A: (.714184,.061864,.776032,202136),(.567100,.054714,.621466,202076),(.604469,.061959,.666049,202032),(.681565,.062559,.744080,202104),(.640984,.062312,.702234,202032),(.570348,.060414,.630742,202080)
+3 B: (.649375,.066939,.715516,197856),(.689692,.058138,.747823,197912),(.620003,.058161,.677500,197848),(.555600,.055588,.608117,197872),(.580812,.054633,.633831,197824),(.539866,.049644,.588702,197832)
+3 C: (.647188,.063454,.710348,197884),(.606950,.056328,.663266,197860),(.575742,.053096,.628370,197900),(.606475,.049491,.655361,197828),(.580268,.050997,.631258,197832),(.527803,.058964,.586756,197804)
+```
+Traced peak oba opakování každé kombinace identická (hodnoty v tabulce). 48/48 legacy canonical hash parity, JSON SHA-256, input/previous/output fingerprint parity uvnitř scénáře a loader round-trip. JSON SHA-256: scale1 b7704958d1208d53c8b2bcdaec745ecc1e8eb3c4c3956cb9a39c405efa5d0b14, scale3 abb5e85ac1f7c57b9f85ade56fd38c0c8159bea3735080d192bb3d02960b9580. 48/48 lokálních cílených pytest na C (45 předchozích + boundary 2047/2048/2049, 0.33s, jeden očekávaný unchecked list warning). C testy archivovány s prototypem, benchmark zachován.
+
+### Reprodukce
+
+Na checkoutu reportu, oddělené procesy; lokálně byly použity --source ranking_round5_full.py, --source ranking_round6_full.py, C bez parametru před obnovou aktivního zdroje. V kompletním checkoutu:
+```sh
+A=8c743bf2ef7bccef0191b124cf71999f1a54a0df
+B=09758c99b1697be7697976c2032106a3904e58b0
+C=0e5e1358760c1738fa9ecbb6a2bb7726049b61d7
+for scale in 1 3; do
+  for order in 'A B C' 'A C B' 'B A C' 'B C A' 'C A B' 'C B A'; do
+    for v in $order; do
+      eval "ref=\${$v}"
+      python scripts/benchmark_ranking_hybrid_experiment02.py --scale "$scale" --ref "$ref"
+    done
+  done
+  for order in 'A B C' 'C B A'; do
+    for v in $order; do
+      eval "ref=\${$v}"
+      python scripts/benchmark_ranking_hybrid_experiment02.py --scale "$scale" --ref "$ref" --memory
+    done
+  done
+done
+# V checkoutu C:
+PYTHONPATH=src python -m pytest -q tests/domain/test_calendar_ranking_hybrid_experiment02.py tests/domain/test_calendar_ranking_snapshot_hash_experiment02.py tests/domain/test_calendar_ranking_fingerprint_experiment02.py tests/domain/test_calendar_ranking_zeros_experiment02.py tests/domain/calendar/test_ordinal_experiment02.py
+```
+
+Další krok: změřit společný kumulativní efekt všech aktivních kandidátů proti skutečnému baseline `be945627247998984b065050d9f473dd9bd172cd` (včetně původního clocku, nikoli pouze původního ranking modulu s optimalizovaným clockem), na stejném fixture a s celým calculation + output hash. Připravit rozumný shortlist pro technické vedení. Native Tour/SQLite/Save/restart nejsou prokázány. Neopakovat nedostupný fixture bez nového prostředku k získání.

@@ -1032,6 +1032,21 @@ def next_schedule(state, checkpoint):
     return number, tuple((a, i, ids) for n, a, i, ids in due if n == number), None
 
 
+def _sequence_slot_matches(checkpoint, scheduled):
+    # The exact v13 owner is unchanged during this local numbering operation.
+    # Preserve the old evaluation path for forks/other checkpoint types.
+    if type(checkpoint) is GlobalCompetitionCheckpoint and scheduled:
+        previous_count = len(checkpoint.played_continuations)
+        return tuple(
+            s.model_copy(update={"sequence": previous_count + i + 1})
+            for i, s in enumerate(sorted(scheduled, key=lambda s: s.match_id))
+        )
+    return tuple(
+        s.model_copy(update={"sequence": len(checkpoint.played_continuations) + i + 1})
+        for i, s in enumerate(sorted(scheduled, key=lambda s: s.match_id))
+    )
+
+
 def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
     number, due, opened = next_schedule(state, checkpoint)
     if number is None:
@@ -1110,10 +1125,7 @@ def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
             )
         )
     # Sequence is stable within the complete slot and independent of accepted order.
-    scheduled = tuple(
-        s.model_copy(update={"sequence": len(checkpoint.played_continuations) + i + 1})
-        for i, s in enumerate(sorted(scheduled, key=lambda s: s.match_id))
-    )
+    scheduled = _sequence_slot_matches(checkpoint, scheduled)
     return GlobalSlot.model_validate_json(
         initial.model_copy(update={"scheduled": scheduled}).model_dump_json()
     )

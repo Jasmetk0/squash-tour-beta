@@ -183,3 +183,57 @@ Attribution pair (instrumented only): nine warm checkpoint admission calls in ea
 ## Full week validation launched
 
 [46735704976](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46735704976), workflow 78b57488509deeb89f6ef4a9928d82c44f08a4b2, diagnostic pin ef320c73a5cf17588b2dd21f5dca01a04ad3b5ea. Exact same tested A/B source and pinned real #1959 harness, scenario week; W13 from after-W12 AB, W16 from after-W15 BA, one independent paired full-week sequence per runner with identical HTTP requests, full physical and response evidence, restart. Diagnostic trial outer limits 80m / 100m, workflow 245m; no change to standard 120s acceptance or production timeouts. Results pending. No broader season matrix. #1959 unchanged and unmerged, #1970 remains Draft. No additional production code changes. Final review after full-week evidence; fitting-cache overhead and any CI/check gaps explicitly report rather than claim all workloads improved.
+
+## Exact-input admission verdict (candidate C) — 2026-12-03
+
+Base: `buuk` `ec35d468be8bc024066a0c28df817cefc4c99ac4` merged into this branch as `8429b07` (original #1970 production diff on the current base, clean merge). Candidate C: production commit `1a35e58`, unit tests `ed36fab` (source tree identical to `1a35e58`).
+
+### Where the repeated cost was (real warm GET, instrumented)
+- Cold GET: the lineage walk has just proven the HEAD text, so the existing canonical span supplies the exact envelope size. Neither the bound nor an envelope encoding runs.
+- Warm GET: `PROOFS.lookup` misses, so no span is available.
+  - Original #1970 re-runs the lower-bound scan on EVERY warm read.
+  - Fitting (512 / 1,760 players): the scan returns inconclusive (66–282 ms CPU), then the mandatory exact encoding (254–1,025 ms) and SHA-256 (33–104 ms) for the cache key still run.
+  - Oversize W12: the scan proves excess (266–524 ms) and the encoding is avoided.
+  - The verdict for identical bytes was therefore recomputed on every request.
+- No trusted exact size exists on a warm read without that encoding.
+  - A trustworthy identity does exist: the repository's per-read physical validation signature of the HEAD row (all metadata plus SHA-256 of the exact stored bytes, Saved v2 via envelope and re-hashed nodes).
+  - This is the same key the existing revision validation proof uses.
+
+### Change
+- The lineage reader passes that HEAD signature, bound to the identity of the payload decoded from it (like `_saved_head_payload_proof`), to checkpoint admission.
+- The first exact observation for those bytes is remembered as ONE bit (exceeds / fits) in a bounded 32-entry LRU per repository. Exact observations are: the proven span, the actual envelope encoding, or a proven lower-bound excess.
+- Later reads of the same bytes:
+  - oversize go straight to the strict uncached decode, with no scan and no encoding;
+  - fitting go straight to the unchanged exact cache path (encode + SHA-256 key), with no scan.
+- Without a bound signature, the original #1970 behaviour applies.
+- The verdict only selects between two existing paths that return the same strictly checked value. A wrong verdict cannot change a value or the retained cache (unit-tested).
+- Unchanged: 64 MiB boundary, cache format and budget, timeouts, strict decode, scope/fingerprint and Saved history validation.
+
+### Same-host A/B/C timing (local container, Python 3.11.18, fresh process and byte-identical copy per trial)
+Commands: diagnostic scripts outside the PR (`profile_admission_phases.py`, `run_abc.sh`, `summarize_abc.py`; fixtures built once with A by the pinned harness `7d538dd`, `profile_fitting_saved_checkpoint.py --build`).
+- Order `ABCCBABCAACB`: 4 processes per arm, one cold plus 5 warm unchanged Saved GETs, then one separate instrumented observation GET.
+- Every response hash, Saved/Working Draft/live checkpoint/Tour table digest and the input SHA are equal across all 36 processes, before and after.
+
+| Input | A buuk | B original #1970 | C candidate |
+| --- | ---: | ---: | ---: |
+| 512 players, Saved v2 W6, envelope 22,453,313 B, SHA `62f9ad9a…` | 2.440 s | 2.502 s (+2.54%) | 2.479 s (+1.59%) |
+| 1,760 players, Saved v2 W6, envelope 65,955,611 B (62.90 MiB, fits), SHA `ddf4c734…` | 6.269 s | 6.361 s (+1.47%) | 6.196 s (−1.16%) |
+| Real W12 after-W12 (artifact 15245414522, ZIP SHA `00d901d4…`, DB SHA `08442ef0…`), 76 revisions | 21.646 s | 18.309 s (−15.42%) | 17.893 s (−17.34%) |
+
+- Values are the warm-wall median of process medians.
+- The 512 and 1,760 fixtures are new builds from current A. Their SHAs differ from the earlier CI fixtures and are reported separately.
+- Separate observation GET:
+  - B: 1 scan, 0 verdict lookups. The scan returned inconclusive for both fitting fixtures (72/66/68/80 ms at 512; 219/282/238/224 ms at 1,760) and proved excess at W12 (279/266/324/286 ms).
+  - C: 0 scans, 1 remembered verdict. Fitting fixtures keep exactly one encoding, as in A; at W12 there is none.
+- Cache entries are identical (22,453,313 / 65,955,611 B / none).
+- C adds exactly one validation-signature call per GET (21 → 22). Its digest is already memoized within the read, so total signature CPU is unchanged (A 212–223 ms, C 205–208 ms per GET at 1,760).
+- Variance:
+  - Fitting process medians overlap across all arms; C vs A at 512 and 1,760 is within noise.
+  - At W12, processes 6–12 ran after a container restart on a slower host phase. Within each phase B and C are faster than A, and C vs B (one ~0.3 s scan) is within noise.
+- Cold GETs at W12 exceed 120 s in every arm (126–163 s). This is unchanged, and Cold Inspect stays deferred.
+
+### Longer sporting scenario (harness `c1513a52` `states`, real W12, one process per arm, order A, C, B)
+- Sequence: cold GET, repeated GET, create-edition Preview + Execute (Working Draft change), first/repeated dirty GET, explicit Save, first/repeated post-Save GET, then a restart in a new process.
+- Warm operations sum: A 216.88 s, C 203.15 s (−6.3%), B 224.32 s (+3.4%, single noisy sample).
+- Main sequence including cold: A 359.26, C 355.15, B 372.80 s.
+- Final view, history (77 revisions / 76 audits, checkpoint/Tour/lifecycle digests) and restart view are equal. Per-request statuses and response byte counts are equal; this harness records no per-request hash.

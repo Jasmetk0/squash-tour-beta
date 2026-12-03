@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -18,11 +19,13 @@ from beta_engine.application.season_match_service import (
     SimulateRoundRequest,
 )
 from beta_engine.domain.matches import (
+    MatchEngine,
     MatchFormat,
     MatchTimingOverride,
     PlayerRestartTimingProfile,
     RestartIntent,
 )
+from tests.support.legacy_match_snapshot import store_legacy_generation_result
 
 
 def make_match_service(tmp_path: Path, *, active: bool = True, draw: bool = True) -> tuple[SeasonMatchService, str]:
@@ -203,7 +206,14 @@ def test_simulate_next_completes_first_pending_and_is_replay_deterministic(
     assert a_completed.model_dump() == b_completed.model_dump()
     assert a_completed.match_input_snapshot is not None
     assert a_completed.match_input_snapshot.snapshot_hash
-    assert a_completed.match_input_snapshot.schema_version == "match_input_snapshot.v10"
+    assert a_completed.match_input_snapshot.schema_version == "match_input_snapshot.v11"
+    health = a_completed.match_input_snapshot.effective_match_health
+    assert health is not None
+    assert health.numeric_effect_applied is False
+    assert tuple(profile.player_id for profile in health.player_profiles) == (
+        a_completed.top_player_id,
+        a_completed.bottom_player_id,
+    )
     assert a_completed.match_input_snapshot.effective_rally_rules is not None
     assert a_completed.match_input_snapshot.effective_rally_rules.resolver_version == "pre_alpha_rules_v1"
     assert a_completed.match_input_snapshot.rally_calibration_profile is not None
@@ -314,6 +324,214 @@ def test_match_replay_cursor_navigates_stored_rallies_without_rng_rerun(
             match_id=completed.match_id,
             rally_index=total + 1,
         )
+
+
+def _completed_stored_match(tmp_path: Path, name: str):
+    service, event_id = make_match_service(tmp_path / name)
+    service.generate_match_package(
+        event_id=event_id,
+        request=MatchPackageGenerateRequest(seed=101, dry_run=False),
+    )
+    package = service.simulate_next_match(
+        event_id=event_id, request=MatchSimulateRequest(seed=777)
+    ).match_package
+    assert package is not None
+    completed = next(
+        match
+        for match in package.qualification_matches + package.main_draw_matches
+        if match.status == "completed"
+    )
+    return service, event_id, completed
+
+
+def _reopened(service: SeasonMatchService) -> SeasonMatchService:
+    """A fresh service instance that only shares the persisted files."""
+
+    return SeasonMatchService(
+        draw_service=service.draw_service,
+        active_players_service=service.active_players_service,
+        matches_path=service.matches_path,
+    )
+
+
+def _forbid_match_engine(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail_if_rng_is_rerun(*args: object, **kwargs: object) -> None:
+        raise AssertionError("stored replay must not rerun MatchEngine")
+
+    monkeypatch.setattr(MatchEngine, "simulate", fail_if_rng_is_rerun)
+    monkeypatch.setattr(MatchEngine, "simulate_next_rally", fail_if_rng_is_rerun)
+
+
+def _stored_match_json(path: Path, event_id: str, match_id: str) -> dict:
+    package = json.loads(path.read_bytes())["matches_by_event_id"][event_id]
+    return next(
+        match
+        for match in package["qualification_matches"] + package["main_draw_matches"]
+        if match["match_id"] == match_id
+    )
+
+
+@pytest.mark.pr_critical
+def test_fresh_v11_match_reopens_in_new_service_and_replays_stored_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service, event_id, completed = _completed_stored_match(tmp_path, "fresh-v11")
+    stored_bytes = service.matches_path.read_bytes()
+    raw = _stored_match_json(service.matches_path, event_id, completed.match_id)
+    # The strict Health tuples are persisted as JSON arrays; reading must accept them.
+    assert raw["match_input_snapshot"]["schema_version"] == "match_input_snapshot.v11"
+    assert isinstance(
+        raw["match_input_snapshot"]["effective_match_health"]["player_profiles"], list
+    )
+    _forbid_match_engine(monkeypatch)
+
+    reopened = _reopened(service)
+    package = reopened.get_match_package(event_id=event_id).match_package
+    assert package is not None
+    reloaded = next(
+        match
+        for match in package.qualification_matches + package.main_draw_matches
+        if match.match_id == completed.match_id
+    )
+    assert reloaded.model_dump(mode="json") == completed.model_dump(mode="json")
+
+    replay = reopened.get_match_replay(event_id=event_id, match_id=completed.match_id)
+    assert replay.verified is True and replay.rng_rerun is False
+    assert replay.match_input_snapshot.snapshot_hash == completed.match_input_snapshot.snapshot_hash
+    assert replay.match_input_snapshot.effective_match_health == (
+        completed.match_input_snapshot.effective_match_health
+    )
+    assert replay.rally_log == completed.simulated_result.rally_log
+    assert replay.timeline_log == completed.simulated_result.timeline_log
+    assert replay.stamina_log == completed.simulated_result.stamina_log
+    cursor = reopened.get_match_replay_cursor(
+        event_id=event_id, match_id=completed.match_id, rally_index=1
+    )
+    assert cursor.rng_rerun is False and cursor.rally["rally_index"] == 1
+
+    # Reading never rewrites, and a load/save round trip reproduces the exact bytes.
+    assert service.matches_path.read_bytes() == stored_bytes
+    reopened._save_registry(reopened._load_registry())
+    assert service.matches_path.read_bytes() == stored_bytes
+
+
+@pytest.mark.pr_critical
+def test_existing_v10_record_reopens_and_replays_without_rerun(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service, event_id, completed = _completed_stored_match(tmp_path, "legacy-v10")
+    legacy = store_legacy_generation_result(
+        service,
+        event_id=event_id,
+        match_id=completed.match_id,
+        schema_version="match_input_snapshot.v10",
+    )
+    legacy_json = _stored_match_json(service.matches_path, event_id, completed.match_id)
+    assert legacy_json["match_input_snapshot"]["schema_version"] == "match_input_snapshot.v10"
+    assert legacy_json["match_input_snapshot"]["effective_match_health"] is None
+
+    # A later write that re-saves the whole package must leave the old record untouched.
+    later = _reopened(service).process_byes(
+        event_id=event_id, request=ProgressionCommandRequest(seed=778)
+    )
+    assert later.match_package is not None
+    assert _stored_match_json(service.matches_path, event_id, completed.match_id) == legacy_json
+    stored_bytes = service.matches_path.read_bytes()
+    _forbid_match_engine(monkeypatch)
+
+    replay = _reopened(service).get_match_replay(
+        event_id=event_id, match_id=completed.match_id
+    )
+    assert replay.verified is True and replay.rng_rerun is False
+    assert replay.match_input_snapshot.schema_version == "match_input_snapshot.v10"
+    assert replay.match_input_snapshot.effective_match_health is None
+    assert replay.match_input_snapshot.snapshot_hash == legacy.snapshot_hash
+    assert replay.rally_log.schema_version == "match_rally_log.v6"
+    assert replay.rally_log.input_snapshot_hash == legacy.snapshot_hash
+    last = _reopened(service).get_match_replay_cursor(
+        event_id=event_id,
+        match_id=completed.match_id,
+        rally_index=len(replay.rally_log.events),
+    )
+    assert last.navigation.at_end is True
+    assert service.matches_path.read_bytes() == stored_bytes
+    reopened = _reopened(service)
+    reopened._save_registry(reopened._load_registry())
+    assert service.matches_path.read_bytes() == stored_bytes
+
+
+@pytest.mark.pr_critical
+def test_pre_rules_snapshot_paired_with_current_rally_log_is_rejected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service, event_id, completed = _completed_stored_match(tmp_path, "mixed-generation")
+    store_legacy_generation_result(
+        service,
+        event_id=event_id,
+        match_id=completed.match_id,
+        schema_version="match_input_snapshot.v8",
+    )
+    stored_bytes = service.matches_path.read_bytes()
+    _forbid_match_engine(monkeypatch)
+
+    with pytest.raises(ValueError, match="generations do not agree"):
+        _reopened(service).get_match_replay(
+            event_id=event_id, match_id=completed.match_id
+        )
+    with pytest.raises(ValueError, match="generations do not agree"):
+        _reopened(service).get_match_replay_cursor(
+            event_id=event_id, match_id=completed.match_id, rally_index=1
+        )
+    assert service.matches_path.read_bytes() == stored_bytes
+
+
+def _set_snapshot_schema(match: dict, value: str) -> None:
+    match["match_input_snapshot"]["schema_version"] = value
+
+
+def _set_snapshot_seed(match: dict, value: int) -> None:
+    match["match_input_snapshot"]["simulation_seed"] += value
+
+
+def _set_rally_event_hash(match: dict, value: str) -> None:
+    match["simulated_result"]["rally_log"]["events"][0]["event_hash"] = value
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize(
+    ("mutate", "value", "message"),
+    [
+        # Unknown future generation: refused, never coerced to a known one.
+        (_set_snapshot_schema, "match_input_snapshot.v12", "schema_version"),
+        # v11 content relabelled as v10 keeps a Health projection v10 cannot carry.
+        (_set_snapshot_schema, "match_input_snapshot.v10", "cannot contain Health projection"),
+        (_set_snapshot_seed, 1, "match input snapshot hash mismatch"),
+        (_set_rally_event_hash, "0" * 64, "rally event hash mismatch"),
+    ],
+    ids=["future-v12", "relabelled-v10", "snapshot-hash", "rally-event-hash"],
+)
+def test_incompatible_or_tampered_stored_bytes_are_rejected_on_reopen(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutate, value, message
+) -> None:
+    service, event_id, completed = _completed_stored_match(tmp_path, "tampered")
+    registry = json.loads(service.matches_path.read_bytes())
+    package = registry["matches_by_event_id"][event_id]
+    stored = next(
+        match
+        for match in package["qualification_matches"] + package["main_draw_matches"]
+        if match["match_id"] == completed.match_id
+    )
+    mutate(stored, value)
+    tampered = (json.dumps(registry, indent=2) + "\n").encode("utf-8")
+    service.matches_path.write_bytes(tampered)
+    _forbid_match_engine(monkeypatch)
+
+    reopened = _reopened(service)
+    with pytest.raises(ValueError, match=message):
+        reopened.get_match_package(event_id=event_id)
+    with pytest.raises(ValueError, match=message):
+        reopened.get_match_replay(event_id=event_id, match_id=completed.match_id)
+    assert service.matches_path.read_bytes() == tampered
 
 
 def test_match_package_stores_effective_format_with_nearest_override_provenance(tmp_path: Path) -> None:

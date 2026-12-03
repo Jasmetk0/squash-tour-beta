@@ -1206,3 +1206,114 @@ long authenticated stage fixture, not build one from scratch here.
 Then open independent new hypothesis, preferably repeated eager
 serialization in a different runtime stage, after checking overlapping
 experiments. Draft DO NOT MERGE.
+
+
+## Round 12 — phase-local RSS confirmed; close Health speed investigation
+
+Fast CI run 47075840763 / backend job 144146824511, tested HEAD
+4012e696b1d00491089710b3d39cd3178bd4b9b3, success; 69 passed, 6498 deselected, 1 warning in 228.57s.
+https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47075840763/job/144146824511
+Exact machine-readable log records saved in
+docs/diagnostics/ENGINE_SPEED_EXPERIMENT_03_MODEL_SCALING_ROUND12.json.
+
+Same synthetic history with 1040 actual production Health DTO profiles,
+three AB/BA/AB pairs per 52/120 states, five hashes per process, fresh
+scope per hash. No C and no other prototype used in hash calculation.
+Linux /proc/self/clear_refs=5 reset the current address-space VmHWM
+immediately before timing. All 12 processes have phase starting
+VmHWM about 48-50 thousand KiB, unlike inherited ru_maxrss=382040 KiB.
+This repairs the measurement attribution. Phase growth is median of
+per-process VmHWM_after - VmHWM_at_reset, not a byte allocation counter
+or entire process/engine peak. Both time samples and memory ranges
+separate. Fixture preparation excluded from timings, retained in
+resident baseline. Exact digest across all A/B repeats and matches
+the earlier reconstructed and actual DTO benchmark digests.
+
+| States | Wall A/B ms | CPU A/B ms | Phase growth A/B KiB | Peak after A/B KiB |
+|---:|---:|---:|---:|---:|
+| 52 | 850.055 / 639.222 | 849.959 / 639.143 | 52392 / 288 | 101256 / 49156 |
+| 120 | 2651.776 / 1735.464 | 2651.581 / 1735.066 | 137344 / 512 | 187460 / 50624 |
+
+52 states: 51.16 -> 0.281 MiB additional phase high-water growth,
+50.88 MiB saved, 99.45% reduction; wall -24.80%.
+120 states: 134.125 -> 0.500 MiB, 133.625 MiB saved, 99.63%
+reduction; wall -34.55%. Actual total phase high-water at 120
+states is 183.07 -> 49.44 MiB (not 99.6% lower).
+No extrapolation to full engine. No further synthetic reruns.
+
+Third small native W6 pair occurred automatically under existing
+test selection, not a deliberate third benchmark. Input SHA
+2fa24e607ea935f9bdbe1c351ff8dcb9a2464f909e4ebc951b313c5de1087dbe, B runner-local SHA 272b12942af3caf6ff5af17eb91153dd61b60e9a.
+Same input within pair, 18 logical Saved revisions equal,
+SQLite quick_check and actual fresh-process restart + continuation
+Preview passed. Exact full logical history digest
+7d236f71e950546b1dca4b95cef0e7d0444d9d02b5eb76589e6b64be03dfdd25.
+Inspection digest 0f0e7ac35227351b8233ffd41cf0383ffc97a044625e8fce1d3baf0543af6a47; evidence digest
+5451dd90eb34df0d5667aa17e9b753ce02bb3f84968b99510bc0db8495e665cb.
+
+| Phase | Wall A/B s | CPU A/B s |
+|---|---:|---:|
+| cold_get | 3.757 / 3.787 | 3.764 / 3.799 |
+| preview | 0.781 / 0.780 | 0.784 / 0.783 |
+| execute | 1.744 / 1.756 | 1.743 / 1.753 |
+| draft_get | 1.086 / 1.093 | 1.090 / 1.096 |
+| save | 1.553 / 1.538 | 1.558 / 1.543 |
+| first_saved_get | 0.654 / 0.635 | 0.655 / 0.637 |
+| restart_cold_get | 3.862 / 3.852 | 3.874 / 3.865 |
+| restart_continuation_preview | 0.805 / 0.811 | 0.807 / 0.815 |
+
+Preview+Execute+Save+first Saved GET 4.732 -> 4.709 s (-0.49%),
+peak RSS 425.8 -> 425.5 MiB. Three small pairs across different
+runner instances and regenerated fixtures: +2.59%, +3.24%, -0.49%
+wall, +11.2, -8.5, -0.3 MiB peak RSS. Not a fixed-fixture matched
+trial series; no general engine speed or RAM improvement proved.
+
+Decision: **CLOSE active Health general-engine-speed investigation**.
+Retain B as validated component-level long-history memory candidate,
+with actual small native correctness pass; only measure its whole
+engine benefit if an existing large authenticated fixture becomes
+available during joint evaluation. No new long-season generation.
+C remains conditional (actual DTO correctness only; synthetic
+scope-local speed, no real reuse-frequency/whole-stage result).
+No runtime integration of either B or C, no shared workflow edits.
+
+### New independent hypothesis H-next: sporting roster projection
+
+Source inspection (common baseline):
+- calendar_global_slots.py blob c8d729dd151ee4a1b52748a39981c8049e7ea995
+  lines 787-800: GlobalCompetitionCheckpoint.players starts from
+  competition_root.players, loops all events, applies terminal_players
+  for accepted matches and assigns event.advance.target_players for
+  every CalendarNativeSportingWeek. The latter is a complete roster
+  replacement: previous computed roster is discarded.
+- calendar_native_competition.py CalendarNativeCompetitionCheckpoint
+  has analogous forward projection. The public property is NOT an
+  authenticated replay proof; skipped historical operations might
+  raise on malformed inputs, and current scope alone is not evidence
+  of completed historical validation. No shortcut is authorized here.
+- calendar_native_tour_week and calendar_native_sporting_intake read
+  checkpoint.players repeatedly in a single preparation. The latter
+  passes the same property into development, roster checks and the
+  resulting CalendarNativeSportingBirthAdvance.
+- Other experiment PR descriptions reviewed: #1986 covers
+  terminal_players inner match-loop indexing and freeze_slot repeated
+  played_continuations length, plus unchanged attribute-pair allocations
+  in develop_and_recover. These are DISTINCT but overlapping hot paths;
+  do not reimplement or count their savings. No explicit latest-full-
+  roster-anchor proposal found in those descriptions; not an exhaustive
+  review of all commits.
+
+Next "pokračuj": inspect production verification in
+calendar_native_competition.py (infrastructure), global replay ownership,
+and exact call-sites of GlobalCompetitionCheckpoint.players. First
+profile counts of repeated full roster projections using the existing
+short actual native fixture and no new long build. Prefer a simple
+call-local reuse of one exact already computed roster, preserving
+ownership, validation, order and all exceptions; alternatively consider
+last complete roster anchor ONLY if an explicit already-authenticated
+prefix proof is available to that private projection. Do not silently
+skip malformed prior match effects or change a public property contract.
+Measure isolated A/B independent of #1986 terminal_players change,
+exact player DTOs, checkpoint fingerprints, divergent branch and
+fresh-scope/restart. If no safe boundary or appreciable work, close
+this hypothesis. No merge.

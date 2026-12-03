@@ -17,6 +17,7 @@ on:
       - 'scripts/saved_tour_calendar_browser_checks.py'
       - 'web/src/pages/SavedTourCalendarPage.tsx'
       - 'web/src/pages/SavedTourEditionPage.tsx'
+      - 'web/src/pages/SavedTourMatchDetailPage.tsx'
       - 'web/src/api/savedTour.ts'
       - 'src/beta_engine/application/saved_player_match_detail.py'
       - 'src/beta_engine/application/saved_player_match_history.py'

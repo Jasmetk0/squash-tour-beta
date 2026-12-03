@@ -2,7 +2,7 @@
 
 ## Přírůstkové ukládání a Cold Inspect
 
-Navrhni a zprovozni alternativu, která při změně jednoho slotu přidává autentizovaný přírůstek stavu a po startu může rekonstruovat požadovaný pohled bez opakované práce úměrné celé živé historii. Zvol si rozvržení včetně checkpointů, delty, indexu nebo struktury s append-only zápisem. Změny drž za experimentální hranicí. W15 skutečný Save dosahoval kolem 8,25 GiB RSS a obě čtení po restartu překročila 120 s. Měř obě operace a cenu případného přesunu práce mezi nimi.
+Navrhni a zprovozni alternativu, která při změně jednoho slotu přidává autentizovaný přírůstek stavu a po startu může rekonstruovat požadovaný pohled bez opakované práce úměrné celé živé historii. Zvol si rozvržení včetně checkpointů, delty, indexu nebo struktury s append-only zápisem. Změny drž za experimentální hranicí. W15 skutečný Save dosahoval kolem 8,05 GiB RSS a obě čtení po restartu překročila 120 s. Měř obě operace a cenu případného přesunu práce mezi nimi.
 
 1. Na skutečném snapshotu rozlož Cold Inspect na I/O, verifikaci, rekonstrukci a rendering odpovědi. Spočítej čtené bajty a revize, změř latenci od startu procesu a urči, co alternativní layout odstraní a co musí stále ověřit.
 2. Prototyp musí provést skutečný SQLite Save s explicitním potvrzením, obsloužit starší Saved v2 vstup a po procesu otevřít stejnou historii. Popsat cenu a životnost případných projekcí, migrace, periodických checkpointů, obnovy nebo kompakce. Přidej A/B prvního a opakovaného Inspect a celkovou cenu při jednom a více otevřeních.

@@ -613,3 +613,161 @@ classes and existing replay/authority tests, compare canonical vs historical
 paths and measure a short representative 16/64/128-award component case.
 No new cache or retention; no fake full simulation claim. If already
 optimized elsewhere or actual time negligible, record and move on.
+
+
+## Round 6 — hoist canonical Edition fingerprint out of the award loop (2026-12-03)
+
+**Promising small no-cache candidate; applied only to the experimental branch.**
+No authorization to merge this Draft. Existing Round 3 change is unrelated;
+Rounds 4/5 remain standalone patches.
+
+### Source inspection
+
+At common baseline `be945627247998984b065050d9f473dd9bd172cd`,
+`calendar_tour.py` blob 2a5224028c4219f5979d495800f4bb44d22aa049,
+the canonical v4 Edition branch of edition_results computes
+authority.edition.fingerprint for every award. CalendarTourEdition.fingerprint
+is a noncached property performing canonical_hash(model_dump(mode="json")).
+Every award uses the same Edition source; individual award and played
+fingerprints remain separate. The legacy nonterminal branch already
+constructs a common source mapping once. The historical terminal branch
+has a separate repeated property read, deliberately unchanged here.
+
+NativeCanonicalTournamentResult in native_canonical_knockout.py
+(blob 8a5c758258f37ddd3b2ee6226e638a6a276573cf) derives ranking_awards
+as a cached property from the real accepted ledger, with actual_terminal
+checks, schema, owner, binding, complete match evidence and ranked status.
+The expensive derivation is NOT replaced. In particular,
+native_canonical_ranked_awards.py (blob 131d728ed286cda7060f458a1f0f3f9597210348)
+validates same-week play, clock and award authority. Existing
+published_edition_results replay memo means any benefit occurs only
+when the full conversion actually runs, not on a memo hit.
+
+Candidate stores event.ranking_awards once, returns the same empty tuple
+for no awards after existing calendar/publication checks, computes the
+Edition fingerprint once, uses it for all awards. No cache, no persistent
+retention, no hashing format change, no changed award points or validation
+authority. Safe under ordinary immutable-source ownership within a
+synchronous call. No authority/terminal/ranked checks moved or removed;
+unranked path does not evaluate awards or fingerprint. No change to historical
+branch. Output source hashes and ordered result DTOs remain byte-equivalent
+for the tested data. This is separate from replay-local fingerprint reuse.
+
+### Measurement provenance and scope
+
+Local actual normalized source snippets transferred from baseline and
+verified with connector-side FNV-1a checksums: full CalendarTourEdition
+class (3970 ASCII bytes / b4e5d8d1); canonical branch of edition_results
+(2122 / dd3a0ec2, only branch extracted); TournamentPhasePointComponent
+and TournamentPlayerPointAwardAuthority (1977 / 4c422ad4) from
+point_award_authority.py blob c77b8f44aa16828bf3faa5ded659925b3072089b.
+RunWeekPosition copied from blob 55f67013d0b1261b628a1c27380eed70b8de81ab;
+canonical_hash exact function behavior from run_packages.py; baseline
+CalendarRankingResult/CalendarRankingWeek and RunCalendar imported from
+the previous checksum-verified local source modules. Verified the local
+calendar and ranking modules were restored to baseline. Actual Pydantic
+2.13.5, Python 3.13.5, Linux x86_64. The Edition DTO is model_construct'ed
+to isolate its actual serializer; unused NativeGroupConfiguration type
+is stubbed with no value. Prebuilt real award DTOs with synthetic fields;
+authority/event envelope is a SimpleNamespace and actual_terminal is a
+stand-in (no-op for accepted fixture, throws for rejected fixture).
+Thus the measured component includes actual canonical result conversion,
+Edition serialization and hash, result DTO creation, simple authority
+checks and calendar operations, NOT actual terminal validation, source
+graph construction, award derivation, native bridge, Race, Save or restore.
+Not a real sporting fixture or end-to-end benchmark.
+
+### Measurements
+
+30 fresh processes, five paired repeats for each award count, alternating
+AB/BA/AB/BA/AB; 160 timed calls per process, 4800 calls total. Fixture
+preparation and output digest after timer. One timed orchestration reached
+its 30s limit after 29 complete rows; the final candidate row was then
+measured with the same arguments. Every process per size has identical
+ordered output SHA-256. Medians per call:
+
+| Prebuilt awards | Wall A → B ms | CPU A → B ms | Peak RSS A → B KiB | Wall reduction |
+|---:|---:|---:|---:|---:|
+| 16 | 0.380314 → 0.122128 | 0.380083 → 0.122129 | 97424 → 97424 | 67.9% (3.11x) |
+| 64 | 1.595252 → 0.380162 | 1.594864 → 0.380157 | 97552 → 97552 | 76.2% (4.20x) |
+| 128 | 3.245732 → 0.732222 | 3.244059 → 0.732206 | 97936 → 97936 | 77.4% (4.43x) |
+
+Raw wall ms for 160 calls, A/B grouped by 5 trial indices:
+- 16 A 64.928,62.074,60.850,59.902,59.767 / B 19.555,18.128,18.217,19.541,21.074
+- 64 A 249.362,229.642,255.240,265.196,269.615 / B 59.689,59.455,72.890,63.568,60.826
+- 128 A 538.477,542.615,519.317,492.934,495.463 / B 113.893,115.153,117.496,118.535,117.155
+
+Absolute gain at 128 awards is about 2.51 ms per full conversion. This
+may be useful when many Editions actually rebuild, but is small relative
+to real native terminal/award/replay costs; no engine-wide percentage
+or RAM saving can be claimed. Baseline/candidate peak RSS medians equal.
+
+### Correctness
+
+Both extracted implementations pass 10 valid configurations and 8 rejection
+checks, including empty ranked fixture, unranked, 1/16/64/128 awards,
+same-season boundary publication (S0 W61 → S1 W1), qualification-only
+points, qualification plus main, main-only and zero points, validity,
+changed Edition across independent calls, schema/hash/authority/binding/
+draw/clock/prepared-award mismatch and a terminal callback failure.
+Actual sporting graph validator not executed; rejection tests exercise the
+unchanged conversion gate and propagation of a stand-in terminal failure.
+Instrumented real Edition.fingerprint reads: n=0/1/16/64/128,
+baseline 0/1/16/64/128, candidate 0/1/1/1/1.
+No hash on any rejected/unranked path. Ordered output JSON SHA-256:
+- n=0 4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945
+- n=1 976c9c1755ea89f8bd79e81b201b7d72914a3a9487da026eba38bcf2ea61b3d6
+- n=16 9ce5932532b60d799416282c3360dec820a76dc9820a183d9b9c18f76fcf282c
+- n=64 6b94bc816d64c44524df5055aba6b0e45b3e6296293b92e50cff5b66172a6628
+- n=128 f184b15ff63c5d76a67a7d310da353a3b49ddd869f792d86c053285f0d80462c
+
+### Reproduction on full checkout
+
+The experiment script imports the actual full production modules; local
+measurements used the extracted versions as described. To isolate from
+Round 3, use a pristine baseline worktree and a second baseline worktree
+with only this commit's calendar_tour.py diff applied (do not switch to
+the aggregate experiment HEAD for A/B).
+
+```bash
+EXP=$(pwd)
+P=src/beta_engine/domain/tournaments/calendar_tour.py
+git worktree add --detach /tmp/awards-A be945627247998984b065050d9f473dd9bd172cd
+git worktree add --detach /tmp/awards-B be945627247998984b065050d9f473dd9bd172cd
+git diff 4f17eae224a13805681d31b93a63a1b463be330e <round-6-commit> -- "$P" | git -C /tmp/awards-B apply
+for n in 16 64 128; do
+  for order in 'A B' 'B A' 'A B' 'B A' 'A B'; do
+    for v in $order; do
+      PYTHONPATH=/tmp/awards-$v/src python -B "$EXP/scripts/experiment_03_edition_fingerprint.py" --n "$n" --repeat 160
+    done
+  done
+done
+PYTHONPATH=/tmp/awards-A/src python -B "$EXP/scripts/experiment_03_edition_fingerprint.py" --verify
+PYTHONPATH=/tmp/awards-B/src python -B "$EXP/scripts/experiment_03_edition_fingerprint.py" --verify --candidate
+```
+
+Actual native gate: run existing tests/domain/test_native_canonical_knockout_contracts.py,
+tests/api/test_calendar_canonical_knockout_flow.py and
+tests/api/test_native_canonical_knockout.py (actual Q/Main partial Save,
+restart, terminal and ranking points assertions), plus historical calendar
+Tour contract tests; compare authenticated Saved v2 W13/W16 stage with
+profile_native_official_ranking.py, exact fixture SHA and call counts of
+edition_results / full native bridge. Validate contributions, Race,
+receipt, persisted snapshot and restart. Full repository collection and
+real fixture remain unavailable in current environment. No claim these tests
+have passed.
+
+### Next concrete step
+Next "pokračuj": investigate a separate larger source of repeated work:
+`prepare_native_tour_week` computes health_history_fingerprint from a
+complete list of h.model_dump(mode="json") for all prepared health states.
+Check health history ownership, existing incremental hashes, scope memo
+and appended checkpoint fingerprint implementations and previous
+optimizations BEFORE prototyping; if redundant with existing machinery
+or another experiment, close immediately. Target actual repeated
+serialization with no change to hash bytes, no new long-lived cache,
+history loss, trust shortcuts, or combined benchmark credit. A short
+isolated component test must include a changed prior health state,
+append, restart/fresh-scope and divergent Branch case. If authentic
+health fixtures cannot be acquired, clearly separate source-derived
+component timing from real stage evidence. Do not reopen closed layout.

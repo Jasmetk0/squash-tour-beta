@@ -623,7 +623,13 @@ def edition_results(authority, event):
         published = CalendarRankingWeek(season_index=target.season_index, week=target.season_week)
         completed = ranking_week(event.week)
         results = []
-        for award in event.ranking_awards:
+        awards = event.ranking_awards
+        if not awards:
+            return ()
+        # Every award has the same already resolved Edition source. Compute
+        # its canonical fingerprint once; never retain it across calls.
+        edition_fingerprint = authority.edition.fingerprint
+        for award in awards:
             qualification = (
                 award.ranking_points_awarded
                 if award.reached_stage.startswith("qualification_")
@@ -633,7 +639,7 @@ def edition_results(authority, event):
                 edition_id=event.tournament_id,
                 player_id=award.player_id,
                 source_fingerprint=canonical_hash({
-                    "edition": authority.edition.fingerprint,
+                    "edition": edition_fingerprint,
                     "played": played_fingerprint,
                     "award": award.award_fingerprint,
                 }),

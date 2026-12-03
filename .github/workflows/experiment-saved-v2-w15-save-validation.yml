@@ -1,0 +1,122 @@
+name: Saved v2 W15 full Save validation (diagnostic)
+on:
+  push:
+    branches:
+      - experiment/saved-v2-w15-save-validation
+    paths:
+      - '.github/workflows/experiment-saved-v2-w15-save-validation.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ab:
+    name: W15 full Save and restart
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 78293936d173d8528a8f41008ae9a191a08d6527
+          path: engine
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c1513a52ab725c67764ca693c4e262efd7612253
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 7bbf30805f6f1541781ac85255f176d277cecce0
+          path: diag
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Fetch and authenticate the original W15 snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15245414522/zip" > "$RUNNER_TEMP/snapshots.zip"
+          echo "00d901d41d70ab196d462e5770f469e3e95c4d44e90dc31d75edd365e3e2be60  $RUNNER_TEMP/snapshots.zip" | sha256sum -c
+          mkdir -p "$RUNNER_TEMP/snap"
+          unzip -q "$RUNNER_TEMP/snapshots.zip" after-W15.sqlite -d "$RUNNER_TEMP/snap"
+          echo "3f443dd390dab3a97891f04929cbca2e402efdf444f0e5a66cd4d7584593a304  $RUNNER_TEMP/snap/after-W15.sqlite" | sha256sum -c
+      - name: Prepare locked dependencies and isolated candidate patches
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install -q --only-binary=:all: --require-hashes -r engine/.github/requirements/fast-ci-linux.lock.txt
+          mkdir -p "$RUNNER_TEMP/evidence"
+          cat > "$RUNNER_TEMP/B.patch" <<'PATCH'
+          diff --git a/src/beta_engine/infrastructure/db/saved_v2_store.py b/src/beta_engine/infrastructure/db/saved_v2_store.py
+          --- a/src/beta_engine/infrastructure/db/saved_v2_store.py
+          +++ b/src/beta_engine/infrastructure/db/saved_v2_store.py
+          @@ -100,7 +100,10 @@
+           _SCALAR = re.compile(
+               r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?|true|false|null|NaN|-?Infinity"
+           )
+          -_decoder = json.JSONDecoder()
+          +# Only raw_decode's end offset is used by the writer. Keep the standard JSON
+          +# scanner and its validation, but discard each completed object instead of
+          +# retaining the entire decoded tree solely to find a container boundary.
+          +_decoder = json.JSONDecoder(object_hook=lambda _object: None)
+           
+           
+           class SavedV2IntegrityError(ValueError):
+          PATCH
+          cat > "$RUNNER_TEMP/C.patch" <<'PATCH'
+          diff --git a/src/beta_engine/infrastructure/db/saved_v2_store.py b/src/beta_engine/infrastructure/db/saved_v2_store.py
+          --- a/src/beta_engine/infrastructure/db/saved_v2_store.py
+          +++ b/src/beta_engine/infrastructure/db/saved_v2_store.py
+          @@ -449,7 +449,17 @@ def add(self, run_id, digest, text, start, end):
+                           return
+                   prefix = text[start:start + INDEX_PREFIX]
+                   tail = text[end - INDEX_TAIL:end]
+          -        sha = hashlib.sha256(text[start:end].encode("utf-8")).digest()
+          +        # Large authenticated values may be hundreds of MiB. Hash in bounded
+          +        # character blocks rather than allocating a complete slice AND its
+          +        # UTF-8 bytes simultaneously. Preserve exact SHA-256 and slice behavior.
+          +        block = 1024 * 1024
+          +        if end - start <= block or not (0 <= start <= end <= len(text)):
+          +            sha = hashlib.sha256(text[start:end].encode("utf-8")).digest()
+          +        else:
+          +            hasher = hashlib.sha256()
+          +            for position in range(start, end, block):
+          +                hasher.update(text[position:min(position + block, end)].encode("utf-8"))
+          +            sha = hasher.digest()
+                   with self._lock:
+                       self._entries[key] = (prefix, end - start, tail, sha)
+                       self._by_prefix.setdefault((run_id, prefix), {})[digest] = (end - start, tail, sha)
+          PATCH
+          cat "$RUNNER_TEMP/B.patch" "$RUNNER_TEMP/C.patch" > "$RUNNER_TEMP/BC.patch"
+          for variant in B C BC; do
+            git -C engine apply --check "$RUNNER_TEMP/$variant.patch"
+          done
+          { lscpu; free -b; "$RUNNER_TEMP/venv/bin/python" -m pip freeze --all; } > "$RUNNER_TEMP/evidence/host.txt"
+      - name: Compare original, decoder-only, chunked SHA-only and both through HTTP Save and restart
+        run: |
+          set -euo pipefail
+          export TRIAL_PYTHON="$RUNNER_TEMP/venv/bin/python" SNAP_DIR="$RUNNER_TEMP/snap" RUNS_DIR="$RUNNER_TEMP/runs"
+          export HARNESS_FILE="$PWD/harness/scripts/profile_native_tour_inspection.py"
+          export SAVE_SCENARIO=sporting HTTP_TIMEOUT_S=1800 REPORT_OVER_120S=1 WALL_SECONDS=2100
+          diag="$PWD/diag/scripts/diag_save_peak_20261202"
+          base=78293936d173d8528a8f41008ae9a191a08d6527
+          out="$RUNNER_TEMP/evidence"
+          for label in A1 B C BC A2; do
+            patch=""
+            if [[ "$label" != A* ]]; then patch="$RUNNER_TEMP/$label.patch"; fi
+            bash "$diag/run_phase_trial.sh" engine "$base" 15 "$out" "$label" "$patch"
+          done
+          git -C engine diff --exit-code
+          "$TRIAL_PYTHON" "$diag/compare_trials.py" "$out:A1" "$out:B" "$out:C" "$out:BC" "$out:A2" | tee "$out/comparison.txt"
+          "$TRIAL_PYTHON" "$diag/ab_table.py" "$out" A1 B C BC A2 | tee "$out/ab-table.md"
+          cat "$out/ab-table.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve reports and logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: saved-v2-w15-save-validation-${{ github.run_id }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: warn
+          retention-days: 30

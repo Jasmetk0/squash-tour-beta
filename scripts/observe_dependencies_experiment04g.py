@@ -9,7 +9,8 @@ import subprocess
 import sys
 import threading
 import time
-from unittest.mock import patch, ExitStack
+from contextlib import ExitStack
+from unittest.mock import patch
 
 
 def main():

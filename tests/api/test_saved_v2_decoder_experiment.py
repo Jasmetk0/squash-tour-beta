@@ -67,6 +67,30 @@ def verified_state(server, path):
                 rows=rows, formats=formats, envelopes=envelopes, nodes=nodes)
 
 
+def _reference_add(self, run_id, digest, text, start, end):
+    if end - start < st.THRESHOLD:
+        return
+    key = (run_id, digest)
+    with self._lock:
+        if key in self._entries:
+            self._entries.move_to_end(key)
+            return
+    prefix = text[start:start + st.INDEX_PREFIX]
+    tail = text[end - st.INDEX_TAIL:end]
+    sha = hashlib.sha256(text[start:end].encode("utf-8")).digest()
+    with self._lock:
+        self._entries[key] = (prefix, end - start, tail, sha)
+        self._by_prefix.setdefault((run_id, prefix), {})[digest] = (end - start, tail, sha)
+        while len(self._entries) > self._max:
+            (old_run, old_digest), (old_prefix, *_rest) = self._entries.popitem(last=False)
+            bucket = self._by_prefix.get((old_run, old_prefix))
+            if bucket is not None:
+                bucket.pop(old_digest, None)
+                if not bucket:
+                    del self._by_prefix[(old_run, old_prefix)]
+
+
+
 def select_decoder(mode):
     # The unproven SHA-dedup direction is deliberately excluded from both arms.
     st.KnownValueIndex.match = _reference_match
@@ -79,13 +103,22 @@ def select_decoder(mode):
         assert st._decoder.raw_decode('{"x":1}')[0] is None
 
 
-def worker(mode, phase, path, output):
+def worker(mode, phase, path, output, hypothesis="decoder"):
     import beta_engine.api.deps as deps
 
     # Unique, deterministic ID range beyond IDs in the immutable prepared Run.
     counter = itertools.count(10**9)
     deps.uuid4 = lambda: SimpleNamespace(hex=f"{next(counter):032x}")
-    select_decoder(mode)
+    if hypothesis == "decoder":
+        # Hypothesis C is excluded from historical B reproduction.
+        st.KnownValueIndex.add = _reference_add
+        select_decoder(mode)
+    else:
+        assert hypothesis == "chunked"
+        st.KnownValueIndex.match = _reference_match
+        st._decoder = json.JSONDecoder()
+        if mode == "plain":
+            st.KnownValueIndex.add = _reference_add
     before_start = time.perf_counter()
     before = file_sha(path)
     with ApiServer(database_url=f"sqlite:///{path}") as server:
@@ -116,6 +149,9 @@ def worker(mode, phase, path, output):
             report["save_wall_s"] = time.perf_counter() - wall
             report["save_cpu_s"] = time.process_time() - cpu
             report["after_save_memory"] = memory_kib()
+            report["large_index_entries_after_save"] = sum(
+                length > 1024 * 1024 for _, length, _, _ in st.KNOWN._entries.values()
+            )
             assert status == 201, receipt
             assert receipt["saved_revision"]["revision_id"] != old_head
             report["receipt"] = _without_wall_clock(receipt)
@@ -127,9 +163,20 @@ def worker(mode, phase, path, output):
     print("DECODER_WORKER " + json.dumps(report, sort_keys=True), flush=True)
 
 
-@pytest.mark.pr_critical
+# The B gate was already executed twice in Fast CI. Keep reproducible as
+# smoke, and use the new C gate in focused PR CI to avoid redundant long runs.
 @pytest.mark.smoke
 def test_boundary_decoder_real_save_paired_restart(tmp_path, monkeypatch, request):
+    _paired_save(tmp_path, monkeypatch, request, "decoder")
+
+
+@pytest.mark.pr_critical
+@pytest.mark.smoke
+def test_chunked_index_real_save_paired_restart(tmp_path, monkeypatch, request):
+    _paired_save(tmp_path, monkeypatch, request, "chunked")
+
+
+def _paired_save(tmp_path, monkeypatch, request, hypothesis):
     monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
     monkeypatch.setenv("BETA_ENGINE_MATCH_WORKERS", "0")
     _deterministic_ids(monkeypatch)
@@ -146,7 +193,7 @@ def test_boundary_decoder_real_save_paired_restart(tmp_path, monkeypatch, reques
     def invoke(mode, phase, path, output):
         proc = subprocess.run(
             [sys.executable, "-m", "tests.api.test_saved_v2_decoder_experiment",
-             mode, phase, str(path), str(output)],
+             mode, phase, str(path), str(output), hypothesis],
             cwd=root, env=env, text=True, capture_output=True, timeout=110,
         )
         assert proc.returncode == 0, proc.stdout[-6000:] + "\n" + proc.stderr[-6000:]
@@ -191,26 +238,30 @@ def test_boundary_decoder_real_save_paired_restart(tmp_path, monkeypatch, reques
         else:
             print(line, flush=True)
 
-    emit("EXPERIMENT_1981_DECODER_META", {
+    tag = "EXPERIMENT_1981_" + hypothesis.upper()
+    emit(tag + "_META", {
         "fixture": result["fixture"], "machine": result["machine"],
         "prepared_sha256": prepared_sha,
     })
     for i, pair in enumerate(reports):
         write = pair["write"]
         restart = pair["restart"]
-        emit("EXPERIMENT_1981_DECODER_CASE", {
+        emit(tag + "_CASE", {
             "case": i + 1, "mode": write["mode"], "input_sha256": write["input_sha256"],
             "execute_wall_s": write["execute_wall_s"], "execute_cpu_s": write["execute_cpu_s"],
             "save_wall_s": write["save_wall_s"], "save_cpu_s": write["save_cpu_s"],
             "before_save_memory": write["before_save_memory"],
             "after_save_memory": write["after_save_memory"],
             "before_save_index_entries": write["before_save_index_entries"],
+            "large_index_entries_after_save": write["large_index_entries_after_save"],
             "verified_state_sha256": write["verified_state_sha256"],
             "verified_state_bytes": write["verified_state_bytes"],
             "restart_sha256": restart["verified_state_sha256"],
             "restart_startup_inspect_wall_s": restart["startup_inspect_wall_s"],
         })
-    emit("EXPERIMENT_1981_DECODER_EQUAL", {
+    if hypothesis == "chunked":
+        assert len({r["large_index_entries_after_save"] for r in writes}) == 1
+    emit(tag + "_EQUAL", {
         "exact_history_and_physical_nodes_equal": True,
         "fresh_process_restarts_equal": True,
         "identical_prepared_input": True, "identical_draft_and_receipt": True,
@@ -218,6 +269,6 @@ def test_boundary_decoder_real_save_paired_restart(tmp_path, monkeypatch, reques
 
 
 if __name__ == "__main__":
-    mode, phase, path, output = sys.argv[1:]
+    mode, phase, path, output, hypothesis = sys.argv[1:]
     assert mode in ("plain", "candidate") and phase in ("save", "restart")
-    worker(mode, phase, Path(path), Path(output))
+    worker(mode, phase, Path(path), Path(output), hypothesis)

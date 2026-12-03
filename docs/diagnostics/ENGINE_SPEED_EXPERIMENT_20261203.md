@@ -1390,3 +1390,78 @@ getter execution, do not implement latest-anchor skip or #1986's
 terminal_players optimization. If measured contribution is tiny,
 close on this fixture and choose a different independent hypothesis.
 No timing or test success claimed yet. Draft DO NOT MERGE.
+
+
+## Round 14 — roster profile tiny on W6; close, new sporting-age hypothesis
+
+Fast CI run 47078503724, backend job 144156038524, HEAD 5dd3c16e5bbec74493089f159a26269fc4c13057,
+67 passed, 6501 deselected, 1 warning in 159.25s.
+https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47078503724/job/144156038524
+Raw exact profile saved as
+docs/diagnostics/ENGINE_SPEED_EXPERIMENT_03_ROSTER_ROUND14.json.
+Same authentic W6 Saved v2 input 90a2ef3e5bd8b443a2ab913a63528cd18fd89df8a44287ce2ae99926a290a8fa;
+12 current players, 13 after target birth; AMD EPYC 7763, Python 3.11.18,
+baseline source tree 3e72eb4a55cb6c80a0dbe128cfb3b228c4f86989.
+Plain/profiled preview fingerprint cb1cf7b7cdb46790844960bebe0ed0e5f26b20e1ec137fe86cc1a95d0e083fd3,
+preview body eefb4bca5040902be4f04257a8e550a1bcc87b8a855cbfde592e70ad88257524,
+successor 063660a71575d6f316f45f1beda7d69538e76bd5108fad56872042706f66e925, all exact.
+No Save was executed by stage; this is diagnostic observation only.
+
+| Phase | Calls | Repeat identity calls | Inclusive CPU ms | Repeat CPU ms | Events visited |
+|---|---:|---:|---:|---:|---:|
+| Context | 41 | 34 | 0.879417 | 0.648817 | 110 |
+| Prepare | 8 | 6 | 0.324353 | 0.189002 | 49 |
+
+Profiled preparation CPU 111.8 ms / wall 111.9 ms; uninstrumented
+114.6 / 114.7 ms. Only 0.17% of profiled preparation CPU attributable
+to repeated same-object outer getter calls, an optimistic upper bound
+not measured speedup. All 49 calls exact v13 inside replay scope;
+same-identity repeat criterion within phase, not proof of same scope.
+Six repeats in prepare split equally across native sporting intake
+(155/161/194) and development kernel (166/168/176).
+**CLOSE** this direction on available evidence; no cache or historical
+anchor shortcut. Larger authentic fixture may differ. Do not construct
+one solely for this tiny measured contribution. Moved our completed
+profile test to smoke for explicit reproduction, not shared policy.
+
+### New independent H: hoist constant calendar position in development
+
+Round-14 overlap review: #1986 already tackles natural Health copying
+and unchanged development attribute pairs; avoid both. No explicit
+age_in_run_years hoist in the other seven PR descriptions (not exhaustive
+commit review). Source baseline calendar_sporting_week.py blob
+6ce5b63684bfa24b2a9b100579007089ad657bb0 lines 124-132 and 177:
+age_in_run_years converts the same completed_week.calendar_position
+once per player, and RunWeekPosition.calendar_position calls
+RunCalendar.season_to_calendar (blob
+55f67013d0b1261b628a1c27380eed70b8de81ab). Separate from Round 3 ordinal
+validation optimization; no changes to ordinal, Fraction arithmetic,
+RNG, direction, attributes or recovery. New isolated candidate hoists
+only the exact immutable RunWeekPosition+RunCalendar conversion lazily
+on first iteration, preserving empty-population path and subclass
+fallback. No runtime source commit. The candidate is compiled from
+the exact baseline kernel function in a private namespace; no change
+to other engine functions or shared checkout.
+
+Added scripts/experiment_03_sporting_age.py and
+tests/domain/test_experiment_03_sporting_age.py. Uses a detached local
+common-baseline worktree; actual production kernel and player DTOs,
+synthetic 1040-player projection, explicit fixed source fingerprint,
+not authentic Saved/HTTP. W52/O35, W61/O37, W80/O80 at final week of
+second season; mixed ages 15-50, count pattern, actual attributes,
+official retirement and fixed seed. Profile getter counts separately
+(1040 -> expected 1), 3 paired AB/BA/AB per scenario, timing of full
+develop_and_recover only, exact complete developed/recovered DTO
+hash, changed seed, nonofficial, bad counts, wrong week and subclass
+fallback. No whole-engine claim; no timing threshold. Record actual
+CPU/wall and ranges when CI provides result. No benchmark RSS claimed.
+No shared workflow or selector changes. Reproduce:
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/domain/test_experiment_03_sporting_age.py --maxfail=1
+```
+
+Next "pokračuj": inspect new CI exact EXPERIMENT03_SPORTING_AGE record
+or failure. If actual reduction is tiny/overlaps, close; if robust,
+consider isolated production implementation and existing native
+correctness gate, never attribute #1986 savings to this change.
+Draft DO NOT MERGE.

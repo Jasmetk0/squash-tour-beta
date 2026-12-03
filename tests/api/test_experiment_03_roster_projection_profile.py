@@ -8,7 +8,7 @@ import pytest
 
 from tests.api.test_experiment_03_health_stream_native_ab import BASE, DRIVER, git, run, sha
 
-pytestmark = pytest.mark.pr_critical
+pytestmark = pytest.mark.smoke  # Completed diagnostic; explicit reproduction only.
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = ROOT / "scripts/experiment_03_roster_profile.py"
 

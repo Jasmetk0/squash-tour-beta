@@ -190,6 +190,9 @@ def _snapshot_fingerprint(snapshot: CalendarOfficialRankingSnapshot) -> str:
     # shapes. The standard snapshot owns a tuple of rows in canonical order.
     if type(snapshot) is not CalendarOfficialRankingSnapshot or type(getattr(snapshot, "rows", None)) is not tuple:
         return _hash(snapshot.model_dump(mode="json"))
+    # Small snapshots use the original fast path; threshold is experimental.
+    if len(snapshot.rows) < 2048:
+        return _hash(snapshot.model_dump(mode="json"))
     header = snapshot.model_dump(mode="json", exclude={"rows"})
     digest = hashlib.sha256()
 

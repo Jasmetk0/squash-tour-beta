@@ -476,13 +476,21 @@ class KnownValueIndex:
             bucket = self._by_prefix.get((run_id, text[start:start + INDEX_PREFIX]))
             candidates = sorted(bucket.items(), key=lambda item: -item[1][0]) if bucket else ()
         size = len(text)
+        # Within this lookup, start and text are fixed. Every candidate with
+        # the same end denotes the identical UTF-8 slice, regardless of its
+        # stored digest. Keep only the computed digest, never the text.
+        candidate_hashes: dict[int, bytes] = {}
         for digest, (length, tail, sha) in candidates:
             end = start + length
             if end > size or text[end - INDEX_TAIL:end] != tail:
                 continue
             if end < size and text[end] not in ",]}":
                 continue
-            if hashlib.sha256(text[start:end].encode("utf-8")).digest() == sha:
+            actual = candidate_hashes.get(end)
+            if actual is None:
+                actual = hashlib.sha256(text[start:end].encode("utf-8")).digest()
+                candidate_hashes[end] = actual
+            if actual == sha:
                 return end, digest
         return False if candidates else None
 

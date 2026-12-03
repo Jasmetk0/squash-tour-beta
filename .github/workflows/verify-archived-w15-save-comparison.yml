@@ -1,0 +1,54 @@
+name: Verify the archived W15 comparison
+on:
+  push:
+    branches:
+      - experiment/saved-v2-w15-save-validation
+    paths:
+      - '.github/workflows/verify-archived-w15-save-comparison.yml'
+permissions:
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify the published archive and check all five reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15743681820/zip" > "$RUNNER_TEMP/receipt.zip"
+          echo "31c5be4fe2a7992fd0580c0b1c3a48cb2ddfefa4006aee24c3b08ff4e0d0dd11  $RUNNER_TEMP/receipt.zip" | sha256sum -c
+          python - "$RUNNER_TEMP/receipt.zip" <<'PY'
+          import json
+          import sys
+          import zipfile
+          from pathlib import PurePosixPath
+
+          with zipfile.ZipFile(sys.argv[1]) as archive:
+              def read(name):
+                  path, = (p for p in archive.namelist() if PurePosixPath(p).name == name)
+                  return archive.read(path).decode()
+
+              arms = ("A1", "B", "C", "BC", "A2")
+              reports = {arm: json.loads(read(f"{arm}-result.json")) for arm in arms}
+              comparison = read("comparison.txt")
+              assert comparison.count(" EQUAL save_wall=") == 4
+              assert "DIFFERS" not in comparison
+              table = read("ab-table.md").strip().splitlines()
+              metrics = {row["label"]: row for row in json.loads(table[-1])}
+              assert tuple(metrics) == arms
+              fields = ("snapshot", "history", "exact_saved_tables", "final_view_digest", "states")
+              for arm, report in reports.items():
+                  assert report["restart_view_equal"] is True
+                  assert report["repository_head"] == "78293936d173d8528a8f41008ae9a191a08d6527"
+                  assert all(report[k] == reports["A1"][k] for k in fields), arm
+                  assert report["requests"][-1]["process"] == "restart-child", arm
+                  save = [row for row in report["requests"] if row["kind"] == "POST save"][-1]
+                  assert save["wall"] == metrics[arm]["wall"]
+                  assert save["process_cpu"] == metrics[arm]["cpu"]
+                  print(arm, save["wall"], save["process_cpu"], metrics[arm]["peak"],
+                        [(row["label"], row["wall"]) for row in report["requests"] if row["over_120s"]])
+              print(comparison)
+              print("\n".join(table))
+          PY

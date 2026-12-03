@@ -1,0 +1,47 @@
+diff --git a/src/beta_engine/domain/players/calendar_native_ranking_bridge.py b/src/beta_engine/domain/players/calendar_native_ranking_bridge.py
+--- a/src/beta_engine/domain/players/calendar_native_ranking_bridge.py
++++ b/src/beta_engine/domain/players/calendar_native_ranking_bridge.py
+@@ -21,6 +21,7 @@
+     calculate_calendar_official_ranking,
+ )
+ from beta_engine.domain.rankings.official import FrozenInput, OfficialRankingPolicy
++from beta_engine.domain.replay_scope import active_memo
+ from beta_engine.domain.run_packages import canonical_hash
+ from beta_engine.domain.tournaments.calendar_tour import ranking_week
+ 
+@@ -100,9 +101,32 @@
+             raise ValueError("Previous ranking contains an athlete without prior Tour Entry")
+ 
+ 
+-def result_source_fingerprints(results) -> tuple[str, ...]:
+-    """Every source result, counted or expired, is retained in the proof."""
+-    return tuple(sorted(canonical_hash(r.model_dump(mode="json")) for r in results))
++_MAX_SOURCE_FINGERPRINT_RESULTS = 8192
++
++
++def result_source_fingerprints(results) -> tuple[str, ...]:
++    """Every source result, counted or expired, is retained in the proof."""
++    memo = active_memo()
++    if memo is None or type(results) is not tuple:
++        return tuple(sorted(canonical_hash(r.model_dump(mode="json")) for r in results))
++    if len(results) > _MAX_SOURCE_FINGERPRINT_RESULTS:
++        memo.pop("ranking_source_fingerprints_last", None)
++        return tuple(sorted(canonical_hash(r.model_dump(mode="json")) for r in results))
++    old_results, old_hashes, old_sorted = memo.get("ranking_source_fingerprints_last", ((), (), ()))
++    if results is old_results:
++        return old_sorted
++    hashes = []
++    for i, result in enumerate(results):
++        if i < len(old_results) and result is old_results[i] and type(result) is CalendarRankingResult:
++            hashes.append(old_hashes[i])
++        else:
++            hashes.append(canonical_hash(result.model_dump(mode="json")))
++    ordered = tuple(sorted(hashes))
++    if all(type(result) is CalendarRankingResult for result in results):
++        memo["ranking_source_fingerprints_last"] = (results, tuple(hashes), ordered)
++    else:
++        memo.pop("ranking_source_fingerprints_last", None)
++    return ordered
+ 
+ 
+ def calculate_native_ranking_from_signed_lifecycle(

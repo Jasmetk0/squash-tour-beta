@@ -436,3 +436,180 @@ candidate against common baseline with exact sorted proof fingerprints,
 scope isolation and changed/expired result rejection. Avoid new unbounded
 cache and do not duplicate previous ranking proof optimization. If source
 inspection disproves the hypothesis, document that and select a fresh one.
+
+
+## Round 5 — result-source fingerprint reuse within a private replay (2026-12-03)
+
+**Conditional candidate, not applied.** The current baseline already memoizes
+the much larger Edition preparation, so no duplicate cache of published
+results is proposed. An isolated last-sequence hash prototype is saved
+for a future real hit-rate gate; no integration on synthetic speedup alone.
+
+### Source findings and hypothesis
+Common baseline `be945627247998984b065050d9f473dd9bd172cd`.
+- `calendar_tour.py` blob 2a5224028c4219f5979d495800f4bb44d22aa049:
+  published_edition_results uses identity_values(authority,event,key=calendar)
+  in private replay scope. Same immutable results may recur across week prefixes.
+- `calendar_native_tour_week.py` blob 0f9a5014d99786e17484fa83758cdd5789045e32:
+  native_confirmed_results also has an existing bounded verified-input cache
+  (4 entries / 65536 total results) keyed by authenticated state/checkpoint
+  fingerprints, target, Run/Branch, clock and schema. It does NOT cache the
+  bridge's final sorted source fingerprints.
+- `calendar_native_ranking_bridge.py` blob 636a1ccdab4c6e0fd5c17eef82a3fff85528e986:
+  result_source_fingerprints recomputes canonical_hash(model_dump(mode="json"))
+  for every source result, including expired and uncounted, every call.
+- `calendar_global_slots.py` blob c8d729dd151ee4a1b52748a39981c8049e7ea995:
+  global_replay_projection_scope enters replay_value_scope.
+  `replay_scope.py` blob 9f90147694f58d2d4937df5d8ed4d508cee26f64
+  explicitly owns private freshly decoded frozen models; no mutation/exposure
+  during scope; scope reset at outer exit. This is the existing immutable
+  ownership contract, not a new verification authority.
+- Actual overlap frequency in a real replay is NOT established. Repeated
+  same-identity sequences and shared prefixes are plausible from these
+  existing memo boundaries, but fresh decode, eviction, reorder and different
+  scope may prevent reuse.
+
+Candidate: keep a **single** last tuple of results, per-position hashes and
+sorted output in the existing operation-local memo, up to 8192 results.
+Identical tuple returns sorted output; equal positional object identities
+reuse only the corresponding digest; all other records are freshly hashed.
+No cache for non-tuple or outside scope; over limit drops cache and takes
+ordinary path. Non-exact CalendarRankingResult objects are not retained.
+Scope assumes valid, immutable private DTOs as before; no support for
+mutating internals with model_construct/object.__setattr__ in scope.
+Does not skip ranking input validation, change canonical JSON, filter expired
+facts, accept a stored hash, or cross scope. Not a cache of validation
+successes. Bound is an experimental choice, not tuned to a real Run; a retained
+8192-result tuple can extend the lifetime of those DTOs as well as retain
+8192 digest strings and two digest-reference tuples. It is not a byte limit.
+Separate from the Round 3 ordinal change and Round 4 patch.
+
+### Measurement provenance
+Reused checksum-verified normalized domain models and original calendar from
+Round 3, not candidate ordinal. Local extracted exact baseline helper and
+canonical_hash body from run_packages.py blob 2e878b8129caa0b238f673b9037566186ddfa6db,
+with actual Pydantic DTOs and replay_scope module; candidate helper code
+identical to standalone patch apart from helper naming and delegation to the
+same baseline fallback. No full bridge import in the local environment:
+its other dependencies are not checked out. Python 3.13.5, Pydantic 2.13.5,
+Linux x86_64. Real native fixture and full checkout remain unavailable.
+Reproduction script imports actual full bridge on a normal checkout.
+
+36 fresh processes for helper-only (6 cases x 3 paired repeats, AB/BA/AB,
+5 calls each, 180 calls); 18 more processes for ranking+helper (3 cases x 3
+paired repeats, 4 calls each, 72 calls). Fixture creation, rebuild of models,
+and digest comparison outside timer; accumulated output tuples retained
+equally in both variants. Interrupted orchestration resumed from recorded rows.
+Helper fixture contains 16 results per synthetic Edition, Unicode in Edition
+ID, varied points, ranks and validity fields; prefix grows by 64 result
+objects each invocation. Rebuild uses independent Pydantic models of identical
+values, not shared identities. No sport simulation. Integrated component uses
+the prior Round 3 synthetic ranking fixture, W52, 1040 players, seed 1983,
+no zeros, same inputs and previous snapshot for four calculations. It includes
+the actual full ranking candidate and fingerprint plus extracted proof helper,
+NOT the actual adoption bridge or week transition.
+
+### Results
+Helper-only median wall / CPU in ms for all five calls, peak process RSS in KiB.
+
+| n / mode | Wall A → B | CPU A → B | RSS A → B |
+|---|---:|---:|---:|
+| 4000, fresh scope each call | 156.205 → 177.195 (+13.4%) | 156.051 → 177.236 | 108680 → 108680 |
+| 4000, same tuple in scope | 179.528 → 33.938 (−81.1%) | 179.517 → 33.939 | 108688 → 106896 |
+| 4000, growing shared prefix | 166.494 → 38.004 (−77.2%) | 166.328 → 37.981 | 108560 → 106892 |
+| 4000, rebuilt equal objects | 170.157 → 166.375 (−2.2%) | 170.145 → 166.357 | 150156 → 150156 |
+| 8192, growing shared prefix | 374.844 → 84.730 (−77.4%) | 373.411 → 84.718 | 120844 → 117648 |
+| 12000, over bound same tuple | 530.228 → 483.445 (−8.8%) | 530.026 → 483.010 | 131856 → 131984 |
+
+Raw process wall ms A / B:
+- 4000 cold: 168.621,154.238,156.205 / 177.195,178.881,173.852
+- 4000 repeat: 157.649,185.703,179.528 / 35.418,33.938,32.372
+- 4000 prefix: 166.494,168.550,157.013 / 37.504,41.317,38.004
+- 4000 rebuild: 157.831,182.191,170.157 / 166.375,192.289,164.513
+- 8192 prefix: 374.844,380.446,358.654 / 84.730,86.168,80.011
+- 12000 repeat: 582.169,491.302,530.228 / 471.691,483.445,497.221
+
+Over-bound takes the original hash path every time; apparent −8.8% is
+environment variation, not creditable optimization. No stable memory benefit.
+Cold cost is important; repeated shared identity is required for payoff.
+
+Ranking + fingerprint component, median per four complete calculations:
+
+| Results / scope | Wall A → B ms | CPU A → B ms | RSS A → B KiB |
+|---|---:|---:|---:|
+| 4000, shared | 419.539 → 320.999 (−23.5%) | 419.358 → 320.783 | 127932 → 126992 |
+| 4000, fresh | 397.155 → 413.850 (+4.2%) | 397.145 → 413.399 | 119448 → 119420 |
+| 12000, shared, over bound | 1395.030 → 1359.810 (−2.5%) | 1394.789 → 1358.407 | 167488 → 167336 |
+
+Raw process wall ms A / B:
+- 4000 shared: 471.670,386.888,419.539 / 308.572,320.999,345.494
+- 4000 fresh: 531.441,397.155,367.747 / 453.181,396.391,413.850
+- 12000 shared: 1395.030,1321.689,1422.632 / 1359.810,1279.065,1520.953
+
+All 54 processes matched the exact digest for their case. For ranking+helper
+the digest covers each snapshot fingerprint and every sorted result hash.
+4000 integrated: 86da9d9542ff8656a6c3d29f008081111491464f0c54e52fc841a6ba16546be5
+12000 integrated: 39f4166187cabb6be651f402a15d6c37d211c921424503d5b2139def85319113
+Helper 4000 same/fresh/rebuilt:
+b9ac5263141b1b2c0a9e88148164db8365ed21ae5295d68533efc7e7548ec959
+4000 prefix: af1bef0a52e602e4c4715f579fd0816abcb13b781502690c1bad28641b4a695a
+8192 prefix: 6eff8f63a4e5f08dbbb4950bf93574de8ec42ab70be8986eaeb37cdc0bb2a89e
+12000 repeat: 7f4a763e6f5fac20c92010688835c8cc86861e2b415b95432112f7bc4fb77749
+
+Independent local helper verification completed 25 counted checks:
+changed points, source fingerprint, validity, ranked status and publication
+week all change the digest; shrink, reverse, restore, duplicates, list, empty,
+subclass serialization, 8192/8193 boundary, repeated exceptions, nested same
+scope and fresh scope reset. These verify the helper's exact outputs and
+lifetime, not rejection of invalid sporting history by the full bridge.
+Expired results are retained in the input tuple and hashed, not filtered;
+the integrated fixture contains expired results. No Race, Save, restore or
+native signed lifecycle integration test was run.
+
+### Reproduce
+```bash
+EXP=$(pwd)
+git worktree add --detach /tmp/fp-A be945627247998984b065050d9f473dd9bd172cd
+git worktree add --detach /tmp/fp-B be945627247998984b065050d9f473dd9bd172cd
+git -C /tmp/fp-B apply --check "$EXP/scripts/experiment_03_source_fingerprint.patch"
+git -C /tmp/fp-B apply "$EXP/scripts/experiment_03_source_fingerprint.patch"
+for case in '4000 cold' '4000 repeat' '4000 prefix' '4000 rebuild' '8192 prefix' '12000 repeat'; do
+  set -- $case
+  for order in 'A B' 'B A' 'A B'; do
+    for v in $order; do
+      PYTHONPATH=/tmp/fp-$v/src python -B "$EXP/scripts/experiment_03_source_fingerprint.py" --n "$1" --mode "$2"
+    done
+  done
+done
+for case in '500 shared' '500 fresh' '1500 shared'; do
+  set -- $case
+  for order in 'A B' 'B A' 'A B'; do
+    for v in $order; do
+      PYTHONPATH=/tmp/fp-$v/src python -B "$EXP/scripts/experiment_03_source_fingerprint.py" --editions "$1" --scope "$2"
+    done
+  done
+done
+PYTHONPATH=/tmp/fp-A/src python -B "$EXP/scripts/experiment_03_source_fingerprint.py" --verify
+PYTHONPATH=/tmp/fp-B/src python -B "$EXP/scripts/experiment_03_source_fingerprint.py" --verify --candidate
+```
+For a real gate use a short existing authenticated native W13/W16 stage
+fixture and script profile_native_official_ranking.py, with instrumented
+counts (calls, fresh scopes, identity-position hits, over-limit, result
+cardinality, retained bytes/objects) and exact ranking/adoption/Race/
+contribution/Save and restart evidence. Do not retain source models or
+publish new cache state between operations. If typical repeated scope
+reuse is small or retained object cost high, close this prototype. Do not
+combine patches for credit.
+
+### Next concrete step
+Next "pokračuj": test a smaller **no-cache** candidate at
+`calendar_tour.edition_results` canonical branch. The current loop reads
+`authority.edition.fingerprint` for every award; that property serializes
+and hashes the same Edition each time. Hoist this pure value once per
+nonempty award sequence, only after the same authority/terminal/ranked
+checks. Preserve the empty/unranked path and exact award qualification/main
+points, source hash, terminal validation. Examine the actual Edition/award
+classes and existing replay/authority tests, compare canonical vs historical
+paths and measure a short representative 16/64/128-award component case.
+No new cache or retention; no fake full simulation claim. If already
+optimized elsewhere or actual time negligible, record and move on.

@@ -43,3 +43,19 @@ Local measured source SHA-256:
 
 ## Decision
 Promising but bounded, not a season-scale breakthrough. Do not merge. No full MatchResult, replay, Save/restart or sporting equivalence benchmark executed. No production profiling or production tests executed, and no CI pass is asserted. Next evidence: run the existing actual MatchEngine phase profiler; classify provably one-shot call sites; compare full set/cases/ko128 fingerprints and timings on baseline and an integrated candidate, then native Tour Save/restart and Windows build/fallback. Reject if native packaging/maintenance or measured end-to-end benefit does not justify it. Keep stateful RNG unchanged. No shared workflow changes or night matrix dispatch.
+
+## Follow-up: exact baseline source modules (stronger kernel evidence)
+
+After initial measurement, reconstructed the full two source files locally from the GitHub file responses and verified their Git blob IDs against be945627 before executing:
+- src/beta_engine/core/rng.py: 259b63595f1a3db922264ff450f9987b96dece29
+- src/beta_engine/core/types.py: f893b7e8e2bb0a511fd25f1107c52f15f480c938
+
+Both exact modules imported via the existing benchmark --repo-root baseline option using the minimal local source tree (namespace packages, not a complete checkout). Same C/Python benchmark files as in f8b099f9188516f4c461322aa16af034b0cee138. Same hardware, input, 5 fresh processes per variant, alternating order and timing boundary as above. Commands: python bench.py baseline --repo-root baseline --profile; python bench.py {baseline,direct,native} --repo-root baseline (repeat each 5x in the documented order). This supersedes the earlier transcription as the preferred kernel comparison.
+
+| Variant | Wall seconds (5 raw samples) | Median wall s | Median CPU s | Median peak RSS KiB |
+|---|---|---:|---:|---:|
+| baseline | .267316, .263576, .252017, .274367, .263998 | .263998 | .264000 | 96392 |
+| direct | .243701, .250769, .244239, .239356, .235691 | .243701 | .243704 | 96392 |
+| native | .191446, .185950, .185679, .183680, .187781 | .185950 | .185952 | 96392 |
+
+Native median wall reduction 29.56%, 1.420x throughput; median CPU reduction 29.56%. Direct median wall reduction 7.69%. All 15 additional runs matched the original full ordered draw digest b97637783826bf6e3af7d4946672ea7cfd05ae3b54b7e573fc25c1cef8eafa1f. Real-source cProfile: 0.495s total, 34,560 Random constructors 0.184s cumulative (seed 0.174s, C seed alone 0.135s), 44,736 branches 0.191s cumulative, derive 0.146s cumulative (overlapping). No RSS gain shown. Across both rounds 30/30 benchmark runs matched the digest, plus the separate 100,012-seed test. The scope remains a synthetic tree, not full MatchEngine; no claim about the proportion of production latency or full match equivalence. No production changes or complete-engine test performed.

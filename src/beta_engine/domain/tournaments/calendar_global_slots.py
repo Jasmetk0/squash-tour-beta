@@ -405,11 +405,26 @@ def _incremental_tour_fingerprint(value, scope):
                 known = (item, encode(item.model_dump(mode='json')))
                 memo[id(item)] = known
             parts.append(known[1])
-        members[name] = b'[' + b','.join(parts) + b']'
+        members[name] = parts
     while len(memo) > MAX_TOUR_ELEMENT_ENCODINGS:
         memo.pop(next(iter(memo)))
-    text = b'{' + b','.join(encode(key) + b':' + members[key] for key in sorted(members)) + b'}'
-    return hashlib.sha256(text).hexdigest()
+    digest = hashlib.sha256(b'{')
+    for index, key in enumerate(sorted(members)):
+        if index:
+            digest.update(b',')
+        digest.update(encode(key) + b':')
+        member = members[key]
+        if key in _TOUR_ELEMENT_FIELDS:
+            digest.update(b'[')
+            for i, part in enumerate(member):
+                if i:
+                    digest.update(b',')
+                digest.update(part)
+            digest.update(b']')
+        else:
+            digest.update(member)
+    digest.update(b'}')
+    return digest.hexdigest()
 
 
 MAX_RESULT_MATCH_ENCODINGS = 4096

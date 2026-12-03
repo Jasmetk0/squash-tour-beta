@@ -191,7 +191,13 @@ def _native_context(repository, session, run_id, branch_id, _loaded_out=None):
         lifecycle = get_lifecycle(session, run_id=run_id, branch_id=branch_id, week=state.week)
         saved = checkpoint == ctx[5] and state == signed and draft.status == "clean"
         tour_fingerprint = known_fingerprint(state)
-        blockers = service._transition_blockers(state, ctx, session, season=state.week.week == clock.weeks_per_year)
+        blockers = service._transition_blockers(
+            state,
+            ctx,
+            session,
+            season=state.week.week == clock.weeks_per_year,
+            _checkpoint_fingerprint=cp_fingerprint,
+        )
     week = NativeWeek(season_index=state.week.season_index, week=state.week.week)
     # A strict extension may change the current envelope; time scale stays fixed.
     week.ordinal(clock)

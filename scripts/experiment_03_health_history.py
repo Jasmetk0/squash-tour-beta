@@ -65,7 +65,22 @@ def main():
     h=fixture(a.players,a.weeks)
     seq=[h[:k] for k in range(len(h)-4,len(h)+1)]
     fn={'base':baseline,'stream':streaming,'prefix':prefix}[a.variant]
-    out=[];before=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    out=[]
+    # Linux VmHWM describes the current address space, unlike getrusage
+    # ru_maxrss, which can retain the fork parent's pre-exec peak.
+    # Reset only the high-water mark immediately before this component.
+    from pathlib import Path
+    def rss_status():
+        fields = {}
+        for line in Path("/proc/self/status").read_text().splitlines():
+            if line.startswith(("VmRSS:", "VmHWM:")):
+                key, value = line.split(":", 1)
+                fields[key] = int(value.split()[0])
+        return fields
+    before=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    mem_before = rss_status()
+    Path("/proc/self/clear_refs").write_text("5\n")
+    reset = rss_status()
     t,c=time.perf_counter(),time.process_time()
     if a.mode=='shared':
         with replay_value_scope():
@@ -74,6 +89,7 @@ def main():
         for s in seq:
             with replay_value_scope():out.append(fn(s))
     wall,cpu=time.perf_counter()-t,time.process_time()-c
+    memory_after = rss_status()
     peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    print(json.dumps(dict(variant=a.variant,weeks=a.weeks,players=a.players,mode=a.mode,wall=wall,cpu=cpu,rss=peak,rss_before=before,digest=hashlib.sha256(''.join(out).encode()).hexdigest(),python=platform.python_version())))
+    print(json.dumps(dict(variant=a.variant,weeks=a.weeks,players=a.players,mode=a.mode,wall=wall,cpu=cpu,rss=peak,rss_before=before,vmrss_before_kib=mem_before['VmRSS'],vmhwm_before_reset_kib=mem_before['VmHWM'],vmrss_at_reset_kib=reset['VmRSS'],vmhwm_at_reset_kib=reset['VmHWM'],vmhwm_after_kib=memory_after['VmHWM'],vmrss_after_kib=memory_after['VmRSS'],digest=hashlib.sha256(''.join(out).encode()).hexdigest(),python=platform.python_version())))
 if __name__=='__main__':main()

@@ -1123,3 +1123,86 @@ fixture is justified. If not, close the Health direction for general
 engine speed; preserve the correctness evidence and component-level
 memory candidate. Do not start a long season build or rerun synthetic
 benchmarks merely to get a positive number. No merge.
+
+
+## Round 11 — actual DTO time confirmed; RSS measurement invalid for attribution
+
+Fast CI run 47074987329 / backend job 144143906236, HEAD
+0f5874fa99e72edfa9c94cdcdcdb989f594b262d, success; 69 passed, 6498 deselected, 1 warning in
+156.29s. Exact logs persisted in
+docs/diagnostics/ENGINE_SPEED_EXPERIMENT_03_MODEL_SCALING_ROUND11.json.
+https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47074987329/job/144143906236
+
+Production DTO component, 1040 players, three AB/BA/AB pairs per
+52/120 states, five hashes per process, fresh replay scope each time.
+No other round runtime candidate used in the hash routine. Python 3.11.18,
+AMD EPYC 9V45 runner. Actual Pydantic validators and serialization, but
+synthetic history, NOT an authenticated native Saved transition.
+
+| Health states | Wall A/B ms | CPU A/B ms | Wall reduction | Exact digest |
+|---:|---:|---:|---:|---|
+| 52 | 554.124 / 377.469 | 554.093 / 377.441 | 31.88% | 2bc0e655ab7bd4265c9e0f4539a6620fdf16ce69b27c6809788904c841ae0320 |
+| 120 | 2038.643 / 1039.040 | 2038.459 / 1038.949 | 49.03% | 76082db00b826acb7ccf46a48d5d3fcd2c9a42013f32e3abf0f28e7ca3ab47f2 |
+
+All 12 child processes recorded ru_maxrss=382164 KiB before AND after
+timing, including both small and larger inputs. Therefore no usable
+memory attribution from that metric, not evidence of zero memory
+difference. Plausible inherited high-water mark from pytest parent
+across fork/exec, not independently established for this runner.
+Do not claim the earlier reconstructed-model 111 MiB saving is confirmed.
+
+A second native W6 A/B happened automatically as part of unchanged
+PR-critical selection. Independently generated fixture
+e053b9dae12359e4bfd9d02f395ee64e7f3f43fa0831e501762488512e2b5dc2; local candidate 4338aadf96a060b8860a11970269edf936583e48.
+Same input within pair, 18/18 logical Saved revisions equal, both
+fresh-process restart/continuation Preview passed, SQLite quick_check
+ok. Full history digest dfb44c5d6419623fa2af97996b019f539715e77db0eddc42dca5acde8788e255.
+Inspection digest fcbfd29ebd5071e29d1a1a411e6f6d683843cebad0140275f18280f92d1641a1; evidence digest
+27b388266724d24c9d6ab5e74ce900be74d6e9b9fa559924d731b43570ed9e4f. Not comparable across runners/fixture
+regeneration as a multi-pair same-input trial.
+
+| Phase | Wall A/B s | CPU A/B s |
+|---|---:|---:|
+| cold_get | 2.150 / 2.159 | 2.154 / 2.162 |
+| preview | 0.443 / 0.451 | 0.444 / 0.453 |
+| execute | 1.072 / 1.056 | 1.038 / 1.027 |
+| draft_get | 0.652 / 0.679 | 0.653 / 0.681 |
+| save | 0.941 / 0.978 | 0.943 / 0.980 |
+| first_saved_get | 0.382 / 0.445 | 0.383 / 0.446 |
+| restart_cold_get | 2.284 / 2.322 | 2.288 / 2.323 |
+| restart_continuation_preview | 0.471 / 0.477 | 0.471 / 0.478 |
+
+Preview+Execute+Save+first Saved GET 2.838 -> 2.930 s (+3.24%).
+Peak RSS 424.5 -> 416.0 MiB (-8.5 MiB); opposite direction of previous
+W6 pair. Native improvement is NOT established. No more deliberate
+small fixture benchmark or long season generation for this hypothesis.
+Keep streaming as conditional long-history memory candidate, not an
+engine speed claim; C remains separately conditional.
+
+### One bounded measurement repair
+
+Updated only experiment_03_health_history.py and its experiment-specific
+scaling test. No production changes. Read Linux /proc/self/status VmRSS
+and VmHWM, reset VmHWM with /proc/self/clear_refs value 5 immediately
+before timed hash loop, read VmHWM immediately after. This is a new
+phase-local measurement of resident high-water mark, not a repeat
+intended to chase positive timing. Keep original getrusage fields for
+diagnosis. Record pre-reset and post-reset values, phase high-water
+growth, exact digests and raw repetitions. If the Linux interface is
+unavailable or reset ineffective, mark memory as unmeasurable using
+this approach; no further synthetic reruns. This is Linux-only
+experiment instrumentation, not production behavior. No shared workflow
+changes. Existing native test may rerun automatically due to the
+unchanged PR test selection; no new native workload added.
+
+Reproduce:
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/domain/test_experiment_03_health_model_scaling.py --maxfail=1
+```
+Next "pokračuj": inspect new CI exact phase-local VmHWM evidence or
+failure, record it and close the Health general-engine-speed direction.
+If real component memory gain is robust, retain B for a future existing
+long authenticated stage fixture, not build one from scratch here.
+Then open independent new hypothesis, preferably repeated eager
+serialization in a different runtime stage, after checking overlapping
+experiments. Draft DO NOT MERGE.

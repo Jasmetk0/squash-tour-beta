@@ -39,13 +39,16 @@ def test_experiment03_health_stream_production_model_scaling(weeks, capsys):
                 variant, weeks, 1040, "fresh")
             assert row["wall"] > 0 and row["cpu"] > 0
             assert row["rss"] >= row["rss_before"] > 0
+            assert row["vmhwm_after_kib"] >= row["vmhwm_at_reset_kib"] > 0
+            assert row["vmrss_at_reset_kib"] > 0
+            assert row["vmhwm_at_reset_kib"] >= row["vmrss_at_reset_kib"]
             assert len(row["digest"]) == 64
             rows.append({**row, "trial": trial})
     assert len({row["digest"] for row in rows}) == 1
     medians = {
         variant: {
             field: statistics.median(row[field] for row in rows if row["variant"] == variant)
-            for field in ("wall", "cpu", "rss", "rss_before")
+            for field in ("wall", "cpu", "rss", "rss_before", "vmhwm_at_reset_kib", "vmhwm_after_kib", "vmrss_at_reset_kib")
         }
         for variant in ("base", "stream")
     }
@@ -54,4 +57,9 @@ def test_experiment03_health_stream_production_model_scaling(weeks, capsys):
             "weeks": weeks, "players": 1040, "mode": "fresh",
             "timed_hashes": 30, "rows": rows, "medians": medians,
             "digest": rows[0]["digest"],
+            "phase_peak_growth_kib": {
+                v: statistics.median(r["vmhwm_after_kib"] - r["vmhwm_at_reset_kib"]
+                                     for r in rows if r["variant"] == v)
+                for v in ("base", "stream")
+            },
         }, sort_keys=True), flush=True)

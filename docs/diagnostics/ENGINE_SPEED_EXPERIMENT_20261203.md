@@ -1502,3 +1502,65 @@ EXPERIMENT03_SPORTING_AGE record; if timing is tiny or overlapping,
 close this hypothesis. If a distinct fixture issue remains, inspect
 the now-complete traceback, avoid repeated repairs without new evidence.
 Do not claim optimization or merge before results. Draft DO NOT MERGE.
+
+
+## Round 17 — age hoist correctness PASS; close on weak/unstable timing
+
+Round 16 was only a status check while the repaired CI was running,
+no source or report changes. Fast CI run 47114634033, backend job
+144282335259, tested HEAD 9a064f73d91a53005e9747b1cdbe73b4d73dd3c5,
+success: 67 passed, 6502 deselected, 1 warning in 43.86s.
+https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47114634033/job/144282335259
+Exact raw records persisted in
+docs/diagnostics/ENGINE_SPEED_EXPERIMENT_03_SPORTING_AGE_ROUND17.json.
+The strict JSON fixture repair succeeded.
+
+Real baseline develop_and_recover kernel and production validated
+player/identity DTOs, synthetic 1040-player population at W52/W61/W80
+end of second season, not an authenticated Saved transition. Same seed
+and inputs, candidate isolated from baseline source in private namespace.
+Three AB/BA/AB pairs per scenario, 18 timed kernel calls, no RSS.
+Getter count separately measured 1040 -> 1 in every scenario, with
+1040 -> 1040 for subclass fallback. Exact developed/recovered DTO
+hashes in all timed and counted runs. All 15 differential checks pass
+(changed seed, nonofficial, wrong counts, wrong week, subclass fallback
+per width); exception type/message equality for both invalid cases.
+
+| W/O | Median wall A/B ms | Median CPU A/B ms | Wall change | Wall range A/B ms |
+|---|---:|---:|---:|---:|
+| 52/35 | 62.686 / 59.488 | 62.666 / 59.476 | -5.10% | 60.825–147.071 / 58.712–60.864 |
+| 61/37 | 62.182 / 60.366 | 62.178 / 60.363 | -2.92% | 61.792–63.931 / 59.583–60.373 |
+| 80/80 | 66.381 / 153.607 | 66.378 / 153.594 | 131.40% | 61.650–155.324 / 150.012–156.974 |
+
+W52 includes 147ms baseline outlier, W80 includes 155ms baseline
+outlier and all three B near 150ms. These are CPU as well as wall
+variations; GC/allocator effects plausible but unmeasured, do not
+attribute them to a cause. No stable general speed benefit.
+W61 separation is only 1.8ms median on 1040 players, W52 ranges
+overlap. **CLOSE** this as standalone adoption candidate, no production
+implementation, no more timing reruns. Keep prototype/repro and raw
+evidence. Move only this completed experiment test to smoke for explicit
+reproduction (all passed; no failure concealment); unchanged shared CI
+policy and baseline. No runtime files modified.
+
+### Next independent hypothesis
+
+Inspect preview change-summary computation in
+src/beta_engine/domain/tournaments/calendar_native_tour_week.py
+baseline blob 0f9a5014d99786e17484fa83758cdd5789045e32,
+lines 288–306: for every unequal pair of completed/recovered
+PlayerSportingRecord it counts all zipped attribute pair inequalities,
+even if only form/sharpness/fatigue changed and the immutable attribute
+tuple is identical (including when identity differs). Other experiment
+#1986 investigates allocation/sharing of unchanged attribute tuples in
+development; do not combine or count its effect here. Compare only
+baseline summary semantics, especially malformed/noncanonical tuple
+shapes, subclass/custom equality and any extra fields. First profile
+actual distribution of changed summary rows, number of unchanged
+attribute tuples by identity/value, and the isolated summary CPU on a
+production DTO fixture. Only prototype if material, preserving exact
+row order and fields, all comparisons and exception behavior; no
+unchecked attribute identity shortcut. If duplicated by another
+experiment or trivial, close without further benchmark. Next
+"pokračuj": perform that source/profile step or choose a separate
+measured bottleneck. Draft DO NOT MERGE.

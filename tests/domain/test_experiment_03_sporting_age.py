@@ -6,7 +6,7 @@ import sys
 import pytest
 from tests.api.test_experiment_03_health_stream_native_ab import BASE, git, run
 
-pytestmark = pytest.mark.pr_critical
+pytestmark = pytest.mark.smoke  # Completed experiment; explicit reproduction only.
 ROOT = Path(__file__).resolve().parents[2]
 
 

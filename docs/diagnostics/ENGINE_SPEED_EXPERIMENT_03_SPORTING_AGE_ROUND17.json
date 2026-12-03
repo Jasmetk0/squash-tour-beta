@@ -1,0 +1,275 @@
+[
+  {
+    "checks": [
+      {
+        "case": "different_seed",
+        "outcome": "ok"
+      },
+      {
+        "case": "nonofficial",
+        "outcome": "ok"
+      },
+      {
+        "case": "bad_counts",
+        "outcome": "ValueError"
+      },
+      {
+        "case": "wrong_week",
+        "outcome": "ValueError"
+      },
+      {
+        "calls": 1040,
+        "case": "subclass_fallback"
+      }
+    ],
+    "counts": {
+      "A": [
+        1040,
+        "66e4c3eb2f6879389e56bdd5037f7397d06fe7b2ed341ad8c787d727c336888e"
+      ],
+      "B": [
+        1,
+        "66e4c3eb2f6879389e56bdd5037f7397d06fe7b2ed341ad8c787d727c336888e"
+      ]
+    },
+    "medians": {
+      "A": {
+        "cpu_s": 0.06266646699999967,
+        "wall_s": 0.06268598899998779
+      },
+      "B": {
+        "cpu_s": 0.059475764999999736,
+        "wall_s": 0.059487609000001385
+      }
+    },
+    "offset": 35,
+    "players": 1040,
+    "rows": [
+      {
+        "cpu_s": 0.14706982099999966,
+        "digest": "66e4c3eb2f6879389e56bdd5037f7397d06fe7b2ed341ad8c787d727c336888e",
+        "trial": 0,
+        "variant": "A",
+        "wall_s": 0.14707078600000045
+      },
+      {
+        "cpu_s": 0.059475764999999736,
+        "digest": "66e4c3eb2f6879389e56bdd5037f7397d06fe7b2ed341ad8c787d727c336888e",
+        "trial": 0,
+        "variant": "B",
+        "wall_s": 0.059487609000001385
+      },
+      {
+        "cpu_s": 0.06082671400000006,
+        "digest": "66e4c3eb2f6879389e56bdd5037f7397d06fe7b2ed341ad8c787d727c336888e",
+        "trial": 1,
+        "variant": "B",
+        "wall_s": 0.060864465999998174
+      },
+      {
+        "cpu_s": 0.06266646699999967,
+        "digest": "66e4c3eb2f6879389e56bdd5037f7397d06fe7b2ed341ad8c787d727c336888e",
+        "trial": 1,
+        "variant": "A",
+        "wall_s": 0.06268598899998779
+      },
+      {
+        "cpu_s": 0.060822598000000117,
+        "digest": "66e4c3eb2f6879389e56bdd5037f7397d06fe7b2ed341ad8c787d727c336888e",
+        "trial": 2,
+        "variant": "A",
+        "wall_s": 0.06082508500000472
+      },
+      {
+        "cpu_s": 0.0587087240000006,
+        "digest": "66e4c3eb2f6879389e56bdd5037f7397d06fe7b2ed341ad8c787d727c336888e",
+        "trial": 2,
+        "variant": "B",
+        "wall_s": 0.058711676999990914
+      }
+    ],
+    "width": 52
+  },
+  {
+    "checks": [
+      {
+        "case": "different_seed",
+        "outcome": "ok"
+      },
+      {
+        "case": "nonofficial",
+        "outcome": "ok"
+      },
+      {
+        "case": "bad_counts",
+        "outcome": "ValueError"
+      },
+      {
+        "case": "wrong_week",
+        "outcome": "ValueError"
+      },
+      {
+        "calls": 1040,
+        "case": "subclass_fallback"
+      }
+    ],
+    "counts": {
+      "A": [
+        1040,
+        "43632f6c6aa1dc2b691ef926d3949272333ae1f77ec69d666c50b4a1e2c69b8d"
+      ],
+      "B": [
+        1,
+        "43632f6c6aa1dc2b691ef926d3949272333ae1f77ec69d666c50b4a1e2c69b8d"
+      ]
+    },
+    "medians": {
+      "A": {
+        "cpu_s": 0.0621784639999996,
+        "wall_s": 0.062181690999977945
+      },
+      "B": {
+        "cpu_s": 0.06036337699999983,
+        "wall_s": 0.06036564499999031
+      }
+    },
+    "offset": 37,
+    "players": 1040,
+    "rows": [
+      {
+        "cpu_s": 0.0621784639999996,
+        "digest": "43632f6c6aa1dc2b691ef926d3949272333ae1f77ec69d666c50b4a1e2c69b8d",
+        "trial": 0,
+        "variant": "A",
+        "wall_s": 0.062181690999977945
+      },
+      {
+        "cpu_s": 0.06036337699999983,
+        "digest": "43632f6c6aa1dc2b691ef926d3949272333ae1f77ec69d666c50b4a1e2c69b8d",
+        "trial": 0,
+        "variant": "B",
+        "wall_s": 0.06036564499999031
+      },
+      {
+        "cpu_s": 0.06037007800000005,
+        "digest": "43632f6c6aa1dc2b691ef926d3949272333ae1f77ec69d666c50b4a1e2c69b8d",
+        "trial": 1,
+        "variant": "B",
+        "wall_s": 0.06037305600000309
+      },
+      {
+        "cpu_s": 0.061782389000000215,
+        "digest": "43632f6c6aa1dc2b691ef926d3949272333ae1f77ec69d666c50b4a1e2c69b8d",
+        "trial": 1,
+        "variant": "A",
+        "wall_s": 0.061792499000006273
+      },
+      {
+        "cpu_s": 0.06392752000000002,
+        "digest": "43632f6c6aa1dc2b691ef926d3949272333ae1f77ec69d666c50b4a1e2c69b8d",
+        "trial": 2,
+        "variant": "A",
+        "wall_s": 0.06393102599997746
+      },
+      {
+        "cpu_s": 0.059580031999999505,
+        "digest": "43632f6c6aa1dc2b691ef926d3949272333ae1f77ec69d666c50b4a1e2c69b8d",
+        "trial": 2,
+        "variant": "B",
+        "wall_s": 0.05958258300000807
+      }
+    ],
+    "width": 61
+  },
+  {
+    "checks": [
+      {
+        "case": "different_seed",
+        "outcome": "ok"
+      },
+      {
+        "case": "nonofficial",
+        "outcome": "ok"
+      },
+      {
+        "case": "bad_counts",
+        "outcome": "ValueError"
+      },
+      {
+        "case": "wrong_week",
+        "outcome": "ValueError"
+      },
+      {
+        "calls": 1040,
+        "case": "subclass_fallback"
+      }
+    ],
+    "counts": {
+      "A": [
+        1040,
+        "c8cde8077bc3c3e741be2afb13ca0febe5e38e7fe866653c2245b81235819456"
+      ],
+      "B": [
+        1,
+        "c8cde8077bc3c3e741be2afb13ca0febe5e38e7fe866653c2245b81235819456"
+      ]
+    },
+    "medians": {
+      "A": {
+        "cpu_s": 0.06637795900000043,
+        "wall_s": 0.0663811160000023
+      },
+      "B": {
+        "cpu_s": 0.15359422699999925,
+        "wall_s": 0.15360655499998188
+      }
+    },
+    "offset": 80,
+    "players": 1040,
+    "rows": [
+      {
+        "cpu_s": 0.06637795900000043,
+        "digest": "c8cde8077bc3c3e741be2afb13ca0febe5e38e7fe866653c2245b81235819456",
+        "trial": 0,
+        "variant": "A",
+        "wall_s": 0.0663811160000023
+      },
+      {
+        "cpu_s": 0.14998805199999943,
+        "digest": "c8cde8077bc3c3e741be2afb13ca0febe5e38e7fe866653c2245b81235819456",
+        "trial": 0,
+        "variant": "B",
+        "wall_s": 0.15001236599999856
+      },
+      {
+        "cpu_s": 0.15359422699999925,
+        "digest": "c8cde8077bc3c3e741be2afb13ca0febe5e38e7fe866653c2245b81235819456",
+        "trial": 1,
+        "variant": "B",
+        "wall_s": 0.15360655499998188
+      },
+      {
+        "cpu_s": 0.061647054999999895,
+        "digest": "c8cde8077bc3c3e741be2afb13ca0febe5e38e7fe866653c2245b81235819456",
+        "trial": 1,
+        "variant": "A",
+        "wall_s": 0.06164952299999982
+      },
+      {
+        "cpu_s": 0.15532034900000014,
+        "digest": "c8cde8077bc3c3e741be2afb13ca0febe5e38e7fe866653c2245b81235819456",
+        "trial": 2,
+        "variant": "A",
+        "wall_s": 0.15532444400000145
+      },
+      {
+        "cpu_s": 0.15696879499999916,
+        "digest": "c8cde8077bc3c3e741be2afb13ca0febe5e38e7fe866653c2245b81235819456",
+        "trial": 2,
+        "variant": "B",
+        "wall_s": 0.15697372699997914
+      }
+    ],
+    "width": 80
+  }
+]

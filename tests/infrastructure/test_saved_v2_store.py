@@ -516,3 +516,33 @@ def test_boundary_decoder_preserves_exact_rope(monkeypatch, text):
     assert new_nodes == old_nodes
     assert new_encoder.value_nodes == old_encoder.value_nodes
     assert candidate.read("run", new_root, len(text)) == text
+
+
+@pytest.mark.parametrize("value", [
+    "a" * (1024 * 1024),
+    "a" * (1024 * 1024 + 1),
+    "ž😀a" * 800000,
+])
+def test_large_index_value_chunked_sha_preserves_exact_utf8(value):
+    text = "prefix[" + value + "]suffix"
+    start, end = 7, 7 + len(value)
+    index = st.KnownValueIndex()
+    digest = st.sha256_hex(st.node_body("v", [value]))
+    index.add("run", digest, text, start, end)
+    prefix, size, tail, sha = index._entries[("run", digest)]
+    assert (prefix, size, tail, sha) == (
+        value[:st.INDEX_PREFIX], len(value), value[-st.INDEX_TAIL:],
+        hashlib.sha256(value.encode("utf-8")).digest(),
+    )
+    assert index.match("run", "[" + value + "]", 1) == (len(value) + 1, digest)
+    changed = value[:len(value)//2] + "X" + value[len(value)//2+1:]
+    assert index.match("run", "[" + changed + "]", 1) is False
+
+
+def test_chunked_index_hash_failure_does_not_publish_entry():
+    index = st.KnownValueIndex()
+    text = "a" * (1024 * 1024) + "\ud800"
+    with pytest.raises(UnicodeEncodeError):
+        index.add("run", "not-published", text, 0, len(text))
+    assert not index._entries
+    assert not index._by_prefix

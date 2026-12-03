@@ -8,14 +8,17 @@ Run separate timing and counter processes. No dependencies beyond stdlib.
 import argparse
 import ast
 import collections
+import cProfile
 import functools
 import hashlib
 import json
 import pathlib
+import pstats
 import re
 import resource
 import sqlite3
 import subprocess
+import sys
 import threading
 import time
 import types
@@ -56,8 +59,15 @@ def load_source(variant, path):
     return module
 
 
-def replay(dbpath, variant, policy, source=None, profile=False, seq=95):
+def replay(dbpath, variant, policy, source=None, profile=False, seq=95,
+           decoder_mode=None, cpu_profile=False):
     module = load_source(variant, source)
+    if decoder_mode == "plain":
+        module._decoder = json.JSONDecoder()
+    elif decoder_mode == "discard-objects":
+        module._decoder = json.JSONDecoder(object_hook=lambda _object: None)
+    elif decoder_mode == "discard-pairs":
+        module._decoder = json.JSONDecoder(object_pairs_hook=lambda _pairs: None)
     start, cpu = time.perf_counter(), time.process_time()
     db = sqlite3.connect(pathlib.Path(dbpath).resolve().as_uri() + "?mode=ro", uri=True)
     try:
@@ -146,10 +156,33 @@ def replay(dbpath, variant, policy, source=None, profile=False, seq=95):
 
         module.KnownValueIndex.match = observed
 
+    decoder_counts = collections.Counter()
+    if cpu_profile:
+        decoder = module._decoder
+
+        class DecoderProbe:
+            def raw_decode(self, value, offset):
+                result = decoder.raw_decode(value, offset)
+                chars = result[1] - offset
+                decoder_counts["calls"] += 1
+                decoder_counts["chars"] += chars
+                decoder_counts["max_chars"] = max(decoder_counts["max_chars"], chars)
+                if chars >= module.THRESHOLD:
+                    decoder_counts["large_calls"] += 1
+                    decoder_counts["large_chars"] += chars
+                return result
+
+        module._decoder = DecoderProbe()
     start, cpu = time.perf_counter(), time.process_time()
     encoder = module.Encoder("run", index=index)
-    root = encoder.encode(text)
+    if cpu_profile:
+        profiler = cProfile.Profile()
+        root = profiler.runcall(encoder.encode, text)
+    else:
+        root = encoder.encode(text)
     wall, cpu = time.perf_counter() - start, time.process_time() - cpu
+    if cpu_profile:
+        pstats.Stats(profiler, stream=sys.stderr).sort_stats("tottime").print_stats(30)
     module.hashlib = hashlib
     module.KnownValueIndex.match = original
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
@@ -163,6 +196,7 @@ def replay(dbpath, variant, policy, source=None, profile=False, seq=95):
     assert "".join(parts(root)) == text
     return dict(
         variant=variant, policy=policy, profile=profile, seq=seq,
+        decoder_mode=decoder_mode, cpu_profile=cpu_profile, decoder_counts=dict(decoder_counts),
         setup_wall=setup_wall, setup_cpu=setup_cpu, wall=wall, cpu=cpu,
         peak_rss_kib=peak, index_entries=len(index._entries), reused=encoder.reused,
         emitted=len(encoder.nodes), root=root, original_root=envelope["root"],
@@ -180,8 +214,14 @@ def main():
     parser.add_argument("--source")
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--seq", type=int, default=95)
+    parser.add_argument("--decoder", choices=["plain", "discard-objects", "discard-pairs"],
+                        help="Override only decoder, leaving the pinned index unchanged")
+    parser.add_argument("--cpu-profile", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(replay(args.db, args.variant, args.policy, args.source, args.profile, args.seq)))
+    if args.profile and args.cpu_profile:
+        parser.error("Use separate counter and CPU profile runs")
+    print(json.dumps(replay(args.db, args.variant, args.policy, args.source, args.profile,
+                            args.seq, args.decoder, args.cpu_profile)))
 
 
 if __name__ == "__main__":

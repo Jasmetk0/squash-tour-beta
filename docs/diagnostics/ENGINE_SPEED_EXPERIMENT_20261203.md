@@ -198,3 +198,52 @@ Shoda kompletního JSON SHA-256, input/previous/output fingerprintů v rámci ka
 ### Další krok
 
 Nesčítat procenta kol 2 a 3 ani je nepřenášet na celou sezonu. Před produkčním návrhem potvrdit nulovou či nízkou zátěž delším párovým A/B na stejném stroji a zjistit reálné množství nul v dostupném Saved fixture; případný praktický přínos posoudit až podle toho. Jestliže je typická zátěž zanedbatelná, nepovažovat index za prioritní produkční optimalizaci. Další nezávislá hypotéza bez checkoutu: profil Pydantic validace předchozího snapshotu a opakovaných ordinalů při výsledkovém profilu; nevypínat validaci ani nevynechávat historii. Draft zůstává izolovaný.
+
+
+## Kolo 4 — lokální memoizace ordinalů (3. 12. 2026)
+
+**NEGATIVNÍ / neprůkazný časový přínos; prototyp vyřazen z aktivní cesty. DO NOT MERGE.** Hypotéza: opakované převody stejných týdnů při kalkulaci a validaci předchozího i nového snapshotu by mohly být levnější s lokálním memo. Prototyp používá jednu lokální cache na každé jednotlivé volání kalkulace nebo snapshot validatoru, max. 4096 položek, výhradně úspěšné striktní převody, exact-int check před hashováním (nepřipustí bool, float, nehashovatelné model_construct hodnoty). Žádný persistentní či globální stav. Původní validace a opětovná deserializace snapshotu zůstávají. 
+
+- A: `9c20aff30ea9336e170f18db5ace6012a982aea1`, ranking blob `54d4948dba5334006945a8e3e509e45a1c965f95`.
+- B (archivovaný prototyp): `96f524348db2e2493d331c713facb98bd6ba9dc2`, ranking blob `92e82e37c9a8c9882f5b3a0961fc63905c4ee7c5`. Benchmark načítá celý zvolený modul v izolovaném namespace (včetně jeho DTO a validatorů), stejný optimalizovaný clock v A/B. Lokální source tree jako v kole 2/3 (official.py pouze dvě přesně převzaté definice), ne plný checkout. Git SHA ověřeny.
+- Stejný Linux x86_64, CPython 3.13.5, Pydantic 2.13.5. Fixture jako kolo 2: seed 1982, 1040 hráčů, 7744 výsledků, 16 nul, 1029 rows, 3424 counted results. Předchozí snapshot připraven každou variantou mimo měření; identické previous fingerprinty potvrzeny. Měří se kompletní doménová kalkulace a obě validace, včetně vytvoření lokálních cache. Loader round-trip mimo timing. RSS whole-process high-water. 9 čerstvých procesů na variantu, AB/BA střídavě; pilotní dvojice nezahrnuta. Samostatné profily.
+
+| Metrika | A | B | Změna |
+|---|---:|---:|---:|
+| Wall medián | 145.535 ms | 162.410 ms | +11.59 % |
+| CPU medián | 145.535 ms | 162.408 ms | +11.59 % |
+| Peak RSS KiB | 140536 | 140532 | šum |
+| RunCalendar.ordinal volání (profil) | 59581 | 242 | −99.59 % |
+| Celková profilovaná CPU | 0.410165 s | 0.362252 s | −11.68 % (instrumentace) |
+
+Při cProfile 59581 volání _ordinal/ordinal v A versus 59581 volání memo closure v B, skutečný clock pouze 242×. Profilované zrychlení se však v neinstrumentovaných měřeních nepotvrdilo. Časy kolísají, nelze tvrdit robustní regresi ani přínos; dodatečná cache má vlastní cenu. **Nepřijmout tuto variantu do produkčního návrhu.** 
+
+Surové řádky wall s, CPU s, peak RSS KiB:
+```text
+A: (0.154674,0.154342,140536),(0.141601,0.141455,140424),(0.169788,0.169794,140468),(0.156040,0.155853,140544),(0.134409,0.134165,140548),(0.187141,0.187136,140448),(0.145535,0.145535,140548),(0.142207,0.142208,140396),(0.119232,0.119238,140560)
+B: (0.123566,0.123417,140432),(0.134611,0.134375,140568),(0.166451,0.166394,140564),(0.181563,0.180995,140440),(0.165009,0.165016,140556),(0.199184,0.199163,140532),(0.162410,0.162408,140432),(0.128057,0.128065,140560),(0.130929,0.130935,140488)
+```
+
+18/18 identické kompletní snapshot JSON (SHA-256 `b7704958d1208d53c8b2bcdaec745ecc1e8eb3c4c3956cb9a39c405efa5d0b14`), shodné input/previous/output fingerprinty a loader round-trip. 33/33 cílených lokálních pytest případů (10 nových, 23 předchozích) v 0.12 s na prototypu; malformed data po naplnění cache, oddělení kalendářů a horizontů, cap, odmítnutí korupce předchozího snapshotu. Bez native Tour/SQLite/Save/restart důkazu.
+
+Reprodukce v checkoutu reportu (benchmark zachován; oba prototypy přímo z historie):
+```sh
+A=9c20aff30ea9336e170f18db5ace6012a982aea1
+B=96f524348db2e2493d331c713facb98bd6ba9dc2
+for i in 1 2 3 4 5 6 7 8 9; do
+  if [ $((i % 2)) -eq 1 ]; then
+    python scripts/benchmark_ranking_week_memo_experiment02.py --ref "$A"
+    python scripts/benchmark_ranking_week_memo_experiment02.py --ref "$B"
+  else
+    python scripts/benchmark_ranking_week_memo_experiment02.py --ref "$B"
+    python scripts/benchmark_ranking_week_memo_experiment02.py --ref "$A"
+  fi
+done
+python scripts/benchmark_ranking_week_memo_experiment02.py --ref "$A" --profile
+python scripts/benchmark_ranking_week_memo_experiment02.py --ref "$B" --profile
+# Testy v samostatném checkoutu B:
+PYTHONPATH=src python -m pytest -q tests/domain/test_calendar_ranking_week_memo_experiment02.py tests/domain/test_calendar_ranking_zeros_experiment02.py tests/domain/calendar/test_ordinal_experiment02.py
+```
+Lokálně A přes --source ranking_round3_full.py, B bez parametru před obnovou zdroje, pytest s -o markers=pr_critical.
+
+Po tomto negativním výsledku obnovit aktivní ranking blob z kola 3 a archivovat prototyp s jeho testy v předchozím commitu. Další kolo nezávislá hypotéza: změřit cenu kanonické serializace a fingerprintu vstupů a ověřit byte-identickou variantu s omezením dočasných reprezentací; nevypínat ověřování předchozího snapshotu, neměnit formát, nepřidávat závislost. Pokud není přínos, odmítnout. 

@@ -26,6 +26,39 @@ def _hash(data: object) -> str:
     ).hexdigest()
 
 
+def _ranking_input_fingerprint(players, results, verified_zeros, run_calendar) -> str:
+    """Hash the same canonical JSON in bounded batches, without a full dump."""
+    digest = hashlib.sha256()
+
+    def emit(value):
+        digest.update(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
+
+    def array(items, key):
+        ordered = sorted(items, key=key)
+        digest.update(b"[")
+        for start in range(0, len(ordered), 128):
+            if start:
+                digest.update(b",")
+            chunk = [item.model_dump(mode="json") for item in ordered[start:start + 128]]
+            encoded = json.dumps(chunk, sort_keys=True, separators=(",", ":")).encode()
+            digest.update(encoded[1:-1])
+        digest.update(b"]")
+
+    digest.update(b"{")
+    if verified_zeros:
+        digest.update(b'"disciplinary_zeros":')
+        array(verified_zeros, lambda z: z.zero_id)
+        digest.update(b",")
+    digest.update(b'"players":')
+    array(players, lambda p: p.player_id)
+    digest.update(b',"results":')
+    array(results, lambda r: (r.edition_id, r.player_id))
+    digest.update(b',"run_calendar":')
+    emit(run_calendar.to_metadata())
+    digest.update(b"}")
+    return digest.hexdigest()
+
+
 class CalendarRankingWeek(FrozenInput):
     season_index: int = Field(ge=0)
     week: int = Field(ge=1)
@@ -148,7 +181,42 @@ class CalendarOfficialRankingSnapshot(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return identity_value(self, "fingerprint", lambda: _hash(self.model_dump(mode="json")))
+        return identity_value(self, "fingerprint", lambda: _snapshot_fingerprint(self))
+
+
+def _snapshot_fingerprint(snapshot: CalendarOfficialRankingSnapshot) -> str:
+    """Hash canonical snapshot JSON with bounded row serialization batches."""
+    # Preserve the original serializer for subclasses and malformed unchecked
+    # shapes. The standard snapshot owns a tuple of rows in canonical order.
+    if type(snapshot) is not CalendarOfficialRankingSnapshot or type(getattr(snapshot, "rows", None)) is not tuple:
+        return _hash(snapshot.model_dump(mode="json"))
+    header = snapshot.model_dump(mode="json", exclude={"rows"})
+    digest = hashlib.sha256()
+
+    def emit(value):
+        digest.update(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
+
+    digest.update(b"{")
+    for index, key in enumerate(sorted((*header, "rows"))):
+        if index:
+            digest.update(b",")
+        emit(key)
+        digest.update(b":")
+        if key != "rows":
+            emit(header[key])
+            continue
+        digest.update(b"[")
+        for start in range(0, len(snapshot.rows), 128):
+            if start:
+                digest.update(b",")
+            # Keep the original field serializer, including its nested schema.
+            chunk = snapshot.model_copy(update={"rows": snapshot.rows[start:start + 128]})
+            encoded = json.dumps(chunk.model_dump(mode="json", include={"rows"})["rows"],
+                                 sort_keys=True, separators=(",", ":")).encode()
+            digest.update(encoded[1:-1])
+        digest.update(b"]")
+    digest.update(b"}")
+    return digest.hexdigest()
 
 
 def _ordinal(calendar: RunCalendar, week: CalendarRankingWeek) -> int:
@@ -244,16 +312,19 @@ def calculate_calendar_official_ranking(
         for z in verified_zeros
     ):
         raise ValueError("Disciplinary zero has foreign scope or unknown player")
-    active: dict[str, tuple[CalendarDisciplinaryZero, ...]] = {}
-    for player in players:
-        found = []
-        for zero in verified_zeros:
-            effective = _ordinal(run_calendar, zero.effective_week)
-            if effective > target:
-                raise ValueError("Future disciplinary zero cannot enter this snapshot")
-            if zero.player_id == player.player_id and target - effective < zero.duration_weeks:
-                found.append(zero)
-        active[player.player_id] = tuple(sorted(found, key=lambda z: z.zero_id))
+    # Verify each zero's clock even for retired or not-yet-classified players.
+    # Group once instead of rescanning all zeros for each player.
+    grouped: dict[str, list[CalendarDisciplinaryZero]] = {}
+    for zero in verified_zeros:
+        effective = _ordinal(run_calendar, zero.effective_week)
+        if effective > target:
+            raise ValueError("Future disciplinary zero cannot enter this snapshot")
+        if target - effective < zero.duration_weeks:
+            grouped.setdefault(zero.player_id, []).append(zero)
+    active = {
+        pid: tuple(sorted(found, key=lambda z: z.zero_id))
+        for pid, found in grouped.items()
+    }
 
     prior_ranks = {r.player_id: r.rank for r in previous.rows} if previous else {}
     by_player = {p: [] for p in ids}
@@ -271,7 +342,7 @@ def calculate_calendar_official_ranking(
         counted = tuple(sorted(
             by_player[player.player_id],
             key=lambda r: (-r.points, -_ordinal(run_calendar, r.completed_week), r.edition_id),
-        )[:max(0, policy.best_n - len(active[player.player_id]))])
+        )[:max(0, policy.best_n - len(active.get(player.player_id, ())))])
         profile = tuple(-r.points for r in counted) + (0,) * (policy.best_n - len(counted))
         age_profile = tuple(-_ordinal(run_calendar, r.completed_week) for r in counted)
         age_profile += (1,) * (policy.best_n - len(counted))
@@ -290,16 +361,9 @@ def calculate_calendar_official_ranking(
         run_id=run_id, branch_id=branch_id, run_calendar=run_calendar.to_metadata(),
         week=week, policy=policy,
         previous_fingerprint=previous.fingerprint if previous else None,
-        input_fingerprint=_hash({
-            **({"disciplinary_zeros": [
-                z.model_dump(mode="json") for z in sorted(verified_zeros, key=lambda x: x.zero_id)
-            ]} if verified_zeros else {}),
-            "players": [p.model_dump(mode="json") for p in sorted(players, key=lambda x: x.player_id)],
-            "results": [r.model_dump(mode="json") for r in sorted(results, key=lambda x: (x.edition_id, x.player_id))],
-            "run_calendar": run_calendar.to_metadata(),
-        }),
+        input_fingerprint=_ranking_input_fingerprint(players, results, verified_zeros, run_calendar),
         rows=tuple(CalendarRankingRow(
             rank=i, player_id=pid, points=points,
-            counted_results=counted, disciplinary_zeros=active[pid],
+            counted_results=counted, disciplinary_zeros=active.get(pid, ()),
         ) for i, (_, pid, points, counted) in enumerate(candidates, start=1)),
     )

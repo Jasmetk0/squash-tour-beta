@@ -181,7 +181,42 @@ class CalendarOfficialRankingSnapshot(FrozenInput):
 
     @property
     def fingerprint(self) -> str:
-        return identity_value(self, "fingerprint", lambda: _hash(self.model_dump(mode="json")))
+        return identity_value(self, "fingerprint", lambda: _snapshot_fingerprint(self))
+
+
+def _snapshot_fingerprint(snapshot: CalendarOfficialRankingSnapshot) -> str:
+    """Hash canonical snapshot JSON with bounded row serialization batches."""
+    # Preserve the original serializer for subclasses and malformed unchecked
+    # shapes. The standard snapshot owns a tuple of rows in canonical order.
+    if type(snapshot) is not CalendarOfficialRankingSnapshot or type(getattr(snapshot, "rows", None)) is not tuple:
+        return _hash(snapshot.model_dump(mode="json"))
+    header = snapshot.model_dump(mode="json", exclude={"rows"})
+    digest = hashlib.sha256()
+
+    def emit(value):
+        digest.update(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
+
+    digest.update(b"{")
+    for index, key in enumerate(sorted((*header, "rows"))):
+        if index:
+            digest.update(b",")
+        emit(key)
+        digest.update(b":")
+        if key != "rows":
+            emit(header[key])
+            continue
+        digest.update(b"[")
+        for start in range(0, len(snapshot.rows), 128):
+            if start:
+                digest.update(b",")
+            # Keep the original field serializer, including its nested schema.
+            chunk = snapshot.model_copy(update={"rows": snapshot.rows[start:start + 128]})
+            encoded = json.dumps(chunk.model_dump(mode="json", include={"rows"})["rows"],
+                                 sort_keys=True, separators=(",", ":")).encode()
+            digest.update(encoded[1:-1])
+        digest.update(b"]")
+    digest.update(b"}")
+    return digest.hexdigest()
 
 
 def _ordinal(calendar: RunCalendar, week: CalendarRankingWeek) -> int:

@@ -308,3 +308,68 @@ Samostatné instrumentované řádky (wall s, CPU s, RSS KiB, traced peak bytes)
 ### Další krok
 
 Výsledek se týká pouze doménového rankingu na syntetické historii, nikoli end-to-end simulace, Save nebo restartu. Úplný checkout a Saved fixture stále chybí. Před integrací ověřit stage/measure z kola 2 a reálnou distribuci historie. Další nezávislý experiment: stejný princip bounded canonical hash pro velký output snapshot fingerprint (nyní _hash(self.model_dump(mode="json"))), s plným zachováním všech klíčů, snapshot validation/loaderu a porovnáním skutečné úspory. Zvlášť změřit varianty bez replay scope a s jeho existujícím memo; nepřidávat globální cache. Případná produkční integrace v odděleném PR.
+
+
+## Kolo 6 — dávkový output snapshot fingerprint (3. 12. 2026)
+
+**Paměťový kandidát, smíšený časový výsledek; DO NOT MERGE.** Prototyp ponechává stávající identity_value/replay_value_scope, hash algoritmus, pořadí klíčů a řádků, JSON serializer i validation/loader. Místo úplné materializace model_dump nejdřív serializuje header bez rows, potom 128 řádků najednou přes původní snapshot field serializer (model_copy pouze pro omezenou serializaci, nikoli nová autoritativní snapshot data), a hash průběžně aktualizuje. Pro podtřídy a unchecked non-tuple rows používá původní serializer. Riziko budoucí změny model serializeru musí krýt canonical parity test. Žádné oslabení validace, žádná změna persistence ani nová cache.
+
+A = `8c743bf2ef7bccef0191b124cf71999f1a54a0df`, ranking blob `23946064fcdeb3a5bd995d8e91db12b22dc80f9c`; B = commit s reportem, blob `8e308dd3fa0f6db5084d9971b83fe9bf95c49dac`. Stejné změny kol 1/3/5 v obou. Linux x86_64, CPython 3.13.5, Pydantic 2.13.5, izolovaný source tree jako kolo 5. Úplný checkout chybí, official.py obsahuje přesné importované dvě definice, ne celý soubor. A/B načítá plný zvolený ranking modul. Syntetický seed 1982, základ fixture kola 2; 1029 rows/3424 counted results, nebo 3087/10272 při scale=3. Rozšíření kopíruje klasifikované řádky s unikátními hráči, přemapuje zero_id a player_id v counted results, seřadí body a přepočte rank; provede skutečnou validaci JSON. Není skutečně odsimulovanou historií 3000 hráčů, původní input proof zůstává fixture; měří se serializer výstupu, ne autorita tohoto rozšířeného vstupu. 
+
+Na scénář 5+5 neinstrumentovaných fresh-process běhů střídavě AB/BA; 2+2 samostatné tracemalloc běhy na scénář. Pilot mimo data. Příprava a validace fixture mimo čas, loader a legacy hash kontrola po časování. První výpočet fingerprintu bez scope (cold) nebo v novém replay_value_scope (replay). Replay poté samostatně měří 1000 opakovaných čtení stejného objektu s existujícím memo a kontrolou rovnosti. RSS high-water celého procesu zahrnuje přípravu rozsáhlého fixture a může zakrýt nižší dočasnou alokaci samotného hashe; tracemalloc zahájen až před hashem, nikoli před přípravou. Časy instrumentovaných běhů nepoužívat jako běžný timing.
+
+| Scénář | Cold wall A/B ms | CPU A/B ms | Peak RSS A/B KiB | Traced peak A/B bytes |
+|---|---:|---:|---:|---:|
+| 1029 rows bez scope | 15.457 / 17.879 (+15.67 %) | 15.466 / 17.886 | 140940 / 140900 | 4706097 / 889774 (−81.09 %) |
+| 3087 rows bez scope | 48.556 / 47.021 (−3.16 %) | 48.568 / 46.866 | 184168 / 183784 | 14159041 / 1074920 (−92.41 %) |
+| 3087 rows první hash v replay | 49.547 / 45.808 (−7.55 %) | 49.558 / 45.815 | 183804 / 183784 | 14159513 / 1075144 (−92.41 %) |
+
+1000 warm replay reads median wall 0.304 → 0.290 ms, CPU 0.303 → 0.289 ms; stejný memo mechanismus, rozdíl zanedbatelný. Při větším scénáři samotný hash tracked peak o ~12.48 MiB menší, nikoli prokázaná RSS úspora celého procesu. Malý snapshot všech pět B pomalejší než nejpomalejší A; neoznačovat za obecné zrychlení. Větší scénář jen mírný a variabilní časový efekt, replay A jeden outlier 132 ms zachován. Kandidát ponechán v izolovaném Draftu kvůli tracked-memory výsledku, nikoli schválen pro produkci; před návrhem ověřit threshold/hybrid nebo zamítnout, pokud RSS v reálném běhu neklesá.
+
+Raw wall s, CPU s, peak RSS KiB (5+5 bez instrumentace):
+```text
+1 cold A: (0.015189,0.015198,141196),(0.014168,0.014176,140920),(0.015566,0.015575,141180),(0.015457,0.015466,140940),(0.015705,0.015713,140920)
+1 cold B: (0.019764,0.019773,140932),(0.017380,0.017388,140884),(0.017879,0.017886,140900),(0.017010,0.017017,140888),(0.018041,0.018049,140916)
+3 cold A: (0.051037,0.051048,184168),(0.046818,0.046827,184172),(0.061104,0.061006,184180),(0.048556,0.048568,184168),(0.048428,0.047835,184140)
+3 cold B: (0.047228,0.047236,183776),(0.043593,0.043601,183784),(0.047021,0.046866,183776),(0.043089,0.043091,183784),(0.049570,0.049580,183796)
+3 replay A: (0.132404,0.132291,183792),(0.048571,0.048521,183800),(0.051757,0.051768,183804),(0.049272,0.049283,183808),(0.049547,0.049558,184184)
+3 replay B: (0.044143,0.044144,183784),(0.046067,0.046074,183772),(0.045808,0.045815,183784),(0.043746,0.043753,183792),(0.049766,0.049774,183784)
+warm replay A (wall,CPU): (.000304,.000303),(.000318,.000317),(.000300,.000299),(.000324,.000322),(.000301,.000300)
+warm replay B (wall,CPU): (.000278,.000278),(.000284,.000283),(.000611,.000557),(.000290,.000289),(.000292,.000291)
+```
+Samostatné traced raw (wall s,CPU s,RSS KiB,peak bytes):
+```text
+1 cold A: (0.123218,0.123227,140932,4706097),(0.114149,0.114153,141056,4706097)
+1 cold B: (0.112222,0.112229,140924,889774),(0.131877,0.130034,140932,889774)
+3 cold A: (0.360184,0.358895,184304,14159041),(0.351851,0.351688,183812,14159041)
+3 cold B: (0.373584,0.369698,183780,1074920),(0.327807,0.327814,183788,1074920)
+3 replay A: (0.404344,0.404347,184292,14159513),(0.347548,0.347554,183792,14159513)
+3 replay B: (0.335916,0.335909,183788,1075144),(0.368418,0.368414,183796,1075144)
+```
+
+42/42 legacy canonical hash parity, JSON SHA-256 parity v rámci scénáře i skutečný loader round-trip. Fingerprint / JSON SHA-256: scale 1 `1578564a66d97f70fad053a95f265c7fbe1909c9ba4043f13886319c8720d7b3` / `2f7225bae3eba1f7193d78ef5d05a6e78ad06fa381fba6df5062220bb46f4658`; scale 3 v obou režimech `2d7a1edb8cfbf5e2404f4119255f2dbd5599e52dd0bb0bbe1193a93c6befc286` / `f43ff0cf3ae21f37bcea54a119d88dc9a5e5df3cad09dbfc787aed0bdbdbfb73`. 45/45 cílených lokálních pytest případů (7 nových, 38 předchozích), 0.26 s; 1 očekávaný Pydantic warning při záměrně unchecked list rows. Testy: empty/1/127/128/129/257 rows, Unicode a control escaping, zero, nested data, replay, mismatch rejection, subclass/unchecked fallback. Native Tour/SQLite/Save/restart neprovedeny.
+
+Reprodukce v checkoutu B:
+```sh
+A=8c743bf2ef7bccef0191b124cf71999f1a54a0df
+for spec in '1 cold' '3 cold' '3 replay'; do
+  set -- $spec
+  for i in 1 2 3 4 5; do
+    if [ $((i % 2)) -eq 1 ]; then
+      python scripts/benchmark_ranking_snapshot_hash_experiment02.py --scale "$1" --mode "$2" --ref "$A"
+      python scripts/benchmark_ranking_snapshot_hash_experiment02.py --scale "$1" --mode "$2"
+    else
+      python scripts/benchmark_ranking_snapshot_hash_experiment02.py --scale "$1" --mode "$2"
+      python scripts/benchmark_ranking_snapshot_hash_experiment02.py --scale "$1" --mode "$2" --ref "$A"
+    fi
+  done
+  python scripts/benchmark_ranking_snapshot_hash_experiment02.py --scale "$1" --mode "$2" --memory --ref "$A"
+  python scripts/benchmark_ranking_snapshot_hash_experiment02.py --scale "$1" --mode "$2" --memory
+  python scripts/benchmark_ranking_snapshot_hash_experiment02.py --scale "$1" --mode "$2" --memory
+  python scripts/benchmark_ranking_snapshot_hash_experiment02.py --scale "$1" --mode "$2" --memory --ref "$A"
+done
+PYTHONPATH=src python -m pytest -q tests/domain/test_calendar_ranking_snapshot_hash_experiment02.py tests/domain/test_calendar_ranking_fingerprint_experiment02.py tests/domain/test_calendar_ranking_zeros_experiment02.py tests/domain/calendar/test_ordinal_experiment02.py
+```
+Lokálně --source ranking_round5_full.py místo --ref; pytest -o markers=pr_critical.
+
+Další krok: rozhodovací A/B/C (původní full hash, bezpodmínečné dávky, hybrid pouze nad měřitelnou hranicí velikosti) s celým ranking výpočtem, včetně previous hash a oddělené paměťové špičky samotného hashování; zvážit náklady a potvrdit nebo vyřadit output kandidáta. Nenahrazovat reálný stage/measure důkaz. 

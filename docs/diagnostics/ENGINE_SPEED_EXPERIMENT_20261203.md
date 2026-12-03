@@ -21,3 +21,66 @@ Přečti `AGENTS.md` a části Masteru a testovací metodiky vztahující se k c
 4. Výsledek připiš do popisu PR nebo tohoto souboru. Uveď, co prokazuje a kde zatím chybí důkaz. Velký přínos navrhni k reálné integraci se zachováním sportovních pravidel, determinismu, správné historie a obnovitelnosti Save. Za zmínku stojí i ověřený negativní výsledek.
 
 Stav při založení: připravené zadání a větev. Prototyp a měření čekají na řešitele.
+
+
+## Kolo 1 — FIFO memo replay (lokální ověřený mikrobenchmark)
+
+**Výsledek: 4,72× rychlejší saturovaná memoizace; nikoli prokázané zrychlení Tour. DO NOT MERGE.**
+
+### Hypotéza, profil a prototyp
+
+V produkčním `src/beta_engine/domain/replay_scope.py` má každý ze tří identity/composite/checked slovníků limit 16 384 položek. Při jeho překročení stará implementace opakovaně vytváří iterátor dict a vyhazuje první klíč pomocí `pop(next(iter(...)))`. CPython musí procházet neobsazená místa po mazání na začátku tabulky; při dlouhé sérii výměn se i samotná správa cache stává drahou. Zvolený experiment je lokální FIFO, nikoli LRU ani vypnutí validace. V instrumentovaném baseline běhu 100 000 položek měl `builtins.next` 250 850 volání a 1,502 s vlastního času z celkového 3,190 s profilu (~47 %). To prokazuje bottleneck na tomto reproduktoru, ne jeho četnost v reálném Runu.
+
+Prototyp používá tři lazy `OrderedDict` a `popitem(last=False)`. Hit ani přepsání existujícího klíče neposouvají FIFO pořadí. Stejná hranice, klíče, silné reference, výpočty, hodnoty, výjimky a vnořené ContextVar scope; žádný nový globální cache, závislost, RNG, I/O, formát, Saved stav ani kontrola historie. Kompromis: OrderedDict má vyšší režii paměti. Master §§7.7, 8.1, 17.4, 17.7 a testovací politika zůstávají platné; měření neprokazuje plnou integraci ani oprávnění k merge.
+
+- Výchozí commit: `be945627247998984b065050d9f473dd9bd172cd`; blob modulu `9f90147694f58d2d4937df5d8ed4d508cee26f64`.
+- Prototyp: `9c794e0f01ef28e24aa3d48daf9a690c6d8c00f6`; blob `8d675607d3bed49913b025fdf0eed2a65d0ba742`.
+- Reproduktor: `e7c376bfebee26395eca4b9dc545a850d7ed2b8c`, blob `3857783aeb8bda28cc6df709a2b907c0a59afb27`. Lokální soubory A, B i reproduktor ověřeny shodou Git blob SHA s repozitářem.
+
+### Reprodukce
+
+Na Linuxu, CPython 3.13.5, AMD EPYC 9V74, stejný stroj pro obě varianty. Každý vzorek nový Python proces. Tři opakování každé kombinace, pořadí AB/BA/AB. Žádný RNG (deterministické číslo vstupu). Příprava memo, tvorba objektů, naplnění, hit/miss, FIFO evikce, ověření výsledků a digest v měřeném úseku. Import a krátké kontraktní testy před stopkami; peak RSS je celoprocesový high-water včetně této přípravy. Nejde o izolovanou velikost cache.
+
+```bash
+git show be945627247998984b065050d9f473dd9bd172cd:src/beta_engine/domain/replay_scope.py > /tmp/experiment04-a.py
+git show 9c794e0f01ef28e24aa3d48daf9a690c6d8c00f6:src/beta_engine/domain/replay_scope.py > /tmp/experiment04-b.py
+for n in 8192 100000; do
+  for v in a b b a a b; do
+    python scripts/benchmark_replay_fifo_experiment04.py /tmp/experiment04-$v.py --items "$n"
+  done
+done
+python scripts/benchmark_replay_fifo_experiment04.py /tmp/experiment04-a.py --items 100000 --profile
+```
+
+Každý vstup vytvoří nový frozen Value, dvě unikátní memo hodnoty a jeden check. Každý čtvrtý vstup přidá dva hity a jeden pozitivní check. Pro 100 000 položek: 200 000 skutečných callback výpočtů, 50 000 hitů hodnot, 25 000 pozitivních checků, 100 000 negativních checků a 250 848 evikcí celkem. Obě varianty mají stejné pořadí přeživších 16 384 záznamů v každém bucketu. Pro 8 192 položek bez evikcí. Levné callbacky jsou záměrné, aby se změřila režie samotného skutečného modulu, nikoli cena hashů/validací. Profil je samostatný, nezahrnutý do timing mediánů.
+
+| Položek | Varianta | Wall median s | CPU median s | Peak RSS median KiB |
+|---:|---|---:|---:|---:|
+| 8 192 | A | 0.077407 | 0.077407 | 103816 |
+| 8 192 | B | 0.074841 | 0.074841 | 104972 |
+| 100 000 | A | 2.018630 | 2.014336 | 114972 |
+| 100 000 | B | 0.427794 | 0.427783 | 118920 |
+
+Saturovaný wall -78,81 % / 4,72×, CPU -78,76 %, peak RSS +3,43 % (+3948 KiB). Nízká zátěž -3,3 % wall, ale rozptyl malých vzorků neumožňuje tvrdit významný přínos. Raw data (wall s / CPU s / peak RSS KiB; pořadí v každé variantě podle opakování):
+
+| N | A | B |
+|---:|---|---|
+|8192 r1|0.076934 / 0.076933 / 103816|0.074841 / 0.074841 / 105088|
+|8192 r2|0.077407 / 0.077407 / 103816|0.071486 / 0.071485 / 104968|
+|8192 r3|0.096135 / 0.096135 / 103808|0.077068 / 0.077068 / 104972|
+|100000 r1|2.149882 / 2.146855 / 114972|0.427794 / 0.427783 / 118920|
+|100000 r2|2.018630 / 2.014336 / 114980|0.435146 / 0.434632 / 118916|
+|100000 r3|2.011056 / 2.008835 / 114972|0.426279 / 0.425884 / 118940|
+
+Všech 12 měřených procesů prošlo kontraktními asserty: scope cleanup, nested scope, hit, FIFO bez refresh, výjimky se nememoizují, různé identity se nesdílí, limit a stejný deterministický výstup. SHA-256 shodné pro všech šest vzorků každé velikosti:
+
+- 8192: `29242395025d9f2f241c89e7f25849947bd07ad8c3cad68cb2af599953d30068`
+- 100000: `cc74daabb6c57a2aa8bb96b1387a88e7f65d1a684fe91bc8322366e5a96875d8`
+
+### Hranice důkazu a navazující integrace
+
+Git clone v lokálním runtime blokuje DNS; proto nebylo možné spustit repozitář, produkční HTTP/SQLite Tour scénář ani Pytest. GitHub konektor umožnil přečíst a zapsat zdroj, jehož přesná kopie je benchmarkována. Mikrobenchmark nemá reálné Run/Branch state, Save, dlouhé sportovní výpočty, autentizované checkpointy ani restart. Neznáme skutečné hit/miss/evikce v dlouhém Runu. Reálný speedup může být zanedbatelný, zejména pokud limit není dosahován nebo dominuje hashování; RAM může být nevýhodná. Nejsou tvrzeny sportovní shoda, shoda Saved fingerprintů ani úspěšné GitHub kontroly.
+
+Doporučený druhý krok: na stejném dlouhém Saved v2 snapshotu porovnat cold Inspect a Week/Season transition + explicitní Save + restart, měřit počty evikcí v každém bucketu, wall/CPU/RSS a úplné fingerprinty. Pokud podíl času v evikcích není významný nebo RSS roste nepřijatelně, experiment odložit. Při reálném přínosu samostatný produkční PR s testy replay scope, cross-Run/Branch isolation, native Tour, Save/restore a korupčními negativními případy. Žádné CI workflow ani ostatní větve nebyly změněny.
+
+**Stav: funkční prototyp a lokální měření dokončeny; E2E nepotvrzeno. Draft zůstává otevřený, bez merge.**

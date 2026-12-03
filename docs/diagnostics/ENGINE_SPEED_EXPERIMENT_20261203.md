@@ -84,3 +84,52 @@ Git clone v lokálním runtime blokuje DNS; proto nebylo možné spustit repozit
 Doporučený druhý krok: na stejném dlouhém Saved v2 snapshotu porovnat cold Inspect a Week/Season transition + explicitní Save + restart, měřit počty evikcí v každém bucketu, wall/CPU/RSS a úplné fingerprinty. Pokud podíl času v evikcích není významný nebo RSS roste nepřijatelně, experiment odložit. Při reálném přínosu samostatný produkční PR s testy replay scope, cross-Run/Branch isolation, native Tour, Save/restore a korupčními negativními případy. Žádné CI workflow ani ostatní větve nebyly změněny.
 
 **Stav: funkční prototyp a lokální měření dokončeny; E2E nepotvrzeno. Draft zůstává otevřený, bez merge.**
+
+
+## Kolo 2 — měření četnosti evikcí v reálném replay
+
+**Stav: měřicí nástroj funkčně ověřen; reálné počty zatím nezměřeny.** Pokračovací zadání v PR upřednostňuje reálnou četnost evikcí před dalším syntetickým speedupem.
+
+### Nový důkaz a měřicí nástroj
+
+Commit `775e6e0a0e239741840499f15d122374316208e2` přidává `scripts/observe_replay_fifo_experiment04.py` (Git blob `f88aa268f56fb102238dd62c62b11e8316e11721`, ověřen shodou s lokálním skriptem). Diagnostika sleduje skutečné úspěšné C-level operace pop/popitem pouze uvnitř čtyř memo funkcí a pouze na správném bucketu. Po návratu sleduje maximální obsazenost po evikci; jde o maximum dokončených operací, nikoli dočasnou položku navíc před evikcí. Nemění cache ani replay. Profilovaný běh je oddělený od čistého timing běhu; časy profileru se nesmějí použít jako produkční speedup. Počítadla pokrývají toto jednovláknové domain replay, nikoli jiné cache v enginu.
+
+Lokální self-test na obou přesných modulech z kola 1, CPython 3.13.5 Linux: 10 objektů, dočasný limit 4, dva přístupy na hodnotu a tři na checked. Všechny čtyři samostatné procesy (A/B × plain/observe) prošly. U obou profilovaných běhů:
+
+| Bucket | Volání uvnitř scope | Peak položek po operaci | Evikce |
+|---|---:|---:|---:|
+| identity | 20 | 4 | 6 |
+| composite | 20 | 4 | 6 |
+| checked | 30 | 4 | 6 |
+
+Ve všech čtyřech procesech shodný kontrolní otisk self-testu `ce4c989e167067480b14577211f27abf6d88649f85794de707abdb0b57cb3e67`. Počítadla odpovídají známému přesnému workloadu; žádné výkonnostní tvrzení z těchto malých vzorků. Limit se po self-testu vrací na 16384.
+
+```bash
+python scripts/observe_replay_fifo_experiment04.py --self-test-module /tmp/experiment04-a.py --observe
+python scripts/observe_replay_fifo_experiment04.py --self-test-module /tmp/experiment04-b.py --observe
+```
+
+### Reálný krátký případ a možnost odstranit blokátor
+
+Existující `tests/domain/test_calendar_native_birth_replay.py` poskytuje `history`, `at` a původní fixture `birth_row/source`. Nový skript je používá bez mockování samotného verifieru. Vytvoří 54 lifecycle stavů (W52, offset 35, start 2030, 3 sezony, skutečný birth na ordinal 52, budoucí birth na 54), přehraje prefixy o 53, 54 a 54 stavech v jednom replay scope a porovná kompletní JSON proof i fingerprinty lifecycle. Jde o malý skutečný domain replay nad testovacím vstupem, nikoli HTTP/SQLite Tour či dlouhý Saved v2. Žádný nový RNG, data fixture určená existujícím testem.
+
+Commit `148660b9a4a80c4dede6bb422ddbe9eca12944bf` přidává jeden Linux pr_critical test `tests/infrastructure/test_replay_fifo_experiment04.py`, který v normálním Fast CI spustí dva samostatné procesy (plain a observed), porovná digesty, sanity-check počítadel a vypíše strojově čitelný řádek `EXPERIMENT04_REAL_REPLAY` do job logu. Timeout 60 s na proces, žádné prahy výkonu, žádný nový workflow ani ruční spuštění nočních matic. Test je experimentální, nesmí se automaticky přenést do produkce. Zde zatím nebylo možné ho vykonat, protože checkout stále blokuje DNS a package beta_engine není lokálně instalována. Běžný CI běh zatím není důkaz úspěchu. Pokud normální CI tuto větev nezpracuje, běh musí proběhnout na stroji s checkoutem.
+
+### Přesná reprodukce A/B v checkoutu bez Saved snapshotu
+
+```bash
+git worktree add --detach /tmp/exp04-real-a be945627247998984b065050d9f473dd9bd172cd
+git worktree add --detach /tmp/exp04-real-b 148660b9a4a80c4dede6bb422ddbe9eca12944bf
+cp /tmp/exp04-real-b/scripts/observe_replay_fifo_experiment04.py /tmp/exp04-real-a/scripts/
+# Stejný Linux Python venv s připravenými projektovými/testovacími závislostmi.
+for v in a b; do
+  (cd /tmp/exp04-real-$v && PYTHONHASHSEED=0 python scripts/observe_replay_fifo_experiment04.py --observe)
+done
+for v in a b b a a b; do
+  (cd /tmp/exp04-real-$v && PYTHONHASHSEED=0 python scripts/observe_replay_fifo_experiment04.py)
+done
+```
+
+Obě varianty musí vykázat identické result_sha256, počty volání a evikcí. Porovnat medián čistého CPU/wall/RSS pouze na stejném stroji. Pokud žádné evikce, netvrdit zrychlení z FIFO pro tento případ. Čisté časování zahrnuje i vytvoření fixture, verifier, kontrolní otisky a digest; RSS zahrnuje celý proces. Pro rozhodnutí o skutečné integraci stále chybí dlouhý autentizovaný Tour/Saved replay a četnost evikcí na něm.
+
+**Další konkrétní krok:** přečíst log normálního Fast CI na aktuálním HEAD a vyhodnotit řádek EXPERIMENT04_REAL_REPLAY. Pokud se neobjeví, ověřit selector a příčinu, případně provést výše uvedený příkaz v dostupném checkoutu. Kolo 2 neprokazuje reálný výkon ani skutečné saturace; neopakuje syntetický benchmark. DO NOT MERGE.

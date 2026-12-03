@@ -247,3 +247,64 @@ PYTHONPATH=src python -m pytest -q tests/domain/test_calendar_ranking_week_memo_
 Lokálně A přes --source ranking_round3_full.py, B bez parametru před obnovou zdroje, pytest s -o markers=pr_critical.
 
 Po tomto negativním výsledku obnovit aktivní ranking blob z kola 3 a archivovat prototyp s jeho testy v předchozím commitu. Další kolo nezávislá hypotéza: změřit cenu kanonické serializace a fingerprintu vstupů a ověřit byte-identickou variantu s omezením dočasných reprezentací; nevypínat ověřování předchozího snapshotu, neměnit formát, nepřidávat závislost. Pokud není přínos, odmítnout. 
+
+
+## Kolo 5 — dávkový kanonický input fingerprint (3. 12. 2026)
+
+**Pozitivní doménový experiment s delší historií. DO NOT MERGE.** Původní výpočet sestavuje všechny model_dump dictionaries, potom celý kanonický JSON a jeho UTF-8 bytes najednou. Prototyp ponechává úplný kanonický pořádek klíčů, pořadí všech vstupů a identické json.dumps nastavení (sort_keys=True, separators=(",", ":"), výchozí ensure_ascii=True), ale posílá SHA-256 jednotlivé části JSON a dávky po 128 záznamech. Prázdné pole i volitelný klíč disciplinary_zeros se serializují přesně jako dříve. Žádné vynechané historické výsledky, žádná změna fingerprint schema, žádná nová závislost. V paměti zůstává řazený seznam referencí O(N), dávka omezuje pouze dočasné slovníky/JSON. Snapshot fingerprint a opětovná validace previous snapshotu jsou nedotčené.
+
+### Metoda a reprodukce
+
+- A: 80191df8a2b006916c7a578a11b48e9dfaa2562d, ranking blob `54d4948dba5334006945a8e3e509e45a1c965f95`; B: commit tohoto reportu, blob `23946064fcdeb3a5bd995d8e91db12b22dc80f9c`. Obě varianty mají stejný clock a index nul z kola 3. Změřené zdrojové bloby ověřeny. Stejné lokální prostředí jako kola 2–4 (Linux x86_64, CPython 3.13.5, Pydantic 2.13.5, pouze importované přesné definice FrozenInput a OfficialRankingPolicy z official.py).
+- Benchmark načítá celý skutečný modul A/B včetně jeho DTO a validatorů přes harness kola 4. Seed 1982, 1040 hráčů, 16 nul, W61. Základní 7744 výsledků; delší syntetický vstup 25216 výsledků (7 dodatečných kopií 2496 starých expirovaných výsledků s jedinečným edition_id; scale=8 neznamená osminásobek celkového vstupu). Výsledky navíc jsou plnohodnotnou součástí input proof, neovlivní Best N. Fixture, předchozí snapshot a rozšíření historie mimo měřený úsek. Čas zahrnuje celý ranking a přípravu nového fingerprintu; výstupní loader kontrola mimo časování.
+- 7+7 neinstrumentovaných běhů na velikost, alternování AB/BA, fresh processes. Samostatně 2+2 tracemalloc běhy na velikost, trace start těsně před kalkulací a stop po ní; trace peak je Python-tracked allocations během kalkulace, ne celková RSS. Čas a RSS instrumentovaných běhů neporovnávat s neinstrumentovanými. Pilotní dvojice nezahrnuta. RSS high-water celého procesu včetně fixture do konce kalkulace.
+
+```sh
+A=80191df8a2b006916c7a578a11b48e9dfaa2562d
+for scale in 1 8; do
+  for i in 1 2 3 4 5 6 7; do
+    if [ $((i % 2)) -eq 1 ]; then
+      python scripts/benchmark_ranking_fingerprint_experiment02.py --scale "$scale" --ref "$A"
+      python scripts/benchmark_ranking_fingerprint_experiment02.py --scale "$scale"
+    else
+      python scripts/benchmark_ranking_fingerprint_experiment02.py --scale "$scale"
+      python scripts/benchmark_ranking_fingerprint_experiment02.py --scale "$scale" --ref "$A"
+    fi
+  done
+  python scripts/benchmark_ranking_fingerprint_experiment02.py --scale "$scale" --memory --ref "$A"
+  python scripts/benchmark_ranking_fingerprint_experiment02.py --scale "$scale" --memory
+  python scripts/benchmark_ranking_fingerprint_experiment02.py --scale "$scale" --memory
+  python scripts/benchmark_ranking_fingerprint_experiment02.py --scale "$scale" --memory --ref "$A"
+done
+PYTHONPATH=src python -m pytest -q tests/domain/test_calendar_ranking_fingerprint_experiment02.py tests/domain/test_calendar_ranking_zeros_experiment02.py tests/domain/calendar/test_ordinal_experiment02.py
+```
+Lokálně --source ranking_round3_full.py místo --ref, pytest -o markers=pr_critical.
+
+### Naměřeno
+
+| Historické výsledky | Wall A/B ms | Wall změna | CPU A/B ms | Peak RSS A/B KiB | RSS změna |
+|---:|---:|---:|---:|---:|---:|
+| 7744 | 143.950 / 132.415 | −8.01 % | 143.956 / 131.855 | 140684 / 137744 | −2.09 % |
+| 25216 | 429.864 / 248.164 | −42.27 % | 424.379 / 248.168 | 187696 / 158988 | −15.29 % |
+
+Samostatný tracemalloc: 7744 výsledků peak 19478322 → 13941035.5 bytes (−28.43 %), 25216 výsledků 42072453 → 15072429 bytes (−64.18 %). Ve větším scénáři neinstrumentovaná RSS −28708 KiB (−28.04 MiB), výrazný přínos. Malý scénář časově kolísá, nepovažovat −8 % za přesný garantovaný přínos; velký scénář všech 7 B rychlejší než nejrychlejší A.
+
+Surové neinstrumentované řádky (wall s, CPU s, peak RSS KiB):
+```text
+7744 A: (0.194767,0.193333,140680),(0.129104,0.129111,140684),(0.155031,0.155037,140688),(0.159575,0.159583,140676),(0.143950,0.143956,140660),(0.127859,0.127866,140688),(0.117294,0.117300,140696)
+7744 B: (0.123612,0.123598,137736),(0.159351,0.159357,137744),(0.132415,0.131855,137688),(0.130763,0.130750,137656),(0.138269,0.138232,137780),(0.175018,0.174622,137764),(0.116472,0.116479,137768)
+25216 A: (0.543578,0.543522,187688),(0.486795,0.486554,187704),(0.415388,0.415305,187708),(0.429864,0.424379,187696),(0.416294,0.416252,187688),(0.450187,0.449175,187688),(0.384952,0.384957,187696)
+25216 B: (0.286984,0.286929,158952),(0.289248,0.288714,158960),(0.226587,0.226578,158988),(0.235084,0.233279,158944),(0.246441,0.246437,158996),(0.248164,0.248168,158988),(0.282284,0.281329,159008)
+```
+Samostatné instrumentované řádky (wall s, CPU s, RSS KiB, traced peak bytes):
+```text
+7744 A: (0.703915,0.703252,152488,19478345),(1.031342,1.030787,152468,19478299)
+7744 B: (0.737474,0.736699,143112,13941058),(0.839791,0.839220,143128,13941013)
+25216 A: (1.673068,1.672970,206008,42072453),(1.713578,1.712948,206000,42072453)
+25216 B: (1.317730,1.314724,164392,15072429),(1.338684,1.336527,164340,15072429)
+```
+36/36 loader kontrol prošlo, kompletní snapshot JSON a input/previous/output fingerprinty identické v každé velikosti A/B. SHA-256 JSON 7744: `b7704958d1208d53c8b2bcdaec745ecc1e8eb3c4c3956cb9a39c405efa5d0b14`; 25216: `1ede6916637e2c4d665028cabb53331b3457b65fedac2bedaaef51030eb1efb0`. 38/38 cílených lokálních pytest případů prošlo (15 nových + 23 aktivních předchozích; 0.30 s). Testy porovnávají starý kanonický hash pro 0/1/127/128/129/256/257 prvků, s/bez nul, permutace, Unicode včetně astrálních znaků a escapování, velká int, None, prázdné vstupy.
+
+### Další krok
+
+Výsledek se týká pouze doménového rankingu na syntetické historii, nikoli end-to-end simulace, Save nebo restartu. Úplný checkout a Saved fixture stále chybí. Před integrací ověřit stage/measure z kola 2 a reálnou distribuci historie. Další nezávislý experiment: stejný princip bounded canonical hash pro velký output snapshot fingerprint (nyní _hash(self.model_dump(mode="json"))), s plným zachováním všech klíčů, snapshot validation/loaderu a porovnáním skutečné úspory. Zvlášť změřit varianty bez replay scope a s jeho existujícím memo; nepřidávat globální cache. Případná produkční integrace v odděleném PR.

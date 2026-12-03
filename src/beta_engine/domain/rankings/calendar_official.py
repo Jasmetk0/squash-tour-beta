@@ -26,6 +26,39 @@ def _hash(data: object) -> str:
     ).hexdigest()
 
 
+def _ranking_input_fingerprint(players, results, verified_zeros, run_calendar) -> str:
+    """Hash the same canonical JSON in bounded batches, without a full dump."""
+    digest = hashlib.sha256()
+
+    def emit(value):
+        digest.update(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
+
+    def array(items, key):
+        ordered = sorted(items, key=key)
+        digest.update(b"[")
+        for start in range(0, len(ordered), 128):
+            if start:
+                digest.update(b",")
+            chunk = [item.model_dump(mode="json") for item in ordered[start:start + 128]]
+            encoded = json.dumps(chunk, sort_keys=True, separators=(",", ":")).encode()
+            digest.update(encoded[1:-1])
+        digest.update(b"]")
+
+    digest.update(b"{")
+    if verified_zeros:
+        digest.update(b'"disciplinary_zeros":')
+        array(verified_zeros, lambda z: z.zero_id)
+        digest.update(b",")
+    digest.update(b'"players":')
+    array(players, lambda p: p.player_id)
+    digest.update(b',"results":')
+    array(results, lambda r: (r.edition_id, r.player_id))
+    digest.update(b',"run_calendar":')
+    emit(run_calendar.to_metadata())
+    digest.update(b"}")
+    return digest.hexdigest()
+
+
 class CalendarRankingWeek(FrozenInput):
     season_index: int = Field(ge=0)
     week: int = Field(ge=1)
@@ -293,14 +326,7 @@ def calculate_calendar_official_ranking(
         run_id=run_id, branch_id=branch_id, run_calendar=run_calendar.to_metadata(),
         week=week, policy=policy,
         previous_fingerprint=previous.fingerprint if previous else None,
-        input_fingerprint=_hash({
-            **({"disciplinary_zeros": [
-                z.model_dump(mode="json") for z in sorted(verified_zeros, key=lambda x: x.zero_id)
-            ]} if verified_zeros else {}),
-            "players": [p.model_dump(mode="json") for p in sorted(players, key=lambda x: x.player_id)],
-            "results": [r.model_dump(mode="json") for r in sorted(results, key=lambda x: (x.edition_id, x.player_id))],
-            "run_calendar": run_calendar.to_metadata(),
-        }),
+        input_fingerprint=_ranking_input_fingerprint(players, results, verified_zeros, run_calendar),
         rows=tuple(CalendarRankingRow(
             rank=i, player_id=pid, points=points,
             counted_results=counted, disciplinary_zeros=active.get(pid, ()),

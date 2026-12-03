@@ -23,6 +23,7 @@ from beta_engine.domain.players.calendar_sporting_checkpoint import (
 from beta_engine.domain.players.calendar_sporting_week import played_counts
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.players.native_week_prefix_hashes import native_week_prefix_hashes
 
 
 class CalendarNativeSportingWeek(FrozenInput):
@@ -50,7 +51,8 @@ class CalendarNativeSportingCheckpoint(FrozenInput):
         body = self.model_dump(mode="json")
         previous_hash, previous_week, previous_players = root.fingerprint, root.week, root.players
         previous_life = None
-        for index, entry in enumerate(self.native_weeks):
+        prefix_hashes = native_week_prefix_hashes(body)
+        for entry in self.native_weeks:
             event = entry.advance
             if (
                 (event.run_id, event.branch_id) != (self.run_id, self.branch_id)
@@ -60,7 +62,7 @@ class CalendarNativeSportingCheckpoint(FrozenInput):
                 or (previous_life is not None and event.source_lifecycle_fingerprint != previous_life)
             ):
                 raise ValueError("Native checkpoint weekly predecessor or population differs")
-            previous_hash = canonical_hash({**body, "native_weeks": body["native_weeks"][:index+1]})
+            previous_hash = next(prefix_hashes)
             previous_week, previous_players = event.target_week, event.target_players
             previous_life = entry.lifecycle_fingerprint
         return self

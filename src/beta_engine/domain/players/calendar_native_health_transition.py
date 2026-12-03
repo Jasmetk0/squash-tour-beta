@@ -16,6 +16,7 @@ from beta_engine.domain.players.calendar_health import (
     CalendarHealthState,
 )
 from beta_engine.domain.players.calendar_initial_health import CalendarInitialHealthState
+from beta_engine.domain.players.health import PlayerHealthProfile
 from beta_engine.domain.players.calendar_lifecycle import (
     CalendarPlayerLifecycleState, CalendarTourLifecycleState,
 )
@@ -99,6 +100,26 @@ NativeLifecycle = (
 )
 
 
+def _copy_health_profile(p):
+    # Fresh, fully validated model; no sharing of the profile itself.
+    # Restrict the shortcut to the exact empty three-field schemas and ASCII
+    # IDs so bypassed/malformed, Unicode and historical nonempty inputs retain
+    # the original JSON validation and serialization behavior.
+    if type(p) in (PlayerHealthProfile, CalendarHealthProfile):
+        fields = p.__dict__
+        pid = fields.get("player_id")
+        records = fields.get("records")
+        consequences = fields.get("permanent_consequences")
+        if (len(fields) == 3 and type(pid) is str and 1 <= len(pid) <= 160
+                and pid.isascii()
+                and type(records) is tuple and not records
+                and type(consequences) is tuple and not consequences
+                and p.__pydantic_extra__ is None
+                and getattr(p, "__pydantic_private__", None) is None):
+            return CalendarHealthProfile(player_id=pid, records=(), permanent_consequences=())
+    return CalendarHealthProfile.model_validate_json(p.model_dump_json())
+
+
 def advance_native_health_week(
     *,
     previous_health: NativeHealthPredecessor,
@@ -163,7 +184,7 @@ def advance_native_health_week(
     ):
         raise ValueError("Native v3 Health rejects missing or unsourced newcomers")
     by_id = {
-        p.player_id: CalendarHealthProfile.model_validate_json(p.model_dump_json())
+        p.player_id: _copy_health_profile(p)
         for p in previous_health.players
     }
     for pid in births:

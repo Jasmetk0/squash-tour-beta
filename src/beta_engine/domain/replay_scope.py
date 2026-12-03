@@ -12,6 +12,7 @@ never a validation proof, never crosses a replay and is never persisted.
 Outside the scope every caller computes its value freshly, exactly as before.
 """
 
+from collections import deque
 from contextlib import contextmanager
 from contextvars import ContextVar
 
@@ -35,6 +36,19 @@ def active_memo():
     return _memo.get()
 
 
+def _store(memo, kind, values, key, result):
+    # Build the FIFO only once the mapping actually reaches its bound.
+    queue = memo.get(kind + "_fifo")
+    if queue is not None and key not in values:
+        queue.append(key)
+    values[key] = result
+    if len(values) > MAX_IDENTITY_VALUES:
+        if queue is None:
+            queue = memo[kind + "_fifo"] = deque(values)
+        while len(values) > MAX_IDENTITY_VALUES:
+            values.pop(queue.popleft())
+
+
 def identity_value(value, name, compute):
     """``compute()``, memoized per (object identity, name) inside the scope."""
     memo = _memo.get()
@@ -46,9 +60,7 @@ def identity_value(value, name, compute):
     if known is not None and known[0] is value:
         return known[1]
     result = compute()
-    values[key] = (value, result)
-    while len(values) > MAX_IDENTITY_VALUES:
-        values.pop(next(iter(values)))
+    _store(memo, "identity", values, key, (value, result))
     return result
 
 
@@ -71,9 +83,7 @@ def identity_values(name, objects, compute, *, key=()):
     ):
         return known[1]
     result = compute()
-    values[index] = (tuple(objects), result)
-    while len(values) > MAX_IDENTITY_VALUES:
-        values.pop(next(iter(values)))
+    _store(memo, "composite", values, index, (tuple(objects), result))
     return result
 
 
@@ -92,6 +102,4 @@ def remember_checked(name, objects):
     if memo is None:
         return
     checked = memo.setdefault("checked", {})
-    checked[(name, tuple(id(o) for o in objects))] = tuple(objects)
-    while len(checked) > MAX_IDENTITY_VALUES:
-        checked.pop(next(iter(checked)))
+    _store(memo, "checked", checked, (name, tuple(id(o) for o in objects)), tuple(objects))

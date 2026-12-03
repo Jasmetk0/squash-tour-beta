@@ -169,7 +169,11 @@ class RunCalendar:
         detail. All new target arithmetic is explicitly scoped to this W.
         """
 
-        self.season_to_calendar(season_index, season_week)
+        # Validate the same inputs as season_to_calendar without allocating a
+        # RunCalendarPosition that the ordinal caller does not need.
+        self._validate_season_index(season_index)
+        if type(season_week) is not int or not 1 <= season_week <= self.weeks_per_year:
+            raise ValueError(f"season_week must be between 1 and {self.weeks_per_year}")
         return season_index * self.weeks_per_year + season_week - 1
 
     def position_at_ordinal(self, ordinal: int) -> RunCalendarPosition:

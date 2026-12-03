@@ -18,6 +18,7 @@ from beta_engine.domain.rankings.official import (
     FrozenInput, OfficialRankingPolicy,
 )
 from beta_engine.domain.replay_scope import identity_value
+from beta_engine.domain.rankings.input_fingerprint import ranking_input_fingerprint
 
 
 def _hash(data: object) -> str:
@@ -224,6 +225,8 @@ def calculate_calendar_official_ranking(
     keys = [(r.edition_id, r.player_id) for r in results]
     if len(keys) != len(set(keys)):
         raise ValueError("One resolved result per Edition/player required")
+    # The duplicate-check pairs are no longer needed during ranking/hashing.
+    del keys
     if any(r.player_id not in known for r in results):
         raise ValueError("Unknown ranking result player")
     for result in results:
@@ -244,16 +247,17 @@ def calculate_calendar_official_ranking(
         for z in verified_zeros
     ):
         raise ValueError("Disciplinary zero has foreign scope or unknown player")
-    active: dict[str, tuple[CalendarDisciplinaryZero, ...]] = {}
-    for player in players:
-        found = []
-        for zero in verified_zeros:
-            effective = _ordinal(run_calendar, zero.effective_week)
-            if effective > target:
-                raise ValueError("Future disciplinary zero cannot enter this snapshot")
-            if zero.player_id == player.player_id and target - effective < zero.duration_weeks:
-                found.append(zero)
-        active[player.player_id] = tuple(sorted(found, key=lambda z: z.zero_id))
+    # Validate each zero once, then group active ones by its verified owner.
+    grouped: dict[str, list[CalendarDisciplinaryZero]] = {}
+    for zero in verified_zeros:
+        effective = _ordinal(run_calendar, zero.effective_week)
+        if effective > target:
+            raise ValueError("Future disciplinary zero cannot enter this snapshot")
+        if target - effective < zero.duration_weeks:
+            grouped.setdefault(zero.player_id, []).append(zero)
+    active: dict[str, tuple[CalendarDisciplinaryZero, ...]] = dict.fromkeys(ids, ())
+    for pid, found in grouped.items():
+        active[pid] = tuple(sorted(found, key=lambda z: z.zero_id))
 
     prior_ranks = {r.player_id: r.rank for r in previous.rows} if previous else {}
     by_player = {p: [] for p in ids}
@@ -290,14 +294,10 @@ def calculate_calendar_official_ranking(
         run_id=run_id, branch_id=branch_id, run_calendar=run_calendar.to_metadata(),
         week=week, policy=policy,
         previous_fingerprint=previous.fingerprint if previous else None,
-        input_fingerprint=_hash({
-            **({"disciplinary_zeros": [
-                z.model_dump(mode="json") for z in sorted(verified_zeros, key=lambda x: x.zero_id)
-            ]} if verified_zeros else {}),
-            "players": [p.model_dump(mode="json") for p in sorted(players, key=lambda x: x.player_id)],
-            "results": [r.model_dump(mode="json") for r in sorted(results, key=lambda x: (x.edition_id, x.player_id))],
-            "run_calendar": run_calendar.to_metadata(),
-        }),
+        input_fingerprint=ranking_input_fingerprint(
+            players=players, results=results, verified_zeros=verified_zeros,
+            run_calendar=run_calendar.to_metadata(),
+        ),
         rows=tuple(CalendarRankingRow(
             rank=i, player_id=pid, points=points,
             counted_results=counted, disciplinary_zeros=active[pid],

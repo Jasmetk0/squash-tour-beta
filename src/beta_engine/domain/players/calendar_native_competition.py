@@ -158,7 +158,7 @@ def competition_checkpoint(checkpoint):
     )
 
 
-def terminal_players(players, matches):
+def terminal_players_scan(players, matches):
     for match in matches:
         effects = {e.player_id: e for e in match.effects}
         # Effects carry before/after state; use the same terminal state fields
@@ -176,6 +176,28 @@ def terminal_players(players, matches):
             for p in players
         )
     return players
+
+
+def terminal_players(players, matches):
+    # Single-match/small batches and noncanonical iterables keep the old path.
+    if not isinstance(players, tuple) or not isinstance(matches, tuple) or len(matches) < 3:
+        return terminal_players_scan(players, matches)
+    indices = {p.player_id: i for i, p in enumerate(players)}
+    if len(indices) != len(players):
+        return terminal_players_scan(players, matches)
+    updated = list(players)
+    for match in matches:
+        effects = {e.player_id: e for e in match.effects}
+        # Apply every effect in match order and, within each match, roster order.
+        for i in sorted(indices[pid] for pid in effects if pid in indices):
+            p = updated[i]
+            effect = effects[p.player_id]
+            updated[i] = p.model_copy(update={
+                "current_form": effect.form_after,
+                "match_sharpness": effect.sharpness_after,
+                "long_term_fatigue": effect.fatigue_after,
+            })
+    return tuple(updated)
 
 
 def native_projections(checkpoint, world, lifecycle, source, ids):
@@ -277,11 +299,15 @@ def play_native_tournament(
         validity_weeks=authority.edition.validity_weeks,
         **authority.edition.point_table,
     )
+    # The exact v12 input is unchanged throughout this synchronous bracket.
+    # Do not reuse the value for fork views or other checkpoint types.
+    reuse_initial_fingerprint = type(initial) is CalendarNativeCompetitionCheckpoint
+    initial_fingerprint = checkpoint.fingerprint
     inner_command = {
         "command_id": command.command_id,
         "tournament_id": authority.edition.edition_id,
         "expected_saved_head": command.expected_saved_head,
-        "expected_checkpoint_fingerprint": checkpoint.fingerprint,
+        "expected_checkpoint_fingerprint": initial_fingerprint,
         "entrant_ids": list(ids),
         "seed": command.seed,
         "operator_label": command.operator_label,
@@ -312,7 +338,7 @@ def play_native_tournament(
                 players=prior_players,
                 fingerprint=canonical_hash(
                     {
-                        "checkpoint": initial.fingerprint,
+                        "checkpoint": (initial_fingerprint if reuse_initial_fingerprint else initial.fingerprint),
                         "round": start,
                         "slot": native_match_slot(authority, index),
                         "edition_authority_fingerprint": authority.execution_fingerprint,
@@ -411,7 +437,7 @@ def play_native_tournament(
         tournament_id=authority.edition.edition_id,
         command_id=command.command_id,
         source_saved_head=command.expected_saved_head,
-        source_checkpoint_fingerprint=initial.fingerprint,
+        source_checkpoint_fingerprint=(initial_fingerprint if reuse_initial_fingerprint else initial.fingerprint),
         week=lifecycle.week,
         seed=command.seed,
         entrant_ids=ids,

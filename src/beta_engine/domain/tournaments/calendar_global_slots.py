@@ -405,11 +405,35 @@ def _incremental_tour_fingerprint(value, scope):
                 known = (item, encode(item.model_dump(mode='json')))
                 memo[id(item)] = known
             parts.append(known[1])
-        members[name] = b'[' + b','.join(parts) + b']'
+        members[name] = parts
     while len(memo) > MAX_TOUR_ELEMENT_ENCODINGS:
         memo.pop(next(iter(memo)))
-    text = b'{' + b','.join(encode(key) + b':' + members[key] for key in sorted(members)) + b'}'
-    return hashlib.sha256(text).hexdigest()
+    # Small histories retain the original fast join. Large histories avoid
+    # assembling the full canonical byte string (including array copies).
+    array_bytes = sum(sum(map(len, members[name])) + len(members[name]) + 2
+                      for name in _TOUR_ELEMENT_FIELDS)
+    if array_bytes < 1024 * 1024:
+        for name in _TOUR_ELEMENT_FIELDS:
+            members[name] = b'[' + b','.join(members[name]) + b']'
+        text = b'{' + b','.join(encode(key) + b':' + members[key] for key in sorted(members)) + b'}'
+        return hashlib.sha256(text).hexdigest()
+    digest = hashlib.sha256(b'{')
+    for index, key in enumerate(sorted(members)):
+        if index:
+            digest.update(b',')
+        digest.update(encode(key) + b':')
+        member = members[key]
+        if key in _TOUR_ELEMENT_FIELDS:
+            digest.update(b'[')
+            for i, part in enumerate(member):
+                if i:
+                    digest.update(b',')
+                digest.update(part)
+            digest.update(b']')
+        else:
+            digest.update(member)
+    digest.update(b'}')
+    return digest.hexdigest()
 
 
 MAX_RESULT_MATCH_ENCODINGS = 4096
@@ -883,6 +907,7 @@ def completed_tournaments(events, *, owner=None):
     authorities = {a.edition.edition_id: a for e in slots for a in e.authorities}
     matches = {m.match_id: m for e in slots for m in e.accepted}
     result = []
+    first_slots = None
     for eid, a in sorted(authorities.items()):
         if is_canonical_edition(a):
             event = completed_canonical_result(a, slots, owner=owner)
@@ -897,7 +922,16 @@ def completed_tournaments(events, *, owner=None):
         ordered = tuple(matches.get(f"{eid}:{suffix}") for suffix in bracket(a))
         if any(m is None for m in ordered):
             continue
-        first = next(e for e in slots if any(s.edition_id == eid for s in e.scheduled))
+        if first_slots is None:
+            first_slots = {}
+            for slot in slots:
+                for scheduled in slot.scheduled:
+                    first_slots.setdefault(scheduled.edition_id, slot)
+        if eid in first_slots:
+            first = first_slots[eid]
+        else:
+            # Preserve the historical missing-source failure (StopIteration).
+            first = next(e for e in slots if any(s.edition_id == eid for s in e.scheduled))
         # One completed knockout is a pure function of exactly these immutable
         # inputs. Every successor checkpoint of a replay has a new slot tuple,
         # so the whole-ledger memo above missed on each slot and re-derived and
@@ -1032,6 +1066,21 @@ def next_schedule(state, checkpoint):
     return number, tuple((a, i, ids) for n, a, i, ids in due if n == number), None
 
 
+def _sequence_slot_matches(checkpoint, scheduled):
+    # The exact v13 owner is unchanged during this local numbering operation.
+    # Preserve the old evaluation path for forks/other checkpoint types.
+    if type(checkpoint) is GlobalCompetitionCheckpoint and scheduled:
+        previous_count = len(checkpoint.played_continuations)
+        return tuple(
+            s.model_copy(update={"sequence": previous_count + i + 1})
+            for i, s in enumerate(sorted(scheduled, key=lambda s: s.match_id))
+        )
+    return tuple(
+        s.model_copy(update={"sequence": len(checkpoint.played_continuations) + i + 1})
+        for i, s in enumerate(sorted(scheduled, key=lambda s: s.match_id))
+    )
+
+
 def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
     number, due, opened = next_schedule(state, checkpoint)
     if number is None:
@@ -1110,10 +1159,7 @@ def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
             )
         )
     # Sequence is stable within the complete slot and independent of accepted order.
-    scheduled = tuple(
-        s.model_copy(update={"sequence": len(checkpoint.played_continuations) + i + 1})
-        for i, s in enumerate(sorted(scheduled, key=lambda s: s.match_id))
-    )
+    scheduled = _sequence_slot_matches(checkpoint, scheduled)
     return GlobalSlot.model_validate_json(
         initial.model_copy(update={"scheduled": scheduled}).model_dump_json()
     )

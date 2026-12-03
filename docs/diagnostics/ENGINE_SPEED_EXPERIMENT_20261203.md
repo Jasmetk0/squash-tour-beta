@@ -111,3 +111,77 @@ snapshot cold read with per-stage profiles, peak live layout memory, exact
 digest/restore checks and mixed append-heavy histories. Assess deferred work
 and whether persistent views retain excess old layout nodes before production
 review. Keep this experiment open as Draft, no merge/auto-merge.
+
+
+## Round 2 — overlap with #1875 and closure of layout relocation (2026-12-03)
+
+**Decision: CLOSE this hypothesis, DO NOT MERGE.** Preserve the prototype for review, but do not integrate it. The evidence below supersedes Round 1 for engineering decisions: the earlier handwritten-core timing figures cannot be independently corroborated in this session and must not be used as verified measurements. The new comparison runs the actual three retrieved modules (only comments/docstrings stripped for transport).
+
+### Source comparison
+
+- Common baseline A: `be945627247998984b065050d9f473dd9bd172cd`, canonical_text.py blob `2320054e06c010e5a4fea9e8c0c95270ee2d0d49`.
+- Round 1 view B: `e03343c976b402c1683eedd0aa5d7e006d9556c7`, blob `d01708008bea49ae6c1d920c2d4618d2eced8da4`.
+- Older #1875 shift C: `2129863d0ff6c257400633b517f84d9bd506e08b`, blob `90984f664c7fbffc0a439b10e50c6a659b6e2680`.
+- A recursively relocates children; B returns lazy mapping/sequence offset views and translates absolute offsets on access; C retains the original child collections and accumulates offsets as `child_shift` in the layout itself. B and C both remove the O(n) relocation of unchanged subtrees. B preserves direct absolute-span access through views; C needs a shift-aware path walker and adapts `native_fork_runtime_state._proven_dependency_branches`. C also introduces separate chunked hashing in canonical_text.py/repositories.py; that is **not** credited to C's relocation. All measured texts are under 16 MiB and the harness explicitly forces C's buffer threshold to sys.maxsize, keeping the same full-ASCII-buffer hashing policy. No other module is timed.
+- Exact fetched executable source transferred without manual algorithm transcription, after replacing triple-double-quoted docstrings with empty strings, removing blank/comment lines and inline comments. FNV-1a checksums of the normalized local sources matched the connector-side generated values (A 16427 ASCII bytes / 679d441e, B 17794 / cc331c12, C 17073 / 61d73661). This is a verified transfer of the normalized modules, not a byte-identical checkout of their Git blobs. No runtime logic intentionally altered other than C's hash-buffer threshold.
+
+### Correctness evidence
+
+Python 3.13.5, Linux x86_64, AMD EPYC 9V74. Repo clone unavailable: git ls-remote fails DNS, no real Saved v2 fixture. Use deterministic synthetic Saved-like nested history, 1,200 events x 24 player records initially, 500 independent world players, Unicode escape span, 13 consecutive proofs including cold preparation. The mixed case changes eight nested event records after shifts (including an append) and changes the preceding string length in both directions. Each version must match Python json.loads, canonical re-encoding for seven selected layout paths, SHA-256 for ASCII spans and None for escaped spans. Four malformed variants per revision are checked against the prior valid proof. This deliberately does NOT stand in for Run/Branch integration, authentic Saved reads, restart or restore.
+
+All three versions passed both modes on the exact timing fixture: 78 decoded snapshots, 546 span+hash pairs, 312 malformed rejections (aggregate). A separate smaller 600-event/10-proof correctness check passed as well (60 snapshots, 420 span+hash pairs, 240 malformed rejections).
+- Shift: identical digest `a9274a3cbdbfd49abdccc84459cbcc22fa2e7b079fed7f4ca1c20477d622a194` across A/B/C.
+- Mixed: identical digest `533aba5ad6b633ad2fe692740e097be32d34f6d5056e9fa3d0705feee85bbd5d` across A/B/C.
+- Synthetic JSONL fixture SHA-256: shift `ced28117f017d71690394109bfd2bb53fcd0542dab8807f01e10dd5ff27b5297`; mixed `ff7ad2d9e596cb112b67e9ec8e81d0242ece451f17f0eaa3a2b80e23dc493a34`.
+
+### Timings
+
+60 completed fresh processes; five repetitions of each mode × workload × variant. Rotate A/B/C order each repetition; shared immutable JSONL read outside timing; no seed/RNG, no sport calculation. Interrupted orchestration was resumed from completed rows, not substituted with fabricated results. Total input characters per process 18,972,041 (shift) / 18,980,986 (mixed). Proof-only includes all 13 proofs; read workload includes all proofs, shared decode and seven span + hash requests for every revision. No prior output retained apart from the preceding proof/value. Full correctness checks separate from timed work. RSS is whole-process peak including preloaded inputs; fixture allocation masks many layout differences.
+
+| Mode / workload | Wall A/B/C (ms, median) | CPU A/B/C (ms, median) | Peak RSS A/B/C (KiB, median) |
+|---|---:|---:|---:|
+| Shift, prove | 117.717 / 98.984 / 102.942 | 116.933 / 98.984 / 102.941 | 133144 / 133144 / 133144 |
+| Shift, read | 122.890 / 132.142 / 121.841 | 122.876 / 131.572 / 121.832 | 133144 / 133144 / 133144 |
+| Mixed, prove | 116.744 / 112.592 / 117.439 | 116.742 / 112.581 / 117.436 | 133140 / 133144 / 133148 |
+| Mixed, read | 144.861 / 146.775 / 143.792 | 144.857 / 146.773 / 143.777 | 133144 / 133148 / 133148 |
+
+Raw wall ms, grouped by the five repeat indices:
+- Shift prove: A 102.757,117.717,137.115,124.610,104.964; B 98.984,104.424,112.965,97.376,98.427; C 97.200,102.715,104.479,102.942,114.257.
+- Shift read: A 126.765,135.437,122.890,119.438,118.626; B 132.142,134.937,123.928,118.588,148.993; C 121.841,116.221,120.840,123.404,122.566.
+- Mixed prove: A 111.658,113.935,117.685,116.744,117.827; B 112.592,112.055,119.182,120.948,112.414; C 109.628,112.174,117.439,121.904,120.138.
+- Mixed read: A 142.547,144.861,143.009,149.433,148.210; B 145.656,156.836,146.775,143.355,156.940; C 152.687,143.952,142.403,143.792,143.739.
+
+B vs baseline A: shift prove −15.9%, mixed prove −3.6%, shift read +7.5%, mixed read +1.3%. B vs C: shift read +8.5%, mixed read +2.1%. These modest differences have overlapping samples and do not establish a general slowdown/speedup; the key finding is no demonstrated incremental gain on realistic work in this component. B defers relocation work to the consumers and adds wrappers/allocations during path descent. No RSS reduction demonstrated. Do not duplicate the older #1875 direction.
+
+### Reproduce
+
+On a full checkout, no external dependencies for this component harness:
+```bash
+P=src/beta_engine/infrastructure/db/canonical_text.py
+git show be945627247998984b065050d9f473dd9bd172cd:$P > /tmp/exp1983-A.py
+git show e03343c976b402c1683eedd0aa5d7e006d9556c7:$P > /tmp/exp1983-B.py
+git show 2129863d0ff6c257400633b517f84d9bd506e08b:$P > /tmp/exp1983-C.py
+python - <<'PY'
+from scripts.experiment_03_compare_layout import fixture
+from pathlib import Path
+for mode in ('shift','mixed'):
+    Path('/tmp/exp1983-'+mode+'.jsonl').write_text('\n'.join(fixture(1200,12,mode))+'\n')
+PY
+for mode in shift mixed; do
+  for v in A B C; do
+    python scripts/experiment_03_compare_layout.py --module /tmp/exp1983-$v.py --mode "$mode" --jsonl /tmp/exp1983-$mode.jsonl --n 1200 --verify
+  done
+  for work in prove read; do
+    for order in 'A B C' 'B C A' 'C A B' 'A B C' 'B C A'; do
+      for v in $order; do
+        python scripts/experiment_03_compare_layout.py --module /tmp/exp1983-$v.py --mode "$mode" --jsonl /tmp/exp1983-$mode.jsonl --n 1200 --workload "$work"
+      done
+    done
+  done
+done
+```
+For a real short lineage extract the exact **logical** payload_json of 3–13 adjacent reachable revisions of one Run/Branch from an authenticated Saved v2 fixture at W13/W16 (not raw SQLite envelopes, not modified physical nodes). Supply these canonical strings in chronological order as JSONL via --jsonl, and --paths as a JSON list of actual recorded layout paths common across all revisions; the corruption check expects a numeric `"week":` field. Record DB/artifact SHA, revision IDs and source commit. The real fixture is not accessible here and that integration experiment is not claimed. A real reproduction is optional only if independent review specifically needs it; no more repeated synthetic timing of this already overlapping hypothesis.
+
+### Next concrete step
+
+Next "pokračuj": start a NEW independent hypothesis; first inspect/profile the native Official Ranking transition using `scripts/profile_native_official_ranking.py` and actual domain ranking code. Focus on bounded repeated work in the award/contribution preparation rather than re-opening the layout or streaming hash optimization. Verify exact ranking, Race, contributions, tie order, expiration, and recorded history if a useful candidate emerges. Do not modify the common baseline, other experiments or shared CI. Keep this PR Draft and all Round 1 code as research evidence; no integration without a separate production PR.

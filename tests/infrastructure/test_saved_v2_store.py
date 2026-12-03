@@ -473,3 +473,46 @@ def test_index_distinct_lengths_and_unicode_still_require_exact_match():
     assert index.match("run", values[0], 0) == (len(values[0]), "new")
     index.clear()
     assert index.match("run", values[0], 0) is None
+
+
+@pytest.mark.parametrize("nested", [
+    '{}', '[]', '{"duplicate":1,"duplicate":2}',
+    '[NaN,Infinity,-Infinity,1e-3,-0,1.0]',
+    r'{"escaped":"a\"b\\c\u017e"}', '{"unicode":"ž😀"}',
+    '{"a":[{"b":[1,null,true,false]},{}]}',
+    '{"x":}', '[1,]', '{"a":01}', r'{"a":"\q"}',
+    '{"a":"\x00"}', '[1 2]', '{"a":true', '{"a":1,}', '[',
+    '[' * 1100 + '0' + ']' * 1100,
+])
+def test_boundary_decoder_preserves_standard_end_and_errors(nested):
+    text = "prefix" + nested + "suffix"
+
+    def result(decoder):
+        try:
+            return ("ok", decoder.raw_decode(text, 6)[1])
+        except (ValueError, RecursionError) as exc:
+            return type(exc), getattr(exc, "pos", None)
+
+    assert result(st._decoder) == result(json.JSONDecoder())
+
+
+@pytest.mark.parametrize("text", [
+    canonical(payload(events=3)),
+    json.dumps(payload(events=2), ensure_ascii=False, separators=(",", ":")),
+    json.dumps(payload(), indent=2),
+    '{"pad":"' + "p" * 5000 + '","nested":[{"dup":1,"dup":2},{}]}',
+    '{"pad":"' + "p" * 5000 + '","nested":[1,]}',
+    '{"pad":"' + "p" * 5000 + '","nested":' + '[' * 1100 + '0' + ']' * 1100 + '}',
+    '{"pad":"' + "p" * 5000 + '","nested":[NaN,Infinity,-Infinity]}',
+])
+def test_boundary_decoder_preserves_exact_rope(monkeypatch, text):
+    # Compare against the actual stdlib decoder used by the old writer.
+    old, candidate = Store(), Store()
+    with monkeypatch.context() as m:
+        m.setattr(st, "_decoder", json.JSONDecoder())
+        old_root, old_nodes, old_encoder = old.write("run", text)
+    new_root, new_nodes, new_encoder = candidate.write("run", text)
+    assert new_root == old_root
+    assert new_nodes == old_nodes
+    assert new_encoder.value_nodes == old_encoder.value_nodes
+    assert candidate.read("run", new_root, len(text)) == text

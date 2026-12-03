@@ -158,7 +158,7 @@ def competition_checkpoint(checkpoint):
     )
 
 
-def terminal_players(players, matches):
+def terminal_players_scan(players, matches):
     for match in matches:
         effects = {e.player_id: e for e in match.effects}
         # Effects carry before/after state; use the same terminal state fields
@@ -176,6 +176,28 @@ def terminal_players(players, matches):
             for p in players
         )
     return players
+
+
+def terminal_players(players, matches):
+    # Single-match/small batches and noncanonical iterables keep the old path.
+    if not isinstance(players, tuple) or not isinstance(matches, tuple) or len(matches) < 3:
+        return terminal_players_scan(players, matches)
+    indices = {p.player_id: i for i, p in enumerate(players)}
+    if len(indices) != len(players):
+        return terminal_players_scan(players, matches)
+    updated = list(players)
+    for match in matches:
+        effects = {e.player_id: e for e in match.effects}
+        # Apply every effect in match order and, within each match, roster order.
+        for i in sorted(indices[pid] for pid in effects if pid in indices):
+            p = updated[i]
+            effect = effects[p.player_id]
+            updated[i] = p.model_copy(update={
+                "current_form": effect.form_after,
+                "match_sharpness": effect.sharpness_after,
+                "long_term_fatigue": effect.fatigue_after,
+            })
+    return tuple(updated)
 
 
 def native_projections(checkpoint, world, lifecycle, source, ids):

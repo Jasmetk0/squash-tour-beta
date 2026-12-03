@@ -408,6 +408,15 @@ def _incremental_tour_fingerprint(value, scope):
         members[name] = parts
     while len(memo) > MAX_TOUR_ELEMENT_ENCODINGS:
         memo.pop(next(iter(memo)))
+    # Small histories retain the original fast join. Large histories avoid
+    # assembling the full canonical byte string (including array copies).
+    array_bytes = sum(sum(map(len, members[name])) + len(members[name]) + 2
+                      for name in _TOUR_ELEMENT_FIELDS)
+    if array_bytes < 1024 * 1024:
+        for name in _TOUR_ELEMENT_FIELDS:
+            members[name] = b'[' + b','.join(members[name]) + b']'
+        text = b'{' + b','.join(encode(key) + b':' + members[key] for key in sorted(members)) + b'}'
+        return hashlib.sha256(text).hexdigest()
     digest = hashlib.sha256(b'{')
     for index, key in enumerate(sorted(members)):
         if index:

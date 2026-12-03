@@ -38,3 +38,15 @@ def test_streamed_tour_hash(monkeypatch, cap, n):
     class Sub(Tour):
         pass
     assert slots._incremental_tour_fingerprint(Sub(**tour.model_dump()), {}) is None
+
+
+@pytest.mark.parametrize("size", [0, 1024, 1024*1024-1, 1024*1024+1])
+def test_hybrid_size_branches(monkeypatch, size):
+    monkeypatch.setattr(slots, "GlobalTourState", Tour)
+    item = Item(label="x"*size+"č", value=1)
+    tour = Tour(receipts=(item,), rankings=(), transitions=())
+    scope = {}
+    expected = hashlib.sha256(json.dumps(tour.model_dump(mode="json"), sort_keys=True,
+                            separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+    assert slots._incremental_tour_fingerprint(tour, scope) == expected
+    assert slots._incremental_tour_fingerprint(tour, scope) == expected

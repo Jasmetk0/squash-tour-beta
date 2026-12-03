@@ -12,6 +12,7 @@ import typing
 from pydantic import BaseModel, ConfigDict
 
 BASE = "be945627247998984b065050d9f473dd9bd172cd"
+STREAM = "adc48671bde0e11f758d62c7863a7ad083193a73"
 PATH = "src/beta_engine/domain/tournaments/calendar_global_slots.py"
 ROOT = Path(__file__).resolve().parents[1]
 FIELDS = ("receipts", "rankings", "transitions")
@@ -37,8 +38,8 @@ class GlobalTourState(FrozenInput):
 
 
 def load(variant):
-    source = (subprocess.check_output(["git", "show", f"{BASE}:{PATH}"], cwd=ROOT).decode()
-              if variant == "A" else (ROOT / PATH).read_text())
+    source = (subprocess.check_output(["git", "show", f"{BASE if variant == 'A' else STREAM}:{PATH}"], cwd=ROOT).decode()
+              if variant in ("A", "B") else (ROOT / PATH).read_text())
     tree = ast.parse(source)
     namespace = dict(typing=typing, json=json, hashlib=hashlib,
                      GlobalTourState=GlobalTourState,
@@ -65,22 +66,23 @@ def full(v):
 def verify():
     a, ga = load("A")
     b, gb = load("B")
+    c, gc = load("C")
     count = 0
     for cap in (0, 1, 7, 65536):
-        ga["MAX_TOUR_ELEMENT_ENCODINGS"] = gb["MAX_TOUR_ELEMENT_ENCODINGS"] = cap
+        ga["MAX_TOUR_ELEMENT_ENCODINGS"] = gb["MAX_TOUR_ELEMENT_ENCODINGS"] = gc["MAX_TOUR_ELEMENT_ENCODINGS"] = cap
         for n in (0, 1, 7, 31):
-            for size in (0, 17, 1000):
-                sa, sb = {}, {}
+            for size in (0, 17, 1000, 12000, 50000):
+                sa, sb, sc = {}, {}, {}
                 v = make(n, size, 1986)
                 for x in (v, v.model_copy(update={"rankings": v.rankings[::-1]}),
                           v.model_copy(update={"receipts": v.receipts[:1]}), v):
-                    assert a(x, sa) == b(x, sb) == full(x)
-                    assert list(sa["tour_element_json"].items()) == list(sb["tour_element_json"].items())
+                    assert a(x, sa) == b(x, sb) == c(x, sc) == full(x)
+                    assert list(sa["tour_element_json"].items()) == list(sb["tour_element_json"].items()) == list(sc["tour_element_json"].items())
                     count += 1
     class Sub(GlobalTourState):
         pass
     v = Sub(receipts=(), rankings=(), transitions=())
-    assert a(v, {}) is b(v, {}) is None
+    assert a(v, {}) is b(v, {}) is c(v, {}) is None
     print("parity", count, "plus subclass fallback")
 
 
@@ -99,12 +101,13 @@ def run(n, size, reps, variant):
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024
     assert full(v) == h
     print(json.dumps(dict(v=variant, n=n, size=size, reps=reps, cold=cold, coldcpu=coldcpu,
-                          wall=wall, cpu=cpu, peakcold=peakcold, peak=peak, digest=h)))
+                          wall=wall, cpu=cpu, peakcold=peakcold, peak=peak, digest=h,
+                          encoded=sum(len(item[1]) for item in scope["tour_element_json"].values()))))
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("v", choices=["A", "B"])
+    p.add_argument("v", choices=["A", "B", "C"])
     p.add_argument("--n", type=int, default=256)
     p.add_argument("--size", type=int, default=16384)
     p.add_argument("--reps", type=int, default=5)

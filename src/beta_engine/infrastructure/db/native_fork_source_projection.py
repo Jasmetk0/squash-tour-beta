@@ -444,6 +444,23 @@ def _remember_admission_verdict(repository, key, exceeds):
             verdicts.pop(next(iter(verdicts)))
 
 
+def _known_admission_excess(repository, component, verdict_key):
+    """True/False when already known for these exact bytes or proven now; else None.
+
+    Only for span-less authenticated Saved reads (a proven span gives the exact
+    size without encoding; its verdict is still recorded by the caller).
+    """
+    if verdict_key is not None:
+        remembered = _admission_verdict(repository, verdict_key)
+        if remembered is not None:
+            return remembered
+    if not _decoded_checkpoint_exceeds_budget(component, MAX_GLOBAL_TOUR_BYTES):
+        return None
+    if verdict_key is not None:
+        _remember_admission_verdict(repository, verdict_key, True)
+    return True
+
+
 def decoded_global_checkpoint_component(repository, component, *, run_id, branch_id, decode,
                                        _component_text=None, _decoded_saved_json=False,
                                        _exact_input=None):
@@ -476,15 +493,8 @@ def decoded_global_checkpoint_component(repository, component, *, run_id, branch
     opted_in = repository is not None and _decoded_saved_json
     verdict_key = ((run_id, branch_id, MAX_GLOBAL_TOUR_BYTES, _exact_input)
         if opted_in and type(_exact_input) is tuple else None)
-    # A proven span already gives the exact size without encoding; only then
-    # is no remembered verdict consulted (it is still recorded below).
-    exceeds = (_admission_verdict(repository, verdict_key)
-        if verdict_key is not None and serialized is None else None)
-    if (exceeds is None and opted_in and serialized is None
-            and _decoded_checkpoint_exceeds_budget(component, MAX_GLOBAL_TOUR_BYTES)):
-        exceeds = True
-        if verdict_key is not None:
-            _remember_admission_verdict(repository, verdict_key, True)
+    exceeds = (_known_admission_excess(repository, component, verdict_key)
+        if opted_in and serialized is None else None)
     if exceeds:
         # No possible retained entry can fit. Match the ordinary oversize
         # branch of _decoded_value: strict decode/check; no lookup or retention.

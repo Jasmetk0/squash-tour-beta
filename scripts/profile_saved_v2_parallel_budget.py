@@ -3,7 +3,7 @@ import argparse, concurrent.futures as cf, hashlib, json, os, pathlib, resource,
 BLOCK = 1024 * 1024
 
 
-def fixture(path, seq):
+def fixture(path, seq, *, all_marks=False):
     with sqlite3.connect(path.resolve().as_uri()+'?mode=ro', uri=True) as db:
         raw = db.execute(
             'SELECT payload_json FROM branch_saved_revisions WHERE run_id=? AND branch_id=? AND sequence=?',
@@ -60,6 +60,8 @@ def fixture(path, seq):
     walk(e['root'],0)
     assert pos==e['chars']
     text = ''.join(parts)
+    if all_marks:
+        return text, marks, e['root'], len(nodes)
     tasks = {}
     for d,s,t in marks:
         if t-s>BLOCK:

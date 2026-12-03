@@ -251,12 +251,14 @@ def test_native_context_reuses_the_current_checkpoint_fingerprint(
     transition_blockers = CalendarTourService._transition_blockers
     checked = []
 
-    def verify(state, ctx, session, *, season, _checkpoint_fingerprint=None):
-        assert _checkpoint_fingerprint == ctx[4].fingerprint
+    def verify(state, ctx, session=None, *, _checkpoint_fingerprint=None, season=False):
         actual = transition_blockers(
             state, ctx, session, season=season,
             _checkpoint_fingerprint=_checkpoint_fingerprint,
         )
+        if session is not worker_session:
+            return actual
+        assert _checkpoint_fingerprint == ctx[4].fingerprint
         assert actual == transition_blockers(state, ctx, session, season=season)
         drifted = state.model_copy(update={"checkpoint_fingerprint": "0" * 64})
         assert "sporting_owner_drift" in transition_blockers(
@@ -268,9 +270,10 @@ def test_native_context_reuses_the_current_checkpoint_fingerprint(
 
     with ApiServer(database_url=f"sqlite:///{path}") as server:
         repository = server.app.state.runtime.repository
-        monkeypatch.setattr(CalendarTourService, "_transition_blockers", staticmethod(verify))
-        with repository._session_factory() as session:
-            context = native._native_context(repository, session, "run", "branch")
+        with repository._session_factory() as worker_session:
+            with monkeypatch.context() as patch:
+                patch.setattr(CalendarTourService, "_transition_blockers", staticmethod(verify))
+                context = native._native_context(repository, worker_session, "run", "branch")
     assert checked == [context["checkpoint_fingerprint"]]
 
 

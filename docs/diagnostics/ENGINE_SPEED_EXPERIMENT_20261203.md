@@ -984,3 +984,59 @@ record job and SHA and investigate actual Saved v2 short A/B fixture
 availability (no shared workflow change, no long suite). Do not repeat
 synthetic timing or conflate these tests with persistence/restart or real
 stage performance. Draft DO NOT MERGE.
+
+
+## Round 9 — actual production-model gate PASS; isolated native A/B prepared
+
+Fast CI run 47066948265, Backend PR critical job 144116403673, HEAD
+8b984007be1df3860c5acf268bc167fcadcaf37d:
+https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47066948265/job/144116403673
+Log: Python 3.11.18, pytest 9.2.0; 6564 collected, 6498 deselected,
+66 selected. The exact test_experiment_03_health_hash_acceptance.py line
+contains 13 passes; total 66 passed, one warning, 40.33s. Success for
+both B streaming and C weakref prefix on actual production DTOs.
+Two checkpoint cases and weakref case are explicitly in durations.
+No actual database or native timing in that result. Other native
+acceptance workflows skipped; do not claim their success.
+
+Next experiment uses the existing real diagnostic
+scripts/profile_native_week_transition.py (prepare/measure/report) and
+profile_native_week_ab.history, not a bespoke sporting fixture. Added
+tests/api/test_experiment_03_health_stream_native_ab.py with pr_critical
+marker; no changes to workflow/selector or any runtime file. One
+correctness-first A/B pair only, on the same runner. Two disposable
+detached LOCAL worktrees from common baseline
+be945627247998984b065050d9f473dd9bd172cd. The B worktree contains a single
+local commit replacing only the Health history list hash at the actual
+prepare_native_tour_week call with exactly Round 7 B's three functions
+(extracted from the experimental helper AST); no C or other rounds.
+Local worktree removed at end; no push or remote ref change. The existing
+PR selector fetches base if missing, so use that local object and fail
+rather than initiating a new clone. This is a new bounded acceptance
+experiment, not a change to the nightly suite or ordinary CI policy.
+
+One real Saved v2 fixture produced by A: 8 starting players, width 8,
+2 seasons, 1 signed birth per week, 1 ranked four-player Edition, actual
+matches, explicit Saves, stop S0 W6. Both measure the next transition
+with the same SHA-256 input, deterministic UUIDs and command, fresh
+process per measure. Existing diagnostic performs cold inspection,
+Preview, Execute, draft GET, explicit Save, first Saved GET,
+fresh-process restart and continuation Preview, SQLite quick_check.
+Compare entire inspection and exact evidence JSON byte-for-byte, plus
+full logical Saved lineage (production repository materialization,
+revision IDs/parents/kinds, content hash/algorithm, payload and summary
+digests, excludes creation timestamps only). Report input SHA, source
+commits, logical history digest, complete timings and RSS in CI log
+EXPERIMENT03_NATIVE_AB. No performance threshold or extrapolation from
+a single pair / small fixture. No claims yet about A/B success or time.
+
+Reproduce on own experiment checkout with base object available:
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/api/test_experiment_03_health_stream_native_ab.py --maxfail=1
+```
+Next "pokračuj": inspect new Fast CI job/log exact EXPERIMENT03_NATIVE_AB,
+or actual failure. If diagnostic/fixture fails, isolate cause and make
+one bounded repair (no repeat synthetic timing). If passes, record raw
+phase wall/CPU/RSS plus history hashes, consider bigger but bounded
+fixture only if worthwhile; report B separately from C and other rounds.
+Still Draft DO NOT MERGE.

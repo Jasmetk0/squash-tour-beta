@@ -36,20 +36,23 @@ jobs:
           python tools/check_fast_ci_python_lock.py
           python scripts/experiments/engine_speed_07_step_attribution.py --self-test
           python scripts/experiments/engine_speed_07_context_attribution.py --self-test
-      - name: Exact H2b candidate — targeted native regression and safety cases
+      - name: Matched H2b A/B — 32 players, fixed real slot workload
         env:
-          GITHUB_EVENT_NAME: native_full_simulation_acceptance
+          GITHUB_EVENT_NAME: experiment_07_native_attribution
         run: |
           set -euo pipefail
-          python scripts/experiments/engine_speed_07_checkpoint_regression.py "$RUNNER_TEMP/exp07-regression"
-          git diff --exit-code HEAD -- src
-      - name: Preserve regression reports only
+          bash -n scripts/experiments/engine_speed_07_checkpoint_scale.sh
+          bash scripts/experiments/engine_speed_07_checkpoint_scale.sh "$RUNNER_TEMP/exp07-scale-32"
+      - name: Preserve scale reports only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: experiment-07-h2b-regression
+          name: experiment-07-h2b-scale-32
           path: |
-            ${{ runner.temp }}/exp07-regression/junit.xml
-            ${{ runner.temp }}/exp07-regression/h2b-regression.json
+            ${{ runner.temp }}/exp07-scale-32/**/report.json
+            ${{ runner.temp }}/exp07-scale-32/**/receipt-attribution.json
+            ${{ runner.temp }}/exp07-scale-32/**/cold-inspection.json
+            ${{ runner.temp }}/exp07-scale-32/h2b-comparison.json
+            ${{ runner.temp }}/exp07-scale-32/input/input.json
           retention-days: 7
           if-no-files-found: warn

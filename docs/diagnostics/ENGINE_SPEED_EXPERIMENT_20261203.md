@@ -307,3 +307,132 @@ Compare that change against the common baseline alone (not the ordinal
 candidate) to avoid double-credit; use realistic zero counts, and if normal
 workloads show negligible gains, close it rather than accumulate microchanges.
 Afterward inspect the award/fingerprint preparation, not the closed layout.
+
+
+## Round 4 — index disciplinary zero facts by player (2026-12-03)
+
+**Conditional result, close the direction for general engine speed until real
+zero-cardinality evidence exists.** Keep the standalone patch as research,
+not another applied source change. Round 3 ordinal candidate is independent.
+
+### Hypothesis and implementation
+At common baseline `be945627247998984b065050d9f473dd9bd172cd`,
+`calculate_calendar_official_ranking` validates the effective week of each
+verified disciplinary zero for every player, then filters it. The repeated scan
+is O(P × Z) before sorting the per-player groups. The candidate validates each
+zero once in input order, groups active zeros by player, initializes empty
+tuples for the known roster, and sorts only nonempty groups by zero_id.
+O(P+Z) before group sorting. Prior duplicate, owner, roster, schema, and
+future checks stay in place, including future facts for unclassified players.
+Expired facts remain in the exact input fingerprint; no persistence format
+or ranking policy changes. Zero cardinalities below refer to **all verified
+input zero facts**, not just active penalties. Their actual distribution in
+normal Saved runs is unknown.
+
+Candidate is preserved as `scripts/experiment_03_zero_index.patch` only;
+no alteration to the current branch's ranking module. Its source target blob
+is 8032358559af4c5e51934923a328cbf64bdf499a. Both A and B used the original
+calendar blob ec92f8b3fbe46ac409b51609d25d37febe3e4de6, not Round 3's ordinal
+optimization. Reused the verified normalized modules from Round 3 (calendar
+official FNV-1a 5d657ed9 before modification). Actual Pydantic and snapshot
+algorithm, Python 3.13.5, Pydantic 2.13.5, same local Linux x86_64 environment.
+No full checkout or Saved fixture; no engine/Race/transition or restore timing.
+
+### Measurements
+Same ranking harness as Round 3, seed 1983, W52, 1,040 players, 500 editions,
+4,000 result facts, 987 classified rows, 361 counted results. Vary only Z.
+This fixture is deliberately sparse in counted results, and the zero facts
+do not displace counted points here; the separate semantic test covers
+displacement. Five paired trials per cardinality, alternating AB/BA/AB/BA/AB,
+fresh process per variant, four full calculations with fingerprints per process,
+fixture creation and reversed-order checks outside timer. 50 processes,
+200 timed calculations. One orchestration timed out after completed rows
+were saved; resumed missing trial rows and restored baseline module.
+
+| Zero facts | Wall A → B per calc ms | CPU A → B per calc ms | Peak RSS A → B KiB |
+|---:|---:|---:|---:|
+| 0 | 64.368 → 66.575 (+3.4%) | 64.361 → 66.570 | 120136 → 120132 |
+| 1 | 67.036 → 65.661 (−2.1%) | 66.989 → 65.607 | 120024 → 120020 |
+| 4 | 67.895 → 62.696 (−7.7%) | 67.844 → 62.687 | 120064 → 120060 |
+| 16 | 83.589 → 63.687 (−23.8%) | 83.575 → 63.685 | 120076 → 120200 |
+| 128 | 179.982 → 66.203 (−63.2%) | 179.856 → 66.197 | 120348 → 121236 |
+
+Raw process wall ms (four calculations; five repeat indices per variant):
+- Z0 A 277.758,253.267,250.305,257.473,324.657; B 270.599,245.173,266.299,269.153,264.825.
+- Z1 A 250.932,268.227,256.313,268.142,299.862; B 250.991,260.233,271.251,262.643,276.892.
+- Z4 A 262.311,271.582,287.950,273.583,257.456; B 302.067,248.140,250.784,278.699,234.065.
+- Z16 A 334.357,332.422,354.561,315.973,352.333; B 300.568,279.493,254.346,254.748,249.512.
+- Z128 A 750.205,719.926,724.292,714.909,719.187; B 264.811,260.882,295.188,264.782,281.876.
+
+Z0/1/4 sample ranges overlap substantially; neither a stable no-zero regression
+nor a general ranking speedup established. Z16/128 samples are separated.
+At Z128 the component is 2.72x faster, not the engine. No meaningful memory
+saving; grouping retains a small amount of temporary extra data. Do not
+extrapolate penalty-heavy inputs to normal operation.
+
+### Correctness
+All 50 measured process outputs match corresponding baseline full snapshot
+JSON SHA-256, snapshot fingerprint, previous snapshot digest, and reverse
+input ordering. Independent W8 cross-season Best N=2 test exercises eight
+valid penalty configurations (each with forward and reversed inputs), plus
+empty roster and eleven invalid combinations. Exact A/B JSON output matches
+including exceptions, fingerprint and result ordering. The active penalty
+reduces player a from 199 to 100 points, two or more zeros reduce to 0;
+expired-at-boundary penalty preserves 199. Tests cover two or more zeros for
+same player, penalties on retired/new entrant, duplicate zero ID, wrong Run,
+wrong Branch, unknown player, future effective week including retired/new
+entrant, outside calendar horizon, mixed invalid inputs in original order,
+and penalty with empty roster. Candidate still rejects all invalid inputs
+with the same message. This is not a full repository regression suite.
+
+Snapshot JSON SHA-256 by Z:
+- 0 ef4db4fe473dc28b2e0da3bbda138967df4dce41750bd0d4bbff64a1b535afa5
+- 1 3efbe85e9220a26050af50c71d1b867f3a984a0e4ca16aeee1f7a11b8b9fb9f6
+- 4 8394e4cd069ea46a568b9ba14792714fd5fc6602a0eebc59a8515e02f935cd82
+- 16 326d9cd7d42399066f20e590a911047ec52dec173a8c36b55dae2bab97beb2aa
+- 128 50bb24a7c7e3f58bf0c1eb313b2bf223db1ab19ba60858ec86913d682b6d5368
+
+### Reproduction
+From the experiment checkout, export the two existing harnesses and patch
+to a temporary directory, then apply to an isolated local worktree rooted
+at the common baseline. Do not combine with Round 3.
+
+```bash
+EXP=$(pwd)
+git worktree add --detach /tmp/zero-A be945627247998984b065050d9f473dd9bd172cd
+git worktree add --detach /tmp/zero-B be945627247998984b065050d9f473dd9bd172cd
+git -C /tmp/zero-B apply --check "$EXP/scripts/experiment_03_zero_index.patch"
+git -C /tmp/zero-B apply "$EXP/scripts/experiment_03_zero_index.patch"
+for z in 0 1 4 16 128; do
+  for order in 'A B' 'B A' 'A B' 'B A' 'A B'; do
+    for v in $order; do
+      PYTHONPATH=/tmp/zero-$v/src python -B "$EXP/scripts/experiment_03_ranking_ordinal.py" --width 52 --players 1040 --editions 500 --zeros "$z" --repeat 4 --seed 1983
+    done
+  done
+done
+for v in A B; do
+  PYTHONPATH=/tmp/zero-$v/src python -B "$EXP/scripts/experiment_03_verify_zeros.py" > /tmp/zero-$v.json
+done
+diff -u /tmp/zero-A.json /tmp/zero-B.json
+```
+
+Actual real-run gate: on authenticated native W13/W16 stage fixture, record
+the distribution of total disciplinary_zeros inputs (including expired)
+before considering integration; compare whole native ranking stage, receipt,
+Race, contribution records and restored Saved history. Do not inject fake
+penalties into the real fixture to justify an optimization. If no material
+real cardinality or impact, leave this patch closed.
+
+### Next concrete step
+Next "pokračuj": pursue the independent award/result fingerprint preparation
+hypothesis rather than revisit zero indexing or layout. Inspect
+`calendar_native_ranking_bridge.result_source_fingerprints`,
+`calendar_native_tour_week.native_confirmed_results`,
+`calendar_tour.edition_results`, and the replay value scope. Determine if
+identical already verified source result records are serialized/hashed
+repeatedly during one transition; profile representative counts, identify
+ownership and immutable boundaries, compare any bounded operation-local
+candidate against common baseline with exact sorted proof fingerprints,
+scope isolation and changed/expired result rejection. Avoid new unbounded
+cache and do not duplicate previous ranking proof optimization. If source
+inspection disproves the hypothesis, document that and select a fresh one.

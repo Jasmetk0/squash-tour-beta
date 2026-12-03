@@ -7231,13 +7231,14 @@ class SimulationPersistenceRepository:
             # the inserted row matched it before successful commit. Transfer
             # these private models to the decode cache. The receipt holds the
             # separate JSON payload and independent readers still verify and copy.
-            from beta_engine.infrastructure.db.native_fork_source_projection import remember_committed_global_sources
-            remember_committed_global_sources(
-                self, verified_native_save_receipt, captured_sources, _take_ownership=True,
-                # The exact canonical text this Save hashed and inserted, which
-                # equalled the flushed row and decodes to the receipt payload.
-                # Only an oversize decision uses it; never a key or a proof.
-                _payload_text=canonical_payload_json,
+            from beta_engine.infrastructure.db.native_fork_source_projection import (
+                _remember_committed_global_sources_from_written_row,
+            )
+            _remember_committed_global_sources_from_written_row(
+                self, verified_native_save_receipt, captured_sources,
+                # Private writer-owned canonical text, compared against the
+                # flushed row before commit. No declared digest is accepted.
+                canonical_payload_text=canonical_payload_json,
             )
             # Publish only immutable JSON values after the complete Save
             # transaction succeeds. No typed source/math proofs survive it.

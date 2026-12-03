@@ -35,6 +35,7 @@ jobs:
           python -m pip check
           python tools/check_fast_ci_python_lock.py
           python scripts/experiments/engine_speed_07_step_attribution.py --self-test
+          python scripts/experiments/engine_speed_07_context_attribution.py --self-test
       - name: Real 8-player fixture and instrumented native worker
         env:
           GITHUB_EVENT_NAME: experiment_07_native_attribution
@@ -55,7 +56,7 @@ jobs:
           wal = Path(str(path) + "-wal")
           assert not wal.exists() or wal.stat().st_size == 0
           PY
-          python scripts/experiments/engine_speed_07_step_attribution.py --clock global --input "$RUNNER_TEMP/exp07-input" --root "$RUNNER_TEMP/exp07-profile"
+          python scripts/experiments/engine_speed_07_context_attribution.py --clock global --input "$RUNNER_TEMP/exp07-input" --root "$RUNNER_TEMP/exp07-profile"
           git diff --exit-code HEAD -- src
       - name: Preserve reports only
         if: always()
@@ -65,6 +66,7 @@ jobs:
           path: |
             ${{ runner.temp }}/exp07-profile/report.json
             ${{ runner.temp }}/exp07-profile/receipt-attribution.json
+            ${{ runner.temp }}/exp07-profile/context-attribution.json
             ${{ runner.temp }}/exp07-input/input.json
           retention-days: 7
           if-no-files-found: warn

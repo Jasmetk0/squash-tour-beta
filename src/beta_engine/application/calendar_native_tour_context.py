@@ -147,19 +147,6 @@ def native_working_context(
             # The exact FULL actual payload, including every Health/lifecycle
             # state, already completed independent replay. The fresh Saved
             # physical/source gate above still runs on every request.
-            # Experiment 04E shadow only: exact hash computed above, same
-            # read transaction and payload, no broad cross-request reuse.
-            # Do NOT skip the ordinary late hash until shadow equivalence
-            # and mutation/eligibility boundaries have been evaluated.
-            if _verified_payload_out is not None and _verified_payload_out.get("_experiment04e_inspect") is True:
-                from beta_engine.application.calendar_tour_save_projection import _saved_inspection_value_eligible
-
-                eligible = _saved_inspection_value_eligible(
-                    session, payload, expected_head=revision.saved_head_revision_id,
-                )
-                _verified_payload_out["_experiment04e_shadow"] = (
-                    revision.saved_head_revision_id, signature[1] if eligible else None,
-                )
             return verified_head()
     verified = saved_checkpoint(
         payload,

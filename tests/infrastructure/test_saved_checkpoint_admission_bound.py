@@ -73,10 +73,10 @@ def decode(raw):
         body=deepcopy(raw["state"]))
 
 
-def read(repository, raw, *, decoder=decode, branch_id="branch", enabled=True, text=None):
+def read(repository, raw, *, decoder=decode, branch_id="branch", enabled=True, text=None, exact=None):
     return cache.decoded_global_checkpoint_component(repository, raw,
         run_id="run", branch_id=branch_id, decode=decoder, _component_text=text,
-        _decoded_saved_json=enabled)
+        _decoded_saved_json=enabled, _exact_input=exact)
 
 
 @pytest.mark.parametrize("delta", [-1, 0, 1])
@@ -136,3 +136,128 @@ def test_nonopt_in_and_existing_proven_text_keep_original_path(monkeypatch):
                         lambda *args: pytest.fail("bound should not be called"))
     read(repo(), raw, enabled=False)
     read(repo(), raw, text=cache.canonical_json(raw))
+
+
+# Shape of repositories._saved_revision_validation_signature: row metadata and
+# the SHA-256 digests of the exact stored payload/summary bytes.
+SIGNATURE = ("revision-1", "run", "branch", 1, None, "initial", "schema", "sha256",
+             "content-hash", "2026-12-03T00:00:00", "a" * 64, "b" * 64)
+
+
+def verdicts(repository):
+    return dict(getattr(repository, "_checkpoint_admission_verdicts", {}))
+
+
+def counting(monkeypatch):
+    scans, encodes = [], []
+    bound, original = cache._decoded_checkpoint_exceeds_budget, cache.canonical_json
+
+    def scan(component, limit):
+        result = bound(component, limit)
+        scans.append(result)
+        return result
+
+    def encode(value):
+        if type(value) is dict and tuple(value) == ("calendar_player_sporting_checkpoint",):
+            encodes.append(1)
+        return original(value)
+
+    monkeypatch.setattr(cache, "_decoded_checkpoint_exceeds_budget", scan)
+    monkeypatch.setattr(cache, "canonical_json", encode)
+    return scans, encodes
+
+
+def test_remembered_excess_is_bound_to_exact_physical_input(monkeypatch):
+    raw = component([{"potential_provenance": "x" * 1024, "attributes": [["name", 1]]}])
+    monkeypatch.setattr(cache, "MAX_GLOBAL_TOUR_BYTES", 512)
+    scans, encodes = counting(monkeypatch)
+    decoded = []
+
+    def counted(value):
+        decoded.append(1)
+        return decode(value)
+
+    repository = repo()
+    first = read(repository, raw, decoder=counted, exact=SIGNATURE)
+    assert scans == [True] and not encodes
+    assert verdicts(repository) == {("run", "branch", 512, SIGNATURE): True}
+    first.body["events"].clear()
+    # Same exact bytes: neither the scan nor an admission encoding runs again,
+    # but the strict decode/check still runs on every read.
+    assert read(repository, raw, decoder=counted, exact=SIGNATURE).body == raw["state"]
+    assert scans == [True] and not encodes and len(decoded) == 2
+    # Different physical bytes (payload digest), revision, Branch or no input:
+    # nothing is reused.
+    changed_bytes = SIGNATURE[:-2] + ("c" * 64, SIGNATURE[-1])
+    read(repository, raw, decoder=counted, exact=changed_bytes)
+    read(repository, raw, decoder=counted, exact=("revision-2",) + SIGNATURE[1:])
+    read(repository, raw, decoder=counted, exact=None)
+    assert scans == [True] * 4
+    # A remembered verdict never relaxes the strict scope/hash or decoder checks.
+    changed = deepcopy(raw)
+    changed["state"]["events"][0]["players"][0]["potential_provenance"] += "!"
+    with pytest.raises(ValueError, match="scope/hash"):
+        read(repository, changed, decoder=counted, exact=SIGNATURE)
+    with pytest.raises(ValueError, match="strict invalid input"):
+        read(repository, raw, exact=SIGNATURE,
+             decoder=lambda _: (_ for _ in ()).throw(ValueError("strict invalid input")))
+    with pytest.raises(ValueError, match="scope/hash"):
+        read(repository, raw, decoder=counted, branch_id="foreign", exact=SIGNATURE)
+    assert not getattr(repository, "_global_tour_projection_cache", {})
+
+
+@pytest.mark.parametrize("delta", [-1, 0, 1])
+def test_remembered_verdict_keeps_exact_cache_boundary(monkeypatch, delta):
+    raw = component([{"attributes": [["a", 1]], "potential_provenance": "é" * 100}])
+    limit = exact_size(raw) + delta
+    monkeypatch.setattr(cache, "MAX_GLOBAL_TOUR_BYTES", limit)
+    original, remembered = repo(), repo()
+    for _ in range(3):
+        assert read(original, raw, enabled=False) == read(remembered, raw, exact=SIGNATURE)
+    # Exactly at the limit still fits; one byte above is a miss, as before.
+    assert verdicts(remembered) == {("run", "branch", limit, SIGNATURE): delta < 0}
+    assert getattr(original, "_global_tour_projection_cache", {}) == getattr(
+        remembered, "_global_tour_projection_cache", {})
+    scans, encodes = counting(monkeypatch)
+    read(remembered, raw, exact=SIGNATURE)
+    # A remembered fit still encodes and hashes the actual envelope (cache key).
+    assert not scans and encodes == ([] if delta < 0 else [1])
+
+
+def test_wrong_verdict_cannot_change_value_or_retained_cache(monkeypatch):
+    fits = component([])
+    big = component([{"potential_provenance": "x" * 1024}])
+    monkeypatch.setattr(cache, "MAX_GLOBAL_TOUR_BYTES", 512)
+    original, forged = repo(), repo()
+    forged._checkpoint_admission_verdicts = {
+        ("run", "branch", 512, SIGNATURE): True,             # fitting called oversize
+        ("run", "branch", 512, SIGNATURE[:-1] + ("z",)): False,  # oversize called fitting
+    }
+    assert read(forged, fits, exact=SIGNATURE) == read(original, fits, enabled=False)
+    assert read(forged, big, exact=SIGNATURE[:-1] + ("z",)) == read(original, big, enabled=False)
+    # The fitting value was decoded strictly without retention; the oversize one
+    # was encoded, found too large by its actual size and not retained either.
+    assert not getattr(forged, "_global_tour_projection_cache", {})
+    assert read(forged, fits) == read(original, fits, enabled=False)
+
+
+def test_proven_span_records_exact_verdict_without_consulting_it(monkeypatch):
+    raw = component([{"potential_provenance": "x" * 1024}])
+    monkeypatch.setattr(cache, "MAX_GLOBAL_TOUR_BYTES", 512)
+    repository = repo()
+    monkeypatch.setattr(cache, "_admission_verdict", lambda *args: pytest.fail("span needs no verdict"))
+    read(repository, raw, text=cache.canonical_json(raw), exact=SIGNATURE)
+    assert verdicts(repository) == {("run", "branch", 512, SIGNATURE): True}
+
+
+def test_remembered_verdicts_are_bounded_least_recently_used(monkeypatch):
+    raw = component([])
+    repository = repo()
+    keys = [("revision-%d" % i,) + SIGNATURE[1:] for i in range(cache.MAX_ADMISSION_VERDICTS + 1)]
+    for key in keys[:-1]:
+        read(repository, raw, exact=key)
+    read(repository, raw, exact=keys[0])  # touch the oldest
+    read(repository, raw, exact=keys[-1])
+    remembered = [key[3] for key in verdicts(repository)]
+    assert len(remembered) == cache.MAX_ADMISSION_VERDICTS
+    assert keys[0] in remembered and keys[1] not in remembered

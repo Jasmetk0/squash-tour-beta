@@ -180,13 +180,41 @@ def test_boundary_decoder_real_save_paired_restart(tmp_path, monkeypatch, reques
         "machine": machine(), "prepared_sha256": prepared_sha, "runs": reports,
         "exact_history_and_physical_nodes_equal": True, "fresh_process_restarts_equal": True,
     }
-    # Keep the diagnostic visible in standard captured pytest CI logs.
-    line = "EXPERIMENT_1981_DECODER_ABBA " + json.dumps(result, sort_keys=True)
+    # Keep each line short: the connector omitted the previous large JSON
+    # line from the completed job log, although the correctness test passed.
     reporter = request.config.pluginmanager.get_plugin("terminalreporter")
-    if reporter is not None:
-        reporter.write_line(line)
-    else:
-        print(line)
+
+    def emit(tag, value):
+        line = tag + " " + json.dumps(value, sort_keys=True, separators=(",", ":"))
+        if reporter is not None:
+            reporter.write_line(line)
+        else:
+            print(line, flush=True)
+
+    emit("EXPERIMENT_1981_DECODER_META", {
+        "fixture": result["fixture"], "machine": result["machine"],
+        "prepared_sha256": prepared_sha,
+    })
+    for i, pair in enumerate(reports):
+        write = pair["write"]
+        restart = pair["restart"]
+        emit("EXPERIMENT_1981_DECODER_CASE", {
+            "case": i + 1, "mode": write["mode"], "input_sha256": write["input_sha256"],
+            "execute_wall_s": write["execute_wall_s"], "execute_cpu_s": write["execute_cpu_s"],
+            "save_wall_s": write["save_wall_s"], "save_cpu_s": write["save_cpu_s"],
+            "before_save_memory": write["before_save_memory"],
+            "after_save_memory": write["after_save_memory"],
+            "before_save_index_entries": write["before_save_index_entries"],
+            "verified_state_sha256": write["verified_state_sha256"],
+            "verified_state_bytes": write["verified_state_bytes"],
+            "restart_sha256": restart["verified_state_sha256"],
+            "restart_startup_inspect_wall_s": restart["startup_inspect_wall_s"],
+        })
+    emit("EXPERIMENT_1981_DECODER_EQUAL", {
+        "exact_history_and_physical_nodes_equal": True,
+        "fresh_process_restarts_equal": True,
+        "identical_prepared_input": True, "identical_draft_and_receipt": True,
+    })
 
 
 if __name__ == "__main__":

@@ -771,3 +771,173 @@ isolated component test must include a changed prior health state,
 append, restart/fresh-scope and divergent Branch case. If authentic
 health fixtures cannot be acquired, clearly separate source-derived
 component timing from real stage evidence. Do not reopen closed layout.
+
+
+## Round 7 — exact streaming and replay-local weak-reference prefix for Health history (2026-12-03)
+
+**Promising no-cache memory candidate; separate conditional prefix candidate.**
+Both are standalone experimental helpers, NOT wired into runtime. Round 3/6
+runtime prototypes remain unchanged. No merge authorization.
+
+### Source inspection / overlap
+
+Common baseline be945627247998984b065050d9f473dd9bd172cd.
+- calendar_native_tour_week.py blob 0f9a5014d99786e17484fa83758cdd5789045e32,
+  prepare_native_tour_week computes canonical_hash([h.model_dump(mode="json")
+  for h in prepared_health]) after prepare_native_health_history. This
+  eagerly retains a list of serialized state dictionaries, the whole JSON
+  string and its UTF-8 bytes during hashing.
+- calendar_native_health_transition.py blob 12f66ed0a697115cb658d77ff18b7cd47ca9dc18
+  authenticates exact ordered Saved/lifecycle prefix (owner, clock, roster,
+  predecessor and natural carry); prepare_native_health_history returns
+  a tuple of saved states plus missing natural weeks. Existing
+  already_checked and identity_value memoization for individual states does
+  not eliminate this full list serialization. Preserve ALL preparation.
+- calendar_global_slots.py blob c8d729dd151ee4a1b52748a39981c8049e7ea995:
+  appended_checkpoint_fingerprint and incremental checkpoint/Tour/result
+  hashing operate on those objects, not this separate health-history list.
+- replay_scope.py blob 9f90147694f58d2d4937df5d8ed4d508cee26f64 describes
+  ownership of immutable private values only during one verification replay;
+  no trusted/persisted proof. run_packages.py canonical_hash uses sorted
+  keys, compact separators and ensure_ascii=False.
+- Checked the other seven experimental PR descriptions. #1986 round 2
+  uses analogous streaming for **ranking input** fingerprint, distinct
+  call-site; #1988 uses prefix proofs for Saved revision reconstruction,
+  different trust boundary. No health-history-specific candidate identified
+  from those descriptions; not an exhaustive audit of every branch.
+  #1982/#1986 also cover ordinal and #1986 round 7 covers zero indexing:
+  treat our prior findings as independent corroboration, not additive credit.
+
+A = original list hash. B = stream each state's exact JSON bytes into SHA-256
+with '[' prefix, ',' separators, ']' suffix, no cache. No changes to canonical
+encoding, no byte trust shortcut and no new persistent data. B still serializes
+every state on each call, but peak intermediate representation is bounded by
+one state, not the whole history (plus existing live input).
+C = B plus one **operation-local** prefix hash state with at most 512 weak
+references to exact v1/v2/v3 Health DTOs. Verify every prefix object by
+referent identity, not id alone, and copy the SHA state before adding new
+states. A changed/reordered/shrunk prefix, different object identities, new
+scope, non-tuple or over-limit falls back to full streaming; no reuse across
+scope. Uses weak references rather than retaining the original tuple/state
+objects. No special hash format or result chain; no cache of validation
+successes. Requires the same existing no-mutation private replay contract.
+The 512 limit is experimental, not derived from real hit rates.
+
+### Measurement provenance and limits
+
+Local Git clone still fails DNS. The measured harness used **manually
+recreated Pydantic serialization DTO declarations** for the relevant Health
+profiles, records, initial/v2/v3 states and origin from retrieved repository
+source (health.py f38b3d939ebc74e893edb36a0da4887f3b7afc5b,
+calendar_health.py 3cdfe66138bee514bc768edf35b1e4e0de74716b,
+calendar_initial_health.py b973e5493d582639ecdc40614882ebeffbea6742,
+calendar_native_health_transition.py above). The local version omits their
+domain validators (not invoked in hash measurement), and the birth event
+type is a placeholder, always None. RunWeekPosition recreated from its
+retrieved declaration; existing normalized RunCalendar and replay_scope
+from previous rounds imported. Local helper bodies are the same as the
+saved candidate; original hash expression is exact. This is not a verified
+full-module import or byte-identical checkout. The repository reproduction
+script uses the ACTUAL domain types and must be run independently to confirm.
+Local fixture is synthetic, not authentic or a valid natural Health carry
+proof. It contains 1040 profiles per state, one added illness fact per
+week, Unicode/escaped string, no births or admin edits, W61 calendar, shared
+unchanged profiles. No actual preparation, source authentication, sport,
+Ranking/Race, Saved write/read/restart or validator timing included.
+Python 3.13.5, Pydantic 2.13.5, Linux x86_64 AMD EPYC 9V74.
+
+### Results
+
+36 fresh processes: 4 cases × 3 variants × 3 repetitions, rotate
+ABC/CAB/BCA, five consecutive history-hash calculations per process,
+prefix lengths W-4 through W. Fixture generation excluded from wall/CPU
+time, included in peak RSS. Shared case one replay scope for all five hashes;
+fresh case a new scope per hash. One timed orchestration was interrupted
+after 26 completed rows; remaining ten rows were resumed from recorded
+keys. No missing results. 180 measured hash calculations in total.
+
+Median wall / CPU milliseconds for the five calculations; RSS is process
+peak including fixtures/imports, KiB.
+
+| Weeks / scope | Wall A / B / C ms | CPU A / B / C ms | RSS A / B / C KiB |
+|---|---:|---:|---:|
+| 16 shared | 111.756 / 81.236 / 18.395 | 111.740 / 81.234 / 18.395 | 112436 / 99220 / 99216 |
+| 52 shared | 605.214 / 387.827 / 71.614 | 605.140 / 387.437 / 71.614 | 137924 / 99856 / 99988 |
+| 120 shared | 1833.260 / 1134.223 / 241.836 | 1832.499 / 1130.172 / 241.784 | 215324 / 101264 / 101260 |
+| 52 fresh | 602.652 / 406.719 / 395.855 | 602.003 / 406.710 / 395.635 | 137932 / 100112 / 100108 |
+
+Raw wall ms (three trial indices):
+- 16 shared A 128.393,111.756,107.885; B 82.256,81.236,79.572; C 18.395,18.513,18.332
+- 52 shared A 634.058,556.305,605.214; B 391.743,385.182,387.827; C 66.352,71.614,95.434
+- 120 shared A 1833.260,1646.447,1879.533; B 1160.483,1134.223,1131.181; C 241.836,225.918,298.034
+- 52 fresh A 541.527,644.739,602.652; B 406.719,460.010,385.808; C 395.855,397.416,393.083
+
+B saves 27.3%,35.9%,38.1%,32.5% wall in the four cases. For 120 states
+peak RSS falls by 111.39 MiB (53.0%) in this isolated process. C saves
+83.5%,88.2%,86.8%,34.3% wall respectively; 8.45x at 52 shared. Fresh
+scope C's slight apparent advantage over B is not attributable to prefix
+reuse; it does not reuse any earlier scope. Real replay hit rate unknown.
+**These are the hash component only.** No whole-engine speed or RAM
+estimate. No extra production code change; streaming is the primary
+candidate for an actual-model gate.
+
+### Correctness
+
+All 36 processes match the exact aggregate SHA-256 of their five hashes
+for the scenario:
+- 16 c97527c636c2df755ab14171745b2f55ffca841e528429ffa37df6f8db55450a
+- 52 (both scopes) 2bc0e655ab7bd4265c9e0f4539a6620fdf16ce69b27c6809788904c841ae0320
+- 120 76082db00b826acb7ccf46a48d5d3fcd2c9a42013f32e3abf0f28e7ca3ab47f2
+
+Independent local verification: 17 sequence cases compared against baseline
+including empty, append, repeated, shrink, reorder, changed earlier model,
+divergent Branch values, JSON-rebuilt DTO identities, list input. Additional
+assertions cover 516-state cap fallback, actual weakref release after dropping
+a transient state, fresh-scope reset, outside-scope computation. Fixture
+digest 1b796644181c2af40d74854ee195fdfac16538d7e91417ed56836f9382c96816.
+Changed/foreign examples intentionally test hash equivalence, NOT permission
+to accept them as Saved history; the real authority must still reject such
+invalid histories. No test of actual authenticated branch/restored state.
+
+### Reproduce using actual repository models
+
+```bash
+EXP=$(pwd)
+git worktree add --detach /tmp/health-A be945627247998984b065050d9f473dd9bd172cd
+export PYTHONPATH=/tmp/health-A/src
+python -B "$EXP/scripts/experiment_03_health_history.py" --verify
+for case in '16 shared' '52 shared' '120 shared' '52 fresh'; do
+  set -- $case
+  for order in 'base stream prefix' 'prefix base stream' 'stream prefix base'; do
+    for v in $order; do
+      python -B "$EXP/scripts/experiment_03_health_history.py" --weeks "$1" --mode "$2" --variant "$v" --players 1040
+    done
+  done
+done
+```
+
+Actual gate: same authenticated Saved v2 native stage fixture, record SHA,
+history length, profile/record distribution, measured call counts and
+prefix identity hits. Apply only B or only C to the health_history_fingerprint
+argument of prepare_native_tour_week, not other round changes. Compare
+exact canonical health list and successor checkpoint fingerprints, full
+native receipt, ranking/Race, explicit Save and fresh-process restore.
+Run tests/domain/test_calendar_native_health_preparation.py and relevant
+native Tour tests. This gate has NOT been executed. C must additionally
+prove actual-model weakref support, no reference retention or stale
+identities; if the full-model scope does not support this safely, reject C.
+
+### Next concrete step
+
+Next "pokračuj": prioritize making the **real production-model correctness
+gate** executable rather than repeating local synthetic timing. Inspect
+existing PR CI runs and available repository test selection; if existing
+workflow allows a narrowly isolated experiment test, add an actual-model
+differential acceptance test in own branch only, no shared workflow or
+test-selection policy changes. Use exact baseline helper and B, plus C
+only as a separate optional comparison. Record actual test run/job SHA
+and result, or the precise blocker. Prefer authenticated Health fixture
+from existing native test helpers, check changed branch/history rejection
+by the original preparation, and exact successor hash. If no such gate is
+available, move to a new independent hypothesis with actual new evidence.
+Do not claim integration pass based on source-derived DTO declarations.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from urllib.error import HTTPError
 
@@ -94,7 +95,8 @@ def test_simulate_selected_and_next(tmp_path: Path) -> None:
         assert completed["match_input_snapshot"]["effective_match_stamina"]["pre_rally_effort_applied"] is True
         assert completed["match_input_snapshot"]["effective_match_stamina"]["within_rally_effort_applied"] is True
         assert completed["match_input_snapshot"]["rally_calibration_profile"]["calibration_version"] == "pre_alpha_control_v1"
-        assert completed["match_input_snapshot"]["schema_version"] == "match_input_snapshot.v10"
+        assert completed["match_input_snapshot"]["schema_version"] == "match_input_snapshot.v11"
+        assert completed["match_input_snapshot"]["effective_match_health"]["numeric_effect_applied"] is False
         assert completed["match_input_snapshot"]["effective_rally_rules"]["resolver_version"] == "pre_alpha_rules_v1"
         assert completed["match_input_snapshot"]["effective_match_gameplans"]["calibration_version"] == "pre_alpha_gameplan_v1"
         assert all(event["control_trace"] is not None for event in completed["simulated_result"]["rally_log"]["events"])
@@ -102,6 +104,7 @@ def test_simulate_selected_and_next(tmp_path: Path) -> None:
         assert completed["simulated_result"]["match_elapsed_seconds"] > completed["simulated_result"]["rally_elapsed_seconds"]
         assert completed["match_input_snapshot"]["effective_match_timing"]["nominal_game_break_seconds"] == 90
 
+        stored_after_simulation = server.match_path.read_bytes()
         replay_status, replay = call(
             "GET",
             f"{server.base_url}/admin/matches/{event_id}/replay/{match['match_id']}",
@@ -140,6 +143,44 @@ def test_simulate_selected_and_next(tmp_path: Path) -> None:
         assert last["navigation"]["at_end"] is True
         assert last["navigation"]["next_rally_index"] is None
         assert last["rally"]["post_rally_state"]["match_complete"] is True
+        # Every request builds a new service from the stored file; reads never rewrite it.
+        assert server.match_path.read_bytes() == stored_after_simulation
+        assert replay["match_input_snapshot"] == completed["match_input_snapshot"]
+
+
+def test_replay_rejects_tampered_stored_snapshot_over_http(tmp_path: Path) -> None:
+    with Server(tmp_path) as server:
+        event_id = server.persist_draw_package()
+        call("POST", f"{server.base_url}/admin/matches/{event_id}/generate", {"seed": 333, "dry_run": False, "overwrite_existing": False})
+        _, after_next = call("POST", f"{server.base_url}/admin/matches/{event_id}/simulate-next", {"seed": 444})
+        match_id = next(
+            item["match_id"]
+            for item in after_next["match_package"]["qualification_matches"] + after_next["match_package"]["main_draw_matches"]
+            if item["status"] == "completed"
+        )
+        registry = json.loads(server.match_path.read_bytes())
+        package = registry["matches_by_event_id"][event_id]
+        stored = next(
+            item
+            for item in package["qualification_matches"] + package["main_draw_matches"]
+            if item["match_id"] == match_id
+        )
+        stored["match_input_snapshot"]["simulation_seed"] += 1
+        tampered = (json.dumps(registry, indent=2) + "\n").encode("utf-8")
+        server.match_path.write_bytes(tampered)
+
+        for path in (
+            f"/admin/matches/{event_id}/replay/{match_id}",
+            f"/admin/matches/{event_id}/replay/{match_id}/cursor?rally_index=1",
+        ):
+            try:
+                call("GET", f"{server.base_url}{path}")
+            except HTTPError as exc:
+                assert exc.code == 400
+                assert "match input snapshot hash mismatch" in exc.read().decode()
+            else:
+                raise AssertionError("tampered stored snapshot must not replay")
+        assert server.match_path.read_bytes() == tampered
 
 
 

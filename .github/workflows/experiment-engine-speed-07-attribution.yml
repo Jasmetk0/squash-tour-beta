@@ -36,44 +36,20 @@ jobs:
           python tools/check_fast_ci_python_lock.py
           python scripts/experiments/engine_speed_07_step_attribution.py --self-test
           python scripts/experiments/engine_speed_07_context_attribution.py --self-test
-      - name: Real 8-player fixture and paired H2b A/B
+      - name: Exact H2b candidate — targeted native regression and safety cases
         env:
-          GITHUB_EVENT_NAME: experiment_07_native_attribution
+          GITHUB_EVENT_NAME: native_full_simulation_acceptance
         run: |
           set -euo pipefail
-          python scripts/profile_native_full_simulation_step.py --clock global --population 8 --root "$RUNNER_TEMP/exp07-input" --prepare
-          # Freeze committed fixture pages BEFORE the immutable input hash.
-          python - "$RUNNER_TEMP/exp07-input/start.db" <<'PY'
-          import sqlite3
-          import sys
-          from contextlib import closing
-          from pathlib import Path
-          path = Path(sys.argv[1])
-          with closing(sqlite3.connect(path)) as db:
-              busy, log, done = db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
-              assert busy == 0 and log == done, (busy, log, done)
-              assert db.execute("PRAGMA quick_check").fetchone() == ("ok",)
-          wal = Path(str(path) + "-wal")
-          assert not wal.exists() or wal.stat().st_size == 0
-          PY
-          mkdir -p "$RUNNER_TEMP/exp07-ab"
-          python scripts/experiments/engine_speed_07_checkpoint_ab.py audit --clock global --input "$RUNNER_TEMP/exp07-input" --root "$RUNNER_TEMP/exp07-ab/audit"
-          for case in A1 B1 B2 A2; do
-            python scripts/experiments/engine_speed_07_checkpoint_ab.py "${case:0:1}" --clock global --input "$RUNNER_TEMP/exp07-input" --root "$RUNNER_TEMP/exp07-ab/$case"
-            python scripts/experiments/engine_speed_07_checkpoint_ab.py reopen "$RUNNER_TEMP/exp07-ab/$case"
-          done
-          python scripts/experiments/engine_speed_07_checkpoint_ab.py compare "$RUNNER_TEMP/exp07-ab"
+          python scripts/experiments/engine_speed_07_checkpoint_regression.py "$RUNNER_TEMP/exp07-regression"
           git diff --exit-code HEAD -- src
-      - name: Preserve reports only
+      - name: Preserve regression reports only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: experiment-07-attribution
+          name: experiment-07-h2b-regression
           path: |
-            ${{ runner.temp }}/exp07-ab/**/report.json
-            ${{ runner.temp }}/exp07-ab/**/receipt-attribution.json
-            ${{ runner.temp }}/exp07-ab/**/cold-inspection.json
-            ${{ runner.temp }}/exp07-ab/h2b-comparison.json
-            ${{ runner.temp }}/exp07-input/input.json
+            ${{ runner.temp }}/exp07-regression/junit.xml
+            ${{ runner.temp }}/exp07-regression/h2b-regression.json
           retention-days: 7
           if-no-files-found: warn

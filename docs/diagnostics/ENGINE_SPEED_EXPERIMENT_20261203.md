@@ -433,3 +433,72 @@ PYTHONPATH=src python -m pytest -q tests/domain/test_calendar_ranking_hybrid_exp
 ```
 
 Další krok: změřit společný kumulativní efekt všech aktivních kandidátů proti skutečnému baseline `be945627247998984b065050d9f473dd9bd172cd` (včetně původního clocku, nikoli pouze původního ranking modulu s optimalizovaným clockem), na stejném fixture a s celým calculation + output hash. Připravit rozumný shortlist pro technické vedení. Native Tour/SQLite/Save/restart nejsou prokázány. Neopakovat nedostupný fixture bez nového prostředku k získání.
+
+
+## Kolo 8 — kumulativní A/B všech zachovaných kandidátů
+
+**Pozitivní standardní a populační scénář, smíšený dlouhohistorický scénář; DO NOT MERGE.** Žádné nové změny produkčního zdroje, pouze měření a shortlist. A = společný baseline `be945627247998984b065050d9f473dd9bd172cd`, clock ec92f8b3fbe46ac409b51609d25d37febe3e4de6, ranking 8032358559af4c5e51934923a328cbf64bdf499a. B = `af58a2674df2d474cd45b70f6f496ae741a334f1`, clock 63107bd03bb2cad838fa84f213cbd2a5d7f237f5, ranking 8e308dd3fa0f6db5084d9971b83fe9bf95c49dac. Ověřeno proti GitHub oběma refům a lokálním git hash-object. Clock diff obsahuje pouze ordinal změnu, harness instaluje příslušnou exact ordinal metodu před přípravou fixture a načte celý vybraný ranking modul (DTO a validátory). Obě varianty sdílejí ostatní nezměněné závislosti; lokálně official.py pouze přesně převzaté importované definice, ne celý checkout. Linux x86_64, CPython 3.13/Pydantic 2.13.5. 
+
+Standard: 1040 hráčů, 7744 výsledků, 16 nul, 1029 rows/3424 counted. History: 1040 hráčů, 25216 výsledků, 16 nul, přidané expirované výsledky s jedinečným edition_id, předchozí snapshot přepočten **také** s rozšířenou historií (odlišné od kola 5). Population: 3120 hráčů, 23232 výsledků, 48 nul, 3087 rows/10272 counted; unikátní ID a přepočten previous jako kolo 7. Seed 1982, FAX W61. Měřeno calculation (včetně previous revalidation/hash, Best N, input fingerprint a snapshot validation) + první output fingerprint bez replay scope; fixture příprava mimo timing. Legacy canonical hash kontrola, JSON a skutečný loader round-trip mimo timing/RSS měřeného úseku. Peak RSS process high-water včetně fixture, tracemalloc start až před kalkulací a stop po prvním output hash. 5+5 neinstrumentovaných fresh-process běhů na scénář střídavě AB/BA, pilotní dvojice standard mimo data; 2+2 samostatné traced na scénář. Traced časy nepoužívat jako běžný timing. 
+
+| Scénář | Total wall A/B ms | Wall změna | CPU A/B ms | Peak RSS A/B KiB | RSS změna | Traced peak A/B bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| Standard | 222.590 / 149.514 | −32.83 % | 222.341 / 149.523 | 140696 / 136532 | −2.96 % | 19502403 / 10435394 (−46.49 %) |
+| History | 373.040 / 389.471 | +4.40 % | 373.047 / 386.259 | 185496 / 158284 | −14.67 % | 42230021 / 12404508 (−70.63 %) |
+| Population | 918.784 / 597.303 | −34.99 % | 918.711 / 597.294 | 210444 / 197876 | −5.97 % | 59024345.5 / 32717272 (−44.57 %) |
+
+Standard a population všechny B rychlejší než nejrychlejší A; population ~1.54x. History při pořadí opakování B1 395>A1 371, B2 375<A2 385, B3 389>A3 365, B4 390>A4 382, B5 372<A5 373; tedy **3/5 párových B pomalejší**, překrývající se rozptyl. Naměřený +4.40 % wall/+3.54 % CPU neprokazuje obecné zrychlení dlouhé historie; nutná replikace a ablace. Dřívější −42.27 % v kole 5 bylo samostatné měření input hash změny vůči jinému A, na jinak připravené previous historii. Nelze slučovat ani vybírat jen příznivější číslo. RSS úspora history 27212 KiB (26.57 MiB) a tracked peak −70.63 % jsou zde pozitivní. Nepřipisovat tracked peak celé RSS nebo celé sezoně.
+
+Raw plain (calculation wall s, output hash wall s, total CPU s, peak RSS KiB):
+```text
+standard A: (.208478,.014720,.223027,140796),(.208106,.014483,.222341,140696),(.192988,.015007,.207729,140696),(.222188,.014593,.236740,140748),(.170200,.015307,.185508,140692)
+standard B: (.124214,.014289,.138512,136532),(.140630,.016984,.157622,136560),(.162934,.015727,.178466,136524),(.133571,.015942,.149523,136524),(.132470,.015374,.147854,136548)
+history A: (.355034,.016074,.371078,185504),(.368518,.016298,.384714,185460),(.349595,.015783,.365386,185496),(.367031,.015276,.382313,185496),(.357216,.015824,.373047,185492)
+history B: (.380433,.014615,.394990,158320),(.358426,.017006,.375428,158292),(.374353,.015118,.386259,158248),(.374027,.015762,.389605,158284),(.357718,.014713,.372038,158272)
+population A: (.884283,.051428,.935661,210492),(.867373,.051411,.918711,210432),(.881226,.050168,.931321,210440),(.857531,.055687,.912861,210444),(.866015,.050104,.915969,210492)
+population B: (.583234,.054585,.637775,197856),(.552080,.053500,.605554,197876),(.540216,.049321,.589533,197956),(.544516,.052787,.597294,197928),(.524664,.056399,.580960,197856)
+```
+Raw traced (calculation wall s, output hash wall s, total CPU s, RSS KiB, traced peak bytes):
+```text
+standard A: (.929027,.124527,1.051753,152612,19502403),(1.026828,.130762,1.157545,152568,19502403)
+standard B: (.635388,.138248,.772490,141956,10435394),(.631250,.119087,.750331,141992,10435394)
+history A: (1.872606,.117751,1.987786,203740,42230021),(1.905021,.118851,2.020269,203656,42230021)
+history B: (1.381929,.111500,1.492830,163672,12404508),(1.399407,.122793,1.522152,163716,12404508)
+population A: (3.426978,.407181,3.831147,241200,59024215),(3.417862,.411727,3.828699,241168,59024476)
+population B: (2.261361,.411824,2.672551,214760,32717174),(2.125386,.388978,2.513313,214696,32717370)
+```
+
+42/42 legacy canonical hash parity, input/previous/output fingerprint a snapshot JSON SHA-256 parity uvnitř scénáře, loader round-trip 42/42. JSON SHA-256 standard b7704958d1208d53c8b2bcdaec745ecc1e8eb3c4c3956cb9a39c405efa5d0b14, history 4d02ac3af9e0c9bcf4bbbe94eae325b70eefbbd15c1754fe0c3b07c97655a96c, population abb5e85ac1f7c57b9f85ade56fd38c0c8159bea3735080d192bb3d02960b9580. 45/45 aktivních pytest v 0.24 s, jeden očekávaný unchecked list warning.
+
+Reprodukce v checkoutu reportu:
+```sh
+A=be945627247998984b065050d9f473dd9bd172cd
+B=af58a2674df2d474cd45b70f6f496ae741a334f1
+for scenario in standard history population; do
+  for i in 1 2 3 4 5; do
+    if [ $((i % 2)) -eq 1 ]; then
+      python scripts/benchmark_ranking_cumulative_experiment02.py --scenario "$scenario" --ref "$A"
+      python scripts/benchmark_ranking_cumulative_experiment02.py --scenario "$scenario" --ref "$B"
+    else
+      python scripts/benchmark_ranking_cumulative_experiment02.py --scenario "$scenario" --ref "$B"
+      python scripts/benchmark_ranking_cumulative_experiment02.py --scenario "$scenario" --ref "$A"
+    fi
+  done
+  python scripts/benchmark_ranking_cumulative_experiment02.py --scenario "$scenario" --ref "$A" --memory
+  python scripts/benchmark_ranking_cumulative_experiment02.py --scenario "$scenario" --ref "$B" --memory
+  python scripts/benchmark_ranking_cumulative_experiment02.py --scenario "$scenario" --ref "$B" --memory
+  python scripts/benchmark_ranking_cumulative_experiment02.py --scenario "$scenario" --ref "$A" --memory
+done
+PYTHONPATH=src python -m pytest -q tests/domain/test_calendar_ranking_snapshot_hash_experiment02.py tests/domain/test_calendar_ranking_fingerprint_experiment02.py tests/domain/test_calendar_ranking_zeros_experiment02.py tests/domain/calendar/test_ordinal_experiment02.py
+```
+Lokálně --source ranking_baseline_full.py --clock-source baseline_full.py pro A, aktuální lokální B bez parametru, pytest -o markers=pr_critical.
+
+### Shortlist pro technické vedení
+
+1. **Ordinal** — nejmenší změna, jasný mikrobenchmark a doménový přínos; deduplikovat s #1986 na základě již uvedeného potvrzení v zadání, nikdy nemergovat experimentální Draft.
+2. **Input fingerprint batches** — nejlepší kandidát pro růst historie a RAM; časový efekt dlouhé historie mezi měřeními smíšený, přednostně replikovat a ablovat na shodných datech, native stage a Save/restart.
+3. **Output fingerprint batches** — volitelný paměťový kandidát, menší prokázaná RSS úspora než tracked peak; vyžaduje canonical parity regression a end-to-end ověření. Hybrid vyřazen.
+4. **Zero index** — algoritmicky lepší při velkém počtu nul, ale nízká zátěž smíšená; priorita podle skutečného počtu nul, ne podle syntetického stress maxima.
+5. Lokální ordinal memo a hybrid nepřevádět.
+
+Další konkrétní krok: diagnostická ablace history scénáře z kola 8, na stejném stroji v krátkých fresh-process interleaved blocích porovnat baseline, ordinal-only, ordinal+zero index, +input batches, +output batches. Všechny refy existují v historii; původní clock pouze baseline, ostatní optimized. Pokud příčina rozdílu zůstane neprůkazná, zaznamenat nejasnost, neoptimalizovat bez profilu. Úplný native Tour/SQLite/Save/restart důkaz stále chybí, příkaz stage/measure v kole 2; výsledky nejsou zrychlením celé sezony. 

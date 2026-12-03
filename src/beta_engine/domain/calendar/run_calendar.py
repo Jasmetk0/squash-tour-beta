@@ -134,10 +134,13 @@ class RunCalendar:
         if type(season_index) is not int or not 0 <= season_index < self.season_count:
             raise ValueError("season_index is outside the Run horizon")
 
-    def season_to_calendar(self, season_index: int, season_week: int) -> RunCalendarPosition:
+    def _validate_season_week(self, season_index: int, season_week: int) -> None:
         self._validate_season_index(season_index)
         if type(season_week) is not int or not 1 <= season_week <= self.weeks_per_year:
             raise ValueError(f"season_week must be between 1 and {self.weeks_per_year}")
+
+    def season_to_calendar(self, season_index: int, season_week: int) -> RunCalendarPosition:
+        self._validate_season_week(season_index, season_week)
         absolute = self.season_start_year_week - 1 + season_week - 1
         return RunCalendarPosition(
             season_index=season_index,
@@ -169,7 +172,12 @@ class RunCalendar:
         detail. All new target arithmetic is explicitly scoped to this W.
         """
 
-        self.season_to_calendar(season_index, season_week)
+        # The ordinal needs only validation, not a calendar-position object.
+        # Preserve the original dispatch for a subclass with custom validation.
+        if type(self) is RunCalendar:
+            self._validate_season_week(season_index, season_week)
+        else:
+            self.season_to_calendar(season_index, season_week)
         return season_index * self.weeks_per_year + season_week - 1
 
     def position_at_ordinal(self, ordinal: int) -> RunCalendarPosition:

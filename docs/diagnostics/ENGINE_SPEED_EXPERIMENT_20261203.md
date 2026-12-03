@@ -185,3 +185,125 @@ For a real short lineage extract the exact **logical** payload_json of 3–13 ad
 ### Next concrete step
 
 Next "pokračuj": start a NEW independent hypothesis; first inspect/profile the native Official Ranking transition using `scripts/profile_native_official_ranking.py` and actual domain ranking code. Focus on bounded repeated work in the award/contribution preparation rather than re-opening the layout or streaming hash optimization. Verify exact ranking, Race, contributions, tie order, expiration, and recorded history if a useful candidate emerges. Do not modify the common baseline, other experiments or shared CI. Keep this PR Draft and all Round 1 code as research evidence; no integration without a separate production PR.
+
+
+## Round 3 — remove discarded calendar-position allocation from ordinal (2026-12-03)
+
+**Promising small shared-kernel candidate; not an engine breakthrough or merge authorization.**
+Round 2 layout hypothesis stays closed. This is independent of its patch.
+
+### Source, hypothesis, method
+At common baseline `be945627247998984b065050d9f473dd9bd172cd`, the native Official Ranking bridge calls
+`calculate_calendar_official_ranking`. Every _ordinal calls RunCalendar.ordinal,
+which calls season_to_calendar to validate two numbers but creates and discards a
+four-field frozen dataclass. This occurs in prior snapshot revalidation, input
+validation, expiry checks, Best N sorting/tie profile and final snapshot validation.
+The experiment extracts the existing exact type/horizon checks to
+_validate_season_week and calls that directly for exact RunCalendar instances;
+subclasses keep original dynamic season_to_calendar dispatch. No cache, no
+skipped validation, no changed clock, sports or storage format. The shared
+season_to_calendar method uses the same helper. Master §§7.7, 8.1, 17.4 and 18
+remain applicable. Inspected existing native ranking stage harness and bridge;
+the real HTTP/SQLite stage cannot run without a checkout and fixture.
+
+A cProfile run of the actual base ranking component on the W52 fixture (two
+calculations) recorded 36,892 ordinal calls, 0.061 s cumulative ordinal time,
+including 0.052 s in season_to_calendar; overall 0.222 s approximately (instrumented).
+This is a demonstrated component hotspot, not an attribution of whole-week time.
+On Linux x86_64 AMD EPYC 9V74, Python 3.13.5, Pydantic 2.13.5, Git DNS failed.
+For local execution the exact relevant retrieved sources were normalized
+by stripping comments/blank lines and replacing docstrings with empty strings,
+then verified against connector-generated FNV-1a checksums. No handwritten
+ranking implementation or mocked Pydantic. Full relevant source modules
+except official.py (first 60 lines containing the actual FrozenInput/Policy
+classes; legacy ranking function not used) were imported normally:
+- calendar_official.py blob 8032358559af4c5e51934923a328cbf64bdf499a, normalized 13045 bytes / 5d657ed9
+- run_calendar.py blob ec92f8b3fbe46ac409b51609d25d37febe3e4de6, 8016 / c959a2ac
+- season_labels.py blob 56d25b03f48ff76942b63a2020a27b1a5e99b0c2, 2029 / 5377dd51
+- official.py blob 6ef1f26eedc18e5ca7583c26527687f3b9d94b89 (prefix), 1506 / a17c2929
+- replay_scope.py blob 9f90147694f58d2d4937df5d8ed4d508cee26f64, 2048 / caa98e79
+
+Candidate applies only the described calendar helper patch to that module.
+No actual Saved, MatchEngine, full transition, Race calculation, adoption proof,
+or persistence/restart exercised. Same seed 1983, same prior snapshot, 8 prior
+seasons, 8 awards/Edition, tied/zero results, expired/short-validity and unranked
+results, entrants and retirees, W80 includes disciplinary zeros. This is an
+authored synthetic history, not a validated schedule of real tournaments.
+Each timed process includes four complete candidate calculations with final
+snapshot fingerprint (including previous snapshot revalidation, input hash,
+all rows and exact counted results). Fixture generation and reverse-order
+correctness check outside timing. Fresh replay scope for every calculation.
+
+### Measurements
+
+18 fresh processes, 3 A/B repeats per scenario, four timed calculations per
+process, alternating order AB/BA/AB. Median per calculation = process median / 4.
+A = common baseline calendar; B = candidate calendar in this commit.
+
+| Scenario | Results / ranked rows / counted | Wall A → B per calc ms | CPU A → B per calc ms | Peak RSS A → B KiB |
+|---|---:|---:|---:|---:|
+| W52, 1,000 players, 500 editions, 0 zeros | 4000 / 949 / 447 | 66.26 → 55.42 (−16.4%) | 66.09 → 55.33 | 120152 → 120396 |
+| W61, 1,040 players, 1,500 editions, 0 zeros | 12000 / 987 / 1112 | 210.44 → 196.04 (−6.8%) | 210.43 → 196.03 | 150708 → 150664 |
+| W80, 1,040 players, 500 editions, 16 zeros | 4000 / 987 / 403 | 86.34 → 67.08 (−22.3%) | 85.78 → 66.98 | 120156 → 120268 |
+
+Raw process wall seconds (4 calculations each, A/B):
+- W52: 0.267609/0.222817, 0.244737/0.221679, 0.265037/0.208689.
+- W61: 0.793381/0.784157, 0.841776/0.782242, 0.985334/0.789976.
+- W80: 0.376116/0.255232, 0.345371/0.271956, 0.328269/0.268339.
+
+Every process matched snapshot JSON digest, snapshot fingerprint, previous
+snapshot digest and reversed input ordering. No point, rank, tie ordering,
+counted/expired result selection, zero or previous linkage differences detected.
+Snapshot SHA256 (A/B identical):
+- W52 c4f6e1f41d958d0eafbe57f0fb0d345ece98ab674d3e4f468266dd097abd114f
+- W61 0899983256b03232d96df30042e3993310f6567b9791a4d12b31f6daa6779469
+- W80 520b1048ea1ce14f37dee221e7d2a8d6cb02f36e4db07d1197e153c2e48f9e38
+
+Independent clock A/B verified 23452 valid ordinals, 3392 invalid ordinal
+errors/messages, 26972 position outcomes including invalid, two subclass
+dispatch checks, for W1/8/52/61/80/400, several offsets and horizons. No differences.
+Separate 5 paired in-process samples of 200000 season_to_calendar calls
+(no ordinal fast path): median wall 178.820 → 179.391 ms (+0.32%, overlapping
+runs); sum year_week identical 6200076. This is not a robust regression claim.
+Process RSS includes fixture/DTO allocations; no memory improvement established.
+Added focused pytest tests; the actual repository pytest collection has not
+been run in this environment.
+
+### Reproduce with complete checkout
+
+Use two isolated local worktrees; copy the benchmark script from this experiment
+into /tmp to run both against their own PYTHONPATH. Do not write baseline branch.
+```bash
+git worktree add --detach /tmp/exp1983-A be945627247998984b065050d9f473dd9bd172cd
+git worktree add --detach /tmp/exp1983-B <round-3-commit>
+cp /tmp/exp1983-B/scripts/experiment_03_ranking_ordinal.py /tmp/rank.py
+for scenario in '52 1000 500 0' '61 1040 1500 0' '80 1040 500 16'; do
+  set -- $scenario
+  for order in 'A B' 'B A' 'A B'; do
+    for v in $order; do
+      PYTHONPATH=/tmp/exp1983-$v/src python -B /tmp/rank.py --width "$1" --players "$2" --editions "$3" --zeros "$4" --repeat 4 --seed 1983
+    done
+  done
+done
+PYTHONPATH=/tmp/exp1983-A/src python -B /tmp/rank.py --profile --repeat 2
+P=src/beta_engine/domain/calendar/run_calendar.py
+PYTHONPATH=/tmp/exp1983-B/src python /tmp/exp1983-B/scripts/experiment_03_verify_ordinal.py --base /tmp/exp1983-A/$P --candidate /tmp/exp1983-B/$P
+```
+For the real gate, use a short authenticated existing native ranking
+week-transition fixture, with its exact SHA and nontrivial ranking history.
+Run `scripts/profile_native_official_ranking.py stage --input <fixture> --root <output> --repeat 3`
+on both isolated worktrees, followed by measure/report as documented in that
+script. Inspect full candidate/receipt/proof and saved/restarted outputs, not
+just row counts, plus existing calendar/ranking and native transition tests.
+Separate production PR only if the real gate supports it; no merge here.
+
+### Next concrete step
+Next "pokračuj": investigate an independent improvement in ranking preparation:
+index verified disciplinary zeros once by player, validating every effective
+week before grouping (current nested player × zero scan), then test no-zero,
+ordinary few-zero and penalty-heavy cases separately, including expired and
+future invalid zeros, duplicate IDs and foreign scope, exact snapshot outputs.
+Compare that change against the common baseline alone (not the ordinal
+candidate) to avoid double-credit; use realistic zero counts, and if normal
+workloads show negligible gains, close it rather than accumulate microchanges.
+Afterward inspect the award/fingerprint preparation, not the closed layout.

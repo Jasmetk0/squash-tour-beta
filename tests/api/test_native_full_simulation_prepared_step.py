@@ -242,6 +242,41 @@ def test_prepared_step_equals_original_path_bytes_with_half_the_authentication(
     assert prepared[0]["preview"] == prepared[0]["execute"] == 0
 
 
+def test_native_context_reuses_the_current_checkpoint_fingerprint(
+    tmp_path, global_slot_source, monkeypatch,
+):
+    source, _command = global_slot_source
+    path = tmp_path / "checkpoint-fingerprint.db"
+    _copy(source, path)
+    transition_blockers = CalendarTourService._transition_blockers
+    checked = []
+
+    def verify(state, ctx, session=None, *, _checkpoint_fingerprint=None, season=False):
+        actual = transition_blockers(
+            state, ctx, session, season=season,
+            _checkpoint_fingerprint=_checkpoint_fingerprint,
+        )
+        if session is not worker_session:
+            return actual
+        assert _checkpoint_fingerprint == ctx[4].fingerprint
+        assert actual == transition_blockers(state, ctx, session, season=season)
+        drifted = state.model_copy(update={"checkpoint_fingerprint": "0" * 64})
+        assert "sporting_owner_drift" in transition_blockers(
+            drifted, ctx, session, season=season,
+            _checkpoint_fingerprint=_checkpoint_fingerprint,
+        )
+        checked.append(_checkpoint_fingerprint)
+        return actual
+
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        repository = server.app.state.runtime.repository
+        with repository._session_factory() as worker_session:
+            with monkeypatch.context() as patch:
+                patch.setattr(CalendarTourService, "_transition_blockers", staticmethod(verify))
+                context = native._native_context(repository, worker_session, "run", "branch")
+    assert checked == [context["checkpoint_fingerprint"]]
+
+
 def test_commit_between_read_and_write_takes_the_original_path(tmp_path, native_source, monkeypatch):
     from beta_engine.infrastructure.db.full_simulation_invocation_lease import (
         renew_invocation_lease,

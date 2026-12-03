@@ -558,3 +558,72 @@ Lokálně --source ranking_baseline_full.py / ranking_round3_full.py / ranking_r
 ### Rozhodnutí a další konkrétní krok
 
 Ordinal zůstává nejsilnější rychlostní kandidát. Input batching zatím **neoznačovat za rychlostní optimalizaci**; v tomto testu výrazně šetří RSS za cenu CPU. Ponechat v izolovaném Draftu jako paměťovou variantu pro další měření, nikoli jako automatický produkční návrh. V dalším kole izolovaně profilovat skutečný input fingerprint na history fixture, porovnat full hash vs několik velikostí dávek (např. 128, 512, 2048) při totožném canonical hash a změřit CPU, RSS i traced peak, pak případného vítěze ověřit v celém ranking + output hash. Pokud žádná velikost nevyřeší kompromis, zachovat negativní výsledek a nepřidávat další kalibraci do produkce bez reálného workloadu. Native Tour/SQLite/Save/restart důkaz stále chybí.
+
+
+## Kolo 10 — velikost dávek input hash a oddělení přípravy fixture
+
+**Dávka 128 zachována; žádná nová produkční změna. DO NOT MERGE.** Ověření hypotézy z kola 9. Lokální zdrojový ranking blob 8e308dd3fa0f6db5084d9971b83fe9bf95c49dac a clock 63107bd03bb2cad838fa84f213cbd2a5d7f237f5; HEAD `8556409ae9cfbfda498569d71e8088afb8e0054e`. Nový benchmark `scripts/benchmark_ranking_batch_sizes_experiment02.py`. CPython 3.13.5, Pydantic 2.13.5, Linux x86_64, stejné omezení izolovaných importů jako předchozí kola. Tentokrát **všechny varianty připravují fixture i previous snapshot shodným nezměněným kódem kola 6** a teprve před měřením mění jedinou funkci input fingerprintu. To je jiná metodika než v kole 9, kde se načítala celá historická verze i pro přípravu. Záměrem je oddělit vliv odlišného stavu alokátoru a GC po přípravě; tato změna sama neprokazuje příčinu rozdílu mezi koly. Full (size 0) používá přesnou původní kanonickou hash expression z kola 3, 128/512/2048 vznikají změnou pouze dvou literálů velikosti dávky ve skutečném helperu. Bez persistentní změny kódu či formátu. Output batch hash, ordinal, zero index, validace i ostatní logika stejné. 
+
+Fixture history z kola 8: seed 1982, 1040 hráčů, 25216 výsledků včetně dodatečných expirovaných, 16 nul, W61, skutečně přepočtený previous. Dvě samostatné cesty: samotný input hash již validních DTO (hash), nebo celý doménový ranking + první output fingerprint (ranking, včetně ověření previous i input/row validation). Příprava mimo časování. Fresh procesy, 4 opakování na variantu a cestu, vyvážené pořadí [0,128,2048,512], [128,512,0,2048], [512,2048,128,0], [2048,0,512,128]. 2 samostatné traced běhy na variantu a cestu (první pořadí a obrácené poslední), celkem 32 plain + 16 traced. Pilotní 2 běhy a 4 samostatné cProfile nejsou zahrnuty do mediánů. Peak RSS process high-water včetně identické přípravy; tracemalloc pouze měřený úsek. Čas a RSS z instrumentovaných běhů nelze srovnávat s plain. Canonical hash a případný loader kontrolovány po časování/RSS.
+
+| Cesta | Dávka | Wall ms | CPU ms | Peak RSS KiB | Traced peak bytes |
+|---|---:|---:|---:|---:|---:|
+| Samotný hash | full | 305.291 | 305.198 | 173068 | 31735144 |
+| Samotný hash | 128 | 129.914 | 129.649 | 143142 | 1719232 |
+| Samotný hash | 512 | 133.495 | 133.500 | 143242 | 1719232 |
+| Samotný hash | 2048 | 245.188 | 245.185 | 144820 | 3480834 |
+| Ranking + output hash | full | 386.190 | 386.131 | 187896 | 42168868 |
+| Ranking + output hash | 128 | 375.955 | 373.538 | 158108 | 12404916 |
+| Ranking + output hash | 512 | 374.836 | 374.814 | 158058 | 12404938 |
+| Ranking + output hash | 2048 | 364.726 | 364.123 | 159922 | 13900926 |
+
+Samotný hash 128 proti full −57.45 % wall, −94.58 % traced peak; 512 srovnatelné, 2048 pomalejší a větší peak. V celém rankingu je medián 128 proti full −2.65 % wall, RSS −29788 KiB (−29.09 MiB, −15.85 %) a traced peak −70.58 %. Jednotlivé plain časy se překrývají, neoznačovat za robustní časový přínos. 2048 má nejnižší ranking medián (−5.56 % proti full), ale slabší isolated hash a vyšší RSS/traced peak proti 128. Žádný dostatečný důkaz pro změnu 128 na 512/2048 ani hybrid. Tento výsledek nevyvrací regresi D vs C z kola 9 s jinak připravenou fixture.
+
+Samostatný CPU cProfile input hashe: 0/128/512/2048 celkem 0.326/0.180/0.181/0.295 s; všech 26272 volání model_dump, jejich cumulative CPU 0.204/0.077/0.079/0.186 s, vlastní to_python CPU 0.064/0.058/0.059/0.061 s. json.dumps 1/208/55/16 volání, cumulative 0.062/0.051/0.050/0.052 s. Profil tedy ukazuje hlavní rozdíl mimo samotný Pydantic core serializer a mimo JSON encoding, v Python overhead kolem model_dump; jeho příčinou může být např. GC při hromadění slovníků, ale tento experiment GC přímo neměřil. Profilované časy nejsou plain benchmark.
+
+Raw plain (wall s, CPU s, peak RSS KiB):
+```text
+hash full: (0.346851,0.346855,173064),(0.312810,0.312621,173076),(0.297772,0.297775,173072),(0.288735,0.288742,173040)
+hash 128: (0.132452,0.132459,143036),(0.130744,0.130207,143036),(0.125342,0.125340,143248),(0.129085,0.129091,143368)
+hash 512: (0.139336,0.139341,143240),(0.127653,0.127659,142988),(0.140417,0.140423,143244),(0.123550,0.123557,143368)
+hash 2048: (0.250453,0.250450,144812),(0.228463,0.228467,144828),(0.239924,0.239920,144808),(0.265650,0.264019,144916)
+ranking full: (0.385027,0.384954,187880),(0.403355,0.403272,187880),(0.387353,0.387308,187912),(0.379409,0.379410,187932)
+ranking 128: (0.364649,0.364649,158148),(0.390359,0.389927,158016),(0.355905,0.355906,158096),(0.387261,0.382426,158120)
+ranking 512: (0.361054,0.361054,158064),(0.405141,0.402357,158052),(0.386799,0.386753,158116),(0.362872,0.362875,158028)
+ranking 2048: (0.366177,0.365356,159896),(0.379638,0.379532,159948),(0.363275,0.362890,159828),(0.350946,0.350888,160072)
+```
+Raw traced (wall s, CPU s, RSS KiB, traced peak bytes):
+```text
+hash full: (1.073540,1.073515,188204,31735144),(1.123190,1.120662,188244,31735144)
+hash 128: (.883911,.883861,144104,1719232),(.877425,.876533,143704,1719232)
+hash 512: (.907227,.906857,143972,1719232),(.868057,.868005,143960,1719232)
+hash 2048: (1.027541,1.025902,146504,3480834),(1.016994,1.015978,146260,3480834)
+ranking full: (1.683910,1.683853,206312,42168891),(1.691835,1.691573,206356,42168845)
+ranking 128: (1.485171,1.484501,163464,12404916),(1.520576,1.520517,163516,12404916)
+ranking 512: (1.602402,1.601653,163424,12404960),(1.542960,1.542136,163424,12404916)
+ranking 2048: (1.567939,1.567331,165024,13900949),(1.535646,1.535041,165004,13900903)
+```
+48/48 měřených canonical input hash kontrol; 24/24 kompletní ranking JSON a output hash parity, 24/24 loader round-trip. Input 7001bdbfe466f38f038150e5b42e6a730db84a8136075fce82ccf2795314150d; ranking output 6d825a777f1acd5a5f8110c4f8ccc5d3e16407160914f34e7477928256013906, JSON 4d02ac3af9e0c9bcf4bbbe94eae325b70eefbbd15c1754fe0c3b07c97655a96c, shodné s koly 8/9. 45/45 aktivních pytest v 0.23 s, očekávaný unchecked-list warning.
+
+Reprodukce v checkoutu reportu (helper 128 zůstává beze změny):
+```sh
+for mode in hash ranking; do
+  for order in '0 128 2048 512' '128 512 0 2048' '512 2048 128 0' '2048 0 512 128'; do
+    for size in $order; do
+      python scripts/benchmark_ranking_batch_sizes_experiment02.py --mode "$mode" --size "$size"
+    done
+  done
+  for order in '0 128 2048 512' '128 512 0 2048'; do
+    for size in $order; do
+      python scripts/benchmark_ranking_batch_sizes_experiment02.py --mode "$mode" --size "$size" --memory
+    done
+  done
+done
+for size in 0 128 512 2048; do
+  python scripts/benchmark_ranking_batch_sizes_experiment02.py --mode hash --size "$size" --profile
+done
+PYTHONPATH=src python -m pytest -q tests/domain/test_calendar_ranking_snapshot_hash_experiment02.py tests/domain/test_calendar_ranking_fingerprint_experiment02.py tests/domain/test_calendar_ranking_zeros_experiment02.py tests/domain/calendar/test_ordinal_experiment02.py
+```
+Lokální pytest s -o markers=pr_critical. 
+
+Další konkrétní krok: diagnostika cyclic GC, nikoli vypnutí validace nebo automatické vypnutí GC. Přidat samostatný diagnostický GC callback (generation, counts, CPU time; bez tracemalloc při běžném timing), stejný fixture, stejná příprava a také cross-variant příprava jako v kole 9; ověřit, zda odlišný stav collector/allocator vysvětluje paradox. Pokud ne, zaznamenat neobjasněný efekt a přejít k nezávislé hypotéze. Žádné vypnutí GC v produkci bez důkazu životnosti objektů a native service testů. Kompletní native Tour/SQLite/Save/restart důkaz stále chybí.

@@ -11,7 +11,7 @@ import sys
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 DIAG = ROOT / 'docs/diagnostics/engine_speed_05'
 MODES = ('baseline', 'direct', 'scratch')
 GOLDEN = 'ad84a849b87cb0647d3f3e305e4f1d7100f243bfc9e349058bd1b9ee506faeda'

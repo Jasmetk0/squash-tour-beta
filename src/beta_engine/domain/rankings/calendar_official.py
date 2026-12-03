@@ -225,6 +225,8 @@ def calculate_calendar_official_ranking(
     keys = [(r.edition_id, r.player_id) for r in results]
     if len(keys) != len(set(keys)):
         raise ValueError("One resolved result per Edition/player required")
+    # The duplicate-check pairs are no longer needed during ranking/hashing.
+    del keys
     if any(r.player_id not in known for r in results):
         raise ValueError("Unknown ranking result player")
     for result in results:

@@ -1564,3 +1564,61 @@ unchecked attribute identity shortcut. If duplicated by another
 experiment or trivial, close without further benchmark. Next
 "pokračuj": perform that source/profile step or choose a separate
 measured bottleneck. Draft DO NOT MERGE.
+
+
+## Round 18 — preview summary source audit and bounded component profile
+
+Verified own HEAD ab79026ccdc21454160c60dc9ad5a13be3c15b69, Draft open; common baseline unchanged.
+Source reviewed: calendar_native_tour_week.py blob
+0f9a5014d99786e17484fa83758cdd5789045e32 lines 288–306, and
+calendar_sporting_week.py blob 6ce5b63684bfa24b2a9b100579007089ad657bb0.
+The summary iterates zip(completed_players, recovered_players), includes
+only a != b, then counts zipped attribute inequalities for every included
+row. Equal attribute values (even with different tuple identities) give
+zero but still incur the pair loop. Whole model inequality is important:
+other stored fields may differ even when displayed fields do not.
+No safe generic identity shortcut on arbitrary malformed or custom
+objects is assumed. Do not remove whole-model comparison or alter zip
+semantics. No candidate inserted yet.
+
+Reviewed other seven experiment PR descriptions for direct overlap:
+no explicit native preview changed_attributes / change-count optimization
+found. #1986 shares unchanged attribute tuples in the development kernel;
+that is distinct but could alter identity frequency, so all profile
+inputs use untouched baseline kernel. This is description-level review,
+not exhaustive commit review.
+
+Added scripts/experiment_03_summary_profile.py and
+tests/domain/test_experiment_03_summary_profile.py. Run on a disposable
+local baseline worktree, reuse the already verified 1040-player fixture
+from Round 17, actual validated PlayerSportingRecord and lifecycle DTOs,
+actual unmodified develop_and_recover. Three W/O variants (52/35,
+61/37,80/80), normal default policy and explicitly constructed
+zero-attribute-rate recovery-only sensitivity case. The latter is not
+a claim about real policy prevalence. Surrounding fixture is synthetic,
+not Signed Saved history. AST extracts ONLY the exact production
+changes assignment to time it separately; no hand-transcribed
+expression or mutation of the native function. Capture changed rows,
+same tuple identity, equal attribute values, total pair comparisons,
+actual changed-attribute count, and complete ordered row digest.
+Five timed kernel calls and five batches of twenty timed summary calls
+per case, 30 kernel / 600 summary calls total. Thread CPU and wall,
+GC paused as in request preparation, digest outside timed loop.
+Verify repeated exact output, 57 attributes per included row,
+zero attribute changes in recovery-only case, same baseline SHA and
+clean tracked checkout. Summary CPU as % of kernel is a comparison
+scale, not a measured proportion of total native transition time.
+No RSS attribution or speedup claim. No new native Saved workload,
+production file, shared CI selector or workflow changes.
+
+Reproduce:
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/domain/test_experiment_03_summary_profile.py --maxfail=1
+```
+Next "pokračuj": inspect exact EXPERIMENT03_SUMMARY_PROFILE CI record
+or failure, record distribution and absolute CPU. If the total cost is
+only a few milliseconds, close without a prototype, especially given
+prior small/unstable development results. If material, test a narrow
+exact-type immutable tuple value-equality shortcut preserving the
+original fallback and all summary fields, with independent baseline
+inputs and no #1986 change. Draft DO NOT MERGE.

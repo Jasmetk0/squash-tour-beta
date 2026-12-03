@@ -20,6 +20,8 @@ ROUNDS = {
     10: ("5d7786f957eb11ee569b2d94e8610f491fd77b1d", ["test_calendar_native_sporting_checkpoint.py"]),
     11: ("4589b3ee68ddc75f2e80ce24a13fe718112e7d0f", ["test_calendar_native_health_preparation.py"]),
     12: ("a24cd1ce72c1273d70d94939508b6d40fffeaff0", ["test_calendar_native_competition.py"]),
+    14: ("bf46adf2047fe63f9bcc428f6859e7d7ec39fa36", ["test_calendar_global_slot_contracts.py"]),
+    15: ("adc48671bde0e11f758d62c7863a7ad083193a73", ["test_calendar_global_slot_contracts.py"]),
 }
 
 

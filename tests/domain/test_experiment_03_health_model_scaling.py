@@ -12,7 +12,7 @@ import sys
 
 import pytest
 
-pytestmark = pytest.mark.pr_critical
+pytestmark = pytest.mark.smoke  # Completed experiment; explicit reproduction only.
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts/experiment_03_health_history.py"
 

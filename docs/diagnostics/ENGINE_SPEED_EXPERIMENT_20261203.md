@@ -1317,3 +1317,76 @@ Measure isolated A/B independent of #1986 terminal_players change,
 exact player DTOs, checkpoint fingerprints, divergent branch and
 fresh-scope/restart. If no safe boundary or appreciable work, close
 this hypothesis. No merge.
+
+
+## Round 13 — roster projection source audit and actual-stage observation gate
+
+Common baseline be945627247998984b065050d9f473dd9bd172cd.
+Inspected:
+- infrastructure/db/calendar_native_competition.py blob
+  f80b38a5e7a8dfd17b0cc8d1b5375c32181ed020. verify_competition_payload
+  enters private global scope, authenticates the root or exact historical
+  prefix, reconstructs commands/events, verifies preview/result fingerprints
+  and final exact cp/state equality. Before this final gate, merely being
+  inside the scope is not a proof of every prior match effect.
+- domain/replay_scope.py 9f90147694f58d2d4937df5d8ed4d508cee26f64
+  is explicitly a pure value memo, NOT authentication. Its 16384 identity
+  entries retain models. Do not cache heavyweight roster tuples there
+  without a specific retention budget and real evidence.
+- domain/players/calendar_native_sporting_checkpoint.py
+  f01d6eb63e83c24423e2783516377bbfb0217247: v11 already returns
+  the last native week's target_players. v12/v13 instead reconstruct
+  from root through events. No public last-anchor shortcut proposed.
+- domain/players/calendar_sporting_week.py
+  6ce5b63684bfa24b2a9b100579007089ad657bb0 and
+  domain/players/calendar_native_sporting_intake.py
+  b052607721eed885e67dd1260a042b93adf5d2ed: repeated checkpoint.players
+  reads in roster/count checks, development loop and completed_players;
+  even within one pure call. Possible safe call-local sharing, but first
+  measure contribution and duplicate identities on real stage.
+
+Added scripts/experiment_03_roster_profile.py and
+tests/api/test_experiment_03_roster_projection_profile.py.
+One short authentic Saved v2 W6 input using stock prepare driver on a
+detached LOCAL common-baseline worktree; eight starting players, one
+signed birth per week, real ranked 4-player Edition, explicit saves.
+No long season build, no network checkout, no new runtime candidate.
+Plain stage and observed stage both use SAME input SHA, same baseline,
+fresh processes, one preparation each. Stock stage authenticates
+context then measures exact _prepare_from_context with real private
+scope and checks full preview / successor digests. Both stage outputs
+must match all three exact digests. No write of draft or Save in stage.
+Observation only patches v13 players property in the child process,
+returns original result unmodified, restores it after run. Distinguishes
+context/load from timed preparation, caller file/function/line, number
+of outermost property evaluations, repeated exact object identity
+(weakref, no retention), events visited, max events/players and
+inclusive thread CPU/wall ns. Nested property calls are not charged
+twice. Repeat count is within phase, NOT necessarily same scope; its
+inclusive CPU is an optimistic diagnostic upper bound for eliminating
+duplicate calls, NOT measured speedup. Instrumented timings separate.
+Compare exact full digests with uninstrumented stage. No cache or
+trust shortcut introduced. No production modification.
+
+Also moved only our own completed expensive Health native A/B and
+Health scaling modules from pr_critical to smoke. This prevents their
+automatic rerun on every experimental commit while preserving direct
+pytest reproduction. The 13 fast Health acceptance tests remain
+pr_critical. No shared workflow, selector, ordinary test or baseline
+change. Report raw prior results remain intact. This is an intentional
+experiment-local test scheduling decision to avoid repeated small
+fixture builds, not a bypass of a failed gate (all had passed).
+
+Reproduce on own experiment checkout with common base object present:
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/api/test_experiment_03_roster_projection_profile.py --maxfail=1
+```
+
+Next "pokračuj": inspect exact EXPERIMENT03_ROSTER_STAGE JSON/job,
+record calls, stage CPU contribution, repeated identity cost and
+top callers. If appreciable, prototype only one call-local roster
+reuse on exact immutable input, keep original validation and first
+getter execution, do not implement latest-anchor skip or #1986's
+terminal_players optimization. If measured contribution is tiny,
+close on this fixture and choose a different independent hypothesis.
+No timing or test success claimed yet. Draft DO NOT MERGE.

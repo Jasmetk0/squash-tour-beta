@@ -14,7 +14,7 @@ import sys
 
 import pytest
 
-pytestmark = pytest.mark.pr_critical
+pytestmark = pytest.mark.smoke  # Completed experiment; explicit reproduction only.
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "be945627247998984b065050d9f473dd9bd172cd"
 TARGET = "src/beta_engine/domain/tournaments/calendar_native_tour_week.py"

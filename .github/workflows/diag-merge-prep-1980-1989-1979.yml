@@ -47,12 +47,11 @@ jobs:
           echo "PR 1989 e04782d1f0d070e99a7e1ea421b6fcfbe30d7094"
           echo "PR 1979 1f1bf9e0cea4a4e6acceeee69c82b70eea3209ee"
       - name: Install locked dependencies
-        run: python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
-      - name: Run real Save and legacy match regressions together
-        env:
-          GITHUB_EVENT_NAME: combined_merge_acceptance
         run: |
-          PYTHONPATH=src:. python -m pytest -q --maxfail=1 --durations=12 \
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - name: Run real Save and legacy match regressions together
+        run: |
+          GITHUB_EVENT_NAME=combined_merge_acceptance PYTHONPATH=src:. python -m pytest -q --maxfail=1 --durations=12 \
             tests/application/test_native_sporting_legacy_fence.py \
             tests/application/test_real_hybrid_progression_browser_contract.py \
             tests/application/test_season_transition_configuration.py \

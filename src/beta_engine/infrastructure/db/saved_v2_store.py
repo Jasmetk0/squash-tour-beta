@@ -100,7 +100,10 @@ _HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 _SCALAR = re.compile(
     r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?|true|false|null|NaN|-?Infinity"
 )
-_decoder = json.JSONDecoder()
+# Only raw_decode's end offset is used by the writer. Keep the standard JSON
+# scanner and its validation, but discard each completed object instead of
+# retaining the entire decoded tree solely to find a container boundary.
+_decoder = json.JSONDecoder(object_hook=lambda _object: None)
 
 
 class SavedV2IntegrityError(ValueError):
@@ -446,7 +449,17 @@ class KnownValueIndex:
                 return
         prefix = text[start:start + INDEX_PREFIX]
         tail = text[end - INDEX_TAIL:end]
-        sha = hashlib.sha256(text[start:end].encode("utf-8")).digest()
+        # Large authenticated values may be hundreds of MiB. Hash in bounded
+        # character blocks rather than allocating a complete slice AND its
+        # UTF-8 bytes simultaneously. Preserve exact SHA-256 and slice behavior.
+        block = 1024 * 1024
+        if end - start <= block or not (0 <= start <= end <= len(text)):
+            sha = hashlib.sha256(text[start:end].encode("utf-8")).digest()
+        else:
+            hasher = hashlib.sha256()
+            for position in range(start, end, block):
+                hasher.update(text[position:min(position + block, end)].encode("utf-8"))
+            sha = hasher.digest()
         with self._lock:
             self._entries[key] = (prefix, end - start, tail, sha)
             self._by_prefix.setdefault((run_id, prefix), {})[digest] = (end - start, tail, sha)
@@ -476,13 +489,21 @@ class KnownValueIndex:
             bucket = self._by_prefix.get((run_id, text[start:start + INDEX_PREFIX]))
             candidates = sorted(bucket.items(), key=lambda item: -item[1][0]) if bucket else ()
         size = len(text)
+        # Within this lookup, start and text are fixed. Every candidate with
+        # the same end denotes the identical UTF-8 slice, regardless of its
+        # stored digest. Keep only the computed digest, never the text.
+        candidate_hashes: dict[int, bytes] = {}
         for digest, (length, tail, sha) in candidates:
             end = start + length
             if end > size or text[end - INDEX_TAIL:end] != tail:
                 continue
             if end < size and text[end] not in ",]}":
                 continue
-            if hashlib.sha256(text[start:end].encode("utf-8")).digest() == sha:
+            actual = candidate_hashes.get(end)
+            if actual is None:
+                actual = hashlib.sha256(text[start:end].encode("utf-8")).digest()
+                candidate_hashes[end] = actual
+            if actual == sha:
                 return end, digest
         return False if candidates else None
 

@@ -417,3 +417,132 @@ def test_native_snapshot_trace_ignores_only_nested_selects():
     connection.set_trace_callback(seen.append)
     connection.execute("SELECT nested()").fetchone()
     assert "-- SELECT 2" in seen
+
+
+def test_index_same_length_candidates_hash_identical_slice_once(monkeypatch):
+    # All revisions share the prefix, length and tail, but differ in the middle.
+    # Use genuine content-addressed node bodies, not the digest of the value.
+    values = [
+        canonical({"history": "a" * 100 + str(i).zfill(4) + "ž" * 5000})
+        for i in range(32)
+    ]
+    index = st.KnownValueIndex()
+    digests = []
+    for value in values:
+        digest = st.sha256_hex(st.node_body("v", [value]))
+        index.add("run", digest, value, 0, len(value))
+        digests.append(digest)
+
+    original = st.hashlib.sha256
+    hashed = []
+
+    def recording_sha(data):
+        hashed.append(data)
+        return original(data)
+
+    with monkeypatch.context() as m:
+        m.setattr(st.hashlib, "sha256", recording_sha)
+        assert index.match("run", "[" + values[-1] + "]", 1) == (
+            len(values[-1]) + 1, digests[-1],
+        )
+        assert hashed == [values[-1].encode("utf-8")]
+        hashed.clear()
+        changed = values[-1].replace("0031", "9999")
+        assert index.match("run", changed, 0) is False
+        assert hashed == [changed.encode("utf-8")]
+        hashed.clear()
+        assert index.match("run", values[-1] + "x", 0) is False
+        assert index.match("other", values[-1], 0) is None
+        assert hashed == []
+
+
+def test_index_distinct_lengths_and_unicode_still_require_exact_match():
+    index = st.KnownValueIndex(max_entries=3)
+    values = [
+        canonical({"history": "a" * 100 + "x" * n},)
+        for n in (5000, 10000)
+    ]
+    values.append(values[0].replace("x", "ž"))
+    for i, value in enumerate(values):
+        index.add("run", str(i), value, 0, len(value))
+    for i, value in enumerate(values):
+        assert index.match("run", value, 0) == (len(value), str(i))
+    index.add("run", "new", values[0], 0, len(values[0]))
+    assert index.match("run", values[0], 0) == (len(values[0]), "new")
+    index.add("run", "duplicate", values[0], 0, len(values[0]))
+    assert index.match("run", values[0], 0) == (len(values[0]), "new")
+    index.clear()
+    assert index.match("run", values[0], 0) is None
+
+
+@pytest.mark.parametrize("nested", [
+    '{}', '[]', '{"duplicate":1,"duplicate":2}',
+    '[NaN,Infinity,-Infinity,1e-3,-0,1.0]',
+    r'{"escaped":"a\"b\\c\u017e"}', '{"unicode":"ž😀"}',
+    '{"a":[{"b":[1,null,true,false]},{}]}',
+    '{"x":}', '[1,]', '{"a":01}', r'{"a":"\q"}',
+    '{"a":"\x00"}', '[1 2]', '{"a":true', '{"a":1,}', '[',
+    '[' * 1100 + '0' + ']' * 1100,
+])
+def test_boundary_decoder_preserves_standard_end_and_errors(nested):
+    text = "prefix" + nested + "suffix"
+
+    def result(decoder):
+        try:
+            return ("ok", decoder.raw_decode(text, 6)[1])
+        except (ValueError, RecursionError) as exc:
+            return type(exc), getattr(exc, "pos", None)
+
+    assert result(st._decoder) == result(json.JSONDecoder())
+
+
+@pytest.mark.parametrize("text", [
+    canonical(payload(events=3)),
+    json.dumps(payload(events=2), ensure_ascii=False, separators=(",", ":")),
+    json.dumps(payload(), indent=2),
+    '{"pad":"' + "p" * 5000 + '","nested":[{"dup":1,"dup":2},{}]}',
+    '{"pad":"' + "p" * 5000 + '","nested":[1,]}',
+    '{"pad":"' + "p" * 5000 + '","nested":' + '[' * 1100 + '0' + ']' * 1100 + '}',
+    '{"pad":"' + "p" * 5000 + '","nested":[NaN,Infinity,-Infinity]}',
+])
+def test_boundary_decoder_preserves_exact_rope(monkeypatch, text):
+    # Compare against the actual stdlib decoder used by the old writer.
+    old, candidate = Store(), Store()
+    with monkeypatch.context() as m:
+        m.setattr(st, "_decoder", json.JSONDecoder())
+        old_root, old_nodes, old_encoder = old.write("run", text)
+    new_root, new_nodes, new_encoder = candidate.write("run", text)
+    assert new_root == old_root
+    assert new_nodes == old_nodes
+    assert new_encoder.value_nodes == old_encoder.value_nodes
+    assert candidate.read("run", new_root, len(text)) == text
+
+
+@pytest.mark.parametrize("value", [
+    "a" * (1024 * 1024),
+    "a" * (1024 * 1024 + 1),
+    "ž😀a" * 800000,
+])
+def test_large_index_value_chunked_sha_preserves_exact_utf8(value):
+    text = "prefix[" + value + "]suffix"
+    start, end = 7, 7 + len(value)
+    index = st.KnownValueIndex()
+    digest = st.sha256_hex(st.node_body("v", [value]))
+    index.add("run", digest, text, start, end)
+    prefix, size, tail, sha = index._entries[("run", digest)]
+    assert (prefix, size, tail, sha) == (
+        value[:st.INDEX_PREFIX], len(value), value[-st.INDEX_TAIL:],
+        hashlib.sha256(value.encode("utf-8")).digest(),
+    )
+    assert index.match("run", "[" + value + "]", 1) == (len(value) + 1, digest)
+    changed = value[:len(value)//2] + "X" + value[len(value)//2+1:]
+    assert index.match("run", "[" + changed + "]", 1) is False
+
+
+def test_chunked_index_hash_failure_does_not_publish_entry():
+    index = st.KnownValueIndex()
+    text = "a" * (1024 * 1024) + "\ud800"
+    with pytest.raises(UnicodeEncodeError):
+        index.add("run", "not-published", text, 0, len(text))
+    assert not index._entries
+    assert not index._by_prefix

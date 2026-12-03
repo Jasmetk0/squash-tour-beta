@@ -36,23 +36,37 @@ jobs:
           python tools/check_fast_ci_python_lock.py
           python scripts/experiments/engine_speed_07_step_attribution.py --self-test
           python scripts/experiments/engine_speed_07_context_attribution.py --self-test
-      - name: Matched H2b A/B — 32 players, fixed real slot workload
+      - name: H3 lifecycle attribution — real 32-player fixture
         env:
           GITHUB_EVENT_NAME: experiment_07_native_attribution
         run: |
           set -euo pipefail
-          bash -n scripts/experiments/engine_speed_07_checkpoint_scale.sh
-          bash scripts/experiments/engine_speed_07_checkpoint_scale.sh "$RUNNER_TEMP/exp07-scale-32"
-      - name: Preserve scale reports only
+          python scripts/experiments/engine_speed_07_lifecycle_attribution.py --self-test
+          python scripts/profile_native_full_simulation_step.py --clock global --population 32 --root "$RUNNER_TEMP/exp07-h3-input" --prepare
+          python - "$RUNNER_TEMP/exp07-h3-input/start.db" <<'PY'
+          import sqlite3
+          import sys
+          from contextlib import closing
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          with closing(sqlite3.connect(path)) as db:
+              busy, log, done = db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+              assert busy == 0 and log == done
+              assert db.execute("PRAGMA quick_check").fetchone() == ("ok",)
+          wal = Path(str(path) + "-wal")
+          assert not wal.exists() or wal.stat().st_size == 0
+          PY
+          python scripts/experiments/engine_speed_07_lifecycle_attribution.py --clock global --input "$RUNNER_TEMP/exp07-h3-input" --root "$RUNNER_TEMP/exp07-h3-profile"
+          git diff --exit-code HEAD -- src
+      - name: Preserve lifecycle reports only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: experiment-07-h2b-scale-32
+          name: experiment-07-h3-lifecycle
           path: |
-            ${{ runner.temp }}/exp07-scale-32/**/report.json
-            ${{ runner.temp }}/exp07-scale-32/**/receipt-attribution.json
-            ${{ runner.temp }}/exp07-scale-32/**/cold-inspection.json
-            ${{ runner.temp }}/exp07-scale-32/h2b-comparison.json
-            ${{ runner.temp }}/exp07-scale-32/input/input.json
+            ${{ runner.temp }}/exp07-h3-profile/report.json
+            ${{ runner.temp }}/exp07-h3-profile/receipt-attribution.json
+            ${{ runner.temp }}/exp07-h3-profile/lifecycle-attribution.json
+            ${{ runner.temp }}/exp07-h3-input/input.json
           retention-days: 7
           if-no-files-found: warn

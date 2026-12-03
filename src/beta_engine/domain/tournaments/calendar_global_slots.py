@@ -907,6 +907,7 @@ def completed_tournaments(events, *, owner=None):
     authorities = {a.edition.edition_id: a for e in slots for a in e.authorities}
     matches = {m.match_id: m for e in slots for m in e.accepted}
     result = []
+    first_slots = None
     for eid, a in sorted(authorities.items()):
         if is_canonical_edition(a):
             event = completed_canonical_result(a, slots, owner=owner)
@@ -921,7 +922,16 @@ def completed_tournaments(events, *, owner=None):
         ordered = tuple(matches.get(f"{eid}:{suffix}") for suffix in bracket(a))
         if any(m is None for m in ordered):
             continue
-        first = next(e for e in slots if any(s.edition_id == eid for s in e.scheduled))
+        if first_slots is None:
+            first_slots = {}
+            for slot in slots:
+                for scheduled in slot.scheduled:
+                    first_slots.setdefault(scheduled.edition_id, slot)
+        if eid in first_slots:
+            first = first_slots[eid]
+        else:
+            # Preserve the historical missing-source failure (StopIteration).
+            first = next(e for e in slots if any(s.edition_id == eid for s in e.scheduled))
         # One completed knockout is a pure function of exactly these immutable
         # inputs. Every successor checkpoint of a replay has a new slot tuple,
         # so the whole-ledger memo above missed on each slot and re-derived and

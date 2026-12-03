@@ -341,8 +341,9 @@ def test_rules_configuration_is_hash_protected():
     snapshot, _ = _simulate()
     payload = snapshot.model_dump(mode="json")
     payload["effective_rally_rules"]["interference_probability"] = 0.2
+    # Validate as stored JSON bytes; strict v11 Health tuples arrive as arrays.
     with pytest.raises(ValidationError, match="hash mismatch"):
-        MatchInputSnapshot.model_validate(payload)
+        MatchInputSnapshot.model_validate_json(json.dumps(payload))
 
 
 def test_invalid_ground_truth_is_rejected():

@@ -1,0 +1,393 @@
+{
+  "exact_output_equal": true,
+  "input_sha256": "90a2ef3e5bd8b443a2ab913a63528cd18fd89df8a44287ce2ae99926a290a8fa",
+  "plain": {
+    "metadata": {
+      "action": "transition",
+      "git_sha": "be945627247998984b065050d9f473dd9bd172cd",
+      "input_sha256": "90a2ef3e5bd8b443a2ab913a63528cd18fd89df8a44287ce2ae99926a290a8fa",
+      "machine": {
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "logical_cpus": 4,
+        "machine": "x86_64",
+        "memory_metric": "resident set size",
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+        "python": "3.11.18",
+        "system": "Linux",
+        "total_memory_mib": 15983
+      },
+      "players": 12,
+      "repeat": 1,
+      "source_tree": "3e72eb4a55cb6c80a0dbe128cfb3b228c4f86989",
+      "week": {
+        "calendar": {
+          "schema_version": "run_calendar.v1",
+          "season_count": 2,
+          "season_start_year_week": 1,
+          "start_year": 2030,
+          "weeks_per_year": 8
+        },
+        "season_index": 0,
+        "week": 6
+      }
+    },
+    "preview_body_sha256": "eefb4bca5040902be4f04257a8e550a1bcc87b8a855cbfde592e70ad88257524",
+    "preview_fingerprint": "cb1cf7b7cdb46790844960bebe0ed0e5f26b20e1ec137fe86cc1a95d0e083fd3",
+    "rows": [
+      {
+        "cpu_s": 0.1146,
+        "wall_s": 0.1147
+      }
+    ],
+    "successor_checkpoint_fingerprint": "063660a71575d6f316f45f1beda7d69538e76bd5108fad56872042706f66e925"
+  },
+  "profile": {
+    "callers": [
+      {
+        "caller": "src/beta_engine/application/calendar_tour_service.py:_inspection_from_context:630",
+        "calls": 1,
+        "cpu_ns": 74479,
+        "events_visited": 6,
+        "exact_v13_calls": 1,
+        "in_replay_scope_calls": 1,
+        "max_events": 6,
+        "max_players": 12,
+        "phase": "context",
+        "same_identity_repeat_calls": 1,
+        "same_identity_repeat_cpu_ns": 74479,
+        "same_identity_repeat_events": 6,
+        "wall_ns": 71644
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_native_sporting_intake.py:project_native_sporting_birth_advance:155",
+        "calls": 4,
+        "cpu_ns": 78124,
+        "events_visited": 10,
+        "exact_v13_calls": 4,
+        "in_replay_scope_calls": 4,
+        "max_events": 5,
+        "max_players": 11,
+        "phase": "context",
+        "same_identity_repeat_calls": 4,
+        "same_identity_repeat_cpu_ns": 78124,
+        "same_identity_repeat_events": 10,
+        "wall_ns": 71824
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_native_sporting_intake.py:project_native_sporting_birth_advance:161",
+        "calls": 4,
+        "cpu_ns": 61904,
+        "events_visited": 10,
+        "exact_v13_calls": 4,
+        "in_replay_scope_calls": 4,
+        "max_events": 5,
+        "max_players": 11,
+        "phase": "context",
+        "same_identity_repeat_calls": 4,
+        "same_identity_repeat_cpu_ns": 61904,
+        "same_identity_repeat_events": 10,
+        "wall_ns": 56866
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_native_sporting_intake.py:project_native_sporting_birth_advance:194",
+        "calls": 4,
+        "cpu_ns": 76163,
+        "events_visited": 10,
+        "exact_v13_calls": 4,
+        "in_replay_scope_calls": 4,
+        "max_events": 5,
+        "max_players": 11,
+        "phase": "context",
+        "same_identity_repeat_calls": 4,
+        "same_identity_repeat_cpu_ns": 76163,
+        "same_identity_repeat_events": 10,
+        "wall_ns": 67485
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_sporting_week.py:develop_and_recover:166",
+        "calls": 4,
+        "cpu_ns": 62357,
+        "events_visited": 10,
+        "exact_v13_calls": 4,
+        "in_replay_scope_calls": 4,
+        "max_events": 5,
+        "max_players": 11,
+        "phase": "context",
+        "same_identity_repeat_calls": 4,
+        "same_identity_repeat_cpu_ns": 62357,
+        "same_identity_repeat_events": 10,
+        "wall_ns": 57038
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_sporting_week.py:develop_and_recover:168",
+        "calls": 4,
+        "cpu_ns": 59821,
+        "events_visited": 10,
+        "exact_v13_calls": 4,
+        "in_replay_scope_calls": 4,
+        "max_events": 5,
+        "max_players": 11,
+        "phase": "context",
+        "same_identity_repeat_calls": 4,
+        "same_identity_repeat_cpu_ns": 59821,
+        "same_identity_repeat_events": 10,
+        "wall_ns": 55083
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_sporting_week.py:develop_and_recover:176",
+        "calls": 4,
+        "cpu_ns": 64289,
+        "events_visited": 10,
+        "exact_v13_calls": 4,
+        "in_replay_scope_calls": 4,
+        "max_events": 5,
+        "max_players": 11,
+        "phase": "context",
+        "same_identity_repeat_calls": 4,
+        "same_identity_repeat_cpu_ns": 64289,
+        "same_identity_repeat_events": 10,
+        "wall_ns": 59260
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_sporting_week.py:played_counts:136",
+        "calls": 4,
+        "cpu_ns": 121657,
+        "events_visited": 10,
+        "exact_v13_calls": 4,
+        "in_replay_scope_calls": 4,
+        "max_events": 5,
+        "max_players": 11,
+        "phase": "context",
+        "same_identity_repeat_calls": 2,
+        "same_identity_repeat_cpu_ns": 49873,
+        "same_identity_repeat_events": 6,
+        "wall_ns": 105186
+      },
+      {
+        "caller": "src/beta_engine/domain/tournaments/calendar_global_slots.py:freeze_slot:1078",
+        "calls": 4,
+        "cpu_ns": 119644,
+        "events_visited": 10,
+        "exact_v13_calls": 4,
+        "in_replay_scope_calls": 4,
+        "max_events": 3,
+        "max_players": 10,
+        "phase": "context",
+        "same_identity_repeat_calls": 3,
+        "same_identity_repeat_cpu_ns": 67356,
+        "same_identity_repeat_events": 7,
+        "wall_ns": 106008
+      },
+      {
+        "caller": "src/beta_engine/domain/tournaments/calendar_global_slots.py:freeze_slot:1084",
+        "calls": 4,
+        "cpu_ns": 54451,
+        "events_visited": 10,
+        "exact_v13_calls": 4,
+        "in_replay_scope_calls": 4,
+        "max_events": 3,
+        "max_players": 10,
+        "phase": "context",
+        "same_identity_repeat_calls": 4,
+        "same_identity_repeat_cpu_ns": 54451,
+        "same_identity_repeat_events": 10,
+        "wall_ns": 48862
+      },
+      {
+        "caller": "src/beta_engine/domain/tournaments/calendar_native_tour_week.py:prepare_native_tour_week:316",
+        "calls": 4,
+        "cpu_ns": 106528,
+        "events_visited": 14,
+        "exact_v13_calls": 4,
+        "in_replay_scope_calls": 4,
+        "max_events": 6,
+        "max_players": 12,
+        "phase": "context",
+        "wall_ns": 96411
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_native_sporting_intake.py:project_native_sporting_birth_advance:155",
+        "calls": 1,
+        "cpu_ns": 34565,
+        "events_visited": 6,
+        "exact_v13_calls": 1,
+        "in_replay_scope_calls": 1,
+        "max_events": 6,
+        "max_players": 12,
+        "phase": "prepare",
+        "same_identity_repeat_calls": 1,
+        "same_identity_repeat_cpu_ns": 34565,
+        "same_identity_repeat_events": 6,
+        "wall_ns": 32791
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_native_sporting_intake.py:project_native_sporting_birth_advance:161",
+        "calls": 1,
+        "cpu_ns": 29585,
+        "events_visited": 6,
+        "exact_v13_calls": 1,
+        "in_replay_scope_calls": 1,
+        "max_events": 6,
+        "max_players": 12,
+        "phase": "prepare",
+        "same_identity_repeat_calls": 1,
+        "same_identity_repeat_cpu_ns": 29585,
+        "same_identity_repeat_events": 6,
+        "wall_ns": 28363
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_native_sporting_intake.py:project_native_sporting_birth_advance:194",
+        "calls": 1,
+        "cpu_ns": 36327,
+        "events_visited": 6,
+        "exact_v13_calls": 1,
+        "in_replay_scope_calls": 1,
+        "max_events": 6,
+        "max_players": 12,
+        "phase": "prepare",
+        "same_identity_repeat_calls": 1,
+        "same_identity_repeat_cpu_ns": 36327,
+        "same_identity_repeat_events": 6,
+        "wall_ns": 34014
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_sporting_week.py:develop_and_recover:166",
+        "calls": 1,
+        "cpu_ns": 30256,
+        "events_visited": 6,
+        "exact_v13_calls": 1,
+        "in_replay_scope_calls": 1,
+        "max_events": 6,
+        "max_players": 12,
+        "phase": "prepare",
+        "same_identity_repeat_calls": 1,
+        "same_identity_repeat_cpu_ns": 30256,
+        "same_identity_repeat_events": 6,
+        "wall_ns": 28974
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_sporting_week.py:develop_and_recover:168",
+        "calls": 1,
+        "cpu_ns": 29205,
+        "events_visited": 6,
+        "exact_v13_calls": 1,
+        "in_replay_scope_calls": 1,
+        "max_events": 6,
+        "max_players": 12,
+        "phase": "prepare",
+        "same_identity_repeat_calls": 1,
+        "same_identity_repeat_cpu_ns": 29205,
+        "same_identity_repeat_events": 6,
+        "wall_ns": 27953
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_sporting_week.py:develop_and_recover:176",
+        "calls": 1,
+        "cpu_ns": 29064,
+        "events_visited": 6,
+        "exact_v13_calls": 1,
+        "in_replay_scope_calls": 1,
+        "max_events": 6,
+        "max_players": 12,
+        "phase": "prepare",
+        "same_identity_repeat_calls": 1,
+        "same_identity_repeat_cpu_ns": 29064,
+        "same_identity_repeat_events": 6,
+        "wall_ns": 27742
+      },
+      {
+        "caller": "src/beta_engine/domain/players/calendar_sporting_week.py:played_counts:136",
+        "calls": 1,
+        "cpu_ns": 69759,
+        "events_visited": 6,
+        "exact_v13_calls": 1,
+        "in_replay_scope_calls": 1,
+        "max_events": 6,
+        "max_players": 12,
+        "phase": "prepare",
+        "wall_ns": 66174
+      },
+      {
+        "caller": "src/beta_engine/domain/tournaments/calendar_native_tour_week.py:prepare_native_tour_week:316",
+        "calls": 1,
+        "cpu_ns": 65592,
+        "events_visited": 7,
+        "exact_v13_calls": 1,
+        "in_replay_scope_calls": 1,
+        "max_events": 7,
+        "max_players": 13,
+        "phase": "prepare",
+        "wall_ns": 62527
+      }
+    ],
+    "counts": {
+      "context": {
+        "calls": 41,
+        "cpu_ns": 879417,
+        "events_visited": 110,
+        "exact_v13_calls": 41,
+        "in_replay_scope_calls": 41,
+        "max_events": 6,
+        "max_players": 12,
+        "same_identity_repeat_calls": 34,
+        "same_identity_repeat_cpu_ns": 648817,
+        "same_identity_repeat_events": 89,
+        "wall_ns": 795667
+      },
+      "prepare": {
+        "calls": 8,
+        "cpu_ns": 324353,
+        "events_visited": 49,
+        "exact_v13_calls": 8,
+        "in_replay_scope_calls": 8,
+        "max_events": 7,
+        "max_players": 13,
+        "same_identity_repeat_calls": 6,
+        "same_identity_repeat_cpu_ns": 189002,
+        "same_identity_repeat_events": 36,
+        "wall_ns": 308538
+      }
+    },
+    "method": "inclusive outermost v13 getter, weakref identity within phase"
+  },
+  "profiled": {
+    "metadata": {
+      "action": "transition",
+      "git_sha": "be945627247998984b065050d9f473dd9bd172cd",
+      "input_sha256": "90a2ef3e5bd8b443a2ab913a63528cd18fd89df8a44287ce2ae99926a290a8fa",
+      "machine": {
+        "cpu_model": "AMD EPYC 7763 64-Core Processor",
+        "logical_cpus": 4,
+        "machine": "x86_64",
+        "memory_metric": "resident set size",
+        "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+        "python": "3.11.18",
+        "system": "Linux",
+        "total_memory_mib": 15983
+      },
+      "players": 12,
+      "repeat": 1,
+      "source_tree": "3e72eb4a55cb6c80a0dbe128cfb3b228c4f86989",
+      "week": {
+        "calendar": {
+          "schema_version": "run_calendar.v1",
+          "season_count": 2,
+          "season_start_year_week": 1,
+          "start_year": 2030,
+          "weeks_per_year": 8
+        },
+        "season_index": 0,
+        "week": 6
+      }
+    },
+    "preview_body_sha256": "eefb4bca5040902be4f04257a8e550a1bcc87b8a855cbfde592e70ad88257524",
+    "preview_fingerprint": "cb1cf7b7cdb46790844960bebe0ed0e5f26b20e1ec137fe86cc1a95d0e083fd3",
+    "rows": [
+      {
+        "cpu_s": 0.1118,
+        "wall_s": 0.1119
+      }
+    ],
+    "successor_checkpoint_fingerprint": "063660a71575d6f316f45f1beda7d69538e76bd5108fad56872042706f66e925"
+  }
+}

@@ -1,0 +1,30 @@
+diff --git a/src/beta_engine/domain/rankings/calendar_official.py b/src/beta_engine/domain/rankings/calendar_official.py
+--- a/src/beta_engine/domain/rankings/calendar_official.py
++++ b/src/beta_engine/domain/rankings/calendar_official.py
+@@ -244,16 +244,16 @@
+         for z in verified_zeros
+     ):
+         raise ValueError("Disciplinary zero has foreign scope or unknown player")
+-    active: dict[str, tuple[CalendarDisciplinaryZero, ...]] = {}
+-    for player in players:
+-        found = []
+-        for zero in verified_zeros:
+-            effective = _ordinal(run_calendar, zero.effective_week)
+-            if effective > target:
+-                raise ValueError("Future disciplinary zero cannot enter this snapshot")
+-            if zero.player_id == player.player_id and target - effective < zero.duration_weeks:
+-                found.append(zero)
+-        active[player.player_id] = tuple(sorted(found, key=lambda z: z.zero_id))
++    grouped: dict[str, list[CalendarDisciplinaryZero]] = {}
++    for zero in verified_zeros:
++        effective = _ordinal(run_calendar, zero.effective_week)
++        if effective > target:
++            raise ValueError("Future disciplinary zero cannot enter this snapshot")
++        if target - effective < zero.duration_weeks:
++            grouped.setdefault(zero.player_id, []).append(zero)
++    active: dict[str, tuple[CalendarDisciplinaryZero, ...]] = dict.fromkeys(ids, ())
++    for pid, found in grouped.items():
++        active[pid] = tuple(sorted(found, key=lambda z: z.zero_id))
+ 
+     prior_ranks = {r.player_id: r.rank for r in previous.rows} if previous else {}
+     by_player = {p: [] for p in ids}

@@ -1,0 +1,374 @@
+[
+  {
+    "attribute_pair_comparisons": 51243,
+    "changed_attributes": 89,
+    "changed_rows": 899,
+    "kernel_cpu_median_ns": 59478360,
+    "kernel_samples": [
+      {
+        "cpu_ns": 57699095,
+        "wall_ns": 57731087
+      },
+      {
+        "cpu_ns": 60579363,
+        "wall_ns": 60587962
+      },
+      {
+        "cpu_ns": 59823184,
+        "wall_ns": 59832323
+      },
+      {
+        "cpu_ns": 59478360,
+        "wall_ns": 59487864
+      },
+      {
+        "cpu_ns": 59415166,
+        "wall_ns": 59423637
+      }
+    ],
+    "kernel_sha256": "66e4c3eb2f6879389e56bdd5037f7397d06fe7b2ed341ad8c787d727c336888e",
+    "offset": 35,
+    "players": 1040,
+    "same_attribute_identity": 0,
+    "same_attribute_value": 815,
+    "scenario": "default",
+    "summary_cpu_median_ns": 3385951.4,
+    "summary_cpu_percent_of_kernel": 5.692745058875194,
+    "summary_samples": [
+      {
+        "cpu_ns_per_summary": 3385951.4,
+        "wall_ns_per_summary": 3386451.05
+      },
+      {
+        "cpu_ns_per_summary": 3297058.25,
+        "wall_ns_per_summary": 3297406.9
+      },
+      {
+        "cpu_ns_per_summary": 3581643.4,
+        "wall_ns_per_summary": 3582019.7
+      },
+      {
+        "cpu_ns_per_summary": 3217404.85,
+        "wall_ns_per_summary": 3218548.05
+      },
+      {
+        "cpu_ns_per_summary": 3929586.7,
+        "wall_ns_per_summary": 3931088.15
+      }
+    ],
+    "summary_sha256": "45f78d7696c5efbc750161319bb9879ad2b73acae09a8851ad6b2efad9939e03",
+    "timed_kernel_calls": 5,
+    "timed_summaries": 100,
+    "width": 52
+  },
+  {
+    "attribute_pair_comparisons": 51243,
+    "changed_attributes": 0,
+    "changed_rows": 899,
+    "kernel_cpu_median_ns": 20251411,
+    "kernel_samples": [
+      {
+        "cpu_ns": 20639891,
+        "wall_ns": 20647661
+      },
+      {
+        "cpu_ns": 20138693,
+        "wall_ns": 20145465
+      },
+      {
+        "cpu_ns": 20251411,
+        "wall_ns": 20258425
+      },
+      {
+        "cpu_ns": 20306884,
+        "wall_ns": 20314389
+      },
+      {
+        "cpu_ns": 19958194,
+        "wall_ns": 19965313
+      }
+    ],
+    "kernel_sha256": "37ca3d742a0dbdf8f559ea7104dd333d913587ec4dae939139ad1652c4bfc0d6",
+    "offset": 35,
+    "players": 1040,
+    "same_attribute_identity": 0,
+    "same_attribute_value": 899,
+    "scenario": "recovery_only",
+    "summary_cpu_median_ns": 3328788.6,
+    "summary_cpu_percent_of_kernel": 16.437316886215978,
+    "summary_samples": [
+      {
+        "cpu_ns_per_summary": 3334760,
+        "wall_ns_per_summary": 3335207.35
+      },
+      {
+        "cpu_ns_per_summary": 3325651.85,
+        "wall_ns_per_summary": 3326134.65
+      },
+      {
+        "cpu_ns_per_summary": 3328788.6,
+        "wall_ns_per_summary": 3329155.2
+      },
+      {
+        "cpu_ns_per_summary": 3212235.65,
+        "wall_ns_per_summary": 3212612.1
+      },
+      {
+        "cpu_ns_per_summary": 3382685,
+        "wall_ns_per_summary": 3383662.3
+      }
+    ],
+    "summary_sha256": "e8b919cfa96abfddb943dce4c6795cb259d9c7a099927503641872d2163b5e95",
+    "timed_kernel_calls": 5,
+    "timed_summaries": 100,
+    "width": 52
+  },
+  {
+    "attribute_pair_comparisons": 51243,
+    "changed_attributes": 63,
+    "changed_rows": 899,
+    "kernel_cpu_median_ns": 60714294,
+    "kernel_samples": [
+      {
+        "cpu_ns": 58570655,
+        "wall_ns": 58578473
+      },
+      {
+        "cpu_ns": 60568667,
+        "wall_ns": 60585900
+      },
+      {
+        "cpu_ns": 60714294,
+        "wall_ns": 60721605
+      },
+      {
+        "cpu_ns": 62204528,
+        "wall_ns": 62211710
+      },
+      {
+        "cpu_ns": 74633726,
+        "wall_ns": 74642463
+      }
+    ],
+    "kernel_sha256": "43632f6c6aa1dc2b691ef926d3949272333ae1f77ec69d666c50b4a1e2c69b8d",
+    "offset": 37,
+    "players": 1040,
+    "same_attribute_identity": 0,
+    "same_attribute_value": 841,
+    "scenario": "default",
+    "summary_cpu_median_ns": 3214125,
+    "summary_cpu_percent_of_kernel": 5.293852218721344,
+    "summary_samples": [
+      {
+        "cpu_ns_per_summary": 3135971.3,
+        "wall_ns_per_summary": 3136440.45
+      },
+      {
+        "cpu_ns_per_summary": 3418803.4,
+        "wall_ns_per_summary": 3419920.15
+      },
+      {
+        "cpu_ns_per_summary": 3537411.9,
+        "wall_ns_per_summary": 3538410.7
+      },
+      {
+        "cpu_ns_per_summary": 3212963.25,
+        "wall_ns_per_summary": 3213315.35
+      },
+      {
+        "cpu_ns_per_summary": 3214125,
+        "wall_ns_per_summary": 3215220.2
+      }
+    ],
+    "summary_sha256": "7ed0eb70bb94da224ea9b9c4a1cdac867a1e68486d1f536bde39860f21617a82",
+    "timed_kernel_calls": 5,
+    "timed_summaries": 100,
+    "width": 61
+  },
+  {
+    "attribute_pair_comparisons": 51243,
+    "changed_attributes": 0,
+    "changed_rows": 899,
+    "kernel_cpu_median_ns": 21557190,
+    "kernel_samples": [
+      {
+        "cpu_ns": 19751185,
+        "wall_ns": 19756392
+      },
+      {
+        "cpu_ns": 20879159,
+        "wall_ns": 20886755
+      },
+      {
+        "cpu_ns": 21557190,
+        "wall_ns": 21563405
+      },
+      {
+        "cpu_ns": 21694164,
+        "wall_ns": 21716186
+      },
+      {
+        "cpu_ns": 21813323,
+        "wall_ns": 21819601
+      }
+    ],
+    "kernel_sha256": "37ca3d742a0dbdf8f559ea7104dd333d913587ec4dae939139ad1652c4bfc0d6",
+    "offset": 37,
+    "players": 1040,
+    "same_attribute_identity": 0,
+    "same_attribute_value": 899,
+    "scenario": "recovery_only",
+    "summary_cpu_median_ns": 3465976.75,
+    "summary_cpu_percent_of_kernel": 16.07805446813801,
+    "summary_samples": [
+      {
+        "cpu_ns_per_summary": 3148986.25,
+        "wall_ns_per_summary": 3149416
+      },
+      {
+        "cpu_ns_per_summary": 3182999.55,
+        "wall_ns_per_summary": 3184095.8
+      },
+      {
+        "cpu_ns_per_summary": 3465976.75,
+        "wall_ns_per_summary": 3466674.15
+      },
+      {
+        "cpu_ns_per_summary": 3519019.45,
+        "wall_ns_per_summary": 3519434.6
+      },
+      {
+        "cpu_ns_per_summary": 3530192.1,
+        "wall_ns_per_summary": 3530507.3
+      }
+    ],
+    "summary_sha256": "e8b919cfa96abfddb943dce4c6795cb259d9c7a099927503641872d2163b5e95",
+    "timed_kernel_calls": 5,
+    "timed_summaries": 100,
+    "width": 61
+  },
+  {
+    "attribute_pair_comparisons": 51243,
+    "changed_attributes": 73,
+    "changed_rows": 899,
+    "kernel_cpu_median_ns": 66308022,
+    "kernel_samples": [
+      {
+        "cpu_ns": 63455876,
+        "wall_ns": 63464278
+      },
+      {
+        "cpu_ns": 68552331,
+        "wall_ns": 68562120
+      },
+      {
+        "cpu_ns": 67428585,
+        "wall_ns": 67437174
+      },
+      {
+        "cpu_ns": 66308022,
+        "wall_ns": 66316116
+      },
+      {
+        "cpu_ns": 66188173,
+        "wall_ns": 66196486
+      }
+    ],
+    "kernel_sha256": "c8cde8077bc3c3e741be2afb13ca0febe5e38e7fe866653c2245b81235819456",
+    "offset": 80,
+    "players": 1040,
+    "same_attribute_identity": 0,
+    "same_attribute_value": 831,
+    "scenario": "default",
+    "summary_cpu_median_ns": 4063264.1,
+    "summary_cpu_percent_of_kernel": 6.127862025502736,
+    "summary_samples": [
+      {
+        "cpu_ns_per_summary": 4229755.05,
+        "wall_ns_per_summary": 4230189.2
+      },
+      {
+        "cpu_ns_per_summary": 3414769.85,
+        "wall_ns_per_summary": 3416272.65
+      },
+      {
+        "cpu_ns_per_summary": 3876224,
+        "wall_ns_per_summary": 3877343.45
+      },
+      {
+        "cpu_ns_per_summary": 4272995.1,
+        "wall_ns_per_summary": 4273339.2
+      },
+      {
+        "cpu_ns_per_summary": 4063264.1,
+        "wall_ns_per_summary": 4064406.4
+      }
+    ],
+    "summary_sha256": "f1d8baf53191a65b572a900166232cb123c5ea9983c27ad847dee46b94f3357e",
+    "timed_kernel_calls": 5,
+    "timed_summaries": 100,
+    "width": 80
+  },
+  {
+    "attribute_pair_comparisons": 51243,
+    "changed_attributes": 0,
+    "changed_rows": 899,
+    "kernel_cpu_median_ns": 24639679,
+    "kernel_samples": [
+      {
+        "cpu_ns": 20638609,
+        "wall_ns": 20644310
+      },
+      {
+        "cpu_ns": 24913869,
+        "wall_ns": 24921686
+      },
+      {
+        "cpu_ns": 24639679,
+        "wall_ns": 24645840
+      },
+      {
+        "cpu_ns": 24308305,
+        "wall_ns": 24316604
+      },
+      {
+        "cpu_ns": 24647511,
+        "wall_ns": 24664298
+      }
+    ],
+    "kernel_sha256": "37ca3d742a0dbdf8f559ea7104dd333d913587ec4dae939139ad1652c4bfc0d6",
+    "offset": 80,
+    "players": 1040,
+    "same_attribute_identity": 0,
+    "same_attribute_value": 899,
+    "scenario": "recovery_only",
+    "summary_cpu_median_ns": 3734016.8,
+    "summary_cpu_percent_of_kernel": 15.154486387586461,
+    "summary_samples": [
+      {
+        "cpu_ns_per_summary": 4659323.15,
+        "wall_ns_per_summary": 4659751
+      },
+      {
+        "cpu_ns_per_summary": 4920044.65,
+        "wall_ns_per_summary": 4921546.55
+      },
+      {
+        "cpu_ns_per_summary": 3534986.8,
+        "wall_ns_per_summary": 3535379.15
+      },
+      {
+        "cpu_ns_per_summary": 3392965.35,
+        "wall_ns_per_summary": 3393268.5
+      },
+      {
+        "cpu_ns_per_summary": 3734016.8,
+        "wall_ns_per_summary": 3735096.6
+      }
+    ],
+    "summary_sha256": "e8b919cfa96abfddb943dce4c6795cb259d9c7a099927503641872d2163b5e95",
+    "timed_kernel_calls": 5,
+    "timed_summaries": 100,
+    "width": 80
+  }
+]

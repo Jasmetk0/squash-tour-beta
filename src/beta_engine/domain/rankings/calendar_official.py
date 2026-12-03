@@ -18,6 +18,7 @@ from beta_engine.domain.rankings.official import (
     FrozenInput, OfficialRankingPolicy,
 )
 from beta_engine.domain.replay_scope import identity_value
+from beta_engine.domain.rankings.input_fingerprint import ranking_input_fingerprint
 
 
 def _hash(data: object) -> str:
@@ -290,14 +291,10 @@ def calculate_calendar_official_ranking(
         run_id=run_id, branch_id=branch_id, run_calendar=run_calendar.to_metadata(),
         week=week, policy=policy,
         previous_fingerprint=previous.fingerprint if previous else None,
-        input_fingerprint=_hash({
-            **({"disciplinary_zeros": [
-                z.model_dump(mode="json") for z in sorted(verified_zeros, key=lambda x: x.zero_id)
-            ]} if verified_zeros else {}),
-            "players": [p.model_dump(mode="json") for p in sorted(players, key=lambda x: x.player_id)],
-            "results": [r.model_dump(mode="json") for r in sorted(results, key=lambda x: (x.edition_id, x.player_id))],
-            "run_calendar": run_calendar.to_metadata(),
-        }),
+        input_fingerprint=ranking_input_fingerprint(
+            players=players, results=results, verified_zeros=verified_zeros,
+            run_calendar=run_calendar.to_metadata(),
+        ),
         rows=tuple(CalendarRankingRow(
             rank=i, player_id=pid, points=points,
             counted_results=counted, disciplinary_zeros=active[pid],

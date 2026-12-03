@@ -1691,3 +1691,50 @@ Alternatively, if existing long authenticated fixture is already
 available, measure Health B against it using the exact stock
 diagnostic; no new long fixture generation. No more microbenchmark
 churn for closed hypotheses. Preserve Draft DO NOT MERGE.
+
+
+## Round 21 — actual canonical MatchEngine and award gate prepared
+
+Verified own HEAD 7efda0245dc846465f80b959c6ec157f3a2a92f4; base and Draft unchanged.
+Existing tests/api/test_native_canonical_knockout.py (blob
+b3a7779a319eeebffdfd4d9b902695e047c93029) ranked Gold test covers
+full HTTP Q/Main, partial Save, two horizon extensions, confirmed
+ranking and restart. It is explicitly long/manual smoke; do not run
+a duplicate full-season/HTTP acceptance in Fast CI. Instead reuse the
+existing bounded stateless feeder fixture in
+tests/application/test_canonical_knockout_feeders.py: played(plan)
+executes actual MatchEngine waves, actual per-player state effects,
+no byes played; the existing ranked test derives real Q/Main awards
+and tests missing match rejection. CalendarEditionAuthority validates
+exact binding, source table, date, seed, draw, and owner.
+NativeCanonicalTournamentResult.actual_terminal (production after
+validator) verifies champion, completeness, binding, entrants, and
+ranked schema. ranking_awards uses actual
+prepare_native_canonical_ranked_awards, not a stand-in.
+
+Added scripts/experiment_03_edition_real_test.py and
+tests/domain/test_experiment_03_edition_real_gate.py. One bounded
+ranked Gold24/Q16 feeder fixture, explicit same-week date and prior
+announcement, actual 35 accepted matches / expected 36 awards.
+Slot envelopes intentionally synthetic (no Saved physical authority);
+real match DTOs and actual terminal constructor, ranking projection
+and award DTOs. Common baseline local detached worktree. A uses its
+original edition_results, B compiled solely from Round 6 committed
+edition_results function (no other branch runtime changes). Separately
+strict-JSON decode terminal and authority on each variant to avoid
+sharing cached awards. Compare complete ordered result DTOs, source
+fingerprints, totals, and count actual Edition fingerprint property
+reads (including common execution fingerprint reads, expected
+difference 35); malformed incomplete ledger with rebound fingerprint,
+detached authority and wrong schema must give same error.
+No timing claim, no actual SQLite persistence or restart claim.
+No changes to production code, existing tests, or shared workflow.
+Child pytest bounded at 180s. Exact reproduction:
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/domain/test_experiment_03_edition_real_gate.py --maxfail=1
+```
+Next "pokračuj": inspect new CI EXPERIMENT03_EDITION_REAL or actual
+traceback; record exact result/award/match evidence. If gate passes,
+retain as small no-cache candidate, not an engine breakthrough; if
+fails, one focused fix only when attributable to fixture. Do not
+rerun synthetic timing or long native matrix. Draft DO NOT MERGE.

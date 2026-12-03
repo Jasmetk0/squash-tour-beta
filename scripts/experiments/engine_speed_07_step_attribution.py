@@ -12,6 +12,8 @@ import hashlib
 import json
 from pathlib import Path
 import runpy
+import shutil
+import tempfile
 import sys
 import threading
 import time
@@ -122,6 +124,8 @@ def main():
     input_db = args.input / "start.db"
     input_meta = args.input / "input.json"
     initial = {p.name: digest(p) for p in (input_db, input_meta)}
+    if Path(str(input_db) + "-wal").exists() and Path(str(input_db) + "-wal").stat().st_size:
+        raise RuntimeError("Checkpoint the closed fixture before profiling")
     sys.path[:0] = [str(repo / "src"), str(repo)]
     from beta_engine.application import native_full_simulation as native
     tracker = Attribution(native.__name__)
@@ -129,10 +133,19 @@ def main():
     native.authenticate_children = tracker.wrap(original)
     script = repo / "scripts/profile_native_full_simulation_step.py"
     previous_argv = sys.argv
-    sys.argv = [str(script), "--root", str(args.root), "--input", str(args.input),
-                "--clock", args.clock, "--label", args.label]
     try:
-        runpy.run_path(str(script), run_name="__main__")
+        # The existing helper opens its source with sqlite3.connect, not in
+        # read-only mode. WAL recovery/checkpointing can change physical bytes
+        # even without a sporting write. Give it only a disposable exact copy.
+        with tempfile.TemporaryDirectory(prefix="exp07-input-") as directory:
+            scratch = Path(directory)
+            for source in (input_db, input_meta):
+                shutil.copyfile(source, scratch / source.name)
+            if {p.name: digest(p) for p in scratch.iterdir()} != initial:
+                raise RuntimeError("Fixture copy differs from immutable input")
+            sys.argv = [str(script), "--root", str(args.root), "--input", str(scratch),
+                        "--clock", args.clock, "--label", args.label]
+            runpy.run_path(str(script), run_name="__main__")
     finally:
         native.authenticate_children = original
         sys.argv = previous_argv

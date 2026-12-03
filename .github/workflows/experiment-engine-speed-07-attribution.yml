@@ -41,6 +41,20 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/profile_native_full_simulation_step.py --clock global --population 8 --root "$RUNNER_TEMP/exp07-input" --prepare
+          # Freeze committed fixture pages BEFORE the immutable input hash.
+          python - "$RUNNER_TEMP/exp07-input/start.db" <<'PY'
+          import sqlite3
+          import sys
+          from contextlib import closing
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          with closing(sqlite3.connect(path)) as db:
+              busy, log, done = db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+              assert busy == 0 and log == done, (busy, log, done)
+              assert db.execute("PRAGMA quick_check").fetchone() == ("ok",)
+          wal = Path(str(path) + "-wal")
+          assert not wal.exists() or wal.stat().st_size == 0
+          PY
           python scripts/experiments/engine_speed_07_step_attribution.py --clock global --input "$RUNNER_TEMP/exp07-input" --root "$RUNNER_TEMP/exp07-profile"
           git diff --exit-code HEAD -- src
       - name: Preserve reports only

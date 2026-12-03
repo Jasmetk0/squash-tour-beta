@@ -941,3 +941,46 @@ from existing native test helpers, check changed branch/history rejection
 by the original preparation, and exact successor hash. If no such gate is
 available, move to a new independent hypothesis with actual new evidence.
 Do not claim integration pass based on source-derived DTO declarations.
+
+
+## Round 8 — production-model acceptance gate (2026-12-03)
+
+No new runtime candidate. Added only an experiment-specific PR-critical
+test module, using existing CI and existing domain test fixtures.
+Before this change Fast CI 47065544053 on Round 7 HEAD
+956a7d11bd64443f20e2d878035a2ca8d42ca417 reported success; it predates
+these tests and is NOT proof of their acceptance. Other native workflows
+were skipped. ci.yml runs python -m pytest -v -m pr_critical; tests/conftest.py
+selects changed test modules on PRs. No selector, workflow or shared file
+modified. New module tests/domain/test_experiment_03_health_hash_acceptance.py
+is explicitly marked pr_critical and should be selected automatically.
+
+13 parameterized cases:
+- 10 actual domain health preparation cases across W52/61/80, offsets,
+  initial v1 or Admin-edited v2 prefix, genuine v3 carry and birthday
+  events, JSON roundtrip, exact resumed history, changed/foreign prefix
+  rejection by original prepare_native_health_history, Unicode and
+  recorded injury/admin evidence.
+- 1 separate C acceptance (actual DTO weakref support, append/repeat/shrink,
+  changed prefix, weakref release, 512-state cap and scope reset).
+- 2 native sporting checkpoint comparisons using existing prepared()
+  domain fixture, replacing ONLY its append call's health history hash
+  argument with B after checking exact baseline hash. Production verifier
+  independently checks the checkpoint; compare full JSON/fingerprint and
+  parsed checkpoint re-verification. This is a real production-model
+  domain fixture with externally supplied provenance, NOT an authenticated
+  Saved v2 database or complete prepare_native_tour_week A/B. The fixture
+  still computes baseline hash before injecting B, so not a timing test.
+
+Reproduce on the experiment HEAD:
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/domain/test_experiment_03_health_hash_acceptance.py --maxfail=1
+```
+The automatic Fast CI result must be inspected for this commit and exact
+test names. No new measurements and no claim that these tests passed
+before actual CI evidence. If gate fails, isolate and repair the test or
+close the affected candidate; keep B and C separately judged. If it passes,
+record job and SHA and investigate actual Saved v2 short A/B fixture
+availability (no shared workflow change, no long suite). Do not repeat
+synthetic timing or conflate these tests with persistence/restart or real
+stage performance. Draft DO NOT MERGE.

@@ -441,6 +441,10 @@ def decode_prevalidated_calendar_sources(payload: dict, *, run_id: str, branch_i
     # decoded from (see repositories, _saved_head_payload_proof); spans only.
     known_proof = (_global_value_proofs or {}).get('_saved_head_payload_proof')
     payload_proof = known_proof[1] if known_proof is not None and known_proof[0] is payload else None
+    # Same identity binding: the physical signature of the bytes THIS payload
+    # object was decoded from (see repositories, _saved_head_validation_signature).
+    known_input = (_global_value_proofs or {}).get('_saved_head_validation_signature')
+    exact_input = known_input[1] if known_input is not None and known_input[0] is payload else None
     cp_raw = content.get("calendar_player_sporting_checkpoint")
     checkpoint = None
     checkpoint_fingerprint = None
@@ -478,6 +482,7 @@ def decode_prevalidated_calendar_sources(payload: dict, *, run_id: str, branch_i
                 _component_text=(span(payload_proof, ("content", "calendar_player_sporting_checkpoint"))
                     if payload_proof is not None else None),
                 _decoded_saved_json=True,
+                _exact_input=exact_input,
             )
         elif checkpoint is None:
             checkpoint = parse_checkpoint_json(json.dumps(cp_raw["state"]))

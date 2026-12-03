@@ -28,14 +28,17 @@ def test_authenticated_oversize_reads_match_original_and_reject_corrupt_head(
     monkeypatch.setattr(projection, "MAX_GLOBAL_TOUR_BYTES", 512)
     monkeypatch.setattr(projection, "MAX_LIVE_COMPONENT_BYTES", 512)
     original = projection._decoded_checkpoint_exceeds_budget
+    original_verdict = projection._admission_verdict
     used = []
+    remembered = []
     admissions = []
     original_admission = projection.decoded_global_checkpoint_component
 
     def observe_admission(repository, component, **kwargs):
         text = kwargs.get("_component_text")
         admissions.append((kwargs.get("_decoded_saved_json"),
-                           len(text) if type(text) is str else None))
+                           len(text) if type(text) is str else None,
+                           type(kwargs.get("_exact_input")) is tuple))
         return original_admission(repository, component, **kwargs)
 
     monkeypatch.setattr(projection, "decoded_global_checkpoint_component", observe_admission)
@@ -45,33 +48,59 @@ def test_authenticated_oversize_reads_match_original_and_reject_corrupt_head(
         used.append(result)
         return result
 
-    monkeypatch.setattr(projection, "_decoded_checkpoint_exceeds_budget", observe)
+    def observe_verdict(repository, key):
+        result = original_verdict(repository, key)
+        remembered.append(result)
+        return result
 
-    def both(server, *, require_bound=False):
+    monkeypatch.setattr(projection, "_decoded_checkpoint_exceeds_budget", observe)
+    monkeypatch.setattr(projection, "_admission_verdict", observe_verdict)
+
+    def both(server, *, decided_by=None, forget=False):
         before = _physical(path)
+        if forget:
+            repository = server.app.state.runtime.repository
+            with repository._revision_validation_lock:
+                getattr(repository, "_checkpoint_admission_verdicts", {}).clear()
         used.clear()
+        remembered.clear()
         admissions.clear()
         actual = inspect(server)
         assert admissions, "warm read never reached checkpoint admission"
-        assert all(enabled for enabled, _ in admissions)
-        without_text = sum(length is None for _, length in admissions)
-        assert len(used) == without_text, (admissions, used)
+        assert all(enabled for enabled, _, _ in admissions)
+        without_text = [exact for _, length, exact in admissions if length is None]
+        # The physical HEAD signature reaches every authenticated span-less read.
+        assert all(without_text), admissions
+        # Each span-less admission is decided by the actual lower bound or by a
+        # verdict remembered for exactly the same physical Saved bytes.
+        assert len(used) + sum(result is True for result in remembered) == len(without_text), (
+            admissions, used, remembered)
         assert all(used), "fixture without a proven span must exceed the reduced cache limit"
+        assert all(result is not False for result in remembered)
         assert all(length is None or length > projection.MAX_GLOBAL_TOUR_BYTES
-                   for _, length in admissions)
-        if require_bound:
-            assert any(used), "fixture must exercise the actual bound, not only a proven span"
-        with monkeypatch.context() as disabled:
-            disabled.setattr(projection, "_decoded_checkpoint_exceeds_budget", lambda *args: False)
+                   for _, length, _ in admissions)
+        if decided_by == "bound":
+            assert used and not any(remembered), (used, remembered)
+        elif decided_by == "verdict":
+            assert not used and any(remembered), (used, remembered)
+        with monkeypatch.context() as original_path:
+            # Original admission: no lower bound and no remembered verdict.
+            original_path.setattr(projection, "_decoded_checkpoint_exceeds_budget", lambda *args: False)
+            original_path.setattr(projection, "_admission_verdict", lambda *args: None)
+            original_path.setattr(projection, "_remember_admission_verdict", lambda *args: None)
             assert inspect(server) == actual
         assert _physical(path) == before
         return actual
 
     with ApiServer(database_url=f"sqlite:///{path}") as server:
-        inspect(server)
-        saved = both(server, require_bound=True)
+        # First read of the process: an exact proven span or the actual bound.
+        saved = both(server)
         assert saved["saved"]
-        assert both(server, require_bound=True) == saved
+        # Repeated reads of the same physical HEAD reuse only that verdict.
+        assert both(server, decided_by="verdict") == saved
+        # Without a remembered verdict and without a span, the bound decides.
+        assert both(server, decided_by="bound", forget=True) == saved
+        assert both(server, decided_by="verdict") == saved
         week = saved["state"]["week"]
         execute(server, command(saved, "create-edition", name="admission:create", data={
             "schema_version": "calendar_tournament_edition.v2", "simulation_seed": 17,
@@ -85,11 +114,13 @@ def test_authenticated_oversize_reads_match_original_and_reject_corrupt_head(
         save_tour(server)
         final = both(server)
         assert final["saved"]
+        # This small just-written HEAD stays proven, so its exact span decides.
         assert both(server) == final
 
     with ApiServer(database_url=f"sqlite:///{path}") as restarted:
-        assert inspect(restarted) == final
+        # A new process remembers nothing; its first read decides again.
         assert both(restarted) == final
+        assert both(restarted, decided_by="verdict") == final
         with sqlite3.connect(path) as db:
             stored, = db.execute(
                 "SELECT payload_json FROM branch_saved_revisions WHERE revision_id=?",
@@ -113,5 +144,6 @@ def test_authenticated_oversize_reads_match_original_and_reject_corrupt_head(
                                   "message": f"v2 node {root[:12]} does not match its digest"}
         with monkeypatch.context() as disabled:
             disabled.setattr(projection, "_decoded_checkpoint_exceeds_budget", lambda *args: False)
+            disabled.setattr(projection, "_admission_verdict", lambda *args: None)
             assert _request("GET", tour_url(restarted)) == (status, body)
         assert _physical(path) == before

@@ -418,8 +418,35 @@ def _decoded_checkpoint_exceeds_budget(component, limit):
     return False
 
 
+# Bounded per-repository memory of checkpoint cache-ADMISSION verdicts only.
+MAX_ADMISSION_VERDICTS = 32
+
+
+def _admission_verdict(repository, key):
+    """Earlier verdict for exactly ``key``: True (exceeds), False (fits) or None."""
+    with repository._revision_validation_lock:
+        verdicts = getattr(repository, '_checkpoint_admission_verdicts', None)
+        if not verdicts or key not in verdicts:
+            return None
+        verdicts[key] = verdicts.pop(key)  # least recently used order
+        return verdicts[key]
+
+
+def _remember_admission_verdict(repository, key, exceeds):
+    with repository._revision_validation_lock:
+        verdicts = getattr(repository, '_checkpoint_admission_verdicts', None)
+        if verdicts is None:
+            verdicts = {}
+            repository._checkpoint_admission_verdicts = verdicts
+        verdicts.pop(key, None)
+        verdicts[key] = bool(exceeds)
+        while len(verdicts) > MAX_ADMISSION_VERDICTS:
+            verdicts.pop(next(iter(verdicts)))
+
+
 def decoded_global_checkpoint_component(repository, component, *, run_id, branch_id, decode,
-                                       _component_text=None, _decoded_saved_json=False):
+                                       _component_text=None, _decoded_saved_json=False,
+                                       _exact_input=None):
     """Strict v13 decode data bound to the complete actual component.
 
     Tour-only Saves need not decode an unchanged 1,000-player checkpoint again.
@@ -429,6 +456,14 @@ def decoded_global_checkpoint_component(repository, component, *, run_id, branch
     ``component`` (canonical_json(component)); it replaces re-encoding it.
     ``_decoded_saved_json`` is internal to the authenticated Saved JSON reader;
     it permits only a conservative cache-admission lower bound, never a proof.
+    ``_exact_input`` may only be the complete physical validation signature of
+    the Saved HEAD row this ``component`` was decoded from (bound by the caller
+    to that payload object's identity). It keys a remembered admission VERDICT
+    (exceeds / fits the cache byte limit) observed by an earlier exact encoding
+    or lower-bound proof of the same bytes. The verdict only selects between
+    the strict uncached decode and the ordinary exact cache path; both return
+    the same strictly checked value, and a cache hit still hashes the actual
+    complete envelope. No model, text, proof or size beyond that bit is kept.
     """
     def checked(source):
         value = decode(source.payload['calendar_player_sporting_checkpoint'])
@@ -438,15 +473,30 @@ def decoded_global_checkpoint_component(repository, component, *, run_id, branch
         payload={'calendar_player_sporting_checkpoint': component})
     serialized = (('{"calendar_player_sporting_checkpoint":' + _component_text + '}')
         if type(_component_text) is str else None)
-    if (repository is not None and _decoded_saved_json and serialized is None
+    opted_in = repository is not None and _decoded_saved_json
+    verdict_key = ((run_id, branch_id, MAX_GLOBAL_TOUR_BYTES, _exact_input)
+        if opted_in and type(_exact_input) is tuple else None)
+    # A proven span already gives the exact size without encoding; only then
+    # is no remembered verdict consulted (it is still recorded below).
+    exceeds = (_admission_verdict(repository, verdict_key)
+        if verdict_key is not None and serialized is None else None)
+    if (exceeds is None and opted_in and serialized is None
             and _decoded_checkpoint_exceeds_budget(component, MAX_GLOBAL_TOUR_BYTES)):
+        exceeds = True
+        if verdict_key is not None:
+            _remember_admission_verdict(repository, verdict_key, True)
+    if exceeds:
         # No possible retained entry can fit. Match the ordinary oversize
         # branch of _decoded_value: strict decode/check; no lookup or retention.
         value = checked(source)
     else:
+        observed = [] if verdict_key is not None and exceeds is None else None
         value = _decoded_value(repository, source, checked,
             cache_name='_global_tour_projection_cache', byte_limit=MAX_GLOBAL_TOUR_BYTES,
-            entry_limit=4, _serialized=serialized)
+            entry_limit=4, _serialized=serialized, _observed_size=observed)
+        if observed:
+            # The exact canonical envelope size of THIS read's actual component.
+            _remember_admission_verdict(repository, verdict_key, observed[0] > MAX_GLOBAL_TOUR_BYTES)
     # checked() bound the strict decode to this entire component. Every hit
     # rehashes that full envelope and returns a defensive private copy.
     from beta_engine.domain.tournaments.calendar_global_slots import _prime_private_fingerprint
@@ -524,15 +574,20 @@ def remember_live_calendar_component(repository, *, run_id, branch_id, kind, raw
             cache.pop(next(iter(cache)))
 
 
-def _decoded_value(repository, source, decode, *, cache_name, byte_limit, entry_limit, _serialized=None):
+def _decoded_value(repository, source, decode, *, cache_name, byte_limit, entry_limit, _serialized=None,
+                   _observed_size=None):
     if repository is None:
         return decode(source)
     if _serialized is not None and _serialized.isascii() and len(_serialized) > byte_limit:
         # Exactly canonical_json(source.payload) (ASCII: one byte per character),
         # too large for the cache either way: no key is needed.
+        if _observed_size is not None:
+            _observed_size.append(len(_serialized))
         return decode(source)
     serialized = (_serialized if _serialized is not None else canonical_json(source.payload)).encode("utf-8")
     size = len(serialized)
+    if _observed_size is not None:
+        _observed_size.append(size)
     if size > byte_limit:
         return decode(source)
     key = (source.run_id, source.branch_id, hashlib.sha256(serialized).digest())

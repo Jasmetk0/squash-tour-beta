@@ -1,4 +1,4 @@
-<!-- {"anchor":"adelaide-2002","coverage":"| 2002 | Adelaide 2002 | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"adelaide-2002","coverage":"| 2002 | [Adelaide](#adelaide-2002) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## Adelaide 2002
 **Stav: ROZPRACOVÁNO**
 

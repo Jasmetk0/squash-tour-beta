@@ -65,7 +65,7 @@
 | `montpellier` | Lyon | Lyon | International Series | 2007-10-22 – 2007-10-28 | @@STATUS:montpellier@@ |
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | International Series | 2007-10-22 – 2007-10-28 | @@STATUS:st_petersburg@@ |
 | `paris_masters` | [BNP Paribas Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-masters-2007) | Paris | Masters Series | 2007-10-28 – 2007-11-04 | @@STATUS:paris_masters@@ |
-| `atp_finals` | ATP Finals | — | ATP Finals | 2007-11-12 – 2007-11-18 | @@STATUS:atp_finals@@ |
+| `atp_finals` | [Tennis Masters Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#tennis-masters-cup-2007) | Shanghai | ATP Finals | 2007-11-11 – 2007-11-18 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
 | `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |

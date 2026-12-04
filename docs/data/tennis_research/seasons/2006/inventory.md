@@ -50,7 +50,7 @@
 | `washington` | Washington | Washington | International Series | 2006-07-31 – 2006-08-06 | @@STATUS:washington@@ |
 | `canadian_open` | Toronto | Toronto | Masters Series | 2006-08-07 – 2006-08-13 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati | Mason | Masters Series | 2006-08-14 – 2006-08-20 | @@STATUS:cincinnati@@ |
-| `winston_salem` | New Haven | New Haven | International Series | 2006-08-21 – 2006-08-27 | @@STATUS:winston_salem@@ |
+| `winston_salem` | New Haven | New Haven | International Series | 2006-08-20 – 2006-08-26 | @@STATUS:winston_salem@@ |
 | `beijing` | Beijing | Beijing | International Series | 2006-09-11 – 2006-09-17 | @@STATUS:beijing@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | International Series | 2006-09-11 – 2006-09-17 | @@STATUS:belgrade_clay_2021@@ |
 | `bangalore_2008` | Mumbai | Mumbai | International Series | 2006-09-25 – 2006-10-01 | @@STATUS:bangalore_2008@@ |

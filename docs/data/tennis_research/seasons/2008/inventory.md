@@ -48,7 +48,7 @@
 | `umag` | [ATP Studena Croatia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#atp-studena-croatia-open-2008) | Umag | International Series | 2008-07-14 – 2008-07-20 | @@STATUS:umag@@ |
 | `canadian_open` | [Rogers Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#rogers-masters-2008) | Toronto | Masters Series | 2008-07-21 – 2008-07-27 | @@STATUS:canadian_open@@ |
 | `cincinnati` | [Western & Southern Financial Group Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-financial-group-masters-2008) | Mason (Cincinnati) | Masters Series | 2008-07-28 – 2008-08-03 | @@STATUS:cincinnati@@ |
-| `los_cabos` | Los Angeles | Los Angeles | International Series | 2008-08-04 – 2008-08-10 | @@STATUS:los_cabos@@ |
+| `los_cabos` | [Countrywide Classic](REAL_TENNIS_TOURNAMENT_REGISTER.md#countrywide-classic-2008) | Los Angeles | International Series | 2008-08-04 – 2008-08-10 | @@STATUS:los_cabos@@ |
 | `washington` | Mubadala Citi DC Open [alias] | — | International Series | 2008-08-10 – 2008-08-17 | @@STATUS:washington@@ |
 | `winston_salem` | New Haven | New Haven | International Series | 2008-08-17 – 2008-08-24 | @@STATUS:winston_salem@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | International Series | 2008-09-08 – 2008-09-14 | @@STATUS:belgrade_clay_2021@@ |

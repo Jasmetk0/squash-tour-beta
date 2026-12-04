@@ -53,7 +53,7 @@
 | `winston_salem` | [Pilot Pen Tennis presented by Schick](REAL_TENNIS_TOURNAMENT_REGISTER.md#pilot-pen-tennis-presented-by-schick-2008) | New Haven | International Series | 2008-08-17 – 2008-08-24 | @@STATUS:winston_salem@@ |
 | `belgrade_clay_2021` | [BCR Open Romania](REAL_TENNIS_TOURNAMENT_REGISTER.md#bcr-open-romania-2008) | Bucharest | International Series | 2008-09-08 – 2008-09-14 | @@STATUS:belgrade_clay_2021@@ |
 | `bangkok_2013` | [Thailand Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#thailand-open-2008) | Bangkok (Muang Thong Thani) | International Series | 2008-09-22 – 2008-09-28 | @@STATUS:bangkok_2013@@ |
-| `beijing` | China Open [alias] | — | International Series | 2008-09-22 – 2008-09-28 | @@STATUS:beijing@@ |
+| `beijing` | [China Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#china-open-2008) | Beijing | International Series | 2008-09-22 – 2008-09-28 | @@STATUS:beijing@@ |
 | `metz` | Moselle Open [alias] | — | International Series | 2008-09-29 – 2008-10-05 | @@STATUS:metz@@ |
 | `tokyo` | Tokyo | Tokyo | International Series Gold | 2008-09-29 – 2008-10-05 | @@STATUS:tokyo@@ |
 | `moscow` | Kremlin Cup [alias] | — | International Series | 2008-10-06 – 2008-10-12 | @@STATUS:moscow@@ |

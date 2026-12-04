@@ -16,7 +16,7 @@
 | `rio` | Memphis | Memphis | Championship Series | 1993-02-08 – 1993-02-14 | @@STATUS:rio@@ |
 | `sofia` | Milan | Milan | Championship Series | 1993-02-08 – 1993-02-14 | @@STATUS:sofia@@ |
 | `philadelphia_1998` | Philadelphia | Philadelphia | Championship Series | 1993-02-15 – 1993-02-21 | @@STATUS:philadelphia_1998@@ |
-| `stuttgart_indoor_feb_1995` | Stuttgart | Stuttgart | Championship Series | 1993-02-15 – 1993-02-21 | @@STATUS:stuttgart_indoor_feb_1995@@ |
+| `stuttgart_indoor_feb_1995` | [Stuttgart Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-indoor-1993) | Stuttgart | Championship Series | 1993-02-15 – 1993-02-21 | @@STATUS:stuttgart_indoor_feb_1995@@ |
 | `acapulco` | Mexico City | Mexico City | World Series | 1993-02-22 – 1993-02-28 | @@STATUS:acapulco@@ |
 | `las_vegas_2008` | Scottsdale | Scottsdale | World Series | 1993-02-22 – 1993-02-28 | @@STATUS:las_vegas_2008@@ |
 | `rotterdam` | Rotterdam | Rotterdam | World Series | 1993-02-22 – 1993-02-28 | @@STATUS:rotterdam@@ |

@@ -65,7 +65,7 @@
 | `basel` | Basel | Basel | International Series | 2006-10-24 – 2006-10-29 | @@STATUS:basel@@ |
 | `montpellier` | Lyon | Lyon | International Series | 2006-10-23 – 2006-10-29 | @@STATUS:montpellier@@ |
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | International Series | 2006-10-23 – 2006-10-29 | @@STATUS:st_petersburg@@ |
-| `paris_masters` | Rolex Paris Masters [alias] | — | Masters Series | 2006-10-30 – 2006-11-05 | @@STATUS:paris_masters@@ |
+| `paris_masters` | Paris Masters | Paris | Masters Series | 2006-10-30 – 2006-11-05 | @@STATUS:paris_masters@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2006-11-13 – 2006-11-19 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |

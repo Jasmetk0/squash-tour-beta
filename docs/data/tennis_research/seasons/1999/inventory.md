@@ -65,7 +65,7 @@
 | `singapore_1999` | Singapore | Singapore | Championship Series | 1999-10-11 – 1999-10-17 | @@STATUS:singapore_1999@@ |
 | `vienna` | Vienna | Vienna | Championship Series | 1999-10-11 – 1999-10-17 | @@STATUS:vienna@@ |
 | `montpellier` | Lyon | Lyon | World Series | 1999-10-18 – 1999-10-24 | @@STATUS:montpellier@@ |
-| `stuttgart_indoor_masters` | Stuttgart | Stuttgart | Championship Series Single Week | 1999-10-25 – 1999-10-31 | @@STATUS:stuttgart_indoor_masters@@ |
+| `stuttgart_indoor_masters` | Stuttgart Indoor | Stuttgart | Championship Series Single Week | 1999-10-25 – 1999-10-31 | @@STATUS:stuttgart_indoor_masters@@ |
 | `paris_masters` | Paris | Paris | Championship Series Single Week | 1999-11-01 – 1999-11-07 | @@STATUS:paris_masters@@ |
 | `moscow` | Moscow | Moscow | World Series | 1999-11-08 – 1999-11-14 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm | Stockholm | World Series | 1999-11-08 – 1999-11-14 | @@STATUS:stockholm@@ |

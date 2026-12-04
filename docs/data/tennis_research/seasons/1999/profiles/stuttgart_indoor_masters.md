@@ -1,5 +1,5 @@
-<!-- tennis-profile {"anchor":"stuttgart-1999","coverage":"| 1999 | [Stuttgart](#stuttgart-1999) | ✓ | ? | ? | ? | ✓* | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
-## Stuttgart 1999
+<!-- tennis-profile {"anchor":"stuttgart-indoor-1999","coverage":"| 1999 | [Stuttgart Indoor](#stuttgart-indoor-1999) | ✓ | ? | ? | ? | ✓* | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+## Stuttgart Indoor 1999
 
 **Stav: ROZPRACOVÁNO**
 

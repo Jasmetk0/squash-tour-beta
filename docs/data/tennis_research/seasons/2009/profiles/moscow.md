@@ -4,7 +4,7 @@
 **Stav: ROZPRACOVÁNO**
 
 ### I — Identita
-Kremlin Cup (Кубок Кремля; pořadatelský archiv uvádí Kremlin Cup by Bank of Moscow), ATP World Tour 250, ATP ID 438, stabilní ID moscow. Olympijský sportovní komplex (Olimpiyskiy), Moskva, Rusko; halový tvrdý povrch RuKort přímo v losech. Europe/Moscow, během turnaje MSD UTC+4; nepoužívat dnešní trvalý UTC+3. 20. jubilejní edice dle pořadatele i loga ATP, ředitel Igor Tikhonko sekundárně DE, ATP supervisor Carlos Sanches v obou losech. Mužská dvouhra; souběžná WTA odděleně.
+Kremlin Cup (Кубок Кремля; pořadatelský archiv uvádí Kremlin Cup by Bank of Moscow), ATP World Tour 250, ATP ID 438, stabilní ID moscow. Olympijský sportovní komplex (Olimpiyskiy), Moskva, Rusko; halový tvrdý povrch RuKort přímo v losech. Europe/Moscow, 17–24.10. MSD UTC+4; v neděli 25.10.2009 ve 03:00 místního letního času přechod na MSK UTC+3, tedy finále již v zimním čase (MOS09-11). 20. jubilejní edice dle pořadatele i loga ATP, ředitel Igor Tikhonko sekundárně DE, ATP supervisor Carlos Sanches v obou losech. Mužská dvouhra; souběžná WTA odděleně.
 Reforma 2009: Main 2008 nese logo International Series, záhlaví 04–12.10., USD 1049000, vítěz 250 bodů/USD 171000. Main 2009 ATP World Tour 250, 19–25.10., USD 1000000, vítěz 250 bodů/USD 170000. Oba ročníky 32 hráčů, 8 nominálních seedů, bez BYE. Bodové stupnice nejsou přímo srovnatelné, i když vítězné číslo zůstalo stejné. Retrospektiva pořadatele potvrzuje změnu formátu a kalendářů obou tour; její tvrzení o posunu na dřívější datum je v rozporu s doloženými daty 2008/2009, nepoužít pro konkrétní směr posunu. (MOS09-1/2/3/4/5)
 
 ### T/H — Termíny a program
@@ -48,5 +48,6 @@ DE shodná tabulka včetně sekundárně uvedeného Q1 a tvrzení o přičítán
 - MOS09-8: [Sport-Express 18.10.2009 — Q2 a plán Q3](https://www.sport-express.net/tennis/news/316941/), dobový report; [Allsportinfo 19.10.2009 — Q3](https://www.allsportinfo.ru/archive.php?b=8&id=33033&l=40&s_d=28&s_m=10&s_s=0&s_y=2009), indexovaný archiv.
 - MOS09-9: [Allsportinfo 17.10.2009 — oficiální losování](https://www.allsportinfo.ru/archive.php?b=10&id=32954&l=40&s_d=23&s_m=10&s_s=0&s_y=2009), indexovaný dobový report; některá čísla v závorkách nelze převzít jako seedy.
 - MOS09-10: [Championat RU — datované Main výsledky](https://www.championat.com/tennis/_kremlincup/tournament/309/calendar/), sekundární skutečná data; nepoužít jako původní nominální rozpis.
+- MOS09-11: [Time and Date — změny času v Moskvě 2009](https://www.timeanddate.com/time/change/russia/moscow?year=2009), ověření přechodu na zimní čas v den finále.
 Celé PDF bajty/SHA-256 nezískány. Žádné extrapolace pozdějších pravidel.
 

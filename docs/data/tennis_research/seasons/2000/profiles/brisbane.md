@@ -1,4 +1,4 @@
-<!-- {"anchor":"adelaide-2000","coverage":"| 2000 | Adelaide 2000 | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"adelaide-2000","coverage":"| 2000 | [Adelaide](#adelaide-2000) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## Adelaide 2000
 
 **Stav: ROZPRACOVÁNO**

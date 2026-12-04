@@ -51,7 +51,7 @@
 | `canadian_open` | Montreal | Montreal | Masters Series | 2001-07-30 – 2001-08-05 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati | Cincinnati | Masters Series | 2001-08-06 – 2001-08-12 | @@STATUS:cincinnati@@ |
 | `atlanta` | Indianapolis | Indianapolis | International Series Gold | 2001-08-13 – 2001-08-19 | @@STATUS:atlanta@@ |
-| `washington` | Washington | Washington | International Series | 2001-08-13 – 2001-08-19 | @@STATUS:washington@@ |
+| `washington` | Washington | Washington | International Series Gold | 2001-08-13 – 2001-08-19 | @@STATUS:washington@@ |
 | `winston_salem` | Long Island | Long Island | International Series | 2001-08-20 – 2001-08-26 | @@STATUS:winston_salem@@ |
 | `bangkok_2013` | Tashkent | Tashkent | International Series | 2001-09-10 – 2001-09-16 | @@STATUS:bangkok_2013@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | International Series | 2001-09-10 – 2001-09-16 | @@STATUS:belgrade_clay_2021@@ |

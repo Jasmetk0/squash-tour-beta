@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"st-polten-1999","coverage":"| 1999 | [St. Pölten](#st-polten-1999) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"st-pölten-1999","coverage":"| 1999 | [St. Pölten](#st-pölten-1999) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## St. Pölten 1999
 
 **Stav: ROZPRACOVÁNO**

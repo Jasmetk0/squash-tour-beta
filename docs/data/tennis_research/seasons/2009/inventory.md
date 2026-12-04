@@ -63,7 +63,7 @@
 | `vienna` | [Bank Austria TennisTrophy](REAL_TENNIS_TOURNAMENT_REGISTER.md#bank-austria-tennistrophy-2009) | Vienna | ATP 250 | 2009-10-26 – 2009-11-01 | @@STATUS:vienna@@ |
 | `basel` | [Davidoff Swiss Indoors Basel](REAL_TENNIS_TOURNAMENT_REGISTER.md#davidoff-swiss-indoors-basel-2009) | Basel | ATP 500 | 2009-11-02 – 2009-11-08 | @@STATUS:basel@@ |
 | `brussels` | [Valencia Open 500](REAL_TENNIS_TOURNAMENT_REGISTER.md#valencia-open-500-2009) | Valencia | ATP 500 | 2009-11-02 – 2009-11-08 | @@STATUS:brussels@@ |
-| `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2009-11-08 – 2009-11-15 | @@STATUS:paris_masters@@ |
+| `paris_masters` | [BNP Paribas Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-masters-2009) | Paris | Masters 1000 | 2009-11-08 – 2009-11-15 | @@STATUS:paris_masters@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2009-11-22 – 2009-11-29 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |

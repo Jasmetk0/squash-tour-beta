@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"bastad-1999","coverage":"| 1999 | [Båstad](#bastad-1999) | ✓ | ? | ? | ? | ✓* | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"båstad-1999","coverage":"| 1999 | [Båstad](#båstad-1999) | ✓ | ? | ? | ? | ✓* | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## Båstad 1999
 
 **Stav: ROZPRACOVÁNO**

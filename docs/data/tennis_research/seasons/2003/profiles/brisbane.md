@@ -1,4 +1,4 @@
-<!-- {"anchor":"adelaide-2003","coverage":"| 2003 | Adelaide | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"adelaide-2003","coverage":"| 2003 | [Adelaide](#adelaide-2003) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## Adelaide 2003
 
 **Stav: ROZPRACOVÁNO**

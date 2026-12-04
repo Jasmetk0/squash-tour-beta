@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"vina-del-mar-2006","coverage":"| 2006 | [Viña del Mar](#vina-del-mar-2006) | ✓ | ✓* | ✓* | ✓* | ✓ | ✓ | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |","summary":null} -->
+<!-- tennis-profile {"anchor":"viña-del-mar-2006","coverage":"| 2006 | [Viña del Mar](#viña-del-mar-2006) | ✓ | ✓* | ✓* | ✓* | ✓ | ✓ | ✓ | ✓* | ✓* | HOTOVO (nominální rozsah) |","summary":null} -->
 ## Viña del Mar 2006
 **Stav: HOTOVO (nominální rozsah)**
 

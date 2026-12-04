@@ -64,7 +64,7 @@
 | `montpellier` | [Grand Prix de Tennis de Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#grand-prix-de-tennis-de-lyon-2008) | Lyon | International Series | 2008-10-20 – 2008-10-26 | @@STATUS:montpellier@@ |
 | `st_petersburg` | [St. Petersburg Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#st-petersburg-open-2008) | St. Petersburg | International Series | 2008-10-20 – 2008-10-26 | @@STATUS:st_petersburg@@ |
 | `paris_masters` | [BNP Paribas Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-masters-2008) | Paris | Masters Series | 2008-10-26 – 2008-11-02 | @@STATUS:paris_masters@@ |
-| `atp_finals` | ATP Finals | — | ATP Finals | 2008-11-09 – 2008-11-16 | @@STATUS:atp_finals@@ |
+| `atp_finals` | [Tennis Masters Cup Shanghai](REAL_TENNIS_TOURNAMENT_REGISTER.md#tennis-masters-cup-shanghai-2008) | Shanghai | ATP Finals | 2008-11-09 – 2008-11-16 | @@STATUS:atp_finals@@ |
 | `bangalore_2008` | Bangalore Open (moved from Mumbai, cancelled 2008) [alias] | — | International Series | — | NEKONÁNO |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |

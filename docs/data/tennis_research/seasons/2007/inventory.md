@@ -48,7 +48,7 @@
 | `umag` | Umag | Umag | International Series | 2007-07-23 – 2007-07-29 | @@STATUS:umag@@ |
 | `washington` | Washington | Washington | International Series | 2007-07-29 – 2007-08-05 | @@STATUS:washington@@ |
 | `warsaw_2008` | Sopot | Sopot | International Series | 2007-07-30 – 2007-08-05 | @@STATUS:warsaw_2008@@ |
-| `canadian_open` | National Bank Open [alias] | — | Masters Series | 2007-08-05 – 2007-08-12 | @@STATUS:canadian_open@@ |
+| `canadian_open` | [Coupe Rogers présentée par Banque Nationale](REAL_TENNIS_TOURNAMENT_REGISTER.md#coupe-rogers-présentée-par-banque-nationale-2007) | Montréal | Masters Series | 2007-08-05 – 2007-08-12 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati Open [alias] | — | Masters Series | 2007-08-13 – 2007-08-19 | @@STATUS:cincinnati@@ |
 | `winston_salem` | New Haven | New Haven | International Series | 2007-08-19 – 2007-08-26 | @@STATUS:winston_salem@@ |
 | `beijing` | Beijing | Beijing | International Series | 2007-09-10 – 2007-09-16 | @@STATUS:beijing@@ |

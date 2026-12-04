@@ -59,8 +59,8 @@
 | `moscow` | [Kremlin Cup by Bank of Moscow](REAL_TENNIS_TOURNAMENT_REGISTER.md#kremlin-cup-by-bank-of-moscow-2008) | Moscow | International Series | 2008-10-06 – 2008-10-12 | @@STATUS:moscow@@ |
 | `stockholm` | [If Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#if-stockholm-open-2008) | Stockholm | International Series | 2008-10-06 – 2008-10-12 | @@STATUS:stockholm@@ |
 | `vienna` | [Bank Austria-Tennis Trophy](REAL_TENNIS_TOURNAMENT_REGISTER.md#bank-austria-tennis-trophy-2008) | Vienna | International Series Gold | 2008-10-06 – 2008-10-12 | @@STATUS:vienna@@ |
-| `madrid` | [Mutua Madrileña Masters Madrid](REAL_TENNIS_TOURNAMENT_REGISTER.md#mutua-madrilena-masters-madrid-2008) | Madrid | Masters Series | 2008-10-12 – 2008-10-19 | @@STATUS:madrid@@ |
-| `basel` | Swiss Indoors Basel [alias] | — | International Series | 2008-10-20 – 2008-10-26 | @@STATUS:basel@@ |
+| `madrid` | [Mutua Madrileña Masters Madrid](REAL_TENNIS_TOURNAMENT_REGISTER.md#mutua-madrileña-masters-madrid-2008) | Madrid | Masters Series | 2008-10-12 – 2008-10-19 | @@STATUS:madrid@@ |
+| `basel` | [Davidoff Swiss Indoors Basel](REAL_TENNIS_TOURNAMENT_REGISTER.md#davidoff-swiss-indoors-basel-2008) | Basel | International Series | 2008-10-20 – 2008-10-26 | @@STATUS:basel@@ |
 | `montpellier` | Lyon | Lyon | International Series | 2008-10-20 – 2008-10-26 | @@STATUS:montpellier@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | International Series | 2008-10-20 – 2008-10-26 | @@STATUS:st_petersburg@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters Series | 2008-10-26 – 2008-11-02 | @@STATUS:paris_masters@@ |

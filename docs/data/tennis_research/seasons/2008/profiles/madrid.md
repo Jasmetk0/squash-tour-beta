@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"mutua-madrilena-masters-madrid-2008","coverage":"| 2008 | [Mutua Madrileña Masters Madrid](#mutua-madrilena-masters-madrid-2008) | ✓ | ✓* | ? | ✓* | ✓ | ✓ | ✓ | ✓ | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"mutua-madrileña-masters-madrid-2008","coverage":"| 2008 | [Mutua Madrileña Masters Madrid](#mutua-madrileña-masters-madrid-2008) | ✓ | ✓* | ? | ✓* | ✓ | ✓ | ✓ | ✓ | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## Mutua Madrileña Masters Madrid 2008
 **Stav: ROZPRACOVÁNO**
 

@@ -42,7 +42,7 @@
 | `bologna_1998` | Bologna | Bologna | World Series | 1995-05-22 – 1995-05-28 | @@STATUS:bologna_1998@@ |
 | `porto_1996` | [Maia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#maia-open-1995) | Maia (ATP: Porto) | World Series | 1995-06-12 – 1995-06-18 | @@STATUS:porto_1996@@ |
 | `queens_club` | London | London | World Series | 1995-06-12 – 1995-06-18 | @@STATUS:queens_club@@ |
-| `s_hertogenbosch` | 's-Hertogenbosch | 's-Hertogenbosch | World Series | 1995-06-12 – 1995-06-18 | @@STATUS:s_hertogenbosch@@ |
+| `s_hertogenbosch` | [Ordina Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ordina-open-1995) | Rosmalen (ATP: 's-Hertogenbosch) | World Series | 1995-06-12 – 1995-06-18 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | Nottingham | Nottingham | World Series | 1995-06-19 – 1995-06-25 | @@STATUS:eastbourne@@ |
 | `halle` | Halle | Halle | World Series | 1995-06-19 – 1995-06-25 | @@STATUS:halle@@ |
 | `poertschach_2008` | St. Pölten | St. Pölten | World Series | 1995-06-19 – 1995-06-25 | @@STATUS:poertschach_2008@@ |

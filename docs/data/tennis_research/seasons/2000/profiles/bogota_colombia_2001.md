@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"bogota-2000","coverage":"| 2000 | [Bogotá](#bogota-2000) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"bogotá-2000","coverage":"| 2000 | [Bogotá](#bogotá-2000) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## Bogotá 2000
 
 **Stav: ROZPRACOVÁNO**

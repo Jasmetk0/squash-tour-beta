@@ -45,7 +45,7 @@
 | `gstaad` | [Allianz Suisse Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#allianz-suisse-open-gstaad-2009) | Gstaad | ATP 250 | 2009-07-26 – 2009-08-02 | @@STATUS:gstaad@@ |
 | `los_cabos` | [LA Tennis Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#la-tennis-open-2009) | Los Angeles | ATP 250 | 2009-07-27 – 2009-08-02 | @@STATUS:los_cabos@@ |
 | `umag` | [ATP Studena Croatia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#atp-studena-croatia-open-2009) | Umag | ATP 250 | 2009-07-27 – 2009-08-02 | @@STATUS:umag@@ |
-| `washington` | Mubadala Citi DC Open [alias] | — | ATP 500 | 2009-08-02 – 2009-08-09 | @@STATUS:washington@@ |
+| `washington` | [Legg Mason Tennis Classic](REAL_TENNIS_TOURNAMENT_REGISTER.md#legg-mason-tennis-classic-2009) | Washington, D.C. | ATP 500 | 2009-08-02 – 2009-08-09 | @@STATUS:washington@@ |
 | `canadian_open` | National Bank Open [alias] | — | Masters 1000 | 2009-08-10 – 2009-08-16 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati Open [alias] | — | Masters 1000 | 2009-08-16 – 2009-08-23 | @@STATUS:cincinnati@@ |
 | `winston_salem` | New Haven | New Haven | ATP 250 | 2009-08-23 – 2009-08-30 | @@STATUS:winston_salem@@ |

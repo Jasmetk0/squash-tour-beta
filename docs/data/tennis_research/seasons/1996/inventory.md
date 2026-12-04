@@ -40,7 +40,7 @@
 | `hamburg` | Hamburg | Hamburg | Championship Series Single Week | 1996-05-06 – 1996-05-12 | @@STATUS:hamburg@@ |
 | `houston` | Pinehurst | Pinehurst | World Series | 1996-05-06 – 1996-05-12 | @@STATUS:houston@@ |
 | `delray_beach` | Coral Springs | Coral Springs | World Series | 1996-05-13 – 1996-05-19 | @@STATUS:delray_beach@@ |
-| `rome` | Rome | Rome | Championship Series Single Week | 1996-05-13 – 1996-05-19 | @@STATUS:rome@@ |
+| `rome` | Rome | Rome | Mercedes Super 9 | 1996-05-13 – 1996-05-19 | @@STATUS:rome@@ |
 | `poertschach_2008` | St. Pölten | St. Pölten | World Series | 1996-05-20 – 1996-05-26 | @@STATUS:poertschach_2008@@ |
 | `porto_1996` | Porto | Porto | World Series | 1996-06-10 – 1996-06-16 | @@STATUS:porto_1996@@ |
 | `queens_club` | London | London | World Series | 1996-06-10 – 1996-06-16 | @@STATUS:queens_club@@ |

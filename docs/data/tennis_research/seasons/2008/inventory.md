@@ -62,7 +62,7 @@
 | `madrid` | [Mutua Madrileña Masters Madrid](REAL_TENNIS_TOURNAMENT_REGISTER.md#mutua-madrileña-masters-madrid-2008) | Madrid | Masters Series | 2008-10-12 – 2008-10-19 | @@STATUS:madrid@@ |
 | `basel` | [Davidoff Swiss Indoors Basel](REAL_TENNIS_TOURNAMENT_REGISTER.md#davidoff-swiss-indoors-basel-2008) | Basel | International Series | 2008-10-20 – 2008-10-26 | @@STATUS:basel@@ |
 | `montpellier` | [Grand Prix de Tennis de Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#grand-prix-de-tennis-de-lyon-2008) | Lyon | International Series | 2008-10-20 – 2008-10-26 | @@STATUS:montpellier@@ |
-| `st_petersburg` | St. Petersburg Open [alias] | — | International Series | 2008-10-20 – 2008-10-26 | @@STATUS:st_petersburg@@ |
+| `st_petersburg` | [St. Petersburg Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#st-petersburg-open-2008) | St. Petersburg | International Series | 2008-10-20 – 2008-10-26 | @@STATUS:st_petersburg@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters Series | 2008-10-26 – 2008-11-02 | @@STATUS:paris_masters@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2008-11-09 – 2008-11-16 | @@STATUS:atp_finals@@ |
 | `bangalore_2008` | Bangalore Open (moved from Mumbai, cancelled 2008) [alias] | — | International Series | — | NEKONÁNO |

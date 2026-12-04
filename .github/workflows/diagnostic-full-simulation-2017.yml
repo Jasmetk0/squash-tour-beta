@@ -19,17 +19,21 @@ env:
   HARNESS_SHA: 9e4d91f4fbce68d83de5a88a484900631438ee15
   FIXTURE_ARTIFACT: '15848348524'
   FIXTURE_SHA256: 41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36
-  BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
-  BETA_ENGINE_MATCH_WORKERS: '0'
-  PYTHONHASHSEED: '0'
   PYTHONPATH: src:.
   PYTHONUNBUFFERED: '1'
 
 jobs:
   w16-whole-run:
     name: W16 whole run ${{ matrix.order }} (${{ matrix.transport }})
+    # Long runs only when the pushed commit asks for them.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[w16]')
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    env:
+      # The #2006 W16 harness environment (Saved v2 new Runs, inline matches).
+      BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONHASHSEED: '0'
     strategy:
       fail-fast: false
       matrix:
@@ -121,6 +125,7 @@ jobs:
 
   acceptance:
     name: Candidate ${{ matrix.suite }} (plus base timing)
+    # Default production storage, exactly as the acceptance workflows run.
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:

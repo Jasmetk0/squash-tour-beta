@@ -61,7 +61,7 @@
 | `moscow` | Moscow | Moscow | International Series | 2005-10-10 – 2005-10-16 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm | Stockholm | International Series | 2005-10-10 – 2005-10-16 | @@STATUS:stockholm@@ |
 | `vienna` | Vienna | Vienna | International Series Gold | 2005-10-10 – 2005-10-16 | @@STATUS:vienna@@ |
-| `madrid` | Mutua Madrid Open [alias] | — | Masters Series | 2005-10-17 – 2005-10-23 | @@STATUS:madrid@@ |
+| `madrid` | Madrid | Madrid | Masters Series | 2005-10-17 – 2005-10-23 | @@STATUS:madrid@@ |
 | `basel` | Basel | Basel | International Series | 2005-10-24 – 2005-10-30 | @@STATUS:basel@@ |
 | `montpellier` | Lyon | Lyon | International Series | 2005-10-24 – 2005-10-30 | @@STATUS:montpellier@@ |
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | International Series | 2005-10-24 – 2005-10-30 | @@STATUS:st_petersburg@@ |

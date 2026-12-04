@@ -7,7 +7,7 @@
 - Franklin Templeton Tennis Classic, Scottsdale, Arizona, USA, Fairmont Scottsdale Princess, venkovní tvrdý povrch, ATP International Series, historický kód ATP 433. Stabilní ID `las_vegas_2008` není místem ani rokem této edice. IANA `America/Phoenix`, MST UTC−07:00. 16. ročník dle EN/DE přehledů; supervisor Gayle David Bradshaw dle originálních losů, ředitel Gus Sampras dle DE přehledu. Dobový červencový SBJ potvrzuje oddělené mužské a ženské akce v roce 2003; společný termín byl oznámen až pro 2004. SCO03-1/2/3/4/5/6.
 
 ### T — Termíny
-- Nominální Main 2003-03-03–2003-03-09 přímo v záhlaví ATP losů, shoda s ATP archivem a dobovým tiskem (SCO03-1/2/3/7/8). Skutečné nedělní finále 9.3. potvrzeno Reuters/Rediff a UOL.
+- Nominální Main 2003-03-03–2003-03-09 přímo v záhlaví ATP losů, shoda s ATP archivem a dobovým tiskem (SCO03-1/2/3/7/8). Přetisk předturnajového oznámení z 22.2. (SCO03-6) výslovně potvrzuje plánované termíny a dějiště, nikoli pouze skutečný průběh. Skutečné nedělní finále 9.3. potvrzeno Reuters/Rediff a UOL.
 - Q skutečné výsledkové okno 2003-03-01–2003-03-03 dle SCO03-9. Záhlaví Q uvádí 3.–9.3., tedy Main týden, nikoli datum kvalifikačních kol. Samostatný nominální plán Q NEOVĚŘEN; překryv Q3/Main v realizaci není důkazem původního plánu.
 
 ### H — Harmonogram
@@ -21,25 +21,25 @@
 | QF | 2003-03-07 |
 | SF | 2003-03-08 |
 | F | 2003-03-09 |
-- SCO03-9/10; sobotní SF a nedělní F nezávisle potvrzují dobové AP, Reuters a UOL (SCO03-7/8/11). Datum syndikace AP v záhlaví je v rozporu s dnem v textu, přednost má explicitní sobota/neděle ve shodě s výsledky. Úplný původní plán všech kol a přestávek nebyl získán; hranice Main doloženy originálem.
+- SCO03-9/10; páteční QF potvrzuje dobová AP (SCO03-15); sobotní SF a nedělní F nezávisle potvrzují dobové AP, Reuters a UOL (SCO03-7/8/11). Datum syndikace AP v záhlaví je v rozporu s dnem v textu, přednost má explicitní sobota/neděle ve shodě s výsledky. Úplný původní plán všech kol a přestávek nebyl získán; hranice Main doloženy originálem.
 
 ### E — Vstup
-- Skutečný Main: 3 WC (Hewitt, Philippoussis, Enqvist), 4 řádní Q (Tursunov, Giovanni Lapentti, Levy, Gooding), 1 LL (Draper za Nieminena), 24 dalších neoznačených míst. Hewitt byl současně nasazený č. 1 a WC; dvě australské WC potvrzuje dobový Reuters/AP. Last DA Mamiit (107) podle originálu, nikoli Okun (113) uváděný DE přehledem. SCO03-1/4/7/8.
+- Skutečný Main: 3 WC (Hewitt, Philippoussis, Enqvist), 4 řádní Q (Tursunov, Giovanni Lapentti, Levy, Gooding), 1 LL (Draper za Nieminena), 24 dalších neoznačených míst. Hewitt byl současně nasazený č. 1 a WC; dvě australské WC potvrzuje dobový Reuters/AP a předturnajový přetisk SCO03-6, který zároveň výslovně oznamuje 32 singlových míst a 16 deblových párů. Last DA Mamiit (107) podle originálu, nikoli Okun (113) uváděný DE přehledem. SCO03-1/4/7/8.
 - Skutečný Q: 3 WC (Van Mele, Letcher, Oudsema), 29 ostatních neoznačených míst; kolonky alternate/replaces prázdné, last DA Homedes (1049 D dle originálu, význam D nezávisle neověřen). Weiss skrečoval po zahájení Q1, nikoli před vstupem. SCO03-2/9. Neodvozovat čtyři Q WC z jiné edice stejné kategorie.
 - Nominální DA/WC/Q/SE/PR rezervy a relevantní uzávěrky a losování Main/Q NEOVĚŘENY. Skutečné značky nenahrazují nominální vstupní kvóty.
 
 ### D — Struktura
 - Main 32 pozic, 8 nasazených, bez BYE, pět kol s 16/8/4/2/1 uzly. Všech 31 zápasů má výsledek zahájeného zápasu v ATP originálu.
-- Q 32 účastníků, 8 nasazených, bez BYE, čtyři sekce po osmi, tři kola 16/8/4 uzlů; 28 zahájených zápasů a 4 řádní postupující. Nasazení 1–4 vede sekce, 5–8 na opačném konci. Draperův další vstup je LL, nikoli pátý řádný kvalifikant. Skreč Weiss v Q1 po zahájení. Oba originály vizuálně ověřeny SCO03-1/2; automatický textový přepis Q chybně přidává další kolo a vynechává značku WC Van Mele, rozhodující je obraz originálu. Nezávislé výsledky SCO03-9/10 potvrzují tři kola a čtyři postupující. Čtyřhra 16 párů jako doplňkový kontext SCO03-4.
+- Q 32 účastníků, 8 nasazených, bez BYE, čtyři sekce po osmi, tři kola 16/8/4 uzlů; 28 zahájených zápasů a 4 řádní postupující. Nasazení 1–4 vede sekce, 5–8 na opačném konci. Draperův další vstup je LL, nikoli pátý řádný kvalifikant. Skreč Weiss v Q1 po zahájení (hamstring dle originálu). Oba originály vizuálně ověřeny SCO03-1/2; automatický textový přepis Q chybně přidává další kolo a vynechává značku WC Van Mele, rozhodující je obraz originálu. Nezávislé výsledky SCO03-9/10 potvrzují tři kola a čtyři postupující. Čtyřhra 16 párů jako doplňkový kontext SCO03-4.
 
 ### R — Dobová pravidla
 - Dvouhra Main i Q na dva vítězné sety, tiebreaky i v rozhodujícím setu doloženy originálními výsledky. Konkrétní rozmístění nasazených a případ LL jsou doložené realizace této edice, nikoli obecný předpis. Pravidla 2003 pro vstup, los, umístění nasazených, náhradníky/LL a bodové výjimky dosud NEOVĚŘENA. Moderní pravidla nepoužita.
 
 ### B — Body
-- Dobový Folha bodovaný pavouk SCO03-12 uvádí dosažené fáze R32/R16/QF/SF/finalista/vítěz 1/3/8/15/24/35 bodů. Hodnoty odpovídají Champions Race, avšak zdroj soustavu výslovně nepojmenovává. Entry Ranking, všechny Q fáze obou soustav, bonusy a potvrzení systému z pravidel 2003 NEOVĚŘENY. Nepřepočítávat mechanicky násobkem pěti.
+- Dobový Folha bodovaný pavouk SCO03-12 uvádí dosažené fáze R32/R16/QF/SF/finalista/vítěz 1/3/8/15/24/35 bodů. Hodnoty odpovídají Champions Race, avšak zdroj soustavu výslovně nepojmenovává. Dobový DPA/Télam pro Viña del Mar 2003 (SCO03-16) výslovně rozlišuje 35 Race a 175 Entry bodů vítěze; jde o kontext interpretace, nikoli důkaz Entry bodů Scottsdale. Entry Ranking, všechny Q fáze obou soustav, bonusy a potvrzení systému z pravidel 2003 NEOVĚŘENY. Nepřepočítávat mechanicky násobkem pěti.
 
 ### P — Odměny
-- Oba originální ATP losy uvádějí $355 000, anglický a francouzský přehled potvrzují USD 355 000 prize money. Dobové UOL a Folha uvádějí USD 380 000, DE přehled uvádí USD 375 000 prize money a USD 400 000 financial commitment, dobový australský přetisk uvádí 400 000 USD a Tennis Explorer 350 000 USD. SCO03-1/2/4/7/10/13/14. Finanční definice a důvod rozdílů nejsou doloženy originální finanční tabulkou; přednost má ATP částka, ostatní zachovat jako rozpory, neoznačovat 380 000 automaticky za ověřený commitment.
+- Oba originální ATP losy uvádějí $355 000, anglický a francouzský přehled potvrzují USD 355 000 prize money. Dobové UOL a Folha i přetisk předturnajového oznámení SCO03-6 uvádějí USD 380 000, DE přehled uvádí USD 375 000 prize money a USD 400 000 financial commitment, dobový australský přetisk uvádí 400 000 USD a Tennis Explorer 350 000 USD. SCO03-1/2/4/7/10/13/14. Finanční definice a důvod rozdílů nejsou doloženy originální finanční tabulkou; přednost má ATP částka, ostatní zachovat jako rozpory, neoznačovat 380 000 automaticky za ověřený commitment.
 - Všechny individuální výplaty Main/Q v USD NEOVĚŘENY. Nepřebírat výplatu vítěze z předchozího ročníku nebo jiné edice stejné kategorie.
 
 ### Z — Zdroje
@@ -57,5 +57,7 @@
 - SCO03-12 [Folha, dobový bodovaný Main pavouk](https://www1.folha.uol.com.br/folha/especial/2003/tenis/international_series-torneio_de_scottsdale-chave.shtml).
 - SCO03-13 [Folha, dobový sezonní přehled](https://www1.folha.uol.com.br/folha/especial/2003/tenis/international_series.shtml).
 - SCO03-14 [Fanatics, dobový přetisk zprávy o SF](https://www.thefanatics.com/sports.news.view.php?id=35068930).
+- SCO03-15 [AP, páteční QF](https://www.myplainview.com/news/article/Hewitt-Makes-Franklin-Templeton-Semis-8742507.php), nezávislé potvrzení skutečného pátečního kola.
+- SCO03-16 [DPA/Télam, La Gaceta 2003-02-12](https://www.lagaceta.com.ar/nota/31590/deportes/squillari-arranco-paso-firme-abierto-vina-mar.html), kontext dobového rozlišení Race/Entry; [SteveG kalendář 2003](https://www.stevegtennis.com/tennis-calendar/atp/2003), alternativní údaj 400 000 USD.
 - Celé PDF bajty ani hash nezískány. ITF profil této konkrétní edice, původní úplný order of play, dobový rulebook a finanční tabulka nezískány.
 

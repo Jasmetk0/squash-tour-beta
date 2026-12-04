@@ -1,4 +1,4 @@
-<!-- {"anchor":"adelaide-1996","coverage":"| 1996 | Adelaide 1996 | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"adelaide-1996","coverage":"| 1996 | [Adelaide](#adelaide-1996) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## Adelaide 1996
 
 **Stav: ROZPRACOVÁNO**

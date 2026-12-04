@@ -43,7 +43,7 @@
 | `newport` | [Campbell's Hall of Fame Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#campbells-hall-of-fame-tennis-championships-2008) | Newport | International Series | 2008-07-07 – 2008-07-13 | @@STATUS:newport@@ |
 | `stuttgart` | [Mercedes Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedes-cup-2008) | Stuttgart | International Series Gold | 2008-07-07 – 2008-07-13 | @@STATUS:stuttgart@@ |
 | `atlanta` | [Indianapolis Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#indianapolis-tennis-championships-2008) | Indianapolis | International Series | 2008-07-14 – 2008-07-20 | @@STATUS:atlanta@@ |
-| `belgrade_2012` | Amersfoort | Amersfoort | International Series | 2008-07-14 – 2008-07-20 | @@STATUS:belgrade_2012@@ |
+| `belgrade_2012` | [Dutch Open Tennis](REAL_TENNIS_TOURNAMENT_REGISTER.md#dutch-open-tennis-2008) | Amersfoort | International Series | 2008-07-14 – 2008-07-20 | @@STATUS:belgrade_2012@@ |
 | `kitzbuhel` | Kitzbühel | Kitzbühel | International Series Gold | 2008-07-14 – 2008-07-20 | @@STATUS:kitzbuhel@@ |
 | `umag` | Croatia Open [alias] | — | International Series | 2008-07-14 – 2008-07-20 | @@STATUS:umag@@ |
 | `canadian_open` | National Bank Open [alias] | — | Masters Series | 2008-07-21 – 2008-07-27 | @@STATUS:canadian_open@@ |

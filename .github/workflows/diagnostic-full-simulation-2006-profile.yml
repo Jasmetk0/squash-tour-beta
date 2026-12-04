@@ -1,0 +1,54 @@
+name: Issue 2006 profiled W16 worker
+
+on:
+  push:
+    branches: [codex/full-simulation-cross-step-speed]
+    paths: [.github/workflows/diagnostic-full-simulation-2006-profile.yml]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  slot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONHASHSEED: '0'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e '.[dev]'
+      - name: Profile both arms through first real Saved slot and pause
+        run: |
+          git fetch origin d20388826df7c06c78df020e48ac8028b9124826
+          git worktree add --detach "$RUNNER_TEMP/full-2006-A" FETCH_HEAD
+          mkdir -p "$RUNNER_TEMP/full-2006/draw" "$RUNNER_TEMP/full-2006/results"
+          gh run download 47348072304 --repo "$GITHUB_REPOSITORY" \
+            --name issue-2006-w16-frozen-draw-47348072304 --dir "$RUNNER_TEMP/full-2006/draw"
+          cd "$RUNNER_TEMP/full-2006/draw"
+          echo '41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36  input.sqlite' | sha256sum --check
+          for arm in A B; do
+            tree="$GITHUB_WORKSPACE"
+            if [[ "$arm" == A ]]; then tree="$RUNNER_TEMP/full-2006-A"; fi
+            cd "$tree"
+            result="$RUNNER_TEMP/full-2006/results/$arm"
+            mkdir "$result"
+            cp "$RUNNER_TEMP/full-2006/draw/input.sqlite" "$result/work.sqlite"
+            chmod u+w "$result/work.sqlite"
+            PYTHONPATH=src:. python -u "$GITHUB_WORKSPACE/scripts/profile_native_full_simulation_long.py" \
+              "$RUNNER_TEMP/full-2006/draw" "$result" \
+              --timeout 900 --profile --pressure pause --phase before-restart
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue-2006-w16-profile-slot-${{ github.run_id }}
+          path: ${{ runner.temp }}/full-2006/results/**/*.jsonl
+          retention-days: 7

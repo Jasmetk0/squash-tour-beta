@@ -273,6 +273,8 @@ def profile(server):
                     observer_cpu = time.thread_time() - observer_start
                     exact_texts[(bucket, kw["kind"], digest, len(raw))] += 1
                     totals[(bucket, "identity-observer")]["cpu"] += observer_cpu
+                if label == "task-checkpoint-projection" and result is not None:
+                    totals[(bucket, label)]["hits"] += 1
                 if label == "Saved-materialize" and isinstance(result, str):
                     totals[(bucket, label)]["logical_chars_returned"] += len(result)
                 if label == "install-step":
@@ -345,6 +347,14 @@ def profile(server):
         (calendar_tour, "load_tour", "load-tour"),
         (RunWorkingDraftService, "save_calendar_tour", "Save"),
     ]
+    for name in (
+        "_checkpoint_progress_facts",
+        "verified_revision_calendar",
+        "_verified_saved_calendar",
+    ):
+        entries.append((native, name, name))
+    if hasattr(cp, "task_checkpoint_progress"):
+        entries.append((cp, "task_checkpoint_progress", "task-checkpoint-projection"))
     for owner, name, label in entries:
         watch(owner, name, label)
 

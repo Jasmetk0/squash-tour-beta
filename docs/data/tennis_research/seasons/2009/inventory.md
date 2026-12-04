@@ -48,7 +48,7 @@
 | `washington` | [Legg Mason Tennis Classic](REAL_TENNIS_TOURNAMENT_REGISTER.md#legg-mason-tennis-classic-2009) | Washington, D.C. | ATP 500 | 2009-08-02 – 2009-08-09 | @@STATUS:washington@@ |
 | `canadian_open` | [Coupe Rogers Présentée par Banque Nationale](REAL_TENNIS_TOURNAMENT_REGISTER.md#coupe-rogers-présentée-par-banque-nationale-2009) | Montréal | Masters 1000 | 2009-08-10 – 2009-08-16 | @@STATUS:canadian_open@@ |
 | `cincinnati` | [Western & Southern Financial Group Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-financial-group-masters-2009) | Mason | Masters 1000 | 2009-08-16 – 2009-08-23 | @@STATUS:cincinnati@@ |
-| `winston_salem` | New Haven | New Haven | ATP 250 | 2009-08-23 – 2009-08-30 | @@STATUS:winston_salem@@ |
+| `winston_salem` | [Pilot Pen Tennis presented by Schick](REAL_TENNIS_TOURNAMENT_REGISTER.md#pilot-pen-tennis-presented-by-schick-2009) | New Haven | ATP 250 | 2009-08-23 – 2009-08-30 | @@STATUS:winston_salem@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | ATP 250 | 2009-09-21 – 2009-09-27 | @@STATUS:belgrade_clay_2021@@ |
 | `metz` | Moselle Open [alias] | — | ATP 250 | 2009-09-21 – 2009-09-27 | @@STATUS:metz@@ |
 | `bangkok_2013` | Thailand Open Bangkok 2013 [alias] | — | ATP 250 | 2009-09-28 – 2009-10-04 | @@STATUS:bangkok_2013@@ |

@@ -61,7 +61,7 @@
 | `moscow` | Moscow | Moscow | International Series | 2006-10-09 – 2006-10-15 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm | Stockholm | International Series | 2006-10-09 – 2006-10-15 | @@STATUS:stockholm@@ |
 | `vienna` | Vienna | Vienna | International Series Gold | 2006-10-09 – 2006-10-15 | @@STATUS:vienna@@ |
-| `madrid` | Mutua Madrid Open [alias] | — | Masters Series | 2006-10-16 – 2006-10-22 | @@STATUS:madrid@@ |
+| `madrid` | Madrid | Madrid | Masters Series | 2006-10-16 – 2006-10-22 | @@STATUS:madrid@@ |
 | `basel` | Basel | Basel | International Series | 2006-10-23 – 2006-10-29 | @@STATUS:basel@@ |
 | `montpellier` | Lyon | Lyon | International Series | 2006-10-23 – 2006-10-29 | @@STATUS:montpellier@@ |
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | International Series | 2006-10-23 – 2006-10-29 | @@STATUS:st_petersburg@@ |

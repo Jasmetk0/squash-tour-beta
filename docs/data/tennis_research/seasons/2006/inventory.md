@@ -25,7 +25,7 @@
 | `miami` | [NASDAQ-100 Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#nasdaq-100-open-2006) | Key Biscayne | Masters Series | 2006-03-20 – 2006-04-02 | @@STATUS:miami@@ |
 | `brussels` | Valencia | Valencia | International Series | 2006-04-10 – 2006-04-16 | @@STATUS:brussels@@ |
 | `houston` | Houston | Houston | International Series | 2006-04-10 – 2006-04-16 | @@STATUS:houston@@ |
-| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters Series | 2006-04-17 – 2006-04-23 | @@STATUS:monte_carlo@@ |
+| `monte_carlo` | [Masters Series Monte-Carlo presented by Rolex](REAL_TENNIS_TOURNAMENT_REGISTER.md#masters-series-monte-carlo-presented-by-rolex-2006) | Roquebrune-Cap-Martin | Masters Series | 2006-04-17 – 2006-04-23 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona | Barcelona | International Series Gold | 2006-04-24 – 2006-04-30 | @@STATUS:barcelona@@ |
 | `marrakech` | Casablanca | Casablanca | International Series | 2006-04-24 – 2006-04-30 | @@STATUS:marrakech@@ |
 | `estoril` | Estoril | Estoril | International Series | 2006-05-01 – 2006-05-07 | @@STATUS:estoril@@ |

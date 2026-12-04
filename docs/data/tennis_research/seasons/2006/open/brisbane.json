@@ -1,0 +1,4 @@
+[
+  "- Adelaide 2006 — **doplňkové:** originální turnajový OOP a přesné hodiny losů dosud nezískány; nominální okna odvozena z ATP Rulebook 2006 Exhibit Q a §6.22. Sekundární data Q se liší (30.12. v TenisInfo, Q2 1.1. v TennisLive); neověřeno, zda jde o skutečný posun nebo časové pásmo. Pokud se objeví doklad odlišného plánovaného programu, revidovat T/H. [ADL06-4/9/10]",
+  "- Adelaide 2006 — **doplňkové:** originální PDF ATP Rulebook 2006 nezískáno, použit textový přepis; Q1/Q2 odměna odvozena kontrolním součtem Exhibit P. Oba ATP losy vizuálně zkontrolovány, SHA-256 nezískáno. [ADL06-1/2/4]"
+]

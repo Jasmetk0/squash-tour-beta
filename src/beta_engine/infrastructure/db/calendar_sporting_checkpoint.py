@@ -201,11 +201,12 @@ def load_checkpoint(session, *, run_id, branch_id, _verified_source=None, _repos
         run_id=run_id, branch_id=branch_id, repository=_repository)
 
 
-def _decode_checkpoint_row(raw, row_fingerprint, *, run_id, branch_id, repository):
+def _decode_checkpoint_row(raw, row_fingerprint, *, run_id, branch_id, repository,
+                           parse=None):
     from beta_engine.infrastructure.db.native_fork_source_projection import decoded_live_calendar_component
 
     state, fingerprint = decoded_live_calendar_component(repository, run_id=run_id, branch_id=branch_id,
-        kind=COMPONENT_KEY, raw=raw, parse=parse_checkpoint_json, _with_fingerprint=True)
+        kind=COMPONENT_KEY, raw=raw, parse=parse or parse_checkpoint_json, _with_fingerprint=True)
     if (state.run_id, state.branch_id, fingerprint) != (run_id, branch_id, row_fingerprint):
         raise ValueError('Calendar sporting checkpoint SQLite identity/hash mismatch')
     return state

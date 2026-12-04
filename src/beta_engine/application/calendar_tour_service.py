@@ -209,7 +209,7 @@ class CalendarTourService:
     repository: object
 
     def _context(self, session, run_id, branch_id, *, _fingerprints=None, _save_values=None,
-                 _saved_sources=None):
+                 _saved_sources=None, _transition=None):
         from beta_engine.application.calendar_standalone_match_service import (
             CalendarStandaloneMatchService,
         )
@@ -232,7 +232,7 @@ class CalendarTourService:
         with global_replay_projection_scope():
             result = self._context_from_saved(
                 session, run_id, branch_id, proofs, clock, revision, world,
-                _save_values=_save_values, _saved_sources=_saved_sources,
+                _save_values=_save_values, _saved_sources=_saved_sources, _transition=_transition,
             )
             if _fingerprints is not None:
                 # Carry only this operation's already computed canonical hashes
@@ -246,7 +246,7 @@ class CalendarTourService:
             return result
 
     def _context_from_saved(self, session, run_id, branch_id, proofs, clock, revision, world, *, _save_values=None,
-                            _saved_sources=None):
+                            _saved_sources=None, _transition=None):
         from beta_engine.application.calendar_knockout_health import saved_knockout_health
         from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
             load_checkpoint, verify_checkpoint,
@@ -309,10 +309,17 @@ class CalendarTourService:
             _verified_source=saved_evidence,
         )
         evidence = rows[0] if len(rows) == 1 else None
-        checkpoint = load_checkpoint(
-            session, run_id=run_id, branch_id=branch_id, _verified_source=saved,
-            _repository=self.repository,
-        )
+        if _transition is None:
+            checkpoint = load_checkpoint(
+                session, run_id=run_id, branch_id=branch_id, _verified_source=saved,
+                _repository=self.repository,
+            )
+        else:
+            from beta_engine.application.calendar_tour_transition_verification import read_installed_checkpoint
+
+            checkpoint = read_installed_checkpoint(
+                session, self.repository, run_id, branch_id, _transition,
+            )
         if saved and (
             checkpoint is None
             or getattr(evidence, "knockout", evidence)
@@ -1092,7 +1099,7 @@ class CalendarTourService:
                         return receipt.result
             from beta_engine.domain.tournaments.calendar_global_slots import global_replay_projection_scope, _prime_private_fingerprint
 
-            increment = None
+            increment = transition = None
             if appended_slot:
                 from beta_engine.application.calendar_tour_appended_slot_verification import (
                     begin_appended_slot,
@@ -1108,6 +1115,10 @@ class CalendarTourService:
                 prepared = self._prepare(
                     session, run_id, branch_id, command, loaded=loaded
                 )
+                if command.action in {"transition", "season-transition"}:
+                    from beta_engine.application.calendar_tour_transition_verification import begin_transition
+
+                    transition = begin_transition(session, prepared)
                 result, successor = self._install_prepared(session, request, prepared)
             post_fingerprints = {} if include_inspection else None
             if save_values is not None:
@@ -1115,7 +1126,7 @@ class CalendarTourService:
             post_context = self._verify_installed(
                 session, run_id, branch_id, successor,
                 _fingerprints=post_fingerprints, _save_values=save_values,
-                _increment=increment, _saved_sources=saved_sources,
+                _increment=increment, _saved_sources=saved_sources, _transition=transition,
             )
             if include_inspection:
                 if post_context is None:
@@ -1165,7 +1176,7 @@ class CalendarTourService:
         return result, successor
 
     def _verify_installed(self, session, run_id, branch_id, successor, *, _fingerprints=None, _save_values=None,
-                          _increment=None, _saved_sources=None):
+                          _increment=None, _saved_sources=None, _transition=None):
         """Independently re-read and authenticate the coupled rows just written.
 
         Returns the post-write context, or None for legacy Tour schemas that
@@ -1174,6 +1185,7 @@ class CalendarTourService:
         ordinary native next-slot; an unproven increment uses the full path.
         ``_saved_sources`` is Execute's own carrier of its pre-write Saved HEAD
         decode; it is reused only for the identical re-authenticated HEAD.
+        ``_transition`` binds a native Week/Season append to its actual writes.
         """
         if successor.schema_version not in {
             "calendar_tour_authority.v3",
@@ -1192,10 +1204,18 @@ class CalendarTourService:
             if post_context is not None:
                 _fault_injection_point("after_native_replay")
                 return post_context
-        # Reject any coupled-write discrepancy before this transaction
-        # commits, not on the next inspection or eventual manual Save.
-        post_context = self._context(session, run_id, branch_id, _fingerprints=_fingerprints, _save_values=_save_values,
-                                     _saved_sources=_saved_sources)
+        if _transition is not None:
+            from beta_engine.application.calendar_tour_transition_verification import verify_installed_transition
+
+            post_context = verify_installed_transition(
+                self, session, run_id, branch_id, successor, _transition,
+                _fingerprints=_fingerprints, _save_values=_save_values, _saved_sources=_saved_sources,
+            )
+        else:
+            # Reject any coupled-write discrepancy before this transaction
+            # commits, not on the next inspection or eventual manual Save.
+            post_context = self._context(session, run_id, branch_id, _fingerprints=_fingerprints, _save_values=_save_values,
+                                         _saved_sources=_saved_sources)
         _fault_injection_point("after_native_replay")
         return post_context
 

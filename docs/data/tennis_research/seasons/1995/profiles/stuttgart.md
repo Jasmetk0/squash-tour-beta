@@ -1,5 +1,5 @@
-<!-- tennis-profile {"anchor":"stuttgart-1995","coverage":"| 1995 | [Stuttgart](#stuttgart-1995) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
-## Stuttgart 1995
+<!-- tennis-profile {"anchor":"mercedes-cup-1995","coverage":"| 1995 | [Mercedes Cup](#mercedes-cup-1995) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+## Mercedes Cup 1995
 
 **Stav: ROZPRACOVÁNO** (I/Z doloženy; T/H/E/D/R/B/P otevřeny).
 

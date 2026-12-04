@@ -49,7 +49,7 @@
 | `bastad` | Båstad | Båstad | World Series | 1995-07-10 – 1995-07-16 | @@STATUS:bastad@@ |
 | `gstaad` | Gstaad | Gstaad | World Series | 1995-07-10 – 1995-07-16 | @@STATUS:gstaad@@ |
 | `newport` | Newport | Newport | World Series | 1995-07-10 – 1995-07-16 | @@STATUS:newport@@ |
-| `stuttgart` | Stuttgart | Stuttgart | Championship Series | 1995-07-17 – 1995-07-23 | @@STATUS:stuttgart@@ |
+| `stuttgart` | [Mercedes Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedes-cup-1995) | Stuttgart | Championship Series | 1995-07-17 – 1995-07-23 | @@STATUS:stuttgart@@ |
 | `washington` | Washington | Washington | Championship Series | 1995-07-17 – 1995-07-23 | @@STATUS:washington@@ |
 | `belgrade_2012` | Amsterdam | Amsterdam | World Series | 1995-07-24 – 1995-07-30 | @@STATUS:belgrade_2012@@ |
 | `canadian_open` | Montreal | Montreal | Championship Series Single Week | 1995-07-24 – 1995-07-30 | @@STATUS:canadian_open@@ |

@@ -60,7 +60,7 @@
 | `stockholm` | Stockholm | Stockholm | International Series | 2007-10-07 – 2007-10-14 | @@STATUS:stockholm@@ |
 | `vienna` | Vienna | Vienna | International Series Gold | 2007-10-07 – 2007-10-14 | @@STATUS:vienna@@ |
 | `moscow` | Moscow | Moscow | International Series | 2007-10-08 – 2007-10-14 | @@STATUS:moscow@@ |
-| `madrid` | Mutua Madrid Open [alias] | — | Masters Series | 2007-10-15 – 2007-10-21 | @@STATUS:madrid@@ |
+| `madrid` | [Mutua Madrileña Masters Madrid](REAL_TENNIS_TOURNAMENT_REGISTER.md#mutua-madrileña-masters-madrid-2007) | Madrid | Masters Series | 2007-10-15 – 2007-10-21 | @@STATUS:madrid@@ |
 | `basel` | Basel | Basel | International Series | 2007-10-22 – 2007-10-28 | @@STATUS:basel@@ |
 | `montpellier` | Lyon | Lyon | International Series | 2007-10-22 – 2007-10-28 | @@STATUS:montpellier@@ |
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | International Series | 2007-10-22 – 2007-10-28 | @@STATUS:st_petersburg@@ |

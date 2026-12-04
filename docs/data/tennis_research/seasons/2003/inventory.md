@@ -32,7 +32,7 @@
 | `munich` | Munich | Munich | International Series | 2003-04-28 – 2003-05-04 | @@STATUS:munich@@ |
 | `rome` | Rome | Rome | Masters Series | 2003-05-05 – 2003-05-11 | @@STATUS:rome@@ |
 | `hamburg` | Hamburg | Hamburg | Masters Series | 2003-05-12 – 2003-05-18 | @@STATUS:hamburg@@ |
-| `poertschach_2008` | St. Pölten | St. Pölten | International Series | 2003-05-19 – 2003-05-25 | @@STATUS:poertschach_2008@@ |
+| `poertschach_2008` | St. Pölten | St. Pölten | International Series | 2003-05-18 – 2003-05-24 | @@STATUS:poertschach_2008@@ |
 | `halle` | Halle | Halle | International Series | 2003-06-09 – 2003-06-15 | @@STATUS:halle@@ |
 | `queens_club` | London | London | International Series | 2003-06-09 – 2003-06-15 | @@STATUS:queens_club@@ |
 | `eastbourne` | Nottingham | Nottingham | International Series | 2003-06-16 – 2003-06-22 | @@STATUS:eastbourne@@ |

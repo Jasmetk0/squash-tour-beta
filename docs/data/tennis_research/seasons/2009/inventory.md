@@ -54,7 +54,7 @@
 | `bangkok_2013` | [PTT Thailand Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ptt-thailand-open-2009) | Bangkok | ATP 250 | 2009-09-28 – 2009-10-04 | @@STATUS:bangkok_2013@@ |
 | `chengdu` | [Proton Malaysian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#proton-malaysian-open-2009) | Kuala Lumpur | ATP 250 | 2009-09-28 – 2009-10-04 | @@STATUS:chengdu@@ |
 | `beijing` | [China Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#china-open-2009) | Beijing | ATP 500 | 2009-10-05 – 2009-10-11 | @@STATUS:beijing@@ |
-| `tokyo` | Japan Open [alias] | — | ATP 500 | 2009-10-05 – 2009-10-11 | @@STATUS:tokyo@@ |
+| `tokyo` | [Rakuten Japan Open Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-championships-2009) | Tokyo | ATP 500 | 2009-10-05 – 2009-10-11 | @@STATUS:tokyo@@ |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2009-10-11 – 2009-10-18 | @@STATUS:shanghai@@ |
 | `moscow` | Kremlin Cup [alias] | — | ATP 250 | 2009-10-19 – 2009-10-25 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2009-10-19 – 2009-10-25 | @@STATUS:stockholm@@ |

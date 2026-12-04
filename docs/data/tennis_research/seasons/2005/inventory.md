@@ -21,7 +21,7 @@
 | `acapulco` | Acapulco | Acapulco | International Series Gold | 2005-02-21 – 2005-02-27 | @@STATUS:acapulco@@ |
 | `dubai` | Dubai | Dubai | International Series Gold | 2005-02-21 – 2005-02-27 | @@STATUS:dubai@@ |
 | `las_vegas_2008` | Scottsdale | Scottsdale | International Series | 2005-02-21 – 2005-02-27 | @@STATUS:las_vegas_2008@@ |
-| `indian_wells` | BNP Paribas Open [alias] | — | Masters Series | 2005-03-07 – 2005-03-20 | @@STATUS:indian_wells@@ |
+| `indian_wells` | [Indian Wells](REAL_TENNIS_TOURNAMENT_REGISTER.md#indian-wells-2005) | Indian Wells | Masters Series | 2005-03-07 – 2005-03-20 | @@STATUS:indian_wells@@ |
 | `miami` | Miami Open [alias] | — | Masters Series | 2005-03-21 – 2005-04-03 | @@STATUS:miami@@ |
 | `brussels` | Valencia | Valencia | International Series | 2005-04-04 – 2005-04-10 | @@STATUS:brussels@@ |
 | `marrakech` | Casablanca | Casablanca | International Series | 2005-04-04 – 2005-04-10 | @@STATUS:marrakech@@ |

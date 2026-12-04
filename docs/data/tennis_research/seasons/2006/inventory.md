@@ -31,7 +31,7 @@
 | `estoril` | Estoril | Estoril | International Series | 2006-05-01 – 2006-05-07 | @@STATUS:estoril@@ |
 | `munich` | Munich | Munich | International Series | 2006-05-01 – 2006-05-07 | @@STATUS:munich@@ |
 | `rome` | [Internazionali d’Italia](REAL_TENNIS_TOURNAMENT_REGISTER.md#internazionali-ditalia-2006) | Rome | Masters Series | 2006-05-08 – 2006-05-14 | @@STATUS:rome@@ |
-| `hamburg` | Hamburg Open [alias] | — | Masters Series | 2006-05-15 – 2006-05-21 | @@STATUS:hamburg@@ |
+| `hamburg` | [Masters Series Hamburg presented by EON Hanse](REAL_TENNIS_TOURNAMENT_REGISTER.md#masters-series-hamburg-presented-by-eon-hanse-2006) | Hamburg | Masters Series | 2006-05-15 – 2006-05-21 | @@STATUS:hamburg@@ |
 | `poertschach_2008` | Pörtschach | Pörtschach | International Series | 2006-05-22 – 2006-05-28 | @@STATUS:poertschach_2008@@ |
 | `halle` | Halle | Halle | International Series | 2006-06-12 – 2006-06-18 | @@STATUS:halle@@ |
 | `queens_club` | London | London | International Series | 2006-06-12 – 2006-06-18 | @@STATUS:queens_club@@ |

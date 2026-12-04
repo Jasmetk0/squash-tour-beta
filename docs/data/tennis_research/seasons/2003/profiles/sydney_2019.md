@@ -8,7 +8,7 @@
 
 ### T — Termíny
 - Nominální Main 2003-01-06–2003-01-11 dle záhlaví původního ATP losu; skutečné sobotní finále 11.1. potvrzuje dobová AP (SYD03-1/7). Roční ATP archiv uvádí 6.–12.1. jako týdenní okno, nikoli datum skutečného finále. Kombinovaná mužská/ženská akce má v anglickém přehledu odlišné okno 5.–12.1.; nezaměňovat disciplíny.
-- Q: dobový Reuters 10.1. popisuje dvě kvalifikační výhry budoucího vítěze v sobotu 4.1. a třetí v neděli 5.1.; Tennis Explorer datuje Q1 na 3.1., Q2 na 4.1. a Q3 na 5.1. (SYD03-6/7). Přednost pro místní data těchto konkrétních zápasů má dobový tisk. Úplný nominální plán Q dosud NEOVĚŘEN; záhlaví Q losu uvádí Main týden, nikoli Q termín.
+- Q: dobový Reuters 10.1. popisuje dvě kvalifikační výhry budoucího vítěze v sobotu 4.1. a třetí v neděli 5.1.; Tennis Explorer datuje Q1 na 3.1., Q2 na 4.1. a Q3 na 5.1. (SYD03-6/7). Přednost pro místní data těchto konkrétních zápasů má dobový tisk. Přímý turnajový rozhovor s Lee z 10.1. nezávisle potvrzuje páteční přílet a dvě sobotní Q výhry (SYD03-11). AFR 4.1. uvádí začátek kombinované akce v neděli 5.1., nikoli nutně mužského Main (SYD03-12). Úplný nominální plán Q dosud NEOVĚŘEN; záhlaví Q losu uvádí Main týden, nikoli Q termín.
 
 ### H — Harmonogram
 - Rekonstrukce skutečných místních oken Main: R32 6.–7.1., R16 8.1., QF 9.1., SF 10.1., F 11.1. (SYD03-7/8/9). Dobový výsledkový servis potvrzuje čtvrteční QF, páteční SF a sobotní F; retrospektivní Tennis Explorer datuje část kol o den dříve a F na 12.1., což není shodné s dobovým místním datováním. Originální úplný order of play a přestávky NEOVĚŘENY; uvedená rekonstrukce není vydávána za původní plán všech kol. Q1/Q2 4.1. a Q3 5.1. doloženy pro jednoho hráče, ne jako úplný nominální program Q.
@@ -28,7 +28,7 @@
 
 ### P — Odměny
 - Oba originální ATP losy uvádějí $347 000. Německý přehled rozlišuje USD 322 000 prize money a USD 347 000 financial commitment, francouzský přehled uvádí $322 000; dobový výsledkový servis označuje $347 000 za purse. Tennis Explorer uvádí $350 000 a Steve G/Matchstat $381K (katalogová měnová konvence nejasná). Rozlišit finanční definice a nepřevádět částky bez podkladu (SYD03-1/2/4/6/8/10).
-- Odměny všech jednotlivých fází Main/Q NEOVĚŘENY; originální finanční rozpis chybí.
+- Dobová korejská agentura Yonhap z 11.1. potvrzuje odměnu vítěze 48 600 USD a uvádí celkovou dotaci 380 000 dolarů bez rozlišení commitment/prize money; částku vítěze nezávisle potvrzuje korejský tisk z 13.6.2004 (SYD03-13/14). Zbývající odměny F/SF/QF/R16/R32 a Q fáze NEOVĚŘENY; originální finanční rozpis chybí.
 
 ### Z — Zdroje
 - SYD03-1 [ATP originální Main los, str. 1](https://www.protennislive.com/posting/2003/338/mds.pdf) — vizuálně ověřen 2026-12-04.
@@ -41,5 +41,10 @@
 - SYD03-8 [dobový výsledkový servis, čtvrteční QF a finanční údaj](https://vindyarchives.com/news/2003/jan/14/australian-open/), [Dawn, 2003-01-11, páteční SF](https://www.dawn.com/news/77073).
 - SYD03-9 [TheSportsDB, výsledková data sezony](https://www.thesportsdb.com/season/4464-atp-world-tour/2003), [UPI 2003-01-07, pondělní R32](https://www.upi.com/Sports_News/2003/01/07/In-Sorts-from-United-Press-International/99861041916080/).
 - SYD03-10 [Steve G Tennis, výsledky](https://www.stevegtennis.com/draw-results/atp/Adidas%20International%20-%20Sydney/2003), [Matchstat](https://matchstat.com/tennis/tournaments/m/Adidas%20International%20-%20Sydney/2003/).
+- SYD03-11 [ASAP Sports, turnajový rozhovor s Lee, 2003-01-10](https://www.asapsports.com/show_interview.php?id=18425), přímé svědectví o dvou sobotních Q zápasech a finále následující den.
+- SYD03-12 [Australian Financial Review, 2003-01-04](https://www.afr.com/politics/whats-on-this-weekend-20030104-k22o7), Homebush a předturnajový údaj kombinované akce.
+- SYD03-13 [Yonhap, 2003-01-11](https://www.yna.co.kr/amp/view/AKR20030111001700007), sobotní finále, výhra 48 600 dolarů, alternativní celková dotace; nepřebírat nesprávné obecné tvrzení o historických vítězích z Q.
+- SYD03-14 [Kyunghyang, 2004-06-13](https://www.khan.co.kr/article/200406131930341), nezávislé potvrzení výhry 48 600 dolarů za Sydney 2003.
+- SYD03-15 [italský Q los](https://it.wikipedia.org/wiki/Adidas_International_2003_-_Qualificazioni_singolare_maschile), nezávislá jazyková kontrola struktury a seedů; obecný popis LL není datovaný předpis 2003.
 - Originální losy vizuálně dostupné, úplné PDF bajty ani SHA-256 nezískány. Původní program, sportovní předpis a finanční rozpis chybí.
 

@@ -42,7 +42,7 @@
 | `bastad` | Båstad | Båstad | International Series | 2001-07-09 – 2001-07-15 | @@STATUS:bastad@@ |
 | `gstaad` | Gstaad | Gstaad | International Series | 2001-07-09 – 2001-07-15 | @@STATUS:gstaad@@ |
 | `newport` | Newport | Newport | International Series | 2001-07-09 – 2001-07-15 | @@STATUS:newport@@ |
-| `belgrade_2012` | Amersfoort | Amersfoort | International Series | 2001-07-16 – 2001-07-22 | @@STATUS:belgrade_2012@@ |
+| `belgrade_2012` | [Amsterdam](REAL_TENNIS_TOURNAMENT_REGISTER.md#amsterdam-2001) | Amsterdam | International Series | 2001-07-16 – 2001-07-22 | @@STATUS:belgrade_2012@@ |
 | `stuttgart` | Stuttgart | Stuttgart | International Series Gold | 2001-07-16 – 2001-07-22 | @@STATUS:stuttgart@@ |
 | `umag` | Umag | Umag | International Series | 2001-07-16 – 2001-07-22 | @@STATUS:umag@@ |
 | `kitzbuhel` | Kitzbühel | Kitzbühel | International Series Gold | 2001-07-23 – 2001-07-29 | @@STATUS:kitzbuhel@@ |

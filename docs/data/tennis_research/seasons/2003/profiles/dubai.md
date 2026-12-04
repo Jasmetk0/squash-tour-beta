@@ -4,7 +4,7 @@
 **Stav: ROZPRACOVÁNO**
 
 ### I — Identita
-- Dubai Tennis Championships / Dubai Duty Free Men's Open, 11. ročník mužské série, Aviation Club Tennis Centre / Dubai Tennis Stadium, Dubai, Spojené arabské emiráty, venkovní tvrdý povrch, ATP International Series Gold, ATP kód 495, stabilní ID `dubai`. IANA `Asia/Dubai`, UTC+04:00. Pořadatel Dubai Duty Free, ředitel Salah bin Tahlak dle dobového místního tisku, ATP supervisor Ed Hardisty dle obou losů. Logo International Series Gold v obou originálech (DUB03-1/2/3/4/5). Nepřebírat retrospektivní moderní klasifikaci ATP 500.
+- Dubai Tennis Championships / Dubai Duty Free Men's Open, 11. ročník mužské série, Aviation Club Tennis Centre / Dubai Tennis Stadium, Dubai, Spojené arabské emiráty, venkovní tvrdý povrch, ATP International Series Gold, ATP kód 495, stabilní ID `dubai`. IANA `Asia/Dubai`, UTC+04:00. Pořadatel Dubai Duty Free, ředitel Salah bin Tahlak dle dobového místního tisku, ATP supervisor Ed Hardisty dle obou losů. Logo International Series Gold v obou originálech (DUB03-1/2/3/4/5). Nepřebírat retrospektivní moderní klasifikaci ATP 500. Ženská část proběhla 17.–22.2. dle oficiálního WTA archivu (DUB03-14); její termíny nelze zaměnit s mužským Main.
 
 ### T — Termíny
 - Nominální Main 2003-02-24–2003-03-02 podle originálů a ATP archivu (DUB03-1/2/6). Pondělní zahájení potvrzuje dobový Independent 24.2.; nedělní finále 2.3. výsledková evidence a dobová zpráva Independent o finále (DUB03-7/8).
@@ -25,7 +25,7 @@
 
 ### E — Vstup
 - Skutečný Main dle originálního ATP losu: 3 WC (Hicham Arazi, Goran Ivanišević, Omar Bahrouzyan), 4 řádní Q (Maximilian Abel, Wayne Black, Andrei Stoliarov, Vadim Kutsenko), 25 dalších neoznačených míst; kolonka LL prázdná, poslední DA Ivo Heuberger (125). Gulf News předem potvrzuje udělení tří WC (jedno jmenovitě, dvě bez jmen). Sekundární Tennis Explorer označuje Omar Al Awadhy, odlišně od ATP originálu a EN přepisu; identitu třetí WC přebírat z originálu. DUB03-1/3/10/11.
-- Skutečný Q: 3 WC (Wayne Black, Karim Alami, Mohamed Abdul-A Al Nuaimi), 1 alternate Nenad Zimonjić místo Iva Heubergera (přesunut do Main), 12 dalších neoznačených míst; last DA Razvan Sabau (275). Q alternate není LL Main. DUB03-2/9.
+- Skutečný Q: 3 WC (Wayne Black, Karim Alami, Mohamed Abdul-A Al Nuaimi), 1 alternate Nenad Zimonjić místo Iva Heubergera (přesunut do Main), 12 dalších neoznačených míst; last DA Razvan Sabau (275). Q alternate není LL Main. Wayne Black vstoupil do Q jako WC, do Main jako řádný Q. DUB03-2/9.
 - Nominální DA/WC/Q/SE/PR rezervy a relevantní uzávěrky a losování Main/Q NEOVĚŘENY; předem oznámené 3 Main WC doloženy, další kvóty nelze odvodit jen ze skutečných značek.
 
 ### D — Struktura
@@ -36,11 +36,11 @@
 - Dvouhra Main i Q na dva vítězné sety, tiebreaky i v rozhodujícím setu doloženy originálními výsledky. Konkrétní nahrazení původního Q seedu před začátkem a přesun do Main doloženy originálem, nikoli celý obecný předpis. Pravidla 2003 pro vstup, los, umístění nasazených, náhradníky/LL a bodové výjimky dosud NEOVĚŘENA. Moderní pravidla nepoužita.
 
 ### B — Body
-- NEOVĚŘENO pro všechny Main/Q fáze v Champions Race i Entry Ranking, včetně bonusů a přesného finančního pásma. Nepřenášet mechanicky tabulku Acapulca nebo Rotterdamu ani hodnoty po reformě 2009. 
+- NEOVĚŘENO pro všechny Main/Q fáze v Champions Race i Entry Ranking, včetně bonusů a přesného finančního pásma. Dobový Independent DUB03-8 uvádí posun vítěze na třetí místo Champions Race, nikoli počet bodů za titul. Dobový sezonní přehled Folha DUB03-13 uvádí 1 milion USD, nikoli turnajovou bodovanou tabulku. Nepřenášet mechanicky tabulku Acapulca nebo Rotterdamu ani hodnoty po reformě 2009. 
 
 ### P — Odměny
-- Oba originální ATP losy uvádějí $975 000; německý přehled rozlišuje USD 975 000 prize money a USD 1 000 000 financial commitment, francouzský přehled potvrzuje USD 975 000. Tennis Explorer uvádí USD 1 175 000 bez objasněné definice. DUB03-1/2/4/10/12. Zachovat různé částky, originální finanční rozpis nezískán.
-- Vítěz USD 187 500 podle dobového Independent (DUB03-8); zvláštní appearance money není součástí doložené vítězné turnajové odměny. Ostatní Main fáze a všechny Q fáze NEOVĚŘENY.
+- Oba originální ATP losy uvádějí $975 000; německý přehled rozlišuje USD 975 000 prize money a USD 1 000 000 financial commitment, francouzský přehled potvrzuje USD 975 000; dobová Folha DUB03-13 potvrzuje finanční rozsah 1 milion USD bez dalšího rozlišení. Tennis Explorer uvádí USD 1 175 000 bez objasněné definice. DUB03-1/2/4/10/12. Zachovat různé částky, originální finanční rozpis nezískán.
+- Vítěz USD 187 500 podle dobového Independent (DUB03-8); zvláštní appearance money není součástí doložené vítězné turnajové odměny. Sekundární přehled sezony DUB03-15 uvádí stejných 187 500 USD, ale nejde o další nezávislý dobový doklad. Ostatní Main fáze a všechny Q fáze NEOVĚŘENY.
 
 ### Z — Zdroje
 - DUB03-1 [Originální ATP Main los, str. 1](https://www.protennislive.com/posting/2003/495/mds.pdf), vizuálně ověřen 2026-12-04.
@@ -55,5 +55,8 @@
 - DUB03-10 [Tennis Explorer Main](https://www.tennisexplorer.com/dubai/2003/atp-men/).
 - DUB03-11 [Anglický Main pavouk a odkazy na originální ATP losy](https://en.wikipedia.org/wiki/2003_Dubai_Tennis_Championships_%E2%80%93_Singles).
 - DUB03-12 [Francouzský přehled série](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Duba%C3%AF).
+- DUB03-13 [Folha, dobový sezonní přehled 2003](https://www1.folha.uol.com.br/folha/especial/2003/tenis/international_series.shtml), částka 1 milion USD, bez bodované tabulky Dubai.
+- DUB03-14 [WTA oficiální archiv Dubai 2003](https://www.wtatennis.com/tournaments/718/dubai/2003), termín ženské části 17.–22.2.
+- DUB03-15 [Sekundární přehled Federerovy sezony 2003](https://en.wikipedia.org/wiki/2003_Roger_Federer_tennis_season), $187 500; [Tennis Abstract, výsledkový archiv](https://www.tennisabstract.com/cgi-bin/player.cgi?f=ACareerqqs00&p=RogerFederer), hodnoty rankingu soupeřů nepovažovat za body získané za fázi.
 - Originální losy dostupné přes odkazy DUB03-11 po selhání přímého načtení; celé PDF bajty ani hash nezískány. [ITF archivní URL](https://www.itftennis.com/en/tournament/dubai/uae/2003/m-cs-uae-01a-2003/draws-and-results/) nebyla dostupná. Původní úplný order of play, dobový rulebook a finanční tabulka chybí.
 

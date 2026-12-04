@@ -55,7 +55,7 @@
 | `bangkok_2013` | [Thailand Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#thailand-open-2008) | Bangkok (Muang Thong Thani) | International Series | 2008-09-22 – 2008-09-28 | @@STATUS:bangkok_2013@@ |
 | `beijing` | [China Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#china-open-2008) | Beijing | International Series | 2008-09-22 – 2008-09-28 | @@STATUS:beijing@@ |
 | `metz` | [Open de Moselle](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-moselle-2008) | Metz | International Series | 2008-09-29 – 2008-10-05 | @@STATUS:metz@@ |
-| `tokyo` | Tokyo | Tokyo | International Series Gold | 2008-09-29 – 2008-10-05 | @@STATUS:tokyo@@ |
+| `tokyo` | [AIG Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aig-japan-open-tennis-championships-2008) | Tokyo | International Series Gold | 2008-09-29 – 2008-10-05 | @@STATUS:tokyo@@ |
 | `moscow` | Kremlin Cup [alias] | — | International Series | 2008-10-06 – 2008-10-12 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | International Series | 2008-10-06 – 2008-10-12 | @@STATUS:stockholm@@ |
 | `vienna` | Vienna | Vienna | International Series Gold | 2008-10-06 – 2008-10-12 | @@STATUS:vienna@@ |

@@ -36,7 +36,7 @@
 | `poertschach_2008` | St. Pölten | St. Pölten | World Series | 1999-05-17 – 1999-05-23 | @@STATUS:poertschach_2008@@ |
 | `halle` | Halle | Halle | World Series | 1999-06-07 – 1999-06-13 | @@STATUS:halle@@ |
 | `merano_1999` | Merano | Merano | World Series | 1999-06-07 – 1999-06-13 | @@STATUS:merano_1999@@ |
-| `queens_club` | London | London | World Series | 1999-06-07 – 1999-06-13 | @@STATUS:queens_club@@ |
+| `queens_club` | London (Queen's Club) | London | World Series | 1999-06-07 – 1999-06-13 | @@STATUS:queens_club@@ |
 | `eastbourne` | Nottingham | Nottingham | World Series | 1999-06-14 – 1999-06-20 | @@STATUS:eastbourne@@ |
 | `s_hertogenbosch` | 's-Hertogenbosch | 's-Hertogenbosch | World Series | 1999-06-14 – 1999-06-20 | @@STATUS:s_hertogenbosch@@ |
 | `bastad` | Båstad | Båstad | World Series | 1999-07-05 – 1999-07-11 | @@STATUS:bastad@@ |

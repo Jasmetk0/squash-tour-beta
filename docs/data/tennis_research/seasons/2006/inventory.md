@@ -48,7 +48,7 @@
 | `umag` | Umag | Umag | International Series | 2006-07-24 – 2006-07-30 | @@STATUS:umag@@ |
 | `warsaw_2008` | Sopot | Sopot | International Series | 2006-07-31 – 2006-08-06 | @@STATUS:warsaw_2008@@ |
 | `washington` | Washington | Washington | International Series | 2006-07-31 – 2006-08-06 | @@STATUS:washington@@ |
-| `canadian_open` | National Bank Open [alias] | — | Masters Series | 2006-08-07 – 2006-08-13 | @@STATUS:canadian_open@@ |
+| `canadian_open` | Toronto | Toronto | Masters Series | 2006-08-07 – 2006-08-13 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati Open [alias] | — | Masters Series | 2006-08-14 – 2006-08-20 | @@STATUS:cincinnati@@ |
 | `winston_salem` | New Haven | New Haven | International Series | 2006-08-21 – 2006-08-27 | @@STATUS:winston_salem@@ |
 | `beijing` | Beijing | Beijing | International Series | 2006-09-11 – 2006-09-17 | @@STATUS:beijing@@ |

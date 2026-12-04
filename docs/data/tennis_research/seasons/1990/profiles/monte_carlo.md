@@ -1,0 +1,57 @@
+<!-- tennis-profile {"anchor":"monte-carlo-1990","coverage":"| 1990 | [Monte Carlo](#monte-carlo-1990) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+## Monte Carlo 1990
+
+**Stav: ROZPRACOVÁNO**
+
+### I — Identita
+
+Volvo Monte Carlo Open, Monte Carlo Country Club, Roquebrune-Cap-Martin, Francie u Monaka; ITF eviduje hostitelskou asociaci Monaco, což není rozpor se skutečnou obcí areálu. Venkovní antuka, ATP Championship Series Single Week, třetí z devíti turnajů této kategorie roku 1990. Stabilní ID monte_carlo, ATP ID 410 dle DE, ITF M-CSS-MON-01A-1990. Europe/Monaco (stejný místní čas jako Europe/Paris), duben CEST UTC+02. FR historická řada uvádí 83. edici, DE 22. (odlišný rozsah počítání); právnická osoba pořadatele konkrétního ročníku neověřena. Nepřenášet moderní označení Masters 1000 nebo pozdější Super 9.
+
+### T/H — Termíny a program
+
+ATP, přímo otevřená ITF metadata a EN/DE/FR shodně uvádějí Main 23.–29.4.1990 místně. Dobový LA Times 23.4. výslovně dokládá první hrací den (R64), vydání 27.4. potvrzuje čtvrteční R16 26.4., AP 29.4. skutečná sobotní SF 28.4. a plán nedělní F 29.4.; AP 30.4. potvrzuje uskutečněné nedělní finále. Úplná nominální okna R64/R32/R16/QF/SF/F, kvalifikační termíny, rozpis Q, přestávky a hodiny NEOVĚŘENO. Neodvozovat automaticky Q 21.–22.4. ani páteční QF pouze podle sousedních kol.
+
+### E/D — Vstup a struktura
+
+| Fáze | Kapacita / struktura | Důkaz |
+|---|---|---|
+| Main singles | 56 hráčů, 64pozicový pavouk, 16 nominálních seedů, 8 BYE | EN/DE/FR los a DE hlavička |
+| Main kola | R64/R32/R16/QF/SF/F = 24/16/8/4/2/1 = 55 zápasových uzlů; 8 volných postupů | aritmetika |
+| Skutečné vstupy | 7 Q, 4 WC, 1 LL, 44 ostatních pozic | přepočet EN/DE značek, FR samostatný seznam sedmi Q a čtyř WC |
+| Q singles | Q48 | DE hlavička 56E/48Q/28D, ne originální Q los |
+
+EN sekce 1–4: Q 1/0/4/2, WC 0/2/1/1, LL 0/0/1/0. Sedm Q v pavouku a FR seznamu je v rozporu s EN souhrnnou hlavičkou 6Q. Třetí seed se odhlásil pozdě a nebyl nahrazen na seznamu nasazených (dobový LA Times 23.4.); jeho pozici v R32 s BYE převzal Q Gabriel Markus. LL Daniel Pérez nastoupil v R64. Nominální osmička BYE a 16 seedů se nemění podle skutečného průběhu. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, počet kvalifikačních kol, přihlašovací uzávěrky a losovací termíny neověřeny. Q48 nelze automaticky rozdělit do osmičlenných sekcí podle souhrnné hlavičky 6Q; skutečné vstupy nejsou nominální kvóta.
+
+### R — Dobový předpis
+
+Pozorovaný Main R64–SF odpovídá BO3 a F BO5 (tři vítězné sety potvrzuje AP 30.4.). Rozhodující tiebreak doložen dobovým AP 29.4. v SF. Dobový LA Times 23.4. dokládá konkrétní pozdní odstoupení třetího seedu bez přenasazení; nejde o úplný normativní předpis náhradníků. Úplná pravidla Main/Q, jednotlivých setů, entry, nasazování, losování, odstoupení a LL zůstávají otevřena. Open Era Rankings uvádí reformu 1990: součet Best of 14 za klouzavých 52 týdnů při zachování bonusů; bodovou výjimku po BYE ověřit v originálním předpisu. Nepřenášet pravidla předchozího Grand Prix ani moderního Masters 1000.
+
+### B — Body
+
+Open Era Rankings, první iterace 1990, Championship Series MD64 (geometrie 56 + 8 BYE):
+
+| Fáze | 750K | 1M |
+|---|---:|---:|
+| W | 205 | 230 |
+| F | 164 | 173 |
+| SF | 103 | 115 |
+| QF | 52 | 58 |
+| R16 | 26 | 29 |
+| R32 | 13 | 15 |
+| R64 | 1 | 1 |
+| úspěšný Q | +6 | +7 |
+
+F164 je doslovný údaj sekundární tabulky, nikoli vlastní výpočet. Závazek 1M a dobová eventová částka podporují druhý kandidát, ale bez originálního přiřazení pásma k prize money 750K necertifikovat. Prázdné buňky Q porážek nejsou ověřené nuly. Bonusy, jejich podmínky, přesné finanční pásmo, BYE výjimka a všechny Q body otevřeny.
+
+### P — Odměny
+
+ITF přímo potvrzuje prize money 750 000 USD, shoda EN/DE/FR; DE odděluje finanční závazek 1 000 000 USD, dobový LA Times 23.4. uvádí stejnou částku podniku. Plánovaná singlová odměna W 125 000 USD doložena 23.4., skutečné W 125 000 a F 65 800 USD potvrzeny AP 30.4. Jde o hrubé turnajové odměny, nikoli čistý příjem hráče po dělení s federací či agenty. SF/QF/R16/R32/R64 a Q jednotlivé singlové výplaty NEOVĚŘENO. Veličiny nesčítat; odměny Indian Wells nebo dalších podniků nepřenášet.
+
+### Z — Zdroje a mezery (MC90, 2026-12-04)
+
+- [ITF](https://www.world.tennis/en/tournament/monte-carlo/mon/1990/m-css-mon-01a-1990/draws-and-results/) — otevřeno ř.11–27, termín, povrch a prize money; původní los v dostupném HTML chybí. [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1990) — indexované okno, moderní retrospektivní štítek nepřevzat.
+- [EN ročník](https://en.wikipedia.org/wiki/1990_Monte_Carlo_Open), [EN Main](https://en.wikipedia.org/wiki/1990_Monte_Carlo_Open_%E2%80%93_Singles) — otevřeno ř.113–145 a 169–265, rozpor 6Q v hlavičce vs 7Q v pavouku. [DE ročník](https://de.wikipedia.org/wiki/Monte_Carlo_Open_1990) — otevřeno ř.119–172 a 200–290, Q48, finanční rozlišení, los. [FR ročník](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Monte-Carlo_(ATP_1990)) — otevřeno ř.123–192, sedm Q a čtyři WC; FR chybně uvádí dílčí skóre SF Muster–Leconte, přednost dobovému AP. [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Monte-Carlo), [Tennis.esp.br](https://www.tennis.esp.br/en/tournaments/monte-carlo-masters?tour=ATP&year=1990) — doplňkové kontroly. Jazykové transkripce nejsou nutně nezávislé.
+- [LA Times 23.4.1990](https://www.latimes.com/archives/la-xpm-1990-04-23-sp-350-story.html) — otevřeno ř.234–241, první den, pozdní odstoupení a plánovaná výplata. [LA Times 27.4.1990](https://www.latimes.com/archives/la-xpm-1990-04-27-sp-289-story.html) — indexovaný čtvrteční R16. [AP/LA Times 29.4.1990](https://www.latimes.com/archives/la-xpm-1990-04-29-sp-426-story.html) — otevřeno ř.245–249, sobotní SF a plán nedělní F. [AP/LA Times 30.4.1990](https://www.latimes.com/archives/la-xpm-1990-04-30-sp-143-story.html) — otevřeno ř.239–254, F BO5 a obě výplaty.
+- [Open Era Rankings 1990](https://openerarankings.com/RankingRules1990) — otevřeno ř.94–95, sekundární kandidáty první iterace, nikoli originální pravidla.
+- Priorita: původní Main/Q los, předturnajový program, dobové ATP předpisy, zbývající výplaty a nominální kvóty. Bez smyšlených otisků.
+

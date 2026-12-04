@@ -1,5 +1,6 @@
 """Authenticate the whole live native Working owner, without creating a Save."""
 
+import hashlib
 import json
 
 from beta_engine.domain.run_packages import canonical_hash
@@ -43,9 +44,47 @@ def _verified_health_head(payload):
     )
 
 
-def working_proof_signature(revision, payload):
-    """Key of a completed independent replay of this EXACT live payload."""
-    return (revision.saved_head_revision_id, canonical_hash(payload))
+def working_payload_text(payload):
+    """The exact Saved Revision row encoding of one complete payload.
+
+    Same encoder as the Save writer's ``_to_json``: sorted keys, compact
+    separators, ASCII escapes. An injective encoding of the JSON value, so its
+    digest identifies the value exactly as ``canonical_hash`` did.
+    """
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"))
+
+
+def working_proof_signature(revision, payload, *, _payload_text=None):
+    """Key of a completed independent replay of this EXACT live payload.
+
+    In-memory only. Keyed by the digest of the row encoding so that the Save
+    coordinator derives its lookup key from the very text it then writes,
+    instead of serializing the whole payload twice. ``_payload_text`` must be
+    ``working_payload_text(payload)`` of the caller's unmodified payload.
+    """
+    text = working_payload_text(payload) if _payload_text is None else _payload_text
+    return (
+        revision.saved_head_revision_id,
+        hashlib.sha256(text.encode("ascii")).hexdigest(),
+    )
+
+
+def _checkpoint_body_fingerprint(checkpoint, body):
+    """``canonical_hash(body)`` for ``body = checkpoint.model_dump(mode="json")``.
+
+    The caller decoded ``checkpoint`` strictly from the actual live row in this
+    request and required its canonical model hash to equal the row hash. For an
+    exact v13 global checkpoint that hash is the memo of this same frozen
+    object inside the caller's private replay scope; outside such a scope the
+    property recomputes it in full. Every other model hashes the body here.
+    """
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        GlobalCompetitionCheckpoint,
+    )
+
+    if type(checkpoint) is GlobalCompetitionCheckpoint:
+        return checkpoint.fingerprint
+    return canonical_hash(body)
 
 
 def remember_working_proof(repository, signature):
@@ -106,7 +145,7 @@ def native_working_context(
         body = checkpoint.model_dump(mode="json")
         payload["content"][SPORTING_KEY] = {
             "state": body,
-            "fingerprint": canonical_hash(body),
+            "fingerprint": _checkpoint_body_fingerprint(checkpoint, body),
         }
     if not same_tour:
         body = state.model_dump(mode="json")

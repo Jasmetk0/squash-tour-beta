@@ -281,3 +281,199 @@ def test_proof_is_bound_to_the_saved_head_and_the_working_draft(
     # Both cases reach the same drawn state: the complete replay (foreign HEAD
     # proof) and the reused exact proof commit the identical Saved payload.
     assert reused == head
+
+
+@pytest.fixture
+def derivations(monkeypatch):
+    """Observe every Save-boundary value derived once; delegate unchanged.
+
+    Each observer recomputes the original full derivation and asserts that the
+    reused value is exactly equal. It never changes a value or a decision.
+    """
+    import json
+
+    from beta_engine.application import calendar_native_tour_context as context
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalCompetitionCheckpoint
+    from beta_engine.infrastructure.db import calendar_sporting_checkpoint as sporting
+    from beta_engine.infrastructure.db import repositories
+
+    seen = {"capture": [], "context": [], "texts": []}
+    capture, body_fingerprint, payload_text = (
+        sporting.capture_checkpoint, context._checkpoint_body_fingerprint, context.working_payload_text)
+
+    def observed_capture(session, payload, evidence, **kwargs):
+        state = capture(session, payload, evidence, **kwargs)
+        component = payload["content"].get(sporting.COMPONENT_KEY)
+        previous = kwargs.get("_previous_read")
+        if component is not None:
+            assert component["fingerprint"] == canonical_hash(component["state"])
+            parent = kwargs.get("_signed_parent_component")
+            seen["capture"].append(previous is not None and state is previous.state
+                                   and type(state) is GlobalCompetitionCheckpoint
+                                   and (parent is None or parent["fingerprint"] != component["fingerprint"]))
+        return state
+
+    def observed_body_fingerprint(checkpoint, body):
+        value = body_fingerprint(checkpoint, body)
+        assert value == canonical_hash(body)
+        seen["context"].append(type(checkpoint) is GlobalCompetitionCheckpoint)
+        return value
+
+    def observed_text(payload):
+        text = payload_text(payload)
+        assert text == repositories._to_json(payload)
+        assert json.loads(text) == payload
+        seen["texts"].append(text)
+        return text
+
+    monkeypatch.setattr(sporting, "capture_checkpoint", observed_capture)
+    monkeypatch.setattr(context, "_checkpoint_body_fingerprint", observed_body_fingerprint)
+    monkeypatch.setattr(context, "working_payload_text", observed_text)
+    return seen
+
+
+def test_save_boundary_derives_each_exact_value_once_with_identical_results(
+    tmp_path, before_first_entry, replays, derivations, monkeypatch,
+):
+    """The reused fingerprint, proof key and row text equal the full derivations.
+
+    The global v13 checkpoint fingerprint is taken from this Save's own strict
+    read of the unchanged frozen model, and the written row text is the very
+    text whose digest keyed the completed Working proof. The committed payload
+    equals that of the original complete path (proofs cleared)."""
+    from beta_engine.infrastructure.db import repositories
+
+    import hashlib
+
+    import beta_engine.api.deps as deps
+
+    results = {}
+    for arm in ("reuse", "forced"):
+        # The same id sequence in both arms, so both write comparable bytes.
+        counters = {}
+
+        def ids(kind, counters=counters):
+            counters[kind] = counters.get(kind, 0) + 1
+            return f"{kind}-{hashlib.sha256(f'derived:{kind}:{counters[kind]}'.encode()).hexdigest()[:32]}"
+
+        monkeypatch.setattr(deps, "_new_product_entity_id", ids)
+        path = drawn_case(tmp_path, before_first_entry, f"derived-{arm}")
+        with ApiServer(database_url=f"sqlite:///{path}") as server:
+            enter_approve_draw(server)
+            save_tour(server)  # a due draw is saved before any match
+            # A played match changes the live global checkpoint itself.
+            execute(server, command(inspect(server), "next-match", name="derived-match"))
+            view = inspect(server)
+            if arm == "forced":
+                clear_proofs(server)
+            derivations["capture"].clear()
+            derivations["texts"].clear()
+            status, receipt = post_save(server, save_request(view))
+            assert status == 201, receipt
+            payload = head_payload(server, receipt["saved_revision"]["revision_id"])
+            results[arm] = payload
+            # A changed live checkpoint really was captured, through the reuse.
+            assert any(derivations["capture"]), derivations["capture"]
+            # Exactly one row text was derived for the proof key; on the
+            # replayed path it is the text written, byte for byte.
+            assert len(derivations["texts"]) == 1
+            assert (derivations["texts"][0] == repositories._to_json(payload)) is True
+            after = inspect(server)
+            assert after["saved"] and after["save_projection_fingerprint"] == view["save_projection_fingerprint"]
+    # The dirty Inspect/post-command context derived the v13 fingerprint too.
+    assert any(derivations["context"])
+    assert results["reuse"] == results["forced"]
+
+
+def test_failed_save_after_the_proof_key_rolls_back_and_retries_exactly(
+    tmp_path, before_first_entry, replays, monkeypatch,
+):
+    """A failure after the row text was prepared leaves no revision and no
+    stale text; the retry commits exactly the payload of an untouched Save."""
+    from beta_engine.infrastructure.db import repositories
+
+    original = repositories._saved_revision_content_hash_from_new_canonical_parts
+    failures = []
+
+    def fail_once(**kwargs):
+        if not failures:
+            failures.append(kwargs["payload_json"])
+            raise ValueError("injected failure after the prepared row text")
+        return original(**kwargs)
+
+    path = drawn_case(tmp_path, before_first_entry, "rollback")
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        enter_approve_draw(server)
+        view = inspect(server)
+        count = revision_count(path)
+        monkeypatch.setattr(repositories, "_saved_revision_content_hash_from_new_canonical_parts", fail_once)
+        status, detail = post_save(server, save_request(view))
+        assert status == 409 and "injected failure" in str(detail), detail
+        assert revision_count(path) == count
+        assert not inspect(server)["saved"]
+        before = len(replays)
+        status, receipt = post_save(server, save_request(inspect(server)))
+        assert status == 201, receipt
+        assert len(replays) - before == 0  # the exact proof is still valid
+        retried = head_payload(server, receipt["saved_revision"]["revision_id"])
+        assert failures == [repositories._to_json(retried)]
+    monkeypatch.setattr(repositories, "_saved_revision_content_hash_from_new_canonical_parts", original)
+
+    path = drawn_case(tmp_path, before_first_entry, "rollback-control")
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        enter_approve_draw(server)
+        status, receipt = post_save(server, save_request(inspect(server)))
+        assert status == 201, receipt
+        assert head_payload(server, receipt["saved_revision"]["revision_id"]) == retried
+
+
+def test_first_saved_inspect_rebinds_an_oversize_live_checkpoint_by_its_exact_bytes(
+    tmp_path, before_first_entry, monkeypatch,
+):
+    """With the value caches bypassed (as for the W16 checkpoint), the Save's
+    strict read records the canonical hash of exactly the live bytes; the first
+    Saved Inspect then rebinds the unchanged row without hashing it again and
+    answers exactly as with no record. Changed bytes are decoded again."""
+    import json as json_module
+
+    from beta_engine.infrastructure.db import native_fork_source_projection as projection
+
+    monkeypatch.setattr(projection, "MAX_LIVE_COMPONENT_BYTES", 1)
+    known = []
+    lookup = projection.known_live_value_fingerprint
+
+    def observed_lookup(repository, **kwargs):
+        value = lookup(repository, **kwargs)
+        known.append(value is not None)
+        return value
+
+    monkeypatch.setattr(projection, "known_live_value_fingerprint", observed_lookup)
+    views = {}
+    for arm in ("rebind", "forgotten"):
+        path = drawn_case(tmp_path, before_first_entry, f"oversize-{arm}")
+        with ApiServer(database_url=f"sqlite:///{path}") as server:
+            enter_approve_draw(server)
+            status, receipt = post_save(server, save_request(inspect(server)))
+            assert status == 201, receipt
+            repository = server.app.state.runtime.repository
+            if arm == "forgotten":
+                with repository._revision_validation_lock:
+                    repository._live_value_fingerprints.clear()
+            known.clear()
+            view = inspect(server)
+            assert view["saved"]
+            head = receipt["saved_revision"]["revision_id"]
+            views[arm] = json_module.dumps(view, sort_keys=True).replace(head, "HEAD")
+            assert known and known[0] is (arm == "rebind")
+            # A real later change of the live row is decoded again, not rebound.
+            with repository._session_factory() as session:
+                from beta_engine.infrastructure.db.models import CalendarPlayerSportingCheckpointModel
+                row = session.get(CalendarPlayerSportingCheckpointModel, ("run", "branch"))
+                raw = row.payload_json
+            changed = json_module.dumps(json_module.loads(raw), sort_keys=True, indent=1)
+            assert changed != raw
+            assert projection.known_live_value_fingerprint(
+                repository, run_id="run", branch_id="branch", kind="calendar_player_sporting_checkpoint",
+                raw=changed) is None
+    assert views["rebind"] == views["forgotten"]

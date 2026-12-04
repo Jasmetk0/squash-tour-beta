@@ -504,3 +504,87 @@ def test_checkpoint_replacement_rechecks_actual_bytes_even_with_warm_decode(use_
         storage.replace_checkpoint(session, **args)
         session.rollback()
     engine.dispose()
+
+
+def test_working_proof_key_is_the_digest_of_the_exact_saved_row_encoding():
+    """The in-memory Working proof key identifies the complete payload value
+    exactly as canonical_hash did, via the text the Save writer stores."""
+    import hashlib
+    import json
+
+    from beta_engine.application.calendar_native_tour_context import (
+        working_payload_text, working_proof_signature,
+    )
+    from beta_engine.infrastructure.db.repositories import _to_json
+
+    revision = SimpleNamespace(saved_head_revision_id='head')
+    payload = {'b': [1, 2.5, None, True], 'a': {'name': 'Správce Žan', 'z': {}}}
+    text = working_payload_text(payload)
+    assert text == _to_json(payload) and text.isascii() and json.loads(text) == payload
+    key = working_proof_signature(revision, payload)
+    assert key == ('head', hashlib.sha256(text.encode()).hexdigest())
+    assert working_proof_signature(revision, payload, _payload_text=text) == key
+    assert working_proof_signature(revision, dict(reversed(payload.items()))) == key
+    for changed in ({**payload, 'b': [1.0, 2.5, None, True]}, {**payload, 'b': [1, 2.5, None, 1]},
+                    {**payload, 'a': {'name': 'Spravce Zan', 'z': {}}}, {**payload, 'c': None}):
+        assert working_proof_signature(revision, changed)[1] != key[1]
+    assert working_proof_signature(SimpleNamespace(saved_head_revision_id='other'), payload) != key
+
+
+@pytest.mark.parametrize('oversize', [False, True])
+def test_save_read_records_the_hash_of_exactly_its_bytes_for_the_next_saved_read(oversize, monkeypatch):
+    """Save's strict read binds its verified value hash to the digest of the
+    complete row bytes (also when too large to retain the value). The next
+    load of the identical row rebinds without parsing; changed bytes do not."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.infrastructure.db import native_fork_source_projection as projection
+    from beta_engine.infrastructure.db.models import CalendarPlayerSportingCheckpointModel
+
+    class Checkpoint(Part):
+        run_id: str = 'run'
+        branch_id: str = 'branch'
+
+        @property
+        def fingerprint(self):
+            return canonical_hash(self.model_dump(mode='json'))
+
+    if oversize:
+        monkeypatch.setattr(projection, 'MAX_LIVE_COMPONENT_BYTES', 1)
+    decodes = []
+
+    def parse(raw):
+        decodes.append(raw)
+        return Checkpoint.model_validate_json(raw)
+
+    monkeypatch.setattr(storage, 'parse_checkpoint_json', parse)
+    repo = SimpleNamespace(_revision_validation_lock=Lock())
+    saved, live = Checkpoint(values={'a': 1}), Checkpoint(values={'a': 2})
+    engine = create_engine('sqlite://')
+    CalendarPlayerSportingCheckpointModel.__table__.create(engine)
+    with Session(engine) as session:
+        row = CalendarPlayerSportingCheckpointModel(run_id='run', branch_id='branch',
+            fingerprint=saved.fingerprint, payload_json=saved.model_dump_json())
+        session.add(row)
+        session.flush()
+        read = storage.read_checkpoint_for_save(session, run_id='run', branch_id='branch', repository=repo)
+        assert read.state == saved and read.fingerprint == saved.fingerprint and len(decodes) == 1
+        assert projection.known_live_value_fingerprint(repo, run_id='run', branch_id='branch',
+            kind=storage.COMPONENT_KEY, raw=row.payload_json) == saved.fingerprint
+        assert storage.load_checkpoint(session, run_id='run', branch_id='branch',
+            _verified_source=saved, _repository=repo) is saved
+        assert len(decodes) == 1
+        # A real data change: the record of the old bytes cannot rebind it.
+        row.fingerprint, row.payload_json = live.fingerprint, live.model_dump_json()
+        session.flush()
+        assert storage.load_checkpoint(session, run_id='run', branch_id='branch',
+            _verified_source=saved, _repository=repo) == live
+        assert len(decodes) == 2
+        # Changed bytes declaring the Saved hash are hashed and rejected.
+        row.fingerprint = saved.fingerprint
+        session.flush()
+        with pytest.raises(ValueError, match='identity/hash mismatch'):
+            storage.load_checkpoint(session, run_id='run', branch_id='branch',
+                _verified_source=saved, _repository=repo)

@@ -40,7 +40,7 @@
 | `newport` | [Campbell's Hall of Fame Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#campbells-hall-of-fame-tennis-championships-2009) | Newport | ATP 250 | 2009-07-06 – 2009-07-12 | @@STATUS:newport@@ |
 | `bastad` | [Catella Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#catella-swedish-open-2009) | Båstad | ATP 250 | 2009-07-13 – 2009-07-19 | @@STATUS:bastad@@ |
 | `stuttgart` | [Mercedes Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedes-cup-2009) | Stuttgart | ATP 250 | 2009-07-13 – 2009-07-19 | @@STATUS:stuttgart@@ |
-| `atlanta` | Indianapolis | Indianapolis | ATP 250 | 2009-07-19 – 2009-07-26 | @@STATUS:atlanta@@ |
+| `atlanta` | [Indianapolis Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#indianapolis-tennis-championships-2009) | Indianapolis | ATP 250 | 2009-07-19 – 2009-07-26 | @@STATUS:atlanta@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2009-07-19 – 2009-07-26 | @@STATUS:hamburg@@ |
 | `gstaad` | Swiss Open Gstaad [alias] | — | ATP 250 | 2009-07-26 – 2009-08-02 | @@STATUS:gstaad@@ |
 | `los_cabos` | Los Angeles | Los Angeles | ATP 250 | 2009-07-27 – 2009-08-02 | @@STATUS:los_cabos@@ |

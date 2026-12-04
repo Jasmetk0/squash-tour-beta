@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"guaruja-1991","coverage":"| 1991 | [Guarujá](#guaruja-1991) | ✓* | ? | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+<!-- tennis-profile {"anchor":"guarujá-1991","coverage":"| 1991 | [Guarujá](#guarujá-1991) | ✓* | ? | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
 ## Guarujá 1991
 
 **Stav: ROZPRACOVÁNO** (I/Z doloženy s výhradami; T/H/E/D/R/B/P otevřeny).

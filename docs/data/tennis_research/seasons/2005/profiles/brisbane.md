@@ -8,8 +8,19 @@
 - Celkový fond na ATP losech USD 419 000; německá a nizozemská evidence rozlišuje USD 394 000 prize money a 419 000 financial commitment. Dobový italský přehled uvádí 380 000, nerozhoduje o skutečné konečné částce. [ADL05-1/2/5/6/7]
 
 ### T/H — Termíny a program
-- Main plánované ATP okno 2005-01-03–2005-01-09. Q začátek 2005-01-01 (italský přehled a datovaný výsledek Q1); konec NEOVĚŘENO, nejpozději před doloženým Main zápasem kvalifikanta 2005-01-04. Datum 3–9 ledna na Q PDF označuje turnajové okno, nikoli datum Q1. [ADL05-1/2/5/8/9]
-- Pracovní rekonstrukce Main: R32 3–4.1., R16 5–6.1., QF 7.1., SF 8.1., F 9.1. R32 dne 4.1. doložen ABC; QF 7.1. a plán SF 8.1. dobová zpráva; F 9.1. doložen dobovým výsledkem. Úplná původní plánovaná okna R32/R16, data Q2/Q3 a případné přestávky NEOVĚŘENO; rekonstrukci nepoužívat jako potvrzený harmonogram. [ADL05-8/10/11]
+- Main plánované ATP okno 2005-01-03–2005-01-09. Q začátek 2005-01-01 (italský přehled a datované výsledky Q1); skutečný konec 2005-01-03 je nyní nezávisle doložen dobovým francouzským reportem o pondělním třetím vítězství Clémenta nad Bakerem a úplnou výsledkovou databází. Datum 3–9 ledna na Q PDF označuje turnajové okno, nikoli datum Q1. Nominální konec Q nadále neověřen. [ADL05-1/2/5/8/9/13/14]
+| Fáze | Skutečné místní datum (pracovní) | Počet zápasů |
+|---|---|---:|
+| Q1 | 2005-01-01 | 16 (včetně jedné skreče po zahájení) |
+| Q2 | 2005-01-02 | 8 |
+| Q3 | 2005-01-03 | 4 |
+| R32 | 2005-01-03 a 04 | 6 + 10 |
+| R16 | 2005-01-05 a 06 | 4 + 4 |
+| QF | 2005-01-07 | 4 |
+| SF | 2005-01-08 | 2 |
+| F | 2005-01-09 | 1 |
+
+- Celkem 28 Q a 31 Main zápasů dle úplné sekundární databáze; výsledky postupujících odpovídají originálnímu pavouku. Všichni čtyři kvalifikanti zahájili Main v úterý 4.1. (Lisnard a de Chaunac proti sobě). Dobový ABC potvrzuje Clémentův R32 dne 4.1., L'Orient-Le Jour jeho Q3 dne 3.1., další dobové zdroje QF 7.1., plán SF 8.1. a F 9.1. [ADL05-8/10/11/13/14] Databázové datum nepovažovat za původní plán; úplný nominální denní program všech kol, sessions a přestávek chybí. Q3 v pondělí není bez dalšího důkaz změny původního plánu.
 
 ### E/D — Vstup a struktura (mužská dvouhra)
 | Fáze | Kapacita | Nasazení | BYE | Struktura |
@@ -49,5 +60,7 @@
 - ADL05-10: [The Independent, 8.1.2005](https://www.independent.co.uk/sport/tennis/hewitt-s-loss-fails-to-derail-australian-open-hopes-495684.html) — QF a plán SF.
 - ADL05-11: [Arab News, 10.1.2005](https://www.arabnews.com/archive/260762) — dobový report finále a částky vítěze.
 - ADL05-12: [USTA 2005 US Open Series bonus system](https://s3.amazonaws.com/ustaassets/assets/628/usta_import/ousos/dps/doc_380_9.pdf#page=1) — pouze kontext odlišné bonusové soutěže; nepoužívat jako ATP předpis.
-- Otevřené blokující oblasti T/H/E/R/B/P; doplňkové mezery: přesné denní počty, PDF bajty a SHA-256, původní pořadatelský web.
+- ADL05-13: [GameSetPredict — Main/Q](https://www.gamesetpredict.com/tournament/next-generation-hardcourts-2005-atp/) — 31 Main a 28 Q zápasů včetně skreče, datování všech kol, skutečné denní počty; moderní kategorii ATP 250 nepřebírat.
+- ADL05-14: [L'Orient-Le Jour, dobový report z ledna 2005](https://www.lorientlejour.com/article/490406/TennisClement_sur_la_route_de_Hewitt_a_Adelaide%2528photo%2529.html) — nezávislé potvrzení pondělního závěrečného Q zápasu Clément–Baker a postupu Lisnarda a de Chaunaca.
+- Otevřené blokující oblasti T/H/E/R/B/P; doplňkové mezery: PDF bajty a SHA-256, původní pořadatelský web. Skutečné denní počty doplněny sekundárně; jejich normativní plán zůstává otevřený.
 

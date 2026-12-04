@@ -215,7 +215,7 @@ def _record(row, data, request_id, body):
     return ack
 
 
-def _parent(session, row, data):
+def _parent(session, row, data, *, repository=None):
     parent = session.get(
         AuthoritativeSimulationCommandModel,
         (row.run_id, row.branch_id, row.parent_command_id),
@@ -228,7 +228,7 @@ def _parent(session, row, data):
     if data.get("state") in TERMINAL and parent.status != data["state"]:
         raise ValueError("Task terminal state differs from its authoritative parent")
     if isinstance(parse_full_simulation_command(data["command"]), NativeFullSimulationCommand):
-        validate_native_parent(session, parent, payload)
+        validate_native_parent(session, parent, payload, _repository=repository)
         if payload["resume_command"] != data["command"]:
             raise ValueError("Task parent immutable native command mismatch")
         return parent, payload
@@ -338,9 +338,9 @@ def _progress_evidence(session, row, parent, frozen, command, branch_ordinal, ca
     }
 
 
-def _project(session, row, observer_instance=None, calendar_cache=None):
+def _project(session, row, observer_instance=None, calendar_cache=None, repository=None):
     data = _read(row)
-    parent, frozen = _parent(session, row, data)
+    parent, frozen = _parent(session, row, data, repository=repository)
     run, branch = (
         session.get(RunContainerModel, row.run_id),
         session.get(RunBranchModel, row.branch_id),
@@ -395,7 +395,7 @@ def _project(session, row, observer_instance=None, calendar_cache=None):
         from beta_engine.application.native_full_simulation import (
             read_native_task_progress,
         )
-        ordinal, native_count, native_source = read_native_task_progress(session, run_id=row.run_id, branch_id=row.branch_id, parent=frozen)
+        ordinal, native_count, native_source = read_native_task_progress(session, run_id=row.run_id, branch_id=row.branch_id, parent=frozen, _repository=repository)
     # The immutable command selects its original Saved clock. Today's Run/head
     # may have been extended/restored; never use it to reinterpret this task.
     calendar_key = (row.run_id, command.expected_revision_id)
@@ -404,7 +404,7 @@ def _project(session, row, observer_instance=None, calendar_cache=None):
     if calendar_key not in calendar_cache:
         # Content-hash checked on first sight of these exact row bytes.
         calendar_cache[calendar_key] = verified_revision_calendar(
-            session, run_id=row.run_id, revision_id=command.expected_revision_id
+            session, run_id=row.run_id, revision_id=command.expected_revision_id, _repository=repository
         )
     calendar = calendar_cache[calendar_key]
     evidence = _progress_evidence(session, row, parent, frozen, command, ordinal, calendar)
@@ -448,9 +448,11 @@ def _project(session, row, observer_instance=None, calendar_cache=None):
 
 
 def inspect_tasks(
-    factory, *, run_id=None, branch_id=None, task_id=None, observer_instance=None
+    factory, *, run_id=None, branch_id=None, task_id=None, observer_instance=None, repository=None
 ):
-    with factory() as session:
+    from beta_engine.infrastructure.db.native_fork_runtime_state import native_read_proof_scope
+
+    with factory() as session, native_read_proof_scope():
         session.execute(text("BEGIN"))
         query = select(FullSimulationTaskModel).order_by(
             FullSimulationTaskModel.task_id
@@ -471,7 +473,7 @@ def inspect_tasks(
         calendars = {}
         return {
             "schema_version": "full_simulation_tasks.v1",
-            "tasks": [_project(session, r, observer_instance, calendars) for r in rows],
+            "tasks": [_project(session, r, observer_instance, calendars, repository) for r in rows],
         }
 
 

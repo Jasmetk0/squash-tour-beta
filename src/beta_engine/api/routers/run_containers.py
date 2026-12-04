@@ -923,7 +923,7 @@ def restore_saved_revision(
 def get_global_full_simulation_tasks(request: Request, runtime: ApiRuntime = Depends(get_runtime)):
     from beta_engine.application.full_simulation_tasks import inspect_tasks
     try:
-        return inspect_tasks(runtime.repository._session_factory,observer_instance=request.app.state.full_simulation_worker.instance)
+        return inspect_tasks(runtime.repository._session_factory,observer_instance=request.app.state.full_simulation_worker.instance,repository=runtime.repository)
     except (KeyError, TypeError, ValueError) as exc:
         raise HTTPException(409, detail={"code":"full_simulation_task_conflict","message":str(exc)}) from exc
 

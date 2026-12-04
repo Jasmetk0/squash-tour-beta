@@ -2651,7 +2651,7 @@ def start_full_simulation_task(run_id: str, branch_id: str, payload: FullSimulat
 def get_full_simulation_tasks(run_id: str, branch_id: str,
         runtime: Annotated[ApiRuntime, Depends(get_runtime)], request: Request, task_id: str | None = None):
     try:
-        return inspect_tasks(runtime.repository._session_factory,run_id=run_id,branch_id=branch_id,task_id=task_id,observer_instance=request.app.state.full_simulation_worker.instance)
+        return inspect_tasks(runtime.repository._session_factory,run_id=run_id,branch_id=branch_id,task_id=task_id,observer_instance=request.app.state.full_simulation_worker.instance,repository=runtime.repository)
     except (KeyError,TypeError,ValueError) as exc:
         raise HTTPException(409, detail={"code":"full_simulation_task_conflict","message":str(exc)}) from exc
 

@@ -171,6 +171,30 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
     return model.model_validate_json(raw)
 
 
+def task_checkpoint_progress(repository, *, run_id, branch_id, raw_digest):
+    """Scalar read projection for exact actual v13 bytes; grants no write authority."""
+    if repository is None:
+        return None
+    with repository._revision_validation_lock:
+        cache = getattr(repository, "_task_checkpoint_progress", {})
+        return cache.get((run_id, branch_id, raw_digest))
+
+
+def remember_task_checkpoint_progress(repository, *, raw_digest, checkpoint, canonical_fingerprint):
+    """Supply facts only after proving this strict v13 value equals the actual JSON."""
+    if repository is None or checkpoint.schema_version != "calendar_sporting_checkpoint.v13":
+        return
+    owner = (checkpoint.run_id, checkpoint.branch_id)
+    facts = (canonical_fingerprint, json.dumps(checkpoint.week.model_dump(mode="json"), sort_keys=True), owner)
+    with repository._revision_validation_lock:
+        cache = getattr(repository, "_task_checkpoint_progress", None)
+        if cache is None:
+            cache = repository._task_checkpoint_progress = {}
+        cache[(*owner, raw_digest)] = facts
+        while len(cache) > 16:
+            cache.pop(next(iter(cache)))
+
+
 def load_checkpoint(session, *, run_id, branch_id, _verified_source=None, _repository=None):
     row = session.get(CalendarPlayerSportingCheckpointModel, (run_id, branch_id))
     if row is None:
@@ -185,12 +209,19 @@ def load_checkpoint(session, *, run_id, branch_id, _verified_source=None, _repos
             known_live_value_fingerprint, remember_live_value_fingerprint,
         )
 
+        raw_digest = hashlib.sha256(row.payload_json.encode("utf-8")).digest() if _repository is not None else None
         actual = known_live_value_fingerprint(_repository, run_id=run_id, branch_id=branch_id,
-            kind=COMPONENT_KEY, raw=row.payload_json)
+            kind=COMPONENT_KEY, raw=row.payload_json, _raw_digest=raw_digest)
         if actual is None:
             actual = canonical_hash(json.loads(row.payload_json))
             remember_live_value_fingerprint(_repository, run_id=run_id, branch_id=branch_id,
-                kind=COMPONENT_KEY, raw=row.payload_json, fingerprint=actual)
+                kind=COMPONENT_KEY, raw=row.payload_json, fingerprint=actual, _raw_digest=raw_digest)
+            if actual == row.fingerprint:
+                # The exact raw JSON just hashed to the independently validated
+                # strict Saved model. A decode memo on its own may include
+                # model defaults that were absent from the source JSON.
+                remember_task_checkpoint_progress(_repository, raw_digest=raw_digest,
+                    checkpoint=_verified_source, canonical_fingerprint=actual)
         if actual == row.fingerprint:
             # Saved serialization sorts mapping keys (e.g. sets_won), while
             # live MatchEngine JSON retains insertion order. Compare canonical

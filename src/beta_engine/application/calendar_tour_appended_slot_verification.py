@@ -56,6 +56,7 @@ that the next reader or Save captures (both are keyed by complete actual
 content and reused only for identical input).
 """
 
+import hashlib
 import json
 
 from sqlalchemy import select
@@ -153,14 +154,16 @@ def _appended_event(reference, new_raw):
         or not new_raw.endswith(']}')
     ):
         return None
-    entries = json.loads('[' + new_raw[len(head) + 1:-2] + ']')
+    event_text = new_raw[len(head) + 1:-2]
+    entries = json.loads('[' + event_text + ']')
     if len(entries) != 1:
         return None
     entry = entries[0]
     if not isinstance(entry, dict) or entry.get('schema_version') not in _SLOT_SCHEMAS:
         return None
     # The same strict per-event validator parse_checkpoint_json uses.
-    return GlobalSlot.model_validate_json(json.dumps(entry))
+    event = GlobalSlot.model_validate_json(json.dumps(entry))
+    return event, event_text
 
 
 def verify_appended_slot(service, session, run_id, branch_id, successor, base, *,
@@ -271,9 +274,10 @@ def _verify(service, session, run_id, branch_id, successor, base, *, _fingerprin
         return None
 
     # 3. Checkpoint: the authenticated prefix plus one strictly decoded event.
-    event = _appended_event(cp_pre.model_dump_json(), new_raw)
-    if event is None:
+    parsed_event = _appended_event(cp_pre.model_dump_json(), new_raw)
+    if parsed_event is None:
         return None
+    event, event_text = parsed_event
     with global_replay_projection_scope():
         for value, fingerprint in base['fingerprints'].values():
             _prime_private_fingerprint(value, fingerprint)
@@ -385,6 +389,18 @@ def _verify(service, session, run_id, branch_id, successor, base, *, _fingerprin
     remember_live_calendar_component(repository, run_id=run_id, branch_id=branch_id,
         kind=SPORTING_KEY, raw=new_raw, value=checkpoint, fingerprint=fingerprint)
     remember_working_proof(repository, working_proof_signature(revision, payload))
+    # The prefix is already byte-identical to its strict model serialization.
+    # Require the same for the suffix to bind the task's raw canonical hash
+    # (including defaults) to the independently verified successor fingerprint.
+    if event_text == event.model_dump_json():
+        from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
+            remember_task_checkpoint_progress,
+        )
+
+        remember_task_checkpoint_progress(
+            repository, raw_digest=hashlib.sha256(new_raw.encode("utf-8")).digest(),
+            checkpoint=checkpoint, canonical_fingerprint=fingerprint,
+        )
     # Outputs only after success, so a fallback starts from empty carriers.
     if _fingerprints is not None:
         _fingerprints[id(checkpoint)] = (checkpoint, fingerprint)

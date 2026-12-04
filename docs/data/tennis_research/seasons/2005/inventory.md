@@ -30,7 +30,7 @@
 | `houston` | Houston | Houston | International Series | 2005-04-18 – 2005-04-24 | @@STATUS:houston@@ |
 | `estoril` | Estoril | Estoril | International Series | 2005-04-25 – 2005-05-01 | @@STATUS:estoril@@ |
 | `munich` | Munich | Munich | International Series | 2005-04-25 – 2005-05-01 | @@STATUS:munich@@ |
-| `rome` | Internazionali BNL d’Italia [alias] | — | Masters Series | 2005-05-02 – 2005-05-08 | @@STATUS:rome@@ |
+| `rome` | [Rome](REAL_TENNIS_TOURNAMENT_REGISTER.md#rome-2005) | Rome | Masters Series | 2005-05-02 – 2005-05-08 | @@STATUS:rome@@ |
 | `hamburg` | Hamburg Open [alias] | — | Masters Series | 2005-05-09 – 2005-05-15 | @@STATUS:hamburg@@ |
 | `poertschach_2008` | St. Pölten | St. Pölten | International Series | 2005-05-16 – 2005-05-22 | @@STATUS:poertschach_2008@@ |
 | `halle` | Halle | Halle | International Series | 2005-06-06 – 2005-06-12 | @@STATUS:halle@@ |

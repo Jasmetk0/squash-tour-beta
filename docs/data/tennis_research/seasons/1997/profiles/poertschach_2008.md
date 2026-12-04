@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"st-polten-1997","coverage":"| 1997 | [St. Pölten](#st-polten-1997) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"st-pölten-1997","coverage":"| 1997 | [St. Pölten](#st-pölten-1997) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## St. Pölten 1997
 
 **Stav: ROZPRACOVÁNO**. Rešerše 2026-12-04; mužská dvouhra. Oficiální ITF a archiv jeho původní stránky, dobová AFP a úplné sekundární losy. Nominální velikosti losů doloženy; původní harmonogram, vstupní předpis, bodová třída a odměny jednotlivých fází nedoloženy.

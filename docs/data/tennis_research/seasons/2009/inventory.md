@@ -60,7 +60,7 @@
 | `stockholm` | [If Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#if-stockholm-open-2009) | Stockholm | ATP 250 | 2009-10-19 – 2009-10-25 | @@STATUS:stockholm@@ |
 | `st_petersburg` | [St. Petersburg Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#st-petersburg-open-2009) | St. Petersburg | ATP 250 | 2009-10-25 – 2009-11-01 | @@STATUS:st_petersburg@@ |
 | `montpellier` | [Grand Prix de Tennis de Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#grand-prix-de-tennis-de-lyon-2009) | Lyon | ATP 250 | 2009-10-26 – 2009-11-01 | @@STATUS:montpellier@@ |
-| `vienna` | Vienna | Vienna | ATP 250 | 2009-10-26 – 2009-11-01 | @@STATUS:vienna@@ |
+| `vienna` | [Bank Austria TennisTrophy](REAL_TENNIS_TOURNAMENT_REGISTER.md#bank-austria-tennistrophy-2009) | Vienna | ATP 250 | 2009-10-26 – 2009-11-01 | @@STATUS:vienna@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2009-11-02 – 2009-11-08 | @@STATUS:basel@@ |
 | `brussels` | Valencia | Valencia | ATP 500 | 2009-11-02 – 2009-11-08 | @@STATUS:brussels@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2009-11-08 – 2009-11-15 | @@STATUS:paris_masters@@ |

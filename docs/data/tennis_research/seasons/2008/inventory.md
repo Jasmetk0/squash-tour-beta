@@ -49,7 +49,7 @@
 | `canadian_open` | [Rogers Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#rogers-masters-2008) | Toronto | Masters Series | 2008-07-21 – 2008-07-27 | @@STATUS:canadian_open@@ |
 | `cincinnati` | [Western & Southern Financial Group Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-financial-group-masters-2008) | Mason (Cincinnati) | Masters Series | 2008-07-28 – 2008-08-03 | @@STATUS:cincinnati@@ |
 | `los_cabos` | [Countrywide Classic](REAL_TENNIS_TOURNAMENT_REGISTER.md#countrywide-classic-2008) | Los Angeles | International Series | 2008-08-04 – 2008-08-10 | @@STATUS:los_cabos@@ |
-| `washington` | Mubadala Citi DC Open [alias] | — | International Series | 2008-08-10 – 2008-08-17 | @@STATUS:washington@@ |
+| `washington` | [Legg Mason Tennis Classic](REAL_TENNIS_TOURNAMENT_REGISTER.md#legg-mason-tennis-classic-2008) | Washington, D.C. | International Series | 2008-08-10 – 2008-08-17 | @@STATUS:washington@@ |
 | `winston_salem` | New Haven | New Haven | International Series | 2008-08-17 – 2008-08-24 | @@STATUS:winston_salem@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | International Series | 2008-09-08 – 2008-09-14 | @@STATUS:belgrade_clay_2021@@ |
 | `bangkok_2013` | Thailand Open Bangkok 2013 [alias] | — | International Series | 2008-09-22 – 2008-09-28 | @@STATUS:bangkok_2013@@ |

@@ -45,6 +45,13 @@ jobs:
             --harness "$RUNNER_TEMP/giant.py" --setup-timeout 900 \
             2>&1 | tee "$RUNNER_TEMP/full-2006/results/prepare.log"
           cp "$RUNNER_TEMP/full-2006/draw/input.json" "$RUNNER_TEMP/full-2006/results/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: issue-2006-w16-frozen-draw-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/full-2006/draw/input.sqlite
+            ${{ runner.temp }}/full-2006/draw/input.json
+          retention-days: 7
       - name: Normal 120-second transport
         id: normal
         continue-on-error: true
@@ -54,7 +61,7 @@ jobs:
       - name: Real diagnostic timings and attribution
         if: always() && !cancelled()
         run: |
-          for arm in timing-A1 timing-A2 profile-A; do
+          for arm in profile-A timing-A1 timing-A2; do
             extra=()
             if [[ "$arm" == profile-A ]]; then extra+=(--profile); fi
             python -u scripts/profile_native_full_simulation_long.py \

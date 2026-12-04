@@ -186,6 +186,7 @@ def profile(server):
     from sqlalchemy import event
 
     from beta_engine.application import (
+        calendar_global_slot_service,
         calendar_native_tour_context,
     )
     from beta_engine.application import (
@@ -199,7 +200,6 @@ def profile(server):
     )
     from beta_engine.application.calendar_tour_service import CalendarTourService
     from beta_engine.application.run_working_draft_service import RunWorkingDraftService
-    from beta_engine.domain.tournaments import calendar_global_slots
     from beta_engine.infrastructure.db import (
         calendar_sporting_checkpoint as cp,
     )
@@ -334,7 +334,7 @@ def profile(server):
         (CalendarTourService, "_verify_installed", "post-state"),
         (CalendarTourService, "_prepare_from_context", "prepare"),
         (CalendarTourService, "_apply", "apply"),
-        (calendar_global_slots, "prepare_global_slot", "matches"),
+        (calendar_global_slot_service, "prepare_global_slot", "matches"),
         (appended, "verify_appended_slot", "append-verifier"),
         (calendar_native_tour_context, "native_working_context", "native-working"),
         (Repo, "_validated_branch_revision_lineage_in_session", "lineage"),
@@ -476,8 +476,8 @@ def deterministic_uuids():
 repro.deterministic_ids(f"full-2006:run:{week}:{phase}")
 deterministic_uuids()
 server = repro.start(database)
-report = profile(server)
 with server:
+    report = profile(server)
     try:
         if phase == "before-restart":
             with section("review"):

@@ -56,7 +56,7 @@
 | `kitzbuhel` | Kitzbühel | Kitzbühel | World Series | 1995-07-31 – 1995-08-06 | @@STATUS:kitzbuhel@@ |
 | `los_cabos` | Los Angeles | Los Angeles | World Series | 1995-07-31 – 1995-08-06 | @@STATUS:los_cabos@@ |
 | `prague_1999` | Prague | Prague | World Series | 1995-07-31 – 1995-08-06 | @@STATUS:prague_1999@@ |
-| `cincinnati` | Cincinnati | Cincinnati | Championship Series Single Week | 1995-08-07 – 1995-08-13 | @@STATUS:cincinnati@@ |
+| `cincinnati` | Cincinnati | Mason (ATP: Cincinnati) | Championship Series Single Week | 1995-08-07 – 1995-08-13 | @@STATUS:cincinnati@@ |
 | `san_marino_2000` | San Marino | San Marino | World Series | 1995-08-07 – 1995-08-13 | @@STATUS:san_marino_2000@@ |
 | `atlanta` | Indianapolis | Indianapolis | Championship Series | 1995-08-14 – 1995-08-20 | @@STATUS:atlanta@@ |
 | `new_haven_1998` | New Haven | New Haven | Championship Series | 1995-08-14 – 1995-08-20 | @@STATUS:new_haven_1998@@ |

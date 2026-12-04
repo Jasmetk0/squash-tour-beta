@@ -66,7 +66,7 @@
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | International Series | 2004-10-25 – 2004-10-31 | @@STATUS:st_petersburg@@ |
 | `stockholm` | Stockholm | Stockholm | International Series | 2004-10-25 – 2004-10-31 | @@STATUS:stockholm@@ |
 | `paris_masters` | Paris | Paris | Masters Series | 2004-11-01 – 2004-11-07 | @@STATUS:paris_masters@@ |
-| `atp_finals` | ATP Finals | Houston | ATP Finals | 2004-11-15 – 2004-11-21 | @@STATUS:atp_finals@@ |
+| `atp_finals` | [Tennis Masters Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#tennis-masters-cup-2004) | Houston | ATP Finals | 2004-11-15 – 2004-11-21 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
 | `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |

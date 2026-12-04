@@ -1,0 +1,26 @@
+<!-- tennis-profile {"anchor":"auckland-2004","coverage":"| 2004 | [Auckland](#auckland-2004) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+## Auckland 2004
+
+**Stav: ROZPRACOVÁNO**
+
+- **I — identita:** Heineken Open, ATP International Series, ATP ID 301, stabilní ID `auckland`. Auckland, Nový Zéland, ASB Tennis Centre, venkovní tvrdý povrch Rebound Ace (výslovně v obou originálních losech). IANA `Pacific/Auckland`, leden NZDT UTC+13:00. Supervisor Gerry Armstrong (los), ředitel Graham Pearce dle sekundárního DE přehledu; právní pořadatel neověřen.
+- **T — termíny:** originální Main i Q los mají společnou hlavičku 2004-01-12 až 2004-01-17; ITF potvrzuje stejné okno a dobová zpráva z 5.1. potvrzuje zahájení Main 12.1. Dobové zprávy potvrzují sobotní finále 17.1. Týdenní ATP archiv a EN přehled uvádějí 12.–18.1.; nezaměňovat týden s přesným koncem soutěže. Společná hlavička Q losu není samostatným dokladem termínů Q; nominální Q začátek a konec neověřeny.
+- **H — program:** doložený Main začátek pondělí 12.1. a skutečné SF pátek 16.1., F sobota 17.1. [AKL04-4/5]. Kandidátní rozpis R32 12.–13., R16 14., QF 15., SF 16., F 17.1. je pouze odvozením ze šestidenního okna a výsledkových kol; původní plán jednotlivých kol a přestávek nebyl získán. TennisExplorer u finále uvádí 16.1., což odporuje místnímu datu doloženému dobovými zprávami; jeho denní štítky nepřebírat bez ověření. Q1–Q3 plán neověřen.
+- **E — vstupy:** konečný Main los obsahuje 3 WC, 4 Q a 25 ostatních pozic; tabulka LL prázdná. Q los má 3 WC a jedno označení AI (v losu Fred Hemmes Jr., význam zkratky v dobovém předpisu neověřen), dalších 28 pozic bez těchto označení. AI nepočítat automaticky jako čtvrtou WC ani LL. Dobové oznámení University of Tennessee 5.1.2004 potvrzuje WC Simona Rey. Nominální rezervy DA/SE/PR, WC kvóty Main/Q a uzávěrky/losovací termíny neověřeny. Poslední přímé akceptace Main 68, Q 232 jsou skutečností konečného losu, ne nominální limit.
+- **D — struktura:** nominální Main 32 dle kalendáře; originální los 32 pozic, 8 seedů, bez BYE, R32/R16/QF/SF/F (16/8/4/2/1 uzlů). Q los 32 pozic, 8 seedů, bez BYE, čtyři sekce po osmi, Q1/Q2/Q3 (16/8/4 uzlů), 4 řádné postupy do Main. Všichni čtyři vítězové Q jsou v Main označeni Q. Skutečné walkovery a skreče nemění počet nominálních uzlů.
+- **R — pravidla:** skutečné skóre Main/Q odpovídá BO3 s tie-breaky. Main nasazení 1 a 2 na koncích losu, zbylých šest na hranicích osmin; v Q seedy 1–4 na začátcích čtyř sekcí, 5–8 na jejich koncích. Q jeden walkover a jedna skreč, Main jeden walkover a jedna skreč. Jde o pozorované provedení, nikoli celý dobový předpis. Pravidla 2004 pro losování, vstup, AI, SE/LL, náhradníky, odstoupení a bodové výjimky dosud nezískána; nepřebírat pozdější předpis.
+- **B — body:** dobová SITA/Pravda 17.1.2004 uvádí vítězi 35 bodů a vedení v aktuálním žebříčku, což odpovídá ATP Champions Race, nikoli plnému Entry rankingu. Kompletní dobová tabulka obou systémů včetně Q a finančního pásma neověřena.
+- **P — odměny:** 379 000 USD prize money dle dobového ATP kalendáře a DE/FR přehledu; 404 000 USD celkové finanční závazky dle DE přehledu, stejná částka v hlavičkách obou ATP losů a dobové zprávě. Vítězná odměna 48 600 USD doložena SITA 17.1.2004. Výplaty ostatních Main/Q fází neověřeny. TennisExplorer zaokrouhluje částku na 400 000 USD, nepřebírat místo přesnějšího dobového dokladu.
+- **Z — prameny:** oba originální ATP losy a kalendář (str. 1 každého dokumentu) ověřeny obrazově. Dobové články a vícejazyčné přehledy ověřují termín a finance; nejistoty výslovně označeny. Nezávislé PDF bajty/hash nezískány.
+
+### Zdroje
+
+- AKL04-1: [ATP Main draw 301, str. 1](https://www.protennislive.com/posting/2004/301/mds.pdf) — identita, termín, Rebound Ace, struktura, vstupní označení, skutečné výsledky.
+- AKL04-2: [ATP Q draw 301, str. 1](https://www.protennislive.com/posting/2004/301/qs.pdf) — Q struktura, seedy, WC, AI, postupy.
+- AKL04-3: [ATP Calendar, 3rd edition, 1 March 2004, str. 1](https://www.tennisweb.it/Download/Calendario_ATP-2004.pdf) — Main 32, povrch, týden a 379 000 USD.
+- AKL04-4: [University of Tennessee, 5.1.2004](https://utsports.com/news/2004/1/5/Rea_Granted_Wildcard_Slot_in_Upcoming_ATP_Heineken_Open) — předturnajová WC a zahájení 12.1.
+- AKL04-5: [SITA/Pravda 17.1.2004](https://www.pravda.sk/sportweb/tenis/clanok/103134-hrbaty-vitazom-i-svetovou-jednotkou), [Taipei Times 18.1.2004](https://www.taipeitimes.com/News/sport/archives/2004/01/18/2003091918) — sobotní finále, páteční SF, vítězná odměna a body, 404 000 USD.
+- AKL04-6: [ITF Auckland](https://www.world.tennis/en/tournament/auckland/nzl/2004/m-is-nzl-01a-2004/draws-and-results/), [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=2004) — přesné Main okno proti týdennímu údaji.
+- AKL04-7: [DE](https://www.dewiki.de/Lexikon/Heineken_Open_2004), [EN](https://en.wikipedia.org/wiki/2004_Heineken_Open), [FR](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_d%27Auckland) — jazyková kontrola, finanční členění a lokalita.
+- AKL04-8: [TennisExplorer Main](https://www.tennisexplorer.com/auckland/2004/atp-men/), [SteveGtennis Main/Q](https://www.stevegtennis.com/draw-results/atp/Heineken%20Open%20-%20Auckland/2004) — výsledkové přehledy, nikoli plán; nesoulad denních štítků.
+

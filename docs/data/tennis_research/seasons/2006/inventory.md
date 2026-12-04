@@ -62,7 +62,7 @@
 | `stockholm` | Stockholm | Stockholm | International Series | 2006-10-09 – 2006-10-15 | @@STATUS:stockholm@@ |
 | `vienna` | Vienna | Vienna | International Series Gold | 2006-10-09 – 2006-10-15 | @@STATUS:vienna@@ |
 | `madrid` | Madrid | Madrid | Masters Series | 2006-10-16 – 2006-10-22 | @@STATUS:madrid@@ |
-| `basel` | Basel | Basel | International Series | 2006-10-23 – 2006-10-29 | @@STATUS:basel@@ |
+| `basel` | Basel | Basel | International Series | 2006-10-24 – 2006-10-29 | @@STATUS:basel@@ |
 | `montpellier` | Lyon | Lyon | International Series | 2006-10-23 – 2006-10-29 | @@STATUS:montpellier@@ |
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | International Series | 2006-10-23 – 2006-10-29 | @@STATUS:st_petersburg@@ |
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters Series | 2006-10-30 – 2006-11-05 | @@STATUS:paris_masters@@ |

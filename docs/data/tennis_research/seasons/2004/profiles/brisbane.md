@@ -1,4 +1,4 @@
-<!-- {"anchor":"adelaide-2004","coverage":"| 2004 | Adelaide | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"adelaide-2004","coverage":"| 2004 | [Adelaide](#adelaide-2004) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## Adelaide 2004
 
 **Stav: ROZPRACOVÁNO**

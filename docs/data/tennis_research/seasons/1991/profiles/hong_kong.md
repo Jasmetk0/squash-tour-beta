@@ -1,0 +1,53 @@
+<!-- tennis-profile {"anchor":"nice-1991","coverage":"| 1991 | [Nice](#nice-1991) | ✓* | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+## Nice 1991
+
+**Stav: ROZPRACOVÁNO** (I/Z doloženy s výhradami; T/H/E/D/R/B/P otevřeny).
+
+### I — Identita
+
+Open de Nice (Nice International), ATP World Series, Nice Lawn Tennis Club (Nice, Francie), venkovní antuka dle EN/FR a historických databází. Europe/Paris, CEST UTC+2 (odvozeno z lokality a období). Stabilní klíč hong_kong (historická interní identita, neměnit; Hong Kong 1991 je samostatný klíč hong_kong_salem_2002), ATP ID 6120 v odkazovaném historickém losu; přímé zobrazení originálu selhalo. Dobový francouzský tisk potvrzuje město a turnajovou sérii; přesný právní pořadatel ročníku a originální ITF identifikátor nezískány. Moderní ATP250 nepoužívat.
+
+### T — Termíny
+
+Referenční ATP inventura 15.–21.4.1991 místně; EN ročník uvádí 15.–22.4. Dobový týdenní televizní program uvádí turnaj od pondělí 15.4.; nedokládá celý nominální Main/Q program. AP ve Washington Post 22.4. potvrzuje uskutečněné F, ale bez samostatného předturnajového dokumentu a jednoznačného místního datování všech zápasů nelze případnou dohrávku 22.4. prohlásit za potvrzenou. Inventurní plán ponechán; Q termíny neověřeny.
+
+### H — Harmonogram
+
+R32/R16/QF/SF/F dle úplného výsledkového přepisu. Dobové televizní avízo potvrzuje plán vysílání během týdne; neztotožňovat jej s časy začátku jednotlivých zápasů. Datum edice přidělené všem zápasům v některých databázích není denní rozpis. Původní plán všech kol, Q dny, přestávky a skutečné termíny jednotlivých kol neověřeny.
+
+### E — Vstup
+
+EN kompletní výsledkový los umožňuje kontrolu skutečných vstupních značek; originální vstupní list a Q los nezískány. Z neoznačených pozic nelze odvodit DA, z pozorovaných značek nominální kvóty. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a termíny losování neověřeny.
+
+### D — Struktura
+
+| Fáze | Zjištění |
+|---|---|
+| Main | 32 hráčů, 8 seedů, bez BYE dle úplného sekundárního losu |
+| R32/R16/QF/SF/F | 16/8/4/2/1 = 31 nominálních uzlů (odvozeno) |
+| Q | Kapacita, plánované postupy, seedy, BYE a počet kol neověřeny |
+| Formát | Main výsledkově BO3 včetně F |
+
+Originální ATP/ITF Main a Q dokumenty nezískány; pozorovaná struktura není úplný nominální předpis.
+
+### R — Dobový předpis
+
+Main BO3 a pozorované tiebreaky dle výsledkového přepisu; dobová AP potvrzuje výsledek F. Originální pravidla ATP 1991 pro Q, nasazení, entry, náhradníky/LL a bodové výjimky nezískána. Moderní legenda výsledkového přepisu není dobové pravidlo. Nepřebírat pravidla 1992 ani pozdějších edic Nice.
+
+### B — Body
+
+Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991) uvádí World Series 250K/32: W/F/SF/QF/R16/R32 = 103/78/52/26/13/1, Q postup +6. Pouze kandidát; reportovaná částka prize money sama neprokazuje rozhodný finanční band. Prázdné Q porážkové buňky nejsou doložené nuly. Bonusy dle rankingu soupeřů, Q body, výjimky a originální dobový předpis otevřeny.
+
+### P — Odměny
+
+EN/FR a SteveGtennis uvádějí prize money $225 000. Původní měnový ISO kód, finanční závazek a jednotlivé singlové/Q sazby včetně W/F neověřeny. Dobová zpráva AP o F neuvádí jednotlivé odměny. Nepřepočítávat na FRF ani neodvozovat z moderních procent, jiného ročníku či kumulativních příjmů.
+
+### Z — Zdroje (NIC91, 2026-12-04)
+
+- [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — referenční inventura. [ATP Nice archiv](https://www.atptour.com/en/scores/archive/nice/6120/1991/draws?matchtype=singles) — přímý přístup selhal.
+- [EN ročník](https://en.wikipedia.org/wiki/1991_Nice_International), [EN Main](https://en.wikipedia.org/wiki/1991_Nice_International_%E2%80%93_Singles), [FR série](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Nice), [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — identita, kategorie, úplný Main, povrch a finance; jazykové mutace nemusejí být nezávislé originály. Bibliografie John Barrett ed., World of Tennis 1992, kniha nezískána.
+- [Washington Post, sportovní archiv 22.4.1991](https://www.washingtonpost.com/archive/sports/1991/04/22/) — dobové zprávy o závěru týdne, nikoli originální turnajový program.
+- [SteveGtennis kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991), [SteveGtennis Nice](https://www.stevegtennis.com/draw-results/atp/Nice/1991), [TennisMyLife](https://stats.tennismylife.org/tournaments/nice) — sekundární kontrola struktury, výsledků a financí; moderní štítky nepoužívat.
+- [Open Era Rankings](https://openerarankings.com/RankingRules1990) — iterace 2, nikoli originální pravidla.
+- Priorita: dobový místní program a tisk z dubna, originální Q/Main los, dobový rulebook a úplný finanční rozpis. Bez vymyšlených hashů.
+

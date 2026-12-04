@@ -65,7 +65,7 @@
 | `basel` | Basel | Basel | International Series | 2003-10-20 – 2003-10-26 | @@STATUS:basel@@ |
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | International Series | 2003-10-20 – 2003-10-26 | @@STATUS:st_petersburg@@ |
 | `stockholm` | Stockholm | Stockholm | International Series | 2003-10-20 – 2003-10-26 | @@STATUS:stockholm@@ |
-| `paris_masters` | Paris | Paris | Masters Series | 2003-10-27 – 2003-11-02 | @@STATUS:paris_masters@@ |
+| `paris_masters` | [BNP Paribas Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#bnp-paribas-masters-2003) | Paris | Masters Series | 2003-10-27 – 2003-11-02 | @@STATUS:paris_masters@@ |
 | `atp_finals` | ATP Finals | Houston | ATP Finals | 2003-11-10 – 2003-11-16 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |

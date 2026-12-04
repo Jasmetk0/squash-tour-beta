@@ -1,4 +1,4 @@
-name: Saved v2 W15 full Save validation (diagnostic)
+name: Saved v2 W15 follow-up after the Save memory fix
 on:
   push:
     branches:
@@ -10,13 +10,17 @@ permissions:
   actions: read
 jobs:
   ab:
-    name: W15 full Save and restart
+    name: W15 full Save and restart (${{ matrix.order }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 170
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        order: [AB, BA]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 78293936d173d8528a8f41008ae9a191a08d6527
+          ref: a7683577c22abaa9cd0b14e8b7867b99e85b5793
           path: engine
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -94,29 +98,38 @@ jobs:
             git -C engine apply --check "$RUNNER_TEMP/$variant.patch"
           done
           { lscpu; free -b; "$RUNNER_TEMP/venv/bin/python" -m pip freeze --all; } > "$RUNNER_TEMP/evidence/host.txt"
-      - name: Compare original, decoder-only, chunked SHA-only and both through HTTP Save and restart
+      - name: Compare baseline and both candidates on one runner
+        env:
+          PAIR_ORDER: ${{ matrix.order }}
         run: |
           set -euo pipefail
           export TRIAL_PYTHON="$RUNNER_TEMP/venv/bin/python" SNAP_DIR="$RUNNER_TEMP/snap" RUNS_DIR="$RUNNER_TEMP/runs"
           export HARNESS_FILE="$PWD/harness/scripts/profile_native_tour_inspection.py"
           export SAVE_SCENARIO=sporting HTTP_TIMEOUT_S=1800 REPORT_OVER_120S=1 WALL_SECONDS=2100
           diag="$PWD/diag/scripts/diag_save_peak_20261202"
-          base=78293936d173d8528a8f41008ae9a191a08d6527
+          base=a7683577c22abaa9cd0b14e8b7867b99e85b5793
           out="$RUNNER_TEMP/evidence"
-          for label in A1 B C BC A2; do
+          case "$PAIR_ORDER" in
+            AB) labels=(A BC) ;;
+            BA) labels=(BC A) ;;
+            *) exit 2 ;;
+          esac
+          "$TRIAL_PYTHON" "$diag/patch_save_phases.py" engine
+          git -C engine restore -- src
+          for label in "${labels[@]}"; do
             patch=""
-            if [[ "$label" != A* ]]; then patch="$RUNNER_TEMP/$label.patch"; fi
+            if [[ "$label" == BC ]]; then patch="$RUNNER_TEMP/BC.patch"; fi
             bash "$diag/run_phase_trial.sh" engine "$base" 15 "$out" "$label" "$patch"
           done
           git -C engine diff --exit-code
-          "$TRIAL_PYTHON" "$diag/compare_trials.py" "$out:A1" "$out:B" "$out:C" "$out:BC" "$out:A2" | tee "$out/comparison.txt"
-          "$TRIAL_PYTHON" "$diag/ab_table.py" "$out" A1 B C BC A2 | tee "$out/ab-table.md"
+          "$TRIAL_PYTHON" "$diag/compare_trials.py" "$out:A" "$out:BC" | tee "$out/comparison.txt"
+          "$TRIAL_PYTHON" "$diag/ab_table.py" "$out" A BC | tee "$out/ab-table.md"
           cat "$out/ab-table.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Preserve reports and logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: saved-v2-w15-save-validation-${{ github.run_id }}
+          name: saved-v2-w15-after-origin-fix-${{ matrix.order }}-${{ github.run_id }}
           path: ${{ runner.temp }}/evidence
           if-no-files-found: warn
           retention-days: 30

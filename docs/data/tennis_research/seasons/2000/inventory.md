@@ -35,7 +35,7 @@
 | `hamburg` | Hamburg | Hamburg | Masters Series | 2000-05-15 – 2000-05-21 | @@STATUS:hamburg@@ |
 | `poertschach_2008` | St. Pölten | St. Pölten | International Series | 2000-05-22 – 2000-05-28 | @@STATUS:poertschach_2008@@ |
 | `halle` | Halle | Halle | International Series | 2000-06-12 – 2000-06-18 | @@STATUS:halle@@ |
-| `queens_club` | London | London | International Series | 2000-06-12 – 2000-06-18 | @@STATUS:queens_club@@ |
+| `queens_club` | [Queen's Club](REAL_TENNIS_TOURNAMENT_REGISTER.md#queens-club-2000) | London | International Series | 2000-06-12 – 2000-06-18 | @@STATUS:queens_club@@ |
 | `eastbourne` | Nottingham | Nottingham | International Series | 2000-06-19 – 2000-06-25 | @@STATUS:eastbourne@@ |
 | `s_hertogenbosch` | 's-Hertogenbosch | 's-Hertogenbosch | International Series | 2000-06-19 – 2000-06-25 | @@STATUS:s_hertogenbosch@@ |
 | `bastad` | Båstad | Båstad | International Series | 2000-07-10 – 2000-07-16 | @@STATUS:bastad@@ |

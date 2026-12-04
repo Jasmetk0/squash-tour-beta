@@ -215,7 +215,7 @@ def _record(row, data, request_id, body):
     return ack
 
 
-def _parent(session, row, data):
+def _parent(session, row, data, *, repository=None, calendar_cache=None):
     parent = session.get(
         AuthoritativeSimulationCommandModel,
         (row.run_id, row.branch_id, row.parent_command_id),
@@ -228,9 +228,11 @@ def _parent(session, row, data):
     if data.get("state") in TERMINAL and parent.status != data["state"]:
         raise ValueError("Task terminal state differs from its authoritative parent")
     if isinstance(parse_full_simulation_command(data["command"]), NativeFullSimulationCommand):
-        validate_native_parent(session, parent, payload)
+        command, calendar = validate_native_parent(session, parent, payload, _repository=repository)
         if payload["resume_command"] != data["command"]:
             raise ValueError("Task parent immutable native command mismatch")
+        if calendar_cache is not None:
+            calendar_cache[(row.run_id, command.expected_revision_id)] = calendar
         return parent, payload
     if parent.status not in {
         "pending",
@@ -338,9 +340,13 @@ def _progress_evidence(session, row, parent, frozen, command, branch_ordinal, ca
     }
 
 
-def _project(session, row, observer_instance=None, calendar_cache=None):
+def _project(session, row, observer_instance=None, calendar_cache=None, repository=None):
+    if calendar_cache is None:
+        calendar_cache = {}
     data = _read(row)
-    parent, frozen = _parent(session, row, data)
+    parent, frozen = _parent(
+        session, row, data, repository=repository, calendar_cache=calendar_cache,
+    )
     run, branch = (
         session.get(RunContainerModel, row.run_id),
         session.get(RunBranchModel, row.branch_id),
@@ -395,12 +401,13 @@ def _project(session, row, observer_instance=None, calendar_cache=None):
         from beta_engine.application.native_full_simulation import (
             read_native_task_progress,
         )
-        ordinal, native_count, native_source = read_native_task_progress(session, run_id=row.run_id, branch_id=row.branch_id, parent=frozen)
+        ordinal, native_count, native_source = read_native_task_progress(
+            session, run_id=row.run_id, branch_id=row.branch_id, parent=frozen,
+            _repository=repository,
+        )
     # The immutable command selects its original Saved clock. Today's Run/head
     # may have been extended/restored; never use it to reinterpret this task.
     calendar_key = (row.run_id, command.expected_revision_id)
-    if calendar_cache is None:
-        calendar_cache = {}
     if calendar_key not in calendar_cache:
         # Content-hash checked on first sight of these exact row bytes.
         calendar_cache[calendar_key] = verified_revision_calendar(
@@ -448,8 +455,12 @@ def _project(session, row, observer_instance=None, calendar_cache=None):
 
 
 def inspect_tasks(
-    factory, *, run_id=None, branch_id=None, task_id=None, observer_instance=None
+    factory, *, run_id=None, branch_id=None, task_id=None, observer_instance=None, repository=None
 ):
+    from beta_engine.infrastructure.db.native_fork_runtime_state import (
+        native_read_proof_scope,
+    )
+
     with factory() as session:
         session.execute(text("BEGIN"))
         query = select(FullSimulationTaskModel).order_by(
@@ -469,10 +480,13 @@ def inspect_tasks(
         # Saved head. Hash-verify each distinct source once, never cache it across
         # requests or replace it with today's Run calendar.
         calendars = {}
-        return {
-            "schema_version": "full_simulation_tasks.v1",
-            "tasks": [_project(session, r, observer_instance, calendars) for r in rows],
-        }
+        tasks = []
+        for row in rows:
+            # One task may need the same actual revision at several gates.
+            # Release its physical texts before moving to the next task.
+            with native_read_proof_scope():
+                tasks.append(_project(session, row, observer_instance, calendars, repository))
+        return {"schema_version": "full_simulation_tasks.v1", "tasks": tasks}
 
 
 class FullSimulationTaskWorker:

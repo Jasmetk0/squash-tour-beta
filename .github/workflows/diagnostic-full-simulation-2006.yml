@@ -1,0 +1,71 @@
+name: Issue 2006 Full Simulation diagnostic
+
+on:
+  push:
+    branches: [codex/full-simulation-cross-step-speed]
+    paths: [.github/workflows/diagnostic-full-simulation-2006.yml]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  w16:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PYTHONPATH: src:.
+      BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e '.[dev]'
+      - name: Fetch and authenticate the original Saved v2 W15 fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/full-2006/fixture" "$RUNNER_TEMP/full-2006/results"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15245414522/zip" > "$RUNNER_TEMP/w15.zip"
+          cd "$RUNNER_TEMP/full-2006/fixture"
+          echo "00d901d41d70ab196d462e5770f469e3e95c4d44e90dc31d75edd365e3e2be60  $RUNNER_TEMP/w15.zip" | sha256sum --check
+          unzip "$RUNNER_TEMP/w15.zip" after-W15.sqlite
+          echo '3f443dd390dab3a97891f04929cbca2e402efdf444f0e5a66cd4d7584593a304  after-W15.sqlite' | sha256sum --check
+          chmod a-w after-W15.sqlite
+      - name: Prepare real Saved draws from the pinned project schedule
+        run: |
+          git fetch origin 51dbde8990e0118af9827485ac12d3f27286c3e4
+          git show FETCH_HEAD:scripts/giant_native_five_season_load.py > "$RUNNER_TEMP/giant.py"
+          python -u scripts/profile_native_full_simulation_fixture.py \
+            "$RUNNER_TEMP/full-2006/fixture/after-W15.sqlite" "$RUNNER_TEMP/full-2006/draw" \
+            --harness "$RUNNER_TEMP/giant.py" --setup-timeout 900 \
+            2>&1 | tee "$RUNNER_TEMP/full-2006/results/prepare.log"
+          cp "$RUNNER_TEMP/full-2006/draw/input.json" "$RUNNER_TEMP/full-2006/results/"
+      - name: Normal 120-second transport
+        id: normal
+        continue-on-error: true
+        run: |
+          python -u scripts/profile_native_full_simulation_long.py \
+            "$RUNNER_TEMP/full-2006/draw" "$RUNNER_TEMP/full-2006/results/normal"
+      - name: Real diagnostic timings and attribution
+        if: always() && !cancelled()
+        run: |
+          for arm in timing-A1 timing-A2 profile-A; do
+            extra=()
+            if [[ "$arm" == profile-A ]]; then extra+=(--profile); fi
+            python -u scripts/profile_native_full_simulation_long.py \
+              "$RUNNER_TEMP/full-2006/draw" "$RUNNER_TEMP/full-2006/results/$arm" \
+              --timeout 900 --pressure pause "${extra[@]}"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue-2006-w16-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/full-2006/results/
+            !${{ runner.temp }}/full-2006/results/**/*.sqlite*
+          retention-days: 7

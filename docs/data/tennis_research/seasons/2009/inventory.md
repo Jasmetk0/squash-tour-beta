@@ -59,7 +59,7 @@
 | `moscow` | [Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#kremlin-cup-2009) | Moscow | ATP 250 | 2009-10-19 – 2009-10-25 | @@STATUS:moscow@@ |
 | `stockholm` | [If Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#if-stockholm-open-2009) | Stockholm | ATP 250 | 2009-10-19 – 2009-10-25 | @@STATUS:stockholm@@ |
 | `st_petersburg` | [St. Petersburg Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#st-petersburg-open-2009) | St. Petersburg | ATP 250 | 2009-10-25 – 2009-11-01 | @@STATUS:st_petersburg@@ |
-| `montpellier` | Lyon | Lyon | ATP 250 | 2009-10-26 – 2009-11-01 | @@STATUS:montpellier@@ |
+| `montpellier` | [Grand Prix de Tennis de Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#grand-prix-de-tennis-de-lyon-2009) | Lyon | ATP 250 | 2009-10-26 – 2009-11-01 | @@STATUS:montpellier@@ |
 | `vienna` | Vienna | Vienna | ATP 250 | 2009-10-26 – 2009-11-01 | @@STATUS:vienna@@ |
 | `basel` | Swiss Indoors Basel [alias] | — | ATP 500 | 2009-11-02 – 2009-11-08 | @@STATUS:basel@@ |
 | `brussels` | Valencia | Valencia | ATP 500 | 2009-11-02 – 2009-11-08 | @@STATUS:brussels@@ |

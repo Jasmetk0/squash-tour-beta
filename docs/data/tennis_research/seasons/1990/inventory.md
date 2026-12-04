@@ -14,7 +14,7 @@
 | `brussels_championship_1992` | Brussels | Brussels | Championship Series | 1990-02-12 – 1990-02-18 | @@STATUS:brussels_championship_1992@@ |
 | `toronto_indoor_1990` | Toronto | Toronto | Championship Series | 1990-02-12 – 1990-02-18 | @@STATUS:toronto_indoor_1990@@ |
 | `philadelphia_1998` | Philadelphia | Philadelphia | Championship Series | 1990-02-19 – 1990-02-25 | @@STATUS:philadelphia_1998@@ |
-| `stuttgart_indoor_feb_1995` | Stuttgart | Stuttgart | Championship Series | 1990-02-19 – 1990-02-25 | @@STATUS:stuttgart_indoor_feb_1995@@ |
+| `stuttgart_indoor_feb_1995` | [Stuttgart Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-indoor-1990) | Stuttgart | Championship Series | 1990-02-19 – 1990-02-25 | @@STATUS:stuttgart_indoor_feb_1995@@ |
 | `rio` | Memphis | Memphis | World Series | 1990-02-26 – 1990-03-04 | @@STATUS:rio@@ |
 | `rotterdam` | Rotterdam | Rotterdam | World Series | 1990-02-26 – 1990-03-04 | @@STATUS:rotterdam@@ |
 | `indian_wells` | Indian Wells | Indian Wells | Championship Series Single Week | 1990-03-05 – 1990-03-11 | @@STATUS:indian_wells@@ |

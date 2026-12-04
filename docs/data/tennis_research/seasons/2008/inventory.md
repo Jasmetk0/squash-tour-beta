@@ -56,7 +56,7 @@
 | `beijing` | [China Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#china-open-2008) | Beijing | International Series | 2008-09-22 – 2008-09-28 | @@STATUS:beijing@@ |
 | `metz` | [Open de Moselle](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-moselle-2008) | Metz | International Series | 2008-09-29 – 2008-10-05 | @@STATUS:metz@@ |
 | `tokyo` | [AIG Japan Open Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#aig-japan-open-tennis-championships-2008) | Tokyo | International Series Gold | 2008-09-29 – 2008-10-05 | @@STATUS:tokyo@@ |
-| `moscow` | Kremlin Cup [alias] | — | International Series | 2008-10-06 – 2008-10-12 | @@STATUS:moscow@@ |
+| `moscow` | [Kremlin Cup by Bank of Moscow](REAL_TENNIS_TOURNAMENT_REGISTER.md#kremlin-cup-by-bank-of-moscow-2008) | Moscow | International Series | 2008-10-06 – 2008-10-12 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm Open [alias] | — | International Series | 2008-10-06 – 2008-10-12 | @@STATUS:stockholm@@ |
 | `vienna` | Vienna | Vienna | International Series Gold | 2008-10-06 – 2008-10-12 | @@STATUS:vienna@@ |
 | `madrid` | Mutua Madrid Open [alias] | — | Masters Series | 2008-10-12 – 2008-10-19 | @@STATUS:madrid@@ |

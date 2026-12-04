@@ -42,7 +42,7 @@
 | `delray_beach` | Coral Springs | Coral Springs | World Series | 1996-05-13 – 1996-05-19 | @@STATUS:delray_beach@@ |
 | `rome` | Rome | Rome | Mercedes Super 9 | 1996-05-13 – 1996-05-19 | @@STATUS:rome@@ |
 | `poertschach_2008` | St. Pölten | St. Pölten | World Series | 1996-05-20 – 1996-05-26 | @@STATUS:poertschach_2008@@ |
-| `porto_1996` | Porto | Porto | World Series | 1996-06-10 – 1996-06-16 | @@STATUS:porto_1996@@ |
+| `porto_1996` | [Maia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#maia-open-1996) | Maia | World Series | 1996-06-10 – 1996-06-16 | @@STATUS:porto_1996@@ |
 | `queens_club` | London | London | World Series | 1996-06-10 – 1996-06-16 | @@STATUS:queens_club@@ |
 | `s_hertogenbosch` | 's-Hertogenbosch | 's-Hertogenbosch | World Series | 1996-06-10 – 1996-06-16 | @@STATUS:s_hertogenbosch@@ |
 | `bologna_1998` | Bologna | Bologna | World Series | 1996-06-17 – 1996-06-23 | @@STATUS:bologna_1998@@ |

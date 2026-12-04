@@ -1,0 +1,66 @@
+name: Issue 2006 final-head Full Simulation
+
+on:
+  push:
+    branches: [codex/full-simulation-cross-step-speed]
+    paths: [.github/workflows/diagnostic-full-simulation-2006-final.yml]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  w16:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    env:
+      BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONHASHSEED: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e '.[dev]'
+      - name: Pin both production trees and verify the W16 fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin a7683577c22abaa9cd0b14e8b7867b99e85b5793 57f5eff69e77828ec604afd24f7b2653e79a504a
+          git worktree add --detach "$RUNNER_TEMP/full-2006-A" a7683577c22abaa9cd0b14e8b7867b99e85b5793
+          git worktree add --detach "$RUNNER_TEMP/full-2006-final" 57f5eff69e77828ec604afd24f7b2653e79a504a
+          mkdir -p "$RUNNER_TEMP/full-2006/draw" "$RUNNER_TEMP/full-2006/results"
+          gh run download 47348072304 --repo "$GITHUB_REPOSITORY" \
+            --name issue-2006-w16-frozen-draw-47348072304 --dir "$RUNNER_TEMP/full-2006/draw"
+          cd "$RUNNER_TEMP/full-2006/draw"
+          echo '41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36  input.sqlite' | sha256sum --check
+          chmod a-w input.sqlite
+          cp input.json "$RUNNER_TEMP/full-2006/results/"
+          pip freeze > "$RUNNER_TEMP/full-2006/results/dependencies.txt"
+          lscpu > "$RUNNER_TEMP/full-2006/results/cpu.txt"
+      - name: Final Draft first, then baseline on the same runner
+        run: |
+          for arm in final A; do
+            cd "$RUNNER_TEMP/full-2006-$arm"
+            PYTHONPATH=src:. python -u "$GITHUB_WORKSPACE/scripts/profile_native_full_simulation_long.py" \
+              "$RUNNER_TEMP/full-2006/draw" "$RUNNER_TEMP/full-2006/results/$arm" \
+              --timeout 900 --pressure pause
+          done
+      - name: Check final Draft with the normal 120-second transport
+        if: always() && !cancelled()
+        continue-on-error: true
+        run: |
+          cd "$RUNNER_TEMP/full-2006-final"
+          PYTHONPATH=src:. python -u "$GITHUB_WORKSPACE/scripts/profile_native_full_simulation_long.py" \
+            "$RUNNER_TEMP/full-2006/draw" "$RUNNER_TEMP/full-2006/results/final-normal" \
+            --pressure pause
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue-2006-w16-final-head-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/full-2006/results/
+            !${{ runner.temp }}/full-2006/results/**/*.sqlite*
+          retention-days: 7

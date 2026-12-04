@@ -21,7 +21,7 @@
 | `acapulco` | Acapulco | Acapulco | International Series Gold | 2006-02-27 – 2006-03-05 | @@STATUS:acapulco@@ |
 | `dubai` | Dubai | Dubai | International Series Gold | 2006-02-27 – 2006-03-05 | @@STATUS:dubai@@ |
 | `las_vegas_2008` | Las Vegas | Las Vegas | International Series | 2006-02-27 – 2006-03-05 | @@STATUS:las_vegas_2008@@ |
-| `indian_wells` | BNP Paribas Open [alias] | — | Masters Series | 2006-03-06 – 2006-03-19 | @@STATUS:indian_wells@@ |
+| `indian_wells` | [Pacific Life Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#pacific-life-open-2006) | Indian Wells | Masters Series | 2006-03-06 – 2006-03-19 | @@STATUS:indian_wells@@ |
 | `miami` | Miami Open [alias] | — | Masters Series | 2006-03-20 – 2006-04-02 | @@STATUS:miami@@ |
 | `brussels` | Valencia | Valencia | International Series | 2006-04-10 – 2006-04-16 | @@STATUS:brussels@@ |
 | `houston` | Houston | Houston | International Series | 2006-04-10 – 2006-04-16 | @@STATUS:houston@@ |

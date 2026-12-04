@@ -25,7 +25,7 @@
 | `miami` | [Miami](REAL_TENNIS_TOURNAMENT_REGISTER.md#miami-2005) | Key Biscayne | Masters Series | 2005-03-21 – 2005-04-03 | @@STATUS:miami@@ |
 | `brussels` | Valencia | Valencia | International Series | 2005-04-04 – 2005-04-10 | @@STATUS:brussels@@ |
 | `marrakech` | Casablanca | Casablanca | International Series | 2005-04-04 – 2005-04-10 | @@STATUS:marrakech@@ |
-| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters Series | 2005-04-11 – 2005-04-17 | @@STATUS:monte_carlo@@ |
+| `monte_carlo` | [Monte Carlo](REAL_TENNIS_TOURNAMENT_REGISTER.md#monte-carlo-2005) | Roquebrune-Cap-Martin | Masters Series | 2005-04-11 – 2005-04-17 | @@STATUS:monte_carlo@@ |
 | `barcelona` | Barcelona | Barcelona | International Series Gold | 2005-04-18 – 2005-04-24 | @@STATUS:barcelona@@ |
 | `houston` | Houston | Houston | International Series | 2005-04-18 – 2005-04-24 | @@STATUS:houston@@ |
 | `estoril` | Estoril | Estoril | International Series | 2005-04-25 – 2005-05-01 | @@STATUS:estoril@@ |

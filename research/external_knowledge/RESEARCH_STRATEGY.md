@@ -1,0 +1,16 @@
+# Research strategy — GitHub first
+
+Status: PROVISIONAL / PLANNED. See #2014. Scope spans all versions; not a pre-alpha commitment.
+
+## Primary channel: GitHub
+Search public repositories by concepts and alternate terminology, not merely squash/tennis or our language. Explore sports managers, simulation games, database engines, game AI, scientific software, event-driven systems, analytics and UI. Use repository search, code search (where available), topics, README references, forks, related libraries, dependency manifests, package registries, release notes, issues, discussions, PRs, commit history, benchmarks, tests and CI artifacts. Record repository, exact commit/tag and file/line permalink. Follow references to upstream implementations and compare multiple independent approaches. Check archived projects and rejected PRs for failure lessons; popularity or stars are not correctness or performance evidence.
+
+For each candidate, identify what the real code does: architecture and state ownership, algorithmic complexity, memory lifetime, hot/cold data, storage schema, failure recovery, reproducibility, determinism, maintenance/security and trade-offs. Compare with current buuk and existing experiments before suggesting a change. Look beyond equivalent products: engines handling huge state or long histories can have useful techniques even if not sports-related. Prefer existing documented primitives where validated; no speculative rewrites or forced dependencies. Search capability/access may vary; document missing evidence and use legitimate alternative public sources, never bypass access controls.
+
+## Secondary channels
+GitLab, Codeberg, Bitbucket and public source archives; PyPI, npm, crates.io and language ecosystem docs; academic papers, theses and reproducibility artifacts (Google Scholar, arXiv, PubMed, institutional repositories, Zenodo, Figshare); datasets (Kaggle, Hugging Face, official sports bodies, World Bank, UN, Eurostat); engineering talks (GDC Vault, YouTube), technical blogs, standards, SQLite and language documentation; community discussions (Stack Overflow, Hacker News, Reddit), Steam/itch.io reviews, public game manuals, web archives. Use primary sources over anecdotes; distinguish observations, scientific evidence, hypotheses and game design analogies. Respect terms, rate limits, privacy, access controls and copyright; no bulk extraction of restricted or unclear datasets.
+
+## Durable workflow
+Discover -> rights/evidence intake -> bounded technical audit -> compare against current engine -> independent review -> prioritize -> separately authorized prototype -> measured validation -> normal owner decision/merge. Capture negative results, alternatives and rejected approaches. Reuse existing research index/templates rather than duplicating studies. A future source catalog may use small modular topic files and a compact index, with links instead of copied raw datasets. Avoid huge context, duplicate research, uncontrolled parallelism and repeated costly simulations.
+
+GitHub can also host reproducible experiment scripts, benchmark summaries, focused issue tracking, pinned source references and automation proposals; use only after Work assesses scope, cost, credentials and security. No new automation or external service is authorized by this draft.

@@ -39,7 +39,7 @@
 | `poertschach_2008` | St. Pölten | St. Pölten | World Series | 1998-05-18 – 1998-05-24 | @@STATUS:poertschach_2008@@ |
 | `bologna_1998` | Bologna | Bologna | World Series | 1998-06-08 – 1998-06-14 | @@STATUS:bologna_1998@@ |
 | `halle` | Halle | Halle | World Series | 1998-06-08 – 1998-06-14 | @@STATUS:halle@@ |
-| `queens_club` | London | London | World Series | 1998-06-08 – 1998-06-14 | @@STATUS:queens_club@@ |
+| `queens_club` | [Stella Artois Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#stella-artois-championships-1998) | London | World Series | 1998-06-08 – 1998-06-14 | @@STATUS:queens_club@@ |
 | `eastbourne` | Nottingham | Nottingham | World Series | 1998-06-15 – 1998-06-21 | @@STATUS:eastbourne@@ |
 | `s_hertogenbosch` | 's-Hertogenbosch | 's-Hertogenbosch | World Series | 1998-06-15 – 1998-06-21 | @@STATUS:s_hertogenbosch@@ |
 | `bastad` | Båstad | Båstad | World Series | 1998-07-06 – 1998-07-12 | @@STATUS:bastad@@ |

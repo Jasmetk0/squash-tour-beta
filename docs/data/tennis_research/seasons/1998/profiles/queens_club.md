@@ -1,5 +1,5 @@
-<!-- tennis-profile {"anchor":"london-1998","coverage":"| 1998 | [London](#london-1998) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
-## London 1998
+<!-- tennis-profile {"anchor":"stella-artois-championships-1998","coverage":"| 1998 | [Stella Artois Championships](#stella-artois-championships-1998) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+## Stella Artois Championships 1998
 
 **Stav: ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P).** Rešerše 2026-12-04; Queen's Club, nominální rozsah mužské dvouhry.
 

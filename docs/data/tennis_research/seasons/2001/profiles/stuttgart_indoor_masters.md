@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"stuttgart-indoor-2001","coverage":"| 2001 | [Stuttgart](#stuttgart-indoor-2001) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"stuttgart-indoor-masters-2001","coverage":"| 2001 | [Stuttgart Indoor Masters](#stuttgart-indoor-masters-2001) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## Stuttgart Indoor Masters 2001
 
 **Stav: ROZPRACOVÁNO**

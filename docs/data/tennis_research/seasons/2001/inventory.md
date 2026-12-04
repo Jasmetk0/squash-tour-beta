@@ -63,7 +63,7 @@
 | `tokyo` | Tokyo | Tokyo | International Series Gold | 2001-10-01 – 2001-10-07 | @@STATUS:tokyo@@ |
 | `montpellier` | Lyon | Lyon | International Series | 2001-10-08 – 2001-10-14 | @@STATUS:montpellier@@ |
 | `vienna` | Vienna | Vienna | International Series Gold | 2001-10-08 – 2001-10-14 | @@STATUS:vienna@@ |
-| `stuttgart_indoor_masters` | Stuttgart | Stuttgart | Masters Series | 2001-10-15 – 2001-10-21 | @@STATUS:stuttgart_indoor_masters@@ |
+| `stuttgart_indoor_masters` | [Stuttgart Indoor Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-indoor-masters-2001) | Stuttgart | Masters Series | 2001-10-15 – 2001-10-21 | @@STATUS:stuttgart_indoor_masters@@ |
 | `basel` | Basel | Basel | International Series | 2001-10-22 – 2001-10-28 | @@STATUS:basel@@ |
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | International Series | 2001-10-22 – 2001-10-28 | @@STATUS:st_petersburg@@ |
 | `stockholm` | Stockholm | Stockholm | International Series | 2001-10-22 – 2001-10-28 | @@STATUS:stockholm@@ |

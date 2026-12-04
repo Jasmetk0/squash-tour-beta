@@ -38,7 +38,7 @@
 | `eastbourne` | [AEGON International](REAL_TENNIS_TOURNAMENT_REGISTER.md#aegon-international-2009) | Eastbourne | ATP 250 | 2009-06-14 – 2009-06-21 | @@STATUS:eastbourne@@ |
 | `s_hertogenbosch` | [Ordina Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ordina-open-2009) | Rosmalen | ATP 250 | 2009-06-14 – 2009-06-21 | @@STATUS:s_hertogenbosch@@ |
 | `newport` | [Campbell's Hall of Fame Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#campbells-hall-of-fame-tennis-championships-2009) | Newport | ATP 250 | 2009-07-06 – 2009-07-12 | @@STATUS:newport@@ |
-| `bastad` | Nordea Open [alias] | — | ATP 250 | 2009-07-13 – 2009-07-19 | @@STATUS:bastad@@ |
+| `bastad` | [Catella Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#catella-swedish-open-2009) | Båstad | ATP 250 | 2009-07-13 – 2009-07-19 | @@STATUS:bastad@@ |
 | `stuttgart` | Stuttgart | Stuttgart | ATP 250 | 2009-07-13 – 2009-07-19 | @@STATUS:stuttgart@@ |
 | `atlanta` | Indianapolis | Indianapolis | ATP 250 | 2009-07-19 – 2009-07-26 | @@STATUS:atlanta@@ |
 | `hamburg` | Hamburg Open [alias] | — | ATP 500 | 2009-07-19 – 2009-07-26 | @@STATUS:hamburg@@ |

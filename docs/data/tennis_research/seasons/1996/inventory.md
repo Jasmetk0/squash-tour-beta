@@ -84,6 +84,6 @@
 | `atp_finals` | ATP Finals | Hannover | ATP Finals | 1996-11-19 – 1996-11-24 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | 1996-05-27 – 1996-06-09 | @@STATUS:grand_slam_roland_garros@@ |
-| `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |
+| `grand_slam_us_open` | US Open | New York | Grand Slam | 1996-08-26 – 1996-09-08 | @@STATUS:grand_slam_us_open@@ |
 | `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | 1996-06-24 – 1996-07-07 | @@STATUS:grand_slam_wimbledon@@ |
 

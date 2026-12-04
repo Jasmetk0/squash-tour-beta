@@ -49,7 +49,7 @@
 | `warsaw_2008` | Sopot | Sopot | International Series | 2005-08-01 – 2005-08-07 | @@STATUS:warsaw_2008@@ |
 | `washington` | Washington | Washington | International Series | 2005-08-01 – 2005-08-07 | @@STATUS:washington@@ |
 | `canadian_open` | [Montréal](REAL_TENNIS_TOURNAMENT_REGISTER.md#montréal-2005) | Montréal | Masters Series | 2005-08-08 – 2005-08-14 | @@STATUS:canadian_open@@ |
-| `cincinnati` | Cincinnati Open [alias] | — | Masters Series | 2005-08-15 – 2005-08-21 | @@STATUS:cincinnati@@ |
+| `cincinnati` | [Cincinnati](REAL_TENNIS_TOURNAMENT_REGISTER.md#cincinnati-2005) | Mason | Masters Series | 2005-08-15 – 2005-08-21 | @@STATUS:cincinnati@@ |
 | `winston_salem` | New Haven | New Haven | International Series | 2005-08-22 – 2005-08-28 | @@STATUS:winston_salem@@ |
 | `beijing` | Beijing | Beijing | International Series | 2005-09-12 – 2005-09-18 | @@STATUS:beijing@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | International Series | 2005-09-12 – 2005-09-18 | @@STATUS:belgrade_clay_2021@@ |

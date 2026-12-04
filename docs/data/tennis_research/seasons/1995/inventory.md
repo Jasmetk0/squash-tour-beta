@@ -61,7 +61,7 @@
 | `atlanta` | Indianapolis | Indianapolis | Championship Series | 1995-08-14 – 1995-08-20 | @@STATUS:atlanta@@ |
 | `new_haven_1998` | New Haven | New Haven | Championship Series | 1995-08-14 – 1995-08-20 | @@STATUS:new_haven_1998@@ |
 | `umag` | Umag | Umag | World Series | 1995-08-21 – 1995-08-27 | @@STATUS:umag@@ |
-| `winston_salem` | Long Island | Long Island | World Series | 1995-08-21 – 1995-08-27 | @@STATUS:winston_salem@@ |
+| `winston_salem` | Long Island | Commack (Long Island) | World Series | 1995-08-21 – 1995-08-27 | @@STATUS:winston_salem@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | World Series | 1995-09-11 – 1995-09-17 | @@STATUS:belgrade_clay_2021@@ |
 | `bogota_colombia_2001` | Bogotá | Bogotá | World Series | 1995-09-11 – 1995-09-17 | @@STATUS:bogota_colombia_2001@@ |
 | `bordeaux_1995` | Bordeaux | Bordeaux | World Series | 1995-09-11 – 1995-09-17 | @@STATUS:bordeaux_1995@@ |

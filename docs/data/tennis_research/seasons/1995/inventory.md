@@ -40,7 +40,7 @@
 | `delray_beach` | Coral Springs | Coral Springs | World Series | 1995-05-15 – 1995-05-21 | @@STATUS:delray_beach@@ |
 | `rome` | Rome | Rome | Championship Series Single Week | 1995-05-15 – 1995-05-21 | @@STATUS:rome@@ |
 | `bologna_1998` | Bologna | Bologna | World Series | 1995-05-22 – 1995-05-28 | @@STATUS:bologna_1998@@ |
-| `porto_1996` | Porto | Porto | World Series | 1995-06-12 – 1995-06-18 | @@STATUS:porto_1996@@ |
+| `porto_1996` | [Maia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#maia-open-1995) | Maia (ATP: Porto) | World Series | 1995-06-12 – 1995-06-18 | @@STATUS:porto_1996@@ |
 | `queens_club` | London | London | World Series | 1995-06-12 – 1995-06-18 | @@STATUS:queens_club@@ |
 | `s_hertogenbosch` | 's-Hertogenbosch | 's-Hertogenbosch | World Series | 1995-06-12 – 1995-06-18 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | Nottingham | Nottingham | World Series | 1995-06-19 – 1995-06-25 | @@STATUS:eastbourne@@ |

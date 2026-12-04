@@ -50,7 +50,7 @@
 | `warsaw_2008` | Sopot | Sopot | International Series | 2007-07-30 – 2007-08-05 | @@STATUS:warsaw_2008@@ |
 | `canadian_open` | [Coupe Rogers présentée par Banque Nationale](REAL_TENNIS_TOURNAMENT_REGISTER.md#coupe-rogers-présentée-par-banque-nationale-2007) | Montréal | Masters Series | 2007-08-05 – 2007-08-12 | @@STATUS:canadian_open@@ |
 | `cincinnati` | [Western & Southern Financial Group Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#western--southern-financial-group-masters-2007) | Mason | Masters Series | 2007-08-13 – 2007-08-19 | @@STATUS:cincinnati@@ |
-| `winston_salem` | New Haven | New Haven | International Series | 2007-08-19 – 2007-08-26 | @@STATUS:winston_salem@@ |
+| `winston_salem` | New Haven | New Haven | International Series | 2007-08-19 – 2007-08-25 | @@STATUS:winston_salem@@ |
 | `beijing` | Beijing | Beijing | International Series | 2007-09-10 – 2007-09-16 | @@STATUS:beijing@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | International Series | 2007-09-10 – 2007-09-16 | @@STATUS:belgrade_clay_2021@@ |
 | `bangalore_2008` | Mumbai | Mumbai | International Series | 2007-09-24 – 2007-09-30 | @@STATUS:bangalore_2008@@ |

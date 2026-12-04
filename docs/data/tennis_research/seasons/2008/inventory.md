@@ -41,7 +41,7 @@
 | `bastad` | [Catella Swedish Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#catella-swedish-open-2008) | Båstad | International Series | 2008-07-07 – 2008-07-13 | @@STATUS:bastad@@ |
 | `gstaad` | [Allianz Suisse Open Gstaad](REAL_TENNIS_TOURNAMENT_REGISTER.md#allianz-suisse-open-gstaad-2008) | Gstaad | International Series | 2008-07-07 – 2008-07-13 | @@STATUS:gstaad@@ |
 | `newport` | [Campbell's Hall of Fame Tennis Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#campbells-hall-of-fame-tennis-championships-2008) | Newport | International Series | 2008-07-07 – 2008-07-13 | @@STATUS:newport@@ |
-| `stuttgart` | Stuttgart | Stuttgart | International Series Gold | 2008-07-07 – 2008-07-13 | @@STATUS:stuttgart@@ |
+| `stuttgart` | [Mercedes Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedes-cup-2008) | Stuttgart | International Series Gold | 2008-07-07 – 2008-07-13 | @@STATUS:stuttgart@@ |
 | `atlanta` | Indianapolis | Indianapolis | International Series | 2008-07-14 – 2008-07-20 | @@STATUS:atlanta@@ |
 | `belgrade_2012` | Amersfoort | Amersfoort | International Series | 2008-07-14 – 2008-07-20 | @@STATUS:belgrade_2012@@ |
 | `kitzbuhel` | Kitzbühel | Kitzbühel | International Series Gold | 2008-07-14 – 2008-07-20 | @@STATUS:kitzbuhel@@ |

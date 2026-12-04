@@ -22,7 +22,7 @@
 | `dubai` | Dubai | Dubai | International Series Gold | 2005-02-21 – 2005-02-27 | @@STATUS:dubai@@ |
 | `las_vegas_2008` | Scottsdale | Scottsdale | International Series | 2005-02-21 – 2005-02-27 | @@STATUS:las_vegas_2008@@ |
 | `indian_wells` | [Indian Wells](REAL_TENNIS_TOURNAMENT_REGISTER.md#indian-wells-2005) | Indian Wells | Masters Series | 2005-03-07 – 2005-03-20 | @@STATUS:indian_wells@@ |
-| `miami` | Miami Open [alias] | — | Masters Series | 2005-03-21 – 2005-04-03 | @@STATUS:miami@@ |
+| `miami` | [Miami](REAL_TENNIS_TOURNAMENT_REGISTER.md#miami-2005) | Key Biscayne | Masters Series | 2005-03-21 – 2005-04-03 | @@STATUS:miami@@ |
 | `brussels` | Valencia | Valencia | International Series | 2005-04-04 – 2005-04-10 | @@STATUS:brussels@@ |
 | `marrakech` | Casablanca | Casablanca | International Series | 2005-04-04 – 2005-04-10 | @@STATUS:marrakech@@ |
 | `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters Series | 2005-04-11 – 2005-04-17 | @@STATUS:monte_carlo@@ |

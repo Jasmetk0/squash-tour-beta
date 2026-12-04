@@ -52,7 +52,7 @@
 | `belgrade_clay_2021` | [BCR Open Romania](REAL_TENNIS_TOURNAMENT_REGISTER.md#bcr-open-romania-2009) | Bucharest | ATP 250 | 2009-09-21 – 2009-09-27 | @@STATUS:belgrade_clay_2021@@ |
 | `metz` | [Open de Moselle](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-moselle-2009) | Metz | ATP 250 | 2009-09-21 – 2009-09-27 | @@STATUS:metz@@ |
 | `bangkok_2013` | [PTT Thailand Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ptt-thailand-open-2009) | Bangkok | ATP 250 | 2009-09-28 – 2009-10-04 | @@STATUS:bangkok_2013@@ |
-| `chengdu` | Kuala Lumpur | Kuala Lumpur | ATP 250 | 2009-09-28 – 2009-10-04 | @@STATUS:chengdu@@ |
+| `chengdu` | [Proton Malaysian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#proton-malaysian-open-2009) | Kuala Lumpur | ATP 250 | 2009-09-28 – 2009-10-04 | @@STATUS:chengdu@@ |
 | `beijing` | China Open [alias] | — | ATP 500 | 2009-10-05 – 2009-10-11 | @@STATUS:beijing@@ |
 | `tokyo` | Japan Open [alias] | — | ATP 500 | 2009-10-05 – 2009-10-11 | @@STATUS:tokyo@@ |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | 2009-10-11 – 2009-10-18 | @@STATUS:shanghai@@ |

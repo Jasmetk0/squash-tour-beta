@@ -62,7 +62,7 @@
 | `toulouse_2000` | Toulouse | Toulouse | International Series | 2000-10-16 – 2000-10-22 | @@STATUS:toulouse_2000@@ |
 | `basel` | Basel | Basel | International Series | 2000-10-23 – 2000-10-29 | @@STATUS:basel@@ |
 | `moscow` | Moscow | Moscow | International Series | 2000-10-23 – 2000-10-29 | @@STATUS:moscow@@ |
-| `stuttgart_indoor_masters` | Stuttgart | Stuttgart | Masters Series | 2000-10-30 – 2000-11-05 | @@STATUS:stuttgart_indoor_masters@@ |
+| `stuttgart_indoor_masters` | [Stuttgart](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-indoor-masters-2000) | Stuttgart | Masters Series | 2000-10-30 – 2000-11-05 | @@STATUS:stuttgart_indoor_masters@@ |
 | `montpellier` | Lyon | Lyon | International Series | 2000-11-06 – 2000-11-12 | @@STATUS:montpellier@@ |
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | International Series | 2000-11-06 – 2000-11-12 | @@STATUS:st_petersburg@@ |
 | `paris_masters` | Paris | Paris | Masters Series | 2000-11-13 – 2000-11-19 | @@STATUS:paris_masters@@ |

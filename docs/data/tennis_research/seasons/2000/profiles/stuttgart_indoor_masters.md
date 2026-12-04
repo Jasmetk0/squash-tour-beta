@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"stuttgart-indoor-2000","coverage":"| 2000 | [Stuttgart](#stuttgart-indoor-2000) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"stuttgart-indoor-masters-2000","coverage":"| 2000 | [Stuttgart Indoor Masters](#stuttgart-indoor-masters-2000) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## Stuttgart Indoor Masters 2000
 
 **Stav: ROZPRACOVÁNO**

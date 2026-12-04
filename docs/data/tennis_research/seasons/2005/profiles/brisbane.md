@@ -1,4 +1,4 @@
-<!-- {"anchor":"adelaide-2005","coverage":"| 2005 | [Adelaide 2005](#adelaide-2005) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"adelaide-2005","coverage":"| 2005 | [Adelaide](#adelaide-2005) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## Adelaide 2005
 
 **Stav: ROZPRACOVÁNO**

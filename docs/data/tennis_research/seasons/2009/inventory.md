@@ -57,7 +57,7 @@
 | `tokyo` | [Rakuten Japan Open Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#rakuten-japan-open-championships-2009) | Tokyo | ATP 500 | 2009-10-05 – 2009-10-11 | @@STATUS:tokyo@@ |
 | `shanghai` | [Shanghai ATP Masters 1000 presented by Rolex](REAL_TENNIS_TOURNAMENT_REGISTER.md#shanghai-atp-masters-1000-presented-by-rolex-2009) | Shanghai | Masters 1000 | 2009-10-11 – 2009-10-18 | @@STATUS:shanghai@@ |
 | `moscow` | [Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#kremlin-cup-2009) | Moscow | ATP 250 | 2009-10-19 – 2009-10-25 | @@STATUS:moscow@@ |
-| `stockholm` | Stockholm Open [alias] | — | ATP 250 | 2009-10-19 – 2009-10-25 | @@STATUS:stockholm@@ |
+| `stockholm` | [If Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#if-stockholm-open-2009) | Stockholm | ATP 250 | 2009-10-19 – 2009-10-25 | @@STATUS:stockholm@@ |
 | `st_petersburg` | St. Petersburg Open [alias] | — | ATP 250 | 2009-10-25 – 2009-11-01 | @@STATUS:st_petersburg@@ |
 | `montpellier` | Lyon | Lyon | ATP 250 | 2009-10-26 – 2009-11-01 | @@STATUS:montpellier@@ |
 | `vienna` | Vienna | Vienna | ATP 250 | 2009-10-26 – 2009-11-01 | @@STATUS:vienna@@ |

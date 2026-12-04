@@ -1,0 +1,53 @@
+<!-- tennis-profile {"anchor":"charlotte-1991","coverage":"| 1991 | [Charlotte](#charlotte-1991) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+## Charlotte 1991
+
+**Stav: ROZPRACOVÁNO** (I/Z doloženy; T/H/E/D/R/B/P otevřeny).
+
+### I — Identita
+
+U.S. Men's Clay Court Championships, ATP World Series, Olde Providence Racquet Club, Charlotte, Severní Karolína, USA; venkovní antuka dle EN/FR a dobového tisku. America/New_York, EDT UTC−4 (odvozeno z lokality a období). Stabilní klíč birmingham_1994, zachovat podle inventury. EN ročník uvádí 23. edici Open Era. Nezaměňovat s předchozím USTA Men's Clay Courts of Tampa ani ženským U.S. Clay Court Championships. Právní pořadatelský subjekt konkrétní edice neověřen. Moderní ATP250 nepoužívat.
+
+### T — Termíny
+
+ATP roční archiv 6.–12.5.1991 místně; EN ročník shodně. Dobový AP/LA Times 13.5. potvrzuje skutečné nedělní F 12.5. Původní předturnajový kompletní program Main a Q termíny nezískány.
+
+### H — Harmonogram
+
+R32/R16/QF/SF/F dle úplného výsledkového přepisu. Dobový AP potvrzuje skutečné nedělní F 12.5.; ostatní denní okna kol, Q dny, přestávky, denní počty a časy zápasů neověřeny. Datum edice přidělené všem zápasům v některých databázích není denní rozpis. Neodvozovat automaticky Q víkend z moderního harmonogramu.
+
+### E — Vstup
+
+Úplný výsledkový los umožňuje kontrolu skutečného obsazení jednotlivých pozic, původní vstupní list a Q los nezískány. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a termíny losování neověřeny. Z neoznačené pozice nelze automaticky odvodit DA. Nepovažovat pozorované vstupní značky za nominální kvóty bez nezávislého originálního dokumentu.
+
+### D — Struktura
+
+| Fáze | Zjištění |
+|---|---|
+| Main | 32 hráčů, 8 seedů, bez BYE dle úplného sekundárního losu |
+| R32/R16/QF/SF/F | 16/8/4/2/1 = 31 nominálních uzlů (odvozeno) |
+| Q | Kapacita, plánované postupy, seedy, BYE a počet kol neověřeny |
+| Formát | Main výsledkově BO3 včetně F |
+
+Originální ATP/ITF Main a Q dokumenty nezískány. Pozorovaná struktura není úplný nominální předpis.
+
+### R — Dobový předpis
+
+Main BO3 a pozorované tiebreaky dle výsledkového přepisu; dobová AP potvrzuje třísetové F. Originální pravidla ATP 1991 pro Q, nasazení, entry, náhradníky/LL a bodové výjimky nezískána. Moderní legenda výsledkového přepisu není dobové pravidlo. Nepřebírat pravidla 1992 ani pozdějších edic U.S. Clay Courts.
+
+### B — Body
+
+Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991, ř. 173), World Series 250K/32: W/F/SF/QF/R16/R32 = 103/78/52/26/13/1, Q postup +6. Pouze kandidát; reportované prize money $215K neprokazuje rozhodný finanční band. Prázdné Q porážkové buňky nejsou doložené nuly. Bonusy dle rankingu soupeřů, Q body, výjimky a originální dobový předpis otevřeny.
+
+### P — Odměny
+
+EN/FR a SteveGtennis uvádějí prize money $215 000. Původní finanční rozpis, přesné účetní rozlišení prize money / financial commitment a samostatné sazby všech Main/Q kol neověřeny. Nepřebírat odměny ze sousední Tampy ani z pozdějších edic. Originální měna pravděpodobně USD vzhledem k lokalitě, ověřit finanční dokument.
+
+### Z — Zdroje (CHA91, 2026-12-04)
+
+- [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — referenční termín a vítěz. Originální předturnajový Main/Q dokument nezískán.
+- [EN ročník](https://en.wikipedia.org/wiki/1991_U.S._Men%27s_Clay_Court_Championships), [EN Main](https://en.wikipedia.org/wiki/1991_U.S._Men%27s_Clay_Court_Championships_%E2%80%93_Singles), [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — identita, kategorie, úplný sekundární los, areál, povrch a finance; jazykové mutace nemusejí být nezávislé originály.
+- [SteveGtennis Main](https://www.stevegtennis.com/draw-results/atp/Charlotte/1991), [kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991) — sekundární kontrola výsledků, struktury a financí; moderní štítky nepoužívat.
+- [LA Times archiv 13.5.1991](https://www.latimes.com/archives) — dobové agenturní výsledky; konkrétní článek nutno dohledat a ověřit před certifikací jednotlivých odměn.
+- [Open Era Rankings](https://openerarankings.com/RankingRules1990) — iterace 2, nikoli originální pravidla.
+- Priorita: původní Q/Main los, dobový místní tisk a předturnajový program, dobový rulebook a úplný finanční rozpis. Bez vymyšlených hashů.
+

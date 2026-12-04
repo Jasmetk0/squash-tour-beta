@@ -34,11 +34,11 @@
 - Dvouhra Main i Q na dva vítězné sety, tiebreaky i v rozhodujícím setu doloženy originálními výsledky. Konkrétní struktura 16Q a rozmístění nasazených doloženy losem, nikoli obecný předpis pro všechna International Series Gold. Dobový předpis 2003 pro vstup, los, náhradníky/LL a bodové výjimky dosud NEOVĚŘEN. Moderní ATP 500/250 pravidla nepoužita.
 
 ### B — Body
-- NEOVĚŘENO pro všechna Main/Q kola v Champions Race i Entry Ranking, včetně bonusů a konkrétního finančního pásma International Series Gold. Pokus o turnajový Folha bodovaný pavouk nebyl úspěšný; nepoužít body International Series z předchozích edic ani automaticky přenést pravidla z jiných let.
+- NEOVĚŘENO pro všechna Main/Q kola v Champions Race i Entry Ranking, včetně bonusů a konkrétního finančního pásma International Series Gold. Dobový sezonní přehled Folha MEM03-9 uvádí finanční rozsah 690 tis., ale pokus o turnajový bodovaný pavouk nebyl úspěšný; nepoužít body International Series z předchozích edic ani automaticky přenést pravidla z jiných let.
 
 ### P — Odměny
 - Originální ATP Main los uvádí $665 000, originální Q los $690 000 (MEM03-1/2). Německý přehled rozlišuje USD 665 000 prize money a USD 690 000 financial commitment, dobový výsledkový servis výslovně uvádí mužský finanční rozsah USD 690 000 a ženský USD 170 000; UOL potvrzuje mužských 690 000 (MEM03-3/6/7). Dobová UPI uvádí 860 000 USD, což aritmeticky odpovídá součtu mužského a ženského rozsahu; přesná definice UPI není uvedena. Nesčítat 665 000 a 690 000 jako dvě nezávislé odměny. 
-- Odměny všech jednotlivých fází Main a Q v USD NEOVĚŘENY, chybí originální finanční rozpis.
+- Dobový argentinský Página/12 z 24.2. (MEM03-7) uvádí vítězi Tayloru Dentovi 138 000 USD. Jde o zatím jediný dohledaný konkrétní údaj o výplatě vítěze; bez nezávislého potvrzení a původní finanční tabulky není přijat jako ověřená nominální výplata. Odměny finalisty, SF/QF/R16/R32 a Q1/Q2 NEOVĚŘENY.
 
 ### Z — Zdroje
 - MEM03-1 [ATP originální Main los, str. 1](https://www.protennislive.com/posting/2003/402/mds.pdf), vizuálně ověřeno 2026-12-04.
@@ -49,5 +49,7 @@
 - MEM03-6 [Dobový výsledkový servis, 2003-02-21](https://vindyarchives.com/news/2003/feb/21/kroger-st-jude-results/), [UPI, 2003-02-18](https://www.upi.com/Sports_News/2003/02/18/A-big-day-for-Americans-at-Memphis/UPI-20691045584076/).
 - MEM03-7 [UOL, 2003-02-23](https://www.uol.com.br/esporte/tenis/2003/memphis.jhtm), [Página/12, 2003-02-24](https://www.pagina12.com.ar/diario/suplementos/libero/8-669-2003-02-24.html).
 - MEM03-8 [ABC, 2003-02-21](https://www.abc.net.au/news/2003-02-21/blake-paradorn-upset-in-memphis/2689600), [AP, páteční QF](https://www.mrt.com/news/article/Dent-Beats-Voltchkov-at-Kroger-St-Jude-7711840.php).
+- MEM03-9 [Folha, dobový sezonní přehled 2003](https://www1.folha.uol.com.br/folha/especial/2003/tenis/international_series.shtml), částka 690 tis.; samotný souhrn nestačí k určení bodového pásma.
+- MEM03-10 [DeepCourt, Memphis 2003](https://deepcourt.ai/tournaments/memphis/2003), nezávislý retrospektivní kontext venue, povrchu a kategorie.
 - Originální losy vizuálně dostupné, celé PDF bajty ani hash nezískány. Nedostupný [pokus o Folha bodovaný pavouk](https://www1.folha.uol.com.br/folha/especial/2003/tenis/international_series-torneio_de_memphis-chave.shtml). Původní úplný program, rulebook a finanční tabulka chybí.
 

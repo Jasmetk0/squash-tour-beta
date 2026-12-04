@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"st-poelten-2002","coverage":"| 2002 | [St. Pölten](#st-poelten-2002) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"st-pölten-2002","coverage":"| 2002 | [St. Pölten](#st-pölten-2002) | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## St. Pölten 2002
 **Stav: ROZPRACOVÁNO**
 

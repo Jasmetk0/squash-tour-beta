@@ -23,14 +23,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -e '.[dev]'
+      - run: pip install -e '.[dev]' 'opentelemetry-api==1.45.3'
       - name: Pin both production trees and verify the W16 fixture
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch origin a7683577c22abaa9cd0b14e8b7867b99e85b5793 57f5eff69e77828ec604afd24f7b2653e79a504a
+          git fetch origin a7683577c22abaa9cd0b14e8b7867b99e85b5793 94bd4cd79e577f1b8e1411fe6b313255c7fbade7
           git worktree add --detach "$RUNNER_TEMP/full-2006-A" a7683577c22abaa9cd0b14e8b7867b99e85b5793
-          git worktree add --detach "$RUNNER_TEMP/full-2006-final" 57f5eff69e77828ec604afd24f7b2653e79a504a
+          git worktree add --detach "$RUNNER_TEMP/full-2006-final" 94bd4cd79e577f1b8e1411fe6b313255c7fbade7
           mkdir -p "$RUNNER_TEMP/full-2006/draw" "$RUNNER_TEMP/full-2006/results"
           gh run download 47348072304 --repo "$GITHUB_REPOSITORY" \
             --name issue-2006-w16-frozen-draw-47348072304 --dir "$RUNNER_TEMP/full-2006/draw"
@@ -63,4 +63,93 @@ jobs:
           path: |
             ${{ runner.temp }}/full-2006/results/
             !${{ runner.temp }}/full-2006/results/**/*.sqlite*
+          retention-days: 7
+
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 94bd4cd79e577f1b8e1411fe6b313255c7fbade7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Reproduce the upstream HTTP failure on the baseline
+        run: |
+          git fetch origin a7683577c22abaa9cd0b14e8b7867b99e85b5793
+          git worktree add --detach "$RUNNER_TEMP/base-health" FETCH_HEAD
+          cd "$RUNNER_TEMP/base-health"
+          python -m pip install -e . pytest 'fastapi==0.165.1' 'opentelemetry-api==1.46.0'
+          PYTHONPATH=src:. python - <<'PYCODE' > "$RUNNER_TEMP/base-health.log" 2>&1 || true
+          from tests.api.test_saved_revision_history_api import ApiServer
+          with ApiServer(database_url="sqlite:///:memory:"):
+              print("health passed")
+          PYCODE
+          cat "$RUNNER_TEMP/base-health.log"
+          grep -F 'TypeError: get_logger() takes 1 positional argument' "$RUNNER_TEMP/base-health.log"
+      - name: Run existing production controls with the benchmark dependency
+        run: |
+          python -m pip install -e . pytest 'fastapi==0.165.1' 'opentelemetry-api==1.45.3'
+          GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest \
+            tests/api/test_native_full_simulation_tasks.py \
+            tests/api/test_native_full_simulation_prepared_step.py \
+            tests/api/test_calendar_tour_appended_slot_verification.py \
+            tests/infrastructure/test_native_dependency_read_snapshot.py \
+            tests/infrastructure/test_native_fork_source_projection.py \
+            tests/application/test_full_simulation_server_tasks.py \
+            tests/application/test_full_simulation_invocation_lease.py \
+            tests/application/test_full_simulation_summary.py \
+            -k 'not actual_match_points' --maxfail=1 --durations=10
+
+  calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        calendar: [short, w52, w61, w80]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 94bd4cd79e577f1b8e1411fe6b313255c7fbade7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e . pytest 'opentelemetry-api==1.45.3'
+      - name: Actual matches, points and Season Transition
+        env:
+          CALENDAR: ${{ matrix.calendar }}
+          GITHUB_EVENT_NAME: native_full_simulation_acceptance
+        run: python -m pytest tests/api/test_native_full_simulation_tasks.py -k "$CALENDAR and actual_match_points" --maxfail=1 --durations=10
+
+  native-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 94bd4cd79e577f1b8e1411fe6b313255c7fbade7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: python -m pip install -e . pytest playwright 'opentelemetry-api==1.45.3'
+      - run: npm --prefix web ci
+      - name: Actual Chromium Full Simulation through final Save
+        run: |
+          if [ -x /usr/bin/google-chrome ]; then
+            chrome=/usr/bin/google-chrome
+          else
+            python -m playwright install --with-deps chromium
+            chrome="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          fi
+          python scripts/native_full_simulation_browser.py --root "$RUNNER_TEMP/native-full-simulation" --chromium "$chrome"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue-2006-final-browser-${{ github.run_id }}
+          path: ${{ runner.temp }}/native-full-simulation/
           retention-days: 7

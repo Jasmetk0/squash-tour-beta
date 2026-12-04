@@ -30,13 +30,13 @@
 
 ### D — Struktura
 - Main 32 pozic, 8 nasazených, bez BYE, pět kol 16/8/4/2/1 uzlů; 31 zahájených zápasů dle výsledkových přepisů, skreče Roddicka a Sargsiana po zahájení nejsou walkovery. DB03-4/5/7/10.
-- Q 32 účastníků, 8 nasazených, bez BYE, čtyři sekce po osmi, tři kola 16/8/4 uzlů, čtyři řádní postupující. Nasazení 1–4 vede sekce, 5–8 na opačném konci. Q skreče po zahájení doloženy originálem. Pozor na rozpor skóre Mello–De Armas v závěrečném Q kole: originál 6:3, 3:6, 6:4, sekundární databáze 3:6, 6:0, 6:1. Pro strukturu postupů shoda, pro skóre má přednost originál. DB03-1/6. Čtyřhra 16 párů jako kontext.
+- Q 32 účastníků, 8 nasazených, bez BYE, čtyři sekce po osmi, tři kola 16/8/4 uzlů, čtyři řádní postupující. Nasazení 1–4 vede sekce, 5–8 na opačném konci. Q originál dokumentuje čtyři skreče po zahájení: Van Lottum a Muñoz v Q1, Quintero a Todero v Q2. Všech 28 kvalifikačních uzlů obsazeno a zápasy zahájeny. Pozor na rozpor skóre Mello–De Armas v závěrečném Q kole: originál 6:3, 3:6, 6:4, sekundární databáze 3:6, 6:0, 6:1. Pro strukturu postupů shoda, pro skóre má přednost originál. DB03-1/6. Čtyřhra 16 párů jako kontext.
 
 ### R — Dobová pravidla
 - Dvouhra Main i Q na dva vítězné sety, tiebreaky i v rozhodujícím setu doloženy výsledky DB03-1/5/7/10. Rozmístění Q nasazených a případ LL doloženy konkrétní edicí, ne úplným předpisem. Dobový ATP předpis 2003 pro vstup, los, umístění nasazených, náhradníky/LL a bodové výjimky dosud NEOVĚŘEN. Moderní pravidla nepoužita.
 
 ### B — Body
-- Dobový Folha bodovaný pavouk DB03-11 uvádí R32/R16/QF/SF/finalista/vítěz 1/3/8/15/24/35. Hodnoty odpovídají Champions Race, ale zdroj tabulku výslovně nepojmenovává. Entry Ranking, všechny Q fáze obou soustav, případné bonusy a potvrzení systému z dobového předpisu 2003 NEOVĚŘENY. Nepřepočítávat mechanicky násobkem pěti.
+- Dobový Folha bodovaný pavouk DB03-11 uvádí R32/R16/QF/SF/finalista/vítěz 1/3/8/15/24/35. Hodnoty odpovídají Champions Race, ale zdroj tabulku výslovně nepojmenovává. Dobový DPA/Télam pro Viña del Mar 2003 výslovně rozlišuje 35 Race a 175 Entry bodů vítěze (DB03-15); jde o kontext interpretace, nikoli důkaz Entry bodů Delray Beach. Entry Ranking, všechny Q fáze obou soustav, případné bonusy a potvrzení systému z dobového předpisu 2003 NEOVĚŘENY. Nepřepočítávat mechanicky násobkem pěti.
 
 ### P — Odměny
 - ITF oficiálně uvádí USD 355 000 prize money; DE přehled rozlišuje USD 355 000 prize money a USD 380 000 financial commitment. Originální Q los uvádí $380 000, shodně dobové UOL a španělský tisk. Tennis Explorer uvádí USD 350 000, Steve G USD 400 000; definice těchto sekundárních částek neověřeny. DB03-1/3/4/5/7/12/13.
@@ -56,6 +56,7 @@
 - DB03-11 [Folha, dobový bodovaný Main pavouk](https://www1.folha.uol.com.br/folha/especial/2003/tenis/international_series-torneio_de_delray_beach-chave.shtml).
 - DB03-12 [Libertad Digital, dobová zpráva o R16 a finančním rozsahu](https://www.libertaddigital.com/deportes/marcelo-rios-y-gambill-unicos-cabezas-de-serie-en-delray-beach-tras-la-derrota-de-spadea-1275753478/).
 - DB03-13 [Steve G Tennis](https://www.stevegtennis.com/draw-results/atp/International%20Tennis%20Championships%20-%20Delray%20Beach/2003).
-- DB03-14 [Pořadatel, archiv losů](https://www.delraybeachopen.com/en/tournament/past-draws): řádek 2003 správně odkazuje na Q 2003, ale chybně odkazuje na Main PDF 2004 (ověřeno podle cílové URL). Nepřebírat údaje 2004.
+- DB03-14 [Pořadatel, archiv losů](https://www.delraybeachopen.com/en/tournament/past-draws): řádek 2003 správně odkazuje na Q 2003, ale chybně odkazuje na [Main PDF 2004](https://www.protennislive.com/posting/2004/499/mds.pdf) (ověřeno podle cílové URL i vizuálního záhlaví 13.–19. září 2004). Nepřebírat údaje 2004.
+- DB03-15 [La Gaceta, DPA/Télam, 2003-02-12](https://www.lagaceta.com.ar/nota/31590/deportes/squillari-arranco-paso-firme-abierto-vina-mar.html), kontext rozlišení Race/Entry v téže sezoně; nikoli přímý zdroj bodování Delray Beach. [DeWiki ročník](https://www.dewiki.de/Lexikon/International_Tennis_Championships_2003), nezávisle načtená německá retrospektiva, finanční rozlišení a kapacity.
 - Nedostupné [ATP Main PDF 2003](https://www.protennislive.com/posting/2003/499/mds.pdf) a [ATP historický Main los](https://www.atptour.com/en/scores/archive/delray-beach/499/2003/draws?matchtype=singles). Q PDF vizuálně dostupné, celé bajty ani hash nezískány. Původní úplný program, rulebook a finanční rozpis chybí.
 

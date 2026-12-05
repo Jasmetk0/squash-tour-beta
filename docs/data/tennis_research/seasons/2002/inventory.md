@@ -41,7 +41,7 @@
 | `gstaad` | Gstaad | Gstaad | International Series | 2002-07-08 – 2002-07-14 | @@STATUS:gstaad@@ |
 | `newport` | Newport | Newport | International Series | 2002-07-08 – 2002-07-14 | @@STATUS:newport@@ |
 | `belgrade_2012` | Amersfoort | Amersfoort | International Series | 2002-07-15 – 2002-07-21 | @@STATUS:belgrade_2012@@ |
-| `stuttgart` | Stuttgart | Stuttgart | International Series Gold | 2002-07-15 – 2002-07-21 | @@STATUS:stuttgart@@ |
+| `stuttgart` | Stuttgart | Stuttgart | International Series | 2002-07-15 – 2002-07-21 | @@STATUS:stuttgart@@ |
 | `umag` | Umag | Umag | International Series | 2002-07-15 – 2002-07-21 | @@STATUS:umag@@ |
 | `kitzbuhel` | Kitzbühel | Kitzbühel | International Series Gold | 2002-07-22 – 2002-07-28 | @@STATUS:kitzbuhel@@ |
 | `los_cabos` | Los Angeles | Los Angeles | International Series | 2002-07-22 – 2002-07-28 | @@STATUS:los_cabos@@ |

@@ -71,7 +71,7 @@
 | `montpellier` | [Grand Prix de Tennis de Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#grand-prix-de-tennis-de-lyon-1998) | Lyon | World Series | 1998-10-19 – 1998-10-25 | @@STATUS:montpellier@@ |
 | `ostrava_1998` | [IPB Czech Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#ipb-czech-indoor-1998) | Ostrava | World Series | 1998-10-19 – 1998-10-25 | @@STATUS:ostrava_1998@@ |
 | `acapulco` | [Abierto Mexicano de Tenis](REAL_TENNIS_TOURNAMENT_REGISTER.md#abierto-mexicano-de-tenis-1998) | Mexico City | World Series | 1998-10-26 – 1998-11-01 | @@STATUS:acapulco@@ |
-| `stuttgart_indoor_masters` | Stuttgart | Stuttgart | Championship Series Single Week | 1998-10-26 – 1998-11-01 | @@STATUS:stuttgart_indoor_masters@@ |
+| `stuttgart_indoor_masters` | [Eurocard Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#eurocard-open-1998) | Stuttgart | Championship Series Single Week | 1998-10-26 – 1998-11-01 | @@STATUS:stuttgart_indoor_masters@@ |
 | `bogota_colombia_2001` | Bogota | Bogota | World Series | 1998-11-02 – 1998-11-08 | @@STATUS:bogota_colombia_2001@@ |
 | `paris_masters` | Paris | Paris | Championship Series Single Week | 1998-11-02 – 1998-11-08 | @@STATUS:paris_masters@@ |
 | `moscow` | Moscow | Moscow | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:moscow@@ |

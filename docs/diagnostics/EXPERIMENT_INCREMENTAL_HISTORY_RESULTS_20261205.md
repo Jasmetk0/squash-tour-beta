@@ -43,8 +43,9 @@ dokumentu neschvaluje produktová pravidla ani nemění Master/AGENTS.
   jsou. Po jejich zmrazení je prokazatelných 99,6 % segmentů a kopie HEAD
   klesne z ~1,1 s na 0,07–0,11 s. Systémově při hloubce 57: Transition −18 %,
   draft Inspect −23 %, Inspect po Save −25 %, warm Inspect −19 %, Save −8 %;
-  hloubka 27: Transition −23 %, Save −21 %. Parita, gate (75/75) i tamper
-  matice drží. Zbylý čas už je v kanonickém hashování, validaci a porovnání —
+  hloubka 27: Transition −23 %, Save −21 %; celý produkovaný Run −17 %
+  (20 Save −17,5 %), krátká Full Simulation −15 %. Parita celé DB, gate
+  (75/75) i tamper matice drží. Zbylý čas už je v kanonickém hashování, validaci a porovnání —
   viz sekce „Krok 2“.
 
 Původně doporučený další krok (nyní proveden jako rameno F/X): zmrazit doménové modely match/historie (tuple místo
@@ -377,7 +378,36 @@ nepřenesou).
   s příznakem přiřazení odmítne (samostatný proces);
 - tamper matice s X: shodné verdikty a důvody jako A i S ve všech 9 případech.
 
-E2EX_SECTION
+**End-to-end A/X/X/A** (`scripts/experiment_e2e_matrix.sh $PY wt-A e2eX fs/prep 1 X`,
+sekvenčně, bez souběhu jiných úloh; celý matrix 16 min 8 s):
+
+| pokus | checkout | celý Run wall s | CPU s | Save celkem s | max RSS při Save MiB | revize / uzly / logické znaky |
+|---|---|---|---|---|---|---|
+| 1-A | 78293936 | 201,3 | 203,4 | 84,5 | 766 | 27 / 2 058 / 12 291 837 |
+| 2-X | ad8f5dc3 | 164,8 | 166,4 | 68,6 | 710 | 27 / 2 058 / 12 291 837 |
+| 3-X | ad8f5dc3 | 158,1 | 160,2 | 65,3 | 713 | 27 / 2 058 / 12 291 837 |
+| 4-A | 78293936 | 187,8 | 189,7 | 77,7 | 791 | 27 / 2 058 / 12 291 837 |
+
+Medián: celý produkovaný Run A 194,6 s → X 161,4 s (**−17,0 %**), součet
+20 explicitních Save 81,1 s → 66,9 s (**−17,5 %**); obě X pod oběma A.
+**Parita celé DB**: 1-A = 2-X = 3-X = 4-A ve všech 112 tabulkách (exit 0;
+normalizované jen tytéž provozní sloupce jako u S).
+
+Krátká Full Simulation (Task Center, 18 revizí, `start.db` `c5c0e406…`):
+
+| pokus | src strom | passed | scénář wall s | CPU s | maxrss MiB | worker wall s |
+|---|---|---|---|---|---|---|
+| fs-1-A | 51d83735 | True | 55,70 | 52,94 | 662 | 14,35 |
+| fs-2-X | 4581a6e8 | True | 44,71 | 41,51 | 601 | 11,36 |
+| fs-3-X | 4581a6e8 | True | 43,31 | 39,37 | 610 | 10,78 |
+| fs-4-A | 51d83735 | True | 47,58 | 45,57 | 683 | 12,55 |
+
+Medián A 51,64 s → X 44,01 s (−14,8 %; A má velký rozptyl, ale obě X jsou
+pod oběma A), maxrss X nižší. Digesty historie skriptu shodné ve všech
+pokusech; `slot-worker.db` se liší jen v `full_simulation_tasks.payload_json`
+klíčích `events[].at_unix`, `heartbeat_unix` a hashovém řetězu
+`events[].fingerprint/previous` nad nimi — přesně tytéž klíče se liší i mezi
+1-A a 4-A (provozní čas úlohy).
 
 ## Hypotézy a jejich stav
 
@@ -389,7 +419,7 @@ E2EX_SECTION
 | S: strukturální kopie | **pozitivní, skromné** | −10 % Transition, −13 % Inspect po Save, bajtová parita |
 | T: horní mez sdílení | **diagnostika** | −25 % Transition, −36 % Inspect po Save; odemknutelné jen zmrazením domény |
 | F: chybějící `frozen` na modelech historie zápasu je hlavní blokátor důkazu | **potvrzeno** | prokazatelné segmenty 3 142 → 119 015 (99,6 %) |
-| X: F + sdílení s důkazem + S | **pozitivní** | Transition −18 až −23 %, Inspect po Save −25 %, warm −19 %; parita a gate drží |
+| X: F + sdílení s důkazem + S | **pozitivní** | Transition −18 až −23 %, Inspect po Save −25 %, warm −19 %, celý Run −17 %, Full Simulation −15 %; parita celé DB, gate i tamper drží |
 
 ## Omezení
 

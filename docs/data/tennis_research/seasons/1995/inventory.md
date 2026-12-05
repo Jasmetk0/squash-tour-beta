@@ -72,7 +72,7 @@
 | `toulouse_2000` | Toulouse | Toulouse | World Series | 1995-10-02 – 1995-10-08 | @@STATUS:toulouse_2000@@ |
 | `ostrava_1998` | Ostrava | Ostrava | World Series | 1995-10-09 – 1995-10-15 | @@STATUS:ostrava_1998@@ |
 | `tel_aviv_1996` | Tel Aviv | Tel Aviv | World Series | 1995-10-09 – 1995-10-15 | @@STATUS:tel_aviv_1996@@ |
-| `tokyo_indoor_1995` | Tokyo | Tokyo | Championship Series | 1995-10-09 – 1995-10-15 | @@STATUS:tokyo_indoor_1995@@ |
+| `tokyo_indoor_1995` | [Tokyo Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#tokyo-indoor-1995) | Tokyo | Championship Series | 1995-10-09 – 1995-10-15 | @@STATUS:tokyo_indoor_1995@@ |
 | `beijing_1997` | Beijing | Beijing | World Series | 1995-10-16 – 1995-10-22 | @@STATUS:beijing_1997@@ |
 | `montpellier` | Lyon | Lyon | World Series | 1995-10-16 – 1995-10-22 | @@STATUS:montpellier@@ |
 | `vienna` | Vienna | Vienna | World Series | 1995-10-16 – 1995-10-22 | @@STATUS:vienna@@ |

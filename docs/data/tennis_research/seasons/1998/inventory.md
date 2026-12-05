@@ -75,7 +75,7 @@
 | `bogota_colombia_2001` | [Cerveza Club Colombia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#cerveza-club-colombia-open-1998) | Bogota | World Series | 1998-11-02 – 1998-11-08 | @@STATUS:bogota_colombia_2001@@ |
 | `paris_masters` | [Mercedes Paris Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedes-paris-open-1998) | Paris | Championship Series Single Week | 1998-11-02 – 1998-11-08 | @@STATUS:paris_masters@@ |
 | `moscow` | [Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#kremlin-cup-1998) | Moscow | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:moscow@@ |
-| `santiago_1998` | Santiago | Santiago | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:santiago_1998@@ |
+| `santiago_1998` | [Chevrolet Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#chevrolet-cup-1998) | Santiago | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:santiago_1998@@ |
 | `stockholm` | Stockholm | Stockholm | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:stockholm@@ |
 | `atp_finals` | ATP Finals | Hannover | ATP Finals | 1998-11-23 – 1998-11-29 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |

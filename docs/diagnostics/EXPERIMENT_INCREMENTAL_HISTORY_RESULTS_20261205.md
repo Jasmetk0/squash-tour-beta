@@ -31,7 +31,8 @@ dokumentu neschvaluje produktová pravidla ani nemění Master/AGENTS.
   takže se sdílí 2 502 segmentů a 116 333 se odmítne; důkaz stojí víc, než
   ušetří (Transition +18 %, Save +19 %).
 - **H1b (pickle round-trip místo deepcopy) je negativní** (0,86–1,18 s vs.
-  strukturální 0,68–1,08 s; mění sdílení aliasů jen pro jiné typy, nepřijato).
+  strukturální 0,68–1,08 s, mikroměření HEAD hloubky 57 s vypnutým GC;
+  navíc obchází memo hinty `_copy_decoded_value`, nepřijato).
 - **Diagnostická horní mez T** (sdílení bez důkazu, *nikdy kandidát*) ukazuje,
   co by odemkla zmrazená doména: Transition −25 %, Inspect po Save −36 % při
   hloubce 57, s růstem úměrným historii.
@@ -224,7 +225,24 @@ nikoli o sportovní ani Saved data.
 
 ## Correctness gate
 
-GATE_SECTION
+Skutečné HTTP/SQLite testy (nikoli jen komponentové), spuštěné na zdrojovém
+stromu této větve (`src` beze změny od `4a9c402`; běh na `00a55730`):
+
+| běh | soubory | výsledek |
+|---|---|---|
+| A (`78293936`, bez příznaků) | `test_saved_v2_http.py`, `test_native_long_run_cold_lineage.py`, `test_saved_v2_bounded_cold_lineage.py` | 30 passed, 0 skipped (12 min 11 s) |
+| S (`BETA_ENGINE_EXPERIMENT_STRUCTURAL_COPY=1`) | tytéž 3 soubory + `test_calendar_global_slots.py` (28 testů vč. `__dict__` izolace, retry/rollback, restore, fork, restart) + `test_native_fork_source_projection.py` (10) + `test_experiment_history_copy_arms.py` (7) | **75 passed, 0 failed, 0 skipped** (22 min 31 s; JUnit `tests=75 failures=0 errors=0 skipped=0`) |
+
+Oprava dřívějšího průběžného hlášení: údaj „1 skipped“ nebyl doložen — první
+log gate postrádal souhrnný řádek. Opakovaný běh se souhrnem i JUnit
+potvrzuje 0 přeskočených.
+
+Nové testy `test_experiment_history_copy_arms.py` ověřují: shodu grafu a
+aliasingu strukturální kopie s `deepcopy` (pickle porovnání), izolaci při
+mutaci kopie přes `__dict__`, delegaci tříd s vlastním `__deepcopy__` a
+předání memo hintů, obě ramena `_copy_decoded_value`, že H sdílí jen
+prokázané segmenty, že `MatchResult` prokázat nejde, a že trust režim je
+oddělený diagnostický příznak.
 
 ## Tamper matice (disposable kopie, nový proces, cold Inspect)
 

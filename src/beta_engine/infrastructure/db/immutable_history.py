@@ -95,6 +95,48 @@ class _IdentityProofs:
 
 
 PROOFS = _IdentityProofs()
+# Arm Y keeps a SEPARATE registry for copy sharing: defensive copies share
+# exactly the segments arm X would share (F-frozen models of tuples/scalars),
+# never values that are immutable only because arm Y sealed them (its extra
+# frozen models, FrozenList/FrozenDict, frozen slotted dataclasses). Interned
+# decode reuse and copy isolation are separate contracts: a caller that writes
+# a private copy's nested ``__dict__`` must still not reach shared history.
+COPY_PROOFS = _IdentityProofs()
+_Y_ONLY_CLASSES: set | None = None
+
+
+def _y_only_classes() -> set:
+    global _Y_ONLY_CLASSES
+    if _Y_ONLY_CLASSES is None:
+        import importlib
+
+        from beta_engine.domain.experiment_frozen_history import DEEP_FROZEN_HISTORY_MODELS
+        _Y_ONLY_CLASSES = {getattr(importlib.import_module(module), name)
+                           for module, names in DEEP_FROZEN_HISTORY_MODELS.items() for name in names}
+    return _Y_ONLY_CLASSES
+
+
+def _copy_shareable(value, depth=0) -> bool:
+    """Arm-X proof used for copy sharing (also when arm Y is enabled)."""
+    kind = type(value)
+    if kind in _SCALARS:
+        return True
+    if kind is tuple or kind is frozenset:
+        return all(_copy_shareable(item, depth + 1) for item in value)
+    if isinstance(value, Enum):
+        return True
+    if not isinstance(value, BaseModel) or depth > 200:
+        return False
+    if COPY_PROOFS.known(value):
+        return True
+    if kind.model_config.get("frozen") is not True or kind in _y_only_classes():
+        return False
+    if value.__pydantic_extra__ or getattr(value, "__pydantic_private__", None) is not None:
+        return False
+    if not all(_copy_shareable(item, depth + 1) for item in value.__dict__.values()):
+        return False
+    COPY_PROOFS.add(value)
+    return True
 
 
 def _immutable(value, depth=0) -> bool:
@@ -193,6 +235,8 @@ def seed_shared_segments(value, memo) -> int:
     """
     shared = 0
     trust = _trust()
+    from beta_engine.infrastructure.db import history_intern
+    interned = history_intern.enabled()
     stack = [(value, False)]
     seen = set()
     while stack:
@@ -205,8 +249,13 @@ def seed_shared_segments(value, memo) -> int:
         seen.add(id(item))
         if isinstance(item, BaseModel):
             if in_model_tuple:
-                known = trust or PROOFS.known(item)
-                if known or _model_immutable(item):
+                if interned:  # arm Y: share only what arm X proves (see COPY_PROOFS)
+                    known = trust or COPY_PROOFS.known(item)
+                    proven = known or _copy_shareable(item)
+                else:
+                    known = trust or PROOFS.known(item)
+                    proven = known or _model_immutable(item)
+                if proven:
                     memo[id(item)] = item
                     shared += 1
                     if not known:
@@ -222,9 +271,9 @@ def seed_shared_segments(value, memo) -> int:
             extra = item.__pydantic_extra__
             if extra:
                 stack.extend((v, False) for v in extra.values())
-        elif kind is tuple or kind is list or kind is frozenset or kind is set:
+        elif kind is tuple or isinstance(item, list) or kind is frozenset or kind is set:
             stack.extend((element, False) for element in item)
-        elif kind is dict:
+        elif isinstance(item, dict):
             stack.extend((element, False) for element in item.values())
     COUNTERS["copies"] += 1
     COUNTERS["segments_shared"] += shared

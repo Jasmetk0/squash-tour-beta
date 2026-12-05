@@ -144,11 +144,11 @@ def intern_validated(model, text: str, validate):
     if type(value) is not model:
         COUNTERS["rejected"] += 1
         return value
-    from beta_engine.infrastructure.db.frozen_containers import freeze_model
+    from beta_engine.infrastructure.db.frozen_containers import seal_model
     # The fresh value is still private: replace its list/dict fields by
-    # mutation-proof containers, then prove the actual graph immutable.
-    freeze_model(value)
-    if not provably_immutable(value):
+    # mutation-proof containers and prove the actual graph immutable and
+    # NaN-free in the same fail-closed walk.
+    if not seal_model(value):
         COUNTERS["rejected"] += 1
         # Never hand out a half-frozen value that is not retained: the caller
         # receives exactly what the ordinary strict validation returns.

@@ -9,6 +9,8 @@
 #   Y = X + content-addressed interned deep-immutable history (BETA_ENGINE_EXPERIMENT_INTERNED_HISTORY=1).
 # Optional 5th argument: arm of the B side (default "S"), e.g. "X"; or a whole
 # space separated sequence such as "A X Y Y X A" (run in that order, per depth).
+# Environment: DEPTHS (fixture names, default "p32c4 p32c1"), SAVE_ARGS (e.g. "--step auto"),
+# SKIP_INSPECT=1 (Save probes only).
 set -euo pipefail
 PY=$1; AWT=$2; OUT=$3; FX=$4; B_ARM=${5:-S}
 B=$(cd "$(dirname "$0")/.." && pwd)
@@ -37,8 +39,9 @@ case "$B_ARM" in *" "*) SEQ=$B_ARM ;; *) SEQ="A $B_ARM $B_ARM A" ;; esac
 for depth in ${DEPTHS:-p32c4 p32c1}; do
   i=0
   for arm in $SEQ; do
-    i=$((i+1)); run $arm "save-$depth-$i-$arm" save --input "$FX/$depth-v2.sqlite"
+    i=$((i+1)); run $arm "save-$depth-$i-$arm" save --input "$FX/$depth-v2.sqlite" ${SAVE_ARGS:-}
   done
+  [ "${SKIP_INSPECT:-}" = 1 ] && continue
   i=0
   for arm in $SEQ; do
     i=$((i+1)); run $arm "inspect-$depth-$i-$arm" inspect --input "$FX/$depth-v2.sqlite"

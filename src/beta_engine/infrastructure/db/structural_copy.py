@@ -38,6 +38,8 @@ from enum import Enum
 
 from pydantic import BaseModel
 
+from beta_engine.infrastructure.db.frozen_containers import FrozenDict, FrozenList
+
 ENVIRONMENT_VARIABLE = "BETA_ENGINE_EXPERIMENT_STRUCTURAL_COPY"
 _ATOMIC = frozenset((str, int, float, bool, type(None), bytes, complex))
 COUNTERS = {"copies": 0}
@@ -86,14 +88,14 @@ def _copy(value, memo):
         # reference created it); recording the identity result is harmless.
         memo[key] = result
         return result
-    if kind is list:
+    if kind is list or kind is FrozenList:  # arm Y: a copy is a private plain list
         result = []
         memo[key] = result
         append = result.append
         for item in value:
             append(_copy(item, memo))
         return result
-    if kind is dict:
+    if kind is dict or kind is FrozenDict:  # arm Y: a copy is a private plain dict
         result = {}
         memo[key] = result
         for item_key, item in value.items():

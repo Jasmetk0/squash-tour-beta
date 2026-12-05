@@ -185,7 +185,8 @@ def build(args):
               "stored_payload_chars": revisions[1], "nodes": nodes, "saves": saves,
               "save_wall_total": round(sum(s["wall"] for s in saves), 3),
               "save_cpu_total": round(sum(s["cpu"] for s in saves), 3),
-              "source": _source_identity(), "python": sys.version.split()[0], "flags": _flags()}
+              "source": _source_identity(), "python": sys.version.split()[0], "flags": _flags(),
+              "rss_peak_kib": _status_kib().get("VmHWM"), **_experiment_counters()}
     Path(str(args.output) + ".json").write_text(json.dumps(report, indent=1))
     print(json.dumps({k: v for k, v in report.items() if k != "saves"}, indent=1))
 

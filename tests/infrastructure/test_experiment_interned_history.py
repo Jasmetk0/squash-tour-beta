@@ -57,7 +57,10 @@ def test_frozen_containers_block_every_mutator_and_keep_value_semantics():
             mutate()
     assert items == [1, 2] and table == {"a": 1}
     assert json.dumps(items) == json.dumps([1, 2]) and json.dumps(table) == json.dumps({"a": 1})
-    assert copy(items) is items and deepcopy(table) is table
+    # Copies are private ordinary containers (the reference decode's shape).
+    for original, copied in ((items, copy(items)), (items, deepcopy(items)), (table, copy(table)),
+                             (table, deepcopy(table))):
+        assert copied == original and type(copied) in (list, dict) and copied is not original
     assert pickle.loads(pickle.dumps(items)) == items and type(pickle.loads(pickle.dumps(table))) is FrozenDict
     # Non-mutating operations still produce ordinary, independent values.
     assert type(items + [3]) is list and items + [3] == [1, 2, 3]
@@ -180,3 +183,52 @@ def test_interned_arm_shares_one_deeply_immutable_value_with_identical_bytes():
     result = _probe(BETA_ENGINE_EXPERIMENT_FROZEN_HISTORY="1", BETA_ENGINE_EXPERIMENT_INTERNED_HISTORY="1")
     assert result == {"enabled": True, "interned": True, "same": True, "appended": False, "assigned": False,
                       "equal": True, "dump": True, "hash": True, "provable": True, "sets": 3}
+
+
+def test_seal_model_is_fail_closed():
+    from beta_engine.infrastructure.db.frozen_containers import seal_model
+
+    class Keys(BaseModel):
+        model_config = ConfigDict(frozen=True)
+        table: dict[int, int]
+
+    sealed = Record(leaves=[Leaf(name="x")], table={"a": 1})
+    assert seal_model(sealed) and type(sealed.leaves) is FrozenList
+    assert immutable_history._model_immutable(sealed)
+    assert not seal_model(Record(leaves=[Leaf(name="n", score=math.nan)], table={}))
+    assert not seal_model(MutableRecord(leaves=[]))
+    assert not seal_model(Keys(table={1: 2}))
+    assert not seal_model(Record.model_construct(leaves=[object()], table={}))
+
+
+_COPY_ISOLATION_PROBE = r"""
+import json
+from beta_engine.infrastructure.db import calendar_sporting_checkpoint as cp
+from beta_engine.infrastructure.db.native_fork_source_projection import _copy_decoded_value
+from beta_engine.domain.matches.models import MatchResult, SetResult
+result = MatchResult(
+    match_id="m", winner_player_id="a", loser_player_id="b", player_a_id="a", player_b_id="b",
+    best_of=5, games_to=11, win_by=2,
+    sets=[SetResult(set_number=n, winner_player_id="a", loser_player_id="b",
+                    winner_games=11, loser_games=n) for n in (1, 2, 3)],
+    sets_won={"a": 3, "b": 0}, termination_reason="COMPLETED")
+body = json.loads(result.model_dump_json())
+interned = cp._interned_part(body, MatchResult.model_validate_json)
+copied, _ = _copy_decoded_value(interned)
+# Bypass frozen on the private copy the way an isolation test does.
+copied.sets[0].__dict__["winner_games"] = -1
+copied.__dict__["match_id"] = "mutated"
+copied.sets.append(copied.sets[0])
+copied.sets_won["a"] = 99
+again = cp._interned_part(body, MatchResult.model_validate_json)
+print(json.dumps({"same": again is interned, "intact": again.model_dump(mode="json") == body,
+                  "private": copied.sets[0] is not interned.sets[0], "copy_list": type(copied.sets).__name__}))
+"""
+
+
+def test_defensive_copies_of_interned_values_stay_private():
+    env = {k: v for k, v in os.environ.items() if k not in _FLAGS}
+    env.update({flag: "1" for flag in _FLAGS})
+    out = json.loads(subprocess.run([sys.executable, "-c", _COPY_ISOLATION_PROBE], env=env, check=True,
+                                    capture_output=True, text=True).stdout)
+    assert out == {"same": True, "intact": True, "private": True, "copy_list": "list"}

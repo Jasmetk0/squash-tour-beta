@@ -52,7 +52,7 @@
 | `bastad` | Båstad | Båstad | World Series | 1994-07-04 – 1994-07-10 | @@STATUS:bastad@@ |
 | `gstaad` | Gstaad | Gstaad | World Series | 1994-07-04 – 1994-07-10 | @@STATUS:gstaad@@ |
 | `newport` | Newport | Newport | World Series | 1994-07-04 – 1994-07-10 | @@STATUS:newport@@ |
-| `stuttgart` | Stuttgart | Stuttgart | Championship Series | 1994-07-18 – 1994-07-24 | @@STATUS:stuttgart@@ |
+| `stuttgart` | [Mercedes Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedes-cup-1994) | Stuttgart | Championship Series | 1994-07-18 – 1994-07-24 | @@STATUS:stuttgart@@ |
 | `washington` | Washington | Washington | Championship Series | 1994-07-18 – 1994-07-24 | @@STATUS:washington@@ |
 | `belgrade_2012` | Hilversum | Hilversum | World Series | 1994-07-25 – 1994-07-31 | @@STATUS:belgrade_2012@@ |
 | `canadian_open` | Toronto | Toronto | Championship Series Single Week | 1994-07-25 – 1994-07-31 | @@STATUS:canadian_open@@ |
@@ -73,11 +73,11 @@
 | `palermo` | Palermo | Palermo | World Series | 1994-09-26 – 1994-10-02 | @@STATUS:palermo@@ |
 | `singapore_1999` | Kuala Lumpur | Kuala Lumpur | World Series | 1994-09-26 – 1994-10-02 | @@STATUS:singapore_1999@@ |
 | `athens_1994` | Athens | Athens | World Series | 1994-10-03 – 1994-10-09 | @@STATUS:athens_1994@@ |
-| `sydney_indoor_1994` | Sydney | Sydney | Championship Series | 1994-10-03 – 1994-10-09 | @@STATUS:sydney_indoor_1994@@ |
+| `sydney_indoor_1994` | [Sydney Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#sydney-indoor-1994) | Sydney | Championship Series | 1994-10-03 – 1994-10-09 | @@STATUS:sydney_indoor_1994@@ |
 | `toulouse_2000` | Toulouse | Toulouse | World Series | 1994-10-03 – 1994-10-09 | @@STATUS:toulouse_2000@@ |
 | `ostrava_1998` | Ostrava | Ostrava | World Series | 1994-10-10 – 1994-10-16 | @@STATUS:ostrava_1998@@ |
 | `tel_aviv_1996` | Tel Aviv | Tel Aviv | World Series | 1994-10-10 – 1994-10-16 | @@STATUS:tel_aviv_1996@@ |
-| `tokyo_indoor_1995` | Tokyo | Tokyo | Championship Series | 1994-10-10 – 1994-10-16 | @@STATUS:tokyo_indoor_1995@@ |
+| `tokyo_indoor_1995` | [Tokyo Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#tokyo-indoor-1994) | Tokyo | Championship Series | 1994-10-10 – 1994-10-16 | @@STATUS:tokyo_indoor_1995@@ |
 | `beijing_1997` | Beijing | Beijing | World Series | 1994-10-17 – 1994-10-23 | @@STATUS:beijing_1997@@ |
 | `montpellier` | Lyon | Lyon | World Series | 1994-10-17 – 1994-10-23 | @@STATUS:montpellier@@ |
 | `vienna` | Vienna | Vienna | World Series | 1994-10-17 – 1994-10-23 | @@STATUS:vienna@@ |

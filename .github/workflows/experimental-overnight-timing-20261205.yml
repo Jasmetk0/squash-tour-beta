@@ -1,0 +1,23 @@
+name: Overnight engine — separate W16 comparisons
+
+on:
+  push:
+    branches: [experiment/overnight-engine-matrix-20261205]
+    paths: [.github/workflows/experimental-overnight-timing-20261205.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: overnight-engine-experiment-timing-20261205
+  cancel-in-progress: false
+
+jobs:
+  experiment:
+    uses: ./.github/workflows/experimental-overnight-arm-runner-20261205.yml
+    with:
+      parallel: 3
+      cases: >-
+        {"include":[{"lane":"W16 isolated cold Inspect optimization","suite":"w16","order":"A C C A"},{"lane":"W16 Preview added to Task Center","suite":"w16","order":"T Q Q T"},{"lane":"W16 Save added to Preview","suite":"w16","order":"P R R P"},{"lane":"W16 Generation II added to all optimizations","suite":"w16","order":"X E E X"},{"lane":"W16 cold Inspect added to Generation II","suite":"w16","order":"G K K G"}]}

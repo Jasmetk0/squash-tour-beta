@@ -1,3 +1,23 @@
+# Physical SQLite/WAL writes of a long Saved v2 Run — 29 November 2026 (unmerged candidate)
+
+On the #1936 `after-W15` state (1,040 players, 95 revisions) over production
+HTTP/SQLite, Save is not limited by physical persistence. Its COMMIT takes
+≤ 0.13 s and appends ≤ 1,989 WAL pages of new insert-only Saved v2 rows. The
+70–98 s writer lock is held by Python verification. Commands rewrite the 9.6 MB
+Tour row, and slots and Week Transitions also rewrite the 203–220 MB live
+sporting checkpoint. Ubuntu's system SQLite has `SECURE_DELETE` compiled in, so
+every freed page was zero-filled into the WAL and again into the main file. That
+was 47.9 % of a slot's 103,857 frames. `create_sqlite_engine` now sets
+`PRAGMA secure_delete=FAST`, which adds no I/O. In alternating A/B on the same
+host, a slot went from 103,857 to 54,142 frames and from 842 to 441 MB process
+writes. The WAL high-water mark went from 408 to 213 MB, and COMMIT from 0.79 to
+0.46 s. The transition went from 112,170 to 58,525 frames. Logical state was
+identical, and wall time stayed within noise. Restart, retry, post-flush
+rollback, termination right after COMMIT (also WAL-only) and a held reader were
+verified. A held reader defers every checkpoint until it ends. A concurrent
+production history read during a Save exceeded the 15 GiB container (OOM). See
+`docs/SQLITE_WAL_PHYSICAL_PERSISTENCE_V1.md`. No Windows run; no five-season matrix.
+
 # Task Center progress without warm Saved v2 reconstruction — 25 November 2026 (unmerged candidate)
 
 The Task Center reads Saved v2 revision headers before the payload. On repeat

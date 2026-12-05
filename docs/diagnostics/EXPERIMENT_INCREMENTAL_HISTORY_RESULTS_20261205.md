@@ -37,7 +37,17 @@ dokumentu neschvaluje produktová pravidla ani nemění Master/AGENTS.
   co by odemkla zmrazená doména: Transition −25 %, Inspect po Save −36 % při
   hloubce 57, s růstem úměrným historii.
 
-Doporučený další krok: zmrazit doménové modely match/historie (tuple místo
+- **Krok 2 — zmrazená historie (rameno X = F + sdílení s důkazem + S,
+  opt-in) je pozitivní:** hlavní blokátor důkazu nebyly MatchResult/Player,
+  ale 29 modelů historie zápasu bez `frozen=True`, jejichž pole už neměnná
+  jsou. Po jejich zmrazení je prokazatelných 99,6 % segmentů a kopie HEAD
+  klesne z ~1,1 s na 0,07–0,11 s. Systémově při hloubce 57: Transition −18 %,
+  draft Inspect −23 %, Inspect po Save −25 %, warm Inspect −19 %, Save −8 %;
+  hloubka 27: Transition −23 %, Save −21 %. Parita, gate (75/75) i tamper
+  matice drží. Zbylý čas už je v kanonickém hashování, validaci a porovnání —
+  viz sekce „Krok 2“.
+
+Původně doporučený další krok (nyní proveden jako rameno F/X): zmrazit doménové modely match/historie (tuple místo
 list, frozen pydantic, žádné mutovatelné dict pole), aby šlo O(Δ) strukturální
 sdílení **dokázat** konstrukcí typu místo běhové kontroly; teprve potom má
 smysl měnit fyzický layout. Bez toho alternativní úložiště zrychlí jen
@@ -271,6 +281,104 @@ a retry/rollback/fork/restore testy v `test_calendar_global_slots.py` (v gate
 výše). Rameno S nemění žádnou z těchto cest — mění jen to, jak se vytvoří
 obranná kopie již ověřených dekódovaných dat.
 
+## Krok 2: zmrazená historie (F) a kombinované rameno X
+
+Navazuje na doporučení výše (vlastník: „pokračuj“). Zůstává opt-in a výchozí
+chování je A.
+
+**Census** (`scripts/experiment_immutability_census.py`, HEAD p32c4): ze
+119 475 segmentů ledgeru (prvky tuple polí modelů) bylo prokazatelně neměnných
+jen 3 142. Rozhodující blokátor nebyly MatchResult/Player, ale 29 modelů
+historie zápasu (rally, stamina, gameplan, timeline a jejich logy), jejichž
+pole jsou **už teď** jen tuple/skaláry/enum, ale chybí jim `frozen=True`
+(nejvíc `StaminaBarState` 39 960, `PlayerControlSegmentWorkload` 16 166,
+`PlayerStaminaState` 13 320, `RallyControlSegment` 8 083). MatchResult
+(list/dict) je v HEAD jen 33×, Player 70×, HiddenCareerTraits 196×.
+
+**Rameno F** (`BETA_ENGINE_EXPERIMENT_FROZEN_HISTORY=1`,
+`src/beta_engine/domain/experiment_frozen_history.py`): při importu balíčku,
+před vznikem instancí, označí přesně těchto 29 tříd `frozen` a smaže
+memoizované setattr handlery. Pydantic pak přiřazení odmítne
+(`ValidationError: frozen_instance`), takže zapomenutá mutace by v testech
+selhala nahlas. Serializace, kanonické bajty i fingerprinty se nemění.
+Prokazatelných segmentů je pak **119 015 z 119 475 (99,6 %)**; zbytek
+blokuje `RunCalendar` (213), HiddenCareerTraits (156), dict pole
+`CalendarTourReceipt` (72), `CalendarOfficialRankingSnapshot` (12), Player (4)
+a MatchContext (3). Produkční kód neobchází `frozen` přes `__dict__` ani
+`object.__setattr__` na těchto třídách (prohledáno: výskyty jsou jen ve
+validátorech příkazů při konstrukci a `model_construct` nových objektů).
+
+**Rameno X** = F + H (sdílení segmentů s důkazem z aktuálního grafu) + S.
+
+Mikroměření kopie HEAD (hloubka 57, GC vypnutý, `scripts/experiment_copy_arms.py`;
+kontrola hodnot, field-setů a struktury aliasů proti `deepcopy`):
+
+| | deepcopy | strukturální (S) | X: důkaz + kopie, čerstvě dekódováno | X: opakovaná kopie (důkazy známé) |
+|---|---|---|---|---|
+| s | 1,05–1,22 | 0,63–0,86 | 0,57 | **0,07–0,11** |
+
+Pickle originálu a deepcopy se liší jen pořadím iterace množiny
+`__pydantic_fields_set__`; proto se porovnává kanonický podpis grafu.
+
+**A/X/X/A** (`scripts/experiment_ab_matrix.sh $PY wt-A abX fx X`, stejné
+fixture, nový proces na pokus):
+
+| attempt | checkout | flags | phase wall s (cpu s) | peak RSS MiB | input SHA unchanged | output identity |
+|---|---|---|---|---|---|---|
+| inspect-p32c1-1-A | 78293936d1 | - | calendar-tour:cold: 8.99 (8.92); calendar-tour:warm: 1.44 (1.42); saved-revisions: 0.41 (0.40) | 643 | True | `640e23fe/640e23fe/84c04ec2` |
+| inspect-p32c1-2-X | 7d5638aaa4 | _FROZEN_HISTORY=1,_SHARED_HISTORY=1,_STRUCTURAL_COPY=1 | calendar-tour:cold: 8.81 (8.65); calendar-tour:warm: 1.14 (1.12); saved-revisions: 0.42 (0.42) | 627 | True | `640e23fe/640e23fe/84c04ec2` |
+| inspect-p32c1-3-X | 7d5638aaa4 | _FROZEN_HISTORY=1,_SHARED_HISTORY=1,_STRUCTURAL_COPY=1 | calendar-tour:cold: 8.48 (8.41); calendar-tour:warm: 1.23 (1.22); saved-revisions: 0.46 (0.45) | 625 | True | `640e23fe/640e23fe/84c04ec2` |
+| inspect-p32c1-4-A | 78293936d1 | - | calendar-tour:cold: 8.29 (8.28); calendar-tour:warm: 1.42 (1.41); saved-revisions: 0.47 (0.47) | 640 | True | `640e23fe/640e23fe/84c04ec2` |
+| inspect-p32c4-1-A | 78293936d1 | - | calendar-tour:cold: 22.15 (22.08); calendar-tour:warm: 3.31 (3.28); saved-revisions: 0.69 (0.67) | 1231 | True | `5b1fa0ac/5b1fa0ac/d61433f8` |
+| inspect-p32c4-2-X | 7d5638aaa4 | _FROZEN_HISTORY=1,_SHARED_HISTORY=1,_STRUCTURAL_COPY=1 | calendar-tour:cold: 21.77 (21.69); calendar-tour:warm: 2.45 (2.46); saved-revisions: 0.76 (0.76) | 1203 | True | `5b1fa0ac/5b1fa0ac/d61433f8` |
+| inspect-p32c4-3-X | 7d5638aaa4 | _FROZEN_HISTORY=1,_SHARED_HISTORY=1,_STRUCTURAL_COPY=1 | calendar-tour:cold: 21.05 (20.97); calendar-tour:warm: 2.72 (2.69); saved-revisions: 0.78 (0.77) | 1201 | True | `5b1fa0ac/5b1fa0ac/d61433f8` |
+| inspect-p32c4-4-A | 78293936d1 | - | calendar-tour:cold: 22.22 (22.04); calendar-tour:warm: 3.08 (3.05); saved-revisions: 0.62 (0.61) | 1231 | True | `5b1fa0ac/5b1fa0ac/d61433f8` |
+| save-p32c1-1-A | 78293936d1 | - | inspect:cold: 9.26 (9.17); transition:preview+execute: 7.84 (7.77); inspect:draft: 2.44 (2.43); save: 3.84 (3.84); inspect:after-save: 1.55 (1.55) | 736 | True | `9237e2432f2c/c5b32ac30191` |
+| save-p32c1-2-X | 7d5638aaa4 | _FROZEN_HISTORY=1,_SHARED_HISTORY=1,_STRUCTURAL_COPY=1 | inspect:cold: 8.48 (8.43); transition:preview+execute: 6.16 (6.03); inspect:draft: 2.01 (1.97); save: 3.39 (3.30); inspect:after-save: 1.62 (1.57) | 723 | True | `9237e2432f2c/c5b32ac30191` |
+| save-p32c1-3-X | 7d5638aaa4 | _FROZEN_HISTORY=1,_SHARED_HISTORY=1,_STRUCTURAL_COPY=1 | inspect:cold: 9.16 (9.11); transition:preview+execute: 5.99 (5.89); inspect:draft: 1.78 (1.76); save: 2.94 (2.94); inspect:after-save: 1.45 (1.44) | 723 | True | `9237e2432f2c/c5b32ac30191` |
+| save-p32c1-4-A | 78293936d1 | - | inspect:cold: 9.36 (9.32); transition:preview+execute: 7.88 (7.77); inspect:draft: 2.43 (2.41); save: 4.22 (4.23); inspect:after-save: 1.52 (1.53) | 736 | True | `9237e2432f2c/c5b32ac30191` |
+| save-p32c4-1-A | 78293936d1 | - | inspect:cold: 23.19 (22.95); transition:preview+execute: 18.15 (17.97); inspect:draft: 6.32 (6.32); save: 8.13 (8.07); inspect:after-save: 3.84 (3.82) | 1514 | True | `fd310d5000f6/07b6287dad8a` |
+| save-p32c4-2-X | 7d5638aaa4 | _FROZEN_HISTORY=1,_SHARED_HISTORY=1,_STRUCTURAL_COPY=1 | inspect:cold: 22.50 (22.33); transition:preview+execute: 14.76 (14.61); inspect:draft: 5.25 (5.22); save: 7.62 (7.58); inspect:after-save: 3.08 (3.06) | 1339 | True | `fd310d5000f6/07b6287dad8a` |
+| save-p32c4-3-X | 7d5638aaa4 | _FROZEN_HISTORY=1,_SHARED_HISTORY=1,_STRUCTURAL_COPY=1 | inspect:cold: 24.10 (23.92); transition:preview+execute: 15.26 (15.07); inspect:draft: 5.61 (5.57); save: 7.82 (7.83); inspect:after-save: 2.52 (2.48) | 1336 | True | `fd310d5000f6/07b6287dad8a` |
+| save-p32c4-4-A | 78293936d1 | - | inspect:cold: 26.52 (26.47); transition:preview+execute: 18.56 (18.39); inspect:draft: 7.75 (7.70); save: 8.61 (8.59); inspect:after-save: 3.57 (3.53) | 1391 | True | `fd310d5000f6/07b6287dad8a` |
+
+Mediány (s):
+
+| fáze | p32c4 A | p32c4 X | Δ | p32c1 A | p32c1 X | Δ |
+|---|---|---|---|---|---|---|
+| Transition | 18,36 | 15,01 | −18 % | 7,86 | 6,08 | −23 % |
+| draft Inspect | 7,04 | 5,43 | −23 % | 2,44 | 1,90 | −22 % |
+| Save | 8,37 | 7,72 | −8 % | 4,03 | 3,17 | −21 % |
+| Inspect po Save | 3,71 | 2,80 | −25 % | 1,54 | 1,53 | 0 % |
+| cold Inspect (inspect běh) | 22,18 | 21,41 | −3 % | 8,64 | 8,64 | 0 % |
+| warm Inspect | 3,20 | 2,58 | −19 % | 1,43 | 1,19 | −17 % |
+
+Peak RSS X ≤ A (Save p32c4 ~1,34 GiB vs. 1,39–1,51 GiB). Content hash,
+fingerprint HEAD a SHA všech odpovědí jsou shodné s A, SHA vstupů beze změny.
+A v této matici běželo pomaleji než v matici ab1 (Transition 18,36 vs.
+16,28 s), proto srovnávám jen uvnitř jedné matice.
+
+**Profil Transition s X** (cProfile, `transition.prof`): kopírování už není
+dominantní. Zbývá kanonické JSON kódování pro hashe (`canonical_hash` ~1,7 s,
+`canonical_json` ~1,0 s pod profilerem), `validate_json` ~2,8 s, pydantic
+`__eq__` ~1,8 s (porovnání prefixů historie mezi odděleně dekódovanými
+objekty), sha256 řádků ~0,6 s a samotný důkaz neměnnosti ~2,8 s (9 volání na
+čerstvě dekódované hodnoty — důkazy vázané na identitu se mezi dekódováními
+nepřenesou).
+
+**Correctness X:**
+- doménové testy zápasů (183; `tests/domain/test_match_*.py`,
+  `test_rally_*.py`, `test_calendar_canonical_match.py`,
+  `test_calendar_match_state_hash_once.py`) s F: exit 0, žádná mutace
+  zmrazeného záznamu;
+- gate (tytéž soubory jako u S) s X: **75 passed, 0 failed, 0 skipped**
+  (JUnit, 21 min 10 s, src `7d5638a`);
+- nový test: F je opt-in (bez příznaku nic zmrazeno, přiřazení projde),
+  s příznakem přiřazení odmítne (samostatný proces);
+- tamper matice s X: shodné verdikty a důvody jako A i S ve všech 9 případech.
+
+E2EX_SECTION
+
 ## Hypotézy a jejich stav
 
 | hypotéza | stav | důkaz |
@@ -280,6 +388,8 @@ obranná kopie již ověřených dekódovaných dat.
 | H1b: pickle místo deepcopy | **negativní, uzavřeno** | pomalejší než strukturální kopie, jiné chování aliasů pro vlastní typy |
 | S: strukturální kopie | **pozitivní, skromné** | −10 % Transition, −13 % Inspect po Save, bajtová parita |
 | T: horní mez sdílení | **diagnostika** | −25 % Transition, −36 % Inspect po Save; odemknutelné jen zmrazením domény |
+| F: chybějící `frozen` na modelech historie zápasu je hlavní blokátor důkazu | **potvrzeno** | prokazatelné segmenty 3 142 → 119 015 (99,6 %) |
+| X: F + sdílení s důkazem + S | **pozitivní** | Transition −18 až −23 %, Inspect po Save −25 %, warm −19 %; parita a gate drží |
 
 ## Omezení
 
@@ -293,24 +403,35 @@ obranná kopie již ověřených dekódovaných dat.
 
 ## Další krok
 
-1. Zmrazit doménové modely match/historie (MatchResult, MatchContext, Player,
-   HiddenCareerTraits; list → tuple, dict → mapovací proxy nebo tuple párů,
-   `frozen=True`) — jde o změnu doménového kontraktu, potřebuje rozhodnutí
-   vlastníka. Pak lze sdílení segmentů ledgeru dokázat typem (cena O(Δ)) a
-   horní mez T se stane kandidátem.
-2. Teprve potom měřit append-only ledger v úložišti (delta uzly pro
-   `sporting_checkpoint.state.events`), protože až tehdy bude bajtová vrstva
+Krok 1 původního plánu (zmrazení modelů historie) je proveden jako opt-in
+rameno F/X výše. Navazuje:
+
+1. **Důkaz typem místo procházení grafu**: třída frozen bez extra/private,
+   jejíž všechna pole jsou staticky neměnné typy, je neměnná pro každou
+   validovanou instanci; procházet by stačilo jen instance z
+   `model_construct`. Odstraní ~2,8 s (pod profilerem) opakovaného důkazu na
+   čerstvě dekódovaných hodnotách.
+2. **Memo kanonických hashů a porovnání pro prokázaně neměnné segmenty**:
+   neměnný objekt má neměnný kanonický hash. Identita-klíčované memo (jako
+   PROOFS) by z `canonical_hash`/`canonical_json` a z prefixových porovnání
+   udělalo O(Δ). Autorita se nemění: hash se dál počítá z aktuálních bajtů,
+   jen se nepočítá znovu pro tentýž neměnný objekt.
+3. Převést F ze za-běhu příznaku na `ConfigDict(frozen=True)` přímo v 29
+   modelech (vyžaduje rozhodnutí vlastníka pro `buuk`; v experimentu zůstává
+   opt-in).
+4. Delta layout ledgeru v úložišti až potom, kdy bajtová vrstva bude
    významný podíl.
-3. Zopakovat matici na W15/W16 shodném vstupu, pokud vlastník dodá kopii se
-   SHA `3f443dd3…`.
+5. Zopakovat matici na shodném W15 vstupu (SHA `3f443dd3…`), pokud bude
+   k dispozici.
 
 ## Soubory
 
 - `src/beta_engine/infrastructure/db/structural_copy.py` (S)
 - `src/beta_engine/infrastructure/db/immutable_history.py` (H, T)
 - `src/beta_engine/infrastructure/db/native_fork_source_projection.py` (volba ramene)
+- `src/beta_engine/domain/experiment_frozen_history.py` a `src/beta_engine/__init__.py` (F)
 - `tests/infrastructure/test_experiment_history_copy_arms.py`
 - `scripts/experiment_incremental_history.py`, `experiment_ab_matrix.sh`,
   `experiment_e2e_matrix.sh`, `experiment_summarize.py`,
   `experiment_compare_databases.py`, `experiment_tamper_matrix.py`,
-  `experiment_copy_arms.py`
+  `experiment_copy_arms.py`, `experiment_immutability_census.py`

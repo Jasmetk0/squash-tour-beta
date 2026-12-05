@@ -77,7 +77,7 @@
 | `moscow` | [Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#kremlin-cup-1998) | Moscow | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:moscow@@ |
 | `santiago_1998` | [Chevrolet Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#chevrolet-cup-1998) | Santiago | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:santiago_1998@@ |
 | `stockholm` | [Scania Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#scania-stockholm-open-1998) | Stockholm | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:stockholm@@ |
-| `atp_finals` | ATP Finals | Hannover | ATP Finals | 1998-11-23 – 1998-11-29 | @@STATUS:atp_finals@@ |
+| `atp_finals` | [ATP Tour World Championship](REAL_TENNIS_TOURNAMENT_REGISTER.md#atp-tour-world-championship-1998) | Hannover | ATP Finals | 1998-11-23 – 1998-11-29 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
 | `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |

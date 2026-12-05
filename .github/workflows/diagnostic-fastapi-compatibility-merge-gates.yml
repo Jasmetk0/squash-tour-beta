@@ -1,0 +1,113 @@
+name: Diagnostic only - FastAPI compatibility and native merge gates
+on:
+  push:
+    branches: [diagnostic/fastapi-compatibility-merge-gates]
+    paths: [.github/workflows/diagnostic-fastapi-compatibility-merge-gates.yml]
+permissions:
+  contents: read
+jobs:
+  health:
+    name: Reproduce baseline and verify the fixed package resolution
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a7683577c22abaa9cd0b14e8b7867b99e85b5793
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a35301b3ce0c0c0cb589bae4d1d2c587d3ae2308
+          path: fix
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Assert the baseline failure on the known incompatible pair
+        working-directory: base
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/base-venv"
+          probe="$RUNNER_TEMP/health.py"
+          cat > "$probe" <<'PY'
+          from tests.api.test_saved_revision_history_api import ApiServer
+          from tests.api.test_saved_revision_history_api import _request
+          
+          with ApiServer(database_url="sqlite:///:memory:") as server:
+              status, _body = _request("GET", server.base_url + "/health")
+              assert status == 200, status
+              print("Real HTTP GET /health returned 200")
+          PY
+          py="$RUNNER_TEMP/base-venv/bin/python"
+          "$py" -m pip install -q -e . pytest 'fastapi==0.165.1' 'opentelemetry-api==1.46.0'
+          if PYTHONPATH=src:. "$py" "$probe" > "$RUNNER_TEMP/baseline.log" 2>&1; then
+            echo "Baseline failure did not reproduce"
+            exit 1
+          fi
+          grep -F 'TypeError: get_logger() takes 1 positional argument' "$RUNNER_TEMP/baseline.log"
+      - name: Verify the project dependency resolves a real working HTTP API
+        working-directory: fix
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python -m venv "$RUNNER_TEMP/fix-venv"
+          py="$RUNNER_TEMP/fix-venv/bin/python"
+          "$py" -m pip install -q -e . pytest
+          "$py" -m pip check
+          "$py" -m pip show fastapi opentelemetry-api | sed -n -E '/^(Name|Version):/p'
+          PYTHONPATH=src:. "$py" "$RUNNER_TEMP/health.py"
+  acceptance:
+    name: PR 2016 plus dependency fix - ${{ matrix.scenario }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scenario: four-editions
+            event: native_four_editions_acceptance
+            file: tests/api/test_native_four_editions_consecutive_weeks.py
+            selector: test_four_actual_overlapping_editions_across_two_weeks_and_sqlite_restarts
+          - scenario: two-signed-seasons
+            event: native_two_signed_seasons_acceptance
+            file: tests/api/test_native_two_signed_seasons_live.py
+            selector: test_two_real_tournaments_and_two_signed_seasons_after_cold_restarts
+          - scenario: overlapping-cross-season
+            event: native_overlapping_cross_season_acceptance
+            file: tests/api/test_native_overlapping_cross_season_signed.py
+            selector: test_simultaneous_s1_terminal_and_s2_opening_real_matches_two_signed_seasons
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 94bd4cd79e577f1b8e1411fe6b313255c7fbade7
+          path: engine
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a35301b3ce0c0c0cb589bae4d1d2c587d3ae2308
+          path: fix
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Apply only the reviewed manifest and install standard dependencies
+        working-directory: engine
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          cp ../fix/pyproject.toml pyproject.toml
+          git diff --stat
+          test "$(git diff --name-only)" = pyproject.toml
+          python -m pip install -q -e . pytest
+          python -m pip check
+          python -m pip show fastapi opentelemetry-api | sed -n -E '/^(Name|Version):/p'
+      - name: Run the original real HTTP and SQLite acceptance scenario
+        working-directory: engine
+        env:
+          ACCEPTANCE_EVENT: ${{ matrix.event }}
+          TEST_FILE: ${{ matrix.file }}
+          TEST_SELECTOR: ${{ matrix.selector }}
+        run: |
+          GITHUB_EVENT_NAME="$ACCEPTANCE_EVENT" python -m pytest "$TEST_FILE" \
+            -k "$TEST_SELECTOR" -vv -s --basetemp "$RUNNER_TEMP/acceptance" --maxfail=1 --durations=10

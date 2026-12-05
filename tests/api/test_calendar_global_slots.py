@@ -1368,10 +1368,16 @@ def test_same_player_collision_blocks_only_affected_matches(tmp_path, prepared_s
         )
 
 
+@pytest.mark.parametrize("reviewed", ["committed-since", "identical"])
 @pytest.mark.parametrize("failure", ["projection", "coupled-write"])
 def test_execution_inspection_uses_independent_postwrite_context_and_atomic_retry(
-    tmp_path, prepared_slots, monkeypatch, failure,
+    tmp_path, prepared_slots, monkeypatch, failure, reviewed,
 ):
+    """``committed-since``: another connection commits after the Preview, so
+    Execute authenticates before AND after its write (the original path).
+    ``identical``: nothing committed since the Preview, whose own pre-write
+    context Execute takes (preview_confirmation_reuse); the independent
+    post-write gate is then the only context and must still refuse."""
     from beta_engine.application.calendar_tour_service import CalendarTourService
     from beta_engine.domain.run_packages import canonical_hash
     from beta_engine.infrastructure.db.models import (
@@ -1388,6 +1394,10 @@ def test_execution_inspection_uses_independent_postwrite_context_and_atomic_retr
         assert code == 200, preview
         request = {"command": cmd, "expected_preview_fingerprint": preview["preview_fingerprint"],
             "explicit_confirmation": True}
+        if reviewed == "committed-since":
+            with sqlite3.connect(path) as other:
+                other.execute("create table unrelated_commit (x)")
+        gates = 2 if reviewed == "committed-since" else 1
         endpoint = tour_url(server) + "/execute?include_inspection=true"
         before = _dump(path)
         original = CalendarTourService._context
@@ -1395,7 +1405,7 @@ def test_execution_inspection_uses_independent_postwrite_context_and_atomic_retr
 
         def context(self, session, *args, **kwargs):
             calls.append(1)
-            if failure == "coupled-write" and len(calls) == 2:
+            if failure == "coupled-write" and len(calls) == gates:
                 row = session.get(CalendarPlayerSportingCheckpointModel, ("run", "branch"))
                 body = json.loads(row.payload_json)
                 body["branch_id"] = "foreign-owner"
@@ -1413,7 +1423,7 @@ def test_execution_inspection_uses_independent_postwrite_context_and_atomic_retr
                 patch.setattr(CalendarTourService, "_inspection_from_context", failed_projection)
             code, refused = _request("POST", endpoint, request)
             assert code == 409, refused
-        assert len(calls) == 2, "Both independent before/after physical gates must execute"
+        assert len(calls) == gates, "Both independent before/after physical gates must execute"
         assert _dump(path) == before
 
         calls.clear()

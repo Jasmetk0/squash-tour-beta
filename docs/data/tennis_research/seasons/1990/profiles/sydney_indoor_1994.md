@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"sydney-indoor-1990","coverage":"| 1990 | [Sydney](#sydney-indoor-1990) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+<!-- tennis-profile {"anchor":"sydney-indoor-1990","coverage":"| 1990 | [Sydney Indoor](#sydney-indoor-1990) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
 ## Sydney Indoor 1990
 
 **Stav: ROZPRACOVÁNO**

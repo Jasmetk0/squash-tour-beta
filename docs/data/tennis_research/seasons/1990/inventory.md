@@ -65,7 +65,7 @@
 | `brisbane_autumn_1992` | Brisbane | Brisbane | World Series | 1990-09-24 – 1990-09-30 | @@STATUS:brisbane_autumn_1992@@ |
 | `palermo` | Palermo | Palermo | World Series | 1990-09-24 – 1990-09-30 | @@STATUS:palermo@@ |
 | `athens_1994` | Athens | Athens | World Series | 1990-10-01 – 1990-10-07 | @@STATUS:athens_1994@@ |
-| `sydney_indoor_1994` | Sydney | Sydney | Championship Series | 1990-10-01 – 1990-10-07 | @@STATUS:sydney_indoor_1994@@ |
+| `sydney_indoor_1994` | [Sydney Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#sydney-indoor-1990) | Sydney | Championship Series | 1990-10-01 – 1990-10-07 | @@STATUS:sydney_indoor_1994@@ |
 | `toulouse_2000` | Toulouse | Toulouse | World Series | 1990-10-01 – 1990-10-07 | @@STATUS:toulouse_2000@@ |
 | `berlin_1991` | Berlin | Berlin | World Series | 1990-10-08 – 1990-10-14 | @@STATUS:berlin_1991@@ |
 | `tel_aviv_1996` | Tel Aviv | Tel Aviv | World Series | 1990-10-08 – 1990-10-14 | @@STATUS:tel_aviv_1996@@ |

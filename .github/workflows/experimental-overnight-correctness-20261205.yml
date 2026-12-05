@@ -1,0 +1,23 @@
+name: Overnight engine — separate correctness and long seasons
+
+on:
+  push:
+    branches: [experiment/overnight-engine-matrix-20261205]
+    paths: [.github/workflows/experimental-overnight-correctness-20261205.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: overnight-engine-experiment-correctness-20261205
+  cancel-in-progress: false
+
+jobs:
+  experiment:
+    uses: ./.github/workflows/experimental-overnight-arm-runner-20261205.yml
+    with:
+      parallel: 3
+      cases: >-
+        {"include":[{"lane":"Two Saved v2 W52 seasons, alternate combinations","suite":"two-w52","order":"A C R K"},{"lane":"Two Saved v2 W80 seasons, alternate combinations","suite":"two-w80","order":"K R Q A"},{"lane":"Native Full Simulation rollback, pause, restart and fork","suite":"recovery","order":"A Q R G X"},{"lane":"Source ownership, ranking on forks and independent write verification","suite":"ownership","order":"X K R Q C A"}]}

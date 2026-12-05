@@ -228,7 +228,15 @@ def _copy_decoded_value(value, attribute_hints=None):
     from beta_engine.domain.players.sporting import _SPORTING_ATTRIBUTE_COPY_MEMO_KEY
 
     memo = {_SPORTING_ATTRIBUTE_COPY_MEMO_KEY: dict(attribute_hints or {})}
-    result = deepcopy(value, memo)
+    from beta_engine.infrastructure.db import immutable_history, structural_copy
+    if immutable_history.enabled():
+        # [EXPERIMENT #1991] share proven deeply immutable ledger segments.
+        immutable_history.seed_shared_segments(value, memo)
+    if structural_copy.enabled():
+        # [EXPERIMENT #1991] deepcopy semantics without its generic protocol.
+        result = structural_copy.structural_copy(value, memo)
+    else:
+        result = deepcopy(value, memo)
     return result, memo[_SPORTING_ATTRIBUTE_COPY_MEMO_KEY]
 
 

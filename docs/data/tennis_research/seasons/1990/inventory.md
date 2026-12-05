@@ -14,7 +14,7 @@
 | `brussels_championship_1992` | Brussels | Brussels | Championship Series | 1990-02-12 – 1990-02-18 | @@STATUS:brussels_championship_1992@@ |
 | `toronto_indoor_1990` | Toronto | Toronto | Championship Series | 1990-02-12 – 1990-02-18 | @@STATUS:toronto_indoor_1990@@ |
 | `philadelphia_1998` | Philadelphia | Philadelphia | Championship Series | 1990-02-19 – 1990-02-25 | @@STATUS:philadelphia_1998@@ |
-| `stuttgart_indoor_feb_1995` | Stuttgart | Stuttgart | Championship Series | 1990-02-19 – 1990-02-25 | @@STATUS:stuttgart_indoor_feb_1995@@ |
+| `stuttgart_indoor_feb_1995` | [Stuttgart Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-indoor-1990) | Stuttgart | Championship Series | 1990-02-19 – 1990-02-25 | @@STATUS:stuttgart_indoor_feb_1995@@ |
 | `rio` | Memphis | Memphis | World Series | 1990-02-26 – 1990-03-04 | @@STATUS:rio@@ |
 | `rotterdam` | Rotterdam | Rotterdam | World Series | 1990-02-26 – 1990-03-04 | @@STATUS:rotterdam@@ |
 | `indian_wells` | Indian Wells | Indian Wells | Championship Series Single Week | 1990-03-05 – 1990-03-11 | @@STATUS:indian_wells@@ |
@@ -48,7 +48,7 @@
 | `stuttgart` | Stuttgart | Stuttgart | Championship Series | 1990-07-16 – 1990-07-22 | @@STATUS:stuttgart@@ |
 | `washington` | Washington | Washington | Championship Series | 1990-07-16 – 1990-07-22 | @@STATUS:washington@@ |
 | `belgrade_2012` | Hilversum | Hilversum | World Series | 1990-07-23 – 1990-07-29 | @@STATUS:belgrade_2012@@ |
-| `canadian_open` | Toronto | Toronto | Championship Series Single Week | 1990-07-23 – 1990-07-29 | @@STATUS:canadian_open@@ |
+| `canadian_open` | [Canadian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#canadian-open-1990) | Toronto | Championship Series Single Week | 1990-07-23 – 1990-07-29 | @@STATUS:canadian_open@@ |
 | `kitzbuhel` | Kitzbühel | Kitzbühel | World Series | 1990-07-30 – 1990-08-05 | @@STATUS:kitzbuhel@@ |
 | `los_cabos` | Los Angeles | Los Angeles | World Series | 1990-07-30 – 1990-08-05 | @@STATUS:los_cabos@@ |
 | `san_remo_1990` | San Remo | San Remo | World Series | 1990-07-30 – 1990-08-05 | @@STATUS:san_remo_1990@@ |
@@ -65,11 +65,11 @@
 | `brisbane_autumn_1992` | Brisbane | Brisbane | World Series | 1990-09-24 – 1990-09-30 | @@STATUS:brisbane_autumn_1992@@ |
 | `palermo` | Palermo | Palermo | World Series | 1990-09-24 – 1990-09-30 | @@STATUS:palermo@@ |
 | `athens_1994` | Athens | Athens | World Series | 1990-10-01 – 1990-10-07 | @@STATUS:athens_1994@@ |
-| `sydney_indoor_1994` | Sydney | Sydney | Championship Series | 1990-10-01 – 1990-10-07 | @@STATUS:sydney_indoor_1994@@ |
+| `sydney_indoor_1994` | [Sydney Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#sydney-indoor-1990) | Sydney | Championship Series | 1990-10-01 – 1990-10-07 | @@STATUS:sydney_indoor_1994@@ |
 | `toulouse_2000` | Toulouse | Toulouse | World Series | 1990-10-01 – 1990-10-07 | @@STATUS:toulouse_2000@@ |
 | `berlin_1991` | Berlin | Berlin | World Series | 1990-10-08 – 1990-10-14 | @@STATUS:berlin_1991@@ |
 | `tel_aviv_1996` | Tel Aviv | Tel Aviv | World Series | 1990-10-08 – 1990-10-14 | @@STATUS:tel_aviv_1996@@ |
-| `tokyo_indoor_1995` | Tokyo | Tokyo | Championship Series | 1990-10-08 – 1990-10-14 | @@STATUS:tokyo_indoor_1995@@ |
+| `tokyo_indoor_1995` | [Tokyo Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#tokyo-indoor-1990) | Tokyo | Championship Series | 1990-10-08 – 1990-10-14 | @@STATUS:tokyo_indoor_1995@@ |
 | `montpellier` | Lyon | Lyon | World Series | 1990-10-15 – 1990-10-21 | @@STATUS:montpellier@@ |
 | `vienna` | Vienna | Vienna | World Series | 1990-10-15 – 1990-10-21 | @@STATUS:vienna@@ |
 | `sao_paulo_1993` | São Paulo | São Paulo | World Series | 1990-10-22 – 1990-10-28 | @@STATUS:sao_paulo_1993@@ |

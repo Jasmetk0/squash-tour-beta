@@ -1,0 +1,46 @@
+<!-- tennis-profile {"anchor":"new-haven-1990","coverage":"| 1990 | [New Haven](#new-haven-1990) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+## New Haven 1990
+
+**Stav: ROZPRACOVÁNO**
+
+### I — Identita
+
+Volvo International, 18. edice série dle EN, první v New Havenu po přesunu ze Stratton Mountain, Vermont. Dočasný areál na pozemcích Yale u Yale Bowl, New Haven, Connecticut, USA; venkovní tvrdý povrch, ATP Championship Series. Stabilní ID new_haven_1998, ATP ID 420, ITF M-CSD-USA-03A-1990. America/New_York, EDT UTC−04. UPI 6.9.1989 potvrzuje plán přesunu a provizorního areálu před stavbou nového centra městem a Yale; místní retrospektiva 2019 potvrzuje realizaci. Nepřebírat bez výhrady název pozdějšího dokončeného Cullman-Heyman Tennis Center z EN. Jim Westhall dle místního nekrologu vlastník a předseda turnaje 1990–1996. Přesná právní osoba pořadatele a specifikace povrchového systému neověřeny.
+
+### T/H — Termíny a program
+
+ATP/ITF plánované kalendářní Main 13.–19.8.1990 místně. Dobový plakát evidovaný v aukčním katalogu Dockery, položka 82, explicitně dle popisu uvádí plánovanou Q 11.–12.8. a Main 13.–19.8.; samotný obraz plakátu nebyl vizuálně ověřen. Dobový AP/Manchester Herald 18.8. potvrzuje tři kvalifikační výhry Carattiho během předchozího víkendu a skutečná páteční QF 17.8.; LA Times 19.8. dokládá sobotní SF 18.8. AP 20.8. potvrzuje skutečnou singlovou F v neděli 19.8., prodlouženou přerušením kvůli dešti o 5 h 40 min, a odklad deblového finále z neděle na pondělí 20.8. EN datum konce 20.8. tedy vysvětlitelné skutečným koncem deblu, nikoli plánovaným prodloužením Main singlu. Úplná nominální okna R64/R32/R16/QF/SF/F, jednotlivá Q kola, přestávky a hodiny neověřeny. Skutečné přerušení není plánovaná přestávka.
+
+### E/D — Vstup a struktura
+
+| Fáze | Kapacita / struktura | Důkaz |
+|---|---|---|
+| Main singles | 56 hráčů, 64 pozic, 16 seedů, 8 BYE pro seedy 1–8 | EN úplný los, dobový tisk potvrzuje 16 seedů |
+| Main kola | R64/R32/R16/QF/SF/F = 24/16/8/4/2/1 uzlů mimo BYE | aritmetika 56 hráčů |
+| Skutečné vstupy | 7 Q, 6 WC, 43 ostatních pozic | přepočet EN vstupních značek |
+| Q singles | nejméně tři hraná kola pro jednoho kvalifikanta | dobový AP potvrzuje tři výhry Carattiho; úplný Q los nezískán |
+
+Q P. Johnson, Barr, Cassidy, Claverie, Caratti, Zeile, Herrera. Q Caratti dosáhl QF, Claverie a Herrera R32, ostatní Q skončili R64. WC Fitzgerald, Woodforde, Teltscher, Ho, Adams a Gómez (současně seed 2 a BYE). Woodforde dosáhl SF, Gómez R16, Teltscher R32. Všech 16 seedů obsazeno. Pozor: EN seznam seedů označuje van Rensburga jako poraženého ve třetím kole, ale samotný los a dobový AP potvrzují QF. Sedm Q a šest WC označení není důkazem nominálních kvót, neoznačené pozice nejsou automaticky DA, absence LL značky neprokazuje nulové rezervy. Pokud by Q měla osm postupových sekcí po osmi hráčích, odpovídalo by to Q64 a třem kolům, ale osm postupů ani kapacita Q nejsou doloženy. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, celá kola, Q WC a seedy, uzávěrky a losovací termíny neověřeny.
+
+### R — Dobový předpis
+
+Pozorovaný Main včetně F odpovídá BO3; dobový AP potvrzuje dvousetovou F. Výsledkový los dokládá třísetové zápasy a tiebreaky. Originální ATP 1990 předpis Main/Q setů, vstupu, nasazení, odstoupení, náhradníků a LL neověřen. Přerušení deštěm a následné pokračování jsou doložený průběh, nikoli úplný normativní režim. ATP oficiální historický článek potvrzuje zavedení Best 14 z předchozích 52 týdnů a kategorií s finančními podtřídami v roce 1990; Open Era Rankings uvádí zachované bonusy. Nepřenášet pravidla předchozího Grand Prix ani moderní ATP500.
+
+### B — Body
+
+Open Era Rankings, první iterace 1990, Championship Series MD64, kandidát 1M: W/F/SF/QF/R16/R32/R64 = 230/173/115/58/29/15/1, úspěšný Q +7. Dobová částka 1M podporuje kandidáta; původní rankingový předpis a přesné přiřazení pásma k ITF prize money 825K a MD56 nezískány. Bonusy, podmínky, BYE, LL a všechny body Q porážek otevřeny; prázdné Q buňky nejsou doložené nuly.
+
+### P — Odměny
+
+ITF explicitně 825 000 USD prize money, shodně EN/FR a místní historický přehled. Dobový LA Times 20.8. uvádí event 1 000 000 USD. Přesná účetní definice druhé veličiny není doložena, nesčítat. Retrospektivní rozhovor New Haven Register s vítězem v roce 2009 uvádí výplatu W 137 500 USD, nikoli původní nominální sazebník. F/SF/QF/R16/R32/R64 a Q jednotlivé singlové výplaty NEOVĚŘENO. Nepřebírat finalistovu odměnu ze souběžného Indianapolis.
+
+### Z — Zdroje a mezery (NHV90, 2026-12-05)
+
+- [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1990) — index Main 13.–19.8.; [ATP Main 420](https://www.atptour.com/en/scores/archive/new-haven/420/1990/draws?matchtype=singles) — přímé načtení selhalo. [ITF/World Tennis](https://www.world.tennis/en/tournament/new-haven/usa/1990/m-csd-usa-03a-1990/draws-and-results/) ř.11–27 — termín, povrch, 825K, grade 2.5; původní los nezískán.
+- [UPI 6.9.1989](https://www.upi.com/Archives/1989/09/06/Volvo-tennis-tournament-moving/4324621057600/) — indexované oznámení přesunu a dočasného areálu; [New Haven Register historie 2019](https://www.nhregister.com/sports/article/A-look-back-at-professional-tennis-in-New-Haven-13580997.php), [Westhall 2015](https://www.nhregister.com/sports/article/Jim-Westhall-a-visionary-for-tennis-and-New-11340541.php) — indexované retrospektivy. [Dockery aukční položka 82](https://cesauctions.com/auction/223-full-estate-auction/lot-82-1990-volvo/) ř.62–69 — popis dobového plakátu s termíny Q a Main; samotný plakát vizuálně neověřen.
+- [AP/Manchester Herald 18.8.1990, PDF str.21](https://cdn.manchesterhistory.org/News/Manchester%20Evening%20Hearld_1990-08-18.pdf#page=21) ř.2414–2430 — tři Q výhry Carattiho a QF; pokus o screenshot selhal, použita extrakce textu, hash nezískán. [LA Times 19.8.](https://www.latimes.com/archives/la-xpm-1990-08-19-sp-2958-story.html) — index SF, 16 seedů; [AP/LA Times 20.8.](https://www.latimes.com/archives/la-xpm-1990-08-20-sp-1012-story.html) ř.241–247 — singlová F 19.8., debl odložen na 20.8. a déšť. [LA Times 20.8. souhrn](https://www.latimes.com/archives/la-xpm-1990-08-20-sp-737-story.html) — index event 1M.
+- [New Haven Register 2009](https://www.nhregister.com/news/article/A-new-court-for-first-champion-11636182.php) ř.111–124 — retrospektivní výplata W; [místní historický přehled 2010](https://www.nhregister.com/news/article/MEN-S-TENNIS-IN-NEW-HAVEN-ATP-TOUR-EVENTS-11612806.php) ř.139–147 — 825K.
+- [EN ročník](https://en.wikipedia.org/wiki/1990_Volvo_International) ř.110–158; [EN Main](https://en.wikipedia.org/wiki/1990_Volvo_International_%E2%80%93_Singles) ř.118–147,190–265 — seedy a vstupní značky; [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_New_Haven) — kontrola kategorie a částky. Jazykové transkripce nejsou nutně nezávislé. ITF World of Tennis 1991 str.115,126 citována EN, stránky nezískány. [Stevegtennis](https://www.stevegtennis.com/draw-results/atp/New%20Haven/1990) — index 825K a výsledků, otevření selhalo.
+- [ATP historie žebříčku](https://www.atptour.com/en/news/the-rankings-that-changed-tennis) — index Best 14 a finančních podtříd; [Open Era Rankings 1990](https://openerarankings.com/RankingRules1990) ř.29–54,94 — sekundární bodový kandidát.
+- Priorita: získat obraz plakátu, původní Q los, úplný předturnajový program, dobové ATP předpisy, nominální vstupní kvóty a celý výplatní sazebník.
+

@@ -1,0 +1,46 @@
+<!-- tennis-profile {"anchor":"barcelona-1990","coverage":"| 1990 | [Barcelona](#barcelona-1990) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+## Barcelona 1990
+
+**Stav: ROZPRACOVÁNO**
+
+### I — Identita
+
+XXXVIII Trofeo Conde de Godó (Torneo Godó), Real Club de Tenis Barcelona-1899, Pedralbes, Barcelona, Španělsko; venkovní antuka. ATP Championship Series, souběžně s Tokyo. Stabilní ID barcelona, ATP ID 425 dle DE. Europe/Madrid, duben CEST UTC+02. Archiv pořadatele potvrzuje 38. edici a přesun z podzimního Grand Prix na jarní ATP Tour; DE hlavička uvádí 34. edici, upřednostněno číslování pořadatele. Dobový ředitel Sixto Cambra doložen La Vanguardia 16.4. Nezaměnit s ženským International Championships of Spain 23.–29.4. ani moderním ATP500.
+
+### T/H — Termíny a program
+
+ATP archiv a EN/DE: Main 9.–15.4.1990 místně. Archiv RCTB uvádí širší termín akce 7.–15.4.; víkend 7.–8.4. je kandidátní kvalifikační okno, nikoli výslovně potvrzený Q program. La Vanguardia 12.4., s.22: středeční R32 11.4. a čtvrteční plán R16 12.4., doložený průběžným pavoukem. Vydání 13.–14.4., s.19: skutečné páteční QF 13.4. a plán obou sobotních SF 14.4. od 12:30 místně. Vydání 16.4., s.32: dokončený pavouk a nedělní F 15.4. Všechny tři strany obrazově ověřeny. Dílčí průběžný plán není kompletní původní předturnajový OOP; nominální okna R64/R32/R16/QF/SF/F, kvalifikační termíny, rozpis Q, přestávky a přesné hodiny zbývajících kol otevřeny.
+
+### E/D — Vstup a struktura
+
+| Fáze | Kapacita / struktura | Důkaz |
+|---|---|---|
+| Main singles | 56 hráčů, 64pozicový pavouk, 16 seedů, 8 BYE pro seedy 1–8 | dobový kompletní pavouk La Vanguardia 16.4. a DE |
+| Main kola | R64/R32/R16/QF/SF/F = 24/16/8/4/2/1 = 55 zápasových uzlů; 8 volných postupů | aritmetika |
+| Skutečné vstupy | 7 Q, 5 WC, 44 ostatních pozic | přepočet DE značek; ostatní nejsou automaticky DA |
+| Q singles | Q28 | DE hlavička 56E/28Q/28D; originální Q los nedostupný |
+| Q geometrie | pokud plná Q28 bez BYE a 7 plánovaných postupů: 7×4, 14+7 uzlů | podmíněná aritmetika |
+
+DE sekce 1–4: Q 1/4/0/2; WC 3/0/2/0. Jeden Q dosáhl QF, potvrzen dobovým článkem 13.–14.4. Všech osm BYE pro nejvyšší seedy je v dobovém pavouku; archiv pořadatele opomíjí seed č.8 (Muster), jehož účast i BYE potvrzuje dobový pavouk. Skreče a R16 walkover nemění nominální kapacitu. DE sezonní souhrn chybně uvádí 32E/16D, vyvráceno dobovým losem. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+
+### R — Dobový předpis
+
+Pozorovaný Main R64–SF odpovídá BO3 a F BO5; pětisetová F přímo doložena dobovým kompletním pavoukem 16.4. Tiebreaky i v rozhodujících setech předchozích kol doloženy dobovým pavoukem. Úplný normativní předpis Main a Q, entry, nasazování, losování, odstoupení, náhradníci a LL zůstávají otevřeny. Open Era Rankings uvádí Best of 14 za klouzavých 52 týdnů při zachování bonusů a bodovou výjimku při porážce v prvním hraném zápase po BYE; ověřit originální znění a aplikaci na Barcelona. Nepřenášet pravidla předchozího Grand Prix ani moderního ATP500.
+
+### B — Body
+
+Open Era Rankings, první iterace 1990, Championship Series MD64 (geometrie 56 + 8 BYE), kandidát 500K: W/F/SF/QF/R16/R32/R64 = 180/135/90/45/23/12/1; úspěšný Q +6. DE závazek 500K podporuje kandidáta, avšak originální dobové přiřazení pásma k prize money 375K nezískáno. Neaplikovat MD32 sazbu Q+11 na tento los. Prázdné buňky Q porážek nejsou ověřené nuly. Bonusy, jejich podmínky, přesné finanční pásmo, BYE výjimka a všechny Q body otevřeny.
+
+### P — Odměny
+
+EN/DE/FR a SteveG uvádějí prize money 375 000 USD; DE odděluje finanční závazek 500 000 USD. La Vanguardia 12.4., s.22, přímo uvádí 4 795 USD již získaných Germánem Lópezem před jeho R16; jde o individuální dobový údaj u kvalifikanta, nikoli výslovně univerzální čistou výplatu R16 (může zahrnovat další složky). Ostatní jednotlivé singlové výplaty W/F/SF/QF/R16/R32/R64 a Q sazebník neověřeny. Vítěz vyhrál též čtyřhru, agregované příjmy nepovažovat za singlovou výplatu. Nesčítat uvedené veličiny.
+
+### Z — Zdroje a mezery (BCN90, 2026-12-04)
+
+- [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1990) — indexovaný termín. [ITF kandidátní ročníkový odkaz](https://www.itftennis.com/en/tournament/barcelona/esp/1990/m-csd-esp-01a-1990/draws-and-results/) — přímé načtení selhalo; necertifikovat identifikátor ITF.
+- [RCTB oficiální historie 1990](https://archivo.rctb1899.es/edicion-bcnopen/xxxviii-trofeo-conde-de-godo) — otevřeno ř.3–44, širší termín, 38. edice, kategorie, formát a přesun do jarní sezony; chybí seed 8 a nesouhlasí poslední set finále (6:3 místo dobově doložených 6:2). [RCTB 1989](https://archivo.rctb1899.es/edicion-bcnopen/xxxvii-trofeo-conde-de-godo) — indexovaná historie přesunu. [La Vanguardia retrospektiva 2019](https://www.lavanguardia.com/deportes/tenis/20190427/461870770107/historias-godo-primavera-1990-andres-gomez.html) — indexovaný kontext reformy. [70. výročí Godó](https://stories.lavanguardia.com/especial/pdf/trofeo-70-aniversario-tenis-godo.pdf#page=117) — textová retrospektiva, screenshot nedostupný; opakuje odchylku skóre pořadatele.
+- Dobové originální výtisky v archivu RCTB: [La Vanguardia 12.4.1990](https://archivo.rctb1899.es/sites/default/files/press-document/document/1990_la_vanguardia_124.pdf#page=1), tištěná s.22/index0 — obrazově ověřen průběžný Main pavouk, 4 795 USD, plán R16; [La Vanguardia 13.–14.4.1990](https://archivo.rctb1899.es/sites/default/files/press-document/document/1990_la_vanguardia_134.pdf#page=1), s.19/index0 — obrazově ověřeny QF, plán SF 12:30 a kvalifikant v QF; [La Vanguardia 16.4.1990](https://archivo.rctb1899.es/sites/default/files/press-document/document/1990_la_vanguardia_164.pdf#page=1), s.32/index0 — obrazově ověřen kompletní Main pavouk, 8 BYE, finále a ředitel. Automatický přepis tabulek obsahuje chyby; přednost má obraz.
+- [DE ročník](https://de.wikipedia.org/wiki/Torneo_God%C3%B3_1990) — otevřeno ř.119–144 a 212–283, kapacita Q28, finanční rozlišení, vstupní značky; [EN ročník](https://en.wikipedia.org/wiki/1990_Torneo_God%C3%B3), [FR historie](https://kiwix.frbxdan.fr/content/wikipedia_fr_all_maxi_2025-06/Tournoi_de_tennis_de_Barcelone), [SteveG](https://www.stevegtennis.com/draw-results/atp/Barcelona/1990), [TennisTemple](https://en.tennistemple.com/competitions/barcelona/1990/draw) — doplňkové indexované kontroly, moderní štítky nepřevzaty.
+- [Open Era Rankings 1990](https://openerarankings.com/RankingRules1990) — otevřeno ř.26–29, 96/109, sekundární kandidát, nikoli originální pravidla.
+- Priorita: původní Q los a předturnajový program, dobové ATP předpisy, kompletní výplatní sazebník. Bez smyšlených otisků.
+

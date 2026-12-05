@@ -1,0 +1,62 @@
+<!-- tennis-profile {"anchor":"wimbledon-1990","coverage":"| 1990 | [Wimbledon](#wimbledon-1990) | ✓ | ? | ? | ? | ? | ? | ? | ✓ | ✓ | ROZPRACOVÁNO (3/9; T/H/E/D/R/B) |","summary":null} -->
+## Wimbledon 1990
+
+**Stav: ROZPRACOVÁNO**
+
+### I — Identita
+
+The Championships, 104. edice, All England Lawn Tennis and Croquet Club, Wimbledon, Londýn, Spojené království, venkovní tráva. Grand Slam, nikoli ATP Championship Series. Stabilní ID grand_slam_wimbledon, ATP ID 540, ITF M-SL-GBR-01A-1990. Europe/London, BST UTC+01. Dobová právní forma pořadatele a přesné místo Q ročníku vyžadují další doklad (obvyklé Roehampton nelze pouze z novějších ročníků certifikovat).
+
+### T/H — Termíny a program
+
+Oficiální Wimbledon Compendium 2019 str.361 výslovně rozlišuje plánované termíny a skutečné finále: plán 25.6.–8.7.1990 místně, skutečná singlová F 8.7., celá edice skončila 8.7. ITF potvrzuje stejné okno. Oficiální historie potvrzuje tradiční volnou prostřední neděli (první hraná až 1991), tedy 1.7.1990 bez Main zápasů. Dobový UPI 25.6. a Washington Post 27.6. potvrzují R128 25.–26.6.; Cayman Compass 28.6. potvrzuje R64 před publikací, LA Times 2.7. potvrzuje nedokončený R32 z pátku 29.6. a plán R16 v pondělí 2.7. Washington Post 5.7. dokládá QF 4.7. včetně snahy dodržet program; LA Times 6.7. předběžně popisuje SF. Oficiální F 8.7. Původní úplná okna všech kol a Q plán (včetně přesného dne začátku a konce, Q přestávek a hodin) neověřeny; nepřenášet současný program ani automaticky 18.–21.6. Dílčí plán a skutečné termíny neztotožňovat.
+
+### E/D — Vstup a struktura
+
+| Fáze | Kapacita / struktura | Důkaz |
+|---|---|---|
+| Main singles | 128 pozic, 128 hráčů, bez BYE, nominálně 16 seedů | oficiální Main PDF str.1 |
+| Main kola | R128/R64/R32/R16/QF/SF/F = 64/32/16/8/4/2/1 uzlů | odvozeno z oficiálního losu |
+| Skutečné vstupy Main | 16 Q, 8 WC, 3 LL, 101 ostatních | vizuální přepočet originálního archivního losu |
+| Q singles | 128 obsazených pozic, bez BYE, 16 sekcí po 8, 16 postupů | oficiální Q PDF str.1 |
+| Q kola | Q1/Q2/Q3 = 64/32/16 uzlů, 112 celkem | odvozeno z pavouku |
+| Q nasazení | 16 výslovně označených seedů v oficiálním PDF, sekundární EN uvádí 32 | rozpor o nominálním počtu vyžaduje dobový předpis |
+
+Main pozice 1-based: Q 11/14/30/32/40/43/56/57/72/91/100/114/118/122/123/127; WC 8/12/24/61/74/83/117/119; LL 3/19/34. Originální poznámka: seed 8 Krickstein odstoupil zraněný a jeho místo zaujal kvalifikant Matsuoka, tedy skutečně 15 označených seedů, nominálně 16. LL Costa, Woodbridge a Dyke nepatří mezi 16 vítězů Q. Q los výslovně označuje seedy 1–16 v první pozici každé sekce; EN seznam navíc přisuzuje čísla 17–32 hráčům v ostatních pozicích, oficiální archiv je takto neoznačuje. Nepředpokládat bez dobové listiny, že sekundární čísla jsou nominální seed kvótou; zároveň nelze vyloučit opomenutí druhé skupiny v retrospektivním PDF. Q WC v archivním losu nejsou výslovně označeny, jejich počet neověřen, nikoli nula. Neoznačené Main pozice nejsou automaticky DA. Nominální DA/Q/WC/SE/PR/LL a Q WC, přihlašovací uzávěrky a losovací termíny neověřeny. Main a Q walkover/skreč nemění nominální geometrii.
+
+### R — Dobový předpis
+
+Oficiální Main los dokládá BO5 od R128 po F; rozhodující set bez tiebreaku doložen např. 13:11 v QF, první čtyři sety s tiebreaky. Oficiální Q los dokládá Q1 a Q2 BO3, Q3 BO5 (např. pětisetová výhra Leache); Q1/2 dlouhé rozhodující sety 10:8, 17:15 a Q3 8:6 v pátém setu potvrzují dobový režim výhry o dva gamy i v Q. Nepřenášet moderní desetibodový tiebreak. UPI 9.7. komentuje tehdejší diskreční nasazení pořadatele (McEnroe seed 4); úplný normativní předpis Grand Slam/ITF 1990, kritéria výběru a rozložení seedů, vstupu, odstoupení, LL a bodové výjimky otevřeny. Open Era Rankings uvádí reformu 1990 Best 14 za klouzavých 52 týdnů včetně povinných Grand Slamů pro původní přímá přijetí a bonusových bodů.
+
+### B — Body
+
+Open Era Rankings, první iterace 1990, Grand Slam MD128, kandidát pásma 2M: W/F/SF/QF/R16/R32/R64/R128 = 400/300/200/100/50/25/13/1, úspěšný Q +6. Pásmo 2M není pro tento ročník ověřeno originálním rankingovým dokumentem; alternativní 1M sazba podle stejné sekundární tabulky 360/270/180/90/45/23/12/1, Q +6. Nepřiřazovat finanční pásmo z celkové eventové dotace bez doložené definice. Bonusy, podmínky, LL a všechny body Q porážek neověřeny; prázdné buňky nejsou doložené nuly.
+
+### P — Odměny
+
+Oficiální Wimbledon Compendium 2019 str.308 a 313, vizuálně zkontrolovány, nominální singlový sazebník v GBP:
+
+| Fáze | GBP na hráče |
+|---|---:|
+| W | 230000 |
+| F | 115000 |
+| SF | 57500 |
+| QF | 29900 |
+| R16 | 16100 |
+| R32 | 9310 |
+| R64 | 5635 |
+| R128 | 3450 |
+| Q3 porážka | 1785 |
+| Q2 porážka | 890 |
+| Q1 porážka | 445 |
+
+Úspěšný Q postupuje do Main sazebníku; samostatný kumulativní Q bonus za postup v tabulce neuveden, neprohlašovat jej za doloženou nulu. Doplňkově ověřit účetní pravidla výplat LL, odstoupení, walkover a případné kumulace. EN sekundární přepis uvádí SF 57550 a QF 29990; rozhodující je vizuálně zkontrolovaná oficiální tabulka 57500 a 29900. Celková eventová dotace 3819730 GBP podle oficiálního pořadatele, nezaměňovat za mužský singlový fond. Dobový Reuters/Cayman Compass 20.4. potvrzuje plánovanou výplatu W 230000 GBP. USD údaje nepřepočítávat na domnělý GBP tarif.
+
+### Z — Zdroje a mezery (WIM90, 2026-12-05)
+
+- [Oficiální Main los 1990](https://assets.wimbledon.com/archive/draws/pdfs/draws/1990_MS_A4.pdf#page=1) a [oficiální Q los 1990](https://assets.wimbledon.com/archive/draws/pdfs/draws/1990_QS_A4.pdf#page=1) — vizuálně zkontrolována str.1 obou PDF, kapacity, vstupní značky, seedy, kola, výsledkové formáty a odstoupení. Archivní rekonstrukce pořadatele, nikoli doložené originální datum vydání losu. Automatická textová extrakce má chybné přiřazení některých výsledků a opomíjí vstupní značky; použita vizuální kontrola.
+- [Wimbledon Compendium 2019](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf) — vizuálně ověřeny tištěné/PDF str.308 (Main GBP), 313 (Q GBP), 361 (plán a skutečné konce). [Oficiální prize money](https://www.wimbledon.com/en_GB/about_wimbledon/prize_money_and_finance.html) — indexovaný souhrn, [historie 1990s](https://www.wimbledon.com/en_GB/about/history/1990s.html) — prostřední neděle a průběh. Hash PDF nezískán.
+- [ITF](https://www.itftennis.com/en/tournament/wimbledon/gbr/1990/m-sl-gbr-01a-1990/champions/) — indexované datum a identifikátor; [EN Main](https://en.wikipedia.org/wiki/1990_Wimbledon_Championships_%E2%80%93_Men%27s_singles), [EN Q](https://en.wikipedia.org/wiki/1990_Wimbledon_Championships_%E2%80%93_Men%27s_singles_qualifying) ř.132–190, [DE Q](https://de.wikipedia.org/wiki/Wimbledon_Championships_1990/Herreneinzel/Qualifikation), [EN ročník](https://en.wikipedia.org/wiki/1990_Wimbledon_Championships) — sekundární kontrola a výše uvedené rozpory.
+- [Reuters/Cayman Compass 20.4.1990](https://www.caymancompass.com/1990/04/20/world-sports-wimbledon-breaches-six-million-dollars/) — plánovaná odměna W; [UPI 25.6.1990](https://www.upi.com/Archives/1990/06/25/Becker-Lendl-open-Wimbledon-with-victories/8089646286400/), [Washington Post 27.6.](https://www.washingtonpost.com/archive/sports/1990/06/27/first-round-is-last-for-no-4-mcenroe/50610efe-0bd3-406e-8161-71eaad8a9996/), [Cayman Compass 28.6.](https://www.caymancompass.com/1990/06/28/wimbledon-90-wimbledon-returns-to-normal-after-black-monday/), [LA Times 2.7.](https://www.latimes.com/archives/la-xpm-1990-07-02-sp-495-story.html), [Washington Post 5.7.](https://www.washingtonpost.com/archive/sports/1990/07/05/semifinally-lendl-outlasts-pearce-ivanisevic-advances-to-becker-edberg-coasts/baddae7c-b373-4ce2-aac4-6199180221ea/), [LA Times 6.7.](https://www.latimes.com/archives/la-xpm-1990-07-06-sp-259-story.html), [UPI 9.7.](https://www.upi.com/amp/Archives/1990/07/09/Wimbledon-1990-Preview-for-a-decade/8417647496000/) — indexovaný dobový průběh a dílčí program, nikoli úplný předturnajový rozpis.
+- [Open Era Rankings 1990](https://openerarankings.com/RankingRules1990) ř.43–54, 73–84 — sekundární kandidát bodů. Priorita: dobový Q program, úplný nominální Main program, původní seed/entry list, Grand Slam/ATP rulebook 1990 a bodové přiřazení.
+

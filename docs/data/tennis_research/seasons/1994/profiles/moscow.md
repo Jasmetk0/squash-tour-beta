@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"moscow-1994","coverage":"| 1994 | [Moscow](#moscow-1994) | ✓ | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"moscow-1994","coverage":"| 1994 | [Moscow](#moscow-1994) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## Moscow 1994
 
 **Stav: ROZPRACOVÁNO**

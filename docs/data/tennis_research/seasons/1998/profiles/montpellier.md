@@ -71,3 +71,4 @@
 - LYO98-15 [Open Era Rankings 1996–99](https://www.openerarankings.com/RankingRules1996), retrospektivní kandidátní bodová tabulka, nikoli dobový rulebook.
 - LYO98-16 [LA Times 26.10.1998](https://www.latimes.com/archives/la-xpm-1998-oct-26-nb-36329-story.html), odlišná souhrnná dotace 750000 USD.
 - LYO98-17 [Independent 26.10.1998](https://www.independent.co.uk/sport/tennis-corretja-ends-the-long-wait-1180809.html), nezávislé potvrzení nedělní F.
+

@@ -10,6 +10,8 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.115.0",
+  # FastAPI 0.165.1 still calls the pre-1.46 OpenTelemetry logging API.
+  "opentelemetry-api<1.46",
   "pydantic>=2.7.0",
   "sqlalchemy>=2.0.36",
   "uvicorn[standard]>=0.30.0",

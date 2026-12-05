@@ -73,7 +73,7 @@
 | `acapulco` | [Abierto Mexicano de Tenis](REAL_TENNIS_TOURNAMENT_REGISTER.md#abierto-mexicano-de-tenis-1998) | Mexico City | World Series | 1998-10-26 – 1998-11-01 | @@STATUS:acapulco@@ |
 | `stuttgart_indoor_masters` | [Eurocard Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#eurocard-open-1998) | Stuttgart | Championship Series Single Week | 1998-10-26 – 1998-11-01 | @@STATUS:stuttgart_indoor_masters@@ |
 | `bogota_colombia_2001` | [Cerveza Club Colombia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#cerveza-club-colombia-open-1998) | Bogota | World Series | 1998-11-02 – 1998-11-08 | @@STATUS:bogota_colombia_2001@@ |
-| `paris_masters` | Paris | Paris | Championship Series Single Week | 1998-11-02 – 1998-11-08 | @@STATUS:paris_masters@@ |
+| `paris_masters` | [Mercedes Paris Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedes-paris-open-1998) | Paris | Championship Series Single Week | 1998-11-02 – 1998-11-08 | @@STATUS:paris_masters@@ |
 | `moscow` | Moscow | Moscow | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:moscow@@ |
 | `santiago_1998` | Santiago | Santiago | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:santiago_1998@@ |
 | `stockholm` | Stockholm | Stockholm | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:stockholm@@ |

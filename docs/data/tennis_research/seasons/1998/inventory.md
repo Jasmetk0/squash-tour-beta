@@ -68,7 +68,7 @@
 | `palermo` | Palermo | Palermo | World Series | 1998-10-05 – 1998-10-11 | @@STATUS:palermo@@ |
 | `singapore_1999` | [Heineken Open Singapore](REAL_TENNIS_TOURNAMENT_REGISTER.md#heineken-open-singapore-1998) | Singapore | Championship Series | 1998-10-12 – 1998-10-18 | @@STATUS:singapore_1999@@ |
 | `vienna` | [CA Tennis Trophy](REAL_TENNIS_TOURNAMENT_REGISTER.md#ca-tennis-trophy-1998) | Vienna | Championship Series | 1998-10-12 – 1998-10-18 | @@STATUS:vienna@@ |
-| `montpellier` | Lyon | Lyon | World Series | 1998-10-19 – 1998-10-25 | @@STATUS:montpellier@@ |
+| `montpellier` | [Grand Prix de Tennis de Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#grand-prix-de-tennis-de-lyon-1998) | Lyon | World Series | 1998-10-19 – 1998-10-25 | @@STATUS:montpellier@@ |
 | `ostrava_1998` | Ostrava | Ostrava | World Series | 1998-10-19 – 1998-10-25 | @@STATUS:ostrava_1998@@ |
 | `acapulco` | Mexico City | Mexico City | World Series | 1998-10-26 – 1998-11-01 | @@STATUS:acapulco@@ |
 | `stuttgart_indoor_masters` | Stuttgart | Stuttgart | Championship Series Single Week | 1998-10-26 – 1998-11-01 | @@STATUS:stuttgart_indoor_masters@@ |

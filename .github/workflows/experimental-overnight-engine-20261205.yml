@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: overnight-engine-experiment-20261205
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   BASE: ca842d20095f91bc2e47e31d65a016a301a8e9e6
@@ -124,12 +124,49 @@ jobs:
             esac
             ready=1
             for pin in "${pins[@]}"; do
-              if ! git -C "$tree" merge --no-ff --no-edit --no-gpg-sign "$pin" >> "$build" 2>&1; then
-                git -C "$tree" diff --name-only --diff-filter=U >> "$build"
+              if git -C "$tree" merge --no-ff --no-edit --no-gpg-sign "$pin" >> "$build" 2>&1; then
+                continue
+              fi
+              projection=src/beta_engine/infrastructure/db/native_fork_source_projection.py
+              conflicts=$(git -C "$tree" diff --name-only --diff-filter=U)
+              if [[ "$pin" != "$SAVE" || "$conflicts" != "$projection" ]] ||
+                 [[ "$(git -C "$tree" rev-parse ":2:$projection")" != edca3998ded7996de297c47d36e74e2813163924 ]] ||
+                 [[ "$(git -C "$tree" rev-parse ":3:$projection")" != 1ec1e373f556b80ff4b420f7262476b4f80bee0c ]]; then
+                echo "Unresolved files for $pin: $conflicts" >> "$build"
                 git -C "$tree" merge --abort
                 ready=0
                 break
               fi
+              # #2016 changes both helpers. #2021 changes only the second helper,
+              # with equivalent digest behavior and a stricter caller contract.
+              # Keep #2016's first helper and #2021's complete second helper.
+              git -C "$tree" show ":2:$projection" > "$tree/$projection"
+              git -C "$tree" show ":3:$projection" > "$RUNNER_TEMP/save-projection"
+              python - "$tree/$projection" "$RUNNER_TEMP/save-projection" <<'PY'
+          import ast
+          import sys
+          from pathlib import Path
+
+          path, incoming = map(Path, sys.argv[1:])
+          name = "remember_live_value_fingerprint"
+
+          def helper_range(source):
+              for item in ast.parse(source).body:
+                  if isinstance(item, ast.FunctionDef) and item.name == name:
+                      return slice(item.lineno - 1, item.end_lineno)
+              raise ValueError(f"{name} missing")
+
+          original = path.read_text()
+          replacement = incoming.read_text()
+          lines = original.splitlines(keepends=True)
+          lines[helper_range(original)] = replacement.splitlines(keepends=True)[helper_range(replacement)]
+          combined = "".join(lines)
+          ast.parse(combined)
+          path.write_text(combined)
+          PY
+              git -C "$tree" add -- "$projection"
+              git -C "$tree" commit --no-edit --no-gpg-sign >> "$build" 2>&1
+              echo "Integrated #2016 and #2021 digest helpers from exact blobs." >> "$build"
             done
             if [[ "$ready" != 1 ]]; then
               echo "::error::Arm $arm has an integration conflict; no substitute was benchmarked."
@@ -167,7 +204,7 @@ jobs:
             fi
             if [[ "$SUITE" == w16 || "$SUITE" == normal ]]; then
               export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2
-              args=(python -u "$RUNNER_TEMP/long.py" "$RUNNER_TEMP/draw" "$out")
+              args=(python -u "$RUNNER_TEMP/long.py" "$RUNNER_TEMP/draw" "$out/scenario")
               if [[ "$SUITE" == w16 ]]; then args+=(--timeout 900 --pressure pause); fi
               limit=70m
             else
@@ -197,7 +234,7 @@ jobs:
             cat "$out/time.txt" 2>/dev/null || true
             if [[ "$SUITE" == w16 || "$SUITE" == normal ]]; then
               echo "$FIXTURE_SHA256  $RUNNER_TEMP/draw/input.sqlite" | sha256sum --check
-              find "$out" -maxdepth 1 -type f -name 'work.sqlite*' -delete
+              find "$out" -type f -name 'work.sqlite*' -delete
             fi
             echo "::endgroup::"
           done
@@ -230,7 +267,7 @@ jobs:
                   problems.append(f"{name}: source integration conflict")
                   continue
               output = {}
-              for path in directory.glob("*.jsonl"):
+              for path in sorted((directory / "scenario").glob("*.jsonl")):
                   for line in path.read_text().splitlines():
                       item = json.loads(line)
                       label = item.pop("label")

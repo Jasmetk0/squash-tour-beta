@@ -259,7 +259,7 @@ def preview(
 ):
     try:
         return CalendarTourService(runtime.repository).preview(
-            run_id=run_id, branch_id=branch_id, command=payload
+            run_id=run_id, branch_id=branch_id, command=payload, _offer_to_execute=True
         )
     except (KeyError, ValueError, TypeError) as exc:
         raise conflict(exc) from exc

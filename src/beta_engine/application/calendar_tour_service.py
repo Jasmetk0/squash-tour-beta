@@ -5,6 +5,7 @@ rules, native persisted MatchEngine execution and the existing W-aware ranking
 calculator. Save remains a separate, ordinary immutable revision operation.
 """
 
+import copy
 import json
 from dataclasses import dataclass
 from typing import Literal
@@ -202,6 +203,12 @@ class CalendarTourCommit(FrozenInput):
 
 def _fault_injection_point(name):
     """Late-write failure seam used only by rollback tests."""
+
+
+def _execute_key(run_id, branch_id, command):
+    from beta_engine.application.preview_confirmation_reuse import operation_key
+
+    return operation_key("calendar_tour_execute", run_id, branch_id, command.model_dump(mode="json"))
 
 
 @dataclass
@@ -1036,16 +1043,48 @@ class CalendarTourService:
         return preview, ctx, state, authority, successor
 
     @with_paused_cyclic_gc
-    def preview(self, *, run_id, branch_id, command):
+    @with_paused_cyclic_gc
+    def preview(self, *, run_id, branch_id, command, _offer_to_execute=False):
+        """Review ``command``; ``_offer_to_execute`` is set by the Admin route only.
+
+        With it, the authenticated context and prepared command of this exact
+        snapshot are offered once to the ``execute`` that confirms it (see
+        ``preview_confirmation_reuse``). Internal callers that commit between
+        their review and execution never offer anything.
+        """
         from beta_engine.application.native_fork_runtime_service import (
             NativeForkRuntimeService,
             is_native_fork,
         )
         if is_native_fork(self.repository, run_id, branch_id):
             return NativeForkRuntimeService(self.repository).preview(run_id=run_id, branch_id=branch_id, command=command)
+        if not _offer_to_execute:
+            with self.repository._session_factory() as session:
+                session.execute(text("BEGIN"))
+                return self._prepare(session, run_id, branch_id, command)[0]
+        from beta_engine.application import preview_confirmation_reuse as confirmation_reuse
+        from beta_engine.domain.tournaments.calendar_global_slots import (
+            _prime_private_fingerprint,
+            global_replay_projection_scope,
+        )
+
+        # Observe commits BEFORE the read snapshot begins.
+        token = confirmation_reuse.observe(self.repository)
         with self.repository._session_factory() as session:
             session.execute(text("BEGIN"))
-            return self._prepare(session, run_id, branch_id, command)[0]
+            # Exactly the carriers and steps of Execute's pre-write phase.
+            fingerprints, pre_values, saved_sources = {}, {}, {}
+            loaded = self._context(session, run_id, branch_id, _fingerprints=fingerprints, _save_values=pre_values,
+                                   _saved_sources=saved_sources)
+            with global_replay_projection_scope():
+                for value, fingerprint in fingerprints.values():
+                    _prime_private_fingerprint(value, fingerprint)
+                prepared = self._prepare(session, run_id, branch_id, command, loaded=loaded)
+        confirmation_reuse.remember(
+            self.repository, _execute_key(run_id, branch_id, command), token,
+            (loaded, fingerprints, pre_values, saved_sources, prepared),
+        )
+        return copy.deepcopy(prepared[0])
 
     @with_paused_cyclic_gc
     def execute(self, *, run_id, branch_id, request, include_inspection=False):
@@ -1063,20 +1102,36 @@ class CalendarTourService:
                     "inspection": service.inspect(run_id=run_id, branch_id=branch_id)}
             return result
         command = request.command
+        from beta_engine.application import preview_confirmation_reuse as confirmation_reuse
+        from beta_engine.application.calendar_tour_saved_source_reuse import (
+            rebind_saved_sources,
+        )
+
         with self.repository._session_factory.begin() as session:
             session.execute(text("BEGIN IMMEDIATE"))
-            # Authenticate the live/signed owners even on exact retries.
-            fingerprints = {}
-            save_values = {} if include_inspection else None
-            # One ordinary native next-slot may later verify only its appended
-            # increment against exactly this authenticated pre-write snapshot.
             appended_slot = command.action == "next-slot"
-            pre_values = save_values if save_values is not None or not appended_slot else {}
-            # One carrier per Execute transaction: the pre-write decode of the
-            # authenticated Saved HEAD, offered only to this post-write check.
-            saved_sources = {}
-            loaded = self._context(session, run_id, branch_id, _fingerprints=fingerprints, _save_values=pre_values,
-                                   _saved_sources=saved_sources)
+            # This writer holds the SQLite write lock: its Preview's exact
+            # authenticated pre-write phase is reused only if no connection
+            # committed since before that Preview's snapshot began.
+            reviewed = confirmation_reuse.take(self.repository, _execute_key(run_id, branch_id, command))
+            if reviewed is not None:
+                loaded, fingerprints, reviewed_values, saved_sources, prepared = reviewed
+                save_values = reviewed_values if include_inspection else None
+                pre_values = reviewed_values if include_inspection or appended_slot else None
+                rebind_saved_sources(saved_sources, session)
+            else:
+                prepared = None
+                # Authenticate the live/signed owners even on exact retries.
+                fingerprints = {}
+                save_values = {} if include_inspection else None
+                # One ordinary native next-slot may later verify only its appended
+                # increment against exactly this authenticated pre-write snapshot.
+                pre_values = save_values if save_values is not None or not appended_slot else {}
+                # One carrier per Execute transaction: the pre-write decode of the
+                # authenticated Saved HEAD, offered only to this post-write check.
+                saved_sources = {}
+                loaded = self._context(session, run_id, branch_id, _fingerprints=fingerprints, _save_values=pre_values,
+                                       _saved_sources=saved_sources)
             _, current, _ = loaded
             if current:
                 for receipt in current.receipts:
@@ -1105,9 +1160,10 @@ class CalendarTourService:
             with global_replay_projection_scope():
                 for value, fingerprint in fingerprints.values():
                     _prime_private_fingerprint(value, fingerprint)
-                prepared = self._prepare(
-                    session, run_id, branch_id, command, loaded=loaded
-                )
+                if prepared is None:
+                    prepared = self._prepare(
+                        session, run_id, branch_id, command, loaded=loaded
+                    )
                 result, successor = self._install_prepared(session, request, prepared)
             post_fingerprints = {} if include_inspection else None
             if save_values is not None:

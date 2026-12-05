@@ -7,6 +7,7 @@ calling the existing sporting writer. No child approves Entry/results or Saves.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 from collections import OrderedDict
@@ -19,6 +20,7 @@ from pydantic import Field, model_validator
 from sqlalchemy import select, text
 from sqlalchemy.orm import defer
 
+from beta_engine.application import preview_confirmation_reuse as confirmation_reuse
 from beta_engine.application.calendar_tour_service import (
     CalendarTourCommand,
     CalendarTourCommit,
@@ -32,6 +34,7 @@ from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.simulation_slots import fingerprint
+from beta_engine.infrastructure.db.cyclic_gc import with_paused_cyclic_gc
 from beta_engine.infrastructure.db.full_simulation_execution_guard import (
     ACTIVE_FULL_SIMULATION_GUARD,
     FullSimulationExecutionGuard,
@@ -624,6 +627,12 @@ def _progress(command, ctx, checkpoint, *, blockers=(), detail=None):
     }
 
 
+def _plan_key(request):
+    return confirmation_reuse.operation_key(
+        "native_full_simulation_plan", request.run_id, request.branch_id, request.model_dump(mode="json"),
+    )
+
+
 @dataclass
 class NativeFullSimulationDriver:
     repository: object
@@ -640,7 +649,14 @@ class NativeFullSimulationDriver:
         if not run or not branch or branch.run_id != run_id or run.read_only or branch.read_only or branch.status != "active" or run.status not in {"working", "completed"}:
             raise ValueError("Native Full Simulation requires a writable active Run/Branch")
 
-    def plan(self, session, request):
+    def plan(self, session, request, *, _reviewed=None):
+        """The review of ``request`` in ``session``'s snapshot.
+
+        ``_reviewed`` is only ever the value that ``prepare_full_simulation``
+        took from :mod:`preview_confirmation_reuse` under its BEGIN IMMEDIATE:
+        this exact request's Preview of the identical committed database. The
+        writable scope and pending-parent checks still read this transaction.
+        """
         self._require_writable_scope(session, request.run_id, request.branch_id)
         pending = session.scalars(select(AuthoritativeSimulationCommandModel).where(
             AuthoritativeSimulationCommandModel.run_id == request.run_id,
@@ -649,6 +665,8 @@ class NativeFullSimulationDriver:
         )).all()
         if any(json.loads(r.result_json).get("schema_version") in {OPERATION_SCHEMA, "authoritative_full_simulation_operation.v1"} for r in pending):
             raise ValueError("This Branch already has a pending Full Simulation; continue its original task")
+        if _reviewed is not None:
+            return copy.deepcopy(_reviewed)
         ctx = native_context(self.repository, session, request.run_id, request.branch_id)
         if not ctx["saved"]:
             raise ValueError("Manual Save is required before Full Simulation review")
@@ -677,18 +695,28 @@ class NativeFullSimulationDriver:
         }
         return {**body, "preview_fingerprint": fingerprint(body)}
 
+    @with_paused_cyclic_gc
     def preview(self, request):
+        # Observe commits BEFORE this read snapshot begins (see
+        # preview_confirmation_reuse); the explicit start may then take this
+        # exact review instead of authenticating the identical database again.
+        token = confirmation_reuse.observe(self.repository)
         with self.factory() as session:
             session.execute(text("BEGIN"))
-            return self.plan(session, request)
+            result = self.plan(session, request)
+        confirmation_reuse.remember(self.repository, _plan_key(request), token, copy.deepcopy(result))
+        return result
 
+    @with_paused_cyclic_gc
     def prepare_full_simulation(self, session, command, request_fp):
         row = session.get(AuthoritativeSimulationCommandModel, (command.run_id, command.branch_id, command.command_id))
         if row:
             payload = json.loads(row.result_json)
             validate_native_parent(session, row, payload, command)
             return payload.get("terminal_summary") if row.status != "pending" else None
-        plan = self.plan(session, NativeFullSimulationPreview.model_validate({k: v for k, v in command.model_dump(mode="json").items() if k in NativeFullSimulationPreview.model_fields}))
+        request = NativeFullSimulationPreview.model_validate({k: v for k, v in command.model_dump(mode="json").items() if k in NativeFullSimulationPreview.model_fields})
+        # The task start holds BEGIN IMMEDIATE (FullSimulationTaskWorker.start).
+        plan = self.plan(session, request, _reviewed=confirmation_reuse.take(self.repository, _plan_key(request)))
         if (plan["preview_fingerprint"] != command.expected_preview_fingerprint or plan["expected_position_fingerprint"] != command.expected_position_fingerprint or plan["expected_revision_id"] != command.expected_revision_id or plan["start_week"] != command.expected_start_week.model_dump(mode="json") or plan["execution_calendar"] != command.execution_calendar):
             raise ValueError("Native Full Simulation review is stale")
         payload = {
@@ -1168,11 +1196,13 @@ class NativeFullSimulationDriver:
             "branch_id": command.branch_id, "parent_command_id": command.command_id,
             "review_fingerprint": preview["preview_fingerprint"], "preview": preview, "outgoing_season_closure": closing}
 
+    @with_paused_cyclic_gc
     def review_season_transition(self, command):
         with self.factory() as session:
             session.execute(text("BEGIN"))
             return self._season_review(session, command)[2]
 
+    @with_paused_cyclic_gc
     def approve_season_transition(self, command, request):
         from beta_engine.application.native_full_simulation_closure import (
             NativeFullSimulationClosureService,

@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"san-marino-1991","coverage":"| 1991 | [San Marino](#san-marino-1991) | ✓* | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+<!-- tennis-profile {"anchor":"san-marino-1991","coverage":"| 1991 | [San Marino](#san-marino-1991) | ✓* | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
 ## San Marino 1991
 
 **Stav: ROZPRACOVÁNO** (I/Z doloženy s výhradami; T/H/E/D/R/B/P otevřeny).

@@ -143,3 +143,40 @@ def test_trust_diagnostic_arm_is_not_the_safe_default(monkeypatch):
     assert not immutable_history._trust()
     monkeypatch.setenv(immutable_history.ENVIRONMENT_VARIABLE, "trust-diagnostic")
     assert immutable_history._trust()
+
+
+_FROZEN_ARM_PROBE = r"""
+import json
+import beta_engine  # applies arm F at package import when the variable is set
+from beta_engine.domain import experiment_frozen_history as arm
+from beta_engine.domain.matches.stamina import StaminaBarState
+from beta_engine.infrastructure.db import immutable_history
+
+bar = StaminaBarState.model_construct(dimension=None, capacity=1.0, current=1.0)
+try:
+    bar.current = 0.5
+    rejected = False
+except Exception as error:
+    rejected = type(error).__name__ == "ValidationError"
+print(json.dumps({"applied": len(arm.APPLIED), "rejected": rejected,
+                  "provable": immutable_history._immutable(bar), "current": bar.current}))
+"""
+
+
+@pytest.mark.parametrize("flag", ["", "1"])
+def test_frozen_history_arm_is_opt_in_and_rejects_mutation(flag):
+    # Separate interpreter: arm F changes class configuration process-wide.
+    import json
+    import os
+    import subprocess
+    import sys
+
+    env = {k: v for k, v in os.environ.items() if k != "BETA_ENGINE_EXPERIMENT_FROZEN_HISTORY"}
+    if flag:
+        env["BETA_ENGINE_EXPERIMENT_FROZEN_HISTORY"] = flag
+    result = json.loads(subprocess.run([sys.executable, "-c", _FROZEN_ARM_PROBE], env=env, check=True,
+                                       capture_output=True, text=True).stdout)
+    if flag:
+        assert result == {"applied": 29, "rejected": True, "provable": True, "current": 1.0}
+    else:  # default = base A behaviour: nothing frozen, assignment allowed, not provable
+        assert result == {"applied": 0, "rejected": False, "provable": False, "current": 0.5}

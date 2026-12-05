@@ -332,6 +332,7 @@ def save_cmd(args):
         phase("transition:preview+execute", lambda: execute(server, command(view, "transition", name="save-probe")), tprof)
         if tprof is not None:
             import pstats
+            tprof.dump_stats(str(args.root / "transition.prof"))
             with open(args.root / "transition.txt", "w") as handle:
                 pstats.Stats(tprof, stream=handle).sort_stats("tottime").print_stats(25)
         view = phase("inspect:draft", lambda: inspect(server))

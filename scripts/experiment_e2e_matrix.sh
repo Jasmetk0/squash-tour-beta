@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
 # [EXPERIMENT · DO NOT MERGE · PR #1991] End-to-end A/S/S/A: complete produced Run + Full Simulation.
-# Usage: experiment_e2e_matrix.sh PYTHON A_WORKTREE OUT_DIR FULL_SIMULATION_INPUT_DIR CYCLES
+# Usage: experiment_e2e_matrix.sh PYTHON A_WORKTREE OUT_DIR FULL_SIMULATION_INPUT_DIR CYCLES [B_ARM]
+#   B_ARM S (default) = structural copy; X = frozen history + proof-based sharing + structural copy.
 set -euo pipefail
-PY=$1; AWT=$2; OUT=$3; FSIN=$4; CYCLES=${5:-1}
+PY=$1; AWT=$2; OUT=$3; FSIN=$4; CYCLES=${5:-1}; B_ARM=${6:-S}
 B=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$OUT"
 i=0
-for arm in A S S A; do
+for arm in A $B_ARM $B_ARM A; do
   i=$((i+1))
   if [ $arm = A ]; then
-    dir=$AWT; envs=(env -u BETA_ENGINE_EXPERIMENT_STRUCTURAL_COPY EXPERIMENT_CHECKOUT="$AWT" PYTHONPATH="$AWT/src")
+    dir=$AWT; envs=(env -u BETA_ENGINE_EXPERIMENT_STRUCTURAL_COPY -u BETA_ENGINE_EXPERIMENT_SHARED_HISTORY
+                    -u BETA_ENGINE_EXPERIMENT_FROZEN_HISTORY EXPERIMENT_CHECKOUT="$AWT" PYTHONPATH="$AWT/src")
+  elif [ $arm = X ]; then
+    dir=$B; envs=(env BETA_ENGINE_EXPERIMENT_STRUCTURAL_COPY=1 BETA_ENGINE_EXPERIMENT_SHARED_HISTORY=1
+                  BETA_ENGINE_EXPERIMENT_FROZEN_HISTORY=1)
   else
     dir=$B; envs=(env BETA_ENGINE_EXPERIMENT_STRUCTURAL_COPY=1)
   fi

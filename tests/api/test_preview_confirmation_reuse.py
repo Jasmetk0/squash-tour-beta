@@ -71,8 +71,8 @@ def _edition(view, name):
     week = view["state"]["week"]
     return command(view, "create-edition", name=name + ":create", data={
         "edition_id": name, "name": "Configured Tour " + name,
-        "week": {**week, "week": week["week"] + 1},
-        "announcement_week": {**week, "week": week["week"]},
+        "week": {**week, "week": week["week"] + 2},
+        "announcement_week": {**week, "week": week["week"] + 1},
         "start_slot": 1, "main_entrant_count": 4, "ranked": True,
         "validity_weeks": week["calendar"]["weeks_per_year"],
         "point_table": {"champion": 100, "finalist": 60, "semifinal": 30},

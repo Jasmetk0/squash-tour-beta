@@ -78,7 +78,7 @@
 | `moscow` | [Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#kremlin-cup-1997) | Moscow | World Series | 1997-11-03 – 1997-11-09 | @@STATUS:moscow@@ |
 | `santiago_1998` | [Hellmann's Cup by Opel](REAL_TENNIS_TOURNAMENT_REGISTER.md#hellmanns-cup-by-opel-1997) | Santiago | World Series | 1997-11-03 – 1997-11-09 | @@STATUS:santiago_1998@@ |
 | `stockholm` | [Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#stockholm-open-1997) | Stockholm | World Series | 1997-11-03 – 1997-11-09 | @@STATUS:stockholm@@ |
-| `atp_finals` | ATP Finals | Hannover | ATP Finals | 1997-11-10 – 1997-11-16 | @@STATUS:atp_finals@@ |
+| `atp_finals` | [ATP Tour World Championship](REAL_TENNIS_TOURNAMENT_REGISTER.md#atp-tour-world-championship-1997) | Hannover | ATP Finals | 1997-11-10 – 1997-11-16 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
 | `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |

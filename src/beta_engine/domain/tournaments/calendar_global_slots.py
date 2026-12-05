@@ -137,6 +137,47 @@ def _replay_fingerprint(value, *, sporting=False):
     return fingerprint
 
 
+# Prefix hash states of whole v13 checkpoints, addressed by the SHA-256 of the
+# exact strict-validator INPUT bytes of the root and of every event
+# (note_checkpoint_part_text). A decoded part is a pure function of those bytes
+# and its canonical dump is a pure function of the part, so equal input bytes
+# give the equal hash state; a state is recorded only right after it was
+# computed from the actual encoded dumps. It is never a proof, never decides
+# acceptance and never replaces a fingerprint a caller does not already hold:
+# it only skips re-encoding events whose exact input bytes were already
+# encoded in this process. Bounded; process-local; 16 bytes per key.
+_PART_PREFIX_STATES = {}
+_PART_PREFIX_LOCK = threading.Lock()
+MAX_PART_PREFIX_STATES = 1024
+
+
+def note_checkpoint_part_text(part, text):
+    """Bind a freshly validated part to the exact bytes it was validated from."""
+    scope = _replay_projections.get()
+    if scope is None or part is None:
+        return
+    data = text.encode('utf-8') if isinstance(text, str) else bytes(text)
+    scope.setdefault('part_keys', {})[id(part)] = (part, hashlib.sha256(data).digest())
+
+
+def _checkpoint_part_keys(scope, value):
+    """Chain keys of ``value``'s root plus each event prefix, or None."""
+    parts = scope.get('part_keys')
+    if not parts or not value.events:
+        return None
+    root = parts.get(id(value.competition_root))
+    if root is None or root[0] is not value.competition_root:
+        return None
+    keys = [hashlib.sha256(b'v13|' + root[1] + b'|'.join(
+        x.encode('utf-8') for x in ('', value.run_id, value.branch_id, value.schema_version))).digest()]
+    for event in value.events:
+        known = parts.get(id(event))
+        if known is None or known[0] is not event:
+            return None
+        keys.append(hashlib.sha256(keys[-1] + known[1]).digest())
+    return keys
+
+
 def _incremental_checkpoint_fingerprint(value, scope):
     """Hash the SAME canonical JSON, reusing only private immutable prefixes.
 
@@ -208,10 +249,30 @@ def _incremental_checkpoint_fingerprint(value, scope):
     shared = 0
     while shared < min(len(events), len(value.events)) and events[shared] is value.events[shared]:
         shared += 1
+    if shared and hashes[shared] is None:
+        shared = 0  # a skipped prefix state is not available for truncation
     del events[shared:]
     del hashes[shared + 1:]
     if auxiliary is not None:
         del auxiliary[shared + 1:]
+    part_keys = None
+    if shared == 0 and auxiliary is None and not collect:
+        part_keys = _checkpoint_part_keys(scope, value)
+        if part_keys is not None:
+            with _PART_PREFIX_LOCK:
+                for known in range(len(value.events), 0, -1):
+                    state = _PART_PREFIX_STATES.get(part_keys[known])
+                    if state is not None:
+                        break
+                else:
+                    state = None
+                if state is not None:
+                    state = state.copy()
+            if state is not None:
+                events.extend(value.events[:known])
+                hashes.extend([None] * (known - 1))
+                hashes.append(state)
+                shared = known
     for event in value.events[shared:]:
         encoded = encode(event.model_dump(mode='json'))
         state = hashes[-1].copy()
@@ -229,6 +290,13 @@ def _incremental_checkpoint_fingerprint(value, scope):
     result = hashes[-1].copy()
     result.update(entry['suffix'])
     fingerprint = result.hexdigest()
+    if part_keys is not None:
+        with _PART_PREFIX_LOCK:
+            for index, state in enumerate(hashes):
+                if index and state is not None and part_keys[index] not in _PART_PREFIX_STATES:
+                    _PART_PREFIX_STATES[part_keys[index]] = state.copy()
+            while len(_PART_PREFIX_STATES) > MAX_PART_PREFIX_STATES:
+                _PART_PREFIX_STATES.pop(next(iter(_PART_PREFIX_STATES)))
     _remember_appendable_checkpoint(fingerprint, hashes[-1], entry['suffix'], len(value.events))
     if auxiliary is not None and len(auxiliary) == len(hashes):
         equivalent_value = auxiliary[-1].copy()

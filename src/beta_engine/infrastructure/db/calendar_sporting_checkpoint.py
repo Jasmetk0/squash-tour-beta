@@ -6,6 +6,7 @@ import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from pydantic_core import to_json
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -85,7 +86,23 @@ def decoded_checkpoint_body(body):
                 if key not in ('competition_root', 'events')))
 
 
-def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _decoded=None):
+def _json_part_text(part):
+    """Strict-validator input for a part of a JSON-decoded body.
+
+    ``pydantic_core.to_json`` writes the same JSON value as ``json.dumps`` for
+    values that came out of a JSON decoder (str keys, dict/list/str/int/float/
+    bool/None), several times faster; the validator parses either text to the
+    same value. A value it cannot write (e.g. a lone surrogate) takes the
+    original ``json.dumps`` path, which reproduces its original behaviour.
+    """
+    try:
+        return to_json(part)
+    except ValueError:
+        return json.dumps(part)
+
+
+def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _decoded=None,
+                          _json_decoded=False):
     """Strict checkpoint model of ``raw``.
 
     ``_proven`` may be a canonical_text.ProvenSpan whose ``value`` is the
@@ -97,6 +114,10 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
     ``json.loads(json.dumps(_decoded)) == _decoded`` holds at the top level
     (see ``decoded_checkpoint_body``). It replaces only that JSON round trip;
     every part is still encoded and strictly validated exactly as before.
+
+    ``_json_decoded`` asserts that ``_decoded`` is itself the output of a JSON
+    decoder (it always holds for a body parsed from ``raw``); it only selects
+    the faster, value-equivalent encoder for the strict validator's input.
     """
     from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
         CalendarNativeSportingCheckpoint,
@@ -114,6 +135,7 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
         from beta_engine.domain.tournaments.calendar_global_slots import (
             GlobalCompetitionCheckpoint,
             GlobalSlot,
+            note_checkpoint_part_text,
         )
         from beta_engine.domain.players.calendar_followup_knockout import CalendarFollowupKnockout
         from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
@@ -141,8 +163,15 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
                 raise TypeError('Global checkpoint part must be a versioned object')
             if _parsed_global_parts is not None:
                 return _parsed_global_part(part, _parsed_global_parts, parse, proven)
-            return parse(json.dumps(part))
+            text = _json_part_text(part) if json_pure else json.dumps(part)
+            value = parse(text)
+            # Bind this exact decoded part to the exact bytes it was strictly
+            # validated from (no-op outside a private replay scope); see
+            # calendar_global_slots._checkpoint_part_keys.
+            note_checkpoint_part_text(value, text)
+            return value
 
+        json_pure = _decoded is None or _json_decoded
         values = dict(body)
         values['competition_root'] = strict_part(body.get('competition_root'), parse_checkpoint_json)
         events = []

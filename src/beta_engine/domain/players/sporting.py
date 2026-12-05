@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from operator import itemgetter
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -17,6 +18,8 @@ from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 DevelopmentTiming = Literal["Early Bloomer", "Standard", "Late Bloomer"]
 
 _SPORTING_ATTRIBUTE_COPY_MEMO_KEY = object()
+_pair_name = itemgetter(0)
+_pair_value = itemgetter(1)
 
 
 def _immutable_copy_attributes(attributes, memo):
@@ -164,15 +167,18 @@ class PlayerSportingRecord(FrozenInput):
 
     @model_validator(mode="after")
     def exact_catalog(self):
-        names = [name for name, _ in self.attributes]
-        if tuple(names) != CANONICAL_PLAYER_ATTRIBUTES:
+        # Runs once per decoded player record (tens of thousands per Saved
+        # checkpoint decode); the checks are the original ones, evaluated by
+        # C-level iteration instead of a Python generator per attribute.
+        attributes = self.attributes
+        if tuple(map(_pair_name, attributes)) != CANONICAL_PLAYER_ATTRIBUTES:
             raise ValueError(
                 "Sporting state requires exactly the canonical 57 attributes"
             )
-        if any(
-            type(value) is not int or not 0 <= value <= 200
-            for _, value in self.attributes
-        ):
+        # The names matched the non-empty canonical catalog, so ``values`` is
+        # non-empty: every value must be an exact int (bool excluded) in 0..200.
+        values = tuple(map(_pair_value, attributes))
+        if set(map(type, values)) != {int} or min(values) < 0 or max(values) > 200:
             raise ValueError("Canonical attributes must be integers from 0 through 200")
         return self
 

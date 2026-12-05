@@ -11,7 +11,6 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
 
 env:
@@ -29,6 +28,10 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[w16]')
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    # Only this job reads the frozen #2006 input artifact.
+    permissions:
+      actions: read
+      contents: read
     env:
       # The #2006 W16 harness environment (Saved v2 new Runs, inline matches).
       BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2

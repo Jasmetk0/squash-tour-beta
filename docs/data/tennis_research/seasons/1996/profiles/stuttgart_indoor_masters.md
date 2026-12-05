@@ -1,5 +1,5 @@
-<!-- tennis-profile {"anchor":"stuttgart-1996","coverage":"| 1996 | [Stuttgart](#stuttgart-1996) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
-## Stuttgart 1996
+<!-- tennis-profile {"anchor":"stuttgart-indoor-1996","coverage":"| 1996 | [Stuttgart Indoor](#stuttgart-indoor-1996) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+## Stuttgart Indoor 1996
 
 **Stav: ROZPRACOVÁNO**
 

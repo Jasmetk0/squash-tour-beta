@@ -76,7 +76,7 @@
 | `ostrava_1998` | Ostrava | Ostrava | World Series | 1996-10-14 – 1996-10-20 | @@STATUS:ostrava_1998@@ |
 | `tel_aviv_1996` | Tel Aviv | Tel Aviv | World Series | 1996-10-14 – 1996-10-20 | @@STATUS:tel_aviv_1996@@ |
 | `toulouse_2000` | Toulouse | Toulouse | World Series | 1996-10-14 – 1996-10-20 | @@STATUS:toulouse_2000@@ |
-| `stuttgart_indoor_masters` | Stuttgart | Stuttgart | Championship Series Single Week | 1996-10-21 – 1996-10-27 | @@STATUS:stuttgart_indoor_masters@@ |
+| `stuttgart_indoor_masters` | [Stuttgart Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-indoor-1996) | Stuttgart | Championship Series Single Week | 1996-10-21 – 1996-10-27 | @@STATUS:stuttgart_indoor_masters@@ |
 | `paris_masters` | Paris | Paris | Championship Series Single Week | 1996-10-28 – 1996-11-03 | @@STATUS:paris_masters@@ |
 | `moscow` | Moscow | Moscow | World Series | 1996-11-04 – 1996-11-10 | @@STATUS:moscow@@ |
 | `santiago_1998` | Santiago | Santiago | World Series | 1996-11-04 – 1996-11-10 | @@STATUS:santiago_1998@@ |

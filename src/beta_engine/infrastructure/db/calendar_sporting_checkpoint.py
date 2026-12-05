@@ -102,7 +102,7 @@ def _json_part_text(part):
 
 
 def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _decoded=None,
-                          _json_decoded=False, _canonical_proof=None):
+                          _json_decoded=False):
     """Strict checkpoint model of ``raw``.
 
     ``_proven`` may be a canonical_text.ProvenSpan whose ``value`` is the
@@ -118,15 +118,6 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
     ``_json_decoded`` asserts that ``_decoded`` is itself the output of a JSON
     decoder (it always holds for a body parsed from ``raw``); it only selects
     the faster, value-equivalent encoder for the strict validator's input.
-
-    ``_canonical_proof`` = ``(proof, path)``, with ``_decoded`` being exactly the
-    value at ``path`` of a ``ProvenCanonicalText``: every part whose canonical
-    hash that proof yields is remembered, once strictly validated, in this
-    operation's private replay scope only. A later decode in the same operation
-    of a part with the SAME canonical hash (the live row's copy of an unchanged
-    historical event, written with another key order) takes that frozen model
-    instead of validating an equal value again. Parts with no proof or no match
-    are validated exactly as before.
     """
     from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
         CalendarNativeSportingCheckpoint,
@@ -145,8 +136,6 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
             GlobalCompetitionCheckpoint,
             GlobalSlot,
             note_checkpoint_part_text,
-            remember_decoded_part,
-            reusable_decoded_part,
         )
         from beta_engine.domain.players.calendar_followup_knockout import CalendarFollowupKnockout
         from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
@@ -169,38 +158,22 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
         def proven_part(path, part):
             return ProvenSpan(_proven.proof, _proven.path + path, part) if _proven is not None else None
 
-        proof, base_path = _canonical_proof if _canonical_proof is not None and _decoded is not None else (None, ())
-
-        def strict_part(part, parse, proven=None, role=None, path=()):
+        def strict_part(part, parse, proven=None):
             if not isinstance(part, dict):
                 raise TypeError('Global checkpoint part must be a versioned object')
             if _parsed_global_parts is not None:
                 return _parsed_global_part(part, _parsed_global_parts, parse, proven)
-            key = None
-            if proof is not None:
-                from beta_engine.infrastructure.db.canonical_text import span_canonical_hash
-
-                digest = span_canonical_hash(proof, base_path + path)
-                key = (role, digest) if digest is not None else None
-            elif reusable_decoded_part() is not None:
-                from beta_engine.domain.run_packages import canonical_hash
-
-                reused = reusable_decoded_part((role, canonical_hash(part)))
-                if reused is not None:
-                    return reused
             text = _json_part_text(part) if json_pure else json.dumps(part)
             value = parse(text)
             # Bind this exact decoded part to the exact bytes it was strictly
             # validated from (no-op outside a private replay scope); see
             # calendar_global_slots._checkpoint_part_keys.
             note_checkpoint_part_text(value, text)
-            remember_decoded_part(key, value)
             return value
 
         json_pure = _decoded is None or _json_decoded
         values = dict(body)
-        values['competition_root'] = strict_part(body.get('competition_root'), parse_checkpoint_json,
-                                                 role='root', path=('competition_root',))
+        values['competition_root'] = strict_part(body.get('competition_root'), parse_checkpoint_json)
         events = []
         if not isinstance(body.get('events', []), list):
             raise ValueError('Global checkpoint events must be an array')
@@ -210,8 +183,7 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
             model = (GlobalSlot if entry.get('schema_version') in {'calendar_global_slot.v1', 'calendar_global_slot.v2', 'calendar_global_slot.v3', 'calendar_global_slot.v4'}
                 else CalendarNativeSportingWeek if entry.get('schema_version') == 'calendar_native_sporting_week.v1'
                 else CalendarFollowupKnockout)
-            events.append(strict_part(entry, model.model_validate_json, proven_part(('events', index), entry),
-                                      role='event', path=('events', index)))
+            events.append(strict_part(entry, model.model_validate_json, proven_part(('events', index), entry)))
         values['events'] = tuple(events)
         # Every nested value runs its ordinary strict JSON validator. Dispatch
         # by explicit schema avoids trial-decoding large histories through each

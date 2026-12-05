@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"guaruja-1992","coverage":"| 1992 | [Guarujá](#guaruja-1992) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"guarujá-1992","coverage":"| 1992 | [Guarujá](#guarujá-1992) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## Guarujá 1992
 **Stav: ROZPRACOVÁNO**
 

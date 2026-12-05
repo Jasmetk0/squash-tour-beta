@@ -1,6 +1,6 @@
 # Candidate research backlog
 
-All entries are PLANNED candidates; priorities are suggested sequencing, not owner-approved commitments. Work should choose limited non-overlapping tasks after checking current buuk, Master, current diagnostics and open PRs.
+These are candidate topics with suggested priorities. An EK label identifies a topic in this list. After Work proposes a specific question and a brief is agreed, record the selected study as `PLANNED` in the [research index](../INDEX.md). Before selecting topics, check current buuk, Master, diagnostics and open PRs for overlap.
 
 | ID | Suggested priority | Research questions / GitHub search directions |
 |---|---|---|

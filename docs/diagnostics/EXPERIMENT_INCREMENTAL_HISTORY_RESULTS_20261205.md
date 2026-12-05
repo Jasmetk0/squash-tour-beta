@@ -232,7 +232,19 @@ GATE_SECTION
 odstranění insert-only triggerů (jako útočník) a s cílem na **starší**
 dosažitelnou revizi (8. od konce), nikoli HEAD:
 
-TAMPER_SECTION
+| případ | A | S | důvod (shodný v A i S) |
+|---|---|---|---|
+| control | 200 | 200 | – |
+| changed_node_bytes (změna 1 číslice, stejná délka) | 409 | 409 | v2 node e7004f61ec17 does not match its digest |
+| truncated_node_body (přerušený zápis, ztracený konec těla) | 409 | 409 | v2 node e7004f61ec17 does not match its digest |
+| missing_node | 409 | 409 | v2 node e7004f61ec17 is missing for this Run |
+| invalid_content_hash | 409 | 409 | Saved Revision … failed content integrity validation |
+| foreign_run_envelope | 409 | 409 | v2 Saved envelope belongs to a different Run |
+| foreign_branch_owner | 409 | 409 | Global slot command source is not an actual earlier reachable Saved owner |
+| downgraded_inline_payload | 409 | 409 | v2 Run contains an inline (downgraded) Saved payload |
+| orphan_uncommitted_node (přerušený Save před řádkem revize) | 200 (očekáváno) | 200 (očekáváno) | neodkazovaný uzel nemění autoritu |
+
+Verdikt `all_expected = True` pro A i S. Odpovědi `control` a `orphan_uncommitted_node` mají v A i S shodné SHA `640e23feb696f985…` (= odpověď neporušené fixture v A/S/S/A matici). SHA vstupní fixture `67665acd…` se nezměnilo. Žádný případ necílí na HEAD — všechny míří na starší dosažitelnou revizi, takže verifikace jen HEAD by je nezachytila.
 
 Opakovaný Save, retry a rollback po selhání post-write verifikace pokrývají
 `test_saved_v2_http.py::test_failed_postwrite_verification_rolls_back_nodes_and_row`,

@@ -259,7 +259,8 @@ def inspect_cmd(args):
                 with request.urlopen(server.base_url + path, timeout=args.timeout) as response:
                     status, raw = response.status, response.read()
             except Exception as exc:  # report, do not hide
-                status, raw = getattr(exc, "code", "error"), repr(exc).encode()
+                status = getattr(exc, "code", "error")
+                raw = exc.read() if hasattr(exc, "read") else repr(exc).encode()
             seconds, cpu_seconds = time.perf_counter() - wall, time.process_time() - cpu
             if profile is not None and label == "calendar-tour:cold":
                 profile.disable()

@@ -2976,8 +2976,15 @@ class SimulationPersistenceRepository:
             # proof keeps a text alive; every ancestor's text is released after
             # its proof and verified again from this snapshot when validated.
             from beta_engine.infrastructure.db.canonical_text import PROOFS
+            from beta_engine.infrastructure.db.native_fork_runtime_state import (
+                load_unloaded_saved_v2_text,
+            )
             for revision_id in (*reversed(unproven), head_model.revision_id):
                 model = session.get(BranchSavedRevisionModel, revision_id)
+                if model is not None:
+                    # The same verified reader, without copying the whole text
+                    # through a SQLite value (a v1 or loaded row: no-op).
+                    load_unloaded_saved_v2_text(session, model)
                 if model is not None and type(model.payload_json) is str:
                     PROOFS.prove(model.payload_json, scope=model.run_id)
                     if revision_id != head_model.revision_id:
@@ -3042,6 +3049,7 @@ class SimulationPersistenceRepository:
     def _prevalidate_unproven_oldest_first(self, session, unproven, sporting_component_proofs):
         from beta_engine.infrastructure.db.native_fork_runtime_state import (
             bind_refreshed_text_digest,
+            load_unloaded_saved_v2_text,
             release_snapshot_saved_text,
         )
         for revision_id in reversed(unproven):
@@ -3051,6 +3059,9 @@ class SimulationPersistenceRepository:
             # Read this revision's actual text once, up front: its own gates
             # decode, prove and hash it, and the dependency reader then shares
             # this text (same SHA-256) instead of reading and parsing it again.
+            # The proof pass released it for bounded memory; re-read it with the
+            # verified reader directly (no SQLite value copy of the whole text).
+            load_unloaded_saved_v2_text(session, model)
             model.payload_json
             bind_refreshed_text_digest(session, model)
             self._validated_saved_revision_in_session(

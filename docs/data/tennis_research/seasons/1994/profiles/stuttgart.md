@@ -1,5 +1,5 @@
-<!-- tennis-profile {"anchor":"stuttgart-1994","coverage":"| 1994 | [Stuttgart](#stuttgart-1994) | ✓ | ? | ? | ? | ✓* | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
-## Stuttgart 1994
+<!-- tennis-profile {"anchor":"mercedes-cup-1994","coverage":"| 1994 | [Mercedes Cup](#mercedes-cup-1994) | ✓ | ? | ? | ? | ✓* | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+## Mercedes Cup 1994
 
 **Stav: ROZPRACOVÁNO**
 

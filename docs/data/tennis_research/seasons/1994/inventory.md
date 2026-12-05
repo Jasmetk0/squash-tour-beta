@@ -52,7 +52,7 @@
 | `bastad` | Båstad | Båstad | World Series | 1994-07-04 – 1994-07-10 | @@STATUS:bastad@@ |
 | `gstaad` | Gstaad | Gstaad | World Series | 1994-07-04 – 1994-07-10 | @@STATUS:gstaad@@ |
 | `newport` | Newport | Newport | World Series | 1994-07-04 – 1994-07-10 | @@STATUS:newport@@ |
-| `stuttgart` | Stuttgart | Stuttgart | Championship Series | 1994-07-18 – 1994-07-24 | @@STATUS:stuttgart@@ |
+| `stuttgart` | [Mercedes Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedes-cup-1994) | Stuttgart | Championship Series | 1994-07-18 – 1994-07-24 | @@STATUS:stuttgart@@ |
 | `washington` | Washington | Washington | Championship Series | 1994-07-18 – 1994-07-24 | @@STATUS:washington@@ |
 | `belgrade_2012` | Hilversum | Hilversum | World Series | 1994-07-25 – 1994-07-31 | @@STATUS:belgrade_2012@@ |
 | `canadian_open` | Toronto | Toronto | Championship Series Single Week | 1994-07-25 – 1994-07-31 | @@STATUS:canadian_open@@ |

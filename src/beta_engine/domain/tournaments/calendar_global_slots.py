@@ -160,6 +160,27 @@ def note_checkpoint_part_text(part, text):
     scope.setdefault('part_keys', {})[id(part)] = (part, hashlib.sha256(data).digest())
 
 
+def remember_decoded_part(canonical_key, part):
+    """Retain a strictly validated part for the rest of this operation only.
+
+    ``canonical_key`` must be ``canonical_hash`` of the exact JSON value the part
+    was validated from, taken from an already proven span of authenticated Saved
+    text. The scope disappears with the operation; nothing is retained beyond it.
+    """
+    scope = _replay_projections.get()
+    if scope is not None and canonical_key is not None:
+        scope.setdefault('decoded_parts', {})[canonical_key] = part
+
+
+def reusable_decoded_part(canonical_key=None):
+    """The retained part for ``canonical_key``; with no key, the retained mapping or None."""
+    scope = _replay_projections.get()
+    parts = scope.get('decoded_parts') if scope is not None else None
+    if canonical_key is None:
+        return parts or None
+    return parts.get(canonical_key) if parts else None
+
+
 def _checkpoint_part_keys(scope, value):
     """Chain keys of ``value``'s root plus each event prefix, or None."""
     parts = scope.get('part_keys')

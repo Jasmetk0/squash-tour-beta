@@ -49,7 +49,7 @@
 | `canadian_open` | Toronto | Toronto | Masters Series | 2002-07-29 – 2002-08-04 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati | Cincinnati | Masters Series | 2002-08-05 – 2002-08-11 | @@STATUS:cincinnati@@ |
 | `atlanta` | Indianapolis | Indianapolis | International Series Gold | 2002-08-12 – 2002-08-18 | @@STATUS:atlanta@@ |
-| `washington` | Washington | Washington | International Series | 2002-08-12 – 2002-08-18 | @@STATUS:washington@@ |
+| `washington` | Washington | Washington | International Series Gold | 2002-08-12 – 2002-08-18 | @@STATUS:washington@@ |
 | `winston_salem` | Long Island | Long Island | International Series | 2002-08-19 – 2002-08-25 | @@STATUS:winston_salem@@ |
 | `bangkok_2013` | Tashkent | Tashkent | International Series | 2002-09-09 – 2002-09-15 | @@STATUS:bangkok_2013@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | International Series | 2002-09-09 – 2002-09-15 | @@STATUS:belgrade_clay_2021@@ |

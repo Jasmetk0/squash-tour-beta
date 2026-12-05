@@ -236,8 +236,18 @@ def read_checkpoint_for_save(session: Session, *, run_id, branch_id, repository)
     raw, fingerprint = row
     state = _decode_checkpoint_row(raw, fingerprint,
         run_id=run_id, branch_id=branch_id, repository=repository)
-    return _SaveCheckpointRead(session.get_transaction(), state, fingerprint,
-                               hashlib.sha256(raw.encode('utf-8')).digest())
+    digest = hashlib.sha256(raw.encode('utf-8')).digest()
+    # The strict decode above just established the canonical value hash of
+    # exactly these bytes (equal to the row hash). Record that decode result
+    # under the digest of the same bytes, as a bounded retained decode would:
+    # after this Save the first Saved Inspect's load_checkpoint then rebinds
+    # the identical live row without re-parsing and re-hashing it whole. It
+    # is never a source proof; a different row or Saved head takes its path.
+    from beta_engine.infrastructure.db.native_fork_source_projection import remember_live_value_fingerprint
+
+    remember_live_value_fingerprint(repository, run_id=run_id, branch_id=branch_id,
+        kind=COMPONENT_KEY, raw=raw, fingerprint=fingerprint, _raw_digest=digest)
+    return _SaveCheckpointRead(session.get_transaction(), state, fingerprint, digest)
 
 
 def _checkpoint_for_capture(session, *, run_id, branch_id, repository, previous_read):
@@ -512,9 +522,24 @@ def capture_checkpoint(session, payload, evidence, *, run_id, branch_id,
         payload['content'][COMPONENT_KEY] = _signed_parent_component
         return state
     from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalCompetitionCheckpoint
 
     body = state.model_dump(mode='json')
-    payload['content'][COMPONENT_KEY] = {'fingerprint': canonical_hash(body), 'state': body}
+    if (
+        _previous_read is not None
+        and state is _previous_read.state
+        and type(state) is GlobalCompetitionCheckpoint
+        and state.schema_version == 'calendar_sporting_checkpoint.v13'
+    ):
+        # This Save's own strict decode hashed exactly this frozen model
+        # (canonical_hash of its model_dump) and required it to equal the row
+        # fingerprint; _checkpoint_for_capture just re-confirmed the complete
+        # current row bytes in the same transaction. Hashing the identical
+        # dump again adds no evidence. Any other read takes the full hash.
+        fingerprint = _previous_read.fingerprint
+    else:
+        fingerprint = canonical_hash(body)
+    payload['content'][COMPONENT_KEY] = {'fingerprint': fingerprint, 'state': body}
     return state
 
 

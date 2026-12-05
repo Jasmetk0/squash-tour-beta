@@ -6471,6 +6471,8 @@ class SimulationPersistenceRepository:
         global_append_ancestors = ()
         committed_global_append = None
         origin_value_projections = {}
+        # Row text derived once for the proof key; set only on a proof hit.
+        prepared_payload_json = None
         try:
             with self._session_factory.begin() as session:
                 session.execute(text("BEGIN IMMEDIATE"))
@@ -6792,10 +6794,24 @@ class SimulationPersistenceRepository:
                     # captures every actual live component again and authenticates
                     # its physical Saved sources above/below; only identical
                     # mathematical input may reuse that completed math proof.
-                    from beta_engine.domain.run_packages import canonical_hash
-                    proof_key = (state.saved_head_revision_id, canonical_hash(payload))
+                    from beta_engine.application.calendar_native_tour_context import (
+                        working_payload_text,
+                        working_proof_signature,
+                    )
+                    # The proof key is the digest of exactly the row encoding
+                    # (_to_json) of this captured payload, so that one text is
+                    # both the lookup key and, on a hit, the written body.
+                    captured_payload_json = working_payload_text(payload)
+                    proof_key = working_proof_signature(
+                        state, payload, _payload_text=captured_payload_json,
+                    )
                     with self._revision_validation_lock:
                         replayed = proof_key in getattr(self, '_global_working_proofs', {})
+                    if replayed:
+                        # Only read below until serialization: no verifier or
+                        # capture touches this payload on the replayed path.
+                        prepared_payload_json = captured_payload_json
+                    del captured_payload_json
                     if not replayed:
                         _saved_evidence, signed_prefix, _saved_tour = decoded_global_tour_source(
                             self, state.saved_revision,
@@ -7011,7 +7027,11 @@ class SimulationPersistenceRepository:
                 # _to_json(payload) encoded the same body again for the row.
                 # Independent post-insert checks below still parse/hash the
                 # actual flushed bytes; no historical proof is weakened.
-                canonical_payload_json = _to_json(payload)
+                canonical_payload_json = (
+                    _to_json(payload) if prepared_payload_json is None
+                    else prepared_payload_json
+                )
+                prepared_payload_json = None
                 canonical_change_summary_json = _to_json(summary)
                 content_hash = _saved_revision_content_hash_from_new_canonical_parts(
                     revision_id=revision_id,

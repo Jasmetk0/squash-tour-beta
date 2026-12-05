@@ -242,10 +242,13 @@ def known_live_value_fingerprint(repository, *, run_id, branch_id, kind, raw):
         return getattr(repository, '_live_value_fingerprints', {}).get(key)
 
 
-def remember_live_value_fingerprint(repository, *, run_id, branch_id, kind, raw, fingerprint):
+def remember_live_value_fingerprint(repository, *, run_id, branch_id, kind, raw, fingerprint,
+                                    _raw_digest=None):
+    """``_raw_digest`` may only be the caller's own sha256 of ``raw`` (UTF-8)."""
     if repository is None:
         return
-    key = (run_id, branch_id, kind, hashlib.sha256(raw.encode('utf-8')).digest())
+    digest = hashlib.sha256(raw.encode('utf-8')).digest() if _raw_digest is None else _raw_digest
+    key = (run_id, branch_id, kind, digest)
     with repository._revision_validation_lock:
         cache = getattr(repository, '_live_value_fingerprints', None)
         if cache is None:

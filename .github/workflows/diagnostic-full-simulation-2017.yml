@@ -1,0 +1,173 @@
+name: Issue 2017 Save-boundary whole-run A-B diagnostic
+
+# Diagnostic only (issue #2017). A = exact base a7683577 (buuk), B = this
+# branch. Same frozen W16 input (#2006 artifact), same #2006 harness, fresh
+# process and fresh SQLite copy per arm, both arms on the same runner.
+
+on:
+  push:
+    branches: [claude/practical-mccarthy-1o54lg]
+    paths: [.github/workflows/diagnostic-full-simulation-2017.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BASE_SHA: a7683577c22abaa9cd0b14e8b7867b99e85b5793
+  HARNESS_SHA: 9e4d91f4fbce68d83de5a88a484900631438ee15
+  FIXTURE_ARTIFACT: '15848348524'
+  FIXTURE_SHA256: 41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36
+  PYTHONPATH: src:.
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  w16-whole-run:
+    name: W16 whole run ${{ matrix.order }} (${{ matrix.transport }})
+    # Long runs only when the pushed commit asks for them.
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[w16]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    # Only this job reads the frozen #2006 input artifact.
+    permissions:
+      actions: read
+      contents: read
+    env:
+      # The #2006 W16 harness environment (Saved v2 new Runs, inline matches).
+      BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONHASHSEED: '0'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {order: 'A B B A', transport: diagnostic}
+          - {order: 'B A A B', transport: diagnostic}
+          - {order: 'A B', transport: normal}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Exact base worktree and #2006 harness
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/tree-A" "$BASE_SHA"
+          git worktree add --detach "$RUNNER_TEMP/tree-B" "$GITHUB_SHA"
+          git show "$HARNESS_SHA:scripts/profile_native_full_simulation_long.py" > "$RUNNER_TEMP/long.py"
+          git -C "$RUNNER_TEMP/tree-A" rev-parse HEAD
+          git -C "$RUNNER_TEMP/tree-B" rev-parse HEAD
+          sha256sum "$RUNNER_TEMP/long.py"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Reproducible locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip freeze | tee "$RUNNER_TEMP/pip-freeze.txt"
+      - name: Fetch and authenticate the frozen W16 input (read-only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/draw" "$RUNNER_TEMP/results"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$FIXTURE_ARTIFACT/zip" > "$RUNNER_TEMP/w16.zip"
+          unzip -o "$RUNNER_TEMP/w16.zip" -d "$RUNNER_TEMP/draw"
+          echo "$FIXTURE_SHA256  $RUNNER_TEMP/draw/input.sqlite" | sha256sum --check
+          chmod a-w "$RUNNER_TEMP/draw/input.sqlite" "$RUNNER_TEMP/draw/input.json"
+          cat "$RUNNER_TEMP/draw/input.json"
+          nproc; free -m
+      - name: Whole runs in order ${{ matrix.order }}
+        continue-on-error: ${{ matrix.transport == 'normal' }}
+        run: |
+          set -uo pipefail
+          extra=(--timeout 900 --pressure pause)
+          if [[ "${{ matrix.transport }}" == normal ]]; then extra=(); fi
+          n=0; status=0
+          for arm in ${{ matrix.order }}; do
+            n=$((n + 1))
+            out="$RUNNER_TEMP/results/$n-$arm"
+            echo "::group::$n $arm $(date -u +%FT%TZ)"
+            (cd "$RUNNER_TEMP/tree-$arm" && python -u "$RUNNER_TEMP/long.py" "$RUNNER_TEMP/draw" "$out" "${extra[@]}") \
+              > "$out.log" 2>&1 || { echo "arm $n-$arm exited $?"; status=1; }
+            tail -c 2000 "$out.log"
+            echo "::endgroup::"
+            echo "$FIXTURE_SHA256  $RUNNER_TEMP/draw/input.sqlite" | sha256sum --check
+          done
+          exit $status
+      - name: Summary and exact equality across arms
+        if: always()
+        run: |
+          python - "$RUNNER_TEMP/results" <<'EOF'
+          import json, sys
+          from pathlib import Path
+          root = Path(sys.argv[1])
+          rows = {}
+          for path in sorted(root.glob('*/all.jsonl')):
+              data = {}
+              for line in path.read_text().splitlines():
+                  item = json.loads(line)
+                  data.setdefault(item['label'], item)
+              rows[path.parent.name] = data
+          for arm, data in rows.items():
+              whole = data.get('whole', {})
+              print(arm, 'commit', whole.get('commit'), 'wall', round(whole.get('wall', 0), 1),
+                    'cpu', round(whole.get('cpu', 0), 1), 'rss_kib', whole.get('rss_kib'))
+              print('  ', {k: round(v['wall'], 1) for k, v in data.items() if 'wall' in v and k != 'whole'})
+          histories = {arm: json.dumps(d.get('history'), sort_keys=True) for arm, d in rows.items()}
+          print('history digests equal across arms:', len(set(histories.values())) == 1, len(histories))
+          EOF
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: issue-2017-w16-${{ matrix.transport }}-${{ strategy.job-index }}-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/results/
+            ${{ runner.temp }}/pip-freeze.txt
+            !${{ runner.temp }}/results/**/*.sqlite*
+          retention-days: 14
+
+  acceptance:
+    name: Candidate ${{ matrix.suite }} (plus base timing)
+    # Default production storage, exactly as the acceptance workflows run.
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [focused, controls, short, w52]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Reproducible locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - name: Exact base worktree
+        run: git worktree add --detach "$RUNNER_TEMP/tree-A" "$BASE_SHA"
+      - name: Run ${{ matrix.suite }} on B then A
+        run: |
+          set -euo pipefail
+          case "${{ matrix.suite }}" in
+            focused)
+              args=(tests/api/test_tour_save_first_entry_proof.py tests/infrastructure/test_calendar_global_part_decoding.py
+                    tests/api/test_calendar_tour_save_fast_path.py tests/api/test_tour_save_deferred_origin_rows.py
+                    tests/api/test_saved_v2_http.py tests/infrastructure/test_native_fork_source_projection.py) ;;
+            controls)
+              args=(tests/api/test_native_full_simulation_tasks.py tests/api/test_native_full_simulation_prepared_step.py
+                    tests/infrastructure/test_native_dependency_read_snapshot.py -k 'not actual_match_points') ;;
+            *)
+              args=(tests/api/test_native_full_simulation_tasks.py -k "actual_match_points and ${{ matrix.suite }}") ;;
+          esac
+          for arm in B A; do
+            tree="$GITHUB_WORKSPACE"; [[ $arm == A ]] && tree="$RUNNER_TEMP/tree-A"
+            if [[ $arm == A && "${{ matrix.suite }}" == focused ]]; then continue; fi
+            echo "::group::$arm $(git -C "$tree" rev-parse HEAD)"
+            start=$(date +%s)
+            (cd "$tree" && GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest "${args[@]}" \
+              -rA -p no:cacheprovider --basetemp "$RUNNER_TEMP/bt-$arm" --maxfail=1 --durations=15)
+            echo "$arm wall $(( $(date +%s) - start )) s"
+            echo "::endgroup::"
+          done

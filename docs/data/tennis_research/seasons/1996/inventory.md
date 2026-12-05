@@ -40,9 +40,9 @@
 | `hamburg` | Hamburg | Hamburg | Championship Series Single Week | 1996-05-06 – 1996-05-12 | @@STATUS:hamburg@@ |
 | `houston` | Pinehurst | Pinehurst | World Series | 1996-05-06 – 1996-05-12 | @@STATUS:houston@@ |
 | `delray_beach` | Coral Springs | Coral Springs | World Series | 1996-05-13 – 1996-05-19 | @@STATUS:delray_beach@@ |
-| `rome` | Rome | Rome | Championship Series Single Week | 1996-05-13 – 1996-05-19 | @@STATUS:rome@@ |
+| `rome` | Rome | Rome | Mercedes Super 9 | 1996-05-13 – 1996-05-19 | @@STATUS:rome@@ |
 | `poertschach_2008` | St. Pölten | St. Pölten | World Series | 1996-05-20 – 1996-05-26 | @@STATUS:poertschach_2008@@ |
-| `porto_1996` | Porto | Porto | World Series | 1996-06-10 – 1996-06-16 | @@STATUS:porto_1996@@ |
+| `porto_1996` | [Maia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#maia-open-1996) | Maia | World Series | 1996-06-10 – 1996-06-16 | @@STATUS:porto_1996@@ |
 | `queens_club` | London | London | World Series | 1996-06-10 – 1996-06-16 | @@STATUS:queens_club@@ |
 | `s_hertogenbosch` | 's-Hertogenbosch | 's-Hertogenbosch | World Series | 1996-06-10 – 1996-06-16 | @@STATUS:s_hertogenbosch@@ |
 | `bologna_1998` | Bologna | Bologna | World Series | 1996-06-17 – 1996-06-23 | @@STATUS:bologna_1998@@ |
@@ -76,14 +76,14 @@
 | `ostrava_1998` | Ostrava | Ostrava | World Series | 1996-10-14 – 1996-10-20 | @@STATUS:ostrava_1998@@ |
 | `tel_aviv_1996` | Tel Aviv | Tel Aviv | World Series | 1996-10-14 – 1996-10-20 | @@STATUS:tel_aviv_1996@@ |
 | `toulouse_2000` | Toulouse | Toulouse | World Series | 1996-10-14 – 1996-10-20 | @@STATUS:toulouse_2000@@ |
-| `stuttgart_indoor_masters` | Stuttgart | Stuttgart | Championship Series Single Week | 1996-10-21 – 1996-10-27 | @@STATUS:stuttgart_indoor_masters@@ |
+| `stuttgart_indoor_masters` | [Stuttgart Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-indoor-1996) | Stuttgart | Championship Series Single Week | 1996-10-21 – 1996-10-27 | @@STATUS:stuttgart_indoor_masters@@ |
 | `paris_masters` | Paris | Paris | Championship Series Single Week | 1996-10-28 – 1996-11-03 | @@STATUS:paris_masters@@ |
 | `moscow` | Moscow | Moscow | World Series | 1996-11-04 – 1996-11-10 | @@STATUS:moscow@@ |
 | `santiago_1998` | Santiago | Santiago | World Series | 1996-11-04 – 1996-11-10 | @@STATUS:santiago_1998@@ |
 | `stockholm` | Stockholm | Stockholm | World Series | 1996-11-04 – 1996-11-10 | @@STATUS:stockholm@@ |
 | `atp_finals` | ATP Finals | Hannover | ATP Finals | 1996-11-19 – 1996-11-24 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
-| `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
-| `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |
-| `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | — | @@STATUS:grand_slam_wimbledon@@ |
+| `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | 1996-05-27 – 1996-06-09 | @@STATUS:grand_slam_roland_garros@@ |
+| `grand_slam_us_open` | US Open | New York | Grand Slam | 1996-08-26 – 1996-09-08 | @@STATUS:grand_slam_us_open@@ |
+| `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | 1996-06-24 – 1996-07-07 | @@STATUS:grand_slam_wimbledon@@ |
 

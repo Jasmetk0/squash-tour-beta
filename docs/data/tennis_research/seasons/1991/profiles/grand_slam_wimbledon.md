@@ -1,0 +1,72 @@
+<!-- tennis-profile {"anchor":"wimbledon-1991","coverage":"| 1991 | [Wimbledon](#wimbledon-1991) | ✓ | ? | ? | ? | ✓ | ? | ? | ✓ | ✓ | ROZPRACOVÁNO (4/9; T/H/E/R/B) |","summary":null} -->
+## Wimbledon 1991
+
+**Stav: ROZPRACOVÁNO** (I/D/P/Z doloženy; T/H/E/R/B otevřeny).
+
+### I — Identita
+
+The Championships, Wimbledon, 105. edice, Grand Slam, All England Lawn Tennis and Croquet Club (AELTC), Wimbledon, London, Velká Británie, venkovní tráva. Europe/London, BST UTC+1 (odvozeno z lokality a období). Stabilní klíč grand_slam_wimbledon. Oficiální archiv pořadatele poskytuje oba singlové losy konkrétního ročníku. Moderní bodování a kategorie nepřenášet.
+
+### T — Termíny
+
+Main plánován na 24.6.–7.7.1991 místně; dobový Washington Post 24.6. potvrzuje zahájení, LA Times 28.6. výslovně plánovaný konec 7.7. Skutečné společné okno shodně uvádí WTA archiv. Oficiální historie popisuje mimořádné hraní 30.6. kvůli dešti; původní plán obsahoval tento den volna. Přesná plánovaná data začátku a konce Q nezískána, Q los není datovaný; nelze automaticky přenést rozpis roku 1994 nebo moderní čtyřdenní program.
+
+### H — Harmonogram
+
+Nominální posloupnost R128/R64/R32/R16/QF/SF/F; Q1/Q2/Q3 dle oficiálních losů. Doložený původní plán: Main začátek 24.6., volno v prostřední neděli 30.6., konec 7.7. Skutečnost: první den zásadně narušen deštěm; pořadatel rozhodl o mimořádném hraní v neděli 30.6., poprvé v historii. LA Times 28.–30.6. potvrzuje změnu; Washington Post 3.7. potvrzuje R16 dne 2.7.; UPI 4.7. potvrzuje QF 4.7. a oznámené SF 5.7.; LA Times 4.7. označuje tento den za dohánění zpoždění. Nezaměňovat posunutý skutečný program s původním plánem. Úplná nominální denní okna každého Main a Q kola nezískána.
+
+### E — Vstup
+
+Oficiální Main pavouk, str. 1: 16 označených Q (pozice 13,14,20,31,37,39,40,42,43,46,59,77,82,90,114,117), 8 WC (18,19,24,25,51,105,106,109), 5 LL (52,56,61,71,123), 99 dalších pozic bez vstupní značky. Q pavouk, str. 1: 9 skutečných WC (pozice 4,6,38,42,52,85,108,124,125). Všech 16 vítězů Q odpovídá Q v Main. Dobová AP 24.6. potvrzuje nahrazení odstoupivšího Wilandera lucky loserem Laurendeauem; LL neznamená další řádný Q postup. Nominální plán 104 DA + 8 WC + 16 Q je kompatibilní s pozorovaným losem (104 = 99 neznačených + 5 LL), ale není nezávisle doložen jako vstupní předpis; PR a další speciální vstupy nelze vyloučit. Nominální Q WC, entry deadline, losovací termíny a pravidla náhrad zůstávají neověřeny.
+
+### D — Struktura
+
+| Fáze | Kapacita a struktura |
+|---|---|
+| Main | 128 pozic/účastníků, 16 seedů, bez BYE |
+| R128/R64/R32/R16/QF/SF/F | 64/32/16/8/4/2/1 = 127 nominálních uzlů (odvozeno) |
+| Q | 128 pozic/účastníků, 32 seedů, 16 osmimístných sekcí, bez BYE, 3 kola, 16 řádných postupů |
+| Q1/Q2/Q3 | 64/32/16 = 112 nominálních uzlů (odvozeno) |
+| LL | 5 skutečných náhradníků v Main, nikoli další postupové uzly |
+| Formát | Main BO5; Q1/Q2 BO3, Q3 BO5 dle výsledků v originálních pavoucích |
+
+Oba oficiální historické losy získány a vizuálně ověřeny, geometrie i počty seedů a postupů přímo doloženy. Skutečné WC/LL a jednotlivé skreče evidovat odděleně od nominální geometrie. Q WC nominální předpis patří do otevřené oblasti E.
+
+### R — Dobový předpis
+
+Oficiální losy dokládají Main BO5, Q1/Q2 BO3 a Q3 BO5. Tiebreaky v prvních čtyřech setech Main a rozhodující set bez tiebreaku při 6:6 doloženy např. R16 Champion–McEnroe P. 12:10 v pátém setu; Q2 Marcelino–Garat skončil třetím setem 17:15. Dobový Washington Post 23.6. uvádí umístění seedů 1/2 na protilehlé konce losu. AP 24.6. dokládá skutečné nahrazení odstoupivšího hráče LL. Úplný dobový ITF/ATP grandslamový předpis 1991 pro nasazování, entry, náhradníky a bodové výjimky nezískán. Nepřebírat současný rozhodující supertiebreak ani pravidla jiné sezony.
+
+### B — Body
+
+Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991, ř. 133–139) uvádí více finančních tříd Grand Slam: W 440–500 bodů pro třídy 2M až 3.5M. Např. 3.5M/128 = W/F/SF/QF/R16/R32/R64/R128 500/375/250/125/63/32/16/1 a Q postup +8; 3M/128 = 480/360/240/120/60/30/15/1 a Q +7. Správný band konkrétního Wimbledonu neověřen; celkový fond obou disciplín v GBP nelze bez dobového pravidla převést na rozhodný band. Bonusy podle rankingu soupeřů, Q porážkové body a LL/WO výjimky otevřeny. Prázdné Q buňky nejsou doložené nuly.
+
+### P — Odměny
+
+Oficiální Wimbledon Compendium 2021, tabulky Gentlemen’s Singles Championship a Qualifying Competition (tištěná str. 311), uvádí původní měnu GBP a kompletní sazby 1991:
+
+| Fáze | GBP |
+|---|---:|
+| W | 240 000 |
+| F | 120 000 |
+| SF | 60 000 |
+| QF | 31 200 |
+| R16 | 16 800 |
+| R32 | 9 715 |
+| R64 | 5 880 |
+| R128 | 3 600 |
+| Q3 porážka | 2 400 |
+| Q2 porážka | 1 200 |
+| Q1 porážka | 600 |
+
+Dobový Washington Post 24.6. nezávisle publikuje předturnajový rozpis všech Main kol v přibližném USD přepočtu (W $408 000, F $204 000, R128 $6 120), konzistentní s GBP tabulkou při kurzu 1,70 USD/GBP. Úspěšný Q postup vede do Main; samostatnou kumulativní Q odměnu pro postupující nelze z tabulky odvodit. Oficiální finanční historie uvádí celkový fond £4 010 970 za celý podnik, nikoli samotnou mužskou dvouhru. Finanční band pro ranking a případné zvláštní výplatní výjimky nejsou z této tabulky odvoditelné.
+
+### Z — Zdroje (WIM91, 2026-12-05)
+
+- [Oficiální Main PDF, str. 1](https://assets.wimbledon.com/archive/draws/pdfs/draws/1991_MS_A4.pdf#page=1), [oficiální Q PDF, str. 1](https://assets.wimbledon.com/archive/draws/pdfs/draws/1991_QS_A4.pdf#page=1) — načtený text i vizuální screenshot index 0 obou dokumentů, plná geometrie, nasazení, skutečné vstupy, výsledkové doklady formátu.
+- [Wimbledon Compendium 2021](https://www.wimbledon.com/pdf/Wimbledon_Compendium_2021v3.pdf), tištěná str. 311 — načtené tabulky mužského Main a Q prize money. Screenshot index 310 selhal; Main částky nezávisle potvrzeny dobovým USD přepočtem. [Oficiální finanční historie](https://www.wimbledon.com/en_GB/the_championships/prize_money_and_finance) — celkový fond a W.
+- [Washington Post 24.6.1991](https://www.washingtonpost.com/archive/sports/1991/06/24/naturals-on-grass-remain-front-runners-at-wimbledon/b2603d57-1882-4eae-80ce-fa58323c9470/) — předturnajové Main odměny za všechna kola. [Washington Post 23.6.](https://www.washingtonpost.com/archive/sports/1991/06/23/rain-threatens-maturation-of-top-mens-seeds-at-wimbledon/2a955618-015a-45eb-8b0d-bc9bc6ec6519/) — pravidlo umístění prvních dvou seedů.
+- [AP/Deseret News 24.6.1991](https://www.deseret.com/1991/6/24/18927529/wimbledon-gets-off-to-soggy-start/) — skutečný LL Laurendeau a déšť. [LA Times 28.6.](https://www.latimes.com/archives/la-xpm-1991-06-28-sp-1238-story.html), [29.6.](https://www.latimes.com/archives/la-xpm-1991-06-29-sp-1135-story.html), [30.6.](https://www.latimes.com/archives/la-xpm-1991-06-30-sp-2639-story.html) — plánovaný konec 7.7., původní volno a mimořádný Middle Sunday.
+- [Washington Post 3.7.1991](https://www.washingtonpost.com/archive/sports/1991/07/03/edberg-dismisses-mcenroe/7e7bcf11-8af7-4058-920e-7fc30dd5bbe9/), [UPI 4.7.](https://www.upi.com/Archives/1991/07/04/Wheaton-knocks-out-Agassi-at-Wimbledon/8880678600000/), [LA Times 4.7.](https://www.latimes.com/archives/la-xpm-1991-07-04-sp-2451-story.html) — dílčí skutečné termíny a zpoždění.
+- [WTA archiv](https://www.wtatennis.com/tournaments/904/wimbledon/1991), [EN ročník](https://en.wikipedia.org/wiki/1991_Wimbledon_Championships) — společné datum a identita. [Open Era Rankings](https://www.openerarankings.com/RankingRules1990) — sekundární tabulky 1991, ne originální rulebook.
+- Priorita: původní předturnajový Main/Q program a entry pravidla, dobový rulebook a rankingový band. Bez vymyšlených hashů.
+

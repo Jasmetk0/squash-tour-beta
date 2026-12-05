@@ -1,0 +1,53 @@
+<!-- tennis-profile {"anchor":"birmingham-1991","coverage":"| 1991 | [Birmingham](#birmingham-1991) | ✓* | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+## Birmingham 1991
+
+**Stav: ROZPRACOVÁNO** (I/Z doloženy s výhradami; T/H/E/D/R/B/P otevřeny).
+
+### I — Identita
+
+Diet Pepsi Challenge (dobové UPI a Getty), Birmingham Open, ATP World Series, Birmingham, Anglie, Spojené království. Halový koberec potvrzuje retrospektiva britské federace LTA z roku 2025 i DE/FR historie; Flashscore uvádí halový tvrdý povrch. Europe/London, GMT UTC+0. Stabilní klíč birmingham_indoor_1991, ATP ID 430 dle DE přepisu. Jediná edice této soutěže v Birminghamu v tehdejší ATP Tour; dobové UPI ji spojuje s předchozím dějištěm Wembley. Tuto historickou kontinuitu nepoužívat k přepisování stabilního ID. Přesná hala, právní pořadatel, ITF ID a specifikace koberce neověřeny. Nezaměňovat s ženským travnatým turnajem, dubnovým Challengerem ani americkým Birminghamem.
+
+### T — Termíny
+
+ATP archiv a DE ročník shodně 4.–10.11.1991. Dobový snímek Getty datován 4.11.; UPI 10.11. potvrzuje skutečné nedělní F. Původní předturnajový plán Main a plánované Q datum neověřeny.
+
+### H — Harmonogram
+
+Main R32/R16/QF/SF/F. Dobové AP/Washington Post 10.11. potvrzuje obě dokončená sobotní SF 9.11. a sestavu F; UPI potvrzuje skutečné F 10.11. Plánovaná okna všech kol Main/Q a přestávek neověřena; skutečné zápasové dny nejsou automaticky předturnajový plán.
+
+### E — Vstup
+
+Úplný DE Main eviduje 4 Q (D Engel, G Pozzi, R Gilbert, T Nijssen) a 3 WC (C Bailey, J Bates, J McEnroe; poslední současně seed 2). Zbývajících 25 pozic bez vstupní značky nejsou prokázané DA. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny. Absence pozorované LL značky neprokazuje nulovou rezervu.
+
+### D — Struktura
+
+| Fáze | Zjištění |
+|---|---|
+| Main | 32 obsazených pozic, 8 seedů, bez BYE dle úplného DE losu |
+| R32/R16/QF/SF/F | 16/8/4/2/1 = 31 nominálních uzlů (odvozeno) |
+| Q | 4 pozorované Q značky; nominální kapacita, plánované postupy, seedy, BYE a kola neověřeny |
+| Formát | Výsledkově BO3 včetně F, doloženo i dobovým tiskem |
+
+Skreč Agénora nemění nominální kapacitu. Původní ATP a ITF Main/Q los nezískán. Pozorovaná geometrie nenahrazuje nominální předpis.
+
+### R — Dobový předpis
+
+Main BO3 a TB doloženy sekundárním losem (např. R32 Bailey–Connell); konkrétní pravidlo rozhodujícího setu neověřeno. Dobové AP potvrzuje třísetové SF a UPI dvousetové F. WC současně nasazený hráč je pozorovaný případ, nikoli obecný předpis. Dobový ATP rulebook 1991, pravidla vstupu, nasazení, losování, Q, náhradníků/LL a bodových výjimek neověřeny. Nepřebírat pravidla 1992 ani moderního ATP.
+
+### B — Body
+
+Dobový ATP rankingový předpis, rozhodný finanční band a Main/Q bodové tabulky neověřeny. Sekundární rekonstrukce Open Era Rankings uvádí pro 1991 finančně odstupňované tabulky World Series; samotné údaje 450K prize money a 500K commitment z DE přepisu nedokládají aplikaci příslušného bandu originálním předpisem. Q porážky, bonusy soupeřů, LL/WO výjimky otevřeny. Nepřebírat moderní body.
+
+### P — Odměny
+
+DE ročník rozlišuje 450000 USD prize money a 500000 USD finanční závazek. EN/FR kalendář a SteveGtennis potvrzují 450K; dobové UPI 10.11. označuje turnaj částkou 500K. Údaje mohou být kompatibilní, přesnou definici musí potvrdit originální finanční dokumentace. Jednotlivé singlové Main/Q sazby a původní výplatní měna (GBP/USD) neověřeny. Fond nedělit odhadem.
+
+### Z — Zdroje (BIR91, 2026-12-05)
+
+- [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — indexované okno 4.–10.11. [ATP Main 430](https://www.atptour.com/en/scores/archive/birmingham/430/1991/draws?matchtype=singles) — načtení selhalo. Vyhledaný ITF záznam Birmingham 1991 patří ženám, nikoli této edici.
+- [LTA Tournament Preview 2025, str. 1](https://www.lta.org.uk/49a761/siteassets/events/ilkley/media/birmingham-preview-men.pdf#page=1) — vizuálně zkontrolován PDF sken str. 1, historická poznámka potvrzuje koberec a F 1991; dokument obsahuje šablonové položky pro rok 2025, nepřenášet na rok 1991. Hash nezískán.
+- [UPI 10.11.1991](https://www.upi.com/Archives/1991/11/10/Chang-wins-Birmingham-tennis/4859689749200/) — indexovaný dobový text potvrzuje název, fond 500K, F a návaznost na Wembley, přímé zobrazení selhalo. [AP/Washington Post 10.11.1991](https://www.washingtonpost.com/archive/sports/1991/11/10/chang-rallies-makes-first-final-of-year/c1f48d5d-6a13-4f19-8093-4860363674cd/) — načtený dobový text potvrzuje SF 9.11. [Getty 4.11.1991](https://www.gettyimages.co.uk/detail/news-photo/michael-chang-of-the-united-states-in-action-during-the-news-photo/146375759) — indexovaný datovaný popisek názvu a dějiště.
+- [DE ročník a úplný Main](https://de.wikipedia.org/wiki/Birmingham_Open_1991), [DE zrcadlo](https://www.dewiki.de/Lexikon/Birmingham_Open_1991) — geometrie 32/8/0 BYE/4Q/3WC, BO3/TB a rozlišení prize money a commitment. [EN historie](https://en.wikipedia.org/wiki/Birmingham_Open), [FR kalendář](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP), [SteveGtennis kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991) — sekundární kontrola kategorie, názvu, výsledků a fondu.
+- [Flashscore](https://www.flashscore.com/tennis/atp-singles/birmingham/results/) — alternativní klasifikace povrchu. [Open Era Rankings](https://openerarankings.com/RankingRules1990) — sekundární rekonstrukce z předchozí rešerše sezony, nikoli originální rulebook.
+- Priorita: přesná hala, původní program, Q/Main los, dobový rulebook a kompletní výplatní tabulka.
+

@@ -1,0 +1,53 @@
+<!-- tennis-profile {"anchor":"london-1991","coverage":"| 1991 | [London](#london-1991) | ✓* | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+## London 1991
+
+**Stav: ROZPRACOVÁNO** (I/Z doloženy s výhradami; T/H/E/D/R/B/P otevřeny).
+
+### I — Identita
+
+Stella Artois Championships (Queen's Club Championships), 89. edice dle EN, ATP World Series, Queen's Club, London, Velká Británie, venkovní tráva. Europe/London, BST UTC+1 (odvozeno z lokality a období). Stabilní klíč queens_club, ATP ID 311, ITF M-WSF-GBR-01A-1991 (kód naznačuje Free Week, originální dobové označení podtypu dosud neověřeno). Právní pořadatel edice neověřen. Moderní klasifikace ATP250/500 v databázích není dobová.
+
+### T — Termíny
+
+ATP roční archiv a ITF shodně 10.–16.6.1991 místně. EN ročník uvádí 10.–17.6., ale dobový LA Times 17.6. potvrzuje skutečné singlové F v neděli 16.6. navzdory dešti; případný přesah jiné disciplíny na 17.6. neověřen. Původní úplný předturnajový program Main a Q termíny nezískány.
+
+### H — Harmonogram
+
+R64/R32/R16/QF/SF/F. AP v LA Times 13.6. potvrzuje středeční R32 (12.6.) a přerušení deštěm; 14.6. přináší výsledky R16. LA Times 16.6. potvrzuje sobotní SF Edberg–Washington (15.6.), druhé SF ještě nebylo při uzávěrce dokončeno; F oznámeno na neděli. LA Times 17.6. potvrzuje nedělní F (16.6.). Nezaměňovat datum publikace a datum zápasu. Úplná plánovaná okna všech kol včetně Q a přestávek neověřena; skutečné dešťové posuny nepřenášet do nominálního rozpisu.
+
+### E — Vstup
+
+EN Main přepis označuje 7 Q (Pozzi, Barrientos, Keil, Black, Frana, Michibata, Laurendeau) a 5 WC (Bates, Bailey, Fitzgerald, Sapsford, Castle); 44 dalších účastníků bez entry značky. Pozorované značky nejsou nominální kvóty, neoznačené hráče neklasifikovat automaticky jako DA. Dobová AP 13.6. výslovně potvrzuje Q Keila a jeho tři předchozí kvalifikační zápasy. Nominální Q postupy, DA/PR/SE/LL/WC, Q WC, vstupní uzávěrky a losování neověřeny.
+
+### D — Struktura
+
+| Fáze | Zjištění |
+|---|---|
+| Main | 64 pozic, 56 účastníků, 16 seedů, prvních osm seedů má BYE do R32 dle EN úplného pavouku |
+| R64/R32/R16/QF/SF/F | 24/16/8/4/2/1 = 55 nominálních zápasových uzlů po vyloučení 8 BYE (odvozeno) |
+| Q | 7 skutečných Q značek dle EN; tři odehrané kvalifikační zápasy Keila potvrzeny dobovou AP; celková Q kapacita, plánované postupy, počet seedů a BYE neověřeny |
+| Formát | Main výsledkově BO3 včetně F; pozorované skreče nemění plánované uzly |
+
+EN hlavička ročníku 64S znamená geometrii, EN singlový přepis 56 a UTS 56/56 potvrzují počet hráčů. Dobový AP potvrzuje konkrétní BYE Lendla. Originální ATP/ITF Main a Q los nezískán, proto D zůstává otevřeno.
+
+### R — Dobový předpis
+
+Main BO3 a tiebreaky doloženy výsledkovým přepisem a AP, osm BYE pro nejvyšší seedy pozorováno. AP potvrzuje tři kvalifikační zápasy jednoho konkrétního kvalifikanta, nikoli celý Q předpis. Originální ATP 1991 pravidla losování, vstupu, náhradníků/LL, kvalifikačního formátu a bodových výjimek nezískána. Nepřebírat současná pravidla ATP ani pravidla 1992.
+
+### B — Body
+
+Open Era Rankings (sekundární rekonstrukce, iterace 2 1991, ř. 168/170) uvádí World Series 500K/64: W/F/SF/QF/R16/R32/R64 = 133/100/67/34/17/9/1, Q postup +4; alternativní 375K/64 = 115/87/58/29/15/8/1, Q +4. Kandidátní rozpisy, nikoli prokázaný band edice; ITF $450K a dobová zpráva $500K mohou mít rozdílný rozsah. Zvláště neověřeno bodování porážky po BYE, Q porážek, bonusů podle rankingu soupeřů, LL/WO výjimek. Prázdné Q buňky nejsou doložené nuly.
+
+### P — Odměny
+
+ITF, EN/FR a SteveGtennis uvádějí $450 000, dobový LA Times 17.6. uvádí $500 000. Rozdíl nelze automaticky označit za financial commitment versus prize money bez původního rozpisu. Původní měna (GBP nebo USD), směnný kurz, jednotlivé singlové Main a Q sazby neověřeny. Nepřebírat částky ze sousedních ročníků.
+
+### Z — Zdroje (LON91, 2026-12-05)
+
+- [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ATP Main 311](https://www.atptour.com/en/scores/archive/london/311/1991/draws?matchtype=singles) — kalendář; odkaz na los nalezen, obsah nedostupný. [ITF](https://www.world.tennis/en/tournament/queens/gbr/1991/m-wsf-gbr-01a-1991/draws-and-results/) — načtený termín, povrch a $450K, los se nezobrazil.
+- [EN ročník](https://en.wikipedia.org/wiki/1991_Stella_Artois_Championships), [EN úplný Main](https://en.wikipedia.org/wiki/1991_Stella_Artois_Championships_%E2%80%93_Singles), [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_du_Queen%27s) — identita, kategorie, geometrie, seedy, BYE, entry značky a rozpor data konce. EN cituje John Barrett ed., World of Tennis 1992, str. 118, 134, ISBN 9780002184304; kniha nezískána.
+- [AP/LA Times 13.6.1991](https://www.latimes.com/archives/la-xpm-1991-06-13-sp-611-story.html) — středeční R32, BYE Lendla, tři kvalifikační zápasy Keila, déšť. [LA Times 14.6.1991](https://www.latimes.com/archives/la-xpm-1991-06-14-sp-400-story.html), [16.6.1991](https://www.latimes.com/archives/la-xpm-1991-06-16-sp-1512-story.html), [17.6.1991](https://www.latimes.com/archives/la-xpm-1991-06-17-sp-673-story.html) — dílčí R16/SF/F, nedělní F a alternativní fond $500K.
+- [UTS](https://www.ultimatetennisstatistics.com/tournamentEvent?tournamentEventId=2084), [TennisTemple](https://sv.tennistemple.com/competitions/queens/1991/draw), [SteveGtennis kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991) — sekundární kontrola 56 hráčů, Q Keila a fondu. Moderní kategorizaci ignorovat.
+- [Open Era Rankings](https://www.openerarankings.com/RankingRules1990) — načtená iterace 2 z roku 1991, nikoli originální rulebook.
+- Priorita: původní Q/Main los, plánovaný program, dobový rulebook a finanční tabulka. Bez vymyšlených hashů.
+

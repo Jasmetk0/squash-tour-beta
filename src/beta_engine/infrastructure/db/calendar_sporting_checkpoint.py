@@ -64,6 +64,32 @@ def _parsed_global_part(body, cache, parse, proven=None):
     return value
 
 
+def _interned_part(body, parse, proven=None):
+    """[EXPERIMENT #1991, arm Y] Strict part decode memoized by its exact text.
+
+    Only for ``Model.model_validate_json`` parses; returns None when the arm is
+    off or the parse is not a plain model validator (the caller then decodes
+    exactly as before). The text is the proven canonical span when available,
+    else ``json.dumps(body)`` -- in both cases the very text the original path
+    validates. ``history_intern`` keys on the SHA-256 of that text.
+    """
+    from beta_engine.infrastructure.db import history_intern
+
+    if not history_intern.enabled():
+        return None
+    model = getattr(parse, '__self__', None)
+    if not (isinstance(model, type) and getattr(parse, '__func__', None) is getattr(
+            model.model_validate_json, '__func__', object())):
+        return None
+    text = None
+    if proven is not None:
+        from beta_engine.infrastructure.db.canonical_text import span
+        text = span(proven.proof, proven.path)
+    if type(text) is not str:
+        text = json.dumps(body)
+    return history_intern.intern_validated(model, text, parse)
+
+
 _JSON_SCALARS = (str, int, float, bool, type(None))
 
 
@@ -139,6 +165,9 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
         def strict_part(part, parse, proven=None):
             if not isinstance(part, dict):
                 raise TypeError('Global checkpoint part must be a versioned object')
+            interned = _interned_part(part, parse, proven)
+            if interned is not None:
+                return interned
             if _parsed_global_parts is not None:
                 return _parsed_global_part(part, _parsed_global_parts, parse, proven)
             return parse(json.dumps(part))

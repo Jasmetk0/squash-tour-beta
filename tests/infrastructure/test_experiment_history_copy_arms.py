@@ -171,7 +171,8 @@ def test_frozen_history_arm_is_opt_in_and_rejects_mutation(flag):
     import subprocess
     import sys
 
-    env = {k: v for k, v in os.environ.items() if k != "BETA_ENGINE_EXPERIMENT_FROZEN_HISTORY"}
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("BETA_ENGINE_EXPERIMENT_FROZEN_HISTORY", "BETA_ENGINE_EXPERIMENT_INTERNED_HISTORY")}
     if flag:
         env["BETA_ENGINE_EXPERIMENT_FROZEN_HISTORY"] = flag
     result = json.loads(subprocess.run([sys.executable, "-c", _FROZEN_ARM_PROBE], env=env, check=True,

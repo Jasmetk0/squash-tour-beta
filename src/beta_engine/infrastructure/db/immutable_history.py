@@ -107,7 +107,66 @@ def _immutable(value, depth=0) -> bool:
         return True
     if isinstance(value, BaseModel):
         return _model_immutable(value, depth)
+    if _frozen_slots_dataclass(kind):
+        return _dataclass_immutable(value, depth)
+    frozen = _frozen_container_types()
+    if kind is frozen[0]:  # FrozenList (arm Y): every mutator raises
+        return all(_immutable(item, depth + 1) for item in value)
+    if kind is frozen[1]:  # FrozenDict (arm Y): string keys, immutable values
+        return all(type(key) is str and _immutable(item, depth + 1) for key, item in value.items())
     return False
+
+
+_FROZEN_CONTAINERS = None
+
+
+def _frozen_container_types():
+    global _FROZEN_CONTAINERS
+    if _FROZEN_CONTAINERS is None:
+        from beta_engine.infrastructure.db.frozen_containers import FrozenDict, FrozenList
+        _FROZEN_CONTAINERS = (FrozenList, FrozenDict)
+    return _FROZEN_CONTAINERS
+
+
+_DATACLASS_SHAPES: dict[type, tuple | None] = {}
+
+
+def _frozen_slots_dataclass(kind) -> bool:
+    """[arm Y only] A ``@dataclass(frozen=True, slots=True)`` without instance ``__dict__``.
+
+    Such an instance has no attribute storage besides its declared slots and
+    its generated ``__setattr__``/``__delattr__`` raise. Accepted only with the
+    interned-history arm, so the measured arms H/X keep their exact behaviour.
+    """
+    shape = _DATACLASS_SHAPES.get(kind, False)
+    if shape is False:
+        import dataclasses
+
+        shape = None
+        params = getattr(kind, "__dataclass_params__", None)
+        if (params is not None and params.frozen and "__slots__" in kind.__dict__
+                and not any("__dict__" in getattr(base, "__dict__", {}) for base in kind.__mro__ if base is not object)
+                and "__weakref__" not in getattr(kind, "__slots__", ())):
+            shape = tuple(field.name for field in dataclasses.fields(kind))
+        _DATACLASS_SHAPES[kind] = shape
+    if shape is None:
+        return False
+    from beta_engine.infrastructure.db import history_intern
+    return history_intern.enabled()
+
+
+def _dataclass_immutable(value, depth) -> bool:
+    if PROOFS.known(value):
+        return True
+    if depth > 200:
+        return False
+    if not all(_immutable(getattr(value, name), depth + 1) for name in _DATACLASS_SHAPES[type(value)]):
+        return False
+    try:
+        PROOFS.add(value)
+    except TypeError:  # slotted classes without __weakref__ cannot be remembered
+        pass
+    return True
 
 
 def _model_immutable(model, depth=0) -> bool:

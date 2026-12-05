@@ -49,6 +49,17 @@ FROZEN_HISTORY_MODELS: dict[str, tuple[str, ...]] = {
 
 APPLIED: list[str] = []
 
+# Arm Y only (BETA_ENGINE_EXPERIMENT_INTERNED_HISTORY=1): the remaining non-frozen
+# models found inside whole checkpoint events (census of the 57-revision HEAD).
+# Their list/dict fields are additionally replaced by FrozenList/FrozenDict when
+# a decoded history value is interned (frozen_containers.freeze_model).
+DEEP_FROZEN_HISTORY_MODELS: dict[str, tuple[str, ...]] = {
+    "beta_engine.domain.matches.models": (
+        "MatchParticipantContext", "RetirementRule", "MatchContext", "SetResult", "MatchResult",
+    ),
+    "beta_engine.domain.players.models": ("HiddenCareerTraits", "Player"),
+}
+
 
 def enabled() -> bool:
     return os.environ.get(ENVIRONMENT_VARIABLE, "") == "1"
@@ -58,7 +69,10 @@ def apply() -> list[str]:
     """Mark the listed models frozen (idempotent). Returns the qualified names."""
     if APPLIED:
         return APPLIED
-    for module_name, class_names in FROZEN_HISTORY_MODELS.items():
+    models = dict(FROZEN_HISTORY_MODELS)
+    if os.environ.get("BETA_ENGINE_EXPERIMENT_INTERNED_HISTORY", "") == "1":
+        models.update(DEEP_FROZEN_HISTORY_MODELS)
+    for module_name, class_names in models.items():
         module = importlib.import_module(module_name)
         for name in class_names:
             cls = getattr(module, name)

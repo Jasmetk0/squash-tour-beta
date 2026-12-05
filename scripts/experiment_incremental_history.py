@@ -74,6 +74,17 @@ def _flags():
     return {k: v for k, v in sorted(os.environ.items()) if k.startswith("BETA_ENGINE_")}
 
 
+def _experiment_counters():
+    out = {}
+    module = sys.modules.get("beta_engine.infrastructure.db.immutable_history")
+    if module is not None and hasattr(module, "COUNTERS"):
+        out["incremental_counters"] = dict(module.COUNTERS)
+    module = sys.modules.get("beta_engine.infrastructure.db.history_intern")
+    if module is not None and hasattr(module, "stats"):
+        out["intern_counters"] = module.stats()
+    return out
+
+
 def _source_identity():
     def git(*a):
         return subprocess.run(["git", "-C", str(CHECKOUT), *a], capture_output=True, text=True).stdout.strip()
@@ -279,9 +290,7 @@ def inspect_cmd(args):
               "counters": {k: {"calls": c, "chars": n} for k, (c, n) in sorted(counters.values.items())},
               "source": _source_identity(), "python": sys.version.split()[0], "platform": platform.platform(),
               "label": args.label, "flags": _flags()}
-    module = sys.modules.get("beta_engine.infrastructure.db.immutable_history")
-    if module is not None and hasattr(module, "COUNTERS"):
-        report["incremental_counters"] = dict(module.COUNTERS)
+    report.update(_experiment_counters())
     if profile is not None:
         import pstats
         profile.dump_stats(str(args.root / "cold.prof"))
@@ -329,7 +338,10 @@ def save_cmd(args):
         if os.environ.get("EXPERIMENT_PROFILE_TRANSITION"):
             import cProfile
             tprof = cProfile.Profile()
-        phase("transition:preview+execute", lambda: execute(server, command(view, "transition", name="save-probe")), tprof)
+        step = "transition"
+        if args.step == "auto" and view.get("next_slot") is not None:
+            step = "next-slot"  # the next command a user would run on this Run
+        phase(f"{step}:preview+execute", lambda: execute(server, command(view, step, name="save-probe")), tprof)
         if tprof is not None:
             import pstats
             tprof.dump_stats(str(args.root / "transition.prof"))
@@ -357,7 +369,8 @@ def save_cmd(args):
               "content_hash": receipt["saved_revision"].get("content_hash"),
               "head_after_tour_fingerprint": after["tour_fingerprint"],
               "process_rss_peak_kib": _status_kib().get("VmHWM"), "source": _source_identity(), "label": args.label,
-              "flags": _flags(), "process_cpu_seconds": round(time.process_time(), 3)}
+              "flags": _flags(), "process_cpu_seconds": round(time.process_time(), 3),
+              **_experiment_counters()}
     (args.root / "report.json").write_text(json.dumps(report, indent=1))
     print(json.dumps(report, indent=1))
 
@@ -385,6 +398,8 @@ def main():
     v.add_argument("--root", type=Path, required=True)
     v.add_argument("--profile", action="store_true")
     v.add_argument("--label", default="")
+    v.add_argument("--step", choices=("transition", "auto"), default="transition",
+                   help="auto: execute next-slot when one is available, else transition")
     args = parser.parse_args()
     {"build": build, "inspect": inspect_cmd, "save": save_cmd}[args.command](args)
 

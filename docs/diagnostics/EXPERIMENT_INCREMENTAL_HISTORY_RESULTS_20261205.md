@@ -20,7 +20,9 @@ dokumentu neschvaluje produktová pravidla ani nemění Master/AGENTS.
   `calendar_player_sporting_checkpoint.state.events`.
 - **Kandidát S (strukturální kopie, opt-in) je pozitivní, ale skromný:**
   při hloubce 57 Transition −10 %, Inspect po Save −13 %, warm Inspect −12 %,
-  Save −4 %, cold Inspect −2 %; při hloubce 27 převážně v šumu. Výstupy jsou
+  Save −4 %, cold Inspect −2 %; při hloubce 27 převážně v šumu; celý
+  produkovaný Run od přípravy (20 Save) −11,4 %; krátká Full Simulation
+  (18 revizí) v šumu. Výstupy jsou
   bajtově shodné s A (content hash, fingerprint HEAD, SHA odpovědí, celé DB
   po E2E — viz níže), correctness gate a tamper matice drží verdikt.
 - **H1 (sdílení prokázaně neměnných segmentů ledgeru) je negativní** a je
@@ -123,7 +125,28 @@ A,S,S,A → inspect A,S,S,A → p32c1 totéž → T → H; sekvenčně, 1 proces
 Inspect → explicitní `POST save` → Inspect po Save. `inspect` = nový proces:
 cold, warm, `saved-revisions`.
 
-ATTEMPTS_TABLE
+Všechny pokusy (wall s, v závorce CPU s procesu ve fázi; identita = content hash/fingerprint HEAD po Save, resp. SHA odpovědí):
+
+| attempt | checkout | flags | phase wall s (cpu s) | peak RSS MiB | input SHA unchanged | output identity |
+|---|---|---|---|---|---|---|
+| inspect-p32c1-1-A | 78293936d1 | - | calendar-tour:cold: 8.48 (8.35); calendar-tour:warm: 1.35 (1.34); saved-revisions: 0.37 (0.37) | 642 | True | `640e23fe/640e23fe/84c04ec2` |
+| inspect-p32c1-2-S | 4a9c402af2 | _STRUCTURAL_COPY=1 | calendar-tour:cold: 8.24 (8.18); calendar-tour:warm: 1.46 (1.44); saved-revisions: 0.47 (0.46) | 644 | True | `640e23fe/640e23fe/84c04ec2` |
+| inspect-p32c1-3-S | 4a9c402af2 | _STRUCTURAL_COPY=1 | calendar-tour:cold: 8.88 (8.81); calendar-tour:warm: 1.30 (1.30); saved-revisions: 0.38 (0.37) | 643 | True | `640e23fe/640e23fe/84c04ec2` |
+| inspect-p32c1-4-A | 78293936d1 | - | calendar-tour:cold: 7.91 (7.82); calendar-tour:warm: 1.44 (1.42); saved-revisions: 0.40 (0.40) | 644 | True | `640e23fe/640e23fe/84c04ec2` |
+| inspect-p32c4-1-A | 78293936d1 | - | calendar-tour:cold: 21.03 (20.90); calendar-tour:warm: 2.97 (2.95); saved-revisions: 0.73 (0.71) | 1235 | True | `5b1fa0ac/5b1fa0ac/d61433f8` |
+| inspect-p32c4-2-S | 4a9c402af2 | _STRUCTURAL_COPY=1 | calendar-tour:cold: 20.46 (20.28); calendar-tour:warm: 2.47 (2.47); saved-revisions: 0.62 (0.60) | 1246 | True | `5b1fa0ac/5b1fa0ac/d61433f8` |
+| inspect-p32c4-3-S | 4a9c402af2 | _STRUCTURAL_COPY=1 | calendar-tour:cold: 20.69 (20.40); calendar-tour:warm: 2.77 (2.76); saved-revisions: 0.59 (0.58) | 1243 | True | `5b1fa0ac/5b1fa0ac/d61433f8` |
+| inspect-p32c4-4-A | 78293936d1 | - | calendar-tour:cold: 21.02 (20.85); calendar-tour:warm: 2.97 (2.96); saved-revisions: 0.58 (0.58) | 1233 | True | `5b1fa0ac/5b1fa0ac/d61433f8` |
+| save-p32c1-1-A | 78293936d1 | - | inspect:cold: 8.11 (8.02); transition:preview+execute: 6.56 (6.47); inspect:draft: 2.15 (2.14); save: 3.04 (3.04); inspect:after-save: 1.61 (1.61) | 737 | True | `9237e2432f2c/c5b32ac30191` |
+| save-p32c1-2-S | 4a9c402af2 | _STRUCTURAL_COPY=1 | inspect:cold: 7.98 (7.89); transition:preview+execute: 6.46 (6.33); inspect:draft: 2.15 (2.13); save: 2.96 (2.94); inspect:after-save: 1.46 (1.45) | 736 | True | `9237e2432f2c/c5b32ac30191` |
+| save-p32c1-3-S | 4a9c402af2 | _STRUCTURAL_COPY=1 | inspect:cold: 8.33 (8.22); transition:preview+execute: 6.69 (6.56); inspect:draft: 2.23 (2.20); save: 3.24 (3.22); inspect:after-save: 1.47 (1.45) | 736 | True | `9237e2432f2c/c5b32ac30191` |
+| save-p32c1-4-A | 78293936d1 | - | inspect:cold: 8.42 (8.35); transition:preview+execute: 7.27 (7.16); inspect:draft: 2.65 (2.64); save: 3.36 (3.33); inspect:after-save: 1.83 (1.74) | 738 | True | `9237e2432f2c/c5b32ac30191` |
+| save-p32c4-1-A | 78293936d1 | - | inspect:cold: 20.55 (20.46); transition:preview+execute: 16.16 (15.94); inspect:draft: 5.41 (5.39); save: 7.49 (7.44); inspect:after-save: 3.90 (3.87) | 1488 | True | `fd310d5000f6/07b6287dad8a` |
+| save-p32c4-2-S | 4a9c402af2 | _STRUCTURAL_COPY=1 | inspect:cold: 20.13 (20.07); transition:preview+execute: 14.45 (14.25); inspect:draft: 5.52 (5.43); save: 7.30 (7.27); inspect:after-save: 3.00 (2.93) | 1494 | True | `fd310d5000f6/07b6287dad8a` |
+| save-p32c4-3-S | 4a9c402af2 | _STRUCTURAL_COPY=1 | inspect:cold: 21.18 (20.96); transition:preview+execute: 14.79 (14.60); inspect:draft: 5.70 (5.67); save: 7.28 (7.22); inspect:after-save: 3.28 (3.25) | 1483 | True | `fd310d5000f6/07b6287dad8a` |
+| save-p32c4-4-A | 78293936d1 | - | inspect:cold: 21.75 (21.52); transition:preview+execute: 16.40 (16.22); inspect:draft: 6.86 (6.74); save: 7.62 (7.56); inspect:after-save: 3.27 (3.24) | 1395 | True | `fd310d5000f6/07b6287dad8a` |
+| save-p32c4-5-T | 4a9c402af2 | _SHARED_HISTORY=trust-diagnostic | inspect:cold: 21.25 (21.10); transition:preview+execute: 12.27 (12.16); inspect:draft: 5.26 (5.23); save: 7.11 (7.06); inspect:after-save: 2.29 (2.25) | 1293 | True | `fd310d5000f6/07b6287dad8a` |
+| save-p32c4-6-H | 4a9c402af2 | _SHARED_HISTORY=1 | inspect:cold: 23.43 (23.24); transition:preview+execute: 19.14 (18.88); inspect:draft: 7.49 (7.44); save: 9.02 (8.97); inspect:after-save: 3.66 (3.65) | 1482 | True | `fd310d5000f6/07b6287dad8a` |
 
 Shrnutí medián (s), hloubka 57:
 
@@ -150,7 +173,54 @@ migraci, kompakci ani perzistovanou projekci, takže není co připočíst.
 
 ## End-to-end A/S/S/A (celý Run od přípravy) a krátká Full Simulation
 
-E2E_SECTION
+Příkaz: `scripts/experiment_e2e_matrix.sh $PY wt-A e2e1 fs/prep 1`, pořadí
+A,S,S,A, sekvenčně, nový proces na každý krok. Celý matrix 17 min 15 s.
+
+**1. Celý produkovaný Run** (`build --population 32 --weeks 1 --cycles 1`:
+inicializace, `ready()`, každý slot/confirm/transition a růstový cyklus, 20×
+explicitní Save → 27 Saved revizí):
+
+| pokus | checkout | wall s | CPU s | Save celkem s | max RSS při Save MiB | revize / uzly / logické znaky |
+|---|---|---|---|---|---|---|
+| 1-A | 78293936 | 209,8 | 210,9 | 86,7 | 772 | 27 / 2 058 / 12 291 837 |
+| 2-S | 00a55730 | 181,8 | 183,5 | 75,9 | 862 | 27 / 2 058 / 12 291 837 |
+| 3-S | 00a55730 | 179,0 | 181,3 | 73,7 | 785 | 27 / 2 058 / 12 291 837 |
+| 4-A | 78293936 | 197,5 | 199,0 | 81,4 | 781 | 27 / 2 058 / 12 291 837 |
+
+Medián: celý Run A 203,7 s → S 180,4 s (**−11,4 %**), součet Save
+84,1 s → 74,8 s (**−11,0 %**). Rozdíl S je větší než rozptyl A (12 s).
+
+**Parita celé databáze** (`experiment_compare_databases.py`, všech 112
+tabulek, 2 159 řádků, řádek po řádku): 1-A = 2-S = 3-S = 4-A, **žádný rozdíl**
+(exit 0). Normalizované jsou pouze provozní časové sloupce: `created_at`
+(branch_fork_commands, branch_revision_audit_events,
+branch_saved_revision_checkpoints, branch_saved_revisions,
+branch_simulation_commands, official_branch_selection_commands,
+player_health_admin_edit_receipts, run_branch_archive_receipts,
+run_calendar_extension_receipts), `updated_at` (branch_working_drafts) a
+`expires_at_unix` (full_simulation_execution_leases). Saved obálky, těla a
+digesty v2 uzlů, content hash, změnová shrnutí, audit, lineage, zápasy a
+rally jsou bajtově shodné. Fyzické SHA souborů se liší jen kvůli těmto
+časovým sloupcům.
+
+**2. Krátká Full Simulation** (`scripts/profile_native_full_simulation_step.py
+--clock global --input fs/prep`, vstup `start.db` SHA `c5c0e406…`, read-only,
+Task Center worker, 18 revizí):
+
+| pokus | src strom | passed | scénář wall s | CPU s | maxrss MiB | worker wall s |
+|---|---|---|---|---|---|---|
+| fs-1-A | 51d83735 | True | 51,30 | 48,69 | 662 | 13,18 |
+| fs-2-S | afa6b227 | True | 49,26 | 47,19 | 675 | 13,29 |
+| fs-3-S | afa6b227 | True | 48,57 | 45,56 | 661 | 12,88 |
+| fs-4-A | 51d83735 | True | 47,63 | 45,90 | 692 | 12,53 |
+
+Medián A 49,47 s vs. S 48,92 s — **v šumu** (krátká historie, 18 revizí).
+Vlastní digesty historie skriptu (112 tabulek, 18 revizí, 60 629 304 B
+payloadu) jsou ve všech čtyřech pokusech shodné. Přímé porovnání
+`slot-worker.db` najde jediný rozdíl v `full_simulation_tasks.payload_json`:
+`events[*].at_unix`, `heartbeat_unix` a hashový řetěz `fingerprint/previous`
+nad nimi — tentýž rozdíl je i mezi 1-A a 4-A, jde tedy o provozní čas úlohy,
+nikoli o sportovní ani Saved data.
 
 ## Correctness gate
 

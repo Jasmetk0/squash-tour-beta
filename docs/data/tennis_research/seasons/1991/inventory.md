@@ -45,7 +45,7 @@
 | `bastad` | Båstad | Båstad | World Series | 1991-07-08 – 1991-07-14 | @@STATUS:bastad@@ |
 | `gstaad` | Gstaad | Gstaad | World Series | 1991-07-08 – 1991-07-14 | @@STATUS:gstaad@@ |
 | `newport` | Newport | Newport | World Series | 1991-07-08 – 1991-07-14 | @@STATUS:newport@@ |
-| `stuttgart` | Stuttgart | Stuttgart | Championship Series | 1991-07-15 – 1991-07-21 | @@STATUS:stuttgart@@ |
+| `stuttgart` | [Stuttgart Outdoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-outdoor-1991) | Stuttgart | Championship Series | 1991-07-15 – 1991-07-21 | @@STATUS:stuttgart@@ |
 | `washington` | Washington | Washington | Championship Series | 1991-07-15 – 1991-07-21 | @@STATUS:washington@@ |
 | `belgrade_2012` | Hilversum | Hilversum | World Series | 1991-07-22 – 1991-07-28 | @@STATUS:belgrade_2012@@ |
 | `canadian_open` | Montreal | Montreal | Championship Series Single Week | 1991-07-22 – 1991-07-28 | @@STATUS:canadian_open@@ |

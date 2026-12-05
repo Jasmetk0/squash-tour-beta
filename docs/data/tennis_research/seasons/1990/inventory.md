@@ -48,7 +48,7 @@
 | `stuttgart` | Stuttgart | Stuttgart | Championship Series | 1990-07-16 – 1990-07-22 | @@STATUS:stuttgart@@ |
 | `washington` | Washington | Washington | Championship Series | 1990-07-16 – 1990-07-22 | @@STATUS:washington@@ |
 | `belgrade_2012` | Hilversum | Hilversum | World Series | 1990-07-23 – 1990-07-29 | @@STATUS:belgrade_2012@@ |
-| `canadian_open` | Toronto | Toronto | Championship Series Single Week | 1990-07-23 – 1990-07-29 | @@STATUS:canadian_open@@ |
+| `canadian_open` | [Canadian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#canadian-open-1990) | Toronto | Championship Series Single Week | 1990-07-23 – 1990-07-29 | @@STATUS:canadian_open@@ |
 | `kitzbuhel` | Kitzbühel | Kitzbühel | World Series | 1990-07-30 – 1990-08-05 | @@STATUS:kitzbuhel@@ |
 | `los_cabos` | Los Angeles | Los Angeles | World Series | 1990-07-30 – 1990-08-05 | @@STATUS:los_cabos@@ |
 | `san_remo_1990` | San Remo | San Remo | World Series | 1990-07-30 – 1990-08-05 | @@STATUS:san_remo_1990@@ |

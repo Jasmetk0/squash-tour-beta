@@ -1,5 +1,5 @@
-<!-- tennis-profile {"anchor":"toronto-1990","coverage":"| 1990 | [Toronto](#toronto-1990) | ✓ | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
-## Toronto 1990
+<!-- tennis-profile {"anchor":"canadian-open-1990","coverage":"| 1990 | [Canadian Open](#canadian-open-1990) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+## Canadian Open 1990
 
 **Stav: ROZPRACOVÁNO**
 

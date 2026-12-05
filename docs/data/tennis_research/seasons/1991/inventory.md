@@ -69,7 +69,7 @@
 | `toulouse_2000` | Toulouse | Toulouse | World Series | 1991-09-30 – 1991-10-06 | @@STATUS:toulouse_2000@@ |
 | `berlin_1991` | Berlin | Berlin | World Series | 1991-10-07 – 1991-10-13 | @@STATUS:berlin_1991@@ |
 | `tel_aviv_1996` | Tel Aviv | Tel Aviv | World Series | 1991-10-07 – 1991-10-13 | @@STATUS:tel_aviv_1996@@ |
-| `tokyo_indoor_1995` | Tokyo | Tokyo | Championship Series | 1991-10-07 – 1991-10-13 | @@STATUS:tokyo_indoor_1995@@ |
+| `tokyo_indoor_1995` | [Tokyo Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#tokyo-indoor-1991) | Tokyo | Championship Series | 1991-10-07 – 1991-10-13 | @@STATUS:tokyo_indoor_1995@@ |
 | `montpellier` | Lyon | Lyon | World Series | 1991-10-14 – 1991-10-20 | @@STATUS:montpellier@@ |
 | `vienna` | Vienna | Vienna | World Series | 1991-10-14 – 1991-10-20 | @@STATUS:vienna@@ |
 | `guaruja_1992` | Guarujá | Guarujá | World Series | 1991-10-21 – 1991-10-27 | @@STATUS:guaruja_1992@@ |

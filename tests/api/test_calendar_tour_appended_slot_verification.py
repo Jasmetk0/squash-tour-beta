@@ -277,8 +277,10 @@ def test_unproven_or_corrupt_write_falls_back_and_rolls_back(
             code, refused = _request("POST", tour_url(server) + "/execute", request)
         assert code == 409, refused
         # The narrow path proved nothing; the original complete context ran
-        # after the write (2 = before and after) and rejected it atomically.
-        assert paths == {"narrow": 0, "full": 2}
+        # after the write and rejected it atomically. The pre-write context is
+        # the confirmed Preview's own (preview_confirmation_reuse): no
+        # connection committed between that Preview and this Execute.
+        assert paths == {"narrow": 0, "full": 1}
         assert _dump(path) == before
         code, value = _request("POST", tour_url(server) + "/execute", request)
         assert code == 201, value
@@ -307,7 +309,8 @@ def test_benign_unrelated_write_uses_the_full_context_which_still_accepts(
             patch.setattr(CalendarTourService, "_install_prepared", _install_then(touch))
             code, value = _request("POST", tour_url(server) + "/execute", request)
         assert code == 201, value
-        assert paths == {"narrow": 0, "full": 2}
+        # Only the complete post-write context; pre-write is the Preview's.
+        assert paths == {"narrow": 0, "full": 1}
 
 
 def test_replaced_partial_slot_and_other_actions_keep_the_full_context(
@@ -319,15 +322,17 @@ def test_replaced_partial_slot_and_other_actions_keep_the_full_context(
         request = _approved(server, command(inspect(server), "next-match", name="partial"))
         paths.update(narrow=0, full=0)
         assert _request("POST", tour_url(server) + "/execute", request)[0] == 201
-        assert paths == {"narrow": 0, "full": 2}
+        # Each confirmed Preview supplies the pre-write context below, so only
+        # the post-write verification is counted.
+        assert paths == {"narrow": 0, "full": 1}
         # Completing that partial slot replaces its last event: not an append.
         request = _approved(server, command(inspect(server), "next-slot", name="complete-partial"))
         paths.update(narrow=0, full=0)
         code, value = _request("POST", tour_url(server) + "/execute", request)
         assert code == 201, value
-        assert paths == {"narrow": 0, "full": 2}
+        assert paths == {"narrow": 0, "full": 1}
         # The following ordinary slot appends again.
         request = _approved(server, command(inspect(server), "next-slot", name="finals"))
         paths.update(narrow=0, full=0)
         assert _request("POST", tour_url(server) + "/execute", request)[0] == 201
-        assert paths == {"narrow": 1, "full": 1}
+        assert paths == {"narrow": 1, "full": 0}

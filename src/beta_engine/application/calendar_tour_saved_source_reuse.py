@@ -106,6 +106,21 @@ def remember_saved_sources(carrier, session, revision, value):
     carrier["value"] = value
 
 
+def rebind_saved_sources(carrier, session):
+    """Move a confirmed Preview's carrier to the Execute transaction that took it.
+
+    Only ``CalendarTourService.execute`` calls this, for a carrier it has just
+    taken from ``preview_confirmation_reuse``: the commit proof established
+    that this writer transaction sees exactly the committed database the
+    Preview's pre-write context authenticated and decoded. That is the same
+    guarantee "the same transaction" gave the pre-write decode. The post-write
+    lineage gate still re-authenticates the HEAD and must return the identical
+    binding before ``reusable_saved_sources`` hands the value out.
+    """
+    if carrier and "value" in carrier:
+        carrier["transaction"] = session.get_transaction()
+
+
 def reusable_saved_sources(carrier, session, revision):
     """The recorded decode for this identical re-authenticated HEAD, else None."""
     if not carrier or "value" not in carrier:

@@ -66,7 +66,7 @@
 | `bangalore_2008` | Shanghai | Shanghai | World Series | 1998-10-05 – 1998-10-11 | @@STATUS:bangalore_2008@@ |
 | `basel` | Basel | Basel | World Series | 1998-10-05 – 1998-10-11 | @@STATUS:basel@@ |
 | `palermo` | Palermo | Palermo | World Series | 1998-10-05 – 1998-10-11 | @@STATUS:palermo@@ |
-| `singapore_1999` | Singapore | Singapore | Championship Series | 1998-10-12 – 1998-10-18 | @@STATUS:singapore_1999@@ |
+| `singapore_1999` | [Heineken Open Singapore](REAL_TENNIS_TOURNAMENT_REGISTER.md#heineken-open-singapore-1998) | Singapore | Championship Series | 1998-10-12 – 1998-10-18 | @@STATUS:singapore_1999@@ |
 | `vienna` | Vienna | Vienna | Championship Series | 1998-10-12 – 1998-10-18 | @@STATUS:vienna@@ |
 | `montpellier` | Lyon | Lyon | World Series | 1998-10-19 – 1998-10-25 | @@STATUS:montpellier@@ |
 | `ostrava_1998` | Ostrava | Ostrava | World Series | 1998-10-19 – 1998-10-25 | @@STATUS:ostrava_1998@@ |

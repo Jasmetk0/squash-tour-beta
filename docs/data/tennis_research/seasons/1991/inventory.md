@@ -72,7 +72,7 @@
 | `tokyo_indoor_1995` | [Tokyo Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#tokyo-indoor-1991) | Tokyo | Championship Series | 1991-10-07 – 1991-10-13 | @@STATUS:tokyo_indoor_1995@@ |
 | `montpellier` | Lyon | Lyon | World Series | 1991-10-14 – 1991-10-20 | @@STATUS:montpellier@@ |
 | `vienna` | Vienna | Vienna | World Series | 1991-10-14 – 1991-10-20 | @@STATUS:vienna@@ |
-| `guaruja_1992` | Guarujá | Guarujá | World Series | 1991-10-21 – 1991-10-27 | @@STATUS:guaruja_1992@@ |
+| `guaruja_1992` | [Guarujá II](REAL_TENNIS_TOURNAMENT_REGISTER.md#guarujá-ii-1991) | Guarujá | World Series | 1991-10-21 – 1991-10-27 | @@STATUS:guaruja_1992@@ |
 | `stockholm` | Stockholm | Stockholm | Championship Series Single Week | 1991-10-21 – 1991-10-27 | @@STATUS:stockholm@@ |
 | `buzios_1992` | Búzios | Búzios | World Series | 1991-10-28 – 1991-11-03 | @@STATUS:buzios_1992@@ |
 | `paris_masters` | Paris | Paris | Championship Series Single Week | 1991-10-28 – 1991-11-03 | @@STATUS:paris_masters@@ |

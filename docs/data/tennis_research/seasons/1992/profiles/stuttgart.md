@@ -1,5 +1,5 @@
-<!-- tennis-profile {"anchor":"stuttgart-1992","coverage":"| 1992 | [Stuttgart](#stuttgart-1992) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
-## Stuttgart 1992
+<!-- tennis-profile {"anchor":"stuttgart-outdoor-1992","coverage":"| 1992 | [Stuttgart Outdoor](#stuttgart-outdoor-1992) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+## Stuttgart Outdoor 1992
 **Stav: ROZPRACOVÁNO**
 
 ### I – Identita

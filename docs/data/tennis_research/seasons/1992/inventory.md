@@ -46,7 +46,7 @@
 | `bastad` | Båstad | Båstad | World Series | 1992-07-06 – 1992-07-12 | @@STATUS:bastad@@ |
 | `gstaad` | Gstaad | Gstaad | World Series | 1992-07-06 – 1992-07-12 | @@STATUS:gstaad@@ |
 | `newport` | Newport | Newport | World Series | 1992-07-06 – 1992-07-12 | @@STATUS:newport@@ |
-| `stuttgart` | Stuttgart | Stuttgart | Championship Series | 1992-07-13 – 1992-07-19 | @@STATUS:stuttgart@@ |
+| `stuttgart` | [Stuttgart Outdoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-outdoor-1992) | Stuttgart | Championship Series | 1992-07-13 – 1992-07-19 | @@STATUS:stuttgart@@ |
 | `washington` | Washington | Washington | Championship Series | 1992-07-13 – 1992-07-19 | @@STATUS:washington@@ |
 | `belgrade_2012` | Hilversum | Hilversum | World Series | 1992-07-20 – 1992-07-26 | @@STATUS:belgrade_2012@@ |
 | `canadian_open` | Toronto | Toronto | Championship Series Single Week | 1992-07-20 – 1992-07-26 | @@STATUS:canadian_open@@ |

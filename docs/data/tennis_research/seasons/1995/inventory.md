@@ -79,7 +79,7 @@
 | `essen_masters` | Essen | Essen | Championship Series Single Week | 1995-10-23 – 1995-10-29 | @@STATUS:essen_masters@@ |
 | `santiago_1998` | Santiago | Santiago | World Series | 1995-10-23 – 1995-10-29 | @@STATUS:santiago_1998@@ |
 | `montevideo_1995` | Montevideo | Montevideo | World Series | 1995-10-30 – 1995-11-05 | @@STATUS:montevideo_1995@@ |
-| `paris_masters` | Paris | Paris | Championship Series Single Week | 1995-10-30 – 1995-11-05 | @@STATUS:paris_masters@@ |
+| `paris_masters` | [Open de Paris-Bercy](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-paris-bercy-1995) | Paris | Championship Series Single Week | 1995-10-30 – 1995-11-05 | @@STATUS:paris_masters@@ |
 | `buenos_aires_1995` | Buenos Aires | Buenos Aires | World Series | 1995-11-06 – 1995-11-12 | @@STATUS:buenos_aires_1995@@ |
 | `moscow` | Moscow | Moscow | World Series | 1995-11-06 – 1995-11-12 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm | Stockholm | World Series | 1995-11-06 – 1995-11-12 | @@STATUS:stockholm@@ |

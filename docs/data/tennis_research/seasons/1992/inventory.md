@@ -70,7 +70,7 @@
 | `toulouse_2000` | Toulouse | Toulouse | World Series | 1992-10-05 – 1992-10-11 | @@STATUS:toulouse_2000@@ |
 | `bolzano_1993` | Bolzano | Bolzano | World Series | 1992-10-12 – 1992-10-18 | @@STATUS:bolzano_1993@@ |
 | `tel_aviv_1996` | Tel Aviv | Tel Aviv | World Series | 1992-10-12 – 1992-10-18 | @@STATUS:tel_aviv_1996@@ |
-| `tokyo_indoor_1995` | Tokyo | Tokyo | Championship Series | 1992-10-12 – 1992-10-18 | @@STATUS:tokyo_indoor_1995@@ |
+| `tokyo_indoor_1995` | [Tokyo Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#tokyo-indoor-1992) | Tokyo | Championship Series | 1992-10-12 – 1992-10-18 | @@STATUS:tokyo_indoor_1995@@ |
 | `montpellier` | Lyon | Lyon | World Series | 1992-10-19 – 1992-10-25 | @@STATUS:montpellier@@ |
 | `taipei_1992` | Taipei | Taipei | World Series | 1992-10-19 – 1992-10-25 | @@STATUS:taipei_1992@@ |
 | `vienna` | Vienna | Vienna | World Series | 1992-10-19 – 1992-10-25 | @@STATUS:vienna@@ |

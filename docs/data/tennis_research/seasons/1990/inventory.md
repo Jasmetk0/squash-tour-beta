@@ -69,7 +69,7 @@
 | `toulouse_2000` | Toulouse | Toulouse | World Series | 1990-10-01 – 1990-10-07 | @@STATUS:toulouse_2000@@ |
 | `berlin_1991` | Berlin | Berlin | World Series | 1990-10-08 – 1990-10-14 | @@STATUS:berlin_1991@@ |
 | `tel_aviv_1996` | Tel Aviv | Tel Aviv | World Series | 1990-10-08 – 1990-10-14 | @@STATUS:tel_aviv_1996@@ |
-| `tokyo_indoor_1995` | Tokyo | Tokyo | Championship Series | 1990-10-08 – 1990-10-14 | @@STATUS:tokyo_indoor_1995@@ |
+| `tokyo_indoor_1995` | [Tokyo Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#tokyo-indoor-1990) | Tokyo | Championship Series | 1990-10-08 – 1990-10-14 | @@STATUS:tokyo_indoor_1995@@ |
 | `montpellier` | Lyon | Lyon | World Series | 1990-10-15 – 1990-10-21 | @@STATUS:montpellier@@ |
 | `vienna` | Vienna | Vienna | World Series | 1990-10-15 – 1990-10-21 | @@STATUS:vienna@@ |
 | `sao_paulo_1993` | São Paulo | São Paulo | World Series | 1990-10-22 – 1990-10-28 | @@STATUS:sao_paulo_1993@@ |

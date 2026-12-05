@@ -73,7 +73,7 @@
 | `palermo` | Palermo | Palermo | World Series | 1994-09-26 – 1994-10-02 | @@STATUS:palermo@@ |
 | `singapore_1999` | Kuala Lumpur | Kuala Lumpur | World Series | 1994-09-26 – 1994-10-02 | @@STATUS:singapore_1999@@ |
 | `athens_1994` | Athens | Athens | World Series | 1994-10-03 – 1994-10-09 | @@STATUS:athens_1994@@ |
-| `sydney_indoor_1994` | Sydney | Sydney | Championship Series | 1994-10-03 – 1994-10-09 | @@STATUS:sydney_indoor_1994@@ |
+| `sydney_indoor_1994` | [Sydney Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#sydney-indoor-1994) | Sydney | Championship Series | 1994-10-03 – 1994-10-09 | @@STATUS:sydney_indoor_1994@@ |
 | `toulouse_2000` | Toulouse | Toulouse | World Series | 1994-10-03 – 1994-10-09 | @@STATUS:toulouse_2000@@ |
 | `ostrava_1998` | Ostrava | Ostrava | World Series | 1994-10-10 – 1994-10-16 | @@STATUS:ostrava_1998@@ |
 | `tel_aviv_1996` | Tel Aviv | Tel Aviv | World Series | 1994-10-10 – 1994-10-16 | @@STATUS:tel_aviv_1996@@ |

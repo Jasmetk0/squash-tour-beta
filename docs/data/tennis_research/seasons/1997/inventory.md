@@ -73,7 +73,7 @@
 | `ostrava_1998` | Ostrava | Ostrava | World Series | 1997-10-13 – 1997-10-19 | @@STATUS:ostrava_1998@@ |
 | `acapulco` | Mexico City | Mexico City | World Series | 1997-10-20 – 1997-10-26 | @@STATUS:acapulco@@ |
 | `stuttgart_indoor_masters` | [Eurocard Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#eurocard-open-1997) | Stuttgart | Championship Series Single Week | 1997-10-20 – 1997-10-26 | @@STATUS:stuttgart_indoor_masters@@ |
-| `bogota_colombia_2001` | Bogota | Bogota | World Series | 1997-10-27 – 1997-11-02 | @@STATUS:bogota_colombia_2001@@ |
+| `bogota_colombia_2001` | [Cerveza Club Colombia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#cerveza-club-colombia-open-1997) | Bogota | World Series | 1997-10-27 – 1997-11-02 | @@STATUS:bogota_colombia_2001@@ |
 | `paris_masters` | Paris | Paris | Championship Series Single Week | 1997-10-27 – 1997-11-02 | @@STATUS:paris_masters@@ |
 | `moscow` | Moscow | Moscow | World Series | 1997-11-03 – 1997-11-09 | @@STATUS:moscow@@ |
 | `santiago_1998` | Santiago | Santiago | World Series | 1997-11-03 – 1997-11-09 | @@STATUS:santiago_1998@@ |

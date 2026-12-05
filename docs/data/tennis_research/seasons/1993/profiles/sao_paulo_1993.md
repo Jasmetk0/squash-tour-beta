@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"sao-paulo-1993","coverage":"| 1993 | [São Paulo](#sao-paulo-1993) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"são-paulo-1993","coverage":"| 1993 | [São Paulo](#são-paulo-1993) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## São Paulo 1993
 **Stav: ROZPRACOVÁNO**
 

@@ -1,0 +1,73 @@
+### 2008
+
+[ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=2008) · 65 edic k rešerši; 1 známých nekonaných.
+
+| Stabilní ID série | Označení | Doložené město | Kategorie | ATP okno | Stav v PR #1919 |
+|---|---|---|---|---|---|
+| `brisbane` | Adelaide | Adelaide | International Series | 2007-12-31 – 2008-01-06 | @@STATUS:brisbane@@ |
+| `doha` | Qatar ExxonMobil Open [alias] | — | International Series | 2007-12-31 – 2008-01-06 | @@STATUS:doha@@ |
+| `hong_kong` | Chennai | Chennai | International Series | 2007-12-31 – 2008-01-06 | @@STATUS:hong_kong@@ |
+| `auckland` | ASB Classic [alias] | — | International Series | 2008-01-07 – 2008-01-13 | @@STATUS:auckland@@ |
+| `sydney_2019` | Sydney International 2019 [alias] | — | International Series | 2008-01-07 – 2008-01-13 | @@STATUS:sydney_2019@@ |
+| `cordoba` | Viña del Mar | Viña del Mar | International Series | 2008-01-28 – 2008-02-03 | @@STATUS:cordoba@@ |
+| `delray_beach` | Delray Beach Open [alias] | — | International Series | 2008-02-11 – 2008-02-17 | @@STATUS:delray_beach@@ |
+| `lyon` | Marseille | Marseille | International Series | 2008-02-11 – 2008-02-17 | @@STATUS:lyon@@ |
+| `sao_paulo` | Costa do Sauípe | Costa do Sauípe | International Series | 2008-02-11 – 2008-02-17 | @@STATUS:sao_paulo@@ |
+| `buenos_aires` | Argentina Open [alias] | — | International Series | 2008-02-18 – 2008-02-24 | @@STATUS:buenos_aires@@ |
+| `dallas` | Dallas Open [alias] | — | International Series | 2008-02-18 – 2008-02-24 | @@STATUS:dallas@@ |
+| `rotterdam` | Rotterdam | Rotterdam | International Series Gold | 2008-02-18 – 2008-02-24 | @@STATUS:rotterdam@@ |
+| `acapulco` | Acapulco | Acapulco | International Series Gold | 2008-02-25 – 2008-03-02 | @@STATUS:acapulco@@ |
+| `rio` | Memphis | Memphis | International Series Gold | 2008-02-25 – 2008-03-02 | @@STATUS:rio@@ |
+| `sofia` | Zagreb | Zagreb | International Series | 2008-02-25 – 2008-03-02 | @@STATUS:sofia@@ |
+| `dubai` | Dubai | Dubai | International Series Gold | 2008-03-03 – 2008-03-09 | @@STATUS:dubai@@ |
+| `las_vegas_2008` | Tennis Channel Open Las Vegas [alias] | — | International Series | 2008-03-03 – 2008-03-09 | @@STATUS:las_vegas_2008@@ |
+| `indian_wells` | BNP Paribas Open [alias] | — | Masters Series | 2008-03-13 – 2008-03-23 | @@STATUS:indian_wells@@ |
+| `miami` | Miami Open [alias] | — | Masters Series | 2008-03-27 – 2008-04-06 | @@STATUS:miami@@ |
+| `brussels` | Valencia | Valencia | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:brussels@@ |
+| `estoril` | Millennium Estoril Open [alias] | — | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:estoril@@ |
+| `houston` | U.S. Men’s Clay Court Championship [alias] | — | International Series | 2008-04-14 – 2008-04-20 | @@STATUS:houston@@ |
+| `monte_carlo` | Rolex Monte-Carlo Masters [alias] | — | Masters Series | 2008-04-20 – 2008-04-27 | @@STATUS:monte_carlo@@ |
+| `barcelona` | Barcelona | Barcelona | International Series Gold | 2008-04-28 – 2008-05-04 | @@STATUS:barcelona@@ |
+| `munich` | BMW Open [alias] | — | International Series | 2008-04-28 – 2008-05-04 | @@STATUS:munich@@ |
+| `rome` | Internazionali BNL d’Italia [alias] | — | Masters Series | 2008-05-05 – 2008-05-11 | @@STATUS:rome@@ |
+| `hamburg` | Hamburg Open [alias] | — | Masters Series | 2008-05-11 – 2008-05-18 | @@STATUS:hamburg@@ |
+| `marrakech` | Casablanca | Casablanca | International Series | 2008-05-18 – 2008-05-25 | @@STATUS:marrakech@@ |
+| `poertschach_2008` | Hypo Group Tennis International Pörtschach [alias] | — | International Series | 2008-05-18 – 2008-05-25 | @@STATUS:poertschach_2008@@ |
+| `halle` | Terra Wortmann Open [alias] | — | International Series | 2008-06-09 – 2008-06-15 | @@STATUS:halle@@ |
+| `queens_club` | Queen’s Club Championships [alias] | — | International Series | 2008-06-09 – 2008-06-15 | @@STATUS:queens_club@@ |
+| `warsaw_2008` | Warsaw | Warsaw | International Series | 2008-06-09 – 2008-06-15 | @@STATUS:warsaw_2008@@ |
+| `s_hertogenbosch` | Libema Open [alias] | — | International Series | 2008-06-15 – 2008-06-22 | @@STATUS:s_hertogenbosch@@ |
+| `eastbourne` | Nottingham | Nottingham | International Series | 2008-06-16 – 2008-06-22 | @@STATUS:eastbourne@@ |
+| `bastad` | Nordea Open [alias] | — | International Series | 2008-07-07 – 2008-07-13 | @@STATUS:bastad@@ |
+| `gstaad` | Swiss Open Gstaad [alias] | — | International Series | 2008-07-07 – 2008-07-13 | @@STATUS:gstaad@@ |
+| `newport` | Hall of Fame Open Newport [alias] | — | International Series | 2008-07-07 – 2008-07-13 | @@STATUS:newport@@ |
+| `stuttgart` | Stuttgart | Stuttgart | International Series Gold | 2008-07-07 – 2008-07-13 | @@STATUS:stuttgart@@ |
+| `atlanta` | Indianapolis | Indianapolis | International Series | 2008-07-14 – 2008-07-20 | @@STATUS:atlanta@@ |
+| `belgrade_2012` | Amersfoort | Amersfoort | International Series | 2008-07-14 – 2008-07-20 | @@STATUS:belgrade_2012@@ |
+| `kitzbuhel` | Kitzbühel | Kitzbühel | International Series Gold | 2008-07-14 – 2008-07-20 | @@STATUS:kitzbuhel@@ |
+| `umag` | Croatia Open [alias] | — | International Series | 2008-07-14 – 2008-07-20 | @@STATUS:umag@@ |
+| `canadian_open` | National Bank Open [alias] | — | Masters Series | 2008-07-21 – 2008-07-27 | @@STATUS:canadian_open@@ |
+| `cincinnati` | Cincinnati Open [alias] | — | Masters Series | 2008-07-28 – 2008-08-03 | @@STATUS:cincinnati@@ |
+| `los_cabos` | Los Angeles | Los Angeles | International Series | 2008-08-04 – 2008-08-10 | @@STATUS:los_cabos@@ |
+| `washington` | Mubadala Citi DC Open [alias] | — | International Series | 2008-08-10 – 2008-08-17 | @@STATUS:washington@@ |
+| `winston_salem` | New Haven | New Haven | International Series | 2008-08-17 – 2008-08-24 | @@STATUS:winston_salem@@ |
+| `belgrade_clay_2021` | Bucharest | Bucharest | International Series | 2008-09-08 – 2008-09-14 | @@STATUS:belgrade_clay_2021@@ |
+| `bangkok_2013` | Thailand Open Bangkok 2013 [alias] | — | International Series | 2008-09-22 – 2008-09-28 | @@STATUS:bangkok_2013@@ |
+| `beijing` | China Open [alias] | — | International Series | 2008-09-22 – 2008-09-28 | @@STATUS:beijing@@ |
+| `metz` | Moselle Open [alias] | — | International Series | 2008-09-29 – 2008-10-05 | @@STATUS:metz@@ |
+| `tokyo` | Tokyo | Tokyo | International Series Gold | 2008-09-29 – 2008-10-05 | @@STATUS:tokyo@@ |
+| `moscow` | Kremlin Cup [alias] | — | International Series | 2008-10-06 – 2008-10-12 | @@STATUS:moscow@@ |
+| `stockholm` | Stockholm Open [alias] | — | International Series | 2008-10-06 – 2008-10-12 | @@STATUS:stockholm@@ |
+| `vienna` | Vienna | Vienna | International Series Gold | 2008-10-06 – 2008-10-12 | @@STATUS:vienna@@ |
+| `madrid` | Mutua Madrid Open [alias] | — | Masters Series | 2008-10-12 – 2008-10-19 | @@STATUS:madrid@@ |
+| `basel` | Swiss Indoors Basel [alias] | — | International Series | 2008-10-20 – 2008-10-26 | @@STATUS:basel@@ |
+| `montpellier` | Lyon | Lyon | International Series | 2008-10-20 – 2008-10-26 | @@STATUS:montpellier@@ |
+| `st_petersburg` | St. Petersburg Open [alias] | — | International Series | 2008-10-20 – 2008-10-26 | @@STATUS:st_petersburg@@ |
+| `paris_masters` | Rolex Paris Masters [alias] | — | Masters Series | 2008-10-26 – 2008-11-02 | @@STATUS:paris_masters@@ |
+| `atp_finals` | ATP Finals | — | ATP Finals | 2008-11-09 – 2008-11-16 | @@STATUS:atp_finals@@ |
+| `bangalore_2008` | Bangalore Open (moved from Mumbai, cancelled 2008) [alias] | — | International Series | — | NEKONÁNO |
+| `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
+| `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
+| `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |
+| `grand_slam_wimbledon` | Wimbledon | London (Wimbledon) | Grand Slam | — | @@STATUS:grand_slam_wimbledon@@ |
+

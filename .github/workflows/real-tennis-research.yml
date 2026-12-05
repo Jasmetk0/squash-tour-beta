@@ -1,0 +1,42 @@
+name: Real tennis research views
+on:
+  pull_request:
+    paths:
+      - 'docs/data/AGENTS.md'
+      - 'docs/data/tennis_research/**'
+      - 'docs/data/REAL_TENNIS_TOURNAMENT_*.md'
+      - '.github/workflows/real-tennis-research.yml'
+  push:
+    branches:
+      - 'data/**'
+    paths:
+      - 'docs/data/AGENTS.md'
+      - 'docs/data/tennis_research/**'
+      - 'docs/data/REAL_TENNIS_TOURNAMENT_*.md'
+      - '.github/workflows/real-tennis-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run ongoing research regressions
+        run: python -m unittest discover -s docs/data/tennis_research -p 'test_research.py'
+      - name: Validate source and publish state for the checked-out commit
+        run: |
+          output="$RUNNER_TEMP/tennis-research"
+          python docs/data/tennis_research/research.py render --output-dir "$output" --source-commit "$(git rev-parse HEAD)"
+          echo 'TENNIS_RESEARCH_STATE'
+          cat "$output/state.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-tennis-research-views
+          path: ${{ runner.temp }}/tennis-research/

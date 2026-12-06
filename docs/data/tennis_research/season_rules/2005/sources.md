@@ -43,3 +43,18 @@ Nedohledán úplný ATP Rulebook 2005; [2006 textové zrcadlo](https://www.scrib
 |05-S33|[ATP Results Archive 2005](https://www.atptour.com/en/scores/results-archive?year=2005)|oficiální retrospektivní index, Auckland 10.–16.1., rozpor s dobovým záhlavím|
 
 N: plný ATP/GS Rulebook 2005 a autentické rozhodnutí zavádějící LL losování. Pozdější GS 2014/2020 pravidla nalezena, nepoužita jako 2005 předpis. Pokus 730/mds.pdf nedostupný (nepotřebný pro ověřený Chennai SE případ). PDF bajty/hash nezískány.
+
+## Třetí celek — finance, disciplína a přechodové reformy
+| ID | Zdroj a lokátor | Využitelnost |
+|---|---|---|
+|05-S34|[Independent Review of Integrity in Tennis 2018](https://www.atptour.com/-/media/files/independent-review-of-integrity-in-tennis-document-2018.pdf#page=261), kap.7 §49–53, pozn.62–86, str.10–13 kapitoly|autoritativní retrospektiva citující 2005 ATP Rulebook §7.05 str.135–142; explicitní účinnost 1.1.2005, sankce a proces; text dostupný, screenshoty PDF stran 261–263 selhaly|
+|05-S35|[Reuters/Rediff Organisers slam Agassi pullout](https://www.rediff.com/sports/report/china/20051115.htm), 15.11.2005|dobová reakce pořadatelů na odstoupení, ne norma sankcí|
+|05-S36|[ATP Official Rulebook 2006, textové zrcadlo](https://www.scribd.com/document/868073508/ATP-Rulebook-2006), pasáž commitment eligibility|vyhledávací stopa pro normu 2006, rozhodný ranking 21.11.2005; ne důkaz pravidla 2005|
+|05-S37|[Eurosport/TNT Sports Wimbledon prize money](https://www.tntsports.co.uk/tennis/wimbledon/2005/_sto730913/story.shtml), Men's Singles per player|dobová tabulka M odměn|
+|05-S38|[AELTC Prize Money and Finance](https://www.wimbledon.com/en_GB/about_wimbledon/prize_money_and_finance.html), řádek 2005|oficiální historický souhrn W a celkového fondu, indexovaný text|
+|05-S39|[Wimbledon Compendium 2020](https://www.wimbledon.com/pdf/2020_Compendium.pdf#page=312), tištěná str.312, Qualifying Competition (continued), mužská tabulka|oficiální historické Q výplaty, přesný řádek a záhlaví textově ověřeny, screenshot selhal|
+|05-S40|[US Open Series standings](https://en.wikipedia.org/wiki/US_Open_Series), tabulka 2005 a pozn. eligibility 2006|sekundární kandidátní výsledné pořadí, nikoli účetní doklad ani primární pravidlo|
+|05-S41|[Docsports US Open 2005 preview](https://www.docsports.com/us-open-odds-2005.html), pasáž Roddick 120|dobový neoficiální text, pouze podpůrná kontrola 1. místa a bodů|
+|05-S42|[Guardian Men's doubles set for radical change](https://www.theguardian.com/sport/2005/jul/01/wimbledon2005.wimbledon4), 30.6.2005 EDT|dobový plán čtyřhry, nikoli singlová norma ani důkaz definitivní podoby reformy|
+
+Úplný originální ATP/GS Rulebook 2005, přesný commitment a věkové normy nezískány. PDF bajty/hash nezískány.

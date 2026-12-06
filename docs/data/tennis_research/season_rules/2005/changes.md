@@ -9,3 +9,8 @@
 - D [05-S29]: Wimbledon 2005 poslední rok čistě rankingové LL priority v období 1977–2005; los top4 od 2006/07, v 2008 los všech, od 2009 nový režim. S30 datuje obdobnou obecnou GS reformu do 2015; rozpor vyžaduje kontrolu dobových předpisů. Nepřenášet na ATP.
 - D [05-S25,S28]: konkrétní LL po RET v kvalifikaci, není důkaz změny pravidla v roce 2005. D [05-S16,S26]: konkrétní SE; D [05-S20]: PR. Přesné podmínky změn oproti 2004 N.
 - D [05-S22,S23]: Paris 48 hráčů/16 BYE a 24 Q/6 postupů jako pozorováno i 2004, skutečné LL a seedy se liší; normativní kontinuita vyžaduje rulebook.
+
+- D [05-S34 §49–52]: nový ATP TACP účinný 1.1.2005, širší působnost, proces a sankce; explicitní zákaz nákupu WC přidán v 2006, jednotný TACP až 1.1.2009. Přesná hranice doložena přezkumem, nikoli jeho datem vydání.
+- D [05-S37–39]: navýšení Wimbledon M/Q prize money proti 2004, viz policy.md.
+- D [05-S42]: plán změn čtyřhry po US Open 2005; skutečné experimenty a konečné znění N, nejde o singlový formát.
+- D jako budoucí norma [05-S36]: 2006 commitment používá Race k 21.11.2005; neprokazuje shodnou podmínku pro sezonu 2005.

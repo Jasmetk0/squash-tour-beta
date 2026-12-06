@@ -1,5 +1,5 @@
 # 2005 — otevřené položky
-**ROZPRACOVÁNO.** Dva celky: ranking, Masters Cup, USOS a dobové ATP/GS losy. Další blok finance/licence/sankce.
+**PROZKOUMÁNO — první průchod všemi 20 oblastmi, nikoli úplná normativní rekonstrukce.** Tři tematické celky: ranking/USOS/Masters Cup, vstupy/losy, finance/disciplína/licence.
 | ID | Oblasti | Další krok |
 |---|---|---|
 |05-01|1–5|Získat originální 2005 ATP Rulebook, media guide nebo archiv FAQ; ověřit všechny bodové tabulky, acceptance a mandatory zero, expiraci, tie-break.|
@@ -16,3 +16,10 @@
 - 05-05: Wimbledon historická LL priorita 1977–2005, doložené Q BO3/BO5 a Paris BO5. Vyřešit S29 vs S30, získat GS 2005–09 pravidla a dobové rozhodnutí o účinnosti. Ostatní GS formáty N.
 - 05-07: zachyceno pět finančních záhlaví bez definice TFC/prize money; normy N.
 - 05-08: rozpor Auckland 10.–15.1. vs 10.–16.1.; rozlišit plán a realizaci. Hranice LL Wimbledon 2006 je doložená retrospektivně, nikoli novinka 2005.
+
+## Posun po třetím celku
+- 05-03: sekundárně konečné pořadí USOS, částečná dobová kontrola vítěze; původní USTA tabulka a výplaty N. Ověřit podmínku dvou bodovaných akcí v 2006.
+- 05-06: §7.05 2005 (str.135–142) citovaný přezkumem, účinný 1.1.2005, konkrétní sankce a proces. Úplný originál, commitment, věk, withdrawal sankce a antidoping N. Ověřit související best-efforts číslování.
+- 05-07: Wimbledon M/Q výplaty doloženy; screenshot Q selhal. TFC a ATP distribuční norma N; Shanghai primární smlouva a další licence N.
+- 05-08: explicitní 2006 WC klauzule a historická Wimbledon LL hranice, budoucí commitment reference 21.11.2005; ověřit v následující sezoně. Reforma čtyřhry pouze ve vztahu k singlovým dopadům; neoznačovat plán za účinnost.
+Všech osm skupin zůstává částečně otevřených pro společný audit po 2014.

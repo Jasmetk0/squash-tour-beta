@@ -203,6 +203,49 @@ def install_trace(events, sampler, tm=False):
             wrap(repositories, name)
 
 
+def malloc_stats(dump):
+    """pymalloc arena usage (sys._debugmallocstats) and glibc mallinfo2 in MiB (diagnostic)."""
+    import ctypes
+
+    gc.collect()
+    fd = os.dup(2)
+    with open(dump, "w") as target:
+        os.dup2(target.fileno(), 2)
+        try:
+            sys._debugmallocstats()
+        finally:
+            os.dup2(fd, 2)
+            os.close(fd)
+    text = Path(dump).read_text()
+    facts = {}
+    for key in ("# arenas allocated current", "# bytes in allocated blocks", "# bytes in available blocks",
+                "# bytes lost to pool headers", "# bytes lost to quantization", "# bytes lost to arena alignment",
+                "Total"):
+        for line in text.splitlines():
+            if line.strip().startswith(key) or line.strip().startswith(key.lstrip("# ")):
+                digits = "".join(ch for ch in line.split("=")[-1] if ch.isdigit())
+                if digits:
+                    facts[key] = round(int(digits) / 2**20, 1)
+                break
+
+    class Info(ctypes.Structure):
+        _fields_ = [(n, ctypes.c_size_t) for n in ("arena", "ordblks", "smblks", "hblks", "hblkhd", "usmblks",
+                                                  "fsmblks", "uordblks", "fordblks", "keepcost")]
+
+    libc = ctypes.CDLL("libc.so.6")
+    libc.mallinfo2.restype = Info
+    info = libc.mallinfo2()
+    facts["glibc_arena_mib"] = info.arena // 2**20
+    facts["glibc_in_use_mib"] = info.uordblks // 2**20
+    facts["glibc_free_held_mib"] = info.fordblks // 2**20
+    facts["glibc_mmapped_mib"] = info.hblkhd // 2**20
+    status = Path("/proc/self/smaps_rollup").read_text()
+    for line in status.splitlines():
+        if line.startswith(("Rss:", "Anonymous:", "Private_Dirty:")):
+            facts["smaps_" + line.split(":")[0]] = int(line.split()[1]) // 1024
+    return facts
+
+
 def case(args):
     from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour
     import tests.api.test_saved_revision_history_api as http_helpers
@@ -306,6 +349,8 @@ def case(args):
             record["rss_after_malloc_trim_mib"] = proc_status()["VmRSS"] // 1024
         if args.trace and args.tracemalloc:
             tm_snapshot(f"after phase {name}", events)
+        if args.malloc_stats:
+            record["malloc"] = malloc_stats(root / f"pymalloc-after-{name}.txt")
         result["phases"].append(record)
         flush("running")
         if error:
@@ -392,6 +437,7 @@ def main(argv=None):
     c.add_argument("--phases", default="inspect,restore,inspect2")
     c.add_argument("--step-action", default="transition")
     c.add_argument("--tracemalloc", action="store_true", help="With --trace: tracemalloc snapshots (3-5x slower)")
+    c.add_argument("--malloc-stats", action="store_true", help="pymalloc/glibc/smaps breakdown after each phase")
     c.add_argument("--trim-probe", action="store_true", help="Record RSS after gc.collect() and malloc_trim(0) per phase")
     c.add_argument("--trace", action="store_true", help="Record per-step RSS inside Restore (diagnostic wrappers)")
     args = parser.parse_args(argv)

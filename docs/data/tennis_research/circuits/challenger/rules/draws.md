@@ -13,6 +13,10 @@ Stav ROZPRACOVÁNO; audit 2026-12-06. Syntéza [vstupů 1990–2008](entries-199
 
 D pro obecný mechanismus §7.09, §7.15–18 v dobových dokumentech 2019 [CH-D01] a 2026 [CH-D02]. To NEZNAMENÁ, že všechny tyto velikosti byly v každém roce povoleny pro Challenger. V roce 2019 §7.08 C povoluje 48 a ATP-schválenou 56; v 2026 §7.08 C nominální MD32 s možností ATP schválení jiné struktury, konkrétní plány CH175 28 viz předchozí modul. Obecná pravidla obsahují také 96 pro vyšší Tour; nepřenášet na Challenger. Počty výher jsou cesta plně odehraným vyřazovacím pavoukem, nikoli počet skutečně odehraných zápasů. Celkový počet eliminací při plném poli je MD−1, ne počet pozic−1; W/O a skreč mění počty fyzicky odehraných zápasů. Při MD32 lze mít další bye při nedostatku DA; to není plánovaný MD28.
 
+### Doplnění pilotu 1990
+
+Sekundární roční přehledy DE a EN shodně uvádějí u Brasília Challenger II (13.8.1990) los 64S/32D, nikoli obvyklý 32S/16D. Viz [seasons/1990.json](../seasons/1990.json), zdroje DE1990/EN1990. Jde o hlášenou velikost konkrétní edice, nikoli ověřený nominální předpis nebo původní los; nelze z ní odvodit seed/bye ani další historické kvóty. Zbylých 70 řádků německého přehledu uvádí 32S/16D. Sekundární rekonstrukce MD32 pro 1990 tedy není univerzální.
+
 ## Kvalifikační struktury
 
 | Q pole | Počet postupů | Sekcí | Pozic na sekci | Kol plné sekce | Nasazených |

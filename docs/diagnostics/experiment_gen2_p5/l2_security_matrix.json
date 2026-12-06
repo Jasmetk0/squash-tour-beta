@@ -11,7 +11,7 @@
     "head_unchanged": true,
     "recovery": null,
     "save_after_recovery": null,
-    "seconds": 6.67
+    "seconds": 6.89
   },
   "crash_save_after_entries": {
     "cold_audit": {
@@ -31,7 +31,7 @@
       "result": "accepted",
       "value": "sec-k1-recovered"
     },
-    "seconds": 6.11
+    "seconds": 8.3
   },
   "crash_save_after_revision": {
     "cold_audit": {
@@ -51,7 +51,7 @@
       "result": "accepted",
       "value": "sec-k1-recovered"
     },
-    "seconds": 5.47
+    "seconds": 8.01
   },
   "crash_save_before_commit": {
     "cold_audit": {
@@ -71,21 +71,21 @@
       "result": "accepted",
       "value": "sec-k1-recovered"
     },
-    "seconds": 5.71
+    "seconds": 7.67
   },
   "file_removed": {
     "execute_after_remove": {
       "error": "G2ConflictError: Gen II-L2 store file was removed underneath this runtime",
       "result": "rejected"
     },
-    "seconds": 1.23
+    "seconds": 1.53
   },
   "file_replaced": {
     "execute_after_replace": {
       "error": "G2ConflictError: Gen II-L2 store file was replaced underneath this runtime; reopen",
       "result": "rejected"
     },
-    "seconds": 1.27
+    "seconds": 1.22
   },
   "foreign_run": {
     "open_other_run": {
@@ -99,7 +99,7 @@
       "result": "accepted",
       "value": "sec-forged"
     },
-    "seconds": 4.39,
+    "seconds": 7.0,
     "sporting_fold_open": {
       "error": "ValueError: Native sporting week differs from genuine match counts/development",
       "result": "rejected"
@@ -109,26 +109,26 @@
     "cold_audit": {
       "result": "accepted",
       "value": {
-        "head": "sec-w0r4",
+        "head": "sec-w2r4",
         "revisions": 38
       }
     },
     "every_saved_command_in_head": true,
     "revisions_added": 15,
     "saved_total": 15,
-    "seconds": 22.46,
+    "seconds": 22.84,
     "workers": [
       {
         "conflicts": 0,
         "errors": [],
         "saved": [
-          "w2r0",
-          "w2r1",
-          "w2r2",
-          "w2r3",
-          "w2r4"
+          "w0r0",
+          "w0r1",
+          "w0r2",
+          "w0r3",
+          "w0r4"
         ],
-        "worker": 2
+        "worker": 0
       },
       {
         "conflicts": 1,
@@ -146,13 +146,13 @@
         "conflicts": 2,
         "errors": [],
         "saved": [
-          "w0r0",
-          "w0r1",
-          "w0r2",
-          "w0r3",
-          "w0r4"
+          "w2r0",
+          "w2r1",
+          "w2r2",
+          "w2r3",
+          "w2r4"
         ],
-        "worker": 0
+        "worker": 2
       }
     ]
   },
@@ -161,7 +161,7 @@
       "error": "G2IntegrityError: Ledger entry 58ef70701987 does not authenticate",
       "result": "rejected"
     },
-    "seconds": 1.35,
+    "seconds": 1.54,
     "warm_save": {
       "result": "accepted",
       "value": {
@@ -187,7 +187,7 @@
       "error": "G2IntegrityError: Component 9b14379c7f8a does not authenticate",
       "result": "rejected"
     },
-    "seconds": 1.27,
+    "seconds": 1.46,
     "warm_save": {
       "error": "G2IntegrityError: Component 9b14379c7f8a does not authenticate",
       "result": "rejected"
@@ -210,7 +210,7 @@
       "result": "accepted",
       "value": "sec-rb1"
     },
-    "seconds": 3.59
+    "seconds": 4.65
   },
   "sqlite_commit_corrupts_unchanged_blob": {
     "component": "application_validation_slots",
@@ -219,7 +219,7 @@
       "error": "G2IntegrityError: Component 9b14379c7f8a does not authenticate",
       "result": "rejected"
     },
-    "seconds": 1.19
+    "seconds": 1.53
   },
   "stale_handle_reload": {
     "b_execute": {
@@ -228,7 +228,7 @@
     },
     "b_head_now": "sec-a1",
     "b_reloaded": true,
-    "seconds": 5.7
+    "seconds": 7.0
   },
   "stale_unsaved_conflict": {
     "a_execute_save": {
@@ -261,6 +261,6 @@
       "entries": 1,
       "status": "recovered"
     },
-    "seconds": 3.84
+    "seconds": 4.27
   }
 }

@@ -925,6 +925,19 @@ class L2Runtime:
         tour_fp = json.loads(self.comp[TOUR_KEY]["frame"])["fingerprint"]
         change_summary = {"kind": kind, "summary": TOUR_SUMMARY, "tour_fingerprint": tour_fp}
         started = time.perf_counter()
+        changed = {name for name, comp in self.comp.items() if self._component_changed(name, comp)}
+        # Re-hash the bytes of every unchanged component the new root will
+        # reference through a FRESH connection (before this Save takes any
+        # lock): the runtime's own connection may serve them from its page
+        # cache, which a byte change made outside SQLite does not invalidate.
+        kept = [d for name, ref in self.header["components"]["content"].items() if name not in changed
+                for d in _digests_of(ref)]
+        kept += [d for d in self.header["components"]["top"].values() if d is not None]
+        reader = store.fresh_reader()
+        try:
+            reader.fetch_blobs(self.run_id, sorted(set(kept)), {})
+        finally:
+            reader.close()
         db.execute("BEGIN IMMEDIATE")
         try:
             store.assert_same_file()
@@ -934,15 +947,11 @@ class L2Runtime:
             written = []
             for name, comp in self.comp.items():
                 head = self.head_comp.get(name)
+                if name not in changed:
+                    continue
                 if "text" in comp:
-                    if head is not None and head.get("text") == comp["text"]:
-                        continue
                     content[name] = store.put_blob(self.run_id, comp["text"])
                     written.append(content[name])
-                    continue
-                if head is not None and head.get("frame") == comp["frame"] and all(
-                        comp["seqs"][i].texts is head["seqs"][i].texts or comp["seqs"][i].texts == head["seqs"][i].texts
-                        for i in comp["seqs"]):
                     continue
                 ref = {"frame": store.put_blob(self.run_id, comp["frame"]), "parts": []}
                 written.append(ref["frame"])
@@ -967,15 +976,9 @@ class L2Runtime:
             unchanged = [d for name, ref in content.items() for d in _digests_of(ref)
                          if d not in written]
             unchanged += [d for d in self.header["components"]["top"].values() if d is not None]
-            # Re-hash the bytes of every unchanged blob this new root will reference,
-            # read through a FRESH connection: this runtime's own connection may
-            # serve them from its page cache, which a byte change made outside
-            # SQLite (no change-counter bump) does not invalidate.
-            reader = store.fresh_reader()
-            try:
-                reader.fetch_blobs(self.run_id, sorted(set(unchanged)), {})
-            finally:
-                reader.close()
+            # ... and once more inside the write lock on this connection, which
+            # covers SQLite commits made between the fresh read and the lock.
+            store.fetch_blobs(self.run_id, sorted(set(unchanged)), {})
             header = {
                 "format": HEADER_FORMAT_L2, "run_id": self.run_id, "revision_id": revision_id,
                 "branch_id": self.branch_id, "sequence": self.header["sequence"] + 1,
@@ -1004,6 +1007,16 @@ class L2Runtime:
         self._after_save(revision_id, root, header)
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"],
                 "change_summary": change_summary}
+
+    def _component_changed(self, name, comp):
+        head = self.head_comp.get(name)
+        if head is None:
+            return True
+        if "text" in comp:
+            return head.get("text") != comp["text"]
+        return not (head.get("frame") == comp["frame"] and all(
+            comp["seqs"][i].texts is head["seqs"][i].texts or comp["seqs"][i].texts == head["seqs"][i].texts
+            for i in comp["seqs"]))
 
     def _after_save(self, revision_id, root, header):
         changed = [name for name in self.comp

@@ -1,0 +1,22 @@
+# 2019 — změny a časová platnost
+| Oblast | 2018 | 2019 | Evidence |
+|---|---|---|---|
+| ATP název | World Tour | ATP Tour | A1 |
+| Challenger | 32 main / 32 Q /4 Q postupy | 48/56 main, Q4/2 | A1/A4/A5 |
+| Challenger body | třída podle fondů + H | 80/90/100/110/125, body R32 při výhře 3/5 | A3/A2 |
+| ITF ATP body | 18–35 vítěz | nejprve M25 3/5, M15 nula; od5.8. M25 20 a M15 10 | A3/I2/I3 |
+| ITF ranking | přechodový plán | samostatné best14/52, přechodné souběžné body | I1/I3/I4 |
+| ITF reserved Challenger | ne | nejprve ano, odstraněno od26.8. | A5/A6/I3 |
+| PR expirace | smíšené reference | obě reference od posledního eventu | A2 |
+| ATP250 Q větší main | 5/10 R | 5 v normě i guide | A2/A3 |
+| Bonus pool | 10m nominální | 10500000 USD nominální | A1 |
+## Doložené dodatky (první výběr)
+- 9.1. Moscow payout Exhibit J upraven, přesný rozpis finance blok (A5).
+- 15.1. §6.19 fyzioterapeutický stůl povinný pro CH100/110/125.
+- 4.3. §3.18 nový Tournament Audit Rule, finance blok; 8.3. Finals RR games tie-break doplněn, detail příští blok.
+- 8.4. §7.03/08/13 Challenger entry/Q priority a ITF kvóty, viz challenger_reform.md.
+- 23.5. I2 dohoda o srpnové reformě; 30.5. GDPR Consent Exhibit O.
+- 1.7. §7.03 A.2 ATP Q still competing clarification, §6.03 D logo míče; další blok entry.
+- 15.7. PR ATP Cup výjimka zveřejněná s budoucí soutěží, viz ranking.md.
+- 5.8.,12.8.,26.8. oddělená konverze bodů, seed a entry. A5/A6 pro eventy od týdne26.8. odstranění rezervovaných ITF slotů v Challengeru. 
+Plán 2018 odstranit všechny ATP body pod Challengerem od2020 byl v průběhu 2019 nahrazen reformou; nepřenášet původní plán jako účinnou normu. Další datované změny A5/A6 po blocích. 

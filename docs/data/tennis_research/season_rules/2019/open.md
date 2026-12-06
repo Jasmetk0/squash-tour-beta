@@ -1,0 +1,25 @@
+# 2019 — otevřená rešerše
+ROZPRACOVÁNO. D = doloženo, O = odvozeno, N = mezera, R = rozpor.
+| Oblast | Stav | Další krok |
+|---|---|---|
+| 1 hierarchie | D jádro | kalendář, Laver Cup, ATP Cup budoucí |
+| 2 ranking | D jádro | ATP a ITF, PR, trvání nul a rounding |
+| 3 body | D/R | A3/A2 a I1–I4, M25+H ITF Q rozpor 4/3, eventové 56 |
+| 4 závazky/bonusy | D jádro | waiver a skutečné výplaty |
+| 5 expirace | D jádro | přechodová konverze přesně, individuální ledger N |
+| 6 Race/Finals | N | §4.01/4.03 a dobové průvodce, 8.3. RR změna |
+| 7 entry | částečně D | Challenger časové verze, ATP/GS plný postup |
+| 8 vstupy | částečně D | CH ITF rezervy, ATP WC/SE/LL |
+| 9 los | N | seed geometrie, BYE a náhrady |
+| 10 draw | částečně D | CH 48/56/4, ATP/GS kvóty |
+| 11 formáty | částečně D | ATP/CH BO3, ITF main/Q, GS a Next Gen |
+| 12 scheduling | částečně D | CH 7 dnů, ITF 7/8, ATP/GS odpočinek |
+| 13 sankce | částečně D | ranking nuly, plná VIII |
+| 14 finance | částečně D | bonus, §3.18 audit, nové CH finance a Exhibit J |
+| 15 licence | N | §1.05, Bylaws a kalendář |
+| 16 GS | N | nový deciding set AO/WIM, GSB 2019 |
+| 17 věk | částečně D | ITF věk ranking, ATP a GS limity |
+| 18 změny | částečně D | A5/A6 získány, plný chronologický audit |
+| 19 experimenty | N | Next Gen, clock, Laver, DC |
+| 20 analýza | částečně O | konečný audit bez implementace |
+Další blok: ATP Finals/Next Gen 2019 a změna RR tie-break, výběr a odměny; dále ATP entry/los, GS, finance/sankce/licence a audit. CI registru neověřuje historickou správnost sezonních pravidel.

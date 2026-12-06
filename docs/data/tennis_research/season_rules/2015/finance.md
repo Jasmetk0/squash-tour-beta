@@ -37,7 +37,7 @@ D A8 s.274 + A9 s.278; 32 main; částka za hráče podle konečného výsledku.
 | EUR | 85000 | 63730 | 12250 | 7200 | 4260 | 2480 | 1460 | 885 |
 | EUR | 106500 | 79850 | 15300 | 9000 | 5375 | 3100 | 1830 | 1110 |
 
-O: počet poražených v jednotlivých kolech 1/2/4/8/16. Kontrolní součet odměn všech 32 hráčů u USD řádků přesně odpovídá singles fondu. U EUR 64000 je součet 47660 oproti 47860 (R, obě textová znění souhlasí; zkontrolovat obraz originálu, neopravovat odhadem). Ostatní EUR řádky: součet 26250/31870/63730/79850. Q odměna není v této tabulce stanovena; N, nikoli automatická nula. Minimální finanční úroveň Challenger dle §3.09 je 40000 USD / 35000 EUR; rankingová způsobilost a hospitality mají vlastní §9.02–03.
+O: počet poražených v jednotlivých kolech 1/2/4/8/16. Kontrolní součet odměn všech 32 hráčů u USD řádků přesně odpovídá singles fondu. Všech pět EUR řádků také přesně odpovídá deklarovanému singles fondu (26250/31870/47860/63730/79850). Kontrola všech 10 řádků programovým součtem 1×W + 1×F + 2×SF + 4×QF + 8×R16 + 16×R32 prošla. Q odměna není v této tabulce stanovena; N, nikoli automatická nula. Minimální finanční úroveň Challenger dle §3.09 je 40000 USD / 35000 EUR; rankingová způsobilost a hospitality mají vlastní §9.02–03.
 
 ## ATP Tour — zdrojový rozpis
 A8 Exhibit J s.265–273, A9 s.269–277 poskytují konkrétní sloupce dle turnajové finanční úrovně a draw-size v USD/EUR. Není univerzální jediná výplatní tabulka pro všechny 250/500/1000. Příklad dvou 28-draw ATP 250 v EUR (A8 s.268; shodné hodnoty A9):
@@ -46,4 +46,4 @@ A8 Exhibit J s.265–273, A9 s.269–277 poskytují konkrétní sloupce dle turn
 | 439405 | 8790 | 4295 | 426320 | 341040 | 80000 | 42100 | 22800 | 12990 | 7655 | 4535 | 730 | 350 |
 | 537050 | 10740 | 5360 | 520950 | 416810 | 97700 | 51450 | 27870 | 15880 | 9360 | 5540 | 900 | 430 |
 
-Prohry po BYE se finančně hodnotí jako R16 (počet poražených dle kola); Q3/Q2 značí fázi porážky, nikoli výplatu navíc kvalifikantovi. N: obrazový audit a přiřazení všech sloupců jednotlivým edicím; neduplikovat 2 553 profilů. Při pozdějším porovnání použít existující edition evidence a rozdíly revizí březen/červenec. Nepřepisovat nominální částky skutečně vyplacenými. Finále a commitment bonus pool odděleně v finals.md a bonus_pool.md.
+V uvedeném 28-draw se prohry bezprostředně po BYE finančně hodnotí jako R16 (obecně jako druhé kolo); Q3/Q2 značí fázi porážky, nikoli výplatu navíc kvalifikantovi. N: obrazový audit a přiřazení všech sloupců jednotlivým edicím; neduplikovat 2 553 profilů. Při pozdějším porovnání použít existující edition evidence a rozdíly revizí březen/červenec. Nepřepisovat nominální částky skutečně vyplacenými. Finále a commitment bonus pool odděleně v finals.md a bonus_pool.md.

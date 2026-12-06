@@ -27,4 +27,8 @@ Další piloty 2009, 2019, 2020, 2023, 2026: nejprve ověřit dostupný roční 
 
 [2009.json](2009.json): 162 řádků německé tabulky v revizi 247389181. EN revize 1378300520 uvádí 163 v záhlaví a 162 v úvodu (20+142); rozpor zachován. 24 řádků ověřeno křížově proti EN včetně hlášených velikostí losů a obchodního označení; 138 zůstává bez těchto údajů. Nejde o nezávislý primární audit. Hlášené Q velikosti 15–32 nelze ztotožnit s nominálním polem. Nouméa: zrušená čtyřhra není zrušený celý turnaj. Yugra Cup: rozpor v označení +H. Pro 2009 je chybějící značka H či (i) uložena jako null. Fondy se agregují samostatně podle měn, bez historické FX konverze. Tretorn je obchodní série, nikoli bodová kategorie; hodnoty se nepoužívají k odvození bodů.
 
-Pilot: 2/37 sezonních souborů, 233 sekundárně doložených řádků, 0 sezon s úplným nezávisle ověřeným plánem. Další krok: 2019, 2020, 2023, 2026.
+## Třetí pilot 2019
+
+[2019.json](2019.json): 158 řádků DE revize 235255471, souhlas celkového počtu s EN a dobovým tiskem. Kombinovaná kategorizace (většinou odvozená z finančních tříd) CH80/90/100/110/125 = 98/22/11/7/20, EN záhlaví 99/21/11/7/20; nerozhodnuto. Tři edice začínají 31.12.2018 a patří do sezony 2019. Listopadový blok DE12.11./EN11.11. není vyřešený skutečný termín. Dva obrazově ověřené dobové losy: Ludwigshafen ATP9196 (56S/64 pozic, osm bye), Istanbul ATP7083 (48S, CH90, USD81240). U Istanbulu opravena částka podle primárního listu; DE USD69280 zachováno jako původní tvrzení, Tennis Europe EUR69280 jako alternativní měnová prezentace. Zbývajících 156 ATP ID N. Převážně sekundární hlášená velikost 48/4 není individuální normativní ověření. Bez převzetí zápasů nebo systematického stahování ATP.
+
+Pilot: 3/37 sezonních souborů, 391 sekundárně doložených řádků, 0 sezon s úplným nezávisle ověřeným plánem. Další krok: 2020, 2023, 2026.

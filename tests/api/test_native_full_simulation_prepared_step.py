@@ -508,6 +508,48 @@ def test_original_progress_reuses_only_exact_tour_and_receipt_inputs(
         assert read() == first
 
 
+def test_task_poll_uses_only_exact_checkpoint_bytes_after_worker_save(
+    tmp_path, global_slot_source, monkeypatch,
+):
+    source, command = global_slot_source
+    path = tmp_path / "verified-task-progress.db"
+    _copy(source, path)
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        task = start(server, command)
+        assert task["checkpoint"] == "native_manual_save_required"
+        save_tour(server)
+        repo = server.app.state.runtime.repository
+        # Independently re-authenticate the current Saved source and the actual
+        # live checkpoint in an ordinary Tour read, prior to the first poll.
+        with repo._revision_validation_lock:
+            repo._live_value_fingerprints = {}
+            repo._task_checkpoint_progress = {}
+        assert inspect(server)["saved"]
+        monkeypatch.setattr(native, "_exact_facts", native.OrderedDict())
+        calls = Calls(monkeypatch)
+        calls.watch(native, "_checkpoint_progress_facts")
+        url = scope(server) + "/tasks/" + task["task_id"]
+        code, good = _request("GET", url)
+        assert code == 200 and good["tasks"][0]["progress_evidence"]["native_match_receipts_this_week"]
+        assert calls["_checkpoint_progress_facts"] == 0
+
+        with sqlite3.connect(path) as sql:
+            owner = (command["run_id"], command["branch_id"])
+            raw, = sql.execute(
+                "SELECT payload_json FROM calendar_player_sporting_checkpoints WHERE run_id=? AND branch_id=?",
+                owner,
+            ).fetchone()
+            payload = json.loads(raw)
+            payload["run_id"] = "different-run"
+            update = "UPDATE calendar_player_sporting_checkpoints SET payload_json=? WHERE run_id=? AND branch_id=?"
+            sql.execute(update, (json.dumps(payload), *owner))
+        assert _request("GET", url)[0] == 409
+        assert calls["_checkpoint_progress_facts"] == 1
+        with sqlite3.connect(path) as sql:
+            sql.execute(update, (raw, *owner))
+        assert _request("GET", url) == (200, good)
+
+
 @pytest.mark.pr_critical
 def test_task_calendar_rechecks_saved_v2_nodes_without_warm_materialization(tmp_path, monkeypatch):
     from sqlalchemy import text

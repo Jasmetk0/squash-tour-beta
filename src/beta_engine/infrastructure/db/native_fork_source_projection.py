@@ -233,19 +233,21 @@ def _copy_decoded_value(value, attribute_hints=None):
     return result, memo[_SPORTING_ATTRIBUTE_COPY_MEMO_KEY]
 
 
-def known_live_value_fingerprint(repository, *, run_id, branch_id, kind, raw):
+def known_live_value_fingerprint(repository, *, run_id, branch_id, kind, raw, _raw_digest=None):
     """Decode result for these complete actual bytes, never source authority."""
     if repository is None:
         return None
-    key = (run_id, branch_id, kind, hashlib.sha256(raw.encode('utf-8')).digest())
+    key = (run_id, branch_id, kind, _raw_digest if _raw_digest is not None
+           else hashlib.sha256(raw.encode('utf-8')).digest())
     with repository._revision_validation_lock:
         return getattr(repository, '_live_value_fingerprints', {}).get(key)
 
 
-def remember_live_value_fingerprint(repository, *, run_id, branch_id, kind, raw, fingerprint):
+def remember_live_value_fingerprint(repository, *, run_id, branch_id, kind, raw, fingerprint, _raw_digest=None):
     if repository is None:
         return
-    key = (run_id, branch_id, kind, hashlib.sha256(raw.encode('utf-8')).digest())
+    key = (run_id, branch_id, kind, _raw_digest if _raw_digest is not None
+           else hashlib.sha256(raw.encode('utf-8')).digest())
     with repository._revision_validation_lock:
         cache = getattr(repository, '_live_value_fingerprints', None)
         if cache is None:

@@ -160,6 +160,15 @@ class G2Store:
     def close(self):
         self.db.close()
 
+    # Stored-body codec. Gen II-L stores the canonical bytes themselves
+    # (identity); a subclass may store an encoding of them. Every digest is
+    # always computed over the DECODED canonical bytes.
+    def _store_body(self, raw: bytes):
+        return raw
+
+    def _load_body(self, stored) -> bytes:
+        return stored.encode() if isinstance(stored, str) else stored
+
     def data_version(self) -> int:
         return self.db.execute("PRAGMA data_version").fetchone()[0]
 
@@ -177,10 +186,9 @@ class G2Store:
         )
         if row is None:
             raise G2IntegrityError(f"Ledger entry {link[:12]} is missing for this Run")
-        parent, seq, digest, body = row
-        if isinstance(body, str):
-            body = body.encode()
-        self.counters.bytes_read += len(body)
+        parent, seq, digest, stored = row
+        self.counters.bytes_read += len(stored)
+        body = self._load_body(stored)
         self.counters.bytes_hashed += len(body)
         if sha(body) != digest or link_of(run_id, parent, seq, digest) != link:
             raise G2IntegrityError(f"Ledger entry {link[:12]} does not authenticate")
@@ -222,10 +230,9 @@ class G2Store:
                 (run_id, *part),
             ).fetchall()
             found = {}
-            for digest, body in rows:
-                if isinstance(body, str):
-                    body = body.encode()
-                self.counters.bytes_read += len(body)
+            for digest, stored in rows:
+                self.counters.bytes_read += len(stored)
+                body = self._load_body(stored)
                 self.counters.bytes_hashed += len(body)
                 if sha(body) != digest:
                     raise G2IntegrityError(f"Component {digest[:12]} does not authenticate")
@@ -321,7 +328,7 @@ class G2Store:
         link = link_of(run_id, parent_link, seq, digest)
         cur = self.db.execute(
             "INSERT OR IGNORE INTO g2_entries VALUES (?,?,?,?,?,?)",
-            (run_id, link, parent_link, seq, digest, raw),
+            (run_id, link, parent_link, seq, digest, self._store_body(raw)),
         )
         if cur.rowcount == 0:
             # An existing row must hold exactly these bytes (fork/restore reuse).
@@ -332,7 +339,7 @@ class G2Store:
     def put_blob(self, run_id, text: str) -> str:
         raw = text.encode()
         digest = sha(raw)
-        cur = self.db.execute("INSERT OR IGNORE INTO g2_blobs VALUES (?,?,?)", (run_id, digest, raw))
+        cur = self.db.execute("INSERT OR IGNORE INTO g2_blobs VALUES (?,?,?)", (run_id, digest, self._store_body(raw)))
         if cur.rowcount == 0:
             existing = self.fetch_blobs(run_id, [digest], {})[digest]
             if existing != text:

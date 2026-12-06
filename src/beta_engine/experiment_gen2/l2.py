@@ -28,6 +28,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+import zlib
 import time
 
 from beta_engine.experiment_gen2.ledger import (
@@ -41,6 +42,10 @@ from beta_engine.experiment_gen2.ledger import (
 )
 
 FORMAT_L2 = "g2.ledger.l2.v1"
+# Same tables and digests; every stored body is zlib(level 6) of the canonical
+# bytes. Opt-in (``compress=True`` at creation); the plain L2 format is unchanged.
+FORMAT_L2Z = "g2.ledger.l2z.v1"
+MAX_BODY_BYTES = 256 * 1024 * 1024
 HEADER_FORMAT_L2 = "g2.revision.l2.v1"
 CP_KEY = "calendar_player_sporting_checkpoint"
 TOUR_KEY = "calendar_tour_authority"
@@ -167,7 +172,7 @@ def ref_seqs(ref):
 class L2Store(G2Store):
     """Same tables as Gen II-L, own format marker and header format."""
 
-    def __init__(self, path, *, create=False):
+    def __init__(self, path, *, create=False, compress=False):
         import os
 
         if not create and not os.path.exists(path):
@@ -180,10 +185,29 @@ class L2Store(G2Store):
         self.counters = Counters()
         if create:
             self.db.executescript(SCHEMA)
-            self.db.execute("INSERT OR IGNORE INTO g2_meta VALUES ('format', ?)", (FORMAT_L2,))
+            self.db.execute("INSERT OR IGNORE INTO g2_meta VALUES ('format', ?)",
+                            (FORMAT_L2Z if compress else FORMAT_L2,))
         fmt = self.db.execute("SELECT value FROM g2_meta WHERE key='format'").fetchone()
-        if fmt is None or fmt[0] != FORMAT_L2:
+        if fmt is None or fmt[0] not in (FORMAT_L2, FORMAT_L2Z):
             raise G2IntegrityError("Not a Gen II-L2 store")
+        self.compressed = fmt[0] == FORMAT_L2Z
+
+    def _store_body(self, raw):
+        return zlib.compress(raw, 6) if self.compressed else raw
+
+    def _load_body(self, stored):
+        if isinstance(stored, str):
+            stored = stored.encode()
+        if not self.compressed:
+            return stored
+        try:
+            inflater = zlib.decompressobj()
+            raw = inflater.decompress(stored, MAX_BODY_BYTES)
+            if inflater.unconsumed_tail or not inflater.eof or inflater.unused_data:
+                raise G2IntegrityError("Stored body is truncated, oversized or has trailing bytes")
+        except zlib.error as exc:
+            raise G2IntegrityError("Stored body does not decode") from exc
+        return raw
 
     def read_header(self, run_id, revision_id, expected_root):
         row = self._row(

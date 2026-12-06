@@ -63,7 +63,7 @@ def season_plan_edition(week, index, *, seed):
         "start_slot": 1,
         "main_entrant_count": 4,
         "ranked": True,
-        "validity_weeks": 52,
+        "validity_weeks": week["calendar"]["weeks_per_year"],
         "point_table": {"champion": 100, "finalist": 60, "semifinal": 30},
     }
 
@@ -75,7 +75,7 @@ def choose_entrants(players, week, editions):
     need = 4 * editions
     if len(ids) < need:
         return None
-    offset = (week["season_index"] * 52 + week["week"]) * 5 % len(ids)
+    offset = (week["season_index"] * week["calendar"]["weeks_per_year"] + week["week"]) * 5 % len(ids)
     rotated = ids[offset:] + ids[:offset]
     return [rotated[i * 4:(i + 1) * 4] for i in range(editions)]
 
@@ -117,7 +117,7 @@ def ref_build(args):
 
     started = time.perf_counter()
     with ApiServer(database_url=f"sqlite:///{args.output}") as server:
-        _, rec = timed("ready", lambda: ready(server, 52, seasons=args.seasons, population=args.population))
+        _, rec = timed("ready", lambda: ready(server, args.width, seasons=args.seasons, population=args.population))
         log.write(json.dumps(rec) + "\n")
         weeks_done = 0
         while args.weeks is None or weeks_done < args.weeks:
@@ -148,12 +148,12 @@ def ref_build(args):
                     eid = authority["edition"]["edition_id"]
                     run(None, server, "confirm-result", name=eid + ":confirm", edition_id=eid)
             target = {**week, "week": week["week"] + 2}
-            if target["week"] <= 52:
+            if target["week"] <= week["calendar"]["weeks_per_year"]:
                 for index in range(args.editions):
                     data = season_plan_edition(target, index, seed=1000 + week["week"] * 10 + index)
                     run(None, server, "create-edition", name=data["edition_id"] + ":create", data=data)
             view = inspect(server)
-            if week["week"] == 52:
+            if week["week"] == week["calendar"]["weeks_per_year"]:
                 if view["season_transition_blockers"]:
                     log.write(json.dumps({"op": "stop", "reason": view["season_transition_blockers"]}) + "\n")
                     break
@@ -196,7 +196,7 @@ def l2_replay(args):
 
     out = open(args.log, "a", buffering=1)
     if not Path(args.store).exists():
-        store = L2Store(args.store, create=True)
+        store = L2Store(args.store, create=True, compress=args.compress)
         stats = import_run_l2(args.src, store, max_sequence=args.start_seq)
         out.write(json.dumps({"op": "import", **{k: v for k, v in stats.items() if k != "heads"}}) + "\n")
         store.close()
@@ -310,11 +310,11 @@ def l2_drive(args):
                 eid = authority.edition.edition_id
                 save(step("confirm-result", eid + ":confirm", edition_id=eid))
         target = {**week, "week": week["week"] + 2}
-        if target["week"] <= 52:
+        if target["week"] <= week["calendar"]["weeks_per_year"]:
             for index in range(args.editions):
                 data = season_plan_edition(target, index, seed=1000 + week["week"] * 10 + index)
                 save(step("create-edition", data["edition_id"] + ":create", data=data))
-        season = week["week"] == 52
+        season = week["week"] == week["calendar"]["weeks_per_year"]
         blockers = CalendarTourService._transition_blockers(rt.state, rt._ctx(), rt.mirror.session, season=season)
         if blockers:
             out.write(json.dumps({"op": "stop", "reason": blockers}) + "\n")
@@ -342,6 +342,7 @@ def main():
     p.add_argument("--log", required=True)
     p.add_argument("--seasons", type=int, default=2)
     p.add_argument("--population", type=int, default=32)
+    p.add_argument("--width", type=int, default=52, help="weeks per season (calendar width)")
     p.add_argument("--weeks", type=int)
     p.add_argument("--editions", type=int, default=2)
     p.set_defaults(fn=ref_build)
@@ -353,6 +354,7 @@ def main():
     p.add_argument("--until-seq", type=int)
     p.add_argument("--audit-every", type=int, default=1)
     p.add_argument("--no-semantic", action="store_true")
+    p.add_argument("--compress", action="store_true", help="create the store in the opt-in l2z (zlib) format")
     p.set_defaults(fn=l2_replay)
     p = sub.add_parser("l2-drive")
     p.add_argument("store")

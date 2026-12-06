@@ -37,11 +37,17 @@
       "accessed": "2026-12-06",
       "type": "primary_reference",
       "locator": "27.2.2018 s.2, načtený PDF text, screenshot nedostupný"
+    },
+    "BIELLA2017": {
+      "url": "https://www.protennislive.com/posting/2017/7085/mdd.pdf",
+      "accessed": "2026-12-06",
+      "type": "primary_reference",
+      "locator": "PDF s.1, screenshot, jednotlivá fakta"
     }
   },
   "unresolved": [
-    "Původní úplný plán, zrušené termíny, ATP ID, identity sérií, nominální losy a skutečné termíny N.",
-    "Bez +H ani (i) ponecháno null, nikoli prokázaná absence. Biella EUR106500+H ponecháno podle řádku, ne standardní tarif.",
+    "Původní úplný plán, zrušené termíny, ostatní ATP ID, identity sérií, nominální losy a skutečné termíny N.",
+    "Bez +H ani (i) ponecháno null, nikoli prokázaná absence. Biella EUR106500+H je původní tvrzení DE; primární Total Prize Money EUR106000, H zůstává sekundární.",
     "Finanční třídy nejsou moderní CH kategorie. Samostatný součet měn; ATP agregát USD12.015m nepoužít k vynucení směnného kurzu.",
     "Ruční přepis webových výřezů; kontrola počtu a klíčů neprokazuje jednotlivá metadata."
   ],
@@ -134,12 +140,13 @@
     },
     "explicit_hospitality": 112,
     "indoor_explicit": 29,
-    "unknown_source_id": 155,
+    "unknown_source_id": 154,
     "unknown_planned_start": 155,
     "prize_money_sum_by_currency": {
       "USD": 7025000,
-      "EUR": 4391500
-    }
+      "EUR": 4391000
+    },
+    "held_by_country_or_territory_count": 40
   },
   "editions": [
     {
@@ -3459,8 +3466,8 @@
     },
     {
       "record_key": "2017-dewiki-086",
-      "source_id": null,
-      "source_id_namespace": null,
+      "source_id": "7085",
+      "source_id_namespace": "ATP",
       "series_id": null,
       "historical_name": "Thindown Challenger Biella",
       "season": 2017,
@@ -3476,13 +3483,13 @@
       "indoor_outdoor": null,
       "category_as_published": null,
       "financial_class_as_published": "EUR 106500+H",
-      "prize_money_amount": 106500,
+      "prize_money_amount": 106000,
       "prize_money_currency": "EUR",
       "hospitality": true,
       "nominal_singles_main_draw": null,
       "reported_singles_draw_size": null,
       "reported_qualifying_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2017",
@@ -3495,9 +3502,19 @@
           "note": "Zdroj uvádí výsledek dvouhry."
         },
         "financial_class": {
-          "source": "DE2017",
-          "status": "secondary",
-          "note": "Zachováno EUR106500+H, nikoli zaokrouhlení na standardní EUR106000+H. Individuální bodová klasifikace N."
+          "source": "BIELLA2017",
+          "status": "documented",
+          "note": "Originální dobový los čtyřhry hlásí Total Prize Money EUR106000; DE2017 uvádí EUR106500+H, původní tvrzení zachováno ve financial_class_as_published, +H pouze sekundárně. Výherní body čtyřhry 110, nikoli samostatná moderní kategorie."
+        },
+        "source_id": {
+          "source": "BIELLA2017",
+          "status": "documented",
+          "note": "ATP ID z cesty dobového PDF."
+        },
+        "draws": {
+          "source": "BIELLA2017",
+          "status": "documented",
+          "note": "16 pozic čtyřhry, vizuálně ověřeno."
         }
       }
     },

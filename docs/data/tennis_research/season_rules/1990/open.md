@@ -1,0 +1,20 @@
+# 1990 — otevřené položky
+
+Stav: prozkoumáno v první vlně; mezery blokují úplný historický algoritmus. Priority zde nejsou produktovými rozhodnutími.
+
+| ID | Mezera / další konkrétní krok | Priorita |
+|---|---|---|
+| 90-O01 | Získat ATP Tour Official Guide/rulebook 1990 (knihovny, ATP archive, ročenka World of Tennis 1991); opsat účinné ranking a tournament regulations s čísly stran. | P0 |
+| 90-O02 | Rozhodnout rozpor GS povinného započítání a nulových sankcí. Porovnat skutečné breakdowny hráčů z roku 1990, kteří vypadli brzy na GS, s dobovou normou. | P0 |
+| 90-O03 | Ověřit bonusové hranice, reference rankingu, případné násobení BO5/GS, výjimku Finals a bonusy kvalifikací. Najít dobové bodové breakdowny vítězů GS a Frankfurtu. | P0 |
+| 90-O04 | Zkontrolovat finanční třídy, 64-draw a neúplné Q tabulky; rozdíly nominal draw / byes, peníze vs total commitment; ověřit lower tours (Challenger/Satellite). | P0 |
+| 90-O05 | Najít 1989–1990 týdenní žebříčky (první lednový, konec 1990 a přechod 1991); ověřit přenos starých výsledků, datum expiry, tie-break a nulový výsledek. | P0 |
+| 90-O06 | Zjistit výpočet a dobu platnosti Finals (mimo Best 14?), RR tie-break, náhradníky, odstoupení a exact eligibility. Ověřit vztah ke Grand Slam Cup. | P0 |
+| 90-O07 | Dobové přihlášky, ranking cutoff, DA/WC/Q/LL/SE/PR, pozdní entry, seed a BYE, pořadí náhradníků, nominální losy. Vyhledat fact sheets a entry listy různých kategorií. | P1 |
+| 90-O08 | Získat samostatné předpisy všech čtyř GS, pro Q a main zvlášť. Wimbledon screenshot potvrzuje jen skutečný příklad, ne nominální kvóty. | P1 |
+| 90-O09 | Ověřit finální závazky top 10/ostatních, výjimky zkušených, pokuty, withdrawals a licenční předpis. Porovnat plán 1988 a leden 1989 s finální sezonou. | P1 |
+| 90-O10 | Získat finanční distribuční matice po kolech (main/Q), měnová pravidla, hospitality, fees, minimální fond; ověřit 1990 Frankfurt nominální mechanismus odměn, ne pouze pozorovaný výsledek. | P1 |
+| 90-O11 | Získat dobové formáty ATP main/Q a výjimky BO5, pravidla tie-breaku a plánování kol. | P1 |
+| 90-O12 | Věková a členská způsobilost, dopingový předpis, další omezení a změny během roku. | P2 |
+
+Není potvrzen úplný rulebook, žádná oblast neznámých údajů se nedoplňuje moderními hodnotami.

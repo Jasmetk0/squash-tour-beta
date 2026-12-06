@@ -162,15 +162,24 @@ def test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder(raw_checkp
     assert storage.parse_checkpoint_json(None, _decoded=json.loads(raw_checkpoint)).events
 
 
-def _leaves(value, path=()):
+def _children(value):
     if isinstance(value, dict):
-        for key in value:
-            yield from _leaves(value[key], (*path, key))
-    elif isinstance(value, list):
-        for index, item in enumerate(value):
-            yield from _leaves(item, (*path, index))
-    else:
-        yield path, value
+        return list(value.items())
+    if isinstance(value, list):
+        return list(enumerate(value))
+    return None
+
+
+def _leaves(value, path=()):
+    """``(path, scalar)`` pairs of a JSON value, depth first."""
+    stack = [(path, value)]
+    while stack:
+        path, item = stack.pop()
+        children = _children(item)
+        if children is None:
+            yield path, item
+        else:
+            stack.extend(((*path, key), child) for key, child in reversed(children))
 
 
 def _replaced(body, path, new):
@@ -189,26 +198,32 @@ def _outcome(parse):
         return ("error", type(exc).__name__, str(exc))
 
 
-def test_invalid_values_are_rejected_identically_by_both_encodings(raw_checkpoint):
+REPLACEMENTS = [True, 1.5, "1", None, float("nan"), float("inf"), 10**40, -1, "é😀", "\ud800", [], {}]
+
+
+def _picked_leaves(body):
+    """A few int, str and float leaves of the last event, by JSON path."""
+    leaves = list(_leaves(body["events"][-1], ("events", len(body["events"]) - 1)))
+    by_type = {kind: [leaf for leaf in leaves if type(leaf[1]) is kind] for kind in (int, str, float)}
+    return by_type[int][:6] + by_type[str][:4] + by_type[float][:3]
+
+
+def _both_outcomes(body):
     from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
 
+    original = _outcome(lambda: parse_checkpoint_json(json.dumps(body)))
+    fast = _outcome(lambda: parse_checkpoint_json(None, _decoded=body, _json_decoded=True))
+    return original, fast
+
+
+def test_invalid_values_are_rejected_identically_by_both_encodings(raw_checkpoint):
     body = json.loads(raw_checkpoint)
-    leaves = list(_leaves(body["events"][-1], ("events", len(body["events"]) - 1)))
-    picked = ([leaf for leaf in leaves if type(leaf[1]) is int][:6]
-              + [leaf for leaf in leaves if type(leaf[1]) is str][:4]
-              + [leaf for leaf in leaves if type(leaf[1]) is float][:3])
+    picked = _picked_leaves(body)
     assert len(picked) >= 6
-    replacements = [True, 1.5, "1", None, float("nan"), float("inf"), 10**40, -1, "é😀", "\ud800", [], {}]
-    compared = rejected = 0
-    for path, _ in picked:
-        for new in replacements:
-            mutated = _replaced(body, path, new)
-            original = _outcome(lambda: parse_checkpoint_json(json.dumps(mutated)))
-            fast = _outcome(lambda: parse_checkpoint_json(None, _decoded=mutated, _json_decoded=True))
-            assert fast == original, (path, new)
-            compared += 1
-            rejected += original[0] == "error"
-    assert rejected > compared // 2  # the cases genuinely exercise rejection
+    outcomes = [_both_outcomes(_replaced(body, path, new)) for path, _ in picked for new in REPLACEMENTS]
+    assert all(fast == original for original, fast in outcomes)
+    # The cases genuinely exercise rejection.
+    assert sum(original[0] == "error" for original, _ in outcomes) > len(outcomes) // 2
 
 
 # ------------------------------------------------- value-keyed prefix hash reuse
@@ -280,19 +295,26 @@ def test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash(
     assert _full(variants[2]) != _full(original)  # reordering changes the hash
 
 
+def _members(item):
+    if isinstance(item, BaseModel):
+        return [getattr(item, name) for name in type(item).model_fields]
+    if isinstance(item, (tuple, list)):
+        return list(item)
+    return []
+
+
+def _is_int_mapping(value):
+    return isinstance(value, dict) and bool(value) and all(type(v) is int for v in value.values())
+
+
 def _first_mutable(value):
-    """The first in-place mutable container (dict/list) reachable inside a model."""
+    """The first in-place mutable ``dict[str, int]`` reachable inside a model."""
     stack = [value]
     while stack:
         item = stack.pop()
-        if isinstance(item, BaseModel):
-            for name in reversed(type(item).model_fields):
-                field = getattr(item, name)
-                if isinstance(field, dict) and field and all(type(v) is int for v in field.values()):
-                    return field
-                stack.append(field)
-        elif isinstance(item, (tuple, list)):
-            stack.extend(reversed(item))
+        if _is_int_mapping(item):
+            return item
+        stack.extend(reversed(_members(item)))
     return None
 
 

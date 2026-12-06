@@ -5,7 +5,9 @@ fingerprint, Saved format, confirmation, authority or transport behaviour change
 
 ## Result
 
-Authentic W16 fixture (1,040 players, #2006; source SHA-256
+Authentic W16 fixture (1,040 players, #2006; `input.sqlite` SHA-256
+`41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36`, the same
+file as the overnight matrix; the harness reports `source_sha256`
 `3f443dd390dab3a97891f04929cbca2e402efdf444f0e5a66cd4d7584593a304`),
 real HTTP + SQLite, restart mid-run, 900 s diagnostic transport, locked
 py3.11 dependencies, ABBA order, one arm at a time on a 4-core / 15 GB box.
@@ -55,19 +57,38 @@ after one cold GET, responses hash-identical in every run):
    `pydantic_core.to_json`; values it cannot write (e.g. lone surrogates) take
    the original `json.dumps`. Both texts parse to identical typed values; an
    undeclared body never uses the fast encoder.
-3. Prefix-hash memo (`calendar_global_slots._PART_PREFIX_STATES`) — the
-   incremental canonical fingerprint remembers its SHA-256 prefix chain keyed
-   by the digest of the exact strict-validator input text of each event.
-   The model is a pure function of those bytes, so a second decode of the same
-   checkpoint (Saved head, live row, Inspect after Save) skips re-encoding the
-   history; an appended event encodes only the new event. Only used inside a
-   `global_replay_projection_scope`; process-local; bounded
-   (`MAX_PART_PREFIX_STATES = 1024`); no persisted state; the result equals the
-   ordinary full canonical hash (tests compare each case, incl. truncation,
-   reorder, other Run/Branch identity, copied parts without provenance).
+3. Prefix-hash memo (`checkpoint_prefix_memo`, since `3a16d597b`; the first
+   version is described under *Review follow-up*). The incremental canonical
+   fingerprint remembers the SHA-256 state after each event prefix. Head key:
+   SHA-256 of the exact canonical head bytes (`{"branch_id":...,
+   "competition_root":...,"events":[`). Event key: chained SHA-256 of the event
+   type and the JSON text Pydantic's json-mode serializer writes for the
+   event's CURRENT value (`by_alias=False`, NaN/Infinity constants). Equal text
+   means the equal json-mode value, hence the equal canonical encoding. No
+   decoder hook, provenance or object reference; bounded LRU of 1024 small
+   hash states; never persisted; never decides acceptance.
 
 Isolated cost on the 204 MB W16 checkpoint: strict decode 9.2 → 7.0 s,
-repeated fingerprint 4.0 → 0.05 s, `exact_catalog` 2.0 → 0.5 s.
+`exact_catalog` 2.0 → 0.5 s, repeated fingerprint 4.0 → 1.0 s (value key;
+0.05 s with the withdrawn byte key), cold fingerprint 4.2 → 5.0 s (keys).
+The A/B numbers above were measured with the first (byte-keyed) version.
+
+## Review follow-up (2026-12-06)
+
+The independent review asked for proof of immutability, byte binding,
+identifier encoding, replacement/truncation/reordering, reference lifetime,
+memory bounds and `to_json` equivalence including invalid input.
+
+| Point | Finding on `a0678e064` | Resolution (`3a16d597b`) |
+|---|---|---|
+| Immutability | **Not structural.** 49 of 129 model types reachable from `GlobalCompetitionCheckpoint` are not frozen or hold `list`/`dict` (`MatchResult.sets`, `RallyEvent.side_incidents`, `CalendarEvent.template_snapshot`, ...). The byte-keyed memo could store a mutated object's state under pristine bytes (poisoning later operations) or give a mutated object the pristine hash. | Key computed from the current value; tests mutate a nested `dict` in place before and after a state is remembered. |
+| Byte binding | `note_checkpoint_part_text` held strong references in the replay scope and relied on identity. | Removed; no references to models remain (test checks referrers). |
+| Run/Branch/schema encoding | `'|'.join(...)`: `("a|b","c")` and `("a","b|c")` produced the same key although `branch_id` is in the hashed head. | Head key = digest of the exact canonical head bytes. Tests: pipe, empty, NUL/newline, quotes/backslash, non-BMP, 300-char identifiers. |
+| Change, replacement, truncation, reordering | covered | covered again, incl. swapped first/last event. |
+| Memory | bounded (1024) | bounded LRU (1024 states of ≈ 0.2 KiB); test with limit 2. |
+| `to_json` vs `json.dumps` | equivalent for `json.loads` outputs | now explicit `by_alias=False, inf_nan_mode='constants'`; tests: typed equality for float/int/Unicode/control/escape edge values, NaN/±Infinity; identical accept/reject (type and message) for 13 leaves × 12 invalid replacements of a real event; documented divergence (None/non-str keys, sets, bytes) only for values a JSON decoder never produces — never declared `_json_decoded`. |
+| Serializer equivalence (memo key) | — | byte-equal `to_json(model) == to_json(model.model_dump(mode="json"))` for the root and every event of a real checkpoint (0 mismatches on the 42 W16 events); loose `dict[str, object]` pairs (set/list, tuple/list, None/"None" keys, ±0.0, 1/1.0/True, NaN/None) never share a key with a different canonical value. |
+| CodeScene (Low Cohesion, Deep Nested Complexity in `calendar_global_slots.py`) | 2.55 → 2.11 | memo moved to its own module; one flat helper `_resume_from_memo` remains. CodeScene on `3a16d597b` no longer reports `calendar_global_slots.py`. |
 
 ## Correctness evidence
 

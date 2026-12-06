@@ -69,10 +69,18 @@ def _deterministic_ids(scope):
     deps.uuid4 = lambda: uuid.uuid5(uuid.NAMESPACE_URL, f"{scope}:{next(counter)}")
 
 
+_COUNTERS = None  # set by prototype phases: the store's Counters object
+
+
 def _timed(log, label, fn):
+    before = _COUNTERS.as_dict() if _COUNTERS is not None else None
     wall = time.perf_counter()
     value = fn()
-    log.append({"op": label, "wall_seconds": round(time.perf_counter() - wall, 4), **_status_kib()})
+    row = {"op": label, "wall_seconds": round(time.perf_counter() - wall, 4), **_status_kib()}
+    if before is not None:
+        after = _COUNTERS.as_dict()
+        row["io"] = {k: after[k] - before[k] for k in after if after[k] != before[k]}
+    log.append(row)
     return value
 
 
@@ -188,6 +196,46 @@ def advance(args):
     print(json.dumps({"dst": str(dst), "steps": log}))
 
 
+def grow(args):
+    """N-scaling fixture with the REAL engine: ``cycles`` x (next-slot + Save,
+    Restore of the origin HEAD). Each cycle adds 2 Saved Revisions; the
+    sporting history length H stays bounded; HEAD keeps an open slot."""
+    dst = Path(args.dst)
+    if dst.exists():
+        raise SystemExit("dst exists")
+    _copy(args.src, dst)
+    _deterministic_ids(f"experiment-gen2-grow-{dst.name}")
+    from urllib import request as urllib_request
+
+    original = urllib_request.urlopen
+    urllib_request.urlopen = lambda *a, timeout=None, **k: original(*a, timeout=max(timeout or 0, 3600), **k)
+    from tests.api.test_calendar_tour_flow import command, execute, inspect, tour_url
+    from tests.api.test_saved_revision_history_api import ApiServer, _request
+
+    with ApiServer(database_url=f"sqlite:///{dst}") as server:
+        view = inspect(server)
+        origin = view["saved_head_revision_id"]
+        for cycle in range(args.cycles):
+            started = time.perf_counter()
+            execute(server, command(view, "next-slot", name=f"g2-grow-{cycle}"))
+            draft = inspect(server)
+            code, receipt = _request("POST", tour_url(server) + "/save", {
+                "expected_draft_version": draft["draft_version"],
+                "expected_calendar_tour_fingerprint": draft["tour_fingerprint"]})
+            assert code == 201, receipt
+            view = inspect(server)
+            code, restored = _request("POST", server.base_url + f"/run-containers/run/branches/branch/saved-revisions/{origin}/restore", {
+                "expected_head_saved_revision_id": view["saved_head_revision_id"],
+                "expected_draft_version": view["draft_version"],
+                "expected_current_viewer_branch_id": "branch", "explicit_confirmation": True})
+            assert code == 201, restored
+            view = inspect(server)
+            print(json.dumps({"cycle": cycle, "seconds": round(time.perf_counter() - started, 2)}), flush=True)
+    with sqlite3.connect(dst) as conn:
+        print(json.dumps({"dst": str(dst), "revisions": conn.execute(
+            "SELECT count(*) FROM branch_saved_revisions").fetchone()[0]}))
+
+
 # ----------------------------------------------------------------- prototype
 
 def import_cmd(args):
@@ -198,7 +246,8 @@ def import_cmd(args):
         raise SystemExit("store exists")
     before = _sha_file(args.src)
     store = G2Store(args.store, create=True)
-    stats = import_run(args.src, store)
+    stats = import_run(args.src, store, check_production_hash=not args.fast)
+    stats["production_hash_function_checked"] = not args.fast
     store.close()
     stats.update(source_unchanged=_sha_file(args.src) == before, store_bytes=Path(args.store).stat().st_size,
                  VmHWM_kib=_status_kib().get("VmHWM"))
@@ -227,6 +276,8 @@ def phase(args):
         return json.loads(json.dumps(value))
 
     store = G2Store(args.store)
+    global _COUNTERS
+    _COUNTERS = store.counters
     rt = _timed(timings, "open:cold", lambda: G2Runtime.open(store, "run", "branch", semantic=not args.no_semantic))
     open_counters = store.counters.as_dict()
     check("recovery_draft", rt.recovery is None, rt.recovery)
@@ -291,6 +342,29 @@ def phase(args):
         raise SystemExit(f"phase {args.name}: equivalence check failed")
 
 
+def bench_open(args):
+    """Fresh process: one cold open of STORE, integrity only or + sporting fold."""
+    from beta_engine.experiment_gen2.ledger import G2Store
+    from beta_engine.experiment_gen2.runtime import G2Runtime
+
+    import beta_engine.application.calendar_tour_service  # noqa: F401 - import cost excluded
+    store = G2Store(args.store)
+    started = time.perf_counter()
+    rt = G2Runtime.open(store, "run", "branch", semantic=args.semantic)
+    opened = time.perf_counter() - started
+    started = time.perf_counter()
+    rt.inspection(with_save_projection=False)
+    inspect = time.perf_counter() - started
+    projection = time.perf_counter()
+    rt.save_projection_fingerprint()
+    projection = time.perf_counter() - projection
+    print(json.dumps({"store": args.store, "semantic": args.semantic, "open_seconds": round(opened, 4),
+                      "inspect_seconds": round(inspect, 4), "save_projection_seconds": round(projection, 4),
+                      "counters": store.counters.as_dict(), "VmHWM_kib": _status_kib()["VmHWM"],
+                      "VmRSS_kib": _status_kib()["VmRSS"], "store_bytes": Path(args.store).stat().st_size,
+                      "revisions": len(rt.lineage.headers), "events": rt.events_len}))
+
+
 def slice_cmd(args):
     root = Path(args.root)
     root.mkdir(parents=True, exist_ok=True)
@@ -318,9 +392,14 @@ def main():
     p.set_defaults(fn=reference)
     p = sub.add_parser("advance"); p.add_argument("src"); p.add_argument("dst"); p.add_argument("--slots", type=int, default=0)
     p.add_argument("--restore-seq", type=int, default=0); p.set_defaults(fn=advance)
-    p = sub.add_parser("import");p.add_argument("src"); p.add_argument("store"); p.set_defaults(fn=import_cmd)
+    p = sub.add_parser("grow"); p.add_argument("src"); p.add_argument("dst"); p.add_argument("--cycles", type=int, required=True)
+    p.set_defaults(fn=grow)
+    p = sub.add_parser("import"); p.add_argument("src"); p.add_argument("store"); p.add_argument("--fast", action="store_true")
+    p.set_defaults(fn=import_cmd)
     p = sub.add_parser("phase"); p.add_argument("store"); p.add_argument("root"); p.add_argument("name")
     p.add_argument("--no-semantic", action="store_true"); p.set_defaults(fn=phase)
+    p = sub.add_parser("bench-open"); p.add_argument("store"); p.add_argument("--semantic", action="store_true")
+    p.set_defaults(fn=bench_open)
     p = sub.add_parser("slice"); p.add_argument("src"); p.add_argument("root"); p.add_argument("--steps", type=int, default=2)
     p.add_argument("--no-semantic", action="store_true"); p.set_defaults(fn=slice_cmd)
     args = parser.parse_args()

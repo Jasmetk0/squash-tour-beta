@@ -117,16 +117,129 @@ Garance podle hranice:
 - **po restartu:** žádná důvěra; cold open ověří vše dosažitelné z ukazatele
   branche (O(D)) a znovu dekóduje runtime.
 
-## 5. Rozdíly proti současným kontraktům (každý = rozhodnutí vlastníka)
+## 5. Prototyp (vertikální průřez)
 
-- **K-1** Autentizační kořen revize prototypu je `sha256(hlavička)` se
+Kód: `src/beta_engine/experiment_gen2/` (`ledger.py`, `migrate.py`, `runtime.py`),
+skripty `scripts/experiment_gen2_slice.py`, `experiment_gen2_tamper.py`,
+`experiment_gen2_bench.sh`, `experiment_gen2_report.py`, testy
+`tests/experiment_gen2/`. Žádný produkční modul prototyp neimportuje.
+
+Skutečně provedené kroky (každá fáze je samostatný proces):
+
+1. **Načtení autentizovaného Runu:** produkční fixture se otevře jen pro čtení;
+   každá revize se materializuje produkčním v2 autentizátorem.
+2. **Alternativní reprezentace (migrace):** revize se rozloží na ledger událostí,
+   komponenty a hlavičky. Přijme se jen tehdy, když
+   - složený text payloadu se bajtově rovná produkčnímu;
+   - streamovaný původní `content_hash` se rovná uloženému;
+   - (u p32) se s ním shoduje i produkční `saved_revision_content_hash`.
+3. **Skutečná sportovní operace:** `next-slot` produkční doménovou cestou
+   `prepare_global_slot` → `accept_slot` → `apply_global_slot(persist=False)`,
+   tytéž guardy jako `_prepare_from_context` pro `next-slot`, tentýž preview
+   fingerprint a receipt.
+4. **Explicitní Save:** jedna transakce `BEGIN IMMEDIATE` s optimistickou
+   kontrolou ukazatele branche. Ověří skutečné bajty rodičovského článku
+   ledgeru, vloží Δ události, Tour komponentu a hlavičku, přesune ukazatel,
+   smaže žurnál draftu a před COMMIT znovu přečte a re-hashuje vše, co zapsala.
+5. **Autentizace přírůstku:** nový článek = hash(rodičovský článek, pozice,
+   sha256(tělo)). Fingerprint checkpointu se počítá SHA-256 mezistavem v O(Δ)
+   a musí se rovnat fingerprintu, který nezávisle spočítala doména.
+6. **Zápis do SQLite:** vlastní soubor prototypu.
+7. **Konec procesu.**
+8. **Nový proces a obnovení:** cold open ověří vše dosažitelné z ukazatele
+   branche (každý odlišný uzel jednou), dekóduje HEAD striktními produkčními
+   dekodéry a provede úplný sportovní fold HEAD (`verify_competition_payload`).
+   Neuložený draft se obnoví jen přehráním žurnálovaných příkazů a shodou
+   jejich výsledků.
+9. **Inspect:** produkční `_inspection_from_context` nad hodnotami runtime +
+   `save_projection_fingerprint` streamovaný z ledgeru.
+10. **Restore:** nová revize kind `branch_restore` s produkčním `change_summary`;
+    runtime vznikne novým ověřeným dekódem cíle (včetně sportovního foldu).
+11. **Další skutečná operace** z obnoveného stavu: ledger se v daném článku
+    větví, prefix se sdílí.
+
+**Nepodporované cesty** (prototyp je odmítne jako `G2Unsupported`, nic
+neemuluje):
+
+- všechny ostatní příkazy Tour (transition, season-transition, play,
+  create-edition, …);
+- forky branchí;
+- native fork runtime;
+- Full Simulation;
+- veřejné/Viewer projekce mimo Tour Inspect;
+- více Runů v jednom procesu.
+
+Fixture proto vznikají skutečným produkčním Restore na revizi uvnitř týdne,
+odkud je dostupný `next-slot`.
+
+## 6. Rozdíly proti současným kontraktům (každý = samostatné rozhodnutí vlastníka)
+
+- **K-1 Autentizační kořen.** Kořen revize prototypu je `sha256(hlavička)` se
   strukturovanými digesty, ne plochý Saved `content_hash`. Původní hash je
-  z prototypu přesně dopočitatelný (logický payload je bajtově identický) a
-  prototyp ho v auditu/migraci ověřuje; na hot path Save se nepočítá.
-- **K-2** Fyzický formát (oddělený soubor, ledger událostí, bloby) není
+  z prototypu přesně dopočitatelný (logický payload je bajtově identický).
+  Prototyp ho ověřuje při migraci a auditu; na hot path Save se nepočítá.
+- **K-2 Fyzický formát.** Oddělený soubor, ledger událostí a bloby nejsou
   produkční Saved v2. Produkční formát se nemění.
-- **K-3** Okamžik odhalení poškození staré historie: v teplém procesu se
-  necommitnutá cizí změna souboru mimo SQLite (např. ruční zápis bajtů do
-  souboru za běhu) neodhalí dřív než při cold open/auditu.
-- **K-4** Working Draft prototypu je žurnál přírůstků místo plného živého
-  řádku checkpointu.
+- **K-3 Okamžik odhalení poškození staré historie.**
+  - Cold open ověří všechny uzly dosažitelné z branche (tedy i staré).
+  - V teplém procesu se mezi kroky staré uzly znovu nehashují. Cizí commit
+    přes SQLite zachytí `PRAGMA data_version` (plné znovuověření); změnu bajtů
+    souboru mimo SQLite odhalí až další cold open nebo audit.
+  - Dnešní engine re-autentizuje lineage při každém cold čtení v každém
+    požadavku.
+- **K-4 Working/Recovery Draft.** Prototyp ukládá žurnál příkazů s digesty
+  výsledků; recovery je přehrává deterministicky. Dnešní engine persistuje
+  plné živé řádky.
+- **K-5 Rozsah sémantického ověření.**
+  - Cold open dělá úplný sportovní/Tour fold jen pro **HEAD** (a pro cíl Restore).
+  - Starší revize jsou ověřené integritně a jejich checkpoint je ověřeným
+    prefixem ledgeru HEAD. Jejich ostatní komponenty se sémanticky neověřují,
+    dokud se nestanou runtime stavem (Restore).
+  - Dnešní lineage validátor foldovuje všechny revize (s memo prefixů).
+- **K-6 `save_projection_fingerprint`.** Je to plochý hash celého pracovního
+  payloadu s měnícím se prefixem, takže je O(H) na každý Inspect i v prototypu
+  (měřeno zvlášť). Řádová změna by vyžadovala nahradit ho strukturovaným
+  kořenem, což je změna veřejné projekce.
+- **K-7 Integrita vs. padělání.** Hash-chain bez tajného klíče chrání proti
+  poškození a nekonzistentním zápisům, **ne** proti útočníkovi, který přepočítá
+  všechny hashe. To stejně platí pro dnešní `content_hash`. Proti takovému
+  padělku chrání sportovní fold (tamper případ „forged delta re-signed“). Bez
+  foldu (integrity-only open) by se padělek přijal. Klíčovaný MAC nebo podpis
+  by fold na cold open nahradil jen po rozhodnutí vlastníka o správě klíčů.
+
+## 7. Plán migrace a kompatibility (návrh, nic z toho není schváleno)
+
+1. **Dual-write (stín).** Produkce zůstává autoritou. Po každém produkčním Save
+   se revize importuje do Gen II-L a porovná se bajtová rekonstrukce i
+   `content_hash` (přesně to dělá `migrate.py`). Rozdíl = alarm, ne chyba
+   uživatele.
+2. **Stínové čtení.** Inspect/next-slot se počítají oběma cestami a porovnají
+   (jako `phase`). Měří se pokrytí podporovaných příkazů.
+3. **Rozšíření příkazů** (transition, play, …) a fork/native-fork. Ledger lze
+   rozšířit i na append-only seznamy `player_lifecycle.states` a
+   `player_health_state.states`, které rostou po týdnech.
+4. **Přepnutí autority** jen po rozhodnutí vlastníka o K-1 až K-7. Export do
+   Saved v2 zůstává dostupný (bajtově přesná rekonstrukce), takže existující
+   Runy a jejich hashe zůstávají ověřitelné.
+5. **Historické Runy se nepřepisují ani nepřepodepisují**; migrace je jen
+   čtení plus nový soubor.
+
+## 8. Rizika a podmínky produkční integrace
+
+- **Dvojí reprezentace.** Runtime a ledger musí zůstat svázané; prototyp to
+  vynucuje fingerprintem z bajtů, kanonickým round-tripem a foldem při open.
+- **Pokrytí příkazů.** Prototyp umí jen `next-slot`/`next-match`; každý další
+  příkaz musí mít vlastní přírůstkovou cestu nebo poctivý O(H) fallback.
+- **RAM.** Doména dál drží celou historii checkpointu v paměti (O(H)).
+  Ohraničení RAM na potřebná data vyžaduje refaktor domény, aby krok nečetl
+  celé `events`. Prototyp to neřeší.
+- **Determinismus recovery.** Recovery přehráním příkazů spoléhá na
+  determinismus simulace, stejně jako produkční ověřovací replay.
+- **Souběh.** Prototyp je jednoprocesový runtime na branch; více procesů hlídá
+  jen optimisticky (`data_version`, kontrola ukazatele).
+- **Podmínky integrace:**
+  - schválení K-1 až K-7 vlastníkem;
+  - celý gate (HTTP/SQLite/restart/rollback/fork) proti Gen II-L;
+  - pokrytí všech příkazů;
+  - stínový provoz bez rozdílu na reálných Runech;
+  - měření RAM po refaktoru domény.

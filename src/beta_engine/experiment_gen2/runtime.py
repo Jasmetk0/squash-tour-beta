@@ -59,6 +59,7 @@ class G2Runtime:
     def __init__(self, store: G2Store, run_id: str, branch_id: str):
         self.store, self.run_id, self.branch_id = store, run_id, branch_id
         self._scope = None
+        self._semantic = True
         self.pending = []  # (request_json, [event texts])
         self.draft_link = GENESIS
         self.draft_version = 0
@@ -70,6 +71,7 @@ class G2Runtime:
     @classmethod
     def open(cls, store, run_id, branch_id, *, semantic=True, recover=True):
         self = cls(store, run_id, branch_id)
+        self._semantic = semantic
         self._load_head(semantic=semantic)
         if recover:
             self.recovery = self._recover_draft()
@@ -329,11 +331,11 @@ class G2Runtime:
             try:
                 self.execute(item["request"], journal=False)
             except Exception as exc:  # noqa: BLE001 - recovery reports, never trusts
-                self._load_head(semantic=False)
+                self._load_head(semantic=self._semantic)
                 return {"status": "rejected", "reason": f"replay failed: {exc}", "entries": len(rows)}
             _, added, tour_text = self.pending[-1]
             if [sha(e) for e in added] != item["events"] or sha(tour_text) != item["tour"]:
-                self._load_head(semantic=False)
+                self._load_head(semantic=self._semantic)
                 return {"status": "rejected", "reason": f"replay of draft entry {seq} differs", "entries": len(rows)}
         self.draft_link = parent
         return {"status": "recovered", "entries": len(rows)}

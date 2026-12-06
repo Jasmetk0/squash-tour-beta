@@ -66,7 +66,8 @@ def import_run(source_path, store: G2Store, *, run_id="run", check_production_ha
             progressed = True
         if not progressed:
             raise G2IntegrityError("Saved Revision parent graph is cyclic")
-    stats = {"revisions": 0, "logical_chars": 0, "entries_new": 0, "blobs_new": 0}
+    stats = {"revisions": 0, "logical_chars": 0}
+    lengths = {}
     store.db.execute("BEGIN IMMEDIATE")
     try:
         heads = {}
@@ -115,6 +116,7 @@ def import_run(source_path, store: G2Store, *, run_id="run", check_production_ha
             roots[rid] = store.put_revision(header)
             stats["revisions"] += 1
             stats["logical_chars"] += len(text)
+            lengths[rid] = len(text)
             stats["rows_written"] = stats.get("rows_written", 0) + store.db.total_changes - before
             heads[branch_id] = max(heads.get(branch_id, (0, None)), (sequence, rid))
         for branch_id, (_, rid) in sorted(heads.items()):
@@ -127,6 +129,7 @@ def import_run(source_path, store: G2Store, *, run_id="run", check_production_ha
         conn.close()
     stats["seconds"] = round(time.perf_counter() - started, 3)
     stats["heads"] = {b: r for b, (_, r) in heads.items()}
+    stats["head_chars"] = {b: lengths[r] for b, (_, r) in heads.items()}
     stats["entries"] = store.db.execute("SELECT count(*), sum(length(body)) FROM g2_entries").fetchone()
     stats["blobs"] = store.db.execute("SELECT count(*), sum(length(body)) FROM g2_blobs").fetchone()
     return stats

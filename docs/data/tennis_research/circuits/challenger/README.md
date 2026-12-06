@@ -10,7 +10,8 @@ Rozsah 1990–2026 (37 sezon), kontext od 1978. Pouze historický tenis. Master 
 - [rules/categories-2009-2018.md](rules/categories-2009-2018.md): audit 10 sezon, finanční třídy a minima, bodové skupiny 2017/2018, kontrolní součty a mezery; rozpracováno. Vlastní zdrojové klíče CH-M01–15.
 - [rules/categories-2019-2026.md](rules/categories-2019-2026.md): audit 8 sezon, normativní finanční tabulky, reformy losů, pandemické dodatky, změny kalendářových verzí a kontrolní součty; rozpracováno. Zdrojové klíče CH-N01–21.
 - [rules/ranking-2019-2026.md](rules/ranking-2019-2026.md): dobové bodové tabulky 8 sezon, Q bonus, retroaktivita 2021, COVID ranking a otevřené výjimky. Zdrojové klíče CH-P01–17; rozpracováno.
-- Plánované samostatné moduly: rules/ranking-1990-2008.md, rules/ranking-2009-2018.md, rules/entries.md, rules/draws.md, rules/finance.md, special/finals.md; případné další podle potřeby.
+- [rules/ranking-2009-2018.md](rules/ranking-2009-2018.md): audit 10 sezon, finanční a H varianty, dobové bodové tabulky, rozpor 2009 a Finals; rozpracováno. Zdrojové klíče CH-B01–13.
+- Plánované samostatné moduly: rules/ranking-1990-2008.md, rules/entries.md, rules/draws.md, rules/finance.md, special/finals.md; případné další podle potřeby.
 - seasons/YYYY.json (jeden soubor na sezonu; formát níže) až po historii pravidel. Nyní 0/37 sezonních kalendářů založeno, 0 ověřených edic v kalendářových souborech. Žádné tvrzení o celkovém počtu turnajů 1990–2026.
 
 ## Evidenční pravidla
@@ -30,6 +31,6 @@ Přejímat nominální plán, oddělit skutečnost. Doloženo, odvozeno (s výpo
 
 Sezonní objekt: season, scope, coverage (not_started/partial/complete_relative_to_source), expected_counts (zdroj + definice + stav), actual_row_count, source_refs, unresolved, editions. Edice: source_id, source_id_namespace, series_id (null pokud nedoloženo), edition_discriminator (pokud nutný), historical_name, season, planned_start, planned_end, actual_start/actual_end (jen pokud doloženo), calendar_status (scheduled/held/cancelled/postponed/unknown), city, country_historical, surface, indoor_outdoor, category_as_published, financial_class_as_published, prize_money_amount, prize_money_currency, hospitality, nominal_singles_main_draw, evidence (pole tvrzení → zdroj, stav, poznámka). Výsledkový archiv nesmí sám vyplnit planned_start; alternativně ukládat archive_date s jasně označenou sémantikou. Všechna datumová pole místní civilní datum. Agregace neznámých hodnot transparentní.
 
-První audit kategorií pokrývá všech 37 sezon, nikoli kompletní historická pravidla. Moderní bodové tabulky mají dobový doklad pro všech 8 sezon; další krok: bodové tabulky 2009–2018, poté 1990–2008, následně vstupní/losovací pravidla, finance, Finals a pilotní kalendáře; průběžně doplnit zjištěné mezery kategorií 1990–2026.
+První audit kategorií pokrývá všech 37 sezon, nikoli kompletní historická pravidla. Rankingový audit pokrývá 18/37 sezon, z toho 14 má alespoň dílčí dobovou ATP tabulku. Další krok: bodové tabulky 1990–2008, následně vstupní/losovací pravidla, finance, Finals a pilotní kalendáře; průběžně doplnit zjištěné mezery kategorií 1990–2026.
 
 Stávající research.py/CI chrání původní ATP/GS registr; nové soubory zde nemají jeho validovaný formát. Zelené CI neprokazuje jejich historickou správnost ani úplnost. Neměnit centrální validátor bez samostatného rozhodnutí.

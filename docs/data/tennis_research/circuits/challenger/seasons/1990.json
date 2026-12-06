@@ -1,0 +1,2854 @@
+{
+  "season": 1990,
+  "scope": "Challenger Series, retrospektivní sekundární inventura odehraných edic; nikoli oficiální plán",
+  "coverage": "complete_relative_to_source",
+  "license": {
+    "spdx": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Wikipedia contributors, ATP Challenger Series 1990 (DE), 1990 ATP Challenger Series (EN); odkazy na revize v source_refs",
+    "changes": "Výběr faktických metadat, překlad/normalizace míst, převod částek a dat, vytvoření strukturovaných záznamů; bez textů, hráčů, zápasů a obrázků.",
+    "scope": "Tento datový soubor, nikoli licence ostatního repozitáře; žádná produkční/importní autorita."
+  },
+  "expected_counts": [
+    {
+      "source": "DE1990",
+      "count": 71,
+      "definition": "roční tabulka odehraných edic",
+      "status": "secondary"
+    },
+    {
+      "source": "EN1990",
+      "count": 71,
+      "definition": "hlášený počet turnajů; nikoli nezávislý primární audit",
+      "status": "secondary"
+    }
+  ],
+  "actual_row_count": 71,
+  "source_refs": {
+    "DE1990": {
+      "url": "https://de.wikipedia.org/w/index.php?title=ATP_Challenger_Series_1990&oldid=246104070",
+      "accessed": "2026-12-06",
+      "type": "secondary",
+      "license": "CC BY-SA 4.0",
+      "locator": "Turnierplan, Januar–Dezember, každý řádek turnaje"
+    },
+    "EN1990": {
+      "url": "https://en.wikipedia.org/w/index.php?title=1990_ATP_Challenger_Series&oldid=1315528576",
+      "accessed": "2026-12-06",
+      "type": "secondary",
+      "license": "CC BY-SA 4.0",
+      "locator": "Schedule; kontrolní součet a vybrané řádky"
+    }
+  },
+  "unresolved": [
+    "Původní dobový plán, zrušené/přesunuté edice, skutečná data začátku a konce nejsou ověřeny.",
+    "Všechny ATP ID a identity sérií neověřeny; record_key je lokální pořadové označení revize, nikoli identita turnaje.",
+    "Nominální kapacita není potvrzena originálním předpisem; reported_singles_draw_size je hodnota sekundární tabulky.",
+    "Nezávislá primární kontrola úplnosti a finančních kategorií/hospitality chybí.",
+    "Rozpory v místech a názvech u konkrétních edic zaznamenány; historická územní označení nejsou všechna ověřena."
+  ],
+  "checks": {
+    "row_count": 71,
+    "unique_local_keys": 71,
+    "unique_date_city": 71,
+    "by_month": {
+      "10": 9,
+      "11": 5,
+      "12": 2,
+      "01": 2,
+      "02": 6,
+      "03": 4,
+      "04": 11,
+      "05": 4,
+      "06": 1,
+      "07": 10,
+      "08": 8,
+      "09": 9
+    },
+    "by_surface": {
+      "carpet": 8,
+      "clay": 35,
+      "grass": 3,
+      "hard": 25
+    },
+    "by_country_or_territory": {
+      "Australia": 2,
+      "Austria": 1,
+      "Belgium": 1,
+      "Brazil": 12,
+      "Canada": 1,
+      "Colombia": 1,
+      "Egypt": 1,
+      "Finland": 2,
+      "France": 3,
+      "Germany": 1,
+      "Greece": 1,
+      "Guam": 1,
+      "Hong Kong": 1,
+      "Indonesia": 2,
+      "Israel": 1,
+      "Italy": 6,
+      "Japan": 1,
+      "Kenya": 2,
+      "Malaysia": 1,
+      "Martinique": 1,
+      "Mexico": 2,
+      "Morocco": 2,
+      "Netherlands": 1,
+      "Norway": 1,
+      "Portugal": 3,
+      "Singapore": 1,
+      "South Africa": 3,
+      "Spain": 2,
+      "Switzerland": 2,
+      "Thailand": 1,
+      "United Kingdom": 3,
+      "United States": 4,
+      "West Germany": 3,
+      "Yugoslavia": 1
+    },
+    "by_prize_money_usd": {
+      "25000": 10,
+      "50000": 40,
+      "75000": 7,
+      "100000": 14
+    },
+    "by_reported_singles_draw_size": {
+      "32": 70,
+      "64": 1
+    },
+    "unknown_source_id": 71,
+    "unknown_planned_start": 71,
+    "prize_money_sum_usd": 4175000
+  },
+  "editions": [
+    {
+      "record_key": "1990-dewiki-001",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Jakarta Challenger I",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-01-15",
+      "calendar_status": "held",
+      "city": "Jakarta",
+      "country_historical": "Indonesia",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 25000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-002",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Heilbronn Open",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-01-22",
+      "calendar_status": "held",
+      "city": "Heilbronn",
+      "country_historical": "West Germany",
+      "surface": "carpet",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-003",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Telford Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-02-05",
+      "calendar_status": "held",
+      "city": "Telford",
+      "country_historical": "United Kingdom",
+      "surface": "carpet",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-004",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Croydon Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-02-12",
+      "calendar_status": "held",
+      "city": "Croydon",
+      "country_historical": "United Kingdom",
+      "surface": "carpet",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-005",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "São Paulo Challenger I",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-02-12",
+      "calendar_status": "held",
+      "city": "São Paulo",
+      "country_historical": "Brazil",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-006",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Nairobi Challenger I",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-02-12",
+      "calendar_status": "held",
+      "city": "Nairobi",
+      "country_historical": "Kenya",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 25000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-007",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Nairobi Challenger II",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-02-19",
+      "calendar_status": "held",
+      "city": "Nairobi",
+      "country_historical": "Kenya",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 25000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-008",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Cairo Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-02-26",
+      "calendar_status": "held",
+      "city": "Cairo",
+      "country_historical": "Egypt",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-009",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Martinique Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-03-05",
+      "calendar_status": "held",
+      "city": "Martinique",
+      "country_historical": "Martinique",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-010",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Agadir Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-03-12",
+      "calendar_status": "held",
+      "city": "Agadir",
+      "country_historical": "Morocco",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 75000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-011",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Estoril Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-03-26",
+      "calendar_status": "held",
+      "city": "Estoril",
+      "country_historical": "Portugal",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-012",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Jerusalem Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-03-26",
+      "calendar_status": "held",
+      "city": "Jerusalem",
+      "country_historical": "Israel",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-013",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Zaragoza Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-04-02",
+      "calendar_status": "held",
+      "city": "Zaragoza",
+      "country_historical": "Spain",
+      "surface": "clay",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-014",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Brasília Challenger I",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-04-09",
+      "calendar_status": "held",
+      "city": "Brasília",
+      "country_historical": "Brazil",
+      "surface": "carpet",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-015",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Capetown Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-04-09",
+      "calendar_status": "held",
+      "city": "Cape Town",
+      "country_historical": "South Africa",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-016",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "San Luis Potosí Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-04-09",
+      "calendar_status": "held",
+      "city": "San Luis Potosí",
+      "country_historical": "Mexico",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-017",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Parioli Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-04-09",
+      "calendar_status": "held",
+      "city": "Parioli",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-018",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Mexico City Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-04-16",
+      "calendar_status": "held",
+      "city": "Mexico City",
+      "country_historical": "Mexico",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-019",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Oporto Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-04-16",
+      "calendar_status": "held",
+      "city": "Porto",
+      "country_historical": "Portugal",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-020",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Durban Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-04-16",
+      "calendar_status": "held",
+      "city": "Durban",
+      "country_historical": "South Africa",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-021",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Nagoya Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-04-23",
+      "calendar_status": "held",
+      "city": "Nagoya",
+      "country_historical": "Japan",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-022",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Pretoria Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-04-23",
+      "calendar_status": "held",
+      "city": "Pretoria",
+      "country_historical": "South Africa",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 25000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-023",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Tampa Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-04-30",
+      "calendar_status": "held",
+      "city": "Tampa",
+      "country_historical": "United States",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-024",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Kuala Lumpur Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-05-07",
+      "calendar_status": "held",
+      "city": "Kuala Lumpur",
+      "country_historical": "Malaysia",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-025",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Ljubljana Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-05-07",
+      "calendar_status": "held",
+      "city": "Ljubljana",
+      "country_historical": "Yugoslavia",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        },
+        "country_historical": {
+          "source": "EN1990",
+          "status": "secondary",
+          "note": "Německý přehled uvádí Slowenien, anglický Jugoslávii; v květnu 1990 součást Jugoslávie. Alternativní název Renault Slovenian Open."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-026",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Bangkok Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-05-14",
+      "calendar_status": "held",
+      "city": "Bangkok",
+      "country_historical": "Thailand",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 25000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-027",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Quelle Cup",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-05-28",
+      "calendar_status": "held",
+      "city": "Fürth",
+      "country_historical": "West Germany",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        },
+        "historical_name": {
+          "source": "EN1990",
+          "status": "conflicting",
+          "note": "Anglická verze Franken Challenge, německá Quelle Cup; dobový oficiální název N."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-028",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Turin Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-06-25",
+      "calendar_status": "held",
+      "city": "Turin",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-029",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Salou Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-07-02",
+      "calendar_status": "held",
+      "city": "Salou",
+      "country_historical": "Spain",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 75000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-030",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Müller Cup",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-07-09",
+      "calendar_status": "held",
+      "city": "Ulm",
+      "country_historical": "West Germany",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        },
+        "city": {
+          "source": "EN1990",
+          "status": "conflicting",
+          "note": "Anglický přehled uvádí Neu-Ulm; německý Ulm. Neuzavřeno."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-031",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Tampere Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-07-16",
+      "calendar_status": "held",
+      "city": "Tampere",
+      "country_historical": "Finland",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-032",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Bristol Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-07-16",
+      "calendar_status": "held",
+      "city": "Bristol",
+      "country_historical": "United Kingdom",
+      "surface": "grass",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-033",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Gramado Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-07-16",
+      "calendar_status": "held",
+      "city": "Gramado",
+      "country_historical": "Brazil",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-034",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Hanko Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-07-23",
+      "calendar_status": "held",
+      "city": "Hanko",
+      "country_historical": "Finland",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 75000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-035",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Aptos Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-07-23",
+      "calendar_status": "held",
+      "city": "Aptos",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-036",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Campos Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-07-23",
+      "calendar_status": "held",
+      "city": "Campos do Jordão",
+      "country_historical": "Brazil",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        },
+        "city": {
+          "source": "EN1990",
+          "status": "conflicting",
+          "note": "Anglický přehled uvádí Campos; německý Campos do Jordão. Neuzavřeno."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-037",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Lins Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-07-30",
+      "calendar_status": "held",
+      "city": "Lins",
+      "country_historical": "Brazil",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-038",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Winnetka Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-07-30",
+      "calendar_status": "held",
+      "city": "Winnetka",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        },
+        "historical_name": {
+          "source": "EN1990",
+          "status": "secondary",
+          "note": "Anglický alternativní název Nielsen Pro Tennis Championship."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-039",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Knokke Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-08-06",
+      "calendar_status": "held",
+      "city": "Knokke-Heist",
+      "country_historical": "Belgium",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-040",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "São Paulo Challenger II",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-08-06",
+      "calendar_status": "held",
+      "city": "São Paulo",
+      "country_historical": "Brazil",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-041",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Jakarta Challenger II",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-08-06",
+      "calendar_status": "held",
+      "city": "Jakarta",
+      "country_historical": "Indonesia",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 25000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-042",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Salzburg Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-08-13",
+      "calendar_status": "held",
+      "city": "Salzburg",
+      "country_historical": "Austria",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-043",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Brasília Challenger II",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-08-13",
+      "calendar_status": "held",
+      "city": "Brasília",
+      "country_historical": "Brazil",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 75000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 64,
+      "reported_doubles_draw_size": 32,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        },
+        "reported_singles_draw_size": {
+          "source": "EN1990",
+          "status": "secondary",
+          "note": "Obě jazykové verze shodně uvádějí 64S/32D; nominální předpis ani originální los zatím neověřen."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-044",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Pescara Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-08-13",
+      "calendar_status": "held",
+      "city": "Pescara",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-045",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Geneva Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-08-20",
+      "calendar_status": "held",
+      "city": "Geneva",
+      "country_historical": "Switzerland",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-046",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Verona Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-08-27",
+      "calendar_status": "held",
+      "city": "Verona",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-047",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Hossegor Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-09-03",
+      "calendar_status": "held",
+      "city": "Hossegor",
+      "country_historical": "France",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-048",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Venice Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-09-03",
+      "calendar_status": "held",
+      "city": "Venice",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-049",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Azores Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-09-10",
+      "calendar_status": "held",
+      "city": "Azores",
+      "country_historical": "Portugal",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-050",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Canberra Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-09-10",
+      "calendar_status": "held",
+      "city": "Canberra",
+      "country_historical": "Australia",
+      "surface": "grass",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 25000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-051",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Dijon Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-09-17",
+      "calendar_status": "held",
+      "city": "Dijon",
+      "country_historical": "France",
+      "surface": "carpet",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-052",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Messina Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-09-17",
+      "calendar_status": "held",
+      "city": "Messina",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-053",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Whistler Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-09-17",
+      "calendar_status": "held",
+      "city": "Whistler",
+      "country_historical": "Canada",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-054",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Bogotá Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-09-24",
+      "calendar_status": "held",
+      "city": "Bogotá",
+      "country_historical": "Colombia",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-055",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Thessaloniki Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-09-24",
+      "calendar_status": "held",
+      "city": "Thessaloniki",
+      "country_historical": "Greece",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-056",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Manaus Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-10-01",
+      "calendar_status": "held",
+      "city": "Manaus",
+      "country_historical": "Brazil",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-057",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Singapore Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-10-01",
+      "calendar_status": "held",
+      "city": "Singapore",
+      "country_historical": "Singapore",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-058",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Casablanca Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-10-08",
+      "calendar_status": "held",
+      "city": "Casablanca",
+      "country_historical": "Morocco",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-059",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Curitiba Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-10-08",
+      "calendar_status": "held",
+      "city": "Curitiba",
+      "country_historical": "Brazil",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-060",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Bahia Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-10-15",
+      "calendar_status": "held",
+      "city": "Bahia",
+      "country_historical": "Brazil",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 75000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-061",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Ponte Vedra Beach Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-10-15",
+      "calendar_status": "held",
+      "city": "Ponte Vedra Beach",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-062",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Brest Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-10-22",
+      "calendar_status": "held",
+      "city": "Brest",
+      "country_historical": "France",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 75000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-063",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Bergen Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-10-29",
+      "calendar_status": "held",
+      "city": "Bergen",
+      "country_historical": "Norway",
+      "surface": "carpet",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-064",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Rio de Janeiro Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-10-29",
+      "calendar_status": "held",
+      "city": "Rio de Janeiro",
+      "country_historical": "Brazil",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 75000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-065",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "The Hague Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-11-12",
+      "calendar_status": "held",
+      "city": "The Hague",
+      "country_historical": "Netherlands",
+      "surface": "carpet",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 100000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-066",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "São Paulo Challenger III",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-11-12",
+      "calendar_status": "held",
+      "city": "São Paulo",
+      "country_historical": "Brazil",
+      "surface": "clay",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-067",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Tasmania Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-11-12",
+      "calendar_status": "held",
+      "city": "Hobart",
+      "country_historical": "Australia",
+      "surface": "grass",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 25000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-068",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Bossonnens Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-11-26",
+      "calendar_status": "held",
+      "city": "Bossonnens",
+      "country_historical": "Switzerland",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-069",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Munich Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-11-26",
+      "calendar_status": "held",
+      "city": "Munich",
+      "country_historical": "Germany",
+      "surface": "carpet",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 50000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-070",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Guam Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-12-03",
+      "calendar_status": "held",
+      "city": "Guam",
+      "country_historical": "Guam",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 25000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    },
+    {
+      "record_key": "1990-dewiki-071",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Hong Kong Challenger",
+      "season": 1990,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "1990-12-17",
+      "calendar_status": "held",
+      "city": "Hong Kong",
+      "country_historical": "Hong Kong",
+      "surface": "hard",
+      "indoor_outdoor": "outdoor",
+      "category_as_published": null,
+      "financial_class_as_published": null,
+      "prize_money_amount": 25000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE1990",
+          "status": "secondary",
+          "note": "Retrospektivní turnajový řádek; datum uvedené jako začátek bez kvalifikace, není původní plán ani ověřený skutečný první zápas. Název a místo podle sekundárního přehledu, ne potvrzené pořadatelem."
+        },
+        "calendar_status": {
+          "source": "DE1990",
+          "status": "derived",
+          "note": "Přehled obsahuje vítěze; jména ani zápasy neukládáme."
+        }
+      }
+    }
+  ]
+}

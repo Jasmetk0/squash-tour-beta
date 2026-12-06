@@ -1,0 +1,4750 @@
+{
+  "season": 2020,
+  "scope": "Retrospektivní sekundární inventura 59 zahájených edic a 46 hlášených zrušených termínů; nikoli kompletní původní plán",
+  "coverage": "complete_relative_to_source",
+  "license": {
+    "spdx": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Wikipedia contributors, ATP Challenger Tour 2020 (DE), 2020 ATP Challenger Tour (EN); revision links in source_refs",
+    "changes": "Výběr a normalizace faktických metadat, rozlišení statusů, propojení hlášených změn termínů, odvození kategorií a agregace; bez hráčů, zápasů a obrázků.",
+    "scope": "Pouze tento datový soubor, ne licence ostatního repozitáře; bez produkční autority."
+  },
+  "expected_counts": [
+    {
+      "source": "DE2020",
+      "count": 59,
+      "definition": "řádky v roční tabulce včetně dvou přerušených edic",
+      "status": "secondary"
+    },
+    {
+      "source": "EN2020",
+      "count": 57,
+      "definition": "hlášený počet odehraných turnajů, bez dvou přerušených edic",
+      "status": "secondary"
+    },
+    {
+      "source": "ATP2020",
+      "count": 32,
+      "definition": "turnaje po restartu sezony",
+      "status": "documented"
+    },
+    {
+      "source": "EN2020",
+      "count": 46,
+      "definition": "ručně spočítané řádky v oddílu Cancelled tournaments; nejde o úplný oficiální plán",
+      "status": "derived"
+    }
+  ],
+  "actual_row_count": 105,
+  "source_refs": {
+    "DE2020": {
+      "url": "https://de.wikipedia.org/w/index.php?title=ATP_Challenger_Tour_2020&oldid=255356985",
+      "accessed": "2026-12-06",
+      "type": "secondary",
+      "license": "CC BY-SA 4.0",
+      "locator": "Turnierplan, Januar–November, včetně přerušených edic a finančních částek"
+    },
+    "EN2020": {
+      "url": "https://en.wikipedia.org/w/index.php?title=2020_ATP_Challenger_Tour&oldid=1369427315",
+      "accessed": "2026-12-06",
+      "type": "secondary",
+      "license": "CC BY-SA 4.0",
+      "locator": "Schedule, Cancelled tournaments, Notes 1–7, záhlaví, vybrané formáty"
+    },
+    "ATP2020": {
+      "url": "https://www.atptour.com/en/news/challenger-2020-in-review",
+      "accessed": "2026-12-06",
+      "type": "primary_reference",
+      "locator": "index retrospektivy, 32 turnajů po restartu"
+    },
+    "ATPSUSP": {
+      "url": "https://www.atptour.com/en/news/atp-tour-2020-six-week-suspension-decision",
+      "accessed": "2026-12-06",
+      "type": "primary_reference",
+      "locator": "index oznámení 12.3.2020"
+    },
+    "ATPRESTART": {
+      "url": "https://www.atptour.com/en/news/atp-issues-revised-calendar-for-tour-resumption-17-june-2020",
+      "accessed": "2026-12-06",
+      "type": "primary_reference",
+      "locator": "index oznámení návratu v týdnu 17.8."
+    }
+  },
+  "unresolved": [
+    "105 řádků není počet nezávisle ověřených unikátních licencí ani úplný původní plán. Zrušené termíny mohou souviset s jinými edicemi; Murcia má dva zrušené termíny, Dallas/Orlando/Columbus další termíny vedle odehraných. Vztahy neodvozovat z města.",
+    "Sedm hlášených změn termínu je u odehraných edic; nezakládat druhou edici jen kvůli přesunu.",
+    "Bergamo zahrnuto v 57 podle ročního přehledu, nikoli tvrzení, že všechny finálové zápasy 57 edic proběhly.",
+    "Kategorie převážně odvozeny z finančních hladin, formáty doplněny jen u devíti kontrolních řádků.",
+    "ATP ID, původní oficiální plán, skutečné termíny, individuální hospitality a výplaty N. Zrušeným řádkům nepřiřazovat prize money podle kategorie."
+  ],
+  "checks": {
+    "row_count": 105,
+    "unique_local_keys": 105,
+    "unique_date_city": 105,
+    "by_status": {
+      "cancelled": 46,
+      "held": 57,
+      "interrupted": 2
+    },
+    "held_before_restart": 25,
+    "held_after_restart": 32,
+    "held_by_month": {
+      "10": 8,
+      "11": 11,
+      "01": 11,
+      "02": 12,
+      "03": 2,
+      "08": 6,
+      "09": 7
+    },
+    "held_by_surface": {
+      "carpet": 2,
+      "clay": 24,
+      "hard": 31
+    },
+    "held_by_category": {
+      "Challenger 100": 10,
+      "Challenger 125": 10,
+      "Challenger 80": 35,
+      "Challenger 90": 2
+    },
+    "cancelled_by_category": {
+      "Challenger 100": 4,
+      "Challenger 110": 1,
+      "Challenger 125": 8,
+      "Challenger 50": 2,
+      "Challenger 80": 27,
+      "Challenger 90": 4
+    },
+    "started_reported_prize_money_by_currency": {
+      "USD": 2130600,
+      "EUR": 2243060
+    },
+    "held_country_or_territory": {
+      "Australia": 4,
+      "Brazil": 2,
+      "Canada": 2,
+      "Croatia": 1,
+      "Czech Republic": 4,
+      "Ecuador": 1,
+      "France": 5,
+      "Germany": 4,
+      "India": 1,
+      "Italy": 9,
+      "Mexico": 2,
+      "New Caledonia": 1,
+      "Peru": 1,
+      "Portugal": 2,
+      "Romania": 2,
+      "Slovakia": 1,
+      "Spain": 3,
+      "Thailand": 2,
+      "Turkey": 1,
+      "United States": 8,
+      "Uruguay": 1
+    },
+    "rescheduled_rows": 7,
+    "unknown_source_id": 105,
+    "unknown_planned_start": 105
+  },
+  "editions": [
+    {
+      "record_key": "2020-dewiki-001",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Apis Canberra International",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-01-06",
+      "calendar_status": "held",
+      "city": "Canberra",
+      "country_historical": "Australia",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 125",
+      "financial_class_as_published": "USD 162480",
+      "prize_money_amount": 162480,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-002",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Internationaux BNP Paribas Nouvelle-Calédonie",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-01-06",
+      "calendar_status": "held",
+      "city": "Nouméa",
+      "country_historical": "New Caledonia",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 90",
+      "financial_class_as_published": "USD 81240",
+      "prize_money_amount": 81240,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-003",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Oracle Pro Series Ann Arbor",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-01-06",
+      "calendar_status": "held",
+      "city": "Ann Arbor",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 54160",
+      "prize_money_amount": 54160,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-004",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Bangkok I Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-01-13",
+      "calendar_status": "held",
+      "city": "Bangkok",
+      "country_historical": "Thailand",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 54160",
+      "prize_money_amount": 54160,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-005",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Bendigo Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-01-13",
+      "calendar_status": "held",
+      "city": "Bendigo",
+      "country_historical": "Australia",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 54160",
+      "prize_money_amount": 54160,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-006",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Bangkok II Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-01-20",
+      "calendar_status": "held",
+      "city": "Bangkok",
+      "country_historical": "Thailand",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 54160",
+      "prize_money_amount": 54160,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-007",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Open Blot Rennes",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-01-20",
+      "calendar_status": "held",
+      "city": "Rennes",
+      "country_historical": "France",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 46600",
+      "prize_money_amount": 46600,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-008",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Oracle Challenger Series Newport Beach",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-01-27",
+      "calendar_status": "held",
+      "city": "Newport Beach",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 125",
+      "financial_class_as_published": "USD 162480",
+      "prize_money_amount": 162480,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-009",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Caterpillar Burnie International",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-01-27",
+      "calendar_status": "held",
+      "city": "Burnie",
+      "country_historical": "Australia",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 54160",
+      "prize_money_amount": 54160,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-010",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Punta Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-01-27",
+      "calendar_status": "held",
+      "city": "Punta del Este",
+      "country_historical": "Uruguay",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 54160",
+      "prize_money_amount": 54160,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-011",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Open Quimper Bretagne Occidentale",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-01-27",
+      "calendar_status": "held",
+      "city": "Quimper",
+      "country_historical": "France",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 46600",
+      "prize_money_amount": 46600,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-012",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "RBC Tennis Championships of Dallas",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-02-03",
+      "calendar_status": "held",
+      "city": "Dallas",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 100",
+      "financial_class_as_published": "USD 108320",
+      "prize_money_amount": 108320,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-013",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Launceston International",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-02-03",
+      "calendar_status": "held",
+      "city": "Launceston",
+      "country_historical": "Australia",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 54160",
+      "prize_money_amount": 54160,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-014",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Bengaluru Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-02-10",
+      "calendar_status": "held",
+      "city": "Bengaluru",
+      "country_historical": "India",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 125",
+      "financial_class_as_published": "USD 162480",
+      "prize_money_amount": 162480,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-015",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Challenger La Manche",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-02-10",
+      "calendar_status": "held",
+      "city": "Cherbourg-en-Cotentin",
+      "country_historical": "France",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 46600",
+      "prize_money_amount": 46600,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-016",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Cleveland Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-02-10",
+      "calendar_status": "held",
+      "city": "Cleveland",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 54160",
+      "prize_money_amount": 54160,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-017",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Internazionali di Tennis Trofeo Perrel–Faip",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-02-17",
+      "calendar_status": "held",
+      "city": "Bergamo",
+      "country_historical": "Italy",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 46600",
+      "prize_money_amount": 46600,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Finále dvouhry zrušeno; zdroj uvádí sdílený titul, čtyřhra dokončena. Nezaměnit s přerušením celého turnaje."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      },
+      "completion_note": "Singles final not played; doubles completed; included in 57 held count."
+    },
+    {
+      "record_key": "2020-dewiki-018",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Challenger Banque Nationale Drummondville",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-02-17",
+      "calendar_status": "held",
+      "city": "Drummondville",
+      "country_historical": "Canada",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 54160",
+      "prize_money_amount": 54160,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-019",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Koblenz Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-02-17",
+      "calendar_status": "held",
+      "city": "Koblenz",
+      "country_historical": "Germany",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 46600",
+      "prize_money_amount": 46600,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-020",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Morelos Open Crédito Real",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-02-17",
+      "calendar_status": "held",
+      "city": "Morelos",
+      "country_historical": "Mexico",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 54160",
+      "prize_money_amount": 54160,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-021",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Teréga Open Pau–Pyrénées",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-02-24",
+      "calendar_status": "held",
+      "city": "Pau",
+      "country_historical": "France",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 100",
+      "financial_class_as_published": "EUR 92040",
+      "prize_money_amount": 92040,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-022",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Calgary National Bank Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-02-24",
+      "calendar_status": "held",
+      "city": "Calgary",
+      "country_historical": "Canada",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 90",
+      "financial_class_as_published": "USD 81240",
+      "prize_money_amount": 81240,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-023",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Oracle Pro Series Columbus",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-02-24",
+      "calendar_status": "held",
+      "city": "Columbus",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 54160",
+      "prize_money_amount": 54160,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-024",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Oracle Challenger Series Indian Wells",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-03-02",
+      "calendar_status": "held",
+      "city": "Indian Wells",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 125",
+      "financial_class_as_published": "USD 162480",
+      "prize_money_amount": 162480,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-025",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Abierto GNP Seguros",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-03-02",
+      "calendar_status": "held",
+      "city": "Monterrey",
+      "country_historical": "Mexico",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 100",
+      "financial_class_as_published": "USD 108320",
+      "prize_money_amount": 108320,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-026",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Nur-Sultan Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-03-09",
+      "calendar_status": "interrupted",
+      "city": "Nur-Sultan",
+      "country_historical": "Kazakhstan",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": "Challenger 80",
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 54160",
+      "prize_money_amount": 54160,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 48,
+      "reported_qualifying_draw_size": 4,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Zahájen, poté přerušen."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "draws": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Hlášený formát konkrétní edice, nominální kapacita neověřena originálním losem."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-027",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Potchefstroom Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-03-09",
+      "calendar_status": "interrupted",
+      "city": "Potchefstroom",
+      "country_historical": "South Africa",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 50",
+      "category_derived_from_financial_tier": "Challenger 50",
+      "financial_class_as_published": "USD 35000",
+      "prize_money_amount": 35000,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_qualifying_draw_size": 24,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Zahájen, poté přerušen."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "draws": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Hlášený formát konkrétní edice, nominální kapacita neověřena originálním losem."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-028",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "I.ČLTK Prague Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-08-17",
+      "calendar_status": "held",
+      "city": "Prague",
+      "country_historical": "Czech Republic",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 125",
+      "category_derived_from_financial_tier": "Challenger 125",
+      "financial_class_as_published": "EUR 137560",
+      "prize_money_amount": 137560,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 48,
+      "reported_qualifying_draw_size": 4,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "draws": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Hlášený formát konkrétní edice, nominální kapacita neověřena originálním losem."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-029",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Internazionali di Tennis Città di Todi",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-08-17",
+      "calendar_status": "held",
+      "city": "Todi",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 100",
+      "category_derived_from_financial_tier": "Challenger 100",
+      "financial_class_as_published": "EUR 88520",
+      "prize_money_amount": 88520,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_qualifying_draw_size": 16,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "draws": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Hlášený formát konkrétní edice, nominální kapacita neověřena originálním losem."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-030",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "RPM Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-08-24",
+      "calendar_status": "held",
+      "city": "Prague",
+      "country_historical": "Czech Republic",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 125",
+      "category_derived_from_financial_tier": "Challenger 125",
+      "financial_class_as_published": "EUR 137560",
+      "prize_money_amount": 137560,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 48,
+      "reported_qualifying_draw_size": 4,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "draws": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Hlášený formát konkrétní edice, nominální kapacita neověřena originálním losem."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-031",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Internazionali di Tennis Città di Trieste",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-08-24",
+      "calendar_status": "held",
+      "city": "Trieste",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 100",
+      "category_derived_from_financial_tier": "Challenger 100",
+      "financial_class_as_published": "EUR 88520",
+      "prize_money_amount": 88520,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_qualifying_draw_size": 16,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "draws": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Hlášený formát konkrétní edice, nominální kapacita neověřena originálním losem."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-032",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Ostrava Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-08-31",
+      "calendar_status": "held",
+      "city": "Ostrava",
+      "country_historical": "Czech Republic",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 125",
+      "financial_class_as_published": "EUR 132280",
+      "prize_money_amount": 132280,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-033",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Acqua Dolomia Serena Wines Tennis Cup",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-08-31",
+      "calendar_status": "held",
+      "city": "Cordenons",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 100",
+      "financial_class_as_published": "EUR 88520",
+      "prize_money_amount": 88520,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-034",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Open Pays d’Aix CEPAC",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-09-07",
+      "calendar_status": "held",
+      "city": "Aix-en-Provence",
+      "country_historical": "France",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 125",
+      "financial_class_as_published": "EUR 132280",
+      "prize_money_amount": 132280,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-035",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Moneta Czech Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-09-07",
+      "calendar_status": "held",
+      "city": "Prostějov",
+      "country_historical": "Czech Republic",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 125",
+      "financial_class_as_published": "EUR 132280",
+      "prize_money_amount": 132280,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-036",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Concord Iași Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-09-14",
+      "calendar_status": "held",
+      "city": "Iași",
+      "country_historical": "Romania",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 100",
+      "financial_class_as_published": "EUR 88520",
+      "prize_money_amount": 88520,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-037",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Internazionali di Tennis Città di Forlì",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-09-21",
+      "calendar_status": "held",
+      "city": "Forlì",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 100",
+      "financial_class_as_published": "EUR 88520",
+      "prize_money_amount": 88520,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-038",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Sibiu Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-09-21",
+      "calendar_status": "held",
+      "city": "Sibiu",
+      "country_historical": "Romania",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 44820",
+      "prize_money_amount": 44820,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-039",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Challenger Biella",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-09-28",
+      "calendar_status": "held",
+      "city": "Biella",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 44820",
+      "prize_money_amount": 44820,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-040",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Split Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-09-28",
+      "calendar_status": "held",
+      "city": "Split",
+      "country_historical": "Croatia",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 44820",
+      "prize_money_amount": 44820,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-041",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Internazionali di Tennis Emilia Romagna",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-10-05",
+      "calendar_status": "held",
+      "city": "Parma",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 125",
+      "financial_class_as_published": "EUR 132280",
+      "prize_money_amount": 132280,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-042",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Sánchez-Casal Leotron Catalonia",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-10-05",
+      "calendar_status": "held",
+      "city": "Barcelona",
+      "country_historical": "Spain",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 44820",
+      "prize_money_amount": 44820,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-043",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Alicante Ferrero Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-10-12",
+      "calendar_status": "held",
+      "city": "Alicante",
+      "country_historical": "Spain",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 44820",
+      "prize_money_amount": 44820,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "schedule_change": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Poznámka ročního přehledu; původní oficiální plán ani historie licence N. Evidováno na stejném řádku, ne další odehraná edice."
+        }
+      },
+      "reported_original_planned_start": "2020-04-13",
+      "reported_original_planned_end": "2020-04-19",
+      "schedule_change": "rescheduled"
+    },
+    {
+      "record_key": "2020-dewiki-044",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Lisboa Belém Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-10-12",
+      "calendar_status": "held",
+      "city": "Lisbon",
+      "country_historical": "Portugal",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 44820",
+      "prize_money_amount": 44820,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "schedule_change": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Poznámka ročního přehledu; původní oficiální plán ani historie licence N. Evidováno na stejném řádku, ne další odehraná edice."
+        }
+      },
+      "reported_original_planned_start": "2020-05-04",
+      "reported_original_planned_end": "2020-05-10",
+      "schedule_change": "rescheduled"
+    },
+    {
+      "record_key": "2020-dewiki-045",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Istanbul Challenger TED Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-10-19",
+      "calendar_status": "held",
+      "city": "Istanbul",
+      "country_historical": "Turkey",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 100",
+      "financial_class_as_published": "USD 104160",
+      "prize_money_amount": 104160,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-046",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Wolffkran Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-10-19",
+      "calendar_status": "held",
+      "city": "Ismaning",
+      "country_historical": "Germany",
+      "surface": "carpet",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 44820",
+      "prize_money_amount": 44820,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-047",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Tennis Challenger Hamburg",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-10-26",
+      "calendar_status": "held",
+      "city": "Hamburg",
+      "country_historical": "Germany",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 44820",
+      "prize_money_amount": 44820,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-048",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "AnyTech365 Marbella Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-10-26",
+      "calendar_status": "held",
+      "city": "Marbella",
+      "country_historical": "Spain",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 44820",
+      "prize_money_amount": 44820,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "schedule_change": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Poznámka ročního přehledu; původní oficiální plán ani historie licence N. Evidováno na stejném řádku, ne další odehraná edice."
+        }
+      },
+      "reported_original_planned_start": "2020-03-30",
+      "reported_original_planned_end": "2020-04-05",
+      "schedule_change": "rescheduled"
+    },
+    {
+      "record_key": "2020-dewiki-049",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Challenger Eckental",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-11-02",
+      "calendar_status": "held",
+      "city": "Eckental",
+      "country_historical": "Germany",
+      "surface": "carpet",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 100",
+      "financial_class_as_published": "EUR 88520",
+      "prize_money_amount": 88520,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-050",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Internazionali di Tennis Città di Parma",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-11-02",
+      "calendar_status": "held",
+      "city": "Parma",
+      "country_historical": "Italy",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 44820",
+      "prize_money_amount": 44820,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-051",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Peugeot Slovak Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-11-09",
+      "calendar_status": "held",
+      "city": "Bratislava",
+      "country_historical": "Slovakia",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 44820",
+      "prize_money_amount": 44820,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-052",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Atlantic Tire Championships",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-11-09",
+      "calendar_status": "held",
+      "city": "Cary",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 52080",
+      "prize_money_amount": 52080,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-053",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Challenger Ciudad de Guayaquil",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-11-16",
+      "calendar_status": "held",
+      "city": "Guayaquil",
+      "country_historical": "Ecuador",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 52080",
+      "prize_money_amount": 52080,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "schedule_change": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Poznámka ročního přehledu; původní oficiální plán ani historie licence N. Evidováno na stejném řádku, ne další odehraná edice."
+        }
+      },
+      "reported_original_planned_start": "2020-11-09",
+      "reported_original_planned_end": "2020-11-15",
+      "schedule_change": "rescheduled"
+    },
+    {
+      "record_key": "2020-dewiki-054",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Orlando Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-11-16",
+      "calendar_status": "held",
+      "city": "Orlando",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 52080",
+      "prize_money_amount": 52080,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "schedule_change": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Poznámka ročního přehledu; původní oficiální plán ani historie licence N. Evidováno na stejném řádku, ne další odehraná edice."
+        }
+      },
+      "reported_original_planned_start": "2020-08-24",
+      "reported_original_planned_end": "2020-08-30",
+      "schedule_change": "rescheduled"
+    },
+    {
+      "record_key": "2020-dewiki-055",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Sparkasse Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-11-16",
+      "calendar_status": "held",
+      "city": "Ortisei",
+      "country_historical": "Italy",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 44820",
+      "prize_money_amount": 44820,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-056",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Lima Challenger Copa Claro",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-11-23",
+      "calendar_status": "held",
+      "city": "Lima",
+      "country_historical": "Peru",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 52080",
+      "prize_money_amount": 52080,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_qualifying_draw_size": 16,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "draws": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Hlášený formát konkrétní edice, nominální kapacita neověřena originálním losem."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-057",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "São Paulo Tennis Classic",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-11-23",
+      "calendar_status": "held",
+      "city": "São Paulo",
+      "country_historical": "Brazil",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": null,
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 52080",
+      "prize_money_amount": 52080,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "schedule_change": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Poznámka ročního přehledu; původní oficiální plán ani historie licence N. Evidováno na stejném řádku, ne další odehraná edice."
+        }
+      },
+      "reported_original_planned_start": "2020-04-06",
+      "reported_original_planned_end": "2020-04-12",
+      "schedule_change": "rescheduled_and_relocated",
+      "reported_original_city": "Florianópolis"
+    },
+    {
+      "record_key": "2020-dewiki-058",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Campeonato Internacional de Tênis",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-11-30",
+      "calendar_status": "held",
+      "city": "Campinas",
+      "country_historical": "Brazil",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "USD 52080",
+      "prize_money_amount": 52080,
+      "prize_money_currency": "USD",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_qualifying_draw_size": 16,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "draws": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Hlášený formát konkrétní edice, nominální kapacita neověřena originálním losem."
+        }
+      }
+    },
+    {
+      "record_key": "2020-dewiki-059",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Maia Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": "2020-11-30",
+      "calendar_status": "held",
+      "city": "Maia",
+      "country_historical": "Portugal",
+      "surface": "clay",
+      "indoor_outdoor": "indoor",
+      "category_as_published": "Challenger 80",
+      "category_derived_from_financial_tier": "Challenger 80",
+      "financial_class_as_published": "EUR 44820",
+      "prize_money_amount": 44820,
+      "prize_money_currency": "EUR",
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": 32,
+      "reported_qualifying_draw_size": 16,
+      "reported_doubles_draw_size": 16,
+      "evidence": {
+        "metadata": {
+          "source": "DE2020",
+          "status": "secondary",
+          "note": "Retrospektivní datum začátku MD, ne ověřený skutečný první zápas. Fond uvedený zdrojem, nikoli skutečně vyplacená částka."
+        },
+        "calendar_status": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Uveden výsledek nebo zvláštní ukončení soutěže."
+        },
+        "category": {
+          "source": "DE2020",
+          "status": "derived",
+          "note": "Odvozeno z hlášeného fondu a před/pandemické finanční skupiny; ne nezávislé ověření edice."
+        },
+        "schedule_change": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Poznámka ročního přehledu; původní oficiální plán ani historie licence N. Evidováno na stejném řádku, ne další odehraná edice."
+        },
+        "draws": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Hlášený formát konkrétní edice, nominální kapacita neověřena originálním losem."
+        }
+      },
+      "reported_original_planned_start": "2020-11-23",
+      "reported_original_planned_end": "2020-11-29",
+      "schedule_change": "rescheduled"
+    },
+    {
+      "record_key": "2020-enwiki-cancel-001",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Arizona Tennis Classic",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-03-16",
+      "calendar_status": "cancelled",
+      "city": "Phoenix",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 125",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-002",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Olímpia Tennis Classic",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-03-16",
+      "calendar_status": "cancelled",
+      "city": "Olímpia",
+      "country_historical": "Brazil",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 50",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-003",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Play In Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-03-23",
+      "calendar_status": "cancelled",
+      "city": "Lille",
+      "country_historical": "France",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 90",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-004",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Machala Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-03-23",
+      "calendar_status": "cancelled",
+      "city": "Machala",
+      "country_historical": "Ecuador",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-005",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Mexico City Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-03-30",
+      "calendar_status": "cancelled",
+      "city": "Mexico City",
+      "country_historical": "Mexico",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 125",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-006",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Jerusalem Volvo Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-03-30",
+      "calendar_status": "cancelled",
+      "city": "Jerusalem",
+      "country_historical": "Israel",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-007",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Open Harmonie mutuelle",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-03-30",
+      "calendar_status": "cancelled",
+      "city": "Saint-Brieuc",
+      "country_historical": "France",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-008",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Open Città della Disfida",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-04-06",
+      "calendar_status": "cancelled",
+      "city": "Barletta",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-009",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "San Luis Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-04-06",
+      "calendar_status": "cancelled",
+      "city": "San Luis Potosí",
+      "country_historical": "Mexico",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-010",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Murcia Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-04-06",
+      "calendar_status": "cancelled",
+      "city": "Murcia",
+      "country_historical": "Spain",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-011",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Sarasota Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-04-13",
+      "calendar_status": "cancelled",
+      "city": "Sarasota",
+      "country_historical": "United States",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 100",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-012",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Keio Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-04-13",
+      "calendar_status": "cancelled",
+      "city": "Yokohama",
+      "country_historical": "Japan",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-013",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Tunis Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-04-13",
+      "calendar_status": "cancelled",
+      "city": "Tunis",
+      "country_historical": "Tunisia",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-014",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Internazionali di Tennis d'Abruzzo",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-04-20",
+      "calendar_status": "cancelled",
+      "city": "Francavilla al Mare",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-015",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Matsuyama Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-04-20",
+      "calendar_status": "cancelled",
+      "city": "Matsuyama",
+      "country_historical": "Japan",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-016",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Manzanillo Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-04-20",
+      "calendar_status": "cancelled",
+      "city": "Manzanillo",
+      "country_historical": "Mexico",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-017",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Tallahassee Tennis Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-04-20",
+      "calendar_status": "cancelled",
+      "city": "Tallahassee",
+      "country_historical": "United States",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-018",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Puerto Vallarta Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-04-27",
+      "calendar_status": "cancelled",
+      "city": "Puerto Vallarta",
+      "country_historical": "Mexico",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 110",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-019",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Savannah Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-04-27",
+      "calendar_status": "cancelled",
+      "city": "Savannah",
+      "country_historical": "United States",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-020",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Garden Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-04-27",
+      "calendar_status": "cancelled",
+      "city": "Rome",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-021",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Shymkent Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-05-04",
+      "calendar_status": "cancelled",
+      "city": "Shymkent",
+      "country_historical": "Kazakhstan",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-022",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "BNP Paribas Primrose Bordeaux",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-05-11",
+      "calendar_status": "cancelled",
+      "city": "Bordeaux",
+      "country_historical": "France",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 125",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-023",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Heilbronner Neckarcup",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-05-11",
+      "calendar_status": "cancelled",
+      "city": "Heilbronn",
+      "country_historical": "Germany",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 100",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-024",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Braga Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-05-11",
+      "calendar_status": "cancelled",
+      "city": "Braga",
+      "country_historical": "Portugal",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-025",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Yokkaichi Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-05-18",
+      "calendar_status": "cancelled",
+      "city": "Yokkaichi",
+      "country_historical": "Japan",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-026",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Internazionali di Tennis Città di Vicenza",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-05-25",
+      "calendar_status": "cancelled",
+      "city": "Vicenza",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-027",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Surbiton Trophy",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-01",
+      "calendar_status": "cancelled",
+      "city": "Surbiton",
+      "country_historical": "United Kingdom",
+      "surface": "grass",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 125",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-028",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Poznań Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-01",
+      "calendar_status": "cancelled",
+      "city": "Poznań",
+      "country_historical": "Poland",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 90",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-029",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Little Rock Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-01",
+      "calendar_status": "cancelled",
+      "city": "Little Rock",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 90",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-030",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Almaty Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-01",
+      "calendar_status": "cancelled",
+      "city": "Almaty",
+      "country_historical": "Kazakhstan",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-031",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Nottingham Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-08",
+      "calendar_status": "cancelled",
+      "city": "Nottingham",
+      "country_historical": "United Kingdom",
+      "surface": "grass",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 125",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-032",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Open Sopra Steria de Lyon",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-08",
+      "calendar_status": "cancelled",
+      "city": "Lyon",
+      "country_historical": "France",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 100",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-033",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "RBC Tennis Championships of Dallas",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-08",
+      "calendar_status": "cancelled",
+      "city": "Dallas",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-034",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Aspria Tennis Cup",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-08",
+      "calendar_status": "cancelled",
+      "city": "Milan",
+      "country_historical": "Italy",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-035",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Shymkent Challenger II",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-08",
+      "calendar_status": "cancelled",
+      "city": "Shymkent",
+      "country_historical": "Kazakhstan",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-036",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Ilkley Trophy",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-15",
+      "calendar_status": "cancelled",
+      "city": "Ilkley",
+      "country_historical": "United Kingdom",
+      "surface": "grass",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 125",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-037",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Bratislava Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-15",
+      "calendar_status": "cancelled",
+      "city": "Bratislava",
+      "country_historical": "Slovakia",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 90",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-038",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Internationaux de Tennis de Blois",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-15",
+      "calendar_status": "cancelled",
+      "city": "Blois",
+      "country_historical": "France",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-039",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Guzzini Challenger",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-29",
+      "calendar_status": "cancelled",
+      "city": "Recanati",
+      "country_historical": "Italy",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-040",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Internationaux de Tennis de Troyes",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-06-29",
+      "calendar_status": "cancelled",
+      "city": "Troyes",
+      "country_historical": "France",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 50",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-041",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Orlando Open II",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-08-31",
+      "calendar_status": "cancelled",
+      "city": "Orlando",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 125",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-042",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Columbus Challenger II",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-09-21",
+      "calendar_status": "cancelled",
+      "city": "Columbus",
+      "country_historical": "United States",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-043",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Murcia Open",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-10-19",
+      "calendar_status": "cancelled",
+      "city": "Murcia",
+      "country_historical": "Spain",
+      "surface": "clay",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-044",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Open International de Tennis de Roanne",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-11-09",
+      "calendar_status": "cancelled",
+      "city": "Roanne",
+      "country_historical": "France",
+      "surface": "clay",
+      "indoor_outdoor": "indoor",
+      "category_as_published": "Challenger 100",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-045",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Open Città di Bari",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-11-23",
+      "calendar_status": "cancelled",
+      "city": "Bari",
+      "country_historical": "Italy",
+      "surface": "hard",
+      "indoor_outdoor": null,
+      "category_as_published": "Challenger 80",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    },
+    {
+      "record_key": "2020-enwiki-cancel-046",
+      "source_id": null,
+      "source_id_namespace": null,
+      "series_id": null,
+      "historical_name": "Open d'Orléans",
+      "season": 2020,
+      "planned_start": null,
+      "planned_end": null,
+      "actual_start": null,
+      "actual_end": null,
+      "reported_main_draw_start": null,
+      "reported_planned_week": "2020-11-30",
+      "calendar_status": "cancelled",
+      "city": "Orléans",
+      "country_historical": "France",
+      "surface": "hard",
+      "indoor_outdoor": "indoor",
+      "category_as_published": "Challenger 125",
+      "financial_class_as_published": null,
+      "prize_money_amount": null,
+      "prize_money_currency": null,
+      "hospitality": null,
+      "nominal_singles_main_draw": null,
+      "reported_singles_draw_size": null,
+      "reported_qualifying_draw_size": null,
+      "reported_doubles_draw_size": null,
+      "evidence": {
+        "metadata": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Samostatná tabulka zrušených turnajových termínů. Hlášený plánovaný týden, ne ověřený oficiální termín."
+        },
+        "calendar_status": {
+          "source": "EN2020",
+          "status": "secondary",
+          "note": "Zdroj explicitně uvádí zrušení. Identita série a vztahy k dalším termínům N."
+        }
+      }
+    }
+  ]
+}

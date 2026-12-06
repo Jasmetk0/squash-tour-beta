@@ -357,6 +357,14 @@ Nedoloženo:
 Nedoložené je také schválení K-1 až K-7. Prototyp je proto **experiment**, ne
 kandidát na sloučení.
 
+> **Aktualizace (fáze 5, Gen II-L2):** pokrytí příkazů celé sezóny včetně
+> Week/Season Transition, Restore, vícenásobné procesy, O(Δ) úložiště pro
+> rostoucí komponenty a omezení RAM (vyřazení detailu zápasů) jsou nově
+> doložené nebo částečně doložené v
+> `EXPERIMENT_GEN2_PHASE5_SCALABLE_BACKEND_20261206.md` (nové odchylky
+> K-8 až K-11 tamtéž). Fork a nativní Full Simulation zůstávají nedoložené.
+> Tento dokument a jeho čísla zůstávají beze změny jako původní baseline.
+
 ## 6. Rozdíly proti současným kontraktům (každý = samostatné rozhodnutí vlastníka)
 
 - **K-1 Autentizační kořen.** Kořen revize prototypu je `sha256(hlavička)` se

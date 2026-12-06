@@ -37,13 +37,20 @@
       "accessed": "2026-12-06",
       "type": "primary_reference",
       "locator": "6.2.2019 s.2, screenshot ověřen"
+    },
+    "MALLORCA2018": {
+      "url": "https://www.protennislive.com/posting/2018/7973/x.pdf",
+      "accessed": "2026-12-06",
+      "type": "primary_reference",
+      "locator": "PDF s.1, screenshot, jednotlivá fakta"
     }
   },
   "unresolved": [
-    "Původní úplný plán, zrušené termíny, ATP ID, identity sérií, nominální losy a skutečné termíny N.",
+    "Původní úplný plán, zrušené termíny, ostatní ATP ID, identity sérií, nominální losy a skutečné termíny N.",
     "Bez +H ani (i) ponecháno null, nikoli prokázaná absence. Finanční třídy nejsou moderní CH kategorie.",
     "Samostatný součet měn; ATP agregát USD13.092m nepoužít k vynucení směnného kurzu.",
-    "Ruční přepis webových výřezů; kontrola počtu a klíčů neprokazuje jednotlivá metadata."
+    "Ruční přepis webových výřezů; kontrola počtu a klíčů neprokazuje jednotlivá metadata.",
+    "Mallorca: DE clay opraveno podle dobového losu na hard GreenSet. Rozdíl 27.8. vs oficiální turnajový rozsah 28.8.–2.9. zachován, původní plán N."
   ],
   "checks": {
     "row_count": 159,
@@ -67,9 +74,9 @@
     },
     "held_by_surface": {
       "carpet": 4,
-      "clay": 65,
+      "clay": 64,
       "grass": 3,
-      "hard": 87
+      "hard": 88
     },
     "held_by_country_or_territory": {
       "Argentina": 1,
@@ -134,12 +141,13 @@
     },
     "explicit_hospitality": 113,
     "indoor_explicit": 31,
-    "unknown_source_id": 159,
+    "unknown_source_id": 158,
     "unknown_planned_start": 159,
     "prize_money_sum_by_currency": {
       "USD": 7375000,
       "EUR": 4859000
-    }
+    },
+    "held_by_country_or_territory_count": 40
   },
   "editions": [
     {
@@ -4356,8 +4364,8 @@
     },
     {
       "record_key": "2018-dewiki-109",
-      "source_id": null,
-      "source_id_namespace": null,
+      "source_id": "7973",
+      "source_id_namespace": "ATP",
       "series_id": null,
       "historical_name": "Rafa Nadal Open Banc Sabadell",
       "season": 2018,
@@ -4369,7 +4377,7 @@
       "calendar_status": "held",
       "city": "Mallorca",
       "country_historical": "Spain",
-      "surface": "clay",
+      "surface": "hard",
       "indoor_outdoor": null,
       "category_as_published": null,
       "financial_class_as_published": "EUR 43000+H",
@@ -4377,9 +4385,9 @@
       "prize_money_currency": "EUR",
       "hospitality": true,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
+      "reported_singles_draw_size": 32,
       "reported_qualifying_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2018",
@@ -4390,8 +4398,24 @@
           "source": "DE2018",
           "status": "derived",
           "note": "Zdroj uvádí výsledek dvouhry."
+        },
+        "surface": {
+          "source": "MALLORCA2018",
+          "status": "documented",
+          "note": "Originální los uvádí Hard, GreenSet GrandPrix; DE2018 uvádí Sand (clay), opraveno. Oficiální hlavička uvádí termín 28.8.–2.9., DE 27.8. zachováno jako hlášený termín v sekundárním přehledu, nikoli skutečný start."
+        },
+        "source_id": {
+          "source": "MALLORCA2018",
+          "status": "documented",
+          "note": "ATP ID z cesty dobového PDF."
+        },
+        "draws": {
+          "source": "MALLORCA2018",
+          "status": "documented",
+          "note": "32S/16D vizuálně ověřeno; čtyřhra finále W/O, dvouhra dokončena. EUR43000 v primárním losu označeno Total Financial Commitment; neztotožňovat automaticky s prize money. Sekundární fond zůstává 43000."
         }
-      }
+      },
+      "surface_detail": "GreenSet GrandPrix"
     },
     {
       "record_key": "2018-dewiki-110",

@@ -49,4 +49,10 @@ Další piloty 2009, 2019, 2020, 2023, 2026: nejprve ověřit dostupný roční 
 
 Doporučené pořadí dalších 31 sezon: 2021/2022/2024/2025 (moderní éra), 2010–2018 (před reformou), 1991–2008 (historické finanční třídy a větší mezery). Každý sezonní soubor samostatně, aktualizovat počty v README z reálně uložených dat; bez změn centrálního validátoru. Při růstu počtu sezon zavést lokální výzkumnou validaci agregací a reference zdrojů, nikoli runtime import. Samostatná pozdější vlna: původní plány, identity sérií, jednotlivá primární ověření, geografická normalizace, mezery v pravidlech a licenční rozhodnutí.
 
-Pilot: 6/37 sezonních souborů, 968 evidovaných řádků (891 held, 3 interrupted, 58 cancelled, 10 scheduled, 6 unknown), 0 sezon s úplným nezávisle ověřeným plánem. Další krok: sezony 2021 a 2022.
+## Rozšíření 2021 a 2022
+
+[2021.json](2021.json): 147 odehraných řádků DE revize 270107351, shoda s EN souhrnem a dobovým vyjádřením ATP z 11.1.2022. Kategorie CH50/80/90/100/110/125 = 10/105/11/10/0/11, úplná shoda s EN. Dva další zrušené termíny Santa Cruz de la Sierra a Concepción podle EN explicitního seznamu; celkem 149 řádků. Finanční částky v řádcích odpovídají pandemické tabulce DE, nikoli odlišnému rozsahu v úvodu článku. Prvních pět a poslední dva losy 32S/16Q/16D kontrolovány proti konkrétním řádkům EN. Revize EN zatím N, uvádí se přímá URL a datum přístupu. Úplný plán N.
+
+[2022.json](2022.json): 184 řádků DE revize 272165558, 183 held a 1 interrupted (Charleston, hurikán Ian, ukončen 28.9.2022). ATP retrospektiva uvádí 184 turnajů ve 38 zemích; přesná definice zahrnutí Charlestonu v retrospektivě N. 183 held pokrývá 38 zemí/územních označení. Kategorie held CH50/80/90/100/110/125 = 11/122/13/16/1/20; s přerušeným Charlestonem CH80=123. Bendigo a Traralgon potvrzeny jako CH80 s mimořádným fondem USD58 320 a MD48/Q8 zveřejněných pozic (Q Traralgon obrazově, ostatní tři losy textově); nominální schválené Q pole N. Plný EN článek nedostupný, proto zrušené termíny před startem dosud N a nejsou součástí 184 řádků. Úplnost se vztahuje pouze k DE roční tabulce.
+
+Stav: 8/37 sezonních souborů, 1301 evidovaných řádků (1221 held, 4 interrupted, 60 cancelled, 10 scheduled, 6 unknown), 0 sezon s úplným nezávisle ověřeným plánem. Další krok: 2024 a 2025.

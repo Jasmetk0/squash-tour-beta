@@ -86,13 +86,8 @@ def _timed(log, label, fn):
 
 # ----------------------------------------------------------------- reference
 
-def reference(args):
-    root = Path(args.root)
-    root.mkdir(parents=True, exist_ok=True)
-    database = root / "reference.sqlite"
-    before = _sha_file(args.src)
-    _copy(args.src, database)
-    _deterministic_ids("experiment-gen2-slice")
+def _api_client(database, scope):
+    _deterministic_ids(scope)
     from urllib import request as urllib_request
 
     original = urllib_request.urlopen
@@ -100,9 +95,89 @@ def reference(args):
     from tests.api.test_calendar_tour_flow import command, execute, inspect, tour_url
     from tests.api.test_saved_revision_history_api import ApiServer, _request
 
+    class Api:
+        def __init__(self, server):
+            self.server = server
+
+        def inspect(self):
+            return inspect(self.server)
+
+        def execute(self, view, name):
+            return execute(self.server, command(view, "next-slot", name=name))
+
+        def save(self, draft):
+            code, receipt = _request("POST", tour_url(self.server) + "/save", {
+                "expected_draft_version": draft["draft_version"],
+                "expected_calendar_tour_fingerprint": draft["tour_fingerprint"]})
+            assert code == 201, receipt
+            return receipt
+
+        def restore(self, target, view):
+            code, restored = _request("POST", self.server.base_url
+                                      + f"/run-containers/run/branches/branch/saved-revisions/{target}/restore", {
+                "expected_head_saved_revision_id": view["saved_head_revision_id"],
+                "expected_draft_version": view["draft_version"],
+                "expected_current_viewer_branch_id": "branch", "explicit_confirmation": True})
+            assert code == 201, restored
+            return restored
+    return ApiServer(database_url=f"sqlite:///{database}"), Api
+
+
+class _IsolatedApi:
+    """Every HTTP operation in its OWN fresh process (bounded RSS per operation)."""
+
+    def __init__(self, database, root):
+        self.database, self.root, self.calls, self.peaks = database, Path(root), 0, []
+
+    def _call(self, op, *payload):
+        self.calls += 1
+        arg = self.root / f"ref-op-{self.calls:03d}.json"
+        arg.write_text(json.dumps(payload))
+        out = subprocess.run([sys.executable, str(Path(__file__).resolve()), "ref-op", str(self.database), op,
+                              str(arg)], check=True, capture_output=True, text=True).stdout
+        value = json.loads(out.strip().splitlines()[-1])
+        self.peaks.append({"op": op, "VmHWM": value["VmHWM"], "child_wall_seconds": value["wall_seconds"]})
+        return value["value"]
+
+    def inspect(self):
+        return self._call("inspect")
+
+    def execute(self, view, name):
+        return tuple(self._call("execute", view, name))
+
+    def save(self, draft):
+        return self._call("save", draft)
+
+    def restore(self, target, view):
+        return self._call("restore", target, view)
+
+
+def ref_op(args):
+    payload = json.loads(Path(args.arg).read_text())
+    server, Api = _api_client(args.database, f"experiment-gen2-slice:{Path(args.arg).name}")
+    with server:
+        api = Api(server)
+        started = time.perf_counter()
+        value = getattr(api, args.op)(*payload)
+        wall = round(time.perf_counter() - started, 4)
+    print(json.dumps({"value": value, "wall_seconds": wall, "VmHWM": _status_kib()["VmHWM"]}))
+
+
+def reference(args):
+    root = Path(args.root)
+    root.mkdir(parents=True, exist_ok=True)
+    database = root / "reference.sqlite"
+    before = _sha_file(args.src)
+    _copy(args.src, database)
     timings, ops = [], []
-    with ApiServer(database_url=f"sqlite:///{database}") as server:
-        view = _timed(timings, "inspect:cold", lambda: inspect(server))
+    if args.isolated:
+        api, server = _IsolatedApi(database, root), None
+    else:
+        server, Api = _api_client(database, "experiment-gen2-slice")
+        server.__enter__()
+        api = Api(server)
+    try:
+        view = _timed(timings, "inspect:cold", api.inspect)
         ops.append({"op": "inspect", "view": view})
         origin_head = view["saved_head_revision_id"]
 
@@ -110,37 +185,34 @@ def reference(args):
             nonlocal view
             if view.get("next_slot") is None:
                 raise SystemExit("reference: no next slot available on this fixture")
-            result, request = _timed(timings, f"execute:{name}", lambda: execute(server, command(view, "next-slot", name=name)))
-            draft = _timed(timings, f"inspect:draft:{name}", lambda: inspect(server))
-            code, receipt = _timed(timings, f"save:{name}", lambda: _request("POST", tour_url(server) + "/save", {
-                "expected_draft_version": draft["draft_version"],
-                "expected_calendar_tour_fingerprint": draft["tour_fingerprint"]}))
-            assert code == 201, receipt
-            view = _timed(timings, f"inspect:saved:{name}", lambda: inspect(server))
+            result, request = _timed(timings, f"execute:{name}", lambda: api.execute(view, name))
+            draft = _timed(timings, f"inspect:draft:{name}", api.inspect)
+            receipt = _timed(timings, f"save:{name}", lambda: api.save(draft))
+            view = _timed(timings, f"inspect:saved:{name}", api.inspect)
             ops.append({"op": "step", "name": name, "request": request, "result": result, "draft_view": draft,
                         "receipt": receipt["saved_revision"], "saved_view": view})
 
         for i in range(1, args.steps + 1):
             step(f"g2-step-{i}")
-        restore_url = (server.base_url + f"/run-containers/run/branches/branch/saved-revisions/{origin_head}/restore")
-        code, restored = _timed(timings, "restore", lambda: _request("POST", restore_url, {
-            "expected_head_saved_revision_id": view["saved_head_revision_id"],
-            "expected_draft_version": view["draft_version"],
-            "expected_current_viewer_branch_id": "branch", "explicit_confirmation": True}))
-        assert code == 201, restored
-        view = _timed(timings, "inspect:restored", lambda: inspect(server))
+        restored = _timed(timings, "restore", lambda: api.restore(origin_head, view))
+        view = _timed(timings, "inspect:restored", api.inspect)
         ops.append({"op": "restore", "target": origin_head, "response": restored, "view": view})
         step("g2-after-restore")
+    finally:
+        if server is not None:
+            server.__exit__(None, None, None)
     conn = sqlite3.connect(database)
     revisions = {r[0]: {"content_hash": r[1], "sequence": r[2], "parent": r[3], "kind": r[4],
                         "change_summary": json.loads(r[5])}
                  for r in conn.execute("SELECT revision_id, content_hash, sequence, parent_revision_id, kind, "
                                        "change_summary_json FROM branch_saved_revisions WHERE run_id='run'")}
     conn.close()
+    peak = (max(p["VmHWM"] for p in api.peaks) if args.isolated else _status_kib().get("VmHWM"))
     report = {"source": str(args.src), "source_sha256_before": before, "source_sha256_after": _sha_file(args.src),
-              "ops": ops, "timings": timings, "revisions": revisions, "VmHWM_kib": _status_kib().get("VmHWM")}
+              "isolated_processes": bool(args.isolated), "ops": ops, "timings": timings, "revisions": revisions,
+              "VmHWM_kib": peak, "per_process_peaks": getattr(api, "peaks", None)}
     (root / "reference.json").write_text(json.dumps(report))
-    print(json.dumps({"timings": timings, "revisions": len(revisions)}, indent=1))
+    print(json.dumps({"timings": timings, "revisions": len(revisions), "VmHWM_kib": peak}, indent=1))
 
 
 def advance(args):
@@ -389,7 +461,9 @@ def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("reference"); p.add_argument("src"); p.add_argument("root"); p.add_argument("--steps", type=int, default=2)
-    p.set_defaults(fn=reference)
+    p.add_argument("--isolated", action="store_true"); p.set_defaults(fn=reference)
+    p = sub.add_parser("ref-op"); p.add_argument("database"); p.add_argument("op"); p.add_argument("arg")
+    p.set_defaults(fn=ref_op)
     p = sub.add_parser("advance"); p.add_argument("src"); p.add_argument("dst"); p.add_argument("--slots", type=int, default=0)
     p.add_argument("--restore-seq", type=int, default=0); p.set_defaults(fn=advance)
     p = sub.add_parser("grow"); p.add_argument("src"); p.add_argument("dst"); p.add_argument("--cycles", type=int, required=True)

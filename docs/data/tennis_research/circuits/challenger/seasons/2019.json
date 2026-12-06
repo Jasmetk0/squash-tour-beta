@@ -56,15 +56,27 @@
       "accessed": "2026-12-06",
       "type": "secondary_contemporary",
       "locator": "26.11.2019, počet odehraných turnajů (index)"
+    },
+    "IST2019": {
+      "url": "https://www.protennislive.com/posting/2019/7083/x.pdf",
+      "accessed": "2026-12-06",
+      "type": "primary_reference",
+      "locator": "PDF page 1, screenshot, jednorázová kontrola faktu; bez reprodukce losu"
+    },
+    "TE2019": {
+      "url": "https://www.tenniseurope.org/calendarevent/53718/Istanbul",
+      "accessed": "2026-12-06",
+      "type": "secondary",
+      "locator": "index, prize money EUR69280"
     }
   },
   "unresolved": [
     "Oficiální plán a zrušené edice N, absence záznamu neznamená zrušení.",
-    "Kategorie převážně odvozené z DE měny/částky, ne z individuálního předpisu; nesoulad součtů proti EN evidovat v sezonním README.",
-    "Istanbul USD69280 nesouhlasí s běžným USD tarifem CH90, měna neověřena.",
+    "Kategorie převážně odvozené z DE měny/částky, ne z individuálního předpisu; součet CH80=98, CH90=22 proti EN 99/21; přesná příčina N.",
+    "Istanbul: DE uvádí USD69280, opraveno podle originálního ATP losu na USD81240; Tennis Europe uvádí EUR69280, zachována alternativní prezentace.",
     "Tři edice začínají 31.12.2018; sezona 2019. Listopadový blok DE12.11./EN11.11. rozdíl v datové sémantice.",
-    "Hospitální povinnost doložena obecně, individuální plnění N; 157 ATP ID neověřeno.",
-    "Hlášená kapacita 48/4 vychází ze souhrnného tvrzení DE; jediný vizuálně ověřený MD je Ludwigshafen. Skutečné počty startujících v dalších edicích N."
+    "Hospitální povinnost doložena obecně, individuální plnění N; 156 ATP ID neověřeno.",
+    "Hlášená kapacita 48/4 vychází ze souhrnného tvrzení DE; vizuálně ověřeny MD Ludwigshafen a Istanbul. Skutečné počty startujících v dalších edicích N."
   ],
   "checks": {
     "row_count": 158,
@@ -147,11 +159,18 @@
       "USD": 86
     },
     "indoor_explicit": 34,
-    "unknown_source_id": 157,
+    "unknown_source_id": 156,
     "unknown_planned_start": 158,
     "prize_money_sum_by_currency": {
-      "USD": 7028840,
+      "USD": 7040800,
       "EUR": 4650440
+    },
+    "expected_category_count_delta_vs_EN": {
+      "Challenger 80": -1,
+      "Challenger 90": 1,
+      "Challenger 100": 0,
+      "Challenger 110": 0,
+      "Challenger 125": 0
     }
   },
   "editions": [
@@ -5942,8 +5961,8 @@
     },
     {
       "record_key": "2019-dewiki-116",
-      "source_id": null,
-      "source_id_namespace": null,
+      "source_id": "7083",
+      "source_id_namespace": "ATP",
       "series_id": null,
       "historical_name": "American Express – Istanbul Challenger",
       "season": 2019,
@@ -5960,13 +5979,13 @@
       "category_as_published": "Challenger 90",
       "category_derived_from_financial_tier": null,
       "financial_class_as_published": "USD 69280",
-      "prize_money_amount": 69280,
+      "prize_money_amount": 81240,
       "prize_money_currency": "USD",
       "hospitality": null,
-      "nominal_singles_main_draw": null,
+      "nominal_singles_main_draw": 48,
       "reported_singles_draw_size": 48,
       "reported_qualifying_draw_size": 4,
-      "reported_doubles_draw_size": null,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2019",
@@ -5984,14 +6003,19 @@
           "note": "EN explicitně CH90. DE uvádí USD69280, což je EUR tarif CH90, nikoli USD81240. Měnu/částku ponechat dle DE, konflikt neřešen."
         },
         "draws": {
-          "source": "DE2019",
-          "status": "secondary",
-          "note": "Souhrnné tvrzení článku o formátu 48/4 s jedinou výjimkou Ludwigshafen 56; ne nezávislé ověření konkrétního losu."
+          "source": "IST2019",
+          "status": "documented",
+          "note": "Obrazově ověřený list 64 pozic, 16 strukturálních bye, 48 míst, 16D; Q4 sekundárně EN."
         },
         "prize_money_amount": {
-          "source": "DE2019",
-          "status": "conflicting",
-          "note": "USD69280 neodpovídá normativnímu USD tarifu CH90; možná chyba měny, neopraveno."
+          "source": "IST2019",
+          "status": "documented",
+          "note": "Originální ATP los uvádí USD81240, CH90; zachován původní DE řádek USD69280 ve financial_class_as_published. Tennis Europe uvádí EUR69280; odlišná měnová prezentace."
+        },
+        "source_id": {
+          "source": "IST2019",
+          "status": "documented",
+          "note": "ID z cesty dobového draw PDF."
         }
       }
     },

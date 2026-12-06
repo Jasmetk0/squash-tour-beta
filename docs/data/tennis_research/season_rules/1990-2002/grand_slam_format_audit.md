@@ -1,0 +1,78 @@
+# Druhý průchod — R90-14: Grand Slam formáty, kvalifikace a nasazení
+Rešerše 2026-12-06. D = doloženo v rozsahu pramene, O = odvozeno, N = neověřeno, R = rozpor. Navazuje na [entry_acceptance_audit.md](entry_acceptance_audit.md), [2001/seeding_reform.md](../2001/seeding_reform.md), [2002/seeding.md](../2002/seeding.md) a [open_inventory.md](open_inventory.md). Pouze mužská dvouhra v reálném tenisu. Bez změny turnajových profilů, runtime nebo importní autority.
+
+## Výsledek
+D ITF studie s daty od 1995 potvrzuje rozdílné páté sety ve čtyřech GS, oficiální retrospektivy potvrzují historické hranice US Open a Australian Open. N úplné originální rulebooky všech 13 sezon; roky 1990–94 nejsou touto studií samostatně pokryty. D skutečný Q128/16 kvalifikantů ve všech čtyřech GS 2002 (AO/Wimbledon originální losy, RG/US Open sekundární reprodukce). D BO3 celá kvalifikace AO 2002 a BO5 poslední kolo Wimbledon 2002; rozhodující set v kvalifikaci také neměl univerzální GS formát. D dobový tisk potvrzuje použití rolling 52týdenního rankingu na Roland Garros 2002, tedy nikoli povrchového vzorce jen na základě oznámení 2001.
+
+## Prameny
+| ID | Odkaz a lokátor | Evidence / omezení |
+|---|---|---|
+| GS14-01 | [ITF Coaching & Sport Science Review, issue 49, December 2009, s.10](https://physics.usyd.edu.au/~cross/GrandSlams.pdf#page=10), Tiebreak sets and other 6-6 scores, Fig.5 | Vizuálně zkontrolovaná PDF strana 10 (index 9). D historické statistiky 1995–2009, rozhodující set s výhodou mimo US Open, kde TB v 6:6. Nejde o kompletní historický předpis ani přímou analýzu let 1990–94. |
+| GS14-02 | [USTA, The US Open introduced the tiebreak set 50 years ago today, 2.9.2020](https://www.usopen.org/en_US/news/articles/2020-09-02/the_us_open_introduced_the_tiebreak_set_50_years_ago_today.html) | Oficiální retrospektiva 1970 včetně dvou pátých setů; odlišit původní krátký TB od pozdějšího 7bodového. |
+| GS14-03 | [Australian Open, Final set tiebreaks at Australian Open 2019, 21.12.2018](https://ausopen.com/articles/news/final-set-tiebreaks-australian-open-2019) | D oznámení změny z advantage final set na 10bodový TB od AO 2019. |
+| GS14-04 | [Grand Slams jointly adopt 10-point final-set tiebreak, 2022](https://ausopen.com/articles/news/grand-slams-jointly-adopt-10-point-final-set-tiebreak) | D společné oznámení, pozdější než zkoumaná éra; neaplikovat zpětně. |
+| GS14-05 | [ITF, Wimbledon 2022 preview](https://www.itftennis.com/media/8254/2022-wimbledon-mens-tournament-preview-third-edition.pdf#page=1) | Bibliografická stopa indexu: první dvě edice s TB 2019/2021; PDF v tomto průchodu neanalyzováno, důkaz z GS14-01 a skutečných losů. |
+| GS14-06 | [Australian Open 2002 Men's Qual. Singles Championship](https://www.protennislive.com/posting/2002/580/qs.pdf), PDF s.1–2 | Originální výsledkový los, obě stránky vizuálně zkontrolovány: 128 očíslovaných míst, 16 Q, tři kola, BO3 i Q3, konkrétní advantage Q1. N nominální rezervované kvóty. |
+| GS14-07 | [Wimbledon 2002 Qualifying Gentlemen's Singles](https://assets.wimbledon.com/archive/draws/pdfs/draws/2002_QS_A4.pdf), PDF s.1 | Vizuálně zkontrolováno: 128 míst, 16 Q, tři kola, BO3/BO3/BO5, konkrétní advantage třetí a pátý set. |
+| GS14-08 | [2002 French Open Men's Singles Qualifying](https://en.wikipedia.org/wiki/2002_French_Open_%E2%80%93_Men%27s_singles_qualifying), sections First–Sixteenth qualifier, zejména Sixteenth qualifier | Sekundární reprodukce Q128 se 16 sekcemi, Q3 BO3 v konkrétních výsledcích a Q1 9:7. Originální Q PDF https://www.protennislive.com/posting/2002/520/qs.pdf nebyl dostupný. |
+| GS14-09 | [2002 US Open Men's Singles Qualifying](https://en.wikipedia.org/wiki/2002_US_Open_%E2%80%93_Men%27s_singles_qualifying), sections First–Sixteenth qualifier, Second qualifier | Sekundární reprodukce Q128/16, Q3 BO3 a třetí set Q1 končící TB 7:6. Originální Q PDF https://www.protennislive.com/posting/2002/560/qs.pdf nebyl dostupný. |
+| GS14-10 | [The Guardian, Seeds multiply in grand slams, 12.6.2001](https://www.theguardian.com/sport/2001/jun/12/tennis.comment); [Irish Times, Grand Slams increase number of seeds, 11.6.2001](https://www.irishtimes.com/news/grand-slams-increase-number-of-seeds-1.386674) | D dobové oznámení 32 seedů od Wimbledonu, zachování možnosti povrchového přeuspořádání; přesná pravidla rozmístění N. |
+| GS14-11 | [AP / SeattlePI, Grand Slam tennis doubles seeds to 32, 11.6.2001](https://www.seattlepi.com/sports/article/grand-slam-tennis-doubles-seeds-to-32-1056976.php) | D nezávislý dobový kontext reformy, reakce ATP, povrchové pořadí sporné. |
+| GS14-12 | [AP / Independent, Kuerten and Hingis are named top seeds for US Open, 20.8.2001](https://www.the-independent.com/sport/tennis/kuerten-and-hingis-are-named-top-seeds-for-us-open-9245293.html) | D skutečné US Open 32 a pořadí podle tour rankings. Tvrzení o povrchovém vzorci French Open je popis rozhodnutí z června, ne důkaz skutečného vzorce v 2002. |
+| GS14-13 | [IOL, Hewitt, Capriati on top, 21.5.2002](https://iol.co.za/sport/tennis/2002-05-21-hewitt-capriati-on-top/) | D dobový článek: mužské nasazení RG 2002 podle rolling 52-week rankingu, první čtyři Hewitt/Safin/Haas/Agassi. Neprokazuje, že RG neměl možnost povrchové úpravy. |
+| GS14-14 | [Reuters / Rediff, Hewitt handed tough French Open draw, 24.5.2002](https://im.rediff.com/sports/2002/may/24french.htm); [TennisTemple, RG 2002 draw](https://en.tennistemple.com/competitions/roland-garros/2002/draw) | D dobový los a sekundární kontrola skutečného pořadí prvních seedů. |
+| GS14-15 | [Wimbledon 2001 Gentlemen's Singles](https://assets.wimbledon.com/archive/draws/pdfs/draws/2001_MS_A4.pdf), PDF s.1 | Vizuálně zkontrolovaný skutečný MD128, rozmístění seedů a poznámka o náhradách #33/#34. Ne normativní algoritmus. |
+| GS14-16 | [Tennis Database API, US Open 2002](https://tennisdatabaseapi.com/tournaments/tn_1d50xrzv/2002), quarter-finals Schalken–Gonzalez | Sekundární skutečné skóre 6:7, 6:3, 6:3, 6:7, 7:6, D pozorovaný pátý set s TB; přesný počet bodů v TB není na výpisu. |
+
+V tomto průchodu ověřeno 5 PDF stran screenshotem (GS14-01,06,07,15). Úplné soubory a hashe nezískány. Rozpisy RG/US Open Q jsou sekundární a mohou mít přepisové chyby; nepovyšovat na normativní dokument.
+
+## Match scoring
+Pracovní historický model mužského MD 1990–2002, silně podpořen pro 1995–2002 (GS14-01) a další retrospektivou:
+| Turnaj | MD | Sety 1–4 | Set 5 |
+|---|---|---|---|
+| Australian Open | BO5 | TB při 6:6 | advantage, o dva gamy |
+| Roland Garros | BO5 | TB při 6:6 | advantage, o dva gamy |
+| Wimbledon | BO5 | TB při 6:6 | advantage, o dva gamy |
+| US Open | BO5 | TB při 6:6 | TB při 6:6 |
+
+N originální každoroční normativní potvrzení, detail bodování TB pro rané roky, výjimky jednotlivých zápasů. Obvyklý 7bodový TB s dvoubodovou výhodou nepřepisovat pravidlem 10 bodů z roku 2022. Skutečný Wimbledon 2001 final 9:7 v pátém setu (GS14-15) a US Open 2002 QF 7:6 v pátém (GS14-16) odlišují oba mechanismy. Nedokončený zápas není důkaz změny BO5 na BO3. Match format a pravidla posledního setu jsou samostatné atributy.
+
+## Kvalifikace 2002: skutečné losy
+| Turnaj | Pozice Q | Q postupující | Kola | Formát Q1/Q2/Q3 | Evidence |
+|---|---:|---:|---:|---|---|
+| AO | 128 | 16 | 3 | BO3/BO3/BO3 | D GS14-06 |
+| RG | 128 | 16 | 3 | BO3/BO3/BO3 | sekundární GS14-08 |
+| Wimbledon | 128 | 16 | 3 | BO3/BO3/BO5 | D GS14-07 |
+| US Open | 128 | 16 | 3 | BO3/BO3/BO3 | sekundární GS14-09 |
+
+O počet sekcí 16×8, při plném losu 64+32+16=112 párování, nezaměňovat s počtem skutečně dohraných zápasů. Neprokazuje stejné nominální kvóty všech let, Q WC, PR, LL nebo acceptance deadlines. Wimbledon 1993/97/98 rain výjimky viz [entry_acceptance_audit.md](entry_acceptance_audit.md).
+
+Diskriminační případy skóre (nikoli kompletní normy):
+- AO Q1, Nicolas Thomann–Karol Kroslak 6:2, 3:6, 8:6 (GS14-06, druhá strana); výhra 8:6 potvrzuje skutečný advantage třetí set. Q3 Jean-François Bachelot–George Bastl 6:4, 3:6, 6:2 potvrzuje dva vítězné sety i v posledním kole.
+- RG Q1 Olivier Mutis–Petr Kralert 6:2, 6:7, 9:7 podle sekundárního GS14-08 (16. sekce). O rozhodující třetí set může pokračovat za 6:6; primární potvrzení a kompletní Q norma N.
+- Wimbledon Q1 Ignacio Hirigoyen–Alejandro Hernandez 5:7, 7:6, 8:6; Q3 Nicolas Thomann–Justin Gimelstob 6:4, 4:6, 5:7, 6:3, 14:12 (GS14-07). D obě rozhodující sady s výhodou, současně odlišný počet potřebných setů.
+- US Open Q1 Martin Verkerk–Johan Settergren 5:7, 6:3, 7:6(2) (GS14-09, druhá sekce), D v rozsahu sekundární reprodukce třetí set s TB; Q3 Verkerk–Beck 2:6, 6:2, 6:3, tedy BO3. Přesná dobová norma US Q N.
+
+## Seeding: počet, pořadí a rozmístění
+D GS14-10/11 červnová 2001 dohoda od Wimbledon; před Wimbledon v 2001 ještě 16, poté 32. Vybraná skupina top32 přijatých, povrchové přeuspořádání může měnit pořadí, nikoli libovolně vybírat jiné osoby. Wimbledon čtyřletý vzorec 2001 vs dvouletý od 2002 viz sezonní evidence. D GS14-12 US Open 2001 použil tour ranking; GS14-13 RG 2002 rolling 52 týdnů. O toto je důkaz použití konkrétní metody v konkrétním ročníku, nikoli normativní zákaz povrchové úpravy nebo důkaz, že plánovaná úprava RG byla kdy použita. AO 2002 a všechny starší edice ještě potřebují příslušnou dobovou normu.
+
+Skutečné Wimbledon 2001 rozmístění v MD128 (GS14-15):
+| Seed | Pozice prvního kola |
+|---|---:|
+| 1 | 1 |
+| 2 | 128 |
+| 3 | 96 |
+| 4 | 33 |
+| 5 | 97 |
+| 6 | 32 |
+| 7 | 65 |
+| 8 | 64 |
+
+O skutečné rozmístění odpovídá oddělení #1/#2 do polovin, #3/#4 do zbývajících čtvrtin a #5–8 do zbývajících osmin. Nelze z jediné realizace odvodit úplný algoritmus losování, pořadí losování skupin, náhodnost nebo všechny legální pozice #9–32. Originální poznámka: seed #18 Norman a #30 Lapentti nahrazeni #33 Björkman a #34 Levy; 32 skutečných seedů, nikoli 34. Nezaměnit se změnou v 2002 po odstoupení #5; přesný cutoff výměny N. 
+
+## Otevřené kroky
+- Získat originální GS rulebooky a skutečné kvalifikační losy zejména 1990–94 a RG/US Open 2002; oddělit nominální a actual.
+- Ověřit přesný normativní algoritmus seed placement pro 16 i 32, replacement cutoff, PR a přihlášky; zpracovat změny jednotlivých GS samostatně.
+- Zjistit případné výjimky rozhodujícího setu v Q mimo Wimbledon a sezonní dešťové zkrácení. Bez kompletního historického předpisu nepřepisovat všechny profily obecnou hodnotou.
+- Ověřit pravidla samotného TB, WO, retirement, default, heat/rain a odklad finále, oddělit zápasový formát od výsledku.
+R90-14 částečně podloženo, normativně otevřeno. Tento audit doplňuje sezonní profily; žádný runtime.

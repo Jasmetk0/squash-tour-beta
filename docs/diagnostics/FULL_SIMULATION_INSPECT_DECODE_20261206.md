@@ -73,6 +73,52 @@ Isolated cost on the 204 MB W16 checkpoint: strict decode 9.2 → 7.0 s,
 0.05 s with the withdrawn byte key), cold fingerprint 4.2 → 5.0 s (keys).
 The A/B numbers above were measured with the first (byte-keyed) version.
 
+## Added value on top of the production combination (2026-12-06)
+
+Integration trees assembled exactly like
+`.github/workflows/experimental-overnight-engine-20261205.yml` (branch
+`experiment/overnight-engine-matrix-20261205`), including its fixed resolution
+of the #2016/#2021 conflict in `native_fork_source_projection.py` (exact
+blobs `edca3998…`/`1ec1e373…`, helper `remember_live_value_fingerprint` from
+#2021). Script: `build_integration.sh` (same steps, local).
+
+* I0 = `buuk` `ca842d200` + #2013 `055d5343` + #2016 `94bd4cd7` + #2021
+  `8c293526` + #2024 `292ac34b` → commit `6657dfac`, tree `ccb94fd3`.
+* I1 = I0 + #2025 `3a16d597` → commit `a8dd7a32`, tree `2c7f2f52`. #2025
+  merges without conflict; #2016/#2021 also edit
+  `calendar_sporting_checkpoint.py` (live-row rebind by raw digest, Save
+  fingerprint transfer), orthogonal to the part encoder and fingerprint memo.
+
+Same harness as the overnight matrix (`h/long.py` is byte-identical to
+`9e4d91f4f:scripts/profile_native_full_simulation_long.py`), same fixture
+SHA-256, 900 s diagnostic transport, one arm at a time, order I0 I1 I1 I0:
+
+| Arm | Tree | Whole pass | CPU | Peak RSS |
+|---|---|---|---|---|
+| IA1 | I0 | 2003.5 s | 2024.9 s | 9,734 MiB |
+| IB1 | I1 | 1762.3 s | 1780.2 s | 9,473 MiB |
+| IB2 | I1 | 1757.6 s | 1776.8 s | 9,482 MiB |
+| IA2 | I0 | 1965.6 s | 1990.2 s | 9,566 MiB |
+
+Mean I0 1984.6 s → I1 1760.0 s: **−224.6 s (−11.3 %)** added by #2025
+(pairs −12.0 % and −10.6 %). Against plain `buuk` (2424.0 s, measured on the
+same machine above) the combination with #2025 is −27.4 %. All 112 history
+tables and the sporting outcome are identical in all four arms and equal to
+the plain `buuk` run A1.
+
+Per section (seconds, mean of both arms):
+
+| Section | I0 | I1 | Δ |
+|---|---|---|---|
+| Inspect after Save (×4) + final | 23.7–25.0 | 18.5–19.8 | −16 … −26 % |
+| Save (×6) | 114.0–138.2 | 103.7–122.2 | −8 … −14 % |
+| Execute-side (slots, confirm, transition, target) | 71.0–161.2 | 56.6–141.8 | −12 … −24 % |
+| review (cold native Preview), restart-Inspect (cold) | 174.6 / 184.5 | 174.1 / 185.0 | ≈ 0 |
+
+Short filter first (Inspect on captured states, order I0 I1 I1 I0 I1 I0,
+complete response hashes identical): warm clean 23.2–23.6 → 18.6 s, warm dirty
+50.8–54.2 → 40.4–44.4 s (both −20 %); cold within noise.
+
 ## Review follow-up (2026-12-06)
 
 The independent review asked for proof of immutability, byte binding,

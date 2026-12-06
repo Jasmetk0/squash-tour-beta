@@ -39,3 +39,14 @@ N 150k a150k+H 2010: S4 nemá samostatnou explicitní řadu pro2010–16; nezam�
 - Paris S7 Q24,12 seedů,4 WC,6 postupujících; last DA170; Q finalist EUR1725/první875.
 - Monte Carlo S12 Q28,14 seedů,4 WC,1 Alt,7 postupů; last DA155, Q finalist EUR1800/první900.
 - Miami S9 Q48, 24 původních seedů (skutečný počet označených zatím neauditován),4 WC,1 Alt,12 postupů, last DA171, Q finalist $2100/první1075.
+
+## Druhý blok — další dobové Q tabulky
+|Edice|Kategorie|Q sloty|Q+|Q finále prohra|Q předchozí prohra|Q finanční odměna F/předchozí|
+|---|---:|---:|---:|---:|---:|---|
+|Queen's S16|250|32|5|3|0|EUR1025/500|
+|Brisbane S17|250|32|12|6|0|$615/295|
+|Halle S18|250|32|12|6|0|EUR1110/535|
+|Dubai S22|500|16|20|10|0|$1650/870|
+|Washington S24|500|24|10|4|0|$775/400|
+D: potvrzeny ATP250 Q32 dvě varianty podle M struktury (M Queen's zde není dostupný, kandidátní M56 z předchozího roku; nelze považovat za důkaz konkrétního M 2010). Pro Queen's proti roku2009 Q final loss 0->3; Halle a Brisbane shodné s Vienna2010 Q32 (12/6/0). D Halle M32 250/150/90/45/20/0, W EUR113600, F59900, SF32430, QF18500, R16 10800, první6450. D Dubai M32 500/300/180/90/45/0, W $383000, F180000, SF85000, QF40000, R16 20500, první11000. Symbol $ zachován. 
+R S25 dobový neoficiální Miami přehled (původní příspěvek10.2.2010, upraven4.4.) uvádí Q+16, Q final loss8, first0, zatímco originální ATP Q formulář S9 uvádí12/7/prázdná. Tedy již současný zdroj podporuje kandidátní S4, nejde jen o pozdější retrospektivní neshodu. Bez individuálního ATP ledgeru nebo normy nerozhodovat. S25 navíc uvádí 3.645M USD prize money a4.5M financial commitment; kandidátní údaje, ne primární norma. Wimbledon S20–21 Q/M body v losech nejsou.

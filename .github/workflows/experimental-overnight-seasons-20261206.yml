@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: overnight-production-seasons-20261206
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   experiment:

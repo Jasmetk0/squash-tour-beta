@@ -1,0 +1,6 @@
+# 2006 — změny oproti 2005
+- D [S1 §8.01–04]: přesná normativní evidence 2006 pro Entry, Race a PR; shoda s některými rekonstrukcemi 2003–05 není důkaz jejich tehdejší účinnosti. TMS velký los R64 = 20 Entry (řeší hodnotu pouze pro 2006); CH37.5k+H 55, Satellite bonusy explicitní.
+- D [S1 §1.07–09]: TOP50 k 21.11.2005, dva Gold, konkrétní smluvní sankce a úlevy. Rozdíl proti 2005 nelze tvrdit bez jeho předpisu.
+- D [S1 §3.01]: up to 2 GS vítězové v prioritním seznamu, RR pravidla a alternate režim; 2004 Gaudio a 2005 náhrady jsou dobové předchůdné realizace, nikoli důkaz úplné totožnosti.
+- D retrospektivně: Wimbledon změna LL 2006, viz ../2005/entries.md S29; samostatný GS 2006 předpis dosud N.
+- N: USOS eligibility, WC protikorupční doplnění a změny formátů podle dobových oznámení, §7.05 a §1.04 ověřit v dalších blocích. Neoznačovat změnu jen na základě pozdějšího znění.

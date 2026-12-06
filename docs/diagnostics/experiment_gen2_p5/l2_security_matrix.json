@@ -193,6 +193,22 @@
       "result": "rejected"
     }
   },
+  "restore_then_continue": {
+    "cold_audit": {
+      "result": "accepted",
+      "value": {
+        "head": "sec-after-restore",
+        "revisions": 25
+      }
+    },
+    "components_equal_target": true,
+    "restore_non_ancestor": {
+      "error": "ValueError: Restore target is not an authenticated ancestor of this Branch HEAD",
+      "result": "rejected"
+    },
+    "restored": "sec-restore",
+    "seconds": 9.37
+  },
   "rollback_and_retry": {
     "cold_audit": {
       "result": "accepted",

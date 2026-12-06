@@ -324,6 +324,23 @@ def case_forged_resigned_delta(path):
             "sporting_fold_open": outcome(lambda: _open(path, semantic=True, recover=False).head_id)}
 
 
+def case_restore_then_continue(path):
+    """Restore an authenticated ancestor, continue from it, Save, cold audit."""
+    rt = _open(path, semantic=True)
+    ancestors = [rid for rid, _, _ in rt.lineage.headers]
+    target = ancestors[3]
+    restored = rt.restore(target, "sec-restore", previous_viewer_branch_id="branch",
+                          restored_viewer_branch_id="branch")
+    same_as_target = rt.lineage.headers[0][2]["components"] == next(
+        h for rid, _, h in rt.lineage.headers if rid == target)["components"]
+    rt.execute(request(rt, "after-restore"))
+    rt.save("sec-after-restore")
+    foreign = outcome(lambda: rt.restore("not-an-ancestor", "sec-bad", previous_viewer_branch_id="branch",
+                                         restored_viewer_branch_id="branch"))
+    return {"restored": restored["revision_id"], "components_equal_target": same_as_target,
+            "restore_non_ancestor": foreign, "cold_audit": outcome(lambda: cold_audit(path))}
+
+
 def case_foreign_run(path):
     from beta_engine.experiment_gen2.l2 import L2Store
     from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
@@ -346,6 +363,7 @@ CASES = {
     "crash_save_before_commit": case_crash("save_before_commit"),
     "multiprocess_race": case_multiprocess_race,
     "forged_resigned_delta": case_forged_resigned_delta,
+    "restore_then_continue": case_restore_then_continue,
     "foreign_run": case_foreign_run,
 }
 

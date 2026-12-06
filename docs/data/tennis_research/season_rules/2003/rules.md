@@ -1,0 +1,38 @@
+# ATP 2003 — sezonní pravidla (mužská dvouhra)
+**Stav: ROZPRACOVÁNO — první celek: hierarchie, ranking a Masters Cup.** Datum rešerše 2026-12-06. Historický tenis, nikoli konfigurace squashového enginu. Zdrojové klíče viz [sources](sources.md); mezery viz [open](open.md); bodové kandidáty viz [points](points.md). D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. Retrospektivní shoda není náhradou dobového předpisu.
+
+## 1. Hierarchie
+D [S1,S2,S3,S4]: Grand Slam; Tennis Masters Series (9); International Series Gold; International Series; zvláštní závěrečný Tennis Masters Cup. Nižší soutěže (Challenger, Futures, Satellite) jsou relevantní pro Entry System, nikoli další turnaje hlavního ATP Earth balíčku. Gold a International Series mají finanční podtřídy, ne jednotnou hodnotu za titul. Masters Cup není běžný vyřazovací turnaj ani desátý Masters Series.
+
+## 2–5. Entry System
+D [S1,S2]: reforma od 2000, průběžný součet výsledků za 52 týdnů, čtyři GS + devět Masters Series + nejlepších pět ostatních pro plně kvalifikovaného hráče. Podrobnější rekonstrukce pro éru 2000–08 [S3,S4], nikoli ověřený doslovný předpis 2003:
+- O: M = výsledky povinných turnajů, pro něž byl hráč kvalifikován/akceptován, včetně povinných nul. Ostatní způsobilé výsledky seřadit podle bodů a přidat nejvýše 18−|M| nejlepších. Masters Cup mimo limit jako 19. výsledek. Podmínka původní acceptance list a následného vstupu do main draw (DA/Q/LL/WC/SE) je v [S3]; přesná definice a výjimky pro 2003 N.
+- O [S3,S4]: obvyklé započtení po skončení turnaje v pondělí; Futures s týdenním odkladem; výjimka dvoutýdenních turnajů. Masters Cup se vyřazuje v pondělí po posledním pravidelném ATP turnaji příštího roku, nikoli mechanicky po 52 týdnech. Přesná účinnost pro 2003 N.
+- O [S3]: při shodě celkových bodů nejprve součet main draw GS/TMS/Masters Cup, poté menší počet odehraných turnajů (včetně penalizačních nul), potom nejlepší jednotlivý výsledek a další v pořadí. Dobový tie-break text N.
+- O [S3]: první prohraný hraný zápas po BYE získá body první fáze, nikoli automaticky druhého kola. Odstoupení před prvním zápasem nepřidává sportovní body; povinná nula je odlišná od běžného nulového výsledku.
+- Bonus za poraženého soupeře: dobová přesná klauzule N; zdroje popisují kategorický systém od roku 2000, nikoli univerzální opponent bonus. Nezaměnit kvalifikační příplatek ani Satellite circuit bonus za quality bonus.
+
+## 6. ATP Champions Race a Tennis Masters Cup
+D [S1,S2,S5,S6]: Race je kalendářní, startuje nulou, na rozdíl od Entry System pro vstup a nasazení. Dobové zprávy 10.9.2003 uvádějí rozhodný Race 3.11.2003 pro Houston, nominální osmičlennou soutěž; všech osm kvalifikovaných v roce 2003 zahrnovalo všechny čtyři vítěze GS [S6,S7]. Přesný speciální slot šampiona GS mimo top 8, limit rankingu, alternate order, ties a Race způsobilost nižších kategorií N. Race 18 + Masters Cup je silně podporováno historickým popisem [S1,S2,S8]; neztotožnit jednotlivé bodové účty.
+D [S9, str. 1]: dvě skupiny po čtyřech, tři zápasy skupiny, dva postupující z každé, křížové SF, finále. Skupina BO3 a finále BO5 doložené výsledky a třísetovým finále (vítěz vyhrál všechny tři sety); normativní text a tie-break formát N. O z výplat Race: 20/výhra ve skupině, +40/SF, +50/F; maximum 150. Např. finalista se dvěma skupinovými výhrami 80, neporažený vítěz 150. Potvrzuje i dobovou tabulku 2002 [S8]. Entry obdoba 100/200/250, maximum 750, doložena retrospektivně [S3,S4], dobový důkaz Entry 2003 ještě N.
+D [S9]: participant fee 90 000 USD a u hráčů s 1/2 výhrami a bez SF výhry celkem 210 000/330 000 USD. O: 120 000 USD za skupinovou výhru. R: u vítěze zdroj tiskne 90 000 + 730 000, ale celkem 1 520 000 USD; nesčítá se. U finalisty 90 000 + 610 000 = 700 000. Dále jsou nadpisy barev skupin ve středním souhrnu prohozené vůči maticím. Neopravovat originál bez nezávislého dokladu.
+
+## 7–19. Pokrytí dalších oblastí
+| Oblast | Stav 2003 |
+|---|---|
+| 7 entry/uzávěrky | N, přesné lhůty a time zone |
+| 8 vstupní mechanismy | O [S3] DA/Q/LL/WC/SE existovaly v éře; podmínky, PR a kvóty N |
+| 9 nasazení/los/BYE | O ranking/BYE viz výše; procedury N |
+| 10 nominální losy | D Masters Cup 8 [S9]; ostatní kategorie N jako norma, nikoli jako jednotlivé edice |
+| 11 formáty | D/O Masters Cup viz výše; GS a TMS finále po edicích, normy N |
+| 12 plánování | D cutoff Masters Cup [S6]; obecný předpis N |
+| 13 účast a sankce | O povinný rankingový výsledek není totožný s povinností nastoupit; výjimky, peněžité sankce N |
+| 14 finance | částečně doložené Masters Cup; finanční třídy kandidátní [points](points.md); ostatní výplatní normy N |
+| 15 licence | N |
+| 16 Grand Slam | D vliv na ranking; pravidla GS zvlášť N |
+| 17 věk/způsobilost | N |
+| 18 změny | [changes](changes.md) |
+| 19 výjimky | Masters Cup odlišná expirace a formát; další N |
+
+## 20. Analytické důsledky
+Budoucí simulace musí rozlišovat kalendářní Race a klouzavý Entry, povinný slot od sportovního výsledku, penalty od nezpůsobilosti, datum rankingu od data uzávěrky, finanční třídu od vypláceného prize money a RR vítězství od postupu do kola. Historické body musí být verzovány včetně expirace Masters Cup a neznámých hranic. Žádné rozhodnutí o převodu na squash, žádný import ani runtime změna. Master v90 §4.12 vylučuje nižší okruhy ze skladby plného ATP Earth; jejich rankingový vliv je analytická závislost, nikoli rozšíření schváleného produktu.

@@ -1,5 +1,5 @@
 # 2004 — otevřené položky
-**ROZPRACOVÁNO.** Dva celky: rankingové závislosti a Masters Cup, vstupy/losy. Zbývají zejména finanční a licenční/sankční předpisy.
+**PROZKOUMÁNO — první průchod všemi 20 oblastmi; normativní rekonstrukce není úplná.** Dva celky: rankingové závislosti a Masters Cup, vstupy/losy. Třetí celek doplňuje finanční a licenční/sankční evidenci; úplná znění nadále chybějí.
 
 | ID | Oblasti | Konkrétní další krok |
 |---|---|---|
@@ -16,3 +16,12 @@
 - 04-04: devět vizuálně kontrolovaných losů; doložené konkrétní DA/Q/LL/WC/Alt a PR, SE pouze vodítko Marseille. Získat původní pravidla pro termíny, pořadí LL a rezervované kvóty, doplnit Rotterdam Q a olympijské Regulations. Vyřešit Paris administrativní Alt/LL rozpor a přesné 2004 grass formula váhy.
 - 04-05: Wimbledon M a Q formáty, Paris BO5 vs Toronto BO3. Doložit nominální normy a ostatní GS, nikoli jen skutečné výsledky.
 - 04-07: zachyceny 4 částky z ATP losů bez definice TFC/prize money. Další krok původní finanční třídy a prize money po kolech.
+
+## Posun po třetím celku
+- 04-01/03: úplný ranking a Masters Cup competition rules dosud N.
+- 04-02: primární olympijská bodová tabulka a Sydney hranice N.
+- 04-04/05: přesné vstupní lhůty, pravidla náhrad a GS/ATP normy N.
+- 04-06: doložený 2004 antidopingový předpis v CAS; stáří hráčů, commitment a pokuty N.
+- 04-07: Wimbledon výplaty a USOS bonus doloženy; TFC a distribuce ATP N; doplnit původní 2004 USOS normu, rozpis akcí, tie-break a skutečné bonusy; vyřešit $400k/$380k označení. Houston/Shanghai licence: získat schválení a účinnost.
+- 04-08: posun Monte Carlo ověřen v ATP archivu; zbytek kalendářních a normativních rozdílů N. USOS 2005 bonusy ověřit v následující sezoně.
+Všech osm skupin zůstává částečně otevřených pro společný audit po 2014.

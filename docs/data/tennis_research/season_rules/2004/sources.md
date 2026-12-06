@@ -43,3 +43,23 @@ Nedostupné: ATP 2004 Houston mds.pdf (https://www.protennislive.com/posting/200
 |04-S33|[AELTC Media Information 2015](https://www.wimbledon.com/pdf/Media_Information_2015.pdf#page=16), PDF str. 16, FAQs|oficiální vzorec 2015, screenshot ověřen, kandidátní vodítko pro 2004, ne dobový předpis 2004|
 
 Nedostupné: Rotterdam Q (407/qs.pdf), Marseille M (496/mds.pdf), pokusy 404/mds.pdf a qs.pdf. Moderní GS rulebook 2024 a ATP 2006/07/2013 nalezeny vyhledáváním, nepoužity pro přesné hodnoty 2004. PDF bajty/hash nezískány.
+
+## Třetí celek — finance, US Open Series, účast a způsobilost
+| ID | Zdroj a lokátor | Využitelnost |
+|---|---|---|
+|04-S34|[USTA Media Conference](https://www.asapsports.com/show_conference.php?id=35872), 20.4.2004, pasáž bonus system|dobové primární oznámení zavedení 2004 a odlišného 2005 bonusu|
+|04-S35|[LA Times, Now You Know](https://www.latimes.com/archives/la-xpm-2004-sep-01-sp-know1-story.html), 1.9.2004|dobový tisk, 50/25/10 %|
+|04-S36|[USTA / Hewitt US Open press conference](https://www.asapsports.com/show_interview.php?id=21207), 31.8.2004|dobové potvrzení spuštění, pořadí a maximálního fondu|
+|04-S37|[USTA 2005 US Open Series Bonus Points System](https://s3.amazonaws.com/ustaassets/assets/628/usta_import/ousos/dps/doc_380_9.pdf), úvod, §1–3, str.1–2|primární dokument, oba screenshoty ověřeny, explicitní kontinuita systému 2004; výplaty 2005 nepřenášet|
+|04-S38|[ATP Results Archive 2003](https://www.atptour.com/en/scores/results-archive?year=2003)|oficiální archiv, indexovaný datum Monte Carlo, modernizované kategorie|
+|04-S39|[ATP Results Archive 2004](https://www.atptour.com/en/scores/results-archive?year=2004)|totéž pro 2004|
+|04-S40|[Guardian, Tennis must deal with big hitters](https://www.theguardian.com/sport/2004/apr/20/tennis.comment), 20.4.2004|dobový komentář k povinné účasti, nikoli předpis|
+|04-S41|[AFP/ABC Paris furious after Agassi pulls out](https://www.abc.net.au/news/2004-11-02/paris-furious-after-agassi-pulls-out/578182), 2.11.2004 místní datum|dobové odstoupení, debata o reformě sankcí|
+|04-S42|[Monte Carlo press conference](https://www.asapsports.com/show_interview.php?id=35679), 24.4.2004|indexovaný přepis, přímé otevření selhalo; návrhy, nikoli norma|
+|04-S43|[Wimbledon Compendium 2018](https://www.wimbledon.com/pdf/2018_Wimbledon_Compendium.pdf#page=376), str.376|oficiální historické M výplaty, obraz ověřen|
+|04-S44|[Wimbledon Compendium 2019](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=310), str.310|oficiální Q výplaty, obraz ověřen|
+|04-S45|[Sports Business Journal, ATP close to moving Masters Cup to Shanghai](https://www.sportsbusinessjournal.com/Journal/Issues/2004/05/24/This-Weeks-Issue/ATP-Close-To-Moving-Masters-Cup-To-Shanghai/), 24.5.2004|reportované smluvní hodnoty, nedokončené vyjednávání|
+|04-S46|[CAS 2004/A/690, H. v ATP](https://jurisprudence.tas-cas.org/Shared%20Documents/690.pdf), nález 24.3.2005, §1,5,14,47,55–67, výrok str.16|primární arbitrážní nález citující předpis účinný 1.1.2004; screenshot selhal, text dostupný|
+|04-S47|[CAS 2004/A/690 textové zrcadlo](https://lexipedia.io/en/corpus/int/cas-tas/2004-a-690/en/h-v-atp-tour)|kontrola textu S46, není nezávislý druhý nález|
+
+Plný ATP/GS rulebook 2004 a původní olympijská bodová tabulka stále nezískány. PDF bajty/hash nezískány.

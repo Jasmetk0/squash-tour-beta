@@ -1,5 +1,5 @@
 # ATP 2004 — sezonní pravidla (mužská dvouhra)
-**Stav: ROZPRACOVÁNO — ranking, olympijský vliv, kvalifikace Masters Cup a dobová vstupní/formátová evidence.** Rešerše 2026-12-06. D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. Zdrojové klíče v [sources](sources.md); otevřené položky v [open](open.md). Historická fakta, žádná změna runtime ani importu.
+**Stav: PROZKOUMÁNO — první průchod všemi 20 oblastmi, normativní mezery evidovány.** Rešerše 2026-12-06. D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. Zdrojové klíče v [sources](sources.md); otevřené položky v [open](open.md). Historická fakta, žádná změna runtime ani importu.
 
 ## 1–5. Hierarchie a ranking
 D [04-S1,S2]: systém zavedený v roce 2000, kalendářní Champions Race paralelní ke vstupnímu rankingu; pro většinu hráčů 18 započitatelných výsledků (4 GS + 9 vrcholných ATP turnajů + 5 nejlepších dalších). N: přesné znění výjimek a povinných nul 2004, expirace, pravidla shod a kvalifikace; pracovní dobová rekonstrukce pro éru 2000–08 je pouze vodítkem [04-S3,S4]. Bodové stupnice dosud nepovažujeme za potvrzené pro tento rok; viz [points](points.md). D [04-S5]: oficiální archiv eviduje 2004 devět Masters; moderní název kategorie v archivu není autentický historický název. D [04-S19,S21,S22,S25]: dobové názvy International Series, International Series Gold a Tennis Masters Series na originálních losech; úplný kalendář a nižší okruhy ještě ověřit.
@@ -15,8 +15,9 @@ O: Race 20/RR výhra, +40/SF, +50/F; Entry 100/200/250 (max 750) podle dobových
 Olympiáda není součástí schválené skladby ATP Earth dle Masteru v90 §4.12. Zde pouze historická externí rankingová závislost a kalendářní vliv. Podrobnosti viz [olympics](olympics.md); žádný nový turnajový profil ani rozšíření produkčního rozsahu.
 
 ## Evidence zbývajících oblastí
+Účast, US Open Series, finance, licence a způsobilost viz [policy.md](policy.md).
 Dobové vzorky pro 7–12 a 14 viz [entries.md](entries.md).
-| Oblast | Stav po druhém celku |
+| Oblast | Stav po třetím celku |
 |---|---|
 | 7 entry | D olympijské rankingové datum a rezervy Masters Cup; D konkrétní ATP cutoffs; běžné ATP/GS lhůty N |
 | 8 vstup | D olympijské WC/INV/A v legendě a Masters Cup alternate; D ATP/GS DA/WC/Q/LL/Alt a konkrétní PR, O SE Marseille; normy N |
@@ -24,11 +25,14 @@ Dobové vzorky pro 7–12 a 14 viz [entries.md](entries.md).
 | 10 struktury | D Masters Cup 8, Olympics 64; D vzorky ATP/GS M a Q [04-S19–27]; ostatní normy N |
 | 11 formát | D Masters Cup BO5 plán vs BO3 skutečnost, Paris F BO5, Wimbledon Q BO3/BO5 a advantage set; ostatní N |
 | 12 plánování | D Athens 15–22.8., Houston 13–21.11.; ostatní normy N |
-| 13 povinná účast | N přesná definice a sankce 2004 |
+| 13 povinná účast | D dobové doklady povinného Monte Carla a problémů s neúčastí; N přesná definice a sankce 2004 |
 | 14 finance | D Masters Cup výsledné výplaty, částky v ATP záhlavích; obecné TFC a distribuce N |
-| 15 licence | N |
+| 15 licence | D report Houston sanction fee a probíhající vyjednávání Šanghaj; N přesné licenční normy |
 | 16 GS | D zvláštní kvalifikace šampiona na Masters Cup; ostatní N |
-| 17 věk/způsobilost | D olympijský národní limit, ostatní N |
+| 17 věk/způsobilost | D olympijský národní limit a antidopingový předpis s účinností 1.1.2004; věkové limity N |
 | 18 změny | [changes](changes.md) |
 | 19 výjimky | olympijský vliv, změna formátu finále Houston |
 | 20 analytické dopady | oddělit kvalifikační Race od Entry, vyhodnotit GS výjimku a pořadí alternatů, verzovat externí bodové výsledky, oddělit nominální a skutečný formát. Bez implementace. |
+
+## Doplňky třetího celku
+D [04-S34–37]: vznik US Open Series, samostatné bonusové body a peněžní multiplikátory 2004; viz points.md a policy.md. D [04-S38–39]: posun Monte Carlo do týdne 17 (ISO výpočet O). D [04-S43–44]: Wimbledon M/Q prize money. D [04-S46]: antidopingová pravidla 2004 s doloženou účinností 1.1.2004. Všechny oblasti posouzeny; PROZKOUMÁNO neznamená úplný rulebook ani schválení hodnot pro import.

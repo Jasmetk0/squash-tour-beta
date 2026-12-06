@@ -1,6 +1,6 @@
 # 2015 — historická pravidla mužského tenisu
 
-**Stav: ROZPRACOVÁNO — druhý rešeršní blok (ranking, Finals, Davis Cup, bonusy, vstupy, geometrie, GS).** D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. Viz [zdroje](sources.md), [změny](changes.md), [mezery](open.md), [body](points.md). Dokument je historická evidence, nikoli konfigurace nebo import.
+**Stav: PROZKOUMÁNO (s otevřenými mezerami)** D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. Viz [zdroje](sources.md), [změny](changes.md), [mezery](open.md), [body](points.md). Dokument je historická evidence, nikoli konfigurace nebo import.
 
 ## 1–6. Hierarchie a ranking
 - D [A1 §9.03 G, s. 194–195]: Grand Slam, Barclays ATP World Tour Finals, ATP World Tour Masters 1000, 500, 250; mimo hlavní okruh ATP Challenger Tour a jeho Finals, ITF Futures, bodovaný Davis Cup. Grand Slam řídí GSB [G1 Rules I.B–C, s. 1].
@@ -43,7 +43,7 @@ D [A4 §7.08 s. 89–90, červencový text; A2 §7.09 s. 91]: počet hráčů, n
 | Challenger | 32 | 22–24 | 4 | 4 | 0–2 | 32 |
 
 D [A4]: 500 extra WC jen pro A+ hráče regionu. ATP 250 má 32člennou Q bez ohledu na main draw; O: čtyři sekce po osmi při plném losu, tři vítězství na postup. M1000 Indian Wells/Miami 96, ostatní venkovní standard 56, halový 48. 500 minimálně 32, 250 minimálně 28; žádost o zvětšení nejpozději 6 měsíců před pondělím turnaje.
-D [A4 §7.18–19]: BYE: 28 top 4; 48/96 všichni nasazení; 56 top 8; plný 32 bez BYE. Po prohře po BYE druhokolové prize money, ale body prvního kola. Při odhlášení alespoň dvou top 8 seedů více než 24 h před startem lze los opakovat. Q seedování dle posledního úplného rankingu [A2 §7.09 B]. Přesné rozmístění, LL priorita a sign-in zůstávají N.
+D [A4 §7.18–19]: BYE: 28 top 4; 48/96 všichni nasazení; 56 top 8; plný 32 bez BYE. Po prohře po BYE druhokolové prize money, ale body prvního kola. Při odhlášení alespoň dvou top 8 seedů více než 24 h před startem lze los opakovat. Q seedování dle posledního úplného rankingu [A2 §7.09 B]. Přesné rozmístění, LL priorita a sign-in viz entries_draws.md.
 
 ## 11–17. Formáty, rozvrh, finance, licence, Grand Slamy, věk
 - D [G1 Tournament Regulations I.C,E–G,L, s. 3,5]: GS main i Q singles maximálně 128, výjimku povoluje GSB. Main mužské dvouhry BO5; použití tie-breaku určuje konkrétní GS; žádný univerzální rozhodující TB. Bez entry fee, bez hráčského limitu počtu obdržených GS WC.
@@ -60,10 +60,13 @@ Viz changes.md. ATP 500 čtyřhra v roce 2015 zahrnovala celosezonní zkušební
 O (analýza, bez implementace): budoucí simulace potřebuje oddělit rankingové portfolio od závazků účasti, DA snapshot od seed snapshotu, PR od aktuálního rankingu, nominální SE rezervu od skutečného obsazení, bracket size od počtu hráčů, odměnu od bodů a jednotlivé výsledky Davis Cupu od jeho souhrnného rankingového slotu. Historické civilní termíny a časová pásma se nemají přepisovat na W52. Master v90 §4.12 vylučuje nižší/týmové soutěže z plného ATP Earth obsahu; jejich evidence zde pouze vysvětluje reálný ranking.
 
 ## Doplnění třetího bloku
-[entries_draws.md](entries_draws.md) rozšiřuje §7.03–20 o relativní uzávěrky včetně Monte Carla, rezervní seznamy, SE, WC, Q kapacity, nasazení a LL. Obsahuje přesně datované změny 26.4. a 4.5.2015. Při rozporu s dřívějším stručným přehledem je rozhodující konkrétní datované znění; úplná geometrie seed slotů zůstává otevřená.
+[entries_draws.md](entries_draws.md) rozšiřuje §7.03–20 o relativní uzávěrky včetně Monte Carla, rezervní seznamy, SE, WC, Q kapacity, nasazení a LL. Obsahuje přesně datované změny 26.4. a 4.5.2015. Při rozporu s dřívějším stručným přehledem je rozhodující konkrétní datované znění; geometrie seed slotů doplněna v závěrečném auditu entries_draws.md.
 
 ## Doplnění čtvrtého bloku
-[grand_slams.md](grand_slams.md): GS vlastní vstupy, přesná geometrie 128/32, LL, specifické formáty a Wimbledon grass seeding. [scheduling.md](scheduling.md): BO3 ATP/Challenger, plánování a odpočinkové intervaly s rozlišením indoor/outdoor a GS. Starší neověřené položky byly zčásti doloženy; přesné ATP seed sloty a některé eventové Q formáty zůstávají N.
+[grand_slams.md](grand_slams.md): GS vlastní vstupy, přesná geometrie 128/32, LL, specifické formáty a Wimbledon grass seeding. [scheduling.md](scheduling.md): BO3 ATP/Challenger, plánování a odpočinkové intervaly s rozlišením indoor/outdoor a GS. Starší neověřené položky byly zčásti doloženy; některé eventové Q formáty zůstávají N; ATP seed sloty doplněny.
 
 ## Doplnění pátého bloku
-[finance.md](finance.md) pokrývá finanční závazky, výplatu, FX, deset Challenger tříd a ukázku ATP Tour rozpisu. [sanctions_eligibility.md](sanctions_eligibility.md) pokrývá withdrawal fines, suspension, lékařské výjimky, věk a registraci. [licenses_calendar.md](licenses_calendar.md) odděluje sanction/membership od dějiště a dokumentuje změny kalendáře 2015. §7.02 věk a poplatky jsou nyní vizuálně ověřeny v lednovém rulebooku. Stav stále ROZPRACOVÁNO; audit zbývá.
+[finance.md](finance.md) pokrývá finanční závazky, výplatu, FX, deset Challenger tříd a ukázku ATP Tour rozpisu. [sanctions_eligibility.md](sanctions_eligibility.md) pokrývá withdrawal fines, suspension, lékařské výjimky, věk a registraci. [licenses_calendar.md](licenses_calendar.md) odděluje sanction/membership od dějiště a dokumentuje změny kalendáře 2015. §7.02 věk a poplatky jsou nyní vizuálně ověřeny v lednovém rulebooku. Závěrečný audit viz audit.md.
+
+## Uzavření sezony
+Všech 20 oblastí má zpracovanou evidenci nebo analýzu. Stav PROZKOUMÁNO není synonymum úplného normativního archivu, strojově importovatelné konfigurace ani HOTOVO podle devíti bran jednotlivých edic. Aktuální inventura open.md a audit.md mají přednost před historickými průběžnými poznámkami v tomto souboru. Neověřené a rozporné hodnoty nesmí být použity jako definitivní pravidla.

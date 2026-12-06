@@ -32,7 +32,7 @@ Při převisu žadatelů rozhoduje nejnovější ranking, případně způsobil�
 D A2/A4 §7.12 s.97–99: běžný roční limit pěti ATP main WC se vztahuje pouze na hráčovy WC, u nichž by byl původně DA. Dodatečné výjimky zahrnují schválenou žádost po alespoň šesti měsících fyzického zranění (+1) a kvalifikované bývalé šampiony či bývalé světové jedničky dosahující 35 let do konce ATP roku. Není univerzální maximum pěti přijetí. Zvláštní A+ regionální WC ATP 500 do pátku 12:00 US Eastern, jinak další DA. Main WC po finalizaci losu nelze překlasifikovat na DA; Q WC lze povýšit do main DA před začátkem Q. Přijatou Q nelze po začátku vyměnit za WC jiného eventu; prohranou Q nelze obejít main WC. Nasazení WC je možné. Platby za přidělení WC zakázány.
 
 ## Kvalifikační kapacity (D A2 §7.08 s.89–90; O sekce a počet kol)
-M1000/500 Q = polovina main účastníků. 250 má vždy 32 Q hráčů, Challenger rovněž 32.
+M1000/500 Q = polovina main účastníků. 250 má vždy 32 Q hráčů, Challenger nominálně rovněž 32.
 | Main kategorie/kapacita | Q hráči | Q DA | Q WC | Q postup | Q seedy | Q kol |
 |---|---:|---:|---:|---:|---:|---:|
 | M1000/500 48 | 24 | 20 | 4 | 6 | 12 | 2 |
@@ -53,7 +53,7 @@ Sekce mají dva nasazené na opačných koncích; první skupina seedů dostáv�
 | 56 | 16 | 8 |
 | 96 | 32 | 32 |
 
-Seed 1 horní kraj, seed 2 spodní kraj bracketu. Ostatní se losují po skupinách podle §7.16. PR se nepoužívá. Přesné slotové tabulky zůstávají N (rozpad pořadí při převodu PDF). Než je vydán rozpis prvního dne main: v běžném losu uvolněnou seed pozici přebírá nejlepší další způsobilý hráč main; u 28 při výpadku 1–4 přejde nejprve seed 5, u 56 při výpadku 1–8 seed 9. Uvolněnou nenaseedovanou pozici doplní LL po startu Q. Stejná logika Q seed replacement před zveřejněním prvního Q rozpisu, ale doplňuje Q alternate. Q se může stát main seedem při způsobilosti; PR ne.
+Seed 1 horní kraj, seed 2 spodní kraj bracketu. Ostatní se losují po skupinách podle §7.16. PR se nepoužívá. Přesné sloty jsou doloženy v doplňku níže (§7.16). Než je vydán rozpis prvního dne main: v běžném losu uvolněnou seed pozici přebírá nejlepší další způsobilý hráč main; u 28 při výpadku 1–4 přejde nejprve seed 5, u 56 při výpadku 1–8 seed 9. Uvolněnou nenaseedovanou pozici doplní LL po startu Q. Stejná logika Q seed replacement před zveřejněním prvního Q rozpisu, ale doplňuje Q alternate. Q může být main seedem, pokud se main los koná až po dokončení Q; dřívější main los má již definitivní nasazení (§7.09 Case, A2 s.92). PR ne.
 
 ## Lucky Loser — historický přechod
 D A2 §7.20 A s.106–107; A3 PDF s.4, rozhodnutí Barcelona duben 2015; A4 §7.20 s.108–109.
@@ -69,3 +69,31 @@ Po losované skupině následuje ranking. Primárně poražení posledního Q ko
 - Od týdne 2015-05-04: zdravotní withdrawal dovoluje účast v doubles téhož eventu při lékařském potvrzení a schválení supervisora, bez dřívější časové podmínky pátečního poledne; zákaz hrát jiný event téhož týdne zůstává.
 - Od 2015-04-26: výslovně doplněna možnost beztrestného odhlášení z M1000/500 Q při přijetí do main ATP 250 (§7.05 E.1).
 - O: budoucí simulace potřebuje verzovat pravidla i uvnitř sezony; zejména LL los je podmíněn počtem volných míst v konkrétním okamžiku. Žádné rozhodnutí o squash implementaci.
+
+## Závěrečný audit — přesná geometrie a Play-Up
+D A2 §7.14–18 s.103–105, strukturovaná indexovaná tabulka a nezávislé červencové textové zrcadlo A4; obraz A2 s.104 nedostupný. Řádky losu 1-based, nikoli čísla zápasů. V každém řádku losuje skupina uvedených seedů o uvedené pozice.
+
+| Seed skupina | Bracket 32 (main 28/32) | Bracket 64 (main 48/56) | Bracket 128 (main 96) |
+|---|---|---|---|
+| 1 | 1 | 1 | 1 |
+| 2 | 32 | 64 | 128 |
+| 3–4 | 9,24 | 17,48 | 33,96 |
+| 5–8 | 8,16,17,25 | 16,32,33,49 | 32,64,65,97 |
+| 9–12 | — | 9,25,40,56 | 17,49,80,112 |
+| 13–16 | — | 8,24,41,57 | 16,48,81,113 |
+| 17–24 | — | — | 9,24,41,56,73,88,105,120 |
+| 25–32 | — | — | 8,25,40,57,72,89,104,121 |
+
+O: ověřeno 8/16/32 jedinečných slotů v rozsahu příslušného bracketu. Nezaměňovat 32seedovou geometrii s 32členným losem. Další Q BYE po přidělení seedům se losují po dvojicích do sekcí; zbývající lichý BYE náhodně do jiné sekce (§7.18 C).
+
+D A4 §7.06–07 s.87–88: jeden turnaj týdně, s možností autorizované účasti v Q dalšího týdne, pokud nevyžaduje změnu rozpisu; při kolizi přednost již hranému main. Top 10 nesmí do Challenger singles; hypoteticky způsobilí GS DA nesmějí do Challengeru v prvním týdnu GS. Top 11–50 podle rankingu -21 dní jen schválenou WC. Nominální maxima WC pro tuto skupinu:
+
+| Finanční třída USD/EUR | Souběh ATP | Bez souběhu ATP / 2. týden GS, IW, Miami |
+|---|---:|---:|
+| 125000/106500 | 2 | 4 |
+| 100000/85000 | 1 | 3 |
+| 75000/64000 | 1 | 2 |
+| 50000/42500 | 1 | 1 |
+| 40000/35000 | 0 | 0 |
+
+Q WC se podle uvedeného case nezapočítá do těchto main limitů; hráč, jehož ranking před Q sign-in klesl pod top 50, může podepsat Q bez WC. Dvojhru a čtyřhru neztotožňovat.

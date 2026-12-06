@@ -1,37 +1,34 @@
-# 2015 — otevřená rešerše
+# 2015 — konsolidovaná otevřená rešerše po auditu
 
-Stav ROZPRACOVÁNO. Neověřená hodnota není nula ani moderní default.
+**PROZKOUMÁNO s mezerami.** Všech 20 oblastí zpracováno; níže zbývající otázky, nikoli stará fronta. D = doložené jádro, N = mezera, R = rozpor, O = analytické odvození. Žádné tiché defaulty.
 
-| Oblast zadání | Stav | Konkrétní další krok |
+| Oblast | Evidence | Zbývající konkrétní krok |
 |---|---|---|
-| 1 kategorie | částečně D | ověřit kapitolu I a oficiální seznam kategorií/licencí; počty podle dobového kalendáře |
-| 2 algoritmus | částečně D | ranking.md dokládá §9.03 C–F; ověřit absolutní remízu, zaokrouhlení PR, přesnou aplikaci výjimky a trvání sankčních nul |
-| 3 bodové tabulky | částečně D | s.196 a Davis Cup doplněny v points.md; ověřit obraz tabulky, detail nižších Q a expiraci Davis Cup bonusů; 40000 bez H není v dobovém §9.02 standardně způsobilé |
-| 4 závazky/bonusy | částečně D | ranking.md a bonus_pool.md doplněny; ověřit rozpor data výplaty, přesnou aplikaci úplné výjimky a pozdější revize |
-| 5 perioda/expirace | částečně D | §9.01 doloženo v ranking.md; ověřit skutečný kalendář vydání, rollover a případné odchylky |
-| 6 Race/Finals | částečně D | §4.01 a §4.03 doplněny v finals.md; ověřit průběžný Race, WC referenční ranking a pozdější revize |
-| 7 entry | částečně D | úplný §7.03–04 v lednu/červenci/září, Masters/500 Q advance deadlines a cutoff, automatické vstupy |
-| 8 vstupy | částečně D | §7.10/12/20: SE způsobilé kategorie, WC limity, LL pořadí, změny během roku |
-| 9 los | částečně D | §7.14–20: počty seedů, sloty, Q a LL sign-in, přesuny seedů po odhlášení |
-| 10 draw | částečně D | §7.08 E tabulky Q kapacit a WC, GS konkrétní kvóty, výjimky podle edition profilů číst pouze selektivně |
-| 11 formáty | částečně D | §7.24 ATP singles a tiebreaky; GS 2015 event factsheets (AO/RG/WIM/USO rozhodující set, Wimbledon Q BO5); Finals RR doložen v finals.md |
-| 12 scheduling | N | §7.11/21, G1 I.T,W,X: deadlines draw, minimum rest, nominální pořadí |
-| 13 penalizace | částečně D | §9.03 C a §1.09 doloženy; extrahovat §7.05 a §8: withdrawal/late/no-show, peněžní pokuty a procesní lhůty |
-| 14 finance | částečně D | bonus_pool.md doplněn; kapitola III a Exhibit J, prize-money tier minima, procenta podle draw a měny |
-| 15 licence | N | kapitola I, podmínky sanction/relocation, 2015 kalendář a změny kategorií |
-| 16 GS | částečně D | G1 I.Z s.23–33 detail DA/PR/Q/LL, seeds a BYE, jednotlivá pravidla |
-| 17 věk | částečně D | kompletní §7.02, časový interval věkových limitů a výjimky |
-| 18 změny | částečně D | 2014 rulebook, porovnat s lednovým, červencovým a zářijovým zněním; data účinnosti jednotlivých dodatků |
-| 19 experimenty | částečně D | další A3 notices, nezaměňovat dobovou výjimku s nominální normou |
-| 20 analýza | částečně O | doplnit historické edge cases po dokončení evidence; žádná implementace |
+| 1 | D rules, licenses_calendar | přesné počty podle oficiálního plánovaného registru a governance nižších okruhů |
+| 2 | D ranking | absolutní remíza, zaokrouhlení PR, úplná exemption vs sloty; detail trvání sankčních nul |
+| 3 | D points | obraz A1 s.195–196, expirace Davis Cup bonusů; hranice některých Q výjimek |
+| 4 | D ranking, bonus_pool | R datum výplaty bonusu; přesná aplikace úplné výjimky |
+| 5 | D ranking | skutečná data vydání rankingu a rollover |
+| 6 | D finals | průběžný Race, WC referenční ranking Challenger Finals, alternate fee |
+| 7 | D entries_draws | zvláštní více-týdenní entry postupy, úplné priority při shodě |
+| 8 | D entries_draws, ranking | Exhibit Q regiony SE, některé před-Q vacancies a PR edge cases |
+| 9 | D entries_draws, grand_slams | obraz §7.16 ATP (textová tabulka získána), výjimky neúplných losů |
+| 10 | D rules, entries_draws, grand_slams | R Exhibit K 48-draw 250 Q 42 zápasů vs §7.08 32Q/4 postupy; individuální výjimky |
+| 11 | D scheduling, grand_slams, finals | primární eventové Q formáty AO/RG/WIM, zejména rozhodující sety |
+| 12 | D scheduling | další §7.21 výjimky; obraz Exhibit K a zbylé geometrie |
+| 13 | D sanctions_eligibility | §8.03 J/K Masters waiver/appeal a počítadla pokut; R §8.03 I.2 vs §7.05 D.2 |
+| 14 | D finance, bonus_pool | všechny ATP prize-money sloupce a obraz Exhibit J, Challenger Q odměny, FX, Finals peněžní rozpisy |
+| 15 | D licenses_calendar | Bylaws, vlastnictví/transfery a délky licencí, hlasovací kvórum |
+| 16 | D grand_slams | GS PR detail a konkrétní odchylky pořadatelů |
+| 17 | D sanctions_eligibility | interval věkového počítadla, turnaj bez Q |
+| 18 | D changes | úplný rulebook 2014 nedostupný; celý diff a některá data účinnosti A3 N |
+| 19 | D changes, entries_draws | kompletní seznam experimentálních výjimek v dodatcích a eventové dokumentaci |
+| 20 | O audit a jednotlivé moduly | analýza provedena, žádná implementace ani squashová rozhodnutí |
 
-Priorita: nyní dostupný souvislý indexovaný lednový ATP rulebook použít pro vstupy, LL, seeds, scheduling a finance; obrazové ověření stále chybí. Nové soubory nejsou součástí ověření historické pravdivosti stávajícím research.py.
+## Prioritní návrat při dostupnosti zdrojů
+1. Primární úplný 2014 PDF a obraz 2015 ATP IX/VII/X; porovnat přesná znění bez extrapolací.
+2. Vyjasnit R v §8.03/§7.05, Exhibit K a bonusovém datu; uchovat obě varianty do doložení.
+3. Doplňovat finance a eventové odchylky z dobových podkladů bez editace existujících edic.
+4. V sezoně 2016 zvlášť ověřit odstranění Davis Cup bodů a přechod rankingu, věkový milník 30 vs 31 a změny kvalifikační geometrie.
 
-## Stav po třetím bloku
-Oblasti 7–10: podstatně doplněny v entries_draws.md. Zbývá přesná slotová tabulka §7.16, úplné priority shodných rankingů, detail vacancy před Q, regiony SE a GS vlastní vstupy/LL. Starší položky inventury číst s tímto doplněním. Další priorita: Grand Slam předpis, plánování a zápasové formáty §7.21–24, finance a licence. Obrazový audit ATP PDF nadále N.
-
-## Stav po čtvrtém bloku
-Oblasti 9, 10, 11, 12, 16 rozšířeny v grand_slams.md a scheduling.md; GS seed sloty vizuálně ověřeny. Zbývají ATP seed sloty, GS PR detail, primární eventové Q formáty AO/RG/WIM, některé scheduling výjimky, konkrétní peněžní sankce, věkové výjimky, finance a licence. Priorita dalšího bloku: kapitoly I–III/VIII a Exhibit J; poté audit 2014→2015 a uzavření inventury. 2015 stále rozpracováno.
-
-## Stav po pátém bloku
-Oblasti 13–15 a 17 mají doložené jádro v sanctions_eligibility.md, finance.md a licenses_calendar.md. Oblast 12 navíc Exhibit K. Zbývá úplné §8.03 J/K (zejména Masters waiver/appeal), ověření ročních počítadel, věkové období, dobové Bylaws a převody licencí, kompletní ATP finanční rozpisy podle kategorií, obrazový audit Challenger tabulky (všech 10 řádků prošlo aritmetickou kontrolou), rozpor 48-draw 250 Q v Exhibit K a konflikt §8.03 I.2 / §7.05 D.2. Priorita: závěrečný audit všech 20 oblastí, cílená kontrola 2014 a 2015 ranking/entry tabulek a explicitní evidence všech zbývajících mezer; teprve poté označit prozkoumanou sezonu. CI nepokrývá historickou správnost.
+Stávající research.py/CI neověřuje historickou správnost těchto souborů. Viz audit.md.

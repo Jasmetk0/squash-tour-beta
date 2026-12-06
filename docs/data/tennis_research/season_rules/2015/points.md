@@ -27,7 +27,7 @@ Pozn.: A1 s.196 nyní dostupná v indexovaném textu: Q = 16 místo 25 u M1000 s
 | Futures 10000 + H | 27 | 15 | 8 | 3 | 1 | 0 | — |
 | Futures 10000 | 18 | 10 | 6 | 2 | 1 | 0 | — |
 
-H = hospitality. Zářijová revize [A3] doplnila princip vyšší bodové finanční třídy pro hospitality; nepřepisovat zvláštní hodnotu R16 řádku 40000+H bez kontroly. Bez hospitality 40000 v indexované tabulce chybí: N, nikoli extrapolace. Body poražených v Q Challenger/Futures a všechny další poznámky ověřit v open.md.
+H = hospitality. Zářijová revize [A3] doplnila princip vyšší bodové finanční třídy pro hospitality; nepřepisovat zvláštní hodnotu R16 řádku 40000+H bez kontroly. §9.02 (A1 s.191) vyžaduje pro tuto nejnižší Challenger třídu hospitality; nejde o další standardní rankingový řádek bez H. D A1 §9.03 G.4 nealokuje body za Q prohry Challenger/Futures; sekundární S5 uvádí 0 pro všechny Challenger Q prohry. Futures nemá aditivní Q body. Obrazový audit nadále N.
 
 | Finals | Výhra RR | Výhra SF | Výhra finále | Neporažený vítěz |
 |---|---:|---:|---:|---:|
@@ -47,3 +47,14 @@ D (A1 §9.04 A,C, s.196–197; A2 lednová verze). Rozlišovat live rubber od ji
 | F | 75 | 75 | 0 |
 
 D: týmový bonus 75 za sedm živých výher v kalendářním roce při zisku titulu týmem; individuální bonus 125 při osmi živých výhrách. O: 7 výher podle maximální sekvence = 425 +75 =500; osm výher =500 +125 =625 (odpovídá tabulce, bonusy se zde nesčítají). Pokud hráč vynechá některé kolo, další účast je oceněna dle předchozího kola; při absenci v 1R či QF a účasti v SF i F dostane v SF hodnotu QF a v F hodnotu F. Nejlepší výsledek stejného kola v 52 týdnech; pozdní týmová náhrada uvolněná z jiného turnaje ve stejném týdnu bez bodů. Zásada jeden bodovaný event týdně. N: přesné zacházení s playoff v neobvyklých ročních přesazích a detail expirace bonusových komponent.
+## Hospitality — rozvinutí finančních tříd
+D princip A3 poznámka §9.03 G.5 a A2 §1.16 (hospitality); sekundární S5 potvrzuje konkrétní mapování:
+| USD / EUR bez H | S H |
+|---|---|
+| 40000 / 35000 | 80, samostatný nejnižší způsobilý řádek |
+| 50000 / 42500 | 90 |
+| 75000 / 64000 | 100 |
+| 100000 / 85000 | 110 |
+| 125000 / 106500 | 125 |
+
+Bez H pro 50k/75k/100k/125k jsou hodnoty vítěze 80/90/100/110. Zachovat výjimku 6 bodů R16 u 40k+H. Přesná skutečná finanční třída a hospitality jsou atributy edice; nepředpokládat H automaticky.

@@ -6141,6 +6141,16 @@ class SimulationPersistenceRepository:
                     )
                 )
                 session.flush()
+                # Everything below validates the bytes SQLite now holds. The old
+                # HEAD, the target, the decoded authorities and the new payload
+                # (each a complete decoded Run, hundreds of MB on a long Run) are
+                # no longer read: drop their last references BEFORE the new HEAD
+                # is decoded and replayed, so the verification does not coexist
+                # with four copies of the same history. Bound names only; nothing
+                # is validated or written differently.
+                state = target_revision = original_head = payload = payload_json = None
+                current_content = target_content = current_saved_content = None
+                source_pair = restored_tour_source = tour_lifecycle_sources = None
                 # Validate the actual flushed head and draft together. A failure
                 # here rolls back the entire Restore, including its checkpoint.
                 # No separate head or draft read is needed to build the receipt.

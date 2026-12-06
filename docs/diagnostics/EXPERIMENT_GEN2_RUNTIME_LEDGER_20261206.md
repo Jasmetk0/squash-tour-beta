@@ -172,6 +172,27 @@ neemuluje):
 Fixture proto vznikají skutečným produkčním Restore na revizi uvnitř týdne,
 odkud je dostupný `next-slot`.
 
+### 5.1 Tamper / recovery matice (p32c1-r23, 20 případů ve 12 kategoriích: 20/20)
+
+`scripts/experiment_gen2_tamper.py`. Každý případ běží na vlastní kopii čerstvě
+importovaného úložiště. Pády jsou skutečné smrti procesu (`os._exit` v
+potomkovi na pojmenovaném místě). Výsledek: `$S/g2/tamper-p32c1-r23.json`.
+
+| # | kategorie | případ | výsledek |
+|---|---|---|---|
+| 1 | změněný historický uzel | bajt v události seq 1 (krok ji nepotřebuje) | odmítnuto při cold open: `Ledger entry … does not authenticate` |
+| 2 | chybějící uzel | smazaná komponenta, na kterou odkazuje jen **stará** revize | odmítnuto: `Component … is missing` |
+| 3 | podvržená delta | poslední událost změněna (`current_form`+1) a **všechny** hashe/články/kořeny/Tour vazba přepočítány | integrity-only open: **přijato** (K-7); open se sportovním foldem: **odmítnuto** (`Native sporting week differs from genuine match counts/development`) |
+| 4 | neplatný hash | sloupec `entry_digest`; sloupec `root` při nezměněné hlavičce | odmítnuto (obojí) |
+| 5 | podvržený rodič | HEAD přepodepsán s `parent_root` prarodiče | odmítnuto: kořen rodiče nesouhlasí |
+| 6 | cizí Run/Branch | řádky přepsané na jiný `run_id`; ukazatel `branch-2` na revizi `branch` | odmítnuto (obojí) |
+| 7 | poškozený runtime podklad | rám checkpointu; tělo žurnálu draftu | odmítnuto; HEAD zůstal nedotčen a draft se nenabídl |
+| 8 | runtime vs. historie | fingerprint v hlavičce ≠ události; Tour s jiným `checkpoint_fingerprint` (validně hashovaná); žurnál tvrdí jiný výsledek než replay | odmítnuto (všechny tři) |
+| 9 | přerušený Save | smrt procesu před COMMIT a po zápisu článků | HEAD beze změny; draft obnoven replayem; nový Save dá **původní** `content_hash` reference |
+| 10 | opakovaný Save | druhý Save; přesný retry příkazu; souběžný zastaralý writer | „Nothing to Save“; retry vrátí receipt (idempotence); zastaralý writer: cizí commit zjištěn (`data_version`) → přenačtení, jeho Save odmítnut |
+| 11 | rollback | chyba po zápisu revize před COMMIT | úložiště beze změny, runtime drží draft, opakovaný Save dá původní hash |
+| 12 | restart uprostřed operace | smrt uvnitř zápisu draftu; konec procesu s neuloženým draftem | bez draftu a HEAD beze změny, re-execute = reference; draft obnoven replayem a Save = reference |
+
 ## 6. Rozdíly proti současným kontraktům (každý = samostatné rozhodnutí vlastníka)
 
 - **K-1 Autentizační kořen.** Kořen revize prototypu je `sha256(hlavička)` se

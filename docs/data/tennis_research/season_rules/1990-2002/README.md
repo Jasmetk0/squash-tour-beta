@@ -21,9 +21,12 @@
 - [timeline.md](timeline.md): reformy a účinnosti, společné bodové epochy.
 - [shared_sources.md](shared_sources.md): katalog zdrojových rodin, nikoli náhrada jednotlivých sezonních katalogů.
 - [open_inventory.md](open_inventory.md): prioritizace společných mezer a kontrolní případy.
+- [best14_evidence_audit.md](best14_evidence_audit.md): druhý průchod R90-02, nová evidence k povinným Grand Slamům před 2000.
 
 ## Audit rozsahu
 Kontrola přes exact SHA 3e59878cfe73dfa9d44ae6520a605186c8321613: všech 13 souborů rules.md obsahuje číslované oblasti 1–20 a stav PROZKOUMÁNO. Seznam změněných cest PR #2028 před syntézou: 76 souborů, 65 základních (5 × 13) a 11 specializovaných, žádná změna mimo 13 sezonních adresářů. Tato syntéza přidává 4 soubory v samostatném adresáři 1990-2002 (celkem 80). 260 evidovaných tematických položek není 260 normativně uzavřených pravidel. Existující Fast CI a Real tennis research views prošly na uvedeném SHA (run 47664152560 a 47664152490). Nepotvrzují historickou správnost; stav CI nové syntézy ověřit na jejím vlastním SHA.
+
+Druhý průchod je samostatná navazující práce; výše uvedených 80 souborů je auditovaný stav prvního průchodu, nikoli aktuální počet po doplňcích.
 
 ## Jak používat
 Začít příslušnou sezonou, přejít na konkrétní pramen a ověřit přesný rozsah D/O/N/R. Nekopírovat sdílenou tabulku bez ověření dat účinnosti a výjimek. Neznámé údaje nejsou nuly. Sezonní body nejsou autoritativní vstupy do simulace, žádná nová tvrzení o importovatelnosti. Tento první průchod lze považovat za hotový inventář, nikoli za kompletní rulebook ani plný datový balíček.

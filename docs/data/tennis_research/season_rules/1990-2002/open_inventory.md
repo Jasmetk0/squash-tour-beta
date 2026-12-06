@@ -4,7 +4,7 @@ Rozsah prvního průchodu viz [README.md](README.md). Priorita je návrh pro dal
 | ID | Priorita | Otázka / rozpor | Požadovaný důkaz |
 |---|---|---|---|
 | R90-01 | P0 | Originální rulebooky všech 13 sezon, včetně dodatků a účinností. | Konkrétní vydání, strana/paragraf, datum, bibliografická stopa v každém sources. |
-| R90-02 | P0 | Best14: povinné GS při DA podle Open Era Rankings vs dobové volné vyřazení slabých GS. | Původní entry list Rusedski AO/FO 1997, další breakdowny a norma. Viz [1997](../1997/ranking_case.md) a [1999](../1999/rules.md). Nezobecňovat na všechny roky. |
+| R90-02 | P0 | Best14: povinné GS při DA podle Open Era Rankings vs dobové volné vyřazení slabých GS. Druhý průchod: silnější evidence pro volný Best14, právní otázka otevřena. | [Audit R90-02](best14_evidence_audit.md): neoznačené AO/FO losy, ranky, dobové vyjádření a diskriminační součty. Nadále chybí původní acceptance listy a rulebook. Nezobecňovat na všechny roky. |
 | R90-03 | P0 | Finanční třídy a nominální body po všech kolech 1990–99, Q bonusy, účinnost změn a výpočet hranic. | Rulebooky, dobové rankingové breakdowny, skutečný total commitment. Kandidátní tabulky nejsou import. |
 | R90-04 | P0 | Násobení bonusů: dohoda 1995 GS a ATP BO5 vs sekundární GS main a Super9 BO5; referenční ranking, hranice pásem, Q, WO/retirement. | Dobové jednotlivé zápasy, breakdowny, plný text dohody. |
 | R90-05 | P0 | Q body: 1997 vs po 1997, GS QR1 0/1, World QR prázdné vs nula, Gold MD64 2000 vs 2001. | Normativní tabulky a skutečné kvalifikační breakdowny s časovou hranicí. |

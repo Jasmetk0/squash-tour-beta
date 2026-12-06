@@ -63,4 +63,10 @@ Doporučené pořadí dalších 31 sezon: 2021/2022/2024/2025 (moderní éra), 2
 
 Přímé stažení licencované DE stránky do pracovního prostředí selhalo (DNS a nástroj download); 2024/25 přepsány z dostupných webových výřezů, nikoli automaticky extrahovány. Kontrola celkových počtů a klíčů neprokazuje správnost každého přepisu. Všechny sezony 2019–2026 nyní mají sekundární sezonní soubor; 2026 stále neuzavřený snapshot. Další dávka 2010–2018, začít 2017/2018 před reformou 2019. Později sjednotit lokální výzkumné validace a agregace bez změn centrálního validátoru.
 
-Stav: 10/37 sezonních souborů, 1732 evidovaných řádků (1645 held, 4 interrupted, 67 cancelled, 10 scheduled, 6 unknown), 0 sezon s úplným nezávisle ověřeným plánem. Další krok: 2017 a 2018.
+## Rozšíření 2017 a 2018
+
+[2017.json](2017.json): 155 řádků DE revize 270107292, shoda s dobovou zprávou ATP 27.2.2018 (155 podniků, 41 zemí, USD12.015m, přes 780 tisíc diváků). PDF text, screenshot nedostupný. Inventura má 40 územních označení; rozdíl vůči 41 v ATP zprávě otevřený, neodvozovat chybějící zemi ze součtu. 112 výslovných +H, zbylé H neověřeno. Biella: DE EUR106500+H, originální dobový los čtyřhry (ATP7085, s.1 obrazově ověřena) uvádí Total Prize Money EUR106000; opraven fond, původní tvrzení zachováno, H pouze sekundárně. Součty USD7025000/EUR4391000 samostatně, žádný retrospektivní FX přepočet.
+
+[2018.json](2018.json): 159 řádků DE revize 270107311, shoda s dobovou zprávou ATP 6.2.2019 (159 podniků, 40 zemí, USD13.092m, přes 820 tisíc diváků), s.2 obrazově ověřena. 40 územních označení, 113 explicitních +H. Mallorca (ATP7973): sekundární tabulka clay, originální los potvrzuje Hard, GreenSet GrandPrix, 32S/16D; opraven povrch, zachován rozdíl v uváděném termínu. Primární hlavička uvádí EUR43000 Total Financial Commitment, nikoli výslovně Prize Money; roční fond dle sekundárního přehledu. Součty USD7375000/EUR4859000 odděleně. U obou let zachovány finanční třídy, ne moderní CH kategorie; bez +H není prokázána absence hospitality. Zrušené termíny, úplné původní plány a většina individuálních ID/losů N. Ruční přepis webových výřezů; kontrola počtů neprokazuje správnost každé hodnoty.
+
+Stav: 12/37 sezonních souborů, 2046 evidovaných řádků (1959 held, 4 interrupted, 67 cancelled, 10 scheduled, 6 unknown), 0 sezon s úplným nezávisle ověřeným plánem. Další krok: 2015 a 2016.

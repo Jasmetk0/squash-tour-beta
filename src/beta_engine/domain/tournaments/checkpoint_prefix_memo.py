@@ -30,10 +30,21 @@ encoding. The key is computed from the object as it is NOW, so it depends on
 neither the bytes it was decoded from nor on the object never having been
 mutated, and it needs no provenance or reference to the object.
 
+Value-hash (auxiliary) states
+-----------------------------
+Inside a replay scope that collects comparison value hashes
+(``collect_checkpoint_value_hashes``), each prefix also has a second state:
+the SHA-256 of ``to_json(json.loads(head))`` followed by
+``to_json(json.loads(e_i))``. Its head is a pure function of the canonical head
+text and each of its contributions a pure function of ``V_i``, so it is keyed
+by the same ``keys[i]`` and stored beside the canonical state. A prefix stored
+without it (computed outside such a scope) never resumes a collecting chain.
+
 A state is recorded only right after it was computed from the actual encoded
 canonical events. It never decides acceptance and is never persisted: it only
 skips re-encoding a prefix whose value was already encoded in this process.
-Bounded (``MAX_STATES`` small hash states, least recently used evicted).
+Bounded (``MAX_STATES`` entries of at most two small hash states, least
+recently used evicted).
 """
 
 from __future__ import annotations
@@ -78,27 +89,43 @@ def chain_keys(head: bytes, events) -> list[bytes] | None:
     return keys
 
 
-def longest_known(keys: list[bytes]):
-    """``(count, copy of the state after count events)`` of the longest remembered prefix, else ``(0, None)``."""
-    with _lock:
-        for count in range(len(keys) - 1, 0, -1):
-            state = _states.get(keys[count])
-            if state is not None:
-                _states.move_to_end(keys[count])
-                return count, state.copy()
-    return 0, None
+def longest_known(keys: list[bytes], *, auxiliary: bool = False):
+    """``(count, state, value-hash state)`` of the longest remembered prefix.
 
-
-def remember(keys: list[bytes], hashes) -> None:
-    """Record ``hashes[i]`` (the state after ``i`` events) under ``keys[i]``.
-
-    ``hashes[0]`` is the head state and is not recorded; ``None`` entries
-    (prefix states that were resumed rather than computed) are skipped.
+    Copies of the states after ``count`` events; ``(0, None, None)`` when no
+    prefix is known. With ``auxiliary`` only a prefix that also has its
+    value-hash state qualifies; otherwise that state is returned as None.
     """
     with _lock:
-        for key, state in zip(keys[1:], hashes[1:]):
-            if state is not None and key not in _states:
-                _states[key] = state.copy()
+        for count in range(len(keys) - 1, 0, -1):
+            known = _states.get(keys[count])
+            if known is None or auxiliary and known[1] is None:
+                continue
+            _states.move_to_end(keys[count])
+            return count, known[0].copy(), known[1].copy() if auxiliary else None
+    return 0, None, None
+
+
+def remember(keys: list[bytes], hashes, auxiliary=None) -> None:
+    """Record ``hashes[i]`` (the state after ``i`` events) under ``keys[i]``.
+
+    ``auxiliary``, when given, is the value-hash chain aligned with ``hashes``
+    (same length; see the module notes). ``hashes[0]`` is the head state and is
+    not recorded; ``None`` entries (prefix states that were resumed rather than
+    computed) are skipped. A known prefix gains a missing value-hash state.
+    """
+    if auxiliary is not None and len(auxiliary) != len(hashes):
+        auxiliary = None
+    pairs = zip(keys[1:], hashes[1:], auxiliary[1:] if auxiliary is not None else [None] * (len(hashes) - 1))
+    with _lock:
+        for key, state, value_state in pairs:
+            if state is None:
+                continue
+            known = _states.get(key)
+            if known is None:
+                _states[key] = (state.copy(), value_state.copy() if value_state is not None else None)
+            elif known[1] is None and value_state is not None:
+                _states[key] = (known[0], value_state.copy())
         while len(_states) > MAX_STATES:
             _states.popitem(last=False)
 

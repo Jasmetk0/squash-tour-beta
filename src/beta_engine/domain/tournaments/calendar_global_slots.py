@@ -138,19 +138,25 @@ def _replay_fingerprint(value, *, sporting=False):
     return fingerprint
 
 
-def _resume_from_memo(entry, value, events, hashes):
+def _resume_from_memo(entry, value, events, hashes, auxiliary=None):
     """Start an empty chain from the longest remembered value prefix of ``value``.
 
-    Returns ``(events resumed, chain keys or None)``; see checkpoint_prefix_memo.
+    ``auxiliary`` is the chain's value-hash list when it collects one: then
+    only a prefix remembered with its value-hash state resumes, and both chains
+    continue from it. Returns ``(events resumed, chain keys or None)``; see
+    checkpoint_prefix_memo.
     """
     keys = prefix_memo.chain_keys(entry['head'], value.events)
     if keys is None:
         return 0, None
-    known, state = prefix_memo.longest_known(keys)
+    known, state, value_state = prefix_memo.longest_known(keys, auxiliary=auxiliary is not None)
     if known:
         events.extend(value.events[:known])
         hashes.extend([None] * (known - 1))  # resumed, not computed: never recorded
         hashes.append(state)
+        if auxiliary is not None:
+            auxiliary.extend([None] * (known - 1))
+            auxiliary.append(value_state)
     return known, keys
 
 
@@ -233,8 +239,8 @@ def _incremental_checkpoint_fingerprint(value, scope):
     if auxiliary is not None:
         del auxiliary[shared + 1:]
     keys = None
-    if shared == 0 and auxiliary is None and not collect:
-        shared, keys = _resume_from_memo(entry, value, events, hashes)
+    if shared == 0:
+        shared, keys = _resume_from_memo(entry, value, events, hashes, auxiliary)
     for event in value.events[shared:]:
         encoded = encode(event.model_dump(mode='json'))
         state = hashes[-1].copy()
@@ -253,7 +259,7 @@ def _incremental_checkpoint_fingerprint(value, scope):
     result.update(entry['suffix'])
     fingerprint = result.hexdigest()
     if keys is not None:
-        prefix_memo.remember(keys, hashes)
+        prefix_memo.remember(keys, hashes, auxiliary)
     _remember_appendable_checkpoint(fingerprint, hashes[-1], entry['suffix'], len(value.events))
     if auxiliary is not None and len(auxiliary) == len(hashes):
         equivalent_value = auxiliary[-1].copy()

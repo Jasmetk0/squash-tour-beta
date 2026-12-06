@@ -1,0 +1,54 @@
+# Druhý průchod — R90-15: historické finanční definice a rozdělení odměn
+Rešerše 2026-12-06. D = doloženo v rozsahu pramene, O = odvozeno, N = neověřeno, R = rozpor. Navazuje na [open_inventory.md](open_inventory.md), [player_guide_1997_evidence.md](player_guide_1997_evidence.md), [modified_best18_audit.md](modified_best18_audit.md). Pouze skutečný tenis, bez změny turnajových profilů, runtime nebo importní autority.
+
+## Výsledek
+D oficiální historické tabulky AELTC pokrývají všech 13 sezon 1990–2002, mužská MD a Q, 104 + 39 = 143 sazeb v GBP, viz [wimbledon_prize_money_1990_2002.md](wimbledon_prize_money_1990_2002.md). D dobová reprodukce Player Guide 1997 výslovně odlišuje on-site prize money od hospitality, ATP newsletter 2002 používá total financial commitment pro hlavní kategorie. D různé částky na dobovém ATP losu a ITF archivní stránce u stejné edice (Vídeň, Miami 2002). O rozdíly jsou kompatibilní s odlišným finančním rozsahem, ne automaticky chyba ani prokázaný poplatek. D dobový článek 1997 o appearance guarantees: přípustné v World Series, zakázané v Championship/Super9; přesný normativní text a skutečné platby N. Úplné finanční tabulky ATP 1990–02 nezískány.
+
+## Prameny
+| ID | Zdroj a lokátor | Co dokládá |
+|---|---|---|
+| FIN15-01 | [AELTC, Wimbledon Compendium 2019, s.308–310](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=308), Gentlemen’s Singles Championship, Qualifying Competition | Oficiální retrospektivní tabulky, všechny tři stránky vizuálně zkontrolovány (PDF index 307–309). Celá MD/Q řada 1990–2002, GBP. Nejde o bankovní záznam skutečných výplat. |
+| FIN15-02 | [AELTC, Prize Money and Finance](https://www.wimbledon.com/en_GB/the_championships/prize_money_and_finance), historical table 2002 | Indexovaný oficiální údaj o souhrnu Championships 8,825,320 GBP a mužském vítězi 525,000 GBP. Celá stránka neposkytla čitelný text; nepovažovat za úplnou účetní závěrku. |
+| FIN15-03 | [rec.sport.tennis FAQ 2/6, 3.5.1998](https://www.cix.co.uk/~wendyg/hostennis/rstfaq2.htm), ř.35–55, 82–102 | Datovaná reprodukce Player Guide pro 1997: částky v USD jsou on-site, hotelové plnění vyloučeno; Super9 průměrováno. N originální vydání a přesné hranice. |
+| FIN15-04 | [International Tennis Weekly, 11.2.2002](https://www.yumpu.com/en/document/view/26739151/international-tennis-weekly-steve-g-tennis), 2002 Tournament Point Allocations | Dobový indexovaný přepis: výslovný sloupec Total Financial Commitment pro TMS/International Series Gold/International Series; normativní finanční definice v dokumentu nedostupná, stránka při otevření nečitelná. |
+| FIN15-05 | [ATP, CA Tennis Trophy Vienna 2002, MD s.1](https://www.protennislive.com/posting/2002/337/mds.pdf) | Vizuálně ověřený dobový list: v hlavičce $765,000 bez slovního upřesnění finančního rozsahu. International Series Gold. |
+| FIN15-06 | [ITF, Vienna 2002](https://www.itftennis.com/en/tournament/vienna/aut/2002/m-cs-aut-02a-2002/draws-and-results/) | Oficiální archiv, $665,000 jako prize money, 7.–13.10.2002. |
+| FIN15-07 | [CA Tennis Trophy 2002, německá Wikipedia](https://de.wikipedia.org/wiki/CA_Tennis_Trophy_2002) | Sekundární rozlišení prize money 665K a commitment 765K; není originální účetní norma ani nezávislé potvrzení původu. |
+| FIN15-08 | [ATP, NASDAQ-100 Open Miami 2002, MD s.1](https://www.protennislive.com/posting/2002/403/mds.pdf) | Vizuálně ověřená hlavička $3,575,000, TMS, datum 18.–30.3. Rozsah částky v hlavičce neupřesněn; rozdíl kalendářního okna proti ITF zachovat. |
+| FIN15-09 | [ITF, Miami 2002](https://www.itftennis.com/en/tournament/miami/usa/2002/m-ms-usa-02a-2002/draws-and-results/); [ITF, San Jose 2002](https://www.itftennis.com/en/tournament/san-jose/usa/2002/m-ws-usa-01a-2002/draws-and-results/) | Oficiální archiv $3,075,000 a $375,000 označené prize money. |
+| FIN15-10 | [SportsBusiness Journal, 2002 ATP U.S./Grand Slam tournament directory, 25.8.2002](https://www.sportsbusinessjournal.com/Journal/Issues/2002/08/26/Special-Report/2002-ATP-Usgrand-Slam-Tournament-Directory/), ř.202–226 | Dobový finanční adresář (ATP/pořadatelé/SBJ), částky v USD, vítězné odměny a poznámka k celkovým GS fondům mužů i žen a vyloučení nepeněžních odměn. Označuje souhrny jako prize money, ale u některých ATP akcí jsou jiné než ITF. Část dat byla plánovaná (US Open). |
+| FIN15-11 | [Julie Cart, LA Times, 12.3.1997, Show Me the Money](https://www.latimes.com/archives/la-xpm-1997-03-12-sp-37316-story.html), ř.244–267 | D dobové rozlišení appearance guarantees od prize money a omezení podle kategorie; přiznaná existence neformálních plateb není důkaz jednotlivých porušení. |
+| FIN15-12 | [ATP Rulebook 2006, reprodukce](https://www.scribd.com/document/868073508/ATP-Rulebook-2006), §1.23, §2.01, §2.04, §8.04 E | Pouze pozdější srovnávací znění: on-site + poplatky tvoří commitment, konkrétní fee podle kategorie; hospitality povinnosti a kredit pro Challenger/Futures. Nepřenášet na 1990–02. Originál nezískán. |
+| FIN15-13 | [ITF, TMC Shanghai 2002](https://www.itftennis.com/en/tournament/tennis-masters-cup/chn/2002/m-mc-chn-01a-2002/draws-and-results/), [ATP Finals heritage 2000–](https://www.nittoatpfinals.com/en/heritage/results-2000-2023), ročník 2002 | D deklarovaných 3.7M USD a devět individuálních odměn, součet 3.63M. Zbývajících 70K N; nezapočítávat domnělé výdaje/alternate. |
+
+Screenshoty FIN15-01 (3 strany), FIN15-05, FIN15-08 (1 strana každý) vizuálně ověřeny, plné PDF bajty a kontrolní hashe nezískány. Pokus o screenshot 2020 Compendium selhal; důkaz tvoří 2019 vydání. Pokus otevřít ATP MD San Jose 2002 nebyl úspěšný.
+
+## Finanční definice a provenance
+| Pole / koncept | Historický význam a omezení |
+|---|---|
+| On-site prize money | Částka určená na odměny v soutěži; 1997 přepis výslovně vylučuje ubytování. N zda konkrétní archiv zahrnuje Q, MD, debl a jiné soutěže. |
+| Total financial commitment | Sloupec dobového ATP newsletteru 2002, nikoli nutně součet individuálních odměn. Pozdější norma 2006 zahrnuje on-site prize money a poplatkové závazky. Přesná složení 1990–02 N. |
+| Hospitality (+H) | Nepeněžní plnění (např. ubytování), v rankingových třídách nižších okruhů může měnit bodový kredit bez navýšení on-site částky. N detailní podmínky ročníků. |
+| Appearance guarantee | Odměna za účast nezávislá na dosaženém kole. Dobový tisk uvádí povolení v World Series 1997, nikoli Super9/Championship. N jednotlivé smlouvy. |
+| Odměna za dosažené kolo | Tabulková sazba za konečný výsledek, ne kumulativní součet všech předchozích kol. N WO/retirement/LL/Q postup výjimky. |
+| Gross tournament purse | Rozsah soutěží a měna musí být doloženy; GS společný fond nelze označit za mužskou dvouhru. |
+| Actual payout | Skutečné připsané plnění; vyžaduje účetní nebo výplatní dokument, nikoli samotný nominální sazebník. |
+
+D 1997 rozdíl on-site vs H a průměrování Super9 (FIN15-03). D 2002 Race finanční štítky TMS 2.95M, Gold 1M/800K, International 1M/800K/600K/400K (FIN15-04). N přesné hranice zařazení konkrétního nestandardního commitmentu, změna měnové konverze a úplný seznam poplatků; nelze použít 1997 on-site matice na 2002 TFC bez rozlišení.
+
+## Diskriminační případy 2002
+| Turnaj | ATP / dobový adresář | ITF prize money | Rozdíl | Evidence |
+|---|---:|---:|---:|---|
+| Vienna | 765000 | 665000 | 100000 | FIN15-05/06/07 |
+| Miami | 3575000 | 3075000 | 500000 | FIN15-08/09/10 |
+| San Jose | 400000 | 375000 | 25000 | FIN15-09/10 |
+
+USD, nominální historické částky; u San Jose pouze adresář, nikoli ATP los. O: Vienna +100K a San Jose +25K jsou kompatibilní s pozdější fee 2006 Gold a International (FIN15-12), ale shoda není důkaz totožnosti poplatků v 2002. Miami +500K není vysvětlitelných samotným 250K základním Masters fee v 2006; další složky N. Žádné automatické zpětné dopočty, žádná změna údajů jednotlivých turnajových profilů. Sekundární německá Wikipedia podporuje význam obou vídeňských částek, ale bez originálního předpisu 2002 zůstává přesné přiřazení hlavičky jako TFC O. Tiskový adresář výslovně říká, že uvádí cash, ale jeho částka nemusí být stejný rozsah jako ITF. Finanční závazky, skutečné odměny a historické rankingové prahy evidovat samostatně.
+
+## Další historické benchmarky
+FIN15-10: dobový adresář San Jose 400K, vítěz 51,500; Washington a Indianapolis 800K, vítězové po 111,600; Miami 3.575M, vítěz 456K. O stejný vítězný šek 51,500 je uveden i u více dalších 400K akcí. Neprokazuje kompletní procentuální tabulku ani shodnou distribuci kvalifikace/deblu. GS částky v USD jsou konvertované/reportované, u Wimbledonu preferovat původní GBP tabulku FIN15-01. Katalog USA je užitečná bibliografická stopa pro R90-16: vlastník/pořadatel, návštěvnost, kapacita a vysílání, ale není licenční předpis.
+
+FIN15-11: appearance guarantees jsou samostatný finanční tok, nelze je zahrnout do bodové třídy nebo běžné výplaty po kolech; reportované příklady nejsou doložené účetní transakce. N sankce, případná výjimka a rozsah závazků v ostatních sezonách. 
+
+## Další otevřené kroky
+Získat originální ATP Player/Media Guide a finanční přílohy 1990–02, zejména povinné rozpisy MD/Q/deblu podle geometrie a finanční třídy, fee a přesný TFC; další GS dobové sazebníky v původních měnách; H a appearance guarantee normy, přepočty měn a withholding/tax; účetní potvrzení skutečných odměn a nevysvětlených rozdílů Finals. R90-15 částečně podloženo, normativně otevřeno; 143 sazeb Wimbledon ověřeno v oficiálním kompendiu, ostatní tabulky nelze doplnit extrapolací. Žádný runtime.

@@ -26,3 +26,6 @@ Stav ROZPRACOVÁNO. Neověřená hodnota není nula ani moderní default.
 | 20 analýza | částečně O | doplnit historické edge cases po dokončení evidence; žádná implementace |
 
 Priorita: nyní dostupný souvislý indexovaný lednový ATP rulebook použít pro vstupy, LL, seeds, scheduling a finance; obrazové ověření stále chybí. Nové soubory nejsou součástí ověření historické pravdivosti stávajícím research.py.
+
+## Stav po třetím bloku
+Oblasti 7–10: podstatně doplněny v entries_draws.md. Zbývá přesná slotová tabulka §7.16, úplné priority shodných rankingů, detail vacancy před Q, regiony SE a GS vlastní vstupy/LL. Starší položky inventury číst s tímto doplněním. Další priorita: Grand Slam předpis, plánování a zápasové formáty §7.21–24, finance a licence. Obrazový audit ATP PDF nadále N.

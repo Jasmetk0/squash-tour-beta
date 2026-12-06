@@ -58,3 +58,6 @@ D [A4 §7.18–19]: BYE: 28 top 4; 48/96 všichni nasazení; 56 top 8; plný 32 
 Viz changes.md. ATP 500 čtyřhra v roce 2015 zahrnovala celosezonní zkušební kvalifikaci (4 týmy, 2 seeds, 3 DA + 1 WC, 1 postup; 45 bodů Q, 25 za finálovou prohru s výjimkou BYE) [A4 §7.03 B, A3 §7.09 B.2]. Mimo primární dvouhru, ale důležité pro oddělení disciplín.
 
 O (analýza, bez implementace): budoucí simulace potřebuje oddělit rankingové portfolio od závazků účasti, DA snapshot od seed snapshotu, PR od aktuálního rankingu, nominální SE rezervu od skutečného obsazení, bracket size od počtu hráčů, odměnu od bodů a jednotlivé výsledky Davis Cupu od jeho souhrnného rankingového slotu. Historické civilní termíny a časová pásma se nemají přepisovat na W52. Master v90 §4.12 vylučuje nižší/týmové soutěže z plného ATP Earth obsahu; jejich evidence zde pouze vysvětluje reálný ranking.
+
+## Doplnění třetího bloku
+[entries_draws.md](entries_draws.md) rozšiřuje §7.03–20 o relativní uzávěrky včetně Monte Carla, rezervní seznamy, SE, WC, Q kapacity, nasazení a LL. Obsahuje přesně datované změny 26.4. a 4.5.2015. Při rozporu s dřívějším stručným přehledem je rozhodující konkrétní datované znění; úplná geometrie seed slotů zůstává otevřená.

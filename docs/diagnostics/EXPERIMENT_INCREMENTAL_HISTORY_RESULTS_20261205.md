@@ -453,6 +453,7 @@ seedech a konfiguraci, včetně reprezentativního 1 040hráčového scénáře.
 | `tests/domain` s F+H+S+Y | **1 590 passed, 0 failed** |
 | gate (7 souborů HTTP/SQLite vč. retry/rollback/restore/fork/restart) s Y, 1. běh | 84 passed, **2 failed** — skutečná regrese izolace, viz níže |
 | gate s Y po opravě | **88 passed, 0 failed, 0 skipped** (18 min 56 s) |
+| finální head `10f406d`: gate s Y / bez příznaků (výchozí cesta) | **88/88** (16 min 20 s) / **88/88** (18 min 29 s); JUnit 0 failures, 0 errors, 0 skipped |
 | tamper matice s Y | všech 9 verdiktů shodných s X (`all_expected: true`; poškozené → 409, control/orphan → 200) |
 | unit testy Y (11) | passed; jeden z nich našel chybu (NaN uvnitř `FrozenList` by se internovala) — `_nan_free` je nyní fail-closed |
 | parita DB, 6 celých Runů A/X/Y | všech 112 tabulek shodných s A (normalizace jen časových razítek) |

@@ -19,7 +19,8 @@
 | 2020–2022 | Pandemic interruption and special ranking periods (J10); Junior Finals absent 2020–22 (J11/J12), no 2020 world champion award (J2). Do not apply men's professional ranking exceptions. |
 | 2023-01-01 | Grade names replaced by J30–J500, Slams retain distinct name; ITF announcement 6 Dec 2022 (J13). |
 | 2023 | Junior Finals return to Chengdu after 2015–19 editions (J11/J12). |
-| 2025 | Junior Finals winner rises to 1000 points (J14, 2025 change summary); 2026 confirms (J15). |
+| 2025 | Junior Finals winner rises to 1000 points (J14, 2025 change summary). |
+| 2026 | July event-specific rules replace fixed placement awards with additive match participation/win points; maximum champion 1000, actual boys' champion 940. See [Junior Finals history](junior-finals-2015-2026.md). |
 
 ## Grades and competition types
 

@@ -29,7 +29,7 @@ D A3/A5 §7.10 s.94–98 a A7. Podmínka pokračování ve způsobilém eventu v
 Při převisu dle posledního rankingu nebo způsobilého PR. Pokud již PR zajišťuje DA, nemůže založit SE ani neoprávněnou přednost. Hráč odhlášený z ATP Q, protože stále hraje, může být na konci Challenger SE listu i při hypotetické DA, **nikoli pokud byl top 50 k -21 dnům**. Potvrzení SE do jedné hodiny po kvalifikujícím zápase. U ATP nevyužitá rezerva před startem Q → původní DA; u Challengeru před pátečním polednem původní seznam, po něm on-site list se zachovanou způsobilostí. Při předčasném main losu nejisté SE pozice kombinovat s Q/SE sloty a příslušného hráče následně vylosovat do volné pozice. Pokud potvrzený SE ještě před startem Q získá DA z původního seznamu, SE uvolní dalšímu hráči. N: úplné geografické regiony Exhibit M.
 
 ## Wild Cards a přestupy
-D A3/A5 §7.12–13 s.99–102. Pět main singles WC v ATP roce je limit pouze pro WC, u nichž by hráč byl DA na původním seznamu. Po šestiměsíčním zranění lze žádat +1. Další výjimka pro hráče 35+ k 31.12. s příslušným historickým statusem (GS/Finals vítěz, bývalá #1 nebo další předepsaná podmínka); úplný výčet ještě ověřit. WC se může nasadit, po finalizaci main losu nemění status na DA. Q WC může před startem Q přejít na main DA. Nevyužitá main WC → DA před Q, po startu Q → LL. A+ dodatečná ATP 500 WC do pátečního poledne US Eastern, jinak DA. Bez platby za WC.
+D A3/A5 §7.12–13 s.99–102. Pět main singles WC v ATP roce je limit pouze pro WC, u nichž by hráč byl DA na původním seznamu. Po šestiměsíčním zranění lze žádat +1. Další výjimka pro hráče dosahující 35 let do 31.12. daného ATP roku: bývalý singles šampion GS, šampion ATP World Championships/Tennis Masters Cup/World Tour Finals, bývalá singles #1 před lednem 2000 nebo bývalá year-end #1. ATP může na žádost povolit jiné výjimky. WC pro smluvní turnaj nabídnutá do 24 h od entry deadline hráči s nedostatečným rankingem nečerpá kvótu (§7.12 B, S1 s.99–100; obraz originálu N). WC se může nasadit, po finalizaci main losu nemění status na DA. Q WC může před startem Q přejít na main DA. Nevyužitá main WC → DA před Q, po startu Q → LL. A+ dodatečná ATP 500 WC do pátečního poledne US Eastern, jinak DA. Bez platby za WC.
 
 A7: po 16.4. v dokumentu zaznamenáno upřesnění §7.12 s.100, že i po provedení Q losu, před prvním míčem Q, může hráč přijmout main WC v libovolném ATP/Challenger eventu a jeho místo doplní Q alternate. Text prosincového S1 obsahuje již velmi podobný případ; proto nejde o prokázaný zcela nový mechanismus, nýbrž upřesnění rozsahu. Účinnost označena okamžitě, přesný den N. Po startu Q nelze obejít prohru main WC. Odlišit právo přijmout WC od případné sankce za odhlášení (§7.03/05).
 
@@ -77,3 +77,19 @@ D S1 §7.20 s.109–113, stejný algoritmus jako od 4.5.2015. Poražení posledn
 Zbývající pořadí rankingové; hráč musí skutečně odehrát a prohrát Q. Denní registrace do 30 min před prvním plánovaným zápasem; seznam dostupný nejméně hodinu před uzávěrkou. Při zpoždění programu supervisor upraví uzávěrku. Připravenost do 5 min po punctuality defaultu; nepřipravený klesá pro den na konec skupiny podle Q kola. Pokud právě hraje doubles, přeložení pouze bez nepřiměřeného narušení programu nebo nutnosti druhého zápasu vítěze. Vacancy lze vyplnit před prvním míčem prvního zápasu odstoupivšího, walkover již považován za odehraný. Používá se list dne vzniku vacancy před posledním singles zápasem; pokud je prázdný, další den, jinak walkover (case s.113). Více současných pozic losem. N: audit §7.20 v říjnovém obrazu a úplný seznam dalších výjimek.
 
 O: sign-in alternate, finální DA cutoff, automatický withdrawal a los nejsou jeden okamžik. Datum změny 4.7.2016 je nutné držet odděleně od data vydání aktualizace 30.8.2016.
+
+## Závěrečný audit — doplněné vstupní výjimky
+D A5 §7.03 A.6 s.81–82: ATP 250 může použít jednu emergency substitution, jestliže odstoupí dva z jeho top 4 seedů, nejméně jeden z top 2, a nově přijatý hráč podle posledního rankingu (včetně WC) bude top 2 seedem. Časové okno od pondělí týdne před eventem do pátku 12:00 US Eastern; pokud druhé odstoupení nastane v poslední hodině, lhůta se prodlouží o hodinu. Má-li turnaj při páteční uzávěrce volnou WC, tento mechanismus neplatí. Bez včasné kvalifikované náhrady další DA. Obejitý DA hráč dostane peníze za první kolo, pokud nezíská main vstup do některé jiné soutěže; nejde o přidělení rankingových bodů. Datum, místo či povrch změněného eventu může vyvolat nové entry/withdrawal deadline (§7.03 A.4).
+
+D A5 §7.11 A.1: veřejný main singles los nejdříve v pátek 12:00 US Eastern před event týdnem, nejpozději 22:00 místně dva dny před prvním hracím dnem, pokud ATP nepovolí výjimku písemně. Challenger main vacancy po pátečním poledni: společný seznam místních Q přihlášených a původních alternates, kteří osobně telefonicky zachovali způsobilost u supervisora; řazení posledním rankingem, jen jeden živý alternate list (§7.03 A.3).
+
+D A5 §7.06–07 s.88–89: jeden event za týden, výjimka pro Q dalšího týdne se souhlasem supervisora a bez speciálního scheduling; při kolizi přednost již hranému main. Top 10 k -21 dnům zákaz Challenger singles, hypotetický GS DA zákaz Challenger v prvním týdnu GS. Hráči 11–50 k -21 dnům jen schválenou WC:
+| Challenger USD/EUR | Souběh ATP | Bez souběhu ATP / 2. týden GS, IW, Miami |
+|---|---:|---:|
+| 125000/106500 | 2 | 4 |
+| 100000/85000 | 1 | 3 |
+| 75000/64000 | 1 | 2 |
+| 50000/42500 | 1 | 1 |
+| 40000/35000 | 0 | 0 |
+
+Q WC se do této main kvóty nezapočítává; při poklesu mimo top 50 může hráč podepsat Q bez WC. Jde o nezávislé potvrzení shody s 2015. Obraz s.89 se nepodařilo získat, strukturovaná tabulka A5 a text S1 souhlasí.

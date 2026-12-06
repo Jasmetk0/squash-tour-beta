@@ -1,4 +1,4 @@
-# 2016 — změny proti 2015 (první blok)
+# 2016 — změny proti 2015 (konsolidace)
 | Oblast | 2015 | 2016 | Evidence a účinnost |
 |---|---|---|---|
 | Davis Cup body | do 625 | bez nových bodů | A1 §9.03 G, R1 §266; od 2016; A4 staré body až do expirace |
@@ -44,3 +44,6 @@ A7 poslední revize 30.8.2016 není automaticky datum účinnosti. LL základní
 | Challenger payout | předfinancování dle skupiny | nový 6 týdnů, od 2014 4 týdny, před 2014 pátek; od 2017 plán pro všechny existující 4 týdny |
 
 A5/A10 Exhibit J: Challenger 10 singles rozpisů shodných s 2015. C6 oficiálně potvrzuje 2016 přesuny Zagreb→Sofia, Bogotá→Los Cabos, Valencia→Antwerp. Neznámé právní převody a přesná data účinnosti neodvozovat z dat dokumentů.
+
+## Závěrečná kontrola
+D A5 §7.03 A.6 a §7.07, S1 §7.12 B: doplněny emergency substitution, Challenger play-up a úplná výjimka WC 35+. Nově doložené pravidlo není automaticky novým pravidlem roku 2016; play-up tabulka odpovídá 2015. A5 §1.11 potvrzuje D1/D2 hranice a lékařské povinnosti. Úplná meziroční diff všech ustanovení zůstává N. K roku 2017 ověřit zejména omezení opakovaného Masters withdrawal, nové Futures minimum, předfinancování Challengerů a zda Challenger Finals byly definitivně vyřazeny z normativní tabulky.

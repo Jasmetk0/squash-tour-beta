@@ -35,3 +35,6 @@ H = hospitality; Challenger s H dostane body vyšší třídy. R32 nula plyne z 
 D A1 §9.03 G.5 footnotes. Nové Davis Cup body od 2016 neexistují; staré body přechod viz rules.md. OH nejsou v bodové tabulce; ITF AGM 2016 (O2 s.130, obrazově ověřeno) výslovně potvrzuje dohodu o nepřidělování bodů v Riu, viz olympics.md.
 
 Pozor: 125 bodů Challenger Tour Finals je stále normativní řádek §9.03 G, nikoli doložené přidělení v sezoně 2016. Turnaj 2016 se podle dobového tisku nekonal; viz finals.md.
+
+## Audit §9.03 G.2–5
+A5 s.198–200 znovu potvrzuje 16/8 za poslední/předposlední prohru GS Q, 16/8 (podle main kapacity) M1000 Q poslední prohru, 10/4 pro 500 a 6/3 pro 250. První Q prohry bez bodů, pro GS to plyne z absence další oceněné fáze. U 500/250 první main prohra má vždy nulu za main, i když jde o R64, a kvalifikant si zachovává případné Q body. U nižších okruhů v §9.03 G.4 nejsou body za prohry v Q alokovány. Kontrola tabulky A1 a A5; obraz A1 s.199 z prvního bloku, opakovaný přístup k dalším stranám nedostupný. 

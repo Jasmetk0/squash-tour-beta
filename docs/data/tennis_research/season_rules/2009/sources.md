@@ -1,0 +1,24 @@
+# 2009 — zdrojový katalog
+S1 [Deutscher Tennis Bund v ATP Tour, 610 F.3d 820 (3d Cir. 2010)](https://law.justia.com/cases/federal/3d-cir/2010/610-f3d-820.html), str.825–827, pozn.1–3, právní primární dokument o reformě, nikoli samotný sportovní předpis. 
+S2 [ATP Tour Inc. financial statements, Companies House](https://find-and-update.company-information.service.gov.uk/company/FC027122/filing-history/MzEwNDI3NTEzOWFkaXF6a2N4/document#page=18), tištěná str.16 pozn.12 2009 Changes, dobový primární účetní dokument o plánované reformě. Text čitelný, screenshot selhal. 
+S3 [ATP statement 31.8.2007, reprodukce CoreTennis](https://www.coretennis.net/majic/pageServer/0p0100006b/en/ATP-Tour-2009.html%26lang%3Den), oznámené 2009 Masters venues a plán 10 turnajů500. Ne finální pravidlo.
+S4 [ATP Results Archive 2009](https://www.atptour.com/en/scores/results-archive?year=2009), oficiální retrospektivní index skutečných edic, nikoliv úplný normativní kalendář.
+S5 [Open Era Rankings 2009–18](https://www.openerarankings.com/RankingRules2009), retrospektivní rekonstrukce, používat pouze explicitní ročníky a zvlášť označené O. 
+S6 [Foro del Tenis, Normas y Sistema de puntuación del Ranking ATP 2009](https://www.forodeltenis.com/noticias-de-tenis-y-tenis-en-general/normas-y-sistema-de-puntuacion-del-ranking-atp-2009/), diskuse z počátku ledna2009, dobový neoficiální souhrn, nikoli předpis. 
+S7 [ITF Points Tables and Rankings History 2020](https://www.itftennis.com/media/6414/itf-points-explained.pdf#page=3), sekce Rankings history/Men, oficiální retrospektiva konce singlového Race; text ověřen, screenshot selhal. 
+S8 [ATP Brisbane M](https://www.protennislive.com/posting/2009/339/mds.pdf), str.1 obraz ověřen, 4.–11.1.2009.
+S9 [ATP Rotterdam M](https://www.protennislive.com/posting/2009/407/mds.pdf), str.1 obraz ověřen.
+S10 [ATP Rotterdam Q](https://www.protennislive.com/posting/2009/407/qs.pdf), str.1 obraz ověřen.
+S11 [ATP Montréal M](https://www.protennislive.com/posting/2009/421/mds.pdf), str.1 obraz ověřen.
+S12 [ATP Montréal Q](https://www.protennislive.com/posting/2009/421/qs.pdf), str.1 obraz ověřen.
+S13 [ATP London Finals M](https://www.protennislive.com/posting/2009/605/mds.pdf), str.1 obraz ověřen, rozpor body vítěze.
+S14 [2009 ATP World Tour](https://en.wikipedia.org/wiki/2009_ATP_World_Tour), sekundární tabulky Tour changes, year-end rankings a points distribution; kandidátní převod 29.12.2008, kalendář.
+S15 [Brisbane Q pod chybnou cestou 2009](https://www.protennislive.com/posting/2009/339/qs.pdf), obraz má datum3.–10.1.2010 a neúplný los; **nepoužít pro2009**.
+S16 [ATP Miami M](https://www.protennislive.com/posting/2009/403/mds.pdf), str.2 obraz ověřen, str.1 screenshot selhal, text dostupný.
+S17 [ATP Miami Q](https://www.protennislive.com/posting/2009/403/qs.pdf), text str.1, screenshot selhal; kvalifikační body12/7/0.
+S18 [AELTC Wimbledon M](https://assets.wimbledon.com/archive/draws/pdfs/draws/2009_MS_A4.pdf), str.1 obraz ověřen.
+S19 [ATP Tournament History 2018](https://www.atptour.com/-/media/08887c4b3be347dd8a2d701c23fcd587.pdf#page=15), indexovaný text 2009 London, neověřený obraz, rozporné výplaty/výsledky proti S13; kandidátní alternate fee70k.
+S20 [A matrix-based ranking method with application to tennis](https://www.academia.edu/22582791/A_matrix_based_ranking_method_with_application_to_tennis), akademická sekundární práce, tabulka13 potvrzuje výpočet1300 Davydenko.
+S21 [Associated Press, Tennis: Davis Cup players to get ranking points](https://www.honoluluadvertiser.com/article/2008/Apr/09/br/hawaii80409016.html), 9.4.2008, dobová zpráva o dohodě ATP/ITF.
+S22 [British Tennis Forum, Battle for the top](https://britishtennis.activeboard.com/t21628599/battle-for-the-top/?direction=next&page=1&sort=oldestFirst&ts=first), příspěvek20.10.2008 reprodukuje dobovou Davis Cup tabulku a odkaz na originál; ne autentický předpis.
+S23 [Rulebook index](https://livetennisapi.com/data/tennis-rulebooks), řádek2009 odkazuje na [archiv ATP 26.6.2009](https://web.archive.org/web/20090626140103/http://www.atpworldtour.com:80/~/media/21C8C557C63D49E5AA1F280ECE37FCF7.ashx); přímý i id_ archivní přístup a moderní media hash cesta selhaly. Index není důkaz obsahu. N úplný rulebook, původní ATP FAQ, amendment files, GS/ITF předpis. Monte Carlo M a Indian Wells M PDF cesty nedostupné. PDF bajty/hash N.

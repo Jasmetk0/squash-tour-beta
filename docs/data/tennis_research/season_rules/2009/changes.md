@@ -1,0 +1,8 @@
+# 2009 — změny a účinnost
+- D S1 str.825–827, S2 pozn.12, S3: Brave New World přijato 2007, platí 2009; TMS -> Masters 1000, IS Gold -> ATP World Tour 500, IS -> ATP World Tour 250 jako systémové přejmenování (nikoliv zaručená kontinuita každé licence). Vítězné body odpovídají názvu, finance již neurčují variabilní hlavní bodovou stupnici. 
+- D S1,S2: TOP30 místo TOP50; 8 povinných Masters místo původních9 a 4 turnaje druhé třídy místo 2 Gold. Monte Carlo nepovinný Masters s 1000 body, dohoda po žalobě dle S1 pozn.3. Soudní spor Hamburg: rozhodnutí jury 2008 ve prospěch ATP, odvolací soud 2010 potvrdil příslušná rozhodnutí; není to datum účinnosti reformy.
+- D S1,S4 a S14: Hamburg sestup do500, Shanghai nový Masters, Madrid přesun do jarní antukové části, londýnský Finals místo Shanghai; přesný vztah sanction licencí a převodu aktiva N. S14 seznam 11 kategorií 500: Rotterdam, Memphis, Acapulco, Dubai, Barcelona, Hamburg, Washington, Beijing, Tokyo, Basel, Valencia. O: úplný počet 250 dle sekundárního přehledu 40, neověřovat součet proti plánovanému registru bez samostatného auditu. 
+- D S7 konec původní dvojí škály singlového Race v2009; O S5/S6 nový bucket 4+8+4+2, přepočet starších bodů ×2, Finals 19.; přesná norma a změny během roku N.
+- D S21/S1 pozn.2 bodová vazba Davis Cup od2009; World Team Cup O. Nezahrnovat týmové turnaje do singlové ATP Earth kompozice.
+- D dříve získané 2008 evidence (../2008/discipline.md): jednotný TACP účinný1.1.2009; přesná pravidla roku 2009 čekají na vlastní zdroje.
+- D S18 Wimbledon M a advantage deciding set; historická retrospektiva pořadatele v ../2005/entries.md S29: od2009 nová LL loterie čtyř, při více než dvou vacancies počet+2. N původní dobový GS předpis a ATP LL režim2009.

@@ -365,8 +365,9 @@ def test_remembered_states_are_bounded_and_hold_no_model_objects(raw_checkpoint,
     assert 0 < memo.size() <= 2
     with memo._lock:
         assert all(type(key) is bytes and len(key) == 32 for key in memo._states)
-        assert all(type(state).__name__.startswith("sha256") or hasattr(state, "hexdigest")
-                   for state in memo._states.values())
+        assert all(type(entry) is tuple and len(entry) == 2 for entry in memo._states.values())
+        assert all(hasattr(state, "hexdigest") for entry in memo._states.values()
+                   for state in entry if state is not None)
     referrers = [r for r in gc.get_referrers(value.events[-1]) if r is memo._states]
     assert not referrers
 
@@ -387,3 +388,107 @@ def test_an_unserializable_event_hashes_in_full_without_memo(raw_checkpoint, mon
     value = _decode(json.loads(raw_checkpoint))
     assert _fingerprint(value) == _full(value)
     assert memo.size() == 0
+
+
+# ------------------------------------------------- value hashes of a collecting replay
+
+
+def _collected(value):
+    """``(fingerprint, comparison value hash)`` in a fresh collecting replay scope.
+
+    The scope collects value hashes exactly as the cold lineage replay does
+    (``calendar_native_competition._verify_competition_payload``).
+    """
+    from beta_engine.domain.tournaments import calendar_global_slots as slots
+
+    with slots.global_replay_projection_scope():
+        scope = slots._replay_projections.get()
+        scope["collect_checkpoint_value_hashes"] = True
+        fingerprint = value.fingerprint
+        return fingerprint, scope.get("checkpoint_value_hashes", {}).get(fingerprint)
+
+
+def _full_value_hash(value):
+    """Independent oracle: SHA-256 of the serializer's text of the canonical JSON value."""
+    import hashlib
+
+    from beta_engine.domain.run_revisions import canonical_json
+
+    ordered = json.loads(canonical_json(value.model_dump(mode="json")))
+    return hashlib.sha256(to_json(ordered, inf_nan_mode="constants")).digest()
+
+
+def test_the_collected_value_hash_is_the_serializer_hash_of_the_canonical_value(raw_checkpoint):
+    value = _decode(json.loads(raw_checkpoint))
+    assert _collected(value) == (_full(value), _full_value_hash(value))
+
+
+def test_a_collecting_replay_resumes_both_hashes_from_remembered_states(raw_checkpoint, monkeypatch):
+    body = json.loads(raw_checkpoint)
+    events = len(body["events"])
+    first = _CountEventEncodings(monkeypatch)
+    cold = _collected(_decode(body))
+    monkeypatch.undo()
+    second = _CountEventEncodings(monkeypatch)
+    warm = _collected(_decode(json.loads(raw_checkpoint)))
+    monkeypatch.undo()
+    expected = _decode(body)
+    assert cold == warm == (_full(expected), _full_value_hash(expected))
+    assert first.calls - second.calls == events
+
+
+def test_a_collecting_replay_never_resumes_a_prefix_remembered_without_its_value_hash(raw_checkpoint, monkeypatch):
+    body = json.loads(raw_checkpoint)
+    assert _fingerprint(_decode(body))  # canonical states only (no collection)
+    counter = _CountEventEncodings(monkeypatch)
+    collected = _collected(_decode(body))
+    monkeypatch.undo()
+    expected = _decode(body)
+    assert collected == (_full(expected), _full_value_hash(expected))
+    assert counter.calls >= len(body["events"])  # every event encoded again
+    # ... which completed the remembered prefixes: the next one resumes them.
+    again = _CountEventEncodings(monkeypatch)
+    assert _collected(_decode(body)) == collected
+    monkeypatch.undo()
+    assert counter.calls - again.calls == len(body["events"])
+
+
+def test_a_plain_replay_resumes_from_states_remembered_by_a_collecting_one(raw_checkpoint, monkeypatch):
+    body = json.loads(raw_checkpoint)
+    cold = _encodings(monkeypatch, _decode(body))
+    _memo().clear()
+    assert _collected(_decode(body))
+    assert cold - _encodings(monkeypatch, _decode(body)) == len(body["events"])
+
+
+@pytest.mark.parametrize("remembered_first", [True, False])
+def test_a_mutated_history_gets_its_own_value_hash(raw_checkpoint, remembered_first):
+    body = json.loads(raw_checkpoint)
+    if remembered_first:
+        assert _collected(_decode(body))
+    mutated = _decode(body)
+    container = _first_mutable(mutated.events[-1])
+    container[next(iter(container))] += 1
+    assert _collected(mutated) == (_full(mutated), _full_value_hash(mutated))
+    pristine = _decode(body)
+    assert _collected(_decode(body)) == (_full(pristine), _full_value_hash(pristine))
+
+
+def test_a_value_hash_failure_keeps_the_canonical_fingerprint_and_records_no_value(raw_checkpoint, monkeypatch):
+    from beta_engine.domain.tournaments import calendar_global_slots as slots
+
+    body = json.loads(raw_checkpoint)
+    original = slots.to_json
+
+    def refuse_events(value, *args, **kwargs):
+        version = value.get("schema_version", "") if isinstance(value, dict) else ""
+        if version.startswith(("calendar_global_slot.", "calendar_native_sporting_week.")):
+            raise ValueError("cannot write")
+        return original(value, *args, **kwargs)
+
+    monkeypatch.setattr(slots, "to_json", refuse_events)
+    fingerprint, value_hash = _collected(_decode(body))
+    monkeypatch.undo()
+    assert fingerprint == _full(_decode(body)) and value_hash is None
+    # Nothing incomplete was remembered as a value-hash state.
+    assert _collected(_decode(body)) == (fingerprint, _full_value_hash(_decode(body)))

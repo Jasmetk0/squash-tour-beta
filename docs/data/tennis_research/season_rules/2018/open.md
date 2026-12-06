@@ -1,5 +1,5 @@
 # 2018 — otevřená rešerše
-ROZPRACOVÁNO. D = doložené jádro, N = mezera, O = odvozeno, R = rozpor.
+**PROZKOUMÁNO (s otevřenými mezerami).** D = doložené jádro, N = mezera, O = odvozeno, R = rozpor.
 | Oblast | Stav | Další krok |
 |---|---|---|
 | 1 hierarchie | částečně D | licenses_calendar.md a laver_cup.md; úplný skutečný inventární součet mimo rozsah |
@@ -13,13 +13,13 @@ ROZPRACOVÁNO. D = doložené jádro, N = mezera, O = odvozeno, R = rozpor.
 | 9 los | D jádro | seed/BYE geometrie textově a početně, úplné před-Q výjimky N |
 | 10 draw | D jádro | ATP/Challenger 11 main, 6 Q; GS 128 main/Q obrazově; zvláštní ATP 64 N |
 | 11 formáty | částečně D | Finals/Next Gen, GS BO5 a deciding sets doloženy; úplné GS Q a Next Gen conditions N |
-| 12 scheduling | částečně D | scheduling.md: ATP odpočinek textově, GS obrazově; úplné ATP §7.21 a eventové výjimky N |
-| 13 sankce | částečně D | R2 10 main fine řádků textově; primární VIII, Q/Challenger, appeal a plný waiver N |
+| 12 scheduling | částečně D | scheduling.md: ATP odpočinek textově vč. A8 resetu po přerušení, GS obrazově; úplné ATP §7.21 a eventové výjimky N |
+| 13 sankce | částečně D | R2 dvě main fine tabulky po 5 rankových skupinách; A8 zdravotní waiver a EVP appeal, plná primární VIII a přesné Q/Challenger fine/appeal lhůty N |
 | 14 finance | částečně D | finance.md: A7 finance/FX a P1–P10 eventové rozpisy; originální Exhibit J, Q payout a ledger N; Next Gen R |
-| 15 licence | částečně D | A7 membership/sanction, dvě změny měst; §1.05, Bylaws a převody N |
+| 15 licence | částečně D | A7 membership/sanction, dvě změny měst; A8 §1.05 šest měsíců; Bylaws, výjimky a převody N |
 | 16 GS | D jádro | kompletní G1 získán, entry/seed/LL/payout/odpočinek obrazově; GS PR a individuální výjimky/Q formáty N |
-| 17 věk | částečně D | GS a Next Gen věk doložen; ATP §7.02 věkové kvóty a §1.11 členství/dues N; A1 D1/D2 medical |
+| 17 věk | částečně D | GS/Next Gen věk, A8 ATP §7.02 kvóty a service fee doloženy; §1.11 členství/dues a interval věkového počítadla N; A1 D1/D2 medical |
 | 18 změny | částečně D | A1 květen, A6 zářijové cases/TOC; úplný changes notice a kapitoly VII/X N, reformy 2019 odděleny |
 | 19 experimenty | částečně D | Next Gen §4.03 a trialy doloženy; finální conditions, coaching/no-ad/foot fault N; T1 letní clock, USO heat doloženy, přesná heat hranice N; Laver Cup 2018 doložen formát i předčasné ukončení |
-| 20 analýza | částečně O | konečný audit bez implementace |
-Další blok: závěrečný audit všech 20 oblastí, pokus doplnit primární VIII/Exhibit J a věkové kvóty; explicitní mezery, poté sezona 2019. CI registru neověřuje historickou správnost sezonních pravidel.
+| 20 analýza | částečně O | audit.md a analytická předávka bez implementace |
+Prioritní návrat při dostupnosti zdrojů: originální Exhibit J a VIII, úplné datované verze ATP, právní vysvětlení 5/10 Q a bonusového termínu, konečné Next Gen conditions a ledger, Bylaws a úplné GS Q formáty. Další sezona 2019. CI registru neověřuje historickou správnost sezonních pravidel.

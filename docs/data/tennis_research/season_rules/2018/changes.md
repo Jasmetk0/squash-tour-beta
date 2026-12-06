@@ -36,4 +36,7 @@ R: Q 250 větší draw 5/10 přetrvává (W1 pro 2018, A1 vs C1). Bonus splatnos
 ## Pátý blok
 - A7 září §3.08 payout po startu Q, explicitní cases pro hypotetický seed/BYE, rozdělení odměn při více vacancies před a po dokončení Q; viz finance.md. Friday 12:00 je late fine hranice, ne payout cutoff.
 - P1–P10 dobové eventové rozpisy potvrzují 10 finančních hladin 2018; úplný Exhibit J N. R2 confirms main fine tabulky, další primární VIII N.
-- Chennai→Pune a Memphis→New York doloženy; Laver Cup Chicago 13:8 ukončen po 11. utkání. C9 účetní souhrn vs C10 plán odděleny. Věkové kvóty ATP 2018 nezískány, nepřebírat bez ověření.
+- Chennai→Pune a Memphis→New York doloženy; Laver Cup Chicago 13:8 ukončen po 11. utkání. C9 účetní souhrn vs C10 plán odděleny. Věkové kvóty ATP 2018 v tomto bloku nezískány; doplněny v závěrečném auditu níže.
+
+## Závěrečný audit
+A8 textově potvrzuje věkovou tabulku §7.02 (14/8,15/12,16+ bez limitu), service fee §7.01, šestiměsíční lhůtu relocation §1.05, vybrané zdravotní waiver a reset délky utkání po >=30 min přerušení. Jde o potvrzení stavu 2018, nikoli doložené novinky oproti 2017. Neověřený zůstává celý originální Exhibit J, plná kapitola VIII a přesný vývoj verzí. 2019 nejprve ověřit skutečnou účinnost Challenger/ITF reformy, jednotlivé revize včetně reintegrace bodů, nové GS deciding-set formáty a shot clock, status Laver Cup a budoucí ATP Cup; neaplikovat oznámené plány automaticky.

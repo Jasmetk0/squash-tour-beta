@@ -17,7 +17,7 @@ Při narušení počasím supervisor posuzuje nový SF/F rozvrh, avšak case s.1
 | <60 min | 30 | 30 | 30 |
 | 60–90 min | 60 | 45 | 60 |
 | >90 min | 90 | 60 | 90 |
-Minuty; výjimka po sobě jdoucí singles/doubles finále. Textová tabulka A2 s.126 potvrzena, přesný reset při přerušení a ostatní denní limity ověřit v úplném obrazu vydání 2018; starší normu nezaměňovat za potvrzenou. G1 GS tabulka přímo obrazově.
+Minuty; výjimka po sobě jdoucí singles/doubles finále. Textová tabulka A2 s.126 potvrzena. Závěrečný audit A8 §7.21 G.3(d)(iv–v) dokládá také reset časové reference po přerušení nejméně 30 min (měřit od obnovení); kratší přerušení zahrnout do délky. Úplný obraz a ostatní denní limity N. G1 GS tabulka přímo obrazově.
 ## Viditelná časomíra — konkrétní zavedení v létě 2018
 D T1 11.7.2018 (primární společné oznámení), T2 identický institucionální webový přepis. 
 | Fáze | Nová procedura |
@@ -30,3 +30,5 @@ D T1 11.7.2018 (primární společné oznámení), T2 identický institucionáln
 Pre-match porušení vede k post-match fine, nikoli time violation. Při vypršení serve clocku time violation, pokud nebyl zahájen servisní pohyb. Přijímající se přizpůsobí rozumnému tempu servera. Rozhodčí může pozastavit, obnovit nebo resetovat na 25 s. Viditelné pro hráče, fanoušky i rozhodčího. Není to univerzální automatický stopwatch od konce výměny; rozlišit psaný časový limit, okamžik spuštění a diskreci.
 Ohlášené ATP mužské eventy: Washington, Rogers Cup Toronto (Montreal ženský v tomto roce, ověřit konkrétní ročník), Cincinnati, Winston-Salem, plus GS US Open. T1 uvádí i ženské San Jose a New Haven; nezařadit jako ATP. T3 dobový přehled 16.8. potvrzuje použití na Washington/Toronto/Montreal/Cincinnati; USO první GS main (T4, G10). T1 není důkaz povinného clocku na všech kurtech ATP v celé sezoně. T5 prosinec 2018 oznamuje povinný clock na Masters od 2019, ostatní eventy mohou volit; účinnost ověřit 2019. Next Gen zvláštní pravidla next_gen.md, nikoli totožná pre-match sekvence.
 N: úplné pozdější 2018 ATP změnové znění, přesný hardware po kurtech, eventové sankční sazby a timing exceptions; GS formáty a heat viz grand_slams.md. Žádné rozhodnutí o squash implementaci.
+
+A8 §8.03 M.4(o), s.178: standardní ATP interval 25 s od konce výměny do úderu dalšího servisu, 90 s changeover, 120 s set break; rozhodčí měří stopkami, bez předběžného upozornění před 25 s, další servis po fault bez průtahů. První time violation warning, další přesný text sankce v indexu neúplný. Viditelný clock podle T1 má vlastní okamžik spuštění. Obě procedury rozlišovat.

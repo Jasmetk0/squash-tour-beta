@@ -1,6 +1,6 @@
 # 2018 — historická pravidla mužského tenisu
 
-**Stav: ROZPRACOVÁNO — pátý blok (ranking, Finals, vstupy, GS, rozvrh, finance a sankce).** D = doloženo, O = odvozeno, N = mezera, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Pouze historická evidence, žádný squashový převod.
+**Stav: PROZKOUMÁNO (s otevřenými mezerami).** D = doloženo, O = odvozeno, N = mezera, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Pouze historická evidence, žádný squashový převod.
 
 ## Hierarchie, ranking a expirace
 D A1 §9.01–03 s.203–208 (květnové vydání): GS, Nitto ATP Finals, M1000, 500, 250, Challenger, Futures; Next Gen samostatný §4.03, ne bodová kategorie. Davis Cup bez nových bodů. ATP ranking pro commitment i ostatní: 4 GS, 8 povinných M1000, 6 nejlepších dalších způsobilých výsledků a zvlášť Finals. O: běžných 18 + Finals. Za každý povinný event, do jehož main hráč nevstoupil, nebyl ani se nestal DA, se uvolní další volitelný slot; u GS se zvažuje i hypotetická DA při přihlášení všech. Přijetí DA/Q/SE/LL či akceptace WC do povinného main způsobí započítání výsledku i bez účasti. Pokud je počet povinných akcí v období jiný, upraví se počet volitelných výsledků.
@@ -24,4 +24,7 @@ A2 §7.03–20 textově potvrzuje kvóty, alternate postup, WC, LL, BYE a seed s
 Získán kompletní dobový GSB 2018 G1, obálka, 50% payout, main/Q kvóty, seed/LL a odpočinek obrazově ověřeny. Rozlišen ATP vs GS payout, entry a věkový cutoff, časomíra a odpočinek. T1 11.7.2018 dokládá konkrétní letní zavedení viditelného clocku. ATP §7.21 částečně textově ověřen; úplný obraz a pozdější revize N.
 
 ## Doplnění pátého bloku
-A7 zářijová kapitola III potvrzuje finanční závazky a přesnou hranici startu Q pro on-site payout. P1–P10 potvrzují deset Challenger odměnových hladin eventovými losy, čtyři obrazově, šest textově. R2 tabulky fines 2018, L1–L3 formát a realizace Laver Cup. Primární VIII/Exhibit J a věkové kvóty ATP nadále N. Připraven závěrečný audit.
+A7 zářijová kapitola III potvrzuje finanční závazky a přesnou hranici startu Q pro on-site payout. P1–P10 potvrzují deset Challenger odměnových hladin eventovými losy, čtyři obrazově, šest textově. R2 tabulky fines 2018, L1–L3 formát a realizace Laver Cup. Primární VIII/Exhibit J nadále N; věkové kvóty doplněny v závěrečném auditu.
+
+## Uzavření sezony
+Všech 20 oblastí má zdrojové jádro nebo analytickou předávku. A8 indexovaný dobový přepis doplnil věkové kvóty, service fee, relocation lhůtu, zdravotní výjimky a reset odpočinku. Aritmetická kontrola skutečně uložených tabulek viz [audit.md](audit.md). PROZKOUMÁNO neznamená úplný právní diff, obrazové ověření všech tabulek ani HOTOVO podle bran jednotlivých edic. Otevřené mezery a rozpory v open.md mají přednost před průběžnými poznámkami. Bez squashového převodu a bez editace edic.

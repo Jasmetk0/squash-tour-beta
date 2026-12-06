@@ -35,3 +35,7 @@ Plán 2018 odstranit všechny ATP body pod Challengerem od2020 byl v průběhu 2
 - AO2019 10bodový deciding TB při6:6, Wimbledon 7bodový při12:12, RG advantage, USO 7bodový při6:6. Ohlášené snížení seedů na16 nebylo provedeno. GSB úplná 2019 norma N, G11 WIM LL a grass seed formula obrazově ověřeny.
 - AO Heat Stress Scale 1–5, desetiminutová pauza po třetím setu při4.0 a referee suspension při5.0. USO Q plán rozšířen ze4 na5 dnů.
 - A8 §6.01 G: 2019 Masters clock povinný každý kurt od Q, 500/250 doporučený; 2020 plán vše ATP Tour. §7.21 B.3 obě CH Q utkání první den jako první zápasy bez výjimky. G.1 středeční start zahrnuje ITF M25, specifické 7 kontinentů, ne SE regiony.
+
+## Pátý blok
+- CH Exhibit J s.299: pět tříd USD/EUR, R48 payout, povinná hospitality na všech CH; u 56 main rozpis N. §3.18 od4.3. roční reporting gross revenue a nezávislá auditní procedura, úplný konec §3.18 N. §3.08 start Q a podmínky kompenzace potvrzeny, §8.04 nové číslo Player Code.
+- 24.5. Laver Cup oficiální součást ATP kalendáře, bez ranking bodů. Davis Cup 2019 24-team Qualifiers a 18-team Finals s 6 skupinami, následné KO; plná 2019 norma N. Córdoba první edice; právní transfer N.

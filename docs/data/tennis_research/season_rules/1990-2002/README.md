@@ -39,3 +39,5 @@ Druhý průchod je samostatná navazující práce; výše uvedených 80 soubor�
 
 ## Jak používat
 Začít příslušnou sezonou, přejít na konkrétní pramen a ověřit přesný rozsah D/O/N/R. Nekopírovat sdílenou tabulku bez ověření dat účinnosti a výjimek. Neznámé údaje nejsou nuly. Sezonní body nejsou autoritativní vstupy do simulace, žádná nová tvrzení o importovatelnosti. Tento první průchod lze považovat za hotový inventář, nikoli za kompletní rulebook ani plný datový balíček.
+
+- [tournament_governance_audit.md](tournament_governance_audit.md): R90-16, dobové pokuty 1990, attendance/TV standardy 1996, změny kalendáře a Madrid 2002.

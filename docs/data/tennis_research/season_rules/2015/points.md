@@ -12,7 +12,7 @@ D: [A1 §9.03 G.2–5, s. 194–195](sources.md); normalizace závorek podle [S2
 | 250 28/32 | 250 | 150 | 90 | 45 | 20 | 0 | — | — | 12 | 6 | 0 | 0 |
 | 250 48/56 | 250 | 150 | 90 | 45 | 20 | 10 | 0 | — | 5 | 3 | 0 | 0 |
 
-Pozn.: Q pro velké 250 = 5 podle S2; primární poznámku na s. 196 je nutno získat; platí sekundární status pro tento údaj. Velké 500 včetně 56 vyžadují ověření primární Q poznámky. Při pouze dvou Q kolech je předposlední QL totožná s první, proto není další oceněná fáze. BYE pravidlo a WC výjimka v rules.md. Pro GS a M1000 WC porážka 1R = 0. 
+Pozn.: A1 s.196 nyní dostupná v indexovaném textu: Q = 16 místo 25 u M1000 s main draw >56, 10 místo 20 u 500 >32, 5 místo 12 u 250 >32. Poražený posledního Q kola 8/4/3 místo 16/10/6 při stejných hranicích (s.195). U dvoukolové Q neexistuje samostatná předposlední fáze odlišná od první. BYE pravidlo a WC výjimka v rules.md. Pro GS a M1000 WC porážka 1R = 0. Obrazový audit tabulky zůstává N.
 
 | Nižší kategorie / nominální prize money USD | W | F | SF | QF | R16 | R32 | Q |
 |---|---:|---:|---:|---:|---:|---:|---:|

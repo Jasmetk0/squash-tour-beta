@@ -293,6 +293,17 @@ def case(args):
                   "io_rchar": after_io["rchar"] - before_io["rchar"],
                   "io_write_bytes": after_io["write_bytes"] - before_io["write_bytes"],
                   "io_wchar": after_io["wchar"] - before_io["wchar"], "error": error}
+        if args.trim_probe:
+            # Diagnostic only: separate live objects from memory the allocator merely holds.
+            gc.collect()
+            record["rss_after_gc_mib"] = proc_status()["VmRSS"] // 1024
+            try:
+                import ctypes
+
+                ctypes.CDLL("libc.so.6").malloc_trim(0)
+            except OSError:
+                pass
+            record["rss_after_malloc_trim_mib"] = proc_status()["VmRSS"] // 1024
         result["phases"].append(record)
         flush("running")
         if error:
@@ -379,6 +390,7 @@ def main(argv=None):
     c.add_argument("--phases", default="inspect,restore,inspect2")
     c.add_argument("--step-action", default="transition")
     c.add_argument("--tracemalloc", action="store_true", help="With --trace: tracemalloc snapshots (3-5x slower)")
+    c.add_argument("--trim-probe", action="store_true", help="Record RSS after gc.collect() and malloc_trim(0) per phase")
     c.add_argument("--trace", action="store_true", help="Record per-step RSS inside Restore (diagnostic wrappers)")
     args = parser.parse_args(argv)
     case(args)

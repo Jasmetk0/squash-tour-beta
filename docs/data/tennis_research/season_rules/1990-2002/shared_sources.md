@@ -19,5 +19,8 @@ Tento katalog deduplikuje cesty, nikoliv všechny jednotlivé lokátory. Autorit
 | Tennis28 | [ATP Ranking Systems](https://tennis28.com/rankings/systems.html) | Druhá sekundární rekonstrukce; nezávislost původu N. Rozpory zejména Q, sankce, Super9 1999, nižší finanční třídy. |
 | AO retrospektiva | [Looking back at 50 years of rankings](https://ausopen.com/articles/news/looking-back-50-years-rankings) | Užitečná pro kontext Mandatory13, ale tvrzení o konci bonusů 1990 odporuje ATP a dobovým pramenům. Nepřebírat bez kritiky. |
 
+## Dobová reprodukce Player Guide 1997
+[rec.sport.tennis FAQ 2/6, 3.5.1998](https://www.cix.co.uk/~wendyg/hostennis/rstfaq2.htm), oddíl 2.1 výslovně odkazuje na ATP Tour Player Guide a rok 1997. Významně zvyšuje evidenční sílu, ale nenahrazuje originál. Shoda formulací s Tennis28 může znamenat společnou zdrojovou rodinu, nikoli nezávislou evidenci. Detail a srovnání s verzí 1996 v [player_guide_1997_evidence.md](player_guide_1997_evidence.md).
+
 ## Získání originálů (P0)
 Nejprve získat skutečné ATP Player/Media Guide / rulebook pro jednotlivé roky, dodatky a World of Tennis následujícího roku. Sezonní sources mají bibliografické stopy ke konkrétním výtiskům. Prověřit knihovní katalogy a specializované archivy, zejména International Tennis Hall of Fame, AELTC a ITF. Neprohlašovat, že instituce má konkrétní výtisk, dokud není potvrzen signaturou. Hledat také historická ATP vydání Entry/Race breakdowns, dobové fact sheets a Grand Slam rulebooks; doplnit záznam vydání, stranu/paragraf, datum účinnosti, zdrojový URL a stav přístupu. U získaného úplného PDF uchovat kontrolní hash, pokud to umožní pracovní postup a práva; tato rešerše plné soubory nezískala. Žádná licence k redistribuci není předpokládána.

@@ -1,0 +1,22 @@
+name: Overnight Saved v2 W6–W80 two-season runs
+
+on:
+  push:
+    branches: [experiment/overnight-engine-matrix-20261206]
+    paths: [.github/workflows/experimental-overnight-seasons-20261206.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: overnight-production-seasons-20261206
+  cancel-in-progress: false
+
+jobs:
+  experiment:
+    uses: ./.github/workflows/experimental-overnight-arm-runner-20261206.yml
+    with:
+      parallel: 5
+      cases: >-
+        {"include":[{"lane":"Two W6 seasons, short storage screen","suite":"two-w6","order":"A I P D W R B C S"},{"lane":"Two W52 seasons, buuk then three candidates","suite":"two-w52","order":"A B"},{"lane":"Two W52 seasons, three candidates then buuk","suite":"two-w52","order":"B A"},{"lane":"Two W52 seasons, three candidates vs conservative Save","suite":"two-w52","order":"B S"},{"lane":"Two W61 seasons, buuk then three candidates","suite":"two-w61","order":"A B"},{"lane":"Two W61 seasons, three candidates then buuk","suite":"two-w61","order":"B A"},{"lane":"Two W61 seasons, three candidates vs conservative Save","suite":"two-w61","order":"B S"},{"lane":"Two W80 seasons, buuk then three candidates","suite":"two-w80","order":"A B"},{"lane":"Two W80 seasons, three candidates then buuk","suite":"two-w80","order":"B A"},{"lane":"Two W80 seasons, three candidates vs conservative Save","suite":"two-w80","order":"B S"}]}

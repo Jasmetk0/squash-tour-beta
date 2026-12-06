@@ -29,3 +29,6 @@ Priorita: nyní dostupný souvislý indexovaný lednový ATP rulebook použít p
 
 ## Stav po třetím bloku
 Oblasti 7–10: podstatně doplněny v entries_draws.md. Zbývá přesná slotová tabulka §7.16, úplné priority shodných rankingů, detail vacancy před Q, regiony SE a GS vlastní vstupy/LL. Starší položky inventury číst s tímto doplněním. Další priorita: Grand Slam předpis, plánování a zápasové formáty §7.21–24, finance a licence. Obrazový audit ATP PDF nadále N.
+
+## Stav po čtvrtém bloku
+Oblasti 9, 10, 11, 12, 16 rozšířeny v grand_slams.md a scheduling.md; GS seed sloty vizuálně ověřeny. Zbývají ATP seed sloty, GS PR detail, primární eventové Q formáty AO/RG/WIM, některé scheduling výjimky, konkrétní peněžní sankce, věkové výjimky, finance a licence. Priorita dalšího bloku: kapitoly I–III/VIII a Exhibit J; poté audit 2014→2015 a uzavření inventury. 2015 stále rozpracováno.

@@ -24,3 +24,11 @@ Kontrola 2026-12-06. Žádné kompletní bajty ATP PDF ani SHA-256 nebyly získ�
 - A2 [§7.20 lednové znění, s.106–107](https://www.atptour.com/-/media/files/rulebook/2015/2015_atp_rulebook_2015jan18.pdf#page=106), [§7.14](https://www.atptour.com/~/media/files/rulebook/2015/2015_atp_rulebook_2015jan18.pdf#page=103), [§7.03](https://www.atptour.com/-/media/files/rulebook/2015/2015_atp_rulebook_2015jan18.pdf#page=80), [§7.10](https://www.atptour.com/-/media/files/rulebook/2015/2015_atp_rulebook_2015jan18.pdf#page=93); plný indexovaný text. Screenshot s.105 se nepodařil.
 - A3 [dubnová rozhodnutí a účinnost, PDF s.4](https://www.atptour.com/~/media/files/rulebook/2015/2015-atp-rulebook-changes_2015sep15.pdf#page=4), index zachovává škrty a zvýraznění. Screenshot neúspěšný.
 - A4 červencové znění §7.03–20, potvrzuje implementaci dubnových změn v textu; tabulka pozic seedů se při převodu rozpadá, proto zatím neextrahována.
+
+### Čtvrtý blok
+- A6 [ATP 2015 chapter I, lednová verze](https://www.atptour.com/~/media/files/rulebook/2015/2015_atp_rulebook_chapter_i_2015jan18.pdf#page=1), §1.01–1.02 s.7–8; textově dostupné, screenshot selhal. A4 §7.21 s.117–122 pro podrobný scheduling.
+- G1 rozšíření: tištěné s.15–16 a 22–30 (PDF stránky 20–21 a 27–35); vizuálně ověřeny tištěné s.16,26,27,30. Primární zdroj GS entry/LL/seed/rest.
+- G2 [USTA 2015 US Open Player Entry Information](https://s3.amazonaws.com/ustaassets/assets/629/15/2015_uso_player_entry_information1.pdf#page=2), PDF s.2 obrazově ověřena; dobový nominální program, formáty, uzávěrky.
+- G3 [AELTC Media Information 2015](https://www.wimbledon.com/pdf/Media_Information_2015.pdf#page=16), FAQ a Diary Dates, PDF s.16–17; s.16 obrazově ověřena. Grass seed formula a plán.
+- G4 [AO oznámení 2019](https://ausopen.com/articles/news/final-set-tiebreaks-australian-open-2019), [Sky Sports 2018](https://www.skysports.com/tennis/news/12111/11490978/why-best-of-five-grand-slam-mens-tennis-still-thrives), [RG 2015 výsledkový los](https://en.wikipedia.org/wiki/2015_French_Open_%E2%80%93_Men%27s_singles): retrospektivní a výsledkové potvrzení advantage setů; nikoli kompletní dobové eventové předpisy.
+- G5 [Wimbledon 2015 mužská Q](https://en.wikipedia.org/wiki/2015_Wimbledon_Championships_%E2%80%93_Men%27s_singles_qualifying), sekundární výsledková evidence změny BO3→BO5 podle kola, nikoli normativní text.

@@ -61,3 +61,6 @@ O (analýza, bez implementace): budoucí simulace potřebuje oddělit rankingov�
 
 ## Doplnění třetího bloku
 [entries_draws.md](entries_draws.md) rozšiřuje §7.03–20 o relativní uzávěrky včetně Monte Carla, rezervní seznamy, SE, WC, Q kapacity, nasazení a LL. Obsahuje přesně datované změny 26.4. a 4.5.2015. Při rozporu s dřívějším stručným přehledem je rozhodující konkrétní datované znění; úplná geometrie seed slotů zůstává otevřená.
+
+## Doplnění čtvrtého bloku
+[grand_slams.md](grand_slams.md): GS vlastní vstupy, přesná geometrie 128/32, LL, specifické formáty a Wimbledon grass seeding. [scheduling.md](scheduling.md): BO3 ATP/Challenger, plánování a odpočinkové intervaly s rozlišením indoor/outdoor a GS. Starší neověřené položky byly zčásti doloženy; přesné ATP seed sloty a některé eventové Q formáty zůstávají N.

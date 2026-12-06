@@ -1,0 +1,268 @@
+#!/usr/bin/env python
+"""EXPERIMENT — DO NOT MERGE. Real multi-week / multi-season Tour workload.
+
+  experiment_gen2_season.py ref-build OUT_DB --log LOG.jsonl [--seasons S] [--population P]
+                            [--weeks W] [--editions E]
+
+Builds a Run from scratch through the production HTTP API (the same helpers as
+``tests/api``: ``ready`` = population, Health, Tour, two drawn editions) and then
+plays a real season week by week with real MatchEngine matches:
+
+  per week: submit/approve/draw every edition scheduled for this week (Save),
+            next-slot until the week has no slot (Save after each),
+            confirm-result for each played edition (Save after each),
+            create E editions for week+2 announced in week+1 (Save after each),
+            Week Transition (Save) -- or Season Transition in the last week.
+
+Every operation is timed (wall/CPU/RSS) and every reviewed request is logged so
+another engine can replay EXACTLY the same command stream and compare previews,
+results and Saved content hashes. Nothing is precomputed or faked.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import resource
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+
+
+def _rss():
+    out = {}
+    for line in Path("/proc/self/status").read_text().splitlines():
+        if line.startswith(("VmRSS", "VmHWM")):
+            out[line.split(":")[0]] = int(line.split()[1])
+    return out
+
+
+def _deterministic_ids(scope):
+    import itertools
+    import uuid
+
+    import beta_engine.api.deps as deps
+
+    counter = itertools.count()
+    deps.uuid4 = lambda: uuid.uuid5(uuid.NAMESPACE_URL, f"{scope}:{next(counter)}")
+
+
+def season_plan_edition(week, index, *, seed):
+    """Edition payload for ``week`` (announced one week earlier)."""
+    return {
+        "schema_version": "calendar_tournament_edition.v2",
+        "simulation_seed": seed,
+        "edition_id": f"s{week['season_index']}w{week['week']}-{index}",
+        "name": f"S{week['season_index']} W{week['week']} #{index}",
+        "week": week,
+        "announcement_week": {**week, "week": week["week"] - 1},
+        "start_slot": 1,
+        "main_entrant_count": 4,
+        "ranked": True,
+        "validity_weeks": 52,
+        "point_table": {"champion": 100, "finalist": 60, "semifinal": 30},
+    }
+
+
+def choose_entrants(players, week, editions):
+    eligible = sorted((p for p in players if p["status"] == "active" and p["age"] < 45),
+                      key=lambda p: p["player_id"])
+    ids = [p["player_id"] for p in eligible]
+    need = 4 * editions
+    if len(ids) < need:
+        return None
+    offset = (week["season_index"] * 52 + week["week"]) * 5 % len(ids)
+    rotated = ids[offset:] + ids[:offset]
+    return [rotated[i * 4:(i + 1) * 4] for i in range(editions)]
+
+
+def ref_build(args):
+    if Path(args.output).exists():
+        raise SystemExit("output exists; never overwritten")
+    sys.path[:0] = [str(ROOT / "src"), str(ROOT), str(ROOT / "tests" / "api")]
+    os.environ.setdefault("BETA_ENGINE_NEW_RUN_SAVED_STORAGE", "saved_v2")
+    os.environ.setdefault("BETA_ENGINE_MATCH_WORKERS", "0")
+    _deterministic_ids("experiment-gen2-season")
+    from test_calendar_global_slots import ready
+    from test_calendar_tour_flow import command, execute, inspect, save_tour
+    from test_saved_revision_history_api import ApiServer
+
+    log = open(args.log, "a", buffering=1)
+    seq = [0]
+
+    def timed(kind, fn, **meta):
+        wall, cpu = time.perf_counter(), time.process_time()
+        value = fn()
+        rec = {"i": seq[0], "op": kind, **meta, "wall": round(time.perf_counter() - wall, 4),
+               "cpu": round(time.process_time() - cpu, 4), **_rss()}
+        seq[0] += 1
+        return value, rec
+
+    def run(view_cmd, server, action, **kw):
+        cmd, rec_i = timed("inspect", lambda: command(inspect(server), action, **kw), action=action)
+        (result, request), rec_e = timed("execute", lambda: execute(server, cmd), action=action,
+                                         name=cmd["command_id"])
+        saved, rec_s = timed("save", lambda: save_tour(server), action=action, name=cmd["command_id"])
+        week = inspect(server)["state"]["week"]
+        for rec in (rec_i, rec_e, rec_s):
+            log.write(json.dumps({**rec, "week": week}) + "\n")
+        log.write(json.dumps({"op": "request", "action": action, "request": request, "result": result,
+                              "saved_revision_id": saved["revision_id"],
+                              "content_hash": saved.get("content_hash")}) + "\n")
+        return result
+
+    started = time.perf_counter()
+    with ApiServer(database_url=f"sqlite:///{args.output}") as server:
+        _, rec = timed("ready", lambda: ready(server, 52, seasons=args.seasons, population=args.population))
+        log.write(json.dumps(rec) + "\n")
+        weeks_done = 0
+        while args.weeks is None or weeks_done < args.weeks:
+            view = inspect(server)
+            week = view["state"]["week"]
+            due = [a for a in view["state"]["editions"]
+                   if a["edition"]["week"] == week and not a.get("draw")]
+            if due:
+                groups = choose_entrants(view["players"], week, len(due))
+                for authority, ids in zip(due, groups or []):
+                    eid = authority["edition"]["edition_id"]
+                    execute(server, command(inspect(server), "submit", name=eid + ":submit",
+                                            edition_id=eid, data={"player_ids": ids}))
+                    for action in ("approve", "draw"):
+                        execute(server, command(inspect(server), action, name=eid + ":" + action,
+                                                edition_id=eid))
+                    _, rec = timed("save", lambda: save_tour(server), action="entry", name=eid)
+                    log.write(json.dumps({**rec, "week": week}) + "\n")
+            for number in range(1, 60):
+                if inspect(server)["next_slot"] is None:
+                    break
+                run(None, server, "next-slot",
+                    name=f"s{week['season_index']}w{week['week']}-slot-{number}")
+            view = inspect(server)
+            for authority in view["state"]["editions"]:
+                if (authority["edition"]["week"] == week and authority.get("tournament_fingerprint")
+                        and not authority.get("result_confirmed")):
+                    eid = authority["edition"]["edition_id"]
+                    run(None, server, "confirm-result", name=eid + ":confirm", edition_id=eid)
+            target = {**week, "week": week["week"] + 2}
+            if target["week"] <= 52:
+                for index in range(args.editions):
+                    data = season_plan_edition(target, index, seed=1000 + week["week"] * 10 + index)
+                    run(None, server, "create-edition", name=data["edition_id"] + ":create", data=data)
+            view = inspect(server)
+            if week["week"] == 52:
+                if view["season_transition_blockers"]:
+                    log.write(json.dumps({"op": "stop", "reason": view["season_transition_blockers"]}) + "\n")
+                    break
+                run(None, server, "season-transition",
+                    name=f"s{week['season_index']}-season-transition")
+            else:
+                if view["transition_blockers"]:
+                    log.write(json.dumps({"op": "stop", "reason": view["transition_blockers"]}) + "\n")
+                    break
+                run(None, server, "transition", name=f"s{week['season_index']}w{week['week'] + 1}")
+            weeks_done += 1
+    log.write(json.dumps({"op": "done", "weeks": weeks_done, "wall": round(time.perf_counter() - started, 3),
+                          "cpu": round(time.process_time(), 3), **_rss(),
+                          "maxrss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}) + "\n")
+
+
+def _ref_revisions(src, after_sequence, until_sequence=None):
+    """(revision_id, sequence, kind, content_hash, change_summary, payload) of the reference branch."""
+    import sqlite3
+
+    from beta_engine.experiment_gen2.migrate import _production_payload_text
+
+    conn = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
+    rows = conn.execute(
+        "SELECT revision_id, sequence, kind, content_hash, change_summary_json, payload_json "
+        "FROM branch_saved_revisions WHERE run_id='run' AND branch_id='branch' AND sequence>? ORDER BY sequence",
+        (after_sequence,)).fetchall()
+    for rid, seq, kind, content_hash, summary, payload_json in rows:
+        if until_sequence is not None and seq > until_sequence:
+            break
+        yield rid, seq, kind, content_hash, json.loads(summary), json.loads(
+            _production_payload_text(conn, "run", payload_json))
+
+
+def l2_replay(args):
+    """Replay the reference's exact reviewed requests through Gen II-L2."""
+    sys.path[:0] = [str(ROOT / "src")]
+    from beta_engine.experiment_gen2.l2 import L2Store, import_run_l2
+    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+
+    out = open(args.log, "a", buffering=1)
+    if not Path(args.store).exists():
+        store = L2Store(args.store, create=True)
+        stats = import_run_l2(args.src, store, max_sequence=args.start_seq)
+        out.write(json.dumps({"op": "import", **{k: v for k, v in stats.items() if k != "heads"}}) + "\n")
+        store.close()
+    store = L2Store(args.store)
+    t = time.perf_counter()
+    rt = L2Runtime.open(store, "run", "branch", semantic=not args.no_semantic)
+    out.write(json.dumps({"op": "open", "wall": round(time.perf_counter() - t, 4), "head": rt.head_id,
+                          "counters": store.counters.as_dict(), **_rss()}) + "\n")
+    start_seq = rt.header["sequence"]
+    for rid, seq, kind, content_hash, summary, payload in _ref_revisions(args.src, start_seq, args.until_seq):
+        receipts = payload["content"]["calendar_tour_authority"]["state"]["receipts"]
+        todo = receipts[len(rt.state.receipts):]
+        if kind != "calendar_tour_authority" or not todo:
+            out.write(json.dumps({"op": "stop", "reason": f"unsupported reference revision {seq} kind={kind}"}) + "\n")
+            break
+        rt.timers.clear()
+        rec = {"op": "revision", "sequence": seq, "actions": [r["request"]["command"]["action"] for r in todo],
+               "week": rt.cp.week.model_dump(mode="json")}
+        wall, cpu = time.perf_counter(), time.process_time()
+        for receipt in todo:
+            result = rt.execute(receipt["request"])
+            if json.loads(json.dumps(result)) != receipt["result"]:
+                rec["result_mismatch"] = receipt["command_id"]
+        rec["execute"] = round(time.perf_counter() - wall, 4)
+        rec["execute_cpu"] = round(time.process_time() - cpu, 4)
+        wall = time.perf_counter()
+        saved = rt.save(rid)
+        rec["save"] = round(time.perf_counter() - wall, 4)
+        rec["summary_equal"] = saved["change_summary"] == summary
+        if args.audit_every and (seq % args.audit_every == 0 or args.until_seq == seq):
+            wall = time.perf_counter()
+            rec["content_hash_equal"] = rt.compat_content_hash() == content_hash
+            rec["audit"] = round(time.perf_counter() - wall, 4)
+        rec["timers"] = {k: round(v, 4) for k, v in rt.timers.items()}
+        rec.update(_rss())
+        out.write(json.dumps(rec) + "\n")
+        if rec.get("result_mismatch") or not rec["summary_equal"] or rec.get("content_hash_equal") is False:
+            out.write(json.dumps({"op": "stop", "reason": "equivalence failure", "sequence": seq}) + "\n")
+            raise SystemExit(2)
+    out.write(json.dumps({"op": "done", "head": rt.head_id, **_rss(),
+                          "store_bytes": Path(args.store).stat().st_size}) + "\n")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    sub = parser.add_subparsers(required=True)
+    p = sub.add_parser("ref-build")
+    p.add_argument("output")
+    p.add_argument("--log", required=True)
+    p.add_argument("--seasons", type=int, default=2)
+    p.add_argument("--population", type=int, default=32)
+    p.add_argument("--weeks", type=int)
+    p.add_argument("--editions", type=int, default=2)
+    p.set_defaults(fn=ref_build)
+    p = sub.add_parser("l2-replay")
+    p.add_argument("src")
+    p.add_argument("store")
+    p.add_argument("--log", required=True)
+    p.add_argument("--start-seq", type=int, required=True)
+    p.add_argument("--until-seq", type=int)
+    p.add_argument("--audit-every", type=int, default=1)
+    p.add_argument("--no-semantic", action="store_true")
+    p.set_defaults(fn=l2_replay)
+    args = parser.parse_args()
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()

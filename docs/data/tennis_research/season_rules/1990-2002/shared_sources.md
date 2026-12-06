@@ -48,3 +48,6 @@ Nejprve získat skutečné ATP Player/Media Guide / rulebook pro jednotlivé rok
 
 ## Turnajová governance a kalendář
 [Mark Miles 19.11.1995](https://www.asapsports.com/show_interview.php?id=34718), [AP 26.10.1990](https://www.latimes.com/archives/la-xpm-1990-10-26-sp-2989-story.html), [DPA 20.12.2001](https://www.emol.com/noticias/deportes/2001/12/20/74392/tenis-masters-series-de-stuttgart-se-muda-a-madrid.html), [Madrid závěrečná konference 20.10.2002](https://www.asapsports.com/show_interview.php?id=35548). Přesné lokátory a omezení viz [tournament_governance_audit.md](tournament_governance_audit.md).
+
+## Satellite a Futures
+[Independent 9.2.1993](https://www.the-independent.com/sport/tennis-climbing-the-foothills-john-roberts-on-the-task-facing-james-baily-the-australian-open-junior-champion-as-he-joins-the-senior-tennis-ranks-today-1472168.html), [Independent 11.10.1995](https://www.the-independent.com/sport/baseliners-try-to-escape-the-breadline-1577215.html), [odborná práce s kalendářem 2002](https://www.academia.edu/8373166/The_relationship_between_professional_tournament_structure_on_the_national_level_and_success_in_men_s_professional_tennis), [Rediff 23.3.2002](https://m.rediff.com/sports/2002/mar/23itf.htm). Detail a omezení v [satellite_futures_audit.md](satellite_futures_audit.md).

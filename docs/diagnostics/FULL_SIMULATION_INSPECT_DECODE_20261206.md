@@ -79,7 +79,15 @@ repeated fingerprint 4.0 → 0.05 s, `exact_catalog` 2.0 → 0.5 s.
   `tests/domain/test_sporting_record_catalog_validator.py`,
   `tests/api/test_checkpoint_decode_cpu_reuse.py` (real HTTP/SQLite produced
   v13 checkpoint), existing `tests/infrastructure/test_calendar_checkpoint_decoded_body.py`.
-- Broader suites run on the final head: see the PR description.
+- Existing suites run on the final head (`pytest`, py3.11 locked venv): 57 passed in
+  2087 s — `tests/api/test_calendar_global_slots.py`,
+  `test_calendar_global_slots_boundaries.py` (all-weeks season boundary,
+  restart/extension, partial-native fork independence),
+  `tests/api/test_saved_revision_history_api.py`,
+  `tests/domain/test_sporting_record_catalog_validator.py`.
+- NOT run: `tests/api/test_calendar_tour_flow.py` and the rest of `tests/domain`
+  (a combined run was aborted after ~90 min of slow progress without a failure);
+  the repository CI gates were not run locally.
 
 ## Scope / overlap
 

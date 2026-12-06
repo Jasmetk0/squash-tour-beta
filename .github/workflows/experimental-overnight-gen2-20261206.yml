@@ -1,0 +1,168 @@
+name: Overnight Generation II pinned experiment verification
+
+on:
+  push:
+    branches: [experiment/overnight-engine-matrix-20261206]
+    paths: [.github/workflows/experimental-overnight-gen2-20261206.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: overnight-gen2-20261206
+  cancel-in-progress: false
+
+env:
+  LEDGER: e6806f8a4ddf0fe48c1579f239b5842faf626f86
+  HISTORY: 5df7a29eb69661188c5d1a59fbdb637fbfaca763
+  FIXTURE_ID: '15848348524'
+  FIXTURE_SHA256: 41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36
+  BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+  BETA_ENGINE_MATCH_WORKERS: '0'
+  PYTHONUNBUFFERED: '1'
+  PYTHONHASHSEED: '0'
+  PYTHONPATH: src:.
+
+jobs:
+  experiment:
+    name: ${{ matrix.lane }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {lane: 'Gen II-L exact-head contract tests', suite: 'ledger-core', value: '0'}
+          - {lane: 'Gen II-L small real slot, Save, restart and Restore', suite: 'ledger-small', value: '32'}
+          - {lane: 'Gen II-L medium real slot, Save, restart and Restore', suite: 'ledger-small', value: '128'}
+          - {lane: 'Gen II-L authentic W16 full 97-revision import and parity', suite: 'ledger-w16', value: '0'}
+          - {lane: 'Gen II original vs immutable history on W16', suite: 'history', value: 'A X X A'}
+          - {lane: 'Gen II immutable vs interned history on W16', suite: 'history', value: 'X Y Y X'}
+          - {lane: 'Gen II small growing Run, all three arms', suite: 'history-small', value: 'A X Y A'}
+    env:
+      SUITE: ${{ matrix.suite }}
+      VALUE: ${{ matrix.value }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install locked dependencies and check out an exact experiment locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/measurements"
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          case "$SUITE" in
+            ledger-*) ref="$LEDGER" ;;
+            history*) ref="$HISTORY" ;;
+          esac
+          git switch --detach "$ref"
+          git log --format="%H %T %s" -1 | tee "$RUNNER_TEMP/measurements/source.txt"
+          nproc; free -m
+      - name: Authenticate the frozen W16 fixture
+        if: matrix.suite == 'ledger-w16' || matrix.suite == 'history'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/fixture"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$FIXTURE_ID/zip" > "$RUNNER_TEMP/fixture.zip"
+          unzip -q "$RUNNER_TEMP/fixture.zip" -d "$RUNNER_TEMP/fixture"
+          echo "$FIXTURE_SHA256  $RUNNER_TEMP/fixture/input.sqlite" | sha256sum --check
+          chmod a-w "$RUNNER_TEMP/fixture/input.sqlite"
+      - name: Run existing ledger contract tests
+        if: matrix.suite == 'ledger-core'
+        run: |
+          GITHUB_EVENT_NAME=native_full_simulation_acceptance python -m pytest -vv tests/experiment_gen2 --junitxml "$RUNNER_TEMP/measurements/core.xml"
+      - name: Ledger import, domain fold, steps, restart and hash parity
+        if: matrix.suite == 'ledger-w16' || matrix.suite == 'ledger-small'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export REFERENCE_DB="$RUNNER_TEMP/fixture/input.sqlite"
+          out="$RUNNER_TEMP/ledger"
+          artifact="$RUNNER_TEMP/measurements"
+          tool=scripts/experiment_gen2_slice.py
+          mkdir "$out"
+          ref_options=()
+          if [[ "$SUITE" == ledger-w16 ]]; then
+            # Reuse the published W16 reference scope. Large Restore remains separate.
+            ref_options+=(--isolated --no-restore)
+          else
+            export REFERENCE_DB="$out/input.sqlite"
+            python - <<'PY'
+          import os
+          from scripts.experiment_gen2_slice import _deterministic_ids
+          from tests.api.test_calendar_global_slots import ready
+          from tests.api.test_calendar_tour_flow import inspect
+          from tests.api.test_saved_revision_history_api import ApiServer
+
+          _deterministic_ids(f"gen2-overnight-p{os.environ['VALUE']}")
+          with ApiServer(database_url="sqlite:///" + os.environ["REFERENCE_DB"]) as server:
+              ready(server, 52, population=int(os.environ["VALUE"]))
+              assert inspect(server)["next_slot"] is not None
+          PY
+          fi
+          sha256sum "$REFERENCE_DB" > "$artifact/input.sha256"
+          python "$tool" reference "$REFERENCE_DB" "$out" --steps 2 "${ref_options[@]}" > "$artifact/reference.log"
+          python "$tool" import "$REFERENCE_DB" "$out/ledger.g2" | tee "$artifact/import.json"
+          python "$tool" bench-open "$out/ledger.g2" --semantic | tee "$artifact/open-before.json"
+          for phase in A B C; do
+            python "$tool" phase "$out/ledger.g2" "$out" "$phase" | tee "$artifact/phase-$phase.json"
+          done
+          python "$tool" bench-open "$out/ledger.g2" --semantic | tee "$artifact/open-after.json"
+          sha256sum --check "$artifact/input.sha256"
+      - name: Compare original, frozen and interned history via HTTP and SQLite
+        if: matrix.suite == 'history' || matrix.suite == 'history-small'
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact="$RUNNER_TEMP/measurements"
+          work="$RUNNER_TEMP/history"
+          mkdir "$work"
+          source="$RUNNER_TEMP/fixture/input.sqlite"
+          tool=scripts/experiment_incremental_history.py
+          if [[ "$SUITE" == history-small ]]; then
+            source="$work/input.sqlite"
+            python "$tool" build --output "$source" --population 32 --weeks 1 --cycles 1 > "$artifact/build.log"
+          fi
+          sha256sum "$source" > "$artifact/input.sha256"
+          n=0
+          for arm in $VALUE; do
+            n=$((n + 1))
+            (
+              unset BETA_ENGINE_EXPERIMENT_FROZEN_HISTORY BETA_ENGINE_EXPERIMENT_SHARED_HISTORY BETA_ENGINE_EXPERIMENT_STRUCTURAL_COPY BETA_ENGINE_EXPERIMENT_INTERNED_HISTORY
+              if [[ "$arm" == X || "$arm" == Y ]]; then
+                export BETA_ENGINE_EXPERIMENT_FROZEN_HISTORY=1
+                export BETA_ENGINE_EXPERIMENT_SHARED_HISTORY=1
+                export BETA_ENGINE_EXPERIMENT_STRUCTURAL_COPY=1
+              fi
+              if [[ "$arm" == Y ]]; then
+                export BETA_ENGINE_EXPERIMENT_INTERNED_HISTORY=1
+              fi
+              python "$tool" save --input "$source" --root "$work/$n-$arm" --step auto --timeout 900 --label "$n-$arm"
+            ) | tee "$artifact/$n-$arm.json"
+            sha256sum --check "$artifact/input.sha256"
+          done
+          python - "$work" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          reports = [json.loads(p.read_text()) for p in sorted(Path(sys.argv[1]).glob("*/report.json"))]
+          pairs = {(r["content_hash"], r["head_after_tour_fingerprint"]) for r in reports}
+          print("Save content hash and final Inspect fingerprint parity", len(pairs) == 1, len(reports))
+          assert len(pairs) == 1
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: overnight-gen2-${{ strategy.job-index }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/measurements/
+          retention-days: 14

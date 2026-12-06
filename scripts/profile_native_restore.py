@@ -399,6 +399,15 @@ def case(args):
         with ApiServer(database_url=f"sqlite:///{database}") as server:
             holder["server"] = server
             phases = args.phases.split(",")
+            if "settle" in phases:
+                # A fixture captured between an executed Tour command and its explicit Save: perform the
+                # missing Save (production path) so the live Tour equals the Saved HEAD again.
+                def settle():
+                    view = inspect(server)
+                    result["settle"] = {"was_saved": bool(view.get("saved"))}
+                    if not view.get("saved"):
+                        save_tour(server)
+                phase("settle", settle)
             if "inspect" in phases:
                 def first():
                     holder["view0"] = inspect(server)

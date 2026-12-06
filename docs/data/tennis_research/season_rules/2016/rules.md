@@ -1,6 +1,6 @@
 # 2016 — historická pravidla mužského tenisu
 
-**Stav: ROZPRACOVÁNO — čtvrtý blok (ranking, vstupy, GS, rozvrh, Rio).** D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Pravidla 2015 se nepřebírají bez dobového potvrzení. Pouze historická evidence, nikoli konfigurace.
+**Stav: ROZPRACOVÁNO — pátý blok (ranking, vstupy, GS, rozvrh, Rio, finance a sankce).** D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Pravidla 2015 se nepřebírají bez dobového potvrzení. Pouze historická evidence, nikoli konfigurace.
 
 ## 1–5. Hierarchie a ranking
 D A1 §9.01–03 s.195–200: GS, Barclays ATP World Tour Finals, Masters 1000, ATP 500, ATP 250, Challenger, Challenger Finals, Futures. Davis Cup již chybí mezi bodovanými kategoriemi, stejně jako OH. ITF týmové/národní rankingy nejsou ATP singles ranking. 
@@ -58,7 +58,7 @@ ATP Q alternate před pátečním polednem US Eastern z původního seznamu bez 
 D §7.09: main 28 používá bracket 32, 48/56 bracket 64; Q se losují do zbylých pozic po seedech/BYE. O: 250 Q má 12 zápasů místo 28 v 2015; stále 4 postupující. Po začátku Q lze do main přijmout jen Q/LL. Detail seed, LL, WC, SE v [entries_draws.md](entries_draws.md). A3 §7.07: top 10 nesmí do Challenger singles; 11–50 jen schválenou WC při min. 50000 USD/42500 EUR, referenční ranking -21 dní. Tabulky kvót další blok.
 
 ## 11–20. Dosud rozpracované
-D A3 §7.02 s.79: pod 14 let zákaz ATP/Challenger, 14 let max.8, 15 let max.12; detail rozhodného věku a období počítadla N. Formáty, Finals, scheduling a GS doloženy v modulech; zbývají sankce, licence a finance, viz open.md. O: pravidla potřebují rozlišovat nový award od historického expiration a entry deadline od místního alternate sign-in. Vše bez implementace a bez zásahu do 2015 či turnajových profilů.
+D A3 §7.02 s.79: pod 14 let zákaz ATP/Challenger, 14 let max.8, 15 let max.12; detail rozhodného věku a období počítadla N. Formáty, Finals, scheduling, GS, finance, licence a sankce doloženy v modulech; zbývající mezery viz open.md. O: pravidla potřebují rozlišovat nový award od historického expiration a entry deadline od místního alternate sign-in. Vše bez implementace a bez zásahu do 2015 či turnajových profilů.
 
 ## Doplnění druhého bloku
 [finals.md](finals.md): ATP Finals výběr, alternates, RR a rozdíl mezi pravidlem Challenger Finals a neuskutečněnou edicí 2016. [ranking.md](ranking.md): sankční nuly, PR, good standing. [bonus_pool.md](bonus_pool.md): kompletní 12×2 bonusová tabulka. Obrazová kontrola s.41 říjnového rulebooku úspěšná, dílčí PDF I/IX zůstávají textové. Stav rozpracován.
@@ -68,3 +68,6 @@ D A3 §7.02 s.79: pod 14 let zákaz ATP/Challenger, 14 let max.8, 15 let max.12;
 
 ## Doplnění čtvrtého bloku
 [grand_slams.md](grand_slams.md) pokrývá dobovou GSB normu, vstup, LL, seed geometrii a US Open formát; [scheduling.md](scheduling.md) ATP a GS rozvrh/odpočinek; [olympics.md](olympics.md) kontext Rio a experimentální ITF formát. ITF explicitně potvrzuje nulové nové body v Riu a 56/6/2 nominálních vstupů. GS originální 2016 PDF nedostupný, textové zrcadlo a originální USTA dokument odděleny. Žádné rozhodnutí o převodu do squash.
+
+## Doplnění pátého bloku
+[finance.md](finance.md): finanční závazky a čtvrtletní FX, 10 Challenger tříd; [sanctions_eligibility.md](sanctions_eligibility.md): pokuty, Masters waiver a appeal, věk k prvnímu dni Q, nulové Challenger entry fee; [licenses_calendar.md](licenses_calendar.md): 3 oficiálně potvrzené relocations. Stav nadále ROZPRACOVÁNO před závěrečným auditem.

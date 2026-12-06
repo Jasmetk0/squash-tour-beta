@@ -33,3 +33,14 @@ A7 poslední revize 30.8.2016 není automaticky datum účinnosti. LL základní
 - Rio: O1 (únor 2014) a O2 (2016) dokládají odlišný kvalifikační systém a absenci bodů; pravidla nejsou standard ATP. TB v rozhodujícím olympijském setu poprvé podle retrospektivního O4; primární match regulations N.
 - ITF T1: FAST4 alternativa schválená na 2016–2017, nikoli plošný přechod ATP na zkrácené sety.
 - Wimbledon 3.7.2016 Middle Sunday mimořádně hrána po dešti; G8 potvrzuje reálnou změnu, nikoli změnu původního plánu. Singles formát beze změny v kontrolovaném normativním G1.
+
+## Pátý blok
+| Oblast | 2015 | 2016 |
+|---|---|---|
+| FX reference | 31.3., 30.9. | 31.3.,30.6.,30.9.,31.12. (A9 §3.11) |
+| Challenger entry fee | možné 20 main/10 Q | žádné (S1 §7.01) |
+| ATP 250 Q withdrawal | původní on-site režim | explicitní 3.+ a late/no-show sazby v §8.03 B.1(c) |
+| Medical doubles po singles withdrawal | konflikt §7.05 a §8.03 I.2 | §8.03 I.2 již bez páteční podmínky, se zdravotním schválením |
+| Challenger payout | předfinancování dle skupiny | nový 6 týdnů, od 2014 4 týdny, před 2014 pátek; od 2017 plán pro všechny existující 4 týdny |
+
+A5/A10 Exhibit J: Challenger 10 singles rozpisů shodných s 2015. C6 oficiálně potvrzuje 2016 přesuny Zagreb→Sofia, Bogotá→Los Cabos, Valencia→Antwerp. Neznámé právní převody a přesná data účinnosti neodvozovat z dat dokumentů.

@@ -33,3 +33,6 @@ Platí dřívější hranice počtu a času. Žádost písemně do 6 měsíců p
 D A5 §1.07 F a §4.01 C: uhrazené závazky, plnění Finals/Stars povinností a schválený status ATP. Nesplnění znamená nezpůsobilost k bonusu, main draw vstupu v následujícím ATP roce a započtení roku pro penzijní program. Neúčast kvalifikovaného hráče či určeného alternate na Finals bez uznané příčiny porušuje status. Absence na povinné předturnajové konferenci: 5 % celoročního ATP prize money. Detail disciplinárního řízení N.
 
 O: oproti 2015 kontrolované jádro sankcí a PR zůstává stejné; rankingový ledger musí uchovávat původní nulu, oprávnění k náhradě a skutečný okamžik náhrady. Historické Davis Cup výsledky nesmazat jen na základě neexistence nových awardů; úplná přechodná instrukce stále N.
+
+## Doplnění pátého bloku
+[sanctions_eligibility.md](sanctions_eligibility.md) dokládá §8.03 J.3(d): včasné odhlášení při nároku na commitment reduction odstraňuje Masters suspension i ranking penalty. Běžné on-site/promo výjimky odstraňují fine/suspension, ranking penalty nepodléhá běžnému appeal. Doba trvání jednotlivých sankčních nul nadále N.

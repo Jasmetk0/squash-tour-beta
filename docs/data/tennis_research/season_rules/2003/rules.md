@@ -1,5 +1,5 @@
 # ATP 2003 — sezonní pravidla (mužská dvouhra)
-**Stav: ROZPRACOVÁNO — hierarchie, ranking, Masters Cup, vstupní a formátová evidence.** Datum rešerše 2026-12-06. Historický tenis, nikoli konfigurace squashového enginu. Zdrojové klíče viz [sources](sources.md); mezery viz [open](open.md); bodové kandidáty viz [points](points.md). D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. Retrospektivní shoda není náhradou dobového předpisu.
+**Stav: PROZKOUMÁNO — první průchod všemi 20 oblastmi, s otevřenými normativními mezerami.** Datum rešerše 2026-12-06. Historický tenis, nikoli konfigurace squashového enginu. Zdrojové klíče viz [sources](sources.md); mezery viz [open](open.md); bodové kandidáty viz [points](points.md). D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. Retrospektivní shoda není náhradou dobového předpisu.
 
 ## 1. Hierarchie
 D [S1,S2,S3,S4]: Grand Slam; Tennis Masters Series (9); International Series Gold; International Series; zvláštní závěrečný Tennis Masters Cup. Nižší soutěže (Challenger, Futures, Satellite) jsou relevantní pro Entry System, nikoli další turnaje hlavního ATP Earth balíčku. Gold a International Series mají finanční podtřídy, ne jednotnou hodnotu za titul. Masters Cup není běžný vyřazovací turnaj ani desátý Masters Series.
@@ -18,22 +18,22 @@ D [S9, str. 1]: dvě skupiny po čtyřech, tři zápasy skupiny, dva postupujíc
 D [S9]: participant fee 90 000 USD a u hráčů s 1/2 výhrami a bez SF výhry celkem 210 000/330 000 USD. O: 120 000 USD za skupinovou výhru. R: u vítěze zdroj tiskne 90 000 + 730 000, ale celkem 1 520 000 USD; nesčítá se. U finalisty 90 000 + 610 000 = 700 000. Dále jsou nadpisy barev skupin ve středním souhrnu prohozené vůči maticím. Neopravovat originál bez nezávislého dokladu.
 
 ## 7–19. Pokrytí dalších oblastí
-Podrobné dobové vzorky pro 7–12 a 14 viz [entries.md](entries.md).
+Podrobné dobové vzorky pro 7–12 a 14 viz [entries.md](entries.md); účast, licence, finance, sankce a výjimky viz [policy.md](policy.md).
 | Oblast | Stav 2003 |
 |---|---|
-| 7 entry/uzávěrky | D struktura formulářů a konkrétní cutoffs; N přesné lhůty a time zone |
+| 7 entry/uzávěrky | D struktura formulářů a konkrétní cutoffs; D dobová zmínka o 42 dnech pro RG [S23]; N přesné lhůty a time zone ostatních akcí |
 | 8 vstupní mechanismy | D DA/Q/LL/WC/alternate a PR v roce 2003 [S10–22]; O SE [S3]; normy a kvóty N |
 | 9 nasazení/los/BYE | D konkrétní schémata, Q BYE, Wimbledon seed replacement a grass formula [S10–20]; normativní procedury N |
 | 10 nominální losy | D Masters Cup 8, doložené vzorky M 32/64/128, Q 16/32/56/128; univerzální norma N |
-| 11 formáty | D/O Masters Cup, vzorky ATP BO3, Wimbledon M BO5 a Q BO3/BO5 [S10–18]; ostatní normy N |
-| 12 plánování | D cutoff Masters Cup [S6]; obecný předpis N |
-| 13 účast a sankce | O povinný rankingový výsledek není totožný s povinností nastoupit; výjimky, peněžité sankce N |
-| 14 finance | částečně doložené Masters Cup a částky v záhlaví ATP draw; finanční třídy kandidátní [points](points.md); definice částek a výplatní normy N |
-| 15 licence | N |
-| 16 Grand Slam | D vliv na ranking; pravidla GS zvlášť N |
-| 17 věk/způsobilost | N |
+| 11 formáty | D/O Masters Cup, vzorky ATP BO3, Wimbledon M BO5 a Q BO3/BO5 [S10–18]; D výjimka Monte Carlo BO5→BO3 [S24,S25]; ostatní normy N |
+| 12 plánování | D cutoff Masters Cup [S6], dobový kalendářní kompromis 2004 [S23]; obecný předpis N |
+| 13 účast a sankce | D dobové vyjádření k Top 50, nulám a zániku dřívějšího bonusu [S23]; přesná definice, pokuty a výjimky N |
+| 14 finance | částečně doložené Masters Cup a částky v záhlaví ATP draw; finanční třídy kandidátní [points](points.md); D Wimbledon M/Q [S27,S28]; definice částek a ATP výplatní normy N |
+| 15 licence | D žádost o relokaci Hong Kongu [S29], reportovaný Houston sanction fee [S31]; norma N |
+| 16 Grand Slam | D vliv na ranking, Wimbledon formát a finance, RG předstih [S23]; kompletní pravidla GS N |
+| 17 věk/způsobilost | D antidopingový proces a zrušení sankcí [S32,S33]; věkové podmínky N |
 | 18 změny | [changes](changes.md) |
-| 19 výjimky | Masters Cup odlišná expirace a formát; další N |
+| 19 výjimky | Masters Cup odlišná expirace a formát; Monte Carlo zkrácení finále, výjimečné zrušení sankcí [S24,S32]; další N |
 
 ## 20. Analytické důsledky
 Budoucí simulace musí rozlišovat kalendářní Race a klouzavý Entry, povinný slot od sportovního výsledku, penalty od nezpůsobilosti, datum rankingu od data uzávěrky, finanční třídu od vypláceného prize money a RR vítězství od postupu do kola. Historické body musí být verzovány včetně expirace Masters Cup a neznámých hranic. Žádné rozhodnutí o převodu na squash, žádný import ani runtime změna. Master v90 §4.12 vylučuje nižší okruhy ze skladby plného ATP Earth; jejich rankingový vliv je analytická závislost, nikoli rozšíření schváleného produktu.

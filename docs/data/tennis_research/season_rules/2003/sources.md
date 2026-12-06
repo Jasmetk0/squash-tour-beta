@@ -37,3 +37,21 @@ Kontrola 2026-12-06. Datum dokumentu není automaticky účinnost. Odkazy zůst�
 | S22 | [Reuters/ABC, Johansson eyes 2004 comeback](https://www.abc.net.au/news/2003-12-03/johansson-eyes-2004-comeback/100060), 3.12.2003 | dobové oznámení konkrétního použití PR v následující sezoně |
 
 Nedostupné při pokusu: ATP 2003 Queen's main (311/mds.pdf), Cincinnati (410/mds.pdf, qs.pdf), Paris (424/mds.pdf, qs.pdf), 404/mds.pdf a qs.pdf. Neznamená neexistenci originálu. Novější rulebooky 2006/2007 a 2013 slouží pouze k vlastní sezoně nebo jako vyhledávací vodítko. PDF bajty ani hash nezískány.
+
+## Třetí celek — účast, finance, licence a způsobilost
+
+| ID | Zdroj/verze a lokátor | Typ, využitelnost |
+|---|---|---|
+| S23 | [Monte Carlo press conference, Dominguez/Truchi](https://www.asapsports.com/show_interview.php?id=35467), 19.4.2003, pasáže k šesti týdnům, Top 50, 18 výsledkům, bonusu, kalendáři 2004 | dobový přepis vedení turnaje; ne normativní ATP rulebook |
+| S24 | [ABC, Now for French Open as Ferrero defends Monte Carlo title](https://www.abc.net.au/news/2003-04-21/now-for-french-open-as-ferrero-defends-monte-carlo/1840268), 21.4.2003 | dobová zpráva o změně BO5 na BO3 |
+| S25 | [Rediff, Ferrero keeps Monte Carlo crown](https://www.rediff.com/sports/report/ferrero/20030421.htm), 21.4.2003 | další dobová zpráva o dešti a změně formátu; možná společný agenturní původ |
+| S26 | [2003 in tennis](https://en.wikipedia.org/wiki/2003_in_tennis), tabulka Masters Series | sekundární rozcestník výsledků Rome/Hamburg, nikoli norma |
+| S27 | [AELTC Wimbledon Compendium 2020](https://www.wimbledon.com/pdf/2020_Compendium.pdf#page=310), PDF str. 310, Gentlemen’s Singles Championship, řádky 2002–03 | oficiální retrospektivní výplaty M, text tabulky; screenshot selhal |
+| S28 | [AELTC Wimbledon Compendium 2021](https://www.wimbledon.com/pdf/Wimbledon_Compendium_2021v3.pdf#page=312), PDF str. 312, Qualifying Competition (continued), řádky 2002–03 | oficiální retrospektivní výplaty Q, text tabulky; screenshot selhal |
+| S29 | [SCMP, Up in smoke – HK faces loss of Open](https://www.scmp.com/article/392762/smoke-hk-faces-loss-open), 2002 | dobové oznámení žádosti o přesun, nikoli provedení |
+| S30 | [ATP, ATP Announces Return Of ATP 250 Event In Hong Kong](https://www.atptour.com/en/news/hong-kong-atp-250-2024), 2023 | oficiální retrospektiva 1990–2002; odlišná pozdější licence |
+| S31 | [Sports Business Journal, ATP close to moving Masters Cup to Shanghai](https://www.sportsbusinessjournal.com/Journal/Issues/2004/05/24/This-Weeks-Issue/ATP-Close-To-Moving-Masters-Cup-To-Shanghai/), 24.5.2004 | dobová odborná zpráva o Houston 2003–04, reportovaný sanction fee |
+| S32 | [ATP Media Conference](https://www.asapsports.com/show_conference.php?id=39798), 9.7.2003, Mark Young, pasáž Review Board a tribunal | primární dobový přepis, proces a zrušení původního rozhodnutí |
+| S33 | [Guardian, ATP confesses to dispensing drugs](https://www.theguardian.com/sport/2003/jul/10/tennis), 10.7.2003 | dobová zpráva o původních sankcích a jejich zrušení |
+
+Věkové limity: vyhledány pozdější rulebooky 2006 §1.12 a 2007; nepoužity jako důkaz 2003. Plný dobový ATP/Grand Slam/ITF rulebook 2003 nebyl získán. PDF hash nezískán.

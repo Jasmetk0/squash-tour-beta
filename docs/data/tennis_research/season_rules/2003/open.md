@@ -1,5 +1,5 @@
 # 2003 — otevřené položky
-**Dva rešeršní celky uloženy, sezona zatím není dokončena.** Priorita dalšího kroku: získat dobový normativní text, případně triangulovat jednotlivé oblasti.
+**PROZKOUMÁNO — tři tematické celky, první průchod všech 20 oblastí. Úplná rekonstrukce pravidel není dokončena.** Priorita dalšího kroku: získat dobový normativní text, případně triangulovat jednotlivé oblasti.
 
 | ID | Oblasti zadání | Mezera / konkrétní další krok |
 |---|---|---|
@@ -18,3 +18,12 @@ Otevřené údaje nejsou nuly. Dosavadní edition profily a produkční zdroje s
 - 03-04: částečně doloženy struktury a vstupní statusy na devíti vizuálně kontrolovaných losech; termíny, normativní kvóty, SE a LL priorita zůstávají otevřené. Zvlášť ověřit PR eligibility 2003 (doklad osmi použití pouze pro oznámený návrat 2004).
 - 03-05: doložen BO5 v závěru Q a M Wimbledonu, BO3 v rané Q; ověřit zbylé GS a TMS finále v dobových zprávách. Doložit přesný singlový grass-seed vzorec a předpis replacement.
 - 03-07: tři autentické částky v záhlavích losů, ale bez definice. Získat TFC/prize money a vazbu na bodovou třídu. Nelze přiřadit Auckland podle jeho $347k záhlaví.
+
+## Posun po třetím celku
+- 03-04: dobová zmínka o 42denním předstihu Roland Garros; ne zobecňovat na ATP/GS. Přesná uzávěrka a ranking snapshot N.
+- 03-05: Monte Carlo nominální BO5, skutečný BO3 kvůli dešti; ostatní výjimky stále potřebují normativní kontrolu.
+- 03-06: Top 50/mandatory zero a zánik starého finančního bonusu doložen dobovým rozhovorem; přesné sankce a commitment definice N. Způsobilost a odvolání doloženy případem antidopingového tribunálu; věková pravidla 2003 N.
+- 03-07: Wimbledon M/Q výplaty po kolech z oficiální retrospektivy, vizuální ověření selhalo. Konkrétní Houston fee a hongkongská žádost doloženy tiskem. TFC normy a schvalovací proces licencí N.
+- 03-08: explicitní vyjádření k návrhu 2004 kalendáře, nikoli potvrzená účinnost. Datum zániku bonusu N.
+
+Všechny ID zůstávají otevřené alespoň částečně. Při další sezoně se nehádají hodnoty z 2003; zejména zdroje 2006/07 mohou zpřesnit hranice až pro vlastní rok. Návrat k těmto mezerám při společném auditu po 2014.

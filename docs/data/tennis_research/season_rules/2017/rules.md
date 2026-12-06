@@ -1,6 +1,6 @@
 # 2017 — historická pravidla mužského tenisu
 
-**Stav: ROZPRACOVÁNO — čtvrtý blok (ranking, Finals, vstupy, GS a rozvrh).** D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Historická evidence, nikoli konfigurace nebo squashový převod.
+**Stav: ROZPRACOVÁNO — pátý blok (ranking, Finals, vstupy, GS, rozvrh, finance a sankce).** D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Historická evidence, nikoli konfigurace nebo squashový převod.
 
 ## Hierarchie a ranking
 D A1 §9.01–03 s.195–200; A2 §1.01 s.7. ATP organizuje World Tour a Challenger; GS, Davis Cup a Futures mají samostatnou autoritu. Rankingová způsobilost zahrnuje GS, ATP Finals, M1000, 500, 250, Challenger a Futures. Davis Cup bez nových bodů, Challenger Finals již v tabulce chybí (na rozdíl od 2016); Next Gen Finals bez bodů dle R1 §2.2.1, nikoli další 1500bodový Finals.
@@ -32,7 +32,7 @@ Top 10 k -21 dnům zákaz Challenger singles, hráči s hypotetickou GS DA nesm�
 Q WC se do main kvóty nezapočítává; při poklesu mimo top 50 může hráč podepsat Q bez WC. Dle §7.07 se omezení vztahují pouze na singles. Detail entry/los pravidel v [entries_draws.md](entries_draws.md).
 
 ## Další oblasti
-[finals.md](finals.md) dokládá hlavní ATP Finals včetně výběru, RR a finančních sazeb. [next_gen.md](next_gen.md) pokrývá první Next Gen 2017, věkový cutoff, Race, WC, experimenty a rozdíl plánovaných/skutečných odměn; nulové body a WO o třetí místo. Přesný eventový závazný předpis Next Gen nadále N. Finance: A2 §3.08 obsahuje finanční kompenzaci za schválený on-site withdrawal; podmínky v changes.md, úplné finance později. GS a rozvrh v [grand_slams.md](grand_slams.md) a [scheduling.md](scheduling.md); disciplína, licence, věk a změny kalendáře v open.md. Žádné rozhodnutí o squash implementaci.
+[finals.md](finals.md) dokládá hlavní ATP Finals včetně výběru, RR a finančních sazeb. [next_gen.md](next_gen.md) pokrývá první Next Gen 2017, věkový cutoff, Race, WC, experimenty a rozdíl plánovaných/skutečných odměn; nulové body a WO o třetí místo. Přesný eventový závazný předpis Next Gen nadále N. Finance: A2 §3.08 obsahuje finanční kompenzaci za schválený on-site withdrawal; podmínky v changes.md, finance v [finance.md](finance.md). GS a rozvrh v [grand_slams.md](grand_slams.md) a [scheduling.md](scheduling.md); disciplína, věk a členství v [sanctions_eligibility.md](sanctions_eligibility.md), licence a kalendář v [licenses_calendar.md](licenses_calendar.md), Laver Cup v [laver_cup.md](laver_cup.md). Žádné rozhodnutí o squash implementaci.
 
 ## Doplnění druhého bloku
 Obrazově ověřeny A2 s.41, F1 s.2–3, N2, N4, N6 a R1 s.74. Květnový plán volby strany při shodě upraven podle dobových listopadových zpráv (server); rozpor se sekundárními zprávami evidován. Finanční R1 W/RU/3rd v rozporu s N8 a N6, viz next_gen.md.
@@ -42,3 +42,6 @@ Obrazově ověřeny hlavní a kvalifikační kvóty, SE trial 250→500 a seed g
 
 ## Doplnění čtvrtého bloku
 Obrazově potvrzeny ATP §7.21 s.117–122 a Exhibit K s.284. GS dobový index potvrzuje BO5 a LL; kompletní GS rulebook nedostupný. USO Q trial a pozdější rozhodnutí GSB časově odděleny. A2 §3.08 výslovně potvrzuje on-site kompenzaci jako experiment celé sezony 2017, opraveno changes.md.
+
+## Doplnění pátého bloku
+Obrazově ověřen Exhibit J s.283, deset Challenger singles fondů, předfinancování všech existujících eventů 4 týdny a nových 6, service fee ATP250 Q 100, fines a waiver/appeal. Laver Cup 2017 doložen původní přílohou vysílací smlouvy a oznámeními pořadatele; oficiální ATP status až 2019. Stav před závěrečným auditem.

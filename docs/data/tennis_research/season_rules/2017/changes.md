@@ -41,3 +41,8 @@ A4 titulní strana uvádí last revised 26.7. a current revision 27.7., obsah p�
 - ATP standardní 25sekundový interval již existoval (§7.22 M); USO 2017 Q experimentoval s viditelným clockem, coachingem a dalšími časovými procedurami mimo main.
 - D A2 Exhibit K s.284 v 2017 obsahuje výsledkový slovník, nikoli starší denní rozvrhovou tabulku. ATP odpočinek odpovídá kontrolovanému jádru 2016.
 - GSB 21.11.2017 oznámila změny pro 2018/19; plán 16 seedů 2019 později zrušen. Nepovažovat za účinnost v 2017. Viz grand_slams.md.
+
+## Pátý blok
+- 2017 předfinancování Challengerů: všechny existující eventy 4 týdny a nové 6 (A2 s.35), potvrzeno proti avízu 2016. USD/EUR rozpisy s.283 obrazově doloženy; horní třída 150000 USD, vítěz 21600. ATP250 Q service fee výslovně 100 USD/EUR, bez entry fee.
+- Členství D1/D2, věkový cutoff a fines znovu obrazově ověřeny; commitment reduction pro Masters s předchozím withdrawal nelze použít (§8.03 J.3(d)).
+- Nová Antalya a návrat Eastbourne dle ATP/LTA oznámení; Laver Cup poprvé Praha, mimo oficiální ATP kalendář do oznámení 24.5.2019. Právní licence a další úplná kalendářní diff N.

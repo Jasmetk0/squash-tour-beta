@@ -8,3 +8,8 @@
 - D S1 §6.21: ATP LL v 2006 nadále rankingový, nikoli los top4 Wimbledonu. Rozsah změny jiných GS N.
 - D S1 §6.13: zákaz kompenzace za WC v soutěžních pravidlech 2006; původní §7.05 a srovnání 2005 ještě ověřit.
 - D S1 §6.02–22: konkrétní normativní věk, entry, kvóty, BYE a odpočinek 2006; podobnost s pozorovanými losy 2003–05 není důkaz stejné historické normy.
+
+- D S1 §7.05 C.2(g): výslovný zákaz kompenzace za WC, potvrzuje 2005 retrospektivní hranici. §7.03 B/H doloženy withdrawal a zdravotní úlevy pro 2006, rozdíl proti 2005 N.
+- D S1 §2: 2006 finanční minima, měnový koeficient 0,85 a předkorekční bodová třída; přesné rozdíly 2005 N.
+- D S9–11: 2006 oznámeny reformy pro 2007 (RR, nedělní starty, méně BO5 finále, vyšší fondy). Skutečná účinnost a jednotlivé edice teprve ověřit 2007. Adelaide start 31.12.2006 patří do 2007.
+- O S12: USOS kandidátní eligibility od 2006, původní pravidla N.

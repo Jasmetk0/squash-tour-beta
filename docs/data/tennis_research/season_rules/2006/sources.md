@@ -25,3 +25,15 @@ Další vodítko [ATP Rulebook 2007 mirror](https://pdfcoffee.com/atp-rulebook-2
 |6.21|80–83|3542–3730|
 |6.22|84–89|3733–3964 (vybrané části)|
 S1 nadále HTML zrcadlo, ne originální obraz PDF. §6.09/6.11 konflikt SE, §6.19 redakční zmínka 2005, §6.02 neuvedené počítací období zaznamenány; nevydávat za ověřené opravy. Tento celek nemá nové nezávislé zdroje, využívá další kapitolu S1. Ověření na dalších dobových losech a GS 2006 předpisu zůstává otevřeno.
+
+## Třetí celek
+S1 další lokátory: §1.03–05 str.8 (HTML ř.281–301); §2.01–04 str.23–24 (922–977), §2.08–15 str.25–28 (1046–1199); §7.03 str.115–128 (5273–5909 vybrané části); §7.05 str.134–141 (6215–6580 vybrané části); Exhibits str.200–206 (8600–8901, zejména 8860–8897). Textové zrcadlo, žádné původní PDF. 
+- S5 [ATP Rome M 2006](https://www.protennislive.com/posting/2006/416/mds.pdf), str.1, obraz ověřen; formát, výplaty, body; měnový rozpor v záhlaví.
+- S6 [ATP Monte Carlo M 2006](https://www.protennislive.com/posting/2006/410/mds.pdf), str.1, obraz ověřen; BO5, částka v záhlaví.
+- S7 [AELTC Prize Money and Finance](https://www.wimbledon.com/en_GB/about_wimbledon/prize_money_and_finance.html), řádek 2006, oficiální historický souhrn.
+- S8 [AELTC Wimbledon M 2006](https://assets.wimbledon.com/archive/draws/pdfs/draws/2006_MS_A4.pdf), str.1, obraz ověřen; seed replacement, BO5.
+- S9 [LA Times, Round-Robin Format Part of ATP's Drive for Fans](https://www.latimes.com/archives/la-xpm-2006-aug-28-sp-tennissep28-story.html), 28.8.2006, dobové oznámení.
+- S10 [Reuters/Rediff New round-robin format for men's tennis](https://m.rediff.com/sports/report/atp/20061026.htm), 26.10.2006, plán RR pro 2007.
+- S11 [Business Recorder Tennis chiefs shorten finals in major overhaul](https://www.brecorder.com/news/amp/3336070), 12.11.2006, dobové oznámení redukce BO5.
+- S12 [US Open Series standings](https://de.wikipedia.org/wiki/US_Open_Series), sekundární kandidátní podmínka 2 bodovaných akcí od 2006; původní předpis N.
+Nedostupné: AELTC Compendium 2020 PDF, plný GS a ITF antidopingový předpis 2006, originální ATP PDF. Bajty/hash nezískány.

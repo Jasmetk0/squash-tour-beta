@@ -27,3 +27,8 @@ R: Q 250 větší draw 5/10 přetrvává (W1 pro 2018, A1 vs C1). Bonus splatnos
 - A2 §7.10 A.1.b výslovně označuje SE 250→500 nadále za trial pro 2018 a přidává omezení dle Exhibit M. V se_regions.md všech 13 cílových řádků; žádné extrapolace z pozdějších seznamů. R: §7.10 A.1.d odkazuje na M pro Challenger, skutečný obsah a TOC uvádí N.
 - Pokračování post-Wimbledon 2017 ranního alternate seznamu, před/po losu rozlišení a 18:00 večerní cutoff doloženo A2 §7.03/08. 11 main a 6 Q kvót shodných s 2017 v kontrolovaném textu. Challenger Q stále 32/4. Play-up case výslovně zakazuje obejít finanční minimum propadem mimo top50 po entry deadline.
 - A6 zářijová kapitola XI potvrzuje vybrané SE a PR cases. Kompletní změnový dodatek 2018 a pozdější kapitoly VII/X v této kontrole nedostupné; žádné domyšlené datum účinnosti. Online doubles entry trial od Indian Wells po Lyon/Geneva v A2 §7.03 B se netýká singles, detail mimo přidělený rozsah.
+
+## Čtvrtý blok — GS a časomíra
+- G1 I.J.1 a Code III.G: všechna GS 2018 50% on-site kompenzace po čtvrtečním poledni, max 2 GS za rok, LL s horním limitem 1R odměny; neprofesionální 1R výkon může vést k fine do výše odměny 1R. Jiné než ATP.
+- G1 Code III.J 25 s a pre-match 1/5/1 sekvence dle G3; viditelný clock AO trial mimo main, USO 2018 první GS main. T1 11.7.2018 rozšiřuje viditelnou časomíru na konkrétní severoamerické eventy, nikoli celý okruh. G11 USO 28.8.2018 mužská heat pauza 10 min.
+- G7 19.10.2018 Wimbledon TB při 12:12 a G8 21.12. AO 10bodový TB při 6:6 ohlášeny pro 2019. Předchozí GS advantage pravidla neaktualizovat zpětně. GSB 32 seeds v 2018, záměr 16 v 2019 později nerealizován.

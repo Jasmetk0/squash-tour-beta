@@ -33,3 +33,14 @@ Výjimka: po sobě jdoucí finále singles/doubles. ATP: při přerušení nejm�
 ATP §7.21 C–F: rozlišovat následnost na kurtu, konkrétní start a čas „not before“, který je dolní hranicí, nikoli garantovaným startem. Program dalšího dne, sign-in LL/alternate a možnost přesunu posledních zápasů. Doporučení nejvýše dva večerní zápasy se začátkem nejpozději 20:00 místně. Přesný den jednotlivých kol závisí na schváleném programu konkrétní edice; žádná univerzální tabulka pro všechny losy. Jeden mimořádný den při narušení programu, další prodloužení vyžaduje ATP schválení; již schválené sobotní finále posouvá hranici tohoto dne na neděli.
 
 O: simulace potřebuje zaznamenat konec versus start předchozího zápasu, plánované časy versus reálné zpoždění, indoor/outdoor, souběh disciplín a schválené výjimky. N: další detail §7.21 A/D/H, rozhodnutí při nepřítomnosti, on-court postupy a zvláštní GS/turnajové teplotní/přestávkové předpisy. Nejsou převáděny do squash.
+
+## Exhibit K — doporučená denní kapacita
+D A8 s.275, doporučené počty singles zápasů, nikoli závazný rozpis konkrétní edice:
+| Kategorie / main | Q So | Q Ne | Po | Út | St | Čt | Pá | So | Ne |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 250 / 28 | 24 | 4 | 6 | 6 | 4 | 4 | 4 | 2 | 1 |
+| 250 / 32 | 24 | 4 | 8 | 8 | 4 | 4 | 4 | 2 | 1 |
+| 500 / 48 | 12 | 6 | 10 | 10 | 12 | 8 | 4 | 2 | 1 |
+| M1000 / 48 | 12 | 6 | 10 | 10 | 12 | 8 | 4 | 2 | 1 |
+
+O: main součty 27/31/47/47 odpovídají N-1; Q součty 28/28/18/18 odpovídají Q hráči minus postupující. Exhibit K pro 48-draw 250 uvádí 36+6 Q zápasů, v rozporu s §1.02/7.08 (32Q/4 postupy); nepřebírat tento rozpis bez ověření konkrétní výjimky. N: obrazový audit, zbylé geometrie a časové rozpisy.

@@ -23,3 +23,8 @@ A3 je kumulativní dokument; další změny (květnové a letní LL/withdrawal/S
 | 2016-01-01 | §5.04 A.1 | Povinnost předat kontakt na turnajového lékaře 42 dní předem; neaplikovat na rok 2015. |
 
 D: A3, PDF s.4, včetně explicitních dat účinnosti. Další podrobnosti a lednové znění v entries_draws.md.
+
+## Kalendář 2015
+D A11 s.1 a C1 (oznámení 10.2.2014): Queen's a Halle skutečně povýšeny na ATP 500 pro sezonu 2015; Stuttgart přešel z antuky na trávu, před Wimbledonem tři týdny. Nové eventy Istanbul, Quito, Geneva; Nottingham 48-draw plán místo Eastbourne 28-draw. Nejde o důkaz vlastnického převodu licence. Rozšíření viz licenses_calendar.md.
+
+R: zářijová §8.03 I.2 zachovává páteční hranici zdravotního withdrawal/doubles, kterou A3 v §7.05 D.2 odstranil k 4.5.2015. Neuzavřeno, viz sanctions_eligibility.md.

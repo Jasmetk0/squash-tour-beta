@@ -64,3 +64,6 @@ O (analýza, bez implementace): budoucí simulace potřebuje oddělit rankingov�
 
 ## Doplnění čtvrtého bloku
 [grand_slams.md](grand_slams.md): GS vlastní vstupy, přesná geometrie 128/32, LL, specifické formáty a Wimbledon grass seeding. [scheduling.md](scheduling.md): BO3 ATP/Challenger, plánování a odpočinkové intervaly s rozlišením indoor/outdoor a GS. Starší neověřené položky byly zčásti doloženy; přesné ATP seed sloty a některé eventové Q formáty zůstávají N.
+
+## Doplnění pátého bloku
+[finance.md](finance.md) pokrývá finanční závazky, výplatu, FX, deset Challenger tříd a ukázku ATP Tour rozpisu. [sanctions_eligibility.md](sanctions_eligibility.md) pokrývá withdrawal fines, suspension, lékařské výjimky, věk a registraci. [licenses_calendar.md](licenses_calendar.md) odděluje sanction/membership od dějiště a dokumentuje změny kalendáře 2015. §7.02 věk a poplatky jsou nyní vizuálně ověřeny v lednovém rulebooku. Stav stále ROZPRACOVÁNO; audit zbývá.

@@ -32,3 +32,6 @@ Oblasti 7–10: podstatně doplněny v entries_draws.md. Zbývá přesná slotov
 
 ## Stav po čtvrtém bloku
 Oblasti 9, 10, 11, 12, 16 rozšířeny v grand_slams.md a scheduling.md; GS seed sloty vizuálně ověřeny. Zbývají ATP seed sloty, GS PR detail, primární eventové Q formáty AO/RG/WIM, některé scheduling výjimky, konkrétní peněžní sankce, věkové výjimky, finance a licence. Priorita dalšího bloku: kapitoly I–III/VIII a Exhibit J; poté audit 2014→2015 a uzavření inventury. 2015 stále rozpracováno.
+
+## Stav po pátém bloku
+Oblasti 13–15 a 17 mají doložené jádro v sanctions_eligibility.md, finance.md a licenses_calendar.md. Oblast 12 navíc Exhibit K. Zbývá úplné §8.03 J/K (zejména Masters waiver/appeal), ověření ročních počítadel, věkové období, dobové Bylaws a převody licencí, kompletní ATP finanční rozpisy podle kategorií, obrazový audit Challenger EUR 64000 (rozdíl součtu 200), rozpor 48-draw 250 Q v Exhibit K a konflikt §8.03 I.2 / §7.05 D.2. Priorita: závěrečný audit všech 20 oblastí, cílená kontrola 2014 a 2015 ranking/entry tabulek a explicitní evidence všech zbývajících mezer; teprve poté označit prozkoumanou sezonu. CI nepokrývá historickou správnost.

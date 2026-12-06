@@ -15,3 +15,11 @@ S7 [ITF ATP and WTA points historical summary](https://www.itftennis.com/media/2
 S8 [2009 ATP World Tour](https://en.wikipedia.org/wiki/2009_ATP_World_Tour), year-end rankings and doubled points, sekundární přechodová evidence.
 S9 [RTVE Nadal defiende el título con 2.500 puntos de ventaja](https://www.rtve.es/deportes/20090105/nadal-defiende-el-titulo-con-2-500-puntos-de-ventaja/215830.shtml), 5.1.2009, dobový snapshot.
 Nedostupné: úplný GS rulebook 2008, původní ITF Olympic ranking points a kompletní Olympic Regulations. Moderní ATP ranking archive některé date parametry vrací nesprávně/current, nepoužit pro 29.12.2008 body.
+
+## Druhý celek
+S10 [ATP Official Rulebook 2007](https://www.scribd.com/document/36161354/ATP-Rulebook-2007), §6.09, textové zrcadlo: chybí M28, potvrzuje ostatní nominální rozměry. 
+S11 [ATP Båstad M 2008](https://www.protennislive.com/posting/2008/316/mds.pdf), str.1 screenshot ověřen; M28, Q/WC/LL, BYE, body.
+S12 [ATP Båstad Q 2008](https://www.protennislive.com/posting/2008/316/qs.pdf), str.1 screenshot ověřen; Q16, 4 postupující, 4 WC a rozpor pole Last DA.
+S13 [ATP Stuttgart M 2008](https://www.protennislive.com/posting/2008/321/mds.pdf), str.1 screenshot ověřen; Gold M28 a LL Hernych po odstoupení seedu1.
+S14 [ATP Beijing M 2008](https://www.protennislive.com/posting/2008/747/mds.pdf), str.1 screenshot ověřen; M28, 8 seedů, nasazená WC.
+S1 další vizuálně ověřené str.59–60 (§6.01–04),66–67 (§6.09–10),70 (§6.11),73 (§6.13),77–83 (§6.15–21),88 (§6.22 G2–3),153 (§8.04 E.5 opakovaná kontrola). PDF index = strana −1. §6.09 A str.65 text potvrzuje TMS56 outdoor,48 indoor a96 IW/Miami; str.66 obraz potvrzuje novou IS28 výjimku. Nezískáno individuální povolení M28 a původní GS 2008 pravidla.

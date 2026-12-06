@@ -13,3 +13,9 @@
 | S4 | [Historický katalog rulebooků](https://livetennisapi.com/data/tennis-rulebooks) | vodítko k archivům 2014–2019 a ročním change notices | nebyly z něj extrahovány normativní hodnoty |
 
 Kontrola 2026-12-06. Žádné kompletní bajty ATP PDF ani SHA-256 nebyly získány; G1 čten webovým PDF prohlížečem bez lokálního hashe.
+
+### Druhý blok — zpřístupněné části
+- A1 rozšířeno: [kapitola IX, s.191–196](https://www.atptour.com/-/media/files/rulebook/2015/2015_atp_rulebook_chapter_ix_2014dec15.pdf#page=3), nyní přístupný souvislý indexovaný text celé kapitoly, včetně [s.196](https://www.atptour.com/-/media/files/rulebook/2015/2015_atp_rulebook_chapter_ix_2014dec15.pdf#page=6). Vykreslení str.193 a 196 selhalo; tabulky ověřeny z textu, nikoli obrazu.
+- A2 rozšířeno: [§1.07 s.10–11](https://www.atptour.com/~/media/files/rulebook/2015/2015_atp_rulebook_2015jan18.pdf#page=10), [§1.08–1.09 s.12–13](https://www.atptour.com/~/media/files/rulebook/2015/2015_atp_rulebook_2015jan18.pdf#page=12). Indexovaný text celé lednové verze je nyní dostupný; pokus o obraz s.12 neúspěšný. Vhodný i pro další blok, nejde o získaný originální soubor.
+- A5: [ATP Official Rulebook 2015, chapter IV World Championships](https://www.atptour.com/~/media/files/rulebook/2015/2015_atp_rulebook_chapter_iv.pdf#page=1), §4.01 s.41–44, §4.03 s.47–49; datum revize N, primární indexovaný text. Screenshot str.41 selhal. [Textové zrcadlo](https://www.scribd.com/document/960154842/2015-ATP-Rulebook-Chapter-IV-WC) jako záložní kontrola.
+- F1: [2015 ATP World Tour Finals](https://en.wikipedia.org/wiki/2015_ATP_World_Tour_Finals), sekundární potvrzení vztahu Race a rankingu při uzávěrce. Normativní výběr je z A5, nikoli z Wikipedie.

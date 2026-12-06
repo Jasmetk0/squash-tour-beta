@@ -8,7 +8,7 @@ D: [A1 §9.03 G.2–5, s. 194–195](sources.md); normalizace závorek podle [S2
 | M1000 96 | 1000 | 600 | 360 | 180 | 90 | 45 | 25 | 10 | 16 | 8 | — | 0 |
 | M1000 48/56 | 1000 | 600 | 360 | 180 | 90 | 45 | 10 | — | 25 | 16 | — | 0 |
 | 500 32 | 500 | 300 | 180 | 90 | 45 | 0 | — | — | 20 | 10 | — | 0 |
-| 500 48 | 500 | 300 | 180 | 90 | 45 | 20 | 0 | — | 10 | 4 | — | 0 |
+| 500 48/56 | 500 | 300 | 180 | 90 | 45 | 20 | 0 | — | 10 | 4 | — | 0 |
 | 250 28/32 | 250 | 150 | 90 | 45 | 20 | 0 | — | — | 12 | 6 | 0 | 0 |
 | 250 48/56 | 250 | 150 | 90 | 45 | 20 | 10 | 0 | — | 5 | 3 | 0 | 0 |
 
@@ -34,4 +34,16 @@ H = hospitality. Zářijová revize [A3] doplnila princip vyšší bodové finan
 | ATP World Tour Finals | 200 | 400 | 500 | 1500 |
 | Challenger Tour Finals | 15 | 30 | 50 | 125 |
 
-D [A1 s. 195], aditivní formát odlišný od knockout tabulky. Davis Cup samostatná tabulka §9.04 s. 196 zatím N, pravidla překryvu v rules.md.
+D [A1 s. 195], aditivní formát odlišný od knockout tabulky. Davis Cup tabulka níže, pravidla překryvu v rules.md.
+
+## Davis Cup 2015 — živá mužská dvouhra
+D (A1 §9.04 A,C, s.196–197; A2 lednová verze). Rozlišovat live rubber od již rozhodnutého tie.
+| Fáze | První výhra | Druhá výhra | Účast bez výhry |
+|---|---:|---:|---:|
+| Playoff | 5 | 10 | 0 |
+| 1R | 40 | 40 | 10 za tie |
+| QF | 65 | 65 | 0 |
+| SF | 70 | 70 | 0 |
+| F | 75 | 75 | 0 |
+
+D: týmový bonus 75 za sedm živých výher v kalendářním roce při zisku titulu týmem; individuální bonus 125 při osmi živých výhrách. O: 7 výher podle maximální sekvence = 425 +75 =500; osm výher =500 +125 =625 (odpovídá tabulce, bonusy se zde nesčítají). Pokud hráč vynechá některé kolo, další účast je oceněna dle předchozího kola; při absenci v 1R či QF a účasti v SF i F dostane v SF hodnotu QF a v F hodnotu F. Nejlepší výsledek stejného kola v 52 týdnech; pozdní týmová náhrada uvolněná z jiného turnaje ve stejném týdnu bez bodů. Zásada jeden bodovaný event týdně. N: přesné zacházení s playoff v neobvyklých ročních přesazích a detail expirace bonusových komponent.

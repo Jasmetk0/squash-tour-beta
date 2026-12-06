@@ -11,3 +11,5 @@
 | Davis Cup body | A1/A2 §9.04 a A3 §1.07 D | D pro 2015. S2 uvádí 2009–2015, takže odstranění od 2016 je zatím sekundárně doložené vodítko k ověření v 2016. |
 
 A3 je kumulativní dokument; další změny (květnové a letní LL/withdrawal/SE/medical) čekají na extrakci jednotlivých dat. Úplná meziroční diff 2014 → 2015 zůstává N.
+
+- Kontrolní vodítko pro 2016: lednový 2015 §1.08 požaduje věk 31; [2016 kapitola I, verze 23.2.2016, s.12](https://www.atptour.com/~/media/files/rulebook/2016/2016-rulebook_chapter-i_23feb16.pdf#page=6) uvádí 30. Rozdíl doložen mezi zněními, přesný okamžik změny N; v sezoně 2016 ověřit nejstarší platnou verzi. Nepoužívat 30 pro rok 2015.

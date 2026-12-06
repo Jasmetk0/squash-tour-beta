@@ -1,14 +1,14 @@
 # 2015 — historická pravidla mužského tenisu
 
-**Stav: ROZPRACOVÁNO — první rešeršní blok (ranking, vstupy, geometrie, GS).** D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. Viz [zdroje](sources.md), [změny](changes.md), [mezery](open.md), [body](points.md). Dokument je historická evidence, nikoli konfigurace nebo import.
+**Stav: ROZPRACOVÁNO — druhý rešeršní blok (ranking, Finals, Davis Cup, bonusy, vstupy, geometrie, GS).** D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. Viz [zdroje](sources.md), [změny](changes.md), [mezery](open.md), [body](points.md). Dokument je historická evidence, nikoli konfigurace nebo import.
 
 ## 1–6. Hierarchie a ranking
 - D [A1 §9.03 G, s. 194–195]: Grand Slam, Barclays ATP World Tour Finals, ATP World Tour Masters 1000, 500, 250; mimo hlavní okruh ATP Challenger Tour a jeho Finals, ITF Futures, bodovaný Davis Cup. Grand Slam řídí GSB [G1 Rules I.B–C, s. 1].
 - D [A1 §9.03 A–B, s. 192]: základní portfolio 4 GS + 8 povinných M1000 + šest dalších nejlepších způsobilých výsledků; World Tour Finals samostatně navíc. O: běžný strop 18, s Finals 19. Pro commitment i non-commitment platí obdobná struktura; nikoli prosté best 18 bez podmínek.
-- D [A1 s. 192]: pokud hráč nebyl a ani se nestal DA a není v main draw povinné akce, uvolní se příslušný slot pro další způsobilý výsledek; u GS se testuje i hypotetická DA způsobilost při přihlášení všech. Po přijetí (DA/Q/SE/LL nebo přijatá WC) je výsledek povinný i při neúčasti. Počet slotů se upravuje, když v okně není právě 4 GS a 8 povinných Masters. Výjimka podle §1.08 může zvýšit volitelné sloty až o tři při splnění jednotlivých milníků a včasném odhlášení; jejich prahy zatím N.
+- D [A1 s. 192]: pokud hráč nebyl a ani se nestal DA a není v main draw povinné akce, uvolní se příslušný slot pro další způsobilý výsledek; u GS se testuje i hypotetická DA způsobilost při přihlášení všech. Po přijetí (DA/Q/SE/LL nebo přijatá WC) je výsledek povinný i při neúčasti. Počet slotů se upravuje, když v okně není právě 4 GS a 8 povinných Masters. Výjimka podle §1.08 může zvýšit volitelné sloty až o tři při splnění jednotlivých milníků a včasném odhlášení; prahy a úplná výjimka viz [ranking.md](ranking.md).
 - D [A3 s. 10 oprava §1.07 D]: commitment zahrnuje přijaté povinné Masters, Finals při kvalifikaci nebo určení alternate a čtyři ATP 500, z nichž nejméně jeden po US Open. Monte Carlo se pro tento účel počítá jako 500, ačkoli bodově zůstává Masters. Davis Cup lze započítat mezi šest volitelných výsledků, ale nesplní účastnický závazek 500.
 - D [A2 §9.04 C, s. 197]: při dvojím výskytu stejného kola Davis Cupu v 52týdenním okně se bere lepší z dvojice. Vynechané kolo může snížit hodnotu následujícího hraného kola; pozdní týmová náhrada po uvolnění z jiného turnaje stejného týdne body nezíská.
-- D (sekundární potvrzení) [S1]: rolling 52 týdnů. Přesná publikace, expirace Futures, Finals a tie-break při rovnosti vyžadují kontrolu §9.01–9.03 v plném znění. Race a výběr Finals: N (včetně GS šampiona a alternate priority); maximum bodů Finals je v points.md.
+- D [A1 §9.01, §9.03 C–F; A5 §4.01/4.03]: 52týdenní perioda, zvláštní expirace Finals a publikace Futures, sankční nuly, tie-breaky a PR výpočet v [ranking.md](ranking.md); výběr, alternates, RR a Challenger Race v [finals.md](finals.md). Finanční závazky v [bonus_pool.md](bonus_pool.md).
 - D [A1 s. 194–195]: body podle dosažené fáze a draw-size; BYE + prohra v prvním hraném druhém kole = body za první kolo, nikoli za druhé. WC na GS/M1000 bez výhry v 1R body nezíská. Kvalifikační body úspěšného Q se přičítají k main výsledku (výjimka Futures). Podrobnosti viz points.md.
 
 ## 7–8. Přijetí hráčů a ochrana
@@ -52,7 +52,7 @@ D [A4 §7.18–19]: BYE: 28 top 4; 48/96 všichni nasazení; 56 top 8; plný 32 
 - D [A4 §7.07 s. 87–88]: hráči 11–50 mohou do Challenger singles jen schválenou WC, nikoli na turnaj pod $50,000/€42,500; limity WC dle finanční třídy a překryvu kalendáře. Nezobecňovat na čtyřhru.
 - D [G1 I.J s. 4–5]: GS odměny podle výkonu, v národní měně (není-li schválena výjimka), pravidlo odehraného zápasu zahrnuje i výhru při zranění či defaultu soupeře. Daně a srážky se vykazují. D [A4 §7.18]: oddělení prize money od rankingových bodů při BYE. Kompletní finanční stupnice a distribuce N.
 - D [A3 Exhibit O s. 282]: odlišné stavy zápasu: rozehraný abandoned bez vítěze (oba body/peníze poraženého), retirement po začátku, walkover před začátkem (vítězi body/odměna jako za odehraný zápas), náhrada LL není walkover. Přidány stavy nezpůsobilý a nezaregistrovaný.
-- N: ATP BO3/rozhodující TB, pořadí RR, plánování a odpočinek, penalizace §9.03 C, finanční bonus pool, licence a transfery; odkazy pro další extrakci v open.md.
+- N: běžný ATP BO3/rozhodující TB, plánování a odpočinek, podrobné penalizace kapitoly VIII, turnajové finanční distribuce, licence a transfery; odkazy pro další extrakci v open.md.
 
 ## 18–20. Změny, experimenty a analytické důsledky
 Viz changes.md. ATP 500 čtyřhra v roce 2015 zahrnovala celosezonní zkušební kvalifikaci (4 týmy, 2 seeds, 3 DA + 1 WC, 1 postup; 45 bodů Q, 25 za finálovou prohru s výjimkou BYE) [A4 §7.03 B, A3 §7.09 B.2]. Mimo primární dvouhru, ale důležité pro oddělení disciplín.

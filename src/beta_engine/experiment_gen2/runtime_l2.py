@@ -162,6 +162,20 @@ class _Mirror:
         self.engine.dispose()
 
 
+def _freeze_heap():
+    """Exempt the (immutable) decoded history from CYCLIC garbage collection.
+
+    With ~10^7 frozen model objects alive, every generation-2 collection walked
+    all of them (measured 1-2 s pauses at random steps). Reference counting
+    still frees every superseded object; only reference cycles created before
+    the freeze would stay alive. ``G2_GC_FREEZE=0`` disables it.
+    """
+    if os.environ.get("G2_GC_FREEZE", "1") != "0":
+        import gc
+
+        gc.freeze()
+
+
 class L2Runtime:
     def __init__(self, store: L2Store, run_id: str, branch_id: str):
         self.store, self.run_id, self.branch_id = store, run_id, branch_id
@@ -185,6 +199,7 @@ class L2Runtime:
         self._load_head(semantic=semantic)
         if recover:
             self.recovery = self._recover_draft()
+        _freeze_heap()
         return self
 
     def close(self):
@@ -233,6 +248,7 @@ class L2Runtime:
             slots._replay_projections.reset(token)
             replay_scope._memo.reset(token2)
             self._prune_scope()
+            _freeze_heap()
 
     def _prune_scope(self):
         if self._persist is None:
@@ -240,9 +256,16 @@ class L2Runtime:
         projections, values = self._persist
         values["identity"].clear()
         projections["fingerprints"].clear()
-        projections["tournaments"].clear()
         projections.pop("checkpoint_value_hashes", None)
         cp = self.cp
+        from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+        slots = tuple(e for e in cp.events if isinstance(e, GlobalSlot))
+        tournaments = projections["tournaments"]
+        for key in list(tournaments):
+            held = tournaments[key][0]
+            if len(held) != len(slots) or any(a is not b for a, b in zip(held, slots)):
+                del tournaments[key]
         prefixes = projections.get("checkpoint_prefixes") or {}
         for key in list(prefixes):
             entry = prefixes[key]
@@ -262,8 +285,10 @@ class L2Runtime:
                 del memo[key]
         knockouts = projections.get("completed_knockouts")
         if knockouts:
-            editions = {id(a) for a in self.state.editions}
-            for key in [k for k in knockouts if k[1] not in editions]:
+            # Entries hold (authority, matches, first slot) of the slot ledger;
+            # keep those whose authority is still an object of the current one.
+            live = {id(a): a for slot in slots for a in slot.authorities}
+            for key in [k for k, v in knockouts.items() if live.get(k[1]) is not v[0][0]]:
                 del knockouts[key]
 
     def _load_head(self, *, semantic, head=None):

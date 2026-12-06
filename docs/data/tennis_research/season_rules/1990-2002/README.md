@@ -27,6 +27,7 @@
 - [modified_best18_audit.md](modified_best18_audit.md): R90-09, dobová evidence náhradních slotů, tie-break a konkrétní Challenger benchmark.
 - [finals_qualification_audit.md](finals_qualification_audit.md): R90-11, historické skupinové tie-breaky, náhradníci, nominace a bodový benchmark 1998.
 - [ranking_calendar_expiry_audit.md](ranking_calendar_expiry_audit.md): R90-12, publikační rytmus a zvláštní expiry TMC, kontrolní případy 2002.
+- [entry_acceptance_audit.md](entry_acceptance_audit.md): R90-13/14, historická pravidla Wimbledon a skutečné MD/Q/SE/LL/PR případy 2002.
 
 ## Audit rozsahu
 Kontrola přes exact SHA 3e59878cfe73dfa9d44ae6520a605186c8321613: všech 13 souborů rules.md obsahuje číslované oblasti 1–20 a stav PROZKOUMÁNO. Seznam změněných cest PR #2028 před syntézou: 76 souborů, 65 základních (5 × 13) a 11 specializovaných, žádná změna mimo 13 sezonních adresářů. Tato syntéza přidává 4 soubory v samostatném adresáři 1990-2002 (celkem 80). 260 evidovaných tematických položek není 260 normativně uzavřených pravidel. Existující Fast CI a Real tennis research views prošly na uvedeném SHA (run 47664152560 a 47664152490). Nepotvrzují historickou správnost; stav CI nové syntézy ověřit na jejím vlastním SHA.

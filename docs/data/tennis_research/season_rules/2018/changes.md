@@ -22,3 +22,8 @@ R: Q 250 větší draw 5/10 přetrvává (W1 pro 2018, A1 vs C1). Bonus splatnos
 - A5 §4.03 podrobně stanoví Next Gen 21-and-under, Race + FIT WC, povinnou účast a fine 25000, alternates, RR a playoff. Není prokázáno, že tyto sankce platily již 2017.
 - N1 15.5.2018: 4 min od walk-on druhého hráče místo 5, stojany na ručníky, pokračující scoring/no-let/headset/shot clock/MTO trial. Nominální fond 1335000, N3 všech 16 zápasů odehráno.
 - R A5 pondělí 30.10. vs N1 29.10.; R N3 chybný mezisoučet vítěze 461000, celkem 407000 potvrzeno N2/N4; R N1 starý fond v boilerplate. Viz next_gen.md. Hlavní ATP Finals fond 8500000, max 2712000, body beze změny.
+
+## Třetí blok — entry a SE
+- A2 §7.10 A.1.b výslovně označuje SE 250→500 nadále za trial pro 2018 a přidává omezení dle Exhibit M. V se_regions.md všech 13 cílových řádků; žádné extrapolace z pozdějších seznamů. R: §7.10 A.1.d odkazuje na M pro Challenger, skutečný obsah a TOC uvádí N.
+- Pokračování post-Wimbledon 2017 ranního alternate seznamu, před/po losu rozlišení a 18:00 večerní cutoff doloženo A2 §7.03/08. 11 main a 6 Q kvót shodných s 2017 v kontrolovaném textu. Challenger Q stále 32/4. Play-up case výslovně zakazuje obejít finanční minimum propadem mimo top50 po entry deadline.
+- A6 zářijová kapitola XI potvrzuje vybrané SE a PR cases. Kompletní změnový dodatek 2018 a pozdější kapitoly VII/X v této kontrole nedostupné; žádné domyšlené datum účinnosti. Online doubles entry trial od Indian Wells po Lyon/Geneva v A2 §7.03 B se netýká singles, detail mimo přidělený rozsah.

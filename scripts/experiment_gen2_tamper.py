@@ -22,14 +22,14 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-from beta_engine.experiment_gen2.ledger import (  # noqa: E402
+from beta_engine.experiment_gen2.ledger import (
     TOUR_KEY,
     G2Store,
     link_of,
     sha,
     u_text,
 )
-from beta_engine.experiment_gen2.runtime import G2Runtime  # noqa: E402
+from beta_engine.experiment_gen2.runtime import G2Runtime
 
 
 def _open(path, **kw):
@@ -213,7 +213,7 @@ def matrix(src, root):
         s = G2Store(path)
         rid, root_ = _head(s)
         for table in ("g2_entries", "g2_blobs", "g2_revisions"):
-            s.db.execute(f"UPDATE {table} SET run_id='foreign'")  # noqa: S608 - fixed table names
+            s.db.execute(f"UPDATE {table} SET run_id='foreign'")
         s.close()
         return _outcome(lambda: _open(path) and None)
     case("foreign_run_rows", "rejected", foreign_run)

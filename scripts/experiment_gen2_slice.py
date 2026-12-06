@@ -63,7 +63,7 @@ def _deterministic_ids(scope):
     import itertools
     import uuid
 
-    import beta_engine.api.deps as deps
+    from beta_engine.api import deps
 
     counter = itertools.count()
     deps.uuid4 = lambda: uuid.uuid5(uuid.NAMESPACE_URL, f"{scope}:{next(counter)}")
@@ -425,10 +425,9 @@ def phase(args):
 
 def bench_open(args):
     """Fresh process: one cold open of STORE, integrity only or + sporting fold."""
+    import beta_engine.application.calendar_tour_service  # noqa: F401 - import cost excluded
     from beta_engine.experiment_gen2.ledger import G2Store
     from beta_engine.experiment_gen2.runtime import G2Runtime
-
-    import beta_engine.application.calendar_tour_service  # noqa: F401 - import cost excluded
     store = G2Store(args.store)
     started = time.perf_counter()
     rt = G2Runtime.open(store, "run", "branch", semantic=args.semantic)

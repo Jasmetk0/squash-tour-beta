@@ -218,6 +218,145 @@ potomkovi na pojmenovaném místě). Výsledek: `$S/g2/tamper-p32c1-r23.json`.
 | 11 | rollback | chyba po zápisu revize před COMMIT | úložiště beze změny, runtime drží draft, opakovaný Save dá původní hash |
 | 12 | restart uprostřed operace | smrt uvnitř zápisu draftu; konec procesu s neuloženým draftem | bez draftu a HEAD beze změny, re-execute = reference; draft obnoven replayem a Save = reference |
 
+### 5.2 Škálování podle délky historie
+
+![Čas a RAM vůči délce historie](experiment_gen2_scaling_20261206.png)
+
+Data: `experiment_gen2_scaling_20261206.json`; graf a souhrn vytváří
+`scripts/experiment_gen2_report.py`. Fixture s N = 50/100/150 vznikly z
+p32c1-r23 skutečnými cykly produkčního Restore a `next-slot` (`grow`).
+HEAD mají proto stejně velký (~8 M znaků), historie roste počtem revizí. W16
+má HEAD ~28× větší a v grafu je oddělený čtvercem, není bodem téže křivky.
+
+**Reference** (produkční engine přes HTTP na kopii DB):
+
+| fixture | N | HEAD | DB | cold Inspect | execute | Save | Inspect po Save | Restore | peak RSS |
+|---|---|---|---|---|---|---|---|---|---|
+| p32c1-r23 | 28 | 8 M | 34,0 MB | 26,3 s | 4,36 s | 2,63 s | 1,31 s | 13,4 s | 1 376 MiB |
+| n50 | 50 | 8 M | 57,3 MB | 48,5 s | 4,14 s | 2,80 s | 1,30 s | 13,6 s | 2 334 MiB |
+| n100 | 100 | 8 M | 122,2 MB | 103,1 s | 5,05 s | 4,07 s | 1,97 s | 15,2 s | 4 494 MiB |
+| n150 | 150 | 8 M | 187,0 MB | 165,2 s | 6,31 s | 4,37 s | 2,06 s | 15,4 s | 6 495 MiB |
+| W16 | 97 | 223 M | 533 MB | 214,1 s | 275,0 s¹ | 336,9 s¹ | 203,7 s¹ | OOM | 6 929 MiB |
+
+¹ W16 reference ran **one process per operation**, because a single process
+was OOM-killed at 13.9 GB. Each W16 figure therefore includes a cold
+authentication and is not a warm time. The warm W16 reference from #1991 is
+execute ~60–80 s and Save 62 s. The W16 reference ran without Restore (see 5.0)
+and partly alongside the tamper matrix and the `grow` builds.
+
+**Prototyp Gen II-L** (každá fáze vlastní proces; open = cold open z disku):
+
+| fixture | import (1×) | open integrita / + fold | Inspect | execute | Save | Restore | peak / držené RSS | hashováno při open | hashováno Save | úložiště |
+|---|---|---|---|---|---|---|---|---|---|---|
+| p32c1-r23 | 6,7 s | 0,86 / 2,32 s | 0,28 s | 0,49 s | 0,024 s | 3,13 s | 250 / 190 MiB | 19 MiB | 3 MiB | 14 MiB |
+| n50 | 13,2 s | 1,15 / 2,48 s | 0,28 s | 0,62 s | 0,022 s | 2,66 s | 253 / 194 MiB | 50 MiB | 3 MiB | 46 MiB |
+| n100 | 31,7 s | 1,14 / 2,38 s | 0,27 s | 0,76 s | 0,028 s | 2,77 s | 258 / 199 MiB | 122 MiB | 3 MiB | 118 MiB |
+| n150 | 46,6 s | 1,32 / 2,60 s | 0,26 s | 0,51 s | 0,020 s | 2,70 s | 263 / 204 MiB | 194 MiB | 3 MiB | 190 MiB |
+| W16 | 322,8 s² | 21,8 / 72,3 s | 1,02 s | 1,84 s³ | 0,18 s | — | 3 940 / 1 940 MiB | 674 MiB | 24 MiB | 675 MiB |
+
+² `import --fast` skips the extra call to the production
+`saved_revision_content_hash`. The byte-exact reconstruction and the compat
+`content_hash` are still checked for every revision.
+
+³ W16 phase B (after a restart): 1.26 s. The W16 cold open within phases A/B/C
+took 79.5 / 80.5 / 85.3 s, i.e. open with fold.
+
+`save_projection_fingerprint` is measured separately (K-6):
+- p32/n*: 0.018–0.019 s on an 8 M-char payload.
+- W16: `None` in both engines (`run_prospect_source` is present), so the
+  0.06 s is only the early return.
+
+Rovnost hodnot je u všech fixture součástí 20/20 (p32, n*) resp. 17/17 (W16)
+kontrol ekvivalence. Ve všech fázích nevznikl rozdíl.
+
+**Interpretace.**
+
+- Reference roste s N:
+  - cold Inspect 26 → 165 s, přibližně lineárně;
+  - peak RSS 1,4 → 6,5 GB.
+- Prototyp je na restore-loop fixture plochý:
+  - open + fold ~2,5 s;
+  - krok ~0,5 s;
+  - Save ~0,02 s;
+  - RSS ~250 MiB.
+- Krok a Save prototypu závisí na Δ a HEAD, ne na N.
+- Hashované bajty při cold open rostou s počtem **odlišných** uložených bajtů
+  (19 → 194 MiB). Každý uzel se hashuje jednou, nikdy N× (O(D), ne O(N·H)).
+  Čas open zůstává 1–2,6 s.
+
+**Nález – velikost úložiště a W16.**
+
+- Prototyp není automaticky menší:
+  - p32: 14 MiB proti 34 MB;
+  - n150: 190 MiB proti 187 MB, protože restore smyčky dávají každé revizi
+    vlastní Tour blob;
+  - W16: 675 MiB proti 533 MB.
+- HEAD W16 má jen **42 událostí** v ledgeru. Jeho 223 M znaků tvoří hlavně
+  komponenty. Celkem 166 celých komponentních blobů zabírá 505 MB, hlavně
+  `player_lifecycle` / `player_health_state`. Jejich seznam `states` roste po
+  týdnech a každá změna znamená nový celý blob.
+- Na W16 proto zbývají O(HEAD) náklady:
+  - integritní open 21,8 s (674 MiB hashováno);
+  - sportovní fold 50 s;
+  - držené RSS 1,9 GB.
+- Další krok návrhu je převést i tyto rostoucí seznamy na ledger nebo
+  chunkované bloby (oddíl 7, bod 3). Bez toho na velkých Runech neplatí cíl
+  „úložiště a cold open úměrné přírůstku“.
+
+**Omezení měření.**
+
+- Fixture n50–n150 mají omezené H (stejný HEAD). Prokazují škálování s počtem
+  revizí, ne s délkou sezóny.
+- W16 je jediný bod velkého HEAD.
+- Operace Restore je na W16 neověřená (OOM reference).
+- RSS prototypu na W16 (peak 3,9 GB) ukazuje, že RAM je ohraničená jen tam,
+  kde je malý HEAD. Doména drží celý stav HEAD v paměti (oddíl 8).
+
+**Reprodukce** (`S` = scratch adresář, `PY` = interpret s `PYTHONPATH=src`):
+
+```bash
+scripts/experiment_gen2_bench.sh "$PY" "$S/g2/bench" "$S/g2/fx/p32c1-r23.sqlite" "$S/g2/fx/n50.sqlite" "$S/g2/fx/n100.sqlite" "$S/g2/fx/n150.sqlite"
+```
+
+```bash
+"$PY" scripts/experiment_gen2_slice.py reference "$S/g2/fx/w16.sqlite" "$S/g2/bench/w16" --steps 2 --isolated --no-restore
+```
+
+```bash
+FAST_IMPORT=1 scripts/experiment_gen2_bench.sh "$PY" "$S/g2/bench" "$S/g2/fx/w16.sqlite"   # reference.json already exists, so it is not rerun
+```
+
+```bash
+"$PY" scripts/experiment_gen2_tamper.py "$S/g2/fx/p32c1-r23.sqlite" "$S/g2/tamper"
+```
+
+```bash
+"$PY" scripts/experiment_gen2_report.py summary.json "$S/g2/bench/"* --chart scaling.png
+```
+
+Fixture n* vznikají příkazem
+`experiment_gen2_slice.py grow SRC OUT --cycles K` z p32c1-r23.
+
+### 5.3 Stav: není produkčně použitelné
+
+Doloženo:
+
+- bajtová a hashová ekvivalence se všemi revizemi;
+- výsledky, pohledy, Restore a restart na p32;
+- 20/20 tamper/recovery případů;
+- O(Δ) krok a Save nezávislé na N.
+
+Nedoloženo:
+
+- pokrytí ostatních příkazů (transition, play, fork…);
+- Restore na W16;
+- ohraničená RAM pro velký HEAD;
+- O(Δ) úložiště pro rostoucí komponenty;
+- vícenásobné procesy.
+
+Nedoložené je také schválení K-1 až K-7. Prototyp je proto **experiment**, ne
+kandidát na sloučení.
+
 ## 6. Rozdíly proti současným kontraktům (každý = samostatné rozhodnutí vlastníka)
 
 - **K-1 Autentizační kořen.** Kořen revize prototypu je `sha256(hlavička)` se

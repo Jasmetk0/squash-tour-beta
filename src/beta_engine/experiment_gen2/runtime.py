@@ -83,7 +83,9 @@ class G2Runtime:
             self._scope = None
 
     def _enter_scope(self):
-        from beta_engine.domain.tournaments.calendar_global_slots import global_replay_projection_scope
+        from beta_engine.domain.tournaments.calendar_global_slots import (
+            global_replay_projection_scope,
+        )
 
         self.close()
         # One private replay scope per runtime: it memoizes fingerprints of the
@@ -98,17 +100,27 @@ class G2Runtime:
         self._data_version = self.store.data_version()
 
     def _decode(self, rid, root, header, blobs, events, *, semantic):
-        from beta_engine.application.calendar_native_tour_context import _verified_health_head
+        from beta_engine.application.calendar_native_tour_context import (
+            _verified_health_head,
+        )
         from beta_engine.domain.calendar.run_calendar import RunCalendar
         from beta_engine.domain.run_packages import canonical_hash
         from beta_engine.domain.tournaments.calendar_tour import parse_tour_json
-        from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
+        from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
+            parse_checkpoint_json,
+        )
         from beta_engine.infrastructure.db.calendar_standalone_match_state import (
             _parse_saved_calendar_match_evidence,
         )
-        from beta_engine.infrastructure.db.initial_world_state import load_saved_initial_world
-        from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
-        from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
+        from beta_engine.infrastructure.db.initial_world_state import (
+            load_saved_initial_world,
+        )
+        from beta_engine.infrastructure.db.player_lifecycle_state import (
+            load_saved_lifecycle,
+        )
+        from beta_engine.infrastructure.db.run_prospect_source_state import (
+            load_saved_run_prospect_source,
+        )
 
         cpref = header.get("checkpoint")
         if cpref is None or TOUR_KEY not in header["components"]["content"]:
@@ -150,7 +162,9 @@ class G2Runtime:
         lifecycle = load_saved_lifecycle(payload, run_id=self.run_id, branch_id=self.branch_id) or ()
         source = load_saved_run_prospect_source(payload, run_id=self.run_id)
         if semantic:
-            from beta_engine.infrastructure.db.calendar_native_competition import verify_competition_payload
+            from beta_engine.infrastructure.db.calendar_native_competition import (
+                verify_competition_payload,
+            )
 
             full = {**payload, "content": {**payload["content"], CP_KEY: {
                 "fingerprint": cpref["fingerprint"], "state": json.loads(state_text)}}}
@@ -196,8 +210,12 @@ class G2Runtime:
     # ------------------------------------------------------------- commands
 
     def preview(self, command):
-        from beta_engine.application.calendar_global_slot_service import prepare_global_slot
-        from beta_engine.application.native_full_simulation_closure import saved_native_closure
+        from beta_engine.application.calendar_global_slot_service import (
+            prepare_global_slot,
+        )
+        from beta_engine.application.native_full_simulation_closure import (
+            saved_native_closure,
+        )
         from beta_engine.domain.run_packages import canonical_hash
 
         cp, state = self.cp, self.state
@@ -232,7 +250,9 @@ class G2Runtime:
         return preview, slot
 
     def execute(self, request_json, *, journal=True):
-        from beta_engine.application.calendar_global_slot_service import apply_global_slot
+        from beta_engine.application.calendar_global_slot_service import (
+            apply_global_slot,
+        )
         from beta_engine.application.calendar_tour_service import CalendarTourCommit
         from beta_engine.domain.run_packages import canonical_hash
         from beta_engine.domain.tournaments.calendar_global_slots import accept_slot

@@ -10,6 +10,7 @@ verdict is a non-200 response for every case; ``control`` must stay 200.
 from __future__ import annotations
 
 import json
+import re
 import os
 import sqlite3
 import subprocess
@@ -107,7 +108,9 @@ def main(argv=None):
             src.backup(dst)
         with sqlite3.connect(copy) as connection:
             for (trigger,) in connection.execute("SELECT name FROM sqlite_master WHERE type='trigger'").fetchall():
-                connection.execute(f'DROP TRIGGER "{trigger}"')
+                if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", trigger):
+                    raise ValueError(f"unsupported trigger name {trigger!r}")
+                connection.execute("DROP TRIGGER " + '"' + trigger + '"')
             mutate(connection)
         out = subprocess.run([sys.executable, str(HERE / "experiment_incremental_history.py"), "inspect",
                               "--input", str(copy), "--root", str(root / f"{name}-run"), "--keep-responses"],

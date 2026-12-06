@@ -48,6 +48,14 @@ dokumentu neschvaluje produktová pravidla ani nemění Master/AGENTS.
   (75/75) i tamper matice drží. Zbylý čas už je v kanonickém hashování, validaci a porovnání —
   viz sekce „Krok 2“.
 
+- **Fáze 3 — rameno Y (internace neměnné historie) je korektní, ale
+  end-to-end neutrální:** Run −1,7 % vůči X (šum), W16 krok ±0 %, RAM
+  +16–21 %. Na skutečném 1 040hráčovém W16 nezrychluje celý krok ani X.
+  Měření ukázalo, že ~96 % kroku W16 je práce nad historií (sportovní výpočet
+  ~4 %) a cold ověření roste s Σ velikostí revizí (10,6 G znaků vs. 106 M
+  odlišných). Další řádový posun vyžaduje inkrementálně autentizovaný ledger
+  (změna kontraktu, rozhodnutí vlastníka) — viz „Fáze 3“.
+
 Původně doporučený další krok (nyní proveden jako rameno F/X): zmrazit doménové modely match/historie (tuple místo
 list, frozen pydantic, žádné mutovatelné dict pole), aby šlo O(Δ) strukturální
 sdílení **dokázat** konstrukcí typu místo běhové kontroly; teprve potom má
@@ -409,6 +417,172 @@ klíčích `events[].at_unix`, `heartbeat_unix` a hashovém řetězu
 `events[].fingerprint/previous` nad nimi — přesně tytéž klíče se liší i mezi
 1-A a 4-A (provozní čas úlohy).
 
+## Fáze 3: rameno Y — internovaná hluboce neměnná historie (6. 12. 2026)
+
+Zadání fáze 3: odstranit opakovanou validaci, důkazy, hashování a
+materializaci zpracované neměnné historie; porovnat A (báze `78293936`),
+X (nejlepší Gen II) a Y (nová architektura) na stejném vstupu, runneru,
+seedech a konfiguraci, včetně reprezentativního 1 040hráčového scénáře.
+
+### Co Y dělá (opt-in `BETA_ENGINE_EXPERIMENT_INTERNED_HISTORY=1`, nad X)
+
+- `history_intern.py`: striktní validace části checkpointu je čistá funkce
+  (třída modelu, přesný text). Y ji memoizuje klíčem
+  `(model, SHA-256 skutečného textu, délka)` — klíč se vždy počítá z bajtů,
+  které se právě validují; žádný uložený digest, deklarovaný fingerprint,
+  řádkový hash ani dřívější důkaz klíčem není. Ohraničeno LRU rozpočtem
+  znaků (`BETA_ENGINE_EXPERIMENT_INTERN_BUDGET`, výchozí 512 M).
+- Uchová se jen hodnota, která je po validaci **prokázaná hluboce neměnná
+  z vlastního grafu objektů**: jeden fail-closed průchod (`seal_model`)
+  nahradí list/dict pole čerstvé hodnoty za `FrozenList`/`FrozenDict`
+  (všechny mutátory vyhodí `TypeError`), ověří frozen modely bez
+  extra/private stavu, frozen slotted dataclassy (`RunCalendar`), žádné NaN.
+  Cokoli jiného → hodnota se zahodí a volající dostane čerstvou běžnou
+  validaci (nikdy napůl zmrazenou hodnotu).
+- 7 dalších modelů (`MatchResult`, `SetResult`, `MatchContext`,
+  `MatchParticipantContext`, `RetirementRule`, `Player`, `HiddenCareerTraits`)
+  je pod Y zmrazeno při importu (jako F). `frozen=True` samo nestačí — proto
+  kontejnery a tranzitivní důkaz.
+- Žádná brána se nepřeskakuje: vlastnictví, lineage, Saved hashe, replay,
+  fyzické digesty uzlů a ostatní kontroly běží na vrácené hodnotě jako dřív.
+
+### Korektnost
+
+| kontrola | výsledek |
+|---|---|
+| `tests/domain` s F+H+S+Y | **1 590 passed, 0 failed** |
+| gate (7 souborů HTTP/SQLite vč. retry/rollback/restore/fork/restart) s Y, 1. běh | 84 passed, **2 failed** — skutečná regrese izolace, viz níže |
+| gate s Y po opravě | **88 passed, 0 failed, 0 skipped** (18 min 56 s) |
+| tamper matice s Y | všech 9 verdiktů shodných s X (`all_expected: true`; poškozené → 409, control/orphan → 200) |
+| unit testy Y (11) | passed; jeden z nich našel chybu (NaN uvnitř `FrozenList` by se internovala) — `_nan_free` je nyní fail-closed |
+| parita DB, 6 celých Runů A/X/Y | všech 112 tabulek shodných s A (normalizace jen časových razítek) |
+| výstupy p32 (12 Save sond, 12 Inspect) | content hash, fingerprint HEAD a SHA odpovědí shodné ve všech ramenech |
+| W16 (4 sondy) | content hash `73b8f86f…`, fingerprint `72662512…` shodné; vstup nezměněn |
+
+**Nalezená a opravená regrese:** `GlobalCompetitionCheckpoint.week` je
+property do události (`events[2].week`). Pod X obsahují události nefrozen
+`Player`/`MatchResult`, takže H je obranně kopírovalo. Pod Y jsou zapečetěné a
+H by sdílelo celé události — zápis volajícího přes `__dict__` do jeho
+soukromé kopie by se dostal do sdílené historie
+(`test_successful_global_save_seeds_next_checkpoint_decode`). Oprava:
+sdílení v kopiích má pod Y **vlastní registr důkazů (`COPY_PROOFS`) se
+sémantikou X** — kopie sdílí přesně totéž co pod X, nikdy hodnotu
+neměnnou jen díky zapečetění Y; `FrozenList`/`FrozenDict` se kopírují na
+soukromý `list`/`dict` (tvar reference A). Dekódovací reuse a izolace kopií
+jsou dva oddělené kontrakty. Regresní test přidán.
+
+### Měření (sekvenčně, nic jiného neběželo; `src` = `3b40dbb`; 4 vCPU, Python 3.13.18)
+
+W16 sondy běžely až s klientským HTTP timeoutem harnessu (`save --timeout`, jen skript; první běh skončil po 120 s timeoutem testovacího helperu, výsledky zahozeny).
+
+**p32, jednokroková Save sonda (nový proces na pokus, pořadí A X Y Y X A, medián n = 2, s):**
+
+| fixture | rameno | cold Inspect | Transition | draft Inspect | Save | Inspect po Save |
+|---|---|---|---|---|---|---|
+| p32c4 (57 rev.) | A | 18,10 | 14,02 | 5,47 | 7,01 | 2,81 |
+| | X | 18,34 | 11,05 | 3,90 | 5,29 | 1,82 |
+| | Y | 17,51 | 10,78 | 4,11 | 5,50 | 1,73 |
+| p32c1 (27 rev.) | A | 7,32 | 6,36 | 2,21 | 3,14 | 1,70 |
+| | X | 7,58 | 5,46 | 1,64 | 2,78 | 1,14 |
+| | Y | 7,18 | 5,79 | 1,39 | 2,48 | 1,23 |
+
+Inspect (nový proces): warm p32c4 A 2,93 / X 2,33 / Y 1,98 s; p32c1
+1,22 / 0,97 / 0,88 s; cold v šumu (6,8–7,2 a 19,0–20,0 s).
+Peak RSS Save sondy (max přes fáze): p32c4 A 1 528, X 1 503, **Y 1 816 MiB (+21 % vůči X)**; p32c1 737 / 722 / 812 MiB.
+
+**Celý produkovaný Run (1 proces, 20+ Save) a krátká Full Simulation (n = 2):**
+
+| rameno | Run wall (s) | Σ Save (s) | Full Simulation (s) | peak RSS Run (MiB) |
+|---|---|---|---|---|
+| A | 169,6 / 178,6 | 71,6 / 73,3 | 45,5 / 54,2 | 786 / 773 |
+| X | 136,2 / 138,8 | 56,6 / 56,9 | 41,7 / 39,2 | 737 / 704 |
+| Y | 139,2 / 131,1 | 57,5 / 55,1 | 38,3 / 34,2 | 712 / 724 |
+
+Run: X −21 % vůči A; Y vůči X −1,7 % (medián 135,2 vs 137,5 s) = **v šumu**.
+Full Simulation: X −19 %, Y −27 % vůči A, Y −10 % vůči X — ale n = 2 a A
+samo kolísá ±9 %; pouze indicie. Interní čítače Y za celý Run: **24 hitů,
+6 missů** — produkční cesta Runu se k memoizované striktní validaci téměř
+nedostane, protože horní cache (klíčované celým payloadem) obslouží skoro
+všechna čtení.
+
+**W16 (1 040 hráčů, 97 Saved revizí, HEAD 223,5 M znaků; artefakt
+15848348524, `input.sqlite` SHA `41755a18…`; pozor: je odvozen z W15, ale
+není to W15). Sonda: cold Inspect → další dostupný příkaz (next-slot) →
+draft Inspect → explicitní Save → Inspect po Save; pořadí A X Y A, s:**
+
+| rameno | cold Inspect | next-slot | draft Inspect | Save | Inspect po Save | **Σ kroku** | peak RSS |
+|---|---|---|---|---|---|---|---|
+| A (n = 2, medián) | 179,8 | 80,4 | 48,0 | 62,1 | 24,3 | **394,7** | 8,0 GiB |
+| X (n = 1) | 197,8 | 80,5 | 47,4 | 54,1 | 23,8 | **403,6** | 8,0 GiB |
+| Y (n = 1) | 190,2 | 82,9 | 52,3 | 50,2 | 19,7 | **395,3** | 9,2 GiB |
+
+Na 1 040 hráčích ani X, ani Y celkově nezrychlují: Save −13 % (X) / −19 %
+(Y) a Inspect po Save −19 % (Y) jsou vyváženy cold Inspectem (+6–10 %,
+n = 1) a Y navíc naráží na rozpočet (25 vyhozených položek, 530 M znaků
+v paměti, +1,2 GiB RSS).
+
+### Proč Y nepřináší, co mechanismus slibuje
+
+- Mechanismus funguje: opakovaný parse HEAD checkpointu p32c4 0,47 s místo
+  2,76 s (A), shodný `model_dump_json` i kanonický hash. Miss ale stojí
+  víc než A (validace + pečetění + důkaz).
+- Stejná událost přichází ve **dvou bajtových podobách**: Saved cesta =
+  kanonický span (seřazené klíče, kompaktní, 238 027 znaků), živá cesta =
+  `json.dumps` s pořadím vložení (255 514 znaků). Sjednotit klíče nejde bez
+  změny pořadí klíčů v dict polích → jiné bajty přepsaného živého řádku →
+  porušená bajtová parita DB. Hity proto vznikají jen při opakování téže
+  cesty ve stejném procesu, a tam už je obslouží cache nad dekodérem.
+- Závěr: **Y je korektní, ale end-to-end neutrální a dražší na paměti.
+  Nedoporučuji ho jako kandidáta.** Nejlepším ramenem Gen II zůstává X.
+
+### W16: kde je čas a proč jde o O(N·H)
+
+py-spy (50 Hz, všechna vlákna) W16 cold Inspect pod X, 244 s vzorků:
+validace celé Saved lineage 190 s (z toho prevalidace oldest-first 130 s),
+plný sportovní replay HEAD soutěže 35 s, kanonické důkazy textu 29 s,
+čtení/materializace payloadů 38 s, SHA-256 celých textů revizí
+(content hash, spany komponent, fyzický digest) ~43 s, kontroly původu 14 s.
+
+- 97 revizí má dohromady **10,6 G logických znaků**, ale jen **106 M
+  odlišných** uložených znaků (15 236 uzlů v2). Uzly se v jednom snapshotu
+  už ověřují jednou (`SnapshotCache`), ale každá revize má **plochý
+  SHA-256 content hash celého textu** a plnou validaci → cold práce roste
+  s Σ velikostí revizí, tj. O(N·H).
+- Zkoumaná zkratka (slepá ulička, neimplementováno): SHA-256 je
+  Merkle–Damgård, mezistav hashe revize k lze po bajtově ověřeném společném
+  prefixu použít pro revizi k+1. Změřeno: polovina sousedních revizí se liší
+  už na prvních bajtech; společný prefix je jen 48,3 % (suffix 3,1 %).
+  Úspora ≤ ~½ hashovací práce ≈ ≤ 8 % W16 cold Inspect — nestojí za
+  složitost.
+- Skutečná asymptotická páka je formátová: content hash definovaný nad
+  stromem uzlů (Merkle) místo plochého textu + ověření každého uzlu jednou
+  za snapshot → cold ověření O(odlišný obsah) = O(H) místo O(N·H). To mění
+  definici historického kontraktu Saved hashů (pro nové Runy, jako v2) a
+  vyžaduje rozhodnutí vlastníka; v tomto experimentu jen jako návrh.
+
+### W16: z čeho se skládá jeden krok (py-spy, A, 50 Hz)
+
+| endpoint | čas | z toho MatchEngine/simulace |
+|---|---|---|
+| 3× Inspect (cold, draft, po Save) | 260,4 s | 10,1 s (3,9 %) |
+| preview next-slot | 19,7 s | 1,0 s |
+| execute next-slot | 59,9 s | 2,5 s — z toho `_verify_installed` 32,8 s, `_context` 17,0 s, instalace 8,6 s |
+| Save | 58,9 s | 1,2 s — čtení živého checkpointu 13,1 s, capture 11,3 s, flush 8,5 s, původy 6,5 s, závislosti 6,1 s |
+
+**~96 % kroku 1 040hráčového Runu je dekódování, ověřování, hashování a
+serializace už zpracované historie; sportovní výpočet je ~4 %.**
+
+### Dopad na ambici „50 sezón × 200 turnajů × 2 000 hráčů < 1 h“
+
+Změřeno: jeden týdenní příkaz + Save při 1 040 hráčích a 97 revizích stojí
+~140 s (next-slot 80 s + Save 62 s) plus ověření (draft 48 s, po Save
+24 s) a každý z nich roste s historií. Žádné z ramen S/F/H/X/Y to
+nemění řádově. Cíl vyžaduje, aby cena kroku nezávisela na délce historie:
+oddělit aktuální runtime stav od historického ledgeru, ledger
+autentizovat inkrementálně (Merkle/hash-chain, ověřit Δ a vazbu na rodiče)
+a nereplayovat ani nedekódovat celou historii v každém kroku. Je to změna
+kontraktu úložiště a ověřování, ne lokální optimalizace — viz „Další krok“.
+
 ## Hypotézy a jejich stav
 
 | hypotéza | stav | důkaz |
@@ -420,9 +594,15 @@ klíčích `events[].at_unix`, `heartbeat_unix` a hashovém řetězu
 | T: horní mez sdílení | **diagnostika** | −25 % Transition, −36 % Inspect po Save; odemknutelné jen zmrazením domény |
 | F: chybějící `frozen` na modelech historie zápasu je hlavní blokátor důkazu | **potvrzeno** | prokazatelné segmenty 3 142 → 119 015 (99,6 %) |
 | X: F + sdílení s důkazem + S | **pozitivní** | Transition −18 až −23 %, Inspect po Save −25 %, warm −19 %, celý Run −17 %, Full Simulation −15 %; parita celé DB, gate i tamper drží |
+| Y: internace striktní validace neměnných částí historie (nad X) | **neutrální/negativní, uzavřeno** | korektní (gate 88/88, tamper, parita DB); Run −1,7 % vůči X (šum), Full Simulation −10 % (n = 2, nejisté), W16 krok ±0 %, RAM +16–21 %; 2 bajtové podoby téže události, horní cache už obslouží opakování |
+| Midstate SHA-256 po ověřeném společném prefixu revizí | **zamítnuto měřením** | společný prefix sousedních W16 revizí 48 %; úspora ≤ ~8 % cold Inspect |
+| Cena kroku na 1 040 hráčích je sportovní výpočet | **vyvráceno** | ~4 % kroku; ~96 % je práce nad historií O(H) |
 
 ## Omezení
 
+- Fáze 3: W16 je odvozen z W15, ale není to W15 (W15 vstup nebyl k
+  dispozici); X a Y na W16 n = 1, A n = 2. Full Simulation n = 2 s
+  rozptylem A ±9 %. p32 a Run n = 2 na rameno.
 - Dlouhý W15 test chybí (artefakt expiroval); závěry jsou z 32hráčových
   fixture do hloubky 57 revizí. Podíl objektové vrstvy na W15 (1 040 hráčů)
   je extrapolace, nikoli měření.
@@ -432,6 +612,26 @@ klíčích `events[].at_unix`, `heartbeat_unix` a hashovém řetězu
 - S zkracuje jen konstantu O(historie) kopie; asymptotiku nemění.
 
 ## Další krok
+
+**Po fázi 3 (doporučení):** lokální optimalizace objektové vrstvy (S, X, Y)
+jsou vyčerpané — na 1 040 hráčích už nemění cenu kroku. Řádová změna
+vyžaduje změnu kontraktu ověřování historie (rozhodnutí vlastníka):
+
+1. **Autentizovaný inkrementální ledger:** content hash nových Runů nad
+   stromem uzlů (Merkle) nebo hash-chain událostí; nová revize = ověření Δ
+   + vazby na rodiče z aktuálních bajtů. Cold ověření O(odlišný obsah)
+   místo O(Σ revizí); per-step ověření O(Δ).
+2. **Oddělit runtime stav od ledgeru:** krok čte kompaktní aktuální stav
+   (hráči, žebříčky, rozpracovaný turnaj) a jen připojuje události; replay
+   celé soutěže zůstane pro audit/cold ověření, ne pro každý příkaz.
+3. **`_verify_installed` (33 s z 60 s execute na W16) a čtení živého
+   checkpointu v Save (13 s)** ověřovat proti právě zapsané Δ, ne opětovným
+   dekódováním celého stavu — vyžaduje bod 1, aby ověření zůstalo z
+   bajtů, ne z důvěry.
+4. Teprve pak měřit 2 000 hráčů / více sezón; dnešní architektura by na
+   cíl „50 sezón < 1 h“ nestačila ani s X (změřený krok W16 ≈ 400 s).
+
+Původní body fáze 2:
 
 Krok 1 původního plánu (zmrazení modelů historie) je proveden jako opt-in
 rameno F/X výše. Navazuje:
@@ -461,6 +661,13 @@ rameno F/X výše. Navazuje:
 - `src/beta_engine/infrastructure/db/native_fork_source_projection.py` (volba ramene)
 - `src/beta_engine/domain/experiment_frozen_history.py` a `src/beta_engine/__init__.py` (F)
 - `tests/infrastructure/test_experiment_history_copy_arms.py`
+- Fáze 3 (Y): `src/beta_engine/infrastructure/db/history_intern.py`,
+  `frozen_containers.py`, úpravy `immutable_history.py` (COPY_PROOFS,
+  dataclass/kontejnerové důkazy), `structural_copy.py`,
+  `calendar_sporting_checkpoint.py` (`_interned_part`),
+  `experiment_frozen_history.py`; `tests/infrastructure/test_experiment_interned_history.py`;
+  `scripts/experiment_event_provability.py`, `experiment_prefix_sharing.py`,
+  `experiment_spy_tree.py` (py-spy 0.4.4 jen ve scratch venv, není závislost projektu)
 - `scripts/experiment_incremental_history.py`, `experiment_ab_matrix.sh`,
   `experiment_e2e_matrix.sh`, `experiment_summarize.py`,
   `experiment_compare_databases.py`, `experiment_tamper_matrix.py`,

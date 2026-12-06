@@ -312,6 +312,14 @@ def save_cmd(args):
             sqlite3.connect(database) as target:
         source.backup(target)
     _deterministic_ids("experiment-1991-save-probe")
+    # The API test helpers use a fixed 120 s transport timeout; a 1 040-player
+    # cold Inspect takes longer. Raise only the client-side wait of this probe.
+    from urllib import request as _urllib_request
+    _urlopen = _urllib_request.urlopen
+
+    def _patient_urlopen(*a, timeout=None, **k):
+        return _urlopen(*a, timeout=max(timeout or 0, args.timeout), **k)
+    _urllib_request.urlopen = _patient_urlopen
     from tests.api.test_calendar_tour_flow import command, execute, inspect
     from tests.api.test_saved_revision_history_api import ApiServer, _request
     from tests.api.test_calendar_tour_flow import tour_url
@@ -399,6 +407,7 @@ def main():
     v.add_argument("--root", type=Path, required=True)
     v.add_argument("--profile", action="store_true")
     v.add_argument("--label", default="")
+    v.add_argument("--timeout", type=float, default=3600, help="client-side HTTP wait (s)")
     v.add_argument("--step", choices=("transition", "auto"), default="transition",
                    help="auto: execute next-slot when one is available, else transition")
     args = parser.parse_args()

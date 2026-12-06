@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 import sys
 
@@ -23,11 +24,22 @@ def _normalized(column):
     return column in NORMALIZED or column.endswith("_unix")
 
 
+_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def _identifier(name):
+    # Table/column names come from the compared files' own schema; accept only
+    # plain identifiers so no name can change the statement's structure.
+    if not isinstance(name, str) or not _IDENTIFIER.fullmatch(name):
+        raise ValueError(f"unsupported SQL identifier {name!r}")
+    return '"' + name + '"'
+
+
 def table_rows(connection, table):
-    columns = [row[1] for row in connection.execute(f"PRAGMA table_info('{table}')")]
+    columns = [row[0] for row in connection.execute("SELECT name FROM pragma_table_info(?)", (table,))]
     kept = [c for c in columns if not _normalized(c)]
-    quoted = ", ".join('"' + c + '"' for c in kept)
-    rows = connection.execute(f'SELECT {quoted} FROM "{table}"').fetchall()
+    statement = "SELECT " + ", ".join(map(_identifier, kept)) + " FROM " + _identifier(table)
+    rows = connection.execute(statement).fetchall()
     rows.sort(key=lambda r: json.dumps(r, default=repr))
     return kept, [c for c in columns if _normalized(c)], rows
 

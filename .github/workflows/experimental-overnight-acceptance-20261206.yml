@@ -1,0 +1,22 @@
+name: Overnight native engine and correctness matrix
+
+on:
+  push:
+    branches: [experiment/overnight-engine-matrix-20261206]
+    paths: [.github/workflows/experimental-overnight-acceptance-20261206.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: overnight-production-acceptance-20261206
+  cancel-in-progress: false
+
+jobs:
+  experiment:
+    uses: ./.github/workflows/experimental-overnight-arm-runner-20261206.yml
+    with:
+      parallel: 5
+      cases: >-
+        {"include":[{"lane":"Short native calendar and rollover","suite":"short","order":"A I P D W R B C S"},{"lane":"Native W52 Global Slots and rollover","suite":"w52","order":"A P W B S"},{"lane":"Native W61 Global Slots and rollover","suite":"w61","order":"D R B S A"},{"lane":"Native W80 Global Slots and rollover","suite":"w80","order":"A B C S"},{"lane":"Saved v2, bounded lineage, fork fixture and ranking API","suite":"integrity","order":"A B C S"},{"lane":"Native restart, rollback, restore and recovery","suite":"recovery","order":"A B C S"},{"lane":"GC scope and prepared-step correctness","suite":"gc","order":"P W B S"},{"lane":"Strict checkpoint, memoization and sporting semantics","suite":"decode","order":"D R B C S"},{"lane":"Exact Save and first-entry proof regressions","suite":"save","order":"C S"}]}

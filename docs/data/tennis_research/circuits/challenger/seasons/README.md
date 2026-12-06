@@ -23,4 +23,8 @@ První pilot 2026-12-06. Obsahuje pouze metadata skutečného historického teni
 
 Další piloty 2009, 2019, 2020, 2023, 2026: nejprve ověřit dostupný roční sekundární seznam, licenci, revizi, úplnost měsíců, skutečný rok a alespoň první/střední/poslední položku. Pro plánované/zrušené edice používat pouze doložený plán nebo oznámení s odpovídajícím oprávněním k převzetí. Nelze označit nepřítomnost výsledku za zrušení. U různých definic ročního počtu uchovávat oba kontrolní součty. Validovat počet řádků, lokální klíče, kolize data/místa (zvlášť vyhodnotit skutečné souběžné edice), rozsahy dat, měny, povinné zdrojové odkazy a stav neznámých hodnot.
 
-Pilot: 1/37 sezonních souborů, 71 sekundárně doložených řádků, 0 sezon s úplným nezávisle ověřeným plánem. Další krok: 2009, poté další reformní/pandemické piloty.
+## Druhý pilot 2009
+
+[2009.json](2009.json): 162 řádků německé tabulky v revizi 247389181. EN revize 1378300520 uvádí 163 v záhlaví a 162 v úvodu (20+142); rozpor zachován. 24 řádků ověřeno křížově proti EN včetně hlášených velikostí losů a obchodního označení; 138 zůstává bez těchto údajů. Nejde o nezávislý primární audit. Hlášené Q velikosti 15–32 nelze ztotožnit s nominálním polem. Nouméa: zrušená čtyřhra není zrušený celý turnaj. Yugra Cup: rozpor v označení +H. Pro 2009 je chybějící značka H či (i) uložena jako null. Fondy se agregují samostatně podle měn, bez historické FX konverze. Tretorn je obchodní série, nikoli bodová kategorie; hodnoty se nepoužívají k odvození bodů.
+
+Pilot: 2/37 sezonních souborů, 233 sekundárně doložených řádků, 0 sezon s úplným nezávisle ověřeným plánem. Další krok: 2019, 2020, 2023, 2026.

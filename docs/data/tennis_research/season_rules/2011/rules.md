@@ -1,5 +1,5 @@
 # ATP 2011 — sezonní pravidla (mužská dvouhra)
-**Stav: ROZPRACOVÁNO — ranking, kvalifikační body, oba závěrečné turnaje, vstupní evidence a commitment.** Rešerše 2026-12-06. D doloženo, O odvozeno/kandidátní rekonstrukce, N neověřeno, R rozpor. [Sources](sources.md), [open](open.md). Originální rulebook lokalizován v archivním indexu S1, obsah PDF nedostupný. Historický tenis, bez implementace a převodu na squash.
+**Stav: PROZKOUMÁNO — první průchod všemi 20 oblastmi, výrazné normativní mezery evidovány.** Rešerše 2026-12-06. D doloženo, O odvozeno/kandidátní rekonstrukce, N neověřeno, R rozpor. [Sources](sources.md), [open](open.md). Originální rulebook lokalizován v archivním indexu S1, obsah PDF nedostupný. Historický tenis, bez implementace a převodu na squash.
 ## 1–5. Kategorie a žebříček
 D S1 archiv ATP k22.5.2011: kategorie 250/500/1000, Finals1500, GS2000 a Davis Cup625; GS a Davis Cup výslovně nepatří k ATP events. Challenger a týmové soutěže jen rankingové závislosti mimo vlastní ATP Earth dle Masteru. 
 O S2 retrospektiva 2009–18: 52týdenní ranking, best18 + Finals jako 19.; TOP30 z konce předešlého roku = commitment group. 4 GS + 8 povinných Masters + 4 výsledky 500 + 2 ostatní. Necommitment hráč až4 výsledky v500 bucketu. S2 výslovně datuje přechod od tohoto omezení do konce2011 a postupně roku2012. O S22 dobová reprodukce FAQ datuje Board rozhodnutí do listopadu2011 pro2012/13, D S23 indexovaný text konce2012 obsahuje Best6. Viz [commitment](commitment.md). N přesný okamžik, pořadí nahrazení výsledků, případné grandfathering. Nelze aplikovat nový režim na celý rok2011. Monte Carlo nepovinný a kandidátně ve500 bucketu, Davis Cup a World Team Cup bodové závislosti dle dřívější rekonstrukce, primární norma N.
@@ -15,10 +15,13 @@ D S8–10 Q48/Q28/Q24, 12/7/6 postupujících, dva seedy na sekci, dvě BYE Mont
 |Oblast|Stav|
 |---|---|
 |13 účast/sankce|O TOP30, 4x500 včetně jedné po USO, pozdní withdrawal 500 nuly; přesná norma a úlevy N|
-|14 finance|D Finals a jednotlivé Q rozpisy; ATP minima/fees N|
-|15 licence|N konkrétní nové transakce; New Haven/Winston-Salem již v 2010/financial.md|
+|14 finance|D Finals, Q, Wimbledon M/Q, USOS, dohoda o růstu; ATP minima/fees N|
+|15 licence|D New Haven/Winston-Salem oznámení a skutečná edice, norma N|
 |16 GS|O GS bodová stupnice, D Wimbledon M/Q a advantage sety; norma N|
-|17 způsobilost|N věk, eligibility, integrita a antidoping|
+|17 způsobilost|D vybrané klauzule TACP/TADP, věk a plná eligibility N|
 |18 změny|[Changes](changes.md)|
 |19 výjimky|D skutečná náhrada Finals a nový CH Finals; R Masters Q; O rankingový přechod|
 |20 analytické dopady|verzované časové účinnosti ranking bucketů, tiebreak a individuální výsledky při náhradách; odlišit tiskovou tabulku od ledgeru. Bez implementace.|
+
+## Závěrečný celek
+[Financial](financial.md), [integrity](integrity.md), [team points](team_points.md). D finanční dohoda oznámená2011 pro2012–14, licenční realizace, Wimbledon M/Q, USOS a konkrétní normativní klauzule TACP/TADP. O týmové tabulky. Všech 20 oblastí posouzeno, PROZKOUMÁNO znamená inventuru důkazů a mezer, ne plný předpis. Hlavní blokace původní rulebook2011, rankingový přechod a Masters Q konflikt; viz open.md.

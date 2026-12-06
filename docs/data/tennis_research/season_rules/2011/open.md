@@ -1,5 +1,5 @@
 # 2011 — otevřené položky
-**ROZPRACOVÁNO.** Dva celky: ranking, Masters Q, ATP/CH Finals, vstupní evidence a commitment.
+**PROZKOUMÁNO — první systematický průchod všemi 20 oblastmi, nikoli úplná normativní rekonstrukce.** Dva celky: ranking, Masters Q, ATP/CH Finals, vstupní evidence a commitment.
 |ID|Oblasti|Další krok|
 |---|---|---|
 |11-01|1–5|Získat originální 2011 rulebook, IX a amendments; potvrdit datum 4+2 -> best6, Monte Carlo tiebreak, buckety a expiry.|
@@ -16,4 +16,10 @@
 - 11-02: S13–19 potvrzují ATP250/500 Q a tři M stupnice; Masters konflikt a GS Q/CH/Futures ledger N.
 - 11-04: devět dalších obrazově ověřených formulářů, M/Q struktury, WC/LL a GS formáty. Normativní uzávěrky, věk, PR, seedy, SE a scheduling N.
 - 11-05: S22 4x500 jako podmínka budoucí flexibility; S23 jen 2012 norma, nepřenášet zpět. Přesná 2011 commitment a sankce N.
-- 11-07: Wimbledon pět LL z Q finále, GS pravidlo výběru N. Další blok finance, licence, integrity a team points, závěrečný audit.
+- 11-07: Wimbledon pět LL z Q finále, GS pravidlo výběru N. Finance, licence, integrity a team points doplněny třetím blokem.
+
+## Posun po třetím celku
+- 11-05: D vybrané 2011 TACP/TADP klauzule a skutečné rozhodnutí; obsah nového D.1.c, úplné roční texty, commitment sankce N.
+- 11-06: D víceletá dohoda, New Haven/Winston-Salem skutečný los, Wimbledon M/Q a USOS; N přesná ATP minima/fee a další licence, rozdíl plán/záhlaví, skutečné USOS výplaty.
+- 11-07: O team points S36, primární dohoda, buckety a expiry N. D Wimbledon prize money, GS rulebook N.
+- 11-08: první průchod všemi20 oblastmi uzavřen jako inventura důkazů/mezer; všech osm skupin částečně otevřených. Hlavní blokace originální rulebook2011. Bez změn runtime a turnajových profilů.

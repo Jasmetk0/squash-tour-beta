@@ -8,3 +8,9 @@
 
 - D S1 §6.09–10,6.19 vs S10: explicitní nová možnost M28 po souhlasu ATP, 4 Q ze16 a4 BYE. D S11–14: realizace IS Båstad/Beijing a Gold Stuttgart, rozsah schválené výjimky R. §6.16 chybí M28 počet seedů, pozorováno osm původních. 
 - D S1 §6.21: ATP LL stále rankingový, Wimbledon podle pořadatelské retrospektivy samostatný los všech v 2008; žádná zpětná projekce na ATP. Základní věkové a entry lhůty a odpočinek proti 2007 nezměněny v kontrolovaných klauzulích.
+
+- D S1 §2.09: Miami3.2->3.52M, IW3.035->3.339M, běžné TMS2.2->2.365M, Gold732->759k, IS391->360k, CH25->35k USD; §1.23 povinné H pro CH35k. Není plošné zvýšení o10%. Exhibit P str.206–215 výplaty, plán vs realizace samostatně.
+- D S1 §1.08: commitment snapshot19.11.2007, řádný podpis10.12.2007, stejné sazby a dva Gold. §7.03 B str.120 přesná geometrie běžných withdrawal; diff 2006/07 vyžaduje obraz jejich tabulek.
+- D S1 §7.05 C.3: 48h hlášení incidentů od15.11.2007, starší do1.1.2008. D S15: TIU iniciativa září2008 a jednotný TACP účinný1.1.2009; S16 rozlišuje pozdější provozní vznik. 
+- D S17: Wimbledon mužský vítěz750000 GBP, all-event fund11812000 (2007 700000/11282710). S18 oficiální historická tabulka M W/F/SF/QF/R16/R32/R64/R128 =750000/375000/187500/93750/50000/28125/17000/10250 GBP, textově dostupná, obraz této tabulky neověřen. Q finanční tabulka N.
+- D S19: US Open titul1.5M USD a maximální USOS bonus1M v oznámení 2008; O S20 sekundární podmínka dvou bodovaných akcí a Nadal SF570k včetně250k bonusu (pozor formulace zdroje, primární rozpis N). Nepoužívat 2005 násobky. 

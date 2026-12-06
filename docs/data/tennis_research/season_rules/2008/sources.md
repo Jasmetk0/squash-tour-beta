@@ -23,3 +23,12 @@ S12 [ATP Båstad Q 2008](https://www.protennislive.com/posting/2008/316/qs.pdf),
 S13 [ATP Stuttgart M 2008](https://www.protennislive.com/posting/2008/321/mds.pdf), str.1 screenshot ověřen; Gold M28 a LL Hernych po odstoupení seedu1.
 S14 [ATP Beijing M 2008](https://www.protennislive.com/posting/2008/747/mds.pdf), str.1 screenshot ověřen; M28, 8 seedů, nasazená WC.
 S1 další vizuálně ověřené str.59–60 (§6.01–04),66–67 (§6.09–10),70 (§6.11),73 (§6.13),77–83 (§6.15–21),88 (§6.22 G2–3),153 (§8.04 E.5 opakovaná kontrola). PDF index = strana −1. §6.09 A str.65 text potvrzuje TMS56 outdoor,48 indoor a96 IW/Miami; str.66 obraz potvrzuje novou IS28 výjimku. Nezískáno individuální povolení M28 a původní GS 2008 pravidla.
+
+## Třetí celek
+S1 další obrazově ověřené str.8,10–12,20,23,25–27,118–123,140–142,146–147,206–215 (PDF index=strana−1). §1.05,1.08–10,1.23; §2.01–12 vybrané části; §7.02,7.03 A–I,7.05 C–I vybrané části; Exhibit P. Příloha je publikovaný rozpis, nikoli actual všech edic.
+S15 [TIU, An introduction to the Tennis Integrity Unit](https://itia.tennis/media/4kjhk11i/20110216091631-introduction-to-the-tiu.pdf), str.1 obraz ověřen, oficiální retrospektiva květen/září2008 a účinnosti1.1.2009.
+S16 [Independent Review of Integrity in Tennis interim report 2018](https://www.atptour.com/-/media/files/independent-review-of-integrity-in-tennis-interim-report-2018.pdf#page=43), indexovaná textová pasáž o jmenování v září a formování TIU v lednu2009; obraz neověřen, zaznamenán rozdíl organizační vs provozní datum.
+S17 [AELTC Prize Money and Finance](https://www.wimbledon.com/en_GB/about_wimbledon/prize_money_and_finance.html), 2008 řádek, oficiální retrospektiva.
+S18 [Wimbledon Compendium 2019](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=313), indexovaný řádek mužské M výplaty 2008, obraz neověřen.
+S19 [The Daily Star, US Open prize money increases](https://www.thedailystar.net/news-detail-45003), dobová zpráva 2008, základní titul a max bonus.
+S20 [2008 US Open Series](https://en.wikipedia.org/wiki/2008_US_Open_Series), sekundární kandidátní pořadí/eligibility/bonus, původní USTA předpis N.

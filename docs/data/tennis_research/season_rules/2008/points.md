@@ -33,3 +33,5 @@ Olympijské body kandidátně samostatně v olympics.md; v S1 §8 tabulce vůbec
 
 ## Dobové M28 ověření
 D S11–14: Båstad a Beijing IS M28 W175/F120/SF75/QF40/R16 15/první prohra0, Stuttgart Gold M28 W250/F175/SF110/QF60/R16 25/první prohra0. Q Båstad úspěšná kvalifikace5, prohry0. Tabulky potvrzují u M28 body odpovídající menšímu losu; u hráče prohrávajícího první hraný zápas po BYE stále platí §8.04 E.2 a §6.19, ne paušálně 15/25. Individuální ranking breakdown N. 
+
+D S1 §1.23 str.20 a §2.09 str.26: CH35k H povinné, CH ≥50k H volitelné, minimální fond35k USD/30k EUR. Absence CH35k bez H v tabulce není volná mezera k interpolaci; N případné schválené výjimky. Výplatní tabulky odděleně prize_money.md.

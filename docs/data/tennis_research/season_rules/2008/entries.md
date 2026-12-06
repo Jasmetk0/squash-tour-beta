@@ -51,3 +51,6 @@ N: přesné schvalovací rozhodnutí, Q Stuttgart/Beijing, další M28 edice, no
 
 ## 20. Analytické důsledky
 Rozměr hlavního losu a počet hráčů musí být samostatné hodnoty; Q může mít nestandardní poměr k M. Nominální kvóty, skutečné vstupní statusy a schválené výjimky se nemají směšovat. U neúplné klauzule pro M28 uchovat pozorovaný výsledek, ne odvozenou normu. Žádné rozhodnutí o převodu na squash.
+
+### Doplnění po kontrole Exhibit P
+D S1 str.212: Stuttgart je přímo v dobové Gold finanční příloze s M28 a Q16. Tím doložen publikovaný schválený plán této struktury, nikoli pouze pozorovaný los. Obecné znění §6.09 A a konkrétní rozhodnutí přesto zůstávají otevřené. R S1 str.209 plánuje Båstad Q32, S12 potvrzuje skutečný Q16; příloha 207–209 uvádí i další M28/Q32. Zachovat plán odděleně od realizace a obecné normy.

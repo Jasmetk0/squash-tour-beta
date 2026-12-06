@@ -44,3 +44,7 @@ P7 §7.04 p.151: separate ATP Next Gen Accelerator by age and ATP singles rank, 
 - P7 [ATP 2026 Rulebook](https://www.itftennis.com/media/15604/atp-2026-rulebook.pdf), §7.04 pp.151–153, visual PDF indices 75–76 (two printed pages per PDF page).
 
 No original-byte hashes obtained. Open: original JEP adoption and early 1990s rules, 2011–19/2021–22 annual allocation details, first adoption of Slam outcome eligibility, exact 2026 overlapping entitlement and capacity priorities, professional age restrictions per dated rules, actual take-up and outcomes. No inference that receiving a spot confers ATP rank or professional membership. No simulation translation.
+
+## Second-pass historical launch evidence
+
+The [ITF Guide for Parents, p.10](https://www.jsalastennisprofessional.com/uploads/6/0/6/2/6062076/itf_guide_for_parents.pdf) (1999 table context, visually checked PDF index9) explicitly reports no boys' Junior Exempt programme at that time. The [2016 ITF AGM agenda, printed p.132](https://www.itftennis.com/media/2262/2016-agenda-zagreb.pdf#page=133) explicitly dates the boys' launch to 2007, with top10 year-end juniors receiving selected professional MD positions. Text retrieved; screenshot failed. This does not establish exact 2007 quotas or approval date. See [early junior ranking](early-ranking-1999-2009.md).

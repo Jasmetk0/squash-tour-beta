@@ -161,6 +161,11 @@ def tm_snapshot(label, events):
                    "top": [[str(stat.traceback[0]).split("/src/")[-1], stat.size // 2**20, stat.count] for stat in top]})
 
 
+MSTATS = []
+MSTATS_AT = ("_viewer_branch_working_draft_in_session", "restore_saved_calendar_match",
+             "viewer_branch_saved_revision_payload", "capture_saved_lifecycle")
+
+
 def install_trace(events, sampler, tm=False):
     """Wrap the Restore steps (measurement only; no behaviour change, results returned unchanged)."""
     import functools
@@ -184,6 +189,8 @@ def install_trace(events, sampler, tm=False):
             t0, previous = time.perf_counter(), sampler.phase
             sampler.phase = f"{previous.split('>')[0]}>{name}" if previous.startswith("restore") else previous
             stack.append(name)
+            if MSTATS and name in MSTATS_AT and sampler.phase.startswith("restore"):
+                events.append({"malloc_before": name, "n": len(events), **malloc_stats(MSTATS[0] / f"pymalloc-before-{name}-{len(events)}.txt")})
             try:
                 return original(*a, **k)
             finally:
@@ -317,6 +324,8 @@ def case(args):
     events = []
     result["events"] = events
     if args.trace:
+        if args.malloc_stats:
+            MSTATS.append(root)
         if args.tracemalloc:
             import tracemalloc
             tracemalloc.start(1)

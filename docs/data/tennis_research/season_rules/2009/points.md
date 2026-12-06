@@ -9,7 +9,7 @@ O = sekundární rekonstrukce z S5 (řádky explicitně 2009 a společné tabulk
 |500 28/32|500|300|180|90|45|0|—|—|20|10|0|
 |250 48/56|250|150|90|45|20|10|0|—|5|0*|0|
 |250 28/32|250|150|90|45|20|0|—|—|12|0*|0|
-* S5 pro 2009 Q32/Q64 třídy 250 uvádí nulu v poražených kvalifikačních kolech, pro Q16 kladné 6/3. Bez správného dobového formuláře 250 Q konkrétní mapování neověřeno. S6 a jiné sekundární tabulky mohou mít odlišné hodnoty. Brisbane Q pod 2009 cestou je ve skutečnosti neúplný los 2010 (S15), vyloučen z evidence.
+* D S25/S29/S30: prohra Q finále 0 v Queen's Q32, Båstad Q32 i Vienna Q16. Původní kandidátní 3/6 nahrazeny 0 v doložených strukturách; sekundární S5 a další tabulky nejsou autoritou pro jiné kombinace. Univerzální norma Q16/32/64 N. Brisbane Q pod 2009 cestou je ve skutečnosti neúplný los 2010 (S15), vyloučen z evidence.
 O BYE a okamžitá prohra první body; WC první prohra nula. GS a Masters Q a M tabulky nelze bez dalšího použít u LL; konkrétní pravidlo součtu Q a M pro LL N.
 
 ## Dobová obrazová kontrola

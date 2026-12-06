@@ -22,6 +22,7 @@ results and Saved content hashes. Nothing is precomputed or faked.
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import os
 import resource
@@ -33,8 +34,82 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 
 
+def _trim():
+    """Return freed heap pages to the OS so VmRSS tracks live memory (glibc only)."""
+    try:
+        import ctypes
+
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except OSError:
+        pass
+
+
+_LAST_HISTOGRAM = {}
+
+
+def _histogram_delta(out, rt):
+    """Diagnostic (G2_HIST=1): growth of live object types since the last call."""
+    import collections
+
+    gc.unfreeze()
+    gc.collect()
+    counts = collections.Counter(type(o).__name__ for o in gc.get_objects())
+    if os.environ.get("G2_HIST") == "2":
+        _trace_old_logs(out, rt)
+    gc.freeze()
+    delta = {k: v - _LAST_HISTOGRAM.get(k, 0) for k, v in counts.items()}
+    _LAST_HISTOGRAM.clear()
+    _LAST_HISTOGRAM.update(counts)
+    top = sorted(delta.items(), key=lambda kv: -kv[1])[:12]
+    out.write(json.dumps({"op": "histogram", "week": [rt.cp.week.season_index, rt.cp.week.week],
+                          "tracked": sum(counts.values()), "growth": top}) + "\n")
+
+
+def _trace_old_logs(out, rt):
+    """Diagnostic: who still holds a rally log of a match from an earlier week?"""
+    import types
+
+    everything = gc.get_objects()
+    logs = [o for o in everything if type(o).__name__ == "MatchRallyLog"]
+    current = {m.match_id for e in rt.cp.events if getattr(e, "week", None) == rt.cp.week
+               for m in getattr(e, "accepted", ())}
+    old = [o for o in logs if o.match_id not in current]
+    ignore = {id(everything), id(logs), id(old)}
+    chains, targets = [], list(old)
+    ignore.update((id(chains), id(targets)))
+    for target in targets:
+        chain, node = [], target
+        seen = {id(target)}
+        ignore.add(id(chain))
+        for _ in range(16):
+            found = gc.get_referrers(node)
+            ignore.add(id(found))
+            refs = [r for r in found
+                    if id(r) not in ignore and id(r) not in seen and not isinstance(r, types.FrameType)
+                    and type(r).__name__ != "list_iterator"]
+            ignore.add(id(refs))
+            if not refs:
+                chain.append("<root>")
+                break
+            node = refs[0]
+            seen.add(id(node))
+            label = type(node).__name__
+            if isinstance(node, dict):
+                label += "{" + ",".join(sorted(map(str, list(node)[:5]))) + "}"
+            elif isinstance(node, (list, tuple)):
+                label += f"[{len(node)}]"
+            chain.append(label[:100])
+        chains.append(chain)
+    del everything
+    import collections
+
+    grouped = collections.Counter(" > ".join(c[4:16]) for c in chains)
+    out.write(json.dumps({"op": "trace", "week": rt.cp.week.week, "logs": len(logs), "old": len(old),
+                         "chains": grouped.most_common()}) + "\n")
+
+
 def _rss():
-    out = {}
+    out = {"blocks": sys.getallocatedblocks()}
     for line in Path("/proc/self/status").read_text().splitlines():
         if line.startswith(("VmRSS", "VmHWM")):
             out[line.split(":")[0]] = int(line.split()[1])
@@ -283,7 +358,7 @@ def l2_drive(args):
         rt.save(f"g2-drive-{counter[0]:06d}")
         rec.update(save=round(time.perf_counter() - wall, 4), timers={k: round(v, 4) for k, v in rt.timers.items()},
                    week=[rt.cp.week.season_index, rt.cp.week.week], events=len(rt.cp.events),
-                   receipts=len(rt.state.receipts), **_rss())
+                   receipts=len(rt.state.receipts), evicted=getattr(rt, "evicted_matches", 0), **_rss())
         out.write(json.dumps(rec) + "\n")
 
     started = time.perf_counter()
@@ -315,7 +390,7 @@ def l2_drive(args):
                 data = season_plan_edition(target, index, seed=1000 + week["week"] * 10 + index)
                 save(step("create-edition", data["edition_id"] + ":create", data=data))
         season = week["week"] == week["calendar"]["weeks_per_year"]
-        blockers = CalendarTourService._transition_blockers(rt.state, rt._ctx(), rt.mirror.session, season=season)
+        blockers = rt.transition_blockers(season=season)
         if blockers:
             out.write(json.dumps({"op": "stop", "reason": blockers}) + "\n")
             break
@@ -323,11 +398,19 @@ def l2_drive(args):
             save(step("season-transition", f"s{week['season_index']}-season-transition"))
         else:
             save(step("transition", f"s{week['season_index']}w{week['week'] + 1}"))
+        if args.trim:
+            _trim()
+        if os.environ.get("G2_HIST"):
+            _histogram_delta(out, rt)
         if args.reopen_every and (week_no + 1) % args.reopen_every == 0:
             rt.close()
+            rt = None
+            gc.collect()
             store.counters.__init__()
             wall = time.perf_counter()
             rt = L2Runtime.open(store, "run", "branch", semantic=True)
+            if args.trim:
+                _trim()
             out.write(json.dumps({"op": "reopen", "wall": round(time.perf_counter() - wall, 4),
                                   "counters": store.counters.as_dict(), "week": week, **_rss()}) + "\n")
     out.write(json.dumps({"op": "done", "wall": round(time.perf_counter() - started, 3),
@@ -362,6 +445,7 @@ def main():
     p.add_argument("--weeks", type=int, default=52)
     p.add_argument("--editions", type=int, default=2)
     p.add_argument("--reopen-every", type=int, default=0)
+    p.add_argument("--trim", action="store_true", help="malloc_trim after every week and reopen")
     p.set_defaults(fn=l2_drive)
     args = parser.parse_args()
     args.fn(args)

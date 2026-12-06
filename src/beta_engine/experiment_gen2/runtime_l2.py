@@ -162,6 +162,34 @@ class _Mirror:
         self.engine.dispose()
 
 
+class G2EvictedDetail(BaseException):
+    """Evicted historical match detail was needed. Deliberately a BaseException:
+    no ``except ValueError``/``except Exception`` fallback may swallow it."""
+
+
+EVICT_FIELDS = ("rally_log", "timeline_log", "stamina_log")
+
+
+class _Evicted:
+    """Stands in for a historical match log that lives only in the ledger.
+
+    Any attribute read, ``model_dump`` (python or json) or JSON encoding of it
+    raises ``G2EvictedDetail``: an evicted value can never be serialized,
+    hashed or read silently as if it were the original log.
+    """
+
+    __slots__ = ("where",)
+
+    def __init__(self, where):
+        object.__setattr__(self, "where", where)
+
+    def __getattr__(self, name):
+        raise G2EvictedDetail(f"Evicted match detail of {self.where} accessed ({name})")
+
+    def __repr__(self):
+        return f"<evicted match detail {self.where}>"
+
+
 def _freeze_heap():
     """Exempt the (immutable) decoded history from CYCLIC garbage collection.
 
@@ -181,6 +209,9 @@ class L2Runtime:
         self.store, self.run_id, self.branch_id = store, run_id, branch_id
         self._scope = None
         self._persist = None
+        self._result_fps = {}  # id(result) -> (result, {sporting: fingerprint})
+        self._evict = os.environ.get("G2_EVICT") == "1"
+        self.evicted_matches = 0
         self._semantic = True
         self.mirror = None
         self.pending = []
@@ -199,8 +230,18 @@ class L2Runtime:
         self._load_head(semantic=semantic)
         if recover:
             self.recovery = self._recover_draft()
+        if self._evict:
+            self._warm_and_evict()
         _freeze_heap()
         return self
+
+    def _warm_and_evict(self):
+        """Derive the completed tournaments once (full detail), then evict."""
+        from beta_engine.domain.tournaments.calendar_global_slots import completed_tournaments
+
+        with self._step_scope():
+            completed_tournaments(self.cp.events)
+        return self.evict_detail()
 
     def close(self):
         if self._scope is not None:
@@ -240,11 +281,29 @@ class L2Runtime:
         projections, values = self._persist
         token = slots._replay_projections.set(projections)
         token2 = replay_scope._memo.set(values)
+        original = slots._incremental_result_fingerprint
+        memo = self._result_fps
+
+        def result_fingerprint(value, scope, sporting):
+            # A tournament result is frozen: its canonical hash is a pure
+            # function of the object, remembered while the object is held.
+            known = memo.get(id(value))
+            if known is not None and known[0] is value and sporting in known[1]:
+                return known[1][sporting]
+            fingerprint = original(value, scope, sporting)
+            if fingerprint is not None:
+                if known is None or known[0] is not value:
+                    known = memo[id(value)] = (value, {})
+                known[1][sporting] = fingerprint
+            return fingerprint
+
+        slots._incremental_result_fingerprint = result_fingerprint
         try:
             slots._prime_private_fingerprint(self.cp, self.cp_fp)
             slots._prime_private_fingerprint(self.state, self.tour_fingerprint)
             yield
         finally:
+            slots._incremental_result_fingerprint = original
             slots._replay_projections.reset(token)
             replay_scope._memo.reset(token2)
             self._prune_scope()
@@ -254,6 +313,11 @@ class L2Runtime:
         if self._persist is None:
             return
         projections, values = self._persist
+        # Every table of the replay value scope (identity, composite, checked,
+        # birth_history, ...) is keyed by object identity and pins its inputs.
+        for name in list(values):
+            if name != "identity":
+                del values[name]
         values["identity"].clear()
         projections["fingerprints"].clear()
         projections.pop("checkpoint_value_hashes", None)
@@ -290,6 +354,9 @@ class L2Runtime:
             live = {id(a): a for slot in slots for a in slot.authorities}
             for key in [k for k, v in knockouts.items() if live.get(k[1]) is not v[0][0]]:
                 del knockouts[key]
+        held = {id(v[1]): v[1] for v in (knockouts or {}).values()}
+        for key in [k for k, v in self._result_fps.items() if held.get(k) is not v[0]]:
+            del self._result_fps[key]
 
     def _load_head(self, *, semantic, head=None):
         self.lineage = self.store.verify_lineage(self.run_id, self.branch_id, head=head)
@@ -599,16 +666,16 @@ class L2Runtime:
                 root_text = u_text(successor.model_dump(mode="json", include={"competition_root"})["competition_root"])
             state_frame["competition_root"] = sentinel(1)
             parts[1] = ("sub", root_text)
-        # Fingerprint over the exact state text (byte hashing, no re-serialization).
+        # Fingerprint over the exact state text (byte hashing, no re-serialization),
+        # reusing the hash state after the unchanged element prefix.
         state_text_frame = u_text(state_frame)
-        hasher = hashlib.sha256()
-        for piece in _state_pieces(state_text_frame, parts):
-            hasher.update(piece.encode())
-        fingerprint = hasher.hexdigest()
+        seqhash = _seq_hash(state_text_frame, parts, 0, texts, common, comp.get("seqhash"))
+        fingerprint = seqhash[2]
         if fingerprint != successor.fingerprint:
             raise G2IntegrityError("Checkpoint fingerprint differs from its serialized bytes")
         frame = u_text({"fingerprint": fingerprint, "state": state_frame})
         return {"frame": frame, "parts": [parts[0], parts.get(1)], "fingerprint": fingerprint,
+                "seqhash": seqhash,
                 "seqs": {0: (texts, common, tuple(successor.events))},
                 "root": (successor.competition_root, root_text) if split_root else None, "model": successor}
 
@@ -672,9 +739,11 @@ class L2Runtime:
                 old = comp["seqs"][index]
                 seqs[index] = Seq(texts, old.links[:common], objs)
             self.comp[name] = {"frame": value["frame"], "parts": value["parts"], "seqs": seqs,
-                               **({"hasher": value["hasher"]} if "hasher" in value else {})}
+                               **({"hasher": value["hasher"]} if "hasher" in value else {}),
+                               **({"seqhash": value["seqhash"]} if "seqhash" in value else {})}
+        week_before = self.cp.week.ordinal
         if CP_KEY in change:
-            self.cp = change[CP_KEY]["model"]
+            self.cp = change[CP_KEY].pop("model")
             self.cp_fp = change[CP_KEY]["fingerprint"]
             self._cp_root = change[CP_KEY]["root"]
         self.state = tour
@@ -684,6 +753,110 @@ class L2Runtime:
             self.lifecycle[state.week.ordinal] = state
         if captured.get("health"):
             self.health = _parse_health_json(captured["health"][-1].model_dump_json())
+        if self._evict and self.cp.week.ordinal != week_before:
+            self.evict_detail()
+
+    # ------------------------------------------------------------- detail eviction
+
+    def evict_detail(self):
+        """EXPERIMENT: keep only sporting results of finished historical matches in RAM.
+
+        A GlobalSlot of an earlier week whose every match belongs to a tournament
+        already derived (completed-knockout memo) keeps its players, authorities
+        and match results, but its rally/timeline/stamina logs are replaced by a
+        tripwire. Their authenticated bytes stay in the ledger. Every memo that
+        hashes or derives from those matches is re-pointed to the new objects
+        with the values computed from the FULL objects; anything else that would
+        need the detail raises ``G2EvictedDetail`` (fail closed).
+        """
+        from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+        if self._persist is None:
+            return 0
+        projections = self._persist[0]
+        knockouts = projections.get("completed_knockouts") or {}
+        cp = self.cp
+        done = {key[0] for key in knockouts}
+        # While every object is still full: the production prefix-hash chain of
+        # this checkpoint (successors then hash only appended events) and both
+        # fingerprints of every memoized tournament result.
+        from beta_engine.domain.tournaments import calendar_global_slots as slots
+
+        with self._step_scope():
+            if slots._incremental_checkpoint_fingerprint(cp, projections) != self.cp_fp:
+                raise G2IntegrityError("Checkpoint prefix chain differs from the authenticated fingerprint")
+            for _, result in list(knockouts.values()):
+                result.fingerprint, result.sporting_fingerprint
+        events, matches = {}, {}
+        for event in cp.events:
+            if (type(event) is not GlobalSlot or event.week.ordinal >= cp.week.ordinal
+                    or not event.accepted
+                    or any(m.match_id.rsplit(":", 1)[0] not in done for m in event.accepted)):
+                continue
+            accepted = []
+            for match in event.accepted:
+                result = match.result
+                logs = {f: _Evicted(match.match_id) for f in EVICT_FIELDS
+                        if getattr(result, f) is not None and type(getattr(result, f)) is not _Evicted}
+                if not logs:
+                    accepted.append(match)
+                    continue
+                stripped = match.model_copy(update={"result": result.model_copy(update=logs)})
+                matches[id(match)] = (match, stripped)
+                accepted.append(stripped)
+            if matches and any(id(m) in matches for m in event.accepted):
+                events[id(event)] = (event, event.model_copy(update={"accepted": tuple(accepted)}))
+        if not events:
+            return 0
+
+        def swap(obj, table):
+            known = table.get(id(obj))
+            return known[1] if known is not None and known[0] is obj else obj
+
+        def remap(checkpoint):
+            return checkpoint.model_copy(update={"events": tuple(swap(e, events) for e in checkpoint.events)})
+
+        new_cp = remap(cp)
+        self.saved = new_cp if self.saved is cp else remap(self.saved)
+        self.cp = new_cp
+        for comp in (self.comp[CP_KEY], (self.head_comp or {}).get(CP_KEY)):
+            if comp is not None:
+                seq = comp["seqs"][0]
+                if seq.objs is not None:
+                    seq.objs = tuple(swap(e, events) for e in seq.objs)
+        # Production checkpoint prefix-hash chains: same hash states, new objects.
+        for entry in (projections.get("checkpoint_prefixes") or {}).values():
+            chains = entry["chains"]
+            for cid in list(chains):
+                chain = chains[cid]
+                chain["events"][:] = [swap(e, events) for e in chain["events"]]
+                first = swap(chain["first"], events)
+                if first is not chain["first"]:
+                    chain["first"] = first
+                    chains[id(first)] = chains.pop(cid)
+        # Completed knockouts and their result fingerprints, re-pointed.
+        for key in list(knockouts):
+            (authority, ordered, first), result = knockouts[key]
+            new_ordered = tuple(swap(m, matches) for m in ordered)
+            new_first = swap(first, events)
+            if all(a is b for a, b in zip(new_ordered, ordered)) and new_first is first:
+                continue
+            new_result = result.model_copy(update={"matches": new_ordered})
+            known = self._result_fps.get(id(result))
+            if known is None or known[0] is not result or set(known[1]) != {False, True}:
+                raise G2EvictedDetail("A completed tournament lacks a fingerprint computed from full detail")
+            self._result_fps[id(new_result)] = (new_result, dict(known[1]))
+            del knockouts[key]
+            knockouts[(key[0], key[1], tuple(id(m) for m in new_ordered), id(new_first), key[4])] = (
+                (authority, new_ordered, new_first), new_result)
+        for name in ("result_match_json", "match_results"):
+            projections.pop(name, None)
+        projections["tournaments"].clear()
+        projections["fingerprints"].clear()
+        self._persist[1]["identity"].clear()
+        self._prune_scope()
+        self.evicted_matches += len(matches)
+        return len(matches)
 
     def _journal(self, request, change):
         digests = {name: sha(value["text"]) if "text" in value else sha(value["frame"])
@@ -891,6 +1064,13 @@ class L2Runtime:
                                 | {d for d in self.header["components"]["top"].values() if d}), blobs)
         return compat_content_hash_l2(self.header, store_blobs, seqs)
 
+    def transition_blockers(self, *, season):
+        """Production Week/Season Transition blockers of the draft head (inside the scope)."""
+        from beta_engine.application.calendar_tour_service import CalendarTourService
+
+        with self._step_scope():
+            return CalendarTourService._transition_blockers(self.state, self._ctx(), self.mirror.session, season=season)
+
     def tour_view(self):
         return {"saved_head_revision_id": self.head_id, "checkpoint_fingerprint": self.cp_fp,
                 "tour_fingerprint": self.tour_fingerprint,
@@ -901,6 +1081,43 @@ def _digests_of(ref):
     from beta_engine.experiment_gen2.l2 import ref_digests
 
     return ref_digests(ref)
+
+
+def _seq_hash(frame_text, parts, seq_index, texts, common, cache):
+    """SHA-256 of the U-form state text, reusing hash states of an equal prefix.
+
+    ``cache`` is the previous result for the previous element texts, whose first
+    ``common`` elements equal ``texts``. Returns (prefix, states, hexdigest);
+    ``states[i]`` is the hash state after the prefix and the first i elements.
+    """
+    from beta_engine.experiment_gen2.l2 import frame_segments
+
+    segments, tail = frame_segments(frame_text, sorted(parts))
+    before, after, seen = [], [], False
+    for text, index in segments:
+        target = after if seen else before
+        target.append(text)
+        if index == seq_index:
+            seen = True
+            continue
+        kind, body = parts[index]
+        if kind != "sub":
+            raise G2Unsupported("Incremental state hash supports one element sequence")
+        target.append(body)
+    after.append(tail)
+    prefix = "".join(before) + "["
+    suffix = "]" + "".join(after)
+    if cache is not None and cache[0] == prefix:
+        states = cache[1][:common + 1]
+    else:
+        states = [hashlib.sha256(prefix.encode())]
+    for i in range(len(states) - 1, len(texts)):
+        state = states[-1].copy()
+        state.update((("," if i else "") + texts[i]).encode())
+        states.append(state)
+    final = states[-1].copy()
+    final.update(suffix.encode())
+    return prefix, states, final.hexdigest()
 
 
 def _state_pieces(state_frame_text, parts):

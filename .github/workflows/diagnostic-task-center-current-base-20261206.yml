@@ -1,0 +1,111 @@
+name: Task Center current-base verification
+
+on:
+  push:
+    branches: [diagnostic/task-center-current-base-20261206]
+    paths: [.github/workflows/diagnostic-task-center-current-base-20261206.yml]
+
+permissions:
+  contents: read
+
+env:
+  BASE: ca842d20095f91bc2e47e31d65a016a301a8e9e6
+  COMPAT: dae17b06dd6f219edad22e6212b74c188657700c
+  TASK_CENTER: 94bd4cd79e577f1b8e1411fe6b313255c7fbade7
+
+jobs:
+  health:
+    name: Clean installed /health (buuk and dependency PR)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compare exact commits with clean resolver and real HTTP
+        run: |
+          set -euo pipefail
+          for arm in BASE COMPAT; do
+            ref="${!arm}"
+            tree="$RUNNER_TEMP/tree-$arm"
+            envdir="$RUNNER_TEMP/env-$arm"
+            git worktree add --detach "$tree" "$ref"
+            python -m venv "$envdir"
+            py="$envdir/bin/python"
+            cd "$tree"
+            "$py" -m pip install -q -e . pytest
+            "$py" -m pip check
+            "$py" - "$arm" <<'PY'
+          import sys
+          from importlib.metadata import version
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
+          from tests.api.test_saved_revision_history_api import ApiServer
+
+          arm = sys.argv[1]
+          with ApiServer(database_url="sqlite:///:memory:") as server:
+              try:
+                  with urlopen(server.base_url + "/health", timeout=15) as result:
+                      status = result.status
+              except HTTPError as exc:
+                  status = exc.code
+          print(arm, "FastAPI", version("fastapi"), "OTel", version("opentelemetry-api"), "HTTP /health", status, flush=True)
+          if arm == "COMPAT":
+              assert status == 200, status
+          PY
+            cd "$GITHUB_WORKSPACE"
+          done
+  acceptance:
+    name: Native Task Center / ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Four overlapping editions
+            event: native_four_editions_acceptance
+            file: tests/api/test_native_four_editions_consecutive_weeks.py
+            selector: test_four_actual_overlapping_editions_across_two_weeks_and_sqlite_restarts
+          - name: Two signed seasons
+            event: native_two_signed_seasons_acceptance
+            file: tests/api/test_native_two_signed_seasons_live.py
+            selector: test_two_real_tournaments_and_two_signed_seasons_after_cold_restarts
+          - name: Overlapping cross-season editions
+            event: native_overlapping_cross_season_acceptance
+            file: tests/api/test_native_overlapping_cross_season_signed.py
+            selector: test_simultaneous_s1_terminal_and_s2_opening_real_matches_two_signed_seasons
+    env:
+      ACCEPTANCE_EVENT: ${{ matrix.event }}
+      TEST_FILE: ${{ matrix.file }}
+      TEST_SELECTOR: ${{ matrix.selector }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Integrate exact current dependency head with Task Center in detached worktree
+        run: |
+          set -euo pipefail
+          git switch --detach "$TASK_CENTER"
+          git config user.name "GitHub Actions"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git merge --no-edit --no-gpg-sign --no-ff "$COMPAT"
+          git merge-base --is-ancestor "$BASE" HEAD
+          git merge-base --is-ancestor "$COMPAT" HEAD
+          git merge-base --is-ancestor "$TASK_CENTER" HEAD
+          git diff --exit-code "$COMPAT" -- pyproject.toml
+          git log -1 --format='%H %T %P'
+          git diff --name-status "$COMPAT" HEAD
+      - name: Standard dependencies and real HTTP/SQLite acceptance
+        run: |
+          set -euo pipefail
+          python -m pip install -q -e . pytest
+          python -m pip check
+          GITHUB_EVENT_NAME="$ACCEPTANCE_EVENT" python -m pytest "$TEST_FILE" \
+            -k "$TEST_SELECTOR" -vv -s --basetemp "$RUNNER_TEMP/acceptance" --maxfail=1 --durations=10

@@ -163,6 +163,7 @@ def test_missing_scope_empty_history_and_invalid_week(api):
     assert client.get(PREFIX.replace("/admin", "/viewer")).status_code == 404
 
 
+@pytest.mark.pr_critical
 @pytest.mark.parametrize("damage", ["payload", "receipt", "tail", "fork"])
 def test_corruption_or_unsupported_ancestry_returns_conflict(api, damage):
     client, factory, path, _, _ = api

@@ -165,6 +165,8 @@ def test_build_identity_requires_complete_package(bundle, monkeypatch):
 
 
 def test_shutdown_retains_data_lock_until_late_worker_has_stopped(bundle, tmp_path, monkeypatch):
+    import asyncio
+
     import uvicorn
 
     import beta_engine.main
@@ -192,6 +194,10 @@ def test_shutdown_retains_data_lock_until_late_worker_has_stopped(bundle, tmp_pa
             started.set()
             while not self.should_exit:
                 stop.wait(0.01)
+
+        async def serve(self, sockets):
+            assert isinstance(asyncio.get_running_loop(), asyncio.SelectorEventLoop)
+            self.run(sockets)
 
     original_wait = launcher.wait_for_thread
 

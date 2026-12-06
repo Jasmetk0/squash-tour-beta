@@ -31,6 +31,12 @@ def inspect_ranking_history(
         or branch.run_id != run_id
     ):
         raise KeyError("Ranking Run/Branch scope does not exist")
+    if (
+        branch.forked_from_branch_id is not None
+        and branch.forked_from_saved_revision_id is None
+        and branch.forked_from_checkpoint_id is None
+    ):
+        raise ValueError("Ranking fork has no Saved Revision or checkpoint boundary")
     snapshots = OfficialRankingCandidateStore(session).history(
         run_id=run_id, branch_id=branch_id
     )

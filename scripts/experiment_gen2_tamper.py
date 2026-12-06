@@ -66,12 +66,15 @@ def _forge_last_event(store):
     header = lineage.headers[0][2]
     events = list(lineage.head_events)
     old = events[-1]
-    marker = '"total_elapsed_seconds":'
+    marker = next(m for m in ('"total_elapsed_seconds":', '"rally_elapsed_seconds":', '"estimated_shot_count":',
+                              '"current_form":', '"seed":') if m in old)
     at = old.index(marker) + len(marker)
     end = at
     while old[end] not in ",}":
         end += 1
-    events[-1] = old[:at] + repr(float(old[at:end]) + 0.001) + old[end:]
+    value = old[at:end]
+    forged = repr(float(value) + 0.001) if "." in value else str(int(value) + 1)
+    events[-1] = old[:at] + forged + old[end:]
     n = len(events)
     parent = store.db.execute("SELECT parent_link FROM g2_entries WHERE link=?",
                               (header["checkpoint"]["ledger"]["link"],)).fetchone()[0]

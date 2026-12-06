@@ -163,6 +163,10 @@ def ref_op(args):
     print(json.dumps({"value": value, "wall_seconds": wall, "VmHWM": _status_kib()["VmHWM"]}))
 
 
+class _SkipRestore(Exception):
+    pass
+
+
 def reference(args):
     root = Path(args.root)
     root.mkdir(parents=True, exist_ok=True)
@@ -194,10 +198,14 @@ def reference(args):
 
         for i in range(1, args.steps + 1):
             step(f"g2-step-{i}")
+        if args.no_restore:
+            raise _SkipRestore
         restored = _timed(timings, "restore", lambda: api.restore(origin_head, view))
         view = _timed(timings, "inspect:restored", api.inspect)
         ops.append({"op": "restore", "target": origin_head, "response": restored, "view": view})
         step("g2-after-restore")
+    except _SkipRestore:
+        pass
     finally:
         if server is not None:
             server.__exit__(None, None, None)
@@ -338,7 +346,7 @@ def phase(args):
 
     ref = json.loads((Path(args.root) / "reference.json").read_text())
     steps = [op for op in ref["ops"] if op["op"] == "step"]
-    restore_op = next(op for op in ref["ops"] if op["op"] == "restore")
+    restore_op = next((op for op in ref["ops"] if op["op"] == "restore"), None)
     checks, timings = [], []
 
     def check(label, ok, detail=None):
@@ -377,8 +385,9 @@ def phase(args):
         do_step(steps[0])
     elif args.name == "B":
         compare_view("after-restart", steps[0]["saved_view"])
-        for op in steps[1:-1]:
+        for op in steps[1:-1] if restore_op is not None else steps[1:]:
             do_step(op)
+    if args.name == "B" and restore_op is not None:
         restore = restore_op["response"]
         restored_id = restore.get("restore_saved_revision_id") or restore.get("saved_revision", {}).get("revision_id")
         result = _timed(timings, "restore", lambda: rt.restore(
@@ -461,7 +470,8 @@ def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("reference"); p.add_argument("src"); p.add_argument("root"); p.add_argument("--steps", type=int, default=2)
-    p.add_argument("--isolated", action="store_true"); p.set_defaults(fn=reference)
+    p.add_argument("--isolated", action="store_true"); p.add_argument("--no-restore", action="store_true")
+    p.set_defaults(fn=reference)
     p = sub.add_parser("ref-op"); p.add_argument("database"); p.add_argument("op"); p.add_argument("arg")
     p.set_defaults(fn=ref_op)
     p = sub.add_parser("advance"); p.add_argument("src"); p.add_argument("dst"); p.add_argument("--slots", type=int, default=0)

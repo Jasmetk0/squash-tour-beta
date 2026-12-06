@@ -1,0 +1,351 @@
+name: Overnight production arm runner (Dec 6)
+
+on:
+  workflow_call:
+    inputs:
+      cases:
+        required: true
+        type: string
+      parallel:
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  BASE: 0d7064efc30785772eeedab0f50d9595b5047057
+  COLD: 055d5343dcbe8dc5c8b29457344a762895863613
+  SAVE: 8c2935264097698b156e99c261269ee8b74ee1a9
+  PREVIEW: 292ac34b8703bfce8f3437685a2ba216baf24ed5
+  DECODE: 4e993dea352ac641a3bcadab259c6493c4e00e11
+  HARNESS: 9e4d91f4fbce68d83de5a88a484900631438ee15
+  FIXTURE_ID: '15848348524'
+  FIXTURE_SHA256: 41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36
+  PYTHONUNBUFFERED: '1'
+  PYTHONHASHSEED: '0'
+  BETA_ENGINE_MATCH_WORKERS: '0'
+
+jobs:
+  experiment:
+    name: ${{ matrix.lane }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ inputs.parallel }}
+      matrix: ${{ fromJSON(inputs.cases) }}
+    env:
+      SUITE: ${{ matrix.suite }}
+      ORDER: ${{ matrix.order }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Locked environment and source pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip freeze > "$RUNNER_TEMP/results/pip-freeze.txt"
+          git config user.name "Overnight engine diagnostic"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for commit in "$BASE" "$COLD" "$SAVE" "$PREVIEW" "$DECODE" "$HARNESS"; do
+            git cat-file -e "$commit^{commit}" || git fetch --no-tags origin "$commit"
+          done
+          git show "$HARNESS:scripts/profile_native_full_simulation_long.py" > "$RUNNER_TEMP/long.py"
+          git show "$HARNESS:scripts/repro_w16_draw_save.py" > "$RUNNER_TEMP/repro.py"
+          sha256sum "$RUNNER_TEMP/long.py" "$RUNNER_TEMP/repro.py"
+          python --version
+          uname -a
+          nproc
+          free -m
+      - name: Authenticate immutable W16 input
+        if: matrix.suite == 'w16' || matrix.suite == 'normal'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/draw"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$FIXTURE_ID/zip" > "$RUNNER_TEMP/w16.zip"
+          unzip -q "$RUNNER_TEMP/w16.zip" -d "$RUNNER_TEMP/draw"
+          echo "$FIXTURE_SHA256  $RUNNER_TEMP/draw/input.sqlite" | sha256sum --check
+          chmod a-w "$RUNNER_TEMP/draw/input.sqlite" "$RUNNER_TEMP/draw/input.json"
+      - name: Assemble detached candidate trees from current buuk
+        shell: bash
+        env:
+          GIT_AUTHOR_DATE: '2026-12-05T21:00:00Z'
+          GIT_COMMITTER_DATE: '2026-12-05T21:00:00Z'
+        run: |
+          set -euo pipefail
+          for arm in $(tr ' ' '\n' <<< "$ORDER" | sort -u); do
+            tree="$RUNNER_TEMP/tree-$arm"
+            build="$RUNNER_TEMP/results/build-$arm.log"
+            git worktree add --detach "$tree" "$BASE" > "$build" 2>&1
+            case "$arm" in
+              A) pins=() ;;
+              I) pins=("$COLD") ;;
+              P) pins=("$PREVIEW") ;;
+              D) pins=("$DECODE") ;;
+              W) pins=("$PREVIEW" "$DECODE") ;;
+              R) pins=("$COLD" "$DECODE") ;;
+              B) pins=("$COLD" "$PREVIEW" "$DECODE") ;;
+              C|S) pins=("$COLD" "$SAVE" "$PREVIEW" "$DECODE") ;;
+              *) exit 2 ;;
+            esac
+            ready=1
+            for pin in "${pins[@]}"; do
+              if git -C "$tree" merge --no-ff --no-edit --no-gpg-sign "$pin" >> "$build" 2>&1; then
+                continue
+              fi
+              projection=src/beta_engine/infrastructure/db/native_fork_source_projection.py
+              conflicts=$(git -C "$tree" diff --name-only --diff-filter=U)
+              if [[ "$pin" != "$SAVE" || "$conflicts" != "$projection" ]] ||
+                 [[ "$(git -C "$tree" rev-parse ":2:$projection")" != edca3998ded7996de297c47d36e74e2813163924 ]] ||
+                 [[ "$(git -C "$tree" rev-parse ":3:$projection")" != 1ec1e373f556b80ff4b420f7262476b4f80bee0c ]]; then
+                echo "Unresolved files for $pin: $conflicts" >> "$build"
+                git -C "$tree" merge --abort
+                ready=0
+                break
+              fi
+              # #2016 changes both helpers. #2021 changes only the second helper,
+              # with equivalent digest behavior and a stricter caller contract.
+              # Keep #2016's first helper and #2021's complete second helper.
+              git -C "$tree" show ":2:$projection" > "$tree/$projection"
+              git -C "$tree" show ":3:$projection" > "$RUNNER_TEMP/save-projection"
+              python - "$tree/$projection" "$RUNNER_TEMP/save-projection" <<'PY'
+          import ast
+          import sys
+          from pathlib import Path
+
+          path, incoming = map(Path, sys.argv[1:])
+          name = "remember_live_value_fingerprint"
+
+          def helper_range(source):
+              for item in ast.parse(source).body:
+                  if isinstance(item, ast.FunctionDef) and item.name == name:
+                      return slice(item.lineno - 1, item.end_lineno)
+              raise ValueError(f"{name} missing")
+
+          original = path.read_text()
+          replacement = incoming.read_text()
+          lines = original.splitlines(keepends=True)
+          lines[helper_range(original)] = replacement.splitlines(keepends=True)[helper_range(replacement)]
+          combined = "".join(lines)
+          ast.parse(combined)
+          path.write_text(combined)
+          PY
+              git -C "$tree" add -- "$projection"
+              git -C "$tree" commit --no-edit --no-gpg-sign >> "$build" 2>&1
+              echo "Integrated #2016 and #2021 digest helpers from exact blobs." >> "$build"
+            done
+            if [[ "$ready" != 1 ]]; then
+              echo "::error::Arm $arm has an integration conflict; no substitute was benchmarked."
+              cat "$build"
+              continue
+            fi
+            if [[ "$arm" == S ]]; then
+              checkpoint=src/beta_engine/infrastructure/db/calendar_sporting_checkpoint.py
+              python - "$tree/$checkpoint" <<'PY'
+          import ast
+          import sys
+          from pathlib import Path
+
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          capture, = (node for node in ast.parse(source).body
+                      if isinstance(node, ast.FunctionDef) and node.name == "capture_checkpoint")
+          expected_test = (
+              "_previous_read is not None and state is _previous_read.state "
+              "and type(state) is GlobalCompetitionCheckpoint "
+              "and state.schema_version == 'calendar_sporting_checkpoint.v13'"
+          )
+          check, = (node for node in capture.body
+                    if isinstance(node, ast.If) and ast.unparse(node.test) == expected_test)
+          assert [ast.unparse(node) for node in check.body] == ["fingerprint = _previous_read.fingerprint"]
+          assert [ast.unparse(node) for node in check.orelse] == ["fingerprint = canonical_hash(body)"]
+          lines = source.splitlines(keepends=True)
+          lines[check.lineno - 1:check.end_lineno] = ["    fingerprint = canonical_hash(body)\n"]
+          result = "".join(lines)
+          ast.parse(result)
+          path.write_text(result)
+          PY
+              git -C "$tree" add -- "$checkpoint"
+              git -C "$tree" commit --no-gpg-sign -m "Diagnostic: hash the actual captured checkpoint value"
+            fi
+            if [[ "$SUITE" == w16 || "$SUITE" == normal ]]; then
+              cmp "$RUNNER_TEMP/repro.py" "$tree/scripts/repro_w16_draw_save.py"
+            fi
+            git -C "$tree" log --format='%H %T %s' -1 | tee -a "$build"
+            touch "$RUNNER_TEMP/results/ready-$arm"
+          done
+      - name: Execute each arm in order on this runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          n=0
+          for arm in $ORDER; do
+            n=$((n + 1))
+            out="$RUNNER_TEMP/results/$n-$arm"
+            tree="$RUNNER_TEMP/tree-$arm"
+            mkdir "$out"
+            if [[ ! -f "$RUNNER_TEMP/results/ready-$arm" ]]; then
+              echo 250 > "$out/exit.txt"
+              continue
+            fi
+            echo "::group::$n $arm $(date -u +%FT%TZ)"
+            git -C "$tree" rev-parse HEAD HEAD^{tree} > "$out/source.txt"
+            unset BETA_ENGINE_NEW_RUN_SAVED_STORAGE GITHUB_EVENT_NAME
+            if [[ "$SUITE" == w16 || "$SUITE" == normal ]]; then
+              export BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2
+              args=(python -u "$RUNNER_TEMP/long.py" "$RUNNER_TEMP/draw" "$out/scenario")
+              if [[ "$SUITE" == w16 ]]; then args+=(--timeout 900 --pressure pause); fi
+              limit=70m
+            else
+              args=(python -m pytest -vv -s -p no:cacheprovider --durations=12 --maxfail=1 --basetemp "$RUNNER_TEMP/pytest-$n-$arm" --junitxml "$out/junit.xml")
+              case "$SUITE" in
+                two-*)
+                  args+=("tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[${SUITE#two-}]")
+                  limit=120m ;;
+                short|w52|w61|w80)
+                  export GITHUB_EVENT_NAME=native_full_simulation_acceptance
+                  args+=(tests/api/test_native_full_simulation_tasks.py -k "actual_match_points and $SUITE")
+                  limit=35m ;;
+                recovery)
+                  export GITHUB_EVENT_NAME=native_full_simulation_acceptance
+                  args+=(tests/api/test_native_full_simulation_tasks.py -k 'rollback or safe_pause or original_intent or restart')
+                  limit=40m ;;
+                integrity)
+                  args+=(tests/api/test_saved_v2_http.py tests/api/test_saved_v2_bounded_cold_lineage.py tests/infrastructure/test_season_transition_fork_bundle.py tests/api/test_admin_ranking_candidates_api.py)
+                  limit=55m ;;
+                gc)
+                  args+=(tests/api/test_review_cyclic_gc_pause.py tests/api/test_native_full_simulation_prepared_step.py)
+                  limit=45m ;;
+                decode)
+                  args+=(tests/api/test_checkpoint_decode_cpu_reuse.py tests/domain/test_sporting_record_catalog_validator.py tests/domain/test_player_sporting_week_state.py tests/infrastructure/test_calendar_checkpoint_decoded_body.py)
+                  limit=45m ;;
+                save)
+                  args+=(tests/api/test_calendar_tour_save_fast_path.py tests/api/test_saved_v2_cold_direct_text_reads.py tests/api/test_tour_save_first_entry_proof.py)
+                  if [[ "$arm" == S ]]; then
+                    args+=(-k 'not test_save_boundary_derives_each_exact_value_once_with_identical_results')
+                  fi
+                  limit=55m ;;
+                *) exit 2 ;;
+              esac
+            fi
+            rc=0
+            (
+              cd "$tree"
+              export PYTHONPATH=src:.
+              /usr/bin/time -f 'elapsed_seconds=%e user_seconds=%U sys_seconds=%S peak_rss_kib=%M' -o "$out/time.txt" timeout --kill-after=20s "$limit" "${args[@]}"
+            ) > "$out/run.log" 2>&1 || rc=$?
+            echo "$rc" > "$out/exit.txt"
+            tail -c 3800 "$out/run.log"
+            cat "$out/time.txt" 2>/dev/null || true
+            if [[ "$SUITE" == w16 || "$SUITE" == normal ]]; then
+              echo "$FIXTURE_SHA256  $RUNNER_TEMP/draw/input.sqlite" | sha256sum --check
+              find "$out" -type f -name 'work.sqlite*' -delete
+            fi
+            echo "::endgroup::"
+          done
+      - name: Verify completed arms and publish evidence summary
+        if: always()
+        shell: bash
+        run: |
+          python - "$RUNNER_TEMP/results" <<'PY'
+          import json
+          import os
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          root = Path(sys.argv[1])
+          suite = os.environ["SUITE"]
+          order = os.environ["ORDER"].split()
+          problems = []
+          histories, workloads = {}, {}
+          summary = [f"### {suite} — {' '.join(order)}", ""]
+          for number, arm in enumerate(order, 1):
+              name = f"{number}-{arm}"
+              directory = root / name
+              exit_file = directory / "exit.txt"
+              if not exit_file.is_file():
+                  problems.append(f"{name}: no run result")
+                  continue
+              rc = int(exit_file.read_text())
+              if rc == 250:
+                  problems.append(f"{name}: source integration conflict")
+                  continue
+              output = {}
+              for path in sorted((directory / "scenario").glob("*.jsonl")):
+                  for line in path.read_text().splitlines():
+                      item = json.loads(line)
+                      label = item.pop("label")
+                      output[label] = item
+              slow = []
+              for item in output.values():
+                  for request in item.get("requests", []):
+                      if request["wall"] > 120 or request["status"] == "TimeoutError":
+                          slow.append(f"{request['method']} {request['path']} {request['wall']:.2f}s ({request['status']})")
+              whole = output.get("whole")
+              if whole:
+                  if "history" not in output or "work" not in output:
+                      problems.append(f"{name}: missing history or sporting outcome")
+                  else:
+                      histories[name], workloads[name] = output["history"], output["work"]
+                  summary.append(f"- {name}: wall {whole['wall']:.2f}s, CPU {whole['cpu']:.2f}s, peak RSS {whole['rss_kib'] / 1024:.0f} MiB")
+              elif suite in {"w16", "normal"}:
+                  summary.append(f"- {name}: incomplete HTTP scenario, exit {rc}")
+              if slow:
+                  summary.extend(f"  - {item}" for item in slow)
+              if suite == "w16" and (rc != 0 or not whole):
+                  problems.append(f"{name}: incomplete diagnostic (exit {rc})")
+              if suite == "normal" and not whole:
+                  if not any(item.endswith("(TimeoutError)") for item in slow):
+                      problems.append(f"{name}: incomplete with unexpected exit {rc}")
+              elif suite == "normal" and rc:
+                  problems.append(f"{name}: scenario exited {rc}")
+              if suite not in {"w16", "normal"}:
+                  xml = directory / "junit.xml"
+                  if rc or not xml.is_file():
+                      problems.append(f"{name}: pytest failed or absent (exit {rc})")
+                  else:
+                      cases = len(ET.parse(xml).findall(".//testcase"))
+                      skipped = len(ET.parse(xml).findall(".//testcase/skipped"))
+                      timing = (directory / "time.txt").read_text().strip()
+                      summary.append(f"- {name}: {cases - skipped} run, {skipped} skipped; {timing}")
+                      if cases == skipped:
+                          problems.append(f"{name}: no actual tests executed")
+          if histories:
+              first = next(iter(histories))
+              for name in histories:
+                  if histories[name] != histories[first] or workloads[name] != workloads[first]:
+                      problems.append(f"{name}: normalized SQLite history or final sporting outcome differs from {first}")
+              summary.append(f"- Compared {len(histories)} complete SQLite histories and sporting outcomes.")
+          if problems:
+              summary.extend(f"- ERROR: {problem}" for problem in problems)
+          content = "\n".join(summary) + "\n"
+          print(content)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write(content)
+          if problems:
+              sys.exit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: overnight-production-${{ strategy.job-index }}-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/results/
+            !${{ runner.temp }}/results/**/*.sqlite*
+            !${{ runner.temp }}/results/**/*.db*
+          retention-days: 14

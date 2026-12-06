@@ -1,0 +1,22 @@
+name: Overnight production W16 paired comparisons
+
+on:
+  push:
+    branches: [experiment/overnight-engine-matrix-20261206]
+    paths: [.github/workflows/experimental-overnight-w16-20261206.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: overnight-production-w16-20261206
+  cancel-in-progress: false
+
+jobs:
+  experiment:
+    uses: ./.github/workflows/experimental-overnight-arm-runner-20261206.yml
+    with:
+      parallel: 6
+      cases: >-
+        {"include":[{"lane":"W16 cold Inspect only","suite":"w16","order":"A I I A"},{"lane":"W16 GC only","suite":"w16","order":"A P P A"},{"lane":"W16 decode only","suite":"w16","order":"D A A D"},{"lane":"W16 GC + decode","suite":"w16","order":"A W W A"},{"lane":"W16 cold Inspect added to GC + decode","suite":"w16","order":"W B B W"},{"lane":"W16 current buuk vs three candidates, reverse","suite":"w16","order":"B A A B"},{"lane":"W16 unmodified Save candidate, reverse","suite":"w16","order":"C B B C"},{"lane":"W16 Save independently rehashing captured value","suite":"w16","order":"B S S B"},{"lane":"W16 old vs conservative checkpoint hash shortcut","suite":"w16","order":"S C C S"},{"lane":"W16 run-to-run baseline noise","suite":"w16","order":"A A"},{"lane":"W16 GC added to decode alone","suite":"w16","order":"D W W D"},{"lane":"W16 Cold Inspect added to decode alone","suite":"w16","order":"D R R D"},{"lane":"W16 decode added to Cold Inspect alone","suite":"w16","order":"I R R I"},{"lane":"W16 standard 120s client, single changes","suite":"normal","order":"A P D W"},{"lane":"W16 standard 120s client, combinations","suite":"normal","order":"C S B A"}]}

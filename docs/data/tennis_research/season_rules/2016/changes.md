@@ -12,3 +12,8 @@
 | Opakované Masters withdrawal | bez tohoto doloženého zákazu | omezení v textu, ale neúčinné pro 2016 | A2 §1.08 C: až 2017, odkaz na odstoupení 2016 |
 
 Bodové hodnoty GS/ATP/Challenger zůstávají podle srovnání tabulek stejné; změny geometrie Q a finančních kategorií mění kontext, nikoli automaticky hodnoty. Úplná meziroční diff a revize uvnitř roku zatím N. Datum jména souboru není datum účinnosti.
+
+## Druhý blok
+- A6 §1.07 G (únor) a A5 (říjen): všech 12 bonusových řádků zvýšeno oproti 2015; nominální vyšší součet 9 mil. USD, výplata do ledna 2017 výslovně doložena.
+- A1 §9.03 C–F: kontrolované sankční nuly a PR v jádru stejné jako 2015; přesná pravidla v ranking.md. Dříve nalezené výjimky nezaměňovat za nový mechanismus.
+- A5 §4.03 stále obsahuje Challenger Finals, ale C3 potvrzuje nekonání edice 2016 po poslední konané 2015. Datum a forma rozhodnutí o ukončení N. Normativní pravidlo a kalendář odděleně.

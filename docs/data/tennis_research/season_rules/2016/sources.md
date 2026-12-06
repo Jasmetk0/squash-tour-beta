@@ -11,3 +11,11 @@
 | S2 | [Sport360 listopad 2016](https://sport360.com/article/tennis/200728/atp-world-tour-finals-scenarios-can-andy-murray-fend-off-novak-djokovic-to-finish-2016-as-world-no-1) | sekundární potvrzení expirace Davis Cup bodů. |
 
 Kontrola 2026-12-06. Žádné kompletní lokální bajty/hash PDF nezískány. Data v názvech verzí nejsou automaticky daty účinnosti.
+
+### Druhý blok
+- A5 [ATP Official Rulebook 13 Oct 2016](https://www.atptour.com/-/media/files/rulebook/2016/2016-atp-rulebook_13oct16.pdf#page=41), §4.01 s.41–44, [§4.03 s.47–50](https://www.atptour.com/-/media/files/rulebook/2016/2016-atp-rulebook_13oct16.pdf#page=47), §1.07–09 s.10–13. Plný indexovaný text; screenshot PDF index 40 (tištěná 41) úspěšný. Text S1 potvrzuje RR/alternates.
+- A6 [ATP chapter I 23 Feb 2016](https://www.atptour.com/~/media/files/rulebook/2016/2016-rulebook_chapter-i_23feb16.pdf#page=5), §1.07 G s.11–12, §1.08 s.12–13. Strukturovaná tabulka 12×2, potvrzena A5. Screenshot index 4 selhal.
+- A1 rozšíření [§9.03 C–F s.197](https://www.atptour.com/~/media/files/rulebook/2016/2016-atp-rulebook_chapter-ix.pdf#page=3), [F s.198](https://www.atptour.com/~/media/files/rulebook/2016/2016-atp-rulebook_chapter-ix.pdf#page=4), text; screenshot index 3 selhal.
+- C3 [Il Tennis Italiano, Addio ATP Challenger Tour Finals](https://www.tennisitaliano.it/dopo-cinque-edizioni-addio-atp-challenger-finals-39618/), dobový tisk 2016 o nekonání; důvod a právní rozhodnutí N.
+- C4 [ATP Challenger Tour Finals official overview](https://www.atptour.com/en/tournaments/sao-paulo-brazil/6406/overview), poslední zde zobrazená edice 25.–29.11.2015.
+- C5 [2016 Challenger Tour calendar](https://en.wikipedia.org/wiki/2016_ATP_Challenger_Tour), sekundární kontrola absence Finals; [historie série](https://en.wikipedia.org/wiki/ATP_Challenger_Tour_Finals) uvádí 2011–2015.

@@ -66,3 +66,7 @@ Open: complete 1990–2014 annual counts, missing 2016–18/2020–21 aggregates
 ## Second-pass Tennis Europe research
 
 See [regional tour structure and 2015/2026 ranking snapshots](tennis-europe/README.md) and [flagship events](tennis-europe/flagship-events.md). The inaugural count is 40 in anniversary reports but 43 in the current tour overview; preserve both. The 2026 specific Masters rules differ from the current Race page describing the 2027 cycle.
+
+## Non-European regional associations
+
+See [regional tour evidence map](regional-tours/README.md) for COSAT, ATF, COTECC, CAT and OTF dated rules, WTN acceptance and reserved pathways. Numeric African and Oceanian ranking tables and older annual rules remain open.

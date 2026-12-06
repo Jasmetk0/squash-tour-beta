@@ -22,3 +22,17 @@ S20 [A matrix-based ranking method with application to tennis](https://www.acade
 S21 [Associated Press, Tennis: Davis Cup players to get ranking points](https://www.honoluluadvertiser.com/article/2008/Apr/09/br/hawaii80409016.html), 9.4.2008, dobová zpráva o dohodě ATP/ITF.
 S22 [British Tennis Forum, Battle for the top](https://britishtennis.activeboard.com/t21628599/battle-for-the-top/?direction=next&page=1&sort=oldestFirst&ts=first), příspěvek20.10.2008 reprodukuje dobovou Davis Cup tabulku a odkaz na originál; ne autentický předpis.
 S23 [Rulebook index](https://livetennisapi.com/data/tennis-rulebooks), řádek2009 odkazuje na [archiv ATP 26.6.2009](https://web.archive.org/web/20090626140103/http://www.atpworldtour.com:80/~/media/21C8C557C63D49E5AA1F280ECE37FCF7.ashx); přímý i id_ archivní přístup a moderní media hash cesta selhaly. Index není důkaz obsahu. N úplný rulebook, původní ATP FAQ, amendment files, GS/ITF předpis. Monte Carlo M a Indian Wells M PDF cesty nedostupné. PDF bajty/hash N.
+
+## Druhý celek
+S24 [ATP Queen's M 2009](https://www.protennislive.com/posting/2009/311/mds.pdf), str.1 screenshot ověřen.
+S25 [ATP Queen's Q 2009](https://www.protennislive.com/posting/2009/311/qs.pdf), str.1 screenshot ověřen.
+S26 [ATP Paris M 2009](https://www.protennislive.com/posting/2009/352/mds.pdf), str.1 screenshot ověřen.
+S27 [ATP Paris Q 2009](https://www.protennislive.com/posting/2009/352/qs.pdf), str.1 screenshot ověřen.
+S28 [ATP Båstad M 2009](https://www.protennislive.com/posting/2009/316/mds.pdf), str.1 screenshot ověřen.
+S29 [ATP Båstad Q 2009](https://www.protennislive.com/posting/2009/316/qs.pdf), str.1 screenshot ověřen.
+S30 [ATP Vienna Q 2009](https://www.protennislive.com/posting/2009/337/qs.pdf), str.1 screenshot ověřen.
+S31 [ATP Vienna M 2009](https://www.protennislive.com/posting/2009/337/mds.pdf), str.1 screenshot ověřen.
+S32 [AELTC Wimbledon Q 2009](https://assets.wimbledon.com/archive/draws/pdfs/draws/2009_QS_A4.pdf), str.1 screenshot ověřen.
+S33 [ATP World Tour — Rulebook, archiv 22.6.2009](https://web.archive.org/web/20090622172759/http://www.atpworldtour.com:80/Corporate/Rulebook.aspx), sekce Critical Changes to the Published 2009 ATP Official Rulebook (řádky216–224). Primární dobové oznámení oprav; kapitoly I/III/VII/VIII/IX přes link.aspx se nepodařilo získat (nedostupné či novější přesměrování). Nezaměnit oznámení a znění klauzule. Cesta nalezena přes [Stack Exchange index](https://sports.stackexchange.com/questions/17727/history-of-rule-changes-in-tennis), sekundární navigace, nikoliv zdroj normy.
+S34 [Tennis-X, diskuse pod Davydenko Plays Down Chances Against Nadal](https://www.tennis-x.com/xblog/2009-04-24/1206.php), komentář Kimmi 25.4.2009 23:13 (ř.296–311); neoficiální dobová reprodukce údajného textu withdrawal penalties, pouze O. N autentický originál.
+S35 [ATP Announces 2009 Tennis Calendar](https://www.tennis-x.com/story/2007-09-11/h.php), 11.9.2007, reprodukce dobového oznámení plánovaných suspendací a povinných Masters. Ne norma.

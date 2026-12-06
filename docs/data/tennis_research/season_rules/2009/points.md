@@ -7,8 +7,8 @@ O = sekundární rekonstrukce z S5 (řádky explicitně 2009 a společné tabulk
 |1000 48/56|1000|600|360|180|90|45|10|—|25|14|0|
 |500 48/56|500|300|180|90|45|20|0|—|10|4|0|
 |500 28/32|500|300|180|90|45|0|—|—|20|10|0|
-|250 48/56|250|150|90|45|20|10|0|—|5|3*|0|
-|250 28/32|250|150|90|45|20|0|—|—|12|6*|0|
+|250 48/56|250|150|90|45|20|10|0|—|5|0*|0|
+|250 28/32|250|150|90|45|20|0|—|—|12|0*|0|
 * S5 pro 2009 Q32/Q64 třídy 250 uvádí nulu v poražených kvalifikačních kolech, pro Q16 kladné 6/3. Bez správného dobového formuláře 250 Q konkrétní mapování neověřeno. S6 a jiné sekundární tabulky mohou mít odlišné hodnoty. Brisbane Q pod 2009 cestou je ve skutečnosti neúplný los 2010 (S15), vyloučen z evidence.
 O BYE a okamžitá prohra první body; WC první prohra nula. GS a Masters Q a M tabulky nelze bez dalšího použít u LL; konkrétní pravidlo součtu Q a M pro LL N.
 
@@ -38,3 +38,6 @@ D Wimbledon S18: M128, BO5, finále rozhodující 16:14; bez bodové tabulky. P�
 
 ## Přechodové důsledky
 O [S5,S6,S14]: staré body ×2, nikoli přepočet minulého výsledku na nový počet. Příklad GS SF 2008 450×2=900 vs GS SF2009 720; F700×2=1400 vs F2009 1200. D nové TMS/500/250 hodnoty na formulářích. O: hráč zlepšující GS SF na F by při stejné expiry starého výsledku získal 1200−900=300, zatímco stejné SF znamená −180. Ilustrace mechanismu, ne ověřený individuální ledger. 2008 konečný snapshot Nadal6675 ->13350 k29.12.2008 (S14 sekundární); dobový 5.1.2009 13160 dle ../2008/sources.md S9. Bez breakdownu nevyvozovat, co expirovalo. N původní den rescale, změna bucketů a speciální body, olympijské výsledky, nuly.
+
+## Druhý blok — ověření ATP 250 Q a Paris
+D z obrazů S24–31: Queen's M56 W250/F150/SF90/QF45/R16 20/R32 10/první0; Q32 postup5, porážka v Q finále i předposledním 0; Båstad M28 W250/F150/SF90/QF45/R16 20/první0, Q32 postup12, porážka 0; Vienna M32 stejná M stupnice, Q16 postup12, poslední i první prohra0. Tím doložen rozdíl 5 vs12 podle M struktury, nikoli podle samotné velikosti Q. Paris M48 W1000/F600/SF360/QF180/R16 90/R32 45/první10, Q24 postup25, finále14, první0. Prize money vítězů Queen's EUR84300, Båstad EUR75500, Vienna EUR86500, Paris EUR450000. Vše pozorování dobových formulářů, nikoli všeobecná výplatní norma. Detail struktur v entries.md. Q-body poraženého a skutečný ranking výsledek po přijetí LL nejsou automaticky součtem.

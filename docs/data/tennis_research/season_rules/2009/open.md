@@ -1,5 +1,5 @@
 # 2009 — otevřené položky
-**ROZPRACOVÁNO.** První celek reforma, ranking a Finals.
+**ROZPRACOVÁNO.** Dva celky: reforma/ranking/Finals a entry evidence, dodatky a kandidátní suspendace.
 |ID|Oblasti|Další krok|
 |---|---|---|
 |09-01|1–5|Získat originální 2009 Rulebook (archivní odkaz S23 nedostupný), ATP FAQ a amendments; potvrdit 4+8+4+2, MC/Team/DC bucket, přesnou účinnost a přechod ×2, expiry, tie-break.|
@@ -10,3 +10,9 @@
 |09-06|14–15|Finanční normy/fees, prize money tabulky, licence, skutečné přesuny a USOS.|
 |09-07|16,19|GS rulebook, Wimbledon LL změna, další výjimky. Davis Cup/World Team Cup původní předpis, 5/10 a bonus rozpory.|
 |09-08|18,20|Audit všech 20 oblastí, přesný 2008/09/10 diff, historická evidence bez implementace.|
+
+## Posun po druhém celku
+- 09-01: primární archivní stránka S33 potvrzuje revizi §8.06,9.05,1.21,7.20; úplný text, datum účinnosti, ranking a transition N.
+- 09-02: Q250 final loss0 ověřeno Q16 i Q32; Q+12 při M28/32 a5 při M56. Paris Q24 25/14/0. Zbývají GS body, lower tiers, individuální LL body, univerzální normy.
+- 09-04: 9 dalších obrazově ověřených formulářů, M28/Q32, M56/Q32, LL z předposledního kola, WC seed1, GS Q formáty. Uzávěrky, PR, věk, normativní kvóty a přesné změny LL N. 
+- 09-05: S34 pouze kandidátní suspendační mechanismus, S35 plán, originál N. Jednotný TACP a finanční předpisy dále zkoumat.

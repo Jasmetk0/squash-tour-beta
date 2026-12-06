@@ -1,5 +1,5 @@
 # ATP 2009 — sezonní pravidla (mužská dvouhra)
-**Stav: ROZPRACOVÁNO — první celek: reforma, ranking, ověřené bodové rozpisy a Finals.** Rešerše 2026-12-06. D doloženo, O odvozeno/kandidátní rekonstrukce, N neověřeno, R rozpor. Úplný 2009 Rulebook dosud nezískán (archivní odkaz nevrátil PDF). Nevydávat pozdější pravidla nebo sekundární rekonstrukci za autentický 2009 předpis. [Sources](sources.md), [open](open.md). Bez implementace či převodu na squash.
+**Stav: ROZPRACOVÁNO — reforma, ranking, Finals, vstupní evidence a dobové dodatky.** Rešerše 2026-12-06. D doloženo, O odvozeno/kandidátní rekonstrukce, N neověřeno, R rozpor. Úplný 2009 Rulebook dosud nezískán (archivní odkaz nevrátil PDF). Nevydávat pozdější pravidla nebo sekundární rekonstrukci za autentický 2009 předpis. [Sources](sources.md), [open](open.md). Bez implementace či převodu na squash.
 
 ## 1. Reforma a hierarchie
 D [S1 str.825–827, pozn.1–3; S2 pozn.12; S3]: Board schválil Brave New World v roce 2007, účinnost nové struktury 2009. Tři úrovně ATP World Tour Masters 1000, ATP World Tour 500, ATP World Tour 250. Tituly 1000/500/250 bez dřívější variability podle finanční třídy hlavního okruhu. GS a závěrečný World Tour Finals odlišné. D skutečná loga a tabulky S8–S13. Challenger/Futures a týmové soutěže jen rankingové závislosti mimo vlastní ATP Earth (Master v90).
@@ -15,11 +15,11 @@ O [S5,S6,S14]: převod starých výsledků násobením dvěma na přelomu roku, 
 ## 6. World Tour Finals
 D [S13] londýnský turnaj, osm hráčů 2x4 a křížová SF, všechny skutečné zápasy BO3. Nová bodová škála; tiebreaky a rozpor v dobovém formuláři viz finals.md. N normativní kvalifikace, GS champion slot a alternates 2009.
 ## 7–12. Vstupy a formát
-D S8–S12: pozorované struktury a vstupní statusy v points.md; Wimbledon S18 BO5 a advantage deciding set. Q Montreal M56/Q28, Rotterdam M32/Q16, Brisbane M32; normy, uzávěrky, věk, PR, WC/LL/SE a seeding čekají na další blok. 
+D S8–S12: pozorované struktury a vstupní statusy v points.md; Wimbledon S18 BO5 a advantage deciding set. Q Montreal M56/Q28, Rotterdam M32/Q16, Brisbane M32; Další obrazově ověřené M/Q Queen's, Paris, Båstad, Vienna a Wimbledon viz [entries](entries.md). N normativní uzávěrky, věk, PR/WC/LL/SE limity, kvóty a seeding procedury. 
 ## 13–20. Stav
 |Oblast|Stav|
 |---|---|
-|13 účast/sankce|D TOP30 a struktura závazku; O rankingové nuly; přesné suspendace a výjimky N|
+|13 účast/sankce|D TOP30 a struktura závazku; O rankingové nuly; O dobová reprodukce suspendačního mechanismu, přesné výjimky N; [discipline](discipline.md)|
 |14 finance|D jednotlivé M/Q rozpisy; minima, fee, normy N|
 |15 licence|D hlavní přeměny a soudní spor, jednotlivé licence N|
 |16 GS|D rankingová vazba S1 pozn.2, Wimbledon draw S18, GS předpis N|
@@ -27,3 +27,5 @@ D S8–S12: pozorované struktury a vstupní statusy v points.md; Wimbledon S18 
 |18 změny|[Changes](changes.md)|
 |19 výjimky|Monte Carlo, Davis Cup rankingová vazba, Finals anomálie|
 |20 analytické dopady|verzované points, oddělené rankingové buckety a smluvní závazky, datum přechodu a původní expiry; žádné rozhodnutí o převodu|
+
+D S33, archiv ATP zachycený 22.6.2009: oficiálně potvrzeny čtyři opravy vydání 2009 Rulebooku (dvě vynechané klauzule a dvě upřesnění). §8.06 str.163, §9.05 B/C str.169–170, §1.21 A.2(e) str.21, §7.20 A str.94. Přesný obsah a datum vydání/účinnosti jednotlivých oprav N; archivní datum je nejzazší doložený okamžik publikace oznámení, nikoli datum účinnosti. Kapitolové odkazy nevrátily autentické PDF. Viz changes.md a sources.md.

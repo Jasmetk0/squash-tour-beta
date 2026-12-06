@@ -6,3 +6,7 @@
 - D S21/S1 pozn.2 bodová vazba Davis Cup od2009; World Team Cup O. Nezahrnovat týmové turnaje do singlové ATP Earth kompozice.
 - D dříve získané 2008 evidence (../2008/discipline.md): jednotný TACP účinný1.1.2009; přesná pravidla roku 2009 čekají na vlastní zdroje.
 - D S18 Wimbledon M a advantage deciding set; historická retrospektiva pořadatele v ../2005/entries.md S29: od2009 nová LL loterie čtyř, při více než dvou vacancies počet+2. N původní dobový GS předpis a ATP LL režim2009.
+
+- D [S33]: ATP stránka zachycená 22.6.2009 uvádí opravené vydání: doplnění §8.06 Final Dispute Resolution (původně 2008 §7.06) na str.163; vynechaná §9.05 B Davis Cup points per doubles played na str.169, původní B přečíslována na C včetně nového bodu 5) na str.170; upřesnění §1.21 A.2(e) hotel accommodation str.21; nový Case and Decision §7.20 A LL selection str.94. Datum účinnosti a přesný text oprav N, nepřenášet z 2008. Debl jen evidenčně jako související amendment, nikoli rozšíření singlové rešerše.
+- D S24–31: potvrzeny Q postupové body 250 5 při M56 vs12 při M28/32; prohry Q finále0 i ve Vienna Q16. Původní kandidátní kladné 3/6 korigovány v doložených strukturách. Queen's LL z předposledního Q kola, Båstad M28/Q32. Příčina, obecná norma a změny proti 2008 N.
+- D S35 dobové reformní oznámení uvádí plán suspendací; O S34 dobový komentář reprodukuje kandidátní mechanismus podle nejvyšších předchozích bodových zisků. Autentická klauzule a skutečné sankce N.

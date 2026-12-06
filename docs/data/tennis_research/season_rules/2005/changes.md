@@ -5,3 +5,7 @@
 - D [05-S8,S9]: náhrada hráče po prvním RR zápase, skutečný případ nikoli důkaz zavedení této možnosti právě 2005.
 - D [05-S13]: smluvní možnost budoucího nákupu Masters licence při odchodu finále ze Šanghaje; přesné datum účinnosti a prodloužení do 2008 N.
 - N: kompletní rozdíly v ATP/GS rankingových, vstupních, finančních a sankčních normách. Získat originální předpis 2005; absence důkazu není beze změny.
+
+- D [05-S29]: Wimbledon 2005 poslední rok čistě rankingové LL priority v období 1977–2005; los top4 od 2006/07, v 2008 los všech, od 2009 nový režim. S30 datuje obdobnou obecnou GS reformu do 2015; rozpor vyžaduje kontrolu dobových předpisů. Nepřenášet na ATP.
+- D [05-S25,S28]: konkrétní LL po RET v kvalifikaci, není důkaz změny pravidla v roce 2005. D [05-S16,S26]: konkrétní SE; D [05-S20]: PR. Přesné podmínky změn oproti 2004 N.
+- D [05-S22,S23]: Paris 48 hráčů/16 BYE a 24 Q/6 postupů jako pozorováno i 2004, skutečné LL a seedy se liší; normativní kontinuita vyžaduje rulebook.

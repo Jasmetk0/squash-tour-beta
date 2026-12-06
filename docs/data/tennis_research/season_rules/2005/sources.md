@@ -19,3 +19,27 @@ Rešerše 2026-12-06. Datum publikace není automaticky účinnost. PDF bajty/ha
 |05-S15|[AP/Houston Chronicle Nalbandian rallies to shock Federer](https://www.chron.com/sports/article/Nalbandian-rallies-to-shock-Federer-1487677.php), 20.11.2005|nezávislá dobová kontrola odměny 1.4M USD|
 
 Nedohledán úplný ATP Rulebook 2005; [2006 textové zrcadlo](https://www.scribd.com/document/868073508/ATP-Rulebook-2006) a [2007](https://www.scribd.com/document/36161354/ATP-Rulebook-2007) vyhrazeny vlastním sezonám. Další vodítko: [2018 Independent Review of Integrity in Tennis](https://www.atptour.com/-/media/files/independent-review-of-integrity-in-tennis-document-2018.pdf#page=260) uvádí 2005 Rulebook §7.05 str.135–142; zatím pouze vyhledávací stopa k pozdějšímu přezkoumání, bez extrakce.
+
+## Druhý celek — entry a formáty
+| ID | Zdroj a lokátor | Využitelnost |
+|---|---|---|
+|05-S16|[ATP Auckland M](https://www.protennislive.com/posting/2005/301/mds.pdf), str.1|dobový los, screenshot ověřen; SE a Last DA|
+|05-S17|[ATP Auckland Q](https://www.protennislive.com/posting/2005/301/qs.pdf), str.1|dobový los, screenshot ověřen; no points, přesun seedů do M|
+|05-S18|[ATP Rotterdam M](https://www.protennislive.com/posting/2005/407/mds.pdf), str.1|dobový los, screenshot ověřen; Gold|
+|05-S19|[ATP Rotterdam Q](https://www.protennislive.com/posting/2005/407/qs.pdf), str.1|dobový los, screenshot ověřen|
+|05-S20|[ATP Montréal M](https://www.protennislive.com/posting/2005/421/mds.pdf), str.1|dobový los, screenshot ověřen; PR|
+|05-S21|[ATP Montréal Q](https://www.protennislive.com/posting/2005/421/qs.pdf), str.1|dobový los, screenshot ověřen; alternate místo původního seedu|
+|05-S22|[ATP Paris M](https://www.protennislive.com/posting/2005/352/mds.pdf), str.1|dobový los, screenshot ověřen; LL, 16 BYE, BO5 finále|
+|05-S23|[ATP Paris Q](https://www.protennislive.com/posting/2005/352/qs.pdf), str.1|dobový los, screenshot ověřen; Q WC->M Q|
+|05-S24|[AELTC Wimbledon M](https://assets.wimbledon.com/archive/draws/pdfs/draws/2005_MS_A4.pdf), str.1|oficiální archiv, screenshot ověřen; chybějící Q značky, poznámka seed replacement|
+|05-S25|[AELTC Wimbledon Q](https://assets.wimbledon.com/archive/draws/pdfs/draws/2005_QS_A4.pdf), str.1|oficiální archiv, screenshot ověřen; RET a Q formáty|
+|05-S26|[ATP Chennai M](https://www.protennislive.com/posting/2005/891/mds.pdf), str.1|dobový los, screenshot ověřen; SF před SE|
+|05-S27|[Washington Post results](https://www.washingtonpost.com/archive/sports/2005/01/09/12/27f2224d-7a1c-46ea-a521-1ee3b0da3a05/), 8.1.2005, Chennai QF|dobová kontrola předchozího turnaje|
+|05-S28|[Guardian, Hewitt knuckles down](https://www.theguardian.com/sport/2005/jun/25/wimbledon2005.wimbledon11), 25.6.2005|dobová zpráva RET a LL|
+|05-S29|[Wimbledon Compendium 2021](https://www.wimbledon.com/pdf/Wimbledon_Compendium_2021v3.pdf#page=296), tištěná str.296, Qualifying Competitions/Lucky Losers|oficiální retrospektiva, explicitní historické hranice; text dostupný, screenshot selhal|
+|05-S30|[Independent Review of Integrity in Tennis 2018](https://www.atptour.com/-/media/files/independent-review-of-integrity-in-tennis-document-2018.pdf#page=66), §347–348, tištěná str.55|souhrnná retrospektiva, rozpor s S29 ohledně hranice GS; text dostupný, screenshot selhal|
+|05-S31|[Tennis Island, Luck of the Loser](https://thetennisisland.com/2015/01/07/the-luck-of-the-loser-tennis-legendary-lls-3/), 7.1.2015|sekundární retrospektiva 2006 změny, příčina N|
+|05-S32|[ABC, Hewitt dropped to third seed for Wimbledon](https://www.abc.net.au/news/2005-06-16/hewitt-dropped-to-third-seed-for-wimbledon/1594340), 16.6.2005|dobová grass-adjusted seed evidence|
+|05-S33|[ATP Results Archive 2005](https://www.atptour.com/en/scores/results-archive?year=2005)|oficiální retrospektivní index, Auckland 10.–16.1., rozpor s dobovým záhlavím|
+
+N: plný ATP/GS Rulebook 2005 a autentické rozhodnutí zavádějící LL losování. Pozdější GS 2014/2020 pravidla nalezena, nepoužita jako 2005 předpis. Pokus 730/mds.pdf nedostupný (nepotřebný pro ověřený Chennai SE případ). PDF bajty/hash nezískány.

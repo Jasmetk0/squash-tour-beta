@@ -31,6 +31,7 @@ import contextlib
 import hashlib
 import json
 import os
+import sqlite3
 import time
 from types import SimpleNamespace
 from unittest import mock
@@ -480,8 +481,10 @@ class L2Runtime:
         """The runtime is current only if the stored branch pointer still names its HEAD.
 
         One indexed row, read now; never ``PRAGMA data_version`` (which proves
-        nothing about bytes). A moved pointer forces a complete reload.
+        nothing about bytes). A moved pointer forces a complete reload. The
+        store path must still name the very file this runtime opened.
         """
+        self.store.assert_same_file()
         if tuple(self.store.branch_head(self.run_id, self.branch_id)) != (self.head_id, self.head_root):
             self.store.counters.full_reverifications += 1
             if self.pending:
@@ -869,8 +872,12 @@ class L2Runtime:
         try:
             if tuple(self.store.branch_head(self.run_id, self.branch_id)) != (self.head_id, self.head_root):
                 raise G2ConflictError("Branch HEAD changed; reopen")
-            db.execute("INSERT INTO g2_drafts VALUES (?,?,?,?,?,?,?)",
-                       (self.run_id, self.branch_id, seq, self.head_root, self.draft_link, link, body.encode()))
+            try:
+                db.execute("INSERT INTO g2_drafts VALUES (?,?,?,?,?,?,?)",
+                           (self.run_id, self.branch_id, seq, self.head_root, self.draft_link, link, body.encode()))
+            except sqlite3.IntegrityError as exc:
+                # The journal admits ONE Working Draft per Branch.
+                raise G2ConflictError("Another Working Draft is open on this Branch; Save or recover it first") from exc
             _fault("draft_before_commit")
             db.execute("COMMIT")
         except BaseException:
@@ -920,6 +927,7 @@ class L2Runtime:
         started = time.perf_counter()
         db.execute("BEGIN IMMEDIATE")
         try:
+            store.assert_same_file()
             if tuple(store.branch_head(self.run_id, self.branch_id)) != (self.head_id, self.head_root):
                 raise G2ConflictError("Branch HEAD changed; reopen and review again")
             content = dict(self.header["components"]["content"])
@@ -959,8 +967,15 @@ class L2Runtime:
             unchanged = [d for name, ref in content.items() for d in _digests_of(ref)
                          if d not in written]
             unchanged += [d for d in self.header["components"]["top"].values() if d is not None]
-            # Re-hash the bytes of every unchanged blob this new root will reference.
-            store.fetch_blobs(self.run_id, sorted(set(unchanged)), {})
+            # Re-hash the bytes of every unchanged blob this new root will reference,
+            # read through a FRESH connection: this runtime's own connection may
+            # serve them from its page cache, which a byte change made outside
+            # SQLite (no change-counter bump) does not invalidate.
+            reader = store.fresh_reader()
+            try:
+                reader.fetch_blobs(self.run_id, sorted(set(unchanged)), {})
+            finally:
+                reader.close()
             header = {
                 "format": HEADER_FORMAT_L2, "run_id": self.run_id, "revision_id": revision_id,
                 "branch_id": self.branch_id, "sequence": self.header["sequence"] + 1,
@@ -980,6 +995,7 @@ class L2Runtime:
                     if part["length"]:
                         store.verify_entry(self.run_id, part["link"], expected_seq=part["length"])
             _fault("save_before_commit")
+            store.assert_same_file()
             db.execute("COMMIT")
         except BaseException:
             db.execute("ROLLBACK")

@@ -33,6 +33,7 @@ import time
 
 from beta_engine.experiment_gen2.ledger import (
     GENESIS,
+    G2ConflictError,
     G2IntegrityError,
     G2Store,
     VerifiedLineage,
@@ -191,6 +192,33 @@ class L2Store(G2Store):
         if fmt is None or fmt[0] not in (FORMAT_L2, FORMAT_L2Z):
             raise G2IntegrityError("Not a Gen II-L2 store")
         self.compressed = fmt[0] == FORMAT_L2Z
+        stat = os.stat(self.path)
+        self.file_identity = (stat.st_dev, stat.st_ino)
+
+    def fresh_reader(self):
+        """A new read-only connection to the same file (empty SQLite page cache)."""
+        reader = object.__new__(type(self))
+        reader.path = self.path
+        reader.db = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, isolation_level=None)
+        reader.counters = self.counters
+        reader.compressed = self.compressed
+        reader.file_identity = self.file_identity
+        return reader
+
+    def assert_same_file(self):
+        """The path still names the file this connection opened (#2024 class).
+
+        A file replaced or removed underneath an open connection would make
+        every later write land in an orphaned inode: refuse instead.
+        """
+        import os
+
+        try:
+            stat = os.stat(self.path)
+        except FileNotFoundError as exc:
+            raise G2ConflictError("Gen II-L2 store file was removed underneath this runtime") from exc
+        if (stat.st_dev, stat.st_ino) != self.file_identity:
+            raise G2ConflictError("Gen II-L2 store file was replaced underneath this runtime; reopen")
 
     def _store_body(self, raw):
         return zlib.compress(raw, 6) if self.compressed else raw

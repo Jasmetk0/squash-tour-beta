@@ -1,0 +1,32 @@
+# ATP Tour 1991 — pravidla mužské dvouhry
+**Stav: PROZKOUMÁNO — první průchod, normativní mezery.** D = doloženo v uvedeném rozsahu, O = odvozeno, N = neověřeno, R = rozpor. Prameny: [sources.md](sources.md). Nejde o importní předpis.
+
+| Oblast | Zjištění | Evidence |
+|---|---|---|
+| 1. Hierarchie | IBM ATP Tour: Championship Series Single-Week (9), Championship Series, World Series; Grand Slamy zvlášť, ATP World Championship, Challengers, Satellites. Bez moderních názvů Masters 1000/500/250. | D 91-S1/S2 pro režim a S3 pro sezonní přehled; přesné licence N |
+| 2. Ranking | Součet nejlepších 14 výsledků v klouzavých 52 týdnech. Detaily níže. | D S1 |
+| 3. Body | Závislost na finanční třídě a kategorii; rekonstruovaná iterace 1991 rozšiřuje GS a zvyšuje Finals; viz [points.md](points.md). | D princip S1; N sazby S4 |
+| 4. Bonusy a povinné výsledky | Bonus podle rankingu poraženého soupeře. Povinné GS, sankční nuly a přesné sazby sporné/neověřené. | D S1; R S4/S5 |
+| 5. Platnost | 52 týdnů; od 1991 oficiální year-end po singlovém a deblovém šampionátu v listopadu, nikoli nutně poslední prosincové vydání. Přesné datum prvního použití N. | D S1/S6 |
+| 6. Finals/Race | Frankfurt 12.–17.11., 8 účastníků, dvě čtyřčlenné skupiny, SF a F. Nejvýše postavený účastník byl světová dvojka, jednička chyběla; není důkaz přesné priority náhradníků. Champions Race až 2000. | D S6–S10; nominální cutoff N |
+| 7. Entry | Ranking slouží k přijetí; datum uzávěrky, cutoff a seznam čekatelů 1991 N. | D S6 obecně, N konkrétní |
+| 8. Vstupy | WC/Q/LL skutečně doloženy v losu Wimbledon 1991. DA/SE/PR obecná pravidla a kvóty N. | D S11 konkrétní los |
+| 9. Nasazení, BYE | Wimbledon 16 seedů, bez volných pozic v doloženém main losu. Sekundární rekonstrukce uvádí po prohře v prvním hraném kole po BYE body prvního kola. Normativní ATP algoritmus N. | D S11, N S4 |
+| 10. Struktura | Wimbledon 128, Frankfurt 8; tabulky uvádějí 32/64/128, nikoli úplný seznam legálních losů. Q kapacity a kvóty N. | D S7/S11, N S4 |
+| 11. Formát | Frankfurt RR a SF BO3, F BO5; Wimbledon main BO5, pátá sada s výhodou (např. první kolo Champion 12:10). Nezobecňovat na všechny ATP/GS. | D S7/S8/S9/S11 |
+| 12. Program | Frankfurt RR 12.–15.11. (O z data turnaje, doložené hry a sobotních SF), SF 16.11., F 17.11. Jde o rekonstrukci konkrétního programu, ne normu pro celý okruh. | D S7–S10, O okno RR |
+| 13. Povinnosti a sankce | Pozdní odstoupení a počítaná nula podle S4 jsou N pro 1991; závazky a výjimky top hráčů z oznámení 1989 nepovažovat za aktuální normu bez doložení. | N S4/S12 |
+| 14. Finance | Frankfurt deklarovaný fond USD 2,250,000; pozorovaná singlová distribuce v [points.md](points.md). Finanční třída ovlivňuje body; hranice tříd, poplatky, H a distribuce běžných turnajů N. | D S1/S7/S10, N detaily |
+| 15. Licence | Předpis přidělování týdnů, změn kategorie a převodů licencí pro 1991 nenalezen. | N |
+| 16. Grand Slamy | Vlastní pravidla GS; Wimbledon dokládá jiný režim rozhodující sady než oznámená ATP norma 1990. GS rankingové třídy se pravděpodobně změnily (S4). | D S11/S12, N přesná bodová norma |
+| 17. Způsobilost | Minimální věk, členství, omezení podle věku a zdravotní podmínky N; nepřenášet současné předpisy. | N |
+| 18. Změny | Viz [changes.md](changes.md). | D/N/R |
+| 19. Výjimky | Grand Slam Cup v Mnichově 10.–15.12., samostatný los 16, bez ATP bodů dle dobového tisku. Výběr podle výkonu na GS, přesné sazby a cutoff N. | D S13/S14; N normativní kvalifikace |
+| 20. Simulační potřeby | Oddělit verzi bodovací matice, publikaci rankingů, oficiální year-end snapshot a datum sezony, zvláštní kvalifikaci/bonusy a pozorovaný průběh. | O |
+
+## Ranking: kandidátní algoritmus a hranice
+D: vybrat nejlepší výsledky v posledních 52 týdnech s limitem 14, sečíst a seřadit sestupně. Kategorie a finanční třída určují základní bodovou hodnotu; kvalitu poraženého soupeře zachytit samostatně. S1 potvrzuje existenci bonusů do 1999, S5 ji chybně popírá.
+
+N/R: S4 (Base Rules, Ties, Points) navrhuje povinné čtyři GS při původní DA a doplnění do 14, nuly za pozdní odstoupení, pondělní vydávání s výjimkou uprostřed dvoutýdenního turnaje, 52 týdnů od připsání, kvalifikační bonus k main bodům a tie-break nejprve menším počtem turnajů, pak základními body mimo Best 14. Tyto mechanismy jsou kandidátní, nikoli potvrzená dobová norma. Povinné GS jsou v rozporu s S5; termín a výjimka ATP World Championship mimo 14 nejasné. Minimální počet výsledků a zacházení se starými body při nové tabulce N.
+
+O: výběr Finals nelze automaticky ztotožnit s konečným žebříčkem. Oficiální koncoroční snapshot je odlišný od posledního vydání v kalendářním roce; to neznamená reset bodů v listopadu. Výsledky Grand Slam Cup nemíchat s ATP rankingem. Neznámé položky nejsou nuly. Bez převodu na squash.

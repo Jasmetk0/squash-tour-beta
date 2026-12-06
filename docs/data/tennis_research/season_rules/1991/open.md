@@ -1,0 +1,18 @@
+# 1991 — mezery
+
+| ID | Další krok | Priorita |
+|---|---|---|
+| 91-O01 | Získat 1991 ATP rulebook, ročenku S15 a World of Tennis 1992; ověřit účinné verze a případné dodatky. | P0 |
+| 91-O02 | Ověřit povinné GS, nuly, tie-break rankingu, BYE a započtení Finals mimo 14 na konkrétních dobových breakdowns. | P0 |
+| 91-O03 | Získat dobové bodové tabulky; ověřit všechny finanční třídy a rozsah jejich účinnosti, Q body, bonusy a hranice reference rankingu. | P0 |
+| 91-O04 | Zjistit přesný oficiální year-end snapshot, porovnat s pondělními žebříčky po obou Championships a 30.12.; zjistit přechod starých sazeb/expiraci. | P0 |
+| 91-O05 | Finals: najít normativní entry cutoff, alternates, pořadí při rovnosti skupin, přidělení seedů, bodovou a finanční matici, nominální rozvrh RR. | P0 |
+| 91-O06 | ATP/Q vstupy DA/WC/Q/LL/SE/PR, entry deadlines, náhradníci, losování a BYE, nominální velikosti. Dobové fact sheets alespoň z každé kategorie. | P1 |
+| 91-O07 | Ověřit čtyři samostatné předpisy GS a nominální kvóty; kvalifikační strukturu a body. | P1 |
+| 91-O08 | Závazky účasti, výjimky zkušených, pokuty, withdrawals a licenční pravidla; skutečné účinné znění. | P1 |
+| 91-O09 | Prize money / total commitment / hospitality, nominální distribuce main/Q a rozdíl mezi deklarovaným fondem a singlovými vyplacenými odměnami Finals. | P1 |
+| 91-O10 | Získat pravidla Grand Slam Cup 1991, sazby kvalifikačních bodů, alternativní pořadí, BO5 a odstoupení. Bez zahrnutí do ATP importu. | P1 |
+| 91-O11 | Ověřit Satellite circuit body, převod do ATP a bonusy; S4 má zjevně nemonotónní buňku, viz points. | P1 |
+| 91-O12 | Věk, členství, disciplinární a zdravotní předpisy, změny během roku. | P2 |
+
+Stav prozkoumáno označuje provedený první průchod, ne kompletní normativní důkaz.

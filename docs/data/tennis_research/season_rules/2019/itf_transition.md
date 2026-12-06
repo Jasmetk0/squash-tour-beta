@@ -16,6 +16,7 @@ D I1 s.60, I3 Appendix1 s.6. I1 poznámka: 12 ITF za poslední Q prohru Challeng
 |---|---|
 | 23.5.2019 | společná dohoda ITF/ATP/WTA, zveřejněna nová ATP tabulka |
 | 17.6.2019 | ITF Freeze Deadline ponechá jen nejvýše prioritní alternate list (I3 Q19) |
+| 31.7.2019 | A5 výslovná účinnost změny §9.02 A a §9.03 G.5 v předpisu | 
 | 5.8.2019 | konverze ATP bodů, nové ATP body za M15/M25, bez zvýšení za H |
 | 12.8.2019 | nové rankingy poprvé pro singles seed a doubles acceptance |
 | 26.8.2019 | nové rankingy poprvé pro singles entry; konec vyhrazených ITF míst na Challengerech a M25, M15 3 junior reserved; možné ITF Q48 |
@@ -31,3 +32,5 @@ Termín přihlášek Challenger pro týden26.8. je 5.8., ITF 8.8. Nová ATP stup
 ## Další ITF procedury (kontext)
 I3 Q14–17: od26.8. Q48 jen při kapacitě, 8denní Ne–Ne povinné pro Q48 (3 Q kola +5 main kol), Q32 7 nebo8 dní, main32/doubles16. První Q kolo Q48 bez ITF bodů. Main singles BO3 TB/ad, Q dvě TB sady a match TB10 při1:1, ad. Q sign-in 18:00 místně před startem, fact sheet výjimka. I3 Q18–21: ITF withdrawal -13 dní, dříve priorita eventu s ATP body, od srpna main před Q; od17.6. freeze čtvrtek14:00 London ponechá jediný alternate; ITF→Challenger play-up bez fine do pátku14:00 London, poté automatické odstranění Challenger alternate a nelze hrát jinde v týdnu. 
 O: oddělit bodovou stupnici, publikovaný ranking snapshot, retroaktivní přepočet, entry a seed verzi. Výzkum nižších okruhů pouze jako historický rankingový kontext, bez produkčního převodu.
+
+Závěrečný audit A5 s.7 výslovně označuje normativní změnu účinnou 31.7.2019, zatímco I3 FAQ vymezuje první ranking a bodovou verzi týdnem 5.8.2019. Oddělit datum předpisu od operačního týdne; u eventu týdne 29.7. I3 výslovně stará bodová verze.

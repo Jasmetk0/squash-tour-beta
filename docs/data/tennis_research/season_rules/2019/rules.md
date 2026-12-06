@@ -1,6 +1,6 @@
 # 2019 — historická pravidla mužského tenisu
 
-**Stav: ROZPRACOVÁNO — pátý blok (ranking, Finals, vstupy, GS, finance a týmové soutěže).** D = doloženo, O = odvozeno, N = mezera, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Historická evidence, žádný squashový převod.
+**Stav: PROZKOUMÁNO (s otevřenými mezerami).** D = doloženo, O = odvozeno, N = mezera, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Historická evidence, žádný squashový převod.
 
 ## Hierarchie a ranking
 D A1 §1.01, A2 §9.01–03 s.213–218 (3.7.2019 s budoucí srpnovou tabulkou): ATP Tour Finals, M1000, 500, 250; Grand Slams a Davis Cup odlišná autorita; ATP Challenger Tour a ITF World Tennis Tour. Nově ATP Tour místo ATP World Tour. Davis Cup bez nových ATP bodů; Next Gen ani Laver Cup bez bodové kategorie. Samostatný ITF World Tennis Ranking vznikl v lednu, od srpna návrat ATP bodů na všechny M15/M25 a přechodné souběžné ITF body; [itf_transition.md](itf_transition.md). ATP Cup ustanovení v létě 2019 připravuje budoucí soutěž, ne 2019 edici.
@@ -14,7 +14,7 @@ Good standing vyžaduje uhrazené závazky, plnění Finals/Stars a schválení 
 Bonus pool [bonus_pool.md](bonus_pool.md), sankční nuly a PR [ranking.md](ranking.md).
 
 ## Reforma Challenger
-D A1 §1.02: singles BO3 TB sety; ATP Q jedno kolo denně mimo narušení. Challenger nově jeden kvalifikační den/2 zápasy, v první den main jako první utkání. Main 48, případně schválených 56; Q4/2 postupující, viz [challenger_reform.md](challenger_reform.md). Standardní kategorie 80/90/100/110/125, nikoli oznámené 70/80/95/110/125 z roku 2018. Přednost skutečné 2019 normě a tabulce. [finals.md](finals.md) a [next_gen.md](next_gen.md) pokrývají výběr, RR, odměny a experimenty. [entries_draws.md](entries_draws.md) a [se_regions.md](se_regions.md) doplňují ATP/Challenger entry, LL a SE. [grand_slams.md](grand_slams.md) a [scheduling.md](scheduling.md) doplňují čtyři rozhodující sety, GS eventové kvóty, ATP scheduling a clock. [finance.md](finance.md), [sanctions_eligibility.md](sanctions_eligibility.md), [licenses_calendar.md](licenses_calendar.md), [laver_cup.md](laver_cup.md) a [davis_cup.md](davis_cup.md) doplňují finance, sankce, licence a týmové soutěže. Další blok audit.
+D A1 §1.02: singles BO3 TB sety; ATP Q jedno kolo denně mimo narušení. Challenger nově jeden kvalifikační den/2 zápasy, v první den main jako první utkání. Main 48, případně schválených 56; Q4/2 postupující, viz [challenger_reform.md](challenger_reform.md). Standardní kategorie 80/90/100/110/125, nikoli oznámené 70/80/95/110/125 z roku 2018. Přednost skutečné 2019 normě a tabulce. [finals.md](finals.md) a [next_gen.md](next_gen.md) pokrývají výběr, RR, odměny a experimenty. [entries_draws.md](entries_draws.md) a [se_regions.md](se_regions.md) doplňují ATP/Challenger entry, LL a SE. [grand_slams.md](grand_slams.md) a [scheduling.md](scheduling.md) doplňují čtyři rozhodující sety, GS eventové kvóty, ATP scheduling a clock. [finance.md](finance.md), [sanctions_eligibility.md](sanctions_eligibility.md), [licenses_calendar.md](licenses_calendar.md), [laver_cup.md](laver_cup.md) a [davis_cup.md](davis_cup.md) doplňují finance, sankce, licence a týmové soutěže. Závěrečný audit viz [audit.md](audit.md).
 
 ## Doplnění druhého bloku
 A7 kapitola IV a A5 8.3. textově potvrzují Finals RR změnu pro nedokončené zápasy. F2 a N4 obrazově ověřeny, N4 před finále. Next Gen původní A7 WC a third-place plán odlišný od realizace N6/N5, datovaný dodatek N. N1 potvrzuje ukončení no-let a wearable trial. Rozpory a finanční předávka v obou modulech.
@@ -27,3 +27,6 @@ A8 obrazově potvrzuje §7.21 odpočinek a nové Q plánování CH, §6.01 G pov
 
 ## Doplnění pátého bloku
 A8 Exhibit J s.299 obraz potvrzuje 10 CH sazeb a povinnou hospitality §1.21, A4 text shodný. §8.04 a věk/členství obrazově; A5 4.3. audit textově. Laver Cup oficiální ATP status od května 2019 a Davis Cup nová 18-team Finals struktura doloženy; úplné konečné týmové normy N. 56 CH finance prázdný R56 řádek, nevyplňovat bez zdroje.
+
+## Uzavření sezony
+Všech 20 oblastí má zdrojové jádro nebo analytickou předávku. P1 skutečný 56 main v Ludwigshafenu potvrzuje dubnový mezistupeň 7 ITF, běžné CH80 sazby a nominální rozdíl1800 EUR proti deklarovanému prize money. A5 §3.18 doplněn a účinnost 31.7. odlišena od operační konverze 5.8. PROZKOUMÁNO neznamená úplný právní diff, obrazové ověření všech tabulek ani HOTOVO podle bran jednotlivých edic. Otevřené mezery a rozpory v open.md mají přednost před průběžnými poznámkami. Bez squashového převodu a bez editace edic.

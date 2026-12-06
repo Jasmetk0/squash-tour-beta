@@ -39,3 +39,9 @@ Plán 2018 odstranit všechny ATP body pod Challengerem od2020 byl v průběhu 2
 ## Pátý blok
 - CH Exhibit J s.299: pět tříd USD/EUR, R48 payout, povinná hospitality na všech CH; u 56 main rozpis N. §3.18 od4.3. roční reporting gross revenue a nezávislá auditní procedura, úplný konec §3.18 N. §3.08 start Q a podmínky kompenzace potvrzeny, §8.04 nové číslo Player Code.
 - 24.5. Laver Cup oficiální součást ATP kalendáře, bez ranking bodů. Davis Cup 2019 24-team Qualifiers a 18-team Finals s 6 skupinami, následné KO; plná 2019 norma N. Córdoba první edice; právní transfer N.
+
+## Závěrečný audit
+- Ludwigshafen 1.–7.7. P1 obraz potvrzuje 56 main a sedm ITF míst (dubnový mezistupeň), 6 WC,2 Q,8 BYE; zveřejněný CH80 payout při 56 vytváří nominální rozdíl1800 EUR proti deklarovanému fondu, skutečný ledger N.
+- A5 §3.18 A–F doplněny z úplnější extrakce: 120 dní, první rok tři roky údajů, GAAP/IFRS, nezávislí auditoři, max250000 USD úprava prize money.
+- A5 4.4. continuous play/TV výjimky, 31.7. normativní účinnost ITF ATP award změny, od5.8. operační konverze I3. Nezaměnit tyto dvě časové reference.
+- Pro 2020 nejprve ověřit ATP Cup (první edice), ITF main body/ITF Q body, plán před COVID, přerušení a restart, ranking freeze a dočasné best-of/replacement mechanismy, závazky a finanční výjimky. Nepřenášet pravidla z pozdějšího 2021 bez účinnosti.

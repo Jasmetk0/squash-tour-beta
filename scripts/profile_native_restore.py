@@ -273,6 +273,17 @@ def case(args):
     import tests.api.test_calendar_tour_flow as tour_flow
     tour_flow._request = _request
 
+    if args.deterministic_ids:
+        # Same trick as measure_saved_v2_growth.py: only this process's id factory, so two source
+        # trees produce byte-comparable Restore revisions (identity, payload and content_hash).
+        import itertools
+
+        from types import SimpleNamespace
+
+        from beta_engine.api import deps
+
+        counter = itertools.count(1)
+        deps.uuid4 = lambda: SimpleNamespace(hex=f"{next(counter):032x}")
     root = Path(args.root)
     if root.exists():
         raise SystemExit(f"{root} exists; use a fresh case directory")
@@ -420,6 +431,13 @@ def case(args):
                           "bytes": database.stat().st_size,
                           "head": database_facts(database)[1]}
     result["history_http_sha256"] = holder.get("history_http")
+    con = sqlite3.connect(Path(database).resolve().as_uri() + "?mode=ro", uri=True)
+    try:
+        result["restore_revision"] = con.execute(
+            "SELECT revision_id, sequence, kind, content_hash, payload_json FROM branch_saved_revisions "
+            "WHERE kind LIKE '%restore%' ORDER BY sequence DESC LIMIT 1").fetchone()
+    finally:
+        con.close()
     result["process"] = {"ru_maxrss_mib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024,
                          "vmhwm_mib": proc_status()["VmHWM"] // 1024}
     flush("complete")
@@ -437,6 +455,7 @@ def main(argv=None):
     c.add_argument("--phases", default="inspect,restore,inspect2")
     c.add_argument("--step-action", default="transition")
     c.add_argument("--tracemalloc", action="store_true", help="With --trace: tracemalloc snapshots (3-5x slower)")
+    c.add_argument("--deterministic-ids", action="store_true", help="Counter-based entity ids (A/B byte comparison)")
     c.add_argument("--malloc-stats", action="store_true", help="pymalloc/glibc/smaps breakdown after each phase")
     c.add_argument("--trim-probe", action="store_true", help="Record RSS after gc.collect() and malloc_trim(0) per phase")
     c.add_argument("--trace", action="store_true", help="Record per-step RSS inside Restore (diagnostic wrappers)")

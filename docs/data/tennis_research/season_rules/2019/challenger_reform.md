@@ -18,3 +18,6 @@ A5 od8.4. §7.03 A.4 Q deadline -21d poledne Eastern, withdrawal bez penalty př
 Od týdne26.8. A5/A6 main/Q vacancies bez oddělené ITF list, původní ATP alternate s potvrzeným zachováním; email supervisor před sobotou14:00 local, kontakt a potvrzení, zachovat pouze jednu list. Po neděli15:00 local on-site, zachovaní před ostatními; po startu Q LL/alternate list, alternate pod poraženými Q, ATP singles pak doubles. A4 pozdní text §7.08. 
 ## Rozvrh
 D A1 §1.02, A5: 7 dní Po–Ne, Q první den jako první dva zápasy; schválená Ne–So zejména před GS ve stejném regionu, žádost o sobotní finále -4 měsíce před prvním pondělím či před zařazením do kalendáře, podle dřívějšího. BO3 singles. O: 48 main =47 zápasů +2 Q, 56 main=55+2 Q. Povinný hotel a nové finanční tabulky zkoumat v finance bloku, ne převzít 2018 částky. 
+
+## Dodatečné obrazové ověření původní verze
+A8 s.100–102 obraz přímo potvrzuje původní kvóty 48 (36–37 ATP +4 ITF) a 56 (41–42 ATP +6 ITF) a původní Q3 ITF DA +1 WC pro 80–110. A4 s.104 index potvrzuje pozdní 48 bez rezerv (40–41 ATP DA). Dubnové mezistupně A5 nadále textově, přesný barevný diff N. A8 s.119/121 potvrzuje dva seeds pro čtyřčlennou Q, jeden na sekci; s.123 výslovně zvláštní CH los obou poražených a pak eligible alternates, s.126/133 A4 zachovává postup. Play-up podle nové kategorie v entries_draws.md.

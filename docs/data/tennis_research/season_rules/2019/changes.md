@@ -25,3 +25,8 @@ Plán 2018 odstranit všechny ATP body pod Challengerem od2020 byl v průběhu 2
 - A5 8.3. výslovně účinné pro 2019 Nitto ATP Finals, nikoli potvrzená změna Next Gen. F2 skutečná trojitá remíza podle setů, bez nedokončených zápasů.
 - Next Gen 2019 A7 původní WC playoff a third-place match, ale N6 28.10. potvrzuje FIT playoff o alternate, Sinner přímá WC; N5 skutečně bez zápasu o 3. místo. R datum Race 30/28.10. a přesné změnové znění N. 
 - 31.10. N1 wearable trial a ukončení no-let, pokračující scoring, Hawk-Eye Live, headset a clock. Fond 1.4m, max429000; ATP Finals 9m a max2871000. R F5 retrospektiva odměn, přednost F2.
+
+## Třetí blok
+- A8 raná verze obrazově potvrzuje původní CH ITF rezervy 4/6, pozdější A4 s.104 bez rezerv. Dubnové 5/7 podle A5 textu, chybí obraz změny. Q4/2 seeds2, CH LL vždy los obou poražených, poté eligible alternates.
+- Exhibit M 2019 New York přidán před Rio, SE trial pokračuje. A8 §7.10 A.1.d výjimka při nedostupném 500 SE pro regionální 250; přesné datum zavedení N.
+- A5 1.7. still competing: A4 s.92 explicitní následná možnost WC/doubles pro withdrawal i automatické odstranění, oddělit od běžného late withdrawal. A8 §7.07 play-up podle nových CH kategorií, §7.01–02 věk/poplatky obrazově pro další blok.

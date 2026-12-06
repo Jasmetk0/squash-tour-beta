@@ -1,5 +1,5 @@
 # 2007 — otevřené položky
-**ROZPRACOVÁNO.** Dva celky: ranking/RR a standardní KO entry, přímý diff 2006.
+**PROZKOUMÁNO — první průchod všemi 20 oblastmi, nikoli úplná normativní rekonstrukce.** Dva celky: ranking/RR a standardní KO entry, přímý diff 2006.
 |ID|Oblasti|Další krok|
 |---|---|---|
 |07-01|1–5|Normalizovat celý KO a lower-tier points podle S1, ověřit geometrické footnotes, změnu CH/Satellite a přímý diff 2006 včetně prvních proher a nul.|
@@ -16,4 +16,12 @@
 - 07-03: standardní kvóty §6.09, věk, entry, SE/WC/LL, BYE, odpočinek a Monte Carlo 56 ověřeny; Q los nedostupný. Úplná procedura §6.05–07, Exhibit X a §6.23 A–F N.
 - 07-04: Monte Carlo skutečné BO3 proti 2006 BO5, další edice a Sunday starts N.
 - 07-05: nová textová klauzule rankingových nul potvrzena proti 2006; další procesní detaily a sankce N.
-Další logický blok: §3.01 Cup, §1 commitment, §2 finance a §7 disciplína, poté závěrečný audit.
+Třetí blok doplnil §3.01 Cup, §1 commitment, §2 finance a vybrané části §7.
+
+## Posun po třetím celku
+- 07-02: Cup §3.01, skutečný los a výplaty doloženy; přesný KO sazebník (R), alternate fee a úplná finanční norma N. Opravit jen při primárním důkazu.
+- 07-04: §1.02 B výslovný budoucí zákaz výjimek BO5 v 2008 běžném ATP singlu; konkrétní seznam Sunday starts, RR kumulace a rozhodnutí Buenos Aires N.
+- 07-05: commitment, pozdní withdrawal a část zdravotních procedur D; §7.05, úplné běžné pokuty, antidoping N.
+- 07-06: §2 minima, fee, měny, výplatní události D; úplné přílohy, TFC edic, USOS skutečný bonus vs norma a licence N.
+- 07-07: Wimbledon rovné odměny, LL retrospektiva D, úplné GS předpisy N.
+- 07-08: doložené oznámení 2009 a 2008 formátový přechod; ověřit účinnost v příslušných sezonách. Všech osm skupin zůstává částečně otevřených pro společný audit.

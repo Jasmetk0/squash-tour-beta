@@ -7,3 +7,9 @@
 
 - D [S1,S13 §6.09]: outdoor TMS 64 -> 56, Q sloty 8 -> 7, DA 51–52 -> 44–45; Indian Wells/Miami explicitně 96. S14 potvrzuje Monte Carlo 56 a BO3 finále. BO5 změny dalších edic N.
 - D [S1 §6.23 G vs S13 §6.22]: stejné minima odpočinku, změna číslování kvůli RR. Standard věku a základních entry lhůt potvrzen znovu pro 2007. 
+
+- D S1 §2.09: Gold on-site665->732k, IS355->391k, Indian Wells2919.6->3035k USD; ostatní minima beze změny v těchto klauzulích. Fee TMS56 nahrazuje TMS64. 
+- D S1 §1.08: referenční Race20.11.2006, podpis11.12.2006, stejné sazby a dva Gold jako 2006. §7.03 pozdní sankce shodné v ověřené tabulce; úplný diff N.
+- D S15: Cup účast100k proti90k, RR100k proti120k; přesný KO sazebník N/R. Cup F BO5 zachováno.
+- D S1 §1.02 B: 2007 individuální BO5 výjimka prezidenta, pro 2008 plán bez výjimek v běžném ATP singlu; zvláštní Cup/GS a skutečný předpis 2008 ověřit.
+- D S18: Wimbledon 2007 rovné odměny. D S23: 31.8.2007 oznámení struktury 2009, nikoli tehdy účinný systém.

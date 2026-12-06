@@ -62,3 +62,7 @@ Grand Slam Player Development Programme / former GS Development Fund: ITF [2026 
 - C8 ITF [2019 AGM agenda](https://www.itftennis.com/media/2448/2019-itf-agm-agenda-eng.pdf#page=99), junior section indexed text only.
 
 Open: complete 1990–2014 annual counts, missing 2016–18/2020–21 aggregates, gender-specific draws, final 2026 count, licensing/archive completeness, 2023 discrepancies, regional annual rules, programme eligibility and uptake. No PDF hashes. B foundational slices complete, not comprehensive historical evidence. Next scope C begins Davis Cup; junior team competitions distinct from senior representation.
+
+## Second-pass Tennis Europe research
+
+See [regional tour structure and 2015/2026 ranking snapshots](tennis-europe/README.md) and [flagship events](tennis-europe/flagship-events.md). The inaugural count is 40 in anniversary reports but 43 in the current tour overview; preserve both. The 2026 specific Masters rules differ from the current Race page describing the 2027 cycle.

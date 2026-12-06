@@ -1,6 +1,6 @@
 # 2018 — historická pravidla mužského tenisu
 
-**Stav: ROZPRACOVÁNO — čtvrtý blok (ranking, Finals, vstupy, GS a rozvrh).** D = doloženo, O = odvozeno, N = mezera, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Pouze historická evidence, žádný squashový převod.
+**Stav: ROZPRACOVÁNO — pátý blok (ranking, Finals, vstupy, GS, rozvrh, finance a sankce).** D = doloženo, O = odvozeno, N = mezera, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Pouze historická evidence, žádný squashový převod.
 
 ## Hierarchie, ranking a expirace
 D A1 §9.01–03 s.203–208 (květnové vydání): GS, Nitto ATP Finals, M1000, 500, 250, Challenger, Futures; Next Gen samostatný §4.03, ne bodová kategorie. Davis Cup bez nových bodů. ATP ranking pro commitment i ostatní: 4 GS, 8 povinných M1000, 6 nejlepších dalších způsobilých výsledků a zvlášť Finals. O: běžných 18 + Finals. Za každý povinný event, do jehož main hráč nevstoupil, nebyl ani se nestal DA, se uvolní další volitelný slot; u GS se zvažuje i hypotetická DA při přihlášení všech. Přijetí DA/Q/SE/LL či akceptace WC do povinného main způsobí započítání výsledku i bez účasti. Pokud je počet povinných akcí v období jiný, upraví se počet volitelných výsledků.
@@ -12,7 +12,7 @@ A1 §1.07–09 s.10–13: top30 k 6.11.2017 tvoří commitment 2018. Přijaté p
 Good standing: úhrada závazků, plnění Finals/Stars povinností a schválení ATP; ztráta → nepřístupný bonus, main entry v dalším ATP roce a kredit penzijního programu. Absence na povinné Finals konferenci 5 % celoročního ATP prize money. Dvouletý lékařský formulář D1/D2 pokračuje, 2018 obnovení před prvním eventem, §1.07 A.7 současně uvádí 30denní lhůtu od prvního zápasu členů s prvním eventem po 1.1.2018; vztah ustanovení pro konkrétní situaci N. Při nesplnění po lhůtě nezpůsobilost do přijetí formuláře, při nezpůsobilém nálezu waiver.
 
 ## Novinky 2018 a další práce
-Bonus 10 mil. USD nominální maximum, viz bonus_pool.md. §7.10 A.1.b s.98–99 pokračuje v SE 250→500 pouze pro stejný region podle Exhibit M; [entries_draws.md](entries_draws.md) a [se_regions.md](se_regions.md) dokládají vstupy, všech 13 explicitních dvojic cílových ATP500 a tři Challenger regiony. §3.08 s.35–37 zachovává on-site kompenzaci, nově explicitní omezení po 60 dnech absence z libovolného důvodu, viz changes.md. [finals.md](finals.md) a [next_gen.md](next_gen.md) dokládají výběr, RR, finance, pokutu Next Gen a experimenty; [grand_slams.md](grand_slams.md) a [scheduling.md](scheduling.md) dokládají GS a ATP rozvrh, disciplína a finance postupně. C2 oznámení z 23.7.2018 o reformě Challengerů je plán na 2019, nikoli účinné pravidlo 2018.
+Bonus 10 mil. USD nominální maximum, viz bonus_pool.md. §7.10 A.1.b s.98–99 pokračuje v SE 250→500 pouze pro stejný region podle Exhibit M; [entries_draws.md](entries_draws.md) a [se_regions.md](se_regions.md) dokládají vstupy, všech 13 explicitních dvojic cílových ATP500 a tři Challenger regiony. §3.08 s.35–37 zachovává on-site kompenzaci, nově explicitní omezení po 60 dnech absence z libovolného důvodu, viz changes.md. [finals.md](finals.md) a [next_gen.md](next_gen.md) dokládají výběr, RR, finance, pokutu Next Gen a experimenty; [grand_slams.md](grand_slams.md) a [scheduling.md](scheduling.md) dokládají GS a ATP rozvrh, [finance.md](finance.md), [sanctions_eligibility.md](sanctions_eligibility.md), [licenses_calendar.md](licenses_calendar.md) a [laver_cup.md](laver_cup.md) doplňují finance, sankce a kalendář. C2 oznámení z 23.7.2018 o reformě Challengerů je plán na 2019, nikoli účinné pravidlo 2018.
 
 ## Doplnění druhého bloku
 Zářijová kapitola IV A5 dostupná textově, F1 s.2–3 a N3 obrazově ověřeny. Next Gen cutoff R 30/29.10., finanční mezisoučet vítěze R, plánovaný fond a vykázané celky odděleně. Skutečná trojitá RR remíza ověřena v N3. Další blok entry/los.
@@ -22,3 +22,6 @@ A2 §7.03–20 textově potvrzuje kvóty, alternate postup, WC, LL, BYE a seed s
 
 ## Doplnění čtvrtého bloku
 Získán kompletní dobový GSB 2018 G1, obálka, 50% payout, main/Q kvóty, seed/LL a odpočinek obrazově ověřeny. Rozlišen ATP vs GS payout, entry a věkový cutoff, časomíra a odpočinek. T1 11.7.2018 dokládá konkrétní letní zavedení viditelného clocku. ATP §7.21 částečně textově ověřen; úplný obraz a pozdější revize N.
+
+## Doplnění pátého bloku
+A7 zářijová kapitola III potvrzuje finanční závazky a přesnou hranici startu Q pro on-site payout. P1–P10 potvrzují deset Challenger odměnových hladin eventovými losy, čtyři obrazově, šest textově. R2 tabulky fines 2018, L1–L3 formát a realizace Laver Cup. Primární VIII/Exhibit J a věkové kvóty ATP nadále N. Připraven závěrečný audit.

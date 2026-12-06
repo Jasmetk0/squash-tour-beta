@@ -8,7 +8,7 @@ D A1 §9.03 G s.198–200, obraz s.199 ověřen; jednotlivé kategorie podle sku
 | 500 32 | 500 | 300 | 180 | 90 | 45 | 0 | — | — | 20 | 10 | — | 0 |
 | 500 48/56 | 500 | 300 | 180 | 90 | 45 | 20 | 0 | — | 10 | 4 | — | 0 |
 | 250 28/32 | 250 | 150 | 90 | 45 | 20 | 0 | — | — | 12 | 6 | — | 0 |
-| 250 48/56 | 250 | 150 | 90 | 45 | 20 | 10 | 0 | — | 5 | 3 | — | 0 |
+| 250 48/56 | 250 | 150 | 90 | 45 | 20 | 10 | 0 | — | 5 (R) | 3 | — | 0 |
 
 Hranice Q: větší než 56 M1000, větší než 32 ATP 500/250; ne podle Q kapacity. ATP 250 v roce 2016 už jen dvě nominální Q kola (A3). BYE/first round a WC pravidla viz rules.md.
 
@@ -38,3 +38,5 @@ Pozor: 125 bodů Challenger Tour Finals je stále normativní řádek §9.03 G, 
 
 ## Audit §9.03 G.2–5
 A5 s.198–200 znovu potvrzuje 16/8 za poslední/předposlední prohru GS Q, 16/8 (podle main kapacity) M1000 Q poslední prohru, 10/4 pro 500 a 6/3 pro 250. První Q prohry bez bodů, pro GS to plyne z absence další oceněné fáze. U 500/250 první main prohra má vždy nulu za main, i když jde o R64, a kvalifikant si zachovává případné Q body. U nižších okruhů v §9.03 G.4 nejsou body za prohry v Q alokovány. Kontrola tabulky A1 a A5; obraz A1 s.199 z prvního bloku, opakovaný přístup k dalším stranám nedostupný. 
+
+**R — úspěšná kvalifikace ATP 250 při main >32:** A1 s.200, poznámka (3), a S1 uvádějí 5 bodů; dobový oficiální Media Guide C8 potvrzuje 5. Indexovaný říjnový A5 s.200 však uvádí 10 (stejné číslo jako poznámka (2) pro 500). Proto tabulka drží 5 jako lépe podpořenou hodnotu, nikoli definitivní řešení rozporu. Screenshot všech tří originálů při této kontrole nedostupný. N: zda jde o sazební chybu, chybu extrakce nebo skutečnou změnu; ověřit na obrazu a dobových individuálních rankingových záznamech. Hodnota 3 pro prohru ve finále Q v A5 §9.03 G.4 se nemění.

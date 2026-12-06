@@ -4,7 +4,7 @@
 |---|---|---|
 | 1 hierarchie | částečně D | C6/C7 kalendář a 3 relocations; přesný počtový rozpis kategorií 2016 N |
 | 2 ranking | částečně D | ranking.md dokládá nuly, PR a freeze; zbývá absolutní remíza, zaokrouhlení PR, trvání nul a úplná historická Davis Cup instrukce |
-| 3 body | D jádro | footnotes §9.03 G znovu textově ověřeny; obraz zbývajících stran A1, detail nestandardních Q případů; Rio bez bodů doloženo |
+| 3 body | D jádro | R: 5 vs 10 bodů za úspěšnou Q ATP 250 při main >32 (A1/C8 vs A5); obraz s.200 a individuální rankingové záznamy, detail nestandardních Q případů; Rio bez bodů doloženo |
 | 4 závazky/bonusy | částečně D | bonus_pool.md doložena; nižší práh při všech 3 úlevách a skutečné platby N |
 | 5 expirace | částečně D | konkrétní zánik starých Davis Cup složek a skutečná data rankingů |
 | 6 Race/Finals | D jádro | finals.md: výběr/RR/alternates; zbývá průběžný Race, alternate fee, formální zrušení Challenger Finals |

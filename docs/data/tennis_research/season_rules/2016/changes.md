@@ -47,3 +47,5 @@ A5/A10 Exhibit J: Challenger 10 singles rozpisů shodných s 2015. C6 oficiáln�
 
 ## Závěrečná kontrola
 D A5 §7.03 A.6 a §7.07, S1 §7.12 B: doplněny emergency substitution, Challenger play-up a úplná výjimka WC 35+. Nově doložené pravidlo není automaticky novým pravidlem roku 2016; play-up tabulka odpovídá 2015. A5 §1.11 potvrzuje D1/D2 hranice a lékařské povinnosti. Úplná meziroční diff všech ustanovení zůstává N. K roku 2017 ověřit zejména omezení opakovaného Masters withdrawal, nové Futures minimum, předfinancování Challengerů a zda Challenger Finals byly definitivně vyřazeny z normativní tabulky.
+
+R: při porovnání §9.03 G.5 je říjnový text A5 pro úspěšnou Q ATP 250 main >32 odlišný od A1 a C8 (10 vs 5). Dříve tvrzená shoda bodových tabulek má tuto výjimku; skutečná změna účinnosti neprokázána. Viz points.md.

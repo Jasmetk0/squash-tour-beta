@@ -31,3 +31,5 @@ O: počet ATP 250 Q zápasů 16−4=12, oproti 2015 32−4=28. ATP Finals max 3�
 Rozlišit účinnost a publikaci, historický bodový ledger a nové awardy, typ eventu a jeho skutečnou existenci, časy entry/alternate/DA/los, schválené emergency substitution a kompenzace bez bodů, prioritu WC/SE/LL, národní kvóty a olympijskou způsobilost odděleně od ATP rankingu, jednotlivé druhy sankcí a odvolání, měnovou základnu před FX úpravou. Pro event bez historického důkazu nevyplňovat moderní default. Výjimky z pravidla držet s datem a autoritou. Žádné rozhodnutí o squash implementaci.
 
 Další profil 2017 ve stejném Draft PR: přednost ranking/commitment, aktualizovaná Futures tabulka, změny Challenger Finals a Next Gen Finals; samostatná dobová verifikace, ne kopie 2016.
+
+Dodatečná kontrola bodových footnotes: R v ATP 250 Q při main >32 (5 v A1 a C8, 10 v A5), bez obrazového potvrzení. Hodnota 5 v tabulce je označena R; neuzavřený rozpor není chyba matematických kontrol ani ověřená změna předpisu.

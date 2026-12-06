@@ -1,6 +1,6 @@
 # Futures — ranking and money snapshots (2009, 2015–2017)
 
-**Status: ROZPRACOVÁNO; A.2, 2026-12-06.** See [sporting rules](sporting-rules-2015-2017.md) and [foundations](README.md). Historical tennis only.
+**Status: ROZPRACOVÁNO; A.2, 2026-12-06.** See [sporting rules](sporting-rules-2015-2017.md) and [foundations](README.md). Historical tennis only. Second-pass evidence: [dated ATP award evolution 2007–2018](ranking-evolution-2007-2018.md), including 2012 ITF rules, visually verified ATP 2016/2017 tables and ATP's explicit 2018 table. The original 2009–2011 normative documents are still open.
 
 ## Ranking evidence
 

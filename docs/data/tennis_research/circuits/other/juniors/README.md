@@ -70,3 +70,7 @@ J16 reports 397 tournaments in 2015 and 1,000+ for 2025 (March 2025 document, fu
 - J17 ITF [2024 year review](https://www.itftennis.com/en/news-and-media/articles/another-record-year-2024-itf-world-tennis-tour-juniors-by-the-numbers/).
 
 No source hashes claimed. Open: 1990–2003 primary rulebooks and calendar census, annual grade changes 2004–17, exact rebranding date, full 2020/2021 amendments, individual Finals editions and qualification rules, 2026 later revisions. Next B.2 ranking, age, draws and eligibility; B.3 professional pathway, calendar and development programmes. Do not equate this initial historical index with complete nominal coverage.
+
+## International junior team competitions
+
+Separate historical modules: [shared U14/U16 rules](team-competitions/README.md), [Davis Cup Juniors U16](team-competitions/davis-cup-juniors.md), [World Junior Tennis U14](team-competitions/world-junior-tennis.md) and [Sunshine Cup U18](team-competitions/sunshine-cup.md). The 2026 shared rules and historical checkpoints are not a uniform historical template. Keep team results and ranking awards distinct.

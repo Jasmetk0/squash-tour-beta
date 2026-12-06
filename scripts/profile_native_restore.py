@@ -304,6 +304,8 @@ def case(args):
             except OSError:
                 pass
             record["rss_after_malloc_trim_mib"] = proc_status()["VmRSS"] // 1024
+        if args.trace and args.tracemalloc:
+            tm_snapshot(f"after phase {name}", events)
         result["phases"].append(record)
         flush("running")
         if error:

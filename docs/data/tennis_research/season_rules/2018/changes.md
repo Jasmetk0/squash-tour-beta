@@ -17,3 +17,8 @@ D A1 §3.08 A.3 s.35–37: pokračování 2017 trial již bez výslovné trial p
 ## Ohlášená reforma Challengerů — nikoli účinná v roce 2018
 C2 oficiální ATP oznámení **23.7.2018** plánuje od 2019 main 32→48, Q čtyři hráči/dva postupující, turnajový týden pondělí–neděle včetně Q, hotel pro všechny main účastníky, prize money všem main účastníkům, nejvyšší fond 162480 USD, nové brandingové kategorie 70/80/95/110/125. Ohlášený plán od 2020 odstranit ATP body pod Challengerem je rovněž pouze tehdejší plán; skutečnou realizaci a pozdější změny ověřit v příslušné sezoně. Neaplikovat na 2018. C4 retrospektiva 159 Challengerů ve 40 zemích/teritoriích v 2018, bez vlastního přepočtu.
 R: Q 250 větší draw 5/10 přetrvává (W1 pro 2018, A1 vs C1). Bonus splatnost v A1/A2 nesoulad 2018. Úplná meziroční diff a revize po květnu N.
+
+## Druhý blok
+- A5 §4.03 podrobně stanoví Next Gen 21-and-under, Race + FIT WC, povinnou účast a fine 25000, alternates, RR a playoff. Není prokázáno, že tyto sankce platily již 2017.
+- N1 15.5.2018: 4 min od walk-on druhého hráče místo 5, stojany na ručníky, pokračující scoring/no-let/headset/shot clock/MTO trial. Nominální fond 1335000, N3 všech 16 zápasů odehráno.
+- R A5 pondělí 30.10. vs N1 29.10.; R N3 chybný mezisoučet vítěze 461000, celkem 407000 potvrzeno N2/N4; R N1 starý fond v boilerplate. Viz next_gen.md. Hlavní ATP Finals fond 8500000, max 2712000, body beze změny.

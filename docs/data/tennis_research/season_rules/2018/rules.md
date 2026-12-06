@@ -1,6 +1,6 @@
 # 2018 — historická pravidla mužského tenisu
 
-**Stav: ROZPRACOVÁNO — první blok (ranking, commitment, PR, bodování a časové změny).** D = doloženo, O = odvozeno, N = mezera, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Pouze historická evidence, žádný squashový převod.
+**Stav: ROZPRACOVÁNO — druhý blok (ranking, commitment, ATP Finals a Next Gen).** D = doloženo, O = odvozeno, N = mezera, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Pouze historická evidence, žádný squashový převod.
 
 ## Hierarchie, ranking a expirace
 D A1 §9.01–03 s.203–208 (květnové vydání): GS, Nitto ATP Finals, M1000, 500, 250, Challenger, Futures; Next Gen samostatný §4.03, ne bodová kategorie. Davis Cup bez nových bodů. ATP ranking pro commitment i ostatní: 4 GS, 8 povinných M1000, 6 nejlepších dalších způsobilých výsledků a zvlášť Finals. O: běžných 18 + Finals. Za každý povinný event, do jehož main hráč nevstoupil, nebyl ani se nestal DA, se uvolní další volitelný slot; u GS se zvažuje i hypotetická DA při přihlášení všech. Přijetí DA/Q/SE/LL či akceptace WC do povinného main způsobí započítání výsledku i bez účasti. Pokud je počet povinných akcí v období jiný, upraví se počet volitelných výsledků.
@@ -12,4 +12,7 @@ A1 §1.07–09 s.10–13: top30 k 6.11.2017 tvoří commitment 2018. Přijaté p
 Good standing: úhrada závazků, plnění Finals/Stars povinností a schválení ATP; ztráta → nepřístupný bonus, main entry v dalším ATP roce a kredit penzijního programu. Absence na povinné Finals konferenci 5 % celoročního ATP prize money. Dvouletý lékařský formulář D1/D2 pokračuje, 2018 obnovení před prvním eventem, §1.07 A.7 současně uvádí 30denní lhůtu od prvního zápasu členů s prvním eventem po 1.1.2018; vztah ustanovení pro konkrétní situaci N. Při nesplnění po lhůtě nezpůsobilost do přijetí formuláře, při nezpůsobilém nálezu waiver.
 
 ## Novinky 2018 a další práce
-Bonus 10 mil. USD nominální maximum, viz bonus_pool.md. §7.10 A.1.b s.98–99 pokračuje v SE 250→500 pouze pro stejný region podle Exhibit M; podrobná tabulka regionů a vstupy další blok. §3.08 s.35–37 zachovává on-site kompenzaci, nově explicitní omezení po 60 dnech absence z libovolného důvodu, viz changes.md. Grand Slam/Next Gen, plánování, disciplína a finance postupně. C2 oznámení z 23.7.2018 o reformě Challengerů je plán na 2019, nikoli účinné pravidlo 2018.
+Bonus 10 mil. USD nominální maximum, viz bonus_pool.md. §7.10 A.1.b s.98–99 pokračuje v SE 250→500 pouze pro stejný region podle Exhibit M; podrobná tabulka regionů a vstupy další blok. §3.08 s.35–37 zachovává on-site kompenzaci, nově explicitní omezení po 60 dnech absence z libovolného důvodu, viz changes.md. [finals.md](finals.md) a [next_gen.md](next_gen.md) dokládají výběr, RR, finance, pokutu Next Gen a experimenty; GS, plánování, disciplína a finance postupně. C2 oznámení z 23.7.2018 o reformě Challengerů je plán na 2019, nikoli účinné pravidlo 2018.
+
+## Doplnění druhého bloku
+Zářijová kapitola IV A5 dostupná textově, F1 s.2–3 a N3 obrazově ověřeny. Next Gen cutoff R 30/29.10., finanční mezisoučet vítěze R, plánovaný fond a vykázané celky odděleně. Skutečná trojitá RR remíza ověřena v N3. Další blok entry/los.

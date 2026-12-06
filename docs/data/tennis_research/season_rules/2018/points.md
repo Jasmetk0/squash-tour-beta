@@ -26,4 +26,4 @@ BYE a následná první prohra = body prvního kola; GS/M1000 WC bez výhry nula
 | Futures 15000 + H | 27 | 15 | 8 | 3 | 1 | 0 | — |
 | Futures 15000 | 18 | 10 | 6 | 2 | 1 | 0 | — |
 D A1 s.208, H hospitality: Challenger 75000+H →90, 100000+H→100, 125000+H→110. 50000+H zvláštní 80/6 R16. C1 potvrzuje rozšířené Challenger řádky, ale stále má 10000 namísto 15000 Futures, A1 §9.02 a §9.03 mají přednost. Bodové tabulky se proti 2017 v kontrolovaném jádru nezměnily. Budoucí reformy 2019 viz changes.md.
-ATP Finals RR 200, SF 400, F 500, max 1500. Next Gen, Laver Cup a DC nemají bodovou kategorii v A1. Přesný Next Gen 2018 rulebook §4.03 další blok.
+ATP Finals RR 200, SF 400, F 500, max 1500. Next Gen, Laver Cup a DC nemají bodovou kategorii v A1. A5 §4.03 G výslovně jen prize money, N5 potvrzuje žádné body; [finals.md](finals.md), [next_gen.md](next_gen.md).

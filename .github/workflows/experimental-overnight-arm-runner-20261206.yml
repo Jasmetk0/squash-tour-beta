@@ -170,7 +170,7 @@ jobs:
               "and state.schema_version == 'calendar_sporting_checkpoint.v13'"
           )
           check, = (node for node in capture.body
-                    if isinstance(node, ast.If) and ast.unparse(node.test) == expected_test)
+                    if isinstance(node, ast.If) and ast.dump(node.test) == ast.dump(ast.parse(expected_test, mode="eval").body))
           assert [ast.unparse(node) for node in check.body] == ["fingerprint = _previous_read.fingerprint"]
           assert [ast.unparse(node) for node in check.orelse] == ["fingerprint = canonical_hash(body)"]
           lines = source.splitlines(keepends=True)

@@ -3,3 +3,6 @@
 - O [S8,S9]: maximální Race bodový zisk Masters Cup 150 a přírůstky 20/40/50 odpovídají 2002 tabulce a 2003 výsledkovému listu. To není důkaz neměnnosti celé bodové tabulky.
 - D [S6,S7,S9]: Houston a cutoff 3.11.2003; kalendářní rozhodnutí pro ročník, nikoli změna algoritmu. Přesné rozdíly v účasti, prize money a organizaci proti 2002 ještě N.
 - N: přesné změny pravidel, datum účinnosti, mid-season amendments; nutné porovnat autentické předpisy 2002/03. Žádná mezera se nezapisuje jako „beze změny“.
+
+- D [S19–20]: Wimbledonův 32členný systém s korekcí grass form byl v roce 2003 třetím rokem v užívání, tedy nikoli změna zavedená 2003. D [S18]: konkrétní náhrady seedů 33/34/35 jsou realizace ročníku, nikoli důkaz změny pravidel oproti 2002.
+- D [S21–22]: existence entry protection 2003 a oznámený návrat v roce 2004; změna limitu či podmínek mezi sezonami N.

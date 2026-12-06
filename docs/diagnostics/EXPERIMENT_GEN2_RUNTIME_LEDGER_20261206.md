@@ -222,7 +222,7 @@ potomkovi na pojmenovaném místě). Výsledek: `$S/g2/tamper-p32c1-r23.json`.
 
 ![Čas a RAM vůči délce historie](experiment_gen2_scaling_20261206.png)
 
-Data: `experiment_gen2_scaling_20261206.json`; graf a souhrn vytváří
+Data: `experiment_gen2_scaling_20261206.json`; surové výstupy (časy, RAM, čítače, všechny kontroly ekvivalence a tamper matice z finálního commitu, bez velkých pohledů) jsou v `experiment_gen2_raw_results_20261206.json`; graf a souhrn vytváří
 `scripts/experiment_gen2_report.py`. Fixture s N = 50/100/150 vznikly z
 p32c1-r23 skutečnými cykly produkčního Restore a `next-slot` (`grow`).
 HEAD mají proto stejně velký (~8 M znaků), historie roste počtem revizí. W16

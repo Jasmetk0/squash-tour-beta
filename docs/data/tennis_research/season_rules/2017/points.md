@@ -32,4 +32,4 @@ D A1 s.200, C1 potvrzuje i rozšířené Challenger hospitality řádky; měnov�
 Challenger H = body další finanční hladiny: 75000+H → 90, 100000+H → 100, 125000+H → 110. 50000+H zvláštní 80/6 R16, ne nahradit hodnotou 7. Minimum bez H není standardně způsobilá samostatná bodová třída. C1 má ve Futures řádcích staré označení 10000 a neoznačené 25000+H; A1 §9.02 a obraz s.200 jednoznačně stanovují 15000 a H; pro tento údaj A1 přednost. Nezaměňovat finanční zvýšení za plošný růst bodů.
 
 ## Finals a zvláštní soutěže
-ATP Finals: RR výhra 200, SF 400, F 500, maximum 1500 (A1 s.200). Challenger Finals 125bodový řádek z 2016 již chybí. Davis Cup bez nových bodů. Next Gen Finals bez bodů (R1 §2.2.1 s.74, retrospektivní přehled 2017). Výběr, formát a finanční tabulky později.
+ATP Finals: RR výhra 200, SF 400, F 500, maximum 1500 (A1 s.200). Challenger Finals 125bodový řádek z 2016 již chybí. Davis Cup bez nových bodů. Next Gen Finals bez bodů (R1 §2.2.1 s.74, retrospektivní přehled 2017). Výběr, formát a finanční tabulky viz finals.md a next_gen.md. N2 původní oznámení 19.11.2016 výslovně potvrzuje nulový award Next Gen, R1 s.74 nyní také obrazově ověřeno.

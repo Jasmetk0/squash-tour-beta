@@ -31,3 +31,5 @@ A3 obraz a A2 text shodné. První main prohra po BYE zůstává nulová. Q u 80
 | M15 | 0/0/0/0/0 | 10/6/4/2/1 |
 D A3, I1 předběžná verze 10.12.2018, I2 23.5.2019 a I3 FAQ, A2 srpnová norma. R32 a ATP Q bez bodů. Srpnová retroaktivní konverze dle itf_transition.md; hospitality již nerozlišuje ATP body. ITF rankingové body odlišná stupnice a stále souběžné do konce 2019. 
 ATP Finals 200 RR výhra, 400 SF, 500 F, max1500. Next Gen a Laver Cup bez ATP bodů. ATP Cup budoucí edice, ne 2019 award. 
+
+F2 originální Finals list potvrzuje 1300 vítěz, 800 finalista, celkem 3700 ATP bodů (12 RR výher +2 SF výhry +F výhra). Next Gen §4.03 G pouze peníze, bez ATP award; viz finals.md a next_gen.md.

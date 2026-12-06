@@ -13,10 +13,15 @@
 ## Doložené dodatky (první výběr)
 - 9.1. Moscow payout Exhibit J upraven, přesný rozpis finance blok (A5).
 - 15.1. §6.19 fyzioterapeutický stůl povinný pro CH100/110/125.
-- 4.3. §3.18 nový Tournament Audit Rule, finance blok; 8.3. Finals RR games tie-break doplněn, detail příští blok.
+- 4.3. §3.18 nový Tournament Audit Rule, finance blok; 8.3. Finals RR games tie-break doplněn: při tomto kritériu vyřadit hráče s méně než 3 dokončenými zápasy, mezi zbylými H2H; viz finals.md.
 - 8.4. §7.03/08/13 Challenger entry/Q priority a ITF kvóty, viz challenger_reform.md.
 - 23.5. I2 dohoda o srpnové reformě; 30.5. GDPR Consent Exhibit O.
 - 1.7. §7.03 A.2 ATP Q still competing clarification, §6.03 D logo míče; další blok entry.
 - 15.7. PR ATP Cup výjimka zveřejněná s budoucí soutěží, viz ranking.md.
 - 5.8.,12.8.,26.8. oddělená konverze bodů, seed a entry. A5/A6 pro eventy od týdne26.8. odstranění rezervovaných ITF slotů v Challengeru. 
 Plán 2018 odstranit všechny ATP body pod Challengerem od2020 byl v průběhu 2019 nahrazen reformou; nepřenášet původní plán jako účinnou normu. Další datované změny A5/A6 po blocích. 
+
+## Druhý blok
+- A5 8.3. výslovně účinné pro 2019 Nitto ATP Finals, nikoli potvrzená změna Next Gen. F2 skutečná trojitá remíza podle setů, bez nedokončených zápasů.
+- Next Gen 2019 A7 původní WC playoff a third-place match, ale N6 28.10. potvrzuje FIT playoff o alternate, Sinner přímá WC; N5 skutečně bez zápasu o 3. místo. R datum Race 30/28.10. a přesné změnové znění N. 
+- 31.10. N1 wearable trial a ukončení no-let, pokračující scoring, Hawk-Eye Live, headset a clock. Fond 1.4m, max429000; ATP Finals 9m a max2871000. R F5 retrospektiva odměn, přednost F2.

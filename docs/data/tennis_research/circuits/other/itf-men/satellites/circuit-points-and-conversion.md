@@ -40,7 +40,7 @@ O93/O96 date introduction of standing bonus 1 Apr 1994 (10 ATP winner, 5 runner-
 
 | Dated report | Observed/reported | Comparison and limits |
 |---|---|---|
-|1 Jul 2004, New Delhi|60 CP -> 34 base ATP +8 circuit winner bonus; after potential final win projected 43|Matches O00 middle category at 60 and 68 CP (34+8=42; 35+8=43). Final projection not an observed win. Source internally calls Thursday both semi and final day; actual final date open.|
+|1 Jul 2004, New Delhi|60 CP -> 34 base ATP +8 circuit winner bonus; after potential final win projected 43|Matches O00 middle category at 60 CP (34+8=42). However, the reconstructed SF-to-W increase is 15 CP (16→31), implying 75 CP and 37+8=45 ATP, not the reported projected 43. Preserve this discrepancy; the projection is not an observed win and cannot validate the final-round increment. Source internally calls Thursday both semi and final day; actual final date open.|
 |25 Feb 2005, Sheffield $50k|55 CP ->39 ATP, circuit winner|Matches O00 middle column 31+8=39. Same report separately says 124 ATP points in event, unexplained conflict; not substitute for 39.|
 |14 Oct 2005, Delhi|winner 68 CP, runner-up 67 CP; winner 35 base ATP +8 bonus, USD800 final-title cheque|Matches O00 middle tier (43 total); purse category implied by bonus, original event record needed. Runner-up award not stated; no inference of actual award.|
 |28 Aug 2006, New Delhi|24 Masters entrants, eight seeds with byes, eight opening matches among other 16, one player qualified via playoff; top seed 42 CP|Actual bracket structure corroborates 24-player Masters. No general playoff allocation or tiebreak rule inferred.|

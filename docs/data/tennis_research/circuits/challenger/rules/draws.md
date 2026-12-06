@@ -21,6 +21,10 @@ Sekundární roční přehledy DE a EN shodně uvádějí u Brasília Challenger
 
 Dobový [ATP kalendář u RCTB1899](https://www.rctb1899.es/sites/default/files/paragraf/arxius/2023-atp-challenger-calendar-as-of-24-aug-2023_0.pdf), vnitřní verze 1.8.2023, s.2–3 obrazově ověřeny: Phoenix (týden 13.3.) nominálně 32S/24Q/16D, zatímco Aix-en-Provence a Cagliari (týden 1.5.) a Bordeaux a Turin (týden 15.5.) 28S/16Q/16D. Výjimka MD28 tedy existovala již v prvním roce CH175. N pro individuální entry kvóty, skutečné obsazení a průběh. Odkaz na [sezonní pilot](../seasons/2023.json), CAL2023. Neztotožňovat týden kalendáře se skutečným dnem startu, Phoenix/Aix/Cagliari mají uvedený úterní start.
 
+### Doplnění pilotu 2022 — australské výjimky
+
+Bendigo a Traralgon 3.–9.1.2022: originální losy na webu Tennis Australia potvrzují CH80, USD58 320, MD48 (64 pozic, 16 seedů) a zveřejněnou Q o osmi pozicích/čtyřech postupech. U Bendigo jeden Q bye, Traralgon osm startujících. Q8 u Traralgon obrazově ověřena, ostatní tři losy textově (screenshot nedostupný). [Sezonní inventura a zdroje](../seasons/2022.json), BEND2022/BENDQ2022/TRAR2022/TRARQ2022. Nominální schválené Q pole není potvrzeno; nelze z osmi skutečných pozic dovodit pravidlo pro celý leden nebo sezonu. Výjimky jsou důležité při přechodu z pandemických režimů na standard MD32/Q24.
+
 ## Kvalifikační struktury
 
 | Q pole | Počet postupů | Sekcí | Pozic na sekci | Kol plné sekce | Nasazených |

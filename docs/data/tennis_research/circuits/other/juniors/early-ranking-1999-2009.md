@@ -1,0 +1,39 @@
+# Junior tennis — early ranking and development checkpoints, 1999–2009
+
+**Status: ROZPRACOVÁNO; second evidence pass, 2026-12-06.** Historical real tennis only. Supplement to [history](README.md), [ranking and age](ranking-and-age-eligibility.md), [grading reform](grading-reform-2018.md) and [professional pathway](professional-pathway.md). No runtime or package authority.
+
+## Contemporary ITF guide with 1999 point table
+
+P99: [ITF Guide for Parents](https://www.jsalastennisprofessional.com/uploads/6/0/6/2/6062076/itf_guide_for_parents.pdf), printed pp.9–11 (PDF indices8–10; indices8–9 visually checked). Third-party host, ITF-authored guide; exact publication date and original hash not established. Table explicitly labelled 1999 and text refers to 1998 participation and prospective 1999 changes. Educational guide, not complete annual normative regulations.
+
+P99 p.9 describes separate junior singles/doubles rankings, best six results, national association entry, over 150 tournaments in nearly 100 countries and over 4,500 competitors processed annually. These are broad contemporary estimates, not an observed exact 1999 annual census. Eight major championships including four junior Slams attract higher points. Winning three Group A events can earn bonus points, exact amount and calendar/rolling window not stated here. Under-14 and under-16 regional circuits existed, with no global ITF ranking at those ages in this snapshot. No modern IPIN or combined ranking projected backward.
+
+### 1999 singles awards
+P99 p.9 table image has winner and semifinal rows shifted one column right; both contain nine values, last beyond B3 heading. The remaining rows align normally. The two shifted rows below are explicitly **reconstructed by sequence**, not silently treated as a clean source table. No numerical changes made. W/F/SF/QF/R16/R32:
+| Category | Award vector |
+|---|---|
+| A |250/180/120/80/50/30|
+| 1 |150/100/80/60/30/20|
+| 2 |100/75/50/30/20/–|
+| 3 |60/45/30/20/15/–|
+| 4 |40/30/20/15/10/–|
+| 5 |30/20/15/10/5/–|
+| B1 |180/120/80/60/30/20|
+| B2 |120/80/60/40/25/10|
+| B3 |80/50/30/15/5/–|
+
+Dash is printed no award; not a new numeric rule. Comparison with later [archived ITF ranking table](https://archive.li/THh0s) and [2018 comparative table](grading-reform-2018.md) corroborates the reconstructed row order, not uniform use in all intermediate years. 1999 Grade2/3 R32 dashes differ from 2017 pre-reform 10/7.5. Exact amendment dates open. No doubles table in P99. Do not copy singles award values into doubles or retroactively apply 25% weighting. Guide's description of regional/team awards using B1–3 does not resolve later distinct Grade C classification; original 1999 team award schedule not recovered.
+
+## 2004 combined ranking
+B05: [ITF bulletin, January 2005 text mirror](https://studylib.es/doc/5145555/international-tennis-federation), section on first year of combined ranking. Board approval end of 2003; first published 5 Jan 2004. Separate selection of six best singles awards and quarter-weighted six best doubles awards. ITF describes majority of top20 boys/girls playing equal number of singles and doubles events in 2004, positive organizer feedback, and one shared ranking list replacing two. These are reported observations, not proof of causal change or quantification of participation across entire circuit. Example hypothetical S=600 D=400 ->700 combined (derived), no historical player reconstructed. Actual initial 2004 points migration, pre-2004 result inclusion/expiry, rounding, 2004 age limits and initial tie rules remain open. No evidence that 1999 and 2004 grade tables necessarily identical.
+
+## Professional pathway
+P99 p.10 explicitly says no boys' Junior Exempt programme at the time, while girls' programme existed. [ITF 2016 AGM agenda](https://www.itftennis.com/media/2262/2016-agenda-zagreb.pdf#page=133), printed p.132, text retrieved, screenshot attempted and failed, explicitly dates introduction of boys' Junior Exempt to 2007 and describes top10 year-end direct MD places in selected professional events. This establishes launch year, not exact 2007 quota distribution. Secondary [Polish overview](https://portaltenisowy.info/tenis-itf/juniors-circuit/) says project designed in 2006 and effective 2007, not independently verified as Board approval date. See 2010/2020/2023 rules in professional pathway module. ITF AGM also documents 2016 U16 tournament and team feed-up programmes, distinct from boys' professional JE; exact initiation years remain unknown. P99 p.10 reports 1993 top30 boys cohort by year-end1997: 26% reached pro top100, 53% top200, 61% top300. Rounded cohort outcomes, not transition probabilities for simulated players or causal proof. P99 p.10 also supplies Satellite structure (see companion Satellite module).
+
+## 2009 indexed annual rulebook
+R09 [ITF Junior Circuit Regulations 2009 (Tennis Ireland text mirror)](https://www.yumpu.com/en/document/view/41097145/itf-junior-circuit-regulations-2009-tennis-ireland). Direct opens blocked; indexed excerpts only, no original PDF/hash. [Contents](https://www.yumpu.com/en/document/view/41097145/itf-junior-circuit-regulations-2009-tennis-ireland/2) identify §§10–14 combined ranking, §§30–31 grades and points, §§33–34 ages, §41 one event per week. [Page 8](https://www.yumpu.com/en/document/view/41097145/itf-junior-circuit-regulations-2009-tennis-ireland/8) confirms age13 before MD begins, limits per age with Appendix G; precise age counts not recovered. [Page 20](https://www.yumpu.com/en/document/view/41097145/itf-junior-circuit-regulations-2009-tennis-ireland/20) confirms latest junior world ranking acceptance for cited route and SE definition begins with entered Q-list players still competing when qualification occurs. Full SE tournament eligibility missing, not inferred. [Page 26](https://www.yumpu.com/en/document/view/41097145/itf-junior-circuit-regulations-2009-tennis-ireland/26) confirms LL order drawn randomly among ranked juniors, then unranked, sign-in 30min before first match, ready within five minutes after announcement, unavailable candidate moves to bottom of day's corresponding-round list. No full 2009 point/draw table claimed. Appendix G counts, exact deadlines and draw quotas to recover.
+
+## Calendar anchors
+Official retrospective calendars: [Feb 2005](https://www.world.tennis/en/tournament-calendar/world-tennis-tour-juniors-calendar/?startdate=2005-02) Denmark Grade4 indoor carpet 14–19 Feb; [Jun 2005](https://www.world.tennis/en/tournament-calendar/world-tennis-tour-juniors-calendar/?startdate=2005-06) Uzbekistan Namangan Grade3 hard 7–11 Jun; [Sep 2005](https://www.world.tennis/en/tournament-calendar/world-tennis-tour-juniors-calendar/?startdate=2005-09) Canada Grade1 29 Aug–3 Sep and India Chennai Grade5 clay 12–17 Sep; [Jul 2007](https://www.itftennis.com/en/tournament-calendar/world-tennis-tour-juniors-calendar/?startdate=2007-07) Syria Grade4 2–6 Jul and Jordan Grade5 30 Jul–3 Aug. Indexed rows only, not complete months or original schedules. [ITF Report & Accounts 2012](https://itf.uberflip.com/i/132044-report-accounts-2012/23) indexed junior section reports 396 tournaments in 113 countries. No male-only event count inferred; both genders normally share event identity. Secondary [2011 retrospective](https://en.wikipedia.org/wiki/World_Tennis_Tour_Juniors) reports over350 tournaments in118 countries. P99 annual estimates and 2012 reported numbers suggest growth; no exact growth percentage from approximate baseline. Full annual calendars, historical cancellations, pre-1999 ranking rules and 2000–08 original regulations remain open.
+
+See future junior team module for detailed Sunshine Cup, World Youth Cup and World Junior Tennis structures. No source hashes, no individual profile edits or imports.

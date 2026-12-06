@@ -1,6 +1,6 @@
 # Men's ITF circuit — historical volume and geography
 
-**Status: ROZPRACOVÁNO; A.5, 2026-12-06.** Source-backed aggregate anchors, not a census of planned editions. Real tennis only; see [calendar acquisition](calendar-archives.md). Counts use each source's stated universe and unit; missing counts are not zero.
+**Status: ROZPRACOVÁNO; A.5, 2026-12-06.** Source-backed aggregate anchors, not a census of planned editions. Real tennis only; see [calendar acquisition](calendar-archives.md) and [second-pass early volume checkpoints 1990–2014](early-volume-1990-2014.md) for additional secondary annual counts, a 2013 purse cross-check and early geography. The table below retains its original source-specific scope; newer secondary counts are not silently promoted to primary totals. Counts use each source's stated universe and unit; missing counts are not zero.
 
 ## Annual anchors
 

@@ -157,9 +157,13 @@ def install_trace(events, sampler):
     stack = []
 
     def wrap(owner, name):
+        import inspect as _inspect
+
+        static = _inspect.getattr_static(owner, name, None)
         original = getattr(owner, name, None)
         if original is None or not callable(original):
             return
+        keep = staticmethod if isinstance(static, staticmethod) else (classmethod if isinstance(static, classmethod) else None)
 
         @functools.wraps(original)
         def traced(*a, **k):
@@ -175,7 +179,7 @@ def install_trace(events, sampler):
                 events.append({"fn": name, "depth": len(stack), "wall_s": round(time.perf_counter() - t0, 3),
                                "rss_before_mib": before, "rss_after_mib": proc_status()["VmRSS"] // 1024})
 
-        setattr(owner, name, traced)
+        setattr(owner, name, keep(traced) if keep else traced)
 
     for name in TRACED:
         if hasattr(repositories.SimulationPersistenceRepository, name):
@@ -185,8 +189,31 @@ def install_trace(events, sampler):
 
 
 def case(args):
-    from test_calendar_tour_flow import command, execute, inspect, save_tour
-    from test_saved_revision_history_api import ApiServer, _request
+    from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour
+    import tests.api.test_saved_revision_history_api as http_helpers
+    from tests.api.test_saved_revision_history_api import ApiServer
+    from urllib import error as urlerror, request as urlrequest
+
+    def _request(method, url, payload=None):
+        """Same wire contract as the test helper, but a measurement-only 3 h client timeout.
+
+        The production server and its limits are untouched; every request's real duration
+        is recorded per phase, so a >120 s answer is reported as such, never hidden.
+        """
+        body = None if payload is None else json.dumps(payload).encode()
+        req = urlrequest.Request(url, data=body, method=method)
+        req.add_header("content-type", "application/json")
+        try:
+            with urlrequest.urlopen(req, timeout=10800) as response:
+                raw = response.read().decode()
+                return response.status, (json.loads(raw) if raw else {})
+        except urlerror.HTTPError as exc:
+            raw = exc.read().decode()
+            return int(exc.code), (json.loads(raw) if raw else {})
+
+    http_helpers._request = _request  # the shared inspect/execute/save helpers use this module global
+    import tests.api.test_calendar_tour_flow as tour_flow
+    tour_flow._request = _request
 
     root = Path(args.root)
     if root.exists():

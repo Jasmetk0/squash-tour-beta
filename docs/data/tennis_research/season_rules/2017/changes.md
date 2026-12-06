@@ -11,7 +11,7 @@
 | ATP 250 větší Q | R 5/10 | R 5/10; 10 vizuálně potvrzeno v předpisu | A1, C1, R1; points.md |
 | Bonus pool | 9 mil. USD nominální maximum | shodné | A2 s.12 |
 
-D A2 §3.08 s.35–36: on-site main singles withdrawal před prvním zápasem po pátečním poledni US Eastern, při přítomnosti a potvrzení turnajovým lékařem, může přinést odměnu prvního kola (po BYE druhého). Max dvě nesousedící takové soutěže za kalendářní rok, ATP a Challenger společně. Po absenci >=30 dní nejprve návrat a skutečná účast. LL dostane Q finálovou odměnu plus dosaženou main odměnu minus vyplacená náhrada odstoupivšímu. PR kvóta se podle A2 nečerpá, když nehraje; od post-Wimbledon změny A4 se zahrnutí do losu nebo přijetí on-site kompenzace do kvóty počítá. Přítomnost až po odstoupení nestačí. D pro 2017, přesný okamžik zavedení ve srovnání s 2016 N, neoznačovat bez dalšího za novou normu. 
+D A2 §3.08 s.35–36: on-site main singles withdrawal před prvním zápasem po pátečním poledni US Eastern, při přítomnosti a potvrzení turnajovým lékařem, může přinést odměnu prvního kola (po BYE druhého). Max dvě nesousedící takové soutěže za kalendářní rok, ATP a Challenger společně. Po absenci >=30 dní nejprve návrat a skutečná účast. LL dostane Q finálovou odměnu plus dosaženou main odměnu minus vyplacená náhrada odstoupivšímu. PR kvóta se podle A2 nečerpá, když nehraje; od post-Wimbledon změny A4 se zahrnutí do losu nebo přijetí on-site kompenzace do kvóty počítá. Přítomnost až po odstoupení nestačí. D A2 §3.08 s.35 explicitně označuje postup za trial pro celou sezonu 2017; podmínky PR později změnil A4. Nezaměňovat trial s trvalou normou. 
 
 D A2 §7.07: nové finanční hranice pro play-up; bodová třída a eligibility nejsou zaměnitelné. R: C1 Media Guide zachovává staré označení nejnižších Futures 10000, proti A1 §9.02 a s.200; pro sezonní normu přednost A1. Úplná meziroční diff a revize uvnitř 2017 N. 
 
@@ -36,3 +36,8 @@ D A2 §7.07: nové finanční hranice pro play-up; bodová třída a eligibility
 | 9.8.2017 | A4 §3.08/8.03/9.04 doubles first-round withdrawal bez prize money bez ohledu na náhradníka, výjimky se neuplatní |
 
 A4 titulní strana uvádí last revised 26.7. a current revision 27.7., obsah přitom zahrnuje 9.8.2017. Zachovat explicitní data jednotlivých ustanovení, nikoli tiché přepsání data souboru. A4 počáteční §7.13 clarification bez konkrétního dne; přesný interval neodvozovat. Přiložené nahrazující s.87 a Exhibit W nejsou v archivovaných 7 stranách. A2 obraz potvrzuje nominální kvóty; přesný celý diff dalších verzí N.
+
+## Čtvrtý blok
+- ATP standardní 25sekundový interval již existoval (§7.22 M); USO 2017 Q experimentoval s viditelným clockem, coachingem a dalšími časovými procedurami mimo main.
+- D A2 Exhibit K s.284 v 2017 obsahuje výsledkový slovník, nikoli starší denní rozvrhovou tabulku. ATP odpočinek odpovídá kontrolovanému jádru 2016.
+- GSB 21.11.2017 oznámila změny pro 2018/19; plán 16 seedů 2019 později zrušen. Nepovažovat za účinnost v 2017. Viz grand_slams.md.

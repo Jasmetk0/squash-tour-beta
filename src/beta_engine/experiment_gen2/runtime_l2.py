@@ -166,6 +166,7 @@ class L2Runtime:
     def __init__(self, store: L2Store, run_id: str, branch_id: str):
         self.store, self.run_id, self.branch_id = store, run_id, branch_id
         self._scope = None
+        self._persist = None
         self._semantic = True
         self.mirror = None
         self.pending = []
@@ -190,19 +191,80 @@ class L2Runtime:
         if self._scope is not None:
             self._scope.__exit__(None, None, None)
             self._scope = None
+        self._persist = None
         if self.mirror is not None:
             self.mirror.close()
             self.mirror = None
 
     def _enter_scope(self):
-        from beta_engine.domain.tournaments.calendar_global_slots import (
-            global_replay_projection_scope,
-        )
+        """Gen II-L2 uses one private replay scope PER STEP (see ``_step_scope``)."""
 
-        if self._scope is not None:
-            self._scope.__exit__(None, None, None)
-        self._scope = global_replay_projection_scope()
-        self._scope.__enter__()
+    @contextlib.contextmanager
+    def _step_scope(self):
+        """A fresh private replay scope primed with the runtime's authenticated values.
+
+        A long-lived scope retained every intermediate model (unbounded RAM);
+        production Execute also opens one scope per transaction and primes it.
+        """
+        from beta_engine.domain import replay_scope
+        from beta_engine.domain.tournaments import calendar_global_slots as slots
+
+        if os.environ.get("G2_SCOPE") == "fresh":
+            with slots.global_replay_projection_scope():
+                slots._prime_private_fingerprint(self.cp, self.cp_fp)
+                slots._prime_private_fingerprint(self.state, self.tour_fingerprint)
+                yield
+            return
+        # Persistent private scope, PRUNED to the current authenticated head at
+        # every step boundary: the checkpoint prefix-hash chain of the current
+        # event history and the encodings of the current Tour elements survive
+        # (both are pure functions of objects the head still holds); every memo
+        # that can pin a superseded model is dropped.
+        if self._persist is None:
+            self._persist = ({"fingerprints": {}, "tournaments": {}}, {"identity": {}})
+        projections, values = self._persist
+        token = slots._replay_projections.set(projections)
+        token2 = replay_scope._memo.set(values)
+        try:
+            slots._prime_private_fingerprint(self.cp, self.cp_fp)
+            slots._prime_private_fingerprint(self.state, self.tour_fingerprint)
+            yield
+        finally:
+            slots._replay_projections.reset(token)
+            replay_scope._memo.reset(token2)
+            self._prune_scope()
+
+    def _prune_scope(self):
+        if self._persist is None:
+            return
+        projections, values = self._persist
+        values["identity"].clear()
+        projections["fingerprints"].clear()
+        projections["tournaments"].clear()
+        projections.pop("checkpoint_value_hashes", None)
+        cp = self.cp
+        prefixes = projections.get("checkpoint_prefixes") or {}
+        for key in list(prefixes):
+            entry = prefixes[key]
+            if entry["root"] is not cp.competition_root:
+                del prefixes[key]
+                continue
+            first = cp.events[0] if cp.events else None
+            for cid in list(entry["chains"]):
+                if entry["chains"][cid]["first"] is not first:
+                    del entry["chains"][cid]
+        memo = projections.get("tour_element_json")
+        if memo:
+            live = {}
+            for name in ("receipts", "rankings", "transitions"):
+                live.update((id(x), x) for x in getattr(self.state, name, ()) or ())
+            for key in [k for k, v in memo.items() if live.get(k) is not v[0]]:
+                del memo[key]
+        knockouts = projections.get("completed_knockouts")
+        if knockouts:
+            editions = {id(a) for a in self.state.editions}
+            for key in [k for k in knockouts if k[1] not in editions]:
+                del knockouts[key]
 
     def _load_head(self, *, semantic, head=None):
         self.lineage = self.store.verify_lineage(self.run_id, self.branch_id, head=head)
@@ -240,7 +302,6 @@ class L2Runtime:
                                "seqs": {i: Seq(list(s[0]), list(s[1])) for i, s in seqs.items()}}
             payload["content"][name] = json.loads(render_text(frame, parts))
         cp_component = payload["content"].pop(CP_KEY)
-        self._enter_scope()
         cp = parse_checkpoint_json(u_text(cp_component["state"]))
         if cp.fingerprint != cp_component["fingerprint"] or cp.schema_version != "calendar_sporting_checkpoint.v13":
             raise G2IntegrityError("Checkpoint text is not the canonical encoding of its model")
@@ -281,6 +342,7 @@ class L2Runtime:
         self.lifecycle = {s.week.ordinal: s for s in lifecycle}
         self.cp = self.saved = cp
         self.state = self.signed = state
+        self.cp_fp, self.tour_fingerprint = cp_component["fingerprint"], tour_component["fingerprint"]
         self.receipt_ids = {r.command_id: r for r in state.receipts}
         self.head_comp = self._snapshot_comp()
         self.pending, self.draft_link = [], GENESIS
@@ -374,10 +436,14 @@ class L2Runtime:
         return stack
 
     def preview(self, command):
+        with self._step_scope():
+            if command.action in {"next-slot", "next-match"}:
+                return self._preview_slot(command)
+            return self._preview_general(command)
+
+    def _preview_general(self, command):
         from beta_engine.application.calendar_tour_service import CalendarTourService
 
-        if command.action in {"next-slot", "next-match"}:
-            return self._preview_slot(command)
         if command.action in {"initialize", "adopt-saved-draw", "policy", "resolve-group-tie", "withdraw-group"}:
             raise G2Unsupported(f"Gen II-L2 does not implement {command.action}")
         captured = {}
@@ -396,8 +462,8 @@ class L2Runtime:
         cp, state = self.cp, self.state
         if saved_native_closure(self.payload, branch_id=self.branch_id, calendar=self.clock):
             raise ValueError("This native Branch has a Saved final closure; explicitly extend the Run before new Tour work")
-        if (self.head_id != command.expected_saved_head or cp.fingerprint != command.expected_checkpoint_fingerprint
-                or state.fingerprint != command.expected_tour_fingerprint):
+        if (self.head_id != command.expected_saved_head or self.cp_fp != command.expected_checkpoint_fingerprint
+                or self.tour_fingerprint != command.expected_tour_fingerprint):
             raise ValueError("Source HEAD or sporting/Tour input changed; Save and review again")
         reserved = {e.command_id for e in (*cp.week_events, *cp.continuations, *cp.closures)}
         reserved.update(e.command_id for e in cp.played_continuations)
@@ -425,32 +491,33 @@ class L2Runtime:
                 raise ValueError("Command ID already has a different payload or confirmation")
             return found.result
         captured = {}
-        with self._timed("preview"):
-            if command.action in {"next-slot", "next-match"}:
-                preview, slot = self._preview_slot(command)
-            else:
-                preview, ctx, state, authority, transition_successor = self.preview(command)
-        if preview["preview_fingerprint"] != request.expected_preview_fingerprint:
-            raise ValueError("Confirmation is stale; review the current inputs again")
-        with self._timed("apply"):
-            if command.action in {"next-slot", "next-match"}:
-                planned, result, successor = self._apply_slot(command, preview, slot)
-                captured["checkpoint"] = [successor]
-            else:
-                try:
-                    with self._patches(captured):
-                        planned, result = CalendarTourService(None)._apply(
-                            self.mirror.session, ctx, state, authority, command,
-                            transition_candidate=(preview["impact"], transition_successor))
-                    self.mirror.session.flush()
-                except BaseException:
-                    self.mirror.session.rollback()
-                    raise
-        tour = planned.model_copy(update={"receipts": planned.receipts + (
-            CalendarTourReceipt(command_id=command.command_id, request=request.model_dump(mode="json"),
-                                result=result),)})
-        with self._timed("increment"):
-            change = self._increment(tour, captured, command)
+        with self._step_scope():
+            with self._timed("preview"):
+                if command.action in {"next-slot", "next-match"}:
+                    preview, slot = self._preview_slot(command)
+                else:
+                    preview, ctx, state, authority, transition_successor = self._preview_general(command)
+            if preview["preview_fingerprint"] != request.expected_preview_fingerprint:
+                raise ValueError("Confirmation is stale; review the current inputs again")
+            with self._timed("apply"):
+                if command.action in {"next-slot", "next-match"}:
+                    planned, result, successor = self._apply_slot(command, preview, slot)
+                    captured["checkpoint"] = [successor]
+                else:
+                    try:
+                        with self._patches(captured):
+                            planned, result = CalendarTourService(None)._apply(
+                                self.mirror.session, ctx, state, authority, command,
+                                transition_candidate=(preview["impact"], transition_successor))
+                        self.mirror.session.flush()
+                    except BaseException:
+                        self.mirror.session.rollback()
+                        raise
+            tour = planned.model_copy(update={"receipts": planned.receipts + (
+                CalendarTourReceipt(command_id=command.command_id, request=request.model_dump(mode="json"),
+                                    result=result),)})
+            with self._timed("increment"):
+                change = self._increment(tour, captured, command)
         if journal:
             with self._timed("journal"):
                 self._journal(request.model_dump(mode="json"), change)
@@ -516,7 +583,7 @@ class L2Runtime:
         if fingerprint != successor.fingerprint:
             raise G2IntegrityError("Checkpoint fingerprint differs from its serialized bytes")
         frame = u_text({"fingerprint": fingerprint, "state": state_frame})
-        return {"frame": frame, "parts": [parts[0], parts.get(1)],
+        return {"frame": frame, "parts": [parts[0], parts.get(1)], "fingerprint": fingerprint,
                 "seqs": {0: (texts, common, tuple(successor.events))},
                 "root": (successor.competition_root, root_text) if split_root else None, "model": successor}
 
@@ -583,8 +650,10 @@ class L2Runtime:
                                **({"hasher": value["hasher"]} if "hasher" in value else {})}
         if CP_KEY in change:
             self.cp = change[CP_KEY]["model"]
+            self.cp_fp = change[CP_KEY]["fingerprint"]
             self._cp_root = change[CP_KEY]["root"]
         self.state = tour
+        self.tour_fingerprint = change[TOUR_KEY]["fingerprint"]
         self.receipt_ids[tour.receipts[-1].command_id] = tour.receipts[-1]
         for state in captured.get("lifecycle", ()):
             self.lifecycle[state.week.ordinal] = state
@@ -798,8 +867,8 @@ class L2Runtime:
         return compat_content_hash_l2(self.header, store_blobs, seqs)
 
     def tour_view(self):
-        return {"saved_head_revision_id": self.head_id, "checkpoint_fingerprint": self.cp.fingerprint,
-                "tour_fingerprint": json.loads(self.comp[TOUR_KEY]["frame"])["fingerprint"],
+        return {"saved_head_revision_id": self.head_id, "checkpoint_fingerprint": self.cp_fp,
+                "tour_fingerprint": self.tour_fingerprint,
                 "draft_version": self.draft_version, "week": self.cp.week.model_dump(mode="json")}
 
 

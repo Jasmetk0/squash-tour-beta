@@ -240,6 +240,100 @@ def l2_replay(args):
                           "store_bytes": Path(args.store).stat().st_size}) + "\n")
 
 
+def l2_drive(args):
+    """Gen II-L2 plays the same season plan by itself (no reference engine).
+
+    Self-validation: every step's checkpoint fingerprint is recomputed from
+    its bytes and must equal the domain's; with --reopen-every the store is
+    re-opened cold in a new runtime with the complete production sporting
+    fold of HEAD (and timed as a cold open).
+    """
+    sys.path[:0] = [str(ROOT / "src")]
+    from beta_engine.application.calendar_global_slot_service import slot_inspection
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand, CalendarTourService
+    from beta_engine.experiment_gen2.l2 import L2Store
+    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+
+    out = open(args.log, "a", buffering=1)
+    store = L2Store(args.store)
+    t = time.perf_counter()
+    rt = L2Runtime.open(store, "run", "branch", semantic=True)
+    out.write(json.dumps({"op": "open", "wall": round(time.perf_counter() - t, 4), **_rss()}) + "\n")
+    counter = [0]
+
+    def step(action, name, *, edition_id=None, data=None):
+        view = rt.tour_view()
+        cmd = CalendarTourCommand.model_validate({
+            "action": action, "command_id": name, "edition_id": edition_id,
+            "expected_saved_head": view["saved_head_revision_id"],
+            "expected_checkpoint_fingerprint": view["checkpoint_fingerprint"],
+            "expected_tour_fingerprint": view["tour_fingerprint"], "seed": 231, "operator_label": "Admin",
+            "audit_reason": "Reviewed actual configured native Tour operation", "data": data or {}})
+        rt.timers.clear()
+        wall, cpu = time.perf_counter(), time.process_time()
+        preview = rt.preview(cmd)[0]
+        rt.execute({"command": cmd.model_dump(mode="json"),
+                    "expected_preview_fingerprint": preview["preview_fingerprint"], "explicit_confirmation": True})
+        return {"action": action, "name": name, "execute": round(time.perf_counter() - wall, 4),
+                "execute_cpu": round(time.process_time() - cpu, 4)}
+
+    def save(rec):
+        counter[0] += 1
+        wall = time.perf_counter()
+        rt.save(f"g2-drive-{counter[0]:06d}")
+        rec.update(save=round(time.perf_counter() - wall, 4), timers={k: round(v, 4) for k, v in rt.timers.items()},
+                   week=[rt.cp.week.season_index, rt.cp.week.week], events=len(rt.cp.events),
+                   receipts=len(rt.state.receipts), **_rss())
+        out.write(json.dumps(rec) + "\n")
+
+    started = time.perf_counter()
+    for week_no in range(args.weeks):
+        week = rt.cp.week.model_dump(mode="json")
+        due = [a for a in rt.state.editions if a.edition.week == rt.cp.week and a.draw is None]
+        if due:
+            life = rt.lifecycle[rt.cp.week.ordinal]
+            players = [{"player_id": p.player_id, "age": p.age, "status": p.status} for p in life.players]
+            groups = choose_entrants(players, week, len(due)) or []
+            for authority, ids in zip(due, groups):
+                eid = authority.edition.edition_id
+                rec = step("submit", eid + ":submit", edition_id=eid, data={"player_ids": ids})
+                for action in ("approve", "draw"):
+                    rec[action] = step(action, eid + ":" + action, edition_id=eid)["execute"]
+                rec["action"] = "entry"
+                save(rec)
+        for number in range(1, 60):
+            if slot_inspection(rt.state, rt.cp) is None:
+                break
+            save(step("next-slot", f"s{week['season_index']}w{week['week']}-slot-{number}"))
+        for authority in rt.state.editions:
+            if authority.edition.week == rt.cp.week and authority.tournament_fingerprint and not authority.result_confirmed:
+                eid = authority.edition.edition_id
+                save(step("confirm-result", eid + ":confirm", edition_id=eid))
+        target = {**week, "week": week["week"] + 2}
+        if target["week"] <= 52:
+            for index in range(args.editions):
+                data = season_plan_edition(target, index, seed=1000 + week["week"] * 10 + index)
+                save(step("create-edition", data["edition_id"] + ":create", data=data))
+        season = week["week"] == 52
+        blockers = CalendarTourService._transition_blockers(rt.state, rt._ctx(), rt.mirror.session, season=season)
+        if blockers:
+            out.write(json.dumps({"op": "stop", "reason": blockers}) + "\n")
+            break
+        if season:
+            save(step("season-transition", f"s{week['season_index']}-season-transition"))
+        else:
+            save(step("transition", f"s{week['season_index']}w{week['week'] + 1}"))
+        if args.reopen_every and (week_no + 1) % args.reopen_every == 0:
+            rt.close()
+            store.counters.__init__()
+            wall = time.perf_counter()
+            rt = L2Runtime.open(store, "run", "branch", semantic=True)
+            out.write(json.dumps({"op": "reopen", "wall": round(time.perf_counter() - wall, 4),
+                                  "counters": store.counters.as_dict(), "week": week, **_rss()}) + "\n")
+    out.write(json.dumps({"op": "done", "wall": round(time.perf_counter() - started, 3),
+                          "store_bytes": Path(args.store).stat().st_size, **_rss()}) + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(required=True)
@@ -260,6 +354,13 @@ def main():
     p.add_argument("--audit-every", type=int, default=1)
     p.add_argument("--no-semantic", action="store_true")
     p.set_defaults(fn=l2_replay)
+    p = sub.add_parser("l2-drive")
+    p.add_argument("store")
+    p.add_argument("--log", required=True)
+    p.add_argument("--weeks", type=int, default=52)
+    p.add_argument("--editions", type=int, default=2)
+    p.add_argument("--reopen-every", type=int, default=0)
+    p.set_defaults(fn=l2_drive)
     args = parser.parse_args()
     args.fn(args)
 

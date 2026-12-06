@@ -56,12 +56,36 @@
       "accessed": "2026-12-06",
       "type": "contemporary_reference",
       "locator": "index dobové zprávy 28.9.2022 a citace oznámení ATP"
+    },
+    "BEND2022": {
+      "url": "https://www.tennis.com.au/tournaments/file/2022-bendigo-international-mds",
+      "accessed": "2026-12-06",
+      "type": "primary_reference",
+      "locator": "ATP MD draw, Tennis Australia, PDF text; screenshot nedostupný, pouze jednotlivé metadatové skutečnosti."
+    },
+    "BENDQ2022": {
+      "url": "https://www.tennis.com.au/tournaments/file/2022-bendigo-international-qs",
+      "accessed": "2026-12-06",
+      "type": "primary_reference",
+      "locator": "ATP qualifying draw, PDF str.1, text, screenshot nedostupný."
+    },
+    "TRAR2022": {
+      "url": "https://www.tennis.com.au/tournaments/file/2022-traralgon-international-mds",
+      "accessed": "2026-12-06",
+      "type": "primary_reference",
+      "locator": "ATP MD draw, Tennis Australia, PDF text; screenshot nedostupný, pouze jednotlivé metadatové skutečnosti."
+    },
+    "TRARQ2022": {
+      "url": "https://www.tennis.com.au/wp-content/uploads/2022/01/Traralgon-QS-020122.pdf",
+      "accessed": "2026-12-06",
+      "type": "primary_reference",
+      "locator": "ATP qualifying draw, PDF str.1, screenshot ověřen."
     }
   },
   "unresolved": [
     "Původní úplný plán, ATP ID, nominální losy, skutečné termíny a zrušené termíny před startem N. EN plný seznam nedostupný; nevytvářet zrušené edice odhadem.",
-    "Charleston přerušen, nikoli dokončen. Porovnat definici počtu 184 s počtem řádků a held; zdrojový souhrn nemusí zahrnovat přerušené stejně jako statusová inventura.",
-    "Bendigo a Traralgon: částka USD58320 mimo běžnou tabulku, kategorie N bez dalšího dokladu. Ostatní kategorie převážně odvozené.",
+    "Charleston přerušen, nikoli dokončen. DE tabulka má 184 řádků včetně Charleston, 183 held a 1 interrupted; ATP retrospektiva 184, její explicitní definice zahrnutí Charleston N.",
+    "Bendigo a Traralgon: USD58320 mimo běžnou tabulku, CH80 přímo doloženo hlavičkami dobových losů, MD48 a Q8 skutečně zveřejněných pozic. Nominální Q a specifická distribuční norma N. Ostatní kategorie převážně odvozené.",
     "Individuální hospitality a výplaty N. Samostatná kontrola skutečného počtu zemí proti ATP vyžaduje ověření historického územního označení."
   ],
   "checks": {
@@ -86,13 +110,12 @@
       "09": 16
     },
     "held_by_category": {
-      "Challenger 100": 16,
-      "Challenger 110": 1,
-      "Challenger 125": 20,
+      "Challenger 80": 122,
       "Challenger 50": 11,
-      "Challenger 80": 120,
+      "Challenger 100": 16,
+      "Challenger 125": 20,
       "Challenger 90": 13,
-      "unknown": 2
+      "Challenger 110": 1
     },
     "held_by_surface": {
       "carpet": 1,
@@ -145,7 +168,8 @@
       "EUR": 6772800
     },
     "unknown_source_id": 184,
-    "unknown_planned_start": 184
+    "unknown_planned_start": 184,
+    "held_by_country_or_territory_count": 38
   },
   "editions": [
     {
@@ -165,15 +189,15 @@
       "country_historical": "Australia",
       "surface": "hard",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Challenger 80",
       "category_derived_from_financial_tier": null,
       "financial_class_as_published": "USD 58320",
       "prize_money_amount": 58320,
       "prize_money_currency": "USD",
       "hospitality": null,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_qualifying_draw_size": null,
+      "reported_singles_draw_size": 48,
+      "reported_qualifying_draw_size": 8,
       "reported_doubles_draw_size": null,
       "evidence": {
         "metadata": {
@@ -187,11 +211,22 @@
           "note": "Uveden výsledek dvouhry."
         },
         "category": {
-          "source": "DE2022",
-          "status": "unverified",
-          "note": "Částka USD58320 nemá jednoznačný tarifní protějšek, kategorie N."
+          "source": "BEND2022",
+          "status": "documented",
+          "note": "Hlavička originálního ATP losu potvrzuje CH80 a USD58320; screenshot MD nedostupný, načtený text."
+        },
+        "draws": {
+          "source": "BEND2022",
+          "status": "documented",
+          "note": "Text hlavního losu 64 pozic, strukturální bye a 16 seedů, hlášená kapacita 48; nominální schválený formát N. Doplňková kontrola kvalifikace v samostatném zdroji."
+        },
+        "qualifying": {
+          "source": "BENDQ2022",
+          "status": "documented",
+          "note": "Zveřejněný los Q má osm pozic, čtyři postupující; textově ověřeno, screenshot selhal. Skutečný počet startujících Bendigo sedm, Traralgon osm. Nezaměnit se schválenou nominální kapacitou (N)."
         }
-      }
+      },
+      "surface_detail": "Plexicushion"
     },
     {
       "record_key": "2022-dewiki-002",
@@ -210,15 +245,15 @@
       "country_historical": "Australia",
       "surface": "hard",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Challenger 80",
       "category_derived_from_financial_tier": null,
       "financial_class_as_published": "USD 58320",
       "prize_money_amount": 58320,
       "prize_money_currency": "USD",
       "hospitality": null,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_qualifying_draw_size": null,
+      "reported_singles_draw_size": 48,
+      "reported_qualifying_draw_size": 8,
       "reported_doubles_draw_size": null,
       "evidence": {
         "metadata": {
@@ -232,11 +267,22 @@
           "note": "Uveden výsledek dvouhry."
         },
         "category": {
-          "source": "DE2022",
-          "status": "unverified",
-          "note": "Částka USD58320 nemá jednoznačný tarifní protějšek, kategorie N."
+          "source": "TRAR2022",
+          "status": "documented",
+          "note": "Hlavička originálního ATP losu potvrzuje CH80 a USD58320; screenshot MD nedostupný, načtený text."
+        },
+        "draws": {
+          "source": "TRAR2022",
+          "status": "documented",
+          "note": "Text hlavního losu 64 pozic, strukturální bye a 16 seedů, hlášená kapacita 48; nominální schválený formát N. Doplňková kontrola kvalifikace v samostatném zdroji."
+        },
+        "qualifying": {
+          "source": "TRARQ2022",
+          "status": "documented",
+          "note": "Zveřejněný los Q má osm pozic, čtyři postupující; obrazově ověřeno. Skutečný počet startujících Bendigo sedm, Traralgon osm. Nezaměnit se schválenou nominální kapacitou (N)."
         }
-      }
+      },
+      "surface_detail": "Plexicushion"
     },
     {
       "record_key": "2022-dewiki-003",

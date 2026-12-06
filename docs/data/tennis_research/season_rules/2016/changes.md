@@ -27,3 +27,9 @@ Bodové hodnoty GS/ATP/Challenger zůstávají podle srovnání tabulek stejné;
 | po 2016-06-07, přesný den N | zúžení případu opravy nasazení po startu na chybu při rozhodnutí remízy dvou nasazených týmů; nezobecňovat na singles | A7 case s.93 a 333 |
 
 A7 poslední revize 30.8.2016 není automaticky datum účinnosti. LL základní n+1 algoritmus a seed geometrie v kontrolovaných zněních odpovídají 2015 po květnové změně. Opraven dřívější nepřesný časový rozsah sign-in v rules.md.
+
+## Čtvrtý blok
+- A8 §7.21 B: po změně ATP 250 Q 32→16 se i tato kategorie řídí dvěma nominálními koly So/Ne, s možností žádosti o Ne/Po; Challenger zachovává 3 kola. GS LL a seed geometrie v G1 oproti 2015 v jádru stejné.
+- Rio: O1 (únor 2014) a O2 (2016) dokládají odlišný kvalifikační systém a absenci bodů; pravidla nejsou standard ATP. TB v rozhodujícím olympijském setu poprvé podle retrospektivního O4; primární match regulations N.
+- ITF T1: FAST4 alternativa schválená na 2016–2017, nikoli plošný přechod ATP na zkrácené sety.
+- Wimbledon 3.7.2016 Middle Sunday mimořádně hrána po dešti; G8 potvrzuje reálnou změnu, nikoli změnu původního plánu. Singles formát beze změny v kontrolovaném normativním G1.

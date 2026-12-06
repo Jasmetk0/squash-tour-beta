@@ -32,6 +32,6 @@ H = hospitality; Challenger s H dostane body vyšší třídy. R32 nula plyne z 
 | ATP World Tour Finals | 200 | 400 | 500 | 1500 |
 | Challenger Tour Finals | 15 | 30 | 50 | 125 |
 
-D A1 §9.03 G.5 footnotes. Nové Davis Cup body od 2016 neexistují; staré body přechod viz rules.md. OH nejsou v bodové tabulce, samostatné dobové potvrzení Rio N.
+D A1 §9.03 G.5 footnotes. Nové Davis Cup body od 2016 neexistují; staré body přechod viz rules.md. OH nejsou v bodové tabulce; ITF AGM 2016 (O2 s.130, obrazově ověřeno) výslovně potvrzuje dohodu o nepřidělování bodů v Riu, viz olympics.md.
 
 Pozor: 125 bodů Challenger Tour Finals je stále normativní řádek §9.03 G, nikoli doložené přidělení v sezoně 2016. Turnaj 2016 se podle dobového tisku nekonal; viz finals.md.

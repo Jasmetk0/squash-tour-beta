@@ -1,0 +1,33 @@
+# ATP 2004 — sezonní pravidla (mužská dvouhra)
+**Stav: ROZPRACOVÁNO — první celek: ranking, olympijský vliv, kvalifikace Masters Cup.** Rešerše 2026-12-06. D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. Zdrojové klíče v [sources](sources.md); otevřené položky v [open](open.md). Historická fakta, žádná změna runtime ani importu.
+
+## 1–5. Hierarchie a ranking
+D [04-S1,S2]: systém zavedený v roce 2000, kalendářní Champions Race paralelní ke vstupnímu rankingu; pro většinu hráčů 18 započitatelných výsledků (4 GS + 9 vrcholných ATP turnajů + 5 nejlepších dalších). N: přesné znění výjimek a povinných nul 2004, expirace, pravidla shod a kvalifikace; pracovní dobová rekonstrukce pro éru 2000–08 je pouze vodítkem [04-S3,S4]. Bodové stupnice dosud nepovažujeme za potvrzené pro tento rok; viz [points](points.md). D [04-S5]: oficiální archiv eviduje 2004 devět Masters; moderní název kategorie v archivu není autentický historický název. Historické kategorie GS, Tennis Masters Series, International Series Gold, International Series, Masters Cup a nižší okruhy jsou kandidátní struktura podle období [04-S3,S4]; ověřit na dobovém kalendáři.
+
+## 6. Masters Cup — konkrétní pravidlo roku 2004
+D [04-S6, 12.9.; 04-S7, 10.11.; 04-S8, 14.11.]: sedm nejlepších Champions Race; osmé místo pro nejvýše umístěného vítěze GS mimo kvalifikovanou sedmičku, pokud skončí mezi nejlepšími 20. Při absenci takového šampiona je standardní osmička silně odvoditelná, ale úplný fallback a více šampionů/odstoupení vyžadují normativní text. Skutečná aplikace: Gaudio (vítěz RG, Race 10.) kvalifikován, Agassi (8.) nezískal řádné místo. Nezaměnit Entry System a Race ani předturnajový Race s konečným žebříčkem po Masters Cup.
+D [04-S7]: pořadí rezerv popsané 10.11.2004: Agassi (8.), Nalbandian (9., odmítl), Cañas (další dostupný). Jedna rezerva na místě a druhá dostupná ke kontaktování, nikoli nutně fyzicky v Houstonu. Zpráva uvádí pátek 12.11. jako termín rozhodnutí o účasti Agassiho; nejde o obecnou lhůtu. Oficiální retrospektiva [04-S9, tištěná str. 16, vizuálně ověřena] potvrzuje Cañase jako alternata. N: náhrady po začátku RR, tie-breaky skupin a při více GS šampionech.
+D [04-S9]: dvě skupiny po čtyřech, RR BO3, SF BO3, finále skutečně BO3. D [04-S10,S11]: původní plán finále BO5 změněn kvůli počasí 21.11.2004. Nelze považovat za trvalou změnu formátu.
+D [04-S9]: prize money na hráče v USD: neporažený vítěz 1 520 000; finalista s dvěma RR výhrami 700 000; poražený semifinalista se třemi RR výhrami 450 000, se dvěma 330 000; bez postupu 1 výhra 210 000, 0 výher 90 000; nepoužitý alternate 50 000. O: RR přírůstek 120 000 USD, ostatní složky nejsou jednoznačně identifikovatelné pouze z výsledných částek. ITF [04-S12] uvádí celkovou částku 4 450 000 USD (rozsah složek fondu neověřen). Součet uvedených osmi singlových výplat a jednoho alternata 3 600 000 USD; rozdíl není chyba bez definice celkového fondu.
+O: Race 20/RR výhra, +40/SF, +50/F; Entry 100/200/250 (max 750) podle dobových analogií a retrospektiv [04-S3,S4; ../2003/points.md]; přímý bodový doklad 2004 N.
+
+## Olympijská závislost (7–12, 16–20)
+Olympiáda není součástí schválené skladby ATP Earth dle Masteru v90 §4.12. Zde pouze historická externí rankingová závislost a kalendářní vliv. Podrobnosti viz [olympics](olympics.md); žádný nový turnajový profil ani rozšíření produkčního rozsahu.
+
+## Evidence zbývajících oblastí
+| Oblast | Stav po prvním celku |
+|---|---|
+| 7 entry | D olympijské rankingové datum a rezervy Masters Cup; běžné ATP/GS lhůty N |
+| 8 vstup | D olympijské WC/INV/A v legendě a Masters Cup alternate; ATP DA/WC/Q/LL/SE/PR normy N |
+| 9 los/seedy | olympijské datum Entry System v entry list; přesné seed pravidlo N |
+| 10 struktury | D Masters Cup 8, Olympics 64; ostatní normy N |
+| 11 formát | D Masters Cup BO5 plán vs BO3 skutečnost; ostatní N |
+| 12 plánování | D Athens 15–22.8., Houston 13–21.11.; ostatní normy N |
+| 13 povinná účast | N přesná definice a sankce 2004 |
+| 14 finance | D Masters Cup výsledné výplaty; obecné TFC a distribuce N |
+| 15 licence | N |
+| 16 GS | D zvláštní kvalifikace šampiona na Masters Cup; ostatní N |
+| 17 věk/způsobilost | D olympijský národní limit, ostatní N |
+| 18 změny | [changes](changes.md) |
+| 19 výjimky | olympijský vliv, změna formátu finále Houston |
+| 20 analytické dopady | oddělit kvalifikační Race od Entry, vyhodnotit GS výjimku a pořadí alternatů, verzovat externí bodové výsledky, oddělit nominální a skutečný formát. Bez implementace. |

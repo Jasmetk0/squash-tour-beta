@@ -1,0 +1,31 @@
+# Challenger research — pracovní vstup
+
+Rozsah 1990–2026 (37 sezon), kontext od 1978. Pouze historický tenis. Master v90 §4.12 vylučuje Challenger z aktuální ATP Earth skladby a §31.41 řeší stávající akceptaci; tato rešerše nemění rozhodnutí, runtime, balíčky ani importní autoritu. Navazuje na PR #1919 a jeho modulární metodiku, ale devět bran se na zjednodušené Challenger kalendáře neuplatňuje.
+
+## Obsah a pokrytí
+
+- [history.md](history.md): první časová osa, reformy a hierarchie; rozpracováno.
+- [sources.md](sources.md): první zdrojová inventura s omezeními přístupu.
+- Plánované samostatné moduly: rules/categories.md, rules/ranking.md, rules/entries.md, rules/draws.md, rules/finance.md, special/finals.md; případné další podle potřeby.
+- seasons/YYYY.json (jeden soubor na sezonu; formát níže) až po historii pravidel. Nyní 0/37 sezonních kalendářů založeno, 0 ověřených edic v kalendářových souborech. Žádné tvrzení o celkovém počtu turnajů 1990–2026.
+
+## Evidenční pravidla
+
+Přejímat nominální plán, oddělit skutečnost. Doloženo, odvozeno (s výpočtem), neověřeno, rozpor (obě tvrzení a zdroje); u zdroje navíc způsob přístupu. U předpisu evidovat verzi, publikaci, účinnost, rozsah působnosti, náhradu/dodatky a stranu/paragraf. Nevytvářet implicitní dědění do jiné sezony. Neznámé = null, nikoli 0. Měny v originále. Nezapisovat názvy dnešních bodových kategorií jako dobové finanční třídy.
+
+## Návrh dávkového získávání kalendářů (zatím neprovedeno)
+
+1. Pro každou sezonu nejprve získat veřejně dostupný dobový plán ATP, pokud existuje, a samostatný roční Results Archive s filtrem ch. Preferovat autorizované exporty nebo zveřejněné roční dokumenty. Ověřit podmínky užití, licence, povolenou frekvenci a možnost uchování/redistribuce. Pokud přístup není dovolen, použít ruční kontrolu nebo vyžádat oprávnění; neobcházet omezení.
+2. Pilot 1990, 2009, 2019, 2020, 2023, 2026 pokryje stará data, reformy, pandemii a současnost. Zkontrolovat filtr podle skutečného obsahu (nikoli pouze query parametru), stránkování, limit, skutečný rok a alespoň první/střední/poslední položku. Archiv výsledků není plán: chybějící zrušené položky doplnit z oznámení a kalendářových revizí, nikoli z absence výsledku.
+3. Dávkově extrahovat pouze metadata edic z povoleného zdroje, bez ukládání zápasů. Evidence zdrojových řádků, času získání, verze a případně hash pouze ze získaných bajtů. Z ročních přehledů ověřit kontrolní počty podle roku, regionu a kategorie; zachovat různé definice (plánované/odehrané, Finals započtené/nezapočtené).
+4. Zachovat zdrojový ID a historický název; používat klíč zdroj + ID + sezona + rozlišovač edice jen v případě doložené kolize. Chybějící ID neodvozovat z pouhého města. Rozlišit opakované týdny v témže městě, přesunutou edici, změnu názvu a skutečně jinou licenci. Nejisté mapování evidovat explicitně, neslučovat automaticky.
+5. Ověřit duplicity na klíči edice, souběžné termíny, rozumný rozsah dat, měnu, chybějící identitu a rozdíly v nezávislých součtech. Kalendářové počty dle kategorie/geografie agregovat deterministicky včetně unknown bucket. Historické státní označení zachovat odděleně od analytického regionu, nevnucovat dnešní hranice.
+6. Cross-check z licenčně přípustných sekundárních ročních dat: jen metadata turnajů a kontrolní součty, žádný export výsledků zápasů do tohoto registru. Dataset odvozený ze zápasů nemůže prokázat nominální kapacitu ani zrušené plánované edice.
+
+### Navržený minimální formát (ne produkční schema)
+
+Sezonní objekt: season, scope, coverage (not_started/partial/complete_relative_to_source), expected_counts (zdroj + definice + stav), actual_row_count, source_refs, unresolved, editions. Edice: source_id, source_id_namespace, series_id (null pokud nedoloženo), edition_discriminator (pokud nutný), historical_name, season, planned_start, planned_end, actual_start/actual_end (jen pokud doloženo), calendar_status (scheduled/held/cancelled/postponed/unknown), city, country_historical, surface, indoor_outdoor, category_as_published, financial_class_as_published, prize_money_amount, prize_money_currency, hospitality, nominal_singles_main_draw, evidence (pole tvrzení → zdroj, stav, poznámka). Výsledkový archiv nesmí sám vyplnit planned_start; alternativně ukládat archive_date s jasně označenou sémantikou. Všechna datumová pole místní civilní datum. Agregace neznámých hodnot transparentní.
+
+Další krok: historické roční kategorie a finanční třídy (nejprve dohledat dobové rulebooky a media guides), následně bodové tabulky, vstupní/losovací pravidla, Finals a pilotní kalendáře.
+
+Stávající research.py/CI chrání původní ATP/GS registr; nové soubory zde nemají jeho validovaný formát. Zelené CI neprokazuje jejich historickou správnost ani úplnost. Neměnit centrální validátor bez samostatného rozhodnutí.

@@ -4,3 +4,7 @@
 - D [S1 §3.01]: up to 2 GS vítězové v prioritním seznamu, RR pravidla a alternate režim; 2004 Gaudio a 2005 náhrady jsou dobové předchůdné realizace, nikoli důkaz úplné totožnosti.
 - D retrospektivně: Wimbledon změna LL 2006, viz ../2005/entries.md S29; samostatný GS 2006 předpis dosud N.
 - N: USOS eligibility, WC protikorupční doplnění a změny formátů podle dobových oznámení, §7.05 a §1.04 ověřit v dalších blocích. Neoznačovat změnu jen na základě pozdějšího znění.
+
+- D S1 §6.21: ATP LL v 2006 nadále rankingový, nikoli los top4 Wimbledonu. Rozsah změny jiných GS N.
+- D S1 §6.13: zákaz kompenzace za WC v soutěžních pravidlech 2006; původní §7.05 a srovnání 2005 ještě ověřit.
+- D S1 §6.02–22: konkrétní normativní věk, entry, kvóty, BYE a odpočinek 2006; podobnost s pozorovanými losy 2003–05 není důkaz stejné historické normy.

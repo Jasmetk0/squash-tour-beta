@@ -1,5 +1,5 @@
 # 2009 — otevřené položky
-**ROZPRACOVÁNO.** Dva celky: reforma/ranking/Finals a entry evidence, dodatky a kandidátní suspendace.
+**PROZKOUMÁNO — první systematický průchod všemi 20 oblastmi, nikoli úplná normativní rekonstrukce.** Dva celky: reforma/ranking/Finals a entry evidence, dodatky a kandidátní suspendace.
 |ID|Oblasti|Další krok|
 |---|---|---|
 |09-01|1–5|Získat originální 2009 Rulebook (archivní odkaz S23 nedostupný), ATP FAQ a amendments; potvrdit 4+8+4+2, MC/Team/DC bucket, přesnou účinnost a přechod ×2, expiry, tie-break.|
@@ -16,3 +16,9 @@
 - 09-02: Q250 final loss0 ověřeno Q16 i Q32; Q+12 při M28/32 a5 při M56. Paris Q24 25/14/0. Zbývají GS body, lower tiers, individuální LL body, univerzální normy.
 - 09-04: 9 dalších obrazově ověřených formulářů, M28/Q32, M56/Q32, LL z předposledního kola, WC seed1, GS Q formáty. Uzávěrky, PR, věk, normativní kvóty a přesné změny LL N. 
 - 09-05: S34 pouze kandidátní suspendační mechanismus, S35 plán, originál N. Jednotný TACP a finanční předpisy dále zkoumat.
+
+## Posun po třetím celku
+- 09-05: S40–43 ověřeny jednotlivé TACP/TADP klauzule a účinnost; úplné roční texty, všechny sazby, reportovací a odvolací režim N; commitment/suspendace stále kandidátní.
+- 09-06: D finanční reformní cíle, Board, Wimbledon úplný M/Q rozpis a USOS min2 bodované akce; N ATP minima/fees, bonus pool, schválené individuální licence a USOS matice.
+- 09-07: Wimbledon finanční evidence doplněna, samostatný GS rulebook a týmové bodové normy N.
+- 09-08: všechny oblasti systematicky posouzeny, zásadní blokace zůstává originál 2009. Všechny skupiny otevřené pro společný audit; nepoužívat status PROZKOUMÁNO jako označení bezpečně importovatelné normy.

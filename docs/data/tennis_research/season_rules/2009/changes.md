@@ -10,3 +10,7 @@
 - D [S33]: ATP stránka zachycená 22.6.2009 uvádí opravené vydání: doplnění §8.06 Final Dispute Resolution (původně 2008 §7.06) na str.163; vynechaná §9.05 B Davis Cup points per doubles played na str.169, původní B přečíslována na C včetně nového bodu 5) na str.170; upřesnění §1.21 A.2(e) hotel accommodation str.21; nový Case and Decision §7.20 A LL selection str.94. Datum účinnosti a přesný text oprav N, nepřenášet z 2008. Debl jen evidenčně jako související amendment, nikoli rozšíření singlové rešerše.
 - D S24–31: potvrzeny Q postupové body 250 5 při M56 vs12 při M28/32; prohry Q finále0 i ve Vienna Q16. Původní kandidátní kladné 3/6 korigovány v doložených strukturách. Queen's LL z předposledního Q kola, Båstad M28/Q32. Příčina, obecná norma a změny proti 2008 N.
 - D S35 dobové reformní oznámení uvádí plán suspendací; O S34 dobový komentář reprodukuje kandidátní mechanismus podle nejvyšších předchozích bodových zisků. Autentická klauzule a skutečné sankce N.
+
+- D S36,S1: reformní finanční cíle Masters 25% prize money a32% závazek proti2005, cca864M kapitálové závazky prvních dvou tříd, 9M marketingový plán. Skutečné čerpání a roční minima N.
+- D S37–38: Wimbledon W750k->850k GBP, M+Q rozpis; D S39 USOS min2 bodované akce pro bonus2009, nikoli důkaz počátku2006.
+- D S40–41: jednotný TACP verze2009 rozeslána prosinec2008, účinnost1.1.2009, prospektivní roční působnost. D S43 konkrétní výklad TADP2009; úplné normy N.

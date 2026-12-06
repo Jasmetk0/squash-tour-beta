@@ -1,5 +1,5 @@
 # ATP 2009 — sezonní pravidla (mužská dvouhra)
-**Stav: ROZPRACOVÁNO — reforma, ranking, Finals, vstupní evidence a dobové dodatky.** Rešerše 2026-12-06. D doloženo, O odvozeno/kandidátní rekonstrukce, N neověřeno, R rozpor. Úplný 2009 Rulebook dosud nezískán (archivní odkaz nevrátil PDF). Nevydávat pozdější pravidla nebo sekundární rekonstrukci za autentický 2009 předpis. [Sources](sources.md), [open](open.md). Bez implementace či převodu na squash.
+**Stav: PROZKOUMÁNO — první systematický průchod všemi 20 oblastmi, výrazné normativní mezery evidovány.** Rešerše 2026-12-06. D doloženo, O odvozeno/kandidátní rekonstrukce, N neověřeno, R rozpor. Úplný 2009 Rulebook dosud nezískán (archivní odkaz nevrátil PDF). Nevydávat pozdější pravidla nebo sekundární rekonstrukci za autentický 2009 předpis. [Sources](sources.md), [open](open.md). Bez implementace či převodu na squash.
 
 ## 1. Reforma a hierarchie
 D [S1 str.825–827, pozn.1–3; S2 pozn.12; S3]: Board schválil Brave New World v roce 2007, účinnost nové struktury 2009. Tři úrovně ATP World Tour Masters 1000, ATP World Tour 500, ATP World Tour 250. Tituly 1000/500/250 bez dřívější variability podle finanční třídy hlavního okruhu. GS a závěrečný World Tour Finals odlišné. D skutečná loga a tabulky S8–S13. Challenger/Futures a týmové soutěže jen rankingové závislosti mimo vlastní ATP Earth (Master v90).
@@ -20,12 +20,15 @@ D S8–S12: pozorované struktury a vstupní statusy v points.md; Wimbledon S18 
 |Oblast|Stav|
 |---|---|
 |13 účast/sankce|D TOP30 a struktura závazku; O rankingové nuly; O dobová reprodukce suspendačního mechanismu, přesné výjimky N; [discipline](discipline.md)|
-|14 finance|D jednotlivé M/Q rozpisy; minima, fee, normy N|
-|15 licence|D hlavní přeměny a soudní spor, jednotlivé licence N|
+|14 finance|D reformní závazky, jednotlivé M/Q rozpisy, Wimbledon M/Q a USOS eligibility; minima, fee, normy N|
+|15 licence|D hlavní přeměny, pravomoc Board a soudní spor; jednotlivé licence N|
 |16 GS|D rankingová vazba S1 pozn.2, Wimbledon draw S18, GS předpis N|
-|17 věk/způsobilost|N|
+|17 věk/způsobilost|D vybrané disciplinární a antidopingové klauzule; věk a kompletní eligibility N|
 |18 změny|[Changes](changes.md)|
 |19 výjimky|Monte Carlo, Davis Cup rankingová vazba, Finals anomálie|
 |20 analytické dopady|verzované points, oddělené rankingové buckety a smluvní závazky, datum přechodu a původní expiry; žádné rozhodnutí o převodu|
 
 D S33, archiv ATP zachycený 22.6.2009: oficiálně potvrzeny čtyři opravy vydání 2009 Rulebooku (dvě vynechané klauzule a dvě upřesnění). §8.06 str.163, §9.05 B/C str.169–170, §1.21 A.2(e) str.21, §7.20 A str.94. Přesný obsah a datum vydání/účinnosti jednotlivých oprav N; archivní datum je nejzazší doložený okamžik publikace oznámení, nikoli datum účinnosti. Kapitolové odkazy nevrátily autentické PDF. Viz changes.md a sources.md.
+
+## Třetí celek
+[Financial](financial.md) a [integrity](integrity.md): reformní závazky, Wimbledon výplaty, USOS, TACP a dobové rozhodnutí CAS k TADP. První průchod všemi 20 oblastmi uzavřen ve smyslu inventury důkazů a mezer, ne jako plně rekonstruovaný předpis. Nedostupný originál 2009 zásadně omezuje normativní závěry. Všechny mezery v open.md, pozdější ročníky nepoužívat zpětně.

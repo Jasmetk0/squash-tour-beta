@@ -12,95 +12,41 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 5
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Read and compare exact result archives
+      - name: Compare ordinary and diagnostic transport results by table
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP"
           python - <<'PY'
-          import hashlib
           import io
           import json
           import os
-          import re
           import subprocess
-          import xml.etree.ElementTree as ET
           import zipfile
           from collections import Counter
-          from pathlib import PurePosixPath
 
-          artifacts = [[47574732996,0,15958038896],[47574732996,1,15960909360],[47574732996,2,15960052628],[47574732996,3,15960147586],[47574732996,4,15961131782],[47574732996,5,15961196783],[47574732996,6,15961661249],[47574732996,7,15960470260],[47574732996,8,15955453895],[47574732996,9,15956084796],[47574732996,10,15955864502],[47574732996,11,15956864326],[47574732996,12,15957243565],[47574732996,13,15959525661],[47574732996,14,15962760690],[47574732996,15,15964522126],[47574732996,16,15970747555],[47574732996,17,15961989620],[47575129495,0,15960687399],[47575129495,1,15961775070],[47575129495,2,15960092975],[47575129495,3,15964778545],[47575129495,4,15965913336],[47575131683,0,15960667598],[47575131683,1,15967273061],[47575131683,2,15956333101],[47575131683,3,15957770092]]
-          history_groups = {}
-          end_results = {}
-          count = Counter()
-
-          def digest(value):
-              return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-
-          def emit(tag, value):
-              print(tag, json.dumps(value, ensure_ascii=True, separators=(",", ":")), flush=True)
-
-          for run, slot, artifact in artifacts:
-              data = subprocess.check_output(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{artifact}/zip"])
+          def read(artifact, arm):
+              data=subprocess.check_output(["gh","api",f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{artifact}/zip"])
               with zipfile.ZipFile(io.BytesIO(data)) as archive:
-                  files = archive.namelist()
-                  for log in sorted(name for name in files if re.match(r"^\d+-[A-Z]/exit\.txt$", name)):
-                      root = str(PurePosixPath(log).parent)
-                      rc = int(archive.read(log))
-                      phases = {}
-                      for name in files:
-                          if name.startswith(f"{root}/scenario/") and name.endswith(".jsonl"):
-                              for line in archive.read(name).splitlines():
-                                  row = json.loads(line)
-                                  phases[row.pop("label")] = row
-                      if "whole" in phases:
-                          requests = sorted(
-                              ((q["method"], q["path"], round(q["wall"], 3), q["status"], section)
-                              for section, phase in phases.items() for q in phase.get("requests", [])),
-                              key=lambda q: q[2], reverse=True,
-                          )
-                          whole, history, work = (phases[k] for k in ("whole", "history", "work"))
-                          hist_hash, work_hash = digest(history), digest(work)
-                          history_groups.setdefault(hist_hash, []).append([run, slot, root, whole["pressure"]])
-                          end_results.setdefault(work_hash, []).append([run, slot, root, whole["pressure"]])
-                          sport_tables = {k:v for k,v in history["tables"].items() if not k.startswith("full_simulation_")}
-                          saves = [x for x in requests if x[0] == "POST" and x[1].endswith("/save")]
-                          emit("BENCH", {
-                              "run":run, "slot":slot, "arm":root, "whole": [whole["wall"],whole["cpu"],whole["rss_kib"]],
-                              "transport":whole["timeout"],"input":whole["input"]["sha256"],"commit":whole["commit"],
-                              "history":hist_hash,"sport_tables":digest(sport_tables),"table_count":len(history["tables"]),
-                              "work":work,"requests":len(requests),"slowest":requests[:3],
-                              "above120":[q for q in requests if q[2] > 120 or q[3] == "TimeoutError"],
-                              "saves":saves,"phases":{k:[round(v["wall"],3),round(v["cpu"],3),v["rss_kib"]] for k,v in phases.items() if k != "whole" and "wall" in v},
-                          })
-                          count["bench_complete"] += 1
-                      elif phases:
-                          errors = [q for p in phases.values() for q in p.get("requests", []) if q["status"] == "TimeoutError"]
-                          emit("TRANSPORT", [run,slot,root,rc,errors])
-                          count["bench_transport_timeout" if errors else "bench_other_failure"] += 1
-                      else:
-                          xml = root+"/junit.xml"
-                          if xml not in files:
-                              emit("OTHER", [run,slot,root,rc])
-                              count["missing_pytest"] += 1
-                              continue
-                          node = ET.fromstring(archive.read(xml))
-                          tests = node.findall(".//testcase")
-                          failures = sum(any(c.find(k) is not None for k in ("failure","error")) for c in tests)
-                          skips = sum(c.find("skipped") is not None for c in tests)
-                          summary = [run,slot,root,rc,len(tests),failures,skips]
-                          if f"{root}/run.log" in files:
-                              lines=archive.read(f"{root}/run.log").decode(errors="replace").splitlines()
-                              summary.append([x for x in lines if re.search(r'"(?:width|revisions|sqlite_bytes)"',x)][-3:])
-                          emit("PYTEST",summary)
-                          count["pytest_arms"] += 1
-                          count["pytest_checks"] += len(tests) - failures - skips
-                  if run == 47574732996 and slot == 16:
-                      emit("W80_PARTIAL_FILES",[f for f in files if f.startswith("5-X/")])
-          emit("TOTAL",count)
-          emit("HISTORY_GROUPS", {k:len(v) for k,v in history_groups.items()})
-          emit("OUTCOME_GROUPS", {k:[len(v), dict(Counter(x[3] for x in v))] for k,v in end_results.items()})
+                  files = [f for f in archive.namelist() if f.startswith(arm+"/scenario/") and f.endswith(".jsonl")]
+                  records = {}
+                  for file in files:
+                      for line in archive.read(file).splitlines():
+                          row = json.loads(line)
+                          records[row.pop("label")] = row
+                  return records
+
+          a=read(15960470260,"2-X")
+          b=read(15956084796,"1-X")
+          if b["whole"]["timeout"] != 120 or a["whole"]["timeout"] != 900:
+              raise RuntimeError("unexpected transport pairing")
+          aa, bb = a["history"].copy(), b["history"].copy()
+          ta, tb = aa.pop("tables"), bb.pop("tables")
+          print("history keys", list(aa))
+          print("history differences",json.dumps({k:[aa.get(k),bb.get(k)] for k in aa.keys()|bb.keys() if aa.get(k)!=bb.get(k)}))
+          print("table differences", json.dumps({k:[ta.get(k),tb.get(k)] for k in sorted(ta.keys()|tb.keys()) if ta.get(k)!=tb.get(k)}))
+          print("matching tables",sum(ta.get(k)==tb.get(k) for k in ta.keys()|tb.keys()))
+          print("same sporting outcome",a["work"]==b["work"],json.dumps(a["work"]))
           PY

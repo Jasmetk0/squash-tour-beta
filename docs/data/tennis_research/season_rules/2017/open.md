@@ -8,10 +8,10 @@ ROZPRACOVÁNO. D = doložené jádro, N = mezera, R = rozpor, O = odvozeno.
 | 4 závazky/bonusy | D jádro | všechny waivers, přesné výplaty |
 | 5 expirace | D jádro | skutečná data rankingů a rollover |
 | 6 Race/Finals | D jádro | finals.md: výběr/RR/finance doloženy; průběžný Race, Next Gen přesný Race cutoff a tie-break N |
-| 7 entry | částečně D | §7.03–04 uzávěrky, alternate priority |
-| 8 vstupy | částečně D | WC/SE/LL a jejich datované změny |
-| 9 los | N | seed geometrie, náhrady a BYE |
-| 10 draw | částečně D | všechny kvóty, GS |
+| 7 entry | D jádro | entries_draws.md + A4; úplné tie-break vstupů a individuální časové výjimky N |
+| 8 vstupy | D jádro | SE trial, WC, LL, alternate revize; úplné regiony Exhibit M a krajní případy N |
+| 9 los | D jádro | seed geometrie a BYE obrazově ověřeny; remake a před-Q výjimky N |
+| 10 draw | D jádro | 11 main a 6 Q kvót obrazově; GS a zvláštní 64 draw N |
 | 11 formáty | částečně D | GS; Next Gen scoring doložen, server/receiver změna přesné datum N |
 | 12 scheduling | částečně D | §7.21, odpočinek, Exhibit K |
 | 13 sankce | částečně D | VIII fines/appeal/suspension, waiver |
@@ -19,8 +19,8 @@ ROZPRACOVÁNO. D = doložené jádro, N = mezera, R = rozpor, O = odvozeno.
 | 15 licence | N | §1.05, Bylaws a kalendář |
 | 16 GS | N | dobový GSB a eventové dokumenty |
 | 17 věk | částečně D | §7.02, D1/D2, lékařské výjimky |
-| 18 změny | částečně D | celý changes notice, časová platnost |
+| 18 změny | částečně D | A4 archivovaný dodatek získán; přílohy s.87/Exhibit W a další revize N |
 | 19 experimenty | částečně D | next_gen.md: původní plán, realizace, WO a experimenty; finální závazný event rulebook, RR remízy, foot fault a přesné změnové datum N |
 | 20 analýza | částečně O | závěrečný audit bez implementace |
 
-Další blok: ATP vstupy, LL, WC, SE, přesné seed geometrie a datované změny 2017. CI stávajícího registru neověřuje historickou správnost sezonních pravidel.
+Další blok: Grand Slamy, formáty, rozvrh a odpočinek; následně finance/sankce/licence a závěrečný audit. PR časová změna již v ranking.md. CI stávajícího registru neověřuje historickou správnost sezonních pravidel.

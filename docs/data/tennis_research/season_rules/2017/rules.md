@@ -1,6 +1,6 @@
 # 2017 — historická pravidla mužského tenisu
 
-**Stav: ROZPRACOVÁNO — druhý blok (ranking, commitment, Finals a Next Gen).** D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Historická evidence, nikoli konfigurace nebo squashový převod.
+**Stav: ROZPRACOVÁNO — třetí blok (ranking, Finals, Next Gen, entry a losy).** D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Historická evidence, nikoli konfigurace nebo squashový převod.
 
 ## Hierarchie a ranking
 D A1 §9.01–03 s.195–200; A2 §1.01 s.7. ATP organizuje World Tour a Challenger; GS, Davis Cup a Futures mají samostatnou autoritu. Rankingová způsobilost zahrnuje GS, ATP Finals, M1000, 500, 250, Challenger a Futures. Davis Cup bez nových bodů, Challenger Finals již v tabulce chybí (na rozdíl od 2016); Next Gen Finals bez bodů dle R1 §2.2.1, nikoli další 1500bodový Finals.
@@ -29,10 +29,13 @@ Top 10 k -21 dnům zákaz Challenger singles, hráči s hypotetickou GS DA nesm�
 | 75000/64000 + H | 1 | 2 |
 | 75000/64000 bez H nebo 50000/43000 | 0 | 0 |
 
-Q WC se do main kvóty nezapočítává; při poklesu mimo top 50 může hráč podepsat Q bez WC. Dle §7.07 se omezení vztahují pouze na singles. Detail ostatních entry/los pravidel a datovaných revizí další blok.
+Q WC se do main kvóty nezapočítává; při poklesu mimo top 50 může hráč podepsat Q bez WC. Dle §7.07 se omezení vztahují pouze na singles. Detail entry/los pravidel v [entries_draws.md](entries_draws.md).
 
 ## Další oblasti
 [finals.md](finals.md) dokládá hlavní ATP Finals včetně výběru, RR a finančních sazeb. [next_gen.md](next_gen.md) pokrývá první Next Gen 2017, věkový cutoff, Race, WC, experimenty a rozdíl plánovaných/skutečných odměn; nulové body a WO o třetí místo. Přesný eventový závazný předpis Next Gen nadále N. Finance: A2 §3.08 obsahuje finanční kompenzaci za schválený on-site withdrawal; podmínky v changes.md, úplné finance později. GS, plánování, disciplína, licence, věk a změny kalendáře v open.md. Žádné rozhodnutí o squash implementaci.
 
 ## Doplnění druhého bloku
 Obrazově ověřeny A2 s.41, F1 s.2–3, N2, N4, N6 a R1 s.74. Květnový plán volby strany při shodě upraven podle dobových listopadových zpráv (server); rozpor se sekundárními zprávami evidován. Finanční R1 W/RU/3rd v rozporu s N8 a N6, viz next_gen.md.
+
+## Doplnění třetího bloku
+Obrazově ověřeny hlavní a kvalifikační kvóty, SE trial 250→500 a seed geometrie A2. A4 archivovaný dodatek potvrzuje změny po Wimbledonu (nový denní alternate list, LL hospitality a PR count při on-site kompenzaci); opraven dřívější nečasovaný PR souhrn. Přesná data viz changes.md.

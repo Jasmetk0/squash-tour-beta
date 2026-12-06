@@ -89,14 +89,17 @@ def decoded_checkpoint_body(body):
 def _json_part_text(part):
     """Strict-validator input for a part of a JSON-decoded body.
 
-    ``pydantic_core.to_json`` writes the same JSON value as ``json.dumps`` for
-    values that came out of a JSON decoder (str keys, dict/list/str/int/float/
-    bool/None), several times faster; the validator parses either text to the
-    same value. A value it cannot write (e.g. a lone surrogate) takes the
-    original ``json.dumps`` path, which reproduces its original behaviour.
+    ONLY for values produced by ``json.loads`` (dict with str keys, list, str,
+    int, float incl. NaN/Infinity, bool, None). For those ``pydantic_core.to_json``
+    writes the same JSON value as ``json.dumps``, several times faster, so the
+    strict validator parses both texts to the same value and accepts or rejects
+    exactly as before. It does NOT agree on values a JSON decoder never
+    produces (``None``/non-str keys, sets, bytes): such bodies are never
+    declared ``_json_decoded`` and keep ``json.dumps``. A value it cannot write
+    (a lone surrogate) takes the original ``json.dumps`` path as well.
     """
     try:
-        return to_json(part)
+        return to_json(part, by_alias=False, inf_nan_mode='constants')
     except ValueError:
         return json.dumps(part)
 
@@ -135,7 +138,6 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
         from beta_engine.domain.tournaments.calendar_global_slots import (
             GlobalCompetitionCheckpoint,
             GlobalSlot,
-            note_checkpoint_part_text,
         )
         from beta_engine.domain.players.calendar_followup_knockout import CalendarFollowupKnockout
         from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
@@ -163,13 +165,7 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
                 raise TypeError('Global checkpoint part must be a versioned object')
             if _parsed_global_parts is not None:
                 return _parsed_global_part(part, _parsed_global_parts, parse, proven)
-            text = _json_part_text(part) if json_pure else json.dumps(part)
-            value = parse(text)
-            # Bind this exact decoded part to the exact bytes it was strictly
-            # validated from (no-op outside a private replay scope); see
-            # calendar_global_slots._checkpoint_part_keys.
-            note_checkpoint_part_text(value, text)
-            return value
+            return parse(_json_part_text(part) if json_pure else json.dumps(part))
 
         json_pure = _decoded is None or _json_decoded
         values = dict(body)

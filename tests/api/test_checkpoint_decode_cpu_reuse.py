@@ -1,20 +1,30 @@
-"""Strict checkpoint decode: faster part encoding and prefix-hash reuse stay exact.
+"""Strict checkpoint decode: faster part encoding and value-keyed prefix-hash reuse stay exact.
 
 Component tests on a genuinely produced v13 checkpoint (real HTTP/SQLite global
-slots and MatchEngine via ``prepared_slots``). Everything is compared with the
-ordinary full canonical hash / the original ``json.dumps`` strict-input path
-computed outside the optimisation.
+slots and MatchEngine via ``prepared_slots``). Oracles are computed outside the
+optimisation: the ordinary full canonical hash and the original ``json.dumps``
+strict-input path.
 """
 
+import gc
 import json
+import math
 
 import pytest
+from pydantic import BaseModel, ConfigDict
+from pydantic_core import to_json
 
 from tests.api.test_calendar_global_slots import copy_database
 from tests.api.test_calendar_tour_flow import command, execute, inspect
 from tests.api.test_saved_revision_history_api import ApiServer
 
 pytestmark = pytest.mark.smoke
+
+
+def _memo():
+    from beta_engine.domain.tournaments import checkpoint_prefix_memo
+
+    return checkpoint_prefix_memo
 
 
 @pytest.fixture
@@ -28,12 +38,15 @@ def raw_checkpoint(tmp_path, prepared_slots):
         with server.app.state.runtime.repository._session_factory() as session:
             raw = session.get(CalendarPlayerSportingCheckpointModel, ("run", "branch")).payload_json
     assert len(json.loads(raw)["events"]) >= 2
-    # The server above legitimately remembered prefix states while executing.
-    from beta_engine.domain.tournaments import calendar_global_slots as slots
-
-    with slots._PART_PREFIX_LOCK:
-        slots._PART_PREFIX_STATES.clear()
+    _memo().clear()  # the server above legitimately remembered states
     return raw
+
+
+@pytest.fixture(autouse=True)
+def _clean_memo():
+    _memo().clear()
+    yield
+    _memo().clear()
 
 
 def _full(value):
@@ -42,21 +55,18 @@ def _full(value):
     return canonical_hash(value.model_dump(mode="json"))
 
 
-@pytest.fixture(autouse=True)
-def _clean_memo():
-    from beta_engine.domain.tournaments import calendar_global_slots as slots
-
-    with slots._PART_PREFIX_LOCK:
-        slots._PART_PREFIX_STATES.clear()
-    yield
-    with slots._PART_PREFIX_LOCK:
-        slots._PART_PREFIX_STATES.clear()
-
-
 def _decode(body):
     from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
 
     return parse_checkpoint_json(None, _decoded=body, _json_decoded=True)
+
+
+def _fingerprint(value):
+    """``value.fingerprint`` inside a fresh private replay scope (one operation)."""
+    from beta_engine.domain.tournaments import calendar_global_slots as slots
+
+    with slots.global_replay_projection_scope():
+        return value.fingerprint
 
 
 class _CountEventEncodings:
@@ -74,6 +84,14 @@ class _CountEventEncodings:
         monkeypatch.setattr(json, "dumps", counted)
 
 
+def _encodings(monkeypatch, value):
+    counter = _CountEventEncodings(monkeypatch)
+    fingerprint = _fingerprint(value)
+    monkeypatch.undo()
+    assert fingerprint == _full(value)
+    return counter.calls
+
+
 # ---------------------------------------------------------------- part encoding
 
 
@@ -82,17 +100,26 @@ def _typed(value):
         return {k: _typed(v) for k, v in value.items()}
     if isinstance(value, list):
         return [_typed(v) for v in value]
+    if isinstance(value, float) and math.isnan(value):
+        return ("float", "nan")
     return (type(value).__name__, repr(value))
 
 
-@pytest.mark.parametrize("value", [
-    {"a": [1, 2.5, -0.0, 1e-05, 1e16, 5e-324, 2**70, True, None, "é😀\n\"\\"], "b": {"c": 0.1}},
+EDGE_VALUES = [
+    {"a": [1, 2.5, -0.0, 0.0, 1e-05, 1e16, 1e22, 5e-324, 2.2250738585072014e-308, 1.7976931348623157e308]},
+    {"ints": [0, -1, 2**53 + 1, -(2**63), 2**64, 10**40, True, False, None]},
     {"nan": float("nan"), "inf": float("inf"), "ninf": float("-inf")},
-    {"deep": [[[[{"x": 1.0}]]]], "empty": {}, "list": []},
-])
+    {"text": ["é😀", "\n\t\r\b\f", "\"\\/", "\x00\x1f\x7f", "  ", "﻿", "", "𝔘𝔫𝔦"]},
+    {"deep": [[[[{"x": 1.0}]]]], "empty": {}, "list": [], "keys": {"": 1, "é": 2, "\x00": 3}},
+]
+
+
+@pytest.mark.parametrize("value", EDGE_VALUES)
 def test_to_json_text_parses_to_the_same_typed_value_as_json_dumps(value):
     from beta_engine.infrastructure.db.calendar_sporting_checkpoint import _json_part_text
 
+    # Every value here is a json.loads output (the only declared input).
+    assert repr(_typed(json.loads(json.dumps(value)))) == repr(_typed(value))
     assert repr(_typed(json.loads(_json_part_text(value)))) == repr(_typed(json.loads(json.dumps(value))))
 
 
@@ -101,6 +128,16 @@ def test_a_value_the_fast_encoder_cannot_write_takes_the_original_path():
 
     surrogate = {"name": "\ud800"}
     assert _json_part_text(surrogate) == json.dumps(surrogate)
+
+
+def test_the_encoders_disagree_only_on_values_a_json_decoder_never_produces():
+    # Documented boundary: these bodies are never declared _json_decoded.
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import _json_part_text
+
+    assert json.loads(_json_part_text({None: 1})) != json.loads(json.dumps({None: 1}))
+    with pytest.raises(TypeError):
+        json.dumps({"s": {1}})
+    assert _json_part_text({"s": {1}}) == b'{"s":[1]}'
 
 
 def test_decoded_json_parse_equals_the_original_json_dumps_parse(raw_checkpoint, monkeypatch):
@@ -125,102 +162,206 @@ def test_a_body_not_declared_json_decoded_never_uses_the_fast_encoder(raw_checkp
     assert storage.parse_checkpoint_json(None, _decoded=json.loads(raw_checkpoint)).events
 
 
-# ------------------------------------------------------------ prefix hash reuse
+def _leaves(value, path=()):
+    if isinstance(value, dict):
+        for key in value:
+            yield from _leaves(value[key], (*path, key))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _leaves(item, (*path, index))
+    else:
+        yield path, value
 
 
-def test_a_second_decode_of_the_same_bytes_skips_every_event_encoding(raw_checkpoint, monkeypatch):
-    from beta_engine.domain.tournaments import calendar_global_slots as slots
+def _replaced(body, path, new):
+    body = json.loads(json.dumps(body))
+    target = body
+    for step in path[:-1]:
+        target = target[step]
+    target[path[-1]] = new
+    return body
+
+
+def _outcome(parse):
+    try:
+        return ("ok", _full(parse()))
+    except (TypeError, ValueError) as exc:
+        return ("error", type(exc).__name__, str(exc))
+
+
+def test_invalid_values_are_rejected_identically_by_both_encodings(raw_checkpoint):
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
 
     body = json.loads(raw_checkpoint)
-    counts = []
-    for _ in range(2):
-        with slots.global_replay_projection_scope():
-            counter = _CountEventEncodings(monkeypatch)
-            decoded = _decode(body)
-            assert decoded.fingerprint == _full(decoded)
-            counts.append(counter.calls)
-        monkeypatch.undo()
-    assert counts[0] - counts[1] == len(body["events"])
+    leaves = list(_leaves(body["events"][-1], ("events", len(body["events"]) - 1)))
+    picked = ([leaf for leaf in leaves if type(leaf[1]) is int][:6]
+              + [leaf for leaf in leaves if type(leaf[1]) is str][:4]
+              + [leaf for leaf in leaves if type(leaf[1]) is float][:3])
+    assert len(picked) >= 6
+    replacements = [True, 1.5, "1", None, float("nan"), float("inf"), 10**40, -1, "é😀", "\ud800", [], {}]
+    compared = rejected = 0
+    for path, _ in picked:
+        for new in replacements:
+            mutated = _replaced(body, path, new)
+            original = _outcome(lambda: parse_checkpoint_json(json.dumps(mutated)))
+            fast = _outcome(lambda: parse_checkpoint_json(None, _decoded=mutated, _json_decoded=True))
+            assert fast == original, (path, new)
+            compared += 1
+            rejected += original[0] == "error"
+    assert rejected > compared // 2  # the cases genuinely exercise rejection
 
 
-def test_an_appended_event_encodes_only_the_new_event_and_matches_the_full_hash(raw_checkpoint, monkeypatch):
-    from beta_engine.domain.tournaments import calendar_global_slots as slots
+# ------------------------------------------------- value-keyed prefix hash reuse
 
+
+def test_the_serializer_writes_exactly_the_canonical_json_mode_value(raw_checkpoint):
+    # The equivalence the memo key relies on (see checkpoint_prefix_memo).
+    value = _decode(json.loads(raw_checkpoint))
+    for part in (value.competition_root, *value.events):
+        direct = to_json(part, by_alias=False, inf_nan_mode="constants")
+        assert direct == to_json(part.model_dump(mode="json"), inf_nan_mode="constants")
+
+
+class _Loose(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    data: dict[str, object]
+
+
+@pytest.mark.parametrize("left,right", [
+    ({"v": {1, 2}}, {"v": [1, 2]}),
+    ({"v": (1, 2)}, {"v": [1, 2]}),
+    ({"v": {None: 1}}, {"v": {"None": 1}}),
+    ({"v": -0.0}, {"v": 0.0}),
+    ({"v": 1}, {"v": 1.0}),
+    ({"v": 1}, {"v": True}),
+    ({"v": float("nan")}, {"v": None}),
+])
+def test_equal_serializer_text_implies_equal_canonical_json_for_loose_values(left, right):
+    from beta_engine.domain.run_packages import canonical_hash
+
+    a, b = _Loose(data=left), _Loose(data=right)
+    for model in (a, b):
+        assert to_json(model, by_alias=False, inf_nan_mode="constants") == to_json(
+            model.model_dump(mode="json"), inf_nan_mode="constants")
+    same_key = to_json(a, by_alias=False, inf_nan_mode="constants") == to_json(b, by_alias=False, inf_nan_mode="constants")
+    if same_key:
+        assert canonical_hash(a.model_dump(mode="json")) == canonical_hash(b.model_dump(mode="json"))
+
+
+def test_a_later_operation_on_an_equal_history_skips_every_event_encoding(raw_checkpoint, monkeypatch):
+    body = json.loads(raw_checkpoint)
+    first = _encodings(monkeypatch, _decode(body))
+    # A different decode (new objects, new scope) of the equal value.
+    second = _encodings(monkeypatch, _decode(json.loads(raw_checkpoint)))
+    assert first - second == len(body["events"])
+
+
+def test_an_appended_event_encodes_only_the_new_event(raw_checkpoint, monkeypatch):
     body = json.loads(raw_checkpoint)
     events = len(body["events"])
-
-    def encodings(prefix_known):
-        with slots._PART_PREFIX_LOCK:
-            slots._PART_PREFIX_STATES.clear()
-        if prefix_known:
-            with slots.global_replay_projection_scope():
-                assert _decode({**body, "events": body["events"][:-1]}).fingerprint
-        counter = _CountEventEncodings(monkeypatch)
-        with slots.global_replay_projection_scope():
-            successor = _decode(body)
-            assert successor.fingerprint == _full(successor)
-        monkeypatch.undo()
-        return counter.calls
-
-    # With the previous history remembered, only the appended event is encoded.
-    assert encodings(False) - encodings(True) == events - 1
+    cold = _encodings(monkeypatch, _decode(body))
+    _memo().clear()
+    assert _fingerprint(_decode({**body, "events": body["events"][:-1]}))
+    warm = _encodings(monkeypatch, _decode(body))
+    assert cold - warm == events - 1
 
 
-def test_reuse_is_bound_to_event_bytes_scope_and_event_order(raw_checkpoint):
-    from beta_engine.domain.tournaments import calendar_global_slots as slots
+def test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash(raw_checkpoint):
+    original = _decode(json.loads(raw_checkpoint))
+    assert _fingerprint(original) == _full(original)
+    variants = [
+        original.model_copy(update={"events": original.events[:-1]}),
+        original.model_copy(update={"events": original.events[:1]}),
+        original.model_copy(update={"events": tuple(reversed(original.events))}),
+        original.model_copy(update={"events": (original.events[-1], *original.events[1:-1], original.events[0])}),
+    ]
+    for variant in variants:
+        assert _fingerprint(variant) == _full(variant)
+    assert _full(variants[2]) != _full(original)  # reordering changes the hash
 
+
+def _first_mutable(value):
+    """The first in-place mutable container (dict/list) reachable inside a model."""
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, BaseModel):
+            for name in reversed(type(item).model_fields):
+                field = getattr(item, name)
+                if isinstance(field, dict) and field and all(type(v) is int for v in field.values()):
+                    return field
+                stack.append(field)
+        elif isinstance(item, (tuple, list)):
+            stack.extend(reversed(item))
+    return None
+
+
+@pytest.mark.parametrize("remembered_first", [True, False])
+def test_in_place_mutation_never_poisons_or_borrows_a_remembered_state(raw_checkpoint, remembered_first):
     body = json.loads(raw_checkpoint)
-    with slots.global_replay_projection_scope():
-        assert _decode(body).fingerprint == _full(_decode(body))
-    # Same decoded parts under another Run/Branch identity: other chain key.
-    with slots.global_replay_projection_scope():
-        original = _decode(body)
-        moved = original.model_copy(update={"run_id": "other-run", "branch_id": "other-branch"})
-        assert moved.fingerprint == _full(moved) != original.fingerprint
-    # Truncated and reordered histories hash to their own full canonical hash.
-    with slots.global_replay_projection_scope():
-        original = _decode(body)
-        assert original.fingerprint == _full(original)
-        truncated = original.model_copy(update={"events": original.events[:-1]})
-        assert truncated.fingerprint == _full(truncated)
-        swapped = original.model_copy(update={"events": tuple(reversed(original.events))})
-        assert swapped.fingerprint == _full(swapped)
-    # A part never decoded from known bytes (no provenance) is hashed in full.
-    with slots.global_replay_projection_scope():
-        original = _decode(body)
-        copied = original.model_copy(update={"events": tuple(e.model_copy() for e in original.events)})
-        assert copied.fingerprint == _full(copied) == original.fingerprint
+    pristine = _full(_decode(body))
+    if remembered_first:
+        assert _fingerprint(_decode(body)) == pristine
+    mutated = _decode(body)
+    container = _first_mutable(mutated.events[-1])
+    assert container is not None, "the produced history has no mutable nested container"
+    key = next(iter(container))
+    container[key] += 1  # in place, bypassing every frozen model
+    assert _full(mutated) != pristine
+    assert _fingerprint(mutated) == _full(mutated)
+    # A fresh, unmodified decode still gets its own pristine hash.
+    assert _fingerprint(_decode(body)) == pristine
+
+
+@pytest.mark.parametrize("run_id,branch_id", [
+    ("a|b", "c"), ("a", "b|c"), ("", "x"), ("é😀", "\"\\"), ("run\x00", "branch\n"), ("x" * 300, "y"),
+])
+def test_unusual_and_ambiguous_identifiers_never_share_a_chain(raw_checkpoint, run_id, branch_id):
+    original = _decode(json.loads(raw_checkpoint))
+    root = original.competition_root.model_copy(update={"run_id": run_id, "branch_id": branch_id})
+    moved = original.model_copy(update={"run_id": run_id, "branch_id": branch_id, "competition_root": root})
+    assert _fingerprint(original) == _full(original)
+    assert _fingerprint(moved) == _full(moved) != _full(original)
+
+
+def test_pipe_separated_identifiers_do_not_collide(raw_checkpoint):
+    original = _decode(json.loads(raw_checkpoint))
+    fingerprints = []
+    for run_id, branch_id in (("a|b", "c"), ("a", "b|c")):
+        root = original.competition_root.model_copy(update={"run_id": run_id, "branch_id": branch_id})
+        moved = original.model_copy(update={"run_id": run_id, "branch_id": branch_id, "competition_root": root})
+        assert _fingerprint(moved) == _full(moved)
+        fingerprints.append(_full(moved))
+    assert fingerprints[0] != fingerprints[1]
+
+
+def test_remembered_states_are_bounded_and_hold_no_model_objects(raw_checkpoint, monkeypatch):
+    memo = _memo()
+    monkeypatch.setattr(memo, "MAX_STATES", 2)
+    value = _decode(json.loads(raw_checkpoint))
+    assert _fingerprint(value) == _full(value)
+    assert 0 < memo.size() <= 2
+    with memo._lock:
+        assert all(type(key) is bytes and len(key) == 32 for key in memo._states)
+        assert all(type(state).__name__.startswith("sha256") or hasattr(state, "hexdigest")
+                   for state in memo._states.values())
+    referrers = [r for r in gc.get_referrers(value.events[-1]) if r is memo._states]
+    assert not referrers
 
 
 def test_outside_a_replay_scope_nothing_is_remembered(raw_checkpoint):
-    from beta_engine.domain.tournaments import calendar_global_slots as slots
-
     decoded = _decode(json.loads(raw_checkpoint))
     assert decoded.fingerprint == _full(decoded)
-    assert not slots._PART_PREFIX_STATES
+    assert _memo().size() == 0
 
 
-def test_a_chain_resumed_from_the_memo_still_serves_later_truncation_and_appends(raw_checkpoint):
-    from beta_engine.domain.tournaments import calendar_global_slots as slots
+def test_an_unserializable_event_hashes_in_full_without_memo(raw_checkpoint, monkeypatch):
+    memo = _memo()
 
-    body = json.loads(raw_checkpoint)
-    with slots.global_replay_projection_scope():
-        assert _decode(body).fingerprint
-    with slots.global_replay_projection_scope():
-        resumed = _decode(body)
-        assert resumed.fingerprint == _full(resumed)
-        for count in range(len(resumed.events), -1, -1):
-            shorter = resumed.model_copy(update={"events": resumed.events[:count]})
-            assert shorter.fingerprint == _full(shorter), count
-        again = resumed.model_copy(update={"events": resumed.events})
-        assert again.fingerprint == _full(resumed)
+    def refuse(previous, event):
+        raise ValueError("cannot write")
 
-
-def test_remembered_prefix_states_are_bounded(raw_checkpoint, monkeypatch):
-    from beta_engine.domain.tournaments import calendar_global_slots as slots
-
-    monkeypatch.setattr(slots, "MAX_PART_PREFIX_STATES", 2)
-    body = json.loads(raw_checkpoint)
-    with slots.global_replay_projection_scope():
-        assert _decode(body).fingerprint
-    assert 0 < len(slots._PART_PREFIX_STATES) <= 2
+    monkeypatch.setattr(memo, "_event_key", refuse)
+    value = _decode(json.loads(raw_checkpoint))
+    assert _fingerprint(value) == _full(value)
+    assert memo.size() == 0

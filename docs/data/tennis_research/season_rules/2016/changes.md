@@ -4,7 +4,7 @@
 | Davis Cup body | do 625 | bez nových bodů | A1 §9.03 G, R1 §266; od 2016; A4 staré body až do expirace |
 | 250 Q | 32 / 4 Q / 3 kola | 16 / 4 Q / 2 kola | A2 §1.02 a A3 §7.08; O počet kol, již prosincové vydání pro 2016 |
 | 250 Q entry | místní sign-in | advance entry 21 dní | A3 §7.03–04; lednové potvrzení detailu ještě N |
-| ATP Q alternate sign-in | 19–21 místní | 16–18 místní | A3 §7.08; Challenger beze změny |
+| ATP Q alternate sign-in | 19–21 místní | do 3.7. 19–21; od 4.7. 16–18 místní | A7 explicitní datum; Challenger beze změny |
 | Masters věková úleva | 31 | 30 | A2 §1.08 s.12, již prosincové vydání pro 2016 |
 | Futures vyšší finanční třída | 15000 | 25000 | ITF R2 + R1 §334.1.1, výslovně od 1.1.2016 |
 | Lékařský formulář členů | dřívější režim | každé 2 roky | A2 §1.07 A.7, explicitně od 1.1.2016, tolerance do 1.4. |
@@ -17,3 +17,13 @@ Bodové hodnoty GS/ATP/Challenger zůstávají podle srovnání tabulek stejné;
 - A6 §1.07 G (únor) a A5 (říjen): všech 12 bonusových řádků zvýšeno oproti 2015; nominální vyšší součet 9 mil. USD, výplata do ledna 2017 výslovně doložena.
 - A1 §9.03 C–F: kontrolované sankční nuly a PR v jádru stejné jako 2015; přesná pravidla v ranking.md. Dříve nalezené výjimky nezaměňovat za nový mechanismus.
 - A5 §4.03 stále obsahuje Challenger Finals, ale C3 potvrzuje nekonání edice 2016 po poslední konané 2015. Datum a forma rozhodnutí o ukončení N. Normativní pravidlo a kalendář odděleně.
+
+## Třetí blok — datované změny a upřesnění
+| Účinnost | Oblast | Důkaz |
+|---|---|---|
+| 2016-04-01 | Stars Program: upřesnění konfliktu sponzorů, komerčního použití záběrů a zákazu návštěvy prostor sponzora nabízejícího sázky na tenis | A7 §1.14 s.15; pravidlo pro pozdější analýzu závazků |
+| 2016-07-04 | ATP Q alternate sign-in končí 18 místo 21; DA finalizace a automatický withdrawal zůstávají 21; Challenger sign-in beze změny | A7 §7.03/04/08/10/11/13 |
+| po 2016-04-16, přesný den N | upřesnění přijetí WC do ATP/Challenger main před začátkem Q | A7 §7.12 case s.100; obdobný případ již S1 |
+| po 2016-06-07, přesný den N | zúžení případu opravy nasazení po startu na chybu při rozhodnutí remízy dvou nasazených týmů; nezobecňovat na singles | A7 case s.93 a 333 |
+
+A7 poslední revize 30.8.2016 není automaticky datum účinnosti. LL základní n+1 algoritmus a seed geometrie v kontrolovaných zněních odpovídají 2015 po květnové změně. Opraven dřívější nepřesný časový rozsah sign-in v rules.md.

@@ -8,9 +8,9 @@ ROZPRACOVÁNO. D = doložené jádro; N = mezera; O = odvozeno.
 | 4 závazky/bonusy | částečně D | bonus_pool.md doložena; nižší práh při všech 3 úlevách a skutečné platby N |
 | 5 expirace | částečně D | konkrétní zánik starých Davis Cup složek a skutečná data rankingů |
 | 6 Race/Finals | D jádro | finals.md: výběr/RR/alternates; zbývá průběžný Race, alternate fee, formální zrušení Challenger Finals |
-| 7 entry | částečně D | lednový text VII, více týdnů, podrobné alternate priority |
-| 8 vstupy | částečně D | §7.10/12/13/20 SE/WC/LL, přesné výjimky |
-| 9 los | částečně D | §7.14–20 seed, BYE, sloty, náhradníci |
+| 7 entry | částečně D | entries_draws.md + A7: časové hranice doloženy; více-týdenní výjimky a kompletní priority shodných rankingů |
+| 8 vstupy | částečně D | entries_draws.md dokládá SE/WC/LL; úplný WC 35+ výčet, regiony SE a před-Q výjimky |
+| 9 los | částečně D | přesné sloty/seed/BYE doplněny; obraz §7.16 a další vacancy výjimky |
 | 10 draw | D jádro | kontrola změn během roku, GS předpis |
 | 11 formáty | N | ATP §1.02/7.21, GS 2016 |
 | 12 scheduling | N | §7.21, Exhibit K a eventové plány |
@@ -19,8 +19,8 @@ ROZPRACOVÁNO. D = doložené jádro; N = mezera; O = odvozeno.
 | 15 licence | N | kapitola I a kalendář, licence vs změna lokality |
 | 16 GS | N | oficiální Grand Slam rulebook 2016 a Wimbledon/USO podklady |
 | 17 věk | částečně D | §7.02 rozhodný den/interval, členství a waiver |
-| 18 změny | částečně D | oficiální changes notice a lednové/pozdější verze |
+| 18 změny | částečně D | A7 z 30.8. získán, změna 4.7. doložena; úplná diff a další verze N |
 | 19 experimenty | N | Rio, další výjimky a formáty; závazky nezaměňovat za ATP body |
 | 20 analýza | částečně O | doplnit po dalších blocích; bez implementace |
 
-Další blok: vstupy, LL, WC, SE, seed geometrie a změny uvnitř sezony v kapitole VII. Nezaměňovat přechodnou existenci starých bodů za nové bodování. CI není validace historické pravdivosti.
+Další blok: GS 2016, zápasové formáty, rozvrh, odpočinek a Rio OH. Nezaměňovat přechodnou existenci starých bodů za nové bodování. CI není validace historické pravdivosti.

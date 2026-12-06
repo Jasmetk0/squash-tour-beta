@@ -172,6 +172,31 @@ neemuluje):
 Fixture proto vznikají skutečným produkčním Restore na revizi uvnitř týdne,
 odkud je dostupný `next-slot`.
 
+### 5.0 Ekvivalence s referenčním enginem
+
+| fixture | revize | příkazy | výsledky | Inspect pohledy | Saved `content_hash` | Restore |
+|---|---|---|---|---|---|---|
+| p32c1-r23 (32 hráčů) | 28 → 32 | 3× next-slot + Restore | identické | identické (vč. `save_projection_fingerprint`) | všech 32 revizí identických | identický `content_hash` revize Restore |
+| W16 (1 040 hráčů, vstup `41755a18…`) | 97 → 99 | 2× next-slot přes restart | identické | identické | všech 99 revizí identických | — (viz níže) |
+
+Každá fáze je samostatný proces:
+
+- A: cold open, krok, Save, konec;
+- B: cold open, krok/Restore, Save, konec;
+- C: cold open, audit všech hashů.
+
+Jediné odchylky jsou fyzické a hlásí se zvlášť: `draft_version` (vlastní čítač
+prototypu) a fyzické tabulky. Kořeny revizí prototypu jsou experimentálně
+nové (K-1). Původní `content_hash`, fingerprint checkpointu, fingerprint Tour,
+preview fingerprint a `save_projection_fingerprint` zůstávají **identické**.
+
+**Produkční nález (W16):** produkční Restore na W16 (98 revizí) byl ve 15GB
+kontejneru ukončen OOM killerem při 13,9 GB RSS, i jako jediná operace v
+čerstvém procesu. Jednoprocesová reference (Inspect → krok → Save → Restore)
+skončila stejně. Restore je proto na W16 v referenci neověřitelný; ekvivalence
+Restore je doložena na p32. Nález patří agentovi produkčních optimalizací;
+zde se neopravuje.
+
 ### 5.1 Tamper / recovery matice (p32c1-r23, 20 případů ve 12 kategoriích: 20/20)
 
 `scripts/experiment_gen2_tamper.py`. Každý případ běží na vlastní kopii čerstvě

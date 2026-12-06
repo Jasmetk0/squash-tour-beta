@@ -1,0 +1,15 @@
+# 2015 — katalog zdrojů
+
+| ID | Zdroj a verze | Použité strany a využitelnost | Omezení |
+|---|---|---|---|
+| A1 | [ATP Official Rulebook 2015, chapter IX, filename 2014dec15](https://www.atptour.com/-/media/files/rulebook/2015/2015_atp_rulebook_chapter_ix_2014dec15.pdf) | §9.03 s. 192,194–195, [s.192](https://www.atptour.com/-/media/files/rulebook/2015/2015_atp_rulebook_chapter_ix_2014dec15.pdf#page=2), [s.194](https://www.atptour.com/-/media/files/rulebook/2015/2015_atp_rulebook_chapter_ix_2014dec15.pdf#page=4), [s.195](https://www.atptour.com/-/media/files/rulebook/2015/2015_atp_rulebook_chapter_ix_2014dec15.pdf#page=5) | Primární indexované strany; přímé PDF nedostupné, žádný hash ani obrazový audit. |
+| A2 | [ATP Official Rulebook 2015, filename 2015jan18](https://www.atptour.com/-/media/files/rulebook/2015/2015_atp_rulebook_2015jan18.pdf) | §7.09 s.91, §7.10 s.94, §7.13 s.99, §9.04 C s.197; použity jednotlivé indexované strany #page=91,94,99,197 | Primární, přímé PDF nedostupné. |
+| A3 | [Changes to the published 2015 ATP Official Rulebook](https://www.atptour.com/~/media/files/rulebook/2015/2015-atp-rulebook-changes_2015sep15.pdf) | titulní strana revize 02.09.2015; [PDF str. 3](https://www.atptour.com/~/media/files/rulebook/2015/2015-atp-rulebook-changes_2015sep15.pdf#page=3) §1.07 D, §9.03 G, Exhibit O, §7.09/7.20 | Primární indexované strany; kumulativní, název souboru není datum účinnosti. |
+| A4 | [2015 ATP Rulebook_14jul1645, textové zrcadlo kapitoly VII](https://paperzz.com/doc/8155962/2015-atp-rulebook_14jul1645.indd) | §7.02–7.04, §7.07–7.09, §7.18–7.19, s.81–107 | Dobový text na neoficiálním hostingu, částečné kapitoly, tabulky se mohou při převodu rozpadat; neplatí automaticky pro celý rok. |
+| G1 | [Grand Slam Board, Official Grand Slam Rule Book 2015](https://www.tennis.com.au/wp-content/uploads/2015/02/GS-Rulebook-2015-F.pdf) | Rules I.B–D s.1, Regulations I.C–G s.3, I.J–L s.4–5, I.Z s.22; plný PDF text 77 stran, obraz s.22 zkontrolován | Primární, konkrétní turnajové odlišnosti nutno doplnit. Tištěná strana = PDF index minus 4. |
+| S1 | [Open Era Rankings, 2009–2018 rules](https://www.openerarankings.com/RankingRules2009) | sekundární popis 52 týdnů, výjimka Futures | agreguje období; nebrat jako jediný důkaz přesné roční výjimky |
+| S2 | [2015 ATP World Tour, point distribution](https://en.wikipedia.org/wiki/2015_ATP_World_Tour) | sekundární kontrola rozvinutí bodové tabulky a Davis Cupu | proměnlivý sekundární zdroj; primární footnotes s.196 ještě N |
+| S3 | [Changes 2015, textové zrcadlo](https://www.scribd.com/document/326722558/2015-Atp-Rulebook-Changes-2015sep15) | kontrola dostupnosti kumulativního dodatku | formátování škrtů/kurzívy neúplné, A3 má přednost |
+| S4 | [Historický katalog rulebooků](https://livetennisapi.com/data/tennis-rulebooks) | vodítko k archivům 2014–2019 a ročním change notices | nebyly z něj extrahovány normativní hodnoty |
+
+Kontrola 2026-12-06. Žádné kompletní bajty ATP PDF ani SHA-256 nebyly získány; G1 čten webovým PDF prohlížečem bez lokálního hashe.

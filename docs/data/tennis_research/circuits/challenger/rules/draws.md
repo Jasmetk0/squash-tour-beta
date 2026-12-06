@@ -17,6 +17,10 @@ D pro obecný mechanismus §7.09, §7.15–18 v dobových dokumentech 2019 [CH-D
 
 Sekundární roční přehledy DE a EN shodně uvádějí u Brasília Challenger II (13.8.1990) los 64S/32D, nikoli obvyklý 32S/16D. Viz [seasons/1990.json](../seasons/1990.json), zdroje DE1990/EN1990. Jde o hlášenou velikost konkrétní edice, nikoli ověřený nominální předpis nebo původní los; nelze z ní odvodit seed/bye ani další historické kvóty. Zbylých 70 řádků německého přehledu uvádí 32S/16D. Sekundární rekonstrukce MD32 pro 1990 tedy není univerzální.
 
+### Doplnění pilotu 2023 — CH175
+
+Dobový [ATP kalendář u RCTB1899](https://www.rctb1899.es/sites/default/files/paragraf/arxius/2023-atp-challenger-calendar-as-of-24-aug-2023_0.pdf), vnitřní verze 1.8.2023, s.2–3 obrazově ověřeny: Phoenix (týden 13.3.) nominálně 32S/24Q/16D, zatímco Aix-en-Provence a Cagliari (týden 1.5.) a Bordeaux a Turin (týden 15.5.) 28S/16Q/16D. Výjimka MD28 tedy existovala již v prvním roce CH175. N pro individuální entry kvóty, skutečné obsazení a průběh. Odkaz na [sezonní pilot](../seasons/2023.json), CAL2023. Neztotožňovat týden kalendáře se skutečným dnem startu, Phoenix/Aix/Cagliari mají uvedený úterní start.
+
 ## Kvalifikační struktury
 
 | Q pole | Počet postupů | Sekcí | Pozic na sekci | Kol plné sekce | Nasazených |
@@ -46,6 +50,7 @@ Při neobsazené Q podle §7.18 C (2019 i 2026): nejprve bye nejvýše nasazený
 | 2020 pandemie | MD32 | Q16/4 | červenec; srpnové varianty LL také 48/4 |
 | 2021 | MD32 | Q16/4 | únorový dodatek; další 48/4 protokol, výskyt N |
 | 2022–2026 | MD32 | Q24/6 | dobová evidence každého roku, v 2022 už únor [CH-D03] |
+| 2023 čtyři evropské CH175 | MD28 | Q16/4 (4 postupy O) | vizuální plán 1.8.2023; Phoenix MD32/Q24 |
 | 2025/26 vybrané CH175 | MD28 | Q16/4 (4 postupy O z běžného sekčního schématu; specifické kvóty N) | plánované kalendáře, nikoli skutečné losy |
 
 Tato tabulka pouze indexuje evidenci v modulech entries; nezvyšuje počet sezon s ověřenou normou nad 15/37. Neodvozuje se žádná výjimka CH50/175 pro jiný rok.

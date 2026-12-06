@@ -323,6 +323,23 @@ def case(args):
     out = root / "result.json"
     events = []
     result["events"] = events
+    if args.cprofile:
+        import cProfile
+        import pstats
+
+        from beta_engine.infrastructure.db import repositories as _repositories
+
+        _original = _repositories.SimulationPersistenceRepository.restore_branch_saved_revision_atomically
+
+        def _profiled(self, *a, **k):
+            profile = cProfile.Profile()
+            try:
+                return profile.runcall(_original, self, *a, **k)
+            finally:
+                with open(root / "restore.cprofile.txt", "w") as out:
+                    pstats.Stats(profile, stream=out).sort_stats("cumulative").print_stats(70)
+
+        _repositories.SimulationPersistenceRepository.restore_branch_saved_revision_atomically = _profiled
     if args.trace:
         if args.malloc_stats:
             MSTATS.append(root)
@@ -465,6 +482,7 @@ def main(argv=None):
     c.add_argument("--step-action", default="transition")
     c.add_argument("--tracemalloc", action="store_true", help="With --trace: tracemalloc snapshots (3-5x slower)")
     c.add_argument("--deterministic-ids", action="store_true", help="Counter-based entity ids (A/B byte comparison)")
+    c.add_argument("--cprofile", action="store_true", help="cProfile of the Restore request thread (attribution only, never a timing sample)")
     c.add_argument("--malloc-stats", action="store_true", help="pymalloc/glibc/smaps breakdown after each phase")
     c.add_argument("--trim-probe", action="store_true", help="Record RSS after gc.collect() and malloc_trim(0) per phase")
     c.add_argument("--trace", action="store_true", help="Record per-step RSS inside Restore (diagnostic wrappers)")

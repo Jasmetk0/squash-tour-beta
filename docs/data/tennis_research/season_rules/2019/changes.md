@@ -30,3 +30,8 @@ Plán 2018 odstranit všechny ATP body pod Challengerem od2020 byl v průběhu 2
 - A8 raná verze obrazově potvrzuje původní CH ITF rezervy 4/6, pozdější A4 s.104 bez rezerv. Dubnové 5/7 podle A5 textu, chybí obraz změny. Q4/2 seeds2, CH LL vždy los obou poražených, poté eligible alternates.
 - Exhibit M 2019 New York přidán před Rio, SE trial pokračuje. A8 §7.10 A.1.d výjimka při nedostupném 500 SE pro regionální 250; přesné datum zavedení N.
 - A5 1.7. still competing: A4 s.92 explicitní následná možnost WC/doubles pro withdrawal i automatické odstranění, oddělit od běžného late withdrawal. A8 §7.07 play-up podle nových CH kategorií, §7.01–02 věk/poplatky obrazově pro další blok.
+
+## Čtvrtý blok
+- AO2019 10bodový deciding TB při6:6, Wimbledon 7bodový při12:12, RG advantage, USO 7bodový při6:6. Ohlášené snížení seedů na16 nebylo provedeno. GSB úplná 2019 norma N, G11 WIM LL a grass seed formula obrazově ověřeny.
+- AO Heat Stress Scale 1–5, desetiminutová pauza po třetím setu při4.0 a referee suspension při5.0. USO Q plán rozšířen ze4 na5 dnů.
+- A8 §6.01 G: 2019 Masters clock povinný každý kurt od Q, 500/250 doporučený; 2020 plán vše ATP Tour. §7.21 B.3 obě CH Q utkání první den jako první zápasy bez výjimky. G.1 středeční start zahrnuje ITF M25, specifické 7 kontinentů, ne SE regiony.

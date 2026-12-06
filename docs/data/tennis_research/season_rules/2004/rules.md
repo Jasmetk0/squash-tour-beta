@@ -1,8 +1,8 @@
 # ATP 2004 — sezonní pravidla (mužská dvouhra)
-**Stav: ROZPRACOVÁNO — první celek: ranking, olympijský vliv, kvalifikace Masters Cup.** Rešerše 2026-12-06. D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. Zdrojové klíče v [sources](sources.md); otevřené položky v [open](open.md). Historická fakta, žádná změna runtime ani importu.
+**Stav: ROZPRACOVÁNO — ranking, olympijský vliv, kvalifikace Masters Cup a dobová vstupní/formátová evidence.** Rešerše 2026-12-06. D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. Zdrojové klíče v [sources](sources.md); otevřené položky v [open](open.md). Historická fakta, žádná změna runtime ani importu.
 
 ## 1–5. Hierarchie a ranking
-D [04-S1,S2]: systém zavedený v roce 2000, kalendářní Champions Race paralelní ke vstupnímu rankingu; pro většinu hráčů 18 započitatelných výsledků (4 GS + 9 vrcholných ATP turnajů + 5 nejlepších dalších). N: přesné znění výjimek a povinných nul 2004, expirace, pravidla shod a kvalifikace; pracovní dobová rekonstrukce pro éru 2000–08 je pouze vodítkem [04-S3,S4]. Bodové stupnice dosud nepovažujeme za potvrzené pro tento rok; viz [points](points.md). D [04-S5]: oficiální archiv eviduje 2004 devět Masters; moderní název kategorie v archivu není autentický historický název. Historické kategorie GS, Tennis Masters Series, International Series Gold, International Series, Masters Cup a nižší okruhy jsou kandidátní struktura podle období [04-S3,S4]; ověřit na dobovém kalendáři.
+D [04-S1,S2]: systém zavedený v roce 2000, kalendářní Champions Race paralelní ke vstupnímu rankingu; pro většinu hráčů 18 započitatelných výsledků (4 GS + 9 vrcholných ATP turnajů + 5 nejlepších dalších). N: přesné znění výjimek a povinných nul 2004, expirace, pravidla shod a kvalifikace; pracovní dobová rekonstrukce pro éru 2000–08 je pouze vodítkem [04-S3,S4]. Bodové stupnice dosud nepovažujeme za potvrzené pro tento rok; viz [points](points.md). D [04-S5]: oficiální archiv eviduje 2004 devět Masters; moderní název kategorie v archivu není autentický historický název. D [04-S19,S21,S22,S25]: dobové názvy International Series, International Series Gold a Tennis Masters Series na originálních losech; úplný kalendář a nižší okruhy ještě ověřit.
 
 ## 6. Masters Cup — konkrétní pravidlo roku 2004
 D [04-S6, 12.9.; 04-S7, 10.11.; 04-S8, 14.11.]: sedm nejlepších Champions Race; osmé místo pro nejvýše umístěného vítěze GS mimo kvalifikovanou sedmičku, pokud skončí mezi nejlepšími 20. Při absenci takového šampiona je standardní osmička silně odvoditelná, ale úplný fallback a více šampionů/odstoupení vyžadují normativní text. Skutečná aplikace: Gaudio (vítěz RG, Race 10.) kvalifikován, Agassi (8.) nezískal řádné místo. Nezaměnit Entry System a Race ani předturnajový Race s konečným žebříčkem po Masters Cup.
@@ -15,16 +15,17 @@ O: Race 20/RR výhra, +40/SF, +50/F; Entry 100/200/250 (max 750) podle dobových
 Olympiáda není součástí schválené skladby ATP Earth dle Masteru v90 §4.12. Zde pouze historická externí rankingová závislost a kalendářní vliv. Podrobnosti viz [olympics](olympics.md); žádný nový turnajový profil ani rozšíření produkčního rozsahu.
 
 ## Evidence zbývajících oblastí
-| Oblast | Stav po prvním celku |
+Dobové vzorky pro 7–12 a 14 viz [entries.md](entries.md).
+| Oblast | Stav po druhém celku |
 |---|---|
-| 7 entry | D olympijské rankingové datum a rezervy Masters Cup; běžné ATP/GS lhůty N |
-| 8 vstup | D olympijské WC/INV/A v legendě a Masters Cup alternate; ATP DA/WC/Q/LL/SE/PR normy N |
-| 9 los/seedy | olympijské datum Entry System v entry list; přesné seed pravidlo N |
-| 10 struktury | D Masters Cup 8, Olympics 64; ostatní normy N |
-| 11 formát | D Masters Cup BO5 plán vs BO3 skutečnost; ostatní N |
+| 7 entry | D olympijské rankingové datum a rezervy Masters Cup; D konkrétní ATP cutoffs; běžné ATP/GS lhůty N |
+| 8 vstup | D olympijské WC/INV/A v legendě a Masters Cup alternate; D ATP/GS DA/WC/Q/LL/Alt a konkrétní PR, O SE Marseille; normy N |
+| 9 los/seedy | D Wimbledon grass formula jako systém, náhrady seedů, Paris BYE a náhrady; přesný vzorec a obecné procedury N |
+| 10 struktury | D Masters Cup 8, Olympics 64; D vzorky ATP/GS M a Q [04-S19–27]; ostatní normy N |
+| 11 formát | D Masters Cup BO5 plán vs BO3 skutečnost, Paris F BO5, Wimbledon Q BO3/BO5 a advantage set; ostatní N |
 | 12 plánování | D Athens 15–22.8., Houston 13–21.11.; ostatní normy N |
 | 13 povinná účast | N přesná definice a sankce 2004 |
-| 14 finance | D Masters Cup výsledné výplaty; obecné TFC a distribuce N |
+| 14 finance | D Masters Cup výsledné výplaty, částky v ATP záhlavích; obecné TFC a distribuce N |
 | 15 licence | N |
 | 16 GS | D zvláštní kvalifikace šampiona na Masters Cup; ostatní N |
 | 17 věk/způsobilost | D olympijský národní limit, ostatní N |

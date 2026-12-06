@@ -22,3 +22,24 @@ Rešerše 2026-12-06. Datum publikace/archivace není účinnost. PDF bajty/hash
 |04-S18|[Wikipedia Tennis at Summer Olympics](https://en.wikipedia.org/wiki/Tennis_at_the_Summer_Olympics), Point distribution|sekundární, hranice Sydney/Athens v rozporu s AFP|
 
 Nedostupné: ATP 2004 Houston mds.pdf (https://www.protennislive.com/posting/2004/605/mds.pdf); úplný ATP Rulebook 2004. Další vodítka: ITF Olympic Tennis Event 2004 Regulations, Media Guide, Qualification a Ranking Points archivované 23.8.2004 v referencích 04-S13. Nezískání souboru neznamená neexistenci.
+
+## Druhý celek — vstup, los a formáty
+| ID | Zdroj a lokátor | Využitelnost |
+|---|---|---|
+|04-S19|[ATP Auckland M](https://www.protennislive.com/posting/2004/301/mds.pdf), str. 1|primární dobový los, screenshot ověřen; textový parser zaměňuje WC a W/O|
+|04-S20|[ATP Auckland Q](https://www.protennislive.com/posting/2004/301/qs.pdf), str. 1|primární dobový los, screenshot ověřen|
+|04-S21|[ATP Rotterdam M](https://www.protennislive.com/posting/2004/407/mds.pdf), str. 1|primární dobový los, screenshot ověřen; Gold logo|
+|04-S22|[ATP Toronto M](https://www.protennislive.com/posting/2004/421/mds.pdf), str. 1|primární dobový los, screenshot ověřen, LL náhrady|
+|04-S23|[ATP Toronto Q](https://www.protennislive.com/posting/2004/421/qs.pdf), str. 1|primární dobový los, screenshot ověřen|
+|04-S24|[ATP Paris Q](https://www.protennislive.com/posting/2004/352/qs.pdf), str. 1|primární dobový los, screenshot ověřen, 24 hráčů|
+|04-S25|[ATP Paris M](https://www.protennislive.com/posting/2004/352/mds.pdf), str. 1|primární dobový los, screenshot ověřen; rozpor Alt/LL|
+|04-S26|[AELTC Wimbledon M](https://assets.wimbledon.com/archive/draws/pdfs/draws/2004_MS_A4.pdf), str. 1, poznámka pod losem|oficiální archiv, screenshot ověřen; seed replacement, chybí jedna Q značka|
+|04-S27|[AELTC Wimbledon Q](https://assets.wimbledon.com/archive/draws/pdfs/draws/2004_QS_A4.pdf), str. 1|oficiální archiv, screenshot ověřen, 16 postupujících|
+|04-S28|[Guardian, Injury may force Nalbandian out of Wimbledon](https://www.theguardian.com/sport/2004/jun/19/wimbledon2004.wimbledon1), 19.6.2004|dobový tisk, LL náhrady včetně podmíněné před startem|
+|04-S29|[ABC, Johansson eyes 2004 comeback](https://www.abc.net.au/news/2003-12-03/johansson-eyes-2004-comeback/100060), 3.12.2003|dobové oznámení PR pro konkrétního hráče|
+|04-S30|[Talk Tennis, ATP Costa Do Sauipe & Marseille](https://tt.tennis-warehouse.com/index.php?threads%2Fatp-costa-do-sauipe-marseille-tues-results-news-e.423%2F=), dobový příspěvek 2004|neověřený přepis preview, vodítko k SE; ne primární norma|
+|04-S31|[Irish Times, Williams and Federer top Wimbledon seeds](https://www.irishtimes.com/news/williams-and-federer-top-wimbledon-seeds-1.982380), 16.6.2004|dobová grass korekce a konkrétní rozdíly v pořadí|
+|04-S32|[AELTC Compendium 2020](https://www.wimbledon.com/pdf/2020_Compendium.pdf#page=279), tištěná str. 279, Seeding|oficiální retrospektiva 32 seedů od 2001, surface formula 2002–19; text dostupný, screenshot selhal|
+|04-S33|[AELTC Media Information 2015](https://www.wimbledon.com/pdf/Media_Information_2015.pdf#page=16), PDF str. 16, FAQs|oficiální vzorec 2015, screenshot ověřen, kandidátní vodítko pro 2004, ne dobový předpis 2004|
+
+Nedostupné: Rotterdam Q (407/qs.pdf), Marseille M (496/mds.pdf), pokusy 404/mds.pdf a qs.pdf. Moderní GS rulebook 2024 a ATP 2006/07/2013 nalezeny vyhledáváním, nepoužity pro přesné hodnoty 2004. PDF bajty/hash nezískány.

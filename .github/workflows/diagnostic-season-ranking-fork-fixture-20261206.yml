@@ -1,0 +1,42 @@
+name: Season ranking fork fixture baseline and candidate
+
+on:
+  push:
+    branches: [diagnostic/season-fork-ranking-test-boundary-20261206]
+    paths: [.github/workflows/diagnostic-season-ranking-fork-fixture-20261206.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Fast CI locked backend dependencies
+        run: python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - name: Reproduce the exact failure on current buuk
+        env:
+          GITHUB_EVENT_NAME: native_full_simulation_acceptance
+        run: |
+          set -euo pipefail
+          git switch --detach da1a2668dbfd97383da01877b2b245ab7da9613a
+          code=0
+          PYTHONPATH=src:. python -m pytest -vv 'tests/infrastructure/test_season_transition_fork_bundle.py::test_sqlite_full_61_week_season_fork_restores_independent_history' > "$RUNNER_TEMP/ranking-baseline.log" 2>&1 || code=$?
+          cat "$RUNNER_TEMP/ranking-baseline.log"
+          test "$code" = 1
+          grep -F 'ValueError: Ranking fork has no Saved Revision or checkpoint boundary' "$RUNNER_TEMP/ranking-baseline.log"
+      - name: Run the complete fixture module and ranking API suite on the exact candidate
+        env:
+          GITHUB_EVENT_NAME: native_full_simulation_acceptance
+        run: |
+          set -euo pipefail
+          git switch --detach 2f49f548efbfe6cbd9d220bfc2d2afce1f664a81
+          git diff --stat da1a2668dbfd97383da01877b2b245ab7da9613a HEAD
+          PYTHONPATH=src:. python -m pytest -vv 'tests/infrastructure/test_season_transition_fork_bundle.py' 'tests/api/test_admin_ranking_candidates_api.py' -rA

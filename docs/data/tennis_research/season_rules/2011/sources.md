@@ -12,3 +12,16 @@ S10 [ATP Paris Q 2011](https://www.protennislive.com/posting/2011/352/qs.pdf), s
 S11 [ATP Rotterdam Q 2011](https://www.protennislive.com/posting/2011/407/qs.pdf), text str.1 dostupný, screenshot selhal.
 S12 [2011 ATP Challenger Tour](https://en.wikipedia.org/wiki/2011_ATP_Challenger_Tour), sekundární cutoff a bodování.
 N Monte Carlo Q a Vienna Q pod standardními cestami 2011 nedostupné. Úplný 2011 rulebook a amendments, individuální ledgery, GS/ITF normy, PDF bajty/hash N.
+
+## Druhý celek
+S13 [ATP Halle Q 2011](https://www.protennislive.com/posting/2011/500/qs.pdf), str.1 obraz ověřen.
+S14 [ATP Halle M 2011](https://www.protennislive.com/posting/2011/500/mds.pdf), str.1 obraz ověřen.
+S15 [ATP Dubai Q 2011](https://www.protennislive.com/posting/2011/495/qs.pdf), str.1 obraz ověřen.
+S16 [ATP Dubai M 2011](https://www.protennislive.com/posting/2011/495/mds.pdf), str.1 obraz ověřen; chybné logo250 vs body500.
+S17 [ATP Washington Q 2011](https://www.protennislive.com/posting/2011/418/qs.pdf), str.1 obraz ověřen.
+S18 [ATP Washington M 2011](https://www.protennislive.com/posting/2011/418/mds.pdf), str.1 obraz ověřen.
+S19 [ATP Queen's Q 2011](https://www.protennislive.com/posting/2011/311/qs.pdf), str.1 obraz ověřen, M PDF nedostupný.
+S20 [AELTC Wimbledon Q 2011](https://assets.wimbledon.com/archive/draws/pdfs/draws/2011_QS_A4.pdf), str.1 obraz ověřen.
+S21 [AELTC Wimbledon M 2011](https://assets.wimbledon.com/archive/draws/pdfs/draws/2011_MS_A4.pdf), str.1 obraz ověřen.
+S22 [Sports Stack Exchange — ranking vs race](https://sports.stackexchange.com/questions/3161/how-can-a-player-have-more-points-in-race-rankings-than-in-the-atp-world-ranking), odpověď7.9.2013 ř.98–105, reprodukce tehdejšího ATP FAQ, nikoli získaný originál. Rozhodnutí Board listopad2011 pro2012/13.
+S23 [ATP rulebook 2012 text mirror str.10](https://www.yumpu.com/en/document/view/13775913/atp-tennis-rules-jogo-equipment/10) a [str.188](https://www.yumpu.com/en/document/view/13775913/atp-tennis-rules-jogo-equipment/188), indexované fragmenty s 2012 daty, přímá stránka blokována JS. Pouze 2012 komparátor, ne 2011 norma. Ověřit úplný originál v následující sezoně.

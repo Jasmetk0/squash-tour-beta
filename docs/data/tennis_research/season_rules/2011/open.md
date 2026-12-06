@@ -1,5 +1,5 @@
 # 2011 — otevřené položky
-**ROZPRACOVÁNO.** První celek ranking, Masters Q, ATP a CH Finals.
+**ROZPRACOVÁNO.** Dva celky: ranking, Masters Q, ATP/CH Finals, vstupní evidence a commitment.
 |ID|Oblasti|Další krok|
 |---|---|---|
 |11-01|1–5|Získat originální 2011 rulebook, IX a amendments; potvrdit datum 4+2 -> best6, Monte Carlo tiebreak, buckety a expiry.|
@@ -10,3 +10,10 @@
 |11-06|14–15|Finance, licence, USOS, bonus pool, GS výplaty.|
 |11-07|16,19|GS rulebook, týmové body a výjimky.|
 |11-08|18,20|Audit všech 20 oblastí, přesný 2010/11/12 diff, bez implementace.|
+
+## Posun po druhém celku
+- 11-01: O S22 listopad2011 Board rozhodnutí pro2012/13, pozdější komparátor S23 Best6. Původní rozhodnutí a přesný účinný přechod stále N.
+- 11-02: S13–19 potvrzují ATP250/500 Q a tři M stupnice; Masters konflikt a GS Q/CH/Futures ledger N.
+- 11-04: devět dalších obrazově ověřených formulářů, M/Q struktury, WC/LL a GS formáty. Normativní uzávěrky, věk, PR, seedy, SE a scheduling N.
+- 11-05: S22 4x500 jako podmínka budoucí flexibility; S23 jen 2012 norma, nepřenášet zpět. Přesná 2011 commitment a sankce N.
+- 11-07: Wimbledon pět LL z Q finále, GS pravidlo výběru N. Další blok finance, licence, integrity a team points, závěrečný audit.

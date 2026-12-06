@@ -31,3 +31,12 @@ R: S2 menší Masters od2010 Q25/16, avšak oba 2011 formuláře25/14. D rozdíl
 |F15k/10k+H|27|15|8|3|1|0|
 |F10k|18|10|6|2|1|0|
 R16 CH50k bez H proti35k+H může mít rozdílné hodnoty (pozdější 2013 text uvádí7/6, nikoli důkaz 2011); 150k a jiné finanční třídy N. První prohry kandidátně0. H hospitality. CH Finals samostatná aditivní stupnice v challenger_finals.md. 
+
+## Druhý blok — Q a M obrazy
+|Akce|kategorie|Q sloty|Q+|Q final loss|předchozí prohra|Q odměny F/předchozí|
+|---|---:|---:|---:|---:|---:|---|
+|Halle S13|250|32|12|6|0|EUR1110/535|
+|Dubai S15|500|16|20|10|0|$1280/700|
+|Washington S17|500|24|10|4|0|$775/400|
+|Queen's S19|250|32|5|3|0|EUR1010/490|
+D stejné čtyři kombinace jako kontrolované 2010. M Halle S14 250/150/90/45/20/0, W/F/SF/QF/R16/první EUR114750/60400/32750/18650/11000/6505. Dubai S16 500/300/180/90/45/0, $386000/181500/85000/40525/20670/11370, navzdory chybnému logu250. Q Dubai záhlaví $1619500 a M $2233000, druh veličin neidentifikován; neztotožnit automaticky s TFC/on-site. Washington S18 M48/64 500/300/180/90/45/20/0, $264000/122000/59000/27500/14050/7585/3965. Záhlaví $1166400. Symbol $ zachován. S20–21 GS losy neobsahují bodovou tabulku. Individuální LL ledger N.

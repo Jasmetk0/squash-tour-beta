@@ -64,3 +64,7 @@ Odvozeno: counting four legs as four competition opportunities is distinct from 
 ## Open work
 
 Find dated ITF Satellite regulations for 1990s and 2000–2006 (including Masters capacity, participation obligation, qualifying, seeds, withdrawals, full CP conversion, purse and accommodation). Audit annual calendar coverage and last circuit. Do not treat modern Futures or WTT rules as Satellite rules.
+
+## Second-pass contemporary ITF guide
+
+[ITF Guide for Parents](https://www.jsalastennisprofessional.com/uploads/6/0/6/2/6062076/itf_guide_for_parents.pdf), printed pp.10–11, 1999 context: p.10 visually checked (index9), p.11 text. First three Satellite legs normally 32 draw =20 ranking places +8 qualifiers +4 national-association WCs; best24 across three weeks qualify to Masters; only those 24 receive world ranking points according to guide. This primary-authored explanatory source corroborates later reports but is not a complete annual regulation; actual mandatory Masters play/withdrawal treatment still open. Guide reports more than 400 annual tournament weeks across Satellites and Futures, not 400 independent ranking results or a precise 1999 count. See [early junior evidence](../../juniors/early-ranking-1999-2009.md) and [conversion evidence](circuit-points-and-conversion.md).

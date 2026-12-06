@@ -20,7 +20,8 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install Fast CI locked backend dependencies
-        run: python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - name: Reproduce the exact failure on current buuk
         run: |
           set -euo pipefail

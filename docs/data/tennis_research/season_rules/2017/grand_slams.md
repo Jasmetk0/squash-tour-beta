@@ -45,3 +45,5 @@ Přesná finální pre-match penalty tabulka a výjimky N. Odlišit běžný ATP
 G13 (WTA dobové oznámení a AO retrospektiva) a G14 (dobové AP): od 2018 50 % odměny za první kolo při schváleném pozdním zdravotním odstoupení on-site a druhá polovina pro LL; přesné lhůty ověřit v profilu 2018. AO 2018 plánovaná 25sekundová časomíra; 16 namísto 32 seeds plánováno na 2019, později výslovně opuštěno, 32 zůstalo. Ani jednu budoucí změnu nepřidělovat GS 2017 jako účinnou normu. 
 
 O: model musí oddělit nominální a realizované vstupní statusy, hierarchii seed přesunů, scoring rozhodujícího setu, eventovou fázi a datum účinnosti trialu. Bez editace existujících edic.
+
+Závěrečný audit G1 index str.9 (tištěná s.3) potvrzuje GS main i Q max128 a absenci entry fee. Opakované otevření str.30–32 (entry a seeds) neúspěšné; starší normu nepřebírat bez ověření.

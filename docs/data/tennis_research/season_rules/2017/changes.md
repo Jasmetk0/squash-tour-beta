@@ -46,3 +46,6 @@ A4 titulní strana uvádí last revised 26.7. a current revision 27.7., obsah p�
 - 2017 předfinancování Challengerů: všechny existující eventy 4 týdny a nové 6 (A2 s.35), potvrzeno proti avízu 2016. USD/EUR rozpisy s.283 obrazově doloženy; horní třída 150000 USD, vítěz 21600. ATP250 Q service fee výslovně 100 USD/EUR, bez entry fee.
 - Členství D1/D2, věkový cutoff a fines znovu obrazově ověřeny; commitment reduction pro Masters s předchozím withdrawal nelze použít (§8.03 J.3(d)).
 - Nová Antalya a návrat Eastbourne dle ATP/LTA oznámení; Laver Cup poprvé Praha, mimo oficiální ATP kalendář do oznámení 24.5.2019. Právní licence a další úplná kalendářní diff N.
+
+## Závěrečný audit
+W1–W4 potvrzují eventový rozpis ATP250 většího main 5/3/0 v obou letech 2016 a 2017. A1 stále doslovně 10; zachovat R pro normativní důvod, nikoli pro samotnou doloženou eventovou tabulku. C7 zpřesňuje plán 64 ATP akcí včetně obou Finals (bez 4 GS a DC) k 2.12.2016. K roku 2018 ověřit, zda trial on-site payout a SE 250→500 pokračoval, změny Next Gen a GSB 50% kompenzace, časomíra a další Challenger reformy.

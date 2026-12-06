@@ -1,6 +1,6 @@
 # 2017 — historická pravidla mužského tenisu
 
-**Stav: ROZPRACOVÁNO — pátý blok (ranking, Finals, vstupy, GS, rozvrh, finance a sankce).** D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Historická evidence, nikoli konfigurace nebo squashový převod.
+**Stav: PROZKOUMÁNO (s otevřenými mezerami).** D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. [Zdroje](sources.md), [změny](changes.md), [body](points.md), [mezery](open.md). Historická evidence, nikoli konfigurace nebo squashový převod.
 
 ## Hierarchie a ranking
 D A1 §9.01–03 s.195–200; A2 §1.01 s.7. ATP organizuje World Tour a Challenger; GS, Davis Cup a Futures mají samostatnou autoritu. Rankingová způsobilost zahrnuje GS, ATP Finals, M1000, 500, 250, Challenger a Futures. Davis Cup bez nových bodů, Challenger Finals již v tabulce chybí (na rozdíl od 2016); Next Gen Finals bez bodů dle R1 §2.2.1, nikoli další 1500bodový Finals.
@@ -44,4 +44,7 @@ Obrazově ověřeny hlavní a kvalifikační kvóty, SE trial 250→500 a seed g
 Obrazově potvrzeny ATP §7.21 s.117–122 a Exhibit K s.284. GS dobový index potvrzuje BO5 a LL; kompletní GS rulebook nedostupný. USO Q trial a pozdější rozhodnutí GSB časově odděleny. A2 §3.08 výslovně potvrzuje on-site kompenzaci jako experiment celé sezony 2017, opraveno changes.md.
 
 ## Doplnění pátého bloku
-Obrazově ověřen Exhibit J s.283, deset Challenger singles fondů, předfinancování všech existujících eventů 4 týdny a nových 6, service fee ATP250 Q 100, fines a waiver/appeal. Laver Cup 2017 doložen původní přílohou vysílací smlouvy a oznámeními pořadatele; oficiální ATP status až 2019. Stav před závěrečným auditem.
+Obrazově ověřen Exhibit J s.283, deset Challenger singles fondů, předfinancování všech existujících eventů 4 týdny a nových 6, service fee ATP250 Q 100, fines a waiver/appeal. Laver Cup 2017 doložen původní přílohou vysílací smlouvy a oznámeními pořadatele; oficiální ATP status až 2019. Závěrečný audit viz audit.md.
+
+## Uzavření sezony
+Všech 20 oblastí má zdrojové jádro nebo analytickou předávku. W1–W4 potvrzují eventový rozpis 5 Q bodů pro Winston-Salem 2016/17, A1 doslovných 10 ponechán jako normativní R. C7 potvrzuje plánovaný součet 64 ATP akcí včetně obou Finals. PROZKOUMÁNO neznamená úplný právní diff, strojový import ani HOTOVO podle bran jednotlivých edic. Aktuální inventura open.md a audit.md mají přednost před průběžnými poznámkami. Bez squashového převodu a bez editace edic.

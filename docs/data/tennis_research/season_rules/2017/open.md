@@ -1,10 +1,10 @@
 # 2017 — otevřená rešerše
-ROZPRACOVÁNO. D = doložené jádro, N = mezera, R = rozpor, O = odvozeno.
+**PROZKOUMÁNO (s otevřenými mezerami).** D = doložené jádro, N = mezera, R = rozpor, O = odvozeno.
 | Oblast | Stav | Další krok |
 |---|---|---|
-| 1 hierarchie | částečně D | licenses_calendar.md a laver_cup.md: plánované změny a nové soutěže; úplný počtový audit kategorií N |
+| 1 hierarchie | částečně D | licenses_calendar.md a laver_cup.md: plánované změny a nové soutěže; C7 plánovaný součet 64 ATP +4 GS; skutečný inventární audit mimo rozsah |
 | 2 ranking | D jádro | trvání nul, absolutní remíza, přesné PR zaokrouhlení |
-| 3 body | D/R | 5/10 Q 250 větší draw; individuální ledger a změnový dokument |
+| 3 body | D/R | W1–W4 obrazově dokládají 5/3/0 pro Winston-Salem 2016/17, A1 10; důvod normativního rozporu, jiné eventy a individuální ledger N |
 | 4 závazky/bonusy | D jádro | všechny waivers, přesné výplaty |
 | 5 expirace | D jádro | skutečná data rankingů a rollover |
 | 6 Race/Finals | D jádro | finals.md: výběr/RR/finance doloženy; průběžný Race, Next Gen přesný Race cutoff a tie-break N |
@@ -21,6 +21,6 @@ ROZPRACOVÁNO. D = doložené jádro, N = mezera, R = rozpor, O = odvozeno.
 | 17 věk | částečně D | §7.02, D1/D2 a refresher doloženy; interval věkového počítadla, event bez Q, dues a waiver N |
 | 18 změny | částečně D | A4 archivovaný dodatek získán; přílohy s.87/Exhibit W a další revize N |
 | 19 experimenty | částečně D | next_gen.md: původní plán, realizace, WO a experimenty; finální závazný event rulebook, RR remízy, foot fault a přesné změnové datum N; USO Q trial doložen; Laver Cup původní formát doložen, konečný event rulebook a finance N |
-| 20 analýza | částečně O | závěrečný audit bez implementace |
+| 20 analýza | částečně O | analytická předávka audit.md, bez implementace |
 
-Další blok: závěrečný audit všech 20 oblastí, kontrola rozporů, aritmetiky a konsolidace inventury. PR časová změna již v ranking.md. CI stávajícího registru neověřuje historickou správnost sezonních pravidel.
+Prioritní návrat při dostupnosti zdrojů: kompletní GSB 2017, konečný Next Gen rulebook a výplatní ledger, právní vysvětlení 5/10, přílohy změnového dokumentu a ATP Bylaws. Další sezona 2018. PR časová změna již v ranking.md. CI stávajícího registru neověřuje historickou správnost sezonních pravidel.

@@ -148,7 +148,20 @@ TRACED = (
 )
 
 
-def install_trace(events, sampler):
+SNAP_AFTER = ("_restore_source_revisions_in_session", "restore_saved_calendar_match",
+              "viewer_branch_saved_revision_payload", "capture_saved_calendar_match", "_to_json")
+
+
+def tm_snapshot(label, events):
+    import tracemalloc
+
+    current, peak = tracemalloc.get_traced_memory()
+    top = tracemalloc.take_snapshot().filter_traces((tracemalloc.Filter(False, tracemalloc.__file__),)).statistics("lineno")[:14]
+    events.append({"snapshot": label, "traced_current_mib": current // 2**20, "traced_peak_mib": peak // 2**20,
+                   "top": [[str(stat.traceback[0]).split("/src/")[-1], stat.size // 2**20, stat.count] for stat in top]})
+
+
+def install_trace(events, sampler, tm=False):
     """Wrap the Restore steps (measurement only; no behaviour change, results returned unchanged)."""
     import functools
 
@@ -176,6 +189,8 @@ def install_trace(events, sampler):
             finally:
                 stack.pop()
                 sampler.phase = previous
+                if tm and sampler.phase == "restore" and name in SNAP_AFTER:
+                    tm_snapshot(f"after {name} #{len(events)}", events)
                 events.append({"fn": name, "depth": len(stack), "wall_s": round(time.perf_counter() - t0, 3),
                                "rss_before_mib": before, "rss_after_mib": proc_status()["VmRSS"] // 1024})
 
@@ -248,7 +263,10 @@ def case(args):
     events = []
     result["events"] = events
     if args.trace:
-        install_trace(events, sampler)
+        if args.tracemalloc:
+            import tracemalloc
+            tracemalloc.start(1)
+        install_trace(events, sampler, tm=args.tracemalloc)
 
     def flush(status):
         result["status"] = status
@@ -360,6 +378,7 @@ def main(argv=None):
     c.add_argument("--target-back", type=int, default=1, help="Restore the revision this many steps before HEAD")
     c.add_argument("--phases", default="inspect,restore,inspect2")
     c.add_argument("--step-action", default="transition")
+    c.add_argument("--tracemalloc", action="store_true", help="With --trace: tracemalloc snapshots (3-5x slower)")
     c.add_argument("--trace", action="store_true", help="Record per-step RSS inside Restore (diagnostic wrappers)")
     args = parser.parse_args(argv)
     case(args)

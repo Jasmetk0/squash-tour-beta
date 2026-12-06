@@ -43,16 +43,17 @@
       "accessed": "2026-12-06",
       "type": "secondary",
       "license": "CC BY-SA 4.0",
-      "locator": "Infobox, úvod, Schedule January; lednové kontrolní příklady"
+      "locator": "Infobox, úvod, Schedule January; červenec 20/27, srpen 3, listopad 16/23/30 (vybrané kontrolní řádky)"
     }
   },
   "unresolved": [
     "Rozpor 163 v záhlaví versus 162 v úvodu EN; nelze považovat za úplnost skutečného kalendáře.",
     "Původní plán, zrušené/přesunuté edice a ATP ID N.",
     "Tretorn klasifikace většiny řádků N; DE používá barvu řádku, kterou textový výstup nezachovává.",
-    "Mimo leden nejsou v DE velikosti losů explicitně uvedeny; chybí nezávislé ověření.",
+    "V DE nejsou velikosti losů explicitně uvedeny; 24 vybraných řádků doplněno z EN, zbylých 138 bez hlášené kapacity. Nominální norma neověřena.",
     "Bez značky (i) a +H ponecháno null, nikoli prokázaný outdoor nebo bez hospitality.",
-    "Dvě jazykové verze nejsou nezávislé; přesné historické územní označení, jména a data jednotlivých edic N."
+    "Dvě jazykové verze nejsou nezávislé; přesné historické územní označení, jména a data jednotlivých edic N.",
+    "Yugra Cup: +H je uvedeno jen v EN. Nezaměnit absenci značky v DE za potvrzené neplnění."
   ],
   "checks": {
     "row_count": 162,
@@ -157,6 +158,16 @@
     "prize_money_sum_by_currency": {
       "USD": 4550000,
       "EUR": 4845000
+    },
+    "reported_draws_rows": 24,
+    "reported_q_range": [
+      15,
+      32
+    ],
+    "by_reported_commercial_series": {
+      "regular": 22,
+      "tretorn": 2,
+      "unknown": 138
     }
   },
   "editions": [
@@ -3431,14 +3442,14 @@
       "country_historical": "United States",
       "surface": "hard",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "USD 50000",
       "prize_money_amount": 50000,
       "prize_money_currency": "USD",
       "hospitality": null,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -3449,8 +3460,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 22
     },
     {
       "record_key": "2009-dewiki-086",
@@ -3469,14 +3486,14 @@
       "country_historical": "Russia",
       "surface": "hard",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "USD 50000",
       "prize_money_amount": 50000,
       "prize_money_currency": "USD",
       "hospitality": null,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -3487,8 +3504,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 31
     },
     {
       "record_key": "2009-dewiki-087",
@@ -3507,14 +3530,14 @@
       "country_historical": "Ecuador",
       "surface": "hard",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "USD 35000+H",
       "prize_money_amount": 35000,
       "prize_money_currency": "USD",
       "hospitality": true,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 15,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -3525,8 +3548,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 23
     },
     {
       "record_key": "2009-dewiki-088",
@@ -3545,14 +3574,14 @@
       "country_historical": "Italy",
       "surface": "hard",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "EUR 30000+H",
       "prize_money_amount": 30000,
       "prize_money_currency": "EUR",
       "hospitality": true,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -3563,8 +3592,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 29
     },
     {
       "record_key": "2009-dewiki-089",
@@ -3583,14 +3618,14 @@
       "country_historical": "Italy",
       "surface": "clay",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "EUR 85000+H",
       "prize_money_amount": 85000,
       "prize_money_currency": "EUR",
       "hospitality": true,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -3601,8 +3636,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 15
     },
     {
       "record_key": "2009-dewiki-090",
@@ -3621,14 +3662,14 @@
       "country_historical": "Canada",
       "surface": "hard",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "USD 50000+H",
       "prize_money_amount": 50000,
       "prize_money_currency": "USD",
       "hospitality": true,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -3639,8 +3680,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 18
     },
     {
       "record_key": "2009-dewiki-091",
@@ -3659,14 +3706,14 @@
       "country_historical": "Russia",
       "surface": "clay",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "USD 50000",
       "prize_money_amount": 50000,
       "prize_money_currency": "USD",
       "hospitality": null,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -3677,8 +3724,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 32
     },
     {
       "record_key": "2009-dewiki-092",
@@ -3697,14 +3750,14 @@
       "country_historical": "Finland",
       "surface": "clay",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "EUR 42500",
       "prize_money_amount": 42500,
       "prize_money_currency": "EUR",
       "hospitality": null,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -3715,8 +3768,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 32
     },
     {
       "record_key": "2009-dewiki-093",
@@ -3735,14 +3794,14 @@
       "country_historical": "Brazil",
       "surface": "hard",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "USD 35000+H",
       "prize_money_amount": 35000,
       "prize_money_currency": "USD",
       "hospitality": true,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -3753,8 +3812,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 25
     },
     {
       "record_key": "2009-dewiki-094",
@@ -3773,14 +3838,14 @@
       "country_historical": "Spain",
       "surface": "hard",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Tretorn SERIE+",
       "financial_class_as_published": "EUR 106500+H",
       "prize_money_amount": 106500,
       "prize_money_currency": "EUR",
       "hospitality": true,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -3791,8 +3856,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 29
     },
     {
       "record_key": "2009-dewiki-095",
@@ -3849,14 +3920,14 @@
       "country_historical": "Canada",
       "surface": "hard",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "USD 100000",
       "prize_money_amount": 100000,
       "prize_money_currency": "USD",
       "hospitality": null,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -3867,8 +3938,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 17
     },
     {
       "record_key": "2009-dewiki-097",
@@ -6172,14 +6249,14 @@
       "country_historical": "Mexico",
       "surface": "clay",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "USD 35000+H",
       "prize_money_amount": 35000,
       "prize_money_currency": "USD",
       "hospitality": true,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -6190,8 +6267,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 32
     },
     {
       "record_key": "2009-dewiki-158",
@@ -6210,14 +6293,14 @@
       "country_historical": "Finland",
       "surface": "carpet",
       "indoor_outdoor": "indoor",
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "EUR 106500+H",
       "prize_money_amount": 106500,
       "prize_money_currency": "EUR",
       "hospitality": true,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -6228,8 +6311,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 30
     },
     {
       "record_key": "2009-dewiki-159",
@@ -6248,14 +6337,14 @@
       "country_historical": "Mexico",
       "surface": "hard",
       "indoor_outdoor": null,
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "USD 35000+H",
       "prize_money_amount": 35000,
       "prize_money_currency": "USD",
       "hospitality": true,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -6266,8 +6355,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 24
     },
     {
       "record_key": "2009-dewiki-160",
@@ -6286,14 +6381,14 @@
       "country_historical": "Japan",
       "surface": "carpet",
       "indoor_outdoor": "indoor",
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "USD 35000+H",
       "prize_money_amount": 35000,
       "prize_money_currency": "USD",
       "hospitality": true,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -6304,8 +6399,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 26
     },
     {
       "record_key": "2009-dewiki-161",
@@ -6324,14 +6425,14 @@
       "country_historical": "Austria",
       "surface": "hard",
       "indoor_outdoor": "indoor",
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "EUR 64000+H",
       "prize_money_amount": 64000,
       "prize_money_currency": "EUR",
       "hospitality": true,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -6342,8 +6443,14 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 26
     },
     {
       "record_key": "2009-dewiki-162",
@@ -6362,14 +6469,14 @@
       "country_historical": "Russia",
       "surface": "carpet",
       "indoor_outdoor": "indoor",
-      "category_as_published": null,
+      "category_as_published": "Regular series",
       "financial_class_as_published": "USD 50000",
       "prize_money_amount": 50000,
       "prize_money_currency": "USD",
       "hospitality": null,
       "nominal_singles_main_draw": null,
-      "reported_singles_draw_size": null,
-      "reported_doubles_draw_size": null,
+      "reported_singles_draw_size": 32,
+      "reported_doubles_draw_size": 16,
       "evidence": {
         "metadata": {
           "source": "DE2009",
@@ -6380,8 +6487,19 @@
           "source": "DE2009",
           "status": "derived",
           "note": "V tabulce je výsledek dvouhry."
+        },
+        "draws_and_category": {
+          "source": "EN2009",
+          "status": "secondary",
+          "note": "Kontrolní výřez anglického přehledu; hlášené počty, ne nominální norma."
+        },
+        "hospitality": {
+          "source": "EN2009",
+          "status": "conflicting",
+          "note": "EN USD50000+H, DE USD50000 bez +H. Zachována původní DE částka, hospitality null; předpis ani pořadatelský doklad N."
         }
-      }
+      },
+      "reported_qualifying_draw_size": 20
     }
   ]
 }

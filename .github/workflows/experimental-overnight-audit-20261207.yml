@@ -1,0 +1,23 @@
+name: Overnight evidence check (DO NOT MERGE)
+
+on:
+  push:
+    branches: [experiment/overnight-engine-matrix-20261206]
+    paths: [.github/workflows/experimental-overnight-audit-20261207.yml]
+
+permissions:
+  checks: read
+
+jobs:
+  runner-annotations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Read existing W80 runner annotations
+        run: |
+          for job in 146253043010 146253043152 146253043165; do
+            echo "Job $job"
+            gh api "repos/$GITHUB_REPOSITORY/check-runs/$job/annotations" --jq '.[] | {annotation_level, path, title, message}'
+          done

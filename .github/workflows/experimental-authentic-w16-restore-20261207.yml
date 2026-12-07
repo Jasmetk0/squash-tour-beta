@@ -78,7 +78,6 @@ jobs:
           for arm in B A; do
             if [[ "$arm" == A ]]; then pin="$BASE"; else pin="$CANDIDATE"; fi
             git checkout --detach "$pin"
-            mkdir -p "$out/$arm"
             if ! /usr/bin/time -v timeout -k 15s 42m python "$RUNNER_TEMP/profile_restore.py" case \
                    --fixture "$RUNNER_TEMP/w16-fixture/input.sqlite" --expect-sha "$FIXTURE_SHA256" \
                    --root "$out/$arm" --target-back 3 --phases settle,restore,inspect2 --deterministic-ids \
@@ -87,14 +86,30 @@ jobs:
           echo "$FIXTURE_SHA256  $RUNNER_TEMP/w16-fixture/input.sqlite" | sha256sum --check
           if [[ "$status" != 0 ]]; then exit "$status"; fi
           python - "$out" <<'PY'
+          import hashlib
           import json
+          import sqlite3
           import sys
+          from contextlib import closing
           from pathlib import Path
+
+          def verify_saved_rows(path):
+              digest = hashlib.sha256()
+              with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+                  for row in db.execute("SELECT revision_id, parent_revision_id, kind, sequence, content_hash, payload_json "
+                                        "FROM branch_saved_revisions ORDER BY run_id, branch_id, sequence, revision_id"):
+                      digest.update(json.dumps(row).encode())
+                  for node_hash, raw in db.execute("SELECT digest, body FROM saved_revision_nodes ORDER BY run_id, digest"):
+                      assert hashlib.sha256(raw.encode()).hexdigest() == node_hash
+                      digest.update(node_hash.encode())
+              return digest.hexdigest()
+
           directory = Path(sys.argv[1])
           base, candidate = [json.loads((directory / arm / "result.json").read_text()) for arm in ("A", "B")]
           assert base["post_restore_view"] == candidate["post_restore_view"], "Different Inspect after Restore"
           assert base["final_db"]["history_digest"] == candidate["final_db"]["history_digest"], "Different persisted lineage"
-          print("Exact post-Restore HTTP view and SQLite lineage; both arms used the same authenticated input.")
+          assert verify_saved_rows(directory / "A" / "run.sqlite") == verify_saved_rows(directory / "B" / "run.sqlite")
+          print("Exact selected post-Restore HTTP fields and SQLite lineage; authenticated node bytes matched.")
           for data in (base, candidate):
               print(json.dumps(data["phases"], sort_keys=True))
           PY

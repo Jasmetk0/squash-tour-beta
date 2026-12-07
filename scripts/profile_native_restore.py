@@ -495,6 +495,10 @@ def case(args):
         flush("failed")
         raise
     sampler.stop.set()
+    # Leave a consolidated file (no WAL) so a later case can start cold from this exact result.
+    con = sqlite3.connect(database)
+    con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    con.close()
     digest, count = history_digest(database)
     result["final_db"] = {"revisions": count, "history_digest": digest,
                           "bytes": database.stat().st_size,

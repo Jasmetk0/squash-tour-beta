@@ -60,7 +60,10 @@ def test_live_source_reuse_requires_exact_saved_bytes_and_owner():
 
     checkpoint = initial()
     row = SimpleNamespace(
-        payload_json=checkpoint.model_dump_json(), fingerprint=checkpoint.fingerprint
+        run_id=checkpoint.run_id,
+        branch_id=checkpoint.branch_id,
+        payload_json=checkpoint.model_dump_json(),
+        fingerprint=checkpoint.fingerprint,
     )
     session = SimpleNamespace(get=lambda *_args: row)
     scope = {

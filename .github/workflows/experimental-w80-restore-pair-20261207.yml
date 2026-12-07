@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: w80-exact-fixture-restore-20261207
+  cancel-in-progress: true
+
 env:
   BASE: 865a1ebf2b2c6b8f2f4da5bfbeb1f9baed5d4481
   RESTORE: ee5f6fb90c66cb395b55abc8c83fead47c1ef1db
@@ -75,7 +79,6 @@ jobs:
         arm: [A, R]
     env:
       ARM: ${{ matrix.arm }}
-      W80_DIR: ${{ runner.temp }}/w80-input
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -87,7 +90,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: exact-w80-pre-restore-${{ github.run_id }}
-          path: ${{ env.W80_DIR }}
+          path: ${{ runner.temp }}/w80-input
       - name: Pin each tree and instrument the existing Restore assertions
         run: |
           set -euo pipefail
@@ -132,7 +135,7 @@ jobs:
           from tests.api import test_saved_v2_long_seasons as test
 
           if __name__ == "__main__":
-              fixtures = Path(os.environ["W80_DIR"])
+              fixtures = Path(os.environ["RUNNER_TEMP"]) / "w80-input"
               manifest = json.loads((fixtures / "manifest.json").read_text())
               original = fixtures / "input.sqlite"
               db = fixtures / "work.sqlite"

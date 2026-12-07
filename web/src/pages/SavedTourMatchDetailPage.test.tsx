@@ -40,6 +40,22 @@ function fixture(offset:number):SavedTourMatchDetail{
     rallies:frames.slice(offset,offset+25)
   }
 }
+function mockDiscontinuousReplayPages() {
+  // The second page has consistent scores internally, but does not join page one.
+  api.getSavedTourMatchDetail.mockImplementation((
+    _run:string,_branch:string,_rev:string,_season:number,
+    _event:string,_match:string,offset:number
+  )=>{
+    const original=fixture(offset)
+    if(offset!==25)return Promise.resolve(original)
+    return Promise.resolve({
+      ...original,rallies:original.rallies.map(frame=>({
+        ...frame,score_a_before:frame.score_a_before+100,
+        score_a_after:frame.score_a_after+100
+      }))
+    })
+  })
+}
 function mount(path=url){
   const client=new QueryClient({defaultOptions:{queries:{retry:false}}})
   const ui=()=> <QueryClientProvider client={client}>
@@ -252,18 +268,7 @@ describe('exact historical Edition match replay',()=>{
     expect(api.getSavedTourMatchDetail.mock.calls.map(call=>call[6])).toEqual([25])
   })
   it('rejects complete statistics when two cached pages do not join',async()=>{
-    api.getSavedTourMatchDetail.mockImplementation((
-      _run:string,_branch:string,_rev:string,_season:number,
-      _event:string,_match:string,offset:number
-    )=>{
-      const original=fixture(offset)
-      return Promise.resolve(offset!==25?original:{
-        ...original,rallies:original.rallies.map(frame=>({
-          ...frame,score_a_before:frame.score_a_before+100,
-          score_a_after:frame.score_a_after+100
-        }))
-      })
-    })
+    mockDiscontinuousReplayPages()
     mount()
     expect(await screen.findByText('Rally 1/30')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button',{name:'Statistics'}))
@@ -273,19 +278,7 @@ describe('exact historical Edition match replay',()=>{
     expect(api.getSavedTourMatchDetail.mock.calls.map(call=>call[6])).toEqual([0,25])
   })
   it('rejects two independently valid but discontinuous cached archive pages',async()=>{
-    api.getSavedTourMatchDetail.mockImplementation((
-      _run:string,_branch:string,_rev:string,_season:number,
-      _event:string,_match:string,offset:number
-    )=>{
-      const original=fixture(offset)
-      if(offset!==25)return Promise.resolve(original)
-      // This entire page has internally consistent, but forged, scoreboard
-      // numbers. Without the cached rally-25 check it would look authentic.
-      return Promise.resolve({...original,rallies:original.rallies.map(frame=>({
-        ...frame,score_a_before:frame.score_a_before+100,
-        score_a_after:frame.score_a_after+100
-      }))})
-    })
+    mockDiscontinuousReplayPages()
     mount()
     expect(await screen.findByText('Rally 1/30')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button',{name:'Last rally'}))
@@ -297,18 +290,7 @@ describe('exact historical Edition match replay',()=>{
     expect(api.getSavedTourMatchDetail).toHaveBeenCalledTimes(2)
   })
   it('rejects an inconsistent cached page when navigating BACK from a direct bookmark',async()=>{
-    api.getSavedTourMatchDetail.mockImplementation((
-      _run:string,_branch:string,_rev:string,_season:number,
-      _event:string,_match:string,offset:number
-    )=>{
-      const original=fixture(offset)
-      return Promise.resolve(offset!==25?original:{
-        ...original,rallies:original.rallies.map(frame=>({
-          ...frame,score_a_before:frame.score_a_before+100,
-          score_a_after:frame.score_a_after+100
-        }))
-      })
-    })
+    mockDiscontinuousReplayPages()
     mount(url+'&rally=26')
     // The direct link cannot prove unseen earlier evidence, so it reads only page 2.
     expect(await screen.findByText('Rally 26/30')).toBeInTheDocument()

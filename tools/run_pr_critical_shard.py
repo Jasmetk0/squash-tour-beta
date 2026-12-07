@@ -102,18 +102,17 @@ class CriticalPartition:
         self.selection_size = len(session.items)
         self.partition_counts = totals
         print(f"Critical selection: {self.selection_size}; partition counts: {json.dumps(totals)}")
-        if self.audit:
-            return
+        if not self.audit:
+            apply_partition(session, allocation[self.partition])
 
-        owned = allocation[self.partition]
-        selected, deselected = [], []
-        for item in session.items:
-            if item.nodeid.split("::", 1)[0] in owned:
-                selected.append(item)
-            else:
-                deselected.append(item)
-        session.config.hook.pytest_deselected(items=deselected)
-        session.items[:] = selected
+
+def apply_partition(session: pytest.Session, modules: set[str]) -> None:
+    selected, deselected = [], []
+    for item in session.items:
+        module = item.nodeid.split("::", 1)[0]
+        (selected if module in modules else deselected).append(item)
+    session.config.hook.pytest_deselected(items=deselected)
+    session.items[:] = selected
 
 
 def main() -> int:
@@ -128,9 +127,8 @@ def main() -> int:
     if not 0 <= args.partition < args.partitions:
         parser.error("--partition must be a zero-based index within --partitions")
     plugin = CriticalPartition(partition=args.partition, partitions=args.partitions, audit=args.audit)
-    pytest_args = ["-o", "addopts=", "-v", "-m", "pr_critical", "--maxfail=1", "--durations=10"]
-    if args.audit:
-        pytest_args.extend(("--collect-only", "-q"))
+    pytest_args = ["-o", "addopts=", "-m", "pr_critical", "--maxfail=1", "--durations=10"]
+    pytest_args.extend(("--collect-only", "-qq") if args.audit else ("-v",))
     result = pytest.main(pytest_args, plugins=[plugin])
     if result == pytest.ExitCode.OK and args.github_output:
         active = [index for index, count in enumerate(plugin.partition_counts) if count]

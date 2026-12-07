@@ -148,6 +148,22 @@ TRACED = (
 )
 
 
+EXTRA_TRACED = (
+    "calendar_global_slot_origins.verify_saved_global_origins",
+    "calendar_terminal_results.verify_saved_terminal_results",
+    "native_fork_runtime_state.verify_with_actual_dependencies",
+    "native_fork_runtime_state.actual_dependency_signature",
+    "native_fork_runtime_state.reuse_verified_append_ancestors",
+    "native_fork_source_projection.decoded_global_tour_source",
+    "calendar_standalone_match_state.load_saved_calendar_sources",
+    "calendar_standalone_match_state.decode_prevalidated_calendar_sources",
+    "calendar_sporting_checkpoint.parse_checkpoint_json",
+    "calendar_sporting_checkpoint.saved_checkpoint",
+    "calendar_native_competition.verify_competition_payload",
+    "calendar_tour.saved_tour",
+    "calendar_tour.verify_tour_origins",
+    "calendar_tour.capture_tour",
+)
 SNAP_AFTER = ("_restore_source_revisions_in_session", "restore_saved_calendar_match",
               "viewer_branch_saved_revision_payload", "capture_saved_calendar_match", "_to_json")
 
@@ -203,6 +219,15 @@ def install_trace(events, sampler, tm=False):
 
         setattr(owner, name, keep(traced) if keep else traced)
 
+    import importlib
+
+    for dotted in EXTRA_TRACED:
+        module_name, _, name = dotted.rpartition(".")
+        try:
+            wrap(importlib.import_module("beta_engine.infrastructure.db." + module_name) if "." not in module_name
+                 else importlib.import_module(module_name), name)
+        except ImportError:
+            pass
     for name in TRACED:
         if hasattr(repositories.SimulationPersistenceRepository, name):
             wrap(repositories.SimulationPersistenceRepository, name)

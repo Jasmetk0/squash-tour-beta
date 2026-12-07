@@ -42,8 +42,8 @@ jobs:
           chmod a-w "$RUNNER_TEMP/fixture/input.sqlite"
           git config user.name "Cold path diagnostics"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git show "$HARNESS:scripts/profile_native_full_simulation_long.py" > "$RUNNER_TEMP/profile.py"
-          python - "$RUNNER_TEMP/profile.py" <<'PY'
+          git show "$HARNESS:scripts/profile_native_full_simulation_long.py" > "$RUNNER_TEMP/cold_preview_probe.py"
+          python - "$RUNNER_TEMP/cold_preview_probe.py" <<'PY'
           from pathlib import Path
           import sys
           path = Path(sys.argv[1])
@@ -60,9 +60,9 @@ jobs:
           set -euo pipefail
           export PYTHONPATH=src:.
           git checkout --detach "$BASE"
-          python -u "$RUNNER_TEMP/profile.py" "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/profile-results/A" --timeout 900 --profile
+          python -u "$RUNNER_TEMP/cold_preview_probe.py" "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/profile-results/A" --timeout 900 --profile
           for pin in "$COLD" "$PREVIEW" "$DECODE"; do git merge --no-ff --no-edit --no-gpg-sign "$pin"; done
-          python -u "$RUNNER_TEMP/profile.py" "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/profile-results/B" --timeout 900 --profile
+          python -u "$RUNNER_TEMP/cold_preview_probe.py" "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/profile-results/B" --timeout 900 --profile
       - uses: actions/upload-artifact@v4
         if: always()
         with:

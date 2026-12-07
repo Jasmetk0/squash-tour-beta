@@ -273,7 +273,7 @@ def _task_saved_revision(session, run_id, revision_id):
     )
 
 
-def verified_revision_calendar(session, *, run_id, revision_id):
+def verified_revision_calendar(session, *, run_id, revision_id, _repository=None):
     """``resolve_revision_run_calendar`` evaluated once per exact stored row.
 
     The Task Center re-validates the same immutable task source several times
@@ -285,11 +285,11 @@ def verified_revision_calendar(session, *, run_id, revision_id):
         return resolve_revision_run_calendar(session, run_id=run_id, revision_id=revision_id)
     return _exact_fact(
         ("revision_calendar", run_id, _revision_signature(revision)),
-        lambda: resolve_revision_run_calendar(session, run_id=run_id, revision_id=revision_id),
+        lambda: resolve_revision_run_calendar(session, run_id=run_id, revision_id=revision_id, _repository=_repository),
     )
 
 
-def _verified_saved_calendar(session, *, run_id, branch, head):
+def _verified_saved_calendar(session, *, run_id, branch, head, _repository=None):
     """``resolve_saved_run_calendar`` evaluated once per exact Run/Branch/HEAD row."""
     branch_id = branch.branch_id
     run = session.get(RunContainerModel, run_id)
@@ -299,7 +299,7 @@ def _verified_saved_calendar(session, *, run_id, branch, head):
         ("saved_calendar", run_id, branch_id, _run_clock_input(run),
          branch.run_id, branch.saved_head_revision_id,
          _revision_signature(head) if head is not None else None),
-        lambda: resolve_saved_run_calendar(session, run_id=run_id, branch_id=branch_id),
+        lambda: resolve_saved_run_calendar(session, run_id=run_id, branch_id=branch_id, _repository=_repository),
     )
 
 
@@ -328,7 +328,7 @@ def _checkpoint_progress_facts(raw):
     return canonical_hash(state), json.dumps(week, sort_keys=True), (owner.get("run_id"), owner.get("branch_id"))
 
 
-def read_native_task_progress(session, *, run_id, branch_id, parent):
+def read_native_task_progress(session, *, run_id, branch_id, parent, _repository=None):
     """Hash-checked read projection, never a sporting execution/Save authority.
 
     Like legacy task progress, this counts actual persisted Branch receipts.
@@ -348,7 +348,7 @@ def read_native_task_progress(session, *, run_id, branch_id, parent):
     if head is not None and head.payload_schema_version == "native_fork_saved_root.v2":
         return _read_fork_task_progress(session, run_id, branch_id, parent, head)
     # The original Branch needs only the verified clock, not the payload.
-    available_clock = _verified_saved_calendar(session, run_id=run_id, branch=branch, head=head)
+    available_clock = _verified_saved_calendar(session, run_id=run_id, branch=branch, head=head, _repository=_repository)
     checkpoint_row = session.get(CalendarPlayerSportingCheckpointModel, (run_id, branch_id))
     tour_row = session.get(CalendarTourAuthorityModel, (run_id, branch_id))
     if checkpoint_row is None or tour_row is None:
@@ -365,10 +365,15 @@ def read_native_task_progress(session, *, run_id, branch_id, parent):
         tour = json.loads(tour_row.payload_json)
         if tour.get("schema_version") not in _TOUR_SCHEMAS:
             raise ValueError("Native task progress sporting/Tour schema is unsupported")
-        checkpoint_hash, actual_week, owner = _exact_fact(
-            ("checkpoint_progress", checkpoint_digest),
-            lambda: _checkpoint_progress_facts(checkpoint_row.payload_json),
-        )
+        from beta_engine.infrastructure.db.calendar_sporting_checkpoint import task_checkpoint_progress
+
+        facts = task_checkpoint_progress(_repository, run_id=run_id, branch_id=branch_id, raw_digest=checkpoint_digest)
+        if facts is None:
+            facts = _exact_fact(
+                ("checkpoint_progress", checkpoint_digest),
+                lambda: _checkpoint_progress_facts(checkpoint_row.payload_json),
+            )
+        checkpoint_hash, actual_week, owner = facts
 
         def tour_hash():
             from beta_engine.domain.tournaments.calendar_tour import parse_tour_json
@@ -494,11 +499,11 @@ def _write(row, payload):
     row.result_json = json.dumps(payload, sort_keys=True, separators=(",", ":"))
 
 
-def validate_native_parent(session, row, payload, command=None):
+def validate_native_parent(session, row, payload, command=None, *, _repository=None):
     if not isinstance(payload, dict) or not isinstance(payload.get("review"), dict) or not isinstance(payload.get("children"), list) or not isinstance(payload.get("control_events"), list):
         raise TypeError("Native Full Simulation parent shape is corrupt")
     command = command or NativeFullSimulationCommand.model_validate(payload["resume_command"])
-    clock = verified_revision_calendar(session, run_id=row.run_id, revision_id=command.expected_revision_id)
+    clock = verified_revision_calendar(session, run_id=row.run_id, revision_id=command.expected_revision_id, _repository=_repository)
     from beta_engine.infrastructure.db.models import BranchSavedRevisionModel
     source = session.get(BranchSavedRevisionModel, command.expected_revision_id)
     review = payload.get("review", {})

@@ -330,6 +330,7 @@ def _db(tmp_path):
         session.add(RunBranchModel(
             run_id="run", branch_id="target",
             display_name="Timeline 2", forked_from_branch_id="source",
+            forked_from_saved_revision_id="source-season-revision",
         ))
     return engine, factory
 

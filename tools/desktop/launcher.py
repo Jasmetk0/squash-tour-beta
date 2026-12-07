@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 from datetime import datetime, timezone
 import zipfile
 import tempfile
@@ -260,7 +261,13 @@ def host(root: Path, data: Path, stop: threading.Event, *, open_browser: bool) -
 
         def api_main():
             try:
-                server.run(sockets=[api_socket])
+                if os.name == "nt":
+                    # Proactor can leave a reset TCP connection attached to the
+                    # server. Use a selector for this loopback HTTP thread.
+                    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+                        runner.run(server.serve(sockets=[api_socket]))
+                else:
+                    server.run(sockets=[api_socket])
             except (Exception, SystemExit) as exc:
                 logging.getLogger("desktop.backend").exception("Backend thread failed")
                 failures.append(exc)

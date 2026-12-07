@@ -2926,10 +2926,12 @@ class SimulationPersistenceRepository:
             if head_signature in self._revision_validation_cache:
                 return  # warm HEAD: the ordinary walk reuses or revalidates as before
         unproven, seen = [], {head_model.revision_id}
-        # Replay evidence binds the Run calendar of the replayed payload. A
-        # horizon extension changes it, so the newest revision BELOW each
-        # extension needs its own replay too (as the HEAD-first order did).
-        replay_first, boundary = [], head_model.kind == _HORIZON_EXTENSION_KIND
+        # A horizon extension changes the Run calendar bound by the replay.
+        # Restore replaces the sporting prefix with an older one. Replay the
+        # parent of either boundary to cover states the later replay cannot
+        # reach. Every ancestor still matches its own exact stored inputs.
+        replay_boundaries = (_HORIZON_EXTENSION_KIND, BRANCH_RESTORE_SAVED_REVISION_KIND)
+        replay_first, boundary = [], head_model.kind in replay_boundaries
         from sqlalchemy.orm import defer
 
         from beta_engine.infrastructure.db.native_fork_runtime_state import (
@@ -2964,7 +2966,7 @@ class SimulationPersistenceRepository:
                 release_snapshot_saved_text(session, model.run_id, parent_id)
                 if boundary:
                     replay_first.append(parent_id)
-                boundary = model.kind == _HORIZON_EXTENSION_KIND
+                boundary = model.kind in replay_boundaries
                 parent_id = model.parent_revision_id
                 del model
             if len(unproven) < 2:
@@ -3011,9 +3013,9 @@ class SimulationPersistenceRepository:
     def _prevalidate_oldest_first_in_scope(self, session, head_model, unproven,
                                            sporting_component_proofs, replay_first,
                                            _head_decoded=None):
-        # 1. HEAD's complete component replay, then (newest first) that of the
-        #    newest revision below each horizon extension. These only record
-        #    evidence; every revision is still validated in full below.
+        # 1. Replay HEAD and the parent of each replay boundary, newest first.
+        #    These only record evidence; every revision is still validated in
+        #    full below.
         # A one-shot holder: once taken, no caller frame keeps the decoded HEAD
         # alive during the ancestor loop below.
         self._to_branch_saved_revision(

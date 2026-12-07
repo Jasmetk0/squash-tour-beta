@@ -127,6 +127,7 @@ def history_digest(path):
 
 
 TRACED = (
+    "_validated_saved_revision_in_session", "_prevalidate_cold_global_lineage",
     "_restore_source_revisions_in_session", "_validated_branch_revision_lineage_in_session",
     "_viewer_branch_working_draft_in_session", "_to_branch_saved_revision",
     "restore_saved_ranking_component", "restore_saved_initial_world", "restore_saved_run_package_state",
@@ -178,6 +179,7 @@ def tm_snapshot(label, events):
 
 
 MSTATS = []
+STREAM_PATH = os.environ.get("PROFILE_TRACE_STREAM")
 MSTATS_AT = ("_viewer_branch_working_draft_in_session", "restore_saved_calendar_match",
              "viewer_branch_saved_revision_payload", "capture_saved_lifecycle")
 
@@ -214,8 +216,12 @@ def install_trace(events, sampler, tm=False):
                 sampler.phase = previous
                 if tm and sampler.phase == "restore" and name in SNAP_AFTER:
                     tm_snapshot(f"after {name} #{len(events)}", events)
-                events.append({"fn": name, "depth": len(stack), "wall_s": round(time.perf_counter() - t0, 3),
-                               "rss_before_mib": before, "rss_after_mib": proc_status()["VmRSS"] // 1024})
+                event = {"fn": name, "depth": len(stack), "wall_s": round(time.perf_counter() - t0, 3),
+                         "rss_before_mib": before, "rss_after_mib": proc_status()["VmRSS"] // 1024}
+                events.append(event)
+                if STREAM_PATH:  # survives an OOM kill, which discards result.json
+                    with open(STREAM_PATH, "a") as stream:
+                        stream.write(json.dumps(event) + "\n")
 
         setattr(owner, name, keep(traced) if keep else traced)
 

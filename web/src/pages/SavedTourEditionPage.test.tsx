@@ -40,6 +40,29 @@ function fixture(published=false):SavedTourEdition{
           winner_player_id:'Q1',loser_player_id:'Q2',scoreline:'3-1'}]
     }:null}
 }
+function fixtureWithGroupSchedule(published:boolean):SavedTourEdition {
+  const source=fixture(published)
+  source.group_schedule={
+    schema_version:'run_saved_tour_group_schedule.v1',
+    source:'saved_tournament_group_match_schedule_authority.v1',
+    run_id:'run-a',revision_branch_id:'ancestor',event_id:'event-x',
+    authority_fingerprint:'b'.repeat(64),group_count:1,group_size:2,
+    match_day_count:1,matches:[{
+      match_id:'group-one',group_index:1,match_day_ordinal:1,match_order:1,
+      top_player_id:'P1',bottom_player_id:'P2',best_of:3
+    }]
+  }
+  return source
+}
+
+async function openVisualGroupOverview(source:SavedTourEdition) {
+  api.getSavedTourEdition.mockResolvedValue(source)
+  mount()
+  expect(await screen.findByRole('heading',{name:'Brno Open'})).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button',{name:'Draw / groups'}))
+  await userEvent.click(screen.getByRole('button',{name:'Visual overview'}))
+}
+
 function mount(path='/admin/runs/run-a/tour/calendar/event-x?branch=branch-a&revision=rev-old&season=2&country=CZE&view=list'){
   const client=new QueryClient({defaultOptions:{queries:{retry:false}}})
   const ui=()=> <QueryClientProvider client={client}>
@@ -343,22 +366,8 @@ describe('Saved Edition detail',()=>{
     expect(api.getSavedTourEdition).toHaveBeenCalledTimes(1)
   })
   it('shows planned group membership without inventing ranks or a match result',async()=>{
-    const source=fixture(false)
-    source.group_schedule={
-      schema_version:'run_saved_tour_group_schedule.v1',
-      source:'saved_tournament_group_match_schedule_authority.v1',
-      run_id:'run-a',revision_branch_id:'ancestor',event_id:'event-x',
-      authority_fingerprint:'b'.repeat(64),group_count:1,group_size:2,
-      match_day_count:1,matches:[{
-        match_id:'group-one',group_index:1,match_day_ordinal:1,match_order:1,
-        top_player_id:'P1',bottom_player_id:'P2',best_of:3
-      }]
-    }
-    api.getSavedTourEdition.mockResolvedValue(source)
-    mount()
-    expect(await screen.findByRole('heading',{name:'Brno Open'})).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button',{name:'Draw / groups'}))
-    await userEvent.click(screen.getByRole('button',{name:'Visual overview'}))
+    const source=fixtureWithGroupSchedule(false)
+    await openVisualGroupOverview(source)
     const overview=screen.getByRole('region',{name:'Visual group overview'})
     const group=within(overview).getByRole('region',{name:'Group 1'})
     expect(group).toHaveTextContent('Published matches: 0/1')
@@ -372,17 +381,7 @@ describe('Saved Edition detail',()=>{
     expect(api.getSavedTourEdition).toHaveBeenCalledTimes(1)
   })
   it('shows saved final group standings and W/O separately from published fixture coverage',async()=>{
-    const source=fixture(false)
-    source.group_schedule={
-      schema_version:'run_saved_tour_group_schedule.v1',
-      source:'saved_tournament_group_match_schedule_authority.v1',
-      run_id:'run-a',revision_branch_id:'ancestor',event_id:'event-x',
-      authority_fingerprint:'b'.repeat(64),group_count:1,group_size:2,
-      match_day_count:1,matches:[{
-        match_id:'group-one',group_index:1,match_day_ordinal:1,match_order:1,
-        top_player_id:'P1',bottom_player_id:'P2',best_of:3
-      }]
-    }
+    const source=fixtureWithGroupSchedule(false)
     const row=(position:number,player_id:string,winner:boolean)=>({
       position,player_id,wins:winner?1:0,losses:winner?0:1,
       group_points:winner?4:0,played_matches:0,
@@ -397,11 +396,7 @@ describe('Saved Edition detail',()=>{
       groups:[{group_index:1,rows:[row(1,'P2',true),row(2,'P1',false)]}],
       tie_decisions:[]
     }
-    api.getSavedTourEdition.mockResolvedValue(source)
-    mount()
-    expect(await screen.findByRole('heading',{name:'Brno Open'})).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button',{name:'Draw / groups'}))
-    await userEvent.click(screen.getByRole('button',{name:'Visual overview'}))
+    await openVisualGroupOverview(source)
     const group=screen.getByRole('region',{name:'Group 1'})
     const table=within(group).getByRole('table',{name:'Final standings for group 1'})
     const rows=within(table).getAllByRole('row')
@@ -415,17 +410,7 @@ describe('Saved Edition detail',()=>{
     expect(api.getSavedTourEdition).toHaveBeenCalledTimes(1)
   })
   it('links published group matches back to the visual Draw view without a new read',async()=>{
-    const source=fixture(true)
-    source.group_schedule={
-      schema_version:'run_saved_tour_group_schedule.v1',
-      source:'saved_tournament_group_match_schedule_authority.v1',
-      run_id:'run-a',revision_branch_id:'ancestor',event_id:'event-x',
-      authority_fingerprint:'b'.repeat(64),group_count:1,group_size:2,
-      match_day_count:1,matches:[{
-        match_id:'group-one',group_index:1,match_day_ordinal:1,match_order:1,
-        top_player_id:'P1',bottom_player_id:'P2',best_of:3
-      }]
-    }
+    const source=fixtureWithGroupSchedule(true)
     source.published_result!.matches.push({
       match_id:'group-one',draw_type:'group',round_number:1,bracket_position:1,
       winner_player_id:'P2',loser_player_id:'P1',scoreline:'2-0'

@@ -1,0 +1,109 @@
+name: Authentic W16 Restore validation (DO NOT MERGE)
+on:
+  push:
+    branches: [perf/cold-restore-replay-boundaries-20261207]
+    paths: [.github/workflows/experimental-authentic-w16-restore-20261207.yml]
+permissions:
+  contents: read
+  actions: read
+env:
+  BASE: 0d7064efc30785772eeedab0f50d9595b5047057
+  CANDIDATE: 87bcc7ed1a48f25b3908eb284de119343cc8f335
+  FIXTURE_FIX: 51070f3bfe2f8b2fa63ee83c58487a9cb461ba0b
+  ORIGINAL_FIX: 3f1e6c481306b108266ee0ef54e9ac498e7edd74
+  FIXTURE_ID: '15848348524'
+  FIXTURE_SHA256: 41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36
+  PYTHONPATH: 'src:.'
+  PYTHONHASHSEED: '0'
+  PYTHONUNBUFFERED: '1'
+  BETA_ENGINE_MATCH_WORKERS: '0'
+
+jobs:
+  checkpoint-proof:
+    name: Current-buuk proof fixtures and Restore
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Confirm failure on buuk and verify the fixed owner fixtures
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          git checkout --detach "$BASE"
+          proof=tests/infrastructure/test_calendar_component_proof_scope.py
+          if python -m pytest -q "$proof::test_live_source_reuse_requires_exact_saved_bytes_and_owner" > "$RUNNER_TEMP/base.txt" 2>&1; then
+            cat "$RUNNER_TEMP/base.txt"
+            exit 1
+          fi
+          grep -F "object has no attribute 'run_id'" "$RUNNER_TEMP/base.txt"
+          git checkout --detach "$FIXTURE_FIX"
+          python -m pytest -q "$proof"
+          git checkout --detach "$CANDIDATE"
+          git -c user.name='Restore diagnostics' -c user.email='github-actions[bot]@users.noreply.github.com' cherry-pick "$ORIGINAL_FIX" "$FIXTURE_FIX"
+          python -m pytest -q "$proof" tests/application/test_saved_revision_restore.py tests/application/test_saved_revision_restore_memory.py tests/api/test_saved_revision_history_api.py
+
+  w16-restore:
+    name: Compare original W16 via fresh HTTP servers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Verify the exact overnight fixture and the profiling client
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          mkdir -p "$RUNNER_TEMP/w16-fixture" "$RUNNER_TEMP/w16-measurements"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$FIXTURE_ID/zip" > "$RUNNER_TEMP/w16.zip"
+          unzip -q "$RUNNER_TEMP/w16.zip" -d "$RUNNER_TEMP/w16-fixture"
+          echo "$FIXTURE_SHA256  $RUNNER_TEMP/w16-fixture/input.sqlite" | sha256sum --check
+          chmod a-w "$RUNNER_TEMP/w16-fixture/input.sqlite"
+          git show "$CANDIDATE:scripts/profile_native_restore.py" > "$RUNNER_TEMP/profile_restore.py"
+      - name: Run real preflight and Restore in a fresh process for each arm
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/w16-measurements"
+          status=0
+          for arm in B A; do
+            if [[ "$arm" == A ]]; then pin="$BASE"; else pin="$CANDIDATE"; fi
+            git checkout --detach "$pin"
+            mkdir -p "$out/$arm"
+            if ! /usr/bin/time -v timeout -k 15s 42m python "$RUNNER_TEMP/profile_restore.py" case \
+                   --fixture "$RUNNER_TEMP/w16-fixture/input.sqlite" --expect-sha "$FIXTURE_SHA256" \
+                   --root "$out/$arm" --target-back 3 --phases settle,restore,inspect2 --deterministic-ids \
+                   2>&1 | tee "$out/$arm.log"; then status=1; fi
+          done
+          echo "$FIXTURE_SHA256  $RUNNER_TEMP/w16-fixture/input.sqlite" | sha256sum --check
+          if [[ "$status" != 0 ]]; then exit "$status"; fi
+          python - "$out" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          directory = Path(sys.argv[1])
+          base, candidate = [json.loads((directory / arm / "result.json").read_text()) for arm in ("A", "B")]
+          assert base["post_restore_view"] == candidate["post_restore_view"], "Different Inspect after Restore"
+          assert base["final_db"]["history_digest"] == candidate["final_db"]["history_digest"], "Different persisted lineage"
+          print("Exact post-Restore HTTP view and SQLite lineage; both arms used the same authenticated input.")
+          for data in (base, candidate):
+              print(json.dumps(data["phases"], sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: authenticated-w16-restore-evidence
+          path: |
+            ${{ runner.temp }}/w16-measurements/*.log
+            ${{ runner.temp }}/w16-measurements/*/*.json
+            ${{ runner.temp }}/w16-measurements/*/*.csv
+          retention-days: 14

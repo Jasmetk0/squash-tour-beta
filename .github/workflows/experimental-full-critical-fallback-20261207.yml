@@ -5,6 +5,9 @@ on:
     paths: [.github/workflows/experimental-full-critical-fallback-20261207.yml]
 permissions:
   contents: read
+concurrency:
+  group: verify-full-critical-fallback
+  cancel-in-progress: true
 env:
   CI_HEAD: c73802bad5d4ee4b2e75f6b526b20c7e144b231c
 jobs:
@@ -34,8 +37,13 @@ jobs:
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
           git log --format='%H %T %s' -1
-      - name: Run the production partitioner over the complete fallback selection
-        run: python tools/run_pr_critical_shard.py --partitions 5 --partition "$PARTITION"
+      - name: Run the exact PR-event fallback with no changed test modules
+        run: |
+          set -euo pipefail
+          event="$RUNNER_TEMP/pr-fallback-event.json"
+          printf '{"pull_request":{"base":{"sha":"%s"}}}\n' "$CI_HEAD" > "$event"
+          GITHUB_EVENT_NAME=pull_request GITHUB_EVENT_PATH="$event" \
+            python tools/run_pr_critical_shard.py --partitions 5 --partition "$PARTITION"
       - name: Reject writes to tracked files
         if: always()
         run: git diff --exit-code HEAD -- .

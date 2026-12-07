@@ -316,6 +316,13 @@ def case(args):
 
         counter = itertools.count(1)
         deps.uuid4 = lambda: SimpleNamespace(hex=f"{next(counter):032x}")
+    if args.crash_during_restore:
+        # Real process death (no Python cleanup) while the Restore transaction is open.
+        def _die():
+            time.sleep(args.crash_during_restore)
+            os._exit(137)
+
+        crash_timer = threading.Thread(target=_die, daemon=True)
     root = Path(args.root)
     if root.exists():
         raise SystemExit(f"{root} exists; use a fresh case directory")
@@ -447,6 +454,8 @@ def case(args):
                 phase("preflight", pre)
             if "restore" in phases:
                 def restore():
+                    if args.crash_during_restore:
+                        crash_timer.start()
                     body = holder["pre"]
                     code, restored = _request("POST", base, {
                         "expected_head_saved_revision_id": body["saved_head_revision_id"],
@@ -517,6 +526,7 @@ def main(argv=None):
     c.add_argument("--tracemalloc", action="store_true", help="With --trace: tracemalloc snapshots (3-5x slower)")
     c.add_argument("--deterministic-ids", action="store_true", help="Counter-based entity ids (A/B byte comparison)")
     c.add_argument("--cprofile", action="store_true", help="cProfile of the Restore request thread (attribution only, never a timing sample)")
+    c.add_argument("--crash-during-restore", type=float, default=0, help="os._exit(137) this many seconds into the Restore request")
     c.add_argument("--malloc-stats", action="store_true", help="pymalloc/glibc/smaps breakdown after each phase")
     c.add_argument("--trim-probe", action="store_true", help="Record RSS after gc.collect() and malloc_trim(0) per phase")
     c.add_argument("--trace", action="store_true", help="Record per-step RSS inside Restore (diagnostic wrappers)")

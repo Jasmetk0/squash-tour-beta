@@ -334,9 +334,9 @@ def case(args):
         if actual != args.expect_sha:
             raise SystemExit(f"fixture SHA-256 mismatch: {actual}")
     shutil.copyfile(fixture, database)
-    for suffix in ("-wal", "-shm"):
-        if Path(str(fixture) + suffix).exists():
-            raise SystemExit("fixture must be a consolidated SQLite file (no WAL)")
+    wal = Path(str(fixture) + "-wal")
+    if wal.exists() and wal.stat().st_size:
+        raise SystemExit("fixture must be a consolidated SQLite file (non-empty WAL beside it)")
     os.environ.setdefault("BETA_ENGINE_NEW_RUN_SAVED_STORAGE", "saved_v2")
     revisions, head = database_facts(database)
     by_id = {row[0]: row for row in revisions}

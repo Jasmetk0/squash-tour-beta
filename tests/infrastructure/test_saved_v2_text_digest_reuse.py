@@ -309,3 +309,31 @@ def test_a_deferred_ancestor_never_reuses_a_digest_after_its_nodes_change(v2_his
         with pytest.raises(ValueError):
             row_text_sha256(parent, "payload_json")
         session.rollback()
+
+
+def test_physical_digest_reuses_only_exact_rematerialized_text(monkeypatch):
+    from types import SimpleNamespace
+
+    from beta_engine.infrastructure.db import exact_text_digest as digest
+
+    original = "exact payload " * 2048
+    rematerialized = original.encode("utf-8").decode("utf-8")
+    different = rematerialized[:-1] + "!"
+    assert rematerialized == original and rematerialized is not original
+
+    cache = {}
+    row = {"run_id": "run", "revision_id": "revision", "column": "payload_json"}
+    expected = digest.physical_text_sha256(cache, text=original, **row)
+    actual_sha256 = digest.hashlib.sha256
+    hashes = []
+
+    def sha256(value):
+        hashes.append(len(value))
+        return actual_sha256(value)
+
+    monkeypatch.setattr(digest, "hashlib", SimpleNamespace(sha256=sha256))
+    assert digest.physical_text_sha256(cache, text=rematerialized, **row) == expected
+    assert hashes == []
+    assert cache[digest.DIGESTS][("run", "revision", "payload_json")][0] is rematerialized
+    assert digest.physical_text_sha256(cache, text=different, **row) == actual_sha256(different.encode()).digest()
+    assert hashes == [len(different)]

@@ -31,7 +31,10 @@ def physical_text_sha256(cache, *, run_id, revision_id, column, text):
     known = cache.get(DIGESTS, {}).get((run_id, revision_id, column)) if cache is not None else None
     if known is not None and known[0] is text:
         return known[1]  # this exact string object was hashed in this snapshot
-    digest = hashlib.sha256(text.encode("utf-8")).digest()
+    if known is not None and type(text) is str and type(known[0]) is str and known[0] == text:
+        digest = known[1]  # the same SQLite snapshot can materialize the exact text again
+    else:
+        digest = hashlib.sha256(text.encode("utf-8")).digest()
     if cache is not None and type(text) is str:
         cache.setdefault(DIGESTS, {})[(run_id, revision_id, column)] = (text, digest)
     return digest

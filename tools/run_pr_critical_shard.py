@@ -1,0 +1,147 @@
+"""Run one deterministic module partition of the existing PR-critical selection."""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+
+import pytest
+
+# Rounded observed module durations from backend jobs 146058675235 and
+# 146377302314. Estimates affect balance only, never selection or coverage.
+MODULE_SECONDS = {
+    "tests/api/test_atp_knockout_schedule_preview.py": 165,
+    "tests/api/test_atp_next_gen_edition.py": 385,
+    "tests/api/test_atp_qualification_saved_versions.py": 50,
+    "tests/api/test_calendar_continuation_flow.py": 195,
+    "tests/api/test_calendar_followup_eight_knockout_flow.py": 465,
+    "tests/api/test_calendar_followup_eight_scored_knockout_flow.py": 630,
+    "tests/api/test_calendar_followup_knockout_flow.py": 275,
+    "tests/api/test_calendar_followup_scored_knockout_flow.py": 285,
+    "tests/api/test_calendar_global_slots.py": 90,
+    "tests/api/test_calendar_initial_pool_preview.py": 180,
+    "tests/api/test_calendar_initial_world_adoption.py": 220,
+    "tests/api/test_calendar_knockout_awards_flow.py": 140,
+    "tests/api/test_calendar_knockout_health_flow.py": 185,
+    "tests/api/test_calendar_native_tournament_result_closure_flow.py": 1110,
+    "tests/api/test_calendar_opening_knockout_flow.py": 65,
+    "tests/api/test_calendar_population_sporting_checkpoint.py": 170,
+    "tests/api/test_calendar_prospect_birth_admission_http.py": 150,
+    "tests/api/test_calendar_signed_knockout_standings_flow.py": 285,
+    "tests/api/test_calendar_sporting_horizon_extension.py": 255,
+    "tests/api/test_calendar_sporting_inspection_reads.py": 65,
+    "tests/api/test_calendar_sporting_week_flow.py": 240,
+    "tests/api/test_calendar_tour_save_fast_path.py": 100,
+    "tests/api/test_earth_world_run_acceptance.py": 670,
+    "tests/api/test_legacy_fork_root_archive_api.py": 120,
+    "tests/api/test_materialized_fork_audit_api.py": 60,
+    "tests/api/test_native_fork_baseline_preparation.py": 70,
+    "tests/api/test_real_engine_group_tie_http.py": 50,
+    "tests/api/test_saved_v2_digest_reuse_http.py": 85,
+    "tests/api/test_saved_v2_http.py": 330,
+    "tests/application/test_authoritative_wild_card_assignment.py": 140,
+    "tests/application/test_earth_realism_audit.py": 160,
+    "tests/application/test_earth_world_package_run_integration.py": 890,
+    "tests/application/test_fifa_2023_ranking_outcome_validation.py": 100,
+    "tests/application/test_fifa_calibration_review_export.py": 180,
+    "tests/application/test_fifa_competition_outcome_review.py": 150,
+    "tests/application/test_fifa_country_calibration_signals.py": 95,
+    "tests/application/test_fifa_country_evidence_index.py": 220,
+    "tests/application/test_fifa_dimension_evidence_scores.py": 95,
+    "tests/application/test_fifa_dimension_evidence_v2_review.py": 185,
+    "tests/application/test_fifa_dimension_score_prototype_audit.py": 95,
+    "tests/application/test_fifa_prototype_signal_audit.py": 75,
+    "tests/application/test_fifa_structural_dimension_evidence.py": 185,
+    "tests/application/test_fifa_structural_feature_hypotheses.py": 95,
+    "tests/application/test_fifa_structural_features_heldout.py": 95,
+    "tests/application/test_fifa_structural_features.py": 150,
+    "tests/application/test_full_simulation_boundary_targets.py": 100,
+    "tests/application/test_official_run_full_season_acceptance.py": 110,
+    "tests/application/test_saved_revision_history.py": 50,
+    "tests/application/test_scheduled_knockout_results.py": 55,
+    "tests/application/test_single_tournament_saved_revision_fork.py": 210,
+    "tests/infrastructure/test_native_save_profiling.py": 420,
+}
+
+
+def assign_modules(test_modules: Counter[str], partitions: int) -> tuple[set[str], ...]:
+    """Place complete modules on independent runners, largest estimated cost first."""
+    if partitions < 1:
+        raise ValueError("the partition count must be positive")
+
+    def estimated_seconds(module: str) -> int:
+        return max(test_modules[module], MODULE_SECONDS.get(module, 0))
+
+    allocated: tuple[set[str], ...] = tuple(set() for _ in range(partitions))
+    load = [0] * partitions
+    for module in sorted(test_modules, key=lambda path: (-estimated_seconds(path), path)):
+        target = min(range(partitions), key=lambda index: (load[index], index))
+        allocated[target].add(module)
+        load[target] += estimated_seconds(module)
+    return allocated
+
+
+class CriticalPartition:
+    def __init__(self, *, partition: int, partitions: int, audit: bool) -> None:
+        self.partition = partition
+        self.partitions = partitions
+        self.audit = audit
+        self.selection_size = None
+        self.partition_counts: list[int] = []
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_collection_finish(self, session: pytest.Session) -> None:
+        # Collection and the existing PR/marker selectors have finished here.
+        modules = Counter(item.nodeid.split("::", 1)[0] for item in session.items)
+        allocation = assign_modules(modules, self.partitions)
+        totals = [sum(modules[module] for module in group) for group in allocation]
+        if sum(totals) != len(session.items) or set().union(*allocation) != set(modules):
+            raise RuntimeError("The partition plan does not cover the critical selection")
+        self.selection_size = len(session.items)
+        self.partition_counts = totals
+        print(f"Critical selection: {self.selection_size}; partition counts: {json.dumps(totals)}")
+        if self.audit:
+            return
+
+        owned = allocation[self.partition]
+        selected, deselected = [], []
+        for item in session.items:
+            if item.nodeid.split("::", 1)[0] in owned:
+                selected.append(item)
+            else:
+                deselected.append(item)
+        session.config.hook.pytest_deselected(items=deselected)
+        session.items[:] = selected
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--partition", type=int, default=0)
+    parser.add_argument("--partitions", type=int, required=True)
+    parser.add_argument("--audit", action="store_true", help="collect unpartitioned and print the plan")
+    parser.add_argument("--github-output", type=Path, help="write the non-empty matrix in audit mode")
+    args = parser.parse_args()
+    if args.github_output and not args.audit:
+        parser.error("--github-output requires --audit")
+    if not 0 <= args.partition < args.partitions:
+        parser.error("--partition must be a zero-based index within --partitions")
+    plugin = CriticalPartition(partition=args.partition, partitions=args.partitions, audit=args.audit)
+    pytest_args = ["-o", "addopts=", "-v", "-m", "pr_critical", "--maxfail=1", "--durations=10"]
+    if args.audit:
+        pytest_args.extend(("--collect-only", "-q"))
+    result = pytest.main(pytest_args, plugins=[plugin])
+    if result == pytest.ExitCode.OK and args.github_output:
+        active = [index for index, count in enumerate(plugin.partition_counts) if count]
+        with args.github_output.open("a", encoding="utf-8") as output:
+            output.write(f"partitions={json.dumps(active)}\n")
+    if result == pytest.ExitCode.NO_TESTS_COLLECTED and plugin.selection_size:
+        # Narrow PRs can legitimately have fewer modules than runners. An
+        # empty original critical selection still fails as it did before.
+        return 0
+    return int(result)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

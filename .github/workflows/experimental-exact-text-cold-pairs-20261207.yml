@@ -1,0 +1,106 @@
+name: Exact text digest cold request pairs (DO NOT MERGE)
+on:
+  push:
+    branches: [experiment/cold-saved-exact-text-equality-20261207]
+    paths: [.github/workflows/experimental-exact-text-cold-pairs-20261207.yml]
+permissions:
+  contents: read
+  actions: read
+env:
+  BASE: 865a1ebf2b2c6b8f2f4da5bfbeb1f9baed5d4481
+  DIGEST: 7c1c948ad777849b4fd9ad33d6eb0f882b11a85f
+  COLD: 751ddfd5b5ee87122dfe2d80b3761a9a02843489
+  PREVIEW: 05fa85182dfcd002b0390e64c08e6354ef7d5193
+  DECODE: 4e993dea352ac641a3bcadab259c6493c4e00e11
+  HARNESS: 9e4d91f4fbce68d83de5a88a484900631438ee15
+  FIXTURE_ID: '15848348524'
+  FIXTURE_SHA256: 41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36
+  BETA_ENGINE_MATCH_WORKERS: '0'
+  BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+  PYTHONUNBUFFERED: '1'
+  PYTHONHASHSEED: '0'
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        order: ['A B', 'B A']
+    env:
+      ORDER: ${{ matrix.order }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Authenticate fixture and limit the existing profiler to two cold reads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          mkdir -p "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/profile-results"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$FIXTURE_ID/zip" > "$RUNNER_TEMP/input.zip"
+          unzip -q "$RUNNER_TEMP/input.zip" -d "$RUNNER_TEMP/fixture"
+          echo "$FIXTURE_SHA256  $RUNNER_TEMP/fixture/input.sqlite" | sha256sum --check
+          chmod a-w "$RUNNER_TEMP/fixture/input.sqlite"
+          git config user.name "Cold path diagnostics"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git show "$HARNESS:scripts/profile_native_full_simulation_long.py" > "$RUNNER_TEMP/cold_preview_probe.py"
+          python - "$RUNNER_TEMP/cold_preview_probe.py" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          for phase, value in (("start-and-slot-1", "command"), ("restart-task-read", "before")):
+              marker = f'            with section("{phase}"):\n'
+              assert source.count(marker) == 1
+              report = (f'            data = json.dumps({value}, sort_keys=True).encode()\n'
+                        '            emit("exact-http-projection", {"sha256": hashlib.sha256(data).hexdigest()})\n'
+                        '            raise SystemExit(0)\n')
+              source = source.replace(marker, report + marker)
+          wrapper_anchor = "    entries = [\n"
+          assert source.count(wrapper_anchor) == 1
+          source = source.replace(wrapper_anchor, "    from beta_engine.infrastructure.db import canonical_text, calendar_global_slot_origins\n    from beta_engine.infrastructure.db import calendar_native_competition, native_fork_runtime_state, exact_text_digest\n\n    entries = [\n        (exact_text_digest, \"physical_text_sha256\", \"hash-exact-row-text\"),\n        (Repo, \"_prevalidate_cold_global_lineage\", \"lineage-prevalidate\"),\n        (Repo, \"_prevalidate_unproven_oldest_first\", \"lineage-ancestors\"),\n        (Repo, \"_validated_saved_revision_in_session\", \"validate-saved-row\"),\n        (Repo, \"_to_branch_saved_revision\", \"replay-model\"),\n        (canonical_text.CanonicalTextProofs, \"prove\", \"canonical-text-check\"),\n        (canonical_text, \"decode_sharing\", \"shared-json-decode\"),\n        (native_fork_runtime_state, \"actual_dependency_signature\", \"verify-actual-dependencies\"),\n        (native_fork_runtime_state, \"release_snapshot_saved_text\", \"release-ancestor-text\"),\n        (calendar_global_slot_origins, \"verify_saved_global_origins\", \"verify-owner-and-origins\"),\n        (calendar_global_slot_origins, \"is_global_slot_row\", \"route-global-slot\"),\n        (calendar_native_competition, \"has_replayed_global_components\", \"match-replay-components\"),\n")
+          compile(source, str(path), "exec")
+          path.write_text(source)
+          PY
+      - name: Attribute CPU inside the measured candidate lineage
+        run: |
+          set -euo pipefail
+          export PYTHONPATH=src:.
+          git checkout --detach "$BASE"
+          for pin in "$COLD" "$PREVIEW" "$DECODE"; do git merge --no-ff --no-edit --no-gpg-sign "$pin"; done
+          control="$(git rev-parse HEAD)"
+          git cherry-pick "$DIGEST"
+          candidate="$(git rev-parse HEAD)"
+          if [[ "$ORDER" == "A B" ]]; then
+            python -m pytest -o addopts= -q -p no:cacheprovider tests/infrastructure/test_saved_v2_text_digest_reuse.py
+          fi
+          for arm in $ORDER; do
+            if [[ "$arm" == A ]]; then git checkout --detach "$control"; else git checkout --detach "$candidate"; fi
+            git log --format='%H %T %s' -1
+            python -u "$RUNNER_TEMP/cold_preview_probe.py" "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/profile-results/$arm" --timeout 900 --profile
+          done
+          python - "$RUNNER_TEMP/profile-results" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          directory = Path(sys.argv[1])
+          for source in ("before-restart.jsonl", "after-restart.jsonl"):
+              rows = [[json.loads(line) for line in (directory / arm / source).read_text().splitlines()] for arm in ("A", "B")]
+              expected, actual = [next(row["sha256"] for row in arm if row["label"] == "exact-http-projection") for arm in rows]
+              assert expected == actual, source
+              print(f"Identical HTTP projection {source}: {actual}")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-text-digest-cold-${{ strategy.job-index }}
+          path: |
+            ${{ runner.temp }}/profile-results/**/*.json
+            ${{ runner.temp }}/profile-results/**/*.jsonl
+          retention-days: 14

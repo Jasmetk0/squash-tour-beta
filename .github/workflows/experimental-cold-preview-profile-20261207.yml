@@ -1,0 +1,73 @@
+name: Cold Preview and Inspect attribution (DO NOT MERGE)
+on:
+  push:
+    branches: [perf/cold-restore-replay-boundaries-20261207]
+    paths: [.github/workflows/experimental-cold-preview-profile-20261207.yml]
+permissions:
+  contents: read
+  actions: read
+env:
+  BASE: 0d7064efc30785772eeedab0f50d9595b5047057
+  COLD: 055d5343dcbe8dc5c8b29457344a762895863613
+  PREVIEW: 292ac34b8703bfce8f3437685a2ba216baf24ed5
+  DECODE: 4e993dea352ac641a3bcadab259c6493c4e00e11
+  HARNESS: 9e4d91f4fbce68d83de5a88a484900631438ee15
+  FIXTURE_ID: '15848348524'
+  FIXTURE_SHA256: 41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36
+  BETA_ENGINE_MATCH_WORKERS: '0'
+  BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+  PYTHONUNBUFFERED: '1'
+  PYTHONHASHSEED: '0'
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Authenticate fixture and limit the existing profiler to two cold reads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          mkdir -p "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/profile-results"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$FIXTURE_ID/zip" > "$RUNNER_TEMP/input.zip"
+          unzip -q "$RUNNER_TEMP/input.zip" -d "$RUNNER_TEMP/fixture"
+          echo "$FIXTURE_SHA256  $RUNNER_TEMP/fixture/input.sqlite" | sha256sum --check
+          chmod a-w "$RUNNER_TEMP/fixture/input.sqlite"
+          git config user.name "Cold path diagnostics"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git show "$HARNESS:scripts/profile_native_full_simulation_long.py" > "$RUNNER_TEMP/profile.py"
+          python - "$RUNNER_TEMP/profile.py" <<'PY'
+          from pathlib import Path
+          import sys
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          for phase in ("start-and-slot-1", "restart-task-read"):
+              marker = f'            with section("{phase}"):\n'
+              assert source.count(marker) == 1
+              source = source.replace(marker, '            raise SystemExit(0)\n' + marker)
+          compile(source, str(path), "exec")
+          path.write_text(source)
+          PY
+      - name: Profile pinned terms on the same runner
+        run: |
+          set -euo pipefail
+          export PYTHONPATH=src:.
+          git checkout --detach "$BASE"
+          python -u "$RUNNER_TEMP/profile.py" "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/profile-results/A" --timeout 900 --profile
+          for pin in "$COLD" "$PREVIEW" "$DECODE"; do git merge --no-ff --no-edit --no-gpg-sign "$pin"; done
+          python -u "$RUNNER_TEMP/profile.py" "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/profile-results/B" --timeout 900 --profile
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cold-preview-inspect-profile
+          path: |
+            ${{ runner.temp }}/profile-results/**/*.json
+            ${{ runner.temp }}/profile-results/**/*.jsonl
+          retention-days: 14

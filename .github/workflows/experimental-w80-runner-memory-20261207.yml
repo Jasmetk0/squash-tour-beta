@@ -1,0 +1,172 @@
+name: W80 runner memory diagnosis (DO NOT MERGE)
+on:
+  push:
+    branches: [experiment/w80-runner-memory-20261207]
+    paths: [.github/workflows/experimental-w80-runner-memory-20261207.yml]
+permissions:
+  contents: read
+env:
+  BASE: 0d7064efc30785772eeedab0f50d9595b5047057
+  COLD: 055d5343dcbe8dc5c8b29457344a762895863613
+  PREVIEW: 292ac34b8703bfce8f3437685a2ba216baf24ed5
+  DECODE: 4e993dea352ac641a3bcadab259c6493c4e00e11
+  FIXTURE_FIX: 3f1e6c481306b108266ee0ef54e9ac498e7edd74
+  PYTHONUNBUFFERED: '1'
+  PYTHONHASHSEED: '0'
+  BETA_ENGINE_MATCH_WORKERS: '0'
+jobs:
+  checkpoint-proof-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Reproduce on buuk and verify the replacement fixture
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          export PYTHONPATH=src:.
+          file=tests/infrastructure/test_calendar_component_proof_scope.py
+          git checkout --detach "$BASE"
+          if python -m pytest -q "$file::test_live_source_reuse_requires_exact_saved_bytes_and_owner" > "$RUNNER_TEMP/base.txt" 2>&1; then
+            cat "$RUNNER_TEMP/base.txt"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/base.txt"
+          grep -F "object has no attribute 'run_id'" "$RUNNER_TEMP/base.txt"
+          git checkout --detach "$FIXTURE_FIX"
+          python -m pytest -q "$file"
+  w80:
+    name: Two real W80 seasons (${{ matrix.arm }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [A, B]
+    env:
+      ARM: ${{ matrix.arm }}
+      PYTHONPATH: 'src:.'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Assemble pinned code
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          git checkout --detach "$BASE"
+          if [[ "$ARM" == B ]]; then
+            for pin in "$COLD" "$PREVIEW" "$DECODE"; do
+              git -c user.name='W80 diagnostics' -c user.email='github-actions[bot]@users.noreply.github.com' merge --no-ff --no-edit --no-gpg-sign "$pin"
+            done
+          fi
+          git log --format='%H %T %s' -1
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("tests/api/test_saved_v2_long_seasons.py")
+          source = path.read_text()
+          anchor = "def _phase(sender, target, *args):\n"
+          assert source.count(anchor) == 1
+          path.write_text(source.replace(anchor, anchor + '    print("diagnostic phase:", target.__name__, flush=True)\n'))
+          PY
+      - name: Record test phase and memory headroom
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import signal
+          import subprocess
+          import sys
+          import time
+          from pathlib import Path
+
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          result = tmp / "w80-evidence"
+          result.mkdir()
+          target = "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w80]"
+          command = [sys.executable, "-m", "pytest", "-vv", "-s", "-p", "no:cacheprovider",
+                     "--basetemp", str(tmp / "w80-pytest"), "--junitxml", str(result / "junit.xml"), target]
+
+          def memory_sample(group):
+              available = next(line for line in Path("/proc/meminfo").read_text().splitlines()
+                               if line.startswith("MemAvailable:"))
+              shared_headroom = int(available.split()[1]) // 1024
+              entry = next((line[3:] for line in Path("/proc/self/cgroup").read_text().splitlines()
+                            if line.startswith("0::")), "/")
+              root = Path("/sys/fs/cgroup")
+              current = root / entry.lstrip("/")
+              limits = []
+              for directory in (current, *current.parents):
+                  if not directory.is_relative_to(root):
+                      break
+                  try:
+                      limit = (directory / "memory.max").read_text().strip()
+                      used = int((directory / "memory.current").read_text())
+                  except FileNotFoundError:
+                      continue
+                  if limit != "max":
+                      limits.append((int(limit) - used) // (1024 * 1024))
+              rss_pages = 0
+              for path in Path("/proc").glob("[0-9]*/stat"):
+                  try:
+                      fields = path.read_text().rsplit(")", 1)[1].split()
+                      if int(fields[2]) == group:
+                          rss_pages += int(fields[21])
+                  except (FileNotFoundError, ProcessLookupError, PermissionError, IndexError):
+                      continue
+              return {"available_mib": shared_headroom, "cgroup_headroom_mib": min(limits, default=None),
+                      "group_rss_mib": rss_pages * os.sysconf("SC_PAGE_SIZE") // (1024 * 1024)}
+
+          def stop(process):
+              try:
+                  os.killpg(process.pid, signal.SIGTERM)
+                  process.wait(timeout=10)
+              except ProcessLookupError:
+                  process.wait()
+              except subprocess.TimeoutExpired:
+                  os.killpg(process.pid, signal.SIGKILL)
+                  process.wait()
+
+          with (result / "pytest.log").open("w") as log, (result / "memory.jsonl").open("w") as samples:
+              process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+              start = time.monotonic()
+              next_report = start
+              low = 0
+              reason = "completed"
+              while process.poll() is None:
+                  now = time.monotonic()
+                  sample = memory_sample(process.pid)
+                  sample["seconds"] = round(now - start, 1)
+                  reserve = min(value for value in (sample["available_mib"], sample["cgroup_headroom_mib"])
+                                if value is not None)
+                  print(json.dumps(sample), file=samples, flush=True)
+                  if now >= next_report:
+                      print(json.dumps(sample), flush=True)
+                      next_report = now + 30
+                  low = low + 1 if reserve < 1536 else 0
+                  if low >= 2 or now - start > 8400:
+                      reason = "memory_guard" if low >= 2 else "deadline"
+                      print(f"Stopping only the test process group: {reason} {sample}", flush=True)
+                      stop(process)
+                      break
+                  time.sleep(2)
+
+          (result / "outcome.json").write_text(json.dumps({"reason": reason, "exit": process.returncode}))
+          print((result / "outcome.json").read_text(), flush=True)
+          print("\n".join((result / "pytest.log").read_text().splitlines()[-100:]), flush=True)
+          raise SystemExit(0 if reason == "completed" and process.returncode == 0 else 1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w80-evidence-${{ matrix.arm }}
+          path: ${{ runner.temp }}/w80-evidence/
+          retention-days: 14

@@ -115,7 +115,7 @@ def apply_partition(session: pytest.Session, modules: set[str]) -> None:
     session.items[:] = selected
 
 
-def main() -> int:
+def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--partition", type=int, default=0)
     parser.add_argument("--partitions", type=int, required=True)
@@ -126,17 +126,25 @@ def main() -> int:
         parser.error("--github-output requires --audit")
     if not 0 <= args.partition < args.partitions:
         parser.error("--partition must be a zero-based index within --partitions")
+    return args
+
+
+def write_matrix(path: Path, partition_counts: list[int]) -> None:
+    active = [index for index, count in enumerate(partition_counts) if count]
+    with path.open("a", encoding="utf-8") as output:
+        output.write(f"partitions={json.dumps(active)}\n")
+
+
+def main() -> int:
+    args = parse_args()
     plugin = CriticalPartition(partition=args.partition, partitions=args.partitions, audit=args.audit)
     pytest_args = ["-o", "addopts=", "-m", "pr_critical", "--maxfail=1", "--durations=10"]
     pytest_args.extend(("--collect-only", "-qq") if args.audit else ("-v",))
     result = pytest.main(pytest_args, plugins=[plugin])
     if result == pytest.ExitCode.OK and args.github_output:
-        active = [index for index, count in enumerate(plugin.partition_counts) if count]
-        with args.github_output.open("a", encoding="utf-8") as output:
-            output.write(f"partitions={json.dumps(active)}\n")
+        write_matrix(args.github_output, plugin.partition_counts)
     if result == pytest.ExitCode.NO_TESTS_COLLECTED and plugin.selection_size:
-        # Narrow PRs can legitimately have fewer modules than runners. An
-        # empty original critical selection still fails as it did before.
+        # Keep pytest's no-tests error for an empty original selection.
         return 0
     return int(result)
 

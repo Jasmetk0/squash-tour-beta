@@ -37,7 +37,7 @@ is correctly refused by Restore with 409 "Live Tour differs from current Saved
 HEAD"). The full W16 build was abandoned: weeks 13-15 alone needed about two
 hours and competed for the 15 GB container.
 
-`scripts/profile_native_restore.py` runs the real HTTP server over SQLite
+[the pinned profiling client](https://github.com/Jasmetk0/squash-tour-beta/blob/87bcc7ed1a48f25b3908eb284de119343cc8f335/scripts/profile_native_restore.py) runs the real HTTP server over SQLite
 (`ApiServer` of the API tests), copies the fixture to a fresh directory, and
 records per phase wall, CPU, I/O, RSS and peak RSS plus a 0.2 s RSS timeline.
 Only the measuring client uses a 3 h read timeout (the helpers' 120 s would end
@@ -190,3 +190,26 @@ For the next work, the cold-reopen defect and the validator change are
 proof-design work: recommended Opus 5.5 at high effort; Sonnet 5.5 at medium
 is sufficient for rerunning the measurements and for documentation. A paid
 upgrade is not a precondition.
+
+
+## Independent W16 comparison — 7 December 2026
+
+The same authenticated 1,040-player input as the overnight Full Simulation run
+(`41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36`)
+was copied separately for each arm. The diagnostic runner used the exact
+`0d7064e` base and `87bcc7e` Restore implementation, fresh HTTP servers
+and one sample per arm on the same runner, candidate first.
+
+| Restore only | Current buuk | Candidate |
+|---|---:|---:|
+| Wall seconds | 481.024 | 493.215 |
+| CPU seconds | 477.808 | 492.369 |
+| Peak RSS MiB | 13,909 | 9,207 |
+
+Peak RSS fell 33.8%, with a 2.5% wall increase in this single pair. The
+selected HTTP Inspect fields, exact stored revision envelopes and authenticated
+node bytes matched. This check measured Inspect in the same process after
+Restore. The independent cold-restart issue remains separate. The Restore
+request exceeded 120 seconds on both arms.
+
+[Workflow, exact-input check and raw measurements](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47853600513/job/146748495141).

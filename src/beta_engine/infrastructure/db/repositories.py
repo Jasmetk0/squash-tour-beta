@@ -5941,9 +5941,6 @@ class SimulationPersistenceRepository:
                 target_revision = target_content = current_content = None
                 current_saved_content = original_head = None
                 source_pair = tour_lifecycle_sources = None
-                from beta_engine.infrastructure.db.memory_release import release_freed_memory
-
-                release_freed_memory()
                 # A historical target can carry an older horizon. Restored content
                 # remains historical, while the *new* current head must use the
                 # Run's existing extended clock. Never alter the target bytes.
@@ -6180,7 +6177,6 @@ class SimulationPersistenceRepository:
                 state = target_revision = original_head = payload = payload_json = None
                 current_content = target_content = current_saved_content = None
                 source_pair = restored_tour_source = tour_lifecycle_sources = None
-                release_freed_memory()
                 # Validate the actual flushed head and draft together. A failure
                 # here rolls back the entire Restore, including its checkpoint.
                 # No separate head or draft read is needed to build the receipt.

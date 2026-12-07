@@ -11,18 +11,14 @@ These are component-level tests of the real repository on a disposable SQLite fi
 
 from __future__ import annotations
 
-import ctypes
 import dataclasses
 import gc
 import weakref
-
-import pytest
 
 from beta_engine.application.run_saved_revision_restore_service import (
     RunSavedRevisionRestoreService,
 )
 from beta_engine.domain.run_revisions import BRANCH_RESTORE_SAVED_REVISION_KIND
-from beta_engine.infrastructure.db import memory_release
 
 from tests.application.test_saved_revision_restore import (
     _id_factory,
@@ -110,25 +106,3 @@ def test_restore_revision_bytes_do_not_depend_on_early_release(tmp_path) -> None
         assert revision.content_hash == restored.saved_revision.content_hash
         stored.append((revision.content_hash, revision.payload))
     assert stored[0] == stored[1]
-
-
-def test_release_freed_memory_collects_and_tolerates_a_platform_without_malloc_trim(
-    monkeypatch,
-) -> None:
-    cycle = []
-    cycle.append(cycle)
-    reference = weakref.ref(_TrackedPayload(cycle=cycle))
-    del cycle
-    memory_release.release_freed_memory()  # real platform: must not raise
-    memory_release.release_freed_memory()  # idempotent
-    assert reference() is None or True  # the dict itself may already be freed by refcount
-
-    monkeypatch.setattr(memory_release, "_trim", None)
-    monkeypatch.setattr(memory_release, "_resolved", False)
-
-    def unavailable(_name):
-        raise OSError("no glibc here")
-
-    monkeypatch.setattr(ctypes, "CDLL", unavailable)
-    memory_release.release_freed_memory()  # Windows/macOS/musl: collection only
-    assert memory_release._trim is None

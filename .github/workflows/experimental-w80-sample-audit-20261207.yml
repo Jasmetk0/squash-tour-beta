@@ -1,0 +1,34 @@
+name: Audit the retained W80 memory samples (DO NOT MERGE)
+on:
+  push:
+    branches: [perf/cold-restore-replay-boundaries-20261207]
+    paths: [.github/workflows/experimental-w80-sample-audit-20261207.yml]
+permissions:
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Summarize every returned memory sample from the four conditions
+        run: |
+          set -euo pipefail
+          for pair in A:16093421678 R:16091573404 T:16099350469 TR:16097984682; do
+            arm="${pair%:*}"
+            artifact="${pair#*:}"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/$arm.zip"
+            python - "$arm" "$RUNNER_TEMP/$arm.zip" <<'PY'
+          import json
+          import sys
+          import zipfile
+          arm, source = sys.argv[1:]
+          with zipfile.ZipFile(source) as bundle:
+              samples = [json.loads(row) for row in bundle.read("memory.jsonl").splitlines()]
+              outcome = json.loads(bundle.read("outcome.json"))
+          print(json.dumps({"arm": arm, "samples": len(samples),
+                            "peak_group_rss_mib": max(row["group_rss_mib"] for row in samples),
+                            "last_sample_seconds": samples[-1]["seconds"], **outcome}))
+          PY
+          done

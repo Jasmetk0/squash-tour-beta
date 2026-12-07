@@ -1,4 +1,4 @@
-name: Cold Preview and Inspect attribution (DO NOT MERGE)
+name: Cold Preview and Inspect lineage attribution (DO NOT MERGE)
 on:
   push:
     branches: [perf/cold-restore-replay-boundaries-20261207]
@@ -52,15 +52,17 @@ jobs:
               marker = f'            with section("{phase}"):\n'
               assert source.count(marker) == 1
               source = source.replace(marker, '            raise SystemExit(0)\n' + marker)
+          wrapper_anchor = "    entries = [\n"
+          assert source.count(wrapper_anchor) == 1
+          source = source.replace(wrapper_anchor, "    from beta_engine.infrastructure.db import canonical_text, calendar_global_slot_origins\n    from beta_engine.infrastructure.db import calendar_native_competition, native_fork_runtime_state\n\n    entries = [\n        (Repo, \"_prevalidate_cold_global_lineage\", \"lineage-prevalidate\"),\n        (Repo, \"_prevalidate_unproven_oldest_first\", \"lineage-ancestors\"),\n        (Repo, \"_validated_saved_revision_in_session\", \"validate-saved-row\"),\n        (Repo, \"_to_branch_saved_revision\", \"replay-model\"),\n        (canonical_text.CanonicalTextProofs, \"prove\", \"canonical-text-check\"),\n        (canonical_text, \"decode_sharing\", \"shared-json-decode\"),\n        (native_fork_runtime_state, \"actual_dependency_signature\", \"verify-actual-dependencies\"),\n        (native_fork_runtime_state, \"release_snapshot_saved_text\", \"release-ancestor-text\"),\n        (calendar_global_slot_origins, \"verify_saved_global_origins\", \"verify-owner-and-origins\"),\n        (calendar_global_slot_origins, \"is_global_slot_row\", \"route-global-slot\"),\n        (calendar_native_competition, \"has_replayed_global_components\", \"match-replay-components\"),\n")
           compile(source, str(path), "exec")
           path.write_text(source)
           PY
-      - name: Profile pinned terms on the same runner
+      - name: Attribute CPU inside the measured candidate lineage
         run: |
           set -euo pipefail
           export PYTHONPATH=src:.
           git checkout --detach "$BASE"
-          python -u "$RUNNER_TEMP/cold_preview_probe.py" "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/profile-results/A" --timeout 900 --profile
           for pin in "$COLD" "$PREVIEW" "$DECODE"; do git merge --no-ff --no-edit --no-gpg-sign "$pin"; done
           python -u "$RUNNER_TEMP/cold_preview_probe.py" "$RUNNER_TEMP/fixture" "$RUNNER_TEMP/profile-results/B" --timeout 900 --profile
       - uses: actions/upload-artifact@v4

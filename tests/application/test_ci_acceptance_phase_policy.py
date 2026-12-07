@@ -44,7 +44,7 @@ def test_fast_feedback_is_not_disabled_for_draft_pull_requests():
     for job in workflow["jobs"].values():
         assert "draft" not in job.get("if", "")
     config_command = next(
-        step['run'] for step in workflow["jobs"]["backend-tests"]["steps"]
+        step['run'] for step in workflow["jobs"]["backend-preflight"]["steps"]
         if step.get('name') == 'Run tournament configuration security regression'
     )
     assert 'tests/domain/test_tournament_config.py' in config_command
@@ -67,20 +67,25 @@ def test_python312_security_command_always_executes_its_explicit_test_file():
     assert "GITHUB_EVENT_NAME=world_package_security_acceptance" in security_command
 
 
-def test_browser_structure_guard_runs_before_the_unchanged_critical_suite():
+def test_browser_structure_guard_runs_before_all_critical_partitions():
     workflow = yaml.load(
         (ROOT / ".github/workflows/ci.yml").read_text(), Loader=yaml.BaseLoader
     )
-    steps = workflow["jobs"]["backend-tests"]["steps"]
-    early = next(index for index, step in enumerate(steps)
-        if step.get("name") == "Check browser authority structure before long backend tests")
-    critical = next(index for index, step in enumerate(steps)
-        if step.get("name") == "Run PR critical backend tests")
-    assert early < critical
-    assert steps[early]["if"] == steps[critical]["if"]
-    assert "tests/application/test_admin_group_browser_ui_contract.py" in steps[early]["run"]
-    assert "GITHUB_EVENT_NAME=browser_authority_structure_acceptance" in steps[early]["run"]
-    assert "python -m pytest -v -m pr_critical --maxfail=1" in steps[critical]["run"]
+    jobs = workflow["jobs"]
+    steps = jobs["backend-preflight"]["steps"]
+    guard = next(step for step in steps
+                 if step.get("name") == "Check browser authority structure before long backend tests")
+    partitions = jobs["backend-critical-shards"]
+    assert "backend-preflight" in partitions["needs"]
+    assert guard["if"] == partitions["if"]
+    assert "tests/application/test_admin_group_browser_ui_contract.py" in guard["run"]
+    assert "GITHUB_EVENT_NAME=browser_authority_structure_acceptance" in guard["run"]
+    assert any("tools/run_pr_critical_shard.py" in step.get("run", "") for step in partitions["steps"])
+    gate = jobs["backend-tests"]
+    assert gate["name"] == "Backend PR critical"
+    assert {"backend-preflight", "backend-critical-shards"} <= set(gate["needs"])
+    assert gate["env"]["CRITICAL_RESULT"] == "${{ needs.backend-critical-shards.result }}"
+    assert 'test "$CRITICAL_RESULT" = success' in gate["steps"][0]["run"]
 
 
 def test_small_shell_does_not_replace_the_required_large_population_gates():

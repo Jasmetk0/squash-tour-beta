@@ -205,7 +205,10 @@ jobs:
             --maxfail=1 --durations=10
       - name: Verify the critical partition planner
         if: needs.changes.outputs.backend_core == 'true'
-        run: GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest tests/tools/test_run_pr_critical_shard.py --maxfail=1
+        run: |
+          GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest \
+            tests/tools/test_run_pr_critical_shard.py \
+            tests/application/test_ci_acceptance_phase_policy.py --maxfail=1
       - name: Plan runner partitions from the existing critical selection
         id: critical-plan
         if: needs.changes.outputs.backend_core == 'true'

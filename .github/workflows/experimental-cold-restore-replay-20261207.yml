@@ -1,0 +1,164 @@
+name: Cold Restore replay validation (DO NOT MERGE)
+on:
+  push:
+    branches: [perf/cold-restore-replay-boundaries-20261207]
+    paths: [.github/workflows/experimental-cold-restore-replay-20261207.yml]
+permissions:
+  contents: read
+env:
+  BASE: 0d7064efc30785772eeedab0f50d9595b5047057
+  CANDIDATE: 82efa4a50eb48703931774c0064de3e6ea93b0ec
+  RESTORE_PR: 87bcc7ed1a48f25b3908eb284de119343cc8f335
+  DECODE_PR: 4e993dea352ac641a3bcadab259c6493c4e00e11
+  PREVIEW_PR: 292ac34b8703bfce8f3437685a2ba216baf24ed5
+  FIXTURE_FIX: 3f1e6c481306b108266ee0ef54e9ac498e7edd74
+  PYTHONPATH: 'src:.'
+  PYTHONUNBUFFERED: '1'
+  PYTHONHASHSEED: '0'
+  BETA_ENGINE_MATCH_WORKERS: '0'
+
+jobs:
+  cold-restore:
+    name: Paired cold HTTP Inspect W${{ matrix.width }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 115
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [6, 52]
+    env:
+      WIDTH: ${{ matrix.width }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Prepare identical Saved snapshots and compare both processes
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          mkdir -p "$RUNNER_TEMP/cold-restore"
+          cat > "$RUNNER_TEMP/cold_probe.py" <<'PY'
+          import hashlib
+          import json
+          import os
+          import resource
+          import sqlite3
+          import sys
+          import time
+          from pathlib import Path
+          from tests.api import test_saved_v2_long_seasons as test
+
+          directory = Path(os.environ["RUNNER_TEMP"]) / "cold-restore"
+
+          def prepare():
+              width = int(os.environ["WIDTH"])
+              test._in_fresh_process(test._scenario, str(directory), width)
+              db = directory / "wide-archive.sqlite"
+              earlier = test._lineage(db)
+              restored_view = test._in_fresh_process(test._restore_and_save, str(db), earlier[-4][0])
+              later = test._lineage(db)
+              assert later[:-2] == earlier and later[-1][0] == json.loads(restored_view)["saved_head_revision_id"]
+              with sqlite3.connect(db) as connection:
+                  connection.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+              (directory / "expected.json").write_text(restored_view)
+              with db.open("rb") as file:
+                  digest = hashlib.file_digest(file, "sha256").hexdigest()
+              (directory / "input.sha256").write_text(digest)
+              print(f"Frozen post-Restore snapshot: {len(later)} revisions, sha256={digest}", flush=True)
+
+          def read(arm):
+              path = directory / f"{arm}.sqlite"
+              expected_sha = (directory / "input.sha256").read_text()
+              with path.open("rb") as file:
+                  assert hashlib.file_digest(file, "sha256").hexdigest() == expected_sha
+              before = test._lineage(path)
+              started = time.monotonic()
+              cpu = time.process_time()
+              outcome = "error"
+              try:
+                  result = test._restarted_inspection(path)
+                  (directory / f"{arm}.json").write_text(result)
+                  assert result == (directory / "expected.json").read_text()
+                  assert test._lineage(path) == before
+                  outcome = "exact"
+              finally:
+                  print(json.dumps({"arm": arm, "outcome": outcome, "wall": time.monotonic() - started,
+                    "cpu": time.process_time() - cpu, "peak_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+                    "revisions": len(before)}), flush=True)
+
+          if __name__ == "__main__":
+              if sys.argv[1] == "prepare":
+                  prepare()
+              else:
+                  read(sys.argv[1])
+          PY
+          git checkout --detach "$BASE"
+          python "$RUNNER_TEMP/cold_probe.py" prepare 2>&1 | tee "$RUNNER_TEMP/cold-restore/setup.log"
+          out="$RUNNER_TEMP/cold-restore"
+          if [[ "$WIDTH" == 6 ]]; then arms=(A B B A); else arms=(B A); fi
+          index=0
+          status=0
+          for arm in "${arms[@]}"; do
+            index=$((index + 1))
+            if [[ "$arm" == A ]]; then pin="$BASE"; else pin="$CANDIDATE"; fi
+            git checkout --detach "$pin"
+            tag="$index-$arm"
+            cp "$out/wide-archive.sqlite" "$out/$tag.sqlite"
+            if ! python "$RUNNER_TEMP/cold_probe.py" "$tag" 2>&1 | tee "$out/$tag.log"; then status=1; fi
+            rm -f "$out/$tag.sqlite" "$out/$tag.sqlite-shm" "$out/$tag.sqlite-wal"
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cold-restore-w${{ matrix.width }}
+          path: |
+            ${{ runner.temp }}/cold-restore/*.log
+            ${{ runner.temp }}/cold-restore/*.json
+            ${{ runner.temp }}/cold-restore/*.sha256
+          retention-days: 14
+
+  integration:
+    name: Exact current-buuk regressions (${{ matrix.label }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        label: [decode, preview-gc, restore-allocation, cold-replay]
+    env:
+      LABEL: ${{ matrix.label }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Test each candidate in isolation
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          git config user.name "Current buuk diagnostics"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout --detach "$BASE"
+          case "$LABEL" in
+            decode)
+              git merge --no-ff --no-edit --no-gpg-sign "$DECODE_PR"
+              tests=(tests/api/test_checkpoint_decode_cpu_reuse.py tests/domain/test_player_sporting_week_state.py tests/domain/test_sporting_record_catalog_validator.py tests/infrastructure/test_calendar_checkpoint_decoded_body.py) ;;
+            preview-gc)
+              git merge --no-ff --no-edit --no-gpg-sign "$PREVIEW_PR"
+              tests=(tests/api/test_review_cyclic_gc_pause.py tests/api/test_native_full_simulation_prepared_step.py tests/infrastructure/test_season_transition_fork_bundle.py) ;;
+            restore-allocation)
+              git merge --no-ff --no-edit --no-gpg-sign "$RESTORE_PR"
+              git cherry-pick "$FIXTURE_FIX"
+              tests=(tests/application/test_saved_revision_restore.py tests/application/test_saved_revision_restore_memory.py tests/api/test_saved_revision_history_api.py tests/infrastructure/test_calendar_component_proof_scope.py) ;;
+            cold-replay)
+              git checkout --detach "$CANDIDATE"
+              tests=(tests/api/test_saved_v2_bounded_cold_lineage.py tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w6]) ;;
+          esac
+          git log --format='%H %T %s' -1
+          python -m pytest -q -p no:cacheprovider --durations=10 "${tests[@]}"

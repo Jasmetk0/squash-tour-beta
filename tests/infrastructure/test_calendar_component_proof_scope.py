@@ -65,7 +65,9 @@ def test_live_source_reuse_requires_exact_saved_bytes_and_owner():
         payload_json=checkpoint.model_dump_json(),
         fingerprint=checkpoint.fingerprint,
     )
-    session = SimpleNamespace(get=lambda *_args: row)
+    session = SimpleNamespace(
+        get=lambda _model, key: row if key == (row.run_id, row.branch_id) else None,
+    )
     scope = {
         "run_id": checkpoint.run_id,
         "branch_id": checkpoint.branch_id,
@@ -78,8 +80,11 @@ def test_live_source_reuse_requires_exact_saved_bytes_and_owner():
     with pytest.raises(ValueError, match="identity/hash"):
         load_checkpoint(session, **scope)
     row.payload_json = checkpoint.model_dump_json()
-    with pytest.raises(ValueError, match="identity/hash"):
-        load_checkpoint(session, **{**scope, "branch_id": "foreign"})
+    assert load_checkpoint(session, **{**scope, "branch_id": "foreign"}) is None
+    foreign = checkpoint.model_copy(update={"branch_id": "foreign"})
+    decoded = load_checkpoint(session, **{**scope, "_verified_source": foreign})
+    assert decoded == checkpoint
+    assert decoded is not foreign
 
 
 def test_prevalidated_decoder_rechecks_source_identity_and_fingerprint():
@@ -122,8 +127,12 @@ def test_live_proof_reuse_accepts_mapping_order_but_hashes_actual_values(monkeyp
 
     checkpoint = initial()
     raw = json.loads(checkpoint.model_dump_json())
-    row = SimpleNamespace(payload_json=json.dumps(raw, sort_keys=True),
-                          fingerprint=checkpoint.fingerprint)
+    row = SimpleNamespace(
+        run_id=checkpoint.run_id,
+        branch_id=checkpoint.branch_id,
+        payload_json=json.dumps(raw, sort_keys=True),
+        fingerprint=checkpoint.fingerprint,
+    )
     session = SimpleNamespace(get=lambda *_a: row)
     scope = dict(run_id=checkpoint.run_id, branch_id=checkpoint.branch_id,
                  _verified_source=checkpoint)

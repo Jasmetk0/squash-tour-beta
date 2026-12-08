@@ -39,10 +39,12 @@ def run(args):
     out = open(args.log, "a", buffering=1)
     store = L2Store(args.store)
     wall = time.perf_counter()
-    rt = L2Runtime.open(store, "run", "branch", semantic=True)
+    rt = L2Runtime.open(store, "run", "branch", semantic=True, pointer=args.pointer)
     out.write(json.dumps({"op": "open", "wall": round(time.perf_counter() - wall, 4),
                           "recovery": rt.recovery, **_rss()}) + "\n")
-    counter = [store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0]]
+    # Revision ids are per Branch pointer, so equal work on equal pointers is comparable.
+    counter = [store.db.execute("SELECT count(*) FROM g2_revisions WHERE run_id='run' AND branch_id=?",
+                                (rt.pointer_id,)).fetchone()[0]]
     try:
         task = G2FullSimulation.load(rt, args.task)
         out.write(json.dumps({"op": "resume", "task": args.task, "children": len(task.payload["children"]),
@@ -71,7 +73,7 @@ def run(args):
     def save(kind, started, **extra):
         counter[0] += 1
         t = time.perf_counter()
-        rt.save(f"g2-fs-{counter[0]:06d}")
+        rt.save(f"{rt.pointer_id}-fs-{counter[0]:06d}")
         rec = {"actor": "operator", "kind": kind, "work": round(t - started, 4),
                "save": round(time.perf_counter() - t, 4), "week": [rt.cp.week.season_index, rt.cp.week.week],
                "events": len(rt.cp.events), "evicted": getattr(rt, "evicted_matches", 0), **extra, **_rss()}
@@ -176,6 +178,7 @@ def main():
     p.add_argument("--pause-after", type=int, default=0)
     p.add_argument("--content-hash", action="store_true")
     p.add_argument("--trim", action="store_true")
+    p.add_argument("--pointer", default=None, help="ledger Branch pointer (a Gen II fork); default: the Branch")
     p.set_defaults(fn=run)
     args = parser.parse_args()
     args.fn(args)

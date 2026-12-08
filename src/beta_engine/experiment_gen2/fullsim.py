@@ -50,6 +50,7 @@ from beta_engine.domain.simulation_slots import fingerprint
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, sha
 
 TASK_SCHEMA = "g2_full_simulation_task.v1"
+# ``branch_id`` of a task row is the ledger Branch POINTER (the isolation unit).
 _TABLE = """CREATE TABLE IF NOT EXISTS g2_tasks (
     run_id TEXT NOT NULL, branch_id TEXT NOT NULL, command_id TEXT NOT NULL,
     status TEXT NOT NULL, body TEXT NOT NULL, digest TEXT NOT NULL,
@@ -85,7 +86,7 @@ def review(rt, request):
         raise ValueError("Full Simulation review names another Run/Branch")
     _ensure_table(rt.store)
     if rt.store.db.execute("SELECT 1 FROM g2_tasks WHERE run_id=? AND branch_id=? AND status='pending'",
-                           (rt.run_id, rt.branch_id)).fetchone():
+                           (rt.run_id, rt.pointer_id)).fetchone():
         raise ValueError("This Branch already has a pending Full Simulation; continue its original task")
     ctx = native_ctx(rt)
     if not ctx["saved"]:
@@ -154,7 +155,7 @@ class G2FullSimulation:
         _ensure_table(rt.store)
         row = rt.store.db.execute(
             "SELECT status, body, digest FROM g2_tasks WHERE run_id=? AND branch_id=? AND command_id=?",
-            (rt.run_id, rt.branch_id, command_id)).fetchone()
+            (rt.run_id, rt.pointer_id, command_id)).fetchone()
         if row is None:
             raise KeyError(command_id)
         status, body, digest = row
@@ -196,11 +197,11 @@ class G2FullSimulation:
         try:
             if create:
                 db.execute("INSERT INTO g2_tasks VALUES (?,?,?,?,?,?)", (
-                    self.command.run_id, self.command.branch_id, self.command.command_id,
+                    self.command.run_id, self.rt.pointer_id, self.command.command_id,
                     self.status, body, sha(body)))
             else:
                 db.execute("UPDATE g2_tasks SET status=?, body=?, digest=? WHERE run_id=? AND branch_id=? AND command_id=?",
-                           (self.status, body, sha(body), self.command.run_id, self.command.branch_id,
+                           (self.status, body, sha(body), self.command.run_id, self.rt.pointer_id,
                             self.command.command_id))
             db.execute("COMMIT")
         except BaseException:

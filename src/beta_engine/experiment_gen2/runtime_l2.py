@@ -201,6 +201,9 @@ class _Evicted:
         return f"<evicted match detail {self.where}>"
 
 
+FORK_KIND = "g2_ledger_fork"
+
+
 class _TextRef:
     """An authenticated element text that is not held in RAM (re-read from the ledger)."""
 
@@ -260,8 +263,12 @@ def _unfreeze_heap():
 
 
 class L2Runtime:
-    def __init__(self, store: L2Store, run_id: str, branch_id: str):
+    def __init__(self, store: L2Store, run_id: str, branch_id: str, *, pointer=None):
+        # ``branch_id`` is the SPORTING identity bound inside the authenticated
+        # content; ``pointer_id`` is the ledger Branch pointer this runtime moves
+        # (they differ only on a Gen II ledger fork, deviation K-13).
         self.store, self.run_id, self.branch_id = store, run_id, branch_id
+        self.pointer_id = pointer or branch_id
         self._scope = None
         self._persist = None
         self._result_fps = {}  # id(result) -> (result, {sporting: fingerprint})
@@ -280,8 +287,8 @@ class L2Runtime:
     # ------------------------------------------------------------- open / decode
 
     @classmethod
-    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True):
-        self = cls(store, run_id, branch_id)
+    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None):
+        self = cls(store, run_id, branch_id, pointer=pointer)
         self._semantic = semantic
         self._load_head(semantic=semantic)
         if recover:
@@ -416,8 +423,14 @@ class L2Runtime:
             del self._result_fps[key]
 
     def _load_head(self, *, semantic, head=None):
-        self.lineage = self.store.verify_lineage(self.run_id, self.branch_id, head=head)
+        self.lineage = self.store.verify_lineage(self.run_id, self.pointer_id, head=head)
         rid, root, header = self.lineage.headers[0]
+        if self.pointer_id != self.branch_id:
+            # A fork pointer is valid only through its own authenticated fork header.
+            forks = [h for _, _, h in self.lineage.headers
+                     if h.get("kind") == FORK_KIND and h["branch_id"] == self.pointer_id]
+            if len(forks) != 1 or forks[0]["fork"].get("sporting_branch_id") != self.branch_id:
+                raise G2IntegrityError("Branch pointer has no authenticated fork from this sporting Branch")
         self._decode(rid, root, header, semantic=semantic)
 
     def _decode(self, rid, root, header, *, semantic):
@@ -452,8 +465,10 @@ class L2Runtime:
             payload["content"][name] = json.loads(render_text(frame, parts))
         cp_component = payload["content"].pop(CP_KEY)
         cp = parse_checkpoint_json(u_text(cp_component["state"]))
-        if cp.fingerprint != cp_component["fingerprint"] or cp.schema_version != "calendar_sporting_checkpoint.v13":
+        if cp.fingerprint != cp_component["fingerprint"]:
             raise G2IntegrityError("Checkpoint text is not the canonical encoding of its model")
+        if cp.schema_version != "calendar_sporting_checkpoint.v13":
+            raise G2Unsupported(f"Gen II-L2 runtime does not run checkpoint {cp.schema_version}")
         if (cp.run_id, cp.branch_id) != (self.run_id, self.branch_id):
             raise G2IntegrityError("Checkpoint belongs to another Run/Branch")
         tour_component = payload["content"][TOUR_KEY]
@@ -513,6 +528,23 @@ class L2Runtime:
         if self.mirror is not None:
             self.mirror.close()
         self.mirror = _Mirror(payload, self.run_id, self.branch_id)
+        if EVICT_TEXT:
+            self._release_lineage(header)
+
+    def _release_lineage(self, header):
+        """Gen II-L3: after decoding, keep only what the HEAD needs in RAM.
+
+        The cold open authenticated every blob of every ancestor revision and
+        the bodies of HEAD's sequences; the runtime holds its own copies of
+        HEAD's texts. Historic blobs are re-read and re-hashed from the store
+        when an audit or Restore needs them (``fetch_blobs`` verifies digests).
+        """
+        keep = set()
+        for ref in [d for d in header["components"]["top"].values() if d] + list(header["components"]["content"].values()):
+            keep.update(_digests_of(ref))
+        self.lineage.blobs = {d: t for d, t in self.lineage.blobs.items() if d in keep}
+        self.lineage.head_seqs = None
+        self.lineage.chain = {}
 
     def _init_list_hasher(self, name):
         comp = self.comp.get(name)
@@ -556,7 +588,7 @@ class L2Runtime:
         store path must still name the very file this runtime opened.
         """
         self.store.assert_same_file()
-        if tuple(self.store.branch_head(self.run_id, self.branch_id)) != (self.head_id, self.head_root):
+        if tuple(self.store.branch_head(self.run_id, self.pointer_id)) != (self.head_id, self.head_root):
             self.store.counters.full_reverifications += 1
             if self.pending:
                 raise G2ConflictError("Branch HEAD changed underneath unsaved work; reopen and recover")
@@ -1066,15 +1098,15 @@ class L2Runtime:
                    for name, value in sorted(change.items())}
         body = u_text({"request": request, "components": digests})
         seq = len(self.pending) + 1
-        link = draft_link_of(self.run_id, self.branch_id, self.head_root, self.draft_link, seq, sha(body))
+        link = draft_link_of(self.run_id, self.pointer_id, self.head_root, self.draft_link, seq, sha(body))
         db = self.store.db
         db.execute("BEGIN IMMEDIATE")
         try:
-            if tuple(self.store.branch_head(self.run_id, self.branch_id)) != (self.head_id, self.head_root):
+            if tuple(self.store.branch_head(self.run_id, self.pointer_id)) != (self.head_id, self.head_root):
                 raise G2ConflictError("Branch HEAD changed; reopen")
             try:
                 db.execute("INSERT INTO g2_drafts VALUES (?,?,?,?,?,?,?)",
-                           (self.run_id, self.branch_id, seq, self.head_root, self.draft_link, link, body.encode()))
+                           (self.run_id, self.pointer_id, seq, self.head_root, self.draft_link, link, body.encode()))
             except sqlite3.IntegrityError as exc:
                 # The journal admits ONE Working Draft per Branch.
                 raise G2ConflictError("Another Working Draft is open on this Branch; Save or recover it first") from exc
@@ -1089,14 +1121,14 @@ class L2Runtime:
     def _recover_draft(self):
         rows = self.store.db.execute(
             "SELECT seq, base_root, parent_link, link, body FROM g2_drafts WHERE run_id=? AND branch_id=? ORDER BY seq",
-            (self.run_id, self.branch_id)).fetchall()
+            (self.run_id, self.pointer_id)).fetchall()
         if not rows:
             return None
         parent, expected = GENESIS, []
         for seq, base_root, parent_link, link, body in rows:
             body = body.decode() if isinstance(body, bytes) else body
             if (seq != len(expected) + 1 or base_root != self.head_root or parent_link != parent
-                    or draft_link_of(self.run_id, self.branch_id, base_root, parent, seq, sha(body)) != link):
+                    or draft_link_of(self.run_id, self.pointer_id, base_root, parent, seq, sha(body)) != link):
                 return {"status": "rejected", "reason": "draft journal does not authenticate against HEAD",
                         "entries": len(rows)}
             expected.append(json.loads(body))
@@ -1141,7 +1173,7 @@ class L2Runtime:
         db.execute("BEGIN IMMEDIATE")
         try:
             store.assert_same_file()
-            if tuple(store.branch_head(self.run_id, self.branch_id)) != (self.head_id, self.head_root):
+            if tuple(store.branch_head(self.run_id, self.pointer_id)) != (self.head_id, self.head_root):
                 raise G2ConflictError("Branch HEAD changed; reopen and review again")
             content = dict(self.header["components"]["content"])
             written = []
@@ -1183,7 +1215,7 @@ class L2Runtime:
             store.fetch_blobs(self.run_id, sorted(set(unchanged)), {})
             header = {
                 "format": HEADER_FORMAT_L2, "run_id": self.run_id, "revision_id": revision_id,
-                "branch_id": self.branch_id, "sequence": self.header["sequence"] + 1,
+                "branch_id": self.pointer_id, "sequence": self._next_sequence(),
                 "parent_revision_id": self.head_id, "parent_root": self.head_root, "kind": kind,
                 "payload_schema_version": self.header["payload_schema_version"],
                 "change_summary": change_summary,
@@ -1191,8 +1223,8 @@ class L2Runtime:
             }
             root = store.put_revision(header)
             _fault("save_after_revision")
-            store.move_branch(self.run_id, self.branch_id, revision_id, root, expected=(self.head_id, self.head_root))
-            db.execute("DELETE FROM g2_drafts WHERE run_id=? AND branch_id=?", (self.run_id, self.branch_id))
+            store.move_branch(self.run_id, self.pointer_id, revision_id, root, expected=(self.head_id, self.head_root))
+            db.execute("DELETE FROM g2_drafts WHERE run_id=? AND branch_id=?", (self.run_id, self.pointer_id))
             store.read_header(self.run_id, revision_id, root)
             store.fetch_blobs(self.run_id, sorted(set(written)), {})
             for name, ref in content.items():
@@ -1248,6 +1280,52 @@ class L2Runtime:
             self._saved_health = (self._saved_health or ()) + tuple(self._draft_health)
             self._draft_life, self._draft_health = [], []
 
+    def _next_sequence(self):
+        if self.header["branch_id"] != self.pointer_id:
+            raise G2IntegrityError("HEAD header belongs to another Branch pointer")
+        return self.header["sequence"] + 1
+
+    def fork(self, new_pointer_id, revision_id, *, display_name=None):
+        """EXPERIMENT (K-13): ledger-level fork of the Saved HEAD into a new Branch pointer.
+
+        The fork's first revision has the source HEAD as parent and the
+        IDENTICAL component references: no history is copied or re-signed, both
+        pointers share the immutable authenticated entries. The SPORTING
+        identity (the Run/Branch ids bound inside the content) is kept; the new
+        pointer is the isolation unit (own HEAD, Working Draft, journal,
+        tasks). Production's native fork instead issues a new sporting Branch
+        identity (``native_fork_saved_root.v2``); this is an unapproved deviation.
+        """
+        if self.pending:
+            raise ValueError("Fork requires a clean Working Draft")
+        self._check_head()
+        store, db = self.store, self.store.db
+        header = {
+            "format": HEADER_FORMAT_L2, "run_id": self.run_id, "revision_id": revision_id,
+            "branch_id": new_pointer_id, "sequence": 1,
+            "parent_revision_id": self.head_id, "parent_root": self.head_root,
+            "kind": FORK_KIND, "payload_schema_version": self.header["payload_schema_version"],
+            "change_summary": {"forked_from_pointer": self.pointer_id, "forked_from_revision_id": self.head_id,
+                               "display_name": display_name or new_pointer_id},
+            "fork": {"sporting_branch_id": self.branch_id, "source_pointer": self.pointer_id},
+            "components": self.header["components"],
+        }
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            store.assert_same_file()
+            if store.db.execute("SELECT 1 FROM g2_branches WHERE run_id=? AND branch_id=?",
+                                (self.run_id, new_pointer_id)).fetchone():
+                raise ValueError("Branch pointer already exists")
+            root = store.put_revision(header)
+            store.move_branch(self.run_id, new_pointer_id, revision_id, root)
+            store.read_header(self.run_id, revision_id, root)
+            store.assert_same_file()
+            db.execute("COMMIT")
+        except BaseException:
+            db.execute("ROLLBACK")
+            raise
+        return {"pointer": new_pointer_id, "revision_id": revision_id, "root": root}
+
     def restore(self, target_revision_id, revision_id, *, previous_viewer_branch_id, restored_viewer_branch_id,
                 semantic=True):
         from beta_engine.domain.run_revisions import (
@@ -1258,14 +1336,22 @@ class L2Runtime:
         if self.pending:
             raise ValueError("Restore requires a clean Working Draft")
         self._check_head()
-        target = next((h for rid, _, h in self.lineage.headers if rid == target_revision_id), None)
-        if target is None:
+        found = next(((rid, root, h) for rid, root, h in self.lineage.headers if rid == target_revision_id), None)
+        if found is None:
             raise ValueError("Restore target is not an authenticated ancestor of this Branch HEAD")
+        target = found[2]
+        # Phase 6: decode (and with ``semantic`` fold) the target BEFORE any write;
+        # an unsupported or invalid boundary leaves the Branch untouched.
+        probe = L2Runtime(self.store, self.run_id, self.branch_id)  # explicit head: no pointer walk
+        try:
+            probe._load_head(semantic=semantic, head=found[:2])
+        finally:
+            probe.close()
         store, db = self.store, self.store.db
         components = self._restore_components(target["components"], restored_viewer_branch_id)
         header = {
             "format": HEADER_FORMAT_L2, "run_id": self.run_id, "revision_id": revision_id,
-            "branch_id": self.branch_id, "sequence": self.header["sequence"] + 1,
+            "branch_id": self.pointer_id, "sequence": self._next_sequence(),
             "parent_revision_id": self.head_id, "parent_root": self.head_root,
             "kind": BRANCH_RESTORE_SAVED_REVISION_KIND,
             "payload_schema_version": self.header["payload_schema_version"],
@@ -1281,7 +1367,7 @@ class L2Runtime:
             for text in self._restore_new_blobs:
                 store.put_blob(self.run_id, text)
             root = store.put_revision(header)
-            store.move_branch(self.run_id, self.branch_id, revision_id, root, expected=(self.head_id, self.head_root))
+            store.move_branch(self.run_id, self.pointer_id, revision_id, root, expected=(self.head_id, self.head_root))
             store.read_header(self.run_id, revision_id, root)
             store.assert_same_file()
             db.execute("COMMIT")

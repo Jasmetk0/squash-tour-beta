@@ -126,7 +126,17 @@ def _deterministic_ids(scope):
     deps.uuid4 = lambda: uuid.uuid5(uuid.NAMESPACE_URL, f"{scope}:{next(counter)}")
 
 
-def season_plan_edition(week, index, *, seed):
+def point_table(size):
+    """Strictly descending points for every stage ``required_stages(size)`` names."""
+    from beta_engine.domain.tournaments.calendar_tour import required_stages
+
+    stages = required_stages(size)
+    if size == 4:
+        return {"champion": 100, "finalist": 60, "semifinal": 30}  # Phase 2-5 plans, unchanged
+    return {stage: max(1, 100 >> i) for i, stage in enumerate(stages)}
+
+
+def season_plan_edition(week, index, *, seed, size=4):
     """Edition payload for ``week`` (announced one week earlier)."""
     return {
         "schema_version": "calendar_tournament_edition.v2",
@@ -136,23 +146,23 @@ def season_plan_edition(week, index, *, seed):
         "week": week,
         "announcement_week": {**week, "week": week["week"] - 1},
         "start_slot": 1,
-        "main_entrant_count": 4,
+        "main_entrant_count": size,
         "ranked": True,
         "validity_weeks": week["calendar"]["weeks_per_year"],
-        "point_table": {"champion": 100, "finalist": 60, "semifinal": 30},
+        "point_table": point_table(size),
     }
 
 
-def choose_entrants(players, week, editions):
+def choose_entrants(players, week, editions, size=4):
     eligible = sorted((p for p in players if p["status"] == "active" and p["age"] < 45),
                       key=lambda p: p["player_id"])
     ids = [p["player_id"] for p in eligible]
-    need = 4 * editions
+    need = size * editions
     if len(ids) < need:
         return None
     offset = (week["season_index"] * week["calendar"]["weeks_per_year"] + week["week"]) * 5 % len(ids)
     rotated = ids[offset:] + ids[:offset]
-    return [rotated[i * 4:(i + 1) * 4] for i in range(editions)]
+    return [rotated[i * size:(i + 1) * size] for i in range(editions)]
 
 
 def ref_build(args):
@@ -374,7 +384,7 @@ def l2_drive(args):
         if due:
             life = rt.lifecycle[rt.cp.week.ordinal]
             players = [{"player_id": p.player_id, "age": p.age, "status": p.status} for p in life.players]
-            groups = choose_entrants(players, week, len(due)) or []
+            groups = choose_entrants(players, week, len(due), args.size) or []
             for authority, ids in zip(due, groups):
                 eid = authority.edition.edition_id
                 rec = step("submit", eid + ":submit", edition_id=eid, data={"player_ids": ids})
@@ -393,7 +403,7 @@ def l2_drive(args):
         target = {**week, "week": week["week"] + 2}
         if target["week"] <= week["calendar"]["weeks_per_year"]:
             for index in range(args.editions):
-                data = season_plan_edition(target, index, seed=1000 + week["week"] * 10 + index)
+                data = season_plan_edition(target, index, seed=1000 + week["week"] * 10 + index, size=args.size)
                 save(step("create-edition", data["edition_id"] + ":create", data=data))
         season = week["week"] == week["calendar"]["weeks_per_year"]
         blockers = rt.transition_blockers(season=season)
@@ -455,6 +465,7 @@ def main():
     p.add_argument("--editions", type=int, default=2)
     p.add_argument("--reopen-every", type=int, default=0)
     p.add_argument("--trim", action="store_true", help="malloc_trim after every week and reopen")
+    p.add_argument("--size", type=int, default=4, help="main draw size of every edition (4, 8, 16, ...)")
     p.set_defaults(fn=l2_drive)
     args = parser.parse_args()
     args.fn(args)

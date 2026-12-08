@@ -68,7 +68,8 @@ MIRRORED = (SUBMISSIONS_KEY, TRIGGERS_KEY)
 TOUR_SUMMARY = "Saved configured Tour, sporting state and Official ranking"
 TOUR_SEQS = ("editions", "rankings", "receipts", "transitions")
 SHARE = os.environ.get("G2_SHARE") == "1"  # Gen II-L3 value sharing at cold open
-INCR = os.environ.get("G2_INCR") == "1"  # Gen II-L3 incremental validation + Saved-history loaders
+INCR = os.environ.get("G2_INCR") == "1"
+EVICT_TEXT = os.environ.get("G2_EVICT_TEXT") == "1"  # Gen II-L3: evicted events' texts leave RAM too  # Gen II-L3 incremental validation + Saved-history loaders
 CHECK = os.environ.get("G2_CHECK") == "1"  # O(H) cross-checks against the production model
 
 
@@ -76,11 +77,17 @@ class G2Unsupported(ValueError):
     """The prototype deliberately does not implement this product path."""
 
 
+_FAULT_HITS = {}
+
+
 def _fault(name):
     if os.environ.get("G2_FAULT") == name:
         raise RuntimeError(f"g2 fault injection: {name}")
     if os.environ.get("G2_CRASH") == name:
-        os._exit(91)
+        # G2_CRASH_SKIP=n: crash at the (n+1)-th time this point is reached.
+        _FAULT_HITS[name] = _FAULT_HITS.get(name, 0) + 1
+        if _FAULT_HITS[name] > int(os.environ.get("G2_CRASH_SKIP", "0")):
+            os._exit(91)
 
 
 class Seq:
@@ -194,6 +201,18 @@ class _Evicted:
         return f"<evicted match detail {self.where}>"
 
 
+class _TextRef:
+    """An authenticated element text that is not held in RAM (re-read from the ledger)."""
+
+    __slots__ = ("index",)
+
+    def __init__(self, index):
+        self.index = index
+
+    def __repr__(self):
+        return f"<ledger text #{self.index}>"
+
+
 class _Carrier(str):
     """Stands for one Tour model at the exact production round-trip call site."""
 
@@ -211,7 +230,7 @@ def _tour_elements(state):
     return out
 
 
-def _freeze_heap():
+def _freeze_heap(collect=False):
     """Exempt the (immutable) decoded history from CYCLIC garbage collection.
 
     With ~10^7 frozen model objects alive, every generation-2 collection walked
@@ -222,7 +241,22 @@ def _freeze_heap():
     if os.environ.get("G2_GC_FREEZE", "1") != "0":
         import gc
 
+        if collect:
+            # Phase 6: collect the step's own cyclic garbage BEFORE freezing it;
+            # frozen objects are never collected, so freezing uncollected cycles
+            # leaked them for the life of the process. The full collection only
+            # walks objects created since the previous freeze (bounded by the
+            # step, not by history).
+            gc.collect()
         gc.freeze()
+
+
+def _unfreeze_heap():
+    """Phase 6: a closed runtime's heap must become collectable again."""
+    if os.environ.get("G2_GC_FREEZE", "1") != "0":
+        import gc
+
+        gc.unfreeze()
 
 
 class L2Runtime:
@@ -232,6 +266,7 @@ class L2Runtime:
         self._persist = None
         self._result_fps = {}  # id(result) -> (result, {sporting: fingerprint})
         self._evict = os.environ.get("G2_EVICT") == "1"
+        self.evicted_texts = 0
         self.evicted_matches = 0
         self._semantic = True
         self.mirror = None
@@ -272,6 +307,7 @@ class L2Runtime:
         if self.mirror is not None:
             self.mirror.close()
             self.mirror = None
+        _unfreeze_heap()
 
     def _enter_scope(self):
         """Gen II-L2 uses one private replay scope PER STEP (see ``_step_scope``)."""
@@ -328,7 +364,7 @@ class L2Runtime:
             slots._replay_projections.reset(token)
             replay_scope._memo.reset(token2)
             self._prune_scope()
-            _freeze_heap()
+            _freeze_heap(collect=True)
 
     def _prune_scope(self):
         if self._persist is None:
@@ -775,7 +811,7 @@ class L2Runtime:
         # Fingerprint over the exact state text (byte hashing, no re-serialization),
         # reusing the hash state after the unchanged element prefix.
         state_text_frame = u_text(state_frame)
-        seqhash = _seq_hash(state_text_frame, parts, 0, texts, common, comp.get("seqhash"))
+        seqhash = _seq_hash(state_text_frame, parts, 0, texts, common, comp.get("seqhash"), self._cp_text)
         fingerprint = seqhash[2]
         if fingerprint != successor.fingerprint:
             raise G2IntegrityError("Checkpoint fingerprint differs from its serialized bytes")
@@ -903,6 +939,9 @@ class L2Runtime:
                 raise G2IntegrityError("Checkpoint prefix chain differs from the authenticated fingerprint")
             for _, result in list(knockouts.values()):
                 result.fingerprint, result.sporting_fingerprint
+        if EVICT_TEXT and self.comp[CP_KEY].get("seqhash") is None:
+            with self._step_scope():  # hash states of every element, from the full texts, once
+                self.comp[CP_KEY]["seqhash"] = self._checkpoint_value(cp)["seqhash"]
         events, matches = {}, {}
         for event in cp.events:
             if (type(event) is not GlobalSlot or event.week.ordinal >= cp.week.ordinal
@@ -933,6 +972,18 @@ class L2Runtime:
             return checkpoint.model_copy(update={"events": tuple(swap(e, events) for e in checkpoint.events)})
 
         new_cp = remap(cp)
+        if EVICT_TEXT:
+            # Every in-RAM copy of the sequence (working and HEAD snapshot) drops the
+            # text; a list shared by both is rewritten once.
+            lists = {}
+            for comp in (self.comp[CP_KEY], (self.head_comp or {}).get(CP_KEY)):
+                if comp is not None:
+                    lists[id(comp["seqs"][0].texts)] = comp["seqs"][0].texts
+            for texts in lists.values():
+                for index, event in enumerate(cp.events[:len(texts)]):
+                    if id(event) in events and type(texts[index]) is not _TextRef:
+                        texts[index] = _TextRef(index)
+                        self.evicted_texts += 1
         self.saved = new_cp if self.saved is cp else remap(self.saved)
         self.cp = new_cp
         for comp in (self.comp[CP_KEY], (self.head_comp or {}).get(CP_KEY)):
@@ -973,6 +1024,42 @@ class L2Runtime:
         self._prune_scope()
         self.evicted_matches += len(matches)
         return len(matches)
+
+    def _cp_text(self, index):
+        """Checkpoint element ``index`` re-read from the ledger and re-authenticated.
+
+        The bytes must hash to the entry digest bound by the in-memory chain link
+        of that position, whose parent is the previous authenticated link.
+        """
+        seq = self.comp[CP_KEY]["seqs"][0]
+        text = seq.texts[index]
+        if type(text) is not _TextRef:
+            return text
+        position, parent, body = self.store.verify_entry(self.run_id, seq.links[index], expected_seq=index + 1)
+        if parent != (seq.links[index - 1] if index else GENESIS):
+            raise G2IntegrityError("Ledger entry is not at its authenticated chain position")
+        return body
+
+    def match_detail(self, match_id):
+        """Gen II-L3: complete MatchEngine record of a historical match, rehydrated.
+
+        Evicted detail is decoded from its authenticated ledger text with the
+        production model, and must agree with the sporting result kept in RAM.
+        """
+        for index, event in enumerate(self.cp.events):
+            for match in getattr(event, "accepted", ()) or ():
+                if match.match_id != match_id:
+                    continue
+                if not any(type(getattr(match.result, f)) is _Evicted for f in EVICT_FIELDS):
+                    return match
+                full = type(event).model_validate_json(self._cp_text(index))
+                found = next(m for m in full.accepted if m.match_id == match_id)
+                if (found.result.winner_player_id != match.result.winner_player_id
+                        or full.week != event.week or [m.match_id for m in full.accepted]
+                        != [m.match_id for m in event.accepted]):
+                    raise G2IntegrityError("Rehydrated match detail differs from the sporting state")
+                return found
+        raise KeyError(match_id)
 
     def _journal(self, request, change):
         digests = {name: sha(value["text"]) if "text" in value else sha(value["frame"])
@@ -1080,6 +1167,8 @@ class L2Runtime:
                         old = head["seqs"][index] if head is not None else Seq([], [])
                         start = len(seq.links)  # links already valid for the common prefix
                         start = min(start, len(old.links))
+                        if any(type(t) is _TextRef for t in seq.texts[start:]):
+                            raise G2IntegrityError("An evicted ledger text would be written again")
                         links = store.put_seq(self.run_id, old.links, start, seq.texts[start:])
                         seq.links = links
                         ref["parts"].append({"kind": "seq", "length": len(seq.texts),
@@ -1234,6 +1323,9 @@ class L2Runtime:
         if self.pending:
             raise ValueError("HEAD has unsaved work")
         seqs = {(n, i): c["seqs"][i].texts for n, c in self.head_comp.items() if "seqs" in c for i in c["seqs"]}
+        if any(type(t) is _TextRef for t in seqs[(CP_KEY, 0)]):
+            seqs[(CP_KEY, 0)] = [self._cp_text(i) if type(t) is _TextRef else t
+                                 for i, t in enumerate(seqs[(CP_KEY, 0)])]
         blobs = dict(self.lineage.blobs)
         store_blobs = self.store.fetch_blobs(
             self.run_id, sorted({d for ref in self.header["components"]["content"].values() for d in _digests_of(ref)}
@@ -1259,7 +1351,7 @@ def _digests_of(ref):
     return ref_digests(ref)
 
 
-def _seq_hash(frame_text, parts, seq_index, texts, common, cache):
+def _seq_hash(frame_text, parts, seq_index, texts, common, cache, resolve=None):
     """SHA-256 of the U-form state text, reusing hash states of an equal prefix.
 
     ``cache`` is the previous result for the previous element texts, whose first
@@ -1289,7 +1381,10 @@ def _seq_hash(frame_text, parts, seq_index, texts, common, cache):
         states = [hashlib.sha256(prefix.encode())]
     for i in range(len(states) - 1, len(texts)):
         state = states[-1].copy()
-        state.update((("," if i else "") + texts[i]).encode())
+        text = texts[i]
+        if type(text) is _TextRef:
+            text = resolve(i)
+        state.update((("," if i else "") + text).encode())
         states.append(state)
     final = states[-1].copy()
     final.update(suffix.encode())

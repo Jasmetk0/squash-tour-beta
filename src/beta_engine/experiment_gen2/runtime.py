@@ -442,6 +442,7 @@ class G2Runtime:
         if target is None:
             raise ValueError("Restore target is not an authenticated ancestor of this Branch HEAD")
         store, db = self.store, self.store.db
+        components, new_blobs = self._restore_components(target["components"], restored_viewer_branch_id)
         header = {
             "format": HEADER_FORMAT, "run_id": self.run_id, "revision_id": revision_id,
             "branch_id": self.branch_id, "sequence": self.header["sequence"] + 1,
@@ -452,10 +453,12 @@ class G2Runtime:
                 previous_head_revision_id=self.head_id, target_saved_revision_id=target_revision_id,
                 previous_viewer_branch_id=previous_viewer_branch_id,
                 restored_viewer_branch_id=restored_viewer_branch_id),
-            "components": target["components"], "checkpoint": target["checkpoint"],
+            "components": components, "checkpoint": target["checkpoint"],
         }
         db.execute("BEGIN IMMEDIATE")
         try:
+            for text in new_blobs:
+                store.put_blob(self.run_id, text)
             root = store.put_revision(header)
             store.move_branch(self.run_id, self.branch_id, revision_id, root, expected=(self.head_id, self.head_root))
             store.read_header(self.run_id, revision_id, root)
@@ -467,6 +470,29 @@ class G2Runtime:
         # by default a complete sporting fold) of the target's actual bytes.
         self._load_head(semantic=semantic)
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"]}
+
+    def _restore_components(self, target_components, restored_viewer_branch_id):
+        """Production's Restore rewrite of ``run``/``branch`` (see ``restore_rules``)."""
+        from beta_engine.experiment_gen2.restore_rules import (
+            INITIAL_WORLD_KEY,
+            SEASON_CLOSURE_KEY,
+            restored_top,
+        )
+
+        top, content = target_components["top"], target_components["content"]
+        population_ref = content.get(INITIAL_WORLD_KEY)
+        wanted = [top["run"], top["branch"]] + ([population_ref] if population_ref else [])
+        blobs = self.store.fetch_blobs(self.run_id, wanted, dict(self.lineage.blobs))
+        population = (json.loads(blobs[population_ref]).get("state", {}).get("schema_version")
+                      if population_ref else None)
+        run, branch = restored_top(
+            json.loads(blobs[top["run"]]), json.loads(blobs[top["branch"]]),
+            self.payload["run"], self.payload["branch"],
+            restored_viewer_branch_id=restored_viewer_branch_id,
+            target_population_schema=population, has_season_closure=SEASON_CLOSURE_KEY in content)
+        texts = [u_text(run), u_text(branch)]
+        top = {**top, "run": sha(texts[0].encode()), "branch": sha(texts[1].encode())}
+        return {**target_components, "top": top}, texts
 
     # ------------------------------------------------------------- projections
 

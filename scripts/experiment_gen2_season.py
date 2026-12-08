@@ -334,7 +334,8 @@ def l2_drive(args):
     t = time.perf_counter()
     rt = L2Runtime.open(store, "run", "branch", semantic=True)
     out.write(json.dumps({"op": "open", "wall": round(time.perf_counter() - t, 4), **_rss()}) + "\n")
-    counter = [0]
+    # Continue numbering after revisions already in the store (resumed drives).
+    counter = [store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0]]
 
     def step(action, name, *, edition_id=None, data=None):
         view = rt.tour_view()
@@ -362,6 +363,11 @@ def l2_drive(args):
         out.write(json.dumps(rec) + "\n")
 
     started = time.perf_counter()
+    profiler = None
+    if os.environ.get("G2_PROFILE"):
+        import cProfile
+        profiler = cProfile.Profile()
+        profiler.enable()
     for week_no in range(args.weeks):
         week = rt.cp.week.model_dump(mode="json")
         due = [a for a in rt.state.editions if a.edition.week == rt.cp.week and a.draw is None]
@@ -413,6 +419,9 @@ def l2_drive(args):
                 _trim()
             out.write(json.dumps({"op": "reopen", "wall": round(time.perf_counter() - wall, 4),
                                   "counters": store.counters.as_dict(), "week": week, **_rss()}) + "\n")
+    if profiler is not None:
+        profiler.disable()
+        profiler.dump_stats(os.environ["G2_PROFILE"])
     out.write(json.dumps({"op": "done", "wall": round(time.perf_counter() - started, 3),
                           "store_bytes": Path(args.store).stat().st_size, **_rss()}) + "\n")
 

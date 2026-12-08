@@ -2975,25 +2975,51 @@ class SimulationPersistenceRepository:
             # is available to its own replay. Only the scope's newest reference
             # proof keeps a text alive; every ancestor's text is released after
             # its proof and verified again from this snapshot when validated.
-            from beta_engine.infrastructure.db.canonical_text import PROOFS
-            for revision_id in (*reversed(unproven), head_model.revision_id):
-                model = session.get(BranchSavedRevisionModel, revision_id)
-                if model is not None and type(model.payload_json) is str:
-                    PROOFS.prove(model.payload_json, scope=model.run_id)
-                    if revision_id != head_model.revision_id:
-                        release_snapshot_saved_text(session, model.run_id, revision_id, repository=self)
-                del model
-            head_decoded = {}
-            if not is_global_slot_row(head_model, repository=self, _decoded_out=head_decoded):
-                return  # nothing deep to unwind; keep the original order
-            try:
-                self._prevalidate_oldest_first(
-                    session, head_model, unproven, sporting_component_proofs, replay_first,
-                    # The routing decode of exactly these HEAD characters; the
-                    # replay below otherwise decodes the same text again.
-                    _head_decoded=[head_decoded.pop('value')] if 'value' in head_decoded else None)
-            except (BranchRevisionStateConflictError, KeyError, TypeError, ValueError):
-                return  # the ordinary walk below raises the original error
+            from beta_engine.infrastructure.db.canonical_text import (
+                PROOFS,
+                bind_exact_text_sha256,
+                exact_text_layout_scope,
+            )
+            from beta_engine.infrastructure.db.exact_text_digest import sha256_in_background
+            from beta_engine.infrastructure.db.native_fork_runtime_state import (
+                remember_snapshot_text_sha256,
+            )
+            # Every ancestor proven below is proven again, from a fresh read of
+            # the same snapshot, by its own validation. Within this walk only,
+            # that second verification of the same characters against the same
+            # reference characters reuses this layout (canonical_text).
+            with exact_text_layout_scope():
+                previous_proof = None  # keeps the reference of the next proof alive
+                for revision_id in (*reversed(unproven), head_model.revision_id):
+                    model = session.get(BranchSavedRevisionModel, revision_id)
+                    text = model.payload_json if model is not None else None
+                    if type(text) is str:
+                        is_head = revision_id == head_model.revision_id
+                        # The release below needs SHA-256 of exactly this text.
+                        # Hash it in a helper thread while this one proves it.
+                        digest = sha256_in_background(text) if not is_head else None
+                        proof = PROOFS.prove(text, scope=model.run_id)
+                        if digest is not None:
+                            digest = digest()
+                            if proof is not None:
+                                bind_exact_text_sha256(proof, digest, scope=model.run_id)
+                            remember_snapshot_text_sha256(session, model, text, digest)
+                        previous_proof = proof
+                        if not is_head:
+                            release_snapshot_saved_text(session, model.run_id, revision_id, repository=self)
+                    del model, text
+                del previous_proof
+                head_decoded = {}
+                if not is_global_slot_row(head_model, repository=self, _decoded_out=head_decoded):
+                    return  # nothing deep to unwind; keep the original order
+                try:
+                    self._prevalidate_oldest_first(
+                        session, head_model, unproven, sporting_component_proofs, replay_first,
+                        # The routing decode of exactly these HEAD characters; the
+                        # replay below otherwise decodes the same text again.
+                        _head_decoded=[head_decoded.pop('value')] if 'value' in head_decoded else None)
+                except (BranchRevisionStateConflictError, KeyError, TypeError, ValueError):
+                    return  # the ordinary walk below raises the original error
 
     def _prevalidate_oldest_first(self, session, head_model, unproven, sporting_component_proofs,
                                   replay_first=(), _head_decoded=None):
@@ -3040,9 +3066,11 @@ class SimulationPersistenceRepository:
             self._prevalidate_unproven_oldest_first(session, unproven, sporting_component_proofs)
 
     def _prevalidate_unproven_oldest_first(self, session, unproven, sporting_component_proofs):
+        from beta_engine.infrastructure.db.canonical_text import PROOFS, bind_exact_text_sha256
         from beta_engine.infrastructure.db.native_fork_runtime_state import (
             bind_refreshed_text_digest,
             release_snapshot_saved_text,
+            snapshot_text_sha256,
         )
         for revision_id in reversed(unproven):
             model = session.get(BranchSavedRevisionModel, revision_id)
@@ -3051,12 +3079,29 @@ class SimulationPersistenceRepository:
             # Read this revision's actual text once, up front: its own gates
             # decode, prove and hash it, and the dependency reader then shares
             # this text (same SHA-256) instead of reading and parsing it again.
-            model.payload_json
-            bind_refreshed_text_digest(session, model)
+            text = model.payload_json
+            digest = None
+            if bind_refreshed_text_digest(session, model) and type(text) is str:
+                # The digest of exactly these re-read characters is now bound
+                # to the actual stored envelope and re-hashed nodes. With it,
+                # the canonical proof that the gates below request for this
+                # same string object (an identity hit) may reuse the layout
+                # this walk proved for the same characters and reference.
+                digest = snapshot_text_sha256(session, model)
+                if digest is not None:
+                    PROOFS.prove(text, scope=model.run_id, _text_sha256=digest, _known_layout_only=True)
             self._validated_saved_revision_in_session(
                 session=session, model=model, materialize_payload=False,
                 sporting_component_proofs=sporting_component_proofs,
             )
+            if digest is not None:
+                # A proof the gates verified anew (no remembered layout) gets
+                # the bound digest too, so the next revision can key its own
+                # remembered layout by these reference characters.
+                proof = PROOFS.lookup(text)
+                if proof is not None and proof.sha256 is None:
+                    bind_exact_text_sha256(proof, digest, scope=model.run_id)
+            del text, digest
             # Its metadata proof is complete; the next step needs only this
             # revision's proof as its reference (kept by the proof scope) and
             # the one-step shared decode. Stop holding its text in the snapshot,

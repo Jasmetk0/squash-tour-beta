@@ -572,10 +572,54 @@ def span_canonical_hash(proof, path):
     if memo is not None and same and inherited is not None and path in inherited:
         memo[path] = inherited[path]
         return memo[path]
-    digest = _span_digest(proof, node)
+    digest = _span_digest_at(proof, node, path)
     if memo is not None:
         memo[path] = digest
     return digest
+
+
+# A large span at the same path of consecutive Saved texts (an append-only
+# history such as a sporting checkpoint) usually starts with a long run of the
+# same bytes. Inside one operation scope, the SHA-256 state of the most recent
+# such span is kept at every ``_SPAN_STATE_STEP`` bytes, with that text's
+# encoded bytes. A later span at the same path resumes from the longest saved
+# state whose ENTIRE prefix is byte-for-byte equal to its own prefix (compared
+# here with memcmp, never inferred from a layout, a declared hash or a key),
+# and hashes only the rest: SHA-256 is a stream, so the digest is exactly the
+# digest of the whole span. Nothing is kept outside the operation scope.
+RESUMABLE_SPAN_CHARACTERS = 4 * 1024 * 1024
+_SPAN_STATE_STEP = 8 * 1024 * 1024
+_SPAN_STATES = "span_hash_states"
+
+
+def _span_digest_at(proof, node, path):
+    start, end = node.start, node.end
+    operation = _operation_proofs.get()
+    if operation is None or type(path) is not tuple or end - start < RESUMABLE_SPAN_CHARACTERS:
+        return _span_digest(proof, node)
+    data = proven_ascii_bytes(proof)
+    if data is None:
+        return _span_digest(proof, node)
+    length = end - start
+    records = operation.setdefault(_SPAN_STATES, {})
+    states, shared = _shared_span_states(records.get(path), data, start, length)
+    # A record exists only for a span without any \\u escape (see below), and
+    # the first ``shared`` bytes here equal its first ``shared`` bytes, so an
+    # escape can start only at the last shared byte or later.
+    if proof.text.find("\\u", start + max(shared - 1, 0), end) != -1:
+        records.pop(path, None)
+        return None
+    view = memoryview(data)
+    state = states[-1][1].copy()  # saved states are never updated in place
+    position = shared
+    while position < length:
+        step_end = min((position // _SPAN_STATE_STEP + 1) * _SPAN_STATE_STEP, length)
+        state.update(view[start + position:start + step_end])
+        position = step_end
+        if position < length:
+            states.append((position, state.copy()))
+    records[path] = (data, start, length, states)
+    return state.hexdigest()
 
 
 def _span_digest(proof, node):
@@ -586,6 +630,31 @@ def _span_digest(proof, node):
         text = proof.text[node.start:node.end]
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
     return hashlib.sha256(memoryview(data)[node.start:node.end]).hexdigest()
+
+
+def _shared_span_states(record, data, start, length):
+    """Saved ``(offset, state)`` pairs valid for ``data[start:start + length]``.
+
+    Returns those states (offset 0 first) and the largest offset whose whole
+    prefix equals the recorded span's prefix, by direct byte comparison.
+    """
+    states = [(0, hashlib.sha256())]
+    if record is None:
+        return states, 0
+    known_data, known_start, known_length, known_states = record
+    usable = [(offset, state) for offset, state in known_states
+              if 0 < offset <= min(length, known_length)]
+    low, high = 0, len(usable)  # prefix equality is monotone in the offset
+    known_view = memoryview(known_data)
+    while low < high:
+        middle = (low + high) // 2
+        offset = usable[middle][0]
+        if data.startswith(known_view[known_start:known_start + offset], start):
+            low = middle + 1
+        else:
+            high = middle
+    states.extend(usable[:low])
+    return states, (usable[low - 1][0] if low else 0)
 
 
 def composite_canonical_hash(members):

@@ -241,3 +241,132 @@ def test_remembered_physical_digest_requires_a_32_byte_digest_of_a_str():
         cache, run_id="run", revision_id="r", column="payload_json", text="a", digest=sha("a"))
     assert cache[exact_text_digest.DIGESTS][("run", "r", "payload_json")] == ("a", sha("a"))
 
+
+
+# --- Resumed SHA-256 of large spans whose prefix is byte-identical
+
+
+def history_text(events, *, body="r", tail="t", root="root"):
+    return canonical_json({"content": {"checkpoint": {"state": {
+        "competition_root": root * 40,
+        "events": [{"week": i, "body": body * 50} for i in range(events)],
+        "schema_version": tail}}}, "run": {"run_id": "run"}})
+
+
+STATE = ("content", "checkpoint", "state")
+
+
+def plain(proof, path):
+    node = canonical_text._layout_at(proof.layout, path)
+    return canonical_text._span_digest(proof, node)
+
+
+@pytest.fixture
+def small_steps(monkeypatch):
+    monkeypatch.setattr(canonical_text, "LAYOUT_THRESHOLD", 1)
+    monkeypatch.setattr(canonical_text, "RESUMABLE_SPAN_CHARACTERS", 64)
+    monkeypatch.setattr(canonical_text, "_SPAN_STATE_STEP", 97)
+    hashed = []
+    original = canonical_text.hashlib.sha256
+
+    class Counting:
+        def __init__(self, data=b""):
+            self._state = original(data)
+            hashed.append(len(data))
+
+        def update(self, data):
+            hashed.append(len(data))
+            self._state.update(data)
+
+        def copy(self):
+            clone = Counting.__new__(Counting)
+            clone._state = self._state.copy()
+            return clone
+
+        def hexdigest(self):
+            return self._state.hexdigest()
+
+    monkeypatch.setattr(canonical_text.hashlib, "sha256", Counting)
+    yield hashed
+    monkeypatch.setattr(canonical_text.hashlib, "sha256", original)
+
+
+def test_appended_history_resumes_and_equals_the_plain_digest(small_steps):
+    texts = [history_text(n) for n in range(3, 9)]
+    with canonical_text.operation_proof_scope():
+        for index, text in enumerate(texts):
+            proof = verify_canonical_text(text)
+            small_steps.clear()
+            resumed = span_canonical_hash(proof, STATE)
+            hashed_bytes = sum(small_steps)
+            assert resumed == plain(proof, STATE) == hashlib.sha256(
+                span(proof, STATE).encode()).hexdigest()
+            if index:
+                # Only the bytes after the longest shared saved state are hashed.
+                assert hashed_bytes < len(span(proof, STATE)) // 2, (hashed_bytes, len(span(proof, STATE)))
+
+
+@pytest.mark.parametrize("change", [
+    lambda n: history_text(n, root="ROOT"),            # differs at the start
+    lambda n: history_text(n, body="s"),                # differs in every event
+    lambda n: history_text(n - 1),                      # shorter than the record
+    lambda n: history_text(n).replace('"week":2,', '"week":7,', 1),  # one middle byte
+])
+def test_any_changed_prefix_byte_still_gives_the_exact_digest(small_steps, change):
+    with canonical_text.operation_proof_scope():
+        first = verify_canonical_text(history_text(8))
+        span_canonical_hash(first, STATE)
+        changed = verify_canonical_text(change(8))
+        assert changed is not None
+        assert span_canonical_hash(changed, STATE) == hashlib.sha256(
+            span(changed, STATE).encode()).hexdigest()
+
+
+@pytest.mark.parametrize("suffix", ["é", "x\\u"])
+def test_escape_after_a_shared_prefix_is_still_detected(small_steps, suffix):
+    with canonical_text.operation_proof_scope():
+        first = verify_canonical_text(history_text(8))
+        assert span_canonical_hash(first, STATE) is not None
+        text = history_text(8, tail="v" + suffix)
+        proof = verify_canonical_text(text)
+        assert "\\u" in span(proof, STATE)
+        assert span_canonical_hash(proof, STATE) is None == plain(proof, STATE) is None
+        # The record was dropped: the next clean span hashes on its own.
+        again = verify_canonical_text(history_text(9))
+        assert span_canonical_hash(again, STATE) == plain(again, STATE)
+
+
+def test_escape_split_across_the_shared_boundary_is_detected(small_steps):
+    # "\\" + "x" versus "\\" + "u": the first differing byte moves across
+    # every saved-state boundary, including the one right after the backslash.
+    def text(pad, letter):
+        return canonical_json({"content": {"checkpoint": {"state": {
+            "a": "q" * pad + "\\" + letter + "x" * 400}}}})
+
+    boundary_cases = 0
+    for pad in range(0, 220):
+        with canonical_text.operation_proof_scope():
+            first = verify_canonical_text(text(pad, "x"))
+            assert span_canonical_hash(first, STATE) is not None
+            proof = verify_canonical_text(text(pad, "u"))
+            node = canonical_text._layout_at(proof.layout, STATE)
+            differing = proof.text.index("\\u") + 1 - node.start
+            boundary_cases += differing % canonical_text._SPAN_STATE_STEP == 0
+            assert span_canonical_hash(proof, STATE) is None
+            assert plain(proof, STATE) is None
+    assert boundary_cases >= 2
+
+
+def test_no_states_outside_an_operation_or_across_paths(small_steps):
+    first, second = verify_canonical_text(history_text(8)), verify_canonical_text(history_text(9))
+    span_canonical_hash(first, STATE)
+    small_steps.clear()
+    assert span_canonical_hash(second, STATE) == plain(second, STATE)
+    assert sum(small_steps) >= len(span(second, STATE))  # hashed in full
+    with canonical_text.operation_proof_scope():
+        span_canonical_hash(verify_canonical_text(history_text(8)), ("content", "checkpoint"))
+        proof = verify_canonical_text(history_text(9))
+        small_steps.clear()
+        assert span_canonical_hash(proof, STATE) == plain(proof, STATE)
+        assert sum(small_steps) >= len(span(proof, STATE))
+    assert canonical_text._operation_proofs.get() is None

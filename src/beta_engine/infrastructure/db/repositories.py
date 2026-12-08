@@ -2990,7 +2990,6 @@ class SimulationPersistenceRepository:
             # reference characters reuses this layout (canonical_text).
             with exact_text_layout_scope():
                 previous_proof = None  # keeps the reference of the next proof alive
-                all_proven = True  # every historical text is its own canonical encoding
                 for revision_id in (*reversed(unproven), head_model.revision_id):
                     model = session.get(BranchSavedRevisionModel, revision_id)
                     text = model.payload_json if model is not None else None
@@ -3000,7 +2999,6 @@ class SimulationPersistenceRepository:
                         # Hash it in a helper thread while this one proves it.
                         digest = sha256_in_background(text) if not is_head else None
                         proof = PROOFS.prove(text, scope=model.run_id)
-                        all_proven = all_proven and proof is not None
                         if digest is not None:
                             digest = digest()
                             if proof is not None:
@@ -3009,25 +3007,17 @@ class SimulationPersistenceRepository:
                         previous_proof = proof
                         if not is_head:
                             release_snapshot_saved_text(session, model.run_id, revision_id, repository=self)
-                    else:
-                        all_proven = False
                     del model, text
                 del previous_proof
                 head_decoded = {}
                 if not is_global_slot_row(head_model, repository=self, _decoded_out=head_decoded):
                     return  # nothing deep to unwind; keep the original order
-                from beta_engine.infrastructure.db.calendar_native_competition import (
-                    checkpoint_value_hashes_unneeded,
-                )
                 try:
-                    # Every text is proven: no validation below reads the
-                    # optional unproven-payload checkpoint value hashes.
-                    with checkpoint_value_hashes_unneeded() if all_proven else nullcontext():
-                        self._prevalidate_oldest_first(
-                            session, head_model, unproven, sporting_component_proofs, replay_first,
-                            # The routing decode of exactly these HEAD characters;
-                            # the replay below otherwise decodes the same text again.
-                            _head_decoded=[head_decoded.pop('value')] if 'value' in head_decoded else None)
+                    self._prevalidate_oldest_first(
+                        session, head_model, unproven, sporting_component_proofs, replay_first,
+                        # The routing decode of exactly these HEAD characters; the
+                        # replay below otherwise decodes the same text again.
+                        _head_decoded=[head_decoded.pop('value')] if 'value' in head_decoded else None)
                 except (BranchRevisionStateConflictError, KeyError, TypeError, ValueError):
                     return  # the ordinary walk below raises the original error
 

@@ -240,3 +240,103 @@ def test_remembered_physical_digest_requires_a_32_byte_digest_of_a_str():
     exact_text_digest.remember_physical_text_sha256(
         cache, run_id="run", revision_id="r", column="payload_json", text="a", digest=sha("a"))
     assert cache[exact_text_digest.DIGESTS][("run", "r", "payload_json")] == ("a", sha("a"))
+
+
+# --- Range digests computed while the first pass proves (content frame, spans)
+
+
+def ranges_of(text, jobs, escape_checked=(), chunk=None, monkeypatch=None):
+    if chunk is not None:
+        monkeypatch.setattr(exact_text_digest, "_BACKGROUND_CHUNK_CHARACTERS", chunk)
+    hasher = exact_text_digest.BackgroundTextDigests(text)
+    assert hasher.digest() == sha(text)
+    hasher.start_ranges(jobs, escape_checked=escape_checked)
+    return hasher.ranges()
+
+
+@pytest.mark.parametrize("chunk", [1, 2, 5, 64, 1 << 20])
+def test_range_digests_equal_hashlib_of_the_framed_slice(monkeypatch, chunk):
+    text = doc(3)
+    data = text.encode("ascii")
+    jobs = [("whole", b"{\"a\":", 0, len(text), b"}"), ("empty", b"", 7, 7, b""),
+            ("mid", b"", 13, 4099, b""), ("tail", b"p", len(text) - 9, len(text), b"s")]
+    got = ranges_of(text, jobs, chunk=chunk, monkeypatch=monkeypatch)
+    for key, prefix, start, end, suffix in jobs:
+        assert got[key] == hashlib.sha256(prefix + data[start:end] + suffix).hexdigest()
+
+
+@pytest.mark.parametrize("chunk", [1, 2, 3, 4, 1 << 20])
+def test_escape_checked_ranges_decide_exactly_like_span_digest(monkeypatch, chunk):
+    monkeypatch.setattr(canonical_text, "LAYOUT_THRESHOLD", 1)
+    proof = verify_canonical_text(canonical_json({
+        "a": {"x": "plain" * 50}, "b": {"y": "Müller"}, "c": {"z": "x\\u"}, "d": [1, 2]}))
+    assert proof is not None
+    paths = [("a",), ("b",), ("c",), ("d",)]
+    jobs = canonical_text.span_digest_jobs(proof, paths)
+    assert [path for path, _, _ in jobs] == paths
+    got = ranges_of(proof.text, [(path, b"", start, end, b"") for path, start, end in jobs],
+                    escape_checked=paths, chunk=chunk, monkeypatch=monkeypatch)
+    for path, start, end in jobs:
+        node = canonical_text._layout_at(proof.layout, path)
+        assert got[path] == canonical_text._span_digest(proof, node), path
+    assert got[("b",)] is None and got[("a",)] is not None
+    # "\\u" spelled by an escaped backslash before u is also conservatively None.
+    assert got[("c",)] is None
+
+
+def test_non_ascii_text_keeps_only_whole_text_ranges():
+    text = '{"a":"é"}'  # not canonical (ensure_ascii), but a valid str to hash
+    got = ranges_of(text, [("whole", b"<", 0, len(text), b">"), ("part", b"", 0, 3, b"")])
+    assert got == {"whole": hashlib.sha256(b"<" + text.encode("utf-8") + b">").hexdigest()}
+
+
+def test_invalid_range_jobs_are_refused_and_errors_reach_the_caller():
+    hasher = exact_text_digest.BackgroundTextDigests("abc")
+    with pytest.raises(ValueError):
+        hasher.start_ranges([("k", b"", 2, 9, b"")])
+    with pytest.raises(ValueError):
+        hasher.start_ranges([("k", "str-prefix", 0, 1, b"")])
+    hasher.start_ranges([("k", b"", 0, 3, b"")])
+    with pytest.raises(RuntimeError):
+        hasher.start_ranges([("k", b"", 0, 3, b"")])
+    assert hasher.ranges() == {"k": hashlib.sha256(b"abc").hexdigest()}
+    assert hasher._chunks is None  # nothing retained once taken
+
+
+def test_remembered_span_and_framed_digests_apply_only_to_the_same_bound_characters():
+    texts = [doc(n) for n in range(1, 4)]
+    path = ("content", "calendar_player_sporting_checkpoint", "state")
+    with canonical_text.operation_proof_scope(), exact_text_layout_scope():
+        proof = verify_canonical_text(texts[1])
+        node = canonical_text._layout_at(proof.layout, path)
+        expected = canonical_text._span_digest(proof, node)
+        canonical_text.remember_exact_text_span_digests(sha(texts[1]), len(texts[1]), {path: expected})
+        canonical_text.remember_framed_text_digest(sha(texts[1]), len(texts[1]), b"{", b"}", "f" * 64)
+        fresh = verify_canonical_text(copy(texts[1]))
+        assert canonical_text.framed_text_digest(fresh, b"{", b"}") is None  # no bound digest
+        bind_exact_text_sha256(fresh, sha(texts[1]), scope="run")
+        assert fresh.span_hashes == {path: expected}
+        assert span_canonical_hash(fresh, path) == expected
+        assert canonical_text.framed_text_digest(fresh, b"{", b"}") == "f" * 64
+        assert canonical_text.framed_text_digest(fresh, b"{", b"},") is None
+        other = verify_canonical_text(texts[2])
+        bind_exact_text_sha256(other, sha(texts[2]), scope="run")
+        assert other.span_hashes == {}
+        assert canonical_text.framed_text_digest(other, b"{", b"}") is None
+    outside = verify_canonical_text(texts[1])
+    bind_exact_text_sha256(outside, sha(texts[1]), scope="run")
+    assert outside.span_hashes == {} and canonical_text.framed_text_digest(outside, b"{", b"}") is None
+
+
+def test_content_hash_frame_reproduces_the_canonical_envelope_encoding():
+    from beta_engine.domain.run_revisions import saved_revision_hash_envelope
+    from beta_engine.infrastructure.db.repositories import _saved_revision_content_hash_frame
+
+    payload = {"content": {"x": [1, 2.5, "é"]}, "run": {"run_id": "run"}}
+    for parent in (None, "parent"):
+        metadata = dict(revision_id="r", run_id="run", branch_id="b", sequence=3,
+                        parent_revision_id=parent, kind="tour_save", payload_schema_version="v9")
+        summary = {"note": "ü", "n": 1}
+        prefix, suffix = _saved_revision_content_hash_frame(change_summary=summary, **metadata)
+        envelope = saved_revision_hash_envelope(payload=payload, change_summary=summary, **metadata)
+        assert prefix + canonical_json(payload).encode("utf-8") + suffix == canonical_json(envelope).encode("utf-8")

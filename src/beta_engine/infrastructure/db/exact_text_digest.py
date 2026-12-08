@@ -43,37 +43,165 @@ def physical_text_sha256(cache, *, run_id, revision_id, column, text):
     return digest
 
 
+class BackgroundTextDigests:
+    """SHA-256 of one exact ``str`` and of framed byte ranges of it, off-thread.
+
+    ``hashlib`` releases the GIL while it hashes an update of more than 2 KiB,
+    so helper threads hash while the caller keeps working (e.g. proving the
+    same text canonical). Every result is computed here from the UTF-8 encoding
+    of exactly this string object, which the helper holds; nothing is declared,
+    stored or taken from elsewhere. The text is encoded once, in chunks;
+    encoding code-point chunks separately yields exactly the bytes of encoding
+    the whole text (UTF-8 encodes each code point independently).
+
+    ``digest()`` waits for ``sha256(text.encode('utf-8')).digest()`` or raises
+    what that computation raises. ``start_ranges(jobs)`` then hashes, in a
+    second helper, ``prefix + encoded[start:end] + suffix`` for each
+    ``(key, prefix, start, end, suffix)``; ``ranges()`` waits for the
+    ``{key: hexdigest}`` and drops the encoded bytes. Offsets are byte offsets:
+    a range that is not the whole text is accepted only for an ASCII text,
+    whose character offsets are its byte offsets.
+    """
+
+    def __init__(self, text):
+        if type(text) is not str:
+            raise TypeError("BackgroundTextDigests requires a str")
+        self._text = text
+        self._chunks = None
+        self._digest = None
+        self._error = None
+        self._ranges = None
+        self._range_worker = None
+        self._worker = threading.Thread(target=self._encode_and_hash, name="exact-text-sha256", daemon=True)
+        self._worker.start()
+
+    def _encode_and_hash(self):
+        try:
+            text, chunks, digest = self._text, [], hashlib.sha256()
+            for start in range(0, len(text), _BACKGROUND_CHUNK_CHARACTERS):
+                chunk = text[start:start + _BACKGROUND_CHUNK_CHARACTERS].encode("utf-8")
+                digest.update(chunk)
+                chunks.append(chunk)
+            self._chunks = chunks
+            self._digest = digest.digest()
+        except BaseException as exc:  # re-raised in the caller's thread
+            self._error = exc
+
+    def digest(self):
+        self._worker.join()
+        if self._error is not None:
+            raise self._error
+        return self._digest
+
+    @property
+    def is_ascii(self):
+        """True when the encoded length equals the character count (ASCII only)."""
+        self.digest()
+        return sum(len(chunk) for chunk in self._chunks) == len(self._text)
+
+    def start_ranges(self, jobs, escape_checked=()):
+        """Hash ``prefix + encoded[start:end] + suffix`` per job in a helper thread.
+
+        A job whose key is in ``escape_checked`` yields ``None`` instead when its
+        range contains the two bytes ``\\u`` (as ``canonical_text._span_digest``).
+        """
+        self.digest()
+        if self._range_worker is not None:
+            raise RuntimeError("ranges were already started")
+        total = len(self._text)
+        checked = []
+        whole_only = not self.is_ascii
+        for key, prefix, start, end, suffix in jobs:
+            if (type(prefix) is not bytes or type(suffix) is not bytes or type(start) is not int
+                    or type(end) is not int or not 0 <= start <= end <= total):
+                raise ValueError("invalid range job")
+            if whole_only and (start, end) != (0, total):
+                continue  # character offsets are not byte offsets here
+            if whole_only:
+                end = sum(len(chunk) for chunk in self._chunks)
+            checked.append((key, prefix, start, end, suffix))
+        chunks, outcome, escape_checked = self._chunks, {}, frozenset(escape_checked)
+
+        def run():
+            try:
+                any_escape = bool(escape_checked) and _contains_escape(chunks, 0, None)
+                for key, prefix, start, end, suffix in checked:
+                    if key in escape_checked and any_escape and _contains_escape(chunks, start, end):
+                        outcome[key] = None
+                        continue
+                    digest = hashlib.sha256(prefix)
+                    offset = 0
+                    for chunk in chunks:
+                        low, high = max(start - offset, 0), min(end - offset, len(chunk))
+                        if low < high:
+                            digest.update(memoryview(chunk)[low:high])
+                        offset += len(chunk)
+                        if offset >= end:
+                            break
+                    digest.update(suffix)
+                    outcome[key] = digest.hexdigest()
+            except BaseException as exc:
+                outcome.clear()
+                outcome[_RANGE_ERROR] = exc
+
+        self._ranges = outcome
+        self._range_worker = threading.Thread(target=run, name="exact-text-ranges", daemon=True)
+        self._range_worker.start()
+
+    def ranges(self):
+        """``{key: hexdigest}`` of the started jobs (empty if none were started)."""
+        if self._range_worker is None:
+            self._chunks = None
+            return {}
+        self._range_worker.join()
+        self._chunks = None
+        outcome = self._ranges
+        if _RANGE_ERROR in outcome:
+            raise outcome[_RANGE_ERROR]
+        return dict(outcome)
+
+
+_RANGE_ERROR = object()
+_ESCAPE = b"\\u"
+_ESCAPE_SCAN_BYTES = 1024 * 1024  # holds the GIL per scan step: keep it short
+
+
+def _contains_escape(chunks, start, end):
+    """True when ``b''.join(chunks)[start:end]`` contains ``b'\\u'``."""
+    offset, previous_backslash = 0, False
+    for chunk in chunks:
+        size = len(chunk)
+        low = max(start - offset, 0)
+        high = size if end is None else min(end - offset, size)
+        if low < high:
+            if previous_backslash and chunk[low:low + 1] == b"u":
+                return True
+            for step in range(low, high, _ESCAPE_SCAN_BYTES):
+                # Overlap one byte so an escape across steps is found.
+                if chunk.find(_ESCAPE, step, min(step + _ESCAPE_SCAN_BYTES + 1, high)) != -1:
+                    return True
+            previous_backslash = chunk[high - 1:high] == b"\\"
+        else:
+            previous_backslash = False
+        offset += size
+        if end is not None and offset >= end:
+            break
+    return False
+
+
 def sha256_in_background(text):
     """Start ``sha256(text.encode('utf-8')).digest()`` of this exact ``str``.
 
     Returns a callable that waits for and returns that digest, or raises what
-    the same computation raises (e.g. ``UnicodeEncodeError``). The helper
-    thread holds the string object itself, so the digest is of exactly these
-    characters. Encoding code-point chunks separately yields exactly the bytes
-    of encoding the whole text (UTF-8 encodes each code point independently).
-    Nothing is retained after the result is taken.
+    the same computation raises (e.g. ``UnicodeEncodeError``).
     """
-    if type(text) is not str:
-        raise TypeError("sha256_in_background requires a str")
-    outcome = {}
-
-    def run():
-        try:
-            digest = hashlib.sha256()
-            for start in range(0, len(text), _BACKGROUND_CHUNK_CHARACTERS):
-                digest.update(text[start:start + _BACKGROUND_CHUNK_CHARACTERS].encode("utf-8"))
-            outcome["digest"] = digest.digest()
-        except BaseException as exc:  # re-raised in the caller's thread
-            outcome["error"] = exc
-
-    worker = threading.Thread(target=run, name="exact-text-sha256", daemon=True)
-    worker.start()
+    hasher = BackgroundTextDigests(text)
 
     def result():
-        worker.join()
-        if "error" in outcome:
-            raise outcome["error"]
-        return outcome["digest"]
+        try:
+            return hasher.digest()
+        finally:
+            hasher.ranges()  # drop the encoded chunks
 
     return result
 

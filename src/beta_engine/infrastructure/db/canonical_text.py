@@ -368,12 +368,74 @@ def bind_exact_text_sha256(proof, text_sha256, *, scope):
     memo = _exact_text_layouts.get()
     if memo is None:
         return
+    spans = memo.get(("spans", len(proof.text), text_sha256))
+    if spans:
+        # Span digests computed in this walk from the encoded bytes of exactly
+        # these characters (same text, same layout offsets): the same results
+        # ``_span_digest`` would compute here.
+        for path, digest in spans.items():
+            proof.span_hashes.setdefault(path, digest)
     reference = proof.reference() if proof.reference is not None else None
     if proof.reference is not None and reference is None:
         return  # the reference is gone: its characters are no longer known
     key = _layout_key(scope, proof.text, text_sha256, reference)
     if key is not None:
         memo.setdefault(key, proof.layout)
+
+
+def span_digest_jobs(proof, paths):
+    """``(path, start, end)`` of each of ``paths`` this proof's layout locates.
+
+    For ``remember_exact_text_span_digests``: the caller hashes exactly these
+    byte ranges of the ASCII encoding of ``proof.text`` (character offsets of a
+    proven canonical text are its byte offsets), each ``None`` when its range
+    contains a ``\\u`` escape, as ``_span_digest`` decides.
+    """
+    if type(proof) is not ProvenCanonicalText:
+        raise TypeError("span_digest_jobs requires a ProvenCanonicalText")
+    jobs = []
+    for path in paths:
+        node = _layout_at(proof.layout, path)
+        if node is not None:
+            jobs.append((path, node.start, node.end))
+    return jobs
+
+
+def remember_exact_text_span_digests(text_sha256, length, digests):
+    """Remember ``{path: _span_digest result}`` computed by the caller for this walk.
+
+    Each value must be what ``_span_digest`` returns for the span at ``path`` of
+    the text whose UTF-8 SHA-256 is ``text_sha256`` and whose length is
+    ``length``: the SHA-256 hex digest of that span's bytes, or ``None`` when
+    the span contains ``\\u``. Ignored outside ``exact_text_layout_scope``.
+    """
+    memo = _exact_text_layouts.get()
+    if memo is None or type(text_sha256) is not bytes or len(text_sha256) != 32:
+        return
+    memo.setdefault(("spans", length, text_sha256), {}).update(digests)
+
+
+def remember_framed_text_digest(text_sha256, length, prefix, suffix, hexdigest):
+    """Remember ``sha256(prefix + text_bytes + suffix).hexdigest()`` for this walk."""
+    memo = _exact_text_layouts.get()
+    if (memo is None or type(text_sha256) is not bytes or len(text_sha256) != 32
+            or type(prefix) is not bytes or type(suffix) is not bytes):
+        return
+    memo[("framed", length, text_sha256, prefix, suffix)] = hexdigest
+
+
+def framed_text_digest(proof, prefix, suffix):
+    """``sha256(prefix + proof.text UTF-8 + suffix)`` remembered in this walk, or None.
+
+    Only for a proof whose digest of exactly its characters is bound
+    (``bind_exact_text_sha256``) and only inside ``exact_text_layout_scope``.
+    """
+    if type(proof) is not ProvenCanonicalText:
+        raise TypeError("framed_text_digest requires a ProvenCanonicalText")
+    memo = _exact_text_layouts.get()
+    if memo is None or type(proof.sha256) is not bytes:
+        return None
+    return memo.get(("framed", len(proof.text), proof.sha256, prefix, suffix))
 
 
 def forget_operation_text(text):
@@ -439,6 +501,8 @@ class CanonicalTextProofs:
         if operation is not None:
             known = operation.get(id(text))
             if known is not None and known[1].text is text:
+                if _text_sha256 is not None and known[1].sha256 is None:
+                    bind_exact_text_sha256(known[1], _text_sha256, scope=scope)
                 return known[1]
         with self._lock:
             entries = list(self._entries)
@@ -446,6 +510,9 @@ class CanonicalTextProofs:
             if proof.text is text or (len(proof.text) == len(text) and proof.text == text):
                 if operation is not None:
                     operation[id(text)] = (scope, proof)
+                if _text_sha256 is not None and proof.sha256 is None:
+                    # Equal characters: the digest of ``text`` is theirs.
+                    bind_exact_text_sha256(proof, _text_sha256, scope=scope)
                 return proof
         references = operation.setdefault("references", {}) if operation is not None else None
         reference = references.get(scope) if references is not None else None

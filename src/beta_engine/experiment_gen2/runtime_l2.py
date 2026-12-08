@@ -32,6 +32,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import sys
 import time
 from types import SimpleNamespace
 from unittest import mock
@@ -66,6 +67,8 @@ TRIGGERS_KEY = "player_tour_entry_triggers"
 MIRRORED = (SUBMISSIONS_KEY, TRIGGERS_KEY)
 TOUR_SUMMARY = "Saved configured Tour, sporting state and Official ranking"
 TOUR_SEQS = ("editions", "rankings", "receipts", "transitions")
+SHARE = os.environ.get("G2_SHARE") == "1"  # Gen II-L3 value sharing at cold open
+INCR = os.environ.get("G2_INCR") == "1"  # Gen II-L3 incremental validation + Saved-history loaders
 CHECK = os.environ.get("G2_CHECK") == "1"  # O(H) cross-checks against the production model
 
 
@@ -189,6 +192,23 @@ class _Evicted:
 
     def __repr__(self):
         return f"<evicted match detail {self.where}>"
+
+
+class _Carrier(str):
+    """Stands for one Tour model at the exact production round-trip call site."""
+
+
+def _tour_elements(state):
+    """id -> object of every model element directly held by a Tour authority."""
+    from pydantic import BaseModel
+
+    out = {}
+    for name in type(state).model_fields:
+        value = getattr(state, name)
+        for element in (value if isinstance(value, tuple) else (value,)):
+            if isinstance(element, BaseModel):
+                out[id(element)] = element
+    return out
 
 
 def _freeze_heap():
@@ -419,6 +439,21 @@ class L2Runtime:
 
             full = {**payload, "content": {**payload["content"], CP_KEY: cp_component}}
             verify_competition_payload(full, cp, evidence)  # complete sporting/Tour fold of HEAD
+        if SHARE:
+            # Gen II-L3: one decoded instance per equal deep-immutable value.
+            from beta_engine.experiment_gen2.intern import share_values
+
+            self.shared_stats = share_values([
+                *cp.events, cp, *(e for f in TOUR_SEQS for e in getattr(state, f)), state,
+                *lifecycle, *(x for x in (health, world, evidence, source) if x is not None)])
+        if INCR:
+            from beta_engine.infrastructure.db.player_health_state import load_saved_health
+
+            self._validated = _tour_elements(state)
+            self._saved_life = tuple(lifecycle)
+            # The production verifier of the whole Saved Health history, once per open.
+            self._saved_health = load_saved_health(payload, run_id=self.run_id, branch_id=self.branch_id)
+            self._draft_life, self._draft_health = [], []
         # Identity caches: the strictly decoded objects ARE the authenticated texts.
         cp_seq = self.comp[CP_KEY]["seqs"][0]
         cp_seq.objs = tuple(cp.events)
@@ -542,12 +577,80 @@ class L2Runtime:
         if command.action in {"initialize", "adopt-saved-draw", "policy", "resolve-group-tie", "withdraw-group"}:
             raise G2Unsupported(f"Gen II-L2 does not implement {command.action}")
         captured = {}
-        with self._patches(captured):
+        with self._patches(captured), (self._incremental() if INCR else contextlib.nullcontext()):
             prepared = CalendarTourService(None)._prepare_from_context(
                 self.mirror.session, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed)
         if captured:
             raise G2Unsupported("Preview attempted a write")
         return prepared
+
+    def _validate_tour(self, planned):
+        """Validate a Tour authority whose unchanged elements are already validated.
+
+        Elements not identical to an element of the last validated Tour get the
+        complete production JSON round trip; the Tour's own model validators then
+        run over the complete value (strict python-mode validation accepts the
+        element instances as they are, so it re-runs only the cross-element rules).
+        """
+        from pydantic import BaseModel
+
+        known = self._validated
+        values = {}
+        for name in type(planned).model_fields:
+            value = values[name] = getattr(planned, name)
+            for element in (value if isinstance(value, tuple) else (value,)):
+                if isinstance(element, BaseModel) and known.get(id(element)) is not element:
+                    type(element).model_validate_json(element.model_dump_json())
+        type(planned).model_validate(values)
+
+    @contextlib.contextmanager
+    def _incremental(self):
+        """Gen II-L3: the step's O(H) production re-validations become O(change)."""
+        import beta_engine.infrastructure.db.player_health_state as health_module
+        import beta_engine.infrastructure.db.player_lifecycle_state as life_module
+        from beta_engine.application.calendar_tour_service import CalendarTourService
+        from beta_engine.domain.tournaments.calendar_global_slots import GlobalTourState
+
+        site = CalendarTourService._prepare_from_context.__code__
+        dump, validate = GlobalTourState.model_dump_json, GlobalTourState.model_validate_json
+        load_life, load_health = life_module.load_saved_lifecycle, health_module.load_saved_health
+        runtime = self
+
+        def carrier_dump(obj, *args, **kwargs):
+            # Only the preview's ``type(planned).model_validate_json(planned.model_dump_json())``.
+            if not args and not kwargs and type(obj) is GlobalTourState and sys._getframe(1).f_code is site:
+                carrier = _Carrier()
+                carrier.obj = obj
+                return carrier
+            return dump(obj, *args, **kwargs)
+
+        def carrier_validate(cls, data, *args, **kwargs):
+            if isinstance(data, _Carrier):
+                runtime._validate_tour(data.obj)
+                if CHECK:
+                    validate(dump(data.obj))
+                return data.obj
+            return validate(data, *args, **kwargs)
+
+        def saved_life(payload, *, run_id, branch_id):
+            if payload is runtime.payload and (run_id, branch_id) == (runtime.run_id, runtime.branch_id):
+                if CHECK and load_life(payload, run_id=run_id, branch_id=branch_id) != runtime._saved_life:
+                    raise G2IntegrityError("Runtime lifecycle history differs from the Saved verifier")
+                return runtime._saved_life
+            return load_life(payload, run_id=run_id, branch_id=branch_id)
+
+        def saved_health(payload, *, run_id, branch_id):
+            if payload is runtime.payload and (run_id, branch_id) == (runtime.run_id, runtime.branch_id):
+                if CHECK and load_health(payload, run_id=run_id, branch_id=branch_id) != runtime._saved_health:
+                    raise G2IntegrityError("Runtime Health history differs from the Saved verifier")
+                return runtime._saved_health
+            return load_health(payload, run_id=run_id, branch_id=branch_id)
+
+        with mock.patch.object(GlobalTourState, "model_dump_json", carrier_dump), \
+                mock.patch.object(GlobalTourState, "model_validate_json", classmethod(carrier_validate)), \
+                mock.patch.object(life_module, "load_saved_lifecycle", saved_life), \
+                mock.patch.object(health_module, "load_saved_health", saved_health):
+            yield
 
     def _preview_slot(self, command):
         from beta_engine.application.calendar_global_slot_service import prepare_global_slot
@@ -749,13 +852,23 @@ class L2Runtime:
             self.cp = change[CP_KEY].pop("model")
             self.cp_fp = change[CP_KEY]["fingerprint"]
             self._cp_root = change[CP_KEY]["root"]
+        if INCR:
+            with self._timed("validate"):
+                self._validate_tour(tour)
+                self._validated = _tour_elements(tour)
         self.state = tour
         self.tour_fingerprint = change[TOUR_KEY]["fingerprint"]
         self.receipt_ids[tour.receipts[-1].command_id] = tour.receipts[-1]
         for state in captured.get("lifecycle", ()):
             self.lifecycle[state.week.ordinal] = state
+            if INCR:
+                from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
+
+                self._draft_life.append(_parse_lifecycle_json(state.model_dump_json()))
         if captured.get("health"):
             self.health = _parse_health_json(captured["health"][-1].model_dump_json())
+            if INCR:
+                self._draft_health.extend(_parse_health_json(h.model_dump_json()) for h in captured["health"])
         if self._evict and self.cp.week.ordinal != week_before:
             self.evict_detail()
 
@@ -1041,6 +1154,10 @@ class L2Runtime:
         self.saved, self.signed = self.cp, self.state
         self.head_comp = self._snapshot_comp()
         self.pending, self.draft_link = [], GENESIS
+        if INCR:
+            self._saved_life += tuple(self._draft_life)
+            self._saved_health = (self._saved_health or ()) + tuple(self._draft_health)
+            self._draft_life, self._draft_health = [], []
 
     def restore(self, target_revision_id, revision_id, *, previous_viewer_branch_id, restored_viewer_branch_id,
                 semantic=True):

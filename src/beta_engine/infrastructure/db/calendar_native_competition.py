@@ -2,6 +2,8 @@
 
 import json
 import hashlib
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pydantic_core import to_json
 from types import SimpleNamespace
 
@@ -22,6 +24,25 @@ from beta_engine.domain.tournaments.calendar_tour import (
 
 MAX_REPLAY_EVIDENCE = 4096
 MAX_INPUTS_PER_IDENTITY = 4
+
+# The optional ordered-JSON checkpoint value hashes (see
+# ``has_replayed_global_components``) are read only for a payload WITHOUT a
+# proof of its exact canonical text. A cold lineage walk that proved every
+# historical text canonical before the replay never reads them; collecting
+# them re-encodes every replayed event a second time and disables the
+# appendable-prefix fingerprint path. Inside this scope the replay does not
+# collect them. A payload that nevertheless lacks a proof hashes its actual
+# value in full (``canonical_hash``): the same verdict, never a weaker one.
+_checkpoint_value_hashes_unneeded = ContextVar("checkpoint_value_hashes_unneeded", default=False)
+
+
+@contextmanager
+def checkpoint_value_hashes_unneeded():
+    token = _checkpoint_value_hashes_unneeded.set(True)
+    try:
+        yield
+    finally:
+        _checkpoint_value_hashes_unneeded.reset(token)
 
 
 def _raw_global_inputs(payload, payload_proof=None):
@@ -198,7 +219,7 @@ def verify_competition_payload(payload, checkpoint, evidence=None, *, verified_g
 def _verify_competition_payload(payload, checkpoint, evidence=None, *, verified_global_prefix=None, source_proofs=None):
     from beta_engine.domain.tournaments.calendar_global_slots import _replay_projections
     projection = _replay_projections.get()
-    if projection is not None and source_proofs is not None:
+    if projection is not None and source_proofs is not None and not _checkpoint_value_hashes_unneeded.get():
         projection['collect_checkpoint_value_hashes'] = True
     from beta_engine.application.calendar_tour_service import (
         CalendarTourCommit,

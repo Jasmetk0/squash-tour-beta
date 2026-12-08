@@ -112,3 +112,72 @@ def test_background_digest_failure_fails_the_read_closed(tmp_path, prepared_slot
     st.TEXT_DIGESTS.clear()
     expected = dump(read(build_runtime(database_url=f"sqlite:///{path}").repository))
     assert dump(read(repository)) == expected
+
+
+def test_fully_proven_walk_skips_only_the_unread_checkpoint_value_hashes(tmp_path, prepared_slots_v2, monkeypatch):
+    from contextlib import contextmanager
+
+    from beta_engine.infrastructure.db import calendar_native_competition as competition
+
+    # Reference: the same cold read collecting the optional value hashes.
+    with monkeypatch.context() as patch:
+        @contextmanager
+        def collect():
+            yield
+
+        patch.setattr(competition, "checkpoint_value_hashes_unneeded", collect)
+        _path, collecting = cold(tmp_path, prepared_slots_v2, "collecting.db")
+        expected = dump(read(collecting))
+
+    entered, replays = [], []
+    scope = competition.checkpoint_value_hashes_unneeded
+    replay = competition._verify_competition_payload
+
+    @contextmanager
+    def observed_scope():
+        with scope():
+            entered.append(True)
+            yield
+
+    def observed_replay(*args, **kwargs):
+        replays.append(competition._checkpoint_value_hashes_unneeded.get())
+        return replay(*args, **kwargs)
+
+    monkeypatch.setattr(competition, "checkpoint_value_hashes_unneeded", observed_scope)
+    monkeypatch.setattr(competition, "_verify_competition_payload", observed_replay)
+    path, repository = cold(tmp_path, prepared_slots_v2, "skipping.db")
+    assert dump(read(repository)) == expected
+    assert entered and replays and replays[0] is True
+    # Outside the cold walk nothing is skipped.
+    assert competition._checkpoint_value_hashes_unneeded.get() is False
+    st.TEXT_DIGESTS.clear()
+    assert dump(read(build_runtime(database_url=f"sqlite:///{path}").repository)) == expected
+
+
+def test_a_noncanonical_ancestor_keeps_collecting_the_value_hashes(tmp_path, prepared_slots_v2, monkeypatch):
+    from beta_engine.infrastructure.db import calendar_native_competition as competition
+
+    original = canonical_text.CanonicalTextProofs.prove
+    refused = {}
+
+    def prove(self, text, *, scope, **kwargs):
+        # Report the oldest proven historical text as non-canonical (as a
+        # legacy spelling would be); every gate then takes its ordinary path.
+        if not refused and len(text) > 64 * 1024:
+            refused["text"] = len(text)
+        if refused.get("text") == len(text):
+            return None
+        return original(self, text, scope=scope, **kwargs)
+
+    entered = []
+    scope = competition.checkpoint_value_hashes_unneeded
+
+    def observed_scope():
+        entered.append(True)
+        return scope()
+
+    monkeypatch.setattr(canonical_text.CanonicalTextProofs, "prove", prove)
+    monkeypatch.setattr(competition, "checkpoint_value_hashes_unneeded", observed_scope)
+    _path, repository = cold(tmp_path, prepared_slots_v2, "legacy.db")
+    read(repository)
+    assert refused and entered == []

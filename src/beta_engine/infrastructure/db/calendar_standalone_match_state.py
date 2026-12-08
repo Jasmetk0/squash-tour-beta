@@ -473,7 +473,7 @@ def decode_prevalidated_calendar_sources(payload: dict, *, run_id: str, branch_i
                 # body twice; the strict per-part decode and the scope/hash
                 # check after it are unchanged. Unusual bodies keep the round trip.
                 if decoded_checkpoint_body(state):
-                    return parse_checkpoint_json(None, _decoded=state)
+                    return parse_checkpoint_json(None, _decoded=state, _json_decoded=True)
                 return parse_checkpoint_json(json.dumps(state))
 
             checkpoint = decoded_global_checkpoint_component(

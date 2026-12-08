@@ -4639,12 +4639,21 @@ class SimulationPersistenceRepository:
     def get_branch_saved_revision(
         self, *, revision_id: str
     ) -> BranchSavedRevisionRecord | None:
-        with self._session_factory() as session:
+        from beta_engine.infrastructure.db.native_fork_runtime_state import native_read_proof_scope
+
+        with self._session_factory() as session, native_read_proof_scope():
             session.execute(text("BEGIN"))
             model = session.get(BranchSavedRevisionModel, revision_id)
-            return (
-                self._validated_saved_revision_in_session(session=session, model=model)
-                if model is not None else None
+            if model is None:
+                return None
+            sporting_component_proofs = {}
+            self._prevalidate_cold_global_lineage(
+                session=session, head_model=model,
+                sporting_component_proofs=sporting_component_proofs,
+            )
+            return self._validated_saved_revision_in_session(
+                session=session, model=model,
+                sporting_component_proofs=sporting_component_proofs,
             )
 
     def list_branch_saved_revisions(

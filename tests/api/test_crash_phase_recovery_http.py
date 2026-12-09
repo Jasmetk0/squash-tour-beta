@@ -145,11 +145,18 @@ def _assert_intact_after_crash(database, before, phase):
 _RETRY_STATUSES = {"first_write": (201,), "before_commit": (201,), "after_commit": (201, 409)}
 
 
-@pytest.mark.parametrize("phase", ["first_write", "before_commit", "after_commit"])
-@pytest.mark.parametrize("operation", ["execute", "save"])
+_CRASH_CASES = [
+    (operation, phase)
+    for operation in ("execute", "save")
+    for phase in ("first_write", "before_commit", "after_commit")
+]
+
+
+@pytest.mark.parametrize("case", _CRASH_CASES, ids=["-".join(case) for case in _CRASH_CASES])
 def test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect(
-    prepared, tmp_path, monkeypatch, operation, phase,  # noqa: F811
+    prepared, tmp_path, monkeypatch, case,  # noqa: F811
 ):
+    operation, phase = case
     base = _base_database(prepared, tmp_path, monkeypatch, operation)
     expected_view, expected_history = _control(base, tmp_path, monkeypatch, operation)
 

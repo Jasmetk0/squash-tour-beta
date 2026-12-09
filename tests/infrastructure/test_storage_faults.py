@@ -230,9 +230,13 @@ def _uninterrupted_control(path):
     return control
 
 
+def _is_parent_provenance_read(statement, parameters):
+    return "FROM run_generated_player_provenance" in statement and "run-parent" in repr(parameters)
+
+
 def _io_error_on_parent_provenance(armed):
     def listener(_conn, _cursor, statement, parameters, *_args):
-        if armed["on"] and "FROM run_generated_player_provenance" in statement and "run-parent" in repr(parameters):
+        if armed["on"] and _is_parent_provenance_read(statement, parameters):
             exc = sqlite3.OperationalError("disk I/O error")
             exc.sqlite_errorcode, exc.sqlite_errorname = 10, "SQLITE_IOERR"
             raise exc

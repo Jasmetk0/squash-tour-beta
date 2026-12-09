@@ -386,12 +386,12 @@ def _recover_from_disk_full(server, task, before):
     return _continue_task(server, task, _RECOVER)
 
 
-def _run_full_simulation(tmp_path, monkeypatch, base, label, *, disk_full):
+def _run_full_simulation(tmp_path, monkeypatch, base, *, disk_full):
     from sqlalchemy import event
 
     from tests.api.test_native_full_simulation_tasks import reviewed, save_tour, scope, wait
 
-    database = tmp_path / f"{label}.db"
+    database = tmp_path / ("fault.db" if disk_full else "control.db")
     compact_copy(base, database)
     with deterministic_ids(monkeypatch), ApiServer(database_url=f"sqlite:///{database}") as server:
         faults = StorageFaultInjector(engine_of(server))
@@ -416,6 +416,6 @@ def _run_full_simulation(tmp_path, monkeypatch, base, label, *, disk_full):
 def test_full_simulation_task_stops_on_disk_full_and_explicit_recovery_matches_control(tmp_path, monkeypatch):
     """Real SQLITE_FULL inside the server worker's first sporting child write."""
     base = _full_simulation_base(tmp_path)
-    faulted = _run_full_simulation(tmp_path, monkeypatch, base, "fault", disk_full=True)
-    control = _run_full_simulation(tmp_path, monkeypatch, base, "control", disk_full=False)
+    faulted = _run_full_simulation(tmp_path, monkeypatch, base, disk_full=True)
+    control = _run_full_simulation(tmp_path, monkeypatch, base, disk_full=False)
     assert faulted == control

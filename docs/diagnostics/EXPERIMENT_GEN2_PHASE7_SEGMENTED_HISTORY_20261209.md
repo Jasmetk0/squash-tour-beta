@@ -38,7 +38,12 @@ Logy a výstupy kontrol: `docs/diagnostics/experiment_gen2_p7/`.
 - Nové kontrakty K-18, K-19, K-20 a K-17 v2 jsou **neschválené**. Hlavní
   benchmarky běží bez atestace. Shoda ledger rootu není důkaz produkční
   ekvivalence.
-- Škálovací běhy: ⟨SCALE⟩
+- Škálovací běhy: B2 (32 hráčů, 60 týdnů) je s L4 omezené: špička
+  1,1 GB, ledger shodný s L2/L3. Větší populace ukazují, že **teplý běh
+  roste s historií**: týden zpomalí 2,3–3× (B5, B6) a RSS roste o
+  190–500 MB za týden (B4, B5). Celou sezónu 1 040 hráčů se kvůli
+  opakovaným restartům kontejneru změřit nepodařilo (5 ze 46 týdnů,
+  §7.8).
 
 ## 1. Kde vznikala paměťová špička cold open
 
@@ -792,7 +797,48 @@ plné zátěži.
   5,4× delší otevření a 1,9× vyšší špičku. Při 2 000 hráčích jsou
   hlavním O(H) stavem receipty Tour, ne detail zápasů.
 
-⟨MERENI3⟩
+### 7.8 1 040 hráčů, cíl jedna celá sezóna (B4) — **nedokončeno**
+
+Plán: báze `p1040-l3.l2` (sezóna 0, týden 10, 25 událostí), 46 týdnů
+včetně Season Transition, každý týden 16 edic × los 8 (112 zápasů), L4
+`stream`, `G2_PARALLEL=4`. Kvůli OOM v B5 běží B4 po segmentech v nových
+procesech (`pipe7`), takže každé pokračování je skutečný cold open.
+`b4-p1040.jsonl`.
+
+**Stav při uzávěrce zprávy: 5 dokončených týdnů z 46.** Kontejner se během
+B4 třikrát restartoval (po ≈ 30, 28 a 28 minutách). Každé pokračování začíná
+cold openem, který po 5 týdnech trvá 12 minut, takže při této frekvenci
+restartů běh nepostupuje. Celá sezóna 1 040 hráčů v tomto prostředí změřená
+není. Běh pokračuje na pozadí; naplánované pokračování session ho
+zpracuje, pokud doběhne dál.
+
+| týden | kroky týdne (s) | `preview` | `apply` | `increment` | `validate` | max RSS (MB) | událostí / receiptů |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 11 | 38,2 | 1,9 | 18,3 | 5,6 | 1,3 | 1 702 | 28 / 481 |
+| 12 | 40,4 | 2,9 | 18,5 | 5,7 | 1,4 | 1 733 | 32 / 565 |
+| 13 | 46,7 | 3,3 | 20,8 | 6,6 | 1,8 | 1 904 | 36 / 649 |
+| 14 | 50,5 | 3,9 | 21,1 | 7,2 | 2,3 | 2 080 | 40 / 733 |
+| 15 | 47,4 | 3,9 | 17,9 | 7,4 | 2,1 | 2 353 | 44 / 817 |
+| 16 | 53,8 | 4,1 | 22,1 | 8,3 | 2,4 | 2 647 | 48 / 901 |
+
+| cold open | čas | VmHWM | RSS po |
+|---|---:|---:|---:|
+| báze (25 událostí) | 181 s | 1 707 MB | 1 569 MB |
+| po restartu, týden 16 (≈ 48 událostí, 901 receiptů) | **706 s** | **3 866 MB** | 3 326 MB |
+
+Čtení:
+
+- Stejný vzor jako B5 a B6: týden zpomaluje (38 → 54 s za 6 týdnů),
+  RSS teplého běhu roste ≈ 190 MB za týden a cold open roste mnohem
+  rychleji než počet událostí (3,9× čas, 2,3× špička při 1,9× událostech).
+- **Nalezená chyba driveru, ne runtime.** Po restartu uprostřed týdne
+  driver (`l2-drive`) zakládal znovu edice, které už v ledgeru byly.
+  Produkce to správně odmítla (`Edition identity already exists`).
+  Oprava: `create_editions` přeskočí existující edice (`7fdacbc`). Ostatní
+  kroky týdne jsou odvozené ze stavu. Obnovený běh proto může rozdělit
+  hráče do zbývajících edic jinak než běh bez přerušení. Kořen B4 se tedy
+  nesrovnává s žádnou referencí.
+
 
 
 
@@ -954,7 +1000,7 @@ ekvivalence (§5.2).
    v našich plánech vzniká 4–5 událostí za týden (B6: 121 událostí po
    34 týdnech), takže limit přijde zhruba po 17–19 sezónách. Cíl 50
    sezón ho tedy překročí. Bod 3 ho odstraní.
-8. Nezměřeno: HTTP/SQLite cesta, relační Saved, produkční testovací
+8. Nezměřeno: celá sezóna 1 040 hráčů (B4 jen 5 ze 46 týdnů kvůli opakovaným restartům kontejneru, §7.8), HTTP/SQLite cesta, relační Saved, produkční testovací
    sada (produkční kód se nemění).
 
 ### 9.4 Testy na finální hlavě

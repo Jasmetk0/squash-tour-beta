@@ -24,7 +24,7 @@ elif mode == "under":
     c = collections.Counter(); tot = 0
     for frames, n in rows:
         names = [name(f) for f in frames]
-        idx = next((i for i, k in enumerate(names) if re.search(pat, k)), None)
+        idx = next((i for i, k in enumerate(names) if pat in k), None)  # plain substring
         if idx is None: continue
         tot += n
         child = " > ".join(names[idx+1: idx+1+depth]) or "<self>"

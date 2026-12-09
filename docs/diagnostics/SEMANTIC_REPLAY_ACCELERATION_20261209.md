@@ -353,7 +353,7 @@ Section noise in that set was ±10 %, and the concurrent load was uneven, which 
 **Ancestors** (`instr_origin.py`): all 222 `_origin_inputs` calls of the walk
 are cache hits. Each hit re-decodes the retained JSON projection (5–11 MB,
 508 MB in total for 90 rows), ≈ 5.8 s. Retaining pickle bytes instead would
-save ≈ 30 % of that (`instr_proj.py` as of commit `6b5f813`; the kept copy measures only the JSON decode, because SonarCloud rates any binary deserializer as a security issue). It was not done: the cache's "fresh
+save ≈ 30 % of that (`instr_proj.py` as of commit `6b5f813`; the kept copy measures only the JSON decode). It was not done: the cache's "fresh
 values per caller" isolation is deliberate, and the gain is small.
 
 **Other ancestor costs:**
@@ -409,5 +409,10 @@ python docs/diagnostics/semantic_replay_acceleration_20261209/fullcmp.py <out-1>
   * the full-pass section jsonl files;
   * the instrumentation and microbenchmark scripts;
   * the gzipped py-spy stacks (analysed with `stacks.py` / `categorize.py`).
+    `instr_origin.py` / `instr_proj.py` wrap the fixed harness
+    `scripts/profile_cold_lineage_phases.py` and pass their arguments to it
+    (run from the repository root, e.g.
+    `python docs/diagnostics/semantic_replay_acceleration_20261209/instr_origin.py <w16-dir> <out-dir> --label instr`);
+    `stacks.py … under <text>` matches a plain substring of the frame name.
 * The four unpinned runs were the same `run` function as `batch7.sh` without
   `taskset`, with labels `NB-4cpu` / `H-4cpu`.

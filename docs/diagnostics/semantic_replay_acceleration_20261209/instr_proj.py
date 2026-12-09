@@ -20,5 +20,7 @@ def bench():
     for _ in range(3):
         out = [json.loads(d) for d in data]
     print('PROJ json', round((time.perf_counter() - t) / 3, 3), 's per pass', 'MB', round(sum(len(d) for d in data) / 1e6, 1), 'decoded', len(out), flush=True)
-sys.argv = [sys.argv[1]] + sys.argv[2:]
-runpy.run_path(sys.argv[0], run_name='__main__')
+# The wrapped harness is fixed; the remaining arguments are passed to it.
+HARNESS = 'scripts/profile_cold_lineage_phases.py'
+sys.argv = [HARNESS] + sys.argv[1:]
+runpy.run_path(HARNESS, run_name='__main__')

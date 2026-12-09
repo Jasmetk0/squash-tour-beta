@@ -19,5 +19,7 @@ import atexit
 def report():
     for k, v in sorted(stats.items(), key=lambda x: -times[x[0]]):
         print(f"ORIGIN {k} n={v} t={times[k]:.2f}", flush=True)
-sys.argv = [sys.argv[1]] + sys.argv[2:]
-runpy.run_path(sys.argv[0], run_name='__main__')
+# The wrapped harness is fixed; the remaining arguments are passed to it.
+HARNESS = 'scripts/profile_cold_lineage_phases.py'
+sys.argv = [HARNESS] + sys.argv[1:]
+runpy.run_path(HARNESS, run_name='__main__')

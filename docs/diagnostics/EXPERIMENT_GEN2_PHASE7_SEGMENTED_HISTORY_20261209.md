@@ -965,6 +965,7 @@ Všechny běhy jsou in-process nad dočasnými kopiemi úložišť.
 | kontrola | výsledek | výstup |
 |---|---|---|
 | pyflakes `experiment_gen2` + skripty `experiment_gen2_*` | čisté | — |
+| `pytest tests/experiment_gen2` (ledger, l2z, pravidla Restore; jednotkové testy z fází 4–6) | 19 passed | — |
 | matice integrity (`experiment_gen2_l4_check.py`, `try.l2`, 6 případů × 5 úrovní) | **30/30** | `l4check-try-tourmemo.json` |
 | replay referenční produkční historie, sekvence 61–125, `G2_CHECK=1`, `stream` fold | **65/65** (receipt, souhrn, content hash) | `eq-l4-tourmemo-check.jsonl` |
 | 2 týdny `l2-drive` s reopen každý týden | kořen `b031ad88…` | — |

@@ -178,7 +178,21 @@ memem podle přesného textu:
 - po otevření se memo vyprázdní a původní funkce vrátí; ve vnořeném
   otevření (sonda Restore) se nevnořuje.
 
-⟨TOURMEMO⟩
+Měření (p256-w24, `none`, `mem-p256w24-none-tm.json` proti `-none-ss`):
+
+| | jen průběžné sdílení | + jedno parsování Tour |
+|---|---:|---:|
+| špička otevření (VmHWM) | 2 696 MB | **2 245 MB** |
+| RSS po otevření | 2 150 MB | **1 912 MB** |
+| dekódování Tour, lifecycle a health po streamu | 42,6 s | 21,7 s |
+| čas otevření | 390 s | 355 s |
+| parsování Tour (volání / zásahy memo, try.l2 se `stream`) | 7 / 0 | 7 / 5 |
+
+Na referenčním replayi (`eq-l4-tourmemo-check.jsonl`, `stream` fold,
+`G2_CHECK=1`, 65/65) klesla špička otevření z 857 na 554 MB.
+Zbývající skok po streamu (5,0 → 10,0 M bloků) je dekódování jediné
+autority Tour s 1 278 receipty a lifecycle/health se 35 týdenními stavy.
+To je O(H) v aktuálním stavu, které odstraní jen segmentace Tour (§9.3).
 
 ## 3. Nové kontrakty (všechny neschválené)
 
@@ -488,7 +502,26 @@ Vliv allocatoru (B1m, týž kód, `PYTHONMALLOC=malloc`):
 | p2000 | 135,2 | **2 354** (2 737) | 1 879 | 271,1 | **2 356** (2 824) | 1 955 |
 
 V závorce první L4 (`98ee322`). Špička klesla o dalších 8–22 %, proti L3
-celkem 3,3–7,7×. Časy otevření jsou o 0–25 % delší. Část rozdílu je šum
+celkem 3,3–7,7×.
+
+**Finální hlava (`27e5090`, + jedno parsování Tour §2.5)**
+(`b1-cold-open-final.jsonl`, kořeny opět shodné):
+
+| úložiště | L4n open (s) | L4n VmHWM | L4s open (s) | L4s VmHWM | L4s RSS po | L3 VmHWM | L3 / L4s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| w19 | 19,2 | 306 | 60,7 | **397** | 375 | 2 606 | 6,6× |
+| l3b-s60 | 42,5 | 604 | 170,0 | **845** | 739 | 5 536 | 6,6× |
+| p256 | 36,3 | 653 | 77,9 | **685** | 647 | 3 336 | 4,9× |
+| p1040 | 116,7 | 1 423 | 243,4 | **1 549** | 1 329 | 7 645 | 4,9× |
+| p2000 | 115,5 | 2 354 | 266,0 | **2 352** | 1 889 | 8 178 | 3,5× |
+
+(MB.) Proti první L4 klesla špička L4s o 17–26 % na úložištích s delší
+historií (w19, l3b-s60, p1040) a o 16 % u p256. U p2000 (17 událostí)
+se nezměnila: tam dominuje aktuální populace, ne historie. Časy L4s jsou
+o 1–11 % kratší než na `3c2ae07`, ale o 3–23 % delší než u první L4
+(cena průběžného sdílení, část je šum). Proti L3 zůstává L4s 1,0–1,5×
+rychlejší a pořád 2,0–4,0× nad L4n kvůli O(H) sémantickému foldu. Historický detail zápasu stojí 0,1–2,1 s
+(velikost slotu), u všech variant stejně. Časy otevření jsou o 0–25 % delší. Část rozdílu je šum
 prostředí: `stream` fold, který se mezi verzemi nezměnil, se na w19
 změřil jednou 39,0 s a podruhé 47,1 s. Dvě opakovaná otevření p256-w24
 (`mem-p256w24-stream-ss*.json`) se naopak lišila jen o 1,7 % v čase
@@ -714,8 +747,113 @@ jako u koster událostí a vyžaduje změnu produkčního tvaru autority Tour.
 7. **„Reference v kontrole detailu může být libovolný runtime“.** Pod L4
    musí být reference úplné L2, jinak se porovnává L4 samo se sebou (nebo,
    jako napoprvé, otevření selže).
-⟨HYP⟩
+8. **„Sdílení hodnot na konci otevření (L3 `share_values`) stačí“.** Sníží
+   živé objekty z 22,7 na 6,3 milionu, ale až po špičce. Pymalloc
+   uvolněné arény po fragmentaci nevrátí, takže RSS zůstane na úrovni
+   špičky. Sdílet se musí průběžně (§2.4).
+9. **„malloc pod L4 sníží RSS jako ve fázi 6“.** Nesníží a otevření
+   zpomalí o 21–73 % (§7.1). Fáze 6 ho potřebovala kvůli obří špičce, kterou
+   L4 odstranila.
+10. **„Paralelní zápasy brzdí JSON přenos detailu“.** Pickle přenese o třetinu
+    méně bajtů bez validace v rodiči a čas poolu je stejný (§7.3, B3b).
+    Režie je na straně workeru (validace JSON celého slotu v každé dávce
+    a serializace detailu).
+11. **„Špičku `stream` foldu tvoří snímky hráčů“.** Sdílení `players`
+    uzavřených přehraných událostí s HEAD špičku nezměnilo (4,58 proti
+    4,63 GB). Převzetí objektů HEAD do přehrávání skončilo uzavřeně
+    (`G2EvictedDetail`) (§2.4).
+12. **„Teplý krok L3/L4 je nezávislý na historii“.** Fáze 6 to ukázala pro
+    Preview na 32 hráčích. Při 256 hráčích a 44 receiptech týdně roste
+    týden ze 14,6 s na 45 s za 24 týdnů (§7.5). Validace a kódování
+    autority Tour jsou O(receiptů).
+13. **„Zbývající špičku bez auditu tvoří jen kostry událostí“.** Velkou část
+    tvořilo trojí parsování téže autority Tour (§2.5, §7.6).
+
 
 ## 9. Handoff pro Work
 
-⟨HANDOFF⟩
+### 9.1 Výsledek
+
+- **Gen II-L4** (`G2_L4=1`) odděluje tři úrovně otevření: fyzické
+  ověření bajtů (historie se zahashuje a zahodí), streamované produkční
+  dekódování s týdenním vyřazením detailu a sémantickou úroveň
+  `none | stream | defer | full`.
+- **Strukturální příčina paměťové špičky cold open je odstraněna.**
+  Detail zápasů historie se při otevření nikdy nedrží celý. Špička je
+  3,5–6,6× nižší než u L3 na stejných úložištích (L4 se `stream` auditem; bez auditu až 8,5×; §7.1).
+  Na 60 týdnech 32 hráčů klesla špička běhu ze 4,9 GB (L3b) na 1,1 GB,
+  při bajtově shodném ledgeru (§7.2).
+- Profil a B6 odhalily dvě další příčiny paměti a času a obě jsou
+  opravené: duplicitní kostry událostí (průběžné sdílení, §2.4) a trojí
+  parsování autority Tour (§2.5).
+- Varianty detailu zápasu A/B/C jsou změřené. C je ověřené bajt po bajtu
+  i po simulované změně enginu (s archivem zdrojů) (§4).
+- Paralelní zápasy slotu jsou korektní (deterministické, retry, pád
+  workeru), ale bez užitečného zrychlení (§6, §7.3).
+- L2 a L3 zůstávají reprodukovatelné: stejný formát úložiště, stejné
+  kořeny.
+
+### 9.2 Nové kontrakty (všechny neschválené, rozhoduje vlastník)
+
+| | co mění | stav |
+|---|---|---|
+| K-18 | sémantický fold po týdnech; porovnání kanonickým kódováním a digestem ledgeru místo `!=` modelů | implementováno, 65/65 s `G2_CHECK=1` |
+| K-19 | detail jako deterministická rekonstrukce + manifest/archiv enginu; nový kontrakt fingerprintu | jen návrh a měření |
+| K-20 | odložený audit v podřízeném procesu; zápisy čekají a selžou uzavřeně | implementováno |
+| K-17 v2 | atestace vázaná na manifest validátoru | implementováno, **neschváleno**, mimo benchmarky |
+| L4 sdílení | průběžné sdílení `frozen` hodnot; memo parsování Tour na jedno otevření | experimentální optimalizace, stejná pravidla jako L3 |
+
+Bez změny: K-13 (fork nevydává novou sportovní identitu), K-16 (bez
+invocation lease, zúžená closure fakta), 7 nepodporovaných hranic
+Restore (checkpoint v3). Shoda ledger rootu **není** důkaz produkční
+ekvivalence (§5.2).
+
+### 9.3 Omezení a doporučení pro další fázi
+
+1. **Segmentovat autoritu Tour a kostry uzavřených událostí.** Zbývající
+   O(H) v RAM i čas teplého kroku pochází z produkčních modelů, které
+   nesou celou historii: Tour (receipty, rankingy, publikované výsledky),
+   kostry událostí slotů a týdenní stavy lifecycle a health (§7.4–7.6).
+   Návrh: aktuální snapshot (otevřené edice, poslední ranking, aktuální
+   hráči) a uzavřené segmenty po týdnech. Každý segment má digest
+   a výsledky, které z něj potřebují pozdější kroky (dokončené turnaje,
+   body, ranking k datu). Vyžaduje to změnu produkčního tvaru Tour
+   a pravidel validace receiptů. **Rozhodnutí vlastníka.**
+2. **Segmentový fingerprint (Merkle) místo plochého SHA-256 checkpointu.**
+   Bez něj musí cold open přečíst a zahashovat každý bajt historie (čas
+   O(H)). Spolu s bodem 1 je to jediná cesta k otevření nezávislému na
+   délce historie. Je to zároveň předpoklad varianty C.
+3. **Sémantický audit**: `stream` zůstává O(H) v čase, protože znovu
+   simuluje všechny zápasy. Doporučuji K-20 (čtení hned, zápisy po auditu)
+   jako výchozí místo K-17. S body 1–2 lze ukládat výsledek auditu
+   po segmentech, takže nový audit projde jen nové segmenty.
+4. **Detail zápasu**: hned B (lzma nebo zlib se slovníkem, bezeztrátové,
+   10–15× méně místa, bez změny kontraktu). C (86×) až po K-19
+   a rozhodnutí o archivaci enginu a vazbě na verzi Pythonu a pydantic.
+5. **Paralelismus**: ne po zápasech. Kandidáti jsou celé turnaje nebo
+   týdny nezávislých edicí, nebo sdílený slot ve workeru (poslat slot
+   jednou, ne v každé dávce). Amdahl: simulace zápasů tvoří jen ≈ 55 %
+   kroků.
+6. **Limit 4 096 událostí** v prefixovém řetězu produkčního checkpointu
+   (`_incremental_checkpoint_fingerprint`): nad ním L3 i L4 vrací
+   `G2Unsupported`. Událost je slot nebo sportovní týden, ne turnaj:
+   v našich plánech vzniká 4–5 událostí za týden (B6: 121 událostí po
+   34 týdnech), takže limit přijde zhruba po 17–19 sezónách. Cíl 50
+   sezón ho tedy překročí. Bod 2 ho odstraní.
+7. Nezměřeno: HTTP/SQLite cesta, relační Saved, produkční testovací
+   sada (produkční kód se nemění).
+
+### 9.4 Testy na finální hlavě
+
+⟨TESTS⟩
+
+### 9.5 Soubory
+
+- Kód: `src/beta_engine/experiment_gen2/runtime_l4.py`, `audit_l4.py`,
+  `intern.py` (`StreamShare`), `parallel_slots.py`, `l2.py`
+  (`walk_links`, `walk_headers`), `runtime_l2.py` (refaktor vyřazení).
+- Skripty: `scripts/experiment_gen2_l4_check.py`,
+  `experiment_gen2_detail_abc.py`, `experiment_gen2_l4_memphase.py`,
+  `experiment_gen2_season.py` (`l2-drive`), `experiment_gen2_open_bench.py`.
+- Měření a výstupy kontrol: `docs/diagnostics/experiment_gen2_p7/`.
+

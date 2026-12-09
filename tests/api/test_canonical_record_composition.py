@@ -107,6 +107,15 @@ def _checkpoint_parts(actual):
     return values, slots, advances, rosters
 
 
+def _assert_memo_accounting(memo):
+    assert memo["values"]
+    assert memo["bytes"] == sum(len(e[0]) + len(e[1] or b"") for e in memo["values"].values())
+
+
+def _composed_types(records, values):
+    return {type(v) for v in values if records._plan(type(v)) is not None}
+
+
 def test_composed_encodings_equal_the_original_on_a_real_checkpoint(checkpoint):
     from beta_engine.domain import canonical_records as records
     from beta_engine.domain.run_packages import canonical_hash
@@ -117,8 +126,7 @@ def test_composed_encodings_equal_the_original_on_a_real_checkpoint(checkpoint):
 
     _, actual = checkpoint
     values, slots, advances, rosters = _checkpoint_parts(actual)
-    assert GlobalSlot in {type(v) for v in values if records._plan(type(v)) is not None}, (
-        "the fixture must exercise roster composition")
+    assert GlobalSlot in _composed_types(records, values), "the fixture must exercise roster composition"
     expected = [(_original(v), _original_core(v)) for v in values]
     original = ([_original_snapshot(s) for s in slots],
                 [canonical_hash([p.model_dump(mode="json") for p in r]) for r in rosters],
@@ -128,9 +136,7 @@ def test_composed_encodings_equal_the_original_on_a_real_checkpoint(checkpoint):
         for _ in range(2):  # cold memo, then every value shared by value or identity
             _assert_composed_equal(records, values, expected)
             assert _derived_fingerprints(slots, rosters, advances) == original
-        memo = records._record_memo()
-        assert memo["values"] and memo["bytes"] == sum(
-            len(e[0]) + len(e[1] or b"") for e in memo["values"].values())
+        _assert_memo_accounting(records._record_memo())
     # Outside the scope nothing is memoized and every caller is unchanged.
     assert records._record_memo() is None
     assert records.records_array_bytes(actual.players) is None

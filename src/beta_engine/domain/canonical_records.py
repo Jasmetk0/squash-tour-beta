@@ -189,10 +189,12 @@ def _no_custom_serialization(model) -> bool:
 
 def _record_element(annotation):
     """The shared value type of a ``tuple[X, ...]`` annotation, or None."""
+    if typing.get_origin(annotation) is not tuple:
+        return None
     args = typing.get_args(annotation)
-    if typing.get_origin(annotation) is tuple and len(args) == 2 and args[1] is Ellipsis:
-        return args[0] if args[0] in _value_types() else None
-    return None
+    if args[1:] != (Ellipsis,):
+        return None
+    return args[0] if args[0] in _value_types() else None
 
 
 def _nested_model(annotation, owner):

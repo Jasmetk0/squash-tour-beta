@@ -1,0 +1,104 @@
+{
+ "reference": {
+  "attempts": [
+   0
+  ],
+  "recoveries": [
+   null
+  ],
+  "children": 6,
+  "checkpoint_fingerprint": "7e9816a56a2257914f250ea3ffa5f1b570e2dd9c97841d74e74b357f93846739",
+  "tour_fingerprint": "d7f0aa8069b5a617820f961165efeaf618d0265d48491808bcb5d3060036722e",
+  "head": "branch-fs-000038",
+  "head_root": "676beb2b29ec2847c83c580fa98da3942e6e8ff00889afd5267c6d9315dd9f00",
+  "content_hash": "f285aa3063f685e03de2cf96e05aa60f9be382c51250554f04f8984dcd19e0df"
+ },
+ "crashes": [
+  {
+   "attempts": [
+    91,
+    0
+   ],
+   "recoveries": [
+    null,
+    null
+   ],
+   "children": 6,
+   "checkpoint_fingerprint": "7e9816a56a2257914f250ea3ffa5f1b570e2dd9c97841d74e74b357f93846739",
+   "tour_fingerprint": "d7f0aa8069b5a617820f961165efeaf618d0265d48491808bcb5d3060036722e",
+   "head": "branch-fs-000038",
+   "head_root": "676beb2b29ec2847c83c580fa98da3942e6e8ff00889afd5267c6d9315dd9f00",
+   "content_hash": "f285aa3063f685e03de2cf96e05aa60f9be382c51250554f04f8984dcd19e0df",
+   "crash": "fullsim_after_pending:3",
+   "crashed": true,
+   "equal": true
+  },
+  {
+   "attempts": [
+    91,
+    0
+   ],
+   "recoveries": [
+    null,
+    {
+     "status": "recovered",
+     "entries": 1
+    }
+   ],
+   "children": 6,
+   "checkpoint_fingerprint": "7e9816a56a2257914f250ea3ffa5f1b570e2dd9c97841d74e74b357f93846739",
+   "tour_fingerprint": "d7f0aa8069b5a617820f961165efeaf618d0265d48491808bcb5d3060036722e",
+   "head": "branch-fs-000038",
+   "head_root": "676beb2b29ec2847c83c580fa98da3942e6e8ff00889afd5267c6d9315dd9f00",
+   "content_hash": "f285aa3063f685e03de2cf96e05aa60f9be382c51250554f04f8984dcd19e0df",
+   "crash": "fullsim_after_child_execute:1",
+   "crashed": true,
+   "equal": true
+  },
+  {
+   "attempts": [
+    91,
+    0
+   ],
+   "recoveries": [
+    null,
+    {
+     "status": "recovered",
+     "entries": 1
+    }
+   ],
+   "children": 6,
+   "checkpoint_fingerprint": "7e9816a56a2257914f250ea3ffa5f1b570e2dd9c97841d74e74b357f93846739",
+   "tour_fingerprint": "d7f0aa8069b5a617820f961165efeaf618d0265d48491808bcb5d3060036722e",
+   "head": "branch-fs-000038",
+   "head_root": "676beb2b29ec2847c83c580fa98da3942e6e8ff00889afd5267c6d9315dd9f00",
+   "content_hash": "f285aa3063f685e03de2cf96e05aa60f9be382c51250554f04f8984dcd19e0df",
+   "crash": "save_after_entries:4",
+   "crashed": true,
+   "equal": true
+  },
+  {
+   "attempts": [
+    91,
+    0
+   ],
+   "recoveries": [
+    null,
+    {
+     "status": "recovered",
+     "entries": 1
+    }
+   ],
+   "children": 6,
+   "checkpoint_fingerprint": "7e9816a56a2257914f250ea3ffa5f1b570e2dd9c97841d74e74b357f93846739",
+   "tour_fingerprint": "d7f0aa8069b5a617820f961165efeaf618d0265d48491808bcb5d3060036722e",
+   "head": "branch-fs-000038",
+   "head_root": "676beb2b29ec2847c83c580fa98da3942e6e8ff00889afd5267c6d9315dd9f00",
+   "content_hash": "f285aa3063f685e03de2cf96e05aa60f9be382c51250554f04f8984dcd19e0df",
+   "crash": "fullsim_after_child_execute:4",
+   "crashed": true,
+   "equal": true
+  }
+ ],
+ "ok": true
+}

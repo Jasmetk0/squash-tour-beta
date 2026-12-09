@@ -197,7 +197,7 @@ podporovaná (týden 2). Na každé:
   Restore odstranil receipt některého jejího dítěte (0 ztracených → přijata;
   6 → odmítnuta).
 
-Výsledek: 10/10 OK.
+Výsledek: 10/10 OK (`final-restore-continue.json`, báze s úlohou `fs-a`).
 
 ### 3.3 Fork a izolace větví (ledger fork, K-13)
 
@@ -212,7 +212,7 @@ nepřepodepisuje. Izolační jednotkou je ukazatel:
 
 Sportovní identita (Run/Branch id v obsahu) zůstává zdrojová.
 
-Kontroly (`scripts/experiment_gen2_fork_check.py`), 10/10 OK:
+Kontroly (`scripts/experiment_gen2_fork_check.py`), na finální hlavě 13/13 OK (`final-fork.json`):
 
 - fork-1 v úložišti A, kde se mezitím hrálo na zdroji i na fork-2, je
   bajtově shodný s fork-1 v úložišti B bez další aktivity;
@@ -323,7 +323,7 @@ jsou produkční mezera, ne mezera L3. Výsledky jsou v §5.2.
   rozhodnout vlastník. Bez klíče se nic nemění.
 
   Kontrola `scripts/experiment_gen2_attest_check.py`, 9/9 OK
-  (`experiment_gen2_p6/attest-check.json`): bez klíče fold; první otevření
+  (`experiment_gen2_p6/final-attest.json`): bez klíče fold; první otevření
   s klíčem fold + atestace; druhé bez foldu a se shodným stavem; jiný klíč,
   pozměněný MAC, atestace cizího kořene a HEAD zapsaná bez klíče → fold;
   změna bajtu atestované HEAD → odmítnuto (`does not authenticate`); HEAD
@@ -538,7 +538,7 @@ Hotovo a ověřeno skripty (výstupy v `experiment_gen2_p6/`):
 | detail zápasu | re-hydratace z ověřeného ledgeru, tamper odmítnut | §3.4 |
 | Full Simulation | produkční plánovač, pause/resume/stop, 4 body pádu → shodné pokračování | §3.1 |
 | Restore | libovolná podporovaná hranice, sonda před zápisem, pokračování deterministické | §3.2 |
-| fork | izolace ukazatelů 10/10 | §3.3 |
+| fork | izolace ukazatelů 13/13 | §3.3 |
 | cold open bez sportovního foldu | K-17 opt-in, 9/9 kontrol, reopeny −56 % | §4.2, §5.1 |
 
 ### 7.2 Omezení (nepředstírat víc)
@@ -594,3 +594,26 @@ Hotovo a ověřeno skripty (výstupy v `experiment_gen2_p6/`):
 Bod 3 (doménové rozdělení aktuálního stavu a historie) je předpokladem
 dalšího řádového zlepšení cold open a paměti. Body 4 a 5 jsou nezávislé
 a lze je prototypovat v tomto experimentu bez změny sportovních pravidel.
+
+### 7.5 Testy skutečně spuštěné na finálním kódu
+
+Kód (`src/`, `scripts/`) je mezi `b25587d` a hlavou PR beze změny; běhy
+s `G2_EVICT=1 G2_SHARE=1 G2_INCR=1 G2_EVICT_TEXT=1`:
+
+| test | výsledek | výstup |
+|---|---|---|
+| `pytest -q tests/experiment_gen2` | 19 passed | — |
+| replay referenční historie s `G2_CHECK=1` | 116/116 shodných kroků | `eq-replay-l3-check.jsonl.gz` |
+| Full Simulation pády (4 body) | 4/4 shodné s nepřerušeným během | `final-crash.json` |
+| fork | 13/13 | `final-fork.json` |
+| Restore + pokračování | 10/10 | `final-restore-continue.json` |
+| detail + tamper | 7/7 | `final-detail.json` |
+| K-17 atestace | 9/9 | `final-attest.json` |
+
+Poznámka k harnessu: první běh Restore kontroly na finální hlavě dostal
+omylem bázi bez úlohy Full Simulation a hlásil 3 kontroly jako
+„skipped“ (vyhodnoceno jako neúspěch, ne jako úspěch). Se správnou bází
+(`fs/a.l2`, úloha `fs-a`) 10/10.
+
+Nespuštěno: celá produkční testovací sada (produkční kód se nemění), HTTP/
+SQLite end-to-end cesta, prohlížeč.

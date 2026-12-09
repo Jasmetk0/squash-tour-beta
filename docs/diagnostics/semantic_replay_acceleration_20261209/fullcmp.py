@@ -1,5 +1,7 @@
-import json, sys, pathlib, hashlib
-dirs = sys.argv[1:]
+import argparse, hashlib, json, pathlib
+_ap = argparse.ArgumentParser(description='Per-section table of whole-pass arms.')
+_ap.add_argument('dirs', nargs='+', help='per-arm output directories')
+dirs = _ap.parse_args().dirs
 sec = {}; hist = {}; whole = {}; order = []
 for d in dirs:
     p = pathlib.Path(d); arm = p.name
@@ -7,7 +9,7 @@ for d in dirs:
     for f in ('before-restart.jsonl', 'after-restart.jsonl', 'all.jsonl'):
         fp = p / f
         if fp.exists():
-            rows += [json.loads(l) for l in open(fp)]
+            rows += [json.loads(l) for l in fp.read_text().splitlines()]
     for r in rows:
         if r['label'] == 'whole':
             whole[arm] = r

@@ -1,9 +1,12 @@
 """Micro: original vs composed canonical encoding of the real W16 checkpoint (cold and warm)."""
-import gc, json, sqlite3, sys, time, hashlib, resource
+import argparse, gc, json, pathlib, sqlite3, sys, time, resource
+_ap = argparse.ArgumentParser(description=__doc__)
+_ap.add_argument('sqlite', type=pathlib.Path, help='W16 fixture SQLite file (opened read-only)')
+_db = _ap.parse_args().sqlite.resolve(strict=True)
 sys.path[:0] = ['src', '.']
 from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
 from beta_engine.domain.tournaments import calendar_global_slots as slots
-c = sqlite3.connect(f'file:{sys.argv[1]}?mode=ro', uri=True)
+c = sqlite3.connect(_db.as_uri() + '?mode=ro', uri=True)
 raw = c.execute('select payload_json from calendar_player_sporting_checkpoints').fetchone()[0]
 t = time.perf_counter(); cp = parse_checkpoint_json(raw); print('parse', round(time.perf_counter() - t, 2), flush=True)
 del raw

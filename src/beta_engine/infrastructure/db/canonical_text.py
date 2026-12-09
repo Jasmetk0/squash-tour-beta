@@ -589,7 +589,12 @@ def _span_digest_at(proof, node, path):
     if data is None:
         return _span_digest(proof, node)
     records = operation.setdefault(canonical_span_resume.SPAN_STATES, {})
-    return canonical_span_resume.resumed_span_digest(records, proof.text, data, node.start, node.end, path)
+    digest, record = canonical_span_resume.resumed_span_digest(records.get(path), proof.text, data, node)
+    if record is None:
+        records.pop(path, None)
+    else:
+        records[path] = record
+    return digest
 
 
 def _span_digest(proof, node):

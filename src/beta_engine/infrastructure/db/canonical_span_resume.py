@@ -20,20 +20,22 @@ SPAN_STATES = "span_hash_states"
 _SPAN_STATE_STEP = 8 * 1024 * 1024
 
 
-def resumed_span_digest(records, text, data, start, end, path):
-    """Hex SHA-256 of ``data[start:end]``, or None when the span has a \\u escape.
+def resumed_span_digest(record, text, data, node):
+    """``(hex SHA-256 of data[node.start:node.end], record)`` for one span.
 
     ``data`` is the ASCII encoding of ``text`` (so character offsets are byte
-    offsets); ``records`` maps a path to the most recent record for that path.
+    offsets); ``record`` is this operation's most recent record for the same
+    path, or None. The returned record replaces it; it is None (and the digest
+    is None) when the span has a \\u escape, so the caller drops its record.
     """
+    start, end = node.start, node.end
     length = end - start
-    states, shared = _shared_span_states(records.get(path), data, start, length)
+    states, shared = _shared_span_states(record, data, start, length)
     # A record exists only for a span without any \\u escape (see below), and
     # the first ``shared`` bytes here equal its first ``shared`` bytes, so an
     # escape can start only at the last shared byte or later.
     if text.find("\\u", start + max(shared - 1, 0), end) != -1:
-        records.pop(path, None)
-        return None
+        return None, None
     view = memoryview(data)
     state = states[-1][1].copy()  # saved states are never updated in place
     position = shared
@@ -43,8 +45,7 @@ def resumed_span_digest(records, text, data, start, end, path):
         position = step_end
         if position < length:
             states.append((position, state.copy()))
-    records[path] = (data, start, length, states)
-    return state.hexdigest()
+    return state.hexdigest(), (data, start, length, states)
 
 
 def _shared_span_states(record, data, start, length):

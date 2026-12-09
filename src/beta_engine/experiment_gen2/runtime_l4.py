@@ -472,9 +472,11 @@ class L4Runtime(L2Runtime):
         """A fresh decode of a complete historical event; its AUTHENTICATED text is LRU-cached.
 
         The cache holds immutable ``str`` (keyed by position and ledger link),
-        never a decoded model: production models are mutable, and a caller that
-        changed a shared cached model would change every later answer (K-14).
-        A hit saves the ledger read and its re-authentication, not the decode.
+        never a decoded model. The production event models are ``frozen``, but
+        a shared cached model would still rely on nothing bypassing that
+        (``object.__setattr__``, a nested mutable container; K-14); a fresh
+        decode does not. A hit saves the ledger read and its re-authentication,
+        not the decode.
         """
         key = (index, self.comp[CP_KEY]["seqs"][0].links[index])
         text = self._history_lru.get(key)

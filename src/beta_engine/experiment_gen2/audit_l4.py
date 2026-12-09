@@ -62,21 +62,67 @@ def _event_digest(event):
     return sha(u_text(event.model_dump(mode="json")).encode())
 
 
-def stream_fold(runtime, payload, evidence):
-    """Bounded-memory sporting fold of ``runtime``'s HEAD (raises on any difference)."""
-    from beta_engine.application.calendar_tour_service import CalendarTourCommit, CalendarTourService
-    from beta_engine.domain.calendar.run_calendar import RunCalendar
-    from beta_engine.domain.players.calendar_native_competition import competition_checkpoint
-    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+class _ClosedWeeks:
+    """K-18 (1)/(2): replayed events of closed weeks, compared with the ledger, then evicted."""
+
+    def __init__(self, replayer, digests):
+        self.replayer, self.digests = replayer, digests
+        self.compared = {}  # position -> replayed event object compared with the ledger
+        self.stats = {"settles": 0, "compared": 0, "evicted_matches": 0}
+
+    def expect(self, index, event):
+        if _event_digest(event) != self.digests[index]:
+            raise ValueError("Native sporting history differs from its authenticated ledger entry")
+
+    def unchanged(self, cp):
+        if any(index >= len(cp.events) or cp.events[index] is not event for index, event in self.compared.items()):
+            raise ValueError("A closed replayed week was rewritten after its comparison")
+
+    def settle(self, cp, previous):
+        """Compare the replayed events of closed weeks, then evict their detail."""
+        from beta_engine.domain.tournaments.calendar_global_slots import (
+            GlobalCompetitionCheckpoint,
+            completed_tournaments,
+        )
+
+        replayer = self.replayer
+        replayer.advance(cp, previous)
+        if not isinstance(cp, GlobalCompetitionCheckpoint):
+            return cp
+        self.unchanged(cp)
+        for index, event in enumerate(cp.events):
+            if index in self.compared or index >= len(cp.events) - 1:
+                continue
+            if index >= len(self.digests):
+                raise ValueError("Native competition has more events than its history")
+            self.expect(index, event)
+            self.compared[index] = event
+            self.stats["compared"] += 1
+        with replayer._step_scope():
+            completed_tournaments(cp.events)
+        before = replayer.evicted_matches
+        replayer.evict_detail(partial=True)
+        self.stats["evicted_matches"] += replayer.evicted_matches - before
+        self.stats["settles"] += 1
+        new = replayer.cp
+        for index in self.compared:  # only this eviction may replace a compared event
+            self.compared[index] = new.events[index]
+        return new
+
+    def finish(self, cp):
+        """Every position not compared at a settle is compared now (the open week)."""
+        self.unchanged(cp)
+        for index, event in enumerate(cp.events):
+            if index not in self.compared:
+                self.expect(index, event)
+                self.stats["compared"] += 1
+
+
+def _fold_root(runtime, payload, evidence):
+    """HEAD's authenticated Tour owner and the production historical root inputs of the fold."""
     from beta_engine.domain.run_packages import canonical_hash
-    from beta_engine.domain.tournaments.calendar_global_slots import (
-        GlobalCompetitionCheckpoint,
-        GlobalTourState,
-        completed_tournaments,
-        upgrade,
-    )
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalCompetitionCheckpoint, GlobalTourState
     from beta_engine.domain.tournaments.calendar_native_tour import CalendarNativeCompetitionTourState
-    from beta_engine.domain.tournaments.calendar_native_tour_week import prepare_native_tour_week
     from beta_engine.domain.tournaments.calendar_tour import parse_tour_json
     from beta_engine.infrastructure.db.calendar_native_competition import root_payload
     from beta_engine.infrastructure.db.calendar_sporting_checkpoint import saved_checkpoint
@@ -86,10 +132,8 @@ def stream_fold(runtime, payload, evidence):
     from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
     from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
 
-    started = time.perf_counter()
     checkpoint = runtime.cp  # HEAD, streamed: closed weeks hold no match detail
-    digests = runtime.lineage.cp_digests  # ledger-bound entry digest per position
-    if len(digests) != len(checkpoint.events):
+    if len(runtime.lineage.cp_digests) != len(checkpoint.events):
         raise G2IntegrityError("Checkpoint events and their ledger positions differ")
     run_id, branch_id = checkpoint.run_id, checkpoint.branch_id
     component = payload["content"].get("calendar_tour_authority", {})
@@ -112,7 +156,30 @@ def stream_fold(runtime, payload, evidence):
         or saved_tour(old, run_id=run_id, branch_id=branch_id, checkpoint=root_cp) != root_tour
     ):
         raise ValueError("Native competition historical root differs")
-    del old
+    return SimpleNamespace(checkpoint=checkpoint, state=state, root_cp=root_cp, root_tour=root_tour,
+                           world=world, life=life, health=health, source=source)
+
+
+def stream_fold(runtime, payload, evidence):
+    """Bounded-memory sporting fold of ``runtime``'s HEAD (raises on any difference).
+
+    The receipt loop is a line-by-line copy of production
+    ``_verify_competition_payload`` (kept that way so it can be diffed against
+    it); setup and the closed-week ledger live in ``_fold_root``/``_ClosedWeeks``.
+    """
+    from beta_engine.application.calendar_tour_service import CalendarTourCommit, CalendarTourService
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.domain.players.calendar_native_competition import competition_checkpoint
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalCompetitionCheckpoint, upgrade
+    from beta_engine.domain.tournaments.calendar_native_tour_week import prepare_native_tour_week
+
+    started = time.perf_counter()
+    root = _fold_root(runtime, payload, evidence)
+    checkpoint, state, root_cp, root_tour = root.checkpoint, root.state, root.root_cp, root.root_tour
+    world, life, health, source = root.world, root.life, root.health, root.source
+    run_id, branch_id = checkpoint.run_id, checkpoint.branch_id
     previous, cp = root_tour, root_cp
     event_index = 0
     receipts = state.receipts[len(previous.receipts):]
@@ -120,41 +187,8 @@ def stream_fold(runtime, payload, evidence):
         raise ValueError("Native competition lacks confirmed commands")
     service = CalendarTourService(None)
     replayer = _Replayer(cp, previous)
-    compared = {}  # position -> replayed event object compared with the ledger
-    stats = {"receipts": len(receipts), "settles": 0, "compared": 0, "evicted_matches": 0}
-
-    def expect_event(index, event):
-        if _event_digest(event) != digests[index]:
-            raise ValueError("Native sporting history differs from its authenticated ledger entry")
-
-    def settle(cp):
-        """Compare the replayed events of closed weeks, then evict their detail."""
-        replayer.advance(cp, previous)
-        if not isinstance(cp, GlobalCompetitionCheckpoint):
-            return cp
-        unchanged(cp)
-        for index, event in enumerate(cp.events):
-            if index in compared or index >= len(cp.events) - 1:
-                continue
-            if index >= len(digests):
-                raise ValueError("Native competition has more events than its history")
-            expect_event(index, event)
-            compared[index] = event
-            stats["compared"] += 1
-        with replayer._step_scope():
-            completed_tournaments(cp.events)
-        before = replayer.evicted_matches
-        replayer.evict_detail(partial=True)
-        stats["evicted_matches"] += replayer.evicted_matches - before
-        stats["settles"] += 1
-        new = replayer.cp
-        for index in compared:  # only this eviction may replace a compared event
-            compared[index] = new.events[index]
-        return new
-
-    def unchanged(cp):
-        if any(index >= len(cp.events) or cp.events[index] is not event for index, event in compared.items()):
-            raise ValueError("A closed replayed week was rewritten after its comparison")
+    closed = _ClosedWeeks(replayer, runtime.lineage.cp_digests)
+    expect_event = closed.expect
 
     for receipt in receipts:
         week_before = cp.week.ordinal
@@ -312,17 +346,13 @@ def stream_fold(runtime, payload, evidence):
             cp = next_cp
             replayer.advance(cp, previous)
         if cp.week.ordinal != week_before:
-            cp = settle(cp)
+            cp = closed.settle(cp, previous)
     # K-18 (2): the final replayed history equals HEAD position by position.
     if event_index != len(checkpoint.events) or len(cp.events) != len(checkpoint.events):
         raise ValueError("Native competition differs from complete confirmed history")
     if cp.competition_root is not checkpoint.competition_root or previous != state:
         raise ValueError("Native competition differs from complete confirmed history")
-    unchanged(cp)
-    for index, event in enumerate(cp.events):
-        if index not in compared:
-            expect_event(index, event)
-            stats["compared"] += 1
-    stats["seconds"] = round(time.perf_counter() - started, 3)
+    closed.finish(cp)
+    stats = {"receipts": len(receipts), **closed.stats, "seconds": round(time.perf_counter() - started, 3)}
     replayer._persist = None  # never ``close()``: that would unfreeze the runtime's heap
     return stats

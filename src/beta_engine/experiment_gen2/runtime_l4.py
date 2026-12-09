@@ -90,28 +90,13 @@ def verify_lineage_bounded(store, run_id, pointer_id, *, head=None):
     are re-hashed by the forward decode).
     """
     headers = store.walk_headers(run_id, pointer_id, head=head)
-    head_header = headers[0][2]
-    head_digests = set()
-    for ref in _refs(head_header):
-        head_digests.update(ref_digests(ref))
+    head_digests = _digests(headers[:1])
     blobs = store.fetch_blobs(run_id, sorted(head_digests), {})
-    historic = set()
-    for _, _, header in headers[1:]:
-        for ref in _refs(header):
-            historic.update(ref_digests(ref))
-    historic = sorted(historic - head_digests)
+    historic = sorted(_digests(headers[1:]) - head_digests)
     for start in range(0, len(historic), HISTORIC_BLOB_BATCH):
         store.fetch_blobs(run_id, historic[start:start + HISTORIC_BLOB_BATCH], {})  # hashed, dropped
     lineage = VerifiedLineage(run_id, pointer_id, headers, blobs)
-    lineage.head_seqs, lineage.cp_links, lineage.cp_digests = {}, None, None
-    for name, ref in head_header["components"]["content"].items():
-        for index, part in ref_seqs(ref):
-            if name == CP_KEY and index == 0:
-                lineage.cp_links, lineage.cp_digests = store.walk_links(
-                    run_id, part["link"], part["length"], lineage.chain)
-            else:
-                lineage.head_seqs[(name, index)] = store.walk_chain(
-                    run_id, part["link"], part["length"], lineage.chain, collect=True)
+    _walk_head_sequences(store, lineage, headers[0][2])
     for _, _, header in headers[1:]:
         for ref in _refs(header):
             for _, part in ref_seqs(ref):
@@ -120,6 +105,27 @@ def verify_lineage_bounded(store, run_id, pointer_id, *, head=None):
                 store.walk_chain(run_id, part["link"], part["length"], lineage.chain, collect=False)
     lineage.historic_blobs = len(historic)
     return lineage
+
+
+def _digests(headers):
+    out = set()
+    for _, _, header in headers:
+        for ref in _refs(header):
+            out.update(ref_digests(ref))
+    return out
+
+
+def _walk_head_sequences(store, lineage, head_header):
+    """HEAD's small sequences are collected; its checkpoint chain is authenticated by structure only."""
+    lineage.head_seqs, lineage.cp_links, lineage.cp_digests = {}, None, None
+    for name, ref in head_header["components"]["content"].items():
+        for index, part in ref_seqs(ref):
+            if name == CP_KEY and index == 0:
+                lineage.cp_links, lineage.cp_digests = store.walk_links(
+                    lineage.run_id, part["link"], part["length"], lineage.chain)
+            else:
+                lineage.head_seqs[(name, index)] = store.walk_chain(
+                    lineage.run_id, part["link"], part["length"], lineage.chain, collect=True)
 
 
 def _refs(header):
@@ -156,7 +162,7 @@ class L4Runtime(L2Runtime):
         self.levels = {}
         self.segment_stats = {}
         self.match_index = {}  # match_id -> checkpoint position (closed-history segment index)
-        self._history_lru = collections.OrderedDict()  # (position, link) -> decoded complete event
+        self._history_lru = collections.OrderedDict()  # (position, link) -> authenticated event text
         self.history_stats = {"hits": 0, "misses": 0}
         self._audit = None  # deferred audit process
         self.mode = audit_mode()
@@ -215,15 +221,10 @@ class L4Runtime(L2Runtime):
         self._cp_component = None
         return payload
 
-    def _decode_checkpoint(self):
-        """Stream HEAD's checkpoint events: verify, decode, hash, settle closed weeks."""
-        from beta_engine.domain.tournaments.calendar_global_slots import (
-            GlobalCompetitionCheckpoint,
-            completed_tournaments,
-        )
+    def _checkpoint_frame(self):
+        """Declared fingerprint, frame state, top-level values (with the decoded root) and the root part."""
         from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
 
-        started = time.perf_counter()
         comp = self.comp[CP_KEY]
         outer = json.loads(comp["frame"])
         declared, state = outer.get("fingerprint"), outer.get("state")
@@ -237,29 +238,31 @@ class L4Runtime(L2Runtime):
             raise TypeError("Global checkpoint part must be a versioned object")
         if "schema_version" not in root_body:
             raise G2Unsupported("Checkpoint root without schema_version (legacy Union path)")
-        root = parse_checkpoint_json(json.dumps(root_body))
         values = {k: v for k, v in state.items() if k not in ("events", "competition_root")}
-        values["competition_root"] = root
-        seq = comp["seqs"][0]
-        texts, links = seq.texts, seq.links
-        parts = {0: ("seq", texts)}
-        if root_part is not None:
-            parts[1] = root_part
-        prefix, suffix = _seq_frame(u_text(state), parts, 0)
-        import hashlib
+        values["competition_root"] = parse_checkpoint_json(json.dumps(root_body))
+        return declared, state, values, root_part
 
-        states = [hashlib.sha256(prefix.encode())]
-        comp["seqhash"] = (prefix, states, None)  # completed below
-        self.cp_fp = None
+    def _read_event(self, index, links):
+        """Authenticated body of checkpoint position ``index`` and its strict production decode."""
+        _, parent, body = self.store.verify_entry(self.run_id, links[index], expected_seq=index + 1)
+        if parent != (links[index - 1] if index else GENESIS):
+            raise G2IntegrityError("Ledger entry is not at its authenticated chain position")
+        entry = json.loads(body)
+        return body, _event_model(entry).model_validate_json(json.dumps(entry))
+
+    def _stream_events(self, values, states):
+        """Forward decode of every event; each closed week is settled while its matches are complete."""
+        from beta_engine.domain.tournaments.calendar_global_slots import (
+            GlobalCompetitionCheckpoint,
+            completed_tournaments,
+        )
+
+        seq = self.comp[CP_KEY]["seqs"][0]
+        texts, links = seq.texts, seq.links
         self.cp = self.saved = GlobalCompetitionCheckpoint.model_construct(**values, events=())
         events, week, settles, peak_full = [], self.cp.week.ordinal, 0, 0
-        for index, link in enumerate(links):
-            position, parent, body = self.store.verify_entry(self.run_id, link, expected_seq=index + 1)
-            if parent != (links[index - 1] if index else GENESIS):
-                raise G2IntegrityError("Ledger entry is not at its authenticated chain position")
-            entry = json.loads(body)
-            event = _event_model(entry).model_validate_json(json.dumps(entry))
-            del entry
+        for index in range(len(links)):
+            body, event = self._read_event(index, links)
             texts.append(body)
             hasher = states[-1].copy()
             hasher.update((("," if index else "") + body).encode())
@@ -276,6 +279,26 @@ class L4Runtime(L2Runtime):
                 settles += 1
                 events = list(self.cp.events)
         self._settle(completed_tournaments)
+        return settles, peak_full
+
+    def _decode_checkpoint(self):
+        """Stream HEAD's checkpoint events: verify, decode, hash, settle closed weeks."""
+        import hashlib
+
+        from beta_engine.domain.tournaments.calendar_global_slots import GlobalCompetitionCheckpoint
+
+        started = time.perf_counter()
+        comp = self.comp[CP_KEY]
+        declared, state, values, root_part = self._checkpoint_frame()
+        root = values["competition_root"]
+        parts = {0: ("seq", comp["seqs"][0].texts)}
+        if root_part is not None:
+            parts[1] = root_part
+        prefix, suffix = _seq_frame(u_text(state), parts, 0)
+        states = [hashlib.sha256(prefix.encode())]
+        comp["seqhash"] = (prefix, states, None)  # completed below
+        self.cp_fp = None
+        settles, peak_full = self._stream_events(values, states)
         final = states[-1].copy()
         final.update(suffix.encode())
         text_fp = final.hexdigest()
@@ -446,19 +469,25 @@ class L4Runtime(L2Runtime):
         return super().match_detail(match_id)
 
     def _decoded_event(self, index, model):
-        """Bounded LRU of decoded complete historical events (keyed by their ledger link)."""
+        """A fresh decode of a complete historical event; its AUTHENTICATED text is LRU-cached.
+
+        The cache holds immutable ``str`` (keyed by position and ledger link),
+        never a decoded model: production models are mutable, and a caller that
+        changed a shared cached model would change every later answer (K-14).
+        A hit saves the ledger read and its re-authentication, not the decode.
+        """
         key = (index, self.comp[CP_KEY]["seqs"][0].links[index])
-        found = self._history_lru.get(key)
-        if found is not None:
+        text = self._history_lru.get(key)
+        if text is not None:
             self._history_lru.move_to_end(key)
             self.history_stats["hits"] += 1
-            return found
-        self.history_stats["misses"] += 1
-        found = super()._decoded_event(index, model)
-        self._history_lru[key] = found
-        while len(self._history_lru) > HISTORY_LRU:
-            self._history_lru.popitem(last=False)
-        return found
+        else:
+            self.history_stats["misses"] += 1
+            text = self._cp_text(index)
+            self._history_lru[key] = text
+            while len(self._history_lru) > HISTORY_LRU:
+                self._history_lru.popitem(last=False)
+        return model.model_validate_json(text)
 
 
 def _audit_main(argv):

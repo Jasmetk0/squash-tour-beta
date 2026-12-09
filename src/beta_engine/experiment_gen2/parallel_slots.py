@@ -69,16 +69,10 @@ class SlotPool:
             self.pool.shutdown(cancel_futures=True)
             self.pool = None
 
-    def compute(self, slot, items, sequential):
-        """{match_id: CalendarContinuationMatch} of ``items`` (parallel, deterministic)."""
-        from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
-
-        started = time.perf_counter()
-        ids = [item.match_id for item in items]
-        chunks = [ids[i::self.workers] for i in range(self.workers) if ids[i::self.workers]]
-        slot_json = slot.model_dump_json()
+    def _run_chunks(self, slot_json, chunks):
+        """Canonical match texts of ``chunks``; chunks still missing after every restart."""
         texts, missing = {}, list(chunks)
-        for attempt in range(MAX_RESTARTS + 1):
+        for _ in range(MAX_RESTARTS + 1):
             if not missing:
                 break
             pool = self._pool()
@@ -93,18 +87,30 @@ class SlotPool:
             if missing:
                 self.stats["restarts"] += 1
                 self.close()
+        return texts, missing
+
+    def _check(self, slot, items, results, sequential):
+        for item in items:
+            if sequential(slot, item).model_dump_json() != results[item.match_id].model_dump_json():
+                raise AssertionError(f"Parallel match {item.match_id} differs from the sequential one")
+            self.stats["checked"] += 1
+
+    def compute(self, slot, items, sequential):
+        """{match_id: CalendarContinuationMatch} of ``items`` (parallel, deterministic)."""
+        from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+
+        started = time.perf_counter()
+        ids = [item.match_id for item in items]
+        chunks = [ids[i::self.workers] for i in range(self.workers) if ids[i::self.workers]]
+        texts, missing = self._run_chunks(slot.model_dump_json(), chunks)
         results = {mid: CalendarContinuationMatch.model_validate_json(text) for mid, text in texts.items()}
         self.stats["transfer_bytes"] += sum(len(t) for t in texts.values())
         by_id = {item.match_id: item for item in items}
-        for chunk in missing:  # the pool kept failing: compute in the parent
-            for mid in chunk:
-                results[mid] = sequential(slot, by_id[mid])
-                self.stats["parent_fallback"] += 1
+        for mid in (mid for chunk in missing for mid in chunk):  # the pool kept failing: the parent computes
+            results[mid] = sequential(slot, by_id[mid])
+            self.stats["parent_fallback"] += 1
         if os.environ.get("G2_PARALLEL_CHECK") == "1":
-            for item in items:
-                if sequential(slot, item).model_dump_json() != results[item.match_id].model_dump_json():
-                    raise AssertionError(f"Parallel match {item.match_id} differs from the sequential one")
-                self.stats["checked"] += 1
+            self._check(slot, items, results, sequential)
         self.stats["slots"] += 1
         self.stats["matches"] += len(items)
         self.stats["seconds"] += time.perf_counter() - started

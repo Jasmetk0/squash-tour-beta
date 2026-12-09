@@ -70,18 +70,41 @@ def _fingerprint(value):
 
 
 class _CountEventEncodings:
-    """Counts the canonical (sorted-key) encodings the incremental hash performs."""
+    """Counts the canonical (sorted-key) encodings the incremental hash performs.
+
+    One composed model encoding (``canonical_records.model_bytes`` and
+    ``model_bytes_and_core``, which build the same bytes from several partial
+    ``json.dumps`` calls) counts as ONE encoding, like the single full
+    ``json.dumps`` it replaces; every other sorted-key ``json.dumps`` counts
+    as one too.
+    """
 
     def __init__(self, monkeypatch):
+        from beta_engine.domain.tournaments import calendar_global_slots as slots
+
         self.calls = 0
+        self.depth = 0
         original = json.dumps
 
         def counted(value, *args, **kwargs):
-            if kwargs.get("sort_keys"):
+            if kwargs.get("sort_keys") and not self.depth:
                 self.calls += 1
             return original(value, *args, **kwargs)
 
+        def one_encoding(function):
+            def encode(value):
+                if not self.depth:
+                    self.calls += 1
+                self.depth += 1
+                try:
+                    return function(value)
+                finally:
+                    self.depth -= 1
+            return encode
+
         monkeypatch.setattr(json, "dumps", counted)
+        for name in ("model_bytes", "model_bytes_and_core"):
+            monkeypatch.setattr(slots, name, one_encoding(getattr(slots, name)))
 
 
 def _encodings(monkeypatch, value):

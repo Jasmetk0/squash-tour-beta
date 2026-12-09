@@ -1,0 +1,276 @@
+"""Exact canonical JSON of sporting-record collections, shared by VALUE in one replay.
+
+A native sporting replay fingerprints the same 57-attribute player records
+again and again: every Global Slot freezes the whole roster (its snapshot
+fingerprint and its checkpoint event), every sporting week carries four
+rosters (completed, developed, recovered, target), and a cold read hashes both
+the decoded Saved checkpoint and the replayed one. On the W16 fixture 85,760
+records in one checkpoint hold only 16,529 distinct values, yet each was
+dumped and canonically encoded separately (about a third of the HEAD replay).
+Accepted continuation matches (``CalendarContinuationMatch``) are repeated the
+same way between slot events and later checkpoints, and are shared likewise.
+
+The canonical text is unchanged: ``json.dumps(model.model_dump(mode="json"),
+sort_keys=True, separators=(",", ":"), ensure_ascii=False)``. It is composed
+here from exactly the same pieces:
+
+* A JSON object with sorted keys is ``{`` + ``,``-joined ``key:value`` members
+  in sorted key order, each value encoded independently with the same
+  settings; an array is ``[`` + ``,``-joined element encodings + ``]``.
+* A model field holding a tuple of values of EXACTLY the declared value type
+  (no subclass) is serialized by the parent's json-mode serializer as the list
+  of each record's own ``model_dump(mode="json")``. Composition is used only
+  when the model and the composed field have no custom/computed serializer and
+  no ``exclude``/``exclude_if``; anything else takes the original full path.
+* A record's canonical bytes are memoized under the SHA-256 of the record's
+  CURRENT ``pydantic_core.to_json`` text (by_alias False, NaN/Infinity as
+  constants) plus its exact type. ``to_json`` and ``model_dump(mode="json")``
+  run the same json-mode serializer, and JSON text is injective on json-mode
+  values (``1``/``1.0``/``true`` and ``-0.0``/``0.0`` stay distinct), so equal
+  keys mean equal canonical encodings (the same argument as
+  ``checkpoint_prefix_memo``). The key is computed from the object as it is
+  now; it does not depend on where the object came from or on it never having
+  been mutated.
+
+The memo lives only inside ``replay_value_scope`` (the private memo of one
+verification replay). Outside it every caller runs its original code. It is
+never a validation proof, never decides acceptance, never crosses a replay or
+request and is never persisted; it only avoids re-encoding a value already
+encoded in this replay. It is bounded by total retained bytes.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import typing
+
+from pydantic_core import to_json
+
+from beta_engine.domain.replay_scope import active_memo
+
+MAX_RECORD_BYTES = 256 * 1024 * 1024
+MAX_RECORD_IDENTITIES = 262144
+
+_PLAN_CACHE: dict = {}
+
+
+def canonical_bytes(value) -> bytes:
+    """The project-wide canonical encoding (``canonical_hash`` input)."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+_VALUE_TYPES: tuple = ()
+
+
+def _value_types():
+    """Exact element types whose canonical encodings are shared by value."""
+    global _VALUE_TYPES
+    if not _VALUE_TYPES:
+        from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+        from beta_engine.domain.players.sporting import PlayerSportingRecord
+
+        _VALUE_TYPES = (PlayerSportingRecord, CalendarContinuationMatch)
+    return _VALUE_TYPES
+
+
+def _record_memo():
+    memo = active_memo()
+    if memo is None:
+        return None
+    records = memo.get("canonical_records")
+    if records is None:
+        records = memo["canonical_records"] = {"values": {}, "bytes": 0, "ids": {}}
+    return records
+
+
+def _plain_record_bytes(record) -> bytes:
+    return canonical_bytes(record.model_dump(mode="json"))
+
+
+def _entry(record, records):
+    """The memo entry ``[canonical bytes, core bytes or None]`` of a shared value, or None.
+
+    Identity first (the entry keeps the object alive, so its id cannot be
+    reused by another object), then the value key of its current JSON text.
+    """
+    ids = records["ids"]
+    known = ids.get(id(record))
+    if known is not None and known[0] is record:
+        return known[1]
+    try:
+        text = to_json(record, by_alias=False, inf_nan_mode="constants")
+    except ValueError:  # e.g. a lone surrogate: the original path decides
+        return None
+    digest = hashlib.sha256(type(record).__qualname__.encode() + b"\0" + text).digest()
+    values = records["values"]
+    entry = values.get(digest)
+    if entry is None:
+        entry = [_plain_record_bytes(record), None]
+        values[digest] = entry
+        records["bytes"] += len(entry[0])
+        while records["bytes"] > MAX_RECORD_BYTES and len(values) > 1:
+            oldest = values.pop(next(iter(values)))
+            records["bytes"] -= len(oldest[0]) + len(oldest[1] or b"")
+    ids[id(record)] = (record, entry)
+    while len(ids) > MAX_RECORD_IDENTITIES:
+        ids.pop(next(iter(ids)))
+    return entry
+
+
+def _core(entry, records) -> bytes:
+    if entry[1] is None:
+        entry[1] = to_json(json.loads(entry[0]), inf_nan_mode="constants")
+        records["bytes"] += len(entry[1])
+    return entry[1]
+
+
+def record_bytes(record, records=None) -> bytes:
+    """``canonical_bytes(record.model_dump(mode="json"))`` for an exact shared value type."""
+    records = records if records is not None else _record_memo()
+    entry = (_entry(record, records)
+             if records is not None and type(record) in _value_types() else None)
+    return entry[0] if entry is not None else _plain_record_bytes(record)
+
+
+def _record_pair(record, records, with_core):
+    """``(canonical bytes, core bytes or None)`` of one exact shared value."""
+    entry = _entry(record, records)
+    if entry is None:
+        canonical = _plain_record_bytes(record)
+        return canonical, (to_json(json.loads(canonical), inf_nan_mode="constants") if with_core else None)
+    return entry[0], (_core(entry, records) if with_core else None)
+
+
+def _exact_records(items, element=None) -> bool:
+    """A tuple whose items all have exactly ``element`` (default: player record) type."""
+    element = element if element is not None else _value_types()[0]
+    return type(items) is tuple and all(type(item) is element for item in items)
+
+
+def records_array_bytes(items, records=None) -> bytes | None:
+    """Canonical JSON array of exact player records, or None (caller takes its original path)."""
+    records = records if records is not None else _record_memo()
+    if records is None or not _exact_records(items):
+        return None
+    return b"[" + b",".join(record_bytes(item, records) for item in items) + b"]"
+
+
+def records_hash(items) -> str | None:
+    """``canonical_hash([r.model_dump(mode="json") for r in items])`` or None."""
+    encoded = records_array_bytes(items)
+    return None if encoded is None else hashlib.sha256(encoded).hexdigest()
+
+
+def _no_custom_serialization(model) -> bool:
+    decorators = model.__pydantic_decorators__
+    return not (model.model_computed_fields or decorators.model_serializers or decorators.field_serializers)
+
+
+def _plan(model):
+    """``(record fields, nested composable fields)`` of an exact model type, or None.
+
+    A nested field is composable when its annotation is exactly a model type
+    that itself has a plan (checked recursively; the runtime value must then
+    be of exactly that type).
+    """
+    if model in _PLAN_CACHE:
+        return _PLAN_CACHE[model]
+    from pydantic import BaseModel
+
+    _PLAN_CACHE[model] = None  # a self-referential model is never composed
+    plan = None
+    value_types = _value_types()
+    if _no_custom_serialization(model):
+        record_fields, nested = [], {}
+        for name, field in model.model_fields.items():
+            if field.exclude is not None or field.exclude_if is not None:
+                continue
+            annotation = field.annotation
+            args = typing.get_args(annotation)
+            if typing.get_origin(annotation) is tuple and len(args) == 2 and args[1] is Ellipsis and args[0] in value_types:
+                record_fields.append((name, args[0]))
+            elif (isinstance(annotation, type) and issubclass(annotation, BaseModel)
+                  and annotation is not model and _plan(annotation) is not None):
+                nested[name] = annotation
+        if record_fields or nested:
+            plan = (tuple(record_fields), nested)
+    _PLAN_CACHE[model] = plan
+    return plan
+
+
+def _compose(value, records, with_core):
+    """``(canonical bytes, core bytes or None)`` of ``value``'s json-mode dump, or None.
+
+    ``core`` is ``to_json(json.loads(canonical), inf_nan_mode="constants")``,
+    composed from the same members (sorted keys, compact separators).
+    """
+    model = type(value)
+    plan = _plan(model)
+    if plan is None:
+        return None
+    record_fields, nested = plan
+    composed = {name for name, _ in record_fields} | set(nested)
+    body = value.model_dump(mode="json", exclude=composed)
+    if composed & set(body) or not set(body) <= set(model.model_fields):
+        return None
+    members = {key: canonical_bytes(item) for key, item in body.items()}
+    cores = ({key: to_json(json.loads(encoded), inf_nan_mode="constants") for key, encoded in members.items()}
+             if with_core else None)
+    for name, element in record_fields:
+        items = getattr(value, name)
+        if not _exact_records(items, element):
+            return None
+        pairs = [_record_pair(item, records, with_core) for item in items]
+        members[name] = b"[" + b",".join(pair[0] for pair in pairs) + b"]"
+        if with_core:
+            cores[name] = b"[" + b",".join(pair[1] for pair in pairs) + b"]"
+    for name, expected in nested.items():
+        child = getattr(value, name)
+        if type(child) is not expected:
+            return None
+        encoded = _compose(child, records, with_core)
+        if encoded is None:
+            return None
+        members[name] = encoded[0]
+        if with_core:
+            cores[name] = encoded[1]
+    canonical = join_object(members)
+    core = (b"{" + b",".join(to_json(key) + b":" + cores[key] for key in sorted(cores)) + b"}"
+            if with_core else None)
+    return canonical, core
+
+
+def join_object(members: dict) -> bytes:
+    """``{`` + sorted ``key:value`` members + ``}`` (values already encoded)."""
+    return b"{" + b",".join(canonical_bytes(key) + b":" + members[key] for key in sorted(members)) + b"}"
+
+
+def model_bytes(value) -> bytes:
+    """``canonical_bytes(value.model_dump(mode="json"))``, composed when possible."""
+    records = _record_memo()
+    if records is not None:
+        encoded = _compose(value, records, False)
+        if encoded is not None:
+            return encoded[0]
+    return canonical_bytes(value.model_dump(mode="json"))
+
+
+def model_hash(value) -> str:
+    """``canonical_hash(value.model_dump(mode="json"))``, composed when possible."""
+    return hashlib.sha256(model_bytes(value)).hexdigest()
+
+
+def model_bytes_and_core(value) -> tuple[bytes, bytes]:
+    """``(model_bytes(value), to_json(json.loads(model_bytes(value)), inf_nan_mode="constants"))``.
+
+    May raise ``TypeError``/``ValueError`` from ``to_json`` exactly as that
+    expression does (callers already handle both).
+    """
+    records = _record_memo()
+    if records is not None:
+        encoded = _compose(value, records, True)
+        if encoded is not None:
+            return encoded
+    canonical = canonical_bytes(value.model_dump(mode="json"))
+    return canonical, to_json(json.loads(canonical), inf_nan_mode="constants")

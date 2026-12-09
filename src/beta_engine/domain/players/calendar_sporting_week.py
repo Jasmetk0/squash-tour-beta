@@ -118,6 +118,13 @@ class CalendarSportingWeekAdvance(FrozenInput):
 
 
 def records_fingerprint(players):
+    # Inside a replay scope the same hash is composed from each exact record's
+    # canonical encoding shared by value (see domain.canonical_records).
+    from beta_engine.domain.canonical_records import records_hash
+
+    composed = records_hash(players)
+    if composed is not None:
+        return composed
     return canonical_hash([p.model_dump(mode="json") for p in players])
 
 

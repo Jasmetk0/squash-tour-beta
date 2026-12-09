@@ -9,7 +9,36 @@ Logy a výstupy kontrol: `docs/diagnostics/experiment_gen2_p7/`.
 
 ## Shrnutí
 
-⟨SHRNUTI⟩
+- **Hlavní cíl splněn: strukturální příčina paměťové špičky cold open je
+  odstraněná.** Nová varianta **Gen II-L4** otevírá úložiště ve třech
+  oddělených úrovních: fyzické ověření bajtů, streamované produkční
+  dekódování a sémantický audit. Detail historických zápasů (≈ 95 % bajtů)
+  se při otevření nikdy nedrží v RAM celý.
+- Na stejných úložištích je špička otevření se sémantickým auditem
+  **3,5–6,6× nižší než u L3**: 7,6 GB → 1,5 GB při 1 040 hráčích,
+  5,5 GB → 0,85 GB na 60 týdnech historie. Na 60 týdnech běhu 32 hráčů
+  klesla špička z 4,9 GB na 1,1 GB a ledger je bajtově shodný s L2/L3.
+- Dvě další příčiny paměti, které odhalila měření, jsou opravené:
+  duplicitní kostry událostí (průběžné sdílení) a trojí parsování autority
+  Tour při otevření.
+- **Co zůstává O(H)**: čas otevření (každý bajt se hashuje, audit znovu
+  simuluje každý zápas), paměť aktuálního stavu (autorita Tour se všemi
+  receipty, kostry událostí, lifecycle) a **teplý krok**. Ten při 256
+  hráčích zpomalí za 24 týdnů 3× (validace a kódování celé autority
+  Tour v každém kroku). Odstranit to jde jen segmentací Tour a událostí
+  a segmentovým fingerprintem. Obojí mění produkční kontrakty, rozhoduje
+  vlastník (§9.3).
+- **Detail zápasu A/B/C**: B (komprese) 9–15× menší bez změny kontraktu;
+  C (deterministická rekonstrukce s archivem zdrojů enginu) 86× menší,
+  ověřeno bajt po bajtu i po simulované změně enginu, ale vyžaduje nový
+  kontrakt fingerprintu (K-19).
+- **Paralelní zápasy slotu**: korektní a deterministické (retry, pád
+  workeru, shoda se sekvenčním během), ale bez užitečného zrychlení
+  (4 workery −7 % v `apply`). Brzdou není přenos.
+- Nové kontrakty K-18, K-19, K-20 a K-17 v2 jsou **neschválené**. Hlavní
+  benchmarky běží bez atestace. Shoda ledger rootu není důkaz produkční
+  ekvivalence.
+- Škálovací běhy: ⟨SCALE⟩
 
 ## 1. Kde vznikala paměťová špička cold open
 
@@ -713,6 +742,32 @@ jako u koster událostí a vyžaduje změnu produkčního tvaru autority Tour.
 
 
 
+## 7A. Stav kódu a složitost
+
+Cyklomatická složitost změřená nástrojem `radon` (CodeScene samotný v této
+session nemám). Refaktory fáze 7, chování beze změny (ověřeno stejnými
+kořeny a maticí):
+
+- `L2Runtime.evict_detail` F (54) → C (19), `_prune_scope` E (40) →
+  pod C. Rozdělení na `_prune_identity`, `_prune_tour_json`,
+  `_evict_texts`, `_repoint_knockouts` a modulové pomocníky;
+- `runtime_l4`: dekódování rozdělené na `_checkpoint_frame`, `_read_event`,
+  `_stream_events`, `_decode_checkpoint`; `audit_l4`: `_ClosedWeeks`;
+- skripty: `_Driver` (`l2-drive`), `run_case`, `child_main`.
+
+Zbývající místa se složitostí D a horší (nepotlačená):
+
+| funkce | složitost | proč zůstává |
+|---|---|---|
+| `audit_l4.stream_fold` | F (60) | Záměrně doslovná kopie produkční `_verify_competition_payload` (sama F 90) s označenými odchylkami K-18. Rozdělení by zničilo porovnatelnost řádek po řádku; první pokus o zjednodušení selhal (§8.1). Správné řešení je přesunout omezený fold do produkce. |
+| `L2Runtime.save` | E (31) | Zápis revize s kontrolami ukazatele, rodiče a Working Draftu; kandidát na další refaktor. |
+| `l2.import_run_l2`, `migrate.import_run` | E (35), D (30) | Jednorázová migrace z relačního Saved. |
+| `experiment_gen2_fullsim.run` | E (34) | Testovací skript s injekcí pádů. |
+| `_Pass.walk`, `L2Runtime._decode` | D (22) | Rozvětvení podle typů hodnot / komponent. |
+
+Rozsah fáze 7 proti `e7c410d`: 20 souborů v `src` a `scripts`,
++2 332 / −326 řádků, vše pod `experiment_gen2`.
+
 ## 8. Neúspěšné hypotézy a slepé uličky
 
 1. **„Produkční fold lze zúžit na týden jen vyřazením detailu“.** První
@@ -845,7 +900,26 @@ ekvivalence (§5.2).
 
 ### 9.4 Testy na finální hlavě
 
-⟨TESTS⟩
+Kód na `27e5090`; pozdější commity mění jen dokumentaci a měření.
+Všechny běhy jsou in-process nad dočasnými kopiemi úložišť.
+
+| kontrola | výsledek | výstup |
+|---|---|---|
+| pyflakes `experiment_gen2` + skripty `experiment_gen2_*` | čisté | — |
+| matice integrity (`experiment_gen2_l4_check.py`, `try.l2`, 6 případů × 5 úrovní) | **30/30** | `l4check-try-tourmemo.json` |
+| replay referenční produkční historie, sekvence 61–125, `G2_CHECK=1`, `stream` fold | **65/65** (receipt, souhrn, content hash) | `eq-l4-tourmemo-check.jsonl` |
+| 2 týdny `l2-drive` s reopen každý týden | kořen `b031ad88…` | — |
+| paralelně N=2 `json` + `G2_PARALLEL_CHECK` | 12/12, kořen `b031ad88…` | — |
+| paralelně N=2 `pickle` + kontrola + pád workeru | 1 restart, 12/12, kořen `b031ad88…` | — |
+| Full Simulation, pád a restart | OK (4 běhy s pádem, fingerprinty shodné s referencí) | `fc-crash.json` |
+| Fork a izolace větví | OK (13 kontrol) | `fc-fork.json` |
+| Restore na každou hranici + pokračování | OK (10 kontrol; 30 podporovaných, 7 odmítnutých hranic) | `fc-rc.json` |
+| Rehydratace detailu proti úplnému L2 | 7/7 | `fc-detail.json` |
+| Atestace v2 | 11/11 | `fc-attest.json` |
+
+Nespuštěno: produkční testovací sada (produkční kód se nemění), HTTP/SQLite
+cesta, prohlížeč. Na předchozí hlavě `3c2ae07` prošla stejná sada se stejnými
+výsledky (`l4check-try-streamshare.json`, `eq-l4-streamshare-check.jsonl`).
 
 ### 9.5 Soubory
 

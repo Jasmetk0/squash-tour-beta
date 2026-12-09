@@ -40,6 +40,8 @@ from json.decoder import scanstring
 from json.encoder import encode_basestring_ascii
 from threading import Lock
 
+from beta_engine.infrastructure.db import canonical_span_resume
+
 # Only containers at least this long get a recorded layout (and are descended
 # into when they differ from the reference); smaller values are re-encoded.
 LAYOUT_THRESHOLD = 16 * 1024
@@ -239,13 +241,17 @@ class ProvenCanonicalText:
     or a foreign string as a reference.
     """
 
-    __slots__ = ("text", "layout", "reference", "span_hashes", "reference_span_hashes", "__weakref__")
+    __slots__ = ("text", "layout", "reference", "span_hashes", "reference_span_hashes", "sha256",
+                 "__weakref__")
 
     def __init__(self, token, text, layout, reference=None):
         if token is not _TOKEN:
             raise TypeError("ProvenCanonicalText is created only by verify_canonical_text")
         self.text = text
         self.layout = layout
+        # SHA-256 of exactly ``text`` when a caller of this module bound it
+        # (see ``exact_text_layout_scope``); never a declared or stored hash.
+        self.sha256 = None
         # Weak: a proof never keeps its reference (and that text) alive.
         self.reference = weakref.ref(reference) if reference is not None else None
         # ``span_canonical_hash`` results of THIS text, by path. The reference's
@@ -309,6 +315,69 @@ def clear_operation_proofs():
         operation.clear()
 
 
+# Layouts proven earlier in ONE bounded cold lineage walk, by exact characters.
+# Such a walk proves every historical text twice: oldest first to reach HEAD's
+# proof cheaply, then again after each text was released for bounded memory and
+# re-read from the same unchanged snapshot for its own validation. The second
+# verification decides the same pure property of the same characters against
+# the same reference characters. Here a layout is remembered under
+#
+#     (scope, length, sha256(text), sha256(reference text) or None)
+#
+# where both digests were computed from, or bound to, the ACTUAL characters of
+# the current read snapshot by the caller (never a declared, stored or row
+# hash). A hit therefore reuses the verdict and spans for exactly the same
+# characters and reference characters (SHA-256 collision resistance, as every
+# Saved digest binding already assumes). Layouts hold offsets only, no text.
+# The memo exists only inside ``exact_text_layout_scope`` and dies with it.
+_exact_text_layouts = ContextVar("canonical_text_exact_text_layouts", default=None)
+
+
+@contextmanager
+def exact_text_layout_scope():
+    """Remember layouts by exact text digest inside one walk (outermost scope)."""
+    token = _exact_text_layouts.set({}) if _exact_text_layouts.get() is None else None
+    try:
+        yield
+    finally:
+        if token is not None:
+            _exact_text_layouts.reset(token)
+
+
+def _layout_key(scope, text, text_sha256, reference):
+    if type(text_sha256) is not bytes or len(text_sha256) != 32:
+        return None
+    if reference is None:
+        return scope, len(text), text_sha256, None
+    if type(reference.sha256) is not bytes:
+        return None  # unknown reference characters: never key, never reuse
+    return scope, len(text), text_sha256, reference.sha256
+
+
+def bind_exact_text_sha256(proof, text_sha256, *, scope):
+    """Bind the caller-computed ``sha256(proof.text)`` and remember the layout.
+
+    The digest must have been computed from exactly the characters of
+    ``proof.text``. The layout is remembered only when the reference this
+    proof was verified against is still known (with its own bound digest) or
+    when it had none.
+    """
+    if type(proof) is not ProvenCanonicalText:
+        raise TypeError("bind_exact_text_sha256 requires a ProvenCanonicalText")
+    if type(text_sha256) is not bytes or len(text_sha256) != 32:
+        return
+    proof.sha256 = text_sha256
+    memo = _exact_text_layouts.get()
+    if memo is None:
+        return
+    reference = proof.reference() if proof.reference is not None else None
+    if proof.reference is not None and reference is None:
+        return  # the reference is gone: its characters are no longer known
+    key = _layout_key(scope, proof.text, text_sha256, reference)
+    if key is not None:
+        memo.setdefault(key, proof.layout)
+
+
 def forget_operation_text(text):
     """Drop this operation's identity-keyed proofs of exactly ``text``.
 
@@ -357,7 +426,15 @@ class CanonicalTextProofs:
                 return proof
         return None
 
-    def prove(self, text, *, scope):
+    def prove(self, text, *, scope, _text_sha256=None, _known_layout_only=False):
+        """Proof of exactly ``text`` (``None`` when it is not canonical).
+
+        ``_text_sha256``, if given, MUST be ``sha256(text.encode('utf-8'))``
+        computed from, or bound to, these actual characters by the caller (see
+        ``exact_text_layout_scope``); it is never a declared or stored hash.
+        With ``_known_layout_only`` nothing new is verified: the result is an
+        existing proof or one rebuilt from a remembered layout, else None.
+        """
         if not isinstance(text, str):
             return None
         operation = _operation_proofs.get()
@@ -376,9 +453,21 @@ class CanonicalTextProofs:
         reference = references.get(scope) if references is not None else None
         if reference is None:
             reference = next((proof for s, proof in reversed(entries) if s == scope), None)
-        proof = verify_canonical_text(text, reference)
+        memo = _exact_text_layouts.get() if _text_sha256 is not None else None
+        key = _layout_key(scope, text, _text_sha256, reference) if memo is not None else None
+        layout = memo.get(key) if key is not None else None
+        if layout is not None:
+            # The same characters were proven canonical in this walk against
+            # the same reference characters: the same verdict and spans.
+            proof = ProvenCanonicalText(_TOKEN, text, layout, reference)
+        elif _known_layout_only:
+            return None
+        else:
+            proof = verify_canonical_text(text, reference)
         if proof is None:
             return None
+        if _text_sha256 is not None:
+            bind_exact_text_sha256(proof, _text_sha256, scope=scope)
         if operation is not None:
             operation[id(text)] = (scope, proof)
             # Preserve a large predecessor for the duration of this walk only.
@@ -485,9 +574,26 @@ def span_canonical_hash(proof, path):
     if memo is not None and same and inherited is not None and path in inherited:
         memo[path] = inherited[path]
         return memo[path]
-    digest = _span_digest(proof, node)
+    digest = _span_digest_at(proof, node, path)
     if memo is not None:
         memo[path] = digest
+    return digest
+
+
+def _span_digest_at(proof, node, path):
+    operation = _operation_proofs.get()
+    if (operation is None or type(path) is not tuple
+            or node.end - node.start < canonical_span_resume.RESUMABLE_SPAN_CHARACTERS):
+        return _span_digest(proof, node)
+    data = proven_ascii_bytes(proof)
+    if data is None:
+        return _span_digest(proof, node)
+    records = operation.setdefault(canonical_span_resume.SPAN_STATES, {})
+    digest, record = canonical_span_resume.resumed_span_digest(records.get(path), proof.text, data, node)
+    if record is None:
+        records.pop(path, None)
+    else:
+        records[path] = record
     return digest
 
 

@@ -738,6 +738,60 @@ segmentace Tour: uzavřené receipty a rankingy jako autentizované
 segmenty, aktuální stav jako malý snapshot (§9.3). To je stejný krok
 jako u koster událostí a vyžaduje změnu produkčního tvaru autority Tour.
 
+### 7.7 2 000 hráčů, 8 týdnů realistické zátěže (B5)
+
+Báze `p2000-l3.l2` z fáze 6 (sezóna 0, týden 8, 17 událostí), 8 týdnů,
+každý týden 32 edic × los 8 (224 zápasů), L4 `stream`, `G2_PARALLEL=4`,
+hlava `27e5090`, pymalloc (`b5-p2000.jsonl`). Během týdne 13 se kontejner
+restartoval. Běh pokračoval nad svým úložištěm, rozpracovaný krok
+dokončilo obnovení Working Draftu. Restart je tak zároveň test obnovy při
+plné zátěži.
+
+| týden | kroky týdne (s) | `preview` | `apply` | `increment` | `validate` | `save` | max RSS (MB) | událostí / receiptů |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 9 | 119,3 | 4,7 | 60,0 | 16,0 | 3,1 | 10,8 | 2 484 | 20 / 585 |
+| 10 | 140,4 | 9,7 | 63,3 | 17,8 | 4,3 | 12,0 | 2 868 | 24 / 749 |
+| 11 | 164,6 | 12,5 | 69,3 | 21,4 | 5,8 | 12,6 | 3 470 | 28 / 913 |
+| 12 | 184,2 | 14,2 | 74,5 | 24,3 | 7,7 | 13,6 | 4 082 | 32 / 1 077 |
+| 13 (restart) | 212,9 | 17,5 | 84,5 | 30,5 | 9,7 | 15,0 | 4 449 | 36 / 1 241 |
+| 14 | 254,7 | 24,6 | 102,4 | 36,2 | 11,7 | 13,6 | 4 508 | 40 / 1 405 |
+| 15 | 264,8 | 22,4 | 100,0 | 38,0 | 13,2 | 16,0 | 5 301 | 44 / 1 569 |
+| 16 | 277,1 | 23,0 | 105,1 | 41,8 | 15,0 | 16,6 | 6 274 | 48 / 1 733 |
+
+| | |
+|---|---|
+| úvodní otevření (17 událostí) | 251 s, VmHWM 2 617 MB |
+| otevření po restartu (33 událostí, 1 078 receiptů) | **1 351 s, VmHWM 4 927 MB**, RSS po 4 305 MB |
+| závěrečný reopen ve stejném procesu (49 událostí) | **ukončen pro nedostatek paměti** (exit 137) po ≈ 42 min, RSS procesu 11,9 GB |
+| kroky 8 týdnů | 1 636 s |
+| úložiště | 644 MB → 5 759 MB (≈ 2,3 MB na zápas při 2 000 hráčích) |
+
+Čtení:
+
+- **Teplý běh při 2 000 hráčích není paměťově omezený.** RSS roste
+  ≈ 500 MB za týden, i když se detail všech zápasů každý týden vyřadí
+  (+224 vyřazených zápasů za týden, ověřeno počítadlem `evicted`). Živé
+  objekty rostou o ≈ 3 milióny bloků za týden. Jsou to nové kostry
+  událostí (snímek 2 000 hráčů v každém slotu) a receipty Tour
+  (164 za týden, každý s polem a rankingem). V teplém běhu se nesdílejí,
+  průběžné sdílení (§2.4) běží jen při otevření. Doporučení: sdílení
+  nových hodnot při uzavření týdne. Vyžaduje ale ověřit, že identitní
+  mema produkce (`replay_scope`, prefixové řetězy) výměnu vnořených
+  objektů snesou. To jsem v této fázi neudělal, proto to není zapnuté.
+- **Čas týdne se za 8 týdnů zvýšil 2,3×** při stejné zátěži. Rostou
+  všechny složky kromě simulace zápasů: `preview` 5×, `validate` 5×,
+  `increment` 2,6×. Příčina je stejná jako v §7.6: celá autorita Tour
+  v každém kroku.
+- **Reopen ve stejném procesu po 8 týdnech teplého běhu se nevešel do
+  15 GB.** Zavřený runtime uvolní objekty, ale pymalloc vrátí systému
+  jen prázdné arény. Fragmentovaná halda teplého běhu (≈ 6 GB) tak zůstane
+  a nové otevření (špička ≈ 5 GB už při 33 událostech) se k ní přičte.
+  Produkčně to znamená: dlouhý teplý běh velké populace by měl reopen
+  dělat v novém procesu. B4 proto běží po segmentech v nových procesech.
+- **Otevření roste rychleji než historie.** 17 → 33 událostí znamená
+  5,4× delší otevření a 1,9× vyšší špičku. Při 2 000 hráčích jsou
+  hlavním O(H) stavem receipty Tour, ne detail zápasů.
+
 ⟨MERENI3⟩
 
 
@@ -874,28 +928,33 @@ ekvivalence (§5.2).
    a výsledky, které z něj potřebují pozdější kroky (dokončené turnaje,
    body, ranking k datu). Vyžaduje to změnu produkčního tvaru Tour
    a pravidel validace receiptů. **Rozhodnutí vlastníka.**
-2. **Segmentový fingerprint (Merkle) místo plochého SHA-256 checkpointu.**
+2. **Paměť teplého běhu velké populace.** Při 2 000 hráčích roste RSS
+   ≈ 500 MB za týden (§7.7), protože nové kostry a receipty se nesdílejí
+   a s historií rostou. Krátkodobě: sdílení nových hodnot při uzavření
+   týdne (nejdřív ověřit identitní mema produkce) a reopen v novém
+   procesu místo ve stejném. Dlouhodobě to řeší bod 1.
+3. **Segmentový fingerprint (Merkle) místo plochého SHA-256 checkpointu.**
    Bez něj musí cold open přečíst a zahashovat každý bajt historie (čas
    O(H)). Spolu s bodem 1 je to jediná cesta k otevření nezávislému na
    délce historie. Je to zároveň předpoklad varianty C.
-3. **Sémantický audit**: `stream` zůstává O(H) v čase, protože znovu
+4. **Sémantický audit**: `stream` zůstává O(H) v čase, protože znovu
    simuluje všechny zápasy. Doporučuji K-20 (čtení hned, zápisy po auditu)
-   jako výchozí místo K-17. S body 1–2 lze ukládat výsledek auditu
+   jako výchozí místo K-17. S body 1 a 3 lze ukládat výsledek auditu
    po segmentech, takže nový audit projde jen nové segmenty.
-4. **Detail zápasu**: hned B (lzma nebo zlib se slovníkem, bezeztrátové,
+5. **Detail zápasu**: hned B (lzma nebo zlib se slovníkem, bezeztrátové,
    10–15× méně místa, bez změny kontraktu). C (86×) až po K-19
    a rozhodnutí o archivaci enginu a vazbě na verzi Pythonu a pydantic.
-5. **Paralelismus**: ne po zápasech. Kandidáti jsou celé turnaje nebo
+6. **Paralelismus**: ne po zápasech. Kandidáti jsou celé turnaje nebo
    týdny nezávislých edicí, nebo sdílený slot ve workeru (poslat slot
    jednou, ne v každé dávce). Amdahl: simulace zápasů tvoří jen ≈ 55 %
    kroků.
-6. **Limit 4 096 událostí** v prefixovém řetězu produkčního checkpointu
+7. **Limit 4 096 událostí** v prefixovém řetězu produkčního checkpointu
    (`_incremental_checkpoint_fingerprint`): nad ním L3 i L4 vrací
    `G2Unsupported`. Událost je slot nebo sportovní týden, ne turnaj:
    v našich plánech vzniká 4–5 událostí za týden (B6: 121 událostí po
    34 týdnech), takže limit přijde zhruba po 17–19 sezónách. Cíl 50
-   sezón ho tedy překročí. Bod 2 ho odstraní.
-7. Nezměřeno: HTTP/SQLite cesta, relační Saved, produkční testovací
+   sezón ho tedy překročí. Bod 3 ho odstraní.
+8. Nezměřeno: HTTP/SQLite cesta, relační Saved, produkční testovací
    sada (produkční kód se nemění).
 
 ### 9.4 Testy na finální hlavě

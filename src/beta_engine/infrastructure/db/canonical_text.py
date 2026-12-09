@@ -635,8 +635,8 @@ def _span_digest(proof, node):
 def _shared_span_states(record, data, start, length):
     """Saved ``(offset, state)`` pairs valid for ``data[start:start + length]``.
 
-    Returns those states (offset 0 first) and the largest offset whose whole
-    prefix equals the recorded span's prefix, by direct byte comparison.
+    Returns those states (offset 0 first) and the largest saved offset whose
+    whole prefix equals the recorded span's prefix, by direct byte comparison.
     """
     states = [(0, hashlib.sha256())]
     if record is None:
@@ -644,17 +644,16 @@ def _shared_span_states(record, data, start, length):
     known_data, known_start, known_length, known_states = record
     usable = [(offset, state) for offset, state in known_states
               if 0 < offset <= min(length, known_length)]
-    low, high = 0, len(usable)  # prefix equality is monotone in the offset
+    # Compare consecutive steps from the start: each shared byte is compared
+    # once, and the first differing step ends the shared prefix.
     known_view = memoryview(known_data)
-    while low < high:
-        middle = (low + high) // 2
-        offset = usable[middle][0]
-        if data.startswith(known_view[known_start:known_start + offset], start):
-            low = middle + 1
-        else:
-            high = middle
-    states.extend(usable[:low])
-    return states, (usable[low - 1][0] if low else 0)
+    shared, previous = 0, 0
+    for offset, state in usable:
+        if not data.startswith(known_view[known_start + previous:known_start + offset], start + previous):
+            break
+        states.append((offset, state))
+        shared = previous = offset
+    return states, shared
 
 
 def composite_canonical_hash(members):

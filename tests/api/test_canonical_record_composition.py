@@ -31,38 +31,48 @@ def _original_core(value):
 
 @pytest.fixture(scope="module")
 def checkpoint(tmp_path_factory, prepared_slots_v2):
-    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
-    from beta_engine.infrastructure.db.models import CalendarPlayerSportingCheckpointModel
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
+        parse_checkpoint_json,
+    )
+    from beta_engine.infrastructure.db.models import (
+        CalendarPlayerSportingCheckpointModel,
+    )
 
     path = tmp_path_factory.mktemp("canonical-records") / "source.db"
     copy_database(prepared_slots_v2, path)
-    with ApiServer(database_url=f"sqlite:///{path}") as server:
-        with server.app.state.runtime.repository._session_factory() as session:
-            raw = session.get(CalendarPlayerSportingCheckpointModel, ("run", "branch")).payload_json
+    with ApiServer(database_url=f"sqlite:///{path}") as server, \
+            server.app.state.runtime.repository._session_factory() as session:
+        raw = session.get(CalendarPlayerSportingCheckpointModel, ("run", "branch")).payload_json
     return raw, parse_checkpoint_json(raw)
 
 
 def _models(value, seen=None):
     """Every pydantic model reachable from ``value`` (each object once)."""
     seen = {} if seen is None else seen
-    if isinstance(value, BaseModel):
-        if id(value) in seen:
-            return seen
-        seen[id(value)] = value
-        for name in type(value).model_fields:
-            _models(getattr(value, name), seen)
-    elif isinstance(value, (tuple, list)):
-        for item in value:
-            _models(item, seen)
+    pending = [value]
+    while pending:
+        current = pending.pop()
+        children = ()
+        if isinstance(current, BaseModel) and id(current) not in seen:
+            seen[id(current)] = current
+            children = [getattr(current, name) for name in type(current).model_fields]
+        elif isinstance(current, (tuple, list)):
+            children = current
+        pending.extend(reversed(children))
     return seen
 
 
 def test_composed_encodings_equal_the_original_on_a_real_checkpoint(checkpoint):
     from beta_engine.domain import canonical_records as records
-    from beta_engine.domain.players.calendar_native_sporting_intake import CalendarNativeSportingBirthAdvance
+    from beta_engine.domain.players.calendar_native_sporting_intake import (
+        CalendarNativeSportingBirthAdvance,
+    )
     from beta_engine.domain.players.calendar_sporting_week import records_fingerprint
     from beta_engine.domain.run_packages import canonical_hash
-    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot, global_replay_projection_scope
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        GlobalSlot,
+        global_replay_projection_scope,
+    )
 
     _, actual = checkpoint
     values = list(_models(actual).values())
@@ -108,7 +118,10 @@ def test_composed_encodings_equal_the_original_on_a_real_checkpoint(checkpoint):
 
 def test_changed_records_never_reuse_an_earlier_encoding(checkpoint):
     from beta_engine.domain import canonical_records as records
-    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot, global_replay_projection_scope
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        GlobalSlot,
+        global_replay_projection_scope,
+    )
 
     _, actual = checkpoint
     slot = next(e for e in actual.events if type(e) is GlobalSlot)
@@ -138,7 +151,10 @@ def test_changed_records_never_reuse_an_earlier_encoding(checkpoint):
 def test_subclasses_custom_serializers_and_excluded_fields_take_the_original_path(checkpoint):
     from beta_engine.domain import canonical_records as records
     from beta_engine.domain.players.sporting import PlayerSportingRecord
-    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot, global_replay_projection_scope
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        GlobalSlot,
+        global_replay_projection_scope,
+    )
 
     _, actual = checkpoint
     slot = next(e for e in actual.events if type(e) is GlobalSlot)
@@ -193,7 +209,10 @@ def test_subclasses_custom_serializers_and_excluded_fields_take_the_original_pat
 
 def test_unencodable_text_and_non_finite_values_fail_or_encode_exactly_as_before(checkpoint):
     from beta_engine.domain import canonical_records as records
-    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot, global_replay_projection_scope
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        GlobalSlot,
+        global_replay_projection_scope,
+    )
 
     _, actual = checkpoint
     slot = next(e for e in actual.events if type(e) is GlobalSlot)
@@ -212,7 +231,10 @@ def test_unencodable_text_and_non_finite_values_fail_or_encode_exactly_as_before
 
 def test_record_memo_is_bounded_and_eviction_keeps_results_exact(checkpoint, monkeypatch):
     from beta_engine.domain import canonical_records as records
-    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot, global_replay_projection_scope
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        GlobalSlot,
+        global_replay_projection_scope,
+    )
 
     _, actual = checkpoint
     slots = [e for e in actual.events if type(e) is GlobalSlot]
@@ -251,9 +273,11 @@ def test_validated_slot_text_is_shared_only_for_identical_text_inside_a_replay(c
 
 
 def test_terminal_players_and_tournaments_are_memoized_per_object_only(checkpoint):
-    from beta_engine.domain.tournaments.calendar_global_slots import global_replay_projection_scope
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        global_replay_projection_scope,
+    )
 
-    raw, actual = checkpoint
+    _, actual = checkpoint
     players, tournaments = actual._terminal_players(), actual._tournaments()
     with global_replay_projection_scope():
         assert actual.players is actual.players and actual.players == players

@@ -42,6 +42,7 @@ encoded in this replay. It is bounded by total retained bytes.
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import typing
 
@@ -67,7 +68,9 @@ def _value_types():
     """Exact element types whose canonical encodings are shared by value."""
     global _VALUE_TYPES
     if not _VALUE_TYPES:
-        from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+        from beta_engine.domain.players.calendar_continuation_match import (
+            CalendarContinuationMatch,
+        )
         from beta_engine.domain.players.sporting import PlayerSportingRecord
 
         _VALUE_TYPES = (PlayerSportingRecord, CalendarContinuationMatch)
@@ -199,46 +202,69 @@ def _plan(model):
     return plan
 
 
+def _scalar_members(value, composed, with_core):
+    """Canonical (and core) bytes of every member outside the composed fields, or None."""
+    body = value.model_dump(mode="json", exclude=composed)
+    if composed & set(body) or not set(body) <= set(type(value).model_fields):
+        return None
+    members = {key: canonical_bytes(item) for key, item in body.items()}
+    cores = ({key: to_json(json.loads(encoded), inf_nan_mode="constants") for key, encoded in members.items()}
+             if with_core else None)
+    return members, cores
+
+
+def _record_field(items, element, records, with_core):
+    """``(array bytes, core array bytes or None)`` of one record field, or None."""
+    if not _exact_records(items, element):
+        return None
+    pairs = [_record_pair(item, records, with_core) for item in items]
+    canonical = b"[" + b",".join(pair[0] for pair in pairs) + b"]"
+    core = b"[" + b",".join(pair[1] for pair in pairs) + b"]" if with_core else None
+    return canonical, core
+
+
+def _nested_field(child, expected, records, with_core):
+    """``_compose`` of a nested model of exactly the planned type, or None."""
+    return _compose(child, records, with_core) if type(child) is expected else None
+
+
+def _composed_members(value, plan, records, with_core):
+    """Members and cores of ``value`` with every planned field composed, or None."""
+    record_fields, nested = plan
+    scalar = _scalar_members(value, {name for name, _ in record_fields} | set(nested), with_core)
+    if scalar is None:
+        return None
+    members, cores = scalar
+    # Lazy, in plan order: the first field that cannot be composed stops the walk.
+    fields = itertools.chain(
+        ((name, _record_field(getattr(value, name), element, records, with_core))
+         for name, element in record_fields),
+        ((name, _nested_field(getattr(value, name), expected, records, with_core))
+         for name, expected in nested.items()),
+    )
+    for name, encoded in fields:
+        if encoded is None:
+            return None
+        members[name] = encoded[0]
+        if with_core:
+            cores[name] = encoded[1]
+    return members, cores
+
+
 def _compose(value, records, with_core):
     """``(canonical bytes, core bytes or None)`` of ``value``'s json-mode dump, or None.
 
     ``core`` is ``to_json(json.loads(canonical), inf_nan_mode="constants")``,
     composed from the same members (sorted keys, compact separators).
     """
-    model = type(value)
-    plan = _plan(model)
-    if plan is None:
+    plan = _plan(type(value))
+    composed = None if plan is None else _composed_members(value, plan, records, with_core)
+    if composed is None:
         return None
-    record_fields, nested = plan
-    composed = {name for name, _ in record_fields} | set(nested)
-    body = value.model_dump(mode="json", exclude=composed)
-    if composed & set(body) or not set(body) <= set(model.model_fields):
-        return None
-    members = {key: canonical_bytes(item) for key, item in body.items()}
-    cores = ({key: to_json(json.loads(encoded), inf_nan_mode="constants") for key, encoded in members.items()}
-             if with_core else None)
-    for name, element in record_fields:
-        items = getattr(value, name)
-        if not _exact_records(items, element):
-            return None
-        pairs = [_record_pair(item, records, with_core) for item in items]
-        members[name] = b"[" + b",".join(pair[0] for pair in pairs) + b"]"
-        if with_core:
-            cores[name] = b"[" + b",".join(pair[1] for pair in pairs) + b"]"
-    for name, expected in nested.items():
-        child = getattr(value, name)
-        if type(child) is not expected:
-            return None
-        encoded = _compose(child, records, with_core)
-        if encoded is None:
-            return None
-        members[name] = encoded[0]
-        if with_core:
-            cores[name] = encoded[1]
-    canonical = join_object(members)
+    members, cores = composed
     core = (b"{" + b",".join(to_json(key) + b":" + cores[key] for key in sorted(cores)) + b"}"
             if with_core else None)
-    return canonical, core
+    return join_object(members), core
 
 
 def join_object(members: dict) -> bytes:

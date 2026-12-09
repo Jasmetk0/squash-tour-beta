@@ -300,6 +300,76 @@ def _unfreeze_heap():
         gc.unfreeze()
 
 
+def _drop_dead(table, live, *, key, value):
+    """Delete entries of an identity-keyed memo whose object is not the live one."""
+    for k in [k for k, v in table.items() if live.get(key(k)) is not value(v)]:
+        del table[k]
+
+
+def _prune_tournaments(tournaments, slots):
+    for key in list(tournaments):
+        held = tournaments[key][0]
+        if len(held) != len(slots) or any(a is not b for a, b in zip(held, slots)):
+            del tournaments[key]
+
+
+def _prune_prefixes(prefixes, cp, events):
+    first = events[0] if events else None
+    for key in list(prefixes):
+        entry = prefixes[key]
+        if entry["root"] is not getattr(cp, "competition_root", None):
+            del prefixes[key]
+            continue
+        for cid in list(entry["chains"]):
+            if entry["chains"][cid]["first"] is not first:
+                del entry["chains"][cid]
+
+
+def _swap(obj, table):
+    """The replacement of ``obj`` registered in ``table`` (by identity), else ``obj``."""
+    known = table.get(id(obj))
+    return known[1] if known is not None and known[0] is obj else obj
+
+
+def _stripped_events(cp, done):
+    """{id: (event, evicted event)} and {id: (match, evicted match)} of closed, derived weeks."""
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+    events, matches = {}, {}
+    for event in cp.events:
+        if (type(event) is not GlobalSlot or event.week.ordinal >= cp.week.ordinal
+                or not event.accepted
+                or any(m.match_id.rsplit(":", 1)[0] not in done for m in event.accepted)):
+            continue
+        accepted = []
+        for match in event.accepted:
+            result = match.result
+            logs = {f: _Evicted(match.match_id) for f in EVICT_FIELDS
+                    if getattr(result, f) is not None and type(getattr(result, f)) is not _Evicted}
+            if not logs:
+                accepted.append(match)
+                continue
+            stripped = match.model_copy(update={"result": result.model_copy(update=logs)})
+            matches[id(match)] = (match, stripped)
+            accepted.append(stripped)
+        if matches and any(id(m) in matches for m in event.accepted):
+            events[id(event)] = (event, event.model_copy(update={"accepted": tuple(accepted)}))
+    return events, matches
+
+
+def _repoint_prefix_chains(projections, events):
+    """Production checkpoint prefix-hash chains: same hash states, new objects."""
+    for entry in (projections.get("checkpoint_prefixes") or {}).values():
+        chains = entry["chains"]
+        for cid in list(chains):
+            chain = chains[cid]
+            chain["events"][:] = [_swap(e, events) for e in chain["events"]]
+            first = _swap(chain["first"], events)
+            if first is not chain["first"]:
+                chain["first"] = first
+                chains[id(first)] = chains.pop(cid)
+
+
 class L2Runtime:
     def __init__(self, store: L2Store, run_id: str, branch_id: str, *, pointer=None):
         # ``branch_id`` is the SPORTING identity bound inside the authenticated
@@ -432,67 +502,55 @@ class L2Runtime:
                 slots._prime_private_fingerprint(value, fingerprint)
 
     def _prune_scope(self):
+        """Drop every memo of the step scope that pins an object the runtime no longer holds."""
         if self._persist is None:
             return
-        projections, values = self._persist
-        # Every table of the replay value scope (identity, composite, checked,
-        # birth_history, ...) is keyed by object identity and pins its inputs.
-        for name in list(values):
-            if name != "identity":
-                del values[name]
-        if INCR:
-            # Gen II-L3: memoized pure values (fingerprints, ...) of objects the
-            # current head still holds survive the step; an entry pins only an
-            # object that is alive anyway. Everything else is dropped.
-            state = getattr(self, "state", None)
-            live = _tour_elements(state) if state is not None else {}
-            live[id(state)] = state
-            live[id(self.cp)] = self.cp
-            live.update((id(e), e) for e in getattr(self.cp, "events", ()))
-            identity = values["identity"]
-            for key in [k for k, v in identity.items() if live.get(k[0]) is not v[0]]:
-                del identity[key]
-        else:
-            values["identity"].clear()
-        projections["fingerprints"].clear()
-        projections.pop("checkpoint_value_hashes", None)
-        cp = self.cp
         from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
-        events = getattr(cp, "events", ())  # a replayed pre-v13 root has none
+        projections, values = self._persist
+        self._prune_identity(values)
+        projections["fingerprints"].clear()
+        projections.pop("checkpoint_value_hashes", None)
+        events = getattr(self.cp, "events", ())  # a replayed pre-v13 root has none
         slots = tuple(e for e in events if isinstance(e, GlobalSlot))
-        tournaments = projections["tournaments"]
-        for key in list(tournaments):
-            held = tournaments[key][0]
-            if len(held) != len(slots) or any(a is not b for a, b in zip(held, slots)):
-                del tournaments[key]
-        prefixes = projections.get("checkpoint_prefixes") or {}
-        for key in list(prefixes):
-            entry = prefixes[key]
-            if entry["root"] is not getattr(cp, "competition_root", None):
-                del prefixes[key]
-                continue
-            first = events[0] if events else None
-            for cid in list(entry["chains"]):
-                if entry["chains"][cid]["first"] is not first:
-                    del entry["chains"][cid]
-        memo = projections.get("tour_element_json")
-        if memo:
-            live = {}
-            for name in ("receipts", "rankings", "transitions"):
-                live.update((id(x), x) for x in getattr(getattr(self, "state", None), name, ()) or ())
-            for key in [k for k, v in memo.items() if live.get(k) is not v[0]]:
-                del memo[key]
+        _prune_tournaments(projections["tournaments"], slots)
+        _prune_prefixes(projections.get("checkpoint_prefixes") or {}, self.cp, events)
+        self._prune_tour_json(projections.get("tour_element_json"))
         knockouts = projections.get("completed_knockouts")
         if knockouts:
             # Entries hold (authority, matches, first slot) of the slot ledger;
             # keep those whose authority is still an object of the current one.
             live = {id(a): a for slot in slots for a in slot.authorities}
-            for key in [k for k, v in knockouts.items() if live.get(k[1]) is not v[0][0]]:
-                del knockouts[key]
+            _drop_dead(knockouts, live, key=lambda k: k[1], value=lambda v: v[0][0])
         held = {id(v[1]): v[1] for v in (knockouts or {}).values()}
-        for key in [k for k, v in self._result_fps.items() if held.get(k) is not v[0]]:
-            del self._result_fps[key]
+        _drop_dead(self._result_fps, held, key=lambda k: k, value=lambda v: v[0])
+
+    def _prune_identity(self, values):
+        # Every table of the replay value scope (identity, composite, checked,
+        # birth_history, ...) is keyed by object identity and pins its inputs.
+        for name in list(values):
+            if name != "identity":
+                del values[name]
+        if not INCR:
+            values["identity"].clear()
+            return
+        # Gen II-L3: memoized pure values (fingerprints, ...) of objects the
+        # current head still holds survive the step; an entry pins only an
+        # object that is alive anyway. Everything else is dropped.
+        state = getattr(self, "state", None)
+        live = _tour_elements(state) if state is not None else {}
+        live[id(state)] = state
+        live[id(self.cp)] = self.cp
+        live.update((id(e), e) for e in getattr(self.cp, "events", ()))
+        _drop_dead(values["identity"], live, key=lambda k: k[0], value=lambda v: v[0])
+
+    def _prune_tour_json(self, memo):
+        if not memo:
+            return
+        live = {}
+        for name in ("receipts", "rankings", "transitions"):
+            live.update((id(x), x) for x in getattr(getattr(self, "state", None), name, ()) or ())
+        _drop_dead(memo, live, key=lambda k: k, value=lambda v: v[0])
 
     def _load_head(self, *, semantic, head=None):
         self.lineage = self.store.verify_lineage(self.run_id, self.pointer_id, head=head)
@@ -1113,8 +1171,6 @@ class L2Runtime:
         PREFIX of the authenticated history, whose fingerprint is not declared
         anywhere; the prefix-hash chain is extended but compared only at the end.
         """
-        from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
-
         if self._persist is None:
             return 0
         projections = self._persist[0]
@@ -1137,70 +1193,53 @@ class L2Runtime:
         if EVICT_TEXT and self.comp[CP_KEY].get("seqhash") is None:
             with self._step_scope():  # hash states of every element, from the full texts, once
                 self.comp[CP_KEY]["seqhash"] = self._checkpoint_value(cp)["seqhash"]
-        events, matches = {}, {}
-        for event in cp.events:
-            if (type(event) is not GlobalSlot or event.week.ordinal >= cp.week.ordinal
-                    or not event.accepted
-                    or any(m.match_id.rsplit(":", 1)[0] not in done for m in event.accepted)):
-                continue
-            accepted = []
-            for match in event.accepted:
-                result = match.result
-                logs = {f: _Evicted(match.match_id) for f in EVICT_FIELDS
-                        if getattr(result, f) is not None and type(getattr(result, f)) is not _Evicted}
-                if not logs:
-                    accepted.append(match)
-                    continue
-                stripped = match.model_copy(update={"result": result.model_copy(update=logs)})
-                matches[id(match)] = (match, stripped)
-                accepted.append(stripped)
-            if matches and any(id(m) in matches for m in event.accepted):
-                events[id(event)] = (event, event.model_copy(update={"accepted": tuple(accepted)}))
+        events, matches = _stripped_events(cp, done)
         if not events:
             return 0
 
-        def swap(obj, table):
-            known = table.get(id(obj))
-            return known[1] if known is not None and known[0] is obj else obj
-
         def remap(checkpoint):
-            return checkpoint.model_copy(update={"events": tuple(swap(e, events) for e in checkpoint.events)})
+            return checkpoint.model_copy(update={"events": tuple(_swap(e, events) for e in checkpoint.events)})
 
         new_cp = remap(cp)
         if EVICT_TEXT:
-            # Every in-RAM copy of the sequence (working and HEAD snapshot) drops the
-            # text; a list shared by both is rewritten once.
-            lists = {}
-            for comp in (self.comp[CP_KEY], (self.head_comp or {}).get(CP_KEY)):
-                if comp is not None:
-                    lists[id(comp["seqs"][0].texts)] = comp["seqs"][0].texts
-            for texts in lists.values():
-                for index, event in enumerate(cp.events[:len(texts)]):
-                    if id(event) in events and type(texts[index]) is not _TextRef:
-                        texts[index] = _TextRef(index)
-                        self.evicted_texts += 1
+            self._evict_texts(cp, events)
         self.saved = new_cp if self.saved is cp else remap(self.saved)
         self.cp = new_cp
         for comp in (self.comp[CP_KEY], (self.head_comp or {}).get(CP_KEY)):
             if comp is not None:
                 seq = comp["seqs"][0]
                 if seq.objs is not None:
-                    seq.objs = tuple(swap(e, events) for e in seq.objs)
-        # Production checkpoint prefix-hash chains: same hash states, new objects.
-        for entry in (projections.get("checkpoint_prefixes") or {}).values():
-            chains = entry["chains"]
-            for cid in list(chains):
-                chain = chains[cid]
-                chain["events"][:] = [swap(e, events) for e in chain["events"]]
-                first = swap(chain["first"], events)
-                if first is not chain["first"]:
-                    chain["first"] = first
-                    chains[id(first)] = chains.pop(cid)
-        # Completed knockouts and their result fingerprints, re-pointed.
+                    seq.objs = tuple(_swap(e, events) for e in seq.objs)
+        _repoint_prefix_chains(projections, events)
+        self._repoint_knockouts(knockouts, events, matches)
+        for name in ("result_match_json", "match_results"):
+            projections.pop(name, None)
+        projections["tournaments"].clear()
+        projections["fingerprints"].clear()
+        self._persist[1]["identity"].clear()
+        self._prune_scope()
+        self.evicted_matches += len(matches)
+        return len(matches)
+
+    def _evict_texts(self, cp, events):
+        """Every in-RAM copy of the sequence (working and HEAD snapshot) drops the evicted
+        events' texts; a list shared by both is rewritten once."""
+        lists = {}
+        for comp in (self.comp[CP_KEY], (self.head_comp or {}).get(CP_KEY)):
+            if comp is not None:
+                lists[id(comp["seqs"][0].texts)] = comp["seqs"][0].texts
+        for texts in lists.values():
+            for index, event in enumerate(cp.events[:len(texts)]):
+                if id(event) in events and type(texts[index]) is not _TextRef:
+                    texts[index] = _TextRef(index)
+                    self.evicted_texts += 1
+
+    def _repoint_knockouts(self, knockouts, events, matches):
+        """Completed knockouts and their result fingerprints, re-pointed to the evicted objects."""
         for key in list(knockouts):
             (authority, ordered, first), result = knockouts[key]
-            new_ordered = tuple(swap(m, matches) for m in ordered)
-            new_first = swap(first, events)
+            new_ordered = tuple(_swap(m, matches) for m in ordered)
+            new_first = _swap(first, events)
             if all(a is b for a, b in zip(new_ordered, ordered)) and new_first is first:
                 continue
             new_result = result.model_copy(update={"matches": new_ordered})
@@ -1211,14 +1250,6 @@ class L2Runtime:
             del knockouts[key]
             knockouts[(key[0], key[1], tuple(id(m) for m in new_ordered), id(new_first), key[4])] = (
                 (authority, new_ordered, new_first), new_result)
-        for name in ("result_match_json", "match_results"):
-            projections.pop(name, None)
-        projections["tournaments"].clear()
-        projections["fingerprints"].clear()
-        self._persist[1]["identity"].clear()
-        self._prune_scope()
-        self.evicted_matches += len(matches)
-        return len(matches)
 
     def _cp_text(self, index):
         """Checkpoint element ``index`` re-read from the ledger and re-authenticated.

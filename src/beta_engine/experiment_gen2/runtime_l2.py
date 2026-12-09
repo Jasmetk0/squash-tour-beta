@@ -220,6 +220,44 @@ class _Carrier(str):
     """Stands for one Tour model at the exact production round-trip call site."""
 
 
+_VALIDATION_PLANS = {}
+
+
+def _validation_plan(cls):
+    """Per field: element types of model fields, or a strict TypeAdapter (Phase 6)."""
+    import types as pytypes
+    import typing
+
+    from pydantic import BaseModel, ConfigDict, TypeAdapter
+
+    decorators = cls.__pydantic_decorators__
+    if (decorators.field_validators or decorators.root_validators or decorators.validators
+            or any(d.info.mode != "after" for d in decorators.model_validators.values())):
+        return "full"
+
+    def flat(annotation):
+        if typing.get_origin(annotation) in (typing.Union, pytypes.UnionType):
+            return tuple(x for a in typing.get_args(annotation) for x in flat(a))
+        return (annotation,)
+
+    fields = []
+    for name, info in cls.model_fields.items():
+        annotation = info.annotation
+        many = typing.get_origin(annotation) is tuple
+        args = typing.get_args(annotation)
+        inner = args[0] if many and len(args) == 2 and args[1] is Ellipsis else annotation
+        members = flat(inner)
+        models = tuple(m for m in members if isinstance(m, type) and issubclass(m, BaseModel))
+        if models and not info.metadata and all(m is type(None) or m in models for m in members):
+            fields.append((name, "models", (many, models, type(None) in members)))
+        else:
+            adapter = TypeAdapter(typing.Annotated[annotation, *info.metadata] if info.metadata else annotation,
+                                  config=ConfigDict(strict=True))
+            fields.append((name, "adapter", adapter))
+    validators = [d.func for d in decorators.model_validators.values()]
+    return fields, validators
+
+
 def _tour_elements(state):
     """id -> object of every model element directly held by a Tour authority."""
     from pydantic import BaseModel
@@ -382,7 +420,19 @@ class L2Runtime:
         for name in list(values):
             if name != "identity":
                 del values[name]
-        values["identity"].clear()
+        if INCR:
+            # Gen II-L3: memoized pure values (fingerprints, ...) of objects the
+            # current head still holds survive the step; an entry pins only an
+            # object that is alive anyway. Everything else is dropped.
+            live = _tour_elements(self.state)
+            live[id(self.state)] = self.state
+            live[id(self.cp)] = self.cp
+            live.update((id(e), e) for e in self.cp.events)
+            identity = values["identity"]
+            for key in [k for k, v in identity.items() if live.get(k[0]) is not v[0]]:
+                del identity[key]
+        else:
+            values["identity"].clear()
         projections["fingerprints"].clear()
         projections.pop("checkpoint_value_hashes", None)
         cp = self.cp
@@ -655,21 +705,59 @@ class L2Runtime:
     def _validate_tour(self, planned):
         """Validate a Tour authority whose unchanged elements are already validated.
 
-        Elements not identical to an element of the last validated Tour get the
-        complete production JSON round trip; the Tour's own model validators then
-        run over the complete value (strict python-mode validation accepts the
-        element instances as they are, so it re-runs only the cross-element rules).
+        Phase 6 correction: ``model_validate(dict_of_instances)`` re-runs the
+        validators of EVERY nested instance (measured: one ``validate_sources``
+        per Edition per call), so the Phase 6 L3 draft was still O(H). Now:
+
+        * every model element not identical to an element of the last
+          validated Tour gets the complete production JSON round trip, and
+          every element must be an instance of its declared type;
+        * every non-model field is validated by a strict ``TypeAdapter`` of its
+          exact annotation and constraints;
+        * then the model's own ``after`` validators run on the value.
+
+        Any other validator shape (before/wrap/field validators) falls back to
+        the complete production validation.
         """
         from pydantic import BaseModel
 
+        cls = type(planned)
+        plan = _VALIDATION_PLANS.get(cls)
+        if plan is None:
+            plan = _VALIDATION_PLANS[cls] = _validation_plan(cls)
+        if plan == "full":
+            return cls.model_validate_json(planned.model_dump_json())
+        fields, validators = plan
         known = self._validated
-        values = {}
-        for name in type(planned).model_fields:
-            value = values[name] = getattr(planned, name)
-            for element in (value if isinstance(value, tuple) else (value,)):
-                if isinstance(element, BaseModel) and known.get(id(element)) is not element:
-                    type(element).model_validate_json(element.model_dump_json())
-        type(planned).model_validate(values)
+        update = {}
+        for name, kind, check in fields:
+            value = getattr(planned, name)
+            if kind == "adapter":
+                check.validate_python(value, strict=True)
+                continue
+            many, types, optional = check
+            elements = value if many else (value,)
+            if many and type(value) is not tuple:
+                raise G2IntegrityError(f"Tour field {name} is not a tuple")
+            out, changed = [], False
+            for element in elements:
+                if element is None and optional and not many:
+                    out.append(element)
+                    continue
+                if not isinstance(element, types):
+                    raise G2IntegrityError(f"Tour field {name} holds a foreign value")
+                if known.get(id(element)) is not element:
+                    # The production round trip; its result REPLACES the element,
+                    # exactly as production continues with the round-tripped Tour.
+                    element = type(element).model_validate_json(element.model_dump_json())
+                    changed = True
+                out.append(element)
+            if changed:
+                update[name] = tuple(out) if many else out[0]
+        value = planned.model_copy(update=update) if update else planned
+        for validator in validators:
+            validator(value)
+        return value
 
     @contextlib.contextmanager
     def _incremental(self):
@@ -694,10 +782,26 @@ class L2Runtime:
 
         def carrier_validate(cls, data, *args, **kwargs):
             if isinstance(data, _Carrier):
-                runtime._validate_tour(data.obj)
                 if CHECK:
-                    validate(dump(data.obj))
-                return data.obj
+                    # The complete production validation must accept exactly
+                    # when the incremental one does, with an equal value.
+                    try:
+                        full = validate(dump(data.obj))
+                    except ValueError:
+                        full = None
+                    try:
+                        value = runtime._validate_tour(data.obj)
+                    except ValueError:
+                        if full is not None:
+                            raise G2IntegrityError("Incremental Tour validation rejected a valid Tour")
+                        raise
+                    if full is None:
+                        raise G2IntegrityError("Incremental Tour validation accepted what production rejects")
+                    if full != value:
+                        diff = [n for n in type(full).model_fields if getattr(full, n) != getattr(value, n)]
+                        raise G2IntegrityError(f"Production validation yields a different Tour value: {diff}")
+                    return value
+                return runtime._validate_tour(data.obj)
             return validate(data, *args, **kwargs)
 
         def saved_life(payload, *, run_id, branch_id):
@@ -921,9 +1025,12 @@ class L2Runtime:
             self.cp_fp = change[CP_KEY]["fingerprint"]
             self._cp_root = change[CP_KEY]["root"]
         if INCR:
-            with self._timed("validate"):
-                self._validate_tour(tour)
+            with self._timed("validate"), self._step_scope():  # memoized fingerprints of live objects
+                original = tour
+                tour = self._validate_tour(tour)
                 self._validated = _tour_elements(tour)
+            if CHECK and type(original).model_validate_json(original.model_dump_json()) != tour:
+                raise G2IntegrityError("Accepted Tour differs from its production round trip")
         self.state = tour
         self.tour_fingerprint = change[TOUR_KEY]["fingerprint"]
         self.receipt_ids[tour.receipts[-1].command_id] = tour.receipts[-1]
@@ -1268,6 +1375,11 @@ class L2Runtime:
                                                  "states": states}
             elif "text" in comp:
                 self.payload["content"][name] = json.loads(comp["text"])
+            elif INCR and name in SPLITS and "seqs" in self.head_comp.get(name, {}):
+                value = self._reparse_split(name, comp, self.head_comp[name], self.payload["content"][name])
+                if CHECK and value != json.loads(render_text(comp["frame"], comp["parts"])):
+                    raise G2IntegrityError(f"{name}: incremental payload parse differs from the full parse")
+                self.payload["content"][name] = value
             else:
                 self.payload["content"][name] = json.loads(render_text(comp["frame"], comp["parts"]))
         self.lineage.headers.insert(0, (revision_id, root, header))
@@ -1279,6 +1391,37 @@ class L2Runtime:
             self._saved_life += tuple(self._draft_life)
             self._saved_health = (self._saved_health or ()) + tuple(self._draft_health)
             self._draft_life, self._draft_health = [], []
+
+    @staticmethod
+    def _reparse_split(name, comp, head, old_value):
+        """Parsed value of a split component, parsing only elements whose text changed.
+
+        An element is reused only when its text is the very same string object
+        as the HEAD element at that index (strings are immutable, so the parse
+        is equal); every other element and the frame are parsed afresh. The
+        reused parsed values are plain JSON data owned by the runtime payload.
+        """
+        from beta_engine.experiment_gen2.l2 import _get, _set
+
+        value = json.loads(comp["frame"])
+        for index, (kind, path) in enumerate(SPLITS[name]):
+            part = comp["parts"][index] if index < len(comp["parts"]) else None
+            if part is None:
+                continue
+            if kind == "sub":
+                value = _set(value, path, json.loads(part[1]))
+                continue
+            texts = part[1]
+            old_seq = head["seqs"].get(index)
+            old_list, ok = _get(old_value, path)
+            old_texts = old_seq.texts if old_seq is not None else ()
+            if not ok or not isinstance(old_list, list) or len(old_list) != len(old_texts):
+                old_texts, old_list = (), []
+            limit = min(len(old_texts), len(texts))
+            value = _set(value, path, [
+                old_list[i] if i < limit and texts[i] is old_texts[i] else json.loads(texts[i])
+                for i in range(len(texts))])
+        return value
 
     def _next_sequence(self):
         if self.header["branch_id"] != self.pointer_id:

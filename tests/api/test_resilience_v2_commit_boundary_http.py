@@ -150,3 +150,37 @@ def test_failed_commit_itself_is_not_counted_as_committed(prepared, tmp_path, mo
         assert result["detail"]["failed_operation"] == "not_committed_rolled_back", result
         assert _saved_count(server) == before
         assert call("POST", tour_url(server) + "/save", body)[0] == 201
+
+
+def test_online_integrity_checks_run_one_at_a_time_and_are_bounded(prepared, tmp_path, monkeypatch):  # noqa: F811
+    import threading
+
+    from beta_engine.api.routers import admin_storage_health
+
+    database = tmp_path / "health.db"
+    compact_copy(prepared, database)
+    entered, release = threading.Event(), threading.Event()
+    real = admin_storage_health._bounded_inspection
+
+    def slow(database_path, integrity):
+        entered.set()
+        assert release.wait(30)
+        return real(database_path, integrity)
+
+    monkeypatch.setattr(admin_storage_health, "_bounded_inspection", slow)
+    url_quick = "/admin/storage/health?integrity=quick"
+    with ApiServer(database_url=f"sqlite:///{database}") as server:
+        first = {}
+        worker = threading.Thread(target=lambda: first.update(response=call("GET", server.base_url + url_quick)))
+        worker.start()
+        assert entered.wait(30)
+        status, result, _ = call("GET", server.base_url + "/admin/storage/health?integrity=full")
+        assert status == 409 and result["detail"]["code"] == "storage_check_in_progress", result
+        assert call("GET", server.base_url + "/admin/storage/health")[0] == 200  # cheap report never waits
+        release.set()
+        worker.join(30)
+        status, report, _ = first["response"]
+        assert status == 200 and report["integrity"]["ok"] is True, report
+        assert admin_storage_health.ONLINE_INTEGRITY_BUDGET_SECONDS > 0
+        status, report, _ = call("GET", server.base_url + url_quick)  # the lock was released
+        assert status == 200 and report["integrity"]["ok"] is True

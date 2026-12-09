@@ -425,7 +425,7 @@ def phase(args):
 
 def bench_open(args):
     """Fresh process: one cold open of STORE, integrity only or + sporting fold."""
-    import beta_engine.application.calendar_tour_service  # noqa: F401 - import cost excluded
+    __import__("beta_engine.application.calendar_tour_service")  # import cost excluded
     from beta_engine.experiment_gen2.ledger import G2Store
     from beta_engine.experiment_gen2.runtime import G2Runtime
     store = G2Store(args.store)

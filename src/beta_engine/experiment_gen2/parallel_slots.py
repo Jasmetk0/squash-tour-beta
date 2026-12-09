@@ -8,8 +8,13 @@ worker processes and hands the results to the UNCHANGED production
 ``accept_slot`` (which still runs every check and sorts by match id, so the
 write order is deterministic and independent of completion order).
 
-* Transfer: one canonical slot JSON per worker chunk; a worker returns each
-  match as its canonical JSON, decoded strictly in the parent.
+* Transfer (``G2_PARALLEL_TRANSFER``): ``json`` (default) — one canonical
+  slot JSON per worker chunk; a worker returns each match as its canonical
+  JSON, decoded strictly in the parent. ``pickle`` — the worker returns the
+  pickled production model, restored WITHOUT validation in the parent (the
+  worker is the same code in a child process of the same user: no new trust
+  boundary, but no strict decode either; ``G2_PARALLEL_CHECK`` still compares
+  every match with the sequential computation).
 * Retry: a crashed worker (``BrokenProcessPool``) restarts the pool and the
   missing chunks are recomputed (deterministic: same seeds, same inputs);
   after ``MAX_RESTARTS`` the parent computes them itself.
@@ -21,8 +26,10 @@ write order is deterministic and independent of completion order).
 
 from __future__ import annotations
 
+import importlib
 import multiprocessing
 import os
+import pickle
 import time
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
@@ -32,10 +39,17 @@ _installed = {}
 
 
 def _worker_init():
-    import beta_engine.domain.tournaments.calendar_global_slots  # noqa: F401 - warm import once
+    importlib.import_module("beta_engine.domain.tournaments.calendar_global_slots")  # warm import once
 
 
-def _work(slot_json, ids):
+def transfer():
+    mode = os.environ.get("G2_PARALLEL_TRANSFER", "json")
+    if mode not in ("json", "pickle"):
+        raise ValueError("G2_PARALLEL_TRANSFER must be json or pickle")
+    return mode
+
+
+def _work(slot_json, ids, mode="json"):
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot, calculate_match
 
     crash = os.environ.get("G2_PARALLEL_CRASH_ONCE")
@@ -46,13 +60,16 @@ def _work(slot_json, ids):
         if crash and os.path.exists(crash):
             os.remove(crash)
             os._exit(17)
-        out.append((match_id, calculate_match(slot, items[match_id]).model_dump_json()))
+        match = calculate_match(slot, items[match_id])
+        out.append((match_id, pickle.dumps(match, pickle.HIGHEST_PROTOCOL) if mode == "pickle"
+                     else match.model_dump_json()))
     return out
 
 
 class SlotPool:
     def __init__(self, workers):
         self.workers = workers
+        self.mode = transfer()
         self.pool = None
         self.stats = {"slots": 0, "matches": 0, "restarts": 0, "parent_fallback": 0,
                       "transfer_bytes": 0, "seconds": 0.0, "checked": 0}
@@ -63,6 +80,17 @@ class SlotPool:
             ctx.set_forkserver_preload(["beta_engine.domain.tournaments.calendar_global_slots"])
             self.pool = ProcessPoolExecutor(self.workers, mp_context=ctx, initializer=_worker_init)
         return self.pool
+
+    def _worker_hwm_mb(self):
+        """Sum of the live workers' peak RSS (VmHWM): the pool's own memory cost."""
+        total = 0
+        for pid in list(getattr(self.pool, "_processes", None) or {}):
+            try:
+                with open(f"/proc/{pid}/status") as status:
+                    total += next(int(line.split()[1]) for line in status if line.startswith("VmHWM:"))
+            except (OSError, StopIteration):
+                continue
+        return total // 1024
 
     def close(self):
         if self.pool is not None:
@@ -76,7 +104,7 @@ class SlotPool:
             if not missing:
                 break
             pool = self._pool()
-            futures = [(chunk, pool.submit(_work, slot_json, chunk)) for chunk in missing]
+            futures = [(chunk, pool.submit(_work, slot_json, chunk, self.mode)) for chunk in missing]
             missing = []
             for chunk, future in futures:
                 try:
@@ -103,7 +131,12 @@ class SlotPool:
         ids = [item.match_id for item in items]
         chunks = [ids[i::self.workers] for i in range(self.workers) if ids[i::self.workers]]
         texts, missing = self._run_chunks(slot.model_dump_json(), chunks)
-        results = {mid: CalendarContinuationMatch.model_validate_json(text) for mid, text in texts.items()}
+        if self.mode == "pickle":
+            results = {mid: pickle.loads(data) for mid, data in texts.items()}
+            if any(type(m) is not CalendarContinuationMatch for m in results.values()):
+                raise TypeError("A worker returned something other than a CalendarContinuationMatch")
+        else:
+            results = {mid: CalendarContinuationMatch.model_validate_json(text) for mid, text in texts.items()}
         self.stats["transfer_bytes"] += sum(len(t) for t in texts.values())
         by_id = {item.match_id: item for item in items}
         for mid in (mid for chunk in missing for mid in chunk):  # the pool kept failing: the parent computes
@@ -112,6 +145,7 @@ class SlotPool:
         if os.environ.get("G2_PARALLEL_CHECK") == "1":
             self._check(slot, items, results, sequential)
         self.stats["slots"] += 1
+        self.stats["worker_hwm_mb"] = max(self.stats.get("worker_hwm_mb", 0), self._worker_hwm_mb())
         self.stats["matches"] += len(items)
         self.stats["seconds"] += time.perf_counter() - started
         return results

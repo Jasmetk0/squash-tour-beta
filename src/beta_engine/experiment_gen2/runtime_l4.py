@@ -63,6 +63,9 @@ NATIVE_WEEK_SCHEMA = "calendar_native_sporting_week.v1"
 AUDIT_MODES = ("full", "none", "stream", "defer")
 HISTORY_LRU = int(os.environ.get("G2_L4_LRU", "4"))  # decoded historical events kept for queries
 HISTORIC_BLOB_BATCH = 64
+# Share equal decoded values while streaming (G2_SHARE=1 required); G2_L4_STREAM_SHARE=0 restores
+# the Phase 7 first cut (sharing only at the end of the open) for comparison.
+STREAM_SHARE = os.environ.get("G2_L4_STREAM_SHARE", "1") == "1"
 
 
 def enabled():
@@ -259,6 +262,11 @@ class L4Runtime(L2Runtime):
 
         seq = self.comp[CP_KEY]["seqs"][0]
         texts, links = seq.texts, seq.links
+        share = None
+        if _l2.SHARE and STREAM_SHARE:
+            from beta_engine.experiment_gen2.intern import StreamShare
+
+            share = StreamShare()  # one table for this open; equal values shared while streaming
         self.cp = self.saved = GlobalCompetitionCheckpoint.model_construct(**values, events=())
         events, week, settles, peak_full = [], self.cp.week.ordinal, 0, 0
         for index in range(len(links)):
@@ -268,6 +276,8 @@ class L4Runtime(L2Runtime):
             hasher.update((("," if index else "") + body).encode())
             states.append(hasher)
             del body
+            if share is not None:
+                share.root(event)
             events.append(event)
             for match in getattr(event, "accepted", ()) or ():
                 self.match_index[match.match_id] = index
@@ -279,6 +289,7 @@ class L4Runtime(L2Runtime):
                 settles += 1
                 events = list(self.cp.events)
         self._settle(completed_tournaments)
+        self.stream_share_stats = share.stats if share is not None else None
         return settles, peak_full
 
     def _decode_checkpoint(self):

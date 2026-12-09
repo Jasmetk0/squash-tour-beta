@@ -35,8 +35,9 @@
    "ok": true
   }
  ],
- "open_evicted_s": 5.628,
- "compat_hash_evicted_s": 0.032,
- "rehydrate_s_per_match": 0.0315,
+ "open_evicted_s": 6.711,
+ "compat_hash_evicted_s": 0.036,
+ "rehydrate_s_per_match": 0.1107,
  "ok": true
 }
+EXIT 0

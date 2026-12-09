@@ -100,6 +100,66 @@ a dekóduje ji. Dekódované historické události drží omezená LRU
 Hlavní benchmarky běží s `stream` nebo `none`, **bez atestace K-17**
 (zadání §4).
 
+### 2.4 Průběžné sdílení hodnot (oprava po B6)
+
+B6 (256 hráčů, 24 týdnů) ukázalo, že první verze L4 omezila detail, ale
+ne kostry událostí. Profil otevření úložiště z týdne 24
+(`scripts/experiment_gen2_l4_memphase.py`, 121 událostí, 1 278 receiptů):
+
+- během streamu rostly živé objekty ze 4,0 na 17,7 milionu bloků (RSS 2,8 GB);
+- `share_values` z L3 běží až na konci otevření a sníží je z 22,7 na
+  6,3 milionu. **72 % objektů jsou duplikáty**, hlavně snímek všech hráčů
+  (`GlobalSlot.players`) v každém slotu;
+- špička tak vznikne dřív, než se duplikáty sloučí, a RSS kvůli
+  fragmentaci pymalloc už neklesne.
+
+Oprava (`intern.StreamShare`, `G2_L4_STREAM_SHARE`, výchozí zapnuto):
+
+- každá událost se sdílí hned po dekódování proti jedné kanonické tabulce
+  otevření;
+- tabulka `seen` se po každé události maže, takže nic nedrží původní
+  duplikáty;
+- pole `accepted` (záznamy zápasů s detailem) se nevstupuje: zápasy jsou
+  unikátní a tabulka nesmí držet naživu detail, který se pak vyřazuje.
+
+Pravidla shody jsou táž jako v L3 (`intern.py`): přesná rovnost
+`frozen` hodnot, float podle bitů, měnitelné kontejnery se nikdy nesdílejí.
+Tabulka žije jedno otevření.
+
+**Dva neúspěšné pokusy o totéž ve `stream` foldu** (fold staví vlastní kopii
+koster uzavřených týdnů):
+
+1. Nahradit porovnané přehrané události objekty HEAD a přesměrovat identitní
+   memo jako `evict_detail`. Další krok přehrávání pak přepočítával výsledek
+   turnaje nad zápasy HEAD, jejichž memo přehrávač neměl, a tripwire
+   vyřazeného detailu otevření **uzavřeně zastavil** (`G2EvictedDetail`).
+   Správně, ale nepoužitelně.
+2. Sdílet jen `players` uzavřených přehraných událostí s tabulkou HEAD.
+   Korektní (matice 30/30), ale špička se nezměnila: 4,58 GB proti
+   4,63 GB. Odstraněno. Špička foldu tedy nevzniká ze snímků hráčů, ale
+   z dalších přehrávaných struktur (plánované zápasy, autority, přehrávaný
+   stav Tour s rankingy). Jejich sloučení s HEAD vyžaduje sjednotit memo
+   přehrávače a runtime (§9.3).
+
+Měření: úložiště B6 po týdnu 24 (256 hráčů, 121 událostí, 1 278 receiptů,
+`p256-w24`), jedno otevření, pymalloc
+(`mem-p256w24-*.json`):
+
+| | sdílení na konci (první L4) | průběžné sdílení |
+|---|---:|---:|
+| `none`: RSS na konci streamu | 2 820 MB | **1 318 MB** |
+| `none`: živé bloky na konci streamu | 17,7 M | **5,0 M** |
+| `none`: špička otevření (VmHWM) | 4 539 MB | **2 696 MB** |
+| `none`: RSS po otevření | 3 776 MB | **2 150 MB** |
+| `none`: čas otevření | 340 s | 390 s |
+| `stream`: špička otevření | — | 4 634 MB |
+| `stream`: čas otevření (z toho fold) | — | 1 471 s (1 060 s) |
+
+Zbývající špička bez auditu vzniká po streamu, v produkčním dekódování
+autority Tour a jejích 1 278 receiptů (5,0 → 10,0 M bloků). S auditem
+dominuje `stream` fold (+1,9 GB), který staví vlastní kopii koster
+uzavřených týdnů.
+
 ## 3. Nové kontrakty (všechny neschválené)
 
 ### K-18: omezený sémantický fold

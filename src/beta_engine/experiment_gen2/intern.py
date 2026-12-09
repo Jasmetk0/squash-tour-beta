@@ -36,9 +36,10 @@ _SCALARS = (str, int, bool, type(None), bytes)
 
 
 class _Pass:
-    __slots__ = ("table", "seen", "stats")
+    __slots__ = ("table", "seen", "stats", "skip")
 
-    def __init__(self):
+    def __init__(self, skip=frozenset()):
+        self.skip = skip  # field names whose subtrees are left untouched (Gen II-L4 streaming)
         self.table = {}   # structural key -> canonical object
         self.seen = {}    # id(original) -> (original, canonical): visit each object once
         self.stats = {"visited": 0, "shared": 0}
@@ -68,6 +69,8 @@ class _Pass:
         elif isinstance(value, BaseModel) and value.model_config.get("frozen"):
             fields = value.__dict__
             for name, child in list(fields.items()):
+                if name in self.skip:
+                    continue
                 shared = self.walk(child)
                 if shared is not child:
                     fields[name] = shared  # equal deep-immutable value; frozen model internals
@@ -92,3 +95,32 @@ def share_values(roots):
         return state.stats
     finally:
         sys.setrecursionlimit(limit)
+
+
+class StreamShare:
+    """Gen II-L4: share each streamed root's values as soon as it is decoded.
+
+    One canonical table lives for one cold open (it holds only canonical values
+    that the decoded roots reference anyway). ``seen`` is cleared after every
+    root, so no ORIGINAL duplicate stays referenced once its root is shared.
+    ``skip`` names fields never entered: a checkpoint event's ``accepted`` match
+    records are unique values, and their match detail must stay evictable, so
+    the table must not reference it.
+    """
+
+    def __init__(self, skip=frozenset({"accepted"})):
+        self.state = _Pass(skip)
+
+    def root(self, value):
+        limit = sys.getrecursionlimit()
+        sys.setrecursionlimit(max(limit, 20000))
+        try:
+            self.state.walk(value, root=True)
+        finally:
+            sys.setrecursionlimit(limit)
+            self.state.seen.clear()
+        return value
+
+    @property
+    def stats(self):
+        return {**self.state.stats, "canonical_values": len(self.state.table)}

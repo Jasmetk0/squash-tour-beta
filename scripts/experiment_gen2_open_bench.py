@@ -38,7 +38,7 @@ def main():
     parser.add_argument("--label", default="")
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / "src"))
-    import beta_engine.application.calendar_tour_service  # noqa: F401 - import cost excluded
+    __import__("beta_engine.application.calendar_tour_service")  # import cost excluded
     from beta_engine.experiment_gen2.l2 import L2Store
     from beta_engine.experiment_gen2.runtime_l4 import runtime_class
 

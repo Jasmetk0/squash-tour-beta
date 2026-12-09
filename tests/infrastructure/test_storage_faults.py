@@ -199,22 +199,27 @@ def _child_evidence(repository, service):
 
 
 @pytest.mark.smoke
-def test_interrupted_legacy_next_season_bootstrap_fails_closed_and_the_same_command_completes_it_exactly(tmp_path):
-    """Before: an I/O error silently dropped every carried origin, and any crash
-    after the child Run row blocked the child forever ("no season state")."""
+def _bootstrap(service):
+    return service.bootstrap_next_season_run(run_id="run-parent", child_run_id="run-child")
+
+
+def _parent_copies(tmp_path, names):
     parent_db = tmp_path / "parent.db"
-    engine, repository, service = _legacy_service(parent_db)
+    engine, _repository, service = _legacy_service(parent_db)
     service.initialize_run(run_id="run-parent", season=2027, seed=6767, config_version=None, config_fingerprint=None)
     service.simulate_full_season(run_id="run-parent")
     service.rollover_to_next_season(run_id="run-parent")
     engine.dispose()
-    copies = {name: tmp_path / f"{name}.db" for name in ("control", "read-fault", "write-fault")}
+    copies = {name: tmp_path / f"{name}.db" for name in names}
     for path in copies.values():
         with closing(sqlite3.connect(parent_db)) as source, closing(sqlite3.connect(path)) as target:
             source.backup(target)
+    return copies
 
-    engine, repository, service = _legacy_service(copies["control"])
-    service.bootstrap_next_season_run(run_id="run-parent", child_run_id="run-child")
+
+def _uninterrupted_control(path):
+    engine, repository, service = _legacy_service(path)
+    _bootstrap(service)
     control = _child_evidence(repository, service)
     parent = {row.player_id: row for row in service.list_generated_player_provenance(run_id="run-parent")}
     carried = [row for row in service.list_generated_player_provenance(run_id="run-child")
@@ -222,55 +227,75 @@ def test_interrupted_legacy_next_season_bootstrap_fails_closed_and_the_same_comm
     assert carried and all(row.origin_source_type is not None for row in carried)
     assert all(row.origin_season == parent[row.player_id].origin_season for row in carried)
     engine.dispose()
+    return control
 
-    # (1) Disk I/O error while reading the parent's provenance.
-    engine, repository, service = _legacy_service(copies["read-fault"])
-    armed = {"on": True}
 
-    def io_error_on_parent_provenance(_conn, _cursor, statement, parameters, *_args):
+def _io_error_on_parent_provenance(armed):
+    def listener(_conn, _cursor, statement, parameters, *_args):
         if armed["on"] and "FROM run_generated_player_provenance" in statement and "run-parent" in repr(parameters):
             exc = sqlite3.OperationalError("disk I/O error")
             exc.sqlite_errorcode, exc.sqlite_errorname = 10, "SQLITE_IOERR"
             raise exc
+    return listener
 
-    event.listen(engine, "before_cursor_execute", io_error_on_parent_provenance)
+
+def _assert_read_fault_fails_closed_then_completes(path, control):
+    """(1) Disk I/O error while reading the parent's provenance."""
+    engine, repository, service = _legacy_service(path)
+    armed = {"on": True}
+    event.listen(engine, "before_cursor_execute", _io_error_on_parent_provenance(armed))
     with pytest.raises(OperationalError, match="disk I/O error"):
-        service.bootstrap_next_season_run(run_id="run-parent", child_run_id="run-child")
+        _bootstrap(service)
     assert repository.load_season_state(run_id="run-child") is None
     assert repository.list_generated_player_provenance(run_id="run-child") == []
     armed["on"] = False
-    assert service.bootstrap_next_season_run(run_id="run-parent", child_run_id="run-child").already_bootstrapped is False
+    assert _bootstrap(service).already_bootstrapped is False
     assert _child_evidence(repository, service) == control
-    assert service.bootstrap_next_season_run(run_id="run-parent", child_run_id="run-child").already_bootstrapped is True
+    assert _bootstrap(service).already_bootstrapped is True
     assert _child_evidence(repository, service) == control
     engine.dispose()
 
-    # (2) Real SQLITE_FULL after provenance was committed, before players/state.
-    engine, repository, service = _legacy_service(copies["write-fault"])
+
+def _exhaust_pages(engine):
+    with engine.connect() as connection:
+        driver = connection.connection.driver_connection
+        pages = driver.execute("PRAGMA page_count").fetchone()[0]
+        driver.execute(f"PRAGMA max_page_count={pages}")
+        try:
+            driver.execute("CREATE TABLE exhausted (body BLOB)")
+            driver.execute("INSERT INTO exhausted VALUES (zeroblob(1000000))")
+        finally:
+            driver.execute("PRAGMA max_page_count=4294967294")
+
+
+def _assert_disk_full_after_provenance_then_completes(path, control):
+    """(2) Real SQLITE_FULL after provenance was committed, before players/state."""
+    engine, repository, service = _legacy_service(path)
     real_replace = repository.replace_next_season_players
 
     def disk_full(**kwargs):
         if kwargs.get("run_id") == "run-child":
-            with engine.connect() as connection:
-                driver = connection.connection.driver_connection
-                pages = driver.execute("PRAGMA page_count").fetchone()[0]
-                driver.execute(f"PRAGMA max_page_count={pages}")
-                try:
-                    driver.execute("CREATE TABLE exhausted (body BLOB)")
-                    driver.execute("INSERT INTO exhausted VALUES (zeroblob(1000000))")
-                finally:
-                    driver.execute("PRAGMA max_page_count=4294967294")
+            _exhaust_pages(engine)
         return real_replace(**kwargs)
 
     repository.replace_next_season_players = disk_full
     with pytest.raises(sqlite3.OperationalError) as raised:
-        service.bootstrap_next_season_run(run_id="run-parent", child_run_id="run-child")
+        _bootstrap(service)
     assert classify_storage_error(raised.value).kind == STORAGE_FULL
     assert repository.load_season_state(run_id="run-child") is None
     repository.replace_next_season_players = real_replace
-    service.bootstrap_next_season_run(run_id="run-parent", child_run_id="run-child")
+    _bootstrap(service)
     assert _child_evidence(repository, service) == control
     engine.dispose()
+
+
+def test_interrupted_legacy_next_season_bootstrap_fails_closed_and_the_same_command_completes_it_exactly(tmp_path):
+    """Before: an I/O error silently dropped every carried origin, and any crash
+    after the child Run row blocked the child forever ("no season state")."""
+    copies = _parent_copies(tmp_path, ("control", "read-fault", "write-fault"))
+    control = _uninterrupted_control(copies["control"])
+    _assert_read_fault_fails_closed_then_completes(copies["read-fault"], control)
+    _assert_disk_full_after_provenance_then_completes(copies["write-fault"], control)
 
 
 def test_atomic_json_replacement_is_durable_and_disk_full_keeps_original(tmp_path, monkeypatch):

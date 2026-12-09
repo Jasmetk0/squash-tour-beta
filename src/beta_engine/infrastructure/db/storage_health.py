@@ -71,19 +71,74 @@ def _existing_parent(path: Path) -> Path:
     return Path.cwd()
 
 
+def _inspect_sqlite(path: Path, integrity: str, report: dict, reasons: list) -> None:
+    """Fill the SQLite section through one read-only connection."""
+    try:
+        with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=5)) as connection:
+            report["sqlite"] = _sqlite_facts(connection)
+            if integrity != "none":
+                rows = _integrity_rows(connection, integrity)
+                report["integrity"].update(ok=rows == ["ok"], messages=rows)
+                if rows != ["ok"]:
+                    reasons.append(_reason("integrity_failed", "critical"))
+    except sqlite3.Error as exc:
+        fault = classify_storage_error(exc)
+        corrupt = fault is not None and fault.kind == "storage_corrupt"
+        report["integrity"].update(ok=False if integrity != "none" else None, messages=[str(exc)])
+        reasons.append(_reason("integrity_failed" if corrupt else "database_unreadable", "critical"))
+
+
+def _sqlite_facts(connection: sqlite3.Connection) -> dict:
+    def pragma(name: str):
+        return connection.execute(f"PRAGMA {name}").fetchone()[0]
+
+    return {
+        "library_version": sqlite3.sqlite_version,
+        "page_size": pragma("page_size"),
+        "page_count": pragma("page_count"),
+        "freelist_count": pragma("freelist_count"),
+        "journal_mode": pragma("journal_mode"),
+    }
+
+
+def _integrity_rows(connection: sqlite3.Connection, integrity: str) -> list:
+    statement = "PRAGMA quick_check" if integrity == "quick" else "PRAGMA integrity_check"
+    return [row[0] for row in connection.execute(statement).fetchmany(MAX_INTEGRITY_MESSAGES)]
+
+
+def _space_reason(free: int, critical: int, warning: int) -> dict | None:
+    if free < critical:
+        return _reason("free_space_critical", "critical")
+    if free < warning:
+        return _reason("free_space_low", "warning")
+    return None
+
+
+def _status(reasons: list) -> str:
+    severities = {reason["severity"] for reason in reasons}
+    if "critical" in severities:
+        return "critical"
+    return "warning" if severities else "ok"
+
+
 def inspect_storage(database: Path | str, *, integrity: str = "none") -> dict:
     if integrity not in INTEGRITY_MODES:
         raise ValueError(f"integrity must be one of {', '.join(INTEGRITY_MODES)}")
     path = Path(database).resolve()
     wal, shm = Path(str(path) + "-wal"), Path(str(path) + "-shm")
     usage = shutil.disk_usage(_existing_parent(path))
+    database_bytes, wal_bytes = _size(path), _size(wal)
+    footprint = database_bytes + wal_bytes
+    critical = max(CRITICAL_FREE_FLOOR, footprint // 2)
+    warning = max(WARNING_FREE_FLOOR, footprint * 2)
+    reasons: list = []
     report = {
         "schema_version": SCHEMA_VERSION,
         "database": {
             "path": str(path),
             "exists": path.is_file(),
-            "database_bytes": _size(path),
-            "wal_bytes": _size(wal),
+            "database_bytes": database_bytes,
+            "wal_bytes": wal_bytes,
             "shared_memory_present": shm.exists(),
         },
         "volume": {"free_bytes": usage.free, "total_bytes": usage.total},
@@ -91,48 +146,18 @@ def inspect_storage(database: Path | str, *, integrity: str = "none") -> dict:
         "integrity": {"mode": integrity, "ok": None, "messages": []},
         "durability": {"journal_mode_expected": "wal", "synchronous_pinned": SYNCHRONOUS_FULL},
         "thresholds": {
-            "critical_free_bytes": None, "warning_free_bytes": None, "provisional": True,
+            "critical_free_bytes": critical, "warning_free_bytes": warning, "provisional": True,
         },
-        "reasons": [],
+        "reasons": reasons,
         "status": "ok",
     }
-    reasons = report["reasons"]
-    footprint = report["database"]["database_bytes"] + report["database"]["wal_bytes"]
-    critical = max(CRITICAL_FREE_FLOOR, footprint // 2)
-    warning = max(WARNING_FREE_FLOOR, footprint * 2)
-    report["thresholds"].update(critical_free_bytes=critical, warning_free_bytes=warning)
 
-    if not report["database"]["exists"]:
-        reasons.append(_reason("database_missing", "critical"))
+    if report["database"]["exists"]:
+        _inspect_sqlite(path, integrity, report, reasons)
     else:
-        try:
-            with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=5)) as connection:
-                pragma = lambda name: connection.execute(f"PRAGMA {name}").fetchone()[0]  # noqa: E731
-                report["sqlite"] = {
-                    "library_version": sqlite3.sqlite_version,
-                    "page_size": pragma("page_size"),
-                    "page_count": pragma("page_count"),
-                    "freelist_count": pragma("freelist_count"),
-                    "journal_mode": pragma("journal_mode"),
-                }
-                if integrity != "none":
-                    statement = "PRAGMA quick_check" if integrity == "quick" else "PRAGMA integrity_check"
-                    rows = [row[0] for row in connection.execute(statement).fetchmany(MAX_INTEGRITY_MESSAGES)]
-                    report["integrity"].update(ok=rows == ["ok"], messages=rows)
-                    if rows != ["ok"]:
-                        reasons.append(_reason("integrity_failed", "critical"))
-        except sqlite3.Error as exc:
-            fault = classify_storage_error(exc)
-            report["integrity"].update(ok=False if integrity != "none" else None, messages=[str(exc)])
-            reasons.append(_reason(
-                "integrity_failed" if fault is not None and fault.kind == "storage_corrupt" else "database_unreadable",
-                "critical",
-            ))
-
-    if usage.free < critical:
-        reasons.append(_reason("free_space_critical", "critical"))
-    elif usage.free < warning:
-        reasons.append(_reason("free_space_low", "warning"))
-    severities = {reason["severity"] for reason in reasons}
-    report["status"] = "critical" if "critical" in severities else "warning" if severities else "ok"
+        reasons.append(_reason("database_missing", "critical"))
+    space = _space_reason(usage.free, critical, warning)
+    if space is not None:
+        reasons.append(space)
+    report["status"] = _status(reasons)
     return report

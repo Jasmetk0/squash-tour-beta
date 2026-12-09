@@ -195,22 +195,33 @@ def _sqlite_code(exc: sqlite3.Error) -> int | None:
     return None
 
 
+def _classify_sqlite(exc: sqlite3.Error) -> StorageFault | None:
+    primary = _sqlite_code(exc)
+    kind = _PRIMARY_KIND.get(primary)
+    if kind is None:
+        return None
+    name = getattr(exc, "sqlite_errorname", None) or _PRIMARY_NAME[primary]
+    return _fault(kind, str(name))
+
+
+def _classify_os(exc: OSError) -> StorageFault | None:
+    if isinstance(exc, (ConnectionError, TimeoutError)):
+        return None  # network/timeouts are not storage faults
+    kind = _ERRNO_KIND.get(exc.errno)
+    if kind is None:
+        return None
+    return _fault(kind, errno.errorcode.get(exc.errno, str(exc.errno)))
+
+
 def _classify_one(exc: BaseException) -> StorageFault | None:
     if isinstance(exc, StorageUnavailableError):
         return exc.fault
     if isinstance(exc, MemoryError):
         return _fault(MEMORY_EXHAUSTED, "MemoryError")
     if isinstance(exc, sqlite3.Error):
-        primary = _sqlite_code(exc)
-        kind = _PRIMARY_KIND.get(primary)
-        if kind is not None:
-            name = getattr(exc, "sqlite_errorname", None) or _PRIMARY_NAME[primary]
-            return _fault(kind, str(name))
-        return None
-    if isinstance(exc, OSError) and not isinstance(exc, (ConnectionError, TimeoutError)):
-        kind = _ERRNO_KIND.get(exc.errno)
-        if kind is not None:
-            return _fault(kind, errno.errorcode.get(exc.errno, str(exc.errno)))
+        return _classify_sqlite(exc)
+    if isinstance(exc, OSError):
+        return _classify_os(exc)
     return None
 
 

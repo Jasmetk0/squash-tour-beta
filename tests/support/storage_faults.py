@@ -32,9 +32,12 @@ class StorageFaultInjector:
     def remove(self) -> None:
         event.remove(self.engine, "before_cursor_execute", self._before)
 
-    def _before(self, conn, _cursor, _statement, _parameters, _context, _executemany):
+    def _before(self, conn, *_execution):
         driver = conn.connection.driver_connection
-        key = id(driver)
+        self._apply_page_limit(driver, id(driver))
+        self._apply_writer_wait(driver, id(driver))
+
+    def _apply_page_limit(self, driver, key) -> None:
         if self.disk_full:
             pages = driver.execute("PRAGMA page_count").fetchone()[0]
             driver.execute(f"PRAGMA max_page_count={pages}")
@@ -42,6 +45,8 @@ class StorageFaultInjector:
         elif key in self._limited:
             driver.execute(f"PRAGMA max_page_count={UNLIMITED_PAGES}")
             self._limited.discard(key)
+
+    def _apply_writer_wait(self, driver, key) -> None:
         if self.busy_timeout_ms is not None:
             driver.execute(f"PRAGMA busy_timeout={self.busy_timeout_ms}")
             self._short_wait.add(key)

@@ -330,15 +330,12 @@ def test_archive_validation_out_of_temporary_space_is_not_reported_as_an_invalid
         assert json.loads(body)["can_restore"] is True
 
 
-def test_full_simulation_task_stops_on_disk_full_and_explicit_recovery_matches_control(tmp_path, monkeypatch):
-    """Real SQLITE_FULL inside the server worker's first sporting child write."""
-    import threading
+_FULL_SIMULATION_WORKER = "full-simulation-tasks"
 
-    from sqlalchemy import event
 
+def _full_simulation_base(tmp_path):
     from beta_engine.domain.calendar.run_calendar import RunCalendar
     from tests.api.test_calendar_tour_flow import setup
-    from tests.api.test_native_full_simulation_tasks import reviewed, save_tour, scope, wait
 
     source, base = tmp_path / "setup.db", tmp_path / "base.db"
     with pytest.MonkeyPatch.context() as patch:
@@ -349,44 +346,76 @@ def test_full_simulation_task_stops_on_disk_full_and_explicit_recovery_matches_c
             setup(server, RunCalendar(5, 4, 2040, 2), count=4)
         engine_of(server).dispose()
     compact_copy(source, base)
+    return base
 
-    def run(label, fault):
-        database = tmp_path / f"{label}.db"
-        compact_copy(base, database)
-        with deterministic_ids(monkeypatch), ApiServer(database_url=f"sqlite:///{database}") as server:
-            faults = StorageFaultInjector(engine_of(server))
 
-            @event.listens_for(engine_of(server), "before_cursor_execute")
-            def _arm(_conn, _cursor, statement, *_args):
-                if (fault and threading.current_thread().name == "full-simulation-tasks"
-                        and statement.startswith("UPDATE calendar_player_sporting_checkpoints")):
-                    faults.disk_full = True
+def _fill_disk_at_first_worker_checkpoint(server, faults):
+    """Arm a full disk at the worker's first sporting child write."""
+    import threading
 
-            before = inspect(server)
-            command_body = reviewed(server, {"season_index": 0, "week": 4}, name="disk-full-native")
-            status, ack, _ = call("POST", scope(server) + "/tasks", {"request_id": "start", "command": command_body})
-            assert status == 202, ack
-            task = wait(server, ack["task_id"], allow_failed=True)
-            if fault:
-                faults.disk_full = False
-                assert task["state"] == "failed", task
-                assert task["error"].startswith("storage_full (SQLITE_FULL)"), task["error"]
-                assert inspect(server)["state"] == before["state"]
-                assert integrity(database) == [("ok",)]
-                fault = False
-                recover = {"request_id": "recover", "action": "recover", "expected_revision": task["revision"],
-                           "operator_label": "Admin", "audit_reason": "Disk space freed; recover the original task"}
-                status, result, _ = call("POST", scope(server) + "/tasks/" + task["task_id"] + "/continue", recover)
-                assert status == 202, result
-                task = wait(server, task["task_id"])
-            assert task["state"] == "awaiting_operator", task
-            save_tour(server)
-            resume = {"request_id": "after-save", "action": "resume", "expected_revision": task["revision"],
-                      "operator_label": "Admin", "audit_reason": "Saved and reviewed; continue the original task"}
-            status, result, _ = call("POST", scope(server) + "/tasks/" + task["task_id"] + "/continue", resume)
-            assert status == 202, result
-            task = wait(server, task["task_id"])
-            final = inspect(server)
-            return task["current_week"], final["state"], final["tour_fingerprint"], final["checkpoint_fingerprint"]
+    from sqlalchemy import event
 
-    assert run("fault", True) == run("control", False)
+    def arm(_conn, _cursor, statement, *_args):
+        on_worker = threading.current_thread().name == _FULL_SIMULATION_WORKER
+        if on_worker and statement.startswith("UPDATE calendar_player_sporting_checkpoints"):
+            faults.disk_full = True
+
+    event.listen(engine_of(server), "before_cursor_execute", arm)
+    return arm
+
+
+_RECOVER = {"request_id": "recover", "action": "recover",
+            "audit_reason": "Disk space freed; recover the original task"}
+_RESUME = {"request_id": "after-save", "action": "resume",
+           "audit_reason": "Saved and reviewed; continue the original task"}
+
+
+def _continue_task(server, task, step):
+    from tests.api.test_native_full_simulation_tasks import scope, wait
+
+    body = {**step, "expected_revision": task["revision"], "operator_label": "Admin"}
+    status, result, _ = call("POST", scope(server) + "/tasks/" + task["task_id"] + "/continue", body)
+    assert status == 202, result
+    return wait(server, task["task_id"])
+
+
+def _recover_from_disk_full(server, database, faults, task, before):
+    faults.disk_full = False
+    assert task["state"] == "failed", task
+    assert task["error"].startswith("storage_full (SQLITE_FULL)"), task["error"]
+    assert inspect(server)["state"] == before["state"]
+    assert integrity(database) == [("ok",)]
+    return _continue_task(server, task, _RECOVER)
+
+
+def _run_full_simulation(tmp_path, monkeypatch, base, label, *, disk_full):
+    from sqlalchemy import event
+
+    from tests.api.test_native_full_simulation_tasks import reviewed, save_tour, scope, wait
+
+    database = tmp_path / f"{label}.db"
+    compact_copy(base, database)
+    with deterministic_ids(monkeypatch), ApiServer(database_url=f"sqlite:///{database}") as server:
+        faults = StorageFaultInjector(engine_of(server))
+        armer = _fill_disk_at_first_worker_checkpoint(server, faults) if disk_full else None
+        before = inspect(server)
+        command_body = reviewed(server, {"season_index": 0, "week": 4}, name="disk-full-native")
+        status, ack, _ = call("POST", scope(server) + "/tasks", {"request_id": "start", "command": command_body})
+        assert status == 202, ack
+        task = wait(server, ack["task_id"], allow_failed=True)
+        if armer is not None:
+            event.remove(engine_of(server), "before_cursor_execute", armer)
+            task = _recover_from_disk_full(server, database, faults, task, before)
+        assert task["state"] == "awaiting_operator", task
+        save_tour(server)
+        task = _continue_task(server, task, _RESUME)
+        final = inspect(server)
+        return task["current_week"], final["state"], final["tour_fingerprint"], final["checkpoint_fingerprint"]
+
+
+def test_full_simulation_task_stops_on_disk_full_and_explicit_recovery_matches_control(tmp_path, monkeypatch):
+    """Real SQLITE_FULL inside the server worker's first sporting child write."""
+    base = _full_simulation_base(tmp_path)
+    faulted = _run_full_simulation(tmp_path, monkeypatch, base, "fault", disk_full=True)
+    control = _run_full_simulation(tmp_path, monkeypatch, base, "control", disk_full=False)
+    assert faulted == control

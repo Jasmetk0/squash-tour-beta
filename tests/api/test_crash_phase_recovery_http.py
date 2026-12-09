@@ -97,55 +97,68 @@ def _comparable(view, saved_history):
     return {k: v for k, v in view.items() if k not in ignored}, kinds
 
 
+def _base_database(source, tmp_path, monkeypatch, operation):
+    """The database the operation starts from; Save needs a committed unsaved change."""
+    if operation == "execute":
+        return source
+    base = tmp_path / "unsaved.db"
+    compact_copy(source, base)
+    with deterministic_ids(monkeypatch):
+        with ApiServer(database_url=f"sqlite:///{base}") as server:
+            body = _execute_request(server, "crash-match")
+            assert call("POST", tour_url(server) + "/execute", body)[0] == 201
+    return base
+
+
+def _request_body(engine, operation):
+    return _execute_request(engine, "crash-match") if operation == "execute" else _save_request(engine)
+
+
+def _crash_once(database, tmp_path, *, operation, phase, suffix):
+    """Send the command to a server process that dies at ``phase``; return the body."""
+    with EngineProcess(database, phase=phase, suffix=suffix, directory=tmp_path) as engine:
+        body = _request_body(engine, operation)
+        with pytest.raises(OSError):  # connection reset/closed: no reply at all
+            call("POST", tour_url(engine) + suffix, body)
+        assert engine.process.wait(timeout=60) == CRASH_EXIT_CODE
+    return body
+
+
+def _assert_intact_after_crash(database, before, phase):
+    # The offline, read-only storage check is what an operator runs before restarting.
+    report = inspect_storage(database, integrity="full")
+    assert report["integrity"] == {"mode": "full", "ok": True, "messages": ["ok"]}
+    assert integrity(database) == [("ok",)]
+    committed = phase == "after_commit"
+    # After COMMIT the commit itself is durable; otherwise nothing of the
+    # interrupted transaction survived.
+    assert (logical_dump(database) != before) is committed
+
+
+# After COMMIT the command was already applied: an exact replay or a
+# stale-input conflict, never a second match or a second Saved Revision.
+_RETRY_STATUSES = {"first_write": (201,), "before_commit": (201,), "after_commit": (201, 409)}
+
+
 @pytest.mark.parametrize("phase", ["first_write", "before_commit", "after_commit"])
 @pytest.mark.parametrize("operation", ["execute", "save"])
 def test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect(
     prepared, tmp_path, monkeypatch, operation, phase,  # noqa: F811
 ):
-    if operation == "save":
-        # Save needs an unsaved change; it is made (and committed) first.
-        base = tmp_path / "unsaved.db"
-        compact_copy(prepared, base)
-        with deterministic_ids(monkeypatch):
-            with ApiServer(database_url=f"sqlite:///{base}") as server:
-                body = _execute_request(server, "crash-match")
-                assert call("POST", tour_url(server) + "/execute", body)[0] == 201
-    else:
-        base = prepared
+    base = _base_database(prepared, tmp_path, monkeypatch, operation)
     expected_view, expected_history = _control(base, tmp_path, monkeypatch, operation)
 
     database = tmp_path / "crash.db"
     compact_copy(base, database)
     before = logical_dump(database)
     suffix = "/execute" if operation == "execute" else "/save"
-    with EngineProcess(database, phase=phase, suffix=suffix, directory=tmp_path) as engine:
-        if operation == "execute":
-            body = _execute_request(engine, "crash-match")
-        else:
-            body = _save_request(engine)
-        with pytest.raises(OSError):  # connection reset/closed: no reply at all
-            call("POST", tour_url(engine) + suffix, body)
-        assert engine.process.wait(timeout=60) == CRASH_EXIT_CODE
-
-    # The offline, read-only storage check is what an operator runs before restarting.
-    report = inspect_storage(database, integrity="full")
-    assert report["integrity"] == {"mode": "full", "ok": True, "messages": ["ok"]}
-    assert integrity(database) == [("ok",)]
-    after_crash = logical_dump(database)
-    if phase == "after_commit":
-        assert after_crash != before  # the commit itself is durable
-    else:
-        assert after_crash == before  # nothing of the interrupted transaction survived
+    body = _crash_once(database, tmp_path, operation=operation, phase=phase, suffix=suffix)
+    _assert_intact_after_crash(database, before, phase)
 
     with deterministic_ids(monkeypatch):
         with ApiServer(database_url=f"sqlite:///{database}") as server:
             status, result, _ = call("POST", tour_url(server) + suffix, body)
-            if phase == "after_commit":
-                # Already applied: an exact replay or a stale-input conflict,
-                # never a second match or a second Saved Revision.
-                assert status in (201, 409), result
-            else:
-                assert status == 201, result
+            assert status in _RETRY_STATUSES[phase], result
             assert _comparable(inspect(server), history(server)) == _comparable(expected_view, expected_history)
     assert integrity(database) == [("ok",)]
 

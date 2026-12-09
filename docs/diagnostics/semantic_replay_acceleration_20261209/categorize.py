@@ -1,10 +1,12 @@
 """Classify py-spy raw stacks of the HEAD replay into cost categories (leaf-upward first match)."""
-import argparse, collections, re
+import argparse, collections, pathlib, re
 _ap = argparse.ArgumentParser(description=__doc__)
-_ap.add_argument('path', help='py-spy raw (collapsed) stacks')
+_ap.add_argument('path', type=pathlib.Path, help='py-spy raw (collapsed) stacks')
 _ap.add_argument('root', nargs='?', help='plain substring of the root frame')
 _args = _ap.parse_args()
-path = _args.path; root = _args.root
+path = _args.path.resolve(strict=True); root = _args.root
+if not path.is_file():
+    raise SystemExit(f'not a file: {path}')
 RULES = [
   ("text proof / span hash of stored bytes", r"canonical_text\.py|canonical_span_resume|exact_text_digest|_proven_hash"),
   ("value comparison (__eq__)", r"__eq__ \(.*pydantic/main\.py"),
@@ -17,7 +19,7 @@ RULES = [
 def name(f): return f
 c = collections.Counter(); tot = 0
 under_engine = 0
-for line in open(path):
+for line in path.read_text().splitlines():
     stack, _, n = line.rstrip().rpartition(" "); n = int(n)
     frames = stack.split(";")
     if root:

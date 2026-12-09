@@ -1,7 +1,10 @@
 import argparse, hashlib, json, pathlib
 _ap = argparse.ArgumentParser(description='Per-section table of whole-pass arms.')
-_ap.add_argument('dirs', nargs='+', help='per-arm output directories')
-dirs = _ap.parse_args().dirs
+_ap.add_argument('dirs', nargs='+', type=pathlib.Path, help='per-arm output directories')
+dirs = [d.resolve(strict=True) for d in _ap.parse_args().dirs]
+for _d in dirs:
+    if not _d.is_dir():
+        raise SystemExit(f'not a directory: {_d}')
 sec = {}; hist = {}; whole = {}; order = []
 for d in dirs:
     p = pathlib.Path(d); arm = p.name

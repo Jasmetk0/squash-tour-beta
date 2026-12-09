@@ -1,10 +1,12 @@
-import argparse, collections
+import argparse, collections, pathlib
 _ap = argparse.ArgumentParser(description='Summarise py-spy collapsed stacks.')
-_ap.add_argument('path'); _ap.add_argument('mode', nargs='?', default='top'); _ap.add_argument('rest', nargs='*')
+_ap.add_argument('path', type=pathlib.Path); _ap.add_argument('mode', nargs='?', default='top'); _ap.add_argument('rest', nargs='*')
 _args = _ap.parse_args()
-path = _args.path; mode = _args.mode; rest = _args.rest
+path = _args.path.resolve(strict=True); mode = _args.mode; rest = _args.rest
+if not path.is_file():
+    raise SystemExit(f'not a file: {path}')
 rows = []
-for line in open(path):
+for line in path.read_text().splitlines():
     stack, _, n = line.rstrip().rpartition(" ")
     rows.append((stack.split(";"), int(n)))
 total = sum(n for _, n in rows)

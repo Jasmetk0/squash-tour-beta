@@ -7,6 +7,8 @@ process per verification level:
 * ``l4-none``    G2_L4=1, physical + decode only (no sporting re-derivation)
 * ``l4-stream``  G2_L4=1, bounded sporting fold (K-18)
 * ``l4-full``    G2_L4=1, production sporting fold of the complete history
+* ``l4-defer``   G2_L4=1, bounded fold in a separate process; the check then
+                 waits for it as every write would (``await_audit``)
 * ``l3-full``    Gen II-L3 open with the production fold (baseline)
 
 Forgeries are fully RE-SIGNED (every ledger hash, link, root and declared
@@ -33,6 +35,7 @@ LEVELS = {
     "l4-none": {**L3_ENV, "G2_L4": "1", "G2_L4_AUDIT": "none"},
     "l4-stream": {**L3_ENV, "G2_L4": "1", "G2_L4_AUDIT": "stream"},
     "l4-full": {**L3_ENV, "G2_L4": "1", "G2_L4_AUDIT": "full"},
+    "l4-defer": {**L3_ENV, "G2_L4": "1", "G2_L4_AUDIT": "defer"},
     "l3-full": {**L3_ENV},
 }
 CP_KEY = "calendar_player_sporting_checkpoint"
@@ -44,6 +47,8 @@ from beta_engine.experiment_gen2.l2 import L2Store
 from beta_engine.experiment_gen2.runtime_l4 import runtime_class
 try:
     rt = runtime_class().open(L2Store(sys.argv[1]), "run", "branch", semantic=True, recover=False)
+    if hasattr(rt, "await_audit"):
+        rt.await_audit()  # what every write does first
     print(json.dumps({"ok": True, "head": rt.head_id, "verified": rt._verified,
                       "levels": getattr(rt, "levels", None)}))
 except BaseException as exc:
@@ -190,17 +195,17 @@ def truncate_chain_row(path):
 
 
 CASES = {
-    "clean": (None, {"l4-none": True, "l4-stream": True, "l4-full": True, "l3-full": True}),
+    "clean": (None, {"l4-none": True, "l4-stream": True, "l4-full": True, "l4-defer": True, "l3-full": True}),
     "forged_last_event_resigned": (forge_last, {"l4-none": True, "l4-stream": False, "l4-full": False,
-                                                "l3-full": False}),
+                                                "l4-defer": False, "l3-full": False}),
     "forged_closed_week_resigned": (forge_closed_week, {"l4-none": True, "l4-stream": False, "l4-full": False,
-                                                        "l3-full": False}),
+                                                        "l4-defer": False, "l3-full": False}),
     "corrupt_closed_entry_bytes": (corrupt_closed_entry, {"l4-none": False, "l4-stream": False, "l4-full": False,
-                                                          "l3-full": False}),
+                                                          "l4-defer": False, "l3-full": False}),
     "corrupt_ancestor_only_blob": (corrupt_historic_blob, {"l4-none": False, "l4-stream": False, "l4-full": False,
-                                                           "l3-full": False}),
+                                                           "l4-defer": False, "l3-full": False}),
     "deleted_chain_row": (truncate_chain_row, {"l4-none": False, "l4-stream": False, "l4-full": False,
-                                               "l3-full": False}),
+                                               "l4-defer": False, "l3-full": False}),
 }
 
 

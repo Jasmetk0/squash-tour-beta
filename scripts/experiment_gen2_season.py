@@ -339,9 +339,11 @@ def l2_drive(args):
     from beta_engine.application.calendar_global_slot_service import slot_inspection
     from beta_engine.application.calendar_tour_service import CalendarTourCommand
     from beta_engine.experiment_gen2.l2 import L2Store
+    from beta_engine.experiment_gen2.parallel_slots import install_from_env
     from beta_engine.experiment_gen2.runtime_l4 import runtime_class
 
     Runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
+    pool = install_from_env()  # G2_PARALLEL=N: slot matches in N worker processes
 
     out = open(args.log, "a", buffering=1)
     store = L2Store(args.store)
@@ -432,12 +434,18 @@ def l2_drive(args):
             if args.trim:
                 _trim()
             out.write(json.dumps({"op": "reopen", "wall": round(time.perf_counter() - wall, 4),
-                                  "counters": store.counters.as_dict(), "week": week, **_rss()}) + "\n")
+                                  "counters": store.counters.as_dict(), "week": week,
+                                  "timers": {k: round(v, 3) for k, v in rt.timers.items()},
+                                  "levels": getattr(rt, "levels", None), **_rss()}) + "\n")
     if profiler is not None:
         profiler.disable()
         profiler.dump_stats(os.environ["G2_PROFILE"])
     out.write(json.dumps({"op": "done", "wall": round(time.perf_counter() - started, 3),
+                          "head": rt.head_id, "root": rt.head_root,
+                          "parallel": {**pool.stats, "workers": pool.workers} if pool else None,
                           "store_bytes": Path(args.store).stat().st_size, **_rss()}) + "\n")
+    if pool is not None:
+        pool.close()
 
 
 def main():

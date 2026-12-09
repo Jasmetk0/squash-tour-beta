@@ -35,15 +35,21 @@ Three separate verification levels (each named in ``runtime.levels``):
     ``full``: the production sporting fold of the complete HEAD (needs the
     complete history in RAM once, like L2/L3); ``none``: no sporting re-derivation
     (the runtime is NOT verified and K-17 attestation is not written);
-    ``stream``: Gen II-L4 bounded fold (``audit_l4.py``, contract K-18).
+    ``stream``: Gen II-L4 bounded fold (``audit_l4.py``, contract K-18);
+    ``defer``: the ``stream`` fold of exactly this HEAD runs in a separate
+    process while the runtime answers reads; every write (Execute, Save, Fork,
+    Restore) waits for it and is refused if it failed (K-18 + K-20).
 
 Contracts that differ from production are listed in the Phase 7 report.
 """
 
 from __future__ import annotations
 
+import collections
 import json
 import os
+import subprocess
+import sys
 import time
 
 from beta_engine.experiment_gen2.l2 import CP_KEY, component_parts, ref_digests, ref_seqs, render_text
@@ -54,7 +60,8 @@ from beta_engine.experiment_gen2.runtime_l2 import G2Unsupported, L2Runtime, Seq
 V13 = "calendar_sporting_checkpoint.v13"
 GLOBAL_SLOT_SCHEMAS = frozenset(f"calendar_global_slot.v{i}" for i in range(1, 5))
 NATIVE_WEEK_SCHEMA = "calendar_native_sporting_week.v1"
-AUDIT_MODES = ("full", "none", "stream")
+AUDIT_MODES = ("full", "none", "stream", "defer")
+HISTORY_LRU = int(os.environ.get("G2_L4_LRU", "4"))  # decoded historical events kept for queries
 HISTORIC_BLOB_BATCH = 64
 
 
@@ -148,6 +155,11 @@ class L4Runtime(L2Runtime):
         self.head_comp = None
         self.levels = {}
         self.segment_stats = {}
+        self.match_index = {}  # match_id -> checkpoint position (closed-history segment index)
+        self._history_lru = collections.OrderedDict()  # (position, link) -> decoded complete event
+        self.history_stats = {"hits": 0, "misses": 0}
+        self._audit = None  # deferred audit process
+        self.mode = audit_mode()
 
     @classmethod
     def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None):
@@ -254,6 +266,8 @@ class L4Runtime(L2Runtime):
             states.append(hasher)
             del body
             events.append(event)
+            for match in getattr(event, "accepted", ()) or ():
+                self.match_index[match.match_id] = index
             self.cp = self.saved = GlobalCompetitionCheckpoint.model_construct(**values, events=tuple(events))
             if self.cp.week.ordinal != week:
                 week = self.cp.week.ordinal
@@ -310,9 +324,12 @@ class L4Runtime(L2Runtime):
         if self.attested:
             self.levels["semantic"] = "attested (K-17)"
             return True
-        mode = audit_mode()
+        mode = self.mode
         if mode == "none":
             self.levels["semantic"] = "none"
+            return False
+        if mode == "defer":
+            self._start_audit(rid, root)
             return False
         started = time.perf_counter()
         if mode == "full":
@@ -341,3 +358,119 @@ class L4Runtime(L2Runtime):
         full = {**payload, "content": {**payload["content"], CP_KEY: component}}
         del text
         verify_competition_payload(full, full_cp, evidence)
+
+    # ------------------------------------------------------------- deferred audit (K-20)
+
+    def _start_audit(self, rid, root):
+        self._stop_audit()
+        env = {**os.environ, "G2_L4": "1", "G2_L4_AUDIT": "stream"}
+        args = [sys.executable, "-m", "beta_engine.experiment_gen2.runtime_l4", "audit", self.store.path,
+                self.run_id, self.branch_id, self.pointer_id, rid, root]
+        self._audit = {"proc": subprocess.Popen(args, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                                text=True),
+                       "head": (rid, root), "started": time.perf_counter()}
+        self.levels["semantic"] = "deferred: running"
+
+    def _stop_audit(self):
+        if self._audit is not None and self._audit["proc"].poll() is None:
+            self._audit["proc"].kill()
+            self._audit["proc"].wait()
+        self._audit = None
+
+    def audit_pending(self):
+        return self._audit is not None and self._audit["proc"].poll() is None
+
+    def await_audit(self):
+        """Block until the deferred sporting fold of the open HEAD finished; fail closed."""
+        audit = self._audit
+        if audit is None:
+            if self.levels.get("semantic", "").startswith("deferred: failed"):
+                raise G2IntegrityError("Deferred sporting audit of this HEAD failed")
+            return
+        out, err = audit["proc"].communicate()
+        self.timers["deferred_audit_wait"] = self.timers.get("deferred_audit_wait", 0.0) + \
+            max(0.0, time.perf_counter() - audit["started"])
+        self._audit = None
+        lines = [line for line in out.splitlines() if line.startswith("{")]
+        result = json.loads(lines[-1]) if lines else {"ok": False, "error": err[-300:]}
+        if not result.get("ok") or (result.get("head"), result.get("root")) != audit["head"] \
+                or audit["head"] != (self.head_id, self.head_root):
+            self.levels["semantic"] = "deferred: failed"
+            self._verified = False
+            raise G2IntegrityError(f"Deferred sporting audit failed: {result.get('error', '')[:200]}")
+        self.audit_stats = result.get("audit")
+        self.levels["semantic"] = "deferred: stream complete"
+        self._verified = True
+
+    def execute(self, request_json, *, journal=True):
+        self.await_audit()
+        return super().execute(request_json, journal=journal)
+
+    def save(self, revision_id, *, kind="calendar_tour_authority"):
+        self.await_audit()
+        return super().save(revision_id, kind=kind)
+
+    def fork(self, new_pointer_id, revision_id, *, display_name=None):
+        self.await_audit()
+        return super().fork(new_pointer_id, revision_id, display_name=display_name)
+
+    def restore(self, target_revision_id, revision_id, **kwargs):
+        self.await_audit()
+        return super().restore(target_revision_id, revision_id, **kwargs)
+
+    def _restore_probe(self):
+        """A Restore target is folded BEFORE any write, synchronously even under ``defer``."""
+        probe = super()._restore_probe()
+        if probe.mode == "defer":
+            probe.mode = "stream"
+        return probe
+
+    def close(self):
+        self._stop_audit()
+        super().close()
+
+    # ------------------------------------------------------------- historical queries
+
+    def match_detail(self, match_id):
+        """Indexed lookup in the closed-history segments, then the generic scan."""
+        index = self.match_index.get(match_id)
+        if index is not None and index < len(self.cp.events):
+            event = self.cp.events[index]
+            match = next((m for m in getattr(event, "accepted", ()) or () if m.match_id == match_id), None)
+            if match is not None:
+                return self._rehydrate(index, event, match)
+        return super().match_detail(match_id)
+
+    def _decoded_event(self, index, model):
+        """Bounded LRU of decoded complete historical events (keyed by their ledger link)."""
+        key = (index, self.comp[CP_KEY]["seqs"][0].links[index])
+        found = self._history_lru.get(key)
+        if found is not None:
+            self._history_lru.move_to_end(key)
+            self.history_stats["hits"] += 1
+            return found
+        self.history_stats["misses"] += 1
+        found = super()._decoded_event(index, model)
+        self._history_lru[key] = found
+        while len(self._history_lru) > HISTORY_LRU:
+            self._history_lru.popitem(last=False)
+        return found
+
+
+def _audit_main(argv):
+    """Child process of a deferred audit: stream-fold exactly the given HEAD."""
+    from beta_engine.experiment_gen2.l2 import L2Store
+
+    store_path, run_id, branch_id, pointer_id, rid, root = argv
+    try:
+        rt = L4Runtime(L2Store(store_path), run_id, branch_id, pointer=pointer_id)
+        rt._load_head(semantic=True, head=(rid, root))
+        ok = rt._verified and rt.levels.get("semantic") == "stream"
+        print(json.dumps({"ok": ok, "head": rt.head_id, "root": rt.head_root, "audit": getattr(rt, "audit_stats", None)}))
+    except BaseException as exc:  # noqa: BLE001 - reported to the parent, which fails closed
+        print(json.dumps({"ok": False, "error": f"{type(exc).__name__}: {exc}"}))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["audit"]:
+        _audit_main(sys.argv[2:])

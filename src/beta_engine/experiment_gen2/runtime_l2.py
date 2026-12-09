@@ -1243,16 +1243,23 @@ class L2Runtime:
             for match in getattr(event, "accepted", ()) or ():
                 if match.match_id != match_id:
                     continue
-                if not any(type(getattr(match.result, f)) is _Evicted for f in EVICT_FIELDS):
-                    return match
-                full = type(event).model_validate_json(self._cp_text(index))
-                found = next(m for m in full.accepted if m.match_id == match_id)
-                if (found.result.winner_player_id != match.result.winner_player_id
-                        or full.week != event.week or [m.match_id for m in full.accepted]
-                        != [m.match_id for m in event.accepted]):
-                    raise G2IntegrityError("Rehydrated match detail differs from the sporting state")
-                return found
+                return self._rehydrate(index, event, match)
         raise KeyError(match_id)
+
+    def _rehydrate(self, index, event, match):
+        """``match`` of checkpoint event ``index`` with its complete detail."""
+        if not any(type(getattr(match.result, f)) is _Evicted for f in EVICT_FIELDS):
+            return match
+        full = self._decoded_event(index, type(event))
+        found = next(m for m in full.accepted if m.match_id == match.match_id)
+        if (found.result.winner_player_id != match.result.winner_player_id
+                or full.week != event.week or [m.match_id for m in full.accepted]
+                != [m.match_id for m in event.accepted]):
+            raise G2IntegrityError("Rehydrated match detail differs from the sporting state")
+        return found
+
+    def _decoded_event(self, index, model):
+        return model.model_validate_json(self._cp_text(index))
 
     def _journal(self, request, change):
         digests = {name: sha(value["text"]) if "text" in value else sha(value["frame"])
@@ -1546,7 +1553,7 @@ class L2Runtime:
         target = found[2]
         # Phase 6: decode (and with ``semantic`` fold) the target BEFORE any write;
         # an unsupported or invalid boundary leaves the Branch untouched.
-        probe = type(self)(self.store, self.run_id, self.branch_id)  # explicit head: no pointer walk
+        probe = self._restore_probe()  # explicit head: no pointer walk
         try:
             probe._load_head(semantic=semantic, head=found[:2])
         finally:
@@ -1580,6 +1587,9 @@ class L2Runtime:
             raise
         self._load_head(semantic=semantic)
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"]}
+
+    def _restore_probe(self):
+        return type(self)(self.store, self.run_id, self.branch_id)
 
     def _restore_components(self, target_components, restored_viewer_branch_id):
         """Target components with production's Restore rewrite of ``run``/``branch``."""

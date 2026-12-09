@@ -315,6 +315,7 @@ class L2Runtime:
         self.evicted_matches = 0
         self._semantic = True
         self._verified = self.attested = False  # K-17
+        self.verifier = "production-fold"  # what a K-17 attestation of this runtime's HEADs records
         self.mirror = None
         self.pending = []
         self.draft_link = GENESIS
@@ -346,7 +347,8 @@ class L2Runtime:
         if key is None or not self._verified or self.attested:
             return
         write_attestation(self.store.db, key, run_id=self.run_id, pointer_id=self.pointer_id,
-                          branch_id=self.branch_id, revision_id=self.head_id, root=self.head_root)
+                          branch_id=self.branch_id, revision_id=self.head_id, root=self.head_root,
+                          verifier=self.verifier)
         self.attested = True
 
     def _warm_and_evict(self):
@@ -1406,7 +1408,8 @@ class L2Runtime:
                 key = attest_key()
                 if key is not None:  # K-17: a Save of steps computed from a verified HEAD
                     write_attestation(db, key, run_id=self.run_id, pointer_id=self.pointer_id,
-                                      branch_id=self.branch_id, revision_id=revision_id, root=root)
+                                      branch_id=self.branch_id, revision_id=revision_id, root=root,
+                                      verifier=self.verifier)
             store.assert_same_file()
             db.execute("COMMIT")
         except BaseException:

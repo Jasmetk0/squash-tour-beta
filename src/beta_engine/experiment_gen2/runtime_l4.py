@@ -317,12 +317,14 @@ class L4Runtime(L2Runtime):
         if not semantic:
             self.levels["semantic"] = "skipped"
             return False
-        from beta_engine.experiment_gen2.attest import attest_key, is_attested
+        from beta_engine.experiment_gen2.attest import attest_key, attested_by
 
-        self.attested = is_attested(self.store.db, attest_key(), run_id=self.run_id, pointer_id=self.pointer_id,
-                                    branch_id=self.branch_id, revision_id=rid, root=root)
+        by = attested_by(self.store.db, attest_key(), run_id=self.run_id, pointer_id=self.pointer_id,
+                         branch_id=self.branch_id, revision_id=rid, root=root)
+        self.attested = by is not None
         if self.attested:
-            self.levels["semantic"] = "attested (K-17)"
+            self.levels["semantic"] = f"attested (K-17, by {by})"
+            self.verifier = by
             return True
         mode = self.mode
         if mode == "none":
@@ -340,6 +342,7 @@ class L4Runtime(L2Runtime):
             self.audit_stats = stream_fold(self, payload, evidence)
         self.timers["semantic_fold"] = self.timers.get("semantic_fold", 0.0) + time.perf_counter() - started
         self.levels["semantic"] = mode
+        self.verifier = f"l4-{mode}"
         return True
 
     def _full_fold(self, payload, evidence):
@@ -400,6 +403,7 @@ class L4Runtime(L2Runtime):
             raise G2IntegrityError(f"Deferred sporting audit failed: {result.get('error', '')[:200]}")
         self.audit_stats = result.get("audit")
         self.levels["semantic"] = "deferred: stream complete"
+        self.verifier = "l4-stream"
         self._verified = True
 
     def execute(self, request_json, *, journal=True):

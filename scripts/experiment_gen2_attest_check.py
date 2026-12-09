@@ -24,8 +24,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src")]
 
 
-def open_once(store, key):
-    """(fold calls, decoded fingerprints) for one cold open, or the refusal."""
+def open_once(store, key, manifest=None):
+    """(fold calls, decoded fingerprints) for one cold open, or the refusal.
+
+    A "fold" is the production fold or, under Gen II-L4, its bounded copy
+    (K-18). ``manifest`` simulates another validator code version (K-17 v2).
+    """
+    from beta_engine.experiment_gen2 import attest, audit_l4
     from beta_engine.experiment_gen2.l2 import L2Store
     from beta_engine.experiment_gen2.runtime_l4 import runtime_class
 
@@ -33,14 +38,20 @@ def open_once(store, key):
     from beta_engine.infrastructure.db import calendar_native_competition as cnc
 
     env = {"G2_ATTEST_KEY": str(key)} if key else {}
-    real = cnc.verify_competition_payload
+    real, real_stream = cnc.verify_competition_payload, audit_l4.stream_fold
     calls = []
 
     def counted(*a, **k):
         calls.append(1)
         return real(*a, **k)
 
-    with mock.patch.dict(os.environ, env, clear=False), mock.patch.object(cnc, "verify_competition_payload", counted):
+    def counted_stream(*a, **k):
+        calls.append(1)
+        return real_stream(*a, **k)
+
+    other_code = mock.patch.object(attest, "validator_manifest", lambda: manifest) if manifest else mock.patch.dict({})
+    with mock.patch.dict(os.environ, env, clear=False), mock.patch.object(cnc, "verify_competition_payload", counted), \
+            mock.patch.object(audit_l4, "stream_fold", counted_stream), other_code:
         if not key:
             os.environ.pop("G2_ATTEST_KEY", None)
         s = L2Store(str(store))
@@ -85,15 +96,22 @@ def main():
     check("other_key_folds", open_once(a, other)["fold"] == 1)
 
     db = sqlite3.connect(a)
-    db.execute("UPDATE g2_attest SET mac=substr(mac,2)||substr(mac,1,1)")
+    db.execute("UPDATE g2_attest2 SET mac=substr(mac,2)||substr(mac,1,1)")
     db.commit()
     db.close()
     check("tampered_mac_folds", open_once(a, key)["fold"] == 1)
 
+    # K-17 v2: an attestation made by other validator code (rules, engine,
+    # validators, dependency versions) is not used; the open folds again.
+    v = copy("v")
+    open_once(v, key)
+    check("same_code_attestation_skips_fold", open_once(v, key)["fold"] == 0)
+    check("other_validator_code_folds", open_once(v, key, manifest="0" * 64)["fold"] == 1)
+
     b = copy("b")
     open_once(b, key)
     db = sqlite3.connect(b)
-    db.execute("UPDATE g2_attest SET root=?", ("0" * 64,))
+    db.execute("UPDATE g2_attest2 SET root=?", ("0" * 64,))
     db.commit()
     db.close()
     check("attestation_for_other_root_folds", open_once(b, key)["fold"] == 1)

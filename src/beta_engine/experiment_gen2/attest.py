@@ -20,6 +20,17 @@ What it proves, and what it does not:
   no key configured nothing changes (full fold at every open).
 * A missing, foreign or wrong attestation is not an error: the runtime falls
   back to the complete production fold.
+
+Phase 7 (format v2) binds each attestation to WHAT verified it:
+
+* ``validator_manifest()``: SHA-256 over the source of every ``beta_engine``
+  module (rules, MatchEngine, validators, this runtime) plus the Python and
+  pydantic versions. Any code or dependency change makes every earlier
+  attestation unusable: the next open re-verifies (one complete fold), which
+  is the migration path. Nothing is ever migrated or re-signed in place.
+* ``verifier``: which re-derivation produced it (``production-fold`` or a
+  Gen II-L4 ``l4-stream`` / ``l4-full`` fold); recorded and reported.
+* Rows of format v1 (table ``g2_attest``) are ignored.
 """
 from __future__ import annotations
 
@@ -28,11 +39,32 @@ import hmac
 import json
 import os
 
-ATTEST_FORMAT = "g2.attest.v1"
-TABLE = """CREATE TABLE IF NOT EXISTS g2_attest (
+ATTEST_FORMAT = "g2.attest.v2"
+TABLE = """CREATE TABLE IF NOT EXISTS g2_attest2 (
     run_id TEXT NOT NULL, pointer_id TEXT NOT NULL, revision_id TEXT NOT NULL,
-    root TEXT NOT NULL, mac TEXT NOT NULL,
+    root TEXT NOT NULL, manifest TEXT NOT NULL, verifier TEXT NOT NULL, mac TEXT NOT NULL,
     PRIMARY KEY (run_id, pointer_id, revision_id))"""
+_MANIFEST = []
+
+
+def validator_manifest():
+    """Code + runtime identity of everything that decides validity (cached per process)."""
+    if not _MANIFEST:
+        import platform
+        from pathlib import Path
+
+        import pydantic
+        import pydantic_core
+
+        package = Path(__file__).resolve().parents[1]
+        digest = hashlib.sha256()
+        for path in sorted(package.rglob("*.py")):
+            digest.update(str(path.relative_to(package)).encode() + b"\0")
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+        digest.update(json.dumps([platform.python_implementation(), platform.python_version(),
+                                  pydantic.VERSION, pydantic_core.__version__]).encode())
+        _MANIFEST.append(os.environ.get("G2_ATTEST_MANIFEST_OVERRIDE") or digest.hexdigest())
+    return _MANIFEST[0]
 
 
 def attest_key():
@@ -47,26 +79,34 @@ def attest_key():
     return key
 
 
-def _mac(key, run_id, pointer_id, branch_id, revision_id, root):
-    message = json.dumps([ATTEST_FORMAT, run_id, pointer_id, branch_id, revision_id, root],
+def _mac(key, run_id, pointer_id, branch_id, revision_id, root, manifest, verifier):
+    message = json.dumps([ATTEST_FORMAT, run_id, pointer_id, branch_id, revision_id, root, manifest, verifier],
                          separators=(",", ":")).encode()
     return hmac.new(key, message, hashlib.sha256).hexdigest()
 
 
-def is_attested(db, key, *, run_id, pointer_id, branch_id, revision_id, root):
+def attested_by(db, key, *, run_id, pointer_id, branch_id, revision_id, root):
+    """The verifier label of a valid attestation for this exact HEAD and code, else None."""
     if key is None:
-        return False
+        return None
     db.execute(TABLE)
-    row = db.execute("SELECT root, mac FROM g2_attest WHERE run_id=? AND pointer_id=? AND revision_id=?",
+    row = db.execute("SELECT root, manifest, verifier, mac FROM g2_attest2 "
+                     "WHERE run_id=? AND pointer_id=? AND revision_id=?",
                      (run_id, pointer_id, revision_id)).fetchone()
-    if row is None or row[0] != root:
-        return False
-    return hmac.compare_digest(row[1], _mac(key, run_id, pointer_id, branch_id, revision_id, root))
+    if row is None or row[0] != root or row[1] != validator_manifest():
+        return None
+    expected = _mac(key, run_id, pointer_id, branch_id, revision_id, root, row[1], row[2])
+    return row[2] if hmac.compare_digest(row[3], expected) else None
 
 
-def write_attestation(db, key, *, run_id, pointer_id, branch_id, revision_id, root):
+def is_attested(db, key, **identity):
+    return attested_by(db, key, **identity) is not None
+
+
+def write_attestation(db, key, *, run_id, pointer_id, branch_id, revision_id, root, verifier="production-fold"):
     """Caller holds the write transaction (or autocommit for a standalone write)."""
     db.execute(TABLE)
-    db.execute("INSERT OR REPLACE INTO g2_attest VALUES (?,?,?,?,?)",
-               (run_id, pointer_id, revision_id, root,
-                _mac(key, run_id, pointer_id, branch_id, revision_id, root)))
+    manifest = validator_manifest()
+    db.execute("INSERT OR REPLACE INTO g2_attest2 VALUES (?,?,?,?,?,?,?)",
+               (run_id, pointer_id, revision_id, root, manifest, verifier,
+                _mac(key, run_id, pointer_id, branch_id, revision_id, root, manifest, verifier)))

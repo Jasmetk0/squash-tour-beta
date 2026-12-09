@@ -314,6 +314,7 @@ class L2Runtime:
         self.evicted_texts = 0
         self.evicted_matches = 0
         self._semantic = True
+        self._verified = self.attested = False  # K-17
         self.mirror = None
         self.pending = []
         self.draft_link = GENESIS
@@ -329,12 +330,24 @@ class L2Runtime:
         self = cls(store, run_id, branch_id, pointer=pointer)
         self._semantic = semantic
         self._load_head(semantic=semantic)
+        self._attest_head()
         if recover:
             self.recovery = self._recover_draft()
         if self._evict:
             self._warm_and_evict()
         _freeze_heap()
         return self
+
+    def _attest_head(self):
+        """K-17: record that this runtime's HEAD was fully verified (or produced) here."""
+        from beta_engine.experiment_gen2.attest import attest_key, write_attestation
+
+        key = attest_key()
+        if key is None or not self._verified or self.attested:
+            return
+        write_attestation(self.store.db, key, run_id=self.run_id, pointer_id=self.pointer_id,
+                          branch_id=self.branch_id, revision_id=self.head_id, root=self.head_root)
+        self.attested = True
 
     def _warm_and_evict(self):
         """Derive the completed tournaments once (full detail), then evict."""
@@ -535,11 +548,21 @@ class L2Runtime:
         health = _verified_health_head(payload)
         lifecycle = load_saved_lifecycle(payload, run_id=self.run_id, branch_id=self.branch_id) or ()
         source = load_saved_run_prospect_source(payload, run_id=self.run_id)
+        self.attested = False
         if semantic:
+            from beta_engine.experiment_gen2.attest import attest_key, is_attested
+
+            # K-17 (unapproved, opt-in): a HEAD whose re-hashed root carries a valid
+            # keyed attestation skips the sporting re-derivation; otherwise the fold.
+            self.attested = is_attested(self.store.db, attest_key(), run_id=self.run_id, pointer_id=self.pointer_id,
+                                        branch_id=self.branch_id, revision_id=rid, root=root)
+        if semantic and not self.attested:
             from beta_engine.infrastructure.db.calendar_native_competition import verify_competition_payload
 
             full = {**payload, "content": {**payload["content"], CP_KEY: cp_component}}
-            verify_competition_payload(full, cp, evidence)  # complete sporting/Tour fold of HEAD
+            with self._timed("semantic_fold"):
+                verify_competition_payload(full, cp, evidence)  # complete sporting/Tour fold of HEAD
+        self._verified = bool(semantic)
         if SHARE:
             # Gen II-L3: one decoded instance per equal deep-immutable value.
             from beta_engine.experiment_gen2.intern import share_values
@@ -1339,6 +1362,13 @@ class L2Runtime:
                     if part["length"]:
                         store.verify_entry(self.run_id, part["link"], expected_seq=part["length"])
             _fault("save_before_commit")
+            if self._verified:
+                from beta_engine.experiment_gen2.attest import attest_key, write_attestation
+
+                key = attest_key()
+                if key is not None:  # K-17: a Save of steps computed from a verified HEAD
+                    write_attestation(db, key, run_id=self.run_id, pointer_id=self.pointer_id,
+                                      branch_id=self.branch_id, revision_id=revision_id, root=root)
             store.assert_same_file()
             db.execute("COMMIT")
         except BaseException:

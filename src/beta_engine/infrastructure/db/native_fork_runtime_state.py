@@ -336,6 +336,81 @@ def _remember_snapshot_refreshed_text(target, context, attrs):
         cache.setdefault("refreshed_texts", {})[(values["run_id"], values["revision_id"])] = values["payload_json"]
 
 
+def load_unloaded_saved_v2_text(session, model):
+    """Load an unloaded Saved v2 ``payload_json`` without a SQLite value copy.
+
+    The ORM load of the column runs the SAME verified reader inside SQLite
+    (``saved_v2_payload`` -> ``saved_v2_store.read_payload``) and then passes
+    the complete text through SQLite as a value: encoded to UTF-8, copied by
+    SQLite and decoded into a second Python string. A cold lineage walk loads
+    every historical text twice (its canonical proof, then its validation after
+    the text was released for bounded memory): W15 spent ~12 s per pass only on
+    that value transfer. Here the stored envelope is selected in this unchanged
+    snapshot and ``read_payload`` runs directly on the same connection: every
+    reachable node is fetched and hashed, or reused from THIS snapshot's
+    verified node cache, exactly as in the SQL function. Its text is installed
+    as the column's loaded value and recorded like an ORM refresh (see
+    ``_remember_snapshot_refreshed_text``). Nothing is retained beyond what the
+    ORM refresh retains, and no proof, digest or decoded value is granted.
+
+    Only a persistent, clean row whose text is not loaded, of a v2 Run, whose
+    actual stored value is a v2 envelope, inside a native read scope with a
+    clean unchanged snapshot. Everything else (v1, an inline/downgraded row, a
+    loaded or modified column, a pending writer, no scope) returns False and the
+    caller's ordinary ORM access decides. A reader failure invalidates the
+    snapshot and raises ``SavedV2IntegrityError`` as the SQL function does.
+    """
+    from sqlalchemy import select
+    from sqlalchemy.orm.attributes import set_committed_value
+
+    from beta_engine.infrastructure.db import saved_v2_store
+
+    if _proofs.get() is None or session.new or session.dirty or session.deleted:
+        return False
+    state_of = sqlalchemy_inspect(model, raiseerr=False)
+    if (
+        state_of is None
+        or state_of.session is not session
+        or not state_of.persistent
+        or state_of.modified
+        or "payload_json" in state_of.dict
+        or not state_of.identity
+    ):
+        return False
+    cache = _physical_read_cache(session)
+    if cache is None:
+        return False
+    revision_id = state_of.identity[0]
+    actual = session.execute(select(BranchSavedRevisionModel.run_id, _raw_payload_column()).where(
+        BranchSavedRevisionModel.revision_id == revision_id,
+    )).first()
+    if actual is None:
+        return False
+    run_id, stored = actual
+    if (
+        type(run_id) is not str
+        or state_of.dict.get("run_id") != run_id
+        or type(stored) is not str
+        or not stored.startswith(saved_v2_store.ENVELOPE_PREFIX)
+    ):
+        return False
+    connection, state = _connection_and_state(session)
+    try:
+        if not saved_v2_store.run_is_v2(connection, run_id, saved_v2_store.snapshot_cache(connection, state)):
+            return False  # an envelope in a v1 Run: the ORM read rejects it
+        text = saved_v2_store.read_payload(connection, run_id, stored, state=state)
+    except Exception as exc:
+        saved_v2_store.bump_snapshot(state)
+        if isinstance(exc, saved_v2_store.SavedV2IntegrityError):
+            raise
+        raise saved_v2_store.SavedV2IntegrityError(f"v2 Saved read failed: {exc}") from exc
+    if _physical_read_cache(session) is not cache:
+        return False  # the snapshot changed while reading: let the ORM decide
+    set_committed_value(model, "payload_json", text)
+    cache.setdefault("refreshed_texts", {})[(run_id, revision_id)] = text
+    return True
+
+
 def bind_refreshed_text_digest(session, model):
     """Digest memo for a just refreshed v2 text, bound via its stored envelope.
 

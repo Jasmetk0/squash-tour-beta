@@ -6,6 +6,7 @@ import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from pydantic_core import to_json
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -85,7 +86,26 @@ def decoded_checkpoint_body(body):
                 if key not in ('competition_root', 'events')))
 
 
-def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _decoded=None):
+def _json_part_text(part):
+    """Strict-validator input for a part of a JSON-decoded body.
+
+    ONLY for values produced by ``json.loads`` (dict with str keys, list, str,
+    int, float incl. NaN/Infinity, bool, None). For those ``pydantic_core.to_json``
+    writes the same JSON value as ``json.dumps``, several times faster, so the
+    strict validator parses both texts to the same value and accepts or rejects
+    exactly as before. It does NOT agree on values a JSON decoder never
+    produces (``None``/non-str keys, sets, bytes): such bodies are never
+    declared ``_json_decoded`` and keep ``json.dumps``. A value it cannot write
+    (a lone surrogate) takes the original ``json.dumps`` path as well.
+    """
+    try:
+        return to_json(part, by_alias=False, inf_nan_mode='constants')
+    except ValueError:
+        return json.dumps(part)
+
+
+def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _decoded=None,
+                          _json_decoded=False):
     """Strict checkpoint model of ``raw``.
 
     ``_proven`` may be a canonical_text.ProvenSpan whose ``value`` is the
@@ -97,6 +117,10 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
     ``json.loads(json.dumps(_decoded)) == _decoded`` holds at the top level
     (see ``decoded_checkpoint_body``). It replaces only that JSON round trip;
     every part is still encoded and strictly validated exactly as before.
+
+    ``_json_decoded`` asserts that ``_decoded`` is itself the output of a JSON
+    decoder (it always holds for a body parsed from ``raw``); it only selects
+    the faster, value-equivalent encoder for the strict validator's input.
     """
     from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
         CalendarNativeSportingCheckpoint,
@@ -141,8 +165,9 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
                 raise TypeError('Global checkpoint part must be a versioned object')
             if _parsed_global_parts is not None:
                 return _parsed_global_part(part, _parsed_global_parts, parse, proven)
-            return parse(json.dumps(part))
+            return parse(_json_part_text(part) if json_pure else json.dumps(part))
 
+        json_pure = _decoded is None or _json_decoded
         values = dict(body)
         values['competition_root'] = strict_part(body.get('competition_root'), parse_checkpoint_json)
         events = []

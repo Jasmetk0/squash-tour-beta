@@ -412,8 +412,11 @@ class _Driver:
         target = {**week, "week": week["week"] + 2}
         if target["week"] > week["calendar"]["weeks_per_year"]:
             return
+        existing = {a.edition.edition_id for a in self.rt.state.editions}  # a resumed (interrupted) week
         for index in range(self.args.editions):
             data = season_plan_edition(target, index, seed=1000 + week["week"] * 10 + index, size=self.args.size)
+            if data["edition_id"] in existing:
+                continue
             self.save(self.step("create-edition", data["edition_id"] + ":create", data=data))
 
     def transition(self, week):

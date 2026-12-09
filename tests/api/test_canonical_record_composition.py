@@ -93,11 +93,22 @@ def _assert_composed_equal(records, values, expected):
         assert records.model_bytes_and_core(value.model_copy(deep=True)) == (canonical, core)
 
 
-def test_composed_encodings_equal_the_original_on_a_real_checkpoint(checkpoint):
-    from beta_engine.domain import canonical_records as records
+def _checkpoint_parts(actual):
+    """Every reachable model, slot, intake advance and roster of a real checkpoint."""
     from beta_engine.domain.players.calendar_native_sporting_intake import (
         CalendarNativeSportingBirthAdvance,
     )
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+    values = list(_models(actual).values())
+    slots = [e for e in actual.events if type(e) is GlobalSlot]
+    advances = [v for v in values if type(v) is CalendarNativeSportingBirthAdvance]
+    rosters = [s.players for s in slots] + [actual.players]
+    return values, slots, advances, rosters
+
+
+def test_composed_encodings_equal_the_original_on_a_real_checkpoint(checkpoint):
+    from beta_engine.domain import canonical_records as records
     from beta_engine.domain.run_packages import canonical_hash
     from beta_engine.domain.tournaments.calendar_global_slots import (
         GlobalSlot,
@@ -105,13 +116,10 @@ def test_composed_encodings_equal_the_original_on_a_real_checkpoint(checkpoint):
     )
 
     _, actual = checkpoint
-    values = list(_models(actual).values())
-    composed_types = {type(v) for v in values if records._plan(type(v)) is not None}
-    assert GlobalSlot in composed_types, "the fixture must exercise roster composition"
+    values, slots, advances, rosters = _checkpoint_parts(actual)
+    assert GlobalSlot in {type(v) for v in values if records._plan(type(v)) is not None}, (
+        "the fixture must exercise roster composition")
     expected = [(_original(v), _original_core(v)) for v in values]
-    slots = [e for e in actual.events if type(e) is GlobalSlot]
-    advances = [v for v in values if type(v) is CalendarNativeSportingBirthAdvance]
-    rosters = [s.players for s in slots] + [actual.players]
     original = ([_original_snapshot(s) for s in slots],
                 [canonical_hash([p.model_dump(mode="json") for p in r]) for r in rosters],
                 [canonical_hash(a.model_dump(mode="json")) for a in advances])

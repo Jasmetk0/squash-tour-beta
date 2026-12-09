@@ -54,6 +54,7 @@ MAX_RECORD_BYTES = 256 * 1024 * 1024
 MAX_RECORD_IDENTITIES = 262144
 
 _PLAN_CACHE: dict = {}
+_PLANS_IN_PROGRESS: set = set()
 
 
 def canonical_bytes(value) -> bytes:
@@ -97,15 +98,27 @@ def _entry(record, records):
     Identity first (the entry keeps the object alive, so its id cannot be
     reused by another object), then the value key of its current JSON text.
     """
-    ids = records["ids"]
-    known = ids.get(id(record))
+    known = records["ids"].get(id(record))
     if known is not None and known[0] is record:
         return known[1]
+    digest = _value_key(record)
+    if digest is None:
+        return None
+    entry = _value_entry(record, digest, records)
+    _remember_identity(record, entry, records)
+    return entry
+
+
+def _value_key(record):
+    """SHA-256 of the record type and its CURRENT json-mode text, or None."""
     try:
         text = to_json(record, by_alias=False, inf_nan_mode="constants")
     except ValueError:  # e.g. a lone surrogate: the original path decides
         return None
-    digest = hashlib.sha256(type(record).__qualname__.encode() + b"\0" + text).digest()
+    return hashlib.sha256(type(record).__qualname__.encode() + b"\0" + text).digest()
+
+
+def _value_entry(record, digest, records):
     values = records["values"]
     entry = values.get(digest)
     if entry is None:
@@ -115,10 +128,14 @@ def _entry(record, records):
         while records["bytes"] > MAX_RECORD_BYTES and len(values) > 1:
             oldest = values.pop(next(iter(values)))
             records["bytes"] -= len(oldest[0]) + len(oldest[1] or b"")
+    return entry
+
+
+def _remember_identity(record, entry, records):
+    ids = records["ids"]
     ids[id(record)] = (record, entry)
     while len(ids) > MAX_RECORD_IDENTITIES:
         ids.pop(next(iter(ids)))
-    return entry
 
 
 def _core(entry, records) -> bytes:
@@ -207,12 +224,20 @@ def _plan(model):
 
     A nested field is composable when its annotation is exactly a model type
     that itself has a plan (checked recursively; the runtime value must then
-    be of exactly that type).
+    be of exactly that type). A model met again while its own plan is being
+    built (self reference) is never composed.
     """
-    if model not in _PLAN_CACHE:
-        _PLAN_CACHE[model] = None  # a self-referential model is never composed
-        _PLAN_CACHE[model] = _build_plan(model)
-    return _PLAN_CACHE[model]
+    if model in _PLAN_CACHE:
+        return _PLAN_CACHE[model]
+    if model in _PLANS_IN_PROGRESS:
+        return None
+    _PLANS_IN_PROGRESS.add(model)
+    try:
+        plan = _build_plan(model)
+    finally:
+        _PLANS_IN_PROGRESS.discard(model)
+    _PLAN_CACHE[model] = plan
+    return plan
 
 
 def _scalar_members(value, composed, with_core):

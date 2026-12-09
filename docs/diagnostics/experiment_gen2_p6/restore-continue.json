@@ -1,0 +1,96 @@
+{
+ "checks": [
+  {
+   "name": "restored_state_equals_target:0",
+   "ok": true,
+   "target": "g2-fs-000037",
+   "week": 8
+  },
+  {
+   "name": "task_bound_to_actual_receipts:0",
+   "ok": true,
+   "lost_children": 0,
+   "refused": false
+  },
+  {
+   "name": "continuation_deterministic:0",
+   "ok": true,
+   "checkpoint": "f2ddc1749af0c90966c2b13c269701f083607dfe686cae8a0835a179e4bbfe2b"
+  },
+  {
+   "name": "restored_state_equals_target:1",
+   "ok": true,
+   "target": "saved-revision-6b760d1f609955ddaa3c094c600385cb",
+   "week": 5
+  },
+  {
+   "name": "task_bound_to_actual_receipts:1",
+   "ok": true,
+   "lost_children": 6,
+   "refused": true
+  },
+  {
+   "name": "continuation_deterministic:1",
+   "ok": true,
+   "checkpoint": "e4fa139660fe561ccbed4d671ab7c4cb363194487331f435d171a7dd7d06179b"
+  },
+  {
+   "name": "restored_state_equals_target:2",
+   "ok": true,
+   "target": "saved-revision-9035b153623856718c64b8469cc43028",
+   "week": 2
+  },
+  {
+   "name": "task_bound_to_actual_receipts:2",
+   "ok": true,
+   "lost_children": 6,
+   "refused": true
+  },
+  {
+   "name": "continuation_deterministic:2",
+   "ok": true,
+   "checkpoint": "6e0ad82871420cf4edc14e0b72e421c48bdcf1cd026391ddac8f11a8a4527e0b"
+  },
+  {
+   "name": "unsupported_boundary_refused",
+   "ok": true,
+   "target": "saved-revision-f4d684f5fcfe53d8b4b3b5f9f99f5dca",
+   "error": "Gen II-L2 runtime does not run checkpoint calendar_sporting_checkpoint.v3"
+  }
+ ],
+ "targets": [
+  {
+   "target": "g2-fs-000037",
+   "final": {
+    "checkpoint_fingerprint": "f2ddc1749af0c90966c2b13c269701f083607dfe686cae8a0835a179e4bbfe2b",
+    "tour_fingerprint": "d36b119e02171ae753fa91f81bc29ab800db8bbfc2c58771dfba3906caf43a98",
+    "head": "branch-fs-000047",
+    "head_root": "f982eb217cffc36a46080cdd3a5b94e1a994ab5e96b4f33e4871436a5515ac93",
+    "content_hash": "f0b5664ed998f2f2d2aa3b43141aecbfd0834e5a604431176c0612734e82cc03"
+   }
+  },
+  {
+   "target": "saved-revision-6b760d1f609955ddaa3c094c600385cb",
+   "final": {
+    "checkpoint_fingerprint": "e4fa139660fe561ccbed4d671ab7c4cb363194487331f435d171a7dd7d06179b",
+    "tour_fingerprint": "8f2ef99ffbdaced7936343573be42fa256aec196bf72a176622f4e0b5354fa38",
+    "head": "branch-fs-000041",
+    "head_root": "87d6ff6dcd5a52510cc5ad877df83aa735a5043f646b4336ab8b753f19fb6b12",
+    "content_hash": "18d42ae145747e58b241a90f5a74d85df44427aa0cd8ced04f0d78f98eedd224"
+   }
+  },
+  {
+   "target": "saved-revision-9035b153623856718c64b8469cc43028",
+   "final": {
+    "checkpoint_fingerprint": "6e0ad82871420cf4edc14e0b72e421c48bdcf1cd026391ddac8f11a8a4527e0b",
+    "tour_fingerprint": "c5cfcf537f2b00c671a70675c2ee3311fb2946fc8329c59f79edcac48ba942fe",
+    "head": "branch-fs-000042",
+    "head_root": "af240c7d46fbb8e3ffecdad1598b40050d2cde654e5f6688663d65edfea9800d",
+    "content_hash": "50181b490d89e7d358de10b4985cd0b9257e44de8e9b960f41163ec045506864"
+   }
+  }
+ ],
+ "supported_boundaries": 30,
+ "unsupported_boundaries": 7,
+ "ok": true
+}

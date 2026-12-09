@@ -43,12 +43,17 @@ def summarize(path):
     ordered = sorted(weeks.items())
     per_week = [{"week": list(k), "s": round(v["work"] + v["save"], 2), "save": round(v["save"], 2),
                  "steps": v["steps"], "rss_mb": v["rss"] // 1024} for k, v in ordered]
+    if not per_week:
+        return {"log": path, "weeks": 0, "opens": opens, "reopens": reopens}
+    seasons = {}
+    for w in per_week:
+        seasons[w["week"][0]] = round(seasons.get(w["week"][0], 0.0) + w["s"], 1)
     total = sum(w["s"] for w in per_week)
     quart = max(1, len(per_week) // 4)
     return {"log": path, "weeks": len(per_week), "steps_s": round(total, 1),
             "first_quarter_mean_s": round(sum(w["s"] for w in per_week[:quart]) / quart, 2),
             "last_quarter_mean_s": round(sum(w["s"] for w in per_week[-quart:]) / quart, 2),
-            "max_rss_mb": max(w["rss_mb"] for w in per_week), "opens": opens, "reopens": reopens,
+            "season_s": seasons, "max_rss_mb": max(w["rss_mb"] for w in per_week), "opens": opens, "reopens": reopens,
             "reopen_s": round(sum(r["wall"] for r in reopens), 1),
             "end_to_end_s": done and done["wall"], "store_mb": done and round(done["store_bytes"] / 2**20, 1),
             "final_rss_mb": done and done["VmRSS"] // 1024, "per_week": per_week}

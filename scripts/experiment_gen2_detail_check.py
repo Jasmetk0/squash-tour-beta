@@ -83,7 +83,8 @@ def main():
     os.environ["G2_EVICT"] = "0"
     runtime_l2.EVICT_TEXT = False
     store = L2Store(store_path)
-    full = Runtime.open(store, "run", "branch", semantic=True)
+    # The reference is always the complete, non-evicting Gen II-L2 decode (L4 only opens evicted).
+    full = runtime_l2.L2Runtime.open(store, "run", "branch", semantic=True)
     check("content_hash_equal", full.compat_content_hash() == hash_evicted, hash=hash_evicted)
     found = {}
     for event in full.cp.events:

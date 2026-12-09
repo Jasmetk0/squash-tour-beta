@@ -5425,6 +5425,9 @@ class SimulationPersistenceRepository:
                             if original_head is not None and is_global_slot_row(original_head, repository=self)
                             else None
                         )
+                        # The ORM row holds the whole stored text of the head; only its
+                        # dependency signature is needed from here on.
+                        original_head = None
                 except ValueError as exc:
                     raise SavedRevisionRestoreConflictError(str(exc)) from exc
 
@@ -5905,6 +5908,29 @@ class SimulationPersistenceRepository:
                         f"Cannot restore season closure evidence: {exc}"
                     ) from exc
 
+                # Small facts of the TARGET the steps below still need. They are
+                # read here, from the unchanged immutable target, so the decoded
+                # target/head can be released right after the payload copy.
+                target_revision_id = target_revision.revision_id
+                target_run_payload = target_revision.payload.get("run", {})
+                target_has_run_calendar = "run_calendar" in target_run_payload
+                target_run_calendar = target_run_payload.get("run_calendar")
+                target_run_calendar_origin = target_run_payload.get(
+                    "run_calendar_content_origin", target_run_calendar
+                )
+                restored_population = target_content.get(INITIAL_WORLD_COMPONENT_KEY)
+                target_initial_world_v2 = (
+                    isinstance(restored_population, dict)
+                    and restored_population.get("state", {}).get("schema_version")
+                    == "initial_world_state.v2"
+                )
+                restored_population = None
+                target_has_season_closure = SEASON_CLOSURE_COMPONENT_KEY in target_content
+                native_birth_restore = (
+                    target_content.get("calendar_player_sporting_checkpoint", {})
+                    .get("state", {}).get("schema_version")
+                    in {"calendar_sporting_checkpoint.v11", "calendar_sporting_checkpoint.v12", "calendar_sporting_checkpoint.v13"}
+                )
                 payload = viewer_branch_saved_revision_payload(
                     base_payload=target_revision.payload,
                     run_id=run_id,
@@ -5922,6 +5948,19 @@ class SimulationPersistenceRepository:
                     viewer_branch_id=restored_viewer_branch_id,
                     _stored_json_copy=True,
                 )
+                # The new payload is an independent copy. Nothing below reads the
+                # decoded head or target again (identity, calendar and component
+                # facts were extracted above; the capture adapters read live rows
+                # and only the new payload), so release them BEFORE the capture and
+                # hashing stages decode and serialize the whole Run again. The head
+                # keeps its identity and Working Draft, without its decoded payload.
+                state = replace(
+                    state,
+                    saved_revision=replace(state.saved_revision, payload={}, change_summary={}),
+                )
+                target_revision = target_content = current_content = None
+                current_saved_content = original_head = None
+                source_pair = tour_lifecycle_sources = None
                 # A historical target can carry an older horizon. Restored content
                 # remains historical, while the *new* current head must use the
                 # Run's existing extended clock. Never alter the target bytes.
@@ -5929,8 +5968,8 @@ class SimulationPersistenceRepository:
                 if isinstance(current_metadata, dict) and "run_calendar" in current_metadata:
                     current_calendar = RunCalendar.from_metadata(current_metadata["run_calendar"])
                     historical_calendar = (
-                        RunCalendar.from_metadata(target_revision.payload["run"]["run_calendar"])
-                        if "run_calendar" in target_revision.payload.get("run", {})
+                        RunCalendar.from_metadata(target_run_calendar)
+                        if target_has_run_calendar
                         else None
                     )
                     if historical_calendar is None or (
@@ -5943,17 +5982,9 @@ class SimulationPersistenceRepository:
                             "Historical restore has incompatible Run calendar provenance"
                         )
                     payload["run"]["run_calendar"] = current_calendar.to_metadata()
-                    restored_population = target_content.get(INITIAL_WORLD_COMPONENT_KEY)
-                    if (
-                        isinstance(restored_population, dict)
-                        and restored_population.get("state", {}).get("schema_version")
-                        == "initial_world_state.v2"
-                    ):
+                    if target_initial_world_v2:
                         payload["run"]["run_calendar_content_origin"] = (
-                            target_revision.payload["run"].get(
-                                "run_calendar_content_origin",
-                                target_revision.payload["run"]["run_calendar"],
-                            )
+                            target_run_calendar_origin
                         )
                     else:
                         payload["run"].pop("run_calendar_content_origin", None)
@@ -5988,11 +6019,6 @@ class SimulationPersistenceRepository:
                 capture_saved_simulation_slots(
                     session, payload, run_id=run_id, branch_id=branch_id
                 )
-                native_birth_restore = (
-                    target_content.get("calendar_player_sporting_checkpoint", {})
-                    .get("state", {}).get("schema_version")
-                    in {"calendar_sporting_checkpoint.v11", "calendar_sporting_checkpoint.v12", "calendar_sporting_checkpoint.v13"}
-                )
                 capture_saved_calendar_match(
                     session, payload, run_id=run_id, branch_id=branch_id,
                     _defer_full_verification=native_birth_restore,
@@ -6003,13 +6029,13 @@ class SimulationPersistenceRepository:
                 )
                 # A deferred native capture is validated from the actual
                 # flushed row below, while the whole Restore can still roll back.
-                if SEASON_CLOSURE_COMPONENT_KEY in target_content:
+                if target_has_season_closure:
                     try:
                         rebind_saved_revision_season_closure(
                             payload,
                             run_id=run_id,
                             branch_id=branch_id,
-                            source_revision_id=target_revision.revision_id,
+                            source_revision_id=target_revision_id,
                             target_revision_id=restore_saved_revision_id,
                         )
                     except ValueError as exc:
@@ -6161,6 +6187,16 @@ class SimulationPersistenceRepository:
                     )
                 )
                 session.flush()
+                # Everything below validates the bytes SQLite now holds. The old
+                # HEAD, the target, the decoded authorities and the new payload
+                # (each a complete decoded Run, hundreds of MB on a long Run) are
+                # no longer read: drop their last references BEFORE the new HEAD
+                # is decoded and replayed, so the verification does not coexist
+                # with four copies of the same history. Bound names only; nothing
+                # is validated or written differently.
+                state = target_revision = original_head = payload = payload_json = None
+                current_content = target_content = current_saved_content = None
+                source_pair = restored_tour_source = tour_lifecycle_sources = None
                 # Validate the actual flushed head and draft together. A failure
                 # here rolls back the entire Restore, including its checkpoint.
                 # No separate head or draft read is needed to build the receipt.

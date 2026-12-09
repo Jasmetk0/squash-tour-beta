@@ -1,0 +1,343 @@
+"""EXPERIMENT — DO NOT MERGE. Gen II-L4: segmented history and bounded cold open.
+
+L4 opens the SAME physical ``g2.ledger.l2.v1`` store as L2/L3, but its cold
+open never holds the whole history in RAM at once. The checkpoint history (the
+only component whose size grows with every played match) is separated into
+
+* the **current sporting state**: the events of the current week, fully
+  decoded, plus every value a step needs (players, tournament results, the
+  production prefix-hash chain of the history, ranking inputs);
+* **closed history segments**: one ledger entry per closed event. Their bytes
+  stay in the authenticated ledger; RAM keeps the sporting results of their
+  matches (``_Evicted`` tripwires for rally/timeline/stamina logs) and a
+  ``_TextRef`` instead of the text. ``match_detail`` and Restore re-read and
+  re-authenticate the entry on demand.
+
+Three separate verification levels (each named in ``runtime.levels``):
+
+``physical``
+    Every byte reachable from HEAD is re-hashed against the root: revision
+    headers, every blob (historical blobs are hashed and dropped, never
+    retained), every chain entry. The checkpoint chain is first authenticated
+    STRUCTURALLY (``walk_links``: link = H(run, parent, seq, digest)) and each
+    body is re-hashed against its bound digest when the forward decode reads it.
+``decode``
+    Each event is decoded exactly as production ``parse_checkpoint_json``
+    decodes it (per-part strict ``model_validate_json`` dispatched by schema;
+    the outer ``GlobalCompetitionCheckpoint.model_validate`` of the decoded
+    parts), one event at a time. The production prefix-hash chain hashes every
+    event while it is still complete; at each closed week the completed
+    tournaments and both fingerprints of their results are derived from the
+    complete matches, then the closed week's detail leaves RAM. The model
+    fingerprint AND the hash of the stored text must both equal the declared
+    checkpoint fingerprint.
+``semantic`` (``G2_L4_AUDIT``)
+    ``full``: the production sporting fold of the complete HEAD (needs the
+    complete history in RAM once, like L2/L3); ``none``: no sporting re-derivation
+    (the runtime is NOT verified and K-17 attestation is not written);
+    ``stream``: Gen II-L4 bounded fold (``audit_l4.py``, contract K-18).
+
+Contracts that differ from production are listed in the Phase 7 report.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+
+from beta_engine.experiment_gen2.l2 import CP_KEY, component_parts, ref_digests, ref_seqs, render_text
+from beta_engine.experiment_gen2.ledger import GENESIS, G2IntegrityError, VerifiedLineage, u_text
+from beta_engine.experiment_gen2 import runtime_l2 as _l2
+from beta_engine.experiment_gen2.runtime_l2 import G2Unsupported, L2Runtime, Seq, _seq_frame
+
+V13 = "calendar_sporting_checkpoint.v13"
+GLOBAL_SLOT_SCHEMAS = frozenset(f"calendar_global_slot.v{i}" for i in range(1, 5))
+NATIVE_WEEK_SCHEMA = "calendar_native_sporting_week.v1"
+AUDIT_MODES = ("full", "none", "stream")
+HISTORIC_BLOB_BATCH = 64
+
+
+def enabled():
+    return os.environ.get("G2_L4") == "1"
+
+
+def runtime_class():
+    """The runtime class the experiment scripts open (``G2_L4=1`` selects L4)."""
+    return L4Runtime if enabled() else L2Runtime
+
+
+def audit_mode():
+    mode = os.environ.get("G2_L4_AUDIT", "full")
+    if mode not in AUDIT_MODES:
+        raise ValueError(f"G2_L4_AUDIT must be one of {AUDIT_MODES}")
+    return mode
+
+
+def verify_lineage_bounded(store, run_id, pointer_id, *, head=None):
+    """Physical verification of every byte reachable from HEAD in bounded RAM.
+
+    Returns a ``VerifiedLineage`` whose ``blobs`` hold only HEAD's blobs,
+    ``head_seqs`` hold the texts of HEAD's small sequences, and ``cp_links``
+    the structurally authenticated links of HEAD's checkpoint events (bodies
+    are re-hashed by the forward decode).
+    """
+    headers = store.walk_headers(run_id, pointer_id, head=head)
+    head_header = headers[0][2]
+    head_digests = set()
+    for ref in _refs(head_header):
+        head_digests.update(ref_digests(ref))
+    blobs = store.fetch_blobs(run_id, sorted(head_digests), {})
+    historic = set()
+    for _, _, header in headers[1:]:
+        for ref in _refs(header):
+            historic.update(ref_digests(ref))
+    historic = sorted(historic - head_digests)
+    for start in range(0, len(historic), HISTORIC_BLOB_BATCH):
+        store.fetch_blobs(run_id, historic[start:start + HISTORIC_BLOB_BATCH], {})  # hashed, dropped
+    lineage = VerifiedLineage(run_id, pointer_id, headers, blobs)
+    lineage.head_seqs, lineage.cp_links, lineage.cp_digests = {}, None, None
+    for name, ref in head_header["components"]["content"].items():
+        for index, part in ref_seqs(ref):
+            if name == CP_KEY and index == 0:
+                lineage.cp_links, lineage.cp_digests = store.walk_links(
+                    run_id, part["link"], part["length"], lineage.chain)
+            else:
+                lineage.head_seqs[(name, index)] = store.walk_chain(
+                    run_id, part["link"], part["length"], lineage.chain, collect=True)
+    for _, _, header in headers[1:]:
+        for ref in _refs(header):
+            for _, part in ref_seqs(ref):
+                # Stops at a link HEAD already authenticated; a diverging
+                # historical suffix is re-hashed entry by entry and dropped.
+                store.walk_chain(run_id, part["link"], part["length"], lineage.chain, collect=False)
+    lineage.historic_blobs = len(historic)
+    return lineage
+
+
+def _refs(header):
+    out = [d for d in header["components"]["top"].values() if d is not None]
+    out.extend(header["components"]["content"].values())
+    return out
+
+
+def _event_model(entry):
+    from beta_engine.domain.players.calendar_followup_knockout import CalendarFollowupKnockout
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+    if not isinstance(entry, dict):
+        raise TypeError("Global checkpoint event must be a versioned object")
+    if "schema_version" not in entry:
+        # Production then re-validates the WHOLE checkpoint through the Union
+        # validator; L4 does not stream that legacy input contract.
+        raise G2Unsupported("Checkpoint event without schema_version (legacy Union path)")
+    version = entry["schema_version"]
+    return (GlobalSlot if version in GLOBAL_SLOT_SCHEMAS
+            else CalendarNativeSportingWeek if version == NATIVE_WEEK_SCHEMA
+            else CalendarFollowupKnockout)
+
+
+class L4Runtime(L2Runtime):
+    """Gen II-L4 runtime: L3 stepping over a streamed, bounded cold open."""
+
+    def __init__(self, store, run_id, branch_id, *, pointer=None):
+        if not (_l2.EVICT_TEXT and os.environ.get("G2_EVICT") == "1"):
+            raise G2Unsupported("Gen II-L4 requires G2_EVICT=1 and G2_EVICT_TEXT=1")
+        super().__init__(store, run_id, branch_id, pointer=pointer)
+        self.head_comp = None
+        self.levels = {}
+        self.segment_stats = {}
+
+    @classmethod
+    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None):
+        return super().open(store, run_id, branch_id, semantic=semantic, recover=recover, pointer=pointer)
+
+    def _warm_and_evict(self):
+        """The streamed decode already derived and evicted every closed week."""
+        return 0
+
+    # ------------------------------------------------------------- physical
+
+    def _load_head(self, *, semantic, head=None):
+        started = time.perf_counter()
+        self.lineage = verify_lineage_bounded(self.store, self.run_id, self.pointer_id, head=head)
+        self.timers["physical_lineage"] = self.timers.get("physical_lineage", 0.0) + time.perf_counter() - started
+        rid, root, header = self.lineage.headers[0]
+        if self.pointer_id != self.branch_id:
+            forks = [h for _, _, h in self.lineage.headers
+                     if h.get("kind") == _l2.FORK_KIND and h["branch_id"] == self.pointer_id]
+            if len(forks) != 1 or forks[0]["fork"].get("sporting_branch_id") != self.branch_id:
+                raise G2IntegrityError("Branch pointer has no authenticated fork from this sporting Branch")
+        self.levels = {"physical": "complete"}
+        self._decode(rid, root, header, semantic=semantic)
+
+    # ------------------------------------------------------------- decode
+
+    def _decode_components(self, header):
+        """Payload and components of HEAD; the checkpoint stays unrendered."""
+        blobs = self.lineage.blobs
+        content = header["components"]["content"]
+        payload = {k: json.loads(blobs[d]) for k, d in header["components"]["top"].items() if k != "content"}
+        payload["content"] = {}
+        self.comp = {}
+        for name, ref in content.items():
+            if isinstance(ref, str):
+                self.comp[name] = {"text": blobs[ref]}
+                payload["content"][name] = json.loads(blobs[ref])
+                continue
+            if name == CP_KEY:
+                continue
+            seqs = {i: self.lineage.head_seqs[(name, i)] for i, _ in ref_seqs(ref)}
+            frame, parts = component_parts(ref, blobs, {i: s[0] for i, s in seqs.items()})
+            self.comp[name] = {"frame": frame, "parts": parts,
+                               "seqs": {i: Seq(list(s[0]), list(s[1])) for i, s in seqs.items()}}
+            payload["content"][name] = json.loads(render_text(frame, parts))
+        ref = content[CP_KEY]
+        if isinstance(ref, str) or not ref["parts"] or ref["parts"][0] is None or self.lineage.cp_links is None:
+            raise G2Unsupported("Gen II-L4 requires a split checkpoint event sequence")
+        texts = []  # filled by the streamed decode
+        frame, parts = component_parts(ref, blobs, {0: texts})
+        self.comp[CP_KEY] = {"frame": frame, "parts": parts,
+                             "seqs": {0: Seq(texts, list(self.lineage.cp_links))}}
+        self._cp_component = None
+        return payload
+
+    def _decode_checkpoint(self):
+        """Stream HEAD's checkpoint events: verify, decode, hash, settle closed weeks."""
+        from beta_engine.domain.tournaments.calendar_global_slots import (
+            GlobalCompetitionCheckpoint,
+            completed_tournaments,
+        )
+        from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
+
+        started = time.perf_counter()
+        comp = self.comp[CP_KEY]
+        outer = json.loads(comp["frame"])
+        declared, state = outer.get("fingerprint"), outer.get("state")
+        if not isinstance(state, dict) or state.get("schema_version") != V13:
+            raise G2Unsupported("Gen II-L4 streams only calendar_sporting_checkpoint.v13")
+        if state.get("events") != _l2.sentinel(0):
+            raise G2IntegrityError("Checkpoint frame lacks its event sequence slot")
+        root_part = comp["parts"][1] if len(comp["parts"]) > 1 else None
+        root_body = json.loads(root_part[1]) if root_part is not None else state.get("competition_root")
+        if not isinstance(root_body, dict):
+            raise TypeError("Global checkpoint part must be a versioned object")
+        if "schema_version" not in root_body:
+            raise G2Unsupported("Checkpoint root without schema_version (legacy Union path)")
+        root = parse_checkpoint_json(json.dumps(root_body))
+        values = {k: v for k, v in state.items() if k not in ("events", "competition_root")}
+        values["competition_root"] = root
+        seq = comp["seqs"][0]
+        texts, links = seq.texts, seq.links
+        parts = {0: ("seq", texts)}
+        if root_part is not None:
+            parts[1] = root_part
+        prefix, suffix = _seq_frame(u_text(state), parts, 0)
+        import hashlib
+
+        states = [hashlib.sha256(prefix.encode())]
+        comp["seqhash"] = (prefix, states, None)  # completed below
+        self.cp_fp = None
+        self.cp = self.saved = GlobalCompetitionCheckpoint.model_construct(**values, events=())
+        events, week, settles, peak_full = [], self.cp.week.ordinal, 0, 0
+        for index, link in enumerate(links):
+            position, parent, body = self.store.verify_entry(self.run_id, link, expected_seq=index + 1)
+            if parent != (links[index - 1] if index else GENESIS):
+                raise G2IntegrityError("Ledger entry is not at its authenticated chain position")
+            entry = json.loads(body)
+            event = _event_model(entry).model_validate_json(json.dumps(entry))
+            del entry
+            texts.append(body)
+            hasher = states[-1].copy()
+            hasher.update((("," if index else "") + body).encode())
+            states.append(hasher)
+            del body
+            events.append(event)
+            self.cp = self.saved = GlobalCompetitionCheckpoint.model_construct(**values, events=tuple(events))
+            if self.cp.week.ordinal != week:
+                week = self.cp.week.ordinal
+                peak_full = max(peak_full, self._full_events())
+                self._settle(completed_tournaments)
+                settles += 1
+                events = list(self.cp.events)
+        self._settle(completed_tournaments)
+        final = states[-1].copy()
+        final.update(suffix.encode())
+        text_fp = final.hexdigest()
+        comp["seqhash"] = (prefix, states, text_fp)
+        events = self.cp.events
+        cp = GlobalCompetitionCheckpoint.model_validate({**values, "events": events})
+        if len(cp.events) != len(events) or any(a is not b for a, b in zip(cp.events, events)):
+            raise G2Unsupported("Checkpoint validation copied decoded events")
+        if cp.competition_root is not root:
+            raise G2Unsupported("Checkpoint validation copied the decoded root")
+        self.cp = self.saved = cp
+        with self._step_scope():
+            model_fp = cp.fingerprint
+        if model_fp != declared or text_fp != declared:
+            raise G2IntegrityError("Checkpoint text is not the canonical encoding of its model")
+        self.cp_fp = declared
+        self.levels["decode"] = "complete"
+        self.segment_stats = {"events": len(cp.events), "settles": settles, "evicted_matches": self.evicted_matches,
+                              "evicted_texts": self.evicted_texts, "max_full_events_at_settle": peak_full,
+                              "historic_blobs": self.lineage.historic_blobs}
+        self.timers["stream_decode"] = self.timers.get("stream_decode", 0.0) + time.perf_counter() - started
+        return cp, declared
+
+    def _full_events(self):
+        return sum(1 for e in self.cp.events for m in (getattr(e, "accepted", ()) or ())
+                   if type(getattr(m.result, "rally_log", None)) is not _l2._Evicted)
+
+    def _settle(self, completed_tournaments):
+        """While every new event is complete: tournaments, result fingerprints, chain; then evict."""
+        with self._step_scope():
+            completed_tournaments(self.cp.events)
+        self.evict_detail(partial=True)
+        self.saved = self.cp
+
+    # ------------------------------------------------------------- semantic
+
+    def _semantic_check(self, rid, root, payload, cp, evidence, *, semantic):
+        self.attested = False
+        if not semantic:
+            self.levels["semantic"] = "skipped"
+            return False
+        from beta_engine.experiment_gen2.attest import attest_key, is_attested
+
+        self.attested = is_attested(self.store.db, attest_key(), run_id=self.run_id, pointer_id=self.pointer_id,
+                                    branch_id=self.branch_id, revision_id=rid, root=root)
+        if self.attested:
+            self.levels["semantic"] = "attested (K-17)"
+            return True
+        mode = audit_mode()
+        if mode == "none":
+            self.levels["semantic"] = "none"
+            return False
+        started = time.perf_counter()
+        if mode == "full":
+            self._full_fold(payload, evidence)
+        else:
+            from beta_engine.experiment_gen2.audit_l4 import stream_fold
+
+            self.audit_stats = stream_fold(self, payload, evidence)
+        self.timers["semantic_fold"] = self.timers.get("semantic_fold", 0.0) + time.perf_counter() - started
+        self.levels["semantic"] = mode
+        return True
+
+    def _full_fold(self, payload, evidence):
+        """Production fold of the complete HEAD: re-reads the history once (O(H) RAM)."""
+        from beta_engine.infrastructure.db.calendar_native_competition import verify_competition_payload
+        from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
+
+        comp = self.comp[CP_KEY]
+        texts = [self._cp_text(i) for i in range(len(comp["seqs"][0].texts))]
+        text = render_text(comp["frame"], [("seq", texts), *comp["parts"][1:]])
+        del texts
+        component = json.loads(text)
+        full_cp = parse_checkpoint_json(u_text(component["state"]))
+        if full_cp.fingerprint != self.cp_fp or component["fingerprint"] != self.cp_fp:
+            raise G2IntegrityError("Re-read checkpoint differs from the streamed decode")
+        full = {**payload, "content": {**payload["content"], CP_KEY: component}}
+        del text
+        verify_competition_payload(full, full_cp, evidence)

@@ -32,9 +32,11 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 def _open(path, *, semantic=False, recover=True):
     from beta_engine.experiment_gen2.l2 import L2Store
-    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+    from beta_engine.experiment_gen2.runtime_l4 import runtime_class
 
-    return L2Runtime.open(L2Store(path), "run", "branch", semantic=semantic, recover=recover)
+    Runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
+
+    return Runtime.open(L2Store(path), "run", "branch", semantic=semantic, recover=recover)
 
 
 def request(rt, tag):
@@ -343,9 +345,11 @@ def case_restore_then_continue(path):
 
 def case_foreign_run(path):
     from beta_engine.experiment_gen2.l2 import L2Store
-    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+    from beta_engine.experiment_gen2.runtime_l4 import runtime_class
 
-    return {"open_other_run": outcome(lambda: L2Runtime.open(L2Store(path), "other-run", "branch").head_id)}
+    Runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
+
+    return {"open_other_run": outcome(lambda: Runtime.open(L2Store(path), "other-run", "branch").head_id)}
 
 
 CASES = {

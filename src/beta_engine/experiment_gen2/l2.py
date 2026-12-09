@@ -289,6 +289,26 @@ class L2Store(G2Store):
 
     def verify_lineage(self, run_id, branch_id, *, head=None, collect_head_events=True):
         """Cold open: authenticate every distinct node reachable from the branch once."""
+        headers = self.walk_headers(run_id, branch_id, head=head)
+        digests = set()
+        for _, _, header in headers:
+            for ref in _refs(header):
+                digests.update(ref_digests(ref))
+        blobs = self.fetch_blobs(run_id, sorted(digests), {})
+        lineage = VerifiedLineage(run_id, branch_id, headers, blobs)
+        lineage.head_seqs = {}
+        for name, ref in _named_refs(headers[0][2]):
+            for index, part in ref_seqs(ref):
+                lineage.head_seqs[(name, index)] = self.walk_chain(
+                    run_id, part["link"], part["length"], lineage.chain, collect=True)
+        for _, _, header in headers[1:]:
+            for ref in _refs(header):
+                for _, part in ref_seqs(ref):
+                    self.walk_chain(run_id, part["link"], part["length"], lineage.chain, collect=False)
+        return lineage
+
+    def walk_headers(self, run_id, branch_id, *, head=None):
+        """Authenticated revision headers from HEAD (first) to the root revision."""
         head_id, head_root = head if head is not None else self.branch_head(run_id, branch_id)
         headers = []
         rid, expected_root, child = head_id, head_root, None
@@ -306,22 +326,39 @@ class L2Store(G2Store):
                 raise G2IntegrityError("Revision parent root binding is incomplete")
         if headers[0][2]["branch_id"] != branch_id and head is None:
             raise G2IntegrityError("Branch pointer names a revision of another Branch")
-        digests = set()
-        for _, _, header in headers:
-            for ref in _refs(header):
-                digests.update(ref_digests(ref))
-        blobs = self.fetch_blobs(run_id, sorted(digests), {})
-        lineage = VerifiedLineage(run_id, branch_id, headers, blobs)
-        lineage.head_seqs = {}
-        for name, ref in _named_refs(headers[0][2]):
-            for index, part in ref_seqs(ref):
-                lineage.head_seqs[(name, index)] = self.walk_chain(
-                    run_id, part["link"], part["length"], lineage.chain, collect=True)
-        for _, _, header in headers[1:]:
-            for ref in _refs(header):
-                for _, part in ref_seqs(ref):
-                    self.walk_chain(run_id, part["link"], part["length"], lineage.chain, collect=False)
-        return lineage
+        return headers
+
+    def walk_links(self, run_id, link, length, chain):
+        """Gen II-L4: authenticate a chain's STRUCTURE without reading bodies.
+
+        Each row's link must equal ``link_of(run, parent, seq, entry_digest)``
+        and positions must be contiguous; the body bytes are NOT checked here.
+        The caller must read every returned link with ``verify_entry`` (which
+        re-hashes the body against the bound digest) before using it. Returns
+        (links, entry digests) in order.
+        """
+        from beta_engine.experiment_gen2.ledger import link_of
+
+        links, digests, current, expected = [], [], link, length
+        while current != GENESIS:
+            if expected < 1:
+                raise G2IntegrityError("Ledger chain is longer than its declared length")
+            row = self._row("SELECT parent_link, seq, entry_digest FROM g2_entries WHERE run_id=? AND link=?",
+                            (run_id, current))
+            if row is None:
+                raise G2IntegrityError(f"Ledger entry {current[:12]} is missing for this Run")
+            parent, seq, digest = row
+            if seq != expected or link_of(run_id, parent, seq, digest) != current:
+                raise G2IntegrityError(f"Ledger entry {current[:12]} does not authenticate")
+            chain[current] = (seq, parent)
+            links.append(current)
+            digests.append(digest)
+            current, expected = parent, expected - 1
+        if expected != 0:
+            raise G2IntegrityError("Ledger chain is shorter than its declared length")
+        links.reverse()
+        digests.reverse()
+        return links, digests
 
     def put_seq(self, run_id, links, start, texts):
         """Extend the chain whose first ``start`` links are ``links`` with ``texts``."""

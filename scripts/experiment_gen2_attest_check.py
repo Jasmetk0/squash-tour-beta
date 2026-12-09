@@ -27,7 +27,9 @@ sys.path[:0] = [str(ROOT / "src")]
 def open_once(store, key):
     """(fold calls, decoded fingerprints) for one cold open, or the refusal."""
     from beta_engine.experiment_gen2.l2 import L2Store
-    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+    from beta_engine.experiment_gen2.runtime_l4 import runtime_class
+
+    Runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
     from beta_engine.infrastructure.db import calendar_native_competition as cnc
 
     env = {"G2_ATTEST_KEY": str(key)} if key else {}
@@ -43,7 +45,7 @@ def open_once(store, key):
             os.environ.pop("G2_ATTEST_KEY", None)
         s = L2Store(str(store))
         try:
-            rt = L2Runtime.open(s, "run", "branch", semantic=True)
+            rt = Runtime.open(s, "run", "branch", semantic=True)
         except Exception as exc:  # noqa: BLE001 - reported
             s.close()
             return {"fold": len(calls), "refused": f"{type(exc).__name__}: {exc}"[:200]}
@@ -100,10 +102,12 @@ def main():
     c = copy("c")
     open_once(c, key)
     from beta_engine.experiment_gen2.l2 import L2Store
-    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+    from beta_engine.experiment_gen2.runtime_l4 import runtime_class
+
+    Runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
 
     s = L2Store(str(c))
-    rt = L2Runtime.open(s, "run", "branch", semantic=False)
+    rt = Runtime.open(s, "run", "branch", semantic=False)
     header = {**rt.header, "revision_id": "forged", "sequence": rt.header["sequence"] + 1,
               "parent_revision_id": rt.head_id, "parent_root": rt.head_root,
               "change_summary": {"kind": "forged"}}
@@ -120,7 +124,7 @@ def main():
     d = copy("d")
     open_once(d, key)
     s = L2Store(str(d))
-    rt = L2Runtime.open(s, "run", "branch", semantic=False)
+    rt = Runtime.open(s, "run", "branch", semantic=False)
     digest = rt.header["components"]["top"]["run"]  # a blob the HEAD references
     rt.close()
     s.close()

@@ -277,7 +277,9 @@ def l2_replay(args):
     """Replay the reference's exact reviewed requests through Gen II-L2."""
     sys.path[:0] = [str(ROOT / "src")]
     from beta_engine.experiment_gen2.l2 import L2Store, import_run_l2
-    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+    from beta_engine.experiment_gen2.runtime_l4 import runtime_class
+
+    Runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
 
     out = open(args.log, "a", buffering=1)
     if not Path(args.store).exists():
@@ -287,7 +289,7 @@ def l2_replay(args):
         store.close()
     store = L2Store(args.store)
     t = time.perf_counter()
-    rt = L2Runtime.open(store, "run", "branch", semantic=not args.no_semantic)
+    rt = Runtime.open(store, "run", "branch", semantic=not args.no_semantic)
     out.write(json.dumps({"op": "open", "wall": round(time.perf_counter() - t, 4), "head": rt.head_id,
                           "counters": store.counters.as_dict(), **_rss()}) + "\n")
     start_seq = rt.header["sequence"]
@@ -335,14 +337,16 @@ def l2_drive(args):
     """
     sys.path[:0] = [str(ROOT / "src")]
     from beta_engine.application.calendar_global_slot_service import slot_inspection
-    from beta_engine.application.calendar_tour_service import CalendarTourCommand, CalendarTourService
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand
     from beta_engine.experiment_gen2.l2 import L2Store
-    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+    from beta_engine.experiment_gen2.runtime_l4 import runtime_class
+
+    Runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
 
     out = open(args.log, "a", buffering=1)
     store = L2Store(args.store)
     t = time.perf_counter()
-    rt = L2Runtime.open(store, "run", "branch", semantic=True)
+    rt = Runtime.open(store, "run", "branch", semantic=True)
     out.write(json.dumps({"op": "open", "wall": round(time.perf_counter() - t, 4), **_rss()}) + "\n")
     # Continue numbering after revisions already in the store (resumed drives).
     counter = [store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0]]
@@ -424,7 +428,7 @@ def l2_drive(args):
             gc.collect()
             store.counters.__init__()
             wall = time.perf_counter()
-            rt = L2Runtime.open(store, "run", "branch", semantic=True)
+            rt = Runtime.open(store, "run", "branch", semantic=True)
             if args.trim:
                 _trim()
             out.write(json.dumps({"op": "reopen", "wall": round(time.perf_counter() - wall, 4),

@@ -7,7 +7,9 @@ import sys
 import tempfile
 
 from beta_engine.experiment_gen2.l2 import L2Store, import_run_l2
-from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+from beta_engine.experiment_gen2.runtime_l4 import runtime_class
+
+Runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
 src = sys.argv[1]
 conn = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
 rows = conn.execute("SELECT revision_id, sequence, kind, content_hash, change_summary_json FROM branch_saved_revisions "
@@ -21,7 +23,7 @@ for rid, seq, kind, chash, summary in rows:
     path = tempfile.mktemp(suffix=".l2", dir=os.path.dirname(os.path.abspath(sys.argv[2])))
     store = L2Store(path, create=True)
     import_run_l2(src, store, max_sequence=seq - 1)
-    rt = L2Runtime.open(store, "run", "branch", semantic=False)
+    rt = Runtime.open(store, "run", "branch", semantic=False)
     rt.restore(target, rid, previous_viewer_branch_id=s.get("previous_viewer_branch_id"),
                restored_viewer_branch_id=s.get("restored_viewer_branch_id"), semantic=False)
     got = rt.compat_content_hash()

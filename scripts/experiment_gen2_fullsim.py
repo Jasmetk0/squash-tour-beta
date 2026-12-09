@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -34,12 +33,14 @@ def run(args):
     from beta_engine.application.calendar_tour_service import CalendarTourCommand
     from beta_engine.experiment_gen2.fullsim import G2FullSimulation, command_for
     from beta_engine.experiment_gen2.l2 import L2Store
-    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+    from beta_engine.experiment_gen2.runtime_l4 import runtime_class
+
+    Runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
 
     out = open(args.log, "a", buffering=1)
     store = L2Store(args.store)
     wall = time.perf_counter()
-    rt = L2Runtime.open(store, "run", "branch", semantic=True, pointer=args.pointer)
+    rt = Runtime.open(store, "run", "branch", semantic=True, pointer=args.pointer)
     out.write(json.dumps({"op": "open", "wall": round(time.perf_counter() - wall, 4),
                           "recovery": rt.recovery, **_rss()}) + "\n")
     # Revision ids are per Branch pointer, so equal work on equal pointers is comparable.

@@ -44,10 +44,12 @@ def drive(store, log, task, weeks, pointer=None):
 
 def fork(store, pointers):
     from beta_engine.experiment_gen2.l2 import L2Store
-    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+    from beta_engine.experiment_gen2.runtime_l4 import runtime_class
+
+    Runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
 
     s = L2Store(str(store))
-    rt = L2Runtime.open(s, "run", "branch", semantic=False)
+    rt = Runtime.open(s, "run", "branch", semantic=False)
     head = rt.head_id
     for pointer in pointers:
         rt.fork(pointer, f"{pointer}-root")
@@ -84,11 +86,13 @@ def main():
 
     from beta_engine.experiment_gen2.l2 import L2Store
     from beta_engine.experiment_gen2.ledger import G2IntegrityError
-    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+    from beta_engine.experiment_gen2.runtime_l4 import runtime_class
+
+    Runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
 
     s = L2Store(str(stores["A"]))
     for pointer in ("fork-1", "fork-2", None):
-        rt = L2Runtime.open(s, "run", "branch", semantic=True, pointer=pointer)
+        rt = Runtime.open(s, "run", "branch", semantic=True, pointer=pointer)
         ids = [rid for rid, _, _ in rt.lineage.headers]
         check(f"origin_is_ancestor:{pointer or 'branch'}", origin in ids)
         check(f"no_foreign_revisions:{pointer or 'branch'}",
@@ -98,14 +102,14 @@ def main():
     s.db.execute("INSERT INTO g2_branches VALUES ('run','evil',?,?)", tuple(head))
     s.db.commit()
     try:
-        L2Runtime.open(s, "run", "branch", semantic=False, pointer="evil")
+        Runtime.open(s, "run", "branch", semantic=False, pointer="evil")
         check("forged_pointer_refused", False)
     except G2IntegrityError as exc:
         check("forged_pointer_refused", True, error=str(exc)[:80])
     s.db.execute("DELETE FROM g2_branches WHERE branch_id='evil'")
     s.db.commit()
     try:
-        L2Runtime.open(s, "run", "other", semantic=False, pointer="fork-1")
+        Runtime.open(s, "run", "other", semantic=False, pointer="fork-1")
         check("foreign_sporting_identity_refused", False)
     except G2IntegrityError as exc:
         check("foreign_sporting_identity_refused", True, error=str(exc)[:80])
@@ -117,7 +121,7 @@ def main():
                 (forged.encode() if isinstance(hdr, bytes) else forged,))
     raw.commit()
     try:
-        L2Runtime.open(s, "run", "branch", semantic=False, pointer="fork-2")
+        Runtime.open(s, "run", "branch", semantic=False, pointer="fork-2")
         check("tampered_fork_header_refused", forged == text and None)
     except G2IntegrityError as exc:
         check("tampered_fork_header_refused", forged != text, error=str(exc)[:80])

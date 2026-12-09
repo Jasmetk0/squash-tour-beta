@@ -38,7 +38,10 @@ def main():
     from beta_engine.experiment_gen2 import runtime_l2
     from beta_engine.experiment_gen2.l2 import L2Store
     from beta_engine.experiment_gen2.ledger import G2IntegrityError
-    from beta_engine.experiment_gen2.runtime_l2 import EVICT_FIELDS, L2Runtime, _Evicted, _TextRef
+    from beta_engine.experiment_gen2.runtime_l2 import EVICT_FIELDS, _Evicted, _TextRef
+    from beta_engine.experiment_gen2.runtime_l4 import runtime_class
+
+    Runtime = runtime_class()
 
     runtime_l2.EVICT_TEXT = True
     report = {"checks": []}
@@ -48,7 +51,7 @@ def main():
 
     store = L2Store(store_path)
     t = time.perf_counter()
-    rt = L2Runtime.open(store, "run", "branch", semantic=True)
+    rt = Runtime.open(store, "run", "branch", semantic=True)
     report["open_evicted_s"] = round(time.perf_counter() - t, 3)
     texts = rt.comp[runtime_l2.CP_KEY]["seqs"][0].texts
     refs = sum(type(x) is _TextRef for x in texts)
@@ -80,7 +83,7 @@ def main():
     os.environ["G2_EVICT"] = "0"
     runtime_l2.EVICT_TEXT = False
     store = L2Store(store_path)
-    full = L2Runtime.open(store, "run", "branch", semantic=True)
+    full = Runtime.open(store, "run", "branch", semantic=True)
     check("content_hash_equal", full.compat_content_hash() == hash_evicted, hash=hash_evicted)
     found = {}
     for event in full.cp.events:
@@ -98,7 +101,7 @@ def main():
     os.environ["G2_EVICT"] = "1"
     runtime_l2.EVICT_TEXT = True
     store = L2Store(store_path)
-    rt = L2Runtime.open(store, "run", "branch", semantic=True)
+    rt = Runtime.open(store, "run", "branch", semantic=True)
     other = sqlite3.connect(store_path)
     body = other.execute("SELECT body FROM g2_entries WHERE run_id='run' AND link=?", (tamper_link,)).fetchone()[0]
     raw = body if isinstance(body, bytes) else body.encode()

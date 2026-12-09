@@ -46,15 +46,18 @@ def main():
     work.mkdir(parents=True, exist_ok=True)
     from beta_engine.experiment_gen2.fullsim import G2FullSimulation
     from beta_engine.experiment_gen2.l2 import L2Store
-    from beta_engine.experiment_gen2.runtime_l2 import G2Unsupported, L2Runtime
+    from beta_engine.experiment_gen2.runtime_l2 import G2Unsupported
+    from beta_engine.experiment_gen2.runtime_l4 import runtime_class
+
+    Runtime = runtime_class()
 
     s = L2Store(base)
-    rt = L2Runtime.open(s, "run", "branch", semantic=False)
+    rt = Runtime.open(s, "run", "branch", semantic=False)
     candidates, unsupported = [], []
     for rid, root, h in rt.lineage.headers[1:]:
         if h["branch_id"] != "branch" or "season_closure" in h["components"]["content"]:
             continue
-        probe = L2Runtime(s, "run", "branch")
+        probe = Runtime(s, "run", "branch")
         try:
             probe._load_head(semantic=False, head=(rid, root))
             candidates.append((rid, root))
@@ -72,7 +75,7 @@ def main():
         report["checks"].append({"name": name, "ok": bool(ok), **extra})
 
     for index, (target, root) in enumerate(targets):
-        expected = L2Runtime(L2Store(base), "run", "branch")
+        expected = Runtime(L2Store(base), "run", "branch")
         expected._load_head(semantic=False, head=(target, root))
         want = (expected.cp_fp, expected.tour_fingerprint, expected.cp.week.model_dump(mode="json"))
         expected.close()
@@ -81,7 +84,7 @@ def main():
             path = work / f"t{index}{copy}.l2"
             shutil.copyfile(base, path)
             st = L2Store(str(path))
-            rt = L2Runtime.open(st, "run", "branch", semantic=True)
+            rt = Runtime.open(st, "run", "branch", semantic=True)
             rt.restore(target, f"restore-{index}", previous_viewer_branch_id="branch",
                        restored_viewer_branch_id="branch")
             got = (rt.cp_fp, rt.tour_fingerprint, rt.cp.week.model_dump(mode="json"))
@@ -117,7 +120,7 @@ def main():
         path = work / "unsupported.l2"
         shutil.copyfile(base, path)
         st = L2Store(str(path))
-        rt = L2Runtime.open(st, "run", "branch", semantic=False)
+        rt = Runtime.open(st, "run", "branch", semantic=False)
         before = tuple(st.branch_head("run", "branch"))
         try:
             rt.restore(unsupported[0][0], "restore-unsupported", previous_viewer_branch_id="branch",

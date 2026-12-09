@@ -12,7 +12,7 @@ import hashlib
 import pytest
 
 from beta_engine.domain.run_revisions import canonical_json
-from beta_engine.infrastructure.db import canonical_text, exact_text_digest
+from beta_engine.infrastructure.db import canonical_span_resume, canonical_text, exact_text_digest
 from beta_engine.infrastructure.db.canonical_text import (
     CanonicalTextProofs,
     bind_exact_text_sha256,
@@ -264,8 +264,8 @@ def plain(proof, path):
 @pytest.fixture
 def small_steps(monkeypatch):
     monkeypatch.setattr(canonical_text, "LAYOUT_THRESHOLD", 1)
-    monkeypatch.setattr(canonical_text, "RESUMABLE_SPAN_CHARACTERS", 64)
-    monkeypatch.setattr(canonical_text, "_SPAN_STATE_STEP", 97)
+    monkeypatch.setattr(canonical_span_resume, "RESUMABLE_SPAN_CHARACTERS", 64)
+    monkeypatch.setattr(canonical_span_resume, "_SPAN_STATE_STEP", 97)
     hashed = []
     original = canonical_text.hashlib.sha256
 
@@ -351,7 +351,7 @@ def test_escape_split_across_the_shared_boundary_is_detected(small_steps):
             proof = verify_canonical_text(text(pad, "u"))
             node = canonical_text._layout_at(proof.layout, STATE)
             differing = proof.text.index("\\u") + 1 - node.start
-            boundary_cases += differing % canonical_text._SPAN_STATE_STEP == 0
+            boundary_cases += differing % canonical_span_resume._SPAN_STATE_STEP == 0
             assert span_canonical_hash(proof, STATE) is None
             assert plain(proof, STATE) is None
     assert boundary_cases >= 2

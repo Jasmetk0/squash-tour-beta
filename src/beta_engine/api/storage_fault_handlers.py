@@ -17,6 +17,11 @@ from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import JSONResponse, PlainTextResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from beta_engine.infrastructure.db.commit_tracking import (
+    committed_writes,
+    new_tracker,
+    request_write_tracker,
+)
 from beta_engine.infrastructure.db.storage_faults import (
     STORAGE_BUSY,
     StorageFault,
@@ -25,18 +30,47 @@ from beta_engine.infrastructure.db.storage_faults import (
 
 _LOG = logging.getLogger("beta_engine.storage_faults")
 RETRY_AFTER_SECONDS = "5"
+_TRACKER_KEY = "beta_engine.request_writes"
+
+
+class RequestWriteTrackingMiddleware:
+    """Pure ASGI: records whether this request committed a write transaction.
+
+    The record lives in the ASGI scope, so the outermost 500 handler (which
+    runs outside every user middleware) still sees it.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        tracker = scope.setdefault(_TRACKER_KEY, new_tracker())
+        with request_write_tracker(tracker):
+            await self.app(scope, receive, send)
+
+
+def _known_fault(request: Request, fault: StorageFault) -> StorageFault:
+    if committed_writes(request.scope.get(_TRACKER_KEY)) > 0:
+        return fault.after_committed_write()
+    return fault
 
 
 def storage_fault_response(request: Request, fault: StorageFault) -> JSONResponse:
+    fault = _known_fault(request, fault)
     _LOG.error(
         "Critical storage fault %s (%s) during %s %s; failed operation: %s",
         fault.kind, fault.source, request.method, request.url.path, fault.failed_operation,
     )
-    headers = {"Retry-After": RETRY_AFTER_SECONDS} if fault.kind == STORAGE_BUSY else None
+    headers = {"Retry-After": RETRY_AFTER_SECONDS} if fault.kind == STORAGE_BUSY and fault.retryable else None
     return JSONResponse(status_code=fault.http_status, content={"detail": fault.detail()}, headers=headers)
 
 
 def install_storage_fault_handlers(app: FastAPI) -> None:
+    app.add_middleware(RequestWriteTrackingMiddleware)
+
     @app.exception_handler(StarletteHTTPException)
     async def _http_exception(request: Request, exc: StarletteHTTPException):
         # Several routers convert unexpected failures into a generic 5xx. Keep

@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import errno
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 # SQLite primary result codes (the low byte of an extended result code).
 SQLITE_BUSY = 5
@@ -90,6 +90,30 @@ if hasattr(errno, "EDQUOT"):
 # I/O error or detected corruption the durable outcome must be verified.
 ROLLED_BACK = "not_committed_rolled_back"
 VERIFY = "unknown_verify_after_restart"
+# The same request had already COMMITTED a write before the failure (for
+# example Save reloading its audit trail, or a large response being built):
+# the operation may have taken effect and must not be repeated blindly.
+COMMITTED_VERIFY = "committed_before_failure_verify_state"
+
+_KIND_HEAD = {
+    STORAGE_FULL: ("The disk holding the engine database is full.",
+                   "Disk s databází enginu je plný."),
+    STORAGE_BUSY: ("Another writer held the engine database longer than the wait limit.",
+                   "Databázi enginu déle než je limit čekání držel jiný zapisovač."),
+    STORAGE_IO_ERROR: ("The operating system reported a storage I/O failure for the engine database.",
+                       "Operační systém nahlásil chybu vstupu/výstupu úložiště databáze enginu."),
+    STORAGE_CORRUPT: ("The engine database file is physically damaged or is not a database.",
+                      "Soubor databáze enginu je fyzicky poškozený nebo to není databáze."),
+    MEMORY_EXHAUSTED: ("The engine ran out of memory.",
+                       "Engine vyčerpal dostupnou paměť."),
+}
+_COMMITTED_TAIL = (
+    "This request had already committed its changes before the failure, so the "
+    "operation may have taken effect. Do not repeat it blindly: reload and verify "
+    "the current state first.",
+    "Tento požadavek už před chybou potvrdil své změny, operace se tedy mohla "
+    "provést. Neopakujte ji naslepo: nejprve načtěte a ověřte aktuální stav.",
+)
 
 _KIND_TEXT = {
     STORAGE_FULL: (
@@ -163,6 +187,17 @@ class StorageFault:
 
     def summary(self) -> str:
         return f"{self.kind} ({self.source}): {self.message}"
+
+    def after_committed_write(self) -> StorageFault:
+        """The same fault, raised after this request already committed a write."""
+        head, head_cs = _KIND_HEAD[self.kind]
+        return replace(
+            self,
+            retryable=False,
+            failed_operation=COMMITTED_VERIFY,
+            message=f"{head} {_COMMITTED_TAIL[0]}",
+            message_cs=f"{head_cs} {_COMMITTED_TAIL[1]}",
+        )
 
 
 class StorageUnavailableError(RuntimeError):

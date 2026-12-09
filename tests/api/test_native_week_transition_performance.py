@@ -44,6 +44,7 @@ def _clear():
 
 
 def _count_body_encodings(monkeypatch, slots):
+    """Counts model-body encodings; a composed event encoding counts as one."""
     calls = []
     original = slots._canonical_bytes
 
@@ -52,7 +53,15 @@ def _count_body_encodings(monkeypatch, slots):
             calls.append(body)
         return original(body)
 
+    def one_encoding(function):
+        def encode(value):
+            calls.append(value)
+            return function(value)
+        return encode
+
     monkeypatch.setattr(slots, "_canonical_bytes", counted)
+    for name in ("model_bytes", "model_bytes_and_core"):
+        monkeypatch.setattr(slots, name, one_encoding(getattr(slots, name)))
     return calls
 
 

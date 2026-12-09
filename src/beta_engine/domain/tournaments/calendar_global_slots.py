@@ -239,6 +239,13 @@ def _incremental_checkpoint_fingerprint(value, scope):
     keys = None
     if shared == 0 and auxiliary is None and not collect:
         shared, keys = _resume_from_memo(entry, value, events, hashes)
+    elif shared == 0 and len(value.events) > 1:
+        # A chain that also collects the comparison hash never resumes (that
+        # hash needs every event), but the prefix states it computes from the
+        # actual bytes are recorded under their value keys like any other, so
+        # a later operation on an equal history (the context read after a cold
+        # validation) does not encode the whole history again.
+        keys = prefix_memo.chain_keys(entry['head'], value.events)
     for event in value.events[shared:]:
         # The same canonical bytes (and comparison text), composed from each
         # player record's encoding shared by value within this replay.

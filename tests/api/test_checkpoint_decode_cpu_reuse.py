@@ -7,6 +7,7 @@ strict-input path.
 """
 
 import gc
+import hashlib
 import json
 import math
 
@@ -302,6 +303,32 @@ def test_an_appended_event_encodes_only_the_new_event(raw_checkpoint, monkeypatc
     assert _fingerprint(_decode({**body, "events": body["events"][:-1]}))
     warm = _encodings(monkeypatch, _decode(body))
     assert cold - warm == events - 1
+
+
+def test_a_collecting_cold_validation_seeds_the_next_operation_on_an_equal_history(raw_checkpoint, monkeypatch):
+    """The comparison-hash chain of a cold validation records its prefix states too."""
+    from beta_engine.domain.tournaments import calendar_global_slots as slots
+
+    body = json.loads(raw_checkpoint)
+    events = len(body["events"])
+    _memo().clear()
+    cold = _encodings(monkeypatch, _decode(body))
+    _memo().clear()
+    collected = _decode(json.loads(raw_checkpoint))
+    with slots.global_replay_projection_scope():
+        projection = slots._replay_projections.get()
+        projection["collect_checkpoint_value_hashes"] = True
+        assert collected.fingerprint == _full(collected)
+        ordered = json.loads(json.dumps(collected.model_dump(mode="json"), sort_keys=True, ensure_ascii=False))
+        assert projection["checkpoint_value_hashes"][_full(collected)] == hashlib.sha256(
+            to_json(ordered, inf_nan_mode="constants")).digest()
+    assert _memo().size() == events
+    # A new operation on a separately decoded equal history encodes no event.
+    warm = _encodings(monkeypatch, _decode(json.loads(raw_checkpoint)))
+    assert cold - warm == events
+    # A truncated history resumes its own prefix and still hashes in full.
+    shorter = _decode({**json.loads(raw_checkpoint), "events": body["events"][:-1]})
+    assert _encodings(monkeypatch, shorter) == cold - events
 
 
 def test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash(raw_checkpoint):

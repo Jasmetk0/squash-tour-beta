@@ -822,6 +822,40 @@ class FullSimulationTaskWorker:
             return token, parse_full_simulation_command(data["command"])
 
     def _run_claimed(self, task_id, driver, token, command):
+        entered = []
+        try:
+            self._run_leased(task_id, driver, token, command, entered)
+        except Exception as exc:
+            if entered:
+                raise
+            # The lease context could not start (e.g. no memory for its
+            # renewal thread). It already released the lease; nothing ran.
+            _LOG.exception("Full Simulation worker could not start")
+            self._record_unstarted(task_id, token, exc)
+
+    def _record_unstarted(self, task_id, token, exc):
+        """Best effort: say why an active task stopped before any step ran."""
+        fault = classify_storage_error(exc)
+        cause = fault.summary() if fault is not None else f"{type(exc).__name__}: {exc}"
+        try:
+            with self.factory.begin() as session:
+                session.execute(text("BEGIN IMMEDIATE"))
+                row = session.get(FullSimulationTaskModel, task_id)
+                data = _read(row)
+                if (data["owner_token"] != token or data["owner_instance"] != self.instance
+                        or data["state"] != "active"):
+                    return  # Never overwrite a newer owner's evidence.
+                data["error"] = (
+                    f"{cause.rstrip('.')}. The worker stopped before running any step in this "
+                    "invocation; committed state is unchanged. Resolve the cause, "
+                    "then use explicit recovery."
+                )
+                _event(data, "failed", "worker_error")
+                _write(row, data)
+        except Exception:  # noqa: BLE001 - the task stays recoverable without the note
+            _LOG.exception("Could not record why the Full Simulation worker stopped")
+
+    def _run_leased(self, task_id, driver, token, command, entered):
         with full_simulation_invocation_lease(
             self.factory,
             run_id=command.run_id,
@@ -830,6 +864,7 @@ class FullSimulationTaskWorker:
             existing_token=token,
             on_heartbeat=lambda: self._heartbeat(task_id, token),
         ):
+            entered.append(True)
             original_hook = driver.full_simulation_before_transaction_check
             try:
                 while not self.stopping.is_set():

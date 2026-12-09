@@ -165,7 +165,14 @@ def full_simulation_invocation_lease(
                     _heartbeat_gate.release()
 
     worker = Thread(target=heartbeat, name="full-simulation-lease-renewal", daemon=True)
-    worker.start()
+    try:
+        worker.start()
+    except BaseException:
+        # Under memory/thread exhaustion the renewal thread cannot start.
+        # Never run unrenewed and never leave the global lease reserved for
+        # its full term: free it now so explicit recovery is possible.
+        release_invocation_lease(factory, token=token)
+        raise
     try:
         yield token
     finally:

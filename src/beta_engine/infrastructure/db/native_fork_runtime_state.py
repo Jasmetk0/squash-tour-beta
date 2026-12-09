@@ -449,6 +449,45 @@ def bind_refreshed_text_digest(session, model):
     return True
 
 
+def snapshot_text_sha256(session, model):
+    """SHA-256 of exactly ``model.payload_json`` already bound in this snapshot.
+
+    Returns the digest only when this snapshot's digest memo holds this very
+    string object (hashed here, or bound by ``bind_refreshed_text_digest`` to
+    its actual envelope and re-hashed nodes); otherwise None. Never hashes.
+    """
+    from beta_engine.infrastructure.db.exact_text_digest import DIGESTS
+
+    cache = _physical_read_cache(session)
+    if cache is None:
+        return None
+    values = sqlalchemy_inspect(model).dict
+    text = values.get("payload_json")
+    known = cache.get(DIGESTS, {}).get((values.get("run_id"), values.get("revision_id"), "payload_json"))
+    if type(text) is not str or known is None or known[0] is not text:
+        return None
+    return known[1]
+
+
+def remember_snapshot_text_sha256(session, model, text, digest):
+    """Record ``digest``, computed by the caller as ``sha256`` of exactly ``text``.
+
+    Only when ``text`` is the very string object this snapshot loaded into the
+    actual ORM row ``model`` (so the physical read cache retains it); the
+    subsequent ``release_snapshot_saved_text`` then binds that digest instead of
+    hashing the same characters again. Returns True when recorded.
+    """
+    from beta_engine.infrastructure.db.exact_text_digest import remember_physical_text_sha256
+
+    cache = _physical_read_cache(session)
+    values = sqlalchemy_inspect(model).dict
+    if cache is None or type(text) is not str or values.get("payload_json") is not text:
+        return False
+    remember_physical_text_sha256(cache, run_id=values.get("run_id"), revision_id=values.get("revision_id"),
+                                  column="payload_json", text=text, digest=digest)
+    return True
+
+
 @sqlalchemy_event.listens_for(BranchSavedRevisionModel, "load")
 def _remember_snapshot_loaded_row(target, context):
     """An ORM load IS an actual read of these bytes in the current snapshot.

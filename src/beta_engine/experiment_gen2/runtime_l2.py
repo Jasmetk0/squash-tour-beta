@@ -500,7 +500,6 @@ class L2Runtime:
         from beta_engine.application.calendar_native_tour_context import _verified_health_head
         from beta_engine.domain.calendar.run_calendar import RunCalendar
         from beta_engine.domain.tournaments.calendar_tour import parse_tour_json
-        from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
         from beta_engine.infrastructure.db.calendar_standalone_match_state import (
             _parse_saved_calendar_match_evidence,
         )
@@ -508,28 +507,11 @@ class L2Runtime:
         from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
         from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
 
-        blobs = self.lineage.blobs
-        top = header["components"]["top"]
         content = header["components"]["content"]
         if CP_KEY not in content or TOUR_KEY not in content:
             raise G2Unsupported("Gen II-L2 runtime requires a native checkpoint and Tour authority")
-        payload = {k: json.loads(blobs[d]) for k, d in top.items() if k != "content"}
-        payload["content"] = {}
-        self.comp = {}
-        for name, ref in content.items():
-            if isinstance(ref, str):
-                self.comp[name] = {"text": blobs[ref]}
-                payload["content"][name] = json.loads(blobs[ref])
-                continue
-            seqs = {i: self.lineage.head_seqs[(name, i)] for i, _ in ref_seqs(ref)}
-            frame, parts = component_parts(ref, blobs, {i: s[0] for i, s in seqs.items()})
-            self.comp[name] = {"frame": frame, "parts": parts,
-                               "seqs": {i: Seq(list(s[0]), list(s[1])) for i, s in seqs.items()}}
-            payload["content"][name] = json.loads(render_text(frame, parts))
-        cp_component = payload["content"].pop(CP_KEY)
-        cp = parse_checkpoint_json(u_text(cp_component["state"]))
-        if cp.fingerprint != cp_component["fingerprint"]:
-            raise G2IntegrityError("Checkpoint text is not the canonical encoding of its model")
+        payload = self._decode_components(header)
+        cp, cp_fp = self._decode_checkpoint()
         if cp.schema_version != "calendar_sporting_checkpoint.v13":
             raise G2Unsupported(f"Gen II-L2 runtime does not run checkpoint {cp.schema_version}")
         if (cp.run_id, cp.branch_id) != (self.run_id, self.branch_id):
@@ -538,7 +520,7 @@ class L2Runtime:
         state = parse_tour_json(json.dumps(tour_component["state"]))
         if (
             state.fingerprint != tour_component["fingerprint"]
-            or state.checkpoint_fingerprint != cp.fingerprint
+            or state.checkpoint_fingerprint != cp_fp
             or (state.run_id, state.branch_id) != (self.run_id, self.branch_id)
             or state.schema_version != "calendar_tour_authority.v5"
         ):
@@ -548,20 +530,7 @@ class L2Runtime:
         health = _verified_health_head(payload)
         lifecycle = load_saved_lifecycle(payload, run_id=self.run_id, branch_id=self.branch_id) or ()
         source = load_saved_run_prospect_source(payload, run_id=self.run_id)
-        self.attested = False
-        if semantic:
-            from beta_engine.experiment_gen2.attest import attest_key, is_attested
-
-            # K-17 (unapproved, opt-in): a HEAD whose re-hashed root carries a valid
-            # keyed attestation skips the sporting re-derivation; otherwise the fold.
-            self.attested = is_attested(self.store.db, attest_key(), run_id=self.run_id, pointer_id=self.pointer_id,
-                                        branch_id=self.branch_id, revision_id=rid, root=root)
-        if semantic and not self.attested:
-            from beta_engine.infrastructure.db.calendar_native_competition import verify_competition_payload
-
-            full = {**payload, "content": {**payload["content"], CP_KEY: cp_component}}
-            with self._timed("semantic_fold"):
-                verify_competition_payload(full, cp, evidence)  # complete sporting/Tour fold of HEAD
+        self._semantic_check(rid, root, payload, cp, evidence, semantic=semantic)
         self._verified = bool(semantic)
         if SHARE:
             # Gen II-L3: one decoded instance per equal deep-immutable value.
@@ -579,10 +548,7 @@ class L2Runtime:
             self._saved_health = load_saved_health(payload, run_id=self.run_id, branch_id=self.branch_id)
             self._draft_life, self._draft_health = [], []
         # Identity caches: the strictly decoded objects ARE the authenticated texts.
-        cp_seq = self.comp[CP_KEY]["seqs"][0]
-        cp_seq.objs = tuple(cp.events)
-        root_part = self.comp[CP_KEY]["parts"][1]
-        self._cp_root = (cp.competition_root, root_part[1]) if root_part is not None else None
+        self._bind_checkpoint(cp)
         for index, field in enumerate(TOUR_SEQS):
             self.comp[TOUR_KEY]["seqs"][index].objs = tuple(getattr(state, field))
         for name in (LIFECYCLE_KEY, HEALTH_KEY):
@@ -594,7 +560,7 @@ class L2Runtime:
         self.lifecycle = {s.week.ordinal: s for s in lifecycle}
         self.cp = self.saved = cp
         self.state = self.signed = state
-        self.cp_fp, self.tour_fingerprint = cp_component["fingerprint"], tour_component["fingerprint"]
+        self.cp_fp, self.tour_fingerprint = cp_fp, tour_component["fingerprint"]
         self.receipt_ids = {r.command_id: r for r in state.receipts}
         self.head_comp = self._snapshot_comp()
         self.pending, self.draft_link = [], GENESIS
@@ -603,6 +569,59 @@ class L2Runtime:
         self.mirror = _Mirror(payload, self.run_id, self.branch_id)
         if EVICT_TEXT:
             self._release_lineage(header)
+
+    def _decode_components(self, header):
+        """Payload (without the checkpoint) and ``self.comp`` of HEAD's components."""
+        blobs = self.lineage.blobs
+        payload = {k: json.loads(blobs[d]) for k, d in header["components"]["top"].items() if k != "content"}
+        payload["content"] = {}
+        self.comp = {}
+        for name, ref in header["components"]["content"].items():
+            if isinstance(ref, str):
+                self.comp[name] = {"text": blobs[ref]}
+                payload["content"][name] = json.loads(blobs[ref])
+                continue
+            seqs = {i: self.lineage.head_seqs[(name, i)] for i, _ in ref_seqs(ref)}
+            frame, parts = component_parts(ref, blobs, {i: s[0] for i, s in seqs.items()})
+            self.comp[name] = {"frame": frame, "parts": parts,
+                               "seqs": {i: Seq(list(s[0]), list(s[1])) for i, s in seqs.items()}}
+            payload["content"][name] = json.loads(render_text(frame, parts))
+        self._cp_component = payload["content"].pop(CP_KEY)
+        return payload
+
+    def _decode_checkpoint(self):
+        """(checkpoint model, fingerprint): strict production decode of the whole rendered text."""
+        from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
+
+        component = self._cp_component
+        cp = parse_checkpoint_json(u_text(component["state"]))
+        if cp.fingerprint != component["fingerprint"]:
+            raise G2IntegrityError("Checkpoint text is not the canonical encoding of its model")
+        return cp, component["fingerprint"]
+
+    def _semantic_check(self, rid, root, payload, cp, evidence, *, semantic):
+        """Production sporting fold of HEAD (K-5), unless an opt-in K-17 attestation applies."""
+        self.attested = False
+        if semantic:
+            from beta_engine.experiment_gen2.attest import attest_key, is_attested
+
+            # K-17 (unapproved, opt-in): a HEAD whose re-hashed root carries a valid
+            # keyed attestation skips the sporting re-derivation; otherwise the fold.
+            self.attested = is_attested(self.store.db, attest_key(), run_id=self.run_id, pointer_id=self.pointer_id,
+                                        branch_id=self.branch_id, revision_id=rid, root=root)
+        if semantic and not self.attested:
+            from beta_engine.infrastructure.db.calendar_native_competition import verify_competition_payload
+
+            full = {**payload, "content": {**payload["content"], CP_KEY: self._cp_component}}
+            with self._timed("semantic_fold"):
+                verify_competition_payload(full, cp, evidence)  # complete sporting/Tour fold of HEAD
+        self._cp_component = None
+
+    def _bind_checkpoint(self, cp):
+        """Identity caches: the strictly decoded objects ARE the authenticated texts."""
+        self.comp[CP_KEY]["seqs"][0].objs = tuple(cp.events)
+        root_part = self.comp[CP_KEY]["parts"][1]
+        self._cp_root = (cp.competition_root, root_part[1]) if root_part is not None else None
 
     def _release_lineage(self, header):
         """Gen II-L3: after decoding, keep only what the HEAD needs in RAM.
@@ -742,8 +761,6 @@ class L2Runtime:
         Any other validator shape (before/wrap/field validators) falls back to
         the complete production validation.
         """
-        from pydantic import BaseModel
-
         cls = type(planned)
         plan = _VALIDATION_PLANS.get(cls)
         if plan is None:

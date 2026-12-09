@@ -32,6 +32,7 @@ from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.simulation_slots import fingerprint
+from beta_engine.infrastructure.db.cyclic_gc import with_paused_cyclic_gc
 from beta_engine.infrastructure.db.full_simulation_execution_guard import (
     ACTIVE_FULL_SIMULATION_GUARD,
     FullSimulationExecutionGuard,
@@ -682,11 +683,13 @@ class NativeFullSimulationDriver:
         }
         return {**body, "preview_fingerprint": fingerprint(body)}
 
+    @with_paused_cyclic_gc
     def preview(self, request):
         with self.factory() as session:
             session.execute(text("BEGIN"))
             return self.plan(session, request)
 
+    @with_paused_cyclic_gc
     def prepare_full_simulation(self, session, command, request_fp):
         row = session.get(AuthoritativeSimulationCommandModel, (command.run_id, command.branch_id, command.command_id))
         if row:
@@ -1173,11 +1176,13 @@ class NativeFullSimulationDriver:
             "branch_id": command.branch_id, "parent_command_id": command.command_id,
             "review_fingerprint": preview["preview_fingerprint"], "preview": preview, "outgoing_season_closure": closing}
 
+    @with_paused_cyclic_gc
     def review_season_transition(self, command):
         with self.factory() as session:
             session.execute(text("BEGIN"))
             return self._season_review(session, command)[2]
 
+    @with_paused_cyclic_gc
     def approve_season_transition(self, command, request):
         from beta_engine.application.native_full_simulation_closure import (
             NativeFullSimulationClosureService,

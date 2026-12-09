@@ -112,4 +112,3 @@ def test_background_digest_failure_fails_the_read_closed(tmp_path, prepared_slot
     st.TEXT_DIGESTS.clear()
     expected = dump(read(build_runtime(database_url=f"sqlite:///{path}").repository))
     assert dump(read(repository)) == expected
-

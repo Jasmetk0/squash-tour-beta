@@ -327,33 +327,31 @@ def l2_replay(args):
                           "store_bytes": Path(args.store).stat().st_size}) + "\n")
 
 
-def l2_drive(args):
-    """Gen II-L2 plays the same season plan by itself (no reference engine).
+class _Driver:
+    """One self-driven season plan over a Gen II runtime (``l2-drive``)."""
 
-    Self-validation: every step's checkpoint fingerprint is recomputed from
-    its bytes and must equal the domain's; with --reopen-every the store is
-    re-opened cold in a new runtime with the complete production sporting
-    fold of HEAD (and timed as a cold open).
-    """
-    sys.path[:0] = [str(ROOT / "src")]
-    from beta_engine.application.calendar_global_slot_service import slot_inspection
-    from beta_engine.application.calendar_tour_service import CalendarTourCommand
-    from beta_engine.experiment_gen2.l2 import L2Store
-    from beta_engine.experiment_gen2.parallel_slots import install_from_env
-    from beta_engine.experiment_gen2.runtime_l4 import runtime_class
+    def __init__(self, args, out):
+        from beta_engine.experiment_gen2.l2 import L2Store
+        from beta_engine.experiment_gen2.parallel_slots import install_from_env
+        from beta_engine.experiment_gen2.runtime_l4 import runtime_class
 
-    Runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
-    pool = install_from_env()  # G2_PARALLEL=N: slot matches in N worker processes
+        self.args, self.out = args, out
+        self.runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
+        self.pool = install_from_env()  # G2_PARALLEL=N: slot matches in N worker processes
+        self.store = L2Store(args.store)
+        t = time.perf_counter()
+        self.rt = self.runtime.open(self.store, "run", "branch", semantic=True)
+        self.write({"op": "open", "wall": round(time.perf_counter() - t, 4), **_rss()})
+        # Continue numbering after revisions already in the store (resumed drives).
+        self.counter = self.store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0]
 
-    out = open(args.log, "a", buffering=1)
-    store = L2Store(args.store)
-    t = time.perf_counter()
-    rt = Runtime.open(store, "run", "branch", semantic=True)
-    out.write(json.dumps({"op": "open", "wall": round(time.perf_counter() - t, 4), **_rss()}) + "\n")
-    # Continue numbering after revisions already in the store (resumed drives).
-    counter = [store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0]]
+    def write(self, record):
+        self.out.write(json.dumps(record) + "\n")
 
-    def step(action, name, *, edition_id=None, data=None):
+    def step(self, action, name, *, edition_id=None, data=None):
+        from beta_engine.application.calendar_tour_service import CalendarTourCommand
+
+        rt = self.rt
         view = rt.tour_view()
         cmd = CalendarTourCommand.model_validate({
             "action": action, "command_id": name, "edition_id": edition_id,
@@ -369,83 +367,132 @@ def l2_drive(args):
         return {"action": action, "name": name, "execute": round(time.perf_counter() - wall, 4),
                 "execute_cpu": round(time.process_time() - cpu, 4)}
 
-    def save(rec):
-        counter[0] += 1
+    def save(self, rec):
+        rt = self.rt
+        self.counter += 1
         wall = time.perf_counter()
-        rt.save(f"g2-drive-{counter[0]:06d}")
+        rt.save(f"g2-drive-{self.counter:06d}")
         rec.update(save=round(time.perf_counter() - wall, 4), timers={k: round(v, 4) for k, v in rt.timers.items()},
                    week=[rt.cp.week.season_index, rt.cp.week.week], events=len(rt.cp.events),
                    receipts=len(rt.state.receipts), evicted=getattr(rt, "evicted_matches", 0), **_rss())
-        out.write(json.dumps(rec) + "\n")
+        self.write(rec)
 
-    started = time.perf_counter()
+    def enter_due_editions(self, week):
+        rt = self.rt
+        due = [a for a in rt.state.editions if a.edition.week == rt.cp.week and a.draw is None]
+        if not due:
+            return
+        life = rt.lifecycle[rt.cp.week.ordinal]
+        players = [{"player_id": p.player_id, "age": p.age, "status": p.status} for p in life.players]
+        groups = choose_entrants(players, week, len(due), self.args.size) or []
+        for authority, ids in zip(due, groups):
+            eid = authority.edition.edition_id
+            rec = self.step("submit", eid + ":submit", edition_id=eid, data={"player_ids": ids})
+            for action in ("approve", "draw"):
+                rec[action] = self.step(action, eid + ":" + action, edition_id=eid)["execute"]
+            rec["action"] = "entry"
+            self.save(rec)
+
+    def play_slots(self, week):
+        from beta_engine.application.calendar_global_slot_service import slot_inspection
+
+        for number in range(1, 60):
+            if slot_inspection(self.rt.state, self.rt.cp) is None:
+                break
+            self.save(self.step("next-slot", f"s{week['season_index']}w{week['week']}-slot-{number}"))
+
+    def confirm_results(self):
+        rt = self.rt
+        for authority in rt.state.editions:
+            if authority.edition.week == rt.cp.week and authority.tournament_fingerprint and not authority.result_confirmed:
+                eid = authority.edition.edition_id
+                self.save(self.step("confirm-result", eid + ":confirm", edition_id=eid))
+
+    def create_editions(self, week):
+        target = {**week, "week": week["week"] + 2}
+        if target["week"] > week["calendar"]["weeks_per_year"]:
+            return
+        for index in range(self.args.editions):
+            data = season_plan_edition(target, index, seed=1000 + week["week"] * 10 + index, size=self.args.size)
+            self.save(self.step("create-edition", data["edition_id"] + ":create", data=data))
+
+    def transition(self, week):
+        """Week or Season Transition; False when the production blockers refuse it."""
+        season = week["week"] == week["calendar"]["weeks_per_year"]
+        blockers = self.rt.transition_blockers(season=season)
+        if blockers:
+            self.write({"op": "stop", "reason": blockers})
+            return False
+        if season:
+            self.save(self.step("season-transition", f"s{week['season_index']}-season-transition"))
+        else:
+            self.save(self.step("transition", f"s{week['season_index']}w{week['week'] + 1}"))
+        return True
+
+    def play_week(self):
+        week = self.rt.cp.week.model_dump(mode="json")
+        self.enter_due_editions(week)
+        self.play_slots(week)
+        self.confirm_results()
+        self.create_editions(week)
+        return week if self.transition(week) else None
+
+    def reopen(self, week):
+        self.rt.close()
+        self.rt = None
+        gc.collect()
+        self.store.counters.__init__()
+        wall = time.perf_counter()
+        self.rt = self.runtime.open(self.store, "run", "branch", semantic=True)
+        if self.args.trim:
+            _trim()
+        rt = self.rt
+        self.write({"op": "reopen", "wall": round(time.perf_counter() - wall, 4),
+                    "counters": self.store.counters.as_dict(), "week": week,
+                    "timers": {k: round(v, 3) for k, v in rt.timers.items()},
+                    "levels": getattr(rt, "levels", None), **_rss()})
+
+    def run(self):
+        args, started = self.args, time.perf_counter()
+        for week_no in range(args.weeks):
+            week = self.play_week()
+            if week is None:
+                break
+            if args.trim:
+                _trim()
+            if os.environ.get("G2_HIST"):
+                _histogram_delta(self.out, self.rt)
+            if args.reopen_every and (week_no + 1) % args.reopen_every == 0:
+                self.reopen(week)
+        pool = self.pool
+        self.write({"op": "done", "wall": round(time.perf_counter() - started, 3),
+                    "head": self.rt.head_id, "root": self.rt.head_root,
+                    "parallel": {**pool.stats, "workers": pool.workers} if pool else None,
+                    "store_bytes": Path(args.store).stat().st_size, **_rss()})
+        if pool is not None:
+            pool.close()
+
+
+def l2_drive(args):
+    """Gen II-L2 plays the same season plan by itself (no reference engine).
+
+    Self-validation: every step's checkpoint fingerprint is recomputed from
+    its bytes and must equal the domain's; with --reopen-every the store is
+    re-opened cold in a new runtime with the complete production sporting
+    fold of HEAD (and timed as a cold open).
+    """
+    sys.path[:0] = [str(ROOT / "src")]
+    out = open(args.log, "a", buffering=1)
+    driver = _Driver(args, out)
     profiler = None
     if os.environ.get("G2_PROFILE"):
         import cProfile
         profiler = cProfile.Profile()
         profiler.enable()
-    for week_no in range(args.weeks):
-        week = rt.cp.week.model_dump(mode="json")
-        due = [a for a in rt.state.editions if a.edition.week == rt.cp.week and a.draw is None]
-        if due:
-            life = rt.lifecycle[rt.cp.week.ordinal]
-            players = [{"player_id": p.player_id, "age": p.age, "status": p.status} for p in life.players]
-            groups = choose_entrants(players, week, len(due), args.size) or []
-            for authority, ids in zip(due, groups):
-                eid = authority.edition.edition_id
-                rec = step("submit", eid + ":submit", edition_id=eid, data={"player_ids": ids})
-                for action in ("approve", "draw"):
-                    rec[action] = step(action, eid + ":" + action, edition_id=eid)["execute"]
-                rec["action"] = "entry"
-                save(rec)
-        for number in range(1, 60):
-            if slot_inspection(rt.state, rt.cp) is None:
-                break
-            save(step("next-slot", f"s{week['season_index']}w{week['week']}-slot-{number}"))
-        for authority in rt.state.editions:
-            if authority.edition.week == rt.cp.week and authority.tournament_fingerprint and not authority.result_confirmed:
-                eid = authority.edition.edition_id
-                save(step("confirm-result", eid + ":confirm", edition_id=eid))
-        target = {**week, "week": week["week"] + 2}
-        if target["week"] <= week["calendar"]["weeks_per_year"]:
-            for index in range(args.editions):
-                data = season_plan_edition(target, index, seed=1000 + week["week"] * 10 + index, size=args.size)
-                save(step("create-edition", data["edition_id"] + ":create", data=data))
-        season = week["week"] == week["calendar"]["weeks_per_year"]
-        blockers = rt.transition_blockers(season=season)
-        if blockers:
-            out.write(json.dumps({"op": "stop", "reason": blockers}) + "\n")
-            break
-        if season:
-            save(step("season-transition", f"s{week['season_index']}-season-transition"))
-        else:
-            save(step("transition", f"s{week['season_index']}w{week['week'] + 1}"))
-        if args.trim:
-            _trim()
-        if os.environ.get("G2_HIST"):
-            _histogram_delta(out, rt)
-        if args.reopen_every and (week_no + 1) % args.reopen_every == 0:
-            rt.close()
-            rt = None
-            gc.collect()
-            store.counters.__init__()
-            wall = time.perf_counter()
-            rt = Runtime.open(store, "run", "branch", semantic=True)
-            if args.trim:
-                _trim()
-            out.write(json.dumps({"op": "reopen", "wall": round(time.perf_counter() - wall, 4),
-                                  "counters": store.counters.as_dict(), "week": week,
-                                  "timers": {k: round(v, 3) for k, v in rt.timers.items()},
-                                  "levels": getattr(rt, "levels", None), **_rss()}) + "\n")
+    driver.run()
     if profiler is not None:
         profiler.disable()
         profiler.dump_stats(os.environ["G2_PROFILE"])
-    out.write(json.dumps({"op": "done", "wall": round(time.perf_counter() - started, 3),
-                          "head": rt.head_id, "root": rt.head_root,
-                          "parallel": {**pool.stats, "workers": pool.workers} if pool else None,
-                          "store_bytes": Path(args.store).stat().st_size, **_rss()}) + "\n")
-    if pool is not None:
-        pool.close()
 
 
 def main():

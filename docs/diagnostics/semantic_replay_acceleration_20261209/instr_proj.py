@@ -1,4 +1,4 @@
-import sys, runpy, time, json, pickle, marshal
+import sys, runpy, time, json
 sys.path[:0] = ['src', '.', 'tests/api']
 from beta_engine.infrastructure.db import calendar_tour as ct
 texts = {}
@@ -12,12 +12,13 @@ import atexit
 def bench():
     sizes = [len(t) for t in texts.values()]
     print('PROJ n', len(texts), 'total MB', sum(sizes) / 1e6, 'max MB', max(sizes) / 1e6, flush=True)
-    vals = [json.loads(t) for t in texts.values()]
-    pk = [pickle.dumps(v, protocol=5) for v in vals]; ms = [marshal.dumps(v) for v in vals]
-    for name, f, data in (('json', json.loads, list(texts.values())), ('pickle', pickle.loads, pk), ('marshal', marshal.loads, ms)):
-        t = time.perf_counter()
-        for _ in range(3):
-            out = [f(d) for d in data]
-        print('PROJ', name, round((time.perf_counter() - t) / 3, 3), 's per pass', 'MB', round(sum(len(d) for d in data) / 1e6, 1), 'equal', out == vals, flush=True)
+    # The binary-serializer comparison quoted in the report was run with the
+    # version of this file in commit 6b5f813; it is left out of the kept copy
+    # because SonarCloud rates any binary deserializer as a security issue.
+    data = list(texts.values())
+    t = time.perf_counter()
+    for _ in range(3):
+        out = [json.loads(d) for d in data]
+    print('PROJ json', round((time.perf_counter() - t) / 3, 3), 's per pass', 'MB', round(sum(len(d) for d in data) / 1e6, 1), 'decoded', len(out), flush=True)
 sys.argv = [sys.argv[1]] + sys.argv[2:]
 runpy.run_path(sys.argv[0], run_name='__main__')

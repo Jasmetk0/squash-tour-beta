@@ -59,9 +59,10 @@ bytes, byte-identically.
 | H | `9b1aed9623f04c53e1887e7889a565008bc68a02` | `69de49a4` | this branch, all source changes (incl. `11b5244`) |
 | FIN | `e5ab7df9…` | `0949bf80` | H + structural lint refactor (same decisions) |
 
-`38b4fe1`, after FIN, only restructures `_plan` and the `_entry` miss path for
-SonarCloud and CodeScene: same decisions, same bytes, identity hit path
-unchanged. It was not separately benchmarked.
+`38b4fe1` and `117780f`, after FIN, only restructure `_plan`, the `_entry` miss
+path and `_record_element` for SonarCloud and CodeScene: same decisions, same
+bytes, identity hit path unchanged. They were not separately benchmarked; the
+targeted equivalence suites (44 tests) pass on each.
 
 ## Where the HEAD replay time went (before)
 
@@ -278,7 +279,52 @@ unpinned, and every 120 s transport run timed out (120.1–121.8 s). Current
 
 ## Whole W16 Full Simulation pass
 
-FULL_PASS_PLACEHOLDER
+**Alternating rerun on current `buuk`.** Four fresh processes in the order NB, FIN, FIN, NB, run one at a time on CPU 0 (`taskset -c 0`). Nothing else ran on the machine except, during some arms, one pytest process on CPUs 1–3. The harness, fixture and options were the same for every arm:
+
+* harness: `9e4d91f4f:scripts/profile_native_full_simulation_long.py`, SHA-256 `0e1e1067…7f64732`;
+* fixture: W16 `41755a18…`;
+* options: `--timeout 900 --pressure pause`, `BETA_ENGINE_MATCH_WORKERS=0`, `PYTHONHASHSEED=0`.
+
+NB is `a4c0a8ea` (current `buuk`). FIN is `e5ab7df9` (the PR source as measured). The batch scripts are `batch7.sh` and `batch8.sh`, with the log in `full_pass/batch7.log`. Raw data per arm is in `full_pass/full11-NB`, `full12-FIN`, `full13-FIN` and `full14-NB`.
+
+| Section | NB #1 | FIN #1 | FIN #2 | NB #2 | NB mean | FIN mean | Δ |
+|---|---|---|---|---|---|---|---|
+| review (cold Preview path) | 141.8 | 113.8 | 121.9 | 148.6 | 145.2 | 117.9 | −18.8 % |
+| restart-Inspect (cold) | 148.1 | 119.5 | 130.7 | 145.4 | 146.8 | 125.1 | −14.8 % |
+| start-and-slot-1 | 115.6 | 105.0 | 111.3 | 111.3 | 113.5 | 108.2 | −4.7 % |
+| slot-2 | 94.7 | 80.2 | 91.7 | 81.5 | 88.1 | 86.0 | −2.4 % |
+| slot-3 | 88.9 | 89.4 | 86.4 | 86.2 | 87.6 | 87.9 | +0.4 % |
+| result-review-checkpoint | 30.5 | 29.3 | 35.9 | 35.0 | 32.8 | 32.6 | −0.5 % |
+| confirm-1 / confirm-2 | 114.2 | 105.6 | 108.6 | 108.0 | 111.1 | 107.1 | −3.6 % |
+| transition | 164.6 | 152.1 | 158.8 | 149.8 | 157.2 | 155.5 | −1.1 % |
+| target-reached | 88.1 | 68.7 | 74.4 | 58.7 | 73.4 | 71.6 | −2.5 % |
+| all six Saves together | 697.7 | 658.6 | 683.8 | 645.3 | 671.5 | 671.2 | ≈ 0 |
+| warm Inspects + pause + task read | 93.0 | 86.8 | 88.4 | 86.2 | 89.6 | 87.6 | −2.2 % |
+| **whole wall** | 1789.5 | 1620.0 | 1703.5 | 1668.1 | **1728.8** | **1661.8** | **−3.9 %** |
+| whole CPU | 1768.3 | 1601.4 | 1684.2 | 1649.7 | 1709.0 | 1642.8 | −3.9 % |
+| peak RSS MiB | 9435 | 9297 | 9253 | 9403 | 9419 | 9275 | −1.5 % |
+
+All times are in seconds.
+
+**The work did not move to another operation.**
+* The gain is in the two cold validations, review and restart-Inspect, at about −22 s and −27 s.
+* The Saves (671.5 s vs 671.2 s), warm Inspects, transition and target sections are unchanged within run-to-run noise. The same section varies by up to ±15 % between two runs of the same arm, for example transition-save at 108–138 s on NB.
+* Peak RSS of the whole pass is set by the Save/transition phase. It did not rise. The +150–200 MiB measured above applies only to the isolated cold requests.
+
+**Exact equality.** All four arms ended on the same final head `saved-revision-94e0fe559b2fd799d24fb91a02e2cb20` (3 slots, 14 matches). Their history digest over all physical tables, revisions, audit and nodes is the same: `412b4363808c3bb5c619c2494b9c11115314292cb5a208112e7bbdf8d7763fae`. The earlier single-run arms A, B, G and GB below produced the same digest, so stored history is byte-identical across old `buuk`, current `buuk` and this PR.
+
+**Interrupted arm.** The first FIN attempt was killed by a platform worker restart at 21:49 UTC. Its partial data is kept as `full_pass/aborted-full12-FIN` and is not used. The arm was rerun from scratch.
+
+**Earlier single runs** (`full_pass/full1-B`, `full2-A`, `full3-GB`, `full4-G`, `batch2.log`). One run per arm, with one concurrent `pr_critical` pytest on CPU 2 for some arms:
+
+| Arm | Whole wall |
+|---|---|
+| A (`buuk` at assignment) | 2095.3 s |
+| B (A plus this change) | 2199.9 s |
+| G | 1870.2 s |
+| GB | 1757.7 s |
+
+Section noise in that set was ±10 %, and the concurrent load was uneven, which is why the alternating rerun above is the result to use.
 
 ## Remaining (measured, not changed here)
 
@@ -307,7 +353,7 @@ FULL_PASS_PLACEHOLDER
 **Ancestors** (`instr_origin.py`): all 222 `_origin_inputs` calls of the walk
 are cache hits. Each hit re-decodes the retained JSON projection (5–11 MB,
 508 MB in total for 90 rows), ≈ 5.8 s. Retaining pickle bytes instead would
-save ≈ 30 % of that (`instr_proj.py`). It was not done: the cache's "fresh
+save ≈ 30 % of that (`instr_proj.py` as of commit `6b5f813`; the kept copy measures only the JSON decode, because SonarCloud rates any binary deserializer as a security issue). It was not done: the cache's "fresh
 values per caller" isolation is deliberate, and the gain is small.
 
 **Other ancestor costs:**

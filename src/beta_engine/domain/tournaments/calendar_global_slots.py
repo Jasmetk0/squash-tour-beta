@@ -29,6 +29,7 @@ from beta_engine.domain.players.calendar_continuation_match import (
     continuation_anchor,
     continuation_effects,
 )
+from beta_engine.domain.tournaments import checkpoint_prefix_memo as prefix_memo
 from beta_engine.domain.players.calendar_followup_knockout import (
     ROUNDS,
     ROUNDS_EIGHT,
@@ -137,6 +138,22 @@ def _replay_fingerprint(value, *, sporting=False):
     return fingerprint
 
 
+def _resume_from_memo(entry, value, events, hashes):
+    """Start an empty chain from the longest remembered value prefix of ``value``.
+
+    Returns ``(events resumed, chain keys or None)``; see checkpoint_prefix_memo.
+    """
+    keys = prefix_memo.chain_keys(entry['head'], value.events)
+    if keys is None:
+        return 0, None
+    known, state = prefix_memo.longest_known(keys)
+    if known:
+        events.extend(value.events[:known])
+        hashes.extend([None] * (known - 1))  # resumed, not computed: never recorded
+        hashes.append(state)
+    return known, keys
+
+
 def _incremental_checkpoint_fingerprint(value, scope):
     """Hash the SAME canonical JSON, reusing only private immutable prefixes.
 
@@ -170,6 +187,7 @@ def _incremental_checkpoint_fingerprint(value, scope):
         suffix = b']' + (b',' if after else b'') + b','.join(after) + b'}'
         # The entry holds its root object, so no other root can reuse its id.
         entry = {'root': value.competition_root, 'prefix': hashlib.sha256(prefix), 'suffix': suffix,
+                 'head': prefix_memo.head_key(prefix),
                  'auxiliary': None, 'auxiliary_suffix': None, 'chains': {}}
         cache[key] = entry
         while len(cache) > 4:
@@ -208,10 +226,15 @@ def _incremental_checkpoint_fingerprint(value, scope):
     shared = 0
     while shared < min(len(events), len(value.events)) and events[shared] is value.events[shared]:
         shared += 1
+    if shared and hashes[shared] is None:
+        shared = 0  # a skipped prefix state is not available for truncation
     del events[shared:]
     del hashes[shared + 1:]
     if auxiliary is not None:
         del auxiliary[shared + 1:]
+    keys = None
+    if shared == 0 and auxiliary is None and not collect:
+        shared, keys = _resume_from_memo(entry, value, events, hashes)
     for event in value.events[shared:]:
         encoded = encode(event.model_dump(mode='json'))
         state = hashes[-1].copy()
@@ -229,6 +252,8 @@ def _incremental_checkpoint_fingerprint(value, scope):
     result = hashes[-1].copy()
     result.update(entry['suffix'])
     fingerprint = result.hexdigest()
+    if keys is not None:
+        prefix_memo.remember(keys, hashes)
     _remember_appendable_checkpoint(fingerprint, hashes[-1], entry['suffix'], len(value.events))
     if auxiliary is not None and len(auxiliary) == len(hashes):
         equivalent_value = auxiliary[-1].copy()

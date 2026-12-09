@@ -191,6 +191,41 @@ def _damage_node(path, root):
     assert changed == 1
 
 
+def test_cold_single_saved_target_releases_older_text_and_preserves_history(
+        tmp_path, prepared_slots_v2, monkeypatch):
+    rows = lineage(prepared_slots_v2)
+    target_id = rows[-2][0]
+    repository_type = repositories.SimulationPersistenceRepository
+    with monkeypatch.context() as reference:
+        reference.setattr(repository_type, "_prevalidate_cold_global_lineage", lambda *args, **kwargs: None)
+        _, unbounded = cold(tmp_path, prepared_slots_v2, "target-reference.db")
+        expected = unbounded.get_branch_saved_revision(revision_id=target_id)
+    assert expected is not None
+
+    released = set()
+    release = runtime_state.release_snapshot_saved_text
+
+    def observe(session, run_id, revision_id, **kwargs):
+        dropped = release(session, run_id, revision_id, **kwargs)
+        if dropped:
+            released.add(revision_id)
+        return dropped
+
+    monkeypatch.setattr(runtime_state, "release_snapshot_saved_text", observe)
+    path, bounded = cold(tmp_path, prepared_slots_v2, "target-bounded.db")
+    assert bounded.get_branch_saved_revision(revision_id=target_id) == expected
+    assert {revision_id for revision_id, _, _ in rows[:-2]} <= released
+    assert lineage(path) == rows
+
+
+def test_cold_single_saved_target_rejects_a_damaged_ancestor(tmp_path, prepared_slots_v2):
+    rows = lineage(prepared_slots_v2)
+    path, repository = cold(tmp_path, prepared_slots_v2, "target-damaged.db")
+    _damage_node(path, rows[len(rows) // 2][2])
+    with pytest.raises((ValueError, KeyError, TypeError)):
+        repository.get_branch_saved_revision(revision_id=rows[-2][0])
+
+
 @pytest.mark.parametrize("when", ["cold", "after_successful_read"])
 @pytest.mark.parametrize("which", ["oldest", "middle"])
 def test_damaged_v2_ancestor_fails_closed(tmp_path, prepared_slots_v2, when, which):

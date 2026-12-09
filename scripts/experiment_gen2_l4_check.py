@@ -209,6 +209,24 @@ CASES = {
 }
 
 
+def run_case(name, damage, expected, args):
+    """Damage a fresh copy, open it at every level and compare with the expectation."""
+    path = Path(args.work) / f"{name}.l2"
+    shutil.copyfile(args.base, path)
+    info = damage(str(path)) if damage else {}
+    row, failures = {"damage": info, "levels": {}}, 0
+    for level in args.levels:
+        got = open_level(path, level)
+        want = expected[level]
+        got["pass"] = None if info.get("skipped") else got["ok"] == want
+        failures += got["pass"] is False
+        got["expected_ok"] = want
+        row["levels"][level] = got
+        print(name, level, {True: "PASS", False: "FAIL", None: "SKIP"}[got["pass"]], got.get("error", ""), flush=True)
+    path.unlink()
+    return row, failures
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base")
@@ -220,26 +238,9 @@ def main():
     results, failures = {}, 0
     Path(args.work).mkdir(parents=True, exist_ok=True)
     for name, (damage, expected) in CASES.items():
-        if args.only and name not in args.only:
-            continue
-        path = Path(args.work) / f"{name}.l2"
-        shutil.copyfile(args.base, path)
-        info = damage(str(path)) if damage else {}
-        row = {"damage": info, "levels": {}}
-        for level in args.levels:
-            got = open_level(path, level)
-            want = expected[level]
-            if info.get("skipped"):
-                got["pass"] = None
-            else:
-                got["pass"] = got["ok"] == want
-                failures += not got["pass"]
-            got["expected_ok"] = want
-            row["levels"][level] = got
-            print(name, level, "PASS" if got["pass"] else "FAIL" if got["pass"] is False else "SKIP",
-                  got.get("error", ""), flush=True)
-        results[name] = row
-        path.unlink()
+        if not args.only or name in args.only:
+            results[name], failed = run_case(name, damage, expected, args)
+            failures += failed
     results["_summary"] = {"failures": failures}
     Path(args.out).write_text(json.dumps(results, indent=2, sort_keys=True))
     return 1 if failures else 0

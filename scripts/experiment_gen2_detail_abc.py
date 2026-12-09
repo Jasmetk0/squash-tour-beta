@@ -172,6 +172,25 @@ def archive(manifest, dest):
     return {"files": len(manifest["files"]), "bytes": size, "zlib9_bytes": packed}
 
 
+def reconstruct_with_archive(bundle_dir, store, limit):
+    """Variant C in a child process whose import path starts at an archived engine bundle."""
+    bundle = Path(bundle_dir) / "src"
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    child = [sys.executable, "-c",
+             "import sys,runpy; sys.path.insert(0, %r); sys.argv=%r; runpy.run_path(%r, run_name='__main__')"
+             % (str(bundle.resolve()), [__file__, store, "--child", "--limit", str(limit)], __file__)]
+    out = subprocess.run(child, env=env, capture_output=True, text=True)
+    lines = [line for line in out.stdout.splitlines() if line.startswith("{")]
+    return json.loads(lines[-1]) if lines else {"error": out.stderr[-600:]}
+
+
+def child_main(texts):
+    """Archived-engine child: the bundle's own manifest is the expected one."""
+    expected = json.loads((Path(sys.path[0]).parent / "manifest.json").read_text())["fingerprint"]
+    print(json.dumps(run_c(texts, manifest_expected=expected)))
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("store")
@@ -183,20 +202,13 @@ def main():
     parser.add_argument("--expect-manifest", help="fail closed unless the current engine has this manifest")
     parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if args.src:
-        SRC[0] = Path(args.src).resolve()
+    if args.src or args.child:
+        SRC[0] = Path(sys.path[0] if args.child else args.src).resolve()
+    texts = list(head_slot_texts(args.store))[:args.limit or None]
     if args.child:
-        SRC[0] = Path(sys.path[0]).resolve()
-    texts = list(head_slot_texts(args.store))
-    if args.limit:
-        texts = texts[:args.limit]
-    if args.child:
-        expected = json.loads((Path(sys.path[0]).parent / "manifest.json").read_text())["fingerprint"]
-        print(json.dumps(run_c(texts, manifest_expected=expected)))
-        return 0
-    result = {"store": os.path.basename(args.store), "slots": len(texts)}
-    result["AB"] = run_ab(texts)
-    result["C"] = run_c(texts, manifest_expected=args.expect_manifest)
+        return child_main(texts)
+    result = {"store": os.path.basename(args.store), "slots": len(texts), "AB": run_ab(texts),
+              "C": run_c(texts, manifest_expected=args.expect_manifest)}
     manifest = engine_manifest(SRC[0])
     result["engine_manifest"] = {"fingerprint": manifest["fingerprint"], "files": len(manifest["files"]),
                                  "runtime": manifest["runtime"]}
@@ -204,14 +216,7 @@ def main():
         shutil.rmtree(args.archive, ignore_errors=True)
         result["archive"] = archive(manifest, args.archive)
     if args.reconstruct_with:
-        bundle = Path(args.reconstruct_with) / "src"
-        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
-        child = [sys.executable, "-c",
-                 "import sys,runpy; sys.path.insert(0, %r); sys.argv=%r; runpy.run_path(%r, run_name='__main__')"
-                 % (str(bundle.resolve()), [__file__, args.store, "--child", "--limit", str(args.limit)], __file__)]
-        out = subprocess.run(child, env=env, capture_output=True, text=True)
-        lines = [line for line in out.stdout.splitlines() if line.startswith("{")]
-        result["C_archived_engine"] = json.loads(lines[-1]) if lines else {"error": out.stderr[-600:]}
+        result["C_archived_engine"] = reconstruct_with_archive(args.reconstruct_with, args.store, args.limit)
     text = json.dumps(result, indent=1, sort_keys=True)
     if args.out:
         Path(args.out).write_text(text)

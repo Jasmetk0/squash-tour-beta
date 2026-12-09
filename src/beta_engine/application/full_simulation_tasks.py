@@ -37,6 +37,7 @@ from beta_engine.infrastructure.db.full_simulation_invocation_lease import (
     LEASE_SCOPE,
     acquire_in_session,
     full_simulation_invocation_lease,
+    release_invocation_lease,
     require_invocation_lease_owner,
 )
 from beta_engine.infrastructure.db.models import (
@@ -759,20 +760,68 @@ class FullSimulationTaskWorker:
             data["heartbeat_unix"] = int(time.time())
             _write(row, data)
 
+    def _log_preflight(self):
+        """Advisory only: log operational problems before continuing; never block."""
+        try:
+            from beta_engine.application.operational_preflight import operational_preflight
+
+            database = self.factory.kw["bind"].url.database
+            report = operational_preflight(self.factory, database if database not in (None, ":memory:") else None)
+        except Exception:  # noqa: BLE001 - a diagnostic must never change task execution
+            _LOG.exception("Operational preflight could not run")
+            return
+        storage = report["storage"] or {"reasons": []}
+        for item in [*storage["reasons"], *report["findings"]]:
+            if item["severity"] != "info":
+                _LOG.warning("Operational preflight %s: %s %s", item["severity"], item["code"], item["message"])
+
+    def _release_unclaimed(self, task_id):
+        """Best effort after a failed claim: free the lease reserved for this task.
+
+        Start/recover commit the task as ``queued`` together with the global
+        execution lease. If the worker cannot even record ``active`` (full
+        disk, I/O error, memory), nothing executes, yet the lease would block
+        every Full Simulation in this database until it expires. Releasing it
+        (only if it is still this task's token) makes the task immediately
+        ``recoverable``; committed sporting state is untouched.
+        """
+        try:
+            with self.factory() as session:
+                session.execute(text("BEGIN"))
+                data = _read(session.get(FullSimulationTaskModel, task_id))
+            if data["state"] == "queued" and data["owner_instance"] == self.instance:
+                release_invocation_lease(self.factory, token=data["owner_token"])
+        except Exception:  # noqa: BLE001 - the lease then simply expires as before
+            _LOG.exception("Could not release the execution lease of an unclaimed task")
+
     def _execute(self, task_id, driver):
+        self._log_preflight()
+        try:
+            claimed = self._claim(task_id)
+        except Exception:
+            self._release_unclaimed(task_id)
+            raise
+        if claimed is None:
+            return
+        token, command = claimed
+        self._run_claimed(task_id, driver, token, command)
+
+    def _claim(self, task_id):
         with self.factory.begin() as session:
             session.execute(text("BEGIN IMMEDIATE"))
             row = session.get(FullSimulationTaskModel, task_id)
             data = _read(row)
             if data["state"] != "queued" or data["owner_instance"] != self.instance:
-                return
+                return None
             token = data["owner_token"]
             require_invocation_lease_owner(session, token=token)
             _parent(session, row, data)
             _event(data, "active", "worker_entered")
             data["heartbeat_unix"] = int(time.time())
             _write(row, data)
-            command = parse_full_simulation_command(data["command"])
+            return token, parse_full_simulation_command(data["command"])
+
+    def _run_claimed(self, task_id, driver, token, command):
         with full_simulation_invocation_lease(
             self.factory,
             run_id=command.run_id,

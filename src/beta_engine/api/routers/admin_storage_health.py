@@ -58,3 +58,13 @@ async def storage_health(
         return await run_in_threadpool(_bounded_inspection, database, integrity)
     finally:
         _integrity_check.release()
+
+
+@router.get("/preflight")
+async def operational_preflight(runtime: Annotated[ApiRuntime, Depends(get_runtime)]):
+    """Advisory, read-only checks before continuing a simulation; never blocks anything."""
+    from beta_engine.application.operational_preflight import operational_preflight as preflight
+
+    database = runtime.repository._engine.url.database
+    file_database = database if database and database != ":memory:" else None
+    return await run_in_threadpool(preflight, runtime.repository._session_factory, file_database)

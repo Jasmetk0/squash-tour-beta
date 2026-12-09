@@ -46,6 +46,7 @@ Contracts that differ from production are listed in the Phase 7 report.
 from __future__ import annotations
 
 import collections
+import contextlib
 import json
 import os
 import subprocess
@@ -66,6 +67,57 @@ HISTORIC_BLOB_BATCH = 64
 # Share equal decoded values while streaming (G2_SHARE=1 required); G2_L4_STREAM_SHARE=0 restores
 # the Phase 7 first cut (sharing only at the end of the open) for comparison.
 STREAM_SHARE = os.environ.get("G2_L4_STREAM_SHARE", "1") == "1"
+
+
+class _TourParseMemo:
+    """Exact-text memo of ``parse_tour_json`` for ONE cold open (bounded lifetime).
+
+    Production decodes the whole Tour authority (every receipt re-builds its
+    Draw) once in the runtime decode and again in ``load_saved_lifecycle``,
+    each time from the same ``json.dumps`` text. The result is a pure function
+    of that text outside a replay scope, and every Tour state type is a frozen
+    model, so equal text may share one decoded value. Not cached: failures,
+    calls inside ``replay_value_scope`` (its identity memo is context), and a
+    result whose type is not frozen. ``G2_L4_TOUR_MEMO=0`` disables it.
+    """
+
+    def __init__(self, original):
+        self.original, self.values = original, {}
+        self.stats = {"calls": 0, "hits": 0, "bypassed": 0}
+
+    def __call__(self, raw):
+        from beta_engine.domain.replay_scope import active_memo
+
+        self.stats["calls"] += 1
+        if active_memo() is not None or not isinstance(raw, str):
+            self.stats["bypassed"] += 1
+            return self.original(raw)
+        value = self.values.get(raw)
+        if value is not None:
+            self.stats["hits"] += 1
+            return value
+        value = self.original(raw)
+        if type(value).model_config.get("frozen"):
+            self.values[raw] = value
+        return value
+
+
+@contextlib.contextmanager
+def tour_parse_memo():
+    from beta_engine.domain.tournaments import calendar_tour
+
+    original = calendar_tour.parse_tour_json
+    memo = _TourParseMemo(original)
+    if os.environ.get("G2_L4_TOUR_MEMO", "1") != "1" or isinstance(original, _TourParseMemo):  # off, or nested
+        memo.stats["disabled"] = True
+        yield memo
+        return
+    calendar_tour.parse_tour_json = memo
+    try:
+        yield memo
+    finally:
+        calendar_tour.parse_tour_json = original
+        memo.values.clear()
 
 
 def enabled():
@@ -191,7 +243,9 @@ class L4Runtime(L2Runtime):
             if len(forks) != 1 or forks[0]["fork"].get("sporting_branch_id") != self.branch_id:
                 raise G2IntegrityError("Branch pointer has no authenticated fork from this sporting Branch")
         self.levels = {"physical": "complete"}
-        self._decode(rid, root, header, semantic=semantic)
+        with tour_parse_memo() as memo:
+            self._decode(rid, root, header, semantic=semantic)
+        self.tour_parse_stats = memo.stats
 
     # ------------------------------------------------------------- decode
 

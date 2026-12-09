@@ -160,6 +160,26 @@ autority Tour a jejích 1 278 receiptů (5,0 → 10,0 M bloků). S auditem
 dominuje `stream` fold (+1,9 GB), který staví vlastní kopii koster
 uzavřených týdnů.
 
+### 2.5 Jedno parsování autority Tour na otevření (oprava po profilu)
+
+Profil (§7.6) ukázal, že produkční otevření parsuje autoritu Tour třikrát
+ze stejného textu (`json.dumps(component["state"])`): v dekódování runtime
+a dvakrát v `load_saved_lifecycle`. Každé parsování validuje všechny
+receipty a znovu postaví jejich losy.
+
+`runtime_l4.tour_parse_memo` (`G2_L4_TOUR_MEMO`, výchozí zapnuto) po dobu
+**jednoho** otevření (`_load_head`) nahradí `calendar_tour.parse_tour_json`
+memem podle přesného textu:
+
+- výsledek je čistá funkce textu, pokud neběží `replay_value_scope`
+  (jeho identitní memo je kontext); uvnitř scope se memo obchází;
+- ukládá se jen úspěch a jen výsledek `frozen` typu (všechny stavy Tour
+  jsou `FrozenInput`), sdílení je tedy stejné jako u L3 sdílení hodnot;
+- po otevření se memo vyprázdní a původní funkce vrátí; ve vnořeném
+  otevření (sonda Restore) se nevnořuje.
+
+⟨TOURMEMO⟩
+
 ## 3. Nové kontrakty (všechny neschválené)
 
 ### K-18: omezený sémantický fold
@@ -313,7 +333,8 @@ případ má očekávaný výsledek:
 přepodepsanou falešnou historii (K-7: integrita ≠ ochrana proti padělání).
 
 Výsledky: `try.l2` 30/30 (`l4check-try.json`), w19 30/30
-(`l4check-w19.json`), finální hlava ⟨FINAL⟩.
+(`l4check-w19.json`). Na hlavě `3c2ae07` (s průběžným sdílením, §2.4)
+`try.l2` **30/30** (`l4check-try-streamshare.json`).
 
 ### 5.2 Revize K-13, K-14, K-16, K-17 a hranic Restore
 
@@ -370,7 +391,9 @@ Replay referenční historie s L4 (od sekvence 60, `G2_CHECK=1`, fold
 Finální kontrakt (`stream` fold, K-18) na hlavě `68b1274`: replay sekvencí
 61–125 s `G2_L4_AUDIT=stream G2_CHECK=1`, **65/65** revizí shodných
 v receiptu, souhrnu i content hash (`eq-l4-stream-check.jsonl`). Otevření
-13,8 s, špička 860 MB.
+13,8 s, špička 860 MB. Na hlavě `3c2ae07` znovu **65/65**
+(`eq-l4-streamshare-check.jsonl`, otevření 9,6 s, špička 857 MB) a všech
+pět funkčních kontrol výše znovu OK (`fc-*.json`).
 
 ## 6. Paralelní simulace zápasů slotu
 
@@ -392,7 +415,15 @@ sekvenčním výpočtem bajt po bajtu.
 Kontrola (`try.l2`, 2 týdny, L4 `stream`, reopen každý týden): bez poolu,
 N=2 s kontrolou a N=2 s jedním pádem workeru končí na **stejném kořeni**
 `b031ad88…`. 48/48 zápasů shodných se sekvenčním výpočtem, 1 restart,
-0 výpočtů v rodiči.
+0 výpočtů v rodiči. Na hlavě `3c2ae07` znovu: přenos `json` i `pickle`
+(s pádem workeru, 1 restart), `G2_PARALLEL_CHECK` 12/12 v posledním
+otevření, kořen `b031ad88…` (`parallel-{json,pickle}-n2-*.jsonl`).
+
+Přenos `pickle` (`G2_PARALLEL_TRANSFER=pickle`) vrací z workeru
+pickle produkčního modelu místo kanonického JSON a rodič ho nevaliduje
+(kontroluje jen typ). Není to nová hranice důvěry (stejný kód, stejný
+uživatel, podřízený proces), ale vypouští striktní dekódování;
+`G2_PARALLEL_CHECK` zůstává jediným porovnáním se sekvenčním výpočtem.
 
 Měření na p1040 jsou v §7.3. Závěr: korektní, ale při dnešním přenosu
 detailu (≈ 0,8 MB JSON na zápas) téměř bez zrychlení.
@@ -444,6 +475,25 @@ Vliv allocatoru (B1m, týž kód, `PYTHONMALLOC=malloc`):
 | p1040 L4s: open / VmHWM / RSS po | 215 s / 2 058 / 1 671 MB | 373 s / 2 078 / 1 838 MB |
 | w19 L4s | 58,8 s / 504 / 470 MB | 96,6 s / 519 / 491 MB |
 | w19 L3 | 87,5 s / 2 606 / 1 814 MB | 105,9 s / 2 686 / 2 657 MB |
+
+**Finální kód (`3c2ae07`, průběžné sdílení §2.4)**, táž úložiště, týž postup
+(`b1-cold-open-streamshare.jsonl`). Kořeny shodné s řádky výše:
+
+| úložiště | L4n open (s) | L4n VmHWM (MB) | L4n RSS po | L4s open (s) | L4s VmHWM (MB) | L4s RSS po |
+|---|---:|---:|---:|---:|---:|---:|
+| w19 | 19,7 | **340** (433) | 324 | 68,0 | **433** (504) | 401 |
+| l3b-s60 | 47,7 | **728** (918) | 637 | 180,6 | **991** (1 137) | 849 |
+| p256 | 32,8 | **669** (727) | 615 | 78,4 | **727** (813) | 678 |
+| p1040 | 120,2 | **1 421** (1 828) | 1 222 | 250,8 | **1 620** (2 058) | 1 366 |
+| p2000 | 135,2 | **2 354** (2 737) | 1 879 | 271,1 | **2 356** (2 824) | 1 955 |
+
+V závorce první L4 (`98ee322`). Špička klesla o dalších 8–22 %, proti L3
+celkem 3,3–7,7×. Časy otevření jsou o 0–25 % delší. Část rozdílu je šum
+prostředí: `stream` fold, který se mezi verzemi nezměnil, se na w19
+změřil jednou 39,0 s a podruhé 47,1 s. Dvě opakovaná otevření p256-w24
+(`mem-p256w24-stream-ss*.json`) se naopak lišila jen o 1,7 % v čase
+a 1,2 % ve VmHWM. Rozdíly časů pod ≈ 20 % mezi běhy v různých hodinách
+proto nepovažuji za průkazné; rozdíly paměti této velikosti ano.
 
 Čtení:
 
@@ -521,7 +571,27 @@ pymalloc. Všechny čtyři běhy končí na **stejném kořeni** `28cc888f…`.
 - Amdahl: `apply` tvoří ≈ 55 % kroků. I dokonalý paralelismus zápasů by
   kroky zkrátil nejvýš ≈ 2×. Zbytek (`accept_slot`, validace, Save)
   je sekvenční produkční práce.
-- RAM workerů tato tabulka nezahrnuje (VmHWM je jen rodič); §7.5.
+- RAM workerů tato tabulka nezahrnuje (VmHWM je jen rodič).
+
+**B3b: přenos `pickle`** (hlava `3c2ae07`, jinak týž plán; kořen opět
+`28cc888f…`, `b3b-pickle-par{1,4}.jsonl`):
+
+| workery | přenos | kroky (s) | `apply` (s) | z toho pool (s) | přeneseno (MB) | VmHWM workerů celkem (MB) |
+|---|---|---:|---:|---:|---:|---:|
+| 1 | json (B3) | 107,4 | 72,2 | 55,7 | 211 | — |
+| 1 | pickle | 127,3 | 72,3 | 55,2 | 137 | 173 |
+| 4 | json (B3) | 66,8 | 36,1 | 22,2 | 316 | — |
+| 4 | pickle | 95,0 | 41,3 | 23,2 | 242 | 584 |
+
+Pickle přenese o 25–35 % méně bajtů a rodič zápas nevaliduje, čas poolu se
+ale **nezměnil** (55,2 proti 55,7 s). Režie poolu tedy není přenos ani
+striktní dekódování v rodiči. Zbývá strana workeru: každá dávka znovu
+validuje JSON celého slotu (≈ 6 MB, snímek všech hráčů), a serializace
+detailu. Rozdíl celkových kroků (95 proti 67 s) při stejném `apply` je
+mimo pool a v rozmezí šumu mezi běhy (§7.1). Čtyři workery stojí ≈ 580 MB
+RAM navíc. Paralelismus po zápasech je proto při dnešním tvaru slotu
+slepá ulička. Rozumnější jednotkou je celý turnaj nebo týden
+(§9).
 
 ### 7.4 Co v HEAD roste s historií (zdroj zbývajícího O(H) v RAM)
 
@@ -540,7 +610,74 @@ historie ale ano: kostry událostí slotů (projekce hráčů, plán, výsledky)
 receipty Tour s plnými requesty a výsledky a týdenní stavy lifecycle
 a health. Všechno lineární s H, jen s menší konstantou než detail.
 
-⟨MERENI2⟩
+### 7.5 256 hráčů, rostoucí historie (B6)
+
+Báze `p256-l3.l2` z fáze 6 (sezóna 0, týden 10, 25 událostí), 24 týdnů,
+každý týden 8 edicí × los 8 (56 zápasů), L4 `stream`, `G2_PARALLEL=4`,
+reopen každých 8 týdnů, pymalloc. Kód první L4 (`98ee322`, **bez**
+průběžného sdílení; to vzniklo právě z tohoto běhu, §2.4).
+`b6-p256-w24.jsonl`.
+
+| týden | kroky týdne (s) | `preview` | `apply` | `increment` | `validate` | RSS (MB) | událostí / receiptů |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 11 | 14,6 | 0,7 | 7,6 | 2,3 | 0,4 | 910 | 28 / 265 |
+| 18 | 22,7 | 1,6 | 10,0 | 3,2 | 1,0 | 1 226 | 56 / 573 |
+| 19 (po reopenu) | 25,4 | 1,7 | 11,0 | 4,0 | 1,2 | 2 507 | 60 / 617 |
+| 26 | 35,2 | 2,7 | 13,3 | 5,0 | 2,0 | 2 511 | 88 / 925 |
+| 27 (po reopenu) | 37,2 | 3,0 | 14,5 | 5,5 | 2,4 | 3 884 | 92 / 969 |
+| 34 | 45,3 | 4,2 | 14,7 | 7,3 | 3,0 | 3 751 | 120 / 1 277 |
+
+| | |
+|---|---|
+| úvodní otevření | 84 s, VmHWM 939 MB |
+| reopen týden 18 / 26 | 336 s / 747 s (dekódování 104 / 195 s, fold 211 / 503 s) |
+| VmHWM běhu | 4 474 MB (reopen týdne 26) |
+| kroky celkem / otevření celkem / end-to-end | 725 s / 1 167 s / 1 893 s |
+| úložiště | 237 MB → 2 324 MB (≈ 1,6 MB na zápas při 256 hráčích) |
+
+Čtení:
+
+- **Teplý krok pod L4 není nezávislý na historii.** Náklad týdne se při
+  stejné sportovní zátěži ztrojnásobil. `preview` a `validate` rostou
+  ≈ 6–10×, `increment` 3×, `apply` 2× (§7.6).
+- RSS po každém reopenu skočí a zůstane (910 → 2 507 → 3 884 MB). To byla
+  kostra událostí bez průběžného sdílení; na tomtéž úložišti po týdnu 24
+  dnes otevření `none` drží 2,15 GB místo 3,78 GB a špičku má 2,70 GB
+  (tabulka v §2.4).
+- Reopen roste rychleji než lineárně v H (336 → 747 s za +8 týdnů), protože
+  roste i velikost slotů s 256 hráči.
+
+### 7.6 Kam jde čas teplého kroku (profil)
+
+`cProfile` jednoho týdne (44 kroků) nad úložištěm B6 po týdnu 24, L4 `none`,
+hlava `3c2ae07` (`scripts/experiment_gen2_season.py` pod `-m cProfile`):
+
+- Kroky týdne 51,5 s (bez profilu ≈ 45 s), otevření 517 s.
+- **Otevření parsovalo autoritu Tour třikrát** (`parse_tour_json`,
+  18,3 s každé): jednou v dekódování runtime a dvakrát v produkčním
+  `load_saved_lifecycle`, pokaždé ze stejného textu. Každé parsování
+  validuje všech 1 278 receiptů a znovu postaví jejich losy
+  (`validate_sources` → `build_draw`, 1 508 volání). Opraveno memem
+  s životností jednoho otevření (§2.5).
+- V otevření dále: `_settle` 36 s (`completed_tournaments` a fingerprinty
+  výsledků uzavřených týdnů), `StreamShare` 93 s, striktní
+  `model_validate_json` událostí 260 s.
+- V krocích rostou s historií: `preview` → `_prepare_from_context` →
+  `carrier_validate` → `_validate_tour` (validace stavu Tour s rostoucími
+  receipty a publikovanými výsledky, `validate_state`), a `_increment`
+  (inkrementální fingerprinty a kódování komponent, jejichž velikost
+  roste s receipty). Obojí je O(receiptů), ne O(změny).
+
+**Strukturální příčina**: autorita Tour je jeden produkční model, který
+obsahuje celou historii receiptů, rankingů a výsledků. Každý krok ji
+validuje, mění a kóduje jako celek. L3 odstranila opakování pro
+nezměněné komponenty, ale Tour se mění v každém kroku. Řešením je
+segmentace Tour: uzavřené receipty a rankingy jako autentizované
+segmenty, aktuální stav jako malý snapshot (§9.3). To je stejný krok
+jako u koster událostí a vyžaduje změnu produkčního tvaru autority Tour.
+
+⟨MERENI3⟩
+
 
 
 ## 8. Neúspěšné hypotézy a slepé uličky

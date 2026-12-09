@@ -343,58 +343,84 @@ def _usage(free):
     return shutil._ntuple_diskusage(total=1_000 * 1024**3, used=0, free=free)
 
 
-def test_storage_health_reports_space_and_physical_damage_without_writing(tmp_path, monkeypatch):
-    from beta_engine import storage_check
+def _data_files(directory):
+    # The -shm wal-index is volatile shared memory every WAL reader updates
+    # (read marks) and SQLite rebuilds; the database and WAL are the data.
+    return {p.name: (p.stat().st_size, p.stat().st_mtime_ns, p.read_bytes())
+            for p in directory.iterdir() if not p.name.endswith("-shm")}
+
+
+def _free_space(monkeypatch, free_bytes):
     from beta_engine.infrastructure.db import storage_health
 
-    healthy = tmp_path / "healthy.db"
-    _table(healthy)
-    with closing(sqlite3.connect(healthy)) as connection:
-        connection.execute("PRAGMA journal_mode=WAL")
-        connection.execute("INSERT INTO t (body) VALUES (zeroblob(4096))")
-        connection.commit()
-        # The -shm wal-index is volatile shared memory every WAL reader updates
-        # (read marks) and SQLite rebuilds; the database and WAL are the data.
-        files = {p.name: (p.stat().st_size, p.stat().st_mtime_ns, p.read_bytes())
-                 for p in tmp_path.iterdir() if not p.name.endswith("-shm")}
+    monkeypatch.setattr(storage_health.shutil, "disk_usage", lambda _p: _usage(free_bytes))
 
-        monkeypatch.setattr(storage_health.shutil, "disk_usage", lambda _p: _usage(100 * 1024**3))
+
+def _reason_codes(report):
+    return [reason["code"] for reason in report["reasons"]]
+
+
+def _healthy_wal_database(path):
+    _table(path)
+    connection = sqlite3.connect(path)
+    connection.execute("PRAGMA journal_mode=WAL")
+    connection.execute("INSERT INTO t (body) VALUES (zeroblob(4096))")
+    connection.commit()
+    return connection  # kept open so the WAL is not checkpointed away
+
+
+def test_storage_health_reports_free_space_without_writing(tmp_path, monkeypatch):
+    from beta_engine import storage_check
+    from beta_engine.infrastructure.db.storage_health import inspect_storage
+
+    healthy = tmp_path / "healthy.db"
+    with closing(_healthy_wal_database(healthy)):
+        files = _data_files(tmp_path)
+        _free_space(monkeypatch, 100 * 1024**3)
         for mode in ("quick", "full"):
-            report = storage_health.inspect_storage(healthy, integrity=mode)
+            report = inspect_storage(healthy, integrity=mode)
             assert report["status"] == "ok" and report["reasons"] == []
             assert report["integrity"] == {"mode": mode, "ok": True, "messages": ["ok"]}
             assert report["sqlite"]["journal_mode"] == "wal"
             assert report["database"]["wal_bytes"] > 0
         # Read-only: no byte, size or timestamp of the database or its WAL changed.
-        assert {p.name: (p.stat().st_size, p.stat().st_mtime_ns, p.read_bytes())
-                for p in tmp_path.iterdir() if not p.name.endswith("-shm")} == files
+        assert _data_files(tmp_path) == files
 
-        monkeypatch.setattr(storage_health.shutil, "disk_usage", lambda _p: _usage(1024**3))
-        report = storage_health.inspect_storage(healthy)
-        assert report["status"] == "warning"
-        assert [r["code"] for r in report["reasons"]] == ["free_space_low"]
-        monkeypatch.setattr(storage_health.shutil, "disk_usage", lambda _p: _usage(100 * 1024**2))
-        report = storage_health.inspect_storage(healthy)
+        _free_space(monkeypatch, 1024**3)
+        report = inspect_storage(healthy)
+        assert report["status"] == "warning" and _reason_codes(report) == ["free_space_low"]
+        _free_space(monkeypatch, 100 * 1024**2)
+        report = inspect_storage(healthy)
         assert report["status"] == "critical" and report["reasons"][0]["message_cs"]
         assert storage_check.main([str(healthy), "--integrity", "quick"]) == 2
 
-    monkeypatch.setattr(storage_health.shutil, "disk_usage", lambda _p: _usage(100 * 1024**3))
+    _free_space(monkeypatch, 100 * 1024**3)
     assert storage_check.main([str(healthy)]) == 0
 
-    damaged = tmp_path / "damaged.db"
-    _table(damaged)
-    with closing(sqlite3.connect(damaged)) as connection:
+
+def _damage_first_btree_page(path):
+    _table(path)
+    with closing(sqlite3.connect(path)) as connection:
         page_size = connection.execute("PRAGMA page_size").fetchone()[0]
-    raw = bytearray(damaged.read_bytes())
+    raw = bytearray(path.read_bytes())
     raw[page_size:page_size + 64] = b"\xff" * 64
-    damaged.write_bytes(bytes(raw))
-    report = storage_health.inspect_storage(damaged, integrity="full")
+    path.write_bytes(bytes(raw))
+
+
+def test_storage_health_reports_physical_damage_and_missing_database(tmp_path, monkeypatch):
+    from beta_engine import storage_check
+    from beta_engine.infrastructure.db.storage_health import inspect_storage
+
+    _free_space(monkeypatch, 100 * 1024**3)
+    damaged = tmp_path / "damaged.db"
+    _damage_first_btree_page(damaged)
+    report = inspect_storage(damaged, integrity="full")
     assert report["status"] == "critical" and report["integrity"]["ok"] is False
-    assert [r["code"] for r in report["reasons"]] == ["integrity_failed"]
+    assert _reason_codes(report) == ["integrity_failed"]
     assert storage_check.main([str(damaged)]) == 2
 
     garbage = tmp_path / "garbage.db"
     garbage.write_bytes(b"x" * 8192)
-    assert [r["code"] for r in storage_health.inspect_storage(garbage, integrity="quick")["reasons"]] == ["integrity_failed"]
-    missing = storage_health.inspect_storage(tmp_path / "absent" / "engine.db")
-    assert missing["status"] == "critical" and missing["reasons"][0]["code"] == "database_missing"
+    assert _reason_codes(inspect_storage(garbage, integrity="quick")) == ["integrity_failed"]
+    missing = inspect_storage(tmp_path / "absent" / "engine.db")
+    assert missing["status"] == "critical" and _reason_codes(missing) == ["database_missing"]

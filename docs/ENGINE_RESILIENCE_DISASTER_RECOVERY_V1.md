@@ -267,7 +267,7 @@ Python 3.12 with the locked CI dependencies, SQLite 3.45.1, Linux x86-64.
 
 | Module | Tests | Kind |
 | --- | --- | --- |
-| `tests/infrastructure/test_storage_faults.py` | 7 | real SQLite errors; legacy writer on real SQLite; JSON writer; storage health/CLI |
+| `tests/infrastructure/test_storage_faults.py` | 8 | real SQLite errors; legacy writer on real SQLite; JSON writer; storage health/CLI |
 | `tests/api/test_storage_fault_resilience_http.py` | 6 | real HTTP/SQLite; Full Simulation server worker |
 | `tests/api/test_crash_phase_recovery_http.py` | 7 | real separate server processes, kill + restart, two instances |
 

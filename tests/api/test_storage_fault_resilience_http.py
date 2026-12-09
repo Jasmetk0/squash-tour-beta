@@ -379,12 +379,10 @@ def _continue_task(server, task, step):
     return wait(server, task["task_id"])
 
 
-def _recover_from_disk_full(server, database, faults, task, before):
-    faults.disk_full = False
+def _recover_from_disk_full(server, task, before):
     assert task["state"] == "failed", task
     assert task["error"].startswith("storage_full (SQLITE_FULL)"), task["error"]
     assert inspect(server)["state"] == before["state"]
-    assert integrity(database) == [("ok",)]
     return _continue_task(server, task, _RECOVER)
 
 
@@ -405,7 +403,9 @@ def _run_full_simulation(tmp_path, monkeypatch, base, label, *, disk_full):
         task = wait(server, ack["task_id"], allow_failed=True)
         if armer is not None:
             event.remove(engine_of(server), "before_cursor_execute", armer)
-            task = _recover_from_disk_full(server, database, faults, task, before)
+            faults.disk_full = False
+            assert integrity(database) == [("ok",)]
+            task = _recover_from_disk_full(server, task, before)
         assert task["state"] == "awaiting_operator", task
         save_tour(server)
         task = _continue_task(server, task, _RESUME)

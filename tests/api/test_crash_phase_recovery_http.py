@@ -114,9 +114,14 @@ def _request_body(engine, operation):
     return _execute_request(engine, "crash-match") if operation == "execute" else _save_request(engine)
 
 
-def _crash_once(database, tmp_path, *, operation, phase, suffix):
+def _suffix(operation):
+    return "/execute" if operation == "execute" else "/save"
+
+
+def _crash_once(database, operation, phase):
     """Send the command to a server process that dies at ``phase``; return the body."""
-    with EngineProcess(database, phase=phase, suffix=suffix, directory=tmp_path) as engine:
+    suffix = _suffix(operation)
+    with EngineProcess(database, phase=phase, suffix=suffix, directory=database.parent) as engine:
         body = _request_body(engine, operation)
         with pytest.raises(OSError):  # connection reset/closed: no reply at all
             call("POST", tour_url(engine) + suffix, body)
@@ -151,8 +156,8 @@ def test_process_killed_at_transaction_phase_recovers_to_exactly_one_effect(
     database = tmp_path / "crash.db"
     compact_copy(base, database)
     before = logical_dump(database)
-    suffix = "/execute" if operation == "execute" else "/save"
-    body = _crash_once(database, tmp_path, operation=operation, phase=phase, suffix=suffix)
+    suffix = _suffix(operation)
+    body = _crash_once(database, operation, phase)
     _assert_intact_after_crash(database, before, phase)
 
     with deterministic_ids(monkeypatch):

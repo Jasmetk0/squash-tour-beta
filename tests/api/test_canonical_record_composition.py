@@ -62,12 +62,42 @@ def _models(value, seen=None):
     return seen
 
 
+def _original_snapshot(slot):
+    from beta_engine.domain.run_packages import canonical_hash
+
+    return canonical_hash({
+        "schema_version": ("calendar_slot_snapshot.v2" if slot.schema_version == "calendar_global_slot.v4"
+                           else "calendar_slot_snapshot.v1"),
+        "run_id": slot.run_id, "branch_id": slot.branch_id, "week": slot.week.model_dump(mode="json"),
+        "number": slot.number, "source_checkpoint": slot.source_checkpoint_fingerprint,
+        "health": slot.source_health_fingerprint,
+        "players": [p.model_dump(mode="json") for p in slot.players],
+        "authorities": [a.execution_fingerprint for a in slot.authorities],
+    })
+
+
+def _derived_fingerprints(slots, rosters, advances):
+    from beta_engine.domain.players.calendar_sporting_week import records_fingerprint
+
+    return ([s.snapshot_fingerprint for s in slots], [records_fingerprint(r) for r in rosters],
+            [a.fingerprint for a in advances])
+
+
+def _assert_composed_equal(records, values, expected):
+    for value, (canonical, core) in zip(values, expected, strict=True):
+        assert records.model_bytes(value) == canonical
+        assert records.model_bytes_and_core(value) == (canonical, core)
+        assert records.model_hash(value) == hashlib.sha256(canonical).hexdigest()
+    # Rebuilt (non-identical) equal objects take the value key.
+    for value, (canonical, core) in zip(values[:200], expected[:200]):
+        assert records.model_bytes_and_core(value.model_copy(deep=True)) == (canonical, core)
+
+
 def test_composed_encodings_equal_the_original_on_a_real_checkpoint(checkpoint):
     from beta_engine.domain import canonical_records as records
     from beta_engine.domain.players.calendar_native_sporting_intake import (
         CalendarNativeSportingBirthAdvance,
     )
-    from beta_engine.domain.players.calendar_sporting_week import records_fingerprint
     from beta_engine.domain.run_packages import canonical_hash
     from beta_engine.domain.tournaments.calendar_global_slots import (
         GlobalSlot,
@@ -81,38 +111,22 @@ def test_composed_encodings_equal_the_original_on_a_real_checkpoint(checkpoint):
     expected = [(_original(v), _original_core(v)) for v in values]
     slots = [e for e in actual.events if type(e) is GlobalSlot]
     advances = [v for v in values if type(v) is CalendarNativeSportingBirthAdvance]
-    snapshots = [canonical_hash({
-        "schema_version": "calendar_slot_snapshot.v2" if s.schema_version == "calendar_global_slot.v4" else "calendar_slot_snapshot.v1",
-        "run_id": s.run_id, "branch_id": s.branch_id, "week": s.week.model_dump(mode="json"),
-        "number": s.number, "source_checkpoint": s.source_checkpoint_fingerprint,
-        "health": s.source_health_fingerprint,
-        "players": [p.model_dump(mode="json") for p in s.players],
-        "authorities": [a.execution_fingerprint for a in s.authorities],
-    }) for s in slots]
     rosters = [s.players for s in slots] + [actual.players]
-    roster_hashes = [canonical_hash([p.model_dump(mode="json") for p in r]) for r in rosters]
-    advance_hashes = [canonical_hash(a.model_dump(mode="json")) for a in advances]
+    original = ([_original_snapshot(s) for s in slots],
+                [canonical_hash([p.model_dump(mode="json") for p in r]) for r in rosters],
+                [canonical_hash(a.model_dump(mode="json")) for a in advances])
 
     with global_replay_projection_scope():
         for _ in range(2):  # cold memo, then every value shared by value or identity
-            for value, (canonical, core) in zip(values, expected, strict=True):
-                assert records.model_bytes(value) == canonical
-                assert records.model_bytes_and_core(value) == (canonical, core)
-                assert records.model_hash(value) == hashlib.sha256(canonical).hexdigest()
-            # Rebuilt (non-identical) equal objects take the value key.
-            for value, (canonical, core) in zip(values[:200], expected[:200]):
-                assert records.model_bytes_and_core(value.model_copy(deep=True)) == (canonical, core)
-            assert [s.snapshot_fingerprint for s in slots] == snapshots
-            assert [records_fingerprint(r) for r in rosters] == roster_hashes
-            assert [a.fingerprint for a in advances] == advance_hashes
+            _assert_composed_equal(records, values, expected)
+            assert _derived_fingerprints(slots, rosters, advances) == original
         memo = records._record_memo()
         assert memo["values"] and memo["bytes"] == sum(
             len(e[0]) + len(e[1] or b"") for e in memo["values"].values())
     # Outside the scope nothing is memoized and every caller is unchanged.
     assert records._record_memo() is None
     assert records.records_array_bytes(actual.players) is None
-    assert [s.snapshot_fingerprint for s in slots] == snapshots
-    assert [records_fingerprint(r) for r in rosters] == roster_hashes
+    assert _derived_fingerprints(slots, rosters, advances) == original
     assert actual.fingerprint == canonical_hash(actual.model_dump(mode="json"))
 
 

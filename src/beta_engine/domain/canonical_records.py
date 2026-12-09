@@ -170,6 +170,38 @@ def _no_custom_serialization(model) -> bool:
     return not (model.model_computed_fields or decorators.model_serializers or decorators.field_serializers)
 
 
+def _record_element(annotation):
+    """The shared value type of a ``tuple[X, ...]`` annotation, or None."""
+    args = typing.get_args(annotation)
+    if typing.get_origin(annotation) is tuple and len(args) == 2 and args[1] is Ellipsis:
+        return args[0] if args[0] in _value_types() else None
+    return None
+
+
+def _nested_model(annotation, owner):
+    """``annotation`` when it is exactly a composable model type (not ``owner``), or None."""
+    from pydantic import BaseModel
+
+    composable = (isinstance(annotation, type) and issubclass(annotation, BaseModel)
+                  and annotation is not owner and _plan(annotation) is not None)
+    return annotation if composable else None
+
+
+def _build_plan(model):
+    if not _no_custom_serialization(model):
+        return None
+    record_fields, nested = [], {}
+    for name, field in model.model_fields.items():
+        if field.exclude is not None or field.exclude_if is not None:
+            continue
+        element = _record_element(field.annotation)
+        if element is not None:
+            record_fields.append((name, element))
+        elif _nested_model(field.annotation, model) is not None:
+            nested[name] = field.annotation
+    return (tuple(record_fields), nested) if record_fields or nested else None
+
+
 def _plan(model):
     """``(record fields, nested composable fields)`` of an exact model type, or None.
 
@@ -177,29 +209,10 @@ def _plan(model):
     that itself has a plan (checked recursively; the runtime value must then
     be of exactly that type).
     """
-    if model in _PLAN_CACHE:
-        return _PLAN_CACHE[model]
-    from pydantic import BaseModel
-
-    _PLAN_CACHE[model] = None  # a self-referential model is never composed
-    plan = None
-    value_types = _value_types()
-    if _no_custom_serialization(model):
-        record_fields, nested = [], {}
-        for name, field in model.model_fields.items():
-            if field.exclude is not None or field.exclude_if is not None:
-                continue
-            annotation = field.annotation
-            args = typing.get_args(annotation)
-            if typing.get_origin(annotation) is tuple and len(args) == 2 and args[1] is Ellipsis and args[0] in value_types:
-                record_fields.append((name, args[0]))
-            elif (isinstance(annotation, type) and issubclass(annotation, BaseModel)
-                  and annotation is not model and _plan(annotation) is not None):
-                nested[name] = annotation
-        if record_fields or nested:
-            plan = (tuple(record_fields), nested)
-    _PLAN_CACHE[model] = plan
-    return plan
+    if model not in _PLAN_CACHE:
+        _PLAN_CACHE[model] = None  # a self-referential model is never composed
+        _PLAN_CACHE[model] = _build_plan(model)
+    return _PLAN_CACHE[model]
 
 
 def _scalar_members(value, composed, with_core):

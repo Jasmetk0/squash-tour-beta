@@ -55,7 +55,18 @@ class NextSeasonRunBootstrapService:
                 )
             state = self.repository.load_season_state(run_id=child_run_id)
             if state is None:
-                raise ValueError(f"run_id {child_run_id} exists but has no season state")
+                # The child Run row is committed first and its season state last,
+                # in separate transactions. A crash, full disk or I/O error in
+                # between left an interrupted bootstrap. Every remaining step is a
+                # deterministic replace/upsert keyed by this child Run, so the
+                # same command completes it exactly, provided the world inputs
+                # recorded on the child are still the current ones.
+                if existing_child.world_generation_fingerprint != expected_run.world_generation_fingerprint:
+                    raise ValueError(
+                        f"run_id {child_run_id} is an interrupted bootstrap recorded under different "
+                        "world inputs; it cannot be completed with the current ones"
+                    )
+                return self._response(parent_run, child_run_id, child_seed, rollover, already=False)
             return BootstrapNextSeasonResponse(
                 parent_run_id=parent_run.run_id,
                 child_run_id=child_run_id,
@@ -79,6 +90,20 @@ class NextSeasonRunBootstrapService:
             source_rollover_run_id=rollover.run_id,
             source_rollover_to_season=rollover.to_season,
             already_bootstrapped=False,
+        )
+
+    @staticmethod
+    def _response(parent_run, child_run_id, child_seed, rollover, *, already):
+        return BootstrapNextSeasonResponse(
+            parent_run_id=parent_run.run_id,
+            child_run_id=child_run_id,
+            from_season=rollover.from_season,
+            to_season=rollover.to_season,
+            child_seed=child_seed,
+            transitioned_players=rollover.transitioned_players,
+            source_rollover_run_id=rollover.run_id,
+            source_rollover_to_season=rollover.to_season,
+            already_bootstrapped=already,
         )
 
     @staticmethod

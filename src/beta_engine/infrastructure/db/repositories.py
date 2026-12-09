@@ -12806,7 +12806,15 @@ class SimulationPersistenceRepository:
                 statement = statement.limit(limit)
             try:
                 models = session.execute(statement).scalars().all()
-            except OperationalError:
+            except OperationalError as exc:
+                # Only an older database without this optional table means "no
+                # provenance". A disk I/O error, lock timeout or memory failure
+                # must not become an empty list: the legacy next-season writer
+                # would then permanently record carried players without origin.
+                from beta_engine.infrastructure.db.storage_faults import is_missing_schema_object
+
+                if not is_missing_schema_object(exc):
+                    raise
                 return []
             return [
                 PersistedGeneratedPlayerProvenanceRecord(
@@ -12911,7 +12919,15 @@ class SimulationPersistenceRepository:
             )
             try:
                 models = session.execute(statement).scalars().all()
-            except OperationalError:
+            except OperationalError as exc:
+                # Only an older database without this optional table means "no
+                # provenance". A disk I/O error, lock timeout or memory failure
+                # must not become an empty list: the legacy next-season writer
+                # would then permanently record carried players without origin.
+                from beta_engine.infrastructure.db.storage_faults import is_missing_schema_object
+
+                if not is_missing_schema_object(exc):
+                    raise
                 return []
             return [
                 PersistedGeneratedPlayerProvenanceRecord(

@@ -48,6 +48,7 @@ from beta_engine.infrastructure.db.models import (
     SimulationEventGroupModel,
     SimulationSlotModel,
 )
+from beta_engine.infrastructure.db.storage_faults import classify_storage_error
 
 _LOG = logging.getLogger(__name__)
 STATES = {
@@ -810,11 +811,18 @@ class FullSimulationTaskWorker:
                 raise RuntimeError("Server shutdown; explicit recovery required")
             except Exception as exc:  # noqa: BLE001 - persist unexpected worker failure before releasing the lease
                 _LOG.exception("Server task execution failed")
-                message = (
-                    str(exc)
-                    if isinstance(exc, (ValueError, RuntimeError))
-                    else f"{type(exc).__name__}: worker failed; inspect server logs before explicit recovery"
-                )
+                fault = classify_storage_error(exc)
+                if fault is not None:
+                    # A disk/I/O/lock/memory fault, not a sporting conflict:
+                    # earlier committed children stay authoritative.
+                    message = (
+                        f"{fault.summary()} Earlier committed steps remain authoritative; "
+                        "resolve the cause, then use explicit recovery."
+                    )
+                elif isinstance(exc, (ValueError, RuntimeError)):
+                    message = str(exc)
+                else:
+                    message = f"{type(exc).__name__}: worker failed; inspect server logs before explicit recovery"
                 self._finish(task_id, token, error=message)
             finally:
                 driver.full_simulation_before_transaction_check = original_hook

@@ -98,6 +98,39 @@ Kód s otazníkem znamená alespoň jednu otevřenou položku v oblasti. V řad�
 | ATP a Grand Slam předpisy účinné v obou letech | [International Tennis Hall of Fame, Information Research Center](https://www.tennisfame.com/museum-and-grounds/information-research-center/library-collection) poskytuje archivní rešeršní službu. Fond konkrétních předpisů zbývá potvrdit. | Hledat přesné revize ATP Tour a ITF/Grand Slam, včetně příloh k bodům, bonusům, losům, náhradám a finančním třídám. |
 | Dobové programy, losy a jednotlivé turnajové podklady | [Bud Collins Papers, Boston University](https://www.bu.edu/library/wp-assets/finding-aids/Collins-Bud-1244.pdf#page=159) eviduje tiskoviny k tenisovým turnajům. [Tennis Australia 2012.251](https://victoriancollections.net.au/items/542cc4a49821f5030c91123b) a [2012.273](https://victoriancollections.net.au/items/542cc4a99821f5030c911293) evidují příručky Australian Open. | Nejprve ověřit dostupná čísla, konkrétní strany, přístup a podmínky použití. Jednotlivé profily vedou další stopy ke konkrétním pořadatelům a místnímu tisku. |
 
+## Výchozí parametry ATP Earth Runu 1990–1991
+
+Pracovní konfigurace pre-alpha scénáře. Ověřeno na [`buuk fbf88d90`](https://github.com/Jasmetk0/squash-tour-beta/commit/fbf88d902d93ddc65d79f5fffc39987cef5f05d0) a porovnáno se zdrojovými ročníky a rozpracovanými PR.
+
+| Parametr | Hodnota pro scénář | Stav a původ |
+| --- | --- | --- |
+| Svět | `atp_earth` | Existující World Package. Země a počáteční generovaná populace se připravují z příslušného světa. |
+| Kalendář | `weeks_per_year: 52`, `season_start_year_week: 1`, `start_year: 1990`, `season_count: 3` | Tři roky konfigurace umožní otevřít W01 1992. Akceptace vyžaduje úplné sezony 1990 a 1991, explicitní Save a restart po prvním přechodu a pokračování do W01 1992. |
+| Zdroj turnajů | Stávající ATP Tour + samostatný verzovaný zdroj Grand Slamů | Zachovat identitu a verze listových dokumentů obou zdrojů. Draft #1877 má ověřený průchod pro Earth a Tour na rozsahu 2024–2026. Pro společný import ATP Tour + Grand Slamy od roku 1990 zbývá integrační průchod. |
+| Body a ranking | Kandidátní historické jádro **Best 14 v klouzavých 52 týdnech** pro 1990 i 1991 | Doloženo v režimu tehdejšího ATP v [rešerši #2028](https://github.com/Jasmetk0/squash-tour-beta/pull/2028). Přesné bodové tabulky, bonusy, povinné výsledky, rozhodování při rovnosti a výjimky se ověřují po ročnících. Je potřeba ověřit použití sezonní policy při setupu a po přechodu. |
+| Počáteční Official Ranking | Otevřená volba předstartovního podkladu podle Masteru §9.1 | Počáteční hráče generuje engine. Případný předsezonní ranking potřebuje vlastní provenienci a pravidlo expirace. Zachovat kontinuitu rankingu do 1991. Listopadový year-end snapshot je samostatný milník publikace a sezona končí až po W52. |
+
+### Kategorie a historické výskyty
+
+Mapování čtyř ATP Tour kategorií bylo ověřeno v existujícím [Category zdroji](https://github.com/Jasmetk0/squash-tour-beta/blob/fbf88d902d93ddc65d79f5fffc39987cef5f05d0/config/reference_packages/atp_tour_1990_2026/category.json). Počty byly přepočteny z kalendářních výskytů a přiřazení Series v obou ročnících. Grand Slamy mají vlastní kategorii v [podkladech #1903](https://github.com/Jasmetk0/squash-tour-beta/pull/1903). Jde o počty historických výskytů v rozsahu scénáře.
+
+| Dobová kategorie | Klíč zdroje | 1990 | 1991 |
+| --- | --- | ---: | ---: |
+| ATP World Series | `atp_world_series` | 53 | 54 |
+| ATP Championship Series | `atp_championship_series` | 12 | 12 |
+| ATP Championship Series, Single Week | `atp_championship_single_week` | 9 | 9 |
+| ATP Tour World Championships | `atp_finals` | 1 | 1 |
+| Grand Slam | `grand_slam` (samostatný zdroj) | 4 | 4 |
+| **Celkem** | | **79** | **80** |
+
+Category určuje dobovou příslušnost, Series identitu turnaje a Edition konkrétní ročník. Body se odvozují od účinného sezonního pravidla a parametrů edice, včetně finanční třídy a velikosti losu. Auckland a Sydney například mohou být ve stejné kategorii a stejném týdnu. Každý turnaj si zachovává vlastní Series, kalendář a sportovní profil. Pro uvedené ročníky používáme dobové názvy uložené na Category.
+
+### Hranice pro první technické ověření setupu
+
+- Při offsetu 1 je Adelaide a Wellington v sezoně 1991 ve W01. Archivní počátek obou je civilně 31.12.1990, což je ISO 1991/W01. Zachovat obě hodnoty.
+- Kontrolní okna hlavní soutěže osmi majorů při offsetu 1 jsou v obou letech stejná: Australian Open W03–W04, Roland Garros W22–W23, Wimbledon W26–W27 a US Open W35–W36. Jde o ověřenou projekci krajních dnů z inventury #1903. K žádné z těchto edic tato kontrola nepřiděluje dny kvalifikace, sloty ani body.
+- První ověřitelný technický řez je skutečný Admin průchod založením tohoto Runu a importem obou kompatibilních zdrojů přes Preview, Confirm a Save. Po restartu zkontrolovat shodné parametry Runu, verze zdrojů, příslušnost všech 159 výskytů ke kategoriím a uvedené hranice kalendáře. Schválení a odehrání jednotlivých edic se evidují podle postupu výše.
+
 ## Návaznost na historický Run
 
 Cílový integrační scénář je souvislý ATP Earth W52 Run od roku 1990. Začíná uložením připnutých balíčků a vznikem vygenerované počáteční populace. Postupně navazuje odehrání podporovaných edic, celý ročník 1990, Save/restart, sezona 1991 a otevření W01 1992 s rankingem, historií a další generací hráčů. K úplné akceptaci §31.41 patří všech osm Grand Slamů obou sezon. První technické průchody a průběžná měření atributů, populace a síly zemí mají vlastní evidenci pokrytí a výsledků. Historické seznamy ani nouzové testovací profily se nevykazují jako plně odehraná sezona.

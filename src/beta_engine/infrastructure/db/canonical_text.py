@@ -109,8 +109,13 @@ def _same(text, pos, ref_text, ref):
     return regions_equal(text, pos, ref_text, ref.start, length)
 
 
-def _value(text, pos, ref_text, ref, depth):
-    """Verify the value starting at ``pos``; return (end, Layout or None)."""
+def _value(text, pos, ref_text, ref, depth, hint=None):
+    """Verify the value starting at ``pos``; return (end, Layout or None).
+
+    ``hint`` (only without ``ref``) is a layout of a SIMILAR earlier value, for
+    example the reference's last element of an array this value was appended
+    to. It is a shape only: nothing is compared with or taken from it.
+    """
     if ref is not None and _same(text, pos, ref_text, ref):
         end = pos + (ref.end - ref.start)
         # A reference value is a complete JSON value; the container grammar of
@@ -125,6 +130,16 @@ def _value(text, pos, ref_text, ref, depth):
         return _object(text, pos, ref_text, ref, depth)
     if depth < MAX_DEPTH and opener == "[" and ref is not None and ref.items is not None:
         return _array(text, pos, ref_text, ref, depth)
+    if (depth < MAX_DEPTH and hint is not None
+            and (opener == "{" and hint.keys is not None or opener == "[" and hint.items is not None)):
+        # A new value shaped like a large sibling: verify it in ONE walk with
+        # the same strict container grammar as the reference path (each small
+        # member re-encoded once). Decoding it whole first and then once more
+        # for every enclosing layout level (``_container_layout``) decided the
+        # same property with several decodes of the same characters. The
+        # layout is kept with the original rule: large values only.
+        end, layout = (_object if opener == "{" else _array)(text, pos, None, None, depth, _hint=hint)
+        return end, (layout if end - pos >= LAYOUT_THRESHOLD else None)
     if depth < MAX_DEPTH and opener in "{[":
         # No usable reference: still record a layout for large containers so
         # that LATER texts can reuse this one. Small ones are re-encoded whole.
@@ -154,12 +169,13 @@ def _container_layout(text, start, end, depth):
     return end, layout
 
 
-def _object(text, pos, ref_text, ref, depth, _verified=False):
+def _object(text, pos, ref_text, ref, depth, _verified=False, _hint=None):
     start = pos
     pos += 1
     keys = {}
     previous = None
-    ref_keys = ref.keys or {}
+    ref_keys = (ref.keys or {}) if ref is not None else {}
+    hint_keys = (_hint.keys or {}) if _hint is not None else {}
     if text.startswith("}", pos):
         end = pos + 1
         return ((Layout(start, end, keys={}), end) if _verified else (end, Layout(start, end, keys={})))
@@ -184,7 +200,9 @@ def _object(text, pos, ref_text, ref, depth, _verified=False):
             if value_end - value_start >= LAYOUT_THRESHOLD and depth + 1 < MAX_DEPTH and text[value_start] in "{[":
                 child = _container_layout(text, value_start, value_end, depth + 1)[1]
         else:
-            value_end, child = _value(text, value_start, ref_text, ref_keys.get(key), depth + 1)
+            ref_child = ref_keys.get(key)
+            value_end, child = _value(text, value_start, ref_text, ref_child, depth + 1,
+                                      hint_keys.get(key) if ref_child is None else None)
         keys[key] = child if child is not None else Layout(value_start, value_end)
         if text.startswith(",", value_end):
             pos = value_end + 1
@@ -196,11 +214,14 @@ def _object(text, pos, ref_text, ref, depth, _verified=False):
         raise _NotCanonical
 
 
-def _array(text, pos, ref_text, ref, depth, _verified=False):
+def _array(text, pos, ref_text, ref, depth, _verified=False, _hint=None):
     start = pos
     pos += 1
     items = []
-    ref_items = ref.items or []
+    ref_items = (ref.items or []) if ref is not None else []
+    # Shapes for elements beyond the reference (an appended history entry):
+    # the hint's element at the same index, else the last known element.
+    hint_items = ((_hint.items or []) if _hint is not None else []) or ref_items
     if text.startswith("]", pos):
         end = pos + 1
         return ((Layout(start, end, items=[]), end) if _verified else (end, Layout(start, end, items=[])))
@@ -212,8 +233,11 @@ def _array(text, pos, ref_text, ref, depth, _verified=False):
             if value_end - pos >= LAYOUT_THRESHOLD and depth + 1 < MAX_DEPTH and text[pos] in "{[":
                 child = _container_layout(text, pos, value_end, depth + 1)[1]
         else:
-            value_end, child = _value(
-                text, pos, ref_text, ref_items[index] if index < len(ref_items) else None, depth + 1)
+            if index < len(ref_items):
+                value_end, child = _value(text, pos, ref_text, ref_items[index], depth + 1)
+            else:
+                hint = hint_items[min(index, len(hint_items) - 1)] if hint_items else None
+                value_end, child = _value(text, pos, ref_text, None, depth + 1, hint)
         items.append(child if child is not None else Layout(pos, value_end))
         index += 1
         if text.startswith(",", value_end):

@@ -68,3 +68,8 @@ Nová archivní cesta: [Tennis Australia – instituce a popis sbírky](https://
 
 **Výsledek:** nový kandidátní Main harmonogram, další rozpor dat explicitně zaznamenán, žádná změna nominálních hodnot ani povinných stavů. T/H/E/D/R/B/P otevřeny, I/Z zachovány. Q32 zůstává hlavičkový údaj. Nezískána další spolehlivá singlová sazba ani kvalifikační dny.
 
+### 8. Dobové prameny k dohledání — 2026-12-10
+
+- [State Library of South Australia, denní tisk](https://guides.slsa.sa.gov.au/c.php?g=410317&p=2796516) odkazuje na katalogový záznam novin The Advertiser od roku 1931 (`b1429864`). [Katalog Sunday Mail](https://www.catalog.slsa.sa.gov.au/record=b1596153) uvádí vydání z let 1990–1991. Cílený rozsah rešerše je 30.12.1989–2.1.1990 pro oznámení kvalifikace a začátku turnaje a 6.–7.1.1990 pro předem zveřejněný závěr programu. Katalog dokládá cestu k dobovému místnímu tisku. Konkrétní čísla nebyla prohlédnuta.
+- Pro širší kontrolu sezony je dohledaná ročenka [Richard Evans, The ATP Tour: Year One, 1990](https://obnb.uk/p10088706-the-atp-tour-year-one-1990-the-official-illustrated-guide-to-the-77-tournaments-in-the-new-atp-tour-with-the-full-results), Bloomsbury 1991, ISBN 0747509123, OBNB GB9308984. Bibliografický záznam dokládá publikaci a rozsah. Příslušné stránky, případný rozpis cen a dobový závazný předpis zbývá získat. Termíny a struktura Q zůstávají otevřené.
+

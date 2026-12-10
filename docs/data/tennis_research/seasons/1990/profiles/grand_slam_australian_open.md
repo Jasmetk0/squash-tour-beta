@@ -69,3 +69,8 @@ Dobový AP tisk uvádí 200 000/100 000/50 000 dolarů za W/F/SF a 3 miliony za 
 - [Open Era Rankings 1990](https://openerarankings.com/RankingRules1990) — indexovaná tabulka iterace 1; přímé otevření varianty www selhalo. [ATP retrospektiva rankingu](https://www.atptour.com/en/news/the-rankings-that-changed-tennis).
 - John Barrett (ed.), World of Tennis 1991, Queen Anne Press, s. 63, ISBN 9780002184038 — bibliografická stopa sazeb, originální strana nezískána. Priorita: originální program a Q/Main los, dobový ITF/ATP předpis a kompletní výplaty. Žádné smyšlené otisky.
 
+### Archivní podklady k Australian Open — 2026-12-10
+
+- [Victorian Collections, fond Tennis Australia 2012.251](https://victoriancollections.net.au/items/542cc4a49821f5030c91123b) a [2012.252](https://victoriancollections.net.au/items/542cc4a59821f5030c91123f) evidují dva exempláře papírové mediální příručky Australian Open 1990. Oba katalogy používají v názvu Ford. Předturnajová data Q, denní rozpis mužské dvouhry a sazebník je třeba ověřit z příslušných stran. Katalogové záznamy samy dokládají existenci příručky a její dobový název.
+- [Open Library OL14874076M](https://openlibrary.org/books/OL14874076M/World_of_tennis.) identifikuje ročenku World of Tennis z roku 1991 podle ISBN 0002184036 (ISBN-13 9780002184038). Katalogový údaj o vydavateli je CollinsWillow. Titulní strana vydání a citovaná strana 63 zůstávají k ověření. Stav odměn se nemění.
+

@@ -297,6 +297,7 @@ class L5Runtime(L2Runtime):
         self.closed = {}
         self.summary = {}
         self.history_lru = {}
+        self._ranking_results = {}
         self.closings = []
         self.counters = store.counters
 
@@ -734,20 +735,23 @@ class L5Runtime(L2Runtime):
             CalendarTerminalRankingResult,
         )
 
+        # Production ranking input binds EVERY confirmed result, so all closed results are needed
+        # each week (O(results), K-22 v2). They live in their own cache, outside the bounded
+        # history LRU, pruned to the summary of the current HEAD (Restore / another pointer).
         meta = calendar.to_metadata()
-        out = []
+        out, cache, live = [], self._ranking_results, {}
         for entry in self.summary["ranking_results"]:
             if entry["week"] >= target_ordinal:
                 continue
             if entry["calendar"] != meta:
                 raise G2Unsupported("Run calendar changed after an Edition closed (lazy re-derivation not implemented)")
-            key = ("ranking_result", entry["digest"])
-            decoded = self.history_lru.get(key)
+            decoded = cache.get(entry["digest"])
             if decoded is None:
                 decoded = tuple((CalendarTerminalRankingResult if r.get("schema_version") == TERMINAL
                                  else CalendarRankingResult).model_validate_json(u_text(r)) for r in entry["results"])
-                self.history_lru[key] = decoded
+            live[entry["digest"]] = decoded
             out.extend(decoded)
+        self._ranking_results = live
         return tuple(out)
 
     def closed_submissions(self):
@@ -1445,6 +1449,7 @@ class L5Runtime(L2Runtime):
         super().close()
         self._digests = {}
         self.history_lru = {}
+        self._ranking_results = {}
 
 
 # ==================================================================== K-23 validators

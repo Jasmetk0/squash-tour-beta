@@ -8,7 +8,40 @@ experimentální návrhy pro rozhodnutí vlastníka.
 
 Logy a výstupy kontrol: `docs/diagnostics/experiment_gen2_p8/`.
 
-> **Rozpracováno:** benchmarky C (1 040 hráčů) a D (2 000 hráčů) běží; §7 a shrnutí se doplní po jejich dokončení. B (256 hráčů, 52 týdnů) je hotové: `experiment_gen2_p8/b-p256.jsonl.gz`.
+## Shrnutí
+
+**Gen II-L5** drží v paměti jen **okno** aktuálního stavu (hráči, otevřené
+edice, poslední rankingy, receipty a události aktuálního týdne). Vše
+uzavřené odchází do autentizovaných, obsahově adresovaných segmentů
+s kořeny v hlavičce revize a čte se líně. Výsledky:
+
+- **1 040 hráčů, celá sezóna včetně Season Transition (scénář B4 fáze 7):
+  dokončeno**, 47 týdnů za 71,5 min. Cold open po 40 týdnech 5,0 s /
+  HWM 493 MB (fáze 7: 27 min / 10,7 GB a skončila na 34 ze 46 týdnů).
+  Max RAM teplého procesu 2,0 GB, úložiště 1,6 GB (fáze 7: 12 GB po
+  34 týdnech).
+- **2 000 hráčů, 16 týdnů (256 hráčů a ≈ 224 zápasů týdně): dokončeno**,
+  cold open 3,3 → 5,5 s / HWM 430 → 549 MB, max RAM 3,1 GB.
+- **256 hráčů, 52 týdnů přes Season Transition**, cold open
+  1,9 → 3,3 s; týden ve druhé sezóně ustálený (≈ 49 s).
+- **Hranice 4 096 událostí odstraněna** (K-24): přesný produkční
+  fingerprint checkpointu inkrementálně, O(1) na událost; ověřeno proudově
+  na 4 500 a 12 000 skutečných událostech (7,6 / 20,1 GB textu).
+- **Sportovní a checkpointová ekvivalence s L4**: 524 / 524 kroků,
+  60 týdnů × 32 hráčů včetně Season Transition. **Matice odolnosti 22 / 22**
+  (padělky, poškozené bajty, pád v Save, souběžný zapisovatel, opakovaný
+  příkaz, plný disk, OOM, studená vrstva, kotva auditu, brána zápisu).
+- **Bezeztrátová studená vrstva xz**: 14× na uzavřeném textu, bez změny
+  kořenů; autoritativní detail se nemaže.
+
+Co ještě **roste s historií nebo oknem** (a proto zpomaluje týden):
+ranking snapshot kopírovaný do každé autority edice v každém slotu
+(8–32×, režie slotu je 64–73 % času, zápasy jen 27–36 %), a lifecycle /
+Health O(H × P) (C: 0,4 → 3,6 s za týden). Obojí vyžaduje změnu
+produkčních kontraktů (§9.4). **Všechny nové kontrakty K-21 až K-28 jsou
+neschválené návrhy**; shoda fingerprintu checkpointu není důkaz úplné
+produkční ekvivalence (Tour fingerprint se liší, HTTP/SQLite cesta
+neběžela, §9.2).
 
 ## 1. Architektura Gen II-L5
 
@@ -236,9 +269,9 @@ Ze stejné báze (32 hráčů) běží L4 (referenční log) a L5; porovná se k
 krok: sportovní projekce (zápasy, výsledky, rankingy, lifecycle, health) a
 **produkční fingerprint checkpointu**. 60 týdnů zahrnuje Season Transition.
 
-Na hlavě `1b2c582b` (včetně K-28): **524 / 524 kroků, 0 sportovních
+Na finálním kódu (včetně K-28): **524 / 524 kroků, 0 sportovních
 neshod, 0 neshod produkčního fingerprintu checkpointu**
-(`experiment_gen2_p8/eq60-k28.out`; dřívější běh před K-28:
+(`experiment_gen2_p8/eq60-final.out`, `eq60-k28.out`; dřívější běh před K-28:
 `eq60-l4-vs-l5.out`, stejný výsledek). Báze matice (3 týdny) je proti
 prefixu téhož L4 logu shodná 27 / 27. Pozor na falešný alarm: starší
 referenční log `e3-4.jsonl` vznikl před přidáním pole `cp`, takže
@@ -255,7 +288,7 @@ Každý případ běží na jednorázové kopii úložiště. Padělky jsou
 **znovu podepsané** (nové bloby, souhrn, kořen hlavičky, posunutý ukazatel
 větve), takže je odhalí jen znovuodvození.
 
-Hlava `1b2c582b`, báze 3 týdny × 32 hráčů: **22 případů, 0 selhání**
+Finální kód, báze 3 týdny × 32 hráčů: **22 případů, 0 selhání**
 (`experiment_gen2_p8/matrix-final.jsonl`).
 
 | případ | open | audit | replay | výsledek |
@@ -302,7 +335,7 @@ sémanticky.
 
 ### 5.3 Funkce: historie, fork, Restore (`scripts/experiment_gen2_l5_functions.py`)
 
-Úložiště A (60 týdnů × 32 hráčů, `g60-5.l5`), hlava `1b2c582b`
+Úložiště A (60 týdnů × 32 hráčů), finální kód
 (`experiment_gen2_p8/functions-g60.json`, `pass: true`):
 
 | funkce | výsledek | čas |
@@ -394,7 +427,127 @@ o ≈ 30 MB, L4 o ≈ 415 MB. Zbývající růst času kroku L5 tvoří
 `life_history` (lifecycle/Health O(H × P), §6) a vlastní růst
 52týdenního rankingového okna.
 
-⟨BENCH⟩
+### 7.2 B: 256 hráčů, 52 týdnů (s0w11 → s1w11, Season Transition)
+
+8 edic po 8 hráčích týdně (64 hráčů v turnajích, ≈ 46 zápasů týdně),
+4 workery pro zápasy slotu, segmenty po 13 týdnech (každý = nový proces
+a skutečný cold open). Migrace z úložiště L3 138 s. Hotovo celé
+(`b-p256.jsonl.gz`); jedna obnova po restartu kontejneru (viz §7.6).
+
+| týden | kroky týdne (s) | save (s) | life_history (s) | RSS po týdnu (MB) | událostí / receiptů celkem |
+|---|---:|---:|---:|---:|---|
+| s0 w12 | 13,8 | 0,81 | 0,10 | 543 | 29 / 266 |
+| s0 w20 | 21,1 | 1,21 | 0,22 | 677 | 61 / 618 |
+| s0 w30 | 25,9 | 1,41 | 0,44 | 732 | 101 / 1 058 |
+| s0 w40 | 33,6 | 1,83 | 0,70 | 759 | 141 / 1 498 |
+| s0 w52 | 46,8 | 2,04 | 1,26 | 926 | 189 / 2 018 |
+| s1 w1 (Season Transition) | 45,0 | 2,18 | 1,17 | 879 | 193 / 2 054 |
+| s1 w6 | 49,3 | 2,55 | 1,42 | 961 | 207 / 2 204 |
+| s1 w11 | 48,9 | 2,47 | 1,54 | 991 | 227 / 2 424 |
+
+Cold open (po týdnu → čas / HWM): 0 → 1,9 s / 190 MB; 13 → 2,4 s / 215 MB;
+28 → 2,6 s / 245 MB; 41 → 3,3 s / 271 MB. Celkem 52 týdnů 1 611 s
+(27 min), úložiště 684 MB (zlib, před xz kompakcí).
+
+### 7.3 C: 1 040 hráčů, 47 týdnů (s0w11 → s1w6, Season Transition) — scénář B4 fáze 7
+
+16 edic po 8 hráčích (128 hráčů týdně, ≈ 80 zápasů), segmenty po 8
+týdnech. **Dokončeno včetně Season Transition** (fáze 7 skončila na 34 ze
+46 týdnů pro nedostatek paměti).
+
+| týden | kroky týdne (s) | save (s) | life_history (s) | RSS po týdnu (MB) | událostí / receiptů |
+|---|---:|---:|---:|---:|---|
+| s0 w12 | 41,9 | 2,32 | 0,39 | 1 027 | 29 / 482 |
+| s0 w20 | 60,9 | 3,16 | 0,88 | 1 199 | 61 / 1 154 |
+| s0 w30 | 88,9 | 4,23 | 1,29 | 1 479 | 101 / 1 994 |
+| s0 w40 | 108,9 | 5,11 | 2,03 | 1 693 | 141 / 2 834 |
+| s0 w52 | 119,3 | 5,40 | 2,98 | 1 812 | 189 / 3 826 |
+| s1 w1 (Season Transition) | 126,9 | 5,70 | 3,09 | 1 904 | 193 / 3 894 |
+| s1 w6 | 141,6 | 6,44 | 3,62 | 1 992 | 207 / 4 180 |
+
+Cold open: 0 → 2,4 s / 298 MB; 16 → 3,3 s / 379 MB; 32 → 4,6 s / 454 MB;
+40 → 5,0 s / 493 MB. Celkem 4 291 s (71,5 min), úložiště 1,6 GB.
+
+Srovnání s fází 7 (L4, týž scénář):
+
+| | L4 (fáze 7) | L5 (fáze 8) |
+|---|---:|---:|
+| dosažený rozsah | 34 ze 46 týdnů od s0w10, bez Season Transition | 47 ze 47 týdnů, přes Season Transition do s1w6 |
+| týden na konci | 219 s (≈ 3 300 receiptů) | 131 s (s0w50, 3 674 receiptů), 142 s (s1w6) |
+| cold open | 1 597 s (27 min), HWM 10,7 GB (≈ 3 300 receiptů, bez auditu) | 5,0 s, HWM 493 MB (po 40 týdnech) |
+| RAM teplého procesu | +≈ 520 MB/týden až do 15 GB | max 2,0 GB |
+| úložiště | 12 GB po 34 týdnech | 1,6 GB po 47 týdnech |
+
+### 7.4 D: 2 000 hráčů, 16 týdnů (s0w9 → s0w25)
+
+32 edic po 8 hráčích (256 hráčů týdně, ≈ 224 zápasů), segmenty po 4
+týdnech. Dokončeno.
+
+| týden | kroky týdne (s) | save (s) | life_history (s) | RSS po týdnu (MB) | událostí / receiptů |
+|---|---:|---:|---:|---:|---|
+| s0 w11 | 119,8 | 5,11 | 0,73 | 1 928 | 25 / 750 |
+| s0 w14 | 167,5 | 6,97 | 1,00 | 2 257 | 37 / 1 242 |
+| s0 w17 | 210,9 | 8,37 | 1,33 | 2 526 | 49 / 1 734 |
+| s0 w21 | 275,0 | 9,93 | 1,86 | 2 859 | 65 / 2 390 |
+| s0 w25 | 325,4 | 12,00 | 2,29 | 3 114 | 81 / 3 046 |
+
+Cold open: 0 → 3,3 s / 430 MB; 4 → 4,0 s / 471 MB; 8 → 4,4 s / 510 MB;
+12 → 5,5 s / 549 MB. Celkem 3 478 s (58 min), úložiště 1,07 GB.
+
+### 7.5 Kam jde čas a paměť teplého kroku
+
+| | B 256 | C 1 040 | D 2 000 |
+|---|---:|---:|---:|
+| zápasů celkem | 2 688 | 5 040 | 3 584 |
+| čas workerů se zápasy (s) | 433 | 1 246 | 1 268 |
+| podíl na celkovém čase | 27 % | 29 % | 36 % |
+| přeneseno workerům (GB) | 5,5 | 13,4 | 9,0 |
+
+- **Simulace zápasů tvoří jen 27–36 % času**; zbytek je režie slotu.
+  Dominantní je `freeze_slot`: produkční `GlobalSlot` nese v
+  `authorities` pro **každou** edici celý ranking snapshot (D: 32 kopií)
+  a slot se celý serializuje a znovu validuje (až desítky MB JSON na
+  slot), a tentýž slot se posílá každému workeru (D ≈ 2,5 MB přenosu na
+  zápas). Snapshot roste s počtem hráčů s body v 52týdenním okně, proto
+  týden v první sezóně zpomaluje (B: v 2. sezóně se ustálí, s0w52 46,8 s
+  vs s1w11 48,9 s). Není to O(H), je to O(okno × edice) a 8–32×
+  duplicitní.
+- **`life_history`** (lifecycle/Health O(H × P), K-27) roste lineárně:
+  C 0,4 → 3,6 s za týden, D 0,7 → 2,3 s za 16 týdnů. Při 50 sezónách by
+  dominoval; je to jediná zbývající sportovní struktura rostoucí s celou
+  historií.
+- **Cold open je skutečně omezený**: HWM roste ≈ 4–10 MB za týden
+  historie (lifecycle/Health a souhrn uzavřených sekvencí), ne s detailem
+  zápasů ani s autoritou Tour.
+- **RAM teplého procesu**: Python objekty jsou po prvním týdnu stabilní
+  (diagnostika `G2_HIST=1` na B, s1w12–15: 1,35–1,46 mil. objektů,
+  přírůstek jen 256 lifecycle a 256 Health záznamů týdně). Rozdíl mezi
+  cold open (≈ 0,3–0,5 GB) a teplým procesem (1–3 GB) je pracovní
+  množina slotu (zápasy, slot JSON, ranking snapshoty) a halda allocatoru;
+  v rámci segmentu přibývá ≈ 20–30 MB/týden mimo GC (řetězce/fragmentace).
+  Úroveň po prvním týdnu segmentu roste s rankingovým oknem (C:
+  1,0 → 1,8 GB za 40 týdnů, D: 1,8 → 2,9 GB za 12 týdnů). Neomezený únik
+  jsem nenašel; při 1 040 hráčích je max 2,0 GB, při 2 000 hráčích 3,1 GB.
+
+### 7.6 Provoz během benchmarků
+
+- Kontejner byl během B jednou restartován (proces ukončen uprostřed
+  týdne s0w26). L5 se otevřelo a obnovilo Working Draft, ale
+  **benchmarkový driver** při pokračování přepočítal rozdělení hráčů jen
+  pro edice bez losu, takže edice 3–7 dostaly jiné hráče a produkce
+  správně odmítla slot („player … collides“). Úložiště bylo vráceno
+  podporovaným **Restore** na poslední správnou revizi (`g2-drive-000579`,
+  2,8 s, záznam `op: restore` v logu) a týden dohrán opraveným driverem
+  (rozdělení přes všechny edice týdne). Engine ani úložiště chybu
+  neměly; jde o harness, stejně jako ve fázi 7.
+- Fronta benchmarků na chybném segmentu nezastavila (pokračovala na C);
+  opraveno, `bench8.sh` teď končí chybou.
+
+Benchmarky B, C a D běžely na hlavě `df140ba1`. Poslední změna kódu
+(vlastní prořezávaná cache uzavřených výsledků rankingu místo sdíleného
+LRU, §9.1) přišla až po nich; ekvivalence, matice i funkce byly na
+finálním kódu zopakovány se stejným výsledkem.
+
 
 ## 8. Neúspěšné hypotézy a slepé uličky
 
@@ -448,6 +601,11 @@ uvedenou v popisu PR. Diff fáze 8 se týká jen:
   (`G2_L5=1`, `l5-migrate`, oprava obnovy přerušeného týdne);
 - `docs/diagnostics/` (tato zpráva, `experiment_gen2_p8/`).
 
+Poslední změna kódu: uzavřené výsledky rankingu (potřebné každý týden,
+produkční ranking input váže všechny) mají vlastní cache prořezávanou na
+souhrn aktuální HEAD; dříve sdílely omezenou LRU historických dotazů,
+kterou obcházely, a mohly v ní vytlačovat jiné položky.
+
 L2, L3 a L4 zůstávají beze změny a reprodukovatelné (`G2_L5` nenastaveno);
 L5 se zapíná `G2_L5=1` a úložiště L5 vzniká migrací `l5-migrate` z L2/L3
 úložiště.
@@ -483,6 +641,8 @@ Neprokázáno / odchylky:
 | funkce (historické dotazy, fork, Restore, replay obou větví) | PASS |
 | za hranicí 4 096 událostí (4 500 a 12 000, proudově) | PASS |
 | kompakce studené vrstvy xz (60 týdnů) | PASS, kořeny beze změny |
+| `pytest tests/experiment_gen2` | 19 passed |
+| benchmarky A, B, C, D | dokončeny (§7) |
 | ruff na L5 souborech | čisto (sezónní skript: 3× SIM115 u dlouho žijících logů, ponecháno) |
 | produkční testovací sada, HTTP/SQLite cesta | **nespuštěno** (produkční kód se nemění) |
 
@@ -498,7 +658,7 @@ Neprokázáno / odchylky:
 3. **K-27: segmentovat lifecycle a Health** (dnes O(H × P), jediná
    zbývající sportovní struktura rostoucí s historií v teplém kroku).
    Mění produkční důkazy narození a Health, proto rozhoduje vlastník.
-4. **Sdílený ranking snapshot v autoritě edice** (dnes 8 kopií po
+4. **Sdílený ranking snapshot v autoritě edice** (největší zbývající náklad teplého kroku: režie slotu 64–73 % času, 2,5 MB přenosu na zápas při 2 000 hráčích) (dnes 8 kopií po
    0,7 MB v každém slotu při 256 hráčích; §6). Změna produkčního schématu
    slotu.
 5. **K-20 + K-26 místo K-17**: odložený audit s kotvou bez klíče a

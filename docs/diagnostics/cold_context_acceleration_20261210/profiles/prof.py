@@ -1,94 +1,135 @@
-"""py-spy raw analyzer. usage:
-  prof.py FILE top [N] [filter]           inclusive by function (filter: substring in stack)
-  prof.py FILE tree ROOTSUBSTR [depth] [min_s]   children tree under first frame matching ROOTSUBSTR
-  prof.py FILE self [N] [filter]          self time by function
-"""
-import sys
+"""Summarize raw py-spy samples collected at 100 Hz."""
+
+import argparse
 from collections import defaultdict
+from pathlib import Path
 
 RATE = 100.0
 
 
 def load(path):
-    out = []
-    for line in open(path):
-        line = line.rstrip("\n")
-        if not line:
+    samples = []
+    with path.open(encoding="utf-8") as profile:
+        for line in profile:
+            line = line.rstrip("\n")
+            if not line:
+                continue
+            stack, _, count = line.rpartition(" ")
+            samples.append((stack.split(";"), int(count)))
+    return samples
+
+
+def short(frame):
+    name, _, location = frame.partition(" (")
+    location = location.rstrip(")")
+    filename = location.rsplit("/", 1)[-1].split(":")[0]
+    return f"{name} [{filename}]"
+
+
+def print_ranking(counts, limit):
+    for name, count in sorted(counts.items(), key=lambda item: -item[1])[:limit]:
+        print(f"{count/RATE:8.2f}s  {name}")
+
+
+def inclusive_frames(frames):
+    return set(short(frame) for frame in frames)
+
+
+def self_frame(frames):
+    return (short(frames[-1]),)
+
+
+def print_total(samples):
+    total = sum(count for _, count in samples)
+    print(f"total {total/RATE:.1f}s")
+
+
+def print_summary(samples, args):
+    print_total(samples)
+    counts = defaultdict(int)
+    for frames, count in samples:
+        if args.filter and not any(args.filter in frame for frame in frames):
             continue
-        stack, _, n = line.rpartition(" ")
-        frames = stack.split(";")
-        out.append((frames, int(n)))
-    return out
+        for name in args.select_frames(frames):
+            counts[name] += count
+    print_ranking(counts, args.limit)
 
 
-def short(f):
-    name, _, loc = f.partition(" (")
-    loc = loc.rstrip(")")
-    file = loc.rsplit("/", 1)[-1].split(":")[0]
-    return f"{name} [{file}]"
+def print_tree(nodes, minimum, indent=0):
+    for name, (count, children) in sorted(nodes.items(), key=lambda item: -item[1][0]):
+        if count / RATE < minimum:
+            continue
+        print(f"{'  '*indent}{count/RATE:7.2f}s {name}")
+        print_tree(children, minimum, indent + 1)
+
+
+def print_rooted_profile(samples, args):
+    print_total(samples)
+    tree = {}
+    for frames, count in samples:
+        root_index = next(
+            (i for i, frame in enumerate(frames) if args.root in frame), None
+        )
+        if root_index is None:
+            continue
+        node = tree
+        for frame in frames[root_index:root_index + args.depth + 1]:
+            entry = node.setdefault(short(frame), [0, {}])
+            entry[0] += count
+            node = entry[1]
+    print_tree(tree, args.minimum)
+
+
+def print_callers(samples, args):
+    counts = defaultdict(int)
+    for frames, count in samples:
+        if not any(args.leaf in frame for frame in frames[-4:]):
+            continue
+        engine_frames = [short(frame) for frame in frames if "beta_engine" in frame]
+        name = " <- ".join(reversed(engine_frames[-args.levels:]))
+        counts[name] += count
+    print_ranking(counts, 30)
+
+
+def make_parser():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", type=Path, metavar="FILE")
+    commands = parser.add_subparsers(dest="mode", required=True)
+
+    for mode, help_text, select_frames in (
+        ("top", "inclusive time by function", inclusive_frames),
+        ("self", "self time by function", self_frame),
+    ):
+        summary = commands.add_parser(mode, help=help_text)
+        summary.add_argument("limit", type=int, nargs="?", default=40, metavar="N")
+        summary.add_argument("filter", nargs="?", help="substring to match anywhere in the stack")
+        summary.set_defaults(handler=print_summary, select_frames=select_frames)
+
+    tree = commands.add_parser("tree", help="children under the first matching frame")
+    tree.add_argument("root", metavar="ROOTSUBSTR")
+    tree.add_argument("depth", type=int, nargs="?", default=3)
+    tree.add_argument("minimum", type=float, nargs="?", default=0.5, metavar="min_s")
+    tree.set_defaults(handler=print_rooted_profile)
+
+    callers = commands.add_parser("callers", help="engine callers of a matching leaf")
+    callers.add_argument("leaf", help="substring to match in the four deepest frames")
+    callers.add_argument("levels", type=int, nargs="?", default=2)
+    callers.set_defaults(handler=print_callers)
+    return parser
 
 
 def main():
-    path, mode = sys.argv[1], sys.argv[2]
-    data = load(path)
-    total = sum(n for _, n in data)
-    print(f"total {total/RATE:.1f}s")
-    if mode in ("top", "self"):
-        N = int(sys.argv[3]) if len(sys.argv) > 3 else 40
-        flt = sys.argv[4] if len(sys.argv) > 4 else None
-        acc = defaultdict(int)
-        for frames, n in data:
-            if flt and not any(flt in f for f in frames):
-                continue
-            if mode == "top":
-                for f in set(short(x) for x in frames):
-                    acc[f] += n
-            else:
-                acc[short(frames[-1])] += n
-        for f, n in sorted(acc.items(), key=lambda kv: -kv[1])[:N]:
-            print(f"{n/RATE:8.2f}s  {f}")
-    elif mode == "tree":
-        root = sys.argv[3]
-        depth = int(sys.argv[4]) if len(sys.argv) > 4 else 3
-        mins = float(sys.argv[5]) if len(sys.argv) > 5 else 0.5
-        tree = {}
-        for frames, n in data:
-            idx = next((i for i, f in enumerate(frames) if root in f), None)
-            if idx is None:
-                continue
-            node = tree
-            for f in frames[idx: idx + depth + 1]:
-                s = short(f)
-                ent = node.setdefault(s, [0, {}])
-                ent[0] += n
-                node = ent[1]
-
-        def show(node, ind):
-            for k, (n, ch) in sorted(node.items(), key=lambda kv: -kv[1][0]):
-                if n / RATE < mins:
-                    continue
-                print(f"{'  '*ind}{n/RATE:7.2f}s {k}")
-                show(ch, ind + 1)
-        show(tree, 0)
+    parser = make_parser()
+    args = parser.parse_args()
+    try:
+        path = args.path.resolve(strict=True)
+        if not path.is_file():
+            parser.error(f"not a file: {path}")
+        samples = load(path)
+    except (OSError, RuntimeError) as error:
+        parser.error(str(error))
+    args.handler(samples, args)
 
 
-if sys.argv[2] != "callers":
+if __name__ == "__main__":
     main()
-
-
-def callers(path, leaf, levels=2):
-    data = load(path)
-    acc = defaultdict(int)
-    for frames, n in data:
-        if not any(leaf in f for f in frames[-4:]):
-            continue
-        if not any("NativeFullSimulationDriver.plan" in f or "inspect" in f.lower() for f in frames):
-            pass
-        own = [short(f) for f in frames if "beta_engine" in f]
-        acc[" <- ".join(reversed(own[-levels:]))] += n
-    for k, n in sorted(acc.items(), key=lambda kv: -kv[1])[:30]:
-        print(f"{n/RATE:8.2f}s  {k}")
-
-
-if len(sys.argv) > 2 and sys.argv[2] == "callers":
-    callers(sys.argv[1], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 2)

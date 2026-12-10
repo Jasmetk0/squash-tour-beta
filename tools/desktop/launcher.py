@@ -10,6 +10,7 @@ import stat
 import sqlite3
 import hashlib
 import contextlib
+import errno
 import functools
 import json
 import logging
@@ -343,6 +344,32 @@ def _data_files(data: Path):
         yield path, name
 
 
+_SPACE_ERRNOS = frozenset({errno.ENOSPC, errno.EFBIG, getattr(errno, "EDQUOT", errno.ENOSPC)})
+_WINDOWS_DISK_FULL = frozenset({39, 112})  # ERROR_HANDLE_DISK_FULL, ERROR_DISK_FULL
+
+
+def _is_space_error(exc: BaseException) -> bool:
+    if isinstance(exc, OSError):
+        return exc.errno in _SPACE_ERRNOS or getattr(exc, "winerror", None) in _WINDOWS_DISK_FULL
+    return getattr(exc, "sqlite_errorname", "") == "SQLITE_FULL"
+
+
+def _fsync_path(path: Path) -> None:
+    """Make a finished archive durable before it is published as complete."""
+    with open(path, "rb+") as handle:
+        os.fsync(handle.fileno())
+
+
+def _fsync_folder(folder: Path) -> None:
+    if os.name == "nt":
+        return  # no directory handle on Windows; NTFS journals the rename
+    descriptor = os.open(folder, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
 def _sqlite_snapshot(source: Path, destination: Path) -> None:
     """SQLite's native online-backup API includes committed WAL state."""
     if not source.is_file() or source.is_symlink():
@@ -358,6 +385,11 @@ def _sqlite_snapshot(source: Path, destination: Path) -> None:
                 if result != [("ok",)]:
                     raise LaunchError("SQLite integrity check failed; keep original data.")
     except sqlite3.Error as exc:
+        if _is_space_error(exc):
+            raise LaunchError(
+                "Not enough free space for the temporary database snapshot in "
+                + str(destination.parent.parent) + "; original data unchanged."
+            ) from exc
         raise LaunchError("Saved SQLite database cannot be safely backed up.") from exc
 
 
@@ -499,6 +531,9 @@ def offline_backup(root: Path, data: Path, destination: Path) -> dict:
                     writer.writestr(BACKUP_MANIFEST, json.dumps(
                         manifest, sort_keys=True, separators=(",", ":")))
             result = verify_offline_backup(temporary)
+            # Durable before "BACKUP COMPLETE": a power loss must never leave
+            # a published but empty/truncated archive behind that message.
+            _fsync_path(temporary)
             try:
                 if os.name == "nt":
                     os.rename(temporary, destination)
@@ -506,7 +541,15 @@ def offline_backup(root: Path, data: Path, destination: Path) -> dict:
                     os.link(temporary, destination)
             except FileExistsError as exc:
                 raise LaunchError("Backup destination already exists.") from exc
+            _fsync_folder(destination.parent)
             return {**result, "archive": str(destination)}
+        except OSError as exc:
+            if _is_space_error(exc):
+                raise LaunchError(
+                    "Not enough free space at the backup destination; no archive was "
+                    "published and the original data is unchanged."
+                ) from exc
+            raise
         finally:
             if temporary.exists():
                 temporary.unlink()

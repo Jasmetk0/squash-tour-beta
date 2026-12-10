@@ -1,9 +1,11 @@
 """Offline Windows preview backup contract tests; no real installed engine needed."""
 from __future__ import annotations
 
+import errno
 import hashlib
 import importlib.util
 import json
+import os
 import sqlite3
 import zipfile
 from pathlib import Path
@@ -182,3 +184,75 @@ def test_snapshot_includes_committed_wal_state_without_copying_wal_files(running
         assert connection.execute("SELECT name FROM run_marker ORDER BY id").fetchall() == [
             ("Saved run český",), ("WAL world",)
         ]
+
+
+# --- Resilience V3: durability and space faults (also run on the Windows runner) ----
+
+
+def test_archive_is_fsynced_before_it_is_published(running_data, tmp_path, monkeypatch):
+    program, data, _ = running_data
+    destination = tmp_path / "durable.zip"
+    events = []
+    real_fsync, real_publish = launcher._fsync_path, (os.rename if os.name == "nt" else os.link)
+
+    def fsync(path):
+        events.append(("fsync", Path(path).name))
+        real_fsync(path)
+
+    def publish(source, target):
+        events.append(("publish", Path(source).name))
+        real_publish(source, target)
+
+    monkeypatch.setattr(launcher, "_fsync_path", fsync)
+    monkeypatch.setattr(launcher.os, "rename" if os.name == "nt" else "link", publish)
+    launcher.offline_backup(program, data, destination)
+    part = [name for kind, name in events if kind == "publish"]
+    assert len(part) == 1 and part[0].endswith(".part")
+    assert events.index(("fsync", part[0])) < events.index(("publish", part[0]))
+    assert launcher.verify_offline_backup(destination)["verified"] is True
+
+
+def test_full_destination_disk_publishes_nothing_and_names_the_cause(running_data, tmp_path, monkeypatch):
+    """Synthetic ENOSPC while the ZIP is written (portable; Linux also has a real-volume test)."""
+    program, data, _ = running_data
+    destination = tmp_path / "full.zip"
+    original = launcher._archive_one
+
+    def full_disk(writer, source, name):
+        if name == "data/beta_engine.db":
+            raise OSError(errno.ENOSPC, "No space left on device")
+        return original(writer, source, name)
+
+    monkeypatch.setattr(launcher, "_archive_one", full_disk)
+    with pytest.raises(launcher.LaunchError, match="Not enough free space at the backup destination"):
+        launcher.offline_backup(program, data, destination)
+    assert not destination.exists()
+    assert not [p for p in tmp_path.iterdir() if p.name.endswith(".part")]
+    with sqlite3.connect(data / "beta_engine.db") as connection:
+        assert connection.execute("SELECT count(*) FROM run_marker").fetchone() == (1,)
+
+
+def test_full_temporary_volume_is_not_reported_as_a_damaged_database(running_data, tmp_path, monkeypatch):
+    program, data, _ = running_data
+    real_connect = sqlite3.connect
+
+    class FullTarget:
+        def __init__(self, *args, **kwargs):
+            self.inner = real_connect(*args, **kwargs)
+
+        def backup(self, target, **kwargs):
+            error = sqlite3.OperationalError("database or disk is full")
+            error.sqlite_errorcode, error.sqlite_errorname = 13, "SQLITE_FULL"
+            raise error
+
+        def close(self):
+            self.inner.close()
+
+        def __getattr__(self, name):
+            return getattr(self.inner, name)
+
+    monkeypatch.setattr(launcher.sqlite3, "connect", FullTarget)
+    with pytest.raises(launcher.LaunchError, match="Not enough free space for the temporary database snapshot"):
+        launcher.offline_backup(program, data, tmp_path / "temp-full.zip")
+    monkeypatch.setattr(launcher.sqlite3, "connect", real_connect)
+    assert not (tmp_path / "temp-full.zip").exists()

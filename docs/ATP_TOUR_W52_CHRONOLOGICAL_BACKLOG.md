@@ -71,6 +71,32 @@ Audit vychází z [`buuk fbf88d90`](https://github.com/Jasmetk0/squash-tour-beta
 
 Nejbližší krok je doložit předturnajový rozpis a kvalifikaci Adelaide původním programem nebo stejně silným dobovým dokladem a zaznamenat rozsah důkazu přímo k této edici. [Katalog Victorian Collections](https://victoriancollections.net.au/collections?q=+souvenir+programmes) eviduje papírový program ve sbírce Tennis Australia. Obsah programu a možnost použití potřebných stran je třeba ověřit. Do té doby zůstává převod ve stavu čeká na podklady.
 
+### Audit všech edic 1990–1991
+
+Spárováno všech 159 stabilních ID z inventur s profily a samostatnými záznamy otevřených položek. Rozsah je připnutý na [1990 `ab72f195`](https://github.com/Jasmetk0/squash-tour-beta/tree/ab72f1954d46e530a7ae0890fad95a0fec8b6f92/docs/data/tennis_research/seasons/1990) a [1991 `de9da280`](https://github.com/Jasmetk0/squash-tour-beta/tree/de9da280c9b2c6bcdaaf2f2f3b99f35f9b005d2b/docs/data/tennis_research/seasons/1991). Všech 159 profilů má alespoň jeden odkaz na zdroj a u každého jsou evidovány mezery. Sedm součtů výslovně zapsaných jako sčítání celých čísel se aritmeticky shoduje. Historická správnost jednotlivých hodnot vyžaduje kontrolu proti příslušnému zdroji.
+
+| Povinná oblast s otevřenou položkou | 1990 (79) | 1991 (80) |
+| --- | ---: | ---: |
+| I — identita a místo/povrch | 1 | 3 |
+| T — nominální termíny Main a Q | 78 | 79 |
+| H — předturnajová okna kol a přestávky | 79 | 80 |
+| E — vstupní kvóty, uzávěrky a losování | 79 | 80 |
+| D — geometrie losu Main a Q, nasazení a postupy | 78 | 78 |
+| R — dobový sportovní předpis | 79 | 80 |
+| B — dobové body a výjimky | 79 | 80 |
+| P — nominální odměny a výjimky | 78 | 79 |
+| Z — zdrojová opora v požadované míře | 1 | 0 |
+
+Kód s otazníkem znamená alespoň jednu otevřenou položku v oblasti. V řadě profilů už existuje dílčí dobový důkaz. Vstupní kvóty či sazby doložené pro sousední ročník nestačí k uzavření edice.
+
+| Potřebný dobový doklad | Ověřená stopa | Co v ní konkrétně ověřit |
+| --- | --- | --- |
+| Přehled ATP Tour 1990 | [Evans, Year One, OBNB GB9308984](https://obnb.uk/p10088706-the-atp-tour-year-one-1990-the-official-illustrated-guide-to-the-77-tournaments-in-the-new-atp-tour-with-the-full-results), ISBN 0747509123. | Obsah a strany pro jednotlivé turnaje, zejména identifikaci, výsledky, případné Q losy a finanční tabulky. Porovnat rozsah knihy se sezonní inventurou. |
+| Přehled ATP Tour 1991 | [Evans, Year Two, CiNii BA48771342](https://ci.nii.ac.jp/ncid/BA48771342), ISBN 0747511284, Kóbe Shōin University, exemplář 11119513. | Stejné ověření pro druhý ročník. Bibliografický popis uvádí 78 turnajů. Rozsah porovnat s inventurou. |
+| Ročenky ITF | [World of Tennis 1991](https://openlibrary.org/books/OL14874076M/World_of_tennis.) a [World of Tennis 1992](https://openlibrary.org/books/OL14874079M/World_of_Tennis.). | Vyžádat konkrétní strany odkazované v profilech. Ověřit původní měnu, oddělené Main/Q tarify, termíny a vydání. |
+| ATP a Grand Slam předpisy účinné v obou letech | [International Tennis Hall of Fame, Information Research Center](https://www.tennisfame.com/museum-and-grounds/information-research-center/library-collection) poskytuje archivní rešeršní službu. Fond konkrétních předpisů zbývá potvrdit. | Hledat přesné revize ATP Tour a ITF/Grand Slam, včetně příloh k bodům, bonusům, losům, náhradám a finančním třídám. |
+| Dobové programy, losy a jednotlivé turnajové podklady | [Bud Collins Papers, Boston University](https://www.bu.edu/library/wp-assets/finding-aids/Collins-Bud-1244.pdf#page=159) eviduje tiskoviny k tenisovým turnajům. [Tennis Australia 2012.251](https://victoriancollections.net.au/items/542cc4a49821f5030c91123b) a [2012.273](https://victoriancollections.net.au/items/542cc4a99821f5030c911293) evidují příručky Australian Open. | Nejprve ověřit dostupná čísla, konkrétní strany, přístup a podmínky použití. Jednotlivé profily vedou další stopy ke konkrétním pořadatelům a místnímu tisku. |
+
 ## Návaznost na historický Run
 
 Cílový integrační scénář je souvislý ATP Earth W52 Run od roku 1990. Začíná uložením připnutých balíčků a vznikem vygenerované počáteční populace. Postupně navazuje odehrání podporovaných edic, celý ročník 1990, Save/restart, sezona 1991 a otevření W01 1992 s rankingem, historií a další generací hráčů. K úplné akceptaci §31.41 patří všech osm Grand Slamů obou sezon. První technické průchody a průběžná měření atributů, populace a síly zemí mají vlastní evidenci pokrytí a výsledků. Historické seznamy ani nouzové testovací profily se nevykazují jako plně odehraná sezona.

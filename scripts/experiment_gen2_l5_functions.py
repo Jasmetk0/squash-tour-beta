@@ -30,9 +30,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 os.environ.update({"G2_L5": "1", "G2_SHARE": "1", "G2_INCR": "1"})
 
-from beta_engine.experiment_gen2.l5audit import replay_audit  # noqa: E402
-from beta_engine.experiment_gen2.l5store import L5Store  # noqa: E402
-from beta_engine.experiment_gen2.runtime_l5 import L5Runtime  # noqa: E402
+from beta_engine.experiment_gen2.l5audit import replay_audit
+from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
 RUN, BRANCH = "run", "branch"
 

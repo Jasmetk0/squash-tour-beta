@@ -235,7 +235,9 @@ class _MirrorMemo:
     @staticmethod
     def _specs():
         from beta_engine.infrastructure.db import player_tour_entry_triggers as triggers
-        from beta_engine.infrastructure.db import tournament_application_submissions as submissions
+        from beta_engine.infrastructure.db import (
+            tournament_application_submissions as submissions,
+        )
         from beta_engine.infrastructure.db.models import (
             PlayerTourEntryTriggerModel,
             TournamentApplicationSubmissionAuthorityModel,
@@ -254,7 +256,8 @@ class _MirrorMemo:
 
         out = {}
         for key, field, model, order, load in self._specs():
-            columns = [getattr(model, c) for c in model.__table__.columns.keys()]
+            names = [column.key for column in model.__table__.columns]
+            columns = [getattr(model, name) for name in names]
             rows = tuple(tuple(r) for r in mirror.session.execute(
                 select(*columns).where(model.run_id == mirror.run_id, model.branch_id == mirror.branch_id)
                 .order_by(*order)).all())
@@ -262,7 +265,6 @@ class _MirrorMemo:
             if previous is not None and previous[0] == rows:
                 out[key] = previous[1]
                 continue
-            names = model.__table__.columns.keys()
             loaded, items = {}, []
             for row in rows:
                 hit = self.loaded.get((key, row))

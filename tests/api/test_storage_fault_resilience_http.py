@@ -6,12 +6,13 @@ second writer holding the lock. Each failed attempt must leave the database
 logically identical and intact, answer with a structured diagnostic instead of
 an anonymous 500, and the same command repeated afterwards must produce exactly
 the state of an uninterrupted control run (no duplicate or missing sport).
-The Saved v2 read fault and the archive temporary-space fault are the only
-DBAPI-level injections and are labelled as such.
+Injected Saved v2 read, archive temporary-space and configuration filesystem
+faults are labelled separately.
 """
 
 from __future__ import annotations
 
+import errno
 import json
 import sqlite3
 from contextlib import closing, contextmanager
@@ -230,6 +231,72 @@ def test_writer_lock_timeout_is_retryable_503_and_the_retry_plays_exactly_once(
             # An exact repeat after success replays the receipt; no second match.
             assert call("POST", tour_url(server) + url_suffix, body)[:2] == (201, control_result)
             assert _final(server) == control
+
+
+def _assert_unconfirmed_write(detail, *, code):
+    assert detail["code"] == code
+    assert detail["failed_operation"] == "unknown_verify_after_restart"
+    assert detail["retryable"] is False
+    assert "rolled back" not in detail["message"].lower()
+    assert "vrácena zpět" not in detail["message_cs"].lower()
+    assert "verify" in detail["message"].lower()
+    assert "ověřte" in detail["message_cs"].lower()
+
+
+@pytest.mark.parametrize("after_replace", [False, True])
+def test_configuration_disk_full_does_not_claim_rollback_without_transaction_proof(
+    tmp_path, monkeypatch, after_replace,
+):
+    from beta_engine.infrastructure import atomic_json_file
+    from tests.api import test_countries_api as countries
+
+    path = tmp_path / "countries.json"
+    countries._write_fixture(path)
+    payload = countries._base_country_upsert_payload()
+    with countries.ApiServer(database_url=f"sqlite:///{tmp_path / 'countries.db'}",
+                             countries_config_path=str(path)) as server:
+        def full(_file_or_directory):
+            raise OSError(errno.ENOSPC, "No space left on device")
+
+        if after_replace:
+            monkeypatch.setattr(atomic_json_file, "fsync_directory", full)
+        else:
+            monkeypatch.setattr(atomic_json_file.os, "fsync", full)
+        status, response, headers = call("POST", server.base_url + "/world/countries", payload)
+        assert status == 507, response
+        names = {country["code"] for country in json.loads(path.read_text())["countries"]}
+        assert (payload["code"] in names) is after_replace
+        _assert_unconfirmed_write(response["detail"], code="storage_full")
+        assert "retry-after" not in {key.lower() for key in headers}
+
+
+def test_bootstrap_http_fault_after_committed_child_does_not_claim_full_rollback(tmp_path):
+    from tests.infrastructure.test_storage_faults import _exhaust_pages, _parent_copies
+
+    db = _parent_copies(tmp_path, ("bootstrap",))["bootstrap"]
+    with ApiServer(database_url=f"sqlite:///{db}") as server:
+        repository = server.app.state.runtime.repository
+        original = repository.replace_next_season_players
+
+        def disk_full(**kwargs):
+            if kwargs.get("run_id") == "run-child":
+                _exhaust_pages(engine_of(server))
+            return original(**kwargs)
+
+        repository.replace_next_season_players = disk_full
+        url = server.base_url + "/runs/run-parent/bootstrap-next-season"
+        payload = {"child_run_id": "run-child"}
+        status, response, _ = call("POST", url, payload)
+        assert status == 507, response
+        assert repository.get_simulation_run(run_id="run-child") is not None
+        assert repository.load_season_state(run_id="run-child") is None
+        _assert_unconfirmed_write(response["detail"], code="storage_full")
+        repository.replace_next_season_players = original
+        status, resumed, _ = call("POST", url, payload)
+        assert status == 200 and not resumed["bootstrap"]["already_bootstrapped"], resumed
+        assert repository.load_season_state(run_id="run-child") is not None
+        status, repeat, _ = call("POST", url, payload)
+        assert status == 200 and repeat["bootstrap"]["already_bootstrapped"], repeat
 
 
 def test_saved_v2_read_io_and_memory_faults_are_not_reported_as_integrity_failures(

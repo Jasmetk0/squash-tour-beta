@@ -22,8 +22,14 @@ This is a pure function cache, never an authority:
 """
 
 import hashlib
+import threading
 
 DIGESTS = "exact_text_sha256"
+
+# Characters per update. hashlib releases the GIL while it hashes one update of
+# more than 2 KiB, so a helper thread hashes while the caller keeps working; it
+# needs the GIL only to copy and encode each chunk.
+_BACKGROUND_CHUNK_CHARACTERS = 8 * 1024 * 1024
 
 
 def physical_text_sha256(cache, *, run_id, revision_id, column, text):
@@ -35,6 +41,51 @@ def physical_text_sha256(cache, *, run_id, revision_id, column, text):
     if cache is not None and type(text) is str:
         cache.setdefault(DIGESTS, {})[(run_id, revision_id, column)] = (text, digest)
     return digest
+
+
+def sha256_in_background(text):
+    """Start ``sha256(text.encode('utf-8')).digest()`` of this exact ``str``.
+
+    Returns a callable that waits for and returns that digest, or raises what
+    the same computation raises (e.g. ``UnicodeEncodeError``). The helper
+    thread holds the string object itself, so the digest is of exactly these
+    characters. Encoding code-point chunks separately yields exactly the bytes
+    of encoding the whole text (UTF-8 encodes each code point independently).
+    Nothing is retained after the result is taken.
+    """
+    if type(text) is not str:
+        raise TypeError("sha256_in_background requires a str")
+    outcome = {}
+
+    def run():
+        try:
+            digest = hashlib.sha256()
+            for start in range(0, len(text), _BACKGROUND_CHUNK_CHARACTERS):
+                digest.update(text[start:start + _BACKGROUND_CHUNK_CHARACTERS].encode("utf-8"))
+            outcome["digest"] = digest.digest()
+        except BaseException as exc:  # re-raised in the caller's thread
+            outcome["error"] = exc
+
+    worker = threading.Thread(target=run, name="exact-text-sha256", daemon=True)
+    worker.start()
+
+    def result():
+        worker.join()
+        if "error" in outcome:
+            raise outcome["error"]
+        return outcome["digest"]
+
+    return result
+
+
+def remember_physical_text_sha256(cache, *, run_id, revision_id, column, text, digest):
+    """Record ``digest``, which the caller computed as ``sha256`` of exactly ``text``.
+
+    Only for a text of an ACTUAL row the physical read cache now retains, as
+    ``physical_text_sha256`` would record it after hashing the same object.
+    """
+    if cache is not None and type(text) is str and type(digest) is bytes and len(digest) == 32:
+        cache.setdefault(DIGESTS, {})[(run_id, revision_id, column)] = (text, digest)
 
 
 def unloaded_column(row, column):

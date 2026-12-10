@@ -92,7 +92,11 @@ def control(base, tmp_path_factory):
 
 def _assert_stopped_by_memory(server, task, before, *, started):
     assert task["state"] == "failed", task
-    assert "can't start new thread" in task["error"], task["error"]
+    # Which of the two thread-start failures happens depends on the memory
+    # layout: the OS refuses the thread, or creates it and its bootstrap dies
+    # (that second form hung the dispatcher before V3 P2-3).
+    assert ("can't start new thread" in task["error"]
+            or "renewal thread could not start" in task["error"]), task["error"]
     assert "committed state is unchanged" in task["error"], task["error"]
     assert task["lease_expires_at_unix"] is None and task["heartbeat_health"] == "inactive", task
     # Freed at once, not after the 180 s lease term.

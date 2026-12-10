@@ -17,8 +17,10 @@ from __future__ import annotations
 import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from tests.api.test_calendar_native_birth_week_execution import sign_prospects
 from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour, setup, tour_url
 from tests.api.test_crash_phase_recovery_http import EngineProcess, _comparable
+from tests.api.test_native_fork_public_continuation import Tour, fork
 from tests.api.test_saved_revision_branch_review_api import confirmed, preview
 from tests.api.test_saved_revision_history_api import ApiServer
 from tests.api.test_storage_fault_resilience_http import (
@@ -150,10 +152,10 @@ def _unsaved(prepared, tmp_path, monkeypatch):  # noqa: F811
     return database
 
 
-def _status(server, body):
+def _status(url, body):
     query = (f"?expected_draft_version={body['expected_draft_version']}"
              f"&expected_calendar_tour_fingerprint={body['expected_calendar_tour_fingerprint']}")
-    status, result, _ = call("GET", tour_url(server) + "/save-status" + query)
+    status, result, _ = call("GET", url + "/save-status" + query)
     assert status == 200, result
     return result
 
@@ -169,7 +171,7 @@ def test_save_status_recognises_a_save_whose_reply_was_lost(prepared, tmp_path, 
 
     with deterministic_ids(monkeypatch), ApiServer(database_url=f"sqlite:///{database}") as server:
         revisions = len(history(server)["saved_revisions"])
-        answer = _status(server, body)
+        answer = _status(tour_url(server), body)
         if phase == "before_commit":
             assert answer["status"] == "not_saved" and answer["saved_head_revision_id"] is None
             assert call("POST", tour_url(server) + "/save", body)[0] == 201
@@ -179,9 +181,36 @@ def test_save_status_recognises_a_save_whose_reply_was_lost(prepared, tmp_path, 
             assert answer["saved_head_revision_id"] == inspect(server)["saved_head_revision_id"]
             assert call("POST", tour_url(server) + "/save", body)[0] == 409  # never a duplicate
             assert len(history(server)["saved_revisions"]) == revisions
-        assert _status(server, body)["status"] == answer["status"] if phase == "after_commit" else True
+            earlier = {**body, "expected_draft_version": body["expected_draft_version"] - 1}
+            assert _status(tour_url(server), earlier)["status"] == "superseded"
+            assert _status(tour_url(server), body) == answer
         # Any further sporting change makes the old request superseded.
         assert call("POST", tour_url(server) + "/execute", _execute_request(server, "v2-after-save"))[0] == 201
-        assert _status(server, body)["status"] == "superseded"
+        assert _status(tour_url(server), body)["status"] == "superseded"
         assert call("GET", tour_url(server) + "/save-status?expected_draft_version=1"
                     "&expected_calendar_tour_fingerprint=bad")[0] == 422
+
+
+def test_native_fork_save_status_matches_the_input_fingerprint(tmp_path):
+    clock = RunCalendar(7, 1, 2030, 3)
+    with ApiServer(database_url=f"sqlite:///{tmp_path / 'fork-save-status.db'}") as server:
+        repo, _ = setup(server, clock, 4)
+        source = sign_prospects(server, repo, clock)
+        branch = fork(server, source["revision_id"])
+        tour = Tour(server, branch["branch_id"])
+        tour.execute("transition", "fork-save-status-week")
+        pending = tour.view()
+        body = {
+            "expected_draft_version": pending["draft_version"],
+            "expected_calendar_tour_fingerprint": pending["tour_fingerprint"],
+        }
+        assert _status(tour.url, body)["status"] == "not_saved"
+
+        saved = tour.save()
+        answer = _status(tour.url, body)
+        assert answer["status"] == "saved", answer
+        assert answer["saved_head_revision_id"] == saved["revision_id"]
+        assert answer["tour_fingerprint"] != body["expected_calendar_tour_fingerprint"]
+
+        different = {**body, "expected_calendar_tour_fingerprint": answer["tour_fingerprint"]}
+        assert _status(tour.url, different)["status"] == "superseded"

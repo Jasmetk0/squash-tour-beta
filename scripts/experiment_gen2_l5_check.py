@@ -15,7 +15,9 @@ each verification level did with it:
 Forgeries are RE-SIGNED: new blobs, new summary, new header root and a moved
 branch pointer, so only a re-derivation can reject them. Byte damage is not
 re-signed. Operational cases (concurrent writer, crashes inside Save, command
-replay, a full disk, an address-space limit) run the real runtime.
+replay, a full disk, an address-space limit) run the real runtime. Cold-tier
+cases recompress closed history (§3); anchor cases exercise the K-26 audit
+anchor and the K-20 write gate, including the anchor's documented limitation.
 
 Run WITHOUT G2_* flags in the environment; child processes get their own.
 """
@@ -37,11 +39,22 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 ENV = {"G2_L5": "1", "G2_SHARE": "1", "G2_INCR": "1", "PYTHONPATH": str(ROOT / "src")}
 os.environ.update({k: v for k, v in ENV.items() if k != "PYTHONPATH"})
 
-from beta_engine.experiment_gen2.l2 import CP_KEY  # noqa: E402
-from beta_engine.experiment_gen2.l5audit import audit_checkpoint, replay_audit  # noqa: E402
-from beta_engine.experiment_gen2.l5store import L5Store, digest_text  # noqa: E402
-from beta_engine.experiment_gen2.ledger import u_text  # noqa: E402
-from beta_engine.experiment_gen2.runtime_l5 import L5Runtime  # noqa: E402
+from beta_engine.experiment_gen2.l2 import CP_KEY
+from beta_engine.experiment_gen2.l5audit import (
+    _anchor_key,
+    audit_checkpoint,
+    lineage,
+    read_anchor,
+    replay_audit,
+    write_anchor,
+)
+from beta_engine.experiment_gen2.l5store import (
+    XZ_MAGIC,
+    L5Store,
+    closed_digests,
+)
+from beta_engine.experiment_gen2.ledger import u_text
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
 RUN, BRANCH = "run", "branch"
 
@@ -176,7 +189,10 @@ def _drive(path, extra_env, weeks=1):
     env = {**os.environ, **ENV, **extra_env}
     log = str(path) + ".jsonl"
     proc = subprocess.run([sys.executable, str(ROOT / "scripts/experiment_gen2_season.py"), "l2-drive", str(path),
-                           "--log", log, "--weeks", str(weeks)], env=env, capture_output=True, text=True)
+                           "--log", log, "--weeks", str(weeks)], env=env, capture_output=True, text=True,
+                          check=False)
+    if os.environ.get("G2_CHECK_VERBOSE"):
+        print(proc.stderr[-1500:], file=sys.stderr)
     return proc.returncode
 
 
@@ -196,10 +212,11 @@ def concurrent_writer(path):
     args = argparse.Namespace(store=path, log=str(path) + ".a.jsonl", weeks=1, editions=2, reopen_every=0,
                               trim=False, size=4)
     driver = season._Driver.__new__(season._Driver)
-    driver.args, driver.out, driver.rt, driver.store = args, open(args.log, "a"), a, a.store
-    driver.runtime, driver.l5, driver.pool, driver.sport = L5Runtime, True, None, False
-    driver.counter = a.store.revision_numbering()
-    driver.play_week()
+    with open(args.log, "a") as log:
+        driver.args, driver.out, driver.rt, driver.store = args, log, a, a.store
+        driver.runtime, driver.l5, driver.pool, driver.sport = L5Runtime, True, None, False
+        driver.counter = a.store.revision_numbering()
+        driver.play_week()
     # b still holds the old HEAD; its Save must be refused, never overwrite a's work.
     b.pending = [({"probe": 1}, None)]
     result = outcome(lambda: b.save("concurrent-b"))
@@ -240,6 +257,101 @@ def disk_full(path):
         raise RuntimeError("a full disk did not stop the drive")
 
 
+def out_of_memory(path):
+    """The drive runs out of address space in the middle of a week: nothing half-written."""
+    before = L5Store(path).branch_head(RUN, BRANCH)
+    rc = _drive(path, {"G2_AS_HEADROOM_MB": "1", "G2_PARALLEL": ""}, weeks=1)
+    if rc == 0:
+        raise RuntimeError("the address-space limit did not stop the drive")
+    head = L5Store(path).branch_head(RUN, BRANCH)
+    if head != before and head[0] not in {rid for rid, _ in lineage(L5Store(path), RUN, BRANCH)}:
+        raise RuntimeError("HEAD moved off its lineage")
+
+
+# ------------------------------------------------------------------ cold tier (§3)
+def cold_compacted(path):
+    """Closed history recompressed zlib -> xz: no root, header or fingerprint changes."""
+    store = L5Store(path)
+    head = store.branch_head(RUN, BRANCH)
+    result = store.compact_cold(closed_digests(store, RUN, BRANCH))
+    if not result["recompressed"] or store.branch_head(RUN, BRANCH) != head:
+        raise RuntimeError(f"compaction did not run or moved HEAD: {result}")
+
+
+def cold_xz_byte(path):
+    """One byte of a recompressed (xz) closed event body flipped."""
+    cold_compacted(path)
+    store = L5Store(path)
+    summary = store.get_json(_head(store)[2]["summary"])
+    seq = summary["closed"]["cp.events"]
+    first_segment = store.get_json((store.get_json(seq["pages"][0])["segments"] if seq["pages"] else seq["tail"])[0])
+    digest = first_segment["elements"][0]
+    body = bytearray(store.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()[0])
+    if bytes(body[:6]) != XZ_MAGIC:
+        raise RuntimeError("closed event was not recompressed")
+    body[len(body) // 2] ^= 0x01
+    store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (bytes(body), digest))
+
+
+# ------------------------------------------------------------------ K-26 anchor / K-20 gate
+def anchor_incremental(path):
+    """A full replay records an anchor; after one more week only the new revisions replay."""
+    full = replay_audit(L5Store(path), RUN, BRANCH, anchor=True)
+    if _drive(path, {}) != 0:
+        raise RuntimeError("drive failed")
+    again = replay_audit(L5Store(path), RUN, BRANCH, from_anchor=True, anchor=True)
+    if again["anchor"] != "ok" or again["started_at"] != full["head"] or not 0 < again["revisions"] < full["revisions"]:
+        raise RuntimeError(f"replay did not resume at the anchor: {full} / {again}")
+
+
+def anchor_stale_code(path):
+    """An anchor written by other code/dependencies is stale: the replay starts at the base."""
+    replay_audit(L5Store(path), RUN, BRANCH, anchor=True)
+    store = L5Store(path)
+    key = _anchor_key(RUN, BRANCH)
+    value = json.loads(store.db.execute("SELECT value FROM l5_meta WHERE key=?", (key,)).fetchone()[0])
+    store.db.execute("UPDATE l5_meta SET value=? WHERE key=?", (json.dumps({**value, "manifest": "0" * 64}), key))
+    if read_anchor(store, RUN, BRANCH)[1] != "stale-code":
+        raise RuntimeError("stale code anchor was accepted")
+    result = replay_audit(store, RUN, BRANCH, from_anchor=True)
+    if result["anchor"] != "stale-code" or result["started_at"] != lineage(store, RUN, BRANCH)[0][0]:
+        raise RuntimeError(f"stale anchor shortened the replay: {result}")
+
+
+def anchor_stale_lineage(path):
+    """An anchor naming a revision that is not on the branch lineage (rewound/replaced) is stale."""
+    store = L5Store(path)
+    rid = _head(store)[0]
+    write_anchor(store, RUN, BRANCH, rid, "f" * 64, 0)
+    if read_anchor(store, RUN, BRANCH)[1] != "stale-lineage":
+        raise RuntimeError("off-lineage anchor was accepted")
+
+
+def write_gate(path):
+    """K-20: with the gate on, no Save on an unaudited HEAD; after the replay audit it proceeds."""
+    if _drive(path, {"G2_L5_WRITE_GATE": "1"}) == 0:
+        raise RuntimeError("Save on an unaudited HEAD was allowed")
+    store = L5Store(path)
+    if store.db.execute("SELECT count(*) FROM l5_drafts").fetchone()[0] == 0:
+        raise RuntimeError("the refused work was not kept as a draft")
+    store.db.execute("DELETE FROM l5_drafts")  # the user discards the refused, unsaved week
+    replay_audit(L5Store(path), RUN, BRANCH, anchor=True)
+    if _drive(path, {"G2_L5_WRITE_GATE": "1"}) != 0:
+        raise RuntimeError("Save on an audited HEAD was refused")
+
+
+def anchor_forged(path):
+    """LIMITATION (K-26 has no key): a forged revision plus a forged anchor passes the
+    anchored replay; only the full replay from the base rejects it."""
+    forged_ranking_fact(path)
+    store = L5Store(path)
+    write_anchor(store, RUN, BRANCH, *store.branch_head(RUN, BRANCH), 0)
+    anchored = outcome(lambda: replay_audit(L5Store(path), RUN, BRANCH, from_anchor=True))
+    full = outcome(lambda: replay_audit(L5Store(path), RUN, BRANCH))
+    if anchored != "ok" or not full.startswith("REJECT"):
+        raise RuntimeError(f"unexpected: anchored={anchored} full={full}")
+
+
 CASES = {
     # name: (damage, expected per level)
     "clean": (None, {"open": "ok", "audit": "ok", "replay": "ok"}),
@@ -256,6 +368,14 @@ CASES = {
     "concurrent-writer": (concurrent_writer, {"open": "ok", "audit": "ok", "replay": "ok"}),
     "command-replay": (command_replay, {"open": "ok"}),
     "disk-full": (disk_full, {"open": "ok", "audit": "ok", "replay": "ok"}),
+    "out-of-memory": (out_of_memory, {"open": "ok", "audit": "ok", "replay": "ok"}),
+    "cold-compacted": (cold_compacted, {"open": "ok", "audit": "ok", "replay": "ok"}),
+    "cold-xz-byte": (cold_xz_byte, {"open": "ok", "audit": "REJECT"}),
+    "anchor-incremental": (anchor_incremental, {"open": "ok"}),
+    "anchor-stale-code": (anchor_stale_code, {"open": "ok"}),
+    "anchor-stale-lineage": (anchor_stale_lineage, {"open": "ok"}),
+    "write-gate": (write_gate, {"open": "ok", "replay": "ok"}),
+    "anchor-forged-limitation": (anchor_forged, {"open": "ok", "replay": "REJECT"}),
 }
 
 
@@ -272,7 +392,7 @@ def main():
             continue
         path = str(Path(args.work) / f"{name}.l5")
         copy_store(args.base, path)
-        setup = outcome(lambda: damage(path)) if damage else "ok"
+        setup = outcome(lambda damage=damage, path=path: damage(path)) if damage else "ok"
         got = levels(path, tuple(expected)) if setup == "ok" else {}
         passed = setup == "ok" and all(got[k].startswith(v) for k, v in expected.items())
         failures += not passed

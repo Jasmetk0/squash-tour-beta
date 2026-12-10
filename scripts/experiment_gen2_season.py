@@ -376,6 +376,13 @@ class _Driver:
         self.rt = self.runtime.open(self.store, "run", "branch", semantic=True)
         self.write({"op": "open", "wall": round(time.perf_counter() - t, 4), **_rss(),
                     "counters": self.store.counters.as_dict()})
+        if os.environ.get("G2_AS_HEADROOM_MB"):  # resilience test: run out of memory mid-week
+            import resource
+
+            with open("/proc/self/status") as status:
+                vm = next(int(line.split()[1]) for line in status if line.startswith("VmSize:")) * 1024
+            limit = vm + int(os.environ["G2_AS_HEADROOM_MB"]) * 1024 * 1024
+            resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
         # Continue numbering after revisions already in the store (resumed drives).
         self.counter = (self.store.revision_numbering() if self.l5 else
                         self.store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0])

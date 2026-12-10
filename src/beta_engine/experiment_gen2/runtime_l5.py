@@ -10,35 +10,41 @@ lifecycle/Health week. L5 executes the SAME production commands over a
   that announced a still-open Edition), the receipts of the current week;
 * checkpoint: the events from the Sporting Week that opened the earliest
   still-open week (``players`` folds from that event, exactly);
-* lifecycle / Health: the last two weekly states.
+* lifecycle / Health: every weekly state (``G2_L5_LIFE``=0, the default). The
+  production Health preparation, native birth replay and the Health history
+  fingerprint read the complete chain from week 0; this is the remaining
+  O(H x P) part of a step (timed as ``life_history``; see the Phase 8 report).
 
 Everything older is CLOSED at each week boundary into authenticated segments
 of the content-addressed store (``l5store``) and leaves RAM. What later steps
-still need from closed history is kept as small authenticated **summaries**:
-the published ranking results of closed Editions while they can still count,
-the first application of each player, and exact key sets / Bloom filters of
-closed identities (command, Edition) for collision checks.
+still need from closed history is kept as small authenticated **summaries**
+(published results of closed Editions that can still count, closed played
+continuations, the K-24 hash state) plus closed-only sequences read lazily:
+``tour.submissions`` (every application, which production binds) and
+``tour.results`` (results of closed Editions, for the ranking input).
 
 New, UNAPPROVED contracts (Phase 8, see the report):
 
-* K-21 split-invariant sequence fingerprint. A Tour/checkpoint/lifecycle
-  fingerprint commits to each history sequence as (count, chained accumulator
-  of element digests) instead of the flat canonical hash of the whole text.
-  Moving the closed/window boundary never changes a fingerprint, and there is
-  no 4 096-event limit. Element texts remain the production canonical JSON.
-* K-22 Official ranking input fingerprint: rows, points and counted results
-  are computed by the production function from every result that can still
-  count; ``input_fingerprint`` commits to ALL confirmed results through the
-  same split-invariant accumulator over Editions instead of hashing every
-  historical result again.
+* K-21 split-invariant Tour fingerprint: (count, chained accumulator of element
+  digests) per Tour sequence instead of the flat canonical hash. Only the Tour
+  fingerprint uses it; nothing sporting is seeded from it.
+* K-22 v2 Official ranking ``input_fingerprint``: reproduced BYTE-EXACTLY from
+  window results + the closed ``tour.results`` sequence (production hashes every
+  result, expired ones included).
 * K-23 window validation: the production whole-history validators of the Tour
   run over the window; checks spanning the closed boundary are folded at
   append time (immutable closed elements) or answered by the summaries.
+* K-24 checkpoint fingerprint: BYTE-EXACT production ``canonical_hash`` of the
+  whole checkpoint from a stored SHA-256 state after the closed events
+  (``l5hash``); it seeds development rolls and match command ids. No
+  4 096-event limit.
+* K-25 ``played_continuations`` length includes the closed count.
+* K-26 audit anchor and K-20 write gate (``l5audit``; ``G2_L5_WRITE_GATE``).
 * Closing policy ``g2.l5.closing.v1`` (deterministic, part of the contract).
 
-Production fingerprint contracts are NOT reproduced: an L5 history is
-sporting-equivalent to L4 (identical matches, results, rankings, lifecycle),
-not byte-equivalent. The CHECK harness compares sporting projections.
+Sporting equivalence to L4 is checked step by step (identical matches,
+results, rankings, lifecycle, checkpoint fingerprints); the Tour fingerprint
+differs from production by K-21 and is NOT claimed as production equivalence.
 """
 
 from __future__ import annotations
@@ -49,15 +55,25 @@ import heapq
 import json
 import os
 import time
-from types import SimpleNamespace
 from unittest import mock
 
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
-from beta_engine.experiment_gen2.l5store import HEADER_L5, ClosedSeq, L5Store, digest_text
-from beta_engine.experiment_gen2.ledger import GENESIS, G2ConflictError, G2IntegrityError, draft_link_of, sha, u_text
+from beta_engine.experiment_gen2.l5store import (
+    HEADER_L5,
+    ClosedSeq,
+    L5Store,
+    digest_text,
+)
+from beta_engine.experiment_gen2.ledger import (
+    GENESIS,
+    G2ConflictError,
+    G2IntegrityError,
+    draft_link_of,
+    sha,
+    u_text,
+)
 from beta_engine.experiment_gen2.runtime_l2 import (
-    MIRRORED,
     TOUR_SEQS,
     TOUR_SUMMARY,
     G2Unsupported,
@@ -68,8 +84,7 @@ from beta_engine.experiment_gen2.runtime_l2 import (
     _validation_plan,
 )
 
-# 0 keeps every lifecycle/Health state live: production Health preparation and
-# native birth replay read the complete chain from week 0 (see K-24 in the report).
+
 def _official_bytes(value):
     """``calendar_official._hash`` encoding (note: ASCII-escaped, unlike canonical_hash)."""
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
@@ -82,7 +97,9 @@ def _ORIGINAL_CP_FINGERPRINT(cp):
     return canonical_hash(cp.model_dump(mode="json"))
 
 
-LIFE_WINDOW = int(os.environ.get("G2_L5_LIFE", "0"))
+LIFE_WINDOW = int(os.environ.get("G2_L5_LIFE", "0"))  # 0: keep every lifecycle/Health week (production needs week 0)
+WRITE_GATE = os.environ.get("G2_L5_WRITE_GATE") == "1"  # K-20: Save only on an audited base (K-26 anchor)
+_SESSION_VERIFIED: set = set()  # (path, run, pointer, revision, root) written by this process past the gate
 CLOSING_POLICY = "g2.l5.closing.v1"
 SEQ_NAMES = tuple(f"tour.{f}" for f in TOUR_SEQS) + ("cp.events", "lifecycle.states", "health.states")
 # Closed-only derived sequences (no live window): every Submission of a closed
@@ -165,7 +182,7 @@ class _Sink:
 class Window:
     """One logical sequence in RAM: closed (base, acc) + window objects."""
 
-    __slots__ = ("base", "acc", "objs", "digests")
+    __slots__ = ("acc", "base", "digests", "objs")
 
     def __init__(self, base, acc, objs, digests):
         self.base, self.acc, self.objs, self.digests = base, acc, list(objs), list(digests)
@@ -225,6 +242,14 @@ class L5Runtime(L2Runtime):
         started = time.perf_counter()
         self._load_head(semantic=semantic)
         self.timers["open"] = time.perf_counter() - started
+        if WRITE_GATE:
+            from beta_engine.experiment_gen2.l5audit import verification_status
+
+            self.verification = verification_status(store, run_id, self.pointer_id, (self.head_id, self.head_root))
+            own = (store.path, run_id, self.pointer_id, self.head_id, self.head_root) in _SESSION_VERIFIED
+            self._write_ok = self.verification["status"] == "audited" or own
+            if own:
+                self.verification = {**self.verification, "status": "verified-in-process"}
         if recover:
             self.recovery = self._recover_draft()
         return self
@@ -247,8 +272,12 @@ class L5Runtime(L2Runtime):
         from beta_engine.infrastructure.db.calendar_standalone_match_state import (
             _parse_saved_calendar_match_evidence,
         )
-        from beta_engine.infrastructure.db.initial_world_state import load_saved_initial_world
-        from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
+        from beta_engine.infrastructure.db.initial_world_state import (
+            load_saved_initial_world,
+        )
+        from beta_engine.infrastructure.db.run_prospect_source_state import (
+            load_saved_run_prospect_source,
+        )
 
         store = self.store
         self.sink = _Sink(store)
@@ -342,7 +371,9 @@ class L5Runtime(L2Runtime):
         return TypeAdapter(model).validate_json(text)
 
     def _decode_cp(self, manifest, part, blobs):
-        from beta_engine.domain.tournaments.calendar_global_slots import GlobalCompetitionCheckpoint
+        from beta_engine.domain.tournaments.calendar_global_slots import (
+            GlobalCompetitionCheckpoint,
+        )
         from beta_engine.experiment_gen2.runtime_l4 import _event_model
 
         cls = GlobalCompetitionCheckpoint
@@ -391,7 +422,9 @@ class L5Runtime(L2Runtime):
 
     def _decode_list(self, part, blobs, seq_name):
         from beta_engine.infrastructure.db.player_health_state import _parse_health_json
-        from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
+        from beta_engine.infrastructure.db.player_lifecycle_state import (
+            _parse_lifecycle_json,
+        )
 
         parse = _parse_lifecycle_json if seq_name == "lifecycle.states" else _parse_health_json
         objs = []
@@ -492,8 +525,11 @@ class L5Runtime(L2Runtime):
         import beta_engine.domain.players.calendar_native_ranking_bridge as bridge
         import beta_engine.domain.rankings.calendar_official as official
         import beta_engine.domain.tournaments.calendar_native_tour_week as tour_week
-        import beta_engine.domain.tournaments.calendar_tour as calendar_tour
-        from beta_engine.domain.tournaments.calendar_global_slots import GlobalCompetitionCheckpoint, GlobalTourState
+        from beta_engine.domain.tournaments import calendar_tour
+        from beta_engine.domain.tournaments.calendar_global_slots import (
+            GlobalCompetitionCheckpoint,
+            GlobalTourState,
+        )
 
         runtime = self
         original_rank = official.calculate_calendar_official_ranking
@@ -504,6 +540,16 @@ class L5Runtime(L2Runtime):
             if exact == snapshot.input_fingerprint:
                 return snapshot
             return snapshot.model_copy(update={"input_fingerprint": exact})
+
+        def timed(original):
+            def patched(*args, **kwargs):
+                started = time.perf_counter()
+                try:
+                    return original(*args, **kwargs)
+                finally:
+                    runtime.timers["life_history"] = (runtime.timers.get("life_history", 0.0)
+                                                      + time.perf_counter() - started)
+            return patched
 
         def with_all(original, position):
             def patched(*args, **kwargs):
@@ -530,6 +576,22 @@ class L5Runtime(L2Runtime):
                                    ("calculate_native_ranking_from_signed_lifecycle", 99)):
                 stack.enter_context(mock.patch.object(tour_week, name, with_all(getattr(tour_week, name), position)))
             stack.enter_context(mock.patch.object(tour_week, "_native_confirmed_results", l5_confirmed))
+            # Measurement only: the production lifecycle/health history checks are still O(H x P)
+            # (they need every week from ordinal 0); their time is reported as "life_history".
+            import beta_engine.domain.players.calendar_native_birth_replay as birth_replay
+            import beta_engine.domain.players.calendar_native_health_transition as health_transition
+
+            for module, name in ((birth_replay, "verify_calendar_native_birth_history"),
+                                 (bridge, "verify_calendar_native_birth_history"),
+                                 (health_transition, "prepare_native_health_history"),
+                                 (tour_week, "prepare_native_health_history")):
+                stack.enter_context(mock.patch.object(module, name, timed(getattr(module, name))))
+            # Production extends a remembered hashlib state by one event and otherwise
+            # re-encodes every event of ``previous``: the K-24 state already does this.
+            import beta_engine.domain.tournaments.calendar_global_slots as global_slots
+
+            stack.enter_context(mock.patch.object(global_slots, "appended_checkpoint_fingerprint",
+                                                  lambda previous, successor: successor.fingerprint))
             original_played = GlobalCompetitionCheckpoint.played_continuations.fget
 
             def l5_played(checkpoint):
@@ -589,7 +651,9 @@ class L5Runtime(L2Runtime):
 
     def ranking_results(self, state, checkpoint, target, clock):
         """Production ``_native_confirmed_results`` over the window + closed results that can still count."""
-        from beta_engine.domain.tournaments.calendar_tour import published_edition_results
+        from beta_engine.domain.tournaments.calendar_tour import (
+            published_edition_results,
+        )
 
         events = {t.tournament_id: t for t in checkpoint.tournaments}
         window = tuple(r for a in state.editions
@@ -599,7 +663,9 @@ class L5Runtime(L2Runtime):
 
     def closed_results(self, calendar, target_ordinal):
         from beta_engine.domain.rankings.calendar_official import CalendarRankingResult
-        from beta_engine.domain.rankings.calendar_terminal_result import CalendarTerminalRankingResult
+        from beta_engine.domain.rankings.calendar_terminal_result import (
+            CalendarTerminalRankingResult,
+        )
 
         meta = calendar.to_metadata()
         out = []
@@ -745,7 +811,9 @@ class L5Runtime(L2Runtime):
 
     def _accept(self, tour, captured, change):
         from beta_engine.infrastructure.db.player_health_state import _parse_health_json
-        from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
+        from beta_engine.infrastructure.db.player_lifecycle_state import (
+            _parse_lifecycle_json,
+        )
 
         week_before = self.cp.week.ordinal
         if CP_KEY in change:
@@ -822,7 +890,9 @@ class L5Runtime(L2Runtime):
 
     # ================================================================ closing policy g2.l5.closing.v1
     def _close_history(self):
-        from beta_engine.domain.tournaments.calendar_tour import published_edition_results
+        from beta_engine.domain.tournaments.calendar_tour import (
+            published_edition_results,
+        )
 
         week = self.cp.week.ordinal
         state, cp = self.state, self.cp
@@ -896,7 +966,9 @@ class L5Runtime(L2Runtime):
         return ordinal + validity + 1
 
     def _close_events(self, week, record):
-        from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+        from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
+            CalendarNativeSportingWeek,
+        )
 
         events = self.cp.events
         open_weeks = [a.edition.week.ordinal for a in self.state.editions if a.edition.week.ordinal < week]
@@ -1006,6 +1078,7 @@ class L5Runtime(L2Runtime):
         return {"status": "recovered", "entries": len(rows)}
 
     _replay = False
+    _write_ok = True  # open() computes it under the K-20 write gate; migration/replay never pass open()
 
     def _check_head(self):
         if self._replay:
@@ -1041,6 +1114,9 @@ class L5Runtime(L2Runtime):
             raise ValueError("Nothing to Save")
         if self._replay:
             raise G2ConflictError("A replay audit runtime cannot Save")
+        if WRITE_GATE and not self._write_ok:
+            # K-20/K-26: no Save on top of a HEAD that no replay audit has reached.
+            raise G2ConflictError("Base revision is not audited (K-20 write gate); run the replay audit first")
         store, db = self.store, self.store.db
         started = time.perf_counter()
         components, summary_digest, steps, index_rows = self._save_parts()
@@ -1076,6 +1152,11 @@ class L5Runtime(L2Runtime):
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
         self._after_save(revision_id, root, header, components)
+        if WRITE_GATE:
+            # Written by THIS process on an audited (or own) base: trusted for later opens in
+            # this process only. Process memory, not the store file, so a file writer cannot
+            # forge it; a new process must replay these revisions (K-26 anchor) again.
+            _SESSION_VERIFIED.add((store.path, self.run_id, self.pointer_id, revision_id, root))
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"],
                 "change_summary": header["change_summary"]}
 
@@ -1099,14 +1180,18 @@ class L5Runtime(L2Runtime):
         self.manifest_digests = components
         self.head_id, self.head_root, self.header = revision_id, root, header
         self.saved, self.signed = self.cp, self.state
-        self._saved_life = tuple(self._saved_life) + tuple(self._draft_life)
-        self._saved_health = tuple(self._saved_health) + tuple(self._draft_health)
+        # The payload copies grow by the new states only (they were re-dumped in full on every Save).
+        for key, saved, draft in ((LIFECYCLE_KEY, "_saved_life", "_draft_life"),
+                                  (HEALTH_KEY, "_saved_health", "_draft_health")):
+            prior, new = tuple(getattr(self, saved)), tuple(getattr(self, draft))
+            states = self.payload["content"][key]["states"]
+            if len(states) != len(prior):
+                states = [s.model_dump(mode="json") for s in prior]
+            setattr(self, saved, prior + new)
+            self.payload["content"][key] = {"fingerprint": components[key],
+                                            "states": [*states, *(s.model_dump(mode="json") for s in new)]}
         self._draft_life, self._draft_health = [], []
         self.pending, self.draft_link = [], GENESIS
-        self.payload["content"][LIFECYCLE_KEY] = {"fingerprint": components[LIFECYCLE_KEY],
-                                                  "states": [s.model_dump(mode="json") for s in self._saved_life]}
-        self.payload["content"][HEALTH_KEY] = {"fingerprint": components[HEALTH_KEY],
-                                               "states": [s.model_dump(mode="json") for s in self._saved_health]}
 
     # ================================================================ fork / restore
     def fork(self, new_pointer_id, revision_id, *, display_name=None):
@@ -1217,7 +1302,9 @@ class L5Runtime(L2Runtime):
         return None
 
     def history_edition(self, edition_id):
-        from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
+        from beta_engine.domain.tournaments.calendar_tour import (
+            CalendarEditionAuthority,
+        )
 
         for a in self.state.editions:
             if a.edition.edition_id == edition_id:
@@ -1237,7 +1324,9 @@ class L5Runtime(L2Runtime):
 
     def ranking_at(self, ordinal):
         """Official ranking published for a week ordinal (window or closed segments)."""
-        from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
+        from beta_engine.domain.rankings.calendar_official import (
+            CalendarOfficialRankingSnapshot,
+        )
 
         for snapshot in self.state.rankings:
             if self.clock.ordinal(snapshot.week.season_index, snapshot.week.week) == ordinal:

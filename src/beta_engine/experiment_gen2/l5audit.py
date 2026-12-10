@@ -15,6 +15,16 @@ and compares a fact that the warm path trusts with its re-derivation:
   the steps and both fingerprints. Memory stays the window; time is O(H)
   (the whole simulation runs again, matches included).
 
+* audit anchor (K-26): a successful replay records ``(revision, root, code
+  manifest)`` for its branch. The next replay starts there and re-executes only
+  the revisions written after it (O(new), not O(H)). An anchor is ignored as
+  STALE when the code/dependency manifest changed (``validator_manifest``) or
+  its revision is no longer on the branch lineage (the branch was rewound or
+  replaced); the replay then starts at the migration base again. The anchor has
+  no key: it is as trustworthy as write access to the store file (see the
+  Phase 8 report, K-26), which is why it only shortens a replay and never
+  replaces the production verification of the migration base.
+
 A failed check names the revision; nothing is repaired or re-signed.
 """
 
@@ -85,16 +95,80 @@ def lineage(store, run_id, branch_id):
     return chain[::-1]
 
 
-def replay_audit(store, run_id, branch_id, *, until=None, progress=None):
+ANCHOR_FORMAT = "g2.l5.audit_anchor.v1"
+
+
+def _anchor_key(run_id, branch_id):
+    return f"audit_anchor:{run_id}:{branch_id}"
+
+
+def read_anchor(store, run_id, branch_id, chain=None):
+    """The usable anchor as an index into ``chain``, or (None, reason)."""
+    from beta_engine.experiment_gen2.attest import validator_manifest
+
+    row = store.db.execute("SELECT value FROM l5_meta WHERE key=?", (_anchor_key(run_id, branch_id),)).fetchone()
+    if row is None:
+        return None, "none"
+    anchor = json.loads(row[0])
+    if anchor.get("format") != ANCHOR_FORMAT:
+        return None, "foreign"
+    if anchor.get("manifest") != validator_manifest():
+        return None, "stale-code"
+    chain = chain if chain is not None else lineage(store, run_id, branch_id)
+    position = (anchor.get("revision_id"), anchor.get("root"))
+    if position not in chain:
+        return None, "stale-lineage"
+    return chain.index(position), "ok"
+
+
+def write_anchor(store, run_id, branch_id, revision_id, root, steps):
+    from beta_engine.experiment_gen2.attest import validator_manifest
+
+    value = json.dumps({"format": ANCHOR_FORMAT, "revision_id": revision_id, "root": root,
+                        "manifest": validator_manifest(), "replayed_steps": steps}, sort_keys=True)
+    store.db.execute("INSERT OR REPLACE INTO l5_meta VALUES (?, ?)", (_anchor_key(run_id, branch_id), value))
+
+
+def verification_status(store, run_id, branch_id, head):
+    """``audited`` when the K-26 anchor is HEAD; else how many revisions are unverified."""
+    chain = lineage(store, run_id, branch_id)
+    index, reason = read_anchor(store, run_id, branch_id, chain)
+    if index is None:
+        return {"status": "unverified", "anchor": reason, "unverified_revisions": len(chain) - 1}
+    pending = len(chain) - 1 - index
+    if chain[-1] != tuple(head):
+        return {"status": "unverified", "anchor": "head-moved", "unverified_revisions": pending}
+    return {"status": "audited" if not pending else "unverified", "anchor": reason,
+            "unverified_revisions": pending}
+
+
+def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_anchor=False, anchor=False):
+    """Re-execute stored steps; ``from_anchor`` resumes at a usable K-26 anchor, ``anchor`` records one."""
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
     chain = lineage(store, run_id, branch_id)
-    rt = L5Runtime(store, run_id, branch_id)
+    start, reason = read_anchor(store, run_id, branch_id, chain) if from_anchor else (None, "not-used")
+    chain = chain[start or 0:]
+    base = store.read_header(run_id, *chain[0])
+    sporting = base.get("sporting_branch_id") or base["branch_id"]
+    rt = L5Runtime(store, run_id, sporting, pointer=branch_id)
     rt._replay = True
     rt._load_head(semantic=False, head=chain[0])
     steps = 0
+    seen = {rid: store.read_header(run_id, rid, root) for rid, root in chain[:1]}
     for count, (rid, root) in enumerate(chain[1:until], start=1):
         header = store.read_header(run_id, rid, root)
+        seen[rid] = header
+        if header.get("kind") == "branch_restore_saved_revision":
+            # Restore copies an audited ancestor's window and summary: compare, then load it.
+            target = seen.get(header["change_summary"]["target_saved_revision_id"])
+            same = ("components", "summary", "tour_fingerprint", "checkpoint_fingerprint")
+            if target is None or any(header[k] != target[k] for k in same) or header["steps"]:
+                raise G2IntegrityError(f"Restore {rid} does not reproduce an audited ancestor")
+            rt._load_head(semantic=False, head=(rid, root))
+            if progress:
+                progress(count, rid)
+            continue
         for digest in header["steps"]:
             rt.execute(store.get_json(digest), journal=False)
             steps += 1
@@ -102,4 +176,7 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None):
         if progress:
             progress(count, rid)
     rt.close()
-    return {"revisions": len(chain[1:until]), "steps": steps, "head": chain[-1][0] if until is None else None}
+    if anchor and until is None:
+        write_anchor(store, run_id, branch_id, *chain[-1], steps)
+    return {"revisions": len(chain[1:until]), "steps": steps, "head": chain[-1][0] if until is None else None,
+            "started_at": chain[0][0], "anchor": reason}

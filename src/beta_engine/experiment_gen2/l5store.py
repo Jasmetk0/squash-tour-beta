@@ -5,7 +5,9 @@ to be walked from the genesis to authenticate HEAD:
 
 * ``l5_blobs``: every value is stored once under ``sha256(canonical text)``,
   zlib-compressed (lossless, variant B of Phase 7). Every read re-hashes the
-  inflated text against the digest it was asked for.
+  inflated text against the digest it was asked for. ``compact_cold`` moves
+  closed (cold) blobs to xz/lzma: the digest is over the text, not the body, so
+  re-compression changes no root, no header and no fingerprint (Phase 8, §3).
 * A revision header names its parent root, the digest of each component
   manifest and of the closed-history summary. ``root = sha256(header text)``;
   the branch pointer stores (revision, root). Opening HEAD reads ONE header.
@@ -22,6 +24,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import lzma
 import os
 import sqlite3
 import zlib
@@ -32,6 +35,7 @@ FORMAT_L5 = "g2.ledger.l5.v1"
 HEADER_L5 = "g2.l5.header.v1"
 MAX_BODY_BYTES = 1 << 31
 PAGE = int(os.environ.get("G2_L5_PAGE", "64"))  # segments per frozen page
+XZ_MAGIC = b"\xfd7zXZ\x00"  # cold-tier body; a zlib body starts with 0x78
 
 SCHEMA_L5 = """
 CREATE TABLE IF NOT EXISTS l5_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -55,8 +59,18 @@ def digest_text(text: str) -> str:
 
 
 class Counters:
-    __slots__ = ("blobs_read", "bytes_read", "blobs_written", "bytes_written", "headers_read",
-                 "index_hits", "index_misses", "segments_loaded", "bloom_positive", "scans")
+    __slots__ = (
+        "blobs_read",
+        "blobs_written",
+        "bloom_positive",
+        "bytes_read",
+        "bytes_written",
+        "headers_read",
+        "index_hits",
+        "index_misses",
+        "scans",
+        "segments_loaded",
+    )
 
     def __init__(self):
         for name in self.__slots__:
@@ -126,17 +140,57 @@ class L5Store:
 
     def _inflate(self, digest, body):
         try:
-            inflater = zlib.decompressobj()
-            raw = inflater.decompress(body, MAX_BODY_BYTES)
-            if inflater.unconsumed_tail or not inflater.eof or inflater.unused_data:
-                raise G2IntegrityError(f"Blob {digest[:12]} is truncated or has trailing bytes")
-        except zlib.error as exc:
+            if body[:6] == XZ_MAGIC:
+                inflater = lzma.LZMADecompressor(format=lzma.FORMAT_XZ)
+                raw = inflater.decompress(body, MAX_BODY_BYTES)
+                if not inflater.eof or inflater.unused_data:
+                    raise G2IntegrityError(f"Blob {digest[:12]} is truncated or has trailing bytes")
+            else:
+                inflater = zlib.decompressobj()
+                raw = inflater.decompress(body, MAX_BODY_BYTES)
+                if inflater.unconsumed_tail or not inflater.eof or inflater.unused_data:
+                    raise G2IntegrityError(f"Blob {digest[:12]} is truncated or has trailing bytes")
+        except (zlib.error, lzma.LZMAError) as exc:
             raise G2IntegrityError(f"Blob {digest[:12]} does not inflate") from exc
         if hashlib.sha256(raw).hexdigest() != digest:
             raise G2IntegrityError(f"Blob {digest[:12]} does not match its digest")
         self.counters.blobs_read += 1
         self.counters.bytes_read += len(raw)
         return raw.decode()
+
+    def compact_cold(self, digests, *, preset=6, batch=64):
+        """Re-compress ``digests`` (closed history) as xz; lossless, root-neutral.
+
+        Each body is inflated and checked against its digest first; the new body is
+        verified to inflate to the same text before it replaces the old one. Batches
+        commit atomically, so an interruption leaves every blob in one valid codec.
+        """
+        before = after = done = 0
+        wanted = sorted(set(digests))
+        for i in range(0, len(wanted), batch):
+            chunk = wanted[i:i + batch]
+            marks = ",".join("?" * len(chunk))
+            rows = self.db.execute(f"SELECT digest, body FROM l5_blobs WHERE digest IN ({marks})", chunk).fetchall()
+            updates = []
+            for digest, body in rows:
+                before += len(body)
+                if body[:6] == XZ_MAGIC:
+                    after += len(body)
+                    continue
+                text = self._inflate(digest, body)
+                packed = lzma.compress(text.encode(), format=lzma.FORMAT_XZ, check=lzma.CHECK_NONE,
+                                       preset=preset)
+                if len(packed) >= len(body) or self._inflate(digest, packed) != text:
+                    after += len(body)
+                    continue
+                updates.append((packed, digest))
+                after += len(packed)
+            if updates:
+                self.db.execute("BEGIN IMMEDIATE")
+                self.db.executemany("UPDATE l5_blobs SET body=? WHERE digest=?", updates)
+                self.db.execute("COMMIT")
+                done += len(updates)
+        return {"blobs": len(wanted), "recompressed": done, "bytes_before": before, "bytes_after": after}
 
     def get_blob(self, digest: str) -> str:
         row = self.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()
@@ -148,8 +202,8 @@ class L5Store:
         out, wanted = {}, sorted(set(digests))
         for i in range(0, len(wanted), 500):
             chunk = wanted[i:i + 500]
-            rows = self.db.execute(
-                "SELECT digest, body FROM l5_blobs WHERE digest IN (%s)" % ",".join("?" * len(chunk)), chunk)
+            marks = ",".join("?" * len(chunk))
+            rows = self.db.execute(f"SELECT digest, body FROM l5_blobs WHERE digest IN ({marks})", chunk)
             for digest, body in rows:
                 out[digest] = self._inflate(digest, body)
         missing = [d for d in wanted if d not in out]
@@ -279,7 +333,7 @@ class ClosedSeq:
     ``tail_keys`` (RAM) are the exact keys of the open page's segments.
     """
 
-    __slots__ = ("name", "base", "pages", "tail", "tail_keys", "blooms")
+    __slots__ = ("base", "blooms", "name", "pages", "tail", "tail_keys")
 
     def __init__(self, name, base=0, pages=(), tail=()):
         self.name, self.base = name, base
@@ -374,3 +428,13 @@ class ClosedSeq:
         if len(out) != self.base:
             raise G2IntegrityError("Closed segments do not add up to their base")
         return out
+
+
+def closed_digests(store, run_id, branch_id):
+    """Element digests of every closed sequence at a branch HEAD (cold tier; O(H) listing)."""
+    rid, root = store.branch_head(run_id, branch_id)
+    summary = store.get_json(store.read_header(run_id, rid, root)["summary"])
+    out = []
+    for name, data in summary["closed"].items():
+        out.extend(ClosedSeq(name, data["base"], data["pages"], data["tail"]).element_digests(store))
+    return out

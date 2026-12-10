@@ -437,3 +437,58 @@ def test_an_unserializable_event_hashes_in_full_without_memo(raw_checkpoint, mon
     value = _decode(json.loads(raw_checkpoint))
     assert _fingerprint(value) == _full(value)
     assert memo.size() == 0
+
+
+def _grown_in_one_scope(value):
+    """Fingerprint every prefix of ``value``'s history, appending one event at a time
+    (the same event objects), inside ONE private replay scope, as a replay does."""
+    from beta_engine.domain.tournaments import calendar_global_slots as slots
+
+    results = []
+    with slots.global_replay_projection_scope():
+        for count in range(1, len(value.events) + 1):
+            grown = value.model_copy(update={"events": value.events[:count]})
+            results.append((grown, grown.fingerprint))
+    return results
+
+
+def test_a_history_grown_by_appended_events_seeds_the_next_operation(raw_checkpoint, monkeypatch):
+    """A replay's incrementally extended chain records every appended prefix state."""
+    body = json.loads(raw_checkpoint)
+    events = len(body["events"])
+    cold = _encodings(monkeypatch, _decode(body))
+    _memo().clear()
+    for grown, fingerprint in _grown_in_one_scope(_decode(json.loads(raw_checkpoint))):
+        assert fingerprint == _full(grown)
+    assert _memo().size() == events
+    # A separately decoded equal history in a new operation encodes no event.
+    warm = _encodings(monkeypatch, _decode(json.loads(raw_checkpoint)))
+    assert cold - warm == events
+
+
+def test_mutation_inside_a_grown_chain_never_lends_a_state_to_another_value(raw_checkpoint):
+    body = json.loads(raw_checkpoint)
+    pristine = _full(_decode(body))
+    _memo().clear()
+    from beta_engine.domain.tournaments import calendar_global_slots as slots
+
+    value = _decode(json.loads(raw_checkpoint))
+    container = _first_mutable(value.events[-1])
+    assert container is not None, "the produced history has no mutable nested container"
+    longer = value.model_copy(update={"events": (*value.events, value.events[0])})
+    with slots.global_replay_projection_scope():
+        for count in range(1, len(value.events) + 1):
+            prefix = value.model_copy(update={"events": value.events[:count]})
+            assert prefix.fingerprint == _full(prefix)
+        key = next(iter(container))
+        container[key] += 1  # in place, after its event was encoded and keyed
+        longer.fingerprint  # extends the identity-shared chain by one event
+    # Whatever the chain recorded, a later operation on the MUTATED values and on
+    # pristine decodes each gets its own full canonical hash.
+    assert _fingerprint(value) == _full(value) != pristine
+    assert _fingerprint(longer) == _full(longer)
+    assert _fingerprint(_decode(body)) == pristine
+    pristine_longer = _decode(body)
+    pristine_longer = pristine_longer.model_copy(
+        update={"events": (*pristine_longer.events, pristine_longer.events[0])})
+    assert _fingerprint(pristine_longer) == _full(pristine_longer) != _full(longer)

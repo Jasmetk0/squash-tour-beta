@@ -55,6 +55,14 @@ def head_key(prefix: bytes) -> bytes:
     return hashlib.sha256(b"v13-head\0" + prefix).digest()
 
 
+def event_key(previous: bytes, event) -> bytes:
+    """The key after ``event``, given the key ``previous`` of the prefix before it.
+
+    May raise ``ValueError`` when the serializer cannot write the event.
+    """
+    return _event_key(previous, event)
+
+
 def _event_key(previous: bytes, event) -> bytes:
     digest = hashlib.sha256(previous)
     digest.update(f"{type(event).__module__}.{type(event).__qualname__}".encode())

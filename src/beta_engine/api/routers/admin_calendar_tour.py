@@ -47,6 +47,31 @@ def inspect(
         raise conflict(exc) from exc
 
 
+@router.get("/save-status")
+def save_status(
+    run_id: str,
+    branch_id: str,
+    runtime: Annotated[ApiRuntime, Depends(get_runtime)],
+    expected_draft_version: Annotated[int, Query(ge=1)],
+    expected_calendar_tour_fingerprint: Annotated[str, Query(pattern="^[0-9a-f]{64}$")],
+):
+    """Read-only: whether a Save with exactly these expectations took effect."""
+    from beta_engine.application.calendar_tour_save_status import SaveExpectation, save_status as status_of
+
+    try:
+        return status_of(
+            runtime.repository,
+            run_id=run_id,
+            branch_id=branch_id,
+            expected=SaveExpectation(
+                draft_version=expected_draft_version,
+                tour_fingerprint=expected_calendar_tour_fingerprint,
+            ),
+        )
+    except (KeyError, ValueError, TypeError) as exc:
+        raise conflict(exc) from exc
+
+
 @router.get("/prospect-intake/preflight")
 def native_prospect_intake_preflight(
     run_id: str, branch_id: str,

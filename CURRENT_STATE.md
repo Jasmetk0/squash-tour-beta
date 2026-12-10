@@ -29,6 +29,11 @@ structured CS/EN storage diagnostics, pinned `synchronous=FULL`, fsync of
 configuration JSON, and read-only `/admin/storage/health` plus
 `python -m beta_engine.storage_check`. Power loss and real OOM are not emulated;
 Gen II recommendations are documented separately, Gen II is unchanged.
+Storage diagnostics distinguish single-transaction SQLite rollback from an
+unconfirmed operation outcome: raw filesystem or memory failures can occur
+after a write, and legacy bootstrap may already have committed earlier steps.
+In those cases the API preserves the cause and asks the operator to verify the
+current state before retrying instead of promising rollback.
 
 # Task Center progress without warm Saved v2 reconstruction — 25 November 2026 (unmerged candidate)
 

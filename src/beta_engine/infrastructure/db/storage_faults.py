@@ -8,8 +8,8 @@ temporary disk ran out, and a transient I/O error must never look like proof
 that authenticated Saved history was altered.
 
 This module only CLASSIFIES. It never retries, repairs, deletes or rewrites
-anything. Callers keep their own transaction boundaries; SQLite's atomic
-rollback of the failed transaction is what preserves the last committed state.
+anything. A transaction-level diagnosis does not describe the outcome of an
+entire operation if that operation may have already written or committed.
 """
 
 from __future__ import annotations
@@ -85,9 +85,9 @@ _ERRNO_KIND = {
 if hasattr(errno, "EDQUOT"):
     _ERRNO_KIND[errno.EDQUOT] = STORAGE_FULL
 
-# What the failed operation itself is known to have done. SQLite rolls back a
-# transaction whose statement or COMMIT failed with FULL/BUSY/NOMEM. After an
-# I/O error or detected corruption the durable outcome must be verified.
+# What the API can say about the operation. Only use the rollback diagnosis
+# for transaction-scoped SQLite failures with application rollback. Raw OS
+# and Python allocation failures disclose no transaction or write phase.
 ROLLED_BACK = "not_committed_rolled_back"
 VERIFY = "unknown_verify_after_restart"
 # The same request had already COMMITTED a write before the failure (for
@@ -200,6 +200,27 @@ class StorageFault:
         )
 
 
+_UNCONFIRMED_CAUSES = {
+    STORAGE_FULL: ("The engine storage is full.", "Úložiště enginu je plné."),
+    STORAGE_BUSY: ("The engine database is busy.", "Databáze enginu je zaneprázdněná."),
+    MEMORY_EXHAUSTED: ("The engine ran out of memory.", "Enginu došla dostupná paměť."),
+}
+
+
+def require_storage_outcome_verification(fault: StorageFault) -> StorageFault:
+    """Keep the cause and status, but never promise rollback or safe retry."""
+    if fault.failed_operation == VERIFY:
+        return fault
+    cause_en, cause_cs = _UNCONFIRMED_CAUSES[fault.kind]
+    return replace(
+        fault,
+        failed_operation=VERIFY,
+        retryable=False,
+        message=f"{cause_en} The outcome is not confirmed. Verify the current state before repeating the command.",
+        message_cs=f"{cause_cs} Výsledek operace není potvrzený. Před opakováním příkazu ověřte aktuální stav.",
+    )
+
+
 class StorageUnavailableError(RuntimeError):
     """Raised where a storage fault would otherwise be reported as a domain error.
 
@@ -245,14 +266,14 @@ def _classify_os(exc: OSError) -> StorageFault | None:
     kind = _ERRNO_KIND.get(exc.errno)
     if kind is None:
         return None
-    return _fault(kind, errno.errorcode.get(exc.errno, str(exc.errno)))
+    return require_storage_outcome_verification(_fault(kind, errno.errorcode.get(exc.errno, str(exc.errno))))
 
 
 def _classify_one(exc: BaseException) -> StorageFault | None:
     if isinstance(exc, StorageUnavailableError):
         return exc.fault
     if isinstance(exc, MemoryError):
-        return _fault(MEMORY_EXHAUSTED, "MemoryError")
+        return require_storage_outcome_verification(_fault(MEMORY_EXHAUSTED, "MemoryError"))
     if isinstance(exc, sqlite3.Error):
         return _classify_sqlite(exc)
     if isinstance(exc, OSError):

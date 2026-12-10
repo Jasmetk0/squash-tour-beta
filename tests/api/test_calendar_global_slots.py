@@ -21,10 +21,10 @@ from tests.api.test_saved_revision_history_api import ApiServer, _request
 pytestmark = pytest.mark.smoke
 
 
-def ready(server, width=52, *, seasons=2, population=8):
+def ready(server, width=52, *, seasons=2, population=8, edition_ids=("parallel-a", "parallel-b")):
     offset = 37 if width == 61 else 80 if width == 80 else 1
     repo, _ = setup(server, RunCalendar(width, offset, 2030, seasons), population)
-    for eid in ("parallel-a", "parallel-b"):
+    for eid in edition_ids:
         view = inspect(server)
         week = view["state"]["week"]
         execute(
@@ -53,7 +53,7 @@ def ready(server, width=52, *, seasons=2, population=8):
         execute(server, command(inspect(server), "transition", name=f"week-{target}"))
         save_tour(server)
     players = [p["player_id"] for p in inspect(server)["players"]]
-    for i, eid in enumerate(("parallel-a", "parallel-b")):
+    for i, eid in enumerate(edition_ids):
         execute(
             server,
             command(

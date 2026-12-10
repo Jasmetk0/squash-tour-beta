@@ -13,6 +13,7 @@ from beta_engine.application.manual_player_overrides_service import ManualPlayer
 from beta_engine.domain.countries import CountriesConfig
 from beta_engine.domain.players import ManualPlayerOverridesRegistry
 from beta_engine.infrastructure.atomic_json_file import (
+    fsync_directory,
     require_regular_destination,
     stage_file_bytes,
     stage_json_file,
@@ -259,3 +260,5 @@ class WorldPackageService:
             except OSError:
                 backup.replace(countries_path)
                 raise
+        for directory in sorted({countries_path.parent, overrides_path.parent}):
+            fsync_directory(directory)

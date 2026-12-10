@@ -32,6 +32,11 @@ def stage_file_bytes(path: Path, payload: bytes) -> Iterator[Path]:
             if mode is not None and hasattr(os, "fchmod"):
                 os.fchmod(handle.fileno(), mode)
             handle.write(payload)
+            # Durable before it can replace anything: after a power loss the
+            # destination holds either the complete old or new bytes, never an
+            # empty or partial file whose rename reached the disk first.
+            handle.flush()
+            os.fsync(handle.fileno())
         yield temporary
     finally:
         if temporary is not None:
@@ -43,6 +48,18 @@ def stage_json_file(path: Path, payload: object) -> AbstractContextManager[Path]
     return stage_file_bytes(path, text.replace("\n", os.linesep).encode("utf-8"))
 
 
+def fsync_directory(directory: Path) -> None:
+    """Persist a completed rename (POSIX). Windows has no directory handle."""
+    if os.name == "nt":
+        return
+    descriptor = os.open(directory, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
 def replace_json_file(path: Path, payload: object) -> None:
     with stage_json_file(path, payload) as temporary:
         temporary.replace(path)
+    fsync_directory(path.parent)

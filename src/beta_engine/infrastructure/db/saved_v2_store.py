@@ -684,6 +684,27 @@ def _remember_error(exc):
     _errors.last = exc
 
 
+def read_failure(exc):
+    """The error a failed verified v2 read must surface.
+
+    Authentication failures stay ``SavedV2IntegrityError`` (fail closed as a
+    conflict). An environment fault while reading (disk I/O error, writer lock,
+    memory exhaustion) is NOT evidence that Saved bytes changed: it surfaces as
+    a ``StorageUnavailableError`` so it is never mistaken for corruption.
+    """
+    if isinstance(exc, SavedV2IntegrityError):
+        return exc
+    from beta_engine.infrastructure.db.storage_faults import (
+        StorageUnavailableError,
+        classify_storage_error,
+    )
+
+    fault = classify_storage_error(exc)
+    if fault is not None:
+        return StorageUnavailableError(fault, "Saved v2 read")
+    return SavedV2IntegrityError(f"v2 Saved read failed: {exc}")
+
+
 def take_error():
     exc = getattr(_errors, "last", None)
     _errors.last = None
@@ -1050,8 +1071,7 @@ def _sql_saved_v2_payload(dbapi_connection, state):
             return read_payload(dbapi_connection, run_id, stored, state=state)
         except Exception as exc:  # reported through the engine's handle_error hook
             bump_snapshot(state)
-            _remember_error(exc if isinstance(exc, SavedV2IntegrityError)
-                            else SavedV2IntegrityError(f"v2 Saved read failed: {exc}"))
+            _remember_error(read_failure(exc))
             raise
     return saved_v2_payload
 

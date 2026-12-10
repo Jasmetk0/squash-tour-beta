@@ -1,3 +1,26 @@
+# Engine resilience and disaster recovery — 9 December 2026 (unmerged candidate)
+
+Draft branch `claude/serene-johnson-xcgt4s` on `buuk 8dd8182`; full evidence in
+[`docs/ENGINE_RESILIENCE_DISASTER_RECOVERY_V1.md`](docs/ENGINE_RESILIENCE_DISASTER_RECOVERY_V1.md).
+Real `SQLITE_FULL`/`SQLITE_BUSY` faults and process kills at the first write,
+before COMMIT and after COMMIT (separate server processes) left every database
+intact and all-or-nothing; exact retries matched uninterrupted controls without
+duplicate matches or Saved Revisions, including a Full Simulation server task
+and two engine instances on one file. No P0. Fixed: the legacy next-season
+bootstrap silently stored 74/74 carried players without origin after one disk
+I/O error (P1) and blocked an interrupted child Run forever (P2); storage
+faults reached the Admin as plain-text 500s, Saved v2 I/O/memory faults as
+integrity 409s and temporary-space exhaustion as an invalid archive (P2). Added
+structured CS/EN storage diagnostics, pinned `synchronous=FULL`, fsync of
+configuration JSON, and read-only `/admin/storage/health` plus
+`python -m beta_engine.storage_check`. Power loss and real OOM are not emulated;
+Gen II recommendations are documented separately, Gen II is unchanged.
+Storage diagnostics distinguish single-transaction SQLite rollback from an
+unconfirmed operation outcome: raw filesystem or memory failures can occur
+after a write, and legacy bootstrap may already have committed earlier steps.
+In those cases the API preserves the cause and asks the operator to verify the
+current state before retrying instead of promising rollback.
+
 # Task Center progress without warm Saved v2 reconstruction — 25 November 2026 (unmerged candidate)
 
 The Task Center reads Saved v2 revision headers before the payload. On repeat

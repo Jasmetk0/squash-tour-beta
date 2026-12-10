@@ -403,7 +403,7 @@ def load_unloaded_saved_v2_text(session, model):
         saved_v2_store.bump_snapshot(state)
         if isinstance(exc, saved_v2_store.SavedV2IntegrityError):
             raise
-        raise saved_v2_store.SavedV2IntegrityError(f"v2 Saved read failed: {exc}") from exc
+        raise saved_v2_store.read_failure(exc) from exc
     if _physical_read_cache(session) is not cache:
         return False  # the snapshot changed while reading: let the ORM decide
     set_committed_value(model, "payload_json", text)

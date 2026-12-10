@@ -56,15 +56,17 @@ def save_status(
     expected_calendar_tour_fingerprint: Annotated[str, Query(pattern="^[0-9a-f]{64}$")],
 ):
     """Read-only: whether a Save with exactly these expectations took effect."""
-    from beta_engine.application.calendar_tour_save_status import save_status as status_of
+    from beta_engine.application.calendar_tour_save_status import SaveExpectation, save_status as status_of
 
     try:
         return status_of(
             runtime.repository,
             run_id=run_id,
             branch_id=branch_id,
-            expected_draft_version=expected_draft_version,
-            expected_calendar_tour_fingerprint=expected_calendar_tour_fingerprint,
+            expected=SaveExpectation(
+                draft_version=expected_draft_version,
+                tour_fingerprint=expected_calendar_tour_fingerprint,
+            ),
         )
     except (KeyError, ValueError, TypeError) as exc:
         raise conflict(exc) from exc

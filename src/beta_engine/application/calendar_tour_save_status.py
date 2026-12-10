@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 
 from sqlalchemy import select, text
 
@@ -15,47 +16,50 @@ from beta_engine.infrastructure.db.models import BranchRevisionAuditEventModel
 from beta_engine.infrastructure.db.native_fork_runtime_state import native_read_proof_scope
 
 
+@dataclass(frozen=True)
+class SaveExpectation:
+    draft_version: int
+    tour_fingerprint: str
+
+
 @with_paused_cyclic_gc
-def save_status(repository, *, run_id, branch_id, expected_draft_version, expected_calendar_tour_fingerprint):
-    native_fork = is_native_fork(repository, run_id, branch_id)
+def save_status(repository, *, run_id, branch_id, expected: SaveExpectation):
+    service = (
+        NativeForkRuntimeService(repository)
+        if is_native_fork(repository, run_id, branch_id)
+        else CalendarTourService(repository)
+    )
     with repository._session_factory() as session, native_read_proof_scope():
         session.execute(text("BEGIN"))
-        revision, draft, current_fingerprint = _save_context(
-            repository, session, run_id, branch_id, native_fork=native_fork,
-        )
-        if draft.draft_version == expected_draft_version and current_fingerprint == expected_calendar_tour_fingerprint:
+        revision, draft, current_fingerprint = _save_context(service, session, run_id, branch_id)
+        current = (draft.draft_version, current_fingerprint)
+        status = "superseded"
+        if current == (expected.draft_version, expected.tour_fingerprint):
             status = "not_saved"
-        elif (
-            draft.status == "clean"
-            and draft.draft_version == expected_draft_version + 1
-            and _matches_save(session, revision, draft, expected_draft_version, expected_calendar_tour_fingerprint)
-        ):
-            status = "saved"
-        else:
-            status = "superseded"
+        elif draft.status == "clean" and draft.draft_version == expected.draft_version + 1:
+            if _matches_save(session, revision, draft, expected):
+                status = "saved"
         return {
             "schema_version": "calendar_tour_save_status.v1",
             "status": status,
             "run_id": run_id,
             "branch_id": branch_id,
-            "expected_draft_version": expected_draft_version,
-            "expected_calendar_tour_fingerprint": expected_calendar_tour_fingerprint,
+            "expected_draft_version": expected.draft_version,
+            "expected_calendar_tour_fingerprint": expected.tour_fingerprint,
             "draft_version": draft.draft_version,
             "saved_head_revision_id": revision.revision_id if status == "saved" else None,
             "tour_fingerprint": current_fingerprint,
         }
 
 
-def _save_context(repository, session, run_id, branch_id, *, native_fork):
+def _save_context(service, session, run_id, branch_id):
     # Reuse the same authenticated contexts as Inspect, without building its
     # edition and player projections. The status and its evidence share a read snapshot.
-    if native_fork:
-        _, _, revision, draft, _, current, _, _ = NativeForkRuntimeService(repository)._context(
-            session, run_id, branch_id,
-        )
+    if isinstance(service, NativeForkRuntimeService):
+        _, _, revision, draft, _, current, _, _ = service._context(session, run_id, branch_id)
         return revision, draft, tour_fingerprint(current, draft.draft_version)
 
-    context, current, _ = CalendarTourService(repository)._context(session, run_id, branch_id)
+    context, current, _ = service._context(session, run_id, branch_id)
     revision_state = context[1]
     return (
         revision_state.saved_revision,
@@ -64,19 +68,19 @@ def _save_context(repository, session, run_id, branch_id, *, native_fork):
     )
 
 
-def _matches_save(session, revision, draft, expected_version, expected_fingerprint):
+def _matches_save(session, revision, draft, expected):
     summary = revision.change_summary
     if revision.kind == "native_fork_save":
-        # The fork fingerprint includes the draft version. The immutable Save
-        # summary records the input fingerprint before the version advanced.
-        return (
-            summary.get("input_draft_version") == expected_version
-            and summary.get("input_tour_fingerprint") == expected_fingerprint
-        )
-
-    if revision.kind != "calendar_tour_authority" or summary.get("tour_fingerprint") != expected_fingerprint:
+        # Verify the request's fingerprint before Save advanced the draft version.
+        recorded = (summary.get("input_draft_version"), summary.get("input_tour_fingerprint"))
+    elif revision.kind == "calendar_tour_authority":
+        recorded = (_audited_draft_version(session, revision, draft), summary.get("tour_fingerprint"))
+    else:
         return False
+    return recorded == (expected.draft_version, expected.tour_fingerprint)
 
+
+def _audited_draft_version(session, revision, draft):
     rows = session.scalars(
         select(BranchRevisionAuditEventModel.payload_json)
         .where(
@@ -88,11 +92,12 @@ def _matches_save(session, revision, draft, expected_version, expected_fingerpri
         .limit(2)
     ).all()
     if len(rows) != 1:
-        return False
+        return None
     audit = json.loads(rows[0])
-    return (
-        isinstance(audit, dict)
-        and audit.get("draft_id") == draft.draft_id
-        and audit.get("base_saved_revision_id") == revision.parent_revision_id
-        and audit.get("saved_draft_version") == expected_version
-    )
+    if not isinstance(audit, dict):
+        return None
+    binding = (audit.get("draft_id"), audit.get("base_saved_revision_id"))
+    if binding != (draft.draft_id, revision.parent_revision_id):
+        return None
+    version = audit.get("saved_draft_version")
+    return version if type(version) is int else None

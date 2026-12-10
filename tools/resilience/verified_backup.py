@@ -285,10 +285,14 @@ def _read_manifest(backup: Path) -> dict:
     return manifest
 
 
-def _check_bytes(path: Path, expected: dict) -> None:
-    size, sha = _digest(path)
+def _check_size(size: int, expected: dict) -> None:
     if size != expected.get("size"):
         raise BackupError("database_incomplete", f"Database is {size} bytes, manifest says {expected.get('size')}.")
+
+
+def _check_bytes(path: Path, expected: dict) -> None:
+    size, sha = _digest(path)
+    _check_size(size, expected)
     if sha != expected.get("sha256"):
         raise BackupError("checksum_mismatch", "Database bytes differ from the manifest.")
 
@@ -299,19 +303,27 @@ def verify_backup(backup: Path, *, scratch: Path | None = None) -> dict:
     The backup itself is never opened for writing: the deep checks run on a
     scratch copy, because the engine's reader switches a file to WAL.
     """
+    report, _ = _verify(Path(backup), scratch)
+    return report
+
+
+def _verify(backup: Path, scratch: Path | None) -> tuple[dict, dict]:
     try:
-        return _verify(Path(backup), scratch)
+        manifest = _read_manifest(backup)
+        report = _verify_snapshot(backup / DATABASE, manifest, scratch)
     except Exception as exc:
         raise _classified(exc, "verify") from exc
+    return report, manifest
 
 
-def _verify(backup: Path, scratch: Path | None) -> dict:
-    manifest = _read_manifest(backup)
-    _check_bytes(backup / DATABASE, manifest["database"])
+def _verify_snapshot(database: Path, manifest: dict, scratch: Path | None) -> dict:
+    expected_database = manifest["database"]
+    _check_size(database.stat().st_size, expected_database)
     with tempfile.TemporaryDirectory(prefix="vb-verify-", dir=scratch) as directory:
-        _require_space(Path(directory), manifest["database"]["size"], "Verification")
+        _require_space(Path(directory), expected_database["size"], "Verification")
         copy = Path(directory) / DATABASE
-        shutil.copyfile(backup / DATABASE, copy)
+        shutil.copyfile(database, copy)
+        _check_bytes(copy, expected_database)
         observed = _describe(copy)
     expected = {key: manifest[key] for key in ("saved_boundary",)}
     expected_db = {k: v for k, v in manifest["database"].items() if k not in ("size", "sha256")}
@@ -340,8 +352,9 @@ def restore_backup(backup: Path, target: Path, *, scratch: Path | None = None, h
     occupied = [p for p in (target, Path(str(target) + "-wal"), Path(str(target) + "-shm")) if p.exists()]
     if occupied:
         raise BackupError("target_exists", "Restore never overwrites a database; choose a clean location.")
-    report = verify_backup(backup, scratch=scratch)
-    manifest = _read_manifest(backup)
+    # The exact manifest used to verify the scratch snapshot also binds the
+    # physical bytes staged for publication.
+    report, manifest = _verify(backup, scratch)
     target.parent.mkdir(parents=True, exist_ok=True)
     _require_space(target.parent, manifest["database"]["size"], "The restore")
     part = target.parent / f".{target.name}.{uuid.uuid4().hex}{PART_SUFFIX}"

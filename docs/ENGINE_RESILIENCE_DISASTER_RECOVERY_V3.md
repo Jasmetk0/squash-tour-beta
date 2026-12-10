@@ -183,15 +183,17 @@ does not compromise the Saved history.
 **Verify.**
 * The directory must contain exactly `engine.db` and `manifest.json`.
 * An unpublished `*.vb-part` is never accepted.
-* Size and SHA-256 must match the manifest.
-* All deep checks are repeated on a scratch copy, because the engine reader
-  switches a file to WAL. Their results must equal the manifest.
+* Size and SHA-256 of the scratch copy must match the manifest.
+* The engine repeats all deep checks on that exact copy. It switches the
+  scratch file to WAL and compares the resulting evidence with the manifest.
 
 **Restore.**
 1. Refuse if a database (or its `-wal`/`-shm`) already exists at the target.
-2. Re-verify the backup.
+2. Re-verify the backup and retain the manifest for that generation.
 3. Check space on the target volume.
-4. Copy to a hidden part file, fsync it and re-hash it.
+4. Copy to a hidden part file, fsync it and check its size and hash against
+   the same verified manifest. An intervening backup rotation cannot change
+   which generation is eligible for publication.
 5. Publish with `os.link` (POSIX, exclusive) or `os.rename` (Windows refuses
    an existing target).
 

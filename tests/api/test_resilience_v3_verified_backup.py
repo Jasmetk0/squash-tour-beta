@@ -180,6 +180,30 @@ def test_restore_never_overwrites_an_existing_database(backup, source):
     assert logical_dump(source) == before
 
 
+def test_restore_requires_the_backup_generation_it_verified(backup, source, tmp_path, monkeypatch):
+    active = _damaged_copy(backup, tmp_path, "rotating")
+    alternate = tmp_path / "alternate"
+    with sqlite3.connect(source) as connection:
+        connection.execute("PRAGMA application_id = 1042")
+    vb.create_backup(source, alternate)
+    assert vb._digest(alternate / vb.DATABASE) != vb._digest(active / vb.DATABASE)
+
+    describe = vb._describe
+
+    def describe_then_rotate(database):
+        result = describe(database)
+        for name in (vb.DATABASE, vb.MANIFEST):
+            shutil.copyfile(alternate / name, active / name)
+        return result
+
+    monkeypatch.setattr(vb, "_describe", describe_then_rotate)
+    target = tmp_path / "restore" / vb.DATABASE
+    with pytest.raises(vb.BackupError) as refused:
+        vb.restore_backup(active, target)
+    assert refused.value.code in {"checksum_mismatch", "database_incomplete"}
+    assert not target.exists()
+
+
 # --- interrupted backup / restore (real process kill) ---------------------------------
 
 
@@ -280,6 +304,20 @@ def test_flipped_byte_is_a_checksum_mismatch(backup, tmp_path):
     flip_byte(damaged / vb.DATABASE, 4096 + 100)
     with pytest.raises(vb.BackupError) as refused:
         vb.verify_backup(damaged)
+    assert refused.value.code == "checksum_mismatch"
+
+
+def test_verification_rejects_bytes_changed_during_the_copy(backup, monkeypatch):
+    copy = shutil.copyfile
+
+    def copy_with_damage(source, destination):
+        result = copy(source, destination)
+        flip_byte(result, 4096 + 100)
+        return result
+
+    monkeypatch.setattr(vb.shutil, "copyfile", copy_with_damage)
+    with pytest.raises(vb.BackupError) as refused:
+        vb.verify_backup(backup)
     assert refused.value.code == "checksum_mismatch"
 
 

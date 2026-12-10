@@ -385,13 +385,23 @@ class _Driver:
         life = rt.lifecycle[rt.cp.week.ordinal]
         players = [{"player_id": p.player_id, "age": p.age, "status": p.status} for p in life.players]
         groups = choose_entrants(players, week, len(due), self.args.size) or []
+        done = getattr(rt, "receipt_ids", {})  # a resumed (interrupted) week: skip steps already receipted
         for authority, ids in zip(due, groups):
             eid = authority.edition.edition_id
-            rec = self.step("submit", eid + ":submit", edition_id=eid, data={"player_ids": ids})
-            for action in ("approve", "draw"):
-                rec[action] = self.step(action, eid + ":" + action, edition_id=eid)["execute"]
-            rec["action"] = "entry"
-            self.save(rec)
+            rec, executed = {"name": eid + ":submit"}, False
+            for action in ("submit", "approve", "draw"):
+                if eid + ":" + action in done:
+                    continue
+                data = {"player_ids": ids} if action == "submit" else None
+                result = self.step(action, eid + ":" + action, edition_id=eid, data=data)
+                executed = True
+                if action == "submit":
+                    rec.update(result)
+                else:
+                    rec[action] = result["execute"]
+            if executed:
+                rec["action"] = "entry"
+                self.save(rec)
 
     def play_slots(self, week):
         from beta_engine.application.calendar_global_slot_service import slot_inspection

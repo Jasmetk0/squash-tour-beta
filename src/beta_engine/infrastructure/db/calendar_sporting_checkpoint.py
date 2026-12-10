@@ -220,30 +220,6 @@ def remember_task_checkpoint_progress(repository, *, raw_digest, checkpoint, can
             cache.pop(next(iter(cache)))
 
 
-def _serialized_value_fingerprint(saved, raw_bytes):
-    """``canonical_hash(json.loads(raw))`` when ``raw`` is exactly ``saved`` serialized, else None.
-
-    ``saved`` must be the already validated strict v13 model. When the ACTUAL
-    row bytes equal its JSON serialization (``to_json`` with the encoder's
-    ``NaN``/``Infinity`` constants, as ``json.dumps`` writes them), decoding
-    them gives the JSON value ``saved.model_dump(mode="json")``, whose canonical
-    hash is by definition ``saved.fingerprint``. Every other byte sequence
-    (another key order, a ``null`` written for a non-finite float, any change)
-    returns None and takes the ordinary decode and canonical hash.
-    """
-    from beta_engine.domain.tournaments.calendar_global_slots import GlobalCompetitionCheckpoint
-
-    if raw_bytes is None or type(saved) is not GlobalCompetitionCheckpoint:
-        return None
-    try:
-        serialized = to_json(saved, by_alias=False, inf_nan_mode='constants')
-    except (TypeError, ValueError):
-        return None
-    if serialized != raw_bytes:
-        return None
-    return saved.fingerprint
-
-
 def _live_checkpoint_matches_saved(repository, row, saved):
     if saved is None or (row.run_id, row.branch_id, row.fingerprint) != (
         saved.run_id, saved.branch_id, saved.fingerprint,
@@ -257,8 +233,7 @@ def _live_checkpoint_matches_saved(repository, row, saved):
     )
 
     raw = row.payload_json
-    raw_bytes = raw.encode("utf-8") if repository is not None else None
-    digest = hashlib.sha256(raw_bytes).digest() if raw_bytes is not None else None
+    digest = hashlib.sha256(raw.encode("utf-8")).digest() if repository is not None else None
     scope = {"run_id": row.run_id, "branch_id": row.branch_id, "kind": COMPONENT_KEY}
     actual = known_live_value_fingerprint(repository, **scope, raw=raw, _raw_digest=digest)
     if actual is not None:
@@ -266,9 +241,7 @@ def _live_checkpoint_matches_saved(repository, row, saved):
 
     # Saved serialization sorts keys while live MatchEngine JSON preserves the
     # order of insertion. Verify the canonical value of the actual row.
-    actual = _serialized_value_fingerprint(saved, raw_bytes)
-    if actual is None:
-        actual = canonical_hash(json.loads(raw))
+    actual = canonical_hash(json.loads(raw))
     remember_live_value_fingerprint(repository, **scope, raw=raw, fingerprint=actual, _raw_digest=digest)
     if actual != row.fingerprint:
         return False

@@ -216,6 +216,69 @@ class _Receipts:
         pass  # the window Tour is the source
 
 
+class _MirrorMemo:
+    """K-28: exact incremental capture of the mirrored components.
+
+    Production ``capture_saved_*`` re-reads and re-validates EVERY row of the
+    application-submission and Tour-entry-trigger tables after each step (O(H)).
+    Here the production row loader (``_load``, a pure function of the row) is
+    memoised by the COMPLETE row tuple, so only new or changed rows are validated;
+    the component fingerprint is the production ``sha256(json.dumps(list))`` over
+    the same per-row encodings. An unchanged table returns the previous value
+    object, which the caller does not re-encode. The output is byte-identical to
+    the production capture (checked by the L4/L5 equivalence run).
+    """
+
+    def __init__(self):
+        self.loaded, self.last = {}, {}
+
+    @staticmethod
+    def _specs():
+        from beta_engine.infrastructure.db import player_tour_entry_triggers as triggers
+        from beta_engine.infrastructure.db import tournament_application_submissions as submissions
+        from beta_engine.infrastructure.db.models import (
+            PlayerTourEntryTriggerModel,
+            TournamentApplicationSubmissionAuthorityModel,
+        )
+
+        sub, trig = TournamentApplicationSubmissionAuthorityModel, PlayerTourEntryTriggerModel
+        return (
+            (submissions.TOURNAMENT_APPLICATION_SUBMISSION_COMPONENT_KEY, "submissions", sub,
+             (sub.submission_week_ordinal, sub.decision_slot_ordinal, sub.application_id), submissions._load),
+            (triggers.PLAYER_TOUR_ENTRY_COMPONENT_KEY, "triggers", trig,
+             (trig.trigger_week_ordinal, trig.decision_slot_ordinal, trig.player_id), triggers._load),
+        )
+
+    def capture(self, mirror):
+        from sqlalchemy import select
+
+        out = {}
+        for key, field, model, order, load in self._specs():
+            columns = [getattr(model, c) for c in model.__table__.columns.keys()]
+            rows = tuple(tuple(r) for r in mirror.session.execute(
+                select(*columns).where(model.run_id == mirror.run_id, model.branch_id == mirror.branch_id)
+                .order_by(*order)).all())
+            previous = self.last.get(key)
+            if previous is not None and previous[0] == rows:
+                out[key] = previous[1]
+                continue
+            names = model.__table__.columns.keys()
+            loaded, items = {}, []
+            for row in rows:
+                hit = self.loaded.get((key, row))
+                if hit is None:
+                    dump = load(model(**dict(zip(names, row, strict=True)))).model_dump(mode="json")
+                    hit = (dump, json.dumps(dump, sort_keys=True, separators=(",", ":")))
+                loaded[(key, row)] = hit
+                items.append(hit)
+            self.loaded = {k: v for k, v in self.loaded.items() if k[0] != key} | loaded
+            fingerprint = hashlib.sha256(("[" + ",".join(t for _, t in items) + "]").encode()).hexdigest()
+            value = {"fingerprint": fingerprint, field: [d for d, _ in items]}
+            self.last[key] = (rows, value)
+            out[key] = value
+        return out
+
+
 class L5Runtime(L2Runtime):
     """Gen II-L5 runtime (see module docstring)."""
 
@@ -226,6 +289,7 @@ class L5Runtime(L2Runtime):
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
         self._evict = False
+        self._mirror_memo, self._mirror_seen = _MirrorMemo(), {}
         self._digests = {}  # id(obj) -> (obj, digest)
         self.sink = _Sink(store)
         self.closed = {}
@@ -361,6 +425,7 @@ class L5Runtime(L2Runtime):
         if self.mirror is not None:
             self.mirror.close()
         self.mirror = _Mirror(payload, self.run_id, self.branch_id)
+        self._mirror_seen = {}  # comp_texts were just reloaded: compare the next capture again
         self._verified = False
 
     def _strict(self, text, model):
@@ -803,10 +868,13 @@ class L5Runtime(L2Runtime):
         if captured.get("health"):
             change[HEALTH_KEY] = {"states": tuple(captured["health"])}
         if command.action not in {"next-slot", "next-match"}:
-            for name, value in self.mirror.capture().items():
+            for name, value in self._mirror_memo.capture(self.mirror).items():
+                if self._mirror_seen.get(name) is value:
+                    continue  # the same rows as at the last capture: nothing to encode or compare
                 text = u_text(value)
                 if self.comp_texts.get(name) != text:
                     change[name] = {"text": text}
+                self._mirror_seen[name] = value
         return change
 
     def _accept(self, tour, captured, change):

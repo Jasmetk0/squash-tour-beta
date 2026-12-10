@@ -22,8 +22,12 @@ criterion.
 * **Under 90 s:** not reached. The remaining time is dominated by the
   semantic HEAD replay (~40 s), which is real verification (see *Remaining*).
 * **Equality:** every Preview response is `e71234ee…bbea0` and every Inspect
-  response `1450a92e…` in both arms. Stored history: see *Whole W16 Full
-  Simulation pass*.
+  response `1450a92e…` in both arms. Stored history after the whole W16 Full
+  Simulation pass is identical in all four runs (`c64bb0aa…`).
+* **Whole W16 Full Simulation pass: neutral** (two pairs, mean +2.4 s on
+  ~1,880 s, within run-to-run noise): cold review −31.9 s and restart Inspect
+  −25.2 s, offset by slightly slower warm steps, mostly the cost of the
+  integrity fix below (+7 s per ~400 s profiled segment).
 * **A pre-existing integrity defect was found and fixed** in the value-keyed
   checkpoint prefix memo (#2039): histories differing only in `inf`/`-inf`/`nan`
   shared a memo key (see *Prefix memo: ambiguous null*).
@@ -160,15 +164,76 @@ Raw lines: `cold_context_acceleration_20261210/dev_runs/development_runs.jsonl`.
 
 ## Whole W16 Full Simulation pass
 
-PENDING — filled in from `full1-B` / `full2-F`.
+Harness `long.py` from `9e4d91f4f` (SHA in `harness_sha256.txt`), real
+HTTP/SQLite native worker, `--timeout 900 --pressure pause`, process restart
+between the two phases, pinned to CPU 0, fresh process per arm. Two pairs in
+opposite order: pair 1 `buuk` then branch, pair 2 branch then `buuk`. One
+pytest process ran on another CPU during all four runs (and `tests/infrastructure`
+during the first `buuk` run), so the absolute times carry contention noise.
+Raw lines: `cold_context_acceleration_20261210/full_pass/pair*.jsonl`; the
+table is produced by `full_pass/fulltable.py`.
+
+| section | buuk 1 | buuk 2 | branch 1 | branch 2 | mean Δ |
+|---|---:|---:|---:|---:|---:|
+| review (cold Preview) | 139.1 | 144.4 | 108.9 | 110.7 | **−31.9** |
+| start-and-slot-1 | 119.6 | 146.6 | 131.5 | 130.0 | −2.3 |
+| slot-1-save | 130.5 | 137.4 | 142.2 | 132.5 | +3.4 |
+| restart-Inspect (cold) | 137.6 | 147.0 | 119.5 | 114.7 | **−25.2** |
+| slot-2 | 86.9 | 109.0 | 105.8 | 92.9 | +1.4 |
+| slot-2-save | 127.6 | 139.8 | 145.8 | 130.3 | +4.3 |
+| slot-3 | 95.5 | 100.5 | 103.2 | 99.4 | +3.3 |
+| slot-3-save | 129.7 | 136.9 | 137.3 | 130.1 | +0.4 |
+| result-review-checkpoint | 31.4 | 36.0 | 37.1 | 35.8 | +2.8 |
+| confirm-1 / save | 59.4 / 100.5 | 59.5 / 111.9 | 64.2 / 108.0 | 59.1 / 99.7 | +2.2 / −2.3 |
+| confirm-2 / save | 59.6 / 101.4 | 60.8 / 104.2 | 70.4 / 106.0 | 62.3 / 107.0 | +6.2 / +3.7 |
+| transition / save | 162.4 / 134.5 | 185.5 / 137.0 | 190.4 / 139.2 | 192.2 / 135.7 | +17.3 / +1.8 |
+| target-reached | 73.7 | 83.8 | 82.7 | 88.3 | +6.7 |
+| five warm Inspects | 91.2 | 91.2 | 105.9 | 97.4 | +10.5 |
+| **six Saves** | 724.2 | 767.1 | 778.5 | 735.3 | +11.3 |
+| **whole pass** | 1,799.5 | 1,952.4 | 1,918.0 | 1,838.7 | **+2.4** |
+
+* **History equality: all four runs identical.** Every run ends at
+  `saved-revision-94e0fe55…`, 103 revisions, history `c64bb0aa17477b1e…`,
+  audit `ef309bea1ec1…`, nodes `b3ea27aceea8…`, the same per-table digests and
+  the same clean working draft; every request returned the same status.
+* **Whole pass: unchanged within noise** (+2.4 s on ~1,880 s; the same commit
+  varies by 80–150 s between runs). Peak RSS of the whole pass 9.35–9.69 GiB in
+  both arms (dominated by the warm worker, not the cold read).
+* **Cold steps are faster in both pairs:** review −31.9 s, restart Inspect
+  −25.2 s.
+* **Warm steps are slightly slower** (about +1–6 s per step, five warm Inspects
+  +10 s, six Saves +11 s, i.e. within noise individually but consistent in
+  sign). A sampled profile of the first segment (py-spy 50 Hz, both arms,
+  `profiles/spy_before_restart_{B,F}.txt.gz`, `profiles/spydiff.py`) attributes
+  it: `_event_key` self time 9.2 → 16.5 s (+7.3 s) — the second serialization of
+  the ambiguity guard below, which runs for every event whose text contains
+  `null` (all `GlobalSlot` events) whenever a decoded history is keyed
+  (`_resume_from_memo`, for every freshly decoded checkpoint value of an operation); the background framed
+  digest +5.3 s CPU (outweighed by −10.6 s of content hashing, and parallel
+  when more than one CPU is available). In that segment the branch was 17 s
+  faster overall.
+* **Why the guard stays:** without it, two histories that differ only in
+  `inf`/`-inf`/`nan` versus `None` get the same memo key and therefore the same
+  checkpoint fingerprint in a process that has seen one of them — an integrity
+  defect that already exists on `buuk` (reproduced by
+  `test_histories_differing_only_in_non_finite_floats_never_share_a_state`).
+  Cheaper sound alternatives examined: a serializer that writes `NaN`/`Infinity`
+  for models (not possible: Pydantic reuses each class's prebuilt serializer and
+  its config, so nested models keep writing `null`; a patched core schema or
+  `SchemaSerializer` config is ignored), restricting the check to float-bearing
+  fields (the two float-bearing fields, `players` and `accepted`, are ~99 % of
+  the bytes), `exclude_none` text as the key (not injective for model unions and
+  `Any` fields, which `GlobalSlot` has), schema-level finite floats (115 of 117
+  float fields allow `inf`/`nan` and the models are mutable). None is both sound
+  and cheaper; this is a candidate follow-up (see *Remaining*).
 
 ## Safety and tests
 
 Actual executions on the final code (`cd669a5`):
 
-* Component: `tests/infrastructure` (all; one failure,
+* Component: `tests/infrastructure` (all): **1,039 passed, 1 failed**,
   `test_ranking_revision_install.py::test_install_recapture_retry_and_original_command_replay`,
-  fails identically on untouched `buuk`: "Ranking restore target is read-only").
+  fails identically on untouched `buuk`: "Ranking restore target is read-only".
 * New/changed tests: `test_text_regions.py`, `test_split_origin_projection.py`
   (split equality, proven-span vs re-encoded receipts, no partial receipt list,
   prefix comparison == list comparison, fresh decodes, receipt-decode character
@@ -186,9 +251,15 @@ Actual executions on the final code (`cd669a5`):
   reads, digest reuse), long-run cold lineage, compact/deferred origins,
   admission bound, checkpoint decode reuse, record composition, GC pause,
   Saved history/branch review, Viewer boundary, branch checkpoints: **131
-  passed**. Fork (admin fork, append equivalence, baseline install/preparation,
-  public continuation, materialized audit, legacy archive), global slots and
-  full simulation groups: see the PR handoff for the final counts.
+  passed** (group A). Fork (admin fork, append equivalence, baseline
+  install/preparation, public continuation, materialized audit, legacy
+  archive), global slots, global slot boundaries, population sporting
+  checkpoint, full-simulation operations API, native full simulation
+  (appended slot, prepared step, tasks) and native canonical knockout:
+  **135 passed, 0 failed** (group B; the first process was killed by a
+  worker restart at 84 % after 87 passes, and the remaining files were run
+  again whole in a second process: 48 passed).
+* Whole W16 pass: four runs, identical stored history (see above).
 * Corruption, retry, rollback, Restore, Fork and Run/Branch isolation are
   exercised by those existing real-SQLite suites; no negative check was removed
   or weakened. Concurrency: the new memos are `ContextVar`-scoped to one walk;
@@ -208,8 +279,14 @@ Actual executions on the final code (`cd669a5`):
   and compare ~10 GB of identical regions (~3.7 s). A rope-aware proof that
   uses content-addressed node identity instead of byte comparison could remove
   most of both; it is a larger change of the proof model.
-* Save path (six Saves ≈ 671 s, ~40 % of the whole pass): owned by #2021
+* Save path (six Saves 724–779 s here, ~40 % of the whole pass; each Save is
+  a context GET ~28–50 s, the POST ~53–70 s and a GET ~19–27 s): owned by #2021
   (Save-boundary derivation) and #1950 (SQLite writes); not changed here.
+* Event-key ambiguity guard (+~7 s per ~400 s warm segment): a sound,
+  cheaper guard needs a serializer that writes non-finite floats as constants
+  for nested models (a shadow serializer generated from the event schema, with
+  an equality test against json-mode output) or a per-scope key reuse with a
+  mutation-safety argument. Both are larger than this PR and need review.
 
 ## Reproduce
 

@@ -503,6 +503,19 @@ def span(proof, path):
     return proof.text[node.start:node.end]
 
 
+def span_items(proof, path):
+    """Exact texts of the elements of the array at ``path``, or None.
+
+    Only when the proof recorded a layout of that array's elements. Each text
+    is the canonical encoding of its element (see ``span``).
+    """
+    node = _span_node(proof, path)
+    if node is None or node.items is None:
+        return None
+    text = proof.text
+    return tuple(text[item.start:item.end] for item in node.items)
+
+
 def _span_node(proof, path):
     """The layout node of the value at ``path`` of a proven text, or None."""
     if type(proof) is not ProvenCanonicalText:

@@ -66,3 +66,9 @@ Dobová AP 12.6. reportuje W $451 660 a ženské W $378 500; možný měnový p�
 - [SteveGtennis](https://www.stevegtennis.com/draw-results/atp/French%20Open/1991) — sekundární kontrola fondu.
 - Priorita: původní předturnajový program a Q los, dobový rulebook a původní finanční tabulka včetně Q. Bez vymyšlených hashů.
 
+### Kontrola nominálního součtu a archivní denní programy — 2026-12-10
+
+Po přepočtu odměny vítěze, finalisty a 126 poražených podle uvedených sazeb vychází 13 410 000 FRF. Agregát v Open Era Rankings tedy přesně odpovídá nominálnímu rozpisu mužského Main při plném pavouku. Rozsah tohoto shodného součtu nezahrnuje samostatně vyčíslenou kvalifikaci. Shoda kontroluje vnitřní konzistenci sekundárního přepisu. Původní finanční tabulka zůstává otevřená.
+
+Dohledány bibliografické stopy k tištěným vydáním oficiálního denního programu [31.5.1991](https://fr.shopping.rakuten.com/offer/buy/6079482833/roland-garros-le-quotidien-officiel-du-vendredi-31-mai-1991.html) a [2.6.1991](https://fr.shopping.rakuten.com/offer/buy/6079958451/roland-garros-le-quotidien-officiel-du-dimanche-2-juin-1991.html). K ověření rozpisu kol jsou nutné příslušné stránky.
+

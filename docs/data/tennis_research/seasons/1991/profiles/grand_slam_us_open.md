@@ -52,3 +52,7 @@ Oficiální ITF uvádí 3 099 300 USD, tutéž částku uvádí i ženský ITF z
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtená iterace 2 roku 1991, nikoli originální rulebook.
 - Priorita: původní mužský Q/Main los, plánovaný program, dobový rulebook a kompletní finanční tabulka.
 
+### Dobový program — 2026-12-10
+
+[Tennis Gallery Wimbledon](https://tennisgallerywimbledon.com/products/1991-us-open-program) eviduje tištěný oficiální turnajový program US Open 1991. Katalogový popis potvrzuje existenci vydání. Z konkrétních stran je třeba ověřit předturnajový rozpis, vstupy a případně sazebník, pokud jsou v tomto vydání uvedeny.
+

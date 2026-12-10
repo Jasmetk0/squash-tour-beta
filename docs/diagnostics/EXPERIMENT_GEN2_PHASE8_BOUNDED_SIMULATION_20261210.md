@@ -8,7 +8,7 @@ experimentální návrhy pro rozhodnutí vlastníka.
 
 Logy a výstupy kontrol: `docs/diagnostics/experiment_gen2_p8/`.
 
-⟨SUMMARY⟩
+> **Rozpracováno:** benchmarky C (1 040 hráčů) a D (2 000 hráčů) běží; §7 a shrnutí se doplní po jejich dokončení. B (256 hráčů, 52 týdnů) je hotové: `experiment_gen2_p8/b-p256.jsonl.gz`.
 
 ## 1. Architektura Gen II-L5
 
@@ -433,4 +433,87 @@ o ≈ 30 MB, L4 o ≈ 415 MB. Zbývající růst času kroku L5 tvoří
    to nemůže odlišit od padělku. Důvěra ve vlastní zápisy je jen v paměti
    procesu; první verze brány navíc odmítala i vlastní revize po reopen.
 
-⟨SECTIONS⟩
+## 9. Handoff pro Work
+
+### 9.1 Stav a commity
+
+Větev `experiment/gen2-runtime-ledger-20261206`, Draft PR #2031
+(EXPERIMENT — DO NOT MERGE). Fáze 8 = commity od `fbc3ae2` po hlavu
+uvedenou v popisu PR. Diff fáze 8 se týká jen:
+
+- `src/beta_engine/experiment_gen2/runtime_l5.py`, `l5store.py`,
+  `l5hash.py`, `l5audit.py` (nové L5);
+- `scripts/experiment_gen2_l5_check.py`, `_l5_beyond4096.py`,
+  `_l5_compact.py`, `_l5_functions.py` (nové), `experiment_gen2_season.py`
+  (`G2_L5=1`, `l5-migrate`, oprava obnovy přerušeného týdne);
+- `docs/diagnostics/` (tato zpráva, `experiment_gen2_p8/`).
+
+L2, L3 a L4 zůstávají beze změny a reprodukovatelné (`G2_L5` nenastaveno);
+L5 se zapíná `G2_L5=1` a úložiště L5 vzniká migrací `l5-migrate` z L2/L3
+úložiště.
+
+### 9.2 Skutečná produkční ekvivalence — co je a co není prokázáno
+
+Prokázáno (32 hráčů, 60 týdnů, Season Transition): každý krok L5 dává
+stejné sportovní projekce a **stejný produkční fingerprint checkpointu**
+jako L4, které je bajtově shodné s L2/L3 a produkčními službami. Totéž
+platí pro 3týdenní bázi matice.
+
+Neprokázáno / odchylky:
+
+- **Tour fingerprint se liší** (K-21). Produkční Saved v2 by L5 stav
+  nepřijal bez nového kontraktu.
+- Fork L5 není produkční nativní fork (K-13), chybí invocation lease
+  (K-16).
+- Validace řádků přihlášek jen při jejich změně (K-28), validace okna místo
+  celé Tour (K-23).
+- Shoda produkčního fingerprintu checkpointu je silná, ale není to důkaz
+  shody všech produkčních artefaktů (Saved v2 envelope, HTTP odpovědi).
+  HTTP/SQLite produkční cesta v této fázi neběžela.
+- Velké populace (256 / 1 040 / 2 000) se proti L4 neporovnávaly krok
+  po kroku (L4 je tam paměťově neprůchozí); ověřují je replay audit a
+  produkční validátory v každém kroku.
+
+### 9.3 Testy na finální hlavě
+
+| test | výsledek |
+|---|---|
+| ekvivalence L4 vs L5, 60 týdnů × 32 hráčů | 524 / 524, 0 / 0 neshod |
+| matice integrity a odolnosti (22 případů) | 22 / 22 PASS |
+| funkce (historické dotazy, fork, Restore, replay obou větví) | PASS |
+| za hranicí 4 096 událostí (4 500 a 12 000, proudově) | PASS |
+| kompakce studené vrstvy xz (60 týdnů) | PASS, kořeny beze změny |
+| ruff na L5 souborech | čisto (sezónní skript: 3× SIM115 u dlouho žijících logů, ponecháno) |
+| produkční testovací sada, HTTP/SQLite cesta | **nespuštěno** (produkční kód se nemění) |
+
+### 9.4 Doporučená architektonická rozhodnutí (pro vlastníka)
+
+1. **Přijmout princip okna + uzavřených segmentů** (§1) jako směr Gen II.
+   Je to první varianta, kde paměť běžného kroku nezávisí na délce
+   historie Tour.
+2. **K-24 (přesný inkrementální hash checkpointu) místo prefixového
+   řetězce s limitem 4 096.** Je bajtově shodný s produkcí, a přitom
+   O(1) na přidanou událost. Jde o čistou změnu implementace, ne
+   sportovních pravidel.
+3. **K-27: segmentovat lifecycle a Health** (dnes O(H × P), jediná
+   zbývající sportovní struktura rostoucí s historií v teplém kroku).
+   Mění produkční důkazy narození a Health, proto rozhoduje vlastník.
+4. **Sdílený ranking snapshot v autoritě edice** (dnes 8 kopií po
+   0,7 MB v každém slotu při 256 hráčích; §6). Změna produkčního schématu
+   slotu.
+5. **K-20 + K-26 místo K-17**: odložený audit s kotvou bez klíče a
+   branou zápisu. Kotva je padělatelná s přístupem k souboru; tam, kde je
+   to nepřijatelné, nastupuje plný replay (paralelizovatelný po týdnech).
+6. **Detail zápasů**: B (zlib v teplém kroku, xz kompakce uzavřené
+   historie) je bezpečné hned. C (rekonstrukce) až po kontraktu
+   archivace enginu (K-19).
+
+### 9.5 Další fáze (návrh)
+
+- K-27 implementovat v experimentu a změřit 1 040 / 2 000 hráčů přes
+  více sezón.
+- Paralelní replay audit po týdnech (nezávislé uzavřené segmenty).
+- Paralelizace: ne po zápasech (fáze 7), ale po edicích/turnajích
+  s workerem, který drží dekódované vstupy slotu (nová hypotéza §6 zadání).
+- HTTP/SQLite end-to-end běh L5 za produkčním API.
+

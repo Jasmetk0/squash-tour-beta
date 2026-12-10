@@ -482,7 +482,7 @@ def test_mutation_inside_a_grown_chain_never_lends_a_state_to_another_value(raw_
             assert prefix.fingerprint == _full(prefix)
         key = next(iter(container))
         container[key] += 1  # in place, after its event was encoded and keyed
-        longer.fingerprint  # extends the identity-shared chain by one event
+        assert longer.fingerprint  # extends the identity-shared chain by one event
     # Whatever the chain recorded, a later operation on the MUTATED values and on
     # pristine decodes each gets its own full canonical hash.
     assert _fingerprint(value) == _full(value) != pristine
@@ -496,13 +496,11 @@ def test_mutation_inside_a_grown_chain_never_lends_a_state_to_another_value(raw_
 
 def test_event_keys_never_identify_non_finite_floats_with_each_other_or_none():
     """A model serializer writes inf, -inf and nan as null; such texts get no key."""
-    from typing import Optional
-
     class Event(BaseModel):
         p: float = 1.0
-        q: Optional[float] = None
-        values: list[Optional[float]] = []
-        named: dict[str, Optional[float]] = {}
+        q: float | None = None
+        values: list[float | None] = []
+        named: dict[str, float | None] = {}
 
     memo = _memo()
     head = memo.head_key(b"{")

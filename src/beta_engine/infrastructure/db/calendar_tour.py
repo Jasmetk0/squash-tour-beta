@@ -790,7 +790,7 @@ _UNKNOWN = object()
 class _ReceiptValues:
     """Walk-private decodes of receipt texts (never retained across requests)."""
 
-    __slots__ = ("values", "characters")
+    __slots__ = ("characters", "values")
 
     def __init__(self):
         self.values = {}

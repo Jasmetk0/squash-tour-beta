@@ -1,15 +1,19 @@
 """Compare both experimental transports on a real frozen multi-edition slot."""
 
+import hashlib
 import json
 import multiprocessing
+import uuid
 from contextlib import ExitStack
+from itertools import count
 from statistics import median
 from time import perf_counter
 
 import pytest
 from sqlalchemy import text
 
-from beta_engine.application.calendar_global_slot_service import prepare_global_slot
+from beta_engine.api import deps
+from beta_engine.application import calendar_global_slot_service
 from beta_engine.application.calendar_tour_service import CalendarTourCommand, CalendarTourService
 from beta_engine.domain.tournaments.calendar_global_slots import calculate_match
 from beta_engine.experiment_gen2.parallel_slots import SlotPool, SlotWorkerInput, _work
@@ -20,25 +24,57 @@ from tests.api.test_saved_revision_history_api import ApiServer
 pytestmark = [pytest.mark.pr_critical, pytest.mark.smoke]
 
 
-@pytest.fixture(scope="module")
-def frozen_slot(tmp_path_factory):
-    database = tmp_path_factory.mktemp("gen2-worker-input") / "slot.sqlite"
-    with ApiServer(database_url=f"sqlite:///{database}") as server:
-        repository = ready(server)
-        request = CalendarTourCommand.model_validate(command(inspect(server), "next-slot"))
-        with repository._session_factory() as session:
-            session.execute(text("BEGIN"))
-            context, state, signed = CalendarTourService(repository)._context(session, "run", "branch")
-            slot, _ = prepare_global_slot(session, context, state, request, signed=signed)
+def _prepare_slot(session, context, state, request, signed):
+    freeze_slot = calendar_global_slot_service.freeze_slot
+    freeze_samples = []
 
-    assert len(slot.authorities) == 2
+    def timed_freeze(*args, **kwargs):
+        started = perf_counter()
+        slot = freeze_slot(*args, **kwargs)
+        freeze_samples.append(1000 * (perf_counter() - started))
+        return slot
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(calendar_global_slot_service, "freeze_slot", timed_freeze)
+        started = perf_counter()
+        slot, preview = calendar_global_slot_service.prepare_global_slot(
+            session, context, state, request, signed=signed,
+        )
+        prepare_ms = 1000 * (perf_counter() - started)
+    assert len(freeze_samples) == 1
+    assert slot.snapshot_fingerprint == preview["snapshot_fingerprint"]
+    assert {item.match_id for item in slot.remaining} == set(preview["selected_match_ids"])
+    return slot, {"freeze_ms": round(freeze_samples[0], 2), "prepare_ms": round(prepare_ms, 2)}
+
+
+@pytest.fixture(
+    scope="module",
+    params=[(8, ("parallel-a", "parallel-b")), (32, tuple(f"parallel-{i}" for i in range(8)))],
+    ids=["small", "dense"],
+)
+def frozen_slot(tmp_path_factory, request):
+    population, edition_ids = request.param
+    database = tmp_path_factory.mktemp("gen2-worker-input") / "slot.sqlite"
+    sequence = count()
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(deps, "uuid4", lambda: uuid.uuid5(uuid.NAMESPACE_URL, f"worker-ab:{population}:{next(sequence)}"))
+        with ApiServer(database_url=f"sqlite:///{database}") as server:
+            repository = ready(server, population=population, edition_ids=edition_ids)
+            next_slot = CalendarTourCommand.model_validate(command(inspect(server), "next-slot"))
+            with repository._session_factory() as session:
+                session.execute(text("BEGIN"))
+                context, state, signed = CalendarTourService(repository)._context(session, "run", "branch")
+                slot, parent = _prepare_slot(session, context, state, next_slot, signed)
+
+    assert len(slot.players) == population
+    assert len(slot.authorities) == len(edition_ids)
     assert all(authority.ranking_authority is not None for authority in slot.authorities)
-    assert len(slot.remaining) > 1
-    return slot
+    assert len(slot.remaining) == 2 * len(edition_ids)
+    return slot, parent
 
 
 def test_compact_slot_worker_preserves_every_match_byte(frozen_slot, monkeypatch):
-    slot = frozen_slot
+    slot, _ = frozen_slot
     items = slot.remaining
     match_ids = [item.match_id for item in items]
 
@@ -67,7 +103,7 @@ def _run_pool(pool, slot, expected):
 
 @pytest.mark.skipif("forkserver" not in multiprocessing.get_all_start_methods(), reason="worker pool uses forkserver")
 def test_both_real_worker_pools_produce_the_exact_same_matches(frozen_slot, monkeypatch, capfd):
-    slot = frozen_slot
+    slot, parent = frozen_slot
     expected = {item.match_id: calculate_match(slot, item).model_dump_json() for item in slot.remaining}
     monkeypatch.setenv("G2_PARALLEL_TRANSFER", "json")
     monkeypatch.setenv("G2_PARALLEL_CHECK", "0")
@@ -93,6 +129,9 @@ def test_both_real_worker_pools_produce_the_exact_same_matches(frozen_slot, monk
             "editions": len(slot.authorities),
             "matches": len(expected),
             "workers": 2,
+            "snapshot_fingerprint": slot.snapshot_fingerprint,
+            "match_digest": hashlib.sha256(json.dumps(expected, sort_keys=True).encode("utf-8")).hexdigest(),
+            "parent": parent,
             "samples": samples,
             "median_ms": {
                 mode: median(sample["wall_ms"] for sample in runs)

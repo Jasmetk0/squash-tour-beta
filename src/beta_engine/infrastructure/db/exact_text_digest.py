@@ -23,6 +23,8 @@ This is a pure function cache, never an authority:
 
 import hashlib
 import threading
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 DIGESTS = "exact_text_sha256"
 
@@ -46,7 +48,7 @@ def physical_text_sha256(cache, *, run_id, revision_id, column, text):
     return digest
 
 
-def sha256_in_background(text):
+def sha256_in_background(text, *, framed=None):
     """Start ``sha256(text.encode('utf-8')).digest()`` of this exact ``str``.
 
     Returns a callable that waits for and returns that digest, or raises what
@@ -55,17 +57,32 @@ def sha256_in_background(text):
     characters. Encoding code-point chunks separately yields exactly the bytes
     of encoding the whole text (UTF-8 encodes each code point independently).
     Nothing is retained after the result is taken.
+
+    With ``framed=(prefix, suffix)`` (two ``bytes``) the same encoded chunks
+    also feed ``sha256(prefix + text.encode('utf-8') + suffix)``, and the
+    callable returns ``(digest, framed_hexdigest)``: both digests of exactly
+    these characters from one pass over them.
     """
     if type(text) is not str:
         raise TypeError("sha256_in_background requires a str")
+    if framed is not None and (
+            type(framed) is not tuple or len(framed) != 2 or any(type(part) is not bytes for part in framed)):
+        raise TypeError("framed must be a (prefix, suffix) tuple of bytes")
     outcome = {}
 
     def run():
         try:
             digest = hashlib.sha256()
+            frame = hashlib.sha256(framed[0]) if framed is not None else None
             for start in range(0, len(text), _BACKGROUND_CHUNK_CHARACTERS):
-                digest.update(text[start:start + _BACKGROUND_CHUNK_CHARACTERS].encode("utf-8"))
+                chunk = text[start:start + _BACKGROUND_CHUNK_CHARACTERS].encode("utf-8")
+                digest.update(chunk)
+                if frame is not None:
+                    frame.update(chunk)
             outcome["digest"] = digest.digest()
+            if frame is not None:
+                frame.update(framed[1])
+                outcome["framed"] = frame.hexdigest()
         except BaseException as exc:  # re-raised in the caller's thread
             outcome["error"] = exc
 
@@ -76,6 +93,8 @@ def sha256_in_background(text):
         worker.join()
         if "error" in outcome:
             raise outcome["error"]
+        if framed is not None:
+            return outcome["digest"], outcome["framed"]
         return outcome["digest"]
 
     return result
@@ -143,3 +162,67 @@ def row_text_sha256(row, column):
         # so the physical reader does not hash the same characters again.
         entry[1].setdefault(DIGESTS, {})[(row.run_id, row.revision_id, column)] = (text, digest)
     return digest
+
+
+# Framed digests ``sha256(prefix + text + suffix)`` computed in ONE cold lineage
+# walk, by the digest of the exact text they framed. A Saved Revision content
+# hash is such a framed digest of its stored canonical payload text: the walk's
+# proof pass hashes each historical text anyway (for its release) and can feed
+# the same encoded chunks to the content hash frame, while the validation pass
+# re-reads the text and would hash it again. A hit requires
+#
+#     (sha256(text), len(text), prefix, suffix)
+#
+# where ``sha256(text)`` was computed from, or bound to, the ACTUAL characters by
+# the caller (never a declared, stored or row hash) and the frame bytes are equal.
+# Then the framed input is the same byte sequence (SHA-256 collision resistance,
+# as every Saved digest binding already assumes). Digests and frames only, no
+# text; bounded; it exists only inside ``framed_digest_scope`` and dies with it.
+_framed_digests = ContextVar("exact_text_framed_digests", default=None)
+MAX_FRAMED_DIGESTS = 4096
+MAX_FRAMED_DIGEST_FRAME_BYTES = 16 * 1024 * 1024
+
+
+@contextmanager
+def framed_digest_scope():
+    """Remember framed digests by exact text digest inside one walk (outermost scope)."""
+    token = _framed_digests.set({"entries": {}, "frame_bytes": 0}) if _framed_digests.get() is None else None
+    try:
+        yield
+    finally:
+        if token is not None:
+            _framed_digests.reset(token)
+
+
+def _framed_key(text_sha256, length, prefix, suffix):
+    if (type(text_sha256) is not bytes or len(text_sha256) != 32 or type(length) is not int
+            or type(prefix) is not bytes or type(suffix) is not bytes):
+        return None
+    return text_sha256, length, prefix, suffix
+
+
+def remember_framed_sha256(text_sha256, length, prefix, suffix, hexdigest):
+    """Record ``sha256(prefix + text + suffix)`` computed with ``sha256(text)``.
+
+    Both digests must come from the same pass over exactly the same characters
+    (``sha256_in_background(text, framed=...)``). Nothing is recorded outside a
+    scope or beyond its bounds.
+    """
+    memo = _framed_digests.get()
+    key = _framed_key(text_sha256, length, prefix, suffix)
+    if memo is None or key is None or type(hexdigest) is not str:
+        return False
+    entries = memo["entries"]
+    frame_bytes = memo["frame_bytes"] + len(prefix) + len(suffix)
+    if key in entries or len(entries) >= MAX_FRAMED_DIGESTS or frame_bytes > MAX_FRAMED_DIGEST_FRAME_BYTES:
+        return False
+    entries[key] = hexdigest
+    memo["frame_bytes"] = frame_bytes
+    return True
+
+
+def known_framed_sha256(text_sha256, length, prefix, suffix):
+    """A framed digest remembered in this walk for the same text digest and frame, or None."""
+    memo = _framed_digests.get()
+    key = _framed_key(text_sha256, length, prefix, suffix) if memo is not None else None
+    return memo["entries"].get(key) if key is not None else None

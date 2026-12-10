@@ -8,6 +8,7 @@ from contextlib import nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from threading import Lock
+from types import SimpleNamespace
 from typing import Callable, Literal
 
 from sqlalchemy import Engine, Select, func, select, text, update
@@ -498,6 +499,7 @@ def _saved_revision_model_content_hash(
     text takes the ordinary full re-encoding. No declared hash is trusted.
     """
     from beta_engine.infrastructure.db.canonical_text import PROOFS
+    from beta_engine.infrastructure.db.exact_text_digest import known_framed_sha256
     from beta_engine.infrastructure.db.text_regions import sha256_update_text
 
     if (revision.revision_id, revision.run_id, revision.branch_id, revision.sequence,
@@ -508,6 +510,43 @@ def _saved_revision_model_content_hash(
     proof = PROOFS.prove(model.payload_json, scope=model.run_id)
     if proof is None:
         return _saved_revision_record_content_hash(revision)
+    prefix, suffix = _content_hash_frame(revision)
+    # The same digest of the same bytes, when this cold walk already hashed
+    # exactly these characters (by their bound SHA-256) in this frame.
+    known = known_framed_sha256(proof.sha256, len(proof.text), prefix, suffix)
+    if known is not None:
+        return known
+    digest = hashlib.sha256(prefix)
+    # proof.text.encode("utf-8"), hashed piecewise without a full copy.
+    sha256_update_text(digest, proof.text, 0, len(proof.text))
+    digest.update(suffix)
+    return digest.hexdigest()
+
+
+def _declared_content_hash_frame(model: BranchSavedRevisionModel):
+    """The content hash frame built from a row's own columns, or None.
+
+    Only a candidate: a framed digest computed with it is reused solely where
+    validation derives the SAME frame bytes from the decoded record.
+    """
+    try:
+        change_summary = _from_json(model.change_summary_json)
+        return _content_hash_frame(SimpleNamespace(
+            revision_id=model.revision_id, run_id=model.run_id, branch_id=model.branch_id,
+            sequence=model.sequence, parent_revision_id=model.parent_revision_id, kind=model.kind,
+            payload_schema_version=model.payload_schema_version, change_summary=change_summary,
+        ))
+    except (TypeError, ValueError, RecursionError):
+        return None
+
+
+def _content_hash_frame(revision) -> tuple[bytes, bytes]:
+    """The canonical envelope bytes before and after the payload's encoding.
+
+    ``canonical_json(envelope)`` is ``prefix + canonical_json(payload) + suffix``
+    (sorted keys, no whitespace), so the content hash is
+    ``sha256(prefix + payload_text + suffix)`` for a proven-canonical payload text.
+    """
     envelope = saved_revision_hash_envelope(
         revision_id=revision.revision_id, run_id=revision.run_id,
         branch_id=revision.branch_id, sequence=revision.sequence,
@@ -515,18 +554,19 @@ def _saved_revision_model_content_hash(
         payload_schema_version=revision.payload_schema_version,
         payload=None, change_summary=revision.change_summary,
     )
-    digest = hashlib.sha256(b"{")
+    parts = [b"{"]
+    frame = None
     for index, key in enumerate(sorted(envelope)):
         if index:
-            digest.update(b",")
-        digest.update(canonical_json(key).encode("utf-8") + b":")
+            parts.append(b",")
+        parts.append(canonical_json(key).encode("utf-8") + b":")
         if key == "payload":
-            # proof.text.encode("utf-8"), hashed piecewise without a full copy.
-            sha256_update_text(digest, proof.text, 0, len(proof.text))
+            frame = b"".join(parts)
+            parts = []
         else:
-            digest.update(canonical_json(envelope[key]).encode("utf-8"))
-    digest.update(b"}")
-    return digest.hexdigest()
+            parts.append(canonical_json(envelope[key]).encode("utf-8"))
+    parts.append(b"}")
+    return frame, b"".join(parts)
 
 
 def _declared_global_identity(model: BranchSavedRevisionModel):
@@ -2977,12 +3017,14 @@ class SimulationPersistenceRepository:
             # proof keeps a text alive; every ancestor's text is released after
             # its proof and verified again from this snapshot when validated.
             from beta_engine.infrastructure.db.canonical_text import exact_text_layout_scope
+            from beta_engine.infrastructure.db.exact_text_digest import framed_digest_scope
 
             # Every ancestor proven below is proven again, from a fresh read of
             # the same snapshot, by its own validation. Within this walk only,
             # that second verification of the same characters against the same
-            # reference characters reuses this layout (canonical_text).
-            with exact_text_layout_scope():
+            # reference characters reuses this layout (canonical_text), and its
+            # content hash reuses the frame digest of the same characters.
+            with exact_text_layout_scope(), framed_digest_scope():
                 self._prove_cold_lineage_texts(session, head_model, unproven)
                 head_decoded = {}
                 if not is_global_slot_row(head_model, repository=self, _decoded_out=head_decoded):
@@ -3011,7 +3053,7 @@ class SimulationPersistenceRepository:
 
     def _prove_cold_lineage_text(self, session, revision_id, *, is_head):
         from beta_engine.infrastructure.db.canonical_text import PROOFS, bind_exact_text_sha256
-        from beta_engine.infrastructure.db.exact_text_digest import sha256_in_background
+        from beta_engine.infrastructure.db.exact_text_digest import remember_framed_sha256, sha256_in_background
         from beta_engine.infrastructure.db.native_fork_runtime_state import (
             load_unloaded_saved_v2_text,
             release_snapshot_saved_text,
@@ -3030,12 +3072,23 @@ class SimulationPersistenceRepository:
         if is_head:
             return PROOFS.prove(text, scope=model.run_id)
         # The release below needs SHA-256 of exactly this text. Hash it in a
-        # helper thread while this one proves it.
-        pending_digest = sha256_in_background(text)
+        # helper thread while this one proves it; the same chunks also feed this
+        # revision's content hash frame, which its validation would otherwise
+        # compute in a second pass over the re-read text (see
+        # _saved_revision_model_content_hash: reused only for the same text
+        # digest and the same frame bytes).
+        frame = _declared_content_hash_frame(model)
+        pending_digest = sha256_in_background(text, framed=frame)
         proof = PROOFS.prove(text, scope=model.run_id)
-        digest = pending_digest()
+        if frame is not None:
+            digest, framed_hexdigest = pending_digest()
+        else:
+            digest, framed_hexdigest = pending_digest(), None
         if proof is not None:
             bind_exact_text_sha256(proof, digest, scope=model.run_id)
+            if framed_hexdigest is not None:
+                # Only a proven-canonical text is hashed in this frame by validation.
+                remember_framed_sha256(digest, len(text), *frame, framed_hexdigest)
         remember_snapshot_text_sha256(session, model, text, digest)
         release_snapshot_saved_text(session, model.run_id, revision_id, repository=self)
         return proof

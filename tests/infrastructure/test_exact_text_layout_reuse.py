@@ -370,3 +370,66 @@ def test_no_states_outside_an_operation_or_across_paths(small_steps):
         assert span_canonical_hash(proof, STATE) == plain(proof, STATE)
         assert sum(small_steps) >= len(span(proof, STATE))
     assert canonical_text._operation_proofs.get() is None
+
+
+@pytest.mark.parametrize("chunk", [1, 3, 4096])
+@pytest.mark.parametrize("text", ["", "a", "plain ascii " * 1000, "é日本🎾x" * 777])
+def test_framed_background_digest_is_both_digests_of_the_same_characters(monkeypatch, chunk, text):
+    monkeypatch.setattr(exact_text_digest, "_BACKGROUND_CHUNK_CHARACTERS", chunk)
+    prefix, suffix = b'{"a":1,"payload":', b',"z":2}'
+    digest, framed = sha256_in_background(text, framed=(prefix, suffix))()
+    assert digest == sha(text)
+    assert framed == hashlib.sha256(prefix + text.encode("utf-8") + suffix).hexdigest()
+
+
+@pytest.mark.parametrize("framed", [("a", b""), (b"", "z"), [b"", b""], (b"",), (b"", b"", b"")])
+def test_framed_background_digest_requires_two_byte_frames(framed):
+    with pytest.raises(TypeError):
+        sha256_in_background("text", framed=framed)
+
+
+def test_framed_background_digest_raises_what_the_direct_encoding_raises(monkeypatch):
+    monkeypatch.setattr(exact_text_digest, "_BACKGROUND_CHUNK_CHARACTERS", 3)
+    with pytest.raises(UnicodeEncodeError):
+        sha256_in_background("ok" * 10 + "\ud800", framed=(b"{", b"}"))()
+
+
+def test_framed_digest_is_reused_only_inside_a_walk_for_the_same_text_digest_and_frame():
+    text, prefix, suffix = "payload", b"{", b"}"
+    value = hashlib.sha256(prefix + text.encode() + suffix).hexdigest()
+    # Outside a walk nothing is remembered or found.
+    assert exact_text_digest.remember_framed_sha256(sha(text), len(text), prefix, suffix, value) is False
+    assert exact_text_digest.known_framed_sha256(sha(text), len(text), prefix, suffix) is None
+    with exact_text_digest.framed_digest_scope():
+        assert exact_text_digest.remember_framed_sha256(sha(text), len(text), prefix, suffix, value)
+        assert exact_text_digest.known_framed_sha256(sha(text), len(text), prefix, suffix) == value
+        # A different text, length or frame byte misses.
+        assert exact_text_digest.known_framed_sha256(sha("payloaD"), len(text), prefix, suffix) is None
+        assert exact_text_digest.known_framed_sha256(sha(text), len(text) + 1, prefix, suffix) is None
+        assert exact_text_digest.known_framed_sha256(sha(text), len(text), b"{ ", suffix) is None
+        assert exact_text_digest.known_framed_sha256(sha(text), len(text), prefix, b" }") is None
+        # No digest, a hex string or a short digest never forms a key.
+        assert exact_text_digest.known_framed_sha256(None, len(text), prefix, suffix) is None
+        assert exact_text_digest.known_framed_sha256(sha(text).hex(), len(text), prefix, suffix) is None
+        assert exact_text_digest.remember_framed_sha256(sha(text)[:31], len(text), prefix, suffix, value) is False
+        # The first recorded value for a key is kept.
+        assert exact_text_digest.remember_framed_sha256(sha(text), len(text), prefix, suffix, "0" * 64) is False
+        assert exact_text_digest.known_framed_sha256(sha(text), len(text), prefix, suffix) == value
+        with exact_text_digest.framed_digest_scope():  # nested: the same walk memo
+            assert exact_text_digest.known_framed_sha256(sha(text), len(text), prefix, suffix) == value
+    assert exact_text_digest.known_framed_sha256(sha(text), len(text), prefix, suffix) is None
+
+
+def test_framed_digest_memo_is_bounded_in_entries_and_frame_bytes(monkeypatch):
+    monkeypatch.setattr(exact_text_digest, "MAX_FRAMED_DIGESTS", 3)
+    monkeypatch.setattr(exact_text_digest, "MAX_FRAMED_DIGEST_FRAME_BYTES", 10)
+    with exact_text_digest.framed_digest_scope():
+        stored = [exact_text_digest.remember_framed_sha256(sha(str(i)), 1, b"{", b"}", "h")
+                  for i in range(5)]
+        assert stored == [True, True, True, False, False]
+        memo = exact_text_digest._framed_digests.get()
+        assert len(memo["entries"]) == 3 and memo["frame_bytes"] == 6
+    with exact_text_digest.framed_digest_scope():
+        assert exact_text_digest.remember_framed_sha256(sha("a"), 1, b"x" * 6, b"y" * 5, "h") is False
+        assert exact_text_digest.remember_framed_sha256(sha("a"), 1, b"x" * 5, b"y" * 5, "h") is True
+        assert exact_text_digest._framed_digests.get()["frame_bytes"] == 10

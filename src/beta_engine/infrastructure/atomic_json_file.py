@@ -59,7 +59,16 @@ def fsync_directory(directory: Path) -> None:
         os.close(descriptor)
 
 
+def note_published() -> None:
+    """The request's new file is now the one readers see: a later fault is no rollback."""
+    # Imported lazily: the database package imports this module's users.
+    from beta_engine.infrastructure.db.commit_tracking import note_committed_write
+
+    note_committed_write()
+
+
 def replace_json_file(path: Path, payload: object) -> None:
     with stage_json_file(path, payload) as temporary:
         temporary.replace(path)
+        note_published()
     fsync_directory(path.parent)

@@ -40,6 +40,14 @@ def create_sqlite_engine(settings: DatabaseSettings) -> Engine:
             cursor = dbapi_connection.cursor()
             cursor.execute("PRAGMA foreign_keys=ON")
             cursor.execute("PRAGMA journal_mode=WAL")
+            # Some SQLite builds (e.g. Ubuntu's libsqlite3) compile in
+            # SECURE_DELETE, which zero-fills every page freed by a
+            # transaction. Rewriting a large live row then writes its old
+            # overflow chain a second time, to the WAL and again to the main
+            # file at checkpoint. FAST still clears deleted content on b-tree
+            # pages that are written anyway and never adds I/O. File format,
+            # durability (synchronous) and transaction semantics are unchanged.
+            cursor.execute("PRAGMA secure_delete=FAST")
             cursor.close()
 
     from beta_engine.infrastructure.db.saved_v2_hooks import configure_new_run_storage

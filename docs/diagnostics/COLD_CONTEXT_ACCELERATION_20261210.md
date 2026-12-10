@@ -13,6 +13,11 @@ criterion.
   times out (120.1 s, as on assignment). This branch completed every 120 s
   transport run: 101.1 s and 102.8 s pinned to CPU 0, 100.5 s unpinned on
   4 vCPU, with the same response as `buuk`. Cold Inspect under 120 s: 99.3 s.
+* **Final head merged with current `buuk` (`a965af9`):** every 120 s run
+  completed (Preview 104.0–108.9 s ×3, Inspect 108.6 / 118.9 s) where current
+  `buuk` `fbf88d9` timed out every time, on a runner that was by then 15–25 %
+  slower for every commit. Inspect has little margin (see *Merged with current
+  `buuk`*).
 * **Cold Preview, diagnostic transport, alternating fresh processes, pinned
   CPU 0:** `buuk` 118.3 / 121.3 s → branch 97.6 / 98.1 s, mean
   119.8 → 97.8 s (**−18.4 %**). Unpinned 4 vCPU: 120.2 → 95.7 s (−20.4 %).

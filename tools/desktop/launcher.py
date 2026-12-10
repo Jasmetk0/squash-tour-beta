@@ -541,7 +541,13 @@ def offline_backup(root: Path, data: Path, destination: Path) -> dict:
                     os.link(temporary, destination)
             except FileExistsError as exc:
                 raise LaunchError("Backup destination already exists.") from exc
-            _fsync_folder(destination.parent)
+            try:
+                _fsync_folder(destination.parent)
+            except OSError as exc:
+                raise LaunchError(
+                    "The backup archive was published, but its durability could not be confirmed. "
+                    "Verify it at " + str(destination) + " before retrying; original data is unchanged."
+                ) from exc
             return {**result, "archive": str(destination)}
         except OSError as exc:
             if _is_space_error(exc):

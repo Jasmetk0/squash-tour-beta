@@ -323,3 +323,20 @@ def test_verified_backup_never_publishes_over_an_existing_destination(tmp_path):
     assert refused.value.code == "destination_exists"
     assert sorted(p.name for p in destination.iterdir()) == ["someone-else.txt"]
     assert vb.incomplete_parts(tmp_path) == []
+
+
+def test_directory_sync_failure_after_publish_reports_uncertain_durability(
+    running_data, tmp_path, monkeypatch
+):
+    program, data, _ = running_data
+    destination = tmp_path / "backups" / "post-publish.zip"
+
+    def fail_after_publish(folder):
+        assert folder == destination.parent
+        assert destination.is_file()
+        raise OSError(errno.ENOSPC, "directory sync failed")
+
+    monkeypatch.setattr(launcher, "_fsync_folder", fail_after_publish)
+    with pytest.raises(launcher.LaunchError, match="published.*could not be confirmed"):
+        launcher.offline_backup(program, data, destination)
+    assert launcher.verify_offline_backup(destination)["verified"] is True

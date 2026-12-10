@@ -327,6 +327,36 @@ def l2_replay(args):
                           "store_bytes": Path(args.store).stat().st_size}) + "\n")
 
 
+def _strip(value):
+    """Sporting projection: every fingerprint/digest-like binding removed (K-21/K-22 differ by design)."""
+    if isinstance(value, dict):
+        return {k: _strip(v) for k, v in value.items()
+                if "fingerprint" not in k and k not in ("root", "previous", "input")}
+    if isinstance(value, list | tuple):
+        return [_strip(v) for v in value]
+    return value
+
+
+def sporting_digest(rt, result, new_events, action):
+    """Digest of what a step changed sportingly (results, new events, ranking, lifecycle)."""
+    import hashlib
+
+    body = {"result": _strip(result)}
+    if new_events:
+        body["events"] = [_strip(e.model_dump(mode="json")) for e in rt.cp.events[-new_events:]]
+    if action in ("transition", "season-transition"):
+        body["ranking"] = _strip(rt.state.rankings[-1].model_dump(mode="json"))
+        life = rt.lifecycle.get(rt.cp.week.ordinal)
+        body["life"] = _strip(life.model_dump(mode="json")) if life is not None else None
+        body["health"] = _strip(rt.health.model_dump(mode="json")) if rt.health is not None else None
+    text = json.dumps(body, sort_keys=True, separators=(",", ":"))
+    digest = hashlib.sha256(text.encode()).hexdigest()[:16]
+    if os.environ.get("G2_SPORT_DUMP"):  # equivalence debugging: keep the compared projection
+        with open(f"{os.environ['G2_SPORT_DUMP']}-{action}-{digest}.json", "w") as out:
+            out.write(json.dumps(body, sort_keys=True, indent=1))
+    return digest
+
+
 class _Driver:
     """One self-driven season plan over a Gen II runtime (``l2-drive``)."""
 
@@ -335,15 +365,21 @@ class _Driver:
         from beta_engine.experiment_gen2.parallel_slots import install_from_env
         from beta_engine.experiment_gen2.runtime_l4 import runtime_class
 
+        from beta_engine.experiment_gen2 import runtime_l5
+
         self.args, self.out = args, out
-        self.runtime = runtime_class()  # G2_L4=1 selects Gen II-L4
+        self.l5 = runtime_l5.enabled()  # G2_L5=1 selects Gen II-L5 (own store format)
+        self.runtime = runtime_l5.L5Runtime if self.l5 else runtime_class()  # G2_L4=1 selects Gen II-L4
         self.pool = install_from_env()  # G2_PARALLEL=N: slot matches in N worker processes
-        self.store = L2Store(args.store)
+        self.store = runtime_l5.L5Store(args.store) if self.l5 else L2Store(args.store)
         t = time.perf_counter()
         self.rt = self.runtime.open(self.store, "run", "branch", semantic=True)
-        self.write({"op": "open", "wall": round(time.perf_counter() - t, 4), **_rss()})
+        self.write({"op": "open", "wall": round(time.perf_counter() - t, 4), **_rss(),
+                    "counters": self.store.counters.as_dict()})
         # Continue numbering after revisions already in the store (resumed drives).
-        self.counter = self.store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0]
+        self.counter = (self.store.revision_numbering() if self.l5 else
+                        self.store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0])
+        self.sport = os.environ.get("G2_SPORT") == "1"
 
     def write(self, record):
         self.out.write(json.dumps(record) + "\n")
@@ -360,12 +396,21 @@ class _Driver:
             "expected_tour_fingerprint": view["tour_fingerprint"], "seed": 231, "operator_label": "Admin",
             "audit_reason": "Reviewed actual configured native Tour operation", "data": data or {}})
         rt.timers.clear()
+        before = self._events_total()
         wall, cpu = time.perf_counter(), time.process_time()
         preview = rt.preview(cmd)[0]
-        rt.execute({"command": cmd.model_dump(mode="json"),
-                    "expected_preview_fingerprint": preview["preview_fingerprint"], "explicit_confirmation": True})
-        return {"action": action, "name": name, "execute": round(time.perf_counter() - wall, 4),
-                "execute_cpu": round(time.process_time() - cpu, 4)}
+        result = rt.execute({"command": cmd.model_dump(mode="json"),
+                             "expected_preview_fingerprint": preview["preview_fingerprint"],
+                             "explicit_confirmation": True})
+        rec = {"action": action, "name": name, "execute": round(time.perf_counter() - wall, 4),
+               "execute_cpu": round(time.process_time() - cpu, 4)}
+        if self.sport:
+            rec["sport"] = sporting_digest(rt, result, self._events_total() - before, action)
+        return rec
+
+    def _events_total(self):
+        rt = self.rt
+        return rt.events_total() if hasattr(rt, "events_total") else len(rt.cp.events)
 
     def save(self, rec):
         rt = self.rt
@@ -373,8 +418,10 @@ class _Driver:
         wall = time.perf_counter()
         rt.save(f"g2-drive-{self.counter:06d}")
         rec.update(save=round(time.perf_counter() - wall, 4), timers={k: round(v, 4) for k, v in rt.timers.items()},
-                   week=[rt.cp.week.season_index, rt.cp.week.week], events=len(rt.cp.events),
-                   receipts=len(rt.state.receipts), evicted=getattr(rt, "evicted_matches", 0), **_rss())
+                   week=[rt.cp.week.season_index, rt.cp.week.week], events=self._events_total(),
+                   receipts=rt.receipts_total() if hasattr(rt, "receipts_total") else len(rt.state.receipts),
+                   window=[len(rt.cp.events), len(rt.state.receipts), len(rt.state.editions)],
+                   evicted=getattr(rt, "evicted_matches", 0), **_rss())
         self.write(rec)
 
     def enter_due_editions(self, week):
@@ -490,6 +537,16 @@ class _Driver:
             pool.close()
 
 
+def l5_migrate(args):
+    """Start a Gen II-L5 store at the HEAD of an L2/L3/L4 store (migration boundary)."""
+    from beta_engine.experiment_gen2.runtime_l5 import migrate_from_l2
+
+    started = time.perf_counter()
+    out = migrate_from_l2(args.src, args.dst, semantic=not args.no_semantic)
+    print(json.dumps({"op": "migrate", "wall": round(time.perf_counter() - started, 3), **out, **_rss(),
+                      "store_bytes": Path(args.dst).stat().st_size}))
+
+
 def l2_drive(args):
     """Gen II-L2 plays the same season plan by itself (no reference engine).
 
@@ -534,6 +591,11 @@ def main():
     p.add_argument("--no-semantic", action="store_true")
     p.add_argument("--compress", action="store_true", help="create the store in the opt-in l2z (zlib) format")
     p.set_defaults(fn=l2_replay)
+    p = sub.add_parser("l5-migrate")
+    p.add_argument("src")
+    p.add_argument("dst")
+    p.add_argument("--no-semantic", action="store_true")
+    p.set_defaults(fn=l5_migrate)
     p = sub.add_parser("l2-drive")
     p.add_argument("store")
     p.add_argument("--log", required=True)

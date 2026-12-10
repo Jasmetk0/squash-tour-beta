@@ -1,0 +1,1402 @@
+"""EXPERIMENT — DO NOT MERGE. Gen II-L5 (Phase 8): bounded current state, closed history as segments.
+
+Gen II-L2..L4 keep every production history model in RAM and step it as a
+whole: the Tour authority (every Edition with its embedded ranking snapshot,
+every receipt, ranking and transition), every checkpoint event and every
+lifecycle/Health week. L5 executes the SAME production commands over a
+**window**:
+
+* Tour: Editions not yet closed, the last transitions/rankings (plus those
+  that announced a still-open Edition), the receipts of the current week;
+* checkpoint: the events from the Sporting Week that opened the earliest
+  still-open week (``players`` folds from that event, exactly);
+* lifecycle / Health: the last two weekly states.
+
+Everything older is CLOSED at each week boundary into authenticated segments
+of the content-addressed store (``l5store``) and leaves RAM. What later steps
+still need from closed history is kept as small authenticated **summaries**:
+the published ranking results of closed Editions while they can still count,
+the first application of each player, and exact key sets / Bloom filters of
+closed identities (command, Edition) for collision checks.
+
+New, UNAPPROVED contracts (Phase 8, see the report):
+
+* K-21 split-invariant sequence fingerprint. A Tour/checkpoint/lifecycle
+  fingerprint commits to each history sequence as (count, chained accumulator
+  of element digests) instead of the flat canonical hash of the whole text.
+  Moving the closed/window boundary never changes a fingerprint, and there is
+  no 4 096-event limit. Element texts remain the production canonical JSON.
+* K-22 Official ranking input fingerprint: rows, points and counted results
+  are computed by the production function from every result that can still
+  count; ``input_fingerprint`` commits to ALL confirmed results through the
+  same split-invariant accumulator over Editions instead of hashing every
+  historical result again.
+* K-23 window validation: the production whole-history validators of the Tour
+  run over the window; checks spanning the closed boundary are folded at
+  append time (immutable closed elements) or answered by the summaries.
+* Closing policy ``g2.l5.closing.v1`` (deterministic, part of the contract).
+
+Production fingerprint contracts are NOT reproduced: an L5 history is
+sporting-equivalent to L4 (identical matches, results, rankings, lifecycle),
+not byte-equivalent. The CHECK harness compares sporting projections.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import json
+import os
+import time
+from types import SimpleNamespace
+from unittest import mock
+
+from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
+from beta_engine.experiment_gen2.l5hash import CheckpointHash
+from beta_engine.experiment_gen2.l5store import HEADER_L5, ClosedSeq, L5Store, digest_text
+from beta_engine.experiment_gen2.ledger import GENESIS, G2ConflictError, G2IntegrityError, draft_link_of, sha, u_text
+from beta_engine.experiment_gen2.runtime_l2 import (
+    MIRRORED,
+    TOUR_SEQS,
+    TOUR_SUMMARY,
+    G2Unsupported,
+    L2Runtime,
+    _fault,
+    _Mirror,
+    _tour_elements,
+    _validation_plan,
+)
+
+# 0 keeps every lifecycle/Health state live: production Health preparation and
+# native birth replay read the complete chain from week 0 (see K-24 in the report).
+def _ORIGINAL_CP_FINGERPRINT(cp):
+    """Production fingerprint of a checkpoint that is not this runtime's lineage."""
+    from beta_engine.domain.run_packages import canonical_hash
+
+    return canonical_hash(cp.model_dump(mode="json"))
+
+
+LIFE_WINDOW = int(os.environ.get("G2_L5_LIFE", "0"))
+CLOSING_POLICY = "g2.l5.closing.v1"
+SEQ_NAMES = tuple(f"tour.{f}" for f in TOUR_SEQS) + ("cp.events", "lifecycle.states", "health.states")
+# Closed-only derived sequences (no live window): every Submission of a closed
+# Edition, in Edition order. Production birth replay, Turn Pro and the ranking
+# adoption proof bind ALL submission fingerprints, not only the first per player.
+CLOSED_ONLY = ("tour.submissions",)
+
+
+class ClosedPlayed(tuple):
+    """Window continuations whose ``len`` also counts the closed ones (K-25).
+
+    Production numbers a slot's matches from ``len(played_continuations)``;
+    iteration yields the window only, closed identities are rejected by the
+    closed key check instead (``_check_new_identities``)."""
+
+    closed = 0
+
+    def __len__(self):
+        return self.closed + tuple.__len__(self)
+
+
+class AllSubmissions(tuple):
+    """Marks a submissions tuple that already carries the closed prefix."""
+FP_DOMAIN = {"tour": "g2.l5.fp.tour.v1", "cp": "g2.l5.fp.checkpoint.v1"}
+CHECK = os.environ.get("G2_L5_CHECK") == "1"
+TERMINAL = "calendar_terminal_edition_result.v1"
+_L5_PLANS = {}
+
+
+def enabled():
+    return os.environ.get("G2_L5") == "1"
+
+
+def acc_step(acc, digest):
+    return hashlib.sha256(f"g2.l5.acc.v1\x00{acc}\x00{digest}".encode()).hexdigest()
+
+
+def acc_fold(acc, digests):
+    for digest in digests:
+        acc = acc_step(acc, digest)
+    return acc
+
+
+class _Sink:
+    """Blobs written during a step land in the store only inside Save's transaction."""
+
+    def __init__(self, store):
+        self.store, self.pending = store, {}
+        self.counters = store.counters
+
+    def put_blob(self, text, digest=None):
+        digest = digest or digest_text(text)
+        if digest not in self.pending and not self.store.has_blob(digest):
+            self.pending[digest] = text
+        return digest
+
+    def get_blob(self, digest):
+        text = self.pending.get(digest)
+        return text if text is not None else self.store.get_blob(digest)
+
+    def get_json(self, digest):
+        return json.loads(self.get_blob(digest))
+
+    def get_blobs(self, digests):
+        out = {d: self.pending[d] for d in digests if d in self.pending}
+        rest = [d for d in digests if d not in out]
+        if rest:
+            out.update(self.store.get_blobs(rest))
+        return out
+
+    def flush(self):
+        for digest, text in self.pending.items():
+            self.store.put_blob(text, digest)
+        self.pending = {}
+
+
+class Window:
+    """One logical sequence in RAM: closed (base, acc) + window objects."""
+
+    __slots__ = ("base", "acc", "objs", "digests")
+
+    def __init__(self, base, acc, objs, digests):
+        self.base, self.acc, self.objs, self.digests = base, acc, list(objs), list(digests)
+
+    @property
+    def count(self):
+        return self.base + len(self.objs)
+
+
+class _Receipts:
+    """``receipt_ids`` of L2 over window receipts + authenticated closed identities."""
+
+    def __init__(self, runtime):
+        self.rt = runtime
+
+    def _window(self):
+        return {r.command_id: r for r in self.rt.state.receipts}
+
+    def get(self, command_id, default=None):
+        found = self._window().get(command_id)
+        if found is not None:
+            return found
+        if self.rt.closed_has("cmd:" + command_id):
+            return self.rt.history_receipt(command_id)
+        return default
+
+    def __contains__(self, command_id):
+        return self.get(command_id) is not None
+
+    def __setitem__(self, key, value):
+        pass  # the window Tour is the source
+
+
+class L5Runtime(L2Runtime):
+    """Gen II-L5 runtime (see module docstring)."""
+
+    def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
+        from beta_engine.experiment_gen2 import runtime_l2
+
+        if not runtime_l2.INCR or runtime_l2.CHECK:
+            raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
+        super().__init__(store, run_id, branch_id, pointer=pointer)
+        self._evict = False
+        self._digests = {}  # id(obj) -> (obj, digest)
+        self.sink = _Sink(store)
+        self.closed = {}
+        self.summary = {}
+        self.history_lru = {}
+        self.closings = []
+        self.counters = store.counters
+
+    # ================================================================ open
+    @classmethod
+    def open(cls, store, run_id, branch_id, *, semantic=True, recover=True, pointer=None):
+        self = cls(store, run_id, branch_id, pointer=pointer)
+        self._semantic = semantic
+        started = time.perf_counter()
+        self._load_head(semantic=semantic)
+        self.timers["open"] = time.perf_counter() - started
+        if recover:
+            self.recovery = self._recover_draft()
+        return self
+
+    def _load_head(self, *, semantic, head=None):
+        store = self.store
+        rid, root = head if head is not None else store.branch_head(self.run_id, self.pointer_id)
+        header = store.read_header(self.run_id, rid, root)
+        if self.pointer_id != self.branch_id and head is None:
+            fork = header.get("fork") or {}
+            chain_ok = fork.get("sporting_branch_id") == self.branch_id or header.get("sporting_branch_id") == self.branch_id
+            if not chain_ok:
+                raise G2IntegrityError("Branch pointer has no authenticated fork from this sporting Branch")
+        if header.get("sporting_branch_id", self.branch_id) != self.branch_id:
+            raise G2IntegrityError("Revision belongs to another sporting Branch")
+        self._decode(rid, root, header)
+
+    def _decode(self, rid, root, header):
+        from beta_engine.domain.calendar.run_calendar import RunCalendar
+        from beta_engine.infrastructure.db.calendar_standalone_match_state import (
+            _parse_saved_calendar_match_evidence,
+        )
+        from beta_engine.infrastructure.db.initial_world_state import load_saved_initial_world
+        from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
+
+        store = self.store
+        self.sink = _Sink(store)
+        self._digests = {}
+        comps = header["components"]
+        summary = store.get_json(header["summary"])
+        if summary.get("kind") != "g2.l5.summary.v1" or summary.get("closing_policy") != CLOSING_POLICY:
+            raise G2IntegrityError("Closed-history summary has a foreign identity")
+        self.summary = summary
+        self.cp_hash = CheckpointHash.from_json(summary["cp_hash"], self._event_text)
+        self.closed = {}
+        self._closed_subs = None
+        for name in SEQ_NAMES + CLOSED_ONLY:
+            data = summary["closed"][name]
+            seq = ClosedSeq(name, data["base"], data["pages"], data["tail"])
+            seq.load(store, keys=name in ("tour.receipts", "tour.editions", "cp.events"))
+            self.closed[name] = seq
+        if self.cp_hash.closed != self.closed["cp.events"].base:
+            raise G2IntegrityError("Checkpoint hash state does not cover exactly the closed events")
+        top = store.get_blobs([d for d in header["top"].values() if d])
+        payload = {k: (json.loads(top[d]) if d else None) for k, d in header["top"].items()}
+        payload["content"] = {}
+        manifests = {}
+        texts = {}
+        for name, digest in comps.items():
+            text = store.get_blob(digest)
+            if name in (TOUR_KEY, CP_KEY, LIFECYCLE_KEY, HEALTH_KEY):
+                manifests[name] = json.loads(text)
+            else:
+                texts[name] = text
+                payload["content"][name] = json.loads(text)
+        self.comp_texts = texts
+        self.manifest_digests = dict(comps)
+        windows = {}
+        for name, manifest in manifests.items():
+            for seq_name, part in manifest["seqs"].items():
+                closed = self.closed[seq_name]
+                if part["base"] != closed.base or part["closed_root"] != closed.root:
+                    raise G2IntegrityError(f"{seq_name}: manifest and closed summary disagree")
+                if (part["count"] != part["base"] + len(part["window"])
+                        or acc_fold(part["closed_acc"], part["window"]) != part["acc"]):
+                    raise G2IntegrityError(f"{seq_name}: window does not extend its closed accumulator")
+                windows[seq_name] = part
+        wanted = [d for part in windows.values() for d in part["window"]]
+        wanted += [manifests[TOUR_KEY]["root_tour"], manifests[CP_KEY]["root_cp"]]
+        blobs = store.get_blobs(wanted)
+        self.windows = {}
+        cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"], blobs)
+        state = self._decode_tour(manifests[TOUR_KEY], {f: windows[f"tour.{f}"] for f in TOUR_SEQS}, blobs)
+        life = self._decode_list(windows["lifecycle.states"], blobs, "lifecycle.states")
+        health = self._decode_list(windows["health.states"], blobs, "health.states")
+        self.payload = payload
+        payload["content"][LIFECYCLE_KEY] = {"fingerprint": comps[LIFECYCLE_KEY],
+                                             "states": [json.loads(blobs[d]) for d in windows["lifecycle.states"]["window"]]}
+        payload["content"][HEALTH_KEY] = {"fingerprint": comps[HEALTH_KEY],
+                                          "states": [json.loads(blobs[d]) for d in windows["health.states"]["window"]]}
+        self.clock = RunCalendar.from_metadata(payload["run"]["run_calendar"])
+        self.world = load_saved_initial_world(payload, run_id=self.run_id, branch_id=self.branch_id)
+        self.evidence = _parse_saved_calendar_match_evidence(payload, run_id=self.run_id, branch_id=self.branch_id)
+        self.source = load_saved_run_prospect_source(payload, run_id=self.run_id)
+        self.health = health[-1] if health else None
+        self.lifecycle = {s.week.ordinal: s for s in life}
+        self._saved_life, self._saved_health = tuple(life), tuple(health)
+        self._draft_life, self._draft_health = [], []
+        self.cp = self.saved = cp
+        self.state = self.signed = state
+        self._validated = _tour_elements(state)
+        with self._step_scope():
+            state = self._validate_tour(state)  # K-23 window validation of the decoded HEAD
+        self.cp_fp = self.cp_fingerprint(cp)
+        self.tour_fingerprint = self.tour_fingerprint_of(state)
+        if (state.checkpoint_fingerprint != self.cp_fp or (state.run_id, state.branch_id) != (self.run_id, self.branch_id)
+                or state.schema_version != "calendar_tour_authority.v5"):
+            raise G2IntegrityError("Tour authority does not bind this checkpoint/Run/Branch")
+        if self.tour_fingerprint != header["tour_fingerprint"] or self.cp_fp != header["checkpoint_fingerprint"]:
+            raise G2IntegrityError("HEAD fingerprints differ from the decoded window")
+        self.head_id, self.head_root, self.header = rid, root, header
+        self.receipt_ids = _Receipts(self)
+        self.pending, self.draft_link, self.draft_version = [], GENESIS, 0
+        self._journal_digests = None
+        if self.mirror is not None:
+            self.mirror.close()
+        self.mirror = _Mirror(payload, self.run_id, self.branch_id)
+        self._verified = False
+
+    def _strict(self, text, model):
+        from pydantic import TypeAdapter
+
+        if isinstance(model, type) and hasattr(model, "model_validate_json"):
+            return model.model_validate_json(text)
+        return TypeAdapter(model).validate_json(text)
+
+    def _decode_cp(self, manifest, part, blobs):
+        from beta_engine.domain.tournaments.calendar_global_slots import GlobalCompetitionCheckpoint
+        from beta_engine.experiment_gen2.runtime_l4 import _event_model
+
+        cls = GlobalCompetitionCheckpoint
+        root = self._strict(blobs[manifest["root_cp"]], cls.model_fields["competition_root"].annotation)
+        events = []
+        for digest in part["window"]:
+            text = blobs[digest]
+            event = _event_model(json.loads(text)).model_validate_json(text)
+            self._remember(event, digest)
+            events.append(event)
+        frame = manifest["frame"]
+        cp = cls.model_construct(**{k: frame[k] for k in ("schema_version", "run_id", "branch_id")},
+                                 competition_root=root, events=tuple(events))
+        for validator in cls.__pydantic_decorators__.model_validators.values():
+            validator.func(cp)
+        self._remember(root, manifest["root_cp"])
+        self.windows["cp.events"] = Window(part["base"], part["closed_acc"], events, part["window"])
+        return cp
+
+    def _decode_tour(self, manifest, parts, blobs):
+        from pydantic import TypeAdapter
+
+        from beta_engine.domain.tournaments.calendar_global_slots import GlobalTourState
+
+        cls = GlobalTourState
+        fields = cls.model_fields
+        values = {}
+        for name, value in manifest["frame"].items():
+            values[name] = TypeAdapter(fields[name].annotation).validate_json(u_text(value))
+        root = self._strict(blobs[manifest["root_tour"]], fields["competition_root_tour"].annotation)
+        self._remember(root, manifest["root_tour"])
+        values["competition_root_tour"] = root
+        for f in TOUR_SEQS:
+            element_type = fields[f].annotation.__args__[0]
+            objs = []
+            for digest in parts[f]["window"]:
+                obj = self._strict(blobs[digest], element_type)
+                self._remember(obj, digest)
+                objs.append(obj)
+            values[f] = tuple(objs)
+            self.windows[f"tour.{f}"] = Window(parts[f]["base"], parts[f]["closed_acc"], objs, parts[f]["window"])
+        missing = set(fields) - set(values)
+        if missing - {k for k, v in fields.items() if not v.is_required()}:
+            raise G2IntegrityError(f"Tour frame lacks {sorted(missing)}")
+        return cls.model_construct(**values)
+
+    def _decode_list(self, part, blobs, seq_name):
+        from beta_engine.infrastructure.db.player_health_state import _parse_health_json
+        from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
+
+        parse = _parse_lifecycle_json if seq_name == "lifecycle.states" else _parse_health_json
+        objs = []
+        for digest in part["window"]:
+            obj = parse(blobs[digest])
+            self._remember(obj, digest)
+            objs.append(obj)
+        self.windows[seq_name] = Window(part["base"], part["closed_acc"], objs, part["window"])
+        return objs
+
+    # ================================================================ digests / fingerprints
+    def _remember(self, obj, digest):
+        self._digests[id(obj)] = (obj, digest, None)
+
+    def digest_of(self, obj, *, put=False):
+        """Digest of an element's production canonical text; ``put`` stages the text for Save."""
+        known = self._digests.get(id(obj))
+        if known is not None and known[0] is obj:
+            if put and known[2] is not None:
+                self.sink.put_blob(known[2], known[1])
+                self._digests[id(obj)] = (obj, known[1], None)
+            return known[1]
+        text = u_text(obj.model_dump(mode="json"))
+        digest = digest_text(text)
+        if put:
+            self.sink.put_blob(text, digest)
+        self._digests[id(obj)] = (obj, digest, None if put else text)
+        return digest
+
+    def _seq_commit(self, seq_name, objs):
+        window = self.windows[seq_name]
+        return {"count": window.base + len(objs), "acc": acc_fold(window.acc, [self.digest_of(o) for o in objs])}
+
+    def tour_manifest(self, state, *, physical=False):
+        frame = state.model_dump(mode="json", exclude={*TOUR_SEQS, "competition_root_tour"})
+        seqs = {}
+        for f in TOUR_SEQS:
+            objs = getattr(state, f)
+            seqs[f"tour.{f}"] = self._seq_commit(f"tour.{f}", objs)
+            if physical:
+                seqs[f"tour.{f}"].update(self._physical(f"tour.{f}", objs))
+        return {"kind": FP_DOMAIN["tour"], "frame": frame,
+                "root_tour": self.digest_of(state.competition_root_tour, put=physical),
+                "seqs": seqs}
+
+    def cp_manifest(self, cp, *, physical=False):
+        frame = {"schema_version": cp.schema_version, "run_id": cp.run_id, "branch_id": cp.branch_id}
+        seq = self._seq_commit("cp.events", cp.events)
+        if physical:
+            seq.update(self._physical("cp.events", cp.events))
+        return {"kind": FP_DOMAIN["cp"], "frame": frame, "root_cp": self.digest_of(cp.competition_root, put=physical),
+                "seqs": {"cp.events": seq}}
+
+    def _physical(self, seq_name, objs):
+        window, closed = self.windows[seq_name], self.closed[seq_name]
+        return {"base": window.base, "closed_acc": window.acc, "closed_root": closed.root,
+                "window": [self.digest_of(o, put=True) for o in objs]}
+
+    @staticmethod
+    def _logical(manifest):
+        """The fingerprinted value: physical location fields removed (K-21)."""
+        out = dict(manifest)
+        out["seqs"] = {k: {"count": v["count"], "acc": v["acc"]} for k, v in manifest["seqs"].items()}
+        return out
+
+    def tour_fingerprint_of(self, state):
+        return digest_text(u_text(self.tour_manifest(state)))
+
+    def cp_fingerprint(self, cp):
+        """The production checkpoint fingerprint, byte-exact (K-24, see l5hash)."""
+        if cp.competition_root is not self.cp.competition_root or (cp.run_id, cp.branch_id) != (self.run_id,
+                                                                                                self.branch_id):
+            return _ORIGINAL_CP_FINGERPRINT(cp)
+        return self.cp_hash.fingerprint(cp)
+
+    def _event_text(self, event):
+        known = self._digests.get(id(event))
+        if known is not None and known[0] is event and known[2] is not None:
+            return known[2]
+        return u_text(event.model_dump(mode="json"))
+
+    def list_manifest(self, seq_name, objs):
+        seq = self._seq_commit(seq_name, objs)
+        seq.update(self._physical(seq_name, objs))
+        return {"kind": f"g2.l5.list.{seq_name}.v1", "seqs": {seq_name: seq}}
+
+    # ================================================================ production patches (one step)
+    @contextlib.contextmanager
+    def _step_scope(self):
+        with super()._step_scope(), self._l5_patches():
+            yield
+
+    @contextlib.contextmanager
+    def _l5_patches(self):
+        import beta_engine.application.calendar_tour_service as service
+        import beta_engine.domain.rankings.calendar_official as official
+        import beta_engine.domain.tournaments.calendar_native_tour_week as tour_week
+        import beta_engine.domain.tournaments.calendar_tour as calendar_tour
+        from beta_engine.domain.tournaments.calendar_global_slots import GlobalCompetitionCheckpoint, GlobalTourState
+
+        runtime = self
+        original_rank = official.calculate_calendar_official_ranking
+
+        def l5_official(**kwargs):
+            snapshot = original_rank(**kwargs)
+            target = kwargs["run_calendar"].ordinal(kwargs["week"].season_index, kwargs["week"].week)
+            return snapshot.model_copy(update={"input_fingerprint": runtime.ranking_input(snapshot, target)})
+
+        def with_all(original, position):
+            def patched(*args, **kwargs):
+                if "submissions" in kwargs:
+                    kwargs["submissions"] = runtime.all_submissions(kwargs["submissions"])
+                elif len(args) > position:
+                    args = (*args[:position], runtime.all_submissions(args[position]), *args[position + 1:])
+                return original(*args, **kwargs)
+            return patched
+
+        def l5_confirmed(state, checkpoint, target, clock):
+            return runtime.ranking_results(state, checkpoint, target, clock)
+
+        stack = contextlib.ExitStack()
+        with stack:
+            for module in (official, calendar_tour, tour_week, service):
+                if hasattr(module, "calculate_calendar_official_ranking"):
+                    stack.enter_context(mock.patch.object(module, "calculate_calendar_official_ranking", l5_official))
+            stack.enter_context(mock.patch.object(calendar_tour, "calculate_tour_ranking", self.calculate_tour_ranking))
+            stack.enter_context(mock.patch.object(service, "calculate_tour_ranking", self.calculate_tour_ranking))
+            for name, position in (("_native_turn_pro", 99), ("advance_calendar_lifecycle", 2),
+                                   ("advance_calendar_lifecycle_with_prospects", 2),
+                                   ("calculate_native_ranking_from_signed_lifecycle", 99)):
+                stack.enter_context(mock.patch.object(tour_week, name, with_all(getattr(tour_week, name), position)))
+            stack.enter_context(mock.patch.object(tour_week, "_native_confirmed_results", l5_confirmed))
+            original_played = GlobalCompetitionCheckpoint.played_continuations.fget
+
+            def l5_played(checkpoint):
+                value = ClosedPlayed(original_played(checkpoint))
+                value.closed = runtime.summary.get("closed_played", 0)
+                return value
+
+            stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "played_continuations",
+                                                  property(l5_played)))
+            stack.enter_context(mock.patch.object(GlobalTourState, "fingerprint",
+                                                  property(lambda s: runtime.tour_fingerprint_of(s))))
+            stack.enter_context(mock.patch.object(GlobalCompetitionCheckpoint, "fingerprint",
+                                                  property(lambda s: runtime.cp_fingerprint(s))))
+            yield
+
+    def _prime(self, slots):
+        """L5 fingerprints come from the patched properties, never from the production memo."""
+
+    # ---------------------------------------------------------------- K-22 ranking
+    def ranking_input(self, snapshot, target):
+        """K-22: commit to every confirmed result before ``target`` (closed acc + window fold)."""
+        acc = self.summary["closed_results_acc"]
+        for authority in self.state.editions:
+            if authority.result_confirmed and authority.edition.week.ordinal < target:
+                acc = acc_step(acc, self._edition_results_digest(authority))
+        return digest_text(u_text({"kind": "g2.l5.ranking_input.v1", "window_input": snapshot.input_fingerprint,
+                                   "results": acc, "count_closed": self.closed["tour.editions"].base}))
+
+    def _edition_results_digest(self, authority):
+        return digest_text(u_text({"edition": authority.edition.edition_id,
+                                   "execution": authority.execution_fingerprint,
+                                   "tournament": authority.tournament_fingerprint}))
+
+    def ranking_results(self, state, checkpoint, target, clock):
+        """Production ``_native_confirmed_results`` over the window + closed results that can still count."""
+        from beta_engine.domain.tournaments.calendar_tour import published_edition_results
+
+        events = {t.tournament_id: t for t in checkpoint.tournaments}
+        window = tuple(r for a in state.editions
+                       if a.result_confirmed and a.edition.week.ordinal < target.ordinal
+                       for r in published_edition_results(a, events[a.edition.edition_id], clock))
+        return self.closed_results(clock, target.ordinal) + window
+
+    def closed_results(self, calendar, target_ordinal):
+        from beta_engine.domain.rankings.calendar_official import CalendarRankingResult
+        from beta_engine.domain.rankings.calendar_terminal_result import CalendarTerminalRankingResult
+
+        meta = calendar.to_metadata()
+        out = []
+        for entry in self.summary["ranking_results"]:
+            if entry["week"] >= target_ordinal:
+                continue
+            if entry["calendar"] != meta:
+                raise G2Unsupported("Run calendar changed after an Edition closed (lazy re-derivation not implemented)")
+            key = ("ranking_result", entry["digest"])
+            decoded = self.history_lru.get(key)
+            if decoded is None:
+                decoded = tuple((CalendarTerminalRankingResult if r.get("schema_version") == TERMINAL
+                                 else CalendarRankingResult).model_validate_json(u_text(r)) for r in entry["results"])
+                self.history_lru[key] = decoded
+            out.extend(decoded)
+        return tuple(out)
+
+    def closed_submissions(self):
+        """Decoded Submissions of every closed Edition (lazy, cached per closed root)."""
+        from beta_engine.domain.tournaments.application_submission_authority import (
+            TournamentApplicationSubmissionAuthority as Submission,
+        )
+
+        seq = self.closed["tour.submissions"]
+        if self._closed_subs is None or self._closed_subs[0] != (seq.base, seq.root):
+            prior = self._closed_subs[1] if self._closed_subs else ()
+            digests = seq.element_digests(self.sink)[len(prior):]
+            texts = self.sink.get_blobs(digests)
+            decoded = tuple(Submission.model_validate_json(texts[d]) for d in digests)
+            self._closed_subs = ((seq.base, seq.root), prior + decoded)
+            self.store.counters.segments_loaded += 1
+        return self._closed_subs[1]
+
+    def all_submissions(self, window_submissions):
+        if isinstance(window_submissions, AllSubmissions):
+            return window_submissions
+        return AllSubmissions((*self.closed_submissions(), *window_submissions))
+
+    def calculate_tour_ranking(self, state, checkpoint, *, target, retired=(), lifecycle=None):
+        """Production ``calculate_tour_ranking`` with history from the summaries (K-22)."""
+        from beta_engine.domain.tournaments.calendar_tour import (
+            effective_policy,
+            professional_ranking_players,
+            ranking_players,
+            ranking_week,
+        )
+
+        results = self.ranking_results(state, checkpoint, target, target.calendar)
+        submissions = tuple(s for s in self.all_submissions(
+            tuple(s for a in state.editions for s in a.submissions)) if s.submission_week.ordinal < target.ordinal)
+        import beta_engine.domain.rankings.calendar_official as official
+
+        return official.calculate_calendar_official_ranking(
+            run_id=state.run_id, branch_id=state.branch_id, run_calendar=target.calendar,
+            week=ranking_week(target), policy=effective_policy(state, target).ranking,
+            players=(professional_ranking_players(lifecycle, before=target, retired=retired)
+                     if lifecycle is not None and lifecycle.policy.requires_turn_pro
+                     else ranking_players(state, submissions, retired=retired)),
+            results=results, previous=state.rankings[-1])
+
+    # ---------------------------------------------------------------- K-23 window validation
+    def _validate_tour(self, planned):
+        cls = type(planned)
+        plan = _L5_PLANS.get(cls)
+        if plan is None:
+            plan = _validation_plan(cls)
+            if plan == "full":
+                raise G2Unsupported(f"{cls.__name__}: no window validation plan")
+            fields, validators = plan
+            replaced = {"validate_state": l5_validate_state, "unchanged_competition_root": l5_unchanged_root}
+            validators = [replaced.get(v.__name__, v) for v in validators]
+            plan = _L5_PLANS[cls] = (fields, validators)
+        fields, validators = plan
+        known, update = self._validated, {}
+        for name, kind, check in fields:
+            value = getattr(planned, name)
+            if kind == "adapter":
+                check.validate_python(value, strict=True)
+                continue
+            many, types, optional = check
+            elements = value if many else (value,)
+            if many and type(value) is not tuple:
+                raise G2IntegrityError(f"Tour field {name} is not a tuple")
+            out, changed = [], False
+            for element in elements:
+                if element is None and optional and not many:
+                    out.append(element)
+                    continue
+                if not isinstance(element, types):
+                    raise G2IntegrityError(f"Tour field {name} holds a foreign value")
+                if known.get(id(element)) is not element:
+                    element = type(element).model_validate_json(element.model_dump_json())
+                    changed = True
+                out.append(element)
+            if changed:
+                update[name] = tuple(out) if many else out[0]
+        value = planned.model_copy(update=update) if update else planned
+        for validator in validators:
+            if validator in (l5_validate_state, l5_unchanged_root):
+                validator(value, self)
+            else:
+                validator(value)
+        self._check_new_identities(value)
+        return value
+
+    def _check_new_identities(self, state):
+        """Duplicate Edition/command identities across the closed boundary (K-23)."""
+        known = {id(x) for x in self._validated.values()}
+        for authority in state.editions:
+            if id(authority) not in known and self.closed_has("ed:" + authority.edition.edition_id):
+                raise ValueError("Duplicate Edition or command identity")
+        for receipt in state.receipts:
+            if id(receipt) not in known and self.closed_has("cmd:" + receipt.command_id):
+                raise ValueError("Duplicate Edition or command identity")
+
+    def closed_has(self, key):
+        seqs = {"cmd": ("tour.receipts", "cp.events"), "ed": ("tour.editions",),
+                "match": ("cp.events",)}[key.split(":", 1)[0]]
+        return any(self.closed[name].contains(self.sink, key) for name in seqs)
+
+    # ================================================================ commands
+    def _preview_slot(self, command):
+        if self.closed_has("cmd:" + command.command_id):
+            raise ValueError("Command ID collides with existing sporting history")
+        return super()._preview_slot(command)
+
+    def _increment(self, tour, captured, command):
+        change = {}
+        checkpoints = captured.get("checkpoint", ())
+        if checkpoints:
+            change[CP_KEY] = {"model": checkpoints[-1]}
+        change[TOUR_KEY] = {"model": tour}
+        if captured.get("lifecycle"):
+            change[LIFECYCLE_KEY] = {"states": tuple(captured["lifecycle"])}
+        if captured.get("health"):
+            change[HEALTH_KEY] = {"states": tuple(captured["health"])}
+        if command.action not in {"next-slot", "next-match"}:
+            for name, value in self.mirror.capture().items():
+                text = u_text(value)
+                if self.comp_texts.get(name) != text:
+                    change[name] = {"text": text}
+        return change
+
+    def _accept(self, tour, captured, change):
+        from beta_engine.infrastructure.db.player_health_state import _parse_health_json
+        from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
+
+        week_before = self.cp.week.ordinal
+        if CP_KEY in change:
+            self.cp = change[CP_KEY]["model"]
+        for name, value in change.items():
+            if "text" in value:
+                self.comp_texts[name] = value["text"]
+                self.payload["content"][name] = json.loads(value["text"])
+        with self._timed("validate"), self._step_scope():
+            tour = self._validate_tour(tour)
+            self._validated = _tour_elements(tour)
+        self.state = tour
+        for state in captured.get("lifecycle", ()):
+            parsed = _parse_lifecycle_json(state.model_dump_json())
+            self.lifecycle[parsed.week.ordinal] = parsed
+            self._draft_life.append(parsed)
+        if captured.get("health"):
+            parsed = [_parse_health_json(h.model_dump_json()) for h in captured["health"]]
+            self.health = parsed[-1]
+            self._draft_health.extend(parsed)
+        self._sync_lists()
+        if self.cp.week.ordinal != week_before:
+            with self._timed("close"), self._step_scope():
+                self._close_history()
+            self._sync_lists()
+        with self._step_scope():
+            self.cp_fp = self.cp_fingerprint(self.cp)
+            self.tour_fingerprint = self.tour_fingerprint_of(self.state)
+        if self.state.checkpoint_fingerprint != self.cp_fp:
+            raise G2IntegrityError("Tour does not bind the accepted checkpoint (K-21 split invariance broken)")
+        self._prune_digests()
+
+    def _sync_lists(self):
+        """Window objects of every sequence after a step (lifecycle/Health: last weeks)."""
+        self._set_window("cp.events", self.cp.events)
+        for f in TOUR_SEQS:
+            self._set_window(f"tour.{f}", getattr(self.state, f))
+        life = tuple(self._saved_life) + tuple(self._draft_life)
+        health = tuple(self._saved_health) + tuple(self._draft_health)
+        self._set_window("lifecycle.states", life)
+        self._set_window("health.states", health)
+
+    def _set_window(self, seq_name, objs):
+        window = self.windows[seq_name]
+        window.objs, window.digests = list(objs), [self.digest_of(o, put=True) for o in objs]
+
+    def _prune_digests(self):
+        live = {}
+        for obj in self._validated.values():
+            live[id(obj)] = obj
+        for window in self.windows.values():
+            live.update((id(o), o) for o in window.objs)
+        for root in (self.state.competition_root_tour, self.cp.competition_root):
+            live[id(root)] = root
+        self._digests = {k: v for k, v in self._digests.items() if live.get(k) is v[0]}
+
+    # ================================================================ closing policy g2.l5.closing.v1
+    def _close_history(self):
+        from beta_engine.domain.tournaments.calendar_tour import published_edition_results
+
+        week = self.cp.week.ordinal
+        state, cp = self.state, self.cp
+        tournaments = {t.tournament_id: t for t in cp.tournaments}
+        editions = state.editions
+        n_ed = 0
+        while n_ed < len(editions) and editions[n_ed].result_confirmed and editions[n_ed].edition.week.ordinal < week:
+            n_ed += 1
+        record = {"week": week}
+        if n_ed:
+            summary = self.summary
+            entries = list(summary["ranking_results"])
+            acc = summary["closed_results_acc"]
+            for authority in editions[:n_ed]:
+                acc = acc_step(acc, self._edition_results_digest(authority))
+                event = tournaments.get(authority.edition.edition_id)
+                if event is None:
+                    raise G2IntegrityError("A confirmed Edition has no played tournament in the window")
+                results = published_edition_results(authority, event, self.clock)
+                if results:
+                    dumped = [r.model_dump(mode="json") for r in results]
+                    entries.append({"edition_id": authority.edition.edition_id, "week": authority.edition.week.ordinal,
+                                    "calendar": self.clock.to_metadata(), "results": dumped,
+                                    "digest": digest_text(u_text(dumped)),
+                                    "expires": max(self._expiry(r) for r in results)})
+            summary["ranking_results"] = [e for e in entries if e["expires"] > week]
+            subs = [s for authority in editions[:n_ed] for s in authority.submissions]
+            if subs:
+                closed_subs = self.closed["tour.submissions"]
+                closed_subs.append(self.sink, [self.digest_of(s, put=True) for s in subs], [], start=closed_subs.base)
+            summary["closed_results_acc"] = acc
+            self._close("tour.editions", editions[:n_ed], ["ed:" + a.edition.edition_id for a in editions[:n_ed]])
+            record["editions"] = n_ed
+        open_ids = {a.edition.edition_id for a in editions[n_ed:]}
+        transitions = state.transitions
+        k = len(transitions) - 1 if transitions else 0
+        for i, t in enumerate(transitions):
+            if open_ids & set(t.public_event.get("announced_edition_ids", [])) and t.target_week.ordinal <= week:
+                k = min(k, i)
+                break
+        if k > 0:
+            self._close("tour.transitions", transitions[:k], [])
+            self._close("tour.rankings", state.rankings[:k], [])
+            record["transitions"] = k
+        receipts = state.receipts
+        last = max((i for i, r in enumerate(receipts)
+                    if r.request["command"]["action"] in {"transition", "season-transition"}), default=0)
+        if last > 0:
+            self._close("tour.receipts", receipts[:last], ["cmd:" + r.command_id for r in receipts[:last]])
+            record["receipts"] = last
+        self.state = state.model_copy(update={"editions": editions[n_ed:], "transitions": transitions[k:],
+                                              "rankings": state.rankings[k:], "receipts": receipts[last:]})
+        self._validated = _tour_elements(self.state)
+        self._close_events(week, record)
+        self._close_lists(record)
+        self.closings.append(record)
+
+    def _expiry(self, result):
+        """First week ordinal at which ``result`` can no longer count (conservative)."""
+        week = getattr(result, "first_publication_week", None) or getattr(result, "completed_week", None)
+        if week is None:
+            return 10 ** 9
+        ordinal = getattr(week, "ordinal", None)
+        if ordinal is None:
+            ordinal = self.clock.ordinal(week.season_index, week.week)
+        validity = getattr(result, "validity_weeks", None) or self.clock.weeks_per_year
+        return ordinal + validity + 1
+
+    def _close_events(self, week, record):
+        from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+
+        events = self.cp.events
+        open_weeks = [a.edition.week.ordinal for a in self.state.editions if a.edition.week.ordinal < week]
+        first_week = min([week, *open_weeks])
+        start = None
+        for i, event in enumerate(events):
+            if isinstance(event, CalendarNativeSportingWeek) and event.advance.target_week.ordinal == first_week:
+                start = i
+        if not start:
+            return
+        from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+        keys = []
+        played = 0
+        for event in events[:start]:
+            if not isinstance(event, CalendarNativeSportingWeek):
+                played += len(event.accepted if isinstance(event, GlobalSlot) else event.matches)
+            for m in getattr(event, "accepted", ()) or getattr(event, "matches", ()) or ():
+                command_id = getattr(m, "command_id", None)
+                if command_id:
+                    keys.append("cmd:" + command_id)
+                if getattr(m, "match_id", None):
+                    keys.append("match:" + m.match_id)
+            command_id = getattr(event, "command_id", None)
+            if command_id:
+                keys.append("cmd:" + command_id)
+        self.cp_hash.close(events, start)
+        self._close("cp.events", events[:start], keys)
+        self.summary["closed_played"] = self.summary.get("closed_played", 0) + played
+        self.cp = self.cp.model_copy(update={"events": events[start:]})
+        record["events"] = start
+
+    def _close_lists(self, record):
+        for seq_name, saved_attr, draft_attr in (("lifecycle.states", "_saved_life", "_draft_life"),
+                                                 ("health.states", "_saved_health", "_draft_health")):
+            saved, draft = tuple(getattr(self, saved_attr)), tuple(getattr(self, draft_attr))
+            items = saved + draft
+            if not LIFE_WINDOW or len(items) <= LIFE_WINDOW:
+                continue
+            cut = len(items) - LIFE_WINDOW
+            self._close(seq_name, items[:cut], [])
+            kept_saved = max(0, len(saved) - cut)
+            setattr(self, saved_attr, items[cut:cut + kept_saved])
+            setattr(self, draft_attr, list(items[cut + kept_saved:]))
+            record[seq_name] = cut
+        self.lifecycle = {s.week.ordinal: s for s in (*self._saved_life, *self._draft_life)}
+
+    def _close(self, seq_name, objs, keys):
+        window = self.windows[seq_name]
+        digests = [self.digest_of(o, put=True) for o in objs]
+        if window.digests[:len(digests)] != digests or any(a is not b for a, b in zip(window.objs, objs)):
+            raise G2IntegrityError(f"{seq_name}: closing a non-prefix")
+        segment = self.closed[seq_name].append(self.sink, digests, keys, start=window.base)
+        window.acc = acc_fold(window.acc, digests)
+        window.base += len(digests)
+        window.objs, window.digests = window.objs[len(objs):], window.digests[len(objs):]
+        self.summary.setdefault("_index", []).extend(
+            (k.split(":", 1)[0], k.split(":", 1)[1], segment, i) for i, k in enumerate(keys))
+
+    # ================================================================ journal / Save
+    def _journal(self, request, change):
+        digests = {name: sha(value["text"]) if "text" in value else name for name, value in sorted(change.items())}
+        body = u_text({"request": request, "components": sorted(digests)})
+        seq = len(self.pending) + 1
+        link = draft_link_of(self.run_id, self.pointer_id, self.head_root, self.draft_link, seq, sha(body))
+        db = self.store.db
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            if tuple(self.store.branch_head(self.run_id, self.pointer_id)) != (self.head_id, self.head_root):
+                raise G2ConflictError("Branch HEAD changed; reopen")
+            try:
+                db.execute("INSERT INTO l5_drafts VALUES (?,?,?,?,?,?)",
+                           (self.pointer_id, seq, self.head_root, self.draft_link, link, body.encode()))
+            except Exception as exc:
+                if "UNIQUE" in str(exc):
+                    raise G2ConflictError("Another Working Draft is open on this Branch; Save or recover it first") from exc
+                raise
+            _fault("draft_before_commit")
+            db.execute("COMMIT")
+        except BaseException:
+            db.execute("ROLLBACK")
+            raise
+        self.draft_link = link
+
+    def _recover_draft(self):
+        rows = self.store.db.execute(
+            "SELECT seq, base_root, parent_link, link, body FROM l5_drafts WHERE branch_id=? ORDER BY seq",
+            (self.pointer_id,)).fetchall()
+        if not rows:
+            return None
+        parent, expected = GENESIS, []
+        for seq, base_root, parent_link, link, body in rows:
+            body = body.decode() if isinstance(body, bytes) else body
+            if (seq != len(expected) + 1 or base_root != self.head_root or parent_link != parent
+                    or draft_link_of(self.run_id, self.pointer_id, base_root, parent, seq, sha(body)) != link):
+                return {"status": "rejected", "reason": "draft journal does not authenticate against HEAD",
+                        "entries": len(rows)}
+            expected.append(json.loads(body))
+            parent = link
+        for item in expected:
+            try:
+                self.execute(item["request"], journal=False)
+            except Exception as exc:  # noqa: BLE001 - recovery reports, never trusts
+                self._load_head(semantic=self._semantic)
+                return {"status": "rejected", "reason": f"replay failed: {exc}", "entries": len(rows)}
+        self.draft_link = parent
+        return {"status": "recovered", "entries": len(rows)}
+
+    def save(self, revision_id, *, kind="calendar_tour_authority"):
+        if not self.pending:
+            raise ValueError("Nothing to Save")
+        store, db = self.store, self.store.db
+        started = time.perf_counter()
+        with self._step_scope():
+            tour_manifest = self.tour_manifest(self.state, physical=True)
+            cp_manifest = self.cp_manifest(self.cp, physical=True)
+        life_manifest = self.list_manifest("lifecycle.states", self.windows["lifecycle.states"].objs)
+        health_manifest = self.list_manifest("health.states", self.windows["health.states"].objs)
+        components = dict(self.manifest_digests)
+        for name, manifest in ((TOUR_KEY, tour_manifest), (CP_KEY, cp_manifest),
+                               (LIFECYCLE_KEY, life_manifest), (HEALTH_KEY, health_manifest)):
+            text = u_text(manifest)
+            components[name] = self.sink.put_blob(text)
+        if digest_text(u_text(self._logical(tour_manifest))) != self.tour_fingerprint:
+            raise G2IntegrityError("Saved Tour manifest does not reproduce the Tour fingerprint")
+        for name, text in self.comp_texts.items():
+            components[name] = self.sink.put_blob(text)
+        index_rows = self.summary.pop("_index", [])
+        summary = {**self.summary, "kind": "g2.l5.summary.v1", "closing_policy": CLOSING_POLICY,
+                   "cp_hash": self.cp_hash.to_json(),
+                   "closed": {name: seq.to_json() for name, seq in self.closed.items()}}
+        summary_digest = self.sink.put_blob(u_text(summary))
+        steps = [self.sink.put_blob(u_text(request)) for request, _ in self.pending]
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            store.assert_same_file()
+            if tuple(store.branch_head(self.run_id, self.pointer_id)) != (self.head_id, self.head_root):
+                raise G2ConflictError("Branch HEAD changed; reopen and review again")
+            self.sink.flush()
+            store.index_put(index_rows)
+            _fault("save_after_entries")
+            header = {"format": HEADER_L5, "run_id": self.run_id, "revision_id": revision_id,
+                      "branch_id": self.pointer_id, "sporting_branch_id": self.branch_id,
+                      "sequence": self.header["sequence"] + 1 if self.header["branch_id"] == self.pointer_id else 1,
+                      "parent_revision_id": self.head_id, "parent_root": self.head_root, "kind": kind,
+                      "payload_schema_version": self.header["payload_schema_version"],
+                      "change_summary": {"kind": kind, "summary": TOUR_SUMMARY,
+                                         "tour_fingerprint": self.tour_fingerprint},
+                      "top": dict(self.header["top"]), "components": components, "summary": summary_digest,
+                      "steps": steps, "tour_fingerprint": self.tour_fingerprint,
+                      "checkpoint_fingerprint": self.cp_fp}
+            root = store.put_revision(header)
+            _fault("save_after_revision")
+            store.move_branch(self.run_id, self.pointer_id, revision_id, root, expected=(self.head_id, self.head_root))
+            db.execute("DELETE FROM l5_drafts WHERE branch_id=?", (self.pointer_id,))
+            store.read_header(self.run_id, revision_id, root)
+            _fault("save_before_commit")
+            store.assert_same_file()
+            db.execute("COMMIT")
+        except BaseException:
+            db.execute("ROLLBACK")
+            self.summary["_index"] = index_rows
+            raise
+        self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
+        self.manifest_digests = components
+        self.head_id, self.head_root, self.header = revision_id, root, header
+        self.saved, self.signed = self.cp, self.state
+        self._saved_life = tuple(self._saved_life) + tuple(self._draft_life)
+        self._saved_health = tuple(self._saved_health) + tuple(self._draft_health)
+        self._draft_life, self._draft_health = [], []
+        self.pending, self.draft_link = [], GENESIS
+        self.payload["content"][LIFECYCLE_KEY] = {"fingerprint": components[LIFECYCLE_KEY],
+                                                  "states": [s.model_dump(mode="json") for s in self._saved_life]}
+        self.payload["content"][HEALTH_KEY] = {"fingerprint": components[HEALTH_KEY],
+                                               "states": [s.model_dump(mode="json") for s in self._saved_health]}
+        return {"revision_id": revision_id, "root": root, "sequence": header["sequence"],
+                "change_summary": header["change_summary"]}
+
+    # ================================================================ fork / restore
+    def fork(self, new_pointer_id, revision_id, *, display_name=None):
+        if self.pending:
+            raise ValueError("Fork requires a clean Working Draft")
+        self._check_head()
+        store, db = self.store, self.store.db
+        header = {**self.header, "revision_id": revision_id, "branch_id": new_pointer_id, "sequence": 1,
+                  "parent_revision_id": self.head_id, "parent_root": self.head_root, "kind": "g2_ledger_fork",
+                  "steps": [], "fork": {"sporting_branch_id": self.branch_id, "source_pointer": self.pointer_id},
+                  "change_summary": {"forked_from_pointer": self.pointer_id, "forked_from_revision_id": self.head_id,
+                                     "display_name": display_name or new_pointer_id}}
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            if db.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (new_pointer_id,)).fetchone():
+                raise ValueError("Branch pointer already exists")
+            root = store.put_revision(header)
+            store.move_branch(self.run_id, new_pointer_id, revision_id, root)
+            store.read_header(self.run_id, revision_id, root)
+            db.execute("COMMIT")
+        except BaseException:
+            db.execute("ROLLBACK")
+            raise
+        return {"pointer": new_pointer_id, "revision_id": revision_id, "root": root}
+
+    def ancestors(self):
+        """(revision id, root) of HEAD and its ancestors, newest first (authenticated walk)."""
+        out, rid, root = [], self.head_id, self.head_root
+        while rid is not None:
+            header = self.store.read_header(self.run_id, rid, root)
+            out.append((rid, root))
+            rid, root = header["parent_revision_id"], header["parent_root"]
+        return out
+
+    def restore(self, target_revision_id, revision_id, *, previous_viewer_branch_id=None,
+                restored_viewer_branch_id=None, semantic=True):
+        """Restore ANY Saved ancestor: its header carries its complete window and closed summary."""
+        if self.pending:
+            raise ValueError("Restore requires a clean Working Draft")
+        self._check_head()
+        found = next(((rid, root) for rid, root in self.ancestors() if rid == target_revision_id), None)
+        if found is None:
+            raise ValueError("Restore target is not an authenticated ancestor of this Branch HEAD")
+        target = self.store.read_header(self.run_id, *found)
+        probe = type(self)(self.store, self.run_id, self.branch_id, pointer=self.pointer_id)
+        probe._load_head(semantic=semantic, head=found)  # decode BEFORE any write
+        probe.close()
+        store, db = self.store, self.store.db
+        header = {**target, "revision_id": revision_id, "branch_id": self.pointer_id,
+                  "sequence": self.header["sequence"] + 1, "parent_revision_id": self.head_id,
+                  "parent_root": self.head_root, "kind": "branch_restore_saved_revision", "steps": [],
+                  "change_summary": {"previous_head_revision_id": self.head_id,
+                                     "target_saved_revision_id": target_revision_id}}
+        header.pop("fork", None)
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            root = store.put_revision(header)
+            store.move_branch(self.run_id, self.pointer_id, revision_id, root, expected=(self.head_id, self.head_root))
+            store.read_header(self.run_id, revision_id, root)
+            db.execute("COMMIT")
+        except BaseException:
+            db.execute("ROLLBACK")
+            raise
+        self._load_head(semantic=semantic)
+        return {"revision_id": revision_id, "root": root, "sequence": header["sequence"]}
+
+    # ================================================================ history (lazy, bounded)
+    def _lru_put(self, key, value):
+        self.history_lru[key] = value
+        while len(self.history_lru) > int(os.environ.get("G2_L5_LRU", "64")):
+            self.history_lru.pop(next(iter(self.history_lru)))
+
+    def _segment_element(self, seq_name, key):
+        """Authenticated lookup of a closed element by key via the locator cache (or a scan)."""
+        kind, ident = key.split(":", 1)
+        closed = self.closed[seq_name]
+        segments = set(closed.segments(self.sink))
+        for segment, position in self.store.index_get(kind, ident):
+            if segment in segments:
+                self.counters.index_hits += 1
+                body = self.sink.get_json(segment)
+                if body["keys"] and key in body["keys"]:
+                    return body
+        self.counters.index_misses += 1
+        if not closed.contains(self.sink, key):
+            return None
+        self.counters.scans += 1
+        for segment in closed.segments(self.sink):
+            body = self.sink.get_json(segment)
+            if key in body.get("keys", ()):
+                return body
+        return None
+
+    def history_receipt(self, command_id):
+        from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
+
+        cached = self.history_lru.get(("receipt", command_id))
+        if cached is not None:
+            return cached
+        segment = self._segment_element("tour.receipts", "cmd:" + command_id)
+        if segment is None:
+            return None
+        for digest in segment["elements"]:
+            receipt = CalendarTourReceipt.model_validate_json(self.sink.get_blob(digest))
+            if receipt.command_id == command_id:
+                self._lru_put(("receipt", command_id), receipt)
+                return receipt
+        return None
+
+    def history_edition(self, edition_id):
+        from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
+
+        for a in self.state.editions:
+            if a.edition.edition_id == edition_id:
+                return a
+        cached = self.history_lru.get(("edition", edition_id))
+        if cached is not None:
+            return cached
+        segment = self._segment_element("tour.editions", "ed:" + edition_id)
+        if segment is None:
+            return None
+        for digest in segment["elements"]:
+            authority = CalendarEditionAuthority.model_validate_json(self.sink.get_blob(digest))
+            if authority.edition.edition_id == edition_id:
+                self._lru_put(("edition", edition_id), authority)
+                return authority
+        return None
+
+    def ranking_at(self, ordinal):
+        """Official ranking published for a week ordinal (window or closed segments)."""
+        from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
+
+        for snapshot in self.state.rankings:
+            if self.clock.ordinal(snapshot.week.season_index, snapshot.week.week) == ordinal:
+                return snapshot
+        digests = self.closed["tour.rankings"].element_digests(self.sink)
+        for digest in digests:
+            snapshot = CalendarOfficialRankingSnapshot.model_validate_json(self.sink.get_blob(digest))
+            if self.clock.ordinal(snapshot.week.season_index, snapshot.week.week) == ordinal:
+                return snapshot
+        return None
+
+    def match_detail(self, match_id):
+        for event in self.cp.events:
+            for m in getattr(event, "accepted", ()) or ():
+                if m.match_id == match_id:
+                    return m
+        segment = self._segment_element("cp.events", "match:" + match_id)
+        if segment is None:
+            raise KeyError(match_id)
+        from beta_engine.experiment_gen2.runtime_l4 import _event_model
+
+        for digest in segment["elements"]:
+            text = self.sink.get_blob(digest)
+            event = _event_model(json.loads(text)).model_validate_json(text)
+            for m in getattr(event, "accepted", ()) or ():
+                if m.match_id == match_id or getattr(m, "command_id", None) == match_id:
+                    return m
+        raise KeyError(match_id)
+
+    # ================================================================ misc
+    def events_total(self):
+        return self.windows["cp.events"].count
+
+    def receipts_total(self):
+        return self.windows["tour.receipts"].count
+
+    def tour_view(self):
+        return {"saved_head_revision_id": self.head_id, "checkpoint_fingerprint": self.cp_fp,
+                "tour_fingerprint": self.tour_fingerprint, "draft_version": self.draft_version,
+                "week": self.cp.week.model_dump(mode="json")}
+
+    def evict_detail(self, *, partial=False):
+        return 0
+
+    def close(self):
+        super().close()
+        self._digests = {}
+        self.history_lru = {}
+
+
+# ==================================================================== K-23 validators
+
+def l5_validate_state(self, runtime):
+    """Production ``CalendarTourState.validate_state`` over the window (K-23).
+
+    Identical checks on window elements. Checks that span the closed boundary:
+    * ranking/transition lineage of the first window pair was validated when it
+      was appended (closed elements are immutable and authenticated);
+    * counts use the closed bases; the initial empty ranking and the first
+      policy date use facts of the closed summary;
+    * identities against closed Editions/receipts: ``_check_new_identities``.
+    """
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.domain.tournaments.calendar_tour import ranking_week
+
+    if not self.rankings or not self.policies:
+        raise ValueError("Native Tour lacks initial policy/ranking authority")
+
+    def basis(c):
+        return (c.weeks_per_year, c.season_start_year_week, c.start_year)
+
+    if any(basis(p.effective_week.calendar) != basis(self.week.calendar)
+           or p.effective_week.calendar.season_count > self.week.calendar.season_count for p in self.policies):
+        raise ValueError("Policy has a foreign Run calendar")
+    ids = [e.edition.edition_id for e in self.editions]
+    if any((a.ranking_authority.run_id, a.ranking_authority.branch_id) != (self.run_id, self.branch_id)
+           for a in self.editions if a.ranking_authority):
+        raise ValueError("Edition ranking binding has a foreign Run/Branch")
+    if any(s.submission_week.ordinal > self.week.ordinal for a in self.editions for s in a.submissions):
+        raise ValueError("Tour authority contains a future application")
+    commands = [r.command_id for r in self.receipts]
+    if len(ids) != len(set(ids)) or len(commands) != len(set(commands)):
+        raise ValueError("Duplicate Edition or command identity")
+    accepted = set()
+    for authority in self.editions:
+        if authority.field:
+            for pid in authority.field.direct_main_player_ids:
+                key = (authority.edition.week.ordinal, pid)
+                if key in accepted and authority.edition.schema_version.endswith(".v1"):
+                    raise ValueError("Week Tournament Lock conflict in approved native fields")
+                if authority.edition.schema_version.endswith(".v1"):
+                    accepted.add(key)
+    facts = runtime.summary["facts"]
+    ordinals = [p.effective_week.ordinal for p in self.policies]
+    if ordinals != sorted(set(ordinals)) or ordinals[0] > facts["initial_ranking_ordinal"]:
+        raise ValueError("Policy effective dates are not canonical")
+    closed_r, closed_t = runtime.windows["tour.rankings"].base, runtime.windows["tour.transitions"].base
+    if closed_r + len(self.rankings) != closed_t + len(self.transitions) + 1 or closed_r != closed_t:
+        raise ValueError("Each Week Transition must own exactly one Official ranking")
+    for i, snapshot in enumerate(self.rankings):
+        snapshot_clock = RunCalendar.from_metadata(snapshot.run_calendar)
+        if ((snapshot.run_id, snapshot.branch_id) != (self.run_id, self.branch_id)
+                or basis(snapshot_clock) != basis(self.week.calendar)
+                or snapshot_clock.season_count > self.week.calendar.season_count):
+            raise ValueError("Foreign Official ranking")
+        if i and (snapshot.previous_fingerprint != self.rankings[i - 1].fingerprint
+                  or self.transitions[i - 1].ranking_fingerprint != snapshot.fingerprint
+                  or ranking_week(self.transitions[i - 1].target_week) != snapshot.week):
+            raise ValueError("Official ranking lineage mismatch")
+        if i:
+            transition = self.transitions[i - 1]
+            previous = self.rankings[i - 1].week
+            if (ranking_week(transition.completed_week) != previous
+                    or transition.target_week.ordinal != transition.completed_week.ordinal + 1
+                    or basis(transition.completed_week.calendar) != basis(self.week.calendar)
+                    or transition.completed_week.calendar != transition.target_week.calendar):
+                raise ValueError("Week/Season Transition chronology differs from Official history")
+            crosses = (transition.completed_week.week == transition.completed_week.calendar.weeks_per_year
+                       and transition.target_week.week == 1
+                       and transition.target_week.season_index == transition.completed_week.season_index + 1)
+            if crosses and self.schema_version == "calendar_tour_authority.v1":
+                raise ValueError("Historical Tour v1 cannot gain a Season Transition")
+            if not crosses and transition.completed_week.season_index != transition.target_week.season_index:
+                raise ValueError("Official Tour cannot skip a season")
+            if transition.public_event.get("kind") != (
+                    "season_transition_completed" if crosses else "week_transition_completed"):
+                raise ValueError("Native transition kind disagrees with Run calendar")
+    if self.schema_version == "calendar_tour_authority.v2":
+        raise G2Unsupported("Tour v2 under L5")
+    if closed_r == 0 and (self.rankings[0].rows or self.rankings[0].previous_fingerprint is not None):
+        raise ValueError("Native Tour must start with its empty initial ranking")
+    if self.rankings[-1].week != ranking_week(self.week):
+        raise ValueError("Official ranking and global native clock differ")
+    return self
+
+
+def l5_unchanged_root(self, runtime):
+    """``unchanged_competition_root`` with the root prefix bound by migration facts (K-23)."""
+    root = self.competition_root_tour
+    facts = runtime.summary["facts"]
+    if ((self.run_id, self.branch_id) != (root.run_id, root.branch_id) or self.week.ordinal < root.week.ordinal
+            or self.policies != root.policies):
+        raise ValueError("Native competition cannot rewrite its historical Tour root")
+    for f in ("receipts", "transitions", "rankings"):
+        base, need = runtime.windows[f"tour.{f}"].base, len(getattr(root, f))
+        if base < need:
+            if getattr(self, f)[:need - base] != getattr(root, f)[base:]:
+                raise ValueError("Native competition cannot rewrite its historical Tour root")
+        elif not facts["root_prefix_verified"]:
+            raise ValueError("Native competition root prefix is not verified")
+    base = runtime.windows["tour.receipts"].base
+    need = len(root.receipts)
+    if need >= base and need - base < len(self.receipts):
+        first = self.receipts[need - base].request.get("command")
+        if not isinstance(first, dict) or first.get("expected_saved_head") != self.competition_root_saved_head:
+            raise ValueError("Native competition lacks its actual Saved root")
+    return self
+
+
+# ==================================================================== migration L4 -> L5
+
+def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", semantic=True):
+    """Start an L5 store at the HEAD of an L2/L3/L4 store (the migration boundary).
+
+    The source HEAD is opened with the complete production verification
+    (``semantic``), its whole-history facts are recorded, every element is
+    written as a content-addressed blob, and the closing policy is applied once.
+    HEAD's fingerprints are re-bound to K-21 (``checkpoint_fingerprint`` of the
+    Tour); the history before the boundary keeps its production fingerprints.
+    """
+    from beta_engine.experiment_gen2.l2 import L2Store
+
+    if os.environ.get("G2_EVICT") == "1":
+        raise G2Unsupported("Migration needs the complete events (unset G2_EVICT)")
+    source_store = L2Store(l2_path)
+    src = L2Runtime.open(source_store, run_id, branch_id, semantic=semantic, recover=False)
+    if src.pending:
+        raise G2Unsupported("Migrate a clean Saved HEAD only")
+    full_events = src.cp.events
+    store = L5Store(l5_path, create=True, run_id=run_id)
+    # The migration header replaces the source HEAD: later revisions keep the Run's numbering.
+    store.set_revision_offset(source_store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0] - 1)
+    rt = L5Runtime(store, run_id, branch_id)
+    state, cp = src.state, src.cp.model_copy(update={"events": tuple(full_events)})
+    root = state.competition_root_tour
+    facts = {"initial_ranking_ordinal": src.clock.ordinal(state.rankings[0].week.season_index,
+                                                          state.rankings[0].week.week),
+             "root_prefix_verified": bool(semantic), "migrated_from": {"revision_id": src.head_id,
+                                                                    "root": src.head_root, "format": "g2.l2"},
+             "root_counts": {f: len(getattr(root, f)) for f in ("receipts", "transitions", "rankings")}}
+    rt.summary = {"ranking_results": [], "closed_results_acc": GENESIS, "facts": facts}
+    rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
+    rt._closed_subs = None
+    life = tuple(src.lifecycle[k] for k in sorted(src.lifecycle))
+    health = tuple(src._saved_health) if getattr(src, "_saved_health", None) else (src.health,)
+    rt.windows = {f"tour.{f}": Window(0, GENESIS, getattr(state, f), []) for f in TOUR_SEQS}
+    rt.windows["cp.events"] = Window(0, GENESIS, cp.events, [])
+    rt.windows["lifecycle.states"] = Window(0, GENESIS, life, [])
+    rt.windows["health.states"] = Window(0, GENESIS, health, [])
+    rt.payload = {k: v for k, v in src.payload.items() if k != "content"}
+    rt.comp_texts = {name: u_text(value) for name, value in src.payload["content"].items()
+                     if name not in (TOUR_KEY, CP_KEY, LIFECYCLE_KEY, HEALTH_KEY)}
+    rt.payload["content"] = {name: json.loads(text) for name, text in rt.comp_texts.items()}
+    rt.clock, rt.world, rt.evidence, rt.source = src.clock, src.world, src.evidence, src.source
+    rt.health, rt.lifecycle = src.health, dict(src.lifecycle)
+    rt._saved_life, rt._saved_health, rt._draft_life, rt._draft_health = life, health, [], []
+    rt.state, rt.cp = state, cp
+    rt._validated = _tour_elements(state)
+    rt.mirror = _Mirror(src.payload, run_id, branch_id)
+    rt.cp_hash = CheckpointHash.start(cp, rt._event_text)
+    production_cp = src.state.checkpoint_fingerprint
+    with rt._step_scope():
+        if rt.cp_fingerprint(rt.cp) != production_cp:
+            raise G2IntegrityError("K-24 state does not reproduce the production checkpoint fingerprint")
+        rt._sync_lists()
+        rt._close_history()
+        rt._sync_lists()
+        cp_fp = rt.cp_fingerprint(rt.cp)
+        if cp_fp != production_cp:
+            raise G2IntegrityError("Closing changed the production checkpoint fingerprint")
+        rt.cp_fp, rt.tour_fingerprint = cp_fp, rt.tour_fingerprint_of(rt.state)
+        tour_manifest = rt.tour_manifest(rt.state, physical=True)
+        cp_manifest = rt.cp_manifest(rt.cp, physical=True)
+    top = {k: (rt.sink.put_blob(u_text(v)) if v is not None else None)
+           for k, v in src.payload.items() if k != "content"}
+    components = {TOUR_KEY: rt.sink.put_blob(u_text(tour_manifest)), CP_KEY: rt.sink.put_blob(u_text(cp_manifest)),
+                  LIFECYCLE_KEY: rt.sink.put_blob(u_text(rt.list_manifest("lifecycle.states",
+                                                                          rt.windows["lifecycle.states"].objs))),
+                  HEALTH_KEY: rt.sink.put_blob(u_text(rt.list_manifest("health.states",
+                                                                       rt.windows["health.states"].objs)))}
+    for name, text in rt.comp_texts.items():
+        components[name] = rt.sink.put_blob(text)
+    index_rows = rt.summary.pop("_index", [])
+    summary = {**rt.summary, "kind": "g2.l5.summary.v1", "closing_policy": CLOSING_POLICY,
+               "cp_hash": rt.cp_hash.to_json(),
+               "closed": {name: seq.to_json() for name, seq in rt.closed.items()}}
+    header = {"format": HEADER_L5, "run_id": run_id, "revision_id": src.head_id, "branch_id": branch_id,
+              "sporting_branch_id": branch_id, "sequence": 1, "parent_revision_id": None, "parent_root": None,
+              "kind": "g2_l5_migration", "payload_schema_version": src.header["payload_schema_version"],
+              "change_summary": {"kind": "g2_l5_migration", "migrated_from": facts["migrated_from"]},
+              "top": top, "components": components, "summary": rt.sink.put_blob(u_text(summary)), "steps": [],
+              "tour_fingerprint": rt.tour_fingerprint, "checkpoint_fingerprint": rt.cp_fp}
+    db = store.db
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        rt.sink.flush()
+        store.index_put(index_rows)
+        root_digest = store.put_revision(header)
+        store.move_branch(run_id, branch_id, src.head_id, root_digest)
+        db.execute("COMMIT")
+    except BaseException:
+        db.execute("ROLLBACK")
+        raise
+    src.close()
+    rt.close()
+    return {"revision_id": src.head_id, "root": root_digest, "closings": rt.closings}

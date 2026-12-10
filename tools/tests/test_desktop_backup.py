@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import shutil
 import sqlite3
 import zipfile
 from pathlib import Path
@@ -256,3 +257,69 @@ def test_full_temporary_volume_is_not_reported_as_a_damaged_database(running_dat
         launcher.offline_backup(program, data, tmp_path / "temp-full.zip")
     monkeypatch.setattr(launcher.sqlite3, "connect", real_connect)
     assert not (tmp_path / "temp-full.zip").exists()
+
+
+# --- Resilience V3: experimental verified backup, portable checks (Windows runner too) --
+
+
+def _engine_database(path):
+    """A real engine database with two Runs, each with its initial Saved Revision."""
+    from beta_engine.application.run_container_creation_service import RunContainerCreationService
+    from beta_engine.infrastructure.db import (
+        DatabaseSettings,
+        SimulationPersistenceRepository,
+        create_session_factory,
+        create_sqlite_engine,
+    )
+
+    engine = create_sqlite_engine(DatabaseSettings(url=f"sqlite:///{path}"))
+    repository = SimulationPersistenceRepository(engine=engine, session_factory=create_session_factory(engine))
+    repository.bootstrap_schema()
+    counter = iter(range(1, 1000))
+    service = RunContainerCreationService(repository=repository,
+                                          id_factory=lambda kind: f"{kind}-{next(counter)}")
+    for name in ("Kariéra Žan", "Second world"):
+        service.create_empty_run(display_name=name)
+    return engine
+
+
+def test_verified_backup_restores_into_a_clean_folder_and_releases_every_file(tmp_path):
+    from tools.resilience import verified_backup as vb
+
+    source = tmp_path / "live data" / "beta_engine.db"
+    source.parent.mkdir()
+    engine = _engine_database(source)
+    try:
+        # The engine is still open (WAL, as when running): the snapshot reads it.
+        manifest = vb.create_backup(source, tmp_path / "zálohy" / "first")
+    finally:
+        engine.dispose()
+    assert len(manifest["saved_boundary"]["branches"]) == 2
+    report = vb.restore_backup(tmp_path / "zálohy" / "first", tmp_path / "clean pc" / "beta_engine.db")
+    assert report["saved_revisions"] == 2
+    with pytest.raises(vb.BackupError) as refused:
+        vb.restore_backup(tmp_path / "zálohy" / "first", tmp_path / "clean pc" / "beta_engine.db")
+    assert refused.value.code == "target_exists"
+    # Windows refuses to delete a file that any handle still holds open.
+    shutil.rmtree(tmp_path / "zálohy")
+    (tmp_path / "clean pc" / "beta_engine.db").unlink()
+    assert vb.incomplete_parts(tmp_path / "clean pc") == []
+
+
+def test_verified_backup_never_publishes_over_an_existing_destination(tmp_path):
+    from tools.resilience import verified_backup as vb
+
+    source = tmp_path / "beta_engine.db"
+    _engine_database(source).dispose()
+    destination = tmp_path / "backup"
+
+    def appear(phase):
+        if phase == "before_publish":
+            destination.mkdir()
+            (destination / "someone-else.txt").write_text("keep", encoding="utf-8")
+
+    with pytest.raises(vb.BackupError) as refused:
+        vb.create_backup(source, destination, hook=appear)
+    assert refused.value.code == "destination_exists"
+    assert sorted(p.name for p in destination.iterdir()) == ["someone-else.txt"]
+    assert vb.incomplete_parts(tmp_path) == []

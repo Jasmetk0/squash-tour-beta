@@ -167,10 +167,14 @@ and no non-deterministic recovery.
 
 * `GET /admin/runs/{run}/branches/{branch}/calendar-tour/save-status?expected_draft_version=N&expected_calendar_tour_fingerprint=F`
   returns one of three answers:
-  * `not_saved`: the draft is still at N, so repeating is safe;
-  * `saved`: the Saved Tour has fingerprint F, and the response includes the
-    Saved head revision;
-  * `superseded`: something else changed.
+  * `not_saved`: the draft is still at N and its current Tour fingerprint is F;
+  * `saved`: the current clean draft is at N + 1 and the Saved head records
+    that exact Save. The original Timeline binds the authenticated Tour Save
+    summary to the matching audit event and draft version. A native fork uses
+    the input version and fingerprint in its immutable Save summary;
+  * `superseded`: the current state cannot confirm that request.
+* The status response, authenticated Saved head and Save evidence come from
+  the same read snapshot. The returned Tour fingerprint is the current one.
 * **Tests.** The connection is cut by a real kill before COMMIT and after
   COMMIT. Before COMMIT the answer is `not_saved` and the retry returns 201.
   After COMMIT it is `saved`, the retry returns 409 and there is no

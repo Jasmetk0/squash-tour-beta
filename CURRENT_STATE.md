@@ -1,3 +1,17 @@
+# Engine resilience V3 — 10 December 2026 (unmerged candidate, stacked on #2041)
+
+Draft branch `claude/serene-johnson-xcgt4s-v3` (PR #2042) on the V2 head `da61f1d`;
+evidence in [`docs/ENGINE_RESILIENCE_DISASTER_RECOVERY_V3.md`](docs/ENGINE_RESILIENCE_DISASTER_RECOVERY_V3.md).
+No P0. Fixed: the desktop backup published its ZIP without fsync (P2); commit
+classification missed writes that do not start with a DML verb, counted
+disposable archive-validation commits and could not see JSON/World Package
+rename publishes (P2); full-disk backups were reported as a damaged database
+or a raw OSError (P3). Added an experimental verified backup (Saved-lineage
+checked manifest, restore into a clean location continues equal to control)
+and an advisory long-run probe under `tools/resilience/`, neither wired into
+the product, plus a portable fault kit in `tests/support/fault_kit.py`.
+Legacy season JSON registries still lack a recorded publish point.
+
 # Engine resilience V2 — 9 December 2026 (unmerged candidate, stacked on #2040)
 
 Draft branch `claude/serene-johnson-xcgt4s-v2` on the V1 head `07d0996`; evidence in

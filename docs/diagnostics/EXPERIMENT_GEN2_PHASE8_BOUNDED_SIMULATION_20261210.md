@@ -236,7 +236,14 @@ Ze stejné báze (32 hráčů) běží L4 (referenční log) a L5; porovná se k
 krok: sportovní projekce (zápasy, výsledky, rankingy, lifecycle, health) a
 **produkční fingerprint checkpointu**. 60 týdnů zahrnuje Season Transition.
 
-⟨EQ⟩
+Na hlavě `1b2c582b` (včetně K-28): **524 / 524 kroků, 0 sportovních
+neshod, 0 neshod produkčního fingerprintu checkpointu**
+(`experiment_gen2_p8/eq60-k28.out`; dřívější běh před K-28:
+`eq60-l4-vs-l5.out`, stejný výsledek). Báze matice (3 týdny) je proti
+prefixu téhož L4 logu shodná 27 / 27. Pozor na falešný alarm: starší
+referenční log `e3-4.jsonl` vznikl před přidáním pole `cp`, takže
+porovnání s ním hlásí „checkpoint mismatch 27“ (porovnává `None`);
+proti `e60-4.jsonl` je shoda úplná.
 
 Ekvivalence platí vůči L4, které je samo bajtově shodné s L2/L3 a
 produkčními službami (fáze 5–7). Tour fingerprint se liší (K-21) a
@@ -248,11 +255,71 @@ Každý případ běží na jednorázové kopii úložiště. Padělky jsou
 **znovu podepsané** (nové bloby, souhrn, kořen hlavičky, posunutý ukazatel
 větve), takže je odhalí jen znovuodvození.
 
-⟨MATRIX⟩
+Hlava `1b2c582b`, báze 3 týdny × 32 hráčů: **22 případů, 0 selhání**
+(`experiment_gen2_p8/matrix-final.jsonl`).
+
+| případ | open | audit | replay | výsledek |
+|---|---|---|---|---|
+| `clean` | ok | ok | ok | PASS |
+| `byte-window-blob` | REJECT: Blob 634513372a8e does not match its digest | — | — | PASS |
+| `byte-closed-event-blob` | ok | REJECT: Blob 2acde90b66f4 does not match its digest | — | PASS |
+| `byte-header` | REJECT: Revision g2-drive-000050 header does not match its bound root | — | — | PASS |
+| `forged-closed-played` | ok | ok | REJECT: Replay of g2-drive-000050 differs: summary | PASS |
+| `forged-ranking-fact` | ok | ok | REJECT: Replay of g2-drive-000050 differs: summary | PASS |
+| `forged-cp-hash-state` | REJECT: Tour authority does not bind this checkpoint/Run/Branch | — | — | PASS |
+| `forged-dropped-segment` | — | — | REJECT: Replay of g2-drive-000050 differs: summary | PASS |
+| `crash-save-after-entries` | ok | ok | ok | PASS |
+| `crash-save-after-revision` | ok | ok | ok | PASS |
+| `crash-save-before-commit` | ok | ok | ok | PASS |
+| `concurrent-writer` | ok | ok | ok | PASS |
+| `command-replay` | ok | — | — | PASS |
+| `disk-full` | ok | ok | ok | PASS |
+| `out-of-memory` | ok | ok | ok | PASS |
+| `cold-compacted` | ok | ok | ok | PASS |
+| `cold-xz-byte` | ok | REJECT: Blob 2acde90b66f4 does not inflate | — | PASS |
+| `anchor-incremental` | ok | — | — | PASS |
+| `anchor-stale-code` | ok | — | — | PASS |
+| `anchor-stale-lineage` | ok | — | — | PASS |
+| `write-gate` | ok | — | ok | PASS |
+| `anchor-forged-limitation` | ok | — | REJECT: Replay of g2-drive-000050 differs: summary | PASS |
+
+Co případy znamenají: `byte-*` = poškozený bajt (bez přepodepsání);
+`forged-*` = přepodepsaný padělek uzavřeného faktu, rankingu, stavu hashe
+checkpointu nebo vypuštěný segment; `crash-save-*` = proces ukončený
+injekcí (exit 91) po zápisu položek, po zápisu revize a před commitem;
+úložiště se pak otevře, projde auditem i replayem; `concurrent-writer` =
+dva runtimy nad stejnou hlavou, první odehraje týden, Save druhého
+(zastaralá hlava) skončí `G2ConflictError` a nepřepíše práci prvního;
+`command-replay` = uzavřený příkaz se stejným obsahem je idempotentní (nic
+nového k uložení), se stejným command id a jiným obsahem odmítnut;
+`disk-full` (limit stránek SQLite) a `out-of-memory` (`RLIMIT_AS`,
+`MemoryError`) = běh skončí chybou, hlava zůstane na své linii a úložiště
+projde open, auditem i replayem; `cold-*` = §4; `anchor-*` a
+`write-gate` = K-26/K-20 (§2). Padělek uzavřeného faktu projde fyzickou i
+checkpointovou kontrolou a odhalí ho až replay: to je záměrné rozdělení
+úrovní (§1.4) — bez replaye nebo klíče je stav **fyzicky** ověřený, ne
+sémanticky.
 
 ### 5.3 Funkce: historie, fork, Restore (`scripts/experiment_gen2_l5_functions.py`)
 
-⟨FUNCTIONS⟩
+Úložiště A (60 týdnů × 32 hráčů, `g60-5.l5`), hlava `1b2c582b`
+(`experiment_gen2_p8/functions-g60.json`, `pass: true`):
+
+| funkce | výsledek | čas |
+|---|---|---:|
+| historický receipt (uzavřený) | text = autentizovaný text | 1.7 ms |
+| historická edice | shoda | 2.7 ms |
+| historický ranking (62 uzavřených) | shoda | 1.1 ms |
+| detail zápasu (rally, timeline, stamina, 584 kB) | bajtově shodný | 0.37 s |
+| fork: hlavní větev nedotčena forkem / fork hlavní větví | ano / ano | |
+| fork: stejný týden, stejný sportovní výsledek | **ne** (K-13, §5.4) | |
+| Restore s1w15 → s0w35 (`g2-drive-000289`, 534 předků) a další týden s0w36 | ok | 3.66 s |
+| replay audit hlavní větve (538 revizí, 773 kroků) | ok | 105 s |
+| replay audit forku (534 revizí) | ok | 114 s |
+
+Replay audit 60 týdnů trvá ≈ stejně jako jejich původní simulace
+(128,8 s, §7.1): znovu simuluje všechny zápasy. Kotva K-26 ho zkracuje na
+nové revize (`anchor-incremental`).
 
 ### 5.4 Revize odchylek K-13, K-14, K-16 a hranic Restore
 
@@ -293,6 +360,41 @@ větve), takže je odhalí jen znovuodvození.
 
 Celkové úložiště roste lineárně s počtem zápasů (to je správné); RAM a čas
 kroku by neměly. Kde to tak není, ukazuje §7.
+
+## 7. Měření
+
+Stejný kontejner (4 vCPU, 15 GB RAM, bez souběžné zátěže), stejný
+allocator (pymalloc + glibc malloc, beze změny `MALLOC_*`), Python 3.13.
+Vše **v procesu** přes `scripts/experiment_gen2_season.py l2-drive`
+(produkční příkazy nad L5 úložištěm). HTTP/SQLite cestu produkce jsem
+v této fázi neměřil. „Kroky týdne“ = součet `execute` + `save` všech
+příkazů týdne; RSS = `VmRSS` po posledním kroku týdne. Každý segment
+benchmarku je **nový proces**, takže jeho první záznam je skutečný cold open.
+
+### 7.1 A: 32 hráčů, 60 týdnů (2 sezóny, Season Transition), L4 vs L5
+
+Stejná báze, stejné příkazy, sportovně i checkpointově shodné (§5.1).
+Výběr týdnů (`g60-5.jsonl` = L5, `e60-4.jsonl` = L4):
+
+| týden | L4 kroky (s) | L4 RSS (MB) | L5 kroky (s) | L5 RSS (MB) | L5 life_history (s) |
+|---|---:|---:|---:|---:|---:|
+| s0 w7 | 1,9 | 227 | 1,6 | 186 | 0,01 |
+| s0 w19 | 1,7 | 242 | 2,1 | 196 | 0,04 |
+| s0 w31 | 2,3 | 308 | 2,4 | 199 | 0,15 |
+| s0 w43 | 2,5 | 407 | 2,3 | 212 | 0,21 |
+| s1 w1 (Season Transition) | 3,3 | 506 | 2,8 | 214 | 0,15 |
+| s1 w9 | 3,1 | 578 | 2,5 | 212 | 0,33 |
+| s1 w14 | 3,6 | 640 | 3,2 | 217 | 0,35 |
+| **celkem 60 týdnů** | **153,0** | max 640 | **128,8** | max **219** | |
+| cold open (base) | 5,8 s / HWM 227 MB | | 1,6 s / HWM 165 MB | | |
+
+L4 drží v RAM rostoucí okno Tour (`[147, 628, 96]` událostí/receiptů/edic
+ve s1w1), L5 jen aktuální okno (`[1, 1, 4]`). RSS L5 roste za 60 týdnů
+o ≈ 30 MB, L4 o ≈ 415 MB. Zbývající růst času kroku L5 tvoří
+`life_history` (lifecycle/Health O(H × P), §6) a vlastní růst
+52týdenního rankingového okna.
+
+⟨BENCH⟩
 
 ## 8. Neúspěšné hypotézy a slepé uličky
 

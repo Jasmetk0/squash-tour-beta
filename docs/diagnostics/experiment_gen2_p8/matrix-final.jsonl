@@ -1,0 +1,23 @@
+{"case": "clean", "setup": "ok", "open": "ok", "audit": "ok", "replay": "ok", "expected": {"open": "ok", "audit": "ok", "replay": "ok"}, "pass": true}
+{"case": "byte-window-blob", "setup": "ok", "open": "REJECT G2IntegrityError: Blob 634513372a8e does not match its digest", "expected": {"open": "REJECT"}, "pass": true}
+{"case": "byte-closed-event-blob", "setup": "ok", "open": "ok", "audit": "REJECT G2IntegrityError: Blob 2acde90b66f4 does not match its digest", "expected": {"open": "ok", "audit": "REJECT"}, "pass": true}
+{"case": "byte-header", "setup": "ok", "open": "REJECT G2IntegrityError: Revision g2-drive-000050 header does not match its bound root", "expected": {"open": "REJECT"}, "pass": true}
+{"case": "forged-closed-played", "setup": "ok", "open": "ok", "audit": "ok", "replay": "REJECT G2IntegrityError: Replay of g2-drive-000050 differs: summary", "expected": {"open": "ok", "audit": "ok", "replay": "REJECT"}, "pass": true}
+{"case": "forged-ranking-fact", "setup": "ok", "open": "ok", "audit": "ok", "replay": "REJECT G2IntegrityError: Replay of g2-drive-000050 differs: summary", "expected": {"open": "ok", "audit": "ok", "replay": "REJECT"}, "pass": true}
+{"case": "forged-cp-hash-state", "setup": "ok", "open": "REJECT G2IntegrityError: Tour authority does not bind this checkpoint/Run/Branch", "expected": {"open": "REJECT"}, "pass": true}
+{"case": "forged-dropped-segment", "setup": "ok", "replay": "REJECT G2IntegrityError: Replay of g2-drive-000050 differs: summary", "expected": {"replay": "REJECT"}, "pass": true}
+{"case": "crash-save-after-entries", "setup": "ok", "open": "ok", "audit": "ok", "replay": "ok", "expected": {"open": "ok", "audit": "ok", "replay": "ok"}, "pass": true}
+{"case": "crash-save-after-revision", "setup": "ok", "open": "ok", "audit": "ok", "replay": "ok", "expected": {"open": "ok", "audit": "ok", "replay": "ok"}, "pass": true}
+{"case": "crash-save-before-commit", "setup": "ok", "open": "ok", "audit": "ok", "replay": "ok", "expected": {"open": "ok", "audit": "ok", "replay": "ok"}, "pass": true}
+{"case": "concurrent-writer", "setup": "ok", "open": "ok", "audit": "ok", "replay": "ok", "expected": {"open": "ok", "audit": "ok", "replay": "ok"}, "pass": true}
+{"case": "command-replay", "setup": "ok", "open": "ok", "expected": {"open": "ok"}, "pass": true}
+{"case": "disk-full", "setup": "ok", "open": "ok", "audit": "ok", "replay": "ok", "expected": {"open": "ok", "audit": "ok", "replay": "ok"}, "pass": true}
+{"case": "out-of-memory", "setup": "ok", "open": "ok", "audit": "ok", "replay": "ok", "expected": {"open": "ok", "audit": "ok", "replay": "ok"}, "pass": true}
+{"case": "cold-compacted", "setup": "ok", "open": "ok", "audit": "ok", "replay": "ok", "expected": {"open": "ok", "audit": "ok", "replay": "ok"}, "pass": true}
+{"case": "cold-xz-byte", "setup": "ok", "open": "ok", "audit": "REJECT G2IntegrityError: Blob 2acde90b66f4 does not inflate", "expected": {"open": "ok", "audit": "REJECT"}, "pass": true}
+{"case": "anchor-incremental", "setup": "ok", "open": "ok", "expected": {"open": "ok"}, "pass": true}
+{"case": "anchor-stale-code", "setup": "ok", "open": "ok", "expected": {"open": "ok"}, "pass": true}
+{"case": "anchor-stale-lineage", "setup": "ok", "open": "ok", "expected": {"open": "ok"}, "pass": true}
+{"case": "write-gate", "setup": "ok", "open": "ok", "replay": "ok", "expected": {"open": "ok", "replay": "ok"}, "pass": true}
+{"case": "anchor-forged-limitation", "setup": "ok", "open": "ok", "replay": "REJECT G2IntegrityError: Replay of g2-drive-000050 differs: summary", "expected": {"open": "ok", "replay": "REJECT"}, "pass": true}
+{"cases": 22, "failures": 0}

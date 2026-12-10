@@ -120,7 +120,7 @@ def _deterministic_ids(scope):
     import itertools
     import uuid
 
-    import beta_engine.api.deps as deps
+    from beta_engine.api import deps
 
     counter = itertools.count()
     deps.uuid4 = lambda: uuid.uuid5(uuid.NAMESPACE_URL, f"{scope}:{next(counter)}")
@@ -361,11 +361,10 @@ class _Driver:
     """One self-driven season plan over a Gen II runtime (``l2-drive``)."""
 
     def __init__(self, args, out):
+        from beta_engine.experiment_gen2 import runtime_l5
         from beta_engine.experiment_gen2.l2 import L2Store
         from beta_engine.experiment_gen2.parallel_slots import install_from_env
         from beta_engine.experiment_gen2.runtime_l4 import runtime_class
-
-        from beta_engine.experiment_gen2 import runtime_l5
 
         self.args, self.out = args, out
         self.l5 = runtime_l5.enabled()  # G2_L5=1 selects Gen II-L5 (own store format)
@@ -435,14 +434,19 @@ class _Driver:
 
     def enter_due_editions(self, week):
         rt = self.rt
-        due = [a for a in rt.state.editions if a.edition.week == rt.cp.week and a.draw is None]
-        if not due:
+        # The grouping is a function of ALL of this week's editions: a week resumed after an
+        # interruption must hand out the same entrants as the uninterrupted run, so editions
+        # already drawn still count when choosing groups (they are skipped below).
+        week_editions = [a for a in rt.state.editions if a.edition.week == rt.cp.week]
+        if not any(a.draw is None for a in week_editions):
             return
         life = rt.lifecycle[rt.cp.week.ordinal]
         players = [{"player_id": p.player_id, "age": p.age, "status": p.status} for p in life.players]
-        groups = choose_entrants(players, week, len(due), self.args.size) or []
+        groups = choose_entrants(players, week, len(week_editions), self.args.size) or []
         done = getattr(rt, "receipt_ids", {})  # a resumed (interrupted) week: skip steps already receipted
-        for authority, ids in zip(due, groups):
+        for authority, ids in zip(week_editions, groups):
+            if authority.draw is not None:
+                continue
             eid = authority.edition.edition_id
             rec, executed = {"name": eid + ":submit"}, False
             for action in ("submit", "approve", "draw"):

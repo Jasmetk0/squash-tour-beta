@@ -1,0 +1,17 @@
+{"cpu": 130.94, "dirty": false, "fixture_sha256": "41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36", "head": "a4c0a8eadaf74e0eed080fa3fabdae017c7db5fe", "label": "NB", "mode": "review", "outcome": "ok", "peak_rss_mib": 6023.7, "python": "3.11.18", "requests_wall": [131.92], "response_sha256": "e71234ee845bfe3de74ba192d30fe0fab839b065c29fa6cedbf1af30b64bbea0", "timeout": 3600.0, "tree": "cc7e37a169b53311b3ffe471ce4a7e330c19f1dd", "wall": 131.92}
+{"cpu": 122.51, "dirty": false, "fixture_sha256": "41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36", "head": "e5ab7df9e4b9a516a774f90e99a1501d966fc968", "label": "FIN", "mode": "review", "outcome": "ok", "peak_rss_mib": 6121.5, "python": "3.11.18", "requests_wall": [123.43], "response_sha256": "e71234ee845bfe3de74ba192d30fe0fab839b065c29fa6cedbf1af30b64bbea0", "timeout": 3600.0, "tree": "0949bf80574502d0ba0c53bab1916a9edb72643b", "wall": 123.43}
+{"cpu": 127.72, "dirty": false, "fixture_sha256": "41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36", "head": "e5ab7df9e4b9a516a774f90e99a1501d966fc968", "label": "FIN", "mode": "review", "outcome": "ok", "peak_rss_mib": 6194.6, "python": "3.11.18", "requests_wall": [128.65], "response_sha256": "e71234ee845bfe3de74ba192d30fe0fab839b065c29fa6cedbf1af30b64bbea0", "timeout": 3600.0, "tree": "0949bf80574502d0ba0c53bab1916a9edb72643b", "wall": 128.65}
+{"cpu": 146.72, "dirty": false, "fixture_sha256": "41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36", "head": "a4c0a8eadaf74e0eed080fa3fabdae017c7db5fe", "label": "NB", "mode": "review", "outcome": "ok", "peak_rss_mib": 5967.7, "python": "3.11.18", "requests_wall": [147.72], "response_sha256": "e71234ee845bfe3de74ba192d30fe0fab839b065c29fa6cedbf1af30b64bbea0", "timeout": 3600.0, "tree": "cc7e37a169b53311b3ffe471ce4a7e330c19f1dd", "wall": 147.72}
+{"cpu": 119.33, "dirty": false, "fixture_sha256": "41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36", "head": "e5ab7df9e4b9a516a774f90e99a1501d966fc968", "label": "FIN", "mode": "review", "outcome": "TimeoutError: timed out", "peak_rss_mib": 6194.5, "python": "3.11.18", "requests_wall": [], "timeout": 120.0, "tree": "0949bf80574502d0ba0c53bab1916a9edb72643b", "wall": 120.11}
+COLD-DONE
+START NB 2026-12-09T20:13:35Z a4c0a8eadaf74e0eed080fa3fabdae017c7db5fe
+END NB rc=0 wall=1797.390123242 2026-12-09T20:43:33Z
+START FIN 2026-12-09T20:43:33Z e5ab7df9e4b9a516a774f90e99a1501d966fc968
+ABORTED FIN (worker restart) 2026-12-09T21:49:32Z
+START FIN 2026-12-09T21:49:32Z e5ab7df9e4b9a516a774f90e99a1501d966fc968
+END FIN rc=0 wall=1635.067908967 2026-12-09T22:16:47Z
+START FIN 2026-12-09T22:16:47Z e5ab7df9e4b9a516a774f90e99a1501d966fc968
+END FIN rc=0 wall=1711.872996854 2026-12-09T22:45:18Z
+START NB 2026-12-09T22:45:18Z a4c0a8eadaf74e0eed080fa3fabdae017c7db5fe
+END NB rc=0 wall=1677.533117458 2026-12-09T23:13:16Z
+BATCH7-DONE

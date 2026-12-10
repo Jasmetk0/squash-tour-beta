@@ -32,7 +32,7 @@ def storage_fault_response(request: Request, fault: StorageFault) -> JSONRespons
         "Critical storage fault %s (%s) during %s %s; failed operation: %s",
         fault.kind, fault.source, request.method, request.url.path, fault.failed_operation,
     )
-    headers = {"Retry-After": RETRY_AFTER_SECONDS} if fault.kind == STORAGE_BUSY else None
+    headers = {"Retry-After": RETRY_AFTER_SECONDS} if fault.kind == STORAGE_BUSY and fault.retryable else None
     return JSONResponse(status_code=fault.http_status, content={"detail": fault.detail()}, headers=headers)
 
 

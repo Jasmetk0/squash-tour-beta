@@ -18,6 +18,11 @@ from beta_engine.api.schemas import (
 from beta_engine.application.api_services import PersistedRunSummary, RunStatusSummary, RunIndexSummary, SimulationApiService
 from beta_engine.application.run_prospect_materialization_service import RunProspectMaterializationConflictError, RunProspectMaterializationService
 from beta_engine.application.run_weekly_intake_cohort_preview_service import RunWeeklyIntakeCohortPreviewService
+from beta_engine.infrastructure.db.storage_faults import (
+    StorageUnavailableError,
+    classify_storage_error,
+    require_storage_outcome_verification,
+)
 
 router = APIRouter(prefix="/runs", tags=["runs"])
 
@@ -179,6 +184,13 @@ def bootstrap_next_season_run(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except Exception as exc:
+        fault = classify_storage_error(exc)
+        if fault is None:
+            raise
+        # An earlier bootstrap transaction can already be durable even if a
+        # later transaction or the final summary read failed.
+        raise StorageUnavailableError(require_storage_outcome_verification(fault)) from exc
 
     return BootstrapNextSeasonApiResponse(
         run=_to_run_summary(run),

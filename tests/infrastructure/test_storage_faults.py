@@ -130,7 +130,10 @@ def test_wrapped_chain_os_and_memory_faults_and_genuine_non_faults(tmp_path):
     assert classify_storage_error(OSError(errno.ENOSPC, "No space left on device")).kind == STORAGE_FULL
     assert classify_storage_error(OSError(errno.EIO, "Input/output error")).kind == STORAGE_IO_ERROR
     assert classify_storage_error(FileNotFoundError(errno.ENOENT, "missing")) is None
-    assert classify_storage_error(MemoryError()).kind == MEMORY_EXHAUSTED
+    memory_fault = classify_storage_error(MemoryError())
+    assert memory_fault.kind == MEMORY_EXHAUSTED
+    assert memory_fault.failed_operation == "unknown_verify_after_restart"
+    assert memory_fault.retryable is False
     assert classify_storage_error(ValueError("stale fingerprint")) is None
     unavailable = StorageUnavailableError(classify_storage_error(MemoryError()), "Saved v2 read")
     assert not isinstance(unavailable, ValueError)  # never a 409 conflict in routers

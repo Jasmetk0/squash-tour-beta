@@ -227,9 +227,44 @@ table is produced by `full_pass/fulltable.py`.
   float fields allow `inf`/`nan` and the models are mutable). None is both sound
   and cheaper; this is a candidate follow-up (see *Remaining*).
 
+## Merged with current `buuk` (`fbf88d9`) — final head
+
+`buuk` advanced by #2040 (storage fault classification, `synchronous=FULL`)
+and #1807 (terminal tournament index) after this branch started; it was
+merged without conflicts (`a965af9`). Idle machine, pinned CPU 0, fresh
+alternating processes, branch head M = `a965af9`, N = `buuk` `fbf88d9`:
+
+| run | N (`buuk`) | M (merged head) |
+|---|---|---|
+| Preview, 120 s transport ×3 | TimeoutError ×3 (120.1–120.2 s) | **ok ×3: 108.9, 107.4, 104.0 s** |
+| Inspect, 120 s transport ×2 | TimeoutError ×2 | **ok ×2: 118.9, 108.6 s** |
+| Preview, diagnostic | 133.4 s | 105.9 s (−20.6 %) |
+| Peak RSS (Preview) | 6,132–6,182 MiB | 5,692–5,763 MiB |
+
+Responses are again `e71234ee…` (Preview) and `1450a92e…` (Inspect). Under
+load (three pytest processes on the other CPUs) the merged head also passed
+every 120 s run (Preview 114.9 / 108.1 s, Inspect 119.9 s) and `buuk` timed
+out every time.
+
+Sampled profiles of a cold Inspect before and after the merge
+(`profiles/spy_inspect_{pre,merged}.txt.gz`, 100 Hz) differ by at most ~1 s
+per function: the merge adds no measurable cost. The absolute times of the
+afternoon runs are higher than the morning batch for every commit: the
+original pair run again at 18:47 UTC took 149.2 s (`buuk` `6dc89a3`, morning
+118.3 / 121.3 s) and 112.7 s (`cd669a5`, morning 97.6 / 98.1 s). The runner
+(a shared cloud VM) was 15–25 % slower in the afternoon for every commit; the
+relative gain is unchanged (−24 %), and the merged-head 120 s runs above were
+taken in that slower period.
+
+**Margin:** Preview now has 11–16 s of headroom on this runner; Inspect
+completed every time but with as little as 1 s. Inspect is therefore
+*reliable on this runner so far*, not *with margin*; the next reduction
+should target what Inspect does beyond Preview (see *Remaining*).
+
 ## Safety and tests
 
-Actual executions on the final code (`cd669a5`):
+Actual executions on the branch code before the merge (`cd669a5`); the merged
+head (`a965af9`) results follow the list:
 
 * Component: `tests/infrastructure` (all): **1,098 passed, 1 skipped (Windows-only
   reader), 1 failed**,
@@ -268,8 +303,17 @@ Actual executions on the final code (`cd669a5`):
 * Memory budgets: every new structure is bounded and tested (framed memo,
   receipt decodes, split projections within the existing 256 MiB walk budget).
   Peak RSS fell ~450 MiB.
-* Overlap: merges cleanly with #1950, #2040 and #2041; #2021 already conflicts
-  with `buuk` in a file this branch does not touch.
+* Overlap: #2040 is now merged into `buuk` and merged into this branch
+  without conflicts; the branch also merges cleanly with #1950 and #2041; #2021
+  already conflicts with `buuk` in a file this branch does not touch.
+
+Merged head `a965af9` (branch + `buuk` `fbf88d9`):
+
+* Group A plus `buuk`'s new storage-fault HTTP, crash-phase recovery and
+  terminal tournament index tests: **156 passed**.
+* Group B: **91 passed** (43 + 48 in two processes, no restart).
+* `tests/infrastructure`: **1,106 passed, 1 skipped (Windows-only reader),
+  1 failed** (the same pre-existing `buuk` failure).
 
 ## Remaining and next dependency
 
@@ -283,6 +327,11 @@ Actual executions on the final code (`cd669a5`):
 * Save path (six Saves 724–779 s here, ~40 % of the whole pass; each Save is
   a context GET ~28–50 s, the POST ~53–70 s and a GET ~19–27 s): owned by #2021
   (Save-boundary derivation) and #1950 (SQLite writes); not changed here.
+* Cold Inspect has the least margin (down to ~1 s on a slow runner). It
+  runs the same cold lineage validation as Preview plus the Inspect context
+  (about 10 s more); the profiles above show where. The next safe targets are
+  the same as for Preview: the second materialization of all 97 texts and the
+  identical-region comparisons (rope-aware proof), then the HEAD replay.
 * Event-key ambiguity guard (+~7 s per ~400 s warm segment): a sound,
   cheaper guard needs a serializer that writes non-finite floats as constants
   for nested models (a shadow serializer generated from the event schema, with

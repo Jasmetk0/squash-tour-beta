@@ -1,0 +1,12 @@
+# 2018 — sankční nuly a Protected Ranking
+D A1 §9.03 C–F s.205–207, A2 dřívější textový přepis. 
+ATP500 po přijetí withdrawal i včasný → nulový výsledek; další nesousedící withdrawal další nula. Schválené zdravotní výjimky pro souvislou absenci min.30 dní či promo/on-site postup. Odvolání Tribunalem, commitment hráč nesplňující závazek neodvolává rankingovou sankci. Jedna náhrada nuly ročně dodatečným 500 po sankcionovaném withdrawal v témže kalendářním roce při celkem čtyřech odehraných 500. PR návrat může nahradit sankce z období zranění následnými výsledky. Nedokončený turnaj body za dosažené kolo jako poražený. Trvání jednotlivých nul N. 
+## Entry Protection
+D §9.03 F.1–5. Fyzické zranění **nebo doložené onemocnění**, bez tenisu včetně exhibic min.6 měsíců. Písemná žádost do 6 měsíců po posledním eventu, zdravotní doklady včetně potvrzení ošetřujícího licencovaného lékaře, individuální posouzení ATP Medical Services Committee. A2 rovněž obsahuje nemoc, přesné datum účinnosti v sezóně N. F.3 a/b nadále slovně uvádějí fyzické zranění; vztah k nemoci přiznané podle F.1 není explicitně rozepsán, neodvozovat další odlišné limity.
+Průměr rankingu prvních 13 týdnů **po posledním odehraném eventu** (A1 květen), A2 starší znění během zranění. Alespoň 1 bod v každém týdnu v příslušné disciplíně. PR pro entry main/Q/SE, nikoli seed/LL. Zaokrouhlení N.
+| Absence | Použití pro singles i doubles zvlášť | Čas po návratu |
+|---|---|---|
+| 6 až méně než 12 měsíců | 9 | 39 týdnů |
+| nejméně 12 měsíců | 12 | 52 týdnů |
+Platí dřívější hranice; WC a DA skutečným rankingem nečerpají kvótu. Zahrnutí do losu nebo přijetí on-site kompenzace čerpá kvótu, potvrzuje pokračování post-Wimbledon změny 2017. **F.3(c): PR vstup do singles a/nebo doubles Grand Slamu nejvýše jednou na každý GS event.** Nezaměňovat za zákaz všech dalších GS. 
+F.4 květnové znění: tři roky od původního posledního odehraného eventu na aktivaci i využití; druhá věta revokuje při absenci tři roky od zranění. A2 v první větě uvádí datum zranění. Zachovat rozdílné reference; přesné datum změny a kolize N. Freeze při novém zranění a absenci min.13 týdnů, písemná žádost v tomto období, max dvakrát, uchová zbývající čas a počet využití. Žádné prodloužení za tříletou hranici. Měsíce 3/6/9/12 = 13/26/39/52 týdnů. PR withdrawal před deadline následovaný WC do stejné akce nečerpá kvótu. Obraz s.206 úspěšný; s.205 textově.

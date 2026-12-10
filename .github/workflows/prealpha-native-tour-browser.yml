@@ -12,6 +12,7 @@ on:
       - 'tests/api/test_calendar_global_slots*.py'
       - 'tests/domain/test_calendar_global_slot_contracts.py'
       - '.github/workflows/prealpha-native-tour-browser.yml'
+      - 'src/beta_engine/infrastructure/db/commit_tracking.py'
       - 'scripts/native_tour_browser_acceptance.py'
       - 'scripts/native_birth_readiness_browser_acceptance.py'
       - 'scripts/native_post_intake_tour_browser_acceptance.py'

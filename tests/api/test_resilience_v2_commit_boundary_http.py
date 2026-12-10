@@ -70,14 +70,15 @@ def _unsaved_database(prepared, tmp_path, monkeypatch):  # noqa: F811
 # A SQLite fault after the commit replaces its rollback promise with "committed";
 # a raw MemoryError already asks for verification (owner rule, #2040).
 @pytest.mark.parametrize(
-    ("make_error", "code", "outcome", "advice"),
+    "case",
     [
         (MemoryError, "memory_exhausted", "unknown_verify_after_restart", "Verify the current state"),
         (_busy, "storage_busy", "committed_before_failure_verify_state", "Do not repeat it blindly"),
     ],
     ids=["memory", "busy"],
 )
-def test_fault_after_save_committed_never_promises_rollback(prepared, tmp_path, monkeypatch, make_error, code, outcome, advice):  # noqa: F811
+def test_fault_after_save_committed_never_promises_rollback(prepared, tmp_path, monkeypatch, case):  # noqa: F811
+    make_error, code, outcome, advice = case
     database = _unsaved_database(prepared, tmp_path, monkeypatch)
     with deterministic_ids(monkeypatch), ApiServer(database_url=f"sqlite:///{database}") as server:
         before = _saved_count(server)
@@ -108,11 +109,12 @@ def _sqlite_busy():
 # Owner rule (merged with #2040, 95d7180b): only a transaction-scoped SQLite
 # failure may promise rollback; a raw MemoryError discloses no write phase, so
 # it asks for verification even before anything was committed.
-@pytest.mark.parametrize(("fault", "status", "outcome", "retryable"), [
+@pytest.mark.parametrize("case", [
     (_sqlite_busy, 503, "not_committed_rolled_back", True),
     (MemoryError, 503, "unknown_verify_after_restart", False),
-])
-def test_fault_before_commit_never_claims_a_commit(prepared, tmp_path, monkeypatch, fault, status, outcome, retryable):  # noqa: F811
+], ids=["sqlite_busy", "memory"])
+def test_fault_before_commit_never_claims_a_commit(prepared, tmp_path, monkeypatch, case):  # noqa: F811
+    fault, status, outcome, retryable = case
     database = _unsaved_database(prepared, tmp_path, monkeypatch)
     with deterministic_ids(monkeypatch), ApiServer(database_url=f"sqlite:///{database}") as server:
         before = _saved_count(server)

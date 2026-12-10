@@ -36,6 +36,12 @@ def base(tmp_path_factory):
     return _full_simulation_base(tmp_path_factory.mktemp("v2-recovery"))
 
 
+def _is_worker_checkpoint_write(statement):
+    if threading.current_thread().name != _FULL_SIMULATION_WORKER:
+        return False
+    return statement.startswith("UPDATE calendar_player_sporting_checkpoints")
+
+
 class _WorkerDiskFull:
     """Fill the disk at the worker's sporting checkpoint write, ``times`` times."""
 
@@ -45,8 +51,7 @@ class _WorkerDiskFull:
         event.listen(engine_of(server), "before_cursor_execute", self._arm)
 
     def _arm(self, _conn, _cursor, statement, *_args):
-        on_worker = threading.current_thread().name == _FULL_SIMULATION_WORKER
-        if on_worker and self.remaining and statement.startswith("UPDATE calendar_player_sporting_checkpoints"):
+        if self.remaining and _is_worker_checkpoint_write(statement):
             self.remaining -= 1
             self.faults.disk_full = True
 

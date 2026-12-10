@@ -406,10 +406,14 @@ class _Driver:
     def play_slots(self, week):
         from beta_engine.application.calendar_global_slot_service import slot_inspection
 
+        done = getattr(self.rt, "receipt_ids", {})  # a resumed week continues the slot numbering
         for number in range(1, 60):
+            name = f"s{week['season_index']}w{week['week']}-slot-{number}"
+            if name in done:
+                continue
             if slot_inspection(self.rt.state, self.rt.cp) is None:
                 break
-            self.save(self.step("next-slot", f"s{week['season_index']}w{week['week']}-slot-{number}"))
+            self.save(self.step("next-slot", name))
 
     def confirm_results(self):
         rt = self.rt

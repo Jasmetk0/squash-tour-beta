@@ -41,9 +41,9 @@ Logy a výstupy kontrol: `docs/diagnostics/experiment_gen2_p7/`.
 - Škálovací běhy: B2 (32 hráčů, 60 týdnů) je s L4 omezené: špička
   1,1 GB, ledger shodný s L2/L3. Větší populace ukazují, že **teplý běh
   roste s historií**: týden zpomalí 2,3–3× (B5, B6) a RSS roste o
-  190–500 MB za týden (B4, B5). Celou sezónu 1 040 hráčů se kvůli
-  opakovaným restartům kontejneru změřit nepodařilo (5 ze 46 týdnů,
-  §7.8).
+  190–500 MB za týden (B4, B5). Celou sezónu 1 040 hráčů se změřit nepodařilo:
+  po 34 ze 46 týdnů má cold open i bez auditu špičku 10,7 GB, týden je
+  5,7× pomalejší a zbytek do Season Transition se do 15 GB nevejde (§7.8).
 
 ## 1. Kde vznikala paměťová špička cold open
 
@@ -797,50 +797,75 @@ plné zátěži.
   5,4× delší otevření a 1,9× vyšší špičku. Při 2 000 hráčích jsou
   hlavním O(H) stavem receipty Tour, ne detail zápasů.
 
-### 7.8 1 040 hráčů, cíl jedna celá sezóna (B4) — **nedokončeno**
+### 7.8 1 040 hráčů, cíl jedna celá sezóna (B4) — 34 ze 46 týdnů, Season Transition nedosaženo
 
 Plán: báze `p1040-l3.l2` (sezóna 0, týden 10, 25 událostí), 46 týdnů
-včetně Season Transition, každý týden 16 edic × los 8 (112 zápasů), L4
-`stream`, `G2_PARALLEL=4`. Kvůli OOM v B5 běží B4 po segmentech v nových
-procesech (`pipe7`), takže každé pokračování je skutečný cold open.
+včetně Season Transition (týden 52), každý týden 16 edic × los 8
+(112 zápasů), `G2_PARALLEL=4`, hlava `27e5090`. Běh je rozdělený na
+segmenty v nových procesech (po OOM v B5), takže každé pokračování je
+skutečný cold open. První dvě otevření používala audit `stream`, další
+kvůli ceně obnovy po restartech `none` (teplé kroky to neovlivňuje).
 `b4-p1040.jsonl`.
 
-**Stav při uzávěrce zprávy: 5 dokončených týdnů z 46.** Kontejner se během
-B4 třikrát restartoval (po ≈ 30, 28 a 28 minutách). Každé pokračování začíná
-cold openem, který po 5 týdnech trvá 12 minut, takže při této frekvenci
-restartů běh nepostupuje. Celá sezóna 1 040 hráčů v tomto prostředí změřená
-není. Běh pokračuje na pozadí; naplánované pokračování session ho
-zpracuje, pokud doběhne dál.
+**Výsledek: 34 dokončených týdnů (do týdne 45 sezóny 0), Season Transition
+nedosaženo.** Prostředky na zbytek nestačí:
+
+- cold open po 34 týdnech (bez auditu) má špičku **10,7 GB** a trvá
+  27 min;
+- teplý běh přidává ≈ 520 MB RSS za týden (po 13 týdnech segmentu
+  11,4 GB);
+- zbylých 12 týdnů se tak do 15 GB nevejde ani v jednom, ani ve dvou
+  segmentech.
+
+Dalšími omezeními byly tři restarty kontejneru a tři chyby obnovy driveru
+(níže).
 
 | týden | kroky týdne (s) | `preview` | `apply` | `increment` | `validate` | max RSS (MB) | událostí / receiptů |
 |---|---:|---:|---:|---:|---:|---:|---|
 | 11 | 38,2 | 1,9 | 18,3 | 5,6 | 1,3 | 1 702 | 28 / 481 |
-| 12 | 40,4 | 2,9 | 18,5 | 5,7 | 1,4 | 1 733 | 32 / 565 |
-| 13 | 46,7 | 3,3 | 20,8 | 6,6 | 1,8 | 1 904 | 36 / 649 |
-| 14 | 50,5 | 3,9 | 21,1 | 7,2 | 2,3 | 2 080 | 40 / 733 |
 | 15 | 47,4 | 3,9 | 17,9 | 7,4 | 2,1 | 2 353 | 44 / 817 |
-| 16 | 53,8 | 4,1 | 22,1 | 8,3 | 2,4 | 2 647 | 48 / 901 |
+| 19 | 97,0 | 7,3 | 41,3 | 14,8 | 4,5 | 2 694 | 60 / 1 153 |
+| 23 | 99,8 | 8,7 | 34,4 | 16,5 | 6,2 | 4 248 | 76 / 1 489 |
+| 27 | 129,5 | 12,5 | 41,2 | 22,0 | 6,9 | 6 041 | 92 / 1 825 |
+| 31 | 159,4 | 14,5 | 51,6 | 25,2 | 9,1 | 8 029 | 108 / 2 161 |
+| 35 | 165,0 | 16,0 | 44,4 | 34,1 | 9,3 | 5 396 | 124 / 2 497 |
+| 39 | 184,4 | 15,8 | 59,4 | 33,7 | 9,5 | 7 696 | 140 / 2 833 |
+| 43 | 218,9 | 22,9 | 60,4 | 42,3 | 12,8 | 10 222 | 156 / 3 169 |
 
-| cold open | čas | VmHWM | RSS po |
-|---|---:|---:|---:|
-| báze (25 událostí) | 181 s | 1 707 MB | 1 569 MB |
-| po restartu, týden 16 (≈ 48 událostí, 901 receiptů) | **706 s** | **3 866 MB** | 3 326 MB |
+| cold open (nový proces) | audit | čas | VmHWM | RSS po |
+|---|---|---:|---:|---:|
+| týden 10, báze (25 událostí) | stream | 181 s | 1 707 MB | 1 569 MB |
+| týden 16 (≈ 48 událostí, 901 receiptů) | stream | 706 s | 3 866 MB | 3 326 MB |
+| týden 16 | none | 276 s | 2 149 MB | 1 954 MB |
+| týden 31 (≈ 108 událostí, 2 161 receiptů) | none | 952 s | 5 322 MB | 4 502 MB |
+| týden 45 (≈ 160 událostí, 3 300 receiptů) | none | **1 597 s** | **10 718 MB** | 8 206 MB |
+
+| | |
+|---|---|
+| kroky 34 týdnů | 4 621 s (77 min) |
+| cold openy celkem (7, včetně neúspěšných pokusů o obnovu) | 7 115 s |
+| úložiště | 597 MB → 11 983 MB (≈ 3,0 MB na zápas včetně kostry) |
 
 Čtení:
 
-- Stejný vzor jako B5 a B6: týden zpomaluje (38 → 54 s za 6 týdnů),
-  RSS teplého běhu roste ≈ 190 MB za týden a cold open roste mnohem
-  rychleji než počet událostí (3,9× čas, 2,3× špička při 1,9× událostech).
-- **Nalezená chyba driveru, ne runtime.** Po restartu uprostřed týdne
-  driver (`l2-drive`) zakládal znovu edice, které už v ledgeru byly.
-  Produkce to správně odmítla (`Edition identity already exists`).
-  Oprava: `create_editions` přeskočí existující edice (`7fdacbc`). Ostatní
-  kroky týdne jsou odvozené ze stavu. Obnovený běh proto může rozdělit
-  hráče do zbývajících edic jinak než běh bez přerušení. Kořen B4 se tedy
-  nesrovnává s žádnou referencí.
+- **Při stejné zátěži zpomalil týden 5,7×** (38 → 219 s za 32 týdnů).
+  Simulace zápasů (`apply`, většinou pool) rostla 3,3×, validace a kódování
+  stavu Tour (`preview`, `increment`, `validate`) 8–12×.
+- **Cold open bez auditu roste superlineárně.** Mezi týdnem 31 a 45
+  vzrostl počet událostí 1,5× a špička 2×. Tvoří ji dekódovaný aktuální stav
+  (autorita Tour se 3 300 receipty, kostry událostí s projekcemi 1 040
+  hráčů, týdenní lifecycle/health), ne detail zápasů. L4 detail drží
+  omezený.
+- **Teplá RAM roste lineárně** (≈ 520 MB za týden), jako v B5.
+- **Chyby driveru `l2-drive` při obnově, ne runtime.** Produkce ve všech
+  třech případech správně odmítla nekonzistentní příkaz:
+  - `Edition identity already exists` (znovu založená edice);
+  - `Command ID already has a different payload` u přihlášky;
+  - totéž u čísla slotu.
 
-
-
+  Driver teď přeskočí kroky, které už mají receipt (`7fdacbc`, `e28f37e` a
+  poslední commit). Obnovený běh může přihlásit hráče jinak než běh bez
+  přerušení, proto se kořen B4 nesrovnává s referencí.
 
 ## 7A. Stav kódu a složitost
 
@@ -1000,7 +1025,7 @@ ekvivalence (§5.2).
    v našich plánech vzniká 4–5 událostí za týden (B6: 121 událostí po
    34 týdnech), takže limit přijde zhruba po 17–19 sezónách. Cíl 50
    sezón ho tedy překročí. Bod 3 ho odstraní.
-8. Nezměřeno: celá sezóna 1 040 hráčů (B4 jen 5 ze 46 týdnů kvůli opakovaným restartům kontejneru, §7.8), HTTP/SQLite cesta, relační Saved, produkční testovací
+8. Nezměřeno: celá sezóna 1 040 hráčů včetně Season Transition (B4 34 ze 46 týdnů; cold open po 34 týdnech 10,7 GB, §7.8), HTTP/SQLite cesta, relační Saved, produkční testovací
    sada (produkční kód se nemění).
 
 ### 9.4 Testy na finální hlavě

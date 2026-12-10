@@ -31,12 +31,12 @@ def save_status(repository, *, run_id, branch_id, expected: SaveExpectation):
     )
     with repository._session_factory() as session, native_read_proof_scope():
         session.execute(text("BEGIN"))
-        revision, draft, current_fingerprint = _save_context(service, session, run_id, branch_id)
+        revision, draft, current_fingerprint, unchanged = _save_context(service, session, run_id, branch_id)
         current = (draft.draft_version, current_fingerprint)
         status = "superseded"
         if current == (expected.draft_version, expected.tour_fingerprint):
             status = "not_saved"
-        elif draft.status == "clean" and draft.draft_version == expected.draft_version + 1:
+        elif unchanged and draft.draft_version == expected.draft_version + 1:
             if _matches_save(session, revision, draft, expected):
                 status = "saved"
         return {
@@ -56,15 +56,18 @@ def _save_context(service, session, run_id, branch_id):
     # Reuse the same authenticated contexts as Inspect, without building its
     # edition and player projections. The status and its evidence share a read snapshot.
     if isinstance(service, NativeForkRuntimeService):
-        _, _, revision, draft, _, current, _, _ = service._context(session, run_id, branch_id)
-        return revision, draft, tour_fingerprint(current, draft.draft_version)
+        _, _, revision, draft, signed, current, _, _ = service._context(session, run_id, branch_id)
+        unchanged = current == signed and draft.status == "clean"
+        return revision, draft, tour_fingerprint(current, draft.draft_version), unchanged
 
-    context, current, _ = service._context(session, run_id, branch_id)
-    revision_state = context[1]
+    context, current, signed = service._context(session, run_id, branch_id)
+    _, revision_state, _, _, checkpoint, saved_checkpoint, _ = context
+    same_tour = current is not None and current == signed
     return (
         revision_state.saved_revision,
         revision_state.working_draft,
         current.fingerprint if current is not None else None,
+        same_tour and checkpoint == saved_checkpoint,
     )
 
 

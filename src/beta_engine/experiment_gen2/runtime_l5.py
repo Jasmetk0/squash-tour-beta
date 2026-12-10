@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import heapq
 import json
 import os
 import time
@@ -69,6 +70,11 @@ from beta_engine.experiment_gen2.runtime_l2 import (
 
 # 0 keeps every lifecycle/Health state live: production Health preparation and
 # native birth replay read the complete chain from week 0 (see K-24 in the report).
+def _official_bytes(value):
+    """``calendar_official._hash`` encoding (note: ASCII-escaped, unlike canonical_hash)."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+
+
 def _ORIGINAL_CP_FINGERPRINT(cp):
     """Production fingerprint of a checkpoint that is not this runtime's lineage."""
     from beta_engine.domain.run_packages import canonical_hash
@@ -82,7 +88,10 @@ SEQ_NAMES = tuple(f"tour.{f}" for f in TOUR_SEQS) + ("cp.events", "lifecycle.sta
 # Closed-only derived sequences (no live window): every Submission of a closed
 # Edition, in Edition order. Production birth replay, Turn Pro and the ranking
 # adoption proof bind ALL submission fingerprints, not only the first per player.
-CLOSED_ONLY = ("tour.submissions",)
+CLOSED_ONLY = ("tour.submissions", "tour.results")
+# tour.results: one element per closed Edition with published results,
+# {"edition_id", "calendar", "results": [...]}, kept after the results expire
+# because the production ranking input fingerprint commits to ALL of them.
 
 
 class ClosedPlayed(tuple):
@@ -477,7 +486,10 @@ class L5Runtime(L2Runtime):
 
     @contextlib.contextmanager
     def _l5_patches(self):
+        import beta_engine.application.calendar_official_ranking_preview as ranking_preview
         import beta_engine.application.calendar_tour_service as service
+        import beta_engine.application.native_fork_runtime_reducer as fork_reducer
+        import beta_engine.domain.players.calendar_native_ranking_bridge as bridge
         import beta_engine.domain.rankings.calendar_official as official
         import beta_engine.domain.tournaments.calendar_native_tour_week as tour_week
         import beta_engine.domain.tournaments.calendar_tour as calendar_tour
@@ -488,8 +500,10 @@ class L5Runtime(L2Runtime):
 
         def l5_official(**kwargs):
             snapshot = original_rank(**kwargs)
-            target = kwargs["run_calendar"].ordinal(kwargs["week"].season_index, kwargs["week"].week)
-            return snapshot.model_copy(update={"input_fingerprint": runtime.ranking_input(snapshot, target)})
+            exact = runtime.ranking_input(kwargs)
+            if exact == snapshot.input_fingerprint:
+                return snapshot
+            return snapshot.model_copy(update={"input_fingerprint": exact})
 
         def with_all(original, position):
             def patched(*args, **kwargs):
@@ -505,7 +519,8 @@ class L5Runtime(L2Runtime):
 
         stack = contextlib.ExitStack()
         with stack:
-            for module in (official, calendar_tour, tour_week, service):
+            # Every importer of the name: the weekly native ranking comes from the bridge.
+            for module in (official, calendar_tour, tour_week, service, bridge, ranking_preview, fork_reducer):
                 if hasattr(module, "calculate_calendar_official_ranking"):
                     stack.enter_context(mock.patch.object(module, "calculate_calendar_official_ranking", l5_official))
             stack.enter_context(mock.patch.object(calendar_tour, "calculate_tour_ranking", self.calculate_tour_ranking))
@@ -534,19 +549,43 @@ class L5Runtime(L2Runtime):
         """L5 fingerprints come from the patched properties, never from the production memo."""
 
     # ---------------------------------------------------------------- K-22 ranking
-    def ranking_input(self, snapshot, target):
-        """K-22: commit to every confirmed result before ``target`` (closed acc + window fold)."""
-        acc = self.summary["closed_results_acc"]
-        for authority in self.state.editions:
-            if authority.result_confirmed and authority.edition.week.ordinal < target:
-                acc = acc_step(acc, self._edition_results_digest(authority))
-        return digest_text(u_text({"kind": "g2.l5.ranking_input.v1", "window_input": snapshot.input_fingerprint,
-                                   "results": acc, "count_closed": self.closed["tour.editions"].base}))
+    def ranking_input(self, kwargs):
+        """K-22 v2: the production ``input_fingerprint`` byte-exact, over ALL results.
 
-    def _edition_results_digest(self, authority):
-        return digest_text(u_text({"edition": authority.edition.edition_id,
-                                   "execution": authority.execution_fingerprint,
-                                   "tournament": authority.tournament_fingerprint}))
+        Production hashes ``{"players", "results", "run_calendar"}`` with every
+        result passed in, sorted by (Edition, player), expired ones included.
+        The caller receives the unexpired ones only (enough for the rows); the
+        closed Editions' encoded results come from ``tour.results``."""
+        if kwargs.get("disciplinary_zeros"):
+            raise G2Unsupported("Gen II-L5 does not reproduce disciplinary-zero ranking inputs yet")
+        meta = kwargs["run_calendar"].to_metadata()
+        closed = self.closed_result_texts(meta)
+        window = sorted((r.edition_id, r.player_id, _official_bytes(r.model_dump(mode="json")))
+                        for r in kwargs["results"] if r.edition_id not in closed[1])
+        merged = heapq.merge(closed[0], window, key=lambda item: (item[0], item[1]))
+        players = [p.model_dump(mode="json") for p in sorted(kwargs["players"], key=lambda p: p.player_id)]
+        text = (b'{"players":' + _official_bytes(players) + b',"results":['
+                + b",".join(item[2] for item in merged) + b'],"run_calendar":' + _official_bytes(meta) + b"}")
+        return hashlib.sha256(text).hexdigest()
+
+    def closed_result_texts(self, meta):
+        """Sorted (edition_id, player_id, bytes) of every closed result, and the closed Edition ids."""
+        seq = self.closed["tour.results"]
+        cached = getattr(self, "_closed_results", None)
+        if cached is None or cached[0] != (seq.base, seq.root):
+            items, editions = [], set()
+            for digest in seq.element_digests(self.sink):
+                entry = self.sink.get_json(digest)
+                if entry["calendar"] != meta:
+                    raise G2Unsupported("Run calendar changed after an Edition closed (re-derivation not implemented)")
+                editions.add(entry["edition_id"])
+                items.extend((r["edition_id"], r["player_id"], _official_bytes(r)) for r in entry["results"])
+            items.sort(key=lambda item: (item[0], item[1]))
+            cached = self._closed_results = ((seq.base, seq.root), (items, frozenset(editions)), meta)
+            self.store.counters.segments_loaded += 1
+        elif cached[2] != meta:
+            raise G2Unsupported("Run calendar changed after an Edition closed (re-derivation not implemented)")
+        return cached[1]
 
     def ranking_results(self, state, checkpoint, target, clock):
         """Production ``_native_confirmed_results`` over the window + closed results that can still count."""
@@ -753,6 +792,24 @@ class L5Runtime(L2Runtime):
         window = self.windows[seq_name]
         window.objs, window.digests = list(objs), [self.digest_of(o, put=True) for o in objs]
 
+    def _prune_scope(self):
+        """L2 pruning plus the production memos that L2 leaves bounded but large.
+
+        ``result_match_json`` keeps up to 4,096 encoded matches together with the
+        match objects (and so their whole rally/stamina detail): at 1,040 players
+        that is gigabytes of closed history. Entries survive only while some other
+        object still references the match (CPython reference count: the memo
+        tuple and the call argument are the only other holders)."""
+        import sys
+
+        super()._prune_scope()
+        if self._persist is None:
+            return
+        memo = self._persist[0].get("result_match_json")
+        if memo:
+            for key in [k for k, (item, _) in memo.items() if sys.getrefcount(item) <= 3]:
+                del memo[key]
+
     def _prune_digests(self):
         live = {}
         for obj in self._validated.values():
@@ -778,15 +835,17 @@ class L5Runtime(L2Runtime):
         if n_ed:
             summary = self.summary
             entries = list(summary["ranking_results"])
-            acc = summary["closed_results_acc"]
+            closed_results = []
             for authority in editions[:n_ed]:
-                acc = acc_step(acc, self._edition_results_digest(authority))
                 event = tournaments.get(authority.edition.edition_id)
                 if event is None:
                     raise G2IntegrityError("A confirmed Edition has no played tournament in the window")
                 results = published_edition_results(authority, event, self.clock)
                 if results:
                     dumped = [r.model_dump(mode="json") for r in results]
+                    closed_results.append(self.sink.put_blob(u_text({
+                        "edition_id": authority.edition.edition_id, "calendar": self.clock.to_metadata(),
+                        "results": dumped})))
                     entries.append({"edition_id": authority.edition.edition_id, "week": authority.edition.week.ordinal,
                                     "calendar": self.clock.to_metadata(), "results": dumped,
                                     "digest": digest_text(u_text(dumped)),
@@ -796,7 +855,9 @@ class L5Runtime(L2Runtime):
             if subs:
                 closed_subs = self.closed["tour.submissions"]
                 closed_subs.append(self.sink, [self.digest_of(s, put=True) for s in subs], [], start=closed_subs.base)
-            summary["closed_results_acc"] = acc
+            if closed_results:
+                seq = self.closed["tour.results"]
+                seq.append(self.sink, closed_results, [], start=seq.base)
             self._close("tour.editions", editions[:n_ed], ["ed:" + a.edition.edition_id for a in editions[:n_ed]])
             record["editions"] = n_ed
         open_ids = {a.edition.edition_id for a in editions[n_ed:]}
@@ -1334,7 +1395,7 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
              "root_prefix_verified": bool(semantic), "migrated_from": {"revision_id": src.head_id,
                                                                     "root": src.head_root, "format": "g2.l2"},
              "root_counts": {f: len(getattr(root, f)) for f in ("receipts", "transitions", "rankings")}}
-    rt.summary = {"ranking_results": [], "closed_results_acc": GENESIS, "facts": facts}
+    rt.summary = {"ranking_results": [], "facts": facts}
     rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
     rt._closed_subs = None
     life = tuple(src.lifecycle[k] for k in sorted(src.lifecycle))

@@ -406,6 +406,8 @@ class _Driver:
                "execute_cpu": round(time.process_time() - cpu, 4)}
         if self.sport:
             rec["sport"] = sporting_digest(rt, result, self._events_total() - before, action)
+            # The production checkpoint fingerprint (L5: K-24 byte-exact) binds every event.
+            rec["cp"] = getattr(rt, "cp_fp", None)
         return rec
 
     def _events_total(self):

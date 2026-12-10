@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from enum import Enum
 from itertools import pairwise
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
+from beta_engine.domain.matches.content_hash import (
+    canonical_sha256,
+    create_with_input_hash,
+    create_with_validated_hash,
+    hash_check_deferred,
+)
 from beta_engine.domain.matches.timing import RestartDecisionFactor, RestartIntent
 
 
@@ -30,27 +34,29 @@ class MatchTimelineEventBase(BaseModel):
 
     @classmethod
     def create(cls, **values: object) -> Self:
-        draft = cls.model_construct(**values, event_hash="0" * 64)
-        payload = draft.model_dump(
-            mode="json", exclude={"event_hash", "event_hash_algorithm"}
+        return create_with_input_hash(cls, values, "event_hash", cls._event_hash)
+
+    @classmethod
+    def _create_from_engine(cls, **values: object) -> Self:
+        return create_with_validated_hash(cls, values, "event_hash", cls._event_hash)
+
+    @classmethod
+    def _event_hash(cls, event: MatchTimelineEventBase) -> str:
+        return cls._content_hash(
+            event.model_dump(mode="json", exclude={"event_hash", "event_hash_algorithm"})
         )
-        return cls(**values, event_hash=cls._content_hash(payload))
 
     @model_validator(mode="after")
     def validate_event_hash(self) -> MatchTimelineEventBase:
-        payload = self.model_dump(
-            mode="json", exclude={"event_hash", "event_hash_algorithm"}
-        )
-        if self.event_hash != self._content_hash(payload):
+        if hash_check_deferred(self):
+            return self  # The engine factory hashes this validated value.
+        if self.event_hash != self._event_hash(self):
             raise ValueError("match timeline event hash mismatch")
         return self
 
     @staticmethod
     def _content_hash(payload: dict[str, object]) -> str:
-        encoded = json.dumps(
-            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
-        ).encode("utf-8")
-        return hashlib.sha256(encoded).hexdigest()
+        return canonical_sha256(payload)
 
 
 class RallyTimelineEvent(MatchTimelineEventBase):

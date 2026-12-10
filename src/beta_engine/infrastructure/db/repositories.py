@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from contextlib import nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from threading import Lock
@@ -37,7 +38,11 @@ from beta_engine.domain.careers import NextSeasonPlayerState, PlayerSeasonTransi
 from beta_engine.domain.finals import FinalsQualificationResult, FinalsResult
 from beta_engine.domain.rankings import CompletedTournamentPointsInput
 from beta_engine.domain.run_revisions import (
+    BRANCH_FORK_MATERIALIZED_AUDIT_EVENT_KIND,
     BRANCH_FORK_MATERIALIZED_SAVED_REVISION_KIND,
+    branch_fork_materialized_audit_event_id,
+    branch_fork_materialized_audit_payload,
+    branch_fork_materialized_change_summary,
     BRANCH_RESTORE_AUDIT_EVENT_KIND,
     BRANCH_RESTORE_SAVED_REVISION_KIND,
     CLEAN_WORKING_DRAFT_STATUS,
@@ -55,11 +60,14 @@ from beta_engine.domain.run_revisions import (
     VIEWER_BRANCH_SELECTION_SAVED_REVISION_KIND,
     WORKING_DRAFT_SCHEMA_VERSION,
     branch_restore_saved_revision_change_summary,
+    canonical_json,
     initial_saved_revision_change_summary,
     initial_saved_revision_payload,
     saved_revision_checkpoint_content_hash,
     saved_viewer_branch_id,
     saved_revision_content_hash,
+    saved_revision_hash_envelope,
+    _saved_revision_content_hash_from_new_canonical_parts,
     viewer_branch_id_from_changes,
     viewer_branch_saved_revision_change_summary,
     viewer_branch_saved_revision_payload,
@@ -440,6 +448,16 @@ class BranchSavedRevisionRecord:
     created_at: str | None = None
 
 
+# Saved Revision kind of an explicit all-Branch Run horizon extension (its Run
+# calendar differs from every earlier revision's).
+_HORIZON_EXTENSION_KIND = "run_calendar_horizon_extension"
+
+# Metadata-only proofs (payload/change summary are empty), keyed by complete
+# physical signatures. The bound must exceed the longest lineage a read walks;
+# see docs/NATIVE_LONG_RUN_SAVED_READ_PERFORMANCE.md.
+MAX_VALIDATED_REVISION_PROOFS = 4096
+
+
 @dataclass(frozen=True)
 class BranchSavedRevisionHistoryRecord:
     """Validated oldest-to-newest Saved Revision lineage for one Branch."""
@@ -466,14 +484,79 @@ def _saved_revision_record_content_hash(
     )
 
 
+def _saved_revision_model_content_hash(
+    model: BranchSavedRevisionModel, revision: BranchSavedRevisionRecord,
+) -> str:
+    """The SAME content hash, computed over the actual stored payload bytes.
+
+    ``revision`` must be the record just decoded from exactly
+    ``model.payload_json``. The hash is defined over
+    ``canonical_json(json.loads(payload_json))``. When those exact stored
+    characters are PROVEN to already be that canonical encoding (byte-identical
+    proven segments are compared, every other segment is decoded and re-encoded,
+    see canonical_text.py), hashing them is hashing the defined input. Any other
+    text takes the ordinary full re-encoding. No declared hash is trusted.
+    """
+    from beta_engine.infrastructure.db.canonical_text import PROOFS, proven_ascii_bytes
+
+    if (revision.revision_id, revision.run_id, revision.branch_id, revision.sequence,
+            revision.parent_revision_id, revision.kind, revision.payload_schema_version) != (
+            model.revision_id, model.run_id, model.branch_id, model.sequence,
+            model.parent_revision_id, model.kind, model.payload_schema_version):
+        return _saved_revision_record_content_hash(revision)
+    proof = PROOFS.prove(model.payload_json, scope=model.run_id)
+    if proof is None:
+        return _saved_revision_record_content_hash(revision)
+    envelope = saved_revision_hash_envelope(
+        revision_id=revision.revision_id, run_id=revision.run_id,
+        branch_id=revision.branch_id, sequence=revision.sequence,
+        parent_revision_id=revision.parent_revision_id, kind=revision.kind,
+        payload_schema_version=revision.payload_schema_version,
+        payload=None, change_summary=revision.change_summary,
+    )
+    digest = hashlib.sha256(b"{")
+    payload_bytes = proven_ascii_bytes(proof)  # shared with this text's span hashes
+    for index, key in enumerate(sorted(envelope)):
+        if index:
+            digest.update(b",")
+        digest.update(canonical_json(key).encode("utf-8") + b":")
+        if key == "payload":
+            digest.update(payload_bytes if payload_bytes is not None else proof.text.encode("utf-8"))
+        else:
+            digest.update(canonical_json(envelope[key]).encode("utf-8"))
+    digest.update(b"}")
+    return digest.hexdigest()
+
+
+def _declared_global_identity(model: BranchSavedRevisionModel):
+    """Declared (checkpoint, Tour) fingerprints from proven text; selection only."""
+    from beta_engine.infrastructure.db.canonical_text import PROOFS, span
+
+    if not isinstance(model.payload_json, str):
+        return None
+    proof = PROOFS.prove(model.payload_json, scope=model.run_id)
+    if proof is None:
+        return None
+    identity = []
+    for key in ('calendar_player_sporting_checkpoint', 'calendar_tour_authority'):
+        text = span(proof, ('content', key, 'fingerprint'))
+        value = json.loads(text) if text is not None else None
+        if type(value) is not str:
+            return None
+        identity.append(value)
+    return tuple(identity)
+
+
 def _saved_revision_validation_signature(model: BranchSavedRevisionModel) -> tuple:
     """Bind a metadata-only proof to the complete physical revision bytes."""
+    from beta_engine.infrastructure.db.exact_text_digest import row_text_sha256
+
     return (
         model.revision_id, model.run_id, model.branch_id, model.sequence,
         model.parent_revision_id, model.kind, model.payload_schema_version,
         model.content_hash_algorithm, model.content_hash, model.created_at,
-        hashlib.sha256(model.payload_json.encode()).digest(),
-        hashlib.sha256(model.change_summary_json.encode()).digest(),
+        row_text_sha256(model, "payload_json"),
+        row_text_sha256(model, "change_summary_json"),
     )
 
 
@@ -2561,7 +2644,11 @@ class SimulationPersistenceRepository:
             # unexpected mixed-owner component; they never certify a source.
             decoded_value = ({'value': _decoded_payload} if _decoded_payload is not None
                 and _decoded_payload[0] == model.payload_json else {})
-            global_slots = is_global_slot_row(model, repository=self, _decoded_out=decoded_value)
+            global_slots = is_global_slot_row(model, repository=self, _decoded_out=decoded_value,
+                # The routing decode feeds only this validation's gates when no
+                # payload is returned and no native-root record is memoized.
+                _share_decode=not materialize_payload
+                    and model.payload_schema_version != NATIVE_FORK_PAYLOAD_SCHEMA)
             if model.payload_schema_version == "native_fork_saved_root.v2" or global_slots:
                 from beta_engine.infrastructure.db.native_fork_runtime_state import (
                     actual_dependency_signature,
@@ -2573,7 +2660,7 @@ class SimulationPersistenceRepository:
                 if complete:
                     if not materialize_payload:
                         with self._revision_validation_lock:
-                            metadata = self._revision_validation_cache.get(signature)
+                            metadata = self._touch_validated_revision(signature)
                             no_closure = signature in self._revision_validation_no_closure
                         if metadata is not None and no_closure:
                             # The COMPLETE actual dependency graph just matched
@@ -2605,7 +2692,30 @@ class SimulationPersistenceRepository:
             verified_global_prefix = None
             with self._revision_validation_lock:
                 needs_component_validation = signature not in self._revision_validation_cache
-            if global_slots and needs_component_validation and model.parent_revision_id:
+            already_replayed = False
+            if global_slots and needs_component_validation and decoded_value.get('value') is not None:
+                # The prefix below only feeds the component replay, which
+                # _to_branch_saved_revision skips when this walk's complete
+                # replay already produced these exact actual values. Do not
+                # decode and copy the parent's sources for a prefix that is then
+                # unused. Only the declared identity selects this; if the actual
+                # values then differ, the component check replays the complete
+                # history without a prefix and reaches the same verdict.
+                content = decoded_value['value'][1].get('content', {}) if isinstance(
+                    decoded_value['value'][1], dict) else {}
+                identity = tuple(
+                    (content.get(key) or {}).get('fingerprint') if isinstance(content.get(key), dict) else None
+                    for key in ('calendar_player_sporting_checkpoint', 'calendar_tour_authority'))
+                evidence = (sporting_component_proofs or {}).get('_prefixes', {}).get('_global_replayed_values', {})
+                already_replayed = None not in identity and identity in evidence
+            elif global_slots and needs_component_validation:
+                # A cached routing hint skipped the decode. The same declared
+                # identity (selection only, as above) is read from the exact
+                # spans of the PROVEN canonical stored text, if available.
+                identity = _declared_global_identity(model)
+                evidence = (sporting_component_proofs or {}).get('_prefixes', {}).get('_global_replayed_values', {})
+                already_replayed = identity is not None and identity in evidence
+            if global_slots and needs_component_validation and model.parent_revision_id and not already_replayed:
                 parent_model = session.get(BranchSavedRevisionModel, model.parent_revision_id)
                 with self._revision_validation_lock:
                     parent_component_known = (
@@ -2680,7 +2790,7 @@ class SimulationPersistenceRepository:
     ):
         """One exact-byte validation in flight; every waiter still checks owner."""
         with self._revision_validation_lock:
-            verified = self._revision_validation_cache.get(signature)
+            verified = self._touch_validated_revision(signature)
         revision = (
             self._to_branch_saved_revision(model, validate_components=verified is None,
                 validate_native_root=False,
@@ -2724,7 +2834,7 @@ class SimulationPersistenceRepository:
             )
         if (
             revision.content_hash_algorithm != CONTENT_HASH_ALGORITHM
-            or revision.content_hash != _saved_revision_record_content_hash(revision)
+            or revision.content_hash != _saved_revision_model_content_hash(model, revision)
         ):
             raise BranchRevisionStateConflictError(
                 f"Saved Revision {revision.revision_id} failed content integrity validation"
@@ -2746,7 +2856,6 @@ class SimulationPersistenceRepository:
         # physical source/lineage gates remain independently mandatory.
         run_projection = _to_json(revision.payload.get('run'))
         with self._revision_validation_lock:
-            self._revision_validation_cache[signature] = metadata
             if len(run_projection.encode('utf-8')) <= 32 * 1024:
                 self._revision_run_projection_cache[signature] = run_projection
                 while len(self._revision_run_projection_cache) > 128:
@@ -2755,11 +2864,27 @@ class SimulationPersistenceRepository:
                 self._revision_validation_no_closure.add(signature)
             else:
                 self._revision_validation_no_closure.discard(signature)
-            if len(self._revision_validation_cache) > 128:
+            self._revision_validation_cache.pop(signature, None)
+            self._revision_validation_cache[signature] = metadata
+            while len(self._revision_validation_cache) > MAX_VALIDATED_REVISION_PROOFS:
                 oldest = next(iter(self._revision_validation_cache))
                 self._revision_validation_cache.pop(oldest)
                 self._revision_validation_no_closure.discard(oldest)
                 self._revision_run_projection_cache.pop(oldest, None)
+        return metadata
+
+    def _touch_validated_revision(self, signature):
+        """Caller holds the lock. Least-recently-used order for lineage walks.
+
+        Every read walks the complete lineage from HEAD to the root. With
+        first-in-first-out eviction, a lineage longer than the bound evicted
+        each proof just before the next walk needed it, so every request
+        re-decoded every revision. The key is still the complete physical
+        signature (all metadata and SHA-256 of the exact stored bytes).
+        """
+        metadata = self._revision_validation_cache.get(signature)
+        if metadata is not None:
+            self._revision_validation_cache[signature] = self._revision_validation_cache.pop(signature)
         return metadata
 
     def _known_saved_run_projection(self, model):
@@ -2769,6 +2894,244 @@ class SimulationPersistenceRepository:
             if signature not in self._revision_validation_cache:
                 return None
             return self._revision_run_projection_cache.get(signature)
+
+    def _prevalidate_cold_global_lineage(self, *, session, head_model, sporting_component_proofs):
+        """Cold native Tour lineage: same validations, bounded memory and depth.
+
+        A cold global-slot validation authenticates each parent inside its
+        child's source gate. Starting at HEAD therefore nested one complete
+        validation per ancestor: every decoded payload stayed alive at once
+        (peak memory linear in the whole history, ~5x its bytes) and the call
+        depth grew with every Save. Here, only when HEAD is not yet proven:
+
+        1. HEAD's complete component replay runs first, exactly as HEAD's own
+           validation would run it first. It only records replay evidence (each
+           value still has to be matched by every ancestor's ACTUAL values).
+        2. The not-yet-proven ancestors are then validated oldest first by the
+           ordinary validator, so each finds its parent's completed proof and
+           releases its decoded payload before the next one.
+
+        Nothing is granted: a proof enters the cache only after that revision's
+        own complete physical, owner, source and replay validation. Any failure
+        here is discarded; the ordinary walk that follows re-validates in the
+        original order and raises its original error.
+        """
+        if session.new or session.dirty or session.deleted:
+            return  # never flush or reorder a writer's pending unit of work
+        from beta_engine.infrastructure.db.calendar_global_slot_origins import is_global_slot_row
+        from beta_engine.infrastructure.db.native_fork_runtime_state import retain_saved_model
+
+        head_signature = _saved_revision_validation_signature(head_model)
+        with self._revision_validation_lock:
+            if head_signature in self._revision_validation_cache:
+                return  # warm HEAD: the ordinary walk reuses or revalidates as before
+        unproven, seen = [], {head_model.revision_id}
+        # Replay evidence binds the Run calendar of the replayed payload. A
+        # horizon extension changes it, so the newest revision BELOW each
+        # extension needs its own replay too (as the HEAD-first order did).
+        replay_first, boundary = [], head_model.kind == _HORIZON_EXTENSION_KIND
+        from sqlalchemy.orm import defer
+
+        from beta_engine.infrastructure.db.native_fork_runtime_state import (
+            may_hold_validation_proof,
+            release_snapshot_saved_text,
+        )
+        with session.no_autoflush:
+            parent_id = head_model.parent_revision_id
+            while parent_id:
+                if parent_id in seen:
+                    return  # the ordinary walk reports the cycle
+                seen.add(parent_id)
+                # The walk needs metadata and the digest of the stored text only.
+                # The physical reader binds that digest (Saved v2: the envelope
+                # and re-hashed nodes, or the hash of the text it materialized);
+                # the ORM row never holds the characters here.
+                model = retain_saved_model(session, session.get(
+                    BranchSavedRevisionModel, parent_id,
+                    options=[defer(BranchSavedRevisionModel.payload_json)]))
+                if model is None or model.run_id != head_model.run_id:
+                    return  # the ordinary walk reports the missing/foreign parent
+                known = False
+                if may_hold_validation_proof(session, model.run_id, parent_id):
+                    signature = _saved_revision_validation_signature(model)
+                    with self._revision_validation_lock:
+                        known = signature in self._revision_validation_cache
+                if known:
+                    break
+                unproven.append(parent_id)
+                # Bounded memory: the text is validated (and re-read from this
+                # snapshot) below, one revision at a time.
+                release_snapshot_saved_text(session, model.run_id, parent_id)
+                if boundary:
+                    replay_first.append(parent_id)
+                boundary = model.kind == _HORIZON_EXTENSION_KIND
+                parent_id = model.parent_revision_id
+                del model
+            if len(unproven) < 2:
+                return  # nothing deep to unwind; keep the original order
+            # Every gate below proves each revision's exact stored text canonical.
+            # Prove them now, oldest first: each reuses its parent's proof as a
+            # reference (W9 HEAD: 0.9 s instead of 31 s alone), and HEAD's proof
+            # is available to its own replay. Only the scope's newest reference
+            # proof keeps a text alive; every ancestor's text is released after
+            # its proof and verified again from this snapshot when validated.
+            from beta_engine.infrastructure.db.canonical_text import exact_text_layout_scope
+
+            # Every ancestor proven below is proven again, from a fresh read of
+            # the same snapshot, by its own validation. Within this walk only,
+            # that second verification of the same characters against the same
+            # reference characters reuses this layout (canonical_text).
+            with exact_text_layout_scope():
+                self._prove_cold_lineage_texts(session, head_model, unproven)
+                head_decoded = {}
+                if not is_global_slot_row(head_model, repository=self, _decoded_out=head_decoded):
+                    return  # nothing deep to unwind; keep the original order
+                try:
+                    self._prevalidate_oldest_first(
+                        session, head_model, unproven, sporting_component_proofs, replay_first,
+                        # The routing decode of exactly these HEAD characters; the
+                        # replay below otherwise decodes the same text again.
+                        _head_decoded=[head_decoded.pop('value')] if 'value' in head_decoded else None)
+                except (BranchRevisionStateConflictError, KeyError, TypeError, ValueError):
+                    return  # the ordinary walk below raises the original error
+
+    def _prove_cold_lineage_texts(self, session, head_model, unproven):
+        """Prove each text oldest first, then HEAD; release every ancestor's text.
+
+        Each proof reuses its parent's proof as a reference, so the previous
+        proof (and only it) is kept alive until the next one is made.
+        """
+        previous_proof = None
+        for revision_id in (*reversed(unproven), head_model.revision_id):
+            proof = self._prove_cold_lineage_text(
+                session, revision_id, is_head=revision_id == head_model.revision_id)
+            previous_proof = proof
+        del previous_proof
+
+    def _prove_cold_lineage_text(self, session, revision_id, *, is_head):
+        from beta_engine.infrastructure.db.canonical_text import PROOFS, bind_exact_text_sha256
+        from beta_engine.infrastructure.db.exact_text_digest import sha256_in_background
+        from beta_engine.infrastructure.db.native_fork_runtime_state import (
+            load_unloaded_saved_v2_text,
+            release_snapshot_saved_text,
+            remember_snapshot_text_sha256,
+        )
+
+        model = session.get(BranchSavedRevisionModel, revision_id)
+        if model is None:
+            return None
+        # The same verified reader, without copying the whole text through a
+        # SQLite value (a v1 or loaded row: no-op).
+        load_unloaded_saved_v2_text(session, model)
+        text = model.payload_json
+        if type(text) is not str:
+            return None
+        if is_head:
+            return PROOFS.prove(text, scope=model.run_id)
+        # The release below needs SHA-256 of exactly this text. Hash it in a
+        # helper thread while this one proves it.
+        pending_digest = sha256_in_background(text)
+        proof = PROOFS.prove(text, scope=model.run_id)
+        digest = pending_digest()
+        if proof is not None:
+            bind_exact_text_sha256(proof, digest, scope=model.run_id)
+        remember_snapshot_text_sha256(session, model, text, digest)
+        release_snapshot_saved_text(session, model.run_id, revision_id, repository=self)
+        return proof
+
+    def _prevalidate_oldest_first(self, session, head_model, unproven, sporting_component_proofs,
+                                  replay_first=(), _head_decoded=None):
+        from beta_engine.domain.tournaments.calendar_global_slots import global_replay_projection_scope
+
+        # The replay evidence keeps frozen Tour/checkpoint values that every
+        # ancestor's gates fingerprint again; memoize those pure fingerprints by
+        # exact object identity for this one cold pass only (as the Tour reader
+        # does). Nothing in the scope is a physical or source proof.
+        with global_replay_projection_scope(_reuse_simulated_matches=True):
+            self._prevalidate_oldest_first_in_scope(
+                session, head_model, unproven, sporting_component_proofs, replay_first,
+                _head_decoded=_head_decoded)
+
+    def _prevalidate_oldest_first_in_scope(self, session, head_model, unproven,
+                                           sporting_component_proofs, replay_first,
+                                           _head_decoded=None):
+        # 1. HEAD's complete component replay, then (newest first) that of the
+        #    newest revision below each horizon extension. These only record
+        #    evidence; every revision is still validated in full below.
+        # A one-shot holder: once taken, no caller frame keeps the decoded HEAD
+        # alive during the ancestor loop below.
+        self._to_branch_saved_revision(
+            head_model, validate_components=True, validate_native_root=False,
+            sporting_component_proofs=sporting_component_proofs,
+            _decoded_payload=_head_decoded.pop() if _head_decoded else None,
+        )
+        from beta_engine.infrastructure.db.native_fork_runtime_state import release_snapshot_saved_text
+        for revision_id in replay_first:
+            model = session.get(BranchSavedRevisionModel, revision_id)
+            if model is None:
+                return
+            self._to_branch_saved_revision(
+                model, validate_components=True, validate_native_root=False,
+                sporting_component_proofs=sporting_component_proofs,
+            )
+            release_snapshot_saved_text(session, model.run_id, revision_id)
+            del model
+        # 2. The ordinary validator, oldest unproven ancestor first. Each
+        #    metadata-only validation may decode its payload sharing the values
+        #    unchanged since its predecessor (read-only, this loop only).
+        from beta_engine.infrastructure.db.calendar_global_slot_origins import cold_lineage_shared_decodes
+        with cold_lineage_shared_decodes():
+            self._prevalidate_unproven_oldest_first(session, unproven, sporting_component_proofs)
+
+    def _prevalidate_unproven_oldest_first(self, session, unproven, sporting_component_proofs):
+        from beta_engine.infrastructure.db.canonical_text import PROOFS, bind_exact_text_sha256
+        from beta_engine.infrastructure.db.native_fork_runtime_state import (
+            bind_refreshed_text_digest,
+            load_unloaded_saved_v2_text,
+            release_snapshot_saved_text,
+            snapshot_text_sha256,
+        )
+        for revision_id in reversed(unproven):
+            model = session.get(BranchSavedRevisionModel, revision_id)
+            if model is None:
+                return
+            # Read this revision's actual text once, up front: its own gates
+            # decode, prove and hash it, and the dependency reader then shares
+            # this text (same SHA-256) instead of reading and parsing it again.
+            # The proof pass released it for bounded memory; re-read it with the
+            # verified reader directly (no SQLite value copy of the whole text).
+            load_unloaded_saved_v2_text(session, model)
+            text = model.payload_json
+            digest = None
+            if bind_refreshed_text_digest(session, model) and type(text) is str:
+                # The digest of exactly these re-read characters is now bound
+                # to the actual stored envelope and re-hashed nodes. With it,
+                # the canonical proof that the gates below request for this
+                # same string object (an identity hit) may reuse the layout
+                # this walk proved for the same characters and reference.
+                digest = snapshot_text_sha256(session, model)
+                if digest is not None:
+                    PROOFS.prove(text, scope=model.run_id, _text_sha256=digest, _known_layout_only=True)
+            self._validated_saved_revision_in_session(
+                session=session, model=model, materialize_payload=False,
+                sporting_component_proofs=sporting_component_proofs,
+            )
+            if digest is not None:
+                # A proof the gates verified anew (no remembered layout) gets
+                # the bound digest too, so the next revision can key its own
+                # remembered layout by these reference characters.
+                proof = PROOFS.lookup(text)
+                if proof is not None and proof.sha256 is None:
+                    bind_exact_text_sha256(proof, digest, scope=model.run_id)
+            del text, digest
+            # Its metadata proof is complete; the next step needs only this
+            # revision's proof as its reference (kept by the proof scope) and
+            # the one-step shared decode. Stop holding its text in the snapshot,
+            # and its parent's again (an unchanged-prefix replay re-reads it).
+            release_snapshot_saved_text(session, model.run_id, revision_id, repository=self)
+            if model.parent_revision_id:
+                release_snapshot_saved_text(session, model.run_id, model.parent_revision_id)
+            del model
 
     def _validated_branch_revision_lineage_in_session(self, **kwargs):
         from beta_engine.infrastructure.db.native_fork_runtime_state import native_read_proof_scope
@@ -2783,10 +3146,11 @@ class SimulationPersistenceRepository:
         visiting_branch_ids: frozenset[str] = frozenset(),
         payload_revision_ids: frozenset[str] | None = None,
         sporting_component_proofs: dict | None = None,
+        include_change_summaries: bool = False,
     ) -> list[BranchSavedRevisionRecord]:
         """Validate every ancestor; retain only requested payloads for internal reads.
 
-        Public history uses the default to materialize the complete lineage.
+        History summaries can retain the verified change summaries alone.
         """
 
         if branch.branch_id in visiting_branch_ids:
@@ -2809,6 +3173,10 @@ class SimulationPersistenceRepository:
         # Local to one lineage walk; raw bytes/hash/identity still verify for
         # EVERY revision, including those sharing exact sporting components.
         sporting_component_proofs = sporting_component_proofs if sporting_component_proofs is not None else {}
+        self._prevalidate_cold_global_lineage(
+            session=session, head_model=head_model,
+            sporting_component_proofs=sporting_component_proofs,
+        )
         while current_model is not None:
             if current_model.revision_id in visited_revision_ids:
                 raise BranchRevisionStateConflictError(
@@ -2828,12 +3196,24 @@ class SimulationPersistenceRepository:
                 raise BranchRevisionStateConflictError(
                     "Saved Revision lineage crosses Run boundaries"
                 )
+            if include_change_summaries:
+                # The verifier matched the actual row, including these exact
+                # summary bytes, before returning a payload-free record.
+                current = replace(current, change_summary=_from_json(current_model.change_summary_json))
             lineage.append(current)
             if current.parent_revision_id is None:
                 current_model = None
             else:
+                # An ancestor's payload is usually needed only as the SHA-256 of
+                # its actual stored text, which the physical dependency reader
+                # authenticates (Saved v2: envelope and re-hashed nodes). Do not
+                # materialize every historical text into the ORM row; any reader
+                # that needs the characters loads them from SQLite on access.
+                from sqlalchemy.orm import defer
+
                 current_model = session.get(
-                    BranchSavedRevisionModel, current.parent_revision_id
+                    BranchSavedRevisionModel, current.parent_revision_id,
+                    options=[defer(BranchSavedRevisionModel.payload_json)],
                 )
                 if current_model is None:
                     raise BranchRevisionStateConflictError(
@@ -2884,6 +3264,22 @@ class SimulationPersistenceRepository:
                 raise BranchRevisionStateConflictError(
                     "shared fork origin is not part of the source Branch history"
                 )
+        if lineage[0].payload and type(head_model.payload_json) is str:
+            # The returned HEAD payload is the fresh decode of exactly these
+            # stored characters. Hand its EXISTING canonical-text proof to this
+            # operation's readers, bound to that payload object's identity, so
+            # they hash proven spans instead of re-encoding large components.
+            from beta_engine.infrastructure.db.canonical_text import PROOFS
+            head_proof = PROOFS.lookup(head_model.payload_json)
+            if head_proof is not None:
+                sporting_component_proofs['_saved_head_payload_proof'] = (lineage[0].payload, head_proof)
+        if lineage[0].payload:
+            # The complete physical signature this walk validated HEAD under
+            # (all metadata and SHA-256 of the exact stored bytes), bound to the
+            # identity of the payload decoded from them. Readers may key only
+            # derived admission verdicts by it, never a value or authority.
+            sporting_component_proofs['_saved_head_validation_signature'] = (
+                lineage[0].payload, _saved_revision_validation_signature(head_model))
         return lineage
 
     @staticmethod
@@ -4054,22 +4450,17 @@ class SimulationPersistenceRepository:
                                 "remapped Simulation Slot core could not be installed: "
                                 f"{exc}"
                             ) from exc
-                    summary = {
-                        "kind": BRANCH_FORK_MATERIALIZED_SAVED_REVISION_KIND,
-                        "summary": (
-                            f"Forked Branch from {source_revision_id} with remapped "
-                            "Branch-owned world identity"
-                        ),
-                        "source_branch_id": source_branch_id,
-                        "source_saved_revision_id": source_revision_id,
-                        "ranking_fingerprint": (
+                    summary = branch_fork_materialized_change_summary(
+                        source_branch_id=source_branch_id,
+                        source_saved_revision_id=source_revision_id,
+                        ranking_fingerprint=(
                             remapped_ranking.fingerprint if remapped_ranking else None
                         ),
-                        "initial_world_fingerprint": (
+                        initial_world_fingerprint=(
                             remapped_initial_world.fingerprint
                             if remapped_initial_world else None
                         ),
-                    }
+                    )
                     sequence = source_revision.sequence + 1
                     revision_hash = saved_revision_content_hash(
                         revision_id=materialized_fork_revision_id,
@@ -4095,6 +4486,34 @@ class SimulationPersistenceRepository:
                             content_hash=revision_hash,
                             payload_json=_to_json(target_payload),
                             change_summary_json=_to_json(summary),
+                        )
+                    )
+                    session.flush()
+                    # The root's original audit is part of the SAME atomic
+                    # fork command; a failed audit insert rolls back the
+                    # Branch, draft, components and root together. It is
+                    # flushed after the root so that failure path is real.
+                    session.add(
+                        BranchRevisionAuditEventModel(
+                            audit_event_id=branch_fork_materialized_audit_event_id(
+                                materialized_fork_revision_id
+                            ),
+                            run_id=run_id,
+                            branch_id=branch_id,
+                            saved_revision_id=materialized_fork_revision_id,
+                            event_kind=BRANCH_FORK_MATERIALIZED_AUDIT_EVENT_KIND,
+                            payload_json=_to_json(
+                                branch_fork_materialized_audit_payload(
+                                    source_branch_id=source_branch_id,
+                                    source_saved_revision_id=source_revision_id,
+                                    saved_revision_content_hash=revision_hash,
+                                    working_draft_id=working_draft_id,
+                                    viewer_branch_id=run.official_branch_id,
+                                    command_id=(
+                                        review["command_id"] if review else None
+                                    ),
+                                )
+                            ),
                         )
                     )
                     session.flush()
@@ -4166,11 +4585,26 @@ class SimulationPersistenceRepository:
                     payload, run_id=model.run_id, branch_id=model.branch_id
                 )
                 from beta_engine.infrastructure.db.calendar_native_competition import has_replayed_global_components
-                if not has_replayed_global_components(payload, sporting_component_proofs):
+                from beta_engine.infrastructure.db.canonical_text import PROOFS as _canonical_text_proofs
+                # ``payload`` was decoded from exactly these stored characters
+                # just above; the proof lets component hashes use their spans.
+                # Without any replay evidence the check below returns False
+                # before reading a proof, so do not prove (and, for a cold HEAD,
+                # fully re-encode) the text only to discard the result; the
+                # complete replay then uses only an EXISTING proof of exactly
+                # these characters for its span hashes.
+                replay_evidence = (sporting_component_proofs or {}).get('_prefixes', {}).get(
+                    '_global_replayed_values')
+                payload_proof = (_canonical_text_proofs.prove(model.payload_json, scope=model.run_id)
+                    if replay_evidence and isinstance(model.payload_json, str)
+                    else _canonical_text_proofs.lookup(model.payload_json))
+                if not has_replayed_global_components(payload, sporting_component_proofs,
+                                                      _payload_proof=payload_proof):
                     load_saved_calendar_match(
                         payload, run_id=model.run_id, branch_id=model.branch_id,
                         _sporting_component_proofs=sporting_component_proofs,
                         _verified_global_prefix=verified_global_prefix,
+                        _payload_proof=payload_proof,
                     )
         except (TypeError, ValueError) as exc:
             raise BranchRevisionStateConflictError(
@@ -4227,12 +4661,21 @@ class SimulationPersistenceRepository:
     def get_branch_saved_revision(
         self, *, revision_id: str
     ) -> BranchSavedRevisionRecord | None:
-        with self._session_factory() as session:
+        from beta_engine.infrastructure.db.native_fork_runtime_state import native_read_proof_scope
+
+        with self._session_factory() as session, native_read_proof_scope():
             session.execute(text("BEGIN"))
             model = session.get(BranchSavedRevisionModel, revision_id)
-            return (
-                self._validated_saved_revision_in_session(session=session, model=model)
-                if model is not None else None
+            if model is None:
+                return None
+            sporting_component_proofs = {}
+            self._prevalidate_cold_global_lineage(
+                session=session, head_model=model,
+                sporting_component_proofs=sporting_component_proofs,
+            )
+            return self._validated_saved_revision_in_session(
+                session=session, model=model,
+                sporting_component_proofs=sporting_component_proofs,
             )
 
     def list_branch_saved_revisions(
@@ -4251,9 +4694,9 @@ class SimulationPersistenceRepository:
             ]
 
     def get_branch_saved_revision_history(
-        self, *, run_id: str, branch_id: str
+        self, *, run_id: str, branch_id: str, summary_only: bool = False
     ) -> BranchSavedRevisionHistoryRecord:
-        """Return the complete reachable lineage after validating every revision."""
+        """Validate the complete lineage and optionally return summary fields alone."""
 
         with self._session_factory() as session:
             session.execute(text("BEGIN"))
@@ -4269,6 +4712,8 @@ class SimulationPersistenceRepository:
                 newest_to_oldest = self._validated_branch_revision_lineage_in_session(
                     session=session,
                     branch=branch,
+                    payload_revision_ids=frozenset() if summary_only else None,
+                    include_change_summaries=summary_only,
                 )
             except BranchRevisionStateConflictError as exc:
                 raise SavedRevisionHistoryConflictError(str(exc)) from exc
@@ -4355,6 +4800,17 @@ class SimulationPersistenceRepository:
                 )
             else:
                 revision = replace(revision, payload={'run': _from_json(run_projection)})
+        return self._branch_revision_state_from_verified_head(
+            session=session, branch=branch, revision=revision
+        )
+
+    def _branch_revision_state_from_verified_head(
+        self,
+        *,
+        session: Session,
+        branch: RunBranchModel,
+        revision: BranchSavedRevisionRecord,
+    ) -> BranchRevisionStateRecord:
         draft_model = session.execute(
             select(BranchWorkingDraftModel).where(
                 BranchWorkingDraftModel.branch_id == branch.branch_id
@@ -4412,6 +4868,7 @@ class SimulationPersistenceRepository:
         run_id: str,
         branch_id: str,
         include_revision_state: bool = False,
+        _verified_head: BranchSavedRevisionRecord | None = None,
     ) -> (
         ViewerBranchWorkingDraftRecord
         | tuple[ViewerBranchWorkingDraftRecord, BranchRevisionStateRecord]
@@ -4427,9 +4884,23 @@ class SimulationPersistenceRepository:
                 f"Branch {branch_id!r} was not found in Run {run_id!r}"
             )
         try:
-            state = self._validated_branch_revision_state_in_session(
-                session=session, branch=branch, _saved_run_only=not include_revision_state,
-            )
+            if _verified_head is None:
+                state = self._validated_branch_revision_state_in_session(
+                    session=session, branch=branch, _saved_run_only=not include_revision_state,
+                )
+            else:
+                # Only the Save transaction that verified and installed this
+                # exact physical row can supply the head. Validate the actual
+                # draft and its relation to that head with the usual checks.
+                if (
+                    _verified_head.run_id != run_id
+                    or _verified_head.branch_id != branch_id
+                    or _verified_head.revision_id != branch.saved_head_revision_id
+                ):
+                    raise WorkingDraftConflictError("Working Draft Saved HEAD changed")
+                state = self._branch_revision_state_from_verified_head(
+                    session=session, branch=branch, revision=_verified_head,
+                )
             saved_viewer_id = saved_viewer_branch_id(state.saved_revision.payload)
             if state.working_draft.status == CLEAN_WORKING_DRAFT_STATUS:
                 proposed_viewer_id = saved_viewer_id
@@ -4700,6 +5171,27 @@ class SimulationPersistenceRepository:
                 self._to_branch_saved_revision_checkpoint(model) for model in models
             ]
 
+    def _restore_source_revisions_in_session(
+        self, *, session: Session, branch: RunBranchModel, target_saved_revision_id: str
+    ) -> tuple[BranchRevisionStateRecord, BranchSavedRevisionRecord | None]:
+        # Authenticate the full reachable lineage in this transaction. Only the
+        # head and selected target need their complete payloads for Restore.
+        lineage = self._validated_branch_revision_lineage_in_session(
+            session=session,
+            branch=branch,
+            payload_revision_ids=frozenset(
+                {branch.saved_head_revision_id, target_saved_revision_id}
+            ),
+        )
+        state = self._branch_revision_state_from_verified_head(
+            session=session, branch=branch, revision=lineage[0]
+        )
+        target = next(
+            (revision for revision in lineage if revision.revision_id == target_saved_revision_id),
+            None,
+        )
+        return state, target
+
     def preview_branch_saved_revision_restore(
         self,
         *,
@@ -4732,23 +5224,13 @@ class SimulationPersistenceRepository:
                 )
 
             try:
-                state = self._validated_branch_revision_state_in_session(
-                    session=session, branch=branch
-                )
-                lineage = self._validated_branch_revision_lineage_in_session(
-                    session=session, branch=branch
+                state, target_revision = self._restore_source_revisions_in_session(
+                    session=session, branch=branch,
+                    target_saved_revision_id=target_saved_revision_id,
                 )
             except BranchRevisionStateConflictError as exc:
                 raise SavedRevisionRestoreConflictError(str(exc)) from exc
 
-            target_revision = next(
-                (
-                    revision
-                    for revision in lineage
-                    if revision.revision_id == target_saved_revision_id
-                ),
-                None,
-            )
             if target_revision is None:
                 raise SavedRevisionRestoreNotFoundError(
                     f"Saved Revision {target_saved_revision_id!r} was not found "
@@ -4954,6 +5436,15 @@ class SimulationPersistenceRepository:
         previous_head_revision_id = ""
         previous_viewer_branch_id = ""
         restored_viewer_branch_id = ""
+        committed_ancestors = None
+        from beta_engine.infrastructure.db.calendar_global_slot_origins import is_global_slot_row
+        from beta_engine.infrastructure.db.native_fork_runtime_state import (
+            actual_dependency_signature,
+            native_read_proof_scope,
+            remember_committed_ancestor_proofs,
+            reuse_verified_append_ancestors,
+        )
+
         try:
             with self._session_factory.begin() as session:
                 # Hold the SQLite writer reservation from the first recovery read.
@@ -4979,20 +5470,21 @@ class SimulationPersistenceRepository:
                     )
 
                 try:
-                    # Both reads walk the same immutable revision lineage.
-                    # Share content-scoped source proofs only within this
-                    # transaction; every stored revision still authenticates
-                    # bytes, signature, identity and ancestry.
-                    source_proofs = {}
-                    state = self._validated_branch_revision_state_in_session(
-                        session=session, branch=branch,
-                        sporting_component_proofs=source_proofs,
-                    )
-                    lineage = self._validated_branch_revision_lineage_in_session(
-                        session=session, branch=branch,
-                        sporting_component_proofs=source_proofs,
-                    )
-                except BranchRevisionStateConflictError as exc:
+                    with native_read_proof_scope():
+                        state, target_revision = self._restore_source_revisions_in_session(
+                            session=session, branch=branch,
+                            target_saved_revision_id=target_saved_revision_id,
+                        )
+                        original_head = session.get(BranchSavedRevisionModel, state.saved_head_revision_id)
+                        before_graph = (
+                            actual_dependency_signature(session, original_head, repository=self)
+                            if original_head is not None and is_global_slot_row(original_head, repository=self)
+                            else None
+                        )
+                        # The ORM row holds the whole stored text of the head; only its
+                        # dependency signature is needed from here on.
+                        original_head = None
+                except ValueError as exc:
                     raise SavedRevisionRestoreConflictError(str(exc)) from exc
 
                 previous_head_revision_id = state.saved_head_revision_id
@@ -5013,14 +5505,6 @@ class SimulationPersistenceRepository:
                         "selected Saved Revision is already the current Branch head"
                     )
 
-                target_revision = next(
-                    (
-                        revision
-                        for revision in lineage
-                        if revision.revision_id == target_saved_revision_id
-                    ),
-                    None,
-                )
                 if target_revision is None:
                     raise SavedRevisionRestoreNotFoundError(
                         f"Saved Revision {target_saved_revision_id!r} was not found "
@@ -5402,6 +5886,7 @@ class SimulationPersistenceRepository:
                         raise SavedRevisionRestoreUnsupportedError(
                             f"Cannot restore player sporting state: {exc}"
                         ) from exc
+                restored_tour_source = None
                 if (
                     CALENDAR_MATCH_COMPONENT_KEY in current_content
                     or CALENDAR_MATCH_COMPONENT_KEY in target_content
@@ -5417,7 +5902,7 @@ class SimulationPersistenceRepository:
                             decode_prevalidated_calendar_sources,
                         )
 
-                        source_pair = (
+                        source_pair = tuple(
                             decode_prevalidated_calendar_sources(
                                 saved_payload, run_id=run_id, branch_id=branch_id
                             )
@@ -5431,8 +5916,9 @@ class SimulationPersistenceRepository:
                             current_payload=state.saved_revision.payload,
                             target_payload=target_revision.payload,
                             run_id=run_id, branch_id=branch_id,
-                            _validated_saved_sources=tuple(source_pair),
+                            _validated_saved_sources=source_pair,
                         )
+                        restored_tour_source = source_pair[1][2]
                     except ValueError as exc:
                         raise SavedRevisionRestoreUnsupportedError(
                             f"Cannot restore calendar standalone match: {exc}"
@@ -5478,6 +5964,29 @@ class SimulationPersistenceRepository:
                         f"Cannot restore season closure evidence: {exc}"
                     ) from exc
 
+                # Small facts of the TARGET the steps below still need. They are
+                # read here, from the unchanged immutable target, so the decoded
+                # target/head can be released right after the payload copy.
+                target_revision_id = target_revision.revision_id
+                target_run_payload = target_revision.payload.get("run", {})
+                target_has_run_calendar = "run_calendar" in target_run_payload
+                target_run_calendar = target_run_payload.get("run_calendar")
+                target_run_calendar_origin = target_run_payload.get(
+                    "run_calendar_content_origin", target_run_calendar
+                )
+                restored_population = target_content.get(INITIAL_WORLD_COMPONENT_KEY)
+                target_initial_world_v2 = (
+                    isinstance(restored_population, dict)
+                    and restored_population.get("state", {}).get("schema_version")
+                    == "initial_world_state.v2"
+                )
+                restored_population = None
+                target_has_season_closure = SEASON_CLOSURE_COMPONENT_KEY in target_content
+                native_birth_restore = (
+                    target_content.get("calendar_player_sporting_checkpoint", {})
+                    .get("state", {}).get("schema_version")
+                    in {"calendar_sporting_checkpoint.v11", "calendar_sporting_checkpoint.v12", "calendar_sporting_checkpoint.v13"}
+                )
                 payload = viewer_branch_saved_revision_payload(
                     base_payload=target_revision.payload,
                     run_id=run_id,
@@ -5493,7 +6002,21 @@ class SimulationPersistenceRepository:
                         branch.forked_from_saved_revision_id
                     ),
                     viewer_branch_id=restored_viewer_branch_id,
+                    _stored_json_copy=True,
                 )
+                # The new payload is an independent copy. Nothing below reads the
+                # decoded head or target again (identity, calendar and component
+                # facts were extracted above; the capture adapters read live rows
+                # and only the new payload), so release them BEFORE the capture and
+                # hashing stages decode and serialize the whole Run again. The head
+                # keeps its identity and Working Draft, without its decoded payload.
+                state = replace(
+                    state,
+                    saved_revision=replace(state.saved_revision, payload={}, change_summary={}),
+                )
+                target_revision = target_content = current_content = None
+                current_saved_content = original_head = None
+                source_pair = tour_lifecycle_sources = None
                 # A historical target can carry an older horizon. Restored content
                 # remains historical, while the *new* current head must use the
                 # Run's existing extended clock. Never alter the target bytes.
@@ -5501,8 +6024,8 @@ class SimulationPersistenceRepository:
                 if isinstance(current_metadata, dict) and "run_calendar" in current_metadata:
                     current_calendar = RunCalendar.from_metadata(current_metadata["run_calendar"])
                     historical_calendar = (
-                        RunCalendar.from_metadata(target_revision.payload["run"]["run_calendar"])
-                        if "run_calendar" in target_revision.payload.get("run", {})
+                        RunCalendar.from_metadata(target_run_calendar)
+                        if target_has_run_calendar
                         else None
                     )
                     if historical_calendar is None or (
@@ -5515,17 +6038,9 @@ class SimulationPersistenceRepository:
                             "Historical restore has incompatible Run calendar provenance"
                         )
                     payload["run"]["run_calendar"] = current_calendar.to_metadata()
-                    restored_population = target_content.get(INITIAL_WORLD_COMPONENT_KEY)
-                    if (
-                        isinstance(restored_population, dict)
-                        and restored_population.get("state", {}).get("schema_version")
-                        == "initial_world_state.v2"
-                    ):
+                    if target_initial_world_v2:
                         payload["run"]["run_calendar_content_origin"] = (
-                            target_revision.payload["run"].get(
-                                "run_calendar_content_origin",
-                                target_revision.payload["run"]["run_calendar"],
-                            )
+                            target_run_calendar_origin
                         )
                     else:
                         payload["run"].pop("run_calendar_content_origin", None)
@@ -5560,29 +6075,23 @@ class SimulationPersistenceRepository:
                 capture_saved_simulation_slots(
                     session, payload, run_id=run_id, branch_id=branch_id
                 )
-                native_birth_restore = (
-                    target_content.get("calendar_player_sporting_checkpoint", {})
-                    .get("state", {}).get("schema_version")
-                    in {"calendar_sporting_checkpoint.v11", "calendar_sporting_checkpoint.v12", "calendar_sporting_checkpoint.v13"}
-                )
                 capture_saved_calendar_match(
                     session, payload, run_id=run_id, branch_id=branch_id,
                     _defer_full_verification=native_birth_restore,
+                    # The target's actual Saved authorities already passed the
+                    # physical lineage gate. capture_tour still compares the
+                    # complete live prefix and checks the current origin rows.
+                    _authenticated_tour_prefix=restored_tour_source,
                 )
-                if native_birth_restore:
-                    # Capture every coupled live owner first, then authenticate
-                    # the COMPLETE post-restore aggregate before any revision or
-                    # pointer is published. No bare v11 capture is authority.
-                    load_saved_calendar_sources(
-                        payload, run_id=run_id, branch_id=branch_id
-                    )
-                if SEASON_CLOSURE_COMPONENT_KEY in target_content:
+                # A deferred native capture is validated from the actual
+                # flushed row below, while the whole Restore can still roll back.
+                if target_has_season_closure:
                     try:
                         rebind_saved_revision_season_closure(
                             payload,
                             run_id=run_id,
                             branch_id=branch_id,
-                            source_revision_id=target_revision.revision_id,
+                            source_revision_id=target_revision_id,
                             target_revision_id=restore_saved_revision_id,
                         )
                     except ValueError as exc:
@@ -5596,7 +6105,9 @@ class SimulationPersistenceRepository:
                     restored_viewer_branch_id=restored_viewer_branch_id,
                 )
                 sequence = state.saved_revision.sequence + 1
-                revision_hash = saved_revision_content_hash(
+                payload_json = _to_json(payload)
+                summary_json = _to_json(summary)
+                revision_hash = _saved_revision_content_hash_from_new_canonical_parts(
                     revision_id=restore_saved_revision_id,
                     run_id=run_id,
                     branch_id=branch_id,
@@ -5604,8 +6115,8 @@ class SimulationPersistenceRepository:
                     parent_revision_id=previous_head_revision_id,
                     kind=BRANCH_RESTORE_SAVED_REVISION_KIND,
                     payload_schema_version=RUN_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION,
-                    payload=payload,
-                    change_summary=summary,
+                    payload_json=payload_json,
+                    change_summary_json=summary_json,
                 )
                 checkpoint_hash = saved_revision_checkpoint_content_hash(
                     checkpoint_id=checkpoint_id,
@@ -5674,8 +6185,8 @@ class SimulationPersistenceRepository:
                         ),
                         content_hash_algorithm=CONTENT_HASH_ALGORITHM,
                         content_hash=revision_hash,
-                        payload_json=_to_json(payload),
-                        change_summary_json=_to_json(summary),
+                        payload_json=payload_json,
+                        change_summary_json=summary_json,
                     )
                 )
                 head_claimed = session.execute(
@@ -5732,18 +6243,61 @@ class SimulationPersistenceRepository:
                     )
                 )
                 session.flush()
+                # Everything below validates the bytes SQLite now holds. The old
+                # HEAD, the target, the decoded authorities and the new payload
+                # (each a complete decoded Run, hundreds of MB on a long Run) are
+                # no longer read: drop their last references BEFORE the new HEAD
+                # is decoded and replayed, so the verification does not coexist
+                # with four copies of the same history. Bound names only; nothing
+                # is validated or written differently.
+                state = target_revision = original_head = payload = payload_json = None
+                current_content = target_content = current_saved_content = None
+                source_pair = restored_tour_source = tour_lifecycle_sources = None
+                # Validate the actual flushed head and draft together. A failure
+                # here rolls back the entire Restore, including its checkpoint.
+                # No separate head or draft read is needed to build the receipt.
+                session.expire_all()
+                try:
+                    with native_read_proof_scope():
+                        restored_head = session.get(BranchSavedRevisionModel, restore_saved_revision_id)
+                        reuse = nullcontext()
+                        after_graph = None
+                        if before_graph is not None and restored_head is not None:
+                            after_graph = actual_dependency_signature(session, restored_head, repository=self)
+                            reuse = reuse_verified_append_ancestors(
+                                self, before_graph, after_graph, run_id=run_id, branch_id=branch_id,
+                            )
+                        with reuse as verified_ancestors:
+                            working_draft, restored_state = self._viewer_branch_working_draft_in_session(
+                                session=session, run_id=run_id, branch_id=branch_id,
+                                include_revision_state=True,
+                            )
+                        if after_graph is not None and verified_ancestors:
+                            committed_ancestors = after_graph, verified_ancestors
+                except ValueError as exc:
+                    raise SavedRevisionRestoreConflictError(str(exc)) from exc
+                revision = restored_state.saved_revision
+                checkpoint_row = session.get(BranchSavedRevisionCheckpointModel, checkpoint_id)
+                audit_row = session.get(BranchRevisionAuditEventModel, audit_event_id)
+                if (
+                    revision.revision_id != restore_saved_revision_id
+                    or revision.content_hash != revision_hash
+                    or working_draft.status != CLEAN_WORKING_DRAFT_STATUS
+                    or working_draft.draft_version != expected_draft_version + 1
+                    or working_draft.current_viewer_branch_id != restored_viewer_branch_id
+                    or checkpoint_row is None
+                    or audit_row is None
+                ):
+                    raise SavedRevisionRestoreConflictError("Restore receipt could not be verified")
+                checkpoint = self._to_branch_saved_revision_checkpoint(checkpoint_row)
+                audit = self._to_branch_revision_audit_event(audit_row)
         except IntegrityError as exc:
             raise SavedRevisionRestoreIdentityConflictError(
                 "generated restore checkpoint, revision, or audit identity collided"
             ) from exc
 
-        checkpoint = self.get_branch_saved_revision_checkpoint(
-            checkpoint_id=checkpoint_id
-        )
-        revision = self.get_branch_saved_revision(revision_id=restore_saved_revision_id)
-        audit = self.get_branch_revision_audit_event(audit_event_id=audit_event_id)
-        if checkpoint is None or revision is None or audit is None:  # pragma: no cover
-            raise RuntimeError("Saved Revision restore result could not be reloaded")
+        if committed_ancestors is not None:
+            remember_committed_ancestor_proofs(self, *committed_ancestors)
         return BranchSavedRevisionRestoreResult(
             run_id=run_id,
             branch_id=branch_id,
@@ -5753,9 +6307,7 @@ class SimulationPersistenceRepository:
             viewer_branch_id=restored_viewer_branch_id,
             safety_checkpoint=checkpoint,
             saved_revision=revision,
-            working_draft=self.get_viewer_branch_working_draft(
-                run_id=run_id, branch_id=branch_id
-            ),
+            working_draft=working_draft,
             audit_event=audit,
         )
 
@@ -6025,6 +6577,7 @@ class SimulationPersistenceRepository:
         previous_current_viewer_id = ""
         target_viewer_id = ""
         verified_native_save_receipt = None
+        verified_native_save_draft = None
         verified_native_save_signature = None
         global_append_before = None
         global_append_ancestors = ()
@@ -6033,18 +6586,31 @@ class SimulationPersistenceRepository:
         try:
             with self._session_factory.begin() as session:
                 session.execute(text("BEGIN IMMEDIATE"))
-                draft, state = self._viewer_branch_working_draft_in_session(
-                    session=session, run_id=run_id, branch_id=branch_id,
-                    include_revision_state=True,
+                from beta_engine.infrastructure.db.native_fork_runtime_state import (
+                    actual_dependency_signature,
+                    actual_saved_revision_reference,
+                    has_actual_dependency_proof,
+                    native_read_proof_scope,
                 )
-                if (expected_calendar_tour_fingerprint is not None
-                    and 'native_branch_closures' not in state.saved_revision.payload.get('run', {})
-                    and state.saved_revision.payload.get('content', {}).get('calendar_tour_authority', {}).get('state', {}).get('schema_version') == 'calendar_tour_authority.v5'):
-                    from beta_engine.infrastructure.db.native_fork_runtime_state import (
-                        actual_dependency_signature, has_actual_dependency_proof,
-                        actual_saved_revision_reference, native_read_proof_scope,
+
+                # The draft and the append's old graph are read from the same
+                # locked SQLite snapshot. Keep the already authenticated rows
+                # and their digests through that second check, then release
+                # the historical payloads before capturing and writing the new one.
+                is_tour_save = expected_calendar_tour_fingerprint is not None
+                read_scope = native_read_proof_scope() if is_tour_save else nullcontext()
+                with read_scope:
+                    draft, state = self._viewer_branch_working_draft_in_session(
+                        session=session, run_id=run_id, branch_id=branch_id,
+                        include_revision_state=True,
                     )
-                    with native_read_proof_scope():
+                    old_payload = state.saved_revision.payload
+                    if (
+                        is_tour_save
+                        and 'native_branch_closures' not in old_payload.get('run', {})
+                        and old_payload.get('content', {}).get('calendar_tour_authority', {})
+                        .get('state', {}).get('schema_version') == 'calendar_tour_authority.v5'
+                    ):
                         actual = actual_dependency_signature(session,
                             session.get(BranchSavedRevisionModel, state.saved_head_revision_id), repository=self)
                         if has_actual_dependency_proof(self, actual, run_id=run_id, branch_id=branch_id):
@@ -6186,8 +6752,33 @@ class SimulationPersistenceRepository:
                         "Working Draft contains no effective Viewer Branch change"
                     )
 
+                from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
+                    COMPONENT_KEY as CALENDAR_SPORTING_COMPONENT_KEY,
+                    read_checkpoint_for_save,
+                )
+
+                base_payload = state.saved_revision.payload
+                base_content = base_payload["content"]
+                previous_checkpoint = base_content.get(CALENDAR_SPORTING_COMPONENT_KEY)
+                signed_parent_checkpoint = None
+                if (
+                    isinstance(previous_checkpoint, dict)
+                    and isinstance(previous_checkpoint.get("state"), dict)
+                    and previous_checkpoint["state"].get("schema_version") == "calendar_sporting_checkpoint.v13"
+                ):
+                    # The transaction already authenticated this parent. Do
+                    # not deep-copy its largest component only to replace it
+                    # or independently confirm the same immutable value below.
+                    signed_parent_checkpoint = previous_checkpoint
+                    base_payload = {
+                        **base_payload,
+                        "content": {
+                            key: value for key, value in base_content.items()
+                            if key != CALENDAR_SPORTING_COMPONENT_KEY
+                        },
+                    }
                 payload = viewer_branch_saved_revision_payload(
-                    base_payload=state.saved_revision.payload,
+                    base_payload=base_payload,
                     _stored_json_copy=True,
                     run_id=run_id,
                     display_name=run.display_name or run_id,
@@ -6251,17 +6842,14 @@ class SimulationPersistenceRepository:
                 capture_saved_simulation_slots(
                     session, payload, run_id=run_id, branch_id=branch_id
                 )
-                from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
-                    load_checkpoint,
-                )
-                live_calendar_owner = load_checkpoint(
-                    session, run_id=run_id, branch_id=branch_id, _repository=self,
+                checkpoint_read = read_checkpoint_for_save(
+                    session, run_id=run_id, branch_id=branch_id, repository=self,
                 )
                 verify_coupled_calendar = (
                     expected_calendar_tour_fingerprint is not None
                     or (
-                        live_calendar_owner is not None
-                        and live_calendar_owner.schema_version
+                        checkpoint_read is not None
+                        and checkpoint_read.state.schema_version
                         in {"calendar_sporting_checkpoint.v11", "calendar_sporting_checkpoint.v12", "calendar_sporting_checkpoint.v13"}
                     )
                 )
@@ -6287,8 +6875,9 @@ class SimulationPersistenceRepository:
                     _defer_full_verification=verify_coupled_calendar,
                     _authenticated_tour_prefix=authenticated_tour,
                     _repository=self,
-                    _captured_checkpoint=live_calendar_owner,
+                    _captured_checkpoint=checkpoint_read,
                     _origin_cache=origin_value_projections.get('_global_origin_inputs'),
+                    _signed_parent_checkpoint=signed_parent_checkpoint,
                 )
                 if verify_coupled_calendar:
                     # A native Tour Save captures every actual live row first.
@@ -6529,16 +7118,23 @@ class SimulationPersistenceRepository:
                 sequence = state.saved_revision.sequence + 1
                 if 'native_branch_closures' in payload.get('run', {}):
                     global_append_before = None
-                content_hash = saved_revision_content_hash(
+                # Canonicalize the new body once. The old hash builder encoded
+                # the complete multi-MB payload inside the envelope, then
+                # _to_json(payload) encoded the same body again for the row.
+                # Independent post-insert checks below still parse/hash the
+                # actual flushed bytes; no historical proof is weakened.
+                canonical_payload_json = _to_json(payload)
+                canonical_change_summary_json = _to_json(summary)
+                content_hash = _saved_revision_content_hash_from_new_canonical_parts(
                     revision_id=revision_id,
                     run_id=run_id,
                     branch_id=branch_id,
                     sequence=sequence,
                     parent_revision_id=state.saved_revision.revision_id,
                     kind=revision_kind,
-                    payload_schema_version=(RUN_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION),
-                    payload=payload,
-                    change_summary=summary,
+                    payload_schema_version=RUN_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION,
+                    payload_json=canonical_payload_json,
+                    change_summary_json=canonical_change_summary_json,
                 )
                 previous_current_viewer_id = (run.official_branch_id or "").strip()
                 if not previous_current_viewer_id:
@@ -6578,8 +7174,8 @@ class SimulationPersistenceRepository:
                         ),
                         content_hash_algorithm=CONTENT_HASH_ALGORITHM,
                         content_hash=content_hash,
-                        payload_json=_to_json(payload),
-                        change_summary_json=_to_json(summary),
+                        payload_json=canonical_payload_json,
+                        change_summary_json=canonical_change_summary_json,
                     )
                 )
                 # For a verified global append, keep the old HEAD installed
@@ -6619,7 +7215,22 @@ class SimulationPersistenceRepository:
                     # the same expensive entire sporting/lifecycle replay
                     # immediately after commit. Normal independent history,
                     # Viewer and restore reads still perform full validation.
-                    new_row = session.get(BranchSavedRevisionModel, revision_id)
+                    new_row = session.get(
+                        BranchSavedRevisionModel, revision_id, populate_existing=True,
+                    )
+                    # The hash for this exact canonical encoding was computed
+                    # earlier in this transaction. Compare the actual flushed
+                    # bytes as well as the hash and every envelope field below.
+                    # This rejects even equivalent JSON with different bytes
+                    # without serializing the entire decoded history again.
+                    if (
+                        new_row is None
+                        or new_row.payload_json != canonical_payload_json
+                        or new_row.change_summary_json != canonical_change_summary_json
+                    ):
+                        raise WorkingDraftConflictError(
+                            "Native Tour Save receipt has inconsistent immutable revision bytes"
+                        )
                     verified_native_save_receipt = self._to_branch_saved_revision(
                         new_row, validate_components=False
                     )
@@ -6628,6 +7239,7 @@ class SimulationPersistenceRepository:
                     if (
                         verified_native_save_receipt.content_hash_algorithm
                         != CONTENT_HASH_ALGORITHM
+                        or verified_native_save_receipt.revision_id != revision_id
                         or verified_native_save_receipt.content_hash != content_hash
                         or verified_native_save_receipt.payload != payload
                         or verified_native_save_receipt.change_summary != summary
@@ -6635,10 +7247,6 @@ class SimulationPersistenceRepository:
                         or verified_native_save_receipt.parent_revision_id != state.saved_head_revision_id
                         or verified_native_save_receipt.kind != revision_kind
                         or verified_native_save_receipt.payload_schema_version != RUN_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION
-                        or verified_native_save_receipt.content_hash
-                        != _saved_revision_record_content_hash(
-                            verified_native_save_receipt
-                        )
                         or (verified_native_save_receipt.run_id,
                             verified_native_save_receipt.branch_id)
                         != (run_id, branch_id)
@@ -6667,8 +7275,9 @@ class SimulationPersistenceRepository:
                     )
                     if global_append_before is not None:
                         from beta_engine.infrastructure.db.native_fork_runtime_state import (
-                            actual_dependency_signature, assert_global_save_append,
-                            native_read_proof_scope,
+                            assert_global_save_append,
+                            install_verified_global_save_head,
+                            snapshot_proofs,
                         )
                         from beta_engine.infrastructure.db.calendar_global_slot_origins import verify_saved_global_origins
                         from beta_engine.infrastructure.db.calendar_terminal_results import verify_saved_terminal_results
@@ -6676,6 +7285,7 @@ class SimulationPersistenceRepository:
 
                         with native_read_proof_scope():
                             staged = actual_dependency_signature(session, new_row, repository=self)
+                            staged_proofs = snapshot_proofs(session)
                             assert_global_save_append(global_append_before, staged,
                                 run_id=run_id, branch_id=branch_id, revision_id=revision_id, installed=False)
                             # The new components passed complete mathematical
@@ -6687,9 +7297,11 @@ class SimulationPersistenceRepository:
                                 _reuse_actual_payload=True)
                             verify_saved_terminal_results(self, session, verified_native_save_receipt)
                             verify_saved_native_closure(self, session, verified_native_save_receipt)
-                            branch.saved_head_revision_id = revision_id
-                            session.flush()
-                            installed = actual_dependency_signature(session, new_row, repository=self)
+                            installed = install_verified_global_save_head(
+                                session, branch, new_row, staged, staged_proofs, repository=self,
+                            )
+                            if installed[1] != staged[1]:
+                                raise WorkingDraftConflictError("Installing the Saved HEAD changed verified revision data")
                             eligible = assert_global_save_append(global_append_before, installed,
                                 run_id=run_id, branch_id=branch_id, revision_id=revision_id, installed=True)
                             ancestors = (*global_append_ancestors, revision_id)
@@ -6697,6 +7309,25 @@ class SimulationPersistenceRepository:
                                 raise WorkingDraftConflictError('Global Save lost authenticated own ancestry')
                             committed_global_append = installed, ancestors
                     verified_native_save_signature = _saved_revision_validation_signature(new_row)
+                    if committed_global_append is not None:
+                        # The flushed head and every dependency passed the
+                        # physical gates above. Read the flushed Working Draft
+                        # and Viewer selection in that same transaction so an
+                        # inconsistent receipt rolls the Save back. Capture
+                        # no intermediate ORM values left over from the write.
+                        session.expire_all()
+                        verified_native_save_draft = self._viewer_branch_working_draft_in_session(
+                            session=session, run_id=run_id, branch_id=branch_id,
+                            _verified_head=verified_native_save_receipt,
+                        )
+                        if (
+                            verified_native_save_draft.draft_id != draft.draft_id
+                            or verified_native_save_draft.draft_version != expected_draft_version + 1
+                            or verified_native_save_draft.status != CLEAN_WORKING_DRAFT_STATUS
+                            or verified_native_save_draft.current_viewer_branch_id != target_viewer_id
+                            or verified_native_save_draft.saved_viewer_branch_id != target_viewer_id
+                        ):
+                            raise WorkingDraftConflictError("Native Tour Save draft receipt could not be verified")
         except IntegrityError as exc:
             raise WorkingDraftIdentityConflictError(
                 "generated Saved Revision or audit event identity collided"
@@ -6704,9 +7335,8 @@ class SimulationPersistenceRepository:
 
         if verified_native_save_signature is not None:
             # This is AFTER successful transaction exit, never a rolled-back
-            # or merely staged row. The response's independent draft reload
-            # still rehashes actual stored bytes/metadata and checks ancestry
-            # and owner; it need not replay the just-verified sources again.
+            # or merely staged row. Later independent history and Viewer
+            # reads still verify actual stored bytes, ancestry, and owner.
             self._remember_validated_revision(
                 verified_native_save_signature, verified_native_save_receipt,
             )
@@ -6717,11 +7347,17 @@ class SimulationPersistenceRepository:
                 run_id=run_id, branch_id=branch_id)
             # These exact models were strictly captured from actual live rows,
             # their complete payload passed math and physical origin gates, and
-            # the inserted row matched it before successful commit. Retain only
-            # an isolated DTO copy, keyed by the complete authenticated payload;
-            # subsequent independent readers still authenticate physical sources.
+            # the inserted row matched it before successful commit. Transfer
+            # these private models to the decode cache. The receipt holds the
+            # separate JSON payload and independent readers still verify and copy.
             from beta_engine.infrastructure.db.native_fork_source_projection import remember_committed_global_sources
-            remember_committed_global_sources(self, verified_native_save_receipt, captured_sources)
+            remember_committed_global_sources(
+                self, verified_native_save_receipt, captured_sources, _take_ownership=True,
+                # The exact canonical text this Save hashed and inserted, which
+                # equalled the flushed row and decodes to the receipt payload.
+                # Only an oversize decision uses it; never a key or a proof.
+                _payload_text=canonical_payload_json,
+            )
             # Publish only immutable JSON values after the complete Save
             # transaction succeeds. No typed source/math proofs survive it.
             from beta_engine.infrastructure.db.calendar_tour import (
@@ -6742,7 +7378,7 @@ class SimulationPersistenceRepository:
             previous_viewer_branch_id=previous_current_viewer_id,
             viewer_branch_id=target_viewer_id,
             saved_revision=revision,
-            working_draft=self.get_viewer_branch_working_draft(
+            working_draft=verified_native_save_draft or self.get_viewer_branch_working_draft(
                 run_id=run_id, branch_id=branch_id
             ),
             audit_event=audit,
@@ -12226,7 +12862,15 @@ class SimulationPersistenceRepository:
                 statement = statement.limit(limit)
             try:
                 models = session.execute(statement).scalars().all()
-            except OperationalError:
+            except OperationalError as exc:
+                # Only an older database without this optional table means "no
+                # provenance". A disk I/O error, lock timeout or memory failure
+                # must not become an empty list: the legacy next-season writer
+                # would then permanently record carried players without origin.
+                from beta_engine.infrastructure.db.storage_faults import is_missing_schema_object
+
+                if not is_missing_schema_object(exc):
+                    raise
                 return []
             return [
                 PersistedGeneratedPlayerProvenanceRecord(
@@ -12331,7 +12975,15 @@ class SimulationPersistenceRepository:
             )
             try:
                 models = session.execute(statement).scalars().all()
-            except OperationalError:
+            except OperationalError as exc:
+                # Only an older database without this optional table means "no
+                # provenance". A disk I/O error, lock timeout or memory failure
+                # must not become an empty list: the legacy next-season writer
+                # would then permanently record carried players without origin.
+                from beta_engine.infrastructure.db.storage_faults import is_missing_schema_object
+
+                if not is_missing_schema_object(exc):
+                    raise
                 return []
             return [
                 PersistedGeneratedPlayerProvenanceRecord(

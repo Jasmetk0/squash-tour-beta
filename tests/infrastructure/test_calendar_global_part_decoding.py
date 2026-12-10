@@ -47,6 +47,59 @@ def test_live_value_fingerprint_binds_complete_actual_bytes_and_scope():
     assert len(repository._live_value_fingerprints) == 32
 
 
+def test_live_checkpoint_only_probes_saved_value_when_row_declares_its_fingerprint(monkeypatch):
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.infrastructure.db import native_fork_source_projection as projection
+    from beta_engine.infrastructure.db.models import CalendarPlayerSportingCheckpointModel
+
+    class Checkpoint(Part):
+        run_id: str = 'run'
+        branch_id: str = 'branch'
+
+        @property
+        def fingerprint(self):
+            return canonical_hash(self.model_dump(mode='json'))
+
+    saved = Checkpoint(values={'a': 1})
+    live = Checkpoint(values={'a': 2})
+    probes, decodes = [], []
+
+    def probe(*args, raw, **kwargs):
+        probes.append(raw)
+        return None
+
+    def parse(raw):
+        decodes.append(raw)
+        return Checkpoint.model_validate_json(raw)
+
+    monkeypatch.setattr(projection, 'known_live_value_fingerprint', probe)
+    monkeypatch.setattr(storage, 'parse_checkpoint_json', parse)
+    args = dict(run_id='run', branch_id='branch', _verified_source=saved)
+    engine = create_engine('sqlite://')
+    CalendarPlayerSportingCheckpointModel.__table__.create(engine)
+    with Session(engine) as session:
+        row = CalendarPlayerSportingCheckpointModel(run_id='run', branch_id='branch',
+            fingerprint=saved.fingerprint, payload_json=saved.model_dump_json())
+        session.add(row)
+        session.flush()
+        assert storage.load_checkpoint(session, **args) is saved
+        assert probes == [saved.model_dump_json()] and not decodes
+
+        row.fingerprint, row.payload_json = live.fingerprint, live.model_dump_json()
+        session.flush()
+        assert storage.load_checkpoint(session, **args) == live
+        assert probes == [saved.model_dump_json()] and decodes == [live.model_dump_json()]
+
+        row.fingerprint = saved.fingerprint
+        session.flush()
+        with pytest.raises(ValueError, match='identity/hash mismatch'):
+            storage.load_checkpoint(session, **args)
+        assert probes[-1] == decodes[-1] == live.model_dump_json()
+
+
 def test_equal_parts_decode_once_but_changed_bytes_require_their_own_validation():
     calls = []
     cache = {}
@@ -137,7 +190,7 @@ def test_raw_math_proof_binds_actual_components_complete_histories_and_source_sc
         content[key] = {'states': states, 'fingerprint': canonical_hash(states)}
     identity = tuple(content[key]['fingerprint'] for key in (
         'calendar_player_sporting_checkpoint', 'calendar_tour_authority'))
-    proofs = {'_prefixes': {'_global_replayed_values': {identity: _raw_global_inputs(payload)}}}
+    proofs = {'_prefixes': {'_global_replayed_values': {identity: (_raw_global_inputs(payload),)}}}
     assert has_replayed_global_components(payload, proofs)
     for target in ('world', 'calendar', 'calendar_origin', 'branch', 'history', 'checkpoint'):
         changed = deepcopy(payload)
@@ -185,7 +238,7 @@ def test_ordered_value_comparison_never_collapses_json_types_or_authorizes_math(
     identity = tuple(payload['content'][name]['fingerprint'] for name in (
         'calendar_player_sporting_checkpoint', 'calendar_tour_authority'))
     proofs = {'_prefixes': {
-        '_global_replayed_values': {identity: storage._raw_global_inputs(payload)},
+        '_global_replayed_values': {identity: (storage._raw_global_inputs(payload),)},
         '_global_checkpoint_json_values': {identity[0]: hashlib.sha256(to_json(cp, inf_nan_mode='constants')).digest()},
     }}
     original = storage.canonical_hash

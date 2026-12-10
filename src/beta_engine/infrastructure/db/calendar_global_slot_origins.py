@@ -2,13 +2,37 @@
 
 import hashlib
 import json
+from contextlib import contextmanager
+from contextvars import ContextVar
 
+from beta_engine.domain.run_revisions import BRANCH_RESTORE_SAVED_REVISION_KIND
 from beta_engine.infrastructure.db.calendar_tour import (
     _origin_inputs,
     remember_verified_origin_projection,
     verify_tour_origins,
 )
+from beta_engine.infrastructure.db.exact_text_digest import row_text_sha256
 from beta_engine.infrastructure.db.models import BranchSavedRevisionModel
+
+_cold_lineage_decodes = ContextVar('cold_lineage_shared_decodes', default=None)
+
+
+@contextmanager
+def cold_lineage_shared_decodes():
+    """Oldest-first cold validation: decode each revision reusing its predecessor's log.
+
+    Only the repository's cold prevalidation walk opens this scope. Within it,
+    a routing decode requested for a metadata-only validation (whose decoded
+    payload is discarded after its gates) may reuse values unchanged since the
+    previous revision's decode; see canonical_text.decode_sharing. Values
+    are retained for one step only and never leave the scope.
+    """
+    token = _cold_lineage_decodes.set({'previous': None}) if _cold_lineage_decodes.get() is None else None
+    try:
+        yield
+    finally:
+        if token is not None:
+            _cold_lineage_decodes.reset(token)
 
 
 def verify_saved_global_origins(
@@ -28,7 +52,7 @@ def verify_saved_global_origins(
     assert_current_saved_row(session, physical)
     signature = _saved_revision_validation_signature(physical)
     value_key = (physical.run_id, physical.branch_id, physical.revision_id,
-        hashlib.sha256(physical.payload_json.encode('utf-8')).digest(), False
+        row_text_sha256(physical, 'payload_json'), False
     ) if _reuse_actual_payload and _validated_value_signature == signature else None
 
     def seed_actual_payload():
@@ -50,8 +74,12 @@ def verify_saved_global_origins(
     state = None
     if _validated_value_signature == signature:
         from beta_engine.infrastructure.db.calendar_native_competition import replayed_global_tour_value
+        from beta_engine.infrastructure.db.canonical_text import PROOFS
+        # revision.payload is the fresh decode of exactly physical.payload_json
+        # (same signature): its Tour span hash equals the re-encoded value hash.
         state = replayed_global_tour_value(revision.payload, sporting_component_proofs,
-            run_id=revision.run_id, branch_id=revision.branch_id)
+            run_id=revision.run_id, branch_id=revision.branch_id,
+            _payload_proof=PROOFS.prove(physical.payload_json, scope=physical.run_id))
         if state is None and _reuse_actual_payload:
             seed_actual_payload()
     if state is None:
@@ -113,17 +141,39 @@ def verify_saved_global_origins(
         row = actual_saved_revision_reference(session, revision.run_id, source_id)
         if row is None or row[1:3] != (revision.run_id, revision.branch_id):
             raise ValueError("Global slot command source has a foreign owner")
+    prefix_row = parent_row if parent_is_global else None
+    if revision.kind == BRANCH_RESTORE_SAVED_REVISION_KIND and _validated_value_signature == signature:
+        # Restore appends to the current HEAD, but its sporting history comes
+        # from an earlier reachable revision. Authenticate that exact physical
+        # owner independently before it can provide the command prefix.
+        target_id = revision.change_summary.get("target_saved_revision_id")
+        if (
+            isinstance(target_id, str)
+            and target_id in reachable
+            and target_id != revision.parent_revision_id
+        ):
+            target = session.get(BranchSavedRevisionModel, target_id)
+            if (
+                target is not None
+                and (target.run_id, target.branch_id) == (revision.run_id, revision.branch_id)
+                and target.sequence < revision.sequence
+                and is_global_slot_row(target, repository=repository)
+            ):
+                repository._validated_saved_revision_in_session(
+                    session=session, model=target, materialize_payload=False,
+                    sporting_component_proofs=sporting_component_proofs,
+                )
+                prefix_row = target
     verified_prefix = None
-    if parent_is_global:
-        assert_current_saved_row(session, parent_row)
-        # The parent passed its COMPLETE physical dependency/source gate above,
-        # after this read snapshot authenticated all actual dependency bytes.
-        # Reuse only its exact immutable command prefix, never a declared hash.
-        parent_value = (sporting_component_proofs or {}).get('_global_verified_origin_tours', {}).get(
-            _saved_revision_validation_signature(parent_row))
-        previous = parent_value[1] if parent_value is not None and parent_value[1].fingerprint == parent_value[0] else None
+    if prefix_row is not None:
+        assert_current_saved_row(session, prefix_row)
+        # Every selected prefix passed its complete physical/source gate.
+        # Reuse it only if its actual immutable command values match.
+        prefix_value = (sporting_component_proofs or {}).get('_global_verified_origin_tours', {}).get(
+            _saved_revision_validation_signature(prefix_row))
+        previous = prefix_value[1] if prefix_value is not None and prefix_value[1].fingerprint == prefix_value[0] else None
         if previous is None:
-            _, previous = _origin_inputs(parent_row, cache)
+            _, previous = _origin_inputs(prefix_row, cache)
         if (
             previous is not None
             and (previous.run_id, previous.branch_id) == (state.run_id, state.branch_id)
@@ -152,15 +202,36 @@ def verify_saved_global_origins(
                 remember_verified_origin_projection(physical, revision.payload, cache)
 
 
-def is_global_slot_row(row, *, repository=None, _decoded_out=None):
-    """Routing only; malformed data still receives the ordinary strict verifier."""
-    signature = hashlib.sha256(row.payload_json.encode('utf-8')).digest()
+def _shared_decode(row, shared):
+    """Exactly ``json.loads(row.payload_json)``, sharing unchanged values (read-only)."""
+    from beta_engine.infrastructure.db.canonical_text import PROOFS, decode_sharing
+
+    text = row.payload_json
+    proof = PROOFS.prove(text, scope=row.run_id) if type(text) is str and len(text) >= 1024 * 1024 else None
+    if proof is None:
+        shared['previous'] = None
+        return json.loads(text)
+    value = decode_sharing(proof, shared['previous'])
+    shared['previous'] = (proof, value)
+    return value
+
+
+def is_global_slot_row(row, *, repository=None, _decoded_out=None, _share_decode=False):
+    """Routing only; malformed data still receives the ordinary strict verifier.
+
+    ``_share_decode`` (only meaningful inside cold_lineage_shared_decodes) lets
+    the decode handed to ``_decoded_out`` share unchanged values with the
+    previous revision's decode. The caller must use that payload read-only
+    and discard it after validation.
+    """
+    signature = row_text_sha256(row, 'payload_json')
     if repository is not None:
         with repository._revision_validation_lock:
             hints = getattr(repository, '_global_kind_hints', {})
             if signature in hints:
                 return hints[signature]
-    value = json.loads(row.payload_json)
+    shared = _cold_lineage_decodes.get() if _decoded_out is not None and _share_decode else None
+    value = _shared_decode(row, shared) if shared is not None else json.loads(row.payload_json)
     if _decoded_out is not None:
         _decoded_out['value'] = (row.payload_json, value)
     for key in ("content", "calendar_tour_authority", "state"):

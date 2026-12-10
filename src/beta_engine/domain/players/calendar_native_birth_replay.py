@@ -7,6 +7,8 @@ before invoking this verifier. Historical v2/v3 serialized bytes never change.
 """
 from __future__ import annotations
 
+from bisect import bisect_left
+from operator import attrgetter
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -112,6 +114,49 @@ def _compatible_calendar(previous: RunWeekPosition, target: RunWeekPosition) -> 
     )
 
 
+def _reusable_birth_steps(states, source, world_package_id, submissions):
+    """Already-verified consecutive steps of an identical prefix (replay only).
+
+    Step ``k`` derives ``states[k]`` from ``states[k-1]``, the birth event of
+    ``source.for_week(k)`` and ONLY those submissions whose week is at most
+    ``states[k-1].week`` (advance_calendar_lifecycle skips later ones; the
+    foreign Run/Branch check of every submission runs above on each call). A
+    step is reused only for the very same state objects, the very same source
+    object and world, and the identical ordered relevant submissions. Outside
+    a replay scope nothing is reused.
+    """
+    from beta_engine.domain.replay_scope import active_memo
+
+    memo = active_memo()
+    cached = memo.get("birth_history") if memo is not None else None
+    if cached is None or cached["source"] is not source or cached["world"] != world_package_id:
+        return [], 0
+    old_states = cached["states"]
+    same = 0
+    limit = min(len(old_states), len(states))
+    while same < limit and old_states[same] is states[same]:
+        same += 1
+    if same < 2:
+        return [], 0
+    threshold = states[same - 2].week.ordinal
+    relevant = [s for s in submissions if s.submission_week.ordinal <= threshold]
+    previous = [s for s in cached["submissions"] if s.submission_week.ordinal <= threshold]
+    if len(relevant) != len(previous) or any(a is not b for a, b in zip(relevant, previous)):
+        return [], 0
+    return list(cached["steps"][:same - 1]), same - 1
+
+
+def _remember_birth_steps(states, source, world_package_id, submissions, steps):
+    from beta_engine.domain.replay_scope import active_memo
+
+    memo = active_memo()
+    if memo is not None and len(steps) == len(states) - 1:
+        memo["birth_history"] = {
+            "states": tuple(states), "source": source, "world": world_package_id,
+            "submissions": tuple(submissions), "steps": tuple(steps),
+        }
+
+
 def verify_calendar_native_birth_history(
     *,
     states: tuple[CalendarPlayerLifecycleState | CalendarTourLifecycleState | CalendarTourLifecycleIntakeState, ...],
@@ -142,7 +187,8 @@ def verify_calendar_native_birth_history(
     ):
         raise ValueError("Native replay requires an original calendar lifecycle and Signed Run source")
     first = states[0]
-    if first.week.ordinal != 0 or len(states) != states[-1].week.ordinal + 1:
+    last_ordinal = states[-1].week.ordinal
+    if first.week.ordinal != 0 or len(states) != last_ordinal + 1:
         raise ValueError("Native replay requires contiguous opening-to-current weekly states")
     if (
         type(source.fingerprint) is not str or len(source.fingerprint) != 64
@@ -159,6 +205,7 @@ def verify_calendar_native_birth_history(
     # The entries belong to prior ACTUAL submissions, not to birth identity.
     first_by_id = {}
     seen_applications = set()
+    player_id_key = attrgetter("player_id")
     for sub in submissions:
         if (
             sub.schema_version != "tournament_application_submission_authority.v2"
@@ -166,18 +213,23 @@ def verify_calendar_native_birth_history(
             or not isinstance(sub.submission_week, RunWeekPosition)
         ):
             raise ValueError("Native replay requires scoped, calendar-owned real Tour Entry evidence")
-        if sub.submission_week.ordinal > states[-1].week.ordinal:
+        submission_ordinal = sub.submission_week.ordinal
+        if submission_ordinal > last_ordinal:
             raise ValueError("Native replay contains a future Tour Entry outside owned history")
         if sub.application_id in seen_applications:
             raise ValueError("Native replay has a duplicate Tour application identity")
         seen_applications.add(sub.application_id)
         if not _compatible_calendar(first.week, sub.submission_week):
             raise ValueError("Native replay Tour Entry has an incompatible Run clock")
-        if sub.submission_week.ordinal < len(states):
-            current_population = {p.player_id: p for p in states[sub.submission_week.ordinal].players}
-            player = current_population.get(sub.player_id)
-            if player is None or player.status != "active" or player.age < 15:
-                raise ValueError("Native replay has Entry before birth or after retirement")
+        # Lifecycle models have canonical sorted, unique rosters. Seek the
+        # requested player in that week's roster without rebuilding an index.
+        players = states[submission_ordinal].players
+        index = bisect_left(players, sub.player_id, key=player_id_key)
+        if index == len(players) or players[index].player_id != sub.player_id:
+            raise ValueError("Native replay has Entry before birth or after retirement")
+        player = players[index]
+        if player.status != "active" or player.age < 15:
+            raise ValueError("Native replay has Entry before birth or after retirement")
         previous = first_by_id.get(sub.player_id)
         if previous is None or sub.decision_position < previous.decision_position:
             first_by_id[sub.player_id] = sub
@@ -185,10 +237,11 @@ def verify_calendar_native_birth_history(
     tokens = tuple(s.nr_tie_break_token for s in first_by_id.values())
     if len(tokens) != len(set(tokens)):
         raise ValueError("Native replay has duplicate first Entry tie-break tokens")
-    all_previous = states[0]
-    birth_fingerprints = []
-    admitted_ids: set[str] = set()
-    for current in states[1:]:
+    steps, reused = _reusable_birth_steps(states, source, world_package_id, submissions)
+    all_previous = states[reused]
+    birth_fingerprints = [step[0] for step in steps]
+    admitted_ids: set[str] = set(player_id for step in steps for player_id in step[1])
+    for current in states[reused + 1:]:
         if (
             not isinstance(current, (CalendarTourLifecycleState, CalendarTourLifecycleIntakeState))
             or current.week.ordinal != all_previous.week.ordinal + 1
@@ -210,6 +263,7 @@ def verify_calendar_native_birth_history(
             )
             birth_fingerprints.append(event.fingerprint)
             admitted_ids.update(b.player_id for b in event.births)
+            steps.append((event.fingerprint, tuple(b.player_id for b in event.births)))
         else:
             if event.births:
                 raise ValueError("Native replay legacy lifecycle silently omitted a 15yo birth")
@@ -218,21 +272,14 @@ def verify_calendar_native_birth_history(
                 _signed_turn_pro_entries(all_previous, current),
             )
             birth_fingerprints.append(None)
+            steps.append((None, ()))
         if current != expected or current.predecessor_fingerprint != all_previous.fingerprint:
             raise ValueError("Native replay lifecycle differs from genuine birthdays or first Tour Entry")
         all_previous = current
+    _remember_birth_steps(states, source, world_package_id, submissions, steps)
 
-    # Verify that signed entry receipts could not have been published before
-    # their player existed, INCLUDING earlier v3 steps without birth events.
-    for sub in submissions:
-        if sub.submission_week.ordinal < len(states):
-            sealed = next(
-                (s for s in states
-                 if s.week.ordinal == sub.submission_week.ordinal),
-                None,
-            )
-            if sealed is None or sub.player_id not in {p.player_id for p in sealed.players}:
-                raise ValueError("Native replay Tour Entry uses an unadmitted athlete")
+    # The exact replay above establishes that each roster checked by index
+    # belongs to that ordinal, including the previously verified prefix.
     return CalendarNativeBirthReplayProof(
         run_id=first.run_id, branch_id=first.branch_id,
         # Proofs bind the v1 snapshot effective at their own last week. Later

@@ -11,6 +11,7 @@ from beta_engine.domain.tournaments.calendar_tour import (
     parse_tour_json,
 )
 from beta_engine.infrastructure.db.models import CalendarTourAuthorityModel
+from beta_engine.infrastructure.db.exact_text_digest import row_text_sha256
 
 COMPONENT_KEY = "calendar_tour_authority"
 
@@ -599,10 +600,22 @@ def retain_origin_projection_values(repository, proofs):
         if cache is None:
             cache = repository._origin_projection_values = {}
         for key, value in values.items():
+            if type(value[1]) is not str:
+                continue  # walk-private derived values are never retained
             cache.pop(key, None)
             cache[key] = value
+        # Reserve at most 4 MiB of the existing 32 MiB retained JSON budget
+        # for compact played-origin inputs. Large whole-Tour projections must
+        # not evict these small, repeatedly read historical values first.
+        compact = [key for key in cache if _is_compact_played_origin(key)]
+        compact_bytes = sum(cache[key][0] for key in compact)
+        for key in compact:
+            if compact_bytes <= _MAX_RETAINED_PLAYED_ORIGIN_BYTES:
+                break
+            compact_bytes -= cache.pop(key)[0]
         while len(cache) > 128 or sum(value[0] for value in cache.values()) > 32 * 1024 * 1024:
-            cache.pop(next(iter(cache)))
+            oldest_full = next((key for key in cache if not _is_compact_played_origin(key)), None)
+            cache.pop(oldest_full if oldest_full is not None else next(iter(cache)))
 
 
 def _origin_projection(payload, *, with_health=False):
@@ -620,13 +633,23 @@ def _origin_projection(payload, *, with_health=False):
     }
 
 
+# One read walk's private origin projections. Every revision's origin check
+# revisits the played-head source of EVERY Edition plus its predecessors. With a
+# budget below that working set (W9: seven ~5 MB Tour projections against 32 MB),
+# LRU evicted each entry just before its next use and every check fully decoded
+# a 100 MB source payload again. Retained values are JSON text only.
+_MAX_WALK_ORIGIN_PROJECTION_BYTES = 256 * 1024 * 1024
+_MAX_WALK_ORIGIN_PROJECTIONS = 256
+
+
 def _retain_origin_projection(cache, key, projection):
     encoded = json.dumps(projection)
     size = len(encoded.encode('utf-8'))
-    if size <= 32 * 1024 * 1024:
+    if size <= _MAX_WALK_ORIGIN_PROJECTION_BYTES:
         cache.pop(key, None)
         cache[key] = (size, encoded)
-        while len(cache) > 128 or sum(v[0] for v in cache.values()) > 32 * 1024 * 1024:
+        while (len(cache) > _MAX_WALK_ORIGIN_PROJECTIONS
+               or sum(v[0] for v in cache.values()) > _MAX_WALK_ORIGIN_PROJECTION_BYTES):
             cache.pop(next(iter(cache)))
 
 
@@ -639,7 +662,7 @@ def remember_verified_origin_projection(row, payload, cache):
     source/ownership gates and the transaction have completed successfully.
     """
     key = (row.run_id, row.branch_id, row.revision_id,
-        hashlib.sha256(row.payload_json.encode('utf-8')).digest(), False)
+        row_text_sha256(row, 'payload_json'), False)
     _retain_origin_projection(cache, key, _origin_projection(payload))
 
 
@@ -650,7 +673,7 @@ def _origin_inputs(row, cache, *, with_health=False, _decode_tour=True):
         component = payload.get('content', {}).get(COMPONENT_KEY, {})
         return payload, parse_tour_json(json.dumps(component['state'])) if component and _decode_tour else None
     key = (row.run_id, row.branch_id, row.revision_id,
-        hashlib.sha256(row.payload_json.encode('utf-8')).digest(), with_health)
+        row_text_sha256(row, 'payload_json'), with_health)
     known = cache.get(key)
     if known is not None:
         cache.pop(key)
@@ -668,6 +691,102 @@ def _origin_inputs(row, cache, *, with_health=False, _decode_tour=True):
     projection = _origin_projection(payload, with_health=with_health)
     _retain_origin_projection(cache, key, projection)
     return projection, origin
+
+
+_PLAYED_ORIGIN_AUTHORITIES = ("played-origin-authorities",)
+_COMPACT_PLAYED_ORIGIN_TAG = "played-origin-json"
+_MAX_RETAINED_PLAYED_ORIGIN_BYTES = 4 * 1024 * 1024
+
+
+def _is_compact_played_origin(key):
+    # The original projection key has five fields. This six-field namespace
+    # cannot collide with any Run/Branch/revision/health projection key.
+    return len(key) == 6 and key[0] == _COMPACT_PLAYED_ORIGIN_TAG
+
+
+def _played_origin_authority(row, cache, edition_id):
+    """Run clock and strict pre-play Edition authority of one actual played origin.
+
+    The complete source is independently authenticated; strictly decode the one
+    pre-play authority needed. Every Tour origin check of a lineage walk asks
+    again for each Edition's played origin. Within ONE walk's private origin
+    cache, the result for the same exact row bytes (signature-bound projection
+    key) and Edition is reused: the authority is a frozen model and the clock is
+    returned as a fresh decode. Across requests retain only bounded compact JSON
+    inputs, not models or proofs; the strict authority decoder runs on each new
+    walk. Every lookup still binds the actual row text and every caller still
+    performs its full origin comparisons.
+    """
+    memo = None
+    key = None
+    compact_key = None
+    if cache is not None:
+        holder = cache.pop(_PLAYED_ORIGIN_AUTHORITIES, None) or (0, {})
+        cache[_PLAYED_ORIGIN_AUTHORITIES] = holder  # most recently used; no bytes counted
+        memo = holder[1]
+        key = (row.run_id, row.branch_id, row.revision_id,
+            row_text_sha256(row, 'payload_json'), edition_id)
+        compact_key = (_COMPACT_PLAYED_ORIGIN_TAG, *key)
+        known = memo.get(key)
+        if known is not None:
+            # Keep the source projection as recently used as a direct read would,
+            # so the bounded cross-request retention keeps the same entries.
+            projection_key = key[:4] + (False,)
+            if projection_key in cache:
+                cache[projection_key] = cache.pop(projection_key)
+            if compact_key in cache:
+                cache[compact_key] = cache.pop(compact_key)
+            return json.loads(known[0]), known[1]
+
+    # Reuse only raw JSON derived from the exact complete actual row bytes,
+    # never a prior validation result or a shared mutable Pydantic model.
+    # Run, Branch, revision, full text SHA-256 and Edition all bind this key.
+    compact = cache.pop(compact_key, None) if cache is not None else None
+    if compact is not None:
+        cache[compact_key] = compact
+        run_calendar, edition = json.loads(compact[1])
+    else:
+        origin_payload, _ = _origin_inputs(row, cache, _decode_tour=False)
+        run_calendar = origin_payload["run"]["run_calendar"]
+        body = origin_payload.get('content', {}).get(COMPONENT_KEY, {}).get('state', {})
+        edition = next((a for a in body.get('editions', [])
+            if a.get('edition', {}).get('edition_id') == edition_id), None)
+    frozen = CalendarEditionAuthority.model_validate_json(json.dumps(edition)) if edition else None
+    if compact is None and cache is not None and frozen is not None:
+        # Keep a compact decode input only after strict validation. The caller
+        # still checks actual reachability, clock, draw and provenance.
+        encoded = json.dumps((run_calendar, edition))
+        size = len(encoded.encode("utf-8"))
+        if size <= _MAX_RETAINED_PLAYED_ORIGIN_BYTES:
+            cache[compact_key] = (size, encoded)
+            while (len(cache) > _MAX_WALK_ORIGIN_PROJECTIONS
+                   or sum(value[0] for value in cache.values()) > _MAX_WALK_ORIGIN_PROJECTION_BYTES):
+                cache.pop(next(iter(cache)))
+    if memo is not None:
+        memo[key] = (json.dumps(run_calendar), frozen)
+        while len(memo) > 4096:
+            memo.pop(next(iter(memo)))
+    return run_calendar, frozen
+
+
+def _origin_source_row(session, revision_id):
+    """One actual Saved origin row whose payload text is not loaded up front.
+
+    An origin gate needs the row's identity fields and the SHA-256 of its stored
+    payload text (the key of every origin projection/authority lookup). Inside a
+    native read scope the physical reader of the current snapshot supplies that
+    digest (Saved v2: the stored envelope and re-hashed nodes), exactly as for
+    the lineage walk's deferred ancestors. A lookup that misses still reads the
+    actual stored text from SQLite when it accesses ``payload_json``. Loading
+    every played origin's complete text only to hash it kept each text alive in
+    the snapshot's digest memo until the snapshot ended.
+    """
+    from sqlalchemy.orm import defer
+
+    from beta_engine.infrastructure.db.models import BranchSavedRevisionModel
+
+    return session.get(BranchSavedRevisionModel, revision_id,
+                       options=[defer(BranchSavedRevisionModel.payload_json)])
 
 
 def verify_tour_origins(session, state, *, _reachable_revision_ids=None, _origin_cache=None,
@@ -790,7 +909,7 @@ def verify_tour_origins(session, state, *, _reachable_revision_ids=None, _origin
         previous_source = None
         if start > root_count:
             previous_id = state.receipts[start - 1].request["command"]["expected_saved_head"]
-            previous_row = session.get(BranchSavedRevisionModel, previous_id)
+            previous_row = _origin_source_row(session, previous_id)
             if previous_id not in reachable or previous_row is None or (
                 previous_row.run_id, previous_row.branch_id
             ) != (state.run_id, state.branch_id):
@@ -801,7 +920,7 @@ def verify_tour_origins(session, state, *, _reachable_revision_ids=None, _origin
         for index, receipt in enumerate(state.receipts[start:], start=start - root_count):
             command = receipt.request["command"]
             source_id = command["expected_saved_head"]
-            row = session.get(BranchSavedRevisionModel, source_id)
+            row = _origin_source_row(session, source_id)
             if (
                 source_id not in reachable
                 or row is None
@@ -890,7 +1009,7 @@ def verify_tour_origins(session, state, *, _reachable_revision_ids=None, _origin
             continue
         if not authority.played_saved_head:
             continue
-        row = session.get(BranchSavedRevisionModel, authority.played_saved_head)
+        row = _origin_source_row(session, authority.played_saved_head)
         if (
             row is None
             or authority.played_saved_head not in reachable
@@ -901,17 +1020,11 @@ def verify_tour_origins(session, state, *, _reachable_revision_ids=None, _origin
             )
         ):
             raise ValueError("Edition played origin is missing or foreign")
-        origin_payload, _ = _origin_inputs(row, _origin_cache, _decode_tour=False)
+        run_calendar, frozen = _played_origin_authority(row, _origin_cache, authority.edition.edition_id)
         # The terminal record's clock must have existed at actual play. An
         # extension/rehashed event cannot retroactively create publication time.
-        if any(clock != origin_payload["run"]["run_calendar"] for clock in terminal_clocks.get(authority.edition.edition_id, ())):
+        if any(clock != run_calendar for clock in terminal_clocks.get(authority.edition.edition_id, ())):
             raise ValueError("Terminal result calendar did not exist in its actual played Saved origin")
-        body = origin_payload.get('content', {}).get(COMPONENT_KEY, {}).get('state', {})
-        edition = next((a for a in body.get('editions', [])
-            if a.get('edition', {}).get('edition_id') == authority.edition.edition_id), None)
-        # The complete source is independently authenticated; strictly decode
-        # the one pre-play authority needed here, retaining all original checks.
-        frozen = CalendarEditionAuthority.model_validate_json(json.dumps(edition)) if edition else None
         if (
             frozen is None
             or frozen.tournament_fingerprint is not None

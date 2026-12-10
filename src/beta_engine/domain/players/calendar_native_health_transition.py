@@ -22,7 +22,9 @@ from beta_engine.domain.players.calendar_lifecycle import (
 from beta_engine.domain.players.calendar_prospect_birth import (
     CalendarProspectBirthEvent, CalendarTourLifecycleIntakeState,
 )
+from beta_engine.domain.players.health import PlayerHealthProfile
 from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.replay_scope import already_checked, identity_value, remember_checked
 from beta_engine.domain.run_packages import canonical_hash
 
 
@@ -85,7 +87,8 @@ class CalendarNativeHealthTransitionState(FrozenInput):
 
     @property
     def fingerprint(self):
-        return canonical_hash(self.model_dump(mode="json"))
+        # Frozen model: the same object always has the same canonical hash.
+        return identity_value(self, "fingerprint", lambda: canonical_hash(self.model_dump(mode="json")))
 
 
 NativeHealthPredecessor = (
@@ -95,6 +98,21 @@ NativeLifecycle = (
     CalendarPlayerLifecycleState | CalendarTourLifecycleState
     | CalendarTourLifecycleIntakeState
 )
+
+
+def _copy_health_profile(profile: PlayerHealthProfile) -> CalendarHealthProfile:
+    """Keep each carried profile detached, using strict validation on both paths."""
+    if (
+        type(profile) in (PlayerHealthProfile, CalendarHealthProfile)
+        and profile.records == ()
+        and profile.permanent_consequences == ()
+    ):
+        # With no records or consequences, the only input is the scalar player
+        # ID. Construct the same Calendar profile without encoding empty JSON.
+        return CalendarHealthProfile(
+            player_id=profile.player_id, records=(), permanent_consequences=(),
+        )
+    return CalendarHealthProfile.model_validate_json(profile.model_dump_json())
 
 
 def advance_native_health_week(
@@ -160,10 +178,7 @@ def advance_native_health_week(
         or set(old_ids) & set(births)
     ):
         raise ValueError("Native v3 Health rejects missing or unsourced newcomers")
-    by_id = {
-        p.player_id: CalendarHealthProfile.model_validate_json(p.model_dump_json())
-        for p in previous_health.players
-    }
+    by_id = {p.player_id: _copy_health_profile(p) for p in previous_health.players}
     for pid in births:
         by_id[pid] = CalendarHealthProfile(player_id=pid)
     origin = (
@@ -248,13 +263,16 @@ def prepare_native_health_history(
             ))
         ):
             raise ValueError("Native Health preparation differs from its exact Saved prefix")
-        if isinstance(health, CalendarNativeHealthTransitionState) and (
-            ordinal == 0 or health != advance_native_health_week(
+        if isinstance(health, CalendarNativeHealthTransitionState):
+            # A pure comparison of immutable models: inside one replay scope the
+            # same passed check for the very same objects is not repeated.
+            step = (health, saved_health[ordinal-1], signed_lifecycle[ordinal-1], life) if ordinal else ()
+            if ordinal == 0 or (not already_checked("native_health_step", step) and health != advance_native_health_week(
                 previous_health=saved_health[ordinal-1],
                 previous_lifecycle=signed_lifecycle[ordinal-1], next_lifecycle=life,
-            )
-        ):
-            raise ValueError("Native Health preparation has forged natural Health history")
+            )):
+                raise ValueError("Native Health preparation has forged natural Health history")
+            remember_checked("native_health_step", step)
     prepared = list(saved_health)
     for life in (*signed_lifecycle[len(saved_health):], next_lifecycle):
         predecessor = signed_lifecycle[prepared[-1].week.ordinal]

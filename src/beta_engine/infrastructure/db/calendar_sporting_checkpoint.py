@@ -1,5 +1,14 @@
 """Atomic SQLite + Saved Revision ownership for native population sporting state."""
+from __future__ import annotations
+
+import hashlib
 import json
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from pydantic_core import to_json
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from beta_engine.domain.players.calendar_sporting_checkpoint import (
     CalendarSportingCheckpoint,
@@ -7,37 +16,122 @@ from beta_engine.domain.players.calendar_sporting_checkpoint import (
 )
 from beta_engine.infrastructure.db.models import CalendarPlayerSportingCheckpointModel
 
+if TYPE_CHECKING:
+    from beta_engine.domain.players.calendar_native_competition import CalendarNativeCompetitionCheckpoint
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingCheckpoint
+
 COMPONENT_KEY = 'calendar_player_sporting_checkpoint'
 _MAX_GLOBAL_PART_BYTES = 16 * 1024 * 1024
 _MAX_GLOBAL_PARTS = 128
 
 
-def _parsed_global_part(body, cache, parse):
-    """Value-keyed decoding only, confined to one caller's physical read walk."""
+def _parsed_global_part(body, cache, parse, proven=None):
+    """Value-keyed decoding only, confined to one caller's physical read walk.
+
+    ``proven`` (a canonical_text.ProvenSpan of exactly ``body``) supplies the
+    proven canonical text: its hash is the key and its characters are the
+    strict JSON input. That text decodes to the same value as ``json.dumps(body)``
+    (identical tokens and key order, compact separators), so ``parse`` sees the
+    same document.
+    """
     from beta_engine.domain.run_packages import canonical_hash
 
     if not isinstance(body, dict):
         raise TypeError('Global checkpoint part must be a versioned object')
-    key = canonical_hash(body)
+    text = None
+    if proven is not None:
+        from beta_engine.infrastructure.db.canonical_text import span, span_canonical_hash
+        key = span_canonical_hash(proven.proof, proven.path)
+        if key is not None:
+            text = span(proven.proof, proven.path)
+        else:
+            key = canonical_hash(body)
+    else:
+        key = canonical_hash(body)
     entry = cache.get(key)
-    if entry is not None and entry[1] == canonical_hash(entry[2].model_dump(mode='json')):
+    # A cached model is reused only if its complete canonical dump still hashes
+    # to exactly this input's hash: a mutated (or non-round-tripping) model is
+    # simply parsed again. Checking at use, not at insertion, spends nothing on
+    # the many parts (e.g. a whole cold HEAD) that are never requested twice.
+    if entry is not None and entry[1] == key and canonical_hash(entry[2].model_dump(mode='json')) == key:
         return entry[2]
-    encoded = json.dumps(body)
+    encoded = text if text is not None else json.dumps(body)
     value = parse(encoded)
-    size = len(encoded.encode("utf-8"))
+    size = len(encoded.encode("utf-8")) if text is None else len(encoded)
     if size <= _MAX_GLOBAL_PART_BYTES:
-        cache[key] = (size, canonical_hash(value.model_dump(mode='json')), value)
+        cache[key] = (size, key, value)
         while len(cache) > _MAX_GLOBAL_PARTS or sum(item[0] for item in cache.values()) > _MAX_GLOBAL_PART_BYTES:
             cache.pop(next(iter(cache)))
     return value
 
 
-def parse_checkpoint_json(raw, *, _parsed_global_parts=None):
+_JSON_SCALARS = (str, int, float, bool, type(None))
+
+
+def decoded_checkpoint_body(body):
+    """True iff the v13 parser reads ``body`` exactly like ``json.loads(json.dumps(body))``.
+
+    The v13 parser uses only the top level of the decoded body directly: it
+    re-encodes ``competition_root`` and every event with ``json.dumps`` before
+    its strict JSON validator, so nested values give byte-identical part texts
+    either way. A JSON round trip can change only the top level: non-string
+    keys, a non-list ``events`` container or a non-scalar remaining field. Any
+    such body keeps the original round trip.
+    """
+    return (type(body) is dict
+        and body.get('schema_version') == 'calendar_sporting_checkpoint.v13'
+        and all(type(key) is str for key in body)
+        and type(body.get('events', [])) is list
+        and all(type(value) in _JSON_SCALARS for key, value in body.items()
+                if key not in ('competition_root', 'events')))
+
+
+def _json_part_text(part):
+    """Strict-validator input for a part of a JSON-decoded body.
+
+    ONLY for values produced by ``json.loads`` (dict with str keys, list, str,
+    int, float incl. NaN/Infinity, bool, None). For those ``pydantic_core.to_json``
+    writes the same JSON value as ``json.dumps``, several times faster, so the
+    strict validator parses both texts to the same value and accepts or rejects
+    exactly as before. It does NOT agree on values a JSON decoder never
+    produces (``None``/non-str keys, sets, bytes): such bodies are never
+    declared ``_json_decoded`` and keep ``json.dumps``. A value it cannot write
+    (a lone surrogate) takes the original ``json.dumps`` path as well.
+    """
+    try:
+        return to_json(part, by_alias=False, inf_nan_mode='constants')
+    except ValueError:
+        return json.dumps(part)
+
+
+def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _decoded=None,
+                          _json_decoded=False):
+    """Strict checkpoint model of ``raw``.
+
+    ``_proven`` may be a canonical_text.ProvenSpan whose ``value`` is the
+    unmodified decode of exactly ``raw`` (the proven span of a just decoded
+    Saved payload). It only replaces decoding ``raw`` again and re-encoding each
+    part; every part still runs its strict model validator.
+
+    ``_decoded`` (with ``raw=None``) may only be a v13 body for which
+    ``json.loads(json.dumps(_decoded)) == _decoded`` holds at the top level
+    (see ``decoded_checkpoint_body``). It replaces only that JSON round trip;
+    every part is still encoded and strictly validated exactly as before.
+
+    ``_json_decoded`` asserts that ``_decoded`` is itself the output of a JSON
+    decoder (it always holds for a body parsed from ``raw``); it only selects
+    the faster, value-equivalent encoder for the strict validator's input.
+    """
     from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
         CalendarNativeSportingCheckpoint,
     )
 
-    body = json.loads(raw)
+    if _decoded is not None:
+        if raw is not None or _proven is not None or not decoded_checkpoint_body(_decoded):
+            raise TypeError('A decoded checkpoint body replaces only an exact JSON round trip')
+        body = _decoded
+    else:
+        body = _proven.value if _proven is not None else json.loads(raw)
     if not isinstance(body, dict):
         raise ValueError('Calendar sporting checkpoint must be a versioned object')
     if body.get('schema_version') == 'calendar_sporting_checkpoint.v13':
@@ -59,27 +153,33 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None):
             # The original strict models allow their version field's default.
             # Preserve that noncanonical input contract through the original
             # Union validator; stored canonical histories take the fast path.
-            return GlobalCompetitionCheckpoint.model_validate_json(raw)
+            return GlobalCompetitionCheckpoint.model_validate_json(raw if raw is not None else json.dumps(body))
 
-        def strict_part(part, parse):
+        from beta_engine.infrastructure.db.canonical_text import ProvenSpan
+
+        def proven_part(path, part):
+            return ProvenSpan(_proven.proof, _proven.path + path, part) if _proven is not None else None
+
+        def strict_part(part, parse, proven=None):
             if not isinstance(part, dict):
                 raise TypeError('Global checkpoint part must be a versioned object')
             if _parsed_global_parts is not None:
-                return _parsed_global_part(part, _parsed_global_parts, parse)
-            return parse(json.dumps(part))
+                return _parsed_global_part(part, _parsed_global_parts, parse, proven)
+            return parse(_json_part_text(part) if json_pure else json.dumps(part))
 
+        json_pure = _decoded is None or _json_decoded
         values = dict(body)
         values['competition_root'] = strict_part(body.get('competition_root'), parse_checkpoint_json)
         events = []
         if not isinstance(body.get('events', []), list):
             raise ValueError('Global checkpoint events must be an array')
-        for entry in body.get('events', ()):
+        for index, entry in enumerate(body.get('events', ())):
             if not isinstance(entry, dict):
                 raise TypeError('Global checkpoint event must be a versioned object')
             model = (GlobalSlot if entry.get('schema_version') in {'calendar_global_slot.v1', 'calendar_global_slot.v2', 'calendar_global_slot.v3', 'calendar_global_slot.v4'}
                 else CalendarNativeSportingWeek if entry.get('schema_version') == 'calendar_native_sporting_week.v1'
                 else CalendarFollowupKnockout)
-            events.append(strict_part(entry, model.model_validate_json))
+            events.append(strict_part(entry, model.model_validate_json, proven_part(('events', index), entry)))
         values['events'] = tuple(events)
         # Every nested value runs its ordinary strict JSON validator. Dispatch
         # by explicit schema avoids trial-decoding large histories through each
@@ -96,36 +196,131 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None):
     return model.model_validate_json(raw)
 
 
+def task_checkpoint_progress(repository, *, run_id, branch_id, raw_digest):
+    """Scalar read projection for exact actual v13 bytes; grants no write authority."""
+    if repository is None:
+        return None
+    with repository._revision_validation_lock:
+        cache = getattr(repository, "_task_checkpoint_progress", {})
+        return cache.get((run_id, branch_id, raw_digest))
+
+
+def remember_task_checkpoint_progress(repository, *, raw_digest, checkpoint, canonical_fingerprint):
+    """Supply facts only after proving this strict v13 value equals the actual JSON."""
+    if repository is None or checkpoint.schema_version != "calendar_sporting_checkpoint.v13":
+        return
+    owner = (checkpoint.run_id, checkpoint.branch_id)
+    facts = (canonical_fingerprint, json.dumps(checkpoint.week.model_dump(mode="json"), sort_keys=True), owner)
+    with repository._revision_validation_lock:
+        cache = getattr(repository, "_task_checkpoint_progress", None)
+        if cache is None:
+            cache = repository._task_checkpoint_progress = {}
+        cache[(*owner, raw_digest)] = facts
+        while len(cache) > 16:
+            cache.pop(next(iter(cache)))
+
+
+def _live_checkpoint_matches_saved(repository, row, saved):
+    if saved is None or (row.run_id, row.branch_id, row.fingerprint) != (
+        saved.run_id, saved.branch_id, saved.fingerprint,
+    ):
+        return False
+
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.infrastructure.db.native_fork_source_projection import (
+        known_live_value_fingerprint,
+        remember_live_value_fingerprint,
+    )
+
+    raw = row.payload_json
+    digest = hashlib.sha256(raw.encode("utf-8")).digest() if repository is not None else None
+    scope = {"run_id": row.run_id, "branch_id": row.branch_id, "kind": COMPONENT_KEY}
+    actual = known_live_value_fingerprint(repository, **scope, raw=raw, _raw_digest=digest)
+    if actual is not None:
+        return actual == row.fingerprint
+
+    # Saved serialization sorts keys while live MatchEngine JSON preserves the
+    # order of insertion. Verify the canonical value of the actual row.
+    actual = canonical_hash(json.loads(raw))
+    remember_live_value_fingerprint(repository, **scope, raw=raw, fingerprint=actual, _raw_digest=digest)
+    if actual != row.fingerprint:
+        return False
+
+    # This hash was computed from the actual raw JSON that equals the already
+    # validated Saved model. A decode memo alone can include model defaults.
+    remember_task_checkpoint_progress(
+        repository, raw_digest=digest, checkpoint=saved, canonical_fingerprint=actual,
+    )
+    return True
+
+
 def load_checkpoint(session, *, run_id, branch_id, _verified_source=None, _repository=None):
     row = session.get(CalendarPlayerSportingCheckpointModel, (run_id, branch_id))
     if row is None:
         return None
-    if (_verified_source is not None
-        and (_verified_source.run_id,_verified_source.branch_id)==(run_id,branch_id)):
-        from beta_engine.domain.run_packages import canonical_hash
-        from beta_engine.infrastructure.db.native_fork_source_projection import (
-            known_live_value_fingerprint, remember_live_value_fingerprint,
-        )
+    if _live_checkpoint_matches_saved(_repository, row, _verified_source):
+        return _verified_source
+    return _decode_checkpoint_row(
+        row.payload_json, row.fingerprint, run_id=run_id, branch_id=branch_id,
+        repository=_repository,
+    )
 
-        expected = _verified_source.fingerprint
-        actual = known_live_value_fingerprint(_repository, run_id=run_id, branch_id=branch_id,
-            kind=COMPONENT_KEY, raw=row.payload_json)
-        if actual is None:
-            actual = canonical_hash(json.loads(row.payload_json))
-            remember_live_value_fingerprint(_repository, run_id=run_id, branch_id=branch_id,
-                kind=COMPONENT_KEY, raw=row.payload_json, fingerprint=actual)
-        if row.fingerprint == expected and actual == expected:
-            # Saved serialization sorts mapping keys (e.g. sets_won), while
-            # live MatchEngine JSON retains insertion order. Compare canonical
-            # values; a known decode result is bound to every actual raw byte,
-            # including Run/Branch/component scope. Never trust the hash column.
-            return _verified_source
+
+def _decode_checkpoint_row(raw, row_fingerprint, *, run_id, branch_id, repository):
     from beta_engine.infrastructure.db.native_fork_source_projection import decoded_live_calendar_component
-    state, fingerprint = decoded_live_calendar_component(_repository, run_id=run_id, branch_id=branch_id,
-        kind=COMPONENT_KEY, raw=row.payload_json, parse=parse_checkpoint_json, _with_fingerprint=True)
-    if (state.run_id, state.branch_id, fingerprint) != (run_id, branch_id, row.fingerprint):
+
+    state, fingerprint = decoded_live_calendar_component(repository, run_id=run_id, branch_id=branch_id,
+        kind=COMPONENT_KEY, raw=raw, parse=parse_checkpoint_json, _with_fingerprint=True)
+    if (state.run_id, state.branch_id, fingerprint) != (run_id, branch_id, row_fingerprint):
         raise ValueError('Calendar sporting checkpoint SQLite identity/hash mismatch')
     return state
+
+
+@dataclass(frozen=True, slots=True)
+class _SaveCheckpointRead:
+    transaction: object
+    state: CalendarSportingCheckpoint | CalendarNativeSportingCheckpoint | CalendarNativeCompetitionCheckpoint
+    fingerprint: str
+    payload_digest: bytes
+
+
+def _read_checkpoint_columns(session: Session, *, run_id, branch_id):
+    # Read the actual row even if the ORM identity map has an older value.
+    model = CalendarPlayerSportingCheckpointModel
+    return session.execute(
+        select(model.payload_json, model.fingerprint)
+        .where(model.run_id == run_id, model.branch_id == branch_id)
+    ).one_or_none()
+
+
+def read_checkpoint_for_save(session: Session, *, run_id, branch_id, repository):
+    """Capture one strictly validated read for use within this Save transaction."""
+    row = _read_checkpoint_columns(session, run_id=run_id, branch_id=branch_id)
+    if row is None:
+        return None
+    raw, fingerprint = row
+    state = _decode_checkpoint_row(raw, fingerprint,
+        run_id=run_id, branch_id=branch_id, repository=repository)
+    return _SaveCheckpointRead(session.get_transaction(), state, fingerprint,
+                               hashlib.sha256(raw.encode('utf-8')).digest())
+
+
+def _checkpoint_for_capture(session, *, run_id, branch_id, repository, previous_read):
+    if previous_read is None:
+        return load_checkpoint(session, run_id=run_id, branch_id=branch_id, _repository=repository)
+    row = _read_checkpoint_columns(session, run_id=run_id, branch_id=branch_id)
+    if row is None:
+        return None
+    raw, fingerprint = row
+    state = previous_read.state
+    # Bind the private decode to the complete current SQLite row. Even a
+    # rehashed or reordered row takes the normal strict decode on a byte change.
+    if (session.get_transaction() is previous_read.transaction
+        and (state.run_id, state.branch_id, fingerprint) == (run_id, branch_id, previous_read.fingerprint)
+        and hashlib.sha256(raw.encode('utf-8')).digest() == previous_read.payload_digest):
+        return state
+    return _decode_checkpoint_row(raw, fingerprint,
+        run_id=run_id, branch_id=branch_id, repository=repository)
 
 
 def put_checkpoint(session, state):
@@ -264,7 +459,7 @@ def verify_checkpoint(state, world, evidence, *, _prefix_proofs=None,
 
 def saved_checkpoint(payload, evidence, *, run_id, branch_id, _prefix_proofs=None,
                      _verified_saved_prefix=None, _verified_global_prefix=None,
-                     _predecoded_checkpoint=None):
+                     _predecoded_checkpoint=None, _payload_proof=None):
     from beta_engine.infrastructure.db.initial_world_state import (
         load_saved_initial_world,
     )
@@ -286,8 +481,18 @@ def saved_checkpoint(payload, evidence, *, run_id, branch_id, _prefix_proofs=Non
                 raise ValueError('Predecoded global checkpoint differs from actual complete component')
             state = _predecoded_checkpoint
         else:
-            state = parse_checkpoint_json(json.dumps(component['state']),
-                _parsed_global_parts=_prefix_proofs.setdefault('_global_decoded_parts', {}) if _prefix_proofs is not None else None)
+            from beta_engine.infrastructure.db.canonical_text import ProvenSpan, span
+            # The proven span of the just decoded payload is exactly the
+            # canonical encoding of this state: no re-encode and re-decode.
+            proven = (ProvenSpan(_payload_proof, ('content', COMPONENT_KEY, 'state'), component['state'])
+                if _payload_proof is not None else None)
+            raw = span(_payload_proof, proven.path) if proven is not None else None
+            if raw is None:
+                proven = None
+                raw = json.dumps(component['state'])
+            state = parse_checkpoint_json(raw,
+                _parsed_global_parts=_prefix_proofs.setdefault('_global_decoded_parts', {}) if _prefix_proofs is not None else None,
+                _proven=proven)
         if (state.run_id, state.branch_id, state.fingerprint) != (run_id, branch_id, component['fingerprint']):
             raise ValueError('Saved calendar sporting checkpoint identity/hash mismatch')
     if state is not None and state.schema_version in {'calendar_sporting_checkpoint.v12', 'calendar_sporting_checkpoint.v13'}:
@@ -343,20 +548,38 @@ def saved_checkpoint(payload, evidence, *, run_id, branch_id, _prefix_proofs=Non
 
 def capture_checkpoint(session, payload, evidence, *, run_id, branch_id,
                        _defer_full_verification: bool = False, _repository=None,
-                       _verified_source=None):
+                       _previous_read=None, _signed_parent_component=None):
     from beta_engine.infrastructure.db.initial_world_state import get_initial_world
-    state = load_checkpoint(session, run_id=run_id, branch_id=branch_id,
-        _repository=_repository, _verified_source=_verified_source)
+    state = _checkpoint_for_capture(session, run_id=run_id, branch_id=branch_id,
+        repository=_repository, previous_read=_previous_read)
     world = get_initial_world(session, run_id=run_id, branch_id=branch_id) if state or evidence else None
     # Only the native Tour Save coordinator may defer this replay. It then
     # authenticates the complete freshly captured revision once, atomically,
     # before any Saved Revision is inserted or the Branch pointer moves.
     if not _defer_full_verification:
         verify_checkpoint(state, world, evidence)
-    if state is not None:
-        from beta_engine.domain.run_packages import canonical_hash
-        body = state.model_dump(mode='json')
-        payload['content'][COMPONENT_KEY] = {'fingerprint': canonical_hash(body), 'state': body}
+    if state is None:
+        if _signed_parent_component is not None:
+            raise ValueError('Live global sporting checkpoint is missing during Save')
+        return None
+    if (
+        _previous_read is not None
+        and state is _previous_read.state
+        and state.schema_version == 'calendar_sporting_checkpoint.v13'
+        and _signed_parent_component is not None
+        and _previous_read.fingerprint == _signed_parent_component['fingerprint']
+    ):
+        # The complete canonical model hash matched the actual live row when
+        # first read; capture then confirmed its exact bytes again. The same
+        # hash in the independently authenticated parent binds that component
+        # to the same canonical model. Keep the payload value and let Save's
+        # ordinary successor and physical checks validate the inserted bytes.
+        payload['content'][COMPONENT_KEY] = _signed_parent_component
+        return state
+    from beta_engine.domain.run_packages import canonical_hash
+
+    body = state.model_dump(mode='json')
+    payload['content'][COMPONENT_KEY] = {'fingerprint': canonical_hash(body), 'state': body}
     return state
 
 

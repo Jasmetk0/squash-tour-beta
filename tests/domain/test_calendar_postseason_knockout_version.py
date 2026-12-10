@@ -67,7 +67,9 @@ def test_season_reducer_rejects_foreign_sources_before_replay(monkeypatch):
         week_events=(object(),),weekly_advances=(),played_continuations=(),
         tournaments=(),closures=(),players=(SimpleNamespace(player_id="p"),),
     )
+    # A supported (non-v6) event version, so the identity fence itself rejects.
     foreign=SimpleNamespace(
+        schema_version="calendar_followup_knockout.v5",
         run_id="r",branch_id="foreign",source_checkpoint_fingerprint="a"*64,
         week=week,command_id="c",tournament_id="t",entrant_ids=("p",),matches=(),
     )

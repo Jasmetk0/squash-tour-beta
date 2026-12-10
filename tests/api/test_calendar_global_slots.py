@@ -80,10 +80,53 @@ def copy_database(source, target):
         source_db.backup(target_db)
 
 
+def test_save_reuses_only_an_unchanged_authenticated_sporting_component(
+    tmp_path, prepared_slots, monkeypatch,
+):
+    from beta_engine.infrastructure.db import calendar_sporting_checkpoint as sporting
+
+    path = tmp_path / "reuse-sporting-component.db"
+    copy_database(prepared_slots, path)
+    capture = sporting.capture_checkpoint
+    reused = []
+
+    def check_capture(session, payload, evidence, **kwargs):
+        parent = kwargs["_signed_parent_component"]
+        assert parent is not None and sporting.COMPONENT_KEY not in payload["content"]
+        result = capture(session, payload, evidence, **kwargs)
+        captured = payload["content"][sporting.COMPONENT_KEY]
+        assert captured["fingerprint"] == result.fingerprint
+        reused.append(captured is parent)
+        return result
+
+    monkeypatch.setattr(sporting, "capture_checkpoint", check_capture)
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        view = inspect(server)
+        week = view["state"]["week"]
+        execute(server, command(view, "create-edition", name="later-edition", data={
+            "schema_version": "calendar_tournament_edition.v2",
+            "simulation_seed": 194,
+            "edition_id": "later-edition",
+            "name": "Later edition",
+            "week": {**week, "week": 6},
+            "announcement_week": {**week, "week": 5},
+            "start_slot": 1,
+            "main_entrant_count": 4,
+            "ranked": True,
+            "validity_weeks": week["calendar"]["weeks_per_year"],
+            "point_table": {"champion": 100, "finalist": 60, "semifinal": 30},
+        }))
+        save_tour(server)
+        execute(server, command(inspect(server), "next-match", name="changed-checkpoint"))
+        save_tour(server)
+
+    assert reused == [True, False]
+
+
 def test_global_save_verifies_actual_append_before_install_and_rejects_changed_ancestor(
     tmp_path, prepared_slots, monkeypatch
 ):
-    from sqlalchemy import update, select
+    from sqlalchemy import delete, select, update
     from sqlalchemy.orm import object_session
     from beta_engine.domain.run_revisions import saved_revision_content_hash
     from beta_engine.infrastructure.db import calendar_global_slot_origins
@@ -168,8 +211,8 @@ def test_global_save_verifies_actual_append_before_install_and_rejects_changed_a
             ))
             entry.payload_json, entry.fingerprint = original_entry
         assert inspect(server)['tour_fingerprint'] == view['tour_fingerprint']
-        # Reusing the private checkpoint captured earlier in THIS Save still
-        # rehashes the actual row. A changed/rehashed row must decode afresh.
+        # Reusing the checkpoint from this Save must check actual row bytes,
+        # even when an ORM object still holds the previously validated values.
         from beta_engine.infrastructure.db.models import CalendarPlayerSportingCheckpointModel
         from beta_engine.domain.run_packages import canonical_hash
 
@@ -181,8 +224,12 @@ def test_global_save_verifies_actual_append_before_install_and_rejects_changed_a
             row = session.get(CalendarPlayerSportingCheckpointModel, ('run', 'branch'))
             body = json.loads(row.payload_json)
             body['unexpected_capture_field'] = True
-            row.payload_json, row.fingerprint = json.dumps(body), canonical_hash(body)
-            session.flush()
+            session.execute(update(CalendarPlayerSportingCheckpointModel).where(
+                CalendarPlayerSportingCheckpointModel.run_id == 'run',
+                CalendarPlayerSportingCheckpointModel.branch_id == 'branch',
+            ).values(payload_json=json.dumps(body), fingerprint=canonical_hash(body))
+                .execution_options(synchronize_session=False))
+            assert 'unexpected_capture_field' not in row.payload_json
             capture_checked.append(True)
             return capture(session, payload, **kwargs)
 
@@ -193,6 +240,23 @@ def test_global_save_verifies_actual_append_before_install_and_rejects_changed_a
                 'expected_calendar_tour_fingerprint': view['tour_fingerprint'],
             })[0] == 409
         assert capture_checked and inspect(server)['tour_fingerprint'] == view['tour_fingerprint']
+
+        def missing_live_checkpoint(session, payload, **kwargs):
+            session.execute(delete(CalendarPlayerSportingCheckpointModel).where(
+                CalendarPlayerSportingCheckpointModel.run_id == 'run',
+                CalendarPlayerSportingCheckpointModel.branch_id == 'branch',
+            ))
+            return capture(session, payload, **kwargs)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(repository_module, 'capture_saved_calendar_match', missing_live_checkpoint)
+            code, rejected = _request('POST', tour_url(server) + '/save', {
+                'expected_draft_version': view['draft_version'],
+                'expected_calendar_tour_fingerprint': view['tour_fingerprint'],
+            })
+            assert code == 409 and 'checkpoint is missing' in str(rejected)
+        assert inspect(server)['tour_fingerprint'] == view['tour_fingerprint']
+
         original_decode = repo._to_branch_saved_revision
         injected = []
         before_failed_save_origins = dict(repo._origin_projection_values)
@@ -410,6 +474,75 @@ def test_incremental_checkpoint_hash_is_the_original_full_canonical_hash(tmp_pat
                     to_json(ordered, inf_nan_mode='constants')).digest()
     for value, fingerprint in zip(states, expected, strict=True):
         assert value.fingerprint == fingerprint
+    # Several event histories over the SAME root object (a decoded checkpoint
+    # and a replay rebuilt from its root) keep separate prefix chains,
+    # alternately extended and resumed, before and after value-hash
+    # collection starts; each still hashes to the full canonical hash.
+    copies = [actual.model_copy(update={'events': tuple(event.model_copy() for event in actual.events)})
+              for _ in range(3)]
+    assert all(copy.competition_root is actual.competition_root for copy in copies)
+    histories = [[value.model_copy(update={'events': value.events[:count]}) for count in range(len(value.events) + 1)]
+                 for value in (actual, *copies)]
+    with global_replay_projection_scope():
+        projection = _replay_projections.get()
+        counts = list(range(len(actual.events) + 1))
+        for index, count in enumerate(counts + list(reversed(counts))):
+            if index == len(counts):
+                projection['collect_checkpoint_value_hashes'] = True
+            for history in histories:
+                assert history[count].fingerprint == canonical_hash(history[count].model_dump(mode='json'))
+        fresh = actual.model_copy(update={'events': tuple(event.model_copy() for event in actual.events)})
+        assert fresh.fingerprint == expected[len(actual.events)]
+        ordered = json.loads(json.dumps(fresh.model_dump(mode='json'), sort_keys=True, ensure_ascii=False))
+        assert projection['checkpoint_value_hashes'][expected[len(actual.events)]] == hashlib.sha256(
+            to_json(ordered, inf_nan_mode='constants')).digest()
+        # A different root object never resumes another root's chains.
+        other_root = parse_checkpoint_json(raw).model_copy(update={'events': actual.events})
+        assert other_root.competition_root is not actual.competition_root
+        assert other_root.fingerprint == expected[len(actual.events)]
+
+
+def test_tournament_result_hash_reuses_only_identical_match_encodings(tmp_path, prepared_slots_v2):
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        GlobalTournamentResult, completed_tournaments, global_replay_projection_scope, _replay_projections,
+    )
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
+    from beta_engine.infrastructure.db.models import CalendarPlayerSportingCheckpointModel
+
+    path = tmp_path / 'result-match-encodings.db'
+    copy_database(prepared_slots_v2, path)
+    with ApiServer(database_url=f'sqlite:///{path}') as server:
+        with server.app.state.runtime.repository._session_factory() as session:
+            raw = session.get(CalendarPlayerSportingCheckpointModel, ('run', 'branch')).payload_json
+    actual = parse_checkpoint_json(raw)
+    results = completed_tournaments(actual.events)
+    assert results and all(type(result) is GlobalTournamentResult for result in results)
+
+    def expected(value, sporting):
+        body = value.model_dump(mode='json')
+        if sporting:
+            body.pop('prepared_awards', None)
+        return canonical_hash(body)
+
+    # Rebuilt equal results share the very same match objects; a changed
+    # result (other matches, other awards) is a different value.
+    variants = []
+    for result in results:
+        rebuilt = GlobalTournamentResult.model_validate({key: getattr(result, key) for key in GlobalTournamentResult.model_fields})
+        assert rebuilt.matches[0] is result.matches[0]
+        variants += [result, rebuilt,
+                     result.model_copy(update={'matches': tuple(m.model_copy() for m in result.matches)}),
+                     result.model_copy(update={'prepared_awards': ()}),
+                     result.model_copy(update={'matches': result.matches[::-1]})]
+    wanted = [(value, sporting, expected(value, sporting)) for value in variants for sporting in (False, True)]
+    with global_replay_projection_scope():
+        for _ in range(2):
+            for value, sporting, fingerprint in wanted:
+                assert (value.sporting_fingerprint if sporting else value.fingerprint) == fingerprint
+        assert _replay_projections.get()['result_match_json']
+    for value, sporting, fingerprint in wanted:
+        assert (value.sporting_fingerprint if sporting else value.fingerprint) == fingerprint
 
 
 def test_replayed_tour_value_is_private_and_bound_to_complete_actual_state(tmp_path, prepared_slots):

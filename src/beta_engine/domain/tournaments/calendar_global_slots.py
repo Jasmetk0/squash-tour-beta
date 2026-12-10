@@ -7,6 +7,7 @@ that ledger, never a second mutable result store. Old executors retain old seeds
 from contextlib import contextmanager
 from contextvars import ContextVar
 import hashlib
+import threading
 import json
 from types import SimpleNamespace
 from typing import Literal
@@ -21,13 +22,14 @@ from beta_engine.domain.matches.health import (
     project_player_health,
 )
 from beta_engine.domain.matches.match_engine import MatchEngine
-from beta_engine.domain.matches.models import MatchContext
+from beta_engine.domain.matches.models import MatchContext, MatchResult
 from beta_engine.domain.players.calendar_canonical_match import canonical_participant
 from beta_engine.domain.players.calendar_continuation_match import (
     CalendarContinuationMatch,
     continuation_anchor,
     continuation_effects,
 )
+from beta_engine.domain.tournaments import checkpoint_prefix_memo as prefix_memo
 from beta_engine.domain.players.calendar_followup_knockout import (
     ROUNDS,
     ROUNDS_EIGHT,
@@ -82,11 +84,16 @@ from beta_engine.domain.tournaments.native_canonical_knockout import (
     is_canonical_edition, canonical_edition_plan, completed_canonical_result,
 )
 
+from beta_engine.domain.canonical_records import (
+    canonical_bytes, join_object, model_bytes, model_bytes_and_core, records_array_bytes,
+)
+
 _replay_projections = ContextVar("global_slot_private_replay_projections", default=None)
+_MATCH_REPLAY_BYTES = 32 * 1024 * 1024
 
 
 @contextmanager
-def global_replay_projection_scope():
+def global_replay_projection_scope(*, _reuse_simulated_matches=False):
     """Memoize private frozen values only during one pure verification replay.
 
     The verifier owns freshly decoded inputs and creates new frozen models for
@@ -94,9 +101,18 @@ def global_replay_projection_scope():
     rows, source graphs and later calls still get their ordinary byte checks.
     Callers must neither expose nor mutate these private models during replay.
     """
-    token = _replay_projections.set({"fingerprints": {}, "tournaments": {}}) if _replay_projections.get() is None else None
+    from beta_engine.domain.replay_scope import replay_value_scope
+
+    token = None
+    if _replay_projections.get() is None:
+        scope = {"fingerprints": {}, "tournaments": {}}
+        if _reuse_simulated_matches:
+            scope["match_results"] = {}
+            scope["match_result_bytes"] = 0
+        token = _replay_projections.set(scope)
     try:
-        yield
+        with replay_value_scope():
+            yield
     finally:
         if token is not None:
             _replay_projections.reset(token)
@@ -110,6 +126,10 @@ def _replay_fingerprint(value, *, sporting=False):
     if known is not None and known[0] is value:
         return known[1]
     fingerprint = _incremental_checkpoint_fingerprint(value, scope) if scope is not None and not sporting else None
+    if fingerprint is None and scope is not None and not sporting:
+        fingerprint = _incremental_tour_fingerprint(value, scope)
+    if fingerprint is None and scope is not None:
+        fingerprint = _incremental_result_fingerprint(value, scope, sporting)
     if fingerprint is None:
         body = value.model_dump(mode="json")
         if sporting:
@@ -120,6 +140,22 @@ def _replay_fingerprint(value, *, sporting=False):
         while len(memo) > 256:
             memo.pop(next(iter(memo)))
     return fingerprint
+
+
+def _resume_from_memo(entry, value, events, hashes):
+    """Start an empty chain from the longest remembered value prefix of ``value``.
+
+    Returns ``(events resumed, chain keys or None)``; see checkpoint_prefix_memo.
+    """
+    keys = prefix_memo.chain_keys(entry['head'], value.events)
+    if keys is None:
+        return 0, None
+    known, state = prefix_memo.longest_known(keys)
+    if known:
+        events.extend(value.events[:known])
+        hashes.extend([None] * (known - 1))  # resumed, not computed: never recorded
+        hashes.append(state)
+    return known, keys
 
 
 def _incremental_checkpoint_fingerprint(value, scope):
@@ -144,7 +180,8 @@ def _incremental_checkpoint_fingerprint(value, scope):
     key = (id(value.competition_root), value.run_id, value.branch_id, value.schema_version)
     entry = cache.get(key)
     collect = scope.get('collect_checkpoint_value_hashes', False)
-    if entry is None or entry[0] is not value.competition_root or (collect and entry[4] is None):
+    body = None
+    if entry is None or entry['root'] is not value.competition_root:
         body = value.model_dump(mode='json', exclude={'events'})
         if set(body) != {'schema_version', 'run_id', 'branch_id', 'competition_root'}:
             return None
@@ -152,59 +189,325 @@ def _incremental_checkpoint_fingerprint(value, scope):
         after = [encode(k) + b':' + encode(body[k]) for k in sorted(body) if k > 'events']
         prefix = b'{' + b','.join(before) + (b',' if before else b'') + b'"events":['
         suffix = b']' + (b',' if after else b'') + b','.join(after) + b'}'
-        auxiliary = None
-        auxiliary_suffix = None
-        if collect:
-            try:
-                ordered = json.loads(encode(body))
-                def core(data):
-                    return to_json(data, inf_nan_mode='constants')
-                before_core = [core(k) + b':' + core(ordered[k]) for k in sorted(ordered) if k < 'events']
-                after_core = [core(k) + b':' + core(ordered[k]) for k in sorted(ordered) if k > 'events']
-                auxiliary = [hashlib.sha256(b'{' + b','.join(before_core) + (b',' if before_core else b'') + b'"events":[')]
-                auxiliary_suffix = b']' + (b',' if after_core else b'') + b','.join(after_core) + b'}'
-            except (TypeError, ValueError):
-                # Older compatible Pydantic installations can retain the full
-                # canonical-value path without this optional comparison hash.
-                scope['collect_checkpoint_value_hashes'] = False
-        entry = (value.competition_root, [], [hashlib.sha256(prefix)], suffix, auxiliary, auxiliary_suffix)
+        # The entry holds its root object, so no other root can reuse its id.
+        entry = {'root': value.competition_root, 'prefix': hashlib.sha256(prefix), 'suffix': suffix,
+                 'head': prefix_memo.head_key(prefix),
+                 'auxiliary': None, 'auxiliary_suffix': None, 'chains': {}}
         cache[key] = entry
         while len(cache) > 4:
             cache.pop(next(iter(cache)))
-    _, events, hashes, suffix, auxiliary, auxiliary_suffix = entry
+    if collect and entry['auxiliary'] is None:
+        try:
+            if body is None:
+                body = value.model_dump(mode='json', exclude={'events'})
+            ordered = json.loads(encode(body))
+            def core(data):
+                return to_json(data, inf_nan_mode='constants')
+            before_core = [core(k) + b':' + core(ordered[k]) for k in sorted(ordered) if k < 'events']
+            after_core = [core(k) + b':' + core(ordered[k]) for k in sorted(ordered) if k > 'events']
+            entry['auxiliary'] = hashlib.sha256(b'{' + b','.join(before_core) + (b',' if before_core else b'') + b'"events":[')
+            entry['auxiliary_suffix'] = b']' + (b',' if after_core else b'') + b','.join(after_core) + b'}'
+        except (TypeError, ValueError):
+            # Older compatible Pydantic installations can retain the full
+            # canonical-value path without this optional comparison hash.
+            collect = scope['collect_checkpoint_value_hashes'] = False
+    # One prefix-hash chain per event history over this root, selected by the
+    # identity of its first event (a decoded Saved checkpoint and the replay
+    # rebuilt from its root are different histories; neither truncates the
+    # other). Every event is still compared by identity below. A chain started
+    # before value-hash collection was requested keeps hashing without it; the
+    # comparison hash is optional and is recorded only for chains that have it.
+    chains = entry['chains']
+    first = value.events[0] if value.events else None
+    chain = chains.get(id(first))
+    if chain is None or chain['first'] is not first:
+        chain = {'first': first, 'events': [], 'hashes': [entry['prefix']],
+                 'auxiliary': [entry['auxiliary']] if collect and entry['auxiliary'] is not None else None}
+        chains[id(first)] = chain
+        while len(chains) > 4:
+            chains.pop(next(iter(chains)))
+    events, hashes, auxiliary = chain['events'], chain['hashes'], chain['auxiliary']
     shared = 0
     while shared < min(len(events), len(value.events)) and events[shared] is value.events[shared]:
         shared += 1
+    if shared and hashes[shared] is None:
+        shared = 0  # a skipped prefix state is not available for truncation
     del events[shared:]
     del hashes[shared + 1:]
     if auxiliary is not None:
         del auxiliary[shared + 1:]
+    keys = None
+    if shared == 0 and auxiliary is None and not collect:
+        shared, keys = _resume_from_memo(entry, value, events, hashes)
+    elif shared == 0 and len(value.events) > 1:
+        # A chain that also collects the comparison hash never resumes (that
+        # hash needs every event), but the prefix states it computes from the
+        # actual bytes are recorded under their value keys like any other, so
+        # a later operation on an equal history (the context read after a cold
+        # validation) does not encode the whole history again.
+        keys = prefix_memo.chain_keys(entry['head'], value.events)
     for event in value.events[shared:]:
-        encoded = encode(event.model_dump(mode='json'))
+        # The same canonical bytes (and comparison text), composed from each
+        # player record's encoding shared by value within this replay.
+        core = None
+        if auxiliary is not None:
+            try:
+                encoded, core = model_bytes_and_core(event)
+            except (TypeError, ValueError):
+                encoded = None
+        if core is None:
+            encoded = model_bytes(event)
         state = hashes[-1].copy()
         state.update((b',' if events else b'') + encoded)
         if auxiliary is not None:
-            try:
+            if core is not None:
                 state_core = auxiliary[-1].copy()
-                state_core.update((b',' if events else b'') + to_json(json.loads(encoded), inf_nan_mode='constants'))
+                state_core.update((b',' if events else b'') + core)
                 auxiliary.append(state_core)
-            except (TypeError, ValueError):
-                auxiliary = None
+            else:
+                auxiliary = chain['auxiliary'] = None
                 scope['collect_checkpoint_value_hashes'] = False
-                cache[key] = (entry[0], events, hashes, suffix, None, None)
         events.append(event)
         hashes.append(state)
     result = hashes[-1].copy()
-    result.update(suffix)
+    result.update(entry['suffix'])
     fingerprint = result.hexdigest()
-    if auxiliary is not None:
+    if keys is not None:
+        prefix_memo.remember(keys, hashes)
+    _remember_appendable_checkpoint(fingerprint, hashes[-1], entry['suffix'], len(value.events))
+    if auxiliary is not None and len(auxiliary) == len(hashes):
         equivalent_value = auxiliary[-1].copy()
-        equivalent_value.update(auxiliary_suffix)
+        equivalent_value.update(entry['auxiliary_suffix'])
         values = scope.setdefault('checkpoint_value_hashes', {})
         values[fingerprint] = equivalent_value.digest()
         while len(values) > 128:
             values.pop(next(iter(values)))
     return fingerprint
+
+
+# Canonical-JSON hash states of whole v13 checkpoints, addressed by their own
+# SHA-256 digest: ``digest -> (state after the last event, suffix, events)``.
+# A state is recorded only right after its digest was computed from the actual
+# encoded bytes, so it is a pure function of that content (SHA-256 collision
+# resistance), like the digest itself. It is never a proof, never decides
+# acceptance and never replaces a fingerprint that a caller does not already
+# hold; it only lets a successor that APPENDS one event to such a checkpoint
+# hash the new event instead of re-encoding the complete history.
+_APPENDABLE_CHECKPOINTS = {}
+_APPENDABLE_CHECKPOINTS_LOCK = threading.Lock()
+MAX_APPENDABLE_CHECKPOINTS = 64
+
+
+def _canonical_bytes(body):
+    return json.dumps(body, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
+
+
+def _appendable_checkpoint_shape(value):
+    # Exactly the shape whose canonical JSON _incremental_checkpoint_fingerprint
+    # composes as {...root fields, "events":[e1,...,en], run_id, schema_version}.
+    return (
+        type(value) is GlobalCompetitionCheckpoint
+        and set(type(value).model_fields) == {'schema_version', 'run_id', 'branch_id', 'competition_root', 'events'}
+        and not type(value).model_computed_fields
+        and not type(value).__pydantic_decorators__.model_serializers
+        and not type(value).__pydantic_decorators__.field_serializers
+        and type(value.events) is tuple and len(value.events) <= 4096
+        and all(type(x) is str for x in (value.run_id, value.branch_id, value.schema_version))
+        and all(type(event) in (GlobalSlot, CalendarNativeSportingWeek, CalendarFollowupKnockout)
+                for event in value.events)
+    )
+
+
+def _checkpoint_suffix(value):
+    # Fields sorting after "events": run_id and schema_version (both str).
+    return (b']' + b',' + _canonical_bytes('run_id') + b':' + _canonical_bytes(value.run_id)
+            + b',' + _canonical_bytes('schema_version') + b':' + _canonical_bytes(value.schema_version) + b'}')
+
+
+def _remember_appendable_checkpoint(fingerprint, state, suffix, event_count):
+    with _APPENDABLE_CHECKPOINTS_LOCK:
+        _APPENDABLE_CHECKPOINTS.pop(fingerprint, None)
+        _APPENDABLE_CHECKPOINTS[fingerprint] = (state.copy(), suffix, event_count)
+        while len(_APPENDABLE_CHECKPOINTS) > MAX_APPENDABLE_CHECKPOINTS:
+            _APPENDABLE_CHECKPOINTS.pop(next(iter(_APPENDABLE_CHECKPOINTS)))
+
+
+def _appendable_state(fingerprint, event_count, suffix):
+    with _APPENDABLE_CHECKPOINTS_LOCK:
+        known = _APPENDABLE_CHECKPOINTS.get(fingerprint)
+        if known is None or known[1] != suffix or known[2] != event_count:
+            return None
+        return known[0].copy()
+
+
+def appended_checkpoint_fingerprint(previous, successor):
+    """``successor.fingerprint`` for ``previous`` plus exactly one new event.
+
+    The result is the SAME canonical hash as the full computation. The prefix
+    hash state is reused only when it is recorded under ``previous``'s digest;
+    otherwise ``previous`` is encoded once here and the resulting digest must
+    equal ``previous.fingerprint`` before anything is reused or recorded. Any
+    other shape, root, scope or event relation takes the ordinary full path.
+    Inside a private replay scope the result is primed for ``successor``.
+    """
+    scope = _replay_projections.get()
+    if (
+        scope is None
+        or scope.get('collect_checkpoint_value_hashes', False)
+        or not _appendable_checkpoint_shape(previous)
+        or not _appendable_checkpoint_shape(successor)
+        or successor.competition_root is not previous.competition_root
+        or (successor.run_id, successor.branch_id, successor.schema_version)
+        != (previous.run_id, previous.branch_id, previous.schema_version)
+        or len(successor.events) != len(previous.events) + 1
+        or any(a is not b for a, b in zip(previous.events, successor.events))
+    ):
+        return successor.fingerprint
+    expected = previous.fingerprint
+    suffix = _checkpoint_suffix(previous)
+    state = _appendable_state(expected, len(previous.events), suffix)
+    if state is None:
+        body = previous.model_dump(mode='json', exclude={'events'})
+        if set(body) != {'schema_version', 'run_id', 'branch_id', 'competition_root'}:
+            return successor.fingerprint
+        before = [_canonical_bytes(k) + b':' + _canonical_bytes(body[k]) for k in sorted(body) if k < 'events']
+        state = hashlib.sha256(b'{' + b','.join(before) + (b',' if before else b'') + b'"events":[')
+        for index, event in enumerate(previous.events):
+            state.update((b',' if index else b'') + model_bytes(event))
+        check = state.copy()
+        check.update(suffix)
+        if check.hexdigest() != expected:
+            # Never extend a digest that this content does not actually have.
+            return successor.fingerprint
+        _remember_appendable_checkpoint(expected, state, suffix, len(previous.events))
+    state.update((b',' if previous.events else b'') + model_bytes(successor.events[-1]))
+    result = state.copy()
+    result.update(suffix)
+    fingerprint = result.hexdigest()
+    _remember_appendable_checkpoint(fingerprint, state, suffix, len(successor.events))
+    _prime_private_fingerprint(successor, fingerprint)
+    return fingerprint
+
+
+_TOUR_ELEMENT_FIELDS = ('receipts', 'rankings', 'transitions')
+MAX_TOUR_ELEMENT_ENCODINGS = 65536
+
+
+def _tour_element_type(field):
+    """``X`` for a field annotated exactly ``tuple[X, ...]``; otherwise None."""
+    import typing
+
+    annotation = field.annotation
+    args = typing.get_args(annotation)
+    if typing.get_origin(annotation) is not tuple or len(args) != 2 or args[1] is not Ellipsis:
+        return None
+    return args[0] if isinstance(args[0], type) else None
+
+
+def _incremental_tour_fingerprint(value, scope):
+    """The SAME canonical hash of a growing Tour, reusing element encodings.
+
+    A replay creates one new Tour per step; each shares all earlier receipts,
+    rankings and transitions as the very same immutable element objects. The
+    canonical JSON of the whole model is the sorted-key object of its fields,
+    and each of these three fields is the array of its elements' own
+    ``model_dump(mode="json")`` encodings (exact declared element type, so the
+    nested serializer is the element's own). Only those per-element encodings
+    are reused, keyed by object identity within this private replay scope.
+    Everything else is dumped and encoded freshly; outside the scope, or for
+    any unexpected type or serializer, the ordinary full hash runs.
+    """
+    model = type(value)
+    if (model is not GlobalTourState
+        or model.model_computed_fields
+        or model.__pydantic_decorators__.model_serializers
+        or model.__pydantic_decorators__.field_serializers):
+        return None
+    element_types = {}
+    for name in _TOUR_ELEMENT_FIELDS:
+        field = model.model_fields.get(name)
+        if field is None or field.exclude is not None or field.exclude_if is not None:
+            return None
+        element_type = _tour_element_type(field)
+        items = getattr(value, name)
+        if element_type is None or type(items) is not tuple or any(type(item) is not element_type for item in items):
+            return None
+        element_types[name] = element_type
+
+    def encode(body):
+        return json.dumps(body, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
+
+    body = value.model_dump(mode='json', exclude=set(_TOUR_ELEMENT_FIELDS))
+    if any(name in body for name in _TOUR_ELEMENT_FIELDS) or not set(body) <= set(model.model_fields):
+        return None
+    memo = scope.setdefault('tour_element_json', {})
+    members = {key: encode(item) for key, item in body.items()}
+    for name in _TOUR_ELEMENT_FIELDS:
+        parts = []
+        for item in getattr(value, name):
+            known = memo.get(id(item))
+            if known is None or known[0] is not item:
+                known = (item, encode(item.model_dump(mode='json')))
+                memo[id(item)] = known
+            parts.append(known[1])
+        members[name] = b'[' + b','.join(parts) + b']'
+    while len(memo) > MAX_TOUR_ELEMENT_ENCODINGS:
+        memo.pop(next(iter(memo)))
+    text = b'{' + b','.join(encode(key) + b':' + members[key] for key in sorted(members)) + b'}'
+    return hashlib.sha256(text).hexdigest()
+
+
+MAX_RESULT_MATCH_ENCODINGS = 4096
+
+
+def _incremental_result_fingerprint(value, scope, sporting):
+    """The SAME canonical hash of a tournament result, reusing match encodings.
+
+    The completed-tournament readers rebuild equal ``GlobalTournamentResult``
+    models for the same Edition several times in one replay; each shares the
+    very same immutable match objects. The canonical JSON is the sorted-key
+    object of the model's own ``model_dump(mode="json")`` (its historical-shape
+    serializer runs as usual), whose ``matches`` member is the array of each
+    match's own ``model_dump(mode="json")`` (exact declared element type).
+    Only those per-match encodings are reused, keyed by object identity within
+    this private replay scope; everything else is dumped and encoded freshly.
+    Any other type, field serializer or element type takes the full hash.
+    """
+    model = type(value)
+    if (model is not GlobalTournamentResult
+        or model.model_computed_fields
+        or model.__pydantic_decorators__.field_serializers):
+        return None
+    field = model.model_fields.get('matches')
+    if field is None or field.exclude is not None or field.exclude_if is not None:
+        return None
+    element_type = _tour_element_type(field)
+    matches = value.matches
+    if element_type is None or type(matches) is not tuple or any(type(item) is not element_type for item in matches):
+        return None
+
+    def encode(body):
+        return json.dumps(body, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
+
+    body = value.model_dump(mode='json', exclude={'matches'})
+    if sporting:
+        body.pop('prepared_awards', None)
+    if 'matches' in body or not set(body) <= set(model.model_fields):
+        return None
+    memo = scope.setdefault('result_match_json', {})
+    parts = []
+    for item in matches:
+        known = memo.get(id(item))
+        if known is None or known[0] is not item:
+            known = (item, encode(item.model_dump(mode='json')))
+            memo[id(item)] = known
+        parts.append(known[1])
+    while len(memo) > MAX_RESULT_MATCH_ENCODINGS:
+        memo.pop(next(iter(memo)))
+    members = {key: encode(item) for key, item in body.items()}
+    members['matches'] = b'[' + b','.join(parts) + b']'
+    text = b'{' + b','.join(encode(key) + b':' + members[key] for key in sorted(members)) + b'}'
+    return hashlib.sha256(text).hexdigest()
 
 
 def _prime_private_fingerprint(value, fingerprint):
@@ -338,19 +641,26 @@ class GlobalSlot(FrozenInput):
         known = memo.get(key)
         if known is not None and known[0] is self:
             return known[1]
-        result = canonical_hash(
-            {
-                "schema_version": "calendar_slot_snapshot.v2" if self.schema_version == "calendar_global_slot.v4" else "calendar_slot_snapshot.v1",
-                "run_id": self.run_id,
-                "branch_id": self.branch_id,
-                "week": self.week.model_dump(mode="json"),
-                "number": self.number,
-                "source_checkpoint": self.source_checkpoint_fingerprint,
-                "health": self.source_health_fingerprint,
-                "players": [p.model_dump(mode="json") for p in self.players],
-                "authorities": [a.execution_fingerprint for a in self.authorities],
-            }
-        )
+        body = {
+            "schema_version": "calendar_slot_snapshot.v2" if self.schema_version == "calendar_global_slot.v4" else "calendar_slot_snapshot.v1",
+            "run_id": self.run_id,
+            "branch_id": self.branch_id,
+            "week": self.week.model_dump(mode="json"),
+            "number": self.number,
+            "source_checkpoint": self.source_checkpoint_fingerprint,
+            "health": self.source_health_fingerprint,
+            "authorities": [a.execution_fingerprint for a in self.authorities],
+        }
+        # The same canonical hash; the roster array is composed from each
+        # record's encoding shared by value within the replay scope.
+        players = records_array_bytes(self.players)
+        if players is None:
+            body["players"] = [p.model_dump(mode="json") for p in self.players]
+            result = canonical_hash(body)
+        else:
+            members = {key: canonical_bytes(item) for key, item in body.items()}
+            members["players"] = players
+            result = hashlib.sha256(join_object(members)).hexdigest()
         if scope is not None:
             memo[key] = (self, result)
             while len(memo) > 256:
@@ -527,6 +837,13 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
 
     @property
     def players(self):
+        # A pure function of this frozen checkpoint; inside a replay scope the
+        # same tuple is returned for the same object (see replay_scope).
+        from beta_engine.domain.replay_scope import identity_value
+
+        return identity_value(self, "terminal_players", self._terminal_players)
+
+    def _terminal_players(self):
         players = self.competition_root.players
         for event in self.events:
             players = (
@@ -541,6 +858,11 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
 
     @property
     def tournaments(self):
+        from beta_engine.domain.replay_scope import identity_value
+
+        return identity_value(self, "tournaments", self._tournaments)
+
+    def _tournaments(self):
         return (
             self.competition_root.tournaments
             + tuple(e for e in self.events if isinstance(e, CalendarFollowupKnockout))
@@ -640,6 +962,18 @@ def completed_tournaments(events, *, owner=None):
         if any(m is None for m in ordered):
             continue
         first = next(e for e in slots if any(s.edition_id == eid for s in e.scheduled))
+        # One completed knockout is a pure function of exactly these immutable
+        # inputs. Every successor checkpoint of a replay has a new slot tuple,
+        # so the whole-ledger memo above missed on each slot and re-derived and
+        # re-validated every earlier tournament (quadratic in the history).
+        # Reuse within this projection scope only, keyed by the identities of
+        # the same objects, which the entry keeps alive.
+        edition_memo = scope.setdefault("completed_knockouts", {}) if scope is not None else None
+        edition_key = (eid, id(a), tuple(id(m) for m in ordered), id(first), owner)
+        known = edition_memo.get(edition_key) if edition_memo is not None else None
+        if known is not None:
+            result.append(known[1])
+            continue
         source = next(
             s.source_saved_head for s in first.scheduled if s.edition_id == eid
         )
@@ -681,9 +1015,14 @@ def completed_tournaments(events, *, owner=None):
         # ledger. Validate the derived bracket and its typed fields without a
         # JSON round trip that reparses every rally in every historical week.
         # The slot command verifier still independently replays MatchEngine.
-        result.append(model.model_validate({
+        validated = model.model_validate({
             key: getattr(event, key) for key in model.model_fields
-        }))
+        })
+        if edition_memo is not None:
+            edition_memo[edition_key] = ((a, ordered, first), validated)
+            while len(edition_memo) > 4096:
+                edition_memo.pop(next(iter(edition_memo)))
+        result.append(validated)
     result = tuple(result)
     if scope is not None:
         # Keep slot references so Python cannot recycle their identities while
@@ -839,9 +1178,38 @@ def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
         s.model_copy(update={"sequence": len(checkpoint.played_continuations) + i + 1})
         for i, s in enumerate(sorted(scheduled, key=lambda s: s.match_id))
     )
-    return GlobalSlot.model_validate_json(
+    return _validated_slot_json(
         initial.model_copy(update={"scheduled": scheduled}).model_dump_json()
     )
+
+
+MAX_VALIDATED_SLOT_TEXTS = 8
+
+
+def _validated_slot_json(text):
+    """``GlobalSlot.model_validate_json(text)``, shared by exact text in one replay.
+
+    Strict JSON validation is a pure function of the text: the same characters
+    always yield an equal frozen slot or the same error. A native replay
+    freezes each slot twice from the same actual inputs (the replay step and
+    the command executor's own recomputation, which then compares both).
+    Both still serialize their own inputs; only validating identical text a
+    second time is skipped. Only successful results are kept, keyed by the
+    SHA-256 of the complete text, in the private replay scope.
+    """
+    scope = _replay_projections.get()
+    if scope is None:
+        return GlobalSlot.model_validate_json(text)
+    memo = scope.setdefault("validated_slot_texts", {})
+    key = hashlib.sha256(text.encode() if isinstance(text, str) else text).digest()
+    known = memo.get(key)
+    if known is not None:
+        return known
+    slot = GlobalSlot.model_validate_json(text)
+    memo[key] = slot
+    while len(memo) > MAX_VALIDATED_SLOT_TEXTS:
+        memo.pop(next(iter(memo)))
+    return slot
 
 
 def calculate_match(slot, item):
@@ -890,15 +1258,41 @@ def calculate_match(slot, item):
         "effective_health": item.health,
     }
     anchor = continuation_anchor(SimpleNamespace(**inputs))
-    result = MatchEngine(DeterministicRng(item.seed)).simulate(
-        ctx, log_anchor_hash=anchor, effective_match_health=item.health
-    )
+    result = _simulate_slot_match(ctx, seed=item.seed, anchor=anchor, health=item.health)
     _, effects = continuation_effects(
         SimpleNamespace(players=slot.players), ctx, result, inputs["state_policy"]
     )
     return CalendarContinuationMatch(
         **inputs, result=result, effects=effects, log_anchor_hash=anchor
     )
+
+
+def _simulate_slot_match(context, *, seed, anchor, health):
+    scope = _replay_projections.get()
+    cache = scope.get("match_results") if scope is not None else None
+    if cache is None:
+        return MatchEngine(DeterministicRng(seed)).simulate(
+            context, log_anchor_hash=anchor, effective_match_health=health,
+        )
+    # Memoize expected engine output, never the match supplied by Saved storage.
+    # Exact inputs bind the replay; fresh decoding keeps nested logs isolated.
+    key = (seed, anchor, context.model_dump_json().encode(), health.model_dump_json().encode())
+    previous = cache.pop(key, None)
+    if previous is not None:
+        cache[key] = previous
+        return MatchResult.model_validate_json(previous[1])
+    result = MatchEngine(DeterministicRng(seed)).simulate(
+        context, log_anchor_hash=anchor, effective_match_health=health,
+    )
+    encoded = result.model_dump_json().encode()
+    size = 128 + len(anchor) + len(key[2]) + len(key[3]) + len(encoded)
+    if size <= _MATCH_REPLAY_BYTES:
+        while scope["match_result_bytes"] + size > _MATCH_REPLAY_BYTES:
+            removed_size, _ = cache.pop(next(iter(cache)))
+            scope["match_result_bytes"] -= removed_size
+        cache[key] = (size, encoded)
+        scope["match_result_bytes"] += size
+    return result
 
 
 def accept_slot(checkpoint, slot, *, match_id=None):

@@ -117,7 +117,11 @@ class CalendarNativeSportingBirthAdvance(FrozenInput):
 
     @property
     def fingerprint(self):
-        return canonical_hash(self.model_dump(mode="json"))
+        # canonical_hash(self.model_dump(mode="json")); inside a replay scope its
+        # four rosters are composed from records shared by value.
+        from beta_engine.domain.canonical_records import model_hash
+
+        return model_hash(self)
 
 
 def project_native_sporting_birth_advance(

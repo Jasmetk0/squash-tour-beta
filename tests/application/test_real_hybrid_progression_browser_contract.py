@@ -68,14 +68,16 @@ def test_real_hybrid_progression_browser_is_real_match_day_and_explicit_admin_on
     assert "real_hybrid_progression_browser_checks import play_and_freeze_hybrid" in shell
     assert '--hybrid-progression' in shell
     assert 'standings_authority_fingerprint' in browser
-    assert 'knockout_preview["match_day_ordinal"] == 2' in browser
+    # One real Match Day per knockout round, after the group Match Day.
+    assert 'knockout_preview["match_day_ordinal"] == round_number + 1' in browser
     assert 'browser_click(page, "Simulate reviewed authoritative Match Day")' in browser
     assert 'match-replays?limit=50' in browser
-    assert 'final["winner_player_id"], final["loser_player_id"]' in browser
+    assert 'archived["published_result"]["champion_player_id"] == final["winner_player_id"]' in browser
+    assert 'archived["published_result"]["finalist_player_id"] == final["loser_player_id"]' in browser
     assert 'result_published":True' in browser
     assert '"Freeze hybrid ranking points policy"' in browser
     assert '"Close real hybrid tournament ranking source"' in browser
-    assert 'closure["total_ranking_points"] == 180' in browser
+    assert 'closure["total_ranking_points"] == (240 if knockout_rounds == 2 else 180)' in browser
     assert 'archived["published_result"] is not None' in browser
     assert '"/hybrid-ranking-close"' in shell
     assert 'frozen_final_context' in shell

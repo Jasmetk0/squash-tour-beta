@@ -1,3 +1,399 @@
+# Engine resilience and disaster recovery — 9 December 2026 (unmerged candidate)
+
+Draft branch `claude/serene-johnson-xcgt4s` on `buuk 8dd8182`; full evidence in
+[`docs/ENGINE_RESILIENCE_DISASTER_RECOVERY_V1.md`](docs/ENGINE_RESILIENCE_DISASTER_RECOVERY_V1.md).
+Real `SQLITE_FULL`/`SQLITE_BUSY` faults and process kills at the first write,
+before COMMIT and after COMMIT (separate server processes) left every database
+intact and all-or-nothing; exact retries matched uninterrupted controls without
+duplicate matches or Saved Revisions, including a Full Simulation server task
+and two engine instances on one file. No P0. Fixed: the legacy next-season
+bootstrap silently stored 74/74 carried players without origin after one disk
+I/O error (P1) and blocked an interrupted child Run forever (P2); storage
+faults reached the Admin as plain-text 500s, Saved v2 I/O/memory faults as
+integrity 409s and temporary-space exhaustion as an invalid archive (P2). Added
+structured CS/EN storage diagnostics, pinned `synchronous=FULL`, fsync of
+configuration JSON, and read-only `/admin/storage/health` plus
+`python -m beta_engine.storage_check`. Power loss and real OOM are not emulated;
+Gen II recommendations are documented separately, Gen II is unchanged.
+Storage diagnostics distinguish single-transaction SQLite rollback from an
+unconfirmed operation outcome: raw filesystem or memory failures can occur
+after a write, and legacy bootstrap may already have committed earlier steps.
+In those cases the API preserves the cause and asks the operator to verify the
+current state before retrying instead of promising rollback.
+
+# Task Center progress without warm Saved v2 reconstruction — 25 November 2026 (unmerged candidate)
+
+The Task Center reads Saved v2 revision headers before the payload. On repeat
+reads it uses the existing snapshot-bound digest path, which re-fetches and
+authenticates every reachable node but skips rebuilding the logical JSON when
+its exact digest is known. The first read of new inputs still validates the
+full envelope. Saved v1 keeps its eager inline read. For the original Timeline,
+repeated reads also reuse the verified week, match count and source fingerprint
+bound to exact live checkpoint and Tour texts, accepted receipts and clocks.
+
+Paired fresh-process reads of the identical 1,000-player W10 Saved v2 database
+(55 revisions, 274 MiB), two processes and 12 repeat reads per process and tree.
+Average of per-process warm medians was 686 → 310 ms (55% less) with identical
+result. Cold timings ranged from 17–20 s and both trees peaked at 2,216 MiB.
+This was the production progress projection with no recorded Task Center parent
+in the retained W10 fixture. The actual Task Center and real matches were
+exercised separately in the smaller HTTP/SQLite regression. No full-week
+or tournament speedup is established.
+
+# Native fork Task Center progress — 24 November 2026 (merged in #1878)
+
+Repeated Task Center reads of the same native fork state reuse only the
+checked week, match count and source fingerprint. The current transaction
+reads the Saved head and draft and authenticates the exact input texts before
+reuse. Task child receipts and the frozen calendar are also bound to the cache
+key. The first read of a new combination runs the original full projection.
+The memo keeps scalar results only. It has no authority to execute or Save.
+Pause/Stop during installation now release the pinned read/write connection
+before the original path handles the control command.
+
+On a read-only copy of the actual W52 scenario at W23 (29 revisions,
+21 task children), median repeated progress projection was 29.81 → 3.31 ms
+over two 20-read processes per tree, using Python 3.12.14 on the same host.
+Both projected values matched exactly. First-read latency and whole-season
+wall time are separate measurements, and there is no 1,000-player claim.
+
+# Native Full Simulation one-snapshot step — 24 November 2026 (merged in #1878)
+
+Original measurement branch `claude/gifted-faraday-yv7dey` on `buuk 27ade97`. Each ordinary
+native child used five transactions: native context under the writer lock,
+a separate Preview, a pending write, Execute (context again, a second
+identical preparation, apply, post-write context) and a receipt reconcile.
+The driver now authenticates the parent and sources once in a read
+transaction, selects the child and prepares it as Preview does. A guarded
+BEGIN IMMEDIATE writer installs it only if SQLite `data_version` on the same
+pinned connection shows no other commit since before the snapshot and the
+parent, Saved HEAD and Working Draft bytes are unchanged. Post-write
+verification, lease/pause/stop fences and explicit Save stay. The child is
+recorded atomically with its sporting write. Pause/stop, terminal, frozen
+pending children, Season Transition and any changed snapshot take the original
+path unchanged. Lease heartbeats may wait at most 90 s during the read.
+Task Center validations of the same immutable bytes are memoized by SHA-256 of
+every input; first sight of any bytes is fully validated.
+
+Fresh copies of identical fixtures, production HTTP/SQLite, deterministic
+persistence UUIDs, this 4-vCPU container, Python 3.11.18. Base mean of two runs
+vs candidate `1c933d4`:
+
+| scenario | worker wall s | worker CPU s | writer lock s | longest lock s |
+|---|---:|---:|---:|---:|
+| short, Tour v1, 4 players | 50.1 → 26.6 | 38.8 → 25.0 | 41.9 → 11.2 | 3.8 → 2.1 |
+| global slots, Tour v5, 32 players | 53.0 → 17.9 | 31.6 → 16.5 | 47.7 → 12.2 | 6.5 → 4.0 |
+| W52 native fork, full season | 137.4 → 73.1 | 119.4 → 61.4 | 104.9 → 29.2 | 3.5 → 3.4 |
+
+Every table, all Saved revisions, the draft and the task parent were
+byte-identical with the base in every run. Peak RSS was unchanged (W52
+~1.7 GiB) or lower (global 0.80 → 0.67 GiB). Task Center polling read cost per
+global-slot poll fell from ~1.1–1.25 s to ~0.24 s. No 1,000-player, hosted or
+multi-season run was performed. Remaining largest locked cost: the mandatory
+post-write context (~3–4 s per global step).
+
+# First playable pre-alpha scope — 21 November 2026
+
+[DECIDED] Master v89 §31.41 requires an Admin Run created from compatible ATP
+packages to complete two W52 seasons and open Season 3 after an explicit Save
+and restart between seasons. The 25-season FAX reference run (2000/01–2024/25)
+remains a release gate, and the 50-season configuration supports extended
+validation. Full, custom and compact branch exports stay in first pre-alpha.
+Selective Save and the listed advanced interfaces and analyses move to later
+versions. First performance measurements target a modest Windows PC. These
+are product criteria. ATP continuity and FAX Season 25 closure still require
+real acceptance evidence.
+
+# W10 on a GitHub runner, base vs #1836 vs #1838 — 21 November 2026
+
+Diagnostic run 44895352733 (branch `test/w10-actions-ab-20261121`, never
+merged) ran on one `ubuntu-latest` runner (4 vCPU Xeon 8370C, 16 GB). It used
+fresh copies of the W9 fixture from artifact 14581530042, production HTTP,
+SQLite and Saved v2, explicit Saves and the 120-second client deadline. All
+three trees completed W10 with no timeout. Using the same harness UUID
+sequence, base `cde9214`, #1836 `a8c7036` and #1838 `f99df70` produced
+byte-identical revision rows, nodes, audit events, Working Drafts and final
+Tour inspections. The 53 fixture revisions were unchanged.
+
+| runner, W10 | base | #1836 | #1838 (incl. #1837) |
+|---|---:|---:|---:|
+| Save 1–7 (s) | 59.1/59.5/90.4/63.5/65.4/66.7/71.0 | 42.5/40.9/71.1/43.9/44.9/44.8/48.5 | 37.2/35.0/65.1/39.3/40.8/39.8/46.0 |
+| slowest command (execute, s) | 102.0 | 76.8 | 54.6 |
+| cold start at 53 / 60 revisions (s) | 75.6 / 89.6 | 75.4 / 89.7 | 76.8 / 92.7 |
+| peak RSS / whole W10 | 8.22 GiB / 2,550 s | 6.63 GiB / 1,821 s | 5.39 GiB / 1,117 s |
+
+The candidate then continued through W11–W12 on the same runner, reaching 76
+revisions. Its Saves took 46.7–64.4 s, the two W12 Draw Saves 91.6 and 91.0 s,
+and its slowest execute 75.9 s. The cold read at 76 revisions took 136.8 s
+with a 9.75 GiB peak. Locally, base and candidate measured 139.0 and 141.9 s.
+The cold read therefore grows fastest: 2.0–2.3 s per revision from 53 to 60
+and about 3 s per revision from 60 to 76. Its RAM grows by about 200 MiB per
+revision. It already exceeds 120 s at W12 on every tree.
+
+A tracemalloc snapshot at 60 revisions held 6.1 GiB. 3.7 GiB of that was
+historical payload text returned by SQLite, kept alive for the whole cold
+validation by the snapshot read cache and the operation's canonical-text
+proofs. The next change is to prove, validate and release historical texts
+one revision at a time on the cold path, then reduce the per-revision replay
+work. The five-season run was not started.
+
+# W10 passes at the original 120-second deadline — 20 November 2026
+
+Candidate engine `b1b0f1e` on `perf/native-tour-save-history-reuse`
+(the later head adds only documentation). It completed the actual W10
+of the retained 1,000-player W9 fixture through production HTTP and
+SQLite with Saved v2. All seven explicit Saves returned HTTP 201 within
+the unchanged 120-second client deadline. The input was artifact
+`pr1828-one-shot-w9-44612526515` (`before-restart.sqlite`, SHA-256
+`3fbaa488…`). W10 is the giant runner's sequence: two week-12 plans,
+submit/approve/draw, two global slots, confirm and transition.
+
+**Profile.** Every new SQLite snapshot re-read and re-hashed every Saved
+text in `actual_dependency_signature`. This applies to each request and
+to each write inside a Save. The 56 revisions of the Save 3 checkpoint
+hold 3.39 billion logical characters. At the end of W10, 60 revisions hold
+3.91 billion characters backed by 66 MB of node bodies. On the base (py-spy, whole
+W10), the signature walk was 29.9% of Save samples and 25–26% of inspect
+and execute samples. SHA-256 of those texts alone was 12.7% of Save.
+
+**Change.** A Saved v2 text is determined by its envelope and its
+content-addressed nodes. After a verified materialization has been
+hashed, the digest is remembered by (Run, root, size). A later snapshot
+may reuse it only after re-fetching and re-hashing every reachable node
+from SQLite in that transaction. Such a row carries `StoredTextDigest`
+instead of its text. An ORM text matches it only by its own SHA-256, or
+when it was loaded from the same stored row in the same unchanged
+snapshot. Reference parsing still materializes a fresh text. Changed,
+missing or foreign nodes fail closed. Another envelope or changed parent
+relation produces another signature.
+
+| W10 (this 4-vCPU container, Python 3.11.18) | base `cde9214` | candidate `b1b0f1e` |
+|---|---:|---:|
+| Save 1 / 2 / 3 / 4 (s) | 68.2 / 68.5 / 108.8 / 74.0 | 46.7 / 47.7 / 78.1 / 51.8 |
+| Save 5 / 6 / 7 (s) | 75.6 / 76.2 / 84.4 | 50.5 / 50.4 / 54.9 |
+| slowest command: transition execute (s) | 112.5 | 85.4 |
+| slowest slot execute / preview (s) | 104.5 / 42.3 | 81.3 / 28.7 |
+| warm / first cold inspect (s) | 60.3 / 83.7 | 47.7 / 85.7 |
+| peak RSS / whole W10 | 8.30 GiB / 2,924 s | 6.70 GiB / 2,082 s |
+
+The base run used a diagnostic client deadline so that it would complete
+as the comparison reference; none of its requests exceeded 120 s on this
+host. Both A/B runs used fresh copies of the same fixture. A harness-only
+patch gave both runs the same persistence UUID sequence. The results were
+byte-identical: all 60 revision rows, including content hashes and
+envelopes, the 9,186-node table, 59 audit events, the Working Draft, the
+Branch rows and the final Tour inspection. The 53 fixture revisions were
+unchanged, including `created_at`. All new content hashes were recomputed
+from the verified payload. With ordinary random UUIDs, the earlier
+candidate `a8da06a` also passed all seven Saves at 120 s.
+
+Random UUID runs diverge after the week transition. The development roll
+uses `checkpoint.fingerprint`, which transitively covers random revision
+IDs. Two runs of the same engine therefore differ. This is recorded for
+Radim and was not changed here.
+
+The cold Tour read of the final 60-revision database still takes
+101.5 s on the base and 99.6 s on the candidate. It returned exact
+responses but has no prior digest to reuse. This host is faster than
+the earlier one: the base Save 3 passed here, but timed out there. Hosted
+or slower-runner W10 acceptance is therefore not shown. The remaining
+largest Save costs are encoding and hashing the new 122–137 M-character
+payload and decoding the live checkpoint. The next performance targets
+are the cold lineage read and the warm ORM lineage, which still
+materializes every revision once per request.
+
+Tests: 11 new digest-reuse tests (10 component SQLite tests plus one
+production HTTP/SQLite Save that returns 409 after one historical node is
+damaged) and 186 existing targeted Saved v2, read-snapshot, proof, canonical-text,
+Save fast-path and Saved v2 HTTP tests passed locally. Full CI was not run.
+
+# W10 native Tour Save performance checkpoint — 20 November 2026
+
+The candidate on `perf/native-tour-save-history-reuse` uses the same locked
+read snapshot for the Working Draft and the old Saved dependency graph.
+The actual installed head is checked against the staged graph. The single
+verified SQLite pointer update can reuse that graph; any other statement,
+row change or snapshot boundary takes the normal full verification path.
+The transaction checks the flushed Working Draft and Viewer selection
+before committing its receipt.
+
+On separate copies of the same retained 1,000-player W9 database with the
+first W10 Edition plan staged through actual HTTP, the first explicit Save
+received HTTP 201 in 95.1 seconds with the 120-second client deadline. The
+earlier engine at `43a0802` committed the same revision but the HTTP client
+timed out. Both databases retained the exact 53 prior revisions. The new
+revision hash, all 8,347 Saved v2 node bodies, the draft, the audit records
+and the Branch and Run rows matched exactly, excluding row timestamps.
+After restarting from the confirmed first Save, the second W10 Save
+returned HTTP 201 in 110.1 seconds. The independently inspected Saved
+head was revision 55.
+
+The follow-up compares the newly flushed payload and summary with the exact
+canonical bytes that determined the expected Saved hash. It still reloads
+and checks the actual receipt metadata and independently decoded components.
+This avoids re-encoding the receipt's full history and rejects even an
+equivalent but noncanonical SQLite rewrite before commit. Thirteen targeted
+API and proof tests passed after this change. The W10 timings above preceded
+this follow-up. The two worktrees use the same retained 1,000-player input and
+the fixed acceptance request deadline.
+
+On the follow-up, ordinary execute confirmed submission, approval and draw
+in 111.4, 118.5 and 117.7 seconds after a diagnostic cold warm-up. A normal
+cold inspection at revision 55 hit the 120-second client deadline on one run.
+Save 3 also hit the standard deadline before the receipt arrived. SQLite
+committed revision 56. Its actual Saved v2 payload materialized successfully,
+the canonical revision hash and live Tour fingerprint matched, and all 55
+older revision rows were identical to the checkpoint. Four later Saves and
+end-to-end W10 acceptance remain unverified.
+
+The 56 revisions represent 3,393,339,406 logical payload characters backed by
+60,000,003 bytes of Saved v2 node bodies. Removing repeated materialization
+of those same actual physical dependencies is the next performance target.
+
+# Cold Saved v2 Tour read at W9 — 20 November 2026
+
+PR #1834 independently verified the first Tour read after restarting with
+1,000 initial players and 53 Saved revisions from the retained W9 SQLite
+fixture. The reviewed engine tree completed two fresh reads in 99.1 and
+100.6 seconds at the ordinary 120-second HTTP deadline. Both complete
+responses matched the recorded state. Saved row reuse captures the values
+supplied by SQLite inside the current snapshot, and oversized canonical
+predecessor proofs are retained only for the current operation.
+
+The earlier same-host A/B in #1834 measured 236.0 and 241.5 seconds on
+the base. The W10 diagnostic on Claude's earlier head still exceeded
+120 seconds in four of seven explicit Saves. The next performance target
+is the repeated history materialization during Save. Full hosted acceptance
+and W9 timing on the hosted runner remain to be verified.
+
+# Saved v2 Restore performance checkpoint — 19 November 2026
+
+On hosted head `c9c7c21af`, Saved v2 W52 passed the complete two-season,
+Restore, follow-on Save and restart scenario. W61 and W80 completed both
+seasons and restarted, then reached the 120-second client deadline on the
+confirmed Restore (workflow `44475359182`). The retained W80 database showed
+that recapturing the restored Tour spent 40 seconds rereading its command
+origins. The Restore transaction already authenticated the selected target.
+Capture now uses that exact target as the Tour origin prefix while checking
+the live Run and Branch, receipt prefix, and actual canonical Draw and
+played-result origins. The new Saved revision still passes the same
+post-write verification before commit.
+
+On fresh copies of that 183-revision W80 database, the HTTP confirmation
+took 108.0 s before and 79.2 s after (27% faster). The capture phase took
+40.0 s and 8.9 s respectively. The candidate confirmed at the ordinary
+120-second POST deadline. The diagnostic gave the cold preview more time
+(198.9 s on the candidate). The old revision identities and hashes, the
+new revision hash, and both restored sporting and Tour values matched.
+80 focused tests and a dedicated Saved v2 HTTP regression passed locally.
+Full hosted acceptance remains required on the published tree.
+
+PR #1827 targets `buuk f82bd8198`. The hosted W52 and W61 cases on
+`4e6302193` completed both seasons and restarted, then exceeded the 120-second
+client limit on the confirmed Restore. The W52, W61 and W80 Saved v2 cases on
+`47397b218` all reproduced that same timeout after both seasons and restart.
+The standard matrix does not include this additional explicit Saved v2 Restore.
+
+The next hosted run on `0f46a76a` reproduced the confirmed Restore timeout
+at W52, W61 and W80 and retained all three pre-Restore SQLite fixtures
+(127, 145 and 183 revisions). The A/B writer diagnostic passed.
+
+Restore can now reuse an individually proved ancestor only when the actual
+dependency graph changes by the exact new append. The new row still gets the
+ordinary validator before commit. The temporary proofs are scoped to the
+operation and retained by the repository only after the commit succeeds.
+The verifier can take its matching command prefix from the independently
+authenticated target revision. It still checks current origins and reachability.
+The native snapshot is replayed once from the flushed row. With the initial
+ancestor-reuse change, the actual W52 fixture confirmed in 99.1 s locally
+under the unchanged 120 s timeout. All previous revision identities/hashes
+and the target sporting and Tour values matched.
+
+The follow-up verifies the actual flushed Restore revision and clean draft
+together before commit. A failed receipt validation now aborts the entire
+transaction. It encodes the restored payload once for both the new identity
+hash and storage. Restoring the live lifecycle only replaces the suffix after
+the byte-identical, freshly validated prefix. CI preserves a consistent copy of
+the synthetic pre-Restore database and the target ID on a failure after fixture
+creation, so the next Restore can be profiled without replaying both seasons.
+
+The earlier change validates the entire reachable lineage once while resolving
+the Restore inputs in each transaction and requests complete payloads only
+for the current head and selected target. Confirm still starts with
+`BEGIN IMMEDIATE` and independently checks the actual lineage, live state,
+expected draft version and viewer.
+
+One local HTTP/SQLite A/B pair used fresh copies of the same actual Saved v2
+two-season W6 database (37 revisions). Preview was 42.9 → 38.1 s and confirmed
+Restore was 68.3 → 55.3 s. Peak RSS was 2.63 → 1.88 GiB. The restored
+payloads hashed identically and the previous revision identities and hashes
+stayed equal. A targeted regression corrupts an unselected ancestor after a
+successful preview and requires confirmation to fail without publishing a
+checkpoint. These measurements cover Restore, and the final-head wide matrix
+remains required for W52/W61/W80 acceptance.
+
+---
+
+# Performance integration checkpoint — 17 November 2026 (unmerged candidate)
+
+Owner-merged baseline is still `buuk 320e4766ec8b` (#1802). Work's single
+`fix/performance-integration-20261117` candidate combines these pinned tips:
+#1803 `136b277a6b24`, #1809 `ebbe995b3489`, #1810 `bb0cfdbfa2`,
+#1814 `40804cf34f`, and #1819 `ecc5eb104d`. The writer/reader import conflict is
+resolved without replacing either independent verifier. No GitHub merge was made.
+
+Work additionally repaired the stale browser-click AST guard: it now checks the
+pure-groups and hybrid mode labels separately. Fast CI runs that cheap guard
+before its unchanged critical suite. A failing-before/passing-after regression
+also demonstrated that one oversized canonical JSON proof could exceed the
+process cache's entire text budget; it is now verified but not retained there.
+The candidate's initial focused suite passes 135 tests, including format,
+canonical proof, GC/replay, CI and browser-structure contracts. Actual HTTP/SQLite
+integration and hosted final-head acceptance are separate requirements, not
+implied by these component checks. The PR check results are authoritative.
+
+The source #1803 head has successful hosted two-full-season W52/W61/W80 evidence;
+that does not certify the combined head or 1,000-player long-world scaling.
+The giant #1820 run timed out at a real Week 8 manual Save (120 seconds), with
+about 1.85 GB of SQLite and 5.15 GiB peak RSS, not five completed seasons.
+No production Saved v2 is implemented in this candidate. Existing prototypes
+#1805/#1811/#1821 and ADR #1823 must become one coherent storage implementation.
+The next Claude boundary and negative/scale acceptance are in
+`docs/NATIVE_LONG_RUN_REVIEW_HANDOFF.md`; Work's integration review is in
+`docs/NATIVE_LONG_RUN_WORK_REVIEW.md`. #1804 remains independent; #1825 has no
+demonstrated end-to-end gain. Sonar is advisory. Radim alone merges.
+
+---
+
+# Claude long native Run reads and two full seasons — 14–15 November 2026
+
+Base `buuk 320e4766ec8b` (#1802). Claude's Draft PR #1803 (branch
+`claude/ecstatic-davinci-qpie07`) speeds up Saved Tour/season-archive reads of long
+native Runs and adds two-complete-season W52/W61/W80 acceptance. Work returned it
+(REQUEST CHANGES, `docs/NATIVE_LONG_RUN_WORK_REVIEW.md`); the demonstrated defects are
+repaired in the same PR: the stored-text content-hash shortcut is removed (it accepted
+noncanonical text hashed by whoever wrote it), shared dependency graphs are Run-scoped,
+the benchmark fails on incomplete restart reads, and the GC pause is bounded.
+
+- Repaired head (`src/` tree `0d611805`): W6 and W52 two seasons **passed** (W52 alone
+  4,982 s, incl. extension and cold restart). W61 and W80 complete every week, both
+  Season Transitions, Editions, archive, comparisons and the extension, but their
+  first read after a cold restart exceeds the unchanged 120 s bound (actual final
+  DBs: ~191 s and ~260 s; not extrapolated). Open.
+- 15 Nov continuation (head `29ca584`, Work's GC-lock fix kept): proven canonical
+  stored text replaces re-encoding for content/component hashes and the replay is
+  linear inside its private scope. First HTTP read after a cold start on those same
+  final DBs: W61 152 s → 84 s, W80 226 s → 108–111 s, byte-identical responses.
+  Hosted two-season acceptance on this head: run 43713955097 (pending at writing).
+- Cause: every Saved Revision stores the complete Run state and a cold start must
+  re-validate all of it. Remaining engineering work:
+  `docs/NATIVE_SAVED_COMPONENT_STORAGE_PROPOSAL.md` (backward-compatible, new writer
+  version only; no migration, re-signing or same-database proof).
+- No API/DTO, Saved byte, fingerprint, seed, sporting rule, Entry, calibration,
+  frontend or ATP change. Not certified: 50 seasons, 1,000-player long Runs.
+
+---
+
 # Work takeover of Claude native features — 13 November 2026
 
 Owner asked Work to review and finish Claude's implementation. Owner-merged base

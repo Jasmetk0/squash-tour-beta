@@ -22,6 +22,10 @@ from beta_engine.infrastructure.db.player_health_state import (
     load_saved_health,
 )
 from beta_engine.infrastructure.db.player_lifecycle_state import capture_saved_lifecycle
+from beta_engine.infrastructure.db.player_tour_entry_triggers import (
+    PLAYER_TOUR_ENTRY_COMPONENT_KEY,
+    capture_saved_tour_entry_triggers,
+)
 from beta_engine.infrastructure.db.run_prospect_source_state import (
     validate_live_run_prospect_source_against_saved,
 )
@@ -37,6 +41,40 @@ def _verified_health_head(payload):
     return _parse_health_json(
         json.dumps(payload['content'][PLAYER_HEALTH_COMPONENT_KEY]['states'][-1])
     )
+
+
+def working_proof_signature(revision, payload):
+    """Key of a completed independent replay of this EXACT live payload."""
+    return (revision.saved_head_revision_id, canonical_hash(payload))
+
+
+def remember_working_proof(repository, signature):
+    """Record a completed replay of the complete actual payload ``signature``.
+
+    Only a caller that has just independently verified every component of
+    that payload in this transaction may call this (the post-command context;
+    Save then reuses it only for byte-identical captured input).
+    """
+    with repository._revision_validation_lock:
+        cache = getattr(repository, "_global_working_proofs", None)
+        if cache is None:
+            cache = repository._global_working_proofs = {}
+        cache[signature] = True
+        while len(cache) > 8:
+            cache.pop(next(iter(cache)))
+
+
+def capture_live_tour_entry_triggers(session, payload, *, run_id, branch_id):
+    """Carry the actual first-entry rows exactly as manual Tour Save captures them.
+
+    A valid submit appends these rows. The complete replay below never reads
+    this component, so it adds no sporting evidence; it only makes this
+    candidate the exact payload a Save captures from the same rows. A proof is
+    still reused only for byte-identical complete input. A Saved HEAD without
+    the component keeps its original candidate (and the Save its full replay).
+    """
+    if PLAYER_TOUR_ENTRY_COMPONENT_KEY in payload["content"]:
+        capture_saved_tour_entry_triggers(session, payload, run_id=run_id, branch_id=branch_id)
 
 
 def native_working_context(
@@ -83,6 +121,7 @@ def native_working_context(
         capture_saved_application_submissions(session, payload, run_id=run_id, branch_id=branch_id)
     capture_saved_lifecycle(session, payload, run_id=run_id, branch_id=branch_id)
     capture_saved_health(session, payload, run_id=run_id, branch_id=branch_id)
+    capture_live_tour_entry_triggers(session, payload, run_id=run_id, branch_id=branch_id)
     # The caller authenticated this immutable Saved HEAD in this transaction.
     # Reuse it only if EVERY captured live component is still exactly equal.
     # Different live bytes always get the independent full replay below.
@@ -98,7 +137,7 @@ def native_working_context(
     cache = None
     signature = None
     if repository is not None and checkpoint.schema_version == "calendar_sporting_checkpoint.v13":
-        signature = (revision.saved_head_revision_id, canonical_hash(payload))
+        signature = working_proof_signature(revision, payload)
         with repository._revision_validation_lock:
             cache = getattr(repository, "_global_working_proofs", None)
             if cache is None:
@@ -133,10 +172,7 @@ def native_working_context(
             "Live native owner differs from its complete component history"
         )
     if cache is not None:
-        with repository._revision_validation_lock:
-            cache[signature] = True
-            while len(cache) > 8:
-                cache.pop(next(iter(cache)))
+        remember_working_proof(repository, signature)
     if checkpoint.schema_version == 'calendar_sporting_checkpoint.v13':
         # saved_checkpoint just independently verified all actual Health and
         # lifecycle histories plus the coupled checkpoint/Tour successor.

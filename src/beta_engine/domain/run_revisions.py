@@ -26,6 +26,10 @@ VIEWER_BRANCH_SELECTION_SAVED_REVISION_KIND = "viewer_branch_selection"
 SAVED_REVISION_AUDIT_EVENT_KIND = "saved_revision_created"
 BRANCH_RESTORE_SAVED_REVISION_KIND = "branch_restore"
 BRANCH_FORK_MATERIALIZED_SAVED_REVISION_KIND = "branch_fork_materialized"
+# Original audit of the ordinary (``run_saved_revision_v1``) materialized fork
+# root, written in the same transaction as that root. Native fork roots keep
+# their own ``native_fork_baseline_installed`` event.
+BRANCH_FORK_MATERIALIZED_AUDIT_EVENT_KIND = "branch_fork_materialized_created"
 BRANCH_RESTORE_AUDIT_EVENT_KIND = "branch_restored"
 SEASON_TRANSITION_SAVED_REVISION_KIND = "season_transition"
 SEASON_TRANSITION_AUDIT_EVENT_KIND = "season_transition_completed"
@@ -342,3 +346,105 @@ def saved_revision_content_hash(
         change_summary=change_summary,
     )
     return hashlib.sha256(canonical_json(envelope).encode("utf-8")).hexdigest()
+
+
+def branch_fork_materialized_change_summary(
+    *,
+    source_branch_id: str,
+    source_saved_revision_id: str,
+    ranking_fingerprint: str | None,
+    initial_world_fingerprint: str | None,
+) -> dict[str, object]:
+    """Exact Saved change summary of an ordinary materialized fork root.
+
+    Unchanged since 24 September 2026; the archive compatibility gate for roots
+    written before their audit existed compares against this exact shape.
+    """
+
+    return {
+        "kind": BRANCH_FORK_MATERIALIZED_SAVED_REVISION_KIND,
+        "summary": (
+            f"Forked Branch from {source_saved_revision_id} with remapped "
+            "Branch-owned world identity"
+        ),
+        "source_branch_id": source_branch_id,
+        "source_saved_revision_id": source_saved_revision_id,
+        "ranking_fingerprint": ranking_fingerprint,
+        "initial_world_fingerprint": initial_world_fingerprint,
+    }
+
+
+def branch_fork_materialized_audit_event_id(revision_id: str) -> str:
+    """Deterministic audit identity of exactly one materialized fork root."""
+
+    digest = hashlib.sha256(
+        canonical_json({"materialized_fork_root": revision_id}).encode("utf-8")
+    ).hexdigest()
+    return "branch-fork-audit-" + digest
+
+
+def branch_fork_materialized_audit_payload(
+    *,
+    source_branch_id: str,
+    source_saved_revision_id: str,
+    saved_revision_content_hash: str,
+    working_draft_id: str,
+    viewer_branch_id: str | None,
+    command_id: str | None,
+) -> dict[str, object]:
+    """Original fork-command facts; it never replaces the Saved hash/lineage."""
+
+    return {
+        "source_branch_id": source_branch_id,
+        "source_saved_revision_id": source_saved_revision_id,
+        "saved_revision_content_hash": saved_revision_content_hash,
+        "working_draft_id": working_draft_id,
+        "viewer_branch_id": viewer_branch_id,
+        "command_id": command_id,
+    }
+
+
+def _saved_revision_content_hash_from_new_canonical_parts(
+    *,
+    revision_id: str,
+    run_id: str,
+    branch_id: str,
+    sequence: int,
+    parent_revision_id: str | None,
+    kind: str,
+    payload_schema_version: str,
+    payload_json: str,
+    change_summary_json: str,
+) -> str:
+    """Hash the exact Saved envelope from newly encoded canonical JSON strings.
+
+    This writer-only helper takes canonical_json(payload/summary) produced
+    *in this same Save transaction*. It is never valid as proof for arbitrary
+    stored raw JSON: physical reads must retain the independent normal
+    saved_revision_content_hash() parse/canonicalization and provenance gates.
+
+    Matching canonical field ordering lets the hasher process the already
+    encoded (possibly multi-megabyte) body without encoding that body again.
+    No signature, envelope key, hash algorithm, content or Save format changes.
+    """
+    encoded_fields = {
+        "branch_id": canonical_json(branch_id),
+        "change_summary": change_summary_json,
+        "kind": canonical_json(kind),
+        "parent_revision_id": canonical_json(parent_revision_id),
+        "payload": payload_json,
+        "payload_schema_version": canonical_json(payload_schema_version),
+        "revision_id": canonical_json(revision_id),
+        "run_id": canonical_json(run_id),
+        "sequence": canonical_json(sequence),
+    }
+    digest = hashlib.sha256()
+    digest.update(b"{")
+    for index, (key, encoded_value) in enumerate(sorted(encoded_fields.items())):
+        if index:
+            digest.update(b",")
+        digest.update(canonical_json(key).encode("utf-8"))
+        digest.update(b":")
+        digest.update(encoded_value.encode("utf-8"))
+    digest.update(b"}")
+    return digest.hexdigest()

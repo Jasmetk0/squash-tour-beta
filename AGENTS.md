@@ -33,9 +33,9 @@ In the ordinary ChatGPT + Codex workflow, ChatGPT owns planning, Master continui
 and review coordination; Codex owns repository implementation, debugging, tests and
 PR preparation. The user owns product decisions and merge. Prepare one complete
 Codex task at a time; do not duplicate implementation in both environments.
-Pre-alpha scope comes from the entire Master, especially chapter 31, not merely
-the current integration path. Include decided rules and sufficiently specified
-strong directions; preserve PROVISIONAL/OPEN/DEFERRED labels. Resolve necessary
+Pre-alpha scope comes from the entire Master, with §31.41 governing the first
+release for the functions it reschedules. Include applicable decided rules and
+sufficiently specified strong directions. Preserve PROVISIONAL/OPEN/DEFERRED labels. Resolve necessary
 product gaps with the user and reconcile the complete pre-alpha Master before
 release. Follow docs/PRE_ALPHA_TEST_POLICY.md for focused PR checks and full
 internal-release gates; never present red/pending final-head checks as merge-ready.
@@ -44,6 +44,12 @@ perform a distinct adversarial review pass. Technical/documentation choices are
 autonomous; genuinely open product mechanics require the owner's decision.
 
 **Newer cost-saving workflow (Master v82 §36.8):** the continuation ChatGPT chat implements directly by default. Use Codex only for a justified bounded integration/concurrency/recovery task; choose the lightest adequate available model/effort. If credits run out, continue the same branch/PR with exact commit/test handoff. Do not duplicate work or require Codex for ordinary code/frontend/docs. This supersedes the older preferred-Codex role description above. The user still owns merge.
+
+For historical ATP Tour and Grand Slam editions, read the [research and edition approval workflow](docs/ATP_TOUR_W52_CHRONOLOGICAL_BACKLOG.md) before editing source data, calendar mappings or sporting profiles. Complete the historical research phase first, then submit one W52 conversion proposal per edition. Radim must explicitly approve each exact proposal before it is written to a production package. Planned tournament dates and draw capacities govern the proposal; incidental match moves and withdrawals remain source context.
+
+**Project-wide release compliance (owner decision 29 November 2026):** Follow the [product-wide legal, compliance and external-release gate](docs/PRODUCT_RELEASE_COMPLIANCE_GATE.md) for all code, content, dependencies, data, assets, integrations and distribution. Identify material risks at intake, record them in relevant PRs, and have Work maintain one release risk/clearance register. No external release (including free demos or external testing) without scope-specific review, resolution or exclusion of release-blocking risks, mandatory engineering evidence and explicit owner approval. This is independent of internal technical acceptance and applies beyond tennis.
+
+**Historical data rights (owner request 29 November 2026):** Before historical tennis data collection, review [the rights and release gate](docs/TENNIS_DATA_RIGHTS_RELEASE_GATE.md). Work owns permission tracking and the legal release backlog. Pause systematic extraction from restricted or unclear sources pending permission or reviewed legal basis; sporting verification and owner edition approval do not clear distribution rights. Do not distribute uncleared historical packages or branding. Preserve the independent fictional FAX path.
 
 Project map: `src/beta_engine/domain` pure rules; `application` commands/services;
 `infrastructure` persistence/adapters; `api/routers` HTTP; `web/src` Admin/Viewer;
@@ -61,7 +67,7 @@ transactional consistency from similar names. Keep all protections below.
 
 - **Master v83 targets (implementation still required):** initial population derives from the same historical 15-year-old cohort model as ongoing intake, with simplified development to Run start and pre-start retirement filtering, historical Country inputs, world-derived count and explicit preview/confirmation/Save. Prestart full/selected regeneration respects locks and normal dependency review. The reference FAX 1,000-player minimum remains. Initial custom-rule inheritance to future intake is explicitly deferred. Optional resumable preparation/readiness and selected Package export use existing operations; they do not duplicate Labs or grant sporting readiness. See Master 9.8/31.38.
 
-- **Master v82 target (not yet runtime evidence):** each Run has its own fixed positive weeks-per-year/season W, season-to-year offset, start year and season horizon. Earth defaults to 52, FAX to 61 with Season Week 1 at Year Week 37. All years/seasons within a Run have equal W; no leap/longer years in pre-alpha. The former universal 50-season/61-week restriction is superseded; the reference FAX 50-season acceptance remains. Existing legacy Runs retain their original semantics.
+- **Master v82 target (not yet runtime evidence):** each Run has its own fixed positive weeks-per-year/season W, season-to-year offset, start year and season horizon. Earth defaults to 52, FAX to 61 with Season Week 1 at Year Week 37. All years/seasons within a Run have equal W; no leap/longer years in pre-alpha. The first pre-alpha release requires 25 complete reference FAX seasons and two actual W52 ATP seasons from imported packages (Master §§31.28 and 31.41). The 50-season FAX configuration remains available for extended validation. Existing legacy Runs retain their original semantics.
 - Branches are equal alternative timelines inside a Run. Never introduce a privileged Main/Official branch concept.
 - Every Run has exactly one **Viewer Branch**. It only selects the timeline shown by Viewer; legacy `official_branch` technical names are migration debt, not product terminology.
 - Selecting a different Viewer Branch is an uncommitted Admin change in the active Branch's Working Draft. Viewer stays on the current saved selection until a confirmed Save atomically creates the new immutable Saved Revision and audit event, activates the selected Viewer Branch, and leaves a clean Working Draft based on the new revision.

@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
 from enum import Enum
 from itertools import pairwise
 from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from beta_engine.domain.matches.content_hash import (
+    canonical_sha256,
+    create_with_input_hash,
+    create_with_validated_hash,
+    hash_check_deferred,
+)
 from beta_engine.domain.matches.gameplans import RallyGameplanContext
 from beta_engine.domain.matches.rally_rules import (
     OfficialRallyCall,
@@ -23,6 +27,16 @@ if TYPE_CHECKING:
 
 
 def _json_value(value: object) -> object:
+    # Exact JSON-native types first (the overwhelming majority: values from a
+    # mode="json" dump). Same results and fresh containers as the general
+    # path below, which keeps the original order for every other type.
+    kind = type(value)
+    if kind is str or kind is int or kind is float or kind is bool or value is None:
+        return value
+    if kind is dict:
+        return {key: _json_value(item) for key, item in value.items()}
+    if kind is list or kind is tuple:
+        return [_json_value(item) for item in value]
     if isinstance(value, BaseModel):
         return value.model_dump(mode="json")
     if isinstance(value, Enum):
@@ -134,6 +148,17 @@ class RallyEffortChangeReason(str, Enum):
     TACTICAL_VARIATION = "TACTICAL_VARIATION"
 
 
+# Built once instead of on every validator run (same members and order).
+_EFFORT_ORDER: tuple[RallyEffortLevel, ...] = tuple(RallyEffortLevel)
+_CONTROL_VALUES: dict[RallyControlState, int] = {
+    RallyControlState.STRONG_CONTROL_A: 2,
+    RallyControlState.SLIGHT_CONTROL_A: 1,
+    RallyControlState.NEUTRAL: 0,
+    RallyControlState.SLIGHT_CONTROL_B: -1,
+    RallyControlState.STRONG_CONTROL_B: -2,
+}
+
+
 class RallyEffortChange(BaseModel):
     player_id: str = Field(min_length=1)
     from_level: RallyEffortLevel
@@ -142,7 +167,7 @@ class RallyEffortChange(BaseModel):
 
     @model_validator(mode="after")
     def validate_change(self) -> RallyEffortChange:
-        order = list(RallyEffortLevel)
+        order = _EFFORT_ORDER
         if abs(order.index(self.to_level) - order.index(self.from_level)) != 1:
             raise ValueError("within-rally effort changes must move exactly one level")
         return self
@@ -172,13 +197,7 @@ class RallyControlSegment(BaseModel):
 
     @model_validator(mode="after")
     def validate_transition(self) -> RallyControlSegment:
-        values = {
-            RallyControlState.STRONG_CONTROL_A: 2,
-            RallyControlState.SLIGHT_CONTROL_A: 1,
-            RallyControlState.NEUTRAL: 0,
-            RallyControlState.SLIGHT_CONTROL_B: -1,
-            RallyControlState.STRONG_CONTROL_B: -2,
-        }
+        values = _CONTROL_VALUES
         distance = abs(values[self.state_after] - values[self.state_before])
         expected = (
             RallyControlTransitionKind.STAY
@@ -399,13 +418,25 @@ class RallyEvent(BaseModel):
 
     @classmethod
     def create(cls, **values: object) -> RallyEvent:
-        draft = cls.model_construct(**values, event_hash="0" * 64)
-        payload = cls._hash_payload(
-            draft.model_dump(
-                mode="json", exclude={"event_hash", "event_hash_algorithm"}
+        return create_with_input_hash(
+            cls, values, "event_hash",
+            lambda event: cls._event_hash(event, fresh_json=False),
+        )
+
+    @classmethod
+    def _create_from_engine(cls, **values: object) -> RallyEvent:
+        return create_with_validated_hash(cls, values, "event_hash", cls._event_hash)
+
+    @classmethod
+    def _event_hash(cls, event: RallyEvent, *, fresh_json: bool = True) -> str:
+        return cls._content_hash(
+            cls._hash_payload(
+                event.model_dump(
+                    mode="json", exclude={"event_hash", "event_hash_algorithm"}
+                ),
+                _fresh_json_dump=fresh_json,
             )
         )
-        return cls(**values, event_hash=cls._content_hash(payload))
 
     @model_validator(mode="after")
     def validate_event(self) -> RallyEvent:
@@ -675,20 +706,27 @@ class RallyEvent(BaseModel):
                     raise ValueError("rally cannot use a future gameplan revision")
         elif self.gameplan_context is not None:
             raise ValueError("legacy rally event cannot contain gameplan context")
+        if hash_check_deferred(self):
+            return self  # The engine factory hashes this validated value.
         if self.event_hash != self._content_hash(
             self._hash_payload(
                 self.model_dump(
                     mode="json", exclude={"event_hash", "event_hash_algorithm"}
-                )
+                ),
+                _fresh_json_dump=True,
             )
         ):
             raise ValueError("rally event hash mismatch")
         return self
 
     @staticmethod
-    def _hash_payload(values: dict[str, object]) -> dict[str, object]:
+    def _hash_payload(values: dict[str, object], *, _fresh_json_dump: bool = False) -> dict[str, object]:
+        # A fresh model_dump(mode="json") already holds only JSON-native values
+        # and is discarded by the caller: copying it again yields equal values of
+        # the same types, so the same bytes are hashed. Any other caller keeps
+        # the defensive conversion and copy.
         payload = {
-            key: _json_value(value)
+            key: (value if _fresh_json_dump else _json_value(value))
             for key, value in values.items()
             if key not in {"event_hash", "event_hash_algorithm"}
         }
@@ -720,10 +758,7 @@ class RallyEvent(BaseModel):
 
     @staticmethod
     def _content_hash(payload: dict[str, object]) -> str:
-        encoded = json.dumps(
-            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
-        ).encode("utf-8")
-        return hashlib.sha256(encoded).hexdigest()
+        return canonical_sha256(payload)
 
 
 class MatchRallyLog(BaseModel):

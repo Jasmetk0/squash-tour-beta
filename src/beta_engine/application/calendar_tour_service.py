@@ -27,6 +27,7 @@ from beta_engine.application.calendar_tour_season_summary import (
     saved_final_closure,
 )
 from beta_engine.application.calendar_tour_signed_records import signed_tour_records
+from beta_engine.infrastructure.db.cyclic_gc import with_paused_cyclic_gc
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.players.calendar_followup_points import (
     CalendarFollowupEightPointPolicy,
@@ -207,7 +208,8 @@ def _fault_injection_point(name):
 class CalendarTourService:
     repository: object
 
-    def _context(self, session, run_id, branch_id, *, _fingerprints=None, _save_values=None):
+    def _context(self, session, run_id, branch_id, *, _fingerprints=None, _save_values=None,
+                 _saved_sources=None):
         from beta_engine.application.calendar_standalone_match_service import (
             CalendarStandaloneMatchService,
         )
@@ -230,7 +232,7 @@ class CalendarTourService:
         with global_replay_projection_scope():
             result = self._context_from_saved(
                 session, run_id, branch_id, proofs, clock, revision, world,
-                _save_values=_save_values,
+                _save_values=_save_values, _saved_sources=_saved_sources,
             )
             if _fingerprints is not None:
                 # Carry only this operation's already computed canonical hashes
@@ -243,7 +245,8 @@ class CalendarTourService:
             retain_origin_projection_values(self.repository, proofs)
             return result
 
-    def _context_from_saved(self, session, run_id, branch_id, proofs, clock, revision, world, *, _save_values=None):
+    def _context_from_saved(self, session, run_id, branch_id, proofs, clock, revision, world, *, _save_values=None,
+                            _saved_sources=None):
         from beta_engine.application.calendar_knockout_health import saved_knockout_health
         from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
             load_checkpoint, verify_checkpoint,
@@ -272,14 +275,26 @@ class CalendarTourService:
             # and original match evidence on a miss. The whole-DTO adapter and
             # unchanged-checkpoint reader share one retained checkpoint under
             # complete-value keys and the existing bounded data-cache budget.
-            saved_evidence, saved, signed = decoded_global_tour_source(
-                self.repository, revision.saved_revision,
-                lambda source: decode_prevalidated_calendar_sources(
-                    source.payload, run_id=run_id, branch_id=branch_id,
-                    _global_value_proofs=proofs, _repository=self.repository,
-                ),
-                _retain_miss=False,
+            from beta_engine.application.calendar_tour_saved_source_reuse import (
+                remember_saved_sources, reusable_saved_sources,
             )
+
+            # Execute's post-write context may reuse ONLY its own pre-write
+            # decode of this identical, just re-authenticated Saved HEAD in the
+            # same transaction (see calendar_tour_saved_source_reuse).
+            reused = reusable_saved_sources(_saved_sources, session, revision)
+            if reused is not None:
+                saved_evidence, saved, signed = reused
+            else:
+                saved_evidence, saved, signed = decoded_global_tour_source(
+                    self.repository, revision.saved_revision,
+                    lambda source: decode_prevalidated_calendar_sources(
+                        source.payload, run_id=run_id, branch_id=branch_id,
+                        _global_value_proofs=proofs, _repository=self.repository,
+                    ),
+                    _retain_miss=False,
+                )
+                remember_saved_sources(_saved_sources, session, revision, (saved_evidence, saved, signed))
         else:
             saved_evidence, saved, signed = decoded_global_tour_source(
                 self.repository, revision.saved_revision,
@@ -370,9 +385,22 @@ class CalendarTourService:
         signed_life = decode_prevalidated_lifecycle(
             revision.saved_revision.payload, run_id=run_id, branch_id=branch_id
         )
+        live_life = self._live_lifecycle(session, run_id, branch_id)
+        expected_life = (
+            signed_life
+            if state is None or (state == signed and checkpoint == saved)
+            else live_life
+            if native
+            else _lifecycle_history(world, state.week, state)
+        )
+        self._verify_lifecycle_and_entry(session, run_id, branch_id, state, live_life, expected_life)
+        return context, state, signed
+
+    @staticmethod
+    def _live_lifecycle(session, run_id, branch_id):
         from beta_engine.infrastructure.db.models import PlayerLifecycleWeekStateModel
 
-        live_life = tuple(
+        return tuple(
             load_lifecycle_row(row, run_id, branch_id, row.week_ordinal)
             for row in session.scalars(
                 select(PlayerLifecycleWeekStateModel)
@@ -383,13 +411,9 @@ class CalendarTourService:
                 .order_by(PlayerLifecycleWeekStateModel.week_ordinal)
             )
         )
-        expected_life = (
-            signed_life
-            if state is None or (state == signed and checkpoint == saved)
-            else live_life
-            if native
-            else _lifecycle_history(world, state.week, state)
-        )
+
+    @staticmethod
+    def _verify_lifecycle_and_entry(session, run_id, branch_id, state, live_life, expected_life):
         if live_life != expected_life or (
             state and live_life[-1].fingerprint != state.lifecycle_fingerprint
         ):
@@ -409,8 +433,8 @@ class CalendarTourService:
                 raise ValueError(
                     "Tour submissions differ from production Entry authority"
                 )
-        return context, state, signed
 
+    @with_paused_cyclic_gc
     def records(
         self,
         *,
@@ -449,6 +473,7 @@ class CalendarTourService:
                 "saved_head_revision_id": rev.saved_head_revision_id,
             }
 
+    @with_paused_cyclic_gc
     def player_career(self, *, run_id, branch_id, player_id, as_of_ordinal=None):
         """Read only the authenticated Saved Tour; never Working changes or other Branches."""
         from beta_engine.application.calendar_tour_player_career import native_player_career
@@ -474,6 +499,7 @@ class CalendarTourService:
                 "saved_head_revision_id": rev.saved_head_revision_id,
             }
 
+    @with_paused_cyclic_gc
     def season_summary(self, *, run_id, branch_id, season_index, compare_to=None):
         """Read only an already authenticated Saved Tour, never the Working candidate."""
         from beta_engine.application.native_fork_runtime_service import (
@@ -509,6 +535,7 @@ class CalendarTourService:
                 **season_summary_extras(signed, world, season_index, summary, compare_to, closure=closure),
             }
 
+    @with_paused_cyclic_gc
     def season_archive(self, *, run_id, branch_id):
         """Every completed season of the authenticated Saved Tour, oldest first."""
         from beta_engine.application.calendar_tour_season_archive import season_archive
@@ -534,6 +561,7 @@ class CalendarTourService:
                 "saved_head_revision_id": rev.saved_head_revision_id,
             }
 
+    @with_paused_cyclic_gc
     def inspect(self, *, run_id, branch_id):
         from beta_engine.application.native_fork_runtime_service import (
             NativeForkRuntimeService,
@@ -758,6 +786,7 @@ class CalendarTourService:
             else ["tour_authority_missing"],
         }
 
+    @with_paused_cyclic_gc
     def player(self, *, run_id, branch_id, player_id):
         from beta_engine.application.native_fork_runtime_service import (
             NativeForkRuntimeService,
@@ -1006,6 +1035,7 @@ class CalendarTourService:
         preview["preview_fingerprint"] = canonical_hash(preview)
         return preview, ctx, state, authority, successor
 
+    @with_paused_cyclic_gc
     def preview(self, *, run_id, branch_id, command):
         from beta_engine.application.native_fork_runtime_service import (
             NativeForkRuntimeService,
@@ -1017,6 +1047,7 @@ class CalendarTourService:
             session.execute(text("BEGIN"))
             return self._prepare(session, run_id, branch_id, command)[0]
 
+    @with_paused_cyclic_gc
     def execute(self, *, run_id, branch_id, request, include_inspection=False):
         from beta_engine.application.native_fork_runtime_service import (
             NativeForkRuntimeService,
@@ -1037,7 +1068,15 @@ class CalendarTourService:
             # Authenticate the live/signed owners even on exact retries.
             fingerprints = {}
             save_values = {} if include_inspection else None
-            loaded = self._context(session, run_id, branch_id, _fingerprints=fingerprints, _save_values=save_values)
+            # One ordinary native next-slot may later verify only its appended
+            # increment against exactly this authenticated pre-write snapshot.
+            appended_slot = command.action == "next-slot"
+            pre_values = save_values if save_values is not None or not appended_slot else {}
+            # One carrier per Execute transaction: the pre-write decode of the
+            # authenticated Saved HEAD, offered only to this post-write check.
+            saved_sources = {}
+            loaded = self._context(session, run_id, branch_id, _fingerprints=fingerprints, _save_values=pre_values,
+                                   _saved_sources=saved_sources)
             _, current, _ = loaded
             if current:
                 for receipt in current.receipts:
@@ -1053,52 +1092,35 @@ class CalendarTourService:
                         return receipt.result
             from beta_engine.domain.tournaments.calendar_global_slots import global_replay_projection_scope, _prime_private_fingerprint
 
+            increment = None
+            if appended_slot:
+                from beta_engine.application.calendar_tour_appended_slot_verification import (
+                    begin_appended_slot,
+                )
+
+                increment = begin_appended_slot(session, loaded, fingerprints, pre_values)
             # The authenticated private inputs remain frozen through this
             # calculation. End the projection scope BEFORE independently reading
             # and verifying the actual coupled rows written below.
             with global_replay_projection_scope():
                 for value, fingerprint in fingerprints.values():
                     _prime_private_fingerprint(value, fingerprint)
-                preview, ctx, state, authority, transition_successor = self._prepare(
+                prepared = self._prepare(
                     session, run_id, branch_id, command, loaded=loaded
                 )
-                if preview["preview_fingerprint"] != request.expected_preview_fingerprint:
-                    raise ValueError(
-                        "Confirmation is stale; review the current inputs again"
-                    )
-                successor, result = self._apply(
-                    session, ctx, state, authority, command,
-                    transition_candidate=(preview["impact"], transition_successor),
-                )
-                successor = successor.model_copy(
-                    update={
-                        "receipts": successor.receipts
-                        + (
-                            CalendarTourReceipt(
-                                command_id=command.command_id,
-                                request=request.model_dump(mode="json"),
-                                result=result,
-                            ),
-                        )
-                    }
-                )
-                put_tour(session, successor)
-                _fault_injection_point("after_tour_write")
+                result, successor = self._install_prepared(session, request, prepared)
             post_fingerprints = {} if include_inspection else None
             if save_values is not None:
                 save_values.clear()
-            post_context = None
-            if successor.schema_version in {
-                "calendar_tour_authority.v3",
-                "calendar_tour_authority.v4", "calendar_tour_authority.v5",
-            }:
-                # Reject any coupled-write discrepancy before this transaction
-                # commits, not on the next inspection or eventual manual Save.
-                post_context = self._context(session, run_id, branch_id, _fingerprints=post_fingerprints, _save_values=save_values)
-                _fault_injection_point("after_native_replay")
+            post_context = self._verify_installed(
+                session, run_id, branch_id, successor,
+                _fingerprints=post_fingerprints, _save_values=save_values,
+                _increment=increment, _saved_sources=saved_sources,
+            )
             if include_inspection:
                 if post_context is None:
-                    post_context = self._context(session, run_id, branch_id, _fingerprints=post_fingerprints, _save_values=save_values)
+                    post_context = self._context(session, run_id, branch_id, _fingerprints=post_fingerprints, _save_values=save_values,
+                                                 _saved_sources=saved_sources)
                 # Returning exits the transaction context first: a failed
                 # projection/commit cannot deliver a successful inspection.
                 # The receipt stored above remains the original small result.
@@ -1106,6 +1128,76 @@ class CalendarTourService:
                     session, run_id, branch_id, result, post_context, post_fingerprints, save_values,
                 )
             return result
+
+    def _install_prepared(self, session, request, prepared):
+        """Write one reviewed, deterministically prepared command in ``session``.
+
+        ``prepared`` is the exact ``_prepare`` output for this command. The
+        caller owns the BEGIN IMMEDIATE transaction and the private projection
+        scope, and must call ``_verify_installed`` before it commits. Native
+        Full Simulation uses it only for a step prepared in the same unchanged
+        SQLite snapshot; every other caller prepares inside this transaction.
+        """
+        command = request.command
+        preview, ctx, state, authority, transition_successor = prepared
+        if preview["preview_fingerprint"] != request.expected_preview_fingerprint:
+            raise ValueError(
+                "Confirmation is stale; review the current inputs again"
+            )
+        successor, result = self._apply(
+            session, ctx, state, authority, command,
+            transition_candidate=(preview["impact"], transition_successor),
+        )
+        successor = successor.model_copy(
+            update={
+                "receipts": successor.receipts
+                + (
+                    CalendarTourReceipt(
+                        command_id=command.command_id,
+                        request=request.model_dump(mode="json"),
+                        result=result,
+                    ),
+                )
+            }
+        )
+        put_tour(session, successor)
+        _fault_injection_point("after_tour_write")
+        return result, successor
+
+    def _verify_installed(self, session, run_id, branch_id, successor, *, _fingerprints=None, _save_values=None,
+                          _increment=None, _saved_sources=None):
+        """Independently re-read and authenticate the coupled rows just written.
+
+        Returns the post-write context, or None for legacy Tour schemas that
+        never had this pre-commit replay. Rejects before the caller commits.
+        ``_increment`` is Execute's own authenticated pre-write snapshot of an
+        ordinary native next-slot; an unproven increment uses the full path.
+        ``_saved_sources`` is Execute's own carrier of its pre-write Saved HEAD
+        decode; it is reused only for the identical re-authenticated HEAD.
+        """
+        if successor.schema_version not in {
+            "calendar_tour_authority.v3",
+            "calendar_tour_authority.v4", "calendar_tour_authority.v5",
+        }:
+            return None
+        if _increment is not None:
+            from beta_engine.application.calendar_tour_appended_slot_verification import (
+                verify_appended_slot,
+            )
+
+            post_context = verify_appended_slot(
+                self, session, run_id, branch_id, successor, _increment,
+                _fingerprints=_fingerprints, _save_values=_save_values,
+            )
+            if post_context is not None:
+                _fault_injection_point("after_native_replay")
+                return post_context
+        # Reject any coupled-write discrepancy before this transaction
+        # commits, not on the next inspection or eventual manual Save.
+        post_context = self._context(session, run_id, branch_id, _fingerprints=_fingerprints, _save_values=_save_values,
+                                     _saved_sources=_saved_sources)
+        _fault_injection_point("after_native_replay")
+        return post_context
 
     def _play_native(
         self, session, ctx, state, authority, command, *, persist, native_inputs=None
@@ -1299,21 +1391,30 @@ class CalendarTourService:
             )
             source = RunProspectSourceSnapshot("run_prospect_source.v1", state.run_id, (), canonical_hash([]))
         if source is not None:
+            from beta_engine.infrastructure.db.initial_world_state import (
+                saved_initial_world_parse_scope,
+            )
+
+            # Both loaders (and Health's own lifecycle load) authenticate the
+            # same Saved InitialWorld text: parse it once for this preparation.
+            with saved_initial_world_parse_scope():
+                lifecycle = load_saved_lifecycle(
+                    rev.saved_revision.payload,
+                    run_id=state.run_id,
+                    branch_id=state.branch_id,
+                )
+                saved_health = load_saved_health(
+                    rev.saved_revision.payload,
+                    run_id=state.run_id,
+                    branch_id=state.branch_id,
+                )
             native = prepare_native_tour_week(
                 state=state,
                 checkpoint=cp,
                 world=world,
                 source=source,
-                lifecycle=load_saved_lifecycle(
-                    rev.saved_revision.payload,
-                    run_id=state.run_id,
-                    branch_id=state.branch_id,
-                ),
-                health=load_saved_health(
-                    rev.saved_revision.payload,
-                    run_id=state.run_id,
-                    branch_id=state.branch_id,
-                ),
+                lifecycle=lifecycle,
+                health=saved_health,
                 clock=clock,
                 knockout=getattr(evidence, "knockout", evidence),
                 command=command.model_dump(mode="json"),

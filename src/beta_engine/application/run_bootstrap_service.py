@@ -49,26 +49,34 @@ class NextSeasonRunBootstrapService:
         )
 
         if existing_child is not None:
-            if not self._same_bootstrap_metadata(existing=existing_child, expected=expected_run):
-                raise ValueError(
-                    f"run_id {child_run_id} already exists with conflicting bootstrap metadata"
-                )
-            state = self.repository.load_season_state(run_id=child_run_id)
-            if state is None:
-                raise ValueError(f"run_id {child_run_id} exists but has no season state")
-            return BootstrapNextSeasonResponse(
-                parent_run_id=parent_run.run_id,
-                child_run_id=child_run_id,
-                from_season=rollover.from_season,
-                to_season=rollover.to_season,
-                child_seed=child_seed,
-                transitioned_players=rollover.transitioned_players,
-                source_rollover_run_id=rollover.run_id,
-                source_rollover_to_season=rollover.to_season,
-                already_bootstrapped=True,
-            )
+            already = self._resume_existing_child(existing=existing_child, expected=expected_run)
+            return self._response(parent_run, child_run_id, child_seed, rollover, already=already)
 
         self.repository.upsert_simulation_run(expected_run)
+        return self._response(parent_run, child_run_id, child_seed, rollover, already=False)
+
+    def _resume_existing_child(self, *, existing: SimulationRunInfo, expected: SimulationRunInfo) -> bool:
+        """Whether the child is fully bootstrapped (True) or must be completed (False)."""
+        child_run_id = expected.run_id
+        if not self._same_bootstrap_metadata(existing=existing, expected=expected):
+            raise ValueError(f"run_id {child_run_id} already exists with conflicting bootstrap metadata")
+        if self.repository.load_season_state(run_id=child_run_id) is not None:
+            return True
+        # The child Run row is committed first and its season state last, in
+        # separate transactions. A crash, full disk or I/O error in between left
+        # an interrupted bootstrap. Every remaining step is a deterministic
+        # replace/upsert keyed by this child Run, so the same command completes
+        # it exactly, provided the world inputs recorded on the child are still
+        # the current ones.
+        if existing.world_generation_fingerprint != expected.world_generation_fingerprint:
+            raise ValueError(
+                f"run_id {child_run_id} is an interrupted bootstrap recorded under different "
+                "world inputs; it cannot be completed with the current ones"
+            )
+        return False
+
+    @staticmethod
+    def _response(parent_run, child_run_id, child_seed, rollover, *, already):
         return BootstrapNextSeasonResponse(
             parent_run_id=parent_run.run_id,
             child_run_id=child_run_id,
@@ -78,7 +86,7 @@ class NextSeasonRunBootstrapService:
             transitioned_players=rollover.transitioned_players,
             source_rollover_run_id=rollover.run_id,
             source_rollover_to_season=rollover.to_season,
-            already_bootstrapped=False,
+            already_bootstrapped=already,
         )
 
     @staticmethod

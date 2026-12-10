@@ -29,6 +29,11 @@ from beta_engine.domain.run_branch_archive import (
     pack_compact,
 )
 from beta_engine.domain.run_revisions import RUN_WORKING_DRAFT_SCHEMA_VERSION
+from beta_engine.infrastructure.db.storage_faults import (
+    STORAGE_FULL,
+    StorageUnavailableError,
+    classify_storage_error,
+)
 from beta_engine.infrastructure.db.models import (
     Base,
     BranchRevisionAuditEventModel,
@@ -908,6 +913,17 @@ def validate_in_isolated_database(archive):
                 session.execute(text("BEGIN IMMEDIATE"))
                 install_archive(repository, session, archive)
         except (OverflowError, StatementError) as exc:
+            # The disposable validation database ran out of space or failed
+            # physically: that says nothing about the archive's validity.
+            fault = classify_storage_error(exc)
+            if fault is not None and fault.kind == STORAGE_FULL:
+                fail(
+                    "insufficient_temporary_space",
+                    "Temporary validation storage became full; the archive was not "
+                    "judged and nothing was written to the target",
+                )
+            if fault is not None:
+                raise StorageUnavailableError(fault, "Archive isolated validation") from exc
             reason = str(exc.orig) if isinstance(exc, StatementError) else str(exc)
             fail(
                 "invalid_archive_persistence",

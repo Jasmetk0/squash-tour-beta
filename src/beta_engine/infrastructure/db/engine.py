@@ -45,6 +45,10 @@ def create_sqlite_engine(settings: DatabaseSettings) -> Engine:
     from beta_engine.infrastructure.db.saved_v2_hooks import configure_new_run_storage
 
     configure_new_run_storage(engine, settings.new_run_saved_storage)
+    if settings.url.startswith("sqlite"):
+        from beta_engine.infrastructure.db.sqlite_durability import install_durability_pragmas
+
+        install_durability_pragmas(engine)
     return engine
 
 

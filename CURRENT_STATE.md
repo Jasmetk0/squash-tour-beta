@@ -2,7 +2,10 @@
 
 Draft branch `claude/serene-johnson-xcgt4s-v3` (PR #2042) on the V2 head `da61f1d`;
 evidence in [`docs/ENGINE_RESILIENCE_DISASTER_RECOVERY_V3.md`](docs/ENGINE_RESILIENCE_DISASTER_RECOVERY_V3.md).
-No P0. Fixed: the desktop backup published its ZIP without fsync (P2); commit
+No P0. Integrated with the merged V1 (#2040) and the owner's rule that raw
+OS/memory faults never promise rollback. Fixed: a Full Simulation dispatcher
+hung for good when the lease-renewal thread died in its bootstrap under a real
+memory limit (P2); the desktop backup published its ZIP without fsync (P2); commit
 classification missed writes that do not start with a DML verb, counted
 disposable archive-validation commits and could not see JSON/World Package
 rename publishes (P2); full-disk backups were reported as a damaged database

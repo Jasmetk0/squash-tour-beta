@@ -6,9 +6,18 @@ V3 is the third phase of the Engine Resilience & Disaster Recovery initiative:
 
 V3 is the separate Draft PR #2042 on branch `claude/serene-johnson-xcgt4s-v3`.
 
-**Dependencies.** The PRs are stacked: #2042 is based on #2041, and #2041 on #2040.
-Merge order: #2040 → #2041 → #2042. #2042 contains every commit of V1 and V2,
-so its diff against `buuk` is cumulative. Review it against its stacked base.
+**Dependencies.** #2040 (V1) was merged into `buuk` on 10 December 2026
+together with the owner's commit `95d7180b`. #2041 (V2) now targets `buuk`
+and merges it. #2042 is stacked on #2041. Merge order: #2041 → #2042. Review
+#2042 against its stacked base `claude/serene-johnson-xcgt4s-v2`.
+
+**Owner rule integrated.** `95d7180b` decided that a raw OS error or
+`MemoryError` never promises rollback; it answers `unknown_verify_after_restart`.
+V2 and V3 now follow it:
+* Commit tracking upgrades only a transaction-scoped SQLite rollback promise
+  to "committed, verify".
+* Every test that expected a rollback after an OS or memory fault was
+  updated (§2 P2-2).
 
 **What V3 does not change.**
 * Sporting rules, the Master, AGENTS, Saved schemas and fingerprints, CI
@@ -72,11 +81,18 @@ The V3 audit of every significant write path found three gaps:
   * The publish points (`replace_json_file`, the two-file World Package
     import, the per-country and whole-dataset World Package promotions) call
     `note_published()`.
+* **After the owner rule (`95d7180b`).** A raw OS or memory fault after a
+  file rename no longer says "rolled back" in any case. The recorded publish
+  point now matters for a transaction-scoped SQLite fault raised after the
+  rename; the parametrized test covers `ENOSPC`, `MemoryError` and
+  `SQLITE_BUSY`.
 * **Tests.** `test_resilience_v3_commit_classification.py` (7 tests) and
-  `test_resilience_v3_file_publish_classification.py` (3 tests). Before
+  `test_resilience_v3_file_publish_classification.py` (4 tests). Before
   publication a fault is still "rolled back", and the retry succeeds once.
   After publication the operator is told to verify, and a blind repeat is
-  refused as a duplicate.
+  refused as a duplicate. Before publication an `ENOSPC` now also asks for
+  verification (owner rule); the file is unchanged and the repeat succeeds
+  once.
 * **Remaining.** Two groups of write paths do not yet record their publish
   point:
   * The legacy season pipeline services write their own JSON registries with
@@ -89,6 +105,38 @@ The V3 audit of every significant write path found three gaps:
   For these paths, a fault after their rename can still be reported as a
   rollback. Recommendation: route them through
   `atomic_json_file.replace_json_file` (§6).
+
+### P2-3 — Full Simulation dispatcher hung when the renewal thread died while starting (fixed)
+
+* **Problem.** Under a real memory limit, the operating system created the
+  Full Simulation lease-renewal thread, but its Python bootstrap died with
+  `MemoryError` ("Exception ignored in thread started by"). CPython's
+  `threading.Thread.start` waits for the new thread's start signal without
+  a bound. The task dispatcher therefore hung for good:
+  * the task stayed `active` with a stale heartbeat;
+  * the global lease stayed reserved for its 180 s term;
+  * no later Full Simulation task in that server process could run.
+* **Reproduction.** The integration with `buuk` changed the memory layout.
+  The two existing V2 tests with a real `RLIMIT_AS` on a separate engine
+  process then failed: after 90 s the task was still `active` and holding
+  the lease, and the server log showed the dead thread. Before the
+  integration, the same limit failed one step earlier with `can't start new
+  thread`, which V2 already handled.
+* **Fix.** `full_simulation_invocation_lease` starts the renewal thread with
+  `_thread.start_new_thread` and waits at most 5 s for it to report
+  (`RENEWAL_START_SECONDS`). On failure it sets `stop`, releases the lease
+  and raises, and the worker records "stopped before any step". A thread
+  that starts late finds `stop` set and exits without renewing.
+* **Tests.**
+  * `tests/infrastructure/test_resilience_v3_lease_renewal_start.py`
+    (3 tests; component, real SQLite): the thread is created but never runs,
+    the thread cannot be created, and the thread starts late.
+  * Both real-limit HTTP tests pass again.
+  * The existing lease tests still pass.
+* **Remaining.** `exact_text_digest.py`, new in `buuk` from other work, also
+  starts a `threading.Thread` per call and could hang the same way under
+  memory pressure. It is not changed here (other work's area); recommended
+  for its owner.
 
 ### P3-1 — Desktop backup named a full disk as a damaged database or a raw OSError (fixed)
 
@@ -287,14 +335,18 @@ database, and an uninterrupted control run.
 ## 9. Handoff for Work
 
 **Review order.**
-1. #2040 (V1).
-2. #2041 (V2).
-3. #2042 (this PR).
+1. #2040 (V1) is merged.
+2. #2041 (V2) now targets `buuk`. Its integration commits are `1eadd530`
+   (merge of `buuk`) and `668942da`, which applies the owner rule and the
+   P2-3 lease fix.
+3. #2042 (this PR) follows #2041.
 
-In this PR, review the product-code changes first:
+In the stack, review the product-code changes first:
 
 | File | Change |
 | --- | --- |
+| `src/beta_engine/infrastructure/db/full_simulation_invocation_lease.py` | bounded renewal-thread start (P2-3; commit `668942da` on V2) |
+| `src/beta_engine/api/storage_fault_handlers.py` | "committed" upgrade only for a rollback promise (owner rule; `668942da`) |
 | `src/beta_engine/infrastructure/db/commit_tracking.py` | `total_changes`, `exclude_from_request_tracking`, `note_committed_write` |
 | `run_branch_archive.py` | one exclusion call |
 | `atomic_json_file.py` | `note_published` |
@@ -311,6 +363,9 @@ work; the V3 change there is additive.
 **Correctness checks for the reviewer.**
 * Can `total_changes` ever count a read-only request as a write? Only if it
   writes a TEMP table; no current path does (grep found none).
+* Can `_start_renewal` leave a live renewal thread after a failed start?
+  No: `stop` is set before returning failure, and the thread checks `stop`
+  before every renewal.
 * Does the rename-based publish ever happen before validation completes?
   Each `note_published` call sits after the final rename and before any
   cleanup.

@@ -41,6 +41,7 @@ from json.encoder import encode_basestring_ascii
 from threading import Lock
 
 from beta_engine.infrastructure.db import canonical_span_resume
+from beta_engine.infrastructure.db.text_regions import regions_equal, sha256_update_text
 
 # Only containers at least this long get a recorded layout (and are descended
 # into when they differ from the reference); smaller values are re-encoded.
@@ -103,7 +104,9 @@ def _same(text, pos, ref_text, ref):
         return False
     if length <= 64:
         return text[pos:end] == ref_text[ref.start:ref.end]
-    return text.startswith(ref_text[ref.start:ref.end], pos)
+    # Piecewise for large spans: the same comparison without copying the
+    # whole (up to ~100 MB) reference span into a new string first.
+    return regions_equal(text, pos, ref_text, ref.start, length)
 
 
 def _value(text, pos, ref_text, ref, depth):
@@ -494,6 +497,14 @@ def span(proof, path):
     The returned characters are themselves the canonical encoding of that
     sub-value (a canonical encoding is composed of canonical encodings).
     """
+    node = _span_node(proof, path)
+    if node is None:
+        return None
+    return proof.text[node.start:node.end]
+
+
+def _span_node(proof, path):
+    """The layout node of the value at ``path`` of a proven text, or None."""
     if type(proof) is not ProvenCanonicalText:
         raise TypeError("span requires a ProvenCanonicalText")
     node = proof.layout
@@ -504,9 +515,7 @@ def span(proof, path):
             node = node.items[key] if node.items is not None and 0 <= key < len(node.items) else None
         else:
             node = node.keys.get(key) if node.keys is not None else None
-    if node is None:
-        return None
-    return proof.text[node.start:node.end]
+    return node
 
 
 def _non_ascii_free(text):
@@ -514,32 +523,6 @@ def _non_ascii_free(text):
     # ensure_ascii=False encoding used by canonical_hash, character for
     # character (no non-ASCII character and no \u-escaped control character).
     return "\\u" not in text
-
-
-def proven_ascii_bytes(proof):
-    """The UTF-8 (= ASCII) bytes of a proven canonical text, encoded once.
-
-    A canonical encoding uses ASCII escapes only, so a proven text is ASCII and
-    its character offsets are byte offsets. Several gates of one revision hash
-    the whole text and large spans of it; inside one operation scope they share
-    one encoding of the most recent text instead of copying the same characters
-    for every digest. Nothing is retained outside an operation scope. Returns
-    None for any text that is not ASCII.
-    """
-    if type(proof) is not ProvenCanonicalText:
-        raise TypeError("proven_ascii_bytes requires a ProvenCanonicalText")
-    text = proof.text
-    operation = _operation_proofs.get()
-    slot = operation.setdefault("ascii_bytes", [None, None]) if operation is not None else None
-    if slot is not None and slot[0] is text:
-        return slot[1]
-    try:
-        data = text.encode("ascii")
-    except UnicodeEncodeError:
-        return None
-    if slot is not None:
-        slot[0], slot[1] = text, data
-    return data
 
 
 def span_canonical_hash(proof, path):
@@ -585,11 +568,10 @@ def _span_digest_at(proof, node, path):
     if (operation is None or type(path) is not tuple
             or node.end - node.start < canonical_span_resume.RESUMABLE_SPAN_CHARACTERS):
         return _span_digest(proof, node)
-    data = proven_ascii_bytes(proof)
-    if data is None:
+    if not proof.text.isascii():
         return _span_digest(proof, node)
     records = operation.setdefault(canonical_span_resume.SPAN_STATES, {})
-    digest, record = canonical_span_resume.resumed_span_digest(records.get(path), proof.text, data, node)
+    digest, record = canonical_span_resume.resumed_span_digest(records.get(path), proof.text, node)
     if record is None:
         records.pop(path, None)
     else:
@@ -600,11 +582,9 @@ def _span_digest_at(proof, node, path):
 def _span_digest(proof, node):
     if proof.text.find("\\u", node.start, node.end) != -1:
         return None
-    data = proven_ascii_bytes(proof)
-    if data is None:
-        text = proof.text[node.start:node.end]
-        return hashlib.sha256(text.encode("utf-8")).hexdigest()
-    return hashlib.sha256(memoryview(data)[node.start:node.end]).hexdigest()
+    digest = hashlib.sha256()
+    sha256_update_text(digest, proof.text, node.start, node.end)
+    return digest.hexdigest()
 
 
 def composite_canonical_hash(members):
@@ -698,9 +678,12 @@ class ProvenSpan:
 
 def _hash_update_composite(digest, value):
     if type(value) is ProvenSpan:
-        text = span(value.proof, value.path) if value.proof is not None else None
-        if text is None or not _non_ascii_free(text):
-            text = json.dumps(value.value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        node = _span_node(value.proof, value.path) if value.proof is not None else None
+        if node is not None and value.proof.text.find("\\u", node.start, node.end) == -1:
+            # The exact proven span, hashed in place (span() + encode, piecewise).
+            sha256_update_text(digest, value.proof.text, node.start, node.end)
+            return
+        text = json.dumps(value.value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         digest.update(text.encode("utf-8"))
     elif type(value) is dict:
         digest.update(b"{")

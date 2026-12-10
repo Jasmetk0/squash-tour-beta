@@ -28,8 +28,11 @@ DIGESTS = "exact_text_sha256"
 
 # Characters per update. hashlib releases the GIL while it hashes one update of
 # more than 2 KiB, so a helper thread hashes while the caller keeps working; it
-# needs the GIL only to copy and encode each chunk.
-_BACKGROUND_CHUNK_CHARACTERS = 8 * 1024 * 1024
+# needs the GIL only to copy and encode each chunk. A 1 MiB chunk and its
+# encoding stay in the CPU cache: on the cold W16 lineage (~10 GB of text) 8 MiB
+# chunks spent more than half of the helper's time copying through memory, and
+# the caller waited for the GIL during each of those longer copies.
+_BACKGROUND_CHUNK_CHARACTERS = 1024 * 1024
 
 
 def physical_text_sha256(cache, *, run_id, revision_id, column, text):

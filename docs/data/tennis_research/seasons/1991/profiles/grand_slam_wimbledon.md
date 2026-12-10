@@ -70,3 +70,8 @@ Dobový Washington Post 24.6. nezávisle publikuje předturnajový rozpis všech
 - [WTA archiv](https://www.wtatennis.com/tournaments/904/wimbledon/1991), [EN ročník](https://en.wikipedia.org/wiki/1991_Wimbledon_Championships) — společné datum a identita. [Open Era Rankings](https://www.openerarankings.com/RankingRules1990) — sekundární tabulky 1991, ne originální rulebook.
 - Priorita: původní předturnajový Main/Q program a entry pravidla, dobový rulebook a rankingový band. Bez vymyšlených hashů.
 
+### Kvalifikace a předkvalifikace v pramenech pořadatele — 2026-12-10
+
+- [Wimbledon Compendium 2021, s. 296–297](https://www.wimbledon.com/pdf/Wimbledon_Compendium_2021v3.pdf#page=296) uvádí jako místo kvalifikace pro toto období Bank of England Sports Club v Roehamptonu. Dokládá přijetí do Q podle počítačového žebříčku a základní pořadí náhrad LL platné v letech 1977–2005. Přednost měli podle rankingu poražení z posledního kola Q. Při větším počtu náhrad se okruh rozšířil o předchozí kolo. Přesný rozhodný ranking a úplný předpis 1991 zůstávají otevřené.
+- [Wimbledon Compendium 2021, s. 457–458](https://www.wimbledon.com/pdf/Wimbledon_Compendium_2021v3.pdf#page=457) dokládá mužskou předkvalifikaci LTA v Richmond Cricket Clubu. V roce 1991 eviduje 48 přihlášek a čtyři postupující do kvalifikačního procesu. Předkvalifikace byla určena hráčům způsobilým reprezentovat Velkou Británii. Jde o samostatnou fázi před turnajovou kvalifikací, která do Main poslala 16 hráčů. Přesná data předkvalifikace a Q zůstávají otevřená.
+

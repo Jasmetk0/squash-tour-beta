@@ -53,3 +53,7 @@ ITF mužská položka $2 023 760; ženská položka $2 000 000, AP reportuje cel
 - [Australský seznam finalistů a cen](https://austennisschedule.com/australian-open-mens-singles-champions/) — A$315K/157.5K, sekundární neověřený kandidát. [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtená iterace 1991, finanční třídy; ne originální rulebook.
 - Priorita: původní program a Q/Main los, dobový grandslamový předpis, kompletní finanční a bodový rozpis. Bez vymyšlených hashů.
 
+### Dobová mediální příručka — 2026-12-10
+
+[Victorian Collections, Tennis Australia 2012.273](https://victoriancollections.net.au/items/542cc4a99821f5030c911293) eviduje papírovou příručku Ford Australian Open 1991. Katalog je přímý archivní odkaz pro ověření dobového názvu. K potvrzení původního programu kvalifikace a hlavní soutěže, přihlášek a odměn je potřeba získat a posoudit konkrétní stránky. Katalogová metadata tyto údaje neobsahují.
+

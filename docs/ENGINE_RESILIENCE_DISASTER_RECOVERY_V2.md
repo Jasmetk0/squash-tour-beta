@@ -11,6 +11,34 @@ touch Generation II (#1991, #1992, #2031), the ATP research or other agents' bra
 Two proposals would change the product contract (§5). They are documented
 here but not implemented.
 
+**Update 10 December 2026: integrated with the merged V1.** #2040 was merged
+into `buuk` together with the owner's commit `95d7180b`. That commit sets the
+rule that a raw OS error (`ENOSPC`, …) or `MemoryError` never promises a
+rollback: the answer is `unknown_verify_after_restart`, not retryable. It
+also gives the same answer for the final step of the legacy next-season
+bootstrap.
+
+This branch now merges `buuk`, and P1-1 follows that rule:
+* A commit seen by the request upgrades only a **rollback promise**, i.e. a
+  transaction-scoped SQLite fault, to `committed_before_failure_verify_state`.
+* A fault that already asks for verification keeps the owner's wording.
+
+The tests below were updated accordingly:
+* A `MemoryError` before or after the Save commit now expects verification.
+* A `SQLITE_BUSY` before the commit still expects rollback.
+* A `SQLITE_BUSY` after the commit expects "committed, verify".
+
+The same integration exposed a hang under a real memory limit, which is
+fixed on this branch because the V2 memory tests depend on it. Under the
+limit, the operating system created the Full Simulation lease-renewal thread
+but its Python bootstrap died. `threading.Thread.start` then waited forever,
+so the dispatcher hung and the lease stayed reserved until it expired. The
+renewal thread now starts with a bounded wait (5 s); if it fails, the lease
+is released and the task becomes recoverable. Tests:
+`tests/infrastructure/test_resilience_v3_lease_renewal_start.py` and the two
+real-limit tests in `test_resilience_v2_memory_http.py`. The V3 document
+records this as P2-3.
+
 ## 1. Method
 
 The environment for every test is bounded and isolated:

@@ -23,6 +23,7 @@ from beta_engine.infrastructure.db.commit_tracking import (
     request_write_tracker,
 )
 from beta_engine.infrastructure.db.storage_faults import (
+    ROLLED_BACK,
     STORAGE_BUSY,
     StorageFault,
     classify_storage_error,
@@ -53,7 +54,10 @@ class RequestWriteTrackingMiddleware:
 
 
 def _known_fault(request: Request, fault: StorageFault) -> StorageFault:
-    if committed_writes(request.scope.get(_TRACKER_KEY)) > 0:
+    # Only a rollback promise can be wrong after a commit. A fault that already
+    # asks for verification (the owner rule for raw OS/memory failures and
+    # multi-transaction operations, #2040) keeps its own wording.
+    if fault.failed_operation == ROLLED_BACK and committed_writes(request.scope.get(_TRACKER_KEY)) > 0:
         return fault.after_committed_write()
     return fault
 

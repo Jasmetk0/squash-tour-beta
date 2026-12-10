@@ -67,12 +67,17 @@ def _unsaved_database(prepared, tmp_path, monkeypatch):  # noqa: F811
     return database
 
 
+# A SQLite fault after the commit replaces its rollback promise with "committed";
+# a raw MemoryError already asks for verification (owner rule, #2040).
 @pytest.mark.parametrize(
-    ("make_error", "code"),
-    [(MemoryError, "memory_exhausted"), (_busy, "storage_busy")],
+    ("make_error", "code", "outcome", "advice"),
+    [
+        (MemoryError, "memory_exhausted", "unknown_verify_after_restart", "Verify the current state"),
+        (_busy, "storage_busy", "committed_before_failure_verify_state", "Do not repeat it blindly"),
+    ],
     ids=["memory", "busy"],
 )
-def test_fault_after_save_committed_never_promises_rollback(prepared, tmp_path, monkeypatch, make_error, code):  # noqa: F811
+def test_fault_after_save_committed_never_promises_rollback(prepared, tmp_path, monkeypatch, make_error, code, outcome, advice):  # noqa: F811
     database = _unsaved_database(prepared, tmp_path, monkeypatch)
     with deterministic_ids(monkeypatch), ApiServer(database_url=f"sqlite:///{database}") as server:
         before = _saved_count(server)
@@ -83,9 +88,9 @@ def test_fault_after_save_committed_never_promises_rollback(prepared, tmp_path, 
         assert status == 503, result
         detail = result["detail"]
         assert detail["code"] == code
-        assert detail["failed_operation"] == "committed_before_failure_verify_state", detail
+        assert detail["failed_operation"] == outcome, detail
         assert detail["retryable"] is False and "Retry-After" not in headers
-        assert "rolled back" not in detail["message"] and "Do not repeat it blindly" in detail["message"]
+        assert "rolled back" not in detail["message"] and advice in detail["message"]
         # The truth the response now admits: the Save did take effect, once.
         assert _saved_count(server) == before + 1
         status, result, _ = call("POST", tour_url(server) + "/save", body)
@@ -94,7 +99,20 @@ def test_fault_after_save_committed_never_promises_rollback(prepared, tmp_path, 
     assert integrity(database) == [("ok",)]
 
 
-def test_fault_before_commit_still_reports_rolled_back(prepared, tmp_path, monkeypatch):  # noqa: F811
+def _sqlite_busy():
+    exc = sqlite3.OperationalError("database is locked")
+    exc.sqlite_errorcode, exc.sqlite_errorname = 5, "SQLITE_BUSY"
+    return exc
+
+
+# Owner rule (merged with #2040, 95d7180b): only a transaction-scoped SQLite
+# failure may promise rollback; a raw MemoryError discloses no write phase, so
+# it asks for verification even before anything was committed.
+@pytest.mark.parametrize(("fault", "status", "outcome", "retryable"), [
+    (_sqlite_busy, 503, "not_committed_rolled_back", True),
+    (MemoryError, 503, "unknown_verify_after_restart", False),
+])
+def test_fault_before_commit_never_claims_a_commit(prepared, tmp_path, monkeypatch, fault, status, outcome, retryable):  # noqa: F811
     database = _unsaved_database(prepared, tmp_path, monkeypatch)
     with deterministic_ids(monkeypatch), ApiServer(database_url=f"sqlite:///{database}") as server:
         before = _saved_count(server)
@@ -104,13 +122,13 @@ def test_fault_before_commit_still_reports_rolled_back(prepared, tmp_path, monke
         def first_write(_conn, _cursor, statement, *_args):
             if not fired and statement.lstrip().upper().startswith(_WRITES):
                 fired.append(statement)
-                raise MemoryError()
+                raise fault()
 
         event.listen(engine_of(server), "before_cursor_execute", first_write)
-        status, result, _ = call("POST", tour_url(server) + "/save", body)
+        answer, result, _ = call("POST", tour_url(server) + "/save", body)
         event.remove(engine_of(server), "before_cursor_execute", first_write)
-        assert status == 503 and result["detail"]["failed_operation"] == "not_committed_rolled_back", result
-        assert result["detail"]["retryable"] is True
+        assert answer == status and result["detail"]["failed_operation"] == outcome, result
+        assert result["detail"]["retryable"] is retryable
         assert _saved_count(server) == before
         assert call("POST", tour_url(server) + "/save", body)[0] == 201
         assert _saved_count(server) == before + 1

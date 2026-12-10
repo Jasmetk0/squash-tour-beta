@@ -1005,11 +1005,15 @@ class L5Runtime(L2Runtime):
         self.draft_link = parent
         return {"status": "recovered", "entries": len(rows)}
 
-    def save(self, revision_id, *, kind="calendar_tour_authority"):
-        if not self.pending:
-            raise ValueError("Nothing to Save")
-        store, db = self.store, self.store.db
-        started = time.perf_counter()
+    _replay = False
+
+    def _check_head(self):
+        if self._replay:
+            return  # a replay audit reads historical revisions and never writes
+        super()._check_head()
+
+    def _save_parts(self):
+        """Component manifests, summary and step blobs of the revision Save would write."""
         with self._step_scope():
             tour_manifest = self.tour_manifest(self.state, physical=True)
             cp_manifest = self.cp_manifest(self.cp, physical=True)
@@ -1030,6 +1034,16 @@ class L5Runtime(L2Runtime):
                    "closed": {name: seq.to_json() for name, seq in self.closed.items()}}
         summary_digest = self.sink.put_blob(u_text(summary))
         steps = [self.sink.put_blob(u_text(request)) for request, _ in self.pending]
+        return components, summary_digest, steps, index_rows
+
+    def save(self, revision_id, *, kind="calendar_tour_authority"):
+        if not self.pending:
+            raise ValueError("Nothing to Save")
+        if self._replay:
+            raise G2ConflictError("A replay audit runtime cannot Save")
+        store, db = self.store, self.store.db
+        started = time.perf_counter()
+        components, summary_digest, steps, index_rows = self._save_parts()
         db.execute("BEGIN IMMEDIATE")
         try:
             store.assert_same_file()
@@ -1061,6 +1075,27 @@ class L5Runtime(L2Runtime):
             self.summary["_index"] = index_rows
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
+        self._after_save(revision_id, root, header, components)
+        return {"revision_id": revision_id, "root": root, "sequence": header["sequence"],
+                "change_summary": header["change_summary"]}
+
+    def replay_check(self, header, root):
+        """K-20 (L5): the re-executed steps must rebuild exactly the stored revision."""
+        components, summary_digest, steps, _ = self._save_parts()
+        problems = [name for name in sorted(set(components) | set(header["components"]))
+                    if components.get(name) != header["components"].get(name)]
+        if summary_digest != header["summary"]:
+            problems.append("summary")
+        if steps != header["steps"]:
+            problems.append("steps")
+        if (self.tour_fingerprint, self.cp_fp) != (header["tour_fingerprint"], header["checkpoint_fingerprint"]):
+            problems.append("fingerprints")
+        if problems:
+            raise G2IntegrityError(f"Replay of {header['revision_id']} differs: {', '.join(problems)}")
+        self.sink.pending = {}  # identical content-addressed blobs are already stored
+        self._after_save(header["revision_id"], root, header, components)
+
+    def _after_save(self, revision_id, root, header, components):
         self.manifest_digests = components
         self.head_id, self.head_root, self.header = revision_id, root, header
         self.saved, self.signed = self.cp, self.state
@@ -1072,8 +1107,6 @@ class L5Runtime(L2Runtime):
                                                   "states": [s.model_dump(mode="json") for s in self._saved_life]}
         self.payload["content"][HEALTH_KEY] = {"fingerprint": components[HEALTH_KEY],
                                                "states": [s.model_dump(mode="json") for s in self._saved_health]}
-        return {"revision_id": revision_id, "root": root, "sequence": header["sequence"],
-                "change_summary": header["change_summary"]}
 
     # ================================================================ fork / restore
     def fork(self, new_pointer_id, revision_id, *, display_name=None):

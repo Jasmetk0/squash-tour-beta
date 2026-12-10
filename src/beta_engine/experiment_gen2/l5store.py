@@ -75,6 +75,8 @@ class L5Store:
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.execute("PRAGMA journal_mode=WAL")
         self.counters = Counters()
+        if os.environ.get("G2_L5_MAX_PAGES"):  # resilience test: a disk that is full
+            self.db.execute(f"PRAGMA max_page_count={int(os.environ['G2_L5_MAX_PAGES'])}")
         if create:
             self.db.executescript(SCHEMA_L5)
             self.db.execute("INSERT OR IGNORE INTO l5_meta VALUES ('format', ?)", (FORMAT_L5,))

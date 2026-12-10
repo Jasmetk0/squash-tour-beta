@@ -7,6 +7,14 @@ and compares a fact that the warm path trusts with its re-derivation:
   production ``canonical_hash`` of the complete checkpoint (closed + window
   events), and the stored SHA-256 state at the closed boundary.
 
+* ``replay_audit``: K-20 for L5. From the migration base (whose source was
+  opened with the complete production verification), every later revision's
+  stored step requests are executed again by the production services, and the
+  rebuilt revision must equal the stored one exactly: every component manifest,
+  the closed-history summary (all segment roots, the K-24 state, summary facts),
+  the steps and both fingerprints. Memory stays the window; time is O(H)
+  (the whole simulation runs again, matches included).
+
 A failed check names the revision; nothing is repaired or re-signed.
 """
 
@@ -60,3 +68,38 @@ def audit_checkpoint(store, run_id, revision_id, root):
     if actual.hexdigest() != header["checkpoint_fingerprint"]:
         raise G2IntegrityError(f"{revision_id}: checkpoint fingerprint differs from its complete events")
     return {"revision_id": revision_id, "events": count, "fingerprint": header["checkpoint_fingerprint"]}
+
+
+def lineage(store, run_id, branch_id):
+    """(revision_id, root) from the base revision (migration or fork point) to HEAD."""
+    rid, root = store.branch_head(run_id, branch_id)
+    chain = []
+    while rid is not None:
+        header = store.read_header(run_id, rid, root)
+        chain.append((rid, root))
+        if header.get("kind") == "g2_l5_migration":
+            break
+        rid, root = header.get("parent_revision_id"), header.get("parent_root")
+    if not chain or store.read_header(run_id, *chain[-1]).get("kind") != "g2_l5_migration":
+        raise G2IntegrityError("Lineage does not reach a migration base")
+    return chain[::-1]
+
+
+def replay_audit(store, run_id, branch_id, *, until=None, progress=None):
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    chain = lineage(store, run_id, branch_id)
+    rt = L5Runtime(store, run_id, branch_id)
+    rt._replay = True
+    rt._load_head(semantic=False, head=chain[0])
+    steps = 0
+    for count, (rid, root) in enumerate(chain[1:until], start=1):
+        header = store.read_header(run_id, rid, root)
+        for digest in header["steps"]:
+            rt.execute(store.get_json(digest), journal=False)
+            steps += 1
+        rt.replay_check(header, root)
+        if progress:
+            progress(count, rid)
+    rt.close()
+    return {"revisions": len(chain[1:until]), "steps": steps, "head": chain[-1][0] if until is None else None}

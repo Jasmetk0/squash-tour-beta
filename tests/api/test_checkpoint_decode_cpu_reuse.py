@@ -492,3 +492,52 @@ def test_mutation_inside_a_grown_chain_never_lends_a_state_to_another_value(raw_
     pristine_longer = pristine_longer.model_copy(
         update={"events": (*pristine_longer.events, pristine_longer.events[0])})
     assert _fingerprint(pristine_longer) == _full(pristine_longer) != _full(longer)
+
+
+def test_event_keys_never_identify_non_finite_floats_with_each_other_or_none():
+    """A model serializer writes inf, -inf and nan as null; such texts get no key."""
+    from typing import Optional
+
+    class Event(BaseModel):
+        p: float = 1.0
+        q: Optional[float] = None
+        values: list[Optional[float]] = []
+        named: dict[str, Optional[float]] = {}
+
+    memo = _memo()
+    head = memo.head_key(b"{")
+    # None in a model field keeps an injective key text; 1.0 and None differ.
+    assert memo.event_key(head, Event()) != memo.event_key(head, Event(q=1.0))
+    for ambiguous in (Event(p=float("inf")), Event(p=float("nan")), Event(p=float("-inf")),
+                      Event(q=float("inf")), Event(values=[float("nan")]), Event(values=[None]),
+                      Event(named={"a": float("inf")}), Event(named={"a": None})):
+        with pytest.raises(ValueError):
+            memo.event_key(head, ambiguous)
+    assert memo.chain_keys(head, [Event(), Event(p=float("nan"))]) is None
+
+
+def _first_float_holder(value):
+    """(model, field name) of the first float field reachable inside ``value``."""
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, BaseModel):
+            for name in type(item).model_fields:
+                if type(getattr(item, name)) is float:
+                    return item, name
+        stack.extend(reversed(_members(item)))
+    return None, None
+
+
+def test_histories_differing_only_in_non_finite_floats_never_share_a_state(raw_checkpoint):
+    body = json.loads(raw_checkpoint)
+    hashes = set()
+    for special in (float("inf"), float("nan"), float("-inf")):
+        value = _decode(json.loads(raw_checkpoint))
+        holder, name = _first_float_holder(value.events[-1])
+        assert holder is not None, "the produced history has no float field"
+        object.__setattr__(holder, name, special)  # in place, bypassing the frozen model
+        assert _fingerprint(value) == _full(value)
+        hashes.add(_full(value))
+    assert len(hashes) == 3
+    assert _fingerprint(_decode(body)) == _full(_decode(body)) not in hashes

@@ -45,6 +45,7 @@ import hashlib
 import itertools
 import json
 import typing
+import weakref
 
 from pydantic_core import to_json
 
@@ -93,20 +94,19 @@ def _plain_record_bytes(record) -> bytes:
 
 
 def _entry(record, records):
-    """The memo entry ``[canonical bytes, core bytes or None]`` of a shared value, or None.
-
-    Identity first (the entry keeps the object alive, so its id cannot be
-    reused by another object), then the value key of its current JSON text.
-    """
+    """Return a value key and its encoding, without pinning bytes via identities."""
     known = records["ids"].get(id(record))
-    if known is not None and known[0] is record:
-        return known[1]
+    if known is not None and known[0]() is record:
+        entry = records["values"].get(known[1])
+        if entry is not None:
+            return known[1], entry
     digest = _value_key(record)
     if digest is None:
-        return None
+        return None, None
     entry = _value_entry(record, digest, records)
-    _remember_identity(record, entry, records)
-    return entry
+    if records["values"].get(digest) is entry:
+        _remember_identity(record, digest, records)
+    return digest, entry
 
 
 def _value_key(record):
@@ -118,48 +118,60 @@ def _value_key(record):
     return hashlib.sha256(type(record).__qualname__.encode() + b"\0" + text).digest()
 
 
+def _entry_size(entry):
+    return len(entry[0]) + len(entry[1] or b"")
+
+
 def _value_entry(record, digest, records):
     values = records["values"]
     entry = values.get(digest)
-    if entry is None:
-        entry = [_plain_record_bytes(record), None]
-        values[digest] = entry
-        records["bytes"] += len(entry[0])
-        while records["bytes"] > MAX_RECORD_BYTES and len(values) > 1:
-            oldest = values.pop(next(iter(values)))
-            records["bytes"] -= len(oldest[0]) + len(oldest[1] or b"")
+    if entry is not None:
+        return entry
+    entry = [_plain_record_bytes(record), None]
+    size = _entry_size(entry)
+    if size > MAX_RECORD_BYTES:
+        return entry
+    while records["bytes"] + size > MAX_RECORD_BYTES and values:
+        oldest = values.pop(next(iter(values)))
+        records["bytes"] -= _entry_size(oldest)
+    values[digest] = entry
+    records["bytes"] += size
     return entry
 
 
-def _remember_identity(record, entry, records):
+def _remember_identity(record, digest, records):
     ids = records["ids"]
-    ids[id(record)] = (record, entry)
+    ids[id(record)] = (weakref.ref(record), digest)
     while len(ids) > MAX_RECORD_IDENTITIES:
         ids.pop(next(iter(ids)))
 
 
-def _core(entry, records) -> bytes:
-    if entry[1] is None:
-        entry[1] = to_json(json.loads(entry[0]), inf_nan_mode="constants")
-        records["bytes"] += len(entry[1])
-    return entry[1]
+def _core(digest, entry, records) -> bytes:
+    if entry[1] is not None:
+        return entry[1]
+    core = to_json(json.loads(entry[0]), inf_nan_mode="constants")
+    if (records["values"].get(digest) is entry
+            and records["bytes"] + len(core) <= MAX_RECORD_BYTES):
+        entry[1] = core
+        records["bytes"] += len(core)
+    return core
 
 
 def record_bytes(record, records=None) -> bytes:
     """``canonical_bytes(record.model_dump(mode="json"))`` for an exact shared value type."""
     records = records if records is not None else _record_memo()
-    entry = (_entry(record, records)
-             if records is not None and type(record) in _value_types() else None)
+    _, entry = (_entry(record, records)
+                if records is not None and type(record) in _value_types() else (None, None))
     return entry[0] if entry is not None else _plain_record_bytes(record)
 
 
 def _record_pair(record, records, with_core):
     """``(canonical bytes, core bytes or None)`` of one exact shared value."""
-    entry = _entry(record, records)
+    digest, entry = _entry(record, records)
     if entry is None:
         canonical = _plain_record_bytes(record)
         return canonical, (to_json(json.loads(canonical), inf_nan_mode="constants") if with_core else None)
-    return entry[0], (_core(entry, records) if with_core else None)
+    return entry[0], (_core(digest, entry, records) if with_core else None)
 
 
 def _exact_records(items, element=None) -> bool:

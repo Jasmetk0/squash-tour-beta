@@ -57,3 +57,8 @@ Sekundární EN ročníkový přehled uvádí (USD) W/F/SF/QF/R16/R32/R64/R128 =
 - [Open Era Rankings 1990](https://openerarankings.com/RankingRules1990) — otevřeno ř.43–54 a 82–84, první iterace; [ročníková rekonstrukce](https://openerarankings.com/Draws?DrawType=MS&Highlight=M000000OC&Round=2&tID=24986) — ř.44–70, 3427–3524 a 5423–5510, explicitní pásmo 2M, základní body, bonusy a výplaty. Nejde o původní předpis.
 - Priorita: originální Main/Q los, předturnajový program, dobové předpisy, nominální vstupní kvóty, originální FRF sazebník a Q výplaty. Bez smyšlených otisků.
 
+### Los a dobový oficiální program — 2026-12-10
+
+- [AP/Cayman Compass 24.5.1990](https://www.caymancompass.com/1990/05/24/edberg-and-graf-lead) uvádí plán oficiálního losu na pátek, v daném týdnu 25.5. [Washington Post](https://www.washingtonpost.com/archive/sports/1990/05/26/challenges-abound-in-french-open/8263c06f-5466-47eb-b2c8-3679db402de8/) už reportuje sestavený mužský los. Stránka zobrazuje datum 25.5. a používá relativní datum předchozího dne, její archivní cesta však obsahuje 26.5. Z toho plyne rozpor v dataci zpráv. Nominální pátek a reportovaný hotový los jsou dvě různé stopy. Skutečný den a hodinu zatím nepotvrzujeme.
+- [Victorian Collections, Tennis Australia 2012.196](https://victoriancollections.net.au/items/542cc4949821f5030c910fff) eviduje oficiální denní program ze soboty 2.6.1990. Konkrétní stránky a rozpis mužských zápasů pro daný den zatím nemáme.
+

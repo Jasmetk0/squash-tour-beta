@@ -231,7 +231,8 @@ table is produced by `full_pass/fulltable.py`.
 
 Actual executions on the final code (`cd669a5`):
 
-* Component: `tests/infrastructure` (all): **1,039 passed, 1 failed**,
+* Component: `tests/infrastructure` (all): **1,098 passed, 1 skipped (Windows-only
+  reader), 1 failed**,
   `test_ranking_revision_install.py::test_install_recapture_retry_and_original_command_replay`,
   fails identically on untouched `buuk`: "Ranking restore target is read-only".
 * New/changed tests: `test_text_regions.py`, `test_split_origin_projection.py`
@@ -256,9 +257,9 @@ Actual executions on the final code (`cd669a5`):
   archive), global slots, global slot boundaries, population sporting
   checkpoint, full-simulation operations API, native full simulation
   (appended slot, prepared step, tasks) and native canonical knockout:
-  **135 passed, 0 failed** (group B; the first process was killed by a
-  worker restart at 84 % after 87 passes, and the remaining files were run
-  again whole in a second process: 48 passed).
+  **91 tests, all passed** (group B; the first process was killed by a
+  worker restart near its end, and the files it had not finished were run
+  again whole in a second process).
 * Whole W16 pass: four runs, identical stored history (see above).
 * Corruption, retry, rollback, Restore, Fork and Run/Branch isolation are
   exercised by those existing real-SQLite suites; no negative check was removed

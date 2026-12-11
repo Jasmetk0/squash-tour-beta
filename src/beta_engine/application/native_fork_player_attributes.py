@@ -27,7 +27,7 @@ def _sporting_has_started(checkpoint):
     )
 
 
-def prepare_player_attribute(checkpoint, command):
+def _validated_input(checkpoint, command):
     data = _SetPlayerAttributeData.model_validate(command.data)
     if command.edition_id is not None:
         raise ValueError("A player attribute Set has no Edition input")
@@ -35,7 +35,10 @@ def prepare_player_attribute(checkpoint, command):
         raise ValueError("Choose one canonical player attribute")
     if _sporting_has_started(checkpoint):
         raise ValueError("The week already has sporting play; use a different Branch point")
-    players = checkpoint.runtime.players
+    return data
+
+
+def _replace_attribute(players, data):
     index = next(
         (i for i, record in enumerate(players) if record.player_id == data.player_id),
         None,
@@ -48,7 +51,13 @@ def prepare_player_attribute(checkpoint, command):
         for name, value in previous.attributes
     )
     updated = previous.model_copy(update={"attributes": attributes})
-    return (*players[:index], updated, *players[index + 1 :]), {
+    return (*players[:index], updated, *players[index + 1 :]), previous, updated
+
+
+def prepare_player_attribute(checkpoint, command):
+    data = _validated_input(checkpoint, command)
+    players, previous, updated = _replace_attribute(checkpoint.runtime.players, data)
+    return players, {
         "command_id": command.command_id,
         "action": SET_PLAYER_ATTRIBUTE,
         "manual_save_required": True,

@@ -21,6 +21,97 @@ def _player(tour, player_id):
     return body
 
 
+def _review_set(target, opening, prior):
+    initial_record = PlayerSportingRecord.model_validate_json(json.dumps(prior["record"]))
+    player_id = initial_record.player_id
+    old = initial_record.attribute_value("Footwork")
+    value = 0 if old else 200
+    data = {"player_id": player_id, "attribute": "Footwork", "value": value}
+    set_command = command(
+        opening, "set-player-attribute", name="reviewed-attribute-set", data=data
+    )
+    code, preview = _request("POST", target.url + "/preview", set_command)
+    assert code == 200, preview
+    impact = preview["impact"]
+    expected_attributes = [
+        [name, value if name == "Footwork" else rating]
+        for name, rating in initial_record.attributes
+    ]
+    expected_record = prior["record"] | {"attributes": expected_attributes}
+    expected_ovr = PlayerSportingRecord.model_validate_json(json.dumps(expected_record)).ovr
+    assert impact == {
+        "schema_version": "native_player_attribute_set.v1",
+        "origin": "Manual",
+        "effective_week": opening["state"]["week"],
+        "player_id": player_id,
+        "attribute": "Footwork",
+        "value_before": old,
+        "value_after": value,
+        "ovr_before": initial_record.ovr,
+        "ovr_after": expected_ovr,
+    }
+    request = {
+        "command": set_command,
+        "expected_preview_fingerprint": preview["preview_fingerprint"],
+        "explicit_confirmation": True,
+    }
+    return request, impact, expected_record
+
+
+def _reject_invalid_set_requests(target, request):
+    set_command = request["command"]
+    data = set_command["data"]
+    for invalid in (
+        {"value": True},
+        {"value": "110"},
+        {"value": 201},
+        {"attribute": "OVR"},
+        {"player_id": "missing-player"},
+        {"unexpected": True},
+    ):
+        status, rejection = _request(
+            "POST", target.url + "/preview",
+            set_command | {"data": data | invalid},
+        )
+        assert status == 409, rejection
+    status, rejection = _request(
+        "POST", target.url + "/execute",
+        request | {"expected_preview_fingerprint": "0" * 64},
+    )
+    assert status == 409, rejection
+
+
+def _apply_set(target, request, opening, impact):
+    set_command = request["command"]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        retries = list(pool.map(
+            lambda _: _request("POST", target.url + "/execute", request), range(2)
+        ))
+    assert retries[0] == retries[1] and retries[0][0] == 201
+    _, result = retries[0]
+    assert result["impact"] == impact and result["manual_save_required"]
+    after = target.view()
+    assert not after["saved"]
+    assert after["draft_version"] == opening["draft_version"] + 1
+    assert after["saved_head_revision_id"] == opening["saved_head_revision_id"]
+    stale = set_command | {"command_id": "different-command-stale-basis"}
+    assert _request("POST", target.url + "/preview", stale)[0] == 409
+    conflict = request | {"command": set_command | {"audit_reason": "different"}}
+    assert _request("POST", target.url + "/execute", conflict)[0] == 409
+
+
+def _assert_saved_audit(saved, request, opening, impact):
+    set_command = request["command"]
+    expected_audit = {
+        **impact,
+        "command_id": set_command["command_id"],
+        "operator_label": set_command["operator_label"],
+        "audit_reason": set_command["audit_reason"],
+    }
+    assert saved["change_summary"]["manual_player_attribute_changes"] == [expected_audit]
+    assert saved["parent_revision_id"] == opening["saved_head_revision_id"]
+
+
 @pytest.mark.pr_critical
 def test_manual_attribute_set_is_scoped_confirmed_saved_and_replayed(tmp_path):
     path = tmp_path / "manual-attribute.sqlite3"
@@ -39,94 +130,24 @@ def test_manual_attribute_set_is_scoped_confirmed_saved_and_replayed(tmp_path):
         peer_id = opening["players"][1]["player_id"]
         prior = _player(target, player_id)
         peer_before = _player(target, peer_id)["record"]
-        initial_record = PlayerSportingRecord.model_validate_json(
-            json.dumps(prior["record"])
-        )
-        old = initial_record.attribute_value("Footwork")
-        value = 0 if old else 200
-        data = {"player_id": player_id, "attribute": "Footwork", "value": value}
-        set_command = command(
-            opening, "set-player-attribute", name="reviewed-attribute-set", data=data
-        )
         before = _dump(path)
-        code, preview = _request("POST", target.url + "/preview", set_command)
-        assert code == 200, preview
-        impact = preview["impact"]
-        expected_attributes = [
-            [name, value if name == "Footwork" else rating]
-            for name, rating in initial_record.attributes
-        ]
-        expected_record = prior["record"] | {"attributes": expected_attributes}
-        expected_ovr = PlayerSportingRecord.model_validate_json(json.dumps(expected_record)).ovr
-        assert impact == {
-            "schema_version": "native_player_attribute_set.v1",
-            "origin": "Manual",
-            "effective_week": opening["state"]["week"],
-            "player_id": player_id,
-            "attribute": "Footwork",
-            "value_before": old,
-            "value_after": value,
-            "ovr_before": initial_record.ovr,
-            "ovr_after": expected_ovr,
-        }
-        request = {
-            "command": set_command,
-            "expected_preview_fingerprint": preview["preview_fingerprint"],
-            "explicit_confirmation": True,
-        }
-        for invalid in (
-            {"value": True},
-            {"value": "110"},
-            {"value": 201},
-            {"attribute": "OVR"},
-            {"player_id": "missing-player"},
-            {"unexpected": True},
-        ):
-            status, rejection = _request(
-                "POST", target.url + "/preview",
-                set_command | {"data": data | invalid},
-            )
-            assert status == 409, rejection
-        status, rejection = _request(
-            "POST", target.url + "/execute",
-            request | {"expected_preview_fingerprint": "0" * 64},
-        )
-        assert status == 409, rejection
+        request, impact, expected_record = _review_set(target, opening, prior)
+        set_command = request["command"]
+        _reject_invalid_set_requests(target, request)
         status, rejection = _request(
             "POST", original.url + "/preview",
-            command(original_view, "set-player-attribute", data=data),
+            command(original_view, "set-player-attribute", data=set_command["data"]),
         )
         assert status == 409 and "native fork" in rejection["detail"]["message"]
         assert _dump(path) == before
 
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            retries = list(pool.map(
-                lambda _: _request("POST", target.url + "/execute", request), range(2)
-            ))
-        assert retries[0] == retries[1] and retries[0][0] == 201
-        _, result = retries[0]
-        assert result["impact"] == impact and result["manual_save_required"]
-        after = target.view()
-        assert not after["saved"]
-        assert after["draft_version"] == opening["draft_version"] + 1
-        assert after["saved_head_revision_id"] == opening["saved_head_revision_id"]
-        stale = set_command | {"command_id": "different-command-stale-basis"}
-        assert _request("POST", target.url + "/preview", stale)[0] == 409
-        conflict = request | {"command": set_command | {"audit_reason": "different"}}
-        assert _request("POST", target.url + "/execute", conflict)[0] == 409
+        _apply_set(target, request, opening, impact)
         assert _player(target, player_id)["record"] == expected_record
         assert _player(target, peer_id)["record"] == peer_before
         assert _player(original, player_id)["record"] == prior["record"]
 
         saved = target.save()
-        expected_audit = {
-            **impact,
-            "command_id": set_command["command_id"],
-            "operator_label": set_command["operator_label"],
-            "audit_reason": set_command["audit_reason"],
-        }
-        assert saved["change_summary"]["manual_player_attribute_changes"] == [expected_audit]
-        assert saved["parent_revision_id"] == opening["saved_head_revision_id"]
+        _assert_saved_audit(saved, request, opening, impact)
         assert original.view() == original_view
         assert target.view()["saved"]
 

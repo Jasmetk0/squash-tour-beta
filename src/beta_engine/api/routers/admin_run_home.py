@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -22,7 +23,10 @@ from beta_engine.application.run_saved_tour_read_model import (
 from beta_engine.application.saved_player_match_detail import (SavedPlayerMatchDetail, resolve_saved_player_match_detail)
 from beta_engine.infrastructure.db.simulation_slot_state import load_saved_simulation_slot_component
 from beta_engine.application.saved_player_profile import (SavedPlayerProfile, resolve_saved_player_profile)
-from beta_engine.application.saved_players_inventory import (SavedPlayersInventory, resolve_saved_players_inventory)
+from beta_engine.application.saved_players_inventory import (
+    SavedPlayersInventory, SavedPlayersInventoryQuery,
+    resolve_native_fork_players_inventory, resolve_saved_players_inventory,
+)
 from beta_engine.application.saved_player_match_history import (SavedPlayerMatchHistory, resolve_saved_player_match_history)
 from beta_engine.application.run_home_player_identity import (
     SavedHomePlayerIdentities,
@@ -291,32 +295,27 @@ def get_saved_players_inventory(
 ) -> SavedPlayersInventory:
     """Server-paged canonical present-time roster from the exact Saved HEAD."""
     repository = runtime.repository
-    run = repository.get_run_container(run_id=run_id)
-    branch = repository.get_run_branch(branch_id=branch_id)
-    if run is None or branch is None or branch.run_id != run_id:
-        raise HTTPException(status_code=404, detail="Product Run / Branch was not found")
     try:
-        state = repository.get_branch_revision_state(branch_id=branch_id)
-        revision = state.saved_revision
-        if (state.run_id, state.branch_id, revision.run_id, revision.branch_id) != (
-            run_id, branch_id, run_id, branch_id
-        ) or revision.revision_id != branch.saved_head_revision_id:
-            raise ValueError("Saved Players HEAD belongs to another Run / Branch")
-        return resolve_saved_players_inventory(
-            run_id=run_id, branch_id=branch_id, saved_revision_id=revision.revision_id,
-            initial_world=load_saved_initial_world(
-                revision.payload, run_id=run_id, branch_id=branch_id,
-            ),
-            prospect_source=load_saved_run_prospect_source(
-                revision.payload, run_id=run_id,
-            ),
-            ranking=load_saved_ranking_component(
-                revision.payload, run_id=run_id, branch_id=branch_id,
-            ),
-            search=search, country_code=country_code, status_filter=status_filter,
-            ranking_status_filter=ranking_status_filter,
-            include_prepared=include_prepared, offset=offset, limit=limit,
-        )
+        with _saved_player_revision_context(repository, run_id, branch_id) as (session, revision):
+            query = dict(
+                run_id=run_id, branch_id=branch_id, saved_revision_id=revision.revision_id,
+                search=search, country_code=country_code, status_filter=status_filter,
+                ranking_status_filter=ranking_status_filter, include_prepared=include_prepared,
+                offset=offset, limit=limit,
+            )
+            if revision.payload_schema_version == SAVED_SCHEMA:
+                from beta_engine.application.native_fork_publication import publication_identity_inputs
+
+                native, world, prospects = publication_identity_inputs(repository, session, revision)
+                return resolve_native_fork_players_inventory(
+                    native, world, prospects, SavedPlayersInventoryQuery(**query),
+                )
+            return resolve_saved_players_inventory(
+                initial_world=load_saved_initial_world(revision.payload, run_id=run_id, branch_id=branch_id),
+                prospect_source=load_saved_run_prospect_source(revision.payload, run_id=run_id),
+                ranking=load_saved_ranking_component(revision.payload, run_id=run_id, branch_id=branch_id),
+                **query,
+            )
     except (ValueError, KeyError, TypeError) as exc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -326,9 +325,9 @@ def get_saved_players_inventory(
 
 def _identity_sources(repository, session, revision, ids):
     if revision.payload_schema_version == SAVED_SCHEMA:
-        from beta_engine.application.native_fork_publication import publication_identity_world
+        from beta_engine.application.native_fork_publication import publication_identity_inputs
 
-        world = publication_identity_world(repository, session, revision)
+        _, world, _ = publication_identity_inputs(repository, session, revision)
         if (world.run_id, world.branch_id) != (revision.run_id, revision.branch_id):
             raise ValueError("Native player identity belongs to another Saved Run/Branch")
         return resolve_native_fork_home_player_identities(
@@ -344,7 +343,8 @@ def _identity_sources(repository, session, revision, ids):
     )
 
 
-def _read_saved_identity_context(repository, run_id, branch_id, ids):
+@contextmanager
+def _saved_player_revision_context(repository, run_id, branch_id):
     with repository._session_factory() as session, native_read_proof_scope():
         session.execute(text("BEGIN"))
         branch = session.get(RunBranchModel, branch_id)
@@ -355,7 +355,12 @@ def _read_saved_identity_context(repository, run_id, branch_id, ids):
         if (state.run_id, state.branch_id, revision.run_id, revision.branch_id) != (
             run_id, branch_id, run_id, branch_id
         ) or revision.revision_id != branch.saved_head_revision_id:
-            raise ValueError("Saved player identity HEAD belongs to another Run/Branch")
+            raise ValueError("Saved player HEAD belongs to another Run/Branch")
+        yield session, revision
+
+
+def _read_saved_identity_context(repository, run_id, branch_id, ids):
+    with _saved_player_revision_context(repository, run_id, branch_id) as (session, revision):
         return revision, _identity_sources(repository, session, revision, ids)
 
 

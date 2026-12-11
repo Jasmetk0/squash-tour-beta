@@ -28,6 +28,7 @@ from beta_engine.application.atp_saved_snapshot_week_preview import (
     build_saved_atp_reference_week_mapping,
 )
 from beta_engine.application.atp_saved_tour_source import read_saved_atp_source
+from beta_engine.application.grand_slam_saved_week_preview import preview_saved_grand_slam_weeks
 from beta_engine.application.run_calendar_read_authority import resolve_saved_run_calendar
 from beta_engine.application.atp_earth_week_mapping import (
     SOURCE_FILE as ATP_DATE_SOURCE_FILE, build_projection,
@@ -451,6 +452,34 @@ def preview_saved_atp_reference_against_saved_run_calendar(
                 "message": str(exc),
             },
         ) from exc
+
+
+@router.get("/saved-source-grand-slam-calendar/run-week-preview")
+def preview_saved_grand_slam_against_run_calendar(
+    run_id: str,
+    branch_id: str,
+    runtime: ApiRuntime = Depends(get_runtime),
+):
+    """Read the Grand Slam Main windows and Run clock from one Saved Revision."""
+    try:
+        with runtime.repository._session_factory() as session:
+            session.connection().exec_driver_sql("BEGIN")
+            clock, revision, state = read_saved_atp_source(
+                session, run_id=run_id, branch_id=branch_id
+            )
+            report = preview_saved_grand_slam_weeks(calendar=clock, state=state)
+    except ValueError as exc:
+        raise HTTPException(
+            409,
+            detail={"code": "grand_slam_saved_run_week_preview_conflict", "message": str(exc)},
+        ) from exc
+    return {
+        **report,
+        "run_id": run_id,
+        "branch_id": branch_id,
+        "saved_head_revision_id": revision.revision_id,
+        "saved_package_origin_branch_id": revision.branch_id,
+    }
 
 
 @router.post("/source-atp-reference-calendar/preview")

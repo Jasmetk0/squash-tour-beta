@@ -5,9 +5,11 @@ from urllib.parse import quote
 
 import pytest
 
-from beta_engine.application.atp_earth_week_mapping import map_one
 from beta_engine.application.atp_historical_calendar_adapter import CALENDAR_SETUP_ID
-from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.application.grand_slam_saved_week_preview import (
+    GRAND_SLAM_CALENDAR_ID,
+    GRAND_SLAM_OCCURRENCE_KIND,
+)
 from test_simulation_api import ApiServer, _request
 
 
@@ -33,9 +35,10 @@ def _grand_slam_reference_fixture():
     kinds = {
         "Category": "tennis.grand_slam.category.test_reference.v1",
         "Series": "tennis.grand_slam.series.test_reference.v1",
-        "Calendar": "tennis.grand_slam.occurrence.test_reference.v1",
+        "Calendar": GRAND_SLAM_OCCURRENCE_KIND,
     }
     ids = {kind: f"test_grand_slam_{kind.lower()}" for kind in kinds}
+    ids["Calendar"] = GRAND_SLAM_CALENDAR_ID
 
     def entity(kind, key, payload, references=()):
         return {
@@ -101,6 +104,7 @@ def test_atp_1990_reference_setup_preserves_separate_tour_sources(tmp_path):
         target = f"/{run_id}/branches/{branch_id}"
         packages_path = "/admin/runs" + target + "/packages"
         draft_path = "/run-containers" + target + "/working-draft"
+        grand_slam_preview_path = packages_path + "/saved-source-grand-slam-calendar/run-week-preview"
         packages_url = server.base_url + packages_path
         draft_url = server.base_url + draft_path
         code, initial_draft = _request("GET", draft_url)
@@ -158,6 +162,13 @@ def test_atp_1990_reference_setup_preserves_separate_tour_sources(tmp_path):
             code, draft = _request("GET", draft_url)
             assert code == 200, draft
             assert draft["base_saved_revision_id"] == saved_head
+            if source == packages_url + "/":
+                code, rejected = _request("GET", server.base_url + grand_slam_preview_path)
+                assert code == 409, rejected
+                assert rejected["detail"]["code"] == "grand_slam_saved_run_week_preview_conflict"
+                assert rejected["detail"]["message"] == (
+                    "Grand Slam Calendar Package is not in the Saved Revision"
+                )
             code, saved = _request("POST", draft_url + "/save", {
                 "expected_draft_version": staged["draft_version"],
             })
@@ -241,38 +252,31 @@ def test_atp_1990_reference_setup_preserves_separate_tour_sources(tmp_path):
             assert [(week["season_index"], week["season_week"])
                     for week in event["run_weeks"]] == [(1, 1)]
 
-        # The ATP Tour HTTP preview accepts only the full ATP Tour source.
-        # Reuse its per-occurrence mapper and verified Run clock for the independent fixture.
-        clock = RunCalendar.from_metadata(mapping["calendar"])
-        saved_main_windows = {
-            row["source_entity_id"]: row["payload"]
-            for row in reopened_packages["state"]["entities"]
-            if row["source_package_id"] == "test_grand_slam_calendar"
+        code, grand_slam_preview = _request("GET", reopened.base_url + grand_slam_preview_path)
+        assert code == 200, grand_slam_preview
+        assert grand_slam_preview["saved_head_revision_id"] == saved_head
+        assert grand_slam_preview["calendar"] == mapping["calendar"]
+        version = versions[GRAND_SLAM_CALENDAR_ID]
+        assert grand_slam_preview["source_package"] == {
+            key: version[key] for key in ("package_id", "source_version", "source_fingerprint")
         }
-        assert len(saved_main_windows) == 8
+        assert grand_slam_preview["source_reference_only"] is True
+        events = {event["source_identity"]: event for event in grand_slam_preview["events"]}
+        assert len(grand_slam_preview["events"]) == len(events) == 8
         for year, series_id, start_date, end_date, first_week in GRAND_SLAM_MAIN_WINDOWS:
-            occurrence_id = f"atp_{year}_{series_id}"
-            payload = saved_main_windows[occurrence_id]
-            assert (payload["start_date"], payload["end_date"]) == (start_date, end_date)
-            projected = map_one(
-                season_year=payload["reference_year"],
-                series_id=payload["series_id"],
-                start_date=payload["start_date"],
-                end_date=payload["end_date"],
-                year_source_status="played",
-            )
-            assert projected["source_identity"] == occurrence_id
-            assert projected["mapping_rule"] == "two_source_iso_weeks"
-            season_index = year - clock.start_year
-            positions = [
-                clock.calendar_to_season(week["calendar_year"], week["year_week"])
-                for week in projected["mapped_year_weeks"]
-            ]
-            assert positions == [
-                clock.season_to_calendar(season_index, week)
+            event = events[f"atp_{year}_{series_id}"]
+            assert event["source_series_id"] == series_id
+            assert event["source_archive_year"] == year
+            assert (event["source_start_date"], event["source_end_date"]) == (start_date, end_date)
+            assert event["mapping_rule"] == "two_source_iso_weeks"
+            assert event["run_weeks"] == [
+                {
+                    "season_index": year - calendar["start_year"], "season_week": week,
+                    "calendar_year": year, "year_week": week,
+                }
                 for week in (first_week, first_week + 1)
             ]
-            assert projected["source_finish_iso_week"] == {
+            assert event["source_finish_iso_week"] == {
                 "calendar_year": year, "year_week": first_week + 1,
             }
 

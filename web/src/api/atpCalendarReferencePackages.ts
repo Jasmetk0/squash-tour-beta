@@ -43,8 +43,11 @@ const canonicalYearPartition=(dated:unknown,undated:unknown):boolean => {
 }
 
 export function validATPCalendarCatalog(v:unknown):v is ATPCalendarReferenceCatalog {
+  // The Setup version identifies source content. New profiles can bump it
+  // while the catalog contract and its four children keep the same shape.
   if(!record(v)||v.package_id!==ATP_CALENDAR_REFERENCE_SETUP_ID||
-    v.package_type!=='Setup'||(v.source_version!==1&&v.source_version!==2&&v.source_version!==3)||
+    v.package_type!=='Setup'||typeof v.source_version!=='number'||
+    !Number.isSafeInteger(v.source_version)||v.source_version<1||
     !fingerprint(v.source_fingerprint)||v.usage!==(v.source_version===1?'source_reference_only_no_playable_calendar':'saved_reference_calendar_with_explicit_squash_sporting_profiles')||
     !record(v.reference_span)||v.reference_span.from!==1990||v.reference_span.to!==2026||
     !canonicalYearPartition(v.dated_years,v.undated_years)||
@@ -220,4 +223,44 @@ export function validSavedATPRunWeekPreview(
     v.outside_horizon.every(row=>verifiedSource(row)&&
       Array.isArray(row.outside_year_weeks)&&row.outside_year_weeks.length>=1&&
       row.outside_year_weeks.every(yearWeek))&&identities.size===Object.keys(selected).length
+}
+
+export type SavedGrandSlamWeekPreview = {
+  source_package: { source_version: number }
+  events: {
+    source_identity: string
+    source_series_id: string
+    source_archive_year: number
+    source_start_date: string
+    source_end_date: string
+    run_weeks: ATPRunWeek[]
+  }[]
+}
+
+export function validSavedGrandSlamWeekPreview(
+  value: unknown, runId: string, branchId: string, revisionId: string,
+): value is SavedGrandSlamWeekPreview {
+  if (!record(value) || value.schema_version !== 'grand_slam_saved_run_week_preview.v1' ||
+    value.run_id !== runId || value.branch_id !== branchId ||
+    value.saved_head_revision_id !== revisionId || value.source_reference_only !== true ||
+    !record(value.calendar) || value.calendar.weeks_per_year !== 52 ||
+    !record(value.source_package) || value.source_package.package_id !== 'calendar-grand-slams' ||
+    !positiveInt(value.source_package.source_version) || value.source_package.source_version < 1 ||
+    !fingerprint(value.source_package.source_fingerprint) ||
+    !Array.isArray(value.events) || value.events.length === 0) return false
+
+  const identities = new Set<string>()
+  return value.events.every((event: unknown) => {
+    if (!record(event) || typeof event.source_series_id !== 'string' ||
+      !positiveInt(event.source_archive_year) ||
+      typeof event.source_identity !== 'string' ||
+      event.source_identity !== `atp_${event.source_archive_year}_${event.source_series_id}` ||
+      identities.has(event.source_identity) ||
+      !dateString(event.source_start_date) || !dateString(event.source_end_date) ||
+      event.source_start_date > event.source_end_date ||
+      !Array.isArray(event.run_weeks) || !event.run_weeks.length ||
+      !event.run_weeks.every(runWeek)) return false
+    identities.add(event.source_identity)
+    return true
+  })
 }

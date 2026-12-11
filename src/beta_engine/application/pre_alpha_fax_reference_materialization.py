@@ -22,6 +22,7 @@ from beta_engine.application.pre_alpha_fax_acceptance_profile import (
     PreAlphaFaxAcceptanceProfile,
     PreAlphaFaxAcceptanceProfileService,
 )
+from beta_engine.application.pre_alpha_fax_reference_finals import FaxReferenceFinalsPlan
 from beta_engine.application.pre_alpha_fax_reference_opening import (
     OPENING_BLOCKER,
     with_opening_plan,
@@ -48,7 +49,8 @@ from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 
 class CalendarDocumentSource(Protocol):
     def build_document(
-        self, season: str, *, source_version: int = 1
+        self, season: str, *, source_version: int = 1,
+        finals_plan: FaxReferenceFinalsPlan | None = None,
     ) -> CanonicalPackageDocument: ...
 
 
@@ -67,6 +69,7 @@ class PreAlphaFaxReferenceRequest(BaseModel):
     automatic_retirement_age: int = Field(default=46, ge=16, le=120)
 
     opening_plan: dict[str, JsonValue] | None = None
+    finals_plan: FaxReferenceFinalsPlan | None = None
 
     @model_serializer(mode="wrap")
     def serialize_request(self, handler):
@@ -74,6 +77,8 @@ class PreAlphaFaxReferenceRequest(BaseModel):
         result = handler(self)
         if self.opening_plan is None:
             result.pop("opening_plan", None)
+        if self.finals_plan is None:
+            result.pop("finals_plan", None)
         return result
 
     @model_validator(mode="after")
@@ -152,7 +157,14 @@ class PreAlphaFaxReferenceMaterializationService:
         self, request: PreAlphaFaxReferenceRequest
     ) -> tuple[CanonicalPackageDocument, CanonicalPackageDocument]:
         world = self.world_adapter.build_document(request.world_package_id)
-        calendar = self.calendar_adapter.build_document(request.season)
+        if request.finals_plan is None:
+            calendar = self.calendar_adapter.build_document(request.season)
+        else:
+            if world.package_id != "official_fax_world" or world.source_version != 1:
+                raise ValueError("The test Finals plan requires the copied FAX V1 World")
+            calendar = self.calendar_adapter.build_document(
+                request.season, finals_plan=request.finals_plan,
+            )
         return world, with_opening_plan(world, calendar, request.opening_plan)
 
     @staticmethod

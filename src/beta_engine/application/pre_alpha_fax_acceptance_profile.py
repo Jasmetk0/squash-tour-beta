@@ -19,6 +19,10 @@ from beta_engine.application.calendar_package_run_adapter import (
 from beta_engine.application.pre_alpha_fax_acceptance_calendar_source import (
     fax_reference_point_blocker,
 )
+from beta_engine.application.pre_alpha_fax_reference_finals import (
+    FINALS_KEY,
+    FaxReferenceFinalsPlan,
+)
 from beta_engine.application.pre_alpha_fax_reference_opening import (
     OPENING_BLOCKER,
     OPENING_DETAIL,
@@ -123,6 +127,31 @@ def _saved_inputs_match(session, *, run_id, branch_id, world, package_state):
     saved_world = load_saved_initial_world(payload, run_id=run_id, branch_id=head.branch_id)
     saved_packages = load_saved_run_package_state(payload, run_id=run_id, branch_id=head.branch_id)
     return saved_world == world and saved_packages == package_state
+
+
+def _finals_issue(package_state, package_id, events):
+    plans = [
+        version.provenance[FINALS_KEY] for version in package_state.package_versions
+        if version.package_id == package_id and FINALS_KEY in version.provenance
+    ]
+    if not plans:
+        return None
+    try:
+        plan = FaxReferenceFinalsPlan.model_validate(plans[-1])
+        plan.validate_calendar(events)
+    except ValueError:
+        return PreAlphaFaxAcceptanceIssue(
+            severity="error", code="FAX_FINALS_PLAN_INVALID",
+            message="Review the Finals field, source Editions and awards against the copied Calendar plan.",
+        )
+    return PreAlphaFaxAcceptanceIssue(
+        severity="info", code="FAX_FINALS_PLANNED",
+        message=(
+            f"{plan.finals_event_id} is scheduled in W{plan.play_week} for {plan.capacity} players. "
+            f"Race Best {plan.race_best_n} requires the W{plan.cutoff_week} publication. "
+            "Calendar inputs alone do not establish qualification or results."
+        ),
+    )
 
 
 class PreAlphaFaxAcceptanceProfileService:
@@ -308,6 +337,9 @@ class PreAlphaFaxAcceptanceProfileService:
                 )
 
             if calendar is not None:
+                finals_issue = _finals_issue(package_state, package_id, calendar.calendar.events)
+                if finals_issue is not None:
+                    issues.append(finals_issue)
                 issues.append(
                     PreAlphaFaxAcceptanceIssue(
                         severity="info",

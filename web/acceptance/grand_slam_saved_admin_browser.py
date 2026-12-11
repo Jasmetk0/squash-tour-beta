@@ -3,6 +3,8 @@
 import argparse
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 from contextlib import contextmanager
@@ -143,7 +145,10 @@ def main():
     with sync_playwright() as driver, serve(
         frontend, artifacts / "vite.log", web, env={**os.environ, "VITE_API_BASE_URL": api}
     ):
-        browser = driver.chromium.launch()
+        browser = driver.chromium.launch(
+            executable_path=shutil.which("google-chrome"),
+            args=["--no-sandbox", "--disable-dev-shm-usage"],
+        )
         with serve(backend, artifacts / "api.log", api + "/health"):
             page = browser.new_page()
             page.set_default_timeout(120_000)
@@ -156,7 +161,10 @@ def main():
             initial = request("GET", draft_url, 200)
             assert initial["status"] == "clean"
             select_target(page, web + "/admin/packages/world/atp_earth/apply", run_id, branch_id)
-            page.get_by_role("button", name="Select all valid", exact=True).click()
+            countries = page.locator("details.package-apply-group").filter(
+                has=page.locator("summary").filter(has_text=re.compile(r"^countries\b")),
+            )
+            countries.get_by_role("checkbox", name=re.compile(r"/CZE\b", re.I)).check()
             world_head = apply_package(
                 page, draft_url, initial["base_saved_revision_id"],
                 "I reviewed the exact selection, changes and target Branch.",
@@ -230,7 +238,8 @@ def main():
                 "before_save_http_status": 409, "after_restart": result,
                 "rendered_rows": rows.count(), "working_draft_unchanged": True,
                 "atp_tour_rendered_rows_by_year": atp_counts,
-                "world_saved_head": world_head, "tour_saved_head": tour_head,
+                "world_saved_head": world_head, "world_selection": ["CZE"],
+                "tour_saved_head": tour_head,
                 "commit": os.environ.get("GITHUB_SHA"),
             }, indent=2), encoding="utf-8")
             browser.close()

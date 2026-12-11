@@ -24,6 +24,12 @@ do příslušného Master checkpointu a konkrétních balíčků.
 Tento adresář je pracovní sešit, nikoli druhý produktový canon nebo hotový
 importovatelný balíček.
 
+**Vše je pracovní návrh.** Radimovo potvrzení zde znamená souhlas s aktuální
+variantou, kterou lze kdykoliv znovu otevřít a změnit. Ani potvrzený návrh
+není definitivní canon nebo pokyn k implementaci. Existující pravidla Masteru
+zůstávají platná ve svém původním rozsahu. Finální schválení a převod do
+produkčních balíčků jsou samostatné kroky.
+
 ## Obsah
 
 | Soubor | Co v něm rozvíjíme |

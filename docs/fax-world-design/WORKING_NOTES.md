@@ -4,6 +4,11 @@ Tento soubor je lokální sešit návrhového PR. Canon zůstává v Masteru
 a novějších výslovných rozhodnutích vlastníka.
 Stávající pravidla odkazujeme; nekopírujeme sem druhý úplný registr.
 
+V celém sešitu výraz „potvrzeno v tomto chatu“ znamená přijetí aktuální
+pracovní varianty návrhu, nikoli definitivní schválení canonu. Značky
+[DECIDED] odkazující na Master popisují jeho dosavadní autoritu; nemění ji
+pouhé převzetí do sešitu. Viz FAX-WORK-004.
+
 ## 1. Potvrzená organizace práce
 
 ### FAX-WORK-001 — vyhrazený návrhový prostor
@@ -48,6 +53,15 @@ Stávající pravidla odkazujeme; nekopírujeme sem druhý úplný registr.
   nová rozhodnutí světa.
 - **Hranice:** připomínka nemění obecná pravidla enginu ani nepředstavuje
   potvrzení dosud nepředložených kategorií, zemí nebo číselných parametrů.
+
+### FAX-WORK-004 — vše je pracovní návrh
+
+- **Stav:** [DECIDED — pravidlo organizace práce, nikoli sportovní canon].
+- **Datum:** 11. 12. 2026, Europe/Prague.
+- **Zdroj:** Radim: „a samozřejmě vše co tu děláme jsou jen návrhy“.
+- **Význam potvrzení:** souhlas přijímá konkrétní variantu jako aktuální pracovní návrh. I přijaté varianty můžeme později upravit, porovnat nebo nahradit.
+- **Rozlišení:** dosavadní pravidla Masteru si zachovávají svůj původní stav; zde je používáme jako výchozí podklad. Žádné zdejší potvrzení samo o sobě nemění Master ani nezakládá definitivní canon FAX.
+- **Převod:** finální schválení konkrétního obsahu, povolení jeho implementace či přenosu do produkčního balíčku a merge jsou samostatné výslovné kroky. B2 nadále čeká na odpověď; tento pokyn jej nepotvrzuje.
 
 ## 2. Potvrzený kalendář FAX
 
@@ -142,7 +156,7 @@ přesně vybrané řádky a upravit konkrétní položku.
 **Samostatně otevřené:** přesná sportovní hierarchie, bodové tabulky,
 prize money, formáty, kapacity pavouků, kvalifikace, počty ročníků,
 konkrétní hostitelé a termíny. Potvrzení katalogu je automaticky neurčí.
-Pořadí položek tabulky samo neurčuje `tier_rank); zvláštní soutěže
+Pořadí položek tabulky samo neurčuje `tier_rank`; zvláštní soutěže
 jako šampionáty a Finals se nesmějí bez rozhodnutí vydávat za běžné
 srovnatelné tiery. Čísla v názvech Challenger/Future zde nejsou nově
 potvrzenou bodovou tabulkou.

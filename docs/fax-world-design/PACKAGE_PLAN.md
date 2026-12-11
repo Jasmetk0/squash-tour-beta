@@ -3,6 +3,9 @@
 **Stav:** pracovní mapa podle Masteru v90 §§4.1–4.11.
 Význam již schválených typů přebíráme; konkrétní nové FAX payloady
 a jejich převod do produkce zde ještě neschvalujeme.
+I vlastníkem potvrzená varianta je pouze aktuálním pracovním návrhem, dokud
+neproběhne samostatné výslovné finální schválení konkrétního obsahu a jeho
+převodu. Toto nemění již platnou autoritu Masteru.
 
 ## Konkrétní obsah a podklad enginu
 

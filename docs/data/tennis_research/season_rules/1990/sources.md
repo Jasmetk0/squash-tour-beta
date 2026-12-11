@@ -22,5 +22,6 @@ Záznam rešerše 2026-12-06. Bez normativního ATP Tour rulebooku 1990; online 
 | ATP90-17 | [SCMP, How players tot up those ranking points, 20.3.1998](https://www.scmp.com/article/233993/how-players-tot-those-ranking-points) | Dobový popis bonusů a finančních kategorií v 90. letech, nikoli přímá sazba pro 1990. |
 | ATP90-18 | [ITF, ATP and WTA points (2019)](https://www.world.tennis/media/2213/atp-and-wta-points.pdf), PDF s. 7, Rankings history | Vizuálně zkontrolováno: změna definice year-end 1991, Race 2000. Údaj o týdenní publikaci od března 1990 na téže straně patří WTA, ne ATP. |
 | ATP90-19 | [Washington Post, Agassi, Edberg to meet in ATP finale, 18.11.1990](https://www.washingtonpost.com/archive/sports/1990/11/18/agassi-edberg-to-meet-in-atp-finale/d5fccd05-0eb0-4b69-89c5-c6305acb067c/) | Dobová zpráva po SF, potvrzuje den finále a částku za titul. |
+| ATP90-20 | [Tennis Australia, 1990 ATP Player Guide, 2012.674](https://victoriancollections.net.au/items/542cc4f59821f5030c9118d3) | Sbírkový záznam fyzického dobového průvodce. Obsah a strany předpisů otevřené. |
 
 Další cíle: 1990 ATP Tour Official Guide / rulebook, 1990 ITF Rules of Tennis a Grand Slam regulations, World of Tennis 1991 (ročenka sezony 1990), archiv ATP International Tennis Weekly a jednotlivé tournament fact sheets. Dosud nezískáno.

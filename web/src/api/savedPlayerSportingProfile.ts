@@ -20,6 +20,10 @@ export type SavedPlayerSportingProfile = {
   } | null
 }
 
+export type HistoricalSavedPlayerSportingProfile = SavedPlayerSportingProfile & {
+  revision_branch_id: string
+}
+
 type ProfileScope = { runId: string; branchId: string; savedHead: string; playerId: string }
 
 function validValue(value: unknown, maximum: number): boolean {

@@ -1,7 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { getSavedPlayerSportingProfile } from '../api/client'
+import { useState } from 'react'
+import { getHistoricalSavedPlayerSportingProfile, getSavedPlayerSportingProfile } from '../api/client'
+import type { SavedRevisionHistoryEntry } from '../api/types'
 import { validSavedPlayerSportingProfile, type SavedPlayerSportingProfile } from '../api/savedPlayerSportingProfile'
 import { formatApiError } from '../utils/apiErrors'
+import { SavedPlayerAttributeRevisionPicker } from './SavedPlayerAttributeRevisionPicker'
 
 const groupNames = {
   Technical: 'Technika', Move: 'Pohyb', Tactics: 'Taktika',
@@ -14,7 +17,7 @@ function SavedSportingValues({ sporting, cs }: {
 }): JSX.Element {
   return <>
     <dl className="metadata-list">
-      <dt>{cs ? 'Aktuální OVR' : 'Current OVR'}</dt><dd>{sporting.ovr}</dd>
+      <dt>OVR</dt><dd>{sporting.ovr}</dd>
       <dt>{cs ? 'Potenciál (OVR)' : 'Potential OVR'}</dt><dd>{sporting.potential_ovr}</dd>
       <dt>{cs ? 'Forma' : 'Form'}</dt><dd>{sporting.current_form}</dd>
       <dt>{cs ? 'Rozehranost' : 'Sharpness'}</dt><dd>{sporting.match_sharpness}</dd>
@@ -49,11 +52,28 @@ function SportingProfile({ profile, scope }: { profile: SavedPlayerSportingProfi
   return <SavedSportingValues sporting={profile.sporting} cs={cs} />
 }
 
-export function SavedPlayerAttributesPanel(props: Props): JSX.Element {
+async function readHistoricalSporting(
+  scope: Props, entry: SavedRevisionHistoryEntry,
+): Promise<SavedPlayerSportingProfile> {
+  const data = await getHistoricalSavedPlayerSportingProfile(
+    scope.runId, scope.branchId, entry.revision_id, scope.playerId,
+  )
+  if (!data || data.revision_branch_id !== entry.revision_branch_id) {
+    throw new Error(scope.cs
+      ? 'Atributy neodpovídají původní větvi uložené revize.'
+      : 'The attributes do not match the Saved Revision owner.')
+  }
+  return data
+}
+
+function SportingRead({ props, entry }: { props: Props; entry?: SavedRevisionHistoryEntry }): JSX.Element {
   const { runId, branchId, savedHead, playerId, cs } = props
+  const revisionId = entry?.revision_id ?? savedHead
   const read = useQuery({
-    queryKey: ['saved-player-sporting-profile', runId, branchId, savedHead, playerId],
-    queryFn: () => getSavedPlayerSportingProfile(runId, branchId, savedHead, playerId),
+    queryKey: ['saved-player-sporting-profile', runId, branchId, revisionId, playerId, entry?.revision_branch_id],
+    queryFn: () => entry
+      ? readHistoricalSporting(props, entry)
+      : getSavedPlayerSportingProfile(runId, branchId, savedHead, playerId),
     retry: false,
   })
   let content
@@ -62,14 +82,32 @@ export function SavedPlayerAttributesPanel(props: Props): JSX.Element {
   } else if (read.isError) {
     content = <p role="alert">{formatApiError(read.error)}</p>
   } else {
-    content = <SportingProfile profile={read.data} scope={props} />
+    content = <SportingProfile profile={read.data} scope={{ ...props, savedHead: revisionId }} />
   }
 
-  return <section role="tabpanel" aria-label={cs ? 'Atributy' : 'Attributes'}>
-    <h3>{cs ? 'Sportovní atributy' : 'Sporting attributes'}</h3>
+  return <>
     {content}
     <button type="button" disabled={read.isFetching} onClick={() => { void read.refetch() }}>
       {cs ? 'Obnovit atributy' : 'Refresh attributes'}
     </button>
+  </>
+}
+
+function AttributesForPlayer(props: Props): JSX.Element {
+  const { cs } = props
+  const [showHistory, setShowHistory] = useState(false)
+  const [entry, setEntry] = useState<SavedRevisionHistoryEntry>()
+  return <section role="tabpanel" aria-label={cs ? 'Atributy' : 'Attributes'}>
+    <h3>{cs ? 'Sportovní atributy' : 'Sporting attributes'}</h3>
+    {showHistory
+      ? <SavedPlayerAttributeRevisionPicker {...props} selection={entry} onChange={setEntry} />
+      : <button type="button" onClick={() => setShowHistory(true)}>
+          {cs ? 'Vybrat uloženou revizi' : 'Choose Saved Revision'}
+        </button>}
+    <SportingRead props={props} entry={entry} />
   </section>
+}
+
+export function SavedPlayerAttributesPanel(props: Props): JSX.Element {
+  return <AttributesForPlayer key={JSON.stringify([props.runId, props.branchId, props.playerId])} {...props} />
 }

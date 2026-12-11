@@ -4638,6 +4638,15 @@ export function getSavedPlayerSportingProfile(
   )
 }
 
+export function getHistoricalSavedPlayerSportingProfile(
+  runId: string, branchId: string, revisionId: string, playerId: string,
+): Promise<import('./savedPlayerSportingProfile').HistoricalSavedPlayerSportingProfile> {
+  return request(
+    `/admin/runs/${encodeURIComponent(runId)}/branches/${encodeURIComponent(branchId)}`
+    + `/saved-revisions/${encodeURIComponent(revisionId)}/player-profiles/${encodeURIComponent(playerId)}/attributes`,
+  )
+}
+
 /** Strictly read-only saved Branch sporting summary, never legacy/Viewer/live. */
 export async function getSavedPlayerProfile(
   runId: string, branchId: string, playerId: string

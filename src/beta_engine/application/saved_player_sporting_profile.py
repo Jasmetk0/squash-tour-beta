@@ -59,20 +59,17 @@ def _saved_checkpoint(repository, revision, proofs):
     return checkpoint
 
 
-def resolve_saved_player_sporting_profile(repository, revision, *, player_id, proofs):
-    """The caller must authenticate this exact revision through the Saved lineage gate."""
-    profile = SavedPlayerSportingProfile(
-        run_id=revision.run_id, branch_id=revision.branch_id,
-        saved_revision_id=revision.revision_id, player_id=player_id,
-    )
-    checkpoint = _saved_checkpoint(repository, revision, proofs)
+
+def project_saved_player_sporting_values(
+    checkpoint, *, player_id: str,
+) -> SavedPlayerSportingValues | None:
     if checkpoint is None:
-        return profile
+        return None
     player = next((record for record in checkpoint.players if record.player_id == player_id), None)
     if player is None:
-        return profile
+        return None
     values = dict(player.attributes)
-    profile.sporting = SavedPlayerSportingValues(
+    return SavedPlayerSportingValues(
         ovr=player.ovr,
         potential_ovr=player.potential_ovr,
         current_form=player.current_form,
@@ -83,4 +80,13 @@ def resolve_saved_player_sporting_profile(repository, revision, *, player_id, pr
             for group, names in ATTRIBUTE_GROUPS.items()
         ],
     )
-    return profile
+
+
+def resolve_saved_player_sporting_profile(repository, revision, *, player_id, proofs):
+    """The caller must authenticate this exact revision through the Saved lineage gate."""
+    checkpoint = _saved_checkpoint(repository, revision, proofs)
+    return SavedPlayerSportingProfile(
+        run_id=revision.run_id, branch_id=revision.branch_id,
+        saved_revision_id=revision.revision_id, player_id=player_id,
+        sporting=project_saved_player_sporting_values(checkpoint, player_id=player_id),
+    )

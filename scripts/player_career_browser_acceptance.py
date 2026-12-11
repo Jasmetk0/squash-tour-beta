@@ -43,7 +43,13 @@ def exercise_manual_attribute(browser, server, web, root, player, source_head):
         page = context.new_page()
         page.set_default_timeout(60000)
         page.goto(web + path)
-        page.get_by_role("button", name="Set an attribute from this week").click()
+        editor = page.get_by_role("button", name="Set an attribute from this week")
+        try:
+            expect(editor).to_be_visible()
+        except AssertionError as exc:
+            page.screenshot(path=str(root / "manual-attribute-launch-failed.png"))
+            raise AssertionError(page.locator("body").inner_text()[-4000:]) from exc
+        editor.click()
         edit = page.get_by_role("region", name="Set an attribute from this week")
         edit.get_by_label("Attribute", exact=True).select_option("Footwork")
         edit.get_by_label("New value").fill(str(after))

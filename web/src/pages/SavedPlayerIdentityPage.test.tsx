@@ -8,10 +8,13 @@ const api=vi.hoisted(()=>({
   getSavedPlayerProfile:vi.fn(), getSavedPlayerSportingProfile:vi.fn(),
   getHistoricalSavedPlayerSportingProfile:vi.fn(), listSavedRevisionHistory:vi.fn(),
 }))
-const context=vi.hoisted(()=>({time:{mode:'present',viewCheckpointId:null},language:'en'}))
+const context=vi.hoisted(()=>({time:{mode:'present',viewCheckpointId:null},language:'en',fork:false}))
 vi.mock('../api/client',()=>({...api,ApiError:class ApiError extends Error{}}))
 vi.mock('../admin/AdminBranchContext',()=>({useAdminBranch:()=>({
-  selectedBranch:{run_id:'run-a',branch_id:'branch-a',saved_head_revision_id:'head-a'},
+  selectedBranch:{
+    run_id:'run-a',branch_id:'branch-a',saved_head_revision_id:'head-a',
+    status:'active',read_only:false,forked_from_branch_id:context.fork?'original':null,
+  },
   isLoading:false,error:null
 })}))
 vi.mock('../admin/AdminTimeContext',()=>({useAdminTime:()=>context.time}))
@@ -53,6 +56,7 @@ describe('Saved player profile',()=>{
     vi.clearAllMocks()
     context.time.mode='present'
     context.language='en'
+    context.fork=false
     api.getSavedPlayerProfile.mockResolvedValue(profile)
     api.getSavedPlayerSportingProfile.mockResolvedValue(attributesProfile)
   })
@@ -76,6 +80,15 @@ describe('Saved player profile',()=>{
     expect(screen.getAllByRole('rowheader')).toHaveLength(57)
     expect(screen.getByRole('heading', { name: 'Creativity' })).toBeInTheDocument()
     expect(screen.getByRole('row', { name: 'Technical attribute 0 0' })).toBeInTheDocument()
+  })
+  it('opens verified fork attributes when the overview has no published player identity', async () => {
+    context.fork = true
+    api.getSavedPlayerProfile.mockResolvedValue({ ...profile, identity: null })
+    api.getSavedPlayerSportingProfile.mockResolvedValue({ ...attributesProfile, sporting })
+    mount()
+    fireEvent.click(await screen.findByRole('button', { name: 'Attributes' }))
+    expect(await screen.findByRole('row', { name: 'Technical attribute 0 0' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Set an attribute from this week' })).toBeInTheDocument()
   })
   it('suppresses attributes from a foreign Saved Revision', async () => {
     api.getSavedPlayerSportingProfile.mockResolvedValue({

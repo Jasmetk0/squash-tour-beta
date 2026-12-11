@@ -35,6 +35,9 @@ standalone adapter supports one saved manual match between two players on one
 unforked Branch, with its initial and match Save. Its exact source/engine limits
 and ownership map are documented in
 [RUN_ARCHIVE_STANDALONE_COPY_V1.md](RUN_ARCHIVE_STANDALONE_COPY_V1.md).
+The v2 standalone adapter additionally preserves ordinary shared empty ancestry
+and subsequent Viewer-selection Saves around that one match; see
+[RUN_ARCHIVE_STANDALONE_COPY_V2.md](RUN_ARCHIVE_STANDALONE_COPY_V2.md).
 Other sporting/native records, restore checkpoints, unknown reference-bearing
 data, materialized fork roots, partial source archives and copy-of-copy remain
 explicit errors. No data is discarded to make a copy appear successful. The
@@ -151,8 +154,8 @@ Draft implementation until all applicable acceptance gates are satisfied.
 
 ## Next implementation boundaries
 
-The standalone v1 adapter covers only the exact one-match source documented
-above. Broader sporting/native histories and their complete reference maps
+The standalone v1 and v2 adapters cover their explicit one-match source and
+shared-history contracts above. Broader sporting/native histories and their complete reference maps
 remain to be implemented before additional Run copies are enabled.
 Confirmed replacement of an existing Run still requires its own independently
 recoverable complete backup, archive/target-state-bound review, crash recovery

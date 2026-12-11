@@ -118,17 +118,20 @@ describe('Admin explicitly reviewed independent copy',()=>{
     expect(screen.queryByRole('region',{name:/Saved Branch comparison|Porovnání uložených/})).not.toBeInTheDocument()
   })
 
-  it.each(['en','cs'] as const)('shows the server-verified standalone match scope in %s',async language=>{
+  it.each([
+    ['en','standalone_match_archive_copy.v1','one unforked Branch'],
+    ['cs','standalone_match_archive_copy.v1','v jedné nerozvětvené větvi'],
+    ['en','standalone_match_archive_copy.v2','ordinary Branches sharing the empty initial Save'],
+    ['cs','standalone_match_archive_copy.v2','běžné větve sdílející prázdný počáteční Save']
+  ] as const)('shows the server-verified %s %s scope',async (language,adapter,description)=>{
     mocks.language = language
     mocks.previewArchiveCopy.mockResolvedValueOnce({
-      ...archiveCopyReview(),copy_adapter:'standalone_match_archive_copy.v1'
+      ...archiveCopyReview(),copy_adapter:adapter
     })
     await openReview()
     await prepareCopy()
-    const scope = panel().querySelector('[data-copy-adapter="standalone_match_archive_copy.v1"]')
-    expect(scope).toHaveTextContent(language === 'cs' ?
-      'Jeden uložený samostatný zápas dvou ručně zadaných hráčů' :
-      'One saved standalone match between two manual players')
+    const scope = panel().querySelector('[data-copy-adapter="' + adapter + '"]')
+    expect(scope).toHaveTextContent(description)
     expect(scope).toHaveTextContent(language === 'cs' ? 'záznamy replay' : 'replay logs')
     expect(within(panel()).getByRole('button',{name:currentLabels().confirm})).toBeDisabled()
     expect(mocks.confirmArchiveCopy).not.toHaveBeenCalled()

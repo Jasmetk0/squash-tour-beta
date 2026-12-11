@@ -1,9 +1,10 @@
 /** File-bound supported archive copy DTOs. The backend remains the authority for conversion and provenance. */
 import type {SavedBranchImportPreview, SavedBranchImportConflict} from './runBranchArchiveImportPreview'
 
-export type ArchiveCopyAdapter = 'metadata_only_archive_copy.v1' | 'standalone_match_archive_copy.v1'
+export type ArchiveCopyAdapter = 'metadata_only_archive_copy.v1' | 'standalone_match_archive_copy.v1' |
+  'standalone_match_archive_copy.v2'
 const COPY_ADAPTERS: ReadonlySet<unknown> = new Set([
-  'metadata_only_archive_copy.v1','standalone_match_archive_copy.v1'
+  'metadata_only_archive_copy.v1','standalone_match_archive_copy.v1','standalone_match_archive_copy.v2'
 ])
 
 export type ArchiveCopyRequest = {

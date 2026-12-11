@@ -21,7 +21,10 @@ from beta_engine.application.run_archive_supported_copy_service import (
     SupportedArchiveCopy, build_supported_archive_copy,
     supported_copy_adapter, validate_supported_archive_copy,
 )
-from beta_engine.domain.run_archive_copy_origin import ADAPTER_VERSION, validate_copy_created_at
+from beta_engine.domain.run_archive_copy_origin import (
+    ADAPTER_VERSION, STANDALONE_ADAPTER_VERSION, STANDALONE_HISTORY_ADAPTER_VERSION,
+    validate_copy_created_at,
+)
 from beta_engine.domain.run_archive_copy_references import validate_identity_text
 from beta_engine.domain.run_branch_archive import Archive, decode, digest, encode, fail
 from beta_engine.domain.run_containers import (
@@ -34,6 +37,11 @@ from beta_engine.infrastructure.db.run_branch_archive import (
 
 OPERATION = "metadata_archive_copy.v1"
 STANDALONE_OPERATION = "standalone_archive_copy.v1"
+COPY_OPERATIONS = {
+    ADAPTER_VERSION: OPERATION,
+    STANDALONE_ADAPTER_VERSION: STANDALONE_OPERATION,
+    STANDALONE_HISTORY_ADAPTER_VERSION: "standalone_archive_copy.v2",
+}
 PREVIEW_SCHEMA = "run_archive_metadata_copy_preview.v1"
 RECEIPT_SCHEMA = "run_archive_metadata_copy_receipt.v1"
 
@@ -234,8 +242,7 @@ def _guard_bindings(command, request):
 
 def _request_fingerprint(command, request):
     return digest(encode({
-        "operation": (OPERATION if command.copy.adapter_version == ADAPTER_VERSION
-                      else STANDALONE_OPERATION),
+        "operation": COPY_OPERATIONS[command.copy.adapter_version],
         "command_id": command.plan.command_id,
         "source_archive_digest": command.source.raw_digest,
         "source_archive_size_bytes": command.source.size,

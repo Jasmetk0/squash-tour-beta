@@ -42,11 +42,11 @@ def _review_standalone(page, archive_file, context):
     return reviewed
 
 
-def _confirm_standalone(page, reviewed, context):
+def _confirm_standalone(page, reviewed, context, scope_description="v jedné nerozvětvené větvi"):
     page.get_by_role("combobox", name="Language / Jazyk").select_option("cs")
-    scope = page.locator('[data-copy-adapter="' + STANDALONE_ADAPTER + '"]')
+    scope = page.locator('[data-copy-adapter="' + reviewed["copy_adapter"] + '"]')
     expect(scope).to_contain_text("Jeden uložený samostatný zápas dvou ručně zadaných hráčů")
-    expect(scope).to_contain_text("v jedné nerozvětvené větvi")
+    expect(scope).to_contain_text(scope_description)
     page.get_by_label("Jméno operátora kopie").fill("Standalone copy browser")
     page.get_by_label("Důvod vytvoření kopie").fill("Přenesení jednoho uloženého ručního zápasu")
     button = page.get_by_role("button", name="Importovat jako kopii", exact=True)
@@ -77,7 +77,10 @@ def _confirm_standalone(page, reviewed, context):
         expect(page.get_by_role("link", name="Otevřít kopii Runu")).to_have_attribute(
             "href", "/admin/runs/" + reviewed["candidate"]["run_id"],
         )
-        page.screenshot(path=str(context.root / "standalone-copy-confirmed-cs.png"), full_page=True)
+        screenshot = "standalone-copy-confirmed-cs.png"
+        if reviewed["copy_adapter"] != STANDALONE_ADAPTER:
+            screenshot = "standalone-history-" + receipt["run_id"] + "-confirmed-cs.png"
+        page.screenshot(path=str(context.root / screenshot), full_page=True)
         return receipt
     finally:
         page.unroute(matches, forward_actual_reply)

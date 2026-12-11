@@ -107,8 +107,10 @@ def assert_standalone_copy_archive(source_raw, copied_raw):
     return copied
 
 
-def assert_standalone_copy_replay(server, copied, original_replay):
-    run_id, branch_id = copied.run.run_id, copied.run.viewer_branch_id
+def assert_standalone_copy_replay(server, copied, original_replay, *, branch_id=None):
+    run_id = copied.run.run_id
+    if branch_id is None:
+        branch_id = copied.run.viewer_branch_id
     _, row, group = standalone_saved_group(copied)
     root = server.base_url + f"/admin/runs/{run_id}/branches/{branch_id}/authoritative-simulation"
     status, state = _request("GET", root + "/standalone-match")

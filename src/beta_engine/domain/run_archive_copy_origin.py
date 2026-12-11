@@ -33,7 +33,10 @@ from beta_engine.domain.run_revisions import (
 ORIGIN_SCHEMA = "run_archive_copy_origin.v1"
 ADAPTER_VERSION = "metadata_only_archive_copy.v1"
 STANDALONE_ADAPTER_VERSION = "standalone_match_archive_copy.v1"
-SUPPORTED_ADAPTER_VERSIONS = frozenset({ADAPTER_VERSION, STANDALONE_ADAPTER_VERSION})
+STANDALONE_HISTORY_ADAPTER_VERSION = "standalone_match_archive_copy.v2"
+SUPPORTED_ADAPTER_VERSIONS = frozenset({
+    ADAPTER_VERSION, STANDALONE_ADAPTER_VERSION, STANDALONE_HISTORY_ADAPTER_VERSION,
+})
 MANIFEST_FIELDS = frozenset({
     "schema_version", "adapter_version", "source", "source_canonical_digest",
     "input_claim", "identities", "target_display_name",
@@ -207,11 +210,21 @@ def _reconstructed_plan(source, manifest):
 def _source_and_copy_adapter(manifest):
     if manifest["adapter_version"] == ADAPTER_VERSION:
         return reconstruct_source(manifest["source"]), copied_snapshot
-    # The published metadata v1 reconstruction remains a separate exact path.
-    from beta_engine.domain.run_archive_copy_standalone import copied_standalone_snapshot
-    from beta_engine.domain.run_archive_copy_standalone_source import reconstruct_standalone_source
+    if manifest["adapter_version"] == STANDALONE_ADAPTER_VERSION:
+        from beta_engine.domain.run_archive_copy_standalone import copied_standalone_snapshot
+        from beta_engine.domain.run_archive_copy_standalone_source import reconstruct_standalone_source
 
-    return reconstruct_standalone_source(manifest["source"]), copied_standalone_snapshot
+        return reconstruct_standalone_source(manifest["source"]), copied_standalone_snapshot
+    # Both published v1 derivations remain exact. A v2 source is reconstructed
+    # only through its own closed history validator.
+    from beta_engine.domain.run_archive_copy_standalone_history import (
+        copied_standalone_history_snapshot,
+    )
+    from beta_engine.domain.run_archive_copy_standalone_history_source import (
+        reconstruct_standalone_history_source,
+    )
+
+    return reconstruct_standalone_history_source(manifest["source"]), copied_standalone_history_snapshot
 
 
 def _expected_copy(boundary):

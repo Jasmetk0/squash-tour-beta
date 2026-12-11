@@ -1,3 +1,33 @@
+## 11 December 2026 — complete shared history around one standalone match
+
+- Unmerged PR #2055 extends verified head
+  `887469b3614c085cf1c6f49a7a595b3a14aee611` over unchanged integration base
+  `b23afeb8f98c57fa02907094b2f16fa046cfddc5`. The cumulative patch supersedes
+  previous feature patches; no merge into `buuk` is implied.
+- New outer adapter `standalone_match_archive_copy.v2` preserves ordinary
+  Branches sharing the original empty root, one actual standalone match Save
+  and genuine Viewer-selection Saved history. Every supported Saved/audit row
+  is retained. Nonempty shared ancestry and materialized forks remain rejected.
+- The copy boundary belongs to the actual current Viewer and uses that
+  Branch's HEAD content. A match-bearing activation revision or selected export
+  Branch never substitutes its content for an empty Viewer. Historical summary
+  and audit references retain their distinct meanings.
+- Metadata v1 and standalone v1 conversion/reconstruction remain unchanged.
+  The v2 history adapter deliberately composes the v1 sporting-record and
+  historical command-receipt transform; its operation identity is separate.
+- Focused contracts cover both Saved storage formats, both Viewer states,
+  source deletion, exact retry, restart and third-database cold import,
+  unrelated-Branch provenance tampering, correct live match ownership,
+  v1 byte compatibility and the existing real CS/EN browser scenario.
+- Completed prior-head evidence belongs to `887469b…`: Fast CI (153 targeted
+  backend cases, 80 preflight and 325 frontend cases), archive and cross-Run
+  browser acceptance, CodeQL and CodeScene passed. Sonar reported advisory
+  C Reliability. This new entry does not assert final-head checks passed.
+  Draft-skipped broader gates remain unexecuted; no merge/release is authorized.
+- Contract and verification commands:
+  [docs/RUN_ARCHIVE_STANDALONE_COPY_V2.md](docs/RUN_ARCHIVE_STANDALONE_COPY_V2.md).
+  Broader sporting/native copies and backup-protected replacement remain open.
+
 ## 11 December 2026 — independent copy of one actual standalone match
 
 - Unmerged PR #2055 extends verified head

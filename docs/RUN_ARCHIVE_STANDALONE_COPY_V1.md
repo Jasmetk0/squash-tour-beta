@@ -137,7 +137,10 @@ PYTHONPATH=src BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 python web/acceptance/
 These are test contracts, not claimed executions. Passed evidence belongs to
 the checks and handoff for the exact final commit.
 
-Broader sporting histories, native calendars, copied-source archives and
-existing Branch Restore of copied Saved schemas remain separate work.
+A separate [v2 history adapter](RUN_ARCHIVE_STANDALONE_COPY_V2.md) supports
+ordinary shared empty ancestry and Viewer Saves without changing this v1
+contract or its reconstructed candidate bytes. Broader sporting histories,
+native calendars, copied-source archives and existing Branch Restore of copied
+Saved schemas remain separate work.
 Replacing an existing Run still requires its own independently recoverable
 complete target backup and archive/target-state-bound confirmation.

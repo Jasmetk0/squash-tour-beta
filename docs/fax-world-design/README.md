@@ -30,7 +30,7 @@ importovatelný balíček.
 | --- | --- |
 | [WORLD_DESIGN.md](WORLD_DESIGN.md) | Tvůrčí osnova světa, kontrasty zemí a šablona jejich návrhu |
 | [PACKAGE_PLAN.md](PACKAGE_PLAN.md) | Kam jednotlivé části obsahu patří a jak se skládají |
-| [WORKING_NOTES.md](WORKING_NOTES.md) | Návrhy, otevřené otázky a přesně vymezená potvrzení vlastníka |
+| [WORKING_NOTES.md](WORKING_NOTES.md) | Potvrzený kalendář 2000/01, další blok B1 a pracovní návrhy s jejich stavem |
 | [AGENTS.md](AGENTS.md) | Vyhrazení práce a pravidla pro ostatní agenty |
 
 ## Ověřený výchozí podklad
@@ -55,6 +55,15 @@ Zdroje jsou svázané s výchozím commitem:
 
 ## Jak budeme postupovat
 
+**Potvrzený postup od 11. 12. 2026:** tento chat předkládá krátké očíslované
+bloky, Radim je potvrzuje nebo upravuje a výsledek se zapisuje do
+[pracovních poznámek](WORKING_NOTES.md). Platný Master zůstává zdrojem
+dosavadních rozhodnutí; nové potvrzení zachytí jejich převzetí nebo přesnou
+výslovnou změnu pro náš návrh.
+
+Nejprve projdeme již rozhodnuté základy. Pro následnou tvorbu obsahu je
+navržené pořadí:
+
 1. Vyjasníme katalog zemí a geografické vazby.
 2. Vybereme první několik zemí a popíšeme jejich odlišné squashové prostředí.
 3. Navrhneme jejich významné turnaje a vazby mezi turnajovými Series.
@@ -63,13 +72,18 @@ Zdroje jsou svázané s výchozím commitem:
 
 Toto pořadí je doporučení tohoto chatu, nikoli nové sportovní pravidlo.
 Při dalším „pokračuj“ v tomto návrhovém chatu navazujeme ve stejné větvi.
-První navržené téma je **katalog FAX zemí a jejich squashová kultura**.
+Aktuálně předložený je **blok B1: sportovní rozsah, výchozí zápas,
+ranking a vstup hráčů**. Kalendář a první sezona už mají potvrzený zápis.
+Pro následnou tvorbu zůstává doporučeným tématem katalog zemí a jejich squashová kultura.
 
 ## Co je nyní hotové
 
 Vznikl izolovaný dokumentační prostor se zdrojovým výchozím stavem a první
-tvůrčí osnovou. Založení prostoru samo nepotvrzuje nové země, hodnoty, formáty
-ani turnajový rozpis. Produkční implementace a přenos obsahu jsou další,
+tvůrčí osnovou. V FAX-CAL-001 je převzat a potvrzen rok/sezona 2000/01:
+61 weeků, start 2000 YW37 a konec 2001 YW36. Dalších šest existujících
+rozhodnutí je v bloku B1 připraveno k převzetí; nové potvrzení tohoto bloku
+zatím zaznamenáno není. Nové země, ratingy a konkrétní turnajový rozpis
+čekají na společný návrh. Produkční implementace a přenos obsahu jsou další,
 samostatně vymezené kroky.
 
 Ověření se týká obsahu dokumentů, odkazů a rozsahu diffu.

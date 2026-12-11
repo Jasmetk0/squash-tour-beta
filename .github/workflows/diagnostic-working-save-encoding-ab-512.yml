@@ -1,0 +1,81 @@
+name: Diagnostic 512-player Save encoding A-B
+
+on:
+  push:
+    branches:
+      - diagnostics/working-save-encoding-ab-512-20261211
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diagnostic-working-save-encoding-ab-512
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+      PYTHONHASHSEED: '0'
+      PYTHONPATH: src:.:tests/api
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: probe
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 33caf1e29f61ab4f827bc7fc0ccef476805b270c
+          path: fixture
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 048a4f50b0675b8a787eb81ef106f70e6cc9b389
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5245330e7244fed68d7b5e4c2ea6e66834ed43e5
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install exact test dependencies
+        run: |
+          cmp baseline/.github/requirements/fast-ci-linux.lock.txt candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
+      - name: Build a single authenticated 512-player Working draft
+        working-directory: baseline
+        run: |
+          python "$GITHUB_WORKSPACE/fixture/scripts/diagnostic_native_save_rss.py" prepare "$GITHUB_WORKSPACE/input"
+      - name: Measure warm proof hits on four fresh disposable copies
+        run: |
+          mkdir "$GITHUB_WORKSPACE/results"
+          arm() {
+            (
+              cd "$GITHUB_WORKSPACE/$1"
+              python "$GITHUB_WORKSPACE/probe/scripts/diagnostic_working_save_encoding.py" run \
+                "$GITHUB_WORKSPACE/input" "$GITHUB_WORKSPACE/results/$2-$1" "$1"
+            )
+          }
+          arm baseline 1
+          arm candidate 2
+          arm candidate 3
+          arm baseline 4
+      - name: Compare exact Saved histories and total POST time
+        working-directory: baseline
+        run: |
+          python "$GITHUB_WORKSPACE/probe/scripts/diagnostic_working_save_encoding.py" report "$GITHUB_WORKSPACE/results"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: working-save-encoding-ab-512
+          path: |
+            input/fixture.json
+            results/*/result.json
+          if-no-files-found: ignore
+          retention-days: 14

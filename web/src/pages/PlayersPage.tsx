@@ -24,6 +24,8 @@ function PlayersInventory(): JSX.Element {
   const time = useAdminTime()
   const branchId = selectedBranch?.run_id === runId ? selectedBranch.branch_id : null
   const savedHead = selectedBranch?.saved_head_revision_id || null
+  const forkScope = branchId && selectedBranch?.forked_from_branch_id
+    ? '?branch=' + encodeURIComponent(branchId) : ''
   const [search, setSearch] = useState('')
   const [country, setCountry] = useState('')
   const [status, setStatus] = useState('')
@@ -158,7 +160,7 @@ function PlayersInventory(): JSX.Element {
                 <th>Status</th><th>OVR</th><th>Potential OVR</th><th>Ranking / NR</th>
               </tr></thead>
               <tbody>{data.players.map(player=><tr key={player.player_id}>
-                <td><Link to={`/admin/runs/${encodeURIComponent(runId)}/people/${encodeURIComponent(player.player_id)}?branch=${encodeURIComponent(data.branch_id)}`}>
+                <td><Link to={`/admin/runs/${encodeURIComponent(runId)}/people/${encodeURIComponent(player.player_id)}${forkScope}`}>
                   {player.display_name}
                 </Link><small className="status"> · {player.player_id}</small></td>
                 <td>{player.country_code}</td><td>{availability(player.age)}</td>

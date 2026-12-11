@@ -6,7 +6,7 @@ import { PlayersPage } from './PlayersPage'
 
 const api=vi.hoisted(()=>({getSavedPlayersInventory:vi.fn()}))
 const context=vi.hoisted(()=>({
-  branch:{run_id:'run-a',branch_id:'a',display_name:'Timeline A',saved_head_revision_id:'head-a'},
+  branch:{run_id:'run-a',branch_id:'a',display_name:'Timeline A',saved_head_revision_id:'head-a',forked_from_branch_id:null as string|null},
   time:{mode:'present',viewCheckpointId:null}
 }))
 vi.mock('../api/client',()=>api)
@@ -38,12 +38,13 @@ describe('Canonical Run Players',()=>{
   beforeEach(()=>{
     vi.clearAllMocks()
     context.branch.saved_head_revision_id='head-a'
+    context.branch.forked_from_branch_id=null
     context.time.mode='present'
     api.getSavedPlayersInventory.mockImplementation(async (_r:string,_b:string,head:string,filters:Filters)=>response(filters,head))
   })
   it('uses Branch HEAD and real server pagination, never legacy API',async()=>{
     mount()
-    expect(await screen.findByRole('link',{name:/Player p0/})).toHaveAttribute('href','/admin/runs/run-a/people/p0?branch=a')
+    expect(await screen.findByRole('link',{name:/Player p0/})).toHaveAttribute('href','/admin/runs/run-a/people/p0')
     expect(screen.getAllByText('—').length).toBeGreaterThan(1)
     expect(screen.queryByText('NR')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button',{name:'Next →'}))
@@ -51,6 +52,12 @@ describe('Canonical Run Players',()=>{
     expect(api.getSavedPlayersInventory).toHaveBeenLastCalledWith('run-a','a','head-a',expect.objectContaining({offset:50,limit:50}))
     fireEvent.change(screen.getByRole('textbox',{name:'Player search'}),{target:{value:'Olivia'}})
     await waitFor(()=>expect(api.getSavedPlayersInventory).toHaveBeenLastCalledWith('run-a','a','head-a',expect.objectContaining({offset:0,search:'Olivia'})))
+  })
+  it('opens a fork player in the same Branch when the link is reloaded',async()=>{
+    context.branch.forked_from_branch_id='original'
+    mount()
+    expect(await screen.findByRole('link',{name:/Player p0/}))
+      .toHaveAttribute('href','/admin/runs/run-a/people/p0?branch=a')
   })
   it('shows the exact saved ranking week index without assuming a 61-week calendar',async()=>{
     api.getSavedPlayersInventory.mockImplementation(async (_r:string,_b:string,_h:string,filters:Filters)=>({

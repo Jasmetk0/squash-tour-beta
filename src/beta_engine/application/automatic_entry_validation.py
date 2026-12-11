@@ -1,0 +1,349 @@
+"""Resolve a complete Entry slot against recorded sources inside the driver's transaction."""
+
+import json
+
+from pydantic import Field
+
+from beta_engine.application.prestart_entry_timing import planned_opening
+from beta_engine.application.run_calendar_read_authority import (
+    resolve_saved_run_calendar,
+)
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.players.prestart_turn_pro import historical_professionals
+from beta_engine.domain.prestart_history import Digest
+from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.simulation_slots import fingerprint
+from beta_engine.domain.tournaments.application_validation_authority import (
+    ResolvedApplicationValidationSlot,
+    TournamentApplicationValidationAuthority,
+)
+from beta_engine.domain.tournaments.edition_entry_timing import (
+    PrestartEntryTiming,
+    entry_window_at,
+    parse_entry_timing,
+    resolve_entry_timing,
+)
+from beta_engine.domain.tournaments.prestart_entry import confirmed_binding
+from beta_engine.domain.tournaments.prestart_participation import (
+    OutsideEntryWindow,
+    participation_index,
+)
+from beta_engine.domain.tournaments.run_entry_decision_slot import (
+    EntryDecisionEvidence,
+    RunEntryDecisionSlotAuthority,
+)
+from beta_engine.infrastructure.db.player_lifecycle_state import (
+    get_lifecycle,
+    load_saved_lifecycle,
+)
+from beta_engine.infrastructure.db.run_entry_decision_slots import (
+    RunEntryDecisionSlotStore,
+)
+from beta_engine.infrastructure.db.run_package_state import (
+    get_run_package_state,
+    load_saved_run_package_state,
+)
+
+POLICY = "automatic_entry_validation.v1"
+
+
+class AutomaticSlotRequest(FrozenInput):
+    run_id: str
+    branch_id: str
+    expected_week: PrestartWeek | RankingWeek
+    decision_slot_ordinal: int = Field(ge=1)
+    expected_revision_id: str = Field(min_length=1)
+
+
+class AutomaticSlotCommit(AutomaticSlotRequest):
+    expected_entry_slot_fingerprint: Digest
+    expected_position_fingerprint: Digest
+    expected_validation_fingerprint: Digest
+
+
+def stable_application_identity(slot, decision, *, slot_fingerprint=None):
+    return fingerprint(
+        {
+            "run_id": slot.run_id,
+            "branch_id": slot.branch_id,
+            "week_ordinal": slot.week.ordinal,
+            "decision_slot_ordinal": slot.decision_slot_ordinal,
+            "source_slot_fingerprint": slot_fingerprint or slot.fingerprint,
+            "event_id": decision.event_id,
+            "player_id": decision.player_id,
+            "source_decision_fingerprint": decision.source_decision_fingerprint,
+        }
+    )
+
+
+def _historical_slot(packages, lifecycle, week, ordinal):
+    # The entire matching set is frozen in one hash-verified Saved revision.
+    # An API client cannot select, omit or reschedule individual decisions.
+    actions = sorted(
+        (
+            r
+            for r in participation_index(packages).values()
+            if r.action != "definitive_wc"
+            and r.effective == week
+            and r.decision_slot_ordinal == ordinal
+        ),
+        key=lambda r: (r.event_id, r.player_id),
+    )
+    if (
+        not actions
+        or len({(a.event_id, a.player_id) for a in actions}) != len(actions)
+        or len({a.source_fingerprint for a in actions}) != len(actions)
+    ):
+        raise ValueError("Missing or duplicate historical Entry decisions")
+    decisions = tuple(
+        EntryDecisionEvidence(
+            event_id=r.event_id,
+            player_id=r.player_id,
+            target=r.action.upper(),
+            source_decision_fingerprint=r.source_fingerprint,
+        )
+        for r in actions
+    )
+    slot = RunEntryDecisionSlotAuthority(
+        schema_version="run_entry_decision_slot_authority.v2",
+        run_id=packages.run_id,
+        branch_id=packages.branch_id,
+        week=week,
+        decision_slot_ordinal=ordinal,
+        source_entry_batch_fingerprint=canonical_hash([a.fingerprint for a in actions]),
+        source_application_decisions_fingerprint=fingerprint(
+            [d.model_dump(mode="json") for d in decisions]
+        ),
+        source_active_players_fingerprint=lifecycle.fingerprint,
+        decisions=decisions,
+    )
+    return slot, {(r.event_id, r.player_id): r for r in actions}
+
+
+def _edition(packages, event_id, clock):
+    matches = [
+        e
+        for e in packages.entities
+        if e.entity_kind == "calendar.event.v1" and e.source_entity_id == event_id
+    ]
+    if len(matches) != 1:
+        raise ValueError("Missing or ambiguous Run-owned Edition")
+    entity = matches[0]
+    if entity.payload["event_id"] != event_id:
+        raise ValueError("Entry decision differs from Edition identity")
+    year, following = map(int, str(entity.payload["season"]).split("/"))
+    if following != year + 1:
+        raise ValueError("Invalid Entry season")
+    play = RunWeekPosition(
+        calendar=clock,
+        season_index=year - clock.start_year,
+        week=entity.payload["start_season_week"],
+    )
+    return entity, play
+
+
+def current_context(slot, packages, lifecycle):
+    event_ids = {d.event_id for d in slot.decisions}
+    return canonical_hash(
+        {
+            "lifecycle": lifecycle.fingerprint,
+            "editions": sorted(
+                (e.source_entity_id, e.content_fingerprint)
+                for e in packages.entities
+                if e.entity_kind == "calendar.event.v1"
+                and e.source_entity_id in event_ids
+            ),
+        }
+    )
+
+
+def freeze_current_context(session, slot):
+    scope = {"run_id": slot.run_id, "branch_id": slot.branch_id}
+    packages = get_run_package_state(session, **scope)
+    event_ids = {d.event_id for d in slot.decisions}
+    if packages is None or not any(
+        "entry_timing" in e.payload.get("event_level_overrides", {})
+        for e in packages.entities
+        if e.entity_kind == "calendar.event.v1" and e.source_entity_id in event_ids
+    ):
+        return slot
+    life = get_lifecycle(session, week=slot.week, **scope)
+    if life is None:
+        raise ValueError("Missing Entry lifecycle")
+    return slot.model_copy(
+        update={"validation_context_fingerprint": current_context(slot, packages, life)}
+    )
+
+
+def resolve_automatic_slot(session, command):
+    scope = {"run_id": command.run_id, "branch_id": command.branch_id}
+    payloads = []
+    clock = resolve_saved_run_calendar(session, **scope, _verified_payload_out=payloads)
+    if not payloads:
+        raise ValueError("Automatic Entry requires a Saved revision")
+    payload = payloads[0]
+    packages = load_saved_run_package_state(payload, **scope)
+    if not packages:
+        raise ValueError("Missing Saved Calendar authority")
+    week = command.expected_week
+    prestart = isinstance(week, PrestartWeek)
+    if prestart:
+        lives = load_saved_lifecycle(payload, **scope)
+        if not lives or not lives[0].policy.requires_turn_pro or week.calendar != clock:
+            raise ValueError(
+                "Historical Entry requires the exact native v87 clock and policy"
+            )
+        life = lives[0]
+        if get_lifecycle(session, week=life.week, **scope) != life:
+            raise ValueError("Live opening identity differs from Saved authority")
+        slot, actions = _historical_slot(
+            packages, life, week, command.decision_slot_ordinal
+        )
+        pros = historical_professionals(packages)
+    else:
+        slot = RunEntryDecisionSlotStore(session).get(
+            **scope,
+            week_ordinal=week.ordinal,
+            decision_slot_ordinal=command.decision_slot_ordinal,
+        )
+        life = get_lifecycle(session, week=week, **scope)
+        if (
+            not slot
+            or not life
+            or slot.validation_context_fingerprint
+            != current_context(slot, packages, life)
+        ):
+            raise ValueError("Missing or stale frozen window and lifecycle evidence")
+        if get_run_package_state(session, **scope) != packages:
+            raise ValueError("Working Calendar differs from Saved authority")
+        current = RunWeekPosition(
+            calendar=clock, season_index=week.season_index, week=week.week
+        )
+    identities = {p.player_id: p for p in life.players}
+    policy = canonical_hash(
+        {"validator": POLICY, "policy": life.policy.model_dump(mode="json")}
+    )
+    slot_fp = slot.fingerprint
+    life_fp = life.fingerprint
+    validations = []
+    editions = {}
+    for d in slot.decisions:
+        player = identities.get(d.player_id)
+        if player is None:
+            raise ValueError("Frozen application has no matching lifecycle identity")
+        if d.event_id not in editions:
+            entity, play = _edition(packages, d.event_id, clock)
+            if prestart:
+                source = confirmed_binding(packages, entity, play)
+                plan = planned_opening(packages, entity, play)
+                if plan is not None and source.timing != plan:
+                    raise ValueError(
+                        "Frozen historical Entry differs from the reviewed schedule"
+                    )
+            else:
+                timing = parse_entry_timing(
+                    entity.payload["event_level_overrides"]["entry_timing"]
+                )
+                if isinstance(timing, PrestartEntryTiming):
+                    raise ValueError("Historical windows require historical decisions")
+                source = resolve_entry_timing(timing, play)
+                notice = entity.payload["event_level_overrides"].get(
+                    "native_announcement_week"
+                )
+                if not notice:
+                    raise ValueError("Automatic Entry requires historical notice")
+                announcement = RunWeekPosition.model_validate_json(json.dumps(notice))
+                if (
+                    announcement.calendar != clock
+                    or announcement.ordinal + 1 > timing.main_open.ordinal
+                ):
+                    raise ValueError(
+                        "Automatic Entry requires a full week of public notice"
+                    )
+            editions[d.event_id] = (entity.content_fingerprint, play, source)
+        edition_fp, play, source = editions[d.event_id]
+        window = "main" if d.target == "MAIN" else "qualification"
+        reasons = []
+        evidence = {"policy": policy, "lifecycle": life_fp, "edition": edition_fp}
+        if prestart:
+            action = actions[(d.event_id, d.player_id)]
+            professional = pros.get(d.player_id)
+            try:
+                action.verify(
+                    binding=source, play=play, lifecycle=life, professional=professional
+                )
+            except OutsideEntryWindow:
+                reasons.append("outside_entry_window")
+            evidence.update(
+                action=action.fingerprint, turn_pro=professional.fingerprint
+            )
+        elif entry_window_at(source, current) != window:
+            reasons.append("outside_entry_window")
+        if player.status != "active":
+            reasons.append("player_inactive")
+        stable = stable_application_identity(slot, d, slot_fingerprint=slot_fp)
+        validations.append(
+            TournamentApplicationValidationAuthority(
+                schema_version="tournament_application_validation_authority.v2"
+                if prestart
+                else "tournament_application_validation_authority.v1",
+                validation_id=f"automatic:{stable}",
+                application_id=f"application:{stable}",
+                **scope,
+                week=week,
+                decision_slot_ordinal=slot.decision_slot_ordinal,
+                source_slot_fingerprint=slot_fp,
+                event_id=d.event_id,
+                player_id=d.player_id,
+                entry_window=window,
+                source_decision_fingerprint=d.source_decision_fingerprint,
+                outcome="invalid" if reasons else "valid",
+                nr_tie_break_token=None if reasons else player.tie_break_token,
+                validation_policy_id=POLICY,
+                validation_policy_fingerprint=policy,
+                reasons=tuple(sorted(reasons)),
+                provenance=f"{POLICY} evidence={canonical_hash(evidence)}",
+            )
+        )
+    return ResolvedApplicationValidationSlot(
+        slot=slot, validations=tuple(validations)
+    ), packages
+
+
+def stage_audit(session, service, saved, draft, resolved):
+    """Stage historical validation provenance so ordinary Working Draft Save captures its authorities."""
+    event = resolved.slot.decisions[0].event_id
+    entity = next(
+        e
+        for e in saved.entities
+        if e.entity_kind == "calendar.event.v1" and e.source_entity_id == event
+    )
+    metadata = [
+        e
+        for e in saved.entities
+        if e.source_package_id == entity.source_package_id
+        and e.entity_kind == "calendar.metadata.v1"
+    ]
+    if len(metadata) != 1:
+        raise ValueError("Historical Entry needs its Calendar metadata")
+    row = metadata[0]
+    audit = row.payload.get("prestart_validations", {})
+    if not isinstance(audit, dict) or resolved.slot.fingerprint in audit:
+        raise ValueError("Inconsistent historical slot audit")
+    service._edit_entity_in_session(
+        session,
+        run_id=saved.run_id,
+        branch_id=saved.branch_id,
+        run_local_id=row.run_local_id,
+        expected_state_fingerprint=saved.fingerprint,
+        expected_draft_version=draft.draft_version,
+        payload={
+            **row.payload,
+            "prestart_validations": {
+                **audit,
+                resolved.slot.fingerprint: resolved.fingerprint,
+            },
+        },
+    )

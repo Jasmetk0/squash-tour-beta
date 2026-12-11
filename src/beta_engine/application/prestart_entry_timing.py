@@ -141,7 +141,7 @@ def historical_preview(
         else "blocked"
         if blockers
         else "ready",
-        "automatic_eligibility_status": "not_implemented",
+        "automatic_eligibility_status": "requires_saved_participation" if bound else "missing_history",
         "can_confirm_configuration": not blockers and not bound,
         "blockers": blockers,
     }

@@ -8,6 +8,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 from beta_engine.domain.tournaments.entry_field import EntryWindow
 from beta_engine.domain.tournaments.run_entry_decision_slot import (
@@ -34,14 +35,14 @@ class TournamentApplicationValidationAuthority(FrozenInput):
     those still-separate rules.
     """
 
-    schema_version: Literal["tournament_application_validation_authority.v1"] = (
+    schema_version: Literal["tournament_application_validation_authority.v1", "tournament_application_validation_authority.v2"] = (
         "tournament_application_validation_authority.v1"
     )
     validation_id: str = Field(min_length=1, max_length=256)
     application_id: str = Field(min_length=1, max_length=256)
     run_id: str = Field(min_length=1)
     branch_id: str = Field(min_length=1)
-    week: RankingWeek
+    week: RankingWeek | PrestartWeek
     decision_slot_ordinal: int = Field(ge=1)
     source_slot_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     event_id: str = Field(min_length=1)
@@ -57,6 +58,8 @@ class TournamentApplicationValidationAuthority(FrozenInput):
 
     @model_validator(mode="after")
     def validate_outcome(self):
+        if self.schema_version.endswith(".v2") != isinstance(self.week, PrestartWeek):
+            raise ValueError("Prestart Entry requires its explicit v2 source")
         if self.outcome == "valid" and not self.nr_tie_break_token:
             raise ValueError("Valid application requires NR tie-break token")
         if self.outcome == "invalid" and not self.reasons:

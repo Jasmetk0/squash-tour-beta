@@ -16,6 +16,10 @@ from beta_engine.domain.run_packages import canonical_hash
 PARTICIPATION = "prestart_participation.v1"
 
 
+class OutsideEntryWindow(ValueError):
+    """Authenticated decision outside its target window."""
+
+
 class PrestartParticipation(HistoricalRecord):
     schema_version: Literal["prestart_participation.v1"]
     player_id: str = Field(min_length=1)
@@ -49,11 +53,11 @@ class PrestartParticipation(HistoricalRecord):
             canonical_hash(ranking) if ranking is not None else None
         ):
             raise ValueError("Historical action used a future or different ranking")
-        if self.action != "definitive_wc" and self.action != public["window"]:
-            raise ValueError("Historical application outside its Entry window")
         require_professional_for_entry(
             lifecycle, self.player_id, self.effective, historical=professional
         )
+        if self.action != "definitive_wc" and self.action != public["window"]:
+            raise OutsideEntryWindow("Historical application outside its Entry window")
 
 
 def participation_index(packages):

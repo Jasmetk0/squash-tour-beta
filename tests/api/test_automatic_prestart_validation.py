@@ -1,0 +1,176 @@
+"""One real reviewed slot, including negative decisions, retry and SQLite rollback."""
+
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+
+from beta_engine.domain.calendar.prestart_week import entry_position
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.infrastructure.db.application_validation_slots import (
+    load_saved_application_validation_slots,
+)
+from beta_engine.infrastructure.db.tournament_application_submissions import (
+    load_saved_application_submissions,
+)
+from tests.api.test_prestart_eligibility import (
+    action,
+    prepare,
+    pro_record,
+    save_packages,
+)
+from tests.api.test_prestart_entry import apply_history, dump
+from tests.api.test_saved_revision_history_api import ApiServer, _request
+
+pytestmark = pytest.mark.pr_critical
+URL = "/admin/runs/run/branches/branch/authoritative-simulation/entry-decision-slot/validation/automatic/"
+
+
+@pytest.mark.parametrize(
+    "width,offset,damage",
+    [
+        (52, 1, None),
+        (61, 37, None),
+        (80, 4, None),
+        *(
+            (52, 35, case)
+            for case in (
+                "missing",
+                "duplicate",
+                "future",
+                "wrong_policy",
+                "corrupt_audit",
+            )
+        ),
+    ],
+)
+def test_complete_frozen_slot_validation(tmp_path, width, offset, damage):
+    path = tmp_path / "slot.db"
+    db = f"sqlite:///{path}"
+    clock = RunCalendar(width, offset, 2000, 3)
+    with ApiServer(database_url=db) as server:
+        life, package, _entry, notice, _publication = prepare(server, clock)
+        a, b = [
+            p for p in life.players if hasattr(p, "tour_entry_week") and p.age >= 17
+        ][:2]
+        at = entry_position(clock, -7)
+        records = [
+            action(a, life, at, notice),
+            action(b, life, at, notice, "qualification")
+            | {"source_fingerprint": "b" * 64},
+        ]
+        if damage == "duplicate":
+            records.append(records[0] | {"record_id": "copy"})
+        if damage == "future":
+            records[1]["known_publication_fingerprint"] = "c" * 64
+        if damage == "wrong_policy":
+            records[1]["policy_fingerprint"] = "d" * 64
+        records.extend(
+            pro_record(life, p, at).model_dump(mode="json")
+            for p in ((a,) if damage == "missing" else (a, b))
+        )
+        apply_history(package, records, "actions")
+        if damage == "corrupt_audit":
+            from beta_engine.application.run_package_service import RunPackageService
+
+            service = RunPackageService(server.app.state.runtime.repository)
+            state = service.get(run_id="run", branch_id="branch")
+            meta = next(
+                e for e in state.entities if e.entity_kind == "calendar.metadata.v1"
+            )
+            _, draft = _request(
+                "GET",
+                server.base_url + "/run-containers/run/branches/branch/working-draft",
+            )
+            service.edit_entity(
+                run_id="run",
+                branch_id="branch",
+                run_local_id=meta.run_local_id,
+                payload=meta.payload | {"prestart_validations": "corrupt"},
+                expected_draft_version=draft["draft_version"],
+                expected_state_fingerprint=state.fingerprint,
+            )
+        saved = save_packages(server)
+        url = server.base_url + URL
+        req = {
+            "expected_week": at.model_dump(mode="json"),
+            "expected_revision_id": saved["revision_id"],
+            "decision_slot_ordinal": 1,
+        }
+        before = dump(path)
+        code, view = _request("POST", url + "preview", req)
+        assert dump(path) == before
+        if damage and damage != "corrupt_audit":
+            assert code == 409, view
+            bad = req | {
+                "expected_" + k: "0" * 64
+                for k in (
+                    "entry_slot_fingerprint",
+                    "position_fingerprint",
+                    "validation_fingerprint",
+                )
+            }
+            assert _request("POST", url + "commit", bad)[0] == 409
+            assert dump(path) == before
+            return
+        assert code == 200, view
+        rows = view["validations"]
+        assert [(r["player_id"], r["outcome"], r["reasons"]) for r in rows] == [
+            (a.player_id, "valid", []),
+            (b.player_id, "invalid", ["outside_entry_window"]),
+        ]
+        commit = req | {
+            "expected_" + k: view[k]
+            for k in (
+                "entry_slot_fingerprint",
+                "position_fingerprint",
+                "validation_fingerprint",
+            )
+        }
+        for key in (
+            "expected_revision_id",
+            "expected_entry_slot_fingerprint",
+            "expected_position_fingerprint",
+            "expected_validation_fingerprint",
+        ):
+            assert _request("POST", url + "commit", commit | {key: "0" * 64})[0] == 409
+            assert dump(path) == before
+        assert _request("POST", url + "commit", commit | {"validations": []})[0] == 422
+        assert dump(path) == before
+        if damage == "corrupt_audit":
+            # Fails after slot, validation and submission inserts. All must roll back.
+            code, error = _request("POST", url + "commit", commit)
+            assert code == 409 and "audit" in error["detail"]["message"], error
+            assert dump(path) == before
+            return
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            replies = list(
+                pool.map(lambda _: _request("POST", url + "commit", commit), range(2))
+            )
+        assert all(code == 200 for code, _ in replies), replies
+        assert sorted(r["already_applied"] for _, r in replies) == [False, True]
+        for _, r in replies:
+            assert (
+                r["valid_submission_count"] == 1
+                and not r["first_tour_entry_trigger_fingerprints"]
+            )
+        after = dump(path)
+        assert _request("POST", url + "commit", commit)[1]["already_applied"]
+        assert dump(path) == after
+        revision = save_packages(server)
+    with ApiServer(database_url=db) as fresh:
+        before = dump(path)
+        assert _request("POST", fresh.base_url + URL + "commit", commit)[0] == 409
+        repo = fresh.app.state.runtime.repository
+        state = repo.get_branch_revision_state(branch_id="branch")
+        assert state.saved_head_revision_id == revision["revision_id"]
+        scope = {"run_id": "run", "branch_id": "branch"}
+        (validation,) = load_saved_application_validation_slots(
+            state.saved_revision.payload, **scope
+        )
+        assert validation.fingerprint == view["validation_fingerprint"]
+        (submission,) = load_saved_application_submissions(
+            state.saved_revision.payload, **scope
+        )
+        assert submission.player_id == a.player_id and submission.submission_week == at
+        assert submission.application_id == rows[0]["application_id"]
+        assert dump(path) == before

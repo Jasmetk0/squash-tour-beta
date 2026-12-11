@@ -70,7 +70,7 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
   const {language} = useLanguage()
   const l = texts[language]
   const [file,setFile] = useState<File | null>(null)
-  const [reviewed,setReviewed] = useState<{file: File; preview: SavedBranchImportPreview} | null>(null)
+  const [reviewed,setReviewed] = useState<{file: File; preview: SavedBranchImportPreview; generation: number} | null>(null)
   const [busy,setBusy] = useState<'preview' | 'restore' | null>(null)
   const [error,setError] = useState<string | null>(null)
   const [operator,setOperator] = useState('')
@@ -84,9 +84,11 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
   const generation = useRef(0)
   const inFlight = useRef<AbortController | null>(null)
 
-  const onCopyActivity = useCallback((activity: ArchiveCopyActivity): boolean => {
+  const onCopyActivity = useCallback((activity: ArchiveCopyActivity, sourceGeneration?: number): boolean => {
+    if (sourceGeneration !== undefined && sourceGeneration !== generation.current) return false
     if ((activity === 'preview' || activity === 'confirm') &&
-        (inFlight.current || pendingRestoreRef.current)) return false
+        (sourceGeneration === undefined || inFlight.current || pendingRestoreRef.current ||
+          copyActivityRef.current === 'complete')) return false
     copyActivityRef.current = activity
     setCopyActivity(activity)
     return true
@@ -136,7 +138,7 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
     try {
       const answer = await previewSavedBranchImport(exactFile, controller.signal)
       if (current !== generation.current || controller.signal.aborted) return
-      setReviewed({file: exactFile,preview: answer})
+      setReviewed({file: exactFile,preview: answer,generation: current})
     } catch (cause) {
       if (current === generation.current && !controller.signal.aborted) {
         setError(formatApiError(cause))
@@ -150,8 +152,9 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
   const restore = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!file || !data?.can_restore || !consent || !operator.trim() || !reason.trim() ||
-        inFlight.current || restoredRun || copyActivityRef.current !== 'idle') return
-    const command = pendingCommand ?? {
+        inFlight.current || restoredRun || copyActivityRef.current !== 'idle' ||
+        (!pendingRestoreRef.current && reviewed?.generation !== generation.current)) return
+    const command = pendingRestoreRef.current ?? {
       commandId: crypto.randomUUID(), operatorLabel: operator.trim(), auditReason: reason.trim()
     }
     const current = ++generation.current
@@ -263,9 +266,9 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
         </button>
       </form>}
       {file && !restoredRun && <SavedRunArchiveCopyImport
-        key={data.archive_digest + ':' + data.preview_fingerprint}
+        key={data.archive_digest + ':' + data.preview_fingerprint + ':' + reviewed?.generation}
         file={file} source={data} disabled={busy !== null || pendingCommand !== null}
-        onActivity={onCopyActivity}/>}
+        onActivity={activity => onCopyActivity(activity,reviewed?.generation)}/>}
     </section>}
   </section>
 }

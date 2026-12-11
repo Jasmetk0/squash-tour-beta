@@ -85,7 +85,7 @@ const name: Rule = value => nonempty(value) && value.length <= 256 && value.trim
 const positive: Rule = value => Number.isSafeInteger(value) && (value as number) > 0
 const hash: Rule = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value)
 const literal = (expected: string): Rule => value => value === expected
-const timestamp: Rule = value => nonempty(value) && value.length <= 64 && Number.isFinite(Date.parse(value))
+const timestamp: Rule = value => nonempty(value) && value.length >= 19 && value.length <= 32 && Number.isFinite(Date.parse(value))
 const arrayOf = (rule: Rule): Rule => value => Array.isArray(value) && value.every(rule)
 const invalid = (): never => {throw new Error('The copy review does not match the selected archive and copy command.')}
 

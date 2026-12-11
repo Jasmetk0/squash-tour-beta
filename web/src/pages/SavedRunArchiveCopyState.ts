@@ -29,6 +29,13 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
   const [error,setError] = useState<string | null>(null)
   const [busy,setBusy] = useState<'preview' | 'confirm' | null>(null)
   const [pending,setPending] = useState<PendingCopy | null>(null)
+  const decision = useRef({
+    name: '',
+    review: null as ArchiveCopyPreview | null,
+    consent: false,
+    audit: {operatorLabel: '', auditReason: ''}
+  })
+  const completed = useRef(false)
   const pendingRef = useRef<PendingCopy | null>(null)
   const commandId = useRef<string>()
   const createdAt = useRef<string>()
@@ -40,45 +47,59 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
     inFlight.current?.abort()
   }, [])
 
+  const revokeConsent = () => {
+    decision.current.consent = false
+    setConsent(false)
+  }
+  const replaceReview = (value: ArchiveCopyPreview | null) => {
+    decision.current.review = value
+    setReview(value)
+    revokeConsent()
+  }
   const changeName = (value: string) => {
-    if (disabled || pendingRef.current || receipt) return
+    if (disabled || pendingRef.current || completed.current) return
     generation.current += 1
     inFlight.current?.abort()
     inFlight.current = null
+    decision.current.name = value
     setName(value)
-    setReview(null)
-    setConsent(false)
+    replaceReview(null)
     setError(null)
     setBusy(null)
     onActivity('idle')
   }
   const changeAudit = (field: 'operator' | 'reason', value: string) => {
-    if (disabled || pendingRef.current || receipt) return
-    if (field === 'operator') setOperator(value)
-    else setReason(value)
-    setConsent(false)
+    if (disabled || pendingRef.current || completed.current) return
+    if (field === 'operator') {
+      decision.current.audit = {...decision.current.audit,operatorLabel: value}
+      setOperator(value)
+    } else {
+      decision.current.audit = {...decision.current.audit,auditReason: value}
+      setReason(value)
+    }
+    revokeConsent()
   }
 
   const prepare = async () => {
-    if (disabled || inFlight.current || pendingRef.current || receipt) return
+    if (disabled || inFlight.current || pendingRef.current || completed.current) return
     if (!onActivity('preview')) return
     const current = ++generation.current
     const controller = new AbortController()
     inFlight.current = controller
     setBusy('preview')
-    setReview(null)
-    setConsent(false)
+    replaceReview(null)
     setError(null)
     try {
       commandId.current ??= crypto.randomUUID()
       const request: ArchiveCopyRequest = {commandId: commandId.current}
-      if (name.trim()) request.targetDisplayName = name.trim()
+      if (decision.current.name.trim()) request.targetDisplayName = decision.current.name.trim()
       if (createdAt.current) request.createdAt = createdAt.current
       const answer = await previewArchiveCopy(file,source,request,controller.signal)
       if (current !== generation.current || controller.signal.aborted) return
       createdAt.current = answer.created_at
+      decision.current.name = answer.target_display_name
       setName(answer.target_display_name)
-      setReview(answer)
+      replaceReview(answer)
     } catch (cause) {
       if (current === generation.current && !controller.signal.aborted) setError(formatApiError(cause))
     } finally {
@@ -94,8 +115,7 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
     if (cause instanceof ArchiveRestoreRejected && reviewAgainCodes.has(cause.code ?? '')) {
       pendingRef.current = null
       setPending(null)
-      setReview(null)
-      setConsent(false)
+      replaceReview(null)
       if (cause.code === 'command_id_reused') {
         commandId.current = undefined
         createdAt.current = undefined
@@ -109,11 +129,14 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
   }
 
   const confirm = async () => {
-    if (disabled || inFlight.current || receipt || !review?.can_copy ||
-        !consent || !operator.trim() || !reason.trim()) return
+    const activeReview = decision.current.review
+    const audit = decision.current.audit
+    if (disabled || inFlight.current || completed.current || !activeReview?.can_copy ||
+        !decision.current.consent || !audit.operatorLabel.trim() || !audit.auditReason.trim()) return
     if (!onActivity('confirm')) return
     const command = pendingRef.current ?? {
-      file, review, audit: {operatorLabel: operator.trim(), auditReason: reason.trim()}
+      file, review: activeReview,
+      audit: {operatorLabel: audit.operatorLabel.trim(), auditReason: audit.auditReason.trim()}
     }
     pendingRef.current = command
     setPending(command)
@@ -125,10 +148,11 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
     try {
       const result = await confirmArchiveCopy(command.file,command.review,command.audit,controller.signal)
       if (current !== generation.current || controller.signal.aborted) return
+      completed.current = true
       setReceipt(result)
       pendingRef.current = null
       setPending(null)
-      setConsent(false)
+      revokeConsent()
       onActivity('complete')
     } catch (cause) {
       if (current === generation.current && !controller.signal.aborted) reject(cause)
@@ -142,7 +166,10 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
     name, operator, reason, consent, review, receipt, error, busy, pending,
     changeName, changeAudit, prepare, confirm,
     changeConsent: (value: boolean) => {
-      if (!disabled && !pendingRef.current && !receipt) setConsent(value)
+      if (!disabled && !pendingRef.current && !completed.current && decision.current.review?.can_copy) {
+        decision.current.consent = value
+        setConsent(value)
+      }
     }
   }
 }

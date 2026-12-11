@@ -48,7 +48,7 @@ async function openReview() {
 }
 async function prepareCopy() {
   fireEvent.click(within(panel()).getByRole('button',{name:currentLabels().prepare}))
-  await within(panel()).findByRole('button',{name:currentLabels().confirm,exact:true})
+  await within(panel()).findByRole('button',{name:currentLabels().confirm})
 }
 function consentToCopy() {
   const l = currentLabels()
@@ -101,14 +101,14 @@ describe('Admin explicitly reviewed independent copy',()=>{
     expect(within(panel()).queryByRole('checkbox')).not.toBeInTheDocument()
     await prepareCopy()
     expect(within(panel()).getByLabelText(l.name)).toHaveValue('Portable Run (copy)')
-    expect(within(panel()).getByRole('button',{name:l.confirm,exact:true})).toBeDisabled()
+    expect(within(panel()).getByRole('button',{name:l.confirm})).toBeDisabled()
     expect(mocks.confirmArchiveCopy).not.toHaveBeenCalled()
     consentToCopy()
     fireEvent.change(within(panel()).getByLabelText(l.reason),{target:{value:'Changed audit reason'}})
     expect(within(panel()).getByRole('checkbox',{name:l.consent})).not.toBeChecked()
-    expect(within(panel()).getByRole('button',{name:l.confirm,exact:true})).toBeDisabled()
+    expect(within(panel()).getByRole('button',{name:l.confirm})).toBeDisabled()
     fireEvent.click(within(panel()).getByRole('checkbox',{name:l.consent}))
-    fireEvent.click(within(panel()).getByRole('button',{name:l.confirm,exact:true}))
+    fireEvent.click(within(panel()).getByRole('button',{name:l.confirm}))
     expect(await screen.findByRole('link',{name:l.open})).toHaveAttribute('href','/admin/runs/copy-run')
     expect(mocks.confirmArchiveCopy.mock.calls[0].slice(0,3)).toEqual([
       file,archiveCopyReview(),{...copyAudit,auditReason:'Changed audit reason'}
@@ -123,7 +123,7 @@ describe('Admin explicitly reviewed independent copy',()=>{
     consentToCopy()
     const initialRequest = mocks.previewArchiveCopy.mock.calls[0][2]
     fireEvent.change(within(panel()).getByLabelText('Copy name'),{target:{value:'First edit'}})
-    expect(within(panel()).queryByRole('button',{name:'Import as copy',exact:true})).not.toBeInTheDocument()
+    expect(within(panel()).queryByRole('button',{name:'Import as copy'})).not.toBeInTheDocument()
     const late = deferred<ArchiveCopyPreview>()
     mocks.previewArchiveCopy.mockReturnValueOnce(late.promise)
     fireEvent.click(within(panel()).getByRole('button',{name:'Preview copy'}))
@@ -163,7 +163,7 @@ describe('Admin explicitly reviewed independent copy',()=>{
     const pending = deferred<ReturnType<typeof archiveCopyReceipt>>()
     mocks.confirmArchiveCopy.mockReturnValueOnce(pending.promise)
     const coldForm = formFor(screen.getByRole('button',{name:'Restore Run'}))
-    const copyForm = formFor(within(panel()).getByRole('button',{name:'Import as copy',exact:true}))
+    const copyForm = formFor(within(panel()).getByRole('button',{name:'Import as copy'}))
     const clear = screen.getByRole('button',{name:'Clear review'})
     act(()=>{fireEvent.submit(copyForm);fireEvent.submit(coldForm);fireEvent.click(clear)})
     expect(mocks.confirmSavedBranchImport).not.toHaveBeenCalled()
@@ -195,7 +195,7 @@ describe('Admin explicitly reviewed independent copy',()=>{
     const pending = deferred<void>()
     mocks.confirmSavedBranchImport.mockReturnValueOnce(pending.promise)
     const coldForm = formFor(screen.getByRole('button',{name:'Restore Run'}))
-    const copyForm = formFor(within(panel()).getByRole('button',{name:'Import as copy',exact:true}))
+    const copyForm = formFor(within(panel()).getByRole('button',{name:'Import as copy'}))
     const clear = screen.getByRole('button',{name:'Clear review'})
     act(()=>{fireEvent.submit(coldForm);fireEvent.submit(copyForm);fireEvent.click(clear)})
     expect(mocks.confirmSavedBranchImport).toHaveBeenCalledOnce()
@@ -203,9 +203,72 @@ describe('Admin explicitly reviewed independent copy',()=>{
     await act(async()=>pending.reject(new Error('Cold response lost')))
     await screen.findByRole('button',{name:'Retry the same restore'})
     expect(screen.getByText('world.sqbranch · 3 B')).toBeInTheDocument()
-    expect(within(panel()).getByRole('button',{name:'Import as copy',exact:true})).toBeDisabled()
+    expect(within(panel()).getByRole('button',{name:'Import as copy'})).toBeDisabled()
     fireEvent.submit(copyForm)
     expect(mocks.confirmArchiveCopy).not.toHaveBeenCalled()
+  })
+
+  it.each(['clear','replace'])('rejects captured copy and cold forms after synchronous source %s',async action=>{
+    await openReview()
+    await prepareCopy()
+    consentToColdRestore()
+    consentToCopy()
+    const coldForm = formFor(screen.getByRole('button',{name:'Restore Run'}))
+    const copyForm = formFor(within(panel()).getByRole('button',{name:'Import as copy'}))
+    const clear = screen.getByRole('button',{name:'Clear review'})
+    act(()=>{
+      if (action === 'clear') fireEvent.click(clear)
+      else chooseFile('replacement.sqbranch')
+      fireEvent.submit(copyForm)
+      fireEvent.submit(coldForm)
+    })
+    expect(mocks.confirmArchiveCopy).not.toHaveBeenCalled()
+    expect(mocks.confirmSavedBranchImport).not.toHaveBeenCalled()
+    expect(screen.queryByRole('region',{name:'Import as copy'})).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Select an archive up to 128 MiB')).toBeEnabled()
+  })
+
+  it.each(['Copy name','Copy operator name','Copy reason'])('revokes captured confirmation synchronously after editing %s',async label=>{
+    await openReview()
+    await prepareCopy()
+    consentToCopy()
+    const copyForm = formFor(within(panel()).getByRole('button',{name:'Import as copy'}))
+    const field = within(panel()).getByLabelText(label)
+    act(()=>{
+      fireEvent.change(field,{target:{value:'Changed before submit'}})
+      fireEvent.submit(copyForm)
+    })
+    expect(mocks.confirmArchiveCopy).not.toHaveBeenCalled()
+    expect(within(panel()).getByLabelText(label)).toHaveValue('Changed before submit')
+    if (label === 'Copy name') {
+      expect(within(panel()).queryByRole('checkbox')).not.toBeInTheDocument()
+    } else {
+      expect(within(panel()).getByRole('checkbox')).not.toBeChecked()
+    }
+  })
+
+  it('uses the latest audit after explicit consent and rejects a captured submit after success',async()=>{
+    await openReview()
+    await prepareCopy()
+    const copyForm = formFor(within(panel()).getByRole('button',{name:'Import as copy'}))
+    const pending = deferred<ReturnType<typeof archiveCopyReceipt>>()
+    mocks.confirmArchiveCopy.mockReturnValueOnce(pending.promise)
+    act(()=>{
+      fireEvent.change(within(panel()).getByLabelText('Copy operator name'),{target:{value:'Latest operator'}})
+      fireEvent.change(within(panel()).getByLabelText('Copy reason'),{target:{value:'Latest reason'}})
+      fireEvent.click(within(panel()).getByRole('checkbox'))
+      fireEvent.submit(copyForm)
+    })
+    expect(mocks.confirmArchiveCopy.mock.calls[0][2]).toEqual({
+      operatorLabel:'Latest operator',auditReason:'Latest reason'
+    })
+    await act(async()=>{
+      pending.resolve(archiveCopyReceipt())
+      await Promise.resolve()
+      fireEvent.submit(copyForm)
+    })
+    expect(await screen.findByRole('link',{name:'Open copied Run'})).toBeInTheDocument()
+    expect(mocks.confirmArchiveCopy).toHaveBeenCalledOnce()
   })
 
   it('keeps ordinary cold restore available when sporting copy is unsupported',async()=>{
@@ -230,7 +293,7 @@ describe('Admin explicitly reviewed independent copy',()=>{
     await openReview()
     await prepareCopy()
     consentToCopy()
-    fireEvent.click(within(panel()).getByRole('button',{name:'Import as copy',exact:true}))
+    fireEvent.click(within(panel()).getByRole('button',{name:'Import as copy'}))
     expect(await within(panel()).findByRole('alert')).toHaveTextContent('Review the copy again')
     expect(within(panel()).queryByRole('checkbox')).not.toBeInTheDocument()
     const next = archiveCopyReview()

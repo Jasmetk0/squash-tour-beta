@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
@@ -71,16 +72,33 @@ def _prepare_target(server, raw):
     return source, original
 
 
-def _copy_preview(page, button):
-    with page.expect_response(
-        lambda response: response.request.method == "POST"
-        and "/admin/run-archives/import/copy/preview?" in response.url,
-        timeout=120000,
-    ) as pending:
-        button.click()
-    response = pending.value
-    assert response.status == 200, response.text()[:2000]
-    return response.json()
+def _copy_preview(page, button, api):
+    observed = []
+    matches = lambda url: url.startswith(api + "/admin/run-archives/import/copy/preview?")
+
+    def forward_actual_reply(route):
+        if route.request.method != "POST":
+            route.fallback()
+            return
+        response = route.fetch(max_redirects=0, timeout=120000)
+        # Chromium may evict even a consumed small response from its inspector
+        # cache. Capture the actual HTTP body before forwarding it unchanged.
+        observed.append((response.status, response.body()))
+        route.fulfill(response=response)
+
+    page.route(matches, forward_actual_reply)
+    try:
+        with page.expect_response(
+            lambda response: response.request.method == "POST"
+            and matches(response.url), timeout=120000,
+        ) as pending:
+            button.click()
+        assert len(observed) == 1, observed
+        status, body = observed[0]
+        assert pending.value.status == status == 200, body[:2000]
+        return json.loads(body)
+    finally:
+        page.unroute(matches, forward_actual_reply)
 
 
 def _review_copy(page, archive_file, source, context):
@@ -91,14 +109,14 @@ def _review_copy(page, archive_file, source, context):
     expect(comparison).to_be_visible(timeout=20000)
     expect(comparison.locator('[data-comparison-status="different"]').first).to_be_visible()
     before = _dump(context.target)
-    first = _copy_preview(page, page.get_by_role("button", name="Preview copy"))
+    first = _copy_preview(page, page.get_by_role("button", name="Preview copy"), context.api)
     assert first["target_display_name"] == source.run.display_name + " (copy 2)"
     assert _dump(context.target) == before
     name = page.get_by_label("Copy name")
     expect(name).to_have_value(first["target_display_name"])
     name.fill("Browser reviewed copy")
     expect(page.get_by_role("button", name="Import as copy", exact=True)).to_have_count(0)
-    reviewed = _copy_preview(page, page.get_by_role("button", name="Preview copy"))
+    reviewed = _copy_preview(page, page.get_by_role("button", name="Preview copy"), context.api)
     assert reviewed["target_display_name"] == "Browser reviewed copy"
     assert reviewed["command_id"] == first["command_id"]
     assert reviewed["created_at"] == first["created_at"]
@@ -111,56 +129,65 @@ def _review_copy(page, archive_file, source, context):
 
 def _confirm_copy_with_lost_reply(page, reviewed, context):
     confirm_url = context.api + "/admin/run-archives/import/copy/confirm?"
-    committed = []
+    replies = []
     sent = []
 
     def lose_first_reply(route):
-        if route.request.method != "POST" or committed:
-            route.continue_()
+        if route.request.method != "POST":
+            route.fallback()
             return
         response = route.fetch(max_redirects=0, timeout=120000)
-        committed.append(response.status)
-        route.abort()
+        replies.append((response.status, response.body()))
+        if len(replies) == 1:
+            route.abort()
+        else:
+            route.fulfill(response=response)
 
     def capture(request):
         if request.method == "POST" and request.url.startswith(confirm_url):
             sent.append(request.url)
 
-    page.on("request", capture)
     matches_confirm = lambda url: url.startswith(confirm_url)
-    page.route(matches_confirm, lose_first_reply)
-    page.get_by_role("combobox", name="Language / Jazyk").select_option("cs")
-    page.get_by_label("Jméno operátora kopie").fill("Archive copy browser")
-    page.get_by_label("Důvod vytvoření kopie").fill("Ověřená nezávislá kopie")
-    button = page.get_by_role("button", name="Importovat jako kopii", exact=True)
-    expect(button).to_be_disabled()
-    baseline = _dump(context.target)
-    page.get_by_role("checkbox", name="Potvrzuji vytvoření tohoto Runu jako samostatné kopie.").check()
-    button.click()
-    retry = page.get_by_role("button", name="Ověřit výsledek opakováním kopie")
-    expect(retry).to_be_enabled(timeout=120000)
-    assert committed == [201], committed
-    after_first = _dump(context.target)
-    assert after_first != baseline
-    expect(page.get_by_label("Vybrat archiv do 128 MiB")).to_be_disabled()
-    expect(page.get_by_label("Název kopie")).to_be_disabled()
-    with page.expect_response(
-        lambda response: response.request.method == "POST"
-        and response.url.startswith(confirm_url),
-        timeout=120000,
-    ) as replay:
-        retry.click()
-    assert replay.value.status == 201, replay.value.text()[:2000]
-    receipt = replay.value.json()
-    link = page.get_by_role("link", name="Otevřít kopii Runu")
-    expect(link).to_have_attribute("href", "/admin/runs/" + reviewed["candidate"]["run_id"])
-    assert len(sent) == 2, sent
-    assert parse_qs(urlsplit(sent[0]).query) == parse_qs(urlsplit(sent[1]).query)
-    assert _dump(context.target) == after_first
-    page.screenshot(path=str(context.root / "copy-confirmed-cs.png"), full_page=True)
-    page.unroute(matches_confirm, lose_first_reply)
-    page.remove_listener("request", capture)
-    return receipt
+    page.on("request", capture)
+    try:
+        page.route(matches_confirm, lose_first_reply)
+        page.get_by_role("combobox", name="Language / Jazyk").select_option("cs")
+        page.get_by_label("Jméno operátora kopie").fill("Archive copy browser")
+        page.get_by_label("Důvod vytvoření kopie").fill("Ověřená nezávislá kopie")
+        button = page.get_by_role("button", name="Importovat jako kopii", exact=True)
+        expect(button).to_be_disabled()
+        baseline = _dump(context.target)
+        page.get_by_role("checkbox", name="Potvrzuji vytvoření tohoto Runu jako samostatné kopie.").check()
+        button.click()
+        retry = page.get_by_role("button", name="Ověřit výsledek opakováním kopie")
+        expect(retry).to_be_enabled(timeout=120000)
+        assert len(replies) == 1 and replies[0][0] == 201, replies
+        after_first = _dump(context.target)
+        assert after_first != baseline
+        expect(page.get_by_label("Vybrat archiv do 128 MiB")).to_be_disabled()
+        expect(page.get_by_label("Název kopie")).to_be_disabled()
+        with page.expect_response(
+            lambda response: response.request.method == "POST"
+            and response.url.startswith(confirm_url),
+            timeout=120000,
+        ) as replay:
+            retry.click()
+        assert len(replies) == 2, replies
+        assert replay.value.status == replies[1][0] == 201, replies[1][1][:2000]
+        receipt = json.loads(replies[1][1])
+        assert receipt == json.loads(replies[0][1])
+        link = page.get_by_role("link", name="Otevřít kopii Runu")
+        expect(link).to_have_attribute("href", "/admin/runs/" + reviewed["candidate"]["run_id"])
+        assert len(sent) == 2, sent
+        assert parse_qs(urlsplit(sent[0]).query) == parse_qs(urlsplit(sent[1]).query)
+        assert _dump(context.target) == after_first
+        page.screenshot(path=str(context.root / "copy-confirmed-cs.png"), full_page=True)
+        return receipt
+    finally:
+        try:
+            page.unroute(matches_confirm, lose_first_reply)
+        finally:
+            page.remove_listener("request", capture)
 
 
 def _verify_reopened_copy(page, receipt, source_state, context):

@@ -15,6 +15,7 @@ const badReviews: [string,(review: ArchiveCopyPreview) => unknown][] = [
   ['source digest',r => ({...r,source:{...r.source,archive_digest:'00'.repeat(32)}})],
   ['source identity',r => ({...r,source:{...r.source,run_id:'foreign'}})],
   ['command identity',r => ({...r,command_id:'another-command'})],
+  ['truncated creation timestamp',r => ({...r,created_at:'2026'})],
   ['source scope',r => ({...r,plan:{...r.plan,source_scope:'custom_saved_branches'}})],
   ['foreign branch',r => ({...r,plan:{...r.plan,identities:r.plan.identities.map(entry =>
     entry.source_id === 'alternative' ? {...entry,source_id:'foreign'} : entry)}})],

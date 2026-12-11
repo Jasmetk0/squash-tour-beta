@@ -33,6 +33,7 @@ from __future__ import annotations
 import hashlib
 import json
 
+from beta_engine.experiment_gen2 import l5health
 from beta_engine.experiment_gen2.l2 import CP_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash, checkpoint_suffix
 from beta_engine.experiment_gen2.l5store import ClosedSeq
@@ -154,6 +155,8 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_an
     rt = L5Runtime(store, run_id, sporting, pointer=branch_id)
     rt._replay = True
     rt._load_head(semantic=False, head=chain[0])
+    if rt.closing_policy == l5health.CLOSING_POLICY:
+        l5health.audit_saved(rt)
     steps = 0
     seen = {rid: store.read_header(run_id, rid, root) for rid, root in chain[:1]}
     for count, (rid, root) in enumerate(chain[1:until], start=1):
@@ -175,6 +178,8 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_an
         rt.replay_check(header, root)
         if progress:
             progress(count, rid)
+    if steps and rt.closing_policy == l5health.CLOSING_POLICY:
+        l5health.audit_saved(rt)
     rt.close()
     if anchor and until is None:
         write_anchor(store, run_id, branch_id, *chain[-1], steps)

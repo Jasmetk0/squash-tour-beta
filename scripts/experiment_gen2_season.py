@@ -555,7 +555,7 @@ def l5_migrate(args):
     from beta_engine.experiment_gen2.runtime_l5 import migrate_from_l2
 
     started = time.perf_counter()
-    out = migrate_from_l2(args.src, args.dst, semantic=not args.no_semantic)
+    out = migrate_from_l2(args.src, args.dst, semantic=not args.no_semantic, segment_health=args.segment_health)
     print(json.dumps({"op": "migrate", "wall": round(time.perf_counter() - started, 3), **out, **_rss(),
                       "store_bytes": Path(args.dst).stat().st_size}))
 
@@ -608,6 +608,7 @@ def main():
     p.add_argument("src")
     p.add_argument("dst")
     p.add_argument("--no-semantic", action="store_true")
+    p.add_argument("--segment-health", action="store_true", help="K-27 experiment: retain one Health week")
     p.set_defaults(fn=l5_migrate)
     p = sub.add_parser("l2-drive")
     p.add_argument("store")

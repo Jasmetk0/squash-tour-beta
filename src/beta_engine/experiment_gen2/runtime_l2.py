@@ -866,6 +866,9 @@ class L2Runtime:
             validator(value)
         return value
 
+    def _signed_health_history(self):
+        return self._saved_health
+
     @contextlib.contextmanager
     def _incremental(self):
         """Gen II-L3: the step's O(H) production re-validations become O(change)."""
@@ -922,7 +925,7 @@ class L2Runtime:
             if payload is runtime.payload and (run_id, branch_id) == (runtime.run_id, runtime.branch_id):
                 if CHECK and load_health(payload, run_id=run_id, branch_id=branch_id) != runtime._saved_health:
                     raise G2IntegrityError("Runtime Health history differs from the Saved verifier")
-                return runtime._saved_health
+                return runtime._signed_health_history()
             return load_health(payload, run_id=run_id, branch_id=branch_id)
 
         with mock.patch.object(GlobalTourState, "model_dump_json", carrier_dump), \

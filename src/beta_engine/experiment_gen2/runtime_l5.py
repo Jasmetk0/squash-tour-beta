@@ -14,6 +14,8 @@ lifecycle/Health week. L5 executes the SAME production commands over a
   production Health preparation, native birth replay and the Health history
   fingerprint read the complete chain from week 0; this is the remaining
   O(H x P) part of a step (timed as ``life_history``; see the Phase 8 report).
+  A separate opt-in migration policy closes all but the last Health week and
+  reloads the full signed Health history inside those production transitions.
 
 Everything older is CLOSED at each week boundary into authenticated segments
 of the content-addressed store (``l5store``) and leaves RAM. What later steps
@@ -59,6 +61,7 @@ from unittest import mock
 
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
+from beta_engine.experiment_gen2 import l5health
 from beta_engine.experiment_gen2.l5store import (
     HEADER_L5,
     ClosedSeq,
@@ -290,6 +293,7 @@ class L5Runtime(L2Runtime):
         if not runtime_l2.INCR or runtime_l2.CHECK:
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
+        self.closing_policy = CLOSING_POLICY
         self._evict = False
         self._mirror_memo, self._mirror_seen = _MirrorMemo(), {}
         self._digests = {}  # id(obj) -> (obj, digest)
@@ -351,9 +355,11 @@ class L5Runtime(L2Runtime):
         self._digests = {}
         comps = header["components"]
         summary = store.get_json(header["summary"])
-        if summary.get("kind") != "g2.l5.summary.v1" or summary.get("closing_policy") != CLOSING_POLICY:
+        if (summary.get("kind") != "g2.l5.summary.v1"
+                or summary.get("closing_policy") not in (CLOSING_POLICY, l5health.CLOSING_POLICY)):
             raise G2IntegrityError("Closed-history summary has a foreign identity")
         self.summary = summary
+        self.closing_policy = summary["closing_policy"]
         self.cp_hash = CheckpointHash.from_json(summary["cp_hash"], self._event_text)
         self.closed = {}
         self._closed_subs = None
@@ -1080,15 +1086,33 @@ class L5Runtime(L2Runtime):
                                                  ("health.states", "_saved_health", "_draft_health")):
             saved, draft = tuple(getattr(self, saved_attr)), tuple(getattr(self, draft_attr))
             items = saved + draft
-            if not LIFE_WINDOW or len(items) <= LIFE_WINDOW:
+            keep = LIFE_WINDOW
+            if self.closing_policy == l5health.CLOSING_POLICY:
+                keep = 1 if seq_name == "health.states" else 0
+            if not keep or len(items) <= keep:
                 continue
-            cut = len(items) - LIFE_WINDOW
+            cut = len(items) - keep
             self._close(seq_name, items[:cut], [])
             kept_saved = max(0, len(saved) - cut)
             setattr(self, saved_attr, items[cut:cut + kept_saved])
             setattr(self, draft_attr, list(items[cut + kept_saved:]))
             record[seq_name] = cut
         self.lifecycle = {s.week.ordinal: s for s in (*self._saved_life, *self._draft_life)}
+
+    def _signed_health_history(self):
+        if self.closing_policy != l5health.CLOSING_POLICY:
+            return super()._signed_health_history()
+        # The production verifier receives the complete last Saved revision, even
+        # while a Working Draft has moved the live closed/window split.
+        return tuple(l5health.read_week(self, ordinal, digest)
+                     for ordinal, digest in enumerate(l5health.saved_digests(self)))
+
+    def saved_health_at(self, ordinal):
+        """One authenticated Saved week, including closed weeks. Never cache its model."""
+        digests = l5health.saved_digests(self)
+        if not 0 <= ordinal < len(digests):
+            raise KeyError(ordinal)
+        return l5health.read_week(self, ordinal, digests[ordinal])
 
     def _close(self, seq_name, objs, keys):
         window = self.windows[seq_name]
@@ -1176,7 +1200,7 @@ class L5Runtime(L2Runtime):
         for name, text in self.comp_texts.items():
             components[name] = self.sink.put_blob(text)
         index_rows = self.summary.pop("_index", [])
-        summary = {**self.summary, "kind": "g2.l5.summary.v1", "closing_policy": CLOSING_POLICY,
+        summary = {**self.summary, "kind": "g2.l5.summary.v1", "closing_policy": self.closing_policy,
                    "cp_hash": self.cp_hash.to_json(),
                    "closed": {name: seq.to_json() for name, seq in self.closed.items()}}
         summary_digest = self.sink.put_blob(u_text(summary))
@@ -1563,7 +1587,7 @@ def l5_unchanged_root(self, runtime):
 
 # ==================================================================== migration L4 -> L5
 
-def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", semantic=True):
+def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", semantic=True, segment_health=False):
     """Start an L5 store at the HEAD of an L2/L3/L4 store (the migration boundary).
 
     The source HEAD is opened with the complete production verification
@@ -1574,6 +1598,8 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
     """
     from beta_engine.experiment_gen2.l2 import L2Store
 
+    if segment_health and not semantic:
+        raise G2Unsupported("K-27 requires a migration base with full production verification")
     if os.environ.get("G2_EVICT") == "1":
         raise G2Unsupported("Migration needs the complete events (unset G2_EVICT)")
     source_store = L2Store(l2_path)
@@ -1585,6 +1611,7 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
     # The migration header replaces the source HEAD: later revisions keep the Run's numbering.
     store.set_revision_offset(source_store.db.execute("SELECT count(*) FROM g2_revisions").fetchone()[0] - 1)
     rt = L5Runtime(store, run_id, branch_id)
+    rt.closing_policy = l5health.CLOSING_POLICY if segment_health else CLOSING_POLICY
     state, cp = src.state, src.cp.model_copy(update={"events": tuple(full_events)})
     root = state.competition_root_tour
     facts = {"initial_ranking_ordinal": src.clock.ordinal(state.rankings[0].week.season_index,
@@ -1635,7 +1662,7 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
     for name, text in rt.comp_texts.items():
         components[name] = rt.sink.put_blob(text)
     index_rows = rt.summary.pop("_index", [])
-    summary = {**rt.summary, "kind": "g2.l5.summary.v1", "closing_policy": CLOSING_POLICY,
+    summary = {**rt.summary, "kind": "g2.l5.summary.v1", "closing_policy": rt.closing_policy,
                "cp_hash": rt.cp_hash.to_json(),
                "closed": {name: seq.to_json() for name, seq in rt.closed.items()}}
     header = {"format": HEADER_L5, "run_id": run_id, "revision_id": src.head_id, "branch_id": branch_id,

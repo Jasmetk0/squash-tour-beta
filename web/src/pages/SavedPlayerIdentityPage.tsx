@@ -77,9 +77,10 @@ export function SavedPlayerIdentityPage(): JSX.Element {
         {ready && q.isSuccess && !q.isFetching && !scoped && <p className="error" role="alert">{cs ? 'Profil neodpovídá vybrané revizi.' : 'Profile does not match selected Saved Revision.'}</p>}
         <button type="button" disabled={!ready||q.isFetching}
           onClick={()=>{void q.refetch()}}>{cs?'Obnovit profil':'Retry profile read'}</button>
-        {profile && !player && <p className="status">{cs
-          ? 'Ověřená identita není v této uložené revizi dostupná.'
-          : 'No verified player identity in this Saved Revision.'}</p>}
+        {profile && !player && <p className="status">
+          {cs ? 'Ověřená identita není v této uložené revizi dostupná.' : 'No verified player identity in this Saved Revision.'}
+          {!editableFork && (cs ? ' Sportovní údaje nezobrazujeme.' : ' No sporting information is shown.')}
+        </p>}
         {profile && !player && editableFork && tab !== 'attributes' &&
           <button type="button" onClick={() => setTab('attributes')}>{cs ? 'Atributy' : 'Attributes'}</button>}
         {profile && player && <>

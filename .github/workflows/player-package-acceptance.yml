@@ -73,7 +73,7 @@ jobs:
   csv-minimum-python:
     name: Player CSV literal cells / Python 3.11.0
     # Exercise the declared minimum runtime before the stdlib CR quoting fix.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     env:
       PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}

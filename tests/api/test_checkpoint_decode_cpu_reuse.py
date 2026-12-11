@@ -331,13 +331,12 @@ def test_a_collecting_cold_validation_seeds_the_next_operation_on_an_equal_histo
     assert _encodings(monkeypatch, shorter) == cold - events
 
 
-def test_collecting_replay_hashes_a_second_chain_without_reseeding_its_root(raw_checkpoint, monkeypatch):
+def test_cold_lineage_seeds_keys_from_replay_and_keeps_both_full_hashes(raw_checkpoint, monkeypatch):
     from beta_engine.domain.tournaments import calendar_global_slots as slots
 
     saved = _decode(json.loads(raw_checkpoint))
     rebuilt = _decode(json.loads(raw_checkpoint))
     memo = _memo()
-    memo.clear()
     calls = []
     original = memo._event_key
 
@@ -346,24 +345,24 @@ def test_collecting_replay_hashes_a_second_chain_without_reseeding_its_root(raw_
         return original(previous, event)
 
     monkeypatch.setattr(memo, "_event_key", counted)
-    with slots.global_replay_projection_scope():
+    with slots.global_replay_projection_scope(_reuse_simulated_matches=True, _defer_cold_prefix_keys=True):
         assert saved.fingerprint == _full(saved)
-        assert len(calls) == len(saved.events)
+        assert not calls and memo.size() == 0
         projection = slots._replay_projections.get()
         projection["collect_checkpoint_value_hashes"] = True
-        calls.clear()
-        # The reconstructed events are independent models over the same root.
         for count in range(1, len(rebuilt.events) + 1):
             step = saved.model_copy(update={"events": rebuilt.events[:count]})
             assert step.fingerprint == _full(step)
-        changed = saved.model_copy(update={"events": tuple(reversed(rebuilt.events))})
-        assert changed.fingerprint == _full(changed) != saved.fingerprint
-        ordered = json.loads(json.dumps(changed.model_dump(mode="json"), sort_keys=True))
-        assert projection["checkpoint_value_hashes"][changed.fingerprint] == hashlib.sha256(
+        assert len(calls) == memo.size() == len(rebuilt.events)
+        ordered = json.loads(json.dumps(step.model_dump(mode="json"), sort_keys=True))
+        assert projection["checkpoint_value_hashes"][step.fingerprint] == hashlib.sha256(
             to_json(ordered, inf_nan_mode="constants")).digest()
-        assert not calls
-        # A separate root starts its own chain, even for equal contents.
-        assert rebuilt.fingerprint == saved.fingerprint
+
+    # A nonempty memo still checks the current values, including their order.
+    calls.clear()
+    changed = saved.model_copy(update={"events": tuple(reversed(rebuilt.events))})
+    with slots.global_replay_projection_scope(_defer_cold_prefix_keys=True):
+        assert changed.fingerprint == _full(changed) != _full(saved)
         assert len(calls) == len(rebuilt.events)
 
 

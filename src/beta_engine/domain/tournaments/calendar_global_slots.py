@@ -93,7 +93,7 @@ _MATCH_REPLAY_BYTES = 32 * 1024 * 1024
 
 
 @contextmanager
-def global_replay_projection_scope(*, _reuse_simulated_matches=False):
+def global_replay_projection_scope(*, _reuse_simulated_matches=False, _defer_cold_prefix_keys=False):
     """Memoize private frozen values only during one pure verification replay.
 
     The verifier owns freshly decoded inputs and creates new frozen models for
@@ -106,6 +106,8 @@ def global_replay_projection_scope(*, _reuse_simulated_matches=False):
     token = None
     if _replay_projections.get() is None:
         scope = {"fingerprints": {}, "tournaments": {}}
+        if _defer_cold_prefix_keys:
+            scope["defer_cold_prefix_keys"] = True
         if _reuse_simulated_matches:
             scope["match_results"] = {}
             scope["match_result_bytes"] = 0
@@ -240,17 +242,19 @@ def _incremental_checkpoint_fingerprint(value, scope):
     extend_keys = False
     recorded_from = 0
     if shared == 0 and auxiliary is None and not collect:
-        shared, keys = _resume_from_memo(entry, value, events, hashes)
+        # With an empty value memo there is nothing to resume. In a cold
+        # lineage walk the subsequent collecting replay seeds it from the
+        # reconstructed events that downstream readers will actually use.
+        # Still compute the full canonical hash of this strict Saved decode.
+        if not scope.get('defer_cold_prefix_keys') or prefix_memo.size():
+            shared, keys = _resume_from_memo(entry, value, events, hashes)
     elif shared == 0:
-        # Collection always hashes the actual events, including the comparison
-        # stream. A cold Saved read already seeded the value memo from the
-        # decoded history. Avoid serializing a second, reconstructed chain
-        # solely to warm that memo again. This is a cache admission decision:
-        # no key, hash state or verdict passes between the two histories.
-        seeded = any(other is not chain and other['keys'] is not None
-                     and len(other['keys']) > 1 for other in chains.values())
-        if not seeded:
-            keys = prefix_memo.chain_keys(entry['head'], value.events)
+        # A chain that also collects the comparison hash never resumes (that
+        # hash needs every event), but the prefix states it computes from the
+        # actual bytes are recorded under their value keys like any other, so
+        # a later operation on an equal history (the context read after a cold
+        # validation) does not encode the whole history again.
+        keys = prefix_memo.chain_keys(entry['head'], value.events)
     else:
         # The chain grows by appended events (a replay applies one slot at a
         # time). Its value keys were computed together with the states they

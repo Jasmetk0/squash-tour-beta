@@ -21,6 +21,7 @@ from tools.release_evidence import (
 )
 
 from tools.release_browser_processes import API_URL, BASE_URL, LocalProcesses
+from tools.release_browser_readiness import known_prerequisite_error
 
 BLOCKER_MESSAGE = "Calendar match requires a fully Saved v2 initial population"
 AUTHORING_MESSAGE = "Create and Import: not yet connected to canonical Working Draft"
@@ -114,6 +115,7 @@ class ProbeEvidence:
             ],
             "artifacts": {}, "mutations": [], "blocker": None,
             "browser_errors": [], "pageerrors": [], "server_errors": [],
+            "observed_prerequisite_reads": [],
             "environment": environment(
                 "Real source API/SQLite and Chromium diagnostic, isolated global config; "
                 "no full manual-pair or reference-machine acceptance"
@@ -208,43 +210,31 @@ class ProbeEvidence:
         })
 
     def verify_console(self) -> None:
-        ids = self.report["identities"]
-        prefix = (
-            "/admin/runs/" + quote(ids["run_id"], safe="")
-            + "/branches/" + quote(ids["branch_id"], safe="")
-            + "/authoritative-simulation/"
-        )
-        codes = {
-            prefix + "calendar-standalone-match": "calendar_match_state_conflict",
-            prefix + "calendar-opening-knockout": "calendar_knockout_state_conflict",
-        }
+        self.report["observed_prerequisite_reads"] = [
+            record for record in self.network
+            if known_prerequisite_error(record, self.report["identities"])
+        ]
         for message in self.console:
             if message["type"] != "error":
                 continue
-            known = self.known_readiness_console(message, codes)
+            known = self.known_readiness_console(message)
             message["classification"] = (
-                "captured_known_readiness_http409" if known else "unexpected_console_error"
+                "captured_known_empty_run_rejection" if known else "unexpected_console_error"
             )
             if not known:
                 self.report["browser_errors"].append(message)
 
-    def known_readiness_console(self, message: dict, codes: dict) -> bool:
+    def known_readiness_console(self, message: dict) -> bool:
         url = message["location"].get("url", "")
         path = urlsplit(url).path
-        code = codes.get(path)
-        return (
-            url.startswith(API_URL + "/") and code is not None
+        return url.startswith(API_URL + "/") and any(
+            record.get("path") == path
+            and known_prerequisite_error(record, self.report["identities"])
             and message["text"].startswith(
-                "Failed to load resource: the server responded with a status of 409"
+                "Failed to load resource: the server responded with a status of "
+                + str(record["status"])
             )
-            and any(
-                (record.get("method"), record.get("path"), record.get("status"))
-                == ("GET", path, 409)
-                and record.get("response_body", {}).get("detail") == {
-                    "code": code, "message": BLOCKER_MESSAGE,
-                }
-                for record in self.network
-            )
+            for record in self.network
         )
 
     def capture_response(self, label: str, response) -> dict:

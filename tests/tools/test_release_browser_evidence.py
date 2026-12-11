@@ -490,16 +490,33 @@ def test_native_http_artifact_requires_an_actual_matching_browser_response(brows
     reject(path, report, "unexpected HTTP")
 
 
-def test_expected_default_opening_panel_readiness_is_recorded_but_not_accepted(browser_report):
+def test_observed_empty_run_prerequisites_remain_blocked_not_accepted(browser_report):
     path, report = browser_report
     network = json_role(path, report, "network")
-    opening = deepcopy(network[-1])
-    opening["path"] = opening["path"].replace("/calendar-standalone-match", "/calendar-opening-knockout")
-    opening["response_body"]["detail"]["code"] = "calendar_knockout_state_conflict"
-    network.append(opening)
+    prefix = network[-1]["path"].rsplit("/", 1)[0] + "/"
+    missing = "authoritative sporting week state is missing"
+    cases = (
+        ("calendar-opening-knockout", {"code": "calendar_knockout_state_conflict", "message": DETAIL}),
+        ("week-schedule", missing),
+        ("week-schedule/preflight", {"code": "week_schedule_preflight_conflict", "message": missing}),
+        ("week-tournament-lock", {"code": "week_tournament_lock_inspection_conflict", "message": missing}),
+        ("pre-alpha/fax-entry-validation-policy-gate",
+         {"code": "pre_alpha_fax_entry_validation_policy_gate_conflict", "message": missing}),
+        ("position", {"code": "authoritative_simulation_conflict", "message": missing}),
+    )
+    for suffix, detail in cases:
+        network.append({"method": "GET", "path": prefix + suffix, "status": 409,
+                        "source": "browser", "request_body": None, "response_body": {"detail": detail}})
+    report["observed_prerequisite_reads"] = network[3:]
     replace_file(path, report, "network", network)
     write_json(path, report)
     assert validate_manual_pair_report(path, SHA)["acceptance_status"] == "blocked"
+
+
+def test_prerequisite_summary_cannot_omit_actual_raw_observations(browser_report):
+    path, report = browser_report
+    report["observed_prerequisite_reads"] = []
+    reject(path, report, "prerequisites differ")
 
 
 @pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])

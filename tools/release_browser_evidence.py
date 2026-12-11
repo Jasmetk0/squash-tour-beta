@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
+from tools.release_browser_readiness import known_prerequisite_error
 from tools.release_evidence import artifact, json_digest, validate_sha
 
 SCHEMA = "prealpha_manual_pair_browser_evidence.v1"
@@ -331,6 +332,12 @@ class BrowserTraffic:
         require(isinstance(network, list) and bool(network), "Missing captured browser network")
         for record in network:
             self.validate_record(record)
+        if "observed_prerequisite_reads" in self.report:
+            observed = [record for record in network if known_prerequisite_error(record, self.identities)]
+            require(
+                self.report["observed_prerequisite_reads"] == observed,
+                "Reported prerequisites differ from raw browser network",
+            )
         writes = [record for record in network if self.is_write(record)]
         require(writes == self.report["mutations"], "Captured network writes differ from claimed UI mutations")
         run = self.capture("created_run", writes[0])
@@ -377,22 +384,9 @@ class BrowserTraffic:
         )
 
     def validate_known_http_error(self, record: dict) -> None:
-        prefix = native_path(self.identities).rsplit("/", 1)[0]
-        codes = {
-            prefix + "/calendar-standalone-match": API_CODE,
-            prefix + "/calendar-opening-knockout": "calendar_knockout_state_conflict",
-        }
-        code = codes.get(record.get("path"))
         require(
-            code is not None
-            and (record.get("method"), record.get("status"), record.get("source")) == ("GET", 409, "browser"),
-            "Captured unexpected HTTP error cannot become the known blocker",
-        )
-        body = object_value(record.get("response_body"), "Native browser error omits actual response")
-        detail = object_value(body.get("detail"), "Native browser error omits structured detail")
-        require(
-            (detail.get("code"), detail.get("message")) == (code, DETAIL),
-            "Captured HTTP error differs from the claimed product blocker",
+            known_prerequisite_error(record, self.identities),
+            "Captured unexpected HTTP error is not an exact observed prerequisite",
         )
 
     def capture(self, role: str, record: dict) -> dict:

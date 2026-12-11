@@ -34,6 +34,24 @@ after the exact manual pair was created. It must retain the unchanged empty Run'
 initial Saved revision and history. A network failure, wrong identity, different
 error, missing capture or unexpected supported route fails the diagnostic.
 
+The empty Run shell also performs automatic reads before sporting state exists.
+Their rejected responses remain explicit evidence, including the complete bodies:
+
+| Read | Recorded prerequisite |
+| --- | --- |
+| Native standalone/opening knockout | Fully Saved v2 initial population is absent (HTTP 409). |
+| Position, week schedule/preflight, tournament lock and FAX entry-policy gate | Authoritative sporting week is absent (HTTP 409, exact route-specific body). |
+| Viewer current ranking | The Viewer Saved Revision has no ranking component (HTTP 409). |
+| Initial world | No InitialWorld data exists for the selected Run/Branch (HTTP 404). |
+
+The shared classifier binds each reviewed rejection to its exact Run/Branch path,
+GET method, status and complete response body. The console entry must match an
+actual captured response. Unknown paths, another identity, different bodies,
+failed writes and server errors still fail collection. The report retains the
+observed prerequisite reads; these responses are neither repaired by the tool nor
+counted as successful product operations. The decisive manual-pair blocker and
+unchanged Saved evidence are required separately.
+
 This observation describes the inspected route on its exact SHA. It does not
 prove that every future or unmerged alternative is unavailable. The Player
 Package implementation in #2081 is the adjacent production owner for authored

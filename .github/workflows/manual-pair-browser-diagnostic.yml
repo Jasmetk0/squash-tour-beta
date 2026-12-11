@@ -10,6 +10,8 @@ on:
       - 'tools/release_manual_pair_browser.py'
       - 'tools/release_browser_processes.py'
       - 'tools/release_browser_evidence.py'
+      - 'tools/release_browser_readiness.py'
+      - 'tests/tools/test_release_browser_readiness.py'
       - 'tests/tools/test_manual_pair_diagnostic.py'
       - 'tests/tools/test_manual_pair_processes.py'
       - 'tests/tools/test_release_browser_evidence.py'
@@ -64,7 +66,7 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $env:GITHUB_EVENT_NAME = "internal_release_acceptance"
-          python -m pytest tests/tools/test_release_acceptance.py tests/tools/test_release_browser_evidence.py tests/tools/test_manual_pair_diagnostic.py tests/tools/test_manual_pair_processes.py --maxfail=1 --durations=10 --junitxml="$env:RUNNER_TEMP/internal-manual-pair-evidence/runner-tests.xml"
+          python -m pytest tests/tools/test_release_acceptance.py tests/tools/test_release_browser_evidence.py tests/tools/test_release_browser_readiness.py tests/tools/test_manual_pair_diagnostic.py tests/tools/test_manual_pair_processes.py --maxfail=1 --durations=10 --junitxml="$env:RUNNER_TEMP/internal-manual-pair-evidence/runner-tests.xml"
       - name: First pinned bootstrap and browser diagnostic
         shell: pwsh
         run: |
@@ -94,7 +96,14 @@ jobs:
             if (Test-Path $browserResult) {
               Write-Output ("Browser result: " + $browserResult)
               Get-Content -Raw -Path $browserResult | ConvertFrom-Json |
-                Select-Object tested_sha, probe_status, acceptance_status, error, identities, stages, blocker, browser_errors, pageerrors, server_errors |
+                Select-Object tested_sha, probe_status, acceptance_status, error, identities, stages, blocker, observed_prerequisite_reads, browser_errors, pageerrors, server_errors |
+                ConvertTo-Json -Depth 20
+            }
+            $browserNetwork = Join-Path $_.FullName "manual-pair-browser/network.json"
+            if (Test-Path $browserNetwork) {
+              Write-Output ("Captured HTTP rejections: " + $browserNetwork)
+              Get-Content -Raw -Path $browserNetwork | ConvertFrom-Json |
+                Where-Object { $_.status -ge 400 -or $_.failure } |
                 ConvertTo-Json -Depth 20
             }
           }

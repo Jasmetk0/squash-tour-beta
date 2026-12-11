@@ -52,38 +52,73 @@ def _archive_lineage(branch, revisions):
     return result
 
 
+def _revision_order(revision_id, archived, target):
+    left, right = archived.get(revision_id), target.get(revision_id)
+    sequence = left.sequence if left is not None else right.sequence
+    if right is not None:
+        sequence = min(sequence, right.sequence)
+    return sequence, revision_id
+
+
+def _revision_verdict(left, right, *, missing_archive_is_unknown):
+    if left is None:
+        if missing_archive_is_unknown:
+            return "unknown", "archive_scope_omits_revision"
+        return "different", "target_only"
+    if right is None:
+        return "different", "archive_only"
+    if left == right:
+        return "match", "revision_matches"
+    return "different", "revision_differs"
+
+
+def _revision_row(revision_id, archived, target, *, missing_archive_is_unknown):
+    left = _revision_summary(archived) if archived is not None else None
+    right = _revision_summary(target) if target is not None else None
+    status, reason = _revision_verdict(
+        left, right, missing_archive_is_unknown=missing_archive_is_unknown,
+    )
+    return {
+        "revision_id": revision_id,
+        "status": status,
+        "reason": reason,
+        "archive": left,
+        "target": right,
+    }
+
+
 def _revision_rows(archived, target, *, missing_archive_is_unknown):
-    rows = []
-    for revision_id in sorted(
+    revision_ids = sorted(
         archived.keys() | target.keys(),
-        key=lambda rid: (
-            min(
-                revision.sequence
-                for revision in (archived.get(rid), target.get(rid))
-                if revision is not None
-            ),
-            rid,
-        ),
-    ):
-        left = _revision_summary(archived[revision_id]) if revision_id in archived else None
-        right = _revision_summary(target[revision_id]) if revision_id in target else None
-        if left is None:
-            status = "unknown" if missing_archive_is_unknown else "different"
-            reason = "archive_scope_omits_revision" if missing_archive_is_unknown else "target_only"
-        elif right is None:
-            status, reason = "different", "archive_only"
-        elif left == right:
-            status, reason = "match", "revision_matches"
-        else:
-            status, reason = "different", "revision_differs"
-        rows.append({
-            "revision_id": revision_id,
-            "status": status,
-            "reason": reason,
-            "archive": left,
-            "target": right,
-        })
-    return rows
+        key=lambda revision_id: _revision_order(revision_id, archived, target),
+    )
+    return [
+        _revision_row(
+            revision_id, archived.get(revision_id), target.get(revision_id),
+            missing_archive_is_unknown=missing_archive_is_unknown,
+        )
+        for revision_id in revision_ids
+    ]
+
+
+def _branch_verdict(
+    left, right, *, complete, dependency_prefix, has_revision_difference,
+):
+    if left is None:
+        if complete:
+            return "different", "target_only"
+        return "unknown", "archive_scope_omits_branch"
+    if right is None:
+        return "different", "archive_only"
+    if has_revision_difference:
+        return "different", "saved_history_differs"
+    if dependency_prefix:
+        # The source's actual HEAD and live metadata need not be represented by
+        # this retained ancestor. Do not compare it as a complete Branch state.
+        return "unknown", "archive_dependency_prefix"
+    if left != right:
+        return "different", "saved_history_differs"
+    return "match", "available_history_matches"
 
 
 def _branch_row(branch_id, archived, target, archived_history, target_history, complete):
@@ -95,21 +130,10 @@ def _branch_row(branch_id, archived, target, archived_history, target_history, c
     )
     left = _branch_summary(archived, archived_history) if archived is not None else None
     right = _branch_summary(target, target_history) if target is not None else None
-    if left is None:
-        status = "different" if complete else "unknown"
-        reason = "target_only" if complete else "archive_scope_omits_branch"
-    elif right is None:
-        status, reason = "different", "archive_only"
-    elif any(row["status"] == "different" for row in revisions):
-        status, reason = "different", "saved_history_differs"
-    elif dependency_prefix:
-        # The source's actual HEAD and live metadata need not be represented by
-        # this retained ancestor. Do not compare it as a complete Branch state.
-        status, reason = "unknown", "archive_dependency_prefix"
-    elif left != right:
-        status, reason = "different", "saved_history_differs"
-    else:
-        status, reason = "match", "available_history_matches"
+    status, reason = _branch_verdict(
+        left, right, complete=complete, dependency_prefix=dependency_prefix,
+        has_revision_difference=any(row["status"] == "different" for row in revisions),
+    )
     return {
         "branch_id": branch_id,
         "status": status,

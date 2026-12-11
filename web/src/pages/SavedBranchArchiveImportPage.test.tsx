@@ -124,10 +124,13 @@ describe('Admin archive preview and restore',()=>{
     expect(table.querySelector('[data-branch-id="main"] [data-comparison-status]')).toHaveTextContent(l.different)
     expect(table.querySelector('[data-branch-id="unchanged"] [data-comparison-status]')).toHaveTextContent(l.match)
     expect(table.querySelector('[data-branch-id="omitted"] [data-comparison-status]')).toHaveTextContent(l.unknown)
-    const detail = panel.querySelector('details[data-branch-id="main"]')
+    const detail = panel.querySelector<HTMLDetailsElement>('details[data-branch-id="main"]')
     expect(detail).not.toBeNull()
     if (!detail) throw new Error('Missing revision details')
-    fireEvent.toggle(detail,{target:{open:true}})
+    await act(async()=>{
+      detail.open = true
+      fireEvent(detail,new Event('toggle'))
+    })
     const revisions = await within(panel).findByRole('table',{name:l.revisions + ' main'})
     expect(revisions.querySelector('[data-revision-id="revision"] [data-comparison-status]')).toHaveTextContent(l.match)
     expect(revisions.querySelector('[data-revision-id="target-later"] [data-comparison-status]')).toHaveTextContent(l.different)

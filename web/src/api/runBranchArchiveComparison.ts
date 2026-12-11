@@ -84,100 +84,174 @@ const revisionSide = (value: unknown): value is ArchiveComparisonRevisionSide =>
   /^[0-9a-f]{64}$/.test(value.content_hash) && nonempty(value.kind) &&
   (value.created_at === null || typeof value.created_at === 'string')
 
+
+type SourceBranch = SavedBranchArchivePreview['branches'][number]
+type SourceRevision = SavedBranchArchivePreview['history'][number]
+type RevisionIndex = Map<string, ArchiveComparisonRevisionSide>
+type ComparisonEnvelope = Omit<SameRunArchiveComparison, 'branches'> & {branches: unknown[]}
+type BranchEnvelope = Omit<ArchiveBranchComparison, 'revisions'> & {revisions: unknown[]}
+
+function readEnvelope(value: unknown, preview: SavedBranchArchivePreview): ComparisonEnvelope {
+  if (!record(value) || value.schema_version !== 'run_archive_same_run_comparison.v1' ||
+    value.run_id !== preview.run_id || value.archive_display_name !== preview.display_name ||
+    (value.target_display_name !== null && typeof value.target_display_name !== 'string') ||
+    !status(value.status) || value.archive_scope_complete !== (preview.scope === 'full_saved_run') ||
+    !Array.isArray(value.branches) || !value.branches.length) return invalid()
+  return value as ComparisonEnvelope
+}
+
+function checkComparisonSides(
+  value: Record<string, unknown>, validSide: (side: unknown) => boolean
+): void {
+  if (value.archive !== null && !validSide(value.archive)) invalid()
+  if (value.target !== null && !validSide(value.target)) invalid()
+  if (value.archive === null && value.target === null) invalid()
+  if (value.status === 'match' && (value.archive === null || value.target === null)) invalid()
+}
+
+function readBranch(value: unknown, ids: Set<string>): BranchEnvelope {
+  if (!record(value) || !nonempty(value.branch_id) || ids.has(value.branch_id) ||
+    !status(value.status) || !branchReasons.includes(String(value.reason)) ||
+    !Array.isArray(value.revisions)) return invalid()
+  checkComparisonSides(value, branchSide)
+  ids.add(value.branch_id)
+  return value as BranchEnvelope
+}
+
+function checkSourceBranch(
+  archive: ArchiveComparisonBranchSide | null, source: SourceBranch | undefined
+): void {
+  if (!source) {
+    if (archive !== null) invalid()
+    return
+  }
+  if (archive === null || archive.display_name !== source.display_name ||
+    archive.status !== 'active' || archive.saved_head_revision_id !== source.saved_head_revision_id ||
+    archive.forked_from_branch_id !== source.forked_from_branch_id ||
+    archive.forked_from_saved_revision_id !== source.forked_from_saved_revision_id) invalid()
+}
+
+function sourceLineageIds(
+  source: SourceBranch | undefined, revisions: ReadonlyMap<string, SourceRevision>
+): Set<string> {
+  const ids = new Set<string>()
+  let head = source?.saved_head_revision_id ?? null
+  while (head !== null) {
+    if (ids.has(head)) return invalid()
+    const revision = revisions.get(head)
+    if (!revision) return invalid()
+    ids.add(head)
+    head = revision.parent_revision_id
+  }
+  return ids
+}
+
+function readRevision(value: unknown, ids: Set<string>): ArchiveRevisionComparison {
+  if (!record(value) || !nonempty(value.revision_id) || ids.has(value.revision_id) ||
+    !status(value.status) || !revisionReasons.includes(String(value.reason))) return invalid()
+  checkComparisonSides(value, revisionSide)
+  ids.add(value.revision_id)
+  return value as ArchiveRevisionComparison
+}
+
+function checkSourceRevision(
+  revision: ArchiveRevisionComparison, expectedIds: ReadonlySet<string>,
+  source: ReadonlyMap<string, SourceRevision>
+): void {
+  if ((revision.archive !== null) !== expectedIds.has(revision.revision_id)) return invalid()
+  const part = revision.archive
+  if (part === null) return
+  const saved = source.get(revision.revision_id)
+  if (!saved || part.branch_id !== saved.original_owner_branch_id ||
+    part.sequence !== saved.sequence || part.parent_revision_id !== saved.parent_revision_id ||
+    part.payload_schema_version !== saved.payload_schema_version ||
+    part.content_hash_algorithm !== saved.content_hash_algorithm ||
+    part.content_hash !== saved.content_hash) invalid()
+}
+
+function indexRevisionSides(
+  rows: unknown[], expectedIds: ReadonlySet<string>, source: ReadonlyMap<string, SourceRevision>
+): {archive: RevisionIndex; target: RevisionIndex} {
+  const ids = new Set<string>()
+  const sides = {archive: new Map<string, ArchiveComparisonRevisionSide>(),
+    target: new Map<string, ArchiveComparisonRevisionSide>()}
+  for (const value of rows) {
+    const revision = readRevision(value, ids)
+    checkSourceRevision(revision, expectedIds, source)
+    if (revision.archive !== null) sides.archive.set(revision.revision_id, revision.archive)
+    if (revision.target !== null) sides.target.set(revision.revision_id, revision.target)
+  }
+  return sides
+}
+
+function checkSequence(revision: ArchiveComparisonRevisionSide, revisions: RevisionIndex): void {
+  if (revision.parent_revision_id === null) {
+    if (revision.sequence !== 1) invalid()
+    return
+  }
+  const parent = revisions.get(revision.parent_revision_id)
+  if (!parent || revision.sequence !== parent.sequence + 1) invalid()
+}
+
+function checkSideLineage(
+  summary: ArchiveComparisonBranchSide | null, revisions: RevisionIndex
+): void {
+  const expectedCount = summary?.revision_count ?? 0
+  if (revisions.size !== expectedCount) invalid()
+  const reached = new Set<string>()
+  let head = summary?.saved_head_revision_id ?? null
+  while (head !== null) {
+    if (reached.has(head)) return invalid()
+    const revision = revisions.get(head)
+    if (!revision) return invalid()
+    reached.add(head)
+    checkSequence(revision, revisions)
+    head = revision.parent_revision_id
+  }
+  if (reached.size !== revisions.size) invalid()
+}
+
+function checkBranchHistory(
+  value: unknown, ids: Set<string>, sourceBranches: ReadonlyMap<string, SourceBranch>,
+  sourceRevisions: ReadonlyMap<string, SourceRevision>
+): void {
+  const row = readBranch(value, ids)
+  const source = sourceBranches.get(row.branch_id)
+  checkSourceBranch(row.archive, source)
+  const expectedIds = sourceLineageIds(source, sourceRevisions)
+  const sides = indexRevisionSides(row.revisions, expectedIds, sourceRevisions)
+  checkSideLineage(row.archive, sides.archive)
+  checkSideLineage(row.target, sides.target)
+  if (sides.archive.size !== expectedIds.size) invalid()
+}
+
+function checkTargetOwners(rows: ArchiveBranchComparison[]): void {
+  const owners = new Set(rows.filter(row => row.target !== null).map(row => row.branch_id))
+  const foreignOwner = rows.some(row => row.revisions.some(revision =>
+    revision.target !== null && !owners.has(revision.target.branch_id)))
+  if (foreignOwner) invalid()
+}
+
+function overallStatus(rows: ArchiveBranchComparison[], complete: boolean): ArchiveComparisonStatus {
+  if (rows.some(row => row.status === 'different')) return 'different'
+  if (!complete || rows.some(row => row.status === 'unknown')) return 'unknown'
+  return 'match'
+}
+
 /** Bind every archive-side row to the already checked file inventory. */
 export function assertSameRunArchiveComparison(
   value: unknown, preview: SavedBranchArchivePreview
 ): SameRunArchiveComparison {
-  if (!record(value) || value.schema_version !== 'run_archive_same_run_comparison.v1' ||
-    value.run_id !== preview.run_id || value.archive_display_name !== preview.display_name ||
-    (value.target_display_name !== null && typeof value.target_display_name !== 'string') || !status(value.status) ||
-    value.archive_scope_complete !== (preview.scope === 'full_saved_run') ||
-    !Array.isArray(value.branches) || !value.branches.length) return invalid()
-
+  const envelope = readEnvelope(value, preview)
   const sourceBranches = new Map(preview.branches.map(branch => [branch.branch_id, branch]))
   const sourceRevisions = new Map(preview.history.map(revision => [revision.revision_id, revision]))
-  const branchIds = new Set<string>()
-  for (const row of value.branches) {
-    if (!record(row) || !nonempty(row.branch_id) || branchIds.has(row.branch_id) ||
-      !status(row.status) || !branchReasons.includes(String(row.reason)) ||
-      !(row.archive === null || branchSide(row.archive)) ||
-      !(row.target === null || branchSide(row.target)) ||
-      (row.archive === null && row.target === null) || !Array.isArray(row.revisions)) return invalid()
-    branchIds.add(row.branch_id)
-    const source = sourceBranches.get(row.branch_id)
-    if (source ? row.archive === null : row.archive !== null) return invalid()
-    const archive = row.archive as ArchiveComparisonBranchSide | null
-    if (row.status === 'match' && (archive === null || row.target === null)) return invalid()
-    if (source && archive && (
-      archive.display_name !== source.display_name || archive.status !== 'active' ||
-      archive.saved_head_revision_id !== source.saved_head_revision_id ||
-      archive.forked_from_branch_id !== source.forked_from_branch_id ||
-      archive.forked_from_saved_revision_id !== source.forked_from_saved_revision_id
-    )) return invalid()
-
-    const expectedArchiveIds = new Set<string>()
-    let next = source?.saved_head_revision_id ?? null
-    while (next !== null) {
-      if (expectedArchiveIds.has(next)) return invalid()
-      const revision = sourceRevisions.get(next)
-      if (!revision) return invalid()
-      expectedArchiveIds.add(next)
-      next = revision.parent_revision_id
-    }
-    const ids = new Set<string>()
-    const sides = {archive: new Map<string, ArchiveComparisonRevisionSide>(),
-      target: new Map<string, ArchiveComparisonRevisionSide>()}
-    for (const revision of row.revisions) {
-      if (!record(revision) || !nonempty(revision.revision_id) ||
-        ids.has(revision.revision_id) || !status(revision.status) ||
-        !revisionReasons.includes(String(revision.reason)) ||
-        !(revision.archive === null || revisionSide(revision.archive)) ||
-        !(revision.target === null || revisionSide(revision.target)) ||
-        (revision.archive === null && revision.target === null)) return invalid()
-      if (revision.status === 'match' && (revision.archive === null || revision.target === null)) return invalid()
-      ids.add(revision.revision_id)
-      const saved = sourceRevisions.get(revision.revision_id)
-      if ((revision.archive !== null) !== expectedArchiveIds.has(revision.revision_id)) return invalid()
-      if (revision.archive !== null) {
-        const part = revision.archive as ArchiveComparisonRevisionSide
-        if (!saved || part.branch_id !== saved.original_owner_branch_id ||
-          part.sequence !== saved.sequence || part.parent_revision_id !== saved.parent_revision_id ||
-          part.payload_schema_version !== saved.payload_schema_version ||
-          part.content_hash_algorithm !== saved.content_hash_algorithm ||
-          part.content_hash !== saved.content_hash) return invalid()
-        sides.archive.set(revision.revision_id, part)
-      }
-      if (revision.target !== null) {
-        sides.target.set(revision.revision_id, revision.target as ArchiveComparisonRevisionSide)
-      }
-    }
-    for (const side of ['archive', 'target'] as const) {
-      const summary = row[side] as ArchiveComparisonBranchSide | null
-      const revisions = sides[side]
-      if (summary === null ? revisions.size !== 0 : revisions.size !== summary.revision_count) return invalid()
-      const reached = new Set<string>()
-      let head = summary?.saved_head_revision_id ?? null
-      while (head !== null) {
-        if (reached.has(head)) return invalid()
-        const revision = revisions.get(head)
-        if (!revision) return invalid()
-        reached.add(head)
-        const parent = revision.parent_revision_id === null ? null : revisions.get(revision.parent_revision_id)
-        if (revision.parent_revision_id === null ? revision.sequence !== 1 :
-          !parent || revision.sequence !== parent.sequence + 1) return invalid()
-        head = revision.parent_revision_id
-      }
-      if (reached.size !== revisions.size) return invalid()
-    }
-    if (sides.archive.size !== expectedArchiveIds.size) return invalid()
+  const ids = new Set<string>()
+  for (const row of envelope.branches) {
+    checkBranchHistory(row, ids, sourceBranches, sourceRevisions)
   }
-  if (preview.branches.some(branch => !branchIds.has(branch.branch_id))) return invalid()
-  const rows = value.branches as ArchiveBranchComparison[]
-  const targetBranchIds = new Set(rows.filter(row => row.target !== null).map(row => row.branch_id))
-  if (rows.some(row => row.revisions.some(revision =>
-    revision.target !== null && !targetBranchIds.has(revision.target.branch_id)))) return invalid()
-  const overall = rows.some(row => row.status === 'different') ? 'different' :
-    !value.archive_scope_complete || rows.some(row => row.status === 'unknown') ? 'unknown' : 'match'
-  if (value.status !== overall) return invalid()
+  if (preview.branches.some(branch => !ids.has(branch.branch_id))) return invalid()
+  const rows = envelope.branches as ArchiveBranchComparison[]
+  checkTargetOwners(rows)
+  if (envelope.status !== overallStatus(rows, envelope.archive_scope_complete)) return invalid()
   return value as SameRunArchiveComparison
 }

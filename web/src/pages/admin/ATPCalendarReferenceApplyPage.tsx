@@ -11,6 +11,7 @@ import type { ATPCalendarReferenceCatalog } from '../../api/atpCalendarReference
 import { useLanguage } from '../../i18n/LanguageContext'
 import { formatApiError } from '../../utils/apiErrors'
 import { ATPSavedRunWeekDetails } from './ATPSavedRunWeekDetails'
+import { GrandSlamReferenceImport } from './GrandSlamReferenceImport'
 import { GrandSlamSavedWeekDetails } from './GrandSlamSavedWeekDetails'
 import { ATPSourceApplyPage } from './ATPSourceApplyPage'
 
@@ -126,6 +127,8 @@ export function ATPCalendarReferenceApplyPage(): JSX.Element {
         <ATPSavedRunWeekDetails key={JSON.stringify([runId, branchId, revisionId])}
           runId={runId} branchId={branchId} revisionId={revisionId}
           years={ATP_REFERENCE_YEARS} />
+        <GrandSlamReferenceImport key={JSON.stringify(['grand-slam-import', runId, branchId])}
+          runId={runId} branchId={branchId} revisionId={revisionId} />
         <GrandSlamSavedWeekDetails key={JSON.stringify(['grand-slam', runId, branchId, revisionId])}
           runId={runId} branchId={branchId} revisionId={revisionId} />
       </>}

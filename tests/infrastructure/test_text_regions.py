@@ -40,6 +40,7 @@ def test_piecewise_digest_raises_what_the_whole_encoding_raises(piece):
     assert digest.hexdigest() == hashlib.sha256(text[:20].encode("utf-8")).hexdigest()
 
 
+@pytest.mark.pr_critical
 @pytest.mark.parametrize("text", TEXTS)
 def test_region_equality_is_slice_equality_for_every_aligned_region(piece, text):
     rng = random.Random(len(text) * 17 + piece)
@@ -49,12 +50,16 @@ def test_region_equality_is_slice_equality_for_every_aligned_region(piece, text)
         index = rng.randrange(len(other))
         other[index] = "Z" if other[index] != "Z" else "Y"
     for candidate in (text, "".join(other), "x" + text, text + "x"):
-        for _ in range(60):
-            length = rng.randint(0, len(text))
-            start = rng.randint(0, len(text) - length)
-            other_start = rng.randint(0, len(candidate) - length)
-            assert regions_equal(text, candidate, (start, other_start), length) == (
-                text[start:start + length] == candidate[other_start:other_start + length])
+        _assert_region_equality(rng, text, candidate)
+
+
+def _assert_region_equality(rng, text, candidate):
+    for _ in range(60):
+        length = rng.randint(0, len(text))
+        start = rng.randint(0, len(text) - length)
+        other_start = rng.randint(0, len(candidate) - length)
+        expected = text[start:start + length] == candidate[other_start:other_start + length]
+        assert regions_equal(text, candidate, (start, other_start), length) == expected
 
 
 def test_every_single_differing_position_is_detected(piece):

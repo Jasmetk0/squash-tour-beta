@@ -52,6 +52,22 @@ O CAL-08 11.11. a 18.11., nezávisle od předchozího auditu Race [2002/ranking_
 
 Všech devět reziduí 0. Hewitt +650 odpovídá 130 Race, nikoli 90 chybně uvedeným v dobovém listu Shanghai. Tento nový Entry test posiluje dřívější Race audit. Staré body Sydney již v předchozí listině vypršely; při běžné expiry právě 18.11. by se nové body odečítaly proti starým a uvedený přírůstek by nebyl kompatibilní. Agassi bez výhry zůstává na 3395. O silný souběžný test výjimky a nových sazeb.
 
+## Kontrolní případ 4 — roční závěr 1991 a starší body při startu 1990
+
+### 1991 — listopadová vydání a prosincový archiv
+
+| Datum | Zjištění | Meze důkazu |
+|---|---|---|
+| 18. 11. 1991 | První pondělí po singlovém finále ve Frankfurtu 17. 11. [Amigoe z 20. 11., s. 7](https://ufdcimages.uflib.ufl.edu/UF/00/10/14/47/16248/11-20-1991.pdf#page=7) výslovně datuje žebříček k 18. 11. a uvádí Kordu jako devátého s 1 550 body. [Dobová zpráva o singlovém finále](https://www.latimes.com/archives/la-xpm-1991-11-18-sp-229-story.html). | Dobový přetisk týdenního vydání před deblovým finále. |
+| 25. 11. 1991 | První pondělí po deblovém finále v Johannesburgu 24. 11. podle [archivu pořadatele](https://www.nittoatpfinals.com/en/heritage/doubles-results) a [dobové zprávy](https://www.washingtonpost.com/archive/sports/1991/11/25/jarrydfitzgerald-wins/6e98a7b0-640f-4621-b558-ce9483ebcb54/). [Sekundární archiv tohoto vydání](https://atp-rankings.ishanjha.com/week/1991-11-25) má stejné pořadí první desítky jako [18. 11.](https://atp-rankings.ishanjha.com/week/1991-11-18), ale mění se pozice mimo ni: Jonas Svensson z 25. na 29. místo a Jan Siemerink z 27. na 26. | Samostatný archivní stav; hodnoty bodů chybí. Podle retrospektivy ITF (CAL-03) je 25. 11. první kandidát na oficiální year-end, jeho označení a bodový obsah čekají na dobový výtisk ATP. |
+| 30. 12. 1991 | [Ultimate Tennis Statistics](https://ultimatetennisstatistics.com/rankingsTable?rankType=RANK&season=1991) uvádí Kordu stále na devátém místě, ale s 1 570 body. Edberg, Courier a Sampras mají stejné součty jako v tisku 18. 11. | Stejné pořadí ani shoda bodů vedoucích hráčů nestačí ke ztotožnění vydání. Rozdíl 20 bodů u Kordy je rozdíl mezi prameny; datum, příčina změny a případná chyba přepisu zůstávají otevřené. |
+
+Tennis Australia eviduje fyzický [1992 ATP Tour Player Guide, 2012.664](https://victoriancollections.net.au/items/542cc4f49821f5030c9118ab). [Popis obsahu exempláře](https://tennisgallerywimbledon.com/products/1992-atp-player-guide) potvrzuje kapitolu o žebříčku. Pro další ověření hledat datovanou závěrečnou listinu za 1991, její redakční poznámku, Kordův řádek a případně listopadové vydání ATP International Tennis Weekly. Sbírkový záznam neukazuje tyto strany.
+
+### 1990 — první kontrola hypotézy resetu
+
+Sekundární [tabulka datovaná 1. 1. 1990](https://en.wikipedia.org/wiki/1990_ATP_Tour#ATP_rankings) uvádí Lendla s 2 913 a Beckera s 2 279 body. [Archiv UTS pro 15. 1.](https://www.ultimatetennisstatistics.com/rankingsTable?date=15-01-1990&rankType=RANK) uvádí Lendla opět s 2 913 body a Beckera s 2 320 body. Údaj k 1. 1. je v napětí s interpretací, že veřejný žebříček začal nulovými součty. Oba výpisy jsou sekundární a mohou čerpat ze společného podkladu. Shoda Lendlova součtu nedokládá datum prvního přepočtu ani převod jednotlivých výsledků z roku 1989. [Retrospektiva ATP](https://www.atptour.com/en/news/the-rankings-that-changed-tennis) podporuje Best 14 z posledních 52 týdnů a pokračování bonusů. Pro retenční či převodní algoritmus je potřeba výtisk z přelomu let, rozpad na turnaje a [rulebook ATP 1990, 2012.656](https://victoriancollections.net.au/items/542cc4f39821f5030c91188b). Přesná týdenní expirace, případné výjimky, sankční nuly a rozhodování při rovnosti tím zůstávají otevřené.
+
 ## Pracovní časový model — hranice jistoty
 - Datum dokončení zápasů, kreditování do rankingu, publikace, expiry a datum year-end držet odděleně. 52 týdnů = 364 dnů od zařazení, nikoli stejný civilní den následujícího roku. Přesné pravidlo pro dřívější/pozdější edice je N; příklad Paris běžné expiry s odstupem 52 týdnů je kompatibilní.
 - N CAL-04: Satellite v některých obdobích komunikovány o 1–2 týdny později, Futures od 1998 kandidátní delay týden, výjimka posledního týdne roku ve zdroji pro 2000–08. CAL-05 potvrzuje druhé pondělí po turnajovém týdnu pouze pro 2006; poslední týden výslovně neřeší. Nevydávat za ověřenou 1998–02 normu. Získat jednotlivé případy Futures debutujících hráčů, původní listiny a ITF normy.

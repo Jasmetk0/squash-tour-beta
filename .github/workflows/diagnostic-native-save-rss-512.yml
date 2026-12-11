@@ -1,4 +1,4 @@
-name: Diagnostic Gen I native Save memory
+name: Diagnostic Gen I cold Inspect retained memory
 
 on:
   push:
@@ -43,15 +43,20 @@ jobs:
         run: |
           python "$GITHUB_WORKSPACE/harness/scripts/diagnostic_native_save_rss.py" \
             prepare "$GITHUB_WORKSPACE/profile"
-      - name: Measure RSS before and after explicit Save in a fresh process
+      - name: Measure cold Inspect RSS without allocation tracing
         working-directory: engine
         run: |
           python "$GITHUB_WORKSPACE/harness/scripts/diagnostic_native_save_rss.py" \
-            measure "$GITHUB_WORKSPACE/profile"
+            inspect "$GITHUB_WORKSPACE/profile"
+      - name: Attribute Python allocations retained after cold Inspect
+        working-directory: engine
+        run: |
+          python "$GITHUB_WORKSPACE/harness/scripts/diagnostic_native_save_rss.py" \
+            trace "$GITHUB_WORKSPACE/profile"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-save-rss-512-evidence
+          name: cold-inspect-rss-512-evidence
           path: profile/*.json
           if-no-files-found: ignore
           retention-days: 14

@@ -11,6 +11,7 @@ import type { ATPCalendarReferenceCatalog } from '../../api/atpCalendarReference
 import { useLanguage } from '../../i18n/LanguageContext'
 import { formatApiError } from '../../utils/apiErrors'
 import { ATPSavedRunWeekDetails } from './ATPSavedRunWeekDetails'
+import { GrandSlamSavedWeekDetails } from './GrandSlamSavedWeekDetails'
 import { ATPSourceApplyPage } from './ATPSourceApplyPage'
 
 const ATP_REFERENCE_YEARS = Array.from({length:37},(_,i)=>1990+i)
@@ -121,8 +122,12 @@ export function ATPCalendarReferenceApplyPage(): JSX.Element {
     )}
     renderSourceDetails={(catalog, sourceReady) => <CalendarYearDetails catalog={catalog} sourceReady={sourceReady} />}
     renderSavedTargetDetails={(runId, branchId, revisionId) =>
-      <ATPSavedRunWeekDetails key={JSON.stringify([runId, branchId, revisionId])}
-        runId={runId} branchId={branchId} revisionId={revisionId}
-        years={ATP_REFERENCE_YEARS} />}
+      <>
+        <ATPSavedRunWeekDetails key={JSON.stringify([runId, branchId, revisionId])}
+          runId={runId} branchId={branchId} revisionId={revisionId}
+          years={ATP_REFERENCE_YEARS} />
+        <GrandSlamSavedWeekDetails key={JSON.stringify(['grand-slam', runId, branchId, revisionId])}
+          runId={runId} branchId={branchId} revisionId={revisionId} />
+      </>}
   />
 }

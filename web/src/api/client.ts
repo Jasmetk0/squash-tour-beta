@@ -3923,6 +3923,18 @@ export async function getSavedATPRunWeekPreview(
   return result
 }
 
+export async function getSavedGrandSlamWeekPreview(
+  runId: string, branchId: string, revisionId: string,
+): Promise<import('./atpCalendarReferencePackages').SavedGrandSlamWeekPreview> {
+  const path = `/admin/runs/${encodeURIComponent(runId)}/branches/${encodeURIComponent(branchId)}`
+    + '/packages/saved-source-grand-slam-calendar/run-week-preview'
+  const result = await request<unknown>(path)
+  const { validSavedGrandSlamWeekPreview } = await import('./atpCalendarReferencePackages')
+  if (!validSavedGrandSlamWeekPreview(result, runId, branchId, revisionId))
+    throw new Error('Grand Slam week preview does not match the selected Saved revision.')
+  return result
+}
+
 export function previewATPCalendarReference(
   runId:string,branchId:string
 ):Promise<import('./atpReferencePackages').ATPReferencePreview> {

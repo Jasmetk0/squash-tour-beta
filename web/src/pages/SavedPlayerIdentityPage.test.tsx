@@ -4,7 +4,10 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SavedPlayerIdentityPage } from './SavedPlayerIdentityPage'
 
-const api=vi.hoisted(()=>({getSavedPlayerProfile:vi.fn(), getSavedPlayerSportingProfile:vi.fn()}))
+const api=vi.hoisted(()=>({
+  getSavedPlayerProfile:vi.fn(), getSavedPlayerSportingProfile:vi.fn(),
+  getHistoricalSavedPlayerSportingProfile:vi.fn(), listSavedRevisionHistory:vi.fn(),
+}))
 const context=vi.hoisted(()=>({time:{mode:'present',viewCheckpointId:null},language:'en'}))
 vi.mock('../api/client',()=>({...api,ApiError:class ApiError extends Error{}}))
 vi.mock('../admin/AdminBranchContext',()=>({useAdminBranch:()=>({
@@ -80,6 +83,52 @@ describe('Saved player profile',()=>{
     })
     mount('/admin/runs/run-a/people/p1?tab=attributes')
     expect(await screen.findByRole('alert')).toHaveTextContent('selected player or Saved Revision')
+    expect(screen.queryByText('Potential OVR')).not.toBeInTheDocument()
+  })
+  it('loads older Saved revisions on demand and shows the exact chosen player scope', async () => {
+    api.getSavedPlayerSportingProfile.mockResolvedValue({ ...attributesProfile, sporting })
+    const older = { revision_id: 'older', sequence: 1, revision_branch_id: 'source-branch' }
+    api.listSavedRevisionHistory
+      .mockResolvedValueOnce({
+        run_id: 'run-a', branch_id: 'branch-a', next_before_sequence: 2,
+        saved_revisions: [{ revision_id: 'head-a', sequence: 2, revision_branch_id: 'branch-a' }],
+      })
+      .mockResolvedValueOnce({
+        run_id: 'run-a', branch_id: 'branch-a', next_before_sequence: null, saved_revisions: [older],
+      })
+    api.getHistoricalSavedPlayerSportingProfile.mockResolvedValue({
+      ...attributesProfile, saved_revision_id: 'older', revision_branch_id: 'source-branch',
+      sporting: { ...sporting, ovr: 87 },
+    })
+    mount('/admin/runs/run-a/people/p1?tab=attributes')
+    expect(await screen.findByText('123')).toBeInTheDocument()
+    expect(api.listSavedRevisionHistory).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Choose Saved Revision' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Load older revisions' }))
+    expect(await screen.findByRole('option', { name: 'Revision 1' })).toBeInTheDocument()
+    expect(api.listSavedRevisionHistory).toHaveBeenLastCalledWith('run-a', 'branch-a', { limit: 20, beforeSequence: 2 })
+
+    const select = screen.getByRole('combobox', { name: 'Saved Revision' })
+    fireEvent.change(select, { target: { value: 'older' } })
+    expect(await screen.findByText('87')).toBeInTheDocument()
+    expect(screen.queryByText('123')).not.toBeInTheDocument()
+    expect(api.getHistoricalSavedPlayerSportingProfile).toHaveBeenCalledWith('run-a', 'branch-a', 'older', 'p1')
+    fireEvent.change(select, { target: { value: '' } })
+    expect(await screen.findByText('123')).toBeInTheDocument()
+  })
+  it('rejects historical facts with a mismatched revision owner', async () => {
+    api.listSavedRevisionHistory.mockResolvedValueOnce({
+      run_id: 'run-a', branch_id: 'branch-a', next_before_sequence: null,
+      saved_revisions: [{ revision_id: 'older', sequence: 1, revision_branch_id: 'expected-owner' }],
+    })
+    api.getHistoricalSavedPlayerSportingProfile.mockResolvedValue({
+      ...attributesProfile, saved_revision_id: 'older', revision_branch_id: 'wrong-owner', sporting,
+    })
+    mount('/admin/runs/run-a/people/p1?tab=attributes')
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose Saved Revision' }))
+    expect(await screen.findByRole('option', { name: 'Revision 1' })).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Saved Revision' }), { target: { value: 'older' } })
+    expect(await screen.findByRole('alert')).toHaveTextContent('Saved Revision owner')
     expect(screen.queryByText('Potential OVR')).not.toBeInTheDocument()
   })
   it('restores the career tab from a match-detail return URL', async () => {

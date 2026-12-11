@@ -43,7 +43,7 @@ describe('Canonical Run Players',()=>{
   })
   it('uses Branch HEAD and real server pagination, never legacy API',async()=>{
     mount()
-    expect(await screen.findByRole('link',{name:/Player p0/})).toHaveAttribute('href','/admin/runs/run-a/people/p0')
+    expect(await screen.findByRole('link',{name:/Player p0/})).toHaveAttribute('href','/admin/runs/run-a/people/p0?branch=branch-a')
     expect(screen.getAllByText('—').length).toBeGreaterThan(1)
     expect(screen.queryByText('NR')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button',{name:'Next →'}))

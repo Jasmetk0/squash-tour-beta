@@ -158,7 +158,7 @@ function PlayersInventory(): JSX.Element {
                 <th>Status</th><th>OVR</th><th>Potential OVR</th><th>Ranking / NR</th>
               </tr></thead>
               <tbody>{data.players.map(player=><tr key={player.player_id}>
-                <td><Link to={`/admin/runs/${encodeURIComponent(runId)}/people/${encodeURIComponent(player.player_id)}`}>
+                <td><Link to={`/admin/runs/${encodeURIComponent(runId)}/people/${encodeURIComponent(player.player_id)}?branch=${encodeURIComponent(data.branch_id)}`}>
                   {player.display_name}
                 </Link><small className="status"> · {player.player_id}</small></td>
                 <td>{player.country_code}</td><td>{availability(player.age)}</td>

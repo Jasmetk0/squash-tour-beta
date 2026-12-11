@@ -11,7 +11,8 @@ open. Neither copy has completed a reference Edition or a season.
 
 The [optional Calendar](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md) keeps 001–079
 and replaces 080 with W61 Finals. The Saved copy checks every planned ID and
-week. On separate synthetic Race inputs, the Finals field reaches a persisted
+week, including the planned Finals announcement in W60. Its actual publication
+still needs the shared native path. With synthetic Race inputs the field reaches a persisted
 eight-player Draw with two seeds, including a replacement after a decline.
 The native Saved FAX path still requires Qualification. The input profile
 reports `FAX_FINALS_MAIN_ONLY_UNSUPPORTED` independently of the W1 restriction.

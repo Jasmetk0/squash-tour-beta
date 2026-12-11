@@ -22,6 +22,20 @@ def _authority(view, event):
     return authority
 
 
+def check_notice(view, bracket):
+    """The actual public transition must precede play, including on an adopted Draw."""
+    event = _authority(view, bracket.event)["edition"]
+    announced = event["announcement_week"]
+    assert announced["season_index"] == 0 and 1 <= announced["week"] < bracket.width
+    assert event["week"]["season_index"] == 0 and event["week"]["week"] == bracket.width
+    publications = [
+        transition["target_week"] for transition in view["state"]["transitions"]
+        for eid in transition["public_event"].get("announced_edition_ids", [])
+        if eid == bracket.event
+    ]
+    assert publications == [announced], "Missing, duplicate or stale tournament announcement"
+
+
 def check_played(bracket, evidence):
     """Derive each finish from actual opponents and winners, independently of awards."""
     assert len(set(bracket.players)) == len(bracket.players) == 8 and all(bracket.players)
@@ -133,6 +147,7 @@ def _signed(tour, view, event, width):
 def play_and_confirm(tour, view, bracket):
     """Use only the already adopted native schedule, never inject a match or a winner."""
     event = bracket.event
+    check_notice(view, bracket)
     initial = _authority(view, event)
     assert not initial["result_confirmed"] and not initial["tournament_fingerprint"]
     prior = view["state"]["rankings"][-1]
@@ -141,6 +156,8 @@ def play_and_confirm(tour, view, bracket):
     for index, ids in enumerate((bracket.ids[:4], bracket.ids[4:6], bracket.ids[6:]), 1):
         slot = view["next_slot"]
         assert slot and not slot["conflicts"] and not slot["blockers"]
+        if initial.get("canonical_binding"):
+            assert slot["number"] == initial["canonical_binding"]["schedule"]["main"][index - 1]
         assert slot["remaining"] == len(ids) == len(slot["matches"])
         assert {m["match_id"] for m in slot["matches"]} == set(ids)
         assert all(m["edition_id"] == event and not m["completed"] for m in slot["matches"])

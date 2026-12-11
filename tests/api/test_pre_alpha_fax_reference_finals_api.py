@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -9,7 +10,10 @@ from beta_engine.application.calendar_package_run_adapter import CalendarPackage
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.run_packages import canonical_hash
-from beta_engine.domain.tournaments.native_canonical_knockout import validate_ranked_publication_week
+from beta_engine.domain.tournaments.native_canonical_knockout import (
+    canonical_announcement_week,
+    validate_ranked_publication_week,
+)
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 from tests.api.fax_reference_points import configure_fax_test_points
 from tests.api.test_player_generation_calendar_gate import _dump
@@ -47,6 +51,8 @@ def _check_exact_schedule(projection, clock, finals):
     (event,) = [e for e in events if e.category == "FINALS"]
     assert event.event_id == finals["finals_event_id"]
     assert event.event_level_overrides["fax_reference_finals"] == finals
+    notice = canonical_announcement_week(SimpleNamespace(source_event=event, calendar=clock))
+    assert notice == RunWeekPosition(calendar=clock, season_index=0, week=60)
     assert (event.season_week, event.calendar_year, event.year_week) == (61, 2001, 36)
     assert (event.main_draw_size, event.seeds_count, event.qualification_draw_size) == (8, 2, 0)
     assert not (event.wild_cards or event.qualifier_spots or event.byes)

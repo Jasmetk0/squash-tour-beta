@@ -120,7 +120,11 @@ def check_source(tour, view, version):
     assert calendar.fingerprint == binding["calendar_projection_fingerprint"]
     plan.validate_calendar(calendar.calendar.events)
     (event,) = (e for e in calendar.calendar.events if e.event_id == plan.finals_event_id)
+    (entity,) = (e for e in packages.entities
+                 if e.source_package_id == calendar.package_id and e.source_entity_id == event.event_id)
+    assert entity.content_fingerprint == entity.source_baseline_fingerprint
     assert event.model_dump(mode="json") == binding["source_event"]
+    assert authority["edition"]["announcement_week"]["week"] == plan.planned_announcement().week
     assert event.event_level_overrides[FINALS_KEY] == fax_finals_plan()
     source, draw, bracket = read_field(
         saved.payload, run=tour.run, branch=tour.branch, version=version,
@@ -129,8 +133,11 @@ def check_source(tour, view, version):
     assert binding["draw_input"] == source.model_dump(mode="json")
     assert authority["draw"] == draw.model_dump(mode="json")
     assert authority["edition"]["point_table"] == bracket.table
-    assert authority["edition"]["ranked"] is True and not binding["schedule"]["qualification"]
-    assert len(binding["schedule"]["main"]) == 3
+    schedule = binding["schedule"]
+    assert schedule["schema_version"] == "native_canonical_round_schedule.v2"
+    assert authority["edition"]["ranked"] is True and not schedule["qualification"]
+    assert len(schedule["main"]) == 3 and sorted(set(schedule["main"])) == schedule["main"]
+    assert authority["edition"]["start_slot"] == schedule["main"][0]
     return bracket, revision, source.fingerprint, draw.fingerprint
 
 

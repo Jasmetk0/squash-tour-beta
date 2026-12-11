@@ -23,6 +23,7 @@ Editions remain available when the request omits `finals_plan`.
 | --- | --- |
 | 2000/2001, 61 weeks | Retain 001–079. Replace 080 with `FAX-ACCEPT-WT-FINALS` at W61, calendar year 2001 week 36. |
 | Knockout, eight entrants | All eight follow the frozen Race order. The first two receive bracket seeds under §15.2. Four quarterfinals, two semifinals and a final. No Q, wild cards or byes. |
+| Announcement at S1 W60 | The optional fixture pins `native_announcement_week` before the Calendar is hashed. It is a plan. The native public transition must independently announce the Edition. Generate a new Preview and copy for this variant if using an earlier Calendar without the date. |
 | Best 15, Gold and Platinum, W60 cutoff | W59 results published in W60 can count. Edition 079 in W60 would first publish in W61. The Official publication fixes the boundary. Race supplies the order. |
 | Direct places for winners of 003 and 004 | A repeated winner consumes one place. A withdrawal releases that place to the next available Race candidate. |
 | Explicit Main awards | Champion 1800, finalist 1100, semifinal 650, quarterfinal 350. The next publication week is season 2 W1, calendar year 2001 week 37. |
@@ -61,9 +62,9 @@ No test results or future ranking are installed in the HTTP copy.
 - `FAX_FINALS_MAIN_ONLY_UNSUPPORTED` blocks long acceptance even without the
   W1 plan. The generic draw reaches `draw_ready`. The current Saved FAX
   geometry requires qualifier places, `FaxReferencePlayerDraw` admits v3/v12
-  Draw inputs and the native round schedule requires a Q slot. Finals uses
-  v10/v11 and has no Q. The tests reproduce the geometry and schedule
-  refusals separately. Coordinate the shared change with the owner of #2079.
+  Draw inputs and the v1 round schedule requires a Q slot. The separate
+  #2089 draft introduces an explicit Main-only v2 schedule for Finals
+  inputs v10/v11. It still needs the Saved source and announcement work.
 
 ## Run exact W61 verification after shared adoption
 
@@ -90,7 +91,9 @@ and exclusion of withdrawn players. This runner expects the current
 `canonical_binding` shape. If shared adoption changes that representation,
 review the source check with its owner.
 
-1. Execute the three actual native slots and Save each one. Check seven
+1. Require one published announcement matching the Edition in W60 and the
+   explicit v2 Main-only schedule from #2089. Check each of its three slots
+   against the actual native schedule. Execute and Save each one. Check seven
    distinct scheduled IDs and rally logs. Trace every winner into the next
    round from the eight saved slots. Compare the derived finishing stages
    against all eight results and the Edition's award table.

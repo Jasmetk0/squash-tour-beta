@@ -64,6 +64,19 @@ def test_fax_finals_variant_preserves_original_and_guards_the_w61_helpers(tmp_pa
         guard_current_week_bootstrap(state, "test", SimpleNamespace(calendar=variant), week)
 
 
+@pytest.mark.parametrize("damage", ["missing", "stale", "late"])
+def test_fax_finals_rejects_changed_announcement_on_reviewed_calendar(tmp_path, damage):
+    plan = _plan()
+    calendar = _source(tmp_path).build_calendar(finals_plan=plan)
+    overrides = calendar.events[-1].event_level_overrides
+    if damage == "missing":
+        del overrides["native_announcement_week"]
+    else:
+        overrides["native_announcement_week"]["week"] = 59 if damage == "stale" else 61
+    with pytest.raises(ValueError, match="reviewed plan"):
+        plan.validate_calendar(calendar.events)
+
+
 def test_fax_finals_capacity_and_awards_are_test_inputs_not_defaults(tmp_path):
     table = {"champion": 600, "finalist": 300, "semifinal": 120}
     plan = _plan(capacity=4, ranking_points_table=table, direct_entry_event_ids=[], race_best_n=3)

@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.tournaments.draw_input_authority import canonical_classic_seed_count
 from beta_engine.domain.tournaments.models import (
     LuckyLoserRules,
@@ -51,6 +53,11 @@ class FaxReferenceFinalsPlan(BaseModel):
         if set(self.ranking_points_table) != set(stages) or min(self.ranking_points_table.values()) < 0:
             raise ValueError("Specify exactly the non-negative awards for the Finals Main rounds")
         return self
+
+    @staticmethod
+    def planned_announcement() -> RunWeekPosition:
+        """Fixed V1 fixture date. The public transition must still happen separately."""
+        return RunWeekPosition(calendar=RunCalendar.fax_default(), season_index=0, week=60)
 
     def template(self) -> TournamentTemplate:
         table = self.ranking_points_table
@@ -101,6 +108,8 @@ class FaxReferenceFinalsPlan(BaseModel):
             or (event.season_week, event.start_season_week, event.end_season_week) != (61, 61, 61)
             or (event.calendar_year, event.year_week) != (2001, 36)
             or event.event_level_overrides.get(FINALS_KEY) != self.model_dump(mode="json")
+            or event.event_level_overrides.get("native_announcement_week")
+            != self.planned_announcement().model_dump(mode="json")
         ):
             raise ValueError("Finals identity, calendar or Race inputs differ from the reviewed plan")
         if (

@@ -230,6 +230,9 @@ class PreAlphaFaxAcceptanceCalendarSource:
             )
             final.event_id = finals_plan.finals_event_id
             final.event_level_overrides[FINALS_KEY] = finals_plan.model_dump(mode="json")
+            final.event_level_overrides["native_announcement_week"] = (
+                finals_plan.planned_announcement().model_dump(mode="json")
+            )
             events.append(final)
             finals_plan.validate_calendar(events)
         warnings, errors = self.calendar_validation_service.validate_calendar_events(

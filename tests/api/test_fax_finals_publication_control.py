@@ -12,6 +12,7 @@ from tests.api.test_saved_revision_history_api import ApiServer
 from tests.support.fax_finals_acceptance import (
     Bracket,
     EvidenceTour,
+    check_notice,
     check_played,
     check_publication,
     play_and_confirm,
@@ -51,6 +52,16 @@ def test_seven_real_matches_publication_restart_and_rejection_controls(tmp_path)
             event, 4, tuple(slot["player_id"] for slot in authority["draw"]["main"]["slots"]),
             tuple(f"{event}:{suffix}" for suffix in ROUNDS_EIGHT), points,
         )
+        for fault in ("missing", "stale", "duplicate"):
+            detached = deepcopy(ready)
+            (notice,) = (t for t in detached["state"]["transitions"]
+                         if event in t["public_event"].get("announced_edition_ids", ()))
+            if fault == "stale":
+                notice["target_week"]["week"] -= 1
+            else:
+                notice["public_event"]["announced_edition_ids"] = [] if fault == "missing" else [event, event]
+            with pytest.raises(AssertionError, match="announcement"):
+                check_notice(detached, bracket)
         confirmed = play_and_confirm(tour, ready, bracket)
 
     # The strict command must reject the control even with the correct authenticated head.

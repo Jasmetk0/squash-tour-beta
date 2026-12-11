@@ -1,5 +1,6 @@
 /** Preview and explicitly confirmed cold restore of one reviewed file. */
 import { ApiError } from './client'
+import { assertSameRunArchiveComparison, type SameRunArchiveComparison } from './runBranchArchiveComparison'
 import { assertSavedBranchArchivePreview, type SavedBranchArchivePreview } from './runBranchArchiveExport'
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
@@ -16,6 +17,7 @@ export type SavedBranchImportPreview = SavedBranchArchivePreview & {
   can_restore: boolean
   preview_fingerprint: string
   conflicts: SavedBranchImportConflict[]
+  same_run_comparison?: SameRunArchiveComparison
 }
 
 export type ArchiveRestoreCommand = {
@@ -51,7 +53,14 @@ export function assertSavedBranchImportPreview(
     throw new Error('Saved Branch import review does not match the selected file or target conflicts.')
   }
   // Reuse all export v1 lineage, original-owner and reachable-history checks.
-  assertSavedBranchArchivePreview(value, value.run_id, value.selected_branch_id)
+  const archive = assertSavedBranchArchivePreview(value, value.run_id, value.selected_branch_id)
+  if (value.same_run_comparison !== undefined) {
+    if (!value.conflicts.some(item => record(item) && item.code === 'run_identity_exists' &&
+      item.area === 'runs' && item.identity === value.run_id)) {
+      throw new Error('Saved Run comparison requires a matching Run identity conflict.')
+    }
+    assertSameRunArchiveComparison(value.same_run_comparison, archive)
+  }
   return value as SavedBranchImportPreview
 }
 

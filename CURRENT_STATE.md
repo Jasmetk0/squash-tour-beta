@@ -1,3 +1,15 @@
+# Same-Run archive collision preview — 11 December 2026 (unmerged candidate)
+
+Based on `buuk dee78893ad3e060b6481b0d86824b666088b4d93`, the import review now
+compares available Saved Branch/revision histories only for the same `run_id`.
+Partial archive scope is explicitly unknown; a name-only collision never exposes
+another Run's history. Target reads use the existing Saved lineage verifier.
+The CS/EN Admin panel and focused API/UI/browser checks are part of the candidate.
+[Contract and verification commands](docs/RUN_ARCHIVE_COLLISION_PREVIEW_V1.md).
+Execution evidence belongs to final-head checks; this entry is not a green CI,
+merge or release claim. Copy with new identities and confirmed replacement with
+a separately recoverable full backup are the next independent slices.
+
 # Engine resilience V3 — 10 December 2026 (unmerged candidate, stacked on #2041)
 
 Draft branch `claude/serene-johnson-xcgt4s-v3` (PR #2042) on the V2 head `43e11db1`;

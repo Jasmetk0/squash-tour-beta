@@ -22,6 +22,10 @@ def _player(tour, player_id):
 
 
 def _review_set(target, opening, prior):
+    assert prior["manual_attribute_edit"] == {
+        "tour_fingerprint": opening["tour_fingerprint"],
+        "sporting_started": False,
+    }
     initial_record = PlayerSportingRecord.model_validate_json(json.dumps(prior["record"]))
     player_id = initial_record.player_id
     old = initial_record.attribute_value("Footwork")
@@ -174,6 +178,11 @@ def test_manual_attribute_set_rejects_an_inherited_open_slot(tmp_path, prepared_
         view = target.view()
         assert view["next_slot"]["completed"] == 1
         assert view["next_slot"]["remaining"] == 3
+        player = _player(target, view["players"][0]["player_id"])
+        assert player["manual_attribute_edit"] == {
+            "tour_fingerprint": view["tour_fingerprint"],
+            "sporting_started": True,
+        }
         before = _dump(path)
         status, rejection = _request(
             "POST",

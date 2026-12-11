@@ -1,0 +1,117 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { TourCommand } from '../api/calendarTour'
+import { ManualPlayerAttributeEditor } from './ManualPlayerAttributeEditor'
+
+const api = vi.hoisted(() => ({
+  inspectCalendarTourPlayer: vi.fn(),
+  previewCalendarTour: vi.fn(),
+  executeCalendarTour: vi.fn(),
+}))
+vi.mock('../api/client', () => ({ ...api, ApiError: class ApiError extends Error {} }))
+
+const head = 'saved-head'
+const checkpoint = '1'.repeat(64)
+const tour = '2'.repeat(64)
+const confirmation = '3'.repeat(64)
+const scope = { runId: 'run', branchId: 'fork', savedHead: head, playerId: 'p1', cs: false }
+const source = {
+  run_id: 'run',
+  branch_id: 'fork',
+  saved_head_revision_id: head,
+  checkpoint_fingerprint: checkpoint,
+  record: { player_id: 'p1', attributes: [['Footwork', 101]] },
+  manual_attribute_edit: { tour_fingerprint: tour, sporting_started: false },
+}
+const impact = {
+  schema_version: 'native_player_attribute_set.v1',
+  origin: 'Manual',
+  effective_week: { season_index: 0, week: 2 },
+  player_id: 'p1',
+  attribute: 'Footwork',
+  value_before: 101,
+  value_after: 0,
+  ovr_before: 99,
+  ovr_after: 97,
+}
+
+function mount() {
+  render(<QueryClientProvider client={new QueryClient()}>
+    <MemoryRouter><ManualPlayerAttributeEditor {...scope} /></MemoryRouter>
+  </QueryClientProvider>)
+  expect(api.inspectCalendarTourPlayer).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Set an attribute from this week' }))
+}
+
+async function submitReview() {
+  fireEvent.change(await screen.findByRole('combobox', { name: 'Attribute' }), { target: { value: 'Footwork' } })
+  fireEvent.change(screen.getByRole('spinbutton', { name: 'New value' }), { target: { value: '0' } })
+  fireEvent.change(screen.getByLabelText('Operator label'), { target: { value: 'Admin' } })
+  fireEvent.change(screen.getByLabelText('Reason for the change'), { target: { value: 'Verified correction' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Review attribute change' }))
+}
+
+describe('Manual attribute editing', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    api.inspectCalendarTourPlayer.mockResolvedValue(source)
+    api.previewCalendarTour.mockImplementation(async (_run, _branch, command: TourCommand) => ({
+      schema_version: 'calendar_tour_command_preview.v1',
+      run_id: scope.runId,
+      branch_id: scope.branchId,
+      command,
+      impact,
+      preview_fingerprint: confirmation,
+    }))
+  })
+
+  it('stages only the exact reviewed command and sends the user to the selected fork Save', async () => {
+    api.executeCalendarTour.mockImplementation(async (_run, _branch, command: TourCommand) => ({
+      command_id: command.command_id, action: command.action, manual_save_required: true, impact,
+    }))
+    mount()
+    await submitReview()
+    const confirm = await screen.findByRole('button', { name: 'Confirm manual change' })
+    expect(within(screen.getByRole('region')).getByText('101 → 0')).toBeInTheDocument()
+    expect(api.executeCalendarTour).not.toHaveBeenCalled()
+    const command = api.previewCalendarTour.mock.calls[0][2]
+    expect(command).toMatchObject({
+      action: 'set-player-attribute', expected_saved_head: head,
+      expected_checkpoint_fingerprint: checkpoint, expected_tour_fingerprint: tour,
+      data: { player_id: 'p1', attribute: 'Footwork', value: 0 },
+      operator_label: 'Admin', audit_reason: 'Verified correction',
+    })
+    fireEvent.click(confirm)
+    expect(await screen.findByRole('link', { name: 'Go to Tour Save' }))
+      .toHaveAttribute('href', '/admin/runs/run/tour/editions?branch=fork')
+    expect(api.executeCalendarTour).toHaveBeenCalledExactlyOnceWith('run', 'fork', command, confirmation)
+  })
+
+  it('blocks an edit after play has started', async () => {
+    api.inspectCalendarTourPlayer.mockResolvedValue({
+      ...source, manual_attribute_edit: { ...source.manual_attribute_edit, sporting_started: true },
+    })
+    mount()
+    expect(await screen.findByRole('status')).toHaveTextContent('Play has started')
+    expect(screen.queryByRole('combobox', { name: 'Attribute' })).not.toBeInTheDocument()
+    expect(api.previewCalendarTour).not.toHaveBeenCalled()
+  })
+
+  it('discards a preview with a foreign player in its impact', async () => {
+    api.previewCalendarTour.mockImplementationOnce(async (_run, _branch, command: TourCommand) => ({
+      schema_version: 'calendar_tour_command_preview.v1',
+      run_id: scope.runId,
+      branch_id: scope.branchId,
+      command,
+      impact: { ...impact, player_id: 'foreign' },
+      preview_fingerprint: confirmation,
+    }))
+    mount()
+    await submitReview()
+    expect(await screen.findByRole('alert')).toHaveTextContent('does not match')
+    expect(screen.queryByRole('button', { name: 'Confirm manual change' })).not.toBeInTheDocument()
+    expect(api.executeCalendarTour).not.toHaveBeenCalled()
+  })
+})

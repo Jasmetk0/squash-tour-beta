@@ -141,7 +141,9 @@ export function SavedPlayerIdentityPage(): JSX.Element {
           </section>}
           {tab==='attributes' && branchId && savedHead &&
             <SavedPlayerAttributesPanel runId={runId} branchId={branchId}
-              savedHead={savedHead} playerId={playerId} cs={cs} />}
+              savedHead={savedHead} playerId={playerId} cs={cs}
+              canOpenEditor={Boolean(selectedBranch?.forked_from_saved_revision_id
+                && selectedBranch.status === 'active' && !selectedBranch.read_only)} />}
           {tab==='career' && <section role="tabpanel" aria-label={cs ? 'Kariéra a výsledky' : 'Career & results'}>
           <SavedPlayerCareerTimeline key={branchId + ':' + savedHead + ':' + playerId}
             runId={runId} branchId={branchId!} savedHead={savedHead!} playerId={playerId} cs={cs} />

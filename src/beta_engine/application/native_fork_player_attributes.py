@@ -14,7 +14,7 @@ class _SetPlayerAttributeData(FrozenInput):
     value: int = Field(ge=0, le=200)
 
 
-def _sporting_has_started(checkpoint):
+def attribute_week_has_started(checkpoint):
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
     ordinal = checkpoint.week.ordinal
@@ -33,7 +33,7 @@ def _validated_input(checkpoint, command):
         raise ValueError("A player attribute Set has no Edition input")
     if data.attribute not in CANONICAL_PLAYER_ATTRIBUTES:
         raise ValueError("Choose one canonical player attribute")
-    if _sporting_has_started(checkpoint):
+    if attribute_week_has_started(checkpoint):
         raise ValueError("The week already has sporting play; use a different Branch point")
     return data
 

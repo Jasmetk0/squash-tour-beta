@@ -4,7 +4,8 @@ A real API server and SQLite hold a v87 Run: prospects turn pro in the pre-Tour
 exhibition week, four players play a real Edition and the winner's career is opened in
 the actual Admin player profile (career tab). The first recorded title must appear
 with its source, and an as-of week before the Edition must show neither the result nor
-the title. Nothing is written: Saved head and Tour fingerprint are compared.
+the title. Saved head and Tour fingerprint are compared on the source Branch.
+A separate native fork exercises a reviewed attribute change and Manual Save.
 """
 
 import argparse
@@ -15,6 +16,66 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+
+def exercise_manual_attribute(browser, server, web, root, player, source_head):
+    """Use a separate native fork for review, confirmed Working change and Manual Save."""
+    from playwright.sync_api import expect
+
+    from tests.api.test_native_fork_public_continuation import Tour, fork
+    from tests.api.test_saved_revision_history_api import _request
+
+    created = fork(server, source_head, name="Attribute edit browser")
+    branch = created["branch_id"]
+    target = Tour(server, branch)
+    path = f"/admin/runs/run/people/{player}?tab=attributes&branch={branch}"
+    api = f"{server.base_url}/admin/runs/run/branches/{branch}/player-profiles/{player}/attributes"
+    saved_head = created["saved_head_revision_id"]
+    status, original = _request("GET", f"{api}?expected_saved_head={saved_head}")
+    assert status == 200 and original["sporting"] is not None, original
+    values = dict(pair for group in original["sporting"]["groups"] for pair in group["attributes"])
+    before = values["Footwork"]
+    after = 0 if before else 200
+
+    context = browser.new_context()
+    try:
+        context.add_init_script("localStorage.setItem('squash-engine-language-v1','en')")
+        page = context.new_page()
+        page.set_default_timeout(60000)
+        page.goto(web + path)
+        page.get_by_role("button", name="Set an attribute from this week").click()
+        edit = page.get_by_role("region", name="Set an attribute from this week")
+        edit.get_by_label("Attribute", exact=True).select_option("Footwork")
+        edit.get_by_label("New value").fill(str(after))
+        edit.get_by_label("Operator label").fill("Browser operator")
+        edit.get_by_label("Reason for the change").fill("Reviewed Footwork correction")
+        edit.get_by_role("button", name="Review attribute change").click()
+        expect(edit).to_contain_text(f"{before} → {after}")
+        assert target.view()["saved"]
+        edit.screenshot(path=str(root / "manual-attribute-preview.png"))
+        edit.get_by_role("button", name="Confirm manual change").click()
+        expect(edit.get_by_role("link", name="Go to Tour Save")).to_be_visible()
+        assert _request("GET", f"{api}?expected_saved_head={saved_head}") == (200, original)
+        assert not target.view()["saved"]
+
+        edit.get_by_role("link", name="Go to Tour Save").click()
+        page.get_by_label("Confirm Tour Save").check()
+        with page.expect_response(
+            lambda response: response.request.method == "POST"
+            and response.url.endswith("/calendar-tour/save")
+        ) as publication:
+            page.get_by_role("button", name="Manual Tour Save").click()
+        response = publication.value
+        assert response.status == 201, response.text()
+        saved = response.json()["saved_revision"]["revision_id"]
+        assert saved != saved_head
+        page.goto(web + path)
+        row = page.get_by_role("row", name=f"Footwork {after}", exact=True)
+        expect(row).to_be_visible()
+        view = target.view()
+        assert view["saved"] and view["saved_head_revision_id"] == saved
+    finally:
+        context.close()
 
 
 def main():
@@ -188,6 +249,9 @@ def main():
                             panel.screenshot(path=str(root / f"attributes-{language}.png"))
                             assert not errors, errors
                             context.close()
+                        exercise_manual_attribute(
+                            browser, server, web, root, champion, before["saved_head_revision_id"],
+                        )
                         browser.close()
                 finally:
                     stop_process(frontend)

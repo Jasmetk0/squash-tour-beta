@@ -5,6 +5,7 @@ import type { SavedRevisionHistoryEntry } from '../api/types'
 import { validSavedPlayerSportingProfile, type SavedPlayerSportingProfile } from '../api/savedPlayerSportingProfile'
 import { formatApiError } from '../utils/apiErrors'
 import { SavedPlayerAttributeRevisionPicker } from './SavedPlayerAttributeRevisionPicker'
+import { ManualPlayerAttributeEditor } from './ManualPlayerAttributeEditor'
 
 const groupNames = {
   Technical: 'Technika', Move: 'Pohyb', Tactics: 'Taktika',
@@ -35,7 +36,14 @@ function SavedSportingValues({ sporting, cs }: {
   </>
 }
 
-type Props = { runId: string; branchId: string; savedHead: string; playerId: string; cs: boolean }
+type Props = {
+  runId: string
+  branchId: string
+  savedHead: string
+  playerId: string
+  cs: boolean
+  canOpenEditor?: boolean
+}
 
 function SportingProfile({ profile, scope }: { profile: SavedPlayerSportingProfile; scope: Props }): JSX.Element {
   const { cs } = scope
@@ -104,6 +112,8 @@ function AttributesForPlayer(props: Props): JSX.Element {
       : <button type="button" onClick={() => setShowHistory(true)}>
           {cs ? 'Vybrat uloženou revizi' : 'Choose Saved Revision'}
         </button>}
+    {props.canOpenEditor && !entry &&
+      <ManualPlayerAttributeEditor key={props.savedHead} {...props} />}
     <SportingRead props={props} entry={entry} />
   </section>
 }

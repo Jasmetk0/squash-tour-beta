@@ -10,7 +10,10 @@ from dataclasses import dataclass
 
 from sqlalchemy import select, text
 
-from beta_engine.application.native_fork_player_attributes import player_attribute_save_audit
+from beta_engine.application.native_fork_player_attributes import (
+    attribute_week_has_started,
+    player_attribute_save_audit,
+)
 from beta_engine.application.native_fork_runtime_reducer import (
     prepare_command,
     source_inputs,
@@ -290,11 +293,19 @@ class NativeForkRuntimeService:
         }
 
     def player(self, *, run_id, branch_id, player_id):
+        from beta_engine.domain.native_fork_runtime import ForkCompetitionView
+
         with self.repository._session_factory() as session, native_read_proof_scope():
             session.execute(text("BEGIN"))
-            _, _, revision, _, _, current, _, _ = self._context(
+            _, _, revision, draft, _, current, _, sources = self._context(
                 session, run_id, branch_id
             )
+            edit = {
+                "tour_fingerprint": tour_fingerprint(current, draft.draft_version),
+                "sporting_started": attribute_week_has_started(
+                    ForkCompetitionView(current, sources.checkpoint)
+                ),
+            }
             record = next(
                 (p for p in current.players if p.player_id == player_id), None
             )
@@ -320,6 +331,7 @@ class NativeForkRuntimeService:
                 "checkpoint_fingerprint": current.checkpoint_fingerprint,
                 "record": record.model_dump(mode="json"),
                 "lifecycle": identity.model_dump(mode="json"),
+                "manual_attribute_edit": edit,
                 **({"turn_pro": history} if history is not None else {}),
             }
 

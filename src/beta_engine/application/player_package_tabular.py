@@ -855,7 +855,7 @@ def export_player_table(document: Any, format: Literal["csv", "xlsx"]) -> bytes:
     records = _export_records(document)
     if format == "csv":
         output = io.StringIO(newline="")
-        writer = csv.writer(output, lineterminator="\n")
+        writer = csv.writer(output, lineterminator="\r\n")
         writer.writerows(records)
         data = output.getvalue().encode("utf-8")
     elif format == "xlsx":

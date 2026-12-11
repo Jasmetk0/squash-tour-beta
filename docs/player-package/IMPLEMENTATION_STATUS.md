@@ -4,9 +4,11 @@
 
 Platí [kontrakt V0.1, D1–D5](PLAYER_PACKAGE_V1_PROPOSAL.md), schválený Radimem
 11. 12. 2026. Větev `feat/player-package-import-20261211`, jeden
-[draft PR #2081](https://github.com/Jasmetk0/squash-tour-beta/pull/2081).
+[PR #2081](https://github.com/Jasmetk0/squash-tour-beta/pull/2081).
 Výchozí audit `b23afeb8f98c57fa02907094b2f16fa046cfddc5`; integrovaný buuk
-`3757ea4f20561f2f09daec4d4172f3167d7e3bae` včetně opravy Saved identity #2065.
+`8d86164a658bda191a5a1391fe7c390316a2f3cc` včetně Saved identity #2065 a rosteru #2068.
+PR vznikl jako Draft; pro finální gates podle testovací politiky je Ready.
+Merge zůstává Radimovi.
 
 Při pokračování zachovat větev i kontrakt. Nejprve ověřit aktuální head PR a
 relevantní CI; starší zelený commit není důkaz novějšího runtime.
@@ -69,19 +71,22 @@ parsery, domain, skutečné HTTP/SQLite a Chromium se skutečným produkčním A
 Browser ukládá SQLite, trace, screenshoty a strojově čitelné důkazy. Komponentové
 testy jsou samostatně označené HTTP mock kontrakty a nenahrazují tento browser.
 
-Ověřený funkční checkpoint `dfec6de5c7cffb521c53d6edaf23bfdd1f58dc03`:
+Ověřený předchozí checkpoint `8d071dcdd296832a7a46065bb86ba0a892fdaa4a`
+(základ `3757ea4f`, před opravou CR exportu a integrací #2068):
 
 | Důkaz | Skutečný výsledek |
 | --- | --- |
-| [Frontend CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48880600727/job/150320915175) | 254 critical + 74 changed testů; TypeScript a Vite build PASS. |
-| [Player Chromium / HTTP / SQLite](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48880600753/job/150320824373) | PASS: CS CSV i EN XLSX, partial source v1, opravená v2, export/reimport, skutečný stale409, oba runtime clocky a fyzický restart. |
-| [Browser evidence](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48880600753/artifacts/16571392830) | SQLite, evidence.json, screenshots a traces; artifact SHA256 `3e16b40acf3d7d7ee05750927c2362851c7e668dacb5ad26bab69d5df478bce5`. |
+| [Focused parser/domain/API/SQLite](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48883721776/job/150331750481) | 251 testů PASS na CPython 3.11.18. |
+| [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48883721813) | 183 PR-critical backend testů; 254 + 74 frontend testů; TypeScript a Vite build PASS. |
+| [Player Chromium / HTTP / SQLite](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48883721776/job/150331751029) | PASS: CS CSV i EN XLSX, opravy polí, partial source v1, opravená v2, export/reimport, stale 409, oba runtime clocky a fyzický restart. |
+| [Browser evidence](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48883721776/artifacts/16574665430) | SQLite, evidence.json, screenshots a traces; SHA256 `977e85a6fead865c3b8b77324baafd394f89a7a7d00ace0431df7e41377b3f17`. |
 | W52 browser | Výslovné přemapování W61 zdroje, Confirm Working, Save, no-op import, skutečný zápas, generic Save a replay po restartu. |
 | W61 browser | Původní kalendář, Confirm Working, Save, no-op import, skutečný zápas, Save přes stávající match panel a replay po restartu. |
 | Ochrana historie | Browser porovnal původní Saved payload hash a celý zdroj; oba Runy mají disjunktní runtime identity. |
-| Samostatný API soubor | Oprava testovacího čtení Saved obsahu z metadata-only Save DTO na skutečný repository Saved read; závěrečný běh sleduje aktuální head PR. |
+| [Saved v2](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48883721527) | W52/W61/W80 PASS: dvě uzavřené sezony, 129/147/185 revizí, skutečný Save, Restore a restart. |
+| [Saved writer A/B](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48883721461) | PASS: původní W12 fixture, čtyři skutečné Save, validace nové 47. revize i fyzické historie. |
 
-Následná kontrola opravila popisek výslovného mapování: serverový mapping je
+Checkpoint zahrnuje opravu popisku výslovného mapování: serverový mapping je
 objekt nebo null, nikoli boolean. Preview nyní ukazuje oba věky v letech i týdnech;
 W61 zdroj 20 let / 1240 týdnů je v důkazu výslovně přesazen na W52 19 let /
 1024 týdnů, bez změny zdrojového profilu. Browser kontroluje také tyto skutečné
@@ -93,9 +98,28 @@ Ready/manual gates podle testovací politiky zůstávají povinné před merge;
 celá pre-alpha release akceptace je oddělená.
 
 
+## CSV CR a nejnižší podporovaný Python
+
+CSV textový codec nadále používá reverzibilní literal escape `\s`.
+Samotné CR uvnitř textu však starší CPython při writeru s LF terminátorem
+nemusí uzavřít do uvozovek: podmínka ve
+[CPython 3.11.0](https://github.com/python/cpython/blob/v3.11.0/Modules/_csv.c#L1108-L1116)
+zahrnuje pouze znaky z `lineterminator`. Proto exporter používá standardní
+CRLF terminátor; CR i LF uvnitř hodnoty zůstanou součástí jediné quoted buňky.
+Source dokument, jeho otisk, provenance ani datový kontrakt se nemění.
+
+Regrese ověřuje osm literal hodnot, včetně samotného CR následovaného výrazem,
+bezpečnou jedinou buňku/záznam, přesný document round-trip a deterministický
+re-export. Samostatný focused CI job spouští parserový soubor na přesném
+CPython 3.11.0, tedy na deklarované spodní hranici z `pyproject.toml`.
+Výsledek tohoto nového jobu i ostatních gates musí pocházet z nového headu;
+zelený checkpoint 8d071dc tuto opravu ani kombinaci s #2068 nedokládá.
+
+
 ## Pokračovací řez
 
-Nejbližší řez: dokončit finální-head API regresi a relevantní review gates.
+Nejbližší řez: ověřit CSV CR regresi na Python 3.11.0 a dokončit všechny
+relevantní review gates na headu, který obsahuje aktuální buuk i tuto opravu.
 Skutečný průchod CSV/XLSX → oprava → source → nezávislé Runy → Working →
 explicitní Save → zápas → Save → restart je doložen výše. Teprve kompletní
 finální-head kontroly umožní handoff Radimovi k merge.

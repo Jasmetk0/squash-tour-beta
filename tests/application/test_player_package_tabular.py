@@ -149,6 +149,44 @@ def test_text_escaping_preserves_null_empty_unicode_formula_text_and_xml_escapes
     assert value == "\\s=1+2"
 
 
+
+@pytest.mark.parametrize(
+    ("field", "value", "expected_cell"),
+    [
+        ("given_name", "=1+2", "\\s=1+2"),
+        ("family_name", "+2", "\\s+2"),
+        ("nickname", "-2", "\\s-2"),
+        ("nickname", "@SUM(A1)", "\\s@SUM(A1)"),
+        ("nickname", "\t=1+2", "\\s\t=1+2"),
+        ("nickname", "  =1+2", "\\s  =1+2"),
+        ("nickname", "\r=1+2", "\\s\r=1+2"),
+        ("given_name", "Valid\r=1+2", "Valid\r=1+2"),
+    ],
+)
+def test_csv_text_remains_one_literal_cell_including_bare_carriage_return(
+    document, field, value, expected_cell
+):
+    document["entities"][0]["payload"][field] = value
+    before = copy.deepcopy(document)
+
+    encoded = tabular.export_player_table(document, "csv")
+    rows = csv_rows(encoded)
+    # A bare CR must not introduce a record whose first cell is an expression.
+    assert len(rows) == len(before["entities"]) + 2
+    cell = rows[2][rows[1].index("payload." + field)]
+    assert cell == expected_cell
+    assert not cell.lstrip().startswith(("=", "+", "-", "@"))
+    assert not cell.startswith(("\t", "\r", "\n"))
+    if "\r" in value:
+        # No comma, quote or LF in these values can accidentally mask the CR gap.
+        assert '"' + expected_cell + '"' in encoded.decode("utf-8")
+
+    restored = tabular.parse_player_table(encoded, "csv")
+    assert restored["issues"] == []
+    assert restored["document"] == before
+    assert tabular.export_player_table(restored["document"], "csv") == encoded
+
+
 def test_editing_one_attribute_cell_is_authoritative_without_a_hidden_payload(document):
     rows = csv_rows(tabular.export_player_table(document, "csv"))
     assert "payload_json" not in rows[1]

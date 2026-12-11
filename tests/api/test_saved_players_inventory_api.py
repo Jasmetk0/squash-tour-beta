@@ -119,6 +119,10 @@ def test_saved_country_ranking_filter_real_http_sqlite_publish_and_restart(tmp_p
         ]
         assert all(row["rank"] is None and row["ranking_status"] == "unpublished"
                    for row in unpublished["players"])
+        assert all(
+            (row["age"], row["ovr"], row["potential_ovr"]) == (None, None, None)
+            for row in unpublished["players"]
+        )
         assert _read(server, run, branch, ranking_status_filter="ranked")["total"] == 0
         assert _read(server, run, branch, ranking_status_filter="unranked")["total"] == 0
         old_head = unpublished["saved_revision_id"]

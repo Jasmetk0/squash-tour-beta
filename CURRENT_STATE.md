@@ -18,7 +18,8 @@
 - Focused contracts cover both Saved storage formats, both Viewer states,
   source deletion, exact retry, restart and third-database cold import,
   unrelated-Branch provenance tampering, correct live match ownership,
-  v1 byte compatibility and the existing real CS/EN browser scenario.
+  v1 byte compatibility and a separate parallel real CS/EN history browser.
+  The existing full/custom and metadata/standalone v1 browser gate is unchanged.
 - Completed prior-head evidence belongs to `887469b…`: Fast CI (153 targeted
   backend cases, 80 preflight and 325 frontend cases), archive and cross-Run
   browser acceptance, CodeQL and CodeScene passed. Sonar reported advisory

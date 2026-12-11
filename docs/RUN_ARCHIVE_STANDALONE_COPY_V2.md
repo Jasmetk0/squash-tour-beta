@@ -109,16 +109,21 @@ group while the current Viewer is empty. Failed reads leave the target database
 unchanged. A regression compares the exact old v1 candidate bytes with the new
 dispatcher's result using the same actual match fixture.
 
-The existing Chromium archive acceptance adds the CS/EN v2 phase using its
-already-created real match. It retains its previous metadata, standalone v1,
-full and custom scenarios and the existing time bounds.
+The existing archive browser workflow runs the CS/EN history scenario in a
+separate parallel job. It creates one actual match for both history states,
+removes the source database, cold-imports the original Run through HTTP, and
+checks both copies and their shared restart. Its command has a 10-minute bound
+within a 13-minute job. Phase timing is printed to the job log.
+The original metadata, standalone v1, full and custom runner and its workflow
+job remain unchanged. The additional scenarios are not appended to that
+runner's fixed time budget.
 
 Focused commands from the repository root:
 
 ~~~bash
 PYTHONPATH=src GITHUB_EVENT_NAME=archive_copy_acceptance python -m pytest -q tests/application/test_run_archive_standalone_history_copy_proof.py tests/api/test_run_archive_standalone_history_copy_api.py tests/api/test_run_archive_standalone_history_copy_integrity.py
 npm --prefix web test -- src/api/runArchiveCopyImport.test.ts src/pages/SavedRunArchiveCopyImport.test.tsx
-PYTHONPATH=src BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 python web/acceptance/saved_branch_archive_import_browser.py --root work/standalone-history-copy-acceptance
+PYTHONPATH=src BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2 python web/acceptance/saved_run_archive_history_copy_browser.py --root work/standalone-history-copy-acceptance
 ~~~
 
 These commands and scenarios are verification contracts. Only completed checks

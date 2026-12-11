@@ -60,8 +60,6 @@ def main() -> None:
     from tests.api.test_saved_revision_history_api import ApiServer, _request
     from tests.application.test_run_archive_metadata_copy_service import _full_export
     from web.acceptance.run_archive_standalone_copy_browser import exercise_standalone_copy
-    from tests.support.run_archive_standalone_history_copy import extend_standalone_history_sources
-    from web.acceptance.run_archive_standalone_history_copy_browser import exercise_standalone_history_copy
     from web.acceptance.run_archive_copy_browser import (
         CopyBrowserContext, create_copy_source, exercise_copy,
     )
@@ -75,10 +73,6 @@ def main() -> None:
     collision_file = root / "collision-browser-source.sqbranch"
     copy_file = root / "metadata-copy-browser-source.sqbranch"
     standalone_file = root / "standalone-copy-browser-source.sqbranch"
-    history_files = {
-        variant: root / ("standalone-history-" + variant + ".sqbranch")
-        for variant in ("owned_viewer", "shared_viewer")
-    }
     collision_name = "Browser archive collision"
 
     with ApiServer(database_url=f"sqlite:///{source_path}") as source:
@@ -122,11 +116,6 @@ def main() -> None:
         collision_file.write_bytes(collision)
         if not args.custom:
             create_copy_source(source, copy_file)
-            history_source = extend_standalone_history_sources(
-                source, standalone_file.read_bytes(), match["stored_replay"], fork,
-            )
-            for variant, history_raw in history_source["archives"].items():
-                history_files[variant].write_bytes(history_raw)
         source_state = _dump(source_path)
     assert source_state == _dump(source_path)
     source.app.state.runtime.repository._engine.dispose()
@@ -450,7 +439,6 @@ def main() -> None:
 
             copy_evidence = None
             standalone_evidence = None
-            history_evidence = None
             if not args.custom:
                 copy_evidence = exercise_copy(
                     page, copy_file, CopyBrowserContext(
@@ -464,19 +452,12 @@ def main() -> None:
                         restart=restart_backend,
                     ),
                 )
-                history_evidence = exercise_standalone_history_copy(
-                    page, history_files, match["stored_replay"], CopyBrowserContext(
-                        api=api, web=web, root=root, target=target_path,
-                        restart=restart_backend,
-                    ),
-                )
                 assert not errors, errors
                 assert not external, external
 
             (root / "evidence.json").write_text(json.dumps({
                 **({"independent_metadata_copy": copy_evidence} if copy_evidence else {}),
                 **({"independent_standalone_copy": standalone_evidence} if standalone_evidence else {}),
-                **({"independent_standalone_history_copy": history_evidence} if history_evidence else {}),
                 "source_run": run_id, "source_saved_head": saved_head,
                 "archive_sha256": hashlib.sha256(raw).hexdigest(),
                 "bytes": len(raw), "source_real_match": True,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from time import monotonic
 from types import SimpleNamespace
 
 from playwright.sync_api import expect
@@ -17,15 +18,29 @@ from web.acceptance.run_archive_copy_browser import _copy_preview
 from web.acceptance.run_archive_standalone_copy_browser import _confirm_standalone
 
 
+_STARTED_AT = monotonic()
+
+
+def report_history_phase(phase):
+    print(f"[standalone-history-v2 +{monotonic() - _STARTED_AT:.2f}s] {phase}", flush=True)
+
+
+def write_history_archives(source, paths):
+    for variant, history_raw in source["archives"].items():
+        paths[variant].write_bytes(history_raw)
+
+
 def _review_history(page, archive_file, source, context):
     page.get_by_role("combobox", name="Language / Jazyk").select_option("en")
     page.goto(context.web + "/admin/archive/import")
     page.get_by_label("Select an archive up to 128 MiB").set_input_files(str(archive_file))
     before = _dump(context.target)
+    report_history_phase("ordinary same-Run preview: " + source.run.run_id)
     page.get_by_role("button", name="Validate archive and conflicts").click()
     expect(page.get_by_role(
         "region", name="Saved Branch comparison for the same Run",
     )).to_be_visible(timeout=20000)
+    report_history_phase("ordinary preview complete; independent copy preview")
     reviewed = _copy_preview(page, page.get_by_role("button", name="Preview copy"), context.api)
     assert reviewed["copy_adapter"] == HISTORY_ADAPTER
     assert reviewed["candidate"]["branch_count"] == 3
@@ -39,27 +54,34 @@ def _review_history(page, archive_file, source, context):
     expect(scope).to_contain_text("Native forks and tournament history remain unsupported")
     expect(page.get_by_role("button", name="Import as copy", exact=True)).to_be_disabled()
     assert _dump(context.target) == before
+    report_history_phase("copy preview complete: " + reviewed["candidate"]["run_id"])
     return reviewed
 
 
 def _copy_history(page, archive_file, context):
+    report_history_phase("reading source variant: " + archive_file.name)
     raw = archive_file.read_bytes()
     source = Archive(raw)
     reviewed = _review_history(page, archive_file, source, context)
     name = "standalone-history-" + reviewed["candidate"]["run_id"] + "-reviewed-en.png"
     page.screenshot(path=str(context.root / name), full_page=True)
+    report_history_phase("explicit copy confirmation")
     receipt = _confirm_standalone(
         page, reviewed, context, "běžné větve sdílející prázdný počáteční Save",
     )
+    report_history_phase("confirmation complete; export copied Run")
     server = SimpleNamespace(base_url=context.api)
     copied_raw = _full_export(server, receipt["run_id"], receipt["selected_branch_id"])
     copied = assert_standalone_history_copy_archive(raw, copied_raw, reviewed)
     assert copied.raw_digest == receipt["archive_digest"]
     assert receipt["saved_head_revision_id"] == copied.envelope.selected_head_revision_id
     assert archive_file.read_bytes() == raw
+    report_history_phase("copied archive verified; reading all Branch histories")
+    histories = _histories(server, copied)
+    report_history_phase("copied Branch histories captured")
     return {
         "preview": reviewed, "receipt": receipt, "raw": copied_raw,
-        "histories": _histories(server, copied),
+        "histories": histories,
     }
 
 
@@ -75,6 +97,7 @@ def _open_history_copies(page, copies, context):
 def exercise_standalone_history_copy(page, archive_files, replay, context):
     server = SimpleNamespace(base_url=context.api)
     original_source = Archive(archive_files["shared_viewer"].read_bytes())
+    report_history_phase("capture original target Run before copies")
     original = _full_export(
         server, original_source.run.run_id, original_source.envelope.selected_branch_id,
     )
@@ -84,13 +107,19 @@ def exercise_standalone_history_copy(page, archive_files, replay, context):
         assert _full_export(
             server, original_source.run.run_id, original_source.envelope.selected_branch_id,
         ) == original
+    report_history_phase("verify both warm histories, full exports and exact replay")
     _verify_history_copies(server, {"replay": replay}, copies)
+    report_history_phase("warm verification complete; restart target process")
     context.restart()
+    report_history_phase("target restarted; verify both cold histories, exports and replay")
     _verify_history_copies(server, {"replay": replay}, copies)
+    report_history_phase("cold verification complete")
     assert _full_export(
         server, original_source.run.run_id, original_source.envelope.selected_branch_id,
     ) == original
+    report_history_phase("open both copied Runs in Admin after restart")
     _open_history_copies(page, copies, context)
+    report_history_phase("both copied Runs opened; all history copy checks passed")
     assert not (context.root / "source.sqlite").exists()
     return {
         "copy_adapter": HISTORY_ADAPTER,

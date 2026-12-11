@@ -6,6 +6,8 @@ shared input, existing partial acceptance tool or ordinary Fast CI.
 
 The starting integration base is `buuk 3757ea4f20561f2f09daec4d4172f3167d7e3bae`;
 the verified parent tooling is `286f2aa9e353f84a1fa541a8447f08a3966c625d`.
+The candidate also integrates `buuk 8d86164a658bda191a5a1391fe7c390316a2f3cc`
+(#2068's fork-player inventory); this does not change the inspected manual authoring route.
 The original nine passes belong to that parent. Every new attempt executes them
 again at its own exact candidate SHA before attaching a browser observation.
 

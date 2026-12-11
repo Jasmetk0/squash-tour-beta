@@ -10,24 +10,18 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 import json
-import os
 from pathlib import Path
-import shutil
-import socket
-import subprocess
-import sys
 import time
 import traceback
 from urllib.parse import quote, urlsplit
-from urllib.request import urlopen
 
 from tools.release_evidence import (
-    ROOT, CommandSpec, artifact, environment, json_digest, prepare_output,
-    sha256_file, source_identity, stop_process_tree, utc_now, write_json,
+    ROOT, artifact, environment, json_digest, prepare_output,
+    sha256_file, source_identity, utc_now, write_json,
 )
 
-BASE_URL = "http://127.0.0.1:5173"
-API_URL = "http://127.0.0.1:8001"
+from tools.release_browser_processes import API_URL, BASE_URL, LocalProcesses
+
 BLOCKER_MESSAGE = "Calendar match requires a fully Saved v2 initial population"
 AUTHORING_MESSAGE = "Create and Import: not yet connected to canonical Working Draft"
 STAGES = (
@@ -227,28 +221,31 @@ class ProbeEvidence:
         for message in self.console:
             if message["type"] != "error":
                 continue
-            url = message["location"].get("url", "")
-            path = urlsplit(url).path
-            code = codes.get(path)
-            known = (
-                url.startswith(API_URL + "/") and code is not None
-                and message["text"].startswith(
-                    "Failed to load resource: the server responded with a status of 409"
-                )
-                and any(
-                    (record.get("method"), record.get("path"), record.get("status"))
-                    == ("GET", path, 409)
-                    and record.get("response_body", {}).get("detail") == {
-                        "code": code, "message": BLOCKER_MESSAGE,
-                    }
-                    for record in self.network
-                )
-            )
+            known = self.known_readiness_console(message, codes)
             message["classification"] = (
                 "captured_known_readiness_http409" if known else "unexpected_console_error"
             )
             if not known:
                 self.report["browser_errors"].append(message)
+
+    def known_readiness_console(self, message: dict, codes: dict) -> bool:
+        url = message["location"].get("url", "")
+        path = urlsplit(url).path
+        code = codes.get(path)
+        return (
+            url.startswith(API_URL + "/") and code is not None
+            and message["text"].startswith(
+                "Failed to load resource: the server responded with a status of 409"
+            )
+            and any(
+                (record.get("method"), record.get("path"), record.get("status"))
+                == ("GET", path, 409)
+                and record.get("response_body", {}).get("detail") == {
+                    "code": code, "message": BLOCKER_MESSAGE,
+                }
+                for record in self.network
+            )
+        )
 
     def capture_response(self, label: str, response) -> dict:
         body = response.json()
@@ -284,115 +281,6 @@ class ProbeEvidence:
         path = self.output / "failure.txt"
         path.write_text(traceback.format_exc(), encoding="utf-8")
         self.add("failure", path)
-
-
-class LocalProcesses:
-    def __init__(self, evidence: ProbeEvidence):
-        self.evidence = evidence
-        self.children = []
-        self.started = {}
-
-    @staticmethod
-    def check_ports() -> None:
-        for port in (8001, 5173):
-            with socket.socket() as probe:
-                probe.bind(("127.0.0.1", port))
-
-    def spawn(self, spec: CommandSpec) -> None:
-        spec.validate()
-        record = spec.initial_record()
-        record["port"] = 8001 if spec.label == "backend" else 5173
-        self.evidence.report["configuration"]["processes"].append(record)
-        self.evidence.flush()
-        log_path = self.evidence.output / (spec.label + ".log")
-        stream = log_path.open("xb")
-        options = (
-            {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
-            if sys.platform == "win32" else {"start_new_session": True}
-        )
-        try:
-            process = subprocess.Popen(
-                spec.argv, cwd=spec.cwd,
-                env={**os.environ, **(spec.env_overrides or {})},
-                stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT,
-                shell=False, **options,
-            )
-        except BaseException:
-            stream.close()
-            raise
-        self.children.append((process, stream, record, log_path, spec.label))
-        record["pid"] = process.pid
-        self.started[spec.label] = time.perf_counter()
-        self.evidence.flush()
-
-    def start(self) -> None:
-        self.check_ports()
-        runtime = self.evidence.output / "runtime"
-        self.spawn(CommandSpec(
-            argv=[sys.executable, "scripts/admin_first_tournament_smoke.py",
-                  "--serve", str(runtime), "--port", "8001"],
-            cwd=ROOT, label="backend", timeout=90,
-            env_overrides={"PYTHONPATH": str(ROOT / "src"), "PYTHONOPTIMIZE": "0"},
-        ))
-        node = shutil.which("node")
-        require(node is not None, "Node is not available")
-        vite = ROOT / "web/node_modules/vite/bin/vite.js"
-        require(vite.is_file(), "Install the reviewed frontend dependencies first")
-        self.spawn(CommandSpec(
-            argv=[node, str(vite), "--host", "127.0.0.1",
-                  "--port", "5173", "--strictPort"],
-            cwd=ROOT / "web", label="frontend", timeout=90,
-            env_overrides={"VITE_API_BASE_URL": API_URL},
-        ))
-        self.wait_ready()
-
-    def wait_ready(self) -> None:
-        deadline = time.monotonic() + 90
-        while time.monotonic() < deadline:
-            require(all(p.poll() is None for p, *_ in self.children),
-                    "A local server exited before readiness")
-            try:
-                with urlopen(API_URL + "/health", timeout=2) as api:
-                    healthy = api.status == 200
-                with urlopen(BASE_URL + "/admin", timeout=2) as web:
-                    ready = web.status == 200
-                if healthy and ready:
-                    for _, _, record, _, _ in self.children:
-                        record["ready_at_utc"] = utc_now()
-                        record["status"] = "running"
-                    self.evidence.flush()
-                    return
-            except OSError:
-                time.sleep(0.1)
-        raise TimeoutError("Isolated API/Vite did not become ready in 90 seconds")
-
-    def stop(self) -> None:
-        failures = []
-        for process, stream, record, path, label in reversed(self.children):
-            try:
-                record["returncode_before_shutdown"] = process.poll()
-                record["shutdown_started_at_utc"] = utc_now()
-                if record["returncode_before_shutdown"] is not None:
-                    failures.append(label + " exited before deliberate shutdown")
-                    record["status"] = "failed"
-                    record["shutdown_action"] = "already_exited_no_signal_sent"
-                else:
-                    record["shutdown_action"] = "stop_owned_process_tree"
-                    stop_process_tree(process)
-                    record["status"] = "stopped"
-                record["shutdown_completed"] = process.poll() is not None
-                record["returncode"] = process.returncode
-            except Exception as error:
-                record["shutdown_completed"] = False
-                record["status"] = "failed"
-                failures.append(str(error))
-            finally:
-                record["finished_at_utc"] = utc_now()
-                record["elapsed_seconds"] = time.perf_counter() - self.started[label]
-                stream.close()
-                record["log"] = self.evidence.add(label + "_log", path)
-        self.evidence.flush()
-        require(not failures, "Local process cleanup failed: " + "; ".join(failures))
 
 
 class BrowserJourney:
@@ -710,6 +598,11 @@ def run(expected_sha: str, output: Path) -> int:
         "probe_status": evidence.report["probe_status"],
         "acceptance_status": evidence.report["acceptance_status"],
         "blocker": evidence.report["blocker"],
+        "error": evidence.report.get("error"),
+        "stages": [
+            {"id": row["id"], "status": row["status"]}
+            for row in evidence.report["stages"]
+        ],
         "result": str(evidence.output / "result.json"),
         "result_sha256": sha256_file(evidence.output / "result.json"),
     }, indent=2))

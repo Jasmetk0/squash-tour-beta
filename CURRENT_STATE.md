@@ -1,7 +1,8 @@
 # Manual-pair browser evidence — 11 December 2026 (unmerged candidate)
 
 The next acceptance slice is stacked on #2078 at
-`286f2aa9e353f84a1fa541a8447f08a3966c625d`, over `buuk 3757ea4f`.
+`286f2aa9e353f84a1fa541a8447f08a3966c625d`, initially over `buuk 3757ea4f`.
+The candidate also integrates `buuk 8d86164` (#2068's fork-player inventory).
 It repeats the original bootstrap at the candidate SHA and captures the actual
 Admin manual-player path using isolated production HTTP/SQLite and Chromium.
 Diagnostic completion remains separate from the blocked browser acceptance row;

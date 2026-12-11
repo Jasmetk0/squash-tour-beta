@@ -8,6 +8,7 @@ on:
       - '.github/workflows/manual-pair-browser-diagnostic.yml'
       - 'tools/run_manual_pair_diagnostic.py'
       - 'tools/release_manual_pair_browser.py'
+      - 'tools/release_browser_processes.py'
       - 'tools/release_browser_evidence.py'
       - 'tests/tools/test_manual_pair_diagnostic.py'
       - 'tests/tools/test_manual_pair_processes.py'
@@ -83,6 +84,26 @@ jobs:
           Get-ChildItem -Path $acceptanceRoot -Filter summary.md -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
             Get-Content -Path $_.FullName | Add-Content -Path $env:GITHUB_STEP_SUMMARY
           }
+      - name: Show raw browser outcomes and failure details
+        if: always()
+        shell: pwsh
+        run: |
+          $acceptanceRoot = Join-Path $env:RUNNER_TEMP "internal-manual-pair-evidence"
+          Get-ChildItem -Path $acceptanceRoot -Directory -Filter "attempt-*" -ErrorAction SilentlyContinue | ForEach-Object {
+            $browserResult = Join-Path $_.FullName "manual-pair-browser/result.json"
+            if (Test-Path $browserResult) {
+              Write-Output ("Browser result: " + $browserResult)
+              Get-Content -Raw -Path $browserResult | ConvertFrom-Json |
+                Select-Object tested_sha, probe_status, acceptance_status, error, identities, stages, blocker, browser_errors, pageerrors, server_errors |
+                ConvertTo-Json -Depth 20
+            }
+          }
+          Get-ChildItem -Path $acceptanceRoot -File -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -in @("failure.txt", "failure.log") } |
+            ForEach-Object {
+              Write-Output ("Failure detail: " + $_.FullName)
+              Get-Content -Path $_.FullName -Tail 100
+            }
       - name: Preserve reports, exact inputs, HTTP evidence and SQLite
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

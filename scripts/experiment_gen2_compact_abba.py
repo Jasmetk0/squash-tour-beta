@@ -8,6 +8,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+from collections import Counter
 from contextlib import closing
 from pathlib import Path
 
@@ -15,7 +16,7 @@ DRIVER = Path(__file__).with_name("experiment_gen2_season.py")
 PLAYERS = 64
 EDITIONS = 8
 DRAW_SIZE = 4
-REFERENCE_WEEKS = 3
+BOOTSTRAP_WEEKS = 2
 MEASURED_WEEKS = 2
 WORKERS = 2
 L5_ENV = {"G2_L5": "1", "G2_SHARE": "1", "G2_INCR": "1"}
@@ -46,12 +47,14 @@ def build_fixture(out, env):
     fixture = out / "fixture.l5"
     ref_log = out / "reference.jsonl"
     import_log = out / "import.jsonl"
+    bootstrap_log = out / "bootstrap.jsonl"
     drive(
         "ref-build", reference, "--log", ref_log, "--population", PLAYERS,
-        "--weeks", REFERENCE_WEEKS, "--editions", EDITIONS, env=env, timeout=600,
+        "--weeks", 0, env=env, timeout=330,
     )
-    if records(ref_log)[-1]["weeks"] != REFERENCE_WEEKS:
-        raise ValueError("Reference did not complete the planned weeks")
+    seed_rows = records(ref_log)
+    if seed_rows[0]["op"] != "ready" or seed_rows[-1]["weeks"] != 0:
+        raise ValueError("Reference did not reach the saved native draw")
     with closing(sqlite3.connect(reference.as_uri() + "?mode=ro", uri=True)) as db:
         sequence, = db.execute(
             "SELECT max(sequence) FROM branch_saved_revisions WHERE run_id=? AND branch_id=?", ("run", "branch"),
@@ -63,6 +66,12 @@ def build_fixture(out, env):
           "--start-seq", sequence, "--until-seq", sequence, env=env, timeout=180)
     records(import_log)
     drive("l5-migrate", replay, source, env={**env, **L5_ENV}, timeout=180)
+    # Use the production-created draw as the common seed. Schedule the eight
+    # editions for both measured weeks while warming the L5 store once.
+    drive("l2-drive", source, "--log", bootstrap_log, "--weeks", BOOTSTRAP_WEEKS,
+          "--editions", EDITIONS, "--size", DRAW_SIZE, env={**env, **L5_ENV}, timeout=240)
+    if len(transitions(records(bootstrap_log))) != BOOTSTRAP_WEEKS:
+        raise ValueError("Bootstrap did not complete both weeks")
     # No runner or writer is live. Back up the complete SQLite database once,
     # then copy the same immutable pages to each fresh measurement process.
     with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as db, closing(
@@ -76,16 +85,24 @@ def build_fixture(out, env):
     return fixture, sequence
 
 
+def transitions(rows):
+    return [row for row in rows if row.get("action") in ("transition", "season-transition")]
+
+
 def summarize(log, mode):
     rows = records(log)
     done = rows[-1]
     pool = done["parallel"]
-    transitions = [row for row in rows if row.get("action") in ("transition", "season-transition")]
     slots = [row for row in rows if row.get("action") == "next-slot"]
-    if len(transitions) != MEASURED_WEEKS or len(slots) < 2 * MEASURED_WEEKS:
-        raise ValueError(f"{log.name}: did not execute the planned weeks and slots")
+    slots_by_week = Counter(tuple(row["week"]) for row in slots)
+    editions_by_week = Counter(tuple(row["week"]) for row in rows if row.get("action") == "confirm-result")
+    if len(transitions(rows)) != MEASURED_WEEKS or len(slots_by_week) != MEASURED_WEEKS:
+        raise ValueError(f"{log.name}: did not play both measured weeks")
+    expected_editions = {week: EDITIONS for week in slots_by_week}
+    if any(count < 2 for count in slots_by_week.values()) or dict(editions_by_week) != expected_editions:
+        raise ValueError(f"{log.name}: measured weeks did not have the planned slot and edition counts")
     if (pool["workers"] != WORKERS or pool["worker_input"] != mode or pool["slots"] != len(slots)
-            or pool["matches"] < EDITIONS * MEASURED_WEEKS
+            or pool["matches"] != EDITIONS * MEASURED_WEEKS * (DRAW_SIZE - 1)
             or pool["restarts"] or pool["parent_fallback"] or pool["checked"]
             or not pool["worker_hwm_mb"] or not pool["input_transfer_bytes"]):
         raise ValueError(f"{log.name}: worker pool did not complete the planned run: {pool}")
@@ -101,6 +118,7 @@ def summarize(log, mode):
         "mode": mode,
         "root": done["root"],
         "digest": hashlib.sha256(json.dumps(sporting, separators=(",", ":")).encode()).hexdigest(),
+        "weeks": [list(week) for week in sorted(slots_by_week)],
         "slots": pool["slots"],
         "matches": pool["matches"],
         "input_bytes": pool["input_transfer_bytes"],
@@ -143,7 +161,8 @@ def run(out):
     if max(compact_sizes) >= min(full_sizes):
         raise ValueError("Compact input did not reduce the total worker input")
     report = {"fixture_sha256": fixture_sha256, "reference_sequence": sequence, "players": PLAYERS,
-              "editions_per_week": EDITIONS, "draw_size": DRAW_SIZE, "measured_weeks": MEASURED_WEEKS,
+              "editions_per_week": EDITIONS, "draw_size": DRAW_SIZE, "bootstrap_weeks": BOOTSTRAP_WEEKS,
+              "measured_weeks": MEASURED_WEEKS,
               "workers": WORKERS, "samples": samples}
     body = json.dumps(report, sort_keys=True)
     (out / "report.json").write_text(body + "\n", encoding="utf-8")

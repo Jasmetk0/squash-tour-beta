@@ -31,8 +31,17 @@ Součet používá nejvýše jeden údaj pro každou zemi v roce 2020: kde exist
 - Export neobsahuje skutečnou mapovou geometrii, rozlohy, města, sousedství, Travel Region/Timezone Area ani squashové ratingy. Obsahuje hierarchii kontinentů a zemí, pracovní názvy, barvy kontinentů a populační záznamy.
 - Stávající World Package a Master zůstávají samostatné zdroje. Podobnost názvů není potvrzená identita; například Polandica z exportu a Polandia v dosavadní dokumentaci vyžadují výslovné spárování před převodem. Nepřepisujeme existující kódy ani nepřiřazujeme exportní UUID automaticky.
 
+## FAX-GEO-001 — vztah k Zemi
+
+**Stav: potvrzený pracovní směr, nadále revidovatelný návrh.**
+Dne 11. 12. 2026 byl Radim dotázán, zda FAX má geograficky připomínat Zemi s vlastními státy a hranicemi, nebo mít úplně odlišný tvar a rozmístění kontinentů. Odpověděl: „jako tak napůl“.
+
+Pracovní interpretace: FAX nemá být ani pouhou přejmenovanou Zemí, ani zcela od Země odtrženým světem. Část inspirace může být rozpoznatelná, ale vlastní geografie, historie a uspořádání států mají dostatek tvůrčí volnosti. Nejde o matematický poměr 50:50.
+
+**Zatím otevřeno:** přesný počet a názvy kontinentů, jejich tvary, vzájemná poloha, státní hranice, ostrovy, názvy zemí a rozsah inspirace konkrétními pozemskými regiony. Šest pracovních kontinentů z exportu slouží jako vstup, ne jako závazný konečný počet.
+
 ## Doporučení k další diskusi (nepotvrzeno)
 
-Nejprve vyjasnit charakter světa: nakolik má být rozpoznatelně inspirovaný Zemí a nakolik vlastní planetou, včetně kontinentů, hranic a jmen. Potom rozpracovat jeden kontinent (doporučení Europia, protože obsahuje nejvíc zemí a několik již známých FAX názvů). Až poté postupně řešit demografii, období před 2000, sportovní prostředí a cestovní geografii. Pracovní cíl 2020 i všechny počty mohou být změněny.
+Na základě FAX-GEO-001 nejprve rozpracovat makrogeografii a zvážit, zda zachovat šest pracovních kontinentů, změnit jejich členění nebo navrhnout další kontinent. Potom rozpracovat jeden kontinent (doporučení Europia, protože obsahuje nejvíc zemí a několik již známých FAX názvů). Až poté postupně řešit demografii, období před 2000, sportovní prostředí a cestovní geografii. Pracovní cíl 2020 i všechny počty mohou být změněny.
 
-Není zde potvrzen nový obsah FAX; žádné země ani parametry se nepřevádějí do produkčních dat.
+Je potvrzen pouze pracovní tvůrčí směr, nikoli konkrétní geografický obsah. Žádné země ani parametry se nepřevádějí do produkčních dat.

@@ -55,5 +55,5 @@ ITF mužská položka $2 023 760; ženská položka $2 000 000, AP reportuje cel
 
 ### Dobová mediální příručka — 2026-12-10
 
-[Victorian Collections, Tennis Australia 2012.273](https://victoriancollections.net.au/items/542cc4a99821f5030c911293) eviduje papírovou příručku Ford Australian Open 1991. Katalog je přímý archivní odkaz pro ověření dobového názvu. K potvrzení původního programu kvalifikace a hlavní soutěže, přihlášek a odměn je potřeba získat a posoudit konkrétní stránky. Katalogová metadata tyto údaje neobsahují.
+Fond Tennis Australia ve Victorian Collections eviduje dva papírové exempláře *1991 Ford Australian Open Media Guide* pod čísly [2012.273](https://victoriancollections.net.au/items/542cc4a99821f5030c911293) a [2012.274](https://victoriancollections.net.au/items/542cc4a99821f5030c911297). V příručce ověřit původní program mužské kvalifikace a hlavní soutěže, přihlášky a odměny. Pro přesné časy, kurty a případné změny zkontrolovat také samostatné denní rozpisy pořadatele. Katalog dokládá názvy a evidenční čísla příručky.
 

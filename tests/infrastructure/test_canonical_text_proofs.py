@@ -10,7 +10,7 @@ import random
 import pytest
 
 from beta_engine.domain.run_revisions import canonical_json
-from beta_engine.infrastructure.db import canonical_text
+from beta_engine.infrastructure.db import canonical_text, canonical_text_layout
 from beta_engine.infrastructure.db.canonical_text import (
     CanonicalTextProofs,
     Layout,
@@ -237,7 +237,7 @@ def _mutate(rng, value, depth=0):
 
 
 def test_reference_descent_equals_full_verdict_on_random_children(monkeypatch):
-    monkeypatch.setattr(canonical_text, "LAYOUT_THRESHOLD", 8)
+    monkeypatch.setattr(canonical_text_layout, "LAYOUT_THRESHOLD", 8)
     rng = random.Random(7)
     checked = 0
     for _ in range(1500):
@@ -373,9 +373,13 @@ def test_reference_marks_belong_to_the_new_proof_only():
     assert second.reference() is first
 
 
-def test_span_hash_uses_shared_ascii_bytes_with_the_same_result():
+def test_span_hash_is_the_plain_digest_inside_and_outside_an_operation(monkeypatch):
     import hashlib
 
+    from beta_engine.infrastructure.db import text_regions
+
+    # Spans larger than one piece are hashed in several updates.
+    monkeypatch.setattr(text_regions, "PIECE_CHARACTERS", 97)
     text = canonical_json({**_history(2), "escaped": {"value": "é" * 20000}})
     proof = verify_canonical_text(text)
     for path in (("content",), ("content", "checkpoint", "state"), ("run",), ("escaped",), ("missing",)):
@@ -384,10 +388,9 @@ def test_span_hash_uses_shared_ascii_bytes_with_the_same_result():
                     if expected is not None and "\\u" not in expected else None)
         with canonical_text.operation_proof_scope():
             assert canonical_text.span_canonical_hash(proof, path) == expected
+            # No encoded copy of the whole text is kept for the digests.
+            assert "ascii_bytes" not in canonical_text._operation_proofs.get()
         assert canonical_text.span_canonical_hash(proof, path) == expected
-    with canonical_text.operation_proof_scope():
-        assert canonical_text.proven_ascii_bytes(proof) is canonical_text.proven_ascii_bytes(proof)
-    assert canonical_text.proven_ascii_bytes(proof) == text.encode("ascii")
 
 
 def test_span_hash_reuses_only_the_reference_digest_of_byte_identical_spans(monkeypatch):

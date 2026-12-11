@@ -600,7 +600,7 @@ def retain_origin_projection_values(repository, proofs):
         if cache is None:
             cache = repository._origin_projection_values = {}
         for key, value in values.items():
-            if type(value[1]) is not str:
+            if type(value[1]) is not str and type(value[1]) is not _SplitOriginJSON:
                 continue  # walk-private derived values are never retained
             cache.pop(key, None)
             cache[key] = value
@@ -641,10 +641,63 @@ def _origin_projection(payload, *, with_health=False):
 _MAX_WALK_ORIGIN_PROJECTION_BYTES = 256 * 1024 * 1024
 _MAX_WALK_ORIGIN_PROJECTIONS = 256
 
+_RECEIPTS_PATH = ('content', COMPONENT_KEY, 'state', 'receipts')
 
-def _retain_origin_projection(cache, key, projection):
-    encoded = json.dumps(projection)
-    size = len(encoded.encode('utf-8'))
+
+class _SplitOriginJSON(tuple):
+    """``(rest, receipts)``: an origin projection retained as immutable JSON texts.
+
+    ``receipts`` holds one JSON text per element of the Tour state's receipt
+    list and ``rest`` the JSON text of the projection whose Tour state has the
+    placeholder ``0`` in place of that list (keeping the key's position).
+    Decoding ``rest`` and putting back the decoded receipt list yields a value
+    equal to the projection. The receipts are ~86 % of a W16 projection; a
+    reader that needs only the run calendar, fingerprints, Editions or prospect
+    source decodes ``rest`` alone. Only this module constructs it.
+    """
+
+    __slots__ = ()
+
+
+def _receipt_texts(projection, payload_text):
+    """One JSON text per receipt of the projection's Tour state, or None.
+
+    When ``payload_text`` (the actual stored text the projection was decoded
+    from) has a canonical-text proof with a layout of the receipt list, each
+    receipt's exact proven span is used: it is the canonical encoding of that
+    decoded element, so it decodes to an equal value without encoding it again.
+    """
+    content = projection.get('content') if type(projection) is dict else None
+    component = content.get(COMPONENT_KEY) if type(content) is dict else None
+    state = component.get('state') if type(component) is dict else None
+    receipts = state.get('receipts') if type(state) is dict else None
+    if type(receipts) is not list:
+        return None
+    if type(payload_text) is str:
+        from beta_engine.infrastructure.db.canonical_text import PROOFS, span_items
+
+        proof = PROOFS.lookup(payload_text)
+        texts = span_items(proof, _RECEIPTS_PATH) if proof is not None else None
+        if texts is not None and len(texts) == len(receipts):
+            return texts
+    return tuple(json.dumps(receipt) for receipt in receipts)
+
+
+def _encoded_size(text):
+    return len(text) if text.isascii() else len(text.encode('utf-8'))
+
+
+def _retain_origin_projection(cache, key, projection, payload_text=None):
+    texts = _receipt_texts(projection, payload_text)
+    if texts is None:
+        encoded = json.dumps(projection)
+        size = len(encoded.encode('utf-8'))
+    else:
+        component = projection['content'][COMPONENT_KEY]
+        rest = {**projection, 'content': {**projection['content'], COMPONENT_KEY: {
+            **component, 'state': {**component['state'], 'receipts': 0}}}}
+        encoded = _SplitOriginJSON((json.dumps(rest), texts))
+        size = _encoded_size(encoded[0]) + sum(_encoded_size(text) for text in texts)
     if size <= _MAX_WALK_ORIGIN_PROJECTION_BYTES:
         cache.pop(key, None)
         cache[key] = (size, encoded)
@@ -661,13 +714,46 @@ def remember_verified_origin_projection(row, payload, cache):
     This grants no source authority. A Save keeps its map private until all
     source/ownership gates and the transaction have completed successfully.
     """
+    from beta_engine.infrastructure.db.exact_text_digest import unloaded_column
+
     key = (row.run_id, row.branch_id, row.revision_id,
         row_text_sha256(row, 'payload_json'), False)
-    _retain_origin_projection(cache, key, _origin_projection(payload))
+    # ``payload`` is the decode of exactly this loaded text (the caller's
+    # binding above); its proven spans may supply the receipt texts.
+    text = None if unloaded_column(row, 'payload_json') else row.payload_json
+    _retain_origin_projection(cache, key, _origin_projection(payload), text)
 
 
-def _origin_inputs(row, cache, *, with_health=False, _decode_tour=True):
-    """Decode a narrow source projection, never a physical validation proof."""
+def _decoded_projection(encoded, receipts_out):
+    """A fresh decode of one retained projection.
+
+    With ``receipts_out`` (a list) a split projection's receipt texts are
+    appended to it instead of being decoded: the returned Tour state then has
+    no ``receipts`` key at all, so no reader can mistake it for the actual list.
+    """
+    if type(encoded) is str:
+        return json.loads(encoded)
+    projection = json.loads(encoded[0])
+    state = projection['content'][COMPONENT_KEY]['state']
+    if receipts_out is not None:
+        del state['receipts']
+        receipts_out.append(encoded[1])
+    else:
+        state['receipts'] = [json.loads(text) for text in encoded[1]]
+    return projection
+
+
+def _origin_inputs(row, cache, *, with_health=False, _decode_tour=True, _receipts_out=None):
+    """Decode a narrow source projection, never a physical validation proof.
+
+    ``_receipts_out`` (a list, only with ``_decode_tour=False``) asks for the
+    Tour receipts as their retained JSON texts, appended to the list, when
+    this projection is retained split; see ``_decoded_projection`` and
+    ``origin_receipts_are_prefix``. Otherwise nothing is appended and the
+    returned projection is the complete one.
+    """
+    if _receipts_out is not None and _decode_tour:
+        raise TypeError('Decoding the origin Tour requires its decoded receipts')
     if cache is None:
         payload = json.loads(row.payload_json)
         component = payload.get('content', {}).get(COMPONENT_KEY, {})
@@ -680,17 +766,68 @@ def _origin_inputs(row, cache, *, with_health=False, _decode_tour=True):
         cache[key] = known
         # Retain immutable JSON only. Each caller gets fresh values/models and
         # cannot mutate another source read or poison a subsequent cache hit.
-        projection = json.loads(known[1])
+        projection = _decoded_projection(known[1], _receipts_out)
         component = projection['content'].get(COMPONENT_KEY, {})
         origin = parse_tour_json(json.dumps(component['state'])) if component and _decode_tour else None
         return projection, origin
-    payload = json.loads(row.payload_json)
+    text = row.payload_json
+    payload = json.loads(text)
     content = payload.get('content', {})
     component = content.get(COMPONENT_KEY, {})
     origin = parse_tour_json(json.dumps(component['state'])) if component and _decode_tour else None
     projection = _origin_projection(payload, with_health=with_health)
-    _retain_origin_projection(cache, key, projection)
+    _retain_origin_projection(cache, key, projection, text)
     return projection, origin
+
+
+_ORIGIN_RECEIPT_VALUES = ("origin-receipt-values",)
+# Decoded receipts of one walk, by exact JSON text: each distinct text is
+# decoded once instead of once per origin row that contains it.
+_MAX_WALK_RECEIPT_VALUE_CHARACTERS = 32 * 1024 * 1024
+_UNKNOWN = object()
+
+
+class _ReceiptValues:
+    """Walk-private decodes of receipt texts (never retained across requests)."""
+
+    __slots__ = ("characters", "values")
+
+    def __init__(self):
+        self.values = {}
+        self.characters = 0
+
+    def decoded(self, text):
+        value = self.values.get(text, _UNKNOWN)
+        if value is not _UNKNOWN:
+            return value
+        value = json.loads(text)
+        if len(text) <= _MAX_WALK_RECEIPT_VALUE_CHARACTERS:
+            self.values[text] = value
+            self.characters += len(text)
+            while self.characters > _MAX_WALK_RECEIPT_VALUE_CHARACTERS:
+                oldest = next(iter(self.values))
+                del self.values[oldest]
+                self.characters -= len(oldest)
+        return value
+
+
+def origin_receipts_are_prefix(cache, texts, expected):
+    """``[json.loads(t) for t in texts] == expected[:len(texts)]``, decoding each text once.
+
+    ``texts`` are receipt JSON texts that ``_origin_inputs`` appended to its
+    ``_receipts_out``; ``expected`` are the JSON values to compare with. The
+    decoded values are private to this comparison: they are only compared and
+    never returned, so no caller can mutate them. Within one walk's private
+    origin cache, the decode of an identical text is reused (bounded).
+    """
+    if len(texts) > len(expected):
+        return False
+    holder = cache.pop(_ORIGIN_RECEIPT_VALUES, None)
+    if holder is None or type(holder[1]) is not _ReceiptValues:
+        holder = (0, _ReceiptValues())
+    cache[_ORIGIN_RECEIPT_VALUES] = holder  # most recently used; no bytes counted
+    values = holder[1]
+    return all(values.decoded(text) == expected[index] for index, text in enumerate(texts))
 
 
 _PLAYED_ORIGIN_AUTHORITIES = ("played-origin-authorities",)
@@ -746,7 +883,10 @@ def _played_origin_authority(row, cache, edition_id):
         cache[compact_key] = compact
         run_calendar, edition = json.loads(compact[1])
     else:
-        origin_payload, _ = _origin_inputs(row, cache, _decode_tour=False)
+        # The run calendar and Editions only; receipts of a split projection
+        # stay undecoded.
+        origin_payload, _ = _origin_inputs(row, cache, _decode_tour=False,
+                                           _receipts_out=[] if cache is not None else None)
         run_calendar = origin_payload["run"]["run_calendar"]
         body = origin_payload.get('content', {}).get(COMPONENT_KEY, {}).get('state', {})
         edition = next((a for a in body.get('editions', [])
@@ -915,7 +1055,10 @@ def verify_tour_origins(session, state, *, _reachable_revision_ids=None, _origin
             ) != (state.run_id, state.branch_id):
                 raise ValueError("Verified global prefix source is missing or foreign")
             from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
-            previous_payload, _ = _origin_inputs(previous_row, _origin_cache, _decode_tour=False)
+            # Only its prospect source is read: a split projection's receipts
+            # stay undecoded (appended to a list nobody reads).
+            previous_payload, _ = _origin_inputs(previous_row, _origin_cache, _decode_tour=False,
+                                                 _receipts_out=[] if _origin_cache is not None else None)
             previous_source = load_saved_run_prospect_source(previous_payload, run_id=state.run_id)
         for index, receipt in enumerate(state.receipts[start:], start=start - root_count):
             command = receipt.request["command"]
@@ -929,7 +1072,9 @@ def verify_tour_origins(session, state, *, _reachable_revision_ids=None, _origin
                 raise ValueError(
                     "Native competition Saved origin is missing or foreign"
                 )
-            payload, origin = _origin_inputs(row, _origin_cache, _decode_tour=index == 0)
+            receipt_texts = [] if index != 0 and _origin_cache is not None else None
+            payload, origin = _origin_inputs(row, _origin_cache, _decode_tour=index == 0,
+                                             _receipts_out=receipt_texts)
             content = payload.get("content", {})
             raw = content.get(COMPONENT_KEY, {})
             cp = content.get("calendar_player_sporting_checkpoint", {})
@@ -969,12 +1114,20 @@ def verify_tour_origins(session, state, *, _reachable_revision_ids=None, _origin
             # Compare its actual receipt values; do not decode every unrelated
             # ranking snapshot again merely to inspect one immutable prefix.
             previous_receipts = expected_receipts[:root_count + index]
-            actual_receipts = raw.get('state', {}).get('receipts')
-            if (not isinstance(actual_receipts, list)
-                or actual_receipts != previous_receipts[:len(actual_receipts)]):
-                raise ValueError(
-                    "Native competition Saved origin is not its preceding history"
-                )
+            if receipt_texts:
+                # A split retained projection: the same comparison of its actual
+                # receipt list, decoding each distinct receipt text once per walk.
+                if not origin_receipts_are_prefix(_origin_cache, receipt_texts[0], previous_receipts):
+                    raise ValueError(
+                        "Native competition Saved origin is not its preceding history"
+                    )
+            else:
+                actual_receipts = raw.get('state', {}).get('receipts')
+                if (not isinstance(actual_receipts, list)
+                    or actual_receipts != previous_receipts[:len(actual_receipts)]):
+                    raise ValueError(
+                        "Native competition Saved origin is not its preceding history"
+                    )
             from beta_engine.infrastructure.db.run_prospect_source_state import (
                 load_saved_run_prospect_source,
                 validate_run_prospect_source_extension,

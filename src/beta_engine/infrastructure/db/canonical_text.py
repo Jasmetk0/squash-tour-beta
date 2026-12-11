@@ -36,200 +36,16 @@ import json
 import weakref
 from contextlib import contextmanager
 from contextvars import ContextVar
-from json.decoder import scanstring
-from json.encoder import encode_basestring_ascii
 from threading import Lock
 
 from beta_engine.infrastructure.db import canonical_span_resume
+from beta_engine.infrastructure.db.canonical_text_layout import Layout as Layout
+from beta_engine.infrastructure.db.canonical_text_layout import canonical_layout
+from beta_engine.infrastructure.db.text_regions import sha256_update_text
 
-# Only containers at least this long get a recorded layout (and are descended
-# into when they differ from the reference); smaller values are re-encoded.
-LAYOUT_THRESHOLD = 16 * 1024
-MAX_DEPTH = 8
 # Bounded process memory for reference texts kept alive between validations.
 MAX_REFERENCE_CHARACTERS = 96 * 1024 * 1024
 MAX_REFERENCES = 4
-
-_decoder = json.JSONDecoder()
-
-
-def _canonical(value) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"))
-
-
-class Layout:
-    """Spans of one proven-canonical text; children only for large containers."""
-
-    __slots__ = ("start", "end", "keys", "items", "same")
-
-    def __init__(self, start, end, keys=None, items=None, same=False):
-        self.start = start
-        self.end = end
-        self.keys = keys    # dict: key -> Layout (objects)
-        self.items = items  # list[Layout] (arrays)
-        # True only where THIS proof found the span byte-identical to the
-        # reference proof's value at the same path (see decode_sharing).
-        self.same = same
-
-
-class _NotCanonical(Exception):
-    pass
-
-
-def _leaf(text, pos):
-    """Decode one value and require its canonical re-encoding at ``pos``."""
-    try:
-        value, end = _decoder.raw_decode(text, pos)
-    except (ValueError, RecursionError) as exc:
-        raise _NotCanonical from exc
-    try:
-        encoded = _canonical(value)
-    except (TypeError, ValueError, RecursionError) as exc:
-        raise _NotCanonical from exc
-    if end - pos != len(encoded) or not text.startswith(encoded, pos):
-        raise _NotCanonical
-    return end
-
-
-def _same(text, pos, ref_text, ref):
-    """Byte-equal to a proven-canonical reference value at ``pos``."""
-    length = ref.end - ref.start
-    end = pos + length
-    if length <= 0 or end > len(text):
-        return False
-    # Numbers are not self-delimiting ("1" is a prefix of "12"): the value at
-    # ``pos`` is exactly the reference segment only if a delimiter follows.
-    if end < len(text) and text[end] not in ",]}":
-        return False
-    if length <= 64:
-        return text[pos:end] == ref_text[ref.start:ref.end]
-    return text.startswith(ref_text[ref.start:ref.end], pos)
-
-
-def _value(text, pos, ref_text, ref, depth):
-    """Verify the value starting at ``pos``; return (end, Layout or None)."""
-    if ref is not None and _same(text, pos, ref_text, ref):
-        end = pos + (ref.end - ref.start)
-        # A reference value is a complete JSON value; the container grammar of
-        # the caller checks the delimiter that must follow it.
-        relocated = _relocated(ref, pos - ref.start)
-        # Mark the match on a node of this proof (never on the reference's).
-        return end, Layout(relocated.start, relocated.end, relocated.keys, relocated.items, same=True)
-    if pos >= len(text):
-        raise _NotCanonical
-    opener = text[pos]
-    if depth < MAX_DEPTH and opener == "{" and ref is not None and ref.keys is not None:
-        return _object(text, pos, ref_text, ref, depth)
-    if depth < MAX_DEPTH and opener == "[" and ref is not None and ref.items is not None:
-        return _array(text, pos, ref_text, ref, depth)
-    if depth < MAX_DEPTH and opener in "{[":
-        # No usable reference: still record a layout for large containers so
-        # that LATER texts can reuse this one. Small ones are re-encoded whole.
-        end = _leaf(text, pos)
-        if end - pos >= LAYOUT_THRESHOLD:
-            return _container_layout(text, pos, end, depth)
-        return end, None
-    return _leaf(text, pos), None
-
-
-def _relocated(ref, shift):
-    if shift == 0:
-        return ref
-    keys = None if ref.keys is None else {k: _relocated(v, shift) for k, v in ref.keys.items()}
-    items = None if ref.items is None else [_relocated(v, shift) for v in ref.items]
-    return Layout(ref.start + shift, ref.end + shift, keys, items)
-
-
-def _container_layout(text, start, end, depth):
-    """Layout of an ALREADY re-encode-verified large container (spans only)."""
-    if text[start] == "{":
-        layout, stop = _object(text, start, None, Layout(0, 0, keys={}), depth, _verified=True)
-    else:
-        layout, stop = _array(text, start, None, Layout(0, 0, items=[]), depth, _verified=True)
-    if stop != end:
-        raise _NotCanonical
-    return end, layout
-
-
-def _object(text, pos, ref_text, ref, depth, _verified=False):
-    start = pos
-    pos += 1
-    keys = {}
-    previous = None
-    ref_keys = ref.keys or {}
-    if text.startswith("}", pos):
-        end = pos + 1
-        return ((Layout(start, end, keys={}), end) if _verified else (end, Layout(start, end, keys={})))
-    while True:
-        if not text.startswith('"', pos):
-            raise _NotCanonical
-        try:
-            key, after_key = scanstring(text, pos + 1, True)
-        except ValueError as exc:
-            raise _NotCanonical from exc
-        if encode_basestring_ascii(key) != text[pos:after_key]:
-            raise _NotCanonical
-        if previous is not None and not previous < key:
-            raise _NotCanonical  # unsorted or duplicate key
-        previous = key
-        if not text.startswith(":", after_key):
-            raise _NotCanonical
-        value_start = after_key + 1
-        if _verified:
-            value_end = _skip(text, value_start)
-            child = None
-            if value_end - value_start >= LAYOUT_THRESHOLD and depth + 1 < MAX_DEPTH and text[value_start] in "{[":
-                child = _container_layout(text, value_start, value_end, depth + 1)[1]
-        else:
-            value_end, child = _value(text, value_start, ref_text, ref_keys.get(key), depth + 1)
-        keys[key] = child if child is not None else Layout(value_start, value_end)
-        if text.startswith(",", value_end):
-            pos = value_end + 1
-            continue
-        if text.startswith("}", value_end):
-            end = value_end + 1
-            layout = Layout(start, end, keys=keys)
-            return (layout, end) if _verified else (end, layout)
-        raise _NotCanonical
-
-
-def _array(text, pos, ref_text, ref, depth, _verified=False):
-    start = pos
-    pos += 1
-    items = []
-    ref_items = ref.items or []
-    if text.startswith("]", pos):
-        end = pos + 1
-        return ((Layout(start, end, items=[]), end) if _verified else (end, Layout(start, end, items=[])))
-    index = 0
-    while True:
-        if _verified:
-            value_end = _skip(text, pos)
-            child = None
-            if value_end - pos >= LAYOUT_THRESHOLD and depth + 1 < MAX_DEPTH and text[pos] in "{[":
-                child = _container_layout(text, pos, value_end, depth + 1)[1]
-        else:
-            value_end, child = _value(
-                text, pos, ref_text, ref_items[index] if index < len(ref_items) else None, depth + 1)
-        items.append(child if child is not None else Layout(pos, value_end))
-        index += 1
-        if text.startswith(",", value_end):
-            pos = value_end + 1
-            continue
-        if text.startswith("]", value_end):
-            end = value_end + 1
-            layout = Layout(start, end, items=items)
-            return (layout, end) if _verified else (end, layout)
-        raise _NotCanonical
-
-
-def _skip(text, pos):
-    """End of the value at ``pos`` inside text already proven canonical."""
-    try:
-        return _decoder.raw_decode(text, pos)[1]
-    except (ValueError, RecursionError) as exc:
-        raise _NotCanonical from exc
-
 
 _TOKEN = object()
 
@@ -273,14 +89,10 @@ def verify_canonical_text(text, reference=None):
     if reference is not None and type(reference) is not ProvenCanonicalText:
         raise TypeError("reference must be a ProvenCanonicalText")
     ref_text, ref = (reference.text, reference.layout) if reference is not None else (None, None)
-    try:
-        end, layout = _value(text, 0, ref_text, ref, 0)
-    except _NotCanonical:
+    layout = canonical_layout(text, ref_text, ref)
+    if layout is None:
         return None
-    if end != len(text):
-        return None
-    return ProvenCanonicalText(_TOKEN, text, layout if layout is not None else Layout(0, end),
-                               reference)
+    return ProvenCanonicalText(_TOKEN, text, layout, reference)
 
 
 # Proofs of THIS operation's texts, by the identity of the exact string object.
@@ -494,19 +306,35 @@ def span(proof, path):
     The returned characters are themselves the canonical encoding of that
     sub-value (a canonical encoding is composed of canonical encodings).
     """
+    node = _span_node(proof, path)
+    if node is None:
+        return None
+    return proof.text[node.start:node.end]
+
+
+def span_items(proof, path):
+    """Exact texts of the elements of the array at ``path``, or None.
+
+    Only when the proof recorded a layout of that array's elements. Each text
+    is the canonical encoding of its element (see ``span``).
+    """
+    node = _span_node(proof, path)
+    if node is None or node.items is None:
+        return None
+    text = proof.text
+    return tuple(text[item.start:item.end] for item in node.items)
+
+
+def _span_node(proof, path):
+    """The layout node of the value at ``path`` of a proven text, or None."""
     if type(proof) is not ProvenCanonicalText:
         raise TypeError("span requires a ProvenCanonicalText")
     node = proof.layout
     for key in path:
         if node is None:
             return None
-        if isinstance(key, int):
-            node = node.items[key] if node.items is not None and 0 <= key < len(node.items) else None
-        else:
-            node = node.keys.get(key) if node.keys is not None else None
-    if node is None:
-        return None
-    return proof.text[node.start:node.end]
+        node = node.child(key)
+    return node
 
 
 def _non_ascii_free(text):
@@ -514,32 +342,6 @@ def _non_ascii_free(text):
     # ensure_ascii=False encoding used by canonical_hash, character for
     # character (no non-ASCII character and no \u-escaped control character).
     return "\\u" not in text
-
-
-def proven_ascii_bytes(proof):
-    """The UTF-8 (= ASCII) bytes of a proven canonical text, encoded once.
-
-    A canonical encoding uses ASCII escapes only, so a proven text is ASCII and
-    its character offsets are byte offsets. Several gates of one revision hash
-    the whole text and large spans of it; inside one operation scope they share
-    one encoding of the most recent text instead of copying the same characters
-    for every digest. Nothing is retained outside an operation scope. Returns
-    None for any text that is not ASCII.
-    """
-    if type(proof) is not ProvenCanonicalText:
-        raise TypeError("proven_ascii_bytes requires a ProvenCanonicalText")
-    text = proof.text
-    operation = _operation_proofs.get()
-    slot = operation.setdefault("ascii_bytes", [None, None]) if operation is not None else None
-    if slot is not None and slot[0] is text:
-        return slot[1]
-    try:
-        data = text.encode("ascii")
-    except UnicodeEncodeError:
-        return None
-    if slot is not None:
-        slot[0], slot[1] = text, data
-    return data
 
 
 def span_canonical_hash(proof, path):
@@ -563,10 +365,7 @@ def span_canonical_hash(proof, path):
     for key in path:
         if node is None:
             return None
-        if isinstance(key, int):
-            node = node.items[key] if node.items is not None and 0 <= key < len(node.items) else None
-        else:
-            node = node.keys.get(key) if node.keys is not None else None
+        node = node.child(key)
         same = same or (node is not None and node.same)
     if node is None:
         return None
@@ -585,11 +384,10 @@ def _span_digest_at(proof, node, path):
     if (operation is None or type(path) is not tuple
             or node.end - node.start < canonical_span_resume.RESUMABLE_SPAN_CHARACTERS):
         return _span_digest(proof, node)
-    data = proven_ascii_bytes(proof)
-    if data is None:
+    if not proof.text.isascii():
         return _span_digest(proof, node)
     records = operation.setdefault(canonical_span_resume.SPAN_STATES, {})
-    digest, record = canonical_span_resume.resumed_span_digest(records.get(path), proof.text, data, node)
+    digest, record = canonical_span_resume.resumed_span_digest(records.get(path), proof.text, node)
     if record is None:
         records.pop(path, None)
     else:
@@ -600,11 +398,9 @@ def _span_digest_at(proof, node, path):
 def _span_digest(proof, node):
     if proof.text.find("\\u", node.start, node.end) != -1:
         return None
-    data = proven_ascii_bytes(proof)
-    if data is None:
-        text = proof.text[node.start:node.end]
-        return hashlib.sha256(text.encode("utf-8")).hexdigest()
-    return hashlib.sha256(memoryview(data)[node.start:node.end]).hexdigest()
+    digest = hashlib.sha256()
+    sha256_update_text(digest, proof.text, node.start, node.end)
+    return digest.hexdigest()
 
 
 def composite_canonical_hash(members):
@@ -698,9 +494,12 @@ class ProvenSpan:
 
 def _hash_update_composite(digest, value):
     if type(value) is ProvenSpan:
-        text = span(value.proof, value.path) if value.proof is not None else None
-        if text is None or not _non_ascii_free(text):
-            text = json.dumps(value.value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        node = _span_node(value.proof, value.path) if value.proof is not None else None
+        if node is not None and value.proof.text.find("\\u", node.start, node.end) == -1:
+            # The exact proven span, hashed in place (span() + encode, piecewise).
+            sha256_update_text(digest, value.proof.text, node.start, node.end)
+            return
+        text = json.dumps(value.value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         digest.update(text.encode("utf-8"))
     elif type(value) is dict:
         digest.update(b"{")

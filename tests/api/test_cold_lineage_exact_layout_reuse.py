@@ -8,6 +8,7 @@ digests are disabled. Tampering edits stored node bytes directly in SQLite.
 
 import hashlib
 import json
+import sqlite3
 
 import pytest
 
@@ -40,14 +41,18 @@ def reference_read(tmp_path, source, monkeypatch, name):
     """The same cold read without layout reuse and with ordinary hashing."""
     from contextlib import nullcontext
 
-    def direct(text):
+    def direct(text, framed=None):
         if type(text) is not str:
             raise TypeError("str required")
         digest = hashlib.sha256(text.encode("utf-8")).digest()
-        return lambda: digest
+        if framed is None:
+            return lambda: digest
+        framed_hex = hashlib.sha256(framed[0] + text.encode("utf-8") + framed[1]).hexdigest()
+        return lambda: (digest, framed_hex)
 
     with monkeypatch.context() as patch:
         patch.setattr(canonical_text, "exact_text_layout_scope", nullcontext)
+        patch.setattr(exact_text_digest, "framed_digest_scope", nullcontext)
         patch.setattr(exact_text_digest, "sha256_in_background", direct)
         patch.setattr(canonical_text, "PROOFS", canonical_text.CanonicalTextProofs())
         counted = Counted(patch)
@@ -62,17 +67,34 @@ def test_cold_walk_equals_the_unshared_read_and_verifies_fewer_texts(tmp_path, p
     threads = []
     original = exact_text_digest.sha256_in_background
 
-    def observed(text):
+    def observed(text, **options):
         threads.append(len(text))
-        return original(text)
+        return original(text, **options)
+
+    framed_hits = []
+    known_framed = exact_text_digest.known_framed_sha256
+
+    def observed_framed(*args):
+        found = known_framed(*args)
+        if found is not None:
+            framed_hits.append(found)
+        return found
 
     monkeypatch.setattr(exact_text_digest, "sha256_in_background", observed)
+    monkeypatch.setattr(exact_text_digest, "known_framed_sha256", observed_framed)
     path, repository = cold(tmp_path, prepared_slots_v2, "candidate.db")
     rows = lineage(path)
     assert dump(read(repository)) == expected
     # Every historical revision's text was hashed in the background once in
     # the first pass; HEAD is not, it is validated last by the ordinary path.
     assert len(threads) >= len(rows) - 1 >= 11
+    # Their content hashes came from that same pass: each validated ancestor's
+    # stored content hash equals the reused frame digest.
+    with sqlite3.connect(path) as connection:
+        stored_hashes = {content_hash for (content_hash,) in connection.execute(
+            "SELECT content_hash FROM branch_saved_revisions WHERE run_id='run'")}
+    assert len(framed_hits) >= len(rows) - 2, (len(framed_hits), len(rows))
+    assert set(framed_hits) <= stored_hashes
     assert counted.calls < unshared_calls, (counted.calls, unshared_calls)
     # A warm read in the same process is identical; a restart is identical.
     assert dump(read(repository)) == expected
@@ -98,7 +120,7 @@ def test_damaged_ancestor_still_fails_closed_with_layout_reuse(tmp_path, prepare
 
 
 def test_background_digest_failure_fails_the_read_closed(tmp_path, prepared_slots_v2, monkeypatch):
-    def failing(text):
+    def failing(text, framed=None):
         def result():
             raise RuntimeError("digest worker failed")
         return result

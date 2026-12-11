@@ -94,7 +94,7 @@ describe('Manual attribute editing', () => {
       ...source, manual_attribute_edit: { ...source.manual_attribute_edit, sporting_started: true },
     })
     mount()
-    expect(await screen.findByRole('status')).toHaveTextContent('Play has started')
+    expect(await screen.findByText(/Play has started this week/)).toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Attribute' })).not.toBeInTheDocument()
     expect(api.previewCalendarTour).not.toHaveBeenCalled()
   })

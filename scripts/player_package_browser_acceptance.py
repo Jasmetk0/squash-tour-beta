@@ -3,21 +3,25 @@
 Start Vite externally with VITE_API_BASE_URL=http://127.0.0.1:8000, then run:
     python scripts/player_package_browser_acceptance.py --root /tmp/player-browser
 
-The script starts the production API on --api-port, uses a disposable SQLite
-file, and restarts that API against the same physical file. It does not mock or
-intercept network requests. Source authoring is exercised below; the dedicated
-runtime helper extends this same browser/API session with Run application and
-explicit Save, and verifies that evidence after the physical restart.
+The script runs the production API on --api-port in two sequential child OS
+processes over the same disposable SQLite file. The first exits successfully
+before the second starts; PID, source, complete Saved history and browser replay
+evidence prove the restart. Each phase has its own browser, API app and log.
+Network requests are real. The runtime helper supplies Run application, explicit
+Save and replay checks without changes to the shared ApiServer test helper.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import os
+import socket
 import sqlite3
+import subprocess
 import sys
 import time
 import zipfile
@@ -473,34 +477,96 @@ def _verify_restart(browser, server, web, root, cases, expect):
             context.close()
 
 
-def main():
-    from playwright.sync_api import expect, sync_playwright
 
-    from scripts.player_package_runtime_browser import (
-        run_runtime_browser,
-        verify_runtime_browser_restart,
+def _write_json(path, value):
+    path.write_text(
+        json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False),
+        encoding="utf-8",
     )
 
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, required=True)
-    parser.add_argument("--web-url", default=os.environ.get("PLAYER_PACKAGE_WEB_URL", "http://127.0.0.1:5173"))
-    parser.add_argument("--api-port", type=int, default=int(os.environ.get("PLAYER_PACKAGE_API_PORT", "8000")))
-    parser.add_argument("--chromium", default=os.environ.get("CHROME_BIN"))
-    args = parser.parse_args()
-    root = args.root.resolve()
-    root.mkdir(parents=True, exist_ok=True)
-    database = root / "player-packages.sqlite"
-    if database.exists():
-        raise ValueError("Use a fresh disposable acceptance directory")
-    expect.set_options(timeout=30000)
-    evidence = {
-        "schema_version": "player_package_browser_acceptance.v1",
-        "transport": "real Chromium + HTTP + SQLite",
+
+def _new_evidence():
+    return {
+        "schema_version": "player_package_browser_acceptance.v2",
+        "transport": "real Chromium + HTTP + SQLite + sequential OS processes",
         "scope": "Player source staging/publication and Run runtime application",
         "network_mocked": False,
         "cases": [],
+        "passed": False,
     }
+
+
+def _assert_port_closed(port):
     try:
+        connection = socket.create_connection(("127.0.0.1", port), timeout=2)
+    except ConnectionRefusedError:
+        return
+    connection.close()
+    raise AssertionError(f"API port {port} still has a listener")
+
+
+def _saved_history_snapshot(database, runtime):
+    run_ids = sorted({case["run_id"] for case in runtime["cases"]})
+    assert len(run_ids) == 2, run_ids
+    connection = sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)
+    try:
+        cursor = connection.execute(
+            "SELECT * FROM branch_saved_revisions WHERE run_id IN (?, ?) "
+            "ORDER BY run_id, branch_id, sequence, revision_id",
+            run_ids,
+        )
+        columns = [column[0] for column in cursor.description]
+        rows = [list(row) for row in cursor.fetchall()]
+    finally:
+        connection.close()
+    run_column = columns.index("run_id")
+    revision_column = columns.index("revision_id")
+    assert {row[run_column] for row in rows} == set(run_ids)
+    revision_ids = {row[revision_column] for row in rows}
+    for case in runtime["cases"]:
+        assert case["old_saved_revision"] in revision_ids
+        assert case["match_saved_revision"] in revision_ids
+    return {"run_ids": run_ids, "columns": columns, "rows": rows}
+
+
+def _run_browser_phase(args):
+    """Run one app, its API thread and browser inside this new OS process."""
+    root = args.root
+    database = root / "player-packages.sqlite"
+    phase = {
+        "schema_version": "player_package_browser_process_phase.v1",
+        "phase": args.phase,
+        "backend_pid": os.getpid(),
+        "parent_pid": os.getppid(),
+        "database_path": str(database),
+        "api_port": args.api_port,
+        "started_at_unix": time.time(),
+        "api_started": False,
+        "api_thread_stopped": False,
+        "passed": False,
+        "evidence": _new_evidence(),
+    }
+    server = None
+    try:
+        from playwright.sync_api import expect, sync_playwright
+        from scripts.player_package_runtime_browser import (
+            run_runtime_browser,
+            verify_runtime_browser_restart,
+        )
+
+        if args.phase == "before":
+            assert not database.exists(), "BEFORE requires a fresh disposable database"
+        else:
+            assert database.is_file(), "AFTER requires the existing saved database"
+            before = json.loads((root / "phase-before.json").read_text(encoding="utf-8"))
+            assert before["phase"] == "before" and before["passed"] is True
+            assert before["database_path"] == str(database)
+            assert before["api_port"] == args.api_port
+            assert before["backend_pid"] != os.getpid()
+            phase["evidence"] = before["evidence"]
+        evidence = phase["evidence"]
+        assert evidence["schema_version"] == "player_package_browser_acceptance.v2"
+        expect.set_options(timeout=30000)
         with sync_playwright() as playwright:
             launch = {"headless": True, "args": ["--no-sandbox"]}
             if args.chromium:
@@ -508,43 +574,258 @@ def main():
             browser = playwright.chromium.launch(**launch)
             try:
                 with _api_server(database, args.api_port) as server:
+                    # A foreign /health response must never count as our API.
+                    assert server.server.started and server.thread.is_alive()
+                    assert server.server.config.port == args.api_port
+                    phase["api_started"] = True
                     _wait_web(args.web_url)
-                    for language, format in (("cs", "csv"), ("en", "xlsx")):
-                        result = _case(
-                            browser, server, args.web_url, root, database,
-                            language, format, expect,
+                    if args.phase == "before":
+                        for language, format in (("cs", "csv"), ("en", "xlsx")):
+                            result = _case(
+                                browser, server, args.web_url, root, database,
+                                language, format, expect,
+                            )
+                            evidence["cases"].append(result)
+                            print("Player source browser passed: " + result["case"], flush=True)
+                        evidence["raw_repair"] = _raw_repair_case(
+                            browser, server, args.web_url, root, expect
                         )
-                        evidence["cases"].append(result)
-                        print("Player source browser passed: " + result["case"], flush=True)
-                    evidence["raw_repair"] = _raw_repair_case(
-                        browser, server, args.web_url, root, expect
-                    )
-                    evidence["runtime"] = run_runtime_browser(
-                        browser, server, args.web_url, root, expect
-                    )
-                # A new production application instance, reopened SQLite and new
-                # browser contexts prove this is persisted state, not React memory.
-                with _api_server(database, args.api_port) as restarted:
-                    _verify_restart(
-                        browser, restarted, args.web_url, root,
-                        evidence["cases"], expect,
-                    )
-                    verify_runtime_browser_restart(
-                        browser, restarted, args.web_url, root,
-                        evidence["runtime"], expect,
-                    )
-                evidence["passed"] = True
-                print("Player source browser and physical restart passed", flush=True)
+                        evidence["runtime"] = run_runtime_browser(
+                            browser, server, args.web_url, root, expect
+                        )
+                    else:
+                        _verify_restart(
+                            browser, server, args.web_url, root,
+                            evidence["cases"], expect,
+                        )
+                        verify_runtime_browser_restart(
+                            browser, server, args.web_url, root,
+                            evidence["runtime"], expect,
+                        )
+                        history = json.loads(
+                            (root / "saved-history-before.json").read_text(encoding="utf-8")
+                        )
+                        assert history["run_ids"] == sorted(
+                            {case["run_id"] for case in evidence["runtime"]["cases"]}
+                        )
+                        revision_column = history["columns"].index("revision_id")
+                        verified_ids = []
+                        phase["saved_history_verified_revision_ids"] = verified_ids
+                        # Raw Saved v2 rows are envelopes. Authenticate every
+                        # materialized revision, including intermediate-only nodes.
+                        for row in history["rows"]:
+                            revision_id = row[revision_column]
+                            assert server.app.state.runtime.repository.verify_branch_saved_revision_hash(
+                                revision_id=revision_id
+                            ), revision_id
+                            verified_ids.append(revision_id)
+                        verified_ids.sort()
+                # The shared helper joins for a bounded interval; check its result.
+                assert not server.thread.is_alive(), "API thread did not stop cleanly"
+                phase["api_thread_stopped"] = True
             finally:
                 browser.close()
-    except Exception as error:
+        phase["passed"] = True
+    except BaseException as error:
+        phase["failure"] = repr(error)
+        raise
+    finally:
+        if server is not None:
+            phase["api_thread_stopped"] = not server.thread.is_alive()
+        phase["finished_at_unix"] = time.time()
+        _write_json(root / f"phase-{args.phase}.json", phase)
+
+
+def _run_process_phase(args, name, process_records):
+    """Wait for this actual child to exit before the caller starts another."""
+    root = args.root
+    script = Path(__file__).resolve()
+    log_path = root / f"process-{name}.log"
+    record = {
+        "phase": name,
+        "pid": None,
+        "started_at_unix": time.time(),
+        "exited_at_unix": None,
+        "started_monotonic": time.monotonic(),
+        "exited_monotonic": None,
+        "exit_code": None,
+        "process_exited": False,
+        "timed_out": False,
+        "stdout_stderr_log": log_path.name,
+        "phase_file": f"phase-{name}.json",
+    }
+    process_records.append(record)
+    command = [
+        sys.executable, "-u", str(script),
+        "--root", str(root), "--web-url", args.web_url,
+        "--api-port", str(args.api_port), "--phase", name,
+    ]
+    if args.chromium:
+        command.extend(["--chromium", args.chromium])
+    child = None
+    try:
+        with log_path.open("w", encoding="utf-8") as log:
+            child = subprocess.Popen(
+                command, cwd=script.parents[1], stdout=log,
+                stderr=subprocess.STDOUT,
+            )
+            record["pid"] = child.pid
+            try:
+                # Never shrink the existing 15-minute browser job budget.
+                record["exit_code"] = child.wait(timeout=15 * 60)
+            except subprocess.TimeoutExpired:
+                record["timed_out"] = True
+                raise RuntimeError(f"{name} process exceeded 15 minutes; see {log_path}")
+            finally:
+                if child.poll() is None:
+                    child.kill()
+                    child.wait(timeout=30)
+                record["exit_code"] = child.returncode
+                record["process_exited"] = child.poll() is not None
+                record["exited_at_unix"] = time.time()
+                record["exited_monotonic"] = time.monotonic()
+        if record["exit_code"] != 0:
+            raise RuntimeError(
+                f"{name} process {child.pid} exited {record['exit_code']}; see {log_path}"
+            )
+        phase = json.loads((root / record["phase_file"]).read_text(encoding="utf-8"))
+        assert phase["schema_version"] == "player_package_browser_process_phase.v1"
+        assert phase["phase"] == name and phase["passed"] is True
+        assert phase["backend_pid"] == child.pid
+        assert phase["parent_pid"] == os.getpid()
+        assert phase["api_started"] is True and phase["api_thread_stopped"] is True
+        assert phase["database_path"] == str(root / "player-packages.sqlite")
+        assert phase["api_port"] == args.api_port
+        print(
+            f"Player browser {name} process {child.pid} completed with exit 0",
+            flush=True,
+        )
+        # Keep the familiar source-case results visible in the CI job log too.
+        for line in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("Player source browser passed:"):
+                print(line, flush=True)
+        return phase
+    except BaseException:
+        if log_path.exists():
+            print(log_path.read_text(encoding="utf-8", errors="replace")[-12000:],
+                  file=sys.stderr, flush=True)
+        raise
+
+
+def _run_acceptance(args):
+    root = args.root
+    database = root / "player-packages.sqlite"
+    evidence = _new_evidence()
+    process_proof = {
+        "parent_pid": os.getpid(),
+        "database_path": str(database),
+        "api_port": args.api_port,
+        "phases": [],
+        "verified": False,
+    }
+    evidence["process_restart"] = process_proof
+    try:
+        if database.exists():
+            raise ValueError("Use a fresh disposable acceptance directory")
+        _assert_port_closed(args.api_port)
+        before = _run_process_phase(args, "before", process_proof["phases"])
+        evidence.update(before["evidence"])
+        first = process_proof["phases"][0]
+        assert first["exit_code"] == 0 and first["process_exited"]
+        _assert_port_closed(args.api_port)
+        process_proof["listener_closed_between_processes"] = True
+        snapshot_before = _saved_history_snapshot(database, evidence["runtime"])
+        _write_json(root / "saved-history-before.json", snapshot_before)
+
+        # BEFORE has been reaped, its API port is closed and only disk evidence
+        # is transferred. AFTER creates a new app and browser in another PID.
+        after = _run_process_phase(args, "after", process_proof["phases"])
+        second = process_proof["phases"][1]
+        assert first["pid"] != second["pid"]
+        assert os.getpid() not in (first["pid"], second["pid"])
+        assert first["exited_monotonic"] <= second["started_monotonic"]
+        assert second["exit_code"] == 0 and second["process_exited"]
+        _assert_port_closed(args.api_port)
+        evidence.update(after["evidence"])
+        snapshot_after = _saved_history_snapshot(database, evidence["runtime"])
+        _write_json(root / "saved-history-after.json", snapshot_after)
+        assert snapshot_after == snapshot_before, "Saved history changed across process restart"
+        revision_column = snapshot_before["columns"].index("revision_id")
+        expected_revision_ids = sorted(
+            row[revision_column] for row in snapshot_before["rows"]
+        )
+        assert after["saved_history_verified_revision_ids"] == expected_revision_ids
+        history_bytes = json.dumps(
+            snapshot_before, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")
+        process_proof.update({
+            "backend_pids": [first["pid"], second["pid"]],
+            "first_exit_zero_before_second_started": True,
+            "both_api_threads_stopped": True,
+            "listener_closed_after_second_process": True,
+            "saved_history_unchanged": True,
+            "saved_history_revision_count": len(snapshot_before["rows"]),
+            "saved_history_materialized_verified": True,
+            "saved_history_verified_revision_ids": expected_revision_ids,
+            "saved_history_sha256": hashlib.sha256(history_bytes).hexdigest(),
+            "saved_history_files": ["saved-history-before.json", "saved-history-after.json"],
+            "verified": True,
+        })
+        evidence["passed"] = True
+        source_ui = evidence["runtime"]["source_ui"]
+        summary = {
+            "schema_version": evidence["schema_version"],
+            "process_proof": {
+                "parent_pid": process_proof["parent_pid"],
+                "backend_pids": process_proof["backend_pids"],
+                "phases": [
+                    {key: record[key] for key in (
+                        "phase", "pid", "exit_code", "process_exited",
+                        "started_monotonic", "exited_monotonic",
+                    )}
+                    for record in process_proof["phases"]
+                ],
+                "first_exit_zero_before_second_started": True,
+                "both_api_threads_stopped": True,
+                "listener_closed_between_processes": True,
+                "saved_history_revision_count": process_proof["saved_history_revision_count"],
+                "saved_history_sha256": process_proof["saved_history_sha256"],
+                "saved_history_unchanged": True,
+                "saved_history_materialized_verified": True,
+                "verified": True,
+            },
+            "source_ui": {
+                key: source_ui[key] for key in (
+                    "publication", "language", "format", "stage_id", "input_sha256",
+                    "package_id", "source_version", "source_fingerprint", "source_entity_ids",
+                )
+            },
+        }
+        print("PLAYER_PACKAGE_PROCESS_PROOF " + json.dumps(summary, sort_keys=True), flush=True)
+        print("Player source browser and new OS process restart passed", flush=True)
+    except BaseException as error:
         evidence["passed"] = False
         evidence["failure"] = repr(error)
         raise
     finally:
-        (root / "evidence.json").write_text(
-            json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
+        _write_json(root / "evidence.json", evidence)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--web-url", default=os.environ.get("PLAYER_PACKAGE_WEB_URL", "http://127.0.0.1:5173"))
+    parser.add_argument("--api-port", type=int, default=int(os.environ.get("PLAYER_PACKAGE_API_PORT", "8000")))
+    parser.add_argument("--chromium", default=os.environ.get("CHROME_BIN"))
+    parser.add_argument("--phase", choices=("before", "after"), help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    args.root = args.root.resolve()
+    args.root.mkdir(parents=True, exist_ok=True)
+    if args.phase is not None:
+        _run_browser_phase(args)
+    else:
+        _run_acceptance(args)
 
 
 if __name__ == "__main__":

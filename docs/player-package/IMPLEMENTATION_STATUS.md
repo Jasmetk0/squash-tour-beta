@@ -7,7 +7,8 @@ Platí [kontrakt V0.1, D1–D5](PLAYER_PACKAGE_V1_PROPOSAL.md), schválený Radi
 [PR #2081](https://github.com/Jasmetk0/squash-tour-beta/pull/2081).
 Výchozí audit `b23afeb8f98c57fa02907094b2f16fa046cfddc5`; integrovaný buuk
 `8d86164a658bda191a5a1391fe7c390316a2f3cc` včetně Saved identity #2065 a rosteru #2068.
-PR vznikl jako Draft; pro finální gates podle testovací politiky je Ready.
+PR vznikl jako Draft. Implementační změny se připravují v Draftu; stabilní
+kandidát přechází do Ready pro finální gates podle testovací politiky.
 Merge zůstává Radimovi.
 
 Při pokračování zachovat větev i kontrakt. Nejprve ověřit aktuální head PR a
@@ -78,10 +79,10 @@ Ověřený předchozí checkpoint `8d071dcdd296832a7a46065bb86ba0a892fdaa4a`
 | --- | --- |
 | [Focused parser/domain/API/SQLite](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48883721776/job/150331750481) | 251 testů PASS na CPython 3.11.18. |
 | [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48883721813) | 183 PR-critical backend testů; 254 + 74 frontend testů; TypeScript a Vite build PASS. |
-| [Player Chromium / HTTP / SQLite](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48883721776/job/150331751029) | PASS: CS CSV i EN XLSX, opravy polí, partial source v1, opravená v2, export/reimport, stale 409, oba runtime clocky a fyzický restart. |
+| [Player Chromium / HTTP / SQLite](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48883721776/job/150331751029) | PASS: CS CSV i EN XLSX, opravy polí, partial source v1, opravená v2, export/reimport, stale 409, oba runtime clocky a znovuotevření aplikace/SQLite ve stejném OS procesu. |
 | [Browser evidence](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48883721776/artifacts/16574665430) | SQLite, evidence.json, screenshots a traces; SHA256 `977e85a6fead865c3b8b77324baafd394f89a7a7d00ace0431df7e41377b3f17`. |
-| W52 browser | Výslovné přemapování W61 zdroje, Confirm Working, Save, no-op import, skutečný zápas, generic Save a replay po restartu. |
-| W61 browser | Původní kalendář, Confirm Working, Save, no-op import, skutečný zápas, Save přes stávající match panel a replay po restartu. |
+| W52 browser | Výslovné přemapování W61 zdroje, Confirm Working, Save, no-op import, skutečný zápas, generic Save a replay po znovuotevření aplikace. |
+| W61 browser | Původní kalendář, Confirm Working, Save, no-op import, skutečný zápas, Save přes stávající match panel a replay po znovuotevření aplikace. |
 | Ochrana historie | Browser porovnal původní Saved payload hash a celý zdroj; oba Runy mají disjunktní runtime identity. |
 | [Saved v2](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48883721527) | W52/W61/W80 PASS: dvě uzavřené sezony, 129/147/185 revizí, skutečný Save, Restore a restart. |
 | [Saved writer A/B](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48883721461) | PASS: původní W12 fixture, čtyři skutečné Save, validace nové 47. revize i fyzické historie. |
@@ -116,13 +117,55 @@ Výsledek tohoto nového jobu i ostatních gates musí pocházet z nového headu
 zelený checkpoint 8d071dc tuto opravu ani kombinaci s #2068 nedokládá.
 
 
+## Ověřený kompatibilní checkpoint a doplnění restartu
+
+Checkpoint `b3e673c619efc99ee25f57fa9e13ed9e0e8251e6` obsahuje
+buuk `8d86164a`, CSV CRLF opravu a samostatné ověření minimálního Pythonu:
+
+| Důkaz | Skutečný výsledek |
+| --- | --- |
+| [CPython 3.11.0](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48897120864/job/150378407652) | 42 parserových testů PASS; ověřena přesná verze interpretu. |
+| [Focused parser/domain/HTTP/SQLite](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48897120864/job/150378408014) | 259 testů PASS. |
+| [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48897120872) | 183 PR-critical backend testů, 254 + 74 frontend testů, TypeScript a Vite build PASS. |
+| [Chromium](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48897120864/job/150378407916) | Staging CS CSV / EN XLSX, opravy, publikace, samostatný runtime Apply a Save/replay PASS; reopen byl stále ve stejném OS procesu. |
+
+[Akceptační review](https://github.com/Jasmetk0/squash-tour-beta/pull/2081#issuecomment-7637856748)
+správně odlišilo nový ApiServer od nového OS procesu. V těchto historických
+checkpointech používal runtime helper samostatný syntetický source publikovaný
+přes skutečné HTTP příkazy. UI staging a runtime tedy měly samostatné vstupy;
+nešlo ještě o jeden souvislý UI důkaz téhož zdroje až do zápasu.
+
+Nový browserový průchod publikuje runtime dvojici skutečnými CS CSV gesty:
+upload poškozeného řádku 4, lokalizovaný Preview, oprava výšky a výslovné
+potvrzení obou hráčů. Tentýž package ID, source version a fingerprint pak
+vstupují do W52 i W61 Apply; kontrolují se identity a přesné authored hodnoty.
+World a prázdné Runy jsou přípravou přes skutečné HTTP příkazy. Nejde o důkaz
+staršího ručního editoru ani o tvrzení, že Run byl vytvořen UI gestem.
+
+Restart řídí parent proces: první child provede import, Apply, zápasy a Save,
+řádně ukončí API/browser a skončí. Teprve poté parent spustí druhý child nad
+toutéž fyzickou SQLite. Důkaz musí zaznamenat odlišné PID, nulové exit codes,
+živý API thread při testu, jeho ukončení, nezměněné zdroje a celou Saved historii
+obou Runů. U Saved v2 samotná shoda obálek nestačí: druhý child ověří přes
+stávající repository authority také úplný materializovaný obsah každé historické
+revize a parent porovná přesnou množinu ověřených ID. Druhý child provede
+skutečný browser replay. Stručný `PLAYER_PACKAGE_PROCESS_PROOF` v logu spojuje
+PID, výsledek kontroly historie a identitu publikovaného zdroje. Tyto podmínky jsou
+asercemi nového harnessu; za vykonaný PASS se vydávají až po jeho úspěšném CI.
+
+Doplnění zůstává v Player-owned browser harnessu; nemění produkční datový
+kontrakt ani sdílený ApiServer. Akceptační driver starší ruční registry
+`tools.run_manual_pair_diagnostic` zůstává ve vlastnictví samostatného
+acceptance tracku. Jeho zablokovaná starší cesta se nevydává za výsledek
+nového Player Package importu.
+
 ## Pokračovací řez
 
-Nejbližší řez: ověřit CSV CR regresi na Python 3.11.0 a dokončit všechny
-relevantní review gates na headu, který obsahuje aktuální buuk i tuto opravu.
-Skutečný průchod CSV/XLSX → oprava → source → nezávislé Runy → Working →
-explicitní Save → zápas → Save → restart je doložen výše. Teprve kompletní
-finální-head kontroly umožní handoff Radimovi k merge.
+Nejbližší řez: dokončit skutečný UI průchod od tabulkového zdroje do obou
+Runů včetně nového OS procesu a ověřit všechny relevantní review gates na
+témže finálním headu. Samotný nový ApiServer ve stejném Python procesu není
+procesní restart. Historické checkpointy výše tento nový důkaz nenahrazují.
+Teprve kompletní finální-head kontroly umožní handoff Radimovi k merge.
 
 Navazující funkční řez: explicitně ověřené zapojení authored populací do
 Runových týdenních/sportovních služeb a přidávání do běžícího Runu.

@@ -1,13 +1,15 @@
 """Browser proof of Player Run copies, date review, explicit Save and real matches.
 
 Called by the source/staging harness against its disposable production HTTP app.
-World fixtures and source publication use real API commands. Player application,
-target date review, Save, match execution and replay use actual browser gestures.
+Empty Run and World fixtures use real HTTP setup commands. The same authored57
+pair is uploaded as CSV, repaired and published through the Czech source UI,
+then applied to both Runs, Saved, played and replayed through browser gestures.
 """
 from __future__ import annotations
 
-import base64
+import csv
 import hashlib
+import io
 import json
 import re
 from urllib.parse import quote, urlsplit
@@ -36,9 +38,14 @@ def _response(page, method, path, action, *, status=200):
     return response.json()
 
 
-def _context(browser):
-    context = browser.new_context(viewport={"width": 1440, "height": 1100}, locale="en-US")
-    context.add_init_script("localStorage.setItem('squash-engine-language-v1', 'en')")
+def _context(browser, language="en"):
+    context = browser.new_context(
+        viewport={"width": 1440, "height": 1100},
+        locale="cs-CZ" if language == "cs" else "en-US",
+    )
+    context.add_init_script(
+        "localStorage.setItem('squash-engine-language-v1', " + json.dumps(language) + ")"
+    )
     context.tracing.start(screenshots=True, snapshots=True, sources=True)
     return context
 
@@ -65,24 +72,126 @@ def _saved_hash(server, revision):
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
-def _publish_source(server, document):
-    stage = _http(server, "POST", "/admin/player-packages/stages", {
-        "format": "json",
-        "content_base64": base64.b64encode(document.model_dump_json().encode()).decode(),
-    }, status=201)
-    path = "/admin/player-packages/stages/" + stage["stage_id"]
-    selection = {
-        "selected_entity_ids": [entity.source_entity_id for entity in document.entities],
-        "allow_drafts": False,
-    }
-    preview = _http(server, "POST", path + "/preview", selection)
-    assert preview["can_publish"], preview
-    published = _http(server, "POST", path + "/confirm", {
-        **selection, "expected_revision": preview["revision"],
-        "expected_preview_fingerprint": preview["preview_fingerprint"],
-        "command_id": "publish-runtime-browser-source", "explicit_confirmation": True,
-    })
-    return _http(server, "GET", "/admin/player-packages/" + published["package_id"] + "/versions/1")
+def _publish_source(browser, server, web, root, document, expect):
+    """Publish this exact full57 pair through real CSV upload, repair and consent."""
+    from beta_engine.application.player_package_tabular import export_player_table
+
+    entity_ids = [entity.source_entity_id for entity in document.entities]
+    bad_id = entity_ids[1]
+    exported = export_player_table(document.model_dump(mode="json"), "csv")
+    rows = list(csv.reader(io.StringIO(exported.decode("utf-8-sig"), newline="")))
+    rows[3][rows[1].index("payload.height_cm")] = "not-a-height"
+    buffer = io.StringIO(newline="")
+    csv.writer(buffer, lineterminator="\r\n").writerows(rows)
+    invalid_csv = buffer.getvalue().encode("utf-8")
+    input_file = root / "runtime-cs-csv-invalid.csv"
+    input_file.write_bytes(invalid_csv)
+    context = _context(browser, "cs")
+    page = context.new_page()
+    page.set_default_timeout(30000)
+    crashes, failures = [], []
+    page.on("pageerror", lambda error: crashes.append(str(error)))
+    page.on("response", lambda response: failures.append(response.url) if response.status >= 500 else None)
+    try:
+        page.goto(web + "/admin/packages/players")
+        expect(page.get_by_role("heading", name="Hráčské balíčky", exact=True)).to_be_visible()
+        stage = _response(
+            page, "POST", "/admin/player-packages/stages",
+            lambda: page.get_by_label("Player file", exact=True).set_input_files(input_file),
+            status=201,
+        )
+        path = "/admin/player-packages/stages/" + stage["stage_id"]
+        assert stage["document"]["provenance"] == document.provenance
+        for entity_id in entity_ids:
+            expect(page.get_by_label("Select " + entity_id, exact=True)).to_be_checked()
+        preview_button = page.get_by_role("button", name="Zkontrolovat vybraný obsah", exact=True)
+        invalid = _response(page, "POST", path + "/preview", preview_button.click)
+        assert invalid["can_publish"] is False
+        rejected = next(row for row in invalid["rows"] if row["source_entity_id"] == bad_id)
+        assert rejected["status"] == "invalid" and rejected["row_number"] == 4
+        assert any("height_cm" in str(issue.get("field")) for issue in rejected["issues"])
+        bad_row = page.locator("tr").filter(has=page.get_by_label("Select " + bad_id, exact=True))
+        expect(bad_row.get_by_label("Chyby importu")).to_contain_text("řádek 4")
+        expect(bad_row.get_by_label("Chyby importu")).to_contain_text("height_cm")
+        confirm = page.get_by_role("button", name="Potvrdit zdrojový balíček", exact=True)
+        expect(confirm).to_be_disabled()
+        assert _http(server, "GET", "/admin/player-packages/" + document.package_id + "/versions") == {"versions": []}
+        page.screenshot(path=str(root / "runtime-cs-csv-localized-error.png"), full_page=True)
+
+        bad_row.get_by_text("Opravit pole hráče", exact=True).click()
+        height = page.get_by_label(bad_id + " height_cm", exact=True)
+        expect(height).to_have_value("not-a-height")
+        height.fill("181")
+        repaired = _response(page, "POST", path + "/preview", preview_button.click)
+        assert repaired["can_publish"], repaired
+        assert repaired["selected_entity_ids"] == entity_ids
+        assert repaired["source_fingerprint"] == document.source_fingerprint
+        consent = page.get_by_label(
+            "Potvrzuji uložení přesně vybraných definic do zdrojové verze.", exact=True
+        )
+        expect(consent).not_to_be_checked()
+        expect(confirm).to_be_disabled()
+        consent.check()
+        expect(confirm).to_be_enabled()
+        published = _response(page, "POST", path + "/confirm", confirm.click)
+        assert published["created"] is True and published["source_version"] == 1
+        assert published["package_id"] == document.package_id
+        assert published["source_fingerprint"] == document.source_fingerprint
+        assert published["document"] == document.model_dump(mode="json")
+        actual = _http(server, "GET", "/admin/player-packages/" + published["package_id"] + "/versions/1")
+        assert actual["document"] == published["document"]
+        assert actual["source_fingerprint"] == published["source_fingerprint"]
+        expect(page.get_by_text("Zdrojová verze uložena. Run se zatím nezměnil.", exact=True)).to_be_visible()
+        canonical_file = root / "runtime-synthetic-source.json"
+        canonical_file.write_text(
+            CanonicalPackageDocument.model_validate(published["document"]).model_dump_json(indent=2),
+            encoding="utf-8",
+        )
+        page.screenshot(path=str(root / "runtime-cs-csv-published-pair.png"), full_page=True)
+        assert not crashes and not failures, (crashes, failures)
+        return published, {
+            "language": "cs", "format": "csv", "publication": "browser_upload_repair_explicit_confirm",
+            "stage_id": stage["stage_id"], "input_file": input_file.name,
+            "input_sha256": hashlib.sha256(invalid_csv).hexdigest(),
+            "canonical_file": canonical_file.name, "source_fingerprint": published["source_fingerprint"],
+            "package_id": published["package_id"], "source_version": published["source_version"],
+            "source_entity_ids": entity_ids,
+            "repair": {"row": 4, "field": "payload.height_cm", "before": "not-a-height", "after": 181},
+            "browser_crashes": crashes, "server_errors": failures,
+        }
+    except Exception:
+        page.screenshot(path=str(root / "runtime-cs-csv-source-failure.png"), full_page=True)
+        raise
+    finally:
+        context.tracing.stop(path=str(root / "runtime-cs-csv-source-trace.zip"))
+        context.close()
+
+
+def _source_bindings(world, source):
+    """Prove immutable source identity, payload, provenance and all57 in the Run."""
+    document = CanonicalPackageDocument.model_validate(source["document"])
+    assert document.source_fingerprint == source["source_fingerprint"]
+    players = {player.source_entity.source_entity_id: player for player in world.players}
+    assert set(players) == {entity.source_entity_id for entity in document.entities}
+    bindings = []
+    for entity in document.entities:
+        player = players[entity.source_entity_id]
+        frozen = player.source_entity
+        assert frozen.source_package_id == source["package_id"]
+        assert frozen.source_package_version == source["source_version"]
+        assert frozen.source_package_fingerprint == source["source_fingerprint"]
+        assert frozen.source_baseline_fingerprint == frozen.content_fingerprint == entity.fingerprint
+        assert frozen.payload == entity.payload and frozen.references == entity.references
+        assert frozen.provenance == "package" and player.source_generation == "imported"
+        attributes = entity.payload["baseline"]["attributes"]
+        assert len(attributes) == 57 and player.definition["baseline"]["attributes"] == attributes
+        bindings.append({
+            "source_entity_id": entity.source_entity_id, "source_entity_fingerprint": entity.fingerprint,
+            "source_package_fingerprint": frozen.source_package_fingerprint,
+            "run_local_id": frozen.run_local_id, "player_id": player.player_id,
+            "authored_attribute_count": len(attributes), "height_cm": frozen.payload["height_cm"],
+        })
+    return bindings
 
 
 def _prepare_run(server, width, world):
@@ -161,11 +270,19 @@ def run_runtime_browser(browser, server, web, root, expect) -> dict:
     world, player_source = sources(61)
     body = player_source.model_dump(mode="json")
     body["package_id"] = "synthetic-runtime-browser-players"
-    body["provenance"]["acceptance_case"] = "authored57-runtime-browser"
-    player_source = CanonicalPackageDocument.model_validate(body)
-    (root / "runtime-synthetic-source.json").write_text(player_source.model_dump_json(indent=2), encoding="utf-8")
-    source = _publish_source(server, player_source)
-    evidence = {"source": source, "network_mocked": False, "cases": []}
+    body["provenance"]["acceptance_case"] = "authored57-csv-repair-runtime-browser"
+    body["entities"][1]["payload"]["height_cm"] = 181
+    expected_source = CanonicalPackageDocument.model_validate(body)
+    source, source_ui = _publish_source(browser, server, web, root, expected_source, expect)
+    player_source = CanonicalPackageDocument.model_validate(source["document"])
+    evidence = {
+        "source": source, "source_ui": source_ui, "network_mocked": False, "cases": [],
+        "setup": {
+            "run_creation": "real_http_command",
+            "world_application": "real_http_package_preview_confirm_and_save",
+            "player_publication": "real_cs_csv_browser_upload_repair_publish",
+        },
+    }
     for width in (52, 61):
         run, branch, old_head = _prepare_run(server, width, world)
         paths = _paths(run, branch)
@@ -215,6 +332,14 @@ def run_runtime_browser(browser, server, web, root, expect) -> dict:
             installed = _world(server, run, branch)
             assert installed.schema_version == "initial_world_state.v3"
             assert installed.fingerprint == reviewed["player_review"]["runtime"]["initial_world_fingerprint"]
+            bindings = _source_bindings(installed, source)
+            version = next(
+                item for item in applied["state"]["package_versions"]
+                if item["package_id"] == source["package_id"] and item["source_version"] == source["source_version"]
+            )
+            assert version["source_fingerprint"] == source["source_fingerprint"]
+            assert version["provenance"] == source["document"]["provenance"]
+            assert set(version["applied_entity_ids"]) == set(source_ui["source_entity_ids"])
             assert _http(server, "GET", paths["roster"])["total"] == 0
             page.screenshot(path=str(root / f"runtime-w{width}-working.png"), full_page=True)
             _save(page, paths, expect)
@@ -239,6 +364,15 @@ def run_runtime_browser(browser, server, web, root, expect) -> dict:
             )
             match = played["match"]
             assert match["schema_version"] == "calendar_standalone_match.v2"
+            canonical = match["canonical_source"]
+            assert canonical["source_initial_world_fingerprint"] == installed.fingerprint
+            assert {player["player_id"]: player for player in canonical["players"]} == {
+                player.player_id: player.model_dump(mode="json") for player in installed.players
+            }
+            records = {record["player_id"]: record for record in canonical["records"]}
+            assert set(records) == {player.player_id for player in installed.players}
+            for player in installed.players:
+                assert records[player.player_id]["attributes"] == player.source_entity.payload["baseline"]["attributes"]
             assert len(match["result"]["rally_log"]["events"]) > 20
             expect(panel.get_by_text("Unsaved result", exact=False)).to_be_visible()
             replay = _response(
@@ -280,6 +414,7 @@ def run_runtime_browser(browser, server, web, root, expect) -> dict:
                 "width": width, "run_id": run, "branch_id": branch,
                 "initial_world_fingerprint": installed.fingerprint,
                 "player_ids": [player.player_id for player in installed.players],
+                "source_identity_bindings": bindings, "source_to_match_verified": True,
                 "source_preserved": True, "explicit_mapping_reviewed": width == 52,
                 "old_saved_revision": old_head, "old_saved_payload_hash": old_hash,
                 "match_saved_revision": match_head, "match": match,
@@ -301,10 +436,18 @@ def verify_runtime_browser_restart(browser, server, web, root, evidence, expect)
     source = evidence["source"]
     actual = _http(server, "GET", "/admin/player-packages/" + source["package_id"] + "/versions/1")
     assert actual["document"] == source["document"] and actual["source_fingerprint"] == source["source_fingerprint"]
+    source_ui = evidence["source_ui"]
+    assert hashlib.sha256((root / source_ui["input_file"]).read_bytes()).hexdigest() == source_ui["input_sha256"]
+    on_disk = CanonicalPackageDocument.model_validate_json(
+        (root / source_ui["canonical_file"]).read_text(encoding="utf-8")
+    )
+    assert on_disk.source_fingerprint == source_ui["source_fingerprint"] == source["source_fingerprint"]
     for case in evidence["cases"]:
         run, branch, width = case["run_id"], case["branch_id"], case["width"]
         paths = _paths(run, branch)
-        assert _world(server, run, branch).fingerprint == case["initial_world_fingerprint"]
+        installed = _world(server, run, branch)
+        assert installed.fingerprint == case["initial_world_fingerprint"]
+        assert _source_bindings(installed, actual) == case["source_identity_bindings"]
         assert _saved_hash(server, case["old_saved_revision"]) == case["old_saved_payload_hash"]
         assert server.app.state.runtime.repository.verify_branch_saved_revision_hash(
             revision_id=case["match_saved_revision"]

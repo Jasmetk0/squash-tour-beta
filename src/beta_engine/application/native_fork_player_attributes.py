@@ -14,16 +14,26 @@ class _SetPlayerAttributeData(FrozenInput):
     value: int = Field(ge=0, le=200)
 
 
+def _sporting_has_started(checkpoint):
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+    ordinal = checkpoint.week.ordinal
+    # The source opening knockout is stored outside played_continuations.
+    return ordinal == 0 or any(
+        isinstance(slot, GlobalSlot) and slot.week.ordinal == ordinal
+        for slot in checkpoint.history_global_slots
+    ) or any(
+        match.week.ordinal == ordinal for match in checkpoint.played_continuations
+    )
+
+
 def prepare_player_attribute(checkpoint, command):
     data = _SetPlayerAttributeData.model_validate(command.data)
     if command.edition_id is not None:
         raise ValueError("A player attribute Set has no Edition input")
     if data.attribute not in CANONICAL_PLAYER_ATTRIBUTES:
         raise ValueError("Choose one canonical player attribute")
-    ordinal = checkpoint.week.ordinal
-    if any(slot.week.ordinal == ordinal for slot in checkpoint.history_global_slots) or any(
-        match.week.ordinal == ordinal for match in checkpoint.played_continuations
-    ):
+    if _sporting_has_started(checkpoint):
         raise ValueError("The week already has sporting play; use a different Branch point")
     players = checkpoint.runtime.players
     index = next(
@@ -38,7 +48,7 @@ def prepare_player_attribute(checkpoint, command):
         for name, value in previous.attributes
     )
     updated = previous.model_copy(update={"attributes": attributes})
-    return (*players[:index], updated, *players[index + 1:]), {
+    return (*players[:index], updated, *players[index + 1 :]), {
         "command_id": command.command_id,
         "action": SET_PLAYER_ATTRIBUTE,
         "manual_save_required": True,
@@ -58,7 +68,7 @@ def prepare_player_attribute(checkpoint, command):
 
 def player_attribute_save_audit(saved, current):
     changes = []
-    for event in current.journal[len(saved.journal):]:
+    for event in current.journal[len(saved.journal) :]:
         command = event.request["command"]
         if command["action"] == SET_PLAYER_ATTRIBUTE:
             changes.append(

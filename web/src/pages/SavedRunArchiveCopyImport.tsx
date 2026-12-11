@@ -106,6 +106,52 @@ function CopyReview({review,l}: {review: ArchiveCopyPreview; l: Labels}): JSX.El
   </>
 }
 
+type CopyStateProps = {state: ReturnType<typeof useSavedRunArchiveCopy>; l: Labels}
+type CopyLockedProps = CopyStateProps & {locked: boolean}
+type CopySubmitProps = CopyStateProps & {disabled: ArchiveCopyProps['disabled']}
+
+function CopyPreparation({state,l,locked}: CopyLockedProps): JSX.Element {
+  return <>
+    <label>{l.name}{' '}<input value={state.name} maxLength={256} disabled={locked}
+      onChange={event => state.changeName(event.target.value)} /></label>
+    <p className="status">{l.propose}</p>
+    <button type="button" disabled={locked || state.busy !== null} onClick={() => void state.prepare()}>
+      {state.busy === 'preview' ? l.preparing : l.prepare}
+    </button>
+  </>
+}
+
+function CopyConfirmationFields({state,l,locked}: CopyLockedProps): JSX.Element {
+  return <fieldset disabled={locked || state.busy !== null}>
+    <legend>{l.title}</legend>
+    <label>{l.operator}{' '}<input value={state.operator} required maxLength={160}
+      onChange={event => state.changeAudit('operator',event.target.value)}/></label>
+    <label>{l.reason}{' '}<textarea value={state.reason} required maxLength={1000}
+      onChange={event => state.changeAudit('reason',event.target.value)}/></label>
+    <label><input type="checkbox" checked={state.consent}
+      onChange={event => state.changeConsent(event.target.checked)}/> {l.consent}</label>
+  </fieldset>
+}
+
+function CopyConfirmationButton({state,l,disabled}: CopySubmitProps): JSX.Element {
+  return <button type="submit" disabled={disabled || state.busy !== null ||
+    !state.consent || !state.operator.trim() || !state.reason.trim()}>
+    {state.busy === 'confirm' ? l.confirming : state.pending ? l.retry : l.confirm}
+  </button>
+}
+
+function CopyConfirmation({state,l,locked,disabled}: CopyLockedProps & CopySubmitProps): JSX.Element | null {
+  if (!state.review?.can_copy || state.receipt) return null
+  return <form onSubmit={event => {
+    event.preventDefault()
+    void state.confirm()
+  }}>
+    <CopyConfirmationFields state={state} l={l} locked={locked}/>
+    {state.pending && state.busy === null && <p className="status">{l.retryHint}</p>}
+    <CopyConfirmationButton state={state} l={l} disabled={disabled}/>
+  </form>
+}
+
 export function SavedRunArchiveCopyImport(props: ArchiveCopyProps): JSX.Element {
   const {language} = useLanguage()
   const l = texts[language]
@@ -115,35 +161,12 @@ export function SavedRunArchiveCopyImport(props: ArchiveCopyProps): JSX.Element 
     <h3>{l.title}</h3>
     <p>{l.scope}</p>
     <p>{l.limits}</p>
-    <label>{l.name}{' '}<input value={state.name} maxLength={256} disabled={locked}
-      onChange={event => state.changeName(event.target.value)} /></label>
-    <p className="status">{l.propose}</p>
-    <button type="button" disabled={locked || state.busy !== null} onClick={() => void state.prepare()}>
-      {state.busy === 'preview' ? l.preparing : l.prepare}
-    </button>
+    <CopyPreparation state={state} l={l} locked={locked}/>
     {state.error && <p role="alert" className="error">{state.error}</p>}
     {state.review && <CopyReview review={state.review} l={l}/>}
     {state.receipt && <p role="status">{l.success}{' '}
       <Link to={'/admin/runs/' + encodeURIComponent(state.receipt.run_id)}>{l.open}</Link>
     </p>}
-    {state.review?.can_copy && !state.receipt && <form onSubmit={event => {
-      event.preventDefault()
-      void state.confirm()
-    }}>
-      <fieldset disabled={locked || state.busy !== null}>
-        <legend>{l.title}</legend>
-        <label>{l.operator}{' '}<input value={state.operator} required maxLength={160}
-          onChange={event => state.changeAudit('operator',event.target.value)}/></label>
-        <label>{l.reason}{' '}<textarea value={state.reason} required maxLength={1000}
-          onChange={event => state.changeAudit('reason',event.target.value)}/></label>
-        <label><input type="checkbox" checked={state.consent}
-          onChange={event => state.changeConsent(event.target.checked)}/> {l.consent}</label>
-      </fieldset>
-      {state.pending && state.busy === null && <p className="status">{l.retryHint}</p>}
-      <button type="submit" disabled={props.disabled || state.busy !== null ||
-        !state.consent || !state.operator.trim() || !state.reason.trim()}>
-        {state.busy === 'confirm' ? l.confirming : state.pending ? l.retry : l.confirm}
-      </button>
-    </form>}
+    <CopyConfirmation state={state} l={l} locked={locked} disabled={props.disabled}/>
   </section>
 }

@@ -60,8 +60,7 @@ def _assert_historical_receipt(source, copied):
     assert copied["request_fingerprint"] == hashlib.sha256(canonical).hexdigest()
 
 
-def assert_standalone_copy_archive(source_raw, copied_raw):
-    source, copied = Archive(source_raw), Archive(copied_raw)
+def _assert_copy_history(source, copied):
     assert len(source.branches) == len(copied.branches) == 1
     assert len(source.revisions) == 2 and len(copied.revisions) == 3
     assert len(source.audits) == 1 and len(copied.audits) == 2
@@ -72,13 +71,17 @@ def assert_standalone_copy_archive(source_raw, copied_raw):
     assert {row.revision_id for row in source.revisions}.isdisjoint(
         row.revision_id for row in copied.revisions
     )
-    old_slots, old_row, old_group = standalone_saved_group(source)
-    slots, row, group = standalone_saved_group(copied)
-    run_id, branch_id = copied.run.run_id, copied.run.viewer_branch_id
+
+
+def _assert_slot_owners(old_slots, slots, run_id, branch_id):
     for collection in ("slots", "groups", "commands"):
         assert len(slots[collection]) == len(old_slots[collection]) == 1
         assert slots[collection][0]["run_id"] == run_id
         assert slots[collection][0]["branch_id"] == branch_id
+
+
+def _assert_group_owners(old_row, row, group, owner):
+    run_id, branch_id = owner
     for key in ("week_ordinal", "slot_id", "group_id", "match_id"):
         assert row[key] == old_row[key]
     assert group["authoritative_input"]["run_id"] == run_id
@@ -89,6 +92,16 @@ def assert_standalone_copy_archive(source_raw, copied_raw):
         assert (effect["run_id"], effect["branch_id"]) == (run_id, branch_id)
         assert effect["match_input_fingerprint"] == row["match_input_fingerprint"]
         assert effect["authoritative_result_fingerprint"] == row["result_fingerprint"]
+
+
+def assert_standalone_copy_archive(source_raw, copied_raw):
+    source, copied = Archive(source_raw), Archive(copied_raw)
+    _assert_copy_history(source, copied)
+    old_slots, old_row, old_group = standalone_saved_group(source)
+    slots, row, group = standalone_saved_group(copied)
+    owner = copied.run.run_id, copied.run.viewer_branch_id
+    _assert_slot_owners(old_slots, slots, *owner)
+    _assert_group_owners(old_row, row, group, owner)
     _assert_engine_and_effects(old_group, group)
     _assert_historical_receipt(old_slots["commands"][0], slots["commands"][0])
     return copied

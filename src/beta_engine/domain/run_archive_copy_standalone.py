@@ -6,7 +6,8 @@ from beta_engine.domain.run_archive_copy_metadata import (
     ArchiveCopyCandidate, _authenticated_plan,
 )
 from beta_engine.domain.run_archive_copy_metadata_transform import (
-    REVISION_FIELDS, copied_snapshot, copy_boundary, mapped_revision, saved_row,
+    REVISION_FIELDS, CopySnapshotBasis, copy_snapshot_with_history,
+    copy_boundary, mapped_revision, saved_row,
 )
 from beta_engine.domain.run_archive_copy_origin import (
     STANDALONE_ADAPTER_VERSION, make_origin_manifest,
@@ -14,6 +15,7 @@ from beta_engine.domain.run_archive_copy_origin import (
 from beta_engine.domain.run_archive_copy_standalone_content import (
     remap_standalone_copy_content,
 )
+from beta_engine.domain.run_archive_copy_standalone_records import CopyOwners, Owner
 from beta_engine.domain.run_archive_copy_standalone_source import (
     STANDALONE_SAVED_KIND, validate_standalone_copy_source,
 )
@@ -21,13 +23,14 @@ from beta_engine.domain.run_branch_archive import Archive, decode, digest, encod
 
 
 def _converted_content(payload, plan, source_branch_id):
-    return remap_standalone_copy_content(
-        payload,
-        source_run_id=plan.source_run_id,
-        source_branch_id=source_branch_id,
-        target_run_id=plan.target_run_id,
-        target_branch_id=plan.target_id("branch", source_branch_id),
+    owners = CopyOwners(
+        source=Owner(run_id=plan.source_run_id, branch_id=source_branch_id),
+        target=Owner(
+            run_id=plan.target_run_id,
+            branch_id=plan.target_id("branch", source_branch_id),
+        ),
     )
+    return remap_standalone_copy_content(payload, owners=owners)
 
 
 def _converted_saved_row(row, payload, summary):
@@ -62,9 +65,9 @@ def _copied_boundary(source, plan, manifest):
 
 
 def copied_standalone_snapshot(source, plan, manifest, manifest_digest):
-    return copied_snapshot(
-        source, plan, manifest, manifest_digest,
-        revision_mapper=_copied_revision, boundary_factory=_copied_boundary,
+    basis = CopySnapshotBasis(source, plan, manifest, manifest_digest)
+    return copy_snapshot_with_history(
+        basis, revision_mapper=_copied_revision, boundary_factory=_copied_boundary,
     )
 
 

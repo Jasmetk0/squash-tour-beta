@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import dataclass
 
-from beta_engine.domain.run_branch_archive import decode, encode
+from beta_engine.domain.run_archive_copy_identity import ArchiveCopyIdentityPlan
+from beta_engine.domain.run_branch_archive import Archive, decode, encode
 from beta_engine.domain.run_revisions import (
     ARCHIVE_COPY_AUDIT_EVENT_KIND,
     ARCHIVE_COPY_ORIGIN_REFERENCE,
@@ -195,10 +197,27 @@ def copy_boundary_audit(manifest, boundary, manifest_digest):
     }
 
 
-def copied_snapshot(
-    source, plan, manifest, manifest_digest, *,
-    revision_mapper=mapped_revision, boundary_factory=copy_boundary,
+@dataclass(frozen=True)
+class CopySnapshotBasis:
+    """The authenticated source, identity plan and sealed origin used together."""
+
+    source: Archive
+    plan: ArchiveCopyIdentityPlan
+    manifest: dict
+    manifest_digest: str
+
+
+def copied_snapshot(source, plan, manifest, manifest_digest):
+    """Preserve the metadata v1 entry point and its original derivation."""
+    basis = CopySnapshotBasis(source, plan, manifest, manifest_digest)
+    return copy_snapshot_with_history(basis)
+
+
+def copy_snapshot_with_history(
+    basis, *, revision_mapper=mapped_revision, boundary_factory=copy_boundary,
 ):
+    source, plan = basis.source, basis.plan
+    manifest, manifest_digest = basis.manifest, basis.manifest_digest
     boundary = boundary_factory(source, plan, manifest)
     branches = [_mapped_branch(row.model_dump(), plan) for row in source.branches]
     viewer = next(row for row in branches if row["branch_id"] == boundary["branch_id"])

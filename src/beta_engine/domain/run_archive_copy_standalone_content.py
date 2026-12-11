@@ -121,17 +121,11 @@ def _remapped_simulation(source, players, slot, target_owner):
     return {"fingerprint": digest(encode(body)), **body}
 
 
-def remap_standalone_copy_content(
-    payload, *, source_run_id, source_branch_id, target_run_id, target_branch_id,
-):
+def remap_standalone_copy_content(payload, *, owners: CopyOwners):
     """Return a new content dict, preserving metadata-only roots byte-equivalently."""
     content = _content(payload)
     if not set(content) & SPORTING_KEYS:
         return deepcopy(content)
-    owners = CopyOwners(
-        source=Owner(run_id=source_run_id, branch_id=source_branch_id),
-        target=Owner(run_id=target_run_id, branch_id=target_branch_id),
-    )
     source = _read_standalone(content, owners.source)
     players = remap_standalone_players(source.players, owners.target)
     slot = remap_standalone_slot(source.slot, players, owners.target)

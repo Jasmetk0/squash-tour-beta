@@ -192,10 +192,16 @@ def _require_digest(value):
         fail("invalid_copy_review", "Copy confirmation requires exact SHA-256 review digests")
 
 
+def _validate_copy_audit_field(value, maximum):
+    if not isinstance(value, str):
+        fail("invalid_copy_audit", "Copy import requires an operator label and an audit reason")
+    if not value.strip() or len(value) > maximum:
+        fail("invalid_copy_audit", "Copy import requires an operator label and an audit reason")
+
+
 def _validate_copy_audit(operator_label, audit_reason):
     for value, maximum in ((operator_label, 160), (audit_reason, 1000)):
-        if not isinstance(value, str) or not value.strip() or len(value) > maximum:
-            fail("invalid_copy_audit", "Copy import requires an operator label and an audit reason")
+        _validate_copy_audit_field(value, maximum)
 
 
 def _confirm_context(request):

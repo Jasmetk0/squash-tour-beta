@@ -89,15 +89,23 @@ def _remember_baseline(records, model, row):
     records[key] = row
 
 
-def _standalone_baselines(revisions, branch_id):
-    records = {}
+def _copied_standalone_components(revisions, branch_id):
     for revision in revisions:
         component = _copied_standalone_component(revision, branch_id)
-        if component is None:
-            continue
-        for family, model in IMMUTABLE_FAMILIES:
-            for row in component.get(family, ()):
-                _remember_baseline(records, model, row)
+        if component is not None:
+            yield component
+
+
+def _remember_component_baselines(records, component):
+    for family, model in IMMUTABLE_FAMILIES:
+        for row in component.get(family, ()):
+            _remember_baseline(records, model, row)
+
+
+def _standalone_baselines(revisions, branch_id):
+    records = {}
+    for component in _copied_standalone_components(revisions, branch_id):
+        _remember_component_baselines(records, component)
     return records
 
 

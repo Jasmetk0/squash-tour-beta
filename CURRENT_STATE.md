@@ -13,7 +13,10 @@ Run Package, matching native opening identity and lifecycle policy. Replay
 uses that decision's recorded model, seed, age and personal observation.
 Historical applications and definitive WCs are checked individually in the
 Saved reader and native Draw adoption. Opening v2 evidence alone proves
-opening status only. No dates are assigned to existing professionals.
+opening status only. A Main applicant below the cut keeps that application
+in Qualification (§15.1). Adoption checks Turn Pro at the original application,
+even if a later Qualification record exists. No dates are assigned to
+existing professionals.
 The legacy copied-FAX lifecycle remains insufficient for this check.
 
 # Shared prestart Entry timing — draft for owner review

@@ -79,7 +79,11 @@ def require_prestart_draw(packages, lifecycle, binding, play, draw):
         (draw.wild_card_player_ids, "definitive_wc"),
     ):
         for pid in ids:
+            # Master §15.1: Main covers the whole tournament. Falling below
+            # the cut cannot move the eligibility check to a later Q entry.
             action = actions.get((draw.event_id, pid, kind))
+            if kind == "qualification":
+                action = actions.get((draw.event_id, pid, "main"), action)
             if action is None:
                 raise ValueError(f"Missing historical {kind} for {pid}")
             action.verify(

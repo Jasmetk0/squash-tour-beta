@@ -279,6 +279,14 @@ def test_warm_unrelated_branch_read_rechecks_actual_copy_origin(
                 )
         status, result = _request("GET", url)
         assert status == 409, result
+        if mutation == "stripped_schema":
+            # This row no longer advertises a copy origin: the Run-level
+            # discovery must still find its surviving boundary and reject it.
+            assert _request(
+                "GET", server.base_url + f"/run-containers/{copied.run.run_id}"
+                + f"/branches/{prepared.plan.target_id('branch', sibling.branch_id)}"
+                + f"/saved-revisions/{sibling_id}",
+            )[0] == 409
         assert _request(
             "GET", server.base_url + f"/run-containers/{copied.run.run_id}"
             + f"/branches/{primary}/saved-revisions",

@@ -58,6 +58,10 @@ const nonempty = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length > 0
 const nullableId = (value: unknown): value is string | null =>
   value === null || nonempty(value)
+const nullableText = (value: unknown): value is string | null =>
+  value === null || typeof value === 'string'
+const positiveInteger = (value: unknown): value is number =>
+  Number.isSafeInteger(value) && (value as number) > 0
 const status = (value: unknown): value is ArchiveComparisonStatus =>
   value === 'match' || value === 'different' || value === 'unknown'
 const branchReasons: readonly string[] = [
@@ -71,19 +75,23 @@ const revisionReasons: readonly string[] = [
 const invalid = (): never => {
   throw new Error('Saved Run comparison has an invalid or foreign history scope.')
 }
-const branchSide = (value: unknown): value is ArchiveComparisonBranchSide =>
-  record(value) && (value.display_name === null || typeof value.display_name === 'string') &&
-  nonempty(value.status) && nonempty(value.saved_head_revision_id) &&
-  Number.isSafeInteger(value.revision_count) && (value.revision_count as number) > 0 &&
+const branchMetadata = (value: Record<string, unknown>): boolean =>
+  nullableText(value.display_name) && nonempty(value.status)
+const branchHistory = (value: Record<string, unknown>): boolean =>
+  nonempty(value.saved_head_revision_id) && positiveInteger(value.revision_count) &&
   nullableId(value.forked_from_branch_id) && nullableId(value.forked_from_saved_revision_id)
-const revisionSide = (value: unknown): value is ArchiveComparisonRevisionSide =>
-  record(value) && nonempty(value.branch_id) &&
-  Number.isSafeInteger(value.sequence) && (value.sequence as number) > 0 &&
-  nullableId(value.parent_revision_id) && nonempty(value.payload_schema_version) &&
-  value.content_hash_algorithm === 'sha256' && typeof value.content_hash === 'string' &&
-  /^[0-9a-f]{64}$/.test(value.content_hash) && nonempty(value.kind) &&
-  (value.created_at === null || typeof value.created_at === 'string')
+const branchSide = (value: unknown): value is ArchiveComparisonBranchSide =>
+  record(value) && branchMetadata(value) && branchHistory(value)
 
+const revisionMetadata = (value: Record<string, unknown>): boolean =>
+  nonempty(value.branch_id) && nonempty(value.kind) && nullableText(value.created_at)
+const revisionPosition = (value: Record<string, unknown>): boolean =>
+  positiveInteger(value.sequence) && nullableId(value.parent_revision_id)
+const revisionContent = (value: Record<string, unknown>): boolean =>
+  nonempty(value.payload_schema_version) && value.content_hash_algorithm === 'sha256' &&
+  typeof value.content_hash === 'string' && /^[0-9a-f]{64}$/.test(value.content_hash)
+const revisionSide = (value: unknown): value is ArchiveComparisonRevisionSide =>
+  record(value) && revisionMetadata(value) && revisionPosition(value) && revisionContent(value)
 
 type SourceBranch = SavedBranchArchivePreview['branches'][number]
 type SourceRevision = SavedBranchArchivePreview['history'][number]
@@ -91,13 +99,28 @@ type RevisionIndex = Map<string, ArchiveComparisonRevisionSide>
 type ComparisonEnvelope = Omit<SameRunArchiveComparison, 'branches'> & {branches: unknown[]}
 type BranchEnvelope = Omit<ArchiveBranchComparison, 'revisions'> & {revisions: unknown[]}
 
+function checkEnvelopeBinding(value: Record<string, unknown>, preview: SavedBranchArchivePreview): void {
+  if (value.run_id !== preview.run_id || value.archive_display_name !== preview.display_name ||
+    value.archive_scope_complete !== (preview.scope === 'full_saved_run')) invalid()
+}
+
+function checkEnvelopeSummary(value: Record<string, unknown>): void {
+  if (!nullableText(value.target_display_name) || !status(value.status) ||
+    !Array.isArray(value.branches) || !value.branches.length) invalid()
+}
+
 function readEnvelope(value: unknown, preview: SavedBranchArchivePreview): ComparisonEnvelope {
-  if (!record(value) || value.schema_version !== 'run_archive_same_run_comparison.v1' ||
-    value.run_id !== preview.run_id || value.archive_display_name !== preview.display_name ||
-    (value.target_display_name !== null && typeof value.target_display_name !== 'string') ||
-    !status(value.status) || value.archive_scope_complete !== (preview.scope === 'full_saved_run') ||
-    !Array.isArray(value.branches) || !value.branches.length) return invalid()
+  if (!record(value) || value.schema_version !== 'run_archive_same_run_comparison.v1') return invalid()
+  checkEnvelopeBinding(value, preview)
+  checkEnvelopeSummary(value)
   return value as ComparisonEnvelope
+}
+
+function checkSidePresence(value: Record<string, unknown>): void {
+  const hasArchive = value.archive !== null
+  const hasTarget = value.target !== null
+  if (!hasArchive && !hasTarget) invalid()
+  if (value.status === 'match' && (!hasArchive || !hasTarget)) invalid()
 }
 
 function checkComparisonSides(
@@ -105,8 +128,7 @@ function checkComparisonSides(
 ): void {
   if (value.archive !== null && !validSide(value.archive)) invalid()
   if (value.target !== null && !validSide(value.target)) invalid()
-  if (value.archive === null && value.target === null) invalid()
-  if (value.status === 'match' && (value.archive === null || value.target === null)) invalid()
+  checkSidePresence(value)
 }
 
 function readBranch(value: unknown, ids: Set<string>): BranchEnvelope {
@@ -118,6 +140,13 @@ function readBranch(value: unknown, ids: Set<string>): BranchEnvelope {
   return value as BranchEnvelope
 }
 
+function sourceBranchMatches(archive: ArchiveComparisonBranchSide, source: SourceBranch): boolean {
+  return archive.display_name === source.display_name && archive.status === 'active' &&
+    archive.saved_head_revision_id === source.saved_head_revision_id &&
+    archive.forked_from_branch_id === source.forked_from_branch_id &&
+    archive.forked_from_saved_revision_id === source.forked_from_saved_revision_id
+}
+
 function checkSourceBranch(
   archive: ArchiveComparisonBranchSide | null, source: SourceBranch | undefined
 ): void {
@@ -125,10 +154,7 @@ function checkSourceBranch(
     if (archive !== null) invalid()
     return
   }
-  if (archive === null || archive.display_name !== source.display_name ||
-    archive.status !== 'active' || archive.saved_head_revision_id !== source.saved_head_revision_id ||
-    archive.forked_from_branch_id !== source.forked_from_branch_id ||
-    archive.forked_from_saved_revision_id !== source.forked_from_saved_revision_id) invalid()
+  if (archive === null || !sourceBranchMatches(archive, source)) invalid()
 }
 
 function sourceLineageIds(
@@ -154,6 +180,16 @@ function readRevision(value: unknown, ids: Set<string>): ArchiveRevisionComparis
   return value as ArchiveRevisionComparison
 }
 
+function sourceRevisionIdentityMatches(part: ArchiveComparisonRevisionSide, saved: SourceRevision): boolean {
+  return part.branch_id === saved.original_owner_branch_id && part.sequence === saved.sequence &&
+    part.parent_revision_id === saved.parent_revision_id
+}
+
+function sourceRevisionContentMatches(part: ArchiveComparisonRevisionSide, saved: SourceRevision): boolean {
+  return part.payload_schema_version === saved.payload_schema_version &&
+    part.content_hash_algorithm === saved.content_hash_algorithm && part.content_hash === saved.content_hash
+}
+
 function checkSourceRevision(
   revision: ArchiveRevisionComparison, expectedIds: ReadonlySet<string>,
   source: ReadonlyMap<string, SourceRevision>
@@ -162,11 +198,8 @@ function checkSourceRevision(
   const part = revision.archive
   if (part === null) return
   const saved = source.get(revision.revision_id)
-  if (!saved || part.branch_id !== saved.original_owner_branch_id ||
-    part.sequence !== saved.sequence || part.parent_revision_id !== saved.parent_revision_id ||
-    part.payload_schema_version !== saved.payload_schema_version ||
-    part.content_hash_algorithm !== saved.content_hash_algorithm ||
-    part.content_hash !== saved.content_hash) invalid()
+  if (!saved || !sourceRevisionIdentityMatches(part, saved) ||
+    !sourceRevisionContentMatches(part, saved)) invalid()
 }
 
 function indexRevisionSides(

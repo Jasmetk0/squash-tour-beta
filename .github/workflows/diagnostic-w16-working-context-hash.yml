@@ -1,0 +1,152 @@
+name: Diagnostic W16 Working checkpoint hash
+
+on:
+  push:
+    branches:
+      - diagnostics/w16-working-context-hash-ab-20261211
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: diagnostic-w16-working-context-hash
+  cancel-in-progress: true
+
+jobs:
+  compare-inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    env:
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONHASHSEED: '0'
+      PYTHONPATH: src:.:tests/api
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fb765cc36a8d0b3a2547b3e65a2994bc845703c5
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 81faa9accb6540d216e77de3a2383bb9608b877f
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 15f3165364f71f41cf8f9415f462eaa9c4ed97bb
+          path: candidate
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: issue-2006-w16-frozen-draw-47348072304
+          run-id: 47348072304
+          path: original-fixture
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install locked dependencies
+        run: |
+          cmp baseline/.github/requirements/fast-ci-linux.lock.txt candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
+      - name: Prepare and authenticate the W16 uncommitted match
+        working-directory: baseline
+        run: |
+          python "$GITHUB_WORKSPACE/harness/scripts/diagnostic_w16_save_checkpoint_hash.py" \
+            prepare "$GITHUB_WORKSPACE/original-fixture" "$GITHUB_WORKSPACE/input"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          folder = Path("../input")
+          metadata = json.loads((folder / "fixture.json").read_text(encoding="utf-8"))
+          (folder / "input.json").write_text(
+              json.dumps({"sha256": metadata["sha256"], "week": 16}), encoding="utf-8"
+          )
+          PY
+      - name: Read the same restarted Working draft in ABBA order
+        run: |
+          mkdir "$GITHUB_WORKSPACE/results"
+          bench() {
+            (
+              cd "$GITHUB_WORKSPACE/$1"
+              python - "$1" "$2" <<'PY'
+          import json
+          import os
+          import runpy
+          import sys
+          import time
+          from pathlib import Path
+          from beta_engine.application import calendar_native_tour_context as working
+
+          arm, order = sys.argv[1:]
+          workspace = Path(os.environ["GITHUB_WORKSPACE"])
+          label = f"{order}-{arm}"
+          out = workspace / "results" / label
+          original = working.canonical_hash
+          times = []
+
+          def measure_checkpoint_hash(value):
+              if not isinstance(value, dict) or value.get("schema_version") != "calendar_sporting_checkpoint.v13":
+                  return original(value)
+              started = time.perf_counter()
+              result = original(value)
+              times.append(time.perf_counter() - started)
+              return result
+
+          working.canonical_hash = measure_checkpoint_hash
+          sys.argv = [
+              "profile_semantic_replay_ab.py", str(workspace / "input"), str(out),
+              "inspect", "--timeout", "240", "--label", label,
+          ]
+          try:
+              runpy.run_module("scripts.profile_semantic_replay_ab", run_name="__main__")
+          finally:
+              if out.is_dir():
+                  (out / "checkpoint-hash.json").write_text(json.dumps(times) + "\n", encoding="utf-8")
+          PY
+            )
+          }
+          bench baseline 1
+          bench candidate 2
+          bench candidate 3
+          bench baseline 4
+      - name: Check the exact Inspect response and eliminated hashes
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          commits = {"baseline": "81faa9accb6540d216e77de3a2383bb9608b877f", "candidate": "15f3165364f71f41cf8f9415f462eaa9c4ed97bb"}
+          sequence = ("baseline", "candidate", "candidate", "baseline")
+          rows = []
+          for index, arm in enumerate(sequence, 1):
+              path = Path("results") / f"{index}-{arm}"
+              row = json.loads((path / "result.jsonl").read_text(encoding="utf-8"))
+              cost = json.loads((path / "checkpoint-hash.json").read_text(encoding="utf-8"))
+              if (row["outcome"] != "ok" or row["head"] != commits[arm] or row["dirty"]
+                      or len(cost) != (1 if arm == "baseline" else 0)):
+                  raise ValueError(f"Unexpected Inspect result or checkpoint hash count: {row}, {cost}")
+              rows.append({**row, "assembly_hash_calls": len(cost), "assembly_hash_s": sum(cost)})
+          if len({x["fixture_sha256"] for x in rows}) != 1 or len({x["response_sha256"] for x in rows}) != 1:
+              raise ValueError("The inputs or the exact Inspect responses differ")
+          header = "| Sample | Inspect wall s | Assembly hash calls | Hash s | Peak RSS MiB |"
+          table = [header, "|---|---:|---:|---:|---:|"]
+          for row in rows:
+              table.append(f'| {row["label"]} | {row["wall"]} | {row["assembly_hash_calls"]}'
+                           f' | {row["assembly_hash_s"]:.3f} | {row["peak_rss_mib"]} |')
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("\n".join(table) + "\n")
+          print("W16_WORKING_HASH_ABBA", json.dumps(rows, sort_keys=True), flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w16-working-checkpoint-hash-evidence
+          path: |
+            input/fixture.json
+            results/*/result.jsonl
+            results/*/checkpoint-hash.json
+          if-no-files-found: ignore
+          retention-days: 14

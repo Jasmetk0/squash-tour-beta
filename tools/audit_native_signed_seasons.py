@@ -212,9 +212,9 @@ def audit_signed_seasons(
             "Required completed season count must be positive")
     require(positive_integer(minimum_completed_editions),
             "Minimum completed Editions must be nonnegative")
-    expected = []
+    expected_plan = []
     if expected_editions is not None:
-        expected = expected_edition_weeks(
+        expected_plan = expected_edition_weeks(
             expected_editions, required_seasons, minimum_completed_editions,
         )
     root = ("/admin/runs/" + quote(run_id, safe="")
@@ -262,7 +262,7 @@ def audit_signed_seasons(
                 "Season comparison comes from another Saved Run/Branch/HEAD")
         data = inspect_season(
             report.get("selected"), index, fingerprint,
-            expected=expected[index] if index < len(expected) else None,
+            expected=expected_plan[index] if index < len(expected_plan) else None,
         )
         require(source.get("boundary_command_id") == data["signed_boundary_command_id"]
                 and source.get("completed_edition_count") == data["completed_edition_count"]
@@ -321,7 +321,7 @@ def audit_signed_seasons(
         "season_evidence": evidence,
         "limitations": [
             "Expected Edition plan is caller-supplied. Tour category needs independent verification"
-            if expected else "All completed Editions, not necessarily 80 World Tour Editions by category",
+            if expected_plan else "All completed Editions, not necessarily 80 World Tour Editions by category",
             "No 1000-player initial historical cohort verification",
             "No scientific realism validation or 50-season numerical stability proof",
             "No Windows/browser, archive recovery, full suite or security clearance",

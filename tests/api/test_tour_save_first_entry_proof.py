@@ -137,9 +137,29 @@ def drawn_case(tmp_path, before_first_entry, name):
     return path
 
 
+@pytest.mark.pr_critical
+@pytest.mark.parametrize(
+    "value, reusable",
+    [("plain", True), ("\\u00e9", True), ("\x00\n", True), ("\x7f", False), ("Česko", False), ("🏆", False)],
+)
+def test_working_proof_only_reuses_exact_saved_json(value, reusable):
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.infrastructure.db.repositories import _to_json, _working_proof_and_saved_json
+
+    payload = {value: {"actual": value, "tuple": (1, 2), "float": -0.0}}
+    proof, candidate = _working_proof_and_saved_json("saved-head", payload)
+    assert proof == ("saved-head", canonical_hash(payload))
+    assert candidate == (_to_json(payload) if reusable else None)
+
+
+@pytest.mark.pr_critical
 def test_first_entry_save_reuses_the_inspected_proof_of_the_identical_payload(
-    tmp_path, before_first_entry, replays,
+    tmp_path, before_first_entry, replays, monkeypatch,
 ):
+    from beta_engine.infrastructure.db import repositories
+
+    saved_json = repositories._to_json
+    proof_input = repositories._working_proof_and_saved_json
     outcomes = {}
     for arm in ("reuse", "forced"):
         path = drawn_case(tmp_path, before_first_entry, arm)
@@ -153,8 +173,25 @@ def test_first_entry_save_reuses_the_inspected_proof_of_the_identical_payload(
             if arm == "forced":
                 clear_proofs(server)  # the original complete path
             before = len(replays)
-            status, receipt = post_save(server, save_request(view))
+            observed = {}
+
+            def record_proof(head, payload):
+                key, candidate = proof_input(head, payload)
+                observed.update(payload=payload, candidate=candidate, writer_calls=0)
+                return key, candidate
+
+            def record_encoding(payload):
+                if "payload" in observed and payload is observed["payload"]:
+                    observed["writer_calls"] += 1
+                return saved_json(payload)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(repositories, "_working_proof_and_saved_json", record_proof)
+                patch.setattr(repositories, "_to_json", record_encoding)
+                status, receipt = post_save(server, save_request(view))
             assert status == 201, receipt
+            assert observed["candidate"] == saved_json(observed["payload"])
+            assert observed["writer_calls"] == (0 if arm == "reuse" else 1)
             outcomes[arm] = {
                 "replays": len(replays) - before,
                 "payload": head_payload(server, receipt["saved_revision"]["revision_id"]),

@@ -1,0 +1,100 @@
+{
+  "scope": "Isolated Gen II-L5 experimental Health history pilot",
+  "evidence": {
+    "branch": "experiment/gen2-k27-health-scale128-20261211",
+    "tested_commit": "5bde0395d5529e0285870048942d1789452c7f64",
+    "k27_base": "ec339535d0f03f808e83e8bc293ea0b2dbc07371",
+    "ordinary_l5_baseline": "02d8173b95afd7415e0ea51ad31add79e69d1a00",
+    "workflow_run": 48816527786,
+    "workflow_job": 150093604434,
+    "workflow_url": "https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48816527786/job/150093604434",
+    "conclusion": "success",
+    "raw_artifact_id": 16540076242,
+    "raw_artifact_sha256": "sha256:bea7001fb9606f492d6246dfb4ebc6cb7c147966a23ef3d41658cc7e04a183da"
+  },
+  "method": {
+    "source": "One 128-player HTTP/SQLite fixture with W10 calendar, two authentic four-player draws ready for W4, 13 source revisions imported with production content hash checking. Both migrations enabled semantic verification.",
+    "drive": "Single uninterrupted sequential hot drive per implementation, seven weeks from the opening of W4 through the opening of S2W1, baseline first. No worker pool or proof serialization. Wall measures the driver loop after open. Peak RSS is the process high-water mark including setup and open.",
+    "cold": "Three fresh Python processes per implementation open the driven head with semantic verification. Time covers store construction and open. Peak RSS is sampled immediately after open. Both implementations shared one Linux host and its filesystem cache.",
+    "proof": "A separate repetition per engine recorded unfiltered command results, complete new events, receipt, checkpoint and Tour bindings, plus ranking, lifecycle and Health on transitions. Every proof record matched byte-for-byte, and each repetition reached its own timed drive's exact physical root. The K-27-compatible reader compared all saved command-step/checkpoint/Tour projections, parsed every historical Health model, validated the ordered full list against native checkpoint evidence and replayed all 46 steps.",
+    "prior_ordinary_policy": "Both executables independently continued an identical copy of a pre-K-27 ordinary L5 by one week to S2W2. Reopen reproduced the same physical root, checkpoint, Tour fingerprint, stored closing policy, and 12 Health fingerprints."
+  },
+  "results": {
+    "health_list_sha256": "17cfa1a2b8e0ff9b1085c47a3e0c1e86488fa07e91d2adf44c8ece6580061f1a",
+    "matches_by_week": {
+      "4": 6,
+      "6": 3,
+      "7": 3,
+      "8": 3,
+      "9": 3,
+      "10": 3
+    },
+    "new": {
+      "closed": 10,
+      "cold_peak_kib": [
+        180648,
+        180532,
+        180788
+      ],
+      "cold_s": [
+        2.308172,
+        2.320103,
+        2.364417
+      ],
+      "hot_peak_kib": 204216,
+      "hot_s": 8.35,
+      "lifecycle": 11,
+      "retained_models": 1,
+      "retained_payload_rows": 1,
+      "retained_window": 1
+    },
+    "old": {
+      "closed": 0,
+      "cold_peak_kib": [
+        181824,
+        181812,
+        181800
+      ],
+      "cold_s": [
+        2.306027,
+        2.33232,
+        2.29001
+      ],
+      "hot_peak_kib": 205724,
+      "hot_s": 8.141,
+      "lifecycle": 11,
+      "retained_models": 11,
+      "retained_payload_rows": 11,
+      "retained_window": 11
+    },
+    "ordinary_l5_continuation": {
+      "checkpoint": "0d0cd85998af9e71ed6d37c0cfa28370821c7f2516de80367ba0ea40d110db16",
+      "closing_policy": "g2.l5.closing.v1",
+      "past_weeks": 12,
+      "root": "bbf19d599322305dd604ae7d2e7eb542e068f2e08b9708ada8c7be527bce4d38"
+    },
+    "population_at_start": 128,
+    "replay": {
+      "anchor": "not-used",
+      "head": "g2-drive-000049",
+      "revisions": 36,
+      "started_at": "saved-revision-975d80872a90551d92384d70d4504dd0",
+      "steps": 46
+    },
+    "saved_health": {
+      "records": 11,
+      "sha256": "a1a6ae1efb72cf48ce5a5233d14832401be9dcd2b78a117c4c108ef011fc3c4e"
+    },
+    "saved_revisions": 37,
+    "source": {
+      "format": "g2.l2",
+      "revision_id": "saved-revision-975d80872a90551d92384d70d4504dd0",
+      "root": "48468baa4ec4ac184b81001e9efd8d94c128e54e23a45de161d35550fc8a1fa3"
+    },
+    "sporting_commands": {
+      "records": 46,
+      "sha256": "7346f9d2e070066517fc665a36ca5d2e6420d16cb73d70f36f656ea863d95b6b"
+    }
+  },
+  "interpretation": "Ten Health models and ten payload rows left the resident window. Hot peak RSS fell 1.47 MiB and cold median peak fell 1.14 MiB on this run. Hot wall time increased 0.209 s and median cold open increased 0.014 s. One hot pair, a short horizon and uncontrolled system cache cannot establish general resource savings or production equivalence."
+}

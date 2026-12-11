@@ -83,6 +83,22 @@ Kontrolní případ **Sydney 8.–14. 1. 1990** umožňuje rozlišit výsledek t
 
 Nejpřesnější ověření je porovnat poslední dostupný rozpad ATP z prosince 1989 s prvním lednovým rozpadem před Sydney a s vydáním z 15. 1. U stejných hráčů zkontrolovat stejné turnaje roku 1989 a jejich body před a po změně. Tím lze rozlišit ponechání původních hodnot, přecenění výsledků i přechodný agregát. [ATP Tour International Tennis Weekly, PP504-028](https://www.lit.omu.ac.jp/hircha/s/mannensha/item/13544) má katalogový rozsah 1. 12. 1989 až 11. 5. 1990 a eviduje fyzický materiál v Nakanoshima Museum of Art, Osaka. Katalog neuvádí seznam jednotlivých čísel a odkazuje uživatele při získávání oprávnění na muzeum.
 
+## Kontrolní případ 5 — Australian Open na hranici 52 týdnů v letech 1989–1991
+
+Mužská finále se v Melbourne hrála [29. 1. 1989](https://www.washingtonpost.com/archive/sports/1989/01/30/tennis/0cf9b406-27d5-4666-ba2d-03eb30024329/), [28. 1. 1990](https://www.washingtonpost.com/archive/sports/1990/01/28/edbergs-pain-lets-lendl-gain-2nd-straight-australian-open-title/0b6ab400-d170-4117-9f4f-c9a723977dee/) a [27. 1. 1991](https://www.washingtonpost.com/archive/sports/1991/01/27/becker-snares-australian-title-no-1/cbb90003-438e-4c2b-aee3-780aaa0cae0c/). Každá dvojice po sobě jdoucích finále i každá dvojice následných pondělků je od sebe přesně **364 dnů**. Pokud nové body vstupovaly v pondělí po finále a staré body mizely 52 týdnů od jejich zveřejnění, oba pohyby nastaly v tomtéž vydání. Tato trojice ročníků sama nerozlišuje pevnou expiraci po 52 týdnech od výměny výsledku při další edici.
+
+| Hráč | AO 1989 | AO 1990 | Součet ATP 15. 1. 1990 | Součet ATP 29. 1. 1990 | Čistá změna |
+|---|---|---|---:|---:|---:|
+| Ivan Lendl | titul | titul | 2 913 | 3 030 | +117 |
+| Boris Becker | osmifinále | čtvrtfinále | 2 320 | 2 410 | +90 |
+| Stefan Edberg | odstoupil před čtvrtfinále | finále, zápas skrečoval | 2 111 | 2 357 | +246 |
+| Yannick Noah | 1. kolo | semifinále | 861 | 1 079 | +218 |
+| Andre Agassi | nehrál | nehrál | 1 160 | 1 160 | 0 |
+
+Výsledky pocházejí z [přehledu losu AO 1989](https://en.tennistemple.com/competitions/australian-open/1989) a [losu AO 1990](https://tennis-db.com/tournaments/225/australian-open?season=1990), datum a druh Edbergova odstoupení z dobových zpráv. Součty jsou ze sekundárních výpisů UTS [15. 1.](https://www.ultimatetennisstatistics.com/rankingsTable?date=15-01-1990&rankType=RANK) a [29. 1.](https://ultimatetennisstatistics.com/rankingsTable?date=29-01-1990&rankType=RANK). ATP uvádí [Agassiho debut na AO až v roce 1995](https://www.atptour.com/en/news/agassi-). Volně dostupný sekundární archiv na [prostřední pondělí 22. 1.](https://atp-rankings.ishanjha.com/week/1990-01-22) zachovává u sledované pětice pořadí z 15. 1., bez hodnot bodů. Sám o sobě tedy nepotvrzuje samostatné vydání ani absenci změn bodů.
+
+**Důsledek pro další ověření.** Hrubá sazba za výhru v AO 1990 se ze změny +117 u Lendla určit nedá. Čistý rozdíl může obsahovat nové body včetně bonusů, propad starého výsledku i výměnu dalších výsledků v Best 14. AO 1991 potvrzuje rychlou reakci žebříčku alespoň u prvního místa. Dobová zpráva ji spojila s Beckerovým nedělním titulem a [ATP datuje jeho nástup na jedničku k pondělí 28. 1.](https://www.atptour.com/-/media/files/media-guide/2024/2024-atp-media-guide-full.pdf#page=108). Přesnou expiraci výsledků a zacházení se skrečí je potřeba ověřit na dobovém rozpadu bodů nebo na turnaji s odlišným rozestupem mezi edicemi.
+
 ## Pracovní časový model — hranice jistoty
 - Datum dokončení zápasů, kreditování do rankingu, publikace, expiry a datum year-end držet odděleně. 52 týdnů = 364 dnů od zařazení, nikoli stejný civilní den následujícího roku. Přesné pravidlo pro dřívější/pozdější edice je N; příklad Paris běžné expiry s odstupem 52 týdnů je kompatibilní.
 - N CAL-04: Satellite v některých obdobích komunikovány o 1–2 týdny později, Futures od 1998 kandidátní delay týden, výjimka posledního týdne roku ve zdroji pro 2000–08. CAL-05 potvrzuje druhé pondělí po turnajovém týdnu pouze pro 2006; poslední týden výslovně neřeší. Nevydávat za ověřenou 1998–02 normu. Získat jednotlivé případy Futures debutujících hráčů, původní listiny a ITF normy.

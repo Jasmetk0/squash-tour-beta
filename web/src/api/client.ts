@@ -3969,7 +3969,7 @@ export function confirmRunSourcePackage(
 export function previewGrandSlamReference(
   runId: string, branchId: string, document: import('./grandSlamReferenceImport').GrandSlamSetup,
 ): Promise<import('./grandSlamReferenceImport').GrandSlamSetupPreview> {
-  const path = `/admin/runs/${encodeURIComponent(runId)}/branches/${encodeURIComponent(branchId)}/packages/preview`
+  const path = `/admin/runs/${encodeURIComponent(runId)}/branches/${encodeURIComponent(branchId)}/packages/grand-slam-reference/preview`
   return request(path, { method: 'POST', body: JSON.stringify({ document }) })
 }
 
@@ -3977,7 +3977,7 @@ export function confirmGrandSlamReference(
   runId: string, branchId: string, document: import('./grandSlamReferenceImport').GrandSlamSetup,
   payload: import('./runPackageSetup').RunSourcePackageConfirm,
 ): Promise<import('./runPackageSetup').RunSourcePackageApplied> {
-  const path = `/admin/runs/${encodeURIComponent(runId)}/branches/${encodeURIComponent(branchId)}/packages/confirm`
+  const path = `/admin/runs/${encodeURIComponent(runId)}/branches/${encodeURIComponent(branchId)}/packages/grand-slam-reference/confirm`
   return request(path, { method: 'POST', body: JSON.stringify({ ...payload, document }) })
 }
 

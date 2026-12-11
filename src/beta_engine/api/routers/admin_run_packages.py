@@ -28,7 +28,10 @@ from beta_engine.application.atp_saved_snapshot_week_preview import (
     build_saved_atp_reference_week_mapping,
 )
 from beta_engine.application.atp_saved_tour_source import read_saved_atp_source
-from beta_engine.application.grand_slam_saved_week_preview import preview_saved_grand_slam_weeks
+from beta_engine.application.grand_slam_saved_week_preview import (
+    preview_grand_slam_setup_weeks,
+    preview_saved_grand_slam_weeks,
+)
 from beta_engine.application.run_calendar_read_authority import resolve_saved_run_calendar
 from beta_engine.application.atp_earth_week_mapping import (
     SOURCE_FILE as ATP_DATE_SOURCE_FILE, build_projection,
@@ -452,6 +455,46 @@ def preview_saved_atp_reference_against_saved_run_calendar(
                 "message": str(exc),
             },
         ) from exc
+
+
+def _grand_slam_review_windows(runtime, run_id, branch_id, document):
+    try:
+        with runtime.repository._session_factory() as session:
+            session.connection().exec_driver_sql("BEGIN")
+            clock = resolve_saved_run_calendar(session, run_id=run_id, branch_id=branch_id)
+            return preview_grand_slam_setup_weeks(calendar=clock, document=document)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
+@router.post("/grand-slam-reference/preview")
+def preview_grand_slam_reference(
+    run_id: str,
+    branch_id: str,
+    request: PreviewRequest,
+    service: RunPackageService = Depends(get_run_package_service),
+    runtime: ApiRuntime = Depends(get_runtime),
+):
+    windows = _grand_slam_review_windows(runtime, run_id, branch_id, request.document)
+    return {
+        **preview(run_id, branch_id, request, service),
+        "reference_window_count": len(windows),
+        "source_reference_only": True,
+    }
+
+
+@router.post("/grand-slam-reference/confirm")
+def confirm_grand_slam_reference(
+    run_id: str,
+    branch_id: str,
+    request: ConfirmRequest,
+    service: RunPackageService = Depends(get_run_package_service),
+    runtime: ApiRuntime = Depends(get_runtime),
+):
+    if request.selected_entities is not None:
+        raise HTTPException(409, "Grand Slam reference Setup must be applied atomically")
+    _grand_slam_review_windows(runtime, run_id, branch_id, request.document)
+    return confirm(run_id, branch_id, request, service)
 
 
 @router.get("/saved-source-grand-slam-calendar/run-week-preview")

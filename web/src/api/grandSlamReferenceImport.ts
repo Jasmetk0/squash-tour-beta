@@ -7,6 +7,8 @@ export type GrandSlamSetup = Record<string, unknown> & {
 }
 export type GrandSlamSetupPreview = Omit<RunSourcePackagePreview, 'document'> & {
   document: GrandSlamSetup
+  reference_window_count: number
+  source_reference_only: true
 }
 
 function record(value: unknown): value is Record<string, unknown> {

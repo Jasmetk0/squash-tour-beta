@@ -198,12 +198,32 @@ def main():
                 "Choose a Grand Slam Setup with Category, Series and Calendar."
             )
             expect(add_source).to_be_disabled()
+            incompatible = _grand_slam_reference_fixture()
+            calendar = next(child for child in incompatible["children"] if child["package_type"] == "Calendar")
+            occurrence = calendar["entities"][0]
+            occurrence["source_entity_id"] = "atp_1995_grand_slam_australian_open"
+            occurrence["payload"].update(
+                reference_year=1995, start_date="1995-01-16", end_date="1995-01-29",
+            )
+            clean_before = request("GET", draft_url, 200)
+            picker.set_input_files({
+                "name": "grand-slam-outside-run.json", "mimeType": "application/json",
+                "buffer": json.dumps(incompatible).encode("utf-8"),
+            })
+            with page.expect_response(
+                lambda response: response.url == packages + "/grand-slam-reference/preview"
+                and response.request.method == "POST"
+            ) as invalid_preview:
+                add_source.click()
+            assert invalid_preview.value.status == 409, invalid_preview.value.text()
+            expect(importer.get_by_role("alert")).to_contain_text("outside Run horizon")
+            assert request("GET", draft_url, 200) == clean_before
             picker.set_input_files({
                 "name": "grand-slam-1990-1991-test.json", "mimeType": "application/json",
                 "buffer": json.dumps(document).encode("utf-8"),
             })
             with page.expect_response(
-                lambda response: response.url == packages + "/preview"
+                lambda response: response.url == packages + "/grand-slam-reference/preview"
                 and response.request.method == "POST"
             ) as previewed:
                 add_source.click()
@@ -211,6 +231,18 @@ def main():
             assert previewed.value.request.post_data_json["document"] == document
             reviewed = previewed.value.json()
             assert reviewed["saved_head_revision_id"] == tour_head
+            assert reviewed["source_reference_only"] is True
+            expect(importer.get_by_text("Validated main-draw windows: 8", exact=True)).to_be_visible()
+            rejected_confirm = request("POST", packages + "/grand-slam-reference/confirm", 409, {
+                "document": incompatible,
+                "command_id": "grand-slam-incompatible-calendar",
+                "expected_head_revision_id": reviewed["saved_head_revision_id"],
+                "expected_draft_version": reviewed["draft_version"],
+                "expected_state_fingerprint": reviewed["current_state_fingerprint"],
+                "expected_preview_fingerprint": reviewed["preview_fingerprint"],
+            })
+            assert "outside Run horizon" in rejected_confirm["detail"]
+            assert request("GET", draft_url, 200) == clean_before
             approve = importer.get_by_label("I reviewed and approve the Grand Slam import.")
             confirm_source = importer.get_by_role(
                 "button", name="Confirm Grand Slams into Working Draft", exact=True,
@@ -218,7 +250,7 @@ def main():
             expect(confirm_source).to_be_disabled()
             approve.check()
             with page.expect_response(
-                lambda response: response.url == packages + "/confirm"
+                lambda response: response.url == packages + "/grand-slam-reference/confirm"
                 and response.request.method == "POST"
             ) as confirmed:
                 confirm_source.click()

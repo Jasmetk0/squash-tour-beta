@@ -41,7 +41,9 @@ export function GrandSlamReferenceImport({ runId, branchId, revisionId }: {
       if (result.run_id !== runId || result.branch_id !== branchId ||
           result.saved_head_revision_id !== revisionId ||
           result.document.package_id !== source.package_id ||
-          result.document.source_version !== source.source_version) {
+          result.document.source_version !== source.source_version ||
+          result.source_reference_only !== true || !Number.isSafeInteger(result.reference_window_count) ||
+          result.reference_window_count < 1) {
         throw new Error(cs ? 'Náhled neodpovídá vybranému zdroji nebo cíli.'
           : 'Preview does not match the selected source or target.')
       }
@@ -154,6 +156,7 @@ export function GrandSlamReferenceImport({ runId, branchId, revisionId }: {
       <p role="status">{cs ? 'Pro náhled je potřeba čistý Working Draft.'
         : 'A clean Working Draft is required for preview.'}</p>}
     {review && !staged && !confirm.isSuccess && <>
+      <p>{cs ? 'Ověřená okna hlavní soutěže' : 'Validated main-draw windows'}: {review.reference_window_count}</p>
       <p>{cs ? 'Přidávané' : 'Added'}: {review.additions.length} ·
         {' '}{cs ? 'Aktualizované' : 'Updated'}: {review.updates.length}</p>
       {[...review.additions, ...review.updates].length > 0 && <details>

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import closing, contextmanager
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -27,6 +28,14 @@ CHECK_IDS = (
     "empty_run", "manual_players", "standalone_match", "explicit_save",
     "process_restart", "historical_integrity",
 )
+
+
+@dataclass(frozen=True)
+class HttpCall:
+    method: str
+    path: str
+    payload: dict | None = None
+    expected_status: int = 200
 
 
 def require(condition: object, message: str) -> None:
@@ -132,8 +141,11 @@ class Evidence:
             row["elapsed_seconds"] = round(time.perf_counter() - started, 6)
             self.flush()
 
-    def request(self, server, method: str, path: str, payload=None, *, status=200):
+    def request(self, server, call: HttpCall):
         from tests.api.test_saved_revision_history_api import _request
+
+        method, path, payload = call.method, call.path, call.payload
+        status = call.expected_status
 
         self.counter += 1
         label = f"http-{self.counter:04d}.json"
@@ -230,10 +242,10 @@ class StandaloneFlow:
                 server.__exit__(None, None, None)
 
     def get(self, server, path):
-        return self.evidence.request(server, "GET", path)
+        return self.evidence.request(server, HttpCall("GET", path))
 
     def post(self, server, path, body, status=200):
-        return self.evidence.request(server, "POST", path, body, status=status)
+        return self.evidence.request(server, HttpCall("POST", path, body, expected_status=status))
 
     def empty_run(self, _row):
         self.first = self.start("first-process")

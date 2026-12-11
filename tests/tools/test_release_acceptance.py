@@ -11,6 +11,7 @@ import sys
 import pytest
 
 from tools.release_evidence import (
+    CommandSpec,
     artifact,
     gate_state,
     prepare_output,
@@ -208,16 +209,15 @@ def test_artifact_rejects_even_in_root_symlink_targets(tmp_path, directory):
         artifact(tmp_path, path)
 
 
-def execute_child(tmp_path, code, *, timeout=10, label="child", overrides=None):
+def execute_child(tmp_path, code, *, timeout=10, overrides=None):
     evidence = tmp_path / "command-evidence"
     evidence.mkdir(exist_ok=True)
-    record = run_command(
+    spec = CommandSpec(
         [sys.executable, "-u", "-c", code],
-        cwd=tmp_path, evidence=evidence, label=label,
-        timeout=timeout, env_overrides=overrides,
+        cwd=tmp_path, label="child", timeout=timeout, env_overrides=overrides,
     )
+    record = run_command(spec, evidence=evidence)
     return record, evidence
-
 
 def test_nonzero_process_exit_overrides_a_printed_passing_result(tmp_path):
     record, evidence = execute_child(
@@ -271,10 +271,11 @@ def test_command_timeout_is_a_failure_with_retained_log(tmp_path):
 
 
 def test_missing_executable_is_a_recorded_failure(tmp_path):
-    record = run_command(
+    spec = CommandSpec(
         [str(tmp_path / "does-not-exist")],
-        cwd=tmp_path, evidence=tmp_path, label="missing", timeout=1,
+        cwd=tmp_path, label="missing", timeout=1,
     )
+    record = run_command(spec, evidence=tmp_path)
     assert record["status"] == "failed"
     assert record["returncode"] is None
     assert "FileNotFoundError" in record["error"]
@@ -285,13 +286,14 @@ def test_repeated_command_label_cannot_reuse_old_successful_output(tmp_path):
     first, evidence = execute_child(tmp_path, 'print("old success")')
     assert first["status"] == "passed"
     marker = tmp_path / "second-command-executed"
-    second = run_command(
+    spec = CommandSpec(
         [
             sys.executable, "-c",
             "import pathlib, sys; pathlib.Path(sys.argv[1]).touch()", str(marker),
         ],
-        cwd=tmp_path, evidence=evidence, label="child", timeout=10,
+        cwd=tmp_path, label="child", timeout=10,
     )
+    second = run_command(spec, evidence=evidence)
     assert second["status"] == "failed"
     assert "FileExistsError" in second["error"]
     assert not marker.exists()
@@ -302,10 +304,11 @@ def test_repeated_command_label_cannot_reuse_old_successful_output(tmp_path):
 ])
 def test_invalid_command_controls_never_start_a_child(tmp_path, label, timeout):
     with pytest.raises(ValueError, match="Invalid command"):
-        run_command(
+        spec = CommandSpec(
             [sys.executable, "-c", "raise RuntimeError('must not execute')"],
-            cwd=tmp_path, evidence=tmp_path, label=label, timeout=timeout,
+            cwd=tmp_path, label=label, timeout=timeout,
         )
+        run_command(spec, evidence=tmp_path)
     assert list(tmp_path.iterdir()) == []
 
 

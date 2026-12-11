@@ -1,6 +1,7 @@
 """Evidence primitives for internal acceptance; never grants release approval."""
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -71,25 +72,28 @@ def prepare_output(path: Path, root: Path = ROOT) -> Path:
     return output
 
 
+def _reject_linked_artifact(root: Path, original: Path, supplied: Path) -> None:
+    cursor = original
+    while cursor != root:
+        if cursor.is_symlink():
+            raise ValueError("Symlink evidence is not accepted: " + str(supplied))
+        if cursor.parent == cursor:
+            raise ValueError("Evidence path is outside its root")
+        cursor = cursor.parent
+
+
 def artifact(root: Path, path: Path) -> dict:
     root = root.resolve()
     original = path if path.is_absolute() else root / path
     resolved = original.resolve()
     if not resolved.is_relative_to(root) or not resolved.is_file():
         raise ValueError("Missing or escaping evidence artifact: " + str(path))
-    cursor = original
-    while cursor != root:
-        if cursor.is_symlink():
-            raise ValueError("Symlink evidence is not accepted: " + str(path))
-        if cursor.parent == cursor:
-            raise ValueError("Evidence path is outside its root")
-        cursor = cursor.parent
+    _reject_linked_artifact(root, original, path)
     return {
         "path": resolved.relative_to(root).as_posix(),
         "sha256": sha256_file(resolved),
         "bytes": resolved.stat().st_size,
     }
-
 
 def _ram_bytes() -> int | None:
     try:
@@ -156,55 +160,88 @@ def stop_process_tree(process: subprocess.Popen) -> None:
     process.wait(timeout=30)
 
 
-def run_command(
-    argv: list[str], *, cwd: Path, evidence: Path, label: str,
-    timeout: float, env_overrides: dict[str, str] | None = None,
-) -> dict:
-    if not argv or timeout <= 0 or not re.fullmatch(r"[a-z0-9_-]+", label):
-        raise ValueError("Invalid command, timeout or evidence label")
-    overrides = dict(env_overrides or {})
-    record = {
-        "argv": list(argv), "cwd": str(cwd), "environment_overrides": overrides,
-        "timeout_seconds": timeout, "started_at_utc": utc_now(),
-        "status": "running", "returncode": None, "timed_out": False,
-    }
-    log = evidence / (label + ".log")
-    started = time.perf_counter()
-    group = (
-        {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
-        if sys.platform == "win32" else {"start_new_session": True}
+@dataclass(frozen=True)
+class CommandSpec:
+    argv: list[str]
+    cwd: Path
+    label: str
+    timeout: float
+    env_overrides: dict[str, str] | None = None
+
+    def validate(self) -> None:
+        message = "Invalid command, timeout or evidence label"
+        if not self.argv:
+            raise ValueError(message)
+        if self.timeout <= 0:
+            raise ValueError(message)
+        if not re.fullmatch(r"[a-z0-9_-]+", self.label):
+            raise ValueError(message)
+
+    def initial_record(self) -> dict:
+        return {
+            "argv": list(self.argv), "cwd": str(self.cwd),
+            "environment_overrides": dict(self.env_overrides or {}),
+            "timeout_seconds": self.timeout, "started_at_utc": utc_now(),
+            "status": "running", "returncode": None, "timed_out": False,
+        }
+
+
+def _process_group_options() -> dict:
+    if sys.platform == "win32":
+        return {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
+    return {"start_new_session": True}
+
+
+def _launch_command(spec: CommandSpec, stream: Any, overrides: dict) -> subprocess.Popen:
+    return subprocess.Popen(
+        spec.argv, cwd=spec.cwd, env={**os.environ, **overrides},
+        stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT,
+        shell=False, **_process_group_options(),
     )
+
+
+def _wait_command(process: subprocess.Popen, timeout: float, record: dict) -> None:
+    try:
+        record["returncode"] = process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        record["timed_out"] = True
+        record["error"] = "Command exceeded its recorded timeout"
+        stop_process_tree(process)
+        record["returncode"] = process.returncode
+    except BaseException:
+        stop_process_tree(process)
+        raise
+
+
+def _command_status(record: dict) -> str:
+    if record["timed_out"]:
+        return "failed"
+    return "passed" if record["returncode"] == 0 else "failed"
+
+
+def _finish_command(record: dict, log: Path, started: float, evidence: Path) -> None:
+    record["finished_at_utc"] = utc_now()
+    record["elapsed_seconds"] = time.perf_counter() - started
+    if log.is_file():
+        record["log"] = artifact(evidence, log)
+
+
+def run_command(spec: CommandSpec, *, evidence: Path) -> dict:
+    spec.validate()
+    record = spec.initial_record()
+    log = evidence / (spec.label + ".log")
+    started = time.perf_counter()
     try:
         with log.open("xb") as stream:
-            process = subprocess.Popen(
-                argv, cwd=cwd, env={**os.environ, **overrides},
-                stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT,
-                shell=False, **group,
-            )
-            try:
-                record["returncode"] = process.wait(timeout=timeout)
-            except subprocess.TimeoutExpired:
-                record["timed_out"] = True
-                record["error"] = "Command exceeded its recorded timeout"
-                stop_process_tree(process)
-                record["returncode"] = process.returncode
-            except BaseException:
-                stop_process_tree(process)
-                raise
-        record["status"] = (
-            "passed" if record["returncode"] == 0 and not record["timed_out"]
-            else "failed"
-        )
+            process = _launch_command(spec, stream, record["environment_overrides"])
+            _wait_command(process, spec.timeout, record)
+        record["status"] = _command_status(record)
     except OSError as exc:
         record["status"] = "failed"
         record["error"] = type(exc).__name__ + ": " + str(exc)
     finally:
-        record["finished_at_utc"] = utc_now()
-        record["elapsed_seconds"] = time.perf_counter() - started
-        if log.is_file():
-            record["log"] = artifact(evidence, log)
+        _finish_command(record, log, started, evidence)
     return record
-
 
 def gate_state(rows: list[dict], *, source_valid: bool = True) -> dict:
     outstanding = [row["id"] for row in rows if row["required"] and row["status"] != "passed"]
@@ -223,13 +260,38 @@ def gate_state(rows: list[dict], *, source_valid: bool = True) -> dict:
 
 
 def validate_success(result: dict, *, expected_sha: str, schema: str) -> None:
-    if (
-        not isinstance(result, dict)
-        or result.get("schema_version") != schema
-        or result.get("tested_sha") != expected_sha
-        or result.get("status") != "passed"
-    ):
-        raise ValueError("Result schema, source SHA or successful completion does not match")
+    message = "Result schema, source SHA or successful completion does not match"
+    if not isinstance(result, dict):
+        raise ValueError(message)
+    expected = {"schema_version": schema, "tested_sha": expected_sha, "status": "passed"}
+    for key, value in expected.items():
+        if result.get(key) != value:
+            raise ValueError(message)
+
+
+def _check_passed(check: Any) -> bool:
+    return isinstance(check, dict) and check.get("status") == "passed"
+
+
+def _validate_standalone_checks(checks: Any, required_checks: tuple[str, ...]) -> None:
+    message = "Standalone evidence does not prove every required stage"
+    if not required_checks:
+        raise ValueError(message)
+    if not isinstance(checks, dict):
+        raise ValueError(message)
+    if not all(_check_passed(checks.get(key)) for key in required_checks):
+        raise ValueError(message)
+
+
+def _validate_standalone_input(source: Any, root: Path) -> None:
+    message = "Standalone result omits its input identity"
+    if not isinstance(source, dict):
+        raise ValueError(message)
+    if not isinstance(source.get("path"), str):
+        raise ValueError(message)
+    input_artifact = artifact(root, Path(source["path"]))
+    if input_artifact["sha256"] != source.get("sha256"):
+        raise ValueError("Standalone input does not match its recorded bytes")
 
 
 def validate_standalone(path: Path, expected_sha: str, required_checks: tuple[str, ...]) -> dict:
@@ -237,18 +299,8 @@ def validate_standalone(path: Path, expected_sha: str, required_checks: tuple[st
     validate_success(
         result, expected_sha=expected_sha, schema="prealpha_standalone_evidence.v1"
     )
-    checks = result.get("checks", {})
-    if not required_checks or not isinstance(checks, dict) or not all(
-        isinstance(checks.get(key), dict) and checks[key].get("status") == "passed"
-        for key in required_checks
-    ):
-        raise ValueError("Standalone evidence does not prove every required stage")
-    source = result.get("input", {})
-    if not isinstance(source, dict) or not isinstance(source.get("path"), str):
-        raise ValueError("Standalone result omits its input identity")
-    input_artifact = artifact(path.parent, Path(source.get("path", "")))
-    if input_artifact["sha256"] != source.get("sha256"):
-        raise ValueError("Standalone input does not match its recorded bytes")
+    _validate_standalone_checks(result.get("checks", {}), required_checks)
+    _validate_standalone_input(result.get("input", {}), path.parent)
     if not result.get("configuration") or not result.get("identities"):
         raise ValueError("Standalone result omits effective configuration or identities")
     return result

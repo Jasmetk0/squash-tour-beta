@@ -10,7 +10,7 @@ import sys
 import traceback
 
 from tools.release_evidence import (
-    ROOT, artifact, environment, gate_state, json_digest, prepare_output,
+    ROOT, CommandSpec, artifact, environment, gate_state, json_digest, prepare_output,
     run_command, sha256_file, source_identity, utc_now, validate_standalone,
     write_json,
 )
@@ -23,19 +23,65 @@ BOOTSTRAP_IDS = ("build_frontend", "build_windows", "desktop_restart", *STANDALO
 CATALOG = ROOT / "tools/release_acceptance_matrix.json"
 
 
+def require(condition: object, reason: str) -> None:
+    if not condition:
+        raise ValueError(reason)
+
+
+def validate_catalog_rows(rows: list[dict]) -> None:
+    require(bool(rows), "Empty repository acceptance catalog")
+    ids = [row["id"] for row in rows]
+    require(len(set(ids)) == len(ids), "Duplicate acceptance scenario IDs")
+    require(set(BOOTSTRAP_IDS).issubset(ids), "Missing bootstrap scenario")
+    for row in rows:
+        require(row.get("required") is True, "Catalog scenario must remain required")
+        require(row.get("default_status") in {"pending", "blocked"},
+                "Unexecuted catalog row cannot imply a pass")
+
+
 def load_catalog() -> dict:
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
-    rows = catalog.get("scenarios", [])
-    ids = [row["id"] for row in rows]
-    if (
-        catalog.get("schema_version") != "prealpha_release_catalog.v1"
-        or not rows or len(set(ids)) != len(ids)
-        or not set(BOOTSTRAP_IDS).issubset(ids)
-        or not all(row.get("required") is True for row in rows)
-        or not all(row.get("default_status") in {"pending", "blocked"} for row in rows)
-    ):
-        raise ValueError("Invalid or incomplete repository acceptance catalog")
+    require(catalog.get("schema_version") == "prealpha_release_catalog.v1",
+            "Unsupported repository acceptance catalog")
+    validate_catalog_rows(catalog.get("scenarios", []))
     return catalog
+
+
+def windows_metadata(package: Path, sha: str) -> dict:
+    metadata = json.loads((package / "build-info.json").read_text(encoding="utf-8"))
+    require(metadata["source_commit"] == sha, "Portable build identifies another source SHA")
+    for filename, key in (
+        ("build-dependencies.txt", "dependency_fingerprint"),
+        ("build-dependencies.lock.txt", "dependency_lock_fingerprint"),
+    ):
+        require(sha256_file(package / filename) == metadata[key],
+                "Portable dependency fingerprint mismatch")
+    reviewed = ROOT / ".github/requirements/windows-preview-win-amd64.lock.txt"
+    require(sha256_file(package / "build-dependencies.lock.txt") == sha256_file(reviewed),
+            "Portable dependency lock differs from reviewed source")
+    return metadata
+
+
+def desktop_result(path: Path, sha: str) -> dict:
+    result = json.loads(path.read_text(encoding="utf-8"))
+    require(result.get("status") == "passed", "Desktop acceptance did not pass")
+    require(result.get("build", {}).get("source_commit") == sha,
+            "Desktop evidence identifies another source SHA")
+    require(bool(result.get("run_id")), "Desktop evidence omits Run identity")
+    require(bool(result.get("revision_path")), "Desktop evidence omits Saved identity")
+    return result
+
+
+def validated_stage_files(target: Path, references: list[dict]) -> list[Path]:
+    require(bool(references), "Standalone stage has no evidence")
+    paths = []
+    for reference in references:
+        path = target / reference["path"]
+        observed = artifact(target, path)
+        require(observed["sha256"] == reference["sha256"],
+                "Standalone stage evidence changed")
+        paths.append(path)
+    return paths
 
 
 def tree_manifest(directory: Path) -> list[dict]:
@@ -119,10 +165,11 @@ class Acceptance:
         self.report["executions"].append(execution)
         self.persist()
         try:
-            result = run_command(
-                argv, cwd=ROOT, evidence=self.output, label=command_id,
+            specification = CommandSpec(
+                argv=argv, cwd=ROOT, label=command_id,
                 timeout=timeout, env_overrides=self.overrides,
             )
+            result = run_command(specification, evidence=self.output)
         except BaseException as exc:
             execution.update(status="failed", finished_at_utc=utc_now(),
                              error=type(exc).__name__ + ": " + str(exc))
@@ -193,20 +240,12 @@ class Acceptance:
         ):
             self.block(("desktop_restart",), "Windows build did not complete")
             return False
+        self.record_windows_build()
+        return True
+
+    def record_windows_build(self) -> None:
         package = ROOT / "dist/SquashEnginePreview"
-        metadata = json.loads((package / "build-info.json").read_text(encoding="utf-8"))
-        if metadata["source_commit"] != self.sha:
-            raise ValueError("Portable build identifies another source SHA")
-        for filename, key in (
-            ("build-dependencies.txt", "dependency_fingerprint"),
-            ("build-dependencies.lock.txt", "dependency_lock_fingerprint"),
-        ):
-            if sha256_file(package / filename) != metadata[key]:
-                raise ValueError("Portable dependency fingerprint mismatch")
-        if sha256_file(package / "build-dependencies.lock.txt") != sha256_file(
-            ROOT / ".github/requirements/windows-preview-win-amd64.lock.txt"
-        ):
-            raise ValueError("Portable dependency lock differs from reviewed source")
+        metadata = windows_metadata(package, self.sha)
         for filename in ("build-dependencies.txt", "build-dependencies.lock.txt"):
             shutil.copyfile(package / filename, self.output / filename)
         manifest = self.output / "windows-build.json"
@@ -217,7 +256,6 @@ class Acceptance:
             files=[manifest, self.output / "build-dependencies.txt",
                    self.output / "build-dependencies.lock.txt"],
         )
-        return True
 
     def desktop(self) -> None:
         if not self.command(
@@ -235,13 +273,7 @@ class Acceptance:
         ):
             return
         result_path = target / "result.json"
-        result = json.loads(result_path.read_text(encoding="utf-8"))
-        if (
-            result.get("status") != "passed"
-            or result.get("build", {}).get("source_commit") != self.sha
-            or not result.get("run_id") or not result.get("revision_path")
-        ):
-            raise ValueError("Desktop acceptance lacks current-build success evidence")
+        result = desktop_result(result_path, self.sha)
         self.passed(
             ("desktop_restart",), configuration=result["build"],
             source={"config_sha256": result["config_sha256"], "run_id": result["run_id"],
@@ -261,54 +293,85 @@ class Acceptance:
             return
         result = validate_standalone(target / "result.json", self.sha, STANDALONE_IDS)
         for identity in STANDALONE_IDS:
-            row = result["checks"][identity]
-            references = row["evidence"]
-            if not references:
-                raise ValueError("Standalone stage has no evidence: " + identity)
-            for reference in references:
-                observed = artifact(target, Path(reference["path"]))
-                if observed["sha256"] != reference["sha256"]:
-                    raise ValueError("Standalone stage evidence changed: " + identity)
-            self.passed(
-                (identity,), configuration=result["configuration"],
-                source={**artifact(self.output, target / result["input"]["path"]),
-                        **result["identities"],
-                        "source_mode": result["source_mode"]},
-                files=[target / "result.json", target / result["input"]["path"],
-                       *[target / reference["path"] for reference in references]],
-            )
-            self.rows[identity]["stage_elapsed_seconds"] = row["elapsed_seconds"]
-            self.rows[identity]["started_at_utc"] = row["started_at_utc"]
-            self.rows[identity]["finished_at_utc"] = row["finished_at_utc"]
+            self.record_standalone_stage(identity, result)
         self.persist()
 
-    def finish(self) -> int:
+    def record_standalone_stage(self, identity: str, result: dict) -> None:
+        target = self.output / "standalone"
+        row = result["checks"][identity]
+        files = validated_stage_files(target, row["evidence"])
+        self.passed(
+            (identity,), configuration=result["configuration"],
+            source={**artifact(self.output, target / result["input"]["path"]),
+                    **result["identities"], "source_mode": result["source_mode"]},
+            files=[target / "result.json", target / result["input"]["path"], *files],
+        )
+        self.rows[identity].update(
+            stage_elapsed_seconds=row["elapsed_seconds"],
+            started_at_utc=row["started_at_utc"],
+            finished_at_utc=row["finished_at_utc"],
+        )
+
+    def invalidate_passed_rows(self) -> None:
+        for row in self.report["checks"]:
+            if row["status"] == "passed":
+                row.update(observed_status="passed", status="failed",
+                           reason="Source identity changed during this attempt")
+
+    def verify_final_source(self) -> None:
         try:
             self.report["source_after"] = source_identity(self.sha)
         except Exception as exc:
             self.report["source_valid"] = False
             self.report["source_error"] = str(exc)
-            for row in self.report["checks"]:
-                if row["status"] == "passed":
-                    row.update(observed_status="passed", status="failed",
-                               reason="Source identity changed during this attempt")
+            self.invalidate_passed_rows()
+
+    def reject_unfinished_rows(self) -> None:
         for row in self.report["checks"]:
             if row["status"] == "running":
                 row.update(status="failed", reason="No validated completion evidence")
-        success = not self.report.get("failure") and self.report["source_valid"] and all(
-            self.rows[identity]["status"] == "passed" for identity in self.selected
-        )
+
+    def layer_succeeded(self) -> bool:
+        if self.report.get("failure"):
+            return False
+        if not self.report["source_valid"]:
+            return False
+        return all(self.rows[identity]["status"] == "passed" for identity in self.selected)
+
+    def finish(self) -> int:
+        self.verify_final_source()
+        self.reject_unfinished_rows()
+        success = self.layer_succeeded()
         self.report["layer_status"] = (
             "inventory_only" if not self.selected else "passed" if success else "failed"
         )
         self.report["finished_at_utc"] = utc_now()
         self.persist()
-        print(json.dumps({
-            "tested_sha": self.sha, "layer": self.layer,
-            "layer_status": self.report["layer_status"],
-            "gate": self.report["gate"], "matrix": str(self.output / "matrix.json"),
-        }, indent=2))
+        print(json.dumps(self.console_report(), indent=2))
         return 0 if success else 1
+
+    def console_report(self) -> dict:
+        return {
+            "tested_sha": self.sha, "layer": self.layer,
+            "layer_status": self.report["layer_status"], "gate": self.report["gate"],
+            "environment": self.report["environment"],
+            "selected_checks": [self.console_check(identity) for identity in self.selected],
+            "commands": [
+                {key: command.get(key) for key in ("id", "status", "returncode", "elapsed_seconds")}
+                for command in self.report["executions"]
+            ],
+            "matrix": str(self.output / "matrix.json"),
+            "matrix_sha256": sha256_file(self.output / "matrix.json"),
+        }
+
+    def console_check(self, identity: str) -> dict:
+        row = self.rows[identity]
+        return {
+            "id": identity, "status": row["status"],
+            "configuration_sha256": row["configuration_sha256"],
+            "input": row["input"],
+            "stage_elapsed_seconds": row.get("stage_elapsed_seconds"),
+        }
 
 
 def main() -> int:

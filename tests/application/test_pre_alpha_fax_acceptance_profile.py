@@ -91,7 +91,7 @@ def test_fax_acceptance_profile_passes_decided_master_v72_scale(monkeypatch) -> 
         world_package_id="official_fax_world",
     )
     monkeypatch.setattr(module, "get_initial_world", lambda *args, **kwargs: world)
-    monkeypatch.setattr(module, "get_run_package_state", lambda *args, **kwargs: object())
+    monkeypatch.setattr(module, "get_run_package_state", lambda *args, **kwargs: SimpleNamespace(package_versions=()))
     monkeypatch.setattr(
         module.CalendarPackageRunAdapter,
         "project_calendar",
@@ -125,7 +125,7 @@ def test_fax_acceptance_profile_reports_all_scale_blockers(monkeypatch) -> None:
         world_package_id="official_fax_world",
     )
     monkeypatch.setattr(module, "get_initial_world", lambda *args, **kwargs: world)
-    monkeypatch.setattr(module, "get_run_package_state", lambda *args, **kwargs: object())
+    monkeypatch.setattr(module, "get_run_package_state", lambda *args, **kwargs: SimpleNamespace(package_versions=()))
     monkeypatch.setattr(
         module.CalendarPackageRunAdapter,
         "project_calendar",
@@ -187,7 +187,7 @@ def test_fax_scale_does_not_hide_incomplete_ranking_points(monkeypatch, tmp_path
         assert event.points_table_complete
         calendar.calendar.events[0] = event
     monkeypatch.setattr(module, "get_initial_world", lambda *a, **kw: world)
-    monkeypatch.setattr(module, "get_run_package_state", lambda *a, **kw: object())
+    monkeypatch.setattr(module, "get_run_package_state", lambda *a, **kw: SimpleNamespace(package_versions=()))
     monkeypatch.setattr(module.CalendarPackageRunAdapter, "project_calendar", staticmethod(lambda *a, **kw: calendar))
 
     profile = _service().inspect(run_id="run", branch_id="branch")
@@ -215,7 +215,7 @@ def test_prepared_scale_requires_writable_saved_context(monkeypatch, damage):
     elif damage == "foreign": session.draft.run_id = "foreign"
     else: session.draft.change_count = 1
     monkeypatch.setattr(module, "get_initial_world", lambda *a, **kw: SimpleNamespace(players=tuple(range(1000)), fingerprint="c"*64, world_package_id="fax"))
-    monkeypatch.setattr(module, "get_run_package_state", lambda *a, **kw: object())
+    monkeypatch.setattr(module, "get_run_package_state", lambda *a, **kw: SimpleNamespace(package_versions=()))
     monkeypatch.setattr(module.CalendarPackageRunAdapter, "project_calendar", staticmethod(lambda *a, **kw: _calendar(80)))
     profile = service.inspect(run_id="run", branch_id="branch")
     assert not profile.ready_for_long_acceptance

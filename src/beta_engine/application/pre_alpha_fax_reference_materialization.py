@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_serializer, model_validator
 
 from beta_engine.application.initial_official_ranking_publication import (
     InitialOfficialRankingPublicationService,
@@ -21,6 +21,10 @@ from beta_engine.application.pre_alpha_fax_acceptance_profile import (
     FAX_ACCEPTANCE_WORLD_TOUR_EDITIONS,
     PreAlphaFaxAcceptanceProfile,
     PreAlphaFaxAcceptanceProfileService,
+)
+from beta_engine.application.pre_alpha_fax_reference_opening import (
+    OPENING_BLOCKER,
+    with_opening_plan,
 )
 from beta_engine.application.ranking_bootstrap_command import RankingBootstrapCommand
 from beta_engine.application.run_container_creation_service import (
@@ -61,6 +65,16 @@ class PreAlphaFaxReferenceRequest(BaseModel):
     )
     best_n: int = Field(default=15, ge=1)
     automatic_retirement_age: int = Field(default=46, ge=16, le=120)
+
+    opening_plan: dict[str, JsonValue] | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_request(self, handler):
+        # Preserve existing unplanned Preview fingerprints and HTTP payloads.
+        result = handler(self)
+        if self.opening_plan is None:
+            result.pop("opening_plan", None)
+        return result
 
     @model_validator(mode="after")
     def validate_release_scale(self) -> PreAlphaFaxReferenceRequest:
@@ -139,7 +153,7 @@ class PreAlphaFaxReferenceMaterializationService:
     ) -> tuple[CanonicalPackageDocument, CanonicalPackageDocument]:
         world = self.world_adapter.build_document(request.world_package_id)
         calendar = self.calendar_adapter.build_document(request.season)
-        return world, calendar
+        return world, with_opening_plan(world, calendar, request.opening_plan)
 
     @staticmethod
     def _calendar_counts(
@@ -365,10 +379,12 @@ class PreAlphaFaxReferenceMaterializationService:
         acceptance = PreAlphaFaxAcceptanceProfileService(
             self.repository._session_factory
         ).inspect(run_id=run.run_id, branch_id=branch_id)
-        if not acceptance.ready_for_long_acceptance:
-            blockers = ", ".join(
-                issue.code for issue in acceptance.issues if issue.severity == "error"
-            )
+        # Storing an approved schedule is allowed before its sporting history
+        # exists. Only this exact, expected blocker permits a blocked copy.
+        errors = [issue.code for issue in acceptance.issues if issue.severity == "error"]
+        expected = [OPENING_BLOCKER] if command.request.opening_plan is not None else []
+        if errors != expected:
+            blockers = ", ".join(errors) or "missing opening plan restriction"
             raise ValueError(
                 "Materialized copied-FAX Run failed its own long-acceptance input gate: "
                 + blockers

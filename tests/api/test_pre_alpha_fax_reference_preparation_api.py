@@ -18,6 +18,7 @@ from beta_engine.infrastructure.db.run_entry_decision_slots import load_saved_ru
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 from beta_engine.infrastructure.db.saved_revision_rankings import load_saved_ranking_component
 from tests.api.fax_reference_points import configure_fax_test_points
+from tests.api.test_player_generation_calendar_gate import _dump
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 from tests.support.fax_reference import (
     FAX_REFERENCE_V1_SOURCE_TREE_HASH,
@@ -206,10 +207,14 @@ def test_real_fax_reference_prepares_entry_and_reopens_at_unresolved_policy(tmp_
     assert compute_source_tree_hash(built_in) == FAX_REFERENCE_V1_SOURCE_TREE_HASH
 
 
+def _opening_plan():
+    path = Path(__file__).resolve().parents[1] / "support/fax_reference_opening_v1.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def _check_opening_timing(branch_url, package_id, calendar, event_ids):
     # Owner-approved dates are inputs, not evidence that these events happened.
-    path = Path(__file__).resolve().parents[1] / "support/fax_reference_opening_v1.json"
-    plan = json.loads(path.read_text(encoding="utf-8"))
+    plan = _opening_plan()
     assert plan["schema_version"] == "fax_reference_opening.v1"
     assert plan["edition_ids"] == event_ids
     assert package_id == CalendarPackageRunAdapter.package_id_for_season(plan["season"])
@@ -334,4 +339,78 @@ def test_fax_graded_points_save_and_reopen_before_w1_application_review(tmp_path
         assert probe["release_policy_gate_fingerprint"] == gate["gate_fingerprint"]
         assert probe["completed_season_count"] == 0
         assert repo.get_branch_saved_revision(revision_id=saved_id) == saved
+    assert compute_source_tree_hash(source.root) == FAX_REFERENCE_V1_SOURCE_TREE_HASH
+
+
+def _check_no_w1_substitution(base_url, branch, profile, db_path):
+    api = base_url + branch + "/authoritative-simulation/pre-alpha"
+    before = _dump(db_path)
+    assert _request("GET", api + "/fax-acceptance-profile") == (200, profile)
+    for path in ("/fax-current-week/ranking-snapshots", "/fax-current-entry"):
+        for method, suffix, args in (
+            ("GET", "/preview", ()),
+            ("POST", "/apply", ({"command_id": "no-w1", "expected_preview_fingerprint": "a" * 64},)),
+        ):
+            code, result = _request(method, api + path + suffix, *args)
+            assert code == 409, result
+            detail = result["detail"]["message"]
+            assert "FAX_PRESTART_EVIDENCE_REQUIRED" in detail and "YW31" in detail, result
+    code, probe = _request("POST", api + "/fax-long-acceptance/probe", {
+        "command_id": "opening-plan-probe", "operator_label": "Admin",
+        "audit_reason": "Check the approved historical opening before starting a parent.",
+    })
+    assert code == 409 and "FAX_PRESTART_EVIDENCE_REQUIRED" in probe["detail"]["message"], probe
+    assert _dump(db_path) == before
+
+
+@pytest.mark.pr_critical
+def test_fax_opening_plan_survives_restart_without_using_the_w1_ranking(tmp_path):
+    source = copy_reference_source(
+        repository_root=Path(__file__).resolve().parents[2],
+        destination=tmp_path / "world-packages/official_fax_world",
+    )
+    path = tmp_path / "fax-opening.db"
+    db = f"sqlite:///{path}"
+    points = tmp_path / "fax-test-points-v1.json"
+    plan = _opening_plan()
+    with _configured_server(db, source.root.parent, points) as server:
+        configure_fax_test_points(server, tmp_path)
+        url = server.base_url + "/run-containers/pre-alpha/fax-reference"
+        request = {
+            "display_name": "FAX approved opening v1", "world_package_id": source.world_id,
+            "seed": 200001, "target_pool_size": 1000, "opening_plan": plan,
+        }
+        code, preview = _request("POST", url + "/preview", request)
+        assert code == 200 and preview["ready_to_materialize"], preview
+        assert preview["request"]["opening_plan"] == plan
+        code, copy = _request("POST", url + "/materialize", {
+            "request": preview["request"], "expected_preview_fingerprint": canonical_hash(preview),
+        })
+        assert code == 201 and copy["authoritative_world_initialized"], copy
+        profile = copy["acceptance_profile"]
+        assert profile["editable_run"] and not profile["ready_for_long_acceptance"]
+        assert profile["initial_player_count"] == 1000 and profile["world_tour_edition_count"] == 80
+        assert [i["code"] for i in profile["issues"] if i["severity"] == "error"] == [
+            "FAX_PRESTART_EVIDENCE_REQUIRED"
+        ]
+        branch = f"/admin/runs/{copy['run_id']}/branches/{copy['branch_id']}"
+        _check_no_w1_substitution(server.base_url, branch, profile, path)
+
+    with _configured_server(db, source.root.parent, points) as reopened:
+        repo = reopened.app.state.runtime.repository
+        scope = {"run_id": copy["run_id"], "branch_id": copy["branch_id"]}
+        saved_id = copy["saved_revision_id"]
+        assert repo.get_branch_revision_state(branch_id=copy["branch_id"]).saved_head_revision_id == saved_id
+        assert repo.verify_branch_saved_revision_hash(revision_id=saved_id)
+        saved = repo.get_branch_saved_revision(revision_id=saved_id)
+        packages = load_saved_run_package_state(saved.payload, **scope)
+        (version,) = [v for v in packages.package_versions if v.package_id == profile["calendar_package_id"]]
+        assert version.provenance["fax_reference_opening"] == plan
+        assert version.source_fingerprint == preview["calendar_source_fingerprint"] == copy["calendar_source_fingerprint"]
+        ranking = load_saved_ranking_component(saved.payload, **scope)
+        assert not ranking.tournament_ranking_snapshot_authorities
+        assert not load_saved_run_entry_decision_slots(saved.payload, **scope)
+        clock = RunCalendar.from_metadata(saved.payload["run"]["run_calendar"])
+        _check_opening_timing(reopened.base_url + branch, version.package_id, clock, plan["edition_ids"])
+        _check_no_w1_substitution(reopened.base_url, branch, profile, path)
     assert compute_source_tree_hash(source.root) == FAX_REFERENCE_V1_SOURCE_TREE_HASH

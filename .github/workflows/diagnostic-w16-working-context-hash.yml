@@ -1,4 +1,4 @@
-name: Diagnostic W16 Working checkpoint hash
+name: Diagnostic 128-player Working checkpoint hash
 
 on:
   push:
@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 32
     env:
       BETA_ENGINE_MATCH_WORKERS: '0'
+      BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
       PYTHONHASHSEED: '0'
       PYTHONPATH: src:.:tests/api
     steps:
@@ -37,12 +38,6 @@ jobs:
           ref: 15f3165364f71f41cf8f9415f462eaa9c4ed97bb
           path: candidate
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: issue-2006-w16-frozen-draw-47348072304
-          run-id: 47348072304
-          path: original-fixture
-          github-token: ${{ github.token }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -50,19 +45,41 @@ jobs:
         run: |
           cmp baseline/.github/requirements/fast-ci-linux.lock.txt candidate/.github/requirements/fast-ci-linux.lock.txt
           python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
-      - name: Prepare and authenticate the W16 uncommitted match
+      - name: Create a real 128-player Saved v2 Run and leave one match unsaved
         working-directory: baseline
         run: |
-          python "$GITHUB_WORKSPACE/harness/scripts/diagnostic_w16_save_checkpoint_hash.py" \
-            prepare "$GITHUB_WORKSPACE/original-fixture" "$GITHUB_WORKSPACE/input"
           python - <<'PY'
           import json
+          import os
           from pathlib import Path
-          folder = Path("../input")
-          metadata = json.loads((folder / "fixture.json").read_text(encoding="utf-8"))
-          (folder / "input.json").write_text(
-              json.dumps({"sha256": metadata["sha256"], "week": 16}), encoding="utf-8"
-          )
+          from scripts import repro_w16_draw_save as repro
+          from tests.api import test_calendar_global_slots as slots
+          from tests.api import test_calendar_tour_flow as tour
+
+          out = Path(os.environ["GITHUB_WORKSPACE"]) / "input"
+          out.mkdir()
+          working = out / "prepare.sqlite"
+          repro.deterministic_ids("working-checkpoint-hash-ab-128")
+          with repro.start(working) as server:
+              slots.ready(server, population=128)
+              opening = tour.inspect(server)
+              if len(opening["players"]) != 128:
+                  raise ValueError("Unexpected population")
+              tour.execute(server, tour.command(opening, "next-slot", name="working-shared-semifinals"))
+              tour.save_tour(server)
+              saved = tour.inspect(server)
+              tour.execute(server, tour.command(saved, "next-match", name="working-unsaved-final"))
+              dirty = tour.inspect(server)
+          if (dirty["saved"] or dirty["saved_head_revision_id"] != saved["saved_head_revision_id"]
+                  or dirty["checkpoint_fingerprint"] == saved["checkpoint_fingerprint"]):
+              raise ValueError("Expected one changed Working checkpoint without a Save")
+          fixture = repro.backup(working, out / "input.sqlite")
+          metadata = {**fixture, "players": 128, "week": dirty["state"]["week"]["week"],
+                      "saved_head": saved["saved_head_revision_id"],
+                      "working_checkpoint_fingerprint": dirty["checkpoint_fingerprint"]}
+          (out / "input.json").write_text(json.dumps(metadata) + "\n", encoding="utf-8")
+          working.unlink()
+          print("WORKING_HASH_INPUT", json.dumps(metadata, sort_keys=True), flush=True)
           PY
       - name: Read the same restarted Working draft in ABBA order
         run: |
@@ -138,14 +155,14 @@ jobs:
                            f' | {row["assembly_hash_s"]:.3f} | {row["peak_rss_mib"]} |')
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
               summary.write("\n".join(table) + "\n")
-          print("W16_WORKING_HASH_ABBA", json.dumps(rows, sort_keys=True), flush=True)
+          print("WORKING_HASH_ABBA", json.dumps(rows, sort_keys=True), flush=True)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: w16-working-checkpoint-hash-evidence
+          name: working-checkpoint-hash-128-evidence
           path: |
-            input/fixture.json
+            input/input.json
             results/*/result.jsonl
             results/*/checkpoint-hash.json
           if-no-files-found: ignore

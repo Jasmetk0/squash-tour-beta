@@ -48,6 +48,8 @@ export function SavedPlayerIdentityPage(): JSX.Element {
     q.data.saved_revision_id === savedHead && q.data.player_id === playerId
   const profile = scoped ? q.data : null
   const player = profile?.identity
+  const editableFork = Boolean(selectedBranch?.forked_from_branch_id
+    && selectedBranch.status === 'active' && !selectedBranch.read_only)
   // The career timeline can be bounded to an earlier ordinal, but the
   // profile finals and paginated match endpoint are always current HEAD.
   // Never mix those later results into the historical career selection.
@@ -75,9 +77,12 @@ export function SavedPlayerIdentityPage(): JSX.Element {
         {ready && q.isSuccess && !q.isFetching && !scoped && <p className="error" role="alert">{cs ? 'Profil neodpovídá vybrané revizi.' : 'Profile does not match selected Saved Revision.'}</p>}
         <button type="button" disabled={!ready||q.isFetching}
           onClick={()=>{void q.refetch()}}>{cs?'Obnovit profil':'Retry profile read'}</button>
-        {profile && !player && <p className="status">{cs
-          ? 'Ověřená identita není v této uložené revizi dostupná. Sportovní údaje nezobrazujeme.'
-          : 'No verified player identity in this Saved Revision. No sporting information is shown.'}</p>}
+        {profile && !player && <p className="status">
+          {cs ? 'Ověřená identita není v této uložené revizi dostupná.' : 'No verified player identity in this Saved Revision.'}
+          {!editableFork && (cs ? ' Sportovní údaje nezobrazujeme.' : ' No sporting information is shown.')}
+        </p>}
+        {profile && !player && editableFork && tab !== 'attributes' &&
+          <button type="button" onClick={() => setTab('attributes')}>{cs ? 'Atributy' : 'Attributes'}</button>}
         {profile && player && <>
           <div className="actions" role="tablist" aria-label={cs ? 'Záložky profilu hráče' : 'Player profile tabs'}
             onKeyDown={event=>{
@@ -139,9 +144,6 @@ export function SavedPlayerIdentityPage(): JSX.Element {
             {profile.ranking_week_ordinal}
           </p>}
           </section>}
-          {tab==='attributes' && branchId && savedHead &&
-            <SavedPlayerAttributesPanel runId={runId} branchId={branchId}
-              savedHead={savedHead} playerId={playerId} cs={cs} />}
           {tab==='career' && <section role="tabpanel" aria-label={cs ? 'Kariéra a výsledky' : 'Career & results'}>
           <SavedPlayerCareerTimeline key={branchId + ':' + savedHead + ':' + playerId}
             runId={runId} branchId={branchId!} savedHead={savedHead!} playerId={playerId} cs={cs} />
@@ -173,6 +175,9 @@ export function SavedPlayerIdentityPage(): JSX.Element {
             ? 'Zdroj: ověřená Saved Revision. Nezahrnuje nepublikované turnaje, legacy kariéru, atributy ani jinou branch.'
             : 'Source: verified Saved Revision. Excludes unpublished tournaments, legacy career, attributes and other Branches.'}</p>
         </>}
+        {tab==='attributes' && profile && (player || editableFork) && branchId && savedHead &&
+          <SavedPlayerAttributesPanel runId={runId} branchId={branchId}
+            savedHead={savedHead} playerId={playerId} cs={cs} canOpenEditor={editableFork} />}
       </>}
     {countryReturn&&<p><Link to={countryReturn}>{cs
       ? '← Zpět na filtrovanou soupisku země' : '← Back to filtered country roster'}</Link></p>}

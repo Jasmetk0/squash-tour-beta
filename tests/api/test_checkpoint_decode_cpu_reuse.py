@@ -542,6 +542,7 @@ def test_histories_differing_only_in_non_finite_floats_never_share_a_state(raw_c
     assert _fingerprint(_decode(body)) == _full(_decode(body)) not in hashes
 
 
+@pytest.mark.pr_critical
 def test_inspect_reuses_only_the_actual_sqlite_prefix_in_its_read_transaction(raw_checkpoint):
     from sqlalchemy import create_engine, update
     from sqlalchemy.orm import Session

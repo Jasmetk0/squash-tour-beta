@@ -1,0 +1,50 @@
+name: ATP Earth Best 14 Two W52 Seasons
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/atp-earth-best14-two-seasons.yml'
+      - 'tests/api/test_atp_earth_best14_season_boundary.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atp-earth-two-seasons-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ranking-expiry-contract:
+    name: Best 14 publication age and expiry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e . pytest
+      - run: python -m pytest tests/domain/test_calendar_season_closing.py -vv --maxfail=1
+      - name: Collect the exact extended acceptance scenario
+        run: |
+          GITHUB_EVENT_NAME=atp_earth_two_w52_seasons \
+            python -m pytest --collect-only -q 'tests/api/test_atp_earth_best14_season_boundary.py::test_atp_earth_w52_best14_points_publish_and_survive_season_transition[two-seasons]'
+
+  two-seasons:
+    needs: ranking-expiry-contract
+    name: 1990–1991 W52 Run, expiry and 1992/W01 / real HTTP and SQLite
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e . pytest
+      - name: Play both test editions and reopen W01 1991 and W01 1992
+        run: |
+          GITHUB_EVENT_NAME=atp_earth_two_w52_seasons \
+            python -m pytest 'tests/api/test_atp_earth_best14_season_boundary.py::test_atp_earth_w52_best14_points_publish_and_survive_season_transition[two-seasons]' -vv -s --maxfail=1 --durations=5

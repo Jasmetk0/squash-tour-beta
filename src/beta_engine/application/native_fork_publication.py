@@ -7,7 +7,7 @@ from beta_engine.infrastructure.db.models import BranchSavedRevisionModel
 from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime
 
 
-def publication_inputs(repository, session, revision):
+def _publication_sources(repository, session, revision):
     # The complete Saved dependency proof precedes this projection; no draft or
     # mutable Run-wide prospect catalog participates in historical publication.
     runtime = load_runtime(revision.payload)
@@ -17,7 +17,18 @@ def publication_inputs(repository, session, revision):
             BranchSavedRevisionModel, runtime.baseline.source_binding.source.revision_id
         ),
     )
-    sources = source_inputs(original, repository, session)
+    return runtime, source_inputs(original, repository, session)
+
+
+def publication_identity_inputs(repository, session, revision):
+    """Reuse the Saved career identity inputs without assembling historical results."""
+    runtime, sources = _publication_sources(repository, session, revision)
+    world, prospects = _publication_world(runtime, sources, revision.payload)
+    return runtime, world, prospects
+
+
+def publication_inputs(repository, session, revision):
+    runtime, sources = _publication_sources(repository, session, revision)
     state = SimpleNamespace(
         **{k: getattr(runtime.tour, k) for k in type(runtime.tour).model_fields}
     )
@@ -36,6 +47,11 @@ def publication_inputs(repository, session, revision):
             (t.pre_tour_turn_pro for t in history if getattr(t, "pre_tour_turn_pro", None)),
             None,
         )
+    world, _ = _publication_world(runtime, sources, revision.payload)
+    return state, world
+
+
+def _publication_world(runtime, sources, payload):
     world = SimpleNamespace(
         run_id=runtime.run_id,
         branch_id=runtime.branch_id,
@@ -46,6 +62,5 @@ def publication_inputs(repository, session, revision):
     )
     from beta_engine.application.native_career_identity import career_world
     from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
-    prospects = load_saved_run_prospect_source(revision.payload, run_id=runtime.run_id) or sources.prospects
-    world = career_world(world, state, runtime.lifecycle, prospects)
-    return state, world
+    prospects = load_saved_run_prospect_source(payload, run_id=runtime.run_id) or sources.prospects
+    return career_world(world, runtime.tour, runtime.lifecycle, prospects), prospects

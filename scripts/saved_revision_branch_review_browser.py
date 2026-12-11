@@ -4,10 +4,24 @@ import argparse
 import json
 import os
 import subprocess
+from urllib.parse import quote
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+
+def assert_native_roster(page, web, native_branch, player):
+    from playwright.sync_api import expect
+
+    branch = quote(native_branch["branch_id"], safe="")
+    player_id = quote(player.player_id, safe="")
+    path = f"/admin/runs/run/players?branch={branch}"
+    page.goto(web + path)
+    link = page.get_by_role("link", name=player.name, exact=True)
+    expect(link).to_have_attribute("href", f"/admin/runs/run/people/{player_id}?branch={branch}")
+    link.click()
+    expect(page.get_by_role("heading", name=player.name, exact=True)).to_be_visible()
 
 
 def main():
@@ -40,6 +54,7 @@ def main():
             server, display_name="Browser reviewed Branches"
         )
         repo, native_head = setup(server, RunCalendar(7, 1, 2030, 3), 4)
+        roster_player = repo.get_initial_world(run_id="run", branch_id="branch").players[0]
         native_original = repo.get_branch_saved_revision(
             revision_id=native_head["revision_id"]
         )
@@ -200,6 +215,9 @@ def main():
                             if language == "en"
                             else "Otevřít vytvořenou větev v Adminu",
                         ).click()
+                        before_roster = _dump(path)
+                        assert_native_roster(page, web, native_branch, roster_player)
+                        assert _dump(path) == before_roster
                         page.goto(
                             f"{web}/admin/runs/run/tour/editions?branch={native_branch['branch_id']}"
                         )

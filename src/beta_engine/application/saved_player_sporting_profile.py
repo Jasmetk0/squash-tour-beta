@@ -40,12 +40,7 @@ class SavedPlayerSportingProfile(BaseModel):
     sporting: SavedPlayerSportingValues | None = None
 
 
-def resolve_saved_player_sporting_profile(repository, revision, *, player_id, proofs):
-    """The caller must authenticate this exact revision through the Saved lineage gate."""
-    profile = SavedPlayerSportingProfile(
-        run_id=revision.run_id, branch_id=revision.branch_id,
-        saved_revision_id=revision.revision_id, player_id=player_id,
-    )
+def _saved_checkpoint(repository, revision, proofs):
     content = revision.payload.get("content", {})
     if NATIVE_FORK_KEY in content:
         checkpoint = load_runtime(revision.payload)
@@ -60,6 +55,18 @@ def resolve_saved_player_sporting_profile(repository, revision, *, player_id, pr
                 _global_value_proofs=proofs, _repository=repository,
             )
     else:
+        return None
+    return checkpoint
+
+
+def resolve_saved_player_sporting_profile(repository, revision, *, player_id, proofs):
+    """The caller must authenticate this exact revision through the Saved lineage gate."""
+    profile = SavedPlayerSportingProfile(
+        run_id=revision.run_id, branch_id=revision.branch_id,
+        saved_revision_id=revision.revision_id, player_id=player_id,
+    )
+    checkpoint = _saved_checkpoint(repository, revision, proofs)
+    if checkpoint is None:
         return profile
     player = next((record for record in checkpoint.players if record.player_id == player_id), None)
     if player is None:

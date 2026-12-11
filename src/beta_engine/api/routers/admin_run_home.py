@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import text
 
 from beta_engine.api.deps import ApiRuntime, get_runtime
 from beta_engine.api.deps import get_run_saved_revision_history_service
@@ -22,11 +21,6 @@ from beta_engine.application.run_saved_tour_read_model import (
 from beta_engine.application.saved_player_match_detail import (SavedPlayerMatchDetail, resolve_saved_player_match_detail)
 from beta_engine.infrastructure.db.simulation_slot_state import load_saved_simulation_slot_component
 from beta_engine.application.saved_player_profile import (SavedPlayerProfile, resolve_saved_player_profile)
-from beta_engine.application.saved_player_sporting_profile import (
-    SavedPlayerSportingProfile, resolve_saved_player_sporting_profile,
-)
-from beta_engine.infrastructure.db.models import RunBranchModel
-from beta_engine.infrastructure.db.native_fork_runtime_state import native_read_proof_scope
 from beta_engine.application.saved_players_inventory import (SavedPlayersInventory, resolve_saved_players_inventory)
 from beta_engine.application.saved_player_match_history import (SavedPlayerMatchHistory, resolve_saved_player_match_history)
 from beta_engine.application.run_home_player_identity import (
@@ -374,45 +368,6 @@ def get_saved_player_profile(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail={"code": "saved_player_profile_unavailable", "message": str(exc)},
-        ) from exc
-
-
-@router.get("/player-profiles/{player_id}/attributes", response_model=SavedPlayerSportingProfile)
-def get_saved_player_sporting_profile(
-    run_id: str,
-    branch_id: str,
-    player_id: str,
-    runtime: Annotated[ApiRuntime, Depends(get_runtime)],
-    expected_saved_head: Annotated[str, Query(min_length=1, max_length=128)],
-) -> SavedPlayerSportingProfile:
-    """Read the selected player's attributes from the requested current Saved HEAD."""
-    if not player_id or len(player_id) > 128 or player_id.strip() != player_id:
-        raise HTTPException(status_code=422, detail="Invalid player identifier")
-    repository = runtime.repository
-    try:
-        with repository._session_factory() as session, native_read_proof_scope():
-            session.execute(text("BEGIN"))
-            branch = session.get(RunBranchModel, branch_id)
-            if branch is None or branch.run_id != run_id:
-                raise HTTPException(status_code=404, detail="Product Run / Branch was not found")
-            if branch.saved_head_revision_id != expected_saved_head:
-                raise ValueError("Selected Saved HEAD changed")
-            proofs = {}
-            state = repository._validated_branch_revision_state_in_session(
-                session=session, branch=branch, sporting_component_proofs=proofs,
-            )
-            revision = state.saved_revision
-            if (revision.run_id, revision.branch_id, revision.revision_id) != (
-                run_id, branch_id, expected_saved_head,
-            ):
-                raise ValueError("Saved sporting profile belongs to another revision")
-            return resolve_saved_player_sporting_profile(
-                repository, revision, player_id=player_id, proofs=proofs,
-            )
-    except (ValueError, KeyError, TypeError) as exc:
-        raise HTTPException(
-            status_code=409,
-            detail={"code": "saved_player_sporting_profile_unavailable", "message": str(exc)},
         ) from exc
 
 

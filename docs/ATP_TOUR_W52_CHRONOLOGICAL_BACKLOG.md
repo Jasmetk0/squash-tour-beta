@@ -135,6 +135,21 @@ Category určuje dobovou příslušnost, Series identitu turnaje a Edition konkr
 
 Rozšířený [HTTP/SQLite test](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48800539193/job/150037733473) v #2045 na commitu `afd9eb567c31b834dbcec87acc12df0a2b801c6c` prošel za 233,23 s. Na téže Timeline přes Preview, Confirm a explicitní Save přidal oddělený testovací Setup Grand Slamů s jednou kategorií, čtyřmi sériemi a osmi kalendářními výskyty. Po restartu načetl shodné verze a obsah všech zdrojů, ověřil reference mezi typy balíčků a načetl původní mapování 151 výskytů ATP Tour. Grand Slamy používají syntetickou fixture. Produkční balíček Grand Slamů, jeho mapování, výběr v Adminu a odehrání zůstávají otevřené.
 
+### Grand Slamy 1990–1991 v projekci W52
+
+| Série | 1990 | 1991 | Týdny obou sezon při offsetu 1 |
+| --- | --- | --- | --- |
+| Australian Open | 15.1.–28.1. | 14.1.–27.1. | W03–W04 |
+| Roland Garros | 28.5.–10.6. | 27.5.–9.6. | W22–W23 |
+| Wimbledon | 25.6.–8.7. | 24.6.–7.7. | W26–W27 |
+| US Open | 27.8.–9.9. | 26.8.–8.9. | W35–W36 |
+
+Data vycházejí z [archivní inventury #1903 na `4174cc99`](https://github.com/Jasmetk0/squash-tour-beta/blob/4174cc9993f155c5f30178fb9b1e6f4de219004c/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json#L709). Jde o archivní hranice hlavní soutěže. Termíny kvalifikace a nominální okna jednotlivých kol mají vlastní důkazy v profilech.
+
+V [#2045](https://github.com/Jasmetk0/squash-tour-beta/pull/2045) test na commitu `8791c5491bbb97bc3982f7acc8ed3775c818f47b` čte po restartu uložené payloady všech osmi oken a promítá je stejným mapovačem jednotlivých výskytů, jaký používá ATP Tour, do ověřeného Run kalendáře. Samostatný přepočet všech osmi intervalů z dat v inventuře potvrdil tabulku. Výsledek běhu je v [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48812428692).
+
+Pro akceptaci Admin náhledu potřebuje Grand Slam zdroj vlastní čtení z přesné Saved revize a promítnutí na stejný Run Calendar. [Stávající čtení ATP Tour](https://github.com/Jasmetk0/squash-tour-beta/blob/048a4f50b0675b8a787eb81ef106f70e6cc9b389/src/beta_engine/application/atp_saved_snapshot_week_preview.py#L28) je svázáno s jeho Calendar balíčkem a celým katalogem 2 407 výskytů. Minimální integrační scénář pro koordinaci s Workem je po restartu zobrazit osm Grand Slam oken z jejich vlastních verzovaných listů, vrátit zachované původní termíny a týdny z tabulky a ověřit shodný výstup ATP Tour. Jde o požadavek na čtení kalendáře, bez udělení oprávnění založit sportovní edici.
+
 ## Návaznost na historický Run
 
 Cílový integrační scénář je souvislý ATP Earth W52 Run od roku 1990. Začíná uložením připnutých balíčků a vznikem vygenerované počáteční populace. Postupně navazuje odehrání podporovaných edic, celý ročník 1990, Save/restart, sezona 1991 a otevření W01 1992 s rankingem, historií a další generací hráčů. K úplné akceptaci §31.41 patří všech osm Grand Slamů obou sezon. První technické průchody a průběžná měření atributů, populace a síly zemí mají vlastní evidenci pokrytí a výsledků. Historické seznamy ani nouzové testovací profily se nevykazují jako plně odehraná sezona.

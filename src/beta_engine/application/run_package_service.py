@@ -356,11 +356,20 @@ class RunPackageService:
                         )
         player_review = None
         if player_application is not None:
-            from beta_engine.application.player_package_run_review import prepare_player_application_review
+            from beta_engine.application.player_package_run_review import (
+                prepare_player_application_review, package_application_blockers,
+            )
             player_review, _ = prepare_player_application_review(
                 session, self.repository, run_id=run_id, branch_id=branch_id,
                 document=document, old=state, application=player_application,
             )
+            blockers = package_application_blockers(
+                document=document, application=player_application,
+                invalid=invalid, conflicts=conflicts,
+            )
+            if blockers:
+                player_review["can_apply"] = False
+                player_review["errors"] = sorted(set(player_review["errors"] + blockers))
         return PackagePreview(
             player_review=player_review,
             document=document,

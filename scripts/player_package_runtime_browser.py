@@ -178,8 +178,8 @@ def run_runtime_browser(browser, server, web, root, expect) -> dict:
         try:
             page.goto(_apply_url(web, source["package_id"], run, branch))
             expect(page.get_by_role("heading", name="Apply Player Package to a Run", exact=True)).to_be_visible()
-            expect(page.get_by_label("Run", exact=True)).to_have_value(run)
-            expect(page.get_by_label("Branch", exact=True)).to_have_value(branch)
+            expect(page.get_by_role("combobox", name="Run", exact=True)).to_have_value(run)
+            expect(page.get_by_role("combobox", name="Branch", exact=True)).to_have_value(branch)
             expect(page.get_by_role("button", name="Prepare preview", exact=True)).to_be_enabled()
             reviewed = _preview(page, paths)
             if width == 52:
@@ -239,11 +239,26 @@ def run_runtime_browser(browser, server, web, root, expect) -> dict:
                 lambda: panel.get_by_role("button", name="Verify exact replay", exact=True).click(),
             )
             assert replay["exact_replay"] and replay["result"] == match["result"]
-            # The parent page refreshes its actual Working Draft after the
-            # nested panel's command, then exposes the same explicit whole-Draft Save.
-            page.get_by_role("button", name="Reload Saved and Working", exact=True).click()
-            expect(page.get_by_text("Contains unsaved changes", exact=False)).to_be_visible()
-            saved = _save(page, paths, expect)
+            if width == 61:
+                # The existing match panel also performs a genuine reviewed Save.
+                save_review = _response(
+                    page, "GET", paths["match"] + "/save/preview",
+                    lambda: panel.get_by_role("button", name="Review manual Save", exact=True).click(),
+                )
+                assert save_review["can_save"] and save_review["calendar_match_fingerprint"] == played["fingerprint"]
+                save_button = panel.get_by_role("button", name="Save revision", exact=True)
+                expect(save_button).to_be_disabled()
+                panel.get_by_label("Confirm new Saved Revision.", exact=True).check()
+                saved = _response(page, "POST", paths["match"] + "/save", save_button.click, status=201)
+                expect(panel.get_by_text("Match saved to a new immutable revision. Verify the refreshed HEAD.", exact=True)).to_be_visible()
+                page.get_by_role("button", name="Reload Saved and Working", exact=True).click()
+                expect(page.get_by_text("Matches its Saved base", exact=False)).to_be_visible()
+            else:
+                # The parent refreshes Working after the nested command and
+                # exposes the explicit whole-Draft Save for the same match.
+                page.get_by_role("button", name="Reload Saved and Working", exact=True).click()
+                expect(page.get_by_text("Contains unsaved changes", exact=False)).to_be_visible()
+                saved = _save(page, paths, expect)
             match_head = saved["saved_revision"]["revision_id"]
             panel = _open_match(page, expect)
             expect(panel.get_by_text("Status: Saved", exact=False)).to_be_visible()

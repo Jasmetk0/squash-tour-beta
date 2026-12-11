@@ -181,7 +181,7 @@ class PlayerPackageStandaloneMatchService:
                 draft_schema_version=RUN_WORKING_DRAFT_SCHEMA_VERSION,
                 changes_json=json.dumps(
                     json.loads(draft.changes_json) + [{
-                        "kind": "calendar_standalone_match", "fingerprint": match.fingerprint,
+                        "kind": "player_package_standalone_match", "fingerprint": match.fingerprint,
                     }], sort_keys=True, separators=(",", ":"),
                 ),
             )).rowcount

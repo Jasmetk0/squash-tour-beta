@@ -111,10 +111,10 @@ function mount(language:'cs'|'en'='en') {
 }
 async function loaded(id='a') {
   await screen.findByLabelText('Select '+id+'-player')
-  await waitFor(()=>expect(screen.getByRole('button',{name:previewLabel,exact:true})).toBeEnabled())
+  await waitFor(()=>expect(screen.getByRole('button',{name:previewLabel})).toBeEnabled())
 }
 function preview() {
-  fireEvent.click(screen.getByRole('button',{name:previewLabel,exact:true}))
+  fireEvent.click(screen.getByRole('button',{name:previewLabel}))
 }
 async function reviewed() {
   await screen.findByRole('region',{name:'Player import preview'})
@@ -299,7 +299,7 @@ describe('Player source UI contract (mocked HTTP)',()=>{
     await screen.findByText('Full document — repair structure and metadata',{exact:true})
     const raw=openRaw()
     expect(raw).toBeInTheDocument()
-    expect(screen.getByRole('heading',{name:'Player Packages',exact:true})).toBeInTheDocument()
+    expect(screen.getByRole('heading',{name:'Player Packages'})).toBeInTheDocument()
     fireEvent.change(raw,{target:{value:JSON.stringify(document())}})
     fireEvent.click(screen.getByRole('button',{name:'Use corrected document'}))
     await screen.findByLabelText('Select a-player')

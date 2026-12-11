@@ -1,20 +1,22 @@
 """Actual Player Package HTTP -> Package authority -> SQLite -> Save -> restart.
 
 Every player/country is synthetic. No direct writes install population or match
-outcomes; the only direct service call injects a failure inside the real authority
-transaction to verify rollback of source, allocation, runtime and Draft together.
+outcomes. Fault injection verifies the real authority transaction; one deliberate
+SQLite marker corruption checks that reads and Save reject forged Draft evidence.
 """
 from __future__ import annotations
 
 from copy import deepcopy
+import json
 from urllib.parse import quote
 
 import pytest
+from sqlalchemy import select
 
 from beta_engine.application.run_package_service import RunPackageService
 from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageType
 from beta_engine.infrastructure.db.initial_world_state import get_initial_world
-from beta_engine.infrastructure.db.models import BranchSavedRevisionModel
+from beta_engine.infrastructure.db.models import BranchSavedRevisionModel, BranchWorkingDraftModel
 from tests.api.test_player_generation_calendar_gate import _dump
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 from tests.domain.test_player_package_runtime import sources
@@ -199,7 +201,52 @@ def test_player_setup_two_runs_save_restart_and_actual_match(tmp_path, width):
         assert len(match["result"]["rally_log"]["events"]) > 20
         assert _request("POST", base["match"] + "/simulate", command) == (201, played)
         assert _request("GET", base["match"])[1]["saved"] is False
-        saved = save(server, run, branch)
+        if width == 52:
+            # The new marker is a capability proof, not a bypass for arbitrary
+            # Dirty changes. Corrupt only its hash, preserve the actual match,
+            # and require both the read and generic Save to fail closed.
+            with repo._session_factory.begin() as session:
+                draft = session.scalar(select(BranchWorkingDraftModel).where(
+                    BranchWorkingDraftModel.run_id == run,
+                    BranchWorkingDraftModel.branch_id == branch,
+                ))
+                original_changes = draft.changes_json
+                version = draft.draft_version
+                assert json.loads(original_changes) == [{
+                    "kind": "player_package_standalone_match",
+                    "fingerprint": played["fingerprint"],
+                }]
+                draft.changes_json = json.dumps([{
+                    "kind": "player_package_standalone_match",
+                    "fingerprint": "0" * 64,
+                }])
+            corrupted = _dump(path)
+            assert _request("GET", base["draft"])[0] == 409
+            rejected_code, rejected_save = _request("POST", base["draft"] + "/save", {
+                "expected_draft_version": version,
+            })
+            assert rejected_code == 409, rejected_save
+            assert _dump(path) == corrupted
+            with repo._session_factory.begin() as session:
+                draft = session.scalar(select(BranchWorkingDraftModel).where(
+                    BranchWorkingDraftModel.run_id == run,
+                    BranchWorkingDraftModel.branch_id == branch,
+                ))
+                draft.changes_json = original_changes
+            saved = save(server, run, branch)
+        else:
+            # The existing match panel exposes its own reviewed explicit Save.
+            # Exercise that public path as well as generic whole-Working Save.
+            code, match_save_preview = _request("GET", base["match"] + "/save/preview")
+            assert code == 200 and match_save_preview["can_save"], match_save_preview
+            assert match_save_preview["has_unsaved_changes"]
+            assert match_save_preview["calendar_match_fingerprint"] == played["fingerprint"]
+            code, saved = _request("POST", base["match"] + "/save", {
+                "expected_draft_version": match_save_preview["draft_version"],
+                "expected_calendar_match_fingerprint": played["fingerprint"],
+            })
+            assert code == 201, saved
+            assert _request("GET", base["draft"])[1]["status"] == "clean"
         match_head = saved["saved_revision"]["revision_id"]
         assert saved["saved_revision"]["payload"]["content"]["calendar_standalone_match"]["state"] == match
         assert _request("GET", base["match"])[1]["saved"] is True
@@ -307,3 +354,64 @@ def test_generic_definitions_only_cannot_replace_materialized_source(tmp_path):
         assert live_world(server, run, branch).fingerprint == old_world.fingerprint
         save(server, run, branch)
         assert live_world(server, run, branch).fingerprint == old_world.fingerprint
+
+
+def test_player_preview_blocks_same_version_source_divergence_before_save(tmp_path):
+    path = tmp_path / "source-divergence-player.sqlite"
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        run, branch = new_run(server, width=52, name="Synthetic source divergence")
+        base = urls(server, run, branch)
+        document = setup_document(52)
+        first_options = application("stage-original-definitions", document)
+        first_options["materialize"] = False
+        first_body = {
+            "document": document.model_dump(mode="json"),
+            "application": first_options,
+        }
+        code, first_preview = _request("POST", base["player"] + "/preview", first_body)
+        assert code == 200 and first_preview["player_review"]["can_apply"], first_preview
+        repo = server.app.state.runtime.repository
+        original_head = first_preview["saved_head_revision_id"]
+        original_saved = saved_bytes(repo, original_head)
+        code, applied = _request(
+            "POST", base["player"] + "/confirm", confirmation(first_body, first_preview)
+        )
+        assert code == 200, applied
+        assert _request("GET", base["draft"])[1]["status"] == "dirty"
+        assert live_world(server, run, branch) is None
+
+        # A distinct source body cannot reuse v1, even while the first import
+        # only exists in Working. This is a package-history conflict independent
+        # of runtime materialization and its frozen-player guard.
+        players = document.children[1]
+        changed_payload = deepcopy(players.entities[0].payload)
+        changed_payload["given_name"] = "Divergent synthetic identity"
+        changed = players.model_copy(update={
+            "entities": (
+                players.entities[0].model_copy(update={"payload": changed_payload}),
+                *players.entities[1:],
+            ),
+        })
+        assert changed.source_version == players.source_version == 1
+        assert changed.source_fingerprint != players.source_fingerprint
+        blocked_options = application("reject-divergent-v1", changed)
+        blocked_options["materialize"] = False
+        blocked_body = {
+            "document": changed.model_dump(mode="json"),
+            "application": blocked_options,
+        }
+        before = _dump(path)
+        code, blocked = _request("POST", base["player"] + "/preview", blocked_body)
+        assert code == 200, blocked
+        assert "synthetic-players@1:source_history_divergence" in blocked["conflicts"]
+        assert blocked["player_review"]["can_apply"] is False
+        assert blocked["player_review"]["errors"]
+        assert _dump(path) == before
+        code, rejected = _request(
+            "POST", base["player"] + "/confirm", confirmation(blocked_body, blocked)
+        )
+        assert code == 409, rejected
+        assert _dump(path) == before
+        assert saved_bytes(repo, original_head) == original_saved
+        assert live_world(server, run, branch) is None
+        assert _request("GET", base["roster"])[1]["total"] == 0

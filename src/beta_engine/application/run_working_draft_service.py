@@ -88,6 +88,7 @@ class RunWorkingDraftService:
         expected_package_fingerprint = None
         expected_lab_draft_fingerprint = None
         expected_health_fingerprint = None
+        expected_player_match_fingerprint = None
         if draft.proposed_viewer_branch_id == draft.saved_viewer_branch_id:
             with self.repository._session_factory() as session:
                 package_state = get_run_package_state(
@@ -122,12 +123,19 @@ class RunWorkingDraftService:
                     saved_lab_draft_state.fingerprint if saved_lab_draft_state else None
                 )
                 health_changed = current_health_component != saved_health_component
+                if saved_revision.payload.get("content", {}).get("initial_world", {}).get("state", {}).get("schema_version") == "initial_world_state.v3":
+                    from beta_engine.application.player_package_working_draft import pending_player_package_match_fingerprint
+                    expected_player_match_fingerprint = pending_player_package_match_fingerprint(
+                        session, run_id=run_id, branch_id=branch_id,
+                        saved_revision=saved_revision,
+                    )
                 changed_component_count = sum(
                     int(changed)
                     for changed in (
                         package_changed,
                         lab_draft_changed,
                         health_changed,
+                        expected_player_match_fingerprint is not None,
                     )
                 )
                 if changed_component_count > 1:
@@ -155,6 +163,8 @@ class RunWorkingDraftService:
             expected_run_package_fingerprint=expected_package_fingerprint,
             expected_run_tournament_lab_draft_fingerprint=expected_lab_draft_fingerprint,
             expected_player_health_fingerprint=expected_health_fingerprint,
+            **({"expected_calendar_match_fingerprint": expected_player_match_fingerprint}
+               if expected_player_match_fingerprint is not None else {}),
             revision_id=revision_id,
             audit_event_id=audit_event_id,
         )

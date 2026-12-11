@@ -115,3 +115,40 @@ def prepare_player_application_review(
         review["can_apply"] = False
         review["errors"] = [str(exc)]
     return review, prepared
+
+
+def package_application_blockers(*, document, application, invalid, conflicts) -> list[str]:
+    """Mirror Package Confirm selection gates in the Player review.
+
+    Soft unresolved dependencies remain reviewable definitions. Materialization
+    has its own stronger country/runtime checks in prepare_player_runtime.
+    """
+    intent = PlayerApplicationIntent.model_validate(application)
+    selected = set(intent.selected_entities)
+    packages = {label.split("/", 1)[0] for label in selected}
+    resolutions = intent.conflict_resolutions
+    blockers = [label + ":invalid_definition" for label in invalid if label in selected]
+    reviewed_resolutions = set()
+    for conflict in conflicts:
+        if conflict.endswith(":incompatible_reference"):
+            source, target = conflict.split("->", 1)
+            if source in selected or target.rsplit(":", 1)[0] in selected:
+                blockers.append(conflict)
+        elif conflict.endswith((":local_divergence", ":materialized_definition")):
+            label, kind = conflict.rsplit(":", 1)
+            reviewed_resolutions.add(label)
+            if label in selected and (
+                resolutions.get(label) not in {"keep_run", "use_source"}
+                or kind == "materialized_definition" and resolutions.get(label) != "keep_run"
+            ):
+                blockers.append(conflict + ":explicit_resolution_required")
+        elif conflict.endswith((
+            "source_history_divergence", "divergent_ancestry",
+            "package_type_changed", "source_version_downgrade",
+        )):
+            package = conflict.split("@", 1)[0].split(":", 1)[0]
+            if package == document.package_id or package in packages:
+                blockers.append(conflict)
+    blockers.extend(label + ":unreviewed_resolution" for label in resolutions
+                    if label not in reviewed_resolutions)
+    return sorted(set(blockers))

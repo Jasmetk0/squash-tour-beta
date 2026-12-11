@@ -25,7 +25,11 @@ from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.rankings.official import RankingWeek, load_official_ranking_snapshot
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.edition_entry_timing import (
-    EditionEntryTiming, resolve_entry_timing, entry_window_at,
+    PrestartEntryTiming, parse_entry_timing, resolve_entry_timing, entry_window_at,
+)
+from beta_engine.application.prestart_entry_timing import historical_preview, planned_opening
+from beta_engine.domain.tournaments.prestart_entry import (
+    BINDING, edition_version, resolve_records,
 )
 from beta_engine.infrastructure.db.models import (
     AuthoritativeWorldStateModel, PublishedOfficialRankingModel,
@@ -76,7 +80,7 @@ class RunEditionEntryTimingService:
         old = event.event_level_overrides.get(TIMING_KEY)
         if TIMING_KEY in event.event_level_overrides:
             # A malformed saved input is not silently normalized away by editing.
-            old_timing = EditionEntryTiming.model_validate_json(json.dumps(old))
+            old_timing = parse_entry_timing(old)
             resolve_entry_timing(old_timing, play)
             old = old_timing.model_dump(mode="json")
         blockers = []
@@ -87,6 +91,19 @@ class RunEditionEntryTimingService:
         except RunPackageConflictError as exc:
             writable = False
             blockers.append({"code": "scope_not_writable", "detail": str(exc)})
+        if isinstance(timing, PrestartEntryTiming):
+            existing = TournamentRankingSnapshotAuthorityStore(session).get(
+                run_id=run_id, branch_id=branch_id, event_id=event_id)
+            if existing is not None:
+                raise ValueError("An existing Run ranking cannot be replaced with historical evidence")
+            return historical_preview(state=state, entity=entity, play=play, timing=timing,
+                old=old, resolved=resolved, branch=branch, draft=draft, blockers=blockers)
+        if BINDING in event.event_level_overrides or isinstance(parse_entry_timing(old) if old else None, PrestartEntryTiming):
+            raise ValueError("An opened historical Entry process cannot be retimed")
+        if "native_announcement_week" in event.event_level_overrides:
+            notice = RunWeekPosition.model_validate_json(json.dumps(event.event_level_overrides["native_announcement_week"]))
+            if notice.calendar != play.calendar or notice.ordinal + 1 > timing.main_open.ordinal:
+                raise ValueError("One full week of public notice required before Main")
         supported = True
         try:
             require_supported_legacy_sporting_calendar(
@@ -113,7 +130,7 @@ class RunEditionEntryTimingService:
         # Bind a missing snapshot later without changing an already opened plan.
         timing_locked = current is not None and current.ordinal >= min(
             resolved["main_open"].ordinal,
-            EditionEntryTiming.model_validate_json(json.dumps(old)).main_open.ordinal if old else resolved["main_open"].ordinal,
+            parse_entry_timing(old).main_open.ordinal if old else resolved["main_open"].ordinal,
         ) and old != configuration
         if timing_locked:
             blockers.append({"code": "entry_timing_locked", "detail": "An opened Entry process cannot be retimed by this preparation command"})
@@ -180,15 +197,26 @@ class RunEditionEntryTimingService:
     def inspect(self, *, run_id, branch_id, package_id, event_id):
         with self.packages.repository._session_factory() as session:
             session.execute(text("BEGIN"))
-            *_, event, play = self._context(session, run_id, branch_id, package_id, event_id)
+            _, _, _, state, entity, event, play = self._context(session, run_id, branch_id, package_id, event_id)
             raw = event.event_level_overrides.get(TIMING_KEY)
             if TIMING_KEY not in event.event_level_overrides:
+                plan = planned_opening(state, entity, play)
+                details = [{"code": "entry_timing_missing", "detail": "Configure explicit Main opening week"}]
+                schedule = {}
+                if plan:
+                    schedule["planned_timing"] = plan.model_dump(mode="json")
+                    _, missing = resolve_records(state, entity, plan, play)
+                    details.extend(missing)
+                elif play.ordinal < 4:
+                    details.append({"code": "earlier_preparation_required",
+                                    "detail": "Notice W1 and standard Main W2 plus Qualification require play W5 or later. Supply earlier history."})
                 return {"run_id": run_id, "branch_id": branch_id, "package_id": package_id,
+                        "edition_version": edition_version(entity), **schedule,
                         "event_id": event_id, "timing": None, "preflight_status": "missing_content",
-                        "blockers": [{"code": "entry_timing_missing", "detail": "Configure explicit Main opening week; no lead time is inferred from play week"}],
+                        "blockers": details,
                         "automatic_eligibility_status": "not_implemented"}
             return self._preview(session, run_id=run_id, branch_id=branch_id, package_id=package_id,
-                                 event_id=event_id, timing=EditionEntryTiming.model_validate_json(json.dumps(raw)))
+                                 event_id=event_id, timing=parse_entry_timing(raw))
 
     def confirm(self, *, run_id, branch_id, package_id, event_id, timing, command_id,
                 expected_preview_fingerprint, operator_label, audit_reason):
@@ -221,7 +249,7 @@ class RunEditionEntryTimingService:
                 raise RunPackageConflictError("Entry timing preview changed since review")
             if not preview["can_confirm_configuration"]:
                 raise RunPackageConflictError("Entry timing configuration is blocked")
-            _, _, _, _, entity, _, _ = self._context(session, run_id, branch_id, package_id, event_id)
+            _, _, _, state, entity, _, play = self._context(session, run_id, branch_id, package_id, event_id)
             payload = deepcopy(entity.payload)
             payload.setdefault("event_level_overrides", {})[TIMING_KEY] = timing.model_dump(mode="json")
             # The explicit review is part of the local Calendar edit even when
@@ -232,11 +260,17 @@ class RunEditionEntryTimingService:
                 "command_id": command_id, "operator_label": operator_label,
                 "audit_reason": audit_reason,
             }
+            historical = None
+            if isinstance(timing, PrestartEntryTiming):
+                historical, missing = resolve_records(state, entity, timing, play)
+                if missing:
+                    raise RunPackageConflictError("Missing historical records")
+                payload["event_level_overrides"][BINDING] = historical.model_dump(mode="json")
             state = self.packages._edit_entity_in_session(session, run_id=run_id, branch_id=branch_id,
                 run_local_id=entity.run_local_id, payload=payload,
                 expected_draft_version=preview["draft_version"], expected_state_fingerprint=preview["state_fingerprint"])
-            authority = None
-            if preview["ranking_will_be_bound"]:
+            authority = historical
+            if historical is None and preview["ranking_will_be_bound"]:
                 position = preview["resolved"]["ranking_publication_week"]
                 authority = TournamentRankingSnapshotAuthorityStore(session).adopt(
                     run_id=run_id, branch_id=branch_id, event_id=event_id,

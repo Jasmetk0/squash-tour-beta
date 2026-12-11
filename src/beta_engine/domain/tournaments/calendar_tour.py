@@ -50,8 +50,10 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 )
 
 
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.tournaments.prestart_entry import canonical_announcement_week
 from beta_engine.domain.tournaments.native_canonical_knockout import (
-    NativeCanonicalDrawBinding, is_canonical_edition, canonical_announcement_week,
+    NativeCanonicalDrawBinding, is_canonical_edition,
     saved_ranked_point_table, validate_ranked_publication_week,
 )
 
@@ -69,7 +71,7 @@ class CalendarTourEdition(FrozenInput):
     edition_id: str = Field(min_length=3, max_length=80)
     name: str = Field(min_length=1, max_length=160)
     week: RunWeekPosition
-    announcement_week: RunWeekPosition
+    announcement_week: RunWeekPosition | PrestartWeek
     # v1 retains its sequential executor. v2 uses the shared Branch slot ledger.
     start_slot: int = Field(ge=1)
     simulation_seed: int = 1
@@ -111,6 +113,8 @@ class CalendarTourEdition(FrozenInput):
             raise ValueError(
                 "Edition announcement must precede play on the same Run clock"
             )
+        if isinstance(self.announcement_week, PrestartWeek) and self.schema_version != "calendar_tournament_edition.v4":
+            raise ValueError("Historical announcement requires an authenticated canonical Draw")
         if self.schema_version == "calendar_tournament_edition.v3":
             config = self.group_configuration
             if config is None or config.groups.participant_capacity != self.main_entrant_count:

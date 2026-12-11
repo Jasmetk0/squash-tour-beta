@@ -1,0 +1,250 @@
+"""Public pre-Run facts, separately imported and frozen by reviewed Entry timing."""
+
+import json
+from typing import Annotated, Literal
+
+from pydantic import Field, model_validator
+
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.rankings.official import FrozenInput, OfficialRankingPolicy
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.edition_entry_timing import (
+    PrestartEntryTiming,
+    entry_window_at,
+    resolve_entry_timing,
+)
+
+Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+BINDING = "prestart_entry_binding"
+ANNOUNCEMENT = "prestart_public_announcement.v1"
+PUBLICATION = "prestart_official_publication.v1"
+
+
+class HistoricalRecord(FrozenInput):
+    run_id: str = Field(min_length=1)
+    branch_id: str = Field(min_length=1)
+    record_id: str = Field(min_length=1)
+    effective: PrestartWeek
+    provenance: str = Field(pattern=r"\S")
+    source_fingerprint: Digest
+
+    @property
+    def fingerprint(self):
+        return canonical_hash(self.model_dump(mode="json"))
+
+
+class PublicAnnouncement(HistoricalRecord):
+    schema_version: Literal["prestart_public_announcement.v1"]
+    event_id: str = Field(min_length=1)
+    edition_version: Digest
+    timing_fingerprint: Digest
+
+
+class Standing(FrozenInput):
+    player_id: str = Field(min_length=1)
+    rank: int = Field(ge=1)
+    points: int = Field(ge=0)
+
+
+class OfficialPublication(HistoricalRecord):
+    schema_version: Literal["prestart_official_publication.v1"]
+    policy: OfficialRankingPolicy
+    completed_through: PrestartWeek
+    rows: tuple[Standing, ...]
+
+    @model_validator(mode="after")
+    def check_snapshot(self):
+        if (
+            self.completed_through.calendar != self.effective.calendar
+            or self.completed_through.ordinal + 1 != self.effective.ordinal
+        ):
+            raise ValueError(
+                "Historical publication must use the preceding completed week"
+            )
+        if (
+            any(row.rank != i for i, row in enumerate(self.rows, 1))
+            or len({r.player_id for r in self.rows}) != len(self.rows)
+            or any(a.points < b.points for a, b in zip(self.rows, self.rows[1:]))
+        ):
+            raise ValueError("Inconsistent historical Official ranking")
+        return self
+
+
+class PrestartBinding(FrozenInput):
+    schema_version: Literal["prestart_entry_binding.v1"] = "prestart_entry_binding.v1"
+    announcement: PublicAnnouncement
+    publication: OfficialPublication
+    timing: PrestartEntryTiming
+
+    @property
+    def fingerprint(self):
+        return canonical_hash(self.model_dump(mode="json"))
+
+    def verify(self, *, run_id, branch_id, event_id, version, play):
+        dates = resolve_entry_timing(self.timing, play)
+        notice, publication = self.announcement, self.publication
+        if (
+            any(
+                (r.run_id, r.branch_id) != (run_id, branch_id)
+                for r in (notice, publication)
+            )
+            or notice.record_id == publication.record_id
+            or (notice.event_id, notice.edition_version) != (event_id, version)
+            or notice.timing_fingerprint
+            != canonical_hash(self.timing.model_dump(mode="json"))
+            or notice.effective != self.timing.announcement
+            or publication.effective != dates["ranking_publication_week"]
+        ):
+            raise ValueError(
+                "Historical Entry records differ from the exact Edition or publication"
+            )
+        return self
+
+    def public_at(self, current, *, play):
+        """The only prestart AI projection. Never include a future row or digest."""
+        if current.calendar != play.calendar:
+            raise ValueError("Foreign public Entry clock")
+        if current.ordinal < self.announcement.effective.ordinal:
+            return None
+        return {
+            "event_id": self.announcement.event_id,
+            "window": entry_window_at(resolve_entry_timing(self.timing, play), current),
+            "ranking": (
+                self.publication.model_dump(mode="json")
+                if self.publication.effective.ordinal <= current.ordinal
+                else None
+            ),
+        }
+
+
+def unbound_edition(entity):
+    """Only the timing command's output is excluded from the input version."""
+    overrides = dict(entity.payload.get("event_level_overrides", {}))
+    for key in ("entry_timing", "entry_timing_review", BINDING):
+        overrides.pop(key, None)
+    return entity.model_copy(
+        update={"payload": {**entity.payload, "event_level_overrides": overrides}}
+    )
+
+
+def edition_version(entity):
+    return canonical_hash(
+        {
+            "package": entity.source_package_fingerprint,
+            "version": entity.source_package_version,
+            "edition": entity.source_entity_id,
+            "content": unbound_edition(entity).content_fingerprint,
+        }
+    )
+
+
+def historical_records(state, kind, model):
+    """Only intact, separately applied Package records. No manual override payloads."""
+    for entity in state.entities:
+        if entity.entity_kind != kind:
+            continue
+        if (
+            entity.provenance != "package"
+            or entity.content_fingerprint != entity.source_baseline_fingerprint
+            or entity.entity_schema_version != 1
+        ):
+            raise ValueError("Historical record differs from its reviewed Package")
+        record = model.model_validate_json(json.dumps(entity.payload))
+        if record.record_id != entity.source_entity_id:
+            raise ValueError("Historical record identity mismatch")
+        if (record.run_id, record.branch_id) == (state.run_id, state.branch_id):
+            yield record
+
+
+def resolve_records(state, entity, timing, play):
+    dates = resolve_entry_timing(timing, play)
+    version = edition_version(entity)
+    notices = [
+        r
+        for r in historical_records(state, ANNOUNCEMENT, PublicAnnouncement)
+        if r.event_id == entity.source_entity_id and r.edition_version == version
+    ]
+    rankings = [
+        r
+        for r in historical_records(state, PUBLICATION, OfficialPublication)
+        if r.effective == dates["ranking_publication_week"]
+    ]
+    if len(notices) > 1 or len(rankings) > 1:
+        raise ValueError("Ambiguous historical announcement or Official publication")
+    missing = []
+    if not notices:
+        missing.append(
+            {
+                "code": "announcement_missing",
+                "detail": "Missing public event for this Edition version",
+            }
+        )
+    if not rankings:
+        missing.append(
+            {
+                "code": "ranking_publication_missing",
+                "detail": "Missing exact historical Official publication",
+            }
+        )
+    if missing:
+        return None, missing
+    binding = PrestartBinding(
+        announcement=notices[0], publication=rankings[0], timing=timing
+    )
+    return binding.verify(
+        run_id=state.run_id,
+        branch_id=state.branch_id,
+        event_id=entity.source_entity_id,
+        version=version,
+        play=play,
+    ), []
+
+
+def confirmed_binding(state, entity, play):
+    overrides = entity.payload["event_level_overrides"]
+    binding = PrestartBinding.model_validate_json(json.dumps(overrides.get(BINDING)))
+    expected, _ = resolve_records(state, entity, binding.timing, play)
+    if expected != binding or overrides.get(
+        "entry_timing"
+    ) != binding.timing.model_dump(mode="json"):
+        raise ValueError("Frozen historical Entry binding differs from its sources")
+    return binding
+
+
+def canonical_announcement_week(binding):
+    """The Saved feeder reader authenticates both records before native adoption."""
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+    from beta_engine.domain.tournaments.native_canonical_knockout import (
+        canonical_announcement_week as ordinary_announcement,
+    )
+
+    event = binding.source_event
+    overrides = event.event_level_overrides
+    timing = overrides.get("entry_timing") or {}
+    if (
+        BINDING not in overrides
+        and timing.get("schema_version") != "prestart_entry_timing.v1"
+    ):
+        return ordinary_announcement(binding)
+    historical = PrestartBinding.model_validate_json(json.dumps(overrides.get(BINDING)))
+    draw = binding.draw_input
+    play = RunWeekPosition(
+        calendar=binding.calendar,
+        season_index=int(str(event.season).split("/")[0]) - binding.calendar.start_year,
+        week=event.start_season_week,
+    )
+    historical.verify(
+        run_id=draw.run_id,
+        branch_id=draw.branch_id,
+        event_id=event.event_id,
+        version=historical.announcement.edition_version,
+        play=play,
+    )
+    if (
+        "native_announcement_week" in overrides
+        or timing != historical.timing.model_dump(mode="json")
+        or draw.ranking_snapshot_fingerprint != historical.publication.fingerprint
+        or draw.tournament_ranking_authority_fingerprint != historical.fingerprint
+    ):
+        raise ValueError("Draw differs from the frozen historical Entry source")
+    return historical.announcement.effective

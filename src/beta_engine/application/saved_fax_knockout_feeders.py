@@ -14,6 +14,10 @@ from beta_engine.application.canonical_knockout_feeders import (
 from beta_engine.application.run_calendar_read_authority import (
     resolve_revision_run_calendar,
 )
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.tournaments.prestart_entry import (
+    BINDING, PrestartBinding, confirmed_binding, unbound_edition,
+)
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
 from beta_engine.domain.tournaments.draw_input_authority import (
     TournamentDrawInputAuthority,
@@ -155,6 +159,14 @@ def read_saved_fax_draw(payload, *, run_id, branch_id, season, event_id):
         for e in packages.entities
         if e.source_package_id == calendar.package_id and e.source_entity_id == event_id
     )
+    if BINDING in event.event_level_overrides:
+        import json
+        record = PrestartBinding.model_validate_json(json.dumps(event.event_level_overrides[BINDING]))
+        clock = record.timing.main_open.calendar
+        play = RunWeekPosition(calendar=clock, season_index=int(season.split("/")[0]) - clock.start_year,
+                               week=event.start_season_week)
+        confirmed_binding(packages, entity, play)
+        entity = unbound_edition(entity)
     if entity.content_fingerprint != entity.source_baseline_fingerprint:
         raise ValueError("FAX feeder source Edition was edited after Package adoption")
     component = (

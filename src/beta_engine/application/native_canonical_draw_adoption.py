@@ -13,10 +13,11 @@ from beta_engine.domain.tournaments.calendar_tour import (
     CalendarEditionAuthority,
     CalendarTourEdition,
 )
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.tournaments.prestart_entry import canonical_announcement_week
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding,
     NativeCanonicalRoundSchedule,
-    canonical_announcement_week,
     saved_ranked_point_table,
     validate_ranked_publication_week,
 )
@@ -159,10 +160,11 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
         season_index=int(str(event.season).split("/")[0]) - clock.start_year,
         week=event.season_week,
     )
+    notice = canonical_announcement_week(binding)
     if (
         clock != plan.calendar
         or week.ordinal < cp.week.ordinal
-        or canonical_announcement_week(binding).ordinal <= cp.week.ordinal
+        or (not isinstance(notice, PrestartWeek) and notice.ordinal <= cp.week.ordinal)
         or (
             week.ordinal == cp.week.ordinal
             and binding.schedule.qualification[0] <= state.slot_cursor
@@ -197,7 +199,7 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
         edition_id=event.event_id,
         name=event.event_name,
         week=week,
-        announcement_week=canonical_announcement_week(binding),
+        announcement_week=notice,
         start_slot=binding.schedule.qualification[0],
         main_entrant_count=event.main_draw_size,
         ranked=ranked,

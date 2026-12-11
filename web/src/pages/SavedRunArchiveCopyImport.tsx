@@ -53,6 +53,26 @@ const texts = {
 }
 type Labels = typeof texts.en
 
+type IdentityPageProps = {page: number; pages: number; onPage: (page: number) => void; l: Labels}
+
+function CopyIdentityPagination({page,pages,onPage,l}: IdentityPageProps): JSX.Element | null {
+  return pages > 1 ? <div className="actions">
+    <button type="button" disabled={page === 0} onClick={() => onPage(page - 1)}>{l.previous}</button>
+    <span>{l.page} {page + 1}/{pages}</span>
+    <button type="button" disabled={page + 1 === pages} onClick={() => onPage(page + 1)}>{l.next}</button>
+  </div> : null
+}
+
+function CopyTargetConflicts({conflicts,l}: {
+  conflicts: ArchiveCopyPreview['target_conflicts']; l: Labels
+}): JSX.Element | null {
+  return conflicts.length > 0 ? <ul aria-label={l.conflicts}>
+    {conflicts.slice(0,50).map((entry,index) => <li key={index}>
+      {entry.code} · {entry.identity} {entry.area ? ' · ' + entry.area : ''}
+    </li>)}
+  </ul> : null
+}
+
 function CopyIdentityTable({identities,l}: {identities: ArchiveCopyIdentity[]; l: Labels}): JSX.Element {
   const [open,setOpen] = useState(false)
   const [page,setPage] = useState(0)
@@ -66,11 +86,7 @@ function CopyIdentityTable({identities,l}: {identities: ArchiveCopyIdentity[]; l
           <td>{entry.kind}</td><td><code>{entry.source_id}</code></td><td><code>{entry.target_id}</code></td>
         </tr>)}</tbody>
       </table>
-      {pages > 1 && <div className="actions">
-        <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>{l.previous}</button>
-        <span>{l.page} {page + 1}/{pages}</span>
-        <button type="button" disabled={page + 1 === pages} onClick={() => setPage(page + 1)}>{l.next}</button>
-      </div>}
+      <CopyIdentityPagination page={page} pages={pages} onPage={setPage} l={l}/>
     </>}
   </details>
 }
@@ -97,11 +113,7 @@ function CopyReview({review,l}: {review: ArchiveCopyPreview; l: Labels}): JSX.El
       <dt>{l.digest}</dt><dd><code style={{overflowWrap:'anywhere'}}>{c.archive_digest}</code></dd>
     </dl>
     <p>{l.preserved}</p>
-    {review.target_conflicts.length > 0 && <ul aria-label={l.conflicts}>
-      {review.target_conflicts.slice(0,50).map((entry,index) => <li key={index}>
-        {entry.code} · {entry.identity} {entry.area ? ' · ' + entry.area : ''}
-      </li>)}
-    </ul>}
+    <CopyTargetConflicts conflicts={review.target_conflicts} l={l}/>
     <CopyIdentityTable key={review.preview_fingerprint} identities={review.plan.identities} l={l}/>
   </>
 }

@@ -259,6 +259,69 @@ def main():
             )
             expect(confirm_source).to_be_disabled()
             approve.check()
+
+            # A second operator stages a different package while this review is
+            # displayed. Both the intervening Draft and the subsequent Saved
+            # revision must survive an attempted stale Grand Slam confirmation.
+            other_document = {
+                "package_type": "Category", "package_id": "concurrent-review-control",
+                "source_version": 1, "explicit_scope": ["test-category"],
+                "entities": [{
+                    "source_entity_id": "unrelated-category", "entity_kind": "category",
+                    "scope": "test-category", "payload": {"name": "Concurrent review control"},
+                }],
+            }
+            other_review = request("POST", packages + "/preview", 200, {"document": other_document})
+            assert not (other_review["invalid"] or other_review["conflicts"] or other_review["unresolved"])
+            other_staged = request("POST", packages + "/confirm", 200, {
+                "document": other_document,
+                "command_id": "concurrent-review-control",
+                "expected_head_revision_id": other_review["saved_head_revision_id"],
+                "expected_draft_version": other_review["draft_version"],
+                "expected_state_fingerprint": other_review["current_state_fingerprint"],
+                "expected_preview_fingerprint": other_review["preview_fingerprint"],
+            })
+            unrelated_draft = request("GET", draft_url, 200)
+            assert unrelated_draft["status"] == "dirty"
+            assert unrelated_draft["draft_version"] > reviewed["draft_version"]
+            stale_draft = request("POST", packages + "/grand-slam-reference/confirm", 409, {
+                "document": document,
+                "command_id": "grand-slam-stale-draft",
+                "expected_head_revision_id": reviewed["saved_head_revision_id"],
+                "expected_draft_version": reviewed["draft_version"],
+                "expected_state_fingerprint": reviewed["current_state_fingerprint"],
+                "expected_preview_fingerprint": reviewed["preview_fingerprint"],
+            })
+            assert "stale" in stale_draft["detail"]
+            assert request("GET", draft_url, 200) == unrelated_draft
+            other_saved = request("POST", draft_url + "/save", 201, {
+                "expected_draft_version": other_staged["draft_version"],
+            })
+            new_head = other_saved["saved_revision"]["revision_id"]
+            assert new_head != tour_head
+            unrelated_saved = request("GET", draft_url, 200)
+            with page.expect_response(
+                lambda response: response.url == packages + "/grand-slam-reference/confirm"
+                and response.request.method == "POST"
+            ) as stale_response:
+                confirm_source.click()
+            assert stale_response.value.status == 409, stale_response.value.text()
+            assert "review is stale" in stale_response.value.json()["detail"]
+            assert request("GET", draft_url, 200) == unrelated_saved
+            expect(importer.get_by_text("The review is stale.", exact=False)).to_be_visible()
+            expect(confirm_source).to_have_count(0)
+
+            with page.expect_response(
+                lambda response: response.url == packages + "/grand-slam-reference/preview"
+                and response.request.method == "POST"
+            ) as fresh:
+                add_source.click()
+            assert fresh.value.status == 200, fresh.value.text()
+            reviewed = fresh.value.json()
+            assert reviewed["saved_head_revision_id"] == new_head
+            expect(approve).not_to_be_checked()
+            expect(confirm_source).to_be_disabled()
+            approve.check()
             with page.expect_response(
                 lambda response: response.url == packages + "/grand-slam-reference/confirm"
                 and response.request.method == "POST"
@@ -268,7 +331,7 @@ def main():
             assert confirmed.value.request.post_data_json["document"] == document
             assert confirmed.value.request.post_data_json["expected_preview_fingerprint"] == reviewed["preview_fingerprint"]
             staged = confirmed.value.json()
-            assert request("GET", draft_url, 200)["base_saved_revision_id"] == tour_head
+            assert request("GET", draft_url, 200)["base_saved_revision_id"] == new_head
             page.get_by_role("combobox", name="Language / Jazyk").select_option("cs")
             panel = page.get_by_role("region", name="Grand Slamy v týdnech Runu (W52)")
             with page.expect_response(lambda response: response.url == preview_url) as pending:
@@ -289,7 +352,7 @@ def main():
             assert saved.value.status == 201, saved.value.text()
             assert saved.value.request.post_data_json["expected_draft_version"] == staged["draft_version"]
             saved_head = saved.value.json()["saved_revision"]["revision_id"]
-            assert saved_head != tour_head
+            assert saved_head != new_head
             expect(importer.get_by_text("Zdroj Grand Slamů je uložený.", exact=False)).to_be_visible()
             context.close()
 
@@ -327,6 +390,8 @@ def main():
                 "before_save_http_status": 409, "after_restart": result,
                 "rendered_rows": rows.count(), "working_draft_unchanged": True,
                 "review_windows_match_saved_windows": True,
+                "stale_draft_and_saved_head_rejected": True,
+                "concurrent_saved_head": new_head,
                 "atp_tour_rendered_rows_by_year": atp_counts,
                 "world_saved_head": world_head, "world_selection": ["CZE"],
                 "tour_saved_head": tour_head,

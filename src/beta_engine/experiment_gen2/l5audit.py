@@ -144,6 +144,7 @@ def verification_status(store, run_id, branch_id, head):
 
 def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_anchor=False, anchor=False):
     """Re-execute stored steps; ``from_anchor`` resumes at a usable K-26 anchor, ``anchor`` records one."""
+    from beta_engine.experiment_gen2 import k27
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
     chain = lineage(store, run_id, branch_id)
@@ -165,16 +166,27 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_an
             same = ("components", "summary", "tour_fingerprint", "checkpoint_fingerprint")
             if target is None or any(header[k] != target[k] for k in same) or header["steps"]:
                 raise G2IntegrityError(f"Restore {rid} does not reproduce an audited ancestor")
+            if "k27" in rt.summary:
+                k27.audit_history(rt)  # the following Restore may drop this prefix
             rt._load_head(semantic=False, head=(rid, root))
             if progress:
                 progress(count, rid)
             continue
+        if rt.k27_enabled:
+            # A run can opt in after prior L5 weeks. Select only the requested
+            # policy. replay_check still re-derives and compares every byte.
+            policy = store.get_json(header["summary"])["closing_policy"]
+            rt._activate_k27 = policy == k27.POLICY
+            if "k27" in rt.summary and not rt._activate_k27:
+                raise G2IntegrityError("K-27 downgrade without Restore")
         for digest in header["steps"]:
             rt.execute(store.get_json(digest), journal=False)
             steps += 1
         rt.replay_check(header, root)
         if progress:
             progress(count, rid)
+    if "k27" in rt.summary:
+        k27.audit_history(rt)
     rt.close()
     if anchor and until is None:
         write_anchor(store, run_id, branch_id, *chain[-1], steps)

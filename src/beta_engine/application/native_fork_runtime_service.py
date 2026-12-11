@@ -10,6 +10,10 @@ from dataclasses import dataclass
 
 from sqlalchemy import select, text
 
+from beta_engine.application.native_fork_player_attributes import (
+    attribute_week_has_started,
+    player_attribute_save_audit,
+)
 from beta_engine.application.native_fork_runtime_reducer import (
     prepare_command,
     source_inputs,
@@ -75,6 +79,17 @@ def _copy_append_payload_without_replaced_runtime(source):
         },
     }
     return deepcopy(kept)
+
+
+def _player_attribute_edit_basis(runtime, draft, sources):
+    from beta_engine.domain.native_fork_runtime import ForkCompetitionView
+
+    checkpoint = ForkCompetitionView(runtime, sources.checkpoint)
+    return {
+        "draft_version": draft.draft_version,
+        "tour_fingerprint": tour_fingerprint(runtime, draft.draft_version),
+        "sporting_started": attribute_week_has_started(checkpoint),
+    }
 
 
 @dataclass
@@ -288,10 +303,10 @@ class NativeForkRuntimeService:
             ),
         }
 
-    def player(self, *, run_id, branch_id, player_id):
+    def player(self, *, run_id, branch_id, player_id, include_attribute_edit=False):
         with self.repository._session_factory() as session, native_read_proof_scope():
             session.execute(text("BEGIN"))
-            _, _, revision, _, _, current, _, _ = self._context(
+            _, _, revision, draft, _, current, _, sources = self._context(
                 session, run_id, branch_id
             )
             record = next(
@@ -312,7 +327,7 @@ class NativeForkRuntimeService:
             history = player_turn_pro_history(
                 identity, current.lifecycle.policy, tour_turn_pro_decisions(current.tour)
             )
-            return {
+            result = {
                 "run_id": run_id,
                 "branch_id": branch_id,
                 "saved_head_revision_id": revision.revision_id,
@@ -321,6 +336,9 @@ class NativeForkRuntimeService:
                 "lifecycle": identity.model_dump(mode="json"),
                 **({"turn_pro": history} if history is not None else {}),
             }
+            if include_attribute_edit:
+                result["manual_attribute_edit"] = _player_attribute_edit_basis(current, draft, sources)
+            return result
 
     def preview(self, *, run_id, branch_id, command):
         with self.repository._session_factory() as session, native_read_proof_scope():
@@ -495,7 +513,7 @@ class NativeForkRuntimeService:
         ):
             session.execute(text("BEGIN IMMEDIATE"))
             ctx = self._context(session, run_id, branch_id)
-            run, _branch, previous, draft, _signed, current = ctx[:6]
+            run, _branch, previous, draft, signed, current = ctx[:6]
             if (
                 kwargs.get("expected_saved_head_revision_id") is not None
                 and previous.revision_id != kwargs["expected_saved_head_revision_id"]
@@ -542,6 +560,7 @@ class NativeForkRuntimeService:
                     "runtime_fingerprint": current.fingerprint,
                     "input_draft_version": expected_draft_version,
                     "input_tour_fingerprint": expected_calendar_tour_fingerprint,
+                    **player_attribute_save_audit(signed, current),
                 },
             )
             working = self.repository._viewer_branch_working_draft_in_session(

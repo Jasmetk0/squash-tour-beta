@@ -6,6 +6,7 @@ import { getSavedPlayerProfile } from '../api/client'
 import { PlayerHealthAdminPanel } from './PlayerHealthAdminPanel'
 import { SavedPlayerMatchesPanel } from './SavedPlayerMatchesPanel'
 import { SavedPlayerCareerTimeline } from '../components/SavedPlayerCareerTimeline'
+import { SavedPlayerAttributesPanel } from '../components/SavedPlayerAttributesPanel'
 import { FollowStar } from '../components/FollowStar'
 import { useAdminBranch } from '../admin/AdminBranchContext'
 import { useAdminTime } from '../admin/AdminTimeContext'
@@ -47,6 +48,8 @@ export function SavedPlayerIdentityPage(): JSX.Element {
     q.data.saved_revision_id === savedHead && q.data.player_id === playerId
   const profile = scoped ? q.data : null
   const player = profile?.identity
+  const editableFork = Boolean(selectedBranch?.forked_from_branch_id
+    && selectedBranch.status === 'active' && !selectedBranch.read_only)
   // The career timeline can be bounded to an earlier ordinal, but the
   // profile finals and paginated match endpoint are always current HEAD.
   // Never mix those later results into the historical career selection.
@@ -74,9 +77,12 @@ export function SavedPlayerIdentityPage(): JSX.Element {
         {ready && q.isSuccess && !q.isFetching && !scoped && <p className="error" role="alert">{cs ? 'Profil neodpovídá vybrané revizi.' : 'Profile does not match selected Saved Revision.'}</p>}
         <button type="button" disabled={!ready||q.isFetching}
           onClick={()=>{void q.refetch()}}>{cs?'Obnovit profil':'Retry profile read'}</button>
-        {profile && !player && <p className="status">{cs
-          ? 'Ověřená identita není v této uložené revizi dostupná. Sportovní údaje nezobrazujeme.'
-          : 'No verified player identity in this Saved Revision. No sporting information is shown.'}</p>}
+        {profile && !player && <p className="status">
+          {cs ? 'Ověřená identita není v této uložené revizi dostupná.' : 'No verified player identity in this Saved Revision.'}
+          {!editableFork && (cs ? ' Sportovní údaje nezobrazujeme.' : ' No sporting information is shown.')}
+        </p>}
+        {profile && !player && editableFork && tab !== 'attributes' &&
+          <button type="button" onClick={() => setTab('attributes')}>{cs ? 'Atributy' : 'Attributes'}</button>}
         {profile && player && <>
           <div className="actions" role="tablist" aria-label={cs ? 'Záložky profilu hráče' : 'Player profile tabs'}
             onKeyDown={event=>{
@@ -138,30 +144,6 @@ export function SavedPlayerIdentityPage(): JSX.Element {
             {profile.ranking_week_ordinal}
           </p>}
           </section>}
-          {tab==='attributes' && <section role="tabpanel" aria-label={cs ? 'Atributy' : 'Attributes'}>
-            <h3>{cs ? 'Sportovní atributy' : 'Sporting attributes'}</h3>
-            <p className="status">{cs
-              ? 'Autoritativní 0–200 OVR, Potential OVR a sada atributů zatím nejsou v tomto saved-player read kontraktu dostupné. Z legacy stupnice ani jiných branchí je nepřebíráme.'
-              : 'Authoritative 0–200 OVR, Potential OVR and the attribute catalogue are not available in this saved-player read contract yet. Legacy scales and other Branches are not substituted.'}</p>
-            <section aria-label={cs?'Dostupnost sportovního profilu':'Sporting profile availability'}>
-              <h4>{cs?'Dostupnost údajů v uloženém profilu':'Saved profile data availability'}</h4>
-              <p>{cs?'Kanonický model enginu obsahuje 57 atributů v šesti skupinách. Tento čtecí kontrakt ale jejich hodnoty zatím nepředává.':
-                'The canonical engine model has 57 attributes in six groups. This read contract does not expose their values yet.'}</p>
-              <div className="table-responsive"><table>
-                <thead><tr><th>{cs?'Údaj':'Field'}</th><th>{cs?'Dostupnost v profilu':'Profile availability'}</th></tr></thead>
-                <tbody>{(cs?['Aktuální OVR','Potential OVR (skrytý potenciál)','Technika','Pohyb','Taktika','Mentální','Fyzické','Kreativita',
-                  'Forma, rozehranost a dlouhodobá únava','Historický vývoj atributů']:
-                  ['Current OVR','Potential OVR (hidden potential)','Technical','Move','Tactics','Mental','Physical','Creativity',
-                  'Form, sharpness and long-term fatigue','Historical attribute development']).map(name=><tr key={name}>
-                    <th scope="row">{name}</th><td>{cs?'Nedostupné z tohoto zdroje':'Unavailable from this source'}</td>
-                  </tr>)}</tbody>
-              </table></div>
-              <p className="status">{cs?'Nedostupnost hodnot neznamená nulovou schopnost. OVR se zde nepřepočítává; konečné váhy nejsou kalibrovány.':
-                'Unavailable values do not mean zero ability. OVR is not recomputed here; final weights are not calibrated.'}</p>
-            </section>
-            <p className="status">{cs ? 'Režim: jen čtení. Úpravy se zpřístupní samostatným výslovným krokem.' :
-              'Read-only mode. Editing will require a separate explicit action.'}</p>
-          </section>}
           {tab==='career' && <section role="tabpanel" aria-label={cs ? 'Kariéra a výsledky' : 'Career & results'}>
           <SavedPlayerCareerTimeline key={branchId + ':' + savedHead + ':' + playerId}
             runId={runId} branchId={branchId!} savedHead={savedHead!} playerId={playerId} cs={cs} />
@@ -193,6 +175,9 @@ export function SavedPlayerIdentityPage(): JSX.Element {
             ? 'Zdroj: ověřená Saved Revision. Nezahrnuje nepublikované turnaje, legacy kariéru, atributy ani jinou branch.'
             : 'Source: verified Saved Revision. Excludes unpublished tournaments, legacy career, attributes and other Branches.'}</p>
         </>}
+        {tab==='attributes' && profile && (player || editableFork) && branchId && savedHead &&
+          <SavedPlayerAttributesPanel runId={runId} branchId={branchId}
+            savedHead={savedHead} playerId={playerId} cs={cs} canOpenEditor={editableFork} />}
       </>}
     {countryReturn&&<p><Link to={countryReturn}>{cs
       ? '← Zpět na filtrovanou soupisku země' : '← Back to filtered country roster'}</Link></p>}

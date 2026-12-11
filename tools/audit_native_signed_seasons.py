@@ -57,7 +57,7 @@ def nonnegative(row: dict, key: str) -> int:
 
 def expected_edition_weeks(
     plan: dict, required_seasons: int, minimum_editions: int,
-) -> tuple[int, list[dict[str, int]]]:
+) -> list[tuple[int, str, dict[str, int]]]:
     require(type(plan) is dict and set(plan) == {"weeks_per_season", "seasons"},
             "Expected Edition plan must contain weeks_per_season and seasons")
     width = plan["weeks_per_season"]
@@ -69,7 +69,10 @@ def expected_edition_weeks(
     by_season = []
     for index, season in enumerate(seasons):
         label = f"S{index + 1}"
-        editions = items(season, f"{label} expected Editions")
+        require(type(season) is dict and set(season) == {"season_label", "editions"},
+                f"{label} expected season must contain season_label and editions")
+        season_label = record_identity(season, "season_label")
+        editions = items(season["editions"], f"{label} expected Editions")
         require(len(editions) >= max(minimum_editions, 1),
                 f"{label} has too few expected Editions")
         weeks = {}
@@ -82,13 +85,13 @@ def expected_edition_weeks(
             require(positive_integer(week, allow_zero=False) and week <= width,
                     f"{label} expected Edition {edition_id} has an invalid week")
             weeks[edition_id] = week
-        by_season.append(weeks)
-    return width, by_season
+        by_season.append((width, season_label, weeks))
+    return by_season
 
 
 def inspect_season(
     row: dict, index: int, fingerprint: str, *,
-    expected: tuple[int, dict[str, int]] | None = None,
+    expected: tuple[int, str, dict[str, int]] | None = None,
 ) -> dict:
     require(type(row) is dict, "Season response is not an object")
     require(row.get("schema_version") in {
@@ -140,8 +143,10 @@ def inspect_season(
 
     edition_evidence = {}
     if expected is not None:
-        width, expected_weeks = expected
+        width, season_label, expected_weeks = expected
         label = f"S{index + 1}"
+        require(row.get("season_label") == season_label,
+                f"{label} Signed season label differs from the expected Edition plan")
         require(row["weeks_per_season"] == width,
                 f"{label} Signed season width differs from the expected Edition plan")
         missing = sorted(expected_weeks.keys() - edition_weeks.keys())
@@ -209,10 +214,9 @@ def audit_signed_seasons(
             "Minimum completed Editions must be nonnegative")
     expected = []
     if expected_editions is not None:
-        width, by_season = expected_edition_weeks(
+        expected = expected_edition_weeks(
             expected_editions, required_seasons, minimum_completed_editions,
         )
-        expected = [(width, weeks) for weeks in by_season]
     root = ("/admin/runs/" + quote(run_id, safe="")
             + "/branches/" + quote(branch_id, safe="") + "/calendar-tour")
     records_path = root + "/records"

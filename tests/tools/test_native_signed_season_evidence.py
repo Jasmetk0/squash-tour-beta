@@ -148,7 +148,10 @@ def test_80_planned_is_not_80_confirmed_and_minimum_is_a_real_gate():
 def edition_plan():
     return {
         "weeks_per_season": 4,
-        "seasons": [[{"edition_id": f"cup-{index}", "week": 3}] for index in range(2)],
+        "seasons": [
+            {"season_label": f"S{index + 1}", "editions": [{"edition_id": f"cup-{index}", "week": 3}]}
+            for index in range(2)
+        ],
     }
 
 
@@ -171,9 +174,11 @@ def test_expected_editions_must_be_confirmed_in_their_planned_weeks():
 
 @pytest.mark.parametrize("change,reason", [
     (lambda plan: plan["seasons"].pop(), "cover every required season"),
-    (lambda plan: plan["seasons"][0].clear(), "too few expected Editions"),
-    (lambda plan: plan["seasons"][0].extend(plan["seasons"][0]), "repeats expected Edition"),
-    (lambda plan: plan["seasons"][0][0].update(week=True), "invalid week"),
+    (lambda plan: plan["seasons"][0]["editions"].clear(), "too few expected Editions"),
+    (lambda plan: plan["seasons"][0]["editions"].extend([{"edition_id": "cup-0", "week": 3}]),
+     "repeats expected Edition"),
+    (lambda plan: plan["seasons"][0]["editions"][0].update(week=True), "invalid week"),
+    (lambda plan: plan["seasons"][0].update(season_label="wrong year"), "Signed season label differs"),
     (lambda plan: plan.update(weeks_per_season=5), "Signed season width differs"),
 ])
 def test_invalid_or_incompatible_edition_plan_cannot_pass(change, reason):

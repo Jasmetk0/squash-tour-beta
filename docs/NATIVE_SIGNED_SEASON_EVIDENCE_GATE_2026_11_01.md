@@ -36,19 +36,24 @@ requirements. To inspect a small real two-season scenario use
   separately audited full FAX calendar/#1717 and actual eligibility/fields
   must still be verified. For the first pre-alpha use `--required-seasons 25`
   and pass `--expected-editions` with the reviewed native Edition IDs and weeks
-  from each required season. Each array in `seasons` corresponds to one season,
+  from each required season. Each entry in `seasons` corresponds to one season,
   starting at index 0. For a minimal one-season example, run with
   `--required-seasons 1 --minimum-completed-editions 1` and this JSON plan:
 
   ```json
   {
     "weeks_per_season": 61,
-    "seasons": [[{"edition_id": "reviewed-native-edition-id", "week": 4}]]
+    "seasons": [
+      {
+        "season_label": "2000/2001",
+        "editions": [{"edition_id": "reviewed-native-edition-id", "week": 4}]
+      }
+    ]
   }
   ```
 
-  Each required season must match the plan's calendar width and have all of
-  its expected Editions actually confirmed in the listed weeks. Other played
+  Each required season must match the plan's label and calendar width and have
+  all of its expected Editions actually confirmed in the listed weeks. Other played
   Editions may coexist and cannot substitute for a missing expected ID.
   The tool checks the results against the plan supplied by the operator.
   Derive the plan from independently reviewed FAX calendar authority.

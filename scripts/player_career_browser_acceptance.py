@@ -161,6 +161,30 @@ def main():
                                 expect(section).to_contain_text("played_edition")
                             section.scroll_into_view_if_needed()
                             section.screenshot(path=str(root / f"career-{language}.png"))
+                            tab_name = "Atributy" if language == "cs" else "Attributes"
+                            with page.expect_response(
+                                lambda response: response.request.method == "GET"
+                                and f"/player-profiles/{champion}/attributes?" in response.url
+                            ) as attribute_response:
+                                page.get_by_role("tab", name=tab_name).click()
+                            response = attribute_response.value
+                            assert response.status == 200, response.text()
+                            attributes = response.json()
+                            assert attributes["saved_revision_id"] == before["saved_head_revision_id"]
+                            saved_sporting = attributes["sporting"]
+                            panel = page.get_by_role("tabpanel", name=tab_name)
+                            expect(panel.get_by_role("rowheader")).to_have_count(57)
+                            expect(panel.locator("dd").first).to_have_text(str(saved_sporting["ovr"]))
+                            actual_rows = [
+                                (row.locator("th").inner_text(), int(row.locator("td").inner_text()))
+                                for row in panel.locator("tbody tr").all()
+                            ]
+                            assert actual_rows == [
+                                (name, value)
+                                for group in saved_sporting["groups"]
+                                for name, value in group["attributes"]
+                            ]
+                            panel.screenshot(path=str(root / f"attributes-{language}.png"))
                             assert not errors, errors
                             context.close()
                         browser.close()

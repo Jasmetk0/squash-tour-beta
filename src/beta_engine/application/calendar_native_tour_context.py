@@ -103,11 +103,17 @@ def native_working_context(
     # and all previous rally logs again adds no evidence. Changed components
     # still enter the complete live replay and actual-value proof below.
     if not same_checkpoint:
+        from beta_engine.domain.tournaments.calendar_global_slots import GlobalCompetitionCheckpoint
+
         body = checkpoint.model_dump(mode="json")
-        payload["content"][SPORTING_KEY] = {
-            "state": body,
-            "fingerprint": canonical_hash(body),
-        }
+        # The live row check already hashed this same private v13 model.
+        # The full payload proof and independent live replay still run below.
+        fingerprint = (
+            checkpoint.fingerprint
+            if type(checkpoint) is GlobalCompetitionCheckpoint
+            else canonical_hash(body)
+        )
+        payload["content"][SPORTING_KEY] = {"state": body, "fingerprint": fingerprint}
     if not same_tour:
         body = state.model_dump(mode="json")
         payload["content"][TOUR_KEY] = {

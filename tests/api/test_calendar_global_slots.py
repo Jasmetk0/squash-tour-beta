@@ -80,22 +80,33 @@ def copy_database(source, target):
         source_db.backup(target_db)
 
 
+@pytest.mark.pr_critical
 def test_save_reuses_only_an_unchanged_authenticated_sporting_component(
     tmp_path, prepared_slots, monkeypatch,
 ):
+    from beta_engine.domain import run_packages
     from beta_engine.infrastructure.db import calendar_sporting_checkpoint as sporting
 
     path = tmp_path / "reuse-sporting-component.db"
     copy_database(prepared_slots, path)
     capture = sporting.capture_checkpoint
+    canonical_hash = run_packages.canonical_hash
     reused = []
+    checkpoint_hashes = []
+
+    def count_capture_hash(body):
+        if isinstance(body, dict) and body.get("schema_version") == "calendar_sporting_checkpoint.v13":
+            checkpoint_hashes.append(1)
+        return canonical_hash(body)
 
     def check_capture(session, payload, evidence, **kwargs):
         parent = kwargs["_signed_parent_component"]
         assert parent is not None and sporting.COMPONENT_KEY not in payload["content"]
-        result = capture(session, payload, evidence, **kwargs)
+        with monkeypatch.context() as patch:
+            patch.setattr(run_packages, "canonical_hash", count_capture_hash)
+            result = capture(session, payload, evidence, **kwargs)
         captured = payload["content"][sporting.COMPONENT_KEY]
-        assert captured["fingerprint"] == result.fingerprint
+        assert captured["fingerprint"] == canonical_hash(captured["state"]) == result.fingerprint
         reused.append(captured is parent)
         return result
 
@@ -121,6 +132,7 @@ def test_save_reuses_only_an_unchanged_authenticated_sporting_component(
         save_tour(server)
 
     assert reused == [True, False]
+    assert checkpoint_hashes == []
 
 
 def test_global_save_verifies_actual_append_before_install_and_rejects_changed_ancestor(

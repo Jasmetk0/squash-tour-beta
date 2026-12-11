@@ -1,9 +1,11 @@
-import {act,fireEvent,render,screen} from '@testing-library/react'
+import {act,fireEvent,render,screen,within} from '@testing-library/react'
 import {MemoryRouter} from 'react-router-dom'
 import {beforeEach,describe,expect,it,vi} from 'vitest'
 import {SavedBranchArchiveImportPage} from './SavedBranchArchiveImportPage'
+import type {SameRunArchiveComparison} from '../api/runBranchArchiveComparison'
 
 const mocks=vi.hoisted(()=>({
+  language:'en' as 'en' | 'cs',
   previewSavedBranchImport:vi.fn(),confirmSavedBranchImport:vi.fn(),
   ArchiveRestoreRejected:class extends Error {
     constructor(message:string,readonly status:number,readonly code:string) { super(message) }
@@ -12,7 +14,7 @@ const mocks=vi.hoisted(()=>({
 vi.mock('../api/runBranchArchiveImportPreview',()=>({
   ...mocks,MAX_IMPORT_ARCHIVE_BYTES:128*1024*1024
 }))
-vi.mock('../i18n/LanguageContext',()=>({useLanguage:()=>({language:'en'})}))
+vi.mock('../i18n/LanguageContext',()=>({useLanguage:()=>({language:mocks.language})}))
 const answer={
   run_id:'run',display_name:'Portable Run',selected_branch_id:'main',
   viewer_branch_id:'main',selected_head_revision_id:'revision',
@@ -22,10 +24,41 @@ const answer={
   unresolved_package_references:[],omitted_areas:['working_drafts'],
   conflicts:[],can_restore:true
 }
+const savedComparison = (): SameRunArchiveComparison => {
+  const branch = {display_name:'Timeline 1',status:'active',saved_head_revision_id:'revision',
+    revision_count:1,forked_from_branch_id:null,forked_from_saved_revision_id:null}
+  const revision = {branch_id:'main',sequence:1,parent_revision_id:null,
+    payload_schema_version:'run_saved_revision_v1',content_hash_algorithm:'sha256',
+    content_hash:'cd'.repeat(32),kind:'run_created',created_at:'2026-12-11T00:00:00Z'}
+  return {
+    schema_version:'run_archive_same_run_comparison.v1',run_id:'run',
+    archive_display_name:'Portable Run',target_display_name:'Local Run',
+    status:'different',archive_scope_complete:false,
+    branches:[
+      {branch_id:'main',status:'different',reason:'saved_history_differs',
+        archive:branch,target:{...branch,saved_head_revision_id:'target-later',revision_count:2},
+        revisions:[
+          {revision_id:'revision',status:'match',reason:'revision_matches',
+            archive:revision,target:revision},
+          {revision_id:'target-later',status:'different',reason:'target_only',
+            archive:null,target:{...revision,sequence:2,parent_revision_id:'revision'}}
+        ]},
+      {branch_id:'unchanged',status:'match',reason:'available_history_matches',
+        archive:{...branch,saved_head_revision_id:'shared-root'},
+        target:{...branch,saved_head_revision_id:'shared-root'},
+        revisions:[{revision_id:'shared-root',status:'match',reason:'revision_matches',
+          archive:{...revision,branch_id:'unchanged'},target:{...revision,branch_id:'unchanged'}}]},
+      {branch_id:'omitted',status:'unknown',reason:'archive_scope_omits_branch',archive:null,
+        target:{...branch,saved_head_revision_id:'omitted-root'},
+        revisions:[{revision_id:'omitted-root',status:'unknown',reason:'archive_scope_omits_revision',
+          archive:null,target:{...revision,branch_id:'omitted'}}]}
+    ]
+  }
+}
 const mount=()=>render(<MemoryRouter><SavedBranchArchiveImportPage/></MemoryRouter>)
 const select=(name='world.sqbranch')=>{
   const file=new File(['abc'],name)
-  fireEvent.change(screen.getByLabelText('Select an archive up to 128 MiB'),{
+  fireEvent.change(screen.getByLabelText(mocks.language === 'cs' ? 'Vybrat archiv do 128 MiB' : 'Select an archive up to 128 MiB'),{
     target:{files:[file]}
   })
   return file
@@ -33,6 +66,7 @@ const select=(name='world.sqbranch')=>{
 describe('Admin archive preview and restore',()=>{
   beforeEach(()=>{
     vi.resetAllMocks()
+    mocks.language = 'en'
     mocks.previewSavedBranchImport.mockResolvedValue(answer)
     mocks.confirmSavedBranchImport.mockResolvedValue(undefined)
   })
@@ -63,6 +97,62 @@ describe('Admin archive preview and restore',()=>{
     expect(screen.getByText(/run_name_exists/)).toBeInTheDocument()
     expect(screen.queryByRole('button',{name:/confirm|restore/i})).not.toBeInTheDocument()
   })
+  it.each(['en','cs'] as const)('shows Saved differences and unknown scope in %s without importing',async language=>{
+    mocks.language = language
+    const l = language === 'cs' ? {
+      review:'Ověřit archiv a konflikty',title:'Porovnání uložených větví stejného Runu',
+      table:'Porovnání větví',revisions:'Porovnání revizí',match:'Shoda',different:'Rozdíl',unknown:'Nelze určit',
+      archive:'V archivu',target:'V cílovém Runu',scope:'Shoda nehodnotí neuložené změny'
+    } : {
+      review:'Validate archive and conflicts',title:'Saved Branch comparison for the same Run',
+      table:'Branch comparison',revisions:'Revision comparison',match:'Match',different:'Different',unknown:'Unknown',
+      archive:'In archive',target:'In target Run',scope:'A match does not assess unsaved edits'
+    }
+    mocks.previewSavedBranchImport.mockResolvedValueOnce({
+      ...answer,can_restore:false,
+      conflicts:[{code:'run_identity_exists',identity:'run',area:'runs'}],
+      same_run_comparison:savedComparison()
+    })
+    mount()
+    select()
+    fireEvent.click(screen.getByRole('button',{name:l.review}))
+    const panel = await screen.findByRole('region',{name:l.title})
+    expect(panel).toHaveTextContent(l.scope)
+    const table = within(panel).getByRole('table',{name:l.table})
+    expect(within(table).getByRole('columnheader',{name:l.archive})).toBeInTheDocument()
+    expect(within(table).getByRole('columnheader',{name:l.target})).toBeInTheDocument()
+    expect(table.querySelector('[data-branch-id="main"] [data-comparison-status]')).toHaveTextContent(l.different)
+    expect(table.querySelector('[data-branch-id="unchanged"] [data-comparison-status]')).toHaveTextContent(l.match)
+    expect(table.querySelector('[data-branch-id="omitted"] [data-comparison-status]')).toHaveTextContent(l.unknown)
+    const detail = panel.querySelector<HTMLDetailsElement>('details[data-branch-id="main"]')
+    expect(detail).not.toBeNull()
+    if (!detail) throw new Error('Missing revision details')
+    await act(async()=>{
+      detail.open = true
+      fireEvent(detail,new Event('toggle'))
+    })
+    const revisions = await within(panel).findByRole('table',{name:l.revisions + ' main'})
+    expect(revisions.querySelector('[data-revision-id="revision"] [data-comparison-status]')).toHaveTextContent(l.match)
+    expect(revisions.querySelector('[data-revision-id="target-later"] [data-comparison-status]')).toHaveTextContent(l.different)
+    expect(mocks.confirmSavedBranchImport).not.toHaveBeenCalled()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  })
+
+  it('never displays foreign Saved history for a matching Run name',async()=>{
+    mocks.previewSavedBranchImport.mockResolvedValueOnce({
+      ...answer,can_restore:false,
+      conflicts:[{code:'run_name_exists',identity:answer.display_name}],
+      same_run_comparison:{...savedComparison(),run_id:'unrelated-run'}
+    })
+    mount()
+    select()
+    fireEvent.click(screen.getByRole('button',{name:'Validate archive and conflicts'}))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Restore is blocked')
+    expect(screen.queryByRole('region',{name:'Saved Branch comparison for the same Run'})).not.toBeInTheDocument()
+    expect(screen.queryByText('target-later')).not.toBeInTheDocument()
+    expect(mocks.confirmSavedBranchImport).not.toHaveBeenCalled()
+  })
+
   it('rejects invalid files before any request',()=>{
     mount()
     select('foreign.json')

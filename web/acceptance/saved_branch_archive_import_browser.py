@@ -266,6 +266,12 @@ def main() -> None:
             )).to_be_visible()
             expect(page.get_by_text("run_name_exists", exact=False)).to_be_visible()
             expect(page.get_by_text(collision_name, exact=False).first).to_be_visible()
+            expect(page.get_by_role(
+                "region", name="Porovnání uložených větví stejného Runu"
+            )).to_have_count(0)
+            expect(page.get_by_text(
+                collision_run["viewer_branch_id"], exact=True
+            )).to_have_count(0)
             assert _dump(target_path) == colliding_state
             assert all(x.endswith("/import/preview") for x in requests), requests
             page.screenshot(path=str(root / "import-collision-cs.png"), full_page=True)
@@ -347,6 +353,66 @@ def main() -> None:
             assert [_request("GET", api + path) for path in history_paths] == histories
             assert _request("GET", api + replay_path) == (200, match["stored_replay"])
             assert _request("GET", api + f"/run-containers/{collision_run['run_id']}")[0] == 200
+            # Compare the same persisted Run after restart without restoring it.
+            # Custom archives prove the selected branch, not every omitted branch.
+            page.reload()
+            picker = page.get_by_label("Vybrat archiv do 128 MiB")
+            picker.set_input_files(str(archive_file))
+            before_same_run_preview = _dump(target_path)
+            with page.expect_response(
+                lambda resp: resp.request.method == "POST"
+                and resp.url.endswith("/admin/run-archives/import/preview"),
+                timeout=180000,
+            ) as matching_review:
+                page.get_by_role("button", name="Ověřit archiv a konflikty").click()
+            assert matching_review.value.status == 200
+            comparison = page.get_by_role(
+                "region", name="Porovnání uložených větví stejného Runu"
+            )
+            expect(comparison).to_be_visible(timeout=20000)
+            selected_row = comparison.locator(f'tr[data-branch-id="{branch_id}"]')
+            expect(selected_row.locator('[data-comparison-status="match"]')).to_be_visible()
+            assert page.get_by_role("button", name="Obnovit Run", exact=True).count() == 0
+            assert _dump(target_path) == before_same_run_preview
+            page.screenshot(path=str(root / "import-same-run-match-cs.png"), full_page=True)
+
+            page.get_by_role("combobox", name="Language / Jazyk").select_option("en")
+            comparison = page.get_by_role(
+                "region", name="Saved Branch comparison for the same Run"
+            )
+            expect(comparison).to_be_visible()
+            assert len(requests) == 8
+
+            # Deliberately advance only the target's Saved history using the real
+            # application command. Reviewing the old file must reveal the change.
+            draft_root = api + f"/run-containers/{run_id}/branches/{branch_id}/working-draft"
+            code, staged = _request(
+                "PUT", draft_root + "/viewer-branch",
+                {"viewer_branch_id": fork, "expected_draft_version": 0},
+            )
+            assert code == 200, staged
+            code, advanced = _request(
+                "POST", draft_root + "/save",
+                {"expected_draft_version": staged["draft_version"]},
+            )
+            assert code == 201, advanced
+            assert advanced["saved_revision"]["revision_id"] != saved_head
+            before_different_preview = _dump(target_path)
+            with page.expect_response(
+                lambda resp: resp.request.method == "POST"
+                and resp.url.endswith("/admin/run-archives/import/preview"),
+                timeout=180000,
+            ) as different_review:
+                page.get_by_role("button", name="Validate archive and conflicts").click()
+            assert different_review.value.status == 200
+            expect(comparison).to_be_visible(timeout=20000)
+            selected_row = comparison.locator(f'tr[data-branch-id="{branch_id}"]')
+            expect(selected_row.locator('[data-comparison-status="different"]')).to_be_visible()
+            assert page.get_by_role("button", name="Restore Run", exact=True).count() == 0
+            assert _dump(target_path) == before_different_preview
+            assert archive_file.read_bytes() == raw
+            assert len(requests) == 9
+            page.screenshot(path=str(root / "import-same-run-different-en.png"), full_page=True)
             assert not errors, errors
             assert not external, external
 
@@ -357,8 +423,11 @@ def main() -> None:
                 "independent_cold_target": True, "languages": ["en", "cs"],
                 "clean_preview": True, "tampered_archive_rejected": True,
                 "persisted_name_conflict": True, "reopened_conflict": True,
+                "name_conflict_has_no_foreign_history": True,
+                "same_run_selected_history_match": True,
+                "same_run_changed_saved_history": True,
                 "target_sqlite_unchanged_by_previews": True,
-                "preview_http_post_count": 5, "page_errors": errors,
+                "preview_http_post_count": 7, "page_errors": errors,
                 "blocked_external_requests": external,
                 "browser_external_deny_probe": True,
                 "import_confirm_calls": 2, "restore_performed": True,

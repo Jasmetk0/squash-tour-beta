@@ -7,6 +7,7 @@ import {
   previewSavedBranchImport, type ArchiveRestoreCommand, type SavedBranchImportPreview
 } from '../api/runBranchArchiveImportPreview'
 import { formatApiError } from '../utils/apiErrors'
+import { SavedRunArchiveComparison } from './SavedRunArchiveComparison'
 
 const texts = {
   cs: {
@@ -213,6 +214,10 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
         </li>)}
       </ul>}
       {data.conflicts.length > 50 && <p role="status">{l.more} {data.conflicts.length}</p>}
+      {data.same_run_comparison?.run_id === data.run_id &&
+        data.conflicts.some(conflict => conflict.code === 'run_identity_exists' &&
+          conflict.area === 'runs' && conflict.identity === data.run_id) &&
+        <SavedRunArchiveComparison key={data.preview_fingerprint} comparison={data.same_run_comparison}/>}
       <h3>{l.omissions}</h3>
       <ul>{data.omitted_areas.map((area,i)=><li key={i}>{area}</li>)}</ul>
       <p className="status">{l.limitation}</p>

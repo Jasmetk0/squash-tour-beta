@@ -51,6 +51,7 @@ export function GrandSlamReferenceImport({ runId, branchId, revisionId }: {
       }
       return result
     },
+    onError: refresh,
   })
   const confirm = useMutation({
     mutationFn: async ({ source, review }: { source: GrandSlamSetup; review: GrandSlamSetupPreview }) => {
@@ -103,9 +104,12 @@ export function GrandSlamReferenceImport({ runId, branchId, revisionId }: {
   const clean = draft.isSuccess && !draft.isFetching && draft.data.status === 'clean' &&
     draft.data.base_saved_revision_id === revisionId
   const blockers = review ? [...review.conflicts, ...review.invalid, ...review.unresolved] : []
-  const canApprove = Boolean(document && review && clean && !busy && !confirm.isSuccess &&
-    blockers.length === 0 && review.saved_head_revision_id === revisionId &&
-    review.draft_version === draft.data?.draft_version)
+  const reviewIsCurrent = Boolean(review && draft.data &&
+    review.saved_head_revision_id === revisionId &&
+    review.saved_head_revision_id === draft.data.base_saved_revision_id &&
+    review.draft_version === draft.data.draft_version)
+  const canApprove = Boolean(document && review && reviewIsCurrent && clean && !busy && !confirm.isSuccess &&
+    blockers.length === 0)
   const canSave = Boolean(staged && draft.isSuccess && !draft.isFetching && !busy &&
     draft.data.status === 'dirty' && draft.data.draft_version === staged.version &&
     draft.data.base_saved_revision_id === staged.head && staged.head === revisionId)
@@ -157,7 +161,10 @@ export function GrandSlamReferenceImport({ runId, branchId, revisionId }: {
     {document && !clean && !staged && !draft.isFetching &&
       <p role="status">{cs ? 'Pro náhled je potřeba čistý Working Draft.'
         : 'A clean Working Draft is required for preview.'}</p>}
-    {review && !staged && !confirm.isSuccess && <>
+    {review && !reviewIsCurrent && !draft.isFetching && !staged && <p role="status">{cs
+      ? 'Náhled zestárl. Zkontroluj aktuální větev a vytvoř nový náhled.'
+      : 'The review is stale. Check the current Branch and request a new preview.'}</p>}
+    {review && reviewIsCurrent && !staged && !confirm.isSuccess && <>
       <p>{cs ? 'Ověřená okna hlavní soutěže' : 'Validated main-draw windows'}: {review.reference_window_count}</p>
       <GrandSlamWeekTable events={review.reference_windows} cs={cs} />
       <p>{cs ? 'Přidávané' : 'Added'}: {review.additions.length} ·

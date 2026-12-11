@@ -39,6 +39,7 @@ from beta_engine.application.atp_earth_week_mapping import (
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash, entity_content_fingerprint
 from beta_engine.application.run_edition_entry_timing import RunEditionEntryTimingService
 from beta_engine.domain.tournaments.edition_entry_timing import EditionEntryTiming
+from beta_engine.infrastructure.db.models import RunBranchModel
 
 router = APIRouter(
     prefix="/admin/runs/{run_id}/branches/{branch_id}/packages",
@@ -457,10 +458,13 @@ def preview_saved_atp_reference_against_saved_run_calendar(
         ) from exc
 
 
-def _grand_slam_review_windows(runtime, run_id, branch_id, document):
+def _grand_slam_review_windows(runtime, run_id, branch_id, document, expected_head):
     try:
         with runtime.repository._session_factory() as session:
             session.connection().exec_driver_sql("BEGIN")
+            branch = session.get(RunBranchModel, branch_id)
+            if branch is None or branch.run_id != run_id or branch.saved_head_revision_id != expected_head:
+                raise ValueError("Grand Slam review is stale. Review the current Saved revision.")
             clock = resolve_saved_run_calendar(session, run_id=run_id, branch_id=branch_id)
             return preview_grand_slam_setup_weeks(calendar=clock, document=document)
     except ValueError as exc:
@@ -475,9 +479,12 @@ def preview_grand_slam_reference(
     service: RunPackageService = Depends(get_run_package_service),
     runtime: ApiRuntime = Depends(get_runtime),
 ):
-    windows = _grand_slam_review_windows(runtime, run_id, branch_id, request.document)
+    reviewed = preview(run_id, branch_id, request, service)
+    windows = _grand_slam_review_windows(
+        runtime, run_id, branch_id, request.document, reviewed["saved_head_revision_id"]
+    )
     return {
-        **preview(run_id, branch_id, request, service),
+        **reviewed,
         "reference_window_count": len(windows),
         "reference_windows": windows,
         "source_reference_only": True,
@@ -494,7 +501,9 @@ def confirm_grand_slam_reference(
 ):
     if request.selected_entities is not None:
         raise HTTPException(409, "Grand Slam reference Setup must be applied atomically")
-    _grand_slam_review_windows(runtime, run_id, branch_id, request.document)
+    _grand_slam_review_windows(
+        runtime, run_id, branch_id, request.document, request.expected_head_revision_id
+    )
     return confirm(run_id, branch_id, request, service)
 
 

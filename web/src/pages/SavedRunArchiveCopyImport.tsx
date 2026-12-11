@@ -1,0 +1,142 @@
+/** Separate-copy controls remain independent of original-identity cold restore eligibility. */
+import {useState} from 'react'
+import {Link} from 'react-router-dom'
+import {useLanguage} from '../i18n/LanguageContext'
+import type {ArchiveCopyIdentity, ArchiveCopyPreview} from '../api/runArchiveCopyContract'
+import {useSavedRunArchiveCopy, type ArchiveCopyProps} from './SavedRunArchiveCopyState'
+
+const texts = {
+  en: {
+    title: 'Import as copy', name: 'Copy name', propose: 'Leave the name empty for the first available proposal.',
+    scope: 'Copy currently supports full Saved Run archives containing only supported Run and Branch metadata history. Sporting content, checkpoints and other history formats are not supported yet.',
+    preserved: 'The reviewed source history is preserved with new identities and a verifiable source record. One new Saved revision records the copy name and creation on the Viewer Branch. The source file and the original Run stay unchanged.',
+    limits: 'Unexported Working Drafts and live Tasks are not copied. This operation does not restore over an existing Run.',
+    prepare: 'Preview copy', preparing: 'Checking copy…', ready: 'The separate copy is ready for explicit confirmation.',
+    blocked: 'The proposed copy has target conflicts. Review another name or resolve the listed identities.',
+    source: 'Source Run', target: 'New Run', branches: 'Copied Branches', revisions: 'Copied source revisions',
+    boundary: 'New copy revision', selected: 'Selected copied Branch', viewer: 'Copied Viewer Branch',
+    head: 'Selected copied Saved HEAD', time: 'Copy creation time', digest: 'Derived archive SHA-256',
+    sourceDigest: 'Source archive SHA-256', audit: 'Copy audit event', conflicts: 'Copy target conflicts',
+    operator: 'Copy operator name', reason: 'Copy reason',
+    consent: 'I confirm creating this Run as a separate copy.',
+    confirm: 'Import as copy', confirming: 'Creating copy…', retry: 'Retry the same copy',
+    retryHint: 'The copy outcome could not be verified. Keep this review open and retry the same command with the same file, name and audit details.',
+    refresh: 'Review the copy again and give fresh consent before another attempt.',
+    success: 'The separate Run copy was created.', open: 'Open copied Run',
+    mappings: 'Copy identity mapping', kind: 'Type', original: 'Original identity', copied: 'New identity',
+    previous: 'Previous identities', next: 'Next identities', page: 'Page'
+  },
+  cs: {
+    title: 'Importovat jako kopii', name: 'Název kopie', propose: 'Prázdný název nechá server navrhnout první volnou variantu.',
+    scope: 'Kopie zatím podporuje úplné archivy Saved Runu pouze s podporovanou historií metadat Runu a větví. Sportovní obsah, checkpointy a jiné formáty historie zatím podporované nejsou.',
+    preserved: 'Ověřená zdrojová historie se zachová s novými identitami a ověřitelným záznamem původu. Jedna nová uložená revize zaznamená název a vytvoření kopie na větvi Vieweru. Zdrojový soubor i původní Run zůstanou beze změny.',
+    limits: 'Nevyexportované Working Drafty a běžící úlohy se nekopírují. Tato operace neobnovuje obsah přes existující Run.',
+    prepare: 'Zkontrolovat kopii', preparing: 'Ověřuji kopii…', ready: 'Samostatná kopie je připravena k výslovnému potvrzení.',
+    blocked: 'Navržená kopie má konflikty v cíli. Ověř jiný název nebo vyřeš uvedené identity.',
+    source: 'Zdrojový Run', target: 'Nový Run', branches: 'Kopírované větve', revisions: 'Kopírované zdrojové revize',
+    boundary: 'Nová revize vytvoření kopie', selected: 'Vybraná větev kopie', viewer: 'Větev Vieweru kopie',
+    head: 'Vybraný Saved HEAD kopie', time: 'Čas vytvoření kopie', digest: 'SHA-256 odvozeného archivu',
+    sourceDigest: 'SHA-256 zdrojového archivu', audit: 'Událost auditu kopie', conflicts: 'Konflikty navržené kopie',
+    operator: 'Jméno operátora kopie', reason: 'Důvod vytvoření kopie',
+    consent: 'Potvrzuji vytvoření tohoto Runu jako samostatné kopie.',
+    confirm: 'Importovat jako kopii', confirming: 'Vytvářím kopii…', retry: 'Ověřit výsledek opakováním kopie',
+    retryHint: 'Výsledek vytvoření kopie se nepodařilo ověřit. Nech náhled otevřený a opakuj stejný příkaz se stejným souborem, názvem a údaji auditu.',
+    refresh: 'Před dalším pokusem znovu ověř kopii a uděl výslovný souhlas.',
+    success: 'Samostatná kopie Runu byla vytvořena.', open: 'Otevřít kopii Runu',
+    mappings: 'Mapování identit kopie', kind: 'Typ', original: 'Původní identita', copied: 'Nová identita',
+    previous: 'Předchozí identity', next: 'Další identity', page: 'Strana'
+  }
+}
+type Labels = typeof texts.en
+
+function CopyIdentityTable({identities,l}: {identities: ArchiveCopyIdentity[]; l: Labels}): JSX.Element {
+  const [open,setOpen] = useState(false)
+  const [page,setPage] = useState(0)
+  const pages = Math.ceil(identities.length / 25)
+  return <details onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary>{l.mappings} ({identities.length})</summary>
+    {open && <>
+      <table aria-label={l.mappings}>
+        <thead><tr><th>{l.kind}</th><th>{l.original}</th><th>{l.copied}</th></tr></thead>
+        <tbody>{identities.slice(page * 25,(page + 1) * 25).map(entry => <tr key={entry.kind + ':' + entry.source_id}>
+          <td>{entry.kind}</td><td><code>{entry.source_id}</code></td><td><code>{entry.target_id}</code></td>
+        </tr>)}</tbody>
+      </table>
+      {pages > 1 && <div className="actions">
+        <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>{l.previous}</button>
+        <span>{l.page} {page + 1}/{pages}</span>
+        <button type="button" disabled={page + 1 === pages} onClick={() => setPage(page + 1)}>{l.next}</button>
+      </div>}
+    </>}
+  </details>
+}
+
+function CopyReview({review,l}: {review: ArchiveCopyPreview; l: Labels}): JSX.Element {
+  const c = review.candidate
+  return <>
+    <p role={review.can_copy ? 'status' : 'alert'}>{review.can_copy ? l.ready : l.blocked}</p>
+    <dl>
+      <dt>{l.source}</dt><dd>{review.source.display_name} · <code>{review.source.run_id}</code></dd>
+      <dt>{l.target}</dt><dd>{c.display_name} · <code>{c.run_id}</code></dd>
+      <dt>{l.branches}</dt><dd>{c.branch_count}</dd>
+      <dt>{l.revisions}</dt><dd>{c.revision_count - 1}</dd>
+      <dt>{l.selected}</dt><dd><code>{c.selected_branch_id}</code></dd>
+      <dt>{l.viewer}</dt><dd><code>{c.viewer_branch_id}</code></dd>
+      <dt>{l.head}</dt><dd><code>{c.saved_head_revision_id}</code></dd>
+      <dt>{l.boundary}</dt><dd><code>{c.boundary_revision_id}</code></dd>
+      <dt>{l.audit}</dt><dd><code>{c.boundary_audit_id}</code></dd>
+      <dt>{l.time}</dt><dd>{review.created_at}</dd>
+      <dt>{l.sourceDigest}</dt><dd><code style={{overflowWrap:'anywhere'}}>{review.source.archive_digest}</code></dd>
+      <dt>{l.digest}</dt><dd><code style={{overflowWrap:'anywhere'}}>{c.archive_digest}</code></dd>
+    </dl>
+    <p>{l.preserved}</p>
+    {review.target_conflicts.length > 0 && <ul aria-label={l.conflicts}>
+      {review.target_conflicts.slice(0,50).map((entry,index) => <li key={index}>
+        {entry.code} · {entry.identity} {entry.area ? ' · ' + entry.area : ''}
+      </li>)}
+    </ul>}
+    <CopyIdentityTable key={review.preview_fingerprint} identities={review.plan.identities} l={l}/>
+  </>
+}
+
+export function SavedRunArchiveCopyImport(props: ArchiveCopyProps): JSX.Element {
+  const {language} = useLanguage()
+  const l = texts[language]
+  const state = useSavedRunArchiveCopy(props,l.refresh)
+  const locked = props.disabled || state.pending !== null || state.receipt !== null
+  return <section className="run-home-status-block" aria-label={l.title}>
+    <h3>{l.title}</h3>
+    <p>{l.scope}</p>
+    <p>{l.limits}</p>
+    <label>{l.name}{' '}<input value={state.name} maxLength={256} disabled={locked}
+      onChange={event => state.changeName(event.target.value)} /></label>
+    <p className="status">{l.propose}</p>
+    <button type="button" disabled={locked || state.busy !== null} onClick={() => void state.prepare()}>
+      {state.busy === 'preview' ? l.preparing : l.prepare}
+    </button>
+    {state.error && <p role="alert" className="error">{state.error}</p>}
+    {state.review && <CopyReview review={state.review} l={l}/>}
+    {state.receipt && <p role="status">{l.success}{' '}
+      <Link to={'/admin/runs/' + encodeURIComponent(state.receipt.run_id)}>{l.open}</Link>
+    </p>}
+    {state.review?.can_copy && !state.receipt && <form onSubmit={event => {
+      event.preventDefault()
+      void state.confirm()
+    }}>
+      <fieldset disabled={locked || state.busy !== null}>
+        <legend>{l.title}</legend>
+        <label>{l.operator}{' '}<input value={state.operator} required maxLength={160}
+          onChange={event => state.changeAudit('operator',event.target.value)}/></label>
+        <label>{l.reason}{' '}<textarea value={state.reason} required maxLength={1000}
+          onChange={event => state.changeAudit('reason',event.target.value)}/></label>
+        <label><input type="checkbox" checked={state.consent}
+          onChange={event => state.changeConsent(event.target.checked)}/> {l.consent}</label>
+      </fieldset>
+      {state.pending && state.busy === null && <p className="status">{l.retryHint}</p>}
+      <button type="submit" disabled={props.disabled || state.busy !== null ||
+        !state.consent || !state.operator.trim() || !state.reason.trim()}>
+        {state.busy === 'confirm' ? l.confirming : state.pending ? l.retry : l.confirm}
+      </button>
+    </form>}
+  </section>
+}

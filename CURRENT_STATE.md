@@ -1,3 +1,43 @@
+## 11 December 2026 — reviewed independent metadata Run copies
+
+- The combined copy candidate incorporates the exact-run collision comparison
+  from PR #2051 and the independently verifiable metadata archive from PR #2055.
+  Integration base is `b23afeb8f98c57fa02907094b2f16fa046cfddc5`; no merge into
+  `buuk` is implied. The new cumulative diff supersedes the older feature patches.
+- Separate copy preview/confirm HTTP commands and the CS/EN Admin action bind
+  original bytes, deterministic identity plan, stable name/time, exact candidate
+  and reviewed target namespace. First-free names remain editable. Missing
+  consent and stale names/IDs are rejected. Install and operation-specific
+  receipt commit atomically; an uncertain result retries the same command.
+- Real API tests cover both Saved storage formats, original-history advancement,
+  foreign name-only collisions, four concurrent namespace reservations, rollback
+  after activation/at receipt insertion, cross-mode command reuse and cold restart.
+  The existing real Chromium archive acceptance also exercises the copy form,
+  lost-response retry and opening the copy after a backend restart.
+- Supported sources remain full metadata/Viewer-history archives with ordinary
+  shared ancestry and exactly empty supported Entry projections. Sporting/native
+  copies, copied-source archives, restore checkpoints and confirmed existing-Run
+  replacement remain unavailable; no included data is silently discarded.
+- Last completed prior-head evidence: `75cfb5770ed228e247c97665230066f609604ee8`
+  passed Fast CI (104 focused tests plus preflight), both archive/cross-Run browser
+  workflows, CodeQL and CodeScene. Sonar reported advisory C Reliability. New
+  execution evidence belongs to the exact final-head PR checks and handoff;
+  this note does not declare those checks green or authorize merge.
+- Contract and remaining implementation boundaries:
+  [docs/RUN_ARCHIVE_COPY_CONFIRMATION_V1.md](docs/RUN_ARCHIVE_COPY_CONFIRMATION_V1.md).
+
+# Same-Run archive collision preview — 11 December 2026 (unmerged candidate)
+
+Based on `buuk dee78893ad3e060b6481b0d86824b666088b4d93`, the import review now
+compares available Saved Branch/revision histories only for the same `run_id`.
+Partial archive scope is explicitly unknown; a name-only collision never exposes
+another Run's history. Target reads use the existing Saved lineage verifier.
+The CS/EN Admin panel and focused API/UI/browser checks are part of the candidate.
+[Contract and verification commands](docs/RUN_ARCHIVE_COLLISION_PREVIEW_V1.md).
+Execution evidence belongs to final-head checks; this entry is not a green CI,
+merge or release claim. Copy with new identities and confirmed replacement with
+a separately recoverable full backup are the next independent slices.
+
 # Engine resilience V3 — 10 December 2026 (unmerged candidate, stacked on #2041)
 
 Draft branch `claude/serene-johnson-xcgt4s-v3` (PR #2042) on the V2 head `43e11db1`;

@@ -8,6 +8,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from beta_engine.api.deps import ApiRuntime, get_runtime
+from beta_engine.application.run_archive_copy_command_service import (
+    CopyConfirmRequest, CopyPreviewRequest, RunArchiveCopyCommandService,
+)
 from beta_engine.application.run_branch_archive_service import (
     RunBranchArchiveService,
     validate_compact_snapshot,
@@ -166,6 +169,63 @@ async def import_confirm(
             explicit_confirmation=explicit_confirmation,
             operator_label=operator_label,
             audit_reason=audit_reason,
+        )
+    except (ValueError, TypeError, KeyError) as exc:
+        _error(exc)
+
+
+class CopyPreviewQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    command_id: str = Field(min_length=1, max_length=128)
+    target_display_name: str | None = Field(default=None, max_length=256)
+    created_at: str | None = Field(default=None, min_length=19, max_length=32)
+
+
+class CopyConfirmQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    command_id: str = Field(min_length=1, max_length=128)
+    target_display_name: str = Field(min_length=1, max_length=256)
+    created_at: str = Field(min_length=19, max_length=32)
+    expected_source_archive_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    expected_candidate_archive_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    expected_plan_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    expected_preview_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    explicit_confirmation: bool = False
+    operator_label: str = Field(default="", max_length=160)
+    audit_reason: str = Field(default="", max_length=1000)
+
+
+@router.post("/import/copy/preview")
+async def import_copy_preview(
+    request: Request,
+    runtime: Annotated[ApiRuntime, Depends(get_runtime)],
+    query: Annotated[CopyPreviewQuery, Query()],
+):
+    raw = await _read(request)
+    from starlette.concurrency import run_in_threadpool
+
+    try:
+        return await run_in_threadpool(
+            RunArchiveCopyCommandService(runtime.repository).preview,
+            raw, request=CopyPreviewRequest(**query.model_dump()),
+        )
+    except (ValueError, TypeError, KeyError) as exc:
+        _error(exc)
+
+
+@router.post("/import/copy/confirm", status_code=201)
+async def import_copy_confirm(
+    request: Request,
+    runtime: Annotated[ApiRuntime, Depends(get_runtime)],
+    query: Annotated[CopyConfirmQuery, Query()],
+):
+    raw = await _read(request)
+    from starlette.concurrency import run_in_threadpool
+
+    try:
+        return await run_in_threadpool(
+            RunArchiveCopyCommandService(runtime.repository).confirm,
+            raw, request=CopyConfirmRequest(**query.model_dump()),
         )
     except (ValueError, TypeError, KeyError) as exc:
         _error(exc)

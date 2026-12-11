@@ -1,5 +1,6 @@
 /** Preview and explicitly confirmed cold restore of one reviewed file. */
 import { ApiError } from './client'
+import { assertSameRunArchiveComparison, type SameRunArchiveComparison } from './runBranchArchiveComparison'
 import { assertSavedBranchArchivePreview, type SavedBranchArchivePreview } from './runBranchArchiveExport'
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
@@ -16,6 +17,7 @@ export type SavedBranchImportPreview = SavedBranchArchivePreview & {
   can_restore: boolean
   preview_fingerprint: string
   conflicts: SavedBranchImportConflict[]
+  same_run_comparison?: SameRunArchiveComparison
 }
 
 export type ArchiveRestoreCommand = {
@@ -51,11 +53,18 @@ export function assertSavedBranchImportPreview(
     throw new Error('Saved Branch import review does not match the selected file or target conflicts.')
   }
   // Reuse all export v1 lineage, original-owner and reachable-history checks.
-  assertSavedBranchArchivePreview(value, value.run_id, value.selected_branch_id)
+  const archive = assertSavedBranchArchivePreview(value, value.run_id, value.selected_branch_id)
+  if (value.same_run_comparison !== undefined) {
+    if (!value.conflicts.some(item => record(item) && item.code === 'run_identity_exists' &&
+      item.area === 'runs' && item.identity === value.run_id)) {
+      throw new Error('Saved Run comparison requires a matching Run identity conflict.')
+    }
+    assertSameRunArchiveComparison(value.same_run_comparison, archive)
+  }
   return value as SavedBranchImportPreview
 }
 
-async function boundedText(response: Response, maxBytes: number): Promise<string> {
+export async function boundedText(response: Response, maxBytes: number): Promise<string> {
   const length = response.headers.get('Content-Length')
   if (length && /^\d+$/.test(length) && Number(length) > maxBytes) {
     await response.body?.cancel().catch(() => undefined)
@@ -81,10 +90,8 @@ async function boundedText(response: Response, maxBytes: number): Promise<string
   }
 }
 
-/** Verify the same immutable file bytes locally, then send only a read-only preview. */
-export async function previewSavedBranchImport(
-  file: File, signal?: AbortSignal
-): Promise<SavedBranchImportPreview> {
+/** Shared file validation for cold restore and separately reviewed copy commands. */
+export async function savedArchiveFileDigest(file: File, signal?: AbortSignal): Promise<string> {
   if (!file || !Number.isSafeInteger(file.size) || file.size < 1 ||
     file.size > MAX_IMPORT_ARCHIVE_BYTES || !/\.sqbranch$/i.test(file.name)) {
     throw new Error('Select a .sqbranch archive up to 128 MiB.')
@@ -96,12 +103,20 @@ export async function previewSavedBranchImport(
   const hash = await globalThis.crypto.subtle.digest('SHA-256', bytes)
   const digest = Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, '0')).join('')
   if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError')
+  return digest
+}
+
+/** Verify the same immutable file bytes locally, then send only a read-only preview. */
+export async function previewSavedBranchImport(
+  file: File, signal?: AbortSignal
+): Promise<SavedBranchImportPreview> {
+  const digest = await savedArchiveFileDigest(file, signal)
   const response = await uploadArchive('/preview', file, signal)
   const raw = await boundedText(response, MAX_IMPORT_ARCHIVE_BYTES)
   return assertSavedBranchImportPreview(JSON.parse(raw) as unknown, file.size, digest)
 }
 
-async function uploadArchive(path: string, file: File, signal?: AbortSignal): Promise<Response> {
+export async function uploadArchive(path: string, file: File, signal?: AbortSignal): Promise<Response> {
   const response = await fetch(API_BASE + '/admin/run-archives/import' + path, {
     method: 'POST', headers: {'Content-Type': 'application/octet-stream'},
     body: file, signal

@@ -1,5 +1,5 @@
-/** Admin archive review and confirmed cold restore. */
-import { useEffect, useRef, useState } from 'react'
+/** Admin archive review, confirmed cold restore and separately reviewed copy. */
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLanguage } from '../i18n/LanguageContext'
 import {
@@ -7,6 +7,9 @@ import {
   previewSavedBranchImport, type ArchiveRestoreCommand, type SavedBranchImportPreview
 } from '../api/runBranchArchiveImportPreview'
 import { formatApiError } from '../utils/apiErrors'
+import { SavedRunArchiveComparison } from './SavedRunArchiveComparison'
+import { SavedRunArchiveCopyImport } from './SavedRunArchiveCopyImport'
+import type { ArchiveCopyActivity } from './SavedRunArchiveCopyState'
 
 const texts = {
   cs: {
@@ -16,7 +19,7 @@ const texts = {
     review: 'Ověřit archiv a konflikty', reviewing: 'Ověřuji archiv a původní historii…',
     clear: 'Zrušit náhled', loading: 'Ověřuji skutečný obsah přes SHA-256 a backend…',
     ready: 'Archiv je ověřený a v této chvíli nemá konflikt identit.',
-    blocked: 'Import není možný: cílová databáze již obsahuje kolidující identity.',
+    blocked: 'Obnova je zablokovaná: cílová databáze již obsahuje kolidující identity.',
     name: 'Původní Run', selected: 'Vybraná Branch', viewer: 'Původní Viewer Branch',
     head: 'Saved HEAD', digest: 'SHA-256 archivu', size: 'Velikost',
     branches: 'Obsažené Branche', revisions: 'Uložené revize', audit: 'Události auditu',
@@ -75,15 +78,28 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
   const [consent,setConsent] = useState(false)
   const [pendingCommand,setPendingCommand] = useState<ArchiveRestoreCommand | null>(null)
   const [restoredRun,setRestoredRun] = useState<string | null>(null)
+  const [copyActivity,setCopyActivity] = useState<ArchiveCopyActivity>('idle')
+  const copyActivityRef = useRef<ArchiveCopyActivity>('idle')
+  const pendingRestoreRef = useRef<ArchiveRestoreCommand | null>(null)
   const generation = useRef(0)
   const inFlight = useRef<AbortController | null>(null)
+
+  const onCopyActivity = useCallback((activity: ArchiveCopyActivity): boolean => {
+    if ((activity === 'preview' || activity === 'confirm') &&
+        (inFlight.current || pendingRestoreRef.current)) return false
+    copyActivityRef.current = activity
+    setCopyActivity(activity)
+    return true
+  }, [])
+  const copyLocksSource = ['preview','confirm','uncertain'].includes(copyActivity)
 
   useEffect(() => () => {
     generation.current += 1
     inFlight.current?.abort()
   }, [])
 
-  const invalidate = () => {
+  const invalidate = (): boolean => {
+    if (pendingRestoreRef.current || ['confirm','uncertain'].includes(copyActivityRef.current)) return false
     generation.current += 1
     inFlight.current?.abort()
     inFlight.current = null
@@ -93,15 +109,20 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
     setConsent(false)
     setReason('')
     setPendingCommand(null)
+    pendingRestoreRef.current = null
+    onCopyActivity('idle')
     setRestoredRun(null)
+    return true
   }
   const choose = (selected: File | null) => {
-    invalidate()
+    if (!invalidate()) return
     setFile(selected)
     if (selected && !fileAllowed(selected)) setError(l.invalid)
   }
   const preview = async () => {
-    if (!fileAllowed(file) || inFlight.current || pendingCommand) return
+    if (!fileAllowed(file) || inFlight.current || pendingRestoreRef.current ||
+        ['preview','confirm','uncertain'].includes(copyActivityRef.current)) return
+    onCopyActivity('idle')
     const exactFile = file!
     const current = ++generation.current
     const controller = new AbortController()
@@ -129,13 +150,14 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
   const restore = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!file || !data?.can_restore || !consent || !operator.trim() || !reason.trim() ||
-        inFlight.current || restoredRun) return
+        inFlight.current || restoredRun || copyActivityRef.current !== 'idle') return
     const command = pendingCommand ?? {
       commandId: crypto.randomUUID(), operatorLabel: operator.trim(), auditReason: reason.trim()
     }
     const current = ++generation.current
     const controller = new AbortController()
     inFlight.current = controller
+    pendingRestoreRef.current = command
     setPendingCommand(command)
     setBusy('restore')
     setError(null)
@@ -144,6 +166,7 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
       if (current !== generation.current || controller.signal.aborted) return
       setRestoredRun(data.run_id)
       setPendingCommand(null)
+      pendingRestoreRef.current = null
       setConsent(false)
     } catch (cause) {
       if (current !== generation.current || controller.signal.aborted) return
@@ -152,6 +175,7 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
         setReviewed(null)
         setConsent(false)
         setPendingCommand(null)
+        pendingRestoreRef.current = null
         setError(l.refresh + ' ' + formatApiError(cause))
       } else {
         setError(formatApiError(cause))
@@ -170,7 +194,7 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
     <div className="run-home-status-block">
       <label htmlFor="saved-branch-import-file">{l.file}</label>
       <input id="saved-branch-import-file" type="file" accept=".sqbranch"
-        aria-label={l.choose} disabled={busy !== null || pendingCommand !== null}
+        aria-label={l.choose} disabled={busy !== null || pendingCommand !== null || copyLocksSource}
         onChange={event => {
           const picked = event.currentTarget.files?.[0] ?? null
           choose(picked)
@@ -178,18 +202,18 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
         }} />
       {file && <p className="status">{file.name} · {file.size.toLocaleString()} B</p>}
       <div className="actions">
-        <button type="button" disabled={!fileAllowed(file) || busy !== null || pendingCommand !== null}
+        <button type="button" disabled={!fileAllowed(file) || busy !== null || pendingCommand !== null || copyLocksSource}
           onClick={() => void preview()}>{busy === 'preview' ? l.reviewing : l.review}</button>
-        {(file || data || error || busy) && !pendingCommand && <button type="button" onClick={() => {
-          invalidate()
-          setFile(null)
+        {(file || data || error || busy) && !pendingCommand &&
+          copyActivity !== 'confirm' && copyActivity !== 'uncertain' && <button type="button" onClick={() => {
+          if (invalidate()) setFile(null)
         }}>{l.clear}</button>}
       </div>
     </div>
     {busy === 'preview' && <p role="status">{l.loading}</p>}
     {error && <p role="alert" className="error">{error}</p>}
     {data && <section aria-label={l.title + ' result'}>
-      {!restoredRun && <p role={data.can_restore ? 'status' : 'alert'}>
+      {!restoredRun && copyActivity !== 'complete' && <p role={data.can_restore ? 'status' : 'alert'}>
         {data.can_restore ? l.ready : l.blocked}</p>}
       <dl>
         <dt>{l.name}</dt><dd>{data.display_name} · <code>{data.run_id}</code></dd>
@@ -213,14 +237,18 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
         </li>)}
       </ul>}
       {data.conflicts.length > 50 && <p role="status">{l.more} {data.conflicts.length}</p>}
+      {data.same_run_comparison?.run_id === data.run_id &&
+        data.conflicts.some(conflict => conflict.code === 'run_identity_exists' &&
+          conflict.area === 'runs' && conflict.identity === data.run_id) &&
+        <SavedRunArchiveComparison key={data.preview_fingerprint} comparison={data.same_run_comparison}/>}
       <h3>{l.omissions}</h3>
       <ul>{data.omitted_areas.map((area,i)=><li key={i}>{area}</li>)}</ul>
       <p className="status">{l.limitation}</p>
       {restoredRun && <p role="status">
         {l.restored}{' '}<Link to={'/admin/runs/' + encodeURIComponent(restoredRun)}>{l.openRun}</Link>
       </p>}
-      {data.can_restore && !restoredRun && <form onSubmit={restore}>
-        <fieldset disabled={busy !== null || pendingCommand !== null}>
+      {data.can_restore && !restoredRun && copyActivity !== 'complete' && <form onSubmit={restore}>
+        <fieldset disabled={busy !== null || pendingCommand !== null || copyActivity !== 'idle'}>
           <legend>{l.confirmHeading}</legend>
           <label>{l.operator}{' '}<input value={operator} required maxLength={160}
             onChange={event => setOperator(event.target.value)} /></label>
@@ -230,10 +258,14 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
             onChange={event => setConsent(event.target.checked)} /> {l.consent}</label>
         </fieldset>
         {pendingCommand && busy === null && <p className="status">{l.retryHint}</p>}
-        <button type="submit" disabled={busy !== null || !consent || !operator.trim() || !reason.trim()}>
+        <button type="submit" disabled={busy !== null || copyActivity !== 'idle' || !consent || !operator.trim() || !reason.trim()}>
           {busy === 'restore' ? l.restoring : pendingCommand ? l.retry : l.restore}
         </button>
       </form>}
+      {file && !restoredRun && <SavedRunArchiveCopyImport
+        key={data.archive_digest + ':' + data.preview_fingerprint}
+        file={file} source={data} disabled={busy !== null || pendingCommand !== null}
+        onActivity={onCopyActivity}/>}
     </section>}
   </section>
 }

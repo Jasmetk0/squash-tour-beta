@@ -46,15 +46,16 @@ the source bytes. Caller-owned copies of maps/descriptors cannot mutate the plan
 Original Saved payloads, hashes, timestamps, names and audit records remain
 unchanged.
 
-This is not yet durable, exportable copy provenance. Nor is the original-source
-installation check evidence that a future remapped candidate is restorable.
-Those boundaries remain explicit follow-up work.
+This identity plan alone is not durable, exportable copy provenance. Nor is
+its original-source installation check evidence that a remapped candidate is
+restorable. The metadata candidate and confirmation follow-ups below supply
+those separate boundaries for their explicitly supported source subset.
 
 A new copy name cannot be written only to the Run row: activation requires a
 matching Saved witness. Rewriting all historical names would alter recorded
-history. The next slice therefore needs a clearly identified copy-creation
-Saved boundary that records the new current name while retaining original
-history and its verified source-to-derived identity/hash relationship.
+history. The metadata adapter therefore adds a clearly identified copy-creation Saved
+boundary that records the new current name while retaining original history
+and its verified source-to-derived identity/hash relationship.
 
 ## Verification
 
@@ -81,7 +82,7 @@ Focused local command from the repository root:
 PYTHONPATH=src GITHUB_EVENT_NAME=copy_identity_acceptance python -m pytest tests/domain/test_run_archive_copy_identity.py tests/application/test_run_archive_copy_planning_service.py --maxfail=1
 ```
 
-## Remaining independent-copy work
+## Independent-copy boundaries supplied by follow-ups
 
 1. Produce a complete derived archive through explicit component adapters and
    the copy-creation boundary, preserving every included historical record.
@@ -100,5 +101,7 @@ later independent operation.
 The identity-only descriptor and its API remain unchanged. The internal preparation
 service, explicit copy boundary and independently verifiable source witness are
 documented in [RUN_ARCHIVE_METADATA_COPY_V1.md](RUN_ARCHIVE_METADATA_COPY_V1.md).
-This adds no Admin confirmation action and does not widen the supported sporting
-or native component set.
+That internal service itself grants no write authority. The explicit CS/EN
+Admin action and durable command transaction are documented separately in
+[RUN_ARCHIVE_COPY_CONFIRMATION_V1.md](RUN_ARCHIVE_COPY_CONFIRMATION_V1.md).
+They do not widen the supported sporting or native component set.

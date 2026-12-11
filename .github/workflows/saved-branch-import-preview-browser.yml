@@ -5,17 +5,21 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       # Archive backend changes can alter the same real import/restore flow.
+      - 'src/beta_engine/api/routers/admin_run_archives.py'
       - 'src/beta_engine/application/run_branch_archive*.py'
       - 'src/beta_engine/application/run_archive*.py'
       - 'src/beta_engine/domain/run_branch_archive*.py'
       - 'src/beta_engine/domain/run_archive*.py'
       - 'src/beta_engine/infrastructure/db/run_branch_archive*.py'
       - 'web/src/api/runBranchArchiveImportPreview*'
+      - 'web/src/api/runArchiveCopy*'
+      - 'web/src/pages/SavedRunArchiveCopy*'
       - 'web/src/pages/SavedBranchArchiveImportPage*'
       - 'web/src/App.tsx'
       - 'web/src/navigation/adminNavigation.ts'
       - 'web/src/i18n/LanguageContext.tsx'
       - 'web/acceptance/saved_branch_archive_import_browser.py'
+      - 'web/acceptance/run_archive_copy_browser.py'
       - '.github/workflows/saved-branch-import-preview-browser.yml'
       - '.github/requirements/saved-branch-browser.lock.txt'
   workflow_dispatch:
@@ -52,7 +56,7 @@ jobs:
             -r .github/requirements/saved-branch-browser.lock.txt
       - run: npm --prefix web ci --ignore-scripts
       - run: python -m playwright install --with-deps chromium
-      - name: Real source Save, collision review, confirmed restore and restart
+      - name: Real source Save, collision review, confirmed restore, independent copy and restart
         run: |
           timeout --signal=TERM --kill-after=10s 10m \
             python web/acceptance/saved_branch_archive_import_browser.py --root work/archive-import-preview-browser

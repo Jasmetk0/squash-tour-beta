@@ -29,6 +29,28 @@ from beta_engine.infrastructure.db.run_branch_archive import validate_in_isolate
 
 
 @dataclass(frozen=True)
+class MetadataArchiveCopy:
+    """Pure candidate; production isolated validation is a separate required step."""
+
+    plan: ArchiveCopyIdentityPlan
+    candidate: ArchiveCopyCandidate
+
+
+def build_metadata_copy(raw, *, command_id, target_display_name, created_at):
+    plan = plan_archive_copy_identities(
+        raw, command_id=command_id, target_display_name=target_display_name,
+    )
+    candidate = build_metadata_only_archive_copy(plan, created_at=created_at)
+    return MetadataArchiveCopy(plan, candidate)
+
+
+def validate_metadata_copy(copy):
+    """Authenticate both original and derived activation without target writes."""
+    validate_in_isolated_database(Archive(copy.plan.source_raw))
+    validate_in_isolated_database(Archive(copy.candidate.raw))
+
+
+@dataclass(frozen=True)
 class PreparedMetadataArchiveCopy:
     plan: ArchiveCopyIdentityPlan
     candidate: ArchiveCopyCandidate
@@ -64,18 +86,15 @@ class RunArchiveMetadataCopyService:
     repository: object
 
     def prepare(self, raw, *, command_id, target_display_name, created_at):
-        plan = plan_archive_copy_identities(
+        copy = build_metadata_copy(
             raw, command_id=command_id, target_display_name=target_display_name,
+            created_at=created_at,
         )
-        # Original audit/Viewer/component semantics must be valid independently
-        # of the transport hashes and the identity plan.
-        validate_in_isolated_database(Archive(plan.source_raw))
-        candidate = build_metadata_only_archive_copy(plan, created_at=created_at)
-        derived = Archive(candidate.raw)
-        validate_in_isolated_database(derived)
+        validate_metadata_copy(copy)
+        derived = Archive(copy.candidate.raw)
         with self.repository._session_factory() as session:
             session.execute(text("BEGIN"))
             target_conflicts = target_copy_conflicts(
-                session, plan, prepared_archive=derived,
+                session, copy.plan, prepared_archive=derived,
             )
-        return PreparedMetadataArchiveCopy(plan, candidate, target_conflicts)
+        return PreparedMetadataArchiveCopy(copy.plan, copy.candidate, target_conflicts)

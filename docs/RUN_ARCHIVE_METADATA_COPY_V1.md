@@ -1,13 +1,14 @@
-# Metadata-only Run archive copy: prepared candidate v1
+# Metadata-only Run archive copy: verified candidate v1
 
-Status: internal, read-only preparation. No Admin copy button or copy-confirm
-endpoint is enabled by this change. The existing cold-restore endpoint can
-install the prepared archive; it keeps its existing explicit confirmation and
-atomic receipt contract.
+This document describes the internal, read-only candidate preparation and its
+durable source proof. The user-facing explicit copy preview/confirm operation
+is documented in [RUN_ARCHIVE_COPY_CONFIRMATION_V1.md](RUN_ARCHIVE_COPY_CONFIRMATION_V1.md).
+The existing cold-restore endpoint can also install the prepared archive under
+its original explicit confirmation and atomic receipt contract.
 
 Integration base: b23afeb8f98c57fa02907094b2f16fa046cfddc5.
-This extends the identity planning work in PR #2055. Collision comparison is
-independent in PR #2051.
+This extends the identity planning work in PR #2055. The combined copy branch
+also incorporates the collision comparison from PR #2051.
 
 ## Supported source and identity boundaries
 
@@ -95,11 +96,12 @@ The descriptor says metadata_copy_prepared and confirmation_available=false.
 Raw archive/source bytes remain internal and are excluded from the descriptor.
 Preparation never creates a target Run, receipt, reservation or backup.
 
-A future copy confirmation must bind this exact candidate, name and creation
-time, recheck target state under the writer transaction and provide its own
-explicit operator-facing confirmation. Existing cold-restore confirmations in
-the tests prove the candidate's installability and transaction behavior; they
-are not a new end-user copy flow.
+RunArchiveCopyCommandService adds a separate user-facing preview and explicit
+confirmation bound to the exact candidate, name and creation time. It rechecks
+target state under the writer transaction and records an operation-specific
+idempotency receipt. The preparation descriptor itself remains non-confirming.
+The earlier cold-restore tests continue to prove independent candidate
+installability; the new HTTP and browser tests cover the end-user copy flow.
 
 ## Explicit unsupported cases
 
@@ -135,7 +137,8 @@ count and invalidation after direct SQL write and ROLLBACK TO while retaining
 its original history/restore/recovery tests. The two existing confirmed-restore
 and scoped recovery-activity scenarios are explicitly included in pr_critical
 because the new repository/audit hooks affect them. The existing browser archive
-acceptance remains the non-copy compatibility gate.
+acceptance retains the non-copy compatibility gate and now includes a separate
+real metadata-copy phase; its custom-archive path remains unchanged.
 
 Run these against the exact PR head:
 ~~~bash

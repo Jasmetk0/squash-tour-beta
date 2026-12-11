@@ -2912,3 +2912,20 @@ with all existing scenario assertions parameterized. The separate 1,000-player
 cohort and native W80/1,000-player gates remain unchanged. Internal checkpoint
 Shell scale is explicitly available via `--population-size 1000`; a 64-player
 Shell pass is not represented as a large-population pass.
+
+
+## Archive copy identity planning — 11 December 2026 (unmerged candidate)
+
+Independent candidate based on `buuk dee78893ad3e060b6481b0d86824b666088b4d93`.
+The pure kernel plans immutable, source-bound IDs for the full archive's declared
+records and known historical Draft references. The application service validates
+the original archive in an isolated DB, then checks planned target namespaces
+without writes. Its descriptor is explicitly `identity_planning_only` and offers
+no confirmation. This is separate from same-Run comparison and does not depend on
+that unmerged patch. [Contract and next steps](docs/RUN_ARCHIVE_COPY_IDENTITY_PLAN_V1.md).
+
+This boundary does not yet produce or install a remapped copy. A new copy-name
+Saved boundary, component adapters, durable exportable provenance and explicit
+atomic confirmation remain required. Real SQLite tests cover original archive
+v1/v2 input, target restart, name/orphan/Draft collisions and source audit failure;
+execution evidence belongs to final-head CI, not this candidate note.

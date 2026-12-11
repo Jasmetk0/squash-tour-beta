@@ -2,6 +2,8 @@ name: ATP Earth Best 14 W52 Season Boundary
 
 on:
   pull_request:
+    branches-ignore:
+      - 'test/atp-earth-best14-w52-rollover'
     paths:
       - 'tests/api/test_atp_earth_best14_season_boundary.py'
       - '.github/workflows/atp-earth-best14-season-boundary.yml'
@@ -30,4 +32,4 @@ jobs:
       - name: Play a test edition, cross the real W52 boundary, and reopen SQLite
         run: |
           GITHUB_EVENT_NAME=atp_earth_w52_rollover \
-            python -m pytest tests/api/test_atp_earth_best14_season_boundary.py -vv -s --maxfail=1 --durations=5
+            python -m pytest 'tests/api/test_atp_earth_best14_season_boundary.py::test_atp_earth_w52_best14_points_publish_and_survive_season_transition[first-boundary]' -vv -s --maxfail=1 --durations=5

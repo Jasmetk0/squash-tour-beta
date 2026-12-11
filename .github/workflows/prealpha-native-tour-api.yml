@@ -21,6 +21,7 @@ on:
       - 'tests/api/test_calendar_global_slots*.py'
       - 'tests/domain/test_calendar_global_slot_contracts.py'
       - '.github/workflows/prealpha-native-tour-api.yml'
+      - 'src/beta_engine/infrastructure/db/commit_tracking.py'
       - 'tests/api/test_calendar_tour_flow.py'
       - 'tests/api/test_calendar_native_birth_week_execution.py'
       - 'tests/api/test_calendar_native_post_intake_tour.py'

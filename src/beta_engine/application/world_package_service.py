@@ -14,6 +14,7 @@ from beta_engine.domain.countries import CountriesConfig
 from beta_engine.domain.players import ManualPlayerOverridesRegistry
 from beta_engine.infrastructure.atomic_json_file import (
     fsync_directory,
+    note_published,
     require_regular_destination,
     stage_file_bytes,
     stage_json_file,
@@ -260,5 +261,6 @@ class WorldPackageService:
             except OSError:
                 backup.replace(countries_path)
                 raise
+            note_published()  # both files published: a later fault is no rollback
         for directory in sorted({countries_path.parent, overrides_path.parent}):
             fsync_directory(directory)

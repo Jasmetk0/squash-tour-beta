@@ -885,6 +885,7 @@ def install_archive(repository, session, archive):
 
 def validate_in_isolated_database(archive):
     """No target writes, source file, global Package registry or process cache."""
+    from beta_engine.infrastructure.db.commit_tracking import exclude_from_request_tracking
     from beta_engine.infrastructure.db.engine import (
         DatabaseSettings,
         create_session_factory,
@@ -904,6 +905,9 @@ def validate_in_isolated_database(archive):
         engine = create_sqlite_engine(
             DatabaseSettings(url=f"sqlite:///{Path(directory) / 'validation.db'}")
         )
+        # Scratch commits are not the request's writes: a later target fault
+        # must still be reported as rolled back.
+        exclude_from_request_tracking(engine)
         try:
             Base.metadata.create_all(engine)
             repository = SimulationPersistenceRepository(

@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field, StrictInt, field_validator
 
 from beta_engine.domain.countries import CountriesConfig, Country
 from beta_engine.domain.countries.rating_history import CountryRatingHistory, RATING_SCALE_V2
-from beta_engine.infrastructure.atomic_json_file import fsync_directory
+from beta_engine.infrastructure.atomic_json_file import fsync_directory, note_published
 from beta_engine.infrastructure.package_owned_paths import resolve_package_owned_file
 
 COUNTRIES_INDEX_SCHEMA = "world_package_countries_index.v1"
@@ -553,6 +553,7 @@ class WorldPackageCountryStore:
                 if backup.exists() and not live.exists():
                     backup.rename(live)
                 raise
+            note_published()  # the new country is live: a later fault is no rollback
             shutil.rmtree(backup)
         finally:
             shutil.rmtree(stage, ignore_errors=True)
@@ -617,6 +618,7 @@ class WorldPackageCountryStore:
                 if moved_live_dataset and backup.exists() and not self.countries_root.exists():
                     backup.rename(self.countries_root)
                 raise
+            note_published()  # the new dataset is live: a later fault is no rollback
             fsync_directory(parent)
             if backup.exists():
                 shutil.rmtree(backup)

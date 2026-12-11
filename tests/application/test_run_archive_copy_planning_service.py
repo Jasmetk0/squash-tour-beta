@@ -16,6 +16,12 @@ from beta_engine.application.run_saved_revision_recovery_activity_service import
 from beta_engine.domain.run_archive_copy_identity import plan_archive_copy_identities
 from beta_engine.domain.run_branch_archive import Archive, decode, encode
 from beta_engine.domain.run_revisions import RUN_WORKING_DRAFT_SCHEMA_VERSION
+from beta_engine.infrastructure.db.engine import (
+    DatabaseSettings,
+    create_session_factory,
+    create_sqlite_engine,
+)
+from beta_engine.infrastructure.db.repositories import SimulationPersistenceRepository
 from beta_engine.infrastructure.db.models import (
     BranchStateModel,
     BranchWorkingDraftModel,
@@ -89,6 +95,17 @@ def _target_reads_only(repository, path):
         assert _dump(path) == before
 
 
+@contextmanager
+def _target_repository(path):
+    engine = create_sqlite_engine(DatabaseSettings(url=f"sqlite:///{path}"))
+    try:
+        yield SimulationPersistenceRepository(
+            engine=engine, session_factory=create_session_factory(engine),
+        )
+    finally:
+        engine.dispose()
+
+
 def _preview(service, raw, *, name="Independent copy", command="copy-request-1"):
     return service.preview(raw, command_id=command, target_display_name=name)
 
@@ -112,7 +129,10 @@ def test_real_archive_copy_plan_is_read_only_and_survives_target_restart(
         assert reviewed["can_restore"]
         status, receipt = confirm(server, raw, reviewed)
         assert status == 201, receipt
-        repository = server.app.state.runtime.repository
+
+    # ColdApiServer is a separate process. Open its persisted database through
+    # the production repository only after that process has shut down.
+    with _target_repository(target) as repository:
         service = RunArchiveCopyPlanningService(repository)
         with _target_reads_only(repository, target):
             first = _preview(service, raw)
@@ -134,16 +154,16 @@ def test_real_archive_copy_plan_is_read_only_and_survives_target_restart(
         assert first.to_dict()["stage"] == "identity_planning_only"
         assert "source_raw" not in first.to_dict()["plan"]
         persisted = first.to_dict()
-    server.app.state.runtime.repository._engine.dispose()
+
     with ColdApiServer(database_url=f"sqlite:///{target}", directory=directory) as server:
-        repository = server.app.state.runtime.repository
-        with _target_reads_only(repository, target):
-            reopened = _preview(RunArchiveCopyPlanningService(repository), raw)
-        assert reopened.to_dict() == persisted
         assert _request(
             "GET", server.base_url + f"/run-containers/{original.run.run_id}"
             + f"/branches/{original.envelope.selected_branch_id}/saved-revisions",
         )[0] == 200
+    with _target_repository(target) as repository:
+        with _target_reads_only(repository, target):
+            reopened = _preview(RunArchiveCopyPlanningService(repository), raw)
+        assert reopened.to_dict() == persisted
 
 
 def test_copy_plan_reports_name_orphan_namespace_and_historical_draft_collisions(

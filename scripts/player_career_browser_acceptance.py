@@ -70,17 +70,15 @@ def exercise_manual_attribute(browser, server, web, root, player, source_head):
         assert target.view()["saved"]
         edit.screenshot(path=str(root / "manual-attribute-preview.png"))
         edit.get_by_role("button", name="Confirm manual change").click()
-        expect(edit.get_by_role("link", name="Go to Tour Save")).to_be_visible()
+        expect(edit.get_by_role("button", name="Manual Tour Save")).to_be_visible()
         assert _request("GET", f"{api}?expected_saved_head={saved_head}") == (200, original)
         assert not target.view()["saved"]
 
-        edit.get_by_role("link", name="Go to Tour Save").click()
-        page.get_by_label("Confirm Tour Save").check()
         with page.expect_response(
             lambda response: response.request.method == "POST"
             and response.url.endswith("/calendar-tour/save")
         ) as publication:
-            page.get_by_role("button", name="Manual Tour Save").click()
+            edit.get_by_role("button", name="Manual Tour Save").click()
         response = publication.value
         assert response.status == 201, response.text()
         saved = response.json()["saved_revision"]["revision_id"]

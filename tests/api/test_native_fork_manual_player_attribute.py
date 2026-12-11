@@ -24,6 +24,7 @@ def _player(tour, player_id, *, for_edit=False):
 
 def _review_set(target, opening, prior):
     assert prior["manual_attribute_edit"] == {
+        "draft_version": opening["draft_version"],
         "tour_fingerprint": opening["tour_fingerprint"],
         "sporting_started": False,
     }
@@ -182,6 +183,7 @@ def test_manual_attribute_set_rejects_an_inherited_open_slot(tmp_path, prepared_
         assert view["next_slot"]["remaining"] == 3
         player = _player(target, view["players"][0]["player_id"], for_edit=True)
         assert player["manual_attribute_edit"] == {
+            "draft_version": view["draft_version"],
             "tour_fingerprint": view["tour_fingerprint"],
             "sporting_started": True,
         }

@@ -9,6 +9,7 @@ const api = vi.hoisted(() => ({
   inspectCalendarTourPlayer: vi.fn(),
   previewCalendarTour: vi.fn(),
   executeCalendarTour: vi.fn(),
+  saveCalendarTour: vi.fn(),
 }))
 vi.mock('../api/client', () => ({ ...api, ApiError: class ApiError extends Error {} }))
 
@@ -23,7 +24,7 @@ const source = {
   saved_head_revision_id: head,
   checkpoint_fingerprint: checkpoint,
   record: { player_id: 'p1', attributes: [['Footwork', 101]] },
-  manual_attribute_edit: { tour_fingerprint: tour, sporting_started: false },
+  manual_attribute_edit: { draft_version: 3, tour_fingerprint: tour, sporting_started: false },
 }
 const impact = {
   schema_version: 'native_player_attribute_set.v1',
@@ -73,7 +74,7 @@ describe('Manual attribute editing', () => {
     }))
   })
 
-  it('stages only the exact reviewed command and sends the user to the selected fork Save', async () => {
+  it('stages the exact reviewed edit and publishes only after separate branch Save', async () => {
     api.executeCalendarTour.mockImplementation(async (_run, _branch, command: TourCommand) => ({
       command_id: command.command_id, action: command.action, manual_save_required: true, impact,
     }))
@@ -90,9 +91,25 @@ describe('Manual attribute editing', () => {
       operator_label: 'Admin', audit_reason: 'Verified correction',
     })
     fireEvent.click(confirm)
-    expect(await screen.findByRole('link', { name: 'Go to Tour Save' }))
-      .toHaveAttribute('href', '/admin/runs/run/tour/editions?branch=fork')
+    const save = await screen.findByRole('button', { name: 'Manual Tour Save' })
     expect(api.executeCalendarTour).toHaveBeenCalledExactlyOnceWith('run', 'fork', command, confirmation)
+    expect(api.saveCalendarTour).not.toHaveBeenCalled()
+    const workingTour = '4'.repeat(64)
+    api.inspectCalendarTourPlayer.mockResolvedValue({
+      ...source,
+      record: { ...source.record, attributes: [['Footwork', 0]] },
+      manual_attribute_edit: { ...source.manual_attribute_edit, draft_version: 4, tour_fingerprint: workingTour },
+    })
+    api.saveCalendarTour.mockResolvedValue({
+      schema_version: 'calendar_tour_save_receipt.v1', run_id: 'run', branch_id: 'fork',
+      saved_revision: {
+        revision_id: 'new-head', run_id: 'run', branch_id: 'fork',
+        parent_revision_id: head, content_hash: '5'.repeat(64),
+      },
+    })
+    fireEvent.click(save)
+    expect(await screen.findByText('The change is Saved in a new revision.')).toBeInTheDocument()
+    expect(api.saveCalendarTour).toHaveBeenCalledExactlyOnceWith('run', 'fork', 4, workingTour)
   })
 
   it('accepts a reordered receipt from an exact retry after a transport failure', async () => {
@@ -111,7 +128,7 @@ describe('Manual attribute editing', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm manual change' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Connection reset')
     fireEvent.click(screen.getByRole('button', { name: 'Confirm manual change' }))
-    expect(await screen.findByRole('link', { name: 'Go to Tour Save' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Manual Tour Save' })).toBeVisible()
     expect(api.executeCalendarTour.mock.calls[0]).toEqual(api.executeCalendarTour.mock.calls[1])
   })
 

@@ -1,8 +1,8 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import type { RunBranchListResponse } from '../api/types'
 import {
-  confirmAttribute, readAttributeEditBasis, reviewAttribute,
+  confirmAttribute, publishAttributeDraft, readAttributeEditBasis, reviewAttribute,
   type AttributeEditBasis, type AttributeEditScope, type AttributeInput, type AttributeReview,
 } from '../api/manualPlayerAttribute'
 import { formatApiError } from '../utils/apiErrors'
@@ -10,24 +10,45 @@ import { formatApiError } from '../utils/apiErrors'
 type Props = AttributeEditScope & { cs: boolean }
 type Basis = Extract<AttributeEditBasis, { status: 'ready' }>
 
+function SaveAttributeDraft({ scope, review }: { scope: Props; review: AttributeReview }): JSX.Element {
+  const { cs, runId, branchId, savedHead } = scope
+  const client = useQueryClient()
+  const key = ['admin-run-branches', runId]
+  const save = useMutation({
+    mutationFn: () => publishAttributeDraft(scope, review),
+    onSuccess: revisionId => {
+      client.setQueryData<RunBranchListResponse>(key, previous => previous && ({
+        ...previous,
+        run_branches: previous.run_branches.map(branch => branch.branch_id === branchId
+          && branch.run_id === runId && branch.saved_head_revision_id === savedHead
+          ? { ...branch, saved_head_revision_id: revisionId }
+          : branch),
+      }))
+      void client.invalidateQueries({ queryKey: key })
+    },
+    onError: () => { void client.invalidateQueries({ queryKey: key }) },
+  })
+  return <>
+    <p role="status">{save.isSuccess
+      ? (cs ? 'Změna je uložená v nové revizi.' : 'The change is Saved in a new revision.')
+      : (cs ? 'Změna je ve Working Draftu. Save uloží celý návrh Tour této větve.'
+        : 'The change is in the Working Draft. Save publishes the entire Tour draft of this Branch.')}</p>
+    {save.isError && <p role="alert">{formatApiError(save.error)}</p>}
+    {!save.isSuccess && <button type="button" disabled={save.isPending} onClick={() => save.mutate()}>
+      {cs ? 'Ruční Save Tour' : 'Manual Tour Save'}
+    </button>}
+  </>
+}
+
 function ConfirmAttribute({ scope, review, edit }: {
   scope: Props
   review: AttributeReview
   edit: () => void
 }): JSX.Element {
-  const { cs, runId, branchId } = scope
+  const { cs } = scope
   const { impact } = review
   const commit = useMutation({ mutationFn: () => confirmAttribute(scope, review) })
-  if (commit.isSuccess) {
-    return <>
-      <p role="status">{cs
-        ? 'Změna je v Working Draftu. Do uloženého profilu se promítne po ručním Save Tour.'
-        : 'The change is in the Working Draft. The saved profile updates after Manual Tour Save.'}</p>
-      <Link to={`/admin/runs/${encodeURIComponent(runId)}/tour/editions?branch=${encodeURIComponent(branchId)}`}>
-        {cs ? 'Přejít k uložení Tour' : 'Go to Tour Save'}
-      </Link>
-    </>
-  }
+  if (commit.isSuccess) return <SaveAttributeDraft scope={scope} review={review} />
   return <>
     <dl className="metadata-list">
       <dt>{impact.attribute}</dt><dd>{impact.value_before} → {impact.value_after}</dd>

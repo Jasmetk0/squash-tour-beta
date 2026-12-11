@@ -86,6 +86,7 @@ def _player_attribute_edit_basis(runtime, draft, sources):
 
     checkpoint = ForkCompetitionView(runtime, sources.checkpoint)
     return {
+        "draft_version": draft.draft_version,
         "tour_fingerprint": tour_fingerprint(runtime, draft.draft_version),
         "sporting_started": attribute_week_has_started(checkpoint),
     }

@@ -70,7 +70,7 @@ def test_fax_finals_capacity_and_awards_are_test_inputs_not_defaults(tmp_path):
     calendar = _source(tmp_path).build_calendar(finals_plan=plan)
     final = calendar.events[-1]
     assert final.main_draw_size == 4 and final.ranking_points_table == table
-    assert final.point_distribution.winner == 600
+    assert final.seeds_count == 1 and final.point_distribution.winner == 600
     assert final.points_table_complete and final.qualifier_spots == 0
     version = SimpleNamespace(package_id="cal", provenance={"fax_reference_finals": plan.model_dump()})
     state = SimpleNamespace(package_versions=(version,))

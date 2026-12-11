@@ -46,8 +46,11 @@ def _check_exact_schedule(projection, clock, finals):
     assert event.event_id == finals["finals_event_id"]
     assert event.event_level_overrides["fax_reference_finals"] == finals
     assert (event.season_week, event.calendar_year, event.year_week) == (61, 2001, 36)
-    assert (event.main_draw_size, event.seeds_count, event.qualification_draw_size) == (8, 8, 0)
+    assert (event.main_draw_size, event.seeds_count, event.qualification_draw_size) == (8, 2, 0)
     assert not (event.wild_cards or event.qualifier_spots or event.byes)
+    publication = clock.advance_weeks(0, event.end_season_week, 1)
+    assert (publication.season_index, publication.season_week) == (1, 1)
+    assert (publication.calendar_year, publication.year_week) == (2001, 37)
     assert event.ranking_points_table == finals["ranking_points_table"]
     assert set(event.required_ranking_point_stages) == set(event.ranking_points_table)
 

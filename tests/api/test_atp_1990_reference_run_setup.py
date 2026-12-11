@@ -1,16 +1,31 @@
 """Historical W52 Run setup through the existing ATP reference package APIs."""
 
 from collections import Counter
-from datetime import date
 from urllib.parse import quote
 
 import pytest
 
+from beta_engine.application.atp_earth_week_mapping import map_one
 from beta_engine.application.atp_historical_calendar_adapter import CALENDAR_SETUP_ID
+from beta_engine.domain.calendar.run_calendar import RunCalendar
 from test_simulation_api import ApiServer, _request
 
 
 pytestmark = pytest.mark.pr_critical
+
+
+# Source-only Main windows from the #1903 archive inventory at 4174cc99.
+# Dates are archive bounds. Qualification and nominal round timing are separate evidence.
+GRAND_SLAM_MAIN_WINDOWS = (
+    (1990, "grand_slam_australian_open", "1990-01-15", "1990-01-28", 3),
+    (1990, "grand_slam_roland_garros", "1990-05-28", "1990-06-10", 22),
+    (1990, "grand_slam_wimbledon", "1990-06-25", "1990-07-08", 26),
+    (1990, "grand_slam_us_open", "1990-08-27", "1990-09-09", 35),
+    (1991, "grand_slam_australian_open", "1991-01-14", "1991-01-27", 3),
+    (1991, "grand_slam_roland_garros", "1991-05-27", "1991-06-09", 22),
+    (1991, "grand_slam_wimbledon", "1991-06-24", "1991-07-07", 26),
+    (1991, "grand_slam_us_open", "1991-08-26", "1991-09-08", 35),
+)
 
 
 def _grand_slam_reference_fixture():
@@ -34,7 +49,7 @@ def _grand_slam_reference_fixture():
             "expected_entity_kind": kinds[kind],
         }
 
-    series_ids = ("major_one", "major_two", "major_three", "major_four")
+    series_ids = [series_id for year, series_id, *_ in GRAND_SLAM_MAIN_WINDOWS if year == 1990]
     entities = {
         "Category": [entity("Category", "grand_slam", {"name": "Test Grand Slam"})],
         "Series": [
@@ -43,14 +58,13 @@ def _grand_slam_reference_fixture():
             for series_id in series_ids
         ],
         "Calendar": [
-            entity("Calendar", f"{year}_{series_id}", {
+            entity("Calendar", f"atp_{year}_{series_id}", {
                 "reference_year": year,
                 "series_id": series_id,
-                "start_date": date.fromisocalendar(year, week, 1).isoformat(),
-                "end_date": date.fromisocalendar(year, week + 1, 7).isoformat(),
+                "start_date": start_date,
+                "end_date": end_date,
             }, [reference("Series", series_id)])
-            for year in (1990, 1991)
-            for series_id, week in zip(series_ids, (3, 22, 26, 35), strict=True)
+            for year, series_id, start_date, end_date, _ in GRAND_SLAM_MAIN_WINDOWS
         ],
     }
     return {
@@ -185,7 +199,8 @@ def test_atp_1990_reference_setup_preserves_separate_tour_sources(tmp_path):
 
     with ApiServer(database_url=database_url) as reopened:
         packages_url = reopened.base_url + packages_path
-        assert _request("GET", packages_url) == (200, saved_packages)
+        code, reopened_packages = _request("GET", packages_url)
+        assert (code, reopened_packages) == (200, saved_packages)
         draft_url = reopened.base_url + draft_path
         code, draft = _request("GET", draft_url)
         assert code == 200, draft
@@ -225,4 +240,40 @@ def test_atp_1990_reference_setup_preserves_separate_tour_sources(tmp_path):
             assert event["source_start_date"] == "1990-12-31"
             assert [(week["season_index"], week["season_week"])
                     for week in event["run_weeks"]] == [(1, 1)]
+
+        # The ATP Tour HTTP preview accepts only the full ATP Tour source.
+        # Reuse its per-occurrence mapper and verified Run clock for the independent fixture.
+        clock = RunCalendar.from_metadata(mapping["calendar"])
+        saved_main_windows = {
+            row["source_entity_id"]: row["payload"]
+            for row in reopened_packages["state"]["entities"]
+            if row["source_package_id"] == "test_grand_slam_calendar"
+        }
+        assert len(saved_main_windows) == 8
+        for year, series_id, start_date, end_date, first_week in GRAND_SLAM_MAIN_WINDOWS:
+            occurrence_id = f"atp_{year}_{series_id}"
+            payload = saved_main_windows[occurrence_id]
+            assert (payload["start_date"], payload["end_date"]) == (start_date, end_date)
+            projected = map_one(
+                season_year=payload["reference_year"],
+                series_id=payload["series_id"],
+                start_date=payload["start_date"],
+                end_date=payload["end_date"],
+                year_source_status="played",
+            )
+            assert projected["source_identity"] == occurrence_id
+            assert projected["mapping_rule"] == "two_source_iso_weeks"
+            season_index = year - clock.start_year
+            positions = [
+                clock.calendar_to_season(week["calendar_year"], week["year_week"])
+                for week in projected["mapped_year_weeks"]
+            ]
+            assert positions == [
+                clock.season_to_calendar(season_index, week)
+                for week in (first_week, first_week + 1)
+            ]
+            assert projected["source_finish_iso_week"] == {
+                "calendar_year": year, "year_week": first_week + 1,
+            }
+
         assert _request("GET", draft_url) == (200, draft)

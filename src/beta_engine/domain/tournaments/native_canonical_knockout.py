@@ -35,25 +35,32 @@ from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 
 
 class NativeCanonicalRoundSchedule(FrozenInput):
-    schema_version: Literal["native_canonical_round_schedule.v1"] = (
-        "native_canonical_round_schedule.v1"
-    )
+    schema_version: Literal[
+        "native_canonical_round_schedule.v1", "native_canonical_round_schedule.v2"
+    ] = "native_canonical_round_schedule.v1"
     qualification: tuple[int, ...]
     main: tuple[int, ...]
 
     @model_validator(mode="after")
     def chronology(self):
         slots = (*self.qualification, *self.main)
+        main_only = self.schema_version == "native_canonical_round_schedule.v2"
         if (
-            not self.qualification
-            or not self.main
+            not self.main
+            or (not main_only and not self.qualification)
             or any(type(s) is not int or s < 1 for s in slots)
             or slots != tuple(sorted(set(slots)))
         ):
             raise ValueError(
                 "Explicit Q/Main round slots must be positive, unique and strictly chronological"
             )
+        if main_only and self.qualification:
+            raise ValueError("The v2 round schedule is Main only")
         return self
+
+    @property
+    def first_slot(self) -> int:
+        return (self.qualification or self.main)[0]
 
 
 class NativeCanonicalDrawBinding(FrozenInput):
@@ -71,6 +78,17 @@ class NativeCanonicalDrawBinding(FrozenInput):
     draw_input: TournamentDrawInputAuthority
     calendar: RunCalendar
     schedule: NativeCanonicalRoundSchedule
+
+    @model_validator(mode="after")
+    def validate_schedule_source(self):
+        finals_input = self.draw_input.schema_version in {
+            "tournament_draw_input_authority.v10",
+            "tournament_draw_input_authority.v11",
+        }
+        main_only = self.schedule.schema_version == "native_canonical_round_schedule.v2"
+        if main_only != finals_input:
+            raise ValueError("Native Main-only scheduling requires a Finals Draw Input")
+        return self
 
     @classmethod
     def from_plan(cls, plan, schedule):

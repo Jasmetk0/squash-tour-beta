@@ -135,6 +135,45 @@ def test_schedule_rejects_implicit_or_nonchronological_rounds(q, m):
     with pytest.raises(ValueError):
         NativeCanonicalRoundSchedule(qualification=q, main=m)
 
+def test_main_only_schedule_requires_explicit_version_and_keeps_old_bytes(authority):
+    legacy = authority.canonical_binding.schedule
+    assert legacy.first_slot == 1
+    assert legacy.model_dump(mode="json") == {
+        "schema_version": "native_canonical_round_schedule.v1",
+        "qualification": [1, 2, 3],
+        "main": [4, 5, 6, 7, 8],
+    }
+
+    main_only = NativeCanonicalRoundSchedule(
+        schema_version="native_canonical_round_schedule.v2",
+        qualification=(),
+        main=(2, 3, 5),
+    )
+    assert main_only.first_slot == 2
+    assert NativeCanonicalRoundSchedule.model_validate_json(main_only.model_dump_json()) == main_only
+    with pytest.raises(ValidationError, match="requires a Finals Draw Input"):
+        NativeCanonicalDrawBinding.model_validate_json(json.dumps(
+            authority.canonical_binding.model_dump(mode="json")
+            | {"schedule": main_only.model_dump(mode="json")}
+        ))
+
+
+@pytest.mark.parametrize("qualification,main", [
+    ((1,), (2, 3)),
+    ((), ()),
+    ((), (3, 2)),
+    ((), (2, 2)),
+    ((), (0, 1)),
+])
+def test_main_only_schedule_rejects_qualification_and_invalid_main_rounds(qualification, main):
+    with pytest.raises(ValidationError):
+        NativeCanonicalRoundSchedule(
+            schema_version="native_canonical_round_schedule.v2",
+            qualification=qualification,
+            main=main,
+        )
+
+
 
 @pytest.mark.parametrize(
     "damage",

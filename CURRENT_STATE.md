@@ -1,3 +1,32 @@
+## 11 December 2026 — physical SQLite backup prerequisite for Run recovery
+
+- Unmerged PR #2055 extends verified head
+  `f98e9c45781bf457785cf0e25ac5a074089f0031` over integration base
+  `8d86164a658bda191a5a1391fe7c390316a2f3cc`. This remains a cumulative
+  feature candidate; no merge into `buuk` is implied.
+- The internal SQLite safety API captures a complete
+  `whole_sqlite_database` image and restores the exact reviewed image into
+  a new private directory. It preserves physical v1/v2 storage, dirty Drafts,
+  receipts, preferences and unrelated database rows without reconstructing
+  them from Saved exports.
+- Capture reads committed WAL data at one read snapshot. Verification checks
+  physical SQLite integrity and expected bytes before any application
+  bootstrap. Deadlines/cancellation are bounded cooperatively; existing
+  targets are refused and post-publication failures report uncertainty.
+- The descriptor states physical verification only. No automatic backup
+  schedule, existing-Run replacement, selective Run rollback, migration or
+  UI action is enabled by this infrastructure slice. Existing experimental
+  semantic backup and desktop backup remain unchanged.
+- Focused contracts cover real SQLite interruption/path/tamper cases and
+  independent fresh-process recovery of actual application state in both
+  Saved formats. New-head execution evidence belongs to final PR checks.
+- Completed prior-head evidence belongs to `f98e9c4…`: 193 targeted backend
+  cases, 80 preflight and 327 frontend cases passed, as did full/custom,
+  history-v2 and cross-Run Chromium acceptance, CodeQL and three CodeScene
+  gates. Sonar reported advisory Reliability C. Broader Draft-skipped gates
+  remain unexecuted and no merge/release approval is inferred.
+- [Physical backup contract and remaining Run recovery work](docs/RUN_ARCHIVE_SQLITE_SAFETY_BACKUP_V1.md).
+
 ## 11 December 2026 — complete shared history around one standalone match
 
 - Unmerged PR #2055 extends verified head

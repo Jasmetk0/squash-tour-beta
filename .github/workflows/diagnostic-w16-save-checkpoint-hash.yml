@@ -1,0 +1,84 @@
+name: Diagnostic W16 Save checkpoint hash
+
+on:
+  push:
+    branches:
+      - diagnostics/w16-save-checkpoint-hash-20261211
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: diagnostic-w16-save-checkpoint-hash
+  cancel-in-progress: true
+
+jobs:
+  compare-save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONHASHSEED: '0'
+      PYTHONPATH: src:.:tests/api
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 81faa9accb6540d216e77de3a2383bb9608b877f
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: b4a3475f33bec34954ec40508e38264378769820
+          path: candidate
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: issue-2006-w16-frozen-draw-47348072304
+          run-id: 47348072304
+          path: original-fixture
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install locked dependencies
+        run: |
+          cmp baseline/.github/requirements/fast-ci-linux.lock.txt candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
+      - name: Prepare one common W16 draft through the actual match endpoint
+        working-directory: baseline
+        run: |
+          python "$GITHUB_WORKSPACE/harness/scripts/diagnostic_w16_save_checkpoint_hash.py" \
+            prepare "$GITHUB_WORKSPACE/original-fixture" "$GITHUB_WORKSPACE/input"
+      - name: Run paired Saves from fresh copies in full ABBA order
+        run: |
+          mkdir "$GITHUB_WORKSPACE/results"
+          bench() {
+            (
+              cd "$GITHUB_WORKSPACE/$1"
+              python "$GITHUB_WORKSPACE/harness/scripts/diagnostic_w16_save_checkpoint_hash.py" \
+                measure "$GITHUB_WORKSPACE/input" "$GITHUB_WORKSPACE/results/$2-$1"
+            )
+          }
+          bench baseline 1
+          bench candidate 2
+          bench candidate 3
+          bench baseline 4
+      - name: Verify Saved histories and report attributed cost
+        working-directory: baseline
+        run: |
+          python "$GITHUB_WORKSPACE/harness/scripts/diagnostic_w16_save_checkpoint_hash.py" \
+            report "$GITHUB_WORKSPACE/results"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w16-save-checkpoint-hash-evidence
+          path: |
+            input/fixture.json
+            results/*/result.json
+          if-no-files-found: ignore
+          retention-days: 14

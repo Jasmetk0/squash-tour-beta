@@ -4,6 +4,12 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
+      # Archive backend changes can alter the same real import/restore flow.
+      - 'src/beta_engine/application/run_branch_archive*.py'
+      - 'src/beta_engine/application/run_archive*.py'
+      - 'src/beta_engine/domain/run_branch_archive*.py'
+      - 'src/beta_engine/domain/run_archive*.py'
+      - 'src/beta_engine/infrastructure/db/run_branch_archive*.py'
       - 'web/src/api/runBranchArchiveImportPreview*'
       - 'web/src/pages/SavedBranchArchiveImportPage*'
       - 'web/src/App.tsx'

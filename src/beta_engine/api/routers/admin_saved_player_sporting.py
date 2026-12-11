@@ -1,5 +1,6 @@
 """Admin attributes from the selected Branch's authenticated Saved HEAD."""
 
+from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
@@ -20,30 +21,38 @@ router = APIRouter(
 )
 
 
-def _requested_branch(session, run_id, branch_id, expected_saved_head):
-    branch = session.get(RunBranchModel, branch_id)
-    if branch is None or branch.run_id != run_id:
+@dataclass(frozen=True, slots=True)
+class _SavedPlayerSelection:
+    run_id: str
+    branch_id: str
+    saved_head: str
+    player_id: str
+
+
+def _requested_branch(session, selection):
+    branch = session.get(RunBranchModel, selection.branch_id)
+    if branch is None or branch.run_id != selection.run_id:
         raise HTTPException(status_code=404, detail="Product Run / Branch was not found")
-    if branch.saved_head_revision_id != expected_saved_head:
+    if branch.saved_head_revision_id != selection.saved_head:
         raise ValueError("Selected Saved HEAD changed")
     return branch
 
 
-def _read_sporting_profile(repository, run_id, branch_id, player_id, expected_saved_head):
+def _read_sporting_profile(repository, selection):
     with repository._session_factory() as session, native_read_proof_scope():
         session.execute(text("BEGIN"))
-        branch = _requested_branch(session, run_id, branch_id, expected_saved_head)
+        branch = _requested_branch(session, selection)
         proofs = {}
         state = repository._validated_branch_revision_state_in_session(
             session=session, branch=branch, sporting_component_proofs=proofs,
         )
         revision = state.saved_revision
         if (revision.run_id, revision.branch_id, revision.revision_id) != (
-            run_id, branch_id, expected_saved_head,
+            selection.run_id, selection.branch_id, selection.saved_head,
         ):
             raise ValueError("Saved sporting profile belongs to another revision")
         return resolve_saved_player_sporting_profile(
-            repository, revision, player_id=player_id, proofs=proofs,
+            repository, revision, player_id=selection.player_id, proofs=proofs,
         )
 
 
@@ -56,10 +65,11 @@ def get_saved_player_sporting_profile(
     expected_saved_head: Annotated[str, Query(min_length=1, max_length=128)],
 ) -> SavedPlayerSportingProfile:
     """Read the selected player's attributes from the requested current Saved HEAD."""
+    selection = _SavedPlayerSelection(
+        run_id=run_id, branch_id=branch_id, saved_head=expected_saved_head, player_id=player_id,
+    )
     try:
-        return _read_sporting_profile(
-            runtime.repository, run_id, branch_id, player_id, expected_saved_head,
-        )
+        return _read_sporting_profile(runtime.repository, selection)
     except (ValueError, KeyError, TypeError) as exc:
         raise HTTPException(
             status_code=409,

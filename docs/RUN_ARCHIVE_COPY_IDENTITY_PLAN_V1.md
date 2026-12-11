@@ -1,6 +1,6 @@
 # Archive copy identity planning v1
 
-Implementation candidate based on `buuk dee78893ad3e060b6481b0d86824b666088b4d93`.
+Implementation candidate based on `buuk b23afeb8f98c57fa02907094b2f16fa046cfddc5`.
 Product authority: Master §24.2. This is the first internal preparation slice for
 an independently confirmed copy. It does not expose a new Admin action or import.
 

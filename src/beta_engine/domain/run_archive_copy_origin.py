@@ -221,9 +221,8 @@ def _index(rows, key):
     return result
 
 
-def _compare_records(expected, actual, *, key, projection, require_complete):
-    for row in expected:
-        identity = row[key]
+def _compare_records(expected, actual, *, projection, require_complete):
+    for identity, row in expected.items():
         if identity not in actual:
             _origin_require(not require_complete, f"Copy origin requires missing record {identity}")
             continue
@@ -231,15 +230,16 @@ def _compare_records(expected, actual, *, key, projection, require_complete):
                         f"Actual copied record differs from its origin: {identity}")
 
 
-def _verify_origin_group(origin_id, members, revisions, audits, *, require_complete):
+def _verify_origin_group(origin_group, revisions, audits, *, require_complete):
+    origin_id, members = origin_group
     _origin_require(origin_id in revisions, "Copy history is missing its origin witness")
     expected = _expected_copy(revisions[origin_id])
     expected_ids = {row["revision_id"] for row in expected["revisions"]}
     expected_audits = {row["audit_event_id"] for row in expected["audits"]}
     _origin_require(members <= expected_ids, "A Saved row claims an unrelated copy origin")
-    _compare_records(expected["revisions"], revisions, key="revision_id",
+    _compare_records(_index(expected["revisions"], "revision_id"), revisions,
                      projection=revision_record, require_complete=require_complete)
-    _compare_records(expected["audits"], audits, key="audit_event_id",
+    _compare_records(_index(expected["audits"], "audit_event_id"), audits,
                      projection=audit_record, require_complete=require_complete)
     for audit in audits.values():
         if field_value(audit, "saved_revision_id") in expected_ids:
@@ -277,8 +277,8 @@ def validate_copy_origin_records(*, revisions, audits, require_complete=True):
     revisions = _index(revisions, "revision_id")
     audits = _index(audits, "audit_event_id")
     groups = _group_origin_revisions(revisions)
-    for origin_id, members in groups.items():
-        _verify_origin_group(origin_id, members, revisions, audits,
+    for origin_group in groups.items():
+        _verify_origin_group(origin_group, revisions, audits,
                              require_complete=require_complete)
     _validate_audit_witness_pairing(audits, groups)
 

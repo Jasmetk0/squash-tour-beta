@@ -5,7 +5,7 @@ endpoint is enabled by this change. The existing cold-restore endpoint can
 install the prepared archive; it keeps its existing explicit confirmation and
 atomic receipt contract.
 
-Integration base: dee78893ad3e060b6481b0d86824b666088b4d93.
+Integration base: b23afeb8f98c57fa02907094b2f16fa046cfddc5.
 This extends the identity planning work in PR #2055. Collision comparison is
 independent in PR #2051.
 

@@ -355,6 +355,15 @@ def _to_json(payload: object) -> str:
     return json.dumps(payload, sort_keys=True, separators=(",", ":"))
 
 
+def _working_proof_and_saved_json(saved_head_revision_id, payload):
+    """Match the Working proof hash and retain an equivalent Saved encoding."""
+    text = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    proof = (saved_head_revision_id, hashlib.sha256(text.encode("utf-8")).hexdigest())
+    # Both JSON encoders escape the C0 controls. The ASCII writer also
+    # escapes DEL (0x7F), so isascii() alone does not establish exact bytes.
+    return proof, text if text.isascii() and "\x7f" not in text else None
+
+
 def _from_json(payload: str) -> object:
     return json.loads(payload)
 
@@ -7008,6 +7017,7 @@ class SimulationPersistenceRepository:
                     _origin_cache=origin_value_projections.get('_global_origin_inputs'),
                     _signed_parent_checkpoint=signed_parent_checkpoint,
                 )
+                canonical_payload_json = None
                 if verify_coupled_calendar:
                     # A native Tour Save captures every actual live row first.
                     # Its COMPLETE source math must either replay now or match
@@ -7033,10 +7043,14 @@ class SimulationPersistenceRepository:
                     # captures every actual live component again and authenticates
                     # its physical Saved sources above/below; only identical
                     # mathematical input may reuse that completed math proof.
-                    from beta_engine.domain.run_packages import canonical_hash
-                    proof_key = (state.saved_head_revision_id, canonical_hash(payload))
+                    proof_key, reusable_json = _working_proof_and_saved_json(
+                        state.saved_head_revision_id, payload,
+                    )
                     with self._revision_validation_lock:
                         replayed = proof_key in getattr(self, '_global_working_proofs', {})
+                    if replayed:
+                        canonical_payload_json = reusable_json
+                    del reusable_json
                     if not replayed:
                         _saved_evidence, signed_prefix, _saved_tour = decoded_global_tour_source(
                             self, state.saved_revision,
@@ -7252,7 +7266,8 @@ class SimulationPersistenceRepository:
                 # _to_json(payload) encoded the same body again for the row.
                 # Independent post-insert checks below still parse/hash the
                 # actual flushed bytes; no historical proof is weakened.
-                canonical_payload_json = _to_json(payload)
+                if canonical_payload_json is None:
+                    canonical_payload_json = _to_json(payload)
                 canonical_change_summary_json = _to_json(summary)
                 content_hash = _saved_revision_content_hash_from_new_canonical_parts(
                     revision_id=revision_id,

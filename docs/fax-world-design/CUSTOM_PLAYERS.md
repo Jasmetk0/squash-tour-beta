@@ -11,7 +11,7 @@
 | --- | --- | --- |
 | Zobrazované jméno | Arebady Macky Jr. (starší zápis Arebady Macky jr.) | Radimem zvolený hráč; typografie pracovní |
 | Rok narození | 2000 | převzato jako aktuální pracovní údaj z Radimem dodané timeline (11. 12. 2026) |
-| Year Week narození | YW17 (SW42 v sezoně 1999/00) | aktuální pracovní podklad podle dodané timeline; civilní popisek 05-05-2000 ponechán jako původní údaj, nikoli převod do ISO týdne |
+| Year Week narození | YW17 (SW42 v sezoně 1999/00) | přímo zadáno v dodané timeline; souhlasí také s [pracovním civilním převodem](FAX_CIVIL_CALENDAR_REFERENCE.md); původní 05-05-2000 nepřevádíme do ISO |
 | Reprezentace/původ | Fax & Finiat, Oceanica | starší autorský podklad; přesný country objekt a ID otevřené |
 | Rodiště | Getr poblíž Woisteru | starší autorský podklad; geografie pracovně |
 | Dominantní ruka | pravá | starší autorský podklad |
@@ -63,8 +63,8 @@ Radimem dodaná [původní timeline a její časová kontrola](AREBADY_MACKY_JR_
 | Jméno | Benjamin Paris | přímo zadáno |
 | Původ / reprezentace | Francica (Europia v pracovním geografickém návrhu) | původ přímo zadán; přesný country objekt otevřen |
 | Datum narození | 11 3 2003 (čteno jako 11. 3. 2003) | přímo zadáno, novější autorská varianta má přednost |
-| FAX Year Week narození | neurčen | civilní popisek nepřevádíme svévolně do 61weekového kalendáře |
-| Aktivace | rok 2018, v týdnu 15. narozenin | odvozeno, konkrétní week otevřen |
+| FAX Year Week narození | předběžně YW10 (SW35 sezony 2002/03) | pracovní převod podle staršího návrhu 15 měsíců; [kalendářní podklad](FAX_CIVIL_CALENDAR_REFERENCE.md), k potvrzení |
+| Aktivace | předběžně 2018 YW10 / SW35 sezony 2017/18 | odvozeno z pracovního birth weeku; Turn Pro neurčen |
 | Výška v dospělosti | 174 cm | starší autorský údaj z 21. 12. 2025, k převzetí |
 | Dominantní ruka | pravá | starší autorský údaj z 21. 12. 2025, k převzetí |
 | Klub / vývojové zázemí | Élan Serravènais; společný trénink s Olivierem od dětství na ostrově inspirovaném Korsikou | starší autorské podklady, přesná geografie otevřená |
@@ -85,8 +85,8 @@ Starší referenční kariéra Arebadyho uvádí výhru Benjamina nad Arebadym v
 | Jméno | Olivier da Silva | přímo zadáno; zachovat částici da |
 | Původ / reprezentace | Francica (Europia v pracovním geografickém návrhu) | původ přímo zadán; přesný country objekt otevřen |
 | Datum narození | 2 8 2003 (čteno jako 2. 8. 2003) | přímo zadáno, novější autorská varianta má přednost |
-| FAX Year Week narození | neurčen | civilní popisek nepřevádíme svévolně do 61weekového kalendáře |
-| Aktivace | rok 2018, v týdnu 15. narozenin | odvozeno, konkrétní week otevřen |
+| FAX Year Week narození | předběžně YW29 (SW54 sezony 2002/03) | pracovní převod podle staršího návrhu 15 měsíců; [kalendářní podklad](FAX_CIVIL_CALENDAR_REFERENCE.md), k potvrzení |
+| Aktivace | předběžně 2018 YW29 / SW54 sezony 2017/18 | odvozeno z pracovního birth weeku; Turn Pro neurčen |
 | Výška v dospělosti | 187 cm | starší autorský údaj z 21. 12. 2025, k převzetí |
 | Dominantní ruka | pravá | starší autorský údaj z 21. 12. 2025, k převzetí |
 | Klub / vývojové zázemí | Élan Serravènais; společný trénink s Benjaminem od dětství na ostrově inspirovaném Korsikou | starší autorské podklady, přesná geografie otevřená |
@@ -102,7 +102,7 @@ Starší referenční kariéra Arebadyho uvádí výhru Benjamina nad Arebadym v
 - Dřívější autorská představa: přibližně od 21 do 35 let oba patří do světové TOP 5, možná TOP 3. To je dlouhodobý referenční scénář, nikoli pevně vynucený ranking, věkový vrchol či zaručená délka kariéry.
 - Nová data 11. 3. 2003 a 2. 8. 2003 odpovídají také Radimovu návrhu z 3. 6. 2026. Mají přednost před staršími FAX datumovými variantami (22 14 2004 a 4 3 2005 ze dne 21. 12. 2025). Starší záznamy se nemají tiše vydávat za totožný kalendář.
 - Pracovní kontrast generace: Arebady = vysoké tempo a mimořádně časná vyspělost, Benjamin = výjimečné vyběhávání míčů, Olivier = přesnost a kreativita. Zkratky vycházejí z Radimových dřívějších formulací, konkrétní technické profily budou dále navrženy. Nevytvářejí národní herní DNA ani pevnou matchup výhodu.
-- V sezoně 2025/26 je Arebady ve věku 25–26 let a dvojice ve věku 22–23 let. Přesná data narození ve FAX week formátu zůstávají u dvojice k doplnění.
+- V sezoně 2025/26 je Arebady ve věku 25–26 let a dvojice ve věku 22–23 let. Pro dvojici nyní existují předběžné birth weeky YW10 a YW29 odvozené z [referenčního denního kalendáře a staršího návrhu měsíců](FAX_CIVIL_CALENDAR_REFERENCE.md); zůstávají k potvrzení, nikoli definitivní hodnoty.
 - Otevřené otázky pro další diskusi: potenciál obou relativně k Arebadymu, vyspělost v 15 letech, vývojový typ, rozdíly v zázemí a výrazné slabiny. Společný trénink sám neznamená totožný talent či výsledky.
 
 **Rozsah zápisu:** přidány pouze dva pracovní hráčské dossiers. Dřívější asistentské návrhy číselných ratingů a vítězství se nepřenášejí jako potvrzené vlastnosti. Žádné runtime ID, konkrétní hodnoty 57 atributů, import nebo simulace. Obecné podklady: aktuální [Master §§9.2, 9.5, 11.2–11.4](https://github.com/Jasmetk0/squash-tour-beta/blob/b23afeb8f98c57fa02907094b2f16fa046cfddc5/SQUASH_ENGINE_MASTER_VISION.md).

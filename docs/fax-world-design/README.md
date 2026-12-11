@@ -34,7 +34,8 @@ produkčních balíčků jsou samostatné kroky.
 
 | Soubor | Co v něm rozvíjíme |
 | --- | --- |
-| [CUSTOM_PLAYERS.md](CUSTOM_PLAYERS.md) | Autorské profily FAX; první otevřený dossier Arebady Macky Jr. |
+| [FAX_CIVIL_CALENDAR_REFERENCE.md](FAX_CIVIL_CALENDAR_REFERENCE.md) | Denní kalendář FAX (roky 1–2100), ověřená rekonstrukce ročních délek a předběžný převod narození; engine nadále 61 týdnů |
+| [CUSTOM_PLAYERS.md](CUSTOM_PLAYERS.md) | Autorské profily FAX: Arebady Macky Jr., Benjamin Paris, Olivier da Silva |
 | [TOUR_TEST_BASELINE_V1.json](TOUR_TEST_BASELINE_V1.json) | Vlastníkem vybraný první testovací návrh původních 30 kategorií; návrhová data, ne produkční balíček |
 | [TOUR_ORIGINAL_PROPOSAL_REVIEW.md](TOUR_ORIGINAL_PROPOSAL_REVIEW.md) | Radimův starší model 30 kategorií, přesný přepočet 5 248 Editions, kritika a scénáře aktivních hráčů |
 | [CONTINENT_DESIGN_V1.md](CONTINENT_DESIGN_V1.md) | Autorský návrh osmi kontinentů: rozmístění, populace, rozlohy, charakter; čeká na posouzení |

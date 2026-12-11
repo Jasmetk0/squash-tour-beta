@@ -45,10 +45,11 @@ def test_atp_earth_w52_best14_native_policy_survives_explicit_save_and_restart(t
     database_url = f"sqlite:///{tmp_path / 'atp-earth-best14.db'}"
     clock = RunCalendar.earth_default(start_year=1990, season_count=3)
     with ApiServer(database_url=database_url) as server:
-        _, sporting_saved_head = setup(
+        _, sporting_saved = setup(
             server, clock, count=4, initialize=False,
             prepare_population=_prepare_atp_population,
         )
+        sporting_saved_head = sporting_saved["revision_id"]
         view = inspect(server)
         assert view["saved_head_revision_id"] == sporting_saved_head
         execute(

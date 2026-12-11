@@ -7,7 +7,7 @@ import {LanguageProvider} from '../i18n/LanguageContext'
 import {CalendarTourPanel} from './CalendarTourPanel'
 import type {TourCommand,TourPreview,TourView} from '../api/calendarTour'
 
-const api=vi.hoisted(()=>({inspectCalendarTour:vi.fn(),previewCalendarTour:vi.fn(),previewATPNextGenEdition:vi.fn(),executeCalendarTour:vi.fn(),saveCalendarTour:vi.fn(),replayCalendarContinuation:vi.fn(),inspectCalendarTourSeason:vi.fn(),inspectCalendarTourRecords:vi.fn(),inspectNativeTourProspectIntake:vi.fn(),previewCalendarTourNativeBirthSporting:vi.fn()}))
+const api=vi.hoisted(()=>({inspectCalendarTour:vi.fn(),getRunCalendarPopulation:vi.fn(),previewCalendarTour:vi.fn(),previewATPNextGenEdition:vi.fn(),executeCalendarTour:vi.fn(),saveCalendarTour:vi.fn(),replayCalendarContinuation:vi.fn(),inspectCalendarTourSeason:vi.fn(),inspectCalendarTourRecords:vi.fn(),inspectNativeTourProspectIntake:vi.fn(),previewCalendarTourNativeBirthSporting:vi.fn()}))
 vi.mock('../api/client',()=>({...api,ApiError:class ApiError extends Error { status=400 }}))
 const view=(run='r',branch='b'):TourView=>({schema_version:'calendar_tour_inspection.v1',run_id:run,branch_id:branch,saved_head_revision_id:'head',draft_version:1,checkpoint_fingerprint:'a'.repeat(64),tour_fingerprint:null,saved:false,can_initialize:true,players:[],transition_blockers:['tour_authority_missing'],season_transition_blockers:['tour_authority_missing'],saved_completed_seasons:[],edition_evidence:{},state:null})
 const panel=(run='r',branch='b')=><QueryClientProvider client={new QueryClient()}><MemoryRouter><LanguageProvider><CalendarTourPanel runId={run} branchId={branch} head="head"/></LanguageProvider></MemoryRouter></QueryClientProvider>
@@ -15,6 +15,60 @@ const preview=(c:TourCommand):TourPreview=>({schema_version:'calendar_tour_comma
 
 describe('configured Tour consent (HTTP boundary mocked)',()=>{
   beforeEach(()=>{vi.clearAllMocks();localStorage.setItem('squash-engine-language-v1','en');api.inspectCalendarTour.mockImplementation((r,b)=>Promise.resolve(view(r,b)))})
+  const historicalClock={schema_version:'run_calendar.v1',weeks_per_year:52,
+    season_start_year_week:1,start_year:1990,season_count:3} as const
+  const historicalPopulation=(world:string)=>({
+    fingerprint:'a'.repeat(64),lifecycle_fingerprint:'b'.repeat(64),sporting_execution_supported:false,
+    state:{schema_version:'initial_world_state.v2',run_id:'r',branch_id:'b',run_calendar:historicalClock,
+      world_package_id:world,players:[{player_id:'p1',name:'Alex',birth_year:1970,birth_year_week:1,
+        age_years_at_season_start:20,age_weeks_at_season_start:1040,active_status:'active'}]},
+  })
+
+  it('reviews explicit Best 14 only for the historical ATP Earth population and requires fresh consent',async()=>{
+    api.inspectCalendarTour.mockResolvedValue({...view(),run_calendar:historicalClock})
+    api.getRunCalendarPopulation.mockResolvedValue(historicalPopulation('atp_earth'))
+    api.previewCalendarTour.mockImplementation((_r,_b,c)=>Promise.resolve(preview(c)))
+    api.executeCalendarTour.mockResolvedValue({result:{}})
+    render(panel())
+    const choice=await screen.findByRole('checkbox',{name:'Use Best 14 to initialize ATP Earth Tour'})
+    expect(choice).not.toBeChecked()
+    fireEvent.change(screen.getByLabelText('Tour operation reason'),{target:{value:'ATP ranking trial'}})
+    const reviewButton=screen.getByRole('button',{name:'Review Tour initialization'})
+    fireEvent.click(reviewButton)
+    fireEvent.click(await screen.findByLabelText('Confirm Tour command'))
+    expect(api.previewCalendarTour.mock.calls[0]?.[2].data).toEqual({})
+
+    fireEvent.click(choice)
+    expect(screen.queryByLabelText('Confirm Tour command')).not.toBeInTheDocument()
+    fireEvent.click(reviewButton)
+    const reviewed=await screen.findByLabelText('Tour command review')
+    expect(reviewed).toHaveTextContent('Results counted toward ranking: Best 14')
+    expect(api.previewCalendarTour.mock.calls[1]?.[2].data).toEqual({best_n:14})
+    expect(screen.getByRole('button',{name:'Execute confirmed operation'})).toBeDisabled()
+    expect(api.executeCalendarTour).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByLabelText('Confirm Tour command'))
+    fireEvent.click(screen.getByRole('button',{name:'Execute confirmed operation'}))
+    expect(api.executeCalendarTour).toHaveBeenCalledWith(
+      'r','b',expect.objectContaining({data:{best_n:14}}),'f'.repeat(64),true,
+    )
+    expect(api.saveCalendarTour).not.toHaveBeenCalled()
+  })
+
+  it('keeps the existing initialization payload for a non-ATP World in the same W52 years',async()=>{
+    api.inspectCalendarTour.mockResolvedValue({...view(),run_calendar:historicalClock})
+    api.getRunCalendarPopulation.mockResolvedValue(historicalPopulation('fifa_earth'))
+    api.previewCalendarTour.mockImplementation((_r,_b,c)=>Promise.resolve(preview(c)))
+    render(panel())
+    const reviewButton=await screen.findByRole('button',{name:'Review Tour initialization'})
+    fireEvent.change(screen.getByLabelText('Tour operation reason'),{target:{value:'Ordinary initialization'}})
+    fireEvent.click(reviewButton)
+    await screen.findByLabelText('Confirm Tour command')
+    expect(api.getRunCalendarPopulation).toHaveBeenCalledWith('r','b')
+    expect(screen.queryByRole('checkbox',{name:'Use Best 14 to initialize ATP Earth Tour'})).not.toBeInTheDocument()
+    expect(api.previewCalendarTour.mock.calls[0]?.[2].data).toEqual({})
+  })
+
   const slotView=(run='r',branch='b'):TourView=>({...view(run,branch),saved:true,sporting_saved:true,tour_fingerprint:'c'.repeat(64),next_slot:{schema_version:'calendar_global_slot_inspection.v1',number:14,snapshot_fingerprint:null,completed:0,remaining:2,matches:[{edition_id:'a',match_id:'a:sf1',player_a_id:'p1',player_b_id:'p2',completed:false},{edition_id:'b',match_id:'b:sf1',player_a_id:'p3',player_b_id:'p4',completed:false}]},state:{week:{calendar:{schema_version:'run_calendar.v1',weeks_per_year:80,season_start_year_week:80,start_year:2030,season_count:2},season_index:0,week:4},editions:[],rankings:[],transitions:[]}})
 
   it.each(['en','cs'])('consumes an immutable canonical Saved draw and confirms its real terminal in %s',async language=>{

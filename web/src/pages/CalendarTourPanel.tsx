@@ -2,7 +2,7 @@ import {nativeGroupConfiguration,crossingPreset,pointStages} from './nativeGroup
 import {tourDrawSlots} from '../api/calendarTour'
 import {useEffect,useRef,useState} from 'react'
 import {Link} from 'react-router-dom'
-import {useQueryClient} from '@tanstack/react-query'
+import {useQuery,useQueryClient} from '@tanstack/react-query'
 import {SeasonArchivePanel} from '../components/SeasonArchivePanel'
 import {inspectCalendarTour,inspectCalendarTourPlayer,previewCalendarTour,previewATPNextGenEdition,executeCalendarTour,saveCalendarTour,replayCalendarContinuation,inspectCalendarTourSeason,inspectCalendarTourRecords,inspectNativeTourProspectIntake,previewCalendarTourNativeBirthSporting} from '../api/client'
 import {confirmedSavedTourView,validateTourView,validateTourPreview,validateTourSeasonComparison,validateTourCareerRecords,validateNativeProspectIntake,validateNativeSportingBirthPreflight,type NativeSportingBirthPreflight,type NativeProspectIntakePreflight,type TourCareerRecords,type TourSeasonComparison,type TourView,type TourPreview,type TourCommand,type TourAction,type TourContribution,type TourPlayer} from '../api/calendarTour'
@@ -11,7 +11,8 @@ import {tourWeekOffset,scheduleTourEdition} from '../api/nativeTourCalendar'
 import {useLanguage} from '../i18n/LanguageContext'
 import {NativeTransitionReadinessPanel} from './NativeTransitionReadinessPanel'
 import {ATPSourcedEditionSelector} from './ATPSourcedEditionSelector'
-import {previewATPSourcedEdition} from '../api/client'
+import {getRunCalendarPopulation,previewATPSourcedEdition} from '../api/client'
+import {validateCalendarPopulation} from '../api/calendarPopulation'
 import {NativeFullSimulationPanel} from '../components/FullSimulationTasksNative'
 import {NativeTourOperatorQueue} from '../components/NativeTourOperatorQueue'
 import {formatApiError} from '../utils/apiErrors'
@@ -57,6 +58,7 @@ export function CalendarTourPanel({runId,branchId,head}:{runId:string;branchId:s
   const [busy,setBusy]=useState(false),[review,setReview]=useState<TourPreview|null>(null)
   const [consent,setConsent]=useState(false),[saveConsent,setSaveConsent]=useState(false)
   const [reason,setReason]=useState(''),[seed,setSeed]=useState('231')
+  const [best14Scope,setBest14Scope]=useState<string|null>(null)
   const [name,setName]=useState(''),[editionId,setEditionId]=useState(''),[size,setSize]=useState(8)
   const [season,setSeason]=useState(''),[week,setWeek]=useState(''),[slot,setSlot]=useState('1')
   const [format,setFormat]=useState<'knockout'|'groups'|'groups_knockout'>('knockout')
@@ -76,6 +78,25 @@ export function CalendarTourPanel({runId,branchId,head}:{runId:string;branchId:s
   const [seasonReport,setSeasonReport]=useState<TourSeasonComparison|null>(null)
   const [recordAsOf,setRecordAsOf]=useState(''),[recordStart,setRecordStart]=useState('0'),[recordCountry,setRecordCountry]=useState('')
   const [careerRecords,setCareerRecords]=useState<TourCareerRecords|null>(null)
+  const sourceCalendar=view?.run_calendar
+  const atpCalendar=sourceCalendar?.schema_version==='run_calendar.v1'
+    && sourceCalendar.weeks_per_year===52 && sourceCalendar.season_start_year_week===1
+    && (sourceCalendar.start_year===1990 || sourceCalendar.start_year===1991)
+    ? {...sourceCalendar,schema_version:'run_calendar.v1' as const}:null
+  const verifyATPPopulation=Boolean(atpCalendar && view?.can_initialize && !view.state
+    && view.saved_head_revision_id===head)
+  const atpPopulation=useQuery({
+    queryKey:['calendar-initial-world',runId,branchId,head],
+    enabled:verifyATPPopulation,retry:false,
+    queryFn:async()=>{
+      if(!atpCalendar)return null
+      const population=await getRunCalendarPopulation(runId,branchId)
+      return population===null?null:validateCalendarPopulation(population,runId,branchId,atpCalendar)
+    },
+  })
+  const canChooseBest14=verifyATPPopulation && atpPopulation.isSuccess
+    && atpPopulation.data?.state.world_package_id==='atp_earth'
+  const useBest14=canChooseBest14 && best14Scope===scope
   const invalidate=()=>{inputs.current++;setReview(null);setConsent(false);setSaveConsent(false);setPlayerDetail(null);detailRequest.current++;setSeasonReport(null);seasonReadRequest.current++;setCareerRecords(null);careerReadRequest.current++;setIntakeReport(null);setBirthSportingReport(null);intakeReadRequest.current++}
   const read=async(signal?:AbortSignal)=>validateTourView(await inspectCalendarTour(runId,branchId,signal),runId,branchId)
   useEffect(()=>{
@@ -85,7 +106,7 @@ export function CalendarTourPanel({runId,branchId,head}:{runId:string;branchId:s
     const controller=new AbortController()
     let active=true
     const valid=()=>active&&epoch.current===stamp
-    setView(null);setError(null);setReview(null);setSelectedSlotMatch('');setConsent(false);setSaveConsent(false);setSelected([]);setContributions(null);setNotice(null);setPlayer('');setPlayerDetail(null);detailRequest.current++;setSeasonReport(null);seasonReadRequest.current++;setCareerRecords(null);careerReadRequest.current++;setIntakeReport(null);setBirthSportingReport(null);intakeReadRequest.current++;setBusy(true)
+    setBest14Scope(null);setView(null);setError(null);setReview(null);setSelectedSlotMatch('');setConsent(false);setSaveConsent(false);setSelected([]);setContributions(null);setNotice(null);setPlayer('');setPlayerDetail(null);detailRequest.current++;setSeasonReport(null);seasonReadRequest.current++;setCareerRecords(null);careerReadRequest.current++;setIntakeReport(null);setBirthSportingReport(null);intakeReadRequest.current++;setBusy(true)
     // StrictMode cleans up its discarded mount before this microtask. Do not
     // start an expensive server read that its AbortController cannot stop once
     // the synchronous backend has begun. Real dispatched reads still abort and
@@ -134,7 +155,7 @@ export function CalendarTourPanel({runId,branchId,head}:{runId:string;branchId:s
         return
       }
       if(action==='commit'){
-        if(!review||!consent)return
+        if(!review||!consent||(review.command.action==='initialize'&&review.command.data.best_n===14&&!useBest14))return
         const outcome=await executeCalendarTour(runId,branchId,review.command,review.preview_fingerprint,true)
         if(!valid())return
         let next:TourView
@@ -179,7 +200,8 @@ export function CalendarTourPanel({runId,branchId,head}:{runId:string;branchId:s
         return
       }
       let data:Record<string,unknown>={}
-      if(action==='create-edition'){
+      if(action==='initialize'&&useBest14) data={best_n:14}
+      else if(action==='create-edition'){
         if(!view.state)return
         const current={...view.state.week,calendar:view.run_calendar??view.state.week.calendar}
         const schedule=scheduleTourEdition(current,Number(season)-1,Number(week))
@@ -335,6 +357,11 @@ export function CalendarTourPanel({runId,branchId,head}:{runId:string;branchId:s
       <button disabled={busy} onClick={()=>void perform('refresh')}>{cs?'Obnovit stav':'Refresh state'}</button>
       {!view.state&&<>
         <p>{cs?'Nejprve připravte a uložte populaci, zdraví, úvodní knockout a sportovní týden 2.':'First prepare and Save population, Health, opening knockout and sporting Week 2.'}</p>
+        {canChooseBest14&&<label>
+          <input type="checkbox" checked={useBest14} disabled={busy}
+            onChange={event=>{setBest14Scope(event.target.checked?scope:null);invalidate()}}/>
+          {cs?'Použít Best 14 při zahájení ATP Earth Tour':'Use Best 14 to initialize ATP Earth Tour'}
+        </label>}
         <button disabled={busy||!view.can_initialize||!reason.trim()} onClick={()=>void perform('initialize')}>{cs?'Zkontrolovat zahájení Tour':'Review Tour initialization'}</button>
       </>}
       {view.state&&<>
@@ -532,6 +559,8 @@ export function CalendarTourPanel({runId,branchId,head}:{runId:string;branchId:s
       {review&&<section aria-label="Tour command review"><h3>{cs?'Kontrola operace':'Operation review'}: {review.command.action}</h3>
         {'admitted_player_ids' in review.impact&&Array.isArray(review.impact.admitted_player_ids)&&review.impact.admitted_player_ids.length>0&&<p>{cs?'Nově přijímaní hráči':'Newly admitted players'}: {review.impact.admitted_player_ids.join(', ')}</p>}
         <p>HEAD: <code>{review.command.expected_saved_head}</code></p>
+        {review.command.action==='initialize'&&review.command.data.best_n===14&&
+          <p>{cs?'Počet započítávaných výsledků':'Results counted toward ranking'}: Best 14</p>}
         {review.impact.selected_match_ids&&<p>Simulation Slot {review.impact.slot} · {cs?'Vybrané zápasy':'Selected matches'}: {review.impact.selected_match_ids.join(', ')} · {cs?'Zbývá před operací':'Remaining before operation'}: {review.impact.remaining}</p>}
         {review.command.action==='create-edition'&&review.command.data.edition_id===atpNextGenEditionId&&
           <p>{cs?'17.–21. prosince 2025 · 2 skupiny po 4 · semifinále a finále · bez rankingových bodů':'17–21 December 2025 · 2 groups of 4 · semifinals and final · no ranking points'}</p>}
@@ -547,7 +576,9 @@ export function CalendarTourPanel({runId,branchId,head}:{runId:string;branchId:s
         {review.impact.ranking&&<p>{cs?'Nový týden':'New week'}: {review.impact.target_week?.season_index!==undefined? `${review.impact.target_week.season_index+1}/W${review.impact.target_week.week}`:review.impact.target_week?.week} · {cs?'Klasifikovaní hráči':'Classified players'}: {review.impact.ranking.rows.length} · {cs?'Změnění hráči':'Changed players'}: {review.impact.sporting?.changed_player_count} · {cs?'Změny atributů':'Attribute changes'}: {review.impact.sporting?.attribute_change_count}</p>}
         {review.impact.sporting?.changes&&<details><summary>{cs?'Dopady na hráče':'Player impacts'}</summary><table><thead><tr><th>{cs?'Hráč':'Player'}</th><th>{cs?'Změny atributů':'Attribute changes'}</th><th>Form</th><th>{cs?'Rozehranost':'Sharpness'}</th><th>{cs?'Únava':'Fatigue'}</th></tr></thead><tbody>{review.impact.sporting.changes.map(p=><tr key={p.player_id}><td>{names.get(p.player_id)??p.player_id}</td><td>{p.changed_attributes}</td><td>{p.form_before} → {p.form_after}</td><td>{p.sharpness_before} → {p.sharpness_after}</td><td>{p.fatigue_before} → {p.fatigue_after}</td></tr>)}</tbody></table></details>}
         <label><input aria-label="Confirm Tour command" type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>{review.command.action==='season-transition'?(cs?'Výslovně potvrzuji přechod do další sezóny podle těchto uložených vstupů.':'I explicitly confirm the next season using these saved inputs.'):(cs?'Potvrzuji tuto operaci nad zobrazeným vstupem.':'I confirm this operation over the displayed inputs.')}</label>
-        <button disabled={busy||!consent} onClick={()=>void perform('commit')}>{cs?'Provést potvrzenou operaci':'Execute confirmed operation'}</button></section>}
+        <button disabled={busy||!consent||
+          (review.command.action==='initialize'&&review.command.data.best_n===14&&!useBest14)}
+          onClick={()=>void perform('commit')}>{cs?'Provést potvrzenou operaci':'Execute confirmed operation'}</button></section>}
       {view.state&&!view.saved&&<><label><input aria-label="Confirm Tour Save" type="checkbox" checked={saveConsent} onChange={e=>setSaveConsent(e.target.checked)}/>{cs?'Uložit společně Tour, sportovní stav a ranking.':'Save Tour, sporting state and ranking together.'}</label><button disabled={busy||!saveConsent} onClick={()=>void perform('save')}>{cs?'Ruční Save Tour':'Manual Tour Save'}</button></>}
     </>}
   </section>

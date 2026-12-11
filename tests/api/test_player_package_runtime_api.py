@@ -123,6 +123,22 @@ def test_player_setup_two_runs_save_restart_and_actual_match(tmp_path, width):
             assert _request("GET", base["roster"])[1]["total"] == 0
             before = _dump(path)
             body, preview = review(server, run, branch, document)
+            # Ages are elapsed weeks in each explicitly declared year width.
+            # W52: 20*52 + 1-17 = 1024; W61: 20*61 + 37-17 = 1240.
+            expected_age = (19, 1024) if width == 52 else (20, 1240)
+            review_rows = preview["player_review"]["runtime"]["players"]
+            assert len(review_rows) == 2
+            source_payloads = {
+                document.children[1].package_id + "/" + entity.source_entity_id: entity.payload
+                for entity in document.children[1].entities
+            }
+            for row in review_rows:
+                assert (row["source_age_years"], row["source_age_weeks"]) == expected_age
+                assert (row["age_years"], row["age_weeks"]) == expected_age
+                assert row["explicit_date_mapping"] is None
+                original = source_payloads[row["source_label"]]
+                assert row["origin_country_ref"] == original["origin_country_ref"]
+                assert row["sporting_representation"] == original["sporting_representation"]
             assert _dump(path) == before
             assert live_world(server, run, branch) is None
             initial_head = preview["saved_head_revision_id"]

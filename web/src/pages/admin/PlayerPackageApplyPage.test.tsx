@@ -231,7 +231,7 @@ describe('Player source application authority boundary', () => {
     expect(source.document.entities[0].payload.baseline.as_of).toEqual({ year: 2000, year_week: 37 })
     expect(second).not.toHaveProperty('document')
   })
-  it('shows server-reviewed dates, age and separate origin and sporting representation', async () => {
+  it('shows server-reviewed source and target ages, object mapping and separate country roles', async () => {
     player.previewPlayerPackageApplication.mockImplementationOnce(async () => ({
       ...previewResult(), player_review: {
         intent: {}, can_apply: true, errors: [], runtime: {
@@ -241,9 +241,16 @@ describe('Player source application authority boundary', () => {
             source_label: 'synthetic/one', display_name: 'Alex one', run_local_id: 3, player_id: 'runtime-one',
             source_time_basis: { weeks_per_year: 61 }, source_birth: { year: 1980, year_week: 60 },
             source_as_of: { year: 2000, year_week: 37 }, target_birth: { year: 1970, year_week: 52 },
-            target_as_of: { year: 1990, year_week: 1 }, age_years: 19, age_weeks: 1,
+            target_as_of: { year: 1990, year_week: 1 }, age_years: 19, age_weeks: 989,
+            source_age_years: 19, source_age_weeks: 1197,
             origin_country_run_local_id: 1, representation_country_run_local_id: 2,
-            explicit_date_mapping: true, locked_from_initial_pool: true, attributes_changed: false, state: 'new'
+            origin_country_ref: { source_package_id: 'synthetic-world', source_entity_id: 'origin' },
+            sporting_representation: {
+              kind: 'Country', country_ref: { source_package_id: 'synthetic-world', source_entity_id: 'sport' }
+            },
+            explicit_date_mapping: {
+              birth_year: 1970, birth_year_week: 52, as_of: { year: 1990, year_week: 1 }
+            }, locked_from_initial_pool: true, attributes_changed: false, state: 'new'
           }]
         }
       }
@@ -254,7 +261,8 @@ describe('Player source application authority boundary', () => {
     expect(table.getByText('synthetic-world/origin')).toBeInTheDocument()
     expect(table.getByText('synthetic-world/sport')).toBeInTheDocument()
     expect(table.getByText(/1970 \/ W52/)).toBeInTheDocument()
-    expect(table.getByText('19 years · 1 weeks')).toBeInTheDocument()
+    expect(table.getByText('Source: 19 years · 1197 weeks')).toBeInTheDocument()
+    expect(table.getByText('Target: 19 years · 989 weeks')).toBeInTheDocument()
     expect(table.getByText(/Explicitly mapped/)).toBeInTheDocument()
     expect(table.getByText(/runtime-one/)).toBeInTheDocument()
   })
@@ -274,7 +282,25 @@ describe('Player source application authority boundary', () => {
       return {
         ...previewResult(),
         conflicts: resolved ? [] : ['synthetic/one:local_divergence', 'synthetic/one:materialized_definition'],
-        player_review: { intent: {}, can_apply: resolved, errors: [], runtime: {} }
+        player_review: { intent: {}, can_apply: resolved, errors: [], runtime: resolved ? {
+          schema_version: 'player_runtime_review.v1', target_calendar: { weeks_per_year: 52 },
+          players: [{
+            source_label: 'synthetic/one', display_name: 'Alex one retained', run_local_id: 3, player_id: 'runtime-one',
+            source_time_basis: { weeks_per_year: 61 }, source_birth: { year: 1980, year_week: 60 },
+            source_as_of: { year: 2000, year_week: 37 }, target_birth: { year: 1970, year_week: 52 },
+            target_as_of: { year: 1990, year_week: 1 }, age_years: 19, age_weeks: 989,
+            source_age_years: 19, source_age_weeks: 1197,
+            origin_country_run_local_id: 1, representation_country_run_local_id: 2,
+            origin_country_ref: { source_package_id: 'retained-world', source_entity_id: 'old-origin' },
+            sporting_representation: {
+              kind: 'Country', country_ref: { source_package_id: 'retained-world', source_entity_id: 'old-sport' }
+            },
+            explicit_date_mapping: {
+              birth_year: 1970, birth_year_week: 52, as_of: { year: 1990, year_week: 1 }
+            },
+            locked_from_initial_pool: true, attributes_changed: false, state: 'unchanged'
+          }]
+        } : {} }
       }
     })
     mount()
@@ -288,6 +314,11 @@ describe('Player source application authority boundary', () => {
     await screen.findByRole('button', { name: 'Confirm into Working' })
     expect(player.previewPlayerPackageApplication.mock.calls[1][2].application.conflict_resolutions)
       .toEqual({ 'synthetic/one': 'keep_run' })
+    const retainedReview = within(screen.getByRole('table', { name: 'Server player preview' }))
+    expect(retainedReview.getByText('retained-world/old-origin')).toBeInTheDocument()
+    expect(retainedReview.getByText('retained-world/old-sport')).toBeInTheDocument()
+    expect(retainedReview.queryByText('synthetic-world/origin')).not.toBeInTheDocument()
+    expect(retainedReview.queryByText('synthetic-world/sport')).not.toBeInTheDocument()
     await approve()
     await waitFor(() => expect(player.confirmPlayerPackageApplication).toHaveBeenCalledTimes(1))
     expect(player.confirmPlayerPackageApplication.mock.calls[0][2].application.conflict_resolutions)

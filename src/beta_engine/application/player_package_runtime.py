@@ -165,6 +165,12 @@ def _prepared(world, *, selected, already_materialized):
         if player.source_label not in selected:
             continue
         definition = player.definition
+        source_width = definition["time_basis"]["weeks_per_year"]
+        source_as_of = definition["baseline"]["as_of"]
+        source_age_weeks = (
+            (source_as_of["year"] - definition["birth_year"]) * source_width
+            + source_as_of["year_week"] - definition["birth_year_week"]
+        )
         rows.append({
             "source_label": player.source_label,
             "run_local_id": player.source_entity.run_local_id,
@@ -172,7 +178,9 @@ def _prepared(world, *, selected, already_materialized):
             "display_name": player.name,
             "source_time_basis": definition["time_basis"],
             "source_birth": {"year": definition["birth_year"], "year_week": definition["birth_year_week"]},
-            "source_as_of": definition["baseline"]["as_of"],
+            "source_as_of": source_as_of,
+            "source_age_years": source_age_weeks // source_width,
+            "source_age_weeks": source_age_weeks,
             "target_birth": {"year": player.birth_year, "year_week": player.birth_year_week},
             "target_as_of": player.baseline_as_of.model_dump(mode="json"),
             "explicit_date_mapping": (
@@ -180,6 +188,8 @@ def _prepared(world, *, selected, already_materialized):
             ),
             "age_years": player.age_years_at_season_start,
             "age_weeks": player.age_weeks_at_season_start,
+            "origin_country_ref": definition["origin_country_ref"],
+            "sporting_representation": definition["sporting_representation"],
             "origin_country_run_local_id": player.origin_country_run_local_id,
             "representation_country_run_local_id": player.representation_country_run_local_id,
             "lifecycle_status": definition["baseline"]["lifecycle_status"],

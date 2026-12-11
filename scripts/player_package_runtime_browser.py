@@ -198,6 +198,13 @@ def run_runtime_browser(browser, server, web, root, expect) -> dict:
                     page.get_by_label("Baseline week · " + label, exact=True).fill("1")
                 reviewed = _preview(page, paths)
             assert reviewed["player_review"]["can_apply"], reviewed
+            runtime_review = reviewed["player_review"]["runtime"]
+            assert all(row["source_age_years"] == 20 and row["source_age_weeks"] == 1240 for row in runtime_review["players"])
+            assert all(row["age_years"] == (19 if width == 52 else 20) for row in runtime_review["players"])
+            review_row = page.get_by_role("table", name="Server player preview", exact=True).locator("tbody tr").first
+            expect(review_row).to_contain_text("Source: 20 years · 1240 weeks")
+            expect(review_row).to_contain_text("Target: " + ("19 years · 1024 weeks" if width == 52 else "20 years · 1240 weeks"))
+            expect(review_row).to_contain_text("Explicitly mapped" if width == 52 else "Source dates unchanged")
             assert _world(server, run, branch) is None
             assert _http(server, "GET", paths["roster"])["total"] == 0
             assert _saved_hash(server, old_head) == old_hash

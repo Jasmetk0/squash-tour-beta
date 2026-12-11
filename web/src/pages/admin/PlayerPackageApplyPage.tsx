@@ -626,19 +626,21 @@ export function PlayerPackageApplyPage(): JSX.Element {
             <th>{t('Hráč a identity', 'Player and identities')}</th>
             <th>{t('Zdrojové narození a stav', 'Source birth and baseline')}</th>
             <th>{t('Cílové narození a stav', 'Target birth and baseline')}</th>
-            <th>{t('Věk při zahájení', 'Age at opening')}</th>
+            <th>{t('Zdrojový věk → cílový věk', 'Source age → target age')}</th>
             <th>{t('Země původu', 'Origin country')}</th>
             <th>{t('Sportovní reprezentace', 'Sporting representation')}</th>
             <th>{t('Výslovné mapování a režim', 'Explicit mapping and status')}</th>
           </tr></thead>
           <tbody>{runtimePlayers.map((player, index) => {
-            const sourceEntry = playerEntries.find(entry => entry.label === player.source_label)
-            const origin = sourceReference(sourceEntry?.payload.origin_country_ref)
-            const representation = object(sourceEntry?.payload.sporting_representation)
+            const origin = sourceReference(player.origin_country_ref)
+            const representation = object(player.sporting_representation)
             const sourceBirth = object(player.source_birth)
             const sourceAsOf = object(player.source_as_of)
             const targetBirth = object(player.target_birth)
             const targetAsOf = object(player.target_as_of)
+            const hasExplicitMapping = player.explicit_date_mapping !== null
+              && typeof player.explicit_date_mapping === 'object'
+              && !Array.isArray(player.explicit_date_mapping)
             return <tr key={typeof player.source_label === 'string' ? player.source_label : index}>
               <td>{text(player.display_name)}<br /><small>{text(player.source_label)}<br />
                 Run #{text(player.run_local_id)} · {text(player.player_id)}</small></td>
@@ -647,11 +649,12 @@ export function PlayerPackageApplyPage(): JSX.Element {
                 <small>W{text(object(player.source_time_basis).weeks_per_year)}</small></td>
               <td>{text(targetBirth.year)} / W{text(targetBirth.year_week)}<br />
                 {t('Stav k', 'As of')} {text(targetAsOf.year)} / W{text(targetAsOf.year_week)}</td>
-              <td>{text(player.age_years)} {t('let', 'years')} · {text(player.age_weeks)} {t('týdnů', 'weeks')}</td>
+              <td><span>{t('Zdroj', 'Source')}: {text(player.source_age_years)} {t('let', 'years')} · {text(player.source_age_weeks)} {t('týdnů', 'weeks')}</span><br />
+                → <span>{t('Cíl', 'Target')}: {text(player.age_years)} {t('let', 'years')} · {text(player.age_weeks)} {t('týdnů', 'weeks')}</span></td>
               <td>{countryLabel(player.origin_country_run_local_id)}<br /><small>{origin}</small></td>
               <td>{text(representation.kind)} · {countryLabel(player.representation_country_run_local_id)}<br />
                 <small>{sourceReference(representation.country_ref)}</small></td>
-              <td>{player.explicit_date_mapping === true ? t('Výslovně namapováno', 'Explicitly mapped')
+              <td>{hasExplicitMapping ? t('Výslovně namapováno', 'Explicitly mapped')
                 : t('Původní zdrojová data', 'Source dates unchanged')}<br />
                 {player.locked_from_initial_pool === true ? t('Zamčený', 'Locked') : t('Nezamčený', 'Unlocked')}
                 {' · '}{player.state === 'unchanged' ? t('Beze změny', 'Unchanged') : t('Nový', 'New')}<br />

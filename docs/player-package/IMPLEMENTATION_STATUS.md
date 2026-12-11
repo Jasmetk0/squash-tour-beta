@@ -81,7 +81,12 @@ Ověřený funkční checkpoint `dfec6de5c7cffb521c53d6edaf23bfdd1f58dc03`:
 | Ochrana historie | Browser porovnal původní Saved payload hash a celý zdroj; oba Runy mají disjunktní runtime identity. |
 | Samostatný API soubor | Oprava testovacího čtení Saved obsahu z metadata-only Save DTO na skutečný repository Saved read; závěrečný běh sleduje aktuální head PR. |
 
-Poslední opravy pouze doplňují kontrolu testu a tento checkpoint. Finální stav
+Následná kontrola opravila popisek výslovného mapování: serverový mapping je
+objekt nebo null, nikoli boolean. Preview nyní ukazuje oba věky v letech i týdnech;
+W61 zdroj 20 let / 1240 týdnů je v důkazu výslovně přesazen na W52 19 let /
+1024 týdnů, bez změny zdrojového profilu. Browser kontroluje také tyto skutečné
+viditelné hodnoty. Při `keep_run` UI používá země zmrazeného Run hráče
+z téhož serverového review. Finální stav
 všech kontrol patří ke konkrétnímu headu [PR #2081](https://github.com/Jasmetk0/squash-tour-beta/pull/2081/checks).
 Starší zelený checkpoint neopravňuje k merge novějšího headu. Draft skip není pass.
 Ready/manual gates podle testovací politiky zůstávají povinné před merge;

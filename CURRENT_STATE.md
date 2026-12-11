@@ -20,6 +20,10 @@
   unrelated-Branch provenance tampering, correct live match ownership,
   v1 byte compatibility and a separate parallel real CS/EN history browser.
   The existing full/custom and metadata/standalone v1 browser gate is unchanged.
+- Repeated complete-copy derivation can reuse one bounded immutable expectation
+  within the existing SQLite read scope. Every current Saved/audit row is still
+  read and compared; write/savepoint invalidation and live sporting guards remain
+  active. Focused tests cover fresh corruption despite a reused expectation.
 - Completed prior-head evidence belongs to `887469b…`: Fast CI (153 targeted
   backend cases, 80 preflight and 325 frontend cases), archive and cross-Run
   browser acceptance, CodeQL and CodeScene passed. Sonar reported advisory

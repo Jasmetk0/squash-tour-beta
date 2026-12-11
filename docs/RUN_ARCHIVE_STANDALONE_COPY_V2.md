@@ -92,7 +92,13 @@ consent, namespace recheck, atomic installation and durable retry contracts appl
 The candidate still passes the production isolated SQLite installer before any
 target write. Live Saved reads verify the complete copied Run history.
 Standalone/replay reads additionally select and compare the immutable match
-baseline by its actual Branch owner. No successful origin proof is cached. Tampering with a sibling
+baseline by its actual Branch owner. No successful origin proof is cached.
+Within the repository's existing SQLite read scope, the pure expected-record
+derivation may be reused for the exact complete boundary record, including its
+manifest and timestamp. One serialized expectation is retained up to 16 MiB;
+a larger one is recomputed. Current physical Saved rows, audits, membership
+and boundary pairing are read and compared on every validation. Existing write
+and savepoint invalidation still ends that scope's reuse. Tampering with a sibling
 outside the requested Branch's ancestry must still invalidate the sealed group.
 
 The focused positive API cases use both Saved v1 and materialized Saved v2

@@ -8,7 +8,10 @@ No verifier calls a repository or recursively reads the origin witness.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
+
+from beta_engine.domain.run_archive_copy_derivation import CopyOriginDerivations
 
 from beta_engine.domain.run_archive_copy_identity import (
     ArchiveCopyIdentityPlan, _checked_allocations, _copy_name, _identity_namespace,
@@ -227,7 +230,7 @@ def _source_and_copy_adapter(manifest):
     return reconstruct_standalone_history_source(manifest["source"]), copied_standalone_history_snapshot
 
 
-def _expected_copy(boundary):
+def _derive_expected_copy(boundary):
     manifest = _read_manifest(boundary)
     source, copy_snapshot = _source_and_copy_adapter(manifest)
     _origin_require(
@@ -241,6 +244,19 @@ def _expected_copy(boundary):
     )
     _origin_require(encode(revision_record(boundary)) == encode(revision_record(expected_boundary)),
                     "Actual copy boundary differs from its sealed origin")
+    return expected
+
+
+def _expected_copy(boundary, derivations=None):
+    if derivations is None:
+        return _derive_expected_copy(boundary)
+    # Include every field used by the pure derivation, including the complete
+    # manifest, original serialized source fields and unhashed boundary time.
+    signature = digest(encode(revision_record(boundary)))
+    expected = derivations.get(signature)
+    if expected is None:
+        expected = _derive_expected_copy(boundary)
+        derivations.put(signature, expected)
     return expected
 
 
@@ -262,17 +278,26 @@ def _compare_records(expected, actual, *, projection, require_complete):
                         f"Actual copied record differs from its origin: {identity}")
 
 
-def _verify_origin_group(origin_group, revisions, audits, *, require_complete):
+@dataclass(frozen=True)
+class _OriginRecords:
+    revisions: dict
+    audits: dict
+    require_complete: bool
+    derivations: CopyOriginDerivations | None
+
+
+def _verify_origin_group(origin_group, records):
     origin_id, members = origin_group
+    revisions, audits = records.revisions, records.audits
     _origin_require(origin_id in revisions, "Copy history is missing its origin witness")
-    expected = _expected_copy(revisions[origin_id])
+    expected = _expected_copy(revisions[origin_id], records.derivations)
     expected_ids = {row["revision_id"] for row in expected["revisions"]}
     expected_audits = {row["audit_event_id"] for row in expected["audits"]}
     _origin_require(members <= expected_ids, "A Saved row claims an unrelated copy origin")
     _compare_records(_index(expected["revisions"], "revision_id"), revisions,
-                     projection=revision_record, require_complete=require_complete)
+                     projection=revision_record, require_complete=records.require_complete)
     _compare_records(_index(expected["audits"], "audit_event_id"), audits,
-                     projection=audit_record, require_complete=require_complete)
+                     projection=audit_record, require_complete=records.require_complete)
     for audit in audits.values():
         if field_value(audit, "saved_revision_id") in expected_ids:
             _origin_require(field_value(audit, "audit_event_id") in expected_audits,
@@ -282,7 +307,6 @@ def _verify_origin_group(origin_group, revisions, audits, *, require_complete):
     )
     _origin_require(boundary_audit["audit_event_id"] in audits,
                     "Copy boundary audit is required with its origin witness")
-
 
 def _group_origin_revisions(revisions):
     groups = {}
@@ -300,7 +324,7 @@ def _validate_audit_witness_pairing(audits, groups):
                             "Copy audit has no authenticated boundary")
 
 
-def validate_copy_origin_records(*, revisions, audits, require_complete=True):
+def validate_copy_origin_records(*, revisions, audits, require_complete=True, derivations=None):
     """Validate actual group rows without recursive reads or mutable HEAD checks.
 
     Full imports and live Run validation require every copied record. Subsequent
@@ -309,9 +333,9 @@ def validate_copy_origin_records(*, revisions, audits, require_complete=True):
     revisions = _index(revisions, "revision_id")
     audits = _index(audits, "audit_event_id")
     groups = _group_origin_revisions(revisions)
+    records = _OriginRecords(revisions, audits, require_complete, derivations)
     for origin_group in groups.items():
-        _verify_origin_group(origin_group, revisions, audits,
-                             require_complete=require_complete)
+        _verify_origin_group(origin_group, records)
     _validate_audit_witness_pairing(audits, groups)
 
 
@@ -320,9 +344,9 @@ def validate_archive_copy_origin(archive):
     validate_copy_origin_records(revisions=archive.revisions, audits=archive.audits)
 
 
-def validate_copy_boundary_audit(revision, audit):
+def validate_copy_boundary_audit(revision, audit, *, derivations=None):
     """Recheck a separately read activity audit against its sealed Saved boundary."""
-    expected = _expected_copy(revision)
+    expected = _expected_copy(revision, derivations)
     expected_audit = next(
         row for row in expected["audits"] if row["event_kind"] == ARCHIVE_COPY_AUDIT_EVENT_KIND
     )

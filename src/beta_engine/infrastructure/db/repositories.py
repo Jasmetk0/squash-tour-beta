@@ -2902,9 +2902,15 @@ class SimulationPersistenceRepository:
             getattr(model, field) != value for field, value in actual.items()
         ):
             raise ValueError("Archive-copy Saved row differs from its actual stored bytes")
-        # No cross-request or per-row proof cache: a sibling, origin mapping,
-        # audit payload or timestamp change must invalidate even a warm HEAD.
-        validate_copy_origin_records(revisions=revisions, audits=audits, require_complete=True)
+        # Fresh actual rows above are compared on every read, including warm
+        # HEADs. Only reconstruction of the expected immutable copy may be
+        # reused inside the existing unchanged SQLite snapshot scope.
+        from beta_engine.infrastructure.db.run_archive_copy_derivations import copy_origin_derivations
+
+        validate_copy_origin_records(
+            revisions=revisions, audits=audits, require_complete=True,
+            derivations=copy_origin_derivations(session),
+        )
 
     def _validate_saved_revision_once(
         self, *, session, model, signature, materialize_payload,

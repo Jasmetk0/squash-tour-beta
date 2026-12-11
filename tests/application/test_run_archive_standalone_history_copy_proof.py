@@ -10,6 +10,8 @@ import pytest
 
 from beta_engine.application.run_archive_supported_copy_service import build_supported_archive_copy
 from beta_engine.domain import run_archive_copy_standalone_history_source as history_source
+from beta_engine.domain import run_archive_copy_derivation as derivation_cache
+from beta_engine.domain import run_archive_copy_origin as origin
 from beta_engine.domain.run_archive_copy_identity import plan_archive_copy_identities
 from beta_engine.domain.run_archive_copy_metadata_source import source_snapshot
 from beta_engine.domain.run_archive_copy_metadata_transform import REVISION_FIELDS, saved_row
@@ -18,6 +20,7 @@ from beta_engine.domain.run_archive_copy_standalone import build_standalone_arch
 from beta_engine.domain.run_branch_archive import Archive, ArchiveError, decode, digest, encode, pack
 from beta_engine.domain.run_revisions import (
     ARCHIVE_COPY_ORIGIN_REFERENCE,
+    ARCHIVE_COPY_SAVED_REVISION_KIND,
     ARCHIVE_COPY_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION,
     VIEWER_BRANCH_SELECTION_SAVED_REVISION_KIND,
 )
@@ -310,3 +313,103 @@ def test_published_standalone_v1_candidate_remains_byte_exact_through_new_dispat
     original = build_standalone_archive_copy(plan, created_at=CREATED_AT)
     assert selected.adapter_version == "standalone_match_archive_copy.v1"
     assert selected.candidate.raw == original.raw
+
+
+def _count_derivations(monkeypatch):
+    calls = []
+    derive = origin._derive_expected_copy
+
+    def counted(boundary):
+        calls.append(origin.field_value(boundary, "revision_id"))
+        return derive(boundary)
+
+    monkeypatch.setattr(origin, "_derive_expected_copy", counted)
+    return calls
+
+
+def _verify_with_derivations(data, derivations):
+    validate_copy_origin_records(
+        revisions=data["revisions"], audits=data["audits"], derivations=derivations,
+    )
+
+
+def _remove_actual_sibling(data, row):
+    data["revisions"] = [item for item in data["revisions"]
+                         if item["revision_id"] != row["revision_id"]]
+    data["audits"] = [item for item in data["audits"]
+                      if item["saved_revision_id"] != row["revision_id"]]
+
+
+@pytest.mark.parametrize("mutate", [
+    _alter_copied_viewer_time, _alter_copied_viewer_audit, _remove_actual_sibling,
+])
+def test_reusing_only_expected_records_still_rejects_each_changed_actual_group(
+    history_sources, history_copy, monkeypatch, mutate,
+):
+    data = _copied_snapshot(history_copy)
+    calls = _count_derivations(monkeypatch)
+    derivations = derivation_cache.CopyOriginDerivations()
+    _verify_with_derivations(data, derivations)
+    _verify_with_derivations(data, derivations)
+    assert len(calls) == 1
+    sibling = _mapped_viewer(data, history_copy, history_sources["saved_branch_id"])
+    mutate(data, sibling)
+    with pytest.raises(ArchiveError, match="copied record differs|requires missing record"):
+        _verify_with_derivations(data, derivations)
+    # A hit reuses the expected derivation; current records are still compared.
+    assert len(calls) == 1
+
+
+def _boundary_record(data):
+    return next(row for row in data["revisions"]
+                if row["kind"] == ARCHIVE_COPY_SAVED_REVISION_KIND)
+
+
+def test_derivation_key_covers_boundary_time_outside_the_saved_hash(history_copy, monkeypatch):
+    data = _copied_snapshot(history_copy)
+    calls = _count_derivations(monkeypatch)
+    derivations = derivation_cache.CopyOriginDerivations()
+    _verify_with_derivations(data, derivations)
+    boundary = _boundary_record(data)
+    original_hash = boundary["content_hash"]
+    boundary["created_at"] = "2099-12-31 23:59:58"
+    assert boundary["content_hash"] == original_hash
+    with pytest.raises(ArchiveError, match="copy boundary differs"):
+        _verify_with_derivations(data, derivations)
+    assert len(calls) == 2
+
+
+def test_a_caller_cannot_mutate_the_next_expected_record_set(history_copy, monkeypatch):
+    data = _copied_snapshot(history_copy)
+    calls = _count_derivations(monkeypatch)
+    derivations = derivation_cache.CopyOriginDerivations()
+    _verify_with_derivations(data, derivations)
+    signature = digest(encode(origin.revision_record(_boundary_record(data))))
+    returned = derivations.get(signature)
+    returned["revisions"].clear()
+    returned["audits"].clear()
+    _verify_with_derivations(data, derivations)
+    assert len(calls) == 1
+
+
+def test_oversized_derivation_is_validated_without_retaining_it(history_copy, monkeypatch):
+    data = _copied_snapshot(history_copy)
+    calls = _count_derivations(monkeypatch)
+    monkeypatch.setattr(derivation_cache, "MAX_DERIVATION_BYTES", 1)
+    derivations = derivation_cache.CopyOriginDerivations()
+    _verify_with_derivations(data, derivations)
+    _verify_with_derivations(data, derivations)
+    signature = digest(encode(origin.revision_record(_boundary_record(data))))
+    assert derivations.get(signature) is None
+    assert len(calls) == 2
+
+
+def test_new_operation_has_its_own_expected_derivation(history_copy, monkeypatch):
+    data = _copied_snapshot(history_copy)
+    calls = _count_derivations(monkeypatch)
+    first = derivation_cache.CopyOriginDerivations()
+    second = derivation_cache.CopyOriginDerivations()
+    _verify_with_derivations(data, first)
+    _verify_with_derivations(data, first)
+    _verify_with_derivations(data, second)
+    assert len(calls) == 2

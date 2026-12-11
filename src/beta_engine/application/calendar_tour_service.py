@@ -28,6 +28,7 @@ from beta_engine.application.calendar_tour_season_summary import (
 )
 from beta_engine.application.calendar_tour_signed_records import signed_tour_records
 from beta_engine.infrastructure.db.cyclic_gc import with_paused_cyclic_gc
+from beta_engine.application.native_fork_player_attributes import SET_PLAYER_ATTRIBUTE
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.players.calendar_followup_points import (
     CalendarFollowupEightPointPolicy,
@@ -168,6 +169,7 @@ def _turn_pro_week(world, state, target, checkpoint, seed):
 class CalendarTourCommand(FrozenInput):
     action: Literal[
         "initialize",
+        "set-player-attribute",
         "create-edition",
         "adopt-saved-draw",
         "submit",
@@ -1043,6 +1045,8 @@ class CalendarTourService:
         )
         if is_native_fork(self.repository, run_id, branch_id):
             return NativeForkRuntimeService(self.repository).preview(run_id=run_id, branch_id=branch_id, command=command)
+        if command.action == SET_PLAYER_ATTRIBUTE:
+            raise ValueError("Manual attribute Set requires a writable native fork")
         with self.repository._session_factory() as session:
             session.execute(text("BEGIN"))
             return self._prepare(session, run_id, branch_id, command)[0]
@@ -1063,6 +1067,8 @@ class CalendarTourService:
                     "inspection": service.inspect(run_id=run_id, branch_id=branch_id)}
             return result
         command = request.command
+        if command.action == SET_PLAYER_ATTRIBUTE:
+            raise ValueError("Manual attribute Set requires a writable native fork")
         with self.repository._session_factory.begin() as session:
             session.execute(text("BEGIN IMMEDIATE"))
             # Authenticate the live/signed owners even on exact retries.

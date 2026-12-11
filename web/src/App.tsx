@@ -11,6 +11,7 @@ import { EventsPage } from './pages/EventsPage'
 import { FinalsPage } from './pages/FinalsPage'
 import { FinalsQualificationDetailPage } from './pages/FinalsQualificationDetailPage'
 import { FinalsResultDetailPage } from './pages/FinalsResultDetailPage'
+import { PlayerPackagesPage } from './pages/admin/PlayerPackagesPage'
 import { PackagesHomePage, PackagesListPage, PackageWorldDetailPage } from './pages/admin/PackagesHomePage'
 import { WorldPackageApplyPage } from './pages/admin/WorldPackageApplyPage'
 import { ATPReferenceApplyPage } from './pages/admin/ATPReferenceApplyPage'
@@ -142,6 +143,8 @@ export default function App(): JSX.Element {
 
         <Route path="admin" element={<AdminHomePage />} />
         <Route path="admin/packages" element={<PackagesHomePage />} />
+        <Route path="admin/packages/players" element={<PlayerPackagesPage />} />
+        <Route path="admin/packages/category/players" element={<PlayerPackagesPage />} />
         <Route path="admin/packages/all" element={<PackagesListPage />} />
         <Route path="admin/packages/category/:categoryId" element={<PackagesListPage />} />
         <Route path="admin/packages/world/:worldId" element={<PackageWorldDetailPage />} />

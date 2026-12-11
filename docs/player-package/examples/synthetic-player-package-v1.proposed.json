@@ -5,7 +5,7 @@
   "source_version": 1,
   "provenance": {
     "synthetic": true,
-    "contract_status": "PROPOSED_NOT_APPROVED",
+    "contract_status": "APPROVED_V0_1",
     "description": "Dva smyšlení hráči se shodným jménem a odlišnými zdrojovými identitami."
   },
   "explicit_scope": [

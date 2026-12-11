@@ -8,6 +8,8 @@ from typing import Literal
 
 from sqlalchemy import select, text, update
 
+from beta_engine.domain.player_packages import inspect_player_entity
+
 from beta_engine.domain.run_containers import (
     COMPLETED_RUN_STATUS,
     LEGACY_ACTIVE_RUN_STATUS,
@@ -47,6 +49,19 @@ class RunPackageConflictError(ValueError):
 
 class RunPackageNotFoundError(ValueError):
     pass
+
+
+def _valid_package_entity(leaf, entity) -> bool:
+    """Only Player extends semantic dispatch; legacy Package hashes stay exact."""
+    is_player = leaf.package_type.value == "Player"
+    player_shape = entity.entity_kind.startswith("player.") or entity.scope == "players"
+    if not is_player and not player_shape:
+        return entity.valid
+    return (
+        is_player
+        and leaf.explicit_scope == ("players",)
+        and not inspect_player_entity(entity).issues
+    )
 
 
 def _baseline(entity: PackageEntity) -> str:
@@ -255,11 +270,19 @@ class RunPackageService:
                 conflicts.append(
                     f"{leaf.package_id}@{leaf.source_version}:divergent_ancestry"
                 )
+            if (
+                latest
+                and leaf.package_type.value == "Player"
+                and leaf.source_version < latest.source_version
+            ):
+                conflicts.append(
+                    f"{leaf.package_id}@{leaf.source_version}:source_version_downgrade"
+                )
             for entity in leaf.entities:
                 key = (leaf.package_id, entity.source_entity_id)
                 incoming.append(key)
                 label = f"{leaf.package_id}/{entity.source_entity_id}"
-                if not entity.valid:
+                if not _valid_package_entity(leaf, entity):
                     invalid.append(label)
                     continue
                 old = current.get(key)
@@ -281,7 +304,7 @@ class RunPackageService:
             (leaf.package_id, entity.source_entity_id): entity
             for leaf in document.leaf_documents()
             for entity in leaf.entities
-            if entity.valid
+            if _valid_package_entity(leaf, entity)
         }
         available_targets = {**current, **incoming_targets}
         unresolved = []
@@ -436,7 +459,7 @@ class RunPackageService:
                         hard.append(conflict)
                     continue
                 if not (
-                    conflict.endswith(("source_history_divergence", "divergent_ancestry", "package_type_changed"))
+                    conflict.endswith(("source_history_divergence", "divergent_ancestry", "package_type_changed", "source_version_downgrade"))
                 ):
                     continue
                 package_id = conflict.split("@", 1)[0].split(":", 1)[0]
@@ -550,7 +573,7 @@ class RunPackageService:
                     label = f"{leaf.package_id}/{entity.source_entity_id}"
                     if (
                         label not in selected
-                        or not entity.valid
+                        or not _valid_package_entity(leaf, entity)
                         or resolutions.get(label) == "keep_run"
                     ):
                         continue

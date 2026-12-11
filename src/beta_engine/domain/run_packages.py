@@ -48,6 +48,7 @@ class PackageType(str, Enum):
     SERIES = "Series"
     CALENDAR = "Calendar"
     SETUP = "Setup"
+    PLAYER = "Player"
 
 
 class SourceReference(BaseModel):
@@ -94,6 +95,27 @@ class CanonicalPackageDocument(BaseModel):
     parent_source_fingerprint: str | None = Field(
         default=None, pattern=SHA256_HEX_PATTERN
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def validate_player_wire_types(cls, value):
+        # Do not change coercion or serialized defaults of the five older types.
+        if not isinstance(value, dict) or value.get("package_type") not in {"Player", PackageType.PLAYER}:
+            return value
+        for key in ("schema_version", "source_version"):
+            if key in value and type(value[key]) is not int:
+                raise ValueError(f"Player {key} must be an integer")
+        for entity in value.get("entities", ()):
+            if not isinstance(entity, dict):
+                continue
+            if "entity_schema_version" in entity and type(entity["entity_schema_version"]) is not int:
+                raise ValueError("Player entity_schema_version must be an integer")
+            if "valid" in entity and type(entity["valid"]) is not bool:
+                raise ValueError("Player valid must be a boolean")
+            for ref in entity.get("references", ()):
+                if isinstance(ref, dict) and "minimum_schema_version" in ref and type(ref["minimum_schema_version"]) is not int:
+                    raise ValueError("Player reference minimum_schema_version must be an integer")
+        return value
 
     @model_validator(mode="after")
     def validate_shape(self):

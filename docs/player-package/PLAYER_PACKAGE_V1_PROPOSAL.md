@@ -1,9 +1,10 @@
-# Player Package a bezpečný hromadný import — návrh V0.1
+# Player Package a bezpečný hromadný import — schválený kontrakt V0.1
 
-**Stav: PROPOSED — čeká na výslovné schválení Radimem.**
-Tento dokument není změnou Masteru, produkčního schématu ani deklarací hotové funkce.
-Nové názvy `Player`, `player.definition.v1` a `player_time_basis.v1` v příkladu jsou návrhové.
-Současný parser na připnutém commitu tento Player dokument ještě nepřijme.
+**Stav: APPROVED V0.1 — Radim schválil doporučenou variantu D1–D5 a pokračování implementace.**
+Schválení v navazujícím chatu dne 11. 12. 2026: po vysvětlení doporučené V0.1
+Radim výslovně požádal „takže můžeš pokračovat v programování?“. Implementace
+pokračuje na stejné větvi. Schválení smluvního obsahu není důkaz dokončení runtime ani testů.
+Historický audit níže stále popisuje pin b23afeb8; nové důkazy se zapisují samostatně.
 
 - Datum auditu: 11. 12. 2026, Europe/Prague.
 - Repozitář: `Jasmetk0/squash-tour-beta`.
@@ -12,8 +13,8 @@ Současný parser na připnutém commitu tento Player dokument ještě nepřijme
 - Poslední merge na tomto pinu: #2049, Working JSON / Save.
 - Kanonický Master: v90, blob `a339fda9e2c66952f3bd60b0e49b83bc1773e394`.
 - Návrhová/pracovní větev: `feat/player-package-import-20261211`.
-- Poslední schválený Player kontrakt: žádný; existující obecná pravidla Masteru platí.
-- Produkční implementace, CI a merge tohoto řezu: zatím neproběhly.
+- Poslední schválený Player kontrakt: V0.1, doporučená varianta D1–D5; obecná pravidla Masteru platí.
+- Produkční implementace: probíhá; CI a merge nejsou tímto dokumentem deklarovány.
 
 ## 1. Doporučení a rozhodnutí pro Radima
 
@@ -25,7 +26,7 @@ Není potřeba znovu schvalovat již rozhodnuté principy: šestý typ Player, C
 staging, nedestruktivní import, zdrojové identity, nezávislé kopie, měkké závislosti,
 preview/confirm, explicitní Save a ochranu historie.
 
-K rozhodnutí jsou následující konkrétní návrhy:
+Schválená rozhodnutí (bez znovuotevření v průběhu implementace):
 
 | ID | Doporučené rozhodnutí | Praktický dopad |
 | --- | --- | --- |
@@ -35,9 +36,7 @@ K rozhodnutí jsou následující konkrétní návrhy:
 | D4 | První hratelný PR pokryje přípravu před prvním týdnem na podporovaných W52 a W61 kořenech Runu. | Dodáme celý průchod včetně skutečných hráčů, zápasu, Save a restartu. Přidávání nového hráče do běžícího Runu a podpora nyní blokovaných native forků zůstanou výslovným dalším řezem tohoto úkolu; obecný rozsah Masteru se tím neruší. |
 | D5 | Při rozdílném časovém základu přijmout jen výslovně upravené cílové narození a `as_of`, bez automatického vývoje či přepočtu atributů. | Preview ukáže zdrojový i cílový věk. Jde o vědomé nové zasazení profilu, ne tvrzení, že W61 a W52 jsou totožná data. |
 
-Schválení může mít podobu „Schvaluji V0.1, D1–D5“ nebo uvést konkrétní odchylky.
-Zpráva „pokračuj“ před předložením tohoto návrhu není považována za souhlas
-s dosud nepředloženým produkčním kontraktem.
+Schválení bylo zaznamenáno výše; další technické kroky nevyžadují nový souhlas.
 
 ### Hranice první verze
 

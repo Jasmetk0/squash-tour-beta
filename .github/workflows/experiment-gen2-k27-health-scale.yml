@@ -1,0 +1,95 @@
+name: Paired Gen II K-27 Health scale pilot
+on:
+  push:
+    branches:
+      - experiment/gen2-k27-health-scale128-20261211
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      G2_L5: '1'
+      G2_SHARE: '1'
+      G2_INCR: '1'
+      G2_SPORT: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONPATH: src:scripts:.
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 02d8173b95afd7415e0ea51ad31add79e69d1a00
+          path: pinned
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependencies and run experiment tests
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pytest -q tests/experiment_gen2
+          echo "PILOT=$RUNNER_TEMP/k27-scale" >> "$GITHUB_ENV"
+          echo "BENCH=$GITHUB_WORKSPACE/scripts/experiment_gen2_l5_health_scale.py" >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/k27-scale"
+      - name: Build signed W4 fixture with two live draws and verify each imported revision
+        working-directory: pinned
+        run: |
+          python scripts/experiment_gen2_season.py ref-build "$PILOT/ref.db" --log "$PILOT/ref.jsonl" --width 10 --population 128 --weeks 0
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from beta_engine.experiment_gen2.l2 import L2Store, import_run_l2
+          root = Path(os.environ["PILOT"])
+          store = L2Store(str(root / "source.l2"), create=True, compress=True)
+          try:
+              print(import_run_l2(str(root / "ref.db"), store, check_production_hash=True))
+          finally:
+              store.close()
+          PY
+      - name: Migrate each engine from the identical authenticated source
+        run: |
+          (cd pinned && python scripts/experiment_gen2_season.py l5-migrate "$PILOT/source.l2" "$PILOT/old-base.l5")
+          python scripts/experiment_gen2_season.py l5-migrate "$PILOT/source.l2" "$PILOT/new-base.l5" --segment-health
+      - name: Time sequential uninterrupted hot drives with proof serialization off
+        run: |
+          (cd pinned && python -P "$BENCH" "$PILOT" hot old)
+          python -P "$BENCH" "$PILOT" hot new
+      - name: Three fresh interpreter opens per engine with alternating order
+        run: |
+          for rep in 1 2 3; do
+            if [[ "$rep" == 2 ]]; then
+              python -P "$BENCH" "$PILOT" cold new "$rep"
+              (cd pinned && python -P "$BENCH" "$PILOT" cold old "$rep")
+            else
+              (cd pinned && python -P "$BENCH" "$PILOT" cold old "$rep")
+              python -P "$BENCH" "$PILOT" cold new "$rep"
+            fi
+          done
+      - name: Repeat each drive independently and record complete sporting output
+        run: |
+          (cd pinned && python -P "$BENCH" "$PILOT" proof old)
+          python -P "$BENCH" "$PILOT" proof new
+      - name: Authenticate every week and replay both driven stores
+        run: |
+          python -P "$BENCH" "$PILOT" health old
+          python -P "$BENCH" "$PILOT" health new
+      - name: Continue the same prior ordinary L5 in each engine
+        run: |
+          (cd pinned && python -P "$BENCH" "$PILOT" continue-legacy old)
+          python -P "$BENCH" "$PILOT" continue-legacy new
+      - name: Compare exact records and report measurements
+        run: python -P "$BENCH" "$PILOT" compare
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: k27-scale-measurements
+          path: |
+            ${{ runner.temp }}/k27-scale/*.json
+            ${{ runner.temp }}/k27-scale/*-hot.jsonl
+          retention-days: 7
+          if-no-files-found: ignore

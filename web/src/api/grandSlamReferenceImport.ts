@@ -1,3 +1,4 @@
+import type { GrandSlamWeekEvent } from './atpCalendarReferencePackages'
 import type { RunSourcePackagePreview } from './runPackageSetup'
 
 export type GrandSlamSetup = Record<string, unknown> & {
@@ -8,6 +9,7 @@ export type GrandSlamSetup = Record<string, unknown> & {
 export type GrandSlamSetupPreview = Omit<RunSourcePackagePreview, 'document'> & {
   document: GrandSlamSetup
   reference_window_count: number
+  reference_windows: GrandSlamWeekEvent[]
   source_reference_only: true
 }
 

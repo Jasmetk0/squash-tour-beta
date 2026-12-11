@@ -479,6 +479,7 @@ def preview_grand_slam_reference(
     return {
         **preview(run_id, branch_id, request, service),
         "reference_window_count": len(windows),
+        "reference_windows": windows,
         "source_reference_only": True,
     }
 

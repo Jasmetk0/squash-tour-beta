@@ -233,6 +233,16 @@ def main():
             assert reviewed["saved_head_revision_id"] == tour_head
             assert reviewed["source_reference_only"] is True
             expect(importer.get_by_text("Validated main-draw windows: 8", exact=True)).to_be_visible()
+            rows = importer.locator("tbody tr")
+            expect(rows).to_have_count(8)
+            titles = ["Australian Open", "Roland Garros", "Wimbledon", "US Open"] * 2
+            for index, (year, _, start, end, week) in enumerate(GRAND_SLAM_MAIN_WINDOWS):
+                season = year - 1989
+                expect(rows.nth(index).get_by_role("cell")).to_have_text([
+                    str(year), titles[index], f"{start} – {end}",
+                    f"S{season}/W{week:02d}, S{season}/W{week + 1:02d}",
+                ])
+            assert request("GET", draft_url, 200) == clean_before
             rejected_confirm = request("POST", packages + "/grand-slam-reference/confirm", 409, {
                 "document": incompatible,
                 "command_id": "grand-slam-incompatible-calendar",
@@ -297,6 +307,7 @@ def main():
             response = pending.value
             assert response.status == 200, response.text()
             result = response.json()
+            assert result["events"] == reviewed["reference_windows"]
             assert result["saved_head_revision_id"] == saved_head
             assert result["source_package"]["source_version"] == 1
             expect(panel.get_by_text("Package version 1", exact=False)).to_be_visible()
@@ -315,6 +326,7 @@ def main():
             (artifacts / "evidence.json").write_text(json.dumps({
                 "before_save_http_status": 409, "after_restart": result,
                 "rendered_rows": rows.count(), "working_draft_unchanged": True,
+                "review_windows_match_saved_windows": True,
                 "atp_tour_rendered_rows_by_year": atp_counts,
                 "world_saved_head": world_head, "world_selection": ["CZE"],
                 "tour_saved_head": tour_head,

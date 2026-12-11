@@ -13,6 +13,7 @@ export type ArchiveCopyProps = {
   onActivity: (activity: ArchiveCopyActivity) => boolean
 }
 type PendingCopy = {file: File; review: ArchiveCopyPreview; audit: ArchiveCopyAudit}
+type CopyRequestOperation = {generation: number; controller: AbortController}
 type CopyDecision = {
   name: string
   review: ArchiveCopyPreview | null
@@ -23,7 +24,8 @@ type CopyDecision = {
 /** Capture the reviewed inputs once; an uncertain command keeps its original snapshot. */
 function captureCopyCommand(file: File, decision: CopyDecision, pending: PendingCopy | null): PendingCopy | null {
   const {review,consent,audit} = decision
-  if (!review?.can_copy || !consent || !audit.operatorLabel.trim() || !audit.auditReason.trim()) return null
+  if (!review?.can_copy || !consent) return null
+  if (!audit.operatorLabel.trim() || !audit.auditReason.trim()) return null
   return pending ?? {
     file, review,
     audit: {operatorLabel: audit.operatorLabel.trim(), auditReason: audit.auditReason.trim()}
@@ -63,6 +65,31 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
     inFlight.current?.abort()
   }, [])
 
+  const canEditDecision = () => !disabled && !pendingRef.current && !completed.current
+  const canStartRequest = () => !disabled && !inFlight.current && !completed.current
+  const isCurrentRequest = (operation: CopyRequestOperation) =>
+    operation.generation === generation.current && !operation.controller.signal.aborted
+  const startRequest = (kind: 'preview' | 'confirm'): CopyRequestOperation => {
+    const current = ++generation.current
+    const controller = new AbortController()
+    inFlight.current = controller
+    setBusy(kind)
+    return {generation: current,controller}
+  }
+  const releaseRequest = (operation: CopyRequestOperation): boolean => {
+    if (inFlight.current === operation.controller) inFlight.current = null
+    if (operation.generation !== generation.current) return false
+    setBusy(null)
+    return true
+  }
+  const makePreviewRequest = (): ArchiveCopyRequest => {
+    commandId.current ??= crypto.randomUUID()
+    const request: ArchiveCopyRequest = {commandId: commandId.current}
+    if (decision.current.name.trim()) request.targetDisplayName = decision.current.name.trim()
+    if (createdAt.current) request.createdAt = createdAt.current
+    return request
+  }
+
   const revokeConsent = () => {
     decision.current.consent = false
     setConsent(false)
@@ -73,7 +100,7 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
     revokeConsent()
   }
   const changeName = (value: string) => {
-    if (disabled || pendingRef.current || completed.current) return
+    if (!canEditDecision()) return
     generation.current += 1
     inFlight.current?.abort()
     inFlight.current = null
@@ -85,7 +112,7 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
     onActivity('idle')
   }
   const changeAudit = (field: 'operator' | 'reason', value: string) => {
-    if (disabled || pendingRef.current || completed.current) return
+    if (!canEditDecision()) return
     if (field === 'operator') {
       decision.current.audit = {...decision.current.audit,operatorLabel: value}
       setOperator(value)
@@ -96,34 +123,26 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
     revokeConsent()
   }
 
+  const acceptPreview = (answer: ArchiveCopyPreview) => {
+    createdAt.current = answer.created_at
+    decision.current.name = answer.target_display_name
+    setName(answer.target_display_name)
+    replaceReview(answer)
+  }
   const prepare = async () => {
-    if (disabled || inFlight.current || pendingRef.current || completed.current) return
+    if (!canStartRequest() || pendingRef.current) return
     if (!onActivity('preview')) return
-    const current = ++generation.current
-    const controller = new AbortController()
-    inFlight.current = controller
-    setBusy('preview')
+    const operation = startRequest('preview')
     replaceReview(null)
     setError(null)
     try {
-      commandId.current ??= crypto.randomUUID()
-      const request: ArchiveCopyRequest = {commandId: commandId.current}
-      if (decision.current.name.trim()) request.targetDisplayName = decision.current.name.trim()
-      if (createdAt.current) request.createdAt = createdAt.current
-      const answer = await previewArchiveCopy(file,source,request,controller.signal)
-      if (current !== generation.current || controller.signal.aborted) return
-      createdAt.current = answer.created_at
-      decision.current.name = answer.target_display_name
-      setName(answer.target_display_name)
-      replaceReview(answer)
+      const answer = await previewArchiveCopy(file,source,makePreviewRequest(),operation.controller.signal)
+      if (!isCurrentRequest(operation)) return
+      acceptPreview(answer)
     } catch (cause) {
-      if (current === generation.current && !controller.signal.aborted) setError(formatApiError(cause))
+      if (isCurrentRequest(operation)) setError(formatApiError(cause))
     } finally {
-      if (inFlight.current === controller) inFlight.current = null
-      if (current === generation.current) {
-        setBusy(null)
-        onActivity('idle')
-      }
+      if (releaseRequest(operation)) onActivity('idle')
     }
   }
 
@@ -144,10 +163,10 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
     }
   }
 
-  const sendConfirmedCopy = async (command: PendingCopy, current: number, controller: AbortController) => {
+  const sendConfirmedCopy = async (command: PendingCopy, operation: CopyRequestOperation) => {
     try {
-      const result = await confirmArchiveCopy(command.file,command.review,command.audit,controller.signal)
-      if (current !== generation.current || controller.signal.aborted) return
+      const result = await confirmArchiveCopy(command.file,command.review,command.audit,operation.controller.signal)
+      if (!isCurrentRequest(operation)) return
       completed.current = true
       setReceipt(result)
       pendingRef.current = null
@@ -155,35 +174,31 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
       revokeConsent()
       onActivity('complete')
     } catch (cause) {
-      if (current === generation.current && !controller.signal.aborted) reject(cause)
+      if (isCurrentRequest(operation)) reject(cause)
     } finally {
-      if (inFlight.current === controller) inFlight.current = null
-      if (current === generation.current) setBusy(null)
+      releaseRequest(operation)
     }
   }
 
   const confirm = async () => {
-    if (disabled || inFlight.current || completed.current) return
+    if (!canStartRequest()) return
     const command = captureCopyCommand(file,decision.current,pendingRef.current)
     if (!command || !onActivity('confirm')) return
     pendingRef.current = command
     setPending(command)
-    const current = ++generation.current
-    const controller = new AbortController()
-    inFlight.current = controller
-    setBusy('confirm')
+    const operation = startRequest('confirm')
     setError(null)
-    await sendConfirmedCopy(command,current,controller)
+    await sendConfirmedCopy(command,operation)
   }
 
   return {
     name, operator, reason, consent, review, receipt, error, busy, pending,
     changeName, changeAudit, prepare, confirm,
     changeConsent: (value: boolean) => {
-      if (!disabled && !pendingRef.current && !completed.current && decision.current.review?.can_copy) {
-        decision.current.consent = value
-        setConsent(value)
-      }
+      if (!canEditDecision()) return
+      if (!decision.current.review?.can_copy) return
+      decision.current.consent = value
+      setConsent(value)
     }
   }
 }

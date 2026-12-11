@@ -202,8 +202,12 @@ export function assertArchiveCopyPreview(
   return value
 }
 
-/** A response is not success until it names precisely the reviewed new Run and Saved history. */
-export function assertArchiveCopyReceipt(value: unknown, review: ArchiveCopyPreview): ArchiveCopyReceipt {
+const invalidReceipt = (): never => {
+  throw new Error('The copy receipt does not match the reviewed Run. Retry the same copy to verify it.')
+}
+
+/** Authenticate scalar receipt claims before reading either identity collection. */
+function readReceiptFields(value: unknown, review: ArchiveCopyPreview): Record<string, unknown> {
   const c = review.candidate
   const expected = {
     schema_version: 'run_archive_metadata_copy_receipt.v1',
@@ -216,12 +220,24 @@ export function assertArchiveCopyReceipt(value: unknown, review: ArchiveCopyPrev
     viewer_branch_id: c.viewer_branch_id, boundary_revision_id: c.boundary_revision_id,
     boundary_audit_id: c.boundary_audit_id
   }
-  if (!record(value) || !fieldsEqual(value,expected) ||
-      !sameIds(value.copied_branch_ids,copyIdentities(review,'branch').map(entry => entry.target_id)) ||
-      !sameIds(value.copied_revision_ids,[
-        ...copyIdentities(review,'revision').map(entry => entry.target_id),c.boundary_revision_id
-      ])) {
-    throw new Error('The copy receipt does not match the reviewed Run. Retry the same copy to verify it.')
+  if (!record(value)) return invalidReceipt()
+  if (!fieldsEqual(value,expected)) return invalidReceipt()
+  return value
+}
+
+function checkReceiptIdentities(value: Record<string, unknown>, review: ArchiveCopyPreview): void {
+  if (!sameIds(value.copied_branch_ids,copyIdentities(review,'branch').map(entry => entry.target_id))) {
+    invalidReceipt()
   }
-  return value as ArchiveCopyReceipt
+  const revisions = [
+    ...copyIdentities(review,'revision').map(entry => entry.target_id),review.candidate.boundary_revision_id
+  ]
+  if (!sameIds(value.copied_revision_ids,revisions)) invalidReceipt()
+}
+
+/** A response is not success until it names precisely the reviewed new Run and Saved history. */
+export function assertArchiveCopyReceipt(value: unknown, review: ArchiveCopyPreview): ArchiveCopyReceipt {
+  const receipt = readReceiptFields(value,review)
+  checkReceiptIdentities(receipt,review)
+  return receipt as ArchiveCopyReceipt
 }

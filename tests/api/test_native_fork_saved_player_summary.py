@@ -6,6 +6,7 @@ from tests.api.test_calendar_native_birth_week_execution import sign_prospects
 from tests.api.test_calendar_tour_flow import setup
 from tests.api.test_native_fork_public_continuation import Tour, fork
 from tests.api.test_saved_player_profile_api import url
+from tests.api.test_saved_player_sporting_history_api import history_url
 from tests.api.test_saved_players_inventory_api import _read
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 
@@ -30,6 +31,25 @@ def check_published_profile(server, branch, award, head):
     )
     assert result["points"] == award["main_points"]
     return result
+
+
+def saved_attributes(server, branch, player, head):
+    attributes = url(server, "run", branch, player) + "/attributes"
+    status, body = _request("GET", attributes + f"?expected_saved_head={head}")
+    assert status == 200 and body["sporting"] is not None, body
+    assert (body["run_id"], body["branch_id"], body["player_id"], body["saved_revision_id"]) == (
+        "run", branch, player, head,
+    )
+    return body
+
+
+def attribute_value(profile, name):
+    return next(
+        value
+        for group in profile["sporting"]["groups"]
+        for attribute, value in group["attributes"]
+        if attribute == name
+    )
 
 
 @pytest.mark.pr_critical
@@ -83,5 +103,37 @@ def test_saved_fork_profile_separates_results_and_ranking_and_preserves_inherite
         assert profile(server, sibling["branch_id"], winner)["tournament_results"] == []
         assert profile(server, nested_id, "missing-profile")["ranking_status"] == "identity_unavailable"
 
+        attributes_before = saved_attributes(server, nested_id, winner, nested_head)
+        value = 0 if attribute_value(attributes_before, "Footwork") else 200
+        editable_fork = Tour(server, nested_id)
+        staged, _ = editable_fork.execute(
+            "set-player-attribute", "profile-attribute-set",
+            data={"player_id": winner, "attribute": "Footwork", "value": value},
+        )
+        assert staged["manual_save_required"]
+        assert profile(server, nested_id, winner) == inherited
+        assert saved_attributes(server, nested_id, winner, nested_head) == attributes_before
+
+        edited_head = editable_fork.save()["revision_id"]
+        saved_edit = check_published_profile(server, nested_id, champion, edited_head)
+        assert saved_edit == inherited | {"saved_revision_id": edited_head}
+        attributes_after = saved_attributes(server, nested_id, winner, edited_head)
+        assert attribute_value(attributes_after, "Footwork") == value
+        roster = _read(server, "run", nested_id, search=winner)
+        row = next(item for item in roster["players"] if item["player_id"] == winner)
+        assert roster["saved_revision_id"] == edited_head
+        assert row["ovr"] == attributes_after["sporting"]["ovr"]
+
+        history = history_url(server, "run", nested_id, nested_head, winner)
+        status, historical = _request("GET", history)
+        assert status == 200, historical
+        assert historical["saved_revision_id"] == nested_head
+        assert historical["sporting"] == attributes_before["sporting"]
+        assert profile(server, branch, winner) == winner_profile
+
     with ApiServer(database_url=db) as reopened:
-        assert profile(reopened, nested_id, winner) == inherited
+        assert profile(reopened, nested_id, winner) == saved_edit
+        assert saved_attributes(reopened, nested_id, winner, edited_head) == attributes_after
+        assert _request("GET", history_url(reopened, "run", nested_id, nested_head, winner)) == (
+            200, historical,
+        )

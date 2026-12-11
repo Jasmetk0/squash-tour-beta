@@ -26,6 +26,7 @@ export type CalendarPopulationReview = {
 }
 export type CalendarPopulation = {
   state: {schema_version: 'initial_world_state.v2'; run_id: string; branch_id: string; run_calendar: RunCalendarMetadata
+    world_package_id?: string
     players: {player_id:string; name:string; birth_year:number; birth_year_week:number; age_years_at_season_start:number
       age_weeks_at_season_start:number; active_status:string}[]}
   fingerprint: string; lifecycle_fingerprint: string; sporting_execution_supported: false

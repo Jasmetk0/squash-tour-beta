@@ -52,6 +52,14 @@ def test_atp_earth_w52_best14_native_policy_survives_explicit_save_and_restart(t
         sporting_saved_head = sporting_saved["revision_id"]
         view = inspect(server)
         assert view["saved_head_revision_id"] == sporting_saved_head
+        assert view["can_initialize"] is True
+        status, population = _request("GET", root(server) + "/calendar-adoption")
+        assert status == 200, population
+        assert population["state"]["schema_version"] == "initial_world_state.v2"
+        assert population["state"]["world_package_id"] == ATP_EARTH_ID
+        assert population["state"]["run_id"] == view["run_id"]
+        assert population["state"]["branch_id"] == view["branch_id"]
+        assert population["state"]["run_calendar"] == view["run_calendar"] == clock.to_metadata()
         execute(
             server,
             command(view, "initialize", name="atp-earth-best14", data={"best_n": 14}),

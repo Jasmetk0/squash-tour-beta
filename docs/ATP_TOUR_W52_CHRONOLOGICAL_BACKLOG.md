@@ -183,7 +183,7 @@ Cílový integrační scénář je souvislý ATP Earth W52 Run od roku 1990. Za�
 
 ### Australian Open 1990 — kontrola průběhu mužského Main
 
-[Profil v #2012](https://github.com/Jasmetk0/squash-tour-beta/blob/be53e91e400bdd4a304d94a0e293c6e27ed50954/docs/data/tennis_research/seasons/1990/profiles/grand_slam_australian_open.md) doplňuje dobová svědectví pro R128, R64, R32 a R16 v týdnu W03 a pro všechna čtyři čtvrtfinále dne 24. ledna ve W04. U zápasu Sampras–Mayotte jsou zachována rozporná data a odůvodnění volby 15. ledna pro pozorovaný průběh. Samostatně je zaznamenané uplatnění třístupňového disciplinárního postupu v R16. Máme archivní lokátory k výroční zprávě Tennis Australia a složce Australian Open v Bud Collins Papers. Přesná data mužské kvalifikace a úplný předturnajový denní plán zůstávají otevřené, stejně jako schválení squashové adaptace.
+[Profil v #2012](https://github.com/Jasmetk0/squash-tour-beta/blob/19ca4fd3e62496b44a8ed246508154acdcd9c684/docs/data/tennis_research/seasons/1990/profiles/grand_slam_australian_open.md) doplňuje dobová svědectví pro R128, R64, R32 a R16 v týdnu W03 a pro všechna čtyři čtvrtfinále dne 24. ledna ve W04. U zápasu Sampras–Mayotte jsou zachována rozporná data a odůvodnění volby 15. ledna pro pozorovaný průběh. Samostatně je zaznamenané uplatnění třístupňového disciplinárního postupu v R16. Máme archivní lokátory k výroční zprávě Tennis Australia a složce Australian Open v Bud Collins Papers. Přesná data mužské kvalifikace a úplný předturnajový denní plán zůstávají otevřené, stejně jako schválení squashové adaptace.
 
 ### První testovací edice s kvalifikací přes hranici týdne
 

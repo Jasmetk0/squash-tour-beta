@@ -49,9 +49,19 @@ def exercise_manual_attribute(browser, server, web, root, player, source_head):
         except AssertionError as exc:
             page.screenshot(path=str(root / "manual-attribute-launch-failed.png"))
             raise AssertionError(page.locator("body").inner_text()[-4000:]) from exc
-        editor.click()
+        with page.expect_response(
+            lambda response: response.request.method == "GET"
+            and "/calendar-tour/players/" in response.url and "include_attribute_edit=true" in response.url
+        ) as working_basis:
+            editor.click()
+        response = working_basis.value
+        assert response.status == 200, response.text()
+        basis = response.json()
+        assert basis["record"]["player_id"] == player
+        assert basis["saved_head_revision_id"] == saved_head
+        assert not basis["manual_attribute_edit"]["sporting_started"], basis["manual_attribute_edit"]
         edit = page.get_by_role("region", name="Set an attribute from this week")
-        edit.get_by_label("Attribute", exact=True).select_option("Footwork")
+        edit.get_by_role("combobox", name="Attribute", exact=True).select_option("Footwork")
         edit.get_by_label("New value").fill(str(after))
         edit.get_by_label("Operator label").fill("Browser operator")
         edit.get_by_label("Reason for the change").fill("Reviewed Footwork correction")

@@ -1,4 +1,4 @@
-"""Exercise the ATP Grand Slam Saved preview in real Chromium and SQLite."""
+"""Exercise ATP Earth setup and both Saved calendar previews in real Chromium and SQLite."""
 
 import argparse
 import json
@@ -7,7 +7,7 @@ import subprocess
 import sys
 from contextlib import contextmanager
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -48,6 +48,76 @@ def select_target(page, url, run_id, branch_id):
     branches.select_option(branch_id)
 
 
+def create_earth_run(page, web):
+    page.goto(web + "/admin/runs/new")
+    page.get_by_role("combobox", name="Language / Jazyk").select_option("en")
+    page.get_by_label("Unique Run name").fill("ATP Earth Grand Slams 1990–1991")
+    page.get_by_label("Choose calendar and range").check()
+    page.get_by_role("combobox", name="Calendar preset").select_option("earth")
+    page.get_by_label("Start year", exact=True).fill("1990")
+    page.get_by_label("Number of seasons", exact=True).fill("3")
+    page.get_by_role("button", name="Review calendar", exact=True).click()
+    with page.expect_response(
+        lambda response: urlsplit(response.url).path == "/run-containers"
+        and response.request.method == "POST"
+    ) as created:
+        page.get_by_role("button", name="Create isolated Run", exact=True).click()
+    assert created.value.status == 201, created.value.text()
+    run = created.value.json()
+    assert run["metadata_json"]["run_calendar"] == {
+        "schema_version": "run_calendar.v1", "start_year": 1990, "weeks_per_year": 52,
+        "season_start_year_week": 1, "season_count": 3,
+    }
+    return run
+
+
+def apply_package(page, draft_url, previous_head, approval, saved_notice):
+    page.get_by_label(approval, exact=True).check()
+    page.get_by_role("button", name="Confirm into Working Draft", exact=True).click()
+    save = page.get_by_role("button", name="Save revision", exact=True)
+    expect(save).to_be_enabled()
+    staged = request("GET", draft_url, 200)
+    assert staged["status"] == "dirty"
+    assert staged["base_saved_revision_id"] == previous_head
+    save.click()
+    expect(page.get_by_text(saved_notice, exact=True)).to_be_visible()
+    saved = request("GET", draft_url, 200)
+    assert saved["status"] == "clean"
+    assert saved["base_saved_revision_id"] != previous_head
+    return saved["base_saved_revision_id"]
+
+
+def check_saved_atp_weeks(page, packages, saved_head):
+    section = page.locator("section.package-apply-step").filter(has=page.get_by_role(
+        "heading", name="ATP calendar in Run weeks (W52)", exact=True,
+    ))
+    preview_path = urlsplit(packages + "/saved-source-atp-reference-calendar/run-week-preview").path
+    reports = {}
+    for year, count in [(1990, 75), (1991, 76)]:
+        section.get_by_role("combobox").select_option(str(year))
+        with page.expect_response(
+            lambda response: urlsplit(response.url).path == preview_path
+            and parse_qs(urlsplit(response.url).query).get("year") == [str(year)]
+        ) as mapped:
+            section.get_by_role("button", name="Preview weeks from the Saved ATP Package").click()
+        assert mapped.value.status == 200, mapped.value.text()
+        report = mapped.value.json()
+        assert report["saved_head_revision_id"] == saved_head
+        assert report["saved_package_source_verified"] is True
+        assert len(report["events"]) == count and report["outside_horizon"] == []
+        expect(section.locator("tbody tr")).to_have_count(count)
+        reports[str(year)] = report
+
+    by_identity = {event["source_identity"]: event for event in reports["1991"]["events"]}
+    for series in ("brisbane", "wellington_1992"):
+        event = by_identity[f"atp_1991_{series}"]
+        assert event["source_start_date"] == "1990-12-31"
+        assert [
+            (week["season_index"], week["season_week"]) for week in event["run_weeks"]
+        ] == [(1, 1)]
+    return {year: len(report["events"]) for year, report in reports.items()}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--artifacts", type=Path, required=True)
@@ -68,25 +138,39 @@ def main():
         "npm", "--prefix", "web", "run", "dev", "--", "--host", "127.0.0.1",
         "--port", "5173", "--strictPort",
     ]
-    expect.set_options(timeout=30_000)
+    expect.set_options(timeout=120_000)
 
     with sync_playwright() as driver, serve(
         frontend, artifacts / "vite.log", web, env={**os.environ, "VITE_API_BASE_URL": api}
     ):
         browser = driver.chromium.launch()
         with serve(backend, artifacts / "api.log", api + "/health"):
-            run = request("POST", api + "/run-containers", 201, {
-                "display_name": "ATP Earth Grand Slams 1990–1991",
-                "calendar": {"start_year": 1990, "weeks_per_year": 52,
-                             "season_start_year_week": 1, "season_count": 3},
-            })
+            page = browser.new_page()
+            page.set_default_timeout(120_000)
+            run = create_earth_run(page, web)
             run_id, branch_id = run["run_id"], run["viewer_branch_id"]
             target = f"/{quote(run_id, safe='')}/branches/{quote(branch_id, safe='')}"
             packages = api + "/admin/runs" + target + "/packages"
             draft_url = api + "/run-containers" + target + "/working-draft"
             preview_url = packages + "/saved-source-grand-slam-calendar/run-week-preview"
+            initial = request("GET", draft_url, 200)
+            assert initial["status"] == "clean"
+            select_target(page, web + "/admin/packages/world/atp_earth/apply", run_id, branch_id)
+            page.get_by_role("button", name="Select all valid", exact=True).click()
+            world_head = apply_package(
+                page, draft_url, initial["base_saved_revision_id"],
+                "I reviewed the exact selection, changes and target Branch.",
+                "New Saved Revision saved.",
+            )
+            select_target(page, admin, run_id, branch_id)
+            tour_head = apply_package(
+                page, draft_url, world_head,
+                "I reviewed the changes and confirm both historical reference packages.",
+                "A new Saved Revision has been saved.",
+            )
             document = _grand_slam_reference_fixture()
             reviewed = request("POST", packages + "/preview", 200, {"document": document})
+            assert reviewed["saved_head_revision_id"] == tour_head
             staged = request("POST", packages + "/confirm", 200, {
                 "document": document,
                 "command_id": "grand-slam-browser-test",
@@ -96,12 +180,14 @@ def main():
                 "expected_preview_fingerprint": reviewed["preview_fingerprint"],
                 "conflict_resolutions": {},
             })
-            page = browser.new_page()
-            select_target(page, admin, run_id, branch_id)
+            page.get_by_role("combobox", name="Language / Jazyk").select_option("cs")
             panel = page.get_by_role("region", name="Grand Slamy v týdnech Runu (W52)")
             with page.expect_response(lambda response: response.url == preview_url) as pending:
                 panel.get_by_role("button", name="Načíst uložené termíny Grand Slamů").click()
             assert pending.value.status == 409, pending.value.text()
+            assert pending.value.json()["detail"]["message"] == (
+                "Grand Slam Calendar Package is not in the Saved Revision"
+            )
             expect(panel.get_by_role("alert")).to_be_visible()
             expect(panel.get_by_role("table")).to_have_count(0)
             page.screenshot(path=str(artifacts / "before-save.png"))
@@ -116,6 +202,7 @@ def main():
             assert draft_before["base_saved_revision_id"] == saved_head
             assert draft_before["status"] == "clean"
             page = browser.new_page()
+            page.set_default_timeout(120_000)
             page.add_init_script("localStorage.setItem('squash-engine-language-v1', 'en')")
             select_target(page, admin, run_id, branch_id)
             panel = page.get_by_role("region", name="Grand Slams in Run weeks (W52)")
@@ -136,15 +223,18 @@ def main():
                     str(year), titles[index], f"{start} – {end}",
                     f"S{season}/W{week:02d}, S{season}/W{week + 1:02d}",
                 ])
+            atp_counts = check_saved_atp_weeks(page, packages, saved_head)
             assert request("GET", draft_url, 200) == draft_before
             page.screenshot(path=str(artifacts / "after-restart.png"))
             (artifacts / "evidence.json").write_text(json.dumps({
                 "before_save_http_status": 409, "after_restart": result,
                 "rendered_rows": rows.count(), "working_draft_unchanged": True,
+                "atp_tour_rendered_rows_by_year": atp_counts,
+                "world_saved_head": world_head, "tour_saved_head": tour_head,
                 "commit": os.environ.get("GITHUB_SHA"),
             }, indent=2), encoding="utf-8")
             browser.close()
-    print("Chromium: unsaved Grand Slams hidden; eight Saved windows rendered after SQLite restart")
+    print("Chromium: ATP Earth and Tour saved in Admin; 151 Tour and eight Grand Slam windows restored")
 
 
 if __name__ == "__main__":

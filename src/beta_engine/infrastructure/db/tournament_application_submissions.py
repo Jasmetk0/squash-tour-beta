@@ -9,6 +9,7 @@ import json
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.players.tour_entry import PlayerTourEntryTrigger
 from beta_engine.domain.tournaments.application_submission_authority import (
     TournamentApplicationSubmissionAuthority,
@@ -243,6 +244,12 @@ def record_valid_application_submission_batch(
                 "Application ID already has different submission authority"
             )
 
+    if isinstance(batch.submission_week, PrestartWeek):
+        # v87 membership is already proven independently for each valid decision.
+        for submission in batch.submissions:
+            submission_store.append(submission)
+        return ValidApplicationSubmissionBatchCommit(batch=batch, first_tour_entry_triggers=())
+
     by_player: dict[str, tuple[TournamentApplicationSubmissionAuthority, ...]] = {}
     for submission in batch.submissions:
         by_player[submission.player_id] = (
@@ -303,6 +310,8 @@ def record_valid_application_submission(
     batch writer so technical processing order cannot select first-entry provenance.
     """
 
+    if isinstance(submission.submission_week, PrestartWeek):
+        raise ValueError("Prestart applications require complete validation-slot authority")
     batch = TournamentApplicationSubmissionBatchAuthority.from_submissions((submission,))
     committed = record_valid_application_submission_batch(session, batch)
     return ValidApplicationSubmissionCommit(

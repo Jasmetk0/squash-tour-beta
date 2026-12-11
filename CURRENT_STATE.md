@@ -1,3 +1,11 @@
+# Automatic Entry slot validation — draft for owner review
+
+The authoritative driver resolves all Saved prestart decisions at a selected
+historical week and slot, or a running legacy slot with frozen timing and
+identity. A valid v87 submission preserves its historical date and cannot
+create Tour membership. The copied FAX release gate still requires its own
+evidence. See [the command and evidence contract](docs/PRESTART_ENTRY.md).
+
 # Prestart v87 evidence — follow-up draft
 
 A Saved action now needs a dated player-AI Turn Pro decision from an intact

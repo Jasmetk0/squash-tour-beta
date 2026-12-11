@@ -164,7 +164,7 @@ def main():
             countries = page.locator("details.package-apply-group").filter(
                 has=page.locator("summary").filter(has_text=re.compile(r"^countries\b")),
             )
-            countries.get_by_role("checkbox", name=re.compile(r"/CZE\b", re.I)).check()
+            countries.get_by_role("checkbox", name=re.compile(r"\bCZE\b", re.I)).check()
             world_head = apply_package(
                 page, draft_url, initial["base_saved_revision_id"],
                 "I reviewed the exact selection, changes and target Branch.",

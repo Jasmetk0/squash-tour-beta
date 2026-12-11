@@ -104,8 +104,49 @@ def _json_part_text(part):
         return json.dumps(part)
 
 
+@dataclass(frozen=True, slots=True)
+class InspectSavedPrefix:
+    """Private strict predecessor and its signed input from one Inspect snapshot."""
+    transaction: object
+    state: object
+    body: dict
+
+
+def _matches_saved_prefix(body, saved, saved_body):
+    """Compare the live row with both the strict model and its signed JSON input."""
+    from beta_engine.domain.tournaments.calendar_global_slots import _appendable_checkpoint_shape
+
+    if (not _appendable_checkpoint_shape(saved)
+            or set(body) != set(type(saved).model_fields)
+            or type(saved_body) is not dict or set(saved_body) != set(body)
+            or any(body[key] != getattr(saved, key) or body[key] != saved_body[key]
+                   for key in ('schema_version', 'run_id', 'branch_id'))
+            or type(body['events']) is not list or type(saved_body['events']) is not list
+            or len(body['events']) != len(saved.events) + 1
+            or len(saved_body['events']) != len(saved.events)):
+        return False
+
+    def canonical(value):
+        # JSON object-key order is immaterial; array order and JSON types
+        # (including true vs 1 and 1 vs 1.0) must agree.
+        return json.dumps(value, sort_keys=True, separators=(',', ':'))
+
+    def matches(actual, original, strict):
+        # Bound temporary encodings to one part. Check the original parser
+        # input as well as today's dump: defaults and mutable maps can differ.
+        encoded = canonical(actual)
+        return encoded == canonical(original) and encoded == canonical(strict.model_dump(mode='json'))
+
+    try:
+        return (matches(body['competition_root'], saved_body['competition_root'], saved.competition_root)
+                and all(matches(actual, original, strict) for actual, original, strict in
+                        zip(body['events'], saved_body['events'], saved.events)))
+    except (TypeError, ValueError, RecursionError):
+        return False
+
+
 def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _decoded=None,
-                          _json_decoded=False):
+                          _json_decoded=False, _saved_prefix=None):
     """Strict checkpoint model of ``raw``.
 
     ``_proven`` may be a canonical_text.ProvenSpan whose ``value`` is the
@@ -121,6 +162,8 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
     ``_json_decoded`` asserts that ``_decoded`` is itself the output of a JSON
     decoder (it always holds for a body parsed from ``raw``); it only selects
     the faster, value-equivalent encoder for the strict validator's input.
+    A transaction-bound Saved prefix can replace strict decoding of a root and
+    ordered events only on an actual live row read and complete value match.
     """
     from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
         CalendarNativeSportingCheckpoint,
@@ -169,11 +212,16 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
 
         json_pure = _decoded is None or _json_decoded
         values = dict(body)
-        values['competition_root'] = strict_part(body.get('competition_root'), parse_checkpoint_json)
-        events = []
+        if _saved_prefix is not None and _matches_saved_prefix(body, _saved_prefix.state, _saved_prefix.body):
+            values['competition_root'] = _saved_prefix.state.competition_root
+            events = list(_saved_prefix.state.events)
+        else:
+            values['competition_root'] = strict_part(body.get('competition_root'), parse_checkpoint_json)
+            events = []
         if not isinstance(body.get('events', []), list):
             raise ValueError('Global checkpoint events must be an array')
-        for index, entry in enumerate(body.get('events', ())):
+        for index in range(len(events), len(stored_events)):
+            entry = stored_events[index]
             if not isinstance(entry, dict):
                 raise TypeError('Global checkpoint event must be a versioned object')
             model = (GlobalSlot if entry.get('schema_version') in {'calendar_global_slot.v1', 'calendar_global_slot.v2', 'calendar_global_slot.v3', 'calendar_global_slot.v4'}
@@ -181,7 +229,7 @@ def parse_checkpoint_json(raw, *, _parsed_global_parts=None, _proven=None, _deco
                 else CalendarFollowupKnockout)
             events.append(strict_part(entry, model.model_validate_json, proven_part(('events', index), entry)))
         values['events'] = tuple(events)
-        # Every nested value runs its ordinary strict JSON validator. Dispatch
+        # Each nested value is a strict decode of its actual JSON. Dispatch
         # by explicit schema avoids trial-decoding large histories through each
         # wrong Union alternative. The outer owner/root validator still runs.
         return GlobalCompetitionCheckpoint.model_validate(values)
@@ -254,23 +302,32 @@ def _live_checkpoint_matches_saved(repository, row, saved):
     return True
 
 
-def load_checkpoint(session, *, run_id, branch_id, _verified_source=None, _repository=None):
-    row = session.get(CalendarPlayerSportingCheckpointModel, (run_id, branch_id))
+def load_checkpoint(session, *, run_id, branch_id, _verified_source=None, _repository=None,
+                    _inspect_prefix=None):
+    same_transaction = (_inspect_prefix is not None and session.get_transaction() is not None
+                        and _inspect_prefix.transaction is session.get_transaction()
+                        and _inspect_prefix.state is _verified_source)
+    row = session.get(CalendarPlayerSportingCheckpointModel, (run_id, branch_id),
+                      populate_existing=same_transaction)
     if row is None:
         return None
     if _live_checkpoint_matches_saved(_repository, row, _verified_source):
         return _verified_source
     return _decode_checkpoint_row(
         row.payload_json, row.fingerprint, run_id=run_id, branch_id=branch_id,
-        repository=_repository,
+        repository=_repository, saved_prefix=_inspect_prefix if same_transaction else None,
     )
 
 
-def _decode_checkpoint_row(raw, row_fingerprint, *, run_id, branch_id, repository):
+def _decode_checkpoint_row(raw, row_fingerprint, *, run_id, branch_id, repository, saved_prefix=None):
     from beta_engine.infrastructure.db.native_fork_source_projection import decoded_live_calendar_component
 
+    parse = parse_checkpoint_json
+    if saved_prefix is not None:
+        from functools import partial
+        parse = partial(parse_checkpoint_json, _saved_prefix=saved_prefix)
     state, fingerprint = decoded_live_calendar_component(repository, run_id=run_id, branch_id=branch_id,
-        kind=COMPONENT_KEY, raw=raw, parse=parse_checkpoint_json, _with_fingerprint=True)
+        kind=COMPONENT_KEY, raw=raw, parse=parse, _with_fingerprint=True)
     if (state.run_id, state.branch_id, fingerprint) != (run_id, branch_id, row_fingerprint):
         raise ValueError('Calendar sporting checkpoint SQLite identity/hash mismatch')
     return state

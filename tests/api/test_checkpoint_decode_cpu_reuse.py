@@ -540,3 +540,83 @@ def test_histories_differing_only_in_non_finite_floats_never_share_a_state(raw_c
         hashes.add(_full(value))
     assert len(hashes) == 3
     assert _fingerprint(_decode(body)) == _full(_decode(body)) not in hashes
+
+
+def test_inspect_reuses_only_the_actual_sqlite_prefix_in_its_read_transaction(raw_checkpoint):
+    from sqlalchemy import create_engine, update
+    from sqlalchemy.orm import Session
+
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
+        InspectSavedPrefix, _matches_saved_prefix, load_checkpoint, parse_checkpoint_json,
+    )
+    from beta_engine.infrastructure.db.models import CalendarPlayerSportingCheckpointModel as Row
+
+    body = json.loads(raw_checkpoint)
+    saved_body = {**body, "events": body["events"][:-1]}
+    saved = parse_checkpoint_json(json.dumps(saved_body))
+    full = parse_checkpoint_json(raw_checkpoint)
+    owner = {"run_id": saved.run_id, "branch_id": saved.branch_id}
+    engine = create_engine("sqlite://")
+    Row.__table__.create(engine)
+
+    with Session(engine) as session:
+        row = Row(**owner, fingerprint=_full(full), payload_json=raw_checkpoint)
+        session.add(row)
+        session.flush()
+        txn = session.get_transaction()
+
+        def read(transaction=txn):
+            return load_checkpoint(session, **owner, _verified_source=saved,
+                                   _inspect_prefix=InspectSavedPrefix(transaction, saved, saved_body))
+
+        loaded = read()
+        assert loaded == full and _full(loaded) == row.fingerprint
+        assert loaded.competition_root is saved.competition_root
+        assert all(left is right for left, right in zip(loaded.events, saved.events))
+        assert read(object()).competition_root is not saved.competition_root
+
+        def replace_columns(**values):
+            # Leave the already loaded ORM instance stale on purpose.
+            session.execute(update(Row).values(**values).execution_options(synchronize_session=False))
+
+        replace_columns(fingerprint="0" * 64)
+        with pytest.raises(ValueError, match="identity/hash mismatch"):
+            read()
+        replace_columns(fingerprint=_full(full))
+
+        # Change an interior object in the FIRST common event, keeping its
+        # version, every other event, the complete suffix and row hash intact.
+        interior = json.loads(raw_checkpoint)
+        nested_path = next(path for path, _ in _leaves(interior["events"][0])
+                           if len(path) >= 3 and isinstance(path[-1], str))
+        target = interior["events"][0]
+        for key in nested_path[:-1]:
+            target = target[key]
+        target["unexpected_common_field"] = True
+        assert not _matches_saved_prefix(interior, saved, saved_body)
+        replace_columns(payload_json=json.dumps(interior))
+        with pytest.raises((TypeError, ValueError)):
+            read()
+
+        # A malformed new event must go through its strict validator too.
+        bad_suffix = json.loads(raw_checkpoint)
+        bad_suffix["events"][-1]["unexpected_suffix_field"] = True
+        assert _matches_saved_prefix(bad_suffix, saved, saved_body)
+        replace_columns(payload_json=json.dumps(bad_suffix))
+        with pytest.raises((TypeError, ValueError)):
+            read()
+
+    # Python equality alone would accept this change in the common history.
+    path, number = next((p, n) for p, n in _leaves(body["events"][0])
+                        if type(n) is int and n in (0, 1))
+    changed = _replaced(body, ("events", 0, *path), bool(number))
+    assert changed == body and not _matches_saved_prefix(changed, saved, saved_body)
+    wrong_root = {**body, "competition_root": {**body["competition_root"], "run_id": "other"}}
+    assert not _matches_saved_prefix(wrong_root, saved, saved_body)
+    assert not _matches_saved_prefix({**body, "extra": 1}, saved, saved_body)
+    assert not _matches_saved_prefix({**body, "branch_id": "other"}, saved, saved_body)
+    assert not _matches_saved_prefix(body, saved, {**saved_body, "competition_root": {}})
+    # At least two common events are needed to distinguish a permutation.
+    with_two = {**body, "events": [*body["events"], body["events"][-1]]}
+    with_two["events"][0], with_two["events"][1] = with_two["events"][1], with_two["events"][0]
+    assert not _matches_saved_prefix(with_two, full, body)

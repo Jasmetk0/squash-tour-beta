@@ -27,6 +27,20 @@ class ReturnFootworkExperiment(BaseModel):
         blend = self.blend_basis_points / 10_000.0
         return receiver.movement + (projected_footwork - receiver.movement) * blend
 
+    def validate_match(
+        self,
+        *,
+        player_ids: tuple[str, str],
+        log_anchor_hash: str | None,
+        within_rally_effort_applied: bool,
+    ) -> None:
+        if self.player_ids != player_ids:
+            raise ValueError("return Footwork must match the match participant order")
+        if not log_anchor_hash:
+            raise ValueError("return Footwork requires a protected log anchor")
+        if not within_rally_effort_applied:
+            raise ValueError("return Footwork requires hidden rally control")
+
 
 def validate_return_footwork_experiment(
     experiment: ReturnFootworkExperiment | None,
@@ -35,11 +49,9 @@ def validate_return_footwork_experiment(
     log_anchor_hash: str | None,
     within_rally_effort_applied: bool,
 ) -> None:
-    if experiment is None:
-        return
-    if experiment.player_ids != player_ids:
-        raise ValueError("return Footwork must match the match participant order")
-    if experiment.blend_basis_points and not log_anchor_hash:
-        raise ValueError("active return Footwork requires a protected log anchor")
-    if not within_rally_effort_applied:
-        raise ValueError("return Footwork requires hidden rally control")
+    if experiment is not None:
+        experiment.validate_match(
+            player_ids=player_ids,
+            log_anchor_hash=log_anchor_hash,
+            within_rally_effort_applied=within_rally_effort_applied,
+        )

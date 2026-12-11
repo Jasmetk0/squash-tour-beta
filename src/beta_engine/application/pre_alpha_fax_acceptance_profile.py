@@ -137,7 +137,8 @@ def _finals_issue(package_state, package_id, events):
         if version.package_id == package_id and FINALS_KEY in version.provenance
     ]
     if not plans and not any(
-        e.event_id == FINALS_ID or FINALS_KEY in e.event_level_overrides for e in events
+        e.event_id == FINALS_ID or FINALS_KEY in e.event_level_overrides
+        for e in events if e.tour_level == "WORLD_TOUR"
     ):
         return None
     try:

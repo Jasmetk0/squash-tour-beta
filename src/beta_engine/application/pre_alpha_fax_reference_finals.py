@@ -116,7 +116,8 @@ class FaxReferenceFinalsPlan(BaseModel):
 def guard_finals_bootstrap(events, week) -> None:
     """The regular copied-FAX helpers must never select Finals through ordinary Entry."""
     if any(
-        event.season_week == week.week and (event.event_id == FINALS_ID or event.category == "FINALS")
+        event.season_week == week.week
+        and (event.event_id == FINALS_ID or getattr(event, "category", None) == "FINALS")
         for event in events
     ):
         raise ValueError("FAX_FINALS_RACE_REQUIRED: use the frozen Race and Finals participant selection")

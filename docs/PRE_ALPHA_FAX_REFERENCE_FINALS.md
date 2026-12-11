@@ -79,5 +79,8 @@ From the repository root with the backend test dependencies installed, run
 GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -v --maxfail=1 \
   tests/application/test_pre_alpha_fax_reference_finals.py \
   tests/application/test_pre_alpha_fax_finals_race.py \
+  tests/application/test_pre_alpha_fax_acceptance_profile.py \
+  tests/application/test_pre_alpha_fax_current_entry_decisions.py \
+  tests/application/test_pre_alpha_fax_reference_materialization.py \
   tests/api/test_pre_alpha_fax_reference_finals_api.py
 ```

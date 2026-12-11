@@ -82,6 +82,7 @@ def _calendar(world_count: int, lower_count: int = 0):
     )
 
 
+@pytest.mark.pr_critical
 def test_fax_acceptance_profile_passes_decided_master_v72_scale(monkeypatch) -> None:
     import beta_engine.application.pre_alpha_fax_acceptance_profile as module
 
@@ -110,6 +111,7 @@ def test_fax_acceptance_profile_passes_decided_master_v72_scale(monkeypatch) -> 
     assert profile.initial_player_count == 1000
     assert profile.world_tour_edition_count == 80
     assert profile.lower_tour_edition_count == 12
+    assert not any(issue.code.startswith("FAX_FINALS_") for issue in profile.issues)
     assert [
         issue.code for issue in profile.issues if issue.severity == "error"
     ] == []

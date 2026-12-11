@@ -19,6 +19,11 @@ from beta_engine.application.calendar_package_run_adapter import (
 from beta_engine.application.pre_alpha_fax_acceptance_calendar_source import (
     fax_reference_point_blocker,
 )
+from beta_engine.application.pre_alpha_fax_reference_opening import (
+    OPENING_BLOCKER,
+    OPENING_DETAIL,
+    opening_plan_for,
+)
 from beta_engine.application.run_calendar_read_authority import (
     resolve_saved_run_calendar,
 )
@@ -260,6 +265,11 @@ class PreAlphaFaxAcceptanceProfileService:
                             message=str(exc),
                         )
                     )
+
+            if package_state is not None and opening_plan_for(package_state, package_id) is not None:
+                issues.append(PreAlphaFaxAcceptanceIssue(
+                    severity="error", code=OPENING_BLOCKER, message=OPENING_DETAIL,
+                ))
 
             events = tuple(calendar.calendar.events) if calendar is not None else ()
             world_tour = tuple(

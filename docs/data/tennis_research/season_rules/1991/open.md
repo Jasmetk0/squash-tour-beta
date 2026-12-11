@@ -2,7 +2,7 @@
 
 | ID | Další krok | Priorita |
 |---|---|---|
-| 91-O01 | Získat 1991 ATP rulebook, ročenku S15 a World of Tennis 1992; ověřit účinné verze a případné dodatky. | P0 |
+| 91-O01 | Ověřit dostupnost samostatného předpisu ATP 1991. U Tennis Australia vyžádat z Player Guide 2012.665 ([91-S19](sources.md)) obsah, tiráž, kapitoly ATP Tour Rules a Tour Rankings and Match facts včetně dodatků. Doplnit ročenku S15 a World of Tennis 1992. Ověřit stránkování, účinnost jednotlivých pravidel a případná vydání v průběhu sezony. | P0 |
 | 91-O02 | Ověřit povinné GS, nuly, tie-break rankingu, BYE a započtení Finals mimo 14 na konkrétních dobových breakdowns. | P0 |
 | 91-O03 | Získat dobové bodové tabulky; ověřit všechny finanční třídy a rozsah jejich účinnosti, Q body, bonusy a hranice reference rankingu. | P0 |
 | 91-O04 | Dobový otisk 18.11. po singlovém finále je doložen v [91-S18](sources.md). [Deblový šampionát ATP skončil 24.11. v Johannesburgu](https://www.nittoatpfinals.com/it/heritage/doubles-results). Ověřit pondělní výpis 25.11., přesný oficiální year-end a rozdíl proti 30.12. Zjistit přechod starých sazeb a expiraci. | P0 |

@@ -4,7 +4,7 @@ Stav: prozkoumáno v první vlně; mezery blokují úplný historický algoritmu
 
 | ID | Mezera / další konkrétní krok | Priorita |
 |---|---|---|
-| 90-O01 | Získat ATP Tour Official Guide/rulebook 1990 (knihovny, ATP archive, ročenka World of Tennis 1991); opsat účinné ranking a tournament regulations s čísly stran. | P0 |
+| 90-O01 | U Tennis Australia ověřit přístup k 1990 Official Rulebook of the ATP Tour (2012.656, [ATP90-23](sources.md)) a Player Guide (2012.674). Vyžádat obsah, tiráž, ustanovení o účinnosti a dodatcích, pravidla rankingu s bodovými přílohami, definice kategorií a finančních tříd, rozpis závazků a pravidla přihlášek, losování a kvalifikace. Potvrdit stránky a podmínky interního užití. | P0 |
 | 90-O02 | Rozhodnout rozpor GS povinného započítání a nulových sankcí. Porovnat skutečné breakdowny hráčů z roku 1990, kteří vypadli brzy na GS, s dobovou normou. | P0 |
 | 90-O03 | Ověřit bonusové hranice, reference rankingu, případné násobení BO5/GS, výjimku Finals a bonusy kvalifikací. Najít dobové bodové breakdowny vítězů GS a Frankfurtu. | P0 |
 | 90-O04 | Zkontrolovat finanční třídy, 64-draw a neúplné Q tabulky; rozdíly nominal draw / byes, peníze vs total commitment; ověřit lower tours (Challenger/Satellite). | P0 |

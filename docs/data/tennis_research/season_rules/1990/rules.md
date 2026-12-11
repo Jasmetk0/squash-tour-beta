@@ -36,3 +36,7 @@ N: pořadí při rovnosti, minimální počet výsledků pro zařazení, bonusov
 ## Analytické důsledky (bez implementace)
 
 O: uchovat oddělené základní, bonusové a kvalifikační body; verzi finanční třídy a losu; datum vydání/expirace a původ výsledku. Závazek účasti nesmí být zaměněn za povinný započtený výsledek. Zvlášť evidovat výjimky Finals, náhradníky a jejich vstupní titul; skutečný los není nominální kvóta. Přechod mezi režimy nesmí automaticky nulovat historii. Neznámé hodnoty nesmí být interpretovány jako 0. Tato evidence není importní autorita.
+
+### Wimbledon a jeho předkvalifikace
+
+Archivní los mužské kvalifikace dokládá Q1 a Q2 hrané na dva vítězné sety a Q3 na tři vítězné sety. Oficiální retrospektiva pořadatele eviduje oddělenou předkvalifikaci LTA v Richmondu. V mužské dvouhře uvádí 48 přihlášek a 6 postupujících do kvalifikačního procesu. Hlavní kvalifikace měla 16 postupů do hlavní soutěže. Rozsah důkazu je konkrétní edice Wimbledonu. Přesná data a předpisy nominálních kvót zůstávají otevřené. [ATP90-24](sources.md)

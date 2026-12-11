@@ -30,3 +30,7 @@ D: vybrat nejlepší výsledky v posledních 52 týdnech s limitem 14, sečíst 
 N/R: S4 (Base Rules, Ties, Points) navrhuje povinné čtyři GS při původní DA a doplnění do 14, nuly za pozdní odstoupení, pondělní vydávání s výjimkou uprostřed dvoutýdenního turnaje, 52 týdnů od připsání, kvalifikační bonus k main bodům a tie-break nejprve menším počtem turnajů, pak základními body mimo Best 14. Tyto mechanismy jsou kandidátní, nikoli potvrzená dobová norma. Povinné GS jsou v rozporu s S5; termín a výjimka ATP World Championship mimo 14 nejasné. Minimální počet výsledků a zacházení se starými body při nové tabulce N.
 
 O: výběr Finals nelze automaticky ztotožnit s konečným žebříčkem. Oficiální koncoroční snapshot je odlišný od posledního vydání v kalendářním roce; to neznamená reset bodů v listopadu. Výsledky Grand Slam Cup nemíchat s ATP rankingem. Neznámé položky nejsou nuly. Bez převodu na squash.
+
+### Wimbledon a jeho předkvalifikace
+
+Archivní los mužské kvalifikace dokládá Q1 a Q2 hrané na dva vítězné sety a Q3 na tři vítězné sety. Oficiální retrospektiva pořadatele eviduje oddělenou předkvalifikaci LTA v Richmondu. V mužské dvouhře uvádí 48 přihlášek a 4 postupujících do kvalifikačního procesu. Hlavní kvalifikace měla 16 postupů do hlavní soutěže. Rozsah důkazu je konkrétní edice Wimbledonu. Přesná data a předpisy nominálních kvót zůstávají otevřené. [91-S22](sources.md)

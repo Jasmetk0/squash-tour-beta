@@ -1,11 +1,16 @@
 """Public pre-Run facts, separately imported and frozen by reviewed Entry timing."""
 
 import json
-from typing import Annotated, Literal
+from typing import Literal
 
 from pydantic import Field, model_validator
 
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.prestart_history import (
+    Digest,
+    HistoricalRecord,
+    historical_records,
+)
 from beta_engine.domain.rankings.official import FrozenInput, OfficialRankingPolicy
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.edition_entry_timing import (
@@ -14,23 +19,9 @@ from beta_engine.domain.tournaments.edition_entry_timing import (
     resolve_entry_timing,
 )
 
-Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 BINDING = "prestart_entry_binding"
 ANNOUNCEMENT = "prestart_public_announcement.v1"
 PUBLICATION = "prestart_official_publication.v1"
-
-
-class HistoricalRecord(FrozenInput):
-    run_id: str = Field(min_length=1)
-    branch_id: str = Field(min_length=1)
-    record_id: str = Field(min_length=1)
-    effective: PrestartWeek
-    provenance: str = Field(pattern=r"\S")
-    source_fingerprint: Digest
-
-    @property
-    def fingerprint(self):
-        return canonical_hash(self.model_dump(mode="json"))
 
 
 class PublicAnnouncement(HistoricalRecord):
@@ -136,24 +127,6 @@ def edition_version(entity):
             "content": unbound_edition(entity).content_fingerprint,
         }
     )
-
-
-def historical_records(state, kind, model):
-    """Only intact, separately applied Package records. No manual override payloads."""
-    for entity in state.entities:
-        if entity.entity_kind != kind:
-            continue
-        if (
-            entity.provenance != "package"
-            or entity.content_fingerprint != entity.source_baseline_fingerprint
-            or entity.entity_schema_version != 1
-        ):
-            raise ValueError("Historical record differs from its reviewed Package")
-        record = model.model_validate_json(json.dumps(entity.payload))
-        if record.record_id != entity.source_entity_id:
-            raise ValueError("Historical record identity mismatch")
-        if (record.run_id, record.branch_id) == (state.run_id, state.branch_id):
-            yield record
 
 
 def resolve_records(state, entity, timing, play):

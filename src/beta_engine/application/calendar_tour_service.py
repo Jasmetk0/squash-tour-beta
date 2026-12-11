@@ -1605,6 +1605,11 @@ class CalendarTourService:
                 replay_plan=_native_inputs[2] if session is None and _native_inputs else None,
             )
             turn_pro_rule = world is not None and world.lifecycle_policy.requires_turn_pro
+            from beta_engine.domain.calendar.prestart_week import PrestartWeek
+
+            prestart = isinstance(adopted.edition.announcement_week, PrestartWeek)
+            if prestart and not turn_pro_rule:
+                raise ValueError("Historical Draw requires a native v87 lifecycle")
             if adopted.edition.ranked or turn_pro_rule:
                 lifecycle = (
                     _native_inputs[0]
@@ -1617,6 +1622,10 @@ class CalendarTourService:
                 if turn_pro_rule:
                     # Master v87: Ranked or not, only professionals may play.
                     require_professional_saved_draw(adopted, state, lifecycle)
+                    if prestart:
+                        from beta_engine.application.prestart_draw import verify_saved_participation
+
+                        verify_saved_participation(_rev.saved_revision.payload, adopted, lifecycle)
                 else:
                     require_ranked_draw_tour_entry(adopted, state, lifecycle)
             state = state.model_copy(update={"editions": (*state.editions, adopted)})

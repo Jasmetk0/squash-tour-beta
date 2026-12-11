@@ -1,3 +1,14 @@
+# FAX reference point coverage and W1 Save — 11 December 2026 (Draft #2075)
+
+On `buuk b23afeb8`, the original 80-Edition source lacks Q awards. The
+[isolated graded copy](docs/PRE_ALPHA_FAX_REFERENCE_PREPARATION.md) now checks
+the physical Gold Main R32 before creating a Run and on Saved inspection.
+On `5d0491ef`, real HTTP/SQLite verified 1,000 active identities, 80 planned
+Editions and Entry decisions for both W1 Editions after explicit Save and API restart.
+`FAX-ACCEPT-WT-001` and `002` stop at `application_validation_policy_unresolved`.
+Pre-start announcement and Entry chronology need owner input and shared work.
+The copy has no played Editions or signed season yet.
+
 # Engine resilience V3 — 10 December 2026 (unmerged candidate, stacked on #2041)
 
 Draft branch `claude/serene-johnson-xcgt4s-v3` (PR #2042) on the V2 head `43e11db1`;

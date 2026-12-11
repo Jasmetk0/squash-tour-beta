@@ -8,11 +8,14 @@ from pathlib import Path
 import pytest
 
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.infrastructure.db.initial_world_state import load_saved_initial_world
 from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
 from beta_engine.infrastructure.db.run_entry_decision_slots import load_saved_run_entry_decision_slots
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+from beta_engine.infrastructure.db.saved_revision_rankings import load_saved_ranking_component
 from tests.api.fax_reference_points import configure_fax_test_points
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 from tests.support.fax_reference import (
@@ -202,6 +205,22 @@ def test_real_fax_reference_prepares_entry_and_reopens_at_unresolved_policy(tmp_
     assert compute_source_tree_hash(built_in) == FAX_REFERENCE_V1_SOURCE_TREE_HASH
 
 
+def _check_opening_timing(branch_url, package_id, calendar, event_ids):
+    # The earliest representable Main opening still cannot precede W1 play.
+    opening = RunWeekPosition(calendar=calendar, season_index=0, week=1)
+    for event_id in event_ids:
+        timing = f"{branch_url}/packages/calendar/{package_id}/editions/{event_id}/entry-timing"
+        code, current = _request("GET", timing)
+        assert code == 200 and current["timing"] is None, current
+        assert current["blockers"][0]["code"] == "entry_timing_missing"
+        assert current["automatic_eligibility_status"] == "not_implemented"
+        code, rejected = _request("POST", timing + "/preview", {
+            "timing": {"main_open": opening.model_dump(mode="json")},
+        })
+        assert code == 409 and "Entry windows must finish before Edition play" in rejected["detail"], rejected
+        assert _request("GET", timing) == (200, current)
+
+
 @pytest.mark.pr_critical
 def test_fax_graded_points_save_and_reopen_before_w1_application_review(tmp_path):
     source = copy_reference_source(
@@ -251,6 +270,8 @@ def test_fax_graded_points_save_and_reopen_before_w1_application_review(tmp_path
         assert repo.get_branch_revision_state(branch_id=copy["branch_id"]).saved_head_revision_id == saved_id
         assert repo.verify_branch_saved_revision_hash(revision_id=saved_id)
         saved = repo.get_branch_saved_revision(revision_id=saved_id)
+        clock = RunCalendar.from_metadata(saved.payload["run"]["run_calendar"])
+        assert clock == RunCalendar.fax_default()
         initial = load_saved_initial_world(saved.payload, **scope)
         (lifecycle,) = load_saved_lifecycle(saved.payload, **scope)
         active = {player.player_id for player in lifecycle.players if player.status == "active"}
@@ -260,12 +281,25 @@ def test_fax_graded_points_save_and_reopen_before_w1_application_review(tmp_path
         assert len(slot.decisions) == entry["decision_count"]
         assert {decision.player_id for decision in slot.decisions} <= active
         assert {decision.event_id for decision in slot.decisions} == set(entry["event_ids"])
+        ranking = load_saved_ranking_component(saved.payload, **scope)
+        snapshots = ranking.tournament_ranking_snapshot_authorities
+        assert len(snapshots) == 2 and {s.event_id for s in snapshots} == set(entry["event_ids"])
+        assert {s.ranking_snapshot_fingerprint for s in snapshots} == {copy["initial_ranking_fingerprint"]}
         packages = load_saved_run_package_state(saved.payload, **scope)
         events = CalendarPackageRunAdapter.project_calendar(
             packages, package_id=profile["calendar_package_id"],
         ).calendar.events
         assert {e.event_id for e in events} == {f"FAX-ACCEPT-WT-{i:03d}" for i in range(1, 81)}
         assert all(e.ranking_points_table == tables[e.category] for e in events)
+        opening = [e for e in events if e.season_week == 1]
+        assert {e.event_id for e in opening} == set(entry["event_ids"])
+        assert all("native_announcement_week" not in e.event_level_overrides for e in opening)
+        _check_opening_timing(
+            restarted.base_url + branch, profile["calendar_package_id"], clock, entry["event_ids"],
+        )
+        code, position = _request("GET", restarted.base_url + sim + "/position")
+        assert code == 200 and position["current_slot_kind"] == "entry", position
+        assert position["eligible_match_ids"] == []
         pre_alpha = restarted.base_url + sim + "/pre-alpha"
         code, gate = _request("GET", pre_alpha + "/fax-entry-validation-policy-gate")
         assert code == 200 and gate["current_entry_slot_fingerprint"] == slot.fingerprint, gate

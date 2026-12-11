@@ -136,8 +136,7 @@ Tato klasifikace nemění význam původně potvrzených bodů.
 
 **Zdrojový stav:** [DECIDED FOR CURRENT WORKING VERSION] v Masteru §14.2,
 s výslovným [PROVISIONAL] dlouhodobým charakterem katalogu.
-**Stav v tomto chatu:** předloženo k potvrzení; Radimova odpověď k B2
-zatím není zaznamenána.
+**Stav v tomto chatu:** původní katalog zvolen jako součást první pracovní testovací varianty FAX-TOUR-BASE-001 (11. 12. 2026); nikoli definitivní canon. Viz [původní návrh a jeho kritika](TOUR_ORIGINAL_PROPOSAL_REVIEW.md) a [číselný testovací podklad](TOUR_TEST_BASELINE_V1.json).
 **Scope:** obsah výchozího Official FAX Category Package.
 
 | Bod | Tour | Kategorie v současném pracovním katalogu |
@@ -149,9 +148,7 @@ zatím není zaznamenána.
 
 Zdroj: [Master v90 §14.2](https://github.com/Jasmetk0/squash-tour-beta/blob/dee78893ad3e060b6481b0d86824b666088b4d93/SQUASH_ENGINE_MASTER_VISION.md).
 
-Potvrzuje se zachování názvů a tohoto zařazení do Tours jako výchozího
-pracovního obsahu FAX. Případná odpověď může potvrdit celý blok nebo
-přesně vybrané řádky a upravit konkrétní položku.
+Původní jména, příslušnost, četnosti, velikosti fieldů, prize money a známé body jsou pro první testovací návrh převzaté beze změny. Výběr testovací varianty nezavírá budoucí úpravy ani neautorizuje produkční převod.
 
 **Samostatně otevřené:** přesná sportovní hierarchie, bodové tabulky,
 prize money, formáty, kapacity pavouků, kvalifikace, počty ročníků,
@@ -218,8 +215,7 @@ zaznamenat výslovně. Implementováno, otestováno a schváleno jsou různé st
 
 ## 8. Pokračování
 
-Nejbližší krok: zaznamenat Radimovu odpověď k FAX katalogu B2-01 až B2-04
-v přesném potvrzeném rozsahu. Blok B1 už je potvrzený a obecné mechanismy
+Nejbližší krok: rozpracovat [první autorský hráčský profil](CUSTOM_PLAYERS.md), Arebady Macky Jr. První turnajová varianta byla zvolena jako FAX-TOUR-BASE-001; její otevřené sportovní parametry a budoucí testování zůstávají samostatným tématem. Blok B1 už je potvrzený a obecné mechanismy
 zůstávají podkladem. Další diskuse se soustředí na obsah balíčků.
 Navázat na dosavadní podklady, nové hodnoty označit jako návrhy
 a zachovat stejnou větev. Předání jinému pracovnímu proudu je samostatné

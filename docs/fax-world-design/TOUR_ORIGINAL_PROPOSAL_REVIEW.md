@@ -2,6 +2,16 @@
 
 **[PROVISIONAL / REVIEW INPUT]** Radim 11. 12. 2026 předal vlastní dřívější tabulku všech čtyř Tours a požádal o kompletní přísnou a férovou kritiku a odhad potřebného počtu hráčů. Jde o nezávaznou variantu pro úvahu o vyspělém FAX okruhu kolem sezony 2025/26. Původní tabulka sama nestanovila konkrétní účinnou sezonu. Interpretace 2025/26 je pracovní (SW1 = 2025 YW37; SW61 = 2026 YW36). Nic zde neschvaluje nový canon ani nemění Master, runtime, release fixture či produkční Packages.
 
+## Výběr první testovací varianty — FAX-TOUR-BASE-001
+
+**Stav: vlastníkem zvolený první pracovní testovací návrh, kdykoliv revidovatelný.**
+Radim 11. 12. 2026: „to moje tam dej jako první návrh a budeme na tom ze začátku testovat ten FAX balíček. Prostě jak moc je to fér atd.“
+Použijeme jeho původních 30 kategorií, 5 248 Editions, původní počty hráčů, frekvence, prize money a body, nikoli pozdější alternativní návrh asistenta. Přepočty celkových fondů jsou odvozené; nemění řádkové hodnoty. Nevyplněné hodnoty Finals zůstávají otevřené. Strojově čitelný přepis je [TOUR_TEST_BASELINE_V1.json](TOUR_TEST_BASELINE_V1.json), nikoli produkční Category Package.
+
+Radim také upřesnil, že Development Tour je především pro juniory a poloprofesionály, kteří zde začínají a nemusejí se prize money uživit. Nízká odměna tedy sama o sobě není chyba. Rozlišujeme mladý věk a finanční status od formálního členství Tour Player podle Masteru §9.2; výjimku pro dosud nepřestoupivší prospecty tím nezavádíme. Regionální dostupnost, náklady a skutečná obsazenost zůstávají důležité.
+
+Budoucí testy mají porovnávat více seedů a strategií: obsazenost a neuspokojenou poptávku po turnajích; postup mezi Tours; možnosti zisku bodů z různých úrovní při srovnatelné síle hráčů; motivaci k farmení slabších turnajů; koncentraci rankingu a odměn; cestovní zátěž a přístup nových hráčů. Způsobilost a přesné kalendáře, kvalifikace, bodové tabulky ostatních kol a Finals konfiguraci je nutné doplnit před smysluplným testem. Nevyvozovat, že rozdíl ve výsledku různých hráčů sám dokazuje neférovost; sledovat sílu, vstupní podmínky, příležitosti a strategii. Žádné simulace v tomto dokumentačním kroku nespouštíme. Testovací fixture pro první pre-alpha a Master zůstávají nezměněny.
+
 ## 1. Původní vstup
 
 Přepis čísel a kategorií z tabulky v tomto chatu; zkratky M/k normalizovány na nominální USD. Původní součty zachovány jako zvláštní sloupec, nikoli tiše opraveny. Prázdné údaje Finals zůstávají neznámé. `Hráčů` vykládáme pro analýzu jako obsazená místa Main Draw; kvalifikace není zadána. Názvy Platinium a SIlver zachovány v tomto přepisu, v Masteru jsou Platinum a Silver.

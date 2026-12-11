@@ -46,7 +46,7 @@ model is an engine contract; a named FAX country's values and effective
 years are authored World Package content. Do not infer a storage/schema
 location for a shared default from its inclusion in these design notes.
 
-**Owner clarification, 11 December 2026 — proposal-only workspace:** All FAX content developed or confirmed in this conversation remains a revisable design proposal. Confirmation means acceptance as the current working variant, not final canon, implementation authorization, a production Package update, merge approval or release approval. A later explicit owner decision on the exact final content and its transfer is required. Existing Master decisions remain authoritative outside this workspace; recording them here as a working baseline does not revoke or change them. B2 remains pending a separate response.
+**Owner clarification, 11 December 2026 — proposal-only workspace:** All FAX content developed or confirmed in this conversation remains a revisable design proposal. Confirmation means acceptance as the current working variant, not final canon, implementation authorization, a production Package update, merge approval or release approval. A later explicit owner decision on the exact final content and its transfer is required. Existing Master decisions remain authoritative outside this workspace; recording them here as a working baseline does not revoke or change them. B2 is selected only as part of the first revisable test proposal (FAX-TOUR-BASE-001), not as final canon or implementation authorization.
 
 Do not turn examples, assistant recommendations, fixture values or a general
 request to continue into approved product decisions. Record an explicit owner

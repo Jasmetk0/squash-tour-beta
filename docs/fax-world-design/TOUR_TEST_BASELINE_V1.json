@@ -1,0 +1,325 @@
+{
+  "status": "owner_selected_revisable_first_test_proposal",
+  "decision_reference": "FAX-TOUR-BASE-001",
+  "source": "TOUR_ORIGINAL_PROPOSAL_REVIEW.md",
+  "scope": "Design data only; not an importable engine package, season calendar, or authorization to change production.",
+  "sample_season": "2025/26",
+  "sample_season_note": "Working interpretation of season 2025; not the initial FAX season 2000/01.",
+  "weeks_per_year": 61,
+  "season_start_year_week": 37,
+  "currency": "USD",
+  "main_draw_interpretation": "Original Hráčů column interpreted as occupied main-draw places; physical bracket geometry, byes, qualifiers and seeds remain unspecified.",
+  "development_role": "Primarily starting players, young players and semi-professionals; prize money is not intended to provide a full living by itself.",
+  "tours": [
+    {
+      "name": "World Tour",
+      "categories": [
+        {
+          "name": "World Championship",
+          "main_draw_players": 128,
+          "edition_count": 1,
+          "prize_money_usd": 100000000,
+          "winner_prize_usd": 16200000,
+          "winner_points": 5000
+        },
+        {
+          "name": "World Tour Finals",
+          "main_draw_players": 8,
+          "edition_count": 1,
+          "prize_money_usd": 37000000,
+          "winner_prize_usd": null,
+          "winner_points": null
+        },
+        {
+          "name": "Diamond",
+          "main_draw_players": 128,
+          "edition_count": 3,
+          "prize_money_usd": 79000000,
+          "winner_prize_usd": 9000000,
+          "winner_points": 4000
+        },
+        {
+          "name": "Emerald",
+          "main_draw_players": 96,
+          "edition_count": 5,
+          "prize_money_usd": 51000000,
+          "winner_prize_usd": 6400000,
+          "winner_points": 3000
+        },
+        {
+          "name": "Platinium",
+          "main_draw_players": 64,
+          "edition_count": 7,
+          "prize_money_usd": 31000000,
+          "winner_prize_usd": 4500000,
+          "winner_points": 2500,
+          "master_display_name": "Platinum"
+        },
+        {
+          "name": "Gold",
+          "main_draw_players": 48,
+          "edition_count": 11,
+          "prize_money_usd": 13000000,
+          "winner_prize_usd": 2100000,
+          "winner_points": 2000
+        },
+        {
+          "name": "SIlver",
+          "main_draw_players": 32,
+          "edition_count": 17,
+          "prize_money_usd": 4900000,
+          "winner_prize_usd": 900000,
+          "winner_points": 1500,
+          "master_display_name": "Silver"
+        },
+        {
+          "name": "Bronze",
+          "main_draw_players": 32,
+          "edition_count": 31,
+          "prize_money_usd": 1900000,
+          "winner_prize_usd": 350000,
+          "winner_points": 1000
+        }
+      ]
+    },
+    {
+      "name": "Elite Tour",
+      "categories": [
+        {
+          "name": "Copper",
+          "main_draw_players": 64,
+          "edition_count": 13,
+          "prize_money_usd": 1300000,
+          "winner_prize_usd": 190000,
+          "winner_points": 600
+        },
+        {
+          "name": "Cobalt",
+          "main_draw_players": 48,
+          "edition_count": 19,
+          "prize_money_usd": 900000,
+          "winner_prize_usd": 145000,
+          "winner_points": 500
+        },
+        {
+          "name": "Iron",
+          "main_draw_players": 32,
+          "edition_count": 23,
+          "prize_money_usd": 600000,
+          "winner_prize_usd": 110000,
+          "winner_points": 400
+        },
+        {
+          "name": "Nickel",
+          "main_draw_players": 32,
+          "edition_count": 37,
+          "prize_money_usd": 430000,
+          "winner_prize_usd": 80000,
+          "winner_points": 300
+        },
+        {
+          "name": "Tin",
+          "main_draw_players": 24,
+          "edition_count": 41,
+          "prize_money_usd": 290000,
+          "winner_prize_usd": 60000,
+          "winner_points": 250
+        },
+        {
+          "name": "Zinc",
+          "main_draw_players": 16,
+          "edition_count": 59,
+          "prize_money_usd": 190000,
+          "winner_prize_usd": 45000,
+          "winner_points": 200
+        }
+      ]
+    },
+    {
+      "name": "Challenger Tour",
+      "categories": [
+        {
+          "name": "MSA Challenger 100",
+          "main_draw_players": 48,
+          "edition_count": 37,
+          "prize_money_usd": 130000,
+          "winner_prize_usd": 21000,
+          "winner_points": 100
+        },
+        {
+          "name": "MSA Challenger 90",
+          "main_draw_players": 24,
+          "edition_count": 19,
+          "prize_money_usd": 87000,
+          "winner_prize_usd": 18000,
+          "winner_points": 90
+        },
+        {
+          "name": "MSA Challenger 85",
+          "main_draw_players": 32,
+          "edition_count": 67,
+          "prize_money_usd": 85000,
+          "winner_prize_usd": 15700,
+          "winner_points": 85
+        },
+        {
+          "name": "MSA Challenger 80",
+          "main_draw_players": 16,
+          "edition_count": 41,
+          "prize_money_usd": 61000,
+          "winner_prize_usd": 14500,
+          "winner_points": 80
+        },
+        {
+          "name": "MSA Challenger 70",
+          "main_draw_players": 24,
+          "edition_count": 23,
+          "prize_money_usd": 57000,
+          "winner_prize_usd": 12000,
+          "winner_points": 70
+        },
+        {
+          "name": "MSA Challenger 65",
+          "main_draw_players": 32,
+          "edition_count": 53,
+          "prize_money_usd": 57000,
+          "winner_prize_usd": 10500,
+          "winner_points": 65
+        },
+        {
+          "name": "MSA Challenger 60",
+          "main_draw_players": 16,
+          "edition_count": 47,
+          "prize_money_usd": 39000,
+          "winner_prize_usd": 9400,
+          "winner_points": 60
+        },
+        {
+          "name": "MSA Challenger 55",
+          "main_draw_players": 32,
+          "edition_count": 61,
+          "prize_money_usd": 41000,
+          "winner_prize_usd": 7700,
+          "winner_points": 55
+        },
+        {
+          "name": "MSA Challenger 50",
+          "main_draw_players": 24,
+          "edition_count": 29,
+          "prize_money_usd": 33000,
+          "winner_prize_usd": 6900,
+          "winner_points": 50
+        },
+        {
+          "name": "MSA Challenger 45",
+          "main_draw_players": 16,
+          "edition_count": 31,
+          "prize_money_usd": 25000,
+          "winner_prize_usd": 6000,
+          "winner_points": 45
+        },
+        {
+          "name": "MSA Challenger 40",
+          "main_draw_players": 16,
+          "edition_count": 71,
+          "prize_money_usd": 21000,
+          "winner_prize_usd": 5000,
+          "winner_points": 40
+        }
+      ]
+    },
+    {
+      "name": "Development Tour",
+      "categories": [
+        {
+          "name": "ISD Future 25",
+          "main_draw_players": 32,
+          "edition_count": 587,
+          "prize_money_usd": 11000,
+          "winner_prize_usd": 2000,
+          "winner_points": 25
+        },
+        {
+          "name": "ISD Future 20",
+          "main_draw_players": 24,
+          "edition_count": 347,
+          "prize_money_usd": 7200,
+          "winner_prize_usd": 1500,
+          "winner_points": 20
+        },
+        {
+          "name": "ISD Future 15",
+          "main_draw_players": 16,
+          "edition_count": 823,
+          "prize_money_usd": 4200,
+          "winner_prize_usd": 1000,
+          "winner_points": 15
+        },
+        {
+          "name": "ISD Future 10",
+          "main_draw_players": 16,
+          "edition_count": 1021,
+          "prize_money_usd": 2500,
+          "winner_prize_usd": 600,
+          "winner_points": 10
+        },
+        {
+          "name": "ISD Future 5",
+          "main_draw_players": 16,
+          "edition_count": 1723,
+          "prize_money_usd": 1200,
+          "winner_prize_usd": 250,
+          "winner_points": 5
+        }
+      ]
+    }
+  ],
+  "calculated_totals": {
+    "by_tour": [
+      {
+        "tour": "World Tour",
+        "categories": 8,
+        "editions": 76,
+        "main_draw_places": 3512,
+        "prize_money_usd": 1131200000
+      },
+      {
+        "tour": "Elite Tour",
+        "categories": 6,
+        "editions": 192,
+        "main_draw_places": 5592,
+        "prize_money_usd": 86810000
+      },
+      {
+        "tour": "Challenger Tour",
+        "categories": 11,
+        "editions": 479,
+        "main_draw_places": 12312,
+        "prize_money_usd": 26548000
+      },
+      {
+        "tour": "Development Tour",
+        "categories": 5,
+        "editions": 4501,
+        "main_draw_places": 84184,
+        "prize_money_usd": 17032100
+      }
+    ],
+    "all": {
+      "categories": 30,
+      "editions": 5248,
+      "main_draw_places": 105600,
+      "prize_money_usd": 1261590100
+    }
+  },
+  "unspecified": [
+    "Finals winner prize and points",
+    "points and payouts for other stages",
+    "qualification and seed configurations",
+    "tournament series and edition dates",
+    "country and region assignments",
+    "eligibility details",
+    "complete 2025/26 season rules and Best N"
+  ],
+  "tests_not_run": true
+}

@@ -34,6 +34,8 @@ produkčních balíčků jsou samostatné kroky.
 
 | Soubor | Co v něm rozvíjíme |
 | --- | --- |
+| [CUSTOM_PLAYERS.md](CUSTOM_PLAYERS.md) | Autorské profily FAX; první otevřený dossier Arebady Macky Jr. |
+| [TOUR_TEST_BASELINE_V1.json](TOUR_TEST_BASELINE_V1.json) | Vlastníkem vybraný první testovací návrh původních 30 kategorií; návrhová data, ne produkční balíček |
 | [TOUR_ORIGINAL_PROPOSAL_REVIEW.md](TOUR_ORIGINAL_PROPOSAL_REVIEW.md) | Radimův starší model 30 kategorií, přesný přepočet 5 248 Editions, kritika a scénáře aktivních hráčů |
 | [CONTINENT_DESIGN_V1.md](CONTINENT_DESIGN_V1.md) | Autorský návrh osmi kontinentů: rozmístění, populace, rozlohy, charakter; čeká na posouzení |
 | [GEOGRAPHY_BASELINE.md](GEOGRAPHY_BASELINE.md) | Velmi předběžný Woorld FAX export: inventura a otevřené geografické otázky |
@@ -87,8 +89,7 @@ Toto pořadí je doporučení tohoto chatu, nikoli nové sportovní pravidlo.
 Při dalším „pokračuj“ v tomto návrhovém chatu navazujeme ve stejné větvi.
 Kalendář i blok B1 jsou potvrzené; B1 má opravené rozlišení obecného
 kontextu enginu a FAX defaultů. Aktuálně předložený **blok B2** obsahuje
-konkrétní čtyři FAX Tours a jejich kategorie. Radimovo potvrzení B2 zatím
-zaznamenané není. Následovat mohou země a jejich squashová kultura.
+konkrétní čtyři FAX Tours a jejich kategorie. Radim vybral původní tabulku jako první testovací variantu (FAX-TOUR-BASE-001). Teď společně navrhujeme první custom hráče; začínáme Arebadym Mackym Jr.
 
 ## Co je nyní hotové
 
@@ -96,8 +97,7 @@ Vznikl izolovaný dokumentační prostor se zdrojovým výchozím stavem a prvn�
 tvůrčí osnovou. V FAX-CAL-001 je převzat a potvrzen rok/sezona 2000/01:
 61 weeků, start 2000 YW37 a konec 2001 YW36. Radim potvrdil B1
 s připomínkou, že část popisuje obecný engine. Zápis proto obsahuje přesné
-rozlišení a další blok B2 už řeší konkrétní FAX soutěžní katalog.
-Nové země, ratingy a konkrétní turnajový rozpis čekají na společný návrh. Produkční implementace a přenos obsahu jsou další,
+rozlišení a B2 byl převzat jako první testovací návrh původních 30 kategorií. Nové země, ratingy, jednotlivé turnajové termíny a atributy custom hráčů čekají na společný návrh. Produkční implementace a přenos obsahu jsou další,
 samostatně vymezené kroky.
 
 Ověření se týká obsahu dokumentů, odkazů a rozsahu diffu.

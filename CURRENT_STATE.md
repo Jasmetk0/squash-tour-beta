@@ -1,3 +1,31 @@
+## 11 December 2026 — independent copy of one actual standalone match
+
+- Unmerged PR #2055 extends verified head
+  `5d857bd29ee9e0290b32d7c874f4372194784298` over unchanged integration base
+  `b23afeb8f98c57fa02907094b2f16fa046cfddc5`. The cumulative patch replaces
+  previous feature patches; no application or merge into `buuk` is implied.
+- New `standalone_match_archive_copy.v1` accepts a full archive with one
+  unforked Branch, two manually supplied players and its initial plus one
+  completed match Save. New owners receive the complete supported history,
+  the unchanged engine input/result/replay and rebuilt dependent authority
+  hashes. The metadata v1 adapter and candidate bytes remain unchanged.
+- The copied historical simulation command is non-retryable evidence containing
+  its exact original result text and source request claim. Standalone/replay
+  readers verify actual immutable copied rows against the sealed source;
+  warm corruption and complete deletion fail closed.
+- Targeted tests include both Saved storage formats, source DB deletion,
+  read-only preview, explicit consent, actual sporting-install rollback,
+  exact retry, a new backend process, export/cold import to a third DB and
+  replay. The existing Chromium acceptance adds the CS/EN standalone phase
+  using its original actual match.
+- Last completed prior-head evidence belongs to `5d857bd…`: Fast CI, archive
+  and cross-Run browser acceptance, CodeQL and CodeScene passed; Sonar reported
+  advisory C Reliability. This new entry does not assert final-head checks
+  have passed or authorize a merge. Broader sporting histories and backup-
+  protected existing-Run replacement remain unavailable.
+- Contract, ownership map, limitations and verification commands:
+  [docs/RUN_ARCHIVE_STANDALONE_COPY_V1.md](docs/RUN_ARCHIVE_STANDALONE_COPY_V1.md).
+
 ## 11 December 2026 — reviewed independent metadata Run copies
 
 - The combined copy candidate incorporates the exact-run collision comparison

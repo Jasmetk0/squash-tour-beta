@@ -17,11 +17,11 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError, OperationalError
 
 from beta_engine.application.run_archive_copy_planning_service import target_copy_conflicts
-from beta_engine.application.run_archive_metadata_copy_service import (
-    MetadataArchiveCopy, build_metadata_copy, validate_metadata_copy,
+from beta_engine.application.run_archive_supported_copy_service import (
+    SupportedArchiveCopy, build_supported_archive_copy,
+    supported_copy_adapter, validate_supported_archive_copy,
 )
-from beta_engine.domain.run_archive_copy_metadata_source import validate_metadata_copy_source
-from beta_engine.domain.run_archive_copy_origin import validate_copy_created_at
+from beta_engine.domain.run_archive_copy_origin import ADAPTER_VERSION, validate_copy_created_at
 from beta_engine.domain.run_archive_copy_references import validate_identity_text
 from beta_engine.domain.run_branch_archive import Archive, decode, digest, encode, fail
 from beta_engine.domain.run_containers import (
@@ -33,6 +33,7 @@ from beta_engine.infrastructure.db.run_branch_archive import (
 )
 
 OPERATION = "metadata_archive_copy.v1"
+STANDALONE_OPERATION = "standalone_archive_copy.v1"
 PREVIEW_SCHEMA = "run_archive_metadata_copy_preview.v1"
 RECEIPT_SCHEMA = "run_archive_metadata_copy_receipt.v1"
 
@@ -69,7 +70,7 @@ class _CopyContext:
 class _CopyCommand:
     source: Archive
     derived: Archive
-    copy: MetadataArchiveCopy
+    copy: SupportedArchiveCopy
     created_at: str
 
     @property
@@ -118,6 +119,7 @@ def _preview_descriptor(command, conflicts):
         "source": _source_descriptor(command.source),
         "plan": command.plan.to_dict(),
         "candidate": _candidate_descriptor(command),
+        "copy_adapter": command.copy.adapter_version,
         "target_conflicts": [item.to_dict() for item in conflicts],
         "can_copy": not conflicts,
     }
@@ -135,9 +137,9 @@ def _supported_source(raw):
     if not isinstance(raw, bytes):
         fail("invalid_copy_source", "Copy requires immutable original archive bytes")
     source = Archive(raw)
-    # Reject sporting, partial and otherwise unsupported copies before even the
-    # read-only target name proposal. Keep ordinary cold import independent.
-    validate_metadata_copy_source(source)
+    # Each complete profile fails closed before even the target name proposal.
+    # Ordinary cold import retains its independent, broader supported scope.
+    supported_copy_adapter(source)
     return source
 
 
@@ -178,7 +180,7 @@ def _preview_context(repository, source, request):
 
 
 def _build_command(raw, source, context):
-    copy = build_metadata_copy(
+    copy = build_supported_archive_copy(
         raw, command_id=context.command_id,
         target_display_name=context.target_display_name, created_at=context.created_at,
     )
@@ -226,7 +228,8 @@ def _guard_bindings(command, request):
 
 def _request_fingerprint(command, request):
     return digest(encode({
-        "operation": OPERATION,
+        "operation": (OPERATION if command.copy.adapter_version == ADAPTER_VERSION
+                      else STANDALONE_OPERATION),
         "command_id": command.plan.command_id,
         "source_archive_digest": command.source.raw_digest,
         "source_archive_size_bytes": command.source.size,
@@ -306,7 +309,7 @@ def _guard_copy_review(session, command, request):
 
 def _validate_copy_before_write(command):
     """Real isolated validation boundary, before acquiring the target writer lock."""
-    validate_metadata_copy(command.copy)
+    validate_supported_archive_copy(command.copy)
 
 
 def _check_target_space(repository, command):
@@ -351,7 +354,7 @@ class RunArchiveCopyCommandService:
         source = _supported_source(raw)
         context = _preview_context(self.repository, source, request)
         command = _build_command(raw, source, context)
-        validate_metadata_copy(command.copy)
+        validate_supported_archive_copy(command.copy)
         with self.repository._session_factory() as session:
             session.execute(text("BEGIN"))
             return _review_copy(session, command)

@@ -32,6 +32,8 @@ from beta_engine.domain.run_revisions import (
 
 ORIGIN_SCHEMA = "run_archive_copy_origin.v1"
 ADAPTER_VERSION = "metadata_only_archive_copy.v1"
+STANDALONE_ADAPTER_VERSION = "standalone_match_archive_copy.v1"
+SUPPORTED_ADAPTER_VERSIONS = frozenset({ADAPTER_VERSION, STANDALONE_ADAPTER_VERSION})
 MANIFEST_FIELDS = frozenset({
     "schema_version", "adapter_version", "source", "source_canonical_digest",
     "input_claim", "identities", "target_display_name",
@@ -47,6 +49,10 @@ BOUNDARY_SUMMARY_FIELDS = frozenset({
 
 def _origin_require(condition, message):
     require(condition, message, code="invalid_copy_origin")
+
+
+def _known_adapter(value):
+    return isinstance(value, str) and value in SUPPORTED_ADAPTER_VERSIONS
 
 
 def _digest_text(value):
@@ -65,10 +71,10 @@ def validate_copy_created_at(value):
     return value
 
 
-def copy_boundary_ids(plan):
+def copy_boundary_ids(plan, *, adapter_version=ADAPTER_VERSION):
     def identity(kind):
         suffix = digest(encode({
-            "adapter_version": ADAPTER_VERSION,
+            "adapter_version": adapter_version,
             "plan_fingerprint": plan.fingerprint,
             "kind": kind,
         }))
@@ -84,12 +90,14 @@ def copy_boundary_ids(plan):
     return revision_id, audit_id
 
 
-def make_origin_manifest(source, plan, *, created_at):
+def make_origin_manifest(source, plan, *, created_at, adapter_version=ADAPTER_VERSION):
+    _origin_require(_known_adapter(adapter_version),
+                    "Copy origin adapter is unsupported")
     snapshot = source_snapshot(source)
-    revision_id, audit_id = copy_boundary_ids(plan)
+    revision_id, audit_id = copy_boundary_ids(plan, adapter_version=adapter_version)
     return {
         "schema_version": ORIGIN_SCHEMA,
-        "adapter_version": ADAPTER_VERSION,
+        "adapter_version": adapter_version,
         "source": snapshot,
         "source_canonical_digest": digest(pack(**snapshot)),
         "input_claim": {
@@ -121,7 +129,7 @@ def copy_origin_revision_id(revision):
         return None
     _origin_require(schema == ARCHIVE_COPY_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION,
                     "Copy provenance cannot be downgraded to an ordinary Saved schema")
-    _origin_require(kind in {*SOURCE_SCHEMAS, ARCHIVE_COPY_SAVED_REVISION_KIND},
+    _origin_require(kind in {*SOURCE_SCHEMAS, "authoritative_simulation", ARCHIVE_COPY_SAVED_REVISION_KIND},
                     "Copy Saved kind is unsupported")
     origin_id = validate_identity_text(
         summary.get(ARCHIVE_COPY_ORIGIN_REFERENCE), code="invalid_copy_origin",
@@ -145,8 +153,8 @@ def _read_manifest(boundary):
     _origin_require(isinstance(manifest, dict) and set(manifest) == MANIFEST_FIELDS,
                     "Copy origin manifest fields are unsupported")
     _origin_require(
-        (manifest["schema_version"], manifest["adapter_version"])
-        == (ORIGIN_SCHEMA, ADAPTER_VERSION),
+        manifest["schema_version"] == ORIGIN_SCHEMA
+        and _known_adapter(manifest["adapter_version"]),
         "Copy origin proof version is unsupported",
     )
     validate_copy_created_at(manifest["copy_created_at"])
@@ -189,21 +197,32 @@ def _reconstructed_plan(source, manifest):
     _origin_require(plan.fingerprint == claim["plan_fingerprint"],
                     "Copy plan fingerprint does not match the recorded input claim")
     _origin_require(
-        copy_boundary_ids(plan) == (manifest["copy_revision_id"], manifest["copy_audit_id"]),
+        copy_boundary_ids(plan, adapter_version=manifest["adapter_version"])
+        == (manifest["copy_revision_id"], manifest["copy_audit_id"]),
         "Copy boundary identities differ from the deterministic plan",
     )
     return plan
 
 
+def _source_and_copy_adapter(manifest):
+    if manifest["adapter_version"] == ADAPTER_VERSION:
+        return reconstruct_source(manifest["source"]), copied_snapshot
+    # The published metadata v1 reconstruction remains a separate exact path.
+    from beta_engine.domain.run_archive_copy_standalone import copied_standalone_snapshot
+    from beta_engine.domain.run_archive_copy_standalone_source import reconstruct_standalone_source
+
+    return reconstruct_standalone_source(manifest["source"]), copied_standalone_snapshot
+
+
 def _expected_copy(boundary):
     manifest = _read_manifest(boundary)
-    source = reconstruct_source(manifest["source"])
+    source, copy_snapshot = _source_and_copy_adapter(manifest)
     _origin_require(
         digest(pack(**manifest["source"])) == manifest["source_canonical_digest"],
         "Canonical source digest does not match its reconstructable evidence",
     )
     plan = _reconstructed_plan(source, manifest)
-    expected = copied_snapshot(source, plan, manifest, digest(encode(manifest)))
+    expected = copy_snapshot(source, plan, manifest, digest(encode(manifest)))
     expected_boundary = next(
         row for row in expected["revisions"] if row["revision_id"] == manifest["copy_revision_id"]
     )

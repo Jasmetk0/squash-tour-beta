@@ -6,6 +6,10 @@ is documented in [RUN_ARCHIVE_COPY_CONFIRMATION_V1.md](RUN_ARCHIVE_COPY_CONFIRMA
 The existing cold-restore endpoint can also install the prepared archive under
 its original explicit confirmation and atomic receipt contract.
 
+This metadata-only v1 contract remains unchanged. The separate
+[standalone-match adapter](RUN_ARCHIVE_STANDALONE_COPY_V1.md) adds one closed
+sporting profile without reinterpreting already-created metadata copies.
+
 Integration base: b23afeb8f98c57fa02907094b2f16fa046cfddc5.
 This extends the identity planning work in PR #2055. The combined copy branch
 also incorporates the collision comparison from PR #2051.

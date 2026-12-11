@@ -49,6 +49,18 @@ describe('reviewed metadata copy API boundary',()=>{
     expect(assertArchiveCopyPreview(archiveCopyReview(),source,copyRequest).can_copy).toBe(true)
   })
 
+  it('accepts only known server copy adapters, with missing adapter limited to legacy metadata',()=>{
+    for (const copy_adapter of [undefined,'metadata_only_archive_copy.v1','standalone_match_archive_copy.v1']) {
+      const review = {...archiveCopyReview(),copy_adapter}
+      expect(assertArchiveCopyPreview(review,archiveCopySource(),copyRequest)).toEqual(review)
+    }
+    for (const copy_adapter of [null,'arbitrary_sporting.v1',['standalone_match_archive_copy.v1']]) {
+      expect(()=>assertArchiveCopyPreview(
+        {...archiveCopyReview(),copy_adapter},archiveCopySource(),copyRequest
+      )).toThrow(/copy review/)
+    }
+  })
+
   it.each(badReviews)('rejects a copy review with %s',(_label,alter)=>{
     expect(()=>assertArchiveCopyPreview(alter(archiveCopyReview()),archiveCopySource(),copyRequest))
       .toThrow(/copy review/)

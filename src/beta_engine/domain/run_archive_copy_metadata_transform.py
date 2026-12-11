@@ -195,8 +195,11 @@ def copy_boundary_audit(manifest, boundary, manifest_digest):
     }
 
 
-def copied_snapshot(source, plan, manifest, manifest_digest):
-    boundary = copy_boundary(source, plan, manifest)
+def copied_snapshot(
+    source, plan, manifest, manifest_digest, *,
+    revision_mapper=mapped_revision, boundary_factory=copy_boundary,
+):
+    boundary = boundary_factory(source, plan, manifest)
     branches = [_mapped_branch(row.model_dump(), plan) for row in source.branches]
     viewer = next(row for row in branches if row["branch_id"] == boundary["branch_id"])
     viewer["saved_head_revision_id"] = boundary["revision_id"]
@@ -207,7 +210,7 @@ def copied_snapshot(source, plan, manifest, manifest_digest):
         run_id=plan.target_run_id, display_name=plan.target_display_name,
         viewer_branch_id=boundary["branch_id"], activation_revision_id=boundary["revision_id"],
     )
-    revisions = [mapped_revision(row, plan, boundary["revision_id"]) for row in source.revisions]
+    revisions = [revision_mapper(row, plan, boundary["revision_id"]) for row in source.revisions]
     audits = [mapped_audit(row, plan) for row in source.audits]
     revisions.append(boundary)
     audits.append(copy_boundary_audit(manifest, boundary, manifest_digest))

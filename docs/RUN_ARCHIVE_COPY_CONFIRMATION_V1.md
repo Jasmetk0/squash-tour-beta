@@ -1,4 +1,4 @@
-# Confirmed metadata Run archive copies v1
+# Confirmed supported Run archive copies v1
 
 Implementation base: `buuk b23afeb8f98c57fa02907094b2f16fa046cfddc5`.
 Product authority: Master §24.2. The combined PR retains the read-only collision
@@ -28,13 +28,17 @@ audit inputs. Retrying asks for that same operation's durable receipt. It does
 not choose another command, time, name or copy identity. The success link opens
 the new Run.
 
-This adapter supports full archives of initial Run metadata, ordinary shared
-Branch ancestry and Viewer-selection Saved history, including the five exact
-empty Entry projections emitted by real Saves. Unsupported sporting/native
-records, restore checkpoints, unknown reference-bearing data, materialized
-fork roots, partial source archives and copy-of-copy remain explicit errors.
-No such data is discarded to make a copy appear successful. The ordinary
-supported cold-import path is preserved.
+The metadata adapter supports full archives of initial Run metadata, ordinary
+shared Branch ancestry and Viewer-selection Saved history, including the five
+exact empty Entry projections emitted by real Saves. A separately versioned
+standalone adapter supports one saved manual match between two players on one
+unforked Branch, with its initial and match Save. Its exact source/engine limits
+and ownership map are documented in
+[RUN_ARCHIVE_STANDALONE_COPY_V1.md](RUN_ARCHIVE_STANDALONE_COPY_V1.md).
+Other sporting/native records, restore checkpoints, unknown reference-bearing
+data, materialized fork roots, partial source archives and copy-of-copy remain
+explicit errors. No data is discarded to make a copy appear successful. The
+ordinary supported cold-import path is preserved.
 
 ## HTTP contract
 
@@ -52,7 +56,9 @@ use the existing bounded archive reader and background thread-pool execution.
 The response schema is `run_archive_metadata_copy_preview.v1`. Its top-level
 command, target name and creation time accompany source digest/size/identity,
 the identity plan, candidate digest/size/identities and counts, target conflicts,
-`can_copy` and `preview_fingerprint`.
+`can_copy` and `preview_fingerprint`. The server-derived `copy_adapter` names the
+validated versioned transform and participates in the preview fingerprint.
+The client accepts an omitted adapter only as legacy metadata.
 
 `POST /admin/run-archives/import/copy/confirm` returns HTTP 201 only after the
 copy and receipt have committed. It requires the reviewed command, name, time,
@@ -68,7 +74,7 @@ bindings before presenting success.
 
 ## Validation, race and retry boundaries
 
-The upload is parsed and its metadata-only eligibility checked before a
+The upload is parsed and its closed adapter eligibility checked before a
 target-name query. The original source and derived candidate both pass the
 production isolated SQLite installer. Neither preview nor candidate generation
 uses the current original Run as the source of copied history.
@@ -145,8 +151,9 @@ Draft implementation until all applicable acceptance gates are satisfied.
 
 ## Next implementation boundaries
 
-The supported sporting/native component adapters and their complete reference
-maps remain to be implemented before broader Run copies are enabled.
+The standalone v1 adapter covers only the exact one-match source documented
+above. Broader sporting/native histories and their complete reference maps
+remain to be implemented before additional Run copies are enabled.
 Confirmed replacement of an existing Run still requires its own independently
 recoverable complete backup, archive/target-state-bound review, crash recovery
 and restore-from-backup tests on isolated databases. No overwrite endpoint is

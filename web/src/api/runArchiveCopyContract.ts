@@ -1,5 +1,10 @@
-/** File-bound metadata copy DTOs. The backend remains the authority for conversion and provenance. */
+/** File-bound supported archive copy DTOs. The backend remains the authority for conversion and provenance. */
 import type {SavedBranchImportPreview, SavedBranchImportConflict} from './runBranchArchiveImportPreview'
+
+export type ArchiveCopyAdapter = 'metadata_only_archive_copy.v1' | 'standalone_match_archive_copy.v1'
+const COPY_ADAPTERS: ReadonlySet<unknown> = new Set([
+  'metadata_only_archive_copy.v1','standalone_match_archive_copy.v1'
+])
 
 export type ArchiveCopyRequest = {
   commandId: string
@@ -42,6 +47,7 @@ export type ArchiveCopyCandidate = {
 }
 export type ArchiveCopyPreview = {
   schema_version: 'run_archive_metadata_copy_preview.v1'
+  copy_adapter?: ArchiveCopyAdapter
   command_id: string
   created_at: string
   target_display_name: string
@@ -119,6 +125,7 @@ const conflict = shape<SavedBranchImportConflict>({
 })
 const preview = shape<ArchiveCopyPreview>({
   schema_version: literal('run_archive_metadata_copy_preview.v1'), command_id: identity,
+  copy_adapter: value => value === undefined || COPY_ADAPTERS.has(value),
   created_at: timestamp, target_display_name: name, source, plan, candidate,
   target_conflicts: arrayOf(conflict), can_copy: value => typeof value === 'boolean',
   preview_fingerprint: hash

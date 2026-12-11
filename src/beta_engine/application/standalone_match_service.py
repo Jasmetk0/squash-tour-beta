@@ -23,6 +23,7 @@ from beta_engine.domain.calendar.season_weeks import (
     season_week_to_calendar_position,
 )
 from beta_engine.domain.players.initial_pool import CustomInitialPoolPlayerCreate
+from beta_engine.domain.run_archive_copy_receipt import validate_archive_copy_command_receipt
 from beta_engine.domain.players.models import MAX_RUNTIME_PLAYER_AGE, MIN_RUNTIME_PLAYER_AGE
 from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 from beta_engine.domain.simulation_slots import SimulationMatchEventPlan, fingerprint
@@ -142,6 +143,9 @@ class StandaloneMatchService:
 
     @staticmethod
     def _validate_scope(session, *, run_id: str, branch_id: str) -> tuple[RunContainerModel, RunBranchModel]:
+        from beta_engine.infrastructure.db.run_archive_copy_sporting_read import validate_live_archive_copy_sporting
+
+        validate_live_archive_copy_sporting(session, run_id=run_id, branch_id=branch_id)
         run = session.get(RunContainerModel, run_id)
         branch = session.get(RunBranchModel, branch_id)
         if run is None or branch is None or branch.run_id != run_id:
@@ -374,6 +378,8 @@ class StandaloneMatchService:
                 (run_id, branch_id, command.command_id),
             )
             if receipt is not None:
+                if validate_archive_copy_command_receipt(receipt) is not None:
+                    raise ValueError("Historical archive-copy simulation command is not retryable")
                 if receipt.request_fingerprint != request_fp:
                     raise ValueError("Standalone command_id conflicts with an earlier request")
                 return StandaloneMatchState.model_validate_json(receipt.result_json)

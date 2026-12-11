@@ -8,11 +8,13 @@ import {useSavedRunArchiveCopy, type ArchiveCopyProps} from './SavedRunArchiveCo
 const texts = {
   en: {
     title: 'Import as copy', name: 'Copy name', propose: 'Leave the name empty for the first available proposal.',
-    scope: 'Copy currently supports full Saved Run archives containing only supported Run and Branch metadata history. Sporting content, checkpoints and other history formats are not supported yet.',
+    scope: 'Copy supports reviewed full Saved Run archives with metadata history, or one saved standalone match between two manually supplied players. Other sporting formats and checkpoints remain unsupported.',
     preserved: 'The reviewed source history is preserved with new identities and a verifiable source record. One new Saved revision records the copy name and creation on the Viewer Branch. The source file and the original Run stay unchanged.',
     limits: 'Unexported Working Drafts and live Tasks are not copied. This operation does not restore over an existing Run.',
     prepare: 'Preview copy', preparing: 'Checking copy…', ready: 'The separate copy is ready for explicit confirmation.',
     blocked: 'The proposed copy has target conflicts. Review another name or resolve the listed identities.',
+    verifiedScope: 'Verified copy scope', metadataScope: 'Run metadata and Saved Branch history.',
+    matchScope: 'One saved standalone match between two manual players on one unforked Branch, with the initial Save and match Save. Its original engine input, result and replay logs are preserved.',
     source: 'Source Run', target: 'New Run', branches: 'Copied Branches', revisions: 'Copied source revisions',
     boundary: 'New copy revision', selected: 'Selected copied Branch', viewer: 'Copied Viewer Branch',
     head: 'Selected copied Saved HEAD', time: 'Copy creation time', digest: 'Derived archive SHA-256',
@@ -28,11 +30,13 @@ const texts = {
   },
   cs: {
     title: 'Importovat jako kopii', name: 'Název kopie', propose: 'Prázdný název nechá server navrhnout první volnou variantu.',
-    scope: 'Kopie zatím podporuje úplné archivy Saved Runu pouze s podporovanou historií metadat Runu a větví. Sportovní obsah, checkpointy a jiné formáty historie zatím podporované nejsou.',
+    scope: 'Kopie podporuje ověřené úplné archivy Saved Runu s historií metadat nebo s jedním uloženým samostatným zápasem dvou ručně zadaných hráčů. Jiné sportovní formáty a checkpointy zůstávají nepodporované.',
     preserved: 'Ověřená zdrojová historie se zachová s novými identitami a ověřitelným záznamem původu. Jedna nová uložená revize zaznamená název a vytvoření kopie na větvi Vieweru. Zdrojový soubor i původní Run zůstanou beze změny.',
     limits: 'Nevyexportované Working Drafty a běžící úlohy se nekopírují. Tato operace neobnovuje obsah přes existující Run.',
     prepare: 'Zkontrolovat kopii', preparing: 'Ověřuji kopii…', ready: 'Samostatná kopie je připravena k výslovnému potvrzení.',
     blocked: 'Navržená kopie má konflikty v cíli. Ověř jiný název nebo vyřeš uvedené identity.',
+    verifiedScope: 'Ověřený rozsah kopie', metadataScope: 'Metadata Runu a historie uložených větví.',
+    matchScope: 'Jeden uložený samostatný zápas dvou ručně zadaných hráčů v jedné nerozvětvené větvi s počátečním Save a Save zápasu. Zachová původní vstup enginu, výsledek a záznamy replay.',
     source: 'Zdrojový Run', target: 'Nový Run', branches: 'Kopírované větve', revisions: 'Kopírované zdrojové revize',
     boundary: 'Nová revize vytvoření kopie', selected: 'Vybraná větev kopie', viewer: 'Větev Vieweru kopie',
     head: 'Vybraný Saved HEAD kopie', time: 'Čas vytvoření kopie', digest: 'SHA-256 odvozeného archivu',
@@ -73,9 +77,12 @@ function CopyIdentityTable({identities,l}: {identities: ArchiveCopyIdentity[]; l
 
 function CopyReview({review,l}: {review: ArchiveCopyPreview; l: Labels}): JSX.Element {
   const c = review.candidate
+  const adapter = review.copy_adapter ?? 'metadata_only_archive_copy.v1'
   return <>
     <p role={review.can_copy ? 'status' : 'alert'}>{review.can_copy ? l.ready : l.blocked}</p>
     <dl>
+      <dt>{l.verifiedScope}</dt><dd data-copy-adapter={adapter}>
+        {adapter === 'standalone_match_archive_copy.v1' ? l.matchScope : l.metadataScope}</dd>
       <dt>{l.source}</dt><dd>{review.source.display_name} · <code>{review.source.run_id}</code></dd>
       <dt>{l.target}</dt><dd>{c.display_name} · <code>{c.run_id}</code></dd>
       <dt>{l.branches}</dt><dd>{c.branch_count}</dd>

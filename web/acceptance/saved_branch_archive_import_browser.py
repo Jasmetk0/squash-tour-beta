@@ -58,6 +58,8 @@ def main() -> None:
     from tests.api.test_full_run_archive_api import create_branch, full_preview
     from tests.api.test_run_branch_archive_api import archive_root, export, manual_match, raw_request
     from tests.api.test_saved_revision_history_api import ApiServer, _request
+    from tests.application.test_run_archive_metadata_copy_service import _full_export
+    from web.acceptance.run_archive_standalone_copy_browser import exercise_standalone_copy
     from web.acceptance.run_archive_copy_browser import (
         CopyBrowserContext, create_copy_source, exercise_copy,
     )
@@ -70,12 +72,15 @@ def main() -> None:
     tampered_file = root / "tampered-browser-source.sqbranch"
     collision_file = root / "collision-browser-source.sqbranch"
     copy_file = root / "metadata-copy-browser-source.sqbranch"
+    standalone_file = root / "standalone-copy-browser-source.sqbranch"
     collision_name = "Browser archive collision"
 
     with ApiServer(database_url=f"sqlite:///{source_path}") as source:
         run_id, branch_id, match, saved = manual_match(source)
         saved_head = saved["saved_revision"]["revision_id"]
         _, initial_export = export(source, run_id, branch_id)
+        if not args.custom:
+            standalone_file.write_bytes(_full_export(source, run_id, branch_id))
         fork = create_branch(source, run_id, branch_id, initial_export["history"][0]["revision_id"])
         if args.custom:
             omitted = create_branch(source, run_id, branch_id, initial_export["history"][0]["revision_id"])
@@ -433,9 +438,16 @@ def main() -> None:
             assert not external, external
 
             copy_evidence = None
+            standalone_evidence = None
             if not args.custom:
                 copy_evidence = exercise_copy(
                     page, copy_file, CopyBrowserContext(
+                        api=api, web=web, root=root, target=target_path,
+                        restart=restart_backend,
+                    ),
+                )
+                standalone_evidence = exercise_standalone_copy(
+                    page, standalone_file, match["stored_replay"], CopyBrowserContext(
                         api=api, web=web, root=root, target=target_path,
                         restart=restart_backend,
                     ),
@@ -445,6 +457,7 @@ def main() -> None:
 
             (root / "evidence.json").write_text(json.dumps({
                 **({"independent_metadata_copy": copy_evidence} if copy_evidence else {}),
+                **({"independent_standalone_copy": standalone_evidence} if standalone_evidence else {}),
                 "source_run": run_id, "source_saved_head": saved_head,
                 "archive_sha256": hashlib.sha256(raw).hexdigest(),
                 "bytes": len(raw), "source_real_match": True,

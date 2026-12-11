@@ -213,7 +213,22 @@ def other_archives(tmp_path_factory):
     directory = tmp_path_factory.mktemp("other-copy-api-sources")
     path = directory / "source.db"
     with ApiServer(database_url=f"sqlite:///{path}") as source:
-        run_id, branch_id, _, _ = manual_match(source)
+        run_id, branch_id, _, saved = manual_match(source)
+        original = Archive(_full_export(source, run_id, branch_id))
+        initial = next(row for row in original.revisions if row.parent_revision_id is None)
+        status, restored = _request(
+            "POST", source.base_url + f"/run-containers/{run_id}/branches/{branch_id}"
+            + f"/saved-revisions/{initial.revision_id}/restore",
+            {
+                "expected_head_saved_revision_id": saved["saved_revision"]["revision_id"],
+                "expected_draft_version": saved["working_draft"]["draft_version"],
+                "expected_current_viewer_branch_id": branch_id,
+                "explicit_confirmation": True,
+            },
+        )
+        assert status == 201, restored
+        assert restored["saved_revision"]["kind"] == "branch_restore"
+        assert restored["safety_checkpoint"]["kind"] == "pre_restore_saved_revision"
         sporting = _full_export(source, run_id, branch_id)
         plain = _create_named_run(source, "Partial metadata archive")
         partial, _ = export(source, plain["run_id"], plain["viewer_branch_id"])
@@ -221,10 +236,10 @@ def other_archives(tmp_path_factory):
         long_name = _full_export(source, long["run_id"], long["viewer_branch_id"])
     source.app.state.runtime.repository._engine.dispose()
     path.unlink()
-    return {"sporting": sporting, "partial": partial, "long_name": long_name}
+    return {"sporting_with_checkpoint": sporting, "partial": partial, "long_name": long_name}
 
 
-@pytest.mark.parametrize("kind", ("sporting", "partial"))
+@pytest.mark.parametrize("kind", ("sporting_with_checkpoint", "partial"))
 def test_valid_unsupported_copy_is_rejected_before_target_reads(
     tmp_path, monkeypatch, other_archives, kind,
 ):

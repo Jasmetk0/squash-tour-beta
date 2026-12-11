@@ -25,12 +25,12 @@ const labels = {
   en:{file:'Select an archive up to 128 MiB',review:'Validate archive and conflicts',clear:'Clear review',
     title:'Import as copy',prepare:'Preview copy',name:'Copy name',operator:'Copy operator name',reason:'Copy reason',
     consent:'I confirm creating this Run as a separate copy.',confirm:'Import as copy',
-    open:'Open copied Run',scope:'Sporting content, checkpoints and other history formats are not supported yet.'},
+    open:'Open copied Run',scope:'Other sporting formats and checkpoints remain unsupported.'},
   cs:{file:'Vybrat archiv do 128 MiB',review:'Ověřit archiv a konflikty',clear:'Zrušit náhled',
     title:'Importovat jako kopii',prepare:'Zkontrolovat kopii',name:'Název kopie',operator:'Jméno operátora kopie',
     reason:'Důvod vytvoření kopie',consent:'Potvrzuji vytvoření tohoto Runu jako samostatné kopie.',
     confirm:'Importovat jako kopii',open:'Otevřít kopii Runu',
-    scope:'Sportovní obsah, checkpointy a jiné formáty historie zatím podporované nejsou.'}
+    scope:'Jiné sportovní formáty a checkpointy zůstávají nepodporované.'}
 }
 const currentLabels = () => labels[mocks.language]
 const panel = () => screen.getByRole('region',{name:currentLabels().title})
@@ -101,6 +101,7 @@ describe('Admin explicitly reviewed independent copy',()=>{
     expect(within(panel()).queryByRole('checkbox')).not.toBeInTheDocument()
     await prepareCopy()
     expect(within(panel()).getByLabelText(l.name)).toHaveValue('Portable Run (copy)')
+    expect(panel().querySelector('[data-copy-adapter="metadata_only_archive_copy.v1"]')).toBeInTheDocument()
     expect(within(panel()).getByRole('button',{name:l.confirm})).toBeDisabled()
     expect(mocks.confirmArchiveCopy).not.toHaveBeenCalled()
     consentToCopy()
@@ -115,6 +116,22 @@ describe('Admin explicitly reviewed independent copy',()=>{
     ])
     expect(mocks.confirmSavedBranchImport).not.toHaveBeenCalled()
     expect(screen.queryByRole('region',{name:/Saved Branch comparison|Porovnání uložených/})).not.toBeInTheDocument()
+  })
+
+  it.each(['en','cs'] as const)('shows the server-verified standalone match scope in %s',async language=>{
+    mocks.language = language
+    mocks.previewArchiveCopy.mockResolvedValueOnce({
+      ...archiveCopyReview(),copy_adapter:'standalone_match_archive_copy.v1'
+    })
+    await openReview()
+    await prepareCopy()
+    const scope = panel().querySelector('[data-copy-adapter="standalone_match_archive_copy.v1"]')
+    expect(scope).toHaveTextContent(language === 'cs' ?
+      'Jeden uložený samostatný zápas dvou ručně zadaných hráčů' :
+      'One saved standalone match between two manual players')
+    expect(scope).toHaveTextContent(language === 'cs' ? 'záznamy replay' : 'replay logs')
+    expect(within(panel()).getByRole('button',{name:currentLabels().confirm})).toBeDisabled()
+    expect(mocks.confirmArchiveCopy).not.toHaveBeenCalled()
   })
 
   it('invalidates consent after a name edit and ignores a late preview for the previous name',async()=>{

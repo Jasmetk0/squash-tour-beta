@@ -47,13 +47,13 @@ def _read_sporting_profile(repository, selection):
             session=session, branch=branch, sporting_component_proofs=proofs,
         )
         revision = state.saved_revision
-        if (revision.run_id, revision.branch_id, revision.revision_id) != (
-            selection.run_id, selection.branch_id, selection.saved_head,
-        ):
+        if (revision.run_id, revision.revision_id) != (selection.run_id, selection.saved_head):
             raise ValueError("Saved sporting profile belongs to another revision")
-        return resolve_saved_player_sporting_profile(
+        # A shared HEAD is decoded in its original Branch and presented in the selected Branch.
+        profile = resolve_saved_player_sporting_profile(
             repository, revision, player_id=selection.player_id, proofs=proofs,
         )
+        return profile.model_copy(update={"branch_id": state.branch_id})
 
 
 def _select_saved_player(

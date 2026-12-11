@@ -164,12 +164,13 @@ def main():
                             tab_name = "Atributy" if language == "cs" else "Attributes"
                             with page.expect_response(
                                 lambda response: response.request.method == "GET"
-                                and f"/player-profiles/{champion}/attributes?" in response.url
+                                and "/player-profiles/" in response.url and "/attributes?" in response.url
                             ) as attribute_response:
                                 page.get_by_role("tab", name=tab_name).click()
                             response = attribute_response.value
                             assert response.status == 200, response.text()
                             attributes = response.json()
+                            assert attributes["player_id"] == champion
                             assert attributes["saved_revision_id"] == before["saved_head_revision_id"]
                             saved_sporting = attributes["sporting"]
                             panel = page.get_by_role("tabpanel", name=tab_name)

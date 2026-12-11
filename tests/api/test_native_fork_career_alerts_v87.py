@@ -31,6 +31,7 @@ def alerts(server, branch):
     return body
 
 
+@pytest.mark.pr_critical
 def test_forked_branch_career_and_alerts_do_not_leak_between_siblings(tmp_path, monkeypatch):
     _v87_population(monkeypatch)
     db = f"sqlite:///{tmp_path / 'fork-career.db'}"

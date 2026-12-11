@@ -94,3 +94,24 @@ def test_saved_player_attributes_show_only_the_requested_saved_sporting_checkpoi
 
     with ApiServer(database_url=database_url) as reopened:
         assert _request("GET", saved_url.replace(server.base_url, reopened.base_url)) == (200, profile)
+
+
+@pytest.mark.pr_critical
+def test_saved_player_attributes_accept_a_forks_verified_shared_head(tmp_path):
+    database_url = f"sqlite:///{tmp_path / 'shared-player-attributes.sqlite'}"
+    with ApiServer(database_url=database_url) as server:
+        run, source_branch, head = _create_run(server, display_name="Shared player attributes")
+        status, child = _request("POST", f"{server.base_url}/run-containers/{run}/branches", {
+            "source_branch_id": source_branch,
+            "source_saved_revision_id": head,
+        })
+        assert status == 201, child
+        child_branch = child["branch_id"]
+        assert child_branch != source_branch
+        assert child["saved_head_revision_id"] == head
+        suffix = f"/attributes?expected_saved_head={head}"
+        status, source_profile = _request("GET", url(server, run, source_branch) + suffix)
+        assert status == 200, source_profile
+        status, child_profile = _request("GET", url(server, run, child_branch) + suffix)
+        assert status == 200, child_profile
+        assert child_profile == {**source_profile, "branch_id": child_branch}

@@ -5,7 +5,7 @@
 | 91-O01 | Získat 1991 ATP rulebook, ročenku S15 a World of Tennis 1992; ověřit účinné verze a případné dodatky. | P0 |
 | 91-O02 | Ověřit povinné GS, nuly, tie-break rankingu, BYE a započtení Finals mimo 14 na konkrétních dobových breakdowns. | P0 |
 | 91-O03 | Získat dobové bodové tabulky; ověřit všechny finanční třídy a rozsah jejich účinnosti, Q body, bonusy a hranice reference rankingu. | P0 |
-| 91-O04 | Zjistit přesný oficiální year-end snapshot, porovnat s pondělními žebříčky po obou Championships a 30.12.; zjistit přechod starých sazeb/expiraci. | P0 |
+| 91-O04 | Dobový otisk 18.11. po singlovém finále je doložen v [91-S18](sources.md). [Deblový šampionát ATP skončil 24.11. v Johannesburgu](https://www.nittoatpfinals.com/it/heritage/doubles-results). Ověřit pondělní výpis 25.11., přesný oficiální year-end a rozdíl proti 30.12. Zjistit přechod starých sazeb a expiraci. | P0 |
 | 91-O05 | Finals: najít normativní entry cutoff, alternates, pořadí při rovnosti skupin, přidělení seedů, bodovou a finanční matici, nominální rozvrh RR. | P0 |
 | 91-O06 | ATP/Q vstupy DA/WC/Q/LL/SE/PR, entry deadlines, náhradníci, losování a BYE, nominální velikosti. Dobové fact sheets alespoň z každé kategorie. | P1 |
 | 91-O07 | Ověřit čtyři samostatné předpisy GS a nominální kvóty; kvalifikační strukturu a body. | P1 |

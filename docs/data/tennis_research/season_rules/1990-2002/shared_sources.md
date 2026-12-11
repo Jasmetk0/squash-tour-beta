@@ -19,6 +19,17 @@ Tento katalog deduplikuje cesty, nikoliv všechny jednotlivé lokátory. Autorit
 | Tennis28 | [ATP Ranking Systems](https://tennis28.com/rankings/systems.html) | Druhá sekundární rekonstrukce; nezávislost původu N. Rozpory zejména Q, sankce, Super9 1999, nižší finanční třídy. |
 | AO retrospektiva | [Looking back at 50 years of rankings](https://ausopen.com/articles/news/looking-back-50-years-rankings) | Užitečná pro kontext Mandatory13, ale tvrzení o konci bonusů 1990 odporuje ATP a dobovým pramenům. Nepřebírat bez kritiky. |
 
+## První dvě sezony: fyzické předpisy a průvodce
+
+| Dokument | Ověřený lokátor | Co doložit z exempláře |
+|---|---|---|
+| 1990 Official Rulebook of the ATP Tour | [Tennis Australia 2012.656](https://victoriancollections.net.au/items/542cc4f39821f5030c91188b) a [1990 ATP Player Guide, 2012.674](https://victoriancollections.net.au/items/542cc4f59821f5030c9118d3). | Titulní stranu, účinnost, soutěžní a rankingový předpis, sazby a dodatky. Jde o dvě samostatné položky. |
+| 1991 ATP Tour Player Guide | [Tennis Australia 2012.665](https://victoriancollections.net.au/items/542cc4f49821f5030c9118af). | Relevantní stránky a účinnost znění. Případný samostatný ATP rulebook 1991 má vlastní stopu v [katalogu pramenů](../1991/sources.md). |
+| ITF Rules of Tennis 1990 a 1991 | Přímé popisy exemplářů u antikvariátu [1990](https://www.boekwinkeltjes.nl/b/242945621/Rules-of-Tennis-1990/) a [1991](https://www.boekwinkeltjes.nl/b/242945633/Rules-of-Tennis-1991/). U obou prodejce uvádí ITF, první vydání, 26 stran a 40 pravidel. U ročníku 1990 uvádí schválení v září 1989, u ročníku 1991 v červenci 1990. | Potvrdit bibliografické údaje a přesný den účinnosti z originálu. Datum schválení a účinnost evidovat samostatně. Základní pravidla hry a soutěžní předpisy ATP či Grand Slamů mají samostatné dokumenty. |
+| Official Grand Slam Rule Book 1991 | [Antikvarium.hu](https://www.antikvarium.hu/temakor/tenisz-4186?oldalcount=3) uvádí rok 1991 v názvu a 1992 v poli roku. Vedle je samostatná položka s 1992 v názvu i v poli roku. | Ověřit obálku, titulní stranu, tiráž a účinnost. Obsah ani správný rok vydání z katalogového rozporu neurčujeme. |
+
+U uvedených fyzických položek máme katalogové údaje. Znění předpisů, konkrétní strany, podmínky reprodukce a práva k dalšímu užití zůstávají otevřené.
+
 ## Dobová reprodukce Player Guide 1997
 [rec.sport.tennis FAQ 2/6, 3.5.1998](https://www.cix.co.uk/~wendyg/hostennis/rstfaq2.htm), oddíl 2.1 výslovně odkazuje na ATP Tour Player Guide a rok 1997. Významně zvyšuje evidenční sílu, ale nenahrazuje originál. Shoda formulací s Tennis28 může znamenat společnou zdrojovou rodinu, nikoli nezávislou evidenci. Detail a srovnání s verzí 1996 v [player_guide_1997_evidence.md](player_guide_1997_evidence.md).
 

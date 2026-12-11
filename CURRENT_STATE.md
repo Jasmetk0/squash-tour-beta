@@ -1,3 +1,36 @@
+# Engine resilience V3 — 10 December 2026 (unmerged candidate, stacked on #2041)
+
+Draft branch `claude/serene-johnson-xcgt4s-v3` (PR #2042) on the V2 head `43e11db1`;
+evidence in [`docs/ENGINE_RESILIENCE_DISASTER_RECOVERY_V3.md`](docs/ENGINE_RESILIENCE_DISASTER_RECOVERY_V3.md).
+No P0. Integrated with the merged V1 (#2040) and the owner's rule that raw
+OS/memory faults never promise rollback. Fixed: a Full Simulation dispatcher
+hung for good when the lease-renewal thread died in its bootstrap under a real
+memory limit (P2); the desktop backup published its ZIP without fsync (P2); commit
+classification missed writes that do not start with a DML verb, counted
+disposable archive-validation commits and could not see JSON/World Package
+rename publishes (P2); full-disk backups were reported as a damaged database
+or a raw OSError (P3). Added an experimental verified backup (Saved-lineage
+checked manifest, restore into a clean location continues equal to control)
+and an advisory long-run probe under `tools/resilience/`, neither wired into
+the product, plus a portable fault kit in `tests/support/fault_kit.py`.
+Legacy season JSON registries still lack a recorded publish point.
+
+# Engine resilience V2 — 10 December 2026 (unmerged candidate)
+
+PR #2041 includes the merged V1 (#2040) and `buuk fbf88d90`; evidence in
+[`docs/ENGINE_RESILIENCE_DISASTER_RECOVERY_V2.md`](docs/ENGINE_RESILIENCE_DISASTER_RECOVERY_V2.md).
+No P0. Fixed: a fault after a committed write was answered "rolled back,
+repeat" (P1); a kill between the two renames of a World Package swap left no
+country dataset (P2); an online full integrity check could block WAL
+checkpoints without bound (P2); a Full Simulation worker that could not claim
+its task or start its heartbeat thread under a real memory limit kept the
+global lease for 180 s (P2). The read-only Save status resolves an exact
+request from the authenticated Saved head and its Save evidence, including
+the original request fingerprint for native forks. V2 adds an advisory
+operational preflight. Week/Season Transition, Restore and Fork killed before
+or after COMMIT stayed all-or-nothing and matched controls. Save replay
+receipts and a blocking preflight are proposals for the owner, not changes.
+
 # Engine resilience and disaster recovery — 9 December 2026 (unmerged candidate)
 
 Draft branch `claude/serene-johnson-xcgt4s` on `buuk 8dd8182`; full evidence in

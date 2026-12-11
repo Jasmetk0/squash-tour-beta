@@ -19,11 +19,12 @@ so the same comparison or digest costs about a third of the memory traffic.
 PIECE_CHARACTERS = 256 * 1024
 
 
-def regions_equal(text, start, other, other_start, length):
+def regions_equal(text, other, starts, length):
     """``text[start:start + length] == other[other_start:other_start + length]``.
 
     Both regions must lie inside their strings (callers check the bounds).
     """
+    start, other_start = starts
     if length <= PIECE_CHARACTERS:
         return text.startswith(other[other_start:other_start + length], start)
     for offset in range(0, length, PIECE_CHARACTERS):

@@ -10,7 +10,7 @@ import random
 import pytest
 
 from beta_engine.domain.run_revisions import canonical_json
-from beta_engine.infrastructure.db import canonical_text
+from beta_engine.infrastructure.db import canonical_text, canonical_text_layout
 from beta_engine.infrastructure.db.canonical_text import (
     CanonicalTextProofs,
     Layout,
@@ -237,7 +237,7 @@ def _mutate(rng, value, depth=0):
 
 
 def test_reference_descent_equals_full_verdict_on_random_children(monkeypatch):
-    monkeypatch.setattr(canonical_text, "LAYOUT_THRESHOLD", 8)
+    monkeypatch.setattr(canonical_text_layout, "LAYOUT_THRESHOLD", 8)
     rng = random.Random(7)
     checked = 0
     for _ in range(1500):

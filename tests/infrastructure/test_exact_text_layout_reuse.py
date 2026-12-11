@@ -12,7 +12,7 @@ import hashlib
 import pytest
 
 from beta_engine.domain.run_revisions import canonical_json
-from beta_engine.infrastructure.db import canonical_span_resume, canonical_text, exact_text_digest
+from beta_engine.infrastructure.db import canonical_span_resume, canonical_text, canonical_text_layout, exact_text_digest
 from beta_engine.infrastructure.db.canonical_text import (
     CanonicalTextProofs,
     bind_exact_text_sha256,
@@ -263,7 +263,7 @@ def plain(proof, path):
 
 @pytest.fixture
 def small_steps(monkeypatch):
-    monkeypatch.setattr(canonical_text, "LAYOUT_THRESHOLD", 1)
+    monkeypatch.setattr(canonical_text_layout, "LAYOUT_THRESHOLD", 1)
     monkeypatch.setattr(canonical_span_resume, "RESUMABLE_SPAN_CHARACTERS", 64)
     monkeypatch.setattr(canonical_span_resume, "_SPAN_STATE_STEP", 97)
     hashed = []

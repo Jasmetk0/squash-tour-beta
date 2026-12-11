@@ -52,10 +52,8 @@ def test_region_equality_is_slice_equality_for_every_aligned_region(piece, text)
         for _ in range(60):
             length = rng.randint(0, len(text))
             start = rng.randint(0, len(text) - length)
-            other_start = rng.randint(0, max(0, len(candidate) - length))
-            if other_start + length > len(candidate):
-                continue
-            assert regions_equal(text, start, candidate, other_start, length) == (
+            other_start = rng.randint(0, len(candidate) - length)
+            assert regions_equal(text, candidate, (start, other_start), length) == (
                 text[start:start + length] == candidate[other_start:other_start + length])
 
 
@@ -63,6 +61,6 @@ def test_every_single_differing_position_is_detected(piece):
     text = "".join(chr(97 + i % 26) for i in range(700))
     for index in range(len(text)):
         changed = text[:index] + "#" + text[index + 1:]
-        assert not regions_equal(text, 0, changed, 0, len(text))
-        assert regions_equal(text, 0, changed, 0, index)
-        assert regions_equal(text, index + 1, changed, index + 1, len(text) - index - 1)
+        assert not regions_equal(text, changed, (0, 0), len(text))
+        assert regions_equal(text, changed, (0, 0), index)
+        assert regions_equal(text, changed, (index + 1, index + 1), len(text) - index - 1)

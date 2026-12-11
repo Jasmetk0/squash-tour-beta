@@ -13,7 +13,7 @@ import random
 import pytest
 
 from beta_engine.infrastructure.db import calendar_tour as tour
-from beta_engine.infrastructure.db import canonical_text
+from beta_engine.infrastructure.db import canonical_text, canonical_text_layout
 from beta_engine.infrastructure.db.canonical_text import (
     CanonicalTextProofs,
     verify_canonical_text,
@@ -50,7 +50,7 @@ def retained(cache, key):
 
 @pytest.mark.parametrize("with_text", [False, True])
 def test_a_split_projection_decodes_to_exactly_the_retained_projection(monkeypatch, with_text):
-    monkeypatch.setattr(canonical_text, "LAYOUT_THRESHOLD", 16)
+    monkeypatch.setattr(canonical_text_layout, "LAYOUT_THRESHOLD", 16)
     value = payload(RECEIPTS)
     text = canonical(value)
     if with_text:
@@ -74,7 +74,7 @@ def test_a_split_projection_decodes_to_exactly_the_retained_projection(monkeypat
 
 
 def test_proven_spans_are_used_only_for_a_matching_receipt_list(monkeypatch):
-    monkeypatch.setattr(canonical_text, "LAYOUT_THRESHOLD", 16)
+    monkeypatch.setattr(canonical_text_layout, "LAYOUT_THRESHOLD", 16)
     monkeypatch.setattr(canonical_text, "PROOFS", CanonicalTextProofs())
     text = canonical(payload(RECEIPTS))
     assert canonical_text.PROOFS.prove(text, scope="run") is not None
@@ -148,69 +148,80 @@ def test_walk_receipt_decodes_are_bounded_by_characters(monkeypatch):
     assert values.characters <= 64
 
 
-def _assert_spans(text, node, value):
-    assert text[node.start:node.end] == canonical(value)
+def _recorded_children(node, value):
     if node.keys is not None:
         assert type(value) is dict and list(node.keys) == sorted(value)
-        for key, child in node.keys.items():
-            _assert_spans(text, child, value[key])
+        yield from ((child, value[key]) for key, child in node.keys.items())
     if node.items is not None:
         assert type(value) is list and len(node.items) == len(value)
-        for child, item in zip(node.items, value):
-            _assert_spans(text, child, item)
+        yield from zip(node.items, value)
+
+
+def _assert_spans(text, node, value):
+    assert text[node.start:node.end] == canonical(value)
+    for child, item in _recorded_children(node, value):
+        _assert_spans(text, child, item)
+
+
+def _random_value(rng, depth):
+    draw = rng.random()
+    if depth > 3 or draw < 0.3:
+        return rng.choice([1, -2, 1.5, "s", "é", 'a"b', True, None, 10 ** 20, 0.1])
+    if draw < 0.65:
+        return {rng.choice("abcdefgh"): _random_value(rng, depth + 1) for _ in range(rng.randint(0, 5))}
+    return [_random_value(rng, depth + 1) for _ in range(rng.randint(0, 6))]
+
+
+def _damage(rng, text):
+    index = rng.randrange(len(text))
+    return rng.choice([
+        lambda: text[:index] + " " + text[index:], lambda: text.replace(":", ": ", 1),
+        lambda: text.replace("1.5", "1.50", 1), lambda: text[:index] + text[index + 1:],
+        lambda: text.replace('{"a":', '{"z":1,"a":', 1), lambda: text.replace("true", "1", 1),
+    ])()
+
+
+def _appended_texts(rng):
+    events = [_random_value(rng, 0) for _ in range(rng.randint(1, 3))]
+    value = {"events": events, "k": _random_value(rng, 1)}
+    for _ in range(4):
+        events.append(_random_value(rng, 0) if rng.random() < 0.5 else json.loads(json.dumps(events[-1])))
+        text = canonical(value)
+        yield _damage(rng, text) if rng.random() < 0.25 else text
+
+
+def _check_proof(text, reference):
+    proof = verify_canonical_text(text, reference)
+    try:
+        decoded = json.loads(text)
+    except ValueError:
+        assert proof is None, text
+        return reference
+    assert (proof is not None) is (canonical(decoded) == text), text
+    if proof is None:
+        return reference
+    _assert_spans(text, proof.layout, decoded)
+    return proof
 
 
 def test_the_hinted_walk_of_appended_values_has_the_definition_verdict(monkeypatch):
-    """Histories grow by appended (often similar) events; each text is proven
-    against its predecessor's proof and must get exactly the verdict of
-    ``canonical_json(json.loads(text)) == text``, also after damage."""
-    monkeypatch.setattr(canonical_text, "LAYOUT_THRESHOLD", 40)
+    """Appended histories preserve the exact verdict, including damaged text."""
+    monkeypatch.setattr(canonical_text_layout, "LAYOUT_THRESHOLD", 40)
     rng = random.Random(2026)
     hinted = []
-    original = canonical_text._object
+    original = canonical_text_layout._object
 
     def observed(*args, **kwargs):
         hinted.append(kwargs.get("_hint") is not None)
         return original(*args, **kwargs)
 
-    monkeypatch.setattr(canonical_text, "_object", observed)
-
-    def leaf(depth):
-        r = rng.random()
-        if depth > 3 or r < 0.3:
-            return rng.choice([1, -2, 1.5, "s", "é", 'a"b', True, None, 10 ** 20, 0.1])
-        if r < 0.65:
-            return {rng.choice("abcdefgh"): leaf(depth + 1) for _ in range(rng.randint(0, 5))}
-        return [leaf(depth + 1) for _ in range(rng.randint(0, 6))]
-
-    def damage(text):
-        i = rng.randrange(len(text))
-        return rng.choice([
-            lambda: text[:i] + " " + text[i:], lambda: text.replace(":", ": ", 1),
-            lambda: text.replace("1.5", "1.50", 1), lambda: text[:i] + text[i + 1:],
-            lambda: text.replace('{"a":', '{"z":1,"a":', 1), lambda: text.replace("true", "1", 1),
-        ])()
+    monkeypatch.setattr(canonical_text_layout, "_object", observed)
 
     checked = 0
-    for _case in range(400):
-        value = {"events": [leaf(0) for _ in range(rng.randint(1, 3))], "k": leaf(1)}
+    for _ in range(400):
         reference = None
-        for _step in range(4):
-            value["events"].append(leaf(0) if rng.random() < 0.5 else json.loads(json.dumps(value["events"][-1])))
-            text = canonical(value)
-            if rng.random() < 0.25:
-                text = damage(text)
-            proof = verify_canonical_text(text, reference)
-            try:
-                truth = canonical(json.loads(text)) == text
-            except ValueError:
-                truth = False
-            assert (proof is not None) is truth, text
-            if proof is not None:
-                # Every recorded span is exactly the canonical encoding of the
-                # value at its path, with every key/element of that value.
-                _assert_spans(text, proof.layout, json.loads(text))
-                reference = proof
+        for text in _appended_texts(rng):
+            reference = _check_proof(text, reference)
             checked += 1
     assert checked == 1600
     assert any(hinted)

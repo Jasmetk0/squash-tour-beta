@@ -11,7 +11,8 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import logging
-from threading import Event, Lock, Thread
+import _thread
+from threading import Event, Lock
 import time
 from typing import Iterator
 from uuid import uuid4
@@ -31,6 +32,10 @@ RENEW_INTERVAL_SECONDS = 10
 # still verifies the lease time at BEGIN IMMEDIATE and at COMMIT: a longer
 # step falls back to its complete path, and an expired lease is still fenced.
 HEARTBEAT_DEFERRAL_SECONDS = 90
+# Bound on waiting for the renewal thread to report that it runs. Under a
+# memory limit a new OS thread can be created and then die in its Python
+# bootstrap; ``threading.Thread.start`` would then wait for it forever.
+RENEWAL_START_SECONDS = 5
 _heartbeat_gate = Lock()
 _LOG = logging.getLogger(__name__)
 
@@ -164,14 +169,49 @@ def full_simulation_invocation_lease(
                 if gated:
                     _heartbeat_gate.release()
 
-    worker = Thread(target=heartbeat, name="full-simulation-lease-renewal", daemon=True)
-    worker.start()
+    running, finished = _start_renewal(heartbeat, stop)
+    if not running:
+        # Under memory/thread exhaustion the renewal thread cannot start.
+        # Never run unrenewed and never leave the global lease reserved for
+        # its full term: free it now so explicit recovery is possible.
+        release_invocation_lease(factory, token=token)
+        raise RuntimeError(
+            "Full Simulation lease renewal thread could not start "
+            "(memory or thread exhaustion); the lease was released"
+        )
     try:
         yield token
     finally:
         stop.set()
-        worker.join(timeout=1)
+        finished.wait(timeout=1)
         release_invocation_lease(factory, token=token)
+
+
+def _start_renewal(heartbeat, stop: Event) -> tuple[bool, Event]:
+    """Start ``heartbeat`` on a daemon thread and wait a bounded time for it.
+
+    Returns ``(False, finished)`` when the thread cannot be created or does
+    not report within ``RENEWAL_START_SECONDS``. ``stop`` is then already set,
+    so a thread that starts late exits at once instead of renewing.
+    """
+    started, finished = Event(), Event()
+
+    def run() -> None:
+        try:
+            started.set()
+            heartbeat()
+        finally:
+            finished.set()
+
+    try:
+        _thread.start_new_thread(run, ())
+    except BaseException:  # noqa: BLE001 - RuntimeError or MemoryError: no thread exists
+        stop.set()
+        return False, finished
+    if started.wait(RENEWAL_START_SECONDS):
+        return True, finished
+    stop.set()
+    return False, finished
 
 
 def require_invocation_lease_owner(

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import shutil
 import tempfile
@@ -15,6 +16,7 @@ from pydantic import BaseModel, Field, StrictInt, field_validator
 
 from beta_engine.domain.countries import CountriesConfig, Country
 from beta_engine.domain.countries.rating_history import CountryRatingHistory, RATING_SCALE_V2
+from beta_engine.infrastructure.atomic_json_file import fsync_directory, note_published
 from beta_engine.infrastructure.package_owned_paths import resolve_package_owned_file
 
 COUNTRIES_INDEX_SCHEMA = "world_package_countries_index.v1"
@@ -124,6 +126,9 @@ def _write_json_atomic(path: Path, payload: object) -> None:
         json.dump(payload, fh, indent=2, sort_keys=False)
         fh.write("\n")
         temporary = Path(fh.name)
+        # Durable before it can replace anything (power loss: old or new bytes).
+        fh.flush()
+        os.fsync(fh.fileno())
     try:
         if path.is_symlink() or path.parent.is_symlink():
             raise ValueError(f"{path} became a symlink during write")
@@ -200,11 +205,39 @@ class WorldPackageCountryStore:
     def index_path(self) -> Path:
         return self.countries_root / "index.json"
 
+    @property
+    def swap_backup(self) -> Path:
+        return self.package_root / ".countries-backup"
+
+    def recover_interrupted_swap(self) -> bool:
+        """Roll back a dataset replacement interrupted between its two renames.
+
+        ``replace_dataset`` moves the live ``countries`` directory to
+        ``.countries-backup`` and only then moves the complete staged dataset
+        into place. A process kill or power loss in between leaves no live
+        dataset while the last complete one sits in the backup. Like SQLite's
+        hot-journal rollback, the interrupted replacement is undone: the
+        backup (a real directory, never a symlink) becomes live again.
+        """
+        backup = self.swap_backup
+        if (
+            self.countries_root.exists()
+            or self.countries_root.is_symlink()
+            or self.package_root.is_symlink()
+            or backup.is_symlink()
+            or not backup.is_dir()
+        ):
+            return False
+        backup.rename(self.countries_root)
+        fsync_directory(self.package_root)
+        return True
+
     def load_index(self) -> CountriesIndex:
         # This entry point also serves callers that bypass the package
         # registry, so enforce the trusted root before reading index.json.
         if self.package_root.is_symlink() or self.countries_root.is_symlink():
             raise ValueError("country index package root must not be a symlink")
+        self.recover_interrupted_swap()
         index = CountriesIndex.model_validate(_read_object(self.index_path))
         if index.schema_version != COUNTRIES_INDEX_SCHEMA:
             raise ValueError(f"{self.index_path} has unsupported schema_version {index.schema_version!r}")
@@ -520,6 +553,7 @@ class WorldPackageCountryStore:
                 if backup.exists() and not live.exists():
                     backup.rename(live)
                 raise
+            note_published()  # the new country is live: a later fault is no rollback
             shutil.rmtree(backup)
         finally:
             shutil.rmtree(stage, ignore_errors=True)
@@ -570,7 +604,8 @@ class WorldPackageCountryStore:
                 "country_codes": sorted(c.code for c in config.countries),
             })
             staged_store.load_config()
-            backup = parent / ".countries-backup"
+            self.recover_interrupted_swap()
+            backup = self.swap_backup
             if backup.exists():
                 shutil.rmtree(backup)
             moved_live_dataset = False
@@ -583,6 +618,8 @@ class WorldPackageCountryStore:
                 if moved_live_dataset and backup.exists() and not self.countries_root.exists():
                     backup.rename(self.countries_root)
                 raise
+            note_published()  # the new dataset is live: a later fault is no rollback
+            fsync_directory(parent)
             if backup.exists():
                 shutil.rmtree(backup)
         finally:

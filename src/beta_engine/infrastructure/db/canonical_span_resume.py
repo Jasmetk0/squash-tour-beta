@@ -66,7 +66,8 @@ def _shared_span_states(record, text, start, length):
     # compared once, and the first differing step ends the shared prefix.
     shared, previous = 0, 0
     for offset, state in usable:
-        if not regions_equal(text, start + previous, known_text, known_start + previous, offset - previous):
+        starts = (start + previous, known_start + previous)
+        if not regions_equal(text, known_text, starts, offset - previous):
             break
         states.append((offset, state))
         shared = previous = offset

@@ -520,9 +520,10 @@ def _first_float_holder(value):
     while stack:
         item = stack.pop()
         if isinstance(item, BaseModel):
-            for name in type(item).model_fields:
-                if type(getattr(item, name)) is float:
-                    return item, name
+            fields = (name for name in type(item).model_fields if type(getattr(item, name)) is float)
+            name = next(fields, None)
+            if name is not None:
+                return item, name
         stack.extend(reversed(_members(item)))
     return None, None
 

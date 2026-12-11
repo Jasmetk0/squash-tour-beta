@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import shutil
 import sqlite3
+import time
 from contextlib import closing
 from pathlib import Path
 
@@ -45,6 +46,12 @@ _REASONS = {
         "Free disk space is critically low; a Save, Execute or simulation step may stop with storage_full.",
         "Volné místo na disku je kriticky nízké; Save, Execute nebo krok simulace může skončit chybou storage_full.",
     ),
+    "integrity_check_incomplete": (
+        "The integrity check exceeded its time budget and was stopped so it would not hold "
+        "a read snapshot (which keeps the WAL growing). Run the offline storage check.",
+        "Kontrola integrity překročila časový limit a byla zastavena, aby nedržela čtecí "
+        "snímek (ten nechává WAL růst). Spusťte offline kontrolu úložiště.",
+    ),
     "free_space_low": (
         "Free disk space is low for a long simulation; free space before continuing.",
         "Volného místa na disku je pro dlouhou simulaci málo; před pokračováním místo uvolněte.",
@@ -71,16 +78,45 @@ def _existing_parent(path: Path) -> Path:
     return Path.cwd()
 
 
-def _inspect_sqlite(path: Path, integrity: str, report: dict, reasons: list) -> None:
+def _install_budget(connection: sqlite3.Connection, budget_seconds: float | None) -> dict:
+    """Interrupt SQLite itself once the budget is spent (releases the snapshot)."""
+    state = {"expired": False}
+    if budget_seconds is None:
+        return state
+    deadline = time.monotonic() + budget_seconds
+
+    def over_budget() -> int:
+        state["expired"] = time.monotonic() >= deadline
+        return 1 if state["expired"] else 0
+
+    connection.set_progress_handler(over_budget, 1000)
+    return state
+
+
+def _check_integrity(connection, integrity, budget_seconds, report, reasons) -> None:
+    budget = _install_budget(connection, budget_seconds)
+    try:
+        rows = _integrity_rows(connection, integrity)
+    except sqlite3.OperationalError:
+        if not budget["expired"]:
+            raise
+        report["integrity"].update(ok=None, messages=[f"stopped after the {budget_seconds:g} s budget"])
+        reasons.append(_reason("integrity_check_incomplete", "warning"))
+        return
+    finally:
+        connection.set_progress_handler(None, 0)
+    report["integrity"].update(ok=rows == ["ok"], messages=rows)
+    if rows != ["ok"]:
+        reasons.append(_reason("integrity_failed", "critical"))
+
+
+def _inspect_sqlite(path: Path, integrity: str, report: dict, reasons: list, budget_seconds=None) -> None:
     """Fill the SQLite section through one read-only connection."""
     try:
         with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=5)) as connection:
             report["sqlite"] = _sqlite_facts(connection)
             if integrity != "none":
-                rows = _integrity_rows(connection, integrity)
-                report["integrity"].update(ok=rows == ["ok"], messages=rows)
-                if rows != ["ok"]:
-                    reasons.append(_reason("integrity_failed", "critical"))
+                _check_integrity(connection, integrity, budget_seconds, report, reasons)
     except sqlite3.Error as exc:
         fault = classify_storage_error(exc)
         corrupt = fault is not None and fault.kind == "storage_corrupt"
@@ -121,7 +157,10 @@ def _status(reasons: list) -> str:
     return "warning" if severities else "ok"
 
 
-def inspect_storage(database: Path | str, *, integrity: str = "none") -> dict:
+def inspect_storage(
+    database: Path | str, *, integrity: str = "none", budget_seconds: float | None = None,
+) -> dict:
+    """``budget_seconds`` bounds the integrity check (None: unbounded, offline use)."""
     if integrity not in INTEGRITY_MODES:
         raise ValueError(f"integrity must be one of {', '.join(INTEGRITY_MODES)}")
     path = Path(database).resolve()
@@ -153,7 +192,7 @@ def inspect_storage(database: Path | str, *, integrity: str = "none") -> dict:
     }
 
     if report["database"]["exists"]:
-        _inspect_sqlite(path, integrity, report, reasons)
+        _inspect_sqlite(path, integrity, report, reasons, budget_seconds)
     else:
         reasons.append(_reason("database_missing", "critical"))
     space = _space_reason(usage.free, critical, warning)

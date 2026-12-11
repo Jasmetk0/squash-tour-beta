@@ -181,6 +181,10 @@ Při pokusu s plným výběrem ATP Earth [spadla karta Chromium při World Save]
 Cílový integrační scénář je souvislý ATP Earth W52 Run od roku 1990. Začíná uložením připnutých balíčků a vznikem vygenerované počáteční populace. Postupně navazuje odehrání podporovaných edic, celý ročník 1990, Save/restart, sezona 1991 a otevření W01 1992 s rankingem, historií a další generací hráčů. K úplné akceptaci §31.41 patří všech osm Grand Slamů obou sezon. První technické průchody a průběžná měření atributů, populace a síly zemí mají vlastní evidenci pokrytí a výsledků. Historické seznamy ani nouzové testovací profily se nevykazují jako plně odehraná sezona.
 
 
+### Australian Open 1990 — kontrola průběhu mužského Main
+
+[Profil v #2012](https://github.com/Jasmetk0/squash-tour-beta/blob/be53e91e400bdd4a304d94a0e293c6e27ed50954/docs/data/tennis_research/seasons/1990/profiles/grand_slam_australian_open.md) doplňuje dobová svědectví pro R128, R64, R32 a R16 v týdnu W03 a pro všechna čtyři čtvrtfinále dne 24. ledna ve W04. U zápasu Sampras–Mayotte jsou zachována rozporná data a odůvodnění volby 15. ledna pro pozorovaný průběh. Samostatně je zaznamenané uplatnění třístupňového disciplinárního postupu v R16. Máme archivní lokátory k výroční zprávě Tennis Australia a složce Australian Open v Bud Collins Papers. Přesná data mužské kvalifikace a úplný předturnajový denní plán zůstávají otevřené, stejně jako schválení squashové adaptace.
+
 ### První testovací edice s kvalifikací přes hranici týdne
 
 Na `buuk b23afeb8` vyžaduje [nativní formát v4](https://github.com/Jasmetk0/squash-tour-beta/blob/b23afeb8f98c57fa02907094b2f16fa046cfddc5/src/beta_engine/domain/tournaments/calendar_tour.py) u kanonického losu zdroj v jediném týdnu. [Draft #1894](https://github.com/Jasmetk0/squash-tour-beta/pull/1894) má doložený Dallas 2025 s kvalifikací ve W05 a hlavní soutěží ve W06. GitHub na `09255b76` vůči současné integrační větvi hlásil konflikty a [Fast CI dané hlavy](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/45838011505) selhalo. Změnu sdíleného Tour a globálních slotů řeší hlavní Work.

@@ -1,3 +1,16 @@
+# Prestart v87 evidence — follow-up draft
+
+A Saved action now needs a dated player-AI Turn Pro decision from an intact
+Run Package, matching native opening identity and lifecycle policy. Replay
+uses that decision's recorded model, seed, age and personal observation.
+Historical applications and definitive WCs are checked individually in the
+Saved reader and native Draw adoption. Opening v2 evidence alone proves
+opening status only. A Main applicant below the cut keeps that application
+in Qualification (§15.1). Adoption checks Turn Pro at the original application,
+even if a later Qualification record exists. No dates are assigned to
+existing professionals.
+The legacy copied-FAX lifecycle remains insufficient for this check.
+
 # Shared prestart Entry timing — draft for owner review
 
 The Calendar timing service accepts versioned prestart dates. The #2080

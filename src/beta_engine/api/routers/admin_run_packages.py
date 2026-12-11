@@ -891,3 +891,16 @@ def get_run_calendar(
         raise HTTPException(404, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
+
+
+@router.get("/calendar/{package_id}/editions/{event_id}/entry-timing/participation/{player_id}/{action}")
+def inspect_prestart_participation(run_id: str, branch_id: str, package_id: str, event_id: str,
+                                   player_id: str, action: str,
+                                   service: RunPackageService = Depends(get_run_package_service)):
+    from beta_engine.application.prestart_draw import inspect_saved_action
+
+    try:
+        return inspect_saved_action(service.repository, run_id=run_id, branch_id=branch_id,
+                                    package_id=package_id, event_id=event_id, player_id=player_id, action=action)
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(409, str(exc)) from exc

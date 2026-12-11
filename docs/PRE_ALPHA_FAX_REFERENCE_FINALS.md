@@ -65,11 +65,63 @@ No test results or future ranking are installed in the HTTP copy.
   v10/v11 and has no Q. The tests reproduce the geometry and schedule
   refusals separately. Coordinate the shared change with the owner of #2079.
 
-The next execution test needs an authenticated Saved Finals Draw with the
-original or replacement field, a Main-only schedule, actual matches, one
-ranking result per player and a verified following-week publication.
-Do not add dummy qualifiers or substitute an ordinary Draw. The individual
-World Championship, actual signed seasons and external release are still open.
+## Run exact W61 verification after shared adoption
+
+The shared implementation owner supplies a signed SQLite checkpoint **before
+the first match** in S1 W61. It must already contain the adopted Main-only
+Finals Draw, with the original Saved source still reachable. Use a separate
+checkpoint for each field. In the replacement case the offer and acceptance
+must precede the Draw. W61 must have only the three Finals rounds due.
+The next season must allow one more transition after publication.
+
+```bash
+python -m tests.support.verify_saved_fax_finals "$ORIGINAL_DB" \
+  --run "$RUN" --branch "$BRANCH" --head "$ORIGINAL_HEAD" --version v10
+python -m tests.support.verify_saved_fax_finals "$REPLACEMENT_DB" \
+  --run "$REPLACEMENT_RUN" --branch "$REPLACEMENT_BRANCH" \
+  --head "$REPLACEMENT_HEAD" --version v11
+```
+
+The [runner](../tests/support/verify_saved_fax_finals.py) opens the source
+read-only and uses SQLite backup to create a disposable copy. It requires the
+exact Run, Branch, head, Calendar and Saved Draw. The restore validator checks
+the Race and participant history. For v11 it also checks the accepted reserve
+and exclusion of withdrawn players. This runner expects the current
+`canonical_binding` shape. If shared adoption changes that representation,
+review the source check with its owner.
+
+1. Execute the three actual native slots and Save each one. Check seven
+   distinct scheduled IDs and rally logs. Trace every winner into the next
+   round from the eight saved slots. Compare the derived finishing stages
+   against all eight results and the Edition's award table.
+2. Repeat the confirmation request. Require the exact same response, eight
+   pending contributions and an unchanged S1 W61 ranking. Save and restart.
+3. Run the season transition, Save and check S2 W1. Each player must have
+   one Finals contribution in the full ledger and the identical counted
+   result. Verify totals including any other Editions. This test requires
+   all eight Finals results inside Best N. Exclusion fails this check.
+4. Reopen SQLite in a fresh API server. Verify the Saved revision, tournament
+   fingerprint, entire ranking history and seven exact MatchEngine replays.
+   Advance to S2 W2 to detect a repeated publication. Finally compare the
+   signed S1 champion and finalist to the verified match results.
+
+**Integration risk for Work.** On the reviewed tree,
+`calendar_global_slot_service.py` serializes canonical v2 ranking awards
+with `ranking_points_awarded`. The season summary reads `main_points`
+from each prepared award. Verify this projection on the first real v10/v11
+receipt. The W4 control uses the ordinary award format. The final signed
+summary assertion remains separate from the earlier ranking checks.
+
+Only a successful invocation prints a JSON receipt for its own variant.
+Derived revision IDs describe the temporary run. Keep receipts with the
+input heads and tested code SHA. A missing bridge or input is an outstanding
+test. The profile blocker stays in place until the integration is proven.
+
+The [HTTP control](../tests/api/test_fax_finals_publication_control.py) runs
+the same execution and ranking checks on a regular eight-player Edition in a
+short four-week calendar. It exercises Save/restart and rejects damaged
+inspection copies. The strict W61 runner must reject this control. The
+individual World Championship, the 25-season gate and release remain open.
 
 ## Focused reproduction
 
@@ -82,5 +134,6 @@ GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -v --maxfail=1 \
   tests/application/test_pre_alpha_fax_acceptance_profile.py \
   tests/application/test_pre_alpha_fax_current_entry_decisions.py \
   tests/application/test_pre_alpha_fax_reference_materialization.py \
-  tests/api/test_pre_alpha_fax_reference_finals_api.py
+  tests/api/test_pre_alpha_fax_reference_finals_api.py \
+  tests/api/test_fax_finals_publication_control.py
 ```

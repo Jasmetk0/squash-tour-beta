@@ -1,6 +1,7 @@
 """Production SQLite/HTTP control for the verifier. This is a regular W4 event."""
 
 from copy import deepcopy
+from hashlib import sha256
 
 import pytest
 
@@ -17,6 +18,7 @@ from tests.support.fax_finals_acceptance import (
     publish_and_reopen,
 )
 from tests.support.fax_reference import fax_finals_plan
+from tests.support.verify_saved_fax_finals import verify
 
 pytestmark = pytest.mark.pr_critical
 
@@ -51,6 +53,12 @@ def test_seven_real_matches_publication_restart_and_rejection_controls(tmp_path)
         )
         confirmed = play_and_confirm(tour, ready, bracket)
 
+    # The strict command must reject the control even with the correct authenticated head.
+    path = tmp_path / "eight-player-control.sqlite"
+    original = sha256(path.read_bytes()).digest()
+    with pytest.raises(AssertionError, match="W61 FAX reference calendar"):
+        verify(path, run="run", branch="branch", head=confirmed["saved_head_revision_id"], version="v10")
+    assert sha256(path.read_bytes()).digest() == original
     published, _ = publish_and_reopen(db, bracket, confirmed)
     evidence = published["edition_evidence"][event]
     expected = check_played(bracket, evidence)

@@ -1,0 +1,174 @@
+"""Run one W61 acceptance on a private SQLite backup of an already adopted Finals Draw."""
+
+import argparse
+from contextlib import closing
+import json
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+
+from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
+from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_KEY, FaxReferenceFinalsPlan
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority, TournamentDrawAuthorityBuilder
+from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthority
+from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+from beta_engine.infrastructure.db.simulation_slot_state import load_saved_simulation_slot_component
+from tests.api.test_saved_revision_history_api import ApiServer
+from tests.support.fax_finals_acceptance import (
+    Bracket, EvidenceTour, _authority, play_and_confirm, publish_and_reopen,
+)
+from tests.support.fax_reference import fax_finals_plan
+
+
+def read_field(payload, *, run, branch, version, calendar_fingerprint):
+    """Use production restore validation for Race, selection, replacements and Draw."""
+    plan = fax_finals_plan()
+    event = plan["finals_event_id"]
+    component = load_saved_simulation_slot_component(payload, run_id=run, branch_id=branch)
+    assert component, "The Saved revision has no Finals authority"
+
+    def season_rows(key):
+        return [r for r in component.get(key, ()) if r["target_season_index"] == 0]
+
+    def edition_row(key):
+        (row,) = (r for r in component[key] if r["event_id"] == event)
+        return row
+
+    (race,) = season_rows("finals_race_snapshots")
+    (race_plan,) = season_rows("finals_race_configurations")
+    (selection,) = season_rows("finals_participant_snapshots")
+    (entry_plan,) = season_rows("finals_participant_configurations")
+    rules = json.loads(race_plan["payload_json"])
+    entry = json.loads(entry_plan["payload_json"])
+    assert rules["finals_event_id"] == entry["finals_event_id"] == event
+    assert rules["calendar_content_fingerprint"] == entry["calendar_content_fingerprint"] == calendar_fingerprint
+    assert rules["cutoff_week"] == {"season_index": 0, "week": plan["cutoff_week"]}
+    assert rules["best_n"] == plan["race_best_n"]
+    assert rules["eligible_categories"] == plan["eligible_categories"]
+    assert entry["direct_entry_event_ids"] == plan["direct_entry_event_ids"]
+    assert entry["participant_capacity"] == plan["capacity"] == 8
+    assert selection["race_snapshot_fingerprint"] == race["snapshot_fingerprint"]
+
+    source = TournamentDrawInputAuthority.model_validate_json(edition_row("draw_inputs")["payload_json"])
+    draw = TournamentDrawAuthority.model_validate_json(edition_row("draw_authorities")["payload_json"])
+    assert version in ("v10", "v11") and source.schema_version == f"tournament_draw_input_authority.{version}"
+    assert (source.run_id, source.branch_id, source.event_id) == (run, branch, event)
+    assert source.finals_target_season_index == 0
+    assert source.finals_race_snapshot_fingerprint == race["snapshot_fingerprint"]
+    assert source.finals_participant_selection_fingerprint == selection["snapshot_fingerprint"]
+    assert source.tournament_ranking_authority_fingerprint is source.ranking_snapshot_fingerprint is None
+    original = json.loads(selection["payload_json"])["participants"]
+    entrants = original
+    states = season_rows("finals_effective_states")
+    if version == "v10":
+        assert source.source_kind == "finals_participant_selection"
+        assert not source.withdrawn_player_ids and source.finals_effective_participant_state_fingerprint is None
+        assert not any(json.loads(r["payload_json"])["withdrawn_player_ids"] for r in states)
+    else:
+        assert source.source_kind == "finals_effective_participant_state"
+        latest = max(states, key=lambda row: row["sequence"])
+        assert source.finals_effective_participant_state_fingerprint == latest["state_fingerprint"]
+        field = json.loads(latest["payload_json"])
+        entrants = field["participants"]
+        assert field["withdrawn_player_ids"] == list(source.withdrawn_player_ids)
+        decisions = [json.loads(row["payload_json"]) for row in season_rows("finals_replacement_authorities")]
+        (accepted,) = (d for d in decisions if d["status"] == "accepted"
+                       and d["resulting_effective_state_fingerprint"] == latest["state_fingerprint"])
+        assert accepted["withdrawn_player_id"] in source.withdrawn_player_ids
+        assert accepted["decisions"][-1]["decision"] == "accepted"
+        assert accepted["decisions"][-1]["player_id"] in source.direct_main_player_ids
+        assert {p["player_id"] for p in entrants} != {p["player_id"] for p in original}
+    assert tuple(p["player_id"] for p in entrants) == source.direct_main_player_ids
+    assert not set(source.withdrawn_player_ids).intersection(source.direct_main_player_ids)
+    assert source.main_seed_player_ids == source.direct_main_player_ids[:2]
+    assert not source.qualification_player_ids and not source.qualifier_placeholder_ids
+    assert draw == TournamentDrawAuthorityBuilder.build(
+        draw_input=source, command_id=draw.generated_by_command_id, algorithm_version=draw.algorithm_version,
+    )
+    assert not draw.qualification_brackets and not draw.main.bye_slot_indexes
+    assert not any(row["event_id"] == event for row in component.get("draw_revisions", ()))
+    slots = tuple(s.player_id for s in draw.main.slots)
+    assert len(set(slots)) == len(slots) == 8 and set(slots) == set(source.direct_main_player_ids)
+    nodes = sorted(draw.main.nodes, key=lambda node: (node.round_number, node.round_sequence))
+    assert [n.round_number for n in nodes] == [1, 1, 1, 1, 2, 2, 3]
+    return source, draw, Bracket(event, 61, slots, tuple(n.node_id for n in nodes), plan["ranking_points_table"])
+
+
+def check_source(tour, view, version):
+    """Bind the on-court field to the unchanged, reachable source revision."""
+    clock = RunCalendar.from_metadata(view["run_calendar"])
+    assert (clock.weeks_per_year, clock.season_start_year_week, clock.start_year) == (61, 37, 2000), (
+        "Expected the W61 FAX reference calendar"
+    )
+    assert clock.season_count >= 2
+    week = view["state"]["week"]
+    assert (week["season_index"], week["week"]) == (0, 61)
+    plan = FaxReferenceFinalsPlan.model_validate(fax_finals_plan())
+    authority = _authority(view, plan.finals_event_id)
+    binding = authority.get("canonical_binding")
+    assert binding, "An adopted Saved Finals Draw is required before execution"
+    revision = binding["saved_revision_id"]
+    history = tour.repo.get_branch_saved_revision_history(run_id=tour.run, branch_id=tour.branch)
+    (saved,) = (r for r in history.saved_revisions if r.revision_id == revision)
+    assert saved.branch_id == tour.branch and tour.repo.verify_branch_saved_revision_hash(revision_id=revision)
+    assert binding["saved_content_hash"] == saved.content_hash
+    packages = load_saved_run_package_state(saved.payload, run_id=tour.run, branch_id=tour.branch)
+    adapter = CalendarPackageRunAdapter
+    calendar = adapter.project_calendar(packages, package_id=adapter.package_id_for_season(plan.season))
+    assert packages.fingerprint == binding["run_package_state_fingerprint"]
+    assert calendar.fingerprint == binding["calendar_projection_fingerprint"]
+    plan.validate_calendar(calendar.calendar.events)
+    (event,) = (e for e in calendar.calendar.events if e.event_id == plan.finals_event_id)
+    assert event.model_dump(mode="json") == binding["source_event"]
+    assert event.event_level_overrides[FINALS_KEY] == fax_finals_plan()
+    source, draw, bracket = read_field(
+        saved.payload, run=tour.run, branch=tour.branch, version=version,
+        calendar_fingerprint=calendar.content_fingerprint,
+    )
+    assert binding["draw_input"] == source.model_dump(mode="json")
+    assert authority["draw"] == draw.model_dump(mode="json")
+    assert authority["edition"]["point_table"] == bracket.table
+    assert authority["edition"]["ranked"] is True and not binding["schedule"]["qualification"]
+    assert len(binding["schedule"]["main"]) == 3
+    return bracket, revision, source.fingerprint, draw.fingerprint
+
+
+def verify(database: Path, *, run: str, branch: str, head: str, version: str):
+    """Only the disposable backup is opened by the server, migrations and simulation."""
+    if not __debug__:
+        raise RuntimeError("Run acceptance with Python assertions enabled")
+    with TemporaryDirectory(prefix="fax-finals-") as directory:
+        target = Path(directory) / "copy.sqlite"
+        uri = database.resolve(strict=True).as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(uri, uri=True)) as source, closing(sqlite3.connect(target)) as copy:
+            source.backup(copy)
+        db = f"sqlite:///{target}"
+        with ApiServer(database_url=db) as server:
+            tour = EvidenceTour(server, run, branch)
+            view = tour.saved(head)
+            bracket, source_id, inputs, draw = check_source(tour, view, version)
+            confirmed = play_and_confirm(tour, view, bracket)
+        published, later = publish_and_reopen(db, bracket, confirmed)
+        evidence = published["edition_evidence"][bracket.event]
+        return {
+            "schema_version": "fax_finals_acceptance.v1", "run_id": run, "branch_id": branch,
+            "edition": bracket.event, "variant": version, "draw_revision": source_id,
+            "input_fingerprint": inputs, "draw_fingerprint": draw, "start_revision": head,
+            "confirmed_revision": confirmed["saved_head_revision_id"],
+            "publication_revision": published["saved_head_revision_id"],
+            "follow_up_revision": later["saved_head_revision_id"],
+            "tournament_fingerprint": _authority(published, bracket.event)["tournament_fingerprint"],
+            "match_ids": list(bracket.ids), "exact_replays": len(evidence["matches"]),
+            "first_publication": published["state"]["rankings"][-1]["week"],
+            "main_points": {r["player_id"]: r["main_points"] for r in evidence["results"]},
+        }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("database", type=Path)
+    parser.add_argument("--version", required=True, choices=["v10", "v11"])
+    for key in ("run", "branch", "head"):
+        parser.add_argument("--" + key, required=True)
+    print(json.dumps(verify(**vars(parser.parse_args())), indent=2, sort_keys=True))

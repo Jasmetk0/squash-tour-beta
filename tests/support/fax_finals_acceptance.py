@@ -153,6 +153,8 @@ def play_and_confirm(tour, view, bracket):
     expected = check_played(bracket, view["edition_evidence"][event])
     saved = tour.step("confirm-result", "fax-check-confirm", event=event)
     assert _authority(saved, event)["result_confirmed"]
+    assert saved["edition_evidence"][event] == view["edition_evidence"][event]
+    assert _authority(saved, event)["tournament_fingerprint"] == authority["tournament_fingerprint"]
     assert saved["state"]["rankings"][-1] == prior
     check_publication(saved, bracket, expected, week=0)
     return saved
@@ -179,11 +181,12 @@ def publish_and_reopen(database_url, bracket, confirmed):
         tour, _ = reopen(server, confirmed, 0)
         published = tour.step("season-transition", "fax-check-publish")
         check_publication(published, bracket, expected, week=1)
-        signed = _signed(tour, published, event, bracket.width)
+        assert 0 in published["saved_completed_seasons"]
+        assert published["edition_evidence"][event] == evidence
 
     with ApiServer(database_url=database_url) as server:
         tour, view = reopen(server, published, 1)
-        assert _signed(tour, view, event, bracket.width) == signed
+        assert 0 in view["saved_completed_seasons"]
         service = CalendarContinuationService(tour.repo)
         for match in evidence["matches"]:
             replay = service.replay(run_id=run, branch_id=branch, match_id=match["match_id"])
@@ -192,6 +195,8 @@ def publish_and_reopen(database_url, bracket, confirmed):
                 assert replay[key] == match[key]
         later = tour.step("transition", "fax-check-follow-up")
         check_publication(later, bracket, expected, week=2)
-        assert _signed(tour, later, event, bracket.width) == signed
         assert later["edition_evidence"][event] == evidence
+        assert _authority(later, event) == _authority(confirmed, event)
+        # Query the separate seasonal read model only after the ranking and replays.
+        _signed(tour, later, event, bracket.width)
     return published, later

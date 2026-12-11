@@ -25,6 +25,7 @@ from beta_engine.domain.tournaments.fax_reference_player_draw import FaxReferenc
 from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalRoundSchedule
 from beta_engine.infrastructure.db.finals_participant_selection import WorldTourFinalsParticipantSelectionStore
 from beta_engine.infrastructure.db.finals_race_authority import WorldTourFinalsRaceAuthorityStore
+from beta_engine.infrastructure.db.simulation_slot_state import capture_saved_simulation_slots
 from beta_engine.infrastructure.db.tournament_draw_authority import TournamentDrawAuthorityStore
 from beta_engine.infrastructure.db.tournament_draw_input_authority import TournamentDrawInputAuthorityStore
 from beta_engine.infrastructure.db.tournament_entry_field import TournamentEntryFieldStore
@@ -34,6 +35,7 @@ from tests.application.test_pre_alpha_fax_acceptance_calendar_source import _sou
 from tests.application.test_world_tour_finals_race_projection import cutoff_publication, source, transition
 from tests.infrastructure.test_finals_entry_field_authority_bridge import database as finals_db
 from tests.support.fax_reference import fax_finals_plan
+from tests.support.verify_saved_fax_finals import read_field
 
 pytestmark = pytest.mark.pr_critical
 
@@ -208,6 +210,21 @@ def test_fax_finals_race_to_sqlite_knockout_draw(tmp_path, finals_db, replace):
     )
     state = CanonicalTournamentPreparationService(finals_db).inspect(**scope)
     assert state.phase == "draw_ready" and state.ready_for_match_schedule
+
+    payload = {"content": {}}
+    with finals_db.begin() as session:
+        capture_saved_simulation_slots(session, payload, run_id="run", branch_id="branch")
+    params = dict(run="run", branch="branch", calendar_fingerprint=inputs["calendar"].content_fingerprint)
+    version = "v11" if replace else "v10"
+    restored_input, restored_draw, bracket = read_field(payload, version=version, **params)
+    assert (restored_input, restored_draw) == (draw_input, draw)
+    assert bracket.ids == tuple(node.node_id for node in draw.main.nodes)
+    assert bracket.players == tuple(slot.player_id for slot in draw.main.slots)
+    assert bracket.width == event.season_week == 61 and bracket.table == event.ranking_points_table
+    with pytest.raises(AssertionError):
+        read_field(payload, version="v10" if replace else "v11", **params)
+    with pytest.raises(AssertionError):
+        read_field(payload, version=version, **{**params, "calendar_fingerprint": "0" * 64})
 
     # A generic Finals Draw is still unplayable on the Saved FAX Q/Main path.
     # Pin both concrete refusals so the future Main-only integration must update this evidence.

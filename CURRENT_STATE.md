@@ -15,7 +15,11 @@ week. On separate synthetic Race inputs, the Finals field reaches a persisted
 eight-player Draw with two seeds, including a replacement after a decline.
 The native Saved FAX path still requires Qualification. The input profile
 reports `FAX_FINALS_MAIN_ONLY_UNSUPPORTED` independently of the W1 restriction.
-No actual W60 Race, played Finals, signed season or release gate is claimed.
+The [verification commands](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md#run-exact-w61-verification-after-shared-adoption)
+require an already adopted v10 or v11 checkpoint. A separate W4 HTTP control
+plays seven matches, confirms once under retry, saves, restarts, checks eight
+S2 W1 awards, replays all matches and checks S2 W2 for duplicates.
+The W61 Finals and the full reference season remain unplayed.
 
 # FAX reference point coverage and W1 Save — 11 December 2026 (Draft #2075)
 

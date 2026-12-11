@@ -34,6 +34,7 @@ produkčních balíčků jsou samostatné kroky.
 
 | Soubor | Co v něm rozvíjíme |
 | --- | --- |
+| [CONTINENT_DESIGN_V1.md](CONTINENT_DESIGN_V1.md) | Autorský návrh osmi kontinentů: rozmístění, populace, rozlohy, charakter; čeká na posouzení |
 | [GEOGRAPHY_BASELINE.md](GEOGRAPHY_BASELINE.md) | Velmi předběžný Woorld FAX export: inventura a otevřené geografické otázky |
 | [WORLD_DESIGN.md](WORLD_DESIGN.md) | Tvůrčí osnova světa, kontrasty zemí a šablona jejich návrhu |
 | [PACKAGE_PLAN.md](PACKAGE_PLAN.md) | Kam jednotlivé části obsahu patří a jak se skládají |

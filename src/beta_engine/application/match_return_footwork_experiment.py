@@ -8,12 +8,13 @@ from pydantic import Field, model_validator
 
 from beta_engine.core import DeterministicRng
 from beta_engine.domain.matches.match_engine import MatchEngine
-from beta_engine.domain.matches.models import MatchResult
+from beta_engine.domain.matches.models import MatchParticipantContext, MatchResult
 from beta_engine.domain.matches.return_footwork import ReturnFootworkExperiment
 from beta_engine.domain.players.attribute_catalog import CANONICAL_PLAYER_ATTRIBUTES
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.simulation_slots import (
     AuthoritativeMatchInput,
+    CanonicalPlayerMatchProjection,
     fingerprint,
     projected_engine_player,
 )
@@ -30,6 +31,39 @@ def _replay_hash(source: AuthoritativeMatchInput, blend_basis_points: int) -> st
             "blend_basis_points": blend_basis_points,
         }
     )
+
+
+def _validate_canonical_scores(attributes: tuple[tuple[str, int], ...]) -> None:
+    names = tuple(name for name, _ in attributes)
+    if names != CANONICAL_PLAYER_ATTRIBUTES:
+        raise ValueError("return Footwork requires all 57 canonical scores in order")
+    if not all(type(value) is int and 0 <= value <= 200 for _, value in attributes):
+        raise ValueError("return Footwork requires canonical integer scores in 0..200")
+
+
+def _validate_projection(
+    projection: CanonicalPlayerMatchProjection,
+    participant: MatchParticipantContext,
+    slot_start_fingerprint: str,
+) -> None:
+    _validate_canonical_scores(projection.canonical_attributes)
+    if projection.source_sporting_fingerprint != slot_start_fingerprint:
+        raise ValueError("return Footwork projection must belong to the source slot")
+    if projected_engine_player(projection) != participant.player:
+        raise ValueError("return Footwork source differs from its engine participant")
+
+    projection_modifiers = (
+        projection.form_modifier,
+        projection.sharpness_modifier,
+        projection.fatigue_modifier,
+    )
+    participant_modifiers = (
+        participant.form_modifier,
+        participant.sharpness_modifier,
+        participant.fatigue_modifier,
+    )
+    if projection_modifiers != participant_modifiers:
+        raise ValueError("return Footwork source differs from its engine participant")
 
 
 class ReturnFootworkReplayInput(FrozenInput):
@@ -66,29 +100,9 @@ class ReturnFootworkReplayInput(FrozenInput):
             (engine_input.context.player_a, engine_input.context.player_b),
             strict=True,
         ):
-            attributes = projection.canonical_attributes
-            if (
-                tuple(name for name, _ in attributes) != CANONICAL_PLAYER_ATTRIBUTES
-                or any(
-                    type(value) is not int or not 0 <= value <= 200
-                    for _, value in attributes
-                )
-            ):
-                raise ValueError(
-                    "return Footwork requires all 57 canonical scores in 0..200"
-                )
-            if (
-                projection.source_sporting_fingerprint
-                != self.source.slot_start_fingerprint
-            ):
-                raise ValueError("return Footwork projection must belong to the source slot")
-            if (
-                projected_engine_player(projection) != participant.player
-                or projection.form_modifier != participant.form_modifier
-                or projection.sharpness_modifier != participant.sharpness_modifier
-                or projection.fatigue_modifier != participant.fatigue_modifier
-            ):
-                raise ValueError("return Footwork source differs from its engine participant")
+            _validate_projection(
+                projection, participant, self.source.slot_start_fingerprint
+            )
         return self
 
     def effective_experiment(self) -> ReturnFootworkExperiment:

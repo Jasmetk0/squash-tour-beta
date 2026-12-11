@@ -66,7 +66,10 @@ from beta_engine.domain.matches.rally_rules import (
     RallyRulesResolver,
     StandardRallyRuleContext,
 )
-from beta_engine.domain.matches.return_footwork import ReturnFootworkExperiment
+from beta_engine.domain.matches.return_footwork import (
+    ReturnFootworkExperiment,
+    validate_return_footwork_experiment,
+)
 from beta_engine.domain.matches.stamina import (
     EffectiveMatchStaminaSnapshot,
     MatchStaminaLog,
@@ -775,16 +778,6 @@ class MatchEngine:
     ) -> MatchResult:
         player_a = context.player_a.player
         player_b = context.player_b.player
-        if return_footwork_experiment is not None:
-            if return_footwork_experiment.player_ids != (
-                player_a.player_id,
-                player_b.player_id,
-            ):
-                raise ValueError(
-                    "return Footwork must match the match participant order"
-                )
-            if return_footwork_experiment.blend_basis_points and not log_anchor_hash:
-                raise ValueError("active return Footwork requires a protected log anchor")
         match_rng = self.rng.branch(
             SeedScope.MATCH, context.match_id, player_a.player_id, player_b.player_id
         )
@@ -828,8 +821,12 @@ class MatchEngine:
         ):
             raise ValueError("effective Health profiles must match participant order")
         gameplan_applied = stamina.within_rally_effort_applied
-        if return_footwork_experiment is not None and not gameplan_applied:
-            raise ValueError("return Footwork requires hidden rally control")
+        validate_return_footwork_experiment(
+            return_footwork_experiment,
+            player_ids=(player_a.player_id, player_b.player_id),
+            log_anchor_hash=log_anchor_hash,
+            within_rally_effort_applied=gameplan_applied,
+        )
 
         strength_a = self._base_strength(context.player_a)
         strength_b = self._base_strength(context.player_b)

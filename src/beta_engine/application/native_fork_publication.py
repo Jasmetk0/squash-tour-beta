@@ -20,10 +20,11 @@ def _publication_sources(repository, session, revision):
     return runtime, source_inputs(original, repository, session)
 
 
-def publication_identity_world(repository, session, revision):
+def publication_identity_inputs(repository, session, revision):
     """Reuse the Saved career identity inputs without assembling historical results."""
     runtime, sources = _publication_sources(repository, session, revision)
-    return _publication_world(runtime, sources, revision.payload)
+    world, prospects = _publication_world(runtime, sources, revision.payload)
+    return runtime, world, prospects
 
 
 def publication_inputs(repository, session, revision):
@@ -46,7 +47,8 @@ def publication_inputs(repository, session, revision):
             (t.pre_tour_turn_pro for t in history if getattr(t, "pre_tour_turn_pro", None)),
             None,
         )
-    return state, _publication_world(runtime, sources, revision.payload)
+    world, _ = _publication_world(runtime, sources, revision.payload)
+    return state, world
 
 
 def _publication_world(runtime, sources, payload):
@@ -61,4 +63,4 @@ def _publication_world(runtime, sources, payload):
     from beta_engine.application.native_career_identity import career_world
     from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
     prospects = load_saved_run_prospect_source(payload, run_id=runtime.run_id) or sources.prospects
-    return career_world(world, runtime.tour, runtime.lifecycle, prospects)
+    return career_world(world, runtime.tour, runtime.lifecycle, prospects), prospects

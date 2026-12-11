@@ -6,6 +6,7 @@ on:
       - '.github/workflows/grand-slam-saved-admin-browser.yml'
       - 'web/acceptance/grand_slam_saved_admin_browser.py'
       - 'web/src/pages/admin/GrandSlamSavedWeekDetails.tsx'
+      - 'web/src/pages/admin/GrandSlamWeekTable.tsx'
       - 'web/src/pages/admin/GrandSlamReferenceImport.tsx'
       - 'web/src/api/grandSlamReferenceImport.ts'
       - 'web/src/pages/admin/ATPCalendarReferenceApplyPage.tsx'

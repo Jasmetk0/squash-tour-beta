@@ -5,6 +5,8 @@ import {
   saveRunPackageWorkingDraft,
 } from '../../api/client'
 import type { GrandSlamSetup, GrandSlamSetupPreview } from '../../api/grandSlamReferenceImport'
+import { validGrandSlamWeekEvents } from '../../api/atpCalendarReferencePackages'
+import { GrandSlamWeekTable } from './GrandSlamWeekTable'
 import { readGrandSlamSetup } from '../../api/grandSlamReferenceImport'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { formatApiError } from '../../utils/apiErrors'
@@ -42,8 +44,8 @@ export function GrandSlamReferenceImport({ runId, branchId, revisionId }: {
           result.saved_head_revision_id !== revisionId ||
           result.document.package_id !== source.package_id ||
           result.document.source_version !== source.source_version ||
-          result.source_reference_only !== true || !Number.isSafeInteger(result.reference_window_count) ||
-          result.reference_window_count < 1) {
+          result.source_reference_only !== true || !validGrandSlamWeekEvents(result.reference_windows) ||
+          result.reference_window_count !== result.reference_windows.length) {
         throw new Error(cs ? 'Náhled neodpovídá vybranému zdroji nebo cíli.'
           : 'Preview does not match the selected source or target.')
       }
@@ -157,6 +159,7 @@ export function GrandSlamReferenceImport({ runId, branchId, revisionId }: {
         : 'A clean Working Draft is required for preview.'}</p>}
     {review && !staged && !confirm.isSuccess && <>
       <p>{cs ? 'Ověřená okna hlavní soutěže' : 'Validated main-draw windows'}: {review.reference_window_count}</p>
+      <GrandSlamWeekTable events={review.reference_windows} cs={cs} />
       <p>{cs ? 'Přidávané' : 'Added'}: {review.additions.length} ·
         {' '}{cs ? 'Aktualizované' : 'Updated'}: {review.updates.length}</p>
       {[...review.additions, ...review.updates].length > 0 && <details>

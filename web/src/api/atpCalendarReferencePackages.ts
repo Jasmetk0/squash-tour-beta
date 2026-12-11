@@ -225,16 +225,18 @@ export function validSavedATPRunWeekPreview(
       row.outside_year_weeks.every(yearWeek))&&identities.size===Object.keys(selected).length
 }
 
+export type GrandSlamWeekEvent = {
+  source_identity: string
+  source_series_id: string
+  source_archive_year: number
+  source_start_date: string
+  source_end_date: string
+  run_weeks: ATPRunWeek[]
+}
+
 export type SavedGrandSlamWeekPreview = {
   source_package: { source_version: number }
-  events: {
-    source_identity: string
-    source_series_id: string
-    source_archive_year: number
-    source_start_date: string
-    source_end_date: string
-    run_weeks: ATPRunWeek[]
-  }[]
+  events: GrandSlamWeekEvent[]
 }
 
 export function validSavedGrandSlamWeekPreview(
@@ -246,11 +248,14 @@ export function validSavedGrandSlamWeekPreview(
     !record(value.calendar) || value.calendar.weeks_per_year !== 52 ||
     !record(value.source_package) || value.source_package.package_id !== 'calendar-grand-slams' ||
     !positiveInt(value.source_package.source_version) || value.source_package.source_version < 1 ||
-    !fingerprint(value.source_package.source_fingerprint) ||
-    !Array.isArray(value.events) || value.events.length === 0) return false
+    !fingerprint(value.source_package.source_fingerprint)) return false
+  return validGrandSlamWeekEvents(value.events)
+}
 
+export function validGrandSlamWeekEvents(value: unknown): value is GrandSlamWeekEvent[] {
+  if (!Array.isArray(value) || value.length === 0) return false
   const identities = new Set<string>()
-  return value.events.every((event: unknown) => {
+  return value.every((event: unknown) => {
     if (!record(event) || typeof event.source_series_id !== 'string' ||
       !positiveInt(event.source_archive_year) ||
       typeof event.source_identity !== 'string' ||

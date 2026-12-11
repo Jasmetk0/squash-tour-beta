@@ -40,6 +40,7 @@ function validGroup(group: AttributeGroup, expectedName: string): boolean {
 }
 
 function validSportingValues(sporting: SportingValues): boolean {
+  if (!sporting) return false
   const values = [sporting.ovr, sporting.potential_ovr, sporting.current_form]
   const loads = [sporting.match_sharpness, sporting.long_term_fatigue]
   if (!values.every(value => validValue(value, 200)) || !loads.every(value => validValue(value, 100))) return false
@@ -55,8 +56,11 @@ function validSportingValues(sporting: SportingValues): boolean {
 export function validSavedPlayerSportingProfile(
   data: SavedPlayerSportingProfile, scope: ProfileScope,
 ): boolean {
-  if (data?.schema_version !== 'saved_player_sporting_profile.v1'
-      || data.run_id !== scope.runId || data.branch_id !== scope.branchId
-      || data.saved_revision_id !== scope.savedHead || data.player_id !== scope.playerId) return false
-  return data.sporting === null || (Boolean(data.sporting) && validSportingValues(data.sporting))
+  if (data?.schema_version !== 'saved_player_sporting_profile.v1') return false
+  const fields = [
+    [data.run_id, scope.runId], [data.branch_id, scope.branchId],
+    [data.saved_revision_id, scope.savedHead], [data.player_id, scope.playerId],
+  ]
+  if (fields.some(([actual, expected]) => actual !== expected)) return false
+  return data.sporting === null || validSportingValues(data.sporting)
 }

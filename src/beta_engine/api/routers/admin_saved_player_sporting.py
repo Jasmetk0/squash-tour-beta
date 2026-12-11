@@ -20,6 +20,33 @@ router = APIRouter(
 )
 
 
+def _requested_branch(session, run_id, branch_id, expected_saved_head):
+    branch = session.get(RunBranchModel, branch_id)
+    if branch is None or branch.run_id != run_id:
+        raise HTTPException(status_code=404, detail="Product Run / Branch was not found")
+    if branch.saved_head_revision_id != expected_saved_head:
+        raise ValueError("Selected Saved HEAD changed")
+    return branch
+
+
+def _read_sporting_profile(repository, run_id, branch_id, player_id, expected_saved_head):
+    with repository._session_factory() as session, native_read_proof_scope():
+        session.execute(text("BEGIN"))
+        branch = _requested_branch(session, run_id, branch_id, expected_saved_head)
+        proofs = {}
+        state = repository._validated_branch_revision_state_in_session(
+            session=session, branch=branch, sporting_component_proofs=proofs,
+        )
+        revision = state.saved_revision
+        if (revision.run_id, revision.branch_id, revision.revision_id) != (
+            run_id, branch_id, expected_saved_head,
+        ):
+            raise ValueError("Saved sporting profile belongs to another revision")
+        return resolve_saved_player_sporting_profile(
+            repository, revision, player_id=player_id, proofs=proofs,
+        )
+
+
 @router.get("/player-profiles/{player_id}/attributes", response_model=SavedPlayerSportingProfile)
 def get_saved_player_sporting_profile(
     run_id: str,
@@ -29,27 +56,10 @@ def get_saved_player_sporting_profile(
     expected_saved_head: Annotated[str, Query(min_length=1, max_length=128)],
 ) -> SavedPlayerSportingProfile:
     """Read the selected player's attributes from the requested current Saved HEAD."""
-    repository = runtime.repository
     try:
-        with repository._session_factory() as session, native_read_proof_scope():
-            session.execute(text("BEGIN"))
-            branch = session.get(RunBranchModel, branch_id)
-            if branch is None or branch.run_id != run_id:
-                raise HTTPException(status_code=404, detail="Product Run / Branch was not found")
-            if branch.saved_head_revision_id != expected_saved_head:
-                raise ValueError("Selected Saved HEAD changed")
-            proofs = {}
-            state = repository._validated_branch_revision_state_in_session(
-                session=session, branch=branch, sporting_component_proofs=proofs,
-            )
-            revision = state.saved_revision
-            if (revision.run_id, revision.branch_id, revision.revision_id) != (
-                run_id, branch_id, expected_saved_head,
-            ):
-                raise ValueError("Saved sporting profile belongs to another revision")
-            return resolve_saved_player_sporting_profile(
-                repository, revision, player_id=player_id, proofs=proofs,
-            )
+        return _read_sporting_profile(
+            runtime.repository, run_id, branch_id, player_id, expected_saved_head,
+        )
     except (ValueError, KeyError, TypeError) as exc:
         raise HTTPException(
             status_code=409,

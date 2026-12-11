@@ -34,6 +34,21 @@ function SavedSportingValues({ sporting, cs }: {
 
 type Props = { runId: string; branchId: string; savedHead: string; playerId: string; cs: boolean }
 
+function SportingProfile({ profile, scope }: { profile: SavedPlayerSportingProfile; scope: Props }): JSX.Element {
+  const { cs } = scope
+  if (!validSavedPlayerSportingProfile(profile, scope)) {
+    return <p role="alert">{cs
+      ? 'Atributy neodpovídají vybranému hráči nebo uložené revizi.'
+      : 'The attribute data does not match the selected player or Saved Revision.'}</p>
+  }
+  if (profile.sporting === null) {
+    return <p role="status">{cs
+      ? 'Tato revize zatím neobsahuje uložený sportovní stav hráče.'
+      : 'This revision has no saved sporting state for the player yet.'}</p>
+  }
+  return <SavedSportingValues sporting={profile.sporting} cs={cs} />
+}
+
 export function SavedPlayerAttributesPanel(props: Props): JSX.Element {
   const { runId, branchId, savedHead, playerId, cs } = props
   const read = useQuery({
@@ -46,16 +61,8 @@ export function SavedPlayerAttributesPanel(props: Props): JSX.Element {
     content = <p role="status">{cs ? 'Načítám uložené atributy…' : 'Loading saved attributes…'}</p>
   } else if (read.isError) {
     content = <p role="alert">{formatApiError(read.error)}</p>
-  } else if (!validSavedPlayerSportingProfile(read.data, props)) {
-    content = <p role="alert">{cs
-      ? 'Atributy neodpovídají vybranému hráči nebo uložené revizi.'
-      : 'The attribute data does not match the selected player or Saved Revision.'}</p>
-  } else if (read.data.sporting === null) {
-    content = <p role="status">{cs
-      ? 'Tato revize zatím neobsahuje uložený sportovní stav hráče.'
-      : 'This revision has no saved sporting state for the player yet.'}</p>
   } else {
-    content = <SavedSportingValues sporting={read.data.sporting} cs={cs} />
+    content = <SportingProfile profile={read.data} scope={props} />
   }
 
   return <section role="tabpanel" aria-label={cs ? 'Atributy' : 'Attributes'}>

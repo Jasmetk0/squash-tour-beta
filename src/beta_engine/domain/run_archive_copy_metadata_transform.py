@@ -151,7 +151,7 @@ def copy_boundary(source, plan, manifest):
     payload = {
         "run": deepcopy(decode(activation.payload_json)["run"]),
         "branch": {key: getattr(branch, key) for key in BRANCH_PAYLOAD_FIELDS},
-        "content": {},
+        "content": deepcopy(decode(parent.payload_json)["content"]),
     }
     payload = _mapped_payload(payload, plan)
     payload["run"]["display_name"] = plan.target_display_name
@@ -175,14 +175,14 @@ def copy_boundary(source, plan, manifest):
     )
 
 
-def copy_boundary_audit(source, plan, manifest, boundary, manifest_digest):
+def copy_boundary_audit(manifest, boundary, manifest_digest):
     payload = {
         "origin_manifest_digest": manifest_digest,
         "source_canonical_digest": manifest["source_canonical_digest"],
-        "source_run_id": source.run.run_id,
+        "source_run_id": manifest["source"]["run"]["run_id"],
         "copy_revision_id": boundary["revision_id"],
         "copy_parent_revision_id": boundary["parent_revision_id"],
-        "plan_fingerprint": plan.fingerprint,
+        "plan_fingerprint": manifest["input_claim"]["plan_fingerprint"],
     }
     return {
         "audit_event_id": manifest["copy_audit_id"],
@@ -210,7 +210,7 @@ def copied_snapshot(source, plan, manifest, manifest_digest):
     revisions = [mapped_revision(row, plan, boundary["revision_id"]) for row in source.revisions]
     audits = [mapped_audit(row, plan) for row in source.audits]
     revisions.append(boundary)
-    audits.append(copy_boundary_audit(source, plan, manifest, boundary, manifest_digest))
+    audits.append(copy_boundary_audit(manifest, boundary, manifest_digest))
     return {
         "run": run,
         "branches": sorted(branches, key=lambda row: row["branch_id"]),

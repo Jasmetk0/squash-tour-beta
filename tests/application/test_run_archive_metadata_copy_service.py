@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from functools import partial
 
 import pytest
 
@@ -64,20 +65,7 @@ def _histories(server, archive):
     return result
 
 
-@pytest.mark.parametrize("storage", ("v1", "saved_v2"))
-def test_prepared_copy_cold_restores_reexports_and_reopens_without_source(
-    tmp_path, monkeypatch, storage,
-):
-    source, target = tmp_path / "source.db", tmp_path / "target.db"
-    raw = _full_metadata_archive(source, storage, monkeypatch)
-    original = Archive(raw)
-    source.unlink()
-    directory = tmp_path / "installation"
-    directory.mkdir()
-    with ColdApiServer(database_url=f"sqlite:///{target}", directory=directory) as server:
-        original_review = upload_preview(server, raw)
-        assert confirm(server, raw, original_review, command_id="install-original")[0] == 201
-
+def _review_copy_without_target_writes(target, raw, original):
     with _target_repository(target) as repository:
         with _target_reads_only(repository, target):
             prepared = _prepare(repository, raw)
@@ -96,26 +84,49 @@ def test_prepared_copy_cold_restores_reexports_and_reopens_without_source(
     assert copied.run.display_name == "Independent copy"
     assert len(copied.revisions) == len(original.revisions) + 1
     assert len(copied.audits) == len(original.audits) + 1
+    return prepared, copied
+
+
+def _confirm_copy_with_explicit_consent(server, prepared, copied, target):
+    review = upload_preview(server, prepared.candidate.raw)
+    assert review["can_restore"]
+    before = _dump(target)
+    assert confirm(
+        server, prepared.candidate.raw, review,
+        command_id="install-copy", explicit=False,
+    )[0] == 409
+    assert _dump(target) == before
+    status, receipt = confirm(
+        server, prepared.candidate.raw, review, command_id="install-copy",
+    )
+    assert status == 201, receipt
+    assert set(receipt["restored_branch_ids"]) == {
+        branch.branch_id for branch in copied.branches
+    }
+    assert confirm(
+        server, prepared.candidate.raw, review, command_id="install-copy",
+    ) == (201, receipt)
+    return review, receipt
+
+
+@pytest.mark.parametrize("storage", ("v1", "saved_v2"))
+def test_prepared_copy_cold_restores_reexports_and_reopens_without_source(
+    tmp_path, monkeypatch, storage,
+):
+    source, target = tmp_path / "source.db", tmp_path / "target.db"
+    raw = _full_metadata_archive(source, storage, monkeypatch)
+    original = Archive(raw)
+    source.unlink()
+    directory = tmp_path / "installation"
+    directory.mkdir()
+    with ColdApiServer(database_url=f"sqlite:///{target}", directory=directory) as server:
+        original_review = upload_preview(server, raw)
+        assert confirm(server, raw, original_review, command_id="install-original")[0] == 201
+
+    prepared, copied = _review_copy_without_target_writes(target, raw, original)
 
     with ColdApiServer(database_url=f"sqlite:///{target}", directory=directory) as server:
-        review = upload_preview(server, prepared.candidate.raw)
-        assert review["can_restore"]
-        before = _dump(target)
-        assert confirm(
-            server, prepared.candidate.raw, review,
-            command_id="install-copy", explicit=False,
-        )[0] == 409
-        assert _dump(target) == before
-        status, receipt = confirm(
-            server, prepared.candidate.raw, review, command_id="install-copy",
-        )
-        assert status == 201, receipt
-        assert set(receipt["restored_branch_ids"]) == {
-            branch.branch_id for branch in copied.branches
-        }
-        assert confirm(
-            server, prepared.candidate.raw, review, command_id="install-copy",
-        ) == (201, receipt)
+        review, receipt = _confirm_copy_with_explicit_consent(server, prepared, copied, target)
         history = _histories(server, copied)
         assert _full_export(
             server, original.run.run_id, original.envelope.selected_branch_id,
@@ -209,6 +220,51 @@ def test_preparation_reports_new_boundary_identities_and_name_collisions(tmp_pat
         assert blocked.candidate.raw == free.candidate.raw
 
 
+def _change_sibling_timestamp(connection, sibling_id):
+    connection.execute(
+        "UPDATE branch_saved_revisions SET created_at = ? WHERE revision_id = ?",
+        ("2026-12-11 12:34:56", sibling_id),
+    )
+
+
+def _change_audit_draft_version_to_boolean(connection, source, plan, sibling_revision_id):
+    audit_id = plan.target_id(
+        "audit", next(a.audit_event_id for a in source.audits if a.saved_revision_id == sibling_revision_id),
+    )
+    (payload_json,) = connection.execute(
+        "SELECT payload_json FROM branch_revision_audit_events WHERE audit_event_id = ?",
+        (audit_id,),
+    ).fetchone()
+    payload = decode(payload_json)
+    payload["saved_draft_version"] = True
+    connection.execute(
+        "UPDATE branch_revision_audit_events SET payload_json = ? WHERE audit_event_id = ?",
+        (encode(payload).decode(), audit_id),
+    )
+
+
+def _change_sibling_timeline_to_float(connection, row):
+    payload = decode(row["payload_json"])
+    payload["run"]["timeline_start_season"] = float(payload["run"]["timeline_start_season"])
+    connection.execute(
+        "UPDATE branch_saved_revisions SET payload_json = ? WHERE revision_id = ?",
+        (encode(payload).decode(), row["revision_id"]),
+    )
+
+
+def _strip_sibling_copy_origin(connection, row, original_schema):
+    summary = decode(row["change_summary_json"])
+    del summary[ARCHIVE_COPY_ORIGIN_REFERENCE]
+    row["change_summary_json"] = encode(summary).decode()
+    row["payload_schema_version"] = original_schema
+    resign(row)
+    connection.execute(
+        "UPDATE branch_saved_revisions SET change_summary_json = ?, "
+        "payload_schema_version = ?, content_hash = ? WHERE revision_id = ?",
+        (row["change_summary_json"], row["payload_schema_version"], row["content_hash"], row["revision_id"]),
+    )
+
+
 @pytest.mark.parametrize("mutation", (
     "sibling_time", "audit_boolean", "sibling_float", "stripped_schema",
 ))
@@ -240,43 +296,18 @@ def test_warm_unrelated_branch_read_rechecks_actual_copy_origin(
             row = dict(connection.execute(
                 "SELECT * FROM branch_saved_revisions WHERE revision_id = ?", (sibling_id,),
             ).fetchone())
-            if mutation == "sibling_time":
-                connection.execute(
-                    "UPDATE branch_saved_revisions SET created_at = ? WHERE revision_id = ?",
-                    ("2026-12-11 12:34:56", sibling_id),
-                )
-            elif mutation == "audit_boolean":
-                audit_id = prepared.plan.target_id(
-                    "audit", next(a.audit_event_id for a in source.audits if a.saved_revision_id == sibling.revision_id),
-                )
-                (payload_json,) = connection.execute(
-                    "SELECT payload_json FROM branch_revision_audit_events WHERE audit_event_id = ?",
-                    (audit_id,),
-                ).fetchone()
-                payload = decode(payload_json)
-                payload["saved_draft_version"] = True
-                connection.execute(
-                    "UPDATE branch_revision_audit_events SET payload_json = ? WHERE audit_event_id = ?",
-                    (encode(payload).decode(), audit_id),
-                )
-            elif mutation == "sibling_float":
-                payload = decode(row["payload_json"])
-                payload["run"]["timeline_start_season"] = float(payload["run"]["timeline_start_season"])
-                connection.execute(
-                    "UPDATE branch_saved_revisions SET payload_json = ? WHERE revision_id = ?",
-                    (encode(payload).decode(), sibling_id),
-                )
-            else:
-                summary = decode(row["change_summary_json"])
-                del summary[ARCHIVE_COPY_ORIGIN_REFERENCE]
-                row["change_summary_json"] = encode(summary).decode()
-                row["payload_schema_version"] = sibling.payload_schema_version
-                resign(row)
-                connection.execute(
-                    "UPDATE branch_saved_revisions SET change_summary_json = ?, "
-                    "payload_schema_version = ?, content_hash = ? WHERE revision_id = ?",
-                    (row["change_summary_json"], row["payload_schema_version"], row["content_hash"], sibling_id),
-                )
+            mutations = {
+                "sibling_time": partial(_change_sibling_timestamp, connection, sibling_id),
+                "audit_boolean": partial(
+                    _change_audit_draft_version_to_boolean,
+                    connection, source, prepared.plan, sibling.revision_id,
+                ),
+                "sibling_float": partial(_change_sibling_timeline_to_float, connection, row),
+                "stripped_schema": partial(
+                    _strip_sibling_copy_origin, connection, row, sibling.payload_schema_version,
+                ),
+            }
+            mutations[mutation]()
         status, result = _request("GET", url)
         assert status == 409, result
         if mutation == "stripped_schema":

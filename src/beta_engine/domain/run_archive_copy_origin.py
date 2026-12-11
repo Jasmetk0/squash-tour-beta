@@ -231,8 +231,9 @@ def _compare_records(expected, actual, *, key, projection, require_complete):
                         f"Actual copied record differs from its origin: {identity}")
 
 
-def _verify_group(boundary, members, revisions, audits, *, require_complete):
-    expected = _expected_copy(boundary)
+def _verify_origin_group(origin_id, members, revisions, audits, *, require_complete):
+    _origin_require(origin_id in revisions, "Copy history is missing its origin witness")
+    expected = _expected_copy(revisions[origin_id])
     expected_ids = {row["revision_id"] for row in expected["revisions"]}
     expected_audits = {row["audit_event_id"] for row in expected["audits"]}
     _origin_require(members <= expected_ids, "A Saved row claims an unrelated copy origin")
@@ -251,6 +252,22 @@ def _verify_group(boundary, members, revisions, audits, *, require_complete):
                     "Copy boundary audit is required with its origin witness")
 
 
+def _group_origin_revisions(revisions):
+    groups = {}
+    for revision in revisions.values():
+        origin_id = copy_origin_revision_id(revision)
+        if origin_id is not None:
+            groups.setdefault(origin_id, set()).add(field_value(revision, "revision_id"))
+    return groups
+
+
+def _validate_audit_witness_pairing(audits, groups):
+    for audit in audits.values():
+        if field_value(audit, "event_kind") == ARCHIVE_COPY_AUDIT_EVENT_KIND:
+            _origin_require(field_value(audit, "saved_revision_id") in groups,
+                            "Copy audit has no authenticated boundary")
+
+
 def validate_copy_origin_records(*, revisions, audits, require_complete=True):
     """Validate actual group rows without recursive reads or mutable HEAD checks.
 
@@ -259,19 +276,11 @@ def validate_copy_origin_records(*, revisions, audits, require_complete=True):
     """
     revisions = _index(revisions, "revision_id")
     audits = _index(audits, "audit_event_id")
-    groups = {}
-    for revision in revisions.values():
-        origin_id = copy_origin_revision_id(revision)
-        if origin_id is not None:
-            groups.setdefault(origin_id, set()).add(field_value(revision, "revision_id"))
+    groups = _group_origin_revisions(revisions)
     for origin_id, members in groups.items():
-        _origin_require(origin_id in revisions, "Copy history is missing its origin witness")
-        _verify_group(revisions[origin_id], members, revisions, audits,
-                      require_complete=require_complete)
-    for audit in audits.values():
-        if field_value(audit, "event_kind") == ARCHIVE_COPY_AUDIT_EVENT_KIND:
-            _origin_require(field_value(audit, "saved_revision_id") in groups,
-                            "Copy audit has no authenticated boundary")
+        _verify_origin_group(origin_id, members, revisions, audits,
+                             require_complete=require_complete)
+    _validate_audit_witness_pairing(audits, groups)
 
 
 def validate_archive_copy_origin(archive):

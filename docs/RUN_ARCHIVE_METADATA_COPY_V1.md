@@ -16,6 +16,15 @@ and Viewer-selection Saved revisions, their actual audits and shared Branch
 ancestry. Logical Saved v1 and materialized Saved v2 exports use the same
 portable archive contract.
 
+Production Viewer Saves also retain five explicit empty projections:
+run_entry_decision_slots, application_validation_slots,
+tournament_application_submissions, definitive_wild_card_assignments and
+player_tour_entry_triggers. Only their exact empty-list envelopes with the
+original canonical fingerprint are accepted. Presence versus absence is
+preserved; nonempty records and extra fields remain unsupported. The copy
+boundary carries the actual Viewer HEAD's content, not the content of another
+Branch that happened to activate the Run metadata.
+
 All source Run, Branch, revision, audit and historical Draft references use the
 existing deterministic identity plan. The requested normalized target name must
 be free in the target database. Preparation reports conflicts; it does not
@@ -123,7 +132,9 @@ warm unrelated-Branch reads after physical sibling mutations.
 
 The existing Saved history test module also verifies a bounded discovery query
 count and invalidation after direct SQL write and ROLLBACK TO while retaining
-its original history/restore/recovery tests. The existing browser archive
+its original history/restore/recovery tests. The two existing confirmed-restore
+and scoped recovery-activity scenarios are explicitly included in pr_critical
+because the new repository/audit hooks affect them. The existing browser archive
 acceptance remains the non-copy compatibility gate.
 
 Run these against the exact PR head:

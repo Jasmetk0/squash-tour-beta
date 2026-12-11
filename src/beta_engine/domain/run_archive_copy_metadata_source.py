@@ -2,14 +2,15 @@
 
 The source snapshot retains original serialized payloads, summaries, audit data
 and timestamps. It represents a canonical archive, never the original upload's
-byte encoding. Components and unknown reference-bearing metadata fail closed.
+byte encoding. Only exact empty Entry projections are supported; nonempty
+components and unknown reference-bearing metadata fail closed.
 """
 
 from __future__ import annotations
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_branch_archive import (
-    Archive, FULL_RUN_SCOPE, decode, fail, pack,
+    Archive, FULL_RUN_SCOPE, decode, digest, encode, fail, pack,
 )
 from beta_engine.domain.run_branches import normalize_branch_display_name
 from beta_engine.domain.run_containers import normalize_run_display_name
@@ -40,6 +41,17 @@ AUDIT_FIELDS = frozenset({
     "base_saved_revision_id", "draft_id", "saved_draft_version",
     "previous_viewer_branch_id", "viewer_branch_id",
 })
+# Production Viewer Save always captures these five Entry projections, even
+# before any sporting state exists. Empty arrays contain no Run/Branch refs;
+# their fingerprints hash only [], independently of the owner's namespace.
+EMPTY_ENTRY_COLLECTIONS = {
+    "run_entry_decision_slots": "slots",
+    "application_validation_slots": "slots",
+    "tournament_application_submissions": "submissions",
+    "definitive_wild_card_assignments": "assignments",
+    "player_tour_entry_triggers": "triggers",
+}
+EMPTY_ENTRY_FINGERPRINT = digest(encode([]))
 SOURCE_SCHEMAS = {
     INITIAL_SAVED_REVISION_KIND: INITIAL_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION,
     VIEWER_BRANCH_SELECTION_SAVED_REVISION_KIND: RUN_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION,
@@ -199,13 +211,23 @@ def _viewer_summary(revision, summary, payloads):
             "Viewer summary does not match its Saved result")
 
 
+def _metadata_content(content):
+    require(isinstance(content, dict), "Copy content must be an object")
+    for key, component in content.items():
+        field = EMPTY_ENTRY_COLLECTIONS.get(key)
+        require(field is not None, "Copy does not remap sporting or native components")
+        expected = {"fingerprint": EMPTY_ENTRY_FINGERPRINT, field: []}
+        require(encode(component) == encode(expected),
+                "Copy supports only exact authenticated empty Entry projections")
+
+
 def _saved_source(revision, payloads, branches, calendar):
     require(
         SOURCE_SCHEMAS.get(revision.kind) == revision.payload_schema_version,
         "Copy supports only initial and Viewer-selection source revision schemas",
     )
     payload = payloads[revision.revision_id]
-    require(payload["content"] == {}, "Copy does not remap sporting or native components")
+    _metadata_content(payload["content"])
     _payload_metadata(revision, payload, branches, calendar)
     summary = decode(revision.change_summary_json)
     require(summary.get("kind") == revision.kind, "Source summary kind is inconsistent")
@@ -223,17 +245,21 @@ def _lineage_ids(branch, revisions):
     return result
 
 
-def _branch_source(branch, branches, revisions, lineages, payloads):
+def _branch_source(branch, branches, revisions, lineages):
     require(normalize_branch_display_name(branch.display_name) == branch.display_name,
             "The source Branch name must already be normalized")
     require(decode(branch.metadata_json) == {},
             "Copy has no reference schema for nonempty Branch metadata")
     lineage = lineages[branch.branch_id]
     head = revisions[lineage[0]]
+    payload = decode(head.payload_json)
     if head.branch_id == branch.branch_id:
-        require(all(payloads[head.revision_id]["branch"][key] == getattr(branch, key)
+        require(all(payload["branch"][key] == getattr(branch, key)
                     for key in BRANCH_FIELDS),
                 "Branch activation differs from its owned Saved HEAD")
+    else:
+        require(payload["content"] == {},
+                "Copy source cannot activate a shared nonempty HEAD")
     shared = next((rid for rid in lineage if revisions[rid].branch_id != branch.branch_id), None)
     if shared is None:
         require(branch.forked_from_branch_id is None
@@ -279,6 +305,6 @@ def validate_metadata_copy_source(archive):
         _saved_source(revision, payloads, branches, calendar)
     lineages = {bid: _lineage_ids(branch, revisions) for bid, branch in branches.items()}
     for branch in archive.branches:
-        _branch_source(branch, branches, revisions, lineages, payloads)
+        _branch_source(branch, branches, revisions, lineages)
     for audit in archive.audits:
         _audit_source(audit, revisions, payloads, branches)

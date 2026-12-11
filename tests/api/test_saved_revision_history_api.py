@@ -278,6 +278,7 @@ def test_saved_revision_history_api_is_scoped_and_fail_closed(tmp_path) -> None:
         assert corrupt["detail"]["code"] == "saved_revision_history_conflict"
 
 
+@pytest.mark.pr_critical
 def test_saved_revision_restore_api_requires_confirmation_and_returns_checkpoint(
     tmp_path,
 ) -> None:
@@ -425,6 +426,7 @@ def test_saved_revision_restore_api_requires_confirmation_and_returns_checkpoint
         )
 
 
+@pytest.mark.pr_critical
 def test_saved_revision_recovery_activity_api_is_scoped_and_fail_closed(
     tmp_path,
 ) -> None:

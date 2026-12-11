@@ -177,6 +177,90 @@ def test_copy_preserves_shared_history_and_adds_one_current_name_boundary(shared
     assert candidate.boundary_audit_id not in allocated
 
 
+def _empty_entry_components():
+    return {
+        key: {"fingerprint": digest(encode([])), field: []}
+        for key, field in (
+            ("run_entry_decision_slots", "slots"),
+            ("application_validation_slots", "slots"),
+            ("tournament_application_submissions", "submissions"),
+            ("definitive_wild_card_assignments", "assignments"),
+            ("player_tour_entry_triggers", "triggers"),
+        )
+    }
+
+
+def _set_content(data, revision_id, content):
+    row = _row(data, revision_id)
+    payload = decode(row["payload_json"])
+    payload["content"] = content
+    row["payload_json"] = encode(payload).decode()
+    _rehash(row)
+
+
+def test_production_empty_entry_snapshots_remain_explicit_and_follow_the_viewer_head(saved_history):
+    data = deepcopy(saved_history)
+    empty_entries = _empty_entry_components()
+    _set_content(data, "viewer-save", empty_entries)
+    original = pack(**data)
+    plan, candidate = _candidate(data)
+    copied = source_snapshot(Archive(candidate.raw))
+    historical = _row(copied, plan.target_id("revision", "viewer-save"))
+    boundary = _row(copied, candidate.boundary_revision_id)
+    root = _row(copied, plan.target_id("revision", "root"))
+    assert decode(historical["payload_json"])["content"] == empty_entries
+    assert decode(boundary["payload_json"])["content"] == empty_entries
+    assert decode(root["payload_json"])["content"] == {}
+    assert decode(historical["payload_json"])["branch"]["branch_id"] != "fork"
+    assert historical["content_hash"] != _row(data, "viewer-save")["content_hash"]
+    assert plan.source_raw == original == pack(**data)
+    assert pack(**_origin(copied, candidate)["source"]) == original
+
+
+def test_boundary_does_not_borrow_explicit_empty_projections_from_activation_owner(shared_history):
+    data = deepcopy(shared_history)
+    empty_entries = _empty_entry_components()
+    _set_content(data, "activate-shared", empty_entries)
+    plan, candidate = _candidate(data)
+    copied = source_snapshot(Archive(candidate.raw))
+    boundary = _row(copied, candidate.boundary_revision_id)
+    historical_activation = _row(copied, plan.target_id("revision", "activate-shared"))
+    assert decode(historical_activation["payload_json"])["content"] == empty_entries
+    assert decode(boundary["payload_json"])["content"] == {}
+    assert boundary["parent_revision_id"] == plan.target_id("revision", "viewer-save")
+
+
+@pytest.mark.parametrize("component", [
+    "run_entry_decision_slots", "application_validation_slots",
+    "tournament_application_submissions", "definitive_wild_card_assignments",
+    "player_tour_entry_triggers",
+])
+@pytest.mark.parametrize("corruption", ["nonempty", "fingerprint", "extra_owner"])
+def test_empty_entry_support_does_not_admit_items_bad_hashes_or_untyped_owners(
+    saved_history, component, corruption,
+):
+    data = deepcopy(saved_history)
+    entry = _empty_entry_components()[component]
+    collection = next(key for key in entry if key != "fingerprint")
+    if corruption == "nonempty":
+        entry[collection].append({"run_id": "run", "branch_id": "fork"})
+        entry["fingerprint"] = digest(encode(entry[collection]))
+    elif corruption == "fingerprint":
+        entry["fingerprint"] = "0" * 64
+    else:
+        entry["run_id"] = "run"
+    _set_content(data, "viewer-save", {component: entry})
+    with pytest.raises(ArchiveError, match="exact authenticated empty Entry"):
+        build_metadata_only_archive_copy(_plan(data), created_at=CREATED_AT)
+
+
+def test_shared_nonempty_head_requires_existing_production_materialization(shared_history):
+    data = deepcopy(shared_history)
+    _set_content(data, "viewer-save", _empty_entry_components())
+    with pytest.raises(ArchiveError, match="shared nonempty HEAD"):
+        build_metadata_only_archive_copy(_plan(data), created_at=CREATED_AT)
+
+
 def test_audit_previous_current_viewer_is_not_regenerated_from_parent(shared_history):
     plan, candidate = _candidate(shared_history)
     copied = Archive(candidate.raw)
@@ -312,34 +396,29 @@ def test_boundary_time_and_separately_loaded_audit_are_bound_to_the_manifest(sav
         Archive(pack(**data))
 
 
-@pytest.mark.parametrize("mutation", [
-    "map", "raw_claim", "canonical_digest", "source_hash", "source_time",
-    "target_name", "proof_version", "unknown_field",
+def _mutate_original_record(manifest, field, value):
+    manifest["source"]["revisions"][0][field] = value
+    manifest["source_canonical_digest"] = digest(pack(**manifest["source"]))
+
+
+@pytest.mark.parametrize("mutate", [
+    pytest.param(lambda m: m["identities"][0].update(target_id="unrelated-target"), id="map"),
+    pytest.param(lambda m: m["input_claim"].update(
+        archive_size_bytes=m["input_claim"]["archive_size_bytes"] + 1,
+    ), id="raw-claim"),
+    pytest.param(lambda m: m.update(source_canonical_digest="0" * 64), id="canonical-digest"),
+    pytest.param(lambda m: _mutate_original_record(m, "content_hash", "0" * 64), id="source-hash"),
+    pytest.param(lambda m: _mutate_original_record(m, "created_at", "2020-01-01 00:00:00"), id="source-time"),
+    pytest.param(lambda m: m.update(target_display_name="Forged current name"), id="target-name"),
+    pytest.param(lambda m: m.update(schema_version="future.v99"), id="proof-version"),
+    pytest.param(lambda m: m.update(ignored_reference="foreign"), id="unknown-field"),
 ])
-def test_rehashing_boundary_does_not_repair_an_inconsistent_origin(saved_history, mutation):
+def test_rehashing_boundary_does_not_repair_an_inconsistent_origin(saved_history, mutate):
     _, candidate = _candidate(saved_history)
     data = source_snapshot(Archive(candidate.raw))
     boundary = _row(data, candidate.boundary_revision_id)
     summary = decode(boundary["change_summary_json"])
-    manifest = summary["origin_manifest"]
-    if mutation == "map":
-        manifest["identities"][0]["target_id"] = "unrelated-target"
-    elif mutation == "raw_claim":
-        manifest["input_claim"]["archive_size_bytes"] += 1
-    elif mutation == "canonical_digest":
-        manifest["source_canonical_digest"] = "0" * 64
-    elif mutation == "source_hash":
-        manifest["source"]["revisions"][0]["content_hash"] = "0" * 64
-        manifest["source_canonical_digest"] = digest(pack(**manifest["source"]))
-    elif mutation == "source_time":
-        manifest["source"]["revisions"][0]["created_at"] = "2020-01-01 00:00:00"
-        manifest["source_canonical_digest"] = digest(pack(**manifest["source"]))
-    elif mutation == "target_name":
-        manifest["target_display_name"] = "Forged current name"
-    elif mutation == "proof_version":
-        manifest["schema_version"] = "future.v99"
-    else:
-        manifest["ignored_reference"] = "foreign"
+    mutate(summary["origin_manifest"])
     boundary["change_summary_json"] = encode(summary).decode()
     _rehash(boundary)
     with pytest.raises((ArchiveError, ValueError)):

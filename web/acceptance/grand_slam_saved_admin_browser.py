@@ -99,7 +99,7 @@ def check_saved_atp_weeks(page, packages, saved_head):
     preview_path = urlsplit(packages + "/saved-source-atp-reference-calendar/run-week-preview").path
     reports = {}
     for year, count in [(1990, 75), (1991, 76)]:
-        section.get_by_role("combobox").select_option(str(year))
+        section.get_by_role("combobox", name="ATP season for this Run", exact=True).select_option(str(year))
         with page.expect_response(
             lambda response: urlsplit(response.url).path == preview_path
             and parse_qs(urlsplit(response.url).query).get("year") == [str(year)]

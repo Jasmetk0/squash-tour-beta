@@ -1,5 +1,60 @@
 # Copied FAX 2000/01 preparation
 
+## Reviewed opening plan on the copied Calendar, 11 December 2026
+
+This follow-up builds on #2075, `066b4fc8d2db2b38aff9bba29b23957d528ea8b6`.
+The opt-in test below uses the graded awards, V1 source and the 1,000-player
+request described below. An unplanned request still exercises the historical
+W1 diagnostic path. Do not count those W1 snapshots as the YW31 publication.
+
+1. For the disposable copy only, pass the **contents** of
+   [the approved JSON](../tests/support/fax_reference_opening_v1.json)
+   as the optional `opening_plan` field of the existing Preview request.
+   The service pins its canonical SHA-256 to
+   `a1ebbba477f368c3ee789dae896f1f02ff27e640fd244aa49ffe77dc5fe7cd18`.
+   It checks the World and Calendar identities and versions and the two
+   ranked W1 Edition IDs, dates and draw sizes. Unknown extra fields,
+   changed dates and altered evidence requirements are rejected.
+2. Review the returned request and Calendar fingerprint. Pass the returned
+   request and canonical hash of the whole new Preview to Materialize.
+   Switching plans, including dropping the plan, requires another review.
+   A successful copy can have `ready_to_materialize=true` at Preview and
+   `ready_for_long_acceptance=false` in the resulting input profile.
+3. The captured Calendar Package version stores the plan in
+   `provenance.fax_reference_opening`. No event override, early ranking,
+   Turn Pro, application, eligibility verdict or announcement is created.
+   The initial ranking remains a W1 publication. The copied-FAX W1 ranking
+   and Entry helpers reject Preview and Apply. The input gate also blocks
+   the FAX probe before starting a Full Simulation parent. Check
+   `FAX_PRESTART_EVIDENCE_REQUIRED` after reopening the exact Saved HEAD.
+
+Run the following focused tests from the repository root with Python 3.11.
+
+```bash
+GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -v --maxfail=1 \
+  tests/application/test_pre_alpha_fax_reference_materialization.py \
+  tests/application/test_pre_alpha_fax_acceptance_profile.py \
+  tests/application/test_pre_alpha_fax_current_entry_decisions.py \
+  tests/api/test_pre_alpha_fax_reference_preview_api.py \
+  tests/api/test_pre_alpha_fax_reference_preparation_api.py
+```
+
+The timing sensitivity check on the reopened Calendar assumes, solely for
+Preview, notice in S1 W1 and Main opening in W2. Under the existing two-week
+Main and one-week Q defaults, Main closes in W3 and Q closes in W4.
+`FAX-ACCEPT-WT-003` through `006` play in W2–W4 and need an earlier starting
+point with those defaults. `007` in W5 can fit the windows. The W3 ranking
+is still missing at W1. No schedules are confirmed by the check, no real
+announcement in W1 is assumed, and the approved plan covers only 001/002.
+
+**Shared handoff.** The timing owner can read the stored plan through
+`pre_alpha_fax_reference_opening.opening_plan_for` on an authenticated
+Run Package snapshot. Verify the actual publication, individual professional
+status, decision times and competition identity before replacing the
+FAX-only restriction. The current restriction is intentionally unconditional
+for the planned W1 pair. Ordinary shared APIs are unchanged. The earlier
+unplanned diagnostic remains available for comparison.
+
 ## Opening week on the graded test copy, 11 December 2026
 
 Base `buuk b23afeb8f98c57fa02907094b2f16fa046cfddc5` (#2049), Master v90

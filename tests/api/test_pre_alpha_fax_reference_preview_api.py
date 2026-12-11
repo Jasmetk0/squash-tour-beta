@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import json
-from pathlib import Path
-
 import pytest
 
 from beta_engine.domain.run_packages import canonical_hash
 from tests.api.fax_reference_points import configure_fax_test_points
 from tests.api.test_saved_revision_history_api import ApiServer, _request
+from tests.support.fax_reference import fax_opening_plan
 
 pytestmark = pytest.mark.pr_critical
 
@@ -117,8 +115,7 @@ def test_gold_first_physical_main_round_is_required_before_creating_a_run(tmp_pa
 
 
 def test_fax_opening_plan_is_exact_and_cannot_be_substituted_after_preview(tmp_path):
-    plan_path = Path(__file__).resolve().parents[1] / "support/fax_reference_opening_v1.json"
-    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    plan = fax_opening_plan()
     with ApiServer(database_url=f"sqlite:///{tmp_path / 'opening-review.db'}") as server:
         configure_fax_test_points(server, tmp_path)
         url = server.base_url + "/run-containers/pre-alpha/fax-reference"

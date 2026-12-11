@@ -5,7 +5,9 @@ from copy import deepcopy
 from beta_engine.application.calendar_package_run_adapter import (
     CALENDAR_EVENT_ENTITY_KIND,
     CalendarPackageRunAdapter,
+    RunCalendarProjection,
 )
+from beta_engine.domain.rankings.official import RankingWeek
 from beta_engine.domain.run_packages import (
     CanonicalPackageDocument,
     PackageType,
@@ -39,7 +41,8 @@ def _opening_shape(document: CanonicalPackageDocument) -> dict:
         if row.get("tour_level") != "WORLD_TOUR" or row.get("start_season_week") != 1:
             continue
         opening[entity.source_entity_id] = (
-            row["season"], row["calendar_year"], row["year_week"], row["end_season_week"],
+            row["season"], row["calendar_year"], row["year_week"],
+            row["season_week"], row["end_season_week"],
             row["category"], row["main_draw_size"], row["qualification_draw_size"],
             row["qualifier_spots"], row["ranking_status"],
         )
@@ -57,7 +60,8 @@ def with_opening_plan(
     plan = deepcopy(plan)
     _require_approved_plan(plan)
     if (
-        world.package_id != "official_fax_world" or world.source_version != 1
+        world.package_type != PackageType.WORLD
+        or world.package_id != "official_fax_world" or world.source_version != 1
         or calendar.package_type != PackageType.CALENDAR
         or calendar.package_id != CalendarPackageRunAdapter.package_id_for_season(plan["season"])
         or calendar.source_version != 1
@@ -65,7 +69,7 @@ def with_opening_plan(
     ):
         raise ValueError("The opening plan is restricted to the copied FAX V1 test Calendar")
     gold, platinum = plan["edition_ids"]
-    play = (plan["season"], plan["calendar_year"], plan["play_year_week"], 1)
+    play = (plan["season"], plan["calendar_year"], plan["play_year_week"], 1, 1)
     if _opening_shape(calendar) != {
         gold: (*play, "GOLD", 24, 16, 4, "ranked"),
         platinum: (*play, "PLATINUM", 32, 24, 4, "ranked"),
@@ -86,7 +90,9 @@ def opening_plan_for(state: RunPackageState, package_id: str) -> dict | None:
     return None
 
 
-def guard_current_week_bootstrap(state, package_id, projection, week) -> None:
+def guard_current_week_bootstrap(
+    state: RunPackageState, package_id: str, projection: RunCalendarProjection, week: RankingWeek,
+) -> None:
     """A current-week bulk operation cannot authenticate pre-start history."""
     plan = opening_plan_for(state, package_id)
     if plan is None:

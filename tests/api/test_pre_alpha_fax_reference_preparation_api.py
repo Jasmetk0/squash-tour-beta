@@ -3,7 +3,6 @@
 The explicit zero and graded awards are disposable test inputs, never FAX canon.
 No service, generator, Entry AI, driver response or persistence boundary is mocked.
 """
-import json
 from pathlib import Path
 
 import pytest
@@ -24,6 +23,7 @@ from tests.support.fax_reference import (
     FAX_REFERENCE_V1_SOURCE_TREE_HASH,
     compute_source_tree_hash,
     copy_reference_source,
+    fax_opening_plan,
 )
 
 pytestmark = pytest.mark.smoke
@@ -207,14 +207,9 @@ def test_real_fax_reference_prepares_entry_and_reopens_at_unresolved_policy(tmp_
     assert compute_source_tree_hash(built_in) == FAX_REFERENCE_V1_SOURCE_TREE_HASH
 
 
-def _opening_plan():
-    path = Path(__file__).resolve().parents[1] / "support/fax_reference_opening_v1.json"
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
 def _check_opening_timing(branch_url, package_id, calendar, event_ids):
     # Owner-approved dates are inputs, not evidence that these events happened.
-    plan = _opening_plan()
+    plan = fax_opening_plan()
     assert plan["schema_version"] == "fax_reference_opening.v1"
     assert plan["edition_ids"] == event_ids
     assert package_id == CalendarPackageRunAdapter.package_id_for_season(plan["season"])
@@ -363,6 +358,34 @@ def _check_no_w1_substitution(base_url, branch, profile, db_path):
     assert _dump(db_path) == before
 
 
+def _check_next_entry_windows(branch_url, packages, package_id, clock, db_path):
+    # Sensitivity check only. No announcement is inferred or persisted. Even
+    # allowing notice in W1, the earliest Main opening would be W2 (§13.9).
+    events = CalendarPackageRunAdapter.project_calendar(packages, package_id=package_id).calendar.events
+    early = {e.event_id: e.start_season_week for e in events if 1 < e.start_season_week <= 5}
+    assert early == {
+        "FAX-ACCEPT-WT-003": 2, "FAX-ACCEPT-WT-004": 3,
+        "FAX-ACCEPT-WT-005": 4, "FAX-ACCEPT-WT-006": 4, "FAX-ACCEPT-WT-007": 5,
+    }
+    opening = RunWeekPosition(calendar=clock, season_index=0, week=2)
+    before = _dump(db_path)
+    for event_id, play in early.items():
+        timing = f"{branch_url}/packages/calendar/{package_id}/editions/{event_id}/entry-timing"
+        code, result = _request("POST", timing + "/preview", {
+            "timing": {"main_open": opening.model_dump(mode="json")},
+        })
+        if play < 5:
+            assert code == 409 and "Entry windows must finish before Edition play" in result["detail"], result
+            continue
+        assert code == 200 and result["can_confirm_configuration"], result
+        assert result["resolved"]["main_close"]["week"] == 3
+        assert result["resolved"]["qualification_close"]["week"] == 4
+        assert result["resolved"]["ranking_publication_week"]["week"] == 3
+        assert not result["ranking_will_be_bound"] and not result["timing_and_ranking_ready"]
+        assert {b["code"] for b in result["blockers"]} == {"ranking_publication_missing"}
+    assert _dump(db_path) == before
+
+
 @pytest.mark.pr_critical
 def test_fax_opening_plan_survives_restart_without_using_the_w1_ranking(tmp_path):
     source = copy_reference_source(
@@ -372,7 +395,7 @@ def test_fax_opening_plan_survives_restart_without_using_the_w1_ranking(tmp_path
     path = tmp_path / "fax-opening.db"
     db = f"sqlite:///{path}"
     points = tmp_path / "fax-test-points-v1.json"
-    plan = _opening_plan()
+    plan = fax_opening_plan()
     with _configured_server(db, source.root.parent, points) as server:
         configure_fax_test_points(server, tmp_path)
         url = server.base_url + "/run-containers/pre-alpha/fax-reference"
@@ -410,7 +433,15 @@ def test_fax_opening_plan_survives_restart_without_using_the_w1_ranking(tmp_path
         ranking = load_saved_ranking_component(saved.payload, **scope)
         assert not ranking.tournament_ranking_snapshot_authorities
         assert not load_saved_run_entry_decision_slots(saved.payload, **scope)
+        (lifecycle,) = load_saved_lifecycle(saved.payload, **scope)
+        assert not lifecycle.policy.requires_turn_pro
+        assert len({p.player_id for p in lifecycle.players if p.status == "active"}) == 1000
+        events = CalendarPackageRunAdapter.project_calendar(packages, package_id=version.package_id).calendar.events
+        assert len(events) == 80
+        for event in events:
+            assert not {"native_announcement_week", "entry_timing"} & event.event_level_overrides.keys()
         clock = RunCalendar.from_metadata(saved.payload["run"]["run_calendar"])
         _check_opening_timing(reopened.base_url + branch, version.package_id, clock, plan["edition_ids"])
         _check_no_w1_substitution(reopened.base_url, branch, profile, path)
+        _check_next_entry_windows(reopened.base_url + branch, packages, version.package_id, clock, path)
     assert compute_source_tree_hash(source.root) == FAX_REFERENCE_V1_SOURCE_TREE_HASH

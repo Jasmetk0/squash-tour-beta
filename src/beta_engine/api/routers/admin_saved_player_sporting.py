@@ -56,18 +56,23 @@ def _read_sporting_profile(repository, selection):
         )
 
 
-@router.get("/player-profiles/{player_id}/attributes", response_model=SavedPlayerSportingProfile)
-def get_saved_player_sporting_profile(
+def _select_saved_player(
     run_id: str,
     branch_id: str,
     player_id: Annotated[str, Path(min_length=1, max_length=128, pattern=r"^\S(?:.*\S)?$")],
-    runtime: Annotated[ApiRuntime, Depends(get_runtime)],
     expected_saved_head: Annotated[str, Query(min_length=1, max_length=128)],
-) -> SavedPlayerSportingProfile:
-    """Read the selected player's attributes from the requested current Saved HEAD."""
-    selection = _SavedPlayerSelection(
+) -> _SavedPlayerSelection:
+    return _SavedPlayerSelection(
         run_id=run_id, branch_id=branch_id, saved_head=expected_saved_head, player_id=player_id,
     )
+
+
+@router.get("/player-profiles/{player_id}/attributes", response_model=SavedPlayerSportingProfile)
+def get_saved_player_sporting_profile(
+    selection: Annotated[_SavedPlayerSelection, Depends(_select_saved_player)],
+    runtime: Annotated[ApiRuntime, Depends(get_runtime)],
+) -> SavedPlayerSportingProfile:
+    """Read the selected player's attributes from the requested current Saved HEAD."""
     try:
         return _read_sporting_profile(runtime.repository, selection)
     except (ValueError, KeyError, TypeError) as exc:

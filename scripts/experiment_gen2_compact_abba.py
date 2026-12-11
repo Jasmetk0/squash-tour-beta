@@ -18,6 +18,7 @@ DRAW_SIZE = 4
 REFERENCE_WEEKS = 3
 MEASURED_WEEKS = 2
 WORKERS = 2
+L5_ENV = {"G2_L5": "1", "G2_SHARE": "1", "G2_INCR": "1"}
 
 
 def drive(*args, env, timeout):
@@ -61,7 +62,7 @@ def build_fixture(out, env):
     drive("l2-replay", reference, replay, "--log", import_log,
           "--start-seq", sequence, "--until-seq", sequence, env=env, timeout=180)
     records(import_log)
-    drive("l5-migrate", replay, source, env=env, timeout=180)
+    drive("l5-migrate", replay, source, env={**env, **L5_ENV}, timeout=180)
     # No runner or writer is live. Back up the complete SQLite database once,
     # then copy the same immutable pages to each fresh measurement process.
     with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as db, closing(
@@ -127,7 +128,7 @@ def run(out):
             raise ValueError(f"Fixture copy changed before {log.name}")
         drive("l2-drive", store, "--log", log, "--weeks", MEASURED_WEEKS,
               "--editions", EDITIONS, "--size", DRAW_SIZE, timeout=270,
-              env={**env, "G2_L5": "1", "G2_SHARE": "1", "G2_INCR": "1", "G2_SPORT": "1",
+              env={**env, **L5_ENV, "G2_SPORT": "1",
                    "G2_PARALLEL": str(WORKERS), "G2_PARALLEL_TRANSFER": "json",
                    "G2_PARALLEL_INPUT": mode})
         sample = summarize(log, mode)

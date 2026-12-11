@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: experiment-gen2-compact-abba-20261211
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   pilot:

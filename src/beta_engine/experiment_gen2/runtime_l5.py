@@ -55,6 +55,7 @@ import heapq
 import json
 import os
 import time
+from itertools import islice
 from unittest import mock
 
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
@@ -88,6 +89,24 @@ from beta_engine.experiment_gen2.runtime_l2 import (
 def _official_bytes(value):
     """``calendar_official._hash`` encoding (note: ASCII-escaped, unlike canonical_hash)."""
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _official_ranking_input_fingerprint(players, ordered_results, calendar_metadata):
+    """Hash the canonical ranking input without joining the entire result history."""
+    digest = hashlib.sha256()
+    digest.update(b'{"players":')
+    digest.update(_official_bytes(players))
+    digest.update(b',"results":[')
+    results = iter(ordered_results)
+    separator = b""
+    while batch := tuple(islice(results, 512)):
+        digest.update(separator)
+        digest.update(b",".join(batch))
+        separator = b","
+    digest.update(b'],"run_calendar":')
+    digest.update(_official_bytes(calendar_metadata))
+    digest.update(b"}")
+    return digest.hexdigest()
 
 
 def _ORIGINAL_CP_FINGERPRINT(cp):
@@ -694,9 +713,7 @@ class L5Runtime(L2Runtime):
                         for r in kwargs["results"] if r.edition_id not in closed[1])
         merged = heapq.merge(closed[0], window, key=lambda item: (item[0], item[1]))
         players = [p.model_dump(mode="json") for p in sorted(kwargs["players"], key=lambda p: p.player_id)]
-        text = (b'{"players":' + _official_bytes(players) + b',"results":['
-                + b",".join(item[2] for item in merged) + b'],"run_calendar":' + _official_bytes(meta) + b"}")
-        return hashlib.sha256(text).hexdigest()
+        return _official_ranking_input_fingerprint(players, (item[2] for item in merged), meta)
 
     def closed_result_texts(self, meta):
         """Sorted (edition_id, player_id, bytes) of every closed result, and the closed Edition ids."""

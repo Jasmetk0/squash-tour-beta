@@ -67,7 +67,7 @@ def segment(args):
             if action == "next-slot":
                 self.slot += result["execute"]
             if action in ("transition", "season-transition"):
-                self.transition = result["execute"]
+                self.transition_wall = result["execute"]
                 self.boundary = action
             self.history += self.rt.timers.get("life_history", 0)
             self.closing += self.rt.timers.get("close", 0)
@@ -85,7 +85,7 @@ def segment(args):
 
         def measure_week(self, number):
             self.commands = self.saves = self.history = self.closing = 0
-            self.slot = self.transition = self.save_wall = self.save_cpu = 0
+            self.slot = self.transition_wall = self.save_wall = self.save_cpu = 0
             self.proof = hashlib.sha256()
             rt, pool = self.rt, self.pool
             before = dict(pool.stats)
@@ -105,7 +105,7 @@ def segment(args):
             emit("week", n=number, start=[week["season_index"], week["week"]],
                  end=[rt.cp.week.season_index, rt.cp.week.week], action=self.boundary,
                  wall=wall, cpu=cpu, worker_cpu=worker_cpu, save=self.save_wall, save_cpu=self.save_cpu,
-                 transition=self.transition, life_history=self.history, closing=self.closing, slots=self.slot,
+                 transition=self.transition_wall, life_history=self.history, closing=self.closing, slots=self.slot,
                  pool_s=pool.stats["seconds"] - before["seconds"], matches=pool.stats["matches"] - before["matches"],
                  worker_hwm_sum_mib=pool.stats.get("worker_hwm_mb", 0),
                  transfer=pool.stats["transfer_bytes"] - before["transfer_bytes"],

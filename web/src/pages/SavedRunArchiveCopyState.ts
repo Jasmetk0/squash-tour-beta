@@ -13,6 +13,22 @@ export type ArchiveCopyProps = {
   onActivity: (activity: ArchiveCopyActivity) => boolean
 }
 type PendingCopy = {file: File; review: ArchiveCopyPreview; audit: ArchiveCopyAudit}
+type CopyDecision = {
+  name: string
+  review: ArchiveCopyPreview | null
+  consent: boolean
+  audit: ArchiveCopyAudit
+}
+
+/** Capture the reviewed inputs once; an uncertain command keeps its original snapshot. */
+function captureCopyCommand(file: File, decision: CopyDecision, pending: PendingCopy | null): PendingCopy | null {
+  const {review,consent,audit} = decision
+  if (!review?.can_copy || !consent || !audit.operatorLabel.trim() || !audit.auditReason.trim()) return null
+  return pending ?? {
+    file, review,
+    audit: {operatorLabel: audit.operatorLabel.trim(), auditReason: audit.auditReason.trim()}
+  }
+}
 const reviewAgainCodes = new Set([
   'stale_copy_preview','copy_identity_conflict','command_id_reused',
   'copy_source_changed','copy_candidate_changed','copy_plan_changed'
@@ -29,9 +45,9 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
   const [error,setError] = useState<string | null>(null)
   const [busy,setBusy] = useState<'preview' | 'confirm' | null>(null)
   const [pending,setPending] = useState<PendingCopy | null>(null)
-  const decision = useRef({
+  const decision = useRef<CopyDecision>({
     name: '',
-    review: null as ArchiveCopyPreview | null,
+    review: null,
     consent: false,
     audit: {operatorLabel: '', auditReason: ''}
   })
@@ -128,23 +144,7 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
     }
   }
 
-  const confirm = async () => {
-    const activeReview = decision.current.review
-    const audit = decision.current.audit
-    if (disabled || inFlight.current || completed.current || !activeReview?.can_copy ||
-        !decision.current.consent || !audit.operatorLabel.trim() || !audit.auditReason.trim()) return
-    if (!onActivity('confirm')) return
-    const command = pendingRef.current ?? {
-      file, review: activeReview,
-      audit: {operatorLabel: audit.operatorLabel.trim(), auditReason: audit.auditReason.trim()}
-    }
-    pendingRef.current = command
-    setPending(command)
-    const current = ++generation.current
-    const controller = new AbortController()
-    inFlight.current = controller
-    setBusy('confirm')
-    setError(null)
+  const sendConfirmedCopy = async (command: PendingCopy, current: number, controller: AbortController) => {
     try {
       const result = await confirmArchiveCopy(command.file,command.review,command.audit,controller.signal)
       if (current !== generation.current || controller.signal.aborted) return
@@ -160,6 +160,20 @@ export function useSavedRunArchiveCopy(props: ArchiveCopyProps, refreshMessage: 
       if (inFlight.current === controller) inFlight.current = null
       if (current === generation.current) setBusy(null)
     }
+  }
+
+  const confirm = async () => {
+    if (disabled || inFlight.current || completed.current) return
+    const command = captureCopyCommand(file,decision.current,pendingRef.current)
+    if (!command || !onActivity('confirm')) return
+    pendingRef.current = command
+    setPending(command)
+    const current = ++generation.current
+    const controller = new AbortController()
+    inFlight.current = controller
+    setBusy('confirm')
+    setError(null)
+    await sendConfirmedCopy(command,current,controller)
   }
 
   return {

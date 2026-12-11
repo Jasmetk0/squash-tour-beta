@@ -154,13 +154,17 @@ function checkSourceBinding(value: ArchiveCopyPreview, archive: SavedBranchImpor
   if (request.targetDisplayName !== undefined && value.target_display_name !== request.targetDisplayName) invalid()
 }
 
-function checkIdentityInventory(value: ArchiveCopyPreview, archive: SavedBranchImportPreview): void {
-  const entries = value.plan.identities
+/** All allocated identities must be unique and separate from every archived identity. */
+function checkIdentityAllocation(entries: ArchiveCopyIdentity[]): void {
   const sources = new Set(entries.map(entry => entry.source_id))
   const targets = new Set(entries.map(entry => entry.target_id))
   const sourceKeys = new Set(entries.map(entry => entry.kind + ':' + entry.source_id))
   if (targets.size !== entries.length || sourceKeys.size !== entries.length) invalid()
   if (entries.some(entry => sources.has(entry.target_id))) invalid()
+}
+
+function checkIdentityInventory(value: ArchiveCopyPreview, archive: SavedBranchImportPreview): void {
+  checkIdentityAllocation(value.plan.identities)
   if (!sameIds(copyIdentities(value,'run').map(entry => entry.source_id),[archive.run_id])) invalid()
   if (!sameIds(copyIdentities(value,'branch').map(entry => entry.source_id),archive.branches.map(row => row.branch_id))) invalid()
   if (!sameIds(copyIdentities(value,'revision').map(entry => entry.source_id),archive.history.map(row => row.revision_id))) invalid()

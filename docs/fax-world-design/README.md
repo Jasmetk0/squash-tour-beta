@@ -34,6 +34,7 @@ produkčních balíčků jsou samostatné kroky.
 
 | Soubor | Co v něm rozvíjíme |
 | --- | --- |
+| [GEOGRAPHY_BASELINE.md](GEOGRAPHY_BASELINE.md) | Velmi předběžný Woorld FAX export: inventura a otevřené geografické otázky |
 | [WORLD_DESIGN.md](WORLD_DESIGN.md) | Tvůrčí osnova světa, kontrasty zemí a šablona jejich návrhu |
 | [PACKAGE_PLAN.md](PACKAGE_PLAN.md) | Kam jednotlivé části obsahu patří a jak se skládají |
 | [WORKING_NOTES.md](WORKING_NOTES.md) | Potvrzený kalendář a B1, rozlišení obecného kontextu, FAX katalog B2 a další návrhy |

@@ -1,6 +1,7 @@
 """Historical W52 Run setup through the existing ATP reference package APIs."""
 
 from collections import Counter
+from datetime import date
 from urllib.parse import quote
 
 import pytest
@@ -12,7 +13,62 @@ from test_simulation_api import ApiServer, _request
 pytestmark = pytest.mark.pr_critical
 
 
-def test_atp_1990_reference_setup_saves_earth_and_tour_on_the_same_run(tmp_path):
+def _grand_slam_reference_fixture():
+    """Test-only source with independent category, series and calendar packages."""
+    kinds = {
+        "Category": "tennis.grand_slam.category.test_reference.v1",
+        "Series": "tennis.grand_slam.series.test_reference.v1",
+        "Calendar": "tennis.grand_slam.occurrence.test_reference.v1",
+    }
+    ids = {kind: f"test_grand_slam_{kind.lower()}" for kind in kinds}
+
+    def entity(kind, key, payload, references=()):
+        return {
+            "source_entity_id": key, "entity_kind": kinds[kind],
+            "scope": kinds[kind], "payload": payload, "references": list(references),
+        }
+
+    def reference(kind, key):
+        return {
+            "source_package_id": ids[kind], "source_entity_id": key,
+            "expected_entity_kind": kinds[kind],
+        }
+
+    series_ids = ("major_one", "major_two", "major_three", "major_four")
+    entities = {
+        "Category": [entity("Category", "grand_slam", {"name": "Test Grand Slam"})],
+        "Series": [
+            entity("Series", series_id, {"category_id": "grand_slam"},
+                   [reference("Category", "grand_slam")])
+            for series_id in series_ids
+        ],
+        "Calendar": [
+            entity("Calendar", f"{year}_{series_id}", {
+                "reference_year": year,
+                "series_id": series_id,
+                "start_date": date.fromisocalendar(year, week, 1).isoformat(),
+                "end_date": date.fromisocalendar(year, week + 1, 7).isoformat(),
+            }, [reference("Series", series_id)])
+            for year in (1990, 1991)
+            for series_id, week in zip(series_ids, (3, 22, 26, 35), strict=True)
+        ],
+    }
+    return {
+        "package_type": "Setup",
+        "package_id": "test_grand_slam_setup",
+        "source_version": 1,
+        "explicit_scope": list(kinds.values()),
+        "children": [
+            {
+                "package_type": kind, "package_id": ids[kind], "source_version": 1,
+                "explicit_scope": [kinds[kind]], "entities": entities[kind],
+            }
+            for kind in kinds
+        ],
+    }
+
+
+def test_atp_1990_reference_setup_preserves_separate_tour_sources(tmp_path):
     database_url = f"sqlite:///{tmp_path / 'atp-1990-reference-setup.db'}"
     calendar = {
         "weeks_per_year": 52,
@@ -49,9 +105,12 @@ def test_atp_1990_reference_setup_saves_earth_and_tour_on_the_same_run(tmp_path)
         assert code == 200 and world_preview["can_confirm"], world_preview
 
         tour_source = packages_url + "/source-atp-reference-calendar/"
+        grand_slam = _grand_slam_reference_fixture()
+        tour_versions = None
         for source, command_id in (
             (world_source, "install-atp-earth"),
             (tour_source, "install-atp-reference-calendar"),
+            (packages_url + "/", "install-grand-slam-fixture"),
         ):
             if source == world_source:
                 preview = world_preview
@@ -59,11 +118,18 @@ def test_atp_1990_reference_setup_saves_earth_and_tour_on_the_same_run(tmp_path)
                     **selection,
                     "expected_selection_fingerprint": preview["selection_fingerprint"],
                 }
-            else:
+            elif source == tour_source:
                 code, preview = _request("POST", source + "preview", {})
                 assert code == 200, preview
                 assert not preview["invalid"] and not preview["conflicts"]
                 selection_args = {}
+            else:
+                selection_args = {"document": grand_slam}
+                code, preview = _request("POST", source + "preview", selection_args)
+                assert code == 200, preview
+                assert not preview["invalid"] and not preview["conflicts"]
+                assert not preview["unresolved"]
+                assert len(preview["additions"]) == 13
             assert preview["saved_head_revision_id"] == saved_head
             code, staged = _request("POST", source + "confirm", {
                 **selection_args,
@@ -86,13 +152,36 @@ def test_atp_1990_reference_setup_saves_earth_and_tour_on_the_same_run(tmp_path)
             assert new_head != saved_head
             assert saved["working_draft"]["status"] == "clean"
             saved_head = new_head
+            if source == tour_source:
+                code, tour_packages = _request("GET", packages_url)
+                assert code == 200, tour_packages
+                tour_versions = {
+                    version["package_id"]: version
+                    for version in tour_packages["state"]["package_versions"]
+                }
 
         code, saved_packages = _request("GET", packages_url)
         assert code == 200, saved_packages
         packages = saved_packages["state"]
-        assert {version["package_id"] for version in packages["package_versions"]} >= {
-            "atp_earth", CALENDAR_SETUP_ID,
-        }
+        versions = {version["package_id"]: version for version in packages["package_versions"]}
+        assert tour_versions is not None
+        assert set(tour_versions) >= {"atp_earth", CALENDAR_SETUP_ID}
+        assert {key: versions[key] for key in tour_versions} == tour_versions
+        grand_slam_ids = {child["package_id"] for child in grand_slam["children"]}
+        assert set(versions) - set(tour_versions) == grand_slam_ids | {grand_slam["package_id"]}
+        for child in grand_slam["children"]:
+            installed = {
+                row["source_entity_id"]: (row["payload"], row["references"])
+                for row in packages["entities"]
+                if row["source_package_id"] == child["package_id"]
+            }
+            assert installed == {
+                row["source_entity_id"]: (
+                    row["payload"],
+                    [{"minimum_schema_version": 1, **ref} for ref in row["references"]],
+                )
+                for row in child["entities"]
+            }
 
     with ApiServer(database_url=database_url) as reopened:
         packages_url = reopened.base_url + packages_path

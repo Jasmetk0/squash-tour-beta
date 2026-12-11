@@ -153,7 +153,8 @@ def main():
             args=["--no-sandbox", "--disable-dev-shm-usage"],
         )
         with serve(backend, artifacts / "api.log", api + "/health"):
-            page = browser.new_page()
+            context = browser.new_context()
+            page = context.new_page()
             page.set_default_timeout(120_000)
             run = create_earth_run(page, web)
             run_id, branch_id = run["run_id"], run["viewer_branch_id"]
@@ -175,8 +176,7 @@ def main():
             )
             # The World editor keeps its local selection after Save. Open the
             # next Admin tool in its own tab instead of bypassing its exit guard.
-            world_page = page
-            page = world_page.context.new_page()
+            page = context.new_page()
             page.set_default_timeout(120_000)
             select_target(page, admin, run_id, branch_id)
             expect(page.get_by_role("heading", name="Preview and conflicts", exact=False)).to_be_visible()
@@ -212,7 +212,7 @@ def main():
                 "expected_draft_version": staged["draft_version"],
             })
             saved_head = saved["saved_revision"]["revision_id"]
-            page.context.close()
+            context.close()
 
         with serve(backend, artifacts / "api.log", api + "/health"):
             draft_before = request("GET", draft_url, 200)

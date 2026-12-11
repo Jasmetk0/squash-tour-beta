@@ -150,6 +150,24 @@ def _dirty_other_run(server):
     return run_id, branch_id, fork
 
 
+def _expected_sporting_activity_conflict(archive):
+    # The pre-existing recovery projection accepts Viewer-selection Saves.
+    # Keep its exact rejection of this valid sporting Save across recovery.
+    [audit] = archive.audits
+    [revision] = [
+        item for item in archive.revisions if item.revision_id == audit.saved_revision_id
+    ]
+    assert audit.event_kind == "saved_revision_created"
+    assert revision.kind == "authoritative_simulation"
+    return 409, {"detail": {
+        "code": "saved_revision_recovery_activity_conflict",
+        "message": (
+            f"save audit event {audit.audit_event_id!r} points to "
+            "an incompatible Saved Revision kind"
+        ),
+    }}
+
+
 def prepare_application_database(server, raw, database):
     archive = Archive(raw)
     preview = upload_preview(server, raw)
@@ -171,7 +189,7 @@ def prepare_application_database(server, raw, database):
     other_root = f"/run-containers/{other_run}/branches/"
     paths = [
         manual_root + "/saved-revisions",
-        manual_root + "/saved-revision-recovery-activity",
+        other_root + other_branch + "/saved-revision-recovery-activity",
         other_root + other_branch + "/saved-revisions",
         other_root + fork + "/saved-revisions",
         other_root + other_branch + "/working-draft",
@@ -183,6 +201,8 @@ def prepare_application_database(server, raw, database):
         "raw": raw, "preview": preview, "receipt": receipt,
         "run_id": run_id, "branch_id": branch_id, "other_run_id": other_run,
         "paths": paths,
+        "sporting_activity_path": manual_root + "/saved-revision-recovery-activity",
+        "sporting_activity_response": _expected_sporting_activity_conflict(archive),
     }
 
 
@@ -210,7 +230,12 @@ def committed_wal_preference(server, source, run_id):
 
 
 def capture_application_views(server, fixture):
-    return {path: get_json(server, path) for path in fixture["paths"]}
+    views = {path: get_json(server, path) for path in fixture["paths"]}
+    path = fixture["sporting_activity_path"]
+    response = _request("GET", server.base_url + path)
+    assert response == fixture["sporting_activity_response"]
+    views[path] = response
+    return views
 
 
 def assert_restored_application(server, fixture, expected, replay):

@@ -242,12 +242,15 @@ def _incremental_checkpoint_fingerprint(value, scope):
     if shared == 0 and auxiliary is None and not collect:
         shared, keys = _resume_from_memo(entry, value, events, hashes)
     elif shared == 0:
-        # A chain that also collects the comparison hash never resumes (that
-        # hash needs every event), but the prefix states it computes from the
-        # actual bytes are recorded under their value keys like any other, so
-        # a later operation on an equal history (the context read after a cold
-        # validation) does not encode the whole history again.
-        keys = prefix_memo.chain_keys(entry['head'], value.events)
+        # Collection always hashes the actual events, including the comparison
+        # stream. A cold Saved read already seeded the value memo from the
+        # decoded history. Avoid serializing a second, reconstructed chain
+        # solely to warm that memo again. This is a cache admission decision:
+        # no key, hash state or verdict passes between the two histories.
+        seeded = any(other is not chain and other['keys'] is not None
+                     and len(other['keys']) > 1 for other in chains.values())
+        if not seeded:
+            keys = prefix_memo.chain_keys(entry['head'], value.events)
     else:
         # The chain grows by appended events (a replay applies one slot at a
         # time). Its value keys were computed together with the states they

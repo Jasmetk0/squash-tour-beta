@@ -331,6 +331,42 @@ def test_a_collecting_cold_validation_seeds_the_next_operation_on_an_equal_histo
     assert _encodings(monkeypatch, shorter) == cold - events
 
 
+def test_collecting_replay_hashes_a_second_chain_without_reseeding_its_root(raw_checkpoint, monkeypatch):
+    from beta_engine.domain.tournaments import calendar_global_slots as slots
+
+    saved = _decode(json.loads(raw_checkpoint))
+    rebuilt = _decode(json.loads(raw_checkpoint))
+    memo = _memo()
+    memo.clear()
+    calls = []
+    original = memo._event_key
+
+    def counted(previous, event):
+        calls.append(event)
+        return original(previous, event)
+
+    monkeypatch.setattr(memo, "_event_key", counted)
+    with slots.global_replay_projection_scope():
+        assert saved.fingerprint == _full(saved)
+        assert len(calls) == len(saved.events)
+        projection = slots._replay_projections.get()
+        projection["collect_checkpoint_value_hashes"] = True
+        calls.clear()
+        # The reconstructed events are independent models over the same root.
+        for count in range(1, len(rebuilt.events) + 1):
+            step = saved.model_copy(update={"events": rebuilt.events[:count]})
+            assert step.fingerprint == _full(step)
+        changed = saved.model_copy(update={"events": tuple(reversed(rebuilt.events))})
+        assert changed.fingerprint == _full(changed) != saved.fingerprint
+        ordered = json.loads(json.dumps(changed.model_dump(mode="json"), sort_keys=True))
+        assert projection["checkpoint_value_hashes"][changed.fingerprint] == hashlib.sha256(
+            to_json(ordered, inf_nan_mode="constants")).digest()
+        assert not calls
+        # A separate root starts its own chain, even for equal contents.
+        assert rebuilt.fingerprint == saved.fingerprint
+        assert len(calls) == len(rebuilt.events)
+
+
 def test_truncated_reordered_and_replaced_histories_hash_to_their_own_full_hash(raw_checkpoint):
     original = _decode(json.loads(raw_checkpoint))
     assert _fingerprint(original) == _full(original)

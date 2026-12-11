@@ -38,7 +38,8 @@ jobs:
         working-directory: engine
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
-      - name: Prepare real 512-player Saved v2 Working draft
+      - id: prepare
+        name: Prepare real 512-player Saved v2 Working draft
         working-directory: engine
         run: |
           python "$GITHUB_WORKSPACE/harness/scripts/diagnostic_native_save_rss.py" \
@@ -49,6 +50,7 @@ jobs:
           python "$GITHUB_WORKSPACE/harness/scripts/diagnostic_native_save_rss.py" \
             inspect "$GITHUB_WORKSPACE/profile"
       - name: Attribute Python allocations retained after cold Inspect
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         working-directory: engine
         run: |
           python "$GITHUB_WORKSPACE/harness/scripts/diagnostic_native_save_rss.py" \
@@ -60,3 +62,25 @@ jobs:
           path: profile/*.json
           if-no-files-found: ignore
           retention-days: 14
+
+  inspect-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONHASHSEED: '0'
+      PYTHONPATH: src:.:tests/api
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 048a4f50b0675b8a787eb81ef106f70e6cc9b389
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - name: Check existing read-only and dirty Inspect contracts
+        run: |
+          GITHUB_EVENT_NAME=native_tour_api_acceptance python -m pytest -q \
+            tests/api/test_calendar_tour_inspection_decode.py::test_every_read_state_matches_the_original_round_trip \
+            tests/api/test_calendar_global_slots.py::test_global_draft_read_projects_only_verified_run_and_falls_back_on_changed_bytes

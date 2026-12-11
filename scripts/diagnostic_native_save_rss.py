@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import ctypes
 import gc
+import hashlib
+import itertools
 import json
 import os
 import sqlite3
@@ -112,6 +114,55 @@ def measure(out):
     work.unlink()
 
 
+def persisted_authority(database):
+    """Emit the same JSON-native types for the immutable input and reopened database."""
+    history = repro.history(database)
+    history["working_drafts"] = [list(row) for row in history["working_drafts"]]
+    uri = database.resolve().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as db:
+        db.row_factory = sqlite3.Row
+        drafts = [dict(row) for row in db.execute("SELECT * FROM branch_working_drafts ORDER BY draft_id")]
+        # Keep the byte content of every string/blob, including all native Working
+        # and Saved rows, in the digest. Stream the dump after measuring memory.
+        dump = hashlib.sha256()
+        for statement in db.iterdump():
+            data = statement.encode("utf-8")
+            dump.update(len(data).to_bytes(8, "big"))
+            dump.update(data)
+        native = {}
+        for table in ("calendar_tour_authorities", "calendar_player_sporting_checkpoints"):
+            records = []
+            for row in db.execute(f"SELECT * FROM {table} ORDER BY run_id, branch_id"):
+                fields = {}
+                for name, value in dict(row).items():
+                    if isinstance(value, str) and len(value) > 256:
+                        raw = value.encode("utf-8")
+                        fields[name] = {"utf8_bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+                    else:
+                        fields[name] = value
+                records.append(fields)
+            native[table] = records
+    return {"history": history, "branch_working_drafts": drafts, "native": native,
+            "complete_sql_dump_sha256": dump.hexdigest()}
+
+
+def field_differences(before, after, path=""):
+    """Report changed fields while retaining both full snapshots as evidence."""
+    if isinstance(before, dict) and isinstance(after, dict):
+        changed = []
+        for key in sorted(before.keys() | after.keys()):
+            field = f"{path}.{key}" if path else key
+            if key not in before or key not in after:
+                changed.append(field)
+            else:
+                changed.extend(field_differences(before[key], after[key], field))
+        return changed
+    if isinstance(before, list) and isinstance(after, list) and len(before) == len(after):
+        return [field for index, (left, right) in enumerate(zip(before, after))
+                for field in field_differences(left, right, f"{path}[{index}]")]
+    return [] if before == after else [path]
+
+
 def inspect_memory(out, *, with_trace=False):
     fixture = json.loads((out / "fixture.json").read_text(encoding="utf-8"))
     label = "trace" if with_trace else "inspect"
@@ -120,7 +171,17 @@ def inspect_memory(out, *, with_trace=False):
     repro.install_request_log(setup_timeout=600 if with_trace else 300)
     repro.deterministic_ids("native-inspect-rss-512-measure")
     sample = {}
-    with repro.start(work) as server:
+    versions = {}
+    # Only PRAGMA data_version is sampled in the observed process. It catches
+    # commits by other connections even if a subsequent write restores the data.
+    observer = sqlite3.connect(work.resolve().as_uri() + "?mode=ro", uri=True)
+
+    def data_version():
+        return observer.execute("PRAGMA data_version").fetchone()[0]
+
+    versions["before_start"] = data_version()
+    with closing(observer), repro.start(work) as server:
+        versions["before_inspect"] = data_version()
         if with_trace:
             tracemalloc.start(10)
             gc.collect()
@@ -150,13 +211,29 @@ def inspect_memory(out, *, with_trace=False):
                  "bytes_delta": item.size_diff, "count_delta": item.count_diff}
                 for item in groups if item.size_diff > 0
             ][:25]
+            stacks = end.compare_to(start, "traceback")
+            positive_stacks = (item for item in stacks if item.size_diff > 0)
+            sample["top_allocation_stacks"] = [
+                {"bytes_delta": item.size_diff, "count_delta": item.count_diff,
+                 "frames": [f"{frame.filename}:{frame.lineno}" for frame in item.traceback]}
+                for item in itertools.islice(positive_stacks, 10)
+            ]
             tracemalloc.stop()
-    after = repro.history(work)
-    if after != fixture["before"]:
-        raise ValueError("Cold Inspect changed persisted Saved authority")
+        versions["after_inspect"] = data_version()
+    # Read the unmodified fixture and the measured copy only after taking all
+    # samples, so materializing history/SQL dump cannot pollute RSS or tracing.
+    before = persisted_authority(out / "input.sqlite")
+    after = persisted_authority(work)
+    fixture_changes = field_differences(fixture["before"], before["history"])
+    changes = field_differences(before, after)
     record = {"environment": repro.environment_record(Path.cwd()), "fixture_sha256": fixture["sha256"],
-              "players": fixture["players"], "steps": sample, "requests": repro.REQUEST_LOG}
+              "players": fixture["players"], "steps": sample, "requests": repro.REQUEST_LOG,
+              "sqlite_data_versions": versions, "before": before, "after": after,
+              "fixture_history_differences": fixture_changes, "persisted_field_differences": changes}
     write_record(out / f"{label}.json", f"COLD_RSS_{label.upper()}", record)
+    if fixture_changes or changes or versions["after_inspect"] != versions["before_inspect"]:
+        raise ValueError(f"{label} fixture differences {fixture_changes}; SQL differences {changes}; "
+                         f"data versions {versions}")
     work.unlink()
 
 

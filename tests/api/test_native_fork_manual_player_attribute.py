@@ -15,8 +15,9 @@ from tests.api.test_player_generation_calendar_gate import _dump
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 
 
-def _player(tour, player_id):
-    code, body = _request("GET", tour.url + f"/players/{player_id}")
+def _player(tour, player_id, *, for_edit=False):
+    query = "?include_attribute_edit=true" if for_edit else ""
+    code, body = _request("GET", tour.url + f"/players/{player_id}" + query)
     assert code == 200, body
     return body
 
@@ -132,7 +133,8 @@ def test_manual_attribute_set_is_scoped_confirmed_saved_and_replayed(tmp_path):
         opening = target.view()
         player_id = opening["players"][0]["player_id"]
         peer_id = opening["players"][1]["player_id"]
-        prior = _player(target, player_id)
+        assert "manual_attribute_edit" not in _player(target, player_id)
+        prior = _player(target, player_id, for_edit=True)
         peer_before = _player(target, peer_id)["record"]
         before = _dump(path)
         request, impact, expected_record = _review_set(target, opening, prior)
@@ -178,7 +180,7 @@ def test_manual_attribute_set_rejects_an_inherited_open_slot(tmp_path, prepared_
         view = target.view()
         assert view["next_slot"]["completed"] == 1
         assert view["next_slot"]["remaining"] == 3
-        player = _player(target, view["players"][0]["player_id"])
+        player = _player(target, view["players"][0]["player_id"], for_edit=True)
         assert player["manual_attribute_edit"] == {
             "tour_fingerprint": view["tour_fingerprint"],
             "sporting_started": True,

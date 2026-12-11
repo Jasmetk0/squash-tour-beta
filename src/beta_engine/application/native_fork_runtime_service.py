@@ -81,6 +81,16 @@ def _copy_append_payload_without_replaced_runtime(source):
     return deepcopy(kept)
 
 
+def _player_attribute_edit_basis(runtime, draft, sources):
+    from beta_engine.domain.native_fork_runtime import ForkCompetitionView
+
+    checkpoint = ForkCompetitionView(runtime, sources.checkpoint)
+    return {
+        "tour_fingerprint": tour_fingerprint(runtime, draft.draft_version),
+        "sporting_started": attribute_week_has_started(checkpoint),
+    }
+
+
 @dataclass
 class NativeForkRuntimeService:
     repository: object
@@ -292,20 +302,12 @@ class NativeForkRuntimeService:
             ),
         }
 
-    def player(self, *, run_id, branch_id, player_id):
-        from beta_engine.domain.native_fork_runtime import ForkCompetitionView
-
+    def player(self, *, run_id, branch_id, player_id, include_attribute_edit=False):
         with self.repository._session_factory() as session, native_read_proof_scope():
             session.execute(text("BEGIN"))
             _, _, revision, draft, _, current, _, sources = self._context(
                 session, run_id, branch_id
             )
-            edit = {
-                "tour_fingerprint": tour_fingerprint(current, draft.draft_version),
-                "sporting_started": attribute_week_has_started(
-                    ForkCompetitionView(current, sources.checkpoint)
-                ),
-            }
             record = next(
                 (p for p in current.players if p.player_id == player_id), None
             )
@@ -324,16 +326,18 @@ class NativeForkRuntimeService:
             history = player_turn_pro_history(
                 identity, current.lifecycle.policy, tour_turn_pro_decisions(current.tour)
             )
-            return {
+            result = {
                 "run_id": run_id,
                 "branch_id": branch_id,
                 "saved_head_revision_id": revision.revision_id,
                 "checkpoint_fingerprint": current.checkpoint_fingerprint,
                 "record": record.model_dump(mode="json"),
                 "lifecycle": identity.model_dump(mode="json"),
-                "manual_attribute_edit": edit,
                 **({"turn_pro": history} if history is not None else {}),
             }
+            if include_attribute_edit:
+                result["manual_attribute_edit"] = _player_attribute_edit_basis(current, draft, sources)
+            return result
 
     def preview(self, *, run_id, branch_id, command):
         with self.repository._session_factory() as session, native_read_proof_scope():

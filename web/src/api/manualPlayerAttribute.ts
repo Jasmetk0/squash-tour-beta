@@ -21,7 +21,7 @@ type Impact = {
   ovr_after: number
 }
 
-type AttributeInput = { name: string; value: number; before: number; operator: string; reason: string }
+export type AttributeInput = { name: string; value: number; before: number; operator: string; reason: string }
 
 export type AttributeReview = {
   command: TourCommand
@@ -39,7 +39,7 @@ function validAttribute(value: unknown): value is number {
 
 export async function readAttributeEditBasis(scope: AttributeEditScope, signal?: AbortSignal) {
   const { runId, branchId, savedHead, playerId } = scope
-  const player = await inspectCalendarTourPlayer(runId, branchId, playerId, signal)
+  const player = await inspectCalendarTourPlayer(runId, branchId, playerId, { signal, includeAttributeEdit: true })
   if (player.run_id !== runId || player.branch_id !== branchId ||
       player.saved_head_revision_id !== savedHead || player.record?.player_id !== playerId) {
     throw Error('Working player source changed. Refresh the selected Branch and try again.')

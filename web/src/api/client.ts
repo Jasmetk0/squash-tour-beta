@@ -365,8 +365,11 @@ export function inspectCalendarTourSeason(run:string,branch:string,season:number
   const query=compare===null?'':`?compare_to=${encodeURIComponent(compare)}`
   return request(calendarTourRoot(run,branch)+'/seasons/'+encodeURIComponent(season)+query)
 }
-export function inspectCalendarTourPlayer(run:string,branch:string,player:string,signal?:AbortSignal):Promise<import('./calendarTour').TourPlayer> {
-  return request(calendarTourRoot(run,branch)+'/players/'+encodeURIComponent(player),{signal})
+export function inspectCalendarTourPlayer(
+  run: string, branch: string, player: string, options?: { signal?: AbortSignal; includeAttributeEdit?: boolean },
+): Promise<import('./calendarTour').TourPlayer> {
+  const query = options?.includeAttributeEdit ? '?include_attribute_edit=true' : ''
+  return request(calendarTourRoot(run,branch)+'/players/'+encodeURIComponent(player)+query,{signal:options?.signal})
 }
 export function previewCalendarTour(run:string,branch:string,command:import('./calendarTour').TourCommand):Promise<import('./calendarTour').TourPreview> {
   return request(calendarTourRoot(run,branch)+'/preview',{method:'POST',body:JSON.stringify(command)})

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   confirmAttribute, readAttributeEditBasis, reviewAttribute,
-  type AttributeEditBasis, type AttributeEditScope, type AttributeReview,
+  type AttributeEditBasis, type AttributeEditScope, type AttributeInput, type AttributeReview,
 } from '../api/manualPlayerAttribute'
 import { formatApiError } from '../utils/apiErrors'
 
@@ -56,16 +56,16 @@ function AttributeInputs({ scope, basis }: { scope: Props; basis: Basis }): JSX.
   const complete = before !== undefined && /^\d{1,3}$/.test(value) && number <= 200 &&
     number !== before && Boolean(operator.trim() && reason.trim())
   const review = useMutation({
-    mutationFn: (previous: number) => reviewAttribute(scope, basis, {
-      name, value: number, before: previous, operator: operator.trim(), reason: reason.trim(),
-    }),
+    mutationFn: (input: AttributeInput) => reviewAttribute(scope, basis, input),
   })
   if (review.data) {
     return <ConfirmAttribute scope={scope} review={review.data} edit={() => review.reset()} />
   }
   return <form onSubmit={event => {
     event.preventDefault()
-    if (complete && before !== undefined && !review.isPending) review.mutate(before)
+    if (complete && before !== undefined && !review.isPending) {
+      review.mutate({ name, value: number, before, operator: operator.trim(), reason: reason.trim() })
+    }
   }}>
     <fieldset disabled={review.isPending}>
       <label>{cs ? 'Atribut' : 'Attribute'}

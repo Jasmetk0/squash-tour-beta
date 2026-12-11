@@ -789,13 +789,16 @@ class CalendarTourService:
         }
 
     @with_paused_cyclic_gc
-    def player(self, *, run_id, branch_id, player_id):
+    def player(self, *, run_id, branch_id, player_id, include_attribute_edit=False):
         from beta_engine.application.native_fork_runtime_service import (
             NativeForkRuntimeService,
             is_native_fork,
         )
         if is_native_fork(self.repository, run_id, branch_id):
-            return NativeForkRuntimeService(self.repository).player(run_id=run_id, branch_id=branch_id, player_id=player_id)
+            return NativeForkRuntimeService(self.repository).player(
+                run_id=run_id, branch_id=branch_id, player_id=player_id,
+                include_attribute_edit=include_attribute_edit,
+            )
         with self.repository._session_factory() as session:
             session.execute(text("BEGIN"))
             ctx, state, _signed = self._context(session, run_id, branch_id)

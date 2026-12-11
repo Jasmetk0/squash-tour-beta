@@ -44,6 +44,7 @@ def request(method, url, expected, body=None):
 
 def select_target(page, url, run_id, branch_id):
     page.goto(url)
+    expect(page).to_have_url(url)
     runs = page.get_by_role("combobox", name="Target Run", exact=True)
     branches = page.get_by_role("combobox", name="Target Branch", exact=True)
     runs.select_option(run_id)
@@ -74,7 +75,9 @@ def create_earth_run(page, web):
 
 
 def apply_package(page, draft_url, previous_head, approval, saved_notice):
-    page.get_by_label(approval, exact=True).check()
+    reviewed = page.get_by_label(approval, exact=True)
+    expect(reviewed).to_be_enabled()
+    reviewed.check()
     page.get_by_role("button", name="Confirm into Working Draft", exact=True).click()
     save = page.get_by_role("button", name="Save revision", exact=True)
     expect(save).to_be_enabled()
@@ -170,7 +173,13 @@ def main():
                 "I reviewed the exact selection, changes and target Branch.",
                 "New Saved Revision saved.",
             )
+            # The World editor keeps its local selection after Save. Open the
+            # next Admin tool in its own tab instead of bypassing its exit guard.
+            world_page = page
+            page = world_page.context.new_page()
+            page.set_default_timeout(120_000)
             select_target(page, admin, run_id, branch_id)
+            expect(page.get_by_role("heading", name="Preview and conflicts", exact=False)).to_be_visible()
             tour_head = apply_package(
                 page, draft_url, world_head,
                 "I reviewed the changes and confirm both historical reference packages.",

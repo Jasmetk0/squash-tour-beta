@@ -2929,3 +2929,18 @@ Saved boundary, component adapters, durable exportable provenance and explicit
 atomic confirmation remain required. Real SQLite tests cover original archive
 v1/v2 input, target restart, name/orphan/Draft collisions and source audit failure;
 execution evidence belongs to final-head CI, not this candidate note.
+
+
+### 2026-12-11 — prepared metadata Run copy (PR #2055 follow-up)
+
+Added the first internal installable copy adapter for full metadata-only Run
+archives: mapped identities, a new current-name Saved boundary and audit, a
+self-contained canonical source witness, full-group validation in archive parsing
+and live reads, and read-only production preparation. Source history is retained;
+unknown component/reference schemas fail closed. Existing cold restore supplies
+actual confirmation/retry/rollback tests for candidate installation, with v1/v2
+exports, source removal, fresh-process reopening and full re-export/re-import.
+No Admin copy confirmation or replacement restore is enabled yet. See
+[docs/RUN_ARCHIVE_METADATA_COPY_V1.md](docs/RUN_ARCHIVE_METADATA_COPY_V1.md) for
+support boundaries and the exact test contracts; CI evidence is attached to the
+PR head, not presumed by this note.

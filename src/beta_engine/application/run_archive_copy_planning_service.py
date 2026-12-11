@@ -79,8 +79,10 @@ def _conflict_inventory(plan):
     )
 
 
-def _target_conflicts(session, plan):
-    rows = conflicts(session, _conflict_inventory(plan))
+def target_copy_conflicts(session, plan, *, prepared_archive=None):
+    """Review all namespace keys, including a prepared copy's new boundary."""
+    inventory = prepared_archive if prepared_archive is not None else _conflict_inventory(plan)
+    rows = conflicts(session, inventory)
     # The existing scanner also checks fresh clean drafts that its importer
     # derives from target Branch IDs. Historical draft references have separate
     # mapped identities and must not collide with an existing mutable draft.
@@ -114,5 +116,5 @@ class RunArchiveCopyPlanningService:
         validate_in_isolated_database(Archive(plan.source_raw))
         with self.repository._session_factory() as session:
             session.execute(text("BEGIN"))
-            target_conflicts = _target_conflicts(session, plan)
+            target_conflicts = target_copy_conflicts(session, plan)
         return ArchiveCopyPlanningPreview(plan, target_conflicts)

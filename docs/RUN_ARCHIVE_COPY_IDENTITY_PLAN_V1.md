@@ -94,3 +94,11 @@ PYTHONPATH=src GITHUB_EVENT_NAME=copy_identity_acceptance python -m pytest tests
 
 Confirmed replacement with a separately recoverable complete target backup is a
 later independent operation.
+
+## Prepared metadata candidate follow-up
+
+The identity-only descriptor and its API remain unchanged. The internal preparation
+service, explicit copy boundary and independently verifiable source witness are
+documented in [RUN_ARCHIVE_METADATA_COPY_V1.md](RUN_ARCHIVE_METADATA_COPY_V1.md).
+This adds no Admin confirmation action and does not widen the supported sporting
+or native component set.

@@ -28,7 +28,10 @@ from beta_engine.domain.run_branch_archive import (
     pack,
     pack_compact,
 )
-from beta_engine.domain.run_revisions import RUN_WORKING_DRAFT_SCHEMA_VERSION
+from beta_engine.domain.run_revisions import (
+    ARCHIVE_COPY_AUDIT_EVENT_KIND,
+    RUN_WORKING_DRAFT_SCHEMA_VERSION,
+)
 from beta_engine.infrastructure.db.storage_faults import (
     STORAGE_FULL,
     StorageUnavailableError,
@@ -967,10 +970,10 @@ class _TransactionHistory:
         ]
 
     def list_branch_revision_audit_events(self, *, branch_id):
-        # The existing recovery validator predates sporting Saves and recognizes
-        # only Viewer-selection and guarded-restore audit semantics. Other audit
-        # kinds are retained byte-for-byte and structurally owner-checked by the
-        # closed archive; do not misclassify sporting Saves as Viewer commands.
+        # The recovery validator checks Viewer-selection, guarded restore and
+        # archive-copy origin pairing. Sporting audit kinds remain byte-for-byte
+        # and structurally owner-checked by the closed archive; they are not
+        # Viewer commands.
         rows = self.session.scalars(
             select(BranchRevisionAuditEventModel).where(
                 BranchRevisionAuditEventModel.branch_id == branch_id
@@ -979,7 +982,7 @@ class _TransactionHistory:
         supported = []
         for row in rows:
             revision = self.session.get(BranchSavedRevisionModel, row.saved_revision_id)
-            if row.event_kind == "branch_restored" or (
+            if row.event_kind in {"branch_restored", ARCHIVE_COPY_AUDIT_EVENT_KIND} or (
                 row.event_kind == "saved_revision_created"
                 and revision.kind == "viewer_branch_selection"
             ):

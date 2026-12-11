@@ -21,6 +21,12 @@ SAVED_REVISION_FORK_WORKING_DRAFT_SCHEMA_VERSION = (
 )
 RUN_WORKING_DRAFT_SCHEMA_VERSION = "run_working_draft_v1"
 RUN_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION = "run_saved_revision_v1"
+# Every derived archive-copy row uses this separate schema. The origin reference
+# and boundary manifest are change-summary fields covered by the Saved hash.
+ARCHIVE_COPY_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION = "run_archive_copy_saved_revision.v1"
+ARCHIVE_COPY_SAVED_REVISION_KIND = "archive_copy_created"
+ARCHIVE_COPY_AUDIT_EVENT_KIND = "archive_copy_created"
+ARCHIVE_COPY_ORIGIN_REFERENCE = "archive_copy_origin_revision_id"
 VIEWER_BRANCH_SELECTION_CHANGE_KIND = "set_viewer_branch"
 VIEWER_BRANCH_SELECTION_SAVED_REVISION_KIND = "viewer_branch_selection"
 SAVED_REVISION_AUDIT_EVENT_KIND = "saved_revision_created"

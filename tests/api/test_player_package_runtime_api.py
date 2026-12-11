@@ -55,15 +55,18 @@ def urls(server, run, branch):
     }
 
 
-def application(command_id):
+def application(command_id, document):
     return {
         "command_id": command_id, "materialize": True,
-        "selected_entities": None, "date_mappings": None, "conflict_resolutions": {},
+        "selected_entities": [
+            leaf.package_id + "/" + entity.source_entity_id
+            for leaf in document.leaf_documents() for entity in leaf.entities
+        ], "date_mappings": {}, "conflict_resolutions": {},
     }
 
 
 def review(server, run, branch, document, *, command="import-synthetic"):
-    body = {"document": document.model_dump(mode="json"), "application": application(command)}
+    body = {"document": document.model_dump(mode="json"), "application": application(command, document)}
     status, preview = _request("POST", urls(server, run, branch)["player"] + "/preview", body)
     assert status == 200, preview
     assert preview["player_review"]["can_apply"], preview
@@ -132,7 +135,10 @@ def test_player_setup_two_runs_save_restart_and_actual_match(tmp_path, width):
             assert _request("GET", base["roster"])[1]["total"] == 0
             assert _request("GET", base["draft"])[1]["status"] == "dirty"
             assert saved_bytes(repo, initial_head) == initial_bytes
-            assert _request("POST", base["player"] + "/confirm", request) == (200, applied)
+            retry_code, retry_receipt = _request("POST", base["player"] + "/confirm", request)
+            assert retry_code == 200 and retry_receipt["already_applied"], retry_receipt
+            assert retry_receipt["state_fingerprint"] == applied["state_fingerprint"]
+            assert retry_receipt["draft_version"] == applied["draft_version"]
             saved = save(server, run, branch)
             saved_id = saved["saved_revision"]["revision_id"]
             code, roster = _request("GET", base["roster"])
@@ -216,7 +222,7 @@ def test_runtime_failure_rolls_back_package_ids_population_lifecycle_draft_and_r
         repo = server.app.state.runtime.repository
         service = RunPackageService(repo)
         document = setup_document(52)
-        options = application("fault-import")
+        options = application("fault-import", document)
         preview = service.preview(
             run_id=run, branch_id=branch, document=document, player_application=options,
         )
@@ -258,6 +264,7 @@ def test_generic_definitions_only_cannot_replace_materialized_source(tmp_path):
         })
         status, generic = _request("POST", base["package"] + "/preview", {"document": changed.model_dump(mode="json")})
         assert status == 200, generic
+        assert "synthetic-players/player-0:materialized_definition" in generic["conflicts"]
         before = _dump(path)
         status, rejected = _request("POST", base["package"] + "/confirm", {
             "document": changed.model_dump(mode="json"), "command_id": "cannot-reset",
@@ -273,3 +280,30 @@ def test_generic_definitions_only_cannot_replace_materialized_source(tmp_path):
         assert server.app.state.runtime.repository.verify_branch_saved_revision_hash(
             revision_id=saved["saved_revision"]["revision_id"]
         )
+        # The reviewed conflict offers keep_run, while use_source must never
+        # reset the runtime snapshot or rewrite its original source baseline.
+        keep_request = {
+            "document": changed.model_dump(mode="json"), "command_id": "explicit-keep",
+            "expected_head_revision_id": generic["saved_head_revision_id"],
+            "expected_draft_version": generic["draft_version"],
+            "expected_state_fingerprint": generic["current_state_fingerprint"],
+            "expected_preview_fingerprint": generic["preview_fingerprint"],
+            "selected_entities": ["synthetic-players/player-0"],
+            "conflict_resolutions": {"synthetic-players/player-0": "use_source"},
+        }
+        code, use_source = _request("POST", base["package"] + "/confirm", keep_request)
+        assert code == 409, use_source
+        assert _dump(path) == before
+        keep_request["conflict_resolutions"]["synthetic-players/player-0"] = "keep_run"
+        code, kept = _request("POST", base["package"] + "/confirm", keep_request)
+        assert code == 200, kept
+        copied = next(
+            entity for entity in kept["state"]["entities"]
+            if entity["source_package_id"] == players.package_id
+            and entity["source_entity_id"] == "player-0"
+        )
+        assert copied["payload"] == players.entities[0].payload
+        assert copied["source_package_version"] == 1
+        assert live_world(server, run, branch).fingerprint == old_world.fingerprint
+        save(server, run, branch)
+        assert live_world(server, run, branch).fingerprint == old_world.fingerprint

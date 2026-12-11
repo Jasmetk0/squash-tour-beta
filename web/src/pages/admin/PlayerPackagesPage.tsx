@@ -16,6 +16,7 @@ function parseCell(text:string,previous:Json,path:(string|number)[]=[]):Json {
     || path[0]==='time_basis' && ['weeks_per_year','season_start_year_week'].includes(String(path[1]))
     || path[0]==='baseline' && ['potential_ovr','current_form','long_term_form_norm','match_sharpness','long_term_fatigue'].includes(String(path[1]))
     || path[0]==='baseline' && path[1]==='as_of'
+  if(path[0]==='nickname')return text===''?null:text
   if(numeric || previous===null || typeof previous==='number' || typeof previous==='boolean'){
     try {return JSON.parse(text) as Json} catch {return text}
   }
@@ -107,15 +108,16 @@ function Issues({issues,cs}:{issues:PlayerIssue[];cs:boolean}):JSX.Element|null 
   </li>)}</ul>
 }
 function RowEditor({entity,index,document,onChange,cs}:{entity:PlayerEntity;index:number;document:PlayerDocument;onChange:(d:PlayerDocument)=>void;cs:boolean}):JSX.Element {
-  return <details><summary>{cs?'Opravit pole hráče':'Edit player fields'}</summary>
-    <div className="form-grid">{leaves(entity.payload).filter(x=>!(
+  const [open,setOpen]=useState(false)
+  return <details onToggle={e=>setOpen(e.currentTarget.open)}><summary>{cs?'Opravit pole hráče':'Edit player fields'}</summary>
+    {open&&<div className="form-grid">{leaves(entity.payload).filter(x=>!(
       x.path[0]==='baseline'&&x.path[1]==='attributes'&&x.path[3]===0
     )).map(({path,value})=><label key={path.join('.')}>
       {fieldName(path,entity,cs)}
       <input aria-label={entity.source_entity_id+' '+path.join('.')}
         value={value===null?'null':String(value)}
         onChange={e=>onChange(replaceValue(document,index,path,parseCell(e.target.value,value,path)))} />
-    </label>)}</div>
+    </label>)}</div>}
   </details>
 }
 export function PlayerPackagesPage():JSX.Element {
@@ -156,7 +158,7 @@ export function PlayerPackagesPage():JSX.Element {
     try{await work()}catch(e){setError(String(e))}
     finally{lock.current=false;setBusy(false)}
   }
-  function edit(next:PlayerDocument){if(rawDirty){setError(cs?'Nejprve použijte nebo zahoďte rozepsaný JSON.':'Use or discard the pending JSON edits first.');return}setDocument(next);setDirty(true);setRaw(JSON.stringify(next,null,2));setRawDirty(false);invalidate()}
+  function edit(next:PlayerDocument){if(rawDirty){setError(cs?'Nejprve použijte nebo zahoďte rozepsaný JSON.':'Use or discard the pending JSON edits first.');return}setDocument(next);setDirty(true);setRawDirty(false);invalidate()}
   async function imported(file:File){
     invalidate()
     const ticket=epoch.current
@@ -174,7 +176,7 @@ export function PlayerPackagesPage():JSX.Element {
     const ticket=epoch.current
     await act(async()=>{
       let current=stage
-      if(dirty&&document){current=await revisePlayerStage(stage,document);if(ticket!==epoch.current)return;setStage(current);setDocument(current.document);setDirty(false)}
+      if(dirty&&document){current=await revisePlayerStage(stage,document);if(ticket!==epoch.current)return;setStage(current);setDocument(current.document);setRaw(current.document_json??JSON.stringify(current.document??{},null,2));setDirty(false)}
       const next=await previewPlayerStage(current,selection,allowDrafts)
       if(ticket!==epoch.current)return
       if(next.stage_id!==current.stage_id||next.revision!==current.revision)throw new Error('Stale staging response')
@@ -236,19 +238,21 @@ export function PlayerPackagesPage():JSX.Element {
         <p><label><input type="checkbox" checked={allowDrafts} onChange={e=>{setAllowDrafts(e.target.checked);invalidate()}}/>
           {cs?'Povolit uložení neúplných definic jako Draft (nevytvoří hratelné hráče).':'Allow incomplete definitions as Draft (does not create playable players).'}</label></p>
       </>}
-      <details onToggle={e=>{if(e.currentTarget.open&&!rawDirty)setRaw(!dirty&&stage.document_json?stage.document_json:JSON.stringify(document??{},null,2))}}>
+      <details onToggle={e=>{if(e.currentTarget.open&&!rawDirty&&!dirty)setRaw(stage.document_json??JSON.stringify(document??{},null,2))}}>
         <summary>{cs?'Úplný dokument — oprava struktury a metadat':'Full document — repair structure and metadata'}</summary>
-        <textarea aria-label="Player staging document" rows={16} value={raw} onChange={e=>{setRaw(e.target.value);setRawDirty(true);invalidate()}}/>
-        <button type="button" onClick={()=>void act(async()=>{
+        <textarea disabled={dirty} aria-label="Player staging document" rows={16} value={raw} onChange={e=>{setRaw(e.target.value);setRawDirty(true);invalidate()}}/>
+        {dirty&&<p role="status">{cs?'Nejprve zkontrolujte opravy polí. Potom lze upravit úplný dokument.':'Review field edits before editing the full document.'}</p>}
+        <button type="button" disabled={dirty} onClick={()=>void act(async()=>{
+          if(dirty)return
           const ticket=epoch.current
           const next=await revisePlayerStageJson(stage,raw)
           if(ticket!==epoch.current)return
           setStage(next);setDocument(next.document);setSelection(selectedIds(next.document))
           setRaw(next.document_json??JSON.stringify(next.document??{},null,2));setRawDirty(false);setDirty(false);invalidate()
-        })}}>
+        })}>
           {cs?'Použít opravený dokument':'Use corrected document'}</button>
       </details>
-      {rawDirty&&<p role="status">{cs?'Použijte upravený JSON, nebo změny zahoďte. Náhled je do té doby zablokován.':'Use the edited JSON or discard it before requesting a preview.'}<button type="button" onClick={()=>{setRaw(JSON.stringify(document??{},null,2));setRawDirty(false)}}>{cs?'Zahodit úpravy JSON':'Discard JSON edits'}</button></p>}
+      {rawDirty&&<p role="status">{cs?'Použijte upravený JSON, nebo změny zahoďte. Náhled je do té doby zablokován.':'Use the edited JSON or discard it before requesting a preview.'}<button type="button" onClick={()=>{setRaw(stage.document_json??JSON.stringify(document??{},null,2));setRawDirty(false)}}>{cs?'Zahodit úpravy JSON':'Discard JSON edits'}</button></p>}
       <button type="button" disabled={rawDirty} onClick={()=>void preview()}>{cs?'Zkontrolovat vybraný obsah':'Preview selected content'}</button>
       {dirty&&<p role="status">{cs?'Opravy ještě nejsou zkontrolovány.':'Edits have not been reviewed yet.'}</p>}
       {review&&<section aria-label="Player import preview">

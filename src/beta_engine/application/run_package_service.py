@@ -230,6 +230,17 @@ class RunPackageService:
             (v.package_id, v.source_version): v
             for v in (state.package_versions if state else ())
         }
+        # Only the new Player type consults its immutable authored runtime.
+        materialized_players = {}
+        if any(leaf.package_type.value == "Player" for leaf in document.leaf_documents()):
+            from beta_engine.domain.players.player_package_runtime import PlayerPackageInitialWorldState
+            from beta_engine.infrastructure.db.initial_world_state import get_initial_world
+            player_world = get_initial_world(session, run_id=run_id, branch_id=branch_id)
+            if isinstance(player_world, PlayerPackageInitialWorldState):
+                materialized_players = {
+                    (player.source_entity.source_package_id, player.source_entity.source_entity_id): player.source_entity
+                    for player in player_world.players
+                }
         additions = []
         unchanged = []
         updates = []
@@ -294,6 +305,8 @@ class RunPackageService:
                     unchanged.append(label)
                 else:
                     updates.append(label)
+                    if key in materialized_players:
+                        conflicts.append(label + ":materialized_definition")
                     if old.content_fingerprint != old.source_baseline_fingerprint:
                         conflicts.append(label + ":local_divergence")
         included = set(incoming)
@@ -469,7 +482,14 @@ class RunPackageService:
                 for conflict in preview.conflicts
                 if conflict.endswith(":local_divergence")
             }
-            if set(resolutions) - divergence_labels:
+            materialized_labels = {
+                conflict.removesuffix(":materialized_definition")
+                for conflict in preview.conflicts
+                if conflict.endswith(":materialized_definition")
+            }
+            if any(resolutions.get(label) != "keep_run" for label in materialized_labels & selected):
+                raise RunPackageConflictError("Materialized Player updates require the reviewed keep_run resolution")
+            if set(resolutions) - (divergence_labels | materialized_labels):
                 raise RunPackageConflictError("Conflict resolution is not reviewed")
             if any(item in selected for item in preview.invalid):
                 raise RunPackageConflictError("Selected logical bundle is invalid")

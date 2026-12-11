@@ -5,8 +5,9 @@ Start Vite externally with VITE_API_BASE_URL=http://127.0.0.1:8000, then run:
 
 The script starts the production API on --api-port, uses a disposable SQLite
 file, and restarts that API against the same physical file. It does not mock or
-intercept network requests. It covers source publication only; Run application,
-Working/Save and runtime materialization have separate acceptance coverage.
+intercept network requests. Source authoring is exercised below; the dedicated
+runtime helper extends this same browser/API session with Run application and
+explicit Save, and verifies that evidence after the physical restart.
 """
 
 from __future__ import annotations
@@ -432,7 +433,7 @@ def _raw_repair_case(browser, server, web, root, expect):
         page.screenshot(path=str(root / "raw-repair-failure.png"), full_page=True)
         raise
     finally:
-        context.tracing.stop(path=str(root / "raw-repair-trace.zip")))
+        context.tracing.stop(path=str(root / "raw-repair-trace.zip"))
         context.close()
 
 
@@ -475,6 +476,11 @@ def _verify_restart(browser, server, web, root, cases, expect):
 def main():
     from playwright.sync_api import expect, sync_playwright
 
+    from scripts.player_package_runtime_browser import (
+        run_runtime_browser,
+        verify_runtime_browser_restart,
+    )
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--web-url", default=os.environ.get("PLAYER_PACKAGE_WEB_URL", "http://127.0.0.1:5173"))
@@ -490,7 +496,7 @@ def main():
     evidence = {
         "schema_version": "player_package_browser_acceptance.v1",
         "transport": "real Chromium + HTTP + SQLite",
-        "scope": "global Player source publication and staging",
+        "scope": "Player source staging/publication and Run runtime application",
         "network_mocked": False,
         "cases": [],
     }
@@ -513,12 +519,19 @@ def main():
                     evidence["raw_repair"] = _raw_repair_case(
                         browser, server, args.web_url, root, expect
                     )
+                    evidence["runtime"] = run_runtime_browser(
+                        browser, server, args.web_url, root, expect
+                    )
                 # A new production application instance, reopened SQLite and new
                 # browser contexts prove this is persisted state, not React memory.
                 with _api_server(database, args.api_port) as restarted:
                     _verify_restart(
                         browser, restarted, args.web_url, root,
                         evidence["cases"], expect,
+                    )
+                    verify_runtime_browser_restart(
+                        browser, restarted, args.web_url, root,
+                        evidence["runtime"], expect,
                     )
                 evidence["passed"] = True
                 print("Player source browser and physical restart passed", flush=True)

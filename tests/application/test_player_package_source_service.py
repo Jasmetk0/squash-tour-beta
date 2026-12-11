@@ -552,3 +552,28 @@ def test_field_edit_add_remove_and_stale_revision_are_explicit(tmp_path):
     )
     assert removed["revision"] == 3
     assert "synthetic_note" not in removed["document"]["provenance"]
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("raw", [b'{"provenance":{"text":"\\ud800"}}', b'{"\\ud800":"value"}'])
+def test_unpaired_unicode_surrogate_upload_is_repairable(tmp_path, raw):
+    service = service_at(tmp_path / "source.db")
+    stage = service.create_stage(raw, "json")
+    assert stage["document"] is None
+    assert stage["issues"][0]["code"] == "invalid_json"
+    assert counts(service) == (1, 1, 0, 0)
+    assert service.get_stage(stage["stage_id"]) == stage
+
+
+@pytest.mark.pr_critical
+def test_unpaired_surrogate_field_revision_does_not_write(tmp_path):
+    service = service_at(tmp_path / "source.db")
+    stage = service.create_stage(source_document(), "json")
+    before = counts(service)
+    with pytest.raises(ValueError):
+        service.revise_stage_fields(
+            stage["stage_id"], 1,
+            edits=[{"path": ["entities", 0, "payload", "given_name"], "value": "\ud800"}],
+        )
+    assert counts(service) == before
+    assert service.get_stage(stage["stage_id"]) == stage

@@ -681,11 +681,13 @@ nebo runtime dependency.
 
 ## 14. Pokračovací checkpoint
 
+Aktuální implementaci a její důkazní hranici vede [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+
 - Auditní base: `b23afeb8f98c57fa02907094b2f16fa046cfddc5`.
 - Pracovní větev: `feat/player-package-import-20261211`.
-- Kontrakt: V0.1 PROPOSED; D1–D5 čekají na schválení.
-- Produkční změny: žádné.
-- Draft PR funkčního řezu: ještě nezaložen; vznikne s implementací po schválení.
+- Kontrakt: V0.1 APPROVED; D1–D5 platí bez dalšího schvalování.
+- Produkční změny: šestý typ Player, staging/source registry, Global Admin a versioned předstartovní runtime.
+- Draft PR funkčního řezu: [#2081](https://github.com/Jasmetk0/squash-tour-beta/pull/2081); merge vlastní Radim.
 - Provedeno: zdrojový audit, tři nezávislé auditní oblasti, adversarial kontrola
   identity/času/round-trip/transaction hranic, úplný syntetický návrhový dokument.
 - Další testovatelný řez: schválený payload/CSV/XLSX staging přes Package authority

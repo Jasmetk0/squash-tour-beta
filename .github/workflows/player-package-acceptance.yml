@@ -23,7 +23,7 @@ on:
       - 'tests/domain/test_player_package*.py'
       - 'tests/application/test_player_package*.py'
       - 'tests/api/test_player_package*.py'
-      - 'scripts/player_package_browser_acceptance.py'
+      - 'scripts/player_package*browser*.py'
       - 'docs/player-package/examples/**'
   workflow_dispatch:
 

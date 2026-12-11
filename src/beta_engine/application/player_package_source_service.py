@@ -51,8 +51,18 @@ def _check_json_depth(value: Any) -> None:
             raise PlayerPackageSourceError(
                 "json_too_deep", f"JSON nesting exceeds {MAX_JSON_DEPTH} levels"
             )
-        if isinstance(current, dict):
-            pending.extend((child, depth + 1) for child in current.values())
+        if isinstance(current, str):
+            # JSON permits escaped lone surrogates, while canonical UTF-8 bytes
+            # and SQLite text do not. Keep valid Unicode unchanged.
+            try:
+                current.encode("utf-8")
+            except UnicodeEncodeError as exc:
+                raise PlayerPackageSourceError(
+                    "invalid_unicode", "JSON text contains an unpaired Unicode surrogate"
+                ) from exc
+        elif isinstance(current, dict):
+            for key, child in current.items():
+                pending.extend(((key, depth + 1), (child, depth + 1)))
         elif isinstance(current, (list, tuple)):
             pending.extend((child, depth + 1) for child in current)
 
@@ -67,6 +77,8 @@ def _json(value: Any) -> str:
         raise PlayerPackageSourceError(
             "json_too_deep", "JSON nesting exceeds the supported depth"
         ) from exc
+    except (TypeError, ValueError) as exc:
+        raise PlayerPackageSourceError("invalid_json", str(exc)) from exc
 
 
 def _issue(code: str, field: str | None, message: str, **location) -> dict:
@@ -233,7 +245,7 @@ class PlayerPackageSourceService:
             except (PlayerPackageSourceError, RecursionError) as exc:
                 parsed = {
                     "document": None, "rows": [],
-                    "issues": [_issue("json_too_deep", None, str(exc))],
+                    "issues": [_issue(getattr(exc, "code", "json_too_deep"), None, str(exc))],
                     "metadata_present": True,
                 }
 

@@ -69,22 +69,31 @@ parsery, domain, skutečné HTTP/SQLite a Chromium se skutečným produkčním A
 Browser ukládá SQLite, trace, screenshoty a strojově čitelné důkazy. Komponentové
 testy jsou samostatně označené HTTP mock kontrakty a nenahrazují tento browser.
 
-První checkpoint `50fa08bf5ecc3646dc93c1492693f303db6e16e4` měl zelený Fast CI
-136 backend testů a frontend build/critical, Cross-Run Saved a Archive restore
-browser. Následující runtime checkpoint `5e96b5b5ac65899d96448c1f105207c16f790475`
-odhalil chybu testovacího DTO a JSX/parser chyby; **není merge-ready**. Opravy,
-nové UI kontrakty a úplný runtime browser pokračují na stejném PR.
+Ověřený funkční checkpoint `dfec6de5c7cffb521c53d6edaf23bfdd1f58dc03`:
 
-Autoritativní finální výsledek je u konkrétního headu v GitHub Actions.
-Draft skip není pass. Dlouhé pre-alpha release scénáře z Masteru nejsou
-součástí tohoto malého Player důkazu.
+| Důkaz | Skutečný výsledek |
+| --- | --- |
+| [Frontend CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48880600727/job/150320915175) | 254 critical + 74 changed testů; TypeScript a Vite build PASS. |
+| [Player Chromium / HTTP / SQLite](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48880600753/job/150320824373) | PASS: CS CSV i EN XLSX, partial source v1, opravená v2, export/reimport, skutečný stale409, oba runtime clocky a fyzický restart. |
+| [Browser evidence](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48880600753/artifacts/16571392830) | SQLite, evidence.json, screenshots a traces; artifact SHA256 `3e16b40acf3d7d7ee05750927c2362851c7e668dacb5ad26bab69d5df478bce5`. |
+| W52 browser | Výslovné přemapování W61 zdroje, Confirm Working, Save, no-op import, skutečný zápas, generic Save a replay po restartu. |
+| W61 browser | Původní kalendář, Confirm Working, Save, no-op import, skutečný zápas, Save přes stávající match panel a replay po restartu. |
+| Ochrana historie | Browser porovnal původní Saved payload hash a celý zdroj; oba Runy mají disjunktní runtime identity. |
+| Samostatný API soubor | Oprava testovacího čtení Saved obsahu z metadata-only Save DTO na skutečný repository Saved read; závěrečný běh sleduje aktuální head PR. |
+
+Poslední opravy pouze doplňují kontrolu testu a tento checkpoint. Finální stav
+všech kontrol patří ke konkrétnímu headu [PR #2081](https://github.com/Jasmetk0/squash-tour-beta/pull/2081/checks).
+Starší zelený checkpoint neopravňuje k merge novějšího headu. Draft skip není pass.
+Ready/manual gates podle testovací politiky zůstávají povinné před merge;
+celá pre-alpha release akceptace je oddělená.
+
 
 ## Pokračovací řez
 
-Nejbližší nezajištěný důkaz: zelený finální-head Player HTTP/SQLite a skutečný
-CS/EN Chromium průchod CSV/XLSX → oprava → source → dva nezávislé Runy →
-Working → explicitní Save → zápas → Save → restart a replay, plus relevantní
-stávající regresní gates. Teprve poté handoff Radimovi k review/merge.
+Nejbližší řez: dokončit finální-head API regresi a relevantní review gates.
+Skutečný průchod CSV/XLSX → oprava → source → nezávislé Runy → Working →
+explicitní Save → zápas → Save → restart je doložen výše. Teprve kompletní
+finální-head kontroly umožní handoff Radimovi k merge.
 
 Navazující funkční řez: explicitně ověřené zapojení authored populací do
 Runových týdenních/sportovních služeb a přidávání do běžícího Runu.

@@ -248,7 +248,8 @@ def test_player_setup_two_runs_save_restart_and_actual_match(tmp_path, width):
             assert code == 201, saved
             assert _request("GET", base["draft"])[1]["status"] == "clean"
         match_head = saved["saved_revision"]["revision_id"]
-        assert saved["saved_revision"]["payload"]["content"]["calendar_standalone_match"]["state"] == match
+        stored_match_revision = repo.get_branch_saved_revision(revision_id=match_head)
+        assert stored_match_revision.payload["content"]["calendar_standalone_match"]["state"] == match
         assert _request("GET", base["match"])[1]["saved"] is True
         assert saved_bytes(repo, initial_head) == initial_bytes
         assert live_world(server, *snapshots[1][:2]).fingerprint == snapshots[1][2]

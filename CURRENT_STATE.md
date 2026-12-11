@@ -1,3 +1,15 @@
+# Shared prestart Entry timing — draft for owner review
+
+The Calendar timing service accepts versioned prestart dates. The #2080
+schedule selects only the reviewed pair. A separate public event and exact
+Official publication must be imported through Package preview/confirm as
+unchanged historical records before timing confirmation. The new binding is
+part of the Calendar saved by ordinary Save. See tests/api/test_prestart_entry.py
+for isolated HTTP/SQLite examples. No actual historical player or ranking data
+ships here. The v1 Run clock and legacy ranking tables retain their meaning.
+This is backend preparation only. Native Draw generation, automatic eligibility,
+FAX helper enablement and unattended acceptance remain separate.
+
 # Engine resilience V3 — 10 December 2026 (unmerged candidate, stacked on #2041)
 
 Draft branch `claude/serene-johnson-xcgt4s-v3` (PR #2042) on the V2 head `43e11db1`;

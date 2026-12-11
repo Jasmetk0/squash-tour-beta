@@ -62,3 +62,25 @@ def test_missing_predecessor_is_not_a_week_zero_or_initial_ranking_fallback():
 def test_invalid_clocks_or_pre_play_ranges_are_rejected(timing, play):
     with pytest.raises(ValueError):
         resolve_entry_timing(timing, play)
+
+
+@pytest.mark.parametrize("width,offset", [(52, 1), (61, 37), (80, 4)])
+def test_prestart_year_boundary_keeps_the_running_clock_strict(width, offset):
+    from beta_engine.domain.calendar.prestart_week import entry_position, PrestartWeek
+    from beta_engine.domain.tournaments.edition_entry_timing import PrestartEntryTiming
+    clock = RunCalendar(width, offset, 2000, 3)
+    play = entry_position(clock, 0)
+    opening = entry_position(clock, -offset - 1)
+    timing = PrestartEntryTiming(schema_version="prestart_entry_timing.v1",
+        announcement=entry_position(clock, -offset - 2), main_open=opening, draw=play)
+    if offset == 1:
+        play = entry_position(clock, 1)
+    resolved = resolve_entry_timing(timing, play)
+    assert resolved["main_close"].year_week == width
+    q = resolved["qualification_open"]
+    assert q.ordinal == 1-offset
+    assert (q.calendar_year, q.year_week) == (2000, 1) if isinstance(q, PrestartWeek) else q.week == 1
+    with pytest.raises(ValueError):
+        RunWeekPosition(calendar=clock, season_index=-1, week=width)
+    with pytest.raises(ValueError):
+        PrestartWeek(calendar=clock, calendar_year=2000, year_week=offset)

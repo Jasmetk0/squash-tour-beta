@@ -34,7 +34,7 @@ from beta_engine.application.atp_earth_week_mapping import (
 )
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash, entity_content_fingerprint
 from beta_engine.application.run_edition_entry_timing import RunEditionEntryTimingService
-from beta_engine.domain.tournaments.edition_entry_timing import EditionEntryTiming
+from beta_engine.domain.tournaments.edition_entry_timing import parse_entry_timing
 
 router = APIRouter(
     prefix="/admin/runs/{run_id}/branches/{branch_id}/packages",
@@ -74,7 +74,7 @@ def preview_entry_timing(run_id: str, branch_id: str, package_id: str, event_id:
                          request: EntryTimingPreviewRequest,
                          service: RunPackageService = Depends(get_run_package_service)):
     try:
-        timing = EditionEntryTiming.model_validate_json(json.dumps(request.timing))
+        timing = parse_entry_timing(request.timing)
         return RunEditionEntryTimingService(service).preview(
             run_id=run_id, branch_id=branch_id, package_id=package_id, event_id=event_id, timing=timing)
     except RunPackageNotFoundError as exc:
@@ -88,7 +88,7 @@ def confirm_entry_timing(run_id: str, branch_id: str, package_id: str, event_id:
                          request: EntryTimingConfirmRequest,
                          service: RunPackageService = Depends(get_run_package_service)):
     try:
-        timing = EditionEntryTiming.model_validate_json(json.dumps(request.timing))
+        timing = parse_entry_timing(request.timing)
         return RunEditionEntryTimingService(service).confirm(
             run_id=run_id, branch_id=branch_id, package_id=package_id, event_id=event_id,
             timing=timing, command_id=request.command_id,

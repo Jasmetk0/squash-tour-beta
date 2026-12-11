@@ -1,0 +1,170 @@
+name: Diagnostic W16 dirty cold Inspect
+
+on:
+  push:
+    branches:
+      - diagnostics/w16-dirty-cold-inspect-20261211
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: diagnostic-w16-dirty-cold-inspect
+  cancel-in-progress: true
+
+jobs:
+  compare-inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 32
+    env:
+      BETA_ENGINE_MATCH_WORKERS: '0'
+      PYTHONHASHSEED: '0'
+      PYTHONPATH: src:.:tests/api
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fb765cc36a8d0b3a2547b3e65a2994bc845703c5
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 81faa9accb6540d216e77de3a2383bb9608b877f
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3179c598ea8126d334fcb0827e99dc847ba09089
+          path: candidate
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: issue-2006-w16-frozen-draw-47348072304
+          run-id: 47348072304
+          path: original-fixture
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install locked dependencies
+        run: |
+          cmp baseline/.github/requirements/fast-ci-linux.lock.txt candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
+      - name: Prepare and authenticate the W16 uncommitted match
+        working-directory: baseline
+        run: |
+          python "$GITHUB_WORKSPACE/harness/scripts/diagnostic_w16_save_checkpoint_hash.py" \
+            prepare "$GITHUB_WORKSPACE/original-fixture" "$GITHUB_WORKSPACE/input"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          folder = Path("../input")
+          metadata = json.loads((folder / "fixture.json").read_text(encoding="utf-8"))
+          (folder / "input.json").write_text(
+              json.dumps({"sha256": metadata["sha256"], "week": 16}), encoding="utf-8"
+          )
+          PY
+      - name: Try #2043 at standard 120-second transport
+        working-directory: candidate
+        run: |
+          mkdir "$GITHUB_WORKSPACE/results"
+          code=0
+          python scripts/profile_semantic_replay_ab.py "$GITHUB_WORKSPACE/input" \
+            "$GITHUB_WORKSPACE/results/candidate-120" inspect --timeout 120 --label candidate-standard || code=$?
+          test "$code" -le 1
+          test -s "$GITHUB_WORKSPACE/results/candidate-120/result.jsonl"
+      - name: Measure baseline completion at diagnostic transport
+        working-directory: baseline
+        run: |
+          python scripts/profile_semantic_replay_ab.py "$GITHUB_WORKSPACE/input" \
+            "$GITHUB_WORKSPACE/results/baseline-240" inspect --timeout 240 --label baseline-diagnostic
+      - name: Measure candidate completion at diagnostic transport
+        working-directory: candidate
+        run: |
+          python scripts/profile_semantic_replay_ab.py "$GITHUB_WORKSPACE/input" \
+            "$GITHUB_WORKSPACE/results/candidate-240" inspect --timeout 240 --label candidate-diagnostic
+      - name: Verify exact matching responses and report results
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          out = Path("results")
+          originals = {
+              key: json.loads((out / key / "result.jsonl").read_text(encoding="utf-8"))
+              for key in ("candidate-120", "baseline-240", "candidate-240")
+          }
+          base, candidate = originals["baseline-240"], originals["candidate-240"]
+          reference = base["response_sha256"]
+          if base["head"] != "81faa9accb6540d216e77de3a2383bb9608b877f" or candidate["head"] != "3179c598ea8126d334fcb0827e99dc847ba09089":
+              raise ValueError("Unexpected commit in diagnostic results")
+          if len({row["fixture_sha256"] for row in originals.values()}) != 1:
+              raise ValueError("Different SQLite fixtures")
+          if candidate["response_sha256"] != reference:
+              raise ValueError("Production Inspect responses differ")
+          standard = originals["candidate-120"]
+          if standard["head"] != candidate["head"]:
+              raise ValueError("Unexpected candidate commit under the standard transport")
+          if standard["outcome"] == "ok":
+              if standard["response_sha256"] != reference:
+                  raise ValueError("Standard response differs")
+          elif not standard["outcome"].startswith("TimeoutError:"):
+              raise ValueError(f"Unexpected standard result: {standard['outcome']}")
+          title = "| Arm | Deadline s | Status | Wall s | Peak RSS MiB |"
+          summary = [title, "|---|---:|---|---:|---:|"]
+          for name, row in originals.items():
+              summary.append(f'| {name} | {row["timeout"]} | {row["outcome"]} | {row["wall"]} | {row["peak_rss_mib"]} |')
+          summary.append(f"\nMatching response SHA-256: {reference}.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+              handle.write("\n".join(summary) + "\n")
+          print("W16_DIRTY_INSPECT", json.dumps(originals, sort_keys=True), flush=True)
+          PY
+      - name: Profile the remaining candidate Inspect cost when needed
+        working-directory: candidate
+        run: |
+          python - <<'PY'
+          import cProfile
+          import json
+          import pstats
+          import runpy
+          import sys
+          from pathlib import Path
+          from beta_engine.application.calendar_tour_service import CalendarTourService
+
+          root = Path.cwd().parent
+          results = root / "results"
+          standard = json.loads((results / "candidate-120/result.jsonl").read_text(encoding="utf-8"))
+          if standard["outcome"] == "ok":
+              raise SystemExit(0)
+          original = CalendarTourService.inspect
+
+          def profiled(service, *args, **kwargs):
+              with cProfile.Profile() as profiler:
+                  result = original(service, *args, **kwargs)
+              with (results / "candidate-profile.txt").open("w", encoding="utf-8") as stream:
+                  stats = pstats.Stats(profiler, stream=stream).strip_dirs()
+                  stats.sort_stats("cumulative").print_stats(100)
+                  stats.sort_stats("time").print_stats(60)
+              return result
+
+          CalendarTourService.inspect = profiled
+          sys.argv = [
+              "profile_semantic_replay_ab.py", str(root / "input"), str(results / "candidate-profile"),
+              "inspect", "--timeout", "360", "--label", "candidate-profile",
+          ]
+          runpy.run_module("scripts.profile_semantic_replay_ab", run_name="__main__")
+          PY
+          if test -f "$GITHUB_WORKSPACE/results/candidate-profile.txt"; then
+            cat "$GITHUB_WORKSPACE/results/candidate-profile.txt"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w16-dirty-cold-inspect-evidence
+          path: |
+            input/fixture.json
+            results/*/result.jsonl
+            results/candidate-profile.txt
+          if-no-files-found: ignore
+          retention-days: 14

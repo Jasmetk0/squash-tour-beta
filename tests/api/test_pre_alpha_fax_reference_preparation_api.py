@@ -1,14 +1,19 @@
 """Real copied 1,000-player/80-Edition HTTP/SQLite preparation, stopping at OPEN policy.
 
-The explicit zero qualification awards are disposable test inputs, never FAX canon.
+The explicit zero and graded awards are disposable test inputs, never FAX canon.
 No service, generator, Entry AI, driver response or persistence boundary is mocked.
 """
 from pathlib import Path
 
 import pytest
 
+from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.infrastructure.db.initial_world_state import load_saved_initial_world
+from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
+from beta_engine.infrastructure.db.run_entry_decision_slots import load_saved_run_entry_decision_slots
+from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+from tests.api.fax_reference_points import configure_fax_test_points
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 from tests.support.fax_reference import (
     FAX_REFERENCE_V1_SOURCE_TREE_HASH,
@@ -24,6 +29,31 @@ def _configured_server(database_url, source_root, points_path):
     server.app.state.world_packages_root = source_root
     server.app.state.season_category_points_registry_path = points_path
     return server
+
+
+def _freeze_week_one(pre_alpha):
+    ranking_url = pre_alpha + "/fax-current-week/ranking-snapshots"
+    code, ranking = _request("GET", ranking_url + "/preview")
+    assert code == 200, ranking
+    assert ranking["current_week"] == {"season_index": 0, "week": 1}
+    assert ranking["event_ids"] == ["FAX-ACCEPT-WT-001", "FAX-ACCEPT-WT-002"]
+    ranking_command = {"command_id": "fax-ranking-snapshots", "expected_preview_fingerprint": ranking["preview_fingerprint"]}
+    code, adopted = _request("POST", ranking_url + "/apply", ranking_command)
+    assert code == 201 and adopted["all_ranking_snapshots_ready"], adopted
+    code, retry = _request("POST", ranking_url + "/apply", ranking_command)
+    assert code == 201 and retry["exact_retry_event_ids"] == ranking["event_ids"], retry
+
+    entry_url = pre_alpha + "/fax-current-entry"
+    code, entry = _request("GET", entry_url + "/preview")
+    assert code == 200 and not entry["persisted"], entry
+    assert entry["event_ids"] == ranking["event_ids"]
+    assert entry["decision_count"] > 0
+    entry_command = {"command_id": "fax-entry-slot", "expected_preview_fingerprint": entry["preview_fingerprint"]}
+    code, entry_result = _request("POST", entry_url + "/apply", entry_command)
+    assert code == 201 and entry_result["adoption"] == "committed", entry_result
+    assert entry_result["validation_required"]
+    assert entry_result["validation_policy_status"] == "automatic_policy_unresolved"
+    return entry
 
 
 def test_real_fax_reference_prepares_entry_and_reopens_at_unresolved_policy(tmp_path):
@@ -137,26 +167,7 @@ def test_real_fax_reference_prepares_entry_and_reopens_at_unresolved_policy(tmp_
         from tests.api.fax_saved_input_proof import verify_saved_inputs
         verify_saved_inputs(repo, run_id, branch_id, saved_id, profile, tmp_path / "fax-reference.db", pre_alpha)
 
-        ranking_url = pre_alpha + "/fax-current-week/ranking-snapshots"
-        code, ranking = _request("GET", ranking_url + "/preview")
-        assert code == 200, ranking
-        assert len(ranking["event_ids"]) == 2
-        ranking_command = {"command_id": "fax-ranking-snapshots", "expected_preview_fingerprint": ranking["preview_fingerprint"]}
-        code, adopted = _request("POST", ranking_url + "/apply", ranking_command)
-        assert code == 201 and adopted["all_ranking_snapshots_ready"], adopted
-        code, retry = _request("POST", ranking_url + "/apply", ranking_command)
-        assert code == 201 and retry["exact_retry_event_ids"] == ranking["event_ids"], retry
-
-        entry_url = pre_alpha + "/fax-current-entry"
-        code, entry = _request("GET", entry_url + "/preview")
-        assert code == 200 and not entry["persisted"], entry
-        assert entry["event_ids"] == ranking["event_ids"]
-        assert entry["decision_count"] > 0
-        entry_command = {"command_id": "fax-entry-slot", "expected_preview_fingerprint": entry["preview_fingerprint"]}
-        code, entry_result = _request("POST", entry_url + "/apply", entry_command)
-        assert code == 201 and entry_result["adoption"] == "committed", entry_result
-        assert entry_result["validation_required"]
-        assert entry_result["validation_policy_status"] == "automatic_policy_unresolved"
+        entry = _freeze_week_one(pre_alpha)
         code, gate = _request("GET", pre_alpha + "/fax-entry-validation-policy-gate")
         assert code == 200, gate
         assert gate["current_entry_slot_frozen"]
@@ -189,3 +200,84 @@ def test_real_fax_reference_prepares_entry_and_reopens_at_unresolved_policy(tmp_
         assert tuple(player.player_id for player in reopened.players) == player_ids
     assert compute_source_tree_hash(source.root) == FAX_REFERENCE_V1_SOURCE_TREE_HASH
     assert compute_source_tree_hash(built_in) == FAX_REFERENCE_V1_SOURCE_TREE_HASH
+
+
+@pytest.mark.pr_critical
+def test_fax_graded_points_save_and_reopen_before_w1_application_review(tmp_path):
+    source = copy_reference_source(
+        repository_root=Path(__file__).resolve().parents[2],
+        destination=tmp_path / "world-packages/official_fax_world",
+    )
+    assert source.source_tree_hash == FAX_REFERENCE_V1_SOURCE_TREE_HASH
+    db = f"sqlite:///{tmp_path / 'fax-graded.db'}"
+    points = tmp_path / "fax-test-points-v1.json"
+    with _configured_server(db, source.root.parent, points) as server:
+        tables = configure_fax_test_points(server, tmp_path)
+        url = server.base_url + "/run-containers/pre-alpha/fax-reference"
+        code, preview = _request("POST", url + "/preview", {
+            "display_name": "FAX graded Q awards v1", "world_package_id": source.world_id,
+            "seed": 200001, "target_pool_size": 1000,
+        })
+        assert code == 200 and preview["ready_to_materialize"], preview
+        assert preview["point_blockers"] == []
+        code, copy = _request("POST", url + "/materialize", {
+            "request": preview["request"], "expected_preview_fingerprint": canonical_hash(preview),
+        })
+        assert code == 201, copy
+        profile = copy["acceptance_profile"]
+        assert profile["ready_for_long_acceptance"] and profile["editable_run"]
+        assert profile["initial_player_count"] == 1000 and profile["world_tour_edition_count"] == 80
+        scope = {"run_id": copy["run_id"], "branch_id": copy["branch_id"]}
+        branch = f"/admin/runs/{copy['run_id']}/branches/{copy['branch_id']}"
+        sim = branch + "/authoritative-simulation"
+        entry = _freeze_week_one(server.base_url + sim + "/pre-alpha")
+        assert entry["decision_slot_ordinal"] == 1
+        # The published ranking and both newly adopted snapshots are saveable.
+        # Save explicitly before creating a Full Simulation parent.
+        save = server.base_url + branch + "/ranking-candidates/save"
+        code, review = _request("GET", save + "/preview")
+        assert code == 200 and review["can_save"], review
+        assert review["saved_head_revision_id"] == copy["saved_revision_id"]
+        code, receipt = _request("POST", save, {
+            "expected_draft_version": review["draft_version"],
+            "expected_ranking_fingerprint": review["ranking_fingerprint"],
+        })
+        assert code == 201, receipt
+        saved_id = receipt["saved_revision"]["revision_id"]
+        assert saved_id != copy["saved_revision_id"]
+
+    with _configured_server(db, source.root.parent, points) as restarted:
+        repo = restarted.app.state.runtime.repository
+        assert repo.get_branch_revision_state(branch_id=copy["branch_id"]).saved_head_revision_id == saved_id
+        assert repo.verify_branch_saved_revision_hash(revision_id=saved_id)
+        saved = repo.get_branch_saved_revision(revision_id=saved_id)
+        initial = load_saved_initial_world(saved.payload, **scope)
+        (lifecycle,) = load_saved_lifecycle(saved.payload, **scope)
+        active = {player.player_id for player in lifecycle.players if player.status == "active"}
+        assert len(active) == 1000 and active == {player.player_id for player in initial.players}
+        (slot,) = load_saved_run_entry_decision_slots(saved.payload, **scope)
+        assert slot.fingerprint == entry["slot_fingerprint"]
+        assert len(slot.decisions) == entry["decision_count"]
+        assert {decision.player_id for decision in slot.decisions} <= active
+        assert {decision.event_id for decision in slot.decisions} == set(entry["event_ids"])
+        packages = load_saved_run_package_state(saved.payload, **scope)
+        events = CalendarPackageRunAdapter.project_calendar(
+            packages, package_id=profile["calendar_package_id"],
+        ).calendar.events
+        assert {e.event_id for e in events} == {f"FAX-ACCEPT-WT-{i:03d}" for i in range(1, 81)}
+        assert all(e.ranking_points_table == tables[e.category] for e in events)
+        pre_alpha = restarted.base_url + sim + "/pre-alpha"
+        code, gate = _request("GET", pre_alpha + "/fax-entry-validation-policy-gate")
+        assert code == 200 and gate["current_entry_slot_fingerprint"] == slot.fingerprint, gate
+        assert not gate["current_entry_validation_resolved"]
+        code, probe = _request("POST", pre_alpha + "/fax-long-acceptance/probe", {
+            "command_id": "graded-w1", "operator_label": "Admin",
+            "audit_reason": "Inspect the first blocker after Saved Entry decisions.",
+        })
+        assert code == 201 and probe["execution_status"] == "blocked", probe
+        assert probe["checkpoint"] == "entry_process_required"
+        assert probe["release_policy_blocker"] == "application_validation_policy_unresolved"
+        assert probe["release_policy_gate_fingerprint"] == gate["gate_fingerprint"]
+        assert probe["completed_season_count"] == 0
+        assert repo.get_branch_saved_revision(revision_id=saved_id) == saved
+    assert compute_source_tree_hash(source.root) == FAX_REFERENCE_V1_SOURCE_TREE_HASH

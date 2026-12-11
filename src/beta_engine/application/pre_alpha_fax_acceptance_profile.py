@@ -16,6 +16,9 @@ from sqlalchemy import select, text
 from beta_engine.application.calendar_package_run_adapter import (
     CalendarPackageRunAdapter,
 )
+from beta_engine.application.pre_alpha_fax_acceptance_calendar_source import (
+    fax_reference_point_blocker,
+)
 from beta_engine.application.run_calendar_read_authority import (
     resolve_saved_run_calendar,
 )
@@ -279,7 +282,7 @@ class PreAlphaFaxAcceptanceProfileService:
                 )
 
             incomplete_points = tuple(
-                event for event in world_tour if not event.points_table_complete
+                event for event in world_tour if fax_reference_point_blocker(event) is not None
             )
             if incomplete_points:
                 issues.append(

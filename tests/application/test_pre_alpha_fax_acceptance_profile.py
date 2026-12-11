@@ -9,6 +9,7 @@ from beta_engine.application.pre_alpha_fax_acceptance_profile import (
     FAX_ACCEPTANCE_WORLD_TOUR_EDITIONS,
     PreAlphaFaxAcceptanceProfileService,
 )
+from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 
 
 @pytest.fixture(autouse=True)
@@ -64,8 +65,12 @@ def _service():
 
 def _calendar(world_count: int, lower_count: int = 0):
     events = [
-        SimpleNamespace(tour_level="WORLD_TOUR", points_table_complete=True)
-        for _ in range(world_count)
+        SeasonCalendarEvent(
+            event_id=f"WT-{index}", season="2000/2001", season_week=1, template_id="test",
+            category="TEST", tour_level="WORLD_TOUR", host_country="CZE", region="EUROPE",
+            ranking_status="unranked", ranking_configuration_legacy=False,
+        )
+        for index in range(world_count)
     ] + [
         SimpleNamespace(tour_level="ELITE_TOUR")
         for _ in range(lower_count)
@@ -155,7 +160,9 @@ def test_fax_acceptance_profile_requires_run_owned_calendar(monkeypatch) -> None
     }
 
 
-def test_fax_scale_does_not_hide_incomplete_ranking_points(monkeypatch):
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("damage", ["calendar", "absent", "negative", "boolean", "explicit_zero"])
+def test_fax_scale_does_not_hide_incomplete_ranking_points(monkeypatch, tmp_path, damage):
     import beta_engine.application.pre_alpha_fax_acceptance_profile as module
 
     world = SimpleNamespace(
@@ -163,7 +170,22 @@ def test_fax_scale_does_not_hide_incomplete_ranking_points(monkeypatch):
         world_package_id="official_fax_world",
     )
     calendar = _calendar(80)
-    calendar.calendar.events[0].points_table_complete = False
+    if damage == "calendar":
+        calendar.calendar.events[0] = SeasonCalendarEvent.model_validate({
+            **calendar.calendar.events[0].model_dump(mode="json"),
+            "ranking_status": "ranked", "main_draw_size": 8,
+        })
+    else:
+        from tests.application.test_pre_alpha_fax_acceptance_calendar_source import _source
+
+        gold = _source(tmp_path).build_calendar().events[0]
+        table = {stage: 0 for stage in gold.required_ranking_point_stages}
+        assert "round_of_32" not in table
+        if damage != "absent":
+            table["round_of_32"] = {"negative": -1, "boolean": False, "explicit_zero": 0}[damage]
+        event = gold.model_copy(update={"ranking_points_table": table})
+        assert event.points_table_complete
+        calendar.calendar.events[0] = event
     monkeypatch.setattr(module, "get_initial_world", lambda *a, **kw: world)
     monkeypatch.setattr(module, "get_run_package_state", lambda *a, **kw: object())
     monkeypatch.setattr(module.CalendarPackageRunAdapter, "project_calendar", staticmethod(lambda *a, **kw: calendar))
@@ -171,6 +193,9 @@ def test_fax_scale_does_not_hide_incomplete_ranking_points(monkeypatch):
     profile = _service().inspect(run_id="run", branch_id="branch")
     assert profile.initial_player_count == 1000
     assert profile.world_tour_edition_count == 80
+    if damage == "explicit_zero":
+        assert profile.ready_for_long_acceptance
+        return
     assert not profile.ready_for_long_acceptance
     assert [issue.code for issue in profile.issues if issue.severity == "error"] == [
         "FAX_ACCEPTANCE_RANKING_POINTS_INCOMPLETE"

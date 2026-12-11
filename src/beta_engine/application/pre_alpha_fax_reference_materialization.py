@@ -11,6 +11,10 @@ from beta_engine.application.initial_official_ranking_publication import (
     InitialOfficialRankingPublicationService,
 )
 from beta_engine.application.initial_world import derive_initial_ranking_inputs
+from beta_engine.application.pre_alpha_fax_acceptance_calendar_source import (
+    FaxReferencePointBlocker,
+    fax_reference_point_blocker,
+)
 from beta_engine.application.pre_alpha_fax_acceptance_profile import (
     FAX_ACCEPTANCE_FIRST_SEASON,
     FAX_ACCEPTANCE_MIN_INITIAL_PLAYERS,
@@ -83,6 +87,7 @@ class PreAlphaFaxReferencePreview(BaseModel):
     lower_tour_edition_count: int = Field(ge=0)
     required_world_tour_edition_count: int = FAX_ACCEPTANCE_WORLD_TOUR_EDITIONS
     incomplete_points_event_ids: tuple[str, ...] = ()
+    point_blockers: tuple[FaxReferencePointBlocker, ...] = ()
     ready_to_materialize: bool
 
     @property
@@ -163,13 +168,18 @@ class PreAlphaFaxReferenceMaterializationService:
         calendar: CanonicalPackageDocument,
     ) -> PreAlphaFaxReferencePreview:
         event_count, world_tour, lower = self._calendar_counts(calendar)
-        incomplete_points = tuple(sorted(
-            entity.source_entity_id
-            for entity in calendar.entities
-            if entity.entity_kind == "calendar.event.v1"
-            and entity.payload.get("tour_level") == "WORLD_TOUR"
-            and not SeasonCalendarEvent.model_validate(entity.payload).points_table_complete
-        ))
+        blockers = []
+        for entity in calendar.entities:
+            if entity.entity_kind != "calendar.event.v1" or entity.payload.get("tour_level") != "WORLD_TOUR":
+                continue
+            event = SeasonCalendarEvent.model_validate(entity.payload)
+            if event.event_id != entity.source_entity_id:
+                raise ValueError("Copied-FAX Calendar Edition identity differs from its source")
+            blocker = fax_reference_point_blocker(event)
+            if blocker is not None:
+                blockers.append(blocker)
+        blockers.sort(key=lambda item: (item.season_week, item.event_id))
+        incomplete_points = tuple(sorted(item.event_id for item in blockers))
         return PreAlphaFaxReferencePreview(
             request=request,
             world_source_fingerprint=world.source_fingerprint,
@@ -179,6 +189,7 @@ class PreAlphaFaxReferenceMaterializationService:
             world_tour_edition_count=world_tour,
             lower_tour_edition_count=lower,
             incomplete_points_event_ids=incomplete_points,
+            point_blockers=tuple(blockers),
             ready_to_materialize=(
                 len(world.entities) > 0
                 and world_tour == FAX_ACCEPTANCE_WORLD_TOUR_EDITIONS

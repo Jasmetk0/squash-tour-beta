@@ -44,6 +44,8 @@ def test_saved_player_profile_excludes_live_state_and_foreign_branches_after_res
         assert saved["identity"]["display_name"] == "Initial One"
         assert saved["ranking_status"] == "unpublished"
         assert saved["rank"] is None and saved["points"] is None
+        assert saved["ranking_week_ordinal"] is None
+        assert saved["titles"] == saved["final_appearances"] == 0
         assert saved["saved_revision_id"] != empty["saved_revision_id"]
         assert saved["tournament_results"] == []
         assert "current_ability" not in str(saved)

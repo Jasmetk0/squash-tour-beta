@@ -93,7 +93,7 @@ _MATCH_REPLAY_BYTES = 32 * 1024 * 1024
 
 
 @contextmanager
-def global_replay_projection_scope(*, _reuse_simulated_matches=False):
+def global_replay_projection_scope(*, _reuse_simulated_matches=False, _defer_cold_prefix_keys=False):
     """Memoize private frozen values only during one pure verification replay.
 
     The verifier owns freshly decoded inputs and creates new frozen models for
@@ -106,6 +106,8 @@ def global_replay_projection_scope(*, _reuse_simulated_matches=False):
     token = None
     if _replay_projections.get() is None:
         scope = {"fingerprints": {}, "tournaments": {}}
+        if _defer_cold_prefix_keys:
+            scope["defer_cold_prefix_keys"] = True
         if _reuse_simulated_matches:
             scope["match_results"] = {}
             scope["match_result_bytes"] = 0
@@ -240,7 +242,12 @@ def _incremental_checkpoint_fingerprint(value, scope):
     extend_keys = False
     recorded_from = 0
     if shared == 0 and auxiliary is None and not collect:
-        shared, keys = _resume_from_memo(entry, value, events, hashes)
+        # With an empty value memo there is nothing to resume. In a cold
+        # lineage walk the subsequent collecting replay seeds it from the
+        # reconstructed events that downstream readers will actually use.
+        # Still compute the full canonical hash of this strict Saved decode.
+        if not scope.get('defer_cold_prefix_keys') or prefix_memo.size():
+            shared, keys = _resume_from_memo(entry, value, events, hashes)
     elif shared == 0:
         # A chain that also collects the comparison hash never resumes (that
         # hash needs every event), but the prefix states it computes from the

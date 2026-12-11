@@ -28,7 +28,13 @@ const source = {
 const impact = {
   schema_version: 'native_player_attribute_set.v1',
   origin: 'Manual',
-  effective_week: { season_index: 0, week: 2 },
+  effective_week: {
+    season_index: 0, week: 2,
+    calendar: {
+      schema_version: 'run_calendar.v1', weeks_per_year: 61, season_start_year_week: 37,
+      start_year: 2030, season_count: 3,
+    },
+  },
   player_id: 'p1',
   attribute: 'Footwork',
   value_before: 101,
@@ -87,6 +93,26 @@ describe('Manual attribute editing', () => {
     expect(await screen.findByRole('link', { name: 'Go to Tour Save' }))
       .toHaveAttribute('href', '/admin/runs/run/tour/editions?branch=fork')
     expect(api.executeCalendarTour).toHaveBeenCalledExactlyOnceWith('run', 'fork', command, confirmation)
+  })
+
+  it('accepts a reordered receipt from an exact retry after a transport failure', async () => {
+    api.executeCalendarTour.mockRejectedValueOnce(Error('Connection reset'))
+      .mockImplementationOnce(async (_run, _branch, command: TourCommand) => ({
+        command_id: command.command_id, action: command.action, manual_save_required: true,
+        impact: {
+          ...impact,
+          effective_week: {
+            week: 2, calendar: { ...impact.effective_week.calendar }, season_index: 0,
+          },
+        },
+      }))
+    mount()
+    await submitReview()
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm manual change' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Connection reset')
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm manual change' }))
+    expect(await screen.findByRole('link', { name: 'Go to Tour Save' })).toBeVisible()
+    expect(api.executeCalendarTour.mock.calls[0]).toEqual(api.executeCalendarTour.mock.calls[1])
   })
 
   it('blocks an edit after play has started', async () => {

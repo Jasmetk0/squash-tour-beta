@@ -69,7 +69,8 @@ function AttributeInputs({ scope, basis }: { scope: Props; basis: Basis }): JSX.
   }}>
     <fieldset disabled={review.isPending}>
       <label>{cs ? 'Atribut' : 'Attribute'}
-        <select value={name} onChange={event => setName(event.target.value)} required>
+        <select aria-label={cs ? 'Atribut' : 'Attribute'} value={name}
+          onChange={event => setName(event.target.value)} required>
           <option value="">{cs ? 'Vyberte atribut' : 'Choose an attribute'}</option>
           {basis.attributes.map(([attribute, current]) =>
             <option key={attribute} value={attribute}>{attribute} ({current})</option>)}

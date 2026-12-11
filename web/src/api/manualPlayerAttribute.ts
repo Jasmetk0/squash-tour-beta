@@ -85,10 +85,19 @@ export async function reviewAttribute(
       impact.player_id !== playerId || impact.attribute !== name ||
       impact.value_before !== before || impact.value_after !== value ||
       !validAttribute(impact.ovr_before) || !validAttribute(impact.ovr_after) ||
-      !Number.isSafeInteger(impact.effective_week?.season_index) || !Number.isSafeInteger(impact.effective_week?.week)) {
+      !Number.isSafeInteger(impact.effective_week?.season_index) || !Number.isSafeInteger(impact.effective_week?.week) ||
+      !impact.effective_week.calendar) {
     throw Error('The attribute preview does not match the reviewed change.')
   }
   return { command, impact, fingerprint: preview.preview_fingerprint }
+}
+
+function sameImpact(actual: Partial<Impact>, expected: Impact): boolean {
+  const { effective_week: week, ...attributes } = expected
+  const actualWeek = actual.effective_week
+  return actualWeek?.season_index === week.season_index && actualWeek.week === week.week &&
+    Object.entries(week.calendar).every(([key, value]) => actualWeek.calendar?.[key as keyof TourWeek['calendar']] === value) &&
+    Object.entries(attributes).every(([key, value]) => actual[key as keyof Impact] === value)
 }
 
 export async function confirmAttribute(scope: AttributeEditScope, review: AttributeReview) {
@@ -99,9 +108,7 @@ export async function confirmAttribute(scope: AttributeEditScope, review: Attrib
     impact?: Partial<Impact>
   } | null
   if (result?.command_id !== review.command.command_id || result.action !== review.command.action ||
-      result.manual_save_required !== true || !result.impact ||
-      Object.entries(review.impact).some(([key, value]) =>
-        JSON.stringify(result.impact?.[key as keyof Impact]) !== JSON.stringify(value))) {
+      result.manual_save_required !== true || !result.impact || !sameImpact(result.impact, review.impact)) {
     throw Error('The command receipt does not match the reviewed change.')
   }
 }

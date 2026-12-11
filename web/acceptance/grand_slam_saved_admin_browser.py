@@ -186,17 +186,47 @@ def main():
                 "A new Saved Revision has been saved.",
             )
             document = _grand_slam_reference_fixture()
-            reviewed = request("POST", packages + "/preview", 200, {"document": document})
-            assert reviewed["saved_head_revision_id"] == tour_head
-            staged = request("POST", packages + "/confirm", 200, {
-                "document": document,
-                "command_id": "grand-slam-browser-test",
-                "expected_head_revision_id": reviewed["saved_head_revision_id"],
-                "expected_draft_version": reviewed["draft_version"],
-                "expected_state_fingerprint": reviewed["current_state_fingerprint"],
-                "expected_preview_fingerprint": reviewed["preview_fingerprint"],
-                "conflict_resolutions": {},
+            importer = page.get_by_role("region", name="Grand Slam source import")
+            picker = importer.get_by_label("Grand Slam Setup file (JSON)")
+            add_source = importer.get_by_role("button", name="Preview Grand Slam import", exact=True)
+            expect(add_source).to_be_disabled()
+            picker.set_input_files({
+                "name": "unrelated.json", "mimeType": "application/json",
+                "buffer": b'{"package_type":"World"}',
             })
+            expect(importer.get_by_role("alert")).to_have_text(
+                "Choose a Grand Slam Setup with Category, Series and Calendar."
+            )
+            expect(add_source).to_be_disabled()
+            picker.set_input_files({
+                "name": "grand-slam-1990-1991-test.json", "mimeType": "application/json",
+                "buffer": json.dumps(document).encode("utf-8"),
+            })
+            with page.expect_response(
+                lambda response: response.url == packages + "/preview"
+                and response.request.method == "POST"
+            ) as previewed:
+                add_source.click()
+            assert previewed.value.status == 200, previewed.value.text()
+            assert previewed.value.request.post_data_json["document"] == document
+            reviewed = previewed.value.json()
+            assert reviewed["saved_head_revision_id"] == tour_head
+            approve = importer.get_by_label("I reviewed and approve the Grand Slam import.")
+            confirm_source = importer.get_by_role(
+                "button", name="Confirm Grand Slams into Working Draft", exact=True,
+            )
+            expect(confirm_source).to_be_disabled()
+            approve.check()
+            with page.expect_response(
+                lambda response: response.url == packages + "/confirm"
+                and response.request.method == "POST"
+            ) as confirmed:
+                confirm_source.click()
+            assert confirmed.value.status == 200, confirmed.value.text()
+            assert confirmed.value.request.post_data_json["document"] == document
+            assert confirmed.value.request.post_data_json["expected_preview_fingerprint"] == reviewed["preview_fingerprint"]
+            staged = confirmed.value.json()
+            assert request("GET", draft_url, 200)["base_saved_revision_id"] == tour_head
             page.get_by_role("combobox", name="Language / Jazyk").select_option("cs")
             panel = page.get_by_role("region", name="Grand Slamy v týdnech Runu (W52)")
             with page.expect_response(lambda response: response.url == preview_url) as pending:
@@ -208,10 +238,17 @@ def main():
             expect(panel.get_by_role("alert")).to_be_visible()
             expect(panel.get_by_role("table")).to_have_count(0)
             page.screenshot(path=str(artifacts / "before-save.png"))
-            saved = request("POST", draft_url + "/save", 201, {
-                "expected_draft_version": staged["draft_version"],
-            })
-            saved_head = saved["saved_revision"]["revision_id"]
+            importer = page.get_by_role("region", name="Import zdroje Grand Slamů")
+            with page.expect_response(
+                lambda response: response.url == draft_url + "/save"
+                and response.request.method == "POST"
+            ) as saved:
+                importer.get_by_role("button", name="Uložit revizi Grand Slamů", exact=True).click()
+            assert saved.value.status == 201, saved.value.text()
+            assert saved.value.request.post_data_json["expected_draft_version"] == staged["draft_version"]
+            saved_head = saved.value.json()["saved_revision"]["revision_id"]
+            assert saved_head != tour_head
+            expect(importer.get_by_text("Zdroj Grand Slamů je uložený.", exact=False)).to_be_visible()
             context.close()
 
         with serve(backend, artifacts / "api.log", api + "/health"):
@@ -249,10 +286,11 @@ def main():
                 "atp_tour_rendered_rows_by_year": atp_counts,
                 "world_saved_head": world_head, "world_selection": ["CZE"],
                 "tour_saved_head": tour_head,
+                "grand_slam_imported_and_saved_in_admin": True,
                 "commit": os.environ.get("GITHUB_SHA"),
             }, indent=2), encoding="utf-8")
             browser.close()
-    print("Chromium: ATP Earth and Tour saved in Admin; 151 Tour and eight Grand Slam windows restored")
+    print("Chromium: ATP Earth, Tour and Grand Slams saved in Admin; 151 Tour and eight Grand Slam windows restored")
 
 
 if __name__ == "__main__":

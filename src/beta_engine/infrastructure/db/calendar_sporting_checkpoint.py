@@ -562,10 +562,13 @@ def capture_checkpoint(session, payload, evidence, *, run_id, branch_id,
         if _signed_parent_component is not None:
             raise ValueError('Live global sporting checkpoint is missing during Save')
         return None
-    if (
+    same_v13_read = (
         _previous_read is not None
         and state is _previous_read.state
         and state.schema_version == 'calendar_sporting_checkpoint.v13'
+    )
+    if (
+        same_v13_read
         and _signed_parent_component is not None
         and _previous_read.fingerprint == _signed_parent_component['fingerprint']
     ):
@@ -577,9 +580,17 @@ def capture_checkpoint(session, payload, evidence, *, run_id, branch_id,
         payload['content'][COMPONENT_KEY] = _signed_parent_component
         return state
     from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalCompetitionCheckpoint
 
     body = state.model_dump(mode='json')
-    payload['content'][COMPONENT_KEY] = {'fingerprint': canonical_hash(body), 'state': body}
+    if _defer_full_verification and same_v13_read and type(state) is GlobalCompetitionCheckpoint:
+        # The private Save read verified this same model and capture rechecked
+        # its exact row in this transaction. The coordinator still validates
+        # the captured successor and the physical Saved row before publication.
+        fingerprint = _previous_read.fingerprint
+    else:
+        fingerprint = canonical_hash(body)
+    payload['content'][COMPONENT_KEY] = {'fingerprint': fingerprint, 'state': body}
     return state
 
 

@@ -221,7 +221,7 @@ def _incremental_checkpoint_fingerprint(value, scope):
     first = value.events[0] if value.events else None
     chain = chains.get(id(first))
     if chain is None or chain['first'] is not first:
-        chain = {'first': first, 'events': [], 'hashes': [entry['prefix']],
+        chain = {'first': first, 'events': [], 'hashes': [entry['prefix']], 'keys': None,
                  'auxiliary': [entry['auxiliary']] if collect and entry['auxiliary'] is not None else None}
         chains[id(first)] = chain
         while len(chains) > 4:
@@ -237,16 +237,35 @@ def _incremental_checkpoint_fingerprint(value, scope):
     if auxiliary is not None:
         del auxiliary[shared + 1:]
     keys = None
+    extend_keys = False
+    recorded_from = 0
     if shared == 0 and auxiliary is None and not collect:
         shared, keys = _resume_from_memo(entry, value, events, hashes)
-    elif shared == 0 and len(value.events) > 1:
+    elif shared == 0:
         # A chain that also collects the comparison hash never resumes (that
         # hash needs every event), but the prefix states it computes from the
         # actual bytes are recorded under their value keys like any other, so
         # a later operation on an equal history (the context read after a cold
         # validation) does not encode the whole history again.
         keys = prefix_memo.chain_keys(entry['head'], value.events)
+    else:
+        # The chain grows by appended events (a replay applies one slot at a
+        # time). Its value keys were computed together with the states they
+        # describe, at the time each event was encoded; extend them for the
+        # new events, from the values as they are now, and record the new
+        # states as well (else a later operation on the equal final history
+        # re-encodes every event appended during the replay).
+        known = chain.get('keys')
+        if known is not None and len(known) > shared:
+            del known[shared + 1:]
+            if len(known) == len(hashes):  # keys[i] describes exactly hashes[i]
+                keys, extend_keys, recorded_from = known, True, shared
     for event in value.events[shared:]:
+        if extend_keys:
+            try:
+                keys.append(prefix_memo.event_key(keys[-1], event))
+            except ValueError:
+                keys, extend_keys = None, False
         # The same canonical bytes (and comparison text), composed from each
         # player record's encoding shared by value within this replay.
         core = None
@@ -272,8 +291,11 @@ def _incremental_checkpoint_fingerprint(value, scope):
     result = hashes[-1].copy()
     result.update(entry['suffix'])
     fingerprint = result.hexdigest()
-    if keys is not None:
-        prefix_memo.remember(keys, hashes)
+    if keys is not None and len(keys) == len(hashes):
+        prefix_memo.remember(keys[recorded_from:], hashes[recorded_from:])
+        chain['keys'] = keys
+    else:
+        chain['keys'] = None
     _remember_appendable_checkpoint(fingerprint, hashes[-1], entry['suffix'], len(value.events))
     if auxiliary is not None and len(auxiliary) == len(hashes):
         equivalent_value = auxiliary[-1].copy()

@@ -24,9 +24,17 @@ Why equal keys give the equal canonical prefix
 ``T_i`` is the JSON text of exactly the value ``V_i`` that the canonical
 encoding sorts and dumps (verified byte-for-byte on real checkpoints by
 ``tests/api/test_checkpoint_decode_cpu_reuse.py``). JSON text is injective on
-json-mode values (``1``/``1.0``/``true``, ``-0.0``/``0.0`` and ``NaN``/``null``
-are distinct), so equal ``T_i`` means equal ``V_i`` and an equal canonical
-encoding. The key is computed from the object as it is NOW, so it depends on
+json-mode values without non-finite floats (``1``/``1.0``/``true`` and
+``-0.0``/``0.0`` are distinct), so equal ``T_i`` means equal ``V_i`` and an
+equal canonical encoding. A model's serializer writes ``inf``/``-inf``/``nan``
+as ``null`` whatever ``inf_nan_mode`` says (the model config decides), which
+the canonical encoding writes as ``Infinity``/``-Infinity``/``NaN``: such texts
+are NOT injective. Hence an event whose ``T_i`` contains ``null`` gets a key
+only when the same serializer with ``exclude_none=True`` writes no ``null`` at
+all: that serialization omits only model fields that are ``None`` and still
+writes every non-finite float (in a field, list or mapping) as ``null``. Any
+other event (a non-finite float, a ``None`` list item or mapping value, or a
+string containing ``null``) has no key and its history is hashed in full. The key is computed from the object as it is NOW, so it depends on
 neither the bytes it was decoded from nor on the object never having been
 mutated, and it needs no provenance or reference to the object.
 
@@ -55,11 +63,24 @@ def head_key(prefix: bytes) -> bytes:
     return hashlib.sha256(b"v13-head\0" + prefix).digest()
 
 
+def event_key(previous: bytes, event) -> bytes:
+    """The key after ``event``, given the key ``previous`` of the prefix before it.
+
+    Raises ``ValueError`` when the serializer cannot write the event or its
+    text is ambiguous (a ``null`` that may stand for a non-finite float).
+    """
+    return _event_key(previous, event)
+
+
 def _event_key(previous: bytes, event) -> bytes:
+    text = to_json(event, by_alias=False, inf_nan_mode="constants")
+    if b"null" in text and b"null" in to_json(event, by_alias=False, exclude_none=True):
+        # A null that may stand for a non-finite float: no injective key.
+        raise ValueError("event key text is ambiguous")
     digest = hashlib.sha256(previous)
     digest.update(f"{type(event).__module__}.{type(event).__qualname__}".encode())
     digest.update(b"\0")
-    digest.update(to_json(event, by_alias=False, inf_nan_mode="constants"))
+    digest.update(text)
     return digest.digest()
 
 
@@ -67,7 +88,8 @@ def chain_keys(head: bytes, events) -> list[bytes] | None:
     """``[head, key after 1 event, ..., key after n events]``, or None.
 
     None when the serializer cannot write an event (for example a lone
-    surrogate); the caller then hashes everything in full.
+    surrogate) or its text is ambiguous (see above); the caller then hashes
+    everything in full.
     """
     keys = [head]
     try:

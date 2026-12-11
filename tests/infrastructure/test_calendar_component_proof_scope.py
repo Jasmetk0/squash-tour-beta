@@ -65,9 +65,14 @@ def test_live_source_reuse_requires_exact_saved_bytes_and_owner():
         payload_json=checkpoint.model_dump_json(),
         fingerprint=checkpoint.fingerprint,
     )
-    session = SimpleNamespace(
-        get=lambda _model, key: row if key == (row.run_id, row.branch_id) else None,
-    )
+    # A caller without an Inspect snapshot takes the ordinary key-only read.
+    reads = []
+
+    def get(_model, key):
+        reads.append(key)
+        return row if key == (row.run_id, row.branch_id) else None
+
+    session = SimpleNamespace(get=get)
     scope = {
         "run_id": checkpoint.run_id,
         "branch_id": checkpoint.branch_id,
@@ -85,6 +90,8 @@ def test_live_source_reuse_requires_exact_saved_bytes_and_owner():
     decoded = load_checkpoint(session, **{**scope, "_verified_source": foreign})
     assert decoded == checkpoint
     assert decoded is not foreign
+    owner = (row.run_id, row.branch_id)
+    assert reads == [owner, owner, (row.run_id, "foreign"), owner]
 
 
 def test_prevalidated_decoder_rechecks_source_identity_and_fingerprint():

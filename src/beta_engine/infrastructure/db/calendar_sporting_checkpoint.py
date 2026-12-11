@@ -307,8 +307,11 @@ def load_checkpoint(session, *, run_id, branch_id, _verified_source=None, _repos
     same_transaction = (_inspect_prefix is not None and session.get_transaction() is not None
                         and _inspect_prefix.transaction is session.get_transaction()
                         and _inspect_prefix.state is _verified_source)
-    row = session.get(CalendarPlayerSportingCheckpointModel, (run_id, branch_id),
-                      populate_existing=same_transaction)
+    key = (run_id, branch_id)
+    if same_transaction:
+        row = session.get(CalendarPlayerSportingCheckpointModel, key, populate_existing=True)
+    else:
+        row = session.get(CalendarPlayerSportingCheckpointModel, key)
     if row is None:
         return None
     if _live_checkpoint_matches_saved(_repository, row, _verified_source):

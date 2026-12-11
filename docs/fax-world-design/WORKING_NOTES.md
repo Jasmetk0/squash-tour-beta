@@ -32,6 +32,23 @@ Stávající pravidla odkazujeme; nekopírujeme sem druhý úplný registr.
   čekáním na jejich kontrolní převzetí do tohoto sešitu. Potvrzení návrhu
   neznamená automaticky naprogramování, přenos do produkčních dat ani merge.
 
+### FAX-WORK-003 — zaměření na konkrétní obsah FAX
+
+- **Stav:** [DECIDED — upřesnění zaměření vlastníkem].
+- **Datum:** 11. 12. 2026, Europe/Prague.
+- **Zdroj:** Radim po bloku B1: „to souhlasí, ale něco z toho byly informace
+  obecně k enginu spíš“.
+- **Potvrzení:** B1-01 až B1-06 souhlasí. Současně se opravuje jejich
+  zařazení: část tvoří obecný kontext enginu nebo sdílené výchozí policy,
+  část jsou konkrétní výchozí hodnoty FAX.
+- **Důsledek pro další práci:** bloky k potvrzení se soustředí na konkrétní
+  obsah FAX balíčků — země, geografii, hodnoty, soutěže, kategorie,
+  turnajové Series a jejich sezonní rozpis. Již rozhodnuté obecné
+  mechanismy se používají jako podklad a nepředkládají se znovu jako
+  nová rozhodnutí světa.
+- **Hranice:** připomínka nemění obecná pravidla enginu ani nepředstavuje
+  potvrzení dosud nepředložených kategorií, zemí nebo číselných parametrů.
+
 ## 2. Potvrzený kalendář FAX
 
 ### FAX-CAL-001 — první sezona a vztah Year Week / Season Week
@@ -62,15 +79,16 @@ Přechod kalendářního roku sám neukončuje sezonu.
 neurčuje datum v pozemském civilním kalendáři.
 Konkrétní turnaje ani jejich termíny nejsou tímto potvrzené.
 
-## 3. Blok B1 — další rozhodnuté základy k převzetí
+## 3. Blok B1 — potvrzený kontext enginu a výchozí hodnoty FAX
 
-**Stav všech šesti bodů:** platná rozhodnutí podle Masteru v90,
-předložená 11. 12. 2026 k výslovnému převzetí do tohoto FAX návrhu.
-**Potvrzení Radima k bloku B1 zatím není zaznamenáno.**
-Nejde o návrh měnit jejich dosavadní platnost ani o tvrzení, že jsou
-všechny kompletně implementované.
+**Stav všech šesti bodů:** [DECIDED — převzato z Masteru a potvrzeno v tomto chatu].
+**Datum:** 11. 12. 2026, Europe/Prague.
+**Potvrzení vlastníka:** „to souhlasí, ale něco z toho byly informace obecně
+k enginu spíš“. Znění zůstává platné; následující rozlišení opravuje rozsah,
+v jakém se používá pro návrh FAX. Nejde o nové obecné pravidlo enginu
+ani o tvrzení, že je vše kompletně implementované.
 
-| Bod | Přesné znění pro potvrzení | Autorita a hranice |
+| Bod | Potvrzené znění | Autorita a hranice |
 | --- | --- | --- |
 | B1-01 — sportovní rozsah | Současný FAX/squashový produkt se soustředí na mužský squash. Individuální zápasy jsou dvouhry. Případné týmové soutěže jsou sestavené z jednotlivých dvouher. | Master §1.2. Tím není potvrzen kompletní týmový kalendář ani jeho dodání v první pre-alphě. |
 | B1-02 — výchozí formát zápasu | Výchozí individuální zápas používá BO5: tři vítězné gamy/sety, každý do 11 bodů s rozdílem nejméně dvou. | Master §16.1. Je to výchozí formát; konkrétní Edition, fáze nebo kolo může mít výslovný podporovaný override celého formátu. |
@@ -83,21 +101,68 @@ Zdroj všech bodů: [Master v90](https://github.com/Jasmetk0/squash-tour-beta/bl
 Stručný blok nezrušuje další již platná pravidla v příslušných kapitolách.
 Přesné číselné tabulky bodů a parametry AI tím nejsou nově potvrzené.
 
-### Co přijde v dalších blocích
+### Rozlišení obsahu a obecných pravidel
 
-- Country Model V1: šest ratingů 1–10, časová platnost a oddělení prostředí
-  od vrozeného talentu; konkrétní hodnoty zemí se potvrzují zvlášť (§5.3).
-- Katalog zemí a geografické vrstvy: existující podklady versus otevřený
-  úplný FAX obsah (§§4.4 a 5.5).
-- Tours a kategorie: World, Elite, Challenger a Development Tour jsou
-  rozhodnutým katalogem současné pracovní verze, s výslovně prozatímním
-  dlouhodobým charakterem. Přesná hierarchie, body, prize money, formáty,
-  kapacity a kvalifikace zůstávají k dopracování (§14.2).
-- Skladba balíčků, turnajové Series a konkrétní Calendar obsah (§4).
+| Záznam | Zařazení v tomto návrhu |
+| --- | --- |
+| FAX-CAL-001 | Konkrétní kalendářní konfigurace FAX: 61 weeků, posun 37, první sezona 2000/01 |
+| B1-01 | Současný sportovní rozsah enginu: mužský squash a dvouhra |
+| B1-02 | Sdílený výchozí Match Format, který přebírá také FAX; konkrétní FAX výjimka by byla samostatným obsahem |
+| B1-03 | Best 15 v první sezoně je FAX/Official Run default; schopnost měnit a historicky verzovat Best N je funkce enginu |
+| B1-04 | Týdenní ranking a okamžik první publikace jsou obecná pravidla; 61weeková roční platnost plyne z konkrétního kalendáře FAX |
+| B1-05 | Obecný model pravidelného příchodu nových generací v 15 letech |
+| B1-06 | Sdílená výchozí lifecycle policy v87, která platí také pro referenční FAX |
 
-Tyto další oblasti nejsou součástí žádosti o potvrzení bloku B1.
+Stejně budeme zacházet s Country Modelem: existence šesti ratingů a jejich
+význam je podklad enginu; konkrétní hodnoty Bogemie nebo jiné FAX země
+pro konkrétní rok jsou obsah World Package.
+Tato klasifikace nemění význam původně potvrzených bodů.
 
-## 4. První doporučení k diskusi
+## 4. Blok B2 — konkrétní katalog FAX Tours a kategorií
+
+**Zdrojový stav:** [DECIDED FOR CURRENT WORKING VERSION] v Masteru §14.2,
+s výslovným [PROVISIONAL] dlouhodobým charakterem katalogu.
+**Stav v tomto chatu:** předloženo k potvrzení; Radimova odpověď k B2
+zatím není zaznamenána.
+**Scope:** obsah výchozího Official FAX Category Package.
+
+| Bod | Tour | Kategorie v současném pracovním katalogu |
+| --- | --- | --- |
+| B2-01 | World Tour | World Championship; World Tour Finals; Diamond; Emerald; Platinum; Gold; Silver; Bronze |
+| B2-02 | Elite Tour | Copper; Cobalt; Iron; Nickel; Tin; Zinc |
+| B2-03 | Challenger Tour | MSA Challenger 100; MSA Challenger 90; MSA Challenger 85; MSA Challenger 80; MSA Challenger 70; MSA Challenger 65; MSA Challenger 60; MSA Challenger 55; MSA Challenger 50; MSA Challenger 45; MSA Challenger 40 |
+| B2-04 | Development Tour | ISD Future 25; ISD Future 20; ISD Future 15; ISD Future 10; ISD Future 5 |
+
+Zdroj: [Master v90 §14.2](https://github.com/Jasmetk0/squash-tour-beta/blob/dee78893ad3e060b6481b0d86824b666088b4d93/SQUASH_ENGINE_MASTER_VISION.md).
+
+Potvrzuje se zachování názvů a tohoto zařazení do Tours jako výchozího
+pracovního obsahu FAX. Případná odpověď může potvrdit celý blok nebo
+přesně vybrané řádky a upravit konkrétní položku.
+
+**Samostatně otevřené:** přesná sportovní hierarchie, bodové tabulky,
+prize money, formáty, kapacity pavouků, kvalifikace, počty ročníků,
+konkrétní hostitelé a termíny. Potvrzení katalogu je automaticky neurčí.
+Pořadí položek tabulky samo neurčuje `tier_rank); zvláštní soutěže
+jako šampionáty a Finals se nesmějí bez rozhodnutí vydávat za běžné
+srovnatelné tiery. Čísla v názvech Challenger/Future zde nejsou nově
+potvrzenou bodovou tabulkou.
+
+Katalog je stále pracovní v rozsahu uvedeném v Masteru. Zjištění
+při simulacích mohou vést k jeho pozdější výslovně schválené změně;
+potvrzení nynějšího základu není požadavek na neměnnost navždy.
+
+### Další obsahové bloky
+
+- konkrétní země FAX a jejich geografické vazby;
+- konkrétní populace a šest ratingů jednotlivých zemí pro zvolené roky;
+- FAX Travel Regions a Timezone Areas;
+- turnajové Series, jejich identity, hostitelé a prestiž;
+- Edition Plans a rozpis první sezony;
+- přesný obsah prvního FAX Setupu.
+
+Tyto oblasti nejsou součástí žádosti o potvrzení B2.
+
+## 5. První doporučení k diskusi
 
 | ID | Stav | Návrh tohoto chatu | Proč |
 | --- | --- | --- | --- |
@@ -108,7 +173,7 @@ Tyto další oblasti nejsou součástí žádosti o potvrzení bloku B1.
 Tyto návrhy zatím Radim nepotvrdil. Obecné „pokračuj“ je povolením dál
 rozpracovat návrh, ne automatickým rozhodnutím všech produktových otázek.
 
-## 5. Nejbližší otevřené otázky
+## 6. Nejbližší otevřené otázky
 
 | ID | Otázka | Co potřebujeme získat |
 | --- | --- | --- |
@@ -124,7 +189,7 @@ Počty zemí, nové hranice, ratingy, nové turnajové formáty ani konkrétní
 turnajové termíny nemají zatím na této stránce schválené hodnoty.
 Potvrzený kalendář a začátek první sezony jsou samostatně v FAX-CAL-001.
 
-## 6. Formát dalšího rozhodnutí
+## 7. Formát dalšího rozhodnutí
 
 Každý návrh k potvrzení má obsahovat:
 
@@ -137,11 +202,11 @@ Každý návrh k potvrzení má obsahovat:
 U nové odpovědi neměnit starší rozhodnutí zpětně. Případné nahrazení
 zaznamenat výslovně. Implementováno, otestováno a schváleno jsou různé stavy.
 
-## 7. Pokračování
+## 8. Pokračování
 
-Nejbližší krok: zaznamenat Radimovu odpověď k bodům B1-01 až B1-06
-v rozsahu, který skutečně potvrdí. Potom pokračovat dalším přehledným blokem
-nebo zeměmi FAX-Q-001 až FAX-Q-003 podle jeho vedení.
+Nejbližší krok: zaznamenat Radimovu odpověď k FAX katalogu B2-01 až B2-04
+v přesném potvrzeném rozsahu. Blok B1 už je potvrzený a obecné mechanismy
+zůstávají podkladem. Další diskuse se soustředí na obsah balíčků.
 Navázat na dosavadní podklady, nové hodnoty označit jako návrhy
 a zachovat stejnou větev. Předání jinému pracovnímu proudu je samostatné
 rozhodnutí Radima; tento dokument žádný takový úkol nezadává.

@@ -4,6 +4,23 @@
 Význam již schválených typů přebíráme; konkrétní nové FAX payloady
 a jejich převod do produkce zde ještě neschvalujeme.
 
+## Konkrétní obsah a podklad enginu
+
+Po Radimově upřesnění 11. 12. 2026 se potvrzovací bloky soustředí na
+konkrétní FAX obsah. Definice balíčkových typů, způsob importu,
+rankingový mechanismus nebo obecný vznik hráčů jsou převzaté podklady.
+Novým obsahem jsou například názvy FAX kategorií, konkrétní země a jejich
+hodnoty, turnajové Series a první sezonní rozpis.
+
+Tento návrh také eviduje konkrétní FAX výchozí nastavení, například
+61 weeků a Best 15 v první sezoně. Evidence významu ještě neurčuje,
+ve kterém souborovém schématu či konfigurační úrovni bude hodnota fyzicky
+uložena; tuto hranici nadále určuje aktuální Master a podporovaný formát.
+
+Aktuální obsahový blok B2 v [pracovních poznámkách](WORKING_NOTES.md)
+předkládá čtyři FAX Tours s kategoriemi. Je to obsah Category Package;
+body, kapacity a další otevřené parametry se potvrzují samostatně.
+
 ## 1. Kam co patří
 
 | Typ balíčku | Schválený význam | Co zde můžeme navrhovat |

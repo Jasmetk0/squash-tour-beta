@@ -36,6 +36,16 @@ content and discussion notes; it is not a second canonical Master.
 Read the current Master before each substantive new design decision.
 Preserve existing DECIDED / TARGET / PROVISIONAL / OPEN / DEFERRED / LATER states.
 
+**Owner scope clarification, 11 December 2026:** future confirmation blocks
+must focus on concrete FAX Package content. The accepted B1 block mixes
+general engine rules, shared default policies and FAX-specific values;
+keep its acceptance and label those scopes accurately. Use general engine
+decisions as referenced constraints instead of repeatedly asking the owner
+to approve them as new FAX content. For example, the six-rating country
+model is an engine contract; a named FAX country's values and effective
+years are authored World Package content. Do not infer a storage/schema
+location for a shared default from its inclusion in these design notes.
+
 Do not turn examples, assistant recommendations, fixture values or a general
 request to continue into approved product decisions. Record an explicit owner
 decision with its date, exact scope and a link/reference to its source.

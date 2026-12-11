@@ -30,7 +30,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install repository dependencies
-        run: python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - name: Existing experiment tests
         run: python -m pytest -q tests/experiment_gen2
       - name: Build one signed W6 fixture and verify its L2 import

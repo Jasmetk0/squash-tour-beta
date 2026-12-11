@@ -30,6 +30,13 @@ The positive examples in the tests are synthetic inputs to disposable Runs.
    action at `entry-timing/participation/{player_id}/{action}`. The available
    actions are `main`, `qualification` and `definitive_wc`.
 
+For Draw adoption, a player below the Main cut keeps the original Main
+application under §15.1. The Qualification list does not imply a second
+application. Check Turn Pro and the public information at the original
+submission. A later Qualification record cannot replace a failed check.
+A player who first applied during Qualification uses that later window.
+Definitive wild cards still require their own dated evidence.
+
 ## Resolve one simultaneous slot
 
 Use POST under
@@ -55,6 +62,10 @@ The executable examples are in `tests/api/test_prestart_entry.py`,
 `tests/api/test_prestart_eligibility.py`, `tests/api/test_automatic_prestart_validation.py`
 and `tests/application/test_automatic_current_entry.py`. The last case installs
 an isolated running slot and exercises the production validator over HTTP.
+The adoption regression in `tests/api/test_prestart_draw_adoption.py`
+uses a synthetic frozen Draw input and replays the native adoption command
+against real Saved Package evidence. It does not generate a historical
+Draw from a running Run's ranking ledger.
 Historical v87 submissions never generate the legacy first-application trigger.
 Keep the legacy copied-FAX adapter blocked without dated evidence. Draw
 generation, broader unattended simulation and release clearance are separate.

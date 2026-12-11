@@ -15,7 +15,7 @@ export type PlayerIssue = {
 }
 export type PlayerStage = {
   stage_id:string; revision:number; stage_fingerprint:string; format:string
-  document:PlayerDocument|null; rows:Record<string,unknown>[]; issues:PlayerIssue[]
+  document:PlayerDocument|null; document_json:string|null; rows:Record<string,unknown>[]; issues:PlayerIssue[]
   identity_assignments:unknown[]
 }
 export type PlayerRowReview = {
@@ -55,8 +55,24 @@ export const listPlayerPackages=()=>playerRequest<{packages:Record<string,unknow
 export const listPlayerVersions=(id:string)=>playerRequest<{versions:Record<string,unknown>[]}>(root+'/'+enc(id)+'/versions')
 export const getPlayerSource=(id:string,version:number)=>playerRequest<PlayerSource>(root+'/'+enc(id)+'/versions/'+version)
 export const getPlayerStage=(id:string)=>playerRequest<PlayerStage>(root+'/stages/'+enc(id))
+type FieldEdit={path:(string|number)[];value?:unknown;remove?:boolean}
+function fieldEdits(before:unknown,after:unknown,path:(string|number)[]=[]):FieldEdit[]{
+  if(before===after)return []
+  if(Array.isArray(before)&&Array.isArray(after)&&before.length===after.length){
+    return after.flatMap((v,i)=>fieldEdits(before[i],v,[...path,i]))
+  }
+  if(before!==null&&after!==null&&typeof before==='object'&&typeof after==='object'
+      &&!Array.isArray(before)&&!Array.isArray(after)){
+    const a=before as Record<string,unknown>,b=after as Record<string,unknown>
+    return [...Object.keys(a).filter(k=>!(k in b)).map(k=>({path:[...path,k],remove:true})),
+      ...Object.keys(b).flatMap(k=>k in a?fieldEdits(a[k],b[k],[...path,k]):[{path:[...path,k],value:b[k]}])]
+  }
+  return [{path,value:after}]
+}
 export const revisePlayerStage=(stage:PlayerStage,document:PlayerDocument)=>playerRequest<PlayerStage>(
-  root+'/stages/'+enc(stage.stage_id),{expected_revision:stage.revision,document},'PUT')
+  root+'/stages/'+enc(stage.stage_id),{expected_revision:stage.revision,edits:fieldEdits(stage.document,document)},'PUT')
+export const revisePlayerStageJson=(stage:PlayerStage,documentJson:string)=>playerRequest<PlayerStage>(
+  root+'/stages/'+enc(stage.stage_id),{expected_revision:stage.revision,document_json:documentJson},'PUT')
 export const previewPlayerStage=(stage:PlayerStage,selection:string[],allowDrafts:boolean)=>playerRequest<PlayerStagePreview>(
   root+'/stages/'+enc(stage.stage_id)+'/preview',{selected_entity_ids:selection,allow_drafts:allowDrafts})
 export const publishPlayerStage=(stage:PlayerStage,preview:PlayerStagePreview,commandId:string)=>playerRequest<PlayerPublication>(

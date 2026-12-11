@@ -199,6 +199,9 @@ def derive_initial_ranking_inputs(
 def parse_initial_world_json(raw: str):
     """Dispatch by stored version without adding defaults to historical payloads."""
     value = json.loads(raw)
+    if isinstance(value, dict) and value.get("schema_version") == "initial_world_state.v3":
+        from beta_engine.domain.players.player_package_runtime import PlayerPackageInitialWorldState
+        return PlayerPackageInitialWorldState.model_validate_json(raw)
     if isinstance(value, dict) and value.get("schema_version") == "initial_world_state.v2":
         from beta_engine.application.calendar_initial_world import CalendarInitialWorldState
 

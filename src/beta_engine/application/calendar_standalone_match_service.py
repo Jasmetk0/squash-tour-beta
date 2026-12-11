@@ -50,6 +50,16 @@ class CalendarStandaloneMatchService:
 
     _engine_player = staticmethod(calendar_engine_player)
 
+    def _player_package_service(self, *, run_id, branch_id):
+        """Dispatch only the explicit authored population; old sporting paths stay exact."""
+        from beta_engine.domain.players.player_package_runtime import PlayerPackageInitialWorldState
+        with self.repository._session_factory() as session:
+            world = get_initial_world(session, run_id=run_id, branch_id=branch_id)
+        if isinstance(world, PlayerPackageInitialWorldState):
+            from beta_engine.application.player_package_standalone_match_service import PlayerPackageStandaloneMatchService
+            return PlayerPackageStandaloneMatchService(self.repository)
+        return None
+
     def _context(self, session, *, run_id: str, branch_id: str, allow_calendar_health: bool = False, allow_calendar_sporting: bool = False, _sporting_component_proofs=None, allow_completed: bool = False):
         run = session.get(RunContainerModel, run_id)
         branch = session.get(RunBranchModel, branch_id)
@@ -108,6 +118,9 @@ class CalendarStandaloneMatchService:
         return clock, state, world
 
     def inspect(self, *, run_id: str, branch_id: str) -> dict:
+        player_service = self._player_package_service(run_id=run_id, branch_id=branch_id)
+        if player_service is not None:
+            return player_service.inspect(run_id=run_id, branch_id=branch_id)
         with self.repository._session_factory() as session:
             session.execute(text("BEGIN"))
             clock, revision, world = self._context(session, run_id=run_id, branch_id=branch_id)
@@ -136,6 +149,9 @@ class CalendarStandaloneMatchService:
             }
 
     def simulate(self, *, run_id: str, branch_id: str, command: CalendarStandaloneMatchCommand) -> dict:
+        player_service = self._player_package_service(run_id=run_id, branch_id=branch_id)
+        if player_service is not None:
+            return player_service.simulate(run_id=run_id, branch_id=branch_id, command=command)
         request_fp = canonical_hash({
             "run_id": run_id, "branch_id": branch_id,
             "command": command.model_dump(mode="json"),
@@ -203,6 +219,9 @@ class CalendarStandaloneMatchService:
             return {"match": match.model_dump(mode="json"), "fingerprint": match.fingerprint}
 
     def replay(self, *, run_id: str, branch_id: str, match_id: str) -> dict:
+        player_service = self._player_package_service(run_id=run_id, branch_id=branch_id)
+        if player_service is not None:
+            return player_service.replay(run_id=run_id, branch_id=branch_id, match_id=match_id)
         with self.repository._session_factory() as session:
             session.execute(text("BEGIN"))
             rows = load_match_rows(session, run_id=run_id, branch_id=branch_id)

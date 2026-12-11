@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import text
 
 from beta_engine.api.deps import ApiRuntime, get_runtime
 from beta_engine.api.deps import get_run_saved_revision_history_service
@@ -25,9 +26,12 @@ from beta_engine.application.saved_players_inventory import (SavedPlayersInvento
 from beta_engine.application.saved_player_match_history import (SavedPlayerMatchHistory, resolve_saved_player_match_history)
 from beta_engine.application.run_home_player_identity import (
     SavedHomePlayerIdentities,
+    resolve_native_fork_home_player_identities,
     resolve_saved_home_player_identities,
 )
 from beta_engine.infrastructure.db.initial_world_state import load_saved_initial_world
+from beta_engine.infrastructure.db.models import RunBranchModel, RunContainerModel
+from beta_engine.infrastructure.db.native_fork_runtime_state import SAVED_SCHEMA, native_read_proof_scope
 from beta_engine.infrastructure.db.run_prospect_source_state import load_saved_run_prospect_source
 from beta_engine.application.run_home_ranking_changes import (
     RunHomeRankingChanges,
@@ -320,6 +324,41 @@ def get_saved_players_inventory(
         ) from exc
 
 
+def _identity_sources(repository, session, revision, ids):
+    if revision.payload_schema_version == SAVED_SCHEMA:
+        from beta_engine.application.native_fork_publication import publication_identity_world
+
+        world = publication_identity_world(repository, session, revision)
+        if (world.run_id, world.branch_id) != (revision.run_id, revision.branch_id):
+            raise ValueError("Native player identity belongs to another Saved Run/Branch")
+        return resolve_native_fork_home_player_identities(
+            world, ids, saved_revision_id=revision.revision_id,
+        )
+    return resolve_saved_home_player_identities(
+        run_id=revision.run_id, branch_id=revision.branch_id,
+        saved_revision_id=revision.revision_id, requested_ids=ids,
+        initial_world=load_saved_initial_world(
+            revision.payload, run_id=revision.run_id, branch_id=revision.branch_id,
+        ),
+        prospect_source=load_saved_run_prospect_source(revision.payload, run_id=revision.run_id),
+    )
+
+
+def _read_saved_identity_context(repository, run_id, branch_id, ids):
+    with repository._session_factory() as session, native_read_proof_scope():
+        session.execute(text("BEGIN"))
+        branch = session.get(RunBranchModel, branch_id)
+        if branch is None or branch.run_id != run_id or session.get(RunContainerModel, run_id) is None:
+            raise HTTPException(status_code=404, detail="Product Run / Branch was not found")
+        state = repository._validated_branch_revision_state_in_session(session=session, branch=branch)
+        revision = state.saved_revision
+        if (state.run_id, state.branch_id, revision.run_id, revision.branch_id) != (
+            run_id, branch_id, run_id, branch_id
+        ) or revision.revision_id != branch.saved_head_revision_id:
+            raise ValueError("Saved player identity HEAD belongs to another Run/Branch")
+        return revision, _identity_sources(repository, session, revision, ids)
+
+
 @router.get("/player-profiles/{player_id}", response_model=SavedPlayerProfile)
 def get_saved_player_profile(
     run_id: str,
@@ -330,28 +369,9 @@ def get_saved_player_profile(
     """Only the selected Branch's verified immutable present-time Saved HEAD."""
     if not player_id or len(player_id) > 128 or player_id.strip() != player_id:
         raise HTTPException(status_code=422, detail="Invalid player identifier")
-    repository = runtime.repository
-    run = repository.get_run_container(run_id=run_id)
-    branch = repository.get_run_branch(branch_id=branch_id)
-    if run is None or branch is None or branch.run_id != run_id:
-        raise HTTPException(status_code=404, detail="Product Run / Branch was not found")
     try:
-        state = repository.get_branch_revision_state(branch_id=branch_id)
-        revision = state.saved_revision
-        if (state.run_id, state.branch_id, revision.run_id, revision.branch_id) != (
-            run_id, branch_id, run_id, branch_id
-        ) or revision.revision_id != branch.saved_head_revision_id:
-            raise ValueError("Saved player profile HEAD belongs to another Run/Branch")
-        identities = resolve_saved_home_player_identities(
-            run_id=run_id, branch_id=branch_id,
-            saved_revision_id=revision.revision_id,
-            requested_ids=(player_id,),
-            initial_world=load_saved_initial_world(
-                revision.payload, run_id=run_id, branch_id=branch_id,
-            ),
-            prospect_source=load_saved_run_prospect_source(
-                revision.payload, run_id=run_id,
-            ),
+        revision, identities = _read_saved_identity_context(
+            runtime.repository, run_id, branch_id, (player_id,),
         )
         return resolve_saved_player_profile(
             run_id=run_id, branch_id=branch_id,
@@ -388,30 +408,9 @@ def get_saved_home_player_identities(
         or any(not item or len(item) > 128 or item.strip() != item for item in ids)
     ):
         raise HTTPException(status_code=422, detail="Expected 1–25 distinct player IDs")
-    repository = runtime.repository
-    run = repository.get_run_container(run_id=run_id)
-    branch = repository.get_run_branch(branch_id=branch_id)
-    if run is None or branch is None or branch.run_id != run_id:
-        raise HTTPException(status_code=404, detail="Product Run / Branch was not found")
     try:
-        state = repository.get_branch_revision_state(branch_id=branch_id)
-        revision = state.saved_revision
-        if (state.run_id, state.branch_id, revision.run_id, revision.branch_id) != (
-            run_id, branch_id, run_id, branch_id
-        ) or revision.revision_id != branch.saved_head_revision_id:
-            raise ValueError("Saved player identity HEAD belongs to another Run/Branch")
-        initial_world = load_saved_initial_world(
-            revision.payload, run_id=run_id, branch_id=branch_id
-        )
-        prospect_source = load_saved_run_prospect_source(
-            revision.payload, run_id=run_id
-        )
-        return resolve_saved_home_player_identities(
-            run_id=run_id, branch_id=branch_id,
-            saved_revision_id=revision.revision_id,
-            requested_ids=ids, initial_world=initial_world,
-            prospect_source=prospect_source,
-        )
+        _, identities = _read_saved_identity_context(runtime.repository, run_id, branch_id, ids)
+        return identities
     except (KeyError, ValueError, TypeError) as exc:
         raise HTTPException(
             status_code=409,

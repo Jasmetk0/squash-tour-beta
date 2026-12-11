@@ -3,18 +3,35 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useLanguage } from '../../i18n/LanguageContext'
 import {
   getPlayerStage, listPlayerPackages, listPlayerVersions, getPlayerSource,
-  uploadPlayerFile, revisePlayerStage, previewPlayerStage, publishPlayerStage, playerExportUrl,
+  uploadPlayerFile, revisePlayerStage, revisePlayerStageJson, previewPlayerStage, publishPlayerStage, playerExportUrl,
 } from '../../api/playerPackages'
 import type {
   Json, PlayerDocument, PlayerEntity, PlayerIssue, PlayerStage, PlayerStagePreview, PlayerSource,
 } from '../../api/playerPackages'
 
 const clone=<T,>(value:T):T=>JSON.parse(JSON.stringify(value)) as T
-function parseCell(text:string,previous:Json):Json {
-  if(previous===null || typeof previous==='number' || typeof previous==='boolean'){
+function parseCell(text:string,previous:Json,path:(string|number)[]=[]):Json {
+  const numeric=path[0]==='baseline' && (path[1]==='attributes'||path[1]==='behaviour_traits')
+    || ['birth_year','birth_year_week','height_cm','weight_kg'].includes(String(path[0]))
+    || path[0]==='time_basis' && ['weeks_per_year','season_start_year_week'].includes(String(path[1]))
+    || path[0]==='baseline' && ['potential_ovr','current_form','long_term_form_norm','match_sharpness','long_term_fatigue'].includes(String(path[1]))
+    || path[0]==='baseline' && path[1]==='as_of'
+  if(numeric || previous===null || typeof previous==='number' || typeof previous==='boolean'){
     try {return JSON.parse(text) as Json} catch {return text}
   }
   return text
+}
+function editableEntity(value:unknown):value is PlayerEntity {
+  if(value===null||typeof value!=='object')return false
+  const e=value as Partial<PlayerEntity>
+  return typeof e.source_entity_id==='string' && e.payload!==null
+    && typeof e.payload==='object' && !Array.isArray(e.payload)
+}
+function entityList(document:PlayerDocument|null):unknown[] {
+  return Array.isArray(document?.entities)?document.entities:[]
+}
+function selectedIds(document:PlayerDocument|null):string[] {
+  return entityList(document).filter(editableEntity).map(e=>e.source_entity_id)
 }
 function leaves(value:Json,path:(string|number)[]=[]):{path:(string|number)[];value:Json}[]{
   if(Array.isArray(value))return value.flatMap((item,i)=>leaves(item,[...path,i]))
@@ -68,12 +85,18 @@ export function playerIssueText(issue:PlayerIssue,cs:boolean):string {
     source_version_collision:'Tato verze již existuje s jiným obsahem. Připravte novou verzi.',
     source_downgrade:'Starší verze nemůže nahradit novější.',
     missing_fields:'Profil je neúplný; lze jej uchovat jako Draft.',
+    formula_not_allowed:'Vzorce nejsou povoleny; vložte pouze hodnoty.',
+    date_cell_not_supported:'Použijte samostatný rok a týden podle uvedeného kalendáře; datum Excelu se nepřevádí.',
+    invalid_cell:'Buňka má chybný datový typ nebo formát. Opravte její hodnotu.',
+    duplicate_source_identity:'Zdrojová identita je v tabulce opakovaná.',
+    source_version_divergence:'Tato verze již existuje s jiným obsahem. Připravte novou verzi.',
+    source_ancestry_conflict:'Nová verze musí navazovat na poslední uloženou verzi a její otisk.',
     formula_forbidden:'Vzorce nejsou povoleny; vložte pouze hodnoty.',
     xlsx_formula:'Vzorce nejsou povoleny; vložte pouze hodnoty.',
     invalid_number:'Zadejte platné číslo.',invalid_integer:'Zadejte celé číslo.',
     unknown_column:'Neznámý sloupec.',duplicate_column:'Název sloupce se opakuje.',
   }
-  return messages[code]??'Tento údaj je potřeba opravit ('+issue.code+').'
+  return messages[issue.code]??messages[code]??'Tento údaj je potřeba opravit ('+issue.code+').'
 }
 function Issues({issues,cs}:{issues:PlayerIssue[];cs:boolean}):JSX.Element|null {
   if(!issues.length)return null
@@ -91,7 +114,7 @@ function RowEditor({entity,index,document,onChange,cs}:{entity:PlayerEntity;inde
       {fieldName(path,entity,cs)}
       <input aria-label={entity.source_entity_id+' '+path.join('.')}
         value={value===null?'null':String(value)}
-        onChange={e=>onChange(replaceValue(document,index,path,parseCell(e.target.value,value)))} />
+        onChange={e=>onChange(replaceValue(document,index,path,parseCell(e.target.value,value,path)))} />
     </label>)}</div>
   </details>
 }
@@ -106,20 +129,25 @@ export function PlayerPackagesPage():JSX.Element {
   const [selection,setSelection]=useState<string[]>([])
   const [review,setReview]=useState<PlayerStagePreview|null>(null)
   const [allowDrafts,setAllowDrafts]=useState(false),[consent,setConsent]=useState(false)
-  const [dirty,setDirty]=useState(false),[raw,setRaw]=useState('')
+  const [dirty,setDirty]=useState(false),[raw,setRaw]=useState(''),[rawDirty,setRawDirty]=useState(false)
   const [command,setCommand]=useState<string|null>(null)
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
-  const lock=useRef(false),stageId=query.get('stage')
-  const invalidate=()=>{setReview(null);setConsent(false);setCommand(null);setNotice('')}
+  const lock=useRef(false),epoch=useRef(0),stageId=query.get('stage')
+  const [loading,setLoading]=useState(false)
+  const invalidate=()=>{epoch.current+=1;setReview(null);setConsent(false);setCommand(null);setNotice('')}
   const refresh=async()=>setCatalog((await listPlayerPackages()).packages)
   useEffect(()=>{let ignore=false;listPlayerPackages().then(v=>{if(!ignore)setCatalog(v.packages)}).catch(e=>{if(!ignore)setError(String(e))});return()=>{ignore=true}},[])
   useEffect(()=>{
+    // Upload already returned this exact stage. Do not fetch it again and erase edits.
+    if(stage?.stage_id===stageId)return
     let ignore=false
-    setReview(null);setConsent(false);setCommand(null)
+    epoch.current+=1
+    setStage(null);setDocument(null);setSelection([]);setDirty(false);setRawDirty(false)
+    setReview(null);setConsent(false);setCommand(null);setLoading(Boolean(stageId))
     if(stageId)getPlayerStage(stageId).then(s=>{
-      if(!ignore){setStage(s);setDocument(s.document);setRaw(JSON.stringify(s.document??{},null,2));
-        setSelection(s.document?.entities.map(e=>e.source_entity_id)??[]);setDirty(false)}
-    }).catch(e=>{if(!ignore)setError(String(e))})
+      if(!ignore){setStage(s);setDocument(s.document);setRaw(s.document_json??JSON.stringify(s.document??{},null,2));
+        setSelection(selectedIds(s.document));setDirty(false);setRawDirty(false)}
+    }).catch(e=>{if(!ignore)setError(String(e))}).finally(()=>{if(!ignore)setLoading(false)})
     return()=>{ignore=true}
   },[stageId])
   async function act(work:()=>Promise<void>){
@@ -128,31 +156,37 @@ export function PlayerPackagesPage():JSX.Element {
     try{await work()}catch(e){setError(String(e))}
     finally{lock.current=false;setBusy(false)}
   }
-  function edit(next:PlayerDocument){setDocument(next);setDirty(true);invalidate()}
+  function edit(next:PlayerDocument){if(rawDirty){setError(cs?'Nejprve použijte nebo zahoďte rozepsaný JSON.':'Use or discard the pending JSON edits first.');return}setDocument(next);setDirty(true);setRaw(JSON.stringify(next,null,2));setRawDirty(false);invalidate()}
   async function imported(file:File){
     invalidate()
+    const ticket=epoch.current
     await act(async()=>{
       const next=await uploadPlayerFile(file)
-      setStage(next);setDocument(next.document);setRaw(JSON.stringify(next.document??{},null,2))
-      setSelection(next.document?.entities.map(e=>e.source_entity_id)??[]);setDirty(false)
+      if(ticket!==epoch.current)return
+      setStage(next);setDocument(next.document);setRaw(next.document_json??JSON.stringify(next.document??{},null,2))
+      setSelection(selectedIds(next.document));setDirty(false);setRawDirty(false)
       setQuery({stage:next.stage_id})
     })
   }
   async function preview(){
-    if(!stage)return
+    if(!stage||rawDirty)return
     invalidate()
+    const ticket=epoch.current
     await act(async()=>{
       let current=stage
-      if(dirty&&document){current=await revisePlayerStage(stage,document);setStage(current);setDocument(current.document);setDirty(false)}
+      if(dirty&&document){current=await revisePlayerStage(stage,document);if(ticket!==epoch.current)return;setStage(current);setDocument(current.document);setDirty(false)}
       const next=await previewPlayerStage(current,selection,allowDrafts)
+      if(ticket!==epoch.current)return
       if(next.stage_id!==current.stage_id||next.revision!==current.revision)throw new Error('Stale staging response')
       setReview(next);setCommand(crypto.randomUUID())
     })
   }
   async function publish(){
-    if(!stage||!review||!consent||!review.can_publish||dirty||!command)return
+    if(!stage||!review||!consent||!review.can_publish||dirty||rawDirty||!command)return
+    const ticket=epoch.current
     await act(async()=>{
       const result=await publishPlayerStage(stage,review,command)
+      if(ticket!==epoch.current)return
       setSource(result);setConsent(false);setReview(null);setCommand(null)
       setNotice(cs?'Zdrojová verze uložena. Run se zatím nezměnil.':'Source version saved. No Run has changed.')
       await refresh()
@@ -169,24 +203,27 @@ export function PlayerPackagesPage():JSX.Element {
     <p><Link to="/admin/packages">← {cs?'Balíčky':'Packages'}</Link></p>
     <h2>{cs?'Hráčské balíčky':'Player Packages'}</h2>
     <p>{cs?'Nahrajte CSV, XLSX nebo JSON, opravte označená pole a potvrďte vybraný obsah. Zdrojové verze jsou neměnné; každý Run používá vlastní kopii.':'Upload CSV, XLSX or JSON, correct marked fields and confirm the selected content. Source versions are immutable; every Run uses its own copy.'}</p>
+    {loading&&<p role="status">{cs?'Načítám uloženou přípravu…':'Loading saved staging…'}</p>}
     {error&&<p role="alert" className="error">{error==='Error: file_too_large'?(cs?'Soubor smí mít nejvýše 8 MiB.':'Maximum file size is 8 MiB.'):error}</p>}
     {notice&&<p role="status">{notice}</p>}
-    <fieldset disabled={busy}>
+    <fieldset disabled={busy||loading}>
       <legend>{cs?'Import do přípravy':'Stage an import'}</legend>
       <label>{cs?'Soubor hráčů':'Player file'}<input aria-label="Player file" type="file" accept=".csv,.xlsx,.json" onChange={e=>{const f=e.target.files?.[0];if(f)void imported(f)}} /></label>
       <p>{cs?'Podporované tabulkové sloupce získáte exportem. Vzorce, makra a externí odkazy se nespouštějí.':'Export a package to get the supported table columns. Formulas, macros and external links are not executed.'}</p>
     </fieldset>
-    {stage&&<fieldset disabled={busy}>
+    {stage&&<fieldset disabled={busy||loading}>
       <legend>{cs?'Příprava importu':'Import staging'} · {stage.stage_id} · {cs?'revize':'revision'} {stage.revision}</legend>
       <Issues issues={stage.issues} cs={cs} />
       {document&&<>
         <div className="form-grid">
-          <label>{cs?'ID balíčku':'Package ID'}<input value={document.package_id??''} onChange={e=>edit({...document,package_id:e.target.value})}/></label>
+          <label>{cs?'ID balíčku':'Package ID'}<input value={String(document.package_id??'')} onChange={e=>edit({...document,package_id:e.target.value})}/></label>
           <label>{cs?'Verze zdroje':'Source version'}<input value={String(document.source_version??'')} onChange={e=>edit({...document,source_version:parseCell(e.target.value,0) as number})}/></label>
           <label>{cs?'Otisk předchozí verze':'Parent source fingerprint'}<input value={document.parent_source_fingerprint??''} onChange={e=>edit({...document,parent_source_fingerprint:e.target.value||null})}/></label>
         </div>
         <table><thead><tr><th>{cs?'Vybrat':'Select'}</th><th>{cs?'Zdrojová identita':'Source identity'}</th><th>{cs?'Jméno':'Name'}</th><th>{cs?'Stav a opravy':'Status and repairs'}</th></tr></thead>
-          <tbody>{document.entities.map((entity,index)=>{
+          <tbody>{entityList(document).map((candidate,index)=>{
+            if(!editableEntity(candidate))return <tr key={index}><td colSpan={4} className="error">{cs?'Řádek '+(index+1)+': opravte strukturu v úplném dokumentu.':'Row '+(index+1)+': repair the structure in the full document.'}</td></tr>
+            const entity=candidate
             const row=review?.rows.find(r=>r.source_entity_id===entity.source_entity_id)
             return <tr key={index}><td><input type="checkbox" aria-label={'Select '+entity.source_entity_id} checked={selection.includes(entity.source_entity_id)}
               onChange={e=>{setSelection(s=>e.target.checked?[...s,entity.source_entity_id]:s.filter(id=>id!==entity.source_entity_id));invalidate()}}/></td>
@@ -199,13 +236,20 @@ export function PlayerPackagesPage():JSX.Element {
         <p><label><input type="checkbox" checked={allowDrafts} onChange={e=>{setAllowDrafts(e.target.checked);invalidate()}}/>
           {cs?'Povolit uložení neúplných definic jako Draft (nevytvoří hratelné hráče).':'Allow incomplete definitions as Draft (does not create playable players).'}</label></p>
       </>}
-      <details onToggle={e=>{if(e.currentTarget.open)setRaw(JSON.stringify(document??{},null,2))}}>
+      <details onToggle={e=>{if(e.currentTarget.open&&!rawDirty)setRaw(!dirty&&stage.document_json?stage.document_json:JSON.stringify(document??{},null,2))}}>
         <summary>{cs?'Úplný dokument — oprava struktury a metadat':'Full document — repair structure and metadata'}</summary>
-        <textarea aria-label="Player staging document" rows={16} value={raw} onChange={e=>{setRaw(e.target.value);invalidate()}}/>
-        <button type="button" onClick={()=>{try{const next=JSON.parse(raw) as PlayerDocument;if(!Array.isArray(next.entities))throw new Error('entities must be an array');edit(next);setSelection(next.entities.map(e=>e.source_entity_id))}catch(e){setError(String(e))}}}>
+        <textarea aria-label="Player staging document" rows={16} value={raw} onChange={e=>{setRaw(e.target.value);setRawDirty(true);invalidate()}}/>
+        <button type="button" onClick={()=>void act(async()=>{
+          const ticket=epoch.current
+          const next=await revisePlayerStageJson(stage,raw)
+          if(ticket!==epoch.current)return
+          setStage(next);setDocument(next.document);setSelection(selectedIds(next.document))
+          setRaw(next.document_json??JSON.stringify(next.document??{},null,2));setRawDirty(false);setDirty(false);invalidate()
+        })}}>
           {cs?'Použít opravený dokument':'Use corrected document'}</button>
       </details>
-      <button type="button" onClick={()=>void preview()}>{cs?'Zkontrolovat vybraný obsah':'Preview selected content'}</button>
+      {rawDirty&&<p role="status">{cs?'Použijte upravený JSON, nebo změny zahoďte. Náhled je do té doby zablokován.':'Use the edited JSON or discard it before requesting a preview.'}<button type="button" onClick={()=>{setRaw(JSON.stringify(document??{},null,2));setRawDirty(false)}}>{cs?'Zahodit úpravy JSON':'Discard JSON edits'}</button></p>}
+      <button type="button" disabled={rawDirty} onClick={()=>void preview()}>{cs?'Zkontrolovat vybraný obsah':'Preview selected content'}</button>
       {dirty&&<p role="status">{cs?'Opravy ještě nejsou zkontrolovány.':'Edits have not been reviewed yet.'}</p>}
       {review&&<section aria-label="Player import preview">
         <h3>{cs?'Náhled před potvrzením':'Preview before confirmation'}</h3>
@@ -216,7 +260,7 @@ export function PlayerPackagesPage():JSX.Element {
           {cs?'Připravit následující verzi':'Prepare the next version'}</button>}
         <p><label><input type="checkbox" checked={consent} disabled={!review.can_publish} onChange={e=>setConsent(e.target.checked)}/>
           {cs?'Potvrzuji uložení přesně vybraných definic do zdrojové verze.':'I confirm publishing exactly the selected definitions as a source version.'}</label></p>
-        <button type="button" disabled={!consent||!review.can_publish||dirty} onClick={()=>void publish()}>
+        <button type="button" disabled={!consent||!review.can_publish||dirty||rawDirty} onClick={()=>void publish()}>
           {cs?'Potvrdit zdrojový balíček':'Confirm source package'}</button>
       </section>}
     </fieldset>}

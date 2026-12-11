@@ -31,6 +31,7 @@ from beta_engine.infrastructure.db.player_package_sources import (
 
 STAGE_SCHEMA = "player_package_stage.v1"
 MAX_INPUT_BYTES = 20 * 1024 * 1024
+MAX_JSON_DEPTH = 64
 
 
 class PlayerPackageSourceError(ValueError):
@@ -41,10 +42,31 @@ class PlayerPackageSourceError(ValueError):
         self.code = code
 
 
+def _check_json_depth(value: Any) -> None:
+    """Bound untrusted nesting iteratively before recursive validation/copying."""
+    pending = [(value, 0)]
+    while pending:
+        current, depth = pending.pop()
+        if depth > MAX_JSON_DEPTH:
+            raise PlayerPackageSourceError(
+                "json_too_deep", f"JSON nesting exceeds {MAX_JSON_DEPTH} levels"
+            )
+        if isinstance(current, dict):
+            pending.extend((child, depth + 1) for child in current.values())
+        elif isinstance(current, (list, tuple)):
+            pending.extend((child, depth + 1) for child in current)
+
+
 def _json(value: Any) -> str:
-    return json.dumps(
-        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
-    )
+    try:
+        return json.dumps(
+            value, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False
+        )
+    except RecursionError as exc:
+        raise PlayerPackageSourceError(
+            "json_too_deep", "JSON nesting exceeds the supported depth"
+        ) from exc
 
 
 def _issue(code: str, field: str | None, message: str, **location) -> dict:
@@ -74,13 +96,43 @@ def _parse_json(data: bytes) -> dict:
         )
         if not isinstance(value, dict):
             raise ValueError("A Player Package must be a JSON object")
+        _check_json_depth(value)
         return {"document": value, "rows": [], "issues": [], "metadata_present": True}
-    except (UnicodeDecodeError, ValueError) as exc:
+    except (UnicodeDecodeError, ValueError, RecursionError) as exc:
         return {
             "document": None, "rows": [],
             "issues": [_issue("invalid_json", None, str(exc))],
             "metadata_present": True,
         }
+
+
+def _raw_entity_issues(value: Any, **location) -> list[dict]:
+    """Reject raw envelope coercions before generic Pydantic parsing."""
+    if not isinstance(value, dict):
+        return []
+    issues = []
+    if type(value.get("entity_schema_version", 1)) is not int:
+        issues.append(_issue(
+            "integer_type", "entity_schema_version",
+            "Entity schema version must be an integer, not boolean or text", **location
+        ))
+    if type(value.get("valid", True)) is not bool:
+        issues.append(_issue(
+            "bool_type", "valid", "The valid flag must be a boolean", **location
+        ))
+    references = value.get("references", [])
+    if isinstance(references, (list, tuple)):
+        for index, reference in enumerate(references):
+            if (
+                isinstance(reference, dict)
+                and type(reference.get("minimum_schema_version", 1)) is not int
+            ):
+                issues.append(_issue(
+                    "integer_type", f"references.{index}.minimum_schema_version",
+                    "Reference schema version must be an integer, not boolean or text",
+                    **location,
+                ))
+    return issues
 
 
 def _pydantic_issues(exc: ValidationError, prefix: str = "", **location) -> list[dict]:
@@ -135,7 +187,12 @@ class PlayerPackageSourceService:
 
     @staticmethod
     def _stage_response(state: dict) -> dict:
-        return {**deepcopy(state), "stage_fingerprint": canonical_hash(state)}
+        return {
+            **deepcopy(state), "stage_fingerprint": canonical_hash(state),
+            "document_json": (
+                _json(state["document"]) if state.get("document") is not None else None
+            ),
+        }
 
     @staticmethod
     def _store_stage(session, state: dict, row=None) -> None:
@@ -158,6 +215,7 @@ class PlayerPackageSourceService:
         if isinstance(data, dict):
             if format != "json":
                 raise PlayerPackageSourceError("invalid_input", "Object input requires JSON")
+            _check_json_depth(data)
             data = _json(data).encode("utf-8")
         elif isinstance(data, str):
             data = data.encode("utf-8")
@@ -169,7 +227,15 @@ class PlayerPackageSourceService:
             parsed = _parse_json(data)
         else:
             from beta_engine.application.player_package_tabular import parse_player_table
-            parsed = parse_player_table(data, format)
+            try:
+                parsed = parse_player_table(data, format)
+                _check_json_depth(parsed)
+            except (PlayerPackageSourceError, RecursionError) as exc:
+                parsed = {
+                    "document": None, "rows": [],
+                    "issues": [_issue("json_too_deep", None, str(exc))],
+                    "metadata_present": True,
+                }
 
         document = deepcopy(parsed.get("document"))
         parser_issues = deepcopy(parsed.get("issues", []))
@@ -202,12 +268,14 @@ class PlayerPackageSourceService:
         for index, row in enumerate(rows):
             row["staging_row_id"] = f"row-{index + 1}"
             if isinstance(row.get("entity"), dict):
+                candidate_index = row.get("entity_index", entity_index)
                 if (
                     isinstance(document, dict)
-                    and entity_index < len(document.get("entities", []))
-                    and isinstance(document["entities"][entity_index], dict)
+                    and type(candidate_index) is int
+                    and 0 <= candidate_index < len(document.get("entities", []))
+                    and isinstance(document["entities"][candidate_index], dict)
                 ):
-                    row["entity"]["source_entity_id"] = document["entities"][entity_index].get(
+                    row["entity"]["source_entity_id"] = document["entities"][candidate_index].get(
                         "source_entity_id"
                     )
                 entity_index += 1
@@ -241,6 +309,7 @@ class PlayerPackageSourceService:
         """
         if not isinstance(document, dict):
             raise PlayerPackageSourceError("invalid_document", "Candidate must be an object")
+        _check_json_depth(document)
         _json(document)  # Reject non-JSON and non-finite data before taking a writer.
         with self.repository._session_factory.begin() as session:
             session.execute(text("BEGIN IMMEDIATE"))
@@ -257,6 +326,98 @@ class PlayerPackageSourceService:
                 session, state, session.get(PlayerPackageStageModel, stage_id)
             )
         return self._stage_response(state)
+
+    def revise_stage_fields(
+        self, stage_id: str, expected_revision: int, *, edits: list[dict]
+    ) -> dict:
+        """Patch server-owned JSON values without browser number round-tripping.
+
+        Only the explicitly addressed fields change. A second revision check in
+        revise_stage closes the race between the read and the transactional write.
+        """
+        if not isinstance(edits, list) or len(edits) > 10000:
+            raise PlayerPackageSourceError(
+                "invalid_edits", "Use an array of at most 10000 field edits"
+            )
+        _check_json_depth(edits)
+        _json(edits)
+        stage = self.get_stage(stage_id)
+        if type(expected_revision) is not int or stage["revision"] != expected_revision:
+            raise PlayerPackageSourceError("stale_stage", "Staging changed; reload it")
+        document = stage["document"]
+        if not isinstance(document, dict):
+            raise PlayerPackageSourceError(
+                "invalid_document", "Repair the JSON document before editing fields"
+            )
+        # get_stage already returns a detached copy; no persistence is touched yet.
+        for edit in edits:
+            if (
+                not isinstance(edit, dict)
+                or set(edit) - {"path", "value", "remove"}
+                or not isinstance(edit.get("path"), list)
+                or not 1 <= len(edit["path"]) <= MAX_JSON_DEPTH
+                or any(type(key) not in (str, int) for key in edit["path"])
+                or type(edit.get("remove", False)) is not bool
+            ):
+                raise PlayerPackageSourceError("invalid_edits", "Invalid field edit")
+            remove = edit.get("remove", False)
+            if (remove and "value" in edit) or (not remove and "value" not in edit):
+                raise PlayerPackageSourceError(
+                    "invalid_edits", "Supply either a replacement value or remove=true"
+                )
+            parent = document
+            for key in edit["path"][:-1]:
+                if isinstance(parent, dict) and type(key) is str and key in parent:
+                    parent = parent[key]
+                elif (
+                    isinstance(parent, list) and type(key) is int
+                    and 0 <= key < len(parent)
+                ):
+                    parent = parent[key]
+                else:
+                    raise PlayerPackageSourceError(
+                        "invalid_edit_path", "An intermediate field does not exist"
+                    )
+            key = edit["path"][-1]
+            if isinstance(parent, dict) and type(key) is str:
+                if remove:
+                    if key not in parent:
+                        raise PlayerPackageSourceError(
+                            "invalid_edit_path", "The removed field does not exist"
+                        )
+                    del parent[key]
+                else:
+                    parent[key] = deepcopy(edit["value"])
+            elif (
+                isinstance(parent, list) and type(key) is int
+                and 0 <= key < len(parent)
+            ):
+                if remove:
+                    del parent[key]
+                else:
+                    parent[key] = deepcopy(edit["value"])
+            else:
+                raise PlayerPackageSourceError(
+                    "invalid_edit_path", "The target field or array index is invalid"
+                )
+        return self.revise_stage(stage_id, expected_revision, document=document)
+
+    def revise_stage_json(
+        self, stage_id: str, expected_revision: int, *, document_json: str
+    ) -> dict:
+        """Parse the original editor text on the server, retaining JSON numbers."""
+        if not isinstance(document_json, str):
+            raise PlayerPackageSourceError("invalid_json", "JSON text is required")
+        data = document_json.encode("utf-8")
+        if len(data) > MAX_INPUT_BYTES:
+            raise PlayerPackageSourceError("input_too_large", "Player input exceeds 20 MiB")
+        parsed = _parse_json(data)
+        if parsed["issues"] or parsed["document"] is None:
+            message = parsed["issues"][0]["message"] if parsed["issues"] else "Invalid JSON"
+            raise PlayerPackageSourceError("invalid_json", message)
+        return self.revise_stage(
+            stage_id, expected_revision, document=parsed["document"]
+        )
 
     @staticmethod
     def _read_version(row) -> dict:
@@ -318,24 +479,31 @@ class PlayerPackageSourceService:
     @staticmethod
     def _location(state: dict, index: int) -> dict:
         rows = state.get("rows", [])
-        # Parsed candidates retain entity-bearing rows in order. Original rows
-        # are only source evidence after explicit document editing; do not
-        # assign their old cells to a different entity after user reordering.
         candidate = state.get("document") or {}
         entities = candidate.get("entities", [])
         entity = entities[index] if index < len(entities) else None
-        if state["revision"] > 1:
-            source_id = entity.get("source_entity_id") if isinstance(entity, dict) else None
-            matches = [
-                row for row in rows
-                if isinstance(row.get("entity"), dict)
-                and row["entity"].get("source_entity_id") == source_id
-            ]
-            rows = matches if len(matches) == 1 else []
-            row = rows[0] if rows else {}
+        source_id = entity.get("source_entity_id") if isinstance(entity, dict) else None
+        matches = [
+            row for row in rows
+            if source_id is not None
+            and isinstance(row.get("entity"), dict)
+            and row["entity"].get("source_entity_id") == source_id
+        ]
+        if len(matches) == 1:
+            row = matches[0]
+        elif state["revision"] == 1:
+            # Export order metadata may restore a different candidate order
+            # from physical spreadsheet rows. Never confuse those coordinates.
+            indexed = [row for row in rows if row.get("entity_index") == index]
+            if len(indexed) == 1:
+                row = indexed[0]
+            else:
+                entity_rows = [row for row in rows if isinstance(row.get("entity"), dict)]
+                row = entity_rows[index] if index < len(entity_rows) else {}
         else:
-            entity_rows = [row for row in rows if isinstance(row.get("entity"), dict)]
-            row = entity_rows[index] if index < len(entity_rows) else {}
+            # After an explicit JSON replacement, an unmatched/ambiguous name
+            # has no truthful original cell location.
+            row = {}
         return {"row_number": row.get("row_number"), "sheet": row.get("sheet")}
 
     def _preview_in_session(
@@ -404,7 +572,7 @@ class PlayerPackageSourceService:
         for index, raw_entity in enumerate(entities):
             source_id = ids[index]
             location = self._location(state, index)
-            issues = []
+            issues = _raw_entity_issues(raw_entity, **location)
             missing = []
             model = None
             try:

@@ -255,6 +255,9 @@ def _parse_calendar_match(serialized: str) -> CalendarMatchEvidence:
     raw = json.loads(serialized)
     if not isinstance(raw, dict):
         raise ValueError("Malformed calendar match evidence")
+    if raw.get("schema_version") == "calendar_standalone_match.v2":
+        from beta_engine.domain.players.player_package_match import PlayerPackageStandaloneMatch
+        return PlayerPackageStandaloneMatch.model_validate_json(serialized)
     if raw.get("schema_version") == "calendar_standalone_match.v1":
         return CalendarStandaloneMatch.model_validate_json(serialized)
     if raw.get("schema_version") in ("calendar_opening_knockout.v1", "calendar_opening_knockout.v2", "calendar_opening_knockout.v3", "calendar_opening_knockout.v4", "calendar_opening_knockout.v5"):
@@ -408,6 +411,11 @@ def _parse_saved_calendar_match_evidence(payload: dict, *, run_id: str, branch_i
             or current.season_count <= original.season_count
         ):
             raise ValueError("Saved calendar match clock cannot be reinterpreted")
+    if state.schema_version == "calendar_standalone_match.v2":
+        from beta_engine.domain.players.player_package_match import verify_player_package_match
+        from beta_engine.infrastructure.db.initial_world_state import load_saved_initial_world
+        world = load_saved_initial_world(payload, run_id=run_id, branch_id=branch_id)
+        verify_player_package_match(world, state)
     return state
 
 
@@ -571,7 +579,10 @@ def load_saved_calendar_sources(payload: dict, *, run_id: str, branch_id: str,
             root_proofs = _sporting_component_proofs.setdefault('_opening_roots', {})
             root_key = key_hash({'run_id':run_id,'branch_id':branch_id,
                 'run':leaf(('run',),payload.get('run')),
-                'match':leaf(('content','calendar_standalone_match'),payload.get('content',{}).get('calendar_standalone_match'))})
+                'match':leaf(('content','calendar_standalone_match'),payload.get('content',{}).get('calendar_standalone_match')),
+                **({'player_world':leaf(('content','initial_world'),payload.get('content',{}).get('initial_world'))}
+                   if (payload.get('content',{}).get('calendar_standalone_match') or {}).get('state',{}).get('schema_version') == 'calendar_standalone_match.v2'
+                   else {})})
         if root_proofs is not None and root_key in root_proofs:
             state = root_proofs[root_key]
         else:

@@ -5,7 +5,9 @@ parse result is an editable candidate; issues must be resolved or excluded by
 the authoritative staging service before confirmation.
 
 Table v1 has a manifest row (root document without entities), a field header,
-then one entity per row.  Scalar cells are authoritative.  JSON is restricted
+then one entity per row.  Explicit entity_order preserves source ordering after
+spreadsheet sorts; physical row positions remain available for errors.
+Scalar cells are authoritative.  JSON is restricted
 to declared metadata/reference fields.  Object columns contain only {} / null;
 the attributes column contains names/order, with values in attr.<name> columns.
 No hidden copy of a player can override an edited scalar.
@@ -52,6 +54,7 @@ _TEXT = "\\s"
 
 # Order is a stable authoring contract, independent of input row order.
 FIELD_TYPES: dict[str, str] = {
+    "entity_order": "integer",
     "source_entity_id": "text",
     "entity_kind": "text",
     "entity_schema_version": "integer",
@@ -186,7 +189,14 @@ def _encode_cell(value: Any, kind: str) -> str:
         if not isinstance(value, str):
             raise ValueError("Expected text")
         # Prefixing all suspicious text is reversible; no formula is exported.
-        return _TEXT + value if not value or value.startswith("\\") or value.lstrip().startswith(("=", "+", "-", "@")) or value[:1] in "\t\r\n" else value
+        suspicious = (
+            not value or value.startswith(("\\", "'"))
+            or value.lstrip().startswith(("=", "+", "-", "@"))
+            or value[:1] in "\t\r\n"
+            or bool(re.match(r"\s*[0-9]", value))
+            or value.lower() in ("true", "false")
+        )
+        return _TEXT + value if suspicious else value
     if kind == "integer":
         if type(value) is not int:
             raise ValueError("Expected an integer")
@@ -275,6 +285,8 @@ def _parse_entity(
             ))
         if value is _MISSING:
             continue
+        if field == "entity_order":
+            continue  # Table structure, never a portable entity field.
         if field.startswith("attr."):
             attrs[field[5:]] = value
         elif field == "payload.baseline.attributes":
@@ -383,6 +395,8 @@ def _table_result(
         return result
 
     entities: list[dict[str, Any]] = []
+    orders: list[Any] = []
+    player_rows: list[dict[str, Any]] = []
     identities: dict[str, list[int]] = {}
     for row_number, values in records[1:]:
         if not any(values):
@@ -395,11 +409,18 @@ def _table_result(
             ))
         cells = {field: values[index] if index < len(values) else "" for index, field in enumerate(header)}
         entity = _parse_entity(cells, row=row_number, sheet=sheet, issues=issues)
-        result["rows"].append({
+        try:
+            entity_order = _decode_cell(cells.get("entity_order", ""), "integer")
+        except (ValueError, TypeError, RecursionError):
+            entity_order = cells.get("entity_order", "")
+        orders.append(entity_order)
+        row_record = {
             "row_number": row_number, "sheet": sheet, "cells": cells,
             "extra_cells": values[len(header):], "entity": entity,
             "entity_index": len(entities),
-        })
+        }
+        result["rows"].append(row_record)
+        player_rows.append(row_record)
         entities.append(entity)
         source_id = entity.get("source_entity_id")
         if isinstance(source_id, str) and source_id:
@@ -412,6 +433,33 @@ def _table_result(
                     f"Source identity {source_id!r} occurs on rows {', '.join(map(str, rows))}; resolve the whole group",
                     row=row, sheet=sheet, field="source_entity_id", scope="row",
                 ))
+    if any(order is not _MISSING for order in orders):
+        by_order: dict[int, list[int]] = {}
+        for index, order in enumerate(orders):
+            row_number = player_rows[index]["row_number"]
+            if type(order) is not int or order < 0:
+                issues.append(_issue(
+                    "missing_entity_order" if order is _MISSING else "invalid_entity_order",
+                    "Entity order must be a non-negative integer for every player row, or omitted for every row",
+                    row=row_number, sheet=sheet, field="entity_order", scope="row",
+                ))
+            else:
+                by_order.setdefault(order, []).append(row_number)
+        for order, rows in by_order.items():
+            if len(rows) > 1:
+                for row_number in rows:
+                    issues.append(_issue(
+                        "duplicate_entity_order",
+                        f"Entity order {order} occurs on rows {', '.join(map(str, rows))}; resolve the whole group",
+                        row=row_number, sheet=sheet, field="entity_order", scope="row",
+                    ))
+        permutation = sorted(range(len(entities)), key=lambda index: (
+            (0, orders[index], index) if type(orders[index]) is int and orders[index] >= 0
+            else (1, index, index)
+        ))
+        entities = [entities[index] for index in permutation]
+        for entity_index, original_index in enumerate(permutation):
+            player_rows[original_index]["entity_index"] = entity_index
     result["document"] = {**metadata, "entities": entities}
     return result
 
@@ -709,6 +757,8 @@ def _flatten_entity(entity: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(entity, dict):
         raise ValueError("Player entities must be objects")
     for key, value in entity.items():
+        if key == "entity_order":
+            raise ValueError("entity_order is table metadata, not a Package entity field")
         walk(value, key)
     return flat
 
@@ -727,8 +777,9 @@ def _export_records(document: Any) -> list[list[str]]:
         raise ValueError("The Player entity list is missing or exceeds the table limit")
     metadata = {key: value for key, value in document.items() if key != "entities"}
     records = [[TABLE_MARKER, _json(metadata)], list(PLAYER_TABLE_COLUMNS)]
-    for entity in entities:
+    for entity_order, entity in enumerate(entities):
         values = _flatten_entity(entity)
+        values["entity_order"] = entity_order
         row: list[str] = []
         for field in PLAYER_TABLE_COLUMNS:
             try:

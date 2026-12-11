@@ -6,6 +6,8 @@ not a mocked API and not the Run materialization path.
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 from copy import deepcopy
 from pathlib import Path
@@ -346,3 +348,207 @@ def test_exported_higher_version_is_an_honest_import_anchor_in_empty_registry(tm
     with pytest.raises(PlayerPackageSourceError, match="not found"):
         target.get_version(original["package_id"], 1)
     assert target.list_packages()[0]["source_history_complete_from_v1"] is False
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("bad_field,bad_value", [
+    ("entity_schema_version", True),
+    ("entity_schema_version", 1.0),
+    ("valid", 1),
+    ("reference_schema", True),
+    ("reference_schema", "1"),
+])
+def test_raw_entity_envelope_types_cannot_be_coerced_before_validation(tmp_path, bad_field, bad_value):
+    service = service_at(tmp_path / "strict-source.db")
+    source = source_document()
+    invalid = source["entities"][1]
+    if bad_field == "reference_schema":
+        invalid["references"][0]["minimum_schema_version"] = bad_value
+    else:
+        invalid[bad_field] = bad_value
+    stage = service.create_stage(source, "json")
+    preview = service.preview_stage(stage["stage_id"])
+    assert not preview["can_publish"]
+    assert preview["rows"][1]["status"] == "invalid"
+    assert any(issue["code"] in {"integer_type", "bool_type"} for issue in preview["rows"][1]["issues"])
+    selected = [source["entities"][0]["source_entity_id"]]
+    result = publish(service, stage["stage_id"], selected=selected)
+    assert len(result["document"]["entities"]) == 1
+
+
+@pytest.mark.pr_critical
+def test_physical_csv_row_order_does_not_mislabel_semantic_errors(tmp_path):
+    from beta_engine.application.player_package_tabular import export_player_table
+
+    source = source_document()
+    source["entities"][1]["payload"]["height_cm"] = -1
+    records = list(csv.reader(io.StringIO(export_player_table(source, "csv").decode("utf-8"))))
+    assert len(records) == 4
+    records[2:] = reversed(records[2:])
+    stream = io.StringIO(newline="")
+    csv.writer(stream, lineterminator="\n").writerows(records)
+    service = service_at(tmp_path / "row-order.db")
+    stage = service.create_stage(stream.getvalue().encode(), "csv")
+    review = service.preview_stage(stage["stage_id"])
+    bad = next(row for row in review["rows"] if row["source_entity_id"] == source["entities"][1]["source_entity_id"])
+    assert bad["row_number"] == 3
+    assert any(issue["field"] == "height_cm" for issue in bad["issues"])
+    good = next(row for row in review["rows"] if row["source_entity_id"] == source["entities"][0]["source_entity_id"])
+    assert good["row_number"] == 4 and good["status"] == "ready"
+
+
+@pytest.mark.pr_critical
+def test_plain_table_assigns_namespace_and_missing_ids_once_in_persistent_staging(tmp_path):
+    from beta_engine.application.player_package_tabular import export_player_table
+
+    records = list(csv.reader(io.StringIO(export_player_table(source_document(), "csv").decode("utf-8"))))
+    # An ordinary authored table has neither canonical manifest nor source IDs.
+    header, *players = records[1:]
+    identity_column = header.index("source_entity_id")
+    del header[identity_column]
+    for player in players:
+        del player[identity_column]
+    stream = io.StringIO(newline="")
+    csv.writer(stream, lineterminator="\n").writerows([header, *players])
+    service = service_at(tmp_path / "identity.db")
+    staged = service.create_stage(stream.getvalue().encode(), "csv")
+    source_ids = [entity["source_entity_id"] for entity in staged["document"]["entities"]]
+    assert len(source_ids) == len(set(source_ids)) == 2
+    assert staged["document"]["package_id"].startswith("players-")
+    assert len(staged["identity_assignments"]) == 3
+    assert service.get_stage(staged["stage_id"]) == staged
+    assert service.preview_stage(staged["stage_id"])["can_publish"]
+    edited = deepcopy(staged["document"])
+    edited["entities"].reverse()
+    revised = service.revise_stage(staged["stage_id"], 1, document=edited)
+    assert [entity["source_entity_id"] for entity in revised["document"]["entities"]] == list(reversed(source_ids))
+    assert revised["document"]["package_id"] == staged["document"]["package_id"]
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("depth", [80, 1500])
+def test_deep_json_upload_becomes_persisted_repairable_issue(tmp_path, depth):
+    service = service_at(tmp_path / "source.db")
+    raw = ('{"nested":' + "[" * depth + "0" + "]" * depth + "}").encode()
+    stage = service.create_stage(raw, "json")
+    assert stage["document"] is None
+    assert stage["issues"][0]["code"] == "invalid_json"
+    assert counts(service) == (1, 1, 0, 0)
+    assert service.get_stage(stage["stage_id"]) == stage
+    repaired = service.revise_stage(
+        stage["stage_id"], 1, document=source_document()
+    )
+    assert repaired["revision"] == 2
+    assert service.preview_stage(stage["stage_id"])["can_publish"] is True
+
+
+@pytest.mark.pr_critical
+def test_deep_candidate_revision_is_rejected_before_any_write(tmp_path):
+    service = service_at(tmp_path / "source.db")
+    stage = service.create_stage(source_document(), "json")
+    deep = {}
+    cursor = deep
+    for _ in range(1500):
+        child = {}
+        cursor["nested"] = child
+        cursor = child
+    before = counts(service)
+    with pytest.raises(PlayerPackageSourceError) as error:
+        service.revise_stage(stage["stage_id"], 1, document=deep)
+    assert error.value.code == "json_too_deep"
+    assert counts(service) == before
+    assert service.get_stage(stage["stage_id"]) == stage
+
+
+@pytest.mark.pr_critical
+def test_field_edit_preserves_untouched_float_tokens_and_provenance(tmp_path):
+    service = service_at(tmp_path / "source.db")
+    original = source_document()
+    original["entities"][0]["payload"]["weight_kg"] = 73.0
+    original["provenance"]["synthetic_numeric_token"] = 1.0
+    stage = service.create_stage(original, "json")
+    assert '"weight_kg":73.0' in stage["document_json"]
+    assert '"synthetic_numeric_token":1.0' in stage["document_json"]
+    revised = service.revise_stage_fields(
+        stage["stage_id"], 1,
+        edits=[{
+            "path": ["entities", 0, "payload", "given_name"],
+            "value": "Synthetic repaired name",
+        }],
+    )
+    expected = deepcopy(original)
+    expected["entities"][0]["payload"]["given_name"] = "Synthetic repaired name"
+    assert type(revised["document"]["entities"][0]["payload"]["weight_kg"]) is float
+    assert type(revised["document"]["provenance"]["synthetic_numeric_token"]) is float
+    assert revised["document"] == expected
+    published = publish(service, stage["stage_id"])
+    canonical = CanonicalPackageDocument.model_validate(expected)
+    assert published["source_fingerprint"] == canonical.source_fingerprint
+    assert service.get_stage(stage["stage_id"])["document_json"] == revised["document_json"]
+
+
+@pytest.mark.pr_critical
+def test_raw_json_revision_preserves_exact_numeric_value_types(tmp_path):
+    service = service_at(tmp_path / "source.db")
+    original = source_document()
+    original["entities"][0]["payload"]["weight_kg"] = 73.0
+    original["provenance"]["synthetic_numeric_token"] = 1.0
+    stage = service.create_stage(original, "json")
+    edited_text = stage["document_json"].replace('"given_name":"Alex"', '"given_name":"Robin"')
+    revised = service.revise_stage_json(
+        stage["stage_id"], 1, document_json=edited_text
+    )
+    assert type(revised["document"]["entities"][0]["payload"]["weight_kg"]) is float
+    assert type(revised["document"]["provenance"]["synthetic_numeric_token"]) is float
+    expected = deepcopy(original)
+    for entity in expected["entities"]:
+        entity["payload"]["given_name"] = "Robin"
+    assert publish(service, stage["stage_id"])["source_fingerprint"] == (
+        CanonicalPackageDocument.model_validate(expected).source_fingerprint
+    )
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("edits", [
+    [{"path": ["entities", True, "payload"], "value": {}}],
+    [{"path": ["entities", -1, "payload"], "value": {}}],
+    [{"path": ["entities", 20, "payload"], "value": {}}],
+    [{"path": ["entities", "0", "payload"], "value": {}}],
+    [{"path": ["missing", "child"], "value": "no auto-created parent"}],
+    [{"path": [], "value": {}}],
+    [{"path": ["provenance", "absent"], "remove": True}],
+    [{"path": ["package_id"], "remove": 1}],
+    [{"path": ["package_id"], "remove": True, "value": "ambiguous"}],
+    [{"path": ["package_id"]}],
+])
+def test_invalid_field_edits_never_write_a_revision(tmp_path, edits):
+    service = service_at(tmp_path / "source.db")
+    stage = service.create_stage(source_document(), "json")
+    before = counts(service)
+    with pytest.raises(PlayerPackageSourceError):
+        service.revise_stage_fields(stage["stage_id"], 1, edits=edits)
+    assert counts(service) == before
+    assert service.get_stage(stage["stage_id"]) == stage
+
+
+@pytest.mark.pr_critical
+def test_field_edit_add_remove_and_stale_revision_are_explicit(tmp_path):
+    service = service_at(tmp_path / "source.db")
+    stage = service.create_stage(source_document(), "json")
+    added = service.revise_stage_fields(
+        stage["stage_id"], 1,
+        edits=[{"path": ["provenance", "synthetic_note"], "value": "added explicitly"}],
+    )
+    assert added["document"]["provenance"]["synthetic_note"] == "added explicitly"
+    with pytest.raises(PlayerPackageSourceError) as error:
+        service.revise_stage_fields(
+            stage["stage_id"], 1,
+            edits=[{"path": ["provenance", "synthetic_note"], "remove": True}],
+        )
+    assert error.value.code == "stale_stage"
+    removed = service.revise_stage_fields(
+        stage["stage_id"], 2,
+        edits=[{"path": ["provenance", "synthetic_note"], "remove": True}],
+    )
+    assert removed["revision"] == 3
+    assert "synthetic_note" not in removed["document"]["provenance"]

@@ -100,19 +100,25 @@ class CanonicalPackageDocument(BaseModel):
     @classmethod
     def validate_player_wire_types(cls, value):
         # Do not change coercion or serialized defaults of the five older types.
-        if not isinstance(value, dict) or value.get("package_type") not in {"Player", PackageType.PLAYER}:
+        if not isinstance(value, dict) or value.get("package_type") != "Player":
             return value
         for key in ("schema_version", "source_version"):
             if key in value and type(value[key]) is not int:
                 raise ValueError(f"Player {key} must be an integer")
-        for entity in value.get("entities", ()):
+        raw_entities = value.get("entities", ())
+        if not isinstance(raw_entities, (list, tuple)):
+            return value
+        for entity in raw_entities:
             if not isinstance(entity, dict):
                 continue
             if "entity_schema_version" in entity and type(entity["entity_schema_version"]) is not int:
                 raise ValueError("Player entity_schema_version must be an integer")
             if "valid" in entity and type(entity["valid"]) is not bool:
                 raise ValueError("Player valid must be a boolean")
-            for ref in entity.get("references", ()):
+            refs = entity.get("references", ())
+            if not isinstance(refs, (list, tuple)):
+                continue
+            for ref in refs:
                 if isinstance(ref, dict) and "minimum_schema_version" in ref and type(ref["minimum_schema_version"]) is not int:
                     raise ValueError("Player reference minimum_schema_version must be an integer")
         return value
@@ -264,6 +270,8 @@ class PackagePreview(BaseModel):
     automatically_resolvable: tuple[str, ...]
     invalid: tuple[str, ...]
     conflicts: tuple[str, ...]
+    # Player-only target review; omit entirely to preserve older Package hashes.
+    player_review: dict[str, Any] | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @property
     def preview_fingerprint(self) -> str:

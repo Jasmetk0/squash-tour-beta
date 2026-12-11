@@ -128,7 +128,7 @@ def load_saved_initial_world(
         component["fingerprint"],
     ):
         raise ValueError("Saved initial-world identity or fingerprint mismatch")
-    if state.schema_version == "initial_world_state.v2":
+    if state.schema_version in {"initial_world_state.v2", "initial_world_state.v3"}:
         run_snapshot = payload.get("run", {})
         snapshot_calendar = run_snapshot.get("run_calendar")
         population_origin = state.run_calendar.to_metadata()

@@ -3,7 +3,10 @@ from urllib.parse import quote
 
 import pytest
 
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.players.attribute_catalog import ATTRIBUTE_GROUPS
 from beta_engine.infrastructure.db.initial_world_state import put_initial_world
+from tests.api.test_calendar_population_sporting_checkpoint import play, prepare, save
 from tests.api.test_saved_revision_history_api import ApiServer, _create_run, _request
 from tests.application.test_viewer_people_read_model import _world
 
@@ -52,3 +55,42 @@ def test_saved_player_profile_excludes_live_state_and_foreign_branches_after_res
 
     with ApiServer(database_url=database_url) as reopened:
         assert _request("GET", url(reopened, run, branch))[1] == saved
+
+
+
+@pytest.mark.pr_critical
+def test_saved_player_attributes_show_only_the_requested_saved_sporting_checkpoint(tmp_path):
+    database_url = f"sqlite:///{tmp_path / 'player-attributes.sqlite'}"
+    with ApiServer(database_url=database_url) as server:
+        repo, original_head = prepare(server, RunCalendar(52, 35, 2030, 3))
+        receipt, command = play(server, original_head)
+        player_id = command["entrant_ids"][0]
+        attributes_url = url(server, "run", "branch", player_id) + "/attributes"
+        before_url = attributes_url + f"?expected_saved_head={original_head}"
+        status, empty = _request("GET", before_url)
+        assert status == 200 and empty["sporting"] is None, empty
+
+        saved = save(server, receipt)
+        head = saved["revision_id"]
+        saved_url = attributes_url + f"?expected_saved_head={head}"
+        status, profile = _request("GET", saved_url)
+        assert status == 200, profile
+        assert profile["player_id"] == player_id
+        assert profile["saved_revision_id"] == head
+        assert profile["branch_id"] == "branch"
+        sporting = profile["sporting"]
+        source = saved["payload"]["content"]["calendar_player_sporting_checkpoint"]["state"]["players"]
+        player = next(item for item in source if item["player_id"] == player_id)
+        assert sporting["potential_ovr"] == player["potential_ovr"]
+        for field in ("current_form", "match_sharpness", "long_term_fatigue"):
+            assert sporting[field] == player[field]
+        assert [group["name"] for group in sporting["groups"]] == list(ATTRIBUTE_GROUPS)
+        attributes = [pair for group in sporting["groups"] for pair in group["attributes"]]
+        assert attributes == player["attributes"]
+        assert sporting["ovr"] == round(sum(value for _, value in attributes) / len(attributes))
+        assert _request("GET", before_url)[0] == 409
+        assert _request("GET", saved_url.replace("/runs/run/", "/runs/foreign/"))[0] == 404
+        assert repo.verify_branch_saved_revision_hash(revision_id=head)
+
+    with ApiServer(database_url=database_url) as reopened:
+        assert _request("GET", saved_url.replace(server.base_url, reopened.base_url)) == (200, profile)

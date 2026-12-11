@@ -128,6 +128,24 @@ describe('Saved Branch import read-only preview contract',()=>{
     ]) expect(()=>assertSavedBranchImportPreview(invalid,3,digest)).toThrow()
   })
 
+  it('rejects non-string reasons in Branch and revision comparison rows',()=>{
+    const original = comparison()
+    const branch = original.branches[0]
+    const revision = branch.revisions[0]
+    for (const reason of [[branch.reason],{value:branch.reason}]) {
+      expect(()=>assertSavedBranchImportPreview({
+        ...compared(),same_run_comparison:{...original,branches:[{...branch,reason}]}
+      },3,digest)).toThrow()
+    }
+    for (const reason of [[revision.reason],{value:revision.reason}]) {
+      expect(()=>assertSavedBranchImportPreview({
+        ...compared(),same_run_comparison:{
+          ...original,branches:[{...branch,revisions:[{...revision,reason}]}]
+        }
+      },3,digest)).toThrow()
+    }
+  })
+
   it('rejects incomplete or altered comparison histories instead of rendering partial evidence',()=>{
     const original = comparison()
     const branch = original.branches[0]

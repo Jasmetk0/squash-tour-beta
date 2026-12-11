@@ -50,95 +50,116 @@ export type SameRunArchiveComparison = {
   branches: ArchiveBranchComparison[]
 }
 
-const record = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-const nonempty = (value: unknown): value is string =>
-  typeof value === 'string' && value.trim().length > 0
-const nullableId = (value: unknown): value is string | null =>
-  value === null || nonempty(value)
-const nullableText = (value: unknown): value is string | null =>
-  value === null || typeof value === 'string'
-const positiveInteger = (value: unknown): value is number =>
-  Number.isSafeInteger(value) && (value as number) > 0
-const status = (value: unknown): value is ArchiveComparisonStatus =>
-  value === 'match' || value === 'different' || value === 'unknown'
-const branchReasons: readonly string[] = [
-  'available_history_matches', 'saved_history_differs', 'archive_scope_omits_branch',
-  'archive_dependency_prefix', 'archive_only', 'target_only'
-]
-const revisionReasons: readonly string[] = [
-  'revision_matches', 'revision_differs', 'archive_only', 'target_only',
-  'archive_scope_omits_revision'
-]
-export const invalidComparison = (): never => {
-  throw new Error('Saved Run comparison has an invalid or foreign history scope.')
-}
-const branchMetadata = (value: Record<string, unknown>): boolean =>
-  nullableText(value.display_name) && nonempty(value.status)
-const branchHistory = (value: Record<string, unknown>): boolean =>
-  nonempty(value.saved_head_revision_id) && positiveInteger(value.revision_count) &&
-  nullableId(value.forked_from_branch_id) && nullableId(value.forked_from_saved_revision_id)
-const branchSide = (value: unknown): value is ArchiveComparisonBranchSide =>
-  record(value) && branchMetadata(value) && branchHistory(value)
-
-const revisionMetadata = (value: Record<string, unknown>): boolean =>
-  nonempty(value.branch_id) && nonempty(value.kind) && nullableText(value.created_at)
-const revisionPosition = (value: Record<string, unknown>): boolean =>
-  positiveInteger(value.sequence) && nullableId(value.parent_revision_id)
-const revisionContent = (value: Record<string, unknown>): boolean =>
-  nonempty(value.payload_schema_version) && value.content_hash_algorithm === 'sha256' &&
-  typeof value.content_hash === 'string' && /^[0-9a-f]{64}$/.test(value.content_hash)
-const revisionSide = (value: unknown): value is ArchiveComparisonRevisionSide =>
-  record(value) && revisionMetadata(value) && revisionPosition(value) && revisionContent(value)
-
+type Predicate = (value: unknown) => boolean
+type FieldRules<T extends object> = {[Key in keyof T]-?: Predicate}
 type ComparisonEnvelope = Omit<SameRunArchiveComparison, 'branches'> & {branches: unknown[]}
 type BranchEnvelope = Omit<ArchiveBranchComparison, 'revisions'> & {revisions: unknown[]}
 
-function checkEnvelopeIdentity(value: Record<string, unknown>): void {
-  if (typeof value.run_id !== 'string' || typeof value.archive_display_name !== 'string' ||
-    typeof value.archive_scope_complete !== 'boolean') invalidComparison()
+const record = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+const text = (value: unknown): value is string => typeof value === 'string'
+const nonempty = (value: unknown): value is string =>
+  text(value) && value.trim().length > 0
+const positiveInteger = (value: unknown): value is number =>
+  Number.isSafeInteger(value) && (value as number) > 0
+const nullable = (predicate: Predicate): Predicate =>
+  value => value === null || predicate(value)
+const literal = (expected: string): Predicate => value => value === expected
+const memberOf = (values: readonly string[]): Predicate =>
+  value => text(value) && values.includes(value)
+const nonemptyArray: Predicate = value => Array.isArray(value) && value.length > 0
+const contentHash: Predicate = value => text(value) && /^[0-9a-f]{64}$/.test(value)
+
+export const invalidComparison = (): never => {
+  throw new Error('Saved Run comparison has an invalid or foreign history scope.')
 }
 
-function checkEnvelopeSummary(value: Record<string, unknown>): void {
-  if (!nullableText(value.target_display_name) || !status(value.status) ||
-    !Array.isArray(value.branches) || !value.branches.length) invalidComparison()
+/** Required fields are checked; unrelated extra response fields remain compatible. */
+function objectShape<T extends object>(rules: FieldRules<T>): (value: unknown) => value is T {
+  const fields = Object.entries(rules) as [string, Predicate][]
+  return (value: unknown): value is T =>
+    record(value) && fields.every(([key, check]) => check(value[key]))
+}
+
+const branchSide = objectShape<ArchiveComparisonBranchSide>({
+  display_name: nullable(text),
+  status: nonempty,
+  saved_head_revision_id: nonempty,
+  revision_count: positiveInteger,
+  forked_from_branch_id: nullable(nonempty),
+  forked_from_saved_revision_id: nullable(nonempty)
+})
+const revisionSide = objectShape<ArchiveComparisonRevisionSide>({
+  branch_id: nonempty,
+  sequence: positiveInteger,
+  parent_revision_id: nullable(nonempty),
+  payload_schema_version: nonempty,
+  content_hash_algorithm: literal('sha256'),
+  content_hash: contentHash,
+  kind: nonempty,
+  created_at: nullable(text)
+})
+const comparisonStatus = memberOf(['match','different','unknown'])
+const envelope = objectShape<ComparisonEnvelope>({
+  schema_version: literal('run_archive_same_run_comparison.v1'),
+  run_id: text,
+  archive_display_name: text,
+  target_display_name: nullable(text),
+  status: comparisonStatus,
+  archive_scope_complete: value => typeof value === 'boolean',
+  branches: nonemptyArray
+})
+const branch = objectShape<BranchEnvelope>({
+  branch_id: nonempty,
+  status: comparisonStatus,
+  reason: memberOf([
+    'available_history_matches','saved_history_differs','archive_scope_omits_branch',
+    'archive_dependency_prefix','archive_only','target_only'
+  ]),
+  archive: nullable(branchSide),
+  target: nullable(branchSide),
+  revisions: Array.isArray
+})
+const revision = objectShape<ArchiveRevisionComparison>({
+  revision_id: nonempty,
+  status: comparisonStatus,
+  reason: memberOf([
+    'revision_matches','revision_differs','archive_only','target_only','archive_scope_omits_revision'
+  ]),
+  archive: nullable(revisionSide),
+  target: nullable(revisionSide)
+})
+
+function readShape<T>(value: unknown, matches: (value: unknown) => value is T): T {
+  if (!matches(value)) return invalidComparison()
+  return value
+}
+
+function checkSidePresence(value: {archive: unknown; target: unknown; status: ArchiveComparisonStatus}): void {
+  const missingSides = [value.archive, value.target].filter(side => side === null).length
+  if (missingSides === 2) invalidComparison()
+  if (value.status === 'match' && missingSides !== 0) invalidComparison()
+}
+
+function claimIdentity(id: string, ids: Set<string>): void {
+  if (ids.has(id)) invalidComparison()
+  ids.add(id)
 }
 
 export function readComparisonEnvelope(value: unknown): ComparisonEnvelope {
-  if (!record(value) || value.schema_version !== 'run_archive_same_run_comparison.v1') return invalidComparison()
-  checkEnvelopeIdentity(value)
-  checkEnvelopeSummary(value)
-  return value as ComparisonEnvelope
-}
-
-function checkSidePresence(value: Record<string, unknown>): void {
-  const hasArchive = value.archive !== null
-  const hasTarget = value.target !== null
-  if (!hasArchive && !hasTarget) invalidComparison()
-  if (value.status === 'match' && (!hasArchive || !hasTarget)) invalidComparison()
-}
-
-function checkComparisonSides(
-  value: Record<string, unknown>, validSide: (side: unknown) => boolean
-): void {
-  if (value.archive !== null && !validSide(value.archive)) invalidComparison()
-  if (value.target !== null && !validSide(value.target)) invalidComparison()
-  checkSidePresence(value)
+  return readShape(value, envelope)
 }
 
 export function readComparisonBranch(value: unknown, ids: Set<string>): BranchEnvelope {
-  if (!record(value) || !nonempty(value.branch_id) || ids.has(value.branch_id) ||
-    !status(value.status) || !branchReasons.includes(String(value.reason)) ||
-    !Array.isArray(value.revisions)) return invalidComparison()
-  checkComparisonSides(value, branchSide)
-  ids.add(value.branch_id)
-  return value as BranchEnvelope
+  const row = readShape(value, branch)
+  checkSidePresence(row)
+  claimIdentity(row.branch_id, ids)
+  return row
 }
 
 export function readComparisonRevision(value: unknown, ids: Set<string>): ArchiveRevisionComparison {
-  if (!record(value) || !nonempty(value.revision_id) || ids.has(value.revision_id) ||
-    !status(value.status) || !revisionReasons.includes(String(value.reason))) return invalidComparison()
-  checkComparisonSides(value, revisionSide)
-  ids.add(value.revision_id)
-  return value as ArchiveRevisionComparison
+  const row = readShape(value, revision)
+  checkSidePresence(row)
+  claimIdentity(row.revision_id, ids)
+  return row
 }

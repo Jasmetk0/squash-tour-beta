@@ -6,7 +6,9 @@ the physical Gold Main R32 before creating a Run and on Saved inspection.
 On `5d0491ef`, real HTTP/SQLite verified 1,000 active identities, 80 planned
 Editions and Entry decisions for both W1 Editions after explicit Save and API restart.
 `FAX-ACCEPT-WT-001` and `002` stop at `application_validation_policy_unresolved`.
-Pre-start announcement and Entry chronology need owner input and shared work.
+The owner approved [pre-start timing](tests/support/fax_reference_opening_v1.json)
+for both test Editions. Historical publication, Turn Pro and automated Entry
+validation still need shared implementation.
 The copy has no played Editions or signed season yet.
 
 # Engine resilience V3 — 10 December 2026 (unmerged candidate, stacked on #2041)

@@ -76,14 +76,18 @@ seed 200001, target 1,000, Best 15, 61 weeks, offset 37, start 2000 and the
   `native_announcement_week`. Master §13.9 requires a full week of public
   notice before the earliest operation, including Entry. The current materializer
   uses the legacy lifecycle and cannot certify v87 participation.
-- Owner decision requested for a versioned pre-start announcement, Entry
-  windows and historical ranking source for the opening events. Preserve the
-  original play dates and require genuine professional status before application.
-  No implicit Week 0, date shifts or mass approval of the frozen decisions.
+- **Owner approved on 11 December 2026 for these two test Editions only.**
+  [Opening plan v1](../tests/support/fax_reference_opening_v1.json) uses
+  calendar year 2000. Announce in year week 29, open Main in weeks 30–31,
+  open Qualification in week 32, draw in week 36 and play in week 37 (S1 W1).
+  Require a separately evidenced initial ranking published in year week 31
+  and recorded Turn Pro before application or wild card. This is a timing
+  input. It supplies no actual publication, ranking rows, eligibility verdicts
+  or Draw. The current W1 ranking cannot stand in for the earlier publication.
 - Work should assign the shared timing and eligibility work. The current
   `src/beta_engine/domain/tournaments/edition_entry_timing.py` resolver accepts
   only in-Run positions. Keep its ordinary checks. Add an explicitly owned,
-  reviewed pre-start source if approved. Reuse validation and its identity
+  reviewed pre-start source for the approved plan. Reuse validation and its identity
   checks in `src/beta_engine/application/authoritative_run_simulation_driver.py`
   (`commit_explicit_application_validation_slot` requires one decision per
   frozen pair). The FAX gate in `pre_alpha_fax_entry_validation_policy_gate.py`

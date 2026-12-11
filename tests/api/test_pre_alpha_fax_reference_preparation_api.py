@@ -3,6 +3,7 @@
 The explicit zero and graded awards are disposable test inputs, never FAX canon.
 No service, generator, Entry AI, driver response or persistence boundary is mocked.
 """
+import json
 from pathlib import Path
 
 import pytest
@@ -206,6 +207,25 @@ def test_real_fax_reference_prepares_entry_and_reopens_at_unresolved_policy(tmp_
 
 
 def _check_opening_timing(branch_url, package_id, calendar, event_ids):
+    # Owner-approved dates are inputs, not evidence that these events happened.
+    path = Path(__file__).resolve().parents[1] / "support/fax_reference_opening_v1.json"
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    assert plan["schema_version"] == "fax_reference_opening.v1"
+    assert plan["edition_ids"] == event_ids
+    assert package_id == CalendarPackageRunAdapter.package_id_for_season(plan["season"])
+    year = plan["calendar_year"]
+    play = calendar.season_to_calendar(0, 1)
+    assert (play.calendar_year, play.year_week) == (year, plan["play_year_week"])
+    main_open, main_close = plan["main_entry_year_weeks"]
+    (q_week,) = plan["qualification_entry_year_weeks"]
+    assert plan["announcement_year_week"] < main_open < main_close < q_week
+    assert plan["initial_ranking_publication_year_week"] == main_close
+    assert q_week < plan["draw_year_week"] < play.year_week
+    assert plan["requires_historical_ranking_evidence"] is True
+    assert plan["requires_turn_pro_before_application_or_wild_card"] is True
+    for week in (plan["announcement_year_week"], main_open, main_close, q_week, plan["draw_year_week"]):
+        assert calendar.calendar_to_season(year, week) is None
+
     # The earliest representable Main opening still cannot precede W1 play.
     opening = RunWeekPosition(calendar=calendar, season_index=0, week=1)
     for event_id in event_ids:

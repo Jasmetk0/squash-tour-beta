@@ -1,0 +1,127 @@
+name: Diagnostic W16 cold comparison
+
+on:
+  push:
+    branches:
+      - diagnostics/cold-w16-current-buuk-20261211
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: diagnostic-w16-current-buuk
+  cancel-in-progress: true
+
+jobs:
+  cold-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8fb561a342f7962233d0aa3d2eaafaf60cffc9bf
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 81faa9accb6540d216e77de3a2383bb9608b877f
+          path: baseline
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: issue-2006-w16-frozen-draw-47348072304
+          run-id: 47348072304
+          path: original-fixture
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify and stage exact W16 fixture
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import shutil
+          from pathlib import Path
+
+          expected = "41755a18d5b72fd0bf4c04b571c3dd5ba3f4f3d41100975e72d33797ca9baf36"
+          fixture = Path("verified-fixture")
+          fixture.mkdir()
+          matches = []
+          for source in Path("original-fixture").rglob("*"):
+              if not source.is_file():
+                  continue
+              with source.open("rb") as handle:
+                  actual = hashlib.file_digest(handle, "sha256").hexdigest()
+              print(source.relative_to("original-fixture"), source.stat().st_size, actual)
+              if actual == expected:
+                  matches.append(source)
+          if len(matches) != 1:
+              raise SystemExit(f"Expected one exact W16 SQLite fixture, found {len(matches)}")
+          shutil.copyfile(matches[0], fixture / "input.sqlite")
+          (fixture / "input.json").write_text(
+              json.dumps({"sha256": expected, "week": 16}), encoding="utf-8"
+          )
+          PY
+      - name: Install locked dependencies
+        run: |
+          cmp baseline/.github/requirements/fast-ci-linux.lock.txt candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
+      - name: Run fresh W16 requests with the standard transport
+        env:
+          BETA_ENGINE_MATCH_WORKERS: '0'
+          PYTHONHASHSEED: '0'
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/results"
+          bench() {
+            local arm="$1" mode="$2" label="$1-$2" output="$GITHUB_WORKSPACE/results/$1-$2"
+            local code=0
+            (
+              cd "$GITHUB_WORKSPACE/$arm"
+              PYTHONPATH=src:.:tests/api python scripts/profile_semantic_replay_ab.py \
+                "$GITHUB_WORKSPACE/verified-fixture" "$output" "$mode" --timeout 120 --label "$label"
+            ) || code=$?
+            if [[ "$code" -gt 1 || ! -s "$output/result.jsonl" ]]; then
+              return 1
+            fi
+          }
+          bench candidate review
+          bench baseline review
+          bench baseline inspect
+          bench candidate inspect
+      - name: Report measured requests and response equality
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          rows = [json.loads(path.read_text()) for path in sorted(Path("results").glob("*/result.jsonl"))]
+          expected = {
+              "review": "e71234ee845bfe3de74ba192d30fe0fab839b065c29fa6cedbf1af30b64bbea0",
+              "inspect": "1450a92e545ca779574049afc469a54723a06cb7d8804d43460a5b77dfc3f742",
+          }
+          if len(rows) != 4:
+              raise SystemExit(f"Expected four request records, found {len(rows)}")
+          header = "| Request | Outcome | Wall s | Peak RSS MiB | Historical response digest matches |"
+          summary = [header, "|---|---|---:|---:|---|"]
+          for row in rows:
+              print(json.dumps(row, sort_keys=True))
+              matches = row.get("response_sha256") == expected[row["mode"]] if row["outcome"] == "ok" else "-"
+              summary.append(f'| {row["label"]} | {row["outcome"]} | {row["wall"]} | {row["peak_rss_mib"]} | {matches} |')
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+              handle.write("\n".join(summary) + "\n")
+          for mode in expected:
+              successful = {r["response_sha256"] for r in rows if r["mode"] == mode and r["outcome"] == "ok"}
+              if len(successful) > 1:
+                  raise SystemExit(f"Differing baseline and candidate response at {mode}")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: w16-cold-current-buuk
+          path: results/*/result.jsonl
+          if-no-files-found: ignore
+          retention-days: 14

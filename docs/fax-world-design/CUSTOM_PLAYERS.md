@@ -5,7 +5,7 @@
 
 ## FAX-CUSTOM-001 — Arebady Macky Jr.
 
-**Stav:** částečně potvrzený pracovní profil V0.2; všechny volby jsou revidovatelné návrhy. Pracovní klíč dossieru není runtime player_id.
+**Stav:** částečně potvrzený pracovní profil V0.3; všechny volby jsou revidovatelné návrhy. Pracovní klíč dossieru není runtime player_id.
 
 | Pole | Podklad / pracovní návrh | Stav |
 | --- | --- | --- |
@@ -16,7 +16,7 @@
 | Rodiště | Getr poblíž Woisteru | starší autorský podklad; geografie pracovně |
 | Dominantní ruka | pravá | starší autorský podklad |
 | Výška v dospělosti | 188 cm | starší tabulka; 187 cm ve starším pomocném návrhu, proto k potvrzení |
-| Potenciál | brutální/mimořádný vrozený talent | Radimem potvrzený pracovní charakter; L+ a orientační Potential OVR 194 zůstávají doporučením, nikoli explicitně vybraným labelem |
+| Potenciál | L+; brutální/mimořádný vrozený talent | Radimem zvolený pracovní label spolu s oběma hráči z Francicy (11. 12. 2026); 194 je jen aktuální prozatímní převod Potential OVR podle Masteru |
 | Výchozí schopnosti v 15 letech | schopen konkurovat některým dospělým profesionálům (odpověď 9 D) | potvrzený pracovní profil; konkrétní hodnoty 57 atributů, odvozené OVR a srovnávací skupina ještě neurčeny |
 | Vývojový typ | Early Bloomer, mimořádně brzká vyspělost (odpověď 10) | potvrzený pracovní charakter; nepřidáváme nový typ enginu ani pevný week vrcholu |
 | Zázemí | pravděpodobně nejlepší podmínky na světě již od narození, extrémně bohatá rodina | potvrzený pracovní charakter |
@@ -50,13 +50,13 @@ Při narození v roce 2000 je v sezoně 2025/26 25–26letý; v první sezoně 2
 >
 > Tohle stačí asi zatím.
 
-Odpověď 9 D navazuje na volbu „Schopný konkurovat některým dospělým profesionálům“ v patnácti letech. Early Bloomer je existující typ Masteru §11.4; slovo „extrémní“ označuje individuální autorský charakter a mimořádně časné schopnosti, ne nový enum, pevnou věkovou křivku či zaručený úspěch. Cílem je odolný sportovec se špičkovou komplexní péčí, nikoli imunita vůči zranění. Rozlišujeme vrozenou odolnost a následky podpory; nový mechanismus zázemí se zde neschvaluje. Neurčujeme hodnoty atributů, přesnou kategorii potenciálu, OVR, míru tréninkových bonusů ani konkrétní složení týmu bez dalšího návrhu.
+Odpověď 9 D navazuje na volbu „Schopný konkurovat některým dospělým profesionálům“ v patnácti letech. Early Bloomer je existující typ Masteru §11.4; slovo „extrémní“ označuje individuální autorský charakter a mimořádně časné schopnosti, ne nový enum, pevnou věkovou křivku či zaručený úspěch. Cílem je odolný sportovec se špičkovou komplexní péčí, nikoli imunita vůči zranění. Rozlišujeme vrozenou odolnost a následky podpory; nový mechanismus zázemí se zde neschvaluje. Tato odpověď tehdy ještě neurčovala hodnoty atributů, přesnou kategorii potenciálu, OVR, míru tréninkových bonusů ani konkrétní složení týmu. Pozdější odpověď FAX-CUSTOM-TRIO-D01 vybírá L+.
 
 Radimem dodaná [původní timeline a její časová kontrola](AREBADY_MACKY_JR_TIMELINE.md) je referenční autorský scénář. Zkoumat, zda lze při běžné simulaci s více seedy dosahovat srovnatelného brzkého průlomu; nefixovat tituly, porážky, ranking či konkrétní trajektorii. Data turnajů jsou také užitečný nezávazný podklad budoucího Series/Calendar Package, nikoli automatická schválení těchto turnajů nebo termínů. Ostatní otázky z návrhového bloku 1 zůstávají otevřené; Radim výslovně uzavřel tuto etapu slovy „Tohle stačí asi zatím.“
 
 ## FAX-CUSTOM-002 — Benjamin Paris
 
-**Stav:** otevřený pracovní profil V0.1. Radim 11. 12. 2026 přidal Benjamina jako jednu ze dvou dalších největších špiček squashové éry Arebadyho. Nejde o garantovaný ranking ani výsledky.
+**Stav:** částečně potvrzený pracovní profil V0.2. Radim 11. 12. 2026 přidal Benjamina jako jednu ze dvou dalších největších špiček squashové éry Arebadyho. Nejde o garantovaný ranking ani výsledky.
 
 | Pole | Podklad / pracovní návrh | Stav |
 | --- | --- | --- |
@@ -67,10 +67,11 @@ Radimem dodaná [původní timeline a její časová kontrola](AREBADY_MACKY_JR_
 | Aktivace | předběžně 2018 YW10 / SW35 sezony 2017/18 | odvozeno z pracovního birth weeku; Turn Pro neurčen |
 | Výška v dospělosti | 174 cm | starší autorský údaj z 21. 12. 2025, k převzetí |
 | Dominantní ruka | pravá | starší autorský údaj z 21. 12. 2025, k převzetí |
-| Klub / vývojové zázemí | Élan Serravènais; společný trénink s Olivierem od dětství na ostrově inspirovaném Korsikou | starší autorské podklady, přesná geografie otevřená |
 | Herní charakter | „Benjamin brutalni vybehavac“ | dřívější Radimova formulace z 30. 4. 2026; výchozí podklad pro další návrh |
-| Potenciál / vývojový typ | neurčen | role špičkového hráče neznamená automaticky konkrétní label, OVR nebo typ |
-| Odolnost, výchozí atributy, Turn Pro | neurčeny | k návrhu |
+| Potenciál | L+ | Radimem zvolená první pracovní varianta; nejde o zaručený vrchol ani ranking |
+| Vývojový typ | Early Bloomer; autorský popis Ultra Early Bloomer | potvrzený pracovní charakter, ne nový typ enginu |
+| Výchozí úroveň v 15 letech | mimořádně vysoká („brutální“) | potvrzený pracovní směr, přesné schopnosti a relativní síla oproti Arebadymu neurčeny |
+| Odolnost, rodinné a tréninkové zázemí, výchozí atributy, Turn Pro | neurčeny | k pozdějšímu návrhu; kluby nyní neřešit |
 
 Starší referenční kariéra Arebadyho uvádí výhru Benjamina nad Arebadym ve druhém kole Diamond turnaje v Saudice (2022 YW4 / SW29 sezony 2021/22). Viz [původní timeline](AREBADY_MACKY_JR_TIMELINE.md). To dokládá autorskou představu mimořádně časného průlomu, ne již odehraný zápas ani povinný výsledek simulace.
 
@@ -78,7 +79,7 @@ Starší referenční kariéra Arebadyho uvádí výhru Benjamina nad Arebadym v
 
 ## FAX-CUSTOM-003 — Olivier da Silva
 
-**Stav:** otevřený pracovní profil V0.1. Radim 11. 12. 2026 přidal Oliviera jako druhou z dalších dvou největších špiček téže éry.
+**Stav:** částečně potvrzený pracovní profil V0.2. Radim 11. 12. 2026 přidal Oliviera jako druhou z dalších dvou největších špiček téže éry.
 
 | Pole | Podklad / pracovní návrh | Stav |
 | --- | --- | --- |
@@ -89,20 +90,38 @@ Starší referenční kariéra Arebadyho uvádí výhru Benjamina nad Arebadym v
 | Aktivace | předběžně 2018 YW29 / SW54 sezony 2017/18 | odvozeno z pracovního birth weeku; Turn Pro neurčen |
 | Výška v dospělosti | 187 cm | starší autorský údaj z 21. 12. 2025, k převzetí |
 | Dominantní ruka | pravá | starší autorský údaj z 21. 12. 2025, k převzetí |
-| Klub / vývojové zázemí | Élan Serravènais; společný trénink s Benjaminem od dětství na ostrově inspirovaném Korsikou | starší autorské podklady, přesná geografie otevřená |
 | Herní charakter | „da Silva je brutalne presny a kreativni“ | dřívější Radimova formulace z 30. 4. 2026; výchozí podklad pro další návrh |
-| Potenciál / vývojový typ | neurčen | role špičkového hráče neznamená automaticky konkrétní label, OVR nebo typ |
-| Odolnost, výchozí atributy, Turn Pro | neurčeny | k návrhu |
+| Potenciál | L+ | Radimem zvolená první pracovní varianta; nejde o zaručený vrchol ani ranking |
+| Vývojový typ | Early Bloomer; autorský popis Ultra Early Bloomer | potvrzený pracovní charakter, ne nový typ enginu |
+| Výchozí úroveň v 15 letech | mimořádně vysoká („brutální“) | potvrzený pracovní směr, přesné schopnosti a relativní síla oproti Arebadymu neurčeny |
+| Odolnost, rodinné a tréninkové zázemí, výchozí atributy, Turn Pro | neurčeny | k pozdějšímu návrhu; kluby nyní neřešit |
 
 **První návrh kontrastu (asistent, nepotvrzeno):** mimořádně přesný a kreativní hráč, jehož technické řešení situací, krátká hra a schopnost maskovat záměr mohou být určujícími přednostmi. Navržené oblasti pro pozdější atributový profil: Precision, Control, Touch, Drop Shot, Variability, Improvisation, Deception, Racket skill a Shot Selection. Nižší fyzická síla, případná variabilita výkonu, dominantní styl ani konkrétní výsledky nejsou zatím rozhodnuté.
 
 ### Společný autorský podklad dvojice
 
-- Dřívější Radimovy podklady: oba jsou odchovanci Élan Serravènais (14. 7. 2025), od dětství spolu trénovali na ostrově inspirovaném Korsikou a jeden se narodil v hlavním městě ostrova, druhý v nedaleké vesnici (23. 1. 2026). Přiřazení konkrétních rodišť zůstává otevřené. Starší pracovní zápisy Vautréne/Vautreon se zatím automaticky neslučují do jednoho sídla.
+- Radim výslovně odmítl dříve uváděné kluby obou hráčů a požádal, abychom je nyní neřešili. Neurčujeme společnou klubovou výchovu, konkrétní rodiště ani tréninkové instituce. Starší geografické náměty nejsou potvrzené.
 - Dřívější autorská představa: přibližně od 21 do 35 let oba patří do světové TOP 5, možná TOP 3. To je dlouhodobý referenční scénář, nikoli pevně vynucený ranking, věkový vrchol či zaručená délka kariéry.
 - Nová data 11. 3. 2003 a 2. 8. 2003 odpovídají také Radimovu návrhu z 3. 6. 2026. Mají přednost před staršími FAX datumovými variantami (22 14 2004 a 4 3 2005 ze dne 21. 12. 2025). Starší záznamy se nemají tiše vydávat za totožný kalendář.
 - Pracovní kontrast generace: Arebady = vysoké tempo a mimořádně časná vyspělost, Benjamin = výjimečné vyběhávání míčů, Olivier = přesnost a kreativita. Zkratky vycházejí z Radimových dřívějších formulací, konkrétní technické profily budou dále navrženy. Nevytvářejí národní herní DNA ani pevnou matchup výhodu.
 - V sezoně 2025/26 je Arebady ve věku 25–26 let a dvojice ve věku 22–23 let. Pro dvojici nyní existují předběžné birth weeky YW10 a YW29 odvozené z [referenčního denního kalendáře a staršího návrhu měsíců](FAX_CIVIL_CALENDAR_REFERENCE.md); zůstávají k potvrzení, nikoli definitivní hodnoty.
-- Otevřené otázky pro další diskusi: potenciál obou relativně k Arebadymu, vyspělost v 15 letech, vývojový typ, rozdíly v zázemí a výrazné slabiny. Společný trénink sám neznamená totožný talent či výsledky.
+- Potenciál L+, mimořádná úroveň v 15 letech a Ultra Early Bloomer jsou zvolené pracovní směry obou hráčů. Otevřené zůstávají relativní vyspělost a přesné atributy, individuální zázemí, odolnost, výrazné slabiny, povaha a vztah k Arebadymu. Kluby nyní záměrně neřešíme.
 
 **Rozsah zápisu:** přidány pouze dva pracovní hráčské dossiers. Dřívější asistentské návrhy číselných ratingů a vítězství se nepřenášejí jako potvrzené vlastnosti. Žádné runtime ID, konkrétní hodnoty 57 atributů, import nebo simulace. Obecné podklady: aktuální [Master §§9.2, 9.5, 11.2–11.4](https://github.com/Jasmetk0/squash-tour-beta/blob/b23afeb8f98c57fa02907094b2f16fa046cfddc5/SQUASH_ENGINE_MASTER_VISION.md).
+
+### FAX-CUSTOM-TRIO-D01 — společný potenciál, rivalita a Olivierův kariérní kontrast
+
+**Stav:** potvrzený revidovatelný pracovní návrh, 11. 12. 2026. Zdroj: Radimova aktuální odpověď v tomto návrhovém chatu:
+
+> ty kluby nesedí a neřeš je.
+> Asi bych dal oboum L+ jak arebadymu
+> Taky budou brutální už v 15 letech, oba taky ultra early bloomers
+> Navzájem budou extrémní rivalové
+> A da Silva bude nejvíc vyhrávat obrovské turnaje, ale prostě MS většinou pokazí
+
+- Arebady Macky Jr., Benjamin Paris i Olivier da Silva mají v první pracovní variantě label L+. Výběr nevynucuje totožnou výkonnost, konkrétní vrchol ani výsledky. Prozatímní mapa Masteru přiřazuje L+ hodnotu Potential OVR 194; samostatnou číselnou kalibraci zde nezavádíme.
+- Benjamin i Olivier jsou mimořádně vyspělí už v 15 letech a mají charakter Ultra Early Bloomer. Stejně jako u Arebadyho jde o autorský popis v rámci existujícího typu Early Bloomer. Neurčujeme nový enum, pevnou věkovou křivku ani přesnou úroveň v 15 letech.
+- Benjamin a Olivier jsou navzájem extrémní rivalové. Rozsah rivality mimo kurt, přátelství či nepřátelství a její konkrétní působení na AI nejsou rozhodnuté; žádné nové mechanické bonusy.
+- Olivierův referenční kariérní charakter: má být nejúspěšnějším sběratelem obrovských turnajových titulů, ale individuální mistrovství světa většinou pokazí. Přesná množina „obrovských turnajů“, počty titulů, význam slova „většinou“, konkrétní příčina a podoba výsledků zůstávají otevřené. Jde o výslovný autorský námět pro jeho profil a pozdější kalibraci, ne uložené výsledky, povinné prohry, speciální penalizaci na MS nebo záruku kariérního pořadí. Případná budoucí mechanika či vysvětlení vyžaduje samostatný návrh.
+- Kluby Benjamina a Oliviera byly vyřazeny z aktivních profilů na přímý pokyn vlastníka. Nejsou součástí aktuálního obsahu k návrhu. Starší commit zůstává v historii; není důvod přepisovat jiné hráče ani geografické dokumenty.
+- Všechny dosud nezodpovězené otázky zůstávají otevřené. Neměníme runtime, Master, balíčky nebo sdílené testovací podklady. 

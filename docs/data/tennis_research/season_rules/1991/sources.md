@@ -20,5 +20,6 @@ Rešerše 2026-12-06. Číslování S v profilu znamená 91-S. PDF vizuálně ko
 | 91-S15 | [CiNii, The ATP tour: the official illustrated guide ... year two 1991, Bloomsbury 1992](https://ci.nii.ac.jp/ncid/BA48771342) | Konkrétní bibliografická stopa, obsah nezískán. |
 | 91-S16 | [Ultimate Tennis Statistics, 30.12.1991](https://ultimatetennisstatistics.com/rankingsTable?rankType=RANK&season=1991) | Sekundární datový snapshot, ne oficiální year-end. |
 | 91-S17 | [Tennis Majors, 1991 Sampras first season-ending title](https://www.tennismajors.com/atp/november-17-1991-sampras-wins-first-masters-title-306014.html) | Pozdější retrospektiva, absence světové jedničky kvůli zranění; ne normativní náhradnický postup. |
+| 91-S18 | [Amigoe, 20.11.1991, s. 7](https://ufdcimages.uflib.ufl.edu/UF/00/10/14/47/16248/11-20-1991.pdf#page=7), tabulka ATP-ranglijsten | Dobové přetištění žebříčku výslovně datovaného 18.11.1991, den po finále ve Frankfurtu (S8). Kontrolní hodnoty Edberg 3 515, Courier 3 205, Sampras 2 492. Datum žebříčku a datum vydání jsou samostatné údaje. Tabulka nedokládá algoritmus výpočtu, bonusy ani propad platnosti výsledků. |
 
 Další prameny k získání: 1991 ATP Tour rulebook, ATP official illustrated guide year two (S15), World of Tennis 1992, dobové entry lists/fact sheets, ITF Grand Slam regulations.

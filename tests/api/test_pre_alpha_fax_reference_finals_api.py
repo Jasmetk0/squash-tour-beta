@@ -7,7 +7,9 @@ import pytest
 
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.native_canonical_knockout import validate_ranked_publication_week
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 from tests.api.fax_reference_points import configure_fax_test_points
 from tests.api.test_player_generation_calendar_gate import _dump
@@ -48,6 +50,9 @@ def _check_exact_schedule(projection, clock, finals):
     assert (event.season_week, event.calendar_year, event.year_week) == (61, 2001, 36)
     assert (event.main_draw_size, event.seeds_count, event.qualification_draw_size) == (8, 2, 0)
     assert not (event.wild_cards or event.qualifier_spots or event.byes)
+    validate_ranked_publication_week(
+        RunWeekPosition(calendar=clock, season_index=0, week=event.end_season_week)
+    )
     publication = clock.advance_weeks(0, event.end_season_week, 1)
     assert (publication.season_index, publication.season_week) == (1, 1)
     assert (publication.calendar_year, publication.year_week) == (2001, 37)
@@ -77,7 +82,8 @@ def _check_no_early_qualification(branch, plan, db_path):
     assert _dump(db_path) == before
 
 
-def test_fax_finals_copy_binds_the_exact_season_before_race_and_reopens(tmp_path):
+@pytest.mark.parametrize("with_opening", [True, False])
+def test_fax_finals_copy_binds_the_exact_season_before_race_and_reopens(tmp_path, with_opening):
     source = copy_reference_source(
         repository_root=Path(__file__).resolve().parents[2],
         destination=tmp_path / "world-packages/official_fax_world",
@@ -91,8 +97,10 @@ def test_fax_finals_copy_binds_the_exact_season_before_race_and_reopens(tmp_path
         base = server.base_url + "/run-containers/pre-alpha/fax-reference"
         request = {
             "display_name": "FAX Finals test", "world_package_id": source.world_id,
-            "seed": 200001, "target_pool_size": 1000, "opening_plan": fax_opening_plan(),
+            "seed": 200001, "target_pool_size": 1000,
         }
+        if with_opening:
+            request["opening_plan"] = fax_opening_plan()
         code, original = _request("POST", base + "/preview", request)
         assert code == 200 and "finals_plan" not in original["request"], original
         code, review = _request("POST", base + "/preview", {**request, "finals_plan": plan})
@@ -115,9 +123,11 @@ def test_fax_finals_copy_binds_the_exact_season_before_race_and_reopens(tmp_path
         profile = created["acceptance_profile"]
         assert profile["initial_player_count"] == 1000 and profile["world_tour_edition_count"] == 80
         assert not profile["ready_for_long_acceptance"]
-        assert {i["code"] for i in profile["issues"]} >= {
-            "FAX_PRESTART_EVIDENCE_REQUIRED", "FAX_FINALS_PLANNED",
-        }
+        assert "FAX_FINALS_PLANNED" in {i["code"] for i in profile["issues"]}
+        expected = {"FAX_FINALS_MAIN_ONLY_UNSUPPORTED"}
+        if with_opening:
+            expected.add("FAX_PRESTART_EVIDENCE_REQUIRED")
+        assert {i["code"] for i in profile["issues"] if i["severity"] == "error"} == expected
         branch = f"/admin/runs/{created['run_id']}/branches/{created['branch_id']}"
         _check_no_early_qualification(server.base_url + branch, plan, path)
 
@@ -133,7 +143,7 @@ def test_fax_finals_copy_binds_the_exact_season_before_race_and_reopens(tmp_path
         package_id = profile["calendar_package_id"]
         (version,) = [v for v in state.package_versions if v.package_id == package_id]
         assert version.provenance["fax_reference_finals"] == plan
-        assert version.provenance["fax_reference_opening"] == fax_opening_plan()
+        assert version.provenance.get("fax_reference_opening") == request.get("opening_plan")
         assert version.source_fingerprint == review["calendar_source_fingerprint"]
         projection = CalendarPackageRunAdapter.project_calendar(state, package_id=package_id)
         clock = RunCalendar.from_metadata(saved.payload["run"]["run_calendar"])

@@ -16,6 +16,7 @@ from beta_engine.domain.tournaments.models import (
 
 FINALS_KEY = "fax_reference_finals"
 FINALS_ID = "FAX-ACCEPT-WT-FINALS"
+FINALS_NATIVE_BLOCKER = "FAX_FINALS_MAIN_ONLY_UNSUPPORTED"
 
 
 class FaxReferenceFinalsPlan(BaseModel):
@@ -72,6 +73,8 @@ class FaxReferenceFinalsPlan(BaseModel):
 
     def validate_calendar(self, events: list[SeasonCalendarEvent]) -> None:
         """Check dates and source identities both before review and on a Saved copy."""
+        if len({event.event_id for event in events}) != len(events):
+            raise ValueError("Duplicate Edition in the FAX test Calendar")
         finals = [event for event in events if event.category == "FINALS" or event.event_id == FINALS_ID]
         if len(finals) != 1:
             raise ValueError("The FAX test Calendar needs exactly one Finals Edition")
@@ -92,6 +95,8 @@ class FaxReferenceFinalsPlan(BaseModel):
             event.event_id != self.finals_event_id or event.category != "FINALS"
             or event.season != self.season or event.tour_level != "WORLD_TOUR"
             or event.template_id != template.template_id
+            or not event.is_world_tour or event.is_elite_tour
+            or event.event_level_overrides.get("pre_alpha_release_fixture") is not True
             or (event.host_country, event.region) != (self.host_country, self.region)
             or (event.season_week, event.start_season_week, event.end_season_week) != (61, 61, 61)
             or (event.calendar_year, event.year_week) != (2001, 36)

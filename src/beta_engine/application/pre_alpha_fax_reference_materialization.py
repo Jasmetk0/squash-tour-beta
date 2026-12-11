@@ -22,7 +22,10 @@ from beta_engine.application.pre_alpha_fax_acceptance_profile import (
     PreAlphaFaxAcceptanceProfile,
     PreAlphaFaxAcceptanceProfileService,
 )
-from beta_engine.application.pre_alpha_fax_reference_finals import FaxReferenceFinalsPlan
+from beta_engine.application.pre_alpha_fax_reference_finals import (
+    FINALS_NATIVE_BLOCKER,
+    FaxReferenceFinalsPlan,
+)
 from beta_engine.application.pre_alpha_fax_reference_opening import (
     OPENING_BLOCKER,
     with_opening_plan,
@@ -391,12 +394,14 @@ class PreAlphaFaxReferenceMaterializationService:
         acceptance = PreAlphaFaxAcceptanceProfileService(
             self.repository._session_factory
         ).inspect(run_id=run.run_id, branch_id=branch_id)
-        # Storing an approved schedule is allowed before its sporting history
-        # exists. Only this exact, expected blocker permits a blocked copy.
+        # A reviewed test schedule can be saved before it is playable.
+        # Require exactly the expected blockers for the selected plans.
         errors = [issue.code for issue in acceptance.issues if issue.severity == "error"]
         expected = [OPENING_BLOCKER] if command.request.opening_plan is not None else []
+        if command.request.finals_plan is not None:
+            expected.append(FINALS_NATIVE_BLOCKER)
         if errors != expected:
-            blockers = ", ".join(errors) or "missing opening plan restriction"
+            blockers = ", ".join(errors) or "missing plan restriction"
             raise ValueError(
                 "Materialized copied-FAX Run failed its own long-acceptance input gate: "
                 + blockers

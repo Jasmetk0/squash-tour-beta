@@ -75,5 +75,7 @@ def test_fax_finals_capacity_and_awards_are_test_inputs_not_defaults(tmp_path):
     version = SimpleNamespace(package_id="cal", provenance={"fax_reference_finals": plan.model_dump()})
     state = SimpleNamespace(package_versions=(version,))
     assert _finals_issue(state, "cal", calendar.events).code == "FAX_FINALS_PLANNED"
+    missing = SimpleNamespace(package_versions=())
+    assert _finals_issue(missing, "cal", calendar.events).code == "FAX_FINALS_PLAN_INVALID"
     final.qualification_draw_size = 8
     assert _finals_issue(state, "cal", calendar.events).code == "FAX_FINALS_PLAN_INVALID"

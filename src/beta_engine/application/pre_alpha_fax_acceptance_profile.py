@@ -20,7 +20,9 @@ from beta_engine.application.pre_alpha_fax_acceptance_calendar_source import (
     fax_reference_point_blocker,
 )
 from beta_engine.application.pre_alpha_fax_reference_finals import (
+    FINALS_ID,
     FINALS_KEY,
+    FINALS_NATIVE_BLOCKER,
     FaxReferenceFinalsPlan,
 )
 from beta_engine.application.pre_alpha_fax_reference_opening import (
@@ -134,9 +136,13 @@ def _finals_issue(package_state, package_id, events):
         version.provenance[FINALS_KEY] for version in package_state.package_versions
         if version.package_id == package_id and FINALS_KEY in version.provenance
     ]
-    if not plans:
+    if not plans and not any(
+        e.event_id == FINALS_ID or FINALS_KEY in e.event_level_overrides for e in events
+    ):
         return None
     try:
+        if not plans:
+            raise ValueError("Missing Calendar provenance for the test Finals")
         plan = FaxReferenceFinalsPlan.model_validate(plans[-1])
         plan.validate_calendar(events)
     except ValueError:
@@ -340,6 +346,17 @@ class PreAlphaFaxAcceptanceProfileService:
                 finals_issue = _finals_issue(package_state, package_id, calendar.calendar.events)
                 if finals_issue is not None:
                     issues.append(finals_issue)
+                    if finals_issue.code == "FAX_FINALS_PLANNED":
+                        # The Saved feeder currently requires actual Q slots and v3/v12 inputs.
+                        # NativeCanonicalRoundSchedule also requires a Q round. Keep this
+                        # independent of the W1 gate until a Main-only bridge is verified.
+                        issues.append(PreAlphaFaxAcceptanceIssue(
+                            severity="error", code=FINALS_NATIVE_BLOCKER,
+                            message=(
+                                "The Saved FAX Q/Main path cannot adopt a Finals Draw without "
+                                "Qualification. A frozen Race and Main-only execution are required."
+                            ),
+                        ))
                 issues.append(
                     PreAlphaFaxAcceptanceIssue(
                         severity="info",

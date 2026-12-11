@@ -7,6 +7,16 @@ in the FAX adapters. The historical unplanned copy below has a different
 evidence boundary. Shared pre-start publication, Turn Pro and Entry remain
 open. Neither copy has completed a reference Edition or a season.
 
+# FAX test Finals — 11 December 2026 (Draft #2084 over #2080)
+
+The [optional Calendar](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md) keeps 001–079
+and replaces 080 with W61 Finals. The Saved copy checks every planned ID and
+week. On separate synthetic Race inputs, the Finals field reaches a persisted
+eight-player Draw with two seeds, including a replacement after a decline.
+The native Saved FAX path still requires Qualification. The input profile
+reports `FAX_FINALS_MAIN_ONLY_UNSUPPORTED` independently of the W1 restriction.
+No actual W60 Race, played Finals, signed season or release gate is claimed.
+
 # FAX reference point coverage and W1 Save — 11 December 2026 (Draft #2075)
 
 On `buuk b23afeb8`, the original 80-Edition source lacks Q awards. The

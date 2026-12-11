@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from beta_engine.application.calendar_package_run_adapter import RunCalendarProjection
+from beta_engine.application.canonical_tournament_preparation import CanonicalTournamentPreparationService
 from beta_engine.application.finals_participant_selection import resolve_world_tour_finals_direct_entry_winners
 from beta_engine.application.finals_race_projection import build_canonical_world_tour_finals_race_snapshot
 from beta_engine.application.finals_race_replacement import (
@@ -19,6 +20,9 @@ from beta_engine.domain.finals import (
     select_world_tour_finals_participants,
 )
 from beta_engine.domain.rankings.official import RankingWeek
+from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
+from beta_engine.domain.tournaments.fax_reference_player_draw import FaxReferencePlayerDraw
+from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalRoundSchedule
 from beta_engine.infrastructure.db.finals_participant_selection import WorldTourFinalsParticipantSelectionStore
 from beta_engine.infrastructure.db.finals_race_authority import WorldTourFinalsRaceAuthorityStore
 from beta_engine.infrastructure.db.tournament_draw_authority import TournamentDrawAuthorityStore
@@ -186,7 +190,8 @@ def test_fax_finals_race_to_sqlite_knockout_draw(tmp_path, finals_db, replace):
         assert draw_input.main_seed_player_ids == expected[:2]
         draw = TournamentDrawAuthorityStore(session).generate(**scope, command_id="draw")
         assert draw.main.bracket_size == event.main_draw_size == 8
-        assert not draw.main.bye_slot_indexes
+        assert not draw.main.bye_slot_indexes and not draw.qualification_brackets
+        assert sorted(node.round_number for node in draw.main.nodes) == [1, 1, 1, 1, 2, 2, 3]
         assert {slot.player_id for slot in draw.main.slots} == set(expected)
         assert {
             slot.seed_number: slot.player_id for slot in draw.main.slots if slot.seed_number is not None
@@ -198,6 +203,23 @@ def test_fax_finals_race_to_sqlite_knockout_draw(tmp_path, finals_db, replace):
         assert TournamentDrawInputAuthorityStore(session).get(**scope) == draw_input
         assert TournamentDrawAuthorityStore(session).get(**scope) == draw
         assert TournamentTopologyAuthorityStore(session).get(**scope) == topology
+    assert draw == TournamentDrawAuthorityBuilder.build(
+        draw_input=draw_input, command_id=draw.generated_by_command_id, algorithm_version=draw.algorithm_version,
+    )
+    state = CanonicalTournamentPreparationService(finals_db).inspect(**scope)
+    assert state.phase == "draw_ready" and state.ready_for_match_schedule
+
+    # A generic Finals Draw is still unplayable on the Saved FAX Q/Main path.
+    # Pin both concrete refusals so the future Main-only integration must update this evidence.
+    projection = inputs["calendar"]
+    with pytest.raises(ValueError, match="actual Q spots"):
+        FaxReferencePlayerDraw(
+            run_package_state_fingerprint=projection.run_package_state_fingerprint,
+            calendar_projection_fingerprint=projection.content_fingerprint,
+            source_event=event, draw_input=draw_input, draw=draw,
+        )
+    with pytest.raises(ValueError, match="Explicit Q/Main round slots"):
+        NativeCanonicalRoundSchedule(qualification=(), main=(1, 2, 3))
 
 
 def test_rejects_missing_late_or_wrong_branch_direct_evidence(tmp_path):

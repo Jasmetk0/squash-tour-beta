@@ -1,0 +1,49 @@
+name: Experiment Gen II compact transport ABBA
+
+on:
+  push:
+    branches: [experiment/gen2-compact-abba-20261211]
+    paths:
+      - '.github/workflows/experiment-gen2-compact-abba-20261211.yml'
+      - 'scripts/experiment_gen2_compact_abba.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: experiment-gen2-compact-abba-20261211
+  cancel-in-progress: false
+
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - name: Install locked Python dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/gen2-venv"
+          bench_python="$RUNNER_TEMP/gen2-venv/bin/python"
+          "$bench_python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          "$bench_python" -m pip check
+          "$bench_python" tools/check_fast_ci_python_lock.py
+          echo "$RUNNER_TEMP/gen2-venv/bin" >> "$GITHUB_PATH"
+      - name: Measure two matched weeks in full / compact / compact / full order
+        run: python scripts/experiment_gen2_compact_abba.py "$RUNNER_TEMP/gen2-compact-abba"
+      - name: Upload pilot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen2-compact-abba-evidence
+          path: |
+            ${{ runner.temp }}/gen2-compact-abba/*.jsonl
+            ${{ runner.temp }}/gen2-compact-abba/report.json
+          if-no-files-found: ignore
+          retention-days: 7

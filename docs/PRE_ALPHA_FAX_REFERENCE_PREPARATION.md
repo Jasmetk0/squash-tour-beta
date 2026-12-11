@@ -1,3 +1,111 @@
+# Copied FAX 2000/01 preparation
+
+## Opening week on the graded test copy, 11 December 2026
+
+Base `buuk b23afeb8f98c57fa02907094b2f16fa046cfddc5` (#2049), Master v90
+§§13.9, 15.1, 26.1–26.2, 31.28 and 31.41. These checks cover one editable
+copy. The older evidence below uses a different, zero-award test input.
+
+The unmodified source has 80 planned World Tour Editions with missing Q awards.
+On fresh SQLite, Preview lists all their IDs and Materialize returns 409 before
+creating a Run. There is also a separate false positive. With complete Q tables,
+removing only Gold `round_of_32` still returned `ready_to_materialize=true`
+on [the unmodified production code](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48870538985/job/150286662603).
+The 24 entrants occupy a Main bracket of 32 with eight BYEs.
+
+Preview and the Saved input profile now use the same physical Q/Main stages
+as the Saved FAX Draw. The shared Calendar/Entry requirements also stay in
+force. Preview sorts `point_blockers` by week and Edition, distinguishes missing
+and invalid physical awards, and lists extra Calendar gaps separately. The new
+field participates in the review fingerprint. Refresh Preview before confirming
+a previously reviewed copy. No historical Calendar bytes or source IDs change.
+
+### Test inputs and reproduction
+
+The owner delegated qualification point calibration for tests only.
+`tests/api/fax_reference_points.py` v1 halves the Main R32 loss at each step,
+rounding up. Each qualifier receives the Q winner award in addition to the
+Main award under the existing rules. These values live in a temporary Category
+registry and the copied Calendar. They do not set global FAX defaults.
+
+| W1 Edition | Main / Q | Main R32 | Q winner | Q final loss | Q semifinal loss | Earlier Q loss |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| FAX-ACCEPT-WT-001 Gold | 24 / 16 | 80 | 40 | 20 | 10 | Unreachable |
+| FAX-ACCEPT-WT-002 Platinum | 32 / 24 | 140 | 70 | 35 | 18 | 9 |
+
+Gold has four sections of four. The aggregate Calendar check also requires an
+authored `qualification_round` value. The isolated test table supplies 5 for
+that key. The physical draw never awards it. Platinum has four sections of six
+padded to eight places each and really needs this stage.
+
+Use Python 3.11 with the project's test dependencies, from the repository root.
+
+```bash
+GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -v --maxfail=1 \
+  tests/api/test_pre_alpha_fax_reference_preview_api.py \
+  tests/application/test_pre_alpha_fax_acceptance_profile.py \
+  tests/api/test_pre_alpha_fax_reference_preparation_api.py
+```
+
+The graded case uses a private copy of `official_fax_world` V1 (semantic tree
+`01ea1619cd705318d4294d37b50bb655070e0a1b4c18eeecb3807dee40c2cbc1`),
+seed 200001, target 1,000, Best 15, 61 weeks, offset 37, start 2000 and the
+50-season horizon. The release endurance requirement is 25 completed seasons.
+
+1. POST `/admin/seasons/2000/2001/category-points/initialize`, then PUT each
+   complete table via the Category API in an isolated test server.
+2. POST `/run-containers/pre-alpha/fax-reference/preview` and `/materialize`
+   bound to the hash of that review.
+3. Under the copied Admin branch's `authoritative-simulation/pre-alpha`,
+   preview and apply `fax-current-week/ranking-snapshots` and
+   `fax-current-entry` for the two W1 IDs together.
+4. GET `ranking-candidates/save/preview` on that branch, POST
+   `ranking-candidates/save` with its exact draft version and fingerprint.
+   Restart the API on the same SQLite file. Verify the new Saved HEAD hash,
+   the 1,000 active identities, Calendar tables and frozen Entry decisions.
+5. Inspect `fax-entry-validation-policy-gate` and POST
+   `fax-long-acceptance/probe`. The [graded Save and restart test](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48871309145/job/150289400848)
+   reached `entry_process_required` and `application_validation_policy_unresolved`
+   on `5d0491ef28701805a4d98522374b5093cd3cf768`. No application verdict was invented.
+
+### Handoff for Work and the owner
+
+- Both Editions start in W1. Inspect `packages/calendar/calendar-2000-2001/editions/{event_id}/entry-timing`
+  on the Admin branch. Preview opening Main at S1 W1 with default 2+1 week
+  windows. The windows cannot end before W1 play. There is also no
+  `native_announcement_week`. Master §13.9 requires a full week of public
+  notice before the earliest operation, including Entry. The current materializer
+  uses the legacy lifecycle and cannot certify v87 participation.
+- **Owner approved on 11 December 2026 for these two test Editions only.**
+  [Opening plan v1](../tests/support/fax_reference_opening_v1.json) uses
+  calendar year 2000. Announce in year week 29, open Main in weeks 30–31,
+  open Qualification in week 32, draw in week 36 and play in week 37 (S1 W1).
+  Require a separately evidenced initial ranking published in year week 31
+  and recorded Turn Pro before application or wild card. This is a timing
+  input. It supplies no actual publication, ranking rows, eligibility verdicts
+  or Draw. The current W1 ranking cannot stand in for the earlier publication.
+- Work should assign the shared timing and eligibility work. The current
+  `src/beta_engine/domain/tournaments/edition_entry_timing.py` resolver accepts
+  only in-Run positions. Keep its ordinary checks. Add an explicitly owned,
+  reviewed pre-start source for the approved plan. Reuse validation and its identity
+  checks in `src/beta_engine/application/authoritative_run_simulation_driver.py`
+  (`commit_explicit_application_validation_slot` requires one decision per
+  frozen pair). The FAX gate in `pre_alpha_fax_entry_validation_policy_gate.py`
+  must keep blocking until actual validation evidence exists.
+- For the redundant Gold key, the shared consumers are
+  `src/beta_engine/application/season_entry_batch_service.py` and the driver's frozen point distribution.
+  The shared `src/beta_engine/domain/tournaments/models.py` computes stages from field sizes.
+  If simplifying this contract, version the use of physical stages for both
+  consumers together and preserve existing serialized computed fields.
+
+No match, confirmed result, published tournament award or signed season is
+established on this copy. Independent MatchEngine tests exercise both shapes.
+The 80 ordinary Gold/Platinum events alone do not supply Finals, Individual
+World Championship, lower-Tour execution or a follow-on Calendar. Use #2053
+only on actual signed completed seasons with an independently reviewed plan.
+
+---
+
 # Copied-FAX reference preparation — 30 October 2026
 
 ## Reproduced blocker

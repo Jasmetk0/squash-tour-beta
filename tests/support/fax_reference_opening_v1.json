@@ -1,0 +1,15 @@
+{
+  "schema_version": "fax_reference_opening.v1",
+  "source": "Owner approval 2026-12-11, copied FAX test season only",
+  "season": "2000/2001",
+  "edition_ids": ["FAX-ACCEPT-WT-001", "FAX-ACCEPT-WT-002"],
+  "calendar_year": 2000,
+  "announcement_year_week": 29,
+  "main_entry_year_weeks": [30, 31],
+  "qualification_entry_year_weeks": [32],
+  "initial_ranking_publication_year_week": 31,
+  "draw_year_week": 36,
+  "play_year_week": 37,
+  "requires_historical_ranking_evidence": true,
+  "requires_turn_pro_before_application_or_wild_card": true
+}

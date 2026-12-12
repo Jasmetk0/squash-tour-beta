@@ -9,6 +9,7 @@ on:
       - 'src/beta_engine/experiment_gen2/fax_rows.py'
       - 'src/beta_engine/experiment_gen2/fax_repair.py'
       - 'scripts/experiment_gen2_fax_repair.py'
+      - 'scripts/experiment_gen2_fax_saved.py'
       - 'tests/experiment_gen2/test_g2_fax_repair.py'
       - '.github/workflows/experiment-gen2-fax-repair.yml'
 
@@ -36,7 +37,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/g2-fax-venv"
           echo "$RUNNER_TEMP/g2-fax-venv/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/g2-fax-venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
-      - name: Two field versions, recovery, both W13 draws and W14 replay
+      - name: Compare W13 with and without 64 earlier retractions, replay both through W14
         env:
           PYTHONPATH: src
           G2_CHECK_REPAIR: '1'

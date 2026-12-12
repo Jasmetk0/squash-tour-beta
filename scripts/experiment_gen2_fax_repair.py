@@ -9,13 +9,21 @@ from types import SimpleNamespace
 
 from experiment_gen2_fax_checks import refused, state
 from experiment_gen2_fax_entry import advance, assert_field, cohorts, enter, ordered, publication
-from experiment_gen2_fax_saved import command, published_results, step
+from experiment_gen2_fax_saved import command, prepare, published_results, step
 from experiment_gen2_season import _Driver
 
+from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.fax_draw import KEY, adoption_input
 from beta_engine.experiment_gen2.fax_entry import verify
 from beta_engine.experiment_gen2.fax_rows import SLOT
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint, replay_audit
+
+
+def dual(driver):
+    result = prepare(driver, simultaneous=True)
+    rt = driver.rt
+    assert len(rt.fax.submissions) == 128 and len({s.player_id for s in rt.fax.submissions}) == 64
+    return result
 
 
 def setup(driver):
@@ -23,16 +31,24 @@ def setup(driver):
     assert rt.cp.week.week == 7 and rt.fax.overlap
     w7 = publication(rt, 7)
     groups = cohorts(rt, w7)
-    mains, late = {}, {}
+    mains, late, retract = {}, {}, {}
+    dual_entries = len(rt.fax.submissions) == 128
     for i, eid in enumerate(rt.fax.ids(13)):
         order = groups[i]
         a = enter(driver, f"s0w7-{i}", order[-8:][::-1])
         assert_field(a, w7, order[-8:], 4)
-        early = {s.player_id for s in rt.fax.submissions if s.event_id == eid}
+        previous = [s for s in rt.fax.submissions if s.event_id == eid]
+        early = {s.player_id for s in previous if s.player_id in order}
+        retract.update({s.application_id: s.fingerprint for s in previous if s.player_id not in order})
         remaining = [pid for pid in order if pid not in early]
         assert len(early) == len(remaining) == 32
         mains[eid], late[eid] = remaining[1:], remaining[:1]
-    step(driver, {"players": mains})
+    assert len(retract) == (64 if dual_entries else 0)
+    data = {"players": mains}
+    if retract:
+        data["retract_main"] = retract
+    impact = step(driver, data)
+    assert {r["application_id"]: r["fingerprint"] for r in impact.get("retracted_main", ())} == retract
     advance(driver)
     w8 = publication(rt, 8)
     assert w8.previous_fingerprint == w7.fingerprint
@@ -45,7 +61,9 @@ def setup(driver):
 def expected(rt, eid, late):
     event = rt.fax.events[eid]
     snapshot = publication(rt, 7)
-    early = [s for s in rt.fax.submissions if s.event_id == eid and s.entry_window == "main"]
+    removed = {r["application_id"] for r in rt.receipt_ids.get("fax-w7").result["impact"].get("retracted_main", ())}
+    early = [s for s in rt.fax.submissions if s.event_id == eid and s.entry_window == "main"
+             and s.application_id not in removed]
     assert len(early) == 63
     direct = rt.receipt_ids.get("fax-w7").result["impact"]["direct"][eid]
     count = event.main_draw_size - event.qualifier_spots - event.wild_cards
@@ -70,8 +88,10 @@ def probes(rt, revised, control, denied):
     eid, other = rt.fax.ids(13)
     refs = revised["withdraw_direct"]
     key = next(iter(refs[eid]))
-    outsider = next(s for s in rt.fax.submissions if s.event_id == eid
-                    and s.player_id not in rt.payload["content"][KEY]["events"][eid]["direct"])
+    cut = rt.payload["content"][KEY]["events"][eid]
+    active = cut.get("active_main", cut["main"])
+    outsider = next(s for s in rt.fax.submissions if s.event_id == eid and s.fingerprint in active
+                    and s.player_id not in cut["direct"])
     for name, changes, reason in (
         ("wrong-source", {eid: refs[other]}, "exact active"),
         ("damaged", {eid: {key: "0" * 64}}, "exact active"),
@@ -84,6 +104,11 @@ def probes(rt, revised, control, denied):
         bad = {**revised, "withdraw_direct": {**refs, **changes} if changes else {}}
         with refused(rt, reason, denied, name):
             rt.preview(command(rt, bad))
+    if cut.get("retracted_main"):
+        old = cut["retracted_main"][0]
+        bad = {**refs, eid: {old["application_id"]: old["fingerprint"]}}
+        with refused(rt, "exact active", denied, "already-retracted"):
+            rt.preview(command(rt, {**revised, "withdraw_direct": bad}))
     with refused(rt, "WC decision differs", denied, "stale-wc"):
         rt.preview(command(rt, {**revised, "wild_cards": control["command"]["data"]["wild_cards"]}))
     with refused(rt, "Stale FAX confirmation", denied, "stale-confirmation"):
@@ -167,6 +192,38 @@ def draw(driver):
     return {"preview": request["expected_preview_fingerprint"], "repairs": changes}
 
 
+# Match projection adapted from the isolated comparison in #2134.
+def sporting(m):
+    result = m["result"]
+    return {
+        "seed": m["seed"], "players": [result["player_a_id"], result["player_b_id"]],
+        "context": m["input_context"], "health": m["effective_health"],
+        "winner": result["winner_player_id"], "sets": result["sets"],
+        "scores": [event["score_after"] for event in result["rally_log"]["events"]],
+        "termination": result["termination_reason"],
+    }
+
+
+def capture(rt, actual):
+    stages, records, anchors = {}, {}, {}
+    closed = [rt.store.get_json(h) for h in rt.closed["cp.events"].element_digests(rt.sink)]
+    for slot in closed + [e.model_dump(mode="json") for e in rt.cp.events]:
+        if slot.get("schema_version") == "calendar_native_sporting_week.v1":
+            advance_row = slot["advance"]
+            week = advance_row["target_week"]["week"]
+            if week in (13, 14):
+                assert week not in stages
+                stages[week] = advance_row
+        if slot.get("week", {}).get("week") == 13:
+            for m in slot.get("accepted", ()):
+                key = m["match_id"]
+                assert key not in records
+                records[key], anchors[key] = canonical_hash(sporting(m)), m["log_anchor_hash"]
+    assert len(records) == 86 and set(stages) == {13, 14}
+    return {"sports": records, "anchors": anchors, "stages": stages,
+            "ranking": [(p.player_id, p.rank, p.points) for p in actual.rows]}
+
+
 def audit(driver):
     rt = driver.rt
     assert driver.pool is None and rt.cp.week.week == 14 and not rt.pending
@@ -199,13 +256,20 @@ def audit(driver):
     assert list(rt.store.db.execute("PRAGMA integrity_check")) == [("ok",)]
     assert not list(rt.store.db.execute("PRAGMA foreign_key_check"))
     assert not list(rt.store.db.execute("SELECT * FROM l5_drafts"))
+    evidence = capture(rt, actual)
+    with driver.args.store.with_name("comparison.json").open("x") as out:
+        json.dump(evidence, out, sort_keys=True)
+    dropped = rt.receipt_ids.get("fax-w7").result["impact"].get("retracted_main", ())
+    assert len({r["player_id"] for r in dropped}) == len(dropped)
+    draws = {eid: rt.payload["content"][KEY]["events"][eid]["draw"] for eid in cases}
     return {"repairs": changes, "results": summary, "scored": len(results), "w14": actual.fingerprint,
+            "dropped": len(dropped), "draws": draws, "sports": canonical_hash(evidence["sports"]),
             "without": control.fingerprint, "proof": proof.fingerprint, "replay": replay, "sqlite": "ok"}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    phases = {fn.__name__: fn for fn in (close, draw, audit)}
+    phases = {fn.__name__: fn for fn in (dual, close, draw, audit)}
     parser.add_argument("phase", choices=phases)
     parser.add_argument("store", type=Path)
     args = parser.parse_args()

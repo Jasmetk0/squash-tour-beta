@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import sys
 from types import SimpleNamespace
 
@@ -46,12 +47,25 @@ def test_actual_pair_withdrawals_and_backfill(tmp_path):
         "--compress", "--log", tmp_path / "l2.jsonl")
     migration = json.loads(run(tmp_path, "migrate", "season", "l5-migrate", l2, db, overlap=True)[-1])
     assert migration["revision_id"] == seed["revision"]
-    root, reports = migration["root"], {}
-    for phase in ("prepare", "close", "draw", "reject", "adopt", "recover", "partial", "play", "publish", "audit"):
+    same = sha(db)
+    control = scenario(tmp_path / "control", db, same, migration["root"], False)
+    alternative = scenario(tmp_path / "dual", db, same, migration["root"], True)
+    assert sha(db) == same
+    compare(control, alternative)
+
+
+def scenario(tmp_path, source, same, root, dual):
+    tmp_path.mkdir()
+    db = tmp_path / "l5.sqlite"
+    shutil.copyfile(source, db)
+    assert sha(db) == same
+    print(json.dumps({"input": same, "dual": dual}), flush=True)
+    reports = {}
+    for phase in ("dual" if dual else "prepare", "close", "draw", "reject", "adopt", "recover", "partial", "play", "publish", "audit"):
         before = sha(db)
-        program = "fax_repair" if phase in {"close", "draw", "audit"} else "fax_saved"
+        program = "fax_repair" if phase in {"dual", "close", "draw", "audit"} else "fax_saved"
         lines = run(tmp_path, phase, program, phase, db,
-                    workers=phase in {"prepare", "close", "draw", "partial", "play"}, overlap=True)
+                    workers=phase in {"prepare", "dual", "close", "draw", "partial", "play"}, overlap=True)
         row = reports[phase] = json.loads(lines[-1])
         print(json.dumps(row, sort_keys=True), flush=True)
         assert row["phase"] == phase and row["start"] == root
@@ -59,11 +73,12 @@ def test_actual_pair_withdrawals_and_backfill(tmp_path):
             assert before == sha(db) and row["end"] == root
         root = row["end"]
     close, draw, audit = (reports[p] for p in ("close", "draw", "audit"))
-    assert reports["prepare"]["population"] == 1040
+    assert reports["dual" if dual else "prepare"]["population"] == 1040
+    assert audit["dropped"] == (64 if dual else 0)
     assert close["w7"] != close["w8"] and close["preview"] == draw["preview"]
     assert close["repairs"] == draw["repairs"] == audit["repairs"]
     assert sum(len(c["promoted"]) for c in audit["repairs"].values()) == 3
-    assert len(close["denied"]) == 9 and len(reports["reject"]["rejected"]) == 26
+    assert len(close["denied"]) == (10 if dual else 9) and len(reports["reject"]["rejected"]) == 26
     assert reports["adopt"]["pending"] == 2 and reports["play"]["log"] == reports["partial"]["log"]
     assert reports["play"]["played"] == reports["publish"]["played"]
     assert sum(t["matches"] for t in reports["play"]["played"].values()) == 86
@@ -72,3 +87,46 @@ def test_actual_pair_withdrawals_and_backfill(tmp_path):
     print(json.dumps({"bytes": db.stat().st_size, "sha": sha(db),
                       "negative": len(close["denied"]) + len(reports["reject"]["rejected"]),
                       "checked": sum(v.get("parallel_checked", 0) for v in reports.values())}), flush=True)
+    return reports, json.loads((tmp_path / "comparison.json").read_text())
+
+
+def compare(control, alternative):
+    left, a = control
+    right, b = alternative
+    assert left["prepare"]["start"] == right["dual"]["start"]
+    assert left["prepare"]["end"] != right["dual"]["end"]
+    assert left["audit"]["end"] != right["audit"]["end"]
+    assert set(a["sports"]) == set(b["sports"])
+    different = {key: sum(a[key][match] != b[key][match] for match in a[key]) for key in ("sports", "anchors")}
+    same = {key: left["audit"][key] == right["audit"][key] for key in ("repairs", "draws", "results", "w14")}
+    same["ranking_rows"] = a["ranking"] == b["ranking"]
+    same["players_before_w13"] = a["stages"]["13"]["target_players"] == b["stages"]["13"]["target_players"]
+    l14, r14 = a["stages"]["14"], b["stages"]["14"]
+    same["source_checkpoint"] = l14["source_checkpoint_fingerprint"] == r14["source_checkpoint_fingerprint"]
+    same["development_inputs"] = {
+        key: l14[key] == r14[key]
+        for key in ("seed", "policy", "played_counts", "completed_week", "target_week", "source_lifecycle_fingerprint")
+    }
+    player_changes = {}
+    for key in ("completed_players", "developed_players", "recovered_players", "target_players"):
+        changed, count, examples = 0, 0, []
+        assert len(l14[key]) == len(r14[key]) >= 1040
+        for x, y in zip(l14[key], r14[key], strict=True):
+            assert x["player_id"] == y["player_id"]
+            p, q = dict(x["attributes"]), dict(y["attributes"])
+            assert p.keys() == q.keys()
+            changed += int(p != q)
+            for name in p:
+                if p[name] != q[name]:
+                    count += 1
+                    if len(examples) < 3:
+                        examples.append([x["player_id"], name, p[name], q[name]])
+        player_changes[key] = {"total": len(l14[key]), "players": changed, "attributes": count,
+                               "examples": examples, "identical_full_records": l14[key] == r14[key]}
+    print(json.dumps({"different": different, "same": same, "player_changes": player_changes},
+                     sort_keys=True), flush=True)
+    assert different["sports"] == 0 and same["players_before_w13"]
+    assert all(same[k] for k in ("repairs", "draws", "results", "ranking_rows"))
+    assert player_changes["completed_players"]["identical_full_records"]
+    if same["source_checkpoint"] and all(same["development_inputs"].values()):
+        assert player_changes["target_players"]["identical_full_records"]

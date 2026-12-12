@@ -659,3 +659,60 @@ def test_duplicate_csv_coordinates_follow_entity_order_and_never_guess_after_rep
     assert after["can_publish"]
     assert [row["row_number"] for row in after["rows"]] == [None, None, 3]
     assert all(row["status"] == "ready" for row in after["rows"])
+
+
+@pytest.mark.pr_critical
+def test_field_edit_batch_rolls_back_earlier_detached_edits_on_late_invalid_path(tmp_path):
+    service = service_at(tmp_path / "edit-batch.db")
+    stage = service.create_stage(source_document(), "json")
+    before = counts(service)
+    with pytest.raises(PlayerPackageSourceError) as error:
+        service.revise_stage_fields(
+            stage["stage_id"], 1,
+            edits=[
+                {"path": ["entities", 0, "payload", "given_name"], "value": "Changed only in candidate"},
+                {"path": ["entities", 1, "payload", "baseline", "attributes", 0], "remove": True},
+                {"path": ["entities", 2, "payload", "given_name"], "value": "Invalid late edit"},
+            ],
+        )
+    assert error.value.code == "invalid_edit_path"
+    assert counts(service) == before
+    assert service.get_stage(stage["stage_id"]) == stage
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("change", ["wrong_selection", "duplicate_selection", "boolean_revision", "bad_created"])
+def test_receipt_replay_fails_closed_on_inconsistent_rehashed_metadata(tmp_path, change):
+    from beta_engine.domain.run_packages import canonical_hash
+
+    service = service_at(tmp_path / "receipt.db")
+    stage = service.create_stage(source_document(), "json")
+    preview = service.preview_stage(stage["stage_id"])
+    args = (
+        stage["stage_id"], stage["revision"], preview["preview_fingerprint"],
+        preview["selected_entity_ids"], "receipt-check",
+    )
+    result = service.publish_stage(*args)
+    assert service.publish_stage(*args) == result
+    before = counts(service)
+    with service.repository._session_factory.begin() as session:
+        receipt = session.get(PlayerPackagePublicationReceiptModel, "receipt-check")
+        corrupted = json.loads(receipt.payload_json)
+        if change == "wrong_selection":
+            corrupted["selected_entity_ids"] = ["not-in-document"]
+        elif change == "duplicate_selection":
+            corrupted["selected_entity_ids"].append(corrupted["selected_entity_ids"][0])
+        elif change == "boolean_revision":
+            corrupted["stage_revision"] = True
+        else:
+            corrupted["created"] = 1
+        # A self-consistent envelope hash is not sufficient if the metadata
+        # contradicts the request/document or has the wrong wire type.
+        receipt.payload_json = json.dumps(corrupted, ensure_ascii=False)
+        receipt.result_fingerprint = canonical_hash(corrupted)
+
+    with pytest.raises(PlayerPackageSourceError) as error:
+        service.publish_stage(*args)
+    assert error.value.code == "receipt_corrupt"
+    assert counts(service) == before
+    assert service.get_version(result["package_id"], result["source_version"])["document"] == result["document"]

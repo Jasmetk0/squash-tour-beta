@@ -6,16 +6,20 @@ are separate operations. All source versions and command results are immutable.
 
 from __future__ import annotations
 
-import hashlib
 import json
-import math
 from copy import deepcopy
+from dataclasses import dataclass
 from typing import Any, Callable
 from uuid import uuid4
 
 from pydantic import ValidationError
 from sqlalchemy import select, text
 
+from beta_engine.application.player_package_source_input import (
+    MAX_INPUT_BYTES, STAGE_SCHEMA, PlayerPackageSourceError,
+    _check_json_depth, _json, _parse_json, apply_field_edits,
+    prepare_stage, validate_edit_batch,
+)
 from beta_engine.application.player_package_source_review import (
     _issue, _pydantic_issues, review_stage_rows, source_identity,
 )
@@ -31,87 +35,80 @@ from beta_engine.infrastructure.db.player_package_sources import (
     PlayerPackageStageRevisionModel,
 )
 
-STAGE_SCHEMA = "player_package_stage.v1"
-MAX_INPUT_BYTES = 20 * 1024 * 1024
-MAX_JSON_DEPTH = 64
+@dataclass(frozen=True, slots=True)
+class _PublicationCommand:
+    stage_id: str
+    expected_revision: int
+    expected_preview_fingerprint: str
+    selected_entity_ids: Any
+    command_id: str
+    allow_drafts: bool
+
+    def request_fingerprint(self) -> str:
+        # Keep the original receipt request wire shape, including None vs [].
+        return canonical_hash({
+            "stage_id": self.stage_id,
+            "expected_revision": self.expected_revision,
+            "expected_preview_fingerprint": self.expected_preview_fingerprint,
+            "selected_entity_ids": self.selected_entity_ids,
+            "allow_drafts": self.allow_drafts,
+        })
 
 
-class PlayerPackageSourceError(ValueError):
-    """Stable API-facing error code; transport decides localization/status."""
-
-    def __init__(self, code: str, message: str):
-        super().__init__(message)
-        self.code = code
-
-
-def _check_json_depth(value: Any) -> None:
-    """Bound untrusted nesting iteratively before recursive validation/copying."""
-    pending = [(value, 0)]
-    while pending:
-        current, depth = pending.pop()
-        if depth > MAX_JSON_DEPTH:
-            raise PlayerPackageSourceError(
-                "json_too_deep", f"JSON nesting exceeds {MAX_JSON_DEPTH} levels"
-            )
-        if isinstance(current, str):
-            # JSON permits escaped lone surrogates, while canonical UTF-8 bytes
-            # and SQLite text do not. Keep valid Unicode unchanged.
-            try:
-                current.encode("utf-8")
-            except UnicodeEncodeError as exc:
-                raise PlayerPackageSourceError(
-                    "invalid_unicode", "JSON text contains an unpaired Unicode surrogate"
-                ) from exc
-        elif isinstance(current, float) and not math.isfinite(current):
-            raise PlayerPackageSourceError("invalid_json", "JSON numbers must be finite")
-        elif isinstance(current, dict):
-            for key, child in current.items():
-                pending.extend(((key, depth + 1), (child, depth + 1)))
-        elif isinstance(current, (list, tuple)):
-            pending.extend((child, depth + 1) for child in current)
+def _validate_publication_command(command: _PublicationCommand) -> None:
+    if not isinstance(command.command_id, str) or not command.command_id.strip():
+        raise PlayerPackageSourceError("invalid_command_id", "A command ID is required")
+    if len(command.command_id) > 128:
+        raise PlayerPackageSourceError("invalid_command_id", "A command ID is required")
+    if type(command.expected_revision) is not int or command.expected_revision < 1:
+        raise PlayerPackageSourceError("invalid_revision", "A positive revision is required")
 
 
-def _json(value: Any) -> str:
-    try:
-        return json.dumps(
-            value, ensure_ascii=False, sort_keys=True,
-            separators=(",", ":"), allow_nan=False
-        )
-    except RecursionError as exc:
+def _receipt_identity(result: dict) -> tuple:
+    return result["command_id"], result["stage_id"], result["stage_revision"]
+
+
+def _source_identity_tuple(document: CanonicalPackageDocument) -> tuple:
+    return document.package_id, document.source_version, document.source_fingerprint
+
+
+def _recorded_source_identity(result: dict) -> tuple:
+    return result["package_id"], result["source_version"], result["source_fingerprint"]
+
+
+def _validate_receipt_result(result: dict, receipt, command: _PublicationCommand) -> None:
+    recorded_document = CanonicalPackageDocument.model_validate(result["document"])
+    expected = (command.command_id, command.stage_id, command.expected_revision)
+    if canonical_hash(result) != receipt.result_fingerprint:
+        raise ValueError("publication receipt fingerprint or identity mismatch")
+    if _receipt_identity(result) != expected or type(result["stage_revision"]) is not int:
+        raise ValueError("publication receipt fingerprint or identity mismatch")
+    if _recorded_source_identity(result) != _source_identity_tuple(recorded_document):
+        raise ValueError("publication receipt fingerprint or identity mismatch")
+    if type(result["source_version"]) is not int or type(result["created"]) is not bool:
+        raise ValueError("publication receipt has invalid field types")
+    selected = result["selected_entity_ids"]
+    if not isinstance(selected, list) or any(not isinstance(value, str) for value in selected):
+        raise ValueError("publication receipt has invalid selection")
+    if len(selected) != len(set(selected)):
+        raise ValueError("publication receipt has invalid selection")
+    if set(selected) != {entity.source_entity_id for entity in recorded_document.entities}:
+        raise ValueError("publication receipt selection differs from its document")
+    if command.selected_entity_ids is not None and selected != list(command.selected_entity_ids):
+        raise ValueError("publication receipt selection differs from its request")
+
+
+def _read_receipt(receipt, command: _PublicationCommand, request_fingerprint: str) -> dict:
+    if receipt.request_fingerprint != request_fingerprint:
         raise PlayerPackageSourceError(
-            "json_too_deep", "JSON nesting exceeds the supported depth"
-        ) from exc
-    except (TypeError, ValueError) as exc:
-        raise PlayerPackageSourceError("invalid_json", str(exc)) from exc
-
-
-def _duplicate_keys(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"Duplicate JSON key: {key}")
-        result[key] = value
-    return result
-
-
-def _parse_json(data: bytes) -> dict:
-    try:
-        value = json.loads(
-            data.decode("utf-8-sig"), object_pairs_hook=_duplicate_keys,
-            parse_constant=lambda value: (_ for _ in ()).throw(
-                ValueError(f"Non-finite JSON value: {value}")
-            ),
+            "command_reuse", "Command ID was reused with a different request"
         )
-        if not isinstance(value, dict):
-            raise ValueError("A Player Package must be a JSON object")
-        _check_json_depth(value)
-        return {"document": value, "rows": [], "issues": [], "metadata_present": True}
-    except (UnicodeDecodeError, ValueError, RecursionError) as exc:
-        return {
-            "document": None, "rows": [],
-            "issues": [_issue("invalid_json", None, str(exc))],
-            "metadata_present": True,
-        }
+    try:
+        result = json.loads(receipt.payload_json)
+        _validate_receipt_result(result, receipt, command)
+        return result
+    except (KeyError, TypeError, ValueError, RecursionError) as exc:
+        raise PlayerPackageSourceError("receipt_corrupt", str(exc)) from exc
 
 
 class PlayerPackageSourceService:
@@ -178,83 +175,7 @@ class PlayerPackageSourceService:
         ))
 
     def create_stage(self, data: bytes | str | dict, format: str) -> dict:
-        if format not in {"json", "csv", "xlsx"}:
-            raise PlayerPackageSourceError("unsupported_format", "Use JSON, CSV or XLSX")
-        if isinstance(data, dict):
-            if format != "json":
-                raise PlayerPackageSourceError("invalid_input", "Object input requires JSON")
-            _check_json_depth(data)
-            data = _json(data).encode("utf-8")
-        elif isinstance(data, str):
-            data = data.encode("utf-8")
-        if not isinstance(data, bytes):
-            raise PlayerPackageSourceError("invalid_input", "Input must be file bytes")
-        if len(data) > MAX_INPUT_BYTES:
-            raise PlayerPackageSourceError("input_too_large", "Player input exceeds 20 MiB")
-        if format == "json":
-            parsed = _parse_json(data)
-        else:
-            from beta_engine.application.player_package_tabular import parse_player_table
-            try:
-                parsed = parse_player_table(data, format)
-                _check_json_depth(parsed)
-            except (PlayerPackageSourceError, RecursionError) as exc:
-                parsed = {
-                    "document": None, "rows": [],
-                    "issues": [_issue(getattr(exc, "code", "json_too_deep"), None, str(exc))],
-                    "metadata_present": True,
-                }
-
-        document = deepcopy(parsed.get("document"))
-        parser_issues = deepcopy(parsed.get("issues", []))
-        assignments = []
-        # A plain user table is a new authored source. Generate identity once,
-        # record it in staging, and show it before any source publication.
-        if not parsed.get("metadata_present", True) and isinstance(document, dict):
-            package_id = "players-" + self.id_factory()
-            document = {
-                "schema_version": 1, "package_type": "Player",
-                "package_id": package_id, "source_version": 1,
-                "parent_source_fingerprint": None,
-                "provenance": {"origin": "table_authoring"},
-                "explicit_scope": ["players"], "children": [],
-                "entities": document.get("entities", []),
-            }
-            assignments.append({"field": "package_id", "value": package_id})
-            for index, entity in enumerate(document["entities"]):
-                if isinstance(entity, dict) and not entity.get("source_entity_id"):
-                    source_id = "player-" + self.id_factory()
-                    entity["source_entity_id"] = source_id
-                    assignments.append({
-                        "field": f"entities.{index}.source_entity_id", "value": source_id
-                    })
-            parser_issues = [
-                issue for issue in parser_issues if issue.get("code") != "missing_metadata"
-            ]
-        rows = deepcopy(parsed.get("rows", []))
-        entity_index = 0
-        for index, row in enumerate(rows):
-            row["staging_row_id"] = f"row-{index + 1}"
-            if isinstance(row.get("entity"), dict):
-                candidate_index = row.get("entity_index", entity_index)
-                if (
-                    isinstance(document, dict)
-                    and type(candidate_index) is int
-                    and 0 <= candidate_index < len(document.get("entities", []))
-                    and isinstance(document["entities"][candidate_index], dict)
-                ):
-                    row["entity"]["source_entity_id"] = document["entities"][candidate_index].get(
-                        "source_entity_id"
-                    )
-                entity_index += 1
-        state = {
-            "schema_version": STAGE_SCHEMA,
-            "stage_id": self.id_factory(), "revision": 1,
-            "previous_fingerprint": None, "format": format,
-            "source_sha256": hashlib.sha256(data).hexdigest(),
-            "document": document, "rows": rows, "issues": parser_issues,
-            "identity_assignments": assignments,
-        }
+        state = prepare_stage(data, format, self.id_factory)
         with self.repository._session_factory.begin() as session:
             session.execute(text("BEGIN IMMEDIATE"))
             if session.get(PlayerPackageStageModel, state["stage_id"]) is not None:
@@ -303,12 +224,7 @@ class PlayerPackageSourceService:
         Only the explicitly addressed fields change. A second revision check in
         revise_stage closes the race between the read and the transactional write.
         """
-        if not isinstance(edits, list) or len(edits) > 10000:
-            raise PlayerPackageSourceError(
-                "invalid_edits", "Use an array of at most 10000 field edits"
-            )
-        _check_json_depth(edits)
-        _json(edits)
+        validate_edit_batch(edits)
         stage = self.get_stage(stage_id)
         if type(expected_revision) is not int or stage["revision"] != expected_revision:
             raise PlayerPackageSourceError("stale_stage", "Staging changed; reload it")
@@ -318,56 +234,7 @@ class PlayerPackageSourceService:
                 "invalid_document", "Repair the JSON document before editing fields"
             )
         # get_stage already returns a detached copy; no persistence is touched yet.
-        for edit in edits:
-            if (
-                not isinstance(edit, dict)
-                or set(edit) - {"path", "value", "remove"}
-                or not isinstance(edit.get("path"), list)
-                or not 1 <= len(edit["path"]) <= MAX_JSON_DEPTH
-                or any(type(key) not in (str, int) for key in edit["path"])
-                or type(edit.get("remove", False)) is not bool
-            ):
-                raise PlayerPackageSourceError("invalid_edits", "Invalid field edit")
-            remove = edit.get("remove", False)
-            if (remove and "value" in edit) or (not remove and "value" not in edit):
-                raise PlayerPackageSourceError(
-                    "invalid_edits", "Supply either a replacement value or remove=true"
-                )
-            parent = document
-            for key in edit["path"][:-1]:
-                if isinstance(parent, dict) and type(key) is str and key in parent:
-                    parent = parent[key]
-                elif (
-                    isinstance(parent, list) and type(key) is int
-                    and 0 <= key < len(parent)
-                ):
-                    parent = parent[key]
-                else:
-                    raise PlayerPackageSourceError(
-                        "invalid_edit_path", "An intermediate field does not exist"
-                    )
-            key = edit["path"][-1]
-            if isinstance(parent, dict) and type(key) is str:
-                if remove:
-                    if key not in parent:
-                        raise PlayerPackageSourceError(
-                            "invalid_edit_path", "The removed field does not exist"
-                        )
-                    del parent[key]
-                else:
-                    parent[key] = deepcopy(edit["value"])
-            elif (
-                isinstance(parent, list) and type(key) is int
-                and 0 <= key < len(parent)
-            ):
-                if remove:
-                    del parent[key]
-                else:
-                    parent[key] = deepcopy(edit["value"])
-            else:
-                raise PlayerPackageSourceError(
-                    "invalid_edit_path", "The target field or array index is invalid"
-                )
+        apply_field_edits(document, edits)
         return self.revise_stage(stage_id, expected_revision, document=document)
 
     def revise_stage_json(
@@ -594,81 +461,67 @@ class PlayerPackageSourceService:
         expected_preview_fingerprint: str, selected_entity_ids,
         command_id: str, allow_drafts: bool = False, *, fault_at: str | None = None,
     ) -> dict:
-        if not isinstance(command_id, str) or not command_id.strip() or len(command_id) > 128:
-            raise PlayerPackageSourceError("invalid_command_id", "A command ID is required")
-        if type(expected_revision) is not int or expected_revision < 1:
-            raise PlayerPackageSourceError("invalid_revision", "A positive revision is required")
-        request = {
-            "stage_id": stage_id, "expected_revision": expected_revision,
-            "expected_preview_fingerprint": expected_preview_fingerprint,
-            "selected_entity_ids": selected_entity_ids,
-            "allow_drafts": allow_drafts,
-        }
-        request_fingerprint = canonical_hash(request)
+        command = _PublicationCommand(
+            stage_id, expected_revision, expected_preview_fingerprint,
+            selected_entity_ids, command_id, allow_drafts,
+        )
+        _validate_publication_command(command)
+        request_fingerprint = command.request_fingerprint()
         with self.repository._session_factory.begin() as session:
             session.execute(text("BEGIN IMMEDIATE"))
-            receipt = session.get(PlayerPackagePublicationReceiptModel, command_id)
+            receipt = session.get(PlayerPackagePublicationReceiptModel, command.command_id)
             if receipt is not None:
-                if receipt.request_fingerprint != request_fingerprint:
-                    raise PlayerPackageSourceError(
-                        "command_reuse", "Command ID was reused with a different request"
-                    )
-                try:
-                    result = json.loads(receipt.payload_json)
-                    recorded_document = CanonicalPackageDocument.model_validate(result["document"])
-                    if (
-                        canonical_hash(result) != receipt.result_fingerprint
-                        or result["command_id"] != command_id
-                        or result["stage_id"] != stage_id
-                        or result["stage_revision"] != expected_revision
-                        or result["package_id"] != recorded_document.package_id
-                        or result["source_version"] != recorded_document.source_version
-                        or result["source_fingerprint"] != recorded_document.source_fingerprint
-                    ):
-                        raise ValueError("publication receipt fingerprint or identity mismatch")
-                except (KeyError, TypeError, ValueError) as exc:
-                    raise PlayerPackageSourceError("receipt_corrupt", str(exc)) from exc
-                return result
-            state = self._stage_in_session(session, stage_id)
-            if state["revision"] != expected_revision:
-                raise PlayerPackageSourceError("stale_stage", "Staging changed; preview again")
-            preview = self._preview_in_session(
-                session, state, selected_entity_ids, allow_drafts
-            )
-            if preview["preview_fingerprint"] != expected_preview_fingerprint:
-                raise PlayerPackageSourceError(
-                    "stale_preview", "Selection, source history or staging changed; preview again"
-                )
-            if not preview["can_publish"]:
-                raise PlayerPackageSourceError(
-                    "publication_blocked", "Selected definitions require correction or explicit Draft consent"
-                )
-            document = preview["source_document"]
-            created = preview["publication"] != "unchanged"
-            if created:
-                session.add(PlayerPackageSourceVersionModel(
-                    package_id=document["package_id"],
-                    source_version=document["source_version"],
-                    fingerprint=preview["source_fingerprint"],
-                    document_json=_json(document),
-                ))
-                session.flush()
-            if fault_at == "after_source_version":
-                raise RuntimeError("Injected failure after source version creation")
-            result = {
-                "command_id": command_id, "stage_id": stage_id,
-                "stage_revision": expected_revision,
-                "package_id": document["package_id"],
-                "source_version": document["source_version"],
-                "source_fingerprint": preview["source_fingerprint"],
-                "selected_entity_ids": preview["selected_entity_ids"],
-                "created": created, "document": document,
-            }
-            session.add(PlayerPackagePublicationReceiptModel(
-                command_id=command_id, request_fingerprint=request_fingerprint,
-                result_fingerprint=canonical_hash(result), payload_json=_json(result),
-            ))
+                return _read_receipt(receipt, command, request_fingerprint)
+            preview = self._review_publication(session, command)
+            result = self._store_publication(session, command, preview, request_fingerprint, fault_at)
         return deepcopy(result)
+
+    def _review_publication(self, session, command: _PublicationCommand) -> dict:
+        state = self._stage_in_session(session, command.stage_id)
+        if state["revision"] != command.expected_revision:
+            raise PlayerPackageSourceError("stale_stage", "Staging changed; preview again")
+        preview = self._preview_in_session(
+            session, state, command.selected_entity_ids, command.allow_drafts
+        )
+        if preview["preview_fingerprint"] != command.expected_preview_fingerprint:
+            raise PlayerPackageSourceError(
+                "stale_preview", "Selection, source history or staging changed; preview again"
+            )
+        if not preview["can_publish"]:
+            raise PlayerPackageSourceError(
+                "publication_blocked", "Selected definitions require correction or explicit Draft consent"
+            )
+        return preview
+
+    @staticmethod
+    def _store_publication(session, command: _PublicationCommand, preview: dict,
+                           request_fingerprint: str, fault_at: str | None) -> dict:
+        document = preview["source_document"]
+        created = preview["publication"] != "unchanged"
+        if created:
+            session.add(PlayerPackageSourceVersionModel(
+                package_id=document["package_id"],
+                source_version=document["source_version"],
+                fingerprint=preview["source_fingerprint"],
+                document_json=_json(document),
+            ))
+            session.flush()
+        if fault_at == "after_source_version":
+            raise RuntimeError("Injected failure after source version creation")
+        result = {
+            "command_id": command.command_id, "stage_id": command.stage_id,
+            "stage_revision": command.expected_revision,
+            "package_id": document["package_id"],
+            "source_version": document["source_version"],
+            "source_fingerprint": preview["source_fingerprint"],
+            "selected_entity_ids": preview["selected_entity_ids"],
+            "created": created, "document": document,
+        }
+        session.add(PlayerPackagePublicationReceiptModel(
+            command_id=command.command_id, request_fingerprint=request_fingerprint,
+            result_fingerprint=canonical_hash(result), payload_json=_json(result),
+        ))
+        return result
 
     def get_version(self, package_id: str, source_version: int | None = None) -> dict:
         with self.repository._session_factory() as session:

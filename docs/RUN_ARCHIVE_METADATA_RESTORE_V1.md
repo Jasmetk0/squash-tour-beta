@@ -1,10 +1,13 @@
 # Confirmed metadata Run replacement and selective return
 
-Integration base: `buuk 68b5da690a168493edf48e617c9918ead5cf940f`.
+Integration base: `buuk e3bddaf57ad44ecbe6836d25d87809dd7f4e63f9`.
+The later calendar/history acceptance tooling from #2099/#2104 is preserved unchanged.
 The implementation was verified on archive head
 `a0a20534ad274cb213b19eb31d0910f9631de1e7` over `buuk 0c9ef125`.
-The later integration preserves those production/test blobs in unmerged
-Draft PR #2055; new-head execution results belong to its own checks.
+Integrated head `e7e0560f8954f83bca9d9eb235f84a2fd0e2a49f` also passed
+Fast CI (80 preflight, 360 critical backend and 327 frontend cases), archive and
+cross-Run Chromium acceptance, CodeQL and CodeScene. The next iteration adds
+the server-owned Admin API; its own execution results belong to its exact head.
 Product authority: Master §24.2. The manual-pair diagnostic from #2087 and
 W30 tooling from #2093 are integrated unchanged; this feature does not
 implement their player or sporting flows.
@@ -17,9 +20,10 @@ confirmed selective return for ordinary metadata-only Runs. It consumes the
 The preparation remains read-only and its own `can_replace=false` and
 `selective_run_rollback=false` flags never become authorization.
 
-This slice has no public restoration HTTP route or Admin action. Existing
-CS/EN archive comparison, independent copy and non-colliding import remain
-available through their existing routes. Sporting, native, Task, legacy,
+The [server-owned Admin HTTP API](RUN_ARCHIVE_RESTORE_ADMIN_API_V1.md) now
+exposes explicit preparation, pinned review, confirmation, return-preview and
+return. CS/EN restoration controls remain the next slice. Existing CS/EN archive
+comparison, independent copy and non-colliding import remain available. Sporting, native, Task, legacy,
 checkpoint and unrecognized state are outside this replacement profile.
 The production profile is `metadata_existing_run_restore.v1`.
 
@@ -172,9 +176,9 @@ python -m pytest tests/infrastructure/test_run_restore_replacement.py tests/api/
 
 Execution evidence belongs to the exact final-head Actions logs. Existing full/
 custom, shared-history and cross-Run Chromium acceptance remain regression
-checks; they do not prove an absent Admin restoration flow.
+checks; they do not establish the still-pending CS/EN restoration flow.
 
-Next: expose this bounded prepared review and explicit replacement/return through
-the Admin API and CS/EN interface, with the same external pins and real browser
+Next: connect the implemented Admin API to CS/EN controls, retaining the exact
+pending consent request across reload and adding real browser replacement/return
 acceptance. Broader sporting/native histories require their own faithful adapter
 and recovery evidence before this profile may accept them.

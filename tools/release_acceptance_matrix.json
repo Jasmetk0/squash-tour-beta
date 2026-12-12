@@ -1,9 +1,10 @@
 {
   "schema_version": "prealpha_release_catalog.v1",
   "audit": {
-    "base_sha": "b23afeb8f98c57fa02907094b2f16fa046cfddc5",
+    "base_sha": "68b5da690a168493edf48e617c9918ead5cf940f",
     "master_version": 90,
-    "audited_at": "2026-12-11"
+    "audited_at": "2026-12-12",
+    "origin_base_sha": "b23afeb8f98c57fa02907094b2f16fa046cfddc5"
   },
   "rules": {
     "evidence_is_release_approval": false,
@@ -389,32 +390,37 @@
         [
           "{python}",
           "-m",
-          "pytest",
-          "-vv",
-          "--maxfail=1",
-          "--durations=10",
-          "tests/api/test_native_full_simulation_tasks.py::test_native_task_actual_match_points_all_weeks_and_real_season_rollover[w80]"
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "w80-worker",
+          "--output",
+          "{output}/w80-worker"
         ],
         [
           "{python}",
-          "scripts/native_tour_browser_acceptance.py",
-          "--root",
-          "{output}/w80-browser",
-          "--width",
-          "80",
-          "--offset",
-          "80",
-          "--players",
-          "1000"
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "w80-browser",
+          "--output",
+          "{output}/w80-browser"
         ]
       ],
       "inputs": [
-        "Native synthetic fixed-W80 fixture; Chromium; isolated SQLite",
-        "CHROME_BIN must point to an actual Chromium/Chrome executable as in the existing workflow; Playwright installation alone is not this environment contract."
+        "Versioned synthetic W80 worker: four players, offset80/start2100/two seasons; actual all-week native task to S2W1, exact copied fixture and configuration hashes, isolated retained SQLite.",
+        "Separate W80 browser: 1,000 players, offset80/start2030/three seasons; actual Chromium, two eight-player Editions and 14 matches through Saved S1W6 with a backend process restart.",
+        "CHROME_BIN must identify an installed executable Chromium/Chrome. Linux POSIX/GNU timeout contract and reviewed dependency locks are recorded."
       ],
-      "scope": "Real native worker calendar boundary plus 1,000-player W80 Admin browser coverage.",
+      "scope": "Existing W80 native-worker boundary test plus two fresh-process retained-DB probes and the existing 1,000-player W80 Admin browser scenario.",
       "limitations": [
-        "The worker fixture is sparse sporting coverage; it is not FAX or ATP reference evidence."
+        "The worker and browser are separate synthetic Runs, not reference FAX or imported ATP.",
+        "The browser exercises W80 calendar semantics through Week 6; it does not play 80 browser weeks. Its original 18-minute command budget and 90-second Save guard are retained.",
+        "A worker PASS alone cannot satisfy this row; both independently validated components must pass on the same SHA.",
+        "Hosted Linux runtime and Windows baseline evidence do not satisfy reference Windows performance measurement."
       ],
       "blockers": []
     },
@@ -432,20 +438,89 @@
         [
           "{python}",
           "-m",
-          "pytest",
-          "-vv",
-          "--maxfail=1",
-          "--durations=10",
-          "tests/api/test_run_calendar_extension_commit_api.py",
-          "tests/api/test_calendar_sporting_horizon_extension.py",
-          "tests/api/test_native_final_week_closing.py"
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "extension-saved",
+          "--output",
+          "{output}/extension-saved"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "extension-final-short-original",
+          "--output",
+          "{output}/extension-final-short-original"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "extension-final-short-fork",
+          "--output",
+          "{output}/extension-final-short-fork"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "extension-final-w52",
+          "--output",
+          "{output}/extension-final-w52"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "extension-final-w61",
+          "--output",
+          "{output}/extension-final-w61"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "extension-final-w80",
+          "--output",
+          "{output}/extension-final-w80"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "extension-final-best-one",
+          "--output",
+          "{output}/extension-final-best-one"
         ]
       ],
       "inputs": [
-        "Isolated versioned original/fork Runs; exact calendar and Saved fixture identities"
+        "All 12 exact existing extension test cases; isolated original/fork Runs, pinned source/helper copies, exact calendars, Saved identities, JUnit and retained SQLite.",
+        "The W80 final-week case additionally reopens its retained database in two fresh OS processes and compares history, frozen task commands and terminal/current state."
       ],
-      "scope": "Run-wide extension, existing history/replay, cold restart and terminal-week continuation.",
+      "scope": "Run-wide extension and retry, stale review, real sport, Saved history/replay and restore, final-week closure, frozen terminal targets and explicit new S2W1 continuation.",
       "limitations": [
+        "Existing API fixtures reopen applications/repositories in threads. Only the explicit retained-W80 database probe adds fresh-OS-process evidence.",
+        "All seven components (12 API cases) must pass; other widths and extension cases cannot substitute for a missing final-week component.",
         "Map remaining §31.37 conversion, age, W-expiry, legacy-metadata and incompatible-import cases separately before closing the whole requirement."
       ],
       "blockers": []
@@ -464,18 +539,49 @@
         [
           "{python}",
           "-m",
-          "pytest",
-          "-vv",
-          "--maxfail=1",
-          "tests/api/test_saved_revision_history_api.py"
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "history-api",
+          "--output",
+          "{output}/history-api"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "history-service",
+          "--output",
+          "{output}/history-service"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "history-source-guards",
+          "--output",
+          "{output}/history-source-guards"
         ]
       ],
       "inputs": [
-        "Disposable original and fork Saved fixtures; source identities and immutable hashes"
+        "Exact pinned source/helper copies for 7 HTTP history, 15 production application/SQLite and 3 HTTP source-lineage rejection cases; immutable input.json identity and configuration.",
+        "26 retained disposable SQLite files: 7 history API fixtures, 15 service-case fixtures plus one 151-revision source, and 3 corrupt source fixtures. Intentional negative corruption is preserved.",
+        "Exact selected node IDs and zero-skip JUnit, command logs, SHA, actual environment, elapsed time and hashed artifact inventory."
       ],
-      "scope": "Historical branch reachability, fail-closed lineage/hash/scope checks and restore; complements positive bootstrap equality.",
+      "scope": "Historical Branch reachability; fail-closed lineage/hash/scope checks; non-mutating reads; explicit restore and ranking guards. Source-cycle rejection is exercised through export preview without writes.",
       "limitations": [
-        "The six-stage bootstrap verifies positive persistence only; it does not replace this negative history suite."
+        "All three independently validated components must pass on the same SHA. Seven history API cases alone do not satisfy the lineage/identity/read-only scope.",
+        "Service/repository integration is distinct from HTTP. These history components add no OS-process restart, Chromium or independent archive recovery claim.",
+        "HTTP codes and state assertions are evidenced by exact executed pytest cases and retained source/JUnit, not a separately captured HTTP response transcript.",
+        "Correctly rehashed source cycles are rejected by export preview; this does not certify every endpoint, successful export scope or the whole calendar/release gate.",
+        "The complete required SQLite inventory includes intentionally corrupted post-test states. Evidence collection must not repair or normalize them."
       ],
       "blockers": []
     },

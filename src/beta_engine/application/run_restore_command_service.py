@@ -28,7 +28,7 @@ from beta_engine.infrastructure.db.models import FullSimulationExecutionLeaseMod
 from beta_engine.infrastructure.db.run_branch_archive import RunBranchArchiveReceiptModel
 from beta_engine.infrastructure.db.run_restore_replacement import (
     MetadataRestoreError, apply_metadata_replacement, return_metadata_projection,
-    review_metadata_replacement,
+    review_metadata_replacement, review_metadata_return,
 )
 
 _PRESERVED_AREAS = (
@@ -110,7 +110,7 @@ def _replacement_receipt(session, request):
     return checked
 
 
-def _require_not_returned(session, replacement_command_id):
+def _has_committed_return(session, replacement_command_id):
     # This is a global consumed-command journal. A new command cannot undo the
     # same replacement again, even if an unchanged archive has equal states.
     for row in session.scalars(select(RunBranchArchiveReceiptModel)):
@@ -121,7 +121,13 @@ def _require_not_returned(session, replacement_command_id):
             and value.get("replacement_command_id") == replacement_command_id
         ):
             validate_operation_result(value)
-            fail("restore_already_returned", "This replacement already has a committed return command.")
+            return True
+    return False
+
+
+def _require_not_returned(session, replacement_command_id):
+    if _has_committed_return(session, replacement_command_id):
+        fail("restore_already_returned", "This replacement already has a committed return command.")
 
 
 def _write_receipt(session, compiled, request):
@@ -163,6 +169,59 @@ def _preview_result(compiled, blockers):
         "blockers": blockers,
         "preserved_areas": list(_PRESERVED_AREAS),
         "working_draft": "reset_to_clean_archive_heads",
+        "same_run_comparison": compiled.same_run_comparison,
+    }
+
+
+def _return_review_request(preparation_fingerprint, expected_preview_fingerprint,
+                           replacement_command_id, expected_current_fingerprint):
+    require_hash(preparation_fingerprint, code="preparation_mismatch")
+    require_hash(expected_preview_fingerprint)
+    require_hash(expected_current_fingerprint)
+    if (
+        type(replacement_command_id) is not str
+        or not replacement_command_id.strip() or len(replacement_command_id) > 128
+    ):
+        fail("invalid_command_id", "The committed replacement command ID is required.")
+    return {
+        "preparation_fingerprint": preparation_fingerprint,
+        "expected_preview_fingerprint": expected_preview_fingerprint,
+        "replacement_command_id": replacement_command_id,
+        "expected_current_fingerprint": expected_current_fingerprint,
+    }
+
+
+def _return_preview(session, compiled, request, check):
+    parent = _replacement_receipt(session, request)
+    if parent["review"] != compiled.review:
+        fail("invalid_restore_receipt", "The replacement differs from independently recovered evidence.")
+    current = current_inventory(session, compiled.run_id, check=check)
+    scope = review_metadata_return(session, compiled.projection, check=check)
+    blockers = list(scope["blockers"])
+    if (
+        not current.coverage_complete
+        or current.fingerprint != compiled.review["candidate_fingerprint"]
+    ):
+        blockers.insert(0, {
+            "code": "stale_restore_target", "table": "runs",
+            "detail": "The restored Run changed; a new preparation is required before return.",
+        })
+    if _has_committed_return(session, request["replacement_command_id"]):
+        blockers.insert(0, {
+            "code": "restore_already_returned", "table": "run_branch_archive_receipts",
+            "detail": "This replacement already has a committed return command.",
+        })
+    blockers.extend(_lease_blockers(session))
+    return {
+        "schema_version": "run_existing_restore_return_preview.v1",
+        "run_id": compiled.run_id,
+        **request,
+        "preview_fingerprint": review_fingerprint(compiled.review),
+        "current_target_fingerprint": current.fingerprint,
+        "can_return": not blockers,
+        "blockers": blockers,
+        "preserved_areas": list(_PRESERVED_AREAS),
+        "working_draft": "restore_original_working_draft",
     }
 
 
@@ -174,6 +233,34 @@ class RunRestoreCommandService:
         with self.repository._session_factory() as session:
             session.execute(text("BEGIN"))
             return _prior(session, request)
+
+    def find_result(self, *, mode, **consent):
+        """Read an exact committed command before resolving any operation files."""
+        return self._prior_only(_request(mode, consent))
+
+    def preview_return(self, operation_directory: Path, *, preparation_fingerprint,
+                       expected_preview_fingerprint, replacement_command_id,
+                       expected_current_fingerprint, control=None):
+        """Read original consent evidence and current return gates; never write."""
+        request = _return_review_request(
+            preparation_fingerprint, expected_preview_fingerprint,
+            replacement_command_id, expected_current_fingerprint,
+        )
+        with self.repository._session_factory() as session:
+            session.execute(text("BEGIN"))
+            parent = _replacement_receipt(session, request)
+        with verified_run_restore_bundle(
+            operation_directory, preparation_fingerprint=preparation_fingerprint,
+            control=control,
+        ) as bundle:
+            compiled = compile_run_restore_review(
+                bundle, reviewed_at=parent["review"]["reviewed_at"],
+            )
+            if compiled.review != parent["review"]:
+                fail("invalid_restore_receipt", "The parent review cannot be reproduced from its pinned backup.")
+            with self.repository._session_factory() as session:
+                session.execute(text("BEGIN"))
+                return _return_preview(session, compiled, request, bundle.budget.check)
 
     def preview(self, operation_directory: Path, *, preparation_fingerprint,
                 reviewed_at=None, control=None):

@@ -13,6 +13,7 @@ from beta_engine.infrastructure.db.engine import (
     DatabaseSettings, create_session_factory, create_sqlite_engine,
 )
 from beta_engine.infrastructure.db.repositories import SimulationPersistenceRepository
+from beta_engine.infrastructure.db.run_branch_archive_comparison import compare_same_run
 from beta_engine.infrastructure.db.run_restore_inventory import read_run_restore_inventory
 from beta_engine.infrastructure.db.run_restore_projection import read_metadata_projection
 from beta_engine.infrastructure.db.run_restore_replacement import (
@@ -26,6 +27,7 @@ class CompiledRunRestoreReview:
     review: dict
     replacement: MetadataReplacement
     projection: object
+    same_run_comparison: dict | None = None
 
     @property
     def run_id(self):
@@ -63,6 +65,8 @@ def _compile_in_session(bundle, repository, session, reviewed_at):
     scope = review_metadata_replacement(repository, session, replacement, check=check)
     if not scope["can_replace"]:
         fail("unsupported_restore_profile", "This source/target pair is outside metadata recovery: " + str(scope["blockers"]))
+    comparison = compare_same_run(repository, session, bundle.archive)
+    check()
     candidate = apply_metadata_replacement(repository, session, replacement, check=check)
     check()
     returned = return_metadata_projection(repository, session, projection, check=check)
@@ -80,7 +84,7 @@ def _compile_in_session(bundle, repository, session, reviewed_at):
         "return_fingerprint": returned.fingerprint,
         "reviewed_at": reviewed_at,
     }
-    return CompiledRunRestoreReview(review, replacement, projection)
+    return CompiledRunRestoreReview(review, replacement, projection, comparison)
 
 
 def compile_run_restore_review(bundle, *, reviewed_at):

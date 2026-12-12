@@ -1,3 +1,66 @@
+# Saved-history executable acceptance — 12 December 2026 (unmerged candidate)
+
+This slice continues #2099 at
+`9223fd180fb2ee7d70f9c89209c4a69db0602873`, whose completed same-SHA collection
+48963101212 recorded 12 passed / 14 pending / 5 blocked. The integration base is
+`buuk 68b5da690a168493edf48e617c9918ead5cf940f` (#2093 merged).
+
+The next missing evidence is `history_scope_corruption`. Three existing
+contracts now form its executable plan: seven real HTTP/SQLite history cases,
+15 production service/repository/SQLite cases, and three HTTP source-lineage
+rejection cases, including a correctly rehashed self-cycle. All three are
+required. They retain 26 databases, including 150 actual Saves/151 revisions
+and four isolated long-lineage backup copies. Intentional corruption remains
+negative evidence; collection does not repair it.
+
+The existing calendar workflow reruns its previous nine components and fresh
+Windows bootstrap/browser/W30 baseline at the new SHA. The new guard tests
+protect exact negative selections and retained database multiplicities.
+No production code, existing production test or ordinary Fast CI is changed.
+
+This source checkpoint makes no new runtime PASS claim. If all current evidence
+validates, only the history row advances, yielding 13 passed / 13 pending /
+5 blocked. Whole-gate evidence remains incomplete and release approval false.
+The history components add no browser, process-restart, successful export or
+independent-recovery claim. Final results belong to the exact final PR head.
+
+See [the history execution map and evidence limits](docs/HISTORY_INTERNAL_ACCEPTANCE.md).
+The next unproven layer is complete §31.37 calendar semantics. FAX/ATP inputs,
+archive work #2055, manual-pair browser repair and reference Windows measurement
+remain with their owners. Merge and release approval remain Radim's decisions.
+
+# W80 and horizon executable acceptance — 12 December 2026 (unmerged candidate)
+
+This layer continues #2093 at
+`4178ef1f229bd039aa600a32c8e557fc63445804`, whose verified matrix is
+10 passed / 16 pending / 5 blocked. It integrates
+`buuk 674e17efc7ad745eba161169dca327fdcbaa6633` (#2078 merged).
+It adds exact command/input/artifact binding for the existing W80 worker,
+the independent 1,000-player Chromium scenario, and all 12 existing extension
+cases. The worker and final-week W80 SQLite artifacts are each reopened in two
+additional actual OS processes; the existing API fixtures' thread/app restarts
+remain identified separately.
+
+A dedicated workflow repeats the previous Windows bootstrap/browser/W30
+composition on the same candidate SHA, runs the nine Linux calendar components,
+and validates all raw evidence before composing a fresh matrix. It preserves
+ordinary Fast CI and all existing partial tools. Source/test contracts use
+synthetic inputs; the browser reaches S1W6, while the independent native worker
+covers the full remaining W80 year and rollover. Neither fixture is reference
+FAX or an imported ATP package.
+
+This source checkpoint makes no new runtime PASS claim. If all component proofs
+validate, only `w80` and `calendar_extension` can advance from the previous
+matrix; the complete calendar-semantics row and release gate remain incomplete.
+Failures retain their exact commands, inputs, logs and partial evidence. The
+known manual-pair browser blocker, reference Windows 4-core/8GB/SSD measurement,
+25 reference FAX seasons, two ATP seasons/eight Slams, full regression, export
+and independent recovery obligations are not cleared by this slice.
+
+See [the exact component map, execution and limitations](docs/CALENDAR_INTERNAL_ACCEPTANCE.md).
+Production authoring #2081, archive work #2055, FAX fixture #2084 and ATP #2064
+remain with their owners. Merge and release approval remain Radim's decisions.
+
 # W30 executable acceptance — 12 December 2026 (unmerged candidate)
 
 This slice continues #2087 at
@@ -3227,3 +3290,36 @@ No Admin copy confirmation or replacement restore is enabled yet. See
 [docs/RUN_ARCHIVE_METADATA_COPY_V1.md](docs/RUN_ARCHIVE_METADATA_COPY_V1.md) for
 support boundaries and the exact test contracts; CI evidence is attached to the
 PR head, not presumed by this note.
+
+## 12 December 2026 — server-owned Admin metadata recovery API
+
+- Unmerged Draft PR #2055 extends verified feature head
+  `e7e0560f8954f83bca9d9eb235f84a2fd0e2a49f` over integration
+  `buuk 68b5da690a168493edf48e617c9918ead5cf940f`. The candidate also
+  integrates `buuk e3bddaf57ad44ecbe6836d25d87809dd7f4e63f9` with
+  #2099/#2104 calendar/history acceptance tooling unchanged. No merge is implied.
+- Explicit preparation reserves an opaque operation ID and immutable source/
+  target binding, creates the existing full verified backup, then publishes
+  the frozen review last. Same-nonce retries retain original evidence; incomplete
+  operations fail explicitly and retain backups. No HTTP path input is accepted.
+- The strict Admin API exposes preparation, original-pin review, confirmation,
+  return-preview and return. First commands use the original reviewed time and
+  consent; exact committed requests are resolved before any filesystem access.
+  The command-ID prefix binds the operation route without altering core receipts.
+- Human Branch/revision comparison now comes from the same independently
+  recovered original backup. Read-only return eligibility shares the writer's
+  live name, identity and retained-reference checks in addition to original
+  parent receipt, unchanged target, global lease and consumed-return checks.
+- Startup-only operation-root configuration defaults beside the actual opened
+  SQLite file. Read/review does not create directories. There is no automatic
+  retention deletion and no backup download or static mount.
+- The metadata-only profile and both Saved storage formats remain unchanged.
+  CS/EN restoration controls with durable pending consent and their Chromium
+  replacement/return scenario are next. Broader sporting/native recovery remains
+  outside this profile; existing import/copy and comparison flows remain available.
+- Completed prior-head evidence belongs to `e7e0560…`: 360 critical backend
+  cases (including 53 new replacement contracts), 80 preflight, 327 frontend,
+  archive and cross-Run Chromium acceptance, CodeQL and CodeScene passed.
+  Sonar reported advisory Reliability C; Draft-skipped broader gates did not run.
+  New candidate results belong to its exact-head checks, not this prior evidence.
+- [API, storage, retry contract and verification](docs/RUN_ARCHIVE_RESTORE_ADMIN_API_V1.md).

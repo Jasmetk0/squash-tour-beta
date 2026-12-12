@@ -1,4 +1,4 @@
-"""Durable reviewed backup preparation; existing Run replacement is not enabled.
+"""Durable reviewed backup preparation; this module never replaces a Run.
 
 Source validation uses the production archive parser and isolated installer.
 The target inventory comes only from an independently restored physical image.

@@ -112,14 +112,33 @@ def apply_metadata_replacement(repository, session, replacement, *, check=None):
     return _finish(repository, session, current.run_id, check=checked)
 
 
+def _return_preflight(session, projection: MetadataRunProjection, check):
+    connection = raw_connection(session)
+    validate_projection(projection, check)
+    current = read_metadata_projection(connection, projection.run_id, check=check)
+    review_candidate(connection, current, projection.archive, check=check)
+    review_return_keys(connection, projection, check)
+    return current
+
+
+def review_metadata_return(session, projection: MetadataRunProjection, *, check=None) -> dict:
+    """Check the same live return gates without deleting, installing or reserving."""
+    checked = _check_callback(check)
+    try:
+        current = _return_preflight(session, projection, checked)
+    except (MetadataRestoreError, ArchiveError) as exc:
+        failure = _review_failure(exc)
+        return {
+            "can_return": False, "blockers": failure["blockers"],
+            "target_fingerprint": None,
+        }
+    return {"can_return": True, "blockers": [], "target_fingerprint": current.fingerprint}
+
+
 def return_metadata_projection(repository, session, projection: MetadataRunProjection, *, check=None):
     """Restore original raw target rows; other Runs and spent namespaces survive."""
     checked = _check_callback(check)
-    connection = raw_connection(session)
-    validate_projection(projection, checked)
-    current = read_metadata_projection(connection, projection.run_id, check=checked)
-    review_candidate(connection, current, projection.archive, check=checked)
-    review_return_keys(connection, projection, checked)
+    current = _return_preflight(session, projection, checked)
     required = projection_keys(projection)
     _prepare_delete(session, current, required, checked)
     restore_projection_rows(session, current, projection, check=checked)

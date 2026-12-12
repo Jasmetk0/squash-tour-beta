@@ -36,16 +36,18 @@ def require_professional_saved_draw(authority, state, lifecycle):
     Turn Pro is what allows a player to play the Run association's tournaments,
     Ranked or not. The adoption is the native Tour's consumption of the Saved
     applications and wild cards, so each participant must be a professional in
-    the current lifecycle at the adoption week, which precedes announcement and
-    play. The Saved Draw, seeding or a wild card never makes anyone a pro.
+    the current lifecycle at the adoption week. Finals follow the W60
+    announcement and must still have eight active players before W61 play.
     """
     from beta_engine.domain.players.turn_pro import is_professional_at
+    from beta_engine.domain.tournaments.fax_reference_player_draw import FINALS_DRAW_INPUT_VERSIONS
 
     _require_current_lifecycle(state, lifecycle)
     if not lifecycle.policy.requires_turn_pro:
         raise ValueError("Professional Saved Draw check requires the v87 lifecycle policy")
+    entrants = _saved_draw_entrants(authority)
     not_pro = sorted(
-        pid for pid in _saved_draw_entrants(authority)
+        pid for pid in entrants
         if not is_professional_at(lifecycle, pid, state.week)
     )
     if not_pro:
@@ -54,6 +56,11 @@ def require_professional_saved_draw(authority, state, lifecycle):
             f"Master v87: {len(not_pro)} Saved Draw participant(s) have not turned pro "
             f"({shown}); only professionals may enter association tournaments"
         )
+    draw_input = authority.canonical_binding.draw_input
+    if getattr(draw_input, "schema_version", None) in FINALS_DRAW_INPUT_VERSIONS:
+        retired = sorted(p.player_id for p in lifecycle.players if p.player_id in entrants and p.status == "retired")
+        if retired:
+            raise ValueError(f"Retired Finals participants require a revised Saved Draw: {', '.join(retired)}")
 
 
 def _saved_draw_entrants(authority):

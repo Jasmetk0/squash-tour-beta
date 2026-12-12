@@ -6,7 +6,9 @@ from types import SimpleNamespace as NS
 import pytest
 
 from beta_engine.application.fax_finals_notice import _public_notice
-from beta_engine.application.native_canonical_draw_adoption import adopt_saved_draw
+from beta_engine.application.native_canonical_draw_adoption import (
+    adopt_saved_draw, require_professional_saved_draw,
+)
 from beta_engine.application.pre_alpha_fax_reference_finals import FaxReferenceFinalsPlan
 from beta_engine.application.saved_fax_finals_draw_source import validate_saved_fax_finals_draw_source
 from beta_engine.domain.tournaments.canonical_knockout_feeders import freeze_knockout_feeder_plan
@@ -40,6 +42,24 @@ def _plan(factory, fixture):
         source_saved_content_hash="a" * 64,
         calendar=FaxReferenceFinalsPlan.planned_announcement().calendar,
     )
+
+
+def _check_active_field(adopted, state, notice):
+    state.lifecycle_fingerprint = "b" * 64
+    players = [
+        NS(player_id=pid, status="active", tour_entry_week=notice)
+        for pid in adopted.canonical_binding.draw_input.direct_main_player_ids
+    ]
+    assert len(players) == 8
+    life = NS(
+        run_id=state.run_id, branch_id=state.branch_id, week=state.week,
+        fingerprint=state.lifecycle_fingerprint, policy=NS(requires_turn_pro=True),
+        players=players + [NS(player_id="outside-field", status="retired")],
+    )
+    require_professional_saved_draw(adopted, state, life)
+    players[0].status = "retired"
+    with pytest.raises(ValueError, match="Retired Finals participants"):
+        require_professional_saved_draw(adopted, state, life)
 
 
 def test_reviewed_finals_replay_needs_one_exact_earlier_public_notice(finals_draw, finals_db):
@@ -78,6 +98,7 @@ def test_reviewed_finals_replay_needs_one_exact_earlier_public_notice(finals_dra
         return adopt_saved_draw(None, ctx, state, command, replay_plan=plan)
 
     adopted = replay()
+    _check_active_field(adopted, state, notice)
     assert adopted.draw == plan.source.draw
     assert adopted.edition.announcement_week == notice
     assert adopted.edition.start_slot == 1

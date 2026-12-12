@@ -2,9 +2,9 @@
 
 ## FIFA Earth evidence update — 12 December 2026
 
-[Four retrospective models and regeneration](../../docs/FIFA_EARTH_ENDPOINTS.md)
-give the latest combined counts and the numerical impact on KIR, MNP, PRK
-and TUV after the [chronology audit](../../docs/FIFA_EARTH_CHRONOLOGY.md).
+The [Timor-Leste chronology review](../../docs/FIFA_EARTH_CHRONOLOGY.md)
+gives the latest combined counts. See [four retrospective models](../../docs/FIFA_EARTH_ENDPOINTS.md)
+for the numerical impact on KIR, MNP, PRK and TUV.
 All 108,000 FIFA ratings remain estimates. The earlier FIFA counts
 below are dated baseline evidence.
 

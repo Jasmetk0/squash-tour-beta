@@ -18,6 +18,9 @@ RESEARCH = Path("config/earth_research/fifa_earth.json")
 # Known year-level availability bounds. A retrospective narrative can date
 # an event without establishing first publication of every original fact.
 REPORT_YEARS = {
+    "ofc-tls-admission-2005": 2005,
+    "fifa-tls-profile-2020": 2020,
+    "tls-som-fifa-timor-leste-history": 2026,
     # Four retrospective models. The NMIFA vote predates the web date used here.
     "rus-kir-ofc-kiribati-2026": 2026,
     "mnp-afc-current-2026": 2026,

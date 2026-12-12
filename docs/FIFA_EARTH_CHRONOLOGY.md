@@ -1,8 +1,58 @@
 # FIFA Earth historical evidence audit
 
+## Timor-Leste reporting dates, 12 December 2026
+
+This pass follows the four [numerical revisions](FIFA_EARTH_ENDPOINTS.md)
+at `1a3351a3abe030d8beddd8e1a4a408188f1555df`. It changes only evidence
+and rationales in the TLS history. The 432 values, confidence levels,
+numerical anchors, methods, model ID, territory mapping and historical
+labels are preserved. The six jumps in 2002 still need calibration review.
+
+Previously, 144 ratings from 2002 through 2025 cited a September 2026
+article 408 times. The chronology screen did not know its publication date.
+A zero count for known later reports is conditional on the source register.
+
+| Event | First annual citation | Evidence and scope |
+| --- | ---: | --- |
+| 2002 federation foundation | 2026 | [FIFA, 16 September 2026](https://inside.fifa.com/advancing-football/fifa-forward/news/timor-leste-football-investment-nilton-gusmao-dos-santos) gives this date retrospectively. Institutional tradition only. |
+| 2003 international debut | 2020 | [FIFA, 2 September 2020](https://inside.fifa.com/news/football-flourishing-in-timor-leste) describes the March 2003 qualifier. The old article attribution was removed. Competition context only. |
+| 2005 FIFA admission | 2005 | [OFC, 13 September 2005](https://www.oceaniafootball.com/archives-2445/) reports the decision of 12 September. The 2026 profile corroborates it in its own report year. Institutional tradition only. |
+
+These dates reflect the reviewed reports. Earlier independent accounts may
+exist. No scores, rankings, funding promises or inferred player development
+are used. The project prior remains explicit even when an event is eligible.
+150 citation lists change, with 424 references removed and 29 added.
+The 2026 evidence also changes to restrict the events to their relevant
+dimensions. Across all years 29 TLS ratings have context beyond the prior.
+
+The combined package now has 363 sources, 368 datasets, 2,175 verified
+records and 217 models. Of 108,000 estimates, 27,831 cite only project
+priors. The 21,270 overlapping-period flags remain separate. Existing Runs
+keep their snapshots. New imports can differ in fingerprint and evidence.
+No automatic migration or distribution permission is implied. The
+[release gate](PRODUCT_RELEASE_COMPLIANCE_GATE.md) remains open.
+
+```sh
+export PYTHONPATH=src:.
+out=$(mktemp -d)
+python scripts/materialize_fifa_timor_leste.py --output "$out/tls"
+cmp "$out/tls/TLS.json" config/earth_research/countries/fifa_earth/TLS.json
+python scripts/build_earth_sport_package.py config/earth_research/fifa_earth.json --output "$out/fifa_earth"
+cmp "$out/tls/TLS.json" "$out/fifa_earth/generation/country_histories/TLS.json"
+python scripts/audit_fifa_history.py
+python -m pytest -q tests/application/test_fifa_history_chronology.py tests/application/test_earth_seed_progress.py tests/application/test_earth_country_history_integration.py
+```
+
+The regression test serializes one compact JSON array per line in ascending
+year and game attribute order, with LF endings. It pins the territory frame,
+integer tenths, endpoints, method, confidence and model ID from the parent.
+It also checks the annual observation lists on a reopened SQLite Run.
+
+## Earlier evidence pass
+
 The totals and value-preservation checks below describe the evidence pass
 through `ed26f3a9`. See [the four subsequent numerical revisions](FIFA_EARTH_ENDPOINTS.md)
-for KIR, MNP, PRK and TUV, current totals and reproduction steps.
+for KIR, MNP, PRK and TUV and their reproduction steps.
 
 This is an internal research correction. It changes evidence attached to new
 World imports. Saved Runs own their existing snapshots. The engine's rating

@@ -387,6 +387,7 @@ class W30Traffic:
         trace = list_value(evidence.read(evidence.files["http_trace"]), "Missing HTTP trace")
         require(bool(trace), "Empty HTTP trace")
         self.index: dict[tuple, list] = defaultdict(list)
+        self.routes: dict[tuple, list] = defaultdict(list)
         self.previous_phase = 0
         for index, item in enumerate(trace):
             self.add(index, object_value(item, "Malformed HTTP trace entry"))
@@ -404,7 +405,14 @@ class W30Traffic:
         require(entry.get("status") in {200, 201}, "Failed HTTP cannot supply a passing W30 journey")
         require("error" not in raw, "HTTP capture records a request error")
         key = (entry["method"], entry["path"], entry["status"], phase, json_digest(raw.get("response")))
-        self.index[key].append({**raw, "index": index})
+        record = {**raw, "index": index}
+        self.index[key].append(record)
+        self.routes[key[:4]].append(record)
+
+    def one(self, query: tuple) -> dict:
+        records = self.routes.get(query, [])
+        require(len(records) == 1, "Expected exactly one raw HTTP operation: " + query[1])
+        return records[0]
 
     def find(self, body: object, query: tuple, after: int = -1) -> dict:
         for record in self.index.get((*query, json_digest(body)), []):

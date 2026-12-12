@@ -66,8 +66,9 @@ class W30Fixture:
 
     def write(self, name, value):
         raw = json.dumps(value, indent=2, sort_keys=True) + "\n"
-        (self.root / name).write_text(raw, encoding="utf-8")
-        return {"path": name, "sha256": hashlib.sha256(raw.encode()).hexdigest()}
+        data = raw.encode("utf-8")
+        (self.root / name).write_bytes(data)
+        return {"path": name, "sha256": hashlib.sha256(data).hexdigest()}
 
     def role(self, name, value):
         reference = self.write(name + ".json", value)
@@ -145,7 +146,7 @@ class W30Fixture:
 
     def content(self, position=None):
         value = {
-            "initial_world": {"state": {
+            "initial_world": {"fingerprint": "e" * 64, "state": {
                 "lifecycle_policy": FIXTURE["lifecycle_policy"],
                 "initial_turn_pro": self.turn_pro,
                 "players": [{"player_id": player} for player in self.players],
@@ -190,6 +191,7 @@ class W30Fixture:
         self.get("world_snapshot", self.branch + "/packages")
         adopted = self.revision("adopted", "initial", self.content())
         self.role("adopted_saved", adopted)
+        self.adoption_requests(adopted, world["fingerprint"])
         self.get("adopted_saved", self.history + "/adopted")
         configuration = {
             "run_calendar": self.clock, "source_package_fingerprints": ["c" * 64],
@@ -201,6 +203,19 @@ class W30Fixture:
         self.report["configuration"] = configuration
         self.report["configuration_sha256"] = self.role("configuration", configuration)["sha256"]
         self.matches()
+
+    def adoption_requests(self, saved, package_fingerprint):
+        base = "/admin/players/runs/test-run/branches/test-branch/initial-world/calendar-adoption"
+        submitted = {
+            "generation": FIXTURE["generation"], "lifecycle_policy": FIXTURE["lifecycle_policy"],
+            "expected_package_fingerprint": package_fingerprint,
+        }
+        initial = saved["payload"]["content"]["initial_world"]
+        preview = {"initial_world_fingerprint": initial["fingerprint"]}
+        self.capture(preview, ("POST", base + "/preview", 200, 0), submitted)
+        self.capture(initial, ("POST", base, 201, 0), {
+            "review": submitted, "expected_initial_world_fingerprint": initial["fingerprint"],
+        })
 
     def matches(self):
         opponents = [("p1", "p2"), ("p3", "p4"), ("p1", "p3")]
@@ -223,7 +238,8 @@ class W30Fixture:
         self.played = {"knockout": {"week": self.week(1), "matches": opening}}
         self.role("opening_played", self.played)
         route = self.authority + "/calendar-opening-knockout/simulate"
-        self.capture(self.played, ("POST", route, 201, 0), FIXTURE["opening"])
+        self.capture(self.played, ("POST", route, 201, 0),
+                     {**FIXTURE["opening"], "entrant_ids": self.players})
         content = self.content()
         content["calendar_standalone_match"] = {"state": self.played["knockout"]}
         self.opening_saved = self.revision("opening", "adopted", content)
@@ -404,3 +420,12 @@ class W30Fixture:
     def replace_roles(self, names, transform):
         for name in names:
             self.replace_body(self.roles[name], transform)
+
+    def edit_capture(self, route, change):
+        matches = [row for row in self.trace if row["path"] == route]
+        assert len(matches) == 1
+        reference = matches[0]["record"]
+        record = self.read(reference)
+        change(record)
+        reference.update(self.write(reference["path"], record))
+        self.persist()

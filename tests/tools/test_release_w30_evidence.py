@@ -316,3 +316,87 @@ def test_reference_traversal_is_rejected(evidence):
     evidence.report["input"] = reference
     evidence.persist()
     rejected(evidence)
+
+
+ADOPTION = "/admin/players/runs/test-run/branches/test-branch/initial-world/calendar-adoption"
+
+
+@pytest.mark.parametrize("key,value", [
+    ("world_package_id", "other-world"), ("seed", 803), ("min_age", 5), ("max_age", 20),
+])
+def test_actual_adoption_cannot_be_relabelled_as_reviewed_input(evidence, key, value):
+    evidence.edit_capture(
+        ADOPTION + "/preview", lambda record: record["request"]["generation"].update({key: value})
+    )
+    evidence.edit_capture(
+        ADOPTION, lambda record: record["request"]["review"]["generation"].update({key: value})
+    )
+    rejected(evidence, "Actual adoption input differs: generation")
+
+
+def test_actual_adoption_policy_must_match_reviewed_input(evidence):
+    evidence.edit_capture(
+        ADOPTION + "/preview",
+        lambda record: record["request"]["lifecycle_policy"].update(tour_entry_rule="legacy"),
+    )
+    rejected(evidence, "Actual adoption input differs: lifecycle_policy")
+
+
+def test_actual_adoption_confirmation_must_match_its_preview(evidence):
+    evidence.edit_capture(
+        ADOPTION, lambda record: record["request"]["review"]["generation"].update(seed=999)
+    )
+    rejected(evidence, "confirmation changed the reviewed input")
+
+
+def test_actual_adoption_result_must_match_materialized_saved(evidence):
+    evidence.edit_capture(
+        ADOPTION, lambda record: record["response"]["state"]["players"][0].update(player_id="foreign")
+    )
+    rejected(evidence, "Materialized adoption differs")
+
+
+def test_actual_adoption_posts_cannot_be_omitted(evidence):
+    evidence.trace[:] = [row for row in evidence.trace if row["path"] != ADOPTION + "/preview"]
+    evidence.persist()
+    rejected(evidence, "exactly one raw HTTP operation")
+
+
+@pytest.mark.parametrize("entrants", [
+    ["p1", "p1", "p3", "p4"], ["p1", "p2", "p3", "foreign"],
+])
+def test_opening_entrants_are_the_four_actual_players(evidence, entrants):
+    route = evidence.authority + "/calendar-opening-knockout/simulate"
+    evidence.edit_capture(route, lambda record: record["request"].update(entrant_ids=entrants))
+    rejected(evidence, "Opening entrants")
+
+
+def test_opening_semifinals_cannot_reuse_one_loser(evidence):
+    def alter(value):
+        match = value["knockout"]["matches"][1]
+        match["input_context"]["player_b"]["player"]["player_id"] = "p2"
+        match["result"]["loser_player_id"] = "p2"
+
+    evidence.replace_body(evidence.roles["opening_played"], alter)
+    rejected(evidence, "Opening semifinals repeat")
+
+
+@pytest.mark.parametrize("opponent,message", [
+    ("foreign", "outside the actual population"), ("p2", "Cup semifinals repeat"),
+])
+def test_cup_semifinals_require_actual_disjoint_opponents(evidence, opponent, message):
+    def alter(value):
+        matches = value["edition_evidence"]["release-w30-cup"]["matches"]
+        matches[1]["player_b_id"] = opponent
+
+    evidence.replace_body(evidence.roles["cup_inspection"], alter)
+    rejected(evidence, message)
+
+
+def test_cup_final_requires_the_two_actual_semifinal_winners(evidence):
+    def alter(value):
+        matches = value["edition_evidence"]["release-w30-cup"]["matches"]
+        matches[-1]["player_b_id"] = "p4"
+
+    evidence.replace_body(evidence.roles["cup_inspection"], alter)
+    rejected(evidence, "Cup final did not use")

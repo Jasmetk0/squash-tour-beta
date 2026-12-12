@@ -43,6 +43,19 @@ class W30Sporting:
             require(command.get(key) == self.e.fixture["opening"][key], "Opening input differs")
         require(self.ids["opening_match_id"] == self.e.fixture["opening"]["match_id"],
                 "Opening replay identity differs from input")
+        self.opening_players(command)
+
+    def opening_players(self, command: dict) -> None:
+        population = set(self.e.report["configuration"]["player_ids"])
+        entrants = list_value(command.get("entrant_ids"), "Missing actual opening entrants")
+        require(len(entrants) == 4 and len(set(entrants)) == 4, "Opening entrants must be four distinct players")
+        require(set(entrants) == population, "Opening entrants differ from the actual population")
+        opponents = [
+            match["result"][key] for match in self.matches[:2]
+            for key in ("winner_player_id", "loser_player_id")
+        ]
+        require(len(set(opponents)) == 4, "Opening semifinals repeat an opponent")
+        require(set(opponents) == population, "Opening semifinals differ from the actual population")
 
     def opening_match(self, match: dict) -> dict:
         result = object_value(match.get("result"), "Missing actual MatchEngine result")
@@ -84,6 +97,7 @@ class W30Sporting:
             None,
         )
         require(self.final_match is not None, "Actual cup final is missing")
+        self.cup_bracket(matches)
         results = list_value(edition.get("results"), "Missing confirmed cup awards")
         require(sorted(row.get("main_points", -1) for row in results) == [30, 30, 60, 100],
                 "Confirmed cup awards differ from actual four-player results")
@@ -95,14 +109,25 @@ class W30Sporting:
         self.e.cup_awards = awards
         self.e.cup_winner = self.final_match["winner_player_id"]
 
-    @staticmethod
-    def cup_match(match: dict) -> None:
+    def cup_match(self, match: dict) -> None:
         require(text_value(match.get("match_id")), "Cup match omits identity")
         require(positive_integer(match.get("rally_count")), "Cup result has no played rallies")
         opponents = {match.get("player_a_id"), match.get("player_b_id")}
         require(len(opponents) == 2, "Cup match repeats one player")
         require(all(text_value(value) for value in opponents), "Cup player identity is missing")
         require(match.get("winner_player_id") in opponents, "Cup winner is outside the match")
+        require(opponents <= set(self.e.report["configuration"]["player_ids"]),
+                "Cup opponent is outside the actual population")
+
+    def cup_bracket(self, matches: list) -> None:
+        semifinals = [match for match in matches if match["match_id"] != self.final_match["match_id"]]
+        opponents = [match[key] for match in semifinals for key in ("player_a_id", "player_b_id")]
+        require(len(set(opponents)) == 4, "Cup semifinals repeat an opponent")
+        require(set(opponents) == set(self.e.report["configuration"]["player_ids"]),
+                "Cup semifinals differ from the actual population")
+        finalists = {match["winner_player_id"] for match in semifinals}
+        require(finalists == {self.final_match["player_a_id"], self.final_match["player_b_id"]},
+                "Cup final did not use the actual semifinal winners")
 
     def replays(self) -> None:
         for prefix, before_phase in (("w30_", 0), ("", 1)):
@@ -236,8 +261,30 @@ class W30History:
                 "Opening professional count differs from actual entry evidence")
         require(configuration.get("generation") == self.e.fixture["generation"],
                 "Effective generation differs from input")
+        self.adoption_http(detail, content["initial_world"])
+
+    def adoption_http(self, detail: dict, initial: dict) -> None:
+        run, branch = self.ids["run_id"], self.ids["branch_id"]
+        base = f"/admin/players/runs/{run}/branches/{branch}/initial-world/calendar-adoption"
+        preview = self.e.trace.one(("POST", base + "/preview", 200, 0))
+        submitted = object_value(preview.get("request"), "Missing actual adoption preview input")
+        for key in ("generation", "lifecycle_policy"):
+            require(submitted.get(key) == self.e.fixture[key], "Actual adoption input differs: " + key)
+        require(submitted.get("expected_package_fingerprint") == self.e.role("world_snapshot").get("fingerprint"),
+                "Adoption reviewed a different copied World")
+        reviewed = object_value(preview.get("response"), "Missing adoption preview response")
+        commit = self.e.trace.one(("POST", base, 201, 0))
+        require(commit["index"] > preview["index"], "Adoption preceded its review")
+        command = object_value(commit.get("request"), "Missing actual adoption confirmation")
+        require(command.get("review") == submitted, "Adoption confirmation changed the reviewed input")
+        require(command.get("expected_initial_world_fingerprint") == reviewed.get("initial_world_fingerprint"),
+                "Adoption confirmation changed the preview fingerprint")
+        require(text_value(reviewed.get("initial_world_fingerprint")), "Adoption preview has no fingerprint")
+        adopted = object_value(commit.get("response"), "Missing actual adoption result")
+        for key in ("state", "fingerprint"):
+            require(adopted.get(key) == initial.get(key), "Materialized adoption differs from actual HTTP result")
         route = self.e.history_path + "/" + detail["revision_id"]
-        self.e.trace.find(detail, ("GET", route, 200, 0))
+        self.e.trace.find(detail, ("GET", route, 200, 0), commit["index"] + 1)
 
     def policy(self, content: dict) -> None:
         expected = self.e.fixture["lifecycle_policy"]

@@ -268,6 +268,30 @@ def _play(path, run, enabled, barrier=None):
         return a.fingerprint, raw, result, expected
 
 
+def _parallel_checkpoint_decode(text, run, barrier):
+    from beta_engine.domain.replay_scope import active_memo
+    from beta_engine.experiment_gen2.checkpoint_ranking import validate_event
+    from beta_engine.experiment_gen2.runtime_l5 import _tagged_event_adapter
+
+    # Hold both private scopes live at the same time, with different Run IDs.
+    def decode(payload):
+        barrier.wait(timeout=60)
+        slot = _tagged_event_adapter().validate_json(payload)
+        memo = active_memo()
+        barrier.wait(timeout=60)
+        entries = list(memo["identity"].values())
+        assert len(entries) == 2 * len(slot.authorities)
+        assert all(obj.run_id == run and obj.fingerprint == digest for obj, digest in entries)
+        return slot
+
+    before = GlobalSlot.model_validate_json, CalendarEditionAuthority.model_validate_json
+    result = validate_event(SimpleNamespace(validate_json=decode), text)
+    assert active_memo() is None
+    assert (GlobalSlot.model_validate_json, CalendarEditionAuthority.model_validate_json) == before
+    assert result.run_id == run and result.model_dump_json() == text
+    return result.authorities[0].ranking_authority.ranking_snapshot.fingerprint
+
+
 @pytest.mark.smoke
 def test_two_live_l5_runs_keep_command_decoders_and_rankings_private(tmp_path, monkeypatch):
     for flag in ("G2_L5", "G2_K27", "G2_INCR", "G2_SHARE"):
@@ -277,6 +301,8 @@ def test_two_live_l5_runs_keep_command_decoders_and_rankings_private(tmp_path, m
     monkeypatch.setattr(runtime_l2, "INCR", True)
     monkeypatch.setattr(runtime_l2, "SHARE", True)
     fixtures = {name: _prepare(tmp_path, name, seed) for name, seed in (("red", 802), ("blue", 803))}
+    # Default suite retains D. The tagged suite compares serial G to concurrent H.
+    monkeypatch.setenv("G2_CP_RANKING", "0")
 
     def play(label, name, enabled, barrier=None):
         db = copyfile(fixtures[name], tmp_path / f"{name}-{label}.sqlite")
@@ -284,7 +310,12 @@ def test_two_live_l5_runs_keep_command_decoders_and_rankings_private(tmp_path, m
 
     controls = {name: play("serial", name, False) for name in fixtures}
     assert controls["red"][0] != controls["blue"][0]
+    monkeypatch.setenv("G2_CP_RANKING", "1")
     with ThreadPoolExecutor(max_workers=2) as pool:
+        overlap = Barrier(2)
+        opened = {name: pool.submit(_parallel_checkpoint_decode, controls[name][1], name, overlap)
+                  for name in fixtures}
+        assert {k: v.result() for k, v in opened.items()} == {k: v[0] for k, v in controls.items()}
         for i, flags in enumerate(((False, True), (True, False), (True, True))):
             barrier = Barrier(2)
             pair = {

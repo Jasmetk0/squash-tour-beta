@@ -75,3 +75,21 @@ Dobový Washington Post 24.6. nezávisle publikuje předturnajový rozpis všech
 - [Wimbledon Compendium 2021, s. 296–297](https://www.wimbledon.com/pdf/Wimbledon_Compendium_2021v3.pdf#page=296) uvádí jako místo kvalifikace pro toto období Bank of England Sports Club v Roehamptonu. Dokládá přijetí do Q podle počítačového žebříčku a základní pořadí náhrad LL platné v letech 1977–2005. Přednost měli podle rankingu poražení z posledního kola Q. Při větším počtu náhrad se okruh rozšířil o předchozí kolo. Přesný rozhodný ranking a úplný předpis 1991 zůstávají otevřené.
 - [Wimbledon Compendium 2021, s. 457–458](https://www.wimbledon.com/pdf/Wimbledon_Compendium_2021v3.pdf#page=457) dokládá mužskou předkvalifikaci LTA v Richmond Cricket Clubu. V roce 1991 eviduje 48 přihlášek a čtyři postupující do kvalifikačního procesu. Předkvalifikace byla určena hráčům způsobilým reprezentovat Velkou Británii. Jde o samostatnou fázi před turnajovou kvalifikací, která do Main poslala 16 hráčů. Přesná data předkvalifikace a Q zůstávají otevřená.
 
+### WIM91-Q — přechod z předkvalifikace do Q a z Q do Main, 12. 12. 2026
+
+**Divoké karty.** Podle jmenného seznamu v [kompendiu AELTC 2021, s. 458](https://www.wimbledon.com/pdf/Wimbledon_Compendium_2021v3.pdf#page=458) a podle archivních losů [Q](https://assets.wimbledon.com/archive/draws/pdfs/draws/1991_QS_A4.pdf#page=1) a [Main](https://assets.wimbledon.com/archive/draws/pdfs/draws/1991_MS_A4.pdf#page=1) na s. 1 odpovídají všichni čtyři postupující z Richmondu čtyřem z devíti míst s označením WC v Q. Jde o pozice 4, 6, 42 a 108. Dalších pět značek WC zůstává mimo tuto skupinu. Přičtením čtveřice z předkvalifikace k devíti WC by vznikly čtyři duplicity.
+
+V sekci 16 se o postup utkali dva hráči přijatí do Q na WC z pozic 124 a 125. Vítěz Johan Kriek má v Main na místě 46 značku Q. Značka WC při vstupu do Q tedy sama neurčuje způsob vstupu do Main.
+
+**Náhradníci.** Všech 16 vítězů sekcí je v Main označeno jako Q. Všech pět hráčů označených v Main jako LL vyhrálo Q2 a prohrálo Q3. Následující pořadí je podle sekce, bez informace o čase nahrazení.
+
+| Sekce Q | Nasazení poraženého v Q3 | Jeho místo LL v Main | Místo vítěze jako Q v Main |
+|---|---:|---:|---:|
+| 3 | 3 | 123 | 77 |
+| 5 | 28 | 71 | 42 |
+| 7 | 7 | 61 | 82 |
+| 10 | 24 | 52 | 43 |
+| 15 | 15 | 56 | 39 |
+
+Ze sedmi nasazených poražených v Q3 chybějí v Main jen čísla 29 a 31. [Kompendium pořadatele z roku 2020, s. 296](https://www.wimbledon.com/pdf/2020_Compendium.pdf#page=296) pro dané období uvádí přednost podle žebříčku. Shoda čísel nasazení s výběrem nepotvrzuje rozhodný týden, dostupnost všech poražených ani chronologii náhrad.
+

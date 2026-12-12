@@ -25,11 +25,11 @@ Sekundární Q pavouk uvádí 16 úspěšných kvalifikantů a 3 skutečné luck
 |---|---|
 | Main | 128 pozic, nominálně 16 seedů; EN hlavička a Main pavouk; pozorovaná odstoupení nejsou plánované BYE |
 | R128/R64/R32/R16/QF/SF/F | 64/32/16/8/4/2/1 = 127 nominálních uzlů (odvozeno) |
-| Q | 16 osmimístných postupových sekcí, Q128 geometrie, 32 seedů dle EN seznamu, 3 kola; přepis neobsahuje explicitní BYE |
-| Q1/Q2/Q3 | 64/32/16 = 112 nominálních uzlů při plném Q128; 16 postupů, skutečně potvrzených seznamem |
+| Q | 16 osmimístných sekcí, po sedmi hráčích, 32 nasazených, tři kola. U nasazených 1–16 přepis začíná až v Q2. |
+| Q1/Q2/Q3 | 48/32/16 = 96 dvojic v přepisu. Při plném Q128 by šlo o 64/32/16 = 112 dvojic. V obou případech postupuje 16 hráčů. |
 | LL | 3 skuteční, nikoli další kvalifikační postupové uzly |
 
-Q kapacita odvozena z geometrie přepisu, nikoli získaného originálního Q losu. Úplná kontrola obsazení Q/odstoupení, pravidla náhrad a plánované BYE zůstávají otevřeny; D konzervativně neuzavřeno.
+Kapacita vychází z geometrie přepisu. Zda všech 16 volných míst v Q1 obsahoval už předturnajový los, zůstává otevřené. K uzavření D chybí originální Q listina a případné změny.
 
 ### R — Dobový předpis
 
@@ -59,4 +59,20 @@ ITF mužská položka $2 023 760; ženská položka $2 000 000, AP reportuje cel
 ### Dobová mediální příručka — 2026-12-10
 
 Fond Tennis Australia ve Victorian Collections eviduje dva papírové exempláře *1991 Ford Australian Open Media Guide* pod čísly [2012.273](https://victoriancollections.net.au/items/542cc4a99821f5030c911293) a [2012.274](https://victoriancollections.net.au/items/542cc4a99821f5030c911297). V příručce ověřit původní program mužské kvalifikace a hlavní soutěže, přihlášky a odměny. Pro přesné časy, kurty a případné změny zkontrolovat také samostatné denní rozpisy pořadatele. Katalog dokládá názvy a evidenční čísla příručky.
+
+### AO91-Q — kvalifikace a náhradníci, 12. 12. 2026
+
+**Kontrola dvojic.** Výsledkové přepisy přispěvatelů anglické Wikipedie, [Q, sekce 1–16](https://en.wikipedia.org/w/index.php?title=1991_Australian_Open_%E2%80%93_Men%27s_singles_qualifying&oldid=1357973381) a [Main, první kolo sekcí 1–8](https://en.wikipedia.org/w/index.php?title=1991_Australian_Open_%E2%80%93_Men%27s_singles&oldid=1351778751). V každé sekci jsou tři výsledky Q1, dva Q2 a jeden Q3. První soupeř nejvýše nasazeného hráče v každé sekci přichází z Q1. Nasazení 17–32 hrají už v Q1. Celkem jde o 112 různých hráčů a 96 dvojic, což odpovídá rozdílu mezi počtem účastníků a 16 vítězi. Rozložení odpovídá 16 volným losům v Q1 bez výslovného označení BYE.
+
+- Devět vítězů má v přepisu dvě výhry a sedm vítězů tři. Všech 16 je označeno Q v Main. U sedmé sekce a místa 44 se liší iniciála, odkazy z obou přepisů vedou ke stejnému hráči (Ctislav Doseděl).
+- V Q je devět různých WC. Desátý výskyt je opakování hráče ze sekce 13 v Q2. Main má 16 Q, sedm WC na místech 28, 29, 37, 39, 75, 90 a 109 a tři LL. Ze 102 zbývajících míst je 15 označeno číslem nasazení. Kvótu WC ani počet přímo přijatých z těchto značek nelze určit.
+- V Q1 se hrál třetí set do 8:6. V sekci 13 skončil rozhodující set Q3 až 12:10. Výsledky dokládají pokračování hry za stavu 6:6 v těchto dvou kolech.
+
+| Poražený v Q3 | Sekce | Pozice LL v Main | Soupeř v R128 |
+|---|---:|---:|---|
+| Diego Pérez | 1 | 13 | Gilad Bloom |
+| Glenn Layendecker | 3 | 94 | Udo Riglewski |
+| Michiel Schapers | 13 | 23 | Martin Sinner |
+
+**Co bylo známo před začátkem.** [UPI, 12. 1. 1991](https://www.upi.com/Archives/1991/01/12/Sampras-withdraws-from-Australian-Open/6362663656400/) v indexovaném textu hlásí odstoupení čtvrtého nasazeného Samprase a uvádí Péreze už jako poraženého z Q a náhradníka. Je to časová mez pro jeho výsledek, nikoli datum všech finále Q. Zpráva předpovídá soupeře Lundgrena. V dohraném losu je proti Pérezovi Bloom, což potvrzuje také [TennisTemple, zápas 379297](https://en.tennistemple.com/match/diego-perez-gilad-bloom-australian-open-1991/379297/). Lundgren hrál v prvním kole s kvalifikantem Lavallem na pozicích 95–96. Teprve ve druhém kole se utkal s LL Layendeckerem. K určení, kdo přesně převzal původní místo Samprase, je potřeba původní vydání losu a pořadí jeho revizí.
 

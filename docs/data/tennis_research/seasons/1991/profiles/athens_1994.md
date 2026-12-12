@@ -5,7 +5,7 @@
 
 ### I — Identita
 
-Athens Open / Athens International, šestá edice dle EN, ATP World Series, Atény, Řecko, venkovní antuka dle oficiálního ITF a dobového Mundo Deportivo. Retrospektiva série uvádí Athens Lawn Tennis Club; samostatný dobový doklad areálu konkrétního ročníku nezískán. Stabilní klíč athens_1994, ATP ID 367, ITF M-WSD-GRE-01A-1991. Kód naznačuje Designated Week, výslovný dobový podtyp neověřen. Europe/Athens; historický časový offset ověřit zvlášť, nepřebírat současné říjnové DST. Právní pořadatel a titulní sponzor neověřeny.
+Athens Open / Athens International, šestá edice dle EN, ATP World Series, Atény, Řecko, venkovní antuka dle oficiálního ITF a dobového Mundo Deportivo. Retrospektiva série uvádí Athens Lawn Tennis Club; samostatný dobový doklad areálu konkrétního ročníku nezískán. Stabilní klíč athens_1994, ATP ID 367, ITF M-WSD-GRE-01A-1991. Kód naznačuje Designated Week, výslovný dobový podtyp neověřen. Europe/Athens; letní čas skončil 29. 9. v 01:00 UTC, ještě před začátkem Main. Od 30. 9. do 6. 10. platilo EET (UTC+02). Výpočet podle [IANA tzdb 2026f, europe, pravidla EU](https://data.iana.org/time-zones/tzdb/europe) (kontrola 12. 12. 2026). Právní pořadatel a titulní sponzor neověřeny.
 
 ### T — Termíny
 

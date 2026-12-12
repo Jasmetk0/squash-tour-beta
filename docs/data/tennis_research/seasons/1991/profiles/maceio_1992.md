@@ -5,7 +5,7 @@
 
 ### I — Identita
 
-Chevrolet Classic, ATP World Series, Guarujá, stát São Paulo, Brazílie; Hotel Jequitimar dle EN ročníku, venkovní tvrdý povrch dle EN/FR a ročníkových výsledkových databází. America/Sao_Paulo; historický letní offset konkrétního týdne dosud neověřen. Stabilní klíč maceio_1992, ATP ID 201, ITF M-WSF-BRA-01A-1991. ATP archiv označuje Guaruja-1. Nezaměňovat s říjnovým Guaruja-2 (Bliss Cup, 21.–27.10.1991) ani s Maceió 1992. PT a ES obecné přehledy uvádějí antuku, zatímco konkrétní únorový ročník EN/FR a TennisDB evidují tvrdý povrch; preferovat ročníková data, originální doklad povrchu a pořadatelský subjekt ještě hledat. Pořadí šestá edice dle EN není nezávisle potvrzeno.
+Chevrolet Classic, ATP World Series, Guarujá, stát São Paulo, Brazílie; Hotel Jequitimar dle EN ročníku, venkovní tvrdý povrch dle EN/FR a ročníkových výsledkových databází. America/Sao_Paulo; po celý Main 4.–10. 2. platil letní čas UTC−02. Návrat k UTC−03 připadl až na 17. 2. Výpočet podle [IANA tzdb 2026f, southamerica, pravidla Brazil](https://data.iana.org/time-zones/tzdb/southamerica) (kontrola 12. 12. 2026). Stabilní klíč maceio_1992, ATP ID 201, ITF M-WSF-BRA-01A-1991. ATP archiv označuje Guaruja-1. Nezaměňovat s říjnovým Guaruja-2 (Bliss Cup, 21.–27.10.1991) ani s Maceió 1992. PT a ES obecné přehledy uvádějí antuku, zatímco konkrétní únorový ročník EN/FR a TennisDB evidují tvrdý povrch; preferovat ročníková data, originální doklad povrchu a pořadatelský subjekt ještě hledat. Pořadí šestá edice dle EN není nezávisle potvrzeno.
 
 ### T — Termíny
 

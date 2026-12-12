@@ -5,7 +5,7 @@
 
 ### I — Identita
 
-Prudential-Bache Securities Classic, dobový AP název Prudential Securities Tennis Classic, ATP World Series, Heathrow u Orlando, Florida, USA. Dobový místní Sanford Herald 5.4. potvrzuje Heathrow a Centre Court; Heathrow Racquet Club doložen přímo pro rok 1990, pro 1991 přesný oficiální název areálu ještě neověřen. Venkovní tvrdý povrch dle EN/IT/DE, Tennis Abstract, Flashscore; FR sezonní přehled uvádí antuku, v rozporu s ostatními; dobový španělský tisk popisuje rychlý povrch, nikoli konkrétní materiál. America/New_York, EDT UTC−4 (odvozeno z lokality a období). Stabilní klíč orlando_1991, ATP ID 409, ITF M-WSF-USA-03A-1991. Právní pořadatel ročníku neověřen; moderní ATP250 nepoužívat.
+Prudential-Bache Securities Classic, dobový AP název Prudential Securities Tennis Classic, ATP World Series, Heathrow u Orlando, Florida, USA. Dobový místní Sanford Herald 5.4. potvrzuje Heathrow a Centre Court; Heathrow Racquet Club doložen přímo pro rok 1990, pro 1991 přesný oficiální název areálu ještě neověřen. Venkovní tvrdý povrch dle EN/IT/DE, Tennis Abstract, Flashscore; FR sezonní přehled uvádí antuku, v rozporu s ostatními; dobový španělský tisk popisuje rychlý povrch, nikoli konkrétní materiál. America/New_York. Main začal 1. 4. v pásmu EST (UTC−05). V neděli 7. 4. v 07:00 UTC se hodiny posunuly z 02:00 na 03:00 EDT (UTC−04). Letní čas tedy platil až od nedělního rána. Přesné hodiny zápasů tím nejsou doloženy. Výpočet podle [IANA tzdb 2026f, northamerica, pravidla US](https://data.iana.org/time-zones/tzdb/northamerica) (kontrola 12. 12. 2026). Stabilní klíč orlando_1991, ATP ID 409, ITF M-WSF-USA-03A-1991. Právní pořadatel ročníku neověřen; moderní ATP250 nepoužívat.
 
 ### T — Termíny
 

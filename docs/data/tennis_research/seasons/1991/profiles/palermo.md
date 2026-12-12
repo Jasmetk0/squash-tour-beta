@@ -5,7 +5,7 @@
 
 ### I — Identita
 
-Campionati Internazionali di Sicilia, ATP World Series, Circolo del Tennis Palermo, Palermo, Itálie, venkovní antuka. EN ročník počítá 13. edici, dobový l'Unità označuje podnik za 40. ročník (odlišné historické počítání; klubový seznam obsahuje i předchozí amatérské edice). Stabilní klíč palermo, ATP ID 325, ITF M-WSF-ITA-05A-1991 dle oficiálních odkazů. Europe/Rome; historický přechod na standardní čas v průběhu koncového víkendu nutno ověřit v dobové časové databázi, nepoužívat pevný současný offset. Právní pořadatelská smlouva, přesný podtyp a konkrétní specifikace povrchu neověřeny. Nezaměňovat s červencovou ženskou edicí na Country Time Club.
+Campionati Internazionali di Sicilia, ATP World Series, Circolo del Tennis Palermo, Palermo, Itálie, venkovní antuka. EN ročník počítá 13. edici, dobový l'Unità označuje podnik za 40. ročník (odlišné historické počítání; klubový seznam obsahuje i předchozí amatérské edice). Stabilní klíč palermo, ATP ID 325, ITF M-WSF-ITA-05A-1991 dle oficiálních odkazů. Europe/Rome; Main začal 23. 9. za CEST (UTC+02). Dne 29. 9. v 01:00 UTC se hodiny vrátily z 03:00 na 02:00 CET (UTC+01). Čas finále vyžaduje samostatný doklad. Výpočet podle [IANA tzdb 2026f, europe, pravidla EU](https://data.iana.org/time-zones/tzdb/europe) (kontrola 12. 12. 2026). Právní pořadatelská smlouva, přesný podtyp a konkrétní specifikace povrchu neověřeny. Nezaměňovat s červencovou ženskou edicí na Country Time Club.
 
 ### T — Termíny
 

@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-hkg-review-2010-v1",
+  "source_id": "fifa-audit-hkg-review-2010",
+  "relative_path": "observations/normalized/fifa_review_bounds_hkg_review_2010_v1.json",
+  "sha256": "577defa9328ef57a1fe853b1398fe0c91bb2ecb4eeb38f6c9f7047b69a4826c5",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-east-asia-source-review-2026-12-12"
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-review-bounds-hkg-league-2021-v1",
+  "source_id": "fifa-audit-hkg-league-2021",
+  "source_url": "https://inside.fifa.com/en/news/proud-history-and-ambitious-plans-in-hong-kong",
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-east-asia-source-review-2026-12-12",
+  "scope": "Reported formation of the Hong Kong Premier League.",
+  "limitations": "Retrospective competition context only. No match result, ranking or estimate of league quality is used.",
+  "observations": [
+    {
+      "observation_id": "fifa-review-bounds-hkg-league-2021-v1#hkg-league",
+      "source_id": "fifa-audit-hkg-league-2021",
+      "source_entity": "Hong Kong Premier League",
+      "earth_country_code": "HKG",
+      "historical_entity": "Hong Kong Special Administrative Region",
+      "observation_year": 2014,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "FIFA dates the creation of the Hong Kong Premier League to 2014.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "territory",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "Club football paragraph following the discussion of rebuilding",
+      "definition_notes": "Dated structural context only. No game rating is directly measured.",
+      "quality_flags": [
+        "context_only",
+        "retrospective"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-hkg-league-2021-v1",
+  "source_id": "fifa-audit-hkg-league-2021",
+  "relative_path": "observations/normalized/fifa_review_bounds_hkg_league_2021_v1.json",
+  "sha256": "e9993a41a68bca20df3427b215a40be8088784d556a8547794eb981f3396bfde",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-east-asia-source-review-2026-12-12"
+}

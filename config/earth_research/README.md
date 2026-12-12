@@ -2,6 +2,8 @@
 
 ## FIFA Earth evidence update — 12 December 2026
 
+The [East Asia review](../../docs/FIFA_EARTH_EAST_ASIA.md) preserves all
+numeric periods in HKG, MAC and TWN and records the current coverage.
 The [four African histories](../../docs/FIFA_EARTH_AFRICA_ENDPOINTS.md)
 update the coverage after the [Qatar review](../../docs/FIFA_EARTH_QATAR.md).
 The [seven-territory review](../../docs/FIFA_EARTH_JUMP_REVIEW.md)

@@ -66,6 +66,26 @@ _RETROSPECTIVE_ATP_FUTURE_ANCHORS = {
 }
 
 
+def _assert_east_asia_source(code, year, ob):
+    if ob.source_id in {"fifa-big-count-2006", "fifa-professional-2023"}:
+        assert ob.earth_country_code in (None, code) and ob.numeric_value is not None
+        if ob.source_id == "fifa-big-count-2006":
+            slug = {"HKG": "hong-kong", "MAC": "macau", "TWN": "chinese-taipei"}
+            assert ob.observation_id.endswith("#" + slug[code])
+            assert ob.observation_year == 2006 and year >= 2007
+        else:
+            assert code == "HKG" and ob.source_page == 28
+            assert ob.observation_id.endswith("#hong-kong-p28")
+            assert ob.observation_year == 2023 and year >= 2024
+        return
+    assert ob.earth_country_code == code
+    if ob.observation_year is None:
+        assert ob.measurement_type == "project_authored_assumption"
+        assert ob.is_direct_observation is False and ob.is_statistically_modelled is False
+    else:
+        assert ob.observation_year <= year
+
+
 def _assert_africa_survey(code, year, ob):
     # The normalized surveys have unresolved raw territory fields. The
     # materializer also requires the independent direct resolution for each row.
@@ -114,8 +134,8 @@ def test_fifa_first_reviewed_country_histories_are_complete_and_resolvable():
     assert set(bundle.research.countries) == {"CZE", "SVK", "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF", "BRA", "DEU", "ISL", "SMR", "ARG", "MEX", "AUS", "NZL", "FJI", "PNG", "SLB", "COK", "ASM", "PYF", "NCL", "WSM", "TON", "VUT", "FRA", "ESP", "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE", "NOR", "FIN", "HRV", "SVN", "POL", "ROU", "UKR", "LTU", "LVA", "EST", "CAN", "GRC", "SRB", "CHL", "HUN", "ISR", "BGR", "KAZ", "CHN", "TUR", "KOR", "THA", "COL", "CYP", "ECU", "IRL", "EGY", "MYS", "SAU", "ARE", "QAT", "OMN", "GHA", "NGA", "KEN", "UGA", "TZA", "ZMB", "ZWE", "MWI", "BWA", "NAM", "SWZ", "MOZ", "AGO", "LSO", "CMR", "BEN", "GAB", "MUS", "MDG", "SYC", "RWA", "BDI", "GMB", "CPV", "DJI", "COM", "GNQ", "GNB", "STP", "GIN", "LBR", "SLE", "TGO", "BFA", "MLI", "MRT", "NER", "TCD", "ETH", "ERI", "SDN", "SSD", "DZA", "CIV", "TUN", "LBY", "IRQ", "JOR", "LBN", "SYR", "PSE", "BHR", "KWT", "YEM", "IRN", "AFG", "BGD", "NPL", "LKA", "BTN", "MDV", "MNG", "KHM", "MMR", "LAO", "BRN", "VNM", "UZB", "TJK", "TKM", "KGZ", "GEO", "ARM", "AZE", "ALB", "MDA", "MKD", "BIH", "BLR", "MLT", "LUX", "CRI", "JAM", "TTO", "PAN", "DOM", "GTM", "HND", "SLV", "NIC", "BLZ", "HTI", "PER", "BOL", "PRY", "URY", "VEN", "GUY", "CUB", "SUR", "BHS", "BRB", "GRD", "DMA", "ATG", "LCA", "VCT", "KNA", "VGB", "TCA", "AIA", "BMU", "CYM", "VIR", "ABW", "PRI", "AND", "MNE", "LIE", "GIB", "MCO", "XKX", "HKG", "MAC", "TWN", "PRK", "GUM", "CUW", "TLS", "SOM", "CAF", "COD", "COG", "FSM", "RUS", "KIR", "MHL", "PLW", "ALA", "ATA", "NRU", "TUV", "GBR", "IDN", "PAK", "PHL", "SGP", "MNP", "NFK", "ATF", "BVT", "HMD", "SGS", "PCN", "UMI", "GGY", "JEY", "BLM", "MAF", "GLP", "MTQ", "GUF", "REU", "MYT", "SPM", "CCK", "CXR", "NIU", "TKL", "BES", "SXM", "FLK", "IOT", "SHN", "MSR", "GRL", "SJM", "ESH", "IMN", "VAT", "WLF"}
     assert bundle.research.data_cutoff.isoformat() == "2026-10-03"
     assert len(bundle.research.countries) == 250
-    assert len(bundle.datasets) == 395
-    assert len(bundle.observations) == 2224
+    assert len(bundle.datasets) == 399
+    assert len(bundle.observations) == 2236
 
     for code in ("CZE", "SVK"):
         history = bundle.research.countries[code]
@@ -6399,6 +6419,9 @@ def test_hkg_mac_batch_is_complete_and_dated(world_id, code):
             assert max(rating.anchor_years) <= year
             for ref in rating.observation_ids:
                 ob = bundle.observations[ref]
+                if world_id == "fifa_earth":
+                    _assert_east_asia_source(code, year, ob)
+                    continue
                 assert ob.earth_country_code == code
                 if ob.observation_year is None:
                     assert ob.measurement_type == "project_authored_assumption"
@@ -6417,11 +6440,16 @@ def test_hkg_mac_batch_is_complete_and_dated(world_id, code):
 def test_hkg_mac_structural_milestones_are_not_backdated():
     b = load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
     hkg=b.research.countries["HKG"]
-    assert not any("project-phoenix-2011" in x for x in hkg.years[2010].ratings["development_quality"].observation_ids)
-    assert any("project-phoenix-2011" in x for x in hkg.years[2011].ratings["development_quality"].observation_ids)
+    support = "fifa-review-bounds-hkg-reform-2011-v1#hkg-district"
+    assert support not in hkg.years[2010].ratings["development_quality"].observation_ids
+    assert support in hkg.years[2011].ratings["development_quality"].observation_ids
+    assert support not in hkg.years[2012].ratings["development_quality"].observation_ids
     mac=b.research.countries["MAC"]
-    assert not any("fifa-afc-1978" in x for x in mac.years[1977].ratings["competition_quality"].observation_ids)
-    assert any("fifa-afc-1978" in x for x in mac.years[1978].ratings["competition_quality"].observation_ids)
+    ref = "fifa-macau-history-v1#mac-fifa-afc-1978"
+    assert b.observations[ref].observation_year == 1978
+    for year, entry in mac.years.items():
+        for name, rating in entry.ratings.items():
+            assert (ref in rating.observation_ids) == (year >= 2020 and name == "squash_tradition")
 
 
 def test_hkg_mac_itf_current_structure_is_not_backdated():
@@ -6448,6 +6476,9 @@ def test_twn_prk_batch_is_complete_and_dated(world_id, code):
             _assert_rating_anchor_timing(world_id, code, year, rating)
             for ref in rating.observation_ids:
                 ob=bundle.observations[ref]
+                if world_id == "fifa_earth" and code == "TWN":
+                    _assert_east_asia_source(code, year, ob)
+                    continue
                 assert ob.earth_country_code == code
                 if ob.observation_year is None:
                     assert ob.measurement_type == "project_authored_assumption"
@@ -6460,10 +6491,16 @@ def test_twn_prk_batch_is_complete_and_dated(world_id, code):
 def test_twn_prk_structural_milestones_are_not_backdated():
     b=load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
     twn=b.research.countries["TWN"]
-    assert not any("name-1980" in x for x in twn.years[1979].ratings["development_quality"].observation_ids)
-    assert any("name-1980" in x for x in twn.years[1980].ratings["development_quality"].observation_ids)
-    assert not any("afc-return-1989" in x for x in twn.years[1988].ratings["competition_quality"].observation_ids)
-    assert any("afc-return-1989" in x for x in twn.years[1989].ratings["competition_quality"].observation_ids)
+    # Keep both CTFA events in the register. An undated web page cannot
+    # establish a coaching quality change in 1980 or a league level in 1989.
+    for ref, year in (("twn-chinese-taipei-name-1980", 1980), ("twn-afc-return-1989", 1989)):
+        key = f"fifa-ctfa-history-v1#{ref}"
+        assert b.observations[key].observation_year == year
+        assert all(key not in rating.observation_ids for entry in twn.years.values()
+                   for rating in entry.ratings.values())
+    assert twn.years[1979].historical_entity == "Republic of China on Taiwan"
+    assert twn.years[1980].historical_entity == "Taiwan / Chinese Taipei"
+    assert twn.years[1989].historical_entity == "Chinese Taipei"
     prk=b.research.countries["PRK"]
     centre = "fifa-dprk-football-history-v1#prk-centre"
     assert centre not in prk.years[2019].ratings["development_quality"].observation_ids

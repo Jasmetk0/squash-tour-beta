@@ -1,0 +1,44 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-review-bounds-hkg-review-2010-v1",
+  "source_id": "fifa-audit-hkg-review-2010",
+  "source_url": "https://www.info.gov.hk/gia/general/201003/11/P201003110208.htm",
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-east-asia-source-review-2026-12-12",
+  "scope": "Response to recommendations on young players and pitch provision in Hong Kong.",
+  "limitations": "Acceptance in principle does not establish delivery of facilities, participation or player outcomes.",
+  "observations": [
+    {
+      "observation_id": "fifa-review-bounds-hkg-review-2010-v1#hkg-review",
+      "source_id": "fifa-audit-hkg-review-2010",
+      "source_entity": "Hong Kong government",
+      "earth_country_code": "HKG",
+      "historical_entity": "Hong Kong Special Administrative Region",
+      "observation_year": 2010,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "The government accepted key recommendations in principle. The study proposed a youth pathway and a pitch strategy.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "territory",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "Government response and youth development and pitches paragraphs",
+      "definition_notes": "Dated structural context only. No game rating is directly measured.",
+      "quality_flags": [
+        "context_only"
+      ]
+    }
+  ]
+}

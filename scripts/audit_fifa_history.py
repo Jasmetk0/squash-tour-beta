@@ -19,6 +19,13 @@ RESEARCH = Path("config/earth_research/fifa_earth.json")
 # Known year-level availability bounds. A retrospective narrative can date
 # an event without establishing first publication of every original fact.
 REPORT_YEARS = {
+    # Hong Kong, Macau and Chinese Taipei. The AFC published its 2024
+    # grassroots review in April 2025. The Macau retrospective is from 2020.
+    "fifa-audit-hkg-review-2010": 2010,
+    "fifa-audit-hkg-reform-2011": 2011,
+    "fifa-audit-hkg-league-2021": 2021,
+    "fifa-audit-afc-grassroots-2024": 2025,
+    "hkg-mac-fifa-macau-history": 2020,
     # Annual floors for the four African association reviews.
     "fifa-audit-cod-statutes-2022": 2022,
     "fifa-audit-cod-committee-2023": 2023,
@@ -282,12 +289,26 @@ def _flat_evidence(bundle, years, name, finding):
     anchors = set()
     prior_only = 0
     with_report = 0
+    event_only = 0
+    missing_bounds = Counter()
     for year in range(finding["start_year"], finding["end_year"] + 1):
         rating = years[year].ratings[name]
         anchors.update(rating.anchor_years)
-        timing = {citation_timing(bundle.observations[ref], year) for ref in rating.observation_ids}
+        # Multiple observations from a single publication contribute one
+        # source hit per annual rating. A known report can coexist with an
+        # event whose publication date is unknown.
+        timing = set()
+        undated = set()
+        for ref in rating.observation_ids:
+            obs = bundle.observations[ref]
+            category = citation_timing(obs, year)
+            timing.add(category)
+            if category == "dated_context":
+                undated.add(obs.source_id)
+        missing_bounds.update(undated)
         prior_only += timing == {"project_prior"}
         with_report += "report_by_year" in timing
+        event_only += bool(undated) and "report_by_year" not in timing
     levels = {years[y].ratings[name].value for y in anchors if y in years}
     if not anchors or not anchors.issubset(years):
         basis = "unresolved_anchors"
@@ -300,6 +321,8 @@ def _flat_evidence(bundle, years, name, finding):
     return {
         "basis": basis, "anchor_years": sorted(anchors),
         "prior_only_years": prior_only, "years_with_report": with_report,
+        "years_with_event_but_no_report": event_only,
+        "ratings_by_source_without_report_year": dict(sorted(missing_bounds.items())),
     }
 
 
@@ -316,6 +339,7 @@ def flat_review(
     counts = Counter()
     selected = Counter()
     ratings = Counter()
+    sources = Counter()
     rows = []
     for finding in findings:
         code, name = finding["country"], finding["attribute"]
@@ -328,6 +352,8 @@ def flat_review(
         for span in spans:
             evidence = _flat_evidence(bundle, years, name, span)
             basis = evidence["basis"]
+            for source, count in evidence["ratings_by_source_without_report_year"].items():
+                sources[code, source] += count
             counts[basis] += 1
             ratings[basis] += span["length"]
             if span is longest:
@@ -342,6 +368,14 @@ def flat_review(
         "pairs_by_anchor_basis": dict(selected),
         "intervals_by_anchor_basis": dict(counts),
         "ratings_by_anchor_basis": dict(ratings),
+        "ratings_with_report": sum(row["years_with_report"] for row in rows),
+        "ratings_with_event_but_no_report": sum(row["years_with_event_but_no_report"] for row in rows),
+        "ratings_with_prior_only": sum(row["prior_only_years"] for row in rows),
+        "country_source_pairs_without_report_year": len(sources),
+        "publication_review": [
+            {"country": code, "source_id": source, "ratings": number}
+            for (code, source), number in sorted(sources.items(), key=lambda item: (-item[1], item[0]))
+        ],
         "intervals": rows,
     }
 

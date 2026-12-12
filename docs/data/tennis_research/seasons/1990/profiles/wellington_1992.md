@@ -54,3 +54,5 @@ Daily Iowan uvádí 22 550 USD vítěz a 12 175 finalista, ovšem jako souhrnný
 
 Zbývá doložit data R32, termín a rozpis kvalifikace a nominální program všech kol. Výsledková data se nepoužívají jako nominální plán ani jako schválení převodu.
 
+**Archivní doplnění 12. 12. 2026 (WEL90).** [National Library of New Zealand, MS-Group-1441](https://natlib.govt.nz/records/23012425), katalog ř. 23–49 a 96–104, eviduje fond Tennis New Zealand s dokumentací za období 1903–2005. Konkrétní jednotka [MS-Papers-8430-17, Annual reports and accounts](https://natlib.govt.nz/records/22351362), katalog ř. 19–35, obsahuje jednu archivní krabici ročních zpráv a účtů z období 1959–2005. Katalog neuvádí přístupové omezení; nejde o licenci k reprodukci ani důkaz, že konkrétní finanční či sportovní údaje edice 1989–90 jsou uvnitř. Prověřit zejména roční zprávy a účty 1989–1990 a 1990–1991 vedle již identifikovaného fondu programů. Obsah nebyl zpřístupněn ani přepsán, žádný stav T/H/E/D/R/B/P se neuzavírá.
+

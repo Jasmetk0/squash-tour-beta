@@ -66,5 +66,9 @@ jobs:
         working-directory: trial
         env:
           PYTHONPATH: src
+          G2_L5: '1'
+          G2_INCR: '1'
+          G2_SHARE: '1'
+          G2_K27: '1'
           G2_CHECK_PUBLICATIONS: '1'
         run: python -m pytest -vs --maxfail=1 --durations=3 tests/experiment_gen2/test_g2_fax_published_results.py

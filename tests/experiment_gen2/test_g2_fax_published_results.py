@@ -92,7 +92,11 @@ def test_read_only_at_three_dates(tmp_path, monkeypatch):
 
     for key in ("FAX_W21_EVIDENCE", "FAX_W14_DB"):
         monkeypatch.delenv(key, raising=False)
-    for name in ("G2_L5", "G2_SHARE", "G2_INCR", "G2_K27", "G2_FAX_V4", "G2_FAX_W21"):
+    from beta_engine.experiment_gen2 import runtime_l2
+
+    # L2 resolves INCR and SHARE at import. Fail immediately on a wrong launch.
+    assert runtime_l2.INCR and runtime_l2.SHARE and not runtime_l2.CHECK
+    for name in ("G2_FAX_V4", "G2_FAX_W21"):
         monkeypatch.setenv(name, "1")
     test_pair_from_binding_w14_to_w21(tmp_path)
     folder = tmp_path / "w21"

@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [focused, abba]
+        suite: [focused, cold, abba]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,12 +25,17 @@ jobs:
         run: |
           cp cold_compare.py "$RUNNER_TEMP/"
           git worktree add --detach "$RUNNER_TEMP/A" 674e17efc7ad745eba161169dca327fdcbaa6633
-          git worktree add --detach "$RUNNER_TEMP/B" e7dd41d195b367dadc56624fec27e11cc1089625
+          git worktree add --detach "$RUNNER_TEMP/B" 9d37897799cd5891af2baf410fc3d824aa106a81
       - if: matrix.suite == 'focused'
         run: |
           cd "$RUNNER_TEMP/B"
           export PYTHONPATH="$PWD/src:$PWD"
-          python -m pytest -vv --tb=short tests/infrastructure/test_saved_package_lineage.py tests/infrastructure/test_canonical_text_proofs.py tests/api/test_saved_revision_history_api.py tests/api/test_calendar_initial_world_adoption.py tests/api/test_cold_lineage_exact_layout_reuse.py tests/api/test_calendar_tour_flow.py
+          python -m pytest -vv --tb=short tests/infrastructure/test_saved_package_lineage.py tests/infrastructure/test_canonical_text_proofs.py tests/api/test_saved_revision_history_api.py tests/api/test_calendar_initial_world_adoption.py
+      - if: matrix.suite == 'cold'
+        run: |
+          cd "$RUNNER_TEMP/B"
+          export PYTHONPATH="$PWD/src:$PWD"
+          python -m pytest -vv --tb=short tests/api/test_cold_lineage_exact_layout_reuse.py tests/api/test_calendar_tour_flow.py
       - if: matrix.suite == 'abba'
         run: |
           for pair in A:prepare A:0 B:1 B:2 A:3 B:check; do

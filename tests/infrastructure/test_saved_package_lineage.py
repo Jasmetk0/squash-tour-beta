@@ -7,6 +7,7 @@ import pytest
 
 from beta_engine.domain.run_packages import AppliedPackageVersion, RunPackageState
 from beta_engine.domain.run_revisions import canonical_json
+from beta_engine.infrastructure.db import canonical_text
 from beta_engine.infrastructure.db import repositories as db
 
 pytestmark = pytest.mark.pr_critical
@@ -91,11 +92,17 @@ def test_failed_checks_never_become_proofs(damage, validations):
     assert len(validations) == 3
 
 
-def test_unproven_text_and_missing_span_always_revalidate(validations):
+def test_unproven_text_and_missing_span_always_revalidate(validations, monkeypatch):
     proofs = {}
     value = component()
     read(value, proofs)
     for seq in (2, 3):
         read(value, proofs, seq=seq, encode=json.dumps)
+    assert len(validations) == 3
+
+    # A previous large reference can supply a layout even to small containers.
+    # Start with no reference to exercise the missing-span path deterministically.
+    monkeypatch.setattr(canonical_text, "PROOFS", canonical_text.CanonicalTextProofs())
+    for seq in (4, 5):
         read(component("small"), proofs, seq=seq)
     assert len(validations) == 5

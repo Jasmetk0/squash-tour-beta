@@ -26,3 +26,9 @@ O: z dobových pre/post Race (S6), vzorce S1 a výsledků S5. Všechny přírůs
 | Johansson | 345 | 345 | 0 | žádná výhra |
 
 R: originální dobový výsledkový list S5 ve sloupci Race Points Won pro Hewitta zřetelně uvádí 90. Vizuální screenshot s.1 potvrzuje, že nejde pouze o chybu extrakce. To je o 40 méně než pravidlo i skutečný přírůstek; hypotéza opomenutého SF bonusu O, důvod N. Nepřepisujeme zdroj, zachováváme R a použitelnost 130 jen jako nezávisle potvrzený výpočet. Zbylých osm rozdílů souhlasí s listem (u nul je buňka prázdná). S17 dobový doklad year-end #1 po druhé prohře Agassiho; ne důkaz kompletní Entry matice. Souhrn ověřuje konkrétní výsledky Race, nikoli všechny povinné sloty nebo tie-break.
+
+## Nezávislé odvození sazeb Entry z dobového tisku, 12. 12. 2026
+
+D [02-S21,S22] Novák 2235 → 2335 při jedné výhře, Ferrero 2340 → 2740 při dvou výhrách ve skupině a vítězství v SF, Hewitt 3835 → 4485 při stejném postupu a titulu. O sazby vycházejí ze samotného Entry. Skupina +100, SF 400 − 2 × 100 = +200 a F 650 − 400 = +250. R [02-S9] český přepis u Ferrera uvádí 230. Dva další výtisky ze 4. 11. uvádějí 2340. Český údaj u Race souhlasí. [Zpráva po finále](https://www.irozhlas.cz/sport/hewitt-obhajil-vitezstvi-na-turnaji-mistru_200211171313_sport) výslovně potvrzuje 50 za finále a 897 celkem.
+
+Dvojice výtisků ze 4. a 18. 11. doplňuje [kontrolu 11. a 18. 11.](../1990-2002/ranking_calendar_expiry_audit.md). Obě kontroly souhlasí u porovnávaných hráčů, nezaručují shodnou skladbu ostatních započtených výsledků. [Profil Šanghaje](https://github.com/Jasmetk0/squash-tour-beta/blob/58cb9e727d39bcebe507b58a8441b4ba09dfebac/docs/data/tennis_research/seasons/2002/profiles/atp_finals.md) uchovává 90 v původním výkazu i 130 jako ověřený rozdíl v Race.

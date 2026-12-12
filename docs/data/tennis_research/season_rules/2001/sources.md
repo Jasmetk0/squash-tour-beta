@@ -25,5 +25,8 @@ S = 01-S. Rešerše 2026-12-06. Úplný ATP rulebook 2001 nezískán. PDF vizuá
 | 01-S20 | [Tennis28, ATP Ranking Systems](https://tennis28.com/rankings/systems.html), 2000–08 Entry | Druhá sekundární rekonstrukce, sezony ne vždy oddělené, viz 00-S8. |
 | 01-S21 | [2001 Australian Open Men's singles](https://en.wikipedia.org/wiki/2001_Australian_Open_%E2%80%93_Men%27s_singles) | Sekundární seznam předreformních 16 seedů; odpovídá červnovému datu změny S9. |
 | 01-S22 | [ATP, Hewitt Soars In Sydney And Shanghai, 2020](https://www.atptour.com/en/news/hewitt-nitto-atp-finals-50-year-history-2020) | Oficiální retrospektivní potvrzení souboje o year-end #1 a rozhodnutí v RR. |
+| 01-S23 | [Reuters na Rediff po losu](https://im.rediff.com/sports/2001/nov/07master.htm) a [AFP na IOL, 13. 11.](https://iol.co.za/sport/tennis/2001-11-13-ivanisevic-blows-away-kuerten-with-28-aces/) | První tři dny a víkendový plán. |
+| 01-S24 | [Terra, 14. 11.](https://www.terra.com.br/esportes/2001/11/14/018.htm) a [Reuters na Rediff, 15. 11.](https://m.rediff.com/sports/2001/nov/15tennis.htm) | Vybrané čtvrteční páry obou skupin. |
+| 01-S25 | [Reuters na Rediff, 15. 11.](https://im.rediff.com/sports/2001/nov/15master.htm) | Páteční program a rozhodnutí o postupu do sobotního SF. |
 
 Další cíle: originální ATP Player/Media Guide a rulebook 2001, AELTC 2001b, Grand Slam Committee release 11.6., úplný newsletter S1, dobové entry lists a ITF Men's Circuit Regulations.

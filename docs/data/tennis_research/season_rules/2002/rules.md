@@ -14,9 +14,9 @@
 | 9. Losování | GS 32 seedů; Wimbledon nový dvouletý povrchový vzorec, odstoupení seedu 5 vedlo k posunu 6–32 a novému #32. | D S11/S12/S13, viz [seeding.md](seeding.md) |
 | 10. Struktura | Wimbledon MD128, TMC 8 slotů; tabulkové MD32/64/128 nejsou seznam skutečných nominálních losů. Q kapacity N. | D S5/S12; N S3 |
 | 11. Formát | Shanghai RR/SF BO3, F BO5 (pět setů). Wimbledon main BO5, pátá sada s výhodou (např. 6:8, 11:9); Paris TMS F BO5 doloženo výsledkem ve třech setech a retrospektivou. | D S5/S12/S10; ne univerzální norma |
-| 12. Program | Shanghai RR 12.–15.11. po 3 zápasech denně, SF 16.11., F 17.11. D z výsledkového listu. ITF/ATP archiv širší 11.–17.11.; deblový šampionát nekonán. | D S5/S7/S14 |
+| 12. Program | Shanghai 11. 11. slavnostní zahájení. Plán RR 12.–15. 11. po třech zápasech denně, SF 16. 11., F 17. 11. [S20]. Průběh odpovídá plánu. Deblový šampionát se nekonal. | D S5/S7/S14 |
 | 13. Povinnost a sankce | S3 kandidátní mechanismus mandatory slotů a nul při withdrawal; úplné lékařské výjimky, pokuty, případné další povinnosti N. | D obecný režim S4; N S3 |
-| 14. Finance | Dobové total commitment kategorie S1; Shanghai fond 3.7M, devět doložených odměn 3.63M. | D S1/S5/S7, O součet; N nominální matice |
+| 14. Finance | Dobové total commitment kategorie S1; Shanghai fond 3.7M, devět doložených odměn 3.63M. | D S1/S5/S7/S20 včetně sazeb za vítězství, O součet, N podmínky částečné účasti |
 | 15. Licence | Hostitel TMC Shanghai, další licenční pravidla, relocation, televizní a attendance normy N. | D S5/S7; N obecná norma |
 | 16. GS | Vlastní předpisy, společná 32-seed dohoda, Wimbledon odlišné pořadí seedů. | D S11–S13, 01-S9; N úplná norma |
 | 17. Způsobilost | Minimální věk, členství, doping, zdravotní podmínky, PR N. | N |

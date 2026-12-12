@@ -22,5 +22,8 @@ S = 02-S. Rešerše 2026-12-06. Úplný ATP rulebook 2002 nezískán. PDF vizuá
 | 02-S17 | [Washington Post, Again, Hewitt Is No.1, 15.11.2002](https://www.washingtonpost.com/archive/sports/2002/11/15/again-hewitt-is-no-1-in-the-world/5cf2aab0-b821-49a6-bf54-aaf5c761c3e3/) | Dobové potvrzení rozhodnutí year-end #1 po druhé prohře Agassiho. |
 | 02-S18 | [Guardian, Henman highest seeding at No4, 18.6.2002](https://www.theguardian.com/sport/2002/jun/18/tennis.stephenbierley) | Dobový seeding seznam před odstoupením Haas, nezávislý kontext k S11/S12. |
 | 02-S19 | [Tennis28, ATP Ranking Systems](https://tennis28.com/rankings/systems.html), 2000–08 Entry | Druhá sekundární rekonstrukce, sezony ne vždy oddělené, viz 00-S8. |
+| 02-S20 | [Sina, 11. 8.](https://sports.sina.com.cn/o/2002-08-11/1355298362.shtml) a [Xinwen Wanbao na Sohu, 6. 11. 2002](https://2010.sohu.com/84/14/sports_news165271484.shtml) | Předem oznámené dny, formát, křížení skupin a rozpis Race i USD. |
+| 02-S21 | Nemzeti Sport [4. 11.](https://www.nemzetisport.hu/tenisz/2002/11/20021104-cedric-pioline-befejezte) a [18. 11.](https://www.nemzetisport.hu/tenisz/2002/11/20021118-szerelmesek-evvegeje) | Oddělené stavy obou účtů. |
+| 02-S22 | [Sina, 4. 11.](https://sports.sina.com.cn/o/2002-11-04/1905344974.shtml) a [Český rozhlas, 17. 11.](https://www.irozhlas.cz/sport/hewitt-obhajil-vitezstvi-na-turnaji-mistru_200211171313_sport) | Kontrola sporného přepisu Entry před akcí a Race po finále. |
 
 Další cíle: originální ATP Player/Media Guide, rulebook 2002, úplný newsletter S1, dobové entry lists a ITF Men's Circuit Regulations.

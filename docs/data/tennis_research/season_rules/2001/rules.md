@@ -14,7 +14,7 @@
 | 9. Losování | Od Wimbledonu 32 seedů místo 16, na Wimbledon povrchové přeuspořádání omezeno na 32 nejvýše postavených přijatých. Dva náhradníci dostali seed 33 a 34; 32 nominálních míst. | D S4/S9/S10/S12/S13, viz [seeding_reform.md](seeding_reform.md) |
 | 10. Struktura | Roland Garros a Wimbledon MD128, Sydney osm slotů. ATP tabulkové 32/64/128 nejsou nominální skutečné velikosti všech turnajů. Q kapacity N. | D S5/S10/S11, N S3 |
 | 11. Formát | Sydney RR/SF BO3, F BO5 (výhra ve třech setech). Wimbledon main BO5, pátá sada s výhodou, finále 9:7. | D S5/S10, nikoli univerzální norma |
-| 12. Program | Sydney RR 12.–16.11. (2/2/2/3/3 zápasy denně), SF 17.11., F 18.11. D z listu. Wimbledon finále 9.7. mimo obvyklé nedělní okno; deblový šampionát zrušen. | D S5/S14/S15 |
+| 12. Program | Sydney RR 12.–16. 11., SF 17. 11., F 18. 11. [Dobová avíza jednotlivých dnů](https://github.com/Jasmetk0/squash-tour-beta/blob/c2add217f5cf976b155d904d40d85dcb755b7779/docs/data/tennis_research/seasons/2001/profiles/atp_finals.md) [S23–25]. Počty 2/2/2/3/3 jsou skutečný průběh z listu S5. Wimbledon finále 9.7. mimo obvyklé nedělní okno; deblový šampionát zrušen. | D S5/S14/S15 |
 | 13. Povinnost a sankce | Povinné sloty podle původní či pozdější akceptace a nuly při neúčasti — kandidátní mechanismus S3. Přesné výjimky a medical/PR N. | N S3, D základ S1/S6 |
 | 14. Finance | Kategorie a finanční třídy Gold/International/nižší okruhy. Sydney fond 3.7M USD, účast 90K přímo v dobovém výsledkovém listu. | D S5/S8, N úplné nominální sazby |
 | 15. Licence | Hostitel TMC Sydney, zrušení Bangalore doubles navzdory víceletým právům, viz S15. Ostatní licence, sankce a transfery N. | D konkrétní S15, N norma |

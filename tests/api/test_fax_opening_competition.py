@@ -5,6 +5,7 @@ import hashlib
 import json
 import zlib
 from collections import Counter
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -68,7 +69,7 @@ def _validate(base, scope, offset, head, count):
     assert code == 201, str(saved)[:200]
 
 
-def _verify_history(revision, scope, history):
+def _verify_prestart(revision, scope, history):
     packages = load_saved_run_package_state(revision.payload, **scope)
     (life,) = load_saved_lifecycle(revision.payload, **scope)
     pros = historical_professionals(packages)
@@ -122,6 +123,21 @@ def _verify_history(revision, scope, history):
             professional=pros[pid],
         )
 
+    print(
+        "Roster",
+        len(pros),
+        "professional at W1,",
+        len(ids),
+        "ranked at YW31,",
+        1000 - len(ids),
+        "NR",
+        flush=True,
+    )
+    return packages
+
+
+def _verify_history(revision, scope, history):
+    packages = _verify_prestart(revision, scope, history)
     matches = {}
     for e in packages.entities:
         if e.entity_kind != "fax_opening_slot.v1":
@@ -136,16 +152,6 @@ def _verify_history(revision, scope, history):
                 and match["match_id"] not in matches
             )
             matches[match["match_id"]] = result
-    print(
-        "Roster",
-        len(pros),
-        "professional at W1,",
-        len(ids),
-        "ranked at YW31,",
-        1000 - len(ids),
-        "NR",
-        flush=True,
-    )
     assert len(matches) == 86
     return matches
 
@@ -251,7 +257,8 @@ def _verify_points(saved, tables, matches):
     assert not rows
 
 
-def test_fax_opening_competition(tmp_path):
+@contextmanager
+def _prepared_pair(tmp_path):
     source = copy_reference_source(
         repository_root=Path.cwd(),
         destination=tmp_path / "world-packages/official_fax_world",
@@ -316,11 +323,31 @@ def test_fax_opening_competition(tmp_path):
             _validate(server.base_url, scope, offset, head().revision_id, count)
         draw = stage("draw", head().revision_id)
         health = stage("health", draw["saved_revision_id"])
+        yield server, scope, history, health, stage, tables, source
+
+
+def test_fax_opening_competition(tmp_path):
+    path = tmp_path / "pair.db"
+    db = f"sqlite:///{path}"
+    points = tmp_path / "fax-test-points-v1.json"
+    with _prepared_pair(tmp_path) as (
+        server,
+        scope,
+        history,
+        health,
+        stage,
+        tables,
+        source,
+    ):
+        root = "/admin/runs/{run_id}/branches/{branch_id}/packages/fax-opening/".format(
+            **scope
+        )
         played = stage("play", health["saved_revision_id"])
         final = played["saved_revision_id"]
         before = hashlib.sha256(path.read_bytes()).digest()
         stage("play", health["saved_revision_id"], 409)
         stage("play", final, 409)
+        stage("native", final, 409)
         assert hashlib.sha256(path.read_bytes()).digest() == before
     _first_success.cache_clear()
     with _configured_server(db, source.root.parent, points) as restarted:

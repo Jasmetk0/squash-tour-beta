@@ -364,7 +364,7 @@ class CalendarTourService:
             raise ValueError("Native sporting owner exceeds the available Run horizon")
         context = (clock, revision, world, health, checkpoint, saved, evidence)
         if not native and (state != signed or checkpoint != saved):
-            verify_tour(state, checkpoint, world)
+            verify_tour(state, checkpoint, world, _native_payload=payload)
         global_prefix = (
             signed if state is not None and signed is not None
             and state.schema_version == signed.schema_version == 'calendar_tour_authority.v5'
@@ -876,6 +876,8 @@ class CalendarTourService:
             raise ValueError(
                 "Manual Save of the configured Tour authority is required first"
             )
+        if cp.schema_version == "fax_sporting_root.v1" and command.action != "adopt-saved-draw":
+            raise ValueError("Adopt the reviewed W1 Draws before starting the FAX Tour")
         if command.action != "initialize" and state is None:
             raise ValueError("Initialize the native Tour authority first")
         if command.action == "initialize" and (state is not None or cp.week.week < 2):
@@ -902,7 +904,8 @@ class CalendarTourService:
         }
         reserved.update(e.command_id for e in cp.played_continuations)
         root = getattr(evidence, "knockout", evidence)
-        reserved.add(root.command_id)
+        if root is not None:
+            reserved.add(root.command_id)
         if command.command_id in reserved:
             raise ValueError("Command ID collides with existing sporting history")
         if state and command.action in {"transition", "season-transition"}:
@@ -1258,6 +1261,15 @@ class CalendarTourService:
     ):
         clock, _rev, _world, health, cp, _saved, _evidence = ctx
         blockers = []
+        if getattr(state, "opening_finals_race", None) is not None:
+            from beta_engine.application.fax_native_opening import (
+                missing_opening_editions,
+            )
+
+            blockers.extend(
+                "saved_draw_required:" + eid
+                for eid in missing_opening_editions(state, _rev.saved_revision.payload)
+            )
         if season:
             if cp.week.week != clock.weeks_per_year:
                 blockers.append("season_transition_requires_last_week")
@@ -1675,7 +1687,7 @@ class CalendarTourService:
                     "Edition global slots overlap; shared simultaneous cross-Edition authority is unsupported"
                 )
             if edition.edition_id in {
-                getattr(evidence, "knockout", evidence).match_id,
+                getattr(getattr(evidence, "knockout", evidence), "match_id", None),
                 *(t.tournament_id for t in cp.tournaments),
             }:
                 raise ValueError(
@@ -1846,7 +1858,9 @@ class CalendarTourService:
                 raise ValueError(
                     "Edition operation is outside its scheduled current week"
                 )
-            if not any(
+            from beta_engine.domain.tournaments.prestart_entry import has_prestart_notice
+
+            if not has_prestart_notice(authority) and not any(
                 authority.edition.edition_id
                 in t.public_event.get("announced_edition_ids", [])
                 for t in state.transitions

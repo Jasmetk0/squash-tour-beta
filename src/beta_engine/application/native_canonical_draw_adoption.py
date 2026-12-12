@@ -150,6 +150,11 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
         data.source_plan_fingerprint,
     ):
         raise ValueError("Saved Draw adoption differs from its authenticated source")
+    if getattr(state, "opening_finals_race", None) is not None and state.week.ordinal == 0:
+        from beta_engine.application.fax_opening_play import opening_schedule
+
+        if data.schedule != opening_schedule(source):
+            raise ValueError("Opening pair requires the reviewed common Q/Main slots")
     binding = NativeCanonicalDrawBinding.from_plan(
         plan,
         data.schedule,
@@ -178,7 +183,7 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
     ) or event.event_id in {t.tournament_id for t in cp.tournaments}:
         raise ValueError("Canonical Edition already exists in sporting history")
     # Opening exhibition evidence is separate from checkpoint.tournaments.
-    if event.event_id == getattr(evidence, "knockout", evidence).match_id:
+    if evidence is not None and event.event_id == getattr(evidence, "knockout", evidence).match_id:
         raise ValueError(
             "Existing exhibition cannot be promoted to a Canonical Edition"
         )

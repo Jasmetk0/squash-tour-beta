@@ -917,13 +917,26 @@ class FaxOpeningCommand(BaseModel):
 
 @router.post("/fax-opening/{stage}")
 def save_fax_opening_stage(
-    run_id: str, branch_id: str, stage: Literal["history", "draw", "health", "play"],
-    command: FaxOpeningCommand, draft: RunWorkingDraftService = Depends(get_run_working_draft_service),
+    run_id: str,
+    branch_id: str,
+    stage: Literal["history", "draw", "health", "play", "native"],
+    command: FaxOpeningCommand,
+    draft: RunWorkingDraftService = Depends(get_run_working_draft_service),
 ):
     owner = FaxOpeningService(draft.repository, draft.id_factory)
-    perform = {"history": owner.history, "draw": owner.draw, "health": owner.health, "play": owner.play}
+    perform = {
+        "history": owner.history,
+        "draw": owner.draw,
+        "health": owner.health,
+        "play": owner.play,
+        "native": owner.native,
+    }
     try:
-        return perform[stage](run_id=run_id, branch_id=branch_id, expected_revision_id=command.expected_revision_id)
+        return perform[stage](
+            run_id=run_id,
+            branch_id=branch_id,
+            expected_revision_id=command.expected_revision_id,
+        )
     except (ValueError, KeyError) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
@@ -936,5 +949,19 @@ def read_fax_opening_publication(
     try:
         return FaxOpeningService(draft.repository, draft.id_factory).publication(
             run_id=run_id, branch_id=branch_id, expected_revision_id=expected_revision_id)
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/fax-opening/adoptions")
+def review_fax_opening_draws(
+    run_id: str, branch_id: str, expected_revision_id: str,
+    runtime: ApiRuntime = Depends(get_runtime),
+):
+    from beta_engine.application.fax_native_opening import adoption_inputs
+
+    try:
+        return adoption_inputs(runtime.repository, run_id=run_id, branch_id=branch_id,
+                               expected_revision_id=expected_revision_id)
     except (ValueError, KeyError) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc

@@ -12,6 +12,7 @@ from pydantic import Field, model_serializer, model_validator
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.finals.race import WorldTourFinalsRaceSnapshot
 from beta_engine.domain.players.calendar_sporting_week import (
     CalendarAnnualDevelopmentPolicy,
 )
@@ -435,6 +436,9 @@ def tour_turn_pro_decisions(state) -> tuple[PlayerTurnProDecision, ...]:
 
 
 class CalendarTourState(FrozenInput):
+    opening_finals_race: WorldTourFinalsRaceSnapshot | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     schema_version: Literal["calendar_tour_authority.v1", "calendar_tour_authority.v2"] = "calendar_tour_authority.v1"
     run_id: str
     branch_id: str
@@ -557,7 +561,20 @@ class CalendarTourState(FrozenInput):
             )
         ):
             raise ValueError("Tour v2 requires an actual Season Transition")
-        if self.rankings[0].rows or self.rankings[0].previous_fingerprint is not None:
+        if self.opening_finals_race is not None:
+            race = self.opening_finals_race
+            initial = self.rankings[0]
+            if (
+                initial.week.week != 1
+                or initial.week.season_index != 0
+                or initial.previous_fingerprint is not None
+                or initial.policy.policy_id != "fax-opening-zero-best15.v1"
+                or race.cutoff_official_ranking_fingerprint != initial.fingerprint
+                or race.eligible_result_count
+                or any(row.points or row.counted_results for row in initial.rows)
+            ):
+                raise ValueError("Invalid opening Race or Official")
+        elif self.rankings[0].rows or self.rankings[0].previous_fingerprint is not None:
             raise ValueError("Native Tour must start with its empty initial ranking")
         if self.rankings[-1].week != ranking_week(self.week):
             raise ValueError("Official ranking and global native clock differ")

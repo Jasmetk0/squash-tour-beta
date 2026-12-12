@@ -546,6 +546,9 @@ def load_saved_calendar_sources(payload: dict, *, run_id: str, branch_id: str,
 
     def key_hash(value):
         return composite_proven_hash(value) if _payload_proof is not None else canonical_hash(value)
+    from beta_engine.infrastructure.db.calendar_native_competition import opening_dependencies
+
+    opening = opening_dependencies(payload.get("content", {}))
     # Exact content-addressed proof reuse is private to a single validated
     # lineage walk. Never retain it across requests/transactions. Tour authority
     # remains independently validated for each revision even on a sporting hit.
@@ -560,6 +563,8 @@ def load_saved_calendar_sources(payload: dict, *, run_id: str, branch_id: str,
             if isinstance(raw_checkpoint_state,dict) and raw_checkpoint_state.get('schema_version') in {'calendar_sporting_checkpoint.v11', 'calendar_sporting_checkpoint.v12', 'calendar_sporting_checkpoint.v13'}
             else {}
         )
+        if opening:
+            native_dependencies.update({k: leaf(("content", k), content.get(k)) for k in opening})
         key = key_hash({'run_id':run_id,'branch_id':branch_id,'run':leaf(('run',),payload.get('run')),
             'components':{k:leaf(('content',k),content.get(k)) for k in ('initial_world','calendar_standalone_match','calendar_player_sporting_checkpoint')},
             'native_dependencies':native_dependencies})
@@ -605,6 +610,7 @@ def load_saved_calendar_sources(payload: dict, *, run_id: str, branch_id: str,
     if tour_proofs is not None:
         content = payload.get("content", {})
         tour_key = key_hash({
+            **{k: leaf(("content", k), content.get(k)) for k in opening},
             "run_id": run_id,
             "branch_id": branch_id,
             "run": leaf(("run",), payload.get("run")),

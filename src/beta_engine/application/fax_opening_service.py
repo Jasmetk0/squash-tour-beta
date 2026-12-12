@@ -175,6 +175,15 @@ class FaxOpeningService:
         )
         return {"saved_revision_id": saved.revision_id, "health_fingerprint": fp}
 
+    def native(self, *, run_id, branch_id, expected_revision_id):
+        from beta_engine.application.fax_native_opening import stage_native_root
+
+        return stage_native_root(
+            self.repository,
+            {"run_id": run_id, "branch_id": branch_id},
+            expected_revision_id,
+        )
+
     def play(self, *, run_id, branch_id, expected_revision_id):
         from beta_engine.application.fax_opening_play import play_opening
 
@@ -182,6 +191,11 @@ class FaxOpeningService:
         rev, packages, world, life = self._load(scope, expected_revision_id)
         if len(packages.package_versions) != 4:
             raise ValueError("Save both Draws before playing the opening pair once")
+        from beta_engine.infrastructure.db.calendar_tour import load_tour
+
+        with self.repository._session_factory() as session:
+            if load_tour(session, **scope) is not None:
+                raise ValueError("Continue the existing native Tour with Next Slot")
         doc, summaries, w2 = play_opening(rev, packages, world, life)
         version = self._install(scope, expected_revision_id, doc, packages)
         saved = self._save(scope, version)

@@ -102,6 +102,11 @@ def prepare_global_slot(
         )
     if command.action == "next-slot" and command.data:
         raise ValueError("Next Slot cannot select an individual match")
+    if getattr(state, "opening_finals_race", None) is not None:
+        from beta_engine.application.fax_native_opening import missing_opening_editions
+
+        if missing := missing_opening_editions(state, revision.saved_revision.payload):
+            raise ValueError("Missing due Saved Draws: " + ", ".join(missing))
     lifecycle = (
         native_inputs[0]
         if native_inputs is not None

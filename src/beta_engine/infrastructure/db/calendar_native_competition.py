@@ -24,6 +24,20 @@ MAX_REPLAY_EVIDENCE = 4096
 MAX_INPUTS_PER_IDENTITY = 4
 
 
+def opening_dependencies(content) -> list[str]:
+    """Extra proof inputs only for the native FAX root and its successors."""
+    component = content.get("calendar_player_sporting_checkpoint")
+    state = component.get("state") if isinstance(component, dict) else None
+    root = state.get("competition_root", state) if isinstance(state, dict) else None
+    if isinstance(root, dict) and root.get("schema_version") == "fax_sporting_root.v1":
+        return [
+            "run_package_state",
+            "application_validation_slots",
+            "tournament_application_submissions",
+        ]
+    return []
+
+
 def _raw_global_inputs(payload, payload_proof=None):
     content = payload['content']
     binding_members = {
@@ -31,7 +45,7 @@ def _raw_global_inputs(payload, payload_proof=None):
         'branch_id': payload.get('branch', {}).get('branch_id'),
         'calendar': payload.get('run', {}).get('run_calendar'),
         'population_clock_origin': payload.get('run', {}).get('run_calendar_content_origin'),
-        **{key: content.get(key) for key in ('initial_world', 'calendar_standalone_match', 'run_prospect_source')},
+        **{key: content.get(key) for key in ('initial_world', 'calendar_standalone_match', 'run_prospect_source', *opening_dependencies(content))},
     }
     binding = _composite_hash(payload_proof, binding_members) or canonical_hash(binding_members)
     histories = []
@@ -76,7 +90,7 @@ def _composite_hash(payload_proof, members):
              'run_prospect_source': ('content', 'run_prospect_source')}
     texts = {}
     for key, value in members.items():
-        text = span(payload_proof, paths[key]) if value is not None else None
+        text = span(payload_proof, paths.get(key, ("content", key))) if value is not None else None
         if text is None:
             # Small or absent values: encode the decoded value as canonical_hash does.
             text = json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
@@ -317,7 +331,7 @@ def _verify_competition_payload(payload, checkpoint, evidence=None, *, verified_
         if command.action in {"transition", "season-transition"}:
             if command.data or command.edition_id is not None:
                 raise ValueError("Natural transition cannot contain Edition inputs")
-            ctx = (clock, None, world, next(h for h in reversed(health) if h.week.ordinal <= cp.week.ordinal), cp, cp, evidence)
+            ctx = (clock, SimpleNamespace(saved_revision=SimpleNamespace(payload=payload)), world, next(h for h in reversed(health) if h.week.ordinal <= cp.week.ordinal), cp, cp, evidence)
             blockers = service._transition_blockers(
                 previous, ctx, season=command.action == "season-transition"
             )
@@ -528,7 +542,7 @@ def authenticated_global_prefix(payload, checkpoint, state, prefix):
     if checkpoint.competition_root != old_cp.competition_root or state.competition_root_tour != old_tour.competition_root_tour or state.receipts[:len(old_tour.receipts)] != old_tour.receipts:
         return None
     before, after = old_payload["content"], payload["content"]
-    if any(before.get(k) != after.get(k) for k in ("initial_world", "calendar_standalone_match", "run_prospect_source")):
+    if any(before.get(k) != after.get(k) for k in ("initial_world", "calendar_standalone_match", "run_prospect_source", *opening_dependencies(before))):
         return None
     for key in ("player_lifecycle", "player_health_state"):
         old_states = before[key]["states"]

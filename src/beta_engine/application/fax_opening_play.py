@@ -105,6 +105,13 @@ class OpeningIntake:
     records: tuple = ()
 
 
+def opening_schedule(source):
+    rounds = source.draw.qualification_brackets[0].bracket_size.bit_length() - 1
+    return NativeCanonicalRoundSchedule(
+        qualification=tuple(range(1, rounds + 1)), main=(4, 5, 6, 7, 8)
+    )
+
+
 def _tour(revision, packages, world, life):
     expected = build_draws(revision.payload, packages, world, life)
     require_document(packages, expected)
@@ -137,10 +144,7 @@ def _tour(revision, packages, world, life):
             source_saved_content_hash=revision.content_hash,
             calendar=life.week.calendar,
         )
-        rounds = source.draw.qualification_brackets[0].bracket_size.bit_length() - 1
-        schedule = NativeCanonicalRoundSchedule(
-            qualification=tuple(range(1, rounds + 1)), main=(4, 5, 6, 7, 8)
-        )
+        schedule = opening_schedule(source)
         binding = NativeCanonicalDrawBinding.from_plan(plan, schedule)
         edition = edition_from_saved_plan(
             plan,
@@ -206,7 +210,7 @@ def _play(tour, world, life, health, head):
     return checkpoint
 
 
-def _publish(life, publication, results):
+def opening_ranking(life, publication):
     # Carry YW31 ranks forward with no intervening results. Later professionals
     # enter the zero-point list with their Saved stable tokens.
     policy = publication.policy
@@ -234,6 +238,16 @@ def _publish(life, publication, results):
             for i, p in enumerate(ordered, 1)
         ),
     )
+    return w1
+
+
+def _publish(life, publication, results):
+    w1 = opening_ranking(life, publication)
+    week = w1.week
+    policy = publication.policy
+    pros = [
+        p for p in life.players if isinstance(p, CalendarInitialProfessionalIdentity)
+    ]
     players = tuple(
         CalendarRankingPlayer(
             player_id=p.player_id,

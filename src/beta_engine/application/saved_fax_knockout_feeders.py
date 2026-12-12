@@ -185,6 +185,22 @@ def read_saved_fax_draw(payload, *, run_id, branch_id, season, event_id):
         (r for r in component.get("draw_authorities", ()) if r["event_id"] == event_id),
         None,
     )
+    root = (
+        payload["content"]
+        .get("calendar_player_sporting_checkpoint", {})
+        .get("state", {})
+    )
+    if root.get("schema_version") == "calendar_sporting_checkpoint.v13":
+        root = root["competition_root"]
+    if (
+        root.get("schema_version") == "fax_sporting_root.v1"
+        and root.get("package_fingerprint") == packages.fingerprint
+    ):
+        if inputs or draw:
+            raise ValueError("Ambiguous opening Draw authority")
+        from beta_engine.application.fax_native_opening import saved_opening_draw
+
+        return saved_opening_draw(packages, calendar, event)
     if inputs is None or draw is None:
         raise ValueError("Manual Save of canonical Draw Input and Draw is required")
     source = FaxReferencePlayerDraw(

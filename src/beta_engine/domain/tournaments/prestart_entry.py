@@ -221,3 +221,15 @@ def canonical_announcement_week(binding):
     ):
         raise ValueError("Draw differs from the frozen historical Entry source")
     return historical.announcement.effective
+
+
+def has_prestart_notice(authority):
+    """Only an authenticated canonical Draw can carry an earlier announcement."""
+    from beta_engine.domain.calendar.prestart_week import PrestartWeek
+
+    notice = authority.edition.announcement_week
+    return (
+        isinstance(notice, PrestartWeek)
+        and authority.canonical_binding is not None
+        and canonical_announcement_week(authority.canonical_binding) == notice
+    )

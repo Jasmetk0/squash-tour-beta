@@ -4,7 +4,15 @@ Master v90 §§31.3 and 31.41 and the [test policy](PRE_ALPHA_TEST_POLICY.md)
 separate the release-scale Shell check from the routine 64-player browser
 workflow. The calendar workflow now schedules one dedicated Chromium job for
 `shell_1000` on the exact candidate commit. The ordinary Shell workflow, Fast
-CI and the original browser driver keep their existing settings.
+CI and the browser driver keep their existing settings.
+
+The [first browser attempt](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48991720965/job/150687906560)
+stopped at the shared-fork alert before population creation. It displayed
+`Saved player HEAD belongs to another Run/Branch` as returned by the production
+Run Home reader. This candidate takes the same single expectation correction
+as [#2081](https://github.com/Jasmetk0/squash-tour-beta/commit/b3e673c619efc99ee25f57fa9e13ed9e0e8251e6).
+The direct HTTP 409, exact `saved_players_inventory_unavailable` code and
+visible alert assertions remain mandatory. No fallback or extra wait is used.
 
 ## Reproduce the dedicated component
 

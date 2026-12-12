@@ -312,7 +312,11 @@ jobs:
                   print(json.dumps({key: report[key] for key in keys if key in report}, indent=2))
           for log in sorted(root.glob("*.log")):
               print(str(log))
-              print("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-80:]))
+              lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+              if len(lines) > 80 and os.environ["BROWSER_COMPONENT"] == "shell-1000-browser":
+                  # Playwright can append a long accessibility tree below its exception.
+                  print("\n".join(lines[:40]))
+              print("\n".join(lines[-80:]))
           if os.environ["BROWSER_COMPONENT"] == "shell-1000-browser":
               for name in ("api.log", "web.log", "failure.txt"):
                   log = root / "browser" / name

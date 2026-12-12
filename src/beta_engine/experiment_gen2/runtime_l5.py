@@ -304,6 +304,7 @@ class L5Runtime(L2Runtime):
         if self.k27_enabled and (not enabled() or LIFE_WINDOW):
             raise G2Unsupported("K-27 needs G2_L5=1 and no G2_L5_LIFE override")
         self.fax = None
+        self._fax_open = False
         self._activate_k27 = self.k27_enabled
         self._evict = False
         self._mirror_memo, self._mirror_seen = _MirrorMemo(), {}
@@ -347,7 +348,19 @@ class L5Runtime(L2Runtime):
                 raise G2IntegrityError("Branch pointer has no authenticated fork from this sporting Branch")
         if header.get("sporting_branch_id", self.branch_id) != self.branch_id:
             raise G2IntegrityError("Revision belongs to another sporting Branch")
-        self._decode(rid, root, header)
+        if (semantic and not self._replay and os.getenv("G2_FAX_OPEN") == "1"
+                and os.getenv("G2_FAX_W21") == "1" and os.getenv("G2_FAX_V4") == "1"
+                and self.k27_enabled and "experiment_gen2_fax" in header["components"]):
+            from beta_engine.experiment_gen2.fax_open import batch_collections
+
+            with batch_collections():
+                self._fax_open = True
+                try:
+                    self._decode(rid, root, header)
+                finally:
+                    self._fax_open = False
+        else:
+            self._decode(rid, root, header)
 
     def _decode(self, rid, root, header):
         from beta_engine.domain.calendar.run_calendar import RunCalendar
@@ -477,7 +490,12 @@ class L5Runtime(L2Runtime):
         events = []
         for digest in part["window"]:
             text = blobs[digest]
-            event = _event_model(json.loads(text)).model_validate_json(text)
+            if self._fax_open:
+                from beta_engine.experiment_gen2.fax_open import read_event
+
+                event = read_event(text)
+            else:
+                event = _event_model(json.loads(text)).model_validate_json(text)
             self._remember(event, digest)
             events.append(event)
         frame = manifest["frame"]
@@ -600,7 +618,12 @@ class L5Runtime(L2Runtime):
         known = self._digests.get(id(event))
         if known is not None and known[0] is event and known[2] is not None:
             return known[2]
-        return u_text(event.model_dump(mode="json"))
+        text = u_text(event.model_dump(mode="json"))
+        # K-24 already re-encodes each event. Also reject ambiguous JSON
+        # (e.g. duplicate keys) before any decoded value can escape open.
+        if self._fax_open and (known is None or known[0] is not event or digest_text(text) != known[1]):
+            raise G2IntegrityError("Ambiguous or noncanonical FAX checkpoint event")
+        return text
 
     def list_manifest(self, seq_name, objs):
         seq = self._seq_commit(seq_name, objs)

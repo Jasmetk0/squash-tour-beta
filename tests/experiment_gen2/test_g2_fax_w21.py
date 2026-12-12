@@ -175,5 +175,16 @@ def test_pair_from_binding_w14_to_w21(tmp_path):
         previous = row["end"]
     assert sha(source) == origin
     check_reports(folder, reports, reference)
+    if os.getenv("G2_FAX_OPEN") == "1":
+        recorded = ROOT / "docs/diagnostics/experiment_gen2_fax_w21"
+        proof = json.loads((recorded / "reports.json").read_text())
+        for phase in PHASES:
+            actual, baseline = reports[phase], proof["reports"][phase]
+            timing = {"VmHWM", "VmRSS", "blocks", "open", "cpu", "wall", "replay_seconds"}
+            assert {k: v for k, v in actual.items() if k not in timing} == {
+                k: v for k, v in baseline.items() if k not in timing
+            }, phase
+        assert (folder / "matches.jsonl").read_bytes() == (recorded / "matches.jsonl").read_bytes()
+        assert sha(db) == proof["w21_sqlite_sha256"]
     data = {"w14_sqlite_sha256": origin, "w21_sqlite_sha256": sha(db), "reports": reports}
     (folder / "reports.json").write_text(json.dumps(data, sort_keys=True, indent=2) + "\n")

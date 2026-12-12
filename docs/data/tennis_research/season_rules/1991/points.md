@@ -1,5 +1,5 @@
 # 1991 — pracovní bodová evidence
-Všechny sazby níže N, zdroj 91-S4, Iteration 2 (1991). Nejde o oficiální tabulku. Finanční štítky pouze označení zdroje, nikoli ověřené limity ani druh fondu. Q = bonus za postup dle rekonstrukce. QR1–QR3 neověřeny.
+Bodové sazby níže N, zdroj 91-S4, Iteration 2 (1991). Nejde o oficiální tabulku. Finanční štítky pouze označení zdroje, nikoli ověřené limity ani druh fondu. Q = bonus za postup dle rekonstrukce. QR1–QR3 neověřeny.
 
 ## Grand Slam, MD128
 | Třída | W | F | SF | QF | R16 | R32 | R64 | R128 | Q |
@@ -47,7 +47,21 @@ D: skutečná singlová finanční evidence ATP S7 (vizuálně, PDF s. 20), fond
 | RR | 1 | 115,000 |
 | RR | 0 | 55,000 (dvakrát) |
 
-O: pozorované částky odpovídají 55,000 účast + 60,000 za RR výhru, 220,000 za SF výhru, 625,000 za F výhru. Součet 2,225,000, rozdíl proti deklarovanému fondu 25,000; příčina N, nevyplňovat odhadem. Jde o matematickou rekonstrukci skutečných odměn, nikoli důkaz nominálního předpisu.
+### Kontrola odměn 12. 12. 2026
+
+**D v rozsahu dobové zprávy.** Podle [91-S24](sources.md) uvádí UPI všechny čtyři běžné složky včetně 220 000 USD za vítězství v semifinále. [Sezonní audit](https://github.com/Jasmetk0/squash-tour-beta/blob/95a2ff2a8affc3246153e9d7121b678bb65aeb86/docs/data/tennis_research/seasons/1991/profiles/atp_finals.md) pracuje s indexovaným textem. Původní finanční předpis zůstává nedostupný.
+
+| Složka | Sazba v USD | Počet při plném programu | Součet v USD |
+| --- | ---: | ---: | ---: |
+| Účast | 55 000 | 8 | 440 000 |
+| Výhra ve skupině | 60 000 | 12 | 720 000 |
+| Výhra v semifinále | 220 000 | 2 | 440 000 |
+| Výhra ve finále | 625 000 | 1 | 625 000 |
+| **Celkem** | | | **2 225 000** |
+
+**O z kontroly všech osmi částek.** Každému vyplacenému součtu v S7 odpovídá účast a počet výher podle tabulky. Vítěz se dvěma výhrami ve skupině dostal 1 020 000 USD. Třetí výhra by zvýšila jeho částku na maximum 1 080 000 USD uvedené v S24. Celkový fond tím nelze dorovnat. Při stejných osmi účastnících a úplném programu se každá z dvanácti skupinových odměn vyplatí právě jednou bez ohledu na výsledky.
+
+**N.** Rozdíl 25 000 USD proti deklarovaným 2 250 000 USD zůstává bez doloženého příjemce a účelu. Nezapočítávat jej automaticky jako odměnu rezervy. Body, bonusy a zahrnutí do Best 14 zůstávají samostatnými otázkami.
 
 ## Satellites
 S4 popisuje tři běžné legs a Masters; u 32-draw pracovní circuit points (W/F/SF/QF/R16/R32/Q bonus/Q porážka): běžné legs 21/15/10/6/3/1/1/0.5, Masters 31/23/16/10/5/1/1/0.5. N. Samostatná převodní matice podle finanční třídy není přepsána: např. 15K+H/25K má při CP16 hodnotu 4 a při CP17 hodnotu 3; nemonotónnost vyžaduje dobový zdroj. Nepoužívat pro výpočet ATP bodů bez ověření.

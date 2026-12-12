@@ -8,15 +8,15 @@
 | 3. Body | Závislost na finanční třídě a kategorii; rekonstruovaná iterace 1991 rozšiřuje GS a zvyšuje Finals; viz [points.md](points.md). | D princip S1; N sazby S4 |
 | 4. Bonusy a povinné výsledky | Bonus podle rankingu poraženého soupeře. Povinné GS, sankční nuly a přesné sazby sporné/neověřené. | D S1; R S4/S5 |
 | 5. Platnost | 52 týdnů; od 1991 oficiální year-end po singlovém a deblovém šampionátu v listopadu, nikoli nutně poslední prosincové vydání. Přesné datum prvního použití N. | D S1/S6 |
-| 6. Finals/Race | Frankfurt 12.–17.11., 8 účastníků, dvě čtyřčlenné skupiny, SF a F. Nejvýše postavený účastník byl světová dvojka, jednička chyběla; není důkaz přesné priority náhradníků. Champions Race až 2000. | D S6–S10; nominální cutoff N |
+| 6. Finals/Race | Frankfurt 12.–17.11., 8 účastníků, dvě čtyřčlenné skupiny, SF a F. Po odstoupení světové jedničky nastoupil náhradník nasazený jako č. 8. Skutečné nasazení neurčuje pořadí rezerv. Champions Race až 2000. | D S6–S10, S24–S25. Nominální cutoff N |
 | 7. Entry | Ranking slouží k přijetí; datum uzávěrky, cutoff a seznam čekatelů 1991 N. | D S6 obecně, N konkrétní |
 | 8. Vstupy | WC/Q/LL skutečně doloženy v losu Wimbledon 1991. DA/SE/PR obecná pravidla a kvóty N. | D S11 konkrétní los |
 | 9. Nasazení, BYE | Wimbledon 16 seedů, bez volných pozic v doloženém main losu. Sekundární rekonstrukce uvádí po prohře v prvním hraném kole po BYE body prvního kola. Normativní ATP algoritmus N. | D S11, N S4 |
 | 10. Struktura | Wimbledon 128, Frankfurt 8; tabulky uvádějí 32/64/128, nikoli úplný seznam legálních losů. Q kapacity a kvóty N. | D S7/S11, N S4 |
 | 11. Formát | Frankfurt RR a SF BO3, F BO5; Wimbledon main BO5, pátá sada s výhodou (např. první kolo Champion 12:10). Nezobecňovat na všechny ATP/GS. | D S7/S8/S9/S11 |
-| 12. Program | Frankfurt RR 12.–15.11. (O z data turnaje, doložené hry a sobotních SF), SF 16.11., F 17.11. Jde o rekonstrukci konkrétního programu, ne normu pro celý okruh. | D S7–S10, O okno RR |
+| 12. Program | Frankfurt 11. 11. prezentace, 12. 11. začátek hry. Poslední skupinové zápasy 15. 11. a SF 16. 11. byly avizovány během turnaje. F 17. 11. Úplný rozpis před startem chybí. | D S7–S10, S24–S25, O rekonstrukce RR |
 | 13. Povinnosti a sankce | Pozdní odstoupení a počítaná nula podle S4 jsou N pro 1991; závazky a výjimky top hráčů z oznámení 1989 nepovažovat za aktuální normu bez doložení. | N S4/S12 |
-| 14. Finance | Frankfurt deklarovaný fond USD 2,250,000; pozorovaná singlová distribuce v [points.md](points.md). Finanční třída ovlivňuje body; hranice tříd, poplatky, H a distribuce běžných turnajů N. | D S1/S7/S10, N detaily |
+| 14. Finance | Frankfurt deklarovaný fond USD 2,250,000; dobové sazby a kontrola osmi částek v [points.md](points.md). Finanční třída ovlivňuje body; hranice tříd, poplatky, H a distribuce běžných turnajů N. | D S1/S7/S10/S24, N detaily |
 | 15. Licence | Předpis přidělování týdnů, změn kategorie a převodů licencí pro 1991 nenalezen. | N |
 | 16. Grand Slamy | Vlastní pravidla GS; Wimbledon dokládá jiný režim rozhodující sady než oznámená ATP norma 1990. GS rankingové třídy se pravděpodobně změnily (S4). | D S11/S12, N přesná bodová norma |
 | 17. Způsobilost | Minimální věk, členství, omezení podle věku a zdravotní podmínky N; nepřenášet současné předpisy. | N |

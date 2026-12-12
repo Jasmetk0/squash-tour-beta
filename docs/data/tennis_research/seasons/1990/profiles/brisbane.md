@@ -78,3 +78,21 @@ Nová archivní cesta: [Tennis Australia – instituce a popis sbírky](https://
 - [AP, The Elk City Daily News, 3.1.1990, s. 11](https://gateway.okhistory.org/ark:/67531/metadc2375331/m1/11/) dokládá výsledek Arias–Woodforde v prvním kole a dřívější zápas Muster–Pistolesi na centrálním kurtu. Přesná data zápasů zpráva výslovně neuvádí. Uvádí event částku 150 000 USD bez rozlišení prize money a finančního závazku. Nominální program kol a kvalifikace zůstávají otevřené.
 
 - [L’Express, 6.1.1990, tištěná s. 13, PDF s. 17](https://doc.rero.ch/record/70685/files/1990-01-06.pdf#page=17) uvádí výhru Potiera nad Rossetem v osmifinále a následnou výhru Fleuriana nad Potierem 6:3, 3:6, 6:1 ve čtvrtfinále. Dokládá průběh před vydáním, přesná data zápasů a původní plán zůstávají otevřené.
+
+
+### 9. Kvalifikanti, kontrola dat a odměn — 2026-12-12
+
+V [přepisu singlového losu EN](https://en.wikipedia.org/w/index.php?title=1990_Australian_Men%27s_Hardcourt_Championships_%E2%80%93_Singles&oldid=1284187703) a [přepisu DE](https://de.wikipedia.org/wiki/Australian_Men%E2%80%99s_Hardcourt_Championships_1990#Ergebnisse) se všechny čtyři značky Q shodují. Pozice jsou číslované shora od 1 a označují skutečné umístění v hlavním losu.
+
+| Pozice Main | Hráč | Soupeř v R32 | Výsledek kvalifikanta |
+|---:|---|---|---|
+| 2 | Per Henricsson | Sergi Bruguera | prohra v R32 |
+| 12 | Xavier Daufresne | John Fitzgerald | prohra v R32 |
+| 18 | Alexander Mronz | Mark Koevermans | prohra v R32 |
+| 31 | Udo Riglewski | Lars Wahlgren | výhra v R32, prohra v R16 s Jeanem-Philippem Fleurianem |
+
+[Livetenis, profil Daufresna](https://www.livetenis.ro/atp/xavier-daufresne/) výslovně označuje jeho vstup z kvalifikace a u zápasu s Fitzgeraldem uvádí 2.1., ve shodě s GoTennis. Shodný původ obou databází nelze vyloučit. Hráče lze přiřadit k pozicím v odehraném Main, stále chybí čísla kvalifikačních větví, soupeři, výchozí listina a termíny Q. Q32 zůstává sekundární hlavičkový údaj.
+
+[SteveG Tennis](https://www.stevegtennis.com/head-to-head/men/Jimmy_Arias/Mark_Woodforde/) uvádí pro Arias–Woodforde 1.1., což je současně datum začátku turnaje. [GameSetPredict](https://www.gamesetpredict.com/tournament/adelaide-1990-atp/) uvádí 1.1. i u pozdějších kol, včetně finále nezávisle doloženého na 7.1. [TennisTemple](https://en.tennistemple.com/match/arias-fleurian-adelaide-1990/416957/) uvádí 4.1. u semifinále Arias–Fleurian, GoTennis uvádí 6.1. a L’Express z 6.1. dokládá předchozí čtvrtfinále Fleurian–Potier bez přesného dne. Pro Arias–Woodforde proto přesný den zůstává nezjištěn. Jde o kontrolu skutečného průběhu, nominální harmonogram je stále otevřený.
+
+[Daily Iowan, 9.1., PDF s. 9](https://dailyiowan.lib.uiowa.edu/DI/1990/di1990-01-09.pdf#page=9) dává v přehledu výdělků ATP do 7.1. finalistovi Ariasovi 10 600 USD a semifinalistům Bruguerovi 6 250 USD a Fleurianovi 7 162 USD. V [přepisu deblového losu EN](https://en.wikipedia.org/w/index.php?title=1990_Australian_Men%27s_Hardcourt_Championships_%E2%80%93_Doubles&oldid=1284187701) Arias ani Bruguera nefigurují. Fleurian skončil s Cédricem Piolinem v prvním kole čtyřhry. Částky 10 600 (F) a 6 250 (SF) proto mají oporu jako kandidáti pro singl. Rozdíl 912 USD je slučitelný s deblovým příjmem Fleuriana, chybí však původní rozpis pro přesné přidělení rozdílu. Kandidáty nezavádět jako sazby do enginu. Stav profilu zůstává 2/9.

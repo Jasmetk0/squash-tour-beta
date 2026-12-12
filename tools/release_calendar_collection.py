@@ -3,11 +3,14 @@ from __future__ import annotations
 
 from collections import Counter
 from pathlib import Path
-import re
 
 from tools.release_calendar_checks import require
 
-NODE_LINE = re.compile(r"^[^\s]+\.py::[^\s]+$")
+
+def is_node_line(line: str) -> bool:
+    # Linear parsing also bounds work for a malformed very long collection line.
+    path, separator, name = line.partition(".py::")
+    return bool(path and separator and name) and not any(char.isspace() for char in line)
 
 
 def validate_collection(path: Path, selectors: tuple[str, ...] | list[str]) -> dict:
@@ -19,7 +22,7 @@ def validate_collection(path: Path, selectors: tuple[str, ...] | list[str]) -> d
     except UnicodeDecodeError as error:
         raise ValueError("Collection log must be UTF-8") from error
     require("\x00" not in text, "Collection log must be UTF-8")
-    actual = [line.strip() for line in text.splitlines() if NODE_LINE.fullmatch(line.strip())]
+    actual = [line.strip() for line in text.splitlines() if is_node_line(line.strip())]
     require(bool(selectors) and len(set(selectors)) == len(selectors),
             "Missing or duplicate planned collection nodes")
     require(Counter(actual) == Counter(selectors), "Collection exact nodes differ")

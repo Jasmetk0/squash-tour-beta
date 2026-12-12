@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import gc
 import json
+import shutil
+import sqlite3
 
 import pytest
 
@@ -13,10 +16,10 @@ from beta_engine.domain.run_revisions import saved_revision_content_hash
 from tests.application.test_saved_revision_history import _id_factory, _repository
 from tools.release_calendar_import_diagnostic import (
     CASES, ROW_FIELDS, TARGET, CapturedCase, acceptance_status, confirm_request,
-    expected_input_bytes, read_signed_rows, require_preserved, saved_calendar,
+    expected_input_bytes, read_evidence_signed_rows, read_signed_rows, require_preserved, saved_calendar,
     source_document, source_registry, validate_source_input, verified_payload,
 )
-from tools.release_evidence import sha256_file
+from tools.release_evidence import artifact, sha256_file
 
 SCOPE = ("run-one", "branch-one")
 
@@ -188,3 +191,84 @@ def test_synthetic_http_guard_rejects_scope_transport_and_command_changes(field,
     case = CapturedCase("full_unresolved", {"http": [record]})
     with pytest.raises(ValueError):
         case.request("probe", ("GET", "/scope", None, {200}))
+
+
+@pytest.mark.parametrize("valid_schema", [True, False], ids=["read-success", "read-error"])
+def test_signed_row_reader_closes_real_connection_on_success_and_error(tmp_path, monkeypatch, valid_schema):
+    database = tmp_path / "reader.db"
+    setup = sqlite3.connect(database)
+    try:
+        if valid_schema:
+            setup.execute("CREATE TABLE branch_saved_revisions (" + ", ".join(ROW_FIELDS) + ")")
+            setup.execute(
+                "INSERT INTO branch_saved_revisions (revision_id, run_id, branch_id, sequence) "
+                "VALUES (?, ?, ?, ?)", ("reader-revision", *SCOPE, 1),
+            )
+            setup.commit()
+    finally:
+        setup.close()
+
+    connect = sqlite3.connect
+    opened = []
+
+    def tracked_connect(*args, **kwargs):
+        connection = connect(*args, **kwargs)
+        opened.append(connection)
+        return connection
+
+    monkeypatch.setattr("tools.release_calendar_import_diagnostic.sqlite3.connect", tracked_connect)
+    try:
+        if valid_schema:
+            rows = read_signed_rows(database, SCOPE)
+            assert len(rows) == 1 and rows[0]["revision_id"] == "reader-revision"
+        else:
+            with pytest.raises(sqlite3.OperationalError, match="no such table"):
+                read_signed_rows(database, SCOPE)
+        assert len(opened) == 1
+        with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+            opened[0].execute("SELECT 1")
+    finally:
+        for connection in opened:
+            connection.close()
+
+
+@pytest.mark.parametrize("include_shm", [True, False], ids=["with-shm", "without-shm"])
+def test_sealed_wal_evidence_is_read_from_copy_without_changing_original_bytes(tmp_path, include_shm):
+    live, root = tmp_path / "live", tmp_path / "bundle"
+    live.mkdir()
+    root.mkdir()
+    writer = sqlite3.connect(live / "run.db")
+    try:
+        assert writer.execute("PRAGMA journal_mode=WAL").fetchone()[0] == "wal"
+        writer.execute("PRAGMA wal_autocheckpoint=0")
+        writer.execute("CREATE TABLE branch_saved_revisions (" + ", ".join(ROW_FIELDS) + ")")
+        writer.execute(
+            "INSERT INTO branch_saved_revisions (revision_id, run_id, branch_id, sequence) "
+            "VALUES (?, ?, ?, ?)", ("wal-revision", *SCOPE, 1),
+        )
+        writer.commit()
+        live_before = {path.name: path.read_bytes() for path in live.iterdir()}
+        assert set(live_before) == {"run.db", "run.db-wal", "run.db-shm"}
+        assert len(live_before["run.db-wal"]) > 32
+        assert b"branch_saved_revisions" not in live_before["run.db"]
+        for path in live.iterdir():
+            if include_shm or path.name != "run.db-shm":
+                shutil.copyfile(path, root / path.name)
+        before = {path.name: path.read_bytes() for path in root.iterdir()}
+        manifest = {path.name: artifact(root, path) for path in root.iterdir()}
+        for _ in range(2):
+            rows = read_evidence_signed_rows(root, manifest["run.db"], manifest, SCOPE)
+            assert len(rows) == 1 and rows[0]["revision_id"] == "wal-revision"
+            gc.collect()
+            assert {path.name: path.read_bytes() for path in root.iterdir()} == before
+        for suffix in ("-wal", "-shm"):
+            if "run.db" + suffix not in manifest:
+                continue
+            incomplete = {name: reference for name, reference in manifest.items()
+                          if name != "run.db" + suffix}
+            with pytest.raises(ValueError, match="Unmanifested SQLite companion"):
+                read_evidence_signed_rows(root, manifest["run.db"], incomplete, SCOPE)
+        assert {path.name: path.read_bytes() for path in root.iterdir()} == before
+        assert {path.name: path.read_bytes() for path in live.iterdir()} == live_before
+    finally:
+        writer.close()

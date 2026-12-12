@@ -185,28 +185,33 @@ def test_semantic_synthetic_bundle_requires_both_collection_and_execution(tmp_pa
 
 
 @pytest.mark.parametrize("mutation", [
-    "missing", "extra", "duplicate", "replace", "summary-only", "file-counts", "truncated",
+    pytest.param(lambda nodes: nodes[:-1], id="missing"),
+    pytest.param(
+        lambda nodes: [
+            *nodes, "tests/domain/test_calendar_official_ranking.py::test_unrequested",
+        ],
+        id="extra",
+    ),
+    pytest.param(lambda nodes: [*nodes, nodes[0]], id="duplicate"),
+    pytest.param(
+        lambda nodes: [
+            "tests/domain/test_calendar_official_ranking.py::test_unrequested", *nodes[1:],
+        ],
+        id="replace",
+    ),
+    pytest.param(lambda _nodes: [], id="summary-only"),
+    pytest.param(
+        lambda _nodes: ["tests/domain/test_calendar_official_ranking.py: 5"],
+        id="file-counts",
+    ),
+    pytest.param(lambda nodes: [nodes[0][:-2], *nodes[1:]], id="truncated"),
 ])
 def test_rehashed_collection_cannot_borrow_a_green_junit_for_different_nodes(tmp_path, mutation):
     root, report = semantic_fixture(tmp_path, "semantic-ranking")
     validate_component(root / "result.json", SHA)
     nodes = list(COMPONENTS["semantic-ranking"]["selectors"])
-    count = len(nodes)
-    if mutation == "missing":
-        nodes.pop()
-    elif mutation == "extra":
-        nodes.append("tests/domain/test_calendar_official_ranking.py::test_unrequested")
-    elif mutation == "duplicate":
-        nodes.append(nodes[0])
-    elif mutation == "replace":
-        nodes[0] = "tests/domain/test_calendar_official_ranking.py::test_unrequested"
-    elif mutation == "summary-only":
-        nodes.clear()
-    elif mutation == "file-counts":
-        nodes = ["tests/domain/test_calendar_official_ranking.py: 5"]
-    else:
-        nodes[0] = nodes[0][:-2]
-    emit(root / "collect.log", collection_bytes(nodes, claimed_count=count))
+    changed = mutation(nodes)
+    emit(root / "collect.log", collection_bytes(changed, claimed_count=len(nodes)))
     save_report(root, report)
     with pytest.raises(ValueError):
         validate_component(root / "result.json", SHA)
@@ -224,31 +229,40 @@ def test_collection_order_does_not_change_the_exact_declared_set(tmp_path):
 
 
 @pytest.mark.parametrize("mutation", [
-    "missing-command", "filter", "execute-instead", "timeout",
-    "failed-exit", "wrong-order", "missing-role", "wrong-role", "pr-filter",
+    pytest.param(lambda report: report["commands"].pop(0), id="missing-command"),
+    pytest.param(
+        lambda report: report["commands"][0]["argv"].extend(["-k", "none"]),
+        id="filter",
+    ),
+    pytest.param(
+        lambda report: report["commands"][0]["argv"].remove("--collect-only"),
+        id="execute-instead",
+    ),
+    pytest.param(
+        lambda report: report["commands"][0].update(timeout_seconds=600),
+        id="timeout",
+    ),
+    pytest.param(
+        lambda report: report["commands"][0].update(returncode=1),
+        id="failed-exit",
+    ),
+    pytest.param(lambda report: report["commands"].reverse(), id="wrong-order"),
+    pytest.param(lambda report: report["evidence"].pop("collection"), id="missing-role"),
+    pytest.param(
+        lambda report: report["evidence"].update(collection={"path": "main.log"}),
+        id="wrong-role",
+    ),
+    pytest.param(
+        lambda report: report["commands"][0]["environment_overrides"].update(
+            GITHUB_EVENT_NAME="pull_request",
+        ),
+        id="pr-filter",
+    ),
 ])
 def test_rehashed_collection_must_use_the_recorded_exact_command_and_role(tmp_path, mutation):
     root, report = semantic_fixture(tmp_path)
     validate_component(root / "result.json", SHA)
-    collect = report["commands"][0]
-    if mutation == "missing-command":
-        report["commands"].pop(0)
-    elif mutation == "filter":
-        collect["argv"].extend(["-k", "none"])
-    elif mutation == "execute-instead":
-        collect["argv"].remove("--collect-only")
-    elif mutation == "timeout":
-        collect["timeout_seconds"] = 600
-    elif mutation == "failed-exit":
-        collect["returncode"] = 1
-    elif mutation == "wrong-order":
-        report["commands"].reverse()
-    elif mutation == "missing-role":
-        del report["evidence"]["collection"]
-    elif mutation == "wrong-role":
-        report["evidence"]["collection"] = {"path": "main.log"}
-    else:
-        collect["environment_overrides"]["GITHUB_EVENT_NAME"] = "pull_request"
+    mutation(report)
     save_report(root, report)
     with pytest.raises(ValueError):
         validate_component(root / "result.json", SHA)

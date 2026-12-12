@@ -13,18 +13,20 @@ Main 26.8.–8.9.1991 místně dle oficiálních ATP a ITF archivů, předturnaj
 
 ### H — Harmonogram
 
-R128/R64/R32/R16/QF/SF/F. Main los proběhl ve čtvrtek 22.8. dle dobového LA Times 23.8. (hodina neověřena). Předturnajový LA Times 26.8. oznamuje úvodní pondělní program; AP v Observer 30.8. potvrzuje čtvrteční R64 29.8. Oficiální USTA retrospektiva potvrzuje R16 v pondělí Labor Day 2.9.; Washington Post 8.9. informuje o sestavě mužského F po sobotních SF, LA Times 9.9. o nedělním F 8.9. Dílčí plán a skutečné termíny rozlišeny. Úplná nominální denní okna všech Main a Q kol a přestávek neověřena.
+R128/R64/R32/R16/QF/SF/F. Main los proběhl ve čtvrtek 22.8. dle dobového LA Times 23.8. (hodina neověřena). Předturnajový LA Times 26.8. oznamuje úvodní pondělní program. Úsek Stichova losu je časově doložen samostatně. Ve středu 28. 8. před večerním zápasem druhého kola (R64) odstoupil Jimmy Brown pro dehydrataci. Stich tak postoupil do R32. V pátek 30. 8. už v R32 odehrál pět setů s MaliVai Washingtonem. AP v deníku Observer 30.8. potvrzuje další hru v R64 ve čtvrtek 29.8. Oficiální USTA retrospektiva potvrzuje R16 v pondělí Labor Day 2.9.; Washington Post 8.9. informuje o sestavě mužského F po sobotních SF, LA Times 9.9. o nedělním F 8.9. Úplná nominální denní okna všech Main a Q kol a přestávek neověřena.
 
 ### E — Vstup
 
 Úplný sekundární EN Main přepis označuje 16 Q (Stafford, Montana, Michibata, Schapers, Williamson, Crow, Castle, Sapsford, Simian, Youl, Madsen, Brown, Ondruska, Engel, Layendecker, Laurendeau) a 8 WC (Pugh, Adams, Connors, Joyce, Witt, Martin, Leach, Palmer). USTA retrospektiva přímo potvrzuje WC Connorse. Zbývajících 104 pozic bez vstupní značky nejsou samy o sobě doložené DA; PR, SE či jiné historické vstupy a nominální rezerva LL neověřeny. Nominální plán 104 DA + 16 Q + 8 WC je kompatibilní s pozorovanými značkami, nikoli nezávisle doložen. Main los 22.8. doložen dobovým tiskem; uzávěrky, nominální Q WC, Q los a pravidla náhrad otevřeny.
+
+Dobový Observer na s. 20 popisuje pozvání do mužské kvalifikace. David DiLucia dostal nabídku od výboru turnaje a jeho druhý kvalifikační zápas ukončilo zranění. Nárok na základě výsledku na Panamerických hrách článek nedokládá, jde o úsudek trenéra. Bez původního losu ponechat způsob přijetí jako pozvání do Q s neověřenou úřední značkou. Nezvyšovat počet osmi WC v Main ani počet řádných postupů.
 
 ### D — Struktura
 
 | Fáze | Zjištění |
 |---|---|
 | Main | 128 obsazených pozic, 16 seedů, bez BYE dle úplného EN losu a UTS |
-| R128/R64/R32/R16/QF/SF/F | 64/32/16/8/4/2/1 = 127 nominálních uzlů (odvozeno); zahrnuje i skutečný WO ve R32 Stich–Brown |
+| R128/R64/R32/R16/QF/SF/F | 64/32/16/8/4/2/1 = 127 nominálních uzlů (odvozeno), včetně WO ve druhém kole R64 Stich–Brown |
 | Q | 16 pozorovaných postupujících; dobový Observer potvrzuje nejméně dvě Q kola. Kandidátní Q128/16 sekcí/3 kola/64+32+16 uzlů je pouze odvozená možnost, nikoli doložený los |
 | Formát | Main BO5 včetně F, tiebreaky i v pátém setu; formát Q neověřen |
 
@@ -44,11 +46,12 @@ Oficiální ITF uvádí 3 099 300 USD, tutéž částku uvádí i ženský ITF z
 
 ### Z — Zdroje (USO91, 2026-12-05)
 
+- USO91-WO, 12. 12. 2026. Washington Post, zprávy z New Yorku [28. 8.](https://www.washingtonpost.com/archive/sports/1991/08/29/edberg-seles-restore-order/798e4cde-5194-4641-a62a-af01a33d126c/) a [30. 8.](https://www.washingtonpost.com/archive/sports/1991/08/31/chang-ousts-mcenroe-in-433/d8e0541b-ee87-4df4-9b9a-bf0985f9031e/) — první uvádí postup bez hry do třetího kola a v souhrnu výslovně walkover. Druhá dokládá jiného soupeře a pět setů. Místní data v těle obou zpráv předcházejí datům URL o jeden den. Dvojice odpovídají sloupcům druhého a třetího kola v EN Main.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ITF mužský archiv](https://www.itftennis.com/en/tournament/us-open/usa/1991/m-sl-usa-01a-1991/draws-and-results/), [ITF ženský archiv](https://www.itftennis.com/en/tournament/us-open/usa/1991/w-sl-usa-01a-1991/draws-and-results/) — oficiální datum, povrch a fond; mužský los se nenačetl, ženský není podkladem mužské geometrie.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_US_Open_(tennis)), [EN úplný mužský Main](https://en.wikipedia.org/wiki/1991_US_Open_%E2%80%93_Men%27s_singles), [UTS](https://www.ultimatetennisstatistics.com/tournamentEvent?tab=results&tournamentEventId=2105), [SteveGtennis](https://www.stevegtennis.com/draw-results/atp/U.S.%20Open/1991) — sekundární kontrola identity, Main128/16 seedů, pozorovaných vstupů a formátu; moderní legendy přepisů ignorovat.
 - [USTA historický R16](https://www.usopen.org/en_US/news/articles/2015-09-02/day_3_daily_hot_sheet_presented_by_xerox.html), [USTA historie pátého setu](https://www.usopen.org/en_US/news/articles/2016-08-03/best_of_3_finalset_tiebreaks.html), [USTA historie WC](https://www.usopen.org/amp/en_US/news/articles/2015-09-05/day_6_daily_hot_sheet_presented_by_xerox.html) — dobové použití tiebreaku v rozhodujícím setu a WC Connorse.
 - [LA Times 23.8.1991](https://www.latimes.com/archives/la-xpm-1991-08-23-sp-837-story.html), [LA Times 26.8.1991](https://www.latimes.com/archives/la-xpm-1991-08-26-sp-975-story.html), [Washington Post 8.9.1991](https://www.washingtonpost.com/archive/sports/1991/09/08/final-word-seles-no-1-courier-edberg-next/acdcedd9-3d9b-44e7-8a9c-e8109019682c/), [LA Times 9.9.1991](https://www.latimes.com/archives/la-xpm-1991-09-09-sp-1465-story.html) — dobové losování, start, SF/F a W 400K.
-- [AP/Observer 24.8.1991, str. 14](https://archives.nd.edu/observer/v24/1991-08-24_v24_001.pdf#page=14) — načtený text potvrzuje předturnajový fond 7.25M a start, screenshot index 13 selhal. [AP/Observer 30.8.1991, str. 14](https://archives.nd.edu/Observer/1991-08-30_v24_005.pdf#page=14) — indexovaný text potvrzuje čtvrteční R64 a celkový fond. [Observer 30.8., str. 20](https://archives.nd.edu/Observer/1991-08-30_v24_005.pdf#page=20) — indexovaný text o dvou mužských Q zápasech, bez konkrétního data. [Independent 1992](https://www.independent.co.uk/sport/sport-in-short-tennis-5446031.html) — meziroční srovnání celkového fondu, nikoli nominální sazby 1991.
+- [AP/Observer 24.8.1991, str. 14](https://archives.nd.edu/observer/v24/1991-08-24_v24_001.pdf#page=14) — načtený text potvrzuje předturnajový fond 7.25M a start, screenshot index 13 selhal. [AP/Observer 30.8.1991, str. 14](https://archives.nd.edu/Observer/1991-08-30_v24_005.pdf#page=14) — indexovaný text potvrzuje čtvrteční R64 a celkový fond. [Observer 30.8., str. 20](https://archives.nd.edu/Observer/1991-08-30_v24_005.pdf#page=20) — načtený text PDF, odstavec po vyjádření trenéra Baylisse rozlišuje pozvání výborem a dva kvalifikační zápasy, bez konkrétního data nebo úplné listiny přijatých. [Independent 1992](https://www.independent.co.uk/sport/sport-in-short-tennis-5446031.html) — meziroční srovnání celkového fondu, nikoli nominální sazby 1991.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtená iterace 2 roku 1991, nikoli originální rulebook.
 - Priorita: původní mužský Q/Main los, plánovaný program, dobový rulebook a kompletní finanční tabulka.
 

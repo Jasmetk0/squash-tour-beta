@@ -12,6 +12,9 @@ import {
   reviewedSourcePackage, type RunSourcePackageKind, type RunSourcePackagePreview
 } from '../api/runPackageSetup'
 import { formatApiError } from '../utils/apiErrors'
+import {
+  CalendarImportDates, emptyChoices, reviewedWeeksMatch, selectionForCopy, type CalendarChoices
+} from './CalendarImportDates'
 import { SectionCard } from './RunScopedUi'
 
 type Review = {
@@ -64,6 +67,7 @@ export function RunPackageSetupPanel({ run, branch, loadSourceCatalog = true }: 
   const [catalogRequested, setCatalogRequested] = useState(false)
   const [calendarSeason, setCalendarSeason] = useState(requestedCalendarSeason??'2000-2001')
   const [review, setReview] = useState<Review | null>(null)
+  const [choices, setChoices] = useState<CalendarChoices>(emptyChoices)
   const [approved, setApproved] = useState(false)
   const [pendingSave, setPendingSave] = useState<PendingSave | null>(null)
   const [saveApproved, setSaveApproved] = useState(false)
@@ -75,6 +79,7 @@ export function RunPackageSetupPanel({ run, branch, loadSourceCatalog = true }: 
 
   useEffect(() => {
     setReview(null)
+    setChoices(emptyChoices)
     setPendingSave(null)
     setApproved(false)
     setSaveApproved(false)
@@ -112,12 +117,17 @@ export function RunPackageSetupPanel({ run, branch, loadSourceCatalog = true }: 
     currentDraft && currentDraft.base_saved_revision_id === head &&
     currentDraft.draft_version === review.preview.draft_version &&
     currentState && currentState.fingerprint === review.preview.current_state_fingerprint)
-  const blockedPreview = review && (review.preview.conflicts.length > 0 || review.preview.invalid.length > 0)
+  const blockedItems = review?.preview.invalid.filter(label => !choices.excluded.includes(label)) ?? []
+  const datesChanged = review && !reviewedWeeksMatch(review.preview, choices.weeks)
+  const invalidWeek = Object.values(choices.weeks).some(week => !Number.isSafeInteger(week))
+  const blockedPreview = review && (review.preview.conflicts.length > 0 || blockedItems.length > 0 || datesChanged)
   const readyToConfirm = editable && validSource && reviewMatches && !blockedPreview && approved && !pendingSave
 
   const previewAction = useMutation({
-    mutationFn: async (input: { runId: string; branchId: string; kind: RunSourcePackageKind; sourceId: string }) => {
-      const preview = await previewRunSourcePackage(input.runId, input.branchId, input.kind, input.sourceId)
+    mutationFn: async (input: { runId: string; branchId: string; kind: RunSourcePackageKind; sourceId: string; weeks: Record<string, number> }) => {
+      const preview = Object.keys(input.weeks).length
+        ? await previewRunSourcePackage(input.runId, input.branchId, input.kind, input.sourceId, input.weeks)
+        : await previewRunSourcePackage(input.runId, input.branchId, input.kind, input.sourceId)
       if (!reviewedSourcePackage(preview, input.runId, input.branchId, input.kind, input.sourceId)) {
         throw new Error('Source preview identity or contract is invalid. No changes were applied.')
       }
@@ -125,6 +135,7 @@ export function RunPackageSetupPanel({ run, branch, loadSourceCatalog = true }: 
     },
     onSuccess: result => {
       setReview(result)
+      setChoices({ weeks: result.weeks, excluded: [] })
       setApproved(false)
     }
   })
@@ -137,7 +148,8 @@ export function RunPackageSetupPanel({ run, branch, loadSourceCatalog = true }: 
         expected_draft_version: current.preview.draft_version,
         expected_state_fingerprint: current.preview.current_state_fingerprint,
         expected_preview_fingerprint: current.preview.preview_fingerprint,
-        conflict_resolutions: {}
+        conflict_resolutions: {},
+        ...selectionForCopy(current.preview, choices)
       })
       if (!response.state || response.state.run_id !== current.runId ||
           response.state.branch_id !== current.branchId || !response.state_fingerprint ||
@@ -148,6 +160,7 @@ export function RunPackageSetupPanel({ run, branch, loadSourceCatalog = true }: 
     },
     onSuccess: async ({ current, response }) => {
       setReview(null)
+      setChoices(emptyChoices)
       setApproved(false)
       setSaveApproved(false)
       setPendingSave(response.draft_version > current.preview.draft_version ? {
@@ -163,7 +176,7 @@ export function RunPackageSetupPanel({ run, branch, loadSourceCatalog = true }: 
         queryClient.invalidateQueries({ queryKey: ['package-working-draft', current.runId, current.branchId] })
       ])
     },
-    onError: () => { setApproved(false); setReview(null); setNotice('Confirm failed. Refresh and preview the source again; nothing was claimed as saved.') }
+    onError: () => { setApproved(false); setChoices(emptyChoices); setReview(null); setNotice('Confirm failed. Refresh and preview the source again; nothing was claimed as saved.') }
   })
   const saveReady = Boolean(pendingSave && pendingSave.runId === runId && pendingSave.branchId === branchId &&
     head === pendingSave.previousHead && currentDraft &&
@@ -226,11 +239,11 @@ export function RunPackageSetupPanel({ run, branch, loadSourceCatalog = true }: 
     {(draftQuery.isError || packageQuery.isError) &&
       <p role="alert" className="error">Package state or Working Draft unavailable: {formatApiError(draftQuery.error ?? packageQuery.error)}</p>}
     <p className="status">Current Run copy: {currentState?.state ? 'Present' : 'Empty'}. Draft: {currentDraft?.status ?? 'Not verified'}.</p>
-    <button type="button" disabled={!editable || !validSource || !currentDraft || !currentState ||
+    <button type="button" disabled={invalidWeek || !editable || !validSource || !currentDraft || !currentState ||
       previewAction.isPending || confirmAction.isPending || saveAction.isPending || Boolean(pendingSave)}
       onClick={() => {
         setReview(null); setApproved(false); setNotice('')
-        previewAction.mutate({ runId, branchId, kind, sourceId })
+        previewAction.mutate({ runId, branchId, kind, sourceId, weeks: choices.weeks })
       }}>
       {previewAction.isPending ? 'Loading source preview…' : 'Preview copy'}
     </button>
@@ -239,8 +252,13 @@ export function RunPackageSetupPanel({ run, branch, loadSourceCatalog = true }: 
       <h4>Review proposed {review.kind} copy</h4>
       <p>New: {review.preview.additions.length} · Updated: {review.preview.updates.length} · Unchanged: {review.preview.unchanged.length} · Omitted from source: {review.preview.not_included.length}</p>
       {review.preview.unresolved.length > 0 && <p className="status">Unresolved source references: {review.preview.unresolved.length}. They are preserved as unresolved; review dependent content before simulation.</p>}
-      {(review.preview.invalid.length > 0 || review.preview.conflicts.length > 0) &&
-        <p role="alert" className="error">Copy blocked: {review.preview.invalid.length} invalid entities and {review.preview.conflicts.length} conflicts. Use source review or a later explicit conflict resolution; automatic overwrite is disabled.</p>}
+      {review.kind === 'calendar' && review.preview.calendar_dates && <CalendarImportDates
+        dates={review.preview.calendar_dates} choices={choices} disabled={!reviewMatches || confirmAction.isPending}
+        onChange={next => { setChoices(next); setApproved(false) }} />}
+      {invalidWeek && <p role="alert" className="error">Enter a whole week.</p>}
+      {datesChanged && <p role="status">Preview the new dates before confirming. Recheck exclusions after each preview.</p>}
+      {(blockedItems.length > 0 || review.preview.conflicts.length > 0) &&
+        <p role="alert" className="error">Copy blocked: {blockedItems.length} invalid items and {review.preview.conflicts.length} conflicts remain in this selection.</p>}
       {!reviewMatches && <p role="alert" className="error">Preview is stale or does not match the current Run/Branch Working Draft. Refresh the preview.</p>}
       <label><input type="checkbox" aria-label="Confirm source copy" checked={approved} onChange={event => setApproved(event.target.checked)} /> I reviewed this copy and understand it changes only this Working Draft.</label>
       <button type="button" disabled={!readyToConfirm || confirmAction.isPending || previewAction.isPending}

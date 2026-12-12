@@ -3939,9 +3939,13 @@ export function confirmATPCalendarReference(
 
 export function previewRunSourcePackage(
   runId: string, branchId: string,
-  kind: import('./runPackageSetup').RunSourcePackageKind, sourceId: string
+  kind: import('./runPackageSetup').RunSourcePackageKind, sourceId: string,
+  weeks?: Record<string, number>
 ): Promise<import('./runPackageSetup').RunSourcePackagePreview> {
-  return request(`${sourcePackageRoot(runId, branchId, kind, sourceId)}/preview`, { method: 'POST' })
+  return request(`${sourcePackageRoot(runId, branchId, kind, sourceId)}/preview`, {
+    method: 'POST',
+    ...(kind === 'calendar' && weeks ? { body: JSON.stringify({ calendar_weeks: weeks }) } : {})
+  })
 }
 
 export function confirmRunSourcePackage(

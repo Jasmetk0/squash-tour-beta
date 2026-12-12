@@ -230,3 +230,39 @@ def test_a_dependent_item_cannot_be_accepted_while_its_date_target_is_invalid(ta
     status, _ = _confirm(packages, preview, document=doc, selected_entities=[METADATA, EARLY])
     assert status == 409
     assert _request("GET", packages)[1]["state"] is None
+
+
+def test_target_preview_stays_on_one_revision_during_calendar_import(target):
+    """The writer commits after reading the draft but before reading Package rows."""
+    from beta_engine.application.run_package_service import RunPackageService
+
+    db, _, packages, _ = target
+    base = _source_path(packages)
+    before = _preview(base)
+    assert before["current_state_fingerprint"] is None
+
+    class InterleavedPreview(RunPackageService):
+        def _context(self, session, run_id, branch_id):
+            context = super()._context(session, run_id, branch_id)
+            status, result = _confirm(
+                base, before, command="other-import", selected_entities=[METADATA, EARLY],
+            )
+            assert status == 200, result
+            return context
+
+    with ApiServer(database_url=db) as reader:
+        repository = reader.app.state.runtime.repository
+        # The second real connection can commit during the first one's snapshot.
+        with repository._engine.connect() as connection:
+            assert connection.exec_driver_sql("PRAGMA journal_mode=WAL").scalar() == "wal"
+        during = InterleavedPreview(repository).preview(
+            run_id=before["run_id"], branch_id=before["branch_id"],
+            document=CanonicalPackageDocument.model_validate(before["document"]),
+        )
+    after = _preview(base)
+    assert after["draft_version"] > before["draft_version"]
+    assert after["current_state_fingerprint"] is not None
+    assert during.draft_version == before["draft_version"]
+    assert during.current_state_fingerprint is None
+    assert during.preview_fingerprint == before["preview_fingerprint"]
+    assert _confirm(base, before, command="stale-import", selected_entities=[EARLY])[0] == 409

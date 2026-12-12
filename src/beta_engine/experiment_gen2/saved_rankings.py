@@ -8,6 +8,7 @@ requested paths, never replace full replay or repair/sign historical data.
 from __future__ import annotations
 
 from bisect import bisect_right
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
@@ -128,6 +129,26 @@ class SavedRankingSource:
         finally:
             reader.close()
 
+    def for_entries(self, store: L5Store, deadlines: Iterable[tuple[str, RunWeekPosition]]
+                    ) -> dict[str, CalendarOfficialRankingSnapshot]:
+        """Resolve event IDs to their explicitly scheduled Official publications.
+
+        Multiple events can share a date. An unavailable or foreign date
+        rejects the whole batch. No closest-week or most-recent substitution.
+        """
+        by_event = {}
+        for event_id, week in deadlines:
+            if not isinstance(event_id, str) or not event_id.strip() or event_id in by_event:
+                raise ValueError("Expected distinct nonempty event IDs")
+            if not isinstance(week, RunWeekPosition):
+                raise ValueError("Entry requires a specific in-Run publication week")
+            by_event[event_id] = week
+        rows = self.read(store, *(week.ordinal for week in by_event.values()))
+        for week, snapshot in zip(by_event.values(), rows, strict=True):
+            if snapshot.run_calendar != week.calendar.to_metadata():
+                raise ValueError("Entry publication belongs to another calendar")
+        return dict(zip(by_event, rows, strict=True))
+
     def verify_entry(self, store: L5Store, binding: TournamentRankingSnapshotAuthority,
                      *, event_id: str, ranking_week: RunWeekPosition) -> CalendarOfficialRankingSnapshot:
         """The caller supplies the event and effective publication from its locked entry process.
@@ -135,12 +156,13 @@ class SavedRankingSource:
         Verifies only the Official publication. This does not authorize an
         announcement, application, field or draw, or infer the deadline.
         """
-        if (binding.schema_version != "tournament_ranking_snapshot_authority.v2"
+        if (not isinstance(ranking_week, RunWeekPosition)
+                or binding.schema_version != "tournament_ranking_snapshot_authority.v2"
                 or (binding.run_id, binding.branch_id, binding.event_id) != (self.run_id, self.branch_id, event_id)
                 or binding.ranking_week != ranking_week):
             raise ValueError("Entry binding has the wrong event, Branch or publication week")
-        (snapshot,) = self.read(store, ranking_week.ordinal)
-        if snapshot != binding.ranking_snapshot or snapshot.run_calendar != ranking_week.calendar.to_metadata():
+        snapshot = self.for_entries(store, [(event_id, ranking_week)])[event_id]
+        if snapshot != binding.ranking_snapshot:
             raise ValueError("Entry ranking differs from its Saved Official publication")
         return snapshot
 
@@ -153,6 +175,8 @@ class _History:
         policy = k27.POLICY if "k27" in summary else CLOSING_POLICY
         if summary["kind"] != "g2.l5.summary.v1" or summary["closing_policy"] != policy:
             raise G2IntegrityError("Unknown Saved history format")
+        if summary["facts"].get("root_prefix_verified") is not True:
+            raise G2IntegrityError("Ranking migration prefix was not verified")
         tour = reader.get_json(header["components"][TOUR_KEY])
         frame = tour["frame"]
         if (tour["kind"] != FP_DOMAIN["tour"] or frame["schema_version"] != "calendar_tour_authority.v5"

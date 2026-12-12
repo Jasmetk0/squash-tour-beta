@@ -69,6 +69,8 @@ def test_w61_results_change_later_entry_and_preserve_the_old_field(tmp_path):
     assert len(play["promoted"]) == 2 and all(play["promoted"])
     for key in ("w7", "w8", "small", "later"):
         assert play[key] == audit[key]
+    # Re-validate the four actual v2 fields against the cold Saved revision.
+    assert audit["saved_fields"] == {f"s0w{week}-{i}": play[f"w{week}"] for week in (7, 8) for i in range(2)}
     assert audit["projected"] == reverse["projected"]
     assert audit["w14"] == reverse["w14"]
     assert audit["replay"]["steps"] == 129 and audit["replay"]["revisions"] == 85

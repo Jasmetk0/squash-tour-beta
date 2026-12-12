@@ -11,9 +11,14 @@ from statistics import median
 import time
 from types import SimpleNamespace
 
+from experiment_gen2_fax_draw import bind, calendar_copy, field_for
 from experiment_gen2_fax_entry import advance, cohorts, enter, prepare, publication
 from experiment_gen2_season import _Driver
 
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.entry_field import TournamentEntryApplication
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint, replay_audit
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from beta_engine.experiment_gen2.saved_rankings import SavedRankingSource
@@ -50,9 +55,13 @@ def through_w61(driver):
     driver.confirm_results()
     event = rt.history_edition("s0w61-0")
     assert event.result_confirmed
+    slots = [e.accepted for e in rt.cp.events if getattr(e, "accepted", ())]
+    assert [len(matches) for matches in slots] == [4, 2, 1]
+    assert len({m.match_id for matches in slots for m in matches}) == 7
     w61 = publication(rt, 61)
     assert not counted(w61, "s0w61-")
-    return {"w7": initial["w7"], "w61": w61.fingerprint, "population": initial["population"]}
+    return {"w7": initial["w7"], "w61": w61.fingerprint, "population": initial["population"],
+            "revision": rt.head_id}
 
 
 def counted(snapshot, prefix):
@@ -127,6 +136,58 @@ def compare(rt, saved, ordinal):
     return {k: {"median_ms": median(r["ms"] for r in v), "samples": v} for k, v in records.items()}
 
 
+def entry_dates(rt, pin):
+    """Read-only counterfactual for the 68 fully in-Run dates of #2108.
+
+    Fixed, disjoint applicant pools chosen from W2. No AI, eligibility, notice,
+    acceptance or draw is installed. Slot numbers here are fixture inputs.
+    """
+    def week(clock, number):
+        return RunWeekPosition(calendar=clock, season_index=0, week=number)
+
+    events = {e.event_id: e for e in calendar_copy().calendar.events}
+    schedule = []
+    for number in range(12, 80):
+        event = events[f"FAX-ACCEPT-WT-{number:03d}"]
+        assert event.season_week == 1 + (number - 1) * 61 // 80
+        schedule.append((event.event_id, week(rt.clock, event.season_week - 6)))
+    by_id = pin.for_entries(rt.store, schedule)
+    assert by_id == pin.for_entries(rt.store, reversed(schedule))
+    assert len(by_id) == 68
+    rejected(ValueError, pin.for_entries, rt.store, [schedule[0], schedule[0]])
+    foreign = RunCalendar(61, 36, 2000, 2)
+    rejected(ValueError, pin.for_entries, rt.store, [schedule[0], ("foreign", week(foreign, 7))])
+    life, _ = rt.history_at(rt.clock.ordinal(0, 2))
+    ids = sorted(p.player_id for p in life.players if p.status == "active" and p.age < 45)
+    assert len(ids) >= 128
+    chosen = {}
+    changed = {}
+    # Use the following week's publication only as an explicit negative control.
+    later = pin.read(rt.store, *(date.ordinal + 1 for _, date in schedule))
+    for (eid, date), new in zip(schedule, later, strict=True):
+        event = events[eid]
+        group = ids[:64] if event.category == "GOLD" else ids[64:128]
+        entries = [TournamentEntryApplication(
+            run_id=rt.run_id, branch_id=rt.branch_id, event_id=eid, application_id=f"{eid}:{pid}",
+            player_id=pid, entry_window="qualification" if i == 0 else "main",
+            decision_slot_ordinal=date.week + (i == 0), nr_tie_break_token="test-" + pid,
+        ) for i, pid in enumerate(group)]
+        frozen = bind(event, by_id[eid], rt.clock)
+        assert frozen.ranking_week == date
+        field = field_for(event, frozen, entries)
+        assert field == field_for(event, frozen, reversed(entries))
+        assert field.ranking_snapshot_fingerprint == by_id[eid].fingerprint
+        assert set(field.direct_main_player_ids).isdisjoint(field.qualification_player_ids)
+        chosen[eid] = field.fingerprint
+        wrong = field_for(event, bind(event, new, rt.clock), entries)
+        gain = set(wrong.direct_main_player_ids) - set(field.direct_main_player_ids)
+        if gain:
+            changed[eid] = len(gain)
+    assert changed
+    return {"events": len(chosen), "publications": len({w.ordinal for _, w in schedule}),
+            "fields": canonical_hash(chosen), "changed_if_one_week_late": changed}
+
+
 def audit(driver):
     rt = driver.rt
     assert (rt.cp.week.season_index, rt.cp.week.week) == (1, 7)
@@ -162,25 +223,62 @@ def audit(driver):
     rejected(G2IntegrityError, replace(pin, run_id="other").read, store, last)
     rejected(G2ConflictError, replace(pin, root="0" * 64).read, store, last)
     timings = compare(rt, pin, w(0, 61))
+    dates = entry_dates(rt, pin)
     assert store.db.total_changes == changes and pin == SavedRankingSource.capture(rt)
+    # Count distinct accepted matches from Saved sporting events, independent
+    # of worker counters. A one-match final follows the ordinary serial path.
+    accepted = [item["match_id"] for digest in rt.closed["cp.events"].element_digests(store)
+                for item in store.get_json(digest).get("accepted", ())]
+    assert len(accepted) == len(set(accepted)) == rt.summary["closed_played"] == 145
     assert audit_checkpoint(store, pin.run_id, pin.revision_id, pin.root)["fingerprint"] == rt.cp_fp
     replay = replay_audit(store, pin.run_id, pin.branch_id)
     assert replay["head"] == pin.revision_id and replay["steps"] > 0
     assert store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
-    return {"first": first, "last": last, "publications": len(rows), "w7": w7.fingerprint, "w61": w61.fingerprint,
+    return {"first": first, "last": last, "publications": len(rows), "played": len(accepted), "w7": w7.fingerprint, "w61": w61.fingerprint,
             "next_w1": w1.fingerprint, "next_w7": rows[-1].fingerprint,
-            "replay": replay, "single_w61": timings, "closed": rt.closed["tour.rankings"].base}
+            "replay": replay, "single_w61": timings, "schedule": dates, "closed": rt.closed["tour.rankings"].base}
 
 
-PHASES = {"through_w61": through_w61, "rollover": rollover, "expire": expire, "audit": audit}
+def fork_restore(driver):
+    """Only on a private SQLite backup. Rewind the fork without touching the parent."""
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    rt = driver.rt
+    store = rt.store
+    assert (rt.cp.week.season_index, rt.cp.week.week) == (1, 7)
+    original = SavedRankingSource.capture(rt)
+    w61, w1, w7 = rt.clock.ordinal(0, 61), rt.clock.ordinal(1, 1), rt.clock.ordinal(1, 7)
+    expected = original.read(store, w61, w1, w7)
+    rt.fork("history-fork", "history-fork-start")
+    fork = L5Runtime.open(store, rt.run_id, rt.branch_id, pointer="history-fork")
+    try:
+        prior = SavedRankingSource.capture(fork)
+        assert prior != original and prior.read(store, w61, w1, w7) == expected
+        rejected(G2ConflictError, replace(original, pointer_id=prior.pointer_id).read, store, w61)
+        fork.restore(driver.args.target, "history-fork-rewound")
+        restored = SavedRankingSource.capture(fork)
+        assert restored.read(store, w61) == expected[:1]
+        rejected(ValueError, restored.read, store, w1)
+        rejected(G2ConflictError, prior.read, store, w61)
+        assert original.read(store, w61, w1, w7) == expected
+    finally:
+        fork.close()
+    assert store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+    return {"parent": expected[-1].fingerprint, "fork": expected[0].fingerprint}
+
+
+PHASES = {"fork_restore": fork_restore, "through_w61": through_w61, "rollover": rollover, "expire": expire, "audit": audit}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=PHASES)
     parser.add_argument("store", type=Path)
+    parser.add_argument("--target")
     args = parser.parse_args()
-    driver = _Driver(SimpleNamespace(store=args.store), io.StringIO())
+    if args.phase == "fork_restore" and not args.target:
+        parser.error("fork_restore requires the W61 revision on a backup")
+    driver = _Driver(SimpleNamespace(store=args.store, target=args.target), io.StringIO())
     try:
         before = driver.rt.head_root
         result = PHASES[args.phase](driver)

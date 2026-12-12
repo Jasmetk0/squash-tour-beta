@@ -2,7 +2,9 @@
 
 from dataclasses import replace
 import json
+import os
 from pathlib import Path
+import sqlite3
 import sys
 
 import pytest
@@ -102,7 +104,8 @@ def reject_corrupt_paths(path: Path):
 @pytest.mark.skipif(sys.platform != "linux", reason="Gen II driver reads /proc/self/status")
 def test_actual_w61_saved_replay_and_expiry(tmp_path):
     ref, l2, db = (tmp_path / f"{label}.sqlite" for label in ("seed", "l2", "l5"))
-    run("fax_entry", "bootstrap", ref, "--population", "144")
+    population = os.getenv("FAX_HISTORY_POPULATION", "144")
+    run("fax_entry", "bootstrap", ref, "--population", population)
     run("season", "l2-replay", ref, l2, "--start-seq", "1000", "--compress", "--log", tmp_path / "l2.jsonl")
     run("season", "l5-migrate", l2, db)
     rows = []
@@ -113,14 +116,29 @@ def test_actual_w61_saved_replay_and_expiry(tmp_path):
     season, rollover, expiry, audit = rows
     assert all(a["end"] == b["start"] for a, b in zip(rows, rows[1:]))
     assert audit["end"] == audit["start"]
-    assert season["parallel_checked"] == 145 and season["population"] == 144
+    assert season["parallel_checked"] == 144 and season["population"] == int(population)
+    assert audit["played"] == 145 and audit["schedule"]["events"] == 68
     assert season["w7"] == expiry["w7"] == audit["w7"]
     assert season["w61"] == rollover["w61"] == audit["w61"]
     assert rollover["next_w1"] == expiry["next_w1"] == audit["next_w1"]
     assert expiry["next_w7"] == audit["next_w7"]
     assert audit["closed"] > 60 and audit["last"] == 67
-    assert audit["single_w61"]["saved"]["samples"][0]["decoded_bytes"] < audit["single_w61"]["linear"]["samples"][0]["decoded_bytes"]
-    reject_corrupt_paths(db)
+    reads = audit["single_w61"]
+    assert reads["saved"]["samples"][0]["decoded_bytes"] < reads["linear"]["samples"][0]["decoded_bytes"]
+    copy = tmp_path / "fork.sqlite"
+    parent, child = sqlite3.connect(db), sqlite3.connect(copy)
+    try:
+        parent.backup(child)
+    finally:
+        child.close()
+        parent.close()
+    out = run("fax_history", "fork_restore", copy, "--target", season["revision"]).strip().splitlines()[-1]
+    print(out, flush=True)
+    branches = json.loads(out)
+    assert branches["start"] == branches["end"] == audit["end"]
+    assert branches["parent"] == expiry["next_w7"]
+    assert branches["fork"] == season["w61"]
+    reject_corrupt_paths(copy)
 
 
 @pytest.mark.pr_critical

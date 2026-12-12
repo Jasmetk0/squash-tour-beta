@@ -1,0 +1,251 @@
+"""Rebuild both W1 Draws from the actual Saved automatic submission ledger."""
+
+from dataclasses import dataclass
+
+from beta_engine.application.fax_opening_history import (
+    HISTORY,
+    document,
+    generate_history,
+    opening_events,
+    participation,
+)
+from beta_engine.domain.entries import EntryTuningConfig
+from beta_engine.domain.players.prestart_turn_pro import historical_professionals
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
+from beta_engine.domain.tournaments.draw_input_authority import (
+    TournamentDrawInputAuthorityBuilder,
+    requires_padded_qualification_sections,
+)
+from beta_engine.domain.tournaments.edition_entry_timing import resolve_entry_timing
+from beta_engine.domain.tournaments.entry_field import TournamentEntryFieldResolver
+from beta_engine.domain.tournaments.fax_reference_player_draw import (
+    fax_reference_entry_capacity,
+)
+from beta_engine.domain.tournaments.prestart_entry import (
+    PrestartBinding,
+    confirmed_binding,
+)
+from beta_engine.domain.tournaments.prestart_participation import participation_index
+from beta_engine.domain.tournaments.wild_card_authority import (
+    TournamentWildCardAuthorityBuilder,
+)
+from beta_engine.infrastructure.db.application_validation_slots import (
+    load_saved_application_validation_slots,
+)
+from beta_engine.infrastructure.db.tournament_application_submissions import (
+    load_saved_application_submissions,
+)
+
+DRAWS = "fax-opening-draws-v1"
+
+
+@dataclass(frozen=True)
+class HistoricalCut:
+    """The ranking interface used by the canonical cut and Draw Input builders."""
+
+    binding: PrestartBinding
+
+    @property
+    def run_id(self):
+        return self.binding.announcement.run_id
+
+    @property
+    def branch_id(self):
+        return self.binding.announcement.branch_id
+
+    @property
+    def event_id(self):
+        return self.binding.announcement.event_id
+
+    @property
+    def ranking_snapshot(self):
+        return self.binding.publication
+
+    @property
+    def ranking_snapshot_fingerprint(self):
+        return self.ranking_snapshot.fingerprint
+
+    @property
+    def fingerprint(self):
+        return self.binding.fingerprint
+
+
+def require_document(packages, doc):
+    versions = [v for v in packages.package_versions if v.package_id == doc.package_id]
+    entities = {
+        e.source_entity_id: e
+        for e in packages.entities
+        if e.source_package_id == doc.package_id
+    }
+    if (
+        len(versions) != 1
+        or versions[0].source_fingerprint != doc.source_fingerprint
+        or len(entities) != len(doc.entities)
+        or any(
+            row.source_entity_id not in entities
+            or entities[row.source_entity_id].content_fingerprint != row.fingerprint
+            or entities[row.source_entity_id].source_baseline_fingerprint
+            != row.fingerprint
+            or entities[row.source_entity_id].provenance != "package"
+            for row in doc.entities
+        )
+    ):
+        raise ValueError(f"Saved {doc.package_id} differs from its reproduced source")
+
+
+def _applications(payload, packages, life):
+    scope = {"run_id": life.run_id, "branch_id": life.branch_id}
+    slots = load_saved_application_validation_slots(payload, **scope) or ()
+    submissions = load_saved_application_submissions(payload, **scope) or ()
+    actions = {
+        a.source_fingerprint: a
+        for a in participation_index(packages).values()
+        if a.action != "definitive_wc"
+    }
+    verdicts = {v.application_id: v for block in slots for v in block.validations}
+    if (
+        not actions
+        or len(verdicts) != len(submissions)
+        or set(actions) != {v.source_decision_fingerprint for v in verdicts.values()}
+    ):
+        raise ValueError(
+            "Validate and Save both complete historical application windows before drawing"
+        )
+    for s in submissions:
+        verdict = verdicts.get(s.application_id)
+        if (
+            not verdict
+            or verdict.outcome != "valid"
+            or s.validation_authority_fingerprint != verdict.fingerprint
+        ):
+            raise ValueError("Missing or invalid Saved submission verdict")
+        a = actions[verdict.source_decision_fingerprint]
+        if (
+            s.event_id,
+            s.player_id,
+            s.entry_window,
+            s.submission_week,
+            s.decision_slot_ordinal,
+            s.nr_tie_break_token,
+        ) != (
+            a.event_id,
+            a.player_id,
+            a.action,
+            a.effective,
+            a.decision_slot_ordinal,
+            verdict.nr_tie_break_token,
+        ):
+            raise ValueError("Saved submission differs from the original application")
+    return submissions
+
+
+def build_draws(payload, packages, world, life):
+    (version,) = [v for v in packages.package_versions if v.package_id == HISTORY]
+    history, _, publication, _ = generate_history(
+        world,
+        life,
+        packages,
+        EntryTuningConfig.model_validate(version.provenance["tuning"]),
+    )
+    require_document(packages, history)
+    submissions = _applications(payload, packages, life)
+    players = {p.player_id: p for p in life.players}
+    professionals = historical_professionals(packages)
+    records = []
+    used = set()
+    for event, entity, timing in opening_events(packages, life.week):
+        binding = confirmed_binding(packages, entity, life.week)
+        if binding.publication != publication or binding.timing != timing:
+            raise ValueError(
+                "Both Draws require the single reproduced YW31 publication"
+            )
+        authority = HistoricalCut(binding)
+        eid = event.event_id
+        apps = [s for s in submissions if s.event_id == eid]
+        field = TournamentEntryFieldResolver.build_initial(
+            authority=authority,
+            applications=[s.to_entry_field_application() for s in apps],
+            capacity=fax_reference_entry_capacity(event),
+        )
+        # Test-only nomination policy: best remaining committed applicants after the Q cut.
+        nominations = field.below_qualification_cut_player_ids[
+            : field.capacity.wild_card_slots
+        ]
+        wc = TournamentWildCardAuthorityBuilder.build(
+            field=field,
+            field_sequence=1,
+            command_id="fax-wc-" + eid,
+            original_wild_card_player_ids=nominations,
+        )
+        at = resolve_entry_timing(timing, life.week)["qualification_close"]
+        for pid in nominations:
+            source = {
+                "policy": "fax-next-below-cut.v1",
+                "player": pid,
+                "field": field.fingerprint,
+                "wc": wc.fingerprint,
+            }
+            action = participation(
+                life,
+                players[pid],
+                binding.announcement,
+                at,
+                "definitive_wc",
+                source,
+                publication,
+            )
+            action.verify(
+                binding=binding,
+                play=life.week,
+                lifecycle=life,
+                professional=professionals.get(pid),
+            )
+            records.append(action.model_dump(mode="json"))
+        inputs = TournamentDrawInputAuthorityBuilder.build(
+            authority=authority,
+            field=field,
+            field_sequence=1,
+            command_id="fax-input-" + eid,
+            draw_seed=int(canonical_hash([world.bootstrap_seed, eid, "draw"])[:12], 16),
+            main_seed_count=None,
+            qualification_seed_count=None,
+            schema_version=(
+                "tournament_draw_input_authority.v12"
+                if requires_padded_qualification_sections(field.capacity)
+                else "tournament_draw_input_authority.v3"
+            ),
+            wild_card_authority=wc,
+        )
+        draw = TournamentDrawAuthorityBuilder.build(
+            draw_input=inputs, command_id="fax-draw-" + eid
+        )
+        ids = {
+            *inputs.direct_main_player_ids,
+            *inputs.qualification_player_ids,
+            *inputs.wild_card_player_ids,
+        }
+        if used.intersection(ids):
+            raise ValueError("Conflicting opening commitments")
+        used.update(ids)
+        records.append(
+            {
+                "schema_version": "fax_opening_draw.v1",
+                "record_id": "draw-" + eid,
+                "event_id": eid,
+                "draw_week": timing.draw.model_dump(mode="json"),
+                "field": field.model_dump(mode="json"),
+                "wild_cards": wc.model_dump(mode="json"),
+                "draw_input": inputs.model_dump(mode="json"),
+                "draw": draw.model_dump(mode="json"),
+            }
+        )
+    return document(
+        DRAWS,
+        records,
+        {
+            "publication": publication.fingerprint,
+            "submissions": canonical_hash(sorted(s.fingerprint for s in submissions)),
+            "wc_policy": "fax-next-below-cut.v1",
+        },
+    )

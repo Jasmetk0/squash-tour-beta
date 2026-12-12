@@ -3,11 +3,12 @@
 from dataclasses import dataclass
 
 from beta_engine.domain.run_packages import canonical_hash
+from tests.support.synthetic_squash_calendar import calendar_impact, require_compatible, reschedule
 from tests.support.synthetic_squash_packages import PLAN, POINTS
 from tests.support.synthetic_squash_season import (
     BRANCH, PACKAGES, get, package_confirmation, post, saved_packages,
 )
-from tests.support.synthetic_squash_updates import LABEL, _save
+from tests.support.synthetic_squash_updates import EARLY, LABEL, _save
 
 
 @dataclass(frozen=True)
@@ -186,7 +187,8 @@ def preview_selection(server, source, choice):
     current = {_label(e): e for e in state.entities}
     effective, selection = _overlay(source, choice, preview, current)
     details = _impact(current, effective, _registered_tables(server, head))
-    return Review(preview, {**selection, **details})
+    dates = calendar_impact(server, source, selection["from_source"])
+    return Review(preview, {**selection, **details, "dates": dates})
 
 
 def confirm_selection(server, source, choice, expected_fingerprint):
@@ -197,6 +199,7 @@ def confirm_selection(server, source, choice, expected_fingerprint):
         raise ValueError("Selection preview is stale")
     if not fresh.impact["selected"]:
         raise ValueError("Empty selection has nothing to save")
+    require_compatible(fresh.impact["dates"])
     return _apply_review(server, fresh)
 
 
@@ -217,3 +220,27 @@ def _apply_review(server, fresh):
     state = saved_packages(server, head)
     assert state.fingerprint == applied["state_fingerprint"]
     return head, state
+
+
+def _correction(server, source, dates):
+    proposal = reschedule(server, source, dates, EARLY)
+    key = f"{EARLY.package}/{EARLY.key}"
+    choice = Selection((key,))
+    review = preview_selection(server, proposal, choice)
+    effect = review.impact["plans"][key]
+    if effect["missing"]:
+        raise ValueError(f"Unresolved schedule dependencies: {effect['missing']}")
+    if effect["registered"] is not None or key not in review.preview["additions"]:
+        raise ValueError("A corrected copy needs an unused destination")
+    return proposal, choice, review
+
+
+def review_correction(server, source, dates):
+    return _correction(server, source, dates)[2]
+
+
+def confirm_correction(server, source, dates, expected_fingerprint):
+    proposal, choice, fresh = _correction(server, source, dates)
+    if fresh.fingerprint != expected_fingerprint:
+        raise ValueError("Calendar review is stale")
+    return confirm_selection(server, proposal, choice, expected_fingerprint)

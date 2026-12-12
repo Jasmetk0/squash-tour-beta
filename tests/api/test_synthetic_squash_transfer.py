@@ -17,7 +17,8 @@ from tests.support.synthetic_squash_season import (
     apply_package, historical_packages, history_rows, package_confirmation, post, saved_packages,
 )
 from tests.support.synthetic_squash_transfer import (
-    DESTINATION, ORDER, ORIGIN, already_imported, authored_points, create_origin, export_six, origin_snapshot,
+    DESTINATION, ORDER, ORIGIN, SourceOrder, already_imported, authored_points, create_origin,
+    export_six, origin_snapshot,
     recover_leaf, write_leaf,
 )
 from tests.support.synthetic_squash_updates import (
@@ -278,3 +279,55 @@ def test_transferred_leaf_run_matches_independent_setup_through_w5(tmp_path):
     assert baseline["source"] != transported["source"]
     assert baseline["sport"] == transported["sport"]
     print("SAMPLE_TRANSFER_SPORT", canonical_hash(transported["sport"]), flush=True)
+
+
+def _split_in_reverse(server, index_path):
+    series = next(d for d in second_setup(season_setup()).children if d.package_id == SERIES.package)
+    create_origin(server)
+    preview = ORIGIN.review(server, series)
+    order = SourceOrder.from_preview(preview)
+    index_path.write_text(order.model_dump_json(), encoding="utf-8")
+    initial = ORIGIN.save(server, preview, selected_entities=[f"{SPRING.package}/{SPRING.key}"])
+    with pytest.raises(ValueError, match="Saved members"):
+        recover_leaf(origin_snapshot(server, initial), SERIES.package, 2, order=order)
+    final = ORIGIN.save(server, ORIGIN.review(server, series),
+                        selected_entities=[f"{SERIES.package}/{SERIES.key}"])
+    return final, series.source_fingerprint
+
+
+def _check_altered_order(state, order):
+    keys = order.ids
+    for invalid in (keys[:1], keys + ("extra",), (keys[0],) * 2, (keys[0], "unknown")):
+        bad = order.model_copy(update={"ids": invalid})
+        with pytest.raises(ValueError, match="Saved members"):
+            recover_leaf(state, SERIES.package, 2, order=bad)
+    with pytest.raises(ValueError, match="different source"):
+        recover_leaf(state, SERIES.package, 2, order=order.model_copy(update={"fingerprint": "0" * 64}))
+    with pytest.raises(ValueError, match="Cannot reproduce"):
+        recover_leaf(state, SERIES.package, 2, order=order.model_copy(update={"ids": keys[::-1]}))
+
+
+@pytest.mark.pr_critical
+def test_saved_source_order_survives_reverse_selection_and_a_second_transfer(tmp_path):
+    path = tmp_path / "reverse.sqlite"
+    index_path = tmp_path / "source-order.json"
+    with ApiServer(database_url=f"sqlite:///{path}") as sender:
+        head, expected = _split_in_reverse(sender, index_path)
+    with ApiServer(database_url=f"sqlite:///{path}") as sender:
+        before = _dump(path)
+        state = origin_snapshot(sender, head)
+        assert [e.source_entity_id for e in state.entities] == [SPRING.key, SERIES.key]
+        order = SourceOrder.model_validate_json(index_path.read_bytes())
+        assert order.ids == (SERIES.key, SPRING.key)
+        _check_altered_order(state, order)
+        doc = recover_leaf(state, SERIES.package, 2, order=order)
+        assert doc.source_fingerprint == expected
+        file = write_leaf(tmp_path / "series.json", doc)
+        assert before == _dump(path)
+    index_path.unlink()
+    with ApiServer(database_url=f"sqlite:///{tmp_path / 'receiver.sqlite'}") as receiver:
+        unresolved = tuple(sorted(_links(CATEGORY.package)))
+        head = apply_package(receiver, file.read(), unresolved=unresolved)
+        restored = recover_leaf(saved_packages(receiver, head), SERIES.package, 2)
+        assert restored.source_fingerprint == expected
+        print("SAMPLE_ORDER_RECOVERED", expected, flush=True)

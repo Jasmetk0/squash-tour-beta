@@ -13,6 +13,7 @@ from tests.api.test_calendar_tour_flow import command, edition, execute, inspect
 from tests.api.test_calendar_tour_turn_pro_v87_flow import V87, _opening_pros
 from tests.api.test_saved_revision_history_api import _request
 from tests.application.test_run_package_review_acceptance import _ids
+from tests.support.synthetic_squash_calendar import calendar_impact, require_compatible
 from tests.support.synthetic_squash_packages import (
     CLOCK, EDITION, PLAN, WORLD, edition_request, season_setup,
 )
@@ -63,10 +64,10 @@ def package_confirmation(source, preview, command_id):
     }
 
 
-def apply_package(server, document, *, unresolved=()):
+def apply_package(server, document, *, unresolved=(), calendar=CLOCK):
     repo = server.app.state.runtime.repository
     RunContainerCreationService(repo, _ids("run", "branch", "r0", "draft")).create_empty_run(
-        display_name="Synthetic professional singles", calendar=CLOCK,
+        display_name="Synthetic professional singles", calendar=calendar,
     )
     url = server.base_url + PACKAGES
     source = {"document": document.model_dump(mode="json")}
@@ -75,6 +76,7 @@ def apply_package(server, document, *, unresolved=()):
     assert tuple(preview["unresolved"]) == unresolved
     assert len(preview["additions"]) == sum(len(d.entities) for d in document.leaf_documents())
     assert get(url)["state"] is None
+    require_compatible(calendar_impact(server, document, preview["additions"]))
     request = package_confirmation(source, preview, "sample-import")
     post(url + "/confirm", {**request, "expected_preview_fingerprint": "0" * 64}, 409)
     assert get(url)["state"] is None

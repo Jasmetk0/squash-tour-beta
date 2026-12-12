@@ -335,3 +335,56 @@ neověřuje. Obecný export ze Saved a distribuce balíčků zůstávají otevř
 `WorldPackageService.export_package_text` pracuje s konfigurací světa.
 V tomto testu zajišťuje exportní krok pouze pomocný kód pilotu. Produkční
 API a knihovna balíčků se nemění.
+
+
+## Pořadí zdrojových entit po dílčím importu
+
+Pro nový přenos pilot při Preview jediného souboru zachytí otisk dokumentu
+a uspořádaná zdrojová ID. Tento pomocný údaj zůstává u importéra mimo Saved,
+neobsahuje payloady a neodchází se znovu vytvořeným balíčkem. Při exportu:
+
+1. Ověřit neměnnou revizi a zvolit konkrétní zdrojovou verzi.
+2. Vyžadovat shodu otisku záznamu s pomocným údajem a přesně stejnou množinu
+   ID včetně počtu. Každá položka musí stále odpovídat zdrojovému obsahu.
+3. Sestavit dokument z entit Saved v doloženém pořadí a znovu porovnat
+   úplný otisk s uloženou verzí. Teprve pak nabídnout samostatný soubor.
+
+Test uloží nejprve druhou sérii a poté první. Po restartu ověří opačné
+lokální pořadí, pokusy o podvržení, neměnnost databáze při výpočtu i nový
+import do druhého Runu bez pomocného údaje. Původní test bez tohoto údaje
+zůstává v platnosti. Neúplný obsah se nikdy nedoplňuje z pořadí ID.
+Pro rutinní použití bude potřeba trvanlivě uchovat důkaz pořadí nebo přesný
+původní dokument. Starou historii nelze dodatečně přepsat.
+
+## Rozdílné kalendáře v syntetickém pilotu podle Masteru §6.11
+
+Test přijímá explicitní metadata obou kalendářů. Cílový čas se čte pomocí
+`resolve_saved_run_calendar` a ověřuje se vůči uložené hlavní revizi větve.
+U vybraných plánů se do přehledu a kontrolního otisku zahrnou sezona,
+oznámení, začátek, ekvivalentní rok a týden v roce v původním kalendáři,
+odlišné parametry cíle, termíny mimo rozsah a odkazy. Jakákoli odlišnost
+v tomto úzkém scénáři vyžaduje kontrolu, i když týden číselně vyhovuje.
+
+- Výběr se střetem se před odesláním Confirm zastaví jako celek. Nový
+  náhled umí položku vynechat a převzít pouze nezávislou kategorii.
+- Pro opravu termínu jediného plánu vzniká samostatná syntetická kopie.
+  V původu nese ID a otisk dokumentu, zdrojový termín i výslovně zvolené
+  cílové termíny. Původní reference se zachovají. Změny zdroje, výběru,
+  termínu či uloženého stavu vyžadují nový náhled. Kopie může použít pouze
+  volné cílové ID a její vazby včetně série a kategorie musí být vyřešeny.
+- Testovací volba pro W61 s počátkem v týdnu 37 přenáší oznámení a hru
+  z týdnů sezony 57 a 58 (týdny roku 2021 číslo 32 a 33) do týdnů
+  sezony 3 a 4 ve W52 s počátkem v prvním týdnu roku 2020. Jde o nezávislou
+  ruční volbu testu. Pro opačný směr se ověřuje uložení a restart.
+  Délka, začátek ani rozsah cílového Runu se nemění.
+
+Tato ukázka má dvě časové položky v jedné sezoně a první slot. Neznámá
+pole včetně zvláštního týdne kvalifikace se při opravě odmítají. Obecné
+časování přihlášek a kvalifikace je otevřené. Zůstává také samostatná
+diagnostika [#2105](https://github.com/Jasmetk0/squash-tour-beta/pull/2105)
+pro produkční `source-calendar`. Zde jde o kontrolu při přípravě a výběru
+syntetického plánu nad obecným API. Přímý klient může kontrolu obejít.
+
+```sh
+python -m pytest -s -ra tests/api/test_synthetic_squash_transfer.py tests/api/test_synthetic_squash_calendar.py
+```

@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 
+from pydantic import BaseModel, ConfigDict
+
 from beta_engine.application.run_container_creation_service import RunContainerCreationService
 from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity, PackageType
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
@@ -44,10 +46,10 @@ DESTINATION = Endpoint("run", "branch")
 ORDER = (PLAN.package, SERIES.package, CATEGORY.package, RULES.package, POINTS.package, WORLD)
 
 
-def create_origin(server):
+def create_origin(server, *, calendar=CLOCK):
     repo = server.app.state.runtime.repository
     RunContainerCreationService(repo, _ids(ORIGIN.run, ORIGIN.branch, "a0", "a-draft")).create_empty_run(
-        display_name="Synthetic author", calendar=CLOCK,
+        display_name="Synthetic author", calendar=calendar,
     )
 
 
@@ -78,11 +80,37 @@ def _leaf_record(state, package, version):
     return record
 
 
-def recover_leaf(state, package, version):
-    """No Setup expansion, lookup in a registry, reordering or dependency completion."""
+class SourceOrder(BaseModel):
+    """Minimal import-time hint. Only the Saved digest can authorize the result."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    fingerprint: str
+    ids: tuple[str, ...]
+
+    @classmethod
+    def from_preview(cls, review):
+        doc = CanonicalPackageDocument.model_validate(review["document"])
+        if doc.package_type == PackageType.SETUP:
+            raise ValueError("Capture the order of one standalone file")
+        return cls(fingerprint=doc.source_fingerprint,
+                   ids=tuple(e.source_entity_id for e in doc.entities))
+
+    def arrange(self, record, members):
+        if self.fingerprint != record.source_fingerprint:
+            raise ValueError("Order is for a different source")
+        by_id = {entity.source_entity_id: entity for entity in members}
+        if len(self.ids) != len(by_id) or set(self.ids) != by_id.keys():
+            raise ValueError("Order does not match the Saved members")
+        return tuple(by_id[key] for key in self.ids)
+
+
+def recover_leaf(state, package, version, *, order=None):
+    """Use only the Saved payloads. Validate exact identity even with an order hint."""
     record = _leaf_record(state, package, version)
     members = tuple(_original(e) for e in state.entities
                     if (e.source_package_id, e.source_package_version) == (package, version))
+    if order is not None:
+        members = order.arrange(record, members)
     doc = CanonicalPackageDocument(
         package_type=record.package_type, package_id=package, source_version=version,
         parent_source_fingerprint=record.parent_source_fingerprint,

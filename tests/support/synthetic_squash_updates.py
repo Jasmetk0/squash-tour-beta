@@ -194,6 +194,10 @@ def play_spring(server, path):
 
 def play_imported_spring(server, updated):
     view = start_tour(server, prepare_players(server, updated), plans=(EARLY, PLAN))
+    return play_registered_spring(server, view)
+
+
+def play_registered_spring(server, view):
     view = transition(server, view, 0, 3)
     assert view["state"]["transitions"][-1]["public_event"]["announced_edition_ids"] == [EARLY.key]
     view = transition(server, view, 0, 4)

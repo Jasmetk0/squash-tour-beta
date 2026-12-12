@@ -32,7 +32,6 @@ import hashlib
 import json
 import os
 import sqlite3
-import sys
 import time
 from types import SimpleNamespace
 from unittest import mock
@@ -214,10 +213,6 @@ class _TextRef:
 
     def __repr__(self):
         return f"<ledger text #{self.index}>"
-
-
-class _Carrier(str):
-    """Stands for one Tour model at the exact production round-trip call site."""
 
 
 _VALIDATION_PLANS = {}
@@ -809,7 +804,8 @@ class L2Runtime:
         captured = {}
         with self._patches(captured), (self._incremental() if INCR else contextlib.nullcontext()):
             prepared = CalendarTourService(None)._prepare_from_context(
-                self.mirror.session, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed)
+                self.mirror.session, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
+                _validate_planned=self._validate_preview if INCR else None)
         if captured:
             raise G2Unsupported("Preview attempted a write")
         return prepared
@@ -869,50 +865,39 @@ class L2Runtime:
             validator(value)
         return value
 
-    @contextlib.contextmanager
-    def _incremental(self):
-        """Gen II-L3: the step's O(H) production re-validations become O(change)."""
-        import beta_engine.infrastructure.db.player_health_state as health_module
-        import beta_engine.infrastructure.db.player_lifecycle_state as life_module
-        from beta_engine.application.calendar_tour_service import CalendarTourService
+    def _validate_preview(self, planned):
+        """One explicit call site. A different Tour type retains its own full validation."""
         from beta_engine.domain.tournaments.calendar_global_slots import GlobalTourState
 
-        site = CalendarTourService._prepare_from_context.__code__
-        dump, validate = GlobalTourState.model_dump_json, GlobalTourState.model_validate_json
+        if type(planned) is not GlobalTourState:
+            return type(planned).model_validate_json(planned.model_dump_json())
+        if not CHECK:
+            return self._validate_tour(planned)
+        try:
+            full = GlobalTourState.model_validate_json(planned.model_dump_json())
+        except ValueError:
+            full = None
+        try:
+            value = self._validate_tour(planned)
+        except ValueError:
+            if full is not None:
+                raise G2IntegrityError("Incremental Tour validation rejected a valid Tour") from None
+            raise
+        if full is None:
+            raise G2IntegrityError("Incremental Tour validation accepted what production rejects")
+        if full != value:
+            diff = [n for n in type(full).model_fields if getattr(full, n) != getattr(value, n)]
+            raise G2IntegrityError(f"Production validation yields a different Tour value: {diff}")
+        return value
+
+    @contextlib.contextmanager
+    def _incremental(self):
+        """Gen II-L3 saved-history loaders for the general preview path."""
+        import beta_engine.infrastructure.db.player_health_state as health_module
+        import beta_engine.infrastructure.db.player_lifecycle_state as life_module
+
         load_life, load_health = life_module.load_saved_lifecycle, health_module.load_saved_health
         runtime = self
-
-        def carrier_dump(obj, *args, **kwargs):
-            # Only the preview's ``type(planned).model_validate_json(planned.model_dump_json())``.
-            if not args and not kwargs and type(obj) is GlobalTourState and sys._getframe(1).f_code is site:
-                carrier = _Carrier()
-                carrier.obj = obj
-                return carrier
-            return dump(obj, *args, **kwargs)
-
-        def carrier_validate(cls, data, *args, **kwargs):
-            if isinstance(data, _Carrier):
-                if CHECK:
-                    # The complete production validation must accept exactly
-                    # when the incremental one does, with an equal value.
-                    try:
-                        full = validate(dump(data.obj))
-                    except ValueError:
-                        full = None
-                    try:
-                        value = runtime._validate_tour(data.obj)
-                    except ValueError:
-                        if full is not None:
-                            raise G2IntegrityError("Incremental Tour validation rejected a valid Tour")
-                        raise
-                    if full is None:
-                        raise G2IntegrityError("Incremental Tour validation accepted what production rejects")
-                    if full != value:
-                        diff = [n for n in type(full).model_fields if getattr(full, n) != getattr(value, n)]
-                        raise G2IntegrityError(f"Production validation yields a different Tour value: {diff}")
-                    return value
-                return runtime._validate_tour(data.obj)
-            return validate(data, *args, **kwargs)
 
         def saved_life(payload, *, run_id, branch_id):
             if payload is runtime.payload and (run_id, branch_id) == (runtime.run_id, runtime.branch_id):
@@ -928,9 +913,7 @@ class L2Runtime:
                 return runtime._saved_health
             return load_health(payload, run_id=run_id, branch_id=branch_id)
 
-        with mock.patch.object(GlobalTourState, "model_dump_json", carrier_dump), \
-                mock.patch.object(GlobalTourState, "model_validate_json", classmethod(carrier_validate)), \
-                mock.patch.object(life_module, "load_saved_lifecycle", saved_life), \
+        with mock.patch.object(life_module, "load_saved_lifecycle", saved_life), \
                 mock.patch.object(health_module, "load_saved_health", saved_health):
             yield
 

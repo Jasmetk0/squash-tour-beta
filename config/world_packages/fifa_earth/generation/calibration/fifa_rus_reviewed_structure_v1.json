@@ -51,12 +51,40 @@
       ]
     }
   },
-  "selection": "Piecewise-constant authored periods; no hidden interpolation and no observation enters before its event year.",
+  "selection": "Preserve the authored steps at their existing dates. Only reviewed structural events with an eligible report may accompany the local prior in the assigned dimension.",
   "limitations": [
     "All numbers are project estimates with low confidence, not source measurements.",
     "Structural events establish context but cannot identify all six numeric dimensions; cross-country calibration is outstanding.",
     "Early priors are registered separately from independent federation observations.",
     "No rankings, titles or athlete results are used to fit ratings.",
     "2026 is partial through the bundle cutoff, not a forecast."
-  ]
+  ],
+  "annual_evidence": {
+    "prior": "fifa-rus-kir-project-assumptions-v1#rus-early-baseline",
+    "territory_note": "Current Russian territory. Predecessor institutions are historical context only. USSR-wide quantities are excluded.",
+    "entities": {
+      "1955": "USSR (current Russian territory mapping)",
+      "1992": "Russian Federation"
+    },
+    "ratings": {
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-review-uefa-directory-2005-06-v1#rus-directory-founded",
+          "fifa-review-uefa-directory-2005-06-v1#rus-directory-uefa",
+          "fifa-review-uefa-directory-2005-06-v1#rus-directory-formation",
+          "fifa-russia-football-history-v1#rus-vfs-founded-1912",
+          "fifa-russia-football-history-v1#rus-post-ussr-1992"
+        ],
+        "cited_through": {},
+        "rationale": "The federation lineage provides institutional history only. No USSR-wide totals are transferred."
+      },
+      "competition_quality": {
+        "observation_ids": [
+          "fifa-review-uefa-rus-suspension-2022-v1#rus-suspended-2022"
+        ],
+        "cited_through": {},
+        "rationale": "The suspension is a documented international restriction. Its duration and the size of the rating change are not inferred."
+      }
+    }
+  }
 }

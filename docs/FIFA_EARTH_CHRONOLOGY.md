@@ -1,5 +1,8 @@
 # FIFA Earth historical evidence audit
 
+The [seven-territory review](FIFA_EARTH_JUMP_REVIEW.md) supersedes the
+counts below and adds reporting bounds for AND, RUS, SGP and FSM.
+
 ## Timor-Leste reporting dates, 12 December 2026
 
 This pass follows the four [numerical revisions](FIFA_EARTH_ENDPOINTS.md)

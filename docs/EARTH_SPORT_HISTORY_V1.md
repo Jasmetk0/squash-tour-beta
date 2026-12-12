@@ -1,5 +1,12 @@
 # Earth sport histories — implementation and research boundary
 
+## FIFA Earth evidence for large annual changes — 12 December 2026
+
+The [seven-territory review](FIFA_EARTH_JUMP_REVIEW.md) records the current
+coverage and the evidence behind every remaining large annual change. It
+preserves the numerical levels in all seven histories. The counts in the
+earlier checkpoints below describe their respective commits.
+
 ## FIFA Earth numerical review — 12 December 2026
 
 [Four retrospective models](FIFA_EARTH_ENDPOINTS.md) revise KIR, MNP, PRK and TUV

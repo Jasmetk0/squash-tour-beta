@@ -2,12 +2,12 @@
   "schema_version": "earth_source_observations.v2",
   "dataset_id": "fifa-gap5-sgp-association-2026-v1",
   "source_id": "fifa-gap5-sgp-2026",
-  "source_url": "https://inside.fifa.com/associations/SGP/organisation",
+  "source_url": "https://assets.the-afc.com/AFC_Congress/2026/36th-AFC-Congress-2026---Activity-Report.pdf",
   "source_document_sha256": null,
   "input_artifact_sha256": null,
-  "generated_by": "reviewed-fifa-gap5-2026-10-07",
-  "scope": "SGP; current 2026 FIFA member-association context.",
-  "limitations": "Current institutional context only; historical annual membership timing and numeric country ratings are not inferred.",
+  "generated_by": "fifa-jump-review-2026-12-12",
+  "scope": "Singapore association listing in the AFC coaching convention report for the April 2026 Congress.",
+  "limitations": "End snapshot only. The listing gives no earlier date of entry or national coaching quality score.",
   "observations": [
     {
       "observation_id": "fifa-gap5-sgp-association-2026-v1#sgp-association-2026",
@@ -23,7 +23,7 @@
       "age_scope": null,
       "competition_scope": null,
       "numeric_value": null,
-      "text_value": "FIFA's current association page identifies Football Association of Singapore as the member association for Singapore.",
+      "text_value": "AFC includes the Football Association of Singapore in the Pro level group of endorsed associations.",
       "unit": "event",
       "collection_method": "official_narrative",
       "coverage_scope": "territory",
@@ -34,9 +34,11 @@
       "territory_mapping_method": null,
       "territory_weight": null,
       "source_page": null,
-      "source_locator": null,
-      "definition_notes": "Current FIFA association evidence only; historical membership timing is not inferred.",
-      "quality_flags": []
+      "source_locator": "Coach education convention, list of endorsed member associations, Pro level",
+      "definition_notes": "Manually reviewed context only. No game rating is measured by this record.",
+      "quality_flags": [
+        "context_only"
+      ]
     }
   ]
 }

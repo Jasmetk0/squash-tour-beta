@@ -1,0 +1,45 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-review-ofc-fsm-preparation-2015-v1",
+  "source_id": "ofc-fsm-preparation-2015",
+  "source_url": "https://www.oceaniafootball.com/archives-16639/",
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-jump-review-2026-12-12",
+  "scope": "Preparation for one Pacific Games campaign.",
+  "limitations": "Training outside the territory is not domestic infrastructure. No sporting results are used.",
+  "observations": [
+    {
+      "observation_id": "fifa-review-ofc-fsm-preparation-2015-v1#fsm-preparation",
+      "source_id": "ofc-fsm-preparation-2015",
+      "source_entity": "Federated States of Micronesia football",
+      "earth_country_code": "FSM",
+      "historical_entity": "Federated States of Micronesia",
+      "observation_year": 2015,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "OFC reports preparation in Guam with a coach for the Micronesian team.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "territory",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "Federated States of Micronesia team preview",
+      "definition_notes": "Manually reviewed context only. No game rating is measured by this record.",
+      "quality_flags": [
+        "context_only",
+        "limited_duration"
+      ]
+    }
+  ]
+}

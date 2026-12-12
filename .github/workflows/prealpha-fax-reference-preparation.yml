@@ -10,6 +10,9 @@ on:
       - 'tests/api/test_fax_opening_competition.py'
       - 'tests/api/test_fax_native_opening.py'
       - 'tests/api/test_fax_native_following.py'
+      - 'tests/api/test_fax_native_seven.py'
+      - 'src/beta_engine/application/fax_reference_entry_schedule.py'
+      - 'tests/application/test_fax_reference_entry_schedule.py'
       - '.github/requirements/fast-ci-linux.lock.txt'
       - 'src/beta_engine/application/fax_native_opening.py'
       - 'src/beta_engine/domain/players/fax_sporting_root.py'
@@ -24,6 +27,11 @@ on:
       - 'config/points/**'
       - '.github/workflows/prealpha-fax-reference-preparation.yml'
   workflow_dispatch:
+    inputs:
+      diagnostic_run:
+        description: Optional same-branch manual FAX run ID for a separate checkpoint diagnosis
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -54,6 +62,7 @@ jobs:
           tests/application/test_pre_alpha_fax_reference_materialization.py
           tests/application/test_pre_alpha_fax_current_entry_decisions.py
           tests/application/test_pre_alpha_fax_prestart_review.py
+          tests/application/test_fax_reference_entry_schedule.py
           tests/application/test_pre_alpha_fax_long_acceptance_probe.py
           --maxfail=1 --durations=10
       - name: Copied reference checks plus opt-in native W1 pair and W2 publication
@@ -74,10 +83,18 @@ jobs:
           retention-days: 7
 
   native-opening:
+    permissions:
+      contents: read
+      actions: read
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     strategy:
       fail-fast: false
       matrix:
+        scenario: [opening, following, seven]
+        probe: ${{ fromJSON(inputs.diagnostic_run && '[false, true]' || '[false]') }}
+        exclude:
+          - scenario: opening
+            probe: true
         include:
           - scenario: opening
             resume: W2
@@ -85,7 +102,10 @@ jobs:
           - scenario: following
             resume: W4
             minutes: 90
-    name: Native FAX ${{ matrix.scenario }} / Week Transition / ${{ matrix.resume }} cold resume
+          - scenario: seven
+            resume: W6
+            minutes: 180
+    name: Native FAX ${{ matrix.scenario }} / ${{ matrix.probe && 'checkpoint diagnosis' || 'Week Transition' }} / ${{ matrix.resume }} cold resume
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.minutes }}
     env:
@@ -106,16 +126,50 @@ jobs:
           "$ci_python" -m pip check
           echo "$RUNNER_TEMP/fast-ci-venv/bin" >> "$GITHUB_PATH"
       - name: Real opening calendar and persisted native continuation
+        if: "!matrix.probe"
         run: >-
           GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -s
           tests/api/test_fax_native_${{ matrix.scenario }}.py
           --basetemp "${{ runner.temp }}/fax-native-${{ matrix.scenario }}"
           --maxfail=1 --disable-warnings --durations=2
       - name: Preserve actual reference and SQLite evidence
-        if: always()
+        if: always() && !matrix.probe
         uses: actions/upload-artifact@v4
         with:
           name: fax-native-${{ matrix.scenario }}-${{ github.run_id }}
           path: ${{ runner.temp }}/fax-native-${{ matrix.scenario }}/
           if-no-files-found: warn
+          retention-days: 7
+      - name: Fetch a separate copy of the previous SQLite checkpoint
+        if: matrix.probe
+        id: download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR: ${{ inputs.diagnostic_run }}
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -euo pipefail
+          [[ "$PRIOR" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRIOR" > "$RUNNER_TEMP/previous.json"
+          jq -e --arg repo "$GITHUB_REPOSITORY" --arg branch "$GITHUB_REF_NAME" '
+            .head_repository.full_name == $repo and .head_branch == $branch and
+            .path == ".github/workflows/prealpha-fax-reference-preparation.yml" and
+            .event == "workflow_dispatch"
+          ' "$RUNNER_TEMP/previous.json"
+          jq '{head_sha, html_url}' "$RUNNER_TEMP/previous.json"
+          gh run download "$PRIOR" --name "fax-native-$SCENARIO-$PRIOR" --dir "$RUNNER_TEMP/probe"
+          sha256sum "$RUNNER_TEMP"/probe/test_native_*0/pair.db
+      - name: Measure previous checkpoint or continue its interrupted seven-Edition copy
+        if: matrix.probe
+        run: python -u -m tests.api.fax_checkpoint_probe "$RUNNER_TEMP/probe" "${{ matrix.scenario }}" continue
+      - name: Verify the resulting W6 copy in another process
+        if: always() && steps.download.outcome == 'success' && matrix.scenario == 'seven'
+        run: python -u -m tests.api.fax_checkpoint_probe "$RUNNER_TEMP/probe" seven inspect
+      - name: Preserve the diagnostic copy separately
+        if: always() && steps.download.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fax-probe-${{ matrix.scenario }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/probe/
+          if-no-files-found: error
           retention-days: 7

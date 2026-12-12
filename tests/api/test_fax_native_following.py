@@ -28,7 +28,11 @@ pytestmark = pytest.mark.smoke
 EVENTS = tuple(f"FAX-ACCEPT-WT-{n:03}" for n in range(1, 5))
 
 
-def _history(server, scope, head, history):
+FOUR_WEEKS = (EVENTS[:2], EVENTS[2:3], EVENTS[3:])
+
+
+def _history(server, scope, head, history, weeks=FOUR_WEEKS):
+    ids = {eid: week for week, due in enumerate(weeks, 1) for eid in due}
     rev = server.app.state.runtime.repository.get_branch_saved_revision(
         revision_id=head
     )
@@ -41,16 +45,44 @@ def _history(server, scope, head, history):
         == "automatic_retirement_at_play.v1"
     )
     by_id = {p.player_id: p for p in life.players}
+    pros = historical_professionals(packages)
+    applications = {}
+    nominations = {eid: set() for eid in ids}
     for entity in packages.entities:
         if entity.entity_kind == "prestart_participation.v1":
             action = entity.payload
             player = by_id[action["player_id"]]
-            play_yw = 37 + max(0, EVENTS.index(action["event_id"]) - 1)
+            pid, eid = player.player_id, action["event_id"]
+            play_yw = 36 + ids[eid]
+            at = action["effective"]["year_week"]
+            assert pros[pid].effective.ordinal <= at - 37
+            assert at == 29 + ids[eid] + (0 if action["action"] == "main" else 2)
+            assert action["known_publication_fingerprint"] == (
+                None if action["action"] == "main" else history["publications"][eid]
+            )
+            if action["action"] == "definitive_wc":
+                nominations[eid].add(pid)
+            else:
+                # The test AI chooses a single preference per play week.
+                assert (pid, ids[eid]) not in applications
+                applications[pid, ids[eid]] = eid
             assert (
                 player.birth_year + life.policy.automatic_retirement_age,
                 player.birth_year_week,
             ) > (2000, play_yw)
-    pros = historical_professionals(packages)
+    for eid, players in nominations.items():
+        assert len(players) == 2
+        assert all(applications[pid, ids[eid]] == eid for pid in players)
+    for entity in packages.entities:
+        if entity.entity_kind in {"fax_opening_draw.v1", "fax_following_field.v1"}:
+            field = entity.payload["field"]
+            assert nominations[field["event_id"]] == set(
+                field["below_qualification_cut_player_ids"][:2]
+            )
+            if entity.entity_kind == "fax_following_field.v1":
+                assert (
+                    "draw" not in entity.payload and "draw_input" not in entity.payload
+                )
     sources = {
         canonical_hash(e.payload): e.payload
         for e in packages.entities
@@ -60,13 +92,14 @@ def _history(server, scope, head, history):
         historical_records(packages, PUBLICATION, OfficialPublication),
         key=lambda p: p.effective.ordinal,
     )
-    assert [p.effective.year_week for p in pubs] == [31, 32, 33]
-    assert [history["publications"][e] for e in EVENTS] == [
-        p.fingerprint for p in (pubs[0], *pubs)
+    assert [p.effective.year_week for p in pubs] == list(range(31, 31 + len(weeks)))
+    assert [history["publications"][e] for e in ids] == [
+        pubs[week - 1].fingerprint for week in ids.values()
     ]
     last = None
     order = []
     for pub in pubs:
+        assert pub.policy.best_n == 15
         source = sources[pub.source_fingerprint]
         assert source["previous"] == last and not source["results"]
         assert source["policy"] == pub.policy.model_dump(mode="json")
@@ -94,7 +127,8 @@ def _history(server, scope, head, history):
         e.payload["event_id"]
         for e in packages.entities
         if e.entity_kind == "fax_following_field.v1"
-    } == set(EVENTS[2:])
+    } == set(ids) - set(EVENTS[:2])
+    return canonical_hash({"publication": last, "life": life.fingerprint})
 
 
 def _reject_bad_sources(server, scope, head):
@@ -140,9 +174,10 @@ def _reject_bad_sources(server, scope, head):
         saved_opening_draw(packages, calendar, event, tour=dict(tour, slot_cursor=1))
 
 
-def _play_week(url, view, week, due):
+def _play_week(url, view, week, due, *, expected=None):
     path = url.removesuffix("/calendar-tour") + "/packages/fax-opening/"
-    expected = {1: EVENTS[:3], 2: EVENTS[3:], 3: ()}[week]
+    if expected is None:
+        expected = {1: EVENTS[:3], 2: EVENTS[3:], 3: ()}[week]
     for i, eid in enumerate(expected):
         plans = _http(
             path + "adoptions?expected_revision_id=" + view["saved_head_revision_id"]
@@ -159,7 +194,7 @@ def _play_week(url, view, week, due):
         view = _execute(url, view, "next-slot", f"slot-{week}-{n}")
         ids = view["state"]["receipts"][-1]["result"]["match_ids"]
         assert ids and all(mid.split(":")[0] in due for mid in ids)
-    assert slots == ([1, 2, 4, 5, 6, 7, 8] if week == 2 else list(range(1, 9)))
+    assert slots == ([1, 2, 4, 5, 6, 7, 8] if week in (2, 5) else list(range(1, 9)))
     _save(url, view)
     for eid in due:
         view = _execute(
@@ -173,18 +208,18 @@ def _play_week(url, view, week, due):
     return _save(url, view)
 
 
-def _verify_saved(server, scope, head, view, tables):
+def _verify_saved(server, scope, head, view, tables, weeks=FOUR_WEEKS):
     rev = server.app.state.runtime.repository.get_branch_saved_revision(
         revision_id=head
     )
     content = rev.payload["content"]
     state = view["state"]
     assert content["calendar_tour_authority"]["state"] == state
-    assert len(state["transitions"]) == 3
+    assert len(state["transitions"]) == len(weeks)
     assert (
         len(content["player_health_state"]["states"])
         == len(content["player_lifecycle"]["states"])
-        == 4
+        == len(weeks) + 1
     )
     accepted = [
         m
@@ -192,12 +227,12 @@ def _verify_saved(server, scope, head, view, tables):
         for m in slot.get("accepted", ())
     ]
     matches = {m["match_id"]: m["result"] for m in accepted}
-    assert len(matches) == len(accepted) == 172 and all(
+    assert len(matches) == len(accepted) == {3: 172, 5: 293}[len(weeks)] and all(
         m["rally_log"]["events"] for m in matches.values()
     )
     previous = {}
     all_awards = set()
-    for week, due in enumerate((EVENTS[:2], EVENTS[2:3], EVENTS[3:]), 1):
+    for week, due in enumerate(weeks, 1):
         editions = []
         for eid in due:
             (result,) = [
@@ -260,7 +295,7 @@ def _verify_saved(server, scope, head, view, tables):
             week=week,
             retired=retired,
         )
-    assert len(all_awards) == 176
+    assert len(all_awards) == {3: 176, 5: 300}[len(weeks)]
 
 
 def _cold(tmp_path, scope, tables, head):
@@ -284,7 +319,7 @@ def _cold(tmp_path, scope, tables, head):
 
 
 def test_native_following_editions(tmp_path):
-    with _prepared_pair(tmp_path, following=True) as (
+    with _prepared_pair(tmp_path, history_stage="history-four") as (
         server,
         scope,
         history,

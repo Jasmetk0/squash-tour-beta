@@ -5,6 +5,8 @@ from dataclasses import dataclass
 
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
+    FOLLOWING,
+    SEVEN,
     following_plan,
     generate_history,
     opening_events,
@@ -89,9 +91,12 @@ class FaxOpeningService:
         )
 
     def history_four(self, **kwargs):
-        return self.history(**kwargs, following=True)
+        return self.history(**kwargs, following=FOLLOWING)
 
-    def history(self, *, run_id, branch_id, expected_revision_id, following=False):
+    def history_seven(self, **kwargs):
+        return self.history(**kwargs, following=SEVEN)
+
+    def history(self, *, run_id, branch_id, expected_revision_id, following=None):
         scope = {"run_id": run_id, "branch_id": branch_id}
         _, packages, world, life = self._load(scope, expected_revision_id)
         if len(packages.package_versions) != 2:

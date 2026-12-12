@@ -7,7 +7,9 @@ Transition and Saved W2. Earlier `play` copies retain package verification.
 The read-only Saved review reports missing histories for 003/004 on that copy.
 The separately approved fresh test path uses `history-four` to prepare 003/004
 and their YW32/33 publications, then derives each Draw in its own week.
-005/006, default reference preparation, release ranking policy and season
+A third explicit choice, [history-seven](docs/FAX_REGULAR_ENTRY_SCHEDULE.md#history-seven),
+extends the disposable history through 007. The W6 acceptance checks the
+remaining 008 block. Default preparation, release ranking and full-season
 acceptance remain open.
 
 # Automatic Entry slot validation — draft for owner review

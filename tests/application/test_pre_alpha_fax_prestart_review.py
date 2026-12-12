@@ -221,3 +221,60 @@ def test_stored_following_version_is_exact_and_keeps_old_draws_replayable():
         assert following_plan(stored(dict(plan))) == plan
     with pytest.raises(ValueError, match="Unreviewed"):
         following_plan(stored(dict(FOLLOWING, entry_availability="disabled")))
+
+
+def test_shared_official_is_one_week_even_if_editions_arrive_out_of_order():
+    from beta_engine.application.fax_native_opening import _latest_publication
+    from beta_engine.domain.tournaments.prestart_entry import OfficialPublication
+
+    clock = RunCalendar.fax_default()
+    _, _, raw = examples(clock, "run", "branch", "a" * 64, EVENT)
+
+    def publication(yw):
+        return OfficialPublication.model_validate_json(
+            json.dumps(
+                dict(
+                    raw,
+                    record_id=f"pub-{yw}",
+                    effective=entry_position(clock, yw - 37).model_dump(mode="json"),
+                    completed_through=entry_position(clock, yw - 38).model_dump(
+                        mode="json"
+                    ),
+                )
+            )
+        )
+
+    first, shared, last = map(publication, (33, 34, 35))
+    chain = [first, shared, publication(34), last]
+    assert _latest_publication(chain) == _latest_publication(reversed(chain)) == last
+    changed = shared.model_copy(update={"source_fingerprint": "1" * 64})
+    with pytest.raises(ValueError, match="Conflicting"):
+        _latest_publication([first, shared, changed, last])
+    with pytest.raises(ValueError, match="Missing weekly"):
+        _latest_publication([first, last])
+
+
+def test_missing_draws_belong_to_the_saved_history_only():
+    from types import SimpleNamespace
+
+    from beta_engine.application.fax_native_opening import missing_opening_editions
+    from beta_engine.application.fax_opening_history import (
+        _FOLLOWING_V1,
+        FOLLOWING,
+        HISTORY,
+        SEVEN,
+    )
+
+    def missing(plan):
+        version = {"package_id": HISTORY, "provenance": {"following": plan}}
+        package = {"entities": [], "package_versions": [version]}
+        payload = {"content": {"run_package_state": {"state": package}}}
+        state = SimpleNamespace(
+            week=entry_position(RunCalendar.fax_default(), 2), editions=()
+        )
+        return missing_opening_editions(state, payload)
+
+    assert missing(_FOLLOWING_V1) == missing(FOLLOWING) == []
+    assert missing(SEVEN) == ["FAX-ACCEPT-WT-005", "FAX-ACCEPT-WT-006"]
+    with pytest.raises(ValueError, match="Unreviewed"):
+        missing(dict(SEVEN, editions=FOLLOWING["editions"]))

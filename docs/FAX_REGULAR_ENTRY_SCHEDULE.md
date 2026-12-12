@@ -91,3 +91,46 @@ dotčená operace a zůstane doložena poslední platná revize.
 ```sh
 python -m pytest tests/application/test_fax_reference_entry_schedule.py
 ```
+
+## history-seven
+
+Pouze pro novou testovací kopii s `native_v87.v1` a původní dvojicí balíčků.
+Po materializaci zavolej
+`POST /admin/runs/{run_id}/branches/{branch_id}/packages/fax-opening/history-seven`
+s `expected_revision_id` a `explicit_confirmation=true`. Nahrazuje volbu
+`history` nebo `history-four` při vzniku kopie. Nelze ji použít na starší Save.
+Odpověď obsahuje `saved_revision_id`, mapu `publications[event_id]` s otisky a
+`applications["<event_id>:<main|qualification>"]` s počty. Samostatné pole
+`publication` zůstává odkazem na YW31.
+
+Pro navazující práci čti `following_plan(packages)` z `fax_opening_history`.
+Verze balíčku `fax-opening-history-v1` ukládá do `provenance.following`
+přesný plán `fax_test_following.v3`. Klíče `editions[event_id].draw` a
+`.play` jsou týdny sezony pro 003–007. U 005–007 se úplné termíny při
+zápisu i obnově odvozují pomocí `plan_regular_entries` na původním kalendáři.
+Skutečný zdroj pro jednu Edici je `confirmed_binding(packages, entity, play)`.
+Každá publikace má jediný záznam `fax_official_zero_source.v1` s vazbou
+na předchozí otisk. W1 přebírá pořadí z YW35 a přidá nově způsobilé hráče.
+Počáteční Race je nulová. AI porovná souběžné nabídky podle skóre a ID.
+Volba jediné přihlášky na týden je strategií této kopie.
+
+Po automatické validaci a Save všech sedmi oken YW30–36 následují `draw`,
+`health`, `native` a běžný Tour Save. Pro 003–007 čte `adoptions` v příslušném
+týdnu zmrazené pole `fax_following_field.v1` s WC a seedem. Losy 005/006
+vzniknou ve W3 a 007 ve W4. Test `tests/api/test_fax_native_seven.py`
+kontroluje 293 zápasů, 300 přidělení bodů a obnovu ve W6. Očekávaná další
+překážka je `saved_draw_required:FAX-ACCEPT-WT-008`. Pro 008–010 bude
+potřeba samostatná verze se skutečnou historií přes hranici W1, včetně
+publikace YW36 a rozhodnutí za běhu. Tato verze jejich podklady nevytváří.
+
+### Měření po chybě času
+
+Volitelný vstup `diagnostic_run` ručního FAX workflow přijímá ID dřívějšího
+ručního běhu téhož workflow, repozitáře a větve. Samostatné úlohy načtou
+kopie artefaktů `following` a `seven`. Zalogují SHA, původní revizi,
+SHA-256 databáze a čas prvního GET včetně vzorků ze zásobníku serveru.
+Časy vnořených volání se překrývají. Při překročení limitu se po skončení
+operace stav znovu načte. Překročení limitu vždy znamená neúspěch úlohy.
+Kopie sedmi Edic může po přerušení pokračovat přes původní HTTP příkazy
+a následně se otevře v dalším procesu. Každý příkaz po timeoutu musí
+být doložen účtenkou nebo uloženou revizí. Zdrojový artefakt se nemění.

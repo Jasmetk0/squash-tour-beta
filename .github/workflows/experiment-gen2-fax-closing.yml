@@ -5,6 +5,7 @@ on:
     branches: ['experiment/gen2-fax-saved-rankings-20261212']
     paths:
       - 'src/beta_engine/experiment_gen2/season_archive.py'
+      - 'src/beta_engine/experiment_gen2/runtime_l2.py'
       - 'src/beta_engine/experiment_gen2/runtime_l5.py'
       - 'src/beta_engine/experiment_gen2/saved_rankings.py'
       - 'scripts/experiment_gen2_season.py'

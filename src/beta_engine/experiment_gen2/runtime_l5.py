@@ -893,6 +893,15 @@ class L5Runtime(L2Runtime):
                 return super().transition_blockers(season=season)
         return super().transition_blockers(season=season)
 
+    def _review_season_transition(self, command, preview):
+        if season_archive.KEY in self.summary:
+            from beta_engine.domain.run_packages import canonical_hash
+
+            marker, _ = season_archive.prepare(self, command.command_id)
+            preview["impact"]["season_closure"] = marker
+            preview.pop("preview_fingerprint")
+            preview["preview_fingerprint"] = canonical_hash(preview)
+
     def _slot_decoder(self):
         if self.slot_ranking:
             from beta_engine.experiment_gen2.slot_ranking import SlotDecoder
@@ -905,29 +914,17 @@ class L5Runtime(L2Runtime):
             raise ValueError("Command ID collides with existing sporting history")
         return super()._preview_slot(command, decoder)
 
-    def _preview_general(self, command):
-        prepared = super()._preview_general(command)
-        if command.action == "season-transition" and season_archive.KEY in self.summary:
-            from beta_engine.domain.run_packages import canonical_hash
-
-            preview = prepared[0]
-            marker, _ = season_archive.prepare(self, command.command_id)
-            preview["impact"]["season_closure"] = marker
-            preview.pop("preview_fingerprint")
-            preview["preview_fingerprint"] = canonical_hash(preview)
-        return prepared
-
     def _increment(self, tour, captured, command):
         change = {}
+        checkpoints = captured.get("checkpoint", ())
+        if checkpoints:
+            change[CP_KEY] = {"model": checkpoints[-1]}
+        change[TOUR_KEY] = {"model": tour}
         if command.action == "season-transition" and season_archive.KEY in self.summary:
             candidate = season_archive.prepare(self, command.command_id)
             if candidate[0] != tour.receipts[-1].result["impact"]["season_closure"]:
                 raise G2IntegrityError("Season Closure Marker changed since Preview")
             captured["season_closure"] = candidate
-        checkpoints = captured.get("checkpoint", ())
-        if checkpoints:
-            change[CP_KEY] = {"model": checkpoints[-1]}
-        change[TOUR_KEY] = {"model": tour}
         if captured.get("lifecycle"):
             change[LIFECYCLE_KEY] = {"states": tuple(captured["lifecycle"])}
         if captured.get("health"):

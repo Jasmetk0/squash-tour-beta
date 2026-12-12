@@ -17,7 +17,7 @@ from beta_engine.application.calendar_tour_service import CalendarTourCommand
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint, replay_audit
-from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 from beta_engine.experiment_gen2.saved_rankings import SavedRankingSource
 from beta_engine.experiment_gen2.season_archive import KEY, read_closing
@@ -97,7 +97,11 @@ def stage(driver):
     assert rt.store.db.total_changes == before and not rt.pending
     assert len(rt.summary[KEY]["entries"]) == season
     result = rt.execute(request)
-    assert rt.execute(request) == result and len(rt.pending) == 1
+    # Execute can return tuples, while a decoded receipt has JSON arrays.
+    # Require identical canonical bytes and no second journal entry.
+    writes = rt.store.db.total_changes
+    assert u_text(rt.execute(request)) == u_text(result)
+    assert len(rt.pending) == 1 and rt.store.db.total_changes == writes
     assert marker == result["impact"]["season_closure"] == rt.summary[KEY]["entries"][season]["marker"]
     assert SavedRankingSource.capture(rt) == pin
     rejected(ValueError, read_closing, rt.store, pin, season)

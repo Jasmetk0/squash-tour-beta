@@ -2,14 +2,17 @@
 from __future__ import annotations
 
 from collections import Counter
+from contextlib import contextmanager
 from datetime import datetime
 import json
 import math
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
+import shutil
+from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
-from tools.release_evidence import artifact
+from tools.release_evidence import artifact, json_digest
 
 HASH = re.compile(r"[0-9a-f]{64}\Z")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -43,6 +46,12 @@ def sequence(value: object, reason: str) -> list:
 
 def nonempty(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
+
+
+def check_fields(report: dict, expected: dict) -> None:
+    for key, value in expected.items():
+        require(key in report and json_digest(report[key]) == json_digest(value),
+                "Evidence observation differs: " + key)
 
 
 def seconds(value: object, reason: str) -> float:
@@ -81,6 +90,33 @@ def checked_artifact(root: Path, value: object) -> dict:
 def read_json(root: Path, reference: object) -> object:
     checked = checked_artifact(root, reference)
     return json.loads((root / checked["path"]).read_text(encoding="utf-8"))
+
+
+@contextmanager
+def sqlite_evidence_copy(root: Path, database: dict, manifest: dict):
+    """Keep retained SQLite and optional WAL/SHM bytes sealed across repeated reads."""
+    main = checked_artifact(root, database)
+    require(manifest.get(main["path"]) == main, "SQLite database is absent from manifest")
+    references = [main]
+    for suffix in ("-wal", "-shm"):
+        name = main["path"] + suffix
+        if name in manifest:
+            reference = checked_artifact(root, manifest[name])
+            require(reference["path"] == name, "SQLite companion path differs")
+            references.append(reference)
+        else:
+            original = root / name
+            require(not original.exists() and not original.is_symlink(),
+                    "Unmanifested SQLite companion")
+    try:
+        with TemporaryDirectory(prefix="acceptance-sqlite-") as directory:
+            destination = Path(directory)
+            for reference in references:
+                shutil.copyfile(root / reference["path"], destination / Path(reference["path"]).name)
+            yield destination / Path(main["path"]).name
+    finally:
+        for reference in references:
+            checked_artifact(root, reference)
 
 
 def testcase_identity(node: str) -> tuple[str, str]:

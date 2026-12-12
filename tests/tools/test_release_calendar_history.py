@@ -13,6 +13,8 @@ from tests.tools.test_calendar_acceptance import completed_components, make_comp
 from tools.release_calendar_evidence import validate_component
 from tools.release_calendar_plan import COMPONENTS, ROW_COMPONENTS
 
+pytestmark = pytest.mark.pr_critical
+
 # Independent required selections: deleting a negative from the plan cannot make
 # these guards silently follow that deletion.
 EXPECTED = {
@@ -127,8 +129,9 @@ def test_history_failure_or_missing_proof_preserves_independent_rows(
     assert run.rows["history_scope_corruption"]["status"] == expected
     assert run.rows["w80"]["status"] == "passed"
     assert run.rows["calendar_extension"]["status"] == "passed"
-    assert all(run.rows[key]["status"] == "pending" for key in (
-        "export_full", "export_custom", "export_compact", "independent_recovery"))
+    assert run.rows["export_compact"]["status"] == "passed"
+    assert all(run.rows[key]["status"] == "blocked" for key in (
+        "export_full", "export_custom", "independent_recovery"))
     assert run.finish() == 1
     assert run.report["gate"]["evidence_status"] == "incomplete"
     assert run.report["gate"]["release_approved"] is False

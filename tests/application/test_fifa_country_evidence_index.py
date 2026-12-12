@@ -270,6 +270,9 @@ def test_project_assumptions_are_partitioned_out_of_empirical_country_evidence()
     }
     assert pacific <= project_ids
     assert pacific.isdisjoint(safe_ids)
+    ecu_prior = "fifa-ecuador-history-prior-v1#ecu-backcast"
+    assert ecu_prior in project_ids
+    assert ecu_prior not in safe_ids
 
 
 def test_territorial_context_is_partitioned_out_of_empirical_country_evidence() -> None:

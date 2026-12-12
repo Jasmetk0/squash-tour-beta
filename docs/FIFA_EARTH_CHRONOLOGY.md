@@ -367,17 +367,55 @@ documents Freshwater investment in millions of USD and an academy pathway.
 The [2024 account](https://inside.fifa.com/advancing-football/fifa-forward/news/milestone-tournament-delivered-in-vanuatu-with-the-help-of-fifa-forward)
 documents tournament use. The repeated USD 4.15 million concerns one project.
 
+### Ecuador
+
+The [25-country audit](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48979266879/job/150647942180)
+flagged the 1967 board in 72 earlier ratings. It also flagged nine early survey
+links. It had no publication bound for the statutes. This missed 732 more links
+to the same retrospective document, affecting 327 additional ratings after
+deduplication. Recheck the old file at `3edcae7c` by counting each occurrence
+of a structural observation in 1955–2021. There are two per rating, 804 in all.
+Of these, 72 already failed the event-year check.
+
+The [ministry copy of agreement 0255](https://www.deporte.gob.ec/wp-content/uploads/downloads/2022/09/acuerdo_ministerial__0255_reforma_de_estatuto_fef__final-signed-signed_2.pdf#page=11)
+separates the 1925 multisport structure, the first football board on 30 June
+1967 and the gazette entry of 24 January 1968. The agreement itself is dated
+23 September 2022. Use 2022 as the earliest year for this particular account.
+Earlier sources may exist. [CONMEBOL statutes, p. 8](https://www.conmebol.com/wp-content/uploads/documents/Estatutos-Conmebol-2020-esp.pdf#page=8)
+give 1927 for confederation membership, a different event. That account
+was checked for context and is absent from the model's annual inputs.
+
+The [Big Count summary](https://rtmag.co.il/images/FIFA_BIG_COUNT.pdf) is
+dated 31 May 2007. Five references leave the 2006 annual lists. The
+[professional report announcement](https://inside.fifa.com/legal/news/fifa-publishes-professional-football-report-2023)
+is dated 1 March 2024. Four references leave the 2023 annual lists.
+The checked-in professional extract identifies page 176 and flags a
+discrepancy between national sums and the global total. The original page
+could not be rechecked in this review. All five survey cells stay unchanged.
+Association identity and non-null counts do not establish direct measurement
+of any game rating.
+
+The [Ecuador model](../config/earth_research/calibration/fifa_ecu_model_v1.json)
+retains 172 of 985 previous annual links. In 404 of 432 lists, 813 links
+drop out. The 357 lists left empty use a single explicit project prior.
+The prior stays outside empirical calibration. Confidence drops from medium
+to low in 131 cases. Registration alone cannot establish coaching quality,
+and governance alone cannot establish sporting tradition or elite support.
+These are review judgements. The original 1967 tradition estimate remains
+7.6 with its single numerical anchor and low confidence. A new Run sees
+the prior at that date and first sees the statutes in 2022.
+
 ### Combined result
 
-The 25 histories retain all 10,800 numeric values and their interpolation
-endpoints. Across the package there are 345 sources, 348 datasets and
-2,142 records including 87 project assumptions. All 108,000 ratings remain
-estimates (85,453 low and 22,547 medium). Of these, 25,001 have only project
+The 26 histories retain all 11,232 numeric values and their interpolation
+endpoints. Across the package there are 346 sources, 349 datasets and
+2,143 records including 88 project assumptions. All 108,000 ratings remain
+estimates (85,584 low and 22,416 medium). Of these, 25,358 have only project
 assumptions in their annual lists. This includes retrospective models with
 later calibration inputs. It does not imply the complete absence of research.
 
-The original end-year screen still flags 21,977 links with a later observation
-year or period end and 1,496 with a later report year across 23,051 ratings.
+The original end-year screen still flags 21,905 links with a later observation
+year or period end and 1,487 with a later report year across 22,974 ratings.
 These totals include periods that cover the year being rated. They cannot
 be interpreted as a count of historical errors.
 
@@ -426,10 +464,12 @@ for path in out.rglob("*.json"):
     if path.read_bytes() != reference.read_bytes():
         raise SystemExit(f"Pacific reconstruction differs at {reference}")
 PY
+python -m scripts.materialize_fifa_ecuador --output "$out/ecuador"
+cmp "$out/ecuador/ECU.json" config/earth_research/countries/fifa_earth/ECU.json || exit 1
 python scripts/audit_fifa_history.py > "$out/fifa.json"
 python scripts/audit_earth_realism.py --output "$out/realism.json" >/dev/null
 python scripts/build_earth_sport_package.py config/earth_research/fifa_earth.json --output "$out/fifa_earth"
-for code in ASM NCL PYF COK FJI PNG SLB TON VUT WSM
+for code in ASM NCL PYF COK FJI PNG SLB TON VUT WSM ECU
 do
   rel="generation/country_histories/$code.json"
   cmp "$out/fifa_earth/$rel" "config/world_packages/fifa_earth/$rel" || exit 1
@@ -447,7 +487,7 @@ The structural tests regenerate each dataset and manifest from the FIFA
 seed via `scripts.normalize_fifa_structural_events`. The package test checks
 the installed seed against its source and compares the rebuilt files byte
 for byte using the existing compact serialization for structural data and
-the original calibration filenames. The Run test selects the 25 reviewed
+the original calibration filenames. The Run test selects the 26 reviewed
 countries from the real document, saves to SQLite and reopens it. The first
 3,024 entries are compared with the original prototype. Only the explanatory
 text on the 1984 prototype anchor changed.
@@ -478,6 +518,12 @@ popularity in 2001 from 5.9 to 6.0. The independent digest covers both
 values and the endpoint arrays. All 91 regenerated Pacific research files
 are checked against the repository. The integration test verifies package
 copies against the production builder.
+
+For Ecuador, use the same five-field digest for all 432 entries at
+`3edcae7c14e9ca832ba1c40901225f34e0365b14`. The shared FIFA interpolator
+reproduces the original binary64 values. Decimal half-up would raise
+development in 1957 and access in 1961 by 0.1. The test verifies the
+digest on both the generated history and the reopened SQLite selection.
 
 A changed fingerprint can conflict with an older import of the same built-in
 version. No historical replacement or automatic migration is requested.

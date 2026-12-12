@@ -20,6 +20,8 @@ RESEARCH = Path("config/earth_research/fifa_earth.json")
 REPORT_YEARS = {
     "fifa-big-count-2006": 2007,
     "fifa-professional-2023": 2024,
+    # Agreement 0255 of 23 September 2022 recounts two much older milestones.
+    "fef-ecuador-statutes-2022": 2022,
     "ofc-american-samoa-normalisation-2007": 2007,
     "fifa-tahiti-development-2026": 2026,
     "ofc-honiara-history": 2013,

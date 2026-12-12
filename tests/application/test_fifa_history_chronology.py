@@ -23,6 +23,8 @@ from beta_engine.infrastructure.db import (
 from scripts.audit_fifa_history import citation_timing
 from scripts.materialize_fifa_batch3_histories import build_histories
 from scripts.materialize_fifa_earth_prototype import materialise
+from scripts.materialize_fifa_ecuador import _check_input as check_ecuador_input
+from scripts.materialize_fifa_ecuador import build_history as build_ecuador
 from scripts.materialize_fifa_europe_surveys import _inputs, build_histories as build_europe
 from scripts.materialize_fifa_pacific_histories import _check_input, research_files
 
@@ -32,7 +34,7 @@ EUROPE = ("AUT", "BEL", "CHE", "DNK", "ITA", "NLD", "PRT", "SWE")
 PACIFIC = ("ASM", "NCL", "PYF")
 OCEANIA = ("COK", "FJI", "PNG", "SLB")
 ISLANDS = ("TON", "VUT", "WSM")
-CODES = tuple(sorted(PROTOTYPE + EUROPE + PACIFIC + OCEANIA + ISLANDS))
+CODES = tuple(sorted(PROTOTYPE + EUROPE + PACIFIC + OCEANIA + ISLANDS + ("ECU",)))
 
 
 def _repository(url: str) -> SimulationPersistenceRepository:
@@ -124,6 +126,40 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
     _check_pacific(histories)
     _check_oceania(histories)
     _check_islands(histories)
+    _check_ecuador(histories["ECU"])
+
+
+def _check_ecuador(history):
+    # Independent of the model's schedule. Pin the pre-change values and endpoints at 3edcae7c.
+    digest = hashlib.sha256()
+    assert set(history.years) == set(range(1955, 2027))
+    prior_only = 0
+    for year, entry in sorted(history.years.items()):
+        for name, rating in sorted(entry.ratings.items()):
+            row = ["ECU", year, name, round(rating.value * 10), rating.anchor_years]
+            digest.update((json.dumps(row, separators=(",", ":")) + "\n").encode())
+            assert rating.method == "derived_estimate"
+            expected = []
+            if year >= 2022:
+                expected.append("fef-ecuador-statutes-2022")
+            if year >= 2007 and name in {"squash_popularity", "squash_access", "development_quality"}:
+                expected.append("fifa-big-count-2006")
+            if year >= 2024 and name in {"competition_quality", "elite_support"}:
+                expected.append("fifa-professional-2023")
+            if expected:
+                assert rating.source_ids == expected
+            else:
+                prior_only += 1
+                assert rating.source_ids == ["fifa-ecuador-history-prior"]
+                assert rating.observation_ids == ["fifa-ecuador-history-prior-v1#ecu-backcast"]
+                assert rating.confidence == "low"
+    assert prior_only == 357
+    assert digest.hexdigest() == "4d1d7ae8b2d6d43f3cbf084f7efa782d05d86fa0e22c14fc964946f28365a5b2"
+    assert history.years[1967].ratings["squash_tradition"].anchor_years == [1967]
+    assert history.years[1967].ratings["squash_tradition"].value == 7.6
+    for year in (2022, 2023):
+        assert history.years[year].ratings["competition_quality"].confidence == "low"
+    assert history.years[2024].ratings["competition_quality"].confidence == "medium"
 
 
 def _check_pacific(histories):
@@ -434,3 +470,31 @@ def test_oceania_professional_counts_keep_published_page_missingness():
         row["pdf_page"]: (row["association"], row["professional_players"], row["professional_clubs"])
         for row in rows if row["pdf_page"] in expected
     } == expected
+
+
+def test_ecuador_rebuild_distinguishes_event_and_report_years():
+    root = Path("config/earth_research")
+    bundle = load_earth_research_bundle(root / "fifa_earth.json")
+    history = build_ecuador(bundle)
+    expected = json.dumps(history.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n"
+    assert (root / "countries/fifa_earth/ECU.json").read_bytes() == expected.encode()
+    _check_ecuador(history)
+    for entry_year, entry in history.years.items():
+        for rating in entry.ratings.values():
+            assert all(
+                citation_timing(bundle.observations[key], entry_year) in {"report_by_year", "project_prior"}
+                for key in rating.observation_ids
+            )
+    board = bundle.observations["fifa-structural-ecuador-history-v1#ecu-football-association-board-1967"]
+    assert citation_timing(board, 1966) == "later_observation"
+    for year in (1967, 2021):
+        assert citation_timing(board, year) == "later_report"
+    assert citation_timing(board, 2022) == "report_by_year"
+    with pytest.raises(ValueError, match="invalid governance event"):
+        check_ecuador_input("ECU", "squash_tradition", board.model_copy(update={"observation_year": 1925}), {})
+    key = "fifa-professional-2023-clubs-v2#ecuador-p176"
+    clubs = bundle.observations[key]
+    with pytest.raises(ValueError, match="invalid survey"):
+        check_ecuador_input("ECU", "competition_quality", clubs, {key: "COL"})
+    with pytest.raises(ValueError, match="invalid survey"):
+        check_ecuador_input("ECU", "squash_access", clubs, {key: "ECU"})

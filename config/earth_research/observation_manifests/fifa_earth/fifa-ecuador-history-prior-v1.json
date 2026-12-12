@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-ecuador-history-prior-v1",
+  "source_id": "fifa-ecuador-history-prior",
+  "relative_path": "observations/normalized/fifa_ecuador_history_prior_v1.json",
+  "sha256": "2e0900e96d6a58cd87ac9847c83c17f98164c2b07e45bc8a916ed90dba84148e",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "reviewed-fifa-ecuador-chronology-2026-12-12"
+}

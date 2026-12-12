@@ -404,8 +404,8 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
     assert report["coverage_complete"] is True
     assert report["required_country_count"] == 250
     assert report["authored_rating_count"] == 108_000
-    assert report["observation_dataset_count"] == (348 if world_id == "fifa_earth" else 488)
-    assert report["observation_record_count"] == (2142 if world_id == "fifa_earth" else 1039)
+    assert report["observation_dataset_count"] == (349 if world_id == "fifa_earth" else 488)
+    assert report["observation_record_count"] == (2143 if world_id == "fifa_earth" else 1039)
     assert report["realism_validated"] is False
 
     built_registry = WorldPackageRegistryService(world_packages_root=tmp_path)
@@ -424,6 +424,10 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
         # The installed model uses its original filename; the builder uses model_id.
         for relative in (
             "generation/country_rating_coverage.json",
+            "generation/sources/fifa-ecuador-history-prior.json",
+            "generation/observation_manifests/fifa-ecuador-history-prior-v1.json",
+            "observations/normalized/fifa_ecuador_history_prior_v1.json",
+            "generation/country_histories/ECU.json",
             "generation/sources/fifa-europe-survey-priors.json",
             "generation/observation_manifests/fifa-europe-survey-priors-v1.json",
             "observations/normalized/fifa_europe_survey_priors_v1.json",
@@ -447,6 +451,9 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
                 manifest.relative_path,
             ):
                 assert (output / relative).read_bytes() == (distributed_root / relative).read_bytes()
+        assert (output / "generation/calibration/fifa-earth-ecu-model.v1.json").read_bytes() == (
+            distributed_root / "generation/calibration/fifa_ecu_model_v1.json"
+        ).read_bytes()
         for group in ("ita-nld-bel-prt", "aut-dnk-swe-che", "asm-pyf-ncl", "fji-png-slb-cok"):
             model = f"fifa-earth-country-history-{group}.v1.json"
             built_model = output / "generation/calibration" / model

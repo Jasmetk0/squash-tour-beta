@@ -20,6 +20,7 @@ from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint, replay_audit
 from beta_engine.experiment_gen2.runtime_l2 import G2Unsupported
+from beta_engine.experiment_gen2.saved_rankings import SavedRankingSource
 
 
 def bootstrap(path, population):
@@ -44,7 +45,7 @@ def bootstrap(path, population):
 
 
 def publication(rt, week):
-    snapshot = rt.ranking_at(rt.clock.ordinal(0, week))
+    (snapshot,) = SavedRankingSource.capture(rt).read(rt.store, rt.clock.ordinal(0, week))
     assert snapshot is not None and (snapshot.week.season_index, snapshot.week.week) == (0, week)
     assert (snapshot.run_id, snapshot.branch_id) == (rt.run_id, rt.branch_id)
     assert snapshot.run_calendar == rt.clock.to_metadata()
@@ -212,11 +213,20 @@ def audit(driver):
     assert all(r.week.week > 8 for r in rt.state.rankings)
     w7, w8 = publication(rt, 7), publication(rt, 8)
     early, late = [], []
+    published = SavedRankingSource.capture(rt)
+    verified = {}
     for i, group in enumerate(cohorts(rt, w7)):
         a, b = rt.history_edition(f"s0w7-{i}"), rt.history_edition(f"s0w8-{i}")
         assert a.result_confirmed and b.result_confirmed
         assert_field(a, w7, group[-8:], 4)
         assert_field(b, w8, group, 8)
+        for event, expected in ((a, w7), (b, w8)):
+            publication_week = event.edition.week
+            eid = event.edition.edition_id
+            snapshot = published.verify_entry(rt.store, event.ranking_authority,
+                                              event_id=eid, ranking_week=publication_week)
+            assert snapshot == expected
+            verified[eid] = snapshot.fingerprint
         early.append(a.execution_fingerprint)
         late.append(b.execution_fingerprint)
     before = rt.tour_view()
@@ -228,7 +238,7 @@ def audit(driver):
     assert replay["head"] == rt.head_id and replay["steps"] > 0
     assert [row[0] for row in rt.store.db.execute("PRAGMA integrity_check")] == ["ok"]
     return {"w7": w7.fingerprint, "w8": w8.fingerprint, "main": main_review(rt, w7), "small": early,
-            "later": late, "replay": replay, "checkpoint": proof, **projections}
+            "later": late, "replay": replay, "checkpoint": proof, "saved_fields": verified, **projections}
 
 
 def main():

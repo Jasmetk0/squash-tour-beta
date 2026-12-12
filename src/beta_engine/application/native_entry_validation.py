@@ -54,6 +54,22 @@ def require_active_professional(life, players, player_id):
     return player
 
 
+def field_applications(submissions):
+    """Project full (week, slot) chronology into the field resolver's one ordinal.
+
+    Different weeks may both record slot 1. Only players from the very same
+    position may tie on time and use their NR token. Keep the originals intact.
+    """
+    positions = sorted({row.decision_position for row in submissions})
+    order = {position: i for i, position in enumerate(positions, 1)}
+    return tuple(
+        row.to_entry_field_application().model_copy(
+            update={"decision_slot_ordinal": order[row.decision_position]}
+        )
+        for row in submissions
+    )
+
+
 def close_native_qualification(
     *, life, play, binding, authority, capacity, main, candidates, slot_ordinal
 ):
@@ -63,6 +79,7 @@ def close_native_qualification(
     dates = resolve_entry_timing(binding.timing, play)
     if (
         not isinstance(week, RunWeekPosition)
+        or not life.policy.requires_turn_pro
         or week != dates["qualification_close"]
         or entry_window_at(dates, week) != "qualification"
         or binding.publication.effective.ordinal > week.ordinal
@@ -143,7 +160,7 @@ def close_native_qualification(
     applications = (*main, *(batch.submissions if batch else ()))
     field = TournamentEntryFieldResolver.build_initial(
         authority=authority,
-        applications=[a.to_entry_field_application() for a in applications],
+        applications=field_applications(applications),
         capacity=capacity,
     )
     return resolved, batch, field

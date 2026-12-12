@@ -3,9 +3,9 @@
   "dataset_id": "fifa-review-bounds-fifa-foundations-2021-v1",
   "source_id": "fifa-audit-fifa-foundations-2021",
   "relative_path": "observations/normalized/fifa_review_bounds_fifa_foundations_2021_v1.json",
-  "sha256": "b309d0ad383d4699a14eb279cc00988960cb4aa9c999b69388860bcd91d7b3d3",
-  "record_count": 3,
+  "sha256": "17d3578e8125a3a02358ff351b6324f979eeec024a007792f835493aa8cdf001",
+  "record_count": 7,
   "source_document_sha256": null,
   "input_artifact_sha256": null,
-  "generated_by": "fifa-qatar-bound-review-2026-12-12"
+  "generated_by": "fifa-africa-source-review-2026-12-12"
 }

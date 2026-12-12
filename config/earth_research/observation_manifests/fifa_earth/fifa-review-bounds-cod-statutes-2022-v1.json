@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-cod-statutes-2022-v1",
+  "source_id": "fifa-audit-cod-statutes-2022",
+  "relative_path": "observations/normalized/fifa_review_bounds_cod_statutes_2022_v1.json",
+  "sha256": "10ed5519a4be9af3a2d56f133868f91e9f285236b7f0c47139100452d44c8428",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-africa-source-review-2026-12-12"
+}

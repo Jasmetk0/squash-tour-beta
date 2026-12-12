@@ -156,6 +156,9 @@ def main() -> None:
     args = parser.parse_args()
 
     summary = export_review(args.output_dir)
+    # Keep every interval in summary.json and in the standalone audit.
+    # The CI log only needs the totals for this section.
+    del summary["history_audit"]["flat_review"]["intervals"]
     print(json.dumps(summary, indent=2, ensure_ascii=False))
 
 

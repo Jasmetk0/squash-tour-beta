@@ -2,8 +2,10 @@
 
 ## FIFA Earth evidence update — 12 December 2026
 
+The [four African histories](../../docs/FIFA_EARTH_AFRICA_ENDPOINTS.md)
+update the coverage after the [Qatar review](../../docs/FIFA_EARTH_QATAR.md).
 The [seven-territory review](../../docs/FIFA_EARTH_JUMP_REVIEW.md)
-gives the latest counts after the [Timor-Leste correction](../../docs/FIFA_EARTH_CHRONOLOGY.md). See [four retrospective models](../../docs/FIFA_EARTH_ENDPOINTS.md)
+records the earlier counts after the [Timor-Leste correction](../../docs/FIFA_EARTH_CHRONOLOGY.md). See [four retrospective models](../../docs/FIFA_EARTH_ENDPOINTS.md)
 for the numerical impact on KIR, MNP, PRK and TUV.
 All 108,000 FIFA ratings remain estimates. The earlier FIFA counts
 below are dated baseline evidence.

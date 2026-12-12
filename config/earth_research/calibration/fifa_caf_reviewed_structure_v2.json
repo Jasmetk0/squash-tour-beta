@@ -1,0 +1,161 @@
+{
+  "schema_version": "earth_country_calibration_model.v1",
+  "calibration_model_id": "fifa-earth-caf-reviewed-structure.v2",
+  "world_id": "fifa_earth",
+  "countries": [
+    "CAF"
+  ],
+  "data_cutoff": "2026-10-03",
+  "rating_scale": "country_ratings_1_10.v2",
+  "attribute_order": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "anchor_values": {
+    "CAF": {
+      "1955": [
+        4,
+        3.2,
+        3.1,
+        2.8,
+        2.7,
+        3.8
+      ],
+      "1961": [
+        4.8,
+        3.8,
+        3.6,
+        3.2,
+        3.2,
+        4.5
+      ],
+      "1964": [
+        5.2,
+        4.2,
+        4,
+        3.6,
+        3.6,
+        4.9
+      ],
+      "1965": [
+        5.5,
+        4.5,
+        4.3,
+        3.9,
+        3.9,
+        5.1
+      ],
+      "2026": [
+        6,
+        5.2,
+        5,
+        4.5,
+        4.7,
+        5.6
+      ]
+    }
+  },
+  "selection": "Retrospective linear interpolation between original v1 anchors, rounded half up to tenths. Dated surveys and institutional reports provide context only. No observed level or trend is inferred.",
+  "limitations": [
+    "All six dimensions remain low-confidence project estimates. A later model endpoint can affect earlier years.",
+    "Survey definitions differ across associations. Participation is mixed-sex. Professional counts are subject to reporting differences. Missing values are not zero.",
+    "Early priors are registered separately from independent federation observations.",
+    "No rankings, titles or athlete results are used to fit ratings.",
+    "2026 is partial through the bundle cutoff, not a forecast.",
+    "A straight line cannot represent interruptions, temporary restrictions or reversals. The original anchor years and values remain modelling assumptions."
+  ],
+  "interpolation": "decimal_half_up",
+  "annual_evidence": {
+    "entity": "Current Central African Republic territory under French administration",
+    "territory_note": "Pre-independence territory only. No regional population or federation statistics are assigned.",
+    "entity_changes": {
+      "1960": {
+        "entity": "Central African Republic",
+        "territory_note": "Current Central African Republic territory. Association dates do not define statehood."
+      },
+      "1976": {
+        "entity": "Central African Empire",
+        "territory_note": "Use the year-end name for the same territory. The political title establishes no change in sporting capacity."
+      },
+      "1979": {
+        "entity": "Central African Republic",
+        "territory_note": "The republic title was restored. Keep the same territorial series without assigning a sporting effect."
+      }
+    },
+    "prior": "fifa-caf-cod-project-assumptions-v1#caf-early-baseline",
+    "ratings": {
+      "squash_popularity": {
+        "observation_ids": [
+          "fifa-big-count-2006-all-players-v2#central-african-republic"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2007": "The mixed-sex 2006 all-player estimate includes casual participation. It provides scale context only. Later reach is unknown."
+        }
+      },
+      "squash_access": {
+        "observation_ids": [
+          "fifa-big-count-2006-registered-v2#central-african-republic",
+          "fifa-big-count-2006-clubs-v2#central-african-republic",
+          "fifa-review-bounds-caf-centre-2024-v1#caf-centre"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2007": "The 2006 registered-player and club counts give limited context on organised access. Geographic reach remains uncertain.",
+          "2024": "A renovated national technical centre was inaugurated. One facility and an older club survey do not establish national access.",
+          "2025": "The 2006 registered-player and club counts give limited context on organised access. Geographic reach remains uncertain."
+        },
+        "cited_through": {
+          "fifa-review-bounds-caf-centre-2024-v1#caf-centre": 2024
+        }
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-big-count-2006-registered-v2#central-african-republic",
+          "fifa-big-count-2006-clubs-v2#central-african-republic",
+          "fifa-review-bounds-caf-centre-2024-v1#caf-centre"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2007": "The 2006 registration and club snapshot gives context for organised pathways. It does not measure coaching quality.",
+          "2024": "The renovated centre adds training context beyond the club survey. No second completed centre or coaching outcome is assumed.",
+          "2025": "The 2006 registration and club snapshot gives context for organised pathways. It does not measure coaching quality."
+        },
+        "cited_through": {
+          "fifa-review-bounds-caf-centre-2024-v1#caf-centre": 2024
+        }
+      },
+      "competition_quality": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {}
+      },
+      "elite_support": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {}
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-review-bounds-fifa-affiliations-2018-v1#caf-fifa-list",
+          "fifa-review-bounds-fifa-foundations-2021-v1#caf-founded"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2019": "The published FIFA affiliation year provides institutional context only. It cannot establish participation or uninterrupted activity.",
+          "2021": "FIFA reports a founding year and a separate affiliation year. Neither establishes an annual level of sporting tradition."
+        }
+      }
+    }
+  }
+}

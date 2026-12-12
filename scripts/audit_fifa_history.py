@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
+from itertools import groupby
 from pathlib import Path
 
 from beta_engine.application.earth_package_builder import (
@@ -10,7 +11,7 @@ from beta_engine.application.earth_package_builder import (
     audit_earth_research,
     load_earth_research_bundle,
 )
-from beta_engine.application.earth_realism_audit import audit_earth_world
+from beta_engine.application.earth_realism_audit import DEFAULT_LONG_FLAT_RUN_YEARS, audit_earth_world
 from beta_engine.application.earth_research_observations import EarthObservation
 from beta_engine.infrastructure.world_package_storage import WorldPackageCountryStore
 
@@ -18,6 +19,13 @@ RESEARCH = Path("config/earth_research/fifa_earth.json")
 # Known year-level availability bounds. A retrospective narrative can date
 # an event without establishing first publication of every original fact.
 REPORT_YEARS = {
+    # Annual floors for the four African association reviews.
+    "fifa-audit-cod-statutes-2022": 2022,
+    "fifa-audit-cod-committee-2023": 2023,
+    "fifa-audit-cog-suspension-2025": 2025,
+    "fifa-audit-caf-centre-2024": 2024,
+    "fifa-audit-som-banadir-2017": 2017,
+    "fifa-audit-som-mogadishu-2020": 2020,
     # Use the approval year for the FIFA report and the final year of
     # the programme edition. The Congress bulletin appeared in 1974.
     "fifa-audit-conmebol-congress-1974": 1974,
@@ -254,6 +262,90 @@ def jump_review(bundle: EarthResearchBundle, findings: list[dict]) -> dict:
     return {"by_after_basis": dict(by_basis), "changes": rows}
 
 
+def _flat_spans(years, name: str, minimum: int):
+    """Yield every maximal constant run. A missing year breaks the run."""
+    def key(item):
+        index, year = item
+        # The offset stays constant only across consecutive years.
+        return year - index, years[year].ratings[name].value
+
+    for (_, level), group in groupby(enumerate(sorted(years)), key):
+        span = [year for _, year in group]
+        if len(span) >= minimum:
+            yield {
+                "start_year": span[0], "end_year": span[-1],
+                "length": len(span), "value": level,
+            }
+
+
+def _flat_evidence(bundle, years, name, finding):
+    anchors = set()
+    prior_only = 0
+    with_report = 0
+    for year in range(finding["start_year"], finding["end_year"] + 1):
+        rating = years[year].ratings[name]
+        anchors.update(rating.anchor_years)
+        timing = {citation_timing(bundle.observations[ref], year) for ref in rating.observation_ids}
+        prior_only += timing == {"project_prior"}
+        with_report += "report_by_year" in timing
+    levels = {years[y].ratings[name].value for y in anchors if y in years}
+    if not anchors or not anchors.issubset(years):
+        basis = "unresolved_anchors"
+    elif len(anchors) == 1:
+        basis = "single_anchor"
+    elif len(levels) == 1:
+        basis = "equal_anchor_levels"
+    else:
+        basis = "different_anchor_levels"
+    return {
+        "basis": basis, "anchor_years": sorted(anchors),
+        "prior_only_years": prior_only, "years_with_report": with_report,
+    }
+
+
+def flat_review(
+    bundle: EarthResearchBundle, findings: list[dict],
+    minimum: int = DEFAULT_LONG_FLAT_RUN_YEARS,
+) -> dict:
+    """Expand each flagged pair into all intervals without changing the engine screen.
+
+    A single reused anchor, equal endpoints and different endpoints can
+    produce the same screen result. These are review groups, not quality
+    judgements. Count report years independently of the numeric anchors.
+    """
+    counts = Counter()
+    selected = Counter()
+    ratings = Counter()
+    rows = []
+    for finding in findings:
+        code, name = finding["country"], finding["attribute"]
+        years = bundle.research.countries[code].years
+        spans = list(_flat_spans(years, name, minimum))
+        # Like the engine, keep the earliest tied maximum.
+        longest = max(spans, key=lambda span: span["length"], default=None)
+        if longest is None or any(finding[k] != v for k, v in longest.items()):
+            raise ValueError(f"{code}: inconsistent longest flat interval for {name}")
+        for span in spans:
+            evidence = _flat_evidence(bundle, years, name, span)
+            basis = evidence["basis"]
+            counts[basis] += 1
+            ratings[basis] += span["length"]
+            if span is longest:
+                selected[basis] += 1
+            rows.append({
+                "country": code, "attribute": name, "selected_by_screen": span is longest,
+                **span, **evidence,
+            })
+    return {
+        "minimum_years": minimum, "pair_count": len(findings), "interval_count": len(rows),
+        "ratings_in_intervals": sum(row["length"] for row in rows),
+        "pairs_by_anchor_basis": dict(selected),
+        "intervals_by_anchor_basis": dict(counts),
+        "ratings_by_anchor_basis": dict(ratings),
+        "intervals": rows,
+    }
+
+
 def build_audit() -> dict:
     inline = json.loads(RESEARCH.read_text(encoding="utf-8"))
     bundle = load_earth_research_bundle(RESEARCH)
@@ -278,6 +370,7 @@ def build_audit() -> dict:
         "review_signals": {k: v for k, v in world.items() if k.endswith("_count")},
         "largest_jumps": world["large_annual_jumps"][:5],
         "jump_review": jump_review(bundle, world["large_annual_jumps"]),
+        "flat_review": flat_review(bundle, world["long_flat_runs"]),
     }
 
 

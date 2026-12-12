@@ -23,12 +23,18 @@ from beta_engine.infrastructure.db import (
     create_sqlite_engine,
 )
 from beta_engine.application.earth_realism_audit import audit_earth_world
-from scripts.audit_fifa_history import citation_timing, jump_review
+from scripts.audit_fifa_history import _flat_spans, citation_timing, flat_review, jump_review
 from scripts.materialize_fifa_africa_asia_surveys import (
     FOUNDING_CLAIMS,
     _check_input as check_africa_asia,
     build_histories as build_africa_asia,
     research_code,
+)
+from scripts.materialize_fifa_africa_endpoints import (
+    CODES as AFRICA_ENDPOINTS,
+    _check_input as check_african_input,
+    _definition as african_definition,
+    build_histories as build_african_endpoints,
 )
 from scripts.materialize_fifa_arg_mex_aus_nzl import (
     ASFA, GRANTS, YOUTH, build_histories as build_four,
@@ -91,7 +97,7 @@ REPORT_COHORT = (
 )
 CODES = tuple(sorted(
     PROTOTYPE + EUROPE + PACIFIC + OCEANIA + ISLANDS + ("ECU",) + FOUR + AFRICA_ASIA + ASSOCIATIONS
-    + REPORT_COHORT + ENDPOINTS + ("TLS",) + REVIEWED_STEPS
+    + REPORT_COHORT + ENDPOINTS + AFRICA_ENDPOINTS + ("TLS",) + REVIEWED_STEPS
 ))
 
 
@@ -192,6 +198,7 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
     _check_africa_asia(histories)
     _check_report_cohort(histories)
     _check_endpoints(histories)
+    _check_african_endpoints(histories)
     _check_tls(histories["TLS"])
     _check_reviewed_steps(histories)
 
@@ -223,12 +230,45 @@ def _check_reviewed_steps(histories):
     assert citations.hexdigest() == "4d0c99fc40f478ba1378aaedb4a4ad6d3c64b07b53d36ed80306680e7b57ff83"
 
 
+def test_flat_intervals_split_at_gaps_and_keep_all_qualifying_spans():
+    from types import SimpleNamespace
+
+    readings = {1: 2, 2: 2, 3: 1, 4: 2, 5: 2, 7: 2, 8: 2, 9: 2}
+    years = {
+        year: SimpleNamespace(ratings={"x": SimpleNamespace(value=value)})
+        for year, value in reversed(list(readings.items()))
+    }
+    assert list(_flat_spans(years, "x", 2)) == [
+        {"start_year": 1, "end_year": 2, "length": 2, "value": 2},
+        {"start_year": 4, "end_year": 5, "length": 2, "value": 2},
+        {"start_year": 7, "end_year": 9, "length": 3, "value": 2},
+    ]
+
+
 def test_jump_review_exposes_the_basis_of_all_large_changes():
     root = Path("config/earth_research")
     bundle = load_earth_research_bundle(root / "fifa_earth.json")
     histories = bundle.research.countries
     _check_reviewed_steps(histories)
     audit = audit_earth_world(world_id="fifa_earth", countries=histories)
+    flat = flat_review(bundle, audit["long_flat_runs"])
+    assert flat["minimum_years"] == 12
+    assert flat["pair_count"] == audit["long_flat_run_count"] == 620
+    intervals = flat["intervals"]
+    assert flat["pairs_by_anchor_basis"] == {
+        "single_anchor": 306, "equal_anchor_levels": 43, "different_anchor_levels": 271,
+    }
+    assert sum(flat["intervals_by_anchor_basis"].values()) == flat["interval_count"] == len(intervals)
+    assert sum(flat["ratings_by_anchor_basis"].values()) == flat["ratings_in_intervals"]
+    assert sum(row["length"] for row in intervals) == flat["ratings_in_intervals"]
+    selected = [row for row in intervals if row["selected_by_screen"]]
+    assert len({(row["country"], row["attribute"]) for row in selected}) == len(selected) == 620
+    assert all(0 <= row["prior_only_years"] + row["years_with_report"] <= row["length"] for row in intervals)
+    local = [row for row in intervals if row["country"] in AFRICA_ENDPOINTS]
+    assert len(local) == 35 and sum(row["selected_by_screen"] for row in local) == 12
+    assert sum(row["length"] for row in local) == 497
+    assert max(row["length"] for row in local) == 29
+    assert all(row["basis"] == "different_anchor_levels" for row in local)
     review = jump_review(bundle, audit["large_annual_jumps"])
     assert review["by_after_basis"] == {
         "report_bounded": 4, "prior_only": 16,
@@ -351,6 +391,136 @@ ORIGINAL_ENDPOINTS = {
         2026: (40, 35, 33, 29, 30, 38),
     },
 }
+
+
+# Original model values in integer tenths at 5a2ff2d0c, independent of
+# the v2 definitions and the decimal materializer.
+AFRICAN_ANCHORS = {
+    "CAF": {
+        1955: (40, 32, 31, 28, 27, 38),
+        1961: (48, 38, 36, 32, 32, 45),
+        1964: (52, 42, 40, 36, 36, 49),
+        1965: (55, 45, 43, 39, 39, 51),
+        2026: (60, 52, 50, 45, 47, 56),
+    },
+    "COG": {
+        1955: (48, 38, 37, 34, 32, 46),
+        1962: (55, 44, 42, 38, 38, 52),
+        1964: (59, 48, 46, 42, 42, 56),
+        1966: (62, 51, 49, 45, 45, 59),
+        2026: (67, 58, 56, 51, 53, 63),
+    },
+    "COD": {
+        1955: (60, 48, 46, 43, 41, 58),
+        1964: (68, 56, 54, 50, 50, 65),
+        1997: (70, 59, 57, 53, 53, 67),
+        2026: (75, 65, 63, 59, 60, 71),
+    },
+    "SOM": {
+        1955: (52, 40, 39, 36, 34, 50),
+        1962: (58, 46, 44, 40, 40, 55),
+        1968: (62, 50, 48, 44, 44, 58),
+        2026: (65, 54, 52, 48, 49, 60),
+    },
+}
+AFRICAN_EVIDENCE = {
+    "CAF": "3a37f1302e3c2209a14966574186a8b47dd6951f40c3b2bfb4b0359665fc2e73",
+    "COG": "ebfc5a022538cc97de7ca23e05e32592afbe7f1834d5c2798b2a717c8c7c6d5d",
+    "COD": "ecb8112d27284067251f9aa976641fce6d279d3a85ea3ee07664e8032845bac0",
+    "SOM": "67410618afd49d61faac1a676e24860c4434fb1b10918936282be2a0f506cace",
+}
+
+
+def _check_african_endpoints(histories):
+    total_changes = later_endpoints = survey_ratings = prior_only = 0
+    for code, anchors in AFRICAN_ANCHORS.items():
+        history = histories[code]
+        digest = hashlib.sha256()
+        for year in range(1955, 2027):
+            entry = history.years[year]
+            left = max(y for y in anchors if y <= year)
+            right = min(y for y in anchors if y >= year)
+            for i, name in enumerate(GAME_ATTRIBUTE_NAMES):
+                r = entry.ratings[name]
+                assert r.calibration_model_id == f"fifa-earth-{code.lower()}-reviewed-structure.v2"
+                assert r.method == "derived_estimate" and r.confidence == "low"
+                assert r.anchor_years == ([year] if left == right else [left, right])
+                expected = anchors[left][i]
+                if left != right:
+                    span = right - left
+                    delta = (anchors[right][i] - expected) * (year - left)
+                    expected += (2 * delta + span) // (2 * span)
+                    later_endpoints += 1
+                assert r.value == expected / 10
+                assert 0 <= expected - anchors[left][i] <= 8
+                total_changes += expected != anchors[left][i]
+                row = [code, year, entry.historical_entity, name, r.source_ids, r.observation_ids]
+                digest.update((json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+                big = i < 3 and year >= 2007
+                professional = code == "COD" and i in {3, 4} and year >= 2024
+                assert (BIG_COUNT in r.source_ids) == big
+                assert (PRO_REPORT in r.source_ids) == professional
+                survey_ratings += big or professional
+                prior_only += len(r.observation_ids) == 1 and r.observation_ids[0].endswith("-early-baseline")
+        assert digest.hexdigest() == AFRICAN_EVIDENCE[code]
+        for name, result in history.resolve_effective(2027).items():
+            assert result.kind == "fallback" and result.source_years == (2026,)
+            assert result.value == history.years[2026].ratings[name].value
+    assert (total_changes, later_endpoints, survey_ratings, prior_only) == (1467, 1620, 246, 1449)
+    assert histories["CAF"].resolve_effective(2000)["elite_support"].value == 4.4
+    assert histories["CAF"].years[1976].historical_entity == "Central African Empire"
+    assert histories["CAF"].years[1979].historical_entity == "Central African Republic"
+    assert histories["COG"].years[1971].historical_entity == "People's Republic of the Congo"
+    assert histories["COD"].years[1971].historical_entity == "Zaire"
+    assert "Trust Territory" in histories["SOM"].years[1959].historical_entity
+
+
+def test_african_endpoints_rebuild_and_reject_cross_association_evidence():
+    root = Path("config/earth_research")
+    bundle = load_earth_research_bundle(root / "fifa_earth.json")
+    rebuilt = build_african_endpoints(bundle)
+    assert set(rebuilt) == set(AFRICAN_ANCHORS)
+    _check_african_endpoints(rebuilt)
+    for code, history in rebuilt.items():
+        assert history == bundle.research.countries[code]
+        payload = json.dumps(history.model_dump(mode="json"), ensure_ascii=False, indent=2)
+        assert (root / f"countries/fifa_earth/{code}.json").read_bytes() == (payload + "\n").encode()
+        for year, entry in history.years.items():
+            for rating in entry.ratings.values():
+                for ref in rating.observation_ids:
+                    obs = bundle.observations[ref]
+                    assert citation_timing(obs, year) in {"report_by_year", "project_prior"}
+                    assert obs.earth_country_code in (None, code)
+
+    # Counts missing from the source remain absent, including the other Congo.
+    rows = json.loads((root / "observations/fifa_professional_2023.json").read_text(encoding="utf-8"))
+    assert {
+        row["pdf_page"]: (row["association"], row["professional_players"], row["professional_clubs"])
+        for row in rows["observations"] if row["pdf_page"] in {78, 81, 82, 114}
+    } == {
+        78: ("CENTRAL AFRICAN REPUBLIC", None, None), 81: ("CONGO", None, None),
+        82: ("CONGO DR", 800, 5), 114: ("SOMALIA", None, None),
+    }
+    player = bundle.observations["fifa-professional-2023-players-v2#congo-dr-p82"]
+    for change in ({"source_page": 81}, {"numeric_value": None}, {"observation_year": 2024}):
+        with pytest.raises(ValueError, match="invalid survey"):
+            check_african_input("COD", "elite_support", player.model_copy(update=change), {
+                player.observation_id: "COD",
+            })
+    registered = bundle.observations["fifa-big-count-2006-registered-v2#congo"]
+    for code, resolved in (("COG", "COD"), ("COD", "COD")):
+        with pytest.raises(ValueError, match="invalid survey"):
+            check_african_input(code, "squash_access", registered, {registered.observation_id: resolved})
+
+    banadir = bundle.observations["fifa-review-bounds-som-banadir-2017-v1#som-banadir"]
+    assert citation_timing(banadir, 2009) == "later_report"
+    assert citation_timing(banadir, 2017) == "report_by_year"
+    with pytest.raises(ValueError, match="invalid structural context"):
+        check_african_input("SOM", "squash_popularity", banadir, {})
+    model = json.loads(json.dumps(bundle.calibration_models["fifa-earth-som-reviewed-structure.v2"]))
+    model["annual_evidence"]["ratings"]["squash_access"]["cited_through"][banadir.observation_id] = 2018
+    with pytest.raises(ValueError, match="unexpected context"):
+        african_definition("SOM", model, bundle.research.data_cutoff.isoformat())
 
 
 def _check_endpoints(histories):

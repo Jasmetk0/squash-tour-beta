@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-cod-committee-2023-v1",
+  "source_id": "fifa-audit-cod-committee-2023",
+  "relative_path": "observations/normalized/fifa_review_bounds_cod_committee_2023_v1.json",
+  "sha256": "5b1ec97ecb7083ea1211c1509d774b286dc3098b930adc88329beb4fa033d6d9",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-africa-source-review-2026-12-12"
+}

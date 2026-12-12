@@ -99,13 +99,13 @@ class Meter:
                 stack.enter_context(patch.object(obj, name, self.timed(label, getattr(obj, name))))
             stack.enter_context(patch.object(Snapshot, "fingerprint", property(
                 self.timed("ranking_fp", Snapshot.fingerprint.fget))))
-            # Observe the actual decoder selected by this runtime, including any scoped patch.
+            # Measure the injected decoder without changing methods on Pydantic classes.
             freeze = service.freeze_slot
 
             def traced(*args, **kwargs):
-                decode = self.timed("validate_slot", GlobalSlot.model_validate_json)
-                with patch.object(GlobalSlot, "model_validate_json", staticmethod(decode)):
-                    return freeze(*args, **kwargs)
+                decode = kwargs.get("_decoder") or (lambda model, text: model.model_validate_json(text))
+                kwargs["_decoder"] = self.timed("validate_slot", decode)
+                return freeze(*args, **kwargs)
 
             stack.enter_context(patch.object(service, "freeze_slot", traced))
             self.switch("other")

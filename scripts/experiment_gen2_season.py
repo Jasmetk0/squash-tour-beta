@@ -371,6 +371,7 @@ class _Driver:
         self.runtime = runtime_l5.L5Runtime if self.l5 else runtime_class()  # G2_L4=1 selects Gen II-L4
         self.pool = install_from_env()  # G2_PARALLEL=N: slot matches in N worker processes
         self.store = runtime_l5.L5Store(args.store) if self.l5 else L2Store(args.store)
+        self.store.slot_pool = self.pool
         t = time.perf_counter()
         self.rt = self.runtime.open(self.store, "run", "branch", semantic=True)
         self.write({"op": "open", "wall": round(time.perf_counter() - t, 4), **_rss(),

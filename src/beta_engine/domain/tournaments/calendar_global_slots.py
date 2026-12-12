@@ -1032,7 +1032,7 @@ def next_schedule(state, checkpoint):
     return number, tuple((a, i, ids) for n, a, i, ids in due if n == number), None
 
 
-def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
+def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head, _decoder=None):
     number, due, opened = next_schedule(state, checkpoint)
     if number is None:
         raise ValueError("No unresolved global match slot in the current week")
@@ -1114,9 +1114,8 @@ def freeze_slot(state, checkpoint, *, world, lifecycle, health, source, head):
         s.model_copy(update={"sequence": len(checkpoint.played_continuations) + i + 1})
         for i, s in enumerate(sorted(scheduled, key=lambda s: s.match_id))
     )
-    return GlobalSlot.model_validate_json(
-        initial.model_copy(update={"scheduled": scheduled}).model_dump_json()
-    )
+    text = initial.model_copy(update={"scheduled": scheduled}).model_dump_json()
+    return GlobalSlot.model_validate_json(text) if _decoder is None else _decoder(GlobalSlot, text)
 
 
 def calculate_match(slot, item):
@@ -1202,7 +1201,8 @@ def _simulate_slot_match(context, *, seed, anchor, health):
     return result
 
 
-def accept_slot(checkpoint, slot, *, match_id=None):
+def accept_slot(checkpoint, slot, *, match_id=None, _calculate=None):
+    calculate = calculate_match if _calculate is None else _calculate
     selected = tuple(
         s for s in slot.remaining if match_id is None or s.match_id == match_id
     )
@@ -1224,7 +1224,7 @@ def accept_slot(checkpoint, slot, *, match_id=None):
             )
     accepted = tuple(
         sorted(
-            (*slot.accepted, *(calculate_match(slot, s) for s in selected if s.match_id not in walkovers)),
+            (*slot.accepted, *(calculate(slot, s) for s in selected if s.match_id not in walkovers)),
             key=lambda m: m.match_id,
         )
     )

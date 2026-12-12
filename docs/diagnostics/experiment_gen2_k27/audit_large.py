@@ -14,6 +14,7 @@ def main():
     start = time.perf_counter()
     pool = install_from_env()
     store = L5Store(sys.argv[1])
+    store.slot_pool = pool
     before = store.branch_head("run", "branch")
     print(json.dumps({"op": "start", "head": before, "utc": time.strftime("%FT%TZ", time.gmtime())}), flush=True)
 

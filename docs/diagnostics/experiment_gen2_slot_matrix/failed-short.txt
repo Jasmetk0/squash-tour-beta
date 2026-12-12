@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "scripts/experiment_gen2_slot_matrix.py", line 214, in <module>
+    measure(args)
+  File "scripts/experiment_gen2_slot_matrix.py", line 148, in measure
+    parts = [d.run_one(i) for i in range(weeks)]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "scripts/experiment_gen2_slot_matrix.py", line 148, in <listcomp>
+    parts = [d.run_one(i) for i in range(weeks)]
+             ^^^^^^^^^^^^
+  File "scripts/experiment_gen2_slot_matrix.py", line 113, in run_one
+    if not self.play_week():
+           ^^^^^^^^^^^^^^^^
+  File "scripts/experiment_gen2_season.py", line 516, in play_week
+    return week if self.transition(week) else None
+                   ^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'float' object is not callable

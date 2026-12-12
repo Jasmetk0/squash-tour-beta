@@ -1,7 +1,6 @@
 """EXPERIMENT — DO NOT MERGE. Verify saved evidence, print paired parent timing means."""
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 from statistics import mean
@@ -10,7 +9,8 @@ HERE = Path(__file__).resolve().parent
 ENGINE = {"A": "ba230a36466322b129c923e74e129e430f99b7d5",
           "B": "a52df7968d1e3500d3969e59e152930bc879ba69"}
 SOURCE = "91d56ec6813b292da949c08152e0cc44b50d5ad981765309d66dff659d7cecb3"
-DRIVER = hashlib.sha256((HERE.parents[2] / "scripts/experiment_gen2_slot_snapshot.py").read_bytes()).hexdigest()
+# The historical series used the script at ENGINE["B"], before decoder injection.
+DRIVER = "a26c1844f7668da5440fe33c8ae23c16de56c55898fd6bddca4fd76b905cb944"
 IDENTITY = ("head", "root", "cp", "tour")
 
 

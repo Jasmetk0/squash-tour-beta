@@ -7,10 +7,8 @@ from open, a caller's preview, a worker or a previous command is trusted.
 """
 from __future__ import annotations
 
-from contextlib import contextmanager
 from copy import deepcopy
 from functools import lru_cache
-from unittest.mock import patch
 
 from pydantic_core import SchemaError, SchemaValidator, core_schema, to_json
 
@@ -67,30 +65,22 @@ def _validator(model):
         return None  # Unknown Pydantic layout. Leave validation to the original.
 
 
-def _decoder(model, memo):
-    original = model.model_validate_json
+class SlotDecoder:
+    """One local object for either Preview or Execute. Never persisted on the runtime."""
 
-    def decode(cls, json_data, **kwargs):
-        text = json_data
-        if cls is model and not kwargs and type(text) is str:
+    def __init__(self):
+        self._memo = {}
+
+    def __call__(self, model, text):
+        if model in (GlobalSlot, CalendarEditionAuthority) and type(text) is str:
             validator = _validator(model)
             if validator is not None:
                 try:
-                    value = validator.validate_json(text, context=memo)
+                    value = validator.validate_json(text, context=self._memo)
                 except ValueError:
-                    pass  # The unmodified decoder owns errors and historical schemas.
+                    self._memo.clear()
                 else:
-                    # A hit must also reproduce the whole original JSON, with
-                    # the original field order and escaping, byte for byte.
                     if value.model_dump_json() == text:
                         return value
-        return original.__func__(cls, text, **kwargs)
-
-    return patch.object(model, "model_validate_json", classmethod(decode))
-
-
-@contextmanager
-def scope():
-    memo = {}
-    with _decoder(GlobalSlot, memo), _decoder(CalendarEditionAuthority, memo):
-        yield
+                    self._memo.clear()
+        return model.model_validate_json(text)

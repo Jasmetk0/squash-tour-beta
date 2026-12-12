@@ -845,7 +845,9 @@ class CalendarTourService:
                 _prime_private_fingerprint(value, fingerprint)
             return self._prepare_from_context(session, run_id, branch_id, command, ctx, state, signed)
 
-    def _prepare_from_context(self, session, run_id, branch_id, command, ctx, state, signed):
+    def _prepare_from_context(
+        self, session, run_id, branch_id, command, ctx, state, signed, *, _validate_planned=None
+    ):
         _clock, rev, _world, _health, cp, saved, evidence = ctx
         from beta_engine.application.native_full_simulation_closure import (
             saved_native_closure,
@@ -1030,7 +1032,10 @@ class CalendarTourService:
                 planned, impact = self._apply(
                     session, ctx, state, authority, command, persist=False
                 )
-                type(planned).model_validate_json(planned.model_dump_json())
+                if _validate_planned is None:
+                    type(planned).model_validate_json(planned.model_dump_json())
+                else:
+                    _validate_planned(planned)
                 preview["impact"] = impact
         preview["preview_fingerprint"] = canonical_hash(preview)
         return preview, ctx, state, authority, successor

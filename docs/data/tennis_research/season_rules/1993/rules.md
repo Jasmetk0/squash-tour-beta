@@ -8,7 +8,7 @@
 | 3. Body | Závislost na finanční velikosti turnaje, kategorii a dosaženém kole. Nová World/Challenger pásma; viz [points.md](points.md). | D princip S3, N sazby S5 |
 | 4. Bonusy a povinné výsledky | Bonusové body podle poraženého soupeře; existence potvrzena hráčem. Povinné GS, sankční nuly a přesné sazby sporné či N. | D S1/S3, R S5/S6 |
 | 5. Platnost | 52 týdnů; year-end po singlovém a deblovém šampionátu v listopadu, ne automaticky poslední prosincové vydání. | D S1/S7, N přesný den expirace |
-| 6. Finals/Race | Frankfurt 16.–21.11., dvě skupiny po čtyřech, SF a F; 21 bodů mezi kandidáty na poslední místo v dobovém rozhovoru. Champions Race až 2000. | D S3/S8/S9/S7, N nominace a RR tie-break |
+| 6. Finals/Race | Frankfurt 16.–21. 11., osm míst, dvě skupiny po čtyřech, křížová SF a F. Rozhovor uvádí 21 bodů mezi Ivaniševićem a Musterem, v publikovaném pořadí vychází 55. Champions Race až 2000. | D S3/S8/S9/S7, R S3 proti S18/19, N rozhodná listina a pravidla shod. [Profil a dobové prameny](https://github.com/Jasmetk0/squash-tour-beta/blob/a669af2800659ac5843266493f1cd1ba4c8ad878/docs/data/tennis_research/seasons/1993/profiles/atp_finals.md) · [Srovnání ročníků](../1990-2002/finals_qualification_audit.md) |
 | 7. Entry | Ranking ovlivňuje přijetí; exact acceptance list, deadline, freeze a priority N. | N detail |
 | 8. Vstupy | WC a Q přímo v losu Wimbledon. Ostatní mechanismy DA/LL/SE/PR a nominální kvóty N. | D S10 konkrétní los |
 | 9. Losování | Wimbledon 16 seedů, plný los 128. S5 navrhuje body prvního kola při první odehrané prohře po BYE; normativní podklad N. | D S10, N S5 |

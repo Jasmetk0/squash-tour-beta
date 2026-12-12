@@ -129,6 +129,28 @@ O. Úplná soutěž má osm účastníků, dvanáct výher ve skupinách, dvě v
 - Rok 1991 má stejný zbytek jako 1992. Pro jeho přidělení chybí doklad z roku 1991.
 - Pro rok 1992 [taz](https://taz.de/Beckers-Magen-spielt-mit/!1643302/) uvádí pohotovost za 25. [AP](https://www.caymancompass.com/1992/11/23/sports-shorts-2) dokládá titulovou prémii 625, která také odpovídá rozdílu mezi vítězem a finalistou při stejném počtu výher RR. [UPI před turnajem](https://www.upi.com/Archives/1992/11/16/ATP-Championships-open-with-elite-eight/7617721890000/) uvádí jen 50 za účast. Při této jediné změně vychází 2 395 pro osm hráčů, po přidání pohotovosti 2 420. Chybí 80. K ověření je třeba zjistit, zda se odlišovala platba za účast a garantované minimum. Přiřazení částky nevyužité rezervě je zatím jen matematicky slučitelné s fondem.
 
+## Frankfurt a Hannover 1993–1998, kontrola jednotlivých výplat 12. 12. 2026
+
+**Ověření.** Pro každý ročník použít jeho vlastní sazby v tisících USD. U každé osoby sečíst základ, odměnu za její výhry ve skupině a případně výhry v SF a F. Nejprve ověřit jednotlivé částky, pak součet. Všech **53 individuálních částek** z propojených profilů lze těmito hodnotami reprodukovat. Jde o zpětný rozklad, protože část sazeb byla odvozena ze stejných výplat. Shoda sama nenahrazuje předpis.
+
+O Model osmi plných účastí se počítá jako 8 × základ + 12 × RR + 2 × SF + titul. Úprava je změna součtu základů při rozdělení míst mezi více hráčů. Poslední sloupec znamená uvedený fond minus skutečně vykázaný součet.
+
+| Edice | Osob ve hře | Základ / RR / SF / titul | Model pro 8 | Úprava | Vykázáno | Fond | Zbytek |
+|---|---:|---|---:|---:|---:|---:|---:|
+| [1993](https://github.com/Jasmetk0/squash-tour-beta/blob/a669af2800659ac5843266493f1cd1ba4c8ad878/docs/data/tennis_research/seasons/1993/profiles/atp_finals.md) | 8 | 65 / 80 / 305 / 630 | 2 720 | 0 | 2 720 | 2 750 | 30 |
+| [1994](https://github.com/Jasmetk0/squash-tour-beta/blob/be21852ba2f6e9180ad4db5317135899d26c9502/docs/data/tennis_research/seasons/1994/profiles/atp_finals.md) | 8 | 75 / 90 / 320 / 650 | 2 970 | 0 | 2 970 | 3 000 | 30 |
+| [1995](https://github.com/Jasmetk0/squash-tour-beta/blob/c36379a9da5de846aedaa8c0c1e3c57130350968/docs/data/tennis_research/seasons/1995/profiles/atp_finals.md) | 8 | 75 / 90 / 320 / 650 | 2 970 | 0 | 2 970 | 3 000 | 30 |
+| [1996](https://github.com/Jasmetk0/squash-tour-beta/blob/6136af525126ee768eda3e26e6c873f03c7de2f7/docs/data/tennis_research/seasons/1996/profiles/atp_finals.md) | 9 | 80 / 100 / 360 / 700 | 3 260 | +40 | 3 300 | 3 300 | 0 |
+| [1997](https://github.com/Jasmetk0/squash-tour-beta/blob/902d0aff749b33b4df960b6bf4854c6f73addc5c/docs/data/tennis_research/seasons/1997/profiles/atp_finals.md) | 10 | 80 / 100 / 360 / 700 | 3 260 | +40 | 3 300 | 3 300 | 0 |
+| [1998](https://github.com/Jasmetk0/squash-tour-beta/blob/28821cde89819e263c948fe8877a85730a599dd4/docs/data/tennis_research/seasons/1998/profiles/atp_finals.md) | 10 | 85 / 110 / 355 / 700 | 3 410 | −30 | 3 380 | 3 300 | −80 |
+
+- **Frankfurt 1993–1995.** N částka za pohotovost. Stejný zbytek tři roky po sobě není dokladem platby konkrétní osobě. V roce 1994 [dobový německý tisk](https://taz.de/Beckers-Geheimnis/!1532825/) podporuje 665 pro finalistu. Při částce 640 ze zprávy AP by zbývalo 55. V roce 1995 mají shodnou bilanci dvou výher v RR hráči končící ve skupině, v semifinále, ve finále i vítěz. Jejich částky 255, 255, 575 a 1 225 oddělují výhru v SF od pouhé účasti v něm.
+- **Hannover 1996.** O Agassi po prvním dokončeném zápase odstoupil. Jeho základ 80 zůstal v součtu. Enqvistovi po odečtení jedné výhry z částky 140 zbývá 40.
+- **Hannover 1997.** O Náhradníci vstoupili do dvou různých míst. Muster bez výhry dostal 40, u Henmana po odečtení jedné výhry ze 100 nezbývá další základ. [Zpětný článek](https://www.independent.co.uk/sport/tennis-henman-heads-for-hanover-1184852.html) uvádí 110. Zahrnutí dalších 10 do téhož fondu by jeho vykázanou výši překročilo. N účetní zdroj vedlejší platby.
+- **Hannover 1998.** O Ze dvou původních základů po 85 se v rozkladu stává 40 + 40 pro dva odstoupivší, 40 pro první a 20 pro druhou náhradu. Částka za výhry se nemění. R Vykázané výplaty jsou o 80 nad fondem ATP, zároveň o 120 pod [předturnajovým údajem 3 500](https://www.independent.co.uk/sport/tennis-eccentric-rios-out-to-cage-sampras-1186870.html). Tyto rozdíly nevysvětluje změna základů proti modelu. [Předpověď pro Rusedského](https://www.the-independent.com/sport/tennis-rusedski-replaces-injured-agassi-1187452.html) od 105 do 1 380 má správné rozpětí pro dvě zbývající RR výhry a titul. Po dvou výhrách bez postupu by však dávala 325 proti vykázaným 260. Nepřičítat rozdíl 65 do celkové částky.
+
+N Pro srovnání mezi roky je třeba získat zejména definici fondu, podmínky výplaty při pouhé pohotovosti a nástupu v různých fázích a vyúčtování vedlejších plateb. [Doklady o výběru a pořadí náhradníků](finals_qualification_audit.md) řeší samostatnou otázku.
+
 ## Hlášené částky a volba třídy World, 12. 12. 2026
 
 Prameny a jejich omezení uvádí [seznam 91-S30 až S33](../1991/sources.md). Částky v tabulce jsou v USD. Rozdíl mezi dvěma čísly je pouze aritmetická kontrola. Žádný z rozdílů nerozdělovat mezi kola nebo hráče.

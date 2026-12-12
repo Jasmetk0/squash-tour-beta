@@ -8,7 +8,7 @@
 | 3. Body | Významnější GS titul/finalista od AO 1994, změněné finanční třídy a sazby všech úrovní. [points.md](points.md). | D oznámení S3; N úplná matice S4 |
 | 4. Bonusy a povinné výsledky | Bonusy za porážku soupeře; povinné GS a sankční nuly sporné. Od 1.4.1994 podle S4 další bonus za 1./2. místo Satellite Circuit. | D S1; R S4/S5; N datum a bonus Satellite |
 | 5. Platnost | 52 týdnů, oficiální year-end po listopadových singlových a deblových šampionátech. Den expirace, přesné vydání a převod starých sazeb N. | D S1, ITF viz 91-S6 |
-| 6. Finals/Race | Frankfurt 15.–20.11., 8 hráčů, dvě skupiny po čtyřech, SF a F. Champions Race až 2000. | D S6/S7, ITF viz 91-S6; N entry cutoff a RR tie-break |
+| 6. Finals/Race | Frankfurt 15.–20. 11., osm míst, dvě skupiny po čtyřech, SF a F. Skupiny známy už 12. 11. Stich mohl zasáhnout i po prvním utkání. Champions Race až 2000. | D S6/S7, ITF viz 91-S6. N uzávěrka, úplná pravidla náhrad a shod. [Profil a dobové prameny](https://github.com/Jasmetk0/squash-tour-beta/blob/be21852ba2f6e9180ad4db5317135899d26c9502/docs/data/tennis_research/seasons/1994/profiles/atp_finals.md) · [Srovnání ročníků](../1990-2002/finals_qualification_audit.md) |
 | 7. Entry | Ranking ovlivňuje přijetí, konkrétní uzávěrky, entry list a cutoff 1994 N. | N detail |
 | 8. Vstupy | WC/Q/LL ve skutečném losu Wimbledon, konkrétní titul vstupu a nominální kvóty DA/SE/PR N. | D S8 pro jedinou edici |
 | 9. Losování | Wimbledon směl odbočit od rankingu v nasazení s ohledem na trávu, doloženo AP 14.6.1994. MD128/16 seedů. ATP seed placement, BYE a náhradnická norma N. | D S8/S9, N obecná ATP norma |

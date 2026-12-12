@@ -8,7 +8,7 @@
 | 3. Body | Závislost na finanční třídě, kategorii a kole. Sekundární iterace 1994–95 společná; [points.md](points.md). | D princip S1/S3, N celá matice S4 |
 | 4. Bonusy a povinné výsledky | Bonusy podle rankingu poraženého hráče; násobení podle nové dohody až leden 1996. Povinné GS a sankční nuly sporné. | D S1/S3, R S4/S5 |
 | 5. Platnost | 52 týdnů; oficiální year-end po singlovém a deblovém šampionátu v listopadu (ITF viz 91-S6). Přesné vydání a expirace N. | D S1; N detaily |
-| 6. Finals/Race | Frankfurt 14.–19.11., 8 hráčů, dvě skupiny po čtyřech, SF a F. Kalendářní Race v září a listopadu pouze zvažovaná alternativa. | D S3/S6/S7/S8, N cutoff a RR tie-break |
+| 6. Finals/Race | Frankfurt 14.–19. 11., osm míst, dvě skupiny po čtyřech, SF a F. Při shodě tří hráčů 2–1 rozhodl podíl vyhraných setů. Veřejná kalendářní Race v září a listopadu pouze zvažovaná alternativa. | D S3/S6/S7/S8. N uzávěrka a úplná hierarchie kritérií. [Profil a dobové prameny](https://github.com/Jasmetk0/squash-tour-beta/blob/c36379a9da5de846aedaa8c0c1e3c57130350968/docs/data/tennis_research/seasons/1995/profiles/atp_finals.md) · [Srovnání ročníků](../1990-2002/finals_qualification_audit.md) |
 | 7. Entry | Ranking se používá k akceptaci; konkrétní deadline, cutoff a prioritní list 1995 N. | D S1 obecně; N detail |
 | 8. Vstupy | WC/Q/LL v archivním losu Wimbledon; DA/SE/PR podmínky, kvóty a lhůty N. | D S9 konkrétní realizace |
 | 9. Losování | Wimbledon MD128, původně 16 seedů. Po zranění původního seedu č.8 nastoupil nejvýše postavený nenasazený hráč; záznam výslovně v poznámce losu. V září předseda AELTC potvrzuje pokračující diskusi o vlastním nasazování. ATP seed placement/BYE N. | D S3/S9, N obecná norma |

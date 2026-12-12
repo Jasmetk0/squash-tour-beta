@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="510" viewBox="0 0 1020 510" role="img" aria-labelledby="title description">
+  <title id="title">Čas rodiče mimo pool při Preview a Execute ve variantě D</title>
+  <desc id="description">S1W6 celkem 10,5644 s, S0W11 celkem 3,2866 s. Nový slot pro ledger zabral 1,4153 a 0,5056 s. To je horní mez úspory při opětovném použití textu.</desc>
+  <rect width="1020" height="510" rx="14" fill="#f8fafc"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif" fill="#14293b">
+    <text x="30" y="44" font-size="26" font-weight="bold">Preview a Execute mimo pool</text>
+    <text x="31" y="75" font-size="16" fill="#41566b">Profil D v sekundách. Pět částí bez překryvu. Zvýrazněný řádek je horní mez úspory F.</text>
+    <rect x="31" y="97" width="24" height="14" rx="3" fill="#165388"/>
+    <text x="65" y="111" font-size="17">S1W6 · 64 zápasů · 10,5644 s</text>
+    <rect x="396" y="97" width="24" height="14" rx="3" fill="#29877f"/>
+    <text x="430" y="111" font-size="17">S0W11 · 32 zápasů · 3,2866 s</text>
+    <rect x="16" y="270" width="988" height="63" rx="10" fill="#f9edcd"/>
+    <path d="M315 134V467" stroke="#cfdae2"/><text x="315" y="490" text-anchor="middle" font-size="15" fill="#40566b">0 s</text>
+    <path d="M440 134V467" stroke="#cfdae2"/><text x="440" y="490" text-anchor="middle" font-size="15" fill="#40566b">1 s</text>
+    <path d="M565 134V467" stroke="#cfdae2"/><text x="565" y="490" text-anchor="middle" font-size="15" fill="#40566b">2 s</text>
+    <path d="M690 134V467" stroke="#cfdae2"/><text x="690" y="490" text-anchor="middle" font-size="15" fill="#40566b">3 s</text>
+    <path d="M815 134V467" stroke="#cfdae2"/><text x="815" y="490" text-anchor="middle" font-size="15" fill="#40566b">4 s</text>
+    <path d="M940 134V467" stroke="#cfdae2"/><text x="940" y="490" text-anchor="middle" font-size="15" fill="#40566b">5 s</text>
+    <text x="30" y="173" font-size="17" font-weight="normal">Sestavení a kontrola slotu</text>
+    <rect x="315" y="146" width="561.71" height="16" rx="3" fill="#165388"/><text x="886.71" y="160" font-size="16" font-weight="bold">4,494</text>
+    <rect x="315" y="169" width="133.39" height="16" rx="3" fill="#29877f"/><text x="458.39" y="183" font-size="16" font-weight="bold">1,067</text>
+    <text x="30" y="240" font-size="17" font-weight="normal">Checkpoint K‑24</text>
+    <rect x="315" y="213" width="354.26" height="16" rx="3" fill="#165388"/><text x="679.26" y="227" font-size="16" font-weight="bold">2,834</text>
+    <rect x="315" y="236" width="149.67" height="16" rx="3" fill="#29877f"/><text x="474.67" y="250" font-size="16" font-weight="bold">1,197</text>
+    <text x="30" y="307" font-size="17" font-weight="bold">Stejný slot pro ledger</text>
+    <rect x="315" y="280" width="176.91" height="16" rx="3" fill="#165388"/><text x="501.91" y="294" font-size="16" font-weight="bold">1,415</text>
+    <rect x="315" y="303" width="63.20" height="16" rx="3" fill="#29877f"/><text x="388.20" y="317" font-size="16" font-weight="bold">0,506</text>
+    <text x="30" y="374" font-size="17" font-weight="normal">Validace Tour a další otisky</text>
+    <rect x="315" y="347" width="136.64" height="16" rx="3" fill="#165388"/><text x="461.64" y="361" font-size="16" font-weight="bold">1,093</text>
+    <rect x="315" y="370" width="16.63" height="16" rx="3" fill="#29877f"/><text x="341.63" y="384" font-size="16" font-weight="bold">0,133</text>
+    <text x="30" y="441" font-size="17" font-weight="normal">Řízení příkazu a GC</text>
+    <rect x="315" y="414" width="91.03" height="16" rx="3" fill="#165388"/><text x="416.03" y="428" font-size="16" font-weight="bold">0,728</text>
+    <rect x="315" y="437" width="47.94" height="16" rx="3" fill="#29877f"/><text x="372.94" y="451" font-size="16" font-weight="bold">0,384</text>
+  </g>
+</svg>

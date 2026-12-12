@@ -9,6 +9,8 @@ ATP 250, Antalya Open, ATP ID 9426, stabilní ID `antalya_2021`. Jednorázová l
 ### T/H — Nominální program
 Předturnajová zpráva ze 4.1. dokládá Q 2021-01-05–06 a Main 2021-01-07–13. Q1 5.1., Q2 6.1. jsou odvozením dvoukolové kvalifikace ze dvoudenního plánu. Dobová zpráva o dešti 5.1. uvádí odložení kvalifikačních zápasů; skutečné datum jednotlivého zápasu není náhradou plánu. [ANT21-3/5/6]
 
+**Kontrola průběhu 12. 12. 2026.** [Evidence fází #1898](https://github.com/Jasmetk0/squash-tour-beta/blob/50824dd4c47e713f24a54da14f86d91c190bfd2b/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/2021.json) u `atp_2021_antalya_2021` zaznamenává podle sekundárního výsledkového archivu hru v Q 6. a 7. ledna. Poslední den Q tak zasáhl do kalendářního okna Main. Tento údaj po odkladu nedokládá změnu původního plánu ani začátek skutečné hry v Main téhož dne.
+
 | Fáze singlu | Místní plánované okno / rekonstrukce |
 |---|---|
 | Q1 | 2021-01-05 (odvozeno) |

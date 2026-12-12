@@ -285,6 +285,32 @@ def _edited_column(entity: Any, path: list) -> str | None:
     return f"attr.{name}" if isinstance(name, str) else None
 
 
+def _cell_snapshot(value, path):
+    for key in path:
+        if not (_array_index(value, key) or (_object_key(value, key) and key in value)):
+            return None
+        value = value[key]
+    return _json(value)
+
+
+def _repaired_cells(stage, edits, pending):
+    paths = {tuple(edit["path"]) for edit in edits if edit["path"][0] == "entities"}
+    if any(len(path) < 3 for path in paths):
+        raise PlayerPackageSourceError(
+            "invalid_edit_path", "Use full JSON repair to restructure a table with errors"
+        )
+    originals = {row["entity_index"]: row["entity"] for row in stage["rows"] if "entity_index" in row}
+    repaired = set()
+    for _, index, *path in paths:
+        entity = stage["document"]["entities"][index]
+        column = _edited_column(entity, path)
+        if (index, column) not in pending or index not in originals:
+            continue
+        if _cell_snapshot(originals[index], path) != _cell_snapshot(entity, path):
+            repaired.add((index, column))
+    return repaired
+
+
 def pending_table_issues(stage: dict, edits: list[dict]) -> list[dict]:
     """Only explicit cell repairs supersede their parser diagnostics.
 
@@ -298,21 +324,12 @@ def pending_table_issues(stage: dict, edits: list[dict]) -> list[dict]:
         (row["sheet"], row["row_number"]): row["entity_index"]
         for row in stage["rows"] if "entity_index" in row
     }
-    repaired = set()
-    for edit in edits:
-        path = edit["path"]
-        if path[0] != "entities":
-            continue
-        if len(path) < 3:
-            raise PlayerPackageSourceError(
-                "invalid_edit_path", "Use full JSON repair to restructure a table with errors"
-            )
-        index = path[1]
-        entity = stage["document"]["entities"][index]
-        column = _edited_column(entity, path[2:])
-        if column is not None:
-            repaired.add((index, column))
     cell_codes = {"invalid_cell", "formula_not_allowed", "unsupported_cell_type", "date_cell_not_supported"}
+    pending = {
+        (positions.get((issue.get("sheet"), issue.get("row_number"))), issue.get("field"))
+        for issue in stage["issues"] if issue["code"] in cell_codes
+    }
+    repaired = _repaired_cells(stage, edits, pending)
     remaining = []
     for issue in stage["issues"]:
         # Duplicate IDs are checked again against the entire edited document.

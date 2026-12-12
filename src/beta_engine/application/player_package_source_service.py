@@ -111,6 +111,98 @@ def _read_receipt(receipt, command: _PublicationCommand, request_fingerprint: st
         raise PlayerPackageSourceError("receipt_corrupt", str(exc)) from exc
 
 
+def _preview_envelope(raw, global_issues):
+    entities = []
+    envelope = None
+    if not isinstance(raw, dict):
+        global_issues.append(_issue("invalid_document", None, "No editable document"))
+    else:
+        raw_entities = raw.get("entities")
+        if not isinstance(raw_entities, list):
+            global_issues.append(_issue(
+                "invalid_entities", "entities", "Player entities must be an array"
+            ))
+        else:
+            entities = raw_entities
+        try:
+            envelope = CanonicalPackageDocument.model_validate({**raw, "entities": []})
+            if (
+                envelope.package_type.value != "Player"
+                or envelope.explicit_scope != ("players",)
+                or envelope.children
+                or type(raw.get("source_version")) is not int
+                or type(raw.get("schema_version", 1)) is not int
+            ):
+                raise ValueError("Expected a Player leaf with players scope and integer versions")
+        except ValidationError as exc:
+            global_issues.extend(_pydantic_issues(exc))
+        except ValueError as exc:
+            global_issues.append(_issue("invalid_manifest", None, str(exc)))
+    return envelope, entities
+
+
+def _preview_selection(entities, selected_entity_ids, global_issues):
+    ids = [source_identity(entity) for entity in entities]
+    known_ids = {source_id for source_id in ids if source_id is not None}
+    if selected_entity_ids is None:
+        selected = list(dict.fromkeys(value for value in ids if isinstance(value, str)))
+        select_all = True
+    else:
+        if (
+            not isinstance(selected_entity_ids, (list, tuple))
+            or any(not isinstance(value, str) for value in selected_entity_ids)
+            or len(set(selected_entity_ids)) != len(selected_entity_ids)
+        ):
+            raise PlayerPackageSourceError(
+                "invalid_selection", "Selected entity IDs must be unique strings"
+            )
+        selected = list(selected_entity_ids)
+        select_all = False
+    unknown = set(selected) - known_ids
+    if unknown:
+        global_issues.append(_issue(
+            "unknown_selection", "selected_entity_ids",
+            "Selection contains an unknown source entity",
+        ))
+    return selected, select_all
+
+
+def _valid_anchor(version, parent):
+    return (version == 1 and parent is None) or (version > 1 and parent is not None)
+
+
+def _publication_kind(source, fingerprint, versions, issues):
+    if source is None:
+        return "blocked"
+    number = source["source_version"]
+    parent = source["parent_source_fingerprint"]
+    known = next((v for v in versions if v["source_version"] == number), None)
+    if known is not None:
+        if known["source_fingerprint"] == fingerprint:
+            return "unchanged"
+        issues.append(_issue(
+            "source_version_divergence", "source_version",
+            "This immutable version already has different content; propose a new version",
+        ))
+        return "blocked"
+    if not versions:
+        if _valid_anchor(number, parent):
+            return "create"
+        issues.append(_issue(
+            "invalid_initial_version", "source_version",
+            "Version 1 has no parent; a higher imported version must preserve its parent fingerprint",
+        ))
+        return "blocked"
+    latest = versions[-1]
+    if number == latest["source_version"] + 1 and parent == latest["source_fingerprint"]:
+        return "new_version"
+    issues.append(_issue(
+        "source_ancestry_conflict", "parent_source_fingerprint",
+        "A new source version must extend the current latest version exactly",
+    ))
+    return "blocked"
+
+
 class PlayerPackageSourceService:
     def __init__(self, repository, id_factory: Callable[[], str] | None = None):
         self.repository = repository
@@ -300,10 +392,7 @@ class PlayerPackageSourceService:
                 # The first observed immutable version may be a portable export
                 # from another registry. Its unobserved predecessors are not
                 # fabricated or claimed to have been verified.
-                valid = (
-                    (version["source_version"] == 1 and parent is None)
-                    or (version["source_version"] > 1 and parent is not None)
-                )
+                valid = _valid_anchor(version["source_version"], parent)
             else:
                 valid = (
                     version["source_version"] == previous["source_version"] + 1
@@ -321,57 +410,9 @@ class PlayerPackageSourceService:
     ) -> dict:
         if type(allow_drafts) is not bool:
             raise PlayerPackageSourceError("invalid_selection", "allow_drafts must be boolean")
-        raw = state.get("document")
         global_issues = []
-        entities = []
-        envelope = None
-        if not isinstance(raw, dict):
-            global_issues.append(_issue("invalid_document", None, "No editable document"))
-        else:
-            raw_entities = raw.get("entities")
-            if not isinstance(raw_entities, list):
-                global_issues.append(_issue(
-                    "invalid_entities", "entities", "Player entities must be an array"
-                ))
-            else:
-                entities = raw_entities
-            try:
-                envelope = CanonicalPackageDocument.model_validate({**raw, "entities": []})
-                if (
-                    envelope.package_type.value != "Player"
-                    or envelope.explicit_scope != ("players",)
-                    or envelope.children
-                    or type(raw.get("source_version")) is not int
-                    or type(raw.get("schema_version", 1)) is not int
-                ):
-                    raise ValueError("Expected a Player leaf with players scope and integer versions")
-            except ValidationError as exc:
-                global_issues.extend(_pydantic_issues(exc))
-            except ValueError as exc:
-                global_issues.append(_issue("invalid_manifest", None, str(exc)))
-
-        ids = [source_identity(entity) for entity in entities]
-        known_ids = {source_id for source_id in ids if source_id is not None}
-        if selected_entity_ids is None:
-            selected = list(dict.fromkeys(value for value in ids if isinstance(value, str)))
-            select_all = True
-        else:
-            if (
-                not isinstance(selected_entity_ids, (list, tuple))
-                or any(not isinstance(value, str) for value in selected_entity_ids)
-                or len(set(selected_entity_ids)) != len(selected_entity_ids)
-            ):
-                raise PlayerPackageSourceError(
-                    "invalid_selection", "Selected entity IDs must be unique strings"
-                )
-            selected = list(selected_entity_ids)
-            select_all = False
-        unknown = set(selected) - known_ids
-        if unknown:
-            global_issues.append(_issue(
-                "unknown_selection", "selected_entity_ids",
-                "Selection contains an unknown source entity",
-            ))
+        envelope, entities = _preview_envelope(state.get("document"), global_issues)
+        selected, select_all = _preview_selection(entities, selected_entity_ids, global_issues)
         rows = review_stage_rows(state, entities, selected, select_all, allow_drafts)
         global_issues.extend(rows.global_issues)
         row_reviews = rows.rows
@@ -391,43 +432,7 @@ class PlayerPackageSourceService:
                 global_issues.extend(_pydantic_issues(exc))
         versions = self._versions_in_session(session, envelope.package_id) if envelope else []
         latest = versions[-1] if versions else None
-        publication = "blocked"
-        if source is not None:
-            known = next(
-                (version for version in versions
-                 if version["source_version"] == source["source_version"]),
-                None,
-            )
-            if known:
-                if known["source_fingerprint"] == source_fingerprint:
-                    publication = "unchanged"
-                else:
-                    global_issues.append(_issue(
-                        "source_version_divergence", "source_version",
-                        "This immutable version already has different content; propose a new version",
-                    ))
-            elif latest is None:
-                valid_anchor = (
-                    (source["source_version"] == 1 and source["parent_source_fingerprint"] is None)
-                    or (source["source_version"] > 1 and source["parent_source_fingerprint"] is not None)
-                )
-                if not valid_anchor:
-                    global_issues.append(_issue(
-                        "invalid_initial_version", "source_version",
-                        "Version 1 has no parent; a higher imported version must preserve its parent fingerprint",
-                    ))
-                else:
-                    publication = "create"
-            elif (
-                source["source_version"] != latest["source_version"] + 1
-                or source["parent_source_fingerprint"] != latest["source_fingerprint"]
-            ):
-                global_issues.append(_issue(
-                    "source_ancestry_conflict", "parent_source_fingerprint",
-                    "A new source version must extend the current latest version exactly",
-                ))
-            else:
-                publication = "new_version"
+        publication = _publication_kind(source, source_fingerprint, versions, global_issues)
         can_publish = source is not None and not global_issues and not selected_blocked
         if not can_publish:
             publication = "blocked"

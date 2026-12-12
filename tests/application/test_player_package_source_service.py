@@ -753,9 +753,11 @@ def test_unrelated_field_edits_preserve_unresolved_sheet_errors(tmp_path, kind):
     sid = stage["stage_id"]
     assert not service.preview_stage(sid)["can_publish"]
     for revision, index in enumerate((0, 1), start=1):
-        stage = service.revise_stage_fields(sid, revision, edits=[
-            {"path": ["entities", index, "payload", "height_cm"], "value": 181},
-        ])
+        edits = [{"path": ["entities", index, "payload", "height_cm"], "value": 181}]
+        if index == 1 and kind == "formula_not_allowed":
+            # Re-submitting the same formula text is not a correction.
+            edits.append({"path": ["entities", 1, "payload", "given_name"], "value": "=1+1"})
+        stage = service.revise_stage_fields(sid, revision, edits=edits)
         preview = service.preview_stage(sid, [bad_id], allow_drafts=True)
         assert not preview["can_publish"]
         bad = preview["rows"][1]
@@ -768,6 +770,12 @@ def test_unrelated_field_edits_preserve_unresolved_sheet_errors(tmp_path, kind):
         assert counts(service)[2:] == (0, 0)
 
     if kind == "extra_cells":
+        with pytest.raises(PlayerPackageSourceError, match="full JSON"):
+            service.revise_stage_fields(sid, 3, edits=[
+                {"path": ["entities", 1, "payload", "height_cm"], "value": 183},
+                {"path": ["entities", 1], "remove": True},
+            ])
+        assert service.get_stage(sid) == stage
         service.revise_stage_json(sid, 3, document_json=stage["document_json"])
     else:
         service.revise_stage_fields(sid, 3, edits=[

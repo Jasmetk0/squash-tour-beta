@@ -34,6 +34,22 @@ def _history(server, scope, head, history):
     )
     packages = load_saved_run_package_state(rev.payload, **scope)
     (life,) = load_saved_lifecycle(rev.payload, **scope)
+    from beta_engine.application.fax_opening_history import following_plan
+
+    assert (
+        following_plan(packages)["entry_availability"]
+        == "automatic_retirement_at_play.v1"
+    )
+    by_id = {p.player_id: p for p in life.players}
+    for entity in packages.entities:
+        if entity.entity_kind == "prestart_participation.v1":
+            action = entity.payload
+            player = by_id[action["player_id"]]
+            play_yw = 37 + max(0, EVENTS.index(action["event_id"]) - 1)
+            assert (
+                player.birth_year + life.policy.automatic_retirement_age,
+                player.birth_year_week,
+            ) > (2000, play_yw)
     pros = historical_professionals(packages)
     sources = {
         canonical_hash(e.payload): e.payload
@@ -180,6 +196,7 @@ def _verify_saved(server, scope, head, view, tables):
         m["rally_log"]["events"] for m in matches.values()
     )
     previous = {}
+    all_awards = set()
     for week, due in enumerate((EVENTS[:2], EVENTS[2:3], EVENTS[3:]), 1):
         editions = []
         for eid in due:
@@ -222,8 +239,14 @@ def _verify_saved(server, scope, head, view, tables):
             for r in official["rows"]
             for x in r["counted_results"]
         }
-        assert all(current[k] == v for k, v in previous.items())
-        assert len(current) == len(previous) + sum(e["awards"] for e in editions)
+        life = content["player_lifecycle"]["states"][week]
+        retired = {p["player_id"] for p in life["players"] if p["status"] == "retired"}
+        assert not retired.intersection(r["player_id"] for r in official["rows"])
+        all_awards.update(
+            (a["player_id"], e["event_id"]) for e in editions for a in e["stages"]
+        )
+        assert set(current) == {k for k in all_awards if k[0] not in retired}
+        assert all(current[k] == v for k, v in previous.items() if k[0] not in retired)
         previous = current
         _verify_points(
             {
@@ -235,8 +258,9 @@ def _verify_saved(server, scope, head, view, tables):
             tables,
             matches,
             week=week,
+            retired=retired,
         )
-    assert len(previous) == 176
+    assert len(all_awards) == 176
 
 
 def _cold(tmp_path, scope, tables, head):

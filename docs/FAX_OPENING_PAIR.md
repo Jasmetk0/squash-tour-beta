@@ -187,3 +187,19 @@ and change summary bytes), season, Edition and equality with the live
 binding and Draw. An absent projection or changed source goes through the
 full Saved reader. Run `tests/infrastructure/test_fax_saved_draw_origin.py`
 for warm reads and altered inputs.
+
+### Known birthday at Entry
+
+The first integrated W3 trial on #2103 reached the first Main slot with
+a retired entrant. Master §§12.1–12.2 make the player's birthday effective
+before the first slot of that week. In a new four-Edition copy,
+`fax_test_following.v2` checks the announced play date against the birth
+identity and current automatic retirement policy before committing a Main
+or Q application. This also excludes an unavailable candidate from the WC
+pool. The test selection keeps its original RNG order, ranking and Entry
+score. No future lifecycle, result or ranking is consulted.
+
+A saved v1 history replays its original inputs. If an entrant retires after
+play, preserve the original result, award and earlier publications. Check
+the new Official against the active roster at that transition. The two
+opening Editions alone continue to use their original history format.

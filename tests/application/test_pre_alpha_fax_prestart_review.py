@@ -184,3 +184,40 @@ def test_separate_synthetic_publication_and_dated_decisions():
 )
 def test_reject_incomplete_or_substituted_evidence(case, issue):
     assert _review(case)["evidence_issues"] == [issue]
+
+
+def test_following_birthday_is_evaluated_at_play_with_the_stored_policy():
+    from types import SimpleNamespace
+
+    from beta_engine.application.fax_opening_history import _active_at_play
+
+    clock = RunCalendar(61, 37, 2000, 1)
+    player = SimpleNamespace(birth_year=1954, birth_year_week=39)
+    policy = SimpleNamespace(automatic_retirement_age=46)
+    gold = SimpleNamespace(calendar_year=2000, year_week=38)
+    platinum = SimpleNamespace(calendar_year=2000, year_week=39)
+    assert _active_at_play(player, gold, clock, policy)
+    assert not _active_at_play(player, platinum, clock, policy)
+    assert _active_at_play(
+        player, platinum, clock, SimpleNamespace(automatic_retirement_age=47)
+    )
+
+
+def test_stored_following_version_is_exact_and_keeps_old_draws_replayable():
+    from types import SimpleNamespace
+
+    from beta_engine.application.fax_opening_history import (
+        _FOLLOWING_V1,
+        FOLLOWING,
+        HISTORY,
+        following_plan,
+    )
+
+    def stored(config):
+        version = SimpleNamespace(package_id=HISTORY, provenance={"following": config})
+        return SimpleNamespace(package_versions=(version,))
+
+    for plan in (_FOLLOWING_V1, FOLLOWING):
+        assert following_plan(stored(dict(plan))) == plan
+    with pytest.raises(ValueError, match="Unreviewed"):
+        following_plan(stored(dict(FOLLOWING, entry_availability="disabled")))

@@ -21,13 +21,15 @@ ATP archiv, index ITF a DE shodně uvádějí Main 14.–20.5.1990 místně. EN 
 | Q singles | Q32 | DE hlavička 64E/32Q/32D/8DQ, nikoli originální Q los |
 | Q geometrie | pokud plná Q32 bez BYE a osm plánovaných postupů: 8×4, 16+8 uzlů | podmíněná aritmetika |
 
-Sekce 1–4: Q 2/3/2/1, WC 0/1/3/1, LL 1/0/1/0, SE 1/0/0/0. LL Miniussi a Casal, SE Leconte. Seed 11 Wilander odstoupil dle DE seznamu; jeho původní místo odpovídá pozici LL Casala, bez originálního revizního losu však nelze certifikovat posloupnost náhrad. V pavouku 15 označených seedů, nominálně 16. Jeden doložený R32 retirement nemění kapacitu. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+Sekce 1–4: Q 2/3/2/1, WC 0/1/3/1, LL 1/0/1/0, SE 1/0/0/0. LL Miniussi a Casal, SE Leconte. Seed 11 Wilander odstoupil dle DE seznamu; umístění LL Casala odpovídá mezeře mezi nasazenými. První verze losu není k dispozici. V pavouku 15 označených seedů, nominálně 16. Jeden doložený R32 retirement nemění kapacitu. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
 
 **Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-416 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19965). Součet značek v CSV je 8 Q, 5 WC, 2 LL, 49 bez značky (celkem 64). Počty Q, WC a LL souhlasí. Značka SE z první sekce v CSV chybí. Tento rozdíl neřeší časový sled náhrady nasazeného č. 11. Počty značek neurčují nominální kvóty.
 
 **Návaznost Special Exempt, 12. 12. 2026.** [El País, 13. 5. 1990](https://elpais.com/diario/1990/05/13/deportes/642549614_850215.html) spojuje Henriho Leconta se semifinále v Hamburku proti Beckerovi před začátkem římského Main 14. 5. Stejné jméno nese SE v první sekci římského přepisu. Předchozí účast v semifinále je doložena odděleně od žádosti o SE. Neřeší ani samostatnou otázku nahrazení Wilandera.
 
 **Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-416](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19966) v poli `observed_seed_ranks` zachycuje 15 z 16 čísel. Chybí č. 11. Mezera je slučitelná s odstoupením č. 11. Ani počet dvou LL a jednoho chybějícího nasazení neurčuje časové pořadí změn.
+
+**ROM90-LL — kontrola konkrétní pozice, 12. 12. 2026.** V [přepisu Main, sekce 1 a 3](https://en.wikipedia.org/wiki/1990_Italian_Open_%E2%80%93_Men%27s_singles) číslovat pouze první kolo od 1 do 64. V každé osmici je na prvním a posledním místě nasazený hráč s jedinou výjimkou. V páté osmici na pozici 40 je Casal (LL) proti Haarhuisovi. Druhý LL Miniussi je uvnitř první osmice na pozici 7 proti nasazenému č. 16. Jen pozice 40 tedy odpovídá chybějícímu nasazení, pokud se ostatní pozice po odhlášení neposouvaly. Pořadí povolání obou náhradníků z pozic 7 a 40 nevyplývá.
 
 ### R — Dobový předpis
 

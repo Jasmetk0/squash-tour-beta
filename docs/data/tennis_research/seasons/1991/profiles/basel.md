@@ -44,7 +44,18 @@ Open Era Rankings (sekundární historická rekonstrukce, iterace roku 1991) uv�
 
 **Kontrola kategorie, 12. 12. 2026.** Při 32 obsazených pozicích končí dostupná [rekonstrukce 1991, 91-S4](https://github.com/Jasmetk0/squash-tour-beta/blob/993357f2f95bb2ddb6f46161e596a336487d1058/docs/data/tennis_research/season_rules/1991/points.md) u World 625K. Obě hlášené částky překračují tento štítek, o 50 000 a 125 000 USD. Číselná shoda 750K s řádkem Championship není důvodem pro změnu kategorie. Chybí doklad o horní hranici World, případném stropu nebo dalším řádku pro Basilej. Nepoužít automaticky ani 625K, ani sazby [Basileje 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/basel.md). Proto zde nezapisujeme žádnou úplnou bodovou řadu.
 
-Dobová AP ve Washington Post uvádí u Hlaska nasazení 6 a světové pořadí 18. Obojí se týká vítěze. K určení případného bonusu za finále je potřeba ověřit rozhodné pořadí poraženého Johna McEnroea.
+Dobová AP ve Washington Post uvádí u Hlaska nasazení 6 a světové pořadí 18. Obojí se týká vítěze. K určení případného bonusu za finále je potřeba určit, ke kterému datu se bralo pořadí poraženého Johna McEnroea.
+
+**Kontrola bonusů, 12. 12. 2026.** [AP v Los Angeles Times 30. 9.](https://www.latimes.com/archives/la-xpm-1991-09-30-sp-2318-story.html) dokládá osmé nasazení Johna McEnroea. V indexovaném výpisu [historie žebříčku ATP](https://www.atptour.com/en/players/john-mcenroe/m047/rankings-history) je 16. i 23. 9. na 25. místě a 30. 9. na 28. místě. Poslední datum následuje po finále. Všechna tři pořadí spadají do stejného pracovního pásma 21–30, proto nelze z hodnoty příplatku odvodit rozhodné vydání žebříčku.
+
+Pro kontrolu použít [pavouk](https://en.tennistemple.com/competitions/basel/1991/draw), [pořadí soupeřů v přepisu turnaje](https://tennis.esp.br/torneios/basel?ano=1991&circuito=ATP) a [pracovní pásma soupeřů](https://github.com/Jasmetk0/squash-tour-beta/blob/e1290734e8af0919687444c84316b34d76355e60/docs/data/tennis_research/season_rules/1990/points.md) společná v rekonstrukci pro 1990–1992. Sečíst pouze vyhrané zápasy Main, bez násobitele. Jde o výpočet pro uvedené vstupy, bez potvrzení normativního postupu.
+
+| Finalista | Pracovní příplatky od R32 v pořadí odehraných kol | Součet |
+| --- | --- | ---: |
+| Jakob Hlasek | 6 + 12 + 3 + 18 + 18 | 57 |
+| John McEnroe | 1 + 12 + 12 + 6 | 31 |
+
+Použití McEnroeova nasazení 8 místo pořadí 25 by u finálového bonusu vedlo k 36 místo 18. V R16 John porazil svého bratra Patricka. Použití Patrickova pořadí 34 ve finále by dalo 12. Příplatky za SF a F u Hlaska mají shodnou hodnotu 18, ačkoli šlo o odlišné soupeře. V základní řadě za dosažené kolo zůstávají W i F neznámé. Bez odděleného výpisu se k těmto součtům nepřičítá žádná částka z tabulky World ani Championship.
 
 ### P — Odměny
 

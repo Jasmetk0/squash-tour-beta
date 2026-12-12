@@ -21,6 +21,8 @@ El País 9.5. dokládá výsledek druhého kola Clavet–Sánchez a avizuje R16 
 
 Přepočet prvokolových pozic EN úplného Main: 6 skutečně označených Q (Nijssen, Clavet, Haas, Boetsch, Pistolesi, Furlan), 5 WC (Mronz, Kühnen, Steeb, Riglewski, Noah), 1 LL (Ferreira), 44 jinak neoznačených pozic. Dva WC proti sobě v R64. Seed 15 Pérez Roldán je v seznamu označen jako odstoupivší; LL Ferreira je v nenasazené prvokolové pozici, přesný mechanismus náhrady nezískán. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a termíny losování neověřeny.
 
+**HAM91, spor o Davida Engela, 12. 12. 2026.** Na pozici 54 při číslování všech 64 míst včetně BYE, proti Magnusi Gustafssonovi v prvním kole čtvrté sekce, [EN](https://en.wikipedia.org/wiki/1991_ATP_German_Open_%E2%80%93_Singles) neuvádí způsob přijetí. [TennisTemple, pavouk](https://en.tennistemple.com/competitions/hamburg/1991/draw) a [detail dvojice](https://en.tennistemple.com/match/gustafsson-engel-hamburg-1991/356834/) označují Engela jako Q. Jde o jeden zdroj ve dvou zobrazeních. V tomto čtení vychází 7 Q, 5 WC, 1 LL a 43 neoznačených. Ferreira zůstává LL. Samostatnou kontrolu si vyžaduje odhlášení nasazeného hráče. V [#1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json) je u `atp_1991_hamburg` počet postupů i velikost Q prázdná. Pro nominální počet míst je nutný rozpis kvalifikace.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -28,7 +30,7 @@ Přepočet prvokolových pozic EN úplného Main: 6 skutečně označených Q (N
 | Main | 56 hráčů, geometrie 64 slotů, nominálně 16 seedů, 8 BYE nejvyšších osmi seedů dle úplného EN losu |
 | Skutečné nasazení | 15 očíslovaných seedů po odstoupení seedu 15; chybné číslo 9 u Samprase v R16 přepisu, seznam a první pozice uvádějí 3 |
 | R64/R32/R16/QF/SF/F | 24/16/8/4/2/1 = 55 nominálních uzlů (odvozeno); BYE nejsou zápasy |
-| Q | 6 označených Q a 1 LL; kapacita, plánované postupy, seedy, BYE a počet kol neověřeny |
+| Q | 6 značek Q podle EN, 7 podle TennisTemple. V obou 1 LL. Kapacita, plánované postupy, seedy, BYE a počet kol neověřeny. |
 | Formát | Main výsledkově BO3 do SF, F BO5 |
 | Skutečný průběh | Ivanišević v QF skrečoval po zahájení druhého setu; nejde o WO/BYE |
 
@@ -41,6 +43,8 @@ Main BO3 před F, F BO5 doloženo pěti sety v dobovém UPI a oficiální retros
 ### B — Body
 
 Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991, ř. 149/150, 160/162): Championship Series 1M/64, W/F/SF/QF/R16/R32/R64 = 230/173/115/58/29/15/1, Q postup +7; alternativa 750K/64 = 205/164/103/52/26/13/1, Q +6. Pouze kandidáti: prize money $750K a reportovaný $1M samy neprokazují rozhodný finanční band ani aplikaci řádku pro 56 účastníků. Prázdné Q porážkové buňky nejsou doložené nuly. Bonusy dle rankingu soupeřů, Q body, BYE a originální předpis otevřeny.
+
+**Dopad na body.** Engel skončil v R64. Obě pracovní třídy mají za toto kolo základ 1. Pokud prošel kvalifikací a vznikl mu nárok na uvedený příplatek, vycházelo by 1 + 7 při 1M nebo 1 + 6 při 750K. Prázdné pole EN neprokazuje přímé přijetí ani ztrátu nároku. Vyhledat finále příslušné sekce Q a rozpis hráčových bodů.
 
 ### P — Odměny
 

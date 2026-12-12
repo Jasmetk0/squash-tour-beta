@@ -17,9 +17,13 @@ R32/R16/QF/SF/F dle úplného EN losu. Dobový LA Times 27.7. potvrzuje střede�
 
 ### E — Vstup
 
-Úplný EN přepis v R32 obsahuje pět Q (D. Pérez, Renzo Furlan, Olivier Delaître, Karsten Braasch, Francisco Roig) a tři WC (Jacco Eltingh, Thomas Muster, Thierry Champion). Zbývajících 24 pozic bez vstupní značky nejsou doložené DA. Pozorovaných pět Q značek není důkaz pěti nominálních postupů; bez originálního Q/Main losu nelze vyloučit nesprávnou značku či náhradu LL. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a losování neověřeny.
+Úplný EN přepis v R32 obsahuje pět Q (Diego Pérez, Renzo Furlan, Olivier Delaître, Karsten Braasch, Francisco Roig) a tři WC (Jacco Eltingh, Thomas Muster, Thierry Champion). Zbývajících 24 pozic bez vstupní značky nejsou doložené DA. Pozorovaných pět Q značek není důkaz pěti nominálních postupů; bez originálního Q/Main losu nelze vyloučit nesprávnou značku či náhradu LL. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a losování neověřeny.
 
 El País 25.7. uvádí výsledky Arrese–Skoff a Koevermans–Bruguera. V další dvojici text omylem uvádí Mustera na obou stranách. Z této věty nelze určit soupeře ani ověřit WC. LA Times 25.7. v oddílu o Hilversumu dokládají postup Furlana přes osmičku Camporeseho. Furlanovu značku Q nezmiňují.
+
+**HIL91, spor o Renza Furlana, 12. 12. 2026.** [EN, první sekce](https://en.wikipedia.org/wiki/1991_Dutch_Open_%E2%80%93_Singles) má u Furlana proti Filippinimu na pozici 5 značku Q. [TennisTemple, turnaj](https://en.tennistemple.com/competitions/amersfoort/1991/draw) i [detail dvojice](https://en.tennistemple.com/match/filippini-furlan-amersfoort-1991/411087/) ji vynechávají. Turnaj je tam veden pod pozdějším názvem Amersfoort. Přiřazení k Hilversumu ověřeno podle týdne 22.–28. 7., stejné dvojice, Furlanovy cesty přes Camporeseho a Koevermanse a shody finalistů. Čtyři zbývající Q a tři WC se shodují. Bez značky zůstává podle pramene 24 nebo 25 míst. Obě zobrazení TennisTemple počítat jako jediný podklad. Chybějící značka neurčuje DA ani LL.
+
+Odkaz D. Pérez v EN proti Bruguerovi vede na Diega Péreze. [Přehled hráčů](https://www.gamesetpredict.com/tournament/hilversum-1991-atp/) rozlišuje Diega a Guillerma Péreze Roldána. V [Monte Carlu 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/4b42917d7fe19401c8cc0b22c660ace4c0a69aea/docs/data/tennis_research/seasons/1990/profiles/monte_carlo.md) je Diego veden jako LL. Vstupní status se určuje pro každou účast zvlášť.
 
 ### D — Struktura
 
@@ -27,7 +31,7 @@ El País 25.7. uvádí výsledky Arrese–Skoff a Koevermans–Bruguera. V dalš
 |---|---|
 | Main | 32 obsazených pozic, 8 seedů, bez BYE dle úplného EN přepisu |
 | R32/R16/QF/SF/F | 16/8/4/2/1 = 31 nominálních uzlů (odvozeno) |
-| Q | 5 pozorovaných Q značek; kapacita, plánované postupy, seedy, BYE a kola neověřeny |
+| Q | EN uvádí 5 značek Q, TennisTemple 4. Kapacita, plánované postupy, seedy, BYE a kola neověřeny. |
 | Formát | R32 až SF výsledkově BO3; F BO5 (skutečně pět setů) |
 
 Originální ATP/ITF Main a Q los nezískán. Pozorovaná geometrie nenahrazuje nominální předpis.
@@ -39,6 +43,8 @@ Main BO3 před F, tiebreaky pozorovány v EN přepisu a dobovém tisku. F BO5 po
 ### B — Body
 
 Open Era Rankings (sekundární rekonstrukce, iterace roku 1991): World Series 250K/32 kandidát W/F/SF/QF/R16/R32 = 103/78/52/26/13/1, Q postup +6; alternativa 150K/32 = 90/68/45/23/12/1, Q +6. Reportované fondy 215K/250K nedokládají samy rozhodný band. Bonusy dle rankingu soupeřů, Q body včetně porážek, LL/WO výjimky a originální předpis neověřeny. Prázdné Q porážkové buňky nejsou doložené nuly. OER edice tID=22860 je Hilversum 1993, nikoli 1991; její Q geometrie ani odměny nepřenášet.
+
+**Kontrola Furlanovy účasti.** Vypadl v QF s Koevermansem. Obě pracovní třídy shodně přidávají za postup z Q šest, ale liší se základem za QF. Při doloženém postupu a nároku by před bonusy za soupeře vycházelo 26 + 6 nebo 23 + 6. Vstup a finanční třídu ověřit odděleně.
 
 ### P — Odměny
 

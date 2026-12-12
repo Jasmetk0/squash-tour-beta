@@ -21,6 +21,8 @@ Vydání LA Times z 29.9. uvádí oba výsledky SF a označuje Sáncheze za nasa
 
 Oficiální ATP Main archiv přímo potvrzuje 4 Q (D. Perez, M. Schaffl, J. Conde, A. Medvedev), 3 WC (Y. Noah, C. Costa, M. Cierro) a 1 LL (A. Vysand). SteveGtennis potvrzuje značky v přepisu. Zbývajících 24 pozic bez vstupní značky nejsou doložené DA. Pozorované značky nenahrazují nominální kvóty; LL není další řádný Q postup. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny.
 
+**PAL91, kontrola totožnosti, 12. 12. 2026.** D. Perez v prvním kole proti Emiliu Sánchezovi je Diego Pérez. [Přepis výsledku](https://www.tennis.esp.br/en/tournaments/palermo?tour=ATP&year=1991) a [druhý přehled](https://www.gamesetpredict.com/tournament/palermo-1991-atp/) shodně uvádějí skóre 6:4, 6:0. Ve stejném losu je také Guillermo Pérez Roldán proti Franciscu Roigovi. Oba přehledy mohou používat stejná data. Značka Q u Diega vychází z výše citovaného dobového ročníku v archivu ATP. Při dohledání nominálního předpisu spojovat vždy hráče, edici, kolo a soupeře. Za R32 by v obou pracovních řadách vycházel jeden bod, ale za řádný postup z Q se liší o bod (+6 nebo +7). Chybí výpis a doklad použité sazby.
+
 ### D — Struktura
 
 | Fáze | Zjištění |

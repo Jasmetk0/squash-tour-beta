@@ -98,8 +98,8 @@ def test_fifa_first_reviewed_country_histories_are_complete_and_resolvable():
     assert set(bundle.research.countries) == {"CZE", "SVK", "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF", "BRA", "DEU", "ISL", "SMR", "ARG", "MEX", "AUS", "NZL", "FJI", "PNG", "SLB", "COK", "ASM", "PYF", "NCL", "WSM", "TON", "VUT", "FRA", "ESP", "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE", "NOR", "FIN", "HRV", "SVN", "POL", "ROU", "UKR", "LTU", "LVA", "EST", "CAN", "GRC", "SRB", "CHL", "HUN", "ISR", "BGR", "KAZ", "CHN", "TUR", "KOR", "THA", "COL", "CYP", "ECU", "IRL", "EGY", "MYS", "SAU", "ARE", "QAT", "OMN", "GHA", "NGA", "KEN", "UGA", "TZA", "ZMB", "ZWE", "MWI", "BWA", "NAM", "SWZ", "MOZ", "AGO", "LSO", "CMR", "BEN", "GAB", "MUS", "MDG", "SYC", "RWA", "BDI", "GMB", "CPV", "DJI", "COM", "GNQ", "GNB", "STP", "GIN", "LBR", "SLE", "TGO", "BFA", "MLI", "MRT", "NER", "TCD", "ETH", "ERI", "SDN", "SSD", "DZA", "CIV", "TUN", "LBY", "IRQ", "JOR", "LBN", "SYR", "PSE", "BHR", "KWT", "YEM", "IRN", "AFG", "BGD", "NPL", "LKA", "BTN", "MDV", "MNG", "KHM", "MMR", "LAO", "BRN", "VNM", "UZB", "TJK", "TKM", "KGZ", "GEO", "ARM", "AZE", "ALB", "MDA", "MKD", "BIH", "BLR", "MLT", "LUX", "CRI", "JAM", "TTO", "PAN", "DOM", "GTM", "HND", "SLV", "NIC", "BLZ", "HTI", "PER", "BOL", "PRY", "URY", "VEN", "GUY", "CUB", "SUR", "BHS", "BRB", "GRD", "DMA", "ATG", "LCA", "VCT", "KNA", "VGB", "TCA", "AIA", "BMU", "CYM", "VIR", "ABW", "PRI", "AND", "MNE", "LIE", "GIB", "MCO", "XKX", "HKG", "MAC", "TWN", "PRK", "GUM", "CUW", "TLS", "SOM", "CAF", "COD", "COG", "FSM", "RUS", "KIR", "MHL", "PLW", "ALA", "ATA", "NRU", "TUV", "GBR", "IDN", "PAK", "PHL", "SGP", "MNP", "NFK", "ATF", "BVT", "HMD", "SGS", "PCN", "UMI", "GGY", "JEY", "BLM", "MAF", "GLP", "MTQ", "GUF", "REU", "MYT", "SPM", "CCK", "CXR", "NIU", "TKL", "BES", "SXM", "FLK", "IOT", "SHN", "MSR", "GRL", "SJM", "ESH", "IMN", "VAT", "WLF"}
     assert bundle.research.data_cutoff.isoformat() == "2026-10-03"
     assert len(bundle.research.countries) == 250
-    assert len(bundle.datasets) == 386
-    assert len(bundle.observations) == 2203
+    assert len(bundle.datasets) == 389
+    assert len(bundle.observations) == 2210
 
     for code in ("CZE", "SVK"):
         history = bundle.research.countries[code]
@@ -2985,18 +2985,21 @@ def test_accelerated_qat_omn_sgp_pak_batch_is_complete_and_time_gated():
     qat = fifa.research.countries["QAT"]
     assert "British protection" in qat.years[1970].historical_entity
     assert qat.years[1971].historical_entity == "Qatar"
-    assert "fifa-structural-qfa-history-v1#qat-qfa-founded-1960" not in qat.years[1959].ratings["squash_tradition"].observation_ids
-    assert "fifa-structural-qfa-history-v1#qat-qfa-founded-1960" in qat.years[1960].ratings["squash_tradition"].observation_ids
-    assert "fifa-structural-qfa-history-v1#qat-fifa-member-1963" not in qat.years[1962].ratings["competition_quality"].observation_ids
-    assert "fifa-structural-qfa-history-v1#qat-fifa-member-1963" in qat.years[1963].ratings["competition_quality"].observation_ids
-    assert "fifa-structural-qfa-history-v1#qat-afc-member-1967" not in qat.years[1966].ratings["competition_quality"].observation_ids
-    assert "fifa-structural-qfa-history-v1#qat-afc-member-1967" in qat.years[1967].ratings["competition_quality"].observation_ids
+    for first, key in (
+        (2019, "fifa-review-bounds-qat-rolim-2019-v1#qat-provisional"),
+        (2019, "fifa-review-bounds-qat-rolim-2019-v1#qat-full"),
+        (2021, "fifa-review-bounds-fifa-foundations-2021-v1#qat-founded"),
+    ):
+        assert key not in qat.years[first - 1].ratings["squash_tradition"].observation_ids
+        assert key in qat.years[first].ratings["squash_tradition"].observation_ids
+        assert key not in qat.years[first].ratings["competition_quality"].observation_ids
     assert "fifa-big-count-2006-registered-v2#qatar" not in qat.years[2005].ratings["squash_access"].observation_ids
     assert "fifa-big-count-2006-registered-v2#qatar" in qat.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-professional-2023-clubs-v2#qatar-p51" not in qat.years[2022].ratings["competition_quality"].observation_ids
     assert "fifa-professional-2023-clubs-v2#qatar-p51" in qat.years[2024].ratings["competition_quality"].observation_ids
-    assert "fifa-structural-qfa-strategy-2024-v1#qat-strategy-2024" not in qat.years[2023].ratings["development_quality"].observation_ids
-    assert "fifa-structural-qfa-strategy-2024-v1#qat-strategy-2024" in qat.years[2024].ratings["development_quality"].observation_ids
+    programmes = "fifa-review-bounds-qat-development-2024-v1#qat-programmes"
+    for year in (2023, 2024, 2025):
+        assert (programmes in qat.years[year].ratings["development_quality"].observation_ids) == (year == 2024)
 
     omn = fifa.research.countries["OMN"]
     assert "Muscat and Oman" in omn.years[1969].historical_entity

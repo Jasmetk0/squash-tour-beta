@@ -116,12 +116,15 @@ protect the normalized data. No archive or rights clearance for the original
 documents is claimed. The [release gate](PRODUCT_RELEASE_COMPLIANCE_GATE.md)
 remains open.
 
+For the subsequent review of the remaining 24 unclassified period overlaps,
+see [Qatar](FIFA_EARTH_QATAR.md).
+
 ## Reproduction and Run impact
 
-The first four histories changed 797 citation lists. Another 432 in ARE
-and 258 in ASM changed in the follow-up. The bundle now has 381 source
+At `7fe74f5c` the first four histories had changed 797 citation lists. Another 432 in ARE
+and 258 in ASM changed in the follow-up. The bundle then had 381 source
 records, 386 datasets, 2,203 observations and 217 models. Source records can
-share a URL when their review scopes differ. The 108,000 estimates include
+share a URL when their review scopes differ. The 108,000 estimates included
 87,389 low and 20,611 medium confidence ratings. Overlapping periods remain
 a separate audit issue.
 

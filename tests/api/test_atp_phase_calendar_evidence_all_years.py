@@ -13,6 +13,7 @@ from beta_engine.application.atp_earth_run_calendar_preview import (
 )
 from beta_engine.application.atp_earth_week_mapping import SOURCE_FILE, build_projection
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from scripts.build_atp_phase_evidence_year import REVIEWED_ARTICLES, match_events
 
 PKG = Path(__file__).resolve().parents[2] / "config/reference_packages/atp_tour_1990_2026"
 SHA = re.compile(r"^[0-9a-f]{64}$")
@@ -75,3 +76,58 @@ def test_format_geometry_is_arithmetic_only(year: int) -> None:
         assert cap >= players and cap & (cap - 1) == 0
         assert fmt["byes_derived"] == cap - players
         assert 2 ** fmt["main_rounds"] == cap
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("reverse", [False, True])
+def test_reviewed_articles_take_precedence_over_same_week_and_modern_hosts(reverse):
+    events = [
+        {"wikipedia_main": "1991_Tokyo_Indoor", "wikipedia_dates": ["1991-10-08", "1991-10-14"],
+         "schedule_text": "Tokyo Indoor"},
+        {"wikipedia_main": "1991_Holsten_International", "wikipedia_dates": ["1991-10-08", "1991-10-15"],
+         "schedule_text": "Berlin Indoor"},
+    ]
+    canonical = [{"series_id": sid, "start_date": "1991-10-07"}
+                 for sid in ("berlin_1991", "tokyo_indoor_1995")]
+    found = match_events(1991, canonical, events[::-1] if reverse else events, {})
+    assert found == {"berlin_1991": (events[1], "manual_reviewed"),
+                     "tokyo_indoor_1995": (events[0], "manual_reviewed")}
+    assert match_events(1991, canonical[:1], events[:1], {}) == {}
+    assert match_events(1991, canonical, events[:1], {}) == {
+        "tokyo_indoor_1995": (events[0], "manual_reviewed")}
+    with pytest.raises(ValueError, match="Duplicate reviewed"):
+        match_events(1991, canonical, events + events[:1], {})
+
+
+@pytest.mark.pr_critical
+def test_reviewed_bindings_and_missing_evidence_are_season_specific():
+    for article, sid in REVIEWED_ARTICLES.items():
+        year = int(article[:4])
+        rows = FILES[year]["occurrences"]
+        linked = [r for r in rows if (r["wikipedia_cross_check"] or {}).get("article") == article]
+        assert [r["series_id"] for r in linked] == [sid]
+        assert linked[0]["wikipedia_cross_check"]["match_method"] == "manual_reviewed"
+        assert "format_evidence" in linked[0]
+    for year in range(1991, 2020):
+        for row in FILES[year]["occurrences"]:
+            assert row["points"]["status"] == "open"
+            assert f"for {year} " in row["points"]["missing_evidence"]
+            if row["wikipedia_cross_check"] is None:
+                assert "format_evidence" not in row
+
+
+@pytest.mark.pr_critical
+def test_1991_sources_follow_historical_identity_even_when_draw_sizes_coincide():
+    rows = {r["series_id"]: r for r in FILES[1991]["occurrences"]}
+    for sid, article, players, seeds, byes in (
+        ("berlin_1991", "1991_Holsten_International", 32, 8, 0),
+        ("tokyo_indoor_1995", "1991_Tokyo_Indoor", 48, 16, 16),
+        ("sofia", "1991_Muratti_Time_Indoor", 32, 8, 0),
+        ("palermo", "1991_Campionati_Internazionali_di_Sicilia", 32, 8, 0),
+    ):
+        assert rows[sid]["wikipedia_cross_check"]["article"] == article
+        fmt = rows[sid]["format_evidence"]
+        assert (fmt["main_draw_players"], fmt["seeds"], fmt["byes_derived"]) == (players, seeds, byes)
+    for sid in ("maceio_1992", "brisbane_autumn_1992"):
+        assert rows[sid]["wikipedia_cross_check"] is None
+        assert "format_evidence" not in rows[sid]

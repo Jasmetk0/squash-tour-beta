@@ -100,3 +100,28 @@ records a conflict; no pairing is guessed. Older seasons have weaker coverage
 | 1993 | 84 | 40 | 27 | 0 | 17 | 9 |
 | 1992 | 78 | 43 | 22 | 0 | 13 | 8 |
 | 1991 | 76 | 42 | 24 | 0 | 10 | 10 |
+
+## Offline identity review, 12 December 2026
+
+Compared the existing 1991–2019 evidence against season inventories on
+`c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8` (#1919) and the 1991 profiles on
+`bc1008f93c8fdb3cb945e5c8e2e008aae8039afa` (#2011). This review used the
+stored article titles, locations, event names and dates. It did not download
+source pages or verify the stored document hashes against original bytes.
+
+The matcher could consume a concurrent event on a generic word such as
+“Indoor” or a modern city in a stable ID. A date alone also misidentified
+Washington 2000 as the Canadian Open. The reviewed year and title bindings
+in `scripts/build_atp_phase_evidence_year.py` take priority over both paths.
+They correct 19 source links across 28 rows in nine seasons. Nine rows lose
+an unrelated source without acquiring a substitute. Retain the date conflict
+on Washington. Keep the two 1991 Guarujá events and the two Tokyo events
+distinct. Milan belongs to `sofia`, Palermo to `palermo`, Holsten to
+`berlin_1991` and Seiko to `tokyo_indoor_1995`.
+
+The point evidence gap now names the season being examined. The generic
+reference to the 2019 rulebook was inappropriate for the 1,880 earlier rows.
+All point tables stay open. Calendar windows, categories, series IDs, offsets,
+source revisions and the multiset of source hashes are unchanged. Remaining
+heuristic links are candidates. No change grants collection or release rights,
+approves a conversion or adds a playable profile.

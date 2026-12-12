@@ -39,7 +39,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -117,7 +117,7 @@
     "seeds"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -189,7 +189,7 @@
     "qualifying_pdf_hashes"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -266,7 +266,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -332,7 +332,7 @@
     "qualifying_pdf_hashes"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -357,18 +357,9 @@
   },
   {
    "category_id": "atp_world_series",
-   "conflicts": [],
-   "format_evidence": {
-    "bracket_capacity": 32,
-    "bye_statement": null,
-    "byes_derived": 0,
-    "main_draw_players": 32,
-    "main_rounds": 5,
-    "qualifier_places": null,
-    "qualifying_draw_size": null,
-    "seeds": 8,
-    "wild_cards": null
-   },
+   "conflicts": [
+    "no matching English Wikipedia event article found"
+   ],
    "main_end_date": "1991-02-10",
    "main_source_url": "https://www.atptour.com/en/scores/results-archive?year=1991",
    "main_start_date": "1991-02-04",
@@ -382,12 +373,10 @@
    "open_fields": [
     "qualifying_dates",
     "point_table",
-    "qualifying_pdf_hashes",
-    "qualifier_places",
-    "wild_cards"
+    "qualifying_pdf_hashes"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -408,35 +397,11 @@
     "published_profile": "none",
     "verified_schedule": "not_verified"
    },
-   "wikipedia_cross_check": {
-    "article": "1991_Muratti_Time_Indoor",
-    "date_status": "agrees",
-    "infobox_dates": [
-     "1991-02-04",
-     "1991-02-10"
-    ],
-    "main_article": {
-     "bytes": 159208,
-     "revision_id": 1361731094,
-     "sha256": "5fd7809b9f74ce2f7a3c5ad0799649a0d79507091cb9f3d3addfe1cc7809c91d",
-     "url": "https://en.wikipedia.org/wiki/1991_Muratti_Time_Indoor"
-    },
-    "match_method": "name_and_date",
-    "role": "secondary_source",
-    "schedule_row": "Muratti Time Indoor Milan, Italy ATP World Series Carpet (i) – $540,000 – 32S/16D Singles – Doubles",
-    "singles_article": {
-     "bytes": 331042,
-     "revision_id": 1361731142,
-     "sha256": "125b07315fea82c092564969cee8b0c7a97a168ca3f2dfd288f3880f8c392b89",
-     "url": "https://en.wikipedia.org/wiki/1991_Muratti_Time_Indoor_%E2%80%93_Singles"
-    }
-   }
+   "wikipedia_cross_check": null
   },
   {
    "category_id": "atp_world_series",
-   "conflicts": [
-    "no matching English Wikipedia event article found"
-   ],
+   "conflicts": [],
    "main_end_date": "1991-02-10",
    "main_source_url": "https://www.atptour.com/en/scores/results-archive?year=1991",
    "main_start_date": "1991-02-04",
@@ -450,10 +415,12 @@
    "open_fields": [
     "qualifying_dates",
     "point_table",
-    "qualifying_pdf_hashes"
+    "qualifying_pdf_hashes",
+    "qualifier_places",
+    "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -474,7 +441,40 @@
     "published_profile": "none",
     "verified_schedule": "not_verified"
    },
-   "wikipedia_cross_check": null
+   "wikipedia_cross_check": {
+    "article": "1991_Muratti_Time_Indoor",
+    "date_status": "agrees",
+    "infobox_dates": [
+     "1991-02-04",
+     "1991-02-10"
+    ],
+    "main_article": {
+     "bytes": 159208,
+     "revision_id": 1361731094,
+     "sha256": "5fd7809b9f74ce2f7a3c5ad0799649a0d79507091cb9f3d3addfe1cc7809c91d",
+     "url": "https://en.wikipedia.org/wiki/1991_Muratti_Time_Indoor"
+    },
+    "match_method": "manual_reviewed",
+    "role": "secondary_source",
+    "schedule_row": "Muratti Time Indoor Milan, Italy ATP World Series Carpet (i) – $540,000 – 32S/16D Singles – Doubles",
+    "singles_article": {
+     "bytes": 331042,
+     "revision_id": 1361731142,
+     "sha256": "125b07315fea82c092564969cee8b0c7a97a168ca3f2dfd288f3880f8c392b89",
+     "url": "https://en.wikipedia.org/wiki/1991_Muratti_Time_Indoor_%E2%80%93_Singles"
+    }
+   },
+   "format_evidence": {
+    "bracket_capacity": 32,
+    "bye_statement": null,
+    "byes_derived": 0,
+    "main_draw_players": 32,
+    "main_rounds": 5,
+    "qualifier_places": null,
+    "qualifying_draw_size": null,
+    "seeds": 8,
+    "wild_cards": null
+   }
   },
   {
    "category_id": "atp_championship_series",
@@ -508,7 +508,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -587,7 +587,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -664,7 +664,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -742,7 +742,7 @@
     "seeds"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -803,7 +803,7 @@
     "qualifying_pdf_hashes"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -858,7 +858,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -935,7 +935,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1015,7 +1015,7 @@
     "seeds"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1099,7 +1099,7 @@
     "seeds"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1180,7 +1180,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1257,7 +1257,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1334,7 +1334,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1411,7 +1411,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1488,7 +1488,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1566,7 +1566,7 @@
     "seeds"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1640,7 +1640,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1717,7 +1717,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1795,7 +1795,7 @@
     "seeds"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1856,7 +1856,7 @@
     "qualifying_pdf_hashes"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1911,7 +1911,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -1990,7 +1990,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2069,7 +2069,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2148,7 +2148,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2227,7 +2227,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2304,7 +2304,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2382,7 +2382,7 @@
     "seeds"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2455,7 +2455,7 @@
     "seeds"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2529,7 +2529,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2607,7 +2607,7 @@
     "seeds"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2668,7 +2668,7 @@
     "qualifying_pdf_hashes"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2712,7 +2712,7 @@
     "qualifying_pdf_hashes"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2767,7 +2767,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2844,7 +2844,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2921,7 +2921,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -2998,7 +2998,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -3075,7 +3075,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -3152,7 +3152,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -3229,7 +3229,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -3306,7 +3306,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -3383,7 +3383,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -3460,7 +3460,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -3537,7 +3537,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -3614,7 +3614,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -3691,7 +3691,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -3770,7 +3770,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -3849,7 +3849,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -3926,7 +3926,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4004,7 +4004,7 @@
     "seeds"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4065,7 +4065,7 @@
     "qualifying_pdf_hashes"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4122,7 +4122,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4199,7 +4199,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4246,18 +4246,9 @@
   },
   {
    "category_id": "atp_world_series",
-   "conflicts": [],
-   "format_evidence": {
-    "bracket_capacity": 32,
-    "bye_statement": null,
-    "byes_derived": 0,
-    "main_draw_players": 32,
-    "main_rounds": 5,
-    "qualifier_places": null,
-    "qualifying_draw_size": null,
-    "seeds": 8,
-    "wild_cards": null
-   },
+   "conflicts": [
+    "no matching English Wikipedia event article found"
+   ],
    "main_end_date": "1991-09-29",
    "main_source_url": "https://www.atptour.com/en/scores/results-archive?year=1991",
    "main_start_date": "1991-09-23",
@@ -4271,12 +4262,10 @@
    "open_fields": [
     "qualifying_dates",
     "point_table",
-    "qualifying_pdf_hashes",
-    "qualifier_places",
-    "wild_cards"
+    "qualifying_pdf_hashes"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4297,35 +4286,11 @@
     "published_profile": "none",
     "verified_schedule": "not_verified"
    },
-   "wikipedia_cross_check": {
-    "article": "1991_Campionati_Internazionali_di_Sicilia",
-    "date_status": "agrees",
-    "infobox_dates": [
-     "1991-09-23",
-     "1991-09-29"
-    ],
-    "main_article": {
-     "bytes": 152821,
-     "revision_id": 1355740258,
-     "sha256": "b8cffa86a265ff68f7aaa1073b91be8bc96c7a451ff38bae49a31cf47b3164a5",
-     "url": "https://en.wikipedia.org/wiki/1991_Campionati_Internazionali_di_Sicilia"
-    },
-    "match_method": "name_and_date",
-    "role": "secondary_source",
-    "schedule_row": "Campionati Internazionali di Sicilia Palermo, Italy ATP World Series Clay – $270,000 – 32S/16D Singles – Doubles",
-    "singles_article": {
-     "bytes": 326334,
-     "revision_id": 1355796836,
-     "sha256": "ba49d27e81b725cf04efc30eccd8bdcf5931c9bf63c4727519808d0d4188dd36",
-     "url": "https://en.wikipedia.org/wiki/1991_Campionati_Internazionali_di_Sicilia_%E2%80%93_Singles"
-    }
-   }
+   "wikipedia_cross_check": null
   },
   {
    "category_id": "atp_world_series",
-   "conflicts": [
-    "no matching English Wikipedia event article found"
-   ],
+   "conflicts": [],
    "main_end_date": "1991-09-29",
    "main_source_url": "https://www.atptour.com/en/scores/results-archive?year=1991",
    "main_start_date": "1991-09-23",
@@ -4339,10 +4304,12 @@
    "open_fields": [
     "qualifying_dates",
     "point_table",
-    "qualifying_pdf_hashes"
+    "qualifying_pdf_hashes",
+    "qualifier_places",
+    "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4363,7 +4330,40 @@
     "published_profile": "none",
     "verified_schedule": "not_verified"
    },
-   "wikipedia_cross_check": null
+   "wikipedia_cross_check": {
+    "article": "1991_Campionati_Internazionali_di_Sicilia",
+    "date_status": "agrees",
+    "infobox_dates": [
+     "1991-09-23",
+     "1991-09-29"
+    ],
+    "main_article": {
+     "bytes": 152821,
+     "revision_id": 1355740258,
+     "sha256": "b8cffa86a265ff68f7aaa1073b91be8bc96c7a451ff38bae49a31cf47b3164a5",
+     "url": "https://en.wikipedia.org/wiki/1991_Campionati_Internazionali_di_Sicilia"
+    },
+    "match_method": "manual_reviewed",
+    "role": "secondary_source",
+    "schedule_row": "Campionati Internazionali di Sicilia Palermo, Italy ATP World Series Clay – $270,000 – 32S/16D Singles – Doubles",
+    "singles_article": {
+     "bytes": 326334,
+     "revision_id": 1355796836,
+     "sha256": "ba49d27e81b725cf04efc30eccd8bdcf5931c9bf63c4727519808d0d4188dd36",
+     "url": "https://en.wikipedia.org/wiki/1991_Campionati_Internazionali_di_Sicilia_%E2%80%93_Singles"
+    }
+   },
+   "format_evidence": {
+    "bracket_capacity": 32,
+    "bye_statement": null,
+    "byes_derived": 0,
+    "main_draw_players": 32,
+    "main_rounds": 5,
+    "qualifier_places": null,
+    "qualifying_draw_size": null,
+    "seeds": 8,
+    "wild_cards": null
+   }
   },
   {
    "category_id": "atp_world_series",
@@ -4399,7 +4399,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4478,7 +4478,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4555,7 +4555,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4603,17 +4603,17 @@
   {
    "category_id": "atp_world_series",
    "conflicts": [
-    "Wikipedia infobox dates 1991-10-08..1991-10-14 differ from canonical 1991-10-07..1991-10-13; canonical (ATP archive) retained"
+    "Wikipedia infobox dates 1991-10-08..1991-10-15 differ from canonical 1991-10-07..1991-10-13; canonical (ATP archive) retained"
    ],
    "format_evidence": {
-    "bracket_capacity": 64,
+    "bracket_capacity": 32,
     "bye_statement": null,
-    "byes_derived": 16,
-    "main_draw_players": 48,
-    "main_rounds": 6,
+    "byes_derived": 0,
+    "main_draw_players": 32,
+    "main_rounds": 5,
     "qualifier_places": null,
     "qualifying_draw_size": null,
-    "seeds": 16,
+    "seeds": 8,
     "wild_cards": null
    },
    "main_end_date": "1991-10-13",
@@ -4634,7 +4634,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4656,26 +4656,26 @@
     "verified_schedule": "not_verified"
    },
    "wikipedia_cross_check": {
-    "article": "1991_Tokyo_Indoor",
+    "article": "1991_Holsten_International",
     "date_status": "differs",
     "infobox_dates": [
      "1991-10-08",
-     "1991-10-14"
+     "1991-10-15"
     ],
     "main_article": {
-     "bytes": 146565,
-     "revision_id": 1291911753,
-     "sha256": "d50d543d47fab545ee2ce0bc8820275f4fb09dabbb9c7a657cc6b31f91870c48",
-     "url": "https://en.wikipedia.org/wiki/1991_Tokyo_Indoor"
+     "bytes": 150864,
+     "revision_id": 1343651336,
+     "sha256": "f5896b2d0cc26ac2c43a54b03d0bd8c5fd41152bd47feb0c2754d20178745593",
+     "url": "https://en.wikipedia.org/wiki/1991_Holsten_International"
     },
-    "match_method": "name_and_date",
+    "match_method": "manual_reviewed",
     "role": "secondary_source",
-    "schedule_row": "Seiko Super Tennis Tournament Tokyo, Japan ATP Championship Series Carpet (i) – $750,000 – 48S/24D Singles – Doubles",
+    "schedule_row": "Holsten International Berlin, Germany ATP World Series Carpet (i) – $260,000 – 32S/16D Singles – Doubles",
     "singles_article": {
-     "bytes": 430147,
-     "revision_id": 1221728219,
-     "sha256": "619c12391ac69e1d6f5671318a35bc4e0d007159dea374c66d4427e1d6547e86",
-     "url": "https://en.wikipedia.org/wiki/1991_Tokyo_Indoor_%E2%80%93_Singles"
+     "bytes": 326533,
+     "revision_id": 1319963679,
+     "sha256": "a6c6691d741109ac484acf24724061d2ee6b452bd2ef9963a0a06e336a93cf48",
+     "url": "https://en.wikipedia.org/wiki/1991_Holsten_International_%E2%80%93_Singles"
     }
    }
   },
@@ -4713,7 +4713,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4761,17 +4761,17 @@
   {
    "category_id": "atp_championship_series",
    "conflicts": [
-    "Wikipedia infobox dates 1991-10-08..1991-10-15 differ from canonical 1991-10-07..1991-10-13; canonical (ATP archive) retained"
+    "Wikipedia infobox dates 1991-10-08..1991-10-14 differ from canonical 1991-10-07..1991-10-13; canonical (ATP archive) retained"
    ],
    "format_evidence": {
-    "bracket_capacity": 32,
+    "bracket_capacity": 64,
     "bye_statement": null,
-    "byes_derived": 0,
-    "main_draw_players": 32,
-    "main_rounds": 5,
+    "byes_derived": 16,
+    "main_draw_players": 48,
+    "main_rounds": 6,
     "qualifier_places": null,
     "qualifying_draw_size": null,
-    "seeds": 8,
+    "seeds": 16,
     "wild_cards": null
    },
    "main_end_date": "1991-10-13",
@@ -4792,7 +4792,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4814,26 +4814,26 @@
     "verified_schedule": "not_verified"
    },
    "wikipedia_cross_check": {
-    "article": "1991_Holsten_International",
+    "article": "1991_Tokyo_Indoor",
     "date_status": "differs",
     "infobox_dates": [
      "1991-10-08",
-     "1991-10-15"
+     "1991-10-14"
     ],
     "main_article": {
-     "bytes": 150864,
-     "revision_id": 1343651336,
-     "sha256": "f5896b2d0cc26ac2c43a54b03d0bd8c5fd41152bd47feb0c2754d20178745593",
-     "url": "https://en.wikipedia.org/wiki/1991_Holsten_International"
+     "bytes": 146565,
+     "revision_id": 1291911753,
+     "sha256": "d50d543d47fab545ee2ce0bc8820275f4fb09dabbb9c7a657cc6b31f91870c48",
+     "url": "https://en.wikipedia.org/wiki/1991_Tokyo_Indoor"
     },
-    "match_method": "name_and_date",
+    "match_method": "manual_reviewed",
     "role": "secondary_source",
-    "schedule_row": "Holsten International Berlin, Germany ATP World Series Carpet (i) – $260,000 – 32S/16D Singles – Doubles",
+    "schedule_row": "Seiko Super Tennis Tournament Tokyo, Japan ATP Championship Series Carpet (i) – $750,000 – 48S/24D Singles – Doubles",
     "singles_article": {
-     "bytes": 326533,
-     "revision_id": 1319963679,
-     "sha256": "a6c6691d741109ac484acf24724061d2ee6b452bd2ef9963a0a06e336a93cf48",
-     "url": "https://en.wikipedia.org/wiki/1991_Holsten_International_%E2%80%93_Singles"
+     "bytes": 430147,
+     "revision_id": 1221728219,
+     "sha256": "619c12391ac69e1d6f5671318a35bc4e0d007159dea374c66d4427e1d6547e86",
+     "url": "https://en.wikipedia.org/wiki/1991_Tokyo_Indoor_%E2%80%93_Singles"
     }
    }
   },
@@ -4871,7 +4871,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -4950,7 +4950,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -5029,7 +5029,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -5108,7 +5108,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -5185,7 +5185,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -5264,7 +5264,7 @@
     "wild_cards"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -5330,7 +5330,7 @@
     "qualifying_pdf_hashes"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -5383,7 +5383,7 @@
     "qualifying_pdf_hashes"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -5461,7 +5461,7 @@
     "seeds"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {
@@ -5522,7 +5522,7 @@
     "qualifying_pdf_hashes"
    ],
    "points": {
-    "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
+    "missing_evidence": "ATP points table for 1991 (Main and Q) not verified: atptour.com results archive, draws and order-of-play pages answered HTTP 403 from this environment, so ATP-published qualifying dates and point tables were not read",
     "status": "open"
    },
    "qualifying_dates": {

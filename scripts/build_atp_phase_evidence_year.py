@@ -80,6 +80,32 @@ LINEAGE_NOTE = {
 }
 
 
+# Year-qualified exceptions checked against the seasonal inventory. A modern
+# Series slug can denote a different host, even in a week with identical draws.
+# Bind the complete evidence bundle before fuzzy matches consume the article.
+REVIEWED_ARTICLES = {
+    "1991_Muratti_Time_Indoor": "sofia",
+    "1991_Campionati_Internazionali_di_Sicilia": "palermo",
+    "1991_Tokyo_Indoor": "tokyo_indoor_1995",
+    "1991_Holsten_International": "berlin_1991",
+    "1992_Philips_Open": "hong_kong",
+    "1992_Campionati_Internazionali_di_Sicilia": "palermo",
+    "1992_Tel_Aviv_Open": "tel_aviv_1996",
+    "1992_Stockholm_Open": "stockholm",
+    "1993_Tel_Aviv_Open": "tel_aviv_1996",
+    "1994_German_Open": "hamburg",
+    "1996_Salem_Open": "hong_kong_salem_2002",
+    "1996_Gold_Flake_Open": "hong_kong",
+    "1997_Italian_Indoor": "sofia",
+    "1997_Advanta_Championships": "philadelphia_1998",
+    "1998_Salem_Open": "hong_kong_salem_2002",
+    "1998_Gold_Flake_Open": "hong_kong",
+    "1999_Salem_Open": "hong_kong_salem_2002",
+    "1999_Gold_Flake_Open": "hong_kong",
+    "2000_Legg_Mason_Tennis_Classic": "washington",
+}
+
+
 def _norm(x: str) -> str:
     return re.sub(r"[^a-z0-9 ]", " ", unicodedata.normalize("NFKD", x).encode("ascii", "ignore").decode().lower())
 
@@ -111,6 +137,20 @@ def match_events(year: int, canonical: list[dict], wp_events: list[dict], series
             used.add(i)
         return out
 
+    canonical_ids = {row["series_id"] for row in canonical}
+    reserved = {sid for title, sid in REVIEWED_ARTICLES.items() if title.startswith(f"{year}_")}
+    for i, ev in enumerate(wp_events):
+        article = html.unescape(ev["wikipedia_main"])
+        if article not in REVIEWED_ARTICLES:
+            continue
+        used.add(i)  # never recycle a reviewed article for a different year or series
+        sid = REVIEWED_ARTICLES[article]
+        if not article.startswith(f"{year}_") or sid not in canonical_ids:
+            continue
+        if sid in out:
+            raise ValueError(f"Duplicate reviewed ATP article for {year}/{sid}")
+        out[sid] = (ev, "manual_reviewed")
+
     def start_gap(ev: dict, cev: dict) -> int | None:
         d = ev["wikipedia_dates"]
         start = d[0] if d else ev.get("schedule_week_start")
@@ -120,6 +160,8 @@ def match_events(year: int, canonical: list[dict], wp_events: list[dict], series
 
     for cev in sorted(canonical, key=lambda x: x["start_date"]):
         sid = cev["series_id"]
+        if sid in reserved:
+            continue
         toks = _series_tokens(series.get(sid, {}), sid)
         best = None
         for i, ev in enumerate(wp_events):
@@ -133,7 +175,7 @@ def match_events(year: int, canonical: list[dict], wp_events: list[dict], series
         if best:
             out[sid] = (wp_events[best[1]], "name_and_date")
             used.add(best[1])
-    left_c = [c for c in canonical if c["series_id"] not in out]
+    left_c = [c for c in canonical if c["series_id"] not in out and c["series_id"] not in reserved]
     left_w = [i for i in range(len(wp_events)) if i not in used]
     for cev in left_c:
         cand = [i for i in left_w if (g := start_gap(wp_events[i], cev)) is not None and g <= 4]
@@ -230,7 +272,7 @@ def build(year: int, wp: dict) -> dict:
                                    if sid not in ("next_gen_atp_finals", "atp_finals")
                                    else "round-robin Finals have no qualifying draw"}
         rec["points"] = {"status": "open",
-                         "missing_evidence": "2019 ATP Rulebook points table (Main and Q) not read: " + ARCHIVE_ACCESS}
+                         "missing_evidence": (f"ATP points table for {year} (Main and Q) not verified: " + ARCHIVE_ACCESS)}
         rec["status"] = {"calendar_evidence": "main_dates_archive_dated", "published_profile": "none",
                          "verified_schedule": "not_verified", "played_and_reopened": "not_played"}
         rec["conflicts"] = conflicts

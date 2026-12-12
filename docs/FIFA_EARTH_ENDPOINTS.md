@@ -21,7 +21,10 @@ no added knot, result fitting, new measured rating or confidence promotion.
 | TUV | 1955, 1978, 2026 | 397 | 1.5 | 2 | 23 |
 
 This changes 1,622 of 1,728 ratings. All changes are upward against the
-old steps. All four series now move by at most 0.1 per year. Smoothness is a
+old steps. The biggest change is PRK elite support in 2025, from 4.8 to 7.1.
+The effective annual resolver reads that value directly. The values for 2026
+and the subsequent carry-forward are unchanged in all four histories.
+All four series now move by at most 0.1 per year. Smoothness is a
 mathematical consequence, not evidence that development actually followed
 that path. Periods of interruption and reversals remain largely unknown.
 The 1,668 intermediate ratings explicitly retain both numeric endpoints.
@@ -56,8 +59,10 @@ No observation sets an anchor, a growth rate or the timing of a numeric change.
 - MNP records the July 2009 and December 2020 AFC transitions together from
   2021. The [AFC follow-up](https://www.the-afc.com/en/about_afc/about_afc/the_president/news/shaikh_salman_reaffirms_support_to_nmifa_.html)
   corroborates the decision. Both the July 2018 facility and the second pitch
-  enter only with the 2022 report. The [directory](https://www.the-afc.com/en/east/northern_mariana_islands.html)
-  remains an end snapshot.
+  enter only with the 2022 report. The former undated directory was checked after the package cutoff.
+  The end snapshot now uses the East group on page 20 of the
+  [activity report](https://assets.the-afc.com/AFC_Congress/2026/36th-AFC-Congress-2026---Activity-Report.pdf#page=20)
+  for the [28 April 2026 Congress](https://www.the-afc.com/en/about_afc/afc_congress.html/news/stage-set-for-36th-afc-congress-2026).
 - PRK uses the 1945 founding claim from the 2020 profile only from its
   publication year and only for institutional tradition. The misattributed
   2026 membership claim is removed. Statutes article 1(3) supplies the
@@ -83,7 +88,12 @@ The full bundle has 361 sources, 366 datasets, 2,174 observations and 217
 referenced models for 250 territories across 72 years. All 108,000 ratings
 remain derived estimates with 87,311 low and 20,689 medium confidence.
 27,710 ratings use only project priors and 75,707 use a later numeric endpoint.
-The separate review of overlapping periods remains open.
+The separate review of 21,270 ratings with overlapping periods remains open.
+The Earth audit moves from 37 to 20 large jumps and 656 to 632 long flat
+runs. All four territories still need review because every rating has low
+confidence. The number of flagged territories stays at 182. Eight groups of
+identical histories within FIFA Earth and 31 identical histories between the
+two sports still require separate review.
 
 ```sh
 export PYTHONPATH=src:.

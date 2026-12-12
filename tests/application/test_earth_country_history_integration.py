@@ -453,7 +453,7 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
             assert (output / relative).read_bytes() == (distributed_root / relative).read_bytes(), relative
         for dataset_id, manifest in bundle.research.observation_datasets.items():
             if not dataset_id.startswith(("fifa-pacific-", "fifa-endpoints-")) and dataset_id not in {
-                "fifa-dprk-football-history-v1",
+                "fifa-dprk-football-history-v1", "fifa-mnp-afc-current-2026-v1",
                 "fifa-africa-asia-survey-priors-v1", "fifa-iran-founding-context-v1",
                 "fifa-iran-history-v1", "fifa-bangladesh-history-v1",
                 "fifa-structural-uefa-finland-profile-v1", "fifa-structural-uefa-latvia-profile-v1",

@@ -2,12 +2,12 @@
   "schema_version": "earth_source_observations.v2",
   "dataset_id": "fifa-mnp-afc-current-2026-v1",
   "source_id": "mnp-afc-current-2026",
-  "source_url": "https://www.the-afc.com/en/east/northern_mariana_islands.html",
+  "source_url": "https://assets.the-afc.com/AFC_Congress/2026/36th-AFC-Congress-2026---Activity-Report.pdf",
   "source_document_sha256": null,
   "input_artifact_sha256": null,
-  "generated_by": "reviewed-mnp-nfk-batch-2026-10-07",
-  "scope": "MNP; current AFC member-association context.",
-  "limitations": "Current AFC structure only; not evidence of FIFA membership or historical annual membership timing.",
+  "generated_by": "fifa-endpoints-manual-review-2026-12-12",
+  "scope": "AFC listing of the Northern Mariana Islands association in the East group for the 2026 Congress.",
+  "limitations": "The report provides institutional context by the April 2026 Congress. The listing does not establish an accession date or FIFA membership.",
   "observations": [
     {
       "observation_id": "fifa-mnp-afc-current-2026-v1#mnp-afc-member-2026",
@@ -23,7 +23,7 @@
       "age_scope": null,
       "competition_scope": null,
       "numeric_value": null,
-      "text_value": "AFC currently lists Northern Mariana Islands as a member association.",
+      "text_value": "The AFC Congress activity report includes the Northern Mariana Islands Football Association in the East group.",
       "unit": "event",
       "collection_method": "official_narrative",
       "coverage_scope": "territory",
@@ -33,10 +33,13 @@
       "is_statistically_modelled": false,
       "territory_mapping_method": null,
       "territory_weight": null,
-      "source_page": null,
-      "source_locator": null,
+      "source_page": 20,
+      "source_locator": "Member Association and Regional Association Development, East group",
       "definition_notes": "Current AFC context only; no FIFA membership is inferred.",
-      "quality_flags": []
+      "quality_flags": [
+        "context_only",
+        "snapshot_only"
+      ]
     }
   ]
 }

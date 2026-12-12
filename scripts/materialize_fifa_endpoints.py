@@ -12,8 +12,7 @@ from scripts.fifa_history_model import model_histories
 
 CODES = ("KIR", "MNP", "PRK", "TUV")
 
-# Explicit review of scope, attribution, event year and report year. The three
-# retained end snapshots have no earlier publication claim.
+# Review scope, attribution, event year and availability year independently.
 CONTEXT = {
     ("development_quality", "fifa-endpoints-ofc-kir-clinic-2010-v1#kir-clinic"): (
         "KIR", "ofc-kir-clinic-2010", 2010, 2010,
@@ -22,10 +21,10 @@ CONTEXT = {
         "KIR", "ofc-kir-referees-2020", 2020, 2020,
     ),
     ("development_quality", "fifa-kiribati-ofc-2026-v1#kir-ofc-associate-2026"): (
-        "KIR", "rus-kir-ofc-kiribati-2026", 2026, None,
+        "KIR", "rus-kir-ofc-kiribati-2026", 2026, 2026,
     ),
     ("squash_tradition", "fifa-kiribati-ofc-2026-v1#kir-ofc-associate-2026"): (
-        "KIR", "rus-kir-ofc-kiribati-2026", 2026, None,
+        "KIR", "rus-kir-ofc-kiribati-2026", 2026, 2026,
     ),
     ("squash_access", "fifa-endpoints-nmifa-mnp-pitches-2022-v1#mnp-first-pitch"): (
         "MNP", "nmifa-mnp-pitches-2022", 2018, 2022,
@@ -40,7 +39,7 @@ CONTEXT = {
         "MNP", "afc-mnp-congress-2020", 2020, 2021,
     ),
     ("squash_tradition", "fifa-mnp-afc-current-2026-v1#mnp-afc-member-2026"): (
-        "MNP", "mnp-afc-current-2026", 2026, None,
+        "MNP", "mnp-afc-current-2026", 2026, 2026,
     ),
     ("development_quality", "fifa-endpoints-fifa-prk-school-2019-v1#prk-school"): (
         "PRK", "fifa-prk-school-2019", 2019, 2019,
@@ -76,7 +75,7 @@ CONTEXT = {
         "TUV", "ofc-tuv-agreement-2009", 2007, 2009,
     ),
     ("squash_tradition", "fifa-tuv-ofc-2026-v1#tuv-ofc-associate-2026"): (
-        "TUV", "nru-tuv-ofc-tuvalu-2026", 2026, None,
+        "TUV", "nru-tuv-ofc-tuvalu-2026", 2026, 2026,
     ),
 }
 
@@ -85,6 +84,7 @@ def _check_input(code, name, obs, _direct):
     expected = CONTEXT.get((name, obs.observation_id))
     if (
         expected != (code, obs.source_id, obs.observation_year, REPORT_YEARS.get(obs.source_id))
+        or (obs.source_id == "mnp-afc-current-2026" and obs.source_page != 20)
         or obs.earth_country_code != code
         or obs.measurement_type != "structural_event"
         or obs.numeric_value is not None

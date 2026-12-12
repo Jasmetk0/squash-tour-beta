@@ -244,6 +244,13 @@ def _check_endpoints(histories):
                     assert ("prk-founded-1945" in ids) == (year >= 2020 and name == "squash_tradition")
                     assert ("prk-school" in ids) == (year >= 2019 and name == "development_quality")
     assert (changed, contextual) == (1622, 60)
+    prk = histories["PRK"]
+    assert prk.resolve_effective(2025)["elite_support"].value == 7.1
+    for code in ORIGINAL_ENDPOINTS:
+        history = histories[code]
+        for name, result in history.resolve_effective(2027).items():
+            assert result.kind == "fallback" and result.source_years == (2026,)
+            assert result.value == history.years[2026].ratings[name].value
 
 
 def test_endpoint_reconstruction_and_structural_context():
@@ -261,7 +268,7 @@ def test_endpoint_reconstruction_and_structural_context():
                 for ref in rating.observation_ids:
                     obs = bundle.observations[ref]
                     assert obs.earth_country_code == code
-                    assert citation_timing(obs, year) in {"project_prior", "report_by_year", "dated_context"}
+                    assert citation_timing(obs, year) in {"project_prior", "report_by_year"}
 
     claim = bundle.observations["fifa-endpoints-ofc-tuv-agreement-2009-v1#tuv-claim-2007"]
     assert citation_timing(claim, 2007) == "later_report"

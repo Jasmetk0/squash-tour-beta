@@ -7000,9 +7000,13 @@ def test_mnp_nfk_histories_are_complete_and_low_confidence(world_id, code):
                     assert observation.observation_year <= year
 
 
-def test_mnp_afc_directory_is_snapshot_only_and_not_fifa_membership():
+def test_mnp_afc_report_is_snapshot_only_and_not_fifa_membership():
     bundle = load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
     history = bundle.research.countries["MNP"]
+    event = bundle.observations["fifa-mnp-afc-current-2026-v1#mnp-afc-member-2026"]
+    source = bundle.research.sources[event.source_id]
+    assert event.source_page == 20
+    assert source.url.endswith("/36th-AFC-Congress-2026---Activity-Report.pdf")
     assert not any(
         "afc-member-2026" in ref
         for ref in history.years[2025].ratings["squash_tradition"].observation_ids

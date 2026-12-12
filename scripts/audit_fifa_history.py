@@ -19,6 +19,9 @@ RESEARCH = Path("config/earth_research/fifa_earth.json")
 # an event without establishing first publication of every original fact.
 REPORT_YEARS = {
     # Four retrospective models. The NMIFA vote predates the web date used here.
+    "rus-kir-ofc-kiribati-2026": 2026,
+    "mnp-afc-current-2026": 2026,
+    "nru-tuv-ofc-tuvalu-2026": 2026,
     "ofc-kir-clinic-2010": 2010,
     "ofc-kir-referees-2020": 2020,
     "afc-mnp-congress-2020": 2021,

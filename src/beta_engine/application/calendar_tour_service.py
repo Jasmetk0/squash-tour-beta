@@ -1562,7 +1562,16 @@ class CalendarTourService:
             result["entry"] = resolve_opening_qualification(
                 ctx, state, command, native_inputs=_native_inputs
             )
-        if (command.action in {"adopt-saved-draw", "resolve-live-entry"} or (command.action == "create-edition" and command.data.get("schema_version") in {"calendar_tournament_edition.v2", "calendar_tournament_edition.v3", "calendar_tournament_edition.v4"})) and state.schema_version != "native_fork_tour.v1":
+        if state is not None and state.schema_version != "native_fork_tour.v1" and (
+            command.action in {"adopt-saved-draw", "resolve-live-entry"}
+            or (
+                command.action == "create-edition"
+                and command.data.get("schema_version") in {
+                    "calendar_tournament_edition.v2", "calendar_tournament_edition.v3",
+                    "calendar_tournament_edition.v4",
+                }
+            )
+        ):
             from beta_engine.domain.tournaments.calendar_global_slots import upgrade
             previous_cp = cp
             state, cp = upgrade(state, cp, command.expected_saved_head)

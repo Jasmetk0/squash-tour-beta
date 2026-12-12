@@ -3,6 +3,7 @@
 from sqlalchemy import text
 
 from beta_engine.application.calendar_tour_service import CalendarTourService
+from beta_engine.application.fax_opening_draw import HistoricalCut
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
     EIGHT_MAIN,
@@ -11,7 +12,6 @@ from beta_engine.application.fax_opening_history import (
     following_plan,
     window_choices,
 )
-from beta_engine.application.fax_opening_draw import HistoricalCut
 from beta_engine.application.native_entry_validation import (
     close_native_qualification,
     require_active_professional,
@@ -50,7 +50,7 @@ def _source(packages, week):
     public = binding.public_at(week, play=play)
     if not public or public["window"] != "qualification" or not public["ranking"]:
         raise ValueError("Qualification requires an open window and public Entry ranking")
-    if binding.publication.effective.ordinal != -1:
+    if binding.publication.effective.ordinal != -1 or binding.timing.main_open.ordinal != -2:
         raise ValueError("The W1 Qualification must use the YW36 Entry cutoff")
     return event, binding
 

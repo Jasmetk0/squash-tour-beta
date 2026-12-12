@@ -33,6 +33,7 @@ def verify_saved_participation(payload, authority, lifecycle, *, tour=None):
         # again by require_professional_saved_draw at actual adoption.
         if not tour or not tour.receipts:
             raise ValueError("Missing earlier live Qualification receipt")
+        _require_available_draw_players(lifecycle, draw)
         expected = live_draw_at_cutoff(
             tour.receipts[0].model_dump(mode="json"), binding=binding,
             week=tour.week, slot_cursor=tour.slot_cursor,
@@ -41,6 +42,20 @@ def verify_saved_participation(payload, authority, lifecycle, *, tour=None):
             raise ValueError("Saved Draw differs from the earlier live Qualification")
         return
     require_prestart_draw(packages, lifecycle, binding, play, draw)
+
+
+def _require_available_draw_players(lifecycle, draw):
+    """Retirement does not erase the earlier Tour entry date."""
+    from beta_engine.application.native_entry_validation import require_active_professional
+
+    players = {p.player_id: p for p in lifecycle.players}
+    for group in (
+        draw.direct_main_player_ids,
+        draw.qualification_player_ids,
+        draw.wild_card_player_ids,
+    ):
+        for pid in group:
+            require_active_professional(lifecycle, players, pid)
 
 
 def inspect_saved_action(

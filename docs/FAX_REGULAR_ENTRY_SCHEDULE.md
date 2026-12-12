@@ -162,6 +162,39 @@ Využije schválenou verzi nastavení Entry uloženou u této konkrétní popula
 Výstup obsahuje identifikátory kandidátů, otisky jejich rozhodnutí a zdrojů
 a společný otisk náhledu. Žádnému kandidátovi nevzniká potvrzená přihláška,
 místenka ani WC. Hráč přihlášený do Main může při sestavení pole sestoupit
-do Q s původní přihláškou. Před nasazením zápisu je třeba propojit jediné
-živé rozhodnutí se skutečnou validací všech operací daného slotu W1.
-Původní validační cesta sama o sobě odmítá historický rozvrh u živého úkonu.
+do Q s původní přihláškou.
+
+### Potvrzení přihlášek a převzetí losu 008
+
+Na přesném uloženém začátku W1 varianty v4 použij jako první akci
+`resolve-live-entry` v `POST .../calendar-tour/preview`. Pošli standardní
+identitu příkazu, operátora, důvod, uloženou revizi a otisky Tour a checkpointu.
+Pole `data` musí zůstat prázdné a `edition_id` musí být null. Server vybírá
+všechny přihlášky ze stejného stavu. Použije původní seed populace.
+Náhled `impact.entry` obsahuje původní otisk náhledu Q, úplný záznam validace,
+otisk dávky přihlášek, pole, nominované WC a týden losu.
+
+Po kontrole použij `POST .../calendar-tour/execute` se stejným příkazem,
+`expected_preview_fingerprint` z náhledu Tour a `explicit_confirmation=true`.
+Při ztrátě odpovědi identický potvrzený příkaz vrátí již uložený výsledek.
+Změněný požadavek se stejným ID se zamítá. Následuje ruční
+`POST .../calendar-tour/save`. Až poté lze převzít losy splatné ve W1.
+
+První záznam v historii příkazů Tour nese rozhodnutí, validace a jejich
+výsledek. Z `NativeEntryResolution` lze přes `to_validated_entry_slot()`
+a `to_submission_batch()` obnovit přesnou dávku v2 na kalendáři Runu.
+Hráč z Main si ponechá svou přihlášku i při sestupu do Q. Mezi NR se
+porovnává nejdříve týden, poté slot, při shodě uložený token. Dvě WC
+dostávají první dostupní pod čarou Q podle pravidel této testovací kopie.
+Původní přihlášky a balíčky se nemění. Turn Pro nevzniká podáním přihlášky.
+
+Při obnově se opakuje výpočet nad původní W1. Teprve na začátku W5 se ze
+stejného pole a publikace YW36 sestaví los. Převzetí vyžaduje shodu se
+záznamem W1 i aktivní profesionály k datu převzetí. Kontrola výpočtu pro W5
+v testu s uzávěrkou W1 sama nedokládá odehrání čtyř týdnů. Starší varianty
+historie, jiné kalendáře a rozehrané W1 nedostávají nová rozhodnutí zpětně.
+Zpětný návrat vyžaduje kopii před novým příkazem, starší čtečka jej nezná.
+
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/application/test_native_entry_qualification.py tests/api/test_fax_native_eight_main.py
+```

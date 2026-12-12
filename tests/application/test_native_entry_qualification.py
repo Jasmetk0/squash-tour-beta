@@ -66,6 +66,10 @@ def case():
     )
     players = [Record(player_id=p, status="active", tie_break_token=p,
                       tour_entry_week=at(0)) for p in "QY"]
+    players.extend(
+        Record(player_id=p, status="active", tie_break_token="z-" + p, tour_entry_week=at(0))
+        for p in "ABCX"
+    )
     life = Record(run_id="r", branch_id="b", players=players,
                   policy=Policy(), week=at(0), fingerprint="4" * 64)
     return dict(
@@ -99,7 +103,8 @@ def test_no_extra_q_keeps_original_main(case):
 
 
 @pytest.mark.parametrize("error", [
-    "duplicate", "duplicated_source", "foreign", "withdrawn", "nonpro", "late", "stale_cut", "wrong_week",
+    "duplicate", "duplicated_source", "foreign", "retired", "nonpro", "late", "stale_cut",
+    "wrong_week", "missing_main", "retired_main", "changed_token", "legacy", "publication",
 ])
 def test_reject_incomplete_or_foreign_slot(case, error):
     if error == "duplicate":
@@ -108,7 +113,22 @@ def test_reject_incomplete_or_foreign_slot(case, error):
         case["candidates"]["Y"] = case["candidates"]["Q"]
     elif error == "foreign":
         case["authority"].branch_id = "other"
-    elif error == "withdrawn":
+    elif error == "missing_main":
+        case["life"].players.pop()
+    elif error == "retired_main":
+        case["life"].players[-1].status = "retired"
+    elif error == "changed_token":
+        case["life"].players[-1].tie_break_token = "changed"
+    elif error == "publication":
+        case["binding"].publication.effective = case["main"][0].submission_week
+    elif error == "legacy":
+        from beta_engine.domain.rankings.official import RankingWeek
+
+        case["main"] = (case["main"][0].model_copy(update={
+            "submission_week": RankingWeek(season_index=0, week=1),
+            "schema_version": "tournament_application_submission_authority.v1",
+        }),)
+    elif error == "retired":
         case["life"].players[0].status = "retired"
     elif error == "nonpro":
         case["life"].players[0].tour_entry_week = None
@@ -120,3 +140,19 @@ def test_reject_incomplete_or_foreign_slot(case, error):
         case["life"].week = case["play"]
     with pytest.raises(ValueError):
         close_native_qualification(**case)
+
+
+@pytest.mark.parametrize("pid", ["A", "Q", "Y"])
+def test_w5_player_still_has_turn_pro_date_after_retiring(case, pid):
+    from beta_engine.application.prestart_draw import _require_available_draw_players
+
+    life = case["life"]
+    life.week = case["binding"].timing.draw
+    draw = Record(direct_main_player_ids=("A",), qualification_player_ids=("Q",),
+                  wild_card_player_ids=("Y",))
+    _require_available_draw_players(life, draw)
+    player = next(p for p in life.players if p.player_id == pid)
+    player.status = "retired"
+    assert player.tour_entry_week.ordinal == 0
+    with pytest.raises(ValueError, match="active professional"):
+        _require_available_draw_players(life, draw)

@@ -8,6 +8,7 @@ week scheduler or its first-application membership trigger.
 from typing import Literal
 
 from beta_engine.application.automatic_entry_validation import stable_application_identity
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.players.turn_pro import require_professional_for_entry
 from beta_engine.domain.run_packages import canonical_hash
@@ -82,25 +83,30 @@ def close_native_qualification(
         or not life.policy.requires_turn_pro
         or week != dates["qualification_close"]
         or entry_window_at(dates, week) != "qualification"
+        or binding.publication.effective != dates["ranking_publication_week"]
         or binding.publication.effective.ordinal > week.ordinal
         or (authority.run_id, authority.branch_id, authority.event_id) != scope
         or authority.fingerprint != binding.fingerprint
         or authority.ranking_snapshot_fingerprint != binding.publication.fingerprint
     ):
         raise ValueError("Qualification requires its actual live close and frozen ranking")
+    players = {p.player_id: p for p in life.players}
     original_ids = set()
     for row in main:
+        player = players.get(row.player_id)
         if (
             (row.run_id, row.branch_id, row.event_id) != scope
             or row.entry_window != "main"
+            or not isinstance(row.submission_week, (PrestartWeek, RunWeekPosition))
             or entry_window_at(dates, row.submission_week) != "main"
+            or not player or player.status != "active"
+            or row.nr_tie_break_token != player.tie_break_token
             or row.player_id in original_ids
         ):
-            raise ValueError("Foreign, duplicate or mistimed Main application")
+            raise ValueError("Invalid Main identity, eligibility or application date")
         original_ids.add(row.player_id)
     if original_ids.intersection(candidates):
         raise ValueError("Main already covers qualification")
-    players = {p.player_id: p for p in life.players}
     decisions = tuple(
         EntryDecisionEvidence(
             event_id=scope[2],

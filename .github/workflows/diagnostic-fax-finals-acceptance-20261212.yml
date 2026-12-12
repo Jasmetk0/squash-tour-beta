@@ -1,0 +1,54 @@
+name: Diagnostic FAX Finals acceptance
+
+on:
+  push:
+    branches: [diagnostic/fax-finals-acceptance-20261212]
+
+permissions:
+  contents: read
+
+jobs:
+  components:
+    name: Restored Finals Draw, MatchEngine, ranking and summary
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 8
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 23a072ccc8824de6a987d22a8c7e63386c4ec619 # PR 2091
+          path: _feeders
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: c098f3d8e7e761e14d54ec21152ad16d9a977aa9 # PR 2090
+          path: _summary
+          persist-credentials: false
+      - name: Combine reviewed files on this disposable runner only
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 388ac8d95c98ccca9118fc3702a298410ce0ef4e HEAD
+          test "$(git -C _feeders rev-parse HEAD)" = "23a072ccc8824de6a987d22a8c7e63386c4ec619"
+          git -C _feeders archive HEAD -- src/beta_engine/application/native_canonical_ranked_awards.py src/beta_engine/domain/tournaments/native_canonical_knockout.py src/beta_engine/application/native_canonical_draw_adoption.py src/beta_engine/domain/tournaments/calendar_tour.py tests/domain/test_native_canonical_knockout_contracts.py src/beta_engine/application/saved_fax_finals_draw_source.py src/beta_engine/application/saved_fax_knockout_feeders.py src/beta_engine/domain/tournaments/canonical_knockout_feeders.py src/beta_engine/domain/tournaments/fax_reference_bracket_topology.py src/beta_engine/domain/tournaments/fax_reference_player_draw.py | tar -xf -
+          test "$(git -C _summary rev-parse HEAD)" = "c098f3d8e7e761e14d54ec21152ad16d9a977aa9"
+          git -C _summary archive HEAD -- src/beta_engine/application/calendar_tour_season_summary.py tests/application/test_calendar_tour_season_summary.py | tar -xf -
+          git status --short -- src tests
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - name: Install locked Python dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/finals-venv"
+          test_python="$RUNNER_TEMP/finals-venv/bin/python"
+          "$test_python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          "$test_python" -m pip check
+          "$test_python" tools/check_fast_ci_python_lock.py
+          echo "$RUNNER_TEMP/finals-venv/bin" >> "$GITHUB_PATH"
+      - name: Run cross-PR diagnostics and adjacent contracts
+        env:
+          PYTHONPATH: ${{ github.workspace }}/src
+        run: |
+          python -m pytest -o addopts="" -v -s --tb=short --durations=6 tests/support/check_fax_finals_candidates.py tests/application/test_pre_alpha_fax_finals_race.py tests/domain/test_native_canonical_knockout_contracts.py tests/application/test_calendar_tour_season_summary.py tests/api/test_pre_alpha_fax_reference_finals_api.py

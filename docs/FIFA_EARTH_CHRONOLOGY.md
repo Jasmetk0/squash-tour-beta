@@ -414,10 +414,35 @@ estimates (85,584 low and 22,416 medium). Of these, 25,358 have only project
 assumptions in their annual lists. This includes retrospective models with
 later calibration inputs. It does not imply the complete absence of research.
 
+The loader resolves six inline histories and 244 country files, 35 inline
+sources and 311 source files, 40 inline manifests and 309 manifest files.
+The 217 referenced models cover 250 identities. Two source records have
+an access date of 3 October 2026, 313 fall on 4–7 October and 31 on
+12 December. These dates record retrieval. The simulation cutoff remains
+3 October. Publication bounds are checked separately where documented.
+Across the 26 reviewed histories, 7,579 lists changed, 538 confidence
+labels fell from medium to low and none rose.
+
 The original end-year screen still flags 21,905 links with a later observation
 year or period end and 1,487 with a later report year across 22,974 ratings.
 These totals include periods that cover the year being rated. They cannot
 be interpreted as a count of historical errors.
+
+The [post-Ecuador calibration export](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48980278981/job/150651367148)
+flags 1,146 ratings involving a later event or checked report, down from
+1,223. Applying the newly established 2022 bound to the old data would
+have brought the old count to 1,550. The other 21,828 flagged ratings
+have only overlapping periods. The remaining 77 links to later point
+events occur in Australia (55) and New Zealand (22). The report-year
+gaps cover 997 Big Count links and 490 professional links.
+
+The realism audit flags 176 countries, up from 175. Ecuador crossed the
+existing 75% threshold with 386 of 432 low-confidence ratings, up from 255.
+Its largest annual step remains 0.1 and its longest flat sequence remains
+ten years. The package still has 37 large jumps, 656 long flat series,
+eight groups of identical paths within FIFA Earth and 31 histories that
+match the comparison world. Correcting evidence dates leaves 74,039 ratings
+with a later numerical endpoint. This is retrospective calibration.
 
 ### Reading the timing audit
 

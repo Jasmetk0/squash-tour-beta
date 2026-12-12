@@ -178,3 +178,12 @@ independent four-Edition HTTP/SQLite and cold restart check. It compares
 the complete participant sets and the canonical `ranking_points_awarded`
 used by #2090 against Q/Main results and Official. The completed-season
 summary itself requires a completed season.
+
+The W2 Draw source also contains the logs of both played W1 Editions.
+Repeated source reads may reuse the small serialized feeder plan within
+the existing bounded origin map. Each check still requires the reachable
+owner, the complete physical row signature (including the actual payload
+and change summary bytes), season, Edition and equality with the live
+binding and Draw. An absent projection or changed source goes through the
+full Saved reader. Run `tests/infrastructure/test_fax_saved_draw_origin.py`
+for warm reads and altered inputs.

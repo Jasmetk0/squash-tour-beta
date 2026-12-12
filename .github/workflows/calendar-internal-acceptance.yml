@@ -15,6 +15,7 @@ on:
       - 'docs/CALENDAR_INTERNAL_ACCEPTANCE.md'
       - 'docs/HISTORY_INTERNAL_ACCEPTANCE.md'
       - 'docs/CALENDAR_SEMANTICS_ACCEPTANCE.md'
+      - 'docs/EXPORT_INTERNAL_ACCEPTANCE.md'
   workflow_dispatch:
 
 permissions:
@@ -56,7 +57,7 @@ jobs:
           echo "$RUNNER_TEMP/calendar-guards-venv/bin" >> "$GITHUB_PATH"
       - name: Test selection, evidence validation and cold-process guards
         run: |
-          GITHUB_EVENT_NAME=internal_calendar_acceptance python -m pytest tests/tools/test_calendar_acceptance.py tests/tools/test_release_calendar_history.py tests/tools/test_release_calendar_semantics.py tests/tools/test_calendar_import_gap.py tests/tools/test_release_calendar_evidence.py tests/tools/test_release_calendar_restart.py tests/tools/test_release_calendar_baseline.py --maxfail=1 --durations=10 --junitxml="$RUNNER_TEMP/calendar-guards/junit.xml"
+          GITHUB_EVENT_NAME=internal_calendar_acceptance python -m pytest tests/tools/test_calendar_acceptance.py tests/tools/test_release_calendar_history.py tests/tools/test_release_calendar_semantics.py tests/tools/test_calendar_import_gap.py tests/tools/test_release_calendar_evidence.py tests/tools/test_release_calendar_restart.py tests/tools/test_release_calendar_baseline.py tests/tools/test_release_calendar_exports.py --maxfail=1 --durations=10 --junitxml="$RUNNER_TEMP/calendar-guards/junit.xml"
       - name: Retain advisory analysis details for this and the preceding candidate
         if: always()
         timeout-minutes: 3
@@ -149,7 +150,7 @@ jobs:
           retention-days: 30
 
   calendar-api:
-    name: Calendar and history / ${{ matrix.component }}
+    name: Calendar, history and exports / ${{ matrix.component }}
     needs: guards
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -180,6 +181,9 @@ jobs:
           - semantic-birth
           - semantic-projection
           - semantic-import-preview
+          - export-full-api
+          - export-custom-api
+          - export-compact-api
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -237,10 +241,20 @@ jobs:
           retention-days: 30
 
   calendar-browser:
-    name: W80 / 1000 players / actual Chromium
+    name: Chromium / ${{ matrix.component }}
+    strategy:
+      fail-fast: false
+      matrix:
+        component:
+          - w80-browser
+          - export-full-browser
+          - export-custom-browser
+          - export-compact-browser
+    env:
+      BROWSER_COMPONENT: ${{ matrix.component }}
     needs: guards
     runs-on: ubuntu-latest
-    # The script remains bounded by its original 18-minute TERM/kill deadline.
+    # Each script retains its original TERM/kill deadline.
     # This outer budget also includes dependency installation and artifact upload.
     timeout-minutes: 25
     steps:
@@ -268,7 +282,7 @@ jobs:
           npm --prefix web ci --ignore-scripts
       - name: Locate actual Chromium
         run: |
-          if [ -x /usr/bin/google-chrome ]; then
+          if [ "$BROWSER_COMPONENT" = w80-browser ] && [ -x /usr/bin/google-chrome ]; then
             echo "CHROME_BIN=/usr/bin/google-chrome" >> "$GITHUB_ENV"
           else
             python -m playwright install --with-deps chromium
@@ -276,16 +290,16 @@ jobs:
             test -x "$calendar_chrome"
             echo "CHROME_BIN=$calendar_chrome" >> "$GITHUB_ENV"
           fi
-      - name: Run the unchanged W80 browser scenario and validate evidence
+      - name: Run the selected unchanged browser driver and validate evidence
         run: |
-          python -m tools.run_calendar_acceptance --expected-sha "$ACCEPTANCE_SHA" --component w80-browser --output "$RUNNER_TEMP/calendar-w80-browser" --environment-note "GitHub hosted Ubuntu, Python 3.11, Node 20, real Chromium. Original 18-minute browser budget; Windows reference remains pending."
+          python -m tools.run_calendar_acceptance --expected-sha "$ACCEPTANCE_SHA" --component "$BROWSER_COMPONENT" --output "$RUNNER_TEMP/calendar-$BROWSER_COMPONENT" --environment-note "GitHub hosted Ubuntu, Python 3.11, Node 20, real Chromium. Original per-driver budget; Windows reference remains pending."
       - name: Show browser outcome and failure details
         if: always()
         run: |
           python - <<'PY'
           import json, os
           from pathlib import Path
-          root = Path(os.environ["RUNNER_TEMP"]) / "calendar-w80-browser"
+          root = Path(os.environ["RUNNER_TEMP"]) / ("calendar-" + os.environ["BROWSER_COMPONENT"])
           for relative in ("result.json", "browser/failure.json", "browser/progress.json"):
               path = root / relative
               if path.is_file():
@@ -301,8 +315,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: calendar-w80-browser-${{ env.ACCEPTANCE_SHA }}
-          path: ${{ runner.temp }}/calendar-w80-browser/
+          name: calendar-${{ matrix.component }}-${{ env.ACCEPTANCE_SHA }}
+          path: ${{ runner.temp }}/calendar-${{ matrix.component }}/
           if-no-files-found: warn
           include-hidden-files: true
           retention-days: 30
@@ -447,7 +461,7 @@ jobs:
       - name: Independently validate all inputs and compose a fresh matrix
         if: always()
         run: |
-          python -m tools.combine_calendar_acceptance --expected-sha "$ACCEPTANCE_SHA" --inputs "$RUNNER_TEMP/calendar-inputs" --output "$RUNNER_TEMP/calendar-combined" --environment-note "Same-SHA Windows baseline and independent Linux calendar components from this workflow. Whole release gate remains incomplete; reference Windows performance remains pending."
+          python -m tools.combine_calendar_acceptance --expected-sha "$ACCEPTANCE_SHA" --inputs "$RUNNER_TEMP/calendar-inputs" --output "$RUNNER_TEMP/calendar-combined" --environment-note "Same-SHA Windows baseline and Linux calendar and export components from this workflow. Whole release gate remains incomplete; reference Windows performance remains pending."
       - name: Show the matrix and collection outcome
         if: always()
         run: |

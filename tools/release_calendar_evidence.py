@@ -12,6 +12,7 @@ from tools.release_calendar_checks import (
     validate_browser, validate_junit,
 )
 from tools.release_calendar_collection import validate_collection
+from tools.release_calendar_exports import BROWSERS
 from tools.release_calendar_plan import (
     ACCEPTANCE_EVENT, COLLECT_SECONDS, COMPONENTS, RESTART_SECONDS,
     build_argv, build_collect_argv, build_restart_argv,
@@ -189,6 +190,13 @@ class CalendarEvidence:
         roles = self.report["evidence"]
         if self.plan["kind"] == "browser":
             require(roles["browser"]["path"] == "browser/evidence.json", "Wrong browser result role")
+            if self.identity in BROWSERS:
+                from tools.release_calendar_archive_checks import validate_archive_browser
+
+                self.observed["browser"] = validate_archive_browser(
+                    self.root, self.files, self.plan["configuration"]["mode"],
+                )
+                return
             self.observed["browser"] = validate_browser(self.root, self.files)
             require(self.observed["browser"]["total_seconds"]
                     <= self.report["commands"][0]["elapsed_seconds"] + 1,

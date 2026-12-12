@@ -1,3 +1,20 @@
+# Export and independent recovery evidence — 12 December 2026 (candidate)
+
+Integration base `ce1aea32c0be3caa0078559ba9a02e64388adbd5` includes #2104 and
+#2105. The previous calendar run on `704f680b10e041b7b3e5dd7a651419571406149b`
+recorded 13 passed, 13 pending, four blocked and one failed (#2107).
+No prior result transfers to this candidate.
+
+[The export evidence plan](docs/EXPORT_INTERNAL_ACCEPTANCE.md) adds seven
+existing API cases and three real Chromium executions to the same-SHA matrix.
+Full and custom coverage retain explicit gaps for archived Branches, populated
+checkpoints, content and selective history. The independent recovery row shares
+the full execution. Compact validation never grants a recovery pass. The plan
+changes no production code, existing application tests or #2055 work. Actual
+results and artifact identities belong to the candidate PR. Release approval,
+reference FAX, real ATP, full regression, the manual-pair browser issue and
+reference Windows measurements remain independent.
+
 # Calendar semantics executable evidence — 12 December 2026 (candidate)
 
 This layer continues the verified history candidate

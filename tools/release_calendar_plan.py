@@ -3,6 +3,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tools.release_calendar_exports import (
+    BROWSERS, EXPORT_GAPS, EXPORT_ROWS, browser_argv, export_components,
+)
 from tools.release_calendar_history import HISTORY_CONTRACTS
 from tools.release_calendar_semantics import SEMANTIC_CONTRACTS
 
@@ -154,8 +157,11 @@ for _identity, _contract in SEMANTIC_CONTRACTS.items():
     )
     COMPONENTS[_identity]["collect_only"] = True
 
+COMPONENTS.update(export_components())
+
 # This is a versioned acceptance boundary, never supplied by a result artifact.
 ROW_INCOMPLETE_SCOPE = {
+    **EXPORT_GAPS,
     "calendar_semantics": {
         "remaining_requirements": (
             "pre_start_calendar_edit_and_post_start_basis_lock",
@@ -179,6 +185,7 @@ ROW_COMPONENTS = {
     row: tuple(k for k, v in COMPONENTS.items() if v["row_id"] == row)
     for row in ("w80", "calendar_extension", "history_scope_corruption", "calendar_semantics")
 }
+ROW_COMPONENTS.update(EXPORT_ROWS)
 
 
 def build_collect_argv(component_id: str, python_executable: str,
@@ -192,6 +199,8 @@ def build_collect_argv(component_id: str, python_executable: str,
 
 def build_argv(component_id: str, python_executable: str, output: Path) -> list[str]:
     component = COMPONENTS[component_id]
+    if component_id in BROWSERS:
+        return browser_argv(component_id, python_executable, output)
     if component["kind"] == "pytest":
         return [
             python_executable, "-m", "pytest", "-vv", "-s", "--maxfail=1",

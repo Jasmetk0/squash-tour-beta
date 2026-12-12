@@ -1,7 +1,7 @@
 {
   "schema_version": "prealpha_release_catalog.v1",
   "audit": {
-    "base_sha": "e3bddaf57ad44ecbe6836d25d87809dd7f4e63f9",
+    "base_sha": "ce1aea32c0be3caa0078559ba9a02e64388adbd5",
     "master_version": 90,
     "audited_at": "2026-12-12",
     "origin_base_sha": "b23afeb8f98c57fa02907094b2f16fa046cfddc5"
@@ -970,25 +970,39 @@
         "Master §24.1",
         "Master §31.41"
       ],
-      "adapter": "command",
+      "adapter": "calendar",
       "default_status": "pending",
       "argv_templates": [
         [
           "{python}",
           "-m",
-          "pytest",
-          "-vv",
-          "--maxfail=1",
-          "--durations=10",
-          "tests/api/test_full_run_archive_api.py"
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "export-full-api",
+          "--output",
+          "{evidence}/export-full-api"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "export-full-browser",
+          "--output",
+          "{evidence}/export-full-browser"
         ]
       ],
       "inputs": [
-        "Saved-v2 source with every Branch; independent empty target database"
+        "Saved v2, three active Branches via HTTP. Two active Branches in an independent Chromium import."
       ],
-      "scope": "All-Branch full export, dependency history, stale/dirty source rejection and cold roundtrip.",
+      "scope": "Full archive of the active Saved graph, stale and dirty rejection, cold roundtrip. Archived Branches, nonempty checkpoints and broader content remain open.",
       "limitations": [
-        "PR #2055 copy/replace changes are owned separately and require their own final-head evidence."
+        "PR #2055 copy/replace changes are owned separately and require their own final-head evidence.",
+        "The selected portable manual-match fixture cannot certify coverage of all Package and competition data."
       ],
       "blockers": []
     },
@@ -1000,31 +1014,36 @@
         "Master §24.1",
         "Master §31.41"
       ],
-      "adapter": "command",
+      "adapter": "calendar",
       "default_status": "pending",
       "argv_templates": [
         [
           "{python}",
           "-m",
-          "pytest",
-          "-vv",
-          "--maxfail=1",
-          "--durations=10",
-          "tests/api/test_custom_run_archive_api.py"
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "export-custom-api",
+          "--output",
+          "{evidence}/export-custom-api"
         ],
         [
           "{python}",
-          "web/acceptance/saved_branch_archive_import_browser.py",
-          "--custom",
-          "--root",
-          "work/release-custom-{attempt_id}"
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "export-custom-browser",
+          "--output",
+          "{evidence}/export-custom-browser"
         ]
       ],
       "inputs": [
-        "Selected Saved Branches with shared lineage; independent target; Chromium",
-        "Fresh safe attempt_id; these tools require direct work/<case-name> roots. Copy resulting artifacts into the attempt evidence directory."
+        "Selected Saved Branches with shared lineage; independent target; Chromium"
       ],
-      "scope": "Selected scope, deduplicated required history, foreign-ID rejection and actual custom browser recovery.",
+      "scope": "Selected Branches, deduplicated required history and cold restore. Explicit checkpoint, history depth and additional data selection remain open.",
       "limitations": [
         "Broader new copy/replacement profiles are not inferred from this original-identity scope."
       ],
@@ -1038,21 +1057,36 @@
         "Master §24.1",
         "Master §31.41"
       ],
-      "adapter": "command",
+      "adapter": "calendar",
       "default_status": "pending",
       "argv_templates": [
         [
           "{python}",
-          "web/acceptance/compact_snapshot_export_browser.py",
-          "--root",
-          "work/release-compact-{attempt_id}"
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "export-compact-api",
+          "--output",
+          "{evidence}/export-compact-api"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "export-compact-browser",
+          "--output",
+          "{evidence}/export-compact-browser"
         ]
       ],
       "inputs": [
-        "Saved Branch fixture; Chromium; isolated source",
-        "Fresh safe attempt_id; these tools require direct work/<case-name> roots. Copy resulting artifacts into the attempt evidence directory."
+        "One current non-Viewer Saved head, branch comparisons, played fork, isolated reader and independent target rejecting restore."
       ],
-      "scope": "Actual compact browser download and standalone content/dependency validation.",
+      "scope": "Compact download before and after a new Save, standalone validation, dependency checks and explicit restore rejection.",
       "limitations": [
         "A compact snapshot is not the independent full-archive recovery requirement."
       ],
@@ -1066,32 +1100,40 @@
         "Master §24.2",
         "Master §31.41"
       ],
-      "adapter": "command",
+      "adapter": "calendar",
       "default_status": "pending",
       "argv_templates": [
         [
           "{python}",
           "-m",
-          "pytest",
-          "-vv",
-          "--maxfail=1",
-          "--durations=10",
-          "tests/api/test_full_run_archive_api.py::test_full_archive_cold_roundtrip_saved_v2_includes_every_branch"
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "export-full-api",
+          "--output",
+          "{evidence}/export-full-api"
         ],
         [
           "{python}",
-          "web/acceptance/saved_branch_archive_import_browser.py",
-          "--root",
-          "work/release-import-{attempt_id}"
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "export-full-browser",
+          "--output",
+          "{evidence}/export-full-browser"
         ]
       ],
       "inputs": [
         "Full Saved archive; source database removed; new target database/process; Chromium",
         "Fresh safe attempt_id; these tools require direct work/<case-name> roots. Copy resulting artifacts into the attempt evidence directory."
       ],
-      "scope": "Cold recovery of all retained Branches and exact sporting replay, followed by restart.",
+      "scope": "Source removed, independent target, retained active Branches and exact sporting replay after restart. Remaining full-archive scope stays open.",
       "limitations": [
-        "Evidence must retain target isolation and original source/export identities; source caches are not recovery evidence."
+        "Evidence must retain target isolation and original source/export identities; source caches are not recovery evidence.",
+        "Shares the two export_full components. No credit for compact validation or unexecuted copy, replacement or return profiles."
       ],
       "blockers": []
     },

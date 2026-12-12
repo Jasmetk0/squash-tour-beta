@@ -6110,17 +6110,15 @@
         "squash_popularity": {
           "value": 8.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-turkiye-profile",
-            "fifa-big-count-2006"
+            "uefa-turkiye-profile"
           ],
           "observation_ids": [
             "fifa-structural-turkiye-history-v1#tur-tff-founded-fifa-1923",
-            "fifa-structural-turkiye-history-v1#tur-professionalism-1951",
-            "fifa-big-count-2006-all-players-v2#turkey"
+            "fifa-structural-turkiye-history-v1#tur-professionalism-1951"
           ],
-          "rationale": "FIFA Earth Türkiye squash_popularity estimate for 2006. TFF institutional/professional milestones are separated from 2006 participation, 2014 infrastructure and 2023 professional-depth evidence. The value is project-authored and historical results are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6129,19 +6127,16 @@
         "squash_access": {
           "value": 8.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-turkiye-profile",
-            "fifa-big-count-2006"
+            "uefa-turkiye-profile"
           ],
           "observation_ids": [
             "fifa-structural-turkiye-history-v1#tur-tff-founded-fifa-1923",
             "fifa-structural-turkiye-history-v1#tur-professionalism-1951",
-            "fifa-structural-turkiye-history-v1#tur-national-pro-league-1959",
-            "fifa-big-count-2006-registered-v2#turkey",
-            "fifa-big-count-2006-clubs-v2#turkey"
+            "fifa-structural-turkiye-history-v1#tur-national-pro-league-1959"
           ],
-          "rationale": "FIFA Earth Türkiye squash_access estimate for 2006. TFF institutional/professional milestones are separated from 2006 participation, 2014 infrastructure and 2023 professional-depth evidence. The value is project-authored and historical results are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6150,19 +6145,16 @@
         "development_quality": {
           "value": 8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-turkiye-profile",
-            "fifa-big-count-2006"
+            "uefa-turkiye-profile"
           ],
           "observation_ids": [
             "fifa-structural-turkiye-history-v1#tur-tff-founded-fifa-1923",
             "fifa-structural-turkiye-history-v1#tur-professionalism-1951",
-            "fifa-structural-turkiye-history-v1#tur-autonomy-1988",
-            "fifa-big-count-2006-registered-v2#turkey",
-            "fifa-big-count-2006-clubs-v2#turkey"
+            "fifa-structural-turkiye-history-v1#tur-autonomy-1988"
           ],
-          "rationale": "FIFA Earth Türkiye development_quality estimate for 2006. TFF institutional/professional milestones are separated from 2006 participation, 2014 infrastructure and 2023 professional-depth evidence. The value is project-authored and historical results are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8398,20 +8390,17 @@
         "competition_quality": {
           "value": 8.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-turkiye-profile",
-            "fifa-professional-2023"
+            "uefa-turkiye-profile"
           ],
           "observation_ids": [
             "fifa-structural-turkiye-history-v1#tur-tff-founded-fifa-1923",
             "fifa-structural-turkiye-history-v1#tur-professionalism-1951",
             "fifa-structural-turkiye-history-v1#tur-national-pro-league-1959",
-            "fifa-structural-turkiye-history-v1#tur-uefa-member-1962",
-            "fifa-professional-2023-players-v2#turkiye-p256",
-            "fifa-professional-2023-clubs-v2#turkiye-p256"
+            "fifa-structural-turkiye-history-v1#tur-uefa-member-1962"
           ],
-          "rationale": "FIFA Earth Türkiye competition_quality estimate for 2023. TFF institutional/professional milestones are separated from 2006 participation, 2014 infrastructure and 2023 professional-depth evidence. The value is project-authored and historical results are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8420,10 +8409,9 @@
         "elite_support": {
           "value": 8.6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-turkiye-profile",
-            "fifa-professional-2023"
+            "uefa-turkiye-profile"
           ],
           "observation_ids": [
             "fifa-structural-turkiye-history-v1#tur-tff-founded-fifa-1923",
@@ -8431,11 +8419,9 @@
             "fifa-structural-turkiye-history-v1#tur-national-pro-league-1959",
             "fifa-structural-turkiye-history-v1#tur-uefa-member-1962",
             "fifa-structural-turkiye-history-v1#tur-autonomy-1988",
-            "fifa-structural-turkiye-history-v1#tur-national-centre-2014",
-            "fifa-professional-2023-players-v2#turkiye-p256",
-            "fifa-professional-2023-clubs-v2#turkiye-p256"
+            "fifa-structural-turkiye-history-v1#tur-national-centre-2014"
           ],
-          "rationale": "FIFA Earth Türkiye elite_support estimate for 2023. TFF institutional/professional milestones are separated from 2006 participation, 2014 infrastructure and 2023 professional-depth evidence. The value is project-authored and historical results are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

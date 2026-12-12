@@ -9,9 +9,9 @@
   "rating_scale": "country_ratings_1_10.v2",
   "principles": [
     "Modern CFA foundation is anchored to 3 January 1955 and the nationwide cup structure to 1956.",
-    "FIFA Big Count 2006 is gated to 2006+; its very large all-player estimate is not mechanically translated into professional or elite quality.",
+    "FIFA Big Count 2006 is gated to 2007+; its very large all-player estimate is not mechanically translated into professional or elite quality.",
     "AFC grassroots Silver (2018), Gold (2024), Elite Youth two-star (2024) and three-star (2026) accreditations are time-gated development signals.",
-    "FIFA Professional Football Report 2023 is gated to 2023+ for professional-ecosystem context.",
+    "FIFA Professional Football Report 2023 is gated to 2024+ for professional-ecosystem context.",
     "No FIFA ranking or tournament result is used as a calibration target; all dimensions remain below 9.0."
   ],
   "anchor_values": {
@@ -82,5 +82,9 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
+  }
 }

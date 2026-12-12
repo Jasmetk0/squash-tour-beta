@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-batch3-history-priors-v1",
+  "source_id": "fifa-batch3-history-priors",
+  "relative_path": "observations/normalized/fifa_batch3_history_priors_v1.json",
+  "sha256": "67c0058c7a69d44894bacb4a594b51e137d83a26226852234679e121d6c5706a",
+  "record_count": 3,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "reviewed-fifa-batch3-chronology-2026-12-12"
+}

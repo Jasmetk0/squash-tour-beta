@@ -13,6 +13,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+from scripts.audit_fifa_history import build_audit as build_history_audit
 from scripts.audit_fifa_dimension_scores_against_prototype import (
     build_audit as build_dimension_score_audit,
 )
@@ -81,6 +82,7 @@ def export_review(output_dir: Path) -> dict[str, object]:
     summary = {
         "schema_version": "fifa_calibration_review_bundle.v1",
         "rating_ready": False,
+        "history_audit": build_history_audit(),
         "country_count": dimension_scores["country_count"],
         "evidence_model_id": dimension_scores["model_id"],
         "dimension_recipe_observed_counts": dimension_scores["recipe_observed_counts"],

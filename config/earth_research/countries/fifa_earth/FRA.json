@@ -5831,16 +5831,14 @@
         "squash_popularity": {
           "value": 9.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fff-history",
-            "fifa-big-count-2006"
+            "fff-history"
           ],
           "observation_ids": [
-            "fifa-structural-fff-history-v1#fra-fff-founded-1919",
-            "fifa-big-count-2006-all-players-v2#france"
+            "fifa-structural-fff-history-v1#fra-fff-founded-1919"
           ],
-          "rationale": "FIFA Earth FRA squash_popularity estimate for 2006. Long federation continuity plus the 2006 Big Count participation checkpoint once temporally available; the snapshot is not treated as a current census. The value is a project-authored 1–10 estimate; cited facts are evidence/context, not measured game ratings.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5849,17 +5847,14 @@
         "squash_access": {
           "value": 9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fff-history",
-            "fifa-big-count-2006"
+            "fff-history"
           ],
           "observation_ids": [
-            "fifa-structural-fff-history-v1#fra-fff-founded-1919",
-            "fifa-big-count-2006-registered-v2#france",
-            "fifa-big-count-2006-clubs-v2#france"
+            "fifa-structural-fff-history-v1#fra-fff-founded-1919"
           ],
-          "rationale": "FIFA Earth FRA squash_access estimate for 2006. Conservative before direct 2006 registration/club evidence; Clairefontaine is deliberately not counted as nationwide public access. The value is a project-authored 1–10 estimate; cited facts are evidence/context, not measured game ratings.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -7983,18 +7978,15 @@
         "competition_quality": {
           "value": 8.9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fff-history",
-            "fifa-professional-2023"
+            "fff-history"
           ],
           "observation_ids": [
             "fifa-structural-fff-history-v1#fra-fff-founded-1919",
-            "fifa-structural-fff-history-v1#fra-professional-championship-1932",
-            "fifa-professional-2023-players-v2#france-p221",
-            "fifa-professional-2023-clubs-v2#france-p221"
+            "fifa-structural-fff-history-v1#fra-professional-championship-1932"
           ],
-          "rationale": "FIFA Earth FRA competition_quality estimate for 2023. Combines pre-1955 professionalisation with the 2023 professional-player/club ecosystem; professional scale is context rather than direct player-quality measurement. The value is a project-authored 1–10 estimate; cited facts are evidence/context, not measured game ratings.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8003,10 +7995,9 @@
         "elite_support": {
           "value": 9.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fff-history",
-            "fifa-professional-2023"
+            "fff-history"
           ],
           "observation_ids": [
             "fifa-structural-fff-history-v1#fra-fff-founded-1919",
@@ -8014,11 +8005,9 @@
             "fifa-structural-fff-history-v1#fra-dtn-training-plan-1970",
             "fifa-structural-fff-history-v1#fra-inf-vichy-1972",
             "fifa-structural-fff-history-v1#fra-clairefontaine-1988",
-            "fifa-structural-fff-history-v1#fra-clairefontaine-modernised-2016",
-            "fifa-professional-2023-players-v2#france-p221",
-            "fifa-professional-2023-clubs-v2#france-p221"
+            "fifa-structural-fff-history-v1#fra-clairefontaine-modernised-2016"
           ],
-          "rationale": "FIFA Earth FRA elite_support estimate for 2023. Uses federation/professional continuity and the dated national technical/high-performance system; professional counts do not by themselves measure sports-science or funding depth. The value is a project-authored 1–10 estimate; cited facts are evidence/context, not measured game ratings.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2016,
             2026

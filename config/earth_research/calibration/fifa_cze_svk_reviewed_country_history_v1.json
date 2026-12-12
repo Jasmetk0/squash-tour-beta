@@ -254,5 +254,8 @@
     "Normalized football observations constrain provenance and historical interpretation; they do not mechanically determine the numeric scale.",
     "Czechoslovak national aggregates are not duplicated into both successor countries.",
     "The 2026 values represent the recorded data cutoff, not knowledge of a complete future calendar year."
-  ]
+  ],
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007
+  }
 }

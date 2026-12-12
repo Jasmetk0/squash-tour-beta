@@ -6029,18 +6029,16 @@
         "squash_popularity": {
           "value": 7.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "treccani-syria-football-2002",
-            "fifa-big-count-2006"
+            "treccani-syria-football-2002"
           ],
           "observation_ids": [
             "fifa-structural-syria-history-v1#syr-founded-1936",
             "fifa-structural-syria-history-v1#syr-fifa-1937",
-            "fifa-structural-syria-history-v1#syr-afc-1970",
-            "fifa-big-count-2006-all-players-v2#syria"
+            "fifa-structural-syria-history-v1#syr-afc-1970"
           ],
-          "rationale": "Project-authored 1-10 trajectory anchored by documented association chronology and the time-gated 2006 participation checkpoint; not a measured annual sport statistic.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6049,18 +6047,16 @@
         "squash_access": {
           "value": 6.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "treccani-syria-football-2002",
-            "fifa-big-count-2006"
+            "treccani-syria-football-2002"
           ],
           "observation_ids": [
             "fifa-structural-syria-history-v1#syr-founded-1936",
             "fifa-structural-syria-history-v1#syr-fifa-1937",
-            "fifa-structural-syria-history-v1#syr-afc-1970",
-            "fifa-big-count-2006-all-players-v2#syria"
+            "fifa-structural-syria-history-v1#syr-afc-1970"
           ],
-          "rationale": "Project-authored 1-10 trajectory anchored by documented association chronology and the time-gated 2006 participation checkpoint; not a measured annual sport statistic.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6069,18 +6065,16 @@
         "development_quality": {
           "value": 6.6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "treccani-syria-football-2002",
-            "fifa-big-count-2006"
+            "treccani-syria-football-2002"
           ],
           "observation_ids": [
             "fifa-structural-syria-history-v1#syr-founded-1936",
             "fifa-structural-syria-history-v1#syr-fifa-1937",
-            "fifa-structural-syria-history-v1#syr-afc-1970",
-            "fifa-big-count-2006-all-players-v2#syria"
+            "fifa-structural-syria-history-v1#syr-afc-1970"
           ],
-          "rationale": "Project-authored 1-10 trajectory anchored by documented association chronology and the time-gated 2006 participation checkpoint; not a measured annual sport statistic.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6089,18 +6083,16 @@
         "competition_quality": {
           "value": 6.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "treccani-syria-football-2002",
-            "fifa-big-count-2006"
+            "treccani-syria-football-2002"
           ],
           "observation_ids": [
             "fifa-structural-syria-history-v1#syr-founded-1936",
             "fifa-structural-syria-history-v1#syr-fifa-1937",
-            "fifa-structural-syria-history-v1#syr-afc-1970",
-            "fifa-big-count-2006-all-players-v2#syria"
+            "fifa-structural-syria-history-v1#syr-afc-1970"
           ],
-          "rationale": "Project-authored 1-10 trajectory anchored by documented association chronology and the time-gated 2006 participation checkpoint; not a measured annual sport statistic.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6109,18 +6101,16 @@
         "elite_support": {
           "value": 6.3,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "treccani-syria-football-2002",
-            "fifa-big-count-2006"
+            "treccani-syria-football-2002"
           ],
           "observation_ids": [
             "fifa-structural-syria-history-v1#syr-founded-1936",
             "fifa-structural-syria-history-v1#syr-fifa-1937",
-            "fifa-structural-syria-history-v1#syr-afc-1970",
-            "fifa-big-count-2006-all-players-v2#syria"
+            "fifa-structural-syria-history-v1#syr-afc-1970"
           ],
-          "rationale": "Project-authored 1-10 trajectory anchored by documented association chronology and the time-gated 2006 participation checkpoint; not a measured annual sport statistic.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6129,18 +6119,16 @@
         "squash_tradition": {
           "value": 7.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "treccani-syria-football-2002",
-            "fifa-big-count-2006"
+            "treccani-syria-football-2002"
           ],
           "observation_ids": [
             "fifa-structural-syria-history-v1#syr-founded-1936",
             "fifa-structural-syria-history-v1#syr-fifa-1937",
-            "fifa-structural-syria-history-v1#syr-afc-1970",
-            "fifa-big-count-2006-all-players-v2#syria"
+            "fifa-structural-syria-history-v1#syr-afc-1970"
           ],
-          "rationale": "Project-authored 1-10 trajectory anchored by documented association chronology and the time-gated 2006 participation checkpoint; not a measured annual sport statistic.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],

@@ -8,10 +8,10 @@
   ],
   "rating_scale": "country_ratings_1_10.v2",
   "evidence_rules": [
-    "Pre-1962 values are explicit territorial estimates; the association is gated to 1962, FIFA to 1963 and CAF to 1964.",
-    "Big Count 2006 enters only from 2006; large participation does not become a universal quality score.",
-    "Professional 2023 player and club counts enter only from 2023 as professional-ecosystem evidence.",
-    "No ranking, tournament result or match outcome is mechanically converted into a rating."
+    "CAF profile dates are retrospective institutional context from each event year. First publication is unknown.",
+    "Big Count 2006 is eligible from 2007 for popularity, access and development only.",
+    "Professional 2023 is eligible from 2024 for competition and elite context only. Omitted measures stay missing.",
+    "No rankings or outcomes enter calibration. Anchors remain retrospective estimates. Confidence is low without a relevant count."
   ],
   "anchor_values": {
     "DZA": {
@@ -76,7 +76,116 @@
   "evidence_sources": [
     "caf-algeria-profile",
     "fifa-big-count-2006",
-    "fifa-professional-2023"
+    "fifa-professional-2023",
+    "fifa-africa-asia-survey-priors"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "dimensions": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "interpolation": "binary64_linear_nearest_tenth",
+  "annual_evidence": {
+    "entity": "French Algeria / present Algeria territory",
+    "territory_note": "Present territory is the mapping target. The annual attributes are retrospective game estimates.",
+    "entity_changes": {
+      "1962": {
+        "entity": "Algeria",
+        "territory_note": "Present territory is the mapping target. The annual attributes are retrospective game estimates."
+      }
+    },
+    "prior": "fifa-africa-asia-survey-priors-v1#dza-backcast",
+    "ratings": {
+      "squash_popularity": {
+        "observation_ids": [
+          "fifa-structural-algeria-history-v1#dza-created-1962",
+          "fifa-structural-algeria-history-v1#dza-fifa-1963",
+          "fifa-structural-algeria-history-v1#dza-caf-1964",
+          "fifa-big-count-2006-all-players-v2#algeria"
+        ],
+        "medium_from": 2023,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "The 2006 participation estimate informs popularity. Its cell-level directness is unknown."
+        }
+      },
+      "squash_access": {
+        "observation_ids": [
+          "fifa-structural-algeria-history-v1#dza-created-1962",
+          "fifa-structural-algeria-history-v1#dza-fifa-1963",
+          "fifa-structural-algeria-history-v1#dza-caf-1964",
+          "fifa-big-count-2006-registered-v2#algeria",
+          "fifa-big-count-2006-clubs-v2#algeria"
+        ],
+        "medium_from": 2023,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "Registration and club counts give context for organised access. Registration definitions vary."
+        }
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-structural-algeria-history-v1#dza-created-1962",
+          "fifa-structural-algeria-history-v1#dza-fifa-1963",
+          "fifa-structural-algeria-history-v1#dza-caf-1964",
+          "fifa-big-count-2006-registered-v2#algeria",
+          "fifa-big-count-2006-clubs-v2#algeria"
+        ],
+        "medium_from": 2023,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "Registration and club counts suggest the scale of organised football. Training quality remains estimated."
+        }
+      },
+      "competition_quality": {
+        "observation_ids": [
+          "fifa-structural-algeria-history-v1#dza-created-1962",
+          "fifa-structural-algeria-history-v1#dza-fifa-1963",
+          "fifa-structural-algeria-history-v1#dza-caf-1964",
+          "fifa-professional-2023-players-v2#algeria-p70",
+          "fifa-professional-2023-clubs-v2#algeria-p70"
+        ],
+        "medium_from": 2024,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2024": "Professional player and club counts describe the scale of competition. Quality remains estimated."
+        }
+      },
+      "elite_support": {
+        "observation_ids": [
+          "fifa-structural-algeria-history-v1#dza-created-1962",
+          "fifa-structural-algeria-history-v1#dza-fifa-1963",
+          "fifa-structural-algeria-history-v1#dza-caf-1964",
+          "fifa-professional-2023-players-v2#algeria-p70",
+          "fifa-professional-2023-clubs-v2#algeria-p70"
+        ],
+        "medium_from": 2024,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2024": "Professional player and club counts inform the scale of the elite system. Support remains estimated."
+        }
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-structural-algeria-history-v1#dza-created-1962",
+          "fifa-structural-algeria-history-v1#dza-fifa-1963",
+          "fifa-structural-algeria-history-v1#dza-caf-1964"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors."
+        }
+      }
+    }
+  }
 }

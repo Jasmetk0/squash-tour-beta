@@ -104,8 +104,8 @@ def test_review_features_keep_negative_breaks_and_source_conflicts() -> None:
     result = build_features()
 
     usa = result["countries"]["USA"]
-    assert usa["competition_context"]["negative_break_years"] == [1984]
-    assert usa["elite_support_context"]["negative_break_years"] == [1984]
+    assert usa["competition_context"]["negative_break_years"] == [1985]
+    assert usa["elite_support_context"]["negative_break_years"] == [1985]
     assert usa["development"]["first_training_centre_year"] == 2003
     assert usa["development"]["first_pathway_or_academy_year"] == 2007
     assert 2024 in usa["development"]["provisional_not_outcome_years"]

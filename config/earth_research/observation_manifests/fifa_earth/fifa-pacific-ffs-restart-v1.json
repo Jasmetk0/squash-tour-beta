@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-pacific-ffs-restart-v1",
+  "source_id": "fifa-pacific-ffs-restart",
+  "relative_path": "observations/normalized/fifa_pacific_ffs_restart_v1.json",
+  "sha256": "fae1c98e825692aaabb9734bef2c8bf893482223a580689d546d978805ebed2d",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": "bc7dd736d35418f072a2dd57094ec717647c22f1706cedf12ebc1deaa6db351f",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py"
+}

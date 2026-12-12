@@ -54,5 +54,8 @@
     "fifa-big-count-2006",
     "fifa-yemen-member-context-2026"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007
+  }
 }

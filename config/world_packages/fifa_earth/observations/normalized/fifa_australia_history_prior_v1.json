@@ -1,0 +1,44 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-australia-history-prior-v1",
+  "source_id": "fifa-australia-history-prior",
+  "source_url": "https://github.com/Jasmetk0/squash-tour-beta/blob/44d9c468e4b9db24d335e1625499798be3e9592e/config/earth_research/countries/fifa_earth/AUS.json",
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "reviewed-fifa-asfa-chronology-2026-12-12",
+  "scope": "Internal record of the original Australia estimates in years with no eligible local evidence for the given dimension.",
+  "limitations": "Undated project assumption. It gives no measurement of participation, playing strength or affiliation.",
+  "observations": [
+    {
+      "observation_id": "fifa-australia-history-prior-v1#aus-backcast",
+      "source_id": "fifa-australia-history-prior",
+      "source_entity": "Project-authored calibration assumptions",
+      "earth_country_code": "AUS",
+      "historical_entity": "Australia",
+      "observation_year": null,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "project_authored_assumption",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "Keep the original Australian trajectory as a low-confidence estimate where the association evidence has not yet started.",
+      "unit": "assumption",
+      "collection_method": "modelled_source_estimate",
+      "coverage_scope": "territory",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": false,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "AUS.json / years / 1955-1960",
+      "definition_notes": "Undated project assumption. It gives no measurement of participation, playing strength or affiliation.",
+      "quality_flags": [
+        "project_authored_assumption_not_external_observation"
+      ]
+    }
+  ]
+}

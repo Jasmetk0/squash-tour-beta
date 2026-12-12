@@ -22,12 +22,779 @@
     "Professional 2023 player/club counts inform competition and elite ecosystem depth, not development/support quality by themselves.",
     "Australia preserves governance/league/confederation transitions rather than smoothing across them.",
     "Mexico World Cup hosting is bounded elite-support/infrastructure evidence, not a permanent maximum.",
-    "New Zealand post-2010 grants support access/development/support context but are programme evidence, not guaranteed outcomes."
+    "New Zealand post-2010 grants support access/development/support context but are programme evidence, not guaranteed outcomes.",
+    "Annual evidence is distinct from retrospective interpolation. The 2006 and 2023 survey observations enter from the 2007 and 2024 reports.",
+    "Undated association narratives supply retrospective context from the event year only. A 2011 OFC youth estimate is approximate, limited to organised under-19 players and never summed with Big Count.",
+    "The Australian predecessor ASFA supplies historical context from 1956 until replaced by the 1960 disruption for support or the 1961 successor for tradition. Missing evidence uses a low-confidence local prior.",
+    "Keep the existing upper bounds on confidence. Defer survey-dependent increases and withhold medium confidence for tradition until the cited regional founding. No increase follows from this review."
   ],
   "country_notes": {
     "ARG": "Mature organised and professional football predating 1955, with high but non-maximal access and world-leading competition/tradition bands.",
     "MEX": "Very large football culture and professional ecosystem; access stays below popularity because Big Count registration/club signals are mixed.",
     "AUS": "High modern access with lower cultural popularity than football-dominant countries; 1960-63 governance disruption and 2004-06 competition transitions are explicit.",
     "NZL": "Long institutional tradition and high modern access, but football remains secondary to rugby and absolute competition depth is limited."
+  },
+  "dimensions": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "data_cutoff": "2026-10-03",
+  "reviewed_on": "2026-12-12",
+  "interpolation": "decimal_half_up",
+  "histories": {
+    "ARG": {
+      "entity": "Argentina",
+      "territory_note": "Argentina is treated as the relevant Earth football-association territory for this rating period. Political geography is kept separate from football evidence.",
+      "prior": null,
+      "anchor_values": {
+        "1955": [
+          9.1,
+          6.4,
+          7.6,
+          8.8,
+          7.8,
+          9
+        ],
+        "1985": [
+          9.5,
+          6.9,
+          8.4,
+          9.2,
+          8.5,
+          9.4
+        ],
+        "2006": [
+          9.6,
+          7.8,
+          8.8,
+          9.3,
+          8.9,
+          9.6
+        ],
+        "2023": [
+          9.7,
+          7.9,
+          9.2,
+          9.5,
+          9.2,
+          9.7
+        ],
+        "2026": [
+          9.7,
+          7.9,
+          9.2,
+          9.5,
+          9.2,
+          9.7
+        ]
+      },
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-afa-history-v1#arg-afa-foundation-1893",
+            "fifa-big-count-2006-all-players-v2#argentina"
+          ],
+          "medium_from": 2007,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1955": "The 1893 association lineage gives context only. National participation is unknown.",
+            "2007": "Big Count 2006 includes casual play and mixed participation. It gives indirect popularity context only."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-afa-history-v1#arg-afa-foundation-1893",
+            "fifa-big-count-2006-registered-v2#argentina",
+            "fifa-big-count-2006-clubs-v2#argentina"
+          ],
+          "medium_from": 2007,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1955": "Association history alone cannot measure local access.",
+            "2007": "Big Count registrations and clubs indicate organised access. Definitions and coverage vary."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-afa-history-v1#arg-afa-foundation-1893",
+            "fifa-structural-afa-history-v1#arg-professional-league-1931",
+            "fifa-professional-2023-players-v2#argentina-p171",
+            "fifa-professional-2023-clubs-v2#argentina-p171"
+          ],
+          "medium_from": null,
+          "low_years": [],
+          "notes": {
+            "1955": "An early professional league provides indirect development context. Coaching reach is unknown.",
+            "2024": "Reported professional scale gives pathway context. It does not measure coaching outcomes."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-afa-history-v1#arg-afa-foundation-1893",
+            "fifa-structural-afa-history-v1#arg-first-championship-1891",
+            "fifa-structural-afa-history-v1#arg-professional-league-1931",
+            "fifa-professional-2023-players-v2#argentina-p171",
+            "fifa-professional-2023-clubs-v2#argentina-p171"
+          ],
+          "medium_from": 1955,
+          "medium_until": 2023,
+          "low_years": [
+            1956,
+            1957,
+            1958,
+            1959,
+            1960,
+            1961,
+            1962,
+            1963,
+            1964,
+            1965,
+            1966,
+            1967,
+            1968,
+            1969,
+            1970,
+            1971,
+            1972,
+            1973,
+            1974,
+            1975,
+            1976,
+            1977,
+            1978,
+            1979,
+            1980,
+            1981,
+            1982,
+            1983,
+            1984,
+            1985,
+            1986,
+            1987,
+            1988,
+            1989,
+            1990,
+            1991,
+            1992,
+            1993,
+            1994,
+            1995,
+            1996,
+            1997,
+            1998,
+            1999,
+            2000,
+            2001,
+            2002,
+            2003,
+            2004,
+            2005
+          ],
+          "notes": {
+            "1955": "Distinguish the Buenos Aires championship in 1891 from the 1893 association lineage and the professional competition in 1931.",
+            "2024": "Reported professional players and clubs describe scale. They cannot establish competitive quality alone."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-afa-history-v1#arg-afa-foundation-1893",
+            "fifa-structural-afa-history-v1#arg-fifa-affiliation-1912",
+            "fifa-structural-afa-history-v1#arg-professional-league-1931",
+            "fifa-professional-2023-players-v2#argentina-p171",
+            "fifa-professional-2023-clubs-v2#argentina-p171"
+          ],
+          "medium_from": null,
+          "low_years": [],
+          "notes": {
+            "1955": "FIFA affiliation and the professional league provide institutional context. Funding is unknown.",
+            "2024": "The 2023 professional counts reported in 2024 give scale only. Budgets are unknown."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-afa-history-v1#arg-first-championship-1891",
+            "fifa-structural-afa-history-v1#arg-afa-foundation-1893",
+            "fifa-structural-afa-history-v1#arg-fifa-affiliation-1912",
+            "fifa-structural-afa-history-v1#arg-professional-league-1931"
+          ],
+          "medium_from": 1955,
+          "medium_until": 2023,
+          "low_years": [
+            1956,
+            1957,
+            1958,
+            1959,
+            1960,
+            1961,
+            1962,
+            1963,
+            1964,
+            1965,
+            1966,
+            1967,
+            1968,
+            1969,
+            1970,
+            1971,
+            1972,
+            1973,
+            1974,
+            1975,
+            1976,
+            1977,
+            1978,
+            1979,
+            1980,
+            1981,
+            1982,
+            1983,
+            1984,
+            1985,
+            1986,
+            1987,
+            1988,
+            1989,
+            1990,
+            1991,
+            1992,
+            1993,
+            1994,
+            1995,
+            1996,
+            1997,
+            1998,
+            1999,
+            2000,
+            2001,
+            2002,
+            2003,
+            2004,
+            2005
+          ],
+          "notes": {
+            "1955": "The 1891 championship predates the 1893 association lineage. Affiliation and professionalisation indicate continuity, not an annual measure."
+          }
+        }
+      }
+    },
+    "AUS": {
+      "entity": "Australia",
+      "territory_note": "Australia is treated as the relevant Earth football-association territory for this rating period. Political geography is kept separate from football evidence.",
+      "prior": "fifa-australia-history-prior-v1#aus-backcast",
+      "anchor_values": {
+        "1955": [
+          5.2,
+          5.2,
+          4.8,
+          5.2,
+          4.8,
+          6.4
+        ],
+        "1960": [
+          5.3,
+          5.3,
+          4.8,
+          4.8,
+          4.1,
+          6.5
+        ],
+        "1961": [
+          5.3,
+          5.3,
+          4.9,
+          4.9,
+          4.5,
+          6.5
+        ],
+        "1963": [
+          5.4,
+          5.4,
+          5,
+          5.2,
+          5,
+          6.6
+        ],
+        "1966": [
+          5.5,
+          5.5,
+          5.1,
+          5.5,
+          5.2,
+          6.7
+        ],
+        "2004": [
+          6.2,
+          7.7,
+          6.7,
+          6,
+          6.2,
+          7.2
+        ],
+        "2005": [
+          6.3,
+          7.9,
+          7,
+          7.1,
+          7.2,
+          7.2
+        ],
+        "2006": [
+          6.4,
+          8.5,
+          7.2,
+          7.5,
+          7.5,
+          7.3
+        ],
+        "2020": [
+          6.7,
+          8.5,
+          7.8,
+          7.7,
+          7.8,
+          7.6
+        ],
+        "2023": [
+          6.8,
+          8.6,
+          8,
+          7.8,
+          8,
+          7.7
+        ],
+        "2026": [
+          6.8,
+          8.6,
+          8.1,
+          7.9,
+          8.1,
+          7.8
+        ]
+      },
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-football-australia-history-v1#aus-asf-formation-1961",
+            "fifa-big-count-2006-all-players-v2#australia"
+          ],
+          "medium_from": 2007,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1961": "The ASF formation provides institutional context only. No participation measurement is available.",
+            "2007": "Big Count 2006 includes casual play and mixed participation. It gives indirect popularity context only."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-football-australia-history-v1#aus-asf-formation-1961",
+            "fifa-big-count-2006-registered-v2#australia",
+            "fifa-big-count-2006-clubs-v2#australia"
+          ],
+          "medium_from": 2007,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1961": "The successor federation alone cannot establish facility access.",
+            "2007": "Big Count registrations and clubs indicate organised access. Definitions and coverage vary."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-football-australia-history-v1#aus-asf-formation-1961",
+            "fifa-structural-football-australia-history-v1#aus-a-league-launch-2005",
+            "fifa-structural-football-australia-history-v1#aus-afc-move-2006",
+            "fifa-professional-2023-players-v2#australia-p19",
+            "fifa-professional-2023-clubs-v2#australia-p19"
+          ],
+          "medium_from": 2005,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1961": "The ASF formation gives governance context only. Training provision is unknown.",
+            "2005": "The A-League began play in 2005. A new pathway does not establish coaching quality.",
+            "2006": "The A-League and effective entry into the AFC add pathway context. Development outcomes are unknown.",
+            "2024": "Reported professional scale gives pathway context. It does not measure coaching outcomes."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-football-australia-history-v1#aus-asf-formation-1961",
+            "fifa-structural-football-australia-history-v1#aus-fifa-suspension-disband-1960",
+            "fifa-structural-football-australia-history-v1#aus-fifa-readmission-1963",
+            "fifa-structural-football-australia-history-v1#aus-ofc-founding-1966",
+            "fifa-structural-football-australia-history-v1#aus-nsl-end-2004",
+            "fifa-structural-football-australia-history-v1#aus-a-league-launch-2005",
+            "fifa-structural-football-australia-history-v1#aus-afc-move-2006",
+            "fifa-professional-2023-players-v2#australia-p19",
+            "fifa-professional-2023-clubs-v2#australia-p19"
+          ],
+          "medium_from": 2005,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1960": "The previous association disbanded in 1960. The start of the suspension remains uncertain.",
+            "1961": "The new ASF followed the disruption. Formation alone does not establish international eligibility.",
+            "1963": "Admission of the ASF to FIFA is distinct from the earlier association's membership.",
+            "1966": "The OFC founding adds regional context. It does not measure domestic league strength.",
+            "2004": "The NSL closed after the 2003-04 season. The successor league had yet to play.",
+            "2005": "The A-League began play in August with eight initial teams. This is launch scale only.",
+            "2006": "AFC entry took effect in 2006, after the A-League launch. The transition informs the project estimate.",
+            "2024": "Reported professional players and clubs describe scale. They cannot establish competitive quality alone."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-australia-asfa-1956-v1#aus-asfa-1956",
+            "fifa-structural-football-australia-history-v1#aus-asf-formation-1961",
+            "fifa-structural-football-australia-history-v1#aus-fifa-suspension-disband-1960",
+            "fifa-structural-football-australia-history-v1#aus-fifa-readmission-1963",
+            "fifa-structural-football-australia-history-v1#aus-a-league-launch-2005",
+            "fifa-structural-football-australia-history-v1#aus-league-unbundling-2020",
+            "fifa-professional-2023-players-v2#australia-p19",
+            "fifa-professional-2023-clubs-v2#australia-p19"
+          ],
+          "cited_through": {
+            "fifa-australia-asfa-1956-v1#aus-asfa-1956": 1959
+          },
+          "medium_from": 2005,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1956": "The predecessor ASFA gained FIFA membership in 1956. This gives no funding amount.",
+            "1960": "The previous association disbanded in 1960. Its exact suspension start remains open.",
+            "1961": "The successor ASF formed after the disruption. Its institutional capacity is uncertain.",
+            "1963": "FIFA admission provides governance context only. Budgets remain unknown.",
+            "2005": "The A-League launch gives professional infrastructure context only.",
+            "2020": "Independent league management began at the end of 2020. Effects on funding are unknown.",
+            "2024": "The 2023 professional counts reported in 2024 give scale only. Budgets are unknown."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-australia-asfa-1956-v1#aus-asfa-1956",
+            "fifa-structural-football-australia-history-v1#aus-asf-formation-1961",
+            "fifa-structural-football-australia-history-v1#aus-fifa-readmission-1963",
+            "fifa-structural-football-australia-history-v1#aus-ofc-founding-1966"
+          ],
+          "cited_through": {
+            "fifa-australia-asfa-1956-v1#aus-asfa-1956": 1960
+          },
+          "medium_from": 1966,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1956": "The earlier ASFA gained full FIFA membership in 1956. This is a historical milestone, not proof of continuous membership.",
+            "1961": "The ASF was a new governing body in 1961. Its formation is separate from FIFA admission.",
+            "1963": "The ASF joined FIFA in 1963. This establishes no earlier regional affiliation.",
+            "1966": "ASF formation, FIFA admission and OFC founding were separate milestones in 1961, 1963 and 1966."
+          }
+        }
+      }
+    },
+    "MEX": {
+      "entity": "Mexico",
+      "territory_note": "Mexico is treated as the relevant Earth football-association territory for this rating period. Political geography is kept separate from football evidence.",
+      "prior": null,
+      "anchor_values": {
+        "1955": [
+          8.5,
+          5.3,
+          6.2,
+          7.2,
+          6.6,
+          8.1
+        ],
+        "1970": [
+          8.8,
+          5.8,
+          6.7,
+          7.7,
+          7.4,
+          8.4
+        ],
+        "1986": [
+          9,
+          6.1,
+          7.2,
+          8,
+          7.8,
+          8.6
+        ],
+        "2006": [
+          9.2,
+          6.6,
+          7.7,
+          8.4,
+          8.2,
+          8.9
+        ],
+        "2023": [
+          9.3,
+          6.8,
+          8.2,
+          9,
+          8.8,
+          9.1
+        ],
+        "2026": [
+          9.3,
+          6.8,
+          8.2,
+          9,
+          8.8,
+          9.1
+        ]
+      },
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-fmf-history-v1#mex-fmf-foundation-1927",
+            "fifa-big-count-2006-all-players-v2#mexico"
+          ],
+          "medium_from": 2007,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1955": "The 1927 federation gives institutional context. National participation is unknown.",
+            "2007": "Big Count 2006 includes casual play and mixed participation. It gives indirect popularity context only."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-fmf-history-v1#mex-fmf-foundation-1927",
+            "fifa-big-count-2006-registered-v2#mexico",
+            "fifa-big-count-2006-clubs-v2#mexico"
+          ],
+          "medium_from": 2007,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1955": "Federation history cannot measure club access.",
+            "2007": "Big Count registrations and clubs indicate organised access. Definitions and coverage vary."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-fmf-history-v1#mex-fmf-foundation-1927",
+            "fifa-structural-fmf-history-v1#mex-fifa-regulated-1929",
+            "fifa-professional-2023-players-v2#mexico-p152",
+            "fifa-professional-2023-clubs-v2#mexico-p152"
+          ],
+          "medium_from": null,
+          "low_years": [],
+          "notes": {
+            "1955": "The FMF chronology describes organisation and regulation. Player development quality is unknown.",
+            "2024": "Reported professional scale gives pathway context. It does not measure coaching outcomes."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-fmf-history-v1#mex-fmf-foundation-1927",
+            "fifa-structural-fmf-history-v1#mex-first-fmf-championship-1927",
+            "fifa-structural-fmf-history-v1#mex-fifa-regulated-1929",
+            "fifa-professional-2023-players-v2#mexico-p152",
+            "fifa-professional-2023-clubs-v2#mexico-p152"
+          ],
+          "medium_from": 1955,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1955": "The eight participants belong to the first FMF-backed 1927-28 season. They do not measure subsequent league depth.",
+            "2024": "Reported professional players and clubs describe scale. They cannot establish competitive quality alone."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-fmf-history-v1#mex-fmf-foundation-1927",
+            "fifa-structural-fmf-history-v1#mex-fifa-regulated-1929",
+            "fifa-structural-fmf-history-v1#mex-world-cup-host-1970",
+            "fifa-structural-fmf-history-v1#mex-world-cup-host-1986",
+            "fifa-professional-2023-players-v2#mexico-p152",
+            "fifa-professional-2023-clubs-v2#mexico-p152"
+          ],
+          "medium_from": 1970,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1955": "The federation and regulatory chronology give institutional context. Funding is unknown.",
+            "1970": "Hosting in 1970 gives infrastructure context only. Continuing support is unknown.",
+            "1986": "Hosting in 1970 and 1986 gives historical infrastructure context. Neither event guarantees sustained support.",
+            "2024": "The 2023 professional counts reported in 2024 give scale only. Budgets are unknown."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-fmf-history-v1#mex-predecessor-federation-1922",
+            "fifa-structural-fmf-history-v1#mex-fmf-foundation-1927",
+            "fifa-structural-fmf-history-v1#mex-first-fmf-championship-1927",
+            "fifa-structural-fmf-history-v1#mex-fifa-regulated-1929"
+          ],
+          "medium_from": 1955,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1955": "Distinguish the 1922 predecessor, the 1927 FMF and its first championship from the 1929 regulatory milestone."
+          }
+        }
+      }
+    },
+    "NZL": {
+      "entity": "New Zealand",
+      "territory_note": "New Zealand is treated as the relevant Earth football-association territory for this rating period. Political geography is kept separate from football evidence.",
+      "prior": null,
+      "anchor_values": {
+        "1955": [
+          4.9,
+          5,
+          4.6,
+          4.8,
+          4.8,
+          6.8
+        ],
+        "1966": [
+          5,
+          5.2,
+          4.8,
+          5.1,
+          5,
+          7
+        ],
+        "2006": [
+          5.8,
+          8.2,
+          6.3,
+          6,
+          6.2,
+          7.5
+        ],
+        "2011": [
+          6,
+          8.4,
+          7,
+          6.1,
+          6.8,
+          7.6
+        ],
+        "2023": [
+          6.2,
+          8.5,
+          7.5,
+          6.8,
+          7.3,
+          7.9
+        ],
+        "2026": [
+          6.3,
+          8.5,
+          7.6,
+          7,
+          7.4,
+          8
+        ]
+      },
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-ofc-new-zealand-history-v1#nzl-nzf-foundation-1891",
+            "fifa-big-count-2006-all-players-v2#new-zealand",
+            "fifa-structural-ofc-new-zealand-grassroots-2011-v1#nzl-u19-organised-players-2011"
+          ],
+          "medium_from": 2007,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1955": "The 1891 federation gives context only. Participation is unknown.",
+            "2007": "Big Count 2006 includes casual play and mixed participation. It gives indirect popularity context only.",
+            "2011": "The 2011 estimate of about 85,000 organised under-19 players is a separate youth snapshot. Do not add it to Big Count."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-ofc-new-zealand-history-v1#nzl-nzf-foundation-1891",
+            "fifa-big-count-2006-registered-v2#new-zealand",
+            "fifa-big-count-2006-clubs-v2#new-zealand",
+            "fifa-structural-ofc-new-zealand-grassroots-2011-v1#nzl-foundation-development-grants-2011",
+            "fifa-structural-ofc-new-zealand-grassroots-2011-v1#nzl-u19-organised-players-2011"
+          ],
+          "medium_from": 2007,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1955": "Federation age cannot measure local access.",
+            "2007": "Big Count registrations and clubs indicate organised access. Definitions and coverage vary.",
+            "2011": "Big Count and the 2011 grant and youth accounts give different access signals. The youth figure does not count all ages."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-ofc-new-zealand-history-v1#nzl-nzf-foundation-1891",
+            "fifa-structural-ofc-new-zealand-grassroots-2011-v1#nzl-foundation-development-grants-2011",
+            "fifa-professional-2023-players-v2#new-zealand-p191",
+            "fifa-professional-2023-clubs-v2#new-zealand-p191"
+          ],
+          "medium_from": 2011,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1955": "Federation history alone cannot establish development quality.",
+            "2011": "The 2011 foundation awards targeted coaching and talent development. Subsequent outcomes are unknown.",
+            "2024": "Reported professional scale gives pathway context. It does not measure coaching outcomes."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-ofc-new-zealand-history-v1#nzl-nzf-foundation-1891",
+            "fifa-structural-ofc-new-zealand-history-v1#nzl-ofc-founding-1966",
+            "fifa-professional-2023-players-v2#new-zealand-p191",
+            "fifa-professional-2023-clubs-v2#new-zealand-p191"
+          ],
+          "medium_from": null,
+          "low_years": [],
+          "notes": {
+            "1955": "The national association dates to 1891. Its age does not establish competition depth.",
+            "1966": "OFC founding adds regional context. National competition depth remains uncertain.",
+            "2024": "Reported professional players and clubs describe scale. They cannot establish competitive quality alone."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-ofc-new-zealand-history-v1#nzl-nzf-foundation-1891",
+            "fifa-structural-ofc-new-zealand-history-v1#nzl-fifa-affiliation-1948",
+            "fifa-structural-ofc-new-zealand-grassroots-2011-v1#nzl-foundation-development-grants-2011",
+            "fifa-professional-2023-players-v2#new-zealand-p191",
+            "fifa-professional-2023-clubs-v2#new-zealand-p191"
+          ],
+          "medium_from": 2011,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1955": "FIFA affiliation in 1948 gives governance context only. Funding is unknown.",
+            "2011": "The foundation grants support a development pathway. They cannot establish recurring elite expenditure.",
+            "2024": "The 2023 professional counts reported in 2024 give scale only. Budgets are unknown."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-ofc-new-zealand-history-v1#nzl-nzf-foundation-1891",
+            "fifa-structural-ofc-new-zealand-history-v1#nzl-fifa-affiliation-1948",
+            "fifa-structural-ofc-new-zealand-history-v1#nzl-ofc-founding-1966"
+          ],
+          "medium_from": 1966,
+          "medium_until": 2023,
+          "low_years": [],
+          "notes": {
+            "1955": "The national body dates to 1891 and FIFA affiliation to 1948. The evidence covers those two milestones only.",
+            "1966": "OFC founding in 1966 is distinct from the national association and earlier FIFA affiliation."
+          }
+        }
+      }
+    }
   }
 }

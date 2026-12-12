@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-pacific-ofc-history-v1",
+  "source_id": "fifa-pacific-ofc-history",
+  "relative_path": "observations/normalized/fifa_pacific_ofc_history_v1.json",
+  "sha256": "402879958af2ca5eed59f938c0e3f15c1b577035047e9ad7484df3548af87feb",
+  "record_count": 2,
+  "source_document_sha256": null,
+  "input_artifact_sha256": "1ae9973adf4a9738855dd23f9736312be565dece56ca2cd2f56fbb4d53bdaa0c",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py"
+}

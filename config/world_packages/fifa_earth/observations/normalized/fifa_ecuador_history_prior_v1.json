@@ -1,0 +1,44 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-ecuador-history-prior-v1",
+  "source_id": "fifa-ecuador-history-prior",
+  "source_url": "https://github.com/Jasmetk0/squash-tour-beta/blob/3edcae7c14e9ca832ba1c40901225f34e0365b14/config/earth_research/calibration/fifa_ecu_model_v1.json",
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "reviewed-fifa-ecuador-chronology-2026-12-12",
+  "scope": "Internal record of the original Ecuador trajectory where the annual evidence list would otherwise be empty.",
+  "limitations": "Undated project assumption. No direct observation, first publication date or historical participation level is implied.",
+  "observations": [
+    {
+      "observation_id": "fifa-ecuador-history-prior-v1#ecu-backcast",
+      "source_id": "fifa-ecuador-history-prior",
+      "source_entity": "Project-authored calibration assumptions",
+      "earth_country_code": "ECU",
+      "historical_entity": "Ecuador",
+      "observation_year": null,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "project_authored_assumption",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "Retain the Ecuador anchor model as a low-confidence estimate when no dated source is eligible for this attribute.",
+      "unit": "assumption",
+      "collection_method": "modelled_source_estimate",
+      "coverage_scope": "territory",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": false,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "fifa_ecu_model_v1.json / anchor_values / ECU",
+      "definition_notes": "Undated project assumption. No direct observation, first publication date or historical participation level is implied.",
+      "quality_flags": [
+        "project_authored_assumption_not_external_observation"
+      ]
+    }
+  ]
+}

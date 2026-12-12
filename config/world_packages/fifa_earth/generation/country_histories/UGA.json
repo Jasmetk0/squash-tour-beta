@@ -5783,17 +5783,15 @@
         "squash_popularity": {
           "value": 7.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-uganda-profile",
-            "fifa-big-count-2006"
+            "caf-uganda-profile"
           ],
           "observation_ids": [
             "fifa-structural-uganda-history-v1#uga-created-1924",
-            "fifa-structural-uganda-history-v1#uga-fifa-caf-1960",
-            "fifa-big-count-2006-all-players-v2#uganda"
+            "fifa-structural-uganda-history-v1#uga-fifa-caf-1960"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2006. Uganda's 1924 institutional continuity and 1960 memberships are separated from Big Count 2006 and Professional 2023 evidence by their documented dates. Numeric ratings are project-authored estimates; fact certainty and score confidence remain separate, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5802,18 +5800,15 @@
         "squash_access": {
           "value": 6.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-uganda-profile",
-            "fifa-big-count-2006"
+            "caf-uganda-profile"
           ],
           "observation_ids": [
             "fifa-structural-uganda-history-v1#uga-created-1924",
-            "fifa-structural-uganda-history-v1#uga-fifa-caf-1960",
-            "fifa-big-count-2006-registered-v2#uganda",
-            "fifa-big-count-2006-clubs-v2#uganda"
+            "fifa-structural-uganda-history-v1#uga-fifa-caf-1960"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2006. Uganda's 1924 institutional continuity and 1960 memberships are separated from Big Count 2006 and Professional 2023 evidence by their documented dates. Numeric ratings are project-authored estimates; fact certainty and score confidence remain separate, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5822,18 +5817,15 @@
         "development_quality": {
           "value": 6.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-uganda-profile",
-            "fifa-big-count-2006"
+            "caf-uganda-profile"
           ],
           "observation_ids": [
             "fifa-structural-uganda-history-v1#uga-created-1924",
-            "fifa-structural-uganda-history-v1#uga-fifa-caf-1960",
-            "fifa-big-count-2006-registered-v2#uganda",
-            "fifa-big-count-2006-clubs-v2#uganda"
+            "fifa-structural-uganda-history-v1#uga-fifa-caf-1960"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2006. Uganda's 1924 institutional continuity and 1960 memberships are separated from Big Count 2006 and Professional 2023 evidence by their documented dates. Numeric ratings are project-authored estimates; fact certainty and score confidence remain separate, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -7890,21 +7882,18 @@
         "development_quality": {
           "value": 6.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-uganda-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-uganda-history-v1#uga-created-1924",
             "fifa-structural-uganda-history-v1#uga-fifa-caf-1960",
             "fifa-big-count-2006-registered-v2#uganda",
-            "fifa-big-count-2006-clubs-v2#uganda",
-            "fifa-professional-2023-players-v2#uganda-p121",
-            "fifa-professional-2023-clubs-v2#uganda-p121"
+            "fifa-big-count-2006-clubs-v2#uganda"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2023. Uganda's 1924 institutional continuity and 1960 memberships are separated from Big Count 2006 and Professional 2023 evidence by their documented dates. Numeric ratings are project-authored estimates; fact certainty and score confidence remain separate, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7913,18 +7902,15 @@
         "competition_quality": {
           "value": 6.9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-uganda-profile",
-            "fifa-professional-2023"
+            "caf-uganda-profile"
           ],
           "observation_ids": [
             "fifa-structural-uganda-history-v1#uga-created-1924",
-            "fifa-structural-uganda-history-v1#uga-fifa-caf-1960",
-            "fifa-professional-2023-players-v2#uganda-p121",
-            "fifa-professional-2023-clubs-v2#uganda-p121"
+            "fifa-structural-uganda-history-v1#uga-fifa-caf-1960"
           ],
-          "rationale": "FIFA Earth competition_quality estimate for 2023. Uganda's 1924 institutional continuity and 1960 memberships are separated from Big Count 2006 and Professional 2023 evidence by their documented dates. Numeric ratings are project-authored estimates; fact certainty and score confidence remain separate, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7933,18 +7919,15 @@
         "elite_support": {
           "value": 6.6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-uganda-profile",
-            "fifa-professional-2023"
+            "caf-uganda-profile"
           ],
           "observation_ids": [
             "fifa-structural-uganda-history-v1#uga-created-1924",
-            "fifa-structural-uganda-history-v1#uga-fifa-caf-1960",
-            "fifa-professional-2023-players-v2#uganda-p121",
-            "fifa-professional-2023-clubs-v2#uganda-p121"
+            "fifa-structural-uganda-history-v1#uga-fifa-caf-1960"
           ],
-          "rationale": "FIFA Earth elite_support estimate for 2023. Uganda's 1924 institutional continuity and 1960 memberships are separated from Big Count 2006 and Professional 2023 evidence by their documented dates. Numeric ratings are project-authored estimates; fact certainty and score confidence remain separate, and player/team outcomes are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

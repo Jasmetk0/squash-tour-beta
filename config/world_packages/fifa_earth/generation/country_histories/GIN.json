@@ -6019,16 +6019,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-guinea-profile",
-            "fifa-big-count-2006"
+            "caf-guinea-profile"
           ],
           "observation_ids": [
             "fifa-structural-guinea-history-v1#gin-created-1960",
             "fifa-structural-guinea-history-v1#gin-fifa-1962",
-            "fifa-structural-guinea-history-v1#gin-caf-1963",
-            "fifa-big-count-2006-all-players-v2#guinea"
+            "fifa-structural-guinea-history-v1#gin-caf-1963"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2006. Guinea evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6039,16 +6037,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-guinea-profile",
-            "fifa-big-count-2006"
+            "caf-guinea-profile"
           ],
           "observation_ids": [
             "fifa-structural-guinea-history-v1#gin-created-1960",
             "fifa-structural-guinea-history-v1#gin-fifa-1962",
-            "fifa-structural-guinea-history-v1#gin-caf-1963",
-            "fifa-big-count-2006-all-players-v2#guinea"
+            "fifa-structural-guinea-history-v1#gin-caf-1963"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2006. Guinea evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6059,16 +6055,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-guinea-profile",
-            "fifa-big-count-2006"
+            "caf-guinea-profile"
           ],
           "observation_ids": [
             "fifa-structural-guinea-history-v1#gin-created-1960",
             "fifa-structural-guinea-history-v1#gin-fifa-1962",
-            "fifa-structural-guinea-history-v1#gin-caf-1963",
-            "fifa-big-count-2006-all-players-v2#guinea"
+            "fifa-structural-guinea-history-v1#gin-caf-1963"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2006. Guinea evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6079,16 +6073,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-guinea-profile",
-            "fifa-big-count-2006"
+            "caf-guinea-profile"
           ],
           "observation_ids": [
             "fifa-structural-guinea-history-v1#gin-created-1960",
             "fifa-structural-guinea-history-v1#gin-fifa-1962",
-            "fifa-structural-guinea-history-v1#gin-caf-1963",
-            "fifa-big-count-2006-all-players-v2#guinea"
+            "fifa-structural-guinea-history-v1#gin-caf-1963"
           ],
-          "rationale": "FIFA Earth competition_quality estimate for 2006. Guinea evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6099,16 +6091,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-guinea-profile",
-            "fifa-big-count-2006"
+            "caf-guinea-profile"
           ],
           "observation_ids": [
             "fifa-structural-guinea-history-v1#gin-created-1960",
             "fifa-structural-guinea-history-v1#gin-fifa-1962",
-            "fifa-structural-guinea-history-v1#gin-caf-1963",
-            "fifa-big-count-2006-all-players-v2#guinea"
+            "fifa-structural-guinea-history-v1#gin-caf-1963"
           ],
-          "rationale": "FIFA Earth elite_support estimate for 2006. Guinea evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6119,16 +6109,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-guinea-profile",
-            "fifa-big-count-2006"
+            "caf-guinea-profile"
           ],
           "observation_ids": [
             "fifa-structural-guinea-history-v1#gin-created-1960",
             "fifa-structural-guinea-history-v1#gin-fifa-1962",
-            "fifa-structural-guinea-history-v1#gin-caf-1963",
-            "fifa-big-count-2006-all-players-v2#guinea"
+            "fifa-structural-guinea-history-v1#gin-caf-1963"
           ],
-          "rationale": "FIFA Earth squash_tradition estimate for 2006. Guinea evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8255,20 +8243,18 @@
         "squash_popularity": {
           "value": 6.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-guinea-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-guinea-history-v1#gin-created-1960",
             "fifa-structural-guinea-history-v1#gin-fifa-1962",
             "fifa-structural-guinea-history-v1#gin-caf-1963",
-            "fifa-big-count-2006-all-players-v2#guinea",
-            "fifa-professional-2023-clubs-v2#guinea-p93"
+            "fifa-big-count-2006-all-players-v2#guinea"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2023. Guinea evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8277,20 +8263,18 @@
         "squash_access": {
           "value": 6.1,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-guinea-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-guinea-history-v1#gin-created-1960",
             "fifa-structural-guinea-history-v1#gin-fifa-1962",
             "fifa-structural-guinea-history-v1#gin-caf-1963",
-            "fifa-big-count-2006-all-players-v2#guinea",
-            "fifa-professional-2023-clubs-v2#guinea-p93"
+            "fifa-big-count-2006-all-players-v2#guinea"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2023. Guinea evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8299,20 +8283,18 @@
         "development_quality": {
           "value": 6.3,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-guinea-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-guinea-history-v1#gin-created-1960",
             "fifa-structural-guinea-history-v1#gin-fifa-1962",
             "fifa-structural-guinea-history-v1#gin-caf-1963",
-            "fifa-big-count-2006-all-players-v2#guinea",
-            "fifa-professional-2023-clubs-v2#guinea-p93"
+            "fifa-big-count-2006-all-players-v2#guinea"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2023. Guinea evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8321,20 +8303,18 @@
         "competition_quality": {
           "value": 6.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-guinea-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-guinea-history-v1#gin-created-1960",
             "fifa-structural-guinea-history-v1#gin-fifa-1962",
             "fifa-structural-guinea-history-v1#gin-caf-1963",
-            "fifa-big-count-2006-all-players-v2#guinea",
-            "fifa-professional-2023-clubs-v2#guinea-p93"
+            "fifa-big-count-2006-all-players-v2#guinea"
           ],
-          "rationale": "FIFA Earth competition_quality estimate for 2023. Guinea evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8343,20 +8323,18 @@
         "elite_support": {
           "value": 6.1,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-guinea-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-guinea-history-v1#gin-created-1960",
             "fifa-structural-guinea-history-v1#gin-fifa-1962",
             "fifa-structural-guinea-history-v1#gin-caf-1963",
-            "fifa-big-count-2006-all-players-v2#guinea",
-            "fifa-professional-2023-clubs-v2#guinea-p93"
+            "fifa-big-count-2006-all-players-v2#guinea"
           ],
-          "rationale": "FIFA Earth elite_support estimate for 2023. Guinea evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8365,20 +8343,18 @@
         "squash_tradition": {
           "value": 6.6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-guinea-profile",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-structural-guinea-history-v1#gin-created-1960",
             "fifa-structural-guinea-history-v1#gin-fifa-1962",
             "fifa-structural-guinea-history-v1#gin-caf-1963",
-            "fifa-big-count-2006-all-players-v2#guinea",
-            "fifa-professional-2023-clubs-v2#guinea-p93"
+            "fifa-big-count-2006-all-players-v2#guinea"
           ],
-          "rationale": "FIFA Earth squash_tradition estimate for 2023. Guinea evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

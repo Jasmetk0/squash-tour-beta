@@ -1,6 +1,24 @@
 # Earth sport histories — implementation and research boundary
 
-## Current implementation status — 7 October 2026
+## FIFA Earth chronology — 12 December 2026
+
+The [FIFA evidence audit](FIFA_EARTH_CHRONOLOGY.md) supersedes the earlier
+FIFA counts below. It records the current coverage, timing flags and
+reproduction commands. Reviewed histories preserve the numerical estimates
+and their interpolation endpoints. The Run test verifies their evidence and
+confidence after Preview, selection, Save and SQLite reopen.
+
+European survey histories separate retrospective calibration from annual
+sources. Pacific models distinguish local institutions, survey dates and dated
+reports. The Cook Islands and Solomon Islands keep conflicting dates as paired
+claims. Samoa, Tonga and Vanuatu retain dimension-specific interpolation years.
+Ecuador distinguishes the 1925 and 1967 milestones from the 2022 document
+recounting them. The next four histories distinguish the Australian
+predecessor from its successor, separate OFC formation from national history
+and date both surveys by report year. A missing annual source leaves a
+low-confidence project estimate. No engine rule or existing Run changes.
+
+## Implementation status — 7 October 2026
 
 Both Earth histories are now technically complete and distributed as built-in World
 Packages:

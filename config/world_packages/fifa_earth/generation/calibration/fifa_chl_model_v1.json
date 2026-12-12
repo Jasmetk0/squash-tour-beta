@@ -9,8 +9,8 @@
   "rating_scale": "country_ratings_1_10.v2",
   "principles": [
     "The 1895 association origin, 1913/1914 FIFA affiliation and 1916 CONMEBOL co-founding establish institutional depth but are not direct annual quality measurements.",
-    "FIFA Big Count 2006 is gated to 2006+ and used primarily for participation/access context.",
-    "FIFA Professional Football Report 2023 is gated to 2023+ for professional-ecosystem context.",
+    "FIFA Big Count 2006 is gated to 2007+ and used primarily for participation/access context.",
+    "FIFA Professional Football Report 2023 is gated to 2024+ for professional-ecosystem context.",
     "The renovated 2026 high-performance complex is current-only development/access/elite-support evidence and is not backcast.",
     "National-team rankings, World Cup finishes and continental titles are not calibration targets; 9+ remains world-leading."
   ],
@@ -56,5 +56,9 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
+  }
 }

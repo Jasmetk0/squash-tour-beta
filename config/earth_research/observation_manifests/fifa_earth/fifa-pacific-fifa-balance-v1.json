@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-pacific-fifa-balance-v1",
+  "source_id": "fifa-pacific-fifa-balance",
+  "relative_path": "observations/normalized/fifa_pacific_fifa_balance_v1.json",
+  "sha256": "1031dbe4b85144732e20f2520c16514c838c3ea1f7163a113200245766e319ac",
+  "record_count": 2,
+  "source_document_sha256": null,
+  "input_artifact_sha256": "d3335915ca4832854533b7126f117e7714efecf5943bb8158be3b733f323c71f",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py"
+}

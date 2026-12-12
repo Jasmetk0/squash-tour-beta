@@ -5761,15 +5761,13 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-lesotho-profile",
-            "fifa-big-count-2006"
+            "caf-lesotho-profile"
           ],
           "observation_ids": [
             "fifa-structural-lesotho-history-v1#les-created-1932",
-            "fifa-structural-lesotho-history-v1#les-fifa-caf-1964",
-            "fifa-big-count-2006-all-players-v2#lesotho"
+            "fifa-structural-lesotho-history-v1#les-fifa-caf-1964"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2006. Lesotho evidence is time-gated; numeric ratings are project-authored 1-10 game estimates rather than measured sport facts, and results are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5780,15 +5778,13 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-lesotho-profile",
-            "fifa-big-count-2006"
+            "caf-lesotho-profile"
           ],
           "observation_ids": [
             "fifa-structural-lesotho-history-v1#les-created-1932",
-            "fifa-structural-lesotho-history-v1#les-fifa-caf-1964",
-            "fifa-big-count-2006-all-players-v2#lesotho"
+            "fifa-structural-lesotho-history-v1#les-fifa-caf-1964"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2006. Lesotho evidence is time-gated; numeric ratings are project-authored 1-10 game estimates rather than measured sport facts, and results are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5799,15 +5795,13 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-lesotho-profile",
-            "fifa-big-count-2006"
+            "caf-lesotho-profile"
           ],
           "observation_ids": [
             "fifa-structural-lesotho-history-v1#les-created-1932",
-            "fifa-structural-lesotho-history-v1#les-fifa-caf-1964",
-            "fifa-big-count-2006-all-players-v2#lesotho"
+            "fifa-structural-lesotho-history-v1#les-fifa-caf-1964"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2006. Lesotho evidence is time-gated; numeric ratings are project-authored 1-10 game estimates rather than measured sport facts, and results are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5818,15 +5812,13 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-lesotho-profile",
-            "fifa-big-count-2006"
+            "caf-lesotho-profile"
           ],
           "observation_ids": [
             "fifa-structural-lesotho-history-v1#les-created-1932",
-            "fifa-structural-lesotho-history-v1#les-fifa-caf-1964",
-            "fifa-big-count-2006-all-players-v2#lesotho"
+            "fifa-structural-lesotho-history-v1#les-fifa-caf-1964"
           ],
-          "rationale": "FIFA Earth competition_quality estimate for 2006. Lesotho evidence is time-gated; numeric ratings are project-authored 1-10 game estimates rather than measured sport facts, and results are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5837,15 +5829,13 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-lesotho-profile",
-            "fifa-big-count-2006"
+            "caf-lesotho-profile"
           ],
           "observation_ids": [
             "fifa-structural-lesotho-history-v1#les-created-1932",
-            "fifa-structural-lesotho-history-v1#les-fifa-caf-1964",
-            "fifa-big-count-2006-all-players-v2#lesotho"
+            "fifa-structural-lesotho-history-v1#les-fifa-caf-1964"
           ],
-          "rationale": "FIFA Earth elite_support estimate for 2006. Lesotho evidence is time-gated; numeric ratings are project-authored 1-10 game estimates rather than measured sport facts, and results are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5856,15 +5846,13 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-lesotho-profile",
-            "fifa-big-count-2006"
+            "caf-lesotho-profile"
           ],
           "observation_ids": [
             "fifa-structural-lesotho-history-v1#les-created-1932",
-            "fifa-structural-lesotho-history-v1#les-fifa-caf-1964",
-            "fifa-big-count-2006-all-players-v2#lesotho"
+            "fifa-structural-lesotho-history-v1#les-fifa-caf-1964"
           ],
-          "rationale": "FIFA Earth squash_tradition estimate for 2006. Lesotho evidence is time-gated; numeric ratings are project-authored 1-10 game estimates rather than measured sport facts, and results are not automatic calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],

@@ -21,12 +21,14 @@
     "Structural academy/training/youth evidence can inform development and elite support but programme launches are not treated as realised outcomes.",
     "Outcome rankings are not promoted into automatic rating inputs in this batch.",
     "Court count remains outside pre-alpha.",
-    "Sparse periods remain low confidence rather than receiving fabricated neutral evidence."
+    "Sparse periods remain low confidence rather than receiving fabricated neutral evidence.",
+    "Annual observation IDs are limited to dated context through that year. Big Count 2006 is used from 2007 and the Professional Football Report 2023 from 2024. Retrospective descriptions of dated events do not establish original publication dates.",
+    "If no eligible observation remains for the dimension, use only the corresponding batch 2 project prior with low confidence. Later numeric anchors describe retrospective reconstruction and are not dated source observations."
   ],
   "country_notes": {
     "JPN": "JFA history provides institutional, league, training-centre and professionalisation anchors; Big Count 2006 and FIFA Professional 2023 provide quantitative cross-sections.",
     "IND": "Large absolute 2006 participation is separated from low organised density; modern academy/grassroots/Forward/accreditation observations support development without assuming reform targets were achieved.",
-    "MAR": "The Mohammed VI Academy timing conflict is intentionally unresolved: normalized FIFA observations state both 2009 establishment and 2019 opening. Both remain cited and modern development/support confidence is bounded.",
+    "MAR": "The academy dates remain disputed. The 2009 establishment account is qualified from 2009 and the separate 2019 opening account is included from 2019. Neither establishes a precise change in training quality or support.",
     "SEN": "The 1955 period is a low-confidence pre-independence backcast; federation, academy, professional-league, youth-pathway, Big Count and professional-club observations support the modern trajectory."
   }
 }

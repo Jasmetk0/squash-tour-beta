@@ -1,0 +1,45 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-pacific-ofc-wsm-2011-v1",
+  "source_id": "fifa-pacific-ofc-wsm-2011",
+  "source_url": "https://www.oceaniafootball.com/archives-8831/",
+  "source_document_sha256": null,
+  "input_artifact_sha256": "faef380ff5ec26650d7809fa74bd520010594dd17f2283bd8505739f15858d1a",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py",
+  "scope": "National administration after the normalisation period.",
+  "limitations": "The election documents an administrative transition. Local competition and infrastructure have separate dates.",
+  "observations": [
+    {
+      "observation_id": "fifa-pacific-ofc-wsm-2011-v1#wsm-congress-2011",
+      "source_id": "fifa-pacific-ofc-wsm-2011",
+      "source_entity": "Football Federation Samoa",
+      "earth_country_code": "WSM",
+      "historical_entity": "Samoa",
+      "observation_year": 2011,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "OFC reported that the elective congress ended the normalisation process and installed the elected executive.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "association",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "22 March 2011, Samoa congress",
+      "definition_notes": "The election documents an administrative transition. Local competition and infrastructure have separate dates.",
+      "quality_flags": [
+        "context_only",
+        "association_specific_territory"
+      ]
+    }
+  ]
+}

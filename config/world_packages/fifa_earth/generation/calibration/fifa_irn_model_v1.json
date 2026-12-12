@@ -8,10 +8,10 @@
   ],
   "rating_scale": "country_ratings_1_10.v2",
   "evidence_rules": [
-    "Federation established 1946 and FIFA membership 1948 predate simulation start.",
-    "Big Count enters from 2006.",
-    "Professional 2023 uses explicitly reconciled IR IRAN identity; 1,800 players and 16 clubs are time-gated to 2023.",
-    "No rankings or outcomes are calibration targets."
+    "The FIFA table and Iranian bid book became available in 2021. Carry 1920 and 1946 together as disputed context. Membership is a separate event.",
+    "Big Count 2006 is eligible from 2007 for popularity, access and development only.",
+    "Professional 2023 is eligible from 2024 for competition and elite context only. Omitted measures stay missing.",
+    "No rankings or outcomes enter calibration. Anchors remain retrospective estimates. Confidence is low without a relevant count."
   ],
   "anchor_values": {
     "IRN": {
@@ -50,9 +50,126 @@
     }
   },
   "evidence_sources": [
+    "fifa-competitive-balance-2020-irq-jor",
     "afc-iran-bid-2027",
     "fifa-big-count-2006",
-    "fifa-professional-2023"
+    "fifa-professional-2023",
+    "fifa-africa-asia-survey-priors"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "dimensions": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "interpolation": "binary64_linear_nearest_tenth",
+  "annual_evidence": {
+    "entity": "Iran",
+    "territory_note": "Present territory is the mapping target. The annual attributes are retrospective game estimates.",
+    "entity_changes": {},
+    "prior": "fifa-africa-asia-survey-priors-v1#irn-backcast",
+    "ratings": {
+      "squash_popularity": {
+        "observation_ids": [
+          "fifa-iran-founding-context-v1#irn-founded-1920",
+          "fifa-iran-history-v1#irn-federation-1946",
+          "fifa-iran-history-v1#irn-fifa-1948",
+          "fifa-big-count-2006-all-players-v2#iran"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "The 2006 participation estimate informs popularity. Its cell-level directness is unknown.",
+          "2021": "The 2006 participation estimate informs popularity. Its cell-level directness is unknown. Founding dates differ between sources (1920 and 1946). Neither is preferred."
+        }
+      },
+      "squash_access": {
+        "observation_ids": [
+          "fifa-iran-founding-context-v1#irn-founded-1920",
+          "fifa-iran-history-v1#irn-federation-1946",
+          "fifa-iran-history-v1#irn-fifa-1948",
+          "fifa-big-count-2006-registered-v2#iran",
+          "fifa-big-count-2006-clubs-v2#iran"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "Registration and club counts give context for organised access. Registration definitions vary.",
+          "2021": "Registration and club counts give context for organised access. Registration definitions vary. Founding dates differ between sources (1920 and 1946). Neither is preferred."
+        }
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-iran-founding-context-v1#irn-founded-1920",
+          "fifa-iran-history-v1#irn-federation-1946",
+          "fifa-iran-history-v1#irn-fifa-1948",
+          "fifa-big-count-2006-registered-v2#iran",
+          "fifa-big-count-2006-clubs-v2#iran"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "Registration and club counts suggest the scale of organised football. Training quality remains estimated.",
+          "2021": "Registration and club counts suggest the scale of organised football. Training quality remains estimated. Founding dates differ between sources (1920 and 1946). Neither is preferred."
+        }
+      },
+      "competition_quality": {
+        "observation_ids": [
+          "fifa-iran-founding-context-v1#irn-founded-1920",
+          "fifa-iran-history-v1#irn-federation-1946",
+          "fifa-iran-history-v1#irn-fifa-1948",
+          "fifa-professional-2023-players-v2#ir-iran-p31",
+          "fifa-professional-2023-clubs-v2#ir-iran-p31"
+        ],
+        "medium_from": 2024,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2021": "Institutional context only. Founding dates differ between sources (1920 and 1946). Neither is preferred.",
+          "2024": "Professional player and club counts describe the scale of competition. Quality remains estimated. Founding dates differ between sources (1920 and 1946). Neither is preferred."
+        }
+      },
+      "elite_support": {
+        "observation_ids": [
+          "fifa-iran-founding-context-v1#irn-founded-1920",
+          "fifa-iran-history-v1#irn-federation-1946",
+          "fifa-iran-history-v1#irn-fifa-1948",
+          "fifa-professional-2023-players-v2#ir-iran-p31",
+          "fifa-professional-2023-clubs-v2#ir-iran-p31"
+        ],
+        "medium_from": 2024,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2021": "Institutional context only. Founding dates differ between sources (1920 and 1946). Neither is preferred.",
+          "2024": "Professional player and club counts inform the scale of the elite system. Support remains estimated. Founding dates differ between sources (1920 and 1946). Neither is preferred."
+        }
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-iran-founding-context-v1#irn-founded-1920",
+          "fifa-iran-history-v1#irn-federation-1946",
+          "fifa-iran-history-v1#irn-fifa-1948"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2021": "Institutional context only. Founding dates differ between sources (1920 and 1946). Neither is preferred."
+        }
+      }
+    },
+    "conflicting_dates": [
+      [
+        "fifa-iran-founding-context-v1#irn-founded-1920",
+        "fifa-iran-history-v1#irn-federation-1946"
+      ]
+    ]
+  }
 }

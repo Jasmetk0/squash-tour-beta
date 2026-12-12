@@ -5657,16 +5657,14 @@
         "squash_popularity": {
           "value": 7.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "saff-history",
-            "fifa-big-count-2006"
+            "saff-history"
           ],
           "observation_ids": [
-            "fifa-structural-saff-history-v1#sau-saff-founded-1955",
-            "fifa-big-count-2006-all-players-v2#saudi-arabia"
+            "fifa-structural-saff-history-v1#sau-saff-founded-1955"
           ],
-          "rationale": "FIFA Earth Saudi Arabia squash_popularity estimate for 2006. SAFF institutional milestones are separated from 2006 participation and 2023 professional ecosystem evidence. Large professional counts do not mechanically produce world-leading ratings, and rankings/titles are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5675,17 +5673,14 @@
         "squash_access": {
           "value": 6.9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "saff-history",
-            "fifa-big-count-2006"
+            "saff-history"
           ],
           "observation_ids": [
-            "fifa-structural-saff-history-v1#sau-saff-founded-1955",
-            "fifa-big-count-2006-registered-v2#saudi-arabia",
-            "fifa-big-count-2006-clubs-v2#saudi-arabia"
+            "fifa-structural-saff-history-v1#sau-saff-founded-1955"
           ],
-          "rationale": "FIFA Earth Saudi Arabia squash_access estimate for 2006. SAFF institutional milestones are separated from 2006 participation and 2023 professional ecosystem evidence. Large professional counts do not mechanically produce world-leading ratings, and rankings/titles are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5694,17 +5689,14 @@
         "development_quality": {
           "value": 6.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "saff-history",
-            "fifa-big-count-2006"
+            "saff-history"
           ],
           "observation_ids": [
-            "fifa-structural-saff-history-v1#sau-saff-founded-1955",
-            "fifa-big-count-2006-registered-v2#saudi-arabia",
-            "fifa-big-count-2006-clubs-v2#saudi-arabia"
+            "fifa-structural-saff-history-v1#sau-saff-founded-1955"
           ],
-          "rationale": "FIFA Earth Saudi Arabia development_quality estimate for 2006. SAFF institutional milestones are separated from 2006 participation and 2023 professional ecosystem evidence. Large professional counts do not mechanically produce world-leading ratings, and rankings/titles are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -7730,18 +7722,15 @@
         "competition_quality": {
           "value": 8.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "saff-history",
-            "fifa-professional-2023"
+            "saff-history"
           ],
           "observation_ids": [
             "fifa-structural-saff-history-v1#sau-saff-founded-1955",
-            "fifa-structural-saff-history-v1#sau-fifa-recognized-1956",
-            "fifa-professional-2023-players-v2#saudi-arabia-p52",
-            "fifa-professional-2023-clubs-v2#saudi-arabia-p52"
+            "fifa-structural-saff-history-v1#sau-fifa-recognized-1956"
           ],
-          "rationale": "FIFA Earth Saudi Arabia competition_quality estimate for 2023. SAFF institutional milestones are separated from 2006 participation and 2023 professional ecosystem evidence. Large professional counts do not mechanically produce world-leading ratings, and rankings/titles are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7750,18 +7739,15 @@
         "elite_support": {
           "value": 8.6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "saff-history",
-            "fifa-professional-2023"
+            "saff-history"
           ],
           "observation_ids": [
             "fifa-structural-saff-history-v1#sau-saff-founded-1955",
-            "fifa-structural-saff-history-v1#sau-fifa-recognized-1956",
-            "fifa-professional-2023-players-v2#saudi-arabia-p52",
-            "fifa-professional-2023-clubs-v2#saudi-arabia-p52"
+            "fifa-structural-saff-history-v1#sau-fifa-recognized-1956"
           ],
-          "rationale": "FIFA Earth Saudi Arabia elite_support estimate for 2023. SAFF institutional milestones are separated from 2006 participation and 2023 professional ecosystem evidence. Large professional counts do not mechanically produce world-leading ratings, and rankings/titles are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

@@ -85,8 +85,8 @@ def test_fifa_first_reviewed_country_histories_are_complete_and_resolvable():
     assert set(bundle.research.countries) == {"CZE", "SVK", "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF", "BRA", "DEU", "ISL", "SMR", "ARG", "MEX", "AUS", "NZL", "FJI", "PNG", "SLB", "COK", "ASM", "PYF", "NCL", "WSM", "TON", "VUT", "FRA", "ESP", "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE", "NOR", "FIN", "HRV", "SVN", "POL", "ROU", "UKR", "LTU", "LVA", "EST", "CAN", "GRC", "SRB", "CHL", "HUN", "ISR", "BGR", "KAZ", "CHN", "TUR", "KOR", "THA", "COL", "CYP", "ECU", "IRL", "EGY", "MYS", "SAU", "ARE", "QAT", "OMN", "GHA", "NGA", "KEN", "UGA", "TZA", "ZMB", "ZWE", "MWI", "BWA", "NAM", "SWZ", "MOZ", "AGO", "LSO", "CMR", "BEN", "GAB", "MUS", "MDG", "SYC", "RWA", "BDI", "GMB", "CPV", "DJI", "COM", "GNQ", "GNB", "STP", "GIN", "LBR", "SLE", "TGO", "BFA", "MLI", "MRT", "NER", "TCD", "ETH", "ERI", "SDN", "SSD", "DZA", "CIV", "TUN", "LBY", "IRQ", "JOR", "LBN", "SYR", "PSE", "BHR", "KWT", "YEM", "IRN", "AFG", "BGD", "NPL", "LKA", "BTN", "MDV", "MNG", "KHM", "MMR", "LAO", "BRN", "VNM", "UZB", "TJK", "TKM", "KGZ", "GEO", "ARM", "AZE", "ALB", "MDA", "MKD", "BIH", "BLR", "MLT", "LUX", "CRI", "JAM", "TTO", "PAN", "DOM", "GTM", "HND", "SLV", "NIC", "BLZ", "HTI", "PER", "BOL", "PRY", "URY", "VEN", "GUY", "CUB", "SUR", "BHS", "BRB", "GRD", "DMA", "ATG", "LCA", "VCT", "KNA", "VGB", "TCA", "AIA", "BMU", "CYM", "VIR", "ABW", "PRI", "AND", "MNE", "LIE", "GIB", "MCO", "XKX", "HKG", "MAC", "TWN", "PRK", "GUM", "CUW", "TLS", "SOM", "CAF", "COD", "COG", "FSM", "RUS", "KIR", "MHL", "PLW", "ALA", "ATA", "NRU", "TUV", "GBR", "IDN", "PAK", "PHL", "SGP", "MNP", "NFK", "ATF", "BVT", "HMD", "SGS", "PCN", "UMI", "GGY", "JEY", "BLM", "MAF", "GLP", "MTQ", "GUF", "REU", "MYT", "SPM", "CCK", "CXR", "NIU", "TKL", "BES", "SXM", "FLK", "IOT", "SHN", "MSR", "GRL", "SJM", "ESH", "IMN", "VAT", "WLF"}
     assert bundle.research.data_cutoff.isoformat() == "2026-10-03"
     assert len(bundle.research.countries) == 250
-    assert len(bundle.datasets) == 318
-    assert len(bundle.observations) == 2081
+    assert len(bundle.datasets) == 356
+    assert len(bundle.observations) == 2159
 
     for code in ("CZE", "SVK"):
         history = bundle.research.countries[code]
@@ -103,7 +103,8 @@ def test_fifa_first_reviewed_country_histories_are_complete_and_resolvable():
                 assert rating.observation_ids
                 assert all(item in bundle.observations for item in rating.observation_ids)
 
-    assert bundle.research.countries["CZE"].years[2006].ratings["squash_access"].confidence == "medium"
+    assert bundle.research.countries["CZE"].years[2006].ratings["squash_access"].confidence == "low"
+    assert bundle.research.countries["CZE"].years[2007].ratings["squash_access"].confidence == "medium"
     assert bundle.research.countries["SVK"].years[2018].ratings["development_quality"].confidence == "medium"
 
 
@@ -146,6 +147,57 @@ def test_fifa_second_reviewed_batch_is_complete_resolvable_and_preserves_conflic
     assert sen.years[2020].ratings["development_quality"].confidence == "medium"
 
 
+def test_fifa_review_batches_separate_later_evidence_and_unobserved_priors():
+    from scripts.audit_fifa_history import chronology
+
+    bundle = load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
+    review = chronology(bundle)["citations_for_review"]
+    for code in ("JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF"):
+        batch = 3 if code in {"FRO", "USA", "ZAF"} else 2
+        history = bundle.research.countries[code]
+        assert code not in review
+        for year, entry in history.years.items():
+            for name, rating in entry.ratings.items():
+                # The last year contains the reviewed candidates for this dimension.
+                # Independently check both early exclusion and on-time inclusion.
+                candidates = history.years[2026].ratings[name].observation_ids
+                eligible = []
+                for key in candidates:
+                    observation = bundle.observations[key]
+                    assert observation.observation_year is not None
+                    if observation.observation_year > year:
+                        continue
+                    if observation.source_id == "fifa-professional-2023" and year < 2024:
+                        continue
+                    if observation.source_id == "fifa-big-count-2006" and year < 2007:
+                        continue
+                    eligible.append(key)
+                if not eligible:
+                    eligible = [f"fifa-batch{batch}-history-priors-v1#{code.lower()}-baseline"]
+                    prior = bundle.observations[eligible[0]]
+                    assert prior.measurement_type == "project_authored_assumption"
+                    assert prior.earth_country_code == code
+                    assert prior.observation_year is None
+                    assert prior.numeric_value is None
+                    assert rating.confidence == "low"
+                assert rating.observation_ids == eligible
+                assert set(rating.source_ids) == {
+                    bundle.observations[key].source_id for key in eligible
+                }
+
+    jpn = bundle.research.countries["JPN"].years
+    assert "fifa-structural-jfa-history-v1#jpn-jleague-launch-1993" in (
+        jpn[1993].ratings["competition_quality"].observation_ids
+    )
+    assert "fifa-professional-2023" in jpn[2024].ratings["competition_quality"].source_ids
+    assert "fifa-big-count-2006" in jpn[2007].ratings["squash_access"].source_ids
+    mar = bundle.research.countries["MAR"].years
+    assert mar[2009].ratings["development_quality"].source_ids == ["fifa-morocco-academy-2009"]
+    assert mar[2009].ratings["development_quality"].confidence == "low"
+    assert "disputed" in mar[2009].ratings["development_quality"].rationale
+    assert len(mar[2019].ratings["development_quality"].observation_ids) == 2
+
+
 def test_fifa_third_reviewed_batch_uses_shards_and_preserves_structural_breaks():
     bundle = load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
     batch = {"FRO", "USA", "ZAF"}
@@ -179,9 +231,15 @@ def test_fifa_third_reviewed_batch_uses_shards_and_preserves_structural_breaks()
     assert usa.years[1996].ratings["competition_quality"].value > (
         usa.years[1984].ratings["competition_quality"].value
     )
-    assert "fifa-structural-ussoccer-timeline-v1#usa-nasl-collapse-1984" in (
-        usa.years[1984].ratings["competition_quality"].observation_ids
-    )
+    cessation = "fifa-structural-ussoccer-timeline-v1#usa-nasl-cessation-1985"
+    for name in ("competition_quality", "elite_support", "squash_tradition"):
+        assert cessation not in usa.years[1984].ratings[name].observation_ids
+        assert cessation in usa.years[1985].ratings[name].observation_ids
+    assert "ussoccer-training-center" not in usa.years[2023].ratings["development_quality"].source_ids
+    assert "groundbreaking only" in usa.years[2024].ratings["development_quality"].rationale
+    assert fro.years[1985].ratings["squash_access"].observation_ids == [
+        "fifa-batch3-history-priors-v1#fro-baseline"
+    ]
 
     zaf = bundle.research.countries["ZAF"]
     assert zaf.years[1961].ratings["competition_quality"].value < (
@@ -322,10 +380,15 @@ def test_fifa_oceania_sparse_batch_preserves_access_scale_and_missingness():
     fji = bundle.research.countries["FJI"]
     assert fji.years[2006].ratings["squash_access"].value >= 8.0
     assert fji.years[2026].ratings["elite_support"].value > fji.years[2023].ratings["elite_support"].value
-    assert {
+    professional = {
         "fifa-professional-2023-players-v2#fiji-p189",
         "fifa-professional-2023-clubs-v2#fiji-p189",
-    }.issubset(set(fji.years[2023].ratings["competition_quality"].observation_ids))
+    }
+    for name in ("development_quality", "competition_quality", "elite_support"):
+        assert professional.isdisjoint(fji.years[2023].ratings[name].observation_ids)
+        assert professional.issubset(fji.years[2024].ratings[name].observation_ids)
+        assert fji.years[2023].ratings[name].confidence == "low"
+        assert fji.years[2024].ratings[name].confidence == "medium"
 
     png = bundle.research.countries["PNG"]
     assert png.years[2006].ratings["squash_access"].value < fji.years[2006].ratings["squash_access"].value
@@ -379,18 +442,24 @@ def test_fifa_oceania_association_identity_batch_preserves_governance_and_territ
     assert asm.years[2007].ratings["elite_support"].value > (
         asm.years[2005].ratings["elite_support"].value
     )
-    assert "fifa-structural-ofc-american-samoa-normalisation-v1#asm-normalisation-start-2005" in (
-        asm.years[2005].ratings["elite_support"].observation_ids
-    )
+    # The 2005 lease documents the committee then. The later account of
+    # the governance transition cannot be cited before its 2007 report.
+    committee = "fifa-pacific-ofc-asm-2005-v1#asm-committee-active-2005"
+    retrospective = "fifa-structural-ofc-american-samoa-normalisation-v1#asm-normalisation-start-2005"
+    assert committee in asm.years[2005].ratings["elite_support"].observation_ids
+    assert retrospective not in asm.years[2006].ratings["elite_support"].observation_ids
+    assert retrospective in asm.years[2007].ratings["elite_support"].observation_ids
 
     pyf = bundle.research.countries["PYF"]
     assert pyf.years[2006].ratings["squash_access"].value >= 8.0
     assert pyf.years[2025].ratings["development_quality"].value > (
         pyf.years[2023].ratings["development_quality"].value
     )
-    assert "fifa-structural-fifa-tahiti-development-2026-v1#pyf-talent-academy-2025" in (
-        pyf.years[2025].ratings["development_quality"].observation_ids
-    )
+    milestone = "fifa-pacific-fifa-pyf-2025-v1#pyf-talent-academy-2025"
+    retrospective = "fifa-structural-fifa-tahiti-development-2026-v1#pyf-talent-academy-2025"
+    assert milestone in pyf.years[2025].ratings["development_quality"].observation_ids
+    assert retrospective not in pyf.years[2025].ratings["development_quality"].observation_ids
+    assert retrospective in pyf.years[2026].ratings["development_quality"].observation_ids
     assert "metropolitan France" in pyf.years[2026].territory_mapping_note
 
     ncl = bundle.research.countries["NCL"]
@@ -439,8 +508,14 @@ def test_fifa_wsm_ton_vut_batch_is_complete_and_dimensionally_temporal():
         wsm.years[2005].ratings["squash_popularity"].observation_ids
     )
     assert "fifa-big-count-2006-all-players-v2#samoa" in (
-        wsm.years[2006].ratings["squash_popularity"].observation_ids
+        wsm.years[2007].ratings["squash_popularity"].observation_ids
     )
+    for code in batch:
+        for name in ("squash_popularity", "squash_access"):
+            years = bundle.research.countries[code].years
+            assert "fifa-big-count-2006" not in years[2006].ratings[name].source_ids
+            assert years[2006].ratings[name].confidence == "low"
+            assert "fifa-big-count-2006" in years[2007].ratings[name].source_ids
     assert wsm.years[2010].ratings["elite_support"].value < (
         wsm.years[2006].ratings["elite_support"].value
     )
@@ -518,16 +593,16 @@ def test_fifa_fra_esp_batch_is_complete_and_temporally_dimensioned():
     assert "fifa-structural-fff-history-v1#fra-dtn-training-plan-1970" not in fra.years[1969].ratings["development_quality"].observation_ids
     assert "fifa-structural-fff-history-v1#fra-dtn-training-plan-1970" in fra.years[1970].ratings["development_quality"].observation_ids
     assert "fifa-big-count-2006-all-players-v2#france" not in fra.years[2005].ratings["squash_popularity"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#france" in fra.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#france" in fra.years[2007].ratings["squash_popularity"].observation_ids
     assert "fifa-professional-2023-players-v2#france-p221" not in fra.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-players-v2#france-p221" in fra.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-players-v2#france-p221" in fra.years[2024].ratings["competition_quality"].observation_ids
 
     esp = bundle.research.countries["ESP"]
     assert "fifa-structural-rfef-ciudad-futbol-v1#esp-ciudad-inaugurated-2003" not in esp.years[2002].ratings["development_quality"].observation_ids
     assert "fifa-structural-rfef-ciudad-futbol-v1#esp-ciudad-inaugurated-2003" in esp.years[2003].ratings["development_quality"].observation_ids
     assert "fifa-structural-rfef-talent-development-2026-v1#esp-national-talent-process-2026" not in esp.years[2025].ratings["development_quality"].observation_ids
     assert "fifa-structural-rfef-talent-development-2026-v1#esp-national-talent-process-2026" in esp.years[2026].ratings["development_quality"].observation_ids
-    assert "fifa-big-count-2006-clubs-v2#spain" in esp.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-clubs-v2#spain" in esp.years[2007].ratings["squash_access"].observation_ids
 
 
 def test_atp_complete_histories_are_evidence_resolvable_and_temporally_bounded():
@@ -1767,9 +1842,9 @@ def test_fifa_ita_nld_bel_prt_batch_is_complete_and_temporally_gated():
                 assert rating.calibration_model_id == "fifa-earth-country-history-ita-nld-bel-prt.v1"
                 assert rating.observation_ids
                 assert all(item in bundle.observations for item in rating.observation_ids)
-                if year_number < 2006:
+                if year_number < 2007:
                     assert rating.confidence == "low"
-                if year_number < 2023:
+                if year_number < 2024:
                     assert "fifa-professional-2023" not in rating.source_ids
                     assert not any(
                         item.startswith("fifa-professional-2023-")
@@ -1804,9 +1879,9 @@ def test_fifa_aut_dnk_swe_che_batch_is_complete_comparable_and_temporally_gated(
                 assert rating.calibration_model_id == "fifa-earth-country-history-aut-dnk-swe-che.v1"
                 assert rating.observation_ids
                 assert all(item in bundle.observations for item in rating.observation_ids)
-                if year_number < 2006:
+                if year_number < 2007:
                     assert rating.confidence == "low"
-                if year_number < 2023:
+                if year_number < 2024:
                     assert "fifa-professional-2023" not in rating.source_ids
                     assert not any(
                         item.startswith("fifa-professional-2023-")
@@ -1840,10 +1915,10 @@ def test_fifa_nor_fin_hrv_svn_batch_preserves_governance_and_evidence_gating():
                 assert rating.calibration_model_id == "fifa-earth-country-history-nor-fin-hrv-svn.v1"
                 assert rating.observation_ids
                 assert all(item in bundle.observations for item in rating.observation_ids)
-                if year_number < 2006:
+                if year_number < 2007:
                     assert "fifa-big-count-2006" not in rating.source_ids
                     assert not any(item.startswith("fifa-big-count-2006-") for item in rating.observation_ids)
-                if year_number < 2023:
+                if year_number < 2024:
                     assert "fifa-professional-2023" not in rating.source_ids
                     assert not any(item.startswith("fifa-professional-2023-") for item in rating.observation_ids)
 
@@ -1895,9 +1970,9 @@ def test_fifa_pol_rou_ukr_ltu_batch_preserves_soviet_transitions_and_gating():
                 assert rating.calibration_model_id == "fifa-earth-country-history-pol-rou-ukr-ltu.v1"
                 assert rating.observation_ids
                 assert all(item in bundle.observations for item in rating.observation_ids)
-                if year_number < 2006:
+                if year_number < 2007:
                     assert "fifa-big-count-2006" not in rating.source_ids
-                if year_number < 2023:
+                if year_number < 2024:
                     assert "fifa-professional-2023" not in rating.source_ids
 
     pol = bundle.research.countries["POL"]
@@ -1987,9 +2062,9 @@ def test_baltic_lva_est_fifa_and_atp_histories_keep_soviet_context_and_sport_spe
                 assert rating.calibration_model_id == "fifa-earth-lva-est-model.v1"
                 assert rating.observation_ids
                 assert all(item in fifa.observations for item in rating.observation_ids)
-                if year_number < 2006:
+                if year_number < 2007:
                     assert "fifa-big-count-2006" not in rating.source_ids
-                if year_number < 2023:
+                if year_number < 2024:
                     assert "fifa-professional-2023" not in rating.source_ids
 
         for year_number, year in atp_history.years.items():
@@ -2089,21 +2164,21 @@ def test_fifa_can_history_is_complete_temporally_gated_and_conservative():
             assert rating.calibration_model_id == "fifa-earth-can-model.v1"
             assert rating.observation_ids
             assert all(item in bundle.observations for item in rating.observation_ids)
-            if year_number < 2006:
+            if year_number < 2007:
                 assert "fifa-big-count-2006" not in rating.source_ids
-            if year_number < 2023:
+            if year_number < 2024:
                 assert "fifa-professional-2023" not in rating.source_ids
             if year_number < 2026:
                 assert "canada-soccer-about-2026" not in rating.source_ids
 
     assert "fifa-big-count-2006-registered-v2#canada" not in can.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#canada" in can.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#canada" in can.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-structural-canada-soccer-development-v1#can-ltpd-2008" not in can.years[2007].ratings["development_quality"].observation_ids
     assert "fifa-structural-canada-soccer-development-v1#can-ltpd-2008" in can.years[2008].ratings["development_quality"].observation_ids
     assert can.years[2015].ratings["development_quality"].value > can.years[2013].ratings["development_quality"].value
     assert can.years[2019].ratings["competition_quality"].value > can.years[2015].ratings["competition_quality"].value
     assert "fifa-professional-2023-clubs-v2#canada-p138" not in can.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#canada-p138" in can.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#canada-p138" in can.years[2024].ratings["competition_quality"].observation_ids
     assert "fifa-structural-canada-soccer-current-2026-v1#can-clubs-2026" not in can.years[2025].ratings["squash_access"].observation_ids
     assert "fifa-structural-canada-soccer-current-2026-v1#can-clubs-2026" in can.years[2026].ratings["squash_access"].observation_ids
     assert max(r.value for r in can.years[2026].ratings.values()) < 9.0
@@ -2123,17 +2198,17 @@ def test_fifa_grc_history_uses_time_gated_global_and_structural_evidence():
             assert rating.calibration_model_id == "fifa-earth-grc-model.v1"
             assert rating.observation_ids
             assert all(item in bundle.observations for item in rating.observation_ids)
-            if year_number < 2006:
+            if year_number < 2007:
                 assert "fifa-big-count-2006" not in rating.source_ids
-            if year_number < 2023:
+            if year_number < 2024:
                 assert "fifa-professional-2023" not in rating.source_ids
 
     assert "fifa-structural-hff-history-v1#gre-european-final-host-1971" not in grc.years[1970].ratings["competition_quality"].observation_ids
     assert "fifa-structural-hff-history-v1#gre-european-final-host-1971" in grc.years[1971].ratings["competition_quality"].observation_ids
     assert "fifa-big-count-2006-registered-v2#greece" not in grc.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#greece" in grc.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#greece" in grc.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-professional-2023-clubs-v2#greece-p225" not in grc.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#greece-p225" in grc.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#greece-p225" in grc.years[2024].ratings["competition_quality"].observation_ids
     assert max(r.value for r in grc.years[2026].ratings.values()) < 9.0
 
 
@@ -2184,17 +2259,17 @@ def test_fifa_srb_history_preserves_predecessor_context_and_global_data_gating()
             assert rating.calibration_model_id == "fifa-earth-srb-model.v1"
             assert rating.observation_ids
             assert all(item in bundle.observations for item in rating.observation_ids)
-            if year_number < 2006:
+            if year_number < 2007:
                 assert "fifa-big-count-2006" not in rating.source_ids
-            if year_number < 2023:
+            if year_number < 2024:
                 assert "fifa-professional-2023" not in rating.source_ids
 
     assert "fifa-structural-fss-history-v1#srb-independent-transition-2006" not in srb.years[2005].ratings["elite_support"].observation_ids
     assert "fifa-structural-fss-history-v1#srb-independent-transition-2006" in srb.years[2006].ratings["elite_support"].observation_ids
     assert "fifa-big-count-2006-registered-v2#serbia" not in srb.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#serbia" in srb.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#serbia" in srb.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-professional-2023-clubs-v2#serbia-p250" not in srb.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#serbia-p250" in srb.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#serbia-p250" in srb.years[2024].ratings["competition_quality"].observation_ids
     assert max(r.value for r in srb.years[2026].ratings.values()) < 9.0
 
 
@@ -2239,17 +2314,17 @@ def test_fifa_chl_history_keeps_global_and_2026_infrastructure_evidence_time_gat
             assert rating.calibration_model_id == "fifa-earth-chl-model.v1"
             assert rating.observation_ids
             assert all(item in bundle.observations for item in rating.observation_ids)
-            if year_number < 2006:
+            if year_number < 2007:
                 assert "fifa-big-count-2006" not in rating.source_ids
-            if year_number < 2023:
+            if year_number < 2024:
                 assert "fifa-professional-2023" not in rating.source_ids
             if year_number < 2026:
                 assert "anfp-chile-forward-2026" not in rating.source_ids
 
     assert "fifa-big-count-2006-registered-v2#chile" not in chl.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#chile" in chl.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#chile" in chl.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-professional-2023-clubs-v2#chile-p174" not in chl.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#chile-p174" in chl.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#chile-p174" in chl.years[2024].ratings["competition_quality"].observation_ids
     assert "fifa-structural-chile-forward-2026-v1#chl-high-performance-complex-2026" not in chl.years[2025].ratings["development_quality"].observation_ids
     assert "fifa-structural-chile-forward-2026-v1#chl-high-performance-complex-2026" in chl.years[2026].ratings["development_quality"].observation_ids
     assert max(r.value for r in chl.years[2026].ratings.values()) < 9.0
@@ -2311,9 +2386,9 @@ def test_four_country_acceleration_batch_is_complete_resolvable_and_time_gated()
 
     hun = fifa.research.countries["HUN"]
     assert "fifa-big-count-2006-registered-v2#hungary" not in hun.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#hungary" in hun.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#hungary" in hun.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-professional-2023-clubs-v2#hungary-p226" not in hun.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#hungary-p226" in hun.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#hungary-p226" in hun.years[2024].ratings["competition_quality"].observation_ids
 
     isr = fifa.research.countries["ISR"]
     assert "fifa-structural-uefa-israel-history-v1#isr-afc-admission-1956" not in isr.years[1955].ratings["competition_quality"].observation_ids
@@ -2366,11 +2441,11 @@ def test_accelerated_bgr_kaz_fro_fji_batch_is_complete_and_time_gated():
     assert bgr.years[1955].historical_entity == "People's Republic of Bulgaria"
     assert bgr.years[1990].historical_entity == "Bulgaria"
     assert "fifa-big-count-2006-registered-v2#bulgaria" not in bgr.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#bulgaria" in bgr.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#bulgaria" in bgr.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-structural-uefa-bulgaria-history-v1#bgr-house-of-football-2016" not in bgr.years[2015].ratings["development_quality"].observation_ids
     assert "fifa-structural-uefa-bulgaria-history-v1#bgr-house-of-football-2016" in bgr.years[2016].ratings["development_quality"].observation_ids
     assert "fifa-professional-2023-clubs-v2#bulgaria-p212" not in bgr.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#bulgaria-p212" in bgr.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#bulgaria-p212" in bgr.years[2024].ratings["competition_quality"].observation_ids
 
     kaz = fifa.research.countries["KAZ"]
     assert "Soviet" in kaz.years[1990].historical_entity
@@ -2382,7 +2457,7 @@ def test_accelerated_bgr_kaz_fro_fji_batch_is_complete_and_time_gated():
     assert "fifa-structural-uefa-kazakhstan-history-v1#kaz-uefa-member-2002" not in kaz.years[2001].ratings["competition_quality"].observation_ids
     assert "fifa-structural-uefa-kazakhstan-history-v1#kaz-uefa-member-2002" in kaz.years[2002].ratings["competition_quality"].observation_ids
     assert "fifa-professional-2023-clubs-v2#kazakhstan-p230" not in kaz.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#kazakhstan-p230" in kaz.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#kazakhstan-p230" in kaz.years[2024].ratings["competition_quality"].observation_ids
 
     for code, model_id in {
         "FRO": "atp-earth-fro-model.v1",
@@ -2441,11 +2516,11 @@ def test_accelerated_chn_tur_png_wsm_batch_is_complete_and_time_gated():
     assert "fifa-structural-china-cup-v1#chn-national-cup-1956" not in chn.years[1955].ratings["competition_quality"].observation_ids
     assert "fifa-structural-china-cup-v1#chn-national-cup-1956" in chn.years[1956].ratings["competition_quality"].observation_ids
     assert "fifa-big-count-2006-registered-v2#china-pr" not in chn.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#china-pr" in chn.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#china-pr" in chn.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-structural-china-development-v1#chn-grassroots-silver-2018" not in chn.years[2017].ratings["development_quality"].observation_ids
     assert "fifa-structural-china-development-v1#chn-grassroots-silver-2018" in chn.years[2018].ratings["development_quality"].observation_ids
     assert "fifa-professional-2023-clubs-v2#china-pr-p25" not in chn.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#china-pr-p25" in chn.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#china-pr-p25" in chn.years[2024].ratings["competition_quality"].observation_ids
     assert "fifa-structural-china-youth-2026-v1#chn-youth-three-star-2026" not in chn.years[2025].ratings["development_quality"].observation_ids
     assert "fifa-structural-china-youth-2026-v1#chn-youth-three-star-2026" in chn.years[2026].ratings["development_quality"].observation_ids
 
@@ -2459,7 +2534,7 @@ def test_accelerated_chn_tur_png_wsm_batch_is_complete_and_time_gated():
     assert "fifa-structural-turkiye-history-v1#tur-national-centre-2014" not in tur.years[2013].ratings["elite_support"].observation_ids
     assert "fifa-structural-turkiye-history-v1#tur-national-centre-2014" in tur.years[2014].ratings["elite_support"].observation_ids
     assert "fifa-professional-2023-clubs-v2#turkiye-p256" not in tur.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#turkiye-p256" in tur.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#turkiye-p256" in tur.years[2024].ratings["competition_quality"].observation_ids
 
     for code, model_id in {
         "PNG": "atp-earth-png-model.v1",
@@ -2522,15 +2597,15 @@ def test_fifa_kor_tha_accelerated_batch_is_complete_and_time_gated():
     assert "fifa-structural-kfa-history-v1#kor-professional-league-1983" not in kor.years[1982].ratings["competition_quality"].observation_ids
     assert "fifa-structural-kfa-history-v1#kor-professional-league-1983" in kor.years[1983].ratings["competition_quality"].observation_ids
     assert "fifa-big-count-2006-registered-v2#korea-republic" not in kor.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#korea-republic" in kor.years[2006].ratings["squash_access"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#korea-republic-p36" in kor.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#korea-republic" in kor.years[2007].ratings["squash_access"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#korea-republic-p36" in kor.years[2024].ratings["competition_quality"].observation_ids
 
     tha = bundle.research.countries["THA"]
     assert "fifa-big-count-2006-registered-v2#thailand" not in tha.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#thailand" in tha.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#thailand" in tha.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-structural-thailand-grassroots-v1#tha-grassroots-silver-2022" not in tha.years[2021].ratings["development_quality"].observation_ids
     assert "fifa-structural-thailand-grassroots-v1#tha-grassroots-silver-2022" in tha.years[2022].ratings["development_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#thailand-p57" in tha.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#thailand-p57" in tha.years[2024].ratings["competition_quality"].observation_ids
 
     assert max(r.value for r in kor.years[2026].ratings.values()) < 9.0
     assert max(r.value for r in tha.years[2026].ratings.values()) < 9.0
@@ -2595,9 +2670,9 @@ def test_accelerated_col_cyp_cok_ncl_batch_is_complete_and_time_gated():
 
     col = fifa.research.countries["COL"]
     assert "fifa-big-count-2006-registered-v2#colombia" not in col.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#colombia" in col.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#colombia" in col.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-professional-2023-clubs-v2#colombia-p175" not in col.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#colombia-p175" in col.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#colombia-p175" in col.years[2024].ratings["competition_quality"].observation_ids
 
     cyp = fifa.research.countries["CYP"]
     assert "British Cyprus" in cyp.years[1959].historical_entity
@@ -2605,9 +2680,9 @@ def test_accelerated_col_cyp_cok_ncl_batch_is_complete_and_time_gated():
     assert "fifa-structural-cyprus-history-v1#cyp-uefa-member-1962" not in cyp.years[1961].ratings["competition_quality"].observation_ids
     assert "fifa-structural-cyprus-history-v1#cyp-uefa-member-1962" in cyp.years[1962].ratings["competition_quality"].observation_ids
     assert "fifa-big-count-2006-registered-v2#cyprus" not in cyp.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#cyprus" in cyp.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#cyprus" in cyp.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-professional-2023-clubs-v2#cyprus-p214" not in cyp.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#cyprus-p214" in cyp.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#cyprus-p214" in cyp.years[2024].ratings["competition_quality"].observation_ids
     assert "fifa-structural-cyprus-history-v1#cyp-current-club-structure-2026" not in cyp.years[2025].ratings["squash_access"].observation_ids
     assert "fifa-structural-cyprus-history-v1#cyp-current-club-structure-2026" in cyp.years[2026].ratings["squash_access"].observation_ids
 
@@ -2667,18 +2742,22 @@ def test_accelerated_ecu_irl_asm_vut_batch_is_complete_and_time_gated():
                 assert all(item in fifa.observations for item in rating.observation_ids)
 
     ecu = fifa.research.countries["ECU"]
-    assert "fifa-big-count-2006-registered-v2#ecuador" not in ecu.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#ecuador" in ecu.years[2006].ratings["squash_access"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#ecuador-p176" not in ecu.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#ecuador-p176" in ecu.years[2023].ratings["competition_quality"].observation_ids
+    registered = "fifa-big-count-2006-registered-v2#ecuador"
+    clubs = "fifa-professional-2023-clubs-v2#ecuador-p176"
+    for year in (2005, 2006):
+        assert registered not in ecu.years[year].ratings["squash_access"].observation_ids
+    assert registered in ecu.years[2007].ratings["squash_access"].observation_ids
+    for year in (2022, 2023):
+        assert clubs not in ecu.years[year].ratings["competition_quality"].observation_ids
+    assert clubs in ecu.years[2024].ratings["competition_quality"].observation_ids
 
     irl = fifa.research.countries["IRL"]
     assert "fifa-big-count-2006-registered-v2#republic-of-ireland" not in irl.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#republic-of-ireland" in irl.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#republic-of-ireland" in irl.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-structural-ireland-hq-2007-v1#irl-national-campus-hq-2007" not in irl.years[2006].ratings["development_quality"].observation_ids
     assert "fifa-structural-ireland-hq-2007-v1#irl-national-campus-hq-2007" in irl.years[2007].ratings["development_quality"].observation_ids
     assert "fifa-professional-2023-clubs-v2#republic-of-ireland-p245" not in irl.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#republic-of-ireland-p245" in irl.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#republic-of-ireland-p245" in irl.years[2024].ratings["competition_quality"].observation_ids
 
     for code, model_id in {
         "ASM": "atp-earth-asm-model.v1",
@@ -2743,17 +2822,17 @@ def test_accelerated_egy_mys_dual_world_batch_is_complete_and_time_gated():
     assert "fifa-structural-egypt-history-v1#egy-caf-affiliation-1957" not in egy_f.years[1956].ratings["competition_quality"].observation_ids
     assert "fifa-structural-egypt-history-v1#egy-caf-affiliation-1957" in egy_f.years[1957].ratings["competition_quality"].observation_ids
     assert "fifa-big-count-2006-registered-v2#egypt" not in egy_f.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#egypt" in egy_f.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#egypt" in egy_f.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-structural-egypt-hq-2021-v1#egy-new-headquarters-2021" not in egy_f.years[2020].ratings["development_quality"].observation_ids
     assert "fifa-structural-egypt-hq-2021-v1#egy-new-headquarters-2021" in egy_f.years[2021].ratings["development_quality"].observation_ids
     assert "fifa-professional-2023-clubs-v2#egypt-p85" not in egy_f.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#egypt-p85" in egy_f.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#egypt-p85" in egy_f.years[2024].ratings["competition_quality"].observation_ids
 
     mys_f = fifa.research.countries["MYS"]
     assert "partly represented" in mys_f.years[1962].historical_entity
     assert mys_f.years[1963].historical_entity == "Malaysia"
     assert "fifa-big-count-2006-registered-v2#malaysia" not in mys_f.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#malaysia" in mys_f.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#malaysia" in mys_f.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-structural-malaysia-statutes-2023-v1#mys-current-membership-development-2023" not in mys_f.years[2022].ratings["development_quality"].observation_ids
     assert "fifa-structural-malaysia-statutes-2023-v1#mys-current-membership-development-2023" in mys_f.years[2023].ratings["development_quality"].observation_ids
     assert "fifa-structural-malaysia-ntc-2024-v1#mys-ntc-groundbreaking-2024" not in mys_f.years[2023].ratings["elite_support"].observation_ids
@@ -2814,9 +2893,9 @@ def test_accelerated_sau_are_phl_idn_batch_is_complete_and_time_gated():
     assert "fifa-structural-saff-history-v1#sau-fifa-recognized-1956" not in sau.years[1955].ratings["competition_quality"].observation_ids
     assert "fifa-structural-saff-history-v1#sau-fifa-recognized-1956" in sau.years[1956].ratings["competition_quality"].observation_ids
     assert "fifa-big-count-2006-registered-v2#saudi-arabia" not in sau.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#saudi-arabia" in sau.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#saudi-arabia" in sau.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-professional-2023-clubs-v2#saudi-arabia-p52" not in sau.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#saudi-arabia-p52" in sau.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#saudi-arabia-p52" in sau.years[2024].ratings["competition_quality"].observation_ids
 
     are = fifa.research.countries["ARE"]
     assert "Trucial States" in are.years[1970].historical_entity
@@ -2829,7 +2908,7 @@ def test_accelerated_sau_are_phl_idn_batch_is_complete_and_time_gated():
     assert "fifa-structural-uaefa-history-v1#are-afc-member-1974" not in are.years[1973].ratings["competition_quality"].observation_ids
     assert "fifa-structural-uaefa-history-v1#are-afc-member-1974" in are.years[1974].ratings["competition_quality"].observation_ids
     assert "fifa-professional-2023-clubs-v2#united-arab-emirates-p60" not in are.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#united-arab-emirates-p60" in are.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#united-arab-emirates-p60" in are.years[2024].ratings["competition_quality"].observation_ids
 
     for code, model_id in {
         "PHL": "atp-earth-phl-model.v1",
@@ -2899,9 +2978,9 @@ def test_accelerated_qat_omn_sgp_pak_batch_is_complete_and_time_gated():
     assert "fifa-structural-qfa-history-v1#qat-afc-member-1967" not in qat.years[1966].ratings["competition_quality"].observation_ids
     assert "fifa-structural-qfa-history-v1#qat-afc-member-1967" in qat.years[1967].ratings["competition_quality"].observation_ids
     assert "fifa-big-count-2006-registered-v2#qatar" not in qat.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#qatar" in qat.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#qatar" in qat.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-professional-2023-clubs-v2#qatar-p51" not in qat.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#qatar-p51" in qat.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#qatar-p51" in qat.years[2024].ratings["competition_quality"].observation_ids
     assert "fifa-structural-qfa-strategy-2024-v1#qat-strategy-2024" not in qat.years[2023].ratings["development_quality"].observation_ids
     assert "fifa-structural-qfa-strategy-2024-v1#qat-strategy-2024" in qat.years[2024].ratings["development_quality"].observation_ids
 
@@ -2915,9 +2994,9 @@ def test_accelerated_qat_omn_sgp_pak_batch_is_complete_and_time_gated():
     assert "fifa-structural-ofa-history-v1#omn-afc-member-1980" not in omn.years[1979].ratings["competition_quality"].observation_ids
     assert "fifa-structural-ofa-history-v1#omn-afc-member-1980" in omn.years[1980].ratings["competition_quality"].observation_ids
     assert "fifa-big-count-2006-registered-v2#oman" not in omn.years[2005].ratings["squash_access"].observation_ids
-    assert "fifa-big-count-2006-registered-v2#oman" in omn.years[2006].ratings["squash_access"].observation_ids
+    assert "fifa-big-count-2006-registered-v2#oman" in omn.years[2007].ratings["squash_access"].observation_ids
     assert "fifa-professional-2023-clubs-v2#oman-p47" not in omn.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#oman-p47" in omn.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#oman-p47" in omn.years[2024].ratings["competition_quality"].observation_ids
     assert "fifa-structural-ofa-history-v1#omn-current-44-clubs-2026" not in omn.years[2025].ratings["squash_access"].observation_ids
     assert "fifa-structural-ofa-history-v1#omn-current-44-clubs-2026" in omn.years[2026].ratings["squash_access"].observation_ids
 
@@ -3024,7 +3103,7 @@ def test_ghana_nigeria_dual_world_batch_is_complete_resolvable_and_time_gated():
     )
     assert (
         "fifa-big-count-2006-all-players-v2#ghana"
-        in fifa.research.countries["GHA"].years[2006]
+        in fifa.research.countries["GHA"].years[2007]
         .ratings["squash_popularity"]
         .observation_ids
     )
@@ -3036,7 +3115,7 @@ def test_ghana_nigeria_dual_world_batch_is_complete_resolvable_and_time_gated():
     )
     assert (
         "fifa-professional-2023-players-v2#nigeria-p108"
-        in fifa.research.countries["NGA"].years[2023]
+        in fifa.research.countries["NGA"].years[2024]
         .ratings["competition_quality"]
         .observation_ids
     )
@@ -3168,7 +3247,7 @@ def test_kenya_uganda_dual_world_batch_is_complete_resolvable_and_time_gated():
     )
     assert (
         "fifa-big-count-2006-all-players-v2#kenya"
-        in ken_fifa.years[2006].ratings["squash_popularity"].observation_ids
+        in ken_fifa.years[2007].ratings["squash_popularity"].observation_ids
     )
     assert (
         "fifa-professional-2023-clubs-v2#kenya-p95"
@@ -3176,7 +3255,7 @@ def test_kenya_uganda_dual_world_batch_is_complete_resolvable_and_time_gated():
     )
     assert (
         "fifa-professional-2023-clubs-v2#kenya-p95"
-        in ken_fifa.years[2023].ratings["competition_quality"].observation_ids
+        in ken_fifa.years[2024].ratings["competition_quality"].observation_ids
     )
     assert all(
         "fifa-professional-2023-players-v2#kenya" not in observation_id
@@ -3200,7 +3279,7 @@ def test_kenya_uganda_dual_world_batch_is_complete_resolvable_and_time_gated():
     )
     assert (
         "fifa-professional-2023-players-v2#uganda-p121"
-        in uga_fifa.years[2023].ratings["competition_quality"].observation_ids
+        in uga_fifa.years[2024].ratings["competition_quality"].observation_ids
     )
 
     # Early tennis chronology is explicitly secondary-source evidence.
@@ -3295,7 +3374,7 @@ def test_tanzania_zambia_dual_world_batch_is_complete_resolvable_and_time_gated(
     )
     assert (
         "fifa-big-count-2006-all-players-v2#tanzania"
-        in tza_fifa.years[2006].ratings["squash_popularity"].observation_ids
+        in tza_fifa.years[2007].ratings["squash_popularity"].observation_ids
     )
     assert (
         "fifa-professional-2023-clubs-v2#tanzania-p118"
@@ -3303,7 +3382,7 @@ def test_tanzania_zambia_dual_world_batch_is_complete_resolvable_and_time_gated(
     )
     assert (
         "fifa-professional-2023-clubs-v2#tanzania-p118"
-        in tza_fifa.years[2023].ratings["competition_quality"].observation_ids
+        in tza_fifa.years[2024].ratings["competition_quality"].observation_ids
     )
     assert all(
         "fifa-professional-2023-players-v2#tanzania" not in observation_id
@@ -3327,7 +3406,7 @@ def test_tanzania_zambia_dual_world_batch_is_complete_resolvable_and_time_gated(
     )
     assert (
         "fifa-professional-2023-clubs-v2#zambia-p122"
-        in zmb_fifa.years[2023].ratings["competition_quality"].observation_ids
+        in zmb_fifa.years[2024].ratings["competition_quality"].observation_ids
     )
     assert all(
         "fifa-professional-2023-players-v2#zambia" not in observation_id
@@ -3442,7 +3521,7 @@ def test_zimbabwe_malawi_dual_world_batch_is_complete_resolvable_and_time_gated(
     )
     assert (
         "fifa-big-count-2006-all-players-v2#zimbabwe"
-        in zwe_fifa.years[2006].ratings["squash_popularity"].observation_ids
+        in zwe_fifa.years[2007].ratings["squash_popularity"].observation_ids
     )
     assert (
         "fifa-professional-2023-players-v2#zimbabwe-p123"
@@ -3450,7 +3529,7 @@ def test_zimbabwe_malawi_dual_world_batch_is_complete_resolvable_and_time_gated(
     )
     assert (
         "fifa-professional-2023-players-v2#zimbabwe-p123"
-        in zwe_fifa.years[2023].ratings["competition_quality"].observation_ids
+        in zwe_fifa.years[2024].ratings["competition_quality"].observation_ids
     )
 
     mwi_fifa = fifa.research.countries["MWI"]
@@ -3591,7 +3670,7 @@ def test_botswana_namibia_dual_world_batch_is_complete_resolvable_and_time_gated
     )
     assert (
         "fifa-professional-2023-players-v2#botswana-p73"
-        in bwa_fifa.years[2023].ratings["competition_quality"].observation_ids
+        in bwa_fifa.years[2024].ratings["competition_quality"].observation_ids
     )
 
     nam_fifa = fifa.research.countries["NAM"]
@@ -3613,7 +3692,7 @@ def test_botswana_namibia_dual_world_batch_is_complete_resolvable_and_time_gated
     )
     assert (
         "fifa-professional-2023-clubs-v2#namibia-p106"
-        in nam_fifa.years[2023].ratings["competition_quality"].observation_ids
+        in nam_fifa.years[2024].ratings["competition_quality"].observation_ids
     )
     assert all(
         "fifa-professional-2023-players-v2#namibia" not in observation_id
@@ -3720,7 +3799,7 @@ def test_eswatini_mozambique_dual_world_batch_is_complete_resolvable_and_time_ga
     )
     assert (
         "fifa-big-count-2006-all-players-v2#swaziland"
-        in swz_fifa.years[2006].ratings["squash_popularity"].observation_ids
+        in swz_fifa.years[2007].ratings["squash_popularity"].observation_ids
     )
     assert all(
         "fifa-professional-2023" not in source_id
@@ -3752,7 +3831,7 @@ def test_eswatini_mozambique_dual_world_batch_is_complete_resolvable_and_time_ga
     )
     assert (
         "fifa-professional-2023-players-v2#mozambique-p105"
-        in moz_fifa.years[2023].ratings["competition_quality"].observation_ids
+        in moz_fifa.years[2024].ratings["competition_quality"].observation_ids
     )
 
     swz_atp = atp.research.countries["SWZ"]
@@ -3825,15 +3904,15 @@ def test_angola_lesotho_dual_world_batch_is_complete_resolvable_and_time_gated()
     assert "fifa-structural-angola-history-v1#ang-created-1979" in ang_fifa.years[1979].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-angola-history-v1#ang-fifa-caf-1980" not in ang_fifa.years[1979].ratings["competition_quality"].observation_ids
     assert "fifa-structural-angola-history-v1#ang-fifa-caf-1980" in ang_fifa.years[1980].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#angola" not in ang_fifa.years[2005].ratings["squash_popularity"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#angola" in ang_fifa.years[2006].ratings["squash_popularity"].observation_ids
-    assert "fifa-professional-2023-players-v2#angola-p71" not in ang_fifa.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-players-v2#angola-p71" in ang_fifa.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#angola" not in ang_fifa.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#angola" in ang_fifa.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-professional-2023-players-v2#angola-p71" not in ang_fifa.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-players-v2#angola-p71" in ang_fifa.years[2024].ratings["competition_quality"].observation_ids
 
     les_fifa = fifa.research.countries["LSO"]
     assert "fifa-structural-lesotho-history-v1#les-fifa-caf-1964" not in les_fifa.years[1963].ratings["competition_quality"].observation_ids
     assert "fifa-structural-lesotho-history-v1#les-fifa-caf-1964" in les_fifa.years[1964].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#lesotho" in les_fifa.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#lesotho" in les_fifa.years[2007].ratings["squash_popularity"].observation_ids
     assert all(
         "fifa-professional-2023" not in source_id
         for year in les_fifa.years.values()
@@ -3884,9 +3963,9 @@ def test_cameroon_benin_dual_world_batch_is_complete_resolvable_and_time_gated()
     assert "fifa-structural-cameroon-history-v1#cmr-created-1959" in cmr.years[1959].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-cameroon-history-v1#cmr-fifa-1962" in cmr.years[1962].ratings["competition_quality"].observation_ids
     assert "fifa-structural-cameroon-history-v1#cmr-caf-1963" in cmr.years[1963].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#cameroon" in cmr.years[2006].ratings["squash_popularity"].observation_ids
-    assert "fifa-professional-2023-players-v2#cameroon-p77" in cmr.years[2023].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#cameroon-p77" in cmr.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#cameroon" in cmr.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-professional-2023-players-v2#cameroon-p77" in cmr.years[2024].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#cameroon-p77" in cmr.years[2024].ratings["competition_quality"].observation_ids
 
     ben = fifa.research.countries["BEN"]
     assert "fifa-structural-benin-history-v1#ben-caf-1962" not in ben.years[1961].ratings["competition_quality"].observation_ids
@@ -3896,7 +3975,7 @@ def test_cameroon_benin_dual_world_batch_is_complete_resolvable_and_time_gated()
     assert "source_chronology_anomaly" in fifa.observations[
         "fifa-structural-benin-history-v1#ben-created-1976"
     ].quality_flags
-    assert "fifa-professional-2023-clubs-v2#benin-p72" in ben.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#benin-p72" in ben.years[2024].ratings["competition_quality"].observation_ids
     assert all(
         "fifa-professional-2023-players-v2#benin" not in observation_id
         for year in ben.years.values()
@@ -3939,7 +4018,7 @@ def test_gabon_mauritius_dual_world_batch_is_complete_resolvable_and_time_gated(
     assert "fifa-structural-gabon-history-v1#gab-created-1962" in gab.years[1962].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-gabon-history-v1#gab-fifa-1966" in gab.years[1966].ratings["competition_quality"].observation_ids
     assert "fifa-structural-gabon-history-v1#gab-caf-1967" in gab.years[1967].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#gabon-p90" in gab.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#gabon-p90" in gab.years[2024].ratings["competition_quality"].observation_ids
     assert all("fifa-professional-2023-players-v2#gabon" not in oid for y in gab.years.values() for r in y.ratings.values() for oid in r.observation_ids)
 
     mus = fifa.research.countries["MUS"]
@@ -3947,7 +4026,7 @@ def test_gabon_mauritius_dual_world_batch_is_complete_resolvable_and_time_gated(
     assert "fifa-structural-mauritius-history-v1#mus-caf-1953" in mus.years[1955].ratings["competition_quality"].observation_ids
     assert "fifa-structural-mauritius-history-v1#mus-fifa-1964" not in mus.years[1963].ratings["competition_quality"].observation_ids
     assert "fifa-structural-mauritius-history-v1#mus-fifa-1964" in mus.years[1964].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#mauritius-p103" in mus.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#mauritius-p103" in mus.years[2024].ratings["competition_quality"].observation_ids
     assert all("fifa-professional-2023-players-v2#mauritius" not in oid for y in mus.years.values() for r in y.ratings.values() for oid in r.observation_ids)
 
     for code, slug in (("GAB", "gabon"), ("MUS", "mauritius")):
@@ -3982,7 +4061,7 @@ def test_madagascar_seychelles_dual_world_batch_is_complete_resolvable_and_time_
     assert "fifa-structural-madagascar-history-v1#mdg-created-1961" in mdg.years[1961].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-madagascar-history-v1#mdg-caf-1963" in mdg.years[1963].ratings["competition_quality"].observation_ids
     assert "fifa-structural-madagascar-history-v1#mdg-fifa-1964" in mdg.years[1964].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#madagascar" in mdg.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#madagascar" in mdg.years[2007].ratings["squash_popularity"].observation_ids
     assert all("fifa-professional-2023" not in sid for y in mdg.years.values() for r in y.ratings.values() for sid in r.source_ids)
 
     sey = fifa.research.countries["SYC"]
@@ -3990,7 +4069,7 @@ def test_madagascar_seychelles_dual_world_batch_is_complete_resolvable_and_time_
     assert "fifa-structural-seychelles-history-v1#sey-created-1979" in sey.years[1979].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-seychelles-history-v1#sey-fifa-1986" in sey.years[1986].ratings["competition_quality"].observation_ids
     assert "fifa-structural-seychelles-history-v1#sey-caf-1986" in sey.years[1986].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#seychelles" in sey.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#seychelles" in sey.years[2007].ratings["squash_popularity"].observation_ids
     assert all("fifa-professional-2023" not in sid for y in sey.years.values() for r in y.ratings.values() for sid in r.source_ids)
 
     for code, slug in (("MDG", "madagascar"), ("SYC", "seychelles")):
@@ -4025,13 +4104,13 @@ def test_rwanda_burundi_dual_world_batch_is_complete_resolvable_and_time_gated()
     assert "fifa-structural-rwanda-history-v1#rwa-created-1972" in rwa.years[1972].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-rwanda-history-v1#rwa-fifa-1978" in rwa.years[1978].ratings["competition_quality"].observation_ids
     assert "fifa-structural-rwanda-history-v1#rwa-caf-1978" in rwa.years[1978].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#rwanda" in rwa.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#rwanda" in rwa.years[2007].ratings["squash_popularity"].observation_ids
 
     bdi = fifa.research.countries["BDI"]
     assert "fifa-structural-burundi-history-v1#bdi-created-1948" in bdi.years[1955].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-burundi-history-v1#bdi-fifa-1972" in bdi.years[1972].ratings["competition_quality"].observation_ids
     assert "fifa-structural-burundi-history-v1#bdi-caf-1972" in bdi.years[1972].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#burundi" in bdi.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#burundi" in bdi.years[2007].ratings["squash_popularity"].observation_ids
 
     for code, slug in (("RWA", "rwanda"), ("BDI", "burundi")):
         h = atp.research.countries[code]
@@ -4064,7 +4143,7 @@ def test_gambia_cape_verde_dual_world_batch_is_complete_resolvable_and_time_gate
     assert "fifa-structural-gambia-history-v1#gam-created-1952" in gam.years[1955].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-gambia-history-v1#gam-caf-1966" in gam.years[1966].ratings["competition_quality"].observation_ids
     assert "fifa-structural-gambia-history-v1#gam-fifa-1968" in gam.years[1968].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#gambia" in gam.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#gambia" in gam.years[2007].ratings["squash_popularity"].observation_ids
     assert all("fifa-professional-2023" not in sid for y in gam.years.values() for r in y.ratings.values() for sid in r.source_ids)
 
     cpv = fifa.research.countries["CPV"]
@@ -4072,7 +4151,7 @@ def test_gambia_cape_verde_dual_world_batch_is_complete_resolvable_and_time_gate
     assert "fifa-structural-cape-verde-history-v1#cpv-created-1982" in cpv.years[1982].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-cape-verde-history-v1#cpv-fifa-1986" in cpv.years[1986].ratings["competition_quality"].observation_ids
     assert "fifa-structural-cape-verde-history-v1#cpv-caf-2000" in cpv.years[2000].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#cape-verde-islands" in cpv.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#cape-verde-islands" in cpv.years[2007].ratings["squash_popularity"].observation_ids
     assert all("fifa-professional-2023" not in sid for y in cpv.years.values() for r in y.ratings.values() for sid in r.source_ids)
 
     for code, slug in (("GMB", "gambia"), ("CPV", "cape-verde")):
@@ -4107,7 +4186,7 @@ def test_djibouti_comoros_dual_world_batch_is_complete_resolvable_and_time_gated
     assert "fifa-structural-djibouti-history-v1#dji-created-1979" in dji.years[1979].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-djibouti-history-v1#dji-fifa-1994" in dji.years[1994].ratings["competition_quality"].observation_ids
     assert "fifa-structural-djibouti-history-v1#dji-caf-1994" in dji.years[1994].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#djibouti" in dji.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#djibouti" in dji.years[2007].ratings["squash_popularity"].observation_ids
     assert all("fifa-professional-2023" not in sid for y in dji.years.values() for r in y.ratings.values() for sid in r.source_ids)
 
     com = fifa.research.countries["COM"]
@@ -4115,7 +4194,7 @@ def test_djibouti_comoros_dual_world_batch_is_complete_resolvable_and_time_gated
     assert "fifa-structural-comoros-history-v1#com-created-1979" in com.years[1979].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-comoros-history-v1#com-fifa-2005" in com.years[2005].ratings["competition_quality"].observation_ids
     assert "fifa-structural-comoros-history-v1#com-caf-2005" in com.years[2005].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#comoros" in com.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#comoros" in com.years[2007].ratings["squash_popularity"].observation_ids
     assert all("fifa-professional-2023" not in sid for y in com.years.values() for r in y.ratings.values() for sid in r.source_ids)
 
     for code, slug in (("DJI", "djibouti"), ("COM", "comoros")):
@@ -4150,14 +4229,14 @@ def test_equatorial_guinea_guinea_bissau_dual_world_batch_is_complete_resolvable
     assert "fifa-structural-equatorial-guinea-history-v1#eqg-created-1957" in eqg.years[1957].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-equatorial-guinea-history-v1#eqg-fifa-1986" in eqg.years[1986].ratings["competition_quality"].observation_ids
     assert "fifa-structural-equatorial-guinea-history-v1#eqg-caf-1986" in eqg.years[1986].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#equatorial-guinea" in eqg.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#equatorial-guinea" in eqg.years[2007].ratings["squash_popularity"].observation_ids
 
     gnb = fifa.research.countries["GNB"]
     assert "fifa-structural-guinea-bissau-history-v1#gnb-created-1974" not in gnb.years[1973].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-guinea-bissau-history-v1#gnb-created-1974" in gnb.years[1974].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-guinea-bissau-history-v1#gnb-fifa-1986" in gnb.years[1986].ratings["competition_quality"].observation_ids
     assert "fifa-structural-guinea-bissau-history-v1#gnb-caf-1986" in gnb.years[1986].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#guinea-bissau" in gnb.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#guinea-bissau" in gnb.years[2007].ratings["squash_popularity"].observation_ids
 
     for code, slug in (("GNQ", "equatorial-guinea"), ("GNB", "guinea-bissau")):
         h = atp.research.countries[code]
@@ -4191,7 +4270,7 @@ def test_sao_tome_guinea_dual_world_batch_is_complete_resolvable_and_time_gated(
     assert "fifa-structural-sao-tome-and-principe-history-v1#stp-created-1975" in stp.years[1975].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-sao-tome-and-principe-history-v1#stp-fifa-1986" in stp.years[1986].ratings["competition_quality"].observation_ids
     assert "fifa-structural-sao-tome-and-principe-history-v1#stp-caf-1986" in stp.years[1986].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#sao-tome-e-principe" in stp.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#sao-tome-e-principe" in stp.years[2007].ratings["squash_popularity"].observation_ids
     assert all("fifa-professional-2023" not in sid for y in stp.years.values() for r in y.ratings.values() for sid in r.source_ids)
 
     gin = fifa.research.countries["GIN"]
@@ -4199,8 +4278,8 @@ def test_sao_tome_guinea_dual_world_batch_is_complete_resolvable_and_time_gated(
     assert "fifa-structural-guinea-history-v1#gin-created-1960" in gin.years[1960].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-guinea-history-v1#gin-fifa-1962" in gin.years[1962].ratings["competition_quality"].observation_ids
     assert "fifa-structural-guinea-history-v1#gin-caf-1963" in gin.years[1963].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#guinea" in gin.years[2006].ratings["squash_popularity"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#guinea-p93" in gin.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#guinea" in gin.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#guinea-p93" in gin.years[2024].ratings["competition_quality"].observation_ids
     assert all("fifa-professional-2023-players-v2#guinea" not in oid for y in gin.years.values() for r in y.ratings.values() for oid in r.observation_ids)
 
     stp_atp = atp.research.countries["STP"]
@@ -4239,7 +4318,7 @@ def test_liberia_sierra_leone_dual_world_batch_is_complete_resolvable_and_time_g
     assert "fifa-structural-liberia-history-v1#lbr-created-1936" in lbr.years[1955].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-liberia-history-v1#lbr-caf-1962" in lbr.years[1962].ratings["competition_quality"].observation_ids
     assert "fifa-structural-liberia-history-v1#lbr-fifa-1964" in lbr.years[1964].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#liberia" in lbr.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#liberia" in lbr.years[2007].ratings["squash_popularity"].observation_ids
 
     sle = fifa.research.countries["SLE"]
     assert "fifa-structural-sierra-leone-history-v1#sle-fifa-1959" in sle.years[1959].ratings["competition_quality"].observation_ids
@@ -4247,7 +4326,7 @@ def test_liberia_sierra_leone_dual_world_batch_is_complete_resolvable_and_time_g
     assert "source_chronology_anomaly" in fifa.observations[
         "fifa-structural-sierra-leone-history-v1#sle-created-1960"
     ].quality_flags
-    assert "fifa-big-count-2006-all-players-v2#sierra-leone" in sle.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#sierra-leone" in sle.years[2007].ratings["squash_popularity"].observation_ids
 
     for code, slug in (("LBR", "liberia"), ("SLE", "sierra-leone")):
         h = atp.research.countries[code]
@@ -4281,13 +4360,13 @@ def test_togo_burkina_faso_dual_world_batch_is_complete_resolvable_and_time_gate
     assert "fifa-structural-togo-history-v1#tgo-created-1960" in tgo.years[1960].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-togo-history-v1#tgo-fifa-1964" in tgo.years[1964].ratings["competition_quality"].observation_ids
     assert "fifa-structural-togo-history-v1#tgo-caf-1964" in tgo.years[1964].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#togo" in tgo.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#togo" in tgo.years[2007].ratings["squash_popularity"].observation_ids
 
     bfa = fifa.research.countries["BFA"]
     assert "fifa-structural-burkina-faso-history-v1#bfa-created-1960" in bfa.years[1960].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-burkina-faso-history-v1#bfa-caf-1961" in bfa.years[1961].ratings["competition_quality"].observation_ids
     assert "fifa-structural-burkina-faso-history-v1#bfa-fifa-1964" in bfa.years[1964].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#burkina-faso" in bfa.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#burkina-faso" in bfa.years[2007].ratings["squash_popularity"].observation_ids
 
     for code, slug in (("TGO", "togo"), ("BFA", "burkina-faso")):
         h = atp.research.countries[code]
@@ -4319,15 +4398,15 @@ def test_mali_mauritania_dual_world_batch_is_complete_resolvable_and_time_gated(
     assert "fifa-structural-mali-history-v1#mli-created-1960" in mli.years[1960].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-mali-history-v1#mli-caf-1963" in mli.years[1963].ratings["competition_quality"].observation_ids
     assert "fifa-structural-mali-history-v1#mli-fifa-1964" in mli.years[1964].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#mali" in mli.years[2006].ratings["squash_popularity"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#mali-p101" in mli.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#mali" in mli.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#mali-p101" in mli.years[2024].ratings["competition_quality"].observation_ids
     assert all("fifa-professional-2023-players-v2#mali" not in oid for y in mli.years.values() for r in y.ratings.values() for oid in r.observation_ids)
 
     mrt = fifa.research.countries["MRT"]
     assert "fifa-structural-mauritania-history-v1#mrt-created-1961" in mrt.years[1961].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-mauritania-history-v1#mrt-caf-1968" in mrt.years[1968].ratings["competition_quality"].observation_ids
     assert "fifa-structural-mauritania-history-v1#mrt-fifa-1970" in mrt.years[1970].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#mauritania" in mrt.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#mauritania" in mrt.years[2007].ratings["squash_popularity"].observation_ids
     assert all("fifa-professional-2023" not in sid for y in mrt.years.values() for r in y.ratings.values() for sid in r.source_ids)
 
     for code, slug in (("MLI", "mali"), ("MRT", "mauritania")):
@@ -4360,14 +4439,14 @@ def test_niger_chad_dual_world_batch_is_complete_resolvable_and_time_gated():
     assert "fifa-structural-niger-history-v1#ner-created-1961" in ner.years[1961].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-niger-history-v1#ner-fifa-1964" in ner.years[1964].ratings["competition_quality"].observation_ids
     assert "fifa-structural-niger-history-v1#ner-caf-1967" in ner.years[1967].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#niger" in ner.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#niger" in ner.years[2007].ratings["squash_popularity"].observation_ids
     assert all("fifa-professional-2023" not in sid for y in ner.years.values() for r in y.ratings.values() for sid in r.source_ids)
 
     cha = fifa.research.countries["TCD"]
     assert "fifa-structural-chad-history-v1#cha-created-1962" in cha.years[1962].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-chad-history-v1#cha-fifa-1964" in cha.years[1964].ratings["competition_quality"].observation_ids
     assert "fifa-structural-chad-history-v1#cha-caf-1964" in cha.years[1964].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#chad" in cha.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#chad" in cha.years[2007].ratings["squash_popularity"].observation_ids
     assert all("fifa-professional-2023" not in sid for y in cha.years.values() for r in y.ratings.values() for sid in r.source_ids)
 
     for code, slug in (("NER", "niger"), ("TCD", "chad")):
@@ -4400,16 +4479,16 @@ def test_ethiopia_eritrea_dual_world_batch_is_complete_resolvable_and_time_gated
     assert "fifa-structural-ethiopia-history-v1#eth-created-1943" in eth.years[1955].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-ethiopia-history-v1#eth-fifa-1952" in eth.years[1955].ratings["competition_quality"].observation_ids
     assert "fifa-structural-ethiopia-history-v1#eth-caf-1957" in eth.years[1957].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#ethiopia" in eth.years[2006].ratings["squash_popularity"].observation_ids
-    assert "fifa-professional-2023-players-v2#ethiopia-p89" in eth.years[2023].ratings["elite_support"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#ethiopia-p89" in eth.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#ethiopia" in eth.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-professional-2023-players-v2#ethiopia-p89" in eth.years[2024].ratings["elite_support"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#ethiopia-p89" in eth.years[2024].ratings["competition_quality"].observation_ids
 
     eri = fifa.research.countries["ERI"]
     assert "fifa-structural-eritrea-history-v1#eri-created-1996" not in eri.years[1995].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-eritrea-history-v1#eri-created-1996" in eri.years[1996].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-eritrea-history-v1#eri-fifa-1998" in eri.years[1998].ratings["competition_quality"].observation_ids
     assert "fifa-structural-eritrea-history-v1#eri-caf-1998" in eri.years[1998].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#eritrea" in eri.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#eritrea" in eri.years[2007].ratings["squash_popularity"].observation_ids
     assert all("fifa-professional-2023" not in sid for y in eri.years.values() for r in y.ratings.values() for sid in r.source_ids)
 
     for code, slug in (("ETH", "ethiopia"), ("ERI", "eritrea")):
@@ -4482,24 +4561,26 @@ def test_dza_civ_dual_world_batch_is_complete_resolvable_and_time_gated():
             )
 
     fifa_dza = fifa.research.countries["DZA"]
-    assert "dza-pre-association-1955-1961" in fifa_dza.years[1961].ratings["squash_tradition"].observation_ids[0]
+    assert fifa_dza.years[1961].ratings["squash_tradition"].observation_ids == [
+        "fifa-africa-asia-survey-priors-v1#dza-backcast"
+    ]
     assert "fifa-structural-algeria-history-v1#dza-created-1962" in fifa_dza.years[1962].ratings["squash_tradition"].observation_ids
     assert "dza-fifa-1963" not in " ".join(fifa_dza.years[1962].ratings["competition_quality"].observation_ids)
     assert "fifa-structural-algeria-history-v1#dza-fifa-1963" in fifa_dza.years[1963].ratings["competition_quality"].observation_ids
     assert "fifa-structural-algeria-history-v1#dza-caf-1964" in fifa_dza.years[1964].ratings["elite_support"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#algeria" not in fifa_dza.years[2005].ratings["squash_popularity"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#algeria" in fifa_dza.years[2006].ratings["squash_popularity"].observation_ids
-    assert "fifa-professional-2023-players-v2#algeria-p70" not in fifa_dza.years[2022].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-players-v2#algeria-p70" in fifa_dza.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#algeria" not in fifa_dza.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#algeria" in fifa_dza.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-professional-2023-players-v2#algeria-p70" not in fifa_dza.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-players-v2#algeria-p70" in fifa_dza.years[2024].ratings["competition_quality"].observation_ids
 
     fifa_civ = fifa.research.countries["CIV"]
     assert "fifa-structural-cote-divoire-history-v1#civ-created-1960" in fifa_civ.years[1960].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-cote-divoire-history-v1#civ-fifa-1964" not in fifa_civ.years[1963].ratings["competition_quality"].observation_ids
     assert "fifa-structural-cote-divoire-history-v1#civ-fifa-1964" in fifa_civ.years[1964].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#cote-d-ivoire-p83" in fifa_civ.years[2023].ratings["elite_support"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#cote-d-ivoire-p83" in fifa_civ.years[2024].ratings["elite_support"].observation_ids
     assert all(
         "professional-2023-players" not in observation_id
-        for rating in fifa_civ.years[2023].ratings.values()
+        for rating in fifa_civ.years[2024].ratings.values()
         for observation_id in rating.observation_ids
     )
 
@@ -4534,8 +4615,8 @@ def test_tun_lby_dual_world_batch_is_complete_resolvable_and_temporal():
     assert "fifa-structural-tunisia-history-v1#tun-created-1957" in tun.years[1957].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-tunisia-history-v1#tun-fifa-caf-1960" not in tun.years[1959].ratings["competition_quality"].observation_ids
     assert "fifa-structural-tunisia-history-v1#tun-fifa-caf-1960" in tun.years[1960].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#tunisia" in tun.years[2006].ratings["squash_popularity"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#tunisia-p120" in tun.years[2023].ratings["elite_support"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#tunisia" in tun.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#tunisia-p120" in tun.years[2024].ratings["elite_support"].observation_ids
     lby = fifa.research.countries["LBY"]
     assert "fifa-structural-libya-history-v1#lby-created-1962" in lby.years[1962].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-libya-history-v1#lby-fifa-1964" in lby.years[1964].ratings["competition_quality"].observation_ids
@@ -4557,13 +4638,15 @@ def test_irq_jor_dual_world_batch_is_complete_resolvable_and_temporal():
             assert all(len(y.ratings) == 6 for y in h.years.values())
             assert all(oid in bundle.observations for y in h.years.values() for r in y.ratings.values() for oid in r.observation_ids)
     irq = fifa.research.countries["IRQ"]
-    assert "fifa-structural-iraq-history-v1#irq-founded-1948" in irq.years[1955].ratings["squash_tradition"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#iraq" not in irq.years[2005].ratings["squash_popularity"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#iraq" in irq.years[2006].ratings["squash_popularity"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#iraq-p32" in irq.years[2023].ratings["elite_support"].observation_ids
+    assert "fifa-structural-iraq-history-v1#irq-founded-1948" not in irq.years[2020].ratings["squash_tradition"].observation_ids
+    assert "fifa-structural-iraq-history-v1#irq-founded-1948" in irq.years[2021].ratings["squash_tradition"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#iraq" not in irq.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#iraq" in irq.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#iraq-p32" in irq.years[2024].ratings["elite_support"].observation_ids
     jor = fifa.research.countries["JOR"]
-    assert "fifa-structural-jordan-history-v1#jor-founded-1949" in jor.years[1955].ratings["squash_tradition"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#jordan-p34" in jor.years[2023].ratings["elite_support"].observation_ids
+    assert "fifa-structural-jordan-history-v1#jor-founded-1949" not in jor.years[2020].ratings["squash_tradition"].observation_ids
+    assert "fifa-structural-jordan-history-v1#jor-founded-1949" in jor.years[2021].ratings["squash_tradition"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#jordan-p34" in jor.years[2024].ratings["elite_support"].observation_ids
     assert "atp-iraq-development-2026-v1#irq-eligible-2026" in atp.research.countries["IRQ"].years[2026].ratings["development_quality"].observation_ids
     assert "atp-jordan-development-2026-v1#jor-eligible-2026" in atp.research.countries["JOR"].years[2026].ratings["development_quality"].observation_ids
 
@@ -4595,13 +4678,13 @@ def test_lbn_syr_dual_world_batch_is_complete_resolvable_and_temporal():
     assert "fifa-structural-lebanon-history-v1#lbn-afc-1964" not in lbn.years[1963].ratings["competition_quality"].observation_ids
     assert "fifa-structural-lebanon-history-v1#lbn-afc-1964" in lbn.years[1964].ratings["competition_quality"].observation_ids
     assert "fifa-big-count-2006-all-players-v2#lebanon" not in lbn.years[2005].ratings["squash_popularity"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#lebanon" in lbn.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#lebanon" in lbn.years[2007].ratings["squash_popularity"].observation_ids
 
     syr = fifa.research.countries["SYR"]
     assert "fifa-structural-syria-history-v1#syr-founded-1936" in syr.years[1955].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-syria-history-v1#syr-afc-1970" not in syr.years[1969].ratings["competition_quality"].observation_ids
     assert "fifa-structural-syria-history-v1#syr-afc-1970" in syr.years[1970].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#syria" in syr.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#syria" in syr.years[2007].ratings["squash_popularity"].observation_ids
 
     for code, slug in (("LBN", "lebanon"), ("SYR", "syria")):
         history = atp.research.countries[code]
@@ -4643,7 +4726,7 @@ def test_pse_bhr_dual_world_batch_is_complete_resolvable_and_temporal():
     assert pse.years[1998].historical_entity == "Palestine"
     assert "fifa-palestine-history-v1#pse-fifa-1998" not in pse.years[1997].ratings["competition_quality"].observation_ids
     assert "fifa-palestine-history-v1#pse-fifa-1998" in pse.years[1998].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#palestine" in pse.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#palestine" in pse.years[2007].ratings["squash_popularity"].observation_ids
     assert "fifa-palestine-history-v1#pse-forward-infrastructure-2019" in pse.years[2019].ratings["squash_access"].observation_ids
     assert "fifa-palestine-grassroots-2024-v1#pse-afc-silver-2024" in pse.years[2024].ratings["development_quality"].observation_ids
     assert "fifa-palestine-arenas-2026-v1#pse-arenas-2026" in pse.years[2026].ratings["squash_access"].observation_ids
@@ -4652,7 +4735,7 @@ def test_pse_bhr_dual_world_batch_is_complete_resolvable_and_temporal():
     assert "fifa-bahrain-history-v1#bhr-pre-association-baseline-1955-1956" in bhr.years[1956].ratings["squash_tradition"].observation_ids
     assert "fifa-bahrain-history-v1#bhr-established-1957" not in bhr.years[1956].ratings["competition_quality"].observation_ids
     assert "fifa-bahrain-history-v1#bhr-established-1957" in bhr.years[1957].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#bahrain" in bhr.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#bahrain" in bhr.years[2007].ratings["squash_popularity"].observation_ids
 
     for code, slug in (("PSE", "palestine"), ("BHR", "bahrain")):
         history = atp.research.countries[code]
@@ -4689,7 +4772,7 @@ def test_kwt_yem_dual_world_batch_is_complete_resolvable_and_temporal():
 
     kwt = fifa.research.countries["KWT"]
     assert "fifa-big-count-2006-all-players-v2#kuwait" not in kwt.years[2005].ratings["squash_popularity"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#kuwait" in kwt.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#kuwait" in kwt.years[2007].ratings["squash_popularity"].observation_ids
     assert all(
         "fifa-professional-2023" not in rating.source_ids
         for year in kwt.years.values()
@@ -4701,7 +4784,7 @@ def test_kwt_yem_dual_world_batch_is_complete_resolvable_and_temporal():
     assert yem.years[1990].historical_entity == "Republic of Yemen"
     assert "fifa-yemen-unification-1990-v1#yem-unified-1990" not in yem.years[1989].ratings["competition_quality"].observation_ids
     assert "fifa-yemen-unification-1990-v1#yem-unified-1990" in yem.years[1990].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#yemen" in yem.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#yemen" in yem.years[2007].ratings["squash_popularity"].observation_ids
 
     kwt_baseline = atp.observations["atp-kuwait-history-v1#kwt-pre-modern-baseline-1955-2025"]
     assert kwt_baseline.is_direct_observation is False
@@ -4740,15 +4823,16 @@ def test_irn_afg_dual_world_batch_is_complete_resolvable_and_temporal():
                     assert round(rating.value, 1) == rating.value
 
     irn = fifa.research.countries["IRN"]
-    assert "fifa-iran-history-v1#irn-federation-1946" in irn.years[1955].ratings["squash_tradition"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#iran" not in irn.years[2005].ratings["squash_popularity"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#iran" in irn.years[2006].ratings["squash_popularity"].observation_ids
-    assert "fifa-professional-2023-players-v2#ir-iran-p31" in irn.years[2023].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#ir-iran-p31" in irn.years[2023].ratings["elite_support"].observation_ids
+    assert "fifa-iran-history-v1#irn-federation-1946" not in irn.years[2020].ratings["squash_tradition"].observation_ids
+    assert "fifa-iran-history-v1#irn-federation-1946" in irn.years[2021].ratings["squash_tradition"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#iran" not in irn.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#iran" in irn.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-professional-2023-players-v2#ir-iran-p31" in irn.years[2024].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#ir-iran-p31" in irn.years[2024].ratings["elite_support"].observation_ids
 
     afg = fifa.research.countries["AFG"]
-    assert "fifa-big-count-2006-all-players-v2#afghanistan" in afg.years[2006].ratings["squash_popularity"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#afghanistan-p18" in afg.years[2023].ratings["competition_quality"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#afghanistan" in afg.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#afghanistan-p18" in afg.years[2024].ratings["competition_quality"].observation_ids
     assert all(
         "fifa-professional-2023-players-v2#afghanistan" not in item
         for year in afg.years.values()
@@ -4786,12 +4870,12 @@ def test_bgd_npl_dual_world_batch_is_complete_resolvable_and_temporal():
                     assert round(rating.value, 1) == rating.value
 
     bgd = fifa.research.countries["BGD"]
-    assert "fifa-big-count-2006-all-players-v2#bangladesh" in bgd.years[2006].ratings["squash_popularity"].observation_ids
-    assert "fifa-professional-2023-players-v2#bangladesh-p21" in bgd.years[2023].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#bangladesh-p21" in bgd.years[2023].ratings["elite_support"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#bangladesh" in bgd.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-professional-2023-players-v2#bangladesh-p21" in bgd.years[2024].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#bangladesh-p21" in bgd.years[2024].ratings["elite_support"].observation_ids
 
     npl = fifa.research.countries["NPL"]
-    assert "fifa-big-count-2006-all-players-v2#nepal" in npl.years[2006].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#nepal" in npl.years[2007].ratings["squash_popularity"].observation_ids
     assert all(
         "fifa-professional-2023" not in item
         for year in npl.years.values()
@@ -4829,7 +4913,7 @@ def test_lka_btn_dual_world_batch_is_complete_resolvable_and_temporal():
 
     for code, slug in (("LKA", "sri-lanka"), ("BTN", "bhutan")):
         history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2007].ratings["squash_popularity"].observation_ids
         assert all(
             "fifa-professional-2023" not in item
             for year in history.years.values()
@@ -4865,7 +4949,7 @@ def test_mdv_mng_dual_world_batch_is_complete_resolvable_and_temporal():
 
     for code, slug in (("MDV", "maldives"), ("MNG", "mongolia")):
         history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2007].ratings["squash_popularity"].observation_ids
         baseline = atp.observations[f"atp-{slug}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
         assert baseline.is_statistically_modelled is False
@@ -4895,7 +4979,7 @@ def test_khm_mmr_dual_world_batch_is_complete_resolvable_and_temporal():
 
     for code, slug in (("KHM", "cambodia"), ("MMR", "myanmar")):
         history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2007].ratings["squash_popularity"].observation_ids
         baseline = atp.observations[f"atp-{slug}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
         assert baseline.is_statistically_modelled is False
@@ -4928,7 +5012,7 @@ def test_lao_brn_dual_world_batch_is_complete_resolvable_and_temporal():
         ("BRN", "brunei", "brunei-darussalam"),
     ):
         history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in history.years[2007].ratings["squash_popularity"].observation_ids
         baseline = atp.observations[f"atp-{slug}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
         assert baseline.is_statistically_modelled is False
@@ -4958,7 +5042,7 @@ def test_vnm_uzb_dual_world_batch_is_complete_resolvable_and_temporal():
 
     for code, slug in (("VNM", "vietnam"), ("UZB", "uzbekistan")):
         history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2007].ratings["squash_popularity"].observation_ids
         baseline = atp.observations[f"atp-{slug}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
         assert baseline.is_statistically_modelled is False
@@ -4988,7 +5072,7 @@ def test_tjk_tkm_dual_world_batch_is_complete_resolvable_and_temporal():
 
     for code, slug in (("TJK", "tajikistan"), ("TKM", "turkmenistan")):
         history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2007].ratings["squash_popularity"].observation_ids
         baseline = atp.observations[f"atp-{slug}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
         assert baseline.is_statistically_modelled is False
@@ -5018,7 +5102,7 @@ def test_kgz_geo_dual_world_batch_is_complete_resolvable_and_temporal():
 
     for code, slug in (("KGZ", "kyrgyzstan"), ("GEO", "georgia")):
         history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2007].ratings["squash_popularity"].observation_ids
         baseline = atp.observations[f"atp-{slug}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
         assert baseline.is_statistically_modelled is False
@@ -5048,7 +5132,7 @@ def test_arm_aze_dual_world_batch_is_complete_resolvable_and_temporal():
 
     for code, slug in (("ARM", "armenia"), ("AZE", "azerbaijan")):
         history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2007].ratings["squash_popularity"].observation_ids
         baseline = atp.observations[f"atp-{slug}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
         assert baseline.is_statistically_modelled is False
@@ -5078,7 +5162,7 @@ def test_alb_mda_dual_world_batch_is_complete_resolvable_and_temporal():
 
     for code, slug in (("ALB", "albania"), ("MDA", "moldova")):
         history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{slug}" in history.years[2007].ratings["squash_popularity"].observation_ids
         baseline = atp.observations[f"atp-{slug}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
         assert baseline.is_statistically_modelled is False
@@ -5126,15 +5210,15 @@ def test_mkd_bih_dual_world_batch_is_complete_resolvable_and_temporal():
                     assert round(rating.value, 1) == rating.value
 
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
 
         for attr in ("development_quality", "competition_quality", "elite_support"):
             assert meta["pro_players"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert meta["pro_clubs"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert "fifa-professional-2023" not in fifa_history.years[2022].ratings[attr].source_ids
-            assert meta["pro_players"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert meta["pro_clubs"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert "fifa-professional-2023" in fifa_history.years[2023].ratings[attr].source_ids
+            assert meta["pro_players"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert meta["pro_clubs"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert "fifa-professional-2023" in fifa_history.years[2024].ratings[attr].source_ids
 
         baseline = atp.observations[
             f"atp-{meta['atp_slug']}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"
@@ -5195,15 +5279,15 @@ def test_blr_mlt_dual_world_batch_is_complete_resolvable_and_temporal():
                     assert round(rating.value, 1) == rating.value
 
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
 
         for attr in ("development_quality", "competition_quality", "elite_support"):
             assert meta["pro_players"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert meta["pro_clubs"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert "fifa-professional-2023" not in fifa_history.years[2022].ratings[attr].source_ids
-            assert meta["pro_players"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert meta["pro_clubs"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert "fifa-professional-2023" in fifa_history.years[2023].ratings[attr].source_ids
+            assert meta["pro_players"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert meta["pro_clubs"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert "fifa-professional-2023" in fifa_history.years[2024].ratings[attr].source_ids
 
         baseline = atp.observations[
             f"atp-{meta['atp_slug']}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"
@@ -5260,7 +5344,7 @@ def test_lux_cri_dual_world_batch_is_complete_resolvable_and_temporal():
         fifa_history = fifa.research.countries[code]
         assert (
             f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}"
-            in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+            in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         )
 
         baseline = atp.observations[
@@ -5277,16 +5361,16 @@ def test_lux_cri_dual_world_batch_is_complete_resolvable_and_temporal():
         assert pro_players not in cri.years[2022].ratings[attr].observation_ids
         assert pro_clubs not in cri.years[2022].ratings[attr].observation_ids
         assert "fifa-professional-2023" not in cri.years[2022].ratings[attr].source_ids
-        assert pro_players in cri.years[2023].ratings[attr].observation_ids
-        assert pro_clubs in cri.years[2023].ratings[attr].observation_ids
-        assert "fifa-professional-2023" in cri.years[2023].ratings[attr].source_ids
+        assert pro_players in cri.years[2024].ratings[attr].observation_ids
+        assert pro_clubs in cri.years[2024].ratings[attr].observation_ids
+        assert "fifa-professional-2023" in cri.years[2024].ratings[attr].source_ids
 
     lux = fifa.research.countries["LUX"]
     for attr in ("development_quality", "competition_quality", "elite_support"):
-        assert "fifa-professional-2023" not in lux.years[2023].ratings[attr].source_ids
+        assert "fifa-professional-2023" not in lux.years[2024].ratings[attr].source_ids
         assert not any(
             observation_id.startswith("fifa-professional-2023-")
-            for observation_id in lux.years[2023].ratings[attr].observation_ids
+            for observation_id in lux.years[2024].ratings[attr].observation_ids
         )
 
 
@@ -5329,7 +5413,7 @@ def test_jam_tto_dual_world_batch_is_complete_resolvable_and_temporal():
         fifa_history = fifa.research.countries[code]
         assert (
             f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}"
-            in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+            in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         )
 
         baseline = atp.observations[
@@ -5345,19 +5429,19 @@ def test_jam_tto_dual_world_batch_is_complete_resolvable_and_temporal():
     for attr in ("development_quality", "competition_quality", "elite_support"):
         assert jam_players not in jam.years[2022].ratings[attr].observation_ids
         assert jam_clubs not in jam.years[2022].ratings[attr].observation_ids
-        assert jam_players in jam.years[2023].ratings[attr].observation_ids
-        assert jam_clubs in jam.years[2023].ratings[attr].observation_ids
-        assert "fifa-professional-2023" in jam.years[2023].ratings[attr].source_ids
+        assert jam_players in jam.years[2024].ratings[attr].observation_ids
+        assert jam_clubs in jam.years[2024].ratings[attr].observation_ids
+        assert "fifa-professional-2023" in jam.years[2024].ratings[attr].source_ids
 
     tto = fifa.research.countries["TTO"]
     tto_clubs = "fifa-professional-2023-clubs-v2#trinidad-and-tobago-p161"
     for attr in ("development_quality", "competition_quality", "elite_support"):
         assert tto_clubs not in tto.years[2022].ratings[attr].observation_ids
-        assert tto_clubs in tto.years[2023].ratings[attr].observation_ids
-        assert "fifa-professional-2023" in tto.years[2023].ratings[attr].source_ids
+        assert tto_clubs in tto.years[2024].ratings[attr].observation_ids
+        assert "fifa-professional-2023" in tto.years[2024].ratings[attr].source_ids
         assert not any(
             observation_id.startswith("fifa-professional-2023-players-v2#trinidad-and-tobago")
-            for observation_id in tto.years[2023].ratings[attr].observation_ids
+            for observation_id in tto.years[2024].ratings[attr].observation_ids
         )
 
     assert jam.years[1961].historical_entity == "Colony of Jamaica"
@@ -5409,16 +5493,16 @@ def test_pan_dom_dual_world_batch_is_complete_resolvable_and_temporal():
         fifa_history = fifa.research.countries[code]
         assert (
             f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}"
-            in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+            in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         )
 
         for attr in ("development_quality", "competition_quality", "elite_support"):
             assert meta["pro_players"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert meta["pro_clubs"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert "fifa-professional-2023" not in fifa_history.years[2022].ratings[attr].source_ids
-            assert meta["pro_players"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert meta["pro_clubs"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert "fifa-professional-2023" in fifa_history.years[2023].ratings[attr].source_ids
+            assert meta["pro_players"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert meta["pro_clubs"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert "fifa-professional-2023" in fifa_history.years[2024].ratings[attr].source_ids
 
         baseline = atp.observations[
             f"atp-{meta['atp_slug']}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"
@@ -5465,14 +5549,14 @@ def test_gtm_hnd_dual_world_batch_is_complete_resolvable_and_temporal():
                     assert round(rating.value, 1) == rating.value
 
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         for attr in ("development_quality", "competition_quality", "elite_support"):
             assert meta["pro_players"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert meta["pro_clubs"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert "fifa-professional-2023" not in fifa_history.years[2022].ratings[attr].source_ids
-            assert meta["pro_players"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert meta["pro_clubs"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert "fifa-professional-2023" in fifa_history.years[2023].ratings[attr].source_ids
+            assert meta["pro_players"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert meta["pro_clubs"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert "fifa-professional-2023" in fifa_history.years[2024].ratings[attr].source_ids
 
         baseline = atp.observations[f"atp-{meta['atp_slug']}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
@@ -5517,14 +5601,14 @@ def test_slv_nic_dual_world_batch_is_complete_resolvable_and_temporal():
                     assert round(rating.value, 1) == rating.value
 
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         for attr in ("development_quality", "competition_quality", "elite_support"):
             assert meta["pro_players"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert meta["pro_clubs"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert "fifa-professional-2023" not in fifa_history.years[2022].ratings[attr].source_ids
-            assert meta["pro_players"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert meta["pro_clubs"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert "fifa-professional-2023" in fifa_history.years[2023].ratings[attr].source_ids
+            assert meta["pro_players"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert meta["pro_clubs"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert "fifa-professional-2023" in fifa_history.years[2024].ratings[attr].source_ids
 
         baseline = atp.observations[f"atp-{meta['atp_slug']}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
@@ -5569,15 +5653,15 @@ def test_blz_hti_dual_world_batch_preserves_partial_professional_evidence():
                     assert round(rating.value, 1) == rating.value
 
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         for attr in ("development_quality", "competition_quality", "elite_support"):
             assert meta["pro_players"] not in fifa_history.years[2022].ratings[attr].observation_ids
-            assert meta["pro_players"] in fifa_history.years[2023].ratings[attr].observation_ids
+            assert meta["pro_players"] in fifa_history.years[2024].ratings[attr].observation_ids
             if meta["pro_clubs"] is not None:
                 assert meta["pro_clubs"] not in fifa_history.years[2022].ratings[attr].observation_ids
-                assert meta["pro_clubs"] in fifa_history.years[2023].ratings[attr].observation_ids
+                assert meta["pro_clubs"] in fifa_history.years[2024].ratings[attr].observation_ids
             else:
-                assert all("fifa-professional-2023-clubs-v2#haiti" not in item for item in fifa_history.years[2023].ratings[attr].observation_ids)
+                assert all("fifa-professional-2023-clubs-v2#haiti" not in item for item in fifa_history.years[2024].ratings[attr].observation_ids)
 
         baseline = atp.observations[f"atp-{meta['atp_slug']}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
@@ -5627,14 +5711,14 @@ def test_per_bol_dual_world_batch_is_complete_resolvable_and_temporal():
                     assert round(rating.value, 1) == rating.value
 
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         for attr in ("development_quality", "competition_quality", "elite_support"):
             assert meta["pro_players"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert meta["pro_clubs"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert "fifa-professional-2023" not in fifa_history.years[2022].ratings[attr].source_ids
-            assert meta["pro_players"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert meta["pro_clubs"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert "fifa-professional-2023" in fifa_history.years[2023].ratings[attr].source_ids
+            assert meta["pro_players"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert meta["pro_clubs"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert "fifa-professional-2023" in fifa_history.years[2024].ratings[attr].source_ids
 
         baseline = atp.observations[f"atp-{meta['atp_slug']}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
@@ -5679,14 +5763,14 @@ def test_pry_ury_dual_world_batch_is_complete_resolvable_and_temporal():
                     assert round(rating.value, 1) == rating.value
 
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         for attr in ("development_quality", "competition_quality", "elite_support"):
             assert meta["pro_players"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert meta["pro_clubs"] not in fifa_history.years[2022].ratings[attr].observation_ids
             assert "fifa-professional-2023" not in fifa_history.years[2022].ratings[attr].source_ids
-            assert meta["pro_players"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert meta["pro_clubs"] in fifa_history.years[2023].ratings[attr].observation_ids
-            assert "fifa-professional-2023" in fifa_history.years[2023].ratings[attr].source_ids
+            assert meta["pro_players"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert meta["pro_clubs"] in fifa_history.years[2024].ratings[attr].observation_ids
+            assert "fifa-professional-2023" in fifa_history.years[2024].ratings[attr].source_ids
 
         baseline = atp.observations[f"atp-{meta['atp_slug']}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
@@ -5731,16 +5815,16 @@ def test_ven_guy_dual_world_batch_handles_missing_professional_fields_and_histor
                     assert round(rating.value, 1) == rating.value
 
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         for attr in ("development_quality", "competition_quality", "elite_support"):
             if meta["pro_players"] is not None:
                 assert meta["pro_players"] not in fifa_history.years[2022].ratings[attr].observation_ids
                 assert meta["pro_clubs"] not in fifa_history.years[2022].ratings[attr].observation_ids
-                assert meta["pro_players"] in fifa_history.years[2023].ratings[attr].observation_ids
-                assert meta["pro_clubs"] in fifa_history.years[2023].ratings[attr].observation_ids
+                assert meta["pro_players"] in fifa_history.years[2024].ratings[attr].observation_ids
+                assert meta["pro_clubs"] in fifa_history.years[2024].ratings[attr].observation_ids
             else:
-                assert "fifa-professional-2023" not in fifa_history.years[2023].ratings[attr].source_ids
-                assert all("fifa-professional-2023-" not in item for item in fifa_history.years[2023].ratings[attr].observation_ids)
+                assert "fifa-professional-2023" not in fifa_history.years[2024].ratings[attr].source_ids
+                assert all("fifa-professional-2023-" not in item for item in fifa_history.years[2024].ratings[attr].observation_ids)
 
         baseline = atp.observations[f"atp-{meta['atp_slug']}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
@@ -5788,16 +5872,16 @@ def test_cub_sur_dual_world_batch_preserves_partial_professional_evidence():
                     assert round(rating.value, 1) == rating.value
 
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         for attr in ("development_quality", "competition_quality", "elite_support"):
-            assert all("fifa-professional-2023-players-v2#" not in item for item in fifa_history.years[2023].ratings[attr].observation_ids)
+            assert all("fifa-professional-2023-players-v2#" not in item for item in fifa_history.years[2024].ratings[attr].observation_ids)
             if meta["pro_clubs"] is None:
-                assert "fifa-professional-2023" not in fifa_history.years[2023].ratings[attr].source_ids
-                assert all("fifa-professional-2023-clubs-v2#" not in item for item in fifa_history.years[2023].ratings[attr].observation_ids)
+                assert "fifa-professional-2023" not in fifa_history.years[2024].ratings[attr].source_ids
+                assert all("fifa-professional-2023-clubs-v2#" not in item for item in fifa_history.years[2024].ratings[attr].observation_ids)
             else:
                 assert meta["pro_clubs"] not in fifa_history.years[2022].ratings[attr].observation_ids
-                assert meta["pro_clubs"] in fifa_history.years[2023].ratings[attr].observation_ids
-                assert "fifa-professional-2023" in fifa_history.years[2023].ratings[attr].source_ids
+                assert meta["pro_clubs"] in fifa_history.years[2024].ratings[attr].observation_ids
+                assert "fifa-professional-2023" in fifa_history.years[2024].ratings[attr].source_ids
 
         baseline = atp.observations[f"atp-{meta['atp_slug']}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
@@ -5843,10 +5927,10 @@ def test_bhs_brb_dual_world_batch_keeps_null_professional_fields_unused():
                     assert round(rating.value, 1) == rating.value
 
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{meta['big_slug']}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         for attr in ("development_quality", "competition_quality", "elite_support"):
-            assert "fifa-professional-2023" not in fifa_history.years[2023].ratings[attr].source_ids
-            assert all(not item.startswith("fifa-professional-2023-") for item in fifa_history.years[2023].ratings[attr].observation_ids)
+            assert "fifa-professional-2023" not in fifa_history.years[2024].ratings[attr].source_ids
+            assert all(not item.startswith("fifa-professional-2023-") for item in fifa_history.years[2024].ratings[attr].observation_ids)
 
         baseline = atp.observations[f"atp-{meta['atp_slug']}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
@@ -5891,16 +5975,16 @@ def test_grd_dma_dual_world_batch_preserves_partial_professional_evidence():
 
     grenada = fifa.research.countries["GRD"]
     for attr in ("development_quality", "competition_quality", "elite_support"):
-        assert "fifa-professional-2023" not in grenada.years[2023].ratings[attr].source_ids
-        assert all(not item.startswith("fifa-professional-2023-") for item in grenada.years[2023].ratings[attr].observation_ids)
+        assert "fifa-professional-2023" not in grenada.years[2024].ratings[attr].source_ids
+        assert all(not item.startswith("fifa-professional-2023-") for item in grenada.years[2024].ratings[attr].observation_ids)
 
     dominica = fifa.research.countries["DMA"]
     club_id = "fifa-professional-2023-clubs-v2#dominica-p143"
     for attr in ("development_quality", "competition_quality", "elite_support"):
         assert club_id not in dominica.years[2022].ratings[attr].observation_ids
-        assert club_id in dominica.years[2023].ratings[attr].observation_ids
-        assert "fifa-professional-2023" in dominica.years[2023].ratings[attr].source_ids
-        assert all("fifa-professional-2023-players-v2#dominica" not in item for item in dominica.years[2023].ratings[attr].observation_ids)
+        assert club_id in dominica.years[2024].ratings[attr].observation_ids
+        assert "fifa-professional-2023" in dominica.years[2024].ratings[attr].source_ids
+        assert all("fifa-professional-2023-players-v2#dominica" not in item for item in dominica.years[2024].ratings[attr].observation_ids)
 
     assert fifa.research.countries["GRD"].years[1973].historical_entity == "Grenada (British colony)"
     assert fifa.research.countries["GRD"].years[1974].historical_entity == "Grenada"
@@ -5936,10 +6020,10 @@ def test_atg_lca_dual_world_batch_keeps_null_professional_fields_unused():
                     assert round(rating.value, 1) == rating.value
 
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         for attr in ("development_quality", "competition_quality", "elite_support"):
-            assert "fifa-professional-2023" not in fifa_history.years[2023].ratings[attr].source_ids
-            assert all(not item.startswith("fifa-professional-2023-") for item in fifa_history.years[2023].ratings[attr].observation_ids)
+            assert "fifa-professional-2023" not in fifa_history.years[2024].ratings[attr].source_ids
+            assert all(not item.startswith("fifa-professional-2023-") for item in fifa_history.years[2024].ratings[attr].observation_ids)
 
         baseline = atp.observations[f"atp-{atp_slug}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
@@ -5980,10 +6064,10 @@ def test_vct_kna_dual_world_batch_keeps_null_professional_fields_unused():
                     assert round(rating.value, 1) == rating.value
 
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         for attr in ("development_quality", "competition_quality", "elite_support"):
-            assert "fifa-professional-2023" not in fifa_history.years[2023].ratings[attr].source_ids
-            assert all(not item.startswith("fifa-professional-2023-") for item in fifa_history.years[2023].ratings[attr].observation_ids)
+            assert "fifa-professional-2023" not in fifa_history.years[2024].ratings[attr].source_ids
+            assert all(not item.startswith("fifa-professional-2023-") for item in fifa_history.years[2024].ratings[attr].observation_ids)
 
         baseline = atp.observations[f"atp-{atp_slug}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
@@ -6023,10 +6107,10 @@ def test_vgb_tca_dual_world_batch_keeps_null_professional_fields_unused():
                     assert 1.0 <= rating.value <= 10.0
                     assert round(rating.value, 1) == rating.value
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         for attr in ("development_quality", "competition_quality", "elite_support"):
-            assert "fifa-professional-2023" not in fifa_history.years[2023].ratings[attr].source_ids
-            assert all(not item.startswith("fifa-professional-2023-") for item in fifa_history.years[2023].ratings[attr].observation_ids)
+            assert "fifa-professional-2023" not in fifa_history.years[2024].ratings[attr].source_ids
+            assert all(not item.startswith("fifa-professional-2023-") for item in fifa_history.years[2024].ratings[attr].observation_ids)
         baseline = atp.observations[f"atp-{atp_slug}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
         assert baseline.is_statistically_modelled is False
@@ -6056,10 +6140,10 @@ def test_aia_bmu_dual_world_batch_keeps_null_professional_fields_unused():
                     assert 1.0 <= rating.value <= 10.0
                     assert round(rating.value, 1) == rating.value
         fifa_history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in fifa_history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in fifa_history.years[2007].ratings["squash_popularity"].observation_ids
         for attr in ("development_quality", "competition_quality", "elite_support"):
-            assert "fifa-professional-2023" not in fifa_history.years[2023].ratings[attr].source_ids
-            assert all(not item.startswith("fifa-professional-2023-") for item in fifa_history.years[2023].ratings[attr].observation_ids)
+            assert "fifa-professional-2023" not in fifa_history.years[2024].ratings[attr].source_ids
+            assert all(not item.startswith("fifa-professional-2023-") for item in fifa_history.years[2024].ratings[attr].observation_ids)
         baseline = atp.observations[f"atp-{atp_slug}-history-v1#{_stored_observation_code(code)}-pre-modern-baseline-1955-2025"]
         assert baseline.is_direct_observation is False
         assert baseline.is_statistically_modelled is False
@@ -6087,10 +6171,10 @@ def test_cym_vir_dual_world_batch_keeps_null_professional_fields_unused():
                     assert 1.0 <= rating.value <= 10.0
                     assert round(rating.value, 1) == rating.value
         history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in history.years[2007].ratings["squash_popularity"].observation_ids
         for attr in ("development_quality", "competition_quality", "elite_support"):
-            assert "fifa-professional-2023" not in history.years[2023].ratings[attr].source_ids
-            assert all(not item.startswith("fifa-professional-2023-") for item in history.years[2023].ratings[attr].observation_ids)
+            assert "fifa-professional-2023" not in history.years[2024].ratings[attr].source_ids
+            assert all(not item.startswith("fifa-professional-2023-") for item in history.years[2024].ratings[attr].observation_ids)
         baseline_id = "atp-cayman-islands-history-v1#cym-pre-modern-baseline-1955-2025" if code == "CYM" else "atp-us-virgin-islands-history-v1#vir-pre-modern-baseline-1955-2025"
         baseline = atp.observations[baseline_id]
         assert baseline.is_direct_observation is False
@@ -6119,15 +6203,15 @@ def test_abw_pri_dual_world_batch_uses_only_available_professional_fields():
                     assert 1.0 <= rating.value <= 10.0
                     assert round(rating.value, 1) == rating.value
         history = fifa.research.countries[code]
-        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in history.years[2006].ratings["squash_popularity"].observation_ids
+        assert f"fifa-big-count-2006-all-players-v2#{big_slug}" in history.years[2007].ratings["squash_popularity"].observation_ids
     for attr in ("development_quality", "competition_quality", "elite_support"):
-        assert "fifa-professional-2023" not in fifa.research.countries["ABW"].years[2023].ratings[attr].source_ids
+        assert "fifa-professional-2023" not in fifa.research.countries["ABW"].years[2024].ratings[attr].source_ids
     pri = fifa.research.countries["PRI"]
-    assert "fifa-professional-2023-clubs-v2#puerto-rico-p156" in pri.years[2023].ratings["competition_quality"].observation_ids
-    assert "fifa-professional-2023-clubs-v2#puerto-rico-p156" in pri.years[2023].ratings["elite_support"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#puerto-rico-p156" in pri.years[2024].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-clubs-v2#puerto-rico-p156" in pri.years[2024].ratings["elite_support"].observation_ids
     # Big Count all-player evidence is valid; only the absent Professional 2023
     # player field must be excluded. A suffix match accidentally rejected both.
-    references = pri.years[2023].ratings["competition_quality"].observation_ids
+    references = pri.years[2024].ratings["competition_quality"].observation_ids
     assert "fifa-big-count-2006-all-players-v2#puerto-rico" in references
     assert not any(item.startswith("fifa-professional-2023-players-v2#") for item in references)
 

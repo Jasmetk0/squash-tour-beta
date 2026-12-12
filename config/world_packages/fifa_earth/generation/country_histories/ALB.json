@@ -5513,16 +5513,14 @@
         "squash_popularity": {
           "value": 5.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-albania-member-context-2026",
-            "fifa-big-count-2006"
+            "fifa-albania-member-context-2026"
           ],
           "observation_ids": [
-            "fifa-albania-history-v1#alb-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#albania"
+            "fifa-albania-history-v1#alb-project-baseline-1955-2005"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006 and current FIFA context; Professional 2023 null values remain missing.",
+          "rationale": "Low-confidence retrospective estimate for 2006. The earlier project baseline is the only context. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],
@@ -5531,16 +5529,14 @@
         "squash_access": {
           "value": 4.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-albania-member-context-2026",
-            "fifa-big-count-2006"
+            "fifa-albania-member-context-2026"
           ],
           "observation_ids": [
-            "fifa-albania-history-v1#alb-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#albania"
+            "fifa-albania-history-v1#alb-project-baseline-1955-2005"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006 and current FIFA context; Professional 2023 null values remain missing.",
+          "rationale": "Low-confidence retrospective estimate for 2006. The earlier project baseline is the only context. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],
@@ -5549,16 +5545,14 @@
         "development_quality": {
           "value": 4.9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-albania-member-context-2026",
-            "fifa-big-count-2006"
+            "fifa-albania-member-context-2026"
           ],
           "observation_ids": [
-            "fifa-albania-history-v1#alb-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#albania"
+            "fifa-albania-history-v1#alb-project-baseline-1955-2005"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006 and current FIFA context; Professional 2023 null values remain missing.",
+          "rationale": "Low-confidence retrospective estimate for 2006. The earlier project baseline is the only context. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],
@@ -5567,16 +5561,14 @@
         "competition_quality": {
           "value": 5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-albania-member-context-2026",
-            "fifa-big-count-2006"
+            "fifa-albania-member-context-2026"
           ],
           "observation_ids": [
-            "fifa-albania-history-v1#alb-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#albania"
+            "fifa-albania-history-v1#alb-project-baseline-1955-2005"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006 and current FIFA context; Professional 2023 null values remain missing.",
+          "rationale": "Low-confidence retrospective estimate for 2006. The earlier project baseline is the only context. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],
@@ -5585,16 +5577,14 @@
         "elite_support": {
           "value": 4.6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-albania-member-context-2026",
-            "fifa-big-count-2006"
+            "fifa-albania-member-context-2026"
           ],
           "observation_ids": [
-            "fifa-albania-history-v1#alb-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#albania"
+            "fifa-albania-history-v1#alb-project-baseline-1955-2005"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006 and current FIFA context; Professional 2023 null values remain missing.",
+          "rationale": "Low-confidence retrospective estimate for 2006. The earlier project baseline is the only context. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],
@@ -5603,16 +5593,14 @@
         "squash_tradition": {
           "value": 5.3,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-albania-member-context-2026",
-            "fifa-big-count-2006"
+            "fifa-albania-member-context-2026"
           ],
           "observation_ids": [
-            "fifa-albania-history-v1#alb-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#albania"
+            "fifa-albania-history-v1#alb-project-baseline-1955-2005"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006 and current FIFA context; Professional 2023 null values remain missing.",
+          "rationale": "Low-confidence retrospective estimate for 2006. The earlier project baseline is the only context. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],

@@ -259,6 +259,30 @@ def test_project_assumptions_are_partitioned_out_of_empirical_country_evidence()
         for fact in facts
     }
     assert "fifa-ala-ata-project-assumptions-v1#ala-baseline" not in safe_ids
+    pacific = {
+        "fifa-pacific-priors-v1#asm-backcast",
+        "fifa-pacific-priors-v1#pyf-backcast",
+        "fifa-pacific-priors-v1#cok-backcast",
+        "fifa-pacific-priors-v1#png-backcast",
+        "fifa-pacific-priors-v1#slb-backcast",
+        "fifa-pacific-priors-v1#wsm-backcast",
+        "fifa-pacific-priors-v1#ton-backcast",
+    }
+    assert pacific <= project_ids
+    assert pacific.isdisjoint(safe_ids)
+    ecu_prior = "fifa-ecuador-history-prior-v1#ecu-backcast"
+    assert ecu_prior in project_ids
+    assert ecu_prior not in safe_ids
+    aus_prior = "fifa-australia-history-prior-v1#aus-backcast"
+    assert aus_prior in project_ids
+    assert aus_prior not in safe_ids
+    survey_priors = {
+        f"fifa-africa-asia-survey-priors-v1#{code}-backcast"
+        for code in ("ago", "bgd", "civ", "cmr", "dza", "irn", "irq", "jor", "lby", "tun")
+    }
+    survey_priors.add("fifa-ukraine-history-prior-v1#ukr-backcast")
+    assert survey_priors <= project_ids
+    assert survey_priors.isdisjoint(safe_ids)
 
 
 def test_territorial_context_is_partitioned_out_of_empirical_country_evidence() -> None:
@@ -276,6 +300,25 @@ def test_territorial_context_is_partitioned_out_of_empirical_country_evidence() 
         "fifa-bes-sxm-status-2010-v1#bes-public-bodies-2010",
         "fifa-bes-sxm-status-2010-v1#sxm-country-2010",
         "fifa-caf-profile-v1#caf-caf-1965",
+        "fifa-pacific-ftf-history-v1#pyf-league-1969",
+        "fifa-pacific-ofc-asm-2009-v1#asm-pago-damage-2009",
+        "fifa-pacific-fifa-ncl-2023-v1#ncl-headquarters-2023",
+        "fifa-pacific-cifa-history-v1#cok-cifa-claim-1991",
+        "fifa-pacific-siff-history-v1#slb-affiliation-claim-1989",
+        "fifa-pacific-ofc-png-2006-v1#png-league-2006",
+        "fifa-pacific-ofc-history-v1#fji-regional-1966",
+        "fifa-pacific-fifa-balance-v1#slb-fifa-claim-1978",
+        "fifa-pacific-cas-wsm-2009-v1#wsm-reinstatement-2008",
+        "fifa-pacific-ofc-ton-2018-v1#ton-gita-2018",
+        "fifa-pacific-ofc-vut-2016-v1#vut-u20-qualification-2016",
+        "fifa-australia-asfa-1956-v1#aus-asfa-1956",
     }
+    expected.update({
+        "fifa-structural-uefa-ukraine-profile-v1#ukr-soviet-governance-pre1991",
+        "fifa-uaf-upl-end-2022-v1#ukr-upl-end-2022",
+        "fifa-uaf-upl-restart-2022-v1#ukr-upl-restart-2022",
+        "fifa-iran-founding-context-v1#irn-founded-1920",
+        "fifa-iran-history-v1#irn-federation-1946",
+    })
     assert expected <= context_ids
     assert expected.isdisjoint(safe_ids)

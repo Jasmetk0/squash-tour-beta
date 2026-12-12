@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-ukraine-history-prior-v1",
+  "source_id": "fifa-ukraine-history-prior",
+  "relative_path": "observations/normalized/fifa_ukraine_history_prior_v1.json",
+  "sha256": "ec3954269c085c09e7171840ecc869463d1af4852d73baf4d8fe00b0d28bce92",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "reviewed-fifa-europe-chronology-2026-12-12"
+}

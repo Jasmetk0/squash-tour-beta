@@ -9,9 +9,9 @@
   "rating_scale": "country_ratings_1_10.v2",
   "principles": [
     "FA Thailand's 1916 foundation establishes deep institutional tradition but is not a direct annual participation or quality measurement.",
-    "FIFA Big Count 2006 is gated to 2006+ and remains distinct from later professional depth.",
+    "FIFA Big Count 2006 is gated to 2007+ and remains distinct from later professional depth.",
     "AFC Grassroots Charter Silver membership is gated to 2022 as organised grassroots/development evidence.",
-    "FIFA Professional Football Report 2023 is gated to 2023+.",
+    "FIFA Professional Football Report 2023 is gated to 2024+.",
     "National-team results and rankings are not calibration targets; all dimensions remain below 9.0."
   ],
   "anchor_values": {
@@ -64,5 +64,9 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
+  }
 }

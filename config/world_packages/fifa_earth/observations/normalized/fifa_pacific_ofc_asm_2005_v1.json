@@ -1,0 +1,45 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-pacific-ofc-asm-2005-v1",
+  "source_id": "fifa-pacific-ofc-asm-2005",
+  "source_url": "https://www.oceaniafootball.com/archives-13705/",
+  "source_document_sha256": null,
+  "input_artifact_sha256": "af848e71d2d7c8d001bd72cfc437505e5d7c59ecce828774305d94c7e40b9f3a",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py",
+  "scope": "Contemporaneous evidence of the ASFA Normalisation Committee in October 2005.",
+  "limitations": "Evidence of activity by October. Exact start and end of the mandate remain uncertain. A lease does not establish a completed ground.",
+  "observations": [
+    {
+      "observation_id": "fifa-pacific-ofc-asm-2005-v1#asm-committee-active-2005",
+      "source_id": "fifa-pacific-ofc-asm-2005",
+      "source_entity": "ASFA Normalisation Committee",
+      "earth_country_code": "ASM",
+      "historical_entity": "American Samoa",
+      "observation_year": 2005,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "The committee participated in a Pago Park lease agreement on 19 October 2005.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "association",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "14 November 2005, opening paragraph",
+      "definition_notes": "Evidence of activity by October. Exact start and end of the mandate remain uncertain. A lease does not establish a completed ground.",
+      "quality_flags": [
+        "context_only",
+        "association_specific_territory"
+      ]
+    }
+  ]
+}

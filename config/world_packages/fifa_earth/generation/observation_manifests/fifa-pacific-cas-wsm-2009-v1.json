@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-pacific-cas-wsm-2009-v1",
+  "source_id": "fifa-pacific-cas-wsm-2009",
+  "relative_path": "observations/normalized/fifa_pacific_cas_wsm_2009_v1.json",
+  "sha256": "628175495e274822e54f9195160f9cc989553e06d28c522581666873a52d6666",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": "0fae081d58afa615742e7484ec8e409e4ed4f7ab5e8232f031511ece7111d400",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py"
+}

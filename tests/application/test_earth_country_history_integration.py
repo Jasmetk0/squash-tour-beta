@@ -404,8 +404,8 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
     assert report["coverage_complete"] is True
     assert report["required_country_count"] == 250
     assert report["authored_rating_count"] == 108_000
-    assert report["observation_dataset_count"] == (318 if world_id == "fifa_earth" else 488)
-    assert report["observation_record_count"] == (2081 if world_id == "fifa_earth" else 1039)
+    assert report["observation_dataset_count"] == (356 if world_id == "fifa_earth" else 488)
+    assert report["observation_record_count"] == (2159 if world_id == "fifa_earth" else 1039)
     assert report["realism_validated"] is False
 
     built_registry = WorldPackageRegistryService(world_packages_root=tmp_path)
@@ -419,6 +419,119 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
     ]
 
     distributed_root = Path("config/world_packages") / world_id
+    if world_id == "fifa_earth":
+        # Rebuild the touched package files, including the project-prior manifest.
+        # The installed model uses its original filename; the builder uses model_id.
+        for relative in (
+            "generation/country_rating_coverage.json",
+            "generation/sources/fifa-ecuador-history-prior.json",
+            "generation/observation_manifests/fifa-ecuador-history-prior-v1.json",
+            "observations/normalized/fifa_ecuador_history_prior_v1.json",
+            "generation/country_histories/ECU.json",
+            "generation/sources/fifa-australia-history-prior.json",
+            "generation/observation_manifests/fifa-australia-history-prior-v1.json",
+            "generation/observation_manifests/fifa-australia-asfa-1956-v1.json",
+            "observations/normalized/fifa_australia_history_prior_v1.json",
+            "observations/normalized/fifa_australia_asfa_1956_v1.json",
+            "generation/sources/fifa-europe-survey-priors.json",
+            "generation/observation_manifests/fifa-europe-survey-priors-v1.json",
+            "observations/normalized/fifa_europe_survey_priors_v1.json",
+            *(f"generation/sources/fifa-batch{i}-history-priors.json" for i in (2, 3)),
+            *(f"generation/observation_manifests/fifa-batch{i}-history-priors-v1.json" for i in (2, 3)),
+            *(f"observations/normalized/fifa_batch{i}_history_priors_v1.json" for i in (2, 3)),
+            *(f"generation/country_histories/{code}.json"
+              for code in (
+                  "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF",
+                  "ARG", "AUS", "MEX", "NZL",
+                  "AGO", "BGD", "CIV", "CMR", "DZA", "ETH", "IRN", "IRQ", "JOR", "LBY", "TUN",
+                  "EST", "FIN", "HRV", "LTU", "LVA", "NOR", "POL", "ROU", "SVN", "UKR",
+                  "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE",
+                  "ASM", "PYF", "NCL", "COK", "FJI", "PNG", "SLB", "WSM", "TON", "VUT",
+              )),
+        ):
+            assert (output / relative).read_bytes() == (distributed_root / relative).read_bytes(), relative
+        for dataset_id, manifest in bundle.research.observation_datasets.items():
+            if not dataset_id.startswith("fifa-pacific-") and dataset_id not in {
+                "fifa-africa-asia-survey-priors-v1", "fifa-iran-founding-context-v1",
+                "fifa-iran-history-v1", "fifa-bangladesh-history-v1",
+                "fifa-structural-uefa-finland-profile-v1", "fifa-structural-uefa-latvia-profile-v1",
+                "fifa-structural-uefa-ukraine-profile-v1", "fifa-ukraine-history-prior-v1",
+                "fifa-uaf-upl-end-2022-v1", "fifa-uaf-upl-restart-2022-v1",
+            }:
+                continue
+            for relative in (
+                f"generation/sources/{manifest.source_id}.json",
+                f"generation/observation_manifests/{dataset_id}.json",
+                manifest.relative_path,
+            ):
+                assert (output / relative).read_bytes() == (distributed_root / relative).read_bytes()
+        for group in (
+            "ecu", "ang", "bgd", "civ", "cmr", "dza", "eth", "irn", "irq", "jor", "lby", "tun",
+        ):
+            model = f"generation/calibration/fifa-earth-{group}-model.v1.json"
+            assert (output / model).read_bytes() == (
+                distributed_root / f"generation/calibration/fifa_{group}_model_v1.json"
+            ).read_bytes(), model
+        for group in (
+            "arg-mex-aus-nzl", "ita-nld-bel-prt", "aut-dnk-swe-che", "asm-pyf-ncl",
+            "fji-png-slb-cok", "nor-fin-hrv-svn", "pol-rou-ukr-ltu",
+        ):
+            model = f"fifa-earth-country-history-{group}.v1.json"
+            built_model = output / "generation/calibration" / model
+            filename = f"fifa_{group.replace('-', '_')}_model_v1.json"
+            assert built_model.read_bytes() == (
+                distributed_root / "generation/calibration" / filename
+            ).read_bytes()
+        for group in ("wsm-ton-vut", "lva-est"):
+            model = f"generation/calibration/fifa-earth-{group}-model.v1.json"
+            filename = f"fifa_{group.replace('-', '_')}_model_v1.json"
+            assert (output / model).read_bytes() == (
+                distributed_root / "generation/calibration" / filename
+            ).read_bytes(), model
+        for group in ("jpn-ind-mar-sen", "fro-usa-zaf"):
+            model = f"fifa-earth-reviewed-country-history-{group}.v1.json"
+            built_model = output / "generation/calibration" / model
+            filename = f"fifa_{group.replace('-', '_')}_review_model_v1.json"
+            installed_model = distributed_root / "generation/calibration" / filename
+            assert built_model.read_bytes() == installed_model.read_bytes()
+
+        # Legacy histories retain integer spellings (7 vs 7.0) and UTF-8.
+        # Compare parsed files from the actual builder, including all 250 codes.
+        for code in bundle.research.countries:
+            rel = f"generation/country_histories/{code}.json"
+            assert json.loads((output / rel).read_bytes()) == json.loads(
+                (distributed_root / rel).read_bytes()
+            ), code
+        installed = {}
+        for path in (distributed_root / "generation/calibration").glob("*.json"):
+            model = json.loads(path.read_bytes())
+            if "annual_report_years" in model:
+                key = model.get("model_id") or model["calibration_model_id"]
+                assert key not in installed
+                installed[key] = model
+        expected = {
+            key: model for key, model in bundle.calibration_models.items()
+            if "annual_report_years" in model
+        }
+        assert len(expected) == 127
+        assert installed == expected
+        for key, model in expected.items():
+            built = output / "generation/calibration" / f"{key}.json"
+            assert json.loads(built.read_bytes()) == model
+
+        # The installed structural observations use compact JSON. Check the
+        # exact data plus manifest bytes for every dataset tied to this seed.
+        from scripts.normalize_fifa_structural_events import DEFAULT_SEED, build_datasets
+
+        seed_copy = distributed_root / DEFAULT_SEED.relative_to(research_path.parent)
+        assert seed_copy.read_bytes() == DEFAULT_SEED.read_bytes()
+        for dataset_id in build_datasets():
+            path = bundle.research.observation_datasets[dataset_id].relative_path
+            built = json.loads((output / path).read_text(encoding="utf-8"))
+            compact = json.dumps(built, ensure_ascii=False, separators=(",", ":")) + "\n"
+            assert (distributed_root / path).read_bytes() == compact.encode(), path
+            manifest = f"generation/observation_manifests/{dataset_id}.json"
+            assert (output / manifest).read_bytes() == (distributed_root / manifest).read_bytes()
     assert WorldPackageCountryStore(output).semantic_payload() == (
         WorldPackageCountryStore(distributed_root).semantic_payload()
     )

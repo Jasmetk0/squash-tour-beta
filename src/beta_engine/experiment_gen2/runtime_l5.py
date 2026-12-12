@@ -60,7 +60,7 @@ import time
 from threading import RLock
 from unittest import mock
 
-from beta_engine.experiment_gen2 import k27
+from beta_engine.experiment_gen2 import k27, season_archive
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.l5store import (
@@ -366,7 +366,7 @@ class L5Runtime(L2Runtime):
         comps = header["components"]
         summary = store.get_json(header["summary"])
         policy = k27.POLICY if "k27" in summary else CLOSING_POLICY
-        if summary.get("kind") != "g2.l5.summary.v1" or summary.get("closing_policy") != policy:
+        if summary.get("kind") != season_archive.summary_kind(summary) or summary.get("closing_policy") != policy:
             raise G2IntegrityError("Closed-history summary has a foreign identity")
         if policy == k27.POLICY and not self.k27_enabled:
             raise G2Unsupported("This K-27 revision requires G2_K27=1")
@@ -442,6 +442,8 @@ class L5Runtime(L2Runtime):
             raise G2IntegrityError("Tour authority does not bind this checkpoint/Run/Branch")
         if self.tour_fingerprint != header["tour_fingerprint"] or self.cp_fp != header["checkpoint_fingerprint"]:
             raise G2IntegrityError("HEAD fingerprints differ from the decoded window")
+        if season_archive.KEY in summary:
+            season_archive.verify_directory(self, verify_bodies=self._replay)
         self.head_id, self.head_root, self.header = rid, root, header
         self.receipt_ids = _Receipts(self)
         self.pending, self.draft_link, self.draft_version = [], GENESIS, 0
@@ -891,6 +893,15 @@ class L5Runtime(L2Runtime):
                 return super().transition_blockers(season=season)
         return super().transition_blockers(season=season)
 
+    def _review_season_transition(self, command, preview):
+        if season_archive.KEY in self.summary:
+            from beta_engine.domain.run_packages import canonical_hash
+
+            marker, _ = season_archive.prepare(self, command.command_id)
+            preview["impact"]["season_closure"] = marker
+            preview.pop("preview_fingerprint")
+            preview["preview_fingerprint"] = canonical_hash(preview)
+
     def _slot_decoder(self):
         if self.slot_ranking:
             from beta_engine.experiment_gen2.slot_ranking import SlotDecoder
@@ -909,6 +920,11 @@ class L5Runtime(L2Runtime):
         if checkpoints:
             change[CP_KEY] = {"model": checkpoints[-1]}
         change[TOUR_KEY] = {"model": tour}
+        if command.action == "season-transition" and season_archive.KEY in self.summary:
+            candidate = season_archive.prepare(self, command.command_id)
+            if candidate[0] != tour.receipts[-1].result["impact"]["season_closure"]:
+                raise G2IntegrityError("Season Closure Marker changed since Preview")
+            captured["season_closure"] = candidate
         if captured.get("lifecycle"):
             change[LIFECYCLE_KEY] = {"states": tuple(captured["lifecycle"])}
         if captured.get("health"):
@@ -958,6 +974,8 @@ class L5Runtime(L2Runtime):
             self.tour_fingerprint = self.tour_fingerprint_of(self.state)
         if self.state.checkpoint_fingerprint != self.cp_fp:
             raise G2IntegrityError("Tour does not bind the accepted checkpoint (K-21 split invariance broken)")
+        if "season_closure" in captured:
+            season_archive.stage(self, captured["season_closure"])
         self._prune_digests()
 
     def _sync_lists(self):
@@ -1222,7 +1240,7 @@ class L5Runtime(L2Runtime):
             components[name] = self.sink.put_blob(text)
         index_rows = self.summary.pop("_index", [])
         policy = k27.POLICY if "k27" in self.summary else CLOSING_POLICY
-        summary = {**self.summary, "kind": "g2.l5.summary.v1", "closing_policy": policy,
+        summary = {**self.summary, "kind": season_archive.summary_kind(self.summary), "closing_policy": policy,
                    "cp_hash": self.cp_hash.to_json(),
                    "closed": {name: seq.to_json() for name, seq in self.closed.items()}}
         summary_digest = self.sink.put_blob(u_text(summary))
@@ -1242,7 +1260,8 @@ class L5Runtime(L2Runtime):
         # _save_parts pops the index and _Sink.flush replaces its dict before
         # COMMIT. SQLite can roll back both writes. Keep references (no copy)
         # so a K-27 retry cannot publish a header pointing at missing segments.
-        staged = (self.sink.pending, self.summary.get("_index", [])) if self.k27_enabled else None
+        retry = self.k27_enabled or season_archive.KEY in self.summary
+        staged = (self.sink.pending, self.summary.get("_index", [])) if retry else None
         began = False
         try:
             components, summary_digest, steps, index_rows = self._save_parts()
@@ -1372,6 +1391,8 @@ class L5Runtime(L2Runtime):
             probe._load_head(semantic=semantic, head=found)  # decode BEFORE any write
             if "k27" in probe.summary:
                 k27.audit_history(probe)
+            if season_archive.KEY in probe.summary:
+                season_archive.verify_directory(probe, verify_bodies=True)
         finally:
             probe.close()
         store, db = self.store, self.store.db
@@ -1630,7 +1651,7 @@ def l5_unchanged_root(self, runtime):
 
 # ==================================================================== migration L4 -> L5
 
-def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", semantic=True):
+def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", semantic=True, archive_seasons=False):
     """Start an L5 store at the HEAD of an L2/L3/L4 store (the migration boundary).
 
     The source HEAD is opened with the complete production verification
@@ -1641,6 +1662,8 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
     """
     from beta_engine.experiment_gen2.l2 import L2Store
 
+    if archive_seasons and not semantic:
+        raise G2Unsupported("Season archives require a verified migration")
     if os.environ.get("G2_EVICT") == "1":
         raise G2Unsupported("Migration needs the complete events (unset G2_EVICT)")
     source_store = L2Store(l2_path)
@@ -1660,6 +1683,8 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
                                                                     "root": src.head_root, "format": "g2.l2"},
              "root_counts": {f: len(getattr(root, f)) for f in ("receipts", "transitions", "rankings")}}
     rt.summary = {"ranking_results": [], "facts": facts}
+    if archive_seasons:
+        rt.summary[season_archive.KEY] = {"start": cp.week.season_index, "entries": []}
     rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
     rt._closed_subs = None
     life = tuple(src.lifecycle[k] for k in sorted(src.lifecycle))
@@ -1702,7 +1727,7 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
     for name, text in rt.comp_texts.items():
         components[name] = rt.sink.put_blob(text)
     index_rows = rt.summary.pop("_index", [])
-    summary = {**rt.summary, "kind": "g2.l5.summary.v1", "closing_policy": CLOSING_POLICY,
+    summary = {**rt.summary, "kind": season_archive.summary_kind(rt.summary), "closing_policy": CLOSING_POLICY,
                "cp_hash": rt.cp_hash.to_json(),
                "closed": {name: seq.to_json() for name, seq in rt.closed.items()}}
     header = {"format": HEADER_L5, "run_id": run_id, "revision_id": src.head_id, "branch_id": branch_id,

@@ -808,7 +808,12 @@ class L2Runtime:
                 _validate_planned=self._validate_preview if INCR else None)
         if captured:
             raise G2Unsupported("Preview attempted a write")
+        if command.action == "season-transition":
+            self._review_season_transition(command, prepared[0])
         return prepared
+
+    def _review_season_transition(self, command, preview):
+        """Storage-specific additions to the same Preview used by Execute, if any."""
 
     def _validate_tour(self, planned):
         """Validate a Tour authority whose unchanged elements are already validated.

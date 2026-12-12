@@ -12,6 +12,7 @@ from beta_engine.domain.finals import (
     WorldTourFinalsRacePlayer,
     WorldTourFinalsRaceResult,
     calculate_world_tour_finals_race,
+    select_world_tour_finals_participants,
 )
 from beta_engine.domain.rankings.official import RankingWeek
 from beta_engine.domain.run_packages import canonical_hash
@@ -136,6 +137,63 @@ def project_native_fax_race(*, tour, calendar, plan, lifecycles, week):
         policy_id="fax-native-interim-race.v1", best_n=plan.race_best_n,
         players=players, eligible_results=results,
     ))
+
+
+def _confirmed_winner(tour, event_id, cutoff):
+    authority = _one(
+        (a for a in tour.editions if a.edition.edition_id == event_id), "direct-entry Edition",
+    )
+    result = _one(
+        (row for receipt in tour.receipts
+         for eid, row in receipt.result.get("completed_editions", {}).items() if eid == event_id),
+        "direct-entry result",
+    )
+    if (
+        not authority.result_confirmed or not authority.tournament_fingerprint
+        or result.get("fingerprint") != authority.tournament_fingerprint
+        or authority.edition.week.season_index != 0 or authority.edition.week.week >= cutoff
+        or not result.get("winner_player_id")
+    ):
+        raise ValueError("Missing or late confirmed direct-entry champion")
+    return event_id, result["winner_player_id"]
+
+
+def _check_native_field(tour, projected, frozen, config, selection):
+    # Interim and frozen policy IDs are distinct. Compare the sporting evidence,
+    # including the ordered Best N results, award hashes and tie-break tokens.
+    if (
+        projected.cutoff_week != frozen.cutoff_week
+        or projected.cutoff_official_ranking_fingerprint != frozen.cutoff_official_ranking_fingerprint
+        or projected.best_n != frozen.best_n
+        or projected.eligible_result_count != frozen.eligible_result_count
+        or projected.rows != frozen.rows
+    ):
+        raise ValueError("Frozen Race differs from confirmed native awards at cutoff")
+    winners = tuple(
+        _confirmed_winner(tour, event_id, projected.cutoff_week.week)
+        for event_id in config.direct_entry_event_ids
+    )
+    expected = select_world_tour_finals_participants(
+        configuration=config, race_snapshot=frozen, direct_entry_winners=winners,
+    )
+    if selection != expected:
+        raise ValueError("Saved Finals selection differs from native direct winners and Race")
+
+
+def require_native_finals_cutoff(payload, *, calendar, event, frozen, config, selection):
+    """Match the field to the same authenticated source revision before freezing feeders."""
+    from beta_engine.infrastructure.db.calendar_tour import decode_authenticated_tour
+
+    scope = dict(run_id=calendar.run_id, branch_id=calendar.branch_id)
+    tour = decode_authenticated_tour(payload, **scope)
+    if tour is None or tour.opening_finals_race is None:
+        raise ValueError("Missing native Finals source Tour")
+    plan = FaxReferenceFinalsPlan.model_validate(event.event_level_overrides[FINALS_KEY])
+    projected = project_native_fax_race(
+        tour=tour, calendar=calendar, plan=plan, week=plan.cutoff_week,
+        lifecycles=load_saved_lifecycle(payload, **scope) or (),
+    )
+    _check_native_field(tour, projected, frozen, config, selection)
 
 
 def saved_fax_standings(repository, *, run_id, branch_id, target_season_index, expected_revision_id, week):

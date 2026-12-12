@@ -25,8 +25,10 @@ def _event_schema():
     return TypeAdapter(Annotated[event, Field(discriminator="schema_version")])
 
 
-def read_event(text):
-    return _event_schema().validate_json(text)
+def read_event(text, *, reuse=False):
+    from beta_engine.domain.tournaments.calendar_global_slots import REUSE_SLOT_PLANS
+
+    return _event_schema().validate_json(text, context=REUSE_SLOT_PLANS if reuse else None)
 
 
 @contextmanager

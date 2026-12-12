@@ -253,6 +253,7 @@ MODES = {
     "decode": {"G2_FAX_OPEN": "1", "G2_FAX_OPEN_PART": "decode"},
     "gc": {"G2_FAX_OPEN": "1", "G2_FAX_OPEN_PART": "gc"},
     "both": {"G2_FAX_OPEN": "1"},
+    "standalone": {"G2_FAX_OPEN": "1", "G2_FAX_PLANS": "1"},
     "shared": {"G2_FAX_OPEN": "1", "G2_FAX_SHARED": "1"},
     "thread": {"G2_FAX_OPEN": "1"},
 }

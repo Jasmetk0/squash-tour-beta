@@ -388,6 +388,7 @@ class L2Runtime:
         self.recovery = None
         self.stats = {}
         self.timers = {}
+        self._manage_heap = True
 
     # ------------------------------------------------------------- open / decode
 
@@ -432,7 +433,8 @@ class L2Runtime:
         if self.mirror is not None:
             self.mirror.close()
             self.mirror = None
-        _unfreeze_heap()
+        if self._manage_heap:
+            _unfreeze_heap()
 
     def _enter_scope(self):
         """Gen II-L2 uses one private replay scope PER STEP (see ``_step_scope``)."""
@@ -487,7 +489,8 @@ class L2Runtime:
             slots._replay_projections.reset(token)
             replay_scope._memo.reset(token2)
             self._prune_scope()
-            _freeze_heap(collect=True)
+            if self._manage_heap:
+                _freeze_heap(collect=True)
 
     def _prime(self, slots):
         # Only actual authenticated pairs (a cold open in progress has none yet).

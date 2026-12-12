@@ -304,6 +304,10 @@ class L5Runtime(L2Runtime):
         if self.k27_enabled and (not enabled() or LIFE_WINDOW):
             raise G2Unsupported("K-27 needs G2_L5=1 and no G2_L5_LIFE override")
         self.fax = None
+        # A shared host must never make GC policy depend on the current thread count.
+        self._fax_shared = os.getenv("G2_FAX_SHARED") == "1"
+        self._manage_heap = not self._fax_shared
+        self._fax_plans = self._fax_shared or os.getenv("G2_FAX_PLANS") == "1"
         self._fax_open = False
         self._activate_k27 = self.k27_enabled
         self._evict = False
@@ -355,7 +359,8 @@ class L5Runtime(L2Runtime):
 
             # Standalone diagnostics can isolate the two parts of #2139.
             part = os.getenv("G2_FAX_OPEN_PART")
-            with batch_collections() if part != "decode" else contextlib.nullcontext():
+            batch = not self._fax_shared and part != "decode"
+            with batch_collections() if batch else contextlib.nullcontext():
                 self._fax_open = part != "gc"
                 try:
                     self._decode(rid, root, header)
@@ -451,8 +456,16 @@ class L5Runtime(L2Runtime):
         elif self.k27_enabled and any(self.closed[k].base for k in (k27.LIFE, k27.HEALTH)):
             raise G2IntegrityError("K-27 refuses an unverified partial L5 history")
         self._validated = _tour_elements(state)
-        with self._step_scope():
-            state = self._validate_tour(state)  # K-23 window validation of the decoded HEAD
+        # On open K-23 takes its runtime explicitly. No patched commands, heap
+        # freeze or process-wide hooks are needed for this read-only check.
+        if self._fax_shared and self._fax_open:
+            from beta_engine.domain.tournaments.calendar_global_slots import global_replay_projection_scope
+
+            with global_replay_projection_scope():
+                state = self._validate_tour(state)
+        else:
+            with self._step_scope():
+                state = self._validate_tour(state)  # K-23 window validation of the decoded HEAD
         self.cp_fp = self.cp_fingerprint(cp)
         self.tour_fingerprint = self.tour_fingerprint_of(state)
         if (state.checkpoint_fingerprint != self.cp_fp or (state.run_id, state.branch_id) != (self.run_id, self.branch_id)
@@ -495,7 +508,7 @@ class L5Runtime(L2Runtime):
             if self._fax_open:
                 from beta_engine.experiment_gen2.fax_open import read_event
 
-                event = read_event(text)
+                event = read_event(text, reuse=self._fax_plans)
             else:
                 event = _event_model(json.loads(text)).model_validate_json(text)
             self._remember(event, digest)

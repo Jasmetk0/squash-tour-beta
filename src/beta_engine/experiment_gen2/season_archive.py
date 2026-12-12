@@ -24,6 +24,19 @@ SUMMARY = "g2.l5.summary.seasons.v1"
 LEGACY = "g2.l5.summary.v1"
 
 
+def binds_fax_draws(content):
+    """FAX v4 adopts a future Saved root. Archive markers would change that root.
+
+    Existing Saves remain readable. Block only a new incompatible pairing at
+    migration, before any destination is opened, even before the first notice.
+    """
+    versions = (content.get("run_package_state") or {}).get("state", {}).get("package_versions", ())
+    return "experiment_gen2_fax" in content or any(
+        item.get("provenance", {}).get("adapter") in {"experiment.gen2.fax-w13.v1", "experiment.gen2.fax-chain.v1"}
+        for item in versions
+    )
+
+
 def summary_kind(summary):
     # Old readers must fail closed instead of silently omitting the next marker.
     return SUMMARY if KEY in summary else LEGACY

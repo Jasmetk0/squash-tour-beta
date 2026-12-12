@@ -1668,6 +1668,13 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
         raise G2Unsupported("Migration needs the complete events (unset G2_EVICT)")
     source_store = L2Store(l2_path)
     src = L2Runtime.open(source_store, run_id, branch_id, semantic=semantic, recover=False)
+    if archive_seasons and season_archive.binds_fax_draws(src.payload["content"]):
+        src.close()
+        source_store.close()
+        raise G2Unsupported(
+            "A season archive would change the FAX draw source and player development. "
+            "Migrate without --archive-seasons and read published results or reconstruct after the transition."
+        )
     if src.pending:
         raise G2Unsupported("Migrate a clean Saved HEAD only")
     full_events = src.cp.events

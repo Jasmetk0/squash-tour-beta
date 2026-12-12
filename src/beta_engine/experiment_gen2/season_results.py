@@ -149,13 +149,14 @@ def _played(reader, history, header, summary, start, stop):
         yield from completed_tournaments(tuple(slots))
 
 
-def _project(reader, header, marker, closing, *, reconstruction=None):
+def _project(reader, header, marker, closing, *, reconstruction=None, publication_week=None):
     history = _History(reader, header)
     summary = reader.get_json(header["summary"])
     season = marker["season_index"]
     width = history.clock.weeks_per_year
     start = max(history.first, history.clock.ordinal(season, 1))
-    stop = history.clock.ordinal(season, width) + 1
+    last = width if publication_week is None else publication_week - 1
+    stop = history.clock.ordinal(season, last) + 1
     countries = _countries(reader, header, summary, stop - 1)
     pending = _confirmed(reader, history, summary, marker, start)
     players, tournaments, match_ids = {}, [], set()
@@ -217,7 +218,7 @@ def _project(reader, header, marker, closing, *, reconstruction=None):
         "run_id": marker["run_id"], "branch_id": marker["branch_id"], "season_index": season,
         "closure": marker.get("fingerprint"), "policy": marker["outgoing_policy"],
         "coverage": {"scope": "confirmed_global_slots", "first_tour_week": start - season * width + 1,
-                     "last_tour_week": width, "missing_start": start != season * width,
+                     "last_tour_week": last, "missing_start": start != season * width,
                      "opening_fixture": "excluded", "unknown_origin_players": len(players) - sum(countries_seen.values())},
         "number_one": closing["rows"][0]["player_id"] if closing["rows"] else None,
         "closing_ranking": closing, "tournaments": tournaments, "players": [players[k] for k in sorted(players)],
@@ -227,6 +228,15 @@ def _project(reader, header, marker, closing, *, reconstruction=None):
     }
     if reconstruction is not None:
         body.update(schema_version="g2.l5.season_projection.v1", reconstruction=reconstruction)
+    if publication_week is not None:
+        # Keep a live report visibly distinct from both closing formats.
+        body["schema_version"] = "g2.l5.published_results.v1"
+        body["publication_week"] = publication_week
+        body["official_ranking"] = body.pop("closing_ranking")
+        del body["closure"]
+        for row in body["players"]:
+            row["published_rank"] = row.pop("closing_rank")
+            row["published_points"] = row.pop("closing_points")
     return {**body, "fingerprint": canonical_hash(body)}
 
 

@@ -145,20 +145,30 @@ def test_modified_bytes_or_another_source_cannot_pass_transfer_checks(tmp_path):
 
 
 @pytest.mark.pr_critical
-def test_partial_leaf_is_not_exported_as_its_complete_source(tmp_path):
+@pytest.mark.parametrize("first_key", [SERIES.key, SPRING.key])
+def test_partial_leaf_is_not_exported_as_its_complete_source(tmp_path, first_key):
     series = next(d for d in second_setup(season_setup()).children if d.package_id == SERIES.package)
     with ApiServer(database_url=f"sqlite:///{tmp_path / 'partial.sqlite'}") as server:
         create_origin(server)
         first = ORIGIN.save(server, ORIGIN.review(server, series),
-                            selected_entities=[f"{SERIES.package}/{SERIES.key}"])
+                            selected_entities=[f"{SERIES.package}/{first_key}"])
         incomplete = origin_snapshot(server, first)
         assert len(incomplete.entities) == 1
         with pytest.raises(ValueError, match="Cannot reproduce"):
             recover_leaf(incomplete, SERIES.package, 2)
         next_review = ORIGIN.review(server, series)
-        assert next_review["additions"] == [f"{SPRING.package}/{SPRING.key}"]
+        remaining = ({SERIES.key, SPRING.key} - {first_key}).pop()
+        assert next_review["additions"] == [f"{SERIES.package}/{remaining}"]
         final = ORIGIN.save(server, next_review, selected_entities=next_review["additions"])
-        assert recover_leaf(origin_snapshot(server, final), SERIES.package, 2) == series
+        complete = origin_snapshot(server, final)
+        assert len(complete.entities) == 2
+        if first_key == SERIES.key:
+            assert recover_leaf(complete, SERIES.package, 2) == series
+        else:
+            # Allocation order is reversed. The Saved applied IDs are sorted.
+            # Neither should silently establish a new source ordering.
+            with pytest.raises(ValueError, match="Cannot reproduce"):
+                recover_leaf(complete, SERIES.package, 2)
         assert origin_snapshot(server, first) == incomplete
 
 
@@ -194,8 +204,13 @@ def test_new_authored_table_is_independent_and_does_not_redirect_existing_plans(
 def test_fresh_no_change_confirm_records_a_receipt_but_retry_is_read_only(tmp_path):
     target = tmp_path / "retry.sqlite"
     with ApiServer(database_url=f"sqlite:///{target}") as server:
-        head = apply_package(server, season_setup())
+        setup = season_setup()
+        head = apply_package(server, setup)
         state = saved_packages(server, head)
+        with pytest.raises(ValueError, match="Select one known leaf"):
+            recover_leaf(state, setup.package_id, 1)
+        with pytest.raises(ValueError, match="Select one known leaf"):
+            recover_leaf(state, POINTS.package, 99)
         document = recover_leaf(state, POINTS.package, 1)
         review = DESTINATION.review(server, document)
         assert review["unchanged"] == [LABEL]

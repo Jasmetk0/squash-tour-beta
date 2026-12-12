@@ -303,6 +303,9 @@ Pilot rozlišuje dvě operace. Obě probíhají jen v dočasných souborech.
   otisku s uloženým zdrojem. Chybějící obsah, místní změna nebo neshoda
   pořadí vyžadují původní soubor či jinou revizi. Samotný záznam o aplikaci
   může být jen částečný, ačkoli obsahuje otisk celého zdroje.
+  Test načítá dvě série po jedné v obou pořadích. Seřazená množina
+  aplikovaných ID nedokládá původní pořadí entit. Při opačném pořadí
+  přidělení lokálních ID se otisk neshoduje ani po doplnění druhé série.
 - **Nová kopie po místní úpravě.** Pouze výslovně vybraná tabulka bodů
   má novou identitu `synthetic_local_points/opening-awards` a verzi 1.
   Původní číslo entity, Run, větev, revize a zdroj jsou v údajích o původu.

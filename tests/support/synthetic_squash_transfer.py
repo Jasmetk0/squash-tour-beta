@@ -70,12 +70,17 @@ def _original(entity):
     )
 
 
-def recover_leaf(state, package, version):
-    """No Setup expansion, lookup in a registry, reordering or dependency completion."""
+def _leaf_record(state, package, version):
     record = next((v for v in state.package_versions
                    if (v.package_id, v.source_version) == (package, version)), None)
     if record is None or record.package_type == PackageType.SETUP:
         raise ValueError("Select one known leaf version")
+    return record
+
+
+def recover_leaf(state, package, version):
+    """No Setup expansion, lookup in a registry, reordering or dependency completion."""
+    record = _leaf_record(state, package, version)
     members = tuple(_original(e) for e in state.entities
                     if (e.source_package_id, e.source_package_version) == (package, version))
     doc = CanonicalPackageDocument(

@@ -55,4 +55,19 @@ Při plném MD128 a výplatě po konečném kole jsou počty 1 W, 1 F, 2 SF, 4 Q
 | 2001 | 2736000 | 228480 |
 | 2002 | 2873000 | 240000 |
 
-O 2002 MD model 2873000 GBP, Q model 240000 GBP; tyto částky nepředstavují celkový turnajový fond 8,825,320 GBP uvedený AELTC pro všechny soutěže (FIN15-02). Nelze jejich rozdíl vydávat za deblový fond nebo náklady. O mužský vítěz 1990→2002 nárůst 128.26 %, nominálně. Sazby 2000 s drobným zaokrouhlením (např. SF119380, QF62080) zachovány přesně podle pramene, nikoli dopočtené z procent. 
+O 2002 MD model 2873000 GBP, Q model 240000 GBP; tyto částky nepředstavují celkový turnajový fond 8,825,320 GBP uvedený AELTC pro všechny soutěže (FIN15-02). Nelze jejich rozdíl vydávat za deblový fond nebo náklady. O mužský vítěz 1990→2002 nárůst 128.26 %, nominálně. Sazby 2000 s drobným zaokrouhlením (např. SF119380, QF62080) zachovány přesně podle pramene, nikoli dopočtené z procent.
+
+## Nezávislý přepočet z uložených sazeb, 12. 12. 2026
+
+Zkontrolováno všech 104 sazeb Main a 39 sazeb Q z tabulek výše. V každém roce byl řádek přiřazen podle roku, znovu převážen počty poražených a v Main doplněn vítěz. Sedí všech 26 ročních součtů. Kontrola ověřuje aritmetiku, původní stránky nebyly znovu přepsány.
+
+**Kvalifikace.** Při Q128 a šestnácti postupech lze pro každé kolo spočítat samostatný náklad 16 × QR3, 32 × QR2 a 64 × QR1. Shodné trojice vycházejí jen v letech 1990, 1991, 1997, 1998, 2001 a 2002. V dalších sedmi ročnících se alespoň dvě částky liší. Například v roce 1999 vychází 69 280, 69 440 a 69 120 GBP. Trojnásobek první částky sice vrátí správný součet, ale skryje obě odchylky. Kontrolovat všechny tři sazby i při správném součtu. U každé edice ještě záleží na skutečné geometrii a zacházení s LL.
+
+**Hlavní soutěž.** [Washington Post, archiv 24. 6. 1991](https://www.washingtonpost.com/archive/sports/1991/06/24/naturals-on-grass-remain-front-runners-at-wimbledon/b2603d57-1882-4eae-80ce-fa58323c9470/) zveřejnil přibližné přepočty mužských odměn za oba roky. Pro každý rok se nejprve vydělí novinový údaj pro vítěze librovou sazbou vítěze. Beze změny poměru se ověří všech sedm zbývajících sazeb, včetně první prohry. Odchylka je novinový údaj minus přepočet.
+
+| Ročník | USD za GBP podle vítěze | Největší absolutní odchylka na osobu | Odchylka celého Main po převážení |
+|---|---:|---:|---:|
+| [1990](https://github.com/Jasmetk0/squash-tour-beta/blob/c40e4d6713929bf1a2e2462743706dae6aa66844/docs/data/tennis_research/seasons/1990/profiles/grand_slam_wimbledon.md) | 1,65 | 0,75 USD | 0 USD |
+| [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/1235305f3b4beccc7022dad00e63e7cd5a20a6e7/docs/data/tennis_research/seasons/1991/profiles/grand_slam_wimbledon.md) | 1,70 | 0,50 USD | −8 USD |
+
+V roce 1990 se odchylky u R32, R64 a R128 navzájem vyruší. Nulový rozdíl v součtu tedy nestačí ani zde. Přehled výslovně rozlišuje výplatu v librách a přibližný údaj v dolarech. Není z něj doložen způsob úhrady kvalifikace.

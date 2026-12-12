@@ -102,5 +102,32 @@ U [Wellingtonu](https://github.com/Jasmetk0/squash-tour-beta/blob/43ced2b2764fe0
 
 V [únorovém Stuttgartu](https://github.com/Jasmetk0/squash-tour-beta/blob/43ced2b2764fe0660fc493f374b3991acd1fef68/docs/data/tennis_research/seasons/1991/profiles/stuttgart_indoor_feb_1995.md) dokládá 91-S26 odměnu 42 430 USD u poraženého semifinalisty, který prošel kvalifikací. Do samostatné sazby za výhry v Q ji nelze rozdělit. K ověření souběhu plateb hledat také výplatu druhého poraženého semifinalisty a pravidlo pro kvalifikanty. Pro součet výdajů není doloženo, že lze uvedenou částku jednoduše vynásobit dvěma.
 
+## Kontrola měn mužské dvouhry, 12. 12. 2026
+
+**Melbourne.** U obou ročníků lze otestovat úzkou hypotézu, zda konkrétní dolarovou zprávu přesně vysvětluje některá denní hodnota [DEXUSAL](https://fred.stlouisfed.org/data/DEXUSAL) během Main. Předpokladem výpočtu je, že americký tisk uvádí USD. Dělit částku z tisku kandidátem v AUD a porovnat s řadou v USD za AUD. V obou obdobích je devět pozorování. Prázdné dny se nedoplňují.
+
+| Ročník | Tisk / kandidát v AUD | Odvozený poměr | Rozpětí během Main | Kontrolní přepočet v pátek před F |
+|---|---:|---:|---:|---:|
+| [1990](https://github.com/Jasmetk0/squash-tour-beta/blob/c40e4d6713929bf1a2e2462743706dae6aa66844/docs/data/tennis_research/seasons/1990/profiles/grand_slam_australian_open.md) | 200 000 / 320 000 | 0,625000 | 0,7583 až 0,7954 | 243 360 USD |
+| [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/1235305f3b4beccc7022dad00e63e7cd5a20a6e7/docs/data/tennis_research/seasons/1991/profiles/grand_slam_australian_open.md) | 250 000 / 315 000 | 0,793651 | 0,7760 až 0,7889 | 244 440 USD |
+
+O. Přesná rovnost nevyšla v žádném z 18 pozorování. U [H.10 z roku 1990](https://fraser.stlouisfed.org/files/docs/releases/h13/h13_19900129.pdf#page=15) je hodnota za 26. 1. v amerických centech, u [H.10 z roku 1991](https://fraser.stlouisfed.org/files/docs/releases/h13/h13_19910128.pdf#page=15) za 25. 1. v dolarech. Bez normalizace by vznikla stonásobná chyba. N zůstává datum či pevný kurz pořadatele, zaokrouhlení tisku i smluvní měna. Rozdíly nepoužívat k úpravě skutečně vyplacených částek.
+
+**Paříž.** [Roland Garros 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/c40e4d6713929bf1a2e2462743706dae6aa66844/docs/data/tennis_research/seasons/1990/profiles/grand_slam_roland_garros.md) má při započtení 128 částek rozdíl 7 600 USD proti sekundárnímu součtu. Výměna jedné R16 za R32 by ubrala 11 000 USD. Tento mechanismus sám rozdíl nevysvětluje. Pro [rok 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/1235305f3b4beccc7022dad00e63e7cd5a20a6e7/docs/data/tennis_research/seasons/1991/profiles/grand_slam_roland_garros.md) uvádí [Washington Post před finále](https://www.washingtonpost.com/archive/sports/1991/06/03/some-women-faulting-demand-for-equal-pay/c98145b8-b400-494b-bae5-ac2d149dd3bc/) 2 448 000 FRF pro vítěze. Je to nezávislá opora pro jednu sazbu. Odhad 413 000 dolarů a pozdější údaj [AP 451 660 dolarů](https://www.caymancompass.com/1991/06/12/equal-pay-bid-fails) mají různé poměry k této sazbě. Z žádného nelze stanovit rozhodné pásmo bodů. Další sazby včetně Q zůstávají k ověření proti pořadateli.
+
+## Frankfurt 1990–1992 — co vysvětluje součet odměn
+
+O. Úplná soutěž má osm účastníků, dvanáct výher ve skupinách, dvě v semifinále a jediný titul. Pro každý rok zvlášť porovnat výraz 8 × účast + 12 × výhra RR + 2 × výhra SF + titul se součtem osmi individuálních výplat. Částky níže jsou v tisících USD. Odkazy rozlišují, které sazby jsou z dobových zpráv a které jsou odvozené.
+
+| Rok | Účast / RR / SF / titul | Výpočet i součet osmi hráčů | Uváděný fond | Zbytek |
+|---|---|---:|---:|---:|
+| [1990](https://github.com/Jasmetk0/squash-tour-beta/blob/c40e4d6713929bf1a2e2462743706dae6aa66844/docs/data/tennis_research/seasons/1990/profiles/atp_finals.md) | 50 / 50 / 200 / 600 | 2 000 | 2 000 | 0 |
+| [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/1235305f3b4beccc7022dad00e63e7cd5a20a6e7/docs/data/tennis_research/seasons/1991/profiles/atp_finals.md) | 55 / 60 / 220 / 625 | 2 225 | 2 250 | 25 |
+| [1992](https://github.com/Jasmetk0/squash-tour-beta/blob/028f0814c24411226a16f50e6dcc98cb1a38aff1/docs/data/tennis_research/seasons/1992/profiles/atp_finals.md) | 60 / 70 / 265 / 625 | 2 475 | 2 500 | 25 |
+
+- Pro rok 1990 nulový rozdíl vůči základnímu fondu neurčuje odměnu náhradníka. Další údaj 2 020 je samostatný rozpor.
+- Rok 1991 má stejný zbytek jako 1992. Pro jeho přidělení chybí doklad z roku 1991.
+- Pro rok 1992 [taz](https://taz.de/Beckers-Magen-spielt-mit/!1643302/) uvádí pohotovost za 25. [AP](https://www.caymancompass.com/1992/11/23/sports-shorts-2) dokládá titulovou prémii 625, která také odpovídá rozdílu mezi vítězem a finalistou při stejném počtu výher RR. [UPI před turnajem](https://www.upi.com/Archives/1992/11/16/ATP-Championships-open-with-elite-eight/7617721890000/) uvádí jen 50 za účast. Při této jediné změně vychází 2 395 pro osm hráčů, po přidání pohotovosti 2 420. Chybí 80. K ověření je třeba zjistit, zda se odlišovala platba za účast a garantované minimum. Přiřazení částky nevyužité rezervě je zatím jen matematicky slučitelné s fondem.
+
 ## Další otevřené kroky
 Získat originální ATP Player/Media Guide a finanční přílohy 1990–02, zejména povinné rozpisy MD/Q/deblu podle geometrie a finanční třídy, fee a přesný TFC; další GS dobové sazebníky v původních měnách; H a appearance guarantee normy, přepočty měn a withholding/tax; účetní potvrzení skutečných odměn a nevysvětlených rozdílů Finals. R90-15 částečně podloženo, normativně otevřeno; 143 sazeb Wimbledon ověřeno v oficiálním kompendiu, ostatní tabulky nelze doplnit extrapolací. Žádný runtime.

@@ -70,6 +70,19 @@ Skutečné Wimbledon 2001 rozmístění v MD128 (GS14-15):
 
 O skutečné rozmístění odpovídá oddělení #1/#2 do polovin, #3/#4 do zbývajících čtvrtin a #5–8 do zbývajících osmin. Nelze z jediné realizace odvodit úplný algoritmus losování, pořadí losování skupin, náhodnost nebo všechny legální pozice #9–32. Originální poznámka: seed #18 Norman a #30 Lapentti nahrazeni #33 Björkman a #34 Levy; 32 skutečných seedů, nikoli 34. Nezaměnit se změnou v 2002 po odstoupení #5; přesný cutoff výměny N. 
 
+## US Open 1991 — pozvání do Q a postup bez hry
+
+[Kontrola edice 12. 12. 2026](https://github.com/Jasmetk0/squash-tour-beta/blob/1235305f3b4beccc7022dad00e63e7cd5a20a6e7/docs/data/tennis_research/seasons/1991/profiles/grand_slam_us_open.md). [Observer z 30. 8., s. 20](https://archives.nd.edu/Observer/1991-08-30_v24_005.pdf#page=20) popisuje pozvání Davida DiLucii výborem do kvalifikace a zranění ve druhém zápase. Vypovídá o konkrétním přijetí do Q. Chybí listina se značkou, počet pozvaných, datum i počet všech kol. Pozvání nezapočítávat mezi WC hlavního losu.
+
+[Zpráva z New Yorku 28. 8.](https://www.washingtonpost.com/archive/sports/1991/08/29/edberg-seles-restore-order/798e4cde-5194-4641-a62a-af01a33d126c/) výslovně popisuje postup do třetího kola bez hry a stejný případ shrnuje ve výsledcích. [Zpráva ze 30. 8.](https://www.washingtonpost.com/archive/sports/1991/08/31/chang-ousts-mcenroe-in-433/d8e0541b-ee87-4df4-9b9a-bf0985f9031e/) dokládá další utkání. Kontrola musí oddělit kolo nenastoupení od kola, do něhož hráč postoupil.
+
+| Kolo | Doložený stav | Co zůstává beze změny |
+|---|---|---|
+| R64, druhé | Brown odstoupil před hrou, Stich postoupil bez odehraného setu. | Jedna z 32 dvojic druhého kola. Žádné dodatečné BYE. |
+| R32, třetí | Stich proti Washingtonovi, pět odehraných setů. | Jedna z 16 dvojic třetího kola. |
+
+Nominální los má stále 127 zápasových pozic. Ze zprávy o WO nelze přidělit body za odehraný zápas ani určit výplatu odhlášeného hráče. Pro ověření těchto výjimek hledat v předpisu druhé kolo.
+
 ## Otevřené kroky
 - Získat originální GS rulebooky a skutečné kvalifikační losy zejména 1990–94 a RG/US Open 2002; oddělit nominální a actual.
 - Ověřit přesný normativní algoritmus seed placement pro 16 i 32, replacement cutoff, PR a přihlášky; zpracovat změny jednotlivých GS samostatně.

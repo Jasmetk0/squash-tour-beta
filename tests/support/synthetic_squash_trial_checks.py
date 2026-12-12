@@ -17,47 +17,73 @@ def _pair(game):
 def _check_promotion(field, topology, played):
     link, = topology.qualifier_promotions
     assert link.qualifier_index == 1
-    qualifying = played[link.source_match_id]
+    qualifying, first, second, final = played.values()
+    assert qualifying is played[link.source_match_id]
+    assert final is played[topology.terminal_group_id]
     assert set(_pair(qualifying)) == set(field.qualification_player_ids)
     winner = qualifying.result.winner_player_id
     target = played[link.target_match_id]
+    assert target is first or target is second
     assert _pair(target)[{"top": 0, "bottom": 1}[link.target_side]] == winner
-    final = played[topology.terminal_group_id]
-    semis = [g for g in played.values() if g is not qualifying and g is not final]
-    assert len(semis) == 2 and semis[0].baseline == semis[1].baseline
-    assert len({qualifying.baseline, semis[0].baseline, final.baseline}) == 3
-    assert {pid for game in semis for pid in _pair(game)} == {*field.direct_main_player_ids, winner}
-    assert set(_pair(final)) == {game.result.winner_player_id for game in semis}
-    return tuple(g.result.match_id for g in semis)
+    assert first.baseline == second.baseline
+    assert len({qualifying.baseline, first.baseline, final.baseline}) == 3
+    assert {*_pair(first), *_pair(second)} == {*field.direct_main_player_ids, winner}
+    assert set(_pair(final)) == {first.result.winner_player_id, second.result.winner_player_id}
+    return first.result.match_id, second.result.match_id
+
+
+def _check_effect(latest, effect):
+    if effect.player_id in latest:
+        assert latest[effect.player_id] == (
+            effect.form_before, effect.sharpness_before, effect.fatigue_before,
+        )
+    latest[effect.player_id] = (
+        effect.form_after, effect.sharpness_after, effect.fatigue_after,
+    )
+
+
+def _check_match(game):
+    assert game.result.timeline_log
+    assert game.result.stamina_log
+    assert game.result.rally_log.events
+    assert len(game.effects) == 2
+    assert {e.player_id for e in game.effects} == set(_pair(game))
+    return len(game.result.rally_log.events)
 
 
 def _check_effects(played, terminal):
     latest = {}
+    count = 0
     for game in played.values():
+        count += _check_match(game)
         for effect in game.effects:
-            if effect.player_id in latest:
-                assert latest[effect.player_id] == (
-                    effect.form_before, effect.sharpness_before, effect.fatigue_before,
-                )
-            latest[effect.player_id] = (
-                effect.form_after, effect.sharpness_after, effect.fatigue_after,
-            )
+            _check_effect(latest, effect)
     states = {p.player_id: (p.current_form, p.match_sharpness, p.long_term_fatigue)
-              for p in terminal.players if p.player_id in latest}
-    assert len(latest) == 5 and states == latest
+              for p in terminal.players}
+    assert len(latest) == 5
+    for player, values in latest.items():
+        assert states[player] == values
+    return count
+
+
+def _check_match_facts(result, played):
+    assert len(result.matches) == len(played) == 4
+    for match in result.matches:
+        assert match.result_fingerprint == played[match.match_id].fingerprint
+    qualifying, = (m for m in result.matches if m.draw_type == "qualification")
+    winner, = result.qualification_winner_ids
+    assert winner == qualifying.winner_player_id
+    return qualifying
 
 
 def _check_trial_awards(review, played):
     result = review.result
-    qualifying, = (m for m in result.matches if m.draw_type == "qualification")
-    winner, = result.qualification_winner_ids
-    assert qualifying.winner_player_id == winner
-    assert len(result.matches) == len(played) == 4
-    for m in result.matches:
-        assert m.result_fingerprint == played[m.match_id].fingerprint
+    qualifying = _check_match_facts(result, played)
+    winner = qualifying.winner_player_id
     rows = {r.player_id: r for r in review.rows}
     assert len(rows) == len(review.rows) == 5
-    assert rows[winner].qualification_points == 17 and rows[winner].main_points > 0
+    assert rows[winner].qualification_points == 17
+    assert rows[winner].main_points > 0
     loser = rows[qualifying.loser_player_id]
     assert (loser.qualification_points, loser.main_points) == (11, 0)
     assert sorted(r.main_points for r in rows.values()) == [0, 30, 30, 60, 120]
@@ -73,8 +99,10 @@ def _check_next_week(review, rows, reserve):
     assert projected.week == review.control.week == ranking_week(position(OFFSET, 9))
     assert projected.previous_fingerprint == review.previous.fingerprint
     control = {r.player_id: r.points for r in review.control.rows}
-    assert set(control) == set(rows) | {reserve} and reserve not in rows
-    assert len(projected.rows) == len(control) == 6 and sum(control.values()) == 480
+    assert set(control) == set(rows) | {reserve}
+    assert reserve not in rows
+    assert len(projected.rows) == len(control) == 6
+    assert sum(control.values()) == 480
     for item in projected.rows:
         _check_counted(item, rows.get(item.player_id), control[item.player_id], review.result.event_id)
     assert sum(r.points for r in projected.rows) == 748
@@ -84,9 +112,11 @@ def _check_next_week(review, rows, reserve):
 def _check_counted(item, award, prior, event_id):
     added = tuple(r for r in item.counted_results if r.edition_id == event_id)
     if award is None:
-        assert not added and item.points == prior
+        assert not added
+        assert item.points == prior
         return
-    assert added == (award,) and item.points == prior + award.points
+    assert added == (award,)
+    assert item.points == prior + award.points
     assert award.completed_week == ranking_week(position(OFFSET, 8))
     assert award.first_publication_week == ranking_week(position(OFFSET, 9))
     assert award.validity_weeks == 52
@@ -121,13 +151,10 @@ def _reject_incomplete_results(plan, review, event, played):
 
 def check_trial(trial, event, stream, reverse):
     plan, topology, played, terminal, review = trial
-    assert len(played) == len(topology.plans) == 4 and not topology.bye_match_ids
+    assert len(played) == len(topology.plans) == 4
+    assert not topology.bye_match_ids
     order = _check_promotion(plan.field, topology, played)
-    _check_effects(played, terminal)
-    for game in played.values():
-        assert game.result.timeline_log and game.result.stamina_log
-        assert game.result.rally_log.events and len(game.effects) == 2
-    count = sum(len(game.result.rally_log.events) for game in played.values())
+    count = _check_effects(played, terminal)
     print("SAMPLE_REHEARSAL", reverse, stream, order, count, terminal.fingerprint, flush=True)
     rows = _check_trial_awards(review, played)
     reserve, = plan.field.below_qualification_cut_player_ids

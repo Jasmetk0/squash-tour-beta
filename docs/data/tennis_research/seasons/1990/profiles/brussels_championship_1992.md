@@ -42,6 +42,8 @@ Sekundární Open Era Rankings, první iterace 1990, Championship Series MD32:
 
 Jde o sousední kandidátní pásma, ne certifikaci Bruselu; tabulka má pro 750K skutečně uvedeno F164 (ne přepočtenou standardní sazbu). Finanční závazek 600K sám o sobě neumožňuje výběr bandu. Prázdné buňky Q porážek nejsou doložené nuly. Originální dobový sazebník, přiřazení pásma, bonusy a kompletní kvalifikační bodování neověřeny.
 
+**Kontrola bodů za postup z kvalifikace, 12. 12. 2026.** Přepis [#1891, View ř. 24](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) uvádí 180 za titul. Zpětně vyhledaný řádek Championship 500K/32 pak nabízí 11 za Q. Přímo v sešitu hodnota za Q chybí. Milán (ř. 30) má rovněž hlášený závazek 600K, ale při stejném štítku 500K/32 by v kategorii World odpovídalo titulu 133 a postupu 8. Samotný závazek ani počet míst nevybírá kategorii a neřeší bruselskou alternativu 750K.
+
 ### P — Odměny
 
 ITF indexovaná ročníková metadata uvádějí prize money 465 000 USD, shodně EN/FR/DE. DE současně uvádí finanční závazek 600 000 USD. Irish Independent 19.2.1990 uvádí eventovou částku 600 000 dolarů v indexovaném textu (nikoli kompletní vizuálně ověřený článek). Částky nesčítat a nepředpokládat totožný účetní význam. Jednotlivé singlové výplaty W/F/SF/QF/R16/R32 a Q NEOVĚŘENO; žádné odhady rozdělení.

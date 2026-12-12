@@ -45,6 +45,8 @@ Open Era Rankings, první iterace 1990, World Series MD32:
 
 Prize money 279K a sekundární závazek 310K neumožňují bez originálního předpisu přiřadit pásmo. Jde o sousední kandidátní řádky, nikoli certifikovanou sazbu. Prázdné buňky Q porážek nejsou ověřené nuly. Bonusy, podmínky, přesné finanční pásmo a všechny Q body včetně bodování LL otevřeny. Nepřebírat pozdější iterace.
 
+**Kontrola bodů za postup z kvalifikace, 12. 12. 2026.** Základ 103 za titul v [#1891, View ř. 35](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) vybírá pro porovnání 250K. Hodnota 6 za Q je hypotéza podle tohoto výběru. Sešit ji neuvádí a při závazku 310K neexistuje v přepisu stejně označený řádek. Při kontrole jednotlivých výpisů oddělit čtyři řádné Q od Górrize. Jeho QF v Main lze srovnat se základem 26 nebo 29, jeho vstup LL však sám o sobě nedokládá nárok na 6 ani 7 za postup.
+
 ### P — Odměny
 
 ITF indexovaná ročníková metadata uvádějí prize money 279 000 USD, shoda EN/DE/FR a SteveG; DE odděluje finanční závazek 310 000 USD. Přesný účetní význam vyžaduje původní finanční dokument, veličiny nesčítat. Jednotlivé singlové výplaty W/F/SF/QF/R16/R32 a Q NEOVĚŘENO; žádné extrapolace z jiných ročníků nebo souběžných turnajů. Finanční údaje z Barcelony, Hamburku a madridského turnaje 1991 se na tuto edici nevztahují.

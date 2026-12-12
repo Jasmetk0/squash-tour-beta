@@ -33,6 +33,8 @@ Pozorovaný Main včetně F odpovídá BO3; oficiální historie výslovně popi
 
 Open Era Rankings, první iterace 1990, Championship Series MD64: možný kandidát 1.25M W/F/SF/QF/R16/R32/R64 = 250/188/125/63/32/16/1, úspěšný Q +8; alternativně 1M = 230/173/115/58/29/15/1, Q +7. Oficiální souhrn 1.3M a sekundární částka 1.02M samy neurčují přesné pásmo; originální rankingový předpis ani režim MD56 nezískány. Sekundární pravidlo bodů při prohře po BYE vyžaduje kontrolu dobového předpisu. Bonusy, podmínky, LL a všechny body Q porážek otevřeny; prázdné Q buňky nejsou doložené nuly.
 
+**Kontrola bodů za postup z kvalifikace, 12. 12. 2026.** V [#1891, View ř. 8](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) se všech sedm hodnot Main shoduje s variantou 1.25M. Osm za Q je ve zvláštním poli zpětné rekonstrukce, v samotném sešitu sazba chybí. U čtyř Q vyřazených v R64 mají obě varianty stejný základ 1. Proto lze na jejich rozpisu samostatně prověřit 7 proti 8. U tří Q vyřazených v R32 se zároveň mění základ z 15 na 16. Rozdíl celkových bodů nelze přisoudit pouze kvalifikaci.
+
 ### P — Odměny
 
 Oficiální Compendium 2025 uvádí 1 300 000 USD v historické finanční tabulce a popisuje nárůst z 602 500 USD v roce 1989. EN/FR/DE a Stevegtennis uvádějí 1 020 000 USD. Přesné účetní vymezení rozdílu vyžaduje původní dokument, nesčítat a nepředstírat doloženou definici celkových závazků. Dobový AP/Manchester Herald 13.8. potvrzuje výplaty W 170 200 USD a F 89 600 USD; W potvrzuje také finanční tabulka pořadatele. SF/QF/R16/R32/R64 a Q jednotlivé singlové výplaty NEOVĚŘENO. Nepřebírat sazebníky jiných ročníků.

@@ -33,6 +33,8 @@ Pozorovaný Main včetně F odpovídá BO3; finále skončilo rozhodujícím tie
 
 Open Era Rankings, první iterace 1990, World Series MD64 (geometrie 48 hráčů + 16 BYE), kandidát 250K: W/F/SF/QF/R16/R32/R64 = 103/78/52/26/13/7/1; úspěšný Q +3. DE závazek 250K a dobová AP eventová částka podporují kandidáta, avšak originální dobové přiřazení pásma nebylo získáno. Neaplikovat MD32 sazbu Q+6 na MD48. Tabulka nerozlišuje Q24 a prázdné buňky Q porážek nejsou ověřené nuly. Bonusy, všechny Q body, přesné finanční pásmo a BYE výjimky otevřeny.
 
+**Kontrola bodů za postup z kvalifikace, 12. 12. 2026.** Memphis a Estoril mají v [#1891, View ř. 62 a 44](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) stejný základ 103 za titul. U World 250K je potřeba navíc rozlišit los. Při 64 pozicích v Memphisu je v kandidátní řadě za R32 sedm a za Q tři. Při 32 pozicích v Estorilu vychází jedna a šest. Oba přepisy sešitu končí u hodnot Main. U Memphisu zůstává navíc otevřený původní sloupec MD64 a bodování prohry v prvním hraném zápase po BYE.
+
 ### P — Odměny
 
 ITF přímo potvrzuje prize money 225 000 USD; DE rozlišuje celkový finanční závazek 250 000 USD. Dobová AP zpráva 4.3. uvádí 250 000 USD jako eventovou částku. Nesčítat, účetní význam vyžaduje originální finanční dokument. Jednotlivé singlové výplaty W/F/SF/QF/R16/R32/R64 a Q NEOVĚŘENO; odměny z jiných ročníků či San Francisca nepřenášet. Vítěz zde získal první titul a současně hrál finále čtyřhry; agregované týdenní příjmy by bez oddělení disciplín nebyly singlovým sazebníkem.

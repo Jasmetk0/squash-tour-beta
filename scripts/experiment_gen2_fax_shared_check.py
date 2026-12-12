@@ -2,7 +2,8 @@
 
 The profile hook runs in the opening threads only. Times include this observer
 and serve as test diagnostics. Use the separate unprofiled performance series
-for comparisons. Run as a standalone script inside a fresh Python process.
+for comparisons. CPU and peak RSS are process-wide, thread_cpu is local.
+Run as a standalone script inside a fresh Python process.
 """
 
 import argparse
@@ -44,13 +45,10 @@ def policy():
 def missing_event(store):
     head = store.branch_head("run", "branch")
     header = store.read_header("run", *head)
-    digest = store.get_json(header["components"][CP_KEY])["seqs"]["cp.events"][
-        "window"
-    ][0]
+    digest = store.get_json(header["components"][CP_KEY])["seqs"]["cp.events"]["window"][0]
     store.db.execute("BEGIN IMMEDIATE")
-    assert (
-        store.db.execute("DELETE FROM l5_blobs WHERE digest=?", (digest,)).rowcount == 1
-    )
+    deleted = store.db.execute("DELETE FROM l5_blobs WHERE digest=?", (digest,))
+    assert deleted.rowcount == 1
     return f"Blob {digest[:12]} is missing"
 
 
@@ -86,9 +84,7 @@ def check_open(store, expected, count, rendezvous, failure):
             try:
                 assert not failure and not rt.pending and len(rt.health.players) == 1040
                 assert identity(rt) == expected
-                assert (
-                    sum(len(getattr(e, "accepted", ())) for e in rt.cp.events) == count
-                )
+                assert sum(len(getattr(e, "accepted", ())) for e in rt.cp.events) == count
                 info["head"] = identity(rt)
             finally:
                 rt.close()
@@ -155,17 +151,15 @@ def late_thread(*args):
     # Executor starts its first worker on submit, from within _decode_cp.
     with ThreadPoolExecutor(1) as pool:
         assert threading.active_count() == 1
-        row = one(
-            *args, lambda: witnesses.append(pool.submit(witness).result(timeout=30))
-        )
+        row = one(*args, lambda: witnesses.append(pool.submit(witness).result(timeout=30)))
     (observer,) = witnesses
-    assert (
-        observer["thread_id"] != row["thread_id"] and observer["gc"] == row["gc_before"]
-    )
+    assert observer["thread_id"] != row["thread_id"] and observer["gc"] == row["gc_before"]
     return {"reader": row, "observer": observer}
 
 
 def check(folder, cut):
+    if not __debug__:
+        raise RuntimeError("Run these checks with Python assertions enabled")
     assert sys.version_info[:3] == (3, 11, 16)
     assert os.getenv("G2_FAX_SHARED") == os.getenv("G2_FAX_OPEN") == "1"
     assert os.getenv("G2_GC_FREEZE") != "0" and os.getenv("G2_SCOPE") != "fresh"
@@ -181,6 +175,7 @@ def check(folder, cut):
     result["exception"] = one(*args, lambda: None, corrupt=True)
     gc.disable()  # Set up the caller's policy only, outside the observed open/close.
     try:
+        result["disabled_exception"] = one(*args, lambda: None, corrupt=True)
         result["initially_disabled"] = one(*args, lambda: None)
         assert not gc.isenabled()
     finally:
@@ -192,7 +187,5 @@ def check(folder, cut):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    parser.add_argument(
-        "--cut", choices=["start", "before-publish"], default="before-publish"
-    )
+    parser.add_argument("--cut", choices=["start", "before-publish"], default="before-publish")
     print(json.dumps(check(**vars(parser.parse_args())), indent=2, sort_keys=True))

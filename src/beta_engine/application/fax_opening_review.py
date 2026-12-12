@@ -3,7 +3,7 @@
 from beta_engine.application.calendar_package_run_adapter import (
     CalendarPackageRunAdapter,
 )
-from beta_engine.application.fax_opening_history import CALENDAR
+from beta_engine.application.fax_opening_history import CALENDAR, following_plan
 from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
 from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.players.prestart_turn_pro import historical_professionals
@@ -158,6 +158,7 @@ def review_following_editions(packages, life):
     ).calendar
     actions = participation_index(packages)
     professionals = historical_professionals(packages)
+    following = following_plan(packages)
     reviews = []
     for eid, week in (("FAX-ACCEPT-WT-003", 2), ("FAX-ACCEPT-WT-004", 3)):
         (event,) = [e for e in calendar.events if e.event_id == eid]
@@ -188,5 +189,8 @@ def review_following_editions(packages, life):
         # The approved v1 schedule covers 001/002 only. Even a coherent
         # imported binding cannot extend that decision.
         review["covered_by_opening_plan"] = eid in plan["edition_ids"]
+        review["covered_by_following_plan"] = bool(
+            following and eid in following["editions"]
+        )
         reviews.append(review)
     return reviews

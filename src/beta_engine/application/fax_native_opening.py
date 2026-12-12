@@ -6,16 +6,25 @@ from sqlalchemy import text
 
 from beta_engine.application.fax_opening_draw import (
     DRAWS,
+    HistoricalCut,
     build_draws,
+    draw_from_field,
     require_document,
 )
-from beta_engine.application.fax_opening_history import CALENDAR, opening_events
+from beta_engine.application.fax_opening_history import (
+    CALENDAR,
+    FOLLOWING,
+    HISTORY,
+    following_plan,
+    opening_events,
+)
 from beta_engine.application.fax_opening_play import (
     _initial_race,
     opening_ranking,
     opening_schedule,
 )
 from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
+from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot
 from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
 from beta_engine.domain.players.sporting_bootstrap import derive_bootstrap_record
@@ -23,10 +32,14 @@ from beta_engine.domain.tournaments.calendar_tour import (
     CalendarTourPolicy,
     CalendarTourState,
 )
+from beta_engine.domain.tournaments.entry_field import TournamentEntryField
 from beta_engine.domain.tournaments.fax_reference_player_draw import (
     FaxReferencePlayerDraw,
 )
 from beta_engine.domain.tournaments.prestart_entry import confirmed_binding
+from beta_engine.domain.tournaments.wild_card_authority import (
+    TournamentWildCardAuthority,
+)
 from beta_engine.infrastructure.db.player_health_state import load_saved_health
 from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
@@ -54,6 +67,14 @@ def initial_root(head, world, packages, life, health):
     if len(publications) != 2 or publications[0] != publications[1]:
         raise ValueError("Both opening Draws require the same YW31")
     publication = publications[0]
+    if following_plan(packages):
+        for event, entity, _ in opening_events(packages, life.week, following=True):
+            if event.start_season_week > 1:
+                play = entry_position(life.week.calendar, event.start_season_week - 1)
+                next_publication = confirmed_binding(packages, entity, play).publication
+                if next_publication.completed_through != publication.effective:
+                    raise ValueError("Missing weekly test publication")
+                publication = next_publication
     bootstrap = PlayerSportingBootstrapPolicy.model_validate(
         world.initial_turn_pro.sporting_bootstrap_policy
     )
@@ -104,8 +125,13 @@ def verify_root(state, cp, world, payload):
     require_document(packages, build_draws(payload, packages, world, life[0]))
 
 
-def saved_opening_draw(packages, calendar, event):
+def saved_opening_draw(packages, calendar, event, *, tour=None):
     plan = opening_plan_for(packages, CALENDAR)
+    following = following_plan(packages)
+    if following and event.event_id in following["editions"]:
+        return _following_draw(
+            packages, calendar, event, tour, following["editions"][event.event_id]
+        )
     if not plan or event.event_id not in plan["edition_ids"]:
         raise ValueError("Edition is outside the approved opening pair")
     (row,) = [
@@ -126,6 +152,52 @@ def saved_opening_draw(packages, calendar, event):
                 "draw": row["draw"],
             }
         )
+    )
+
+
+def _following_draw(packages, calendar, event, tour, schedule):
+    """Build only in the approved Draw week from the immutable opening field."""
+    if not tour or (
+        tour["week"]["season_index"],
+        tour["week"]["week"],
+        tour["slot_cursor"],
+    ) != (0, schedule["draw"], 0):
+        raise ValueError("Following FAX Draw requires the start of its approved week")
+    eid = event.event_id
+    (entity,) = [
+        e
+        for e in packages.entities
+        if e.source_package_id == CALENDAR and e.source_entity_id == eid
+    ]
+    (row,) = [
+        e.payload
+        for e in packages.entities
+        if e.source_package_id == DRAWS
+        and e.entity_kind == "fax_following_field.v1"
+        and e.source_entity_id == "field-" + eid
+        and e.provenance == "package"
+        and e.content_fingerprint == e.source_baseline_fingerprint
+    ]
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+
+    week = RunWeekPosition.model_validate_json(json.dumps(tour["week"]))
+    play = entry_position(week.calendar, schedule["play"] - 1)
+    binding = confirmed_binding(packages, entity, play)
+    if (
+        binding.timing.draw != week
+        or row["draw_week"] != tour["week"]
+        or row["event_id"] != eid
+    ):
+        raise ValueError("Following field differs from its Saved Draw week")
+    field = TournamentEntryField.model_validate_json(json.dumps(row["field"]))
+    wc = TournamentWildCardAuthority.model_validate_json(json.dumps(row["wild_cards"]))
+    inputs, draw = draw_from_field(HistoricalCut(binding), field, wc, row["seed"])
+    return FaxReferencePlayerDraw(
+        run_package_state_fingerprint=packages.fingerprint,
+        calendar_projection_fingerprint=calendar.fingerprint,
+        source_event=event,
+        draw_input=inputs,
+        draw=draw,
     )
 
 
@@ -193,10 +265,15 @@ def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
         .get("state", {})
     )
     root = cp.get("competition_root", cp)
+    tour = payload["content"].get("calendar_tour_authority", {}).get("state", {})
+    following = following_plan(packages) if plan else None
     if (
         not plan
         or root.get("schema_version") != "fax_sporting_root.v1"
-        or cp.get("events")
+        or (not following and cp.get("events"))
+        or not tour
+        or tour["slot_cursor"]
+        or tour["week"]["season_index"]
     ):
         raise ValueError(
             "Save the native W1 population before adopting the opening pair"
@@ -206,7 +283,13 @@ def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
         row["edition"]["edition_id"]
         for row in payload["content"]["calendar_tour_authority"]["state"]["editions"]
     }
-    for eid in plan["edition_ids"]:
+    week = tour["week"]["week"]
+    ids = list(plan["edition_ids"]) if week == 1 else []
+    if following:
+        ids.extend(
+            eid for eid, dates in following["editions"].items() if dates["draw"] == week
+        )
+    for eid in ids:
         if eid in adopted:
             continue
         frozen = SavedFaxKnockoutFeederService(repository).prepare(
@@ -241,6 +324,13 @@ def missing_opening_editions(state, payload):
         and e["payload"]["start_season_week"] == state.week.week
         and e["payload"]["tour_level"] == "WORLD_TOUR"
     }
+    for version in calendar["package_versions"]:
+        if version["package_id"] == HISTORY and "following" in version["provenance"]:
+            due.update(
+                eid
+                for eid, row in FOLLOWING["editions"].items()
+                if row["draw"] == state.week.week
+            )
     return sorted(
         due
         - {

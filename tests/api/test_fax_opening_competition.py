@@ -156,7 +156,7 @@ def _verify_history(revision, scope, history):
     return matches
 
 
-def _verify_points(saved, tables, matches):
+def _verify_points(saved, tables, matches, *, week=1):
     race = saved["opening_finals_race"]
     assert race["eligible_result_count"] == 0 and len(race["rows"]) == len(
         saved["week_one"]["rows"]
@@ -167,12 +167,26 @@ def _verify_points(saved, tables, matches):
         r["points"] == 0 and not r["counted_results"] for r in saved["week_one"]["rows"]
     )
     official = saved["official"]
-    assert official["week"] == {"season_index": 0, "week": 2}
-    rows = {r["player_id"]: r for r in official["rows"] if r["counted_results"]}
-    assert len(rows) == 88
-    for event, category, n in zip(
-        saved["editions"], ("GOLD", "PLATINUM"), (35, 51), strict=True
-    ):
+    assert official["week"] == {"season_index": 0, "week": week + 1}
+    rows = {}
+    for row in official["rows"]:
+        counted = row["counted_results"]
+        assert row["points"] == sum(
+            r["qualification_points"] + r["main_points"] for r in counted
+        )
+        assert len({r["edition_id"] for r in counted}) == len(counted)
+        for result in counted:
+            assert result["completed_week"]["week"] <= week
+            if result["completed_week"]["week"] == week:
+                assert row["player_id"] not in rows
+                rows[row["player_id"]] = result
+    shape = {
+        1: (("GOLD", 35), ("PLATINUM", 51)),
+        2: (("GOLD", 35),),
+        3: (("PLATINUM", 51),),
+    }
+    assert len(rows) == sum(n + 1 for _, n in shape[week])
+    for event, (category, n) in zip(saved["editions"], shape[week], strict=True):
         table = tables[category]
         assert (
             event["matches"] == n and event["awards"] == len(event["stages"]) == n + 1
@@ -225,13 +239,12 @@ def _verify_points(saved, tables, matches):
                 counts["qualification_winner"] += int(award["qualifier"])
             pid = award["player_id"]
             assert (pid == event["winner"]) == (stage == "champion")
-            row = rows.pop(pid)
-            (result,) = row["counted_results"]
-            assert row["points"] == award["ranking_points_awarded"] == q + main
+            result = rows.pop(pid)
+            assert award["ranking_points_awarded"] == q + main
             assert result["edition_id"] == event["event_id"]
             assert (
-                result["completed_week"]["week"] == 1
-                and result["first_publication_week"]["week"] == 2
+                result["completed_week"]["week"] == week
+                and result["first_publication_week"]["week"] == week + 1
             )
             assert (result["qualification_points"], result["main_points"]) == (q, main)
         assert counts == Counter(
@@ -258,7 +271,7 @@ def _verify_points(saved, tables, matches):
 
 
 @contextmanager
-def _prepared_pair(tmp_path):
+def _prepared_pair(tmp_path, *, following=False):
     source = copy_reference_source(
         repository_root=Path.cwd(),
         destination=tmp_path / "world-packages/official_fax_world",
@@ -309,17 +322,22 @@ def _prepared_pair(tmp_path):
             print(name, code, result.get("saved_revision_id"), flush=True)
             return result
 
-        history = stage("history", copy["saved_revision_id"])
+        history = stage(
+            "history-four" if following else "history", copy["saved_revision_id"]
+        )
         print(history, flush=True)
         before = hashlib.sha256(path.read_bytes()).digest()
         stage("draw", history["saved_revision_id"], 409)
         assert hashlib.sha256(path.read_bytes()).digest() == before
-        for offset, window in ((-7, "main"), (-5, "qualification")):
-            count = sum(
-                v
-                for k, v in history["applications"].items()
-                if k.endswith(":" + window)
+        by_week = {}
+        for key, count in history["applications"].items():
+            eid, window = key.split(":")
+            ordinal = {"001": -7, "002": -7, "003": -6, "004": -5}[eid[-3:]] + (
+                0 if window == "main" else 2
             )
+            by_week[ordinal] = by_week.get(ordinal, 0) + count
+        for offset, count in sorted(by_week.items()):
+            print("validate", offset, count, flush=True)
             _validate(server.base_url, scope, offset, head().revision_id, count)
         draw = stage("draw", head().revision_id)
         health = stage("health", draw["saved_revision_id"])

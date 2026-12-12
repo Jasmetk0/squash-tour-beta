@@ -11,10 +11,37 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from experiment_gen2_season import _Driver, season_plan_edition
+from experiment_gen2_fax_draw import (
+    applications, bind, calendar_copy, events, play_projection, project_draw, resolve,
+)
+from experiment_gen2_season import _Driver, _deterministic_ids, season_plan_edition
+
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.run_packages import canonical_hash
 
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint, replay_audit
 from beta_engine.experiment_gen2.runtime_l2 import G2Unsupported
+
+
+def bootstrap(path):
+    """Stop the HTTP seed at W2. Not a single tournament has a draw yet."""
+    from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour, setup
+    from tests.api.test_saved_revision_history_api import ApiServer
+
+    if path.exists():
+        raise FileExistsError(path)
+    _deterministic_ids("experiment-gen2-fax-entry")
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        setup(server, RunCalendar(61, 37, 2000, 2), 144)
+        for index in range(2):
+            view = inspect(server)
+            week = {**view["state"]["week"], "week": 4}
+            data = season_plan_edition(week, index, seed=891)
+            execute(server, command(view, "create-edition", name=f"prepare-{index}", data=data))
+            save_tour(server)
+        view = inspect(server)
+        assert view["saved"] and view["state"]["week"]["week"] == 2
+        assert all(not a.get("draw") and not a["submissions"] for a in view["state"]["editions"])
 
 
 def publication(rt, week):
@@ -49,29 +76,44 @@ def advance(driver):
 
 def prepare(driver):
     rt = driver.rt
-    assert (rt.clock.weeks_per_year, rt.clock.season_start_year_week) == (61, 37)
-    assert rt.cp.week.week == 4
-    first = {s.player_id for a in rt.state.editions for s in a.submissions}
-    assert len(first) == 8
-    for week, count, size in ((4, 8, 8), (5, 1, 4), (6, 1, 8)):
+    assert (rt.clock.weeks_per_year, rt.clock.season_start_year_week, rt.clock.start_year) == (61, 37, 2000)
+    assert rt.cp.week.week == 2
+    advance(driver)
+    advance(driver)
+    first = set()
+    for week, count, size in ((4, 16, 8), (5, 2, 4), (6, 2, 8)):
         assert rt.cp.week.week == week
         driver.args.editions, driver.args.size = count, size
         driver.create_editions(rt.cp.week.model_dump(mode="json"))
-        if week == 6:
-            # Give 64 different players one real ranked result each. Do not mix
-            # in earlier results from the eight opening players.
+        if week in (4, 6):
+            # Two separate pools of 64 W6 entrants, with no W4 points.
             life = rt.lifecycle[rt.cp.week.ordinal]
             ids = sorted(p.player_id for p in life.players if p.status == "active"
-                         and p.age < 45 and p.player_id not in first)[:64]
-            assert len(ids) == 64
-            for index in range(8):
-                enter(driver, f"s0w6-{index}", ids[8 * index:8 * (index + 1)])
+                         and p.age < 45 and p.player_id not in first)
+            entrants, capacity = (8, 4) if week == 4 else (128, 8)
+            assert len(ids) >= entrants
+            for index in range(entrants // capacity):
+                enter(driver, f"s0w{week}-{index}", ids[capacity * index:capacity * (index + 1)])
+            if week == 4:
+                first.update(ids[:8])
         advance(driver)
-    return {"population": len(rt.health.players), "w7": publication(rt, 7).fingerprint}
+    w7 = publication(rt, 7)
+    return {"population": len(rt.health.players), "w7": w7.fingerprint, "main": main_review(rt, w7)}
 
 
-def cohort(rt):
-    return [s.player_id for i in range(8) for s in rt.history_edition(f"s0w6-{i}").submissions]
+def cohorts(rt, w7):
+    ids = [s.player_id for i in range(16) for s in rt.history_edition(f"s0w6-{i}").submissions]
+    assert len(set(ids)) == len(ids) == 128
+    return [ordered(w7, ids[:64]), ordered(w7, ids[64:])]
+
+
+def main_review(rt, w7):
+    # Repeated before Q and in the cold process. Only the Main applicants
+    # and published W7 authority are included in this early commitment.
+    return [canonical_hash({"binding": bind(event, w7, rt.clock).fingerprint,
+                            "main": [a.model_dump(mode="json") for a in applications(event, ranked)
+                                     if a.entry_window == "main"]})
+            for event, ranked in zip(events(calendar_copy()), cohorts(rt, w7), strict=True)]
 
 
 def assert_field(edition, snapshot, candidates, seats):
@@ -111,61 +153,93 @@ def play(driver):
     denied = check_limits(driver)
     w7 = publication(rt, 7)
     assert rt.ranking_at(rt.clock.ordinal(0, 8)) is None
-    ids = cohort(rt)
-    assert len(ids) == len(set(ids)) == 64
-    order = ordered(w7, ids)
-    # A small open event for the bottom eight. Reverse order is deliberately
-    # hostile to first-come selection. Nobody has access to W8 results here.
-    contenders = order[-8:]
-    small = enter(driver, "s0w7-0", contenders[::-1])
-    assert_field(small, w7, contenders, 4)
+    groups = cohorts(rt, w7)
+    previous = main_review(rt, w7)
+    small = []
+    for i, order in enumerate(groups):
+        # Deliberately submit lowest first. W8 does not exist yet.
+        a = enter(driver, f"s0w7-{i}", order[-8:][::-1])
+        assert_field(a, w7, order[-8:], 4)
+        small.append(a.execution_fingerprint)
     advance(driver)
     w8 = publication(rt, 8)
     assert w8.previous_fingerprint == w7.fingerprint
-    assert {r.player_id for r in w8.rows for result in r.counted_results
-            if result.edition_id == "s0w7-0"} == set(contenders[:4])
-    assert rt.history_edition("s0w7-0").execution_fingerprint == small.execution_fingerprint
-    # Same 64 applicants under two publications. Only W8 is authoritative here.
-    later = enter(driver, "s0w8-0", list(reversed(ordered(w8, ids))))
-    assert_field(later, w8, ids, 8)
-    promoted = set(later.field.direct_main_player_ids) - set(order[:8])
-    assert promoted and promoted <= set(contenders[:4])
+    assert previous == main_review(rt, w7)
+    fields, later, promoted = [], [], []
+    for i, (event, order) in enumerate(zip(events(calendar_copy()), groups, strict=True)):
+        assert {r.player_id for r in w8.rows for result in r.counted_results
+                if result.edition_id == f"s0w7-{i}"} == set(order[-8:-4])
+        assert rt.history_edition(f"s0w7-{i}").execution_fingerprint == small[i]
+        # Q closes using W7. Independently a new small v2 event uses W8.
+        fields.append(resolve(event, bind(event, w7, rt.clock), order).fingerprint)
+        a = enter(driver, f"s0w8-{i}", ordered(w8, order)[::-1])
+        assert_field(a, w8, order, 8)
+        gain = set(a.field.direct_main_player_ids) - set(order[:8])
+        assert gain and gain <= set(order[-8:-4])
+        promoted.append(sorted(gain))
+        later.append(a.execution_fingerprint)
+    while rt.cp.week.week < 12:
+        advance(driver)
+    draws = draw_review(rt)
+    assert [row["field"] for row in draws] == fields
     advance(driver)
-    advance(driver)  # close W7 ranking out of the hot window
-    return {"w7": w7.fingerprint, "w8": w8.fingerprint,
-            "small": small.execution_fingerprint, "later": later.execution_fingerprint,
-            "promoted": sorted(promoted), "limits": denied}
+    return {"w7": w7.fingerprint, "w8": w8.fingerprint, "main": previous,
+            "small": small, "later": later, "promoted": promoted, "limits": denied, "draws": draws}
+
+
+def draw_review(rt, *, simulate=False, reverse=False):
+    w7, w8 = publication(rt, 7), publication(rt, 8)
+    copy = calendar_copy()
+    out = []
+    for event, group in zip(events(copy), cohorts(rt, w7), strict=True):
+        source, row = project_draw(copy, event, bind(event, w7, rt.clock), group, bind(event, w8, rt.clock))
+        row.update(event=event.event_id, category=event.category)
+        if simulate:
+            row.update(play_projection(rt, source, reverse=reverse))
+        out.append(row)
+    return out
 
 
 def audit(driver):
     rt = driver.rt
-    assert rt.cp.week.week == 10 and not rt.state.editions
-    assert all(r.week.week > 7 for r in rt.state.rankings)
-    ids = cohort(rt)
+    assert rt.cp.week.week == 13 and not rt.state.editions
+    assert all(r.week.week > 8 for r in rt.state.rankings)
     w7, w8 = publication(rt, 7), publication(rt, 8)
-    early = rt.history_edition("s0w7-0")
-    late = rt.history_edition("s0w8-0")
-    assert early.result_confirmed and late.result_confirmed
-    assert_field(early, w7, ordered(w7, ids)[-8:], 4)
-    assert_field(late, w8, ids, 8)
+    early, late = [], []
+    for i, group in enumerate(cohorts(rt, w7)):
+        a, b = rt.history_edition(f"s0w7-{i}"), rt.history_edition(f"s0w8-{i}")
+        assert a.result_confirmed and b.result_confirmed
+        assert_field(a, w7, group[-8:], 4)
+        assert_field(b, w8, group, 8)
+        early.append(a.execution_fingerprint)
+        late.append(b.execution_fingerprint)
+    before = rt.tour_view()
+    projected = draw_review(rt, simulate=True)
+    assert rt.tour_view() == before
     proof = audit_checkpoint(rt.store, rt.run_id, rt.head_id, rt.head_root)
     assert proof["fingerprint"] == rt.cp_fp
     replay = replay_audit(rt.store, rt.run_id, rt.branch_id)
     assert replay["head"] == rt.head_id and replay["steps"] > 0
-    assert rt.store.db.execute("PRAGMA integrity_check").fetchall()[0][0] == "ok"
-    return {"w7": w7.fingerprint, "w8": w8.fingerprint, "small": early.execution_fingerprint,
-            "later": late.execution_fingerprint, "replay": replay, "checkpoint": proof}
+    assert [row[0] for row in rt.store.db.execute("PRAGMA integrity_check")] == ["ok"]
+    return {"w7": w7.fingerprint, "w8": w8.fingerprint, "main": main_review(rt, w7), "small": early,
+            "later": late, "replay": replay, "checkpoint": proof, "projected": projected}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("prepare", "play", "audit"))
+    parser.add_argument("phase", choices=("bootstrap", "prepare", "play", "audit", "reverse"))
     parser.add_argument("store", type=Path)
     args = parser.parse_args()
+    if args.phase == "bootstrap":
+        bootstrap(args.store)
+        return
     driver = _Driver(SimpleNamespace(store=args.store), io.StringIO())
     try:
         start = driver.rt.head_root
-        result = {"prepare": prepare, "play": play, "audit": audit}[args.phase](driver)
+        if args.phase == "reverse":
+            result = {"projected": draw_review(driver.rt, simulate=True, reverse=True)}
+        else:
+            result = {"prepare": prepare, "play": play, "audit": audit}[args.phase](driver)
         result.update(phase=args.phase, start=start, end=driver.rt.head_root)
         if driver.pool:
             stats = driver.pool.stats

@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/experiment-gen2-fax-entry.yml'
       - 'scripts/experiment_gen2_fax_entry.py'
+      - 'scripts/experiment_gen2_fax_draw.py'
       - 'tests/experiment_gen2/test_g2_fax_entry.py'
 
 permissions:

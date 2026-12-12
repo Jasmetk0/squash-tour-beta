@@ -11,6 +11,8 @@ the trusted migration base proves that the stored facts were derived correctly.
 from __future__ import annotations
 
 import base64
+import json
+import os
 import struct
 from unittest.mock import patch
 
@@ -100,17 +102,54 @@ def _countries(births):
     return {pid: country for _, players in births.values() for pid, country in players.items()}
 
 
+def _batched_directory(seq, reader):
+    """Same ordered rows and byte verification, fewer SQLite statements.
+
+    Read through the selected reader so pending Save blobs are visible only
+    for the working path. Never keep a decoded directory across requests.
+    The dictionaries returned by get_blobs have no canonical ordering.
+    """
+    segments = []
+    for pos in range(0, len(seq.pages), 128):
+        keys = seq.pages[pos:pos + 128]
+        pages = reader.get_blobs(keys)
+        for key in keys:
+            page = json.loads(pages[key])
+            if (page.get("kind") != "g2.l5.page.v1" or page.get("seq") != seq.name
+                    or not isinstance(page.get("segments"), list) or not page["segments"]):
+                raise G2IntegrityError(f"K-27 {seq.name} has an invalid page")
+            segments.extend(page["segments"])
+    segments.extend(seq.tail)
+    result = []
+    for pos in range(0, len(segments), 500):
+        keys = segments[pos:pos + 500]
+        records = reader.get_blobs(keys)
+        for key in keys:
+            segment = json.loads(records[key])
+            seq._check_segment(segment)
+            if (type(segment.get("start")) is not int or segment["start"] != len(result)
+                    or not isinstance(segment.get("elements"), list) or not segment["elements"]):
+                raise G2IntegrityError(f"K-27 {seq.name} is not contiguous")
+            result.extend(segment["elements"])
+    if len(result) != seq.base:
+        raise G2IntegrityError(f"K-27 {seq.name} has a different length")
+    return result
+
+
 def _ids(rt, name, *, persisted=False):
     """Read authenticated segment directories only. Never fetch the old rosters."""
     from beta_engine.experiment_gen2.runtime_l5 import acc_fold
 
     seq = rt.closed[name]
     reader = rt.store if persisted else rt.sink
-    for digest in seq.pages:
-        page = reader.get_json(digest)
-        if page.get("kind") != "g2.l5.page.v1" or page.get("seq") != name:
-            raise G2IntegrityError(f"K-27 {name} has a foreign page")
-    digests = seq.element_digests(reader)
+    if os.environ.get("G2_K27_BATCH") == "1":
+        digests = _batched_directory(seq, reader)
+    else:
+        for digest in seq.pages:
+            page = reader.get_json(digest)
+            if page.get("kind") != "g2.l5.page.v1" or page.get("seq") != name:
+                raise G2IntegrityError(f"K-27 {name} has a foreign page")
+        digests = seq.element_digests(reader)
     if acc_fold(GENESIS, digests) != rt.windows[name].acc:
         raise G2IntegrityError(f"K-27 {name} directory differs from its accumulator")
     return digests

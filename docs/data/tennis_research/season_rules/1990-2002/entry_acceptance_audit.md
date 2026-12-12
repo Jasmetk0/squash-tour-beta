@@ -463,6 +463,30 @@ Ve [Washingtonu 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/f884a5b9
 
 **Důsledek pro další kontrolu.** Ze tří odlišných míst mají dvě ve výsledném losu příznak Q a jedno LL. Při hledání změn jen mezi LL by unikla i jediná výslovně doložená změna z této trojice. Ukládat zvlášť datum zveřejnění, vydání losu, účastníka před změnou, účastníka po ní a doklad o důvodu. Původní přidělení místa nelze zpětně určit jen podle způsobu vstupu posledního hráče.
 
+## Wimbledon 1990–1993. Jak se překrývají místa v kvalifikaci, 12. 12. 2026
+
+[Kompendium AELTC, s. 451–452](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=451) uvádí britskou předkvalifikaci LTA odděleně od turnajové kvalifikace v Roehamptonu. Přechod z předkvalifikace do Q musí být posuzován zvlášť od postupu z Q do hlavního losu. V obou případech je příchozí hráč už zahrnut v kapacitě cílového losu.
+
+| Ročník a prameny | Shoda s předkvalifikací podle příjmení a první iniciály | Průnik s WC v archivní Q | Q v Main | LL v Main | Účastníci Q a Main po odstranění duplicit |
+|---|---|---|---:|---:|---:|
+| [1990](https://github.com/Jasmetk0/squash-tour-beta/blob/358d02261a0ce7e5b651cc57c4dafdd69bac5afb/docs/data/tennis_research/seasons/1990/profiles/grand_slam_wimbledon.md) | 5 ze 6, šestá iniciála je sporná | WC v archivu neoznačeny | 16 | 3 | 237 |
+| [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/cf8175fe292e7e987b66ef47299d420d735e62d5/docs/data/tennis_research/seasons/1991/profiles/grand_slam_wimbledon.md) | 4 ze 4 | 4 z 9 značek | 16 | 5 | 235 |
+| [1992](https://github.com/Jasmetk0/squash-tour-beta/blob/6cbe10df3c9fe87a4bbbc2e94ff087c11562b735/docs/data/tennis_research/seasons/1992/profiles/grand_slam_wimbledon.md) | 6 ze 6 | WC v archivu neoznačeny | 16 | 4 | 236 |
+| [1993](https://github.com/Jasmetk0/squash-tour-beta/blob/0960d36f9a1e5f64b08ce088838dcf4c5f98ddda/docs/data/tennis_research/seasons/1993/profiles/grand_slam_wimbledon.md) | 4 ze 4 | 2 z 5 značek | 16 | 0 | 240 |
+
+V letech 1990–1992 pořadatel uvádí shodný počet mužských přihlášek jako v roce 1993. Teprve od roku 1993 výslovně uvádí i limit. V konkrétním ročníku 1993 se pět WC a čtyři postupující z Chiswicku vztahují na 5 + 4 − 2 = **7 různých míst**. Přepsání všech čtyř postupů na WC by svévolně změnilo dvě vstupní značky. Naopak mechanické sčítání těchto skupin by dvě místa započetlo dvakrát.
+
+**Ověření posledních dvou ročníků.** U každého postupujícího a náhradníka porovnat celé jméno v prvním kole Q a Main. Zkontrolovat sekci, výsledek Q3 a vstupní značku. V roce 1992 se překrývá 20 míst, v roce 1993 celkem 16. V druhém roce by porovnání samotných příjmení přidalo tři nesprávná spojení. Na místech Q/Main 34/80, 116/115 a 127/81 se liší už první iniciála. Pro čtyři ročníky celkem je 1 024 obsazených míst a 64 + 12 = 76 překryvů. Výsledek **948 účastí** počítá téhož hráče v různých ročnících zvlášť a nezahrnuje vyřazení před Roehamptonem.
+
+### Zkouška rozmístění nasazených v Q
+
+Na prvním místě každé z 16 osmimístných sekcí je v každém ze čtyř archivních losů nasazený se stejným číslem, jaké má sekce. Pro druhý kraj sekce ověřit dvě možné hypotézy. Pro rok 1990 je druhý kraj očíslován pouze v [sekundárním přepisu, revize 1363986180](https://en.wikipedia.org/w/index.php?title=1990_Wimbledon_Championships_%E2%80%93_Men%27s_singles_qualifying&oldid=1363986180). V letech 1991–1993 jsou obě čísla doložena přímo v archivech pořadatele odkazovaných v profilech.
+
+- **Pevný součet 33.** Vždy jen 8 ze 16 sekcí v daném ročníku má součet krajních čísel nasazení 33. Tato hypotéza selhává u poloviny sekcí v každém ze tří úplných archivních losů.
+- **Sousední dvojice.** Pro dvojici sekcí s pořadím *k* od 1 do 8 porovnat neuspořádanou dvojici posledních čísel s hodnotami 33 − 2 × *k* a 34 − 2 × *k*. První dvojice tedy očekává 31 a 32, poslední 17 a 18. Všechny tři úplné archivní losy vyhovují ve 24 ze 24 případů. Přepis roku 1990 samostatně vyhovuje v 8 z 8 případů.
+
+Výsledek omezuje možné způsoby rozmisťování. Neurčuje, jak se rozhodovalo o pořadí uvnitř dvojice. Shoda přepisu z roku 1990 s pozdějším vzorem není nezávislý dobový doklad 32 nasazených. Pro rok 1990 zůstává D otevřené.
+
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.
 - DA/LL: původní acceptance listy, status všech alternates, priorita a referenční rank; porovnat s reálnými případy.

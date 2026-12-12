@@ -113,6 +113,32 @@ Z 415 dokončených zápasů dospělo 126 do rozhodujícího setu a 30 z nich p�
 
 **Prameny a meze.** [Katalog 1990](../1990/sources.md), ATP90-24 až ATP90-26, a [katalog 1991](../1991/sources.md), 91-S11, 91-S22 a 91-S37 až 91-S39. Odkazy v první tabulce vedou na přesné verze profilů. [Kontrola vstupů](entry_acceptance_audit.md) sleduje zvlášť vítěze, náhradníky a předkvalifikaci. Pro Melbourne stále chybí originální předpis a vydání losů před případnými změnami.
 
+## Wimbledon 1990–1993. Plán a skutečná délka kvalifikace, 12. 12. 2026
+
+**V roce 1993 změnil déšť formát posledního kola.** [Historie pořadatele, s. 294](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=294) uvádí výchozí formát na dva vítězné sety v Q1 a Q2 a tři v Q3. Jako důvod zkrácení v roce 1993 uvádí déšť. [Březnový kalendář](https://www.the-independent.com/sport/sports-listings-plan-ahead-1497225.html) plánoval Q na 14.–18. 6. [Reportáž z Roehamptonu](https://www.the-independent.com/sport/tennis-wimbledon-pretenders-learn-to-sit-and-watch-the-water-flow-ian-ridley-reports-from-roehampton-where-yesterday-s-washout-of-prewimbledon-qualifying-gave-younger-players-muchneeded-practice-in-the-art-of-hanging-about-1491849.html) dokládá výpadek prvního dne. Zkrácení zůstává výjimkou konkrétního ročníku. Z prvního plánovaného dne nelze odvodit skutečný začátek hry.
+
+### Kontrola všech 448 dvojic
+
+Každý archivní list obsahuje 64, 32 a 16 výsledků. Skreče jsou v počtu dvojic. Při kontrole dokončených zápasů jsou vynechány celé včetně případných dokončených setů. Údaje z prvních dvou ročníků jsou opakovanou kontrolou řádků výše a do součtu se započítávají jednou.
+
+| Profil a los | Dokončeno / skreč | Rozhodující set Q1 / Q2 / Q3 | Z toho dlouhý set¹ | Setů celkem | Z toho v Q3 |
+|---|---:|---|---|---:|---:|
+| [1990](https://github.com/Jasmetk0/squash-tour-beta/blob/358d02261a0ce7e5b651cc57c4dafdd69bac5afb/docs/data/tennis_research/seasons/1990/profiles/grand_slam_wimbledon.md) · [Q 1990](https://assets.wimbledon.com/archive/draws/pdfs/draws/1990_QS_A4.pdf#page=1) | 111 / 1 | 20 / 13 / 3 | 8 / 5 / 1 | 284 | 61 |
+| [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/cf8175fe292e7e987b66ef47299d420d735e62d5/docs/data/tennis_research/seasons/1991/profiles/grand_slam_wimbledon.md) · [Q 1991](https://assets.wimbledon.com/archive/draws/pdfs/draws/1991_QS_A4.pdf#page=1) | 111 / 1 | 22 / 12 / 3 | 7 / 3 / 0 | 284 | 60 |
+| [1992](https://github.com/Jasmetk0/squash-tour-beta/blob/6cbe10df3c9fe87a4bbbc2e94ff087c11562b735/docs/data/tennis_research/seasons/1992/profiles/grand_slam_wimbledon.md) · [Q 1992](https://assets.wimbledon.com/archive/draws/pdfs/draws/1992_QS_A4.pdf#page=1) | 110 / 2 | 23 / 10 / 6 | 8 / 6 / 4 | 286 | 65 |
+| [1993](https://github.com/Jasmetk0/squash-tour-beta/blob/0960d36f9a1e5f64b08ce088838dcf4c5f98ddda/docs/data/tennis_research/seasons/1993/profiles/grand_slam_wimbledon.md) · [Q 1993](https://assets.wimbledon.com/archive/draws/pdfs/draws/1993_QS_A4.pdf#page=1) | 112 / 0 | 28 / 13 / 4 | 3 / 3 / 1 | 269 | 36 |
+| **Součet** | **444 / 4** | **93 / 48 / 16** | **26 / 17 / 6** | **1 123** | **222** |
+
+¹ Vítěz rozhodujícího setu získal nejméně osm gamů. Počítá se počet jeho gamů, nikoli rozdíl.
+
+Pro kontrolu projít každý výsledek od prvního setu. Číslo v závorce u tiebreaku vynechat. Vítěz musí dosáhnout požadovaného počtu vyhraných setů poprvé v posledním setu. To platí u všech 444 dokončených zápasů. Ze 157 rozhodujících setů skončilo 49 po překročení stavu 6:6. Žádný neskončil 7:6. Pro každý ročník je rozhodující historie pořadatele a příslušný předpis. Výsledky dokládají použitý formát.
+
+Všech 16 vítězů Q3 v roce 1993 získalo právě dva sety. Dvanáct zápasů skončilo ve dvou setech a čtyři ve třech. Při chybném použití tří vítězných setů by nevyhověl ani jeden z těchto výsledků. Naopak u starších tří ročníků všech 48 vítězů Q3 získalo tři sety. Rozdíl 29 setů mezi Q3 v letech 1992 a 1993 nelze celý přisoudit změně předpisu, protože se lišily také průběhy zápasů.
+
+### Co dokládá vypsaný čas
+
+[Pořadatel, s. 363–365 a 367](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=363) odděluje seznam zahajovacích zápasů a [plán prvních zápasů podle kurtů](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=367). V letech 1990–1991 se na kurtech 2–17 začínalo podle plánu o půl hodiny později než v roce 1992. V roce 1993 přibyla výjimka pro první sobotu na dvou hlavních kurtech. Po dešti 24. 6. 1991 se [změnilo i pořadí](https://www.washingtonpost.com/archive/sports/1991/06/25/wimbledon-is-all-wet-on-day-1/c185ac48-6bed-4a46-b5d7-5f2ce0203bbb/). První mužský zápas na centrálním kurtu se stal druhým utkáním následujícího dne. Časy těchto kurtů neurčují dny kvalifikace 1990–1992.
+
 ## Otevřené kroky
 - Získat originální GS rulebooky a skutečné kvalifikační losy zejména 1990–94 a RG/US Open 2002; oddělit nominální a actual.
 - Ověřit přesný normativní algoritmus seed placement pro 16 i 32, replacement cutoff, PR a přihlášky; zpracovat změny jednotlivých GS samostatně.

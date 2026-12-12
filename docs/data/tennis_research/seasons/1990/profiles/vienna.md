@@ -5,7 +5,7 @@
 
 ### I — Identita
 
-CA-TennisTrophy, Wiener Stadthalle, Vídeň, Rakousko; ATP World Series, halový koberec dle ITF, ATP ID 337, ITF M-WSF-AUT-02A-1990, stabilní ID vienna. EN uvádí 16. edici, FR historický přehled 17.; rozsah číslování neověřen. Europe/Vienna, CET UTC+01, konec letního času 30.9.1990. Přesná právní osoba pořadatele a specifikace povrchu neověřeny. Nepřenášet současnou kategorii ATP500.
+CA-TennisTrophy, Wiener Stadthalle, Vídeň, Rakousko; ATP World Series, halový koberec dle ITF, ATP ID 337, ITF M-WSF-AUT-02A-1990, stabilní ID vienna. V pořadí uskutečněných ročníků mužské dvouhry jde o 16. edici. Pořadatel eviduje první ročník 1974 a souvislou řadu od roku 1976. LAOLA1 výslovně potvrzuje přestávku v roce 1975. Do roku 1990 tak vychází 1 + (1990 − 1976 + 1) = 16. Souhlasí EN. Hodnotu 17 z FR zachovat jako rozpor, příčinu zdroj nevysvětluje. Ředitelem turnaje byl Leo-Günther Huemer (VIE90-I). Europe/Vienna, CET UTC+01, konec letního času 30.9.1990. Přesná právní osoba pořadatele a specifikace povrchu neověřeny. Nepřenášet současnou kategorii ATP500.
 
 ### T/H — Termíny a program
 
@@ -26,6 +26,8 @@ Main pozice 1-based: Q 5/12/20/21 (Andrei Olhovskiy, Dmitri Poliakov, H. Mair, J
 
 **Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-337 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L21918). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 5. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
+**Kontrola velikosti losu, 12. 12. 2026.** V [#1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) má `atp_1990_vienna` v přepočtu zápasů 32 různých účastníků a 31 záznamů, z toho 16 v R32. V pavouku pro 32 s 28 hráči by byly čtyři BYE, pouze 12 dvojic v R32 a 27 postupových uzlů. Označení 28E zde nelze použít jako počet hráčů. Ani odečtením čtyř Q nedostaneme počet přímých vstupů, protože mezi zbývajícími hráči jsou tři označené WC.
+
 ### R — Dobový předpis
 
 Pozorované Main R32–SF odpovídají BO3, F BO5 (Järryd–Skoff 6:3, 6:3, 6:1, potvrzeno dobovým tiskem). Tři vyhrané sety ve F jsou důležitá výjimka proti běžnému BO3; normativní předpis a režim rozhodujícího setu F neověřeny. Q formát, vstup, nasazení, odstoupení, náhradníci a LL neověřeny. Open Era Rankings uvádí reformu 1990 na součet Best 14 z klouzavých 52 týdnů při zachování bonusů. Nepřenášet moderní ATP500 ani pravidla Grand Prix.
@@ -45,5 +47,6 @@ ITF explicitně 225 000 USD prize money, shodně EN/FR a Stevegtennis; DE uvád�
 - [EN ročník](https://en.wikipedia.org/wiki/1990_CA-TennisTrophy) — identita, hala, rozporný konec. [EN Main](https://en.wikipedia.org/wiki/1990_CA-TennisTrophy_%E2%80%93_Singles) ř.114–134,160–211 — geometrie, seedy, vstupní značky. [Stevegtennis Main](https://www.stevegtennis.com/draw-results/atp/Vienna/1990) ř.45–996 — nezávislé zobrazení losu a značek, Q los nenalezen; možnost společného datového původu. [Tennis.esp.br](https://tennis.esp.br/en/tournaments/vienna?tour=ATP&year=1990) — 31 zápasů.
 - [DE sezona](https://dewiki.de/Lexikon/ATP_Tour_1990) ř.594–600 — rozporné 28E a finanční dvojice; [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Vienne) — číslování a 225K. ITF World of Tennis 1991 s.115,136 citována EN, stránky nezískány.
 - [Open Era Rankings 1990](https://www.openerarankings.com/RankingRules1990) ř.117–120 — sekundární bodový kandidát. [Historické časové změny](https://www.timeanddate.com/time/change/austria?year=1990) — konec DST 30.9.
+- VIE90-I, kontrola 12. 12. 2026. [Pořadatel, Ehrentafel](https://www.erstebank-open.com/de-at/event/ehrentafel) — posloupnost let v oddílu Einzel od roku 1974 a finále 1990. [LAOLA1](https://www.laola1.at/de/red/sport-mix/tennis/atp/statistiken/alle-sieger-des-stadthallen-turniers/) — u roku 1975 výslovně uvedeno nekonání. [Wiener Stadthalle](https://www.stadthalle.com/de/information/presse/news/50060/Wir-trauern-um-Veranstaltungs-und-Tennis-Mastermind-Leo-Guenther-Huemer) — období vedení turnaje 1974–2007. [Město Vídeň 12. 5. 2006](https://presse.wien.gv.at/2006/05/12/silberne-ehrenzeichen-fuer-helmut-jerabek-und-leo-guenther-huemer) — vedení od založení. Funkce ředitele nedokládá držitele licence.
 - Priorita: původní program, úplný Main/Q los a entry list, normativní předpis včetně BO5 F, úplný výplatní sazebník a dobový rakouský tisk.
 

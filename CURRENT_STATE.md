@@ -13,9 +13,12 @@ The [optional Calendar](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md) keeps 001–079
 and replaces 080 with W61 Finals. The Saved copy checks every planned ID and
 week, including the planned Finals announcement in W60. Its actual publication
 still needs the shared native path. Synthetic Race inputs produce both v10
-and v11 SQLite Draws, including a replacement after a decline. The isolated
+and v11 SQLite Draws, covering both a decline and successive withdrawals of
+the top seed and his replacement. The verifier reconstructs selection from
+the Race and direct winners, then replays every offer and decision. The isolated
 [Tournament Lab check](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md#both-restored-draws-in-tournament-lab)
-plays and repeats seven matches per Draw after reopening its source. It checks
+plays seven matches per Draw and repeats them after restoring the serialized
+component in a separate SQLite database. It checks
 the S2 W1 and W2 ranking candidates against a full synthetic Best 15 history.
 Lab results never enter the Run.
 The native Saved FAX path still requires Qualification. The input profile

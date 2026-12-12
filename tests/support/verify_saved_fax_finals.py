@@ -10,6 +10,17 @@ from tempfile import TemporaryDirectory
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
 from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_KEY, FaxReferenceFinalsPlan
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.finals import (
+    WorldTourFinalsEffectiveParticipantState,
+    WorldTourFinalsParticipantSelectionConfiguration,
+    WorldTourFinalsParticipantSelectionSnapshot,
+    WorldTourFinalsRaceSnapshot,
+    WorldTourFinalsReplacementAuthority,
+    decide_race_replacement,
+    initial_effective_participant_state,
+    preview_race_replacement,
+    select_world_tour_finals_participants,
+)
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority, TournamentDrawAuthorityBuilder
 from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthority
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
@@ -21,7 +32,66 @@ from tests.support.fax_finals_acceptance import (
 from tests.support.fax_reference import fax_finals_plan
 
 
-def read_field(payload, *, run, branch, version, calendar_fingerprint):
+def replay_replacements(race, selection, state_rows, offer_rows):
+    """Reproduce every pre-draw field change using the frozen Race and production rules."""
+    states = [
+        WorldTourFinalsEffectiveParticipantState.model_validate_json(row["payload_json"])
+        for row in sorted(state_rows, key=lambda r: r["sequence"])
+    ]
+    assert len(states) >= 2, "Missing initial or replacement field"
+    assert states[0] == initial_effective_participant_state(
+        selection, command_id=states[0].created_by_command_id,
+    )
+    by_vacancy = {}
+    for row in sorted(offer_rows, key=lambda r: r["sequence"]):
+        record = WorldTourFinalsReplacementAuthority.model_validate_json(row["payload_json"])
+        by_vacancy.setdefault(record.vacancy_id, []).append(record)
+
+    by_result = {}
+    for history in by_vacancy.values():
+        last = history[-1]
+        assert last.status == "accepted", "Unresolved replacement vacancy in acceptance source"
+        key = last.resulting_effective_state_fingerprint
+        assert key not in by_result, "Multiple decisions claim the same field"
+        by_result[key] = history
+    assert set(by_result) == {s.fingerprint for s in states[1:]}, "Missing or unrelated replacement history"
+    for current, successor in zip(states, states[1:]):
+        first, *steps = by_result[successor.fingerprint]
+        active = preview_race_replacement(
+            race=race, selection=selection, effective=current, withdrawn_player_id=first.withdrawn_player_id,
+            withdrawal_reason=first.withdrawal_reason, vacancy_id=first.vacancy_id, command_id=first.command_id,
+        )
+        assert active == first, "First offer does not follow the frozen Race"
+        outcome = None
+        for stored in steps:
+            assert stored.decisions and outcome is None, "Missing decision or already accepted vacancy"
+            active, outcome = decide_race_replacement(
+                preview=active, race=race, selection=selection, effective=current,
+                decision="accept" if stored.decisions[-1].decision == "accepted" else "decline",
+                command_id=stored.command_id,
+            )
+            assert active == stored, "Replacement decision does not replay"
+        assert outcome == successor, "Accepted offer differs from the next field"
+    return states[-1]
+
+
+def direct_winners(view, plan):
+    """Read the actual confirmed winners before any withdrawal is applied."""
+    winners = []
+    for event_id in plan.direct_entry_event_ids:
+        authority = _authority(view, event_id)
+        assert authority["result_confirmed"] and authority["tournament_fingerprint"]
+        rows = view["edition_evidence"][event_id]["results"]
+        (winner,) = (r for r in rows if r["stage"] == "champion")
+        assert winner["edition_id"] == event_id and winner["ranked"]
+        assert winner["terminal_status"] == "completed"
+        first = winner["first_publication_week"]
+        assert first["season_index"] == 0 and 1 <= first["week"] <= plan.cutoff_week
+        winners.append((event_id, winner["player_id"]))
+    return tuple(winners)
+
+
+def read_field(payload, *, run, branch, version, calendar_fingerprint, direct_entry_winners):
     """Use production restore validation for Race, selection, replacements and Draw."""
     plan = fax_finals_plan()
     event = plan["finals_event_id"]
@@ -58,28 +128,26 @@ def read_field(payload, *, run, branch, version, calendar_fingerprint):
     assert source.finals_race_snapshot_fingerprint == race["snapshot_fingerprint"]
     assert source.finals_participant_selection_fingerprint == selection["snapshot_fingerprint"]
     assert source.tournament_ranking_authority_fingerprint is source.ranking_snapshot_fingerprint is None
-    original = json.loads(selection["payload_json"])["participants"]
-    entrants = original
+    frozen = WorldTourFinalsRaceSnapshot.model_validate_json(race["payload_json"])
+    initial = WorldTourFinalsParticipantSelectionSnapshot.model_validate_json(selection["payload_json"])
+    configuration = WorldTourFinalsParticipantSelectionConfiguration.model_validate_json(entry_plan["payload_json"])
+    assert initial == select_world_tour_finals_participants(
+        configuration=configuration, race_snapshot=frozen, direct_entry_winners=direct_entry_winners,
+    ), "Initial field differs from Race and confirmed direct winners"
     states = season_rows("finals_effective_states")
+    offers = season_rows("finals_replacement_authorities")
     if version == "v10":
         assert source.source_kind == "finals_participant_selection"
         assert not source.withdrawn_player_ids and source.finals_effective_participant_state_fingerprint is None
-        assert not any(json.loads(r["payload_json"])["withdrawn_player_ids"] for r in states)
+        assert not offers and not any(json.loads(r["payload_json"])["withdrawn_player_ids"] for r in states)
+        entrants = initial.participants
     else:
         assert source.source_kind == "finals_effective_participant_state"
-        latest = max(states, key=lambda row: row["sequence"])
-        assert source.finals_effective_participant_state_fingerprint == latest["state_fingerprint"]
-        field = json.loads(latest["payload_json"])
-        entrants = field["participants"]
-        assert field["withdrawn_player_ids"] == list(source.withdrawn_player_ids)
-        decisions = [json.loads(row["payload_json"]) for row in season_rows("finals_replacement_authorities")]
-        (accepted,) = (d for d in decisions if d["status"] == "accepted"
-                       and d["resulting_effective_state_fingerprint"] == latest["state_fingerprint"])
-        assert accepted["withdrawn_player_id"] in source.withdrawn_player_ids
-        assert accepted["decisions"][-1]["decision"] == "accepted"
-        assert accepted["decisions"][-1]["player_id"] in source.direct_main_player_ids
-        assert {p["player_id"] for p in entrants} != {p["player_id"] for p in original}
-    assert tuple(p["player_id"] for p in entrants) == source.direct_main_player_ids
+        field = replay_replacements(frozen, initial, states, offers)
+        assert source.finals_effective_participant_state_fingerprint == field.fingerprint
+        assert field.withdrawn_player_ids == source.withdrawn_player_ids
+        entrants = field.participants
+    assert tuple(p.player_id for p in entrants) == source.direct_main_player_ids
     assert not set(source.withdrawn_player_ids).intersection(source.direct_main_player_ids)
     assert source.main_seed_player_ids == source.direct_main_player_ids[:2]
     assert not source.qualification_player_ids and not source.qualifier_placeholder_ids
@@ -128,7 +196,7 @@ def check_source(tour, view, version):
     assert event.event_level_overrides[FINALS_KEY] == fax_finals_plan()
     source, draw, bracket = read_field(
         saved.payload, run=tour.run, branch=tour.branch, version=version,
-        calendar_fingerprint=calendar.content_fingerprint,
+        calendar_fingerprint=calendar.content_fingerprint, direct_entry_winners=direct_winners(view, plan),
     )
     assert binding["draw_input"] == source.model_dump(mode="json")
     assert authority["draw"] == draw.model_dump(mode="json")

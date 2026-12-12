@@ -1,5 +1,7 @@
 """Isolated Race/field contract. Synthetic results never enter the HTTP/SQLite copy."""
 
+from copy import deepcopy
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -16,16 +18,24 @@ from beta_engine.application.finals_race_replacement import (
 from beta_engine.application.pre_alpha_fax_reference_finals import FaxReferenceFinalsPlan
 from beta_engine.domain.finals import (
     WorldTourFinalsParticipantSelectionConfiguration,
+    WorldTourFinalsParticipantSelectionSnapshot,
     WorldTourFinalsRaceConfiguration,
+    WorldTourFinalsRaceSnapshot,
     select_world_tour_finals_participants,
 )
 from beta_engine.domain.rankings.official import RankingWeek
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
 from beta_engine.domain.tournaments.fax_reference_player_draw import FaxReferencePlayerDraw
 from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalRoundSchedule
+from beta_engine.infrastructure.db.engine import DatabaseSettings, create_session_factory, create_sqlite_engine
+from beta_engine.infrastructure.db.models import Base, RunBranchModel, RunContainerModel
 from beta_engine.infrastructure.db.finals_participant_selection import WorldTourFinalsParticipantSelectionStore
 from beta_engine.infrastructure.db.finals_race_authority import WorldTourFinalsRaceAuthorityStore
-from beta_engine.infrastructure.db.simulation_slot_state import capture_saved_simulation_slots
+from beta_engine.infrastructure.db.simulation_slot_state import (
+    capture_saved_simulation_slots,
+    load_saved_simulation_slot_component,
+    restore_saved_simulation_slots,
+)
 from beta_engine.infrastructure.db.tournament_draw_authority import TournamentDrawAuthorityStore
 from beta_engine.infrastructure.db.tournament_draw_input_authority import TournamentDrawInputAuthorityStore
 from beta_engine.infrastructure.db.tournament_entry_field import TournamentEntryFieldStore
@@ -36,7 +46,7 @@ from tests.application.test_world_tour_finals_race_projection import cutoff_publ
 from tests.infrastructure.test_finals_entry_field_authority_bridge import database as finals_db
 from tests.support.fax_finals_lab import check_best_15, play_restored_draw
 from tests.support.fax_reference import fax_finals_plan
-from tests.support.verify_saved_fax_finals import read_field
+from tests.support.verify_saved_fax_finals import direct_winners, read_field, replay_replacements
 
 pytestmark = pytest.mark.pr_critical
 
@@ -126,33 +136,53 @@ def test_best_15_frozen_cutoff_and_repeat_winner(tmp_path):
     assert direct.direct_entry_event_ids == tuple(plan.direct_entry_event_ids)
 
 
-def _replace_double_winner(factory):
+def _replace(factory, withdrawn, expected_reserve, *, decline_first=False):
     service = WorldTourFinalsReplacementService(factory)
     key = dict(run_id="run", branch_id="branch", target_season_index=0)
+    prior = service.inspect(**key)
+    vacancy = f"vacancy-{withdrawn}"
     offer = service.preview(FinalsReplacementPreviewCommand(
-        **key, withdrawn_player_id="P12", withdrawal_reason="injury", vacancy_id="vacancy",
-        expected_effective_state_fingerprint=None, command_id="offer",
+        **key, withdrawn_player_id=withdrawn, withdrawal_reason="injury", vacancy_id=vacancy,
+        expected_effective_state_fingerprint=prior.fingerprint if prior else None, command_id=f"offer-{withdrawn}",
     ))
-    assert offer.offered_candidate_player_id == "P08"
-    initial = service.inspect(**key)
-    vacancy = dict(**key, vacancy_id="vacancy", expected_effective_state_fingerprint=initial.fingerprint)
-    declined = service.decide(FinalsReplacementDecisionCommand(
-        **vacancy, expected_preview_fingerprint=offer.fingerprint, decision="decline", command_id="decline",
-    ))
-    assert declined.offered_candidate_player_id == "P09"
-    assert service.inspect(**key) == initial
-    accepted = service.decide(FinalsReplacementDecisionCommand(
-        **vacancy, expected_preview_fingerprint=declined.fingerprint, decision="accept", command_id="accept",
-    ))
+    current = service.inspect(**key)
+    if prior:
+        assert current == prior
+    decision = dict(**key, vacancy_id=vacancy, expected_effective_state_fingerprint=current.fingerprint)
+    if decline_first:
+        assert offer.offered_candidate_player_id == "P08"
+        first = offer
+        offer = service.decide(FinalsReplacementDecisionCommand(
+            **decision, expected_preview_fingerprint=first.fingerprint, decision="decline",
+            command_id=f"decline-{withdrawn}",
+        ))
+        assert service.inspect(**key) == current
+        before = _capture(factory)
+        with pytest.raises(ValueError, match="preview changed"):
+            service.decide(FinalsReplacementDecisionCommand(
+                **decision, expected_preview_fingerprint=first.fingerprint, decision="accept",
+                command_id=f"stale-{withdrawn}",
+            ))
+        assert _capture(factory) == before
+    assert offer.offered_candidate_player_id == expected_reserve
+    request = FinalsReplacementDecisionCommand(
+        **decision, expected_preview_fingerprint=offer.fingerprint, decision="accept", command_id=f"accept-{withdrawn}",
+    )
+    accepted = service.decide(request)
+    saved = _capture(factory)
+    assert service.decide(request) == accepted
+    assert _capture(factory) == saved
     field = service.inspect(**key)
-    assert accepted.resulting_effective_state_fingerprint == field.fingerprint
-    assert [p.race_rank for p in field.participants] == [1, 2, 3, 4, 5, 6, 7, 9]
+    assert field.fingerprint == accepted.resulting_effective_state_fingerprint
+    assert field.predecessor_fingerprint == current.fingerprint
+    assert field.withdrawn_player_ids == (*current.withdrawn_player_ids, withdrawn)
     assert [p.seed for p in field.participants] == list(range(1, 9))
 
 
-@pytest.fixture(params=["v10", "v11"])
+@pytest.fixture(params=["v10", "v11", "v11-cascade"])
 def finals_draw(tmp_path, finals_db, request):
-    replace = request.param == "v11"
+    variant = request.param
+    version = variant.split("-")[0]
     plan, inputs, sources = _race_inputs(tmp_path)
     race = build_canonical_world_tour_finals_race_snapshot(**inputs, tournament_sources=sources)
     config, selected = _selection(plan, inputs, race, sources)
@@ -167,14 +197,21 @@ def finals_draw(tmp_path, finals_db, request):
         initial = TournamentEntryFieldStore(session).stage_initial_from_finals_participant_selection(
             **scope, target_season_index=0, command_id="entry",
         )
-    if replace:
-        _replace_double_winner(finals_db)
-
-    expected = ("P01", "P02", "P03", "P04", "P05", "P06", "P07", "P09" if replace else "P12")
+    expected = ("P01", "P02", "P03", "P04", "P05", "P06", "P07", "P12")
+    withdrawals = ()
+    if variant == "v11":
+        _replace(finals_db, "P12", "P09", decline_first=True)
+        expected = (*expected[:-1], "P09")
+        withdrawals = ("P12",)
+    elif variant == "v11-cascade":
+        _replace(finals_db, "P01", "P08")
+        _replace(finals_db, "P08", "P09")
+        expected = ("P02", "P03", "P04", "P05", "P06", "P07", "P09", "P12")
+        withdrawals = ("P01", "P08")
     event = inputs["calendar"].calendar.events[-1]
     with finals_db.begin() as session:
         history = TournamentEntryFieldStore(session).history(**scope)
-        assert len(history) == (2 if replace else 1)
+        assert len(history) == 1 + len(withdrawals)
         assert history[0] == initial and initial.direct_main_player_ids[-1] == "P12"
         assert history[-1].direct_main_player_ids == expected
         TournamentFormatAuthorityStore(session).configure(
@@ -189,6 +226,7 @@ def finals_draw(tmp_path, finals_db, request):
         assert draw_input.tournament_ranking_authority_fingerprint is None
         assert draw_input.ranking_snapshot_fingerprint is None
         assert draw_input.direct_main_player_ids == expected
+        assert draw_input.withdrawn_player_ids == withdrawals
         assert draw_input.qualification_seed_count == 0
         assert draw_input.main_seed_count == event.seeds_count == 2
         assert draw_input.main_seed_player_ids == expected[:2]
@@ -199,7 +237,7 @@ def finals_draw(tmp_path, finals_db, request):
         assert {slot.player_id for slot in draw.main.slots} == set(expected)
         assert {
             slot.seed_number: slot.player_id for slot in draw.main.slots if slot.seed_number is not None
-        } == {1: "P01", 2: "P02"}
+        } == {1: expected[0], 2: expected[1]}
         topology = TournamentTopologyAuthorityStore(session).generate(**scope, command_id="topology")
         assert topology.knockout_draw_fingerprint == draw.fingerprint
 
@@ -213,7 +251,7 @@ def finals_draw(tmp_path, finals_db, request):
     state = CanonicalTournamentPreparationService(finals_db).inspect(**scope)
     assert state.phase == "draw_ready" and state.ready_for_match_schedule
 
-    return request.param, inputs["calendar"], draw_input, draw, tuple(r.player_id for r in race.rows)
+    return version, inputs["calendar"], draw_input, draw, tuple(r.player_id for r in race.rows)
 
 
 def _capture(factory):
@@ -223,11 +261,41 @@ def _capture(factory):
     return payload
 
 
+def _field_params(projection):
+    # Independent synthetic result inputs for the two direct-entry Editions.
+    plan = FaxReferenceFinalsPlan.model_validate(fax_finals_plan())
+    return dict(
+        run="run", branch="branch", calendar_fingerprint=projection.content_fingerprint,
+        direct_entry_winners=tuple((event, "P12") for event in plan.direct_entry_event_ids),
+    )
+
+
+def _restore_in_empty_database(tmp_path, payload):
+    """Use the production component restore in a fresh file with only an empty owner."""
+    engine = create_sqlite_engine(DatabaseSettings(url=f"sqlite:///{tmp_path / 'restored.sqlite'}"))
+    try:
+        Base.metadata.create_all(engine)
+        factory = create_session_factory(engine)
+        with factory.begin() as session:
+            session.add(RunContainerModel(run_id="run", timeline_start_season=2000, timeline_end_season=2049))
+            session.add(RunBranchModel(run_id="run", branch_id="branch", display_name="Timeline 1"))
+        empty = _capture(factory)
+        with factory.begin() as session:
+            restore_saved_simulation_slots(
+                session, current_payload=empty, target_payload=json.loads(json.dumps(payload)),
+                run_id="run", branch_id="branch",
+            )
+        engine.dispose()
+        return _capture(factory)
+    finally:
+        engine.dispose()
+
+
 def test_fax_finals_race_to_sqlite_knockout_draw(finals_draw, finals_db):
     version, projection, draw_input, draw, _ = finals_draw
     event = projection.calendar.events[-1]
     payload = _capture(finals_db)
-    params = dict(run="run", branch="branch", calendar_fingerprint=projection.content_fingerprint)
+    params = _field_params(projection)
     restored_input, restored_draw, bracket = read_field(payload, version=version, **params)
     assert (restored_input, restored_draw) == (draw_input, draw)
     assert bracket.ids == tuple(node.node_id for node in draw.main.nodes)
@@ -237,6 +305,12 @@ def test_fax_finals_race_to_sqlite_knockout_draw(finals_draw, finals_db):
         read_field(payload, version="v10" if version == "v11" else "v11", **params)
     with pytest.raises(AssertionError):
         read_field(payload, version=version, **{**params, "calendar_fingerprint": "0" * 64})
+
+    first, second = params["direct_entry_winners"]
+    with pytest.raises(AssertionError, match="confirmed direct winners"):
+        read_field(payload, version=version, **{**params, "direct_entry_winners": ((first[0], "P11"), second)})
+    if draw_input.withdrawn_player_ids:
+        _reject_broken_history(payload, draw_input.withdrawn_player_ids)
 
     # A generic Finals Draw is still unplayable on the Saved FAX Q/Main path.
     # Pin both concrete refusals so the future Main-only integration must update this evidence.
@@ -250,27 +324,73 @@ def test_fax_finals_race_to_sqlite_knockout_draw(finals_draw, finals_db):
         NativeCanonicalRoundSchedule(qualification=(), main=(1, 2, 3))
 
 
-def test_restored_finals_draw_plays_seven_lab_matches_and_displaces_one_best15_result(finals_draw, finals_db):
+def _reject_broken_history(payload, withdrawn):
+    # Work on detached rows after the normal envelope verification. Even intact
+    # last acceptance evidence must not hide a missing earlier replacement.
+    component = load_saved_simulation_slot_component(payload, run_id="run", branch_id="branch")
+    race = WorldTourFinalsRaceSnapshot.model_validate_json(component["finals_race_snapshots"][0]["payload_json"])
+    selection = WorldTourFinalsParticipantSelectionSnapshot.model_validate_json(
+        component["finals_participant_snapshots"][0]["payload_json"]
+    )
+    states = component["finals_effective_states"]
+    offers = deepcopy(component["finals_replacement_authorities"])
+    older = f"vacancy-{withdrawn[0]}"
+    incomplete = [r for r in offers if r["vacancy_id"] != older]
+    with pytest.raises(AssertionError, match="Missing or unrelated replacement history"):
+        replay_replacements(race, selection, states, incomplete)
+    first = next(r for r in offers if r["vacancy_id"] == older and r["sequence"] == 1)
+    original = json.loads(first["payload_json"])
+    first["payload_json"] = json.dumps({**original, "offered_candidate_player_id": "P11"})
+    with pytest.raises(AssertionError, match="First offer"):
+        replay_replacements(race, selection, states, offers)
+    first["payload_json"] = json.dumps(original)
+    if len(withdrawn) == 1:
+        with pytest.raises(AssertionError, match="does not replay"):
+            replay_replacements(race, selection, states, [r for r in offers if r["sequence"] != 2])
+
+
+def test_restored_finals_draw_plays_seven_lab_matches_and_displaces_one_best15_result(
+    finals_draw, finals_db, tmp_path,
+):
     version, projection, source, draw, roster = finals_draw
-    params = dict(run="run", branch="branch", version=version, calendar_fingerprint=projection.content_fingerprint)
+    params = dict(version=version, **_field_params(projection))
     before = _capture(finals_db)
     restored = read_field(before, **params)
     assert restored[:2] == (source, draw)
     played, awards = play_restored_draw(*restored)
-    expected = {"P01", "P02", "P03", "P04", "P05", "P06", "P07", "P09" if version == "v11" else "P12"}
-    assert {a.player_id for a in awards} == expected
+    assert {a.player_id for a in awards} == set(source.direct_main_player_ids)
+    assert not {a.player_id for a in awards}.intersection(source.withdrawn_player_ids)
 
-    # Drop every pooled connection to the file-backed fixture. Only the Race,
-    # selection and Draw are persisted. Lab output stays outside the database.
-    with finals_db.begin() as session:
-        engine = session.get_bind()
-    engine.dispose()
-    after = _capture(finals_db)
-    assert after == before
+    # Persist only the field, its sources and Draw. The Lab replay uses a
+    # second physical SQLite file restored solely from the serialized component.
+    after = _restore_in_empty_database(tmp_path, before)
+    assert after == before == _capture(finals_db)
     reopened = read_field(after, **params)
     assert reopened == restored
     assert play_restored_draw(*reopened) == (played, awards)
     check_best_15(reopened[2], awards, roster=roster)
+
+
+def test_saved_direct_winners_require_confirmed_results_available_by_cutoff():
+    plan = FaxReferenceFinalsPlan.model_validate(fax_finals_plan())
+    # Detached read-model examples. The native runner reads its own Saved view.
+    view = {"state": {"editions": []}, "edition_evidence": {}}
+    for event_id in plan.direct_entry_event_ids:
+        view["state"]["editions"].append({
+            "edition": {"edition_id": event_id}, "result_confirmed": True, "tournament_fingerprint": "f" * 64,
+        })
+        view["edition_evidence"][event_id] = {"results": [{
+            "edition_id": event_id, "stage": "champion", "player_id": "P12", "ranked": True,
+            "terminal_status": "completed", "first_publication_week": {"season_index": 0, "week": 60},
+        }]}
+    assert direct_winners(view, plan) == tuple((eid, "P12") for eid in plan.direct_entry_event_ids)
+    view["state"]["editions"][0]["result_confirmed"] = False
+    with pytest.raises(AssertionError):
+        direct_winners(view, plan)
+    view["state"]["editions"][0]["result_confirmed"] = True
+    view["edition_evidence"][plan.direct_entry_event_ids[0]]["results"][0]["first_publication_week"]["week"] = 61
+    with pytest.raises(AssertionError):
+        direct_winners(view, plan)
 
 
 def test_rejects_missing_late_or_wrong_branch_direct_evidence(tmp_path):

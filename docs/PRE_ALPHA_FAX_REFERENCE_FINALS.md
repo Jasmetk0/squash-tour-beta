@@ -57,13 +57,28 @@ pass the exact restored v10 and v11 Draw authorities to the existing
 [Tournament Lab MatchEngine consumer](../tests/support/fax_finals_lab.py).
 Using the consumer directly preserves the saved slots and seeds. A new Lab
 draw would have tested a different bracket. Player attributes are test inputs.
-In v10 P12 plays. In v11 P12 withdraws, P08 declines and P09 plays.
+Three cases exercise the same frozen Race.
+
+| Input | Withdrawal and offer history | Seeds | Last entrant by Race rank |
+| --- | --- | --- | --- |
+| v10 | Original field including the winner of both direct events | P01, P02 | P12 |
+| v11 | P12 withdraws, P08 declines, P09 accepts | P01, P02 | P09 |
+| v11, successive replacements | P01 withdraws, P08 accepts, then P08 withdraws and P09 accepts | P02, P03 | P12 |
+
+The service must reject an obsolete offer after a decline. Retrying an
+accepted command leaves the captured component unchanged. The verifier
+replays every offer and decision from the original frozen Race. Detached
+checks cover a missing first vacancy, an incorrect first candidate, a
+missing decline and a different direct winner.
 
 For each Draw the test checks seven distinct played match fingerprints,
 positive rally counts, all feeders, final placements and eight awards totalling
-5,600. It closes the SQLite connections, loads the field again and repeats
-play from scratch. The Lab output and awards must be identical. Only the
-original field and Draw are persisted. No Lab results enter the Run.
+5,600. The test serializes the simulation component to JSON and uses
+`restore_saved_simulation_slots` in a separate SQLite file with an empty
+Run and Branch. After closing the connections, the component must match
+the original exactly. The Lab then repeats play from the restored Draw.
+Lab results and awards must be identical and never enter the database.
+This exercises component restore independently of a full Run Save.
 
 The Run-calendar ranking calculator then gets a separate synthetic prior
 history for all 12 players. Each has 15 results worth 10 through 24 points.
@@ -96,7 +111,10 @@ The shared implementation owner supplies a signed SQLite checkpoint **before
 the first match** in S1 W61. It must already contain the adopted Main-only
 Finals Draw, with the original Saved source still reachable. Use a separate
 checkpoint for each field. In the replacement case the offer and acceptance
-must precede the Draw. W61 must have only the three Finals rounds due.
+must precede the Draw. The Saved view must include confirmed champions
+of 003 and 004 with results made public by W60. The checker uses these
+winners and the frozen Race to reconstruct the initial field before
+applying replacements. W61 must have only the three Finals rounds due.
 The next season must allow one more transition after publication.
 
 ```bash

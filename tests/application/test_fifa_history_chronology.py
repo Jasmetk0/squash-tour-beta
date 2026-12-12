@@ -50,6 +50,11 @@ from scripts.materialize_fifa_europe_surveys import (
     build_histories as build_europe,
 )
 from scripts.materialize_fifa_pacific_histories import _check_input, research_files
+from scripts.materialize_fifa_timor_leste import (
+    ADMISSION, CONFIRMATION, DEBUT, FOUNDATION, PRIOR as TLS_PRIOR,
+    _validate_event as validate_tls_event,
+    build_history as build_tls,
+)
 from scripts.migrate_fifa_survey_dates import BIG_COUNT, PRO_REPORT, migrate_history
 
 pytestmark = pytest.mark.pr_critical
@@ -76,7 +81,7 @@ REPORT_COHORT = (
 )
 CODES = tuple(sorted(
     PROTOTYPE + EUROPE + PACIFIC + OCEANIA + ISLANDS + ("ECU",) + FOUR + AFRICA_ASIA + ASSOCIATIONS
-    + REPORT_COHORT + ENDPOINTS
+    + REPORT_COHORT + ENDPOINTS + ("TLS",)
 ))
 
 
@@ -175,6 +180,52 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
     _check_africa_asia(histories)
     _check_report_cohort(histories)
     _check_endpoints(histories)
+    _check_tls(histories["TLS"])
+
+
+def _check_tls(history):
+    # Pin every non-evidence field against the parent at 1a3351a3.
+    digest = hashlib.sha256()
+    for year in range(1955, 2027):
+        entry = history.years[year]
+        for name in GAME_ATTRIBUTE_NAMES:
+            r = entry.ratings[name]
+            row = [
+                year, entry.historical_entity, entry.territory_mapping_note, name,
+                round(r.value * 10), r.anchor_years, r.method, r.confidence, r.calibration_model_id,
+            ]
+            digest.update((json.dumps(row, separators=(",", ":")) + "\n").encode())
+            expected = [TLS_PRIOR]
+            if name == "squash_tradition" and year >= 2005:
+                expected.append(ADMISSION)
+                if year == 2026:
+                    expected.extend([FOUNDATION, CONFIRMATION])
+            if name == "competition_quality" and year >= 2020:
+                expected.append(DEBUT)
+            assert r.observation_ids == expected
+    assert digest.hexdigest() == "fd2784eea28e760d0f5f8a84ca223e898cdf73ae009aa9a87ffe60abcfa142b3"
+
+
+def test_timor_leste_retrospective_reports_and_contemporaneous_admission():
+    path = Path("config/earth_research/fifa_earth.json")
+    bundle = load_earth_research_bundle(path)
+    history = build_tls(bundle)
+    assert history == bundle.research.countries["TLS"]
+    _check_tls(history)
+    payload = json.dumps(history.model_dump(mode="json"), ensure_ascii=False, indent=2)
+    assert (path.parent / "countries/fifa_earth/TLS.json").read_bytes() == (payload + "\n").encode()
+    for ref, year in ((DEBUT, 2003), (FOUNDATION, 2002), (CONFIRMATION, 2005)):
+        event = bundle.observations[ref]
+        assert event.observation_year == year
+        assert citation_timing(event, year) == "later_report"
+    assert citation_timing(bundle.observations[ADMISSION], 2005) == "report_by_year"
+    assert "fifa-timor-leste-history-v1#tls-international-debut-2003" not in bundle.observations
+    for changes in (
+        {"source_id": "tls-som-fifa-timor-leste-history"}, {"earth_country_code": "IDN"},
+        {"observation_year": 2020}, {"is_direct_observation": False}, {"numeric_value": 1.0},
+    ):
+        with pytest.raises(ValueError, match="Invalid Timor-Leste event"):
+            validate_tls_event(bundle.observations[DEBUT].model_copy(update=changes))
 
 
 # All 60 original anchor values in integer tenths at ed26f3a9.

@@ -98,8 +98,8 @@ def test_fifa_first_reviewed_country_histories_are_complete_and_resolvable():
     assert set(bundle.research.countries) == {"CZE", "SVK", "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF", "BRA", "DEU", "ISL", "SMR", "ARG", "MEX", "AUS", "NZL", "FJI", "PNG", "SLB", "COK", "ASM", "PYF", "NCL", "WSM", "TON", "VUT", "FRA", "ESP", "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE", "NOR", "FIN", "HRV", "SVN", "POL", "ROU", "UKR", "LTU", "LVA", "EST", "CAN", "GRC", "SRB", "CHL", "HUN", "ISR", "BGR", "KAZ", "CHN", "TUR", "KOR", "THA", "COL", "CYP", "ECU", "IRL", "EGY", "MYS", "SAU", "ARE", "QAT", "OMN", "GHA", "NGA", "KEN", "UGA", "TZA", "ZMB", "ZWE", "MWI", "BWA", "NAM", "SWZ", "MOZ", "AGO", "LSO", "CMR", "BEN", "GAB", "MUS", "MDG", "SYC", "RWA", "BDI", "GMB", "CPV", "DJI", "COM", "GNQ", "GNB", "STP", "GIN", "LBR", "SLE", "TGO", "BFA", "MLI", "MRT", "NER", "TCD", "ETH", "ERI", "SDN", "SSD", "DZA", "CIV", "TUN", "LBY", "IRQ", "JOR", "LBN", "SYR", "PSE", "BHR", "KWT", "YEM", "IRN", "AFG", "BGD", "NPL", "LKA", "BTN", "MDV", "MNG", "KHM", "MMR", "LAO", "BRN", "VNM", "UZB", "TJK", "TKM", "KGZ", "GEO", "ARM", "AZE", "ALB", "MDA", "MKD", "BIH", "BLR", "MLT", "LUX", "CRI", "JAM", "TTO", "PAN", "DOM", "GTM", "HND", "SLV", "NIC", "BLZ", "HTI", "PER", "BOL", "PRY", "URY", "VEN", "GUY", "CUB", "SUR", "BHS", "BRB", "GRD", "DMA", "ATG", "LCA", "VCT", "KNA", "VGB", "TCA", "AIA", "BMU", "CYM", "VIR", "ABW", "PRI", "AND", "MNE", "LIE", "GIB", "MCO", "XKX", "HKG", "MAC", "TWN", "PRK", "GUM", "CUW", "TLS", "SOM", "CAF", "COD", "COG", "FSM", "RUS", "KIR", "MHL", "PLW", "ALA", "ATA", "NRU", "TUV", "GBR", "IDN", "PAK", "PHL", "SGP", "MNP", "NFK", "ATF", "BVT", "HMD", "SGS", "PCN", "UMI", "GGY", "JEY", "BLM", "MAF", "GLP", "MTQ", "GUF", "REU", "MYT", "SPM", "CCK", "CXR", "NIU", "TKL", "BES", "SXM", "FLK", "IOT", "SHN", "MSR", "GRL", "SJM", "ESH", "IMN", "VAT", "WLF"}
     assert bundle.research.data_cutoff.isoformat() == "2026-10-03"
     assert len(bundle.research.countries) == 250
-    assert len(bundle.datasets) == 366
-    assert len(bundle.observations) == 2174
+    assert len(bundle.datasets) == 368
+    assert len(bundle.observations) == 2175
 
     for code in ("CZE", "SVK"):
         history = bundle.research.countries[code]
@@ -6530,9 +6530,14 @@ def test_tls_som_batch_is_complete_and_dated(world_id, code):
 def test_tls_som_structural_milestones_are_not_backdated():
     b=load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
     tls=b.research.countries["TLS"]
-    for year,suffix in [(2002,"fftl-founded-2002"),(2003,"international-debut-2003"),(2005,"fifa-2005")]:
-        assert not any(suffix in x for x in tls.years[year-1].ratings["development_quality"].observation_ids)
-        assert any(suffix in x for x in tls.years[year].ratings["development_quality"].observation_ids)
+    for year, name, key in (
+        (2005, "squash_tradition", "fifa-tls-admission-2005-v1#tls-congress-2005"),
+        (2020, "competition_quality", "fifa-tls-profile-2020-v1#tls-international-debut-2003"),
+        (2026, "squash_tradition", "fifa-timor-leste-history-v1#tls-fftl-founded-2002"),
+        (2026, "squash_tradition", "fifa-timor-leste-history-v1#tls-fifa-2005"),
+    ):
+        assert key not in tls.years[year - 1].ratings[name].observation_ids
+        assert key in tls.years[year].ratings[name].observation_ids
     som=b.research.countries["SOM"]
     for year,suffix in [(1962,"fifa-1962"),(1968,"caf-1968")]:
         assert not any(suffix in x for x in som.years[year-1].ratings["competition_quality"].observation_ids)

@@ -84,7 +84,8 @@ Keep the [release gate](PRODUCT_RELEASE_COMPLIANCE_GATE.md) open.
 
 ## Verification and Run impact
 
-The full bundle has 361 sources, 366 datasets, 2,174 observations and 217
+At this four-territory checkpoint, before the [TLS evidence pass](FIFA_EARTH_CHRONOLOGY.md),
+the full bundle has 361 sources, 366 datasets, 2,174 observations and 217
 referenced models for 250 territories across 72 years. All 108,000 ratings
 remain derived estimates with 87,311 low and 20,689 medium confidence.
 27,710 ratings use only project priors and 75,707 use a later numeric endpoint.

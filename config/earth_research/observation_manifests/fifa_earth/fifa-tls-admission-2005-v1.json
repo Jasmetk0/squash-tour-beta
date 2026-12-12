@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-tls-admission-2005-v1",
+  "source_id": "ofc-tls-admission-2005",
+  "relative_path": "observations/normalized/fifa_tls_admission_2005_v1.json",
+  "sha256": "f94dd0a900c6df100ee6e4a36a292324e2574ae5ccabb50867cdf6bf44768655",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-tls-report-review-2026-12-12"
+}

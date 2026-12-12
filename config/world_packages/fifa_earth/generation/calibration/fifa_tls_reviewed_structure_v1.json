@@ -59,12 +59,26 @@
       ]
     }
   },
-  "selection": "Piecewise-constant authored periods; no hidden interpolation and no observation enters before its event year.",
+  "selection": "Piecewise-constant authored levels from the latest anchor at or before each year. Retrospective accounts enter only after both event and report dates are eligible.",
   "limitations": [
     "All numbers are project estimates with low confidence, not source measurements.",
     "Structural events establish context but cannot identify all six numeric dimensions; cross-country calibration is outstanding.",
     "Early priors are registered separately from independent federation observations.",
     "No rankings, titles or athlete results are used to fit ratings.",
-    "2026 is partial through the bundle cutoff, not a forecast."
-  ]
+    "2026 is partial through the bundle cutoff, not a forecast.",
+    "The size of the 2002 step is unverified. Federation history is not a measurement of growth."
+  ],
+  "annual_evidence": {
+    "prior": "fifa-tls-som-project-assumptions-v1#tls-early-baseline",
+    "ratings": {
+      "squash_tradition": [
+        "fifa-tls-admission-2005-v1#tls-congress-2005",
+        "fifa-timor-leste-history-v1#tls-fftl-founded-2002",
+        "fifa-timor-leste-history-v1#tls-fifa-2005"
+      ],
+      "competition_quality": [
+        "fifa-tls-profile-2020-v1#tls-international-debut-2003"
+      ]
+    }
+  }
 }

@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-tls-profile-2020-v1",
+  "source_id": "fifa-tls-profile-2020",
+  "relative_path": "observations/normalized/fifa_tls_profile_2020_v1.json",
+  "sha256": "951a35ec371842e47a38159e93c665ca4d43bc66f3c03553c95e41af9ef943cf",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-tls-report-review-2026-12-12"
+}

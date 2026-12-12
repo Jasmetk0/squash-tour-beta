@@ -4,6 +4,7 @@ import multiprocessing
 from types import SimpleNamespace
 
 import pytest
+from sqlalchemy import event
 
 from beta_engine.application.fax_native_opening import pending_live_entry
 from beta_engine.application.fax_opening_history import (
@@ -81,12 +82,28 @@ def _check_saved(server, scope, head):
     return canonical_hash({"publication": last.fingerprint, "life": life.fingerprint})
 
 
+def _review_url(server, scope):
+    root = _tour(server, scope).removesuffix("/calendar-tour")
+    return root + "/packages/fax-opening/live-qualification-preview?expected_revision_id="
+
+
 def _live_review(server, scope, head, tmp_path):
-    url = _tour(server, scope).removesuffix("/calendar-tour")
-    url += "/packages/fax-opening/live-qualification-preview?expected_revision_id="
+    url = _review_url(server, scope)
     before = _digest(tmp_path)
     _http(url + "stale", expected=409)
-    report = _http(url + head)
+    engine = server.app.state.runtime.repository._engine
+    reads = []
+
+    def observe(_conn, cursor, statement, _params, _ctx, _many):
+        if statement.lstrip().upper().startswith("SELECT"):
+            reads.append(cursor.connection.in_transaction)
+
+    event.listen(engine, "before_cursor_execute", observe)
+    try:
+        report = _http(url + head)
+    finally:
+        event.remove(engine, "before_cursor_execute", observe)
+    assert reads and all(reads), "The native context must use a physical read transaction"
     assert _digest(tmp_path) == before
     digest = report.pop("preview_fingerprint")
     assert digest == canonical_hash(report)
@@ -129,7 +146,11 @@ def test_008_stops_before_live_qualification(tmp_path):
         before = _digest(tmp_path)
         stage("history-eight-main", head, 409)
         assert _digest(tmp_path) == before
-        head = _save(_tour(server, scope), stage("native", head))
+        draft = stage("native", head)
+        before = _digest(tmp_path)
+        _http(_review_url(server, scope) + head, expected=409)
+        assert _digest(tmp_path) == before
+        head = _save(_tour(server, scope), draft)
         digest = _live_review(server, scope, head, tmp_path)
     child = multiprocessing.get_context("spawn").Process(
         target=_reopen, args=(tmp_path, scope, head, ranking, digest)

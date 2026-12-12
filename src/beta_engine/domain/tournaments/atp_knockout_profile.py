@@ -3,6 +3,7 @@ from datetime import date
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from beta_engine.domain.tournaments.atp_profile_dates import atp_profile_season_year
 from beta_engine.domain.tournaments.fax_reference_bracket_topology import build_knockout_bracket_parts
 from beta_engine.domain.run_packages import canonical_hash
 
@@ -88,7 +89,8 @@ class ATPKnockoutProfile(BaseModel):
     @model_validator(mode="after")
     def validate_source(self):
         start, end = date.fromisoformat(self.source_start_date), date.fromisoformat(self.source_end_date)
-        if end < start or not self.occurrence_id.startswith(f"atp_{start.year}_"):
+        season_year = atp_profile_season_year(start, end)
+        if end < start or not self.occurrence_id.startswith(f"atp_{season_year}_"):
             raise ValueError("Invalid ATP knockout dates or identity")
         if self.schema_version.endswith('.v1'):
             if self.qualification_date_status != 'not_verified' or 'qualification_date_evidence' in self.model_fields_set:

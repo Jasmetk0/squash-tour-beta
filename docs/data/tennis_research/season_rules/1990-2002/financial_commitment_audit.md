@@ -29,7 +29,7 @@ Screenshoty FIN15-01 (3 strany), FIN15-05, FIN15-08 (1 strana každý) vizuáln�
 | On-site prize money | Částka určená na odměny v soutěži; 1997 přepis výslovně vylučuje ubytování. N zda konkrétní archiv zahrnuje Q, MD, debl a jiné soutěže. |
 | Total financial commitment | Sloupec dobového ATP newsletteru 2002, nikoli nutně součet individuálních odměn. Pozdější norma 2006 zahrnuje on-site prize money a poplatkové závazky. Přesná složení 1990–02 N. |
 | Hospitality (+H) | Nepeněžní plnění (např. ubytování), v rankingových třídách nižších okruhů může měnit bodový kredit bez navýšení on-site částky. N detailní podmínky ročníků. |
-| Appearance guarantee | Odměna za účast nezávislá na dosaženém kole. Dobový tisk uvádí povolení v World Series 1997, nikoli Super9/Championship. N jednotlivé smlouvy. |
+| Appearance guarantee | Odměna za účast nezávislá na dosaženém kole. Dobové zprávy o World Series 1990 a 1997 odlišit od plateb z rozpočtu ATP při doplňování účasti v roce 1990 (ATP90-37). N individuální smlouvy. |
 | Odměna za dosažené kolo | Tabulková sazba za konečný výsledek, ne kumulativní součet všech předchozích kol. N WO/retirement/LL/Q postup výjimky. |
 | Gross tournament purse | Rozsah soutěží a měna musí být doloženy; GS společný fond nelze označit za mužskou dvouhru. |
 | Actual payout | Skutečné připsané plnění; vyžaduje účetní nebo výplatní dokument, nikoli samotný nominální sazebník. |
@@ -165,6 +165,24 @@ Ve zprávách o mužských turnajích World Series v Bordeaux a Toulouse se ve d
 | World 375K | 115 + 87 + 2 × 58 + 4 × 29 + 8 × 15 + 16 × 1 = 570 | 4 × 7 = 28 | 598 |
 
 Rozdíl 65 bodů tvoří 61 za hlavní soutěž a 4 za postupy. Jde o podmíněné srovnání dvou existujících řad. U Toulouse 1991 má profil nadále jedinou pracovní řadu 250K. Zpráva o 300 000 USD nedokládá zařazení do 375K ani zaokrouhlování dolů. Součty nezahrnují bonusy za soupeře, body za prohry v Q, úpravy po WO ani zvláštní zacházení s LL. Skutečné příděly ani počet pracovních variant v profilech se tím nemění.
+
+## Co bylo hráči placeno a kdy, 12. 12. 2026
+
+**Pořadatel a ATP.** [ATP90-37](../1990/sources.md) připisuje vedení ATP vysvětlení čtyř dodatečných nominací na třech turnajích. Podle reportáže šlo o výdaje rozpočtu Tour na doplnění účasti nad rámec běžných závazků. Odlišit je od garancí pořadatele i od prize money za výsledek. Počty se vztahují k případům v článku, úplný účetní výkaz sezony chybí.
+
+| Kontrolní případ | Co z něj nelze vypočítat |
+|---|---|
+| [Brusel, jeden případ](https://github.com/Jasmetk0/squash-tour-beta/blob/59b5ab23aa070bae85f51588354cad6ca4644dcd/docs/data/tennis_research/seasons/1990/profiles/brussels_championship_1992.md) | Hráč navíc uspěl ve čtyřhře. Týdenní příjem neizoluje singlové R32. |
+| [Barcelona, dva případy](https://github.com/Jasmetk0/squash-tour-beta/blob/59b5ab23aa070bae85f51588354cad6ca4644dcd/docs/data/tennis_research/seasons/1990/profiles/barcelona.md) | Platby za dodatečnou účast neurčují odměny za QF a SF ani vstupní typ. |
+| [Řím, jeden případ](https://github.com/Jasmetk0/squash-tour-beta/blob/59b5ab23aa070bae85f51588354cad6ca4644dcd/docs/data/tennis_research/seasons/1990/profiles/rome.md) | Zprávy o odstoupení a sjednané účasti se nevylučují. Konečné vyúčtování a identita náhradníka nejsou doloženy. |
+| [Memphis 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/59b5ab23aa070bae85f51588354cad6ca4644dcd/docs/data/tennis_research/seasons/1990/profiles/rio.md) | Mimo uvedenou čtveřici. Reportovaný souhrn smluv za účast tří hráčů převyšuje i vyšší z obou uváděných částek turnaje. Prohra všech tří v prvním hraném kole po BYE nedává sazbu R32. |
+
+**Avízo a výplata.** [Washington 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/f884a5b9571cad8d7ee38a1e75e6ec918441b98c/docs/data/tennis_research/seasons/1991/profiles/washington.md) ukazuje rozdíl 700 USD mezi [avizovanou částkou](https://www.washingtonpost.com/archive/sports/1991/07/20/agassi-stays-on-track-in-sovran/6b99a039-49da-49ff-98cf-3d2796c4719e/) a [zprávou o převzatém šeku](https://www.washingtonpost.com/archive/sports/1991/07/22/agassi-makes-korda-final-pushover-in-sovran/601b5eb5-c522-4522-a2fa-edc21f44a4f8/). Druhý text stejného vydání potvrzuje vyšší údaj. Pro konkrétní šek dát přednost pofinálové zprávě. Změnu nominální sazby, příplatek ani rozdíl mezi dvěma uváděnými fondy tím nelze prokázat.
+
+**Dva testy pro Roland Garros.**
+
+- [1990, celé sazby](https://github.com/Jasmetk0/squash-tour-beta/blob/59b5ab23aa070bae85f51588354cad6ca4644dcd/docs/data/tennis_research/seasons/1990/profiles/grand_slam_roland_garros.md). Všechny částky přepsané v USD jsou násobky 250. Agregát má po dělení 250 zbytek 150. Žádné celočíselné počty těchto výplat nemohou vysvětlit uváděný součet, ani při kombinaci více změn. Zkontrolovat rozsah agregátu, zaokrouhlení jednotlivých sazeb, případné krácení a původní frankovou tabulku.
+- [1991, společný kurz](https://github.com/Jasmetk0/squash-tour-beta/blob/f884a5b9571cad8d7ee38a1e75e6ec918441b98c/docs/data/tennis_research/seasons/1991/profiles/grand_slam_roland_garros.md). Poměr mužské a ženské výhry z avíza ve francích vychází 1,0943 a z následné zprávy AP v dolarech 1,1933. Při stejném základu a přesných hodnotách rozdíl nevysvětlí jediný společný kurz. Nelze rozhodnout, jak se lišil rozsah částek, ani z toho odvozovat sazbu v jiné disciplíně.
 
 ## Další otevřené kroky
 Získat originální ATP Player/Media Guide a finanční přílohy 1990–02, zejména povinné rozpisy MD/Q/deblu podle geometrie a finanční třídy, fee a přesný TFC; další GS dobové sazebníky v původních měnách; H a appearance guarantee normy, přepočty měn a withholding/tax; účetní potvrzení skutečných odměn a nevysvětlených rozdílů Finals. R90-15 částečně podloženo, normativně otevřeno; 143 sazeb Wimbledon ověřeno v oficiálním kompendiu, ostatní tabulky nelze doplnit extrapolací. Žádný runtime.

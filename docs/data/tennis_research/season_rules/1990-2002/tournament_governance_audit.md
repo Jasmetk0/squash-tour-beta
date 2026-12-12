@@ -35,6 +35,47 @@ LIC-02/03 dokládají dvě chybějící účasti u každého z následujících 
 
 D základ 10 % relevantních příjmů za jeden chybějící turnaj; příjmy z GS vyloučeny. Edberg a Lendl měli úlevu z 20 % na 15 % za osobní přítomnost na tiskové konferenci při jednom vynechaném turnaji. Lendl měl nižší závazek jako desetiletý veterán. D oznámené pokuty narůstaly s dalšími relevantními příjmy roku; Edberg avizoval odvolání. N přesná definice zahrnutých příjmů, lékařské výjimky, konečné odvolání a vymožení. D LIC-04 následně oznámil redukci pro osm finalistů závěrečného šampionátu od 1991. Nezobecňovat závazek nebo úlevu na všechny členy a všechny roky. Finanční pokuta, turnajový závazek a rankingová sankce Best14 jsou samostatné mechanismy.
 
+## Jaké týdny se mohly počítat do výběru 11 + 3, 12. 12. 2026
+
+**Co tvrdí prameny.** Podle [91-S50](../1991/sources.md) předkládala první padesátka při US Open preference pro jedenáct samostatně obsazených termínů a tři volby v soubězích. Ve [zprávě z 23. 7. 1991](https://www.washingtonpost.com/archive/sports/1991/07/23/luck-of-the-draw-left-sovran-lack-of-a-draw/79a45d94-3944-4bfb-be14-61b24b48111b/) následuje sladění seznamu ze strany ATP a revize v dubnu. Jde o předběžný výběr hráčů, ze kterého nelze odvodit čtrnáct povinných startů, datum řádné přihlášky ani pravidlo Best 14. LIC-02 až LIC-04 se týkají minimální účasti a výjimek.
+
+**Jak výklad ověřit.** V [inventáři 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/59b5ab23aa070bae85f51588354cad6ca4644dcd/docs/data/tennis_research/seasons/1990/inventory.md) a [inventáři 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/f884a5b9571cad8d7ee38a1e75e6ec918441b98c/docs/data/tennis_research/seasons/1991/inventory.md) vynechat čtyři GS a jedny Finals za rok. Termíny vzít přímo z řádků inventáře bez přidávání dnů kvalifikace. Každou dvojici různých ID stejné sezony započítat jednou, je-li pozdější začátek nejpozději v den dřívějšího konce. Nejprve porovnat obě kategorie Championship navzájem, poté pro každý z těchto turnajů připustit i souběh s World Series.
+
+| Sezona | World + Championship + Championship Single Week | Bez jiného Championship | S jiným Championship | Zcela bez souběhu v celém výběru |
+|---|---:|---:|---:|---|
+| 1990 | 53 + 12 + 9 = 74 | 11 | 10 v 5 dvojicích | 2 (Key Biscayne, Paříž) |
+| 1991 | 54 + 12 + 9 = 75 | 11 | 10 v 5 dvojicích | 1 (Key Biscayne) |
+
+V každé dvojici jsou stejné oba krajní dny. Nikde se nesešly tři Championship. Z jedenácti bez protějšku v téže úrovni má devět v inventáři štítek Single Week. Zbývají halové turnaje v Sydney a Tokiu. Řím se v obou letech překrývá s Umagem a Paříž 1991 s Búzios. **Počet jedenáct odpovídá porovnání uvnitř Championship.** Samotný štítek Single Week ani zákaz jakéhokoli souběhu tento výsledek nedávají.
+
+| Souběžné dvojice podle prvního dne | 1990 | 1991 |
+|---|---|---|
+| Únor, první dvojice | 12. 2. Brusel a Toronto Indoor | 11. 2. Brusel a Filadelfie |
+| Únor, druhá dvojice | 19. 2. Filadelfie a Stuttgart Indoor | 18. 2. Memphis a Stuttgart Indoor |
+| Duben | 9. 4. Barcelona a Tokio | 8. 4. Barcelona a Tokio |
+| Červenec | 16. 7. Stuttgart a Washington | 15. 7. Stuttgart a Washington |
+| Srpen | 13. 8. Indianapolis a New Haven | 12. 8. Indianapolis a New Haven |
+
+V obou výběrech se opakuje 68 stabilních ID. Kategorii změnilo jediné, Memphis (`rio`) z World do Championship. Toronto Indoor v druhém výběru chybí. To nedokládá převod licence. [Předběžný popis Washingtonu v lednu 1989](https://www.washingtonpost.com/archive/sports/1989/01/20/revised-atp-tour-includes-washington/324fe9f2-a40f-49c7-a1e8-ae2d36b8aa51/) uvádí dva různé kontinenty a povrchy. Neplatí to jako obecný test dvojice. [Indianapolis](https://github.com/Jasmetk0/squash-tour-beta/blob/59b5ab23aa070bae85f51588354cad6ca4644dcd/docs/data/tennis_research/seasons/1990/profiles/atlanta.md) a [New Haven](https://github.com/Jasmetk0/squash-tour-beta/blob/59b5ab23aa070bae85f51588354cad6ca4644dcd/docs/data/tennis_research/seasons/1990/profiles/new_haven_1998.md) se v roce 1990 hrály současně v USA na venkovním tvrdém povrchu.
+
+### Křížová kontrola pomocí identifikátorů v profilech
+
+Z textu a odkazů každého ze 42 profilů vybrat odlišné celé identifikátory ve tvaru `M-Cxx-AAA-00A-RRRR` s rokem dané edice, po převodu na velká písmena. Vzor pro prostřední části je `C[A-Z]{2}-[A-Z]{3}-[0-9]{2}[A-Z]`. Opakované výskyty téhož kódu v jednom profilu jsou jeden údaj. Přihlíží se jen k již zapsaným kódům. Shoda s inventářem je vnitřní kontrola, oba zápisy mohou mít společný zdroj.
+
+| Sezona | Bez druhého Championship, kód M-CSS | Ve dvojici, kód M-CSD | Bez celého kódu v profilu |
+|---|---:|---:|---|
+| 1990 | 8/11 | 8/10 | Filadelfie, Hamburk, Washington, Cincinnati, Paříž |
+| 1991 | 8/11 | 9/10 | Barcelona, Canadian Open, Cincinnati, Paříž |
+
+Všech 33 nalezených kódů odpovídá tomuto rozdělení, u 26 je v profilu také URL turnaje ITF s týmž kódem. To neověřuje dostupnost všech odkazů. Ze 16 edic s M-CSS se 14 překrývá s World Series. Právě [Sydney Indoor](https://github.com/Jasmetk0/squash-tour-beta/blob/f884a5b9571cad8d7ee38a1e75e6ec918441b98c/docs/data/tennis_research/seasons/1991/profiles/sydney_indoor_1994.md) a [Tokyo Indoor](https://github.com/Jasmetk0/squash-tour-beta/blob/f884a5b9571cad8d7ee38a1e75e6ec918441b98c/docs/data/tennis_research/seasons/1991/profiles/tokyo_indoor_1995.md) nesou M-CSS i bez štítku Single Week v inventáři. Kód není důvod ke změně finanční třídy, názvu kategorie ani k doplnění devíti chybějících identifikátorů.
+
+### Co ATP slibovala pořadateli
+
+- V lednu 1989 [ATP90-14](../1990/sources.md) uvádí sedm nominací z první desítky při jediném Championship a tři na každý souběžný turnaj. [Washington Post ze stejného dne](https://www.washingtonpost.com/archive/sports/1989/01/20/revised-atp-tour-includes-washington/324fe9f2-a40f-49c7-a1e8-ae2d36b8aa51/) hovoří o minimu šest pro vyšší skupinu a třech pro Washington. Nominace a zaručené minimum nemusejí být totožné. [ATP90-37](../1990/sources.md) uvádí v červnu 1990 šest bez podrobného rozdělení. Zprávy nepodporují jedinou pevnou kvótu pro každou edici.
+- Pro Washington 1991 rozlišuje [předturnajový článek](https://www.washingtonpost.com/archive/sports/1991/07/14/in-its-23rd-year-dc-tournament-coming-of-age/66d83638-173a-4522-8b5f-b7455a5da7ce/) dvě až tři atraktivní jména, ale chybně označuje kategorii. [Pofinálový komentář](https://www.washingtonpost.com/archive/sports/1991/07/22/sweltering-heat-lukewarm-field/30d72d6f-8202-4dc5-8a78-1ea98ef99039/) a S50 rozlišují tři nominace a okamžik žebříčku. Mezi slíbená jména mohl spadat i hráč mimo aktuální první desítku. Pozdní WC a odhlášení Lendla jsou samostatná věc. Do velikosti losu se tato trojice znovu nepřičítá.
+
+**Mez ověření.** Shoda jedenácti termínů podporuje výklad zprávy. Neurčuje, zda hráč musel volit tři různé dvojice, které termíny byly závazné pro jednotlivce ani jak se posuzovala výjimka. K tomu jsou potřeba formulář preferencí, rozhodnutí po dubnové revizi a platný předpis pro danou sezonu.
+
 ## Standardy pořadatelů 1996
 LIC-05: po dřívějším soustředění na kvalitu provozu (zázemí hráčů, tiskové prostory) byly přijaty TV standardy účinné od ledna 1996 a pravidla návštěvnosti od stejného termínu. Pro menší turnaje přechodné minimum 15,000, zamýšlený cíl 17,500; další dvě kategorie měly jiné týdenní prahy, které nebyly na konferenci vyčísleny. Druhý standard přibližně 75 % víkendové kapacity centrkurtu. Dlouhodobé neplnění podle vyjádření vedení mohlo vést k vyřazení z okruhu. N metodika měření, přesný přechodový termín, grace period, sankce, opravné řízení a skutečné jednotlivé případy. TV pravidla zahrnovala omezení odložených přenosů a repríz, exkluzivitu a minimální standard produkce. Standardizace rychlosti indoor povrchů byla teprve předmětem plánovaného rozhodnutí v březnu 1996; z tiskové konference nelze dovodit schválený jednotný povrch.
 

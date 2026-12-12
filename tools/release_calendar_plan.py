@@ -8,6 +8,7 @@ from tools.release_calendar_exports import (
 )
 from tools.release_calendar_history import HISTORY_CONTRACTS
 from tools.release_calendar_semantics import SEMANTIC_CONTRACTS
+from tools.release_calendar_shell import SHELL_ID, SHELL_PLAN, shell_argv
 
 WORKER = "tests/api/test_native_full_simulation_tasks.py"
 FINAL = "tests/api/test_native_final_week_closing.py"
@@ -158,6 +159,7 @@ for _identity, _contract in SEMANTIC_CONTRACTS.items():
     COMPONENTS[_identity]["collect_only"] = True
 
 COMPONENTS.update(export_components())
+COMPONENTS[SHELL_ID] = SHELL_PLAN
 
 # This is a versioned acceptance boundary, never supplied by a result artifact.
 ROW_INCOMPLETE_SCOPE = {
@@ -186,6 +188,7 @@ ROW_COMPONENTS = {
     for row in ("w80", "calendar_extension", "history_scope_corruption", "calendar_semantics")
 }
 ROW_COMPONENTS.update(EXPORT_ROWS)
+ROW_COMPONENTS["shell_1000"] = (SHELL_ID,)
 
 
 def build_collect_argv(component_id: str, python_executable: str,
@@ -199,6 +202,8 @@ def build_collect_argv(component_id: str, python_executable: str,
 
 def build_argv(component_id: str, python_executable: str, output: Path) -> list[str]:
     component = COMPONENTS[component_id]
+    if component_id == SHELL_ID:
+        return shell_argv(python_executable, output)
     if component_id in BROWSERS:
         return browser_argv(component_id, python_executable, output)
     if component["kind"] == "pytest":

@@ -444,20 +444,25 @@ class InitialTurnProEvidence(FrozenInput):
     with a constant readiness, ``W`` weekly chances compound to exactly
     ``1 - exp(-cumulative annual hazard)``. Readiness is relative to the rest of the
     opening population (there are no earlier Tour Players), and home opportunities
-    are not modelled before the Run. The evidence is recomputable and verified.
+    are not modelled before the Run. V3 records the original Branch for explicit
+    weekly trials on the test copy. All versions describe opening membership.
+    Earlier participation always requires separate dated evidence.
     """
 
-    schema_version: Literal["initial_turn_pro.v1", "initial_turn_pro.v2"] = "initial_turn_pro.v1"
+    schema_version: Literal["initial_turn_pro.v1", "initial_turn_pro.v2", "initial_turn_pro.v3"] = "initial_turn_pro.v1"
     model: TurnProModelPolicy
     seed: int
     professional_player_ids: tuple[str, ...]
     sporting_bootstrap_policy: dict | None = Field(default=None, exclude_if=lambda v: v is None)
+    history_branch_id: str | None = Field(default=None, min_length=1, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def canonical_ids(self):
-        if self.schema_version == "initial_turn_pro.v2":
+        if (self.schema_version == "initial_turn_pro.v3") != (self.history_branch_id is not None):
+            raise ValueError("Weekly v87 simulation requires its original Branch")
+        if self.schema_version in {"initial_turn_pro.v2", "initial_turn_pro.v3"}:
             if not self.model.uses_self_perception or self.sporting_bootstrap_policy is None:
-                raise ValueError("Opening Turn Pro v2 needs its self-perception and recorded bootstrap policy")
+                raise ValueError("Opening Turn Pro v2/v3 needs its self-perception and recorded bootstrap policy")
         elif self.model.uses_self_perception or self.sporting_bootstrap_policy is not None:
             raise ValueError("Historical opening v1 retains its true-strength model and bytes")
         ids = self.professional_player_ids

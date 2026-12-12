@@ -1,3 +1,11 @@
+# Copied FAX opening 001 and 002 — draft
+
+The [opt-in HTTP path](docs/FAX_OPENING_PAIR.md) produces weekly v87 evidence,
+a shared zero-point YW31 publication, Saved Draws, actual W1 Q/Main and a
+copy-scoped W2 Official publication with replay. The default reference path
+and the ordinary Tour cursor are unchanged. Final initial ranking policy and
+multi-season acceptance remain open.
+
 # Automatic Entry slot validation — draft for owner review
 
 The authoritative driver resolves all Saved prestart decisions at a selected
@@ -30,6 +38,28 @@ for isolated HTTP/SQLite examples. No actual historical player or ranking data
 ships here. The v1 Run clock and legacy ranking tables retain their meaning.
 This is backend preparation only. Native Draw generation, automatic eligibility,
 FAX helper enablement and unattended acceptance remain separate.
+
+# FAX pre-start plan — 11 December 2026 (Draft #2080 over #2075)
+
+The [approved W1 plan](docs/PRE_ALPHA_FAX_REFERENCE_PREPARATION.md) can be
+reviewed and stored with a disposable FAX Calendar. Planned copies report
+`FAX_PRESTART_EVIDENCE_REQUIRED` and reject current-week ranking substitution
+in the FAX adapters. The historical unplanned copy below has a different
+evidence boundary. Shared pre-start publication, Turn Pro and Entry remain
+open. Neither copy has completed a reference Edition or a season.
+
+# FAX reference point coverage and W1 Save — 11 December 2026 (Draft #2075)
+
+On `buuk b23afeb8`, the original 80-Edition source lacks Q awards. The
+[isolated graded copy](docs/PRE_ALPHA_FAX_REFERENCE_PREPARATION.md) now checks
+the physical Gold Main R32 before creating a Run and on Saved inspection.
+On `5d0491ef`, real HTTP/SQLite verified 1,000 active identities, 80 planned
+Editions and Entry decisions for both W1 Editions after explicit Save and API restart.
+`FAX-ACCEPT-WT-001` and `002` stop at `application_validation_policy_unresolved`.
+The owner approved [pre-start timing](tests/support/fax_reference_opening_v1.json)
+for both test Editions. Historical publication, Turn Pro and automated Entry
+validation still need shared implementation.
+The copy has no played Editions or signed season yet.
 
 # Engine resilience V3 — 10 December 2026 (unmerged candidate, stacked on #2041)
 

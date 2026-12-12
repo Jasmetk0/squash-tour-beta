@@ -134,6 +134,7 @@ class ResolvedApplicationValidationSlot(FrozenInput):
         if len(set(application_ids)) != len(application_ids):
             raise ValueError("Application validation slot has duplicate application IDs")
 
+        slot_fingerprint = self.slot.fingerprint
         for validation in self.validations:
             evidence = decision_by_key[validation.key]
             if (
@@ -147,7 +148,7 @@ class ResolvedApplicationValidationSlot(FrozenInput):
                 self.slot.branch_id,
                 self.slot.week,
                 self.slot.decision_slot_ordinal,
-                self.slot.fingerprint,
+                slot_fingerprint,
             ):
                 raise ValueError("Application validation scope or slot evidence mismatch")
             expected_window = "main" if evidence.target == "MAIN" else "qualification"

@@ -5,6 +5,9 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'src/beta_engine/application/pre_alpha_fax_*.py'
+      - 'src/beta_engine/application/fax_opening_*.py'
+      - 'src/beta_engine/application/fax_preseason.py'
+      - 'tests/api/test_fax_opening_competition.py'
       - 'src/beta_engine/application/season_category_points_service.py'
       - 'src/beta_engine/application/calendar_package_run_adapter.py'
       - 'src/beta_engine/application/run_world_initial_world_service.py'
@@ -47,11 +50,12 @@ jobs:
           tests/application/test_pre_alpha_fax_current_entry_decisions.py
           tests/application/test_pre_alpha_fax_long_acceptance_probe.py
           --maxfail=1 --durations=10
-      - name: Real copied reference through explicit unresolved-policy boundary
+      - name: Copied reference checks plus opt-in native W1 pair and W2 publication
         run: >-
           GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest
           tests/api/test_pre_alpha_fax_reference_preview_api.py
           tests/api/test_pre_alpha_fax_reference_preparation_api.py
+          tests/api/test_fax_opening_competition.py
           --basetemp "${{ runner.temp }}/fax-reference-preparation"
           --maxfail=1 --durations=10
       - name: Preserve actual reference and SQLite evidence

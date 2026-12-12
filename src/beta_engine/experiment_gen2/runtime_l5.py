@@ -977,7 +977,23 @@ class L5Runtime(L2Runtime):
                     return fax_entry.review(self, command)
         return super().preview(command)
 
+    def _general_service(self, command):
+        from beta_engine.experiment_gen2 import saved_draw
+
+        if command.action == "adopt-saved-draw" and saved_draw.KEY in self.summary["facts"]:
+            return saved_draw.SavedDrawService(self, command)
+        return super()._general_service(command)
+
     def _preview_general(self, command):
+        from beta_engine.experiment_gen2 import saved_draw
+
+        if command.action == "adopt-saved-draw" and saved_draw.KEY in self.summary["facts"]:
+            self._check_head()
+            if self.closed_has("cmd:" + command.command_id):
+                raise ValueError("Command ID collides with existing sporting history")
+            return self._general_service(command)._prepare_from_context(
+                None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed
+            )
         if self.fax and (command.command_id.startswith("fax-") or
                          (command.action == "create-edition" and command.data.get("edition_id") in self.fax.events)):
             raise ValueError("Edition reserved by the Run FAX calendar")
@@ -1735,7 +1751,7 @@ def l5_unchanged_root(self, runtime):
 
 # ==================================================================== migration L4 -> L5
 
-def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", semantic=True):
+def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", semantic=True, saved_draw_events=()):
     """Start an L5 store at the HEAD of an L2/L3/L4 store (the migration boundary).
 
     The source HEAD is opened with the complete production verification
@@ -1748,10 +1764,22 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
 
     if os.environ.get("G2_EVICT") == "1":
         raise G2Unsupported("Migration needs the complete events (unset G2_EVICT)")
+    if saved_draw_events and not semantic:
+        raise G2Unsupported("Saved Draw migration requires semantic verification")
     source_store = L2Store(l2_path)
     src = L2Runtime.open(source_store, run_id, branch_id, semantic=semantic, recover=False)
     if src.pending:
         raise G2Unsupported("Migrate a clean Saved HEAD only")
+    draw_plans = None
+    if saved_draw_events:
+        from beta_engine.experiment_gen2 import saved_draw
+
+        try:
+            draw_plans = saved_draw.capture_migration_plans(src, saved_draw_events)
+        except Exception:
+            src.close()
+            source_store.close()
+            raise
     full_events = src.cp.events
     store = L5Store(l5_path, create=True, run_id=run_id)
     # The migration header replaces the source HEAD: later revisions keep the Run's numbering.
@@ -1764,6 +1792,8 @@ def migrate_from_l2(l2_path, l5_path, *, run_id="run", branch_id="branch", seman
              "root_prefix_verified": bool(semantic), "migrated_from": {"revision_id": src.head_id,
                                                                     "root": src.head_root, "format": "g2.l2"},
              "root_counts": {f: len(getattr(root, f)) for f in ("receipts", "transitions", "rankings")}}
+    if draw_plans is not None:
+        facts[saved_draw.KEY] = draw_plans
     rt.summary = {"ranking_results": [], "facts": facts}
     rt.closed = {name: ClosedSeq(name) for name in SEQ_NAMES + CLOSED_ONLY}
     rt._closed_subs = None

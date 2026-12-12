@@ -138,14 +138,24 @@ def _members(packages):
     return tuple(e for e in packages.entities if e.source_package_id == PACKAGE)
 
 
-def _check_delta(old, new, doc):
-    # Only the one reviewed Calendar item and its version can differ here.
+def _check_new_item(old, new, doc):
     item, = doc.entities
-    if new.entities[:-1] != old.entities or new.entities[-1].source_entity_id != item.source_entity_id:
-        raise ValueError("Unexpected change to the Saved package entities")
+    if len(new.entities) != len(old.entities) + 1 or new.entities[:-1] != old.entities:
+        raise ValueError("Expected one addition with all older entities intact")
+    added = new.entities[-1]
+    actual = added.source_package_id, added.source_package_version, added.source_entity_id
+    if actual != (doc.package_id, doc.source_version, item.source_entity_id):
+        raise ValueError("Unexpected source for the new item")
+
+
+def _other_versions(packages, key):
+    return tuple(v for v in packages.package_versions if (v.package_id, v.source_version) != key)
+
+
+def _check_delta(old, new, doc):
+    _check_new_item(old, new, doc)
     key = doc.package_id, doc.source_version
-    other = tuple(v for v in new.package_versions if (v.package_id, v.source_version) != key)
-    if old.package_versions != other:
+    if old.package_versions != _other_versions(new, key):
         raise ValueError("Earlier package versions changed")
     if recover_leaf(new, *key) != doc:
         raise ValueError("The direct successor does not hold this plan version")
@@ -215,11 +225,7 @@ def read_plan(server):
     return plan, (head, current)
 
 
-def preview_plan(server, players):
-    plan, source = read_plan(server)
-    staged = _next_plan(server, plan, source, players)
-    document = staged.documents[-1]
-    result = DESTINATION.review(server, document)
+def _check_preview(result, source, document):
     if (result["saved_head_revision_id"], result["current_state_fingerprint"]) != (
         source[0], source[1][0].fingerprint,
     ):
@@ -228,4 +234,12 @@ def preview_plan(server, players):
         raise ValueError("Only one fully linked proposal may be added")
     if result["additions"] != [f"{PACKAGE}/{document.entities[0].source_entity_id}"]:
         raise ValueError("Unexpected proposal selection")
+
+
+def preview_plan(server, players):
+    plan, source = read_plan(server)
+    staged = _next_plan(server, plan, source, players)
+    document = staged.documents[-1]
+    result = DESTINATION.review(server, document)
+    _check_preview(result, source, document)
     return result

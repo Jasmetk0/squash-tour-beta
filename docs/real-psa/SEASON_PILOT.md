@@ -530,6 +530,19 @@ nezaloží platnou přihlášku, publikaci v registru ani schválený los.
 Zůstávají otevřené stejné překážky jako v testu `entry`. Test končí
 kontrolou ve W8. Celé W52 se samostatně ověřuje v testech bez kvalifikace.
 
+### Závislosti pro přechod ke hře
+
+Na `buuk` `423242ea` vyžaduje [registr publikací](../../src/beta_engine/infrastructure/db/tournament_ranking_snapshot_authority.py)
+vlastní zdrojový záznam. [Běžná edice](../../src/beta_engine/domain/tournaments/calendar_tour.py)
+váže pořadí při schválení na týden hry. Pro tento pilot je potřeba uchovat
+původní publikaci W5 pro W8 i čas jednotlivých rozhodnutí. Samostatnou
+pozdější překážkou je [kontrola bodování Q/Main](../../src/beta_engine/domain/tournaments/native_canonical_knockout.py)
+na W52. [Návrh #2079](https://github.com/Jasmetk0/squash-tour-beta/pull/2079)
+na `8b50026f` rozšiřuje tuto cestu pro hru ve stejném týdnu. Předpokládá
+dříve uložený schválený los. Přenos návrhu na oficiální přihlášky,
+vazbu na starší pořadí ani chybějící hodnotu bodů tím pilot nezískává.
+Větve byly posuzovány odděleně.
+
 ```sh
 python -m pytest -s -ra tests/api/test_synthetic_squash_plan.py
 ```

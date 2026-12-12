@@ -15,13 +15,16 @@ from tests.api.test_synthetic_squash_entry import (
 )
 from tests.support.synthetic_squash_entry import bind_at_publication, saved_inputs
 from tests.support.synthetic_squash_midseason import _tour_evidence
+from tests.support.synthetic_squash_packages import CATEGORY, SERIES
 from tests.support.synthetic_squash_plan import (
-    _replay_one, preview_plan, read_plan, require_next_week,
+    _check_delta, _replay_one, preview_plan, read_plan, require_next_week,
 )
 from tests.support.synthetic_squash_season import (
-    BRANCH, PACKAGES, get, history_rows, package_confirmation, post, transition,
+    BRANCH, PACKAGES, apply_package, get, history_rows, package_confirmation, post,
+    saved_packages, transition,
 )
 from tests.support.synthetic_squash_timing import position
+from tests.support.synthetic_squash_transfer import DESTINATION
 from tests.support.synthetic_squash_updates import _save
 
 
@@ -32,6 +35,29 @@ from tests.support.synthetic_squash_updates import _save
 def test_review_rejects_skipped_repeated_late_or_other_season(count, season, week):
     with pytest.raises(ValueError, match="next synthetic plan week|already has both"):
         require_next_week(count, position(OFFSET, week, season))
+
+
+@pytest.mark.pr_critical
+def test_delta_requires_a_single_new_item_and_exact_saved_version(tmp_path):
+    path = tmp_path / "delta.sqlite"
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        category = CATEGORY.document({"discipline": "mens_singles"})
+        series = SERIES.document({"name": "Synthetic Cup"}, CATEGORY.reference)
+        prior = saved_packages(server, apply_package(server, category))
+        head = DESTINATION.save(server, DESTINATION.review(server, series))
+        saved = saved_packages(server, head)
+        before = _dump(path)
+        _check_delta(prior, saved, series)
+        with pytest.raises(ValueError, match="one addition"):
+            _check_delta(saved, saved, series)
+        with pytest.raises(ValueError, match="Unexpected source"):
+            _check_delta(prior, saved, category)
+        with pytest.raises(ValueError, match="Earlier package versions"):
+            _check_delta(prior.model_copy(update={"package_versions": ()}), saved, series)
+        changed = SERIES.document({"name": "Other Cup"}, CATEGORY.reference)
+        with pytest.raises(ValueError, match="direct successor"):
+            _check_delta(prior, saved, changed)
+        assert _dump(path) == before
 
 
 def _confirm(server, path, players):

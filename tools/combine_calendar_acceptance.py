@@ -10,7 +10,8 @@ import traceback
 
 from tools.release_calendar_baseline import BASELINE_IDS, validate_baseline
 from tools.release_calendar_evidence import validate_component
-from tools.release_calendar_plan import COMPONENTS, ROW_COMPONENTS
+from tools.release_calendar_import_diagnostic import validate_diagnostic
+from tools.release_calendar_plan import COMPONENTS, ROW_COMPONENTS, ROW_INCOMPLETE_SCOPE
 from tools.release_evidence import (
     artifact, json_digest, prepare_output, sha256_file, source_identity, utc_now, write_json,
 )
@@ -27,6 +28,23 @@ def row_status(component_ids: tuple[str, ...], results: dict) -> str:
     if all(status == "passed" for status in statuses) and statuses:
         return "passed"
     return "pending"
+
+
+def apply_incomplete_scope(row: dict) -> None:
+    remaining = ROW_INCOMPLETE_SCOPE.get(row["id"])
+    if remaining is None:
+        return
+    component_status = row["status"]
+    row["configuration"]["remaining_scope"] = deepcopy(remaining)
+    row["configuration_sha256"] = json_digest(row["configuration"])
+    row.update(
+        component_status=component_status, scope_complete=False,
+        remaining_scope=deepcopy(remaining),
+        status="failed" if component_status == "failed" else "blocked",
+        evidence_validated=component_status == "passed",
+        reason=remaining["reason"] if component_status == "passed" else
+               "Selected component failure or missing evidence; " + remaining["reason"],
+    )
 
 
 def rebased_reference(reference: dict, prefix: str) -> dict:
@@ -53,7 +71,7 @@ class CalendarComposition(Acceptance):
         self.report.update(
             layer=LAYER, selected_ids=list(self.selected),
             exit_code_scope=EXIT_SCOPE, diagnostic_status="running",
-            component_results={}, execution_environments={},
+            component_results={}, execution_environments={}, diagnostics={},
         )
         self.persist()
 
@@ -95,7 +113,7 @@ class CalendarComposition(Acceptance):
                 {"id": row.get("id"), "status": row.get("status")}
                 for row in report.get("checks", [])
             ]
-            for relative in ("input.json", "junit.xml", "main.log", "restart.log"):
+            for relative in ("input.json", "junit.xml", "collect.log", "main.log", "restart.log"):
                 path = target / relative
                 if path.is_file():
                     ref = artifact(self.output, path)
@@ -161,6 +179,48 @@ class CalendarComposition(Acceptance):
             self.report["component_results"][component_id] = self.failure(component_id, error)
         self.persist()
 
+    def import_diagnostic(self) -> None:
+        try:
+            target, prefix = self.bundle("import-gap")
+            value = validate_diagnostic(target / "result.json", self.sha)
+            evidence = [artifact(self.output, target / "result.json")]
+            evidence.extend(rebased_reference(ref, prefix) for ref in value["artifacts"])
+            result = {
+                "diagnostic_status": "completed",
+                "acceptance_status": value["acceptance_status"],
+                "tested_sha": self.sha, "command": value["command"],
+                "configuration": value["configuration"],
+                "input": {
+                    case: rebased_reference(entry["evidence"]["input"], prefix)
+                    for case, entry in value["cases"].items()
+                },
+                "verified_observations": value["verified_observations"],
+                "evidence": evidence, "execution_environment_id": "calendar_import_gap",
+            }
+            self.report["execution_environments"]["calendar_import_gap"] = value["environment"]
+        except Exception as error:
+            result = {
+                **self.failure("import-gap", error),
+                "diagnostic_status": "failed", "acceptance_status": "blocked",
+            }
+        self.report["diagnostics"]["calendar_import_gap"] = result
+        self.persist()
+
+    def import_outcome(self) -> None:
+        row = self.rows["calendar_semantics"]
+        diagnostic = self.report["diagnostics"].get("calendar_import_gap", {})
+        row["diagnostics"] = {"calendar_import_gap": diagnostic}
+        row["configuration"]["import_diagnostic"] = diagnostic.get("configuration")
+        row["configuration_sha256"] = json_digest(row["configuration"])
+        row["input"]["diagnostics"] = diagnostic.get("input")
+        row["evidence"].extend(diagnostic.get("evidence", []))
+        if diagnostic.get("acceptance_status") == "failed":
+            row.update(
+                status="failed",
+                reason="Actual unresolved incompatible Calendar import was Saved; "
+                       "production-owner reproduction is retained in calendar_import_gap.",
+            )
+
     def calendar_rows(self) -> None:
         results = self.report["component_results"]
         for identity, components in ROW_COMPONENTS.items():
@@ -186,13 +246,17 @@ class CalendarComposition(Acceptance):
                        "Required component failure or missing execution evidence",
                 execution_environment_ids=list(components),
             )
+            apply_incomplete_scope(self.rows[identity])
+        self.import_outcome()
         self.persist()
 
     def completed(self) -> bool:
         results = self.report["component_results"]
-        return not self.report.get("failure") and self.report["source_valid"] and all(
-            results.get(key, {}).get("status") == "passed" for key in ("baseline", *COMPONENTS)
-        )
+        diagnostic = self.report["diagnostics"].get("calendar_import_gap", {})
+        return (not self.report.get("failure") and self.report["source_valid"]
+                and diagnostic.get("diagnostic_status") == "completed" and all(
+                    results.get(key, {}).get("status") == "passed"
+                    for key in ("baseline", *COMPONENTS)))
 
     def finish(self) -> int:
         self.verify_final_source()
@@ -200,7 +264,8 @@ class CalendarComposition(Acceptance):
         completed = self.completed()
         self.report.update(
             diagnostic_status="completed" if completed else "failed",
-            layer_status="blocked" if completed else "failed",
+            layer_status="blocked" if completed and not any(
+                row["status"] == "failed" for row in self.rows.values()) else "failed",
             finished_at_utc=utc_now(),
         )
         self.persist()
@@ -212,6 +277,7 @@ class CalendarComposition(Acceptance):
             "status_counts": {status: sum(row["status"] == status for row in self.report["checks"])
                               for status in ("passed", "pending", "blocked", "failed", "running")},
             "components": self.report["component_results"],
+            "diagnostics": self.report["diagnostics"],
             "execution_environments": self.report["execution_environments"],
             "matrix": artifact(self.output, self.output / "matrix.json"),
             "summary": artifact(self.output, self.output / "summary.md"),
@@ -239,6 +305,7 @@ def main() -> int:
         run.baseline()
         for component_id in COMPONENTS:
             run.component(component_id)
+        run.import_diagnostic()
         run.calendar_rows()
     except (Exception, KeyboardInterrupt) as error:
         run.report["failure"] = type(error).__name__ + ": " + str(error)

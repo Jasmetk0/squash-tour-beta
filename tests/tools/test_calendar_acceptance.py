@@ -57,6 +57,9 @@ def make_composition(tmp_path, monkeypatch):
 
 
 def completed_components(run):
+    run.report["diagnostics"] = {
+        "calendar_import_gap": {"diagnostic_status": "completed", "acceptance_status": "blocked"},
+    }
     for identity in PASS_IDS:
         run.rows[identity].update(status="passed", tested_sha=SHA)
     run.rows["manual_pair_browser"].update(status="blocked", tested_sha=SHA)
@@ -224,3 +227,29 @@ def test_composition_source_change_revokes_passes(tmp_path, monkeypatch):
     assert run.finish() == 1
     assert run.report["gate"]["evidence_status"] == "invalid_source"
     assert all(run.rows[key]["status"] == "failed" for key in PASS_IDS)
+
+
+def test_collected_product_violation_fails_semantics_but_not_evidence_collection(tmp_path, monkeypatch):
+    run = make_composition(tmp_path, monkeypatch)
+    completed_components(run)
+    run.report["diagnostics"]["calendar_import_gap"]["acceptance_status"] = "failed"
+    run.calendar_rows()
+    row = run.rows["calendar_semantics"]
+    assert row["component_status"] == "passed"
+    assert row["evidence_validated"] is True
+    assert row["scope_complete"] is False
+    assert row["status"] == "failed"
+    assert run.finish() == 0
+    assert run.report["diagnostic_status"] == "completed"
+    assert run.report["layer_status"] == "failed"
+    assert run.report["gate"]["release_approved"] is False
+
+
+def test_missing_import_diagnostic_prevents_completed_collection(tmp_path, monkeypatch):
+    run = make_composition(tmp_path, monkeypatch)
+    completed_components(run)
+    run.report["diagnostics"].clear()
+    run.calendar_rows()
+    assert run.rows["calendar_semantics"]["status"] == "blocked"
+    assert run.finish() == 1
+    assert run.report["gate"]["release_approved"] is False

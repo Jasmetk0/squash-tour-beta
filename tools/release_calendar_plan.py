@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tools.release_calendar_history import HISTORY_CONTRACTS
+from tools.release_calendar_semantics import SEMANTIC_CONTRACTS
 
 WORKER = "tests/api/test_native_full_simulation_tasks.py"
 FINAL = "tests/api/test_native_final_week_closing.py"
@@ -11,6 +12,7 @@ EXTENSION = "tests/api/test_run_calendar_extension_commit_api.py"
 SPORTING = "tests/api/test_calendar_sporting_horizon_extension.py"
 BROWSER = "scripts/native_tour_browser_acceptance.py"
 RESTART_SECONDS = 600
+COLLECT_SECONDS = 120
 ACCEPTANCE_EVENT = "internal_calendar_acceptance"
 
 COMMON_SOURCES = (
@@ -144,11 +146,48 @@ for _identity, _contract in HISTORY_CONTRACTS.items():
     )
     COMPONENTS[_identity]["timeout_seconds"] = 600
 
+for _identity, _contract in SEMANTIC_CONTRACTS.items():
+    COMPONENTS[_identity] = _pytest(
+        "calendar_semantics",
+        tuple(_contract["source"] + "::" + node for node in _contract["tests"]),
+        _contract["configuration"], (_contract["source"], *_contract.get("helpers", ())),
+    )
+    COMPONENTS[_identity]["collect_only"] = True
+
+# This is a versioned acceptance boundary, never supplied by a result artifact.
+ROW_INCOMPLETE_SCOPE = {
+    "calendar_semantics": {
+        "remaining_requirements": (
+            "pre_start_calendar_edit_and_post_start_basis_lock",
+            "fixed_application_deadlines_across_calendars",
+            "annual_world_inputs_use_mapped_calendar_year",
+            "reviewed_incompatible_calendar_import",
+            "dependent_entry_qualification_revalidation",
+            "compatible_partial_import_after_conflict_resolution",
+        ),
+        "reason": (
+            "Calendar conversions, age, expiry and Saved contracts are selected; "
+            "pre-start calendar edits/post-start basis lock, fixed application deadlines, "
+            "mapped-year world inputs and the general reviewed incompatible-import "
+            "flow remain unproved."
+        ),
+    },
+}
+
 API_COMPONENTS = tuple(k for k, v in COMPONENTS.items() if v["kind"] == "pytest")
 ROW_COMPONENTS = {
     row: tuple(k for k, v in COMPONENTS.items() if v["row_id"] == row)
-    for row in ("w80", "calendar_extension", "history_scope_corruption")
+    for row in ("w80", "calendar_extension", "history_scope_corruption", "calendar_semantics")
 }
+
+
+def build_collect_argv(component_id: str, python_executable: str,
+                       output: Path) -> list[str]:
+    component = COMPONENTS[component_id]
+    if not component.get("collect_only"):
+        raise ValueError("This component has no independent collection contract")
+    return [python_executable, "-m", "pytest", "-o", "addopts=", "-q", "--collect-only",
+            *component["selectors"]]
 
 
 def build_argv(component_id: str, python_executable: str, output: Path) -> list[str]:

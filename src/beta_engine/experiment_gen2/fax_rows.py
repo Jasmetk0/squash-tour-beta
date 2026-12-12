@@ -34,20 +34,25 @@ class SavedRows:
     def __init__(self):
         self.fields, self.wild, self.inputs, self.draws = [], [], [], []
 
-    def add_field(self, binding, field, entrants, wc):
+    @staticmethod
+    def _field_row(binding, field, entrants, sequence):
         scope = {"run_id": binding.run_id, "branch_id": binding.branch_id, "event_id": binding.event_id}
         request = {
-            "mode": "initial",
+            "mode": field.mode,
             **scope,
             "authority_fingerprint": binding.fingerprint,
             "applications_fingerprint": field.applications_fingerprint,
-            "capacity": field.capacity.model_dump(mode="json"),
         }
+        if sequence == 1:
+            request["capacity"] = field.capacity.model_dump(mode="json")
+        else:
+            request.update(predecessor_fingerprint=field.base_field_fingerprint,
+                           withdrawn_player_ids=field.withdrawn_player_ids)
         applications = fields._canonical_applications([s.to_entry_field_application() for s in entrants])
-        row = TournamentEntryFieldVersionModel(
+        return TournamentEntryFieldVersionModel(
             **scope,
-            sequence=1,
-            command_id="fax-field-" + field.event_id,
+            sequence=sequence,
+            command_id=("fax-field-" if sequence == 1 else "fax-repair-") + field.event_id,
             request_fingerprint=fields._request_fingerprint(request),
             field_fingerprint=field.fingerprint,
             ranking_authority_fingerprint=binding.fingerprint,
@@ -56,10 +61,17 @@ class SavedRows:
             applications_json=fields._applications_json(applications),
             payload_json=field.model_dump_json(),
         )
-        fields.TournamentEntryFieldStore.validate_rows([row], authority=binding)
-        self.fields.append(row)
+
+    def add_field(self, binding, field, entrants, wc, *, predecessor=None):
+        scope = {"run_id": binding.run_id, "branch_id": binding.branch_id, "event_id": binding.event_id}
+        versions = (field,) if predecessor is None else (predecessor, field)
+        rows = [self._field_row(binding, item, entrants, i) for i, item in enumerate(versions, 1)]
+        fields.TournamentEntryFieldStore.validate_rows(rows, authority=binding)
+        if wc.field_sequence != len(rows) or wc.entry_field_fingerprint != field.fingerprint:
+            raise ValueError("Wild cards must use the final Entry Field version")
+        self.fields.extend(rows)
         request = {
-            "field_sequence": 1,
+            "field_sequence": len(rows),
             "entry_field_fingerprint": field.fingerprint,
             "original_wild_card_player_ids": list(wc.original_wild_card_player_ids),
             "reserve_wild_card_player_ids": list(wc.reserve_wild_card_player_ids),
@@ -72,7 +84,7 @@ class SavedRows:
                 request_fingerprint=wild_cards._fingerprint(request),
                 authority_fingerprint=wc.fingerprint,
                 entry_field_fingerprint=field.fingerprint,
-                field_sequence=1,
+                field_sequence=len(rows),
                 payload_json=wc.model_dump_json(),
             )
         )
@@ -83,7 +95,7 @@ class SavedRows:
         request = store._request(
             ranking_authority_fingerprint=binding.fingerprint,
             entry_field_fingerprint=field.fingerprint,
-            field_sequence=1,
+            field_sequence=wc.field_sequence,
             draw_seed=draw_input.draw_seed,
             main_seed_count=draw_input.main_seed_count,
             qualification_seed_count=draw_input.qualification_seed_count,
@@ -96,11 +108,11 @@ class SavedRows:
             authority_fingerprint=draw_input.fingerprint,
             ranking_authority_fingerprint=binding.fingerprint,
             entry_field_fingerprint=field.fingerprint,
-            field_sequence=1,
+            field_sequence=wc.field_sequence,
             payload_json=draw_input.model_dump_json(),
         )
         store.validate_row(
-            row, field=field, field_sequence=1, ranking_authority=binding, wild_card_authority=wc
+            row, field=field, field_sequence=wc.field_sequence, ranking_authority=binding, wild_card_authority=wc
         )
         self.inputs.append(row)
         request = draws.TournamentDrawAuthorityStore._request(draw_input_fingerprint=draw_input.fingerprint)

@@ -41,6 +41,7 @@ from beta_engine.experiment_gen2.fax_draw import (
     saved_plan,
 )
 from beta_engine.experiment_gen2.fax_provisional import active_applications, main_review
+from beta_engine.experiment_gen2.fax_repair import check_withdrawals, repair_review
 from beta_engine.experiment_gen2.fax_rows import SLOT, SavedRows
 from beta_engine.experiment_gen2.fax_windows import (
     CHAIN,
@@ -325,6 +326,9 @@ def _applications(rt, cmd, target, stage, data, when, roster, life, proof):
     allowed = keys
     if rt.fax.overlap and stage == "fax-close-main" and "retract_main" in data:
         allowed = keys | {"retract_main"}
+    if rt.fax.overlap and qualification and "withdraw_direct" in data:
+        check_withdrawals(data, events)
+        allowed = keys | {"withdraw_direct"}
     if set(data) != allowed or any(type(data[k]) is not dict or set(data[k]) != set(events) for k in keys):
         raise ValueError("FAX application batch must cover exactly the announced events")
     seen, submissions = set(), []
@@ -438,6 +442,10 @@ def verify(rt):
                     or rt.payload["content"][KEY]["events"][eid]["direct"] != stored["events"][eid]["direct"]
                 ):
                     raise G2IntegrityError("FAX Direct differs from the original Main close")
+        if "fax-qualification" in rt.fax.operations(week):
+            changes = repair_review(stored["events"], rt.fax.ids(week + 5))
+            if receipt.result["impact"].get("repairs") != (changes or None):
+                raise G2IntegrityError("Pre-draw withdrawal differs from its reviewed repair")
         commands[week] = cmd
         batch = _batch(rt, week, cmd, notices)
         if batch:
@@ -541,6 +549,10 @@ def review(rt, command):
             impact["ranking"] = rt.state.rankings[-1].fingerprint
             impact["direct"] = {eid: component["events"][eid]["direct"] for eid in rt.fax.ids(week + 6)}
             impact.update(main_review(component["events"], rt.fax.ids(week + 6)))
+        if "fax-qualification" in rt.fax.operations(week):
+            changes = repair_review(component["events"], rt.fax.ids(week + 5))
+            if changes:
+                impact["repairs"] = changes
         if cmd.action == "fax-window":
             impact["operations"] = rt.fax.operations(week)
         if "fax-draw" in rt.fax.operations(week):

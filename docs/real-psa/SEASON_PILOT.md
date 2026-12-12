@@ -696,6 +696,12 @@ složky kvalifikanta sčítají v jediné položce turnaje pro Best N.
 | W9 s návrhem W8 | Main 120 + 60 + 30 + 30, Q 17 + 11. Pět nových výsledků pro šest profesionálů, součet 748. |
 | Pořadí operací | Opačné pořadí semifinále ve druhém procesu musí dát totožný otisk zápasů i celého návrhu W9. |
 
+Pro srovnání dopadu na další výběr se všech šest hráčů hypoteticky
+uchází o Main v jediném okamžiku. Oba výpočty používají shodné
+přihlášky a původní kapacitu. Mění se pouze vstupní žebříček. Test
+porovná změny pozic, obsazení tří přímých míst, dvou míst v kvalifikaci
+a hráče pod čarou. Nová edice ani skutečné přihlášky v Runu nevzniknou.
+
 Do výpočtu vstupují všechny potvrzené události z kontrolního sportovního
 stavu, politika pro W9, původní publikace W8 a stejných šest profesionálů.
 Hráč pod čarou nezíská žádný nový výsledek. Každý nový výsledek nese

@@ -54,14 +54,17 @@ def physical_stages(event):
     return stages
 
 
-def combined_table(event, supplement):
-    if event.ranking_status != "ranked" or event.ranking_configuration_legacy:
-        raise ValueError("An explicit ranked source is required")
-    base = normalize_ranking_points_table(event.ranking_points_table)
+def _extend(base, supplement):
     extra = normalize_ranking_points_table(supplement)
     if any(not key.startswith("qualification_") for key in extra) or base.keys() & extra.keys():
         raise ValueError("Only missing Qualification stages may be supplied")
-    table = {**base, **extra}
+    return {**base, **extra}
+
+
+def combined_table(event, supplement):
+    if event.ranking_status != "ranked" or event.ranking_configuration_legacy:
+        raise ValueError("An explicit ranked source is required")
+    table = _extend(normalize_ranking_points_table(event.ranking_points_table), supplement)
     required = physical_stages(event)
     if table.keys() != required:
         raise ValueError(f"Different physical stages: {sorted(required ^ table.keys())}")

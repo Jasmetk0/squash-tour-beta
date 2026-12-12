@@ -17,7 +17,7 @@ from beta_engine.domain.tournaments.application_submission_authority import (
 )
 from beta_engine.domain.tournaments.calendar_tour import ranking_week
 from beta_engine.domain.tournaments.entry_field import (
-    TournamentEntryFieldCapacity, TournamentEntryFieldResolver,
+    TournamentEntryApplication, TournamentEntryFieldCapacity, TournamentEntryFieldResolver,
 )
 from beta_engine.domain.tournaments.models import CalendarEvent
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
@@ -529,15 +529,59 @@ def _check_next_week(review, rows, reserve):
     assert set(control) == set(rows) | {reserve} and reserve not in rows
     assert len(projected.rows) == len(control) == 6 and sum(control.values()) == 480
     for item in projected.rows:
-        added = tuple(r for r in item.counted_results if r.edition_id == review.result.event_id)
-        award = rows.get(item.player_id)
-        assert added == (() if award is None else (award,))
-        assert item.points == control[item.player_id] + sum(r.points for r in added)
+        _check_counted(item, rows.get(item.player_id), control[item.player_id], review.result.event_id)
     assert sum(r.points for r in projected.rows) == 748
-    for r in review.rows:
-        assert r.completed_week == review.previous.week and r.first_publication_week == projected.week
-        assert r.validity_weeks == 52
     print("SAMPLE_W9_TRIAL", "480 + 240 + 28 = 748", projected.fingerprint, flush=True)
+
+
+def _check_counted(item, award, prior, event_id):
+    added = tuple(r for r in item.counted_results if r.edition_id == event_id)
+    if award is None:
+        assert not added and item.points == prior
+        return
+    assert added == (award,) and item.points == prior + award.points
+    assert award.completed_week == ranking_week(position(OFFSET, 8))
+    assert award.first_publication_week == ranking_week(position(OFFSET, 9))
+    assert award.validity_weeks == 52
+
+
+def _next_field(snapshot, applications, capacity):
+    authority = TournamentRankingSnapshotAuthority(
+        **SCOPE, event_id="sample-next-cut", schema_version="tournament_ranking_snapshot_authority.v2",
+        ranking_week=position(OFFSET, 9), ranking_snapshot=snapshot,
+        adopted_by_command_id="synthetic-w9-comparison",
+    )
+    field = TournamentEntryFieldResolver.build_initial(
+        authority=authority, applications=applications, capacity=capacity,
+    )
+    order = tuple(r.player_id for r in snapshot.rows)
+    assert field.direct_main_player_ids == order[:3]
+    assert field.qualification_player_ids == order[3:5]
+    assert field.below_qualification_cut_player_ids == order[5:]
+    return field
+
+
+def _compare_fields(review, capacity):
+    # All six apply for Main in one hypothetical slot. Only the ranking input changes.
+    applications = tuple(
+        TournamentEntryApplication(
+            **SCOPE, event_id="sample-next-cut", player_id=row.player_id,
+            application_id="next-" + row.player_id, entry_window="main",
+            decision_slot_ordinal=1, nr_tie_break_token="test-" + row.player_id,
+        )
+        for row in review.control.rows
+    )
+    prior = _next_field(review.control, applications, capacity)
+    after = _next_field(review.candidate, applications, capacity)
+    assert prior.applications_fingerprint == after.applications_fingerprint
+    assert prior.ranking_snapshot_fingerprint != after.ranking_snapshot_fingerprint
+    before = {r.player_id: r.rank for r in review.control.rows}
+    moved = sum(before[r.player_id] != r.rank for r in review.candidate.rows)
+    new_main = set(after.direct_main_player_ids) - set(prior.direct_main_player_ids)
+    new_q = set(after.qualification_player_ids) - set(prior.qualification_player_ids)
+    print("SAMPLE_W9_CUT", "ranks", moved, "new_main", len(new_main), "new_q", len(new_q),
+          after.fingerprint, flush=True)
+    return prior.fingerprint, after.fingerprint
 
 
 def _reject_incomplete_results(plan, review, event, played):
@@ -573,7 +617,8 @@ def _check_rehearsal(server, reverse):
     reserve, = plan.field.below_qualification_cut_player_ids
     _check_next_week(review, rows, reserve)
     _reject_incomplete_results(plan, review, event, played)
-    return order, (terminal.fingerprint, review.candidate.fingerprint)
+    cuts = _compare_fields(review, plan.field.capacity)
+    return order, (terminal.fingerprint, review.candidate.fingerprint, cuts)
 
 
 def _trial_process(path, reverse, sender):

@@ -1,0 +1,47 @@
+name: Diagnostic FAX Finals Saved feeders
+
+on:
+  push:
+    branches: [diagnostic/fax-finals-saved-feeders-20261212]
+    paths:
+      - '.github/workflows/diagnostic-fax-finals-saved-feeders-20261212.yml'
+      - 'tests/application/test_diagnostic_fax_finals_saved_feeders.py'
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - name: Install locked Python dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/finals-venv"
+          test_python="$RUNNER_TEMP/finals-venv/bin/python"
+          "$test_python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          "$test_python" -m pip check
+          "$test_python" tools/check_fast_ci_python_lock.py
+          echo "$RUNNER_TEMP/finals-venv/bin" >> "$GITHUB_PATH"
+      - name: Test native candidate without the fixture stack
+        env:
+          PYTHONPATH: ./src
+        run: python -m pytest -v --maxfail=1 tests/domain/test_native_canonical_knockout_contracts.py
+      - name: Compose the reviewed Finals fixture in the disposable checkout
+        run: |
+          git -c user.name='FAX diagnostics' -c user.email='diagnostic@example.invalid' merge --no-edit a42824a3d925a7ade7c1c181a67c143452b46150
+          git log -1 --format=%H
+      - name: Test physical Saved SQLite components and both Finals Draw Input versions
+        env:
+          PYTHONPATH: ./src
+        run: |
+          python -m pytest -v --maxfail=1 \
+            tests/application/test_diagnostic_fax_finals_saved_feeders.py \
+            tests/application/test_pre_alpha_fax_finals_race.py

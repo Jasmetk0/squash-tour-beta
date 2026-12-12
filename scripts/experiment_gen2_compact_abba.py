@@ -13,12 +13,12 @@ from contextlib import closing
 from pathlib import Path
 
 DRIVER = Path(__file__).with_name("experiment_gen2_season.py")
-PLAYERS = 64
-EDITIONS = 8
-DRAW_SIZE = 4
-BOOTSTRAP_WEEKS = 2
-MEASURED_WEEKS = 2
-WORKERS = 2
+PLAYERS = 1040
+EDITIONS = 16
+DRAW_SIZE = 8
+BOOTSTRAP_WEEKS = 6
+MEASURED_WEEKS = 3
+WORKERS = 4
 L5_ENV = {"G2_L5": "1", "G2_SHARE": "1", "G2_INCR": "1"}
 
 
@@ -50,7 +50,7 @@ def build_fixture(out, env):
     bootstrap_log = out / "bootstrap.jsonl"
     drive(
         "ref-build", reference, "--log", ref_log, "--population", PLAYERS,
-        "--weeks", 0, env=env, timeout=330,
+        "--weeks", 0, env=env, timeout=1200,
     )
     seed_rows = records(ref_log)
     if seed_rows[0]["op"] != "ready" or seed_rows[-1]["weeks"] != 0:
@@ -63,15 +63,15 @@ def build_fixture(out, env):
         raise ValueError("Reference produced no native saved checkpoint")
 
     drive("l2-replay", reference, replay, "--log", import_log,
-          "--start-seq", sequence, "--until-seq", sequence, env=env, timeout=180)
+          "--start-seq", sequence, "--until-seq", sequence, env=env, timeout=900)
     records(import_log)
-    drive("l5-migrate", replay, source, env={**env, **L5_ENV}, timeout=180)
-    # Use the production-created draw as the common seed. Schedule the eight
-    # editions for both measured weeks while warming the L5 store once.
+    drive("l5-migrate", replay, source, env={**env, **L5_ENV}, timeout=900)
+    # Use the production-created draw as the common seed and build ranking
+    # history through the planned bootstrap workload before copying the store.
     drive("l2-drive", source, "--log", bootstrap_log, "--weeks", BOOTSTRAP_WEEKS,
-          "--editions", EDITIONS, "--size", DRAW_SIZE, env={**env, **L5_ENV}, timeout=240)
+          "--editions", EDITIONS, "--size", DRAW_SIZE, env={**env, **L5_ENV}, timeout=1800)
     if len(transitions(records(bootstrap_log))) != BOOTSTRAP_WEEKS:
-        raise ValueError("Bootstrap did not complete both weeks")
+        raise ValueError("Bootstrap did not complete its planned weeks")
     # No runner or writer is live. Back up the complete SQLite database once,
     # then copy the same immutable pages to each fresh measurement process.
     with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as db, closing(
@@ -97,7 +97,7 @@ def summarize(log, mode):
     slots_by_week = Counter(tuple(row["week"]) for row in slots)
     editions_by_week = Counter(tuple(row["week"]) for row in rows if row.get("action") == "confirm-result")
     if len(transitions(rows)) != MEASURED_WEEKS or len(slots_by_week) != MEASURED_WEEKS:
-        raise ValueError(f"{log.name}: did not play both measured weeks")
+        raise ValueError(f"{log.name}: did not play all measured weeks")
     expected_editions = {week: EDITIONS for week in slots_by_week}
     if any(count < 2 for count in slots_by_week.values()) or dict(editions_by_week) != expected_editions:
         raise ValueError(f"{log.name}: measured weeks did not have the planned slot and edition counts")
@@ -124,6 +124,8 @@ def summarize(log, mode):
         "input_bytes": pool["input_transfer_bytes"],
         "slot_preview_execute_s": round(sum(row["execute"] for row in slots), 4),
         "slot_save_s": round(sum(row["save"] for row in slots), 4),
+        "slot_runtime_preview_s": round(sum(row["timers"].get("preview", 0) for row in slots), 4),
+        "slot_runtime_apply_s": round(sum(row["timers"].get("apply", 0) for row in slots), 4),
         "worker_pool_compute_s": round(pool["seconds"], 4),
         "worker_hwm_sum_mib": pool["worker_hwm_mb"],
         "parent_hwm_kib": done["VmHWM"],
@@ -145,7 +147,7 @@ def run(out):
         if digest(store) != fixture_sha256:
             raise ValueError(f"Fixture copy changed before {log.name}")
         drive("l2-drive", store, "--log", log, "--weeks", MEASURED_WEEKS,
-              "--editions", EDITIONS, "--size", DRAW_SIZE, timeout=270,
+              "--editions", EDITIONS, "--size", DRAW_SIZE, timeout=1800,
               env={**env, **L5_ENV, "G2_SPORT": "1",
                    "G2_PARALLEL": str(WORKERS), "G2_PARALLEL_TRANSFER": "json",
                    "G2_PARALLEL_INPUT": mode})

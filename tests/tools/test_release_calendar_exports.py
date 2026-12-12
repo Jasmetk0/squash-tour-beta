@@ -256,6 +256,10 @@ def test_checkpoint_matches_both_viewers_three_revisions_and_restore_audit():
         checkpoints=[checkpoint], audits=[audit],
     )
     assert check_checkpoint_graph(archive) == {"owner": "after", "fork": "initial"}
+    checkpoint.target_saved_revision_id = "before"
+    with pytest.raises(ValueError, match="distinct retained revisions"):
+        check_checkpoint_graph(archive)
+    checkpoint.target_saved_revision_id = "initial"
     audit.payload_json = '{"checkpoint_id":"another"}'
     with pytest.raises(ValueError, match="checkpoint_id"):
         check_checkpoint_graph(archive)

@@ -10,30 +10,42 @@ from tools.release_calendar_checks import check_fields, require, sqlite_evidence
 from tools.release_calendar_restored_state import check_heads, check_revisions, restore_receipt
 
 
+def _check_lineage(archive: Archive) -> None:
+    checkpoint = archive.checkpoints[0]
+    before = checkpoint.saved_revision_id
+    initial = checkpoint.target_saved_revision_id
+    restored = checkpoint.restore_saved_revision_id
+    revisions = {r.revision_id: r for r in archive.revisions}
+    required = {before, initial, restored}
+    require(len(required) == 3 and required <= revisions.keys(),
+            "Checkpoint requires three distinct retained revisions")
+    require(revisions[restored].kind == "branch_restore"
+            and revisions[restored].parent_revision_id == before
+            and revisions[before].parent_revision_id == initial,
+            "Checkpoint must retain the saved change and the initial target")
+
+
+def _check_restore_event(archive: Archive) -> None:
+    checkpoint = archive.checkpoints[0]
+    audits = [a for a in archive.audits if a.saved_revision_id == checkpoint.restore_saved_revision_id]
+    require(len(audits) == 1 and audits[0].event_kind == "branch_restored",
+            "Checkpoint restore audit is missing")
+    check_fields(decode(audits[0].payload_json), {"checkpoint_id": checkpoint.checkpoint_id})
+
+
 def check_checkpoint_graph(archive: Archive) -> dict:
     require(archive.envelope.scope == FULL_RUN_SCOPE and len(archive.branches) == 2,
             "Expected one complete two-Branch Run")
     require(len(archive.checkpoints) == 1, "Expected exactly one pre-restore checkpoint")
     checkpoint = archive.checkpoints[0]
-    run = archive.run
     heads = {b.branch_id: b.saved_head_revision_id for b in archive.branches}
-    owner = run.viewer_branch_id
-    before, initial, restored = (checkpoint.saved_revision_id, checkpoint.target_saved_revision_id,
-                                 checkpoint.restore_saved_revision_id)
-    require(len({before, initial, restored}) == 3, "Checkpoint revisions must be distinct")
-    require(checkpoint.branch_id == owner and heads.get(owner) == restored,
+    owner = archive.run.viewer_branch_id
+    require(checkpoint.branch_id == owner and heads.get(owner) == checkpoint.restore_saved_revision_id,
             "Restored head differs from its checkpoint")
     require(checkpoint.viewer_branch_id in heads.keys() - {owner},
             "Checkpoint lost the previous Viewer")
-    revisions = {r.revision_id: r for r in archive.revisions}
-    require(revisions[restored].kind == "branch_restore"
-            and revisions[restored].parent_revision_id == before
-            and revisions[before].parent_revision_id == initial,
-            "Checkpoint must retain the saved change and the initial target")
-    audits = [a for a in archive.audits if a.saved_revision_id == restored]
-    require(len(audits) == 1 and audits[0].event_kind == "branch_restored",
-            "Checkpoint restore audit is missing")
-    check_fields(decode(audits[0].payload_json), {"checkpoint_id": checkpoint.checkpoint_id})
+    _check_lineage(archive)
+    _check_restore_event(archive)
     return heads
 
 
@@ -63,6 +75,8 @@ def validate_checkpoint(root: Path, files: dict, database: str) -> dict:
     run = archive.run
     with sqlite_evidence_copy(root, files[database], files) as copy:
         with closing(sqlite3.connect(copy.as_uri() + "?mode=ro", uri=True)) as db:
+            require(db.execute("PRAGMA quick_check").fetchall() == [("ok",)],
+                    "Invalid checkpoint SQLite evidence")
             check_heads(db, run.run_id, run.viewer_branch_id, heads)
             check_revisions(db, run.run_id, archive.revisions)
             check_checkpoint_rows(db, archive)

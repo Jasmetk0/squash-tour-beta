@@ -13,6 +13,8 @@ from beta_engine.application.fax_opening_draw import (
 )
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
+    EIGHT_MAIN,
+    FIRST_LIVE,
     HISTORY,
     following_plan,
     opening_events,
@@ -333,6 +335,17 @@ def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
             }
         )
     return result
+
+
+def pending_live_entry(state, payload):
+    """Do not let this opt-in copy skip unresolved W1 Entry while advancing."""
+    if state.week.season_index != 0 or state.week.week != 1:
+        return ()
+    for version in payload["content"]["run_package_state"]["state"]["package_versions"]:
+        if version["package_id"] == HISTORY and "following" in version["provenance"]:
+            if reviewed_plan(version["provenance"]["following"]) == EIGHT_MAIN:
+                return ("live_qualification_required:" + FIRST_LIVE,)
+    return ()
 
 
 def missing_opening_editions(state, payload):

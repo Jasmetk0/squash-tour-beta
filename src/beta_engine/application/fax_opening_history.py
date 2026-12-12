@@ -100,9 +100,20 @@ SEVEN = {
 }
 
 
+# Edition 008 closes Main in YW36. Its Q and WC are live W1 operations.
+FIRST_LIVE = "FAX-ACCEPT-WT-008"
+EIGHT_MAIN = {
+    **SEVEN,
+    "schema_version": "fax_test_following.v4",
+    "approval": "Work 2026-12-12, #2108, fresh copy through the last prestart Main",
+    "editions": {**SEVEN["editions"], FIRST_LIVE: {"draw": 5, "play": 6}},
+    "live_qualification": FIRST_LIVE,
+}
+
+
 def reviewed_plan(value):
     stored = canonical_hash(value)
-    for plan in (SEVEN, FOLLOWING, _FOLLOWING_V1):
+    for plan in (EIGHT_MAIN, SEVEN, FOLLOWING, _FOLLOWING_V1):
         if stored == canonical_hash(plan):
             return plan
     raise ValueError("Unreviewed following FAX schedule")
@@ -163,7 +174,17 @@ def _regular_timings(packages, events, clock, scope):
                 "play": dates.play.week,
             }:
                 raise ValueError("Changed approved FAX Draw or play week")
-            timings[dates.event_id] = dates.prestart_timing()
+            if dates.event_id == FIRST_LIVE:
+                if dates.main_close.ordinal != -1 or dates.qualification.ordinal != 0:
+                    raise ValueError("Expected the last prestart Main and live W1 Qualification")
+                timings[FIRST_LIVE] = PrestartEntryTiming(
+                    schema_version="prestart_entry_timing.v1",
+                    announcement=dates.announcement,
+                    main_open=dates.main_open,
+                    draw=dates.draw,
+                )
+            else:
+                timings[dates.event_id] = dates.prestart_timing()
     return timings
 
 
@@ -177,7 +198,7 @@ def opening_events(packages, play, *, following=None):
     extra = following["editions"] if following else {}
     regular = (
         _regular_timings(packages, calendar.events, play.calendar, extra)
-        if following == SEVEN
+        if following in (SEVEN, EIGHT_MAIN)
         else {}
     )
     for eid in [*plan["edition_ids"], *extra]:
@@ -342,7 +363,7 @@ def participation(life, player, notice, at, kind, source, publication_fingerprin
         branch_id=life.branch_id,
         record_id=(
             f"{notice.event_id}-{kind}-{player.player_id}"
-            if notice.event_id in SEVEN["editions"]
+            if notice.event_id in EIGHT_MAIN["editions"]
             else f"{kind}-{player.player_id}"
         ),
         event_id=notice.event_id,
@@ -521,6 +542,12 @@ def generate_history(world, life, packages, tuning, *, following=None):
         }
     )
     for ordinal in windows:
+        if ordinal >= 0:
+            # There is no live Run in this generator. No action, RNG draw or
+            # publication at W1 may be manufactured during this command.
+            if plan != EIGHT_MAIN or ordinal != 0:
+                raise ValueError("Opening history reached a live operation")
+            continue
         for key, (dates, events) in groups.items():
             if dates["ranking_publication_week"].ordinal == ordinal:
                 source, previous = initial_publication(life, pros, dates, previous)

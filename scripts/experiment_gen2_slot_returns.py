@@ -112,10 +112,20 @@ def capture_pool(d):
 
 def evidence(args, number, event, capture=None):
     """Direct byte equality including logs. No extra production transport or serialization."""
+    from beta_engine.experiment_gen2.ledger import u_text
+
+    reopened = args.phase == "resume" and number == PLANS[args.plan][4]
+
     def check(key, text):
         data = text.encode("utf-8")
         path = args.reference / f"{number}-{key}"
-        if args.record and (args.phase != "resume" or number != PLANS[args.plan][4]):
+        if reopened:
+            # L5 stores sorted U-form JSON. In-memory mapping order can change
+            # after restart. Compare all bytes at like boundaries, and the
+            # complete canonical values across the persistence boundary.
+            assert u_text(json.loads(path.read_bytes())) == u_text(json.loads(data)), (number, key)
+            path = path.with_suffix(".reopened")
+        if args.record:
             with path.open("xb") as f:
                 f.write(data)
         elif path.read_bytes() != data:
@@ -137,7 +147,7 @@ def evidence(args, number, event, capture=None):
         assert len(capture.replies) == capture.stats["matches"]
         emit("wire", number=number, input=check("wire", capture.wire), ids=capture.ids,
              output_bytes=sum(len(v.encode()) for v in capture.replies.values()))
-    emit("matches", number=number, snapshot=event.snapshot_fingerprint, results=results)
+    emit("matches", number=number, reopened=reopened, snapshot=event.snapshot_fingerprint, results=results)
 
 
 def play(args):
@@ -220,13 +230,15 @@ def series(args, sha, pin):
                     restarted = invoke(args, db, "resume", env, *extra, "--saved", json.dumps(saved))
                     through_next = time.perf_counter() - trial
                 rows = first + restarted
+                (args.out / f"{label}.json").write_text(json.dumps(rows))
                 if i == 1:
                     baseline = rows
                 compare(baseline, rows, label)
                 if stage == "proof":
                     if i == 1:
-                        clean_ref = [r for r in rows if r["op"] != "wire"]
-                        del clean_ref[1]  # clean runs check slot one only from its reopened ledger
+                        clean_ref = [r for r in rows if r["op"] != "wire" and not (
+                            r["op"] == "matches" and r["number"] == PLANS[args.plan][4] and not r["reopened"]
+                        )]
                 else:
                     compare(clean_ref, rows, label)
                 emit("verified", label=label, flags=flags(arm), records=rows,

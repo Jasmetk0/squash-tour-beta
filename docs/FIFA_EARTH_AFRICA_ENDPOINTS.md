@@ -110,10 +110,30 @@ observations and 217 referenced models.
 
 The existing 12-year screen identifies the longest interval per country
 and dimension, retaining the earliest tied interval. It falls from 632
-to 620 flagged pairs. The new `flat_review` in the audit groups each one by
-the number and levels of the referenced anchors. It reports years with
-only priors and years with at least one report bound. Those counts need
-not sum to the interval length. Some observations have only event dates.
+to 620 flagged pairs. The new `flat_review` expands each pair into all
+qualifying intervals, including ties. `selected_by_screen` marks the first
+longest interval. `ratings_in_intervals` counts all annual ratings in these
+intervals. Each rating belongs to at most one run of a given dimension.
+The audit and calibration artifact's `summary.json` retain the detailed
+intervals. The calibration export's console output omits that list.
+
+Of the 620 longest intervals, 306 reuse one anchor, 43 reference multiple
+anchors at equal levels, and 271 reference anchors at different levels.
+These counts concern only the first longest interval per pair.
+
+| Code | Intervals before | Intervals after | Ratings in intervals before | Ratings in intervals after |
+| --- | ---: | ---: | ---: | ---: |
+| CAF | 6 | 8 | 366 | 96 |
+| COG | 6 | 7 | 360 | 93 |
+| COD | 12 | 3 | 372 | 44 |
+| SOM | 6 | 17 | 348 | 264 |
+| Total | 30 | 35 | 1,446 | 497 |
+
+The number of separate intervals increases in three histories. Rounding
+splits a long constant period into several shorter ones. Both counts matter.
+The audit groups intervals by the number and levels of referenced anchors.
+Years with only priors and years with at least one report bound need not
+sum to the interval length. Some observations have only event dates.
 Nothing in the screen determines a replacement rating.
 
 ```sh

@@ -23,7 +23,7 @@ from beta_engine.infrastructure.db import (
     create_sqlite_engine,
 )
 from beta_engine.application.earth_realism_audit import audit_earth_world
-from scripts.audit_fifa_history import citation_timing, flat_review, jump_review
+from scripts.audit_fifa_history import _flat_spans, citation_timing, flat_review, jump_review
 from scripts.materialize_fifa_africa_asia_surveys import (
     FOUNDING_CLAIMS,
     _check_input as check_africa_asia,
@@ -230,6 +230,21 @@ def _check_reviewed_steps(histories):
     assert citations.hexdigest() == "4d0c99fc40f478ba1378aaedb4a4ad6d3c64b07b53d36ed80306680e7b57ff83"
 
 
+def test_flat_intervals_split_at_gaps_and_keep_all_qualifying_spans():
+    from types import SimpleNamespace
+
+    readings = {1: 2, 2: 2, 3: 1, 4: 2, 5: 2, 7: 2, 8: 2, 9: 2}
+    years = {
+        year: SimpleNamespace(ratings={"x": SimpleNamespace(value=value)})
+        for year, value in reversed(list(readings.items()))
+    }
+    assert list(_flat_spans(years, "x", 2)) == [
+        {"start_year": 1, "end_year": 2, "length": 2, "value": 2},
+        {"start_year": 4, "end_year": 5, "length": 2, "value": 2},
+        {"start_year": 7, "end_year": 9, "length": 3, "value": 2},
+    ]
+
+
 def test_jump_review_exposes_the_basis_of_all_large_changes():
     root = Path("config/earth_research")
     bundle = load_earth_research_bundle(root / "fifa_earth.json")
@@ -237,13 +252,23 @@ def test_jump_review_exposes_the_basis_of_all_large_changes():
     _check_reviewed_steps(histories)
     audit = audit_earth_world(world_id="fifa_earth", countries=histories)
     flat = flat_review(bundle, audit["long_flat_runs"])
-    assert sum(flat["by_anchor_basis"].values()) == audit["long_flat_run_count"] == 620
+    assert flat["minimum_years"] == 12
+    assert flat["pair_count"] == audit["long_flat_run_count"] == 620
     intervals = flat["intervals"]
-    assert len({(row["country"], row["attribute"]) for row in intervals}) == len(intervals) == 620
-    local = [row for row in intervals if row["country"] in AFRICA_ENDPOINTS]
-    assert len(local) == 12 and max(row["length"] for row in local) == 29
-    assert all(row["basis"] == "different_anchor_levels" for row in local)
+    assert flat["pairs_by_anchor_basis"] == {
+        "single_anchor": 306, "equal_anchor_levels": 43, "different_anchor_levels": 271,
+    }
+    assert sum(flat["intervals_by_anchor_basis"].values()) == flat["interval_count"] == len(intervals)
+    assert sum(flat["ratings_by_anchor_basis"].values()) == flat["ratings_in_intervals"]
+    assert sum(row["length"] for row in intervals) == flat["ratings_in_intervals"]
+    selected = [row for row in intervals if row["selected_by_screen"]]
+    assert len({(row["country"], row["attribute"]) for row in selected}) == len(selected) == 620
     assert all(0 <= row["prior_only_years"] + row["years_with_report"] <= row["length"] for row in intervals)
+    local = [row for row in intervals if row["country"] in AFRICA_ENDPOINTS]
+    assert len(local) == 35 and sum(row["selected_by_screen"] for row in local) == 12
+    assert sum(row["length"] for row in local) == 497
+    assert max(row["length"] for row in local) == 29
+    assert all(row["basis"] == "different_anchor_levels" for row in local)
     review = jump_review(bundle, audit["large_annual_jumps"])
     assert review["by_after_basis"] == {
         "report_bounded": 4, "prior_only": 16,

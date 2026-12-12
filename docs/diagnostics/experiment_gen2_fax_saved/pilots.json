@@ -1,0 +1,1611 @@
+[
+  {
+    "code": "b03fff5f7b832fc2912e567f84282003a0337d81",
+    "name": "w2-144 w2-1040",
+    "note": "Výchozí migrace #2127 pro kontrolu zdroje, bez losu a bez nové kopie kalendáře.",
+    "results": {
+      "w2-1040": {
+        "l2": [
+          {
+            "blobs": [
+              19,
+              1360134
+            ],
+            "entries": [
+              9,
+              110719
+            ],
+            "head_chars": {
+              "branch": 7059588
+            },
+            "logical_chars": 38169491,
+            "op": "import",
+            "revisions": 9,
+            "seconds": 2.424
+          },
+          {
+            "VmHWM": 295772,
+            "VmRSS": 256928,
+            "blocks": 969385,
+            "counters": {
+              "blobs_verified": 19,
+              "bytes_hashed": 10916910,
+              "bytes_read": 1488510,
+              "entries_verified": 9,
+              "full_reverifications": 0,
+              "headers_verified": 9,
+              "queries": 20
+            },
+            "head": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "op": "open",
+            "wall": 5.3501
+          },
+          {
+            "VmHWM": 295772,
+            "VmRSS": 256960,
+            "blocks": 969385,
+            "head": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "op": "done",
+            "store_bytes": 1572864
+          }
+        ]
+      },
+      "w2-144": {
+        "l2": [
+          {
+            "blobs": [
+              19,
+              469125
+            ],
+            "entries": [
+              9,
+              19393
+            ],
+            "head_chars": {
+              "branch": 3627205
+            },
+            "logical_chars": 18533704,
+            "op": "import",
+            "revisions": 9,
+            "seconds": 1.43
+          },
+          {
+            "VmHWM": 211964,
+            "VmRSS": 188644,
+            "blocks": 855398,
+            "counters": {
+              "blobs_verified": 19,
+              "bytes_hashed": 4185973,
+              "bytes_read": 506175,
+              "entries_verified": 9,
+              "full_reverifications": 0,
+              "headers_verified": 9,
+              "queries": 20
+            },
+            "head": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "op": "open",
+            "wall": 1.4695
+          },
+          {
+            "VmHWM": 211964,
+            "VmRSS": 188676,
+            "blocks": 855385,
+            "head": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "op": "done",
+            "store_bytes": 589824
+          }
+        ]
+      }
+    }
+  },
+  {
+    "code": "development snapshot before 731203f41958bf22f30f43b25fcba686fcd07cb4",
+    "name": "gold0",
+    "note": "První inicializace neobdržela id_factory. Opraveno při sestavení zdroje.",
+    "results": {
+      "gold0": {
+        "seed": {
+          "error": "TypeError: RunWorkingDraftService.__init__() missing 1 required positional argument: 'id_factory'"
+        }
+      }
+    }
+  },
+  {
+    "code": "development snapshot before 731203f41958bf22f30f43b25fcba686fcd07cb4",
+    "name": "gold1",
+    "note": "Samostatná zkouška kopie kalendáře. Pro další test odpovídá Gold 017 stejná kategorie 027.",
+    "results": {
+      "gold1": {
+        "l2": [
+          {
+            "blobs": [
+              20,
+              481138
+            ],
+            "entries": [
+              9,
+              19355
+            ],
+            "head_chars": {
+              "branch": 3864779
+            },
+            "logical_chars": 22865951,
+            "op": "import",
+            "revisions": 10,
+            "seconds": 1.652
+          },
+          {
+            "VmHWM": 213236,
+            "VmRSS": 192924,
+            "blocks": 858360,
+            "counters": {
+              "blobs_verified": 20,
+              "bytes_hashed": 4434924,
+              "bytes_read": 520640,
+              "entries_verified": 9,
+              "full_reverifications": 0,
+              "headers_verified": 10,
+              "queries": 21
+            },
+            "head": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "op": "open",
+            "wall": 1.3618
+          },
+          {
+            "VmHWM": 213236,
+            "VmRSS": 192956,
+            "blocks": 858349,
+            "head": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "op": "done",
+            "store_bytes": 606208
+          }
+        ],
+        "migration": [
+          {
+            "VmHWM": 204696,
+            "VmRSS": 190596,
+            "blocks": 1007799,
+            "closings": [
+              {
+                "week": 1
+              }
+            ],
+            "op": "migrate",
+            "revision_id": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "root": "c00edc10f0bf9c97ab4540f5cc9f1c7faef47e7f2db94de51705776740748a59",
+            "store_bytes": 4096,
+            "wall": 2.375
+          }
+        ],
+        "seed": {
+          "calendar": "a0410edb98b3ba893bea7909cd550ed6f0067c556b6875137e79e215074afa73",
+          "package": "8c6559d07aa6a84db051bda8445759cce6b55fa112f4f0f4f3e6c714549ca03b",
+          "payload": "e4878d848020f4536670773759ad0355e1d5d45a1674b2c1223be37860c3f52e",
+          "phase": "bootstrap",
+          "population": 144,
+          "revision": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+          "selected": [
+            "FAX-ACCEPT-WT-017",
+            "FAX-ACCEPT-WT-026"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "code": "development snapshot before 731203f41958bf22f30f43b25fcba686fcd07cb4",
+    "name": "gold2 pilot1 pilot2",
+    "note": "První Gold. Uložená projekce a následné přijetí 027 před přechodem na standardní čtečku.",
+    "results": {
+      "gold2": {
+        "l2": [
+          {
+            "blobs": [
+              20,
+              481137
+            ],
+            "entries": [
+              9,
+              19355
+            ],
+            "head_chars": {
+              "branch": 3864779
+            },
+            "logical_chars": 22865951,
+            "op": "import",
+            "revisions": 10,
+            "seconds": 1.639
+          },
+          {
+            "VmHWM": 213236,
+            "VmRSS": 192924,
+            "blocks": 858432,
+            "counters": {
+              "blobs_verified": 20,
+              "bytes_hashed": 4434924,
+              "bytes_read": 520639,
+              "entries_verified": 9,
+              "full_reverifications": 0,
+              "headers_verified": 10,
+              "queries": 21
+            },
+            "head": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "op": "open",
+            "wall": 1.4684
+          },
+          {
+            "VmHWM": 213236,
+            "VmRSS": 192956,
+            "blocks": 858428,
+            "head": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "op": "done",
+            "store_bytes": 606208
+          }
+        ],
+        "migration": [
+          {
+            "VmHWM": 205024,
+            "VmRSS": 189576,
+            "blocks": 1007864,
+            "closings": [
+              {
+                "week": 1
+              }
+            ],
+            "op": "migrate",
+            "revision_id": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "root": "e7bc888facba57cb76de0c14d5e5aeedab15806ded8ee509e754f55b77996072",
+            "store_bytes": 4096,
+            "wall": 2.432
+          }
+        ],
+        "seed": {
+          "calendar": "ee82b5d245f7a59849bfa7ce0b2780512486d869da647bde25027d8c8bf96b56",
+          "package": "f34d1bac97130fa533aeea732f81f6ee295767e22993fbbb709a0e96a6a5990d",
+          "payload": "2fcb8b2a6e3e4c663e2c6e711d442ee26ebd3362ad9e311ddeb0f5ec7ebda58f",
+          "phase": "bootstrap",
+          "population": 144,
+          "revision": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+          "selected": [
+            "FAX-ACCEPT-WT-017",
+            "FAX-ACCEPT-WT-027"
+          ]
+        }
+      },
+      "pilot1": {
+        "adopt": {
+          "VmHWM": 213868,
+          "VmRSS": 205580,
+          "blocks": 973650,
+          "cp": "54daf809c519aa023e02c581b31cd317e1e399a30d24e62c964fae05732b10a5",
+          "cpu": 1.56841,
+          "draw_revision": "g2-drive-000098",
+          "end": "7831fb13301ec1646fd23bc2f346ff099a86e66b4a8010de610c0c6a9788ff2e",
+          "open": 1.17116,
+          "parallel_checked": 0,
+          "phase": "adopt",
+          "revision": "g2-drive-000100",
+          "start": "e47b54705bf89e22a5bd1004856f7acb3be1aa9806a568a7f33242a41d730ee3",
+          "tour": "9059ac74da4181382fe4087e77914831d2f7463ad876184f0830a29c0ffecabe",
+          "w13": "da89818fafe6d0baa4b6fb1d78c4ac97b753dfe5d426943ba9e900c84a5756d0",
+          "wall": 1.57346,
+          "week": 13
+        },
+        "draw": {
+          "VmHWM": 309528,
+          "VmRSS": 267296,
+          "blocks": 993256,
+          "cp": "8d3a106e0d4e88b20adcfa097ed92e40f8ac3573d92a41f085a60b6b7c7432f0",
+          "cpu": 7.67758,
+          "draws": {
+            "FAX-ACCEPT-WT-017": {
+              "draw": "1359547a01b7119ab768f82b984bc6edbe916b4f01b8f279582fd591ee51a412",
+              "inputs": "2c4a653db67a65b81f57778d929daba5f7459a09c18cb6525e440153f22a78e9",
+              "late": [
+                "P-2000-GER-0046"
+              ],
+              "main": 18,
+              "plan": "c6aaab768ba84f7a5085c03e26662f67fa3d1232da2a766a7096f7f106db3ef0",
+              "q": 16,
+              "wc": [
+                "P-2000-BOG-0012",
+                "P-2000-GER-0012"
+              ]
+            }
+          },
+          "end": "e47b54705bf89e22a5bd1004856f7acb3be1aa9806a568a7f33242a41d730ee3",
+          "open": 1.25189,
+          "parallel_checked": 20,
+          "phase": "draw",
+          "revision": "g2-drive-000098",
+          "start": "09552c3c9563e8e345e83f0f68b18d14fa2dc4be4465b88fcccf1ef574cc79eb",
+          "tour": "ffb5497c35508f1aef43c3582bb9cdf366cb47a83e9426cca5d2ea51a022e0db",
+          "w7": "fd174d5cde865fe50258d65f54fc2e8ed5b688654b8486c0cd5811895ae1015c",
+          "w8": "fe8c3cce013b86352c236e123a39e2de6151ef08e78f65fb70acd717ea3ff15e",
+          "wall": 9.65498,
+          "week": 12
+        },
+        "prepare": {
+          "VmHWM": 881756,
+          "VmRSS": 867328,
+          "blocks": 4974805,
+          "cp": "00b46c7991732740d491d34693320ad0fbdb389e507456f7eb32f47c54bcd282",
+          "cpu": 32.66312,
+          "end": "09552c3c9563e8e345e83f0f68b18d14fa2dc4be4465b88fcccf1ef574cc79eb",
+          "open": 1.00767,
+          "parallel_checked": 118,
+          "phase": "prepare",
+          "population": 144,
+          "revision": "g2-drive-000077",
+          "start": "e7bc888facba57cb76de0c14d5e5aeedab15806ded8ee509e754f55b77996072",
+          "tour": "5e48f0a6c02bf8dd2f719ca0111613daa9d5a0b761ab5f3efbe712c8823d0214",
+          "w7": "fd174d5cde865fe50258d65f54fc2e8ed5b688654b8486c0cd5811895ae1015c",
+          "wall": 37.71816,
+          "week": 7
+        }
+      },
+      "pilot2": {
+        "audit": {
+          "VmHWM": 794824,
+          "VmRSS": 513716,
+          "archived": "0eb7d5c5dcb149a04f16872b72e73dea1c08512aa4f97348ee006e4d4ea222e3",
+          "blocks": 1396808,
+          "checkpoint": {
+            "events": 29,
+            "fingerprint": "1a795e068e15c4be27bd4aabbfb9560a87f21e0de45ce57fa3d0b472044eee86",
+            "revision_id": "g2-drive-000112"
+          },
+          "cp": "1a795e068e15c4be27bd4aabbfb9560a87f21e0de45ce57fa3d0b472044eee86",
+          "cpu": 43.91933,
+          "effect": {
+            "adoption": "b2614b474ebd512aca114e3fe598d3603857e18b6a8f1b26e11f21c00d7863c3",
+            "changes": {
+              "FAX-ACCEPT-WT-027": {
+                "accepted": [
+                  "P-2000-GER-0011",
+                  "P-2000-GER-0004",
+                  "P-2000-GER-0005",
+                  "P-2000-GER-0045",
+                  "P-2000-GER-0046",
+                  "P-2000-BOG-0020",
+                  "P-2000-GER-0010",
+                  "P-2000-GER-0047",
+                  "P-2000-BOG-0025",
+                  "P-2000-GER-0037",
+                  "P-2000-BOG-0010",
+                  "P-2000-GER-0029",
+                  "P-2000-GER-0024",
+                  "P-2000-GER-0020",
+                  "P-2000-GER-0033",
+                  "P-2000-GER-0015",
+                  "P-2000-GER-0014",
+                  "P-2000-GER-0038"
+                ],
+                "displaced": [
+                  "P-2000-BOG-0016",
+                  "P-2000-BOG-0022",
+                  "P-2000-GER-0001",
+                  "P-2000-GER-0019",
+                  "P-2000-GER-0026",
+                  "P-2000-GER-0043"
+                ],
+                "entered": [
+                  "P-2000-BOG-0025",
+                  "P-2000-GER-0004",
+                  "P-2000-GER-0014",
+                  "P-2000-GER-0015",
+                  "P-2000-GER-0033",
+                  "P-2000-GER-0045"
+                ],
+                "field": "5b6bf7559862086bb94c8d89be582747f4f179da126307e88d7b15c74d65e5ec",
+                "without": [
+                  "P-2000-GER-0011",
+                  "P-2000-GER-0046",
+                  "P-2000-GER-0037",
+                  "P-2000-BOG-0010",
+                  "P-2000-GER-0026",
+                  "P-2000-BOG-0020",
+                  "P-2000-GER-0024",
+                  "P-2000-GER-0020",
+                  "P-2000-GER-0005",
+                  "P-2000-GER-0043",
+                  "P-2000-GER-0038",
+                  "P-2000-GER-0010",
+                  "P-2000-BOG-0016",
+                  "P-2000-GER-0047",
+                  "P-2000-GER-0029",
+                  "P-2000-GER-0019",
+                  "P-2000-GER-0001",
+                  "P-2000-BOG-0022"
+                ]
+              }
+            },
+            "control": "8a55f200cf51d95fc135d528afc362c50547cb51813e8eda2100427cf0dd7b13",
+            "points": {
+              "FAX-ACCEPT-WT-017": 6410
+            },
+            "published": "f6cd859a78f219b1ed43b71cbea1ae306e73ccbe1be0d0100f5d12c019362479",
+            "scored": 36
+          },
+          "end": "0a67f4a361552915ce62adf87d86ecb0ec20c7f8113910cc5d5dac8393f04539",
+          "open": 1.38614,
+          "phase": "audit",
+          "replay": {
+            "anchor": "not-used",
+            "head": "g2-drive-000112",
+            "revisions": 102,
+            "started_at": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "steps": 146
+          },
+          "replay_seconds": 41.12149,
+          "revision": "g2-drive-000112",
+          "sqlite": "ok",
+          "start": "0a67f4a361552915ce62adf87d86ecb0ec20c7f8113910cc5d5dac8393f04539",
+          "tour": "fbe1aa3714153be027ded01076699d493f15be7f10ff9e2af3a046a9c809e675",
+          "wall": 44.03662,
+          "week": 14
+        },
+        "partial": {
+          "VmHWM": 215208,
+          "VmRSS": 209852,
+          "blocks": 1059817,
+          "cp": "7a8bbb13c9cacc3a90c0d1711b3ba5dc637ccb620cbf6579f8d54a1e8e91008f",
+          "cpu": 2.92708,
+          "end": "bd1a7ef32f558e1e67802c654e37e844ca46c37f8a5b43b19b6c5d2e035ae443",
+          "first": "FAX-ACCEPT-WT-017:qualification:Q1:R1-N1",
+          "log": "0eb7d5c5dcb149a04f16872b72e73dea1c08512aa4f97348ee006e4d4ea222e3",
+          "open": 1.51546,
+          "parallel_checked": 0,
+          "phase": "partial",
+          "revision": "g2-drive-000102",
+          "start": "7831fb13301ec1646fd23bc2f346ff099a86e66b4a8010de610c0c6a9788ff2e",
+          "tour": "e617f410e7ba720a17aba817ce9eb5777a357a682cb25d84f78b184f2fd6514c",
+          "wall": 2.93056,
+          "week": 13
+        },
+        "play": {
+          "VmHWM": 514604,
+          "VmRSS": 390716,
+          "blocks": 2372490,
+          "cp": "3bd8a9ea9bcb599ea78f58e4ac99fbe8251737e905f419954cb8eef35b6edf94",
+          "cpu": 17.04346,
+          "end": "c9267a7276032c9181127d5c3c0030ab0fb34b4629e57546336e6f48ec350d94",
+          "first": "FAX-ACCEPT-WT-017:qualification:Q1:R1-N1",
+          "log": "0eb7d5c5dcb149a04f16872b72e73dea1c08512aa4f97348ee006e4d4ea222e3",
+          "open": 1.63435,
+          "parallel_checked": 33,
+          "phase": "play",
+          "played": {
+            "FAX-ACCEPT-WT-017": {
+              "award_rows": 36,
+              "awards": "8be3fbed60570967738443a46d179cd803a580f7aa77b49491d6e4531075f8f6",
+              "by_physical_round": 6760,
+              "bye_adjustments": [
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N2",
+                  "player": "P-2000-BOG-0010",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N3",
+                  "player": "P-2000-GER-0038",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N4",
+                  "player": "P-2000-GER-0024",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N5",
+                  "player": "P-2000-GER-0037",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N7",
+                  "player": "P-2000-GER-0020",
+                  "reached": "round_of_16"
+                }
+              ],
+              "champion": "P-2000-GER-0011",
+              "matches": 35,
+              "played": "84e828c3179ee21f1dfc801829f8ee8312fa822b393fba7e078441410c01d7e1",
+              "points": 6410,
+              "rallies": 1982,
+              "records": "c7b9fad64aeefc750b36ccbf9a8614be7d00973444e147348deafdc75469ca30"
+            }
+          },
+          "revision": "g2-drive-000110",
+          "start": "bd1a7ef32f558e1e67802c654e37e844ca46c37f8a5b43b19b6c5d2e035ae443",
+          "tour": "5a11f3fb9b1892b0e36b88659f1ffc76b655c2ddc34a10a3515907bee5f16fae",
+          "wall": 19.70312,
+          "week": 13
+        },
+        "publish": {
+          "VmHWM": 532492,
+          "VmRSS": 344120,
+          "blocks": 996934,
+          "cp": "1a795e068e15c4be27bd4aabbfb9560a87f21e0de45ce57fa3d0b472044eee86",
+          "cpu": 11.28019,
+          "end": "0a67f4a361552915ce62adf87d86ecb0ec20c7f8113910cc5d5dac8393f04539",
+          "open": 6.0278,
+          "parallel_checked": 0,
+          "phase": "publish",
+          "played": {
+            "FAX-ACCEPT-WT-017": {
+              "award_rows": 36,
+              "awards": "8be3fbed60570967738443a46d179cd803a580f7aa77b49491d6e4531075f8f6",
+              "by_physical_round": 6760,
+              "bye_adjustments": [
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N2",
+                  "player": "P-2000-BOG-0010",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N3",
+                  "player": "P-2000-GER-0038",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N4",
+                  "player": "P-2000-GER-0024",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N5",
+                  "player": "P-2000-GER-0037",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N7",
+                  "player": "P-2000-GER-0020",
+                  "reached": "round_of_16"
+                }
+              ],
+              "champion": "P-2000-GER-0011",
+              "matches": 35,
+              "played": "84e828c3179ee21f1dfc801829f8ee8312fa822b393fba7e078441410c01d7e1",
+              "points": 6410,
+              "rallies": 1982,
+              "records": "c7b9fad64aeefc750b36ccbf9a8614be7d00973444e147348deafdc75469ca30"
+            }
+          },
+          "revision": "g2-drive-000112",
+          "start": "c9267a7276032c9181127d5c3c0030ab0fb34b4629e57546336e6f48ec350d94",
+          "tour": "fbe1aa3714153be027ded01076699d493f15be7f10ff9e2af3a046a9c809e675",
+          "w14": "f6cd859a78f219b1ed43b71cbea1ae306e73ccbe1be0d0100f5d12c019362479",
+          "wall": 11.33429,
+          "week": 14
+        }
+      }
+    }
+  },
+  {
+    "code": "a014cff10ddb5295f7126f9e5419a29a99b22b49",
+    "name": "pairpilot",
+    "note": "Na samostatné kopii skriptů odmítla kontrola symbolický odkaz na config. Následující pokus použil skutečný obsah git archive.",
+    "results": {
+      "pairpilot": {
+        "seed": {
+          "error": "ValueError: configuration must be a regular JSON file, not a symlink"
+        }
+      }
+    }
+  },
+  {
+    "code": "a014cff10ddb5295f7126f9e5419a29a99b22b49",
+    "name": "pairpilot2 pair1",
+    "note": "První společný běh, starší experimentální projekce, ještě bez řádků Saved.",
+    "results": {
+      "pair1": {
+        "adopt": {
+          "VmHWM": 358760,
+          "VmRSS": 323688,
+          "blocks": 1316858,
+          "cp": "ee54e2d383b589e91af5c839cbe7b2fb8ad2fdd0c2f72ba35e3d6325804d1a93",
+          "cpu": 3.71468,
+          "draw_revision": "g2-drive-000098",
+          "end": "3ae5b213d926aaaabf5972926c20ada766797bd93e644f7d5c501c2c574a2861",
+          "open": 1.84323,
+          "parallel_checked": 0,
+          "phase": "adopt",
+          "revision": "g2-drive-000100",
+          "start": "4da6e89ec6b7bed4664d3ec99b3ce3090c1e15b5de008469d402dbb6ea4a3f8a",
+          "tour": "50a88ad2596411fa67e7f0aea032d4f4f22eba6f6496aa6169424e0f3918ab9a",
+          "w13": "996359b0601558e93f847d9d1143c52932edb124f1860108b02ce4b2c5af5906",
+          "wall": 3.72242,
+          "week": 13
+        },
+        "audit": {
+          "VmHWM": 955920,
+          "VmRSS": 776096,
+          "archived": "595fdeadebcd3cf860b53e7337672a831bc62c5ba365cb0e16d375b8f3a036e7",
+          "blocks": 2204215,
+          "checkpoint": {
+            "events": 30,
+            "fingerprint": "f7160458f3f680bd1328225de838bd3861053b968b2cad5c536f0e8c92802b50",
+            "revision_id": "g2-drive-000114"
+          },
+          "cp": "f7160458f3f680bd1328225de838bd3861053b968b2cad5c536f0e8c92802b50",
+          "cpu": 81.46652,
+          "effect": {
+            "adoption": "edb604704e82efad23b08fe3417b6e53c98c7bfab3b708707c8ccfdec72807a5",
+            "changes": {
+              "FAX-ACCEPT-WT-026": {
+                "accepted": [
+                  "P-2000-BOG-0102",
+                  "P-2000-BOG-0135",
+                  "P-2000-BOG-0080",
+                  "P-2000-BOG-0133",
+                  "P-2000-BOG-0085",
+                  "P-2000-BOG-0118",
+                  "P-2000-BOG-0077",
+                  "P-2000-BOG-0105",
+                  "P-2000-BOG-0111",
+                  "P-2000-BOG-0121",
+                  "P-2000-BOG-0113",
+                  "P-2000-BOG-0117",
+                  "P-2000-BOG-0090",
+                  "P-2000-BOG-0128",
+                  "P-2000-BOG-0083",
+                  "P-2000-BOG-0112",
+                  "P-2000-BOG-0091",
+                  "P-2000-BOG-0125",
+                  "P-2000-BOG-0087",
+                  "P-2000-BOG-0134",
+                  "P-2000-BOG-0114",
+                  "P-2000-BOG-0092",
+                  "P-2000-BOG-0115",
+                  "P-2000-BOG-0104",
+                  "P-2000-BOG-0129",
+                  "P-2000-BOG-0109"
+                ],
+                "displaced": [
+                  "P-2000-BOG-0076",
+                  "P-2000-BOG-0078",
+                  "P-2000-BOG-0096",
+                  "P-2000-BOG-0098",
+                  "P-2000-BOG-0126"
+                ],
+                "entered": [
+                  "P-2000-BOG-0087",
+                  "P-2000-BOG-0112",
+                  "P-2000-BOG-0113",
+                  "P-2000-BOG-0121",
+                  "P-2000-BOG-0133"
+                ],
+                "field": "5364df7b57a466966051c47dc8cf20a189eea54918c05e2238800d890c5d6453",
+                "without": [
+                  "P-2000-BOG-0085",
+                  "P-2000-BOG-0102",
+                  "P-2000-BOG-0091",
+                  "P-2000-BOG-0135",
+                  "P-2000-BOG-0098",
+                  "P-2000-BOG-0111",
+                  "P-2000-BOG-0118",
+                  "P-2000-BOG-0125",
+                  "P-2000-BOG-0077",
+                  "P-2000-BOG-0076",
+                  "P-2000-BOG-0105",
+                  "P-2000-BOG-0117",
+                  "P-2000-BOG-0090",
+                  "P-2000-BOG-0128",
+                  "P-2000-BOG-0134",
+                  "P-2000-BOG-0080",
+                  "P-2000-BOG-0114",
+                  "P-2000-BOG-0092",
+                  "P-2000-BOG-0096",
+                  "P-2000-BOG-0126",
+                  "P-2000-BOG-0083",
+                  "P-2000-BOG-0115",
+                  "P-2000-BOG-0104",
+                  "P-2000-BOG-0129",
+                  "P-2000-BOG-0109",
+                  "P-2000-BOG-0078"
+                ]
+              },
+              "FAX-ACCEPT-WT-027": {
+                "accepted": [
+                  "P-2000-BOG-0047",
+                  "P-2000-BOG-0027",
+                  "P-2000-BOG-0073",
+                  "P-2000-BOG-0067",
+                  "P-2000-BOG-0029",
+                  "P-2000-BOG-0050",
+                  "P-2000-BOG-0033",
+                  "P-2000-BOG-0044",
+                  "P-2000-BOG-0025",
+                  "P-2000-BOG-0059",
+                  "P-2000-BOG-0020",
+                  "P-2000-BOG-0071",
+                  "P-2000-BOG-0062",
+                  "P-2000-BOG-0036",
+                  "P-2000-BOG-0066",
+                  "P-2000-BOG-0010",
+                  "P-2000-BOG-0058",
+                  "P-2000-BOG-0016"
+                ],
+                "displaced": [
+                  "P-2000-BOG-0022",
+                  "P-2000-BOG-0039",
+                  "P-2000-BOG-0045",
+                  "P-2000-BOG-0055",
+                  "P-2000-BOG-0065"
+                ],
+                "entered": [
+                  "P-2000-BOG-0025",
+                  "P-2000-BOG-0029",
+                  "P-2000-BOG-0044",
+                  "P-2000-BOG-0059",
+                  "P-2000-BOG-0067"
+                ],
+                "field": "021dc60df0714c578e1610255dc4c16546845e74538dbba2d574fe719bafe6c6",
+                "without": [
+                  "P-2000-BOG-0047",
+                  "P-2000-BOG-0027",
+                  "P-2000-BOG-0020",
+                  "P-2000-BOG-0058",
+                  "P-2000-BOG-0065",
+                  "P-2000-BOG-0036",
+                  "P-2000-BOG-0073",
+                  "P-2000-BOG-0066",
+                  "P-2000-BOG-0010",
+                  "P-2000-BOG-0045",
+                  "P-2000-BOG-0050",
+                  "P-2000-BOG-0071",
+                  "P-2000-BOG-0016",
+                  "P-2000-BOG-0062",
+                  "P-2000-BOG-0033",
+                  "P-2000-BOG-0039",
+                  "P-2000-BOG-0055",
+                  "P-2000-BOG-0022"
+                ]
+              }
+            },
+            "control": "084733f5e763c9f7ee59230312405245ae8351f45d744a1ca5cf6f6cd4d03c38",
+            "points": {
+              "FAX-ACCEPT-WT-017": 6480,
+              "FAX-ACCEPT-WT-018": 13248
+            },
+            "published": "55a72fd582b66e7961f4791c1e52c5341a03d14ef677403a0a9016f6bec1ded0",
+            "scored": 88
+          },
+          "end": "ccc514e6e73cb484ef50113bfdfa74f3041509c6e4e654ec177322325e452358",
+          "open": 2.11571,
+          "phase": "audit",
+          "replay": {
+            "anchor": "not-used",
+            "head": "g2-drive-000114",
+            "revisions": 104,
+            "started_at": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "steps": 149
+          },
+          "replay_seconds": 75.30452,
+          "revision": "g2-drive-000114",
+          "sqlite": "ok",
+          "start": "ccc514e6e73cb484ef50113bfdfa74f3041509c6e4e654ec177322325e452358",
+          "tour": "b90c25a34a8d2b9668643c24d4d2ef60afdd770a95aa4f3bbae651ba50a0fb15",
+          "wall": 81.62974,
+          "week": 14
+        },
+        "draw": {
+          "VmHWM": 445256,
+          "VmRSS": 418992,
+          "blocks": 1335673,
+          "cp": "5601bcb3fe4d9d86f07ec59c16698877b25bd0c6b964b1e04ab66249d3208f80",
+          "cpu": 19.0205,
+          "draws": {
+            "FAX-ACCEPT-WT-017": {
+              "draw": "844f5de1f7417110b7e2a3c441b2be4ca99b73a5040578fa6bfc75ddaa2e3660",
+              "inputs": "e60f991ee34849173c89fbbd6c151419f1b7f79db2cc370eb46d95eec360f5f4",
+              "late": [
+                "P-2000-BOG-0058"
+              ],
+              "main": 18,
+              "plan": "78449dd1c84f4f4d9608bd3250d180068aae2ded904d765065f26e3e037a5084",
+              "q": 16,
+              "wc": [
+                "P-2000-BOG-0064",
+                "P-2000-BOG-0053"
+              ]
+            },
+            "FAX-ACCEPT-WT-018": {
+              "draw": "5a54dc40a5de0aecdf092205fd62ff410915f857b6348fcb2e41e55e71761aa2",
+              "inputs": "65199176e544e2651715c414426d342c0887bd6b5accdfa5ef2a8ee1ee31f353",
+              "late": [
+                "P-2000-BOG-0135"
+              ],
+              "main": 26,
+              "plan": "492b5f5ca63668f7a52d4636140c13151fcce99b2ec8553a6476aad45b6f0d16",
+              "q": 24,
+              "wc": [
+                "P-2000-BOG-0100",
+                "P-2000-BOG-0089"
+              ]
+            }
+          },
+          "end": "4da6e89ec6b7bed4664d3ec99b3ce3090c1e15b5de008469d402dbb6ea4a3f8a",
+          "open": 2.11803,
+          "parallel_checked": 20,
+          "phase": "draw",
+          "revision": "g2-drive-000098",
+          "start": "3a672083a41dd1342e440352335dac962575029053ae347f85dd32df9a385cb7",
+          "tour": "a5578e5ef0eaec8bfbb4ef48c11ba0266b8be72238b9eca7b2c31fa03be1885c",
+          "w7": "a56c62c57734c36c0ddbd6f35e3b698d4a9d26433edc17265b7543a6dafe7bbf",
+          "w8": "d587a81d1a1bade347c161f1b8d816469f664e6c1a0757c79bd291b180359697",
+          "wall": 21.50858,
+          "week": 12
+        },
+        "partial": {
+          "VmHWM": 349296,
+          "VmRSS": 339144,
+          "blocks": 1617902,
+          "cp": "1da78fbe72a858ad97b6682561b474a358c160f18ca402b1f685cb3b5a907051",
+          "cpu": 4.18889,
+          "end": "4c0a49ab9936cfe9c4d2f74d72a9002b9c0f24dfb872582f47b99fe465d169cd",
+          "first": "FAX-ACCEPT-WT-018:qualification:Q1:R1-N2",
+          "log": "9681cd88924c7ca6a0747cae3c034541e5c8c6123b82cba52e48f88f40e2ae0b",
+          "open": 2.0311,
+          "parallel_checked": 0,
+          "phase": "partial",
+          "revision": "g2-drive-000102",
+          "start": "3ae5b213d926aaaabf5972926c20ada766797bd93e644f7d5c501c2c574a2861",
+          "tour": "d20e9bba5b2d4cef6a524071306b8e83314d6a015a8c4c95801f8d6143c3549f",
+          "wall": 4.19578,
+          "week": 13
+        },
+        "play": {
+          "VmHWM": 952848,
+          "VmRSS": 801572,
+          "blocks": 5221001,
+          "cp": "013947929ddb3a70212648a9b44094c47a5fdba0715071c813afbc53b0a50245",
+          "cpu": 50.92066,
+          "end": "d0779ddd6cefc917617c50b3abc06fe4dea16510752f810bdebdfb10fd0faa8e",
+          "first": "FAX-ACCEPT-WT-018:qualification:Q1:R1-N2",
+          "log": "9681cd88924c7ca6a0747cae3c034541e5c8c6123b82cba52e48f88f40e2ae0b",
+          "open": 2.55285,
+          "parallel_checked": 85,
+          "phase": "play",
+          "played": {
+            "FAX-ACCEPT-WT-017": {
+              "award_rows": 36,
+              "awards": "d5b5a34f3eb72dc21b6da3b8abb587112fb102026332cf427e8ce061ac590a15",
+              "by_physical_round": 6760,
+              "bye_adjustments": [
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N1",
+                  "player": "P-2000-BOG-0020",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N6",
+                  "player": "P-2000-BOG-0010",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N7",
+                  "player": "P-2000-BOG-0066",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N8",
+                  "player": "P-2000-BOG-0036",
+                  "reached": "round_of_16"
+                }
+              ],
+              "champion": "P-2000-BOG-0047",
+              "matches": 35,
+              "played": "b2eae56ae223ad7424acf2623c8d4b0d47dac40ca49fbc412f9a988c104352e9",
+              "points": 6480,
+              "rallies": 1956,
+              "records": "ad368d94e52f25f01fc0ba9e600567296d77bcf4036a81c322004ce8822b3552"
+            },
+            "FAX-ACCEPT-WT-018": {
+              "award_rows": 52,
+              "awards": "79e03d2ae5bf577721133f7c674088b5b78d2a3a12da9c15fe921198db9386e2",
+              "by_physical_round": 13266,
+              "bye_adjustments": [
+                {
+                  "difference": 9,
+                  "draw": "qualification",
+                  "earned": "qualification_round",
+                  "match": "FAX-ACCEPT-WT-018:qualification:Q2:R2-N1",
+                  "player": "P-2000-BOG-0081",
+                  "reached": "qualification_semifinal"
+                },
+                {
+                  "difference": 9,
+                  "draw": "qualification",
+                  "earned": "qualification_round",
+                  "match": "FAX-ACCEPT-WT-018:qualification:Q4:R2-N1",
+                  "player": "P-2000-BOG-0138",
+                  "reached": "qualification_semifinal"
+                }
+              ],
+              "champion": "P-2000-BOG-0102",
+              "matches": 51,
+              "played": "7717fb403cb085854f981a28d839c628b6fac2bc648d4ea44601bb9716849b22",
+              "points": 13248,
+              "rallies": 2856,
+              "records": "73cc846d6391a843c5a2ea45ec9a81bd509c6b8967ba116cb4cc6e3cba680da3"
+            }
+          },
+          "revision": "g2-drive-000112",
+          "start": "4c0a49ab9936cfe9c4d2f74d72a9002b9c0f24dfb872582f47b99fe465d169cd",
+          "tour": "ca537cc28eab21331e155a1f93ab27b91953a2d433cc95bccf3272ea026c8f81",
+          "wall": 55.5143,
+          "week": 13
+        },
+        "prepare": {
+          "VmHWM": 958296,
+          "VmRSS": 936968,
+          "blocks": 5203698,
+          "cp": "15203102e3a85dc51f667eea52244921acf702a88a004663f5eded855811d22d",
+          "cpu": 41.61036,
+          "end": "3a672083a41dd1342e440352335dac962575029053ae347f85dd32df9a385cb7",
+          "open": 1.17506,
+          "parallel_checked": 118,
+          "phase": "prepare",
+          "population": 1040,
+          "revision": "g2-drive-000077",
+          "start": "711961eb353f727f937cdb4480a27524813494c60e514ead5943c66996fa8ada",
+          "tour": "58c92f28920a5d0fd709d00869f3ea9fb0ee64d1bb3d99d8f58a75dce3cedac7",
+          "w7": "a56c62c57734c36c0ddbd6f35e3b698d4a9d26433edc17265b7543a6dafe7bbf",
+          "wall": 46.58009,
+          "week": 7
+        },
+        "publish": {
+          "VmHWM": 1047720,
+          "VmRSS": 661348,
+          "blocks": 1383203,
+          "cp": "f7160458f3f680bd1328225de838bd3861053b968b2cad5c536f0e8c92802b50",
+          "cpu": 31.20291,
+          "end": "ccc514e6e73cb484ef50113bfdfa74f3041509c6e4e654ec177322325e452358",
+          "open": 16.57745,
+          "parallel_checked": 0,
+          "phase": "publish",
+          "played": {
+            "FAX-ACCEPT-WT-017": {
+              "award_rows": 36,
+              "awards": "d5b5a34f3eb72dc21b6da3b8abb587112fb102026332cf427e8ce061ac590a15",
+              "by_physical_round": 6760,
+              "bye_adjustments": [
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N1",
+                  "player": "P-2000-BOG-0020",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N6",
+                  "player": "P-2000-BOG-0010",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N7",
+                  "player": "P-2000-BOG-0066",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N8",
+                  "player": "P-2000-BOG-0036",
+                  "reached": "round_of_16"
+                }
+              ],
+              "champion": "P-2000-BOG-0047",
+              "matches": 35,
+              "played": "b2eae56ae223ad7424acf2623c8d4b0d47dac40ca49fbc412f9a988c104352e9",
+              "points": 6480,
+              "rallies": 1956,
+              "records": "ad368d94e52f25f01fc0ba9e600567296d77bcf4036a81c322004ce8822b3552"
+            },
+            "FAX-ACCEPT-WT-018": {
+              "award_rows": 52,
+              "awards": "79e03d2ae5bf577721133f7c674088b5b78d2a3a12da9c15fe921198db9386e2",
+              "by_physical_round": 13266,
+              "bye_adjustments": [
+                {
+                  "difference": 9,
+                  "draw": "qualification",
+                  "earned": "qualification_round",
+                  "match": "FAX-ACCEPT-WT-018:qualification:Q2:R2-N1",
+                  "player": "P-2000-BOG-0081",
+                  "reached": "qualification_semifinal"
+                },
+                {
+                  "difference": 9,
+                  "draw": "qualification",
+                  "earned": "qualification_round",
+                  "match": "FAX-ACCEPT-WT-018:qualification:Q4:R2-N1",
+                  "player": "P-2000-BOG-0138",
+                  "reached": "qualification_semifinal"
+                }
+              ],
+              "champion": "P-2000-BOG-0102",
+              "matches": 51,
+              "played": "7717fb403cb085854f981a28d839c628b6fac2bc648d4ea44601bb9716849b22",
+              "points": 13248,
+              "rallies": 2856,
+              "records": "73cc846d6391a843c5a2ea45ec9a81bd509c6b8967ba116cb4cc6e3cba680da3"
+            }
+          },
+          "revision": "g2-drive-000114",
+          "start": "d0779ddd6cefc917617c50b3abc06fe4dea16510752f810bdebdfb10fd0faa8e",
+          "tour": "b90c25a34a8d2b9668643c24d4d2ef60afdd770a95aa4f3bbae651ba50a0fb15",
+          "w14": "55a72fd582b66e7961f4791c1e52c5341a03d14ef677403a0a9016f6bec1ded0",
+          "wall": 31.27581,
+          "week": 14
+        }
+      },
+      "pairpilot2": {
+        "l2": [
+          {
+            "blobs": [
+              20,
+              1372173
+            ],
+            "entries": [
+              9,
+              110680
+            ],
+            "head_chars": {
+              "branch": 7297575
+            },
+            "logical_chars": 45935360,
+            "op": "import",
+            "revisions": 10,
+            "seconds": 2.917
+          },
+          {
+            "VmHWM": 297308,
+            "VmRSS": 261040,
+            "blocks": 984567,
+            "counters": {
+              "blobs_verified": 20,
+              "bytes_hashed": 11166274,
+              "bytes_read": 1503000,
+              "entries_verified": 9,
+              "full_reverifications": 0,
+              "headers_verified": 10,
+              "queries": 21
+            },
+            "head": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "op": "open",
+            "wall": 4.9598
+          },
+          {
+            "VmHWM": 297308,
+            "VmRSS": 261072,
+            "blocks": 984554,
+            "head": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "op": "done",
+            "store_bytes": 1593344
+          }
+        ],
+        "migration": [
+          {
+            "VmHWM": 278480,
+            "VmRSS": 225060,
+            "blocks": 952986,
+            "closings": [
+              {
+                "week": 1
+              }
+            ],
+            "op": "migrate",
+            "revision_id": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "root": "711961eb353f727f937cdb4480a27524813494c60e514ead5943c66996fa8ada",
+            "store_bytes": 4096,
+            "wall": 5.899
+          }
+        ],
+        "seed": {
+          "calendar": "2bb9e5be340913d424cad774fadcde562b482d6421011aa113d11c6cd33bb185",
+          "package": "9c6a3751d981ccacfca0e27df0e8c288ffcc4789b5a2edf93ff4872264383501",
+          "payload": "7ae1a7a29730289a720b050ea65fd6fda69c113ee3aec522979f97e950c15bf0",
+          "phase": "bootstrap",
+          "population": 1040,
+          "revision": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+          "selected": [
+            "FAX-ACCEPT-WT-017",
+            "FAX-ACCEPT-WT-018",
+            "FAX-ACCEPT-WT-026",
+            "FAX-ACCEPT-WT-027"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "code": "development snapshot before 731203f41958bf22f30f43b25fcba686fcd07cb4",
+    "name": "pilot3",
+    "note": "Znovu z bajtů gold2 do W12, tentokrát se standardní čtečkou losu.",
+    "results": {
+      "pilot3": {
+        "draw": {
+          "VmHWM": 314596,
+          "VmRSS": 266572,
+          "blocks": 995887,
+          "cp": "8d3a106e0d4e88b20adcfa097ed92e40f8ac3573d92a41f085a60b6b7c7432f0",
+          "cpu": 7.60479,
+          "draws": {
+            "FAX-ACCEPT-WT-017": {
+              "draw": "4856cc7633e25a9dd6f65fbd3d01abc0314204ff285a505466176dd71ff49848",
+              "inputs": "545b2a0f391f16b362aec80490f30556b8899866d538c1537efa84b94a231b40",
+              "late": [
+                "P-2000-GER-0046"
+              ],
+              "main": 18,
+              "plan": "80a6e1daff155fccc62a154cb46b019200146001c527f3b705d7215456f4314b",
+              "q": 16,
+              "wc": [
+                "P-2000-BOG-0012",
+                "P-2000-GER-0012"
+              ]
+            }
+          },
+          "end": "6e6fc49ce366e241a335e9a176251d07730c8488cfdfb38083f0c1eda5b46be3",
+          "open": 1.01536,
+          "parallel_checked": 20,
+          "phase": "draw",
+          "revision": "g2-drive-000098",
+          "start": "c94b4feb2110a1e04edbeb353274b86b770be0da9a91ddccb1aba44bab0907e2",
+          "tour": "51b1a85079267e97709e34d615530f26f7f14dcb53700f9c6677881a9cabc27b",
+          "w7": "fd174d5cde865fe50258d65f54fc2e8ed5b688654b8486c0cd5811895ae1015c",
+          "w8": "fe8c3cce013b86352c236e123a39e2de6151ef08e78f65fb70acd717ea3ff15e",
+          "wall": 9.64721,
+          "week": 12
+        },
+        "prepare": {
+          "VmHWM": 882708,
+          "VmRSS": 868168,
+          "blocks": 4976661,
+          "cp": "00b46c7991732740d491d34693320ad0fbdb389e507456f7eb32f47c54bcd282",
+          "cpu": 33.25026,
+          "end": "c94b4feb2110a1e04edbeb353274b86b770be0da9a91ddccb1aba44bab0907e2",
+          "open": 1.09428,
+          "parallel_checked": 118,
+          "phase": "prepare",
+          "population": 144,
+          "revision": "g2-drive-000077",
+          "start": "e7bc888facba57cb76de0c14d5e5aeedab15806ded8ee509e754f55b77996072",
+          "tour": "93cd10a7db7facc56658702cf849e45cefef52bed120d0ed4a3a06c410a4ca61",
+          "w7": "fd174d5cde865fe50258d65f54fc2e8ed5b688654b8486c0cd5811895ae1015c",
+          "wall": 38.30656,
+          "week": 7
+        }
+      }
+    }
+  },
+  {
+    "code": "development snapshot before 731203f41958bf22f30f43b25fcba686fcd07cb4",
+    "name": "pilot4",
+    "note": "Kopie W12 z pilot3. Chybný očekávaný text chyby zlib. Jediný bajt byl správně odmítnut jako zkrácený blok.",
+    "results": {
+      "pilot4": {
+        "reject": {
+          "error": "AssertionError: ('damaged-draw', 'does not inflate', 'Blob 3aeecabf1f33 is truncated or has trailing bytes')"
+        }
+      }
+    }
+  },
+  {
+    "code": "development snapshot before 731203f41958bf22f30f43b25fcba686fcd07cb4",
+    "name": "pilot5",
+    "note": "Další kopie W12. Po RELEASE SAVEPOINT se změnily pouze dva bajty hlavičky SQLite na offsetech 27 a 95. Převedeno na BEGIN IMMEDIATE a úplný ROLLBACK.",
+    "results": {
+      "pilot5": {
+        "reject": {
+          "error": "AssertionError"
+        }
+      }
+    }
+  },
+  {
+    "code": "development snapshot before 731203f41958bf22f30f43b25fcba686fcd07cb4",
+    "name": "pilot6",
+    "note": "Nová kopie W12, prošlo 26 chybových případů, obnova rozpracovaného převzetí i sériový replay. Před finálním doplněním kontrol.",
+    "results": {
+      "pilot6": {
+        "adopt": {
+          "VmHWM": 214492,
+          "VmRSS": 201408,
+          "blocks": 984762,
+          "cp": "8d3a106e0d4e88b20adcfa097ed92e40f8ac3573d92a41f085a60b6b7c7432f0",
+          "cpu": 1.50061,
+          "draw_revision": "g2-drive-000098",
+          "end": "6e6fc49ce366e241a335e9a176251d07730c8488cfdfb38083f0c1eda5b46be3",
+          "open": 1.15677,
+          "parallel_checked": 0,
+          "pending": 1,
+          "phase": "adopt",
+          "revision": "g2-drive-000098",
+          "start": "6e6fc49ce366e241a335e9a176251d07730c8488cfdfb38083f0c1eda5b46be3",
+          "tour": "27beef5bb68530638d748fa033a9b8824f4376ccf8a1b5ac3e06889d1bd2b3a3",
+          "wall": 1.50468,
+          "week": 12
+        },
+        "audit": {
+          "VmHWM": 795012,
+          "VmRSS": 512988,
+          "archived": "e29fdd4adddb0ccdffb004e2d2960f6e978689ab39d268aef1e121795cbdabbc",
+          "blocks": 1397401,
+          "checkpoint": {
+            "events": 29,
+            "fingerprint": "7185adcc79b04342dcdd1e7fe9366c9dc7d126d443698e6632f3b6771ef83053",
+            "revision_id": "g2-drive-000112"
+          },
+          "cp": "7185adcc79b04342dcdd1e7fe9366c9dc7d126d443698e6632f3b6771ef83053",
+          "cpu": 45.96753,
+          "effect": {
+            "adoption": "11710a4b7bf5d998c51f8cb348c32276375a8dff7370f30d698490bf2b984ddb",
+            "changes": {
+              "FAX-ACCEPT-WT-027": {
+                "accepted": [
+                  "P-2000-GER-0011",
+                  "P-2000-GER-0004",
+                  "P-2000-GER-0005",
+                  "P-2000-GER-0045",
+                  "P-2000-GER-0046",
+                  "P-2000-BOG-0020",
+                  "P-2000-GER-0010",
+                  "P-2000-GER-0047",
+                  "P-2000-BOG-0025",
+                  "P-2000-GER-0037",
+                  "P-2000-BOG-0010",
+                  "P-2000-GER-0029",
+                  "P-2000-GER-0024",
+                  "P-2000-GER-0020",
+                  "P-2000-GER-0033",
+                  "P-2000-GER-0015",
+                  "P-2000-GER-0014",
+                  "P-2000-GER-0038"
+                ],
+                "displaced": [
+                  "P-2000-BOG-0016",
+                  "P-2000-BOG-0022",
+                  "P-2000-GER-0001",
+                  "P-2000-GER-0019",
+                  "P-2000-GER-0026",
+                  "P-2000-GER-0043"
+                ],
+                "entered": [
+                  "P-2000-BOG-0025",
+                  "P-2000-GER-0004",
+                  "P-2000-GER-0014",
+                  "P-2000-GER-0015",
+                  "P-2000-GER-0033",
+                  "P-2000-GER-0045"
+                ],
+                "field": "90411179ec03000ca9835ab92ee524a7f8e259453d27ee63fe5696cd0a82a8c0",
+                "without": [
+                  "P-2000-GER-0011",
+                  "P-2000-GER-0046",
+                  "P-2000-GER-0037",
+                  "P-2000-BOG-0010",
+                  "P-2000-GER-0026",
+                  "P-2000-BOG-0020",
+                  "P-2000-GER-0024",
+                  "P-2000-GER-0020",
+                  "P-2000-GER-0005",
+                  "P-2000-GER-0043",
+                  "P-2000-GER-0038",
+                  "P-2000-GER-0010",
+                  "P-2000-BOG-0016",
+                  "P-2000-GER-0047",
+                  "P-2000-GER-0029",
+                  "P-2000-GER-0019",
+                  "P-2000-GER-0001",
+                  "P-2000-BOG-0022"
+                ]
+              }
+            },
+            "control": "8a55f200cf51d95fc135d528afc362c50547cb51813e8eda2100427cf0dd7b13",
+            "points": {
+              "FAX-ACCEPT-WT-017": 6410
+            },
+            "published": "41426071975baee96fabcd3e69fdf88105cdf76701e99747eb6144a0f8963501",
+            "scored": 36
+          },
+          "end": "b17aef9a5550d353c717425847567eb342cd599cc0b1b362531828fe96b901c6",
+          "open": 1.36145,
+          "phase": "audit",
+          "replay": {
+            "anchor": "not-used",
+            "head": "g2-drive-000112",
+            "revisions": 102,
+            "started_at": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+            "steps": 146
+          },
+          "replay_seconds": 42.99359,
+          "revision": "g2-drive-000112",
+          "sqlite": "ok",
+          "start": "b17aef9a5550d353c717425847567eb342cd599cc0b1b362531828fe96b901c6",
+          "tour": "2fdc663325c784a2e66989f3bf69892bea322bb3294807a33137c74a3f151730",
+          "wall": 46.07514,
+          "week": 14
+        },
+        "partial": {
+          "VmHWM": 215384,
+          "VmRSS": 209372,
+          "blocks": 1061930,
+          "cp": "9a5014c57d80372583fd2c490a470ba5b427ac0d2e9c4168f75d11eeffdaaf3d",
+          "cpu": 2.5875,
+          "end": "fa28062eb41b311ec883d71dc4eb64183ae99f805aaa87a4bfaa0b0217e4a9f4",
+          "first": "FAX-ACCEPT-WT-017:qualification:Q1:R1-N1",
+          "log": "e29fdd4adddb0ccdffb004e2d2960f6e978689ab39d268aef1e121795cbdabbc",
+          "open": 1.19217,
+          "parallel_checked": 0,
+          "phase": "partial",
+          "revision": "g2-drive-000102",
+          "start": "ceb00965728b7921b793c702c9021f2e12c0e4ee07365efcd0180376605f70cc",
+          "tour": "81bb6337a088c3eea84ae445ce646fb0d2d6a96a1b0e7b2e794df2fd0648b80a",
+          "wall": 2.59737,
+          "week": 13
+        },
+        "play": {
+          "VmHWM": 514816,
+          "VmRSS": 392128,
+          "blocks": 2374505,
+          "cp": "6f0fa76f95cb123dd2a6a87747a1df3ccbe9b502871393b173a552588c0387fc",
+          "cpu": 16.90244,
+          "end": "681849850107323bf4d17b5fb0a084c730b55add4cf4c52a673f692f92d959d3",
+          "first": "FAX-ACCEPT-WT-017:qualification:Q1:R1-N1",
+          "log": "e29fdd4adddb0ccdffb004e2d2960f6e978689ab39d268aef1e121795cbdabbc",
+          "open": 1.52999,
+          "parallel_checked": 33,
+          "phase": "play",
+          "played": {
+            "FAX-ACCEPT-WT-017": {
+              "award_rows": 36,
+              "awards": "230fcc2c77909436dac1e8685d1878c197c9bb6b418e3a281275d5144934183c",
+              "by_physical_round": 6760,
+              "bye_adjustments": [
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N2",
+                  "player": "P-2000-BOG-0010",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N3",
+                  "player": "P-2000-GER-0038",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N4",
+                  "player": "P-2000-GER-0024",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N5",
+                  "player": "P-2000-GER-0037",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N7",
+                  "player": "P-2000-GER-0020",
+                  "reached": "round_of_16"
+                }
+              ],
+              "champion": "P-2000-GER-0011",
+              "matches": 35,
+              "played": "5c6eb9441bf25465c49b5af6786867d7e3e6624b6b8f41ce60cf5727be685e36",
+              "points": 6410,
+              "rallies": 1982,
+              "records": "568b2e944715fc6a3588f5c817e8335a4e3130cc20e0cb2fca7c566f8cee9a48"
+            }
+          },
+          "revision": "g2-drive-000110",
+          "start": "fa28062eb41b311ec883d71dc4eb64183ae99f805aaa87a4bfaa0b0217e4a9f4",
+          "tour": "487d188cf4a985eccb640626e327a26d535ddcc0da8644671ba47a4bd999ee0e",
+          "wall": 19.53997,
+          "week": 13
+        },
+        "publish": {
+          "VmHWM": 533140,
+          "VmRSS": 349392,
+          "blocks": 998901,
+          "cp": "7185adcc79b04342dcdd1e7fe9366c9dc7d126d443698e6632f3b6771ef83053",
+          "cpu": 11.76611,
+          "end": "b17aef9a5550d353c717425847567eb342cd599cc0b1b362531828fe96b901c6",
+          "open": 5.97582,
+          "parallel_checked": 0,
+          "phase": "publish",
+          "played": {
+            "FAX-ACCEPT-WT-017": {
+              "award_rows": 36,
+              "awards": "230fcc2c77909436dac1e8685d1878c197c9bb6b418e3a281275d5144934183c",
+              "by_physical_round": 6760,
+              "bye_adjustments": [
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N2",
+                  "player": "P-2000-BOG-0010",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N3",
+                  "player": "P-2000-GER-0038",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N4",
+                  "player": "P-2000-GER-0024",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N5",
+                  "player": "P-2000-GER-0037",
+                  "reached": "round_of_16"
+                },
+                {
+                  "difference": 70,
+                  "draw": "main",
+                  "earned": "round_of_32",
+                  "match": "FAX-ACCEPT-WT-017:main:R2-N7",
+                  "player": "P-2000-GER-0020",
+                  "reached": "round_of_16"
+                }
+              ],
+              "champion": "P-2000-GER-0011",
+              "matches": 35,
+              "played": "5c6eb9441bf25465c49b5af6786867d7e3e6624b6b8f41ce60cf5727be685e36",
+              "points": 6410,
+              "rallies": 1982,
+              "records": "568b2e944715fc6a3588f5c817e8335a4e3130cc20e0cb2fca7c566f8cee9a48"
+            }
+          },
+          "revision": "g2-drive-000112",
+          "start": "681849850107323bf4d17b5fb0a084c730b55add4cf4c52a673f692f92d959d3",
+          "tour": "2fdc663325c784a2e66989f3bf69892bea322bb3294807a33137c74a3f151730",
+          "w14": "41426071975baee96fabcd3e69fdf88105cdf76701e99747eb6144a0f8963501",
+          "wall": 11.79322,
+          "week": 14
+        },
+        "recover": {
+          "VmHWM": 214264,
+          "VmRSS": 206136,
+          "blocks": 976261,
+          "cp": "54daf809c519aa023e02c581b31cd317e1e399a30d24e62c964fae05732b10a5",
+          "cpu": 1.76328,
+          "draw_revision": "g2-drive-000098",
+          "end": "ceb00965728b7921b793c702c9021f2e12c0e4ee07365efcd0180376605f70cc",
+          "open": 1.33831,
+          "parallel_checked": 0,
+          "phase": "recover",
+          "revision": "g2-drive-000100",
+          "start": "6e6fc49ce366e241a335e9a176251d07730c8488cfdfb38083f0c1eda5b46be3",
+          "tour": "af2b0200cbd2e8df9bffba77e3b973bb373219e08b9bfce81d66685838d8271c",
+          "w13": "da89818fafe6d0baa4b6fb1d78c4ac97b753dfe5d426943ba9e900c84a5756d0",
+          "wall": 1.76639,
+          "week": 13
+        },
+        "reject": {
+          "VmHWM": 231792,
+          "VmRSS": 197476,
+          "blocks": 971150,
+          "cp": "8d3a106e0d4e88b20adcfa097ed92e40f8ac3573d92a41f085a60b6b7c7432f0",
+          "cpu": 5.74341,
+          "end": "6e6fc49ce366e241a335e9a176251d07730c8488cfdfb38083f0c1eda5b46be3",
+          "open": 1.35428,
+          "parallel_checked": 0,
+          "phase": "reject",
+          "rejected": {
+            "ambiguous-confirmation": "Explicit FAX confirmation required",
+            "changed-applicant": "FAX input differs from its Saved revision",
+            "changed-seed": "FAX input differs from its Saved revision",
+            "changed-wc": "FAX input differs from its Saved revision",
+            "damaged-applications": "Blob 906172b26bad is truncated or has trailing bytes",
+            "damaged-draw": "Blob 3aeecabf1f33 is truncated or has trailing bytes",
+            "damaged-package": "Blob f2d0d6f8d6bb is truncated or has trailing bytes",
+            "damaged-step": "Blob f69d3af71b1b is truncated or has trailing bytes",
+            "expected_checkpoint_fingerprint": "Stale, duplicate or closed FAX source",
+            "expected_saved_head": "Stale, duplicate or closed FAX source",
+            "expected_tour_fingerprint": "Stale, duplicate or closed FAX source",
+            "extra-authority": "1 validation error for SavedDrawAdoptionInput",
+            "foreign-branch": "FAX input differs from its Saved revision",
+            "foreign-pointer": "FAX cannot remap a sporting owner onto an inherited pointer",
+            "foreign-run": "FAX input differs from its Saved revision",
+            "missing-cut": "Blob 537e12836011 is missing",
+            "missing-draw": "Blob 3aeecabf1f33 is missing",
+            "missing-w7": "Blob fd174d5cde86 is missing",
+            "mixed-ranking": "FAX input differs from its Saved revision",
+            "not-confirmed": "Explicit FAX confirmation required",
+            "preview": "Stale FAX confirmation",
+            "schedule": "Saved Draw adoption differs from its authenticated source or schedule",
+            "withdrawn-notice": "Missing or altered original public FAX announcement",
+            "wrong-edition": "Adoption requires the committed W12 draw revision",
+            "wrong-season": "Saved Draw adoption differs from its authenticated source or schedule",
+            "wrong-source": "Saved Draw adoption differs from its authenticated source or schedule"
+          },
+          "revision": "g2-drive-000098",
+          "start": "6e6fc49ce366e241a335e9a176251d07730c8488cfdfb38083f0c1eda5b46be3",
+          "tour": "51b1a85079267e97709e34d615530f26f7f14dcb53700f9c6677881a9cabc27b",
+          "unchanged_sqlite": "c0a13c6a84ab452251d4f25d403ce20c4409092bb3176f99534b643af039a881",
+          "wall": 5.75166,
+          "week": 12
+        }
+      }
+    }
+  }
+]

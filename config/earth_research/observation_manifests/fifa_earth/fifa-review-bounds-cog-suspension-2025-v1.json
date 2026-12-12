@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-cog-suspension-2025-v1",
+  "source_id": "fifa-audit-cog-suspension-2025",
+  "relative_path": "observations/normalized/fifa_review_bounds_cog_suspension_2025_v1.json",
+  "sha256": "f40a1b6ced48885a97d425019d72f438f9cdb998332085116db03ba09fb44d3a",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-africa-source-review-2026-12-12"
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-review-bounds-cod-statutes-2022-v1",
+  "source_id": "fifa-audit-cod-statutes-2022",
+  "source_url": "https://fecofa.cd/public/uploads/document/3e17559d9324496cf7a7fd6d10bdafbe.pdf",
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-africa-source-review-2026-12-12",
+  "scope": "Institutional lineage on the cover of the statutes adopted on 15 September 2022.",
+  "limitations": "The year concerns institutional origins. The undated CAF profile gives a different date. Legal continuity and the meaning of that later date are unresolved.",
+  "observations": [
+    {
+      "observation_id": "fifa-review-bounds-cod-statutes-2022-v1#cod-lineage",
+      "source_id": "fifa-audit-cod-statutes-2022",
+      "source_entity": "Congo DR football association",
+      "earth_country_code": "COD",
+      "historical_entity": "Belgian Congo",
+      "observation_year": 1919,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "The association traces its institutional origins to 1919 on the cover of its 2022 statutes.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "territory",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": 1,
+      "source_locator": "Cover, foundation statement and September edition",
+      "definition_notes": "Dated structural context only. No game rating is directly measured.",
+      "quality_flags": [
+        "context_only",
+        "retrospective",
+        "conflicting_accounts"
+      ]
+    }
+  ]
+}

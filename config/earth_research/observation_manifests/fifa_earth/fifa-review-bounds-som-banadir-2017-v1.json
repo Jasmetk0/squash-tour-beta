@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-som-banadir-2017-v1",
+  "source_id": "fifa-audit-som-banadir-2017",
+  "relative_path": "observations/normalized/fifa_review_bounds_som_banadir_2017_v1.json",
+  "sha256": "a8b689b34e607a6aa5dcce46ecf5d2da0eaf08aaeffe4fd997445a7116b5a172",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-africa-source-review-2026-12-12"
+}

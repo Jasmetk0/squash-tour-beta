@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-som-mogadishu-2020-v1",
+  "source_id": "fifa-audit-som-mogadishu-2020",
+  "relative_path": "observations/normalized/fifa_review_bounds_som_mogadishu_2020_v1.json",
+  "sha256": "0fb4598b83dc5ca2e078c8e9ec3aa8ad7962315e54377722304f17cd37c3d393",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-africa-source-review-2026-12-12"
+}

@@ -1,8 +1,16 @@
 # Earth sport histories — implementation and research boundary
 
+## FIFA Earth review of long flat intervals — 12 December 2026
+
+The [four African histories](FIFA_EARTH_AFRICA_ENDPOINTS.md) follow the
+[Qatar review](FIFA_EARTH_QATAR.md). All 108 original anchor values remain.
+The proposal changes 1,467 intermediate estimates and identifies why 620
+country and attribute pairs still meet the 12-year screen. All 108,000
+ratings remain estimates. Earlier counts describe their own checkpoints.
+
 ## FIFA Earth evidence for large annual changes — 12 December 2026
 
-The [seven-territory review](FIFA_EARTH_JUMP_REVIEW.md) records the current
+The [seven-territory review](FIFA_EARTH_JUMP_REVIEW.md) records the then-current
 coverage and the evidence behind every remaining large annual change. It
 preserves the numerical levels in all seven histories. The counts in the
 earlier checkpoints below describe their respective commits.

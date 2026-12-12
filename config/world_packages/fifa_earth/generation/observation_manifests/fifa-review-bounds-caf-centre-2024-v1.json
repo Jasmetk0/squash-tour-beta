@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-caf-centre-2024-v1",
+  "source_id": "fifa-audit-caf-centre-2024",
+  "relative_path": "observations/normalized/fifa_review_bounds_caf_centre_2024_v1.json",
+  "sha256": "348504f2871d54915a9b75ca4911010a0b248701743bca422e106e94a2a72e45",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-africa-source-review-2026-12-12"
+}

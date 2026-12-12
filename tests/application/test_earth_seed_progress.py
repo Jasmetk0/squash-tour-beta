@@ -66,6 +66,20 @@ _RETROSPECTIVE_ATP_FUTURE_ANCHORS = {
 }
 
 
+def _assert_africa_survey(code, year, ob):
+    # The normalized surveys have unresolved raw territory fields. The
+    # materializer also requires the independent direct resolution for each row.
+    assert ob.earth_country_code in (None, code) and ob.numeric_value is not None
+    if ob.source_id == "fifa-big-count-2006":
+        slug = {"CAF": "central-african-republic", "COG": "congo", "COD": "congo-dr", "SOM": "somalia"}
+        assert ob.observation_id.endswith("#" + slug[code])
+        assert ob.observation_year == 2006 and year >= 2007
+    else:
+        assert code == "COD" and ob.source_page == 82
+        assert ob.observation_id.endswith("#congo-dr-p82")
+        assert ob.observation_year == 2023 and year >= 2024
+
+
 def _assert_rating_anchor_timing(world_id: str, code: str, year: int, rating) -> None:
     """Only explicitly reviewed retrospective models may use a later numeric endpoint."""
 
@@ -76,6 +90,8 @@ def _assert_rating_anchor_timing(world_id: str, code: str, year: int, rating) ->
         knots = {
             "KIR": (1955, 2026), "MNP": (1955, 2000, 2026),
             "PRK": (1955, 2026), "TUV": (1955, 1978, 2026),
+            "CAF": (1955, 1961, 1964, 1965, 2026), "COG": (1955, 1962, 1964, 1966, 2026),
+            "COD": (1955, 1964, 1997, 2026), "SOM": (1955, 1962, 1968, 2026),
         }
         assert code in knots
         assert rating.calibration_model_id == f"fifa-earth-{code.lower()}-reviewed-structure.v2"
@@ -98,8 +114,8 @@ def test_fifa_first_reviewed_country_histories_are_complete_and_resolvable():
     assert set(bundle.research.countries) == {"CZE", "SVK", "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF", "BRA", "DEU", "ISL", "SMR", "ARG", "MEX", "AUS", "NZL", "FJI", "PNG", "SLB", "COK", "ASM", "PYF", "NCL", "WSM", "TON", "VUT", "FRA", "ESP", "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE", "NOR", "FIN", "HRV", "SVN", "POL", "ROU", "UKR", "LTU", "LVA", "EST", "CAN", "GRC", "SRB", "CHL", "HUN", "ISR", "BGR", "KAZ", "CHN", "TUR", "KOR", "THA", "COL", "CYP", "ECU", "IRL", "EGY", "MYS", "SAU", "ARE", "QAT", "OMN", "GHA", "NGA", "KEN", "UGA", "TZA", "ZMB", "ZWE", "MWI", "BWA", "NAM", "SWZ", "MOZ", "AGO", "LSO", "CMR", "BEN", "GAB", "MUS", "MDG", "SYC", "RWA", "BDI", "GMB", "CPV", "DJI", "COM", "GNQ", "GNB", "STP", "GIN", "LBR", "SLE", "TGO", "BFA", "MLI", "MRT", "NER", "TCD", "ETH", "ERI", "SDN", "SSD", "DZA", "CIV", "TUN", "LBY", "IRQ", "JOR", "LBN", "SYR", "PSE", "BHR", "KWT", "YEM", "IRN", "AFG", "BGD", "NPL", "LKA", "BTN", "MDV", "MNG", "KHM", "MMR", "LAO", "BRN", "VNM", "UZB", "TJK", "TKM", "KGZ", "GEO", "ARM", "AZE", "ALB", "MDA", "MKD", "BIH", "BLR", "MLT", "LUX", "CRI", "JAM", "TTO", "PAN", "DOM", "GTM", "HND", "SLV", "NIC", "BLZ", "HTI", "PER", "BOL", "PRY", "URY", "VEN", "GUY", "CUB", "SUR", "BHS", "BRB", "GRD", "DMA", "ATG", "LCA", "VCT", "KNA", "VGB", "TCA", "AIA", "BMU", "CYM", "VIR", "ABW", "PRI", "AND", "MNE", "LIE", "GIB", "MCO", "XKX", "HKG", "MAC", "TWN", "PRK", "GUM", "CUW", "TLS", "SOM", "CAF", "COD", "COG", "FSM", "RUS", "KIR", "MHL", "PLW", "ALA", "ATA", "NRU", "TUV", "GBR", "IDN", "PAK", "PHL", "SGP", "MNP", "NFK", "ATF", "BVT", "HMD", "SGS", "PCN", "UMI", "GGY", "JEY", "BLM", "MAF", "GLP", "MTQ", "GUF", "REU", "MYT", "SPM", "CCK", "CXR", "NIU", "TKL", "BES", "SXM", "FLK", "IOT", "SHN", "MSR", "GRL", "SJM", "ESH", "IMN", "VAT", "WLF"}
     assert bundle.research.data_cutoff.isoformat() == "2026-10-03"
     assert len(bundle.research.countries) == 250
-    assert len(bundle.datasets) == 389
-    assert len(bundle.observations) == 2210
+    assert len(bundle.datasets) == 395
+    assert len(bundle.observations) == 2224
 
     for code in ("CZE", "SVK"):
         history = bundle.research.countries[code]
@@ -6526,6 +6542,11 @@ def test_tls_som_batch_is_complete_and_dated(world_id, code):
             _assert_rating_anchor_timing(world_id, code, year, rating)
             for ref in rating.observation_ids:
                 ob=bundle.observations[ref]
+                if world_id == "fifa_earth" and code in {"CAF", "COD", "COG", "SOM"} and ob.source_id in {
+                    "fifa-big-count-2006", "fifa-professional-2023",
+                }:
+                    _assert_africa_survey(code, year, ob)
+                    continue
                 assert ob.earth_country_code==code
                 if ob.observation_year is None:
                     assert ob.measurement_type=="project_authored_assumption"
@@ -6549,10 +6570,11 @@ def test_tls_som_structural_milestones_are_not_backdated():
     ):
         assert key not in tls.years[year - 1].ratings[name].observation_ids
         assert key in tls.years[year].ratings[name].observation_ids
-    som=b.research.countries["SOM"]
-    for year,suffix in [(1962,"fifa-1962"),(1968,"caf-1968")]:
-        assert not any(suffix in x for x in som.years[year-1].ratings["competition_quality"].observation_ids)
-        assert any(suffix in x for x in som.years[year].ratings["competition_quality"].observation_ids)
+    som = b.research.countries["SOM"]
+    for first, suffix in ((2019, "som-fifa-list"), (2021, "som-founded")):
+        for year in (first - 1, first):
+            ids = som.years[year].ratings["squash_tradition"].observation_ids
+            assert any(x.endswith("#" + suffix) for x in ids) == (year == first)
 
 
 def test_tls_som_itf_current_structure_is_not_backdated():
@@ -6576,9 +6598,14 @@ def test_caf_cod_batch_is_complete_and_dated(world_id, code):
             assert rating.method=="derived_estimate"
             assert 1<=rating.value<=10
             assert rating.value*10==round(rating.value*10)
-            assert max(rating.anchor_years)<=year
+            _assert_rating_anchor_timing(world_id, code, year, rating)
             for ref in rating.observation_ids:
                 ob=bundle.observations[ref]
+                if world_id == "fifa_earth" and code in {"CAF", "COD", "COG", "SOM"} and ob.source_id in {
+                    "fifa-big-count-2006", "fifa-professional-2023",
+                }:
+                    _assert_africa_survey(code, year, ob)
+                    continue
                 assert ob.earth_country_code==code
                 if ob.observation_year is None:
                     assert ob.measurement_type=="project_authored_assumption"
@@ -6594,15 +6621,20 @@ def test_caf_cod_batch_is_complete_and_dated(world_id, code):
 
 def test_caf_cod_structural_milestones_are_not_backdated():
     b=load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
-    caf=b.research.countries["CAF"]
-    for year,suffix in [(1961,"created-1961"),(1964,"fifa-1964"),(1965,"caf-1965")]:
-        assert not any(suffix in x for x in caf.years[year-1].ratings["development_quality"].observation_ids)
-        assert any(suffix in x for x in caf.years[year].ratings["development_quality"].observation_ids)
-    cod=b.research.countries["COD"]
-    assert any("fifa-1964" in x for x in cod.years[1964].ratings["competition_quality"].observation_ids)
-    assert any("caf-1964" in x for x in cod.years[1964].ratings["competition_quality"].observation_ids)
-    assert not any("created-1997" in x for x in cod.years[1996].ratings["development_quality"].observation_ids)
-    assert any("created-1997" in x for x in cod.years[1997].ratings["development_quality"].observation_ids)
+    for code in ("CAF", "COD"):
+        history = b.research.countries[code]
+        for first, suffix in ((2019, "fifa-list"), (2021, "founded")):
+            key = f"#{code.lower()}-{suffix}"
+            for year in (first - 1, first):
+                ids = history.years[year].ratings["squash_tradition"].observation_ids
+                assert any(x.endswith(key) for x in ids) == (year == first)
+    cod = b.research.countries["COD"]
+    assert cod.years[1963].historical_entity == "Republic of the Congo (Léopoldville)"
+    assert cod.years[1964].historical_entity == "Democratic Republic of the Congo"
+    assert all(
+        "fifa-cod-profile-v1#cod-created-1997" not in rating.observation_ids
+        for entry in cod.years.values() for rating in entry.ratings.values()
+    )
 
 
 def test_caf_cod_itf_current_structure_is_not_backdated():
@@ -6629,6 +6661,11 @@ def test_cog_fsm_batch_is_complete_and_dated(world_id, code):
             _assert_rating_anchor_timing(world_id, code, year, rating)
             for ref in rating.observation_ids:
                 ob=bundle.observations[ref]
+                if world_id == "fifa_earth" and code in {"CAF", "COD", "COG", "SOM"} and ob.source_id in {
+                    "fifa-big-count-2006", "fifa-professional-2023",
+                }:
+                    _assert_africa_survey(code, year, ob)
+                    continue
                 assert ob.earth_country_code==code
                 if ob.observation_year is None:
                     assert ob.measurement_type=="project_authored_assumption"
@@ -6642,10 +6679,13 @@ def test_cog_fsm_batch_is_complete_and_dated(world_id, code):
 
 def test_cog_fsm_structural_milestones_are_not_backdated():
     b=load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
-    cog=b.research.countries["COG"]
-    for year,suffix in [(1962,"created-1962"),(1964,"fifa-1964"),(1966,"caf-1966")]:
-        assert not any(suffix in x for x in cog.years[year-1].ratings["development_quality"].observation_ids)
-        assert any(suffix in x for x in cog.years[year].ratings["development_quality"].observation_ids)
+    cog = b.research.countries["COG"]
+    for year, entry in cog.years.items():
+        ids = entry.ratings["squash_tradition"].observation_ids
+        assert any(x.endswith("#cog-fifa-list") for x in ids) == (year >= 2019)
+        assert any(x.endswith("#cog-founded") for x in ids) == (year >= 2021)
+        competition = entry.ratings["competition_quality"].observation_ids
+        assert any(x.endswith("#cog-suspension") for x in competition) == (year == 2025)
     fsm=b.research.countries["FSM"]
     assert not any("pacific-games-2015" in x for x in fsm.years[2014].ratings["competition_quality"].observation_ids)
     assert any("pacific-games-2015" in x for x in fsm.years[2015].ratings["competition_quality"].observation_ids)

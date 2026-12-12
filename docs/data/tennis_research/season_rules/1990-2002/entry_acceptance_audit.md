@@ -199,6 +199,19 @@ Podle pracovních variant v profilech je v průniku 303 označení Q v roce 1990
 2. Pro rozpad roku 1990 vyřadit San Marino, Toulouse a São Paulo. Pro rok 1991 vyřadit Wellington, únorový Stuttgart, Nice a Bolognu. Charlotte nyní zahrnout podle [kontroly prvního kola](https://github.com/Jasmetk0/squash-tour-beta/blob/0073f95a7efa3b5573a1650c1b1ef9c9e515373e/docs/data/tennis_research/seasons/1991/profiles/birmingham_1994.md). Jedna doložená WC v Boloni ani čtyři oznámené postupy ve Stuttgartu nestačí pro celý rozpad.
 3. Propojit roky podle ID série. Z každého losu sečíst označení Q u vstupů do Main pouze jednou, včetně nasazených. Použít jednotlivé pozice v Monte Carlu 1990 a Newportu 1991, pro rok 1991 čtyři Q v Rotterdamu, šest v Memphisu, čtyři v Manchesteru a v základní variantě čtyři v Umagu. Pro rok 1990 ověřit shodu Q s `entry_label_counts.Q` v #1891. Nevyplněné značky ponechat oddělené od DA.
 
+## Čtyři neúplné vstupní listiny 1991 — kontrola jednotlivých účastí 12. 12. 2026
+
+U všech čtyř turnajů je obsazeno 32 pozic. Pro kontrolu držet odděleně počet postupových míst, skutečně doloženou cestu jednotlivce a značku v pozdějším přepisu.
+
+| Edice | Dobový podklad | Sekundární stopa a co ověřit |
+|---|---|---|
+| [Wellington](https://github.com/Jasmetk0/squash-tour-beta/blob/d95bd217f861b6f4c8f9e4a6b17c9ad56a4efca4/docs/data/tennis_research/seasons/1991/profiles/wellington_1992.md) | Nasazení obou finalistů nerozlišuje vstup. | Prázdné značky v přepisu. Hledat přijetí do obou losů na přelomu roku. |
+| [Stuttgart v únoru](https://github.com/Jasmetk0/squash-tour-beta/blob/d95bd217f861b6f4c8f9e4a6b17c9ad56a4efca4/docs/data/tennis_research/seasons/1991/profiles/stuttgart_indoor_feb_1995.md) | Čtyři postupová místa a konkrétní cesta Siemerinka z Q. | STU91-LL rozlišuje u první dvojice Gunnarssona z Q a Bergströma jako LL. Potvrdit změnovým listem, kdo nahradil Beckera. |
+| [Nice](https://github.com/Jasmetk0/squash-tour-beta/blob/d95bd217f861b6f4c8f9e4a6b17c9ad56a4efca4/docs/data/tennis_research/seasons/1991/profiles/hong_kong.md) | Dobová zpráva o výhře Furlana neurčuje typ přijetí. | NIC91-R32, WC u Piolina v samostatném poli zápasu se Santorem. Chybí dobové oznámení. |
+| [Bologna](https://github.com/Jasmetk0/squash-tour-beta/blob/d95bd217f861b6f4c8f9e4a6b17c9ad56a4efca4/docs/data/tennis_research/seasons/1991/profiles/bologna_1998.md) | Pořadatelé udělili Canèmu WC podle dobové zprávy po finále. | Rozpor s označením Q u téže účasti. Nezapočítat tutéž osobu dvakrát. |
+
+Kontrolní součet mimo základní vzorek činí **128 pozic**. Dobové texty rozlišují dvě účasti (jedna Q, jedna WC). Tři další mají konkrétní sekundární stopu (Q, LL, WC). Zbylých **123** je bez individuální klasifikace v tomto dílčím auditu. Pokud se Gunnarssonova Q potvrdí, ze čtyř řádných postupujících ve Stuttgartu budou určeni dva. Případná LL čtyři řádná místa nezvyšuje. Ani pět individuálních zjištění nestačí pro zařazení kteréhokoli z těchto losů do součtu 71 úplně porovnatelných přepisů. Čísla neurčují normu pro 1991 ani obecnou kvótu pro los o 32 hráčích.
+
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.
 - DA/LL: původní acceptance listy, status všech alternates, priorita a referenční rank; porovnat s reálnými případy.

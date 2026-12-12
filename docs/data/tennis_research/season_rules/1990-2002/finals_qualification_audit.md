@@ -22,6 +22,22 @@ D dobové zprávy a skutečné výsledky dokládají užití poměru vyhraných 
 | FIN-13 | [ATP Official Rulebook 2006, reprodukce, §3.01 A–F, tištěné s.31–32](https://www.scribd.com/document/868073508/ATP-Rulebook-2006) | D pouze pro reprodukované 2006 znění: selection list, alternate, paired seeding, tie-break, retirement a withdrawal; originál nezískán. |
 | FIN-14 | [ASAP Sports, Sampras, 13.11.1995](https://www.asapsports.com/show_interview.php?id=13164); [Mark Miles, Samaranch, Tobin, 29.11.1998](https://www.asapsports.com/show_interview.php?id=35336) | D dobové diskuse o budoucím veřejném calendar-year Race. Nevyvrací dřívější zvláštní nominační listinu doloženou v 1997, ani neurčuje její první rok. |
 
+## Frankfurt 1990 — kontrola výkladu ATP před posledním zápasem
+
+D, revize 12. 12. 2026. FIN-01 zachycuje před posledním duelem vysvětlení pořadatele pro případ, že Sampras porazí Edberga. První dva zápasy skupiny dokládá [El País 14.11.](https://elpais.com/diario/1990/11/14/deportes/658537209_850215.html), další dva [zpráva z Frankfurtu 14.11.](https://www.washingtonpost.com/archive/sports/1990/11/15/its-edberg-over-agassi-in-thriller/bd794149-54b5-4c06-9dd7-c38df8d95157/) a pátý FIN-01. Ve zprávě ze 14.11. byl Edberg předčasně označen za jistého semifinalistu. Rozhodující je pozdější výklad v FIN-01. [Skutečný konec skupiny 16.11.](https://www.washingtonpost.com/archive/sports/1990/11/17/edberg-clinches-no-1-spot/29ea38ae-268c-418b-b034-19edb3bc8173/) žádnou třístrannou shodu nepřinesl.
+
+O. Před šestým utkáním měli Edberg 4:2 na sety, Sampras 2:2, Agassi 5:2 a Sánchez 1:6. Součet výher i proher je 12 setů. V tabulce je podíl vyhraných setů ze všech odehraných ve skupině. Obě varianty výhry Samprase jsou pouze výpočty bez skreče.
+
+| Poslední zápas | Agassi | Sampras | Edberg | Důsledek |
+|---|---:|---:|---:|---|
+| Edberg 2:0, skutečnost | 5/7 | 2/6 | 6/8 | Edberg 3–0 a Agassi 2–1, rozhodují výhry |
+| Sampras 2:0, hypotéza | 5/7 | 4/6 | 4/8 | Při třech bilancích 2–1 postupují Agassi a Sampras |
+| Sampras 2:1, hypotéza | 5/7 | 4/7 | 5/9 | Stejní postupující, Sampras 57,14 % proti 55,56 % |
+
+Poslední řádek rozlišuje podíl od rozdílu setů. Oba kandidáti na druhé místo by měli rozdíl +1, ale 4 × 9 > 5 × 7. Navzájem by všichni tři měli bilanci 1–1. To vysvětluje sdělení ATP pro obě možné řádné výhry. N zůstává postup při rovnosti podílů, přechod na další kritérium a řešení nedohraného utkání. Skutečná shoda v roce 1991 níže testuje také rozdíl mezi podíly setů a gamů.
+
+Program obou ročníků je doložen odděleně v [profilu 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/29a7cdd78c6a2a4960211c5f49cc009a42fa3cd6/docs/data/tennis_research/seasons/1990/profiles/atp_finals.md) a [profilu 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/d95bd217f861b6f4c8f9e4a6b17c9ad56a4efca4/docs/data/tennis_research/seasons/1991/profiles/atp_finals.md). U obou jde o šest dnů bez volného dne celé soutěže. Z délky skupinové fáze ani z jednotlivých dnů volna nelze určit pravidla losu či předpis náhradníků.
+
 ## Kontrolní případ 1 — Frankfurt 1991: tři hráči 2–1
 O výpočet ze všech šesti výsledků FIN-03 (John Newcombe Group). Vítězství, sety a gamy zahrnují celou skupinu, ne pouze vzájemné zápasy mezi třemi hráči.
 | Hráč | W–L | Sety W–L | Úspěšnost setů | Gamy W–L | Úspěšnost gamů |

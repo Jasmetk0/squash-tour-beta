@@ -16,7 +16,7 @@
 - Nominální rezervy DA/PR/SE/WC, entry/withdrawal deadline a úplný předpis losování NEOVĚŘENY (WIM02-1/2/4/9/10).
 
 ### R — Dobový předpis
-- Main na tři vítězné sety, Q1/Q2 na dva vítězné sety, Q3 výjimečně na tři vítězné sety dle obou oficiálních losů. Rozhodující set bez tiebreaku je doložen např. Main QF Malisse–Krajicek 9:7 v pátém setu a Q3 Thomann–Gimelstob 14:12 v pátém setu; Q1 Guzmán–Tieleman 8:6 ve třetím. V předchozích setech tiebreaky při 6:6 doloženy výsledky. Nepřenášet pozdější wimbledonský tiebreak při 12:12 ani současné pravidlo 10 bodů při 6:6.
+- Main na tři vítězné sety, Q1/Q2 na dva vítězné sety, Q3 standardně na tři vítězné sety. Pořadatelův historický přehled (WIM02-16) a výsledek pětisetového zápasu Q3 se shodují. Dešťové zkrácení Q3 v letech 1993, 1997 a 1998 se na rok 2002 nevztahuje. Rozhodující set bez tiebreaku je doložen např. Main QF Malisse–Krajicek 9:7 v pátém setu a Q3 Thomann–Gimelstob 14:12 v pátém setu; Q1 Guzmán–Tieleman 8:6 ve třetím. V předchozích setech tiebreaky při 6:6 doloženy výsledky. Nepřenášet pozdější wimbledonský tiebreak při 12:12 ani současné pravidlo 10 bodů při 6:6.
 - Oficiální retrospektiva pořadatele potvrzuje zavedení povrchově upraveného mužského nasazení od 2002, s garantovaným nasazením nejlepších 32 dle žebříčku a změnou pořadí podle trávy za poslední dva roky. Oficiální mediální příručka 2015 uvádí vzorec body ATP + 100 % bodů z trávy za posledních 12 měsíců + 75 % bodů nejlepšího travního turnaje za předchozích 12 měsíců; bez samostatného dobového dokladu nepotvrzovat identické koeficienty a rozhodný den pro 2002. Úplný Grand Slam rulebook 2002 pro PR/LL, náhrady, seedování a bodové výjimky NEOVĚŘEN (WIM02-1/2/11/12).
 
 ### B — Body
@@ -42,5 +42,6 @@
 - WIM02-13 International Tennis Weekly 11.2.2002, dobová ATP Race tabulka (indexovaný text): https://www.yumpu.com/en/document/view/26739151/international-tennis-weekly-steve-g-tennis
 - WIM02-14 Oficiální Wimbledon Compendium 2019, str. 308–310, text a vizuální screenshot všech tří stran 2026-12-05: https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=308 ; https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=310
 - WIM02-15 Oficiální historie celkové dotace: https://www.wimbledon.com/en_GB/the_championships/prize_money_and_finance
+- WIM02-16 [Wimbledon Compendium 2018, s. 259–260](https://www.wimbledon.com/pdf/2018_Wimbledon_Compendium.pdf#page=259), Qualifying Competitions a Lucky Losers. Kontrola 12. 12. 2026 podle již evidované vizuální revize [ENT-02 v #2028](https://github.com/Jasmetk0/squash-tour-beta/blob/664de24f6d9d1d42d5b520db828746203df88e4d/docs/data/tennis_research/season_rules/1990-2002/entry_acceptance_audit.md). Rozlišuje standardní formát a dešťové výjimky. Úplný předpis konkrétního ročníku zůstává otevřený.
 - Originální ATP alternativní URL nedostupné: https://www.protennislive.com/posting/2002/540/mds.pdf ; https://www.protennislive.com/posting/2002/540/qs.pdf ; nahrazeny oficiálními pořadatelskými losy. Samostatné PDF bajty a SHA-256 nezískány.
 

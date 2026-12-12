@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 35
     env:
       REFERENCE: 37dc038adb02db794ec519279914943cb5f32a0c
-      GEN2: 642d8c09bc725dbabcad3acb667bc4e380603df5
+      GEN2: ff56e406c002fb9e84ec25a700d4fdfa974a6a60
       PYTHONHASHSEED: '0'
       BETA_ENGINE_MATCH_WORKERS: '0'
     steps:

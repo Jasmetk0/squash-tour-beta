@@ -128,6 +128,13 @@ class CalendarInitialWorldState(FrozenInput):
             )
         if self.initial_turn_pro is not None:
             evidence = self.initial_turn_pro
+            if evidence.history_branch_id is not None and (
+                self.run_calendar != RunCalendar.fax_default()
+                or self.lifecycle_policy.policy_id != "fax-opening-native.v1"
+                or self.world_package_id != "official_fax_world"
+                or self.bootstrap_seed != evidence.seed
+            ):
+                raise ValueError("Weekly opening v3 is restricted to the FAX test copy")
             expected = initial_turn_pro_evidence(
                 run_id=self.run_id,
                 run_calendar=self.run_calendar,
@@ -135,6 +142,7 @@ class CalendarInitialWorldState(FrozenInput):
                 model=evidence.model,
                 seed=evidence.seed,
                 sporting_bootstrap_policy=evidence.sporting_bootstrap_policy,
+                history_branch_id=evidence.history_branch_id,
             )
             if expected != evidence:
                 raise ValueError("Opening Turn Pro evidence differs from its recomputation")
@@ -147,7 +155,7 @@ class CalendarInitialWorldState(FrozenInput):
 
 def initial_turn_pro_evidence(
     *, run_id, run_calendar: RunCalendar, players, model: TurnProModelPolicy, seed,
-    sporting_bootstrap_policy=None,
+    sporting_bootstrap_policy=None, history_branch_id=None,
 ) -> InitialTurnProEvidence:
     """Master v87: who had already turned pro before opening Week 1 (pure)."""
     from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
@@ -158,6 +166,22 @@ def initial_turn_pro_evidence(
     if model.uses_self_perception:
         bootstrap = (PlayerSportingBootstrapPolicy.model_validate(sporting_bootstrap_policy)
                      if sporting_bootstrap_policy is not None else PlayerSportingBootstrapPolicy())
+
+    if history_branch_id is not None:
+        from beta_engine.application.fax_preseason import preseason_decisions
+
+        if bootstrap is None or model.decision_evidence is None:
+            raise ValueError("Weekly Turn Pro requires the recorded self-perception policy")
+        decisions = preseason_decisions(
+            run_id=run_id, branch_id=history_branch_id, players=players,
+            calendar=run_calendar, model=model, seed=seed, bootstrap=bootstrap,
+        )
+        return InitialTurnProEvidence(
+            schema_version="initial_turn_pro.v3", model=model, seed=seed,
+            sporting_bootstrap_policy=bootstrap.model_dump(mode="json"),
+            history_branch_id=history_branch_id,
+            professional_player_ids=tuple(d.player_id for d in decisions),
+        )
 
     def observation(player):
         if bootstrap is None:

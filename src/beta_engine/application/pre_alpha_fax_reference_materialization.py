@@ -7,6 +7,9 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_serializer, model_validator
 
+from beta_engine.application.fax_opening_population import (
+    FaxOpeningPopulation, prepare_opening_population,
+)
 from beta_engine.application.initial_official_ranking_publication import (
     InitialOfficialRankingPublicationService,
 )
@@ -67,6 +70,9 @@ class PreAlphaFaxReferenceRequest(BaseModel):
     automatic_retirement_age: int = Field(default=46, ge=16, le=120)
 
     opening_plan: dict[str, JsonValue] | None = None
+    opening_mode: Literal["native_v87.v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_serializer(mode="wrap")
     def serialize_request(self, handler):
@@ -78,6 +84,12 @@ class PreAlphaFaxReferenceRequest(BaseModel):
 
     @model_validator(mode="after")
     def validate_release_scale(self) -> PreAlphaFaxReferenceRequest:
+        if self.opening_mode and (
+            self.opening_plan is None or self.seed < 0 or self.seed >= 2**63
+            or self.target_pool_size > 10000 or self.automatic_retirement_age != 46
+            or self.best_n != 15
+        ):
+            raise ValueError("Native FAX opening requires the reviewed plan, native generation limits, retirement 46 and Best 15")
         if self.target_pool_size < FAX_ACCEPTANCE_MIN_INITIAL_PLAYERS:
             raise ValueError(
                 f"Copied-FAX release reference requires at least "
@@ -214,7 +226,7 @@ class PreAlphaFaxReferenceMaterializationService:
 
     def materialize(
         self, command: PreAlphaFaxReferenceMaterializeCommand
-    ) -> PreAlphaFaxReferenceMaterializationResult:
+    ) -> PreAlphaFaxReferenceMaterializationResult | FaxOpeningPopulation:
         # Review and install the SAME captured documents. Re-reading a live source
         # after creating the Run could otherwise install unreviewed changed bytes.
         world_document, calendar_document = self._documents(command.request)
@@ -283,11 +295,18 @@ class PreAlphaFaxReferenceMaterializationService:
             expected_state_fingerprint=calendar_preview.current_state_fingerprint,
             expected_preview_fingerprint=calendar_preview.preview_fingerprint,
         )
-        draft_service.save(
+        saved_calendar = draft_service.save(
             run_id=run.run_id,
             branch_id=branch_id,
             expected_draft_version=calendar_apply.draft_version,
         )
+        if command.request.opening_mode:
+            return prepare_opening_population(
+                self, command, run_id=run.run_id, branch_id=branch_id,
+                revision=saved_calendar.saved_revision,
+                calendar_document=calendar_document, world_document=world_document,
+                draft_service=draft_service,
+            )
 
         adoption_request = RunWorldInitialWorldAdoptionRequest(
             command_id=self.id_factory("fax-initial-world-command"),

@@ -1,0 +1,53 @@
+{
+ "checks": [
+  {
+   "name": "no_key_always_folds",
+   "ok": true
+  },
+  {
+   "name": "first_keyed_open_folds_then_attests",
+   "ok": true
+  },
+  {
+   "name": "attested_open_skips_fold_same_state",
+   "ok": true,
+   "fold": 0
+  },
+  {
+   "name": "other_key_folds",
+   "ok": true
+  },
+  {
+   "name": "tampered_mac_folds",
+   "ok": true
+  },
+  {
+   "name": "same_code_attestation_skips_fold",
+   "ok": true
+  },
+  {
+   "name": "other_validator_code_folds",
+   "ok": true
+  },
+  {
+   "name": "attestation_for_other_root_folds",
+   "ok": true
+  },
+  {
+   "name": "head_written_without_key_folds",
+   "ok": true
+  },
+  {
+   "name": "byte_tamper_refused_despite_attestation",
+   "ok": true,
+   "refused": "G2IntegrityError: Component b7f578375589 does not authenticate"
+  },
+  {
+   "name": "saved_head_attested_and_equal_to_folded_open",
+   "ok": true,
+   "head": "branch-fs-000031"
+  }
+ ],
+ "ok": true
+}
+EXIT 0

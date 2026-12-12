@@ -1,0 +1,99 @@
+{
+ "checks": [
+  {
+   "name": "fork_isolated_from_other_pointers",
+   "ok": true,
+   "fork1": "d57dda0d444d3fef4c6090b4b665507a5d022263826d849d359727aad1f5b1a2"
+  },
+  {
+   "name": "source_isolated_from_forks",
+   "ok": true,
+   "source": "e99072dab9462cce6d854854cc9fb355522fdcb95d353626810f44ee3dd1c8d7"
+  },
+  {
+   "name": "forks_are_distinct_heads",
+   "ok": true
+  },
+  {
+   "name": "fork_diverges_from_source",
+   "ok": true
+  },
+  {
+   "name": "origin_is_ancestor:fork-1",
+   "ok": true
+  },
+  {
+   "name": "no_foreign_revisions:fork-1",
+   "ok": true
+  },
+  {
+   "name": "origin_is_ancestor:fork-2",
+   "ok": true
+  },
+  {
+   "name": "no_foreign_revisions:fork-2",
+   "ok": true
+  },
+  {
+   "name": "origin_is_ancestor:branch",
+   "ok": true
+  },
+  {
+   "name": "no_foreign_revisions:branch",
+   "ok": true
+  },
+  {
+   "name": "forged_pointer_refused",
+   "ok": true,
+   "error": "Branch pointer names a revision of another Branch"
+  },
+  {
+   "name": "foreign_sporting_identity_refused",
+   "ok": true,
+   "error": "Branch pointer has no authenticated fork from this sporting Branch"
+  },
+  {
+   "name": "tampered_fork_header_refused",
+   "ok": true,
+   "error": "Revision fork-2-root header does not match its bound root"
+  }
+ ],
+ "results": {
+  "A.src": {
+   "checkpoint_fingerprint": "e99072dab9462cce6d854854cc9fb355522fdcb95d353626810f44ee3dd1c8d7",
+   "tour_fingerprint": "7aea0207792870f2f30940dbddb963bfa3398607edc715e01db72a33e026d7b6",
+   "head": "branch-fs-000031",
+   "head_root": "466a108ec9812c9347a8abfe65ba3a2a1b6a50841daa88d674de0817414b3905",
+   "content_hash": "239c70f6d99bb402f80013e420b43b5a9d118a64fb0555e7e850156496cee552"
+  },
+  "A.fork-1": {
+   "checkpoint_fingerprint": "d57dda0d444d3fef4c6090b4b665507a5d022263826d849d359727aad1f5b1a2",
+   "tour_fingerprint": "4494628525376b49bcba32127a520f29c82627b646a94b7431f389097ed20213",
+   "head": "fork-1-fs-000009",
+   "head_root": "95d20a0d42ce44dca02bab060c0f0b7ed2e37dddf7c6e63fe32ecd16ba2455df",
+   "content_hash": "44e346df8839a366db40a9cbda861350c3d80b12b9f0481b0f9a29f5fb6d18eb"
+  },
+  "A.fork-2": {
+   "checkpoint_fingerprint": "bc27851873d36a89d419cc17ea247d77ebd182f6b5b6f6d845b0fb897319f80a",
+   "tour_fingerprint": "6b54705f26b5fef87023c7220e2142f8611dde9505b00095d88d7d05477d038a",
+   "head": "fork-2-fs-000009",
+   "head_root": "bc0f8bbb6ba37cf433249a2da62044b6adf00db95ecc13e71f544a246ccc4d54",
+   "content_hash": "7c5125d4b668b587f59c9576d06ffcd29361d509c3bb694eee69bdc0640addb9"
+  },
+  "B.fork-1": {
+   "checkpoint_fingerprint": "d57dda0d444d3fef4c6090b4b665507a5d022263826d849d359727aad1f5b1a2",
+   "tour_fingerprint": "4494628525376b49bcba32127a520f29c82627b646a94b7431f389097ed20213",
+   "head": "fork-1-fs-000009",
+   "head_root": "95d20a0d42ce44dca02bab060c0f0b7ed2e37dddf7c6e63fe32ecd16ba2455df",
+   "content_hash": "44e346df8839a366db40a9cbda861350c3d80b12b9f0481b0f9a29f5fb6d18eb"
+  },
+  "C.src": {
+   "checkpoint_fingerprint": "e99072dab9462cce6d854854cc9fb355522fdcb95d353626810f44ee3dd1c8d7",
+   "tour_fingerprint": "7aea0207792870f2f30940dbddb963bfa3398607edc715e01db72a33e026d7b6",
+   "head": "branch-fs-000031",
+   "head_root": "466a108ec9812c9347a8abfe65ba3a2a1b6a50841daa88d674de0817414b3905",
+   "content_hash": "239c70f6d99bb402f80013e420b43b5a9d118a64fb0555e7e850156496cee552"
+  }
+ },
+ "ok": true
+}

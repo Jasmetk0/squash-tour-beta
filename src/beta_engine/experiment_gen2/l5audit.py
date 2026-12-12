@@ -1,0 +1,182 @@
+"""Gen II-L5 deferred audit pieces (K-20 for L5): re-derive stored facts from bytes.
+
+Each check streams closed segments one at a time (bounded memory, O(H) time)
+and compares a fact that the warm path trusts with its re-derivation:
+
+* ``audit_checkpoint``: the K-24 checkpoint fingerprint of a revision, i.e. the
+  production ``canonical_hash`` of the complete checkpoint (closed + window
+  events), and the stored SHA-256 state at the closed boundary.
+
+* ``replay_audit``: K-20 for L5. From the migration base (whose source was
+  opened with the complete production verification), every later revision's
+  stored step requests are executed again by the production services, and the
+  rebuilt revision must equal the stored one exactly: every component manifest,
+  the closed-history summary (all segment roots, the K-24 state, summary facts),
+  the steps and both fingerprints. Memory stays the window; time is O(H)
+  (the whole simulation runs again, matches included).
+
+* audit anchor (K-26): a successful replay records ``(revision, root, code
+  manifest)`` for its branch. The next replay starts there and re-executes only
+  the revisions written after it (O(new), not O(H)). An anchor is ignored as
+  STALE when the code/dependency manifest changed (``validator_manifest``) or
+  its revision is no longer on the branch lineage (the branch was rewound or
+  replaced); the replay then starts at the migration base again. The anchor has
+  no key: it is as trustworthy as write access to the store file (see the
+  Phase 8 report, K-26), which is why it only shortens a replay and never
+  replaces the production verification of the migration base.
+
+A failed check names the revision; nothing is repaired or re-signed.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+
+from beta_engine.experiment_gen2.l2 import CP_KEY
+from beta_engine.experiment_gen2.l5hash import CheckpointHash, checkpoint_suffix
+from beta_engine.experiment_gen2.l5store import ClosedSeq
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+
+def _canon(value) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+def audit_checkpoint(store, run_id, revision_id, root):
+    header = store.read_header(run_id, revision_id, root)
+    summary = store.get_json(header["summary"])
+    manifest = store.get_json(header["components"][CP_KEY])
+    frame = manifest["frame"]
+    part = manifest["seqs"]["cp.events"]
+    data = summary["closed"]["cp.events"]
+    seq = ClosedSeq("cp.events", data["base"], data["pages"], data["tail"])
+    root_text = store.get_blob(manifest["root_cp"]).encode()
+    state = hashlib.sha256(b'{"branch_id":' + _canon(frame["branch_id"]) + b',"competition_root":'
+                           + root_text + b',"events":[')
+    count = 0
+    for segment_digest in seq.segments(store):
+        segment = store.get_json(segment_digest)
+        texts = store.get_blobs(segment["elements"])
+        for digest in segment["elements"]:
+            state.update((b"," if count else b"") + texts[digest].encode())
+            count += 1
+    if count != seq.base:
+        raise G2IntegrityError(f"{revision_id}: closed events do not add up to their base")
+    suffix = checkpoint_suffix(type("F", (), frame))
+    saved = CheckpointHash.from_json(summary["cp_hash"], None)
+    boundary = state.copy()
+    boundary.update(suffix)
+    if saved.closed != count or saved.base.copy().update(suffix).hexdigest() != boundary.hexdigest():
+        raise G2IntegrityError(f"{revision_id}: stored checkpoint hash state differs from the closed events")
+    texts = store.get_blobs(part["window"])
+    for digest in part["window"]:
+        state.update((b"," if count else b"") + texts[digest].encode())
+        count += 1
+    actual = state.copy()
+    actual.update(suffix)
+    if actual.hexdigest() != header["checkpoint_fingerprint"]:
+        raise G2IntegrityError(f"{revision_id}: checkpoint fingerprint differs from its complete events")
+    return {"revision_id": revision_id, "events": count, "fingerprint": header["checkpoint_fingerprint"]}
+
+
+def lineage(store, run_id, branch_id):
+    """(revision_id, root) from the base revision (migration or fork point) to HEAD."""
+    rid, root = store.branch_head(run_id, branch_id)
+    chain = []
+    while rid is not None:
+        header = store.read_header(run_id, rid, root)
+        chain.append((rid, root))
+        if header.get("kind") == "g2_l5_migration":
+            break
+        rid, root = header.get("parent_revision_id"), header.get("parent_root")
+    if not chain or store.read_header(run_id, *chain[-1]).get("kind") != "g2_l5_migration":
+        raise G2IntegrityError("Lineage does not reach a migration base")
+    return chain[::-1]
+
+
+ANCHOR_FORMAT = "g2.l5.audit_anchor.v1"
+
+
+def _anchor_key(run_id, branch_id):
+    return f"audit_anchor:{run_id}:{branch_id}"
+
+
+def read_anchor(store, run_id, branch_id, chain=None):
+    """The usable anchor as an index into ``chain``, or (None, reason)."""
+    from beta_engine.experiment_gen2.attest import validator_manifest
+
+    row = store.db.execute("SELECT value FROM l5_meta WHERE key=?", (_anchor_key(run_id, branch_id),)).fetchone()
+    if row is None:
+        return None, "none"
+    anchor = json.loads(row[0])
+    if anchor.get("format") != ANCHOR_FORMAT:
+        return None, "foreign"
+    if anchor.get("manifest") != validator_manifest():
+        return None, "stale-code"
+    chain = chain if chain is not None else lineage(store, run_id, branch_id)
+    position = (anchor.get("revision_id"), anchor.get("root"))
+    if position not in chain:
+        return None, "stale-lineage"
+    return chain.index(position), "ok"
+
+
+def write_anchor(store, run_id, branch_id, revision_id, root, steps):
+    from beta_engine.experiment_gen2.attest import validator_manifest
+
+    value = json.dumps({"format": ANCHOR_FORMAT, "revision_id": revision_id, "root": root,
+                        "manifest": validator_manifest(), "replayed_steps": steps}, sort_keys=True)
+    store.db.execute("INSERT OR REPLACE INTO l5_meta VALUES (?, ?)", (_anchor_key(run_id, branch_id), value))
+
+
+def verification_status(store, run_id, branch_id, head):
+    """``audited`` when the K-26 anchor is HEAD; else how many revisions are unverified."""
+    chain = lineage(store, run_id, branch_id)
+    index, reason = read_anchor(store, run_id, branch_id, chain)
+    if index is None:
+        return {"status": "unverified", "anchor": reason, "unverified_revisions": len(chain) - 1}
+    pending = len(chain) - 1 - index
+    if chain[-1] != tuple(head):
+        return {"status": "unverified", "anchor": "head-moved", "unverified_revisions": pending}
+    return {"status": "audited" if not pending else "unverified", "anchor": reason,
+            "unverified_revisions": pending}
+
+
+def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_anchor=False, anchor=False):
+    """Re-execute stored steps; ``from_anchor`` resumes at a usable K-26 anchor, ``anchor`` records one."""
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    chain = lineage(store, run_id, branch_id)
+    start, reason = read_anchor(store, run_id, branch_id, chain) if from_anchor else (None, "not-used")
+    chain = chain[start or 0:]
+    base = store.read_header(run_id, *chain[0])
+    sporting = base.get("sporting_branch_id") or base["branch_id"]
+    rt = L5Runtime(store, run_id, sporting, pointer=branch_id)
+    rt._replay = True
+    rt._load_head(semantic=False, head=chain[0])
+    steps = 0
+    seen = {rid: store.read_header(run_id, rid, root) for rid, root in chain[:1]}
+    for count, (rid, root) in enumerate(chain[1:until], start=1):
+        header = store.read_header(run_id, rid, root)
+        seen[rid] = header
+        if header.get("kind") == "branch_restore_saved_revision":
+            # Restore copies an audited ancestor's window and summary: compare, then load it.
+            target = seen.get(header["change_summary"]["target_saved_revision_id"])
+            same = ("components", "summary", "tour_fingerprint", "checkpoint_fingerprint")
+            if target is None or any(header[k] != target[k] for k in same) or header["steps"]:
+                raise G2IntegrityError(f"Restore {rid} does not reproduce an audited ancestor")
+            rt._load_head(semantic=False, head=(rid, root))
+            if progress:
+                progress(count, rid)
+            continue
+        for digest in header["steps"]:
+            rt.execute(store.get_json(digest), journal=False)
+            steps += 1
+        rt.replay_check(header, root)
+        if progress:
+            progress(count, rid)
+    rt.close()
+    if anchor and until is None:
+        write_anchor(store, run_id, branch_id, *chain[-1], steps)
+    return {"revisions": len(chain[1:until]), "steps": steps, "head": chain[-1][0] if until is None else None,
+            "started_at": chain[0][0], "anchor": reason}

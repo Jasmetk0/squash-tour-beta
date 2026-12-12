@@ -1,0 +1,99 @@
+{
+ "history": {
+  "receipt": {
+   "equal": true,
+   "s": 0.0016,
+   "segments": 0
+  },
+  "edition": {
+   "equal": true,
+   "s": 0.0017,
+   "segments": 0
+  },
+  "ranking": {
+   "equal": true,
+   "s": 0.0008,
+   "closed_rankings": 62
+  },
+  "match_detail": {
+   "equal": true,
+   "s": 0.233,
+   "segments": 0,
+   "bytes": 584938,
+   "keys": [
+    "audit_reason",
+    "branch_id",
+    "canonical_projections",
+    "command_id",
+    "effective_health",
+    "effects",
+    "input_context",
+    "log_anchor_hash",
+    "match_id",
+    "operator_label",
+    "projection_policy",
+    "request_fingerprint"
+   ]
+  }
+ },
+ "fork": {
+  "main_untouched_by_fork": true,
+  "fork_untouched_by_main": true,
+  "same_week_same_sporting_outcome": false
+ },
+ "restore": {
+  "target": "g2-drive-000289",
+  "ancestors": 534,
+  "week_before": {
+   "calendar": {
+    "weeks_per_year": 52,
+    "season_start_year_week": 1,
+    "start_year": 2030,
+    "season_count": 2,
+    "schema_version": "run_calendar.v1"
+   },
+   "season_index": 1,
+   "week": 15
+  },
+  "week_restored": {
+   "calendar": {
+    "weeks_per_year": 52,
+    "season_start_year_week": 1,
+    "start_year": 2030,
+    "season_count": 2,
+    "schema_version": "run_calendar.v1"
+   },
+   "season_index": 0,
+   "week": 35
+  },
+  "week_after_one_more": {
+   "calendar": {
+    "weeks_per_year": 52,
+    "season_start_year_week": 1,
+    "start_year": 2030,
+    "season_count": 2,
+    "schema_version": "run_calendar.v1"
+   },
+   "season_index": 0,
+   "week": 36
+  },
+  "restore_s": 3.16
+ },
+ "replay_branch": {
+  "revisions": 538,
+  "steps": 773,
+  "head": "g2-drive-000571",
+  "started_at": "saved-revision-a66bf88f5da05b97b1402fcd66c1dbc0",
+  "anchor": "not-used",
+  "s": 113.1
+ },
+ "replay_fork-a": {
+  "revisions": 534,
+  "steps": 769,
+  "head": "g2-drive-000557",
+  "started_at": "saved-revision-a66bf88f5da05b97b1402fcd66c1dbc0",
+  "anchor": "not-used",
+  "s": 101.4
+ },
+ "pass": true
+}

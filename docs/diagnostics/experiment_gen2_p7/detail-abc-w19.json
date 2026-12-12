@@ -1,0 +1,62 @@
+{
+ "AB": {
+  "bytes": {
+   "A_raw": 141812824,
+   "B_lzma6": 9369672,
+   "B_zlib6": 15390336,
+   "B_zlib9": 14730658,
+   "B_zlib9_dict_prev": 14620456
+  },
+  "decode_seconds": {
+   "A_raw": 0.0,
+   "B_lzma6": 0.475,
+   "B_zlib6": 0.249,
+   "B_zlib9": 0.242,
+   "B_zlib9_dict_prev": 0.234
+  },
+  "lossless": true,
+  "matches": 180,
+  "per_match_bytes": {
+   "A_raw": 787849,
+   "B_lzma6": 52054,
+   "B_zlib6": 85502,
+   "B_zlib9": 81837,
+   "B_zlib9_dict_prev": 81225
+  }
+ },
+ "C": {
+  "compact_bytes": 10528120,
+  "compact_zlib_bytes": 1640642,
+  "manifest": "774cfbac77dcd5ca41208f6b3d253a36852fb7a7ceb578137dd8a43c92d0ab99",
+  "matches": 180,
+  "mismatch": [],
+  "seconds": 35.55,
+  "slots": 60
+ },
+ "C_archived_engine": {
+  "compact_bytes": 10528120,
+  "compact_zlib_bytes": 1640642,
+  "manifest": "774cfbac77dcd5ca41208f6b3d253a36852fb7a7ceb578137dd8a43c92d0ab99",
+  "matches": 180,
+  "mismatch": [],
+  "seconds": 33.979,
+  "slots": 60
+ },
+ "archive": {
+  "bytes": 1521109,
+  "files": 127,
+  "zlib9_bytes": 287540
+ },
+ "engine_manifest": {
+  "files": 127,
+  "fingerprint": "774cfbac77dcd5ca41208f6b3d253a36852fb7a7ceb578137dd8a43c92d0ab99",
+  "runtime": {
+   "implementation": "CPython",
+   "pydantic": "2.14.4",
+   "pydantic_core": "2.50.5",
+   "python": "3.13.18"
+  }
+ },
+ "slots": 60,
+ "store": "w19.l2"
+}

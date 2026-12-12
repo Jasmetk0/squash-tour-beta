@@ -1,0 +1,282 @@
+{
+  "crash_draft_before_commit": {
+    "cold_audit": {
+      "result": "accepted",
+      "value": {
+        "head": "saved-revision-a66bf88f5da05b97b1402fcd66c1dbc0",
+        "revisions": 23
+      }
+    },
+    "exit": 91,
+    "head_unchanged": true,
+    "recovery": null,
+    "save_after_recovery": null,
+    "seconds": 6.89
+  },
+  "crash_save_after_entries": {
+    "cold_audit": {
+      "result": "accepted",
+      "value": {
+        "head": "sec-k1-recovered",
+        "revisions": 24
+      }
+    },
+    "exit": 91,
+    "head_unchanged": true,
+    "recovery": {
+      "entries": 1,
+      "status": "recovered"
+    },
+    "save_after_recovery": {
+      "result": "accepted",
+      "value": "sec-k1-recovered"
+    },
+    "seconds": 8.3
+  },
+  "crash_save_after_revision": {
+    "cold_audit": {
+      "result": "accepted",
+      "value": {
+        "head": "sec-k1-recovered",
+        "revisions": 24
+      }
+    },
+    "exit": 91,
+    "head_unchanged": true,
+    "recovery": {
+      "entries": 1,
+      "status": "recovered"
+    },
+    "save_after_recovery": {
+      "result": "accepted",
+      "value": "sec-k1-recovered"
+    },
+    "seconds": 8.01
+  },
+  "crash_save_before_commit": {
+    "cold_audit": {
+      "result": "accepted",
+      "value": {
+        "head": "sec-k1-recovered",
+        "revisions": 24
+      }
+    },
+    "exit": 91,
+    "head_unchanged": true,
+    "recovery": {
+      "entries": 1,
+      "status": "recovered"
+    },
+    "save_after_recovery": {
+      "result": "accepted",
+      "value": "sec-k1-recovered"
+    },
+    "seconds": 7.67
+  },
+  "file_removed": {
+    "execute_after_remove": {
+      "error": "G2ConflictError: Gen II-L2 store file was removed underneath this runtime",
+      "result": "rejected"
+    },
+    "seconds": 1.53
+  },
+  "file_replaced": {
+    "execute_after_replace": {
+      "error": "G2ConflictError: Gen II-L2 store file was replaced underneath this runtime; reopen",
+      "result": "rejected"
+    },
+    "seconds": 1.22
+  },
+  "foreign_run": {
+    "open_other_run": {
+      "error": "G2IntegrityError: Branch does not exist in this Run",
+      "result": "rejected"
+    },
+    "seconds": 0.0
+  },
+  "forged_resigned_delta": {
+    "integrity_only_open": {
+      "result": "accepted",
+      "value": "sec-forged"
+    },
+    "seconds": 7.0,
+    "sporting_fold_open": {
+      "error": "ValueError: Native sporting week differs from genuine match counts/development",
+      "result": "rejected"
+    }
+  },
+  "multiprocess_race": {
+    "cold_audit": {
+      "result": "accepted",
+      "value": {
+        "head": "sec-w2r4",
+        "revisions": 38
+      }
+    },
+    "every_saved_command_in_head": true,
+    "revisions_added": 15,
+    "saved_total": 15,
+    "seconds": 22.84,
+    "workers": [
+      {
+        "conflicts": 0,
+        "errors": [],
+        "saved": [
+          "w0r0",
+          "w0r1",
+          "w0r2",
+          "w0r3",
+          "w0r4"
+        ],
+        "worker": 0
+      },
+      {
+        "conflicts": 1,
+        "errors": [],
+        "saved": [
+          "w1r0",
+          "w1r1",
+          "w1r2",
+          "w1r3",
+          "w1r4"
+        ],
+        "worker": 1
+      },
+      {
+        "conflicts": 2,
+        "errors": [],
+        "saved": [
+          "w2r0",
+          "w2r1",
+          "w2r2",
+          "w2r3",
+          "w2r4"
+        ],
+        "worker": 2
+      }
+    ]
+  },
+  "old_entry_corrupted_warm": {
+    "cold_open_integrity_only": {
+      "error": "G2IntegrityError: Ledger entry 58ef70701987 does not authenticate",
+      "result": "rejected"
+    },
+    "seconds": 1.54,
+    "warm_save": {
+      "result": "accepted",
+      "value": {
+        "change_summary": {
+          "kind": "calendar_tour_authority",
+          "summary": "Saved configured Tour, sporting state and Official ranking",
+          "tour_fingerprint": "bfb87880d1d990a191461134e5b10467464db1c38c625e13226d7459f17760b5"
+        },
+        "revision_id": "sec-o1",
+        "root": "b002518bee5caea8d230c2d3c82b8af61c5381fe90faf0c7f83f5b46c5c9a795",
+        "sequence": 24
+      }
+    }
+  },
+  "raw_bytes_corrupt_unchanged_blob": {
+    "cold_audit_after": {
+      "error": "G2IntegrityError: Component 4ee2cffedd0a does not authenticate",
+      "result": "rejected"
+    },
+    "component": "application_validation_slots",
+    "copies_flipped": 6,
+    "fresh_reader_sees_corruption": {
+      "error": "G2IntegrityError: Component 9b14379c7f8a does not authenticate",
+      "result": "rejected"
+    },
+    "seconds": 1.46,
+    "warm_save": {
+      "error": "G2IntegrityError: Component 9b14379c7f8a does not authenticate",
+      "result": "rejected"
+    }
+  },
+  "restore_then_continue": {
+    "cold_audit": {
+      "result": "accepted",
+      "value": {
+        "head": "sec-after-restore",
+        "revisions": 25
+      }
+    },
+    "components_equal_target": true,
+    "restore_non_ancestor": {
+      "error": "ValueError: Restore target is not an authenticated ancestor of this Branch HEAD",
+      "result": "rejected"
+    },
+    "restored": "sec-restore",
+    "seconds": 9.37
+  },
+  "rollback_and_retry": {
+    "cold_audit": {
+      "result": "accepted",
+      "value": {
+        "head": "sec-rb1",
+        "revisions": 24
+      }
+    },
+    "faulted_save": {
+      "error": "RuntimeError: g2 fault injection: save_after_revision",
+      "result": "rejected"
+    },
+    "head_unchanged_after_fault": true,
+    "retry": {
+      "result": "accepted",
+      "value": "sec-rb1"
+    },
+    "seconds": 4.65
+  },
+  "sqlite_commit_corrupts_unchanged_blob": {
+    "component": "application_validation_slots",
+    "head": "saved-revision-a66bf88f5da05b97b1402fcd66c1dbc0",
+    "save": {
+      "error": "G2IntegrityError: Component 9b14379c7f8a does not authenticate",
+      "result": "rejected"
+    },
+    "seconds": 1.53
+  },
+  "stale_handle_reload": {
+    "b_execute": {
+      "error": "ValueError: Source HEAD or sporting/Tour input changed; Save and review again",
+      "result": "rejected"
+    },
+    "b_head_now": "sec-a1",
+    "b_reloaded": true,
+    "seconds": 7.0
+  },
+  "stale_unsaved_conflict": {
+    "a_execute_save": {
+      "error": "G2ConflictError: Another Working Draft is open on this Branch; Save or recover it first",
+      "result": "rejected"
+    },
+    "b_next_step": {
+      "result": "accepted",
+      "value": {
+        "action": "create-edition",
+        "command_id": "sec-b2:create",
+        "manual_save_required": true
+      }
+    },
+    "b_save": {
+      "result": "accepted",
+      "value": {
+        "change_summary": {
+          "kind": "calendar_tour_authority",
+          "summary": "Saved configured Tour, sporting state and Official ranking",
+          "tour_fingerprint": "2264a4d9aeacffa1ec6ed84d88ebc92abd4177e26cae3e2ebbb736f324cc4ac1"
+        },
+        "revision_id": "sec-b1",
+        "root": "f099ccd840d2dcf0c479c24c820416940c6ea5fcda35bbb19013e1fc9673f401",
+        "sequence": 24
+      }
+    },
+    "head": "sec-b1",
+    "reopen_recovery": {
+      "entries": 1,
+      "status": "recovered"
+    },
+    "seconds": 4.27
+  }
+}

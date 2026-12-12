@@ -1,0 +1,290 @@
+{
+  "_summary": {
+    "failures": 0
+  },
+  "clean": {
+    "damage": {},
+    "levels": {
+      "l3-full": {
+        "expected_ok": true,
+        "head": "g2-drive-000285",
+        "levels": null,
+        "ok": true,
+        "pass": true,
+        "verified": true
+      },
+      "l4-defer": {
+        "expected_ok": true,
+        "head": "g2-drive-000285",
+        "levels": {
+          "decode": "complete",
+          "physical": "complete",
+          "semantic": "deferred: stream complete"
+        },
+        "ok": true,
+        "pass": true,
+        "verified": true
+      },
+      "l4-full": {
+        "expected_ok": true,
+        "head": "g2-drive-000285",
+        "levels": {
+          "decode": "complete",
+          "physical": "complete",
+          "semantic": "full"
+        },
+        "ok": true,
+        "pass": true,
+        "verified": true
+      },
+      "l4-none": {
+        "expected_ok": true,
+        "head": "g2-drive-000285",
+        "levels": {
+          "decode": "complete",
+          "physical": "complete",
+          "semantic": "none"
+        },
+        "ok": true,
+        "pass": true,
+        "verified": false
+      },
+      "l4-stream": {
+        "expected_ok": true,
+        "head": "g2-drive-000285",
+        "levels": {
+          "decode": "complete",
+          "physical": "complete",
+          "semantic": "stream"
+        },
+        "ok": true,
+        "pass": true,
+        "verified": true
+      }
+    }
+  },
+  "corrupt_ancestor_only_blob": {
+    "damage": {
+      "digest": "fa045dc6d9f5"
+    },
+    "levels": {
+      "l3-full": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Component fa045dc6d9f5 does not authenticate",
+        "ok": false,
+        "pass": true
+      },
+      "l4-defer": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Component fa045dc6d9f5 does not authenticate",
+        "ok": false,
+        "pass": true
+      },
+      "l4-full": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Component fa045dc6d9f5 does not authenticate",
+        "ok": false,
+        "pass": true
+      },
+      "l4-none": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Component fa045dc6d9f5 does not authenticate",
+        "ok": false,
+        "pass": true
+      },
+      "l4-stream": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Component fa045dc6d9f5 does not authenticate",
+        "ok": false,
+        "pass": true
+      }
+    }
+  },
+  "corrupt_closed_entry_bytes": {
+    "damage": {
+      "link": "9c8c3f57369a"
+    },
+    "levels": {
+      "l3-full": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Ledger entry 9c8c3f57369a does not authenticate",
+        "ok": false,
+        "pass": true
+      },
+      "l4-defer": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Ledger entry 9c8c3f57369a does not authenticate",
+        "ok": false,
+        "pass": true
+      },
+      "l4-full": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Ledger entry 9c8c3f57369a does not authenticate",
+        "ok": false,
+        "pass": true
+      },
+      "l4-none": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Ledger entry 9c8c3f57369a does not authenticate",
+        "ok": false,
+        "pass": true
+      },
+      "l4-stream": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Ledger entry 9c8c3f57369a does not authenticate",
+        "ok": false,
+        "pass": true
+      }
+    }
+  },
+  "deleted_chain_row": {
+    "damage": {
+      "deleted_position": 47
+    },
+    "levels": {
+      "l3-full": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Ledger entry 9fedf19bb5f1 is missing for this Run",
+        "ok": false,
+        "pass": true
+      },
+      "l4-defer": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Ledger entry 9fedf19bb5f1 is missing for this Run",
+        "ok": false,
+        "pass": true
+      },
+      "l4-full": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Ledger entry 9fedf19bb5f1 is missing for this Run",
+        "ok": false,
+        "pass": true
+      },
+      "l4-none": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Ledger entry 9fedf19bb5f1 is missing for this Run",
+        "ok": false,
+        "pass": true
+      },
+      "l4-stream": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Ledger entry 9fedf19bb5f1 is missing for this Run",
+        "ok": false,
+        "pass": true
+      }
+    }
+  },
+  "forged_closed_week_resigned": {
+    "damage": {
+      "events": 93,
+      "field": "\"match_sharpness\":",
+      "forged_index": 2
+    },
+    "levels": {
+      "l3-full": {
+        "error": "ValueError",
+        "expected_ok": false,
+        "message": "Native competition differs from complete confirmed history",
+        "ok": false,
+        "pass": true
+      },
+      "l4-defer": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Deferred sporting audit failed: ValueError: Native sporting history differs from its authenticated ledger entry",
+        "ok": false,
+        "pass": true
+      },
+      "l4-full": {
+        "error": "ValueError",
+        "expected_ok": false,
+        "message": "Native competition differs from complete confirmed history",
+        "ok": false,
+        "pass": true
+      },
+      "l4-none": {
+        "expected_ok": true,
+        "head": "sec-forged-closed-week",
+        "levels": {
+          "decode": "complete",
+          "physical": "complete",
+          "semantic": "none"
+        },
+        "ok": true,
+        "pass": true,
+        "verified": false
+      },
+      "l4-stream": {
+        "error": "ValueError",
+        "expected_ok": false,
+        "message": "Native sporting history differs from its authenticated ledger entry",
+        "ok": false,
+        "pass": true
+      }
+    }
+  },
+  "forged_last_event_resigned": {
+    "damage": {
+      "events": 93,
+      "field": "\"match_sharpness\":",
+      "forged_index": 92
+    },
+    "levels": {
+      "l3-full": {
+        "error": "ValueError",
+        "expected_ok": false,
+        "message": "Native sporting week differs from genuine match counts/development",
+        "ok": false,
+        "pass": true
+      },
+      "l4-defer": {
+        "error": "G2IntegrityError",
+        "expected_ok": false,
+        "message": "Deferred sporting audit failed: ValueError: Native sporting history differs from its authenticated ledger entry",
+        "ok": false,
+        "pass": true
+      },
+      "l4-full": {
+        "error": "ValueError",
+        "expected_ok": false,
+        "message": "Native sporting week differs from genuine match counts/development",
+        "ok": false,
+        "pass": true
+      },
+      "l4-none": {
+        "expected_ok": true,
+        "head": "sec-forged-last",
+        "levels": {
+          "decode": "complete",
+          "physical": "complete",
+          "semantic": "none"
+        },
+        "ok": true,
+        "pass": true,
+        "verified": false
+      },
+      "l4-stream": {
+        "error": "ValueError",
+        "expected_ok": false,
+        "message": "Native sporting history differs from its authenticated ledger entry",
+        "ok": false,
+        "pass": true
+      }
+    }
+  }
+}

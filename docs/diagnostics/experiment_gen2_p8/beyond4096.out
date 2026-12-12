@@ -1,0 +1,6 @@
+{"check": "production", "events": 48, "texts_canonical": true, "k24_equals_production": true, "production_fingerprint_s": 2.622}
+{"check": "beyond_4096", "events": 4500, "closed": 4496, "text_mb": 7551, "k24_equals_full": true, "k24_append_equals_full": true, "full_stream_s": 6.67, "k24_one_append_s": 0.0002}
+{"check": "beyond_4096", "events": 12000, "closed": 11996, "text_mb": 20142, "k24_equals_full": true, "k24_append_equals_full": true, "full_stream_s": 17.73, "k24_one_append_s": 0.0002}
+{"check": "segments", "elements": 5000, "pages": 1, "tail_segments": 15, "order_exact": true, "member_hits": true, "false_members": 0, "root_binds_pages": true, "bloom_positive_loads": 81}
+{"check": "segments", "elements": 20000, "pages": 4, "tail_segments": 57, "order_exact": true, "member_hits": true, "false_members": 0, "root_binds_pages": true, "bloom_positive_loads": 80}
+PASS

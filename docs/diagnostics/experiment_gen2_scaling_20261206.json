@@ -1,0 +1,262 @@
+[
+ {
+  "fixture": "p32c1-r23",
+  "revisions": 28,
+  "head_payload_chars": 8073827,
+  "logical_chars_all_revisions": 155455479,
+  "events": 6,
+  "reference": {
+   "one_process_per_operation": false,
+   "cold_inspect_s": 26.2732,
+   "execute_s": 4.3645,
+   "draft_inspect_s": 1.7155,
+   "save_s": 2.6301,
+   "inspect_after_save_s": 1.3102,
+   "restore_s": 13.4348,
+   "peak_rss_mib": 1376
+  },
+  "prototype": {
+   "import_s": 6.659,
+   "cold_open_integrity_s": 0.8560000000000001,
+   "cold_open_fold_s": 2.3171,
+   "inspect_s": 0.28015,
+   "save_projection_fingerprint_s": 0.01825,
+   "execute_s": 0.4943,
+   "save_s": 0.0241,
+   "audit_compat_hash_s": 0.0252,
+   "restore_s": 3.1299,
+   "peak_rss_mib_phase_a": 250,
+   "held_rss_mib_after_open": 190,
+   "peak_rss_mib_open_fold": 239,
+   "open_bytes_hashed": 20156609,
+   "open_entries_verified": 14,
+   "open_blobs_verified": 51,
+   "open_headers_verified": 28,
+   "step_io": {
+    "queries": 1
+   },
+   "save_io": {
+    "bytes_read": 3253583,
+    "bytes_hashed": 3253583,
+    "entries_verified": 2,
+    "blobs_verified": 1,
+    "headers_verified": 1,
+    "queries": 5
+   },
+   "store_bytes": 14999552
+  },
+  "production_db_bytes": null,
+  "equivalence_checks": {
+   "total": 20,
+   "passed": 20
+  }
+ },
+ {
+  "fixture": "n50",
+  "revisions": 50,
+  "head_payload_chars": 8073827,
+  "logical_chars_all_revisions": 364011610,
+  "events": 6,
+  "reference": {
+   "one_process_per_operation": false,
+   "cold_inspect_s": 48.4783,
+   "execute_s": 4.144,
+   "draft_inspect_s": 1.5146,
+   "save_s": 2.7955,
+   "inspect_after_save_s": 1.3038,
+   "restore_s": 13.5775,
+   "peak_rss_mib": 2334
+  },
+  "prototype": {
+   "import_s": 13.193,
+   "cold_open_integrity_s": 1.15265,
+   "cold_open_fold_s": 2.47745,
+   "inspect_s": 0.28025,
+   "save_projection_fingerprint_s": 0.019200000000000002,
+   "execute_s": 0.6184,
+   "save_s": 0.0224,
+   "audit_compat_hash_s": 0.0257,
+   "restore_s": 2.664,
+   "peak_rss_mib_phase_a": 253,
+   "held_rss_mib_after_open": 194,
+   "peak_rss_mib_open_fold": 241,
+   "open_bytes_hashed": 53352632,
+   "open_entries_verified": 25,
+   "open_blobs_verified": 62,
+   "open_headers_verified": 50,
+   "step_io": {
+    "queries": 1
+   },
+   "save_io": {
+    "bytes_read": 3253583,
+    "bytes_hashed": 3253583,
+    "entries_verified": 2,
+    "blobs_verified": 1,
+    "headers_verified": 1,
+    "queries": 5
+   },
+   "store_bytes": 48300032
+  },
+  "production_db_bytes": null,
+  "equivalence_checks": {
+   "total": 20,
+   "passed": 20
+  }
+ },
+ {
+  "fixture": "n100",
+  "revisions": 100,
+  "head_payload_chars": 8073827,
+  "logical_chars_all_revisions": 838002855,
+  "events": 6,
+  "reference": {
+   "one_process_per_operation": false,
+   "cold_inspect_s": 103.101,
+   "execute_s": 5.0502,
+   "draft_inspect_s": 2.2062,
+   "save_s": 4.0737,
+   "inspect_after_save_s": 1.9733,
+   "restore_s": 15.2048,
+   "peak_rss_mib": 4494
+  },
+  "prototype": {
+   "import_s": 31.664,
+   "cold_open_integrity_s": 1.1393499999999999,
+   "cold_open_fold_s": 2.3805,
+   "inspect_s": 0.268,
+   "save_projection_fingerprint_s": 0.0189,
+   "execute_s": 0.7556,
+   "save_s": 0.0284,
+   "audit_compat_hash_s": 0.0294,
+   "restore_s": 2.7691,
+   "peak_rss_mib_phase_a": 258,
+   "held_rss_mib_after_open": 199,
+   "peak_rss_mib_open_fold": 245,
+   "open_bytes_hashed": 128798178,
+   "open_entries_verified": 50,
+   "open_blobs_verified": 87,
+   "open_headers_verified": 100,
+   "step_io": {
+    "queries": 1
+   },
+   "save_io": {
+    "bytes_read": 3253584,
+    "bytes_hashed": 3253584,
+    "entries_verified": 2,
+    "blobs_verified": 1,
+    "headers_verified": 1,
+    "queries": 5
+   },
+   "store_bytes": 123981824
+  },
+  "production_db_bytes": null,
+  "equivalence_checks": {
+   "total": 20,
+   "passed": 20
+  }
+ },
+ {
+  "fixture": "n150",
+  "revisions": 150,
+  "head_payload_chars": 8073827,
+  "logical_chars_all_revisions": 1311994100,
+  "events": 6,
+  "reference": {
+   "one_process_per_operation": false,
+   "cold_inspect_s": 165.2094,
+   "execute_s": 6.3107,
+   "draft_inspect_s": 2.3096,
+   "save_s": 4.374,
+   "inspect_after_save_s": 2.0558,
+   "restore_s": 15.3582,
+   "peak_rss_mib": 6495
+  },
+  "prototype": {
+   "import_s": 46.636,
+   "cold_open_integrity_s": 1.31535,
+   "cold_open_fold_s": 2.6026499999999997,
+   "inspect_s": 0.26080000000000003,
+   "save_projection_fingerprint_s": 0.01865,
+   "execute_s": 0.5142,
+   "save_s": 0.02,
+   "audit_compat_hash_s": 0.0224,
+   "restore_s": 2.6966,
+   "peak_rss_mib_phase_a": 263,
+   "held_rss_mib_after_open": 204,
+   "peak_rss_mib_open_fold": 252,
+   "open_bytes_hashed": 204243773,
+   "open_entries_verified": 75,
+   "open_blobs_verified": 112,
+   "open_headers_verified": 150,
+   "step_io": {
+    "queries": 1
+   },
+   "save_io": {
+    "bytes_read": 3253584,
+    "bytes_hashed": 3253584,
+    "entries_verified": 2,
+    "blobs_verified": 1,
+    "headers_verified": 1,
+    "queries": 5
+   },
+   "store_bytes": 199671808
+  },
+  "production_db_bytes": null,
+  "equivalence_checks": {
+   "total": 20,
+   "passed": 20
+  }
+ },
+ {
+  "fixture": "w16",
+  "revisions": 97,
+  "head_payload_chars": 223508675,
+  "logical_chars_all_revisions": 10621575837,
+  "events": 42,
+  "reference": {
+   "one_process_per_operation": true,
+   "cold_inspect_s": 214.1083,
+   "execute_s": 275.0004,
+   "draft_inspect_s": 244.987,
+   "save_s": 336.8932,
+   "inspect_after_save_s": 203.6624,
+   "restore_s": null,
+   "peak_rss_mib": 6929
+  },
+  "prototype": {
+   "import_s": 322.789,
+   "cold_open_integrity_s": 21.78465,
+   "cold_open_fold_s": 72.32825,
+   "inspect_s": 1.01695,
+   "save_projection_fingerprint_s": 0.0615,
+   "execute_s": 1.8365,
+   "save_s": 0.1838,
+   "audit_compat_hash_s": 0.5802,
+   "restore_s": null,
+   "peak_rss_mib_phase_a": 3940,
+   "held_rss_mib_after_open": 1940,
+   "peak_rss_mib_open_fold": 3834,
+   "open_bytes_hashed": 706743642,
+   "open_entries_verified": 42,
+   "open_blobs_verified": 166,
+   "open_headers_verified": 97,
+   "step_io": {
+    "queries": 1
+   },
+   "save_io": {
+    "bytes_read": 25305671,
+    "bytes_hashed": 25305671,
+    "entries_verified": 2,
+    "blobs_verified": 1,
+    "headers_verified": 1,
+    "queries": 5
+   },
+   "store_bytes": 707858432
+  },
+  "production_db_bytes": null,
+  "equivalence_checks": {
+   "total": 17,
+   "passed": 17
+  }
+ }
+]

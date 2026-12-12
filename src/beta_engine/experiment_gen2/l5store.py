@@ -1,0 +1,440 @@
+"""EXPERIMENT — DO NOT MERGE. Gen II-L5 store: a content-addressed Merkle DAG.
+
+Physical layer of Gen II-L5 (Phase 8). Unlike the L2 hash chains, nothing has
+to be walked from the genesis to authenticate HEAD:
+
+* ``l5_blobs``: every value is stored once under ``sha256(canonical text)``,
+  zlib-compressed (lossless, variant B of Phase 7). Every read re-hashes the
+  inflated text against the digest it was asked for. ``compact_cold`` moves
+  closed (cold) blobs to xz/lzma: the digest is over the text, not the body, so
+  re-compression changes no root, no header and no fingerprint (Phase 8, §3).
+* A revision header names its parent root, the digest of each component
+  manifest and of the closed-history summary. ``root = sha256(header text)``;
+  the branch pointer stores (revision, root). Opening HEAD reads ONE header.
+* A component manifest lists the digests of its CURRENT window elements and,
+  per sequence, the closed prefix as ``base`` (element count) plus segment
+  pages. Closed elements are never loaded to open or step the runtime.
+* ``l5_index`` is an UNAUTHENTICATED locator cache (key -> segment). A hit is
+  always verified against an authenticated segment; a miss is never a proof of
+  absence (absence is decided by the authenticated per-page Bloom filters and
+  the exact key lists of the open page).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import lzma
+import os
+import sqlite3
+import zlib
+
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
+
+FORMAT_L5 = "g2.ledger.l5.v1"
+HEADER_L5 = "g2.l5.header.v1"
+MAX_BODY_BYTES = 1 << 31
+PAGE = int(os.environ.get("G2_L5_PAGE", "64"))  # segments per frozen page
+XZ_MAGIC = b"\xfd7zXZ\x00"  # cold-tier body; a zlib body starts with 0x78
+
+SCHEMA_L5 = """
+CREATE TABLE IF NOT EXISTS l5_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS l5_blobs(digest TEXT PRIMARY KEY, body BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS l5_revisions(
+  revision_id TEXT PRIMARY KEY, branch_id TEXT NOT NULL, sequence INTEGER NOT NULL,
+  root TEXT NOT NULL, header BLOB NOT NULL, UNIQUE (branch_id, sequence));
+CREATE TABLE IF NOT EXISTS l5_branches(
+  branch_id TEXT PRIMARY KEY, head_revision_id TEXT NOT NULL, head_root TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS l5_drafts(
+  branch_id TEXT NOT NULL, seq INTEGER NOT NULL, base_root TEXT NOT NULL,
+  parent_link TEXT NOT NULL, link TEXT NOT NULL, body BLOB NOT NULL, PRIMARY KEY (branch_id, seq));
+CREATE TABLE IF NOT EXISTS l5_index(
+  kind TEXT NOT NULL, key TEXT NOT NULL, segment TEXT NOT NULL, position INTEGER NOT NULL,
+  PRIMARY KEY (kind, key, segment));
+"""
+
+
+def digest_text(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+class Counters:
+    __slots__ = (
+        "blobs_read",
+        "blobs_written",
+        "bloom_positive",
+        "bytes_read",
+        "bytes_written",
+        "headers_read",
+        "index_hits",
+        "index_misses",
+        "scans",
+        "segments_loaded",
+    )
+
+    def __init__(self):
+        for name in self.__slots__:
+            setattr(self, name, 0)
+
+    def as_dict(self):
+        return {name: getattr(self, name) for name in self.__slots__}
+
+
+class L5Store:
+    def __init__(self, path, *, create=False, run_id="run"):
+        if not create and not os.path.exists(path):
+            raise FileNotFoundError(path)
+        self.path, self.run_id = str(path), run_id
+        self.db = sqlite3.connect(self.path, isolation_level=None)
+        self.db.execute("PRAGMA synchronous=FULL")
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.counters = Counters()
+        if os.environ.get("G2_L5_MAX_PAGES"):  # resilience test: a disk that is full
+            self.db.execute(f"PRAGMA max_page_count={int(os.environ['G2_L5_MAX_PAGES'])}")
+        if create:
+            self.db.executescript(SCHEMA_L5)
+            self.db.execute("INSERT OR IGNORE INTO l5_meta VALUES ('format', ?)", (FORMAT_L5,))
+            self.db.execute("INSERT OR IGNORE INTO l5_meta VALUES ('run_id', ?)", (run_id,))
+        row = self.db.execute("SELECT value FROM l5_meta WHERE key='format'").fetchone()
+        if row is None or row[0] != FORMAT_L5:
+            raise G2IntegrityError("Not a Gen II-L5 store")
+        stored_run = self.db.execute("SELECT value FROM l5_meta WHERE key='run_id'").fetchone()
+        if stored_run is None or stored_run[0] != run_id:
+            raise G2IntegrityError("Gen II-L5 store belongs to another Run")
+        stat = os.stat(self.path)
+        self.file_identity = (stat.st_dev, stat.st_ino)
+
+    # ------------------------------------------------------------ files
+    def assert_same_file(self):
+        try:
+            stat = os.stat(self.path)
+        except FileNotFoundError as exc:
+            raise G2ConflictError("Gen II-L5 store file was removed underneath this runtime") from exc
+        if (stat.st_dev, stat.st_ino) != self.file_identity:
+            raise G2ConflictError("Gen II-L5 store file was replaced underneath this runtime; reopen")
+
+    def fresh_reader(self):
+        reader = object.__new__(type(self))
+        reader.path, reader.run_id = self.path, self.run_id
+        reader.db = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, isolation_level=None)
+        reader.counters = self.counters
+        reader.file_identity = self.file_identity
+        return reader
+
+    def close(self):
+        self.db.close()
+
+    # ------------------------------------------------------------ blobs
+    def put_blob(self, text: str, digest: str | None = None) -> str:
+        raw = text.encode()
+        digest = digest or hashlib.sha256(raw).hexdigest()
+        body = zlib.compress(raw, 6)
+        cur = self.db.execute("INSERT OR IGNORE INTO l5_blobs VALUES (?, ?)", (digest, body))
+        if cur.rowcount:
+            self.counters.blobs_written += 1
+            self.counters.bytes_written += len(body)
+        return digest
+
+    def has_blob(self, digest):
+        return self.db.execute("SELECT 1 FROM l5_blobs WHERE digest=?", (digest,)).fetchone() is not None
+
+    def _inflate(self, digest, body):
+        try:
+            if body[:6] == XZ_MAGIC:
+                inflater = lzma.LZMADecompressor(format=lzma.FORMAT_XZ)
+                raw = inflater.decompress(body, MAX_BODY_BYTES)
+                if not inflater.eof or inflater.unused_data:
+                    raise G2IntegrityError(f"Blob {digest[:12]} is truncated or has trailing bytes")
+            else:
+                inflater = zlib.decompressobj()
+                raw = inflater.decompress(body, MAX_BODY_BYTES)
+                if inflater.unconsumed_tail or not inflater.eof or inflater.unused_data:
+                    raise G2IntegrityError(f"Blob {digest[:12]} is truncated or has trailing bytes")
+        except (zlib.error, lzma.LZMAError) as exc:
+            raise G2IntegrityError(f"Blob {digest[:12]} does not inflate") from exc
+        if hashlib.sha256(raw).hexdigest() != digest:
+            raise G2IntegrityError(f"Blob {digest[:12]} does not match its digest")
+        self.counters.blobs_read += 1
+        self.counters.bytes_read += len(raw)
+        return raw.decode()
+
+    def compact_cold(self, digests, *, preset=6, batch=64):
+        """Re-compress ``digests`` (closed history) as xz; lossless, root-neutral.
+
+        Each body is inflated and checked against its digest first; the new body is
+        verified to inflate to the same text before it replaces the old one. Batches
+        commit atomically, so an interruption leaves every blob in one valid codec.
+        """
+        before = after = done = 0
+        wanted = sorted(set(digests))
+        for i in range(0, len(wanted), batch):
+            chunk = wanted[i:i + batch]
+            marks = ",".join("?" * len(chunk))
+            rows = self.db.execute(f"SELECT digest, body FROM l5_blobs WHERE digest IN ({marks})", chunk).fetchall()
+            updates = []
+            for digest, body in rows:
+                before += len(body)
+                if body[:6] == XZ_MAGIC:
+                    after += len(body)
+                    continue
+                text = self._inflate(digest, body)
+                packed = lzma.compress(text.encode(), format=lzma.FORMAT_XZ, check=lzma.CHECK_NONE,
+                                       preset=preset)
+                if len(packed) >= len(body) or self._inflate(digest, packed) != text:
+                    after += len(body)
+                    continue
+                updates.append((packed, digest))
+                after += len(packed)
+            if updates:
+                self.db.execute("BEGIN IMMEDIATE")
+                self.db.executemany("UPDATE l5_blobs SET body=? WHERE digest=?", updates)
+                self.db.execute("COMMIT")
+                done += len(updates)
+        return {"blobs": len(wanted), "recompressed": done, "bytes_before": before, "bytes_after": after}
+
+    def get_blob(self, digest: str) -> str:
+        row = self.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()
+        if row is None:
+            raise G2IntegrityError(f"Blob {digest[:12]} is missing")
+        return self._inflate(digest, row[0])
+
+    def get_blobs(self, digests) -> dict:
+        out, wanted = {}, sorted(set(digests))
+        for i in range(0, len(wanted), 500):
+            chunk = wanted[i:i + 500]
+            marks = ",".join("?" * len(chunk))
+            rows = self.db.execute(f"SELECT digest, body FROM l5_blobs WHERE digest IN ({marks})", chunk)
+            for digest, body in rows:
+                out[digest] = self._inflate(digest, body)
+        missing = [d for d in wanted if d not in out]
+        if missing:
+            raise G2IntegrityError(f"Blob {missing[0][:12]} is missing")
+        return out
+
+    def get_json(self, digest):
+        return json.loads(self.get_blob(digest))
+
+    # ------------------------------------------------------------ revisions
+    def put_revision(self, header: dict) -> str:
+        text = u_text(header)
+        root = digest_text(text)
+        self.db.execute("INSERT INTO l5_revisions VALUES (?,?,?,?,?)",
+                        (header["revision_id"], header["branch_id"], header["sequence"], root, text.encode()))
+        return root
+
+    def read_header(self, run_id, revision_id, expected_root):
+        row = self.db.execute("SELECT branch_id, sequence, root, header FROM l5_revisions WHERE revision_id=?",
+                              (revision_id,)).fetchone()
+        if row is None:
+            raise G2IntegrityError(f"Revision {revision_id} is missing")
+        branch_id, sequence, root, raw = row
+        raw = raw.decode() if isinstance(raw, bytes) else raw
+        if digest_text(raw) != root or root != expected_root:
+            raise G2IntegrityError(f"Revision {revision_id} header does not match its bound root")
+        header = json.loads(raw)
+        if (header.get("format") != HEADER_L5 or header.get("run_id") != run_id
+                or header.get("revision_id") != revision_id or header.get("branch_id") != branch_id
+                or header.get("sequence") != sequence or u_text(header) != raw):
+            raise G2IntegrityError(f"Revision {revision_id} header identity is invalid")
+        self.counters.headers_read += 1
+        return header
+
+    def revision_root(self, revision_id):
+        row = self.db.execute("SELECT root FROM l5_revisions WHERE revision_id=?", (revision_id,)).fetchone()
+        return row[0] if row else None
+
+    def branch_head(self, run_id, branch_id):
+        row = self.db.execute("SELECT head_revision_id, head_root FROM l5_branches WHERE branch_id=?",
+                              (branch_id,)).fetchone()
+        if row is None:
+            raise G2IntegrityError(f"Branch {branch_id} has no HEAD")
+        return row
+
+    def move_branch(self, run_id, branch_id, revision_id, root, *, expected=None):
+        if expected is None:
+            self.db.execute("INSERT INTO l5_branches VALUES (?,?,?)", (branch_id, revision_id, root))
+            return
+        cur = self.db.execute(
+            "UPDATE l5_branches SET head_revision_id=?, head_root=? WHERE branch_id=? AND head_revision_id=? "
+            "AND head_root=?", (revision_id, root, branch_id, *expected))
+        if cur.rowcount != 1:
+            raise G2ConflictError("Branch HEAD changed; reopen and review again")
+
+    def revision_count(self):
+        return self.db.execute("SELECT count(*) FROM l5_revisions").fetchone()[0]
+
+    def revision_numbering(self):
+        """Revisions since the Run began: those of a migrated source count too."""
+        row = self.db.execute("SELECT value FROM l5_meta WHERE key='revision_offset'").fetchone()
+        return (int(row[0]) if row else 0) + self.revision_count()
+
+    def set_revision_offset(self, offset):
+        self.db.execute("INSERT OR REPLACE INTO l5_meta VALUES ('revision_offset', ?)", (str(int(offset)),))
+
+    # ------------------------------------------------------------ locator cache
+    def index_put(self, rows):
+        self.db.executemany("INSERT OR IGNORE INTO l5_index VALUES (?,?,?,?)", rows)
+
+    def index_get(self, kind, key):
+        return self.db.execute("SELECT segment, position FROM l5_index WHERE kind=? AND key=?",
+                               (kind, key)).fetchall()
+
+
+# ---------------------------------------------------------------- Bloom filter
+
+class Bloom:
+    """Deterministic Bloom filter; its bytes are part of an authenticated page."""
+
+    def __init__(self, m_bits, k, bits=None):
+        self.m, self.k = m_bits, k
+        self.bits = bytearray(bits) if bits is not None else bytearray((m_bits + 7) // 8)
+
+    @classmethod
+    def for_keys(cls, keys):
+        n = max(1, len(keys))
+        m = max(1024, n * 16)  # ~0.05 % false positives at k = 11
+        bloom = cls(m, 11)
+        for key in keys:
+            bloom.add(key)
+        return bloom
+
+    def _positions(self, key):
+        h = hashlib.sha256(key.encode()).digest()
+        a, b = int.from_bytes(h[:8], "big"), int.from_bytes(h[8:16], "big") | 1
+        return ((a + i * b) % self.m for i in range(self.k))
+
+    def add(self, key):
+        for p in self._positions(key):
+            self.bits[p >> 3] |= 1 << (p & 7)
+
+    def __contains__(self, key):
+        return all(self.bits[p >> 3] & (1 << (p & 7)) for p in self._positions(key))
+
+    def to_json(self):
+        import base64
+
+        return {"m": self.m, "k": self.k, "bits": base64.b64encode(bytes(self.bits)).decode()}
+
+    @classmethod
+    def from_json(cls, data):
+        import base64
+
+        return cls(data["m"], data["k"], base64.b64decode(data["bits"]))
+
+
+# ---------------------------------------------------------------- closed sequences
+
+class ClosedSeq:
+    """Authenticated closed prefix of one logical sequence.
+
+    ``base`` closed elements in segments; ``pages`` are frozen page digests
+    (each page: ``PAGE`` segment digests + a Bloom filter of their keys);
+    ``tail`` the segment digests of the open page. ``root`` commits to all.
+    ``tail_keys`` (RAM) are the exact keys of the open page's segments.
+    """
+
+    __slots__ = ("base", "blooms", "name", "pages", "tail", "tail_keys")
+
+    def __init__(self, name, base=0, pages=(), tail=()):
+        self.name, self.base = name, base
+        self.pages, self.tail = list(pages), list(tail)
+        self.tail_keys = set()
+        self.blooms = []  # (page digest, Bloom)
+
+    def to_json(self):
+        return {"base": self.base, "pages": list(self.pages), "tail": list(self.tail)}
+
+    @property
+    def root(self):
+        return digest_text(u_text({"seq": self.name, **self.to_json()}))
+
+    def copy(self):
+        out = ClosedSeq(self.name, self.base, self.pages, self.tail)
+        out.tail_keys, out.blooms = set(self.tail_keys), list(self.blooms)
+        return out
+
+    def load(self, store, *, keys=True):
+        """Authenticate and load the open page's keys and the frozen pages' Bloom filters."""
+        if not keys:
+            return
+        for digest in self.tail:
+            segment = store.get_json(digest)
+            self._check_segment(segment)
+            self.tail_keys.update(segment.get("keys", ()))
+        for digest in self.pages:
+            page = store.get_json(digest)
+            if page.get("kind") != "g2.l5.page.v1" or page.get("seq") != self.name:
+                raise G2IntegrityError("Segment page has a foreign identity")
+            self.blooms.append((digest, Bloom.from_json(page["bloom"])))
+
+    def _check_segment(self, segment):
+        if segment.get("kind") != "g2.l5.segment.v1" or segment.get("seq") != self.name:
+            raise G2IntegrityError("Closed segment has a foreign identity")
+
+    def append(self, store, elements, keys, *, start):
+        """Close ``elements`` (digests) as one new segment; returns the segment digest."""
+        if start != self.base:
+            raise G2IntegrityError("Closed segment does not continue its sequence")
+        segment = {"kind": "g2.l5.segment.v1", "seq": self.name, "start": start,
+                   "elements": list(elements), "keys": sorted(keys)}
+        digest = store.put_blob(u_text(segment))
+        self.tail.append(digest)
+        self.tail_keys.update(keys)
+        self.base += len(elements)
+        if len(self.tail) >= PAGE:
+            self._freeze(store)
+        return digest
+
+    def _freeze(self, store):
+        keys = sorted(self.tail_keys)
+        bloom = Bloom.for_keys(keys)
+        page = {"kind": "g2.l5.page.v1", "seq": self.name, "segments": list(self.tail), "bloom": bloom.to_json()}
+        digest = store.put_blob(u_text(page))
+        self.pages.append(digest)
+        self.blooms.append((digest, bloom))
+        self.tail, self.tail_keys = [], set()
+
+    def contains(self, store, key):
+        """Exact, authenticated membership of ``key`` among the closed keys."""
+        if key in self.tail_keys:
+            return True
+        for digest, bloom in self.blooms:
+            if key in bloom:
+                store.counters.bloom_positive += 1
+                page = store.get_json(digest)
+                for seg_digest in page["segments"]:
+                    segment = store.get_json(seg_digest)
+                    store.counters.segments_loaded += 1
+                    if key in segment.get("keys", ()):
+                        return True
+        return False
+
+    def segments(self, store):
+        """All closed segment digests in order (reads the frozen pages)."""
+        out = []
+        for digest in self.pages:
+            out.extend(store.get_json(digest)["segments"])
+        return out + list(self.tail)
+
+    def element_digests(self, store):
+        """All closed element digests in order (O(H): audit / replay only)."""
+        out = []
+        for digest in self.segments(store):
+            segment = store.get_json(digest)
+            self._check_segment(segment)
+            if segment["start"] != len(out):
+                raise G2IntegrityError("Closed segments are not contiguous")
+            out.extend(segment["elements"])
+        if len(out) != self.base:
+            raise G2IntegrityError("Closed segments do not add up to their base")
+        return out
+
+
+def closed_digests(store, run_id, branch_id):
+    """Element digests of every closed sequence at a branch HEAD (cold tier; O(H) listing)."""
+    rid, root = store.branch_head(run_id, branch_id)
+    summary = store.get_json(store.read_header(run_id, rid, root)["summary"])
+    out = []
+    for name, data in summary["closed"].items():
+        out.extend(ClosedSeq(name, data["base"], data["pages"], data["tail"]).element_digests(store))
+    return out

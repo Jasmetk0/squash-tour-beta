@@ -1,0 +1,43 @@
+{
+ "checks": [
+  {
+   "name": "texts_evicted",
+   "ok": true,
+   "evicted_texts": 6,
+   "of": 12
+  },
+  {
+   "name": "head_snapshot_texts_evicted",
+   "ok": true
+  },
+  {
+   "name": "rehydrated_have_logs",
+   "ok": true,
+   "matches": 12
+  },
+  {
+   "name": "content_hash_equal",
+   "ok": true,
+   "hash": "15f9ecf5fc7dfb93352516203bb29f52c0548987aa7d4816a92855a70fbbc761"
+  },
+  {
+   "name": "rehydrated_equal_full",
+   "ok": true,
+   "compared": 12
+  },
+  {
+   "name": "tampered_detail_refused",
+   "ok": true,
+   "error": "Ledger entry 7ba875c03298 does not authenticate"
+  },
+  {
+   "name": "restored_body_rehydrates",
+   "ok": true
+  }
+ ],
+ "open_evicted_s": 6.358,
+ "compat_hash_evicted_s": 0.035,
+ "rehydrate_s_per_match": 0.0847,
+ "ok": true
+}
+EXIT 0

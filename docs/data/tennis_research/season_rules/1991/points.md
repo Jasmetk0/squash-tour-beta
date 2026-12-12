@@ -122,6 +122,22 @@ Pokud by dobový výpis ATP zahrnoval jen základ za dosažené kolo a tyto př�
 
 Pokud by pouze hráči se značkou Q získali bonus za postup, přechod od obou přepisů EN k oběma přepisům TennisTemple by připsal Engelovi 6 nebo 7 a ubral Furlanovi 6. Součet by zůstal shodný nebo se zvýšil o bod. V obou případech by se změnil výpis **obou hráčů**. Podobně v [Palermu](https://github.com/Jasmetk0/squash-tour-beta/blob/63830ef04b4468e40c52012d2d9abf3cb0bb23aa/docs/data/tennis_research/seasons/1991/profiles/palermo.md) u Diega Péreze je značka Q doložená v archivu, ale pracovní třídy se liší v sazbě za jeho postup.
 
+### Pět sporných vstupů a příděl za postup, 12. 12. 2026
+
+[Kontrola vstupních značek](../1990-2002/entry_acceptance_audit.md) dává 32 různých kombinací čtení pěti edic. Pro výpočet měnit pouze příplatek za řádný postup z Q. Základ Main a ostatní turnaje ponechat beze změny. Sazbu pro náhradníka ani příplatek za výhry v kvalifikaci tím neověřujeme.
+
+| Přechod od výchozího čtení k alternativě | Změna počtu Q | Změna bodů za postup v pracovním modelu |
+|---|---:|---:|
+| [Rotterdam](https://github.com/Jasmetk0/squash-tour-beta/blob/c0ecd22e7260d603274b0667fd4b023b643bdf7b/docs/data/tennis_research/seasons/1991/profiles/rotterdam.md), vypustit obě sporné značky | −2 | −16 |
+| [Newport](https://github.com/Jasmetk0/squash-tour-beta/blob/c0ecd22e7260d603274b0667fd4b023b643bdf7b/docs/data/tennis_research/seasons/1991/profiles/newport.md), použít hlavičku | −2 | −12 |
+| [Umag](https://github.com/Jasmetk0/squash-tour-beta/blob/c0ecd22e7260d603274b0667fd4b023b643bdf7b/docs/data/tennis_research/seasons/1991/profiles/umag.md), přesunout jednoho hráče do LL | −1 | −6 |
+| [Hamburk](https://github.com/Jasmetk0/squash-tour-beta/blob/c0ecd22e7260d603274b0667fd4b023b643bdf7b/docs/data/tennis_research/seasons/1991/profiles/hamburg.md), přidat Engela | +1 | +6 nebo +7 |
+| [Hilversum](https://github.com/Jasmetk0/squash-tour-beta/blob/c0ecd22e7260d603274b0667fd4b023b643bdf7b/docs/data/tennis_research/seasons/1991/profiles/belgrade_2012.md), vynechat Furlana | −1 | −6 |
+
+Každý řádek použít buď jednou, nebo vůbec. Změny sčítat proti 347 značkám v 71 edicích, v každém výpočtu držet jednu a tutéž třídu Hamburku. Například při 346 značkách existuje pět kombinací. S Hamburkem +6 jsou možné rozdíly −10 nebo −6, s Hamburkem +7 vycházejí −9, −6 nebo −5. Ztráta jedné značky v součtu tedy sama neříká, kterým hráčům se změnil příděl ani o kolik. Jde o body před výběrem výsledků do žebříčku. Výpočet nepředjímá skutečný příděl.
+
+**Dva další odlišné případy.** Ve [Stockholmu](https://github.com/Jasmetk0/squash-tour-beta/blob/c0ecd22e7260d603274b0667fd4b023b643bdf7b/docs/data/tennis_research/seasons/1991/profiles/stockholm.md) už Engelův postup podporuje dobová zpráva. Značka z této události neřeší jeho případ v Hamburku. V [Queen’s Clubu](https://github.com/Jasmetk0/squash-tour-beta/blob/c0ecd22e7260d603274b0667fd4b023b643bdf7b/docs/data/tennis_research/seasons/1991/profiles/queens_club.md) má Keil dvě vyhraná utkání v Main před porážkou v R16. K jejich případným bonusům přičítat postup z Q jen jednou. Sporný počet setů proti Baurovi počet postupů nemění.
+
 ## Který údaj rozliší bodové varianty 1990 a 1991
 
 **Kontrola 12. 12. 2026 před doplněním Basileje.** Pro ověření sporné třídy hledat především **samostatný bodový základ poraženého čtvrtfinalisty**. Mezi variantami téže edice je různý ve všech 77 případech. V přepisu sezony 1990 se navíc tato položka shoduje s pracovním výběrem podle vítěze ve všech 74 vyřazovacích turnajích ATP. U osmifinále se oba přepisy rozcházejí v 15 případech. Výběr podkladu pro archivní kontrolu sám o sobě nepotvrzuje dobový předpis.

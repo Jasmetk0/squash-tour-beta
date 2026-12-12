@@ -1,0 +1,25 @@
+{"op": "start", "head": ["g2-drive-002610", "4aba04b956a686045d54072ac50d660a6590302404a4d86c7f484fdb91aa37c9"], "utc": "2026-12-12T04:50:17Z"}
+{"op": "progress", "revisions": 100, "head": "g2-drive-000368", "s": 70.40055555100116, "cpu": 51.234903177, "matches": 224, "blocks": 5988388, "VmHWM": 1127284, "VmRSS": 1099492}
+{"op": "progress", "revisions": 200, "head": "g2-drive-000468", "s": 146.0657303299995, "cpu": 106.438256365, "matches": 448, "blocks": 6204154, "VmHWM": 1186740, "VmRSS": 1152000}
+{"op": "progress", "revisions": 300, "head": "g2-drive-000568", "s": 232.04265811500227, "cpu": 167.216122247, "matches": 672, "blocks": 6570537, "VmHWM": 1250460, "VmRSS": 1182584}
+{"op": "progress", "revisions": 400, "head": "g2-drive-000668", "s": 327.4370745590022, "cpu": 233.963047558, "matches": 896, "blocks": 6742116, "VmHWM": 1311556, "VmRSS": 1223616}
+{"op": "progress", "revisions": 500, "head": "g2-drive-000768", "s": 435.64463661600166, "cpu": 308.977274506, "matches": 1120, "blocks": 7189243, "VmHWM": 1383860, "VmRSS": 1306608}
+{"op": "progress", "revisions": 600, "head": "g2-drive-000868", "s": 554.3858934279997, "cpu": 391.917995149, "matches": 1344, "blocks": 7182966, "VmHWM": 1442624, "VmRSS": 1330784}
+{"op": "progress", "revisions": 700, "head": "g2-drive-000968", "s": 687.1951468320003, "cpu": 483.125489501, "matches": 1568, "blocks": 7580652, "VmHWM": 1481772, "VmRSS": 1385660}
+{"op": "progress", "revisions": 800, "head": "g2-drive-001068", "s": 821.7202185860006, "cpu": 576.633064102, "matches": 1792, "blocks": 7721101, "VmHWM": 1535296, "VmRSS": 1419152}
+{"op": "progress", "revisions": 900, "head": "g2-drive-001168", "s": 910.196969771001, "cpu": 641.270989051, "matches": 1904, "blocks": 2213095, "VmHWM": 1554720, "VmRSS": 1427932}
+{"op": "progress", "revisions": 1000, "head": "g2-drive-001268", "s": 1057.0465681599999, "cpu": 742.98594059, "matches": 2128, "blocks": 2138020, "VmHWM": 1597328, "VmRSS": 1468556}
+{"op": "progress", "revisions": 1100, "head": "g2-drive-001368", "s": 1208.89909137, "cpu": 848.507850124, "matches": 2352, "blocks": 2045722, "VmHWM": 1641940, "VmRSS": 1497852}
+{"op": "progress", "revisions": 1200, "head": "g2-drive-001468", "s": 1370.7818510890029, "cpu": 960.19531726, "matches": 2576, "blocks": 1935905, "VmHWM": 1681384, "VmRSS": 1551608}
+{"op": "progress", "revisions": 1300, "head": "g2-drive-001568", "s": 1544.215278959, "cpu": 1080.605174837, "matches": 2800, "blocks": 5570027, "VmHWM": 1748436, "VmRSS": 1596912}
+{"op": "progress", "revisions": 1400, "head": "g2-drive-001668", "s": 1720.3551993960027, "cpu": 1203.327055109, "matches": 3024, "blocks": 8784821, "VmHWM": 1760360, "VmRSS": 1638516}
+{"op": "progress", "revisions": 1500, "head": "g2-drive-001768", "s": 1908.4609886690014, "cpu": 1334.701092541, "matches": 3248, "blocks": 9019837, "VmHWM": 1822984, "VmRSS": 1712836}
+{"op": "progress", "revisions": 1600, "head": "g2-drive-001868", "s": 2104.592116193002, "cpu": 1469.53958829, "matches": 3472, "blocks": 8965535, "VmHWM": 1865992, "VmRSS": 1739352}
+{"op": "progress", "revisions": 1700, "head": "g2-drive-001968", "s": 2304.894438145002, "cpu": 1610.067340613, "matches": 3696, "blocks": 9198432, "VmHWM": 1885220, "VmRSS": 1785320}
+{"op": "progress", "revisions": 1800, "head": "g2-drive-002068", "s": 2508.695460160001, "cpu": 1752.742385581, "matches": 3920, "blocks": 9352268, "VmHWM": 1894132, "VmRSS": 1819776}
+{"op": "progress", "revisions": 1900, "head": "g2-drive-002168", "s": 2724.1913161190023, "cpu": 1904.365335105, "matches": 4144, "blocks": 9623412, "VmHWM": 1947644, "VmRSS": 1872104}
+{"op": "progress", "revisions": 2000, "head": "g2-drive-002268", "s": 2945.2105866560014, "cpu": 2058.581689664, "matches": 4368, "blocks": 9729987, "VmHWM": 1976164, "VmRSS": 1863928}
+{"op": "progress", "revisions": 2100, "head": "g2-drive-002368", "s": 3176.240340665001, "cpu": 2220.288985977, "matches": 4592, "blocks": 9945685, "VmHWM": 2020792, "VmRSS": 1903088}
+{"op": "progress", "revisions": 2200, "head": "g2-drive-002468", "s": 3320.408709258001, "cpu": 2328.075813157, "matches": 4704, "blocks": 3060525, "VmHWM": 2048388, "VmRSS": 1923432}
+{"op": "progress", "revisions": 2300, "head": "g2-drive-002568", "s": 3558.4940591350023, "cpu": 2494.025269999, "matches": 4928, "blocks": 2871791, "VmHWM": 2067768, "VmRSS": 1948804}
+{"op": "replayed", "wall": 3674.6041072650005, "cpu": 2573.137875516, "result": {"revisions": 2342, "steps": 3782, "head": "g2-drive-002610", "started_at": "g2-drive-000268", "anchor": "not-used"}, "pool": {"slots": 135, "matches": 5040, "restarts": 0, "parent_fallback": 0, "transfer_bytes": 13392185290, "seconds": 1422.9835179239926, "checked": 0, "worker_hwm_mb": 1942}, "blocks": 1980129, "VmHWM": 2093616, "VmRSS": 1964420}

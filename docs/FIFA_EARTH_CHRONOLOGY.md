@@ -1,5 +1,9 @@
 # FIFA Earth historical evidence audit
 
+The totals and value-preservation checks below describe the evidence pass
+through `ed26f3a9`. See [the four subsequent numerical revisions](FIFA_EARTH_ENDPOINTS.md)
+for KIR, MNP, PRK and TUV, current totals and reproduction steps.
+
 This is an internal research correction. It changes evidence attached to new
 World imports. Saved Runs own their existing snapshots. The engine's rating
 resolution, population inputs and sporting rules are unchanged.

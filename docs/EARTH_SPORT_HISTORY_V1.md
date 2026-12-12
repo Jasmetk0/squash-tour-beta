@@ -1,9 +1,16 @@
 # Earth sport histories — implementation and research boundary
 
+## FIFA Earth numerical review — 12 December 2026
+
+[Four retrospective models](FIFA_EARTH_ENDPOINTS.md) revise KIR, MNP, PRK and TUV
+on top of the evidence pass below. They preserve 60 authored anchor values,
+change 1,622 intermediate estimates and keep low confidence throughout.
+This review supersedes earlier totals for FIFA Earth.
+
 ## FIFA Earth chronology — 12 December 2026
 
 The [FIFA evidence audit](FIFA_EARTH_CHRONOLOGY.md) supersedes the earlier
-FIFA counts below. It records the current coverage, timing flags and
+FIFA counts below. It records the earlier coverage, timing flags and
 reproduction commands. Reviewed histories preserve the numerical estimates
 and their interpolation endpoints. The Run test verifies their evidence and
 confidence after Preview, selection, Save and SQLite reopen.

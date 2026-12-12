@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-endpoints-fifa-prk-school-2019-v1",
+  "source_id": "fifa-prk-school-2019",
+  "relative_path": "observations/normalized/fifa_endpoints_fifa_prk_school_2019_v1.json",
+  "sha256": "03c0780852038d0ebd4e1781a7d0caccd4dbabcde158fe4398804ab0ab566844",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-endpoints-manual-review-2026-12-12"
+}

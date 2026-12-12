@@ -2,8 +2,9 @@
 
 ## FIFA Earth evidence update — 12 December 2026
 
-[Chronology audit and regeneration](../../docs/FIFA_EARTH_CHRONOLOGY.md)
-give the current counts for the combined inline and sharded inputs.
+[Four retrospective models and regeneration](../../docs/FIFA_EARTH_ENDPOINTS.md)
+give the latest combined counts and the numerical impact on KIR, MNP, PRK
+and TUV after the [chronology audit](../../docs/FIFA_EARTH_CHRONOLOGY.md).
 All 108,000 FIFA ratings remain estimates. The earlier FIFA counts
 below are dated baseline evidence.
 

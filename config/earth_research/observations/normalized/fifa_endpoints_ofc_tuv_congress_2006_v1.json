@@ -1,0 +1,45 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-endpoints-ofc-tuv-congress-2006-v1",
+  "source_id": "ofc-tuv-congress-2006",
+  "source_url": "https://www.oceaniafootball.com/archives-18369/",
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-endpoints-manual-review-2026-12-12",
+  "scope": "One of two accounts of Tuvalu admission to OFC as an associate.",
+  "limitations": "The OFC account published in 2009 gives a different date. Keep the two claims together and the effective date unresolved.",
+  "observations": [
+    {
+      "observation_id": "fifa-endpoints-ofc-tuv-congress-2006-v1#tuv-claim-2006",
+      "source_id": "ofc-tuv-congress-2006",
+      "source_entity": "Tuvalu football association",
+      "earth_country_code": "TUV",
+      "historical_entity": "Tuvalu",
+      "observation_year": 2006,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "The Congress report includes Tuvalu among four associate admissions in 2006.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "territory",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "Congress paragraph on admission of four associations",
+      "definition_notes": "Manual structural context only. No direct measurement of any game rating.",
+      "quality_flags": [
+        "context_only",
+        "disputed_date"
+      ]
+    }
+  ]
+}

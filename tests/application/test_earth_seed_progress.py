@@ -67,9 +67,22 @@ _RETROSPECTIVE_ATP_FUTURE_ANCHORS = {
 
 
 def _assert_rating_anchor_timing(world_id: str, code: str, year: int, rating) -> None:
-    """Keep future anchors forbidden except for explicitly reviewed retrospective ATP models."""
+    """Only explicitly reviewed retrospective models may use a later numeric endpoint."""
 
     if max(rating.anchor_years) <= year:
+        return
+
+    if world_id == "fifa_earth":
+        knots = {
+            "KIR": (1955, 2026), "MNP": (1955, 2000, 2026),
+            "PRK": (1955, 2026), "TUV": (1955, 1978, 2026),
+        }
+        assert code in knots
+        assert rating.calibration_model_id == f"fifa-earth-{code.lower()}-reviewed-structure.v2"
+        assert year not in knots[code]
+        assert rating.anchor_years == [
+            max(y for y in knots[code] if y < year), min(y for y in knots[code] if y > year)
+        ]
         return
 
     assert world_id == "atp_earth"
@@ -85,8 +98,8 @@ def test_fifa_first_reviewed_country_histories_are_complete_and_resolvable():
     assert set(bundle.research.countries) == {"CZE", "SVK", "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF", "BRA", "DEU", "ISL", "SMR", "ARG", "MEX", "AUS", "NZL", "FJI", "PNG", "SLB", "COK", "ASM", "PYF", "NCL", "WSM", "TON", "VUT", "FRA", "ESP", "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE", "NOR", "FIN", "HRV", "SVN", "POL", "ROU", "UKR", "LTU", "LVA", "EST", "CAN", "GRC", "SRB", "CHL", "HUN", "ISR", "BGR", "KAZ", "CHN", "TUR", "KOR", "THA", "COL", "CYP", "ECU", "IRL", "EGY", "MYS", "SAU", "ARE", "QAT", "OMN", "GHA", "NGA", "KEN", "UGA", "TZA", "ZMB", "ZWE", "MWI", "BWA", "NAM", "SWZ", "MOZ", "AGO", "LSO", "CMR", "BEN", "GAB", "MUS", "MDG", "SYC", "RWA", "BDI", "GMB", "CPV", "DJI", "COM", "GNQ", "GNB", "STP", "GIN", "LBR", "SLE", "TGO", "BFA", "MLI", "MRT", "NER", "TCD", "ETH", "ERI", "SDN", "SSD", "DZA", "CIV", "TUN", "LBY", "IRQ", "JOR", "LBN", "SYR", "PSE", "BHR", "KWT", "YEM", "IRN", "AFG", "BGD", "NPL", "LKA", "BTN", "MDV", "MNG", "KHM", "MMR", "LAO", "BRN", "VNM", "UZB", "TJK", "TKM", "KGZ", "GEO", "ARM", "AZE", "ALB", "MDA", "MKD", "BIH", "BLR", "MLT", "LUX", "CRI", "JAM", "TTO", "PAN", "DOM", "GTM", "HND", "SLV", "NIC", "BLZ", "HTI", "PER", "BOL", "PRY", "URY", "VEN", "GUY", "CUB", "SUR", "BHS", "BRB", "GRD", "DMA", "ATG", "LCA", "VCT", "KNA", "VGB", "TCA", "AIA", "BMU", "CYM", "VIR", "ABW", "PRI", "AND", "MNE", "LIE", "GIB", "MCO", "XKX", "HKG", "MAC", "TWN", "PRK", "GUM", "CUW", "TLS", "SOM", "CAF", "COD", "COG", "FSM", "RUS", "KIR", "MHL", "PLW", "ALA", "ATA", "NRU", "TUV", "GBR", "IDN", "PAK", "PHL", "SGP", "MNP", "NFK", "ATF", "BVT", "HMD", "SGS", "PCN", "UMI", "GGY", "JEY", "BLM", "MAF", "GLP", "MTQ", "GUF", "REU", "MYT", "SPM", "CCK", "CXR", "NIU", "TKL", "BES", "SXM", "FLK", "IOT", "SHN", "MSR", "GRL", "SJM", "ESH", "IMN", "VAT", "WLF"}
     assert bundle.research.data_cutoff.isoformat() == "2026-10-03"
     assert len(bundle.research.countries) == 250
-    assert len(bundle.datasets) == 356
-    assert len(bundle.observations) == 2159
+    assert len(bundle.datasets) == 366
+    assert len(bundle.observations) == 2174
 
     for code in ("CZE", "SVK"):
         history = bundle.research.countries[code]
@@ -6425,8 +6438,10 @@ def test_twn_prk_structural_milestones_are_not_backdated():
     assert not any("afc-return-1989" in x for x in twn.years[1988].ratings["competition_quality"].observation_ids)
     assert any("afc-return-1989" in x for x in twn.years[1989].ratings["competition_quality"].observation_ids)
     prk=b.research.countries["PRK"]
-    assert not any("fifa-current-2026" in x for x in prk.years[2025].ratings["development_quality"].observation_ids)
-    assert any("fifa-current-2026" in x for x in prk.years[2026].ratings["development_quality"].observation_ids)
+    centre = "fifa-dprk-football-history-v1#prk-centre"
+    assert centre not in prk.years[2019].ratings["development_quality"].observation_ids
+    assert centre in prk.years[2020].ratings["development_quality"].observation_ids
+    assert "fifa-dprk-football-history-v1#prk-fifa-current-2026" not in b.observations
 
 
 def test_twn_prk_itf_current_structure_is_not_backdated():
@@ -6795,7 +6810,7 @@ def test_nru_tuv_batch_is_complete_and_dated(world_id, code):
             assert rating.method == "derived_estimate"
             assert 1 <= rating.value <= 10
             assert rating.value * 10 == round(rating.value * 10)
-            assert max(rating.anchor_years) <= year
+            _assert_rating_anchor_timing(world_id, code, year, rating)
             for ref in rating.observation_ids:
                 observation = bundle.observations[ref]
                 assert observation.earth_country_code == code
@@ -6808,7 +6823,12 @@ def test_nru_tuv_batch_is_complete_and_dated(world_id, code):
         assert "Trust Territory" in history.years[1967].historical_entity
         assert history.years[1968].historical_entity == "Republic of Nauru"
     else:
-        assert "Gilbert and Ellice Islands" in history.years[1977].historical_entity
+        if world_id == "fifa_earth":
+            assert "Gilbert and Ellice Islands" in history.years[1974].historical_entity
+            for y in range(1975, 1978):
+                assert history.years[y].historical_entity == "Tuvalu (separate British colony)"
+        else:
+            assert "Gilbert and Ellice Islands" in history.years[1977].historical_entity
         assert history.years[1978].historical_entity == "Tuvalu"
 
 
@@ -6822,11 +6842,11 @@ def test_nru_tuv_fifa_evidence_is_not_backdated_or_inferred():
     tuv = bundle.research.countries["TUV"]
     assert not any(
         "ofc-associate-2026" in ref
-        for ref in tuv.years[2025].ratings["development_quality"].observation_ids
+        for ref in tuv.years[2025].ratings["squash_tradition"].observation_ids
     )
     assert any(
         "ofc-associate-2026" in ref
-        for ref in tuv.years[2026].ratings["development_quality"].observation_ids
+        for ref in tuv.years[2026].ratings["squash_tradition"].observation_ids
     )
 
 
@@ -6980,18 +7000,22 @@ def test_mnp_nfk_histories_are_complete_and_low_confidence(world_id, code):
                     assert observation.observation_year <= year
 
 
-def test_mnp_fifa_afc_evidence_is_current_only_and_not_fifa_membership():
+def test_mnp_afc_report_is_snapshot_only_and_not_fifa_membership():
     bundle = load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
     history = bundle.research.countries["MNP"]
+    event = bundle.observations["fifa-mnp-afc-current-2026-v1#mnp-afc-member-2026"]
+    source = bundle.research.sources[event.source_id]
+    assert event.source_page == 20
+    assert source.url.endswith("/36th-AFC-Congress-2026---Activity-Report.pdf")
     assert not any(
         "afc-member-2026" in ref
-        for ref in history.years[2025].ratings["development_quality"].observation_ids
+        for ref in history.years[2025].ratings["squash_tradition"].observation_ids
     )
     assert any(
         "afc-member-2026" in ref
-        for ref in history.years[2026].ratings["development_quality"].observation_ids
+        for ref in history.years[2026].ratings["squash_tradition"].observation_ids
     )
-    assert "does not imply FIFA membership" in history.years[2026].ratings["development_quality"].rationale or (
+    assert "does not imply FIFA membership" in history.years[2026].ratings["squash_tradition"].rationale or (
         "does not imply FIFA membership" in history.years[2026].territory_mapping_note
     )
 

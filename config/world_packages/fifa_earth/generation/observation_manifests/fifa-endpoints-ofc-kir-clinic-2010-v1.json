@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-endpoints-ofc-kir-clinic-2010-v1",
+  "source_id": "ofc-kir-clinic-2010",
+  "relative_path": "observations/normalized/fifa_endpoints_ofc_kir_clinic_2010_v1.json",
+  "sha256": "1d207086c49826fd5e991f7c2614044c5fecb6a8acd2ec4ab656e853f95aa220",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-endpoints-manual-review-2026-12-12"
+}

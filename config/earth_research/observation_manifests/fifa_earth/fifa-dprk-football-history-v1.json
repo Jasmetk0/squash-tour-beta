@@ -3,9 +3,9 @@
   "dataset_id": "fifa-dprk-football-history-v1",
   "source_id": "twn-prk-fifa-dprk-history",
   "relative_path": "observations/normalized/fifa_dprk_football_history_v1.json",
-  "sha256": "1dc30c629030cc5d5eac1347f892cd2038ec9fea276068578d2a5091f9a6c8d2",
-  "record_count": 2,
+  "sha256": "ee2da1658dac9d94e4961ec4292e4e1ab7a5962cd5ea588e97d6071df049c330",
+  "record_count": 3,
   "source_document_sha256": null,
   "input_artifact_sha256": null,
-  "generated_by": "reviewed-twn-prk-batch-2026-10-07"
+  "generated_by": "fifa-endpoints-manual-review-2026-12-12"
 }

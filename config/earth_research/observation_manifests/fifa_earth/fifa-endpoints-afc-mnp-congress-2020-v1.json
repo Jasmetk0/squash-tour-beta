@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-endpoints-afc-mnp-congress-2020-v1",
+  "source_id": "afc-mnp-congress-2020",
+  "relative_path": "observations/normalized/fifa_endpoints_afc_mnp_congress_2020_v1.json",
+  "sha256": "395d202ed9f59fc8a3d6669c7db89c7a3093102d712f8f15dc723ee56c0f2fbe",
+  "record_count": 2,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-endpoints-manual-review-2026-12-12"
+}

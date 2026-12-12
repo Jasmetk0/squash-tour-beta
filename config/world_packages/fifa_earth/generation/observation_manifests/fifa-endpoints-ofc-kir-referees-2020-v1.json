@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-endpoints-ofc-kir-referees-2020-v1",
+  "source_id": "ofc-kir-referees-2020",
+  "relative_path": "observations/normalized/fifa_endpoints_ofc_kir_referees_2020_v1.json",
+  "sha256": "e1040e4a825e4ebd7bc0f1e002be2b43155846f2e797df255bf90dcf6e627030",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-endpoints-manual-review-2026-12-12"
+}

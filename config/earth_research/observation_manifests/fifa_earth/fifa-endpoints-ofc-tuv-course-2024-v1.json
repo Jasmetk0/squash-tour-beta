@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-endpoints-ofc-tuv-course-2024-v1",
+  "source_id": "ofc-tuv-course-2024",
+  "relative_path": "observations/normalized/fifa_endpoints_ofc_tuv_course_2024_v1.json",
+  "sha256": "f8e72eb85877b0440b8d5f163bd2e3e2de667163f1c15c5e4e33b1efcf149d50",
+  "record_count": 2,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-endpoints-manual-review-2026-12-12"
+}

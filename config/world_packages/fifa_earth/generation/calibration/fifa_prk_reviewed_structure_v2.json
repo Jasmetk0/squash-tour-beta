@@ -1,0 +1,106 @@
+{
+  "schema_version": "earth_country_calibration_model.v1",
+  "calibration_model_id": "fifa-earth-prk-reviewed-structure.v2",
+  "world_id": "fifa_earth",
+  "countries": [
+    "PRK"
+  ],
+  "data_cutoff": "2026-10-03",
+  "rating_scale": "country_ratings_1_10.v2",
+  "attribute_order": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "anchor_values": {
+    "PRK": {
+      "1955": [
+        6.2,
+        5,
+        5.1,
+        4.7,
+        4.8,
+        6
+      ],
+      "2026": [
+        7.4,
+        6.3,
+        6.7,
+        6.8,
+        7.1,
+        7.2
+      ]
+    }
+  },
+  "selection": "Retrospective linear interpolation between unchanged v1 project anchors, rounded half up to tenths. Dated structural evidence supplies context only and never determines numeric levels.",
+  "limitations": [
+    "All numbers are project estimates with low confidence, not source measurements.",
+    "Structural events establish context but cannot identify all six numeric dimensions; cross-country calibration is outstanding.",
+    "Early priors are registered separately from independent federation observations.",
+    "No rankings, titles or athlete results are used to fit ratings.",
+    "2026 is partial through the bundle cutoff, not a forecast.",
+    "The annual estimates use later numeric endpoints. These are not estimates of what an observer knew at the time."
+  ],
+  "interpolation": "decimal_half_up",
+  "annual_evidence": {
+    "entity": "DPR Korea",
+    "territory_note": "Current Earth DPR Korea territory only; no Korea Republic totals are inherited.",
+    "prior": "fifa-twn-prk-project-assumptions-v1#prk-early-baseline",
+    "ratings": {
+      "squash_popularity": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {}
+      },
+      "squash_access": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {}
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-endpoints-fifa-prk-school-2019-v1#prk-school",
+          "fifa-dprk-football-history-v1#prk-centre"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2019": "The school visit is evidence of a local institution only.",
+          "2020": "The school and technical centre reports give historical context without confirming ongoing national coverage."
+        }
+      },
+      "competition_quality": {
+        "observation_ids": [
+          "fifa-dprk-football-history-v1#prk-divisions"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2020": "The reported divisions give historical competition context only. No league strength or continuity is inferred."
+        }
+      },
+      "elite_support": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {}
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-dprk-football-history-v1#prk-founded-1945",
+          "fifa-endpoints-dprkfa-statutes-2020-v1#prk-affiliations"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2020": "Historical context from the foundation account and statutory affiliations. No accession dates are inferred."
+        }
+      }
+    }
+  }
+}

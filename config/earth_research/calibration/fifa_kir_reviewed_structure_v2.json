@@ -1,0 +1,113 @@
+{
+  "schema_version": "earth_country_calibration_model.v1",
+  "calibration_model_id": "fifa-earth-kir-reviewed-structure.v2",
+  "world_id": "fifa_earth",
+  "countries": [
+    "KIR"
+  ],
+  "data_cutoff": "2026-10-03",
+  "rating_scale": "country_ratings_1_10.v2",
+  "attribute_order": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "anchor_values": {
+    "KIR": {
+      "1955": [
+        2,
+        1.8,
+        1.7,
+        1.5,
+        1.5,
+        1.9
+      ],
+      "2026": [
+        4.2,
+        3.6,
+        3.4,
+        3,
+        3.1,
+        4
+      ]
+    }
+  },
+  "selection": "Retrospective linear interpolation between unchanged v1 project anchors, rounded half up to tenths. Dated structural evidence supplies context only and never determines numeric levels.",
+  "limitations": [
+    "All numbers are project estimates with low confidence, not source measurements.",
+    "Structural events establish context but cannot identify all six numeric dimensions; cross-country calibration is outstanding.",
+    "Early priors are registered separately from independent federation observations.",
+    "No rankings, titles or athlete results are used to fit ratings.",
+    "2026 is partial through the bundle cutoff, not a forecast.",
+    "The annual estimates use later numeric endpoints. These are not estimates of what an observer knew at the time."
+  ],
+  "interpolation": "decimal_half_up",
+  "annual_evidence": {
+    "entity": "Kiribati",
+    "territory_note": "Current Earth Kiribati territory; OFC associate-member evidence is used without inferring FIFA membership.",
+    "prior": "fifa-rus-kir-project-assumptions-v1#kir-early-baseline",
+    "ratings": {
+      "squash_popularity": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {}
+      },
+      "squash_access": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {}
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-endpoints-ofc-kir-clinic-2010-v1#kir-clinic",
+          "fifa-endpoints-ofc-kir-referees-2020-v1#kir-online",
+          "fifa-kiribati-ofc-2026-v1#kir-ofc-associate-2026"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2010": "A youth clinic and referee course provide local context only.",
+          "2020": "An online referee course documents activity in this year alone.",
+          "2026": "OFC technical workshops provide context only. No FIFA status is inferred."
+        },
+        "cited_through": {
+          "fifa-endpoints-ofc-kir-clinic-2010-v1#kir-clinic": 2010,
+          "fifa-endpoints-ofc-kir-referees-2020-v1#kir-online": 2020
+        },
+        "snapshot_only": [
+          "fifa-kiribati-ofc-2026-v1#kir-ofc-associate-2026"
+        ]
+      },
+      "competition_quality": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {}
+      },
+      "elite_support": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {}
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-kiribati-ofc-2026-v1#kir-ofc-associate-2026"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2026": "OFC associate status is a snapshot. It does not imply FIFA membership."
+        },
+        "snapshot_only": [
+          "fifa-kiribati-ofc-2026-v1#kir-ofc-associate-2026"
+        ]
+      }
+    }
+  }
+}

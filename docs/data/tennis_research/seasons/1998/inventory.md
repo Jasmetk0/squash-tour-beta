@@ -39,7 +39,7 @@
 | `poertschach_2008` | St. Pölten | St. Pölten | World Series | 1998-05-18 – 1998-05-24 | @@STATUS:poertschach_2008@@ |
 | `bologna_1998` | Bologna | Bologna | World Series | 1998-06-08 – 1998-06-14 | @@STATUS:bologna_1998@@ |
 | `halle` | Halle | Halle | World Series | 1998-06-08 – 1998-06-14 | @@STATUS:halle@@ |
-| `queens_club` | London | London | World Series | 1998-06-08 – 1998-06-14 | @@STATUS:queens_club@@ |
+| `queens_club` | [Stella Artois Championships](REAL_TENNIS_TOURNAMENT_REGISTER.md#stella-artois-championships-1998) | London | World Series | 1998-06-08 – 1998-06-14 | @@STATUS:queens_club@@ |
 | `eastbourne` | Nottingham | Nottingham | World Series | 1998-06-15 – 1998-06-21 | @@STATUS:eastbourne@@ |
 | `s_hertogenbosch` | 's-Hertogenbosch | 's-Hertogenbosch | World Series | 1998-06-15 – 1998-06-21 | @@STATUS:s_hertogenbosch@@ |
 | `bastad` | Båstad | Båstad | World Series | 1998-07-06 – 1998-07-12 | @@STATUS:bastad@@ |
@@ -66,18 +66,18 @@
 | `bangalore_2008` | Shanghai | Shanghai | World Series | 1998-10-05 – 1998-10-11 | @@STATUS:bangalore_2008@@ |
 | `basel` | Basel | Basel | World Series | 1998-10-05 – 1998-10-11 | @@STATUS:basel@@ |
 | `palermo` | Palermo | Palermo | World Series | 1998-10-05 – 1998-10-11 | @@STATUS:palermo@@ |
-| `singapore_1999` | Singapore | Singapore | Championship Series | 1998-10-12 – 1998-10-18 | @@STATUS:singapore_1999@@ |
-| `vienna` | Vienna | Vienna | Championship Series | 1998-10-12 – 1998-10-18 | @@STATUS:vienna@@ |
-| `montpellier` | Lyon | Lyon | World Series | 1998-10-19 – 1998-10-25 | @@STATUS:montpellier@@ |
-| `ostrava_1998` | Ostrava | Ostrava | World Series | 1998-10-19 – 1998-10-25 | @@STATUS:ostrava_1998@@ |
-| `acapulco` | Mexico City | Mexico City | World Series | 1998-10-26 – 1998-11-01 | @@STATUS:acapulco@@ |
-| `stuttgart_indoor_masters` | Stuttgart | Stuttgart | Championship Series Single Week | 1998-10-26 – 1998-11-01 | @@STATUS:stuttgart_indoor_masters@@ |
-| `bogota_colombia_2001` | Bogota | Bogota | World Series | 1998-11-02 – 1998-11-08 | @@STATUS:bogota_colombia_2001@@ |
-| `paris_masters` | Paris | Paris | Championship Series Single Week | 1998-11-02 – 1998-11-08 | @@STATUS:paris_masters@@ |
-| `moscow` | Moscow | Moscow | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:moscow@@ |
-| `santiago_1998` | Santiago | Santiago | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:santiago_1998@@ |
-| `stockholm` | Stockholm | Stockholm | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:stockholm@@ |
-| `atp_finals` | ATP Finals | Hannover | ATP Finals | 1998-11-23 – 1998-11-29 | @@STATUS:atp_finals@@ |
+| `singapore_1999` | [Heineken Open Singapore](REAL_TENNIS_TOURNAMENT_REGISTER.md#heineken-open-singapore-1998) | Singapore | Championship Series | 1998-10-12 – 1998-10-18 | @@STATUS:singapore_1999@@ |
+| `vienna` | [CA Tennis Trophy](REAL_TENNIS_TOURNAMENT_REGISTER.md#ca-tennis-trophy-1998) | Vienna | Championship Series | 1998-10-12 – 1998-10-18 | @@STATUS:vienna@@ |
+| `montpellier` | [Grand Prix de Tennis de Lyon](REAL_TENNIS_TOURNAMENT_REGISTER.md#grand-prix-de-tennis-de-lyon-1998) | Lyon | World Series | 1998-10-19 – 1998-10-25 | @@STATUS:montpellier@@ |
+| `ostrava_1998` | [IPB Czech Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#ipb-czech-indoor-1998) | Ostrava | World Series | 1998-10-19 – 1998-10-25 | @@STATUS:ostrava_1998@@ |
+| `acapulco` | [Abierto Mexicano de Tenis](REAL_TENNIS_TOURNAMENT_REGISTER.md#abierto-mexicano-de-tenis-1998) | Mexico City | World Series | 1998-10-26 – 1998-11-01 | @@STATUS:acapulco@@ |
+| `stuttgart_indoor_masters` | [Eurocard Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#eurocard-open-1998) | Stuttgart | Championship Series Single Week | 1998-10-26 – 1998-11-01 | @@STATUS:stuttgart_indoor_masters@@ |
+| `bogota_colombia_2001` | [Cerveza Club Colombia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#cerveza-club-colombia-open-1998) | Bogota | World Series | 1998-11-02 – 1998-11-08 | @@STATUS:bogota_colombia_2001@@ |
+| `paris_masters` | [Mercedes Paris Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedes-paris-open-1998) | Paris | Championship Series Single Week | 1998-11-02 – 1998-11-08 | @@STATUS:paris_masters@@ |
+| `moscow` | [Kremlin Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#kremlin-cup-1998) | Moscow | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:moscow@@ |
+| `santiago_1998` | [Chevrolet Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#chevrolet-cup-1998) | Santiago | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:santiago_1998@@ |
+| `stockholm` | [Scania Stockholm Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#scania-stockholm-open-1998) | Stockholm | World Series | 1998-11-09 – 1998-11-15 | @@STATUS:stockholm@@ |
+| `atp_finals` | [ATP Tour World Championship](REAL_TENNIS_TOURNAMENT_REGISTER.md#atp-tour-world-championship-1998) | Hannover | ATP Finals | 1998-11-23 – 1998-11-29 | @@STATUS:atp_finals@@ |
 | `grand_slam_australian_open` | Australian Open | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | Roland Garros | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
 | `grand_slam_us_open` | US Open | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |

@@ -18,6 +18,10 @@ Oficiální Main pavouk: 16 Q, 8 WC, 4 LL, 100 neoznačených míst; poslední p
 
 **Přechod z předkvalifikace.** Pořadatel eviduje v Chiswicku 48 mužských přihlášek a šest postupujících. Podmínkou byla způsobilost reprezentovat Británii podle pravidla 35 LTA. Omezení na 48 mužů uvádí výslovně až od roku 1993. Stejný počet přihlášek v roce 1992 proto neurčuje kapacitu. Všech šest jmen odpovídá příjmením a první iniciálou místům 14, 37, 38, 102, 114 a 117 v Q. Z nich dvě postoupila do Q2 a žádné do Q3. Dva postupující z předkvalifikace se potkali už v Q1. Tyto vstupy jsou zahrnuté v Q128. Žádné z nich nelze pouze z této shody připsat ke kvótě WC. [WIM92-3/13]
 
+**Divoké karty v Q, kontrola 12. 12. 2026.** [Jmenný soupis AELTC 2018, s. 330](https://www.wimbledon.com/pdf/2018_Wimbledon_Compendium.pdf#page=330) uvádí devět příjemců. V [kvalifikačním losu](https://assets.wimbledon.com/archive/draws/pdfs/draws/1992_QS_A4.pdf#page=1) přitom nejsou vytištěné značky WC. Všech šest postupujících z Chiswicku odpovídá soupisu podle příjmení i první iniciály. Patří tedy do něj a jejich přičtení podruhé by zdvojilo šest pozic.
+
+Zbývajícím třem položkám odpovídají místa 4, 55 a 92. Na místě 55 souhlasí příjmení i země, v losu je Miles MacLagan a v soupisu C. M. MacLagan. Stejná odlišnost v označení se vyskytuje i v roce 1991. Na místě 92 získal příjemce WC postup ze sekce 12 do Main na pozici 39 [WIM92-2/3]. Značka Q v Main je tedy slučitelná s pozvánkou do kvalifikace. Devět jmen nepotvrzuje samo o sobě nominální počet rezervovaných míst.
+
 ### D – Struktura
 Oficiální Main 128S, 16 nasazených, bez BYE, 7 kol, 127 uzlů. Oficiální Q 128 obsazených pozic, 32 seedů, 16 sekcí po 8, 0 BYE, tři kola, 112 uzlů a 16 řádných postupujících. Skreč po zahájení není BYE. Oba pavouky vizuálně zkontrolovány. Nominální kvóta Q 16 potvrzena oficiální historickou tabulkou; další nominální vstupní kvóty a Q WC neověřeny. [WIM92-2–4]
 

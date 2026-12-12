@@ -32,6 +32,23 @@ S4 uvádí shodné hodnoty vybraných 32/128-draw řádků s iterací 1990. Pro 
 
 Bonusová tabulka S4 je společná pro 1990–1992, viz [1990/points.md](../1990/points.md), bez nezávislé verifikace sazeb. Existence bonusů D podle S1, žádné bonusy ve Finals N podle S4.
 
+## Kontrola přepisu v sezonních profilech 12. 12. 2026
+
+Rozsah zahrnuje všech 159 edic [1990](https://github.com/Jasmetk0/squash-tour-beta/tree/a706c708118035f713a5ff8aef96fca8410e767c/docs/data/tennis_research/seasons/1990/profiles) a [1991](https://github.com/Jasmetk0/squash-tour-beta/tree/3eba8a6024931e5efb971a539fb2d81428e92873/docs/data/tennis_research/seasons/1991/profiles). Obě Finals mají vlastní skupinové schéma. Ze zbývajících 157 edic je u 153 uvedena alespoň jedna úplná pracovní posloupnost pro hlavní soutěž a postup z Q. Některé profily uvádějí alternativy. Výslovné příklady z roku 1992 v Adelaide a Aucklandu 1990 a v Adelaide a Sydney 1991 se nepočítají.
+
+| Sezona | Edice s jednou / dvěma / třemi variantami | MD32 | MD64 | MD128 | Varianty celkem | Počet porovnaných hodnot |
+|---|---|---:|---:|---:|---:|---:|
+| 1990 | 46 / 32 / 0 | 68 | 33 | 9 | 110 | 821 |
+| 1991 | 31 / 42 / 2 | 70 | 40 | 11 | 121 | 909 |
+
+**Postup kontroly.** V části B (u prvních dvou edic 1990 v části 4) číst jednotlivé posloupnosti od W po první kolo včetně Q postupu, případně každý sloupec tabulky zvlášť. Šířka je 7, 8 nebo 9 hodnot podle geometrie 32, 64 nebo 128 pozic. Porovnat s řádkem příslušné kategorie a kontrolovat i přítomnost finančního štítku. Vynechat nepoužitá kola, zachovat první kolo po započtení BYE jako samostatnou otázku. Kontrola nepřiřazuje konkrétnímu hráči body po volném losu.
+
+- **1990.** Pro 77 variant existuje protějšek v [sezonní tabulce](../1990/points.md). Dalších **33 variant z 21 edic MD64** je v profilech, přestože je sezonní tabulka kvůli možnému posunu sloupců neobsahuje. Tyto hodnoty se shodují s přepisem Iteration 1 v předané rešerši a s odpovídajícími řádky MD64 pro rok 1991. Pro rok 1990 je držet odděleně až do získání originálu.
+- **1991.** Všech 121 variant má protějšek v tomto přehledu nebo v odkazovaných sdílených řádcích z roku 1990. I při jediné uvedené variantě je potřeba ověřit, že daná třída skutečně platila. Zvláště u [São Paula](https://github.com/Jasmetk0/squash-tour-beta/blob/3eba8a6024931e5efb971a539fb2d81428e92873/docs/data/tennis_research/seasons/1991/profiles/sao_paulo_1993.md) stojí za prověření rozpis vítěze zařazeného jako LL. Dvojice W/F 103 a 78 z dobového tisku podle sezonního záznamu souhlasí s World 250K/32. Shodné W/F má i řádek MD64, teprve geometrie losu je rozlišuje. Řádky se liší v bodech za R32 a za postup z Q. Z W/F nelze dopočítat bonusy ani přiznat LL body za postup z Q.
+- **Čtyři mezery.** [Cincinnati](https://github.com/Jasmetk0/squash-tour-beta/blob/3eba8a6024931e5efb971a539fb2d81428e92873/docs/data/tennis_research/seasons/1991/profiles/cincinnati.md) zmiňuje dvě třídy bez posloupností. [Basilej](https://github.com/Jasmetk0/squash-tour-beta/blob/3eba8a6024931e5efb971a539fb2d81428e92873/docs/data/tennis_research/seasons/1991/profiles/basel.md) má oba hlášené fondy nad nejvyšším štítkem World 625K v dostupném přepisu. [Vídeň](https://github.com/Jasmetk0/squash-tour-beta/blob/3eba8a6024931e5efb971a539fb2d81428e92873/docs/data/tennis_research/seasons/1991/profiles/vienna.md) má tři nesjednocené částky. [Birmingham](https://github.com/Jasmetk0/squash-tour-beta/blob/3eba8a6024931e5efb971a539fb2d81428e92873/docs/data/tennis_research/seasons/1991/profiles/birmingham_indoor_1991.md) má dvě různé finanční veličiny a chybí závazné pravidlo jejich použití. Nevolit nejbližší číselný štítek.
+
+Kontrola nenašla rozdíl v porovnaných posloupnostech. Zdroje mají společný sekundární původ. Chybí nezávislé dobové tabulky pro 91-O03, včetně porážek v Q a výjimek. B zůstává u všech 159 edic otevřené.
+
 ## ATP World Championship
 O z N tabulky S4: 60 za RR výhru, dalších 125 za výhru SF, dalších 175 za výhru F. Titul při 3/2/1 RR výhrách 480/420/360; finalista 305/245/185; bez výhry SF 180/120/60/0. Hypotéza pro rok 1991; přesné započítání do 14 N.
 

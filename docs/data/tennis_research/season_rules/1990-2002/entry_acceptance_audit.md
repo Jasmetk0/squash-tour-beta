@@ -56,6 +56,18 @@ Q16 má čtyři sekce po čtyřech, dvě kola, 8 seedů, 3 WC (Eschauer, Marach,
 ## Kontrolní případ 3 — Special Exempt Tokyo → Vienna
 D ENT-09: Spadea v předchozím týdnu došel v Tokiu do SF, podle skutečného výsledku prohrál s Normanem. ENT-10 prokazuje plán tohoto SF na sobotu 5.10. po zápase Carlsen–Srichaphan; ENT-07 ho označuje SE v následujícím turnaji ve Vídni (7.–13.10.). Obě akce nesou dobový štítek International Series Gold. O silná evidence funkce SE při kolizi předchozího turnaje s kvalifikací následujícího, ale přesný začátek Q ve Vídni, deadline žádosti, eligibility bez předchozí přihlášky, nutnost vyhrát určitý zápas, mezikategoriální pravidla a počet rezervovaných míst N. Neodvozovat z jedné výjimky automatický vstup každého semifinalisty.
 
+## Návaznost tří pozorovaných SE v roce 1991
+
+Kontrola 12. 12. 2026 v [#2011](https://github.com/Jasmetk0/squash-tour-beta/commit/3eba8a6024931e5efb971a539fb2d81428e92873). Ve skupině 41 turnajů vybraných po prvních dvou dávkách spojují přepisy losů tři značky SE se dvěma edicemi. U všech tří lze doložit účast v semifinále nebo finále jiného turnaje v bezprostředně předcházejícím týdnu.
+
+| Předchozí účast | Následující los | Co ještě chybí |
+|---|---|---|
+| [Berlín](https://github.com/Jasmetk0/squash-tour-beta/blob/3eba8a6024931e5efb971a539fb2d81428e92873/docs/data/tennis_research/seasons/1991/profiles/berlin_1991.md), finalista z Q podle dobové zprávy | [Lyon](https://github.com/Jasmetk0/squash-tour-beta/blob/3eba8a6024931e5efb971a539fb2d81428e92873/docs/data/tennis_research/seasons/1991/profiles/montpellier.md) od 14. 10., první ze dvou značek SE | Zápis o přiznání místa, čas F, datum žádosti a zahájení Q v Lyonu. Předchozí Q se do Lyonu nepřenáší. |
+| [Tel Aviv](https://github.com/Jasmetk0/squash-tour-beta/blob/3eba8a6024931e5efb971a539fb2d81428e92873/docs/data/tennis_research/seasons/1991/profiles/tel_aviv_1996.md), finalista podle přepisů a mexické retrospektivy | [Lyon](https://github.com/Jasmetk0/squash-tour-beta/blob/3eba8a6024931e5efb971a539fb2d81428e92873/docs/data/tennis_research/seasons/1991/profiles/montpellier.md) od 14. 10., druhá značka SE | Rozlišit konec v evidenci ITF 12. 10. a výslovné retrospektivní datum finále 13. 10. Chybí časový plán Q a rozhodnutí o přijetí. |
+| [Guarujá II](https://github.com/Jasmetk0/squash-tour-beta/blob/3eba8a6024931e5efb971a539fb2d81428e92873/docs/data/tennis_research/seasons/1991/profiles/guaruja_1992.md), poražený semifinalista podle El País z 27. 10. | [Búzios](https://github.com/Jasmetk0/squash-tour-beta/blob/3eba8a6024931e5efb971a539fb2d81428e92873/docs/data/tennis_research/seasons/1991/profiles/buzios_1992.md) od 28. 10., jedna značka SE | Ověřit den a čas SF, kvalifikační program, způsobilost a vyřízení žádosti. Jde o říjnové Guarujá. |
+
+Kontrolní součty po účastnících v Lyonu dávají 4 Q + 3 WC + 2 SE + 23 bez vstupní značky = 32, v Búzios 4 Q + 3 WC + 1 SE + 24 bez vstupní značky = 32. Všechny tři dvojice turnajů jsou v sezonní inventuře World Series. Časová návaznost sama nepotvrzuje překryv s kvalifikací. Bez původních losů a dobového předpisu nelze určit počet rezervovaných míst, mechanismus vracení volné rezervy ani povinnost předchozí přihlášky. Značka SE se nepřičítá k počtu kvalifikantů.
+
 ## Wimbledon 1990–2002 — revize třinácti ročníků 12. 12. 2026
 
 Porovnány uložené sezonní profily se závěry ENT-02 až ENT-04. Odkazy vedou na přesné verze profilů včetně jejich zdrojových lokátorů. Jde o kontrolu dosavadních dokladů. Původní PDF nebyly při této kontrole znovu staženy.

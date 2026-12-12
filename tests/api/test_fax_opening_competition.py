@@ -184,6 +184,8 @@ def _verify_points(saved, tables, matches, *, week=1, retired=frozenset()):
         1: (("GOLD", 35), ("PLATINUM", 51)),
         2: (("GOLD", 35),),
         3: (("PLATINUM", 51),),
+        4: (("GOLD", 35), ("PLATINUM", 51)),
+        5: (("GOLD", 35),),
     }
     participants = {a["player_id"] for e in saved["editions"] for a in e["stages"]}
     assert len(participants) == sum(n + 1 for _, n in shape[week])
@@ -277,7 +279,7 @@ def _verify_points(saved, tables, matches, *, week=1, retired=frozenset()):
 
 
 @contextmanager
-def _prepared_pair(tmp_path, *, following=False):
+def _prepared_pair(tmp_path, *, history_stage="history"):
     source = copy_reference_source(
         repository_root=Path.cwd(),
         destination=tmp_path / "world-packages/official_fax_world",
@@ -328,9 +330,7 @@ def _prepared_pair(tmp_path, *, following=False):
             print(name, code, result.get("saved_revision_id"), flush=True)
             return result
 
-        history = stage(
-            "history-four" if following else "history", copy["saved_revision_id"]
-        )
+        history = stage(history_stage, copy["saved_revision_id"])
         print(history, flush=True)
         before = hashlib.sha256(path.read_bytes()).digest()
         stage("draw", history["saved_revision_id"], 409)
@@ -338,9 +338,15 @@ def _prepared_pair(tmp_path, *, following=False):
         by_week = {}
         for key, count in history["applications"].items():
             eid, window = key.split(":")
-            ordinal = {"001": -7, "002": -7, "003": -6, "004": -5}[eid[-3:]] + (
-                0 if window == "main" else 2
-            )
+            ordinal = {
+                "001": -7,
+                "002": -7,
+                "003": -6,
+                "004": -5,
+                "005": -4,
+                "006": -4,
+                "007": -3,
+            }[eid[-3:]] + (0 if window == "main" else 2)
             by_week[ordinal] = by_week.get(ordinal, 0) + count
         for offset, count in sorted(by_week.items()):
             print("validate", offset, count, flush=True)

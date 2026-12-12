@@ -14,7 +14,10 @@ from sqlalchemy import text
 
 from beta_engine.api import deps
 from beta_engine.application import calendar_global_slot_service
-from beta_engine.application.calendar_tour_service import CalendarTourCommand, CalendarTourService
+from beta_engine.application.calendar_tour_service import (
+    CalendarTourCommand,
+    CalendarTourService,
+)
 from beta_engine.domain.tournaments.calendar_global_slots import calculate_match
 from beta_engine.experiment_gen2.parallel_slots import SlotPool, SlotWorkerInput, _work
 from tests.api.test_calendar_global_slots import ready

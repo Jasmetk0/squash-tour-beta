@@ -1,0 +1,13 @@
+EXPERIMENT — DO NOT MERGE
+0b5d08c1f131181a99006e47a7eea3173c0e016a
+GITHUB_EVENT_NAME=k27_acceptance python -m pytest tests/experiment_gen2 --durations=5
+
+Output excerpt (all warning sites report SADeprecationWarning for PoolEvents.reset)
+.......................................                                  [100%]
+============================= slowest 5 durations ==============================
+82.63s setup    tests/experiment_gen2/test_g2_k27.py::test_week_season_restart_fork_restore_continue_and_exact_replay
+53.45s call     tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+8.15s call     tests/experiment_gen2/test_g2_k27.py::test_recovery_reexecutes_transition_and_refuses_implicit_downgrade
+3.88s call     tests/experiment_gen2/test_g2_k27.py::test_replay_checks_old_bodies_abandoned_by_a_restore[lifecycle.states]
+3.66s call     tests/experiment_gen2/test_g2_k27.py::test_replay_checks_old_bodies_abandoned_by_a_restore[health.states]
+39 passed, 441 warnings in 167.78s (0:02:47)

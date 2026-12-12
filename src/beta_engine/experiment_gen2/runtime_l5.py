@@ -14,6 +14,8 @@ lifecycle/Health week. L5 executes the SAME production commands over a
   production Health preparation, native birth replay and the Health history
   fingerprint read the complete chain from week 0; this is the remaining
   O(H x P) part of a step (timed as ``life_history``; see the Phase 8 report).
+  Opt-in ``G2_K27=1`` closes both prefixes on the first Week or Season
+  Transition. See k27.py for the proposed policy and proof boundary.
 
 Everything older is CLOSED at each week boundary into authenticated segments
 of the content-addressed store (``l5store``) and leaves RAM. What later steps
@@ -57,6 +59,7 @@ import os
 import time
 from unittest import mock
 
+from beta_engine.experiment_gen2 import k27
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.l5store import (
@@ -290,6 +293,10 @@ class L5Runtime(L2Runtime):
         if not runtime_l2.INCR or runtime_l2.CHECK:
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
+        self.k27_enabled = os.environ.get("G2_K27") == "1"
+        if self.k27_enabled and (not enabled() or LIFE_WINDOW):
+            raise G2Unsupported("K-27 needs G2_L5=1 and no G2_L5_LIFE override")
+        self._activate_k27 = self.k27_enabled
         self._evict = False
         self._mirror_memo, self._mirror_seen = _MirrorMemo(), {}
         self._digests = {}  # id(obj) -> (obj, digest)
@@ -351,8 +358,11 @@ class L5Runtime(L2Runtime):
         self._digests = {}
         comps = header["components"]
         summary = store.get_json(header["summary"])
-        if summary.get("kind") != "g2.l5.summary.v1" or summary.get("closing_policy") != CLOSING_POLICY:
+        policy = k27.POLICY if "k27" in summary else CLOSING_POLICY
+        if summary.get("kind") != "g2.l5.summary.v1" or summary.get("closing_policy") != policy:
             raise G2IntegrityError("Closed-history summary has a foreign identity")
+        if policy == k27.POLICY and not self.k27_enabled:
+            raise G2Unsupported("This K-27 revision requires G2_K27=1")
         self.summary = summary
         self.cp_hash = CheckpointHash.from_json(summary["cp_hash"], self._event_text)
         self.closed = {}
@@ -411,6 +421,10 @@ class L5Runtime(L2Runtime):
         self._draft_life, self._draft_health = [], []
         self.cp = self.saved = cp
         self.state = self.signed = state
+        if "k27" in summary:
+            k27.check_head(self)
+        elif self.k27_enabled and any(self.closed[k].base for k in (k27.LIFE, k27.HEALTH)):
+            raise G2IntegrityError("K-27 refuses an unverified partial L5 history")
         self._validated = _tour_elements(state)
         with self._step_scope():
             state = self._validate_tour(state)  # K-23 window validation of the decoded HEAD
@@ -428,6 +442,8 @@ class L5Runtime(L2Runtime):
         if self.mirror is not None:
             self.mirror.close()
         self.mirror = _Mirror(payload, self.run_id, self.branch_id)
+        if self.k27_enabled and self.source is not None:
+            k27.mirror_prospects(self)
         self._mirror_seen = {}  # comp_texts were just reloaded: compare the next capture again
         self._verified = False
 
@@ -639,13 +655,14 @@ class L5Runtime(L2Runtime):
                     stack.enter_context(mock.patch.object(module, "calculate_calendar_official_ranking", l5_official))
             stack.enter_context(mock.patch.object(calendar_tour, "calculate_tour_ranking", self.calculate_tour_ranking))
             stack.enter_context(mock.patch.object(service, "calculate_tour_ranking", self.calculate_tour_ranking))
+            if "k27" in self.summary:
+                k27.install(self, stack, tour_week, bridge)
             for name, position in (("_native_turn_pro", 99), ("advance_calendar_lifecycle", 2),
                                    ("advance_calendar_lifecycle_with_prospects", 2),
                                    ("calculate_native_ranking_from_signed_lifecycle", 99)):
                 stack.enter_context(mock.patch.object(tour_week, name, with_all(getattr(tour_week, name), position)))
             stack.enter_context(mock.patch.object(tour_week, "_native_confirmed_results", l5_confirmed))
-            # Measurement only: the production lifecycle/health history checks are still O(H x P)
-            # (they need every week from ordinal 0); their time is reported as "life_history".
+            # Time the active verifiers, including both Preview and Execute.
             import beta_engine.domain.players.calendar_native_birth_replay as birth_replay
             import beta_engine.domain.players.calendar_native_health_transition as health_transition
 
@@ -858,6 +875,13 @@ class L5Runtime(L2Runtime):
         return any(self.closed[name].contains(self.sink, key) for name in seqs)
 
     # ================================================================ commands
+    def transition_blockers(self, *, season):
+        if self.k27_enabled and self.source is not None:
+            # The prospect check needs the live lifecycle, just as Preview does.
+            with self._patches({}):
+                return super().transition_blockers(season=season)
+        return super().transition_blockers(season=season)
+
     def _preview_slot(self, command):
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
@@ -1076,6 +1100,11 @@ class L5Runtime(L2Runtime):
         record["events"] = start
 
     def _close_lists(self, record):
+        # Migration and old revisions keep the original layout. Only a genuine
+        # transition, after both full verifiers have succeeded, opts into K-27.
+        if self._activate_k27 and self._draft_life:
+            k27.close_history(self, record)
+            return
         for seq_name, saved_attr, draft_attr in (("lifecycle.states", "_saved_life", "_draft_life"),
                                                  ("health.states", "_saved_health", "_draft_health")):
             saved, draft = tuple(getattr(self, saved_attr)), tuple(getattr(self, draft_attr))
@@ -1176,7 +1205,8 @@ class L5Runtime(L2Runtime):
         for name, text in self.comp_texts.items():
             components[name] = self.sink.put_blob(text)
         index_rows = self.summary.pop("_index", [])
-        summary = {**self.summary, "kind": "g2.l5.summary.v1", "closing_policy": CLOSING_POLICY,
+        policy = k27.POLICY if "k27" in self.summary else CLOSING_POLICY
+        summary = {**self.summary, "kind": "g2.l5.summary.v1", "closing_policy": policy,
                    "cp_hash": self.cp_hash.to_json(),
                    "closed": {name: seq.to_json() for name, seq in self.closed.items()}}
         summary_digest = self.sink.put_blob(u_text(summary))
@@ -1193,9 +1223,15 @@ class L5Runtime(L2Runtime):
             raise G2ConflictError("Base revision is not audited (K-20 write gate); run the replay audit first")
         store, db = self.store, self.store.db
         started = time.perf_counter()
-        components, summary_digest, steps, index_rows = self._save_parts()
-        db.execute("BEGIN IMMEDIATE")
+        # _save_parts pops the index and _Sink.flush replaces its dict before
+        # COMMIT. SQLite can roll back both writes. Keep references (no copy)
+        # so a K-27 retry cannot publish a header pointing at missing segments.
+        staged = (self.sink.pending, self.summary.get("_index", [])) if self.k27_enabled else None
+        began = False
         try:
+            components, summary_digest, steps, index_rows = self._save_parts()
+            db.execute("BEGIN IMMEDIATE")
+            began = True
             store.assert_same_file()
             if tuple(store.branch_head(self.run_id, self.pointer_id)) != (self.head_id, self.head_root):
                 raise G2ConflictError("Branch HEAD changed; reopen and review again")
@@ -1221,8 +1257,13 @@ class L5Runtime(L2Runtime):
             store.assert_same_file()
             db.execute("COMMIT")
         except BaseException:
-            db.execute("ROLLBACK")
-            self.summary["_index"] = index_rows
+            if staged is not None:
+                self.sink.pending, self.summary["_index"] = staged
+                if began and db.in_transaction:
+                    db.execute("ROLLBACK")
+            elif began:
+                db.execute("ROLLBACK")
+                self.summary["_index"] = index_rows
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
         self._after_save(revision_id, root, header, components)
@@ -1311,8 +1352,12 @@ class L5Runtime(L2Runtime):
             raise ValueError("Restore target is not an authenticated ancestor of this Branch HEAD")
         target = self.store.read_header(self.run_id, *found)
         probe = type(self)(self.store, self.run_id, self.branch_id, pointer=self.pointer_id)
-        probe._load_head(semantic=semantic, head=found)  # decode BEFORE any write
-        probe.close()
+        try:
+            probe._load_head(semantic=semantic, head=found)  # decode BEFORE any write
+            if "k27" in probe.summary:
+                k27.audit_history(probe)
+        finally:
+            probe.close()
         store, db = self.store, self.store.db
         header = {**target, "revision_id": revision_id, "branch_id": self.pointer_id,
                   "sequence": self.header["sequence"] + 1, "parent_revision_id": self.head_id,
@@ -1333,6 +1378,12 @@ class L5Runtime(L2Runtime):
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"]}
 
     # ================================================================ history (lazy, bounded)
+    def history_at(self, ordinal):
+        """Return the authenticated Lifecycle and Health pair for a Run week."""
+        if not self.k27_enabled:
+            raise G2Unsupported("K-27 history reads require G2_K27=1")
+        return k27.history_at(self, ordinal)
+
     def _lru_put(self, key, value):
         self.history_lru[key] = value
         while len(self.history_lru) > int(os.environ.get("G2_L5_LRU", "64")):

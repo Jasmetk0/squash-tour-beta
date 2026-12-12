@@ -39,7 +39,7 @@ def main():
     if scope["missing_start"]:
         print("Začátek sezony není pokrytý.")
     print(f"Světová jednička při uzávěrce · {result['number_one'] or 'neurčena'}")
-    print(f"{len(result['tournaments'])} turnajů · {result['matches']} zápasů · {result['rallies']} výměn")
+    print(f"Turnaje {len(result['tournaments'])} · Zápasy {result['matches']} · Výměny {result['rallies']}")
     print(f"Přidělené body v sezoně · {result['points_awarded']}")
     print(f"Body započtené při uzávěrce · {result['points_counted']} (Best {result['policy']['best_n']})")
     for event in result["tournaments"]:
@@ -48,7 +48,7 @@ def main():
     for code, count in sorted(result["titles_by_origin"].items(), key=lambda p: (-p[1], p[0])):
         print(f"{code}  {count}")
     if scope["unknown_origin_players"]:
-        print(f"Neznámá země u {scope['unknown_origin_players']} hráčů")
+        print(f"Hráči bez známé země původu · {scope['unknown_origin_players']}")
     print(f"Otisk přehledu · {result['fingerprint']}")
 
 

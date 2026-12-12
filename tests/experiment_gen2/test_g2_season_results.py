@@ -148,6 +148,7 @@ def test_titles_survive_best_one(tmp_path):
     assert json.loads(run("season_results", db, "--season", "2", "--json")) == current
     report = run("season_results", db, "--season", "1")
     assert previous["fingerprint"] in report and previous["number_one"] in report
+    assert "Turnaje 2 · Zápasy 6" in report and "Začátek sezony není pokrytý" in report
     print(report, flush=True)
 
 

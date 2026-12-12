@@ -120,7 +120,11 @@ def _played(reader, history, header, summary, start, stop):
         native = data["schema_version"] == NATIVE_WEEK_SCHEMA
         date = data["advance"]["target_week"] if native else data["week"]
         week = RunWeekPosition.model_validate_json(u_text(date))
-        if week.ordinal != history.clock.ordinal(week.season_index, week.week):
+        clock = history.clock
+        if ((week.calendar.weeks_per_year, week.calendar.start_year, week.calendar.season_start_year_week)
+                != (clock.weeks_per_year, clock.start_year, clock.season_start_year_week)
+                or week.calendar.season_count > clock.season_count
+                or week.ordinal != clock.ordinal(week.season_index, week.week)):
             raise G2IntegrityError("Season event has a different Run clock")
         return week.ordinal, native, text
 

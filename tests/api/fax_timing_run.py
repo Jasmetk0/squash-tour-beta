@@ -35,6 +35,7 @@ def api(path):
 
 
 def extract(target, case):
+    target.parent.mkdir(parents=True, exist_ok=True)
     repo = os.environ["GITHUB_REPOSITORY"]
     if case in ORIGINALS:
         kind, artifact, digest = ORIGINALS[case]
@@ -87,6 +88,9 @@ def compare(case, study):
         case = "W6"
         study = "package"
     scratch = Path(os.environ["RUNNER_TEMP"]).resolve()
+    if case == "finish":
+        extract(scratch / "probe/test_native_seven_editions0", "slot-5-8")
+        return
     source = scratch / "original"
     extract(source, case)
     # The probe itself always comes from HEAD. Swap only the production tree.
@@ -96,8 +100,8 @@ def compare(case, study):
     elif study == "package":
         order = "APPA"
     elif study == "profile":
-        order = "B" if case == "W6" else "APA"
-        case = "W6"
+        assert case == "W6"
+        order = "B"
     else:
         order = "ABBA"
     for label, revision in (("A", BASE), ("P", PACKAGE)):
@@ -123,14 +127,26 @@ def compare(case, study):
                     subprocess.check_output(["git", "show", revision + ":" + str(path)])
                 )
         programs[label] = folder / "src"
-    for label in order:
+    verified = []
+    missed = []
+    # Keep sampling and phase counters out of all four comparison legs.
+    legs = [(label, study == "profile" and case != "audit") for label in order]
+    if study == "compare":
+        legs.append(("B", True))
+    for label, profile in legs:
         with tempfile.TemporaryDirectory(dir=scratch) as dest:
             root = Path(dest) / "copy"
             shutil.copytree(source, root)
-            print("MEASURE", label, case, programs[label], flush=True)
+            print(
+                "PROFILE" if profile else "MEASURE",
+                label,
+                case,
+                programs[label],
+                flush=True,
+            )
             env = dict(os.environ, PYTHONPATH=str(programs[label]))
             env.pop("GH_TOKEN", None)
-            subprocess.run(
+            result = subprocess.run(
                 [
                     sys.executable,
                     "-u",
@@ -138,11 +154,32 @@ def compare(case, study):
                     "tests.api.fax_timing",
                     str(root),
                     case,
-                    "profile" if study == "profile" and order == "B" else "plain",
+                    "profile" if profile else "plain",
                 ],
                 env=env,
-                check=True,
+                check=False,
+                stdout=subprocess.PIPE,
+                text=True,
             )
+            print(result.stdout, flush=True)
+            result.check_returncode()
+            if case != "audit":
+                (proof,) = [
+                    line
+                    for line in result.stdout.splitlines()
+                    if line.startswith("VERIFIED ")
+                ]
+                verified.append(proof)
+                assert proof == verified[0], verified
+                target = "cold" if case == "W6" else case
+                for line in result.stdout.splitlines():
+                    if (
+                        label == "B"
+                        and line.startswith(f"CLIENT {target} ")
+                        and line.endswith("TIMEOUT")
+                    ):
+                        missed.append((target, profile))
+    assert not missed, f"Candidate missed HTTP limit (request, profiled) {missed}"
 
 
 if __name__ == "__main__":

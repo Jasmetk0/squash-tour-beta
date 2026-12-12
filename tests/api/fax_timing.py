@@ -64,6 +64,8 @@ def inspect_copy(root):
 @contextmanager
 def phases():
     """Charge elapsed time to one active phase at a time, including recursive calls."""
+    from starlette.responses import JSONResponse
+
     from beta_engine.application.calendar_tour_service import (
         CalendarTourService as Tour,
     )
@@ -112,6 +114,7 @@ def phases():
 
     with ExitStack() as stack:
         for cls, method, label in (
+            (JSONResponse, "render", "response JSON"),
             (Tour, "inspect", "inspect"),
             (Tour, "execute", "execute"),
             (Tour, "_context", "context"),
@@ -251,8 +254,12 @@ def run(root, case, profile):
         with phases() if profile else ExitStack():
             view = measure(done, errors, "cold", read)
         if case == "W6":
+            cold = view
             with phases() if profile else ExitStack():
                 view = measure(done, errors, "repeat", read)
+            if cold is not None:
+                assert cold["tour_fingerprint"] == view["tour_fingerprint"]
+                assert cold["saved"] and cold["saved_head_revision_id"] == head
             assert (
                 view["saved"]
                 and view["saved_head_revision_id"]
@@ -301,6 +308,8 @@ def run(root, case, profile):
             if post is None:
                 post = read()
             assert post["state"]["receipts"][-1]["command_id"] == case
+            assert post["state"]["slot_cursor"] == 8
+            assert sum(r["command_id"] == case for r in post["state"]["receipts"]) == 1
             print("VERIFIED", case, post["tour_fingerprint"], flush=True)
     if errors:
         print("MISSED HTTP LIMIT", errors, flush=True)

@@ -101,7 +101,7 @@ jobs:
       matrix:
         scenario: >-
           ${{ fromJSON(inputs.timing == 'profile' && '["opening","following","seven","W6","audit","package","capture"]'
-            || inputs.timing == 'compare' && '["opening","following","seven","W6","slot-4-8","slot-5-8"]'
+            || inputs.timing == 'compare' && '["opening","following","seven","W6","slot-4-8","slot-5-8","finish"]'
             || '["opening","following","seven"]') }}
         probe: ${{ fromJSON(inputs.diagnostic_run && '[false, true]' || '[false]') }}
         exclude:
@@ -174,11 +174,23 @@ jobs:
       - name: Measure previous checkpoint or continue its interrupted seven-Edition copy
         if: matrix.minutes && matrix.probe
         run: python -u -m tests.api.fax_checkpoint_probe "$RUNNER_TEMP/probe" "${{ matrix.scenario }}" continue
+      - name: Time pinned FAX copies in separate processes
+        if: "!matrix.minutes && matrix.scenario != 'capture'"
+        id: timing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CAPTURE_RUN: ${{ inputs.capture_run }}
+          CASE: ${{ matrix.scenario }}
+          STUDY: ${{ inputs.timing }}
+        run: python -u -m tests.api.fax_timing_run "$CASE" "$STUDY"
+      - name: Continue the separate W5 timing input through Saved W6
+        if: matrix.scenario == 'finish'
+        run: python -u -m tests.api.fax_checkpoint_probe "$RUNNER_TEMP/probe" seven continue
       - name: Verify the resulting W6 copy in another process
-        if: always() && steps.download.outcome == 'success' && matrix.scenario == 'seven'
+        if: always() && ((steps.download.outcome == 'success' && matrix.scenario == 'seven') || (matrix.scenario == 'finish' && steps.timing.outcome == 'success'))
         run: python -u -m tests.api.fax_checkpoint_probe "$RUNNER_TEMP/probe" seven inspect
       - name: Preserve the diagnostic copy separately
-        if: always() && steps.download.outcome == 'success'
+        if: always() && (steps.download.outcome == 'success' || (matrix.scenario == 'finish' && steps.timing.outcome == 'success'))
         uses: actions/upload-artifact@v4
         with:
           name: fax-probe-${{ matrix.scenario }}-${{ github.run_id }}
@@ -186,14 +198,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Time pinned FAX copies in separate processes
-        if: "!matrix.minutes && matrix.scenario != 'capture'"
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CAPTURE_RUN: ${{ inputs.capture_run }}
-          CASE: ${{ matrix.scenario }}
-          STUDY: ${{ inputs.timing }}
-        run: python -u -m tests.api.fax_timing_run "$CASE" "$STUDY"
       - name: Capture the paused SQLite inputs before Execute in a separate fresh Run
         if: matrix.scenario == 'capture'
         run: python -u -m tests.api.fax_timing "$RUNNER_TEMP/live" capture "$RUNNER_TEMP/slots"

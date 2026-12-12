@@ -141,7 +141,49 @@ def production(database, out, report):
         require(len(matches) == 1, "The Saved adoption did not survive reopening")
 
 
-def candidate(out, report):
+def archived_command(database):
+    """Authenticate the archived W3 envelope even if the HTTP restore times out."""
+    from beta_engine.application.saved_fax_knockout_feeders import (
+        freeze_knockout_feeder_plan,
+        read_saved_fax_draw,
+    )
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.domain.run_revisions import saved_revision_content_hash
+    from beta_engine.application.fax_opening_play import opening_schedule
+    from beta_engine.infrastructure.db.saved_v2_store import read_payload
+
+    _, revision = find_source(database)
+    with closing(connect_read(database)) as conn:
+        sequence, parent, kind, schema, fingerprint, raw, changes = conn.execute(
+            "SELECT sequence, parent_revision_id, kind, payload_schema_version, content_hash, "
+            "payload_json, change_summary_json FROM branch_saved_revisions "
+            "WHERE run_id=? AND branch_id=? AND revision_id=?", (RUN, BRANCH, revision),
+        ).fetchone()
+        payload = json.loads(read_payload(conn, RUN, raw))
+    require(saved_revision_content_hash(
+        revision_id=revision, run_id=RUN, branch_id=BRANCH, sequence=sequence,
+        parent_revision_id=parent, kind=kind, payload_schema_version=schema,
+        payload=payload, change_summary=json.loads(changes),
+    ) == fingerprint, "The original Saved W3 envelope failed authentication")
+    season = "2000/2001"
+    source = read_saved_fax_draw(payload, run_id=RUN, branch_id=BRANCH, season=season, event_id=EVENT)
+    plan = freeze_knockout_feeder_plan(
+        source=source, source_saved_revision_id=revision, source_saved_content_hash=fingerprint,
+        calendar=RunCalendar.from_metadata(payload["run"]["run_calendar"]),
+    )
+    authority = payload["content"][TOUR]
+    return sequence, {
+        "action": "adopt-saved-draw", "command_id": "adopt-" + EVENT, "seed": 231,
+        "operator_label": "Admin", "audit_reason": "Reviewed actual configured native Tour operation",
+        "expected_saved_head": revision,
+        "expected_checkpoint_fingerprint": authority["state"]["checkpoint_fingerprint"],
+        "expected_tour_fingerprint": authority["fingerprint"],
+        "data": {"event_id": EVENT, "season": season, "source_plan_fingerprint": plan.fingerprint,
+                 "schedule": opening_schedule(source).model_dump(mode="json")},
+    }
+
+
+def candidate(database, out, report):
     from beta_engine.application.calendar_tour_service import CalendarTourCommand
     from beta_engine.experiment_gen2.l2 import L2Store, import_run_l2
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store, migrate_from_l2
@@ -149,10 +191,21 @@ def candidate(out, report):
     restored = out / "restored.db"
     l2 = out / "restored-l2.db"
     l5 = out / "restored-l5.db"
-    cmd = json.loads((out / "adoption-command.txt").read_text(encoding="utf-8"))
+    report["stage"] = "source"
+    command_path = out / "adoption-command.txt"
+    sequence = None
+    if command_path.exists() and restored.exists():
+        cmd = json.loads(command_path.read_text(encoding="utf-8"))
+        report["source"] = "restored_http"
+    else:
+        sequence, cmd = archived_command(database)
+        restored = database
+        report["source"] = "authenticated_archived_predecessor"
+    report["revision"] = cmd["expected_saved_head"]
+    report["plan_fingerprint"] = cmd["data"]["source_plan_fingerprint"]
     report["stage"] = "import"
     with closing(L2Store(l2, create=True, compress=True)) as store:
-        imported = import_run_l2(restored, store, run_id=RUN, check_production_hash=True)
+        imported = import_run_l2(restored, store, run_id=RUN, check_production_hash=True, max_sequence=sequence)
     require(imported["heads"][BRANCH] == cmd["expected_saved_head"], "Wrong imported revision")
     report["stage"] = "migrate"
     migrate_from_l2(l2, l5, run_id=RUN, branch_id=BRANCH, semantic=True)
@@ -180,7 +233,7 @@ def main():
         if args.engine == "production":
             production(args.database, args.output, report)
         else:
-            candidate(args.output, report)
+            candidate(args.database, args.output, report)
         report["passed"] = True
     except Exception as error:
         report["error"] = f"{type(error).__name__}: {error}"

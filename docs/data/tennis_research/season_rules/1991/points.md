@@ -77,6 +77,25 @@ V [#1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8c
 
 U všech edic zůstává B otevřené. Počet zkontrolovaných čísel nevyjadřuje podíl ověřených historických pravidel.
 
+### Lze určit základ z výsledků obou finalistů Basileje?
+
+V [Basileji 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/63830ef04b4468e40c52012d2d9abf3cb0bb23aa/docs/data/tennis_research/seasons/1991/profiles/basel.md) lze kontrolovat příplatky samostatně. Na každého poraženého soupeře použít [pásma pracovní tabulky](../1990/points.md) a pořadí uvedená v [91-S34](sources.md). Při prostém součtu bez násobitele vychází za pět výher Hlaska 57 a za čtyři výhry Johna McEnroea 31. McEnroe byl ve finále osmý nasazený, v žebříčku z 23. 9. figuruje jako 25. Záměna by zvýšila výsledek Hlaskovy kontroly o 18.
+
+Pokud by dobový výpis ATP zahrnoval jen základ za dosažené kolo a tyto příplatky, bylo by možné od součtu vítěze odečíst 57 a od finalistova 31. Rozdíl obou celkových přídělů by převyšoval rozdíl základů o 26 bodů. Chybí samotné příděly, rozhodné datum a potvrzení pravidel včetně vlivu finále BO5. Týdenní změnu v žebříčku nelze použít jako příděl za edici. Počet úplných pracovních řad se nezvyšuje.
+
+### Dva sporné vstupy se stejným celkovým počtem Q
+
+[Porovnání přepisů](../1990-2002/entry_acceptance_audit.md) zachycuje opačné změny u dvou hráčů. V tabulce je základ za poslední kolo Main a samostatná možnost po přičtení jednoho postupu z Q. Bez ostatních bonusů. Neoznačená účast sama nedokládá nulový příplatek.
+
+| Edice a hráč | Třída | Základ | Při nároku za postup |
+| --- | --- | ---: | ---: |
+| [Hamburk](https://github.com/Jasmetk0/squash-tour-beta/blob/63830ef04b4468e40c52012d2d9abf3cb0bb23aa/docs/data/tennis_research/seasons/1991/profiles/hamburg.md), Engel, R64 | Championship 750K/64 | 1 | 1 + 6 = 7 |
+| Hamburk, Engel, R64 | Championship 1M/64 | 1 | 1 + 7 = 8 |
+| [Hilversum](https://github.com/Jasmetk0/squash-tour-beta/blob/63830ef04b4468e40c52012d2d9abf3cb0bb23aa/docs/data/tennis_research/seasons/1991/profiles/belgrade_2012.md), Furlan, QF | World 150K/32 | 23 | 23 + 6 = 29 |
+| Hilversum, Furlan, QF | World 250K/32 | 26 | 26 + 6 = 32 |
+
+Pokud by pouze hráči se značkou Q získali bonus za postup, přechod od obou přepisů EN k oběma přepisům TennisTemple by připsal Engelovi 6 nebo 7 a ubral Furlanovi 6. Součet by zůstal shodný nebo se zvýšil o bod. V obou případech by se změnil výpis **obou hráčů**. Podobně v [Palermu](https://github.com/Jasmetk0/squash-tour-beta/blob/63830ef04b4468e40c52012d2d9abf3cb0bb23aa/docs/data/tennis_research/seasons/1991/profiles/palermo.md) u Diega Péreze je značka Q doložená v archivu, ale pracovní třídy se liší v sazbě za jeho postup.
+
 ## ATP World Championship
 O z N tabulky S4: 60 za RR výhru, dalších 125 za výhru SF, dalších 175 za výhru F. Titul při 3/2/1 RR výhrách 480/420/360; finalista 305/245/185; bez výhry SF 180/120/60/0. Hypotéza pro rok 1991; přesné započítání do 14 N.
 

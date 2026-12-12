@@ -197,7 +197,7 @@ Podle pracovních variant v profilech je v průniku 303 označení Q v roce 1990
 
 1. V obou inventurách spojit rok a ID s profilem. Vynechat čtyři Grand Slamy a `atp_finals` v každém roce. Kapacitu, účastníky a BYE odečíst z popisu losu v profilu (D, E/D či D/E). V každém losu ověřit rovnost kapacity a součtu účastníků s BYE. Rok 1990 lze porovnat s [#1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) v poli `occurrences[].historical_evidence`, rok 1991 u 66 dostupných trojic s [#1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json) v poli `format_evidence`.
 2. Pro rozpad roku 1990 vyřadit San Marino, Toulouse a São Paulo. Pro rok 1991 vyřadit Wellington, únorový Stuttgart, Nice a Bolognu. Charlotte nyní zahrnout podle [kontroly prvního kola](https://github.com/Jasmetk0/squash-tour-beta/blob/0073f95a7efa3b5573a1650c1b1ef9c9e515373e/docs/data/tennis_research/seasons/1991/profiles/birmingham_1994.md). Jedna doložená WC v Boloni ani čtyři oznámené postupy ve Stuttgartu nestačí pro celý rozpad.
-3. Propojit roky podle ID série. Z každého losu sečíst označení Q u vstupů do Main pouze jednou, včetně nasazených. Použít jednotlivé pozice v Monte Carlu 1990 a Newportu 1991, pro rok 1991 čtyři Q v Rotterdamu, šest v Memphisu, čtyři v Manchesteru a v základní variantě čtyři v Umagu. Pro rok 1990 ověřit shodu Q s `entry_label_counts.Q` v #1891. Nevyplněné značky ponechat oddělené od DA.
+3. Propojit roky podle ID série. Z každého losu sečíst označení Q u vstupů do Main pouze jednou, včetně nasazených. Použít jednotlivé pozice v Monte Carlu 1990 a Newportu 1991, pro rok 1991 čtyři Q v Rotterdamu, šest v Memphisu, čtyři v Manchesteru a v základní variantě čtyři v Umagu, šest v Hamburku a pět v Hilversumu. Dvě nově nalezené odchylky jsou rozebrány níže. Pro rok 1990 ověřit shodu Q s `entry_label_counts.Q` v #1891. Nevyplněné značky ponechat oddělené od DA.
 
 ## Čtyři neúplné vstupní listiny 1991 — kontrola jednotlivých účastí 12. 12. 2026
 
@@ -271,6 +271,50 @@ Prvních pět sloupců platí pro jeden turnaj. Při volných losech v prvním k
 V [profilech 1990](https://github.com/Jasmetk0/squash-tour-beta/tree/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles) vyhledat doslovné `28E`. Deset profilů takto upozorňuje na nesoulad (Atény, [Basilej](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/basel.md), Berlín, Bordeaux, Ženeva, Lyon, Palermo, São Paulo, Tel Aviv a [Vídeň](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/vienna.md)). Každý z deseti přepisů v #1891 vykazuje 32 účastníků, 16 dvojic v R32 a 31 výsledkových řádků. Celkem tedy 320 účastí, 160 dvojic v R32 a 310 uzlů. Dosazení 28 by vytvořilo **40 nepodložených BYE** a odstranilo 40 dvojic prvního kola. U [Long Islandu](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/winston_salem.md) a [Schenectady](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/schenectady_1994.md) naproti tomu 28 hráčům odpovídají čtyři BYE a 12 dvojic v R32.
 
 Ani odečet kvalifikantů nevysvětluje všech deset případů. V poli `entry_label_counts` je celkem 39 Q a 5 LL. Po odečtu Q zbývá 281, po odečtu Q i LL 276, zatímco desetkrát 28 je 280. [Atény](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/athens_1994.md) mají 3 Q a 1 LL, [Berlín](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/berlin_1991.md) 4 Q a 2 LL. V [São Paulu](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/sao_paulo_1993.md) zůstává sporný LL u vítěze. Tyto rozdíly nevyjadřují počet přímých přijetí. Význam původní zkratky vyžaduje legendu zdroje, způsob přijetí původní seznam a revize losu.
+
+## Kdy se chyby ve vstupních značkách navzájem skryjí, 12. 12. 2026
+
+**Dva konkrétní rozpory.** V obou případech se přepisy shodují na dvojici a výsledku prvního kola. Rozdíl se týká jediného pole u jednoho hráče. V předchozích tabulkách zůstává základní čtení EN. Prázdné pole znamená chybějící označení, nikoli potvrzené přímé přijetí.
+
+| Edice a hráč | EN | TennisTemple | Značek Q v edici podle EN / TennisTemple |
+| --- | --- | --- | ---: |
+| [Hamburk](https://github.com/Jasmetk0/squash-tour-beta/blob/63830ef04b4468e40c52012d2d9abf3cb0bb23aa/docs/data/tennis_research/seasons/1991/profiles/hamburg.md), David Engel proti Gustafssonovi, pozice 54 z 64 včetně BYE | bez značky | Q | 6 / 7 |
+| [Hilversum](https://github.com/Jasmetk0/squash-tour-beta/blob/63830ef04b4468e40c52012d2d9abf3cb0bb23aa/docs/data/tennis_research/seasons/1991/profiles/belgrade_2012.md), Renzo Furlan proti Filippinimu, pozice 5 z 32 | Q | bez značky | 5 / 4 |
+
+Ve druhém případě vede TennisTemple turnaj pod Amersfoortem. Týden, hráči, finále a Furlanova cesta souhlasí s Hilversumem. Detail zápasu a pavouk téhož webu představují jednu stopu. Zdroje viz [91-S35 a S36](../1991/sources.md).
+
+### Citlivost porovnání 61 sérií
+
+Zopakovat postup výše na [profilech 1990](https://github.com/Jasmetk0/squash-tour-beta/tree/4b42917d7fe19401c8cc0b22c660ace4c0a69aea/docs/data/tennis_research/seasons/1990/profiles) a [profilech 1991](https://github.com/Jasmetk0/squash-tour-beta/tree/63830ef04b4468e40c52012d2d9abf3cb0bb23aa/docs/data/tennis_research/seasons/1991/profiles). Vždy změnit jen uvedené značky. V Umagu ponechat čtyři Q, další nejistoty testovat odděleně.
+
+| Zvolená varianta | Q Hamburk | Q Hilversum | Q v 71 edicích 1991 | Q v 61 společných 1991 | Shodný počet Q s rokem 1990 ze 61 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Obě EN | 6 | 5 | 347 | 305 | 57 |
+| Jen Engel jako Q navíc | 7 | 5 | 348 | 306 | 58 |
+| Jen Furlan bez značky | 6 | 4 | 346 | 304 | 58 |
+| Obě podle TennisTemple | 7 | 4 | 347 | 305 | 59 |
+
+V posledním řádku se dva rozdíly v součtu vyruší. V přehledu kandidátních sazeb se přesto změní 84 na 83 značek u variant se shodnou sazbou Q a 133 na 134 u variant s různými sazbami. Viz [dopad na jednotlivce](../1991/points.md). V obou krajních variantách se porovnává 2 776 účastí za rok. O příslušnosti k Q rozhodne původní nebo revidovaný los, ne vyšší shoda mezi roky.
+
+### Kontrola odchylek od jednoho Q na osm účastníků
+
+Jako diagnostiku porovnat počet hráčů v Main bez BYE s osminásobkem počtu značek Q. V roce 1990 vychází rovnost u 67 ze 71 edic. Dvakrát hrálo 28 hráčů se čtyřmi Q. Zbývají [Atény](https://github.com/Jasmetk0/squash-tour-beta/blob/4b42917d7fe19401c8cc0b22c660ace4c0a69aea/docs/data/tennis_research/seasons/1990/profiles/athens_1994.md) se třemi Q a jedním LL při 32 účastnících a [červencový Stuttgart](https://github.com/Jasmetk0/squash-tour-beta/blob/4b42917d7fe19401c8cc0b22c660ace4c0a69aea/docs/data/tennis_research/seasons/1990/profiles/stuttgart.md) s pěti Q při 48 účastnících. Přičtení Nydahla v Aténách k řádným postupujícím by skrylo odchylku za cenu chybné klasifikace.
+
+V roce 1991 rovnost platí v základním čtení u 69 ze 71 edic a po obou změnách u všech 71. Vzorek je vybraný podle dostupnosti značek. Tato shoda nedokládá pravidlo ATP a neopravňuje k doplnění čtyř zbývajících losů ani výpočtu velikosti kvalifikace. Třeba v [Monte Carlu 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/4b42917d7fe19401c8cc0b22c660ace4c0a69aea/docs/data/tennis_research/seasons/1990/profiles/monte_carlo.md) vychází 56 účastníků a sedm Q podle pozic, přitom hlavička uvádí šest a údaj o kapacitě Q je 48. Pozice LL Diega Péreze je samostatná.
+
+## Kolik kol lze odvodit z velikosti kvalifikace 1990, 12. 12. 2026
+
+Podle [#1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) pro každou z 39 edic s údajem `qualification_size_secondary` vydělit tento údaj počtem Q z `entry_label_counts`. V následující tabulce počítat jen celočíselný podíl, který je mocninou dvou. Model předpokládá plné, stejně velké sekce bez BYE a jednoho vítěze na každou značku Q v Main. Počty jsou podmíněné výpočty, nikoli potvrzené termíny nebo skutečné výsledky.
+
+| Velikost sekce | Edice | Uvedená místa Q | Značky Q v Main | 1. kolo | 2. kolo | 3. kolo | Uzly Q |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 13 | 364 | 91 | 182 | 91 | — | 273 |
+| 8 | 23 | 736 | 92 | 368 | 184 | 92 | 644 |
+| Celkem | 36 | 1 100 | 183 | 550 | 275 | 92 | 917 |
+
+Kontrola přes počet vyřazených hráčů dává 1 100 − 183 = 917. Zbývající Monte Carlo, Queen’s Club a Stockholm mají dohromady 108 uváděných míst a 20 značek Q, nelze je do rozpisu zařadit za stejných předpokladů. Dalších 35 edic nemá vyplněnou velikost Q. Součet skupin 36 + 3 + 35 pokrývá všech 74 vyřazovacích turnajů ATP mimo GS a Finals.
+
+**Důsledek pro první týden.** [Adelaide](https://github.com/Jasmetk0/squash-tour-beta/blob/4b42917d7fe19401c8cc0b22c660ace4c0a69aea/docs/data/tennis_research/seasons/1990/profiles/brisbane.md) i [Wellington](https://github.com/Jasmetk0/squash-tour-beta/blob/4b42917d7fe19401c8cc0b22c660ace4c0a69aea/docs/data/tennis_research/seasons/1990/profiles/wellington_1992.md) by při výchozích předpokladech potřebovaly po 28 uzlech Q a 31 v Main. U [Mnichova](https://github.com/Jasmetk0/squash-tour-beta/blob/4b42917d7fe19401c8cc0b22c660ace4c0a69aea/docs/data/tennis_research/seasons/1990/profiles/munich.md) se stejnou velikostí Main a počtem značek Q by jich bylo 12 a 31. Před přiřazením dnů je potřeba ověřit obsazení, BYE a předturnajový rozpis. Ani tři kola kvalifikace nedokládají její začátek v prosinci.
 
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.

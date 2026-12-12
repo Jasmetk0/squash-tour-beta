@@ -14,7 +14,7 @@ Stav: prozkoumáno v první vlně; mezery blokují úplný historický algoritmu
 | 90-O08 | Získat samostatné předpisy všech čtyř GS, pro Q a Main zvlášť. V Melbourne prověřit, zda dvanáct volných míst v Q1 bylo plánovaných. Ve Wimbledonu získat původní seznam nasazených Q, listinu LTA pro pozici 84 a časové verze náhrad. Viz ATP90-25 a ATP90-26. [Kontrola vstupů](../1990-2002/entry_acceptance_audit.md) a [formátu](../1990-2002/grand_slam_format_audit.md). | P1 |
 | 90-O09 | Ověřit finální závazky top 10/ostatních, výjimky zkušených, pokuty, withdrawals a licenční předpis. Porovnat plán 1988 a leden 1989 s finální sezonou. | P1 |
 | 90-O10 | Získat finanční distribuční matice po kolech (main/Q), měnová pravidla, hospitality, fees, minimální fond; ověřit 1990 Frankfurt nominální mechanismus odměn, ne pouze pozorovaný výsledek. | P1 |
-| 90-O11 | Získat dobové formáty ATP main/Q a výjimky BO5, pravidla tie-breaku a plánování kol. U Bordeaux zjistit, zda oznámení po R16 změnilo oficiální los před odehraným QF (ATP90-27). | P1 |
+| 90-O11 | Získat dobové formáty ATP main/Q a výjimky BO5, pravidla tie-breaku a plánování kol. U Bordeaux zjistit, zda oznámení po R16 změnilo oficiální los před odehraným QF (ATP90-27). Pro Barcelonu porovnat původní týdenní plán s denními avízy. Pro New Haven získat samostatně první verzi losu a program vydaný po oznámení dvojic (ATP90-30 a 31). | P1 |
 | 90-O12 | Věková a členská způsobilost, dopingový předpis, další omezení a změny během roku. | P2 |
 
 Není potvrzen úplný rulebook, žádná oblast neznámých údajů se nedoplňuje moderními hodnotami.

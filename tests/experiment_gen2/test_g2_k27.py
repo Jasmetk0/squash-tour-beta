@@ -396,6 +396,13 @@ def test_l5_slot_ranking_bytes_and_partial_restart(store, tmp_path, monkeypatch)
                 assert GlobalSlot.model_validate_json == original
                 result = rt.execute(request)
                 assert rt.execute(request) == result
+                if label == "opt":
+                    before = db.branch_head("run", "branch")
+                    with monkeypatch.context() as fault:
+                        fault.setenv("G2_FAULT", "save_before_commit")
+                        with pytest.raises(RuntimeError, match="save_before_commit"):
+                            rt.save(f"slot-{i}")
+                    assert not db.db.in_transaction and db.branch_head("run", "branch") == before
                 rt.save(f"slot-{i}")
                 trace.append((result, rt.cp_fp, rt.tour_fingerprint, rt.head_root))
                 rt.close()
@@ -417,7 +424,7 @@ def test_l5_slot_ranking_bytes_and_partial_restart(store, tmp_path, monkeypatch)
         assert GlobalSlot.model_validate_json == original
         decoded = optimized(raw)
         assert decoded == slot
-        for kind in ("points", "scope", "field", "order", "unknown", "null"):
+        for kind in ("points", "scope", "field", "order", "version", "unknown", "null"):
             damaged = json.loads(raw)
             edition = damaged["authorities"][1]
             binding = edition["ranking_authority"]
@@ -430,6 +437,8 @@ def test_l5_slot_ranking_bytes_and_partial_restart(store, tmp_path, monkeypatch)
                 edition["field"]["ranking_snapshot_fingerprint"] = "0" * 64
             elif kind == "order":
                 damaged["scheduled"].reverse()
+            elif kind == "version":
+                snapshot["schema_version"] = "unrecognized.v2"
             elif kind == "unknown":
                 snapshot["unknown"] = True
             else:
@@ -440,6 +449,12 @@ def test_l5_slot_ranking_bytes_and_partial_restart(store, tmp_path, monkeypatch)
         assert optimized(raw).model_dump_json() == raw
         assert optimized(raw.encode()) == slot
         assert GlobalSlot.model_validate_json == original
+        with monkeypatch.context() as layout:
+            layout.setattr(slot_ranking, "_validator", lambda model: None)
+            fallback = optimized(raw)
+            assert fallback.model_dump_json() == raw
+            left, right = fallback.authorities
+            assert left.ranking_authority.ranking_snapshot.rows is not right.ranking_authority.ranking_snapshot.rows
         independent = original(raw).authorities
         assert independent[0].ranking_authority.ranking_snapshot.rows is not (
             independent[1].ranking_authority.ranking_snapshot.rows

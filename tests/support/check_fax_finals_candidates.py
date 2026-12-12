@@ -28,7 +28,7 @@ from tests.application.test_canonical_knockout_feeders import fax_inputs, played
 from tests.application.test_pre_alpha_fax_finals_race import (
     _capture, _field_params, _restore_in_empty_database, finals_db, finals_draw,
 )
-from tests.support.fax_finals_acceptance import check_played, check_counted
+from tests.support.fax_finals_acceptance import check_played, check_counted, check_season_awards
 from tests.support.fax_finals_lab import check_best_15
 from tests.support.verify_saved_fax_finals import read_field
 
@@ -187,6 +187,12 @@ def _summary(authority, terminal, roster, rankings, points):
         Record(player_id=x, name=x, country_code="CZE") for x in roster
     ))
     summary = native_tour_season_summary(state, world, 0)
+    check_season_awards({
+        "state": {"editions": [authority.model_dump(mode="json")]},
+        "edition_evidence": {authority.edition.edition_id: {
+            "results": [row.model_dump(mode="json") for row in edition_results(authority, terminal)],
+        }},
+    }, summary)
     assert {p["player_id"]: p["awarded_points"] for p in summary["players"]} == points
     assert summary["editions"][0]["champion_player_id"] == terminal.winner_player_id
     assert summary["last_week_published_ranking"]["source_fingerprint"] == rankings[0].fingerprint

@@ -541,8 +541,8 @@ def opening_main_dates(packages, clock):
 
 
 def confirmed_opening_mains(packages, clock):
-    if following_plan(packages) != ELEVEN_NOTICE:
-        raise ValueError("Requires the reviewed opening notices on a new copy")
+    if following_plan(packages) != ELEVEN_NOTICE or not opening_plan_for(packages, CALENDAR):
+        raise ValueError("Requires the reviewed opening notices and approved FAX Calendar")
     notices = tuple(historical_records(packages, ANNOUNCEMENT, PublicAnnouncement))
     result = {}
     for eid, (entity, _, timing, play) in opening_main_dates(packages, clock).items():
@@ -557,7 +557,7 @@ def confirmed_opening_mains(packages, clock):
     return result
 
 
-def archived_main_binding(packages, entity, play):
+def archived_main_binding(packages, entity, play, lifecycle):
     """Only v5 can validate an original Main with a future publication."""
     eid = entity.source_entity_id
     if (
@@ -565,6 +565,8 @@ def archived_main_binding(packages, entity, play):
         or following_plan(packages) != ELEVEN_NOTICE
     ):
         return None
+    if lifecycle.policy.policy_id != "fax-opening-native.v1" or not lifecycle.policy.requires_turn_pro:
+        raise ValueError("Archived opening Main requires the reviewed FAX lifecycle")
     binding, expected = confirmed_opening_mains(packages, play.calendar)[eid]
     if play != expected or eid == OPENING_MAIN[2]:
         raise ValueError("No historical Main for this opening Edition")
@@ -684,6 +686,7 @@ def generate_history(world, life, packages, tuning, *, following=None):
                     check_retirement=bool(plan and "entry_availability" in plan),
                 )
             )
+    crossing_main = []
     if plan == ELEVEN_NOTICE:
         # Only the two concurrent W7 Editions were already open in YW36.
         # 011 was announced then, but its Main cannot be sampled before W1.
@@ -694,17 +697,17 @@ def generate_history(world, life, packages, tuning, *, following=None):
         if tuple(eid for eid, (_, _, timing, _) in openings.items()
                  if timing.main_open == at) != OPENING_MAIN[:2]:
             raise ValueError("Expected two simultaneous opening Main decisions in YW36")
-        decisions[at.ordinal] = list(_window(
+        crossing_main = list(_window(
             world, life, pros, countries, [openings[eid][1] for eid in OPENING_MAIN[:2]],
             notices, engine, at, EntryTarget.MAIN, set(), None, check_retirement=True,
         ))
-    actions = [item for group in decisions.values() for item in group]
+    actions = [item for group in decisions.values() for item in group] + crossing_main
     records = [*pros.values(), *notices.values()]
     for key, group in decisions.items():
         records.extend(a for a in group if a.action == "main")
-        if key != -1 or plan != ELEVEN_NOTICE:
-            records.append(publications[key])
+        records.append(publications[key])
         records.extend(a for a in group if a.action == "qualification")
+    records.extend(crossing_main)
     provenance = {
         "population": world.fingerprint,
         "tuning": tuning.model_dump(mode="json"),

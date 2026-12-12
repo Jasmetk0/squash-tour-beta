@@ -4,8 +4,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from beta_engine.application.fax_opening_history import ELEVEN_NOTICE, EIGHT_MAIN, reviewed_plan
-from beta_engine.application.fax_opening_main_review import exact_entry_publication
+from beta_engine.application.fax_opening_history import (
+    CALENDAR, ELEVEN_NOTICE, EIGHT_MAIN, HISTORY, OPENING_MAIN,
+    archived_main_binding, reviewed_plan,
+)
+from beta_engine.application.fax_opening_main_review import (
+    _verified_main_submissions,
+    exact_entry_publication,
+)
 from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import canonical_hash
@@ -112,3 +118,30 @@ def test_only_exact_owned_publication_including_after_w2(case):
         position = at(-1)
     with pytest.raises(ValueError):
         exact_entry_publication(tour, position)
+
+
+def test_imported_history_cannot_bypass_the_approved_opening_and_policy():
+    packages = SimpleNamespace(package_versions=[
+        SimpleNamespace(package_id=HISTORY, provenance={"following": ELEVEN_NOTICE})
+    ])
+    event = SimpleNamespace(source_package_id=CALENDAR, source_entity_id=OPENING_MAIN[0])
+    life = SimpleNamespace(policy=SimpleNamespace(policy_id="other", requires_turn_pro=True))
+    with pytest.raises(ValueError, match="reviewed FAX lifecycle"):
+        archived_main_binding(packages, event, at(6), life)
+    life.policy.policy_id = "fax-opening-native.v1"
+    with pytest.raises(ValueError, match="approved FAX Calendar"):
+        archived_main_binding(packages, event, at(6), life)
+
+
+@pytest.mark.parametrize("changed", [{"event_id": OPENING_MAIN[1]}, {"player_id": "foreign"},
+                                     {"nr_tie_break_token": "changed"}])
+def test_same_application_id_does_not_authorize_another_submission(changed):
+    row = SimpleNamespace(application_id="a", player_id="p", event_id=OPENING_MAIN[0],
+                          nr_tie_break_token="original", entry_window="main")
+    batch = SimpleNamespace(submissions=(row,))
+    slot = SimpleNamespace(to_validated_entry_slot=lambda: SimpleNamespace(
+        to_submission_batch=lambda: batch
+    ))
+    assert _verified_main_submissions(slot, [row]) == [row]
+    with pytest.raises(ValueError, match="original simultaneous"):
+        _verified_main_submissions(slot, [SimpleNamespace(**{**vars(row), **changed})])

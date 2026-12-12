@@ -238,7 +238,7 @@ def resolve_automatic_slot(session, command):
             if prestart:
                 from beta_engine.application.fax_opening_history import archived_main_binding
 
-                source = archived_main_binding(packages, entity, play)
+                source = archived_main_binding(packages, entity, play, life)
                 if source is None:
                     source = confirmed_binding(packages, entity, play)
                 plan = planned_opening(packages, entity, play)

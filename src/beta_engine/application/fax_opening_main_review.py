@@ -38,6 +38,22 @@ def exact_entry_publication(signed, position: RunWeekPosition):
     return snapshot
 
 
+def _verified_main_submissions(slot, submissions):
+    """Compare every field, including the original week, token and validation source."""
+    batch = slot.to_validated_entry_slot().to_submission_batch()
+    if batch is None:
+        raise ValueError("Missing simultaneous YW36 submissions")
+    expected = [s for s in batch.submissions if s.entry_window == "main"]
+    historical = [s for s in submissions if s.event_id in OPENING_MAIN]
+    if (
+        len(historical) != len({s.player_id for s in historical})
+        or sorted(historical, key=lambda a: a.application_id)
+        != sorted(expected, key=lambda a: a.application_id)
+    ):
+        raise ValueError("Opening Main differs from original simultaneous submissions")
+    return historical
+
+
 def review_opening_mains(repository, *, run_id, branch_id, expected_revision_id):
     """Admin-only read from one verified, unplayed native W1. No command authority."""
 
@@ -50,7 +66,8 @@ def review_opening_mains(repository, *, run_id, branch_id, expected_revision_id)
     if len(final) != 1 or final[0].slot.decision_slot_ordinal != 1:
         raise ValueError("Expected one simultaneous YW36 Entry slot")
     slot = final[0]
-    required = {("FAX-ACCEPT-WT-007", "qualification"), *((eid, "main") for eid in OPENING_MAIN[:2])}
+    required = {("FAX-ACCEPT-WT-007", "qualification")}
+    required.update((eid, "main") for eid in OPENING_MAIN[:2])
     verdicts = slot.validations
     if (
         {(v.event_id, v.entry_window) for v in verdicts} != required
@@ -58,15 +75,7 @@ def review_opening_mains(repository, *, run_id, branch_id, expected_revision_id)
     ):
         raise ValueError("Unexpected YW36 Entry windows or validation outcomes")
     submissions = load_saved_application_submissions(payload, **scope) or ()
-    historical = [s for s in submissions if s.event_id in OPENING_MAIN]
-    if (
-        len(historical) != len({s.player_id for s in historical})
-        or any(s.submission_week != slot.slot.week or s.entry_window != "main" for s in historical)
-        or {s.application_id for s in historical} != {
-            v.application_id for v in verdicts if v.entry_window == "main"
-        }
-    ):
-        raise ValueError("Opening Main differs from original simultaneous submissions")
+    historical = _verified_main_submissions(slot, submissions)
     editions = []
     for eid, (binding, play) in bindings.items():
         dates = binding.timing.resolve(play)

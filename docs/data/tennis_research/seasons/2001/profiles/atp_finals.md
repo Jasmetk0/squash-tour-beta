@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"atp-finals-2001","coverage":"| 2001 | [ATP Finals](#atp-finals-2001) | ✓ | ✓ | ? | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"atp-finals-2001","coverage":"| 2001 | [ATP Finals](#atp-finals-2001) | ✓ | ✓ | ✓* | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## ATP Finals 2001
 
 **Stav: ROZPRACOVÁNO**
@@ -17,12 +17,14 @@
 
 | Fáze | Zápasy | Plán / skutečnost |
 |---|---:|---|
-| Round Robin | 12 (2 skupiny po 6) | ediční start 12.11.; skutečné okno 12.–16.11. |
+| Round Robin | 12 (2 skupiny po 6) | plán i průběh 12.–16. 11. [FIN01-7/11–13] |
 | SF | 2 | dobově plánováno a skutečně 17.11. |
 | F | 1 | dobově plánováno a skutečně 18.11. |
 | Q | N/A | žádný samostatný kvalifikační los |
 
-Originální denní výsledkový dokument ATP: 12.11. 2 RR (Newcombe), 13.11. 2 RR (Rosewall), 14.11. 2 RR (Newcombe), 15.11. 3 RR (2 Rosewall, 1 Newcombe), 16.11. 3 RR (2 Rosewall, 1 Newcombe), 17.11. dvě SF, 18.11. F. Jde o skutečné denní rozložení, nikoli automaticky původní denní plán. Dobový AFP 13.11. potvrzuje plán sobotní SF a nedělního F; Reuters 16.11. plán konkrétních SF. Úplný původní OOP s plánovanými denními RR okny, hodinami a přestávkami NEOVĚŘEN. [FIN01-1/7/8]
+**Předem oznámené fáze (kontrola 12. 12. 2026).** Při losu pořadatelé rozvrhli zahájení skupiny Newcombe na pondělí 12. 11. a Rosewall na úterý 13. 11., po dvou zápasech [FIN01-11]. Úterní zpráva AFP uvádí na středu Hewitt–Agassi a Rafter–Grosjean a na víkend SF a F [FIN01-7]. Pro čtvrtek 15. 11. jsou doloženy plány Kuerten–Ferrero a Agassi–Grosjean [FIN01-12]. Ve čtvrtek Reuters avizovala na pátek 16. 11. Hewitt–Rafter, Kuerten–Kafelnikov a rozhodující zápas Ivanišević–Ferrero. Poslední možnost postupu do sobotního SF tedy zůstala otevřena do pátku [FIN01-13]. Ve skupinách ani mezi fázemi není v tomto sledu volný den.
+
+Originální denní výsledkový dokument ATP: 12.11. 2 RR (Newcombe), 13.11. 2 RR (Rosewall), 14.11. 2 RR (Newcombe), 15.11. 3 RR (2 Rosewall, 1 Newcombe), 16.11. 3 RR (2 Rosewall, 1 Newcombe), 17.11. dvě SF, 18.11. F. Jde o skutečné denní rozložení, nikoli automaticky původní denní plán. Dobový AFP 13.11. potvrzuje plán sobotní SF a nedělního F; Reuters 16.11. plán konkrétních SF. Úplný předturnajový rozpis s přesnými počty pro všechny dny, hodinami a přestávkami nezískán. [FIN01-1/7/8]
 
 ### E — Vstup a los
 
@@ -103,6 +105,9 @@ Haas ALT bez zápasu 50000 USD potvrzen oficiální retrospektivní ATP ročenko
 - FIN01-8: [Reuters/rediff 16.11.2001](https://im.rediff.com/sports/2001/nov/16master.htm), [UPI 18.11.2001](https://www.upi.com/Archives/2001/11/18/Hewitt-wins-Masters-Cup/5481006059600/) — konec RR, plán SF a skutečné BO5 F.
 - FIN01-9: [Irish Examiner 19.11.2001](https://www.irishexaminer.com/sport/othersport/arid-30030497.html), [ATP profil Hewitta](https://www.atptour.com/en/news/hewitt-number-one-profile) — konečná Race kontrola 873/771, skutečných 5–0, rozdíl Race a Entry data.
 - FIN01-10: [OpenEraRankings – 2000–2008 ranking rules](https://www.openerarankings.com/RankingRules2000), [Steve G Tennis 2001 Sydney](https://www.stevegtennis.com/draw-results/atp/Tennis%20Masters%20Cup%20-%20Sydney/2001), [Matchstat](https://matchstat.com/tennis/tournaments/m/Tennis%20Masters%20Cup%20-%20Sydney/2001/) — historická Entry stupnice a doplňková kontrola, chybná měna a KO názvy kol odmítnuty.
+- FIN01-11: [Reuters na Rediff, zpráva po losu](https://im.rediff.com/sports/2001/nov/07master.htm) — čtyři úvodní páry, dva postupující z každé skupiny, Haas v záloze. Stránka uvádí 8. 11., los ve středu 7. 11.
+- FIN01-12: [Terra, 14. 11.](https://www.terra.com.br/esportes/2001/11/14/018.htm) a [Reuters na Rediff, 15. 11.](https://m.rediff.com/sports/2001/nov/15tennis.htm) — čtvrteční zápasy obou skupin. Brazilskou hodinu nelze převzít jako místní.
+- FIN01-13: [Reuters na Rediff, 15. 11.](https://im.rediff.com/sports/2001/nov/15master.htm) — páteční rozhodnutí a sobotní křížení skupin.
 
-Blokující brány H/E/R/B/P evidovány; úplný originál ATP, plán edičního okna, všech 15 zápasových uzlů, dobová kvalifikační podmínka a Race tarif, skutečný payout všech osmi a ALT doloženy. Otevřený zůstává úplný nominální OOP a výjimky dobového předpisu, primární Entry pravidla a účetní zůstatek fondu.
+Blokující brány E/R/B/P evidovány; úplný originál ATP, plán edičního okna, všech 15 zápasových uzlů, dobová kvalifikační podmínka a Race tarif, skutečný payout všech osmi a ALT doloženy. Otevřený zůstává úplný nominální OOP a výjimky dobového předpisu, primární Entry pravidla a účetní zůstatek fondu.
 

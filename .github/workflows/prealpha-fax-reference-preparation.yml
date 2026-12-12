@@ -12,6 +12,9 @@ on:
       - 'tests/api/test_fax_native_following.py'
       - 'tests/api/test_fax_native_seven.py'
       - 'tests/api/test_fax_native_eight_main.py'
+      - 'tests/api/test_fax_native_eleven_notice.py'
+      - 'src/beta_engine/domain/tournaments/opening_main.py'
+      - 'tests/application/test_opening_main.py'
       - 'src/beta_engine/application/fax_reference_entry_schedule.py'
       - 'tests/application/test_fax_reference_entry_schedule.py'
       - '.github/requirements/fast-ci-linux.lock.txt'
@@ -65,6 +68,7 @@ jobs:
           tests/application/test_pre_alpha_fax_prestart_review.py
           tests/application/test_fax_reference_entry_schedule.py
           tests/application/test_native_entry_qualification.py
+          tests/application/test_opening_main.py
           tests/application/test_pre_alpha_fax_long_acceptance_probe.py
           --maxfail=1 --durations=10
       - name: Copied reference checks plus opt-in native W1 pair and W2 publication
@@ -100,6 +104,9 @@ jobs:
             resume: W6
             minutes: 180
           - scenario: eight_main
+            resume: W1
+            minutes: 22
+          - scenario: eleven_notice
             resume: W1
             minutes: 22
     name: Native FAX ${{ matrix.scenario }} / Week Transition / ${{ matrix.resume }} cold resume

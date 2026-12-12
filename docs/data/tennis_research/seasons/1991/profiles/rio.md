@@ -5,7 +5,7 @@
 
 ### I — Identita
 
-Volvo Tennis Indoor (Volvo Indoor, U.S. National Indoor Championships), ATP Championship Series, Racquet Club of Memphis, Tennessee, USA. Dobová federální ročenka Southern Tennis 1992 potvrzuje areál a název Volvo Indoor. Krytý tvrdý povrch dle EN ročníku, SteveGtennis a FR série; nepřenášet koberec z 1990. America/Chicago, CST UTC−6 v únoru (odvozeno z lokality). Stabilní klíč rio, ATP ID 402, ITF M-CSD-USA-02A-1991. EN uvádí 21. edici; právní pořadatel ročníku neověřen. Moderní klasifikace ATP250/500 sekundárních databází nejsou dobové kategorie.
+Volvo Tennis Indoor (Volvo Indoor, U.S. National Indoor Championships), ATP Championship Series, Racquet Club of Memphis, Tennessee, USA. Dobová federální ročenka Southern Tennis 1992 potvrzuje areál a název Volvo Indoor. Pro rok 1991 uvádějí EN ročník, SteveGtennis a FR historie série tvrdý povrch v hale. V roce 1990 se zdroje o povrchu rozcházejí (MEM91-I). America/Chicago, CST UTC−6 v únoru (odvozeno z lokality). Stabilní klíč rio, ATP ID 402, ITF M-CSD-USA-02A-1991. EN uvádí 21. edici; právní pořadatel ročníku neověřen. Moderní klasifikace ATP250/500 sekundárních databází nejsou dobové kategorie.
 
 ### T — Termíny
 
@@ -45,6 +45,7 @@ USD: ITF uvádí prize money 600 000, AP a Reuters reportují 750 000 jako čás
 
 ### Z — Zdroje (MEM91, 2026-12-04)
 
+- MEM91-I — [Kontrola sousední edice 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/c9ed29912a709d941813d5979b92027be0759a06/docs/data/tennis_research/seasons/1990/profiles/rio.md), 12. 12. 2026. ITF a italský přehled pro 1990 uvádějí halový tvrdý povrch, anglický přehled koberec. Z rozdílu mezi zdroji nelze vyvodit změnu povrchu mezi roky. Pod stejným klíčem `rio` se v obou ročnících hraje v Memphisu, kategorie se mění z World Series na Championship Series. Geometrie Main 48 hráčů na 64 pozicích sama o sobě neurčuje kategorii ani sazebník bodů.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ATP Main 402](https://www.atptour.com/en/scores/archive/memphis/402/1991/draws?matchtype=singles) — archivní termín, přímý Main nepřístupný. [ITF](https://www.itftennis.com/en/tournament/memphis/usa/1991/m-csd-usa-02a-1991/draws-and-results/) — indexovaná metadata termínu a $600K; přímé zobrazení selhalo.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Volvo_Tennis_Indoor), [EN Main archivní kopie](https://kiwix.enszfarms.org/content/wikipedia_en_all_maxi_2025-08/1991_Volvo_Tennis_Indoor_%E2%80%93_Singles) — načtený úplný pavouk a přepočet vstupních značek; odkaz na John Barrett ed., World of Tennis 1992, str. 118,125, ISBN 9780002184304; kniha nezískána.
 - [FR série](https://wikipedia.cabillot.eu/content/wikipedia_fr_all_maxi_2024-05/A/Tournoi_de_tennis_de_Memphis), [SteveGtennis](https://www.stevegtennis.com/draw-results/atp/Memphis/1991), [TennisMyLife](https://stats.tennismylife.org/tournaments/memphis) — sekundární kontrola povrchu, výsledků a Main48; moderní kategorie nepoužívat.

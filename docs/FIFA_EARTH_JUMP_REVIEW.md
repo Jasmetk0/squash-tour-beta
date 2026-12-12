@@ -1,6 +1,6 @@
 # FIFA Earth review of all 20 remaining large changes
 
-Internal research on top of `9a0ab784cf8db2a1a4e3381154626b92dcd8252d`.
+Internal research from `9a0ab784` with a second review of ARE and ASM from `8f46ece9`.
 The engine's existing threshold is 1.5 on the 1–10 scale. The full audit
 now exports both years of every flagged pair, the actual anchors, the
 citations, their timing in the later year and the newly cited context.
@@ -11,15 +11,14 @@ The top five remain available for existing consumers.
 | Territory and transition | Count | Change on the game scale | Evidence and decision |
 | --- | ---: | --- | --- |
 | Timor-Leste 2001–02 | 6 | +1.5 to +2.4 | Six project priors. The [TLS review](FIFA_EARTH_CHRONOLOGY.md) dates the formation account to 2026. Preserve the unresolved step across the change of administration. |
-| United Arab Emirates 1970–71 | 6 | +1.5 to +2.0 | Six uses of the same formation record without a publication bound. The [FIFA association table, p. 199](https://profootball.fifa.com/pluginfile.php/1760/mod_resource/content/3/CompetitiveBalance_compressed.pdf#page=199) corroborates 1971 retrospectively. The separate 1972 column value is an average club founding year. No new historical citations are inferred. Both years have explicit anchors. |
+| United Arab Emirates 1970–71 | 6 | +1.5 to +2.0 | The original undated account has been retired from annual use. Both years have explicit anchors and only project priors. A later dispute concerns the founding year. It cannot determine any of the six levels. |
 | Singapore 1999–2000 | 3 | Access +1.5, development +1.5, elite support +1.7 | Academy launch and existing regional feeder centres provide contemporary context for the first two. Prospective trainee benefits do not establish paid elite support. |
 | Federated States of Micronesia 2014–15 | 2 | Popularity +1.8, tradition +1.6 | The former stays prior-only. The latter already has institutional context from 2006. Participation in 2015 supplies neither a popularity measure nor a new tradition claim. |
-| American Samoa 2005–06 | 1 | Access +2.1 | A [retrospective OFC profile](https://www.oceaniafootball.com/american-samoa/) supplies a founding year without a publication bound. [OFC's March 2007 report](https://www.oceaniafootball.com/archives-13281/) still describes planned use of Pago Pago Park. The Big Count report is also later. The two consecutive anchors need independent access evidence. |
+| American Samoa 2005–06 | 1 | Access +2.1 | Access now cites only a prior. The [retrospective OFC profile](https://www.oceaniafootball.com/american-samoa/) has no verified publication year. [OFC's March 2007 report](https://www.oceaniafootball.com/archives-13281/) still describes planned use of Pago Pago Park. The Big Count report is also later. The two consecutive anchors need independent access evidence. |
 | Andorra 1993–94 | 1 | Popularity +1.5 | Foundation is an institutional event. The cited editions are later and cannot measure contemporaneous popularity. |
 | Russia 2021–22 | 1 | Competition −1.6 | The February joint decision documents a restriction on international competition. It does not specify the size of the domestic or game effect. Preserve the direction and magnitude for separate review. |
 
-In the later year, nine ratings cite only a project prior. Seven rely on
-event dates without verified publication bounds (ARE and ASM). Four have
+In the later year, 16 ratings now cite only a project prior. Four have
 report-bounded context. Only three of the four introduce a new contextual
 citation at the change itself. None of the 20 magnitudes is established by
 a direct measurement. All 20 stay visible. A change to a linear model could
@@ -28,7 +27,7 @@ No new numerical reconstruction was selected here.
 
 ## Chronology and scope
 
-Rebuild only SGP, FSM, AND and RUS. All 1,728 local ratings retain their
+The first review rebuilt SGP, FSM, AND and RUS. All 1,728 local ratings retain their
 prior. Dated context is added only in the reviewed dimension. Historical
 context can remain as history. It does not imply continued operation.
 Time-limited items have explicit final citation years.
@@ -53,6 +52,32 @@ Time-limited items have explicit final citation years.
   Training in Guam does not establish local infrastructure. Associate
   admission is not treated as proof of continuing status or FIFA membership.
 
+### UAE and American Samoa follow-up
+
+Seven changes initially used an event date without a verified report year.
+The annual histories now exclude both undated profiles. The original seed
+records remain available for provenance. Their unsupported interpretations
+must not be treated as verified evidence. The two rebuilt histories change
+690 citation lists and lower confidence in 78 estimates. All numerical
+levels, labels, methods, model identifiers and anchor endpoints survive.
+
+- ARE keeps its territorial label from 1971. The contemporary bulletin
+  distinguishes provisional status and ratification. FIFA also records 1974.
+  Neither dates the provisional start. Keep the 1972 membership claim
+  separately attributed. The two founding years enter together in 2025,
+  when both accounts are available under the chosen annual bounds.
+  The average club founding year is a different field. Only institutional
+  history receives this context. The five other dimensions use the project
+  prior until the relevant survey is available. The confidence downgrade
+  covers institutional history from 2006 and competition and elite support
+  in 2006–22, totalling 55 ratings.
+- ASM retains the dated committee, congress and venue reports. The committee
+  cannot establish access in 2006. Use the 2006 registration and club
+  survey from 2007. Remove claims about the completion of a facility and
+  the reach of school football from the undated profile. The 23 tradition
+  ratings in 1984–2006 return to low confidence. A later founding date
+  report is distinct from the 2007 reorganisation.
+
 ### Reviewed sources
 
 The review date is 12 December 2026. The annual cutoff stays 3 October 2026.
@@ -61,6 +86,10 @@ edition. It can differ from the event year or original article dateline.
 
 | Territory | First use | Source | Scope and uncertainty |
 | --- | ---: | --- | --- |
+| ARE | 1974 | [CONMEBOL official bulletin 24, June-July 1974](https://www.spfcpedia.com.br/ebooks/2021-04-29_boletim-conmebol_024.pdf) | FIFA Congress in Frankfurt, agenda and decision under item X(a). Historical issue available as a third-party scan. The passages distinguish provisional status and ratification. They do not establish the provisional start date. |
+| ARE, ASM | 2019 | [FIFA 2018 report, member associations and affiliation years](https://resources.fifa.com/image/upload/xzshsoe2ayttyquuxhq0.pdf) | Two association entries in the FIFA affiliation list in the 2018 report approved in 2019. The legend defines the year of affiliation. No day of admission, provisional start or participation level is inferred. |
+| ARE, ASM | 2021 | [FIFA study of competitive balance, association founding years](https://profootball.fifa.com/pluginfile.php/1760/mod_resource/content/3/CompetitiveBalance_compressed.pdf) | Individual association foundation years in the AFC and OFC tables. The association founding row is distinct from the average club founding row. No association counts, competition metrics or results are used. |
+| ARE | 2025 | [Sorbonne University Abu Dhabi sports management programme, 2024/25 edition](https://www.sorbonne.ae/wp-content/uploads/2024/03/SUAD-2024-2025-%E2%94%82-Brochure_v3.pdf) | UAEFA history in the programme brochure. Annual context starts at the end of the edition period. Retrospective secondary account. Its founding and FIFA membership years differ from FIFA publications. It does not identify a provisional admission decision. |
 | SGP | 1975 | [Singapore government press conference on the national league](https://www.nas.gov.sg/archivesonline/data/pdfdoc/19750621_0002.pdf) | Announcement of the team selection for the FAS national league on 21 June 1975. Selection establishes organisation. It does not show the completion of a season or the strength of the league. |
 | SGP | 1980 | [Singapore government football training address](https://www.nas.gov.sg/archivesonline/data/pdfdoc/tel19800308s.pdf) | An account of public fields and organised youth coaching in March 1980. Contemporaneous assessment by a speaker, without a representative inventory. No continuity is assumed. |
 | SGP | 1996 | [Singapore government address at the S.League awards](https://www.nas.gov.sg/archivesonline/data/pdfdoc/1996111501/mbt19961115s.pdf) | First professional league season in Singapore, November 1996. The awards address documents league operation. No results or attendances are used. |
@@ -70,7 +99,7 @@ edition. It can differ from the event year or original article dateline.
 | FSM | 2003 | [OFC account of the South Pacific Games in Fiji](https://www.oceaniafootball.com/archives-2085/) | Federated States of Micronesia participation in the 2003 competition. Participation only. Match results are excluded. This does not establish affiliation. |
 | FSM | 2006 | [OFC fortieth anniversary Congress report](https://www.oceaniafootball.com/archives-18369/) | OFC account of associate admissions in November 2006. A report of associate admission does not imply continuous status, full membership or FIFA membership. |
 | FSM | 2015 | [OFC preview of the 2015 Pacific Games](https://www.oceaniafootball.com/archives-16639/) | Preparation for one Pacific Games campaign. Training outside the territory is not domestic infrastructure. No sporting results are used. |
-| AND, RUS | 2006 | [UEFA first division club directory, 2005/06 edition](https://www.uefa.com/newsfiles/332930.pdf) | Historical association years for Andorra and Russia in the directory. Use the end of the edition season as the year bound. Use the end of the edition season as a conservative year bound. Only years enter the review. The Russian entry records institutional lineage across different entities. No contacts or counts are copied. |
+| AND, RUS | 2006 | [UEFA first division club directory, 2005/06 edition](https://www.uefa.com/newsfiles/332930.pdf) | Historical association years for Andorra and Russia in the directory. Use the end of the edition season as a conservative year bound. Only years enter the review. The Russian entry records institutional lineage across different entities. No contacts or counts are copied. |
 | AND | 2017 | [UEFA account of Andorran football development, revised 2017](https://www.uefa.com/news-media/news/01e1-0f85d9cc8b1d-7a2e9ac2aeb4-1000--encouraging-andorran-advancements/) | First European club entry and opening of the national football school. The article carries a 2010 dateline but was revised in July 2017. Annual use follows the revision date. |
 | RUS | 2022 | [Joint FIFA and UEFA decision on Russian national and club teams](https://www.uefa.com/news-media/news/0272-148df1faf082-6e50b5ea1f84-1000--fifa-uefa-suspend-russian-clubs-and-national-teams-from-all-com/) | The competition suspension announced on 28 February 2022. This records the decision, without assuming its subsequent duration, a domestic shutdown, or a numerical loss of quality. |
 | AND | 2022 | [UEFA Andorra association history](https://www.uefa.com/nationalassociations/and/) | UEFA profile of Andorra, version dated 1 March 2022. Includes milestones and a strategic plan. Only the year of foundation is resolved. The directory differs on the day in April. Strategies are plans only, and the 2014 stadium is the facility named in this account. |
@@ -85,16 +114,21 @@ remains open.
 
 ## Reproduction and Run impact
 
-The four histories change 797 citation lists. 178 ratings now have dated
-context alongside the local prior. The bundle contains 374 source records,
-379 datasets, 2,191 verified observations and 217 models. Source records can
-share a URL when their review scopes differ. Of 108,000 estimates, 28,361
-now cite only priors. Overlapping periods remain a separate audit issue.
+The first four histories changed 797 citation lists. Another 432 in ARE
+and 258 in ASM changed in the follow-up. The bundle now has 379 source
+records, 384 datasets, 2,200 observations and 217 models. Source records can
+share a URL when their review scopes differ. The 108,000 estimates include
+87,389 low and 20,611 medium confidence ratings. Overlapping periods remain
+a separate audit issue.
 
 ```sh
 export PYTHONPATH=src:.
 out=$(mktemp -d)
 python scripts/materialize_fifa_jump_review.py --output "$out/review"
+python scripts/materialize_fifa_emirates.py --output "$out/emirates"
+python scripts/materialize_fifa_pacific_histories.py --output "$out/pacific"
+cmp "$out/emirates/ARE.json" config/earth_research/countries/fifa_earth/ARE.json
+cmp "$out/pacific/countries/fifa_earth/ASM.json" config/earth_research/countries/fifa_earth/ASM.json
 python scripts/build_earth_sport_package.py config/earth_research/fifa_earth.json --output "$out/fifa_earth"
 for code in SGP FSM AND RUS
 do
@@ -106,8 +140,8 @@ python -m pytest -q tests/application/test_fifa_history_chronology.py tests/appl
 ```
 
 The regression test pins all 3,024 values, years, historical labels, methods,
-confidence, model identifiers and anchors across the seven territories. The
-second digest pins citation identities and order across the four rebuilt
-histories. Both checks run on research and on an imported, saved and reopened
+confidence, model identifiers and anchors across the seven territories. Separate
+digests pin citation identities and order across the six rebuilt
+histories. These checks run on research and on an imported, saved and reopened
 SQLite Run. New imports can differ in fingerprint and evidence. Existing Runs
 keep their snapshots. No automatic migration or season acceptance is claimed.

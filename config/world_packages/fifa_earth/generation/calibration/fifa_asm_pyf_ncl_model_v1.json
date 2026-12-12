@@ -22,7 +22,8 @@
     "Use the 2006 Big Count from its 2007 report year for participation and access. All six professional counts are missing across the three 2023 pages.",
     "Tahiti's 2023 pitch and 2025 Talent Academy, and New Caledonia's current Forward support, are modern anchors only and are never backcast.",
     "Annual evidence is retrospective. A dated event can contextualise a year without establishing contemporary publication. Apply known publication floors separately.",
-    "The original vectors are preserved in game attribute order. Interpolate between adjacent anchors, rounding half up to tenths. Context-only events do not change the numerical model."
+    "The original vectors are preserved in game attribute order. Interpolate between adjacent anchors, rounding half up to tenths. Context-only events do not change the numerical model.",
+    "Use the dated OFC reports for American Samoa. Cite retrospective FIFA association dates only for institutional history from the respective report years. Exclude the undated profile."
   ],
   "country_notes": {
     "ASM": "A documented committee, the period of disruption at Pago Park and the league return do not measure changes in participation or coaching.",
@@ -105,28 +106,21 @@
       "ratings": {
         "squash_popularity": {
           "observation_ids": [
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-asfa-foundation-1984",
-            "fifa-big-count-2006-all-players-v2#american-samoa",
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-youth-school-football-context"
+            "fifa-big-count-2006-all-players-v2#american-samoa"
           ],
           "medium_from": 2007,
           "low_years": [],
           "notes": {
-            "1984": "Local association history alone gives little evidence of participation.",
-            "2007": "Big Count is a mixed-sex snapshot of participation in 2006. Later participation is uncertain.",
-            "2026": "The OFC profile describes school football. Youth uptake cannot measure all-age popularity."
+            "2007": "Big Count is a mixed-sex snapshot of participation in 2006. Later participation is uncertain."
           }
         },
         "squash_access": {
           "observation_ids": [
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-asfa-foundation-1984",
             "fifa-big-count-2006-registered-v2#american-samoa",
             "fifa-big-count-2006-clubs-v2#american-samoa",
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-goal-project-2007",
             "fifa-pacific-ofc-asm-2009-v1#asm-pago-damage-2009",
             "fifa-pacific-ofc-asm-2010-v1#asm-pago-works-2010",
-            "fifa-pacific-ofc-asm-2011-v1#asm-pago-league-return-2011",
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-youth-school-football-context"
+            "fifa-pacific-ofc-asm-2011-v1#asm-pago-league-return-2011"
           ],
           "medium_from": 2007,
           "low_years": [
@@ -134,26 +128,20 @@
             2010
           ],
           "notes": {
-            "1984": "The association is institutional context only. Access before the survey remains uncertain.",
-            "2007": "The 2006 club and registration snapshot and the completed Goal site give local access context.",
+            "2007": "The 2006 registration and club counts give limited context for organised access. Facility availability is uncertain.",
             "2009": "The tsunami damaged Pago Park. A youth squad resumed training there that year. Wider availability is uncertain.",
             "2010": "OFC reported preparations for further works at Pago Park. Capacity during reconstruction remains uncertain.",
-            "2011": "The league returned to Pago Park after a season at another venue. This is facility context only.",
-            "2026": "OFC reports school competitions. Their reach across the territory is unknown."
+            "2011": "The league returned to Pago Park after a season at another venue. This is facility context only."
           }
         },
         "development_quality": {
           "observation_ids": [
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-asfa-foundation-1984",
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-fifa-affiliation-1998",
             "fifa-pacific-ofc-asm-2005-v1#asm-committee-active-2005",
             "fifa-structural-ofc-american-samoa-normalisation-v1#asm-normalisation-start-2005",
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-goal-project-2007",
             "fifa-structural-ofc-american-samoa-normalisation-v1#asm-ffas-founding-congress-2007",
             "fifa-pacific-ofc-asm-2009-v1#asm-pago-damage-2009",
             "fifa-pacific-ofc-asm-2010-v1#asm-pago-works-2010",
-            "fifa-pacific-ofc-asm-2011-v1#asm-pago-league-return-2011",
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-youth-school-football-context"
+            "fifa-pacific-ofc-asm-2011-v1#asm-pago-league-return-2011"
           ],
           "medium_from": 2007,
           "low_years": [
@@ -161,19 +149,15 @@
             2010
           ],
           "notes": {
-            "1984": "The association provides governance context only. Training quality remains uncertain.",
             "2005": "The committee was active by October 2005. Its exact term is disputed. This institutional change does not measure programme quality.",
-            "2007": "A founding congress and the new site support training capacity. Outcomes remain unknown.",
+            "2007": "The FFAS congress documents a governance change. It does not measure programme quality or completed facilities.",
             "2009": "The tsunami damaged Pago Park. A youth squad resumed training there that year. Wider availability is uncertain.",
             "2010": "OFC reported preparations for further works at Pago Park. Capacity during reconstruction remains uncertain.",
-            "2011": "The league returned to Pago Park after a season at another venue. This is facility context only.",
-            "2026": "OFC describes school competition pathways. They do not measure adult professional depth."
+            "2011": "The league returned to Pago Park after a season at another venue. This is facility context only."
           }
         },
         "competition_quality": {
           "observation_ids": [
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-asfa-foundation-1984",
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-fifa-affiliation-1998",
             "fifa-pacific-ofc-asm-2005-v1#asm-committee-active-2005",
             "fifa-structural-ofc-american-samoa-normalisation-v1#asm-normalisation-start-2005",
             "fifa-structural-ofc-american-samoa-normalisation-v1#asm-ffas-founding-congress-2007",
@@ -182,7 +166,6 @@
           "medium_from": null,
           "low_years": [],
           "notes": {
-            "1984": "Organisation alone cannot establish competition depth.",
             "2005": "The committee was active by October 2005. Its exact term is disputed. This institutional change does not measure programme quality.",
             "2007": "The FFAS congress documents governance recovery. Competition depth remains uncertain.",
             "2011": "OFC documents the league returning to Pago Park. Professional depth remains unknown."
@@ -190,12 +173,9 @@
         },
         "elite_support": {
           "observation_ids": [
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-asfa-foundation-1984",
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-fifa-affiliation-1998",
             "fifa-pacific-ofc-asm-2005-v1#asm-committee-active-2005",
             "fifa-structural-ofc-american-samoa-normalisation-v1#asm-normalisation-start-2005",
             "fifa-structural-ofc-american-samoa-normalisation-v1#asm-ffas-founding-congress-2007",
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-goal-project-2007",
             "fifa-pacific-ofc-asm-2009-v1#asm-pago-damage-2009",
             "fifa-pacific-ofc-asm-2010-v1#asm-pago-works-2010",
             "fifa-pacific-ofc-asm-2011-v1#asm-pago-league-return-2011"
@@ -206,9 +186,8 @@
             2010
           ],
           "notes": {
-            "1984": "The association provides limited institutional context for elite support.",
             "2005": "The committee was active by October 2005. Its exact term is disputed. This institutional change does not measure programme quality.",
-            "2007": "The FFAS congress and Goal site document institutional capacity. Spending and outcomes are unknown.",
+            "2007": "The FFAS congress documents governance capacity. Spending and outcomes remain unknown.",
             "2009": "The tsunami damaged Pago Park. A youth squad resumed training there that year. Wider availability is uncertain.",
             "2010": "OFC reported preparations for further works at Pago Park. Capacity during reconstruction remains uncertain.",
             "2011": "The league returned to Pago Park after a season at another venue. This is facility context only."
@@ -216,16 +195,16 @@
         },
         "squash_tradition": {
           "observation_ids": [
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-asfa-foundation-1984",
-            "fifa-structural-ofc-american-samoa-profile-v1#asm-fifa-affiliation-1998",
-            "fifa-structural-ofc-american-samoa-normalisation-v1#asm-ffas-founding-congress-2007"
+            "fifa-structural-ofc-american-samoa-normalisation-v1#asm-ffas-founding-congress-2007",
+            "fifa-review-bounds-fifa-affiliations-2018-v1#asm-fifa-list",
+            "fifa-review-bounds-fifa-foundations-2021-v1#asm-founded-1984"
           ],
-          "medium_from": 1984,
+          "medium_from": 2007,
           "low_years": [],
           "notes": {
-            "1984": "The ASFA foundation is a local institutional milestone.",
-            "1998": "FIFA affiliation adds a distinct milestone to the ASFA history.",
-            "2007": "The FFAS founding congress marks reorganisation. Uninterrupted governance is not assumed."
+            "2007": "The FFAS founding congress marks reorganisation. Uninterrupted governance is not assumed.",
+            "2019": "The published FIFA list dates affiliation to 1998. The 2007 reorganisation remains a separate milestone.",
+            "2021": "FIFA reports a founding year of 1984 and affiliation in 1998. The 2007 congress does not establish uninterrupted governance."
           }
         }
       }

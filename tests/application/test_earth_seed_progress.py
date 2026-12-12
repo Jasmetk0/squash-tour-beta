@@ -98,8 +98,8 @@ def test_fifa_first_reviewed_country_histories_are_complete_and_resolvable():
     assert set(bundle.research.countries) == {"CZE", "SVK", "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF", "BRA", "DEU", "ISL", "SMR", "ARG", "MEX", "AUS", "NZL", "FJI", "PNG", "SLB", "COK", "ASM", "PYF", "NCL", "WSM", "TON", "VUT", "FRA", "ESP", "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE", "NOR", "FIN", "HRV", "SVN", "POL", "ROU", "UKR", "LTU", "LVA", "EST", "CAN", "GRC", "SRB", "CHL", "HUN", "ISR", "BGR", "KAZ", "CHN", "TUR", "KOR", "THA", "COL", "CYP", "ECU", "IRL", "EGY", "MYS", "SAU", "ARE", "QAT", "OMN", "GHA", "NGA", "KEN", "UGA", "TZA", "ZMB", "ZWE", "MWI", "BWA", "NAM", "SWZ", "MOZ", "AGO", "LSO", "CMR", "BEN", "GAB", "MUS", "MDG", "SYC", "RWA", "BDI", "GMB", "CPV", "DJI", "COM", "GNQ", "GNB", "STP", "GIN", "LBR", "SLE", "TGO", "BFA", "MLI", "MRT", "NER", "TCD", "ETH", "ERI", "SDN", "SSD", "DZA", "CIV", "TUN", "LBY", "IRQ", "JOR", "LBN", "SYR", "PSE", "BHR", "KWT", "YEM", "IRN", "AFG", "BGD", "NPL", "LKA", "BTN", "MDV", "MNG", "KHM", "MMR", "LAO", "BRN", "VNM", "UZB", "TJK", "TKM", "KGZ", "GEO", "ARM", "AZE", "ALB", "MDA", "MKD", "BIH", "BLR", "MLT", "LUX", "CRI", "JAM", "TTO", "PAN", "DOM", "GTM", "HND", "SLV", "NIC", "BLZ", "HTI", "PER", "BOL", "PRY", "URY", "VEN", "GUY", "CUB", "SUR", "BHS", "BRB", "GRD", "DMA", "ATG", "LCA", "VCT", "KNA", "VGB", "TCA", "AIA", "BMU", "CYM", "VIR", "ABW", "PRI", "AND", "MNE", "LIE", "GIB", "MCO", "XKX", "HKG", "MAC", "TWN", "PRK", "GUM", "CUW", "TLS", "SOM", "CAF", "COD", "COG", "FSM", "RUS", "KIR", "MHL", "PLW", "ALA", "ATA", "NRU", "TUV", "GBR", "IDN", "PAK", "PHL", "SGP", "MNP", "NFK", "ATF", "BVT", "HMD", "SGS", "PCN", "UMI", "GGY", "JEY", "BLM", "MAF", "GLP", "MTQ", "GUF", "REU", "MYT", "SPM", "CCK", "CXR", "NIU", "TKL", "BES", "SXM", "FLK", "IOT", "SHN", "MSR", "GRL", "SJM", "ESH", "IMN", "VAT", "WLF"}
     assert bundle.research.data_cutoff.isoformat() == "2026-10-03"
     assert len(bundle.research.countries) == 250
-    assert len(bundle.datasets) == 379
-    assert len(bundle.observations) == 2191
+    assert len(bundle.datasets) == 384
+    assert len(bundle.observations) == 2200
 
     for code in ("CZE", "SVK"):
         history = bundle.research.countries[code]
@@ -2914,12 +2914,13 @@ def test_accelerated_sau_are_phl_idn_batch_is_complete_and_time_gated():
     assert "Trucial States" in are.years[1970].historical_entity
     assert are.years[1971].historical_entity == "United Arab Emirates"
     assert "pre-national-federation" in are.years[1970].territory_mapping_note
-    assert "fifa-structural-uaefa-history-v1#are-federation-founded-1971" not in are.years[1970].ratings["squash_tradition"].observation_ids
-    assert "fifa-structural-uaefa-history-v1#are-federation-founded-1971" in are.years[1971].ratings["squash_tradition"].observation_ids
-    assert "fifa-structural-uaefa-history-v1#are-fifa-member-1972" not in are.years[1971].ratings["competition_quality"].observation_ids
-    assert "fifa-structural-uaefa-history-v1#are-fifa-member-1972" in are.years[1972].ratings["competition_quality"].observation_ids
-    assert "fifa-structural-uaefa-history-v1#are-afc-member-1974" not in are.years[1973].ratings["competition_quality"].observation_ids
-    assert "fifa-structural-uaefa-history-v1#are-afc-member-1974" in are.years[1974].ratings["competition_quality"].observation_ids
+    admission = "fifa-review-bounds-conmebol-congress-1974-v1#are-ratification"
+    claim = "fifa-review-bounds-uaefa-programme-2024-25-v1#are-membership-claim"
+    assert admission not in are.years[1973].ratings["squash_tradition"].observation_ids
+    assert admission in are.years[1974].ratings["squash_tradition"].observation_ids
+    assert claim not in are.years[2024].ratings["squash_tradition"].observation_ids
+    assert claim in are.years[2025].ratings["squash_tradition"].observation_ids
+    assert claim not in are.years[2025].ratings["competition_quality"].observation_ids
     assert "fifa-professional-2023-clubs-v2#united-arab-emirates-p60" not in are.years[2022].ratings["competition_quality"].observation_ids
     assert "fifa-professional-2023-clubs-v2#united-arab-emirates-p60" in are.years[2024].ratings["competition_quality"].observation_ids
 

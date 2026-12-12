@@ -416,3 +416,62 @@ def test_changed_source_before_materialization_rejects_preview_without_creating_
             request=request, expected_preview_fingerprint=preview.preview_fingerprint,
         ))
     assert repository.list_run_containers() == []
+
+
+@pytest.mark.pr_critical
+def test_approved_opening_binds_only_the_original_w1_pair_and_calendar(tmp_path):
+    from beta_engine.application.pre_alpha_fax_reference_opening import with_opening_plan
+    from tests.application.test_pre_alpha_fax_acceptance_calendar_source import _source
+    from tests.support.fax_reference import fax_opening_plan
+
+    source = _source(tmp_path)
+    world = _WorldAdapter().build_document("official_fax_world")
+    calendar = source.build_document("2000/2001")
+    plan = fax_opening_plan()
+    bound = with_opening_plan(world, calendar, plan)
+    assert bound.source_fingerprint != calendar.source_fingerprint
+    assert bound.entities == calendar.entities
+    assert "fax_reference_opening" not in calendar.provenance
+    plan["edition_ids"].clear()
+    assert bound.provenance["fax_reference_opening"] == fax_opening_plan()
+    with pytest.raises(ValueError, match="already carries"):
+        with_opening_plan(world, bound, None)
+    with pytest.raises(ValueError, match="restricted"):
+        with_opening_plan(world.model_copy(update={"package_id": "other"}), calendar, fax_opening_plan())
+    with pytest.raises(ValueError, match="restricted"):
+        with_opening_plan(world, source.build_document("2000/2001", source_version=2), fax_opening_plan())
+    for change in ({"year_week": 38}, {"qualification_draw_size": 24}, {"start_season_week": 2}):
+        altered = calendar.model_copy(deep=True)
+        gold = next(e for e in altered.entities if e.source_entity_id == "FAX-ACCEPT-WT-001")
+        gold.payload.update(change)
+        with pytest.raises(ValueError, match="opening pair"):
+            with_opening_plan(world, altered, fax_opening_plan())
+
+
+@pytest.mark.pr_critical
+def test_opening_history_guard_follows_the_pair_without_blocking_other_weeks():
+    from types import SimpleNamespace
+
+    from beta_engine.application.pre_alpha_fax_reference_opening import guard_current_week_bootstrap
+    from beta_engine.domain.rankings.official import RankingWeek
+    from tests.support.fax_reference import fax_opening_plan
+
+    package_id = "calendar-2000-2001"
+    plan = fax_opening_plan()
+    original = SimpleNamespace(package_id=package_id, provenance={"fax_reference_opening": plan})
+    edited = SimpleNamespace(package_id=package_id, provenance={})
+    state = SimpleNamespace(package_versions=(original, edited))
+    moved = SimpleNamespace(event_id=plan["edition_ids"][0], season_week=2)
+    other = SimpleNamespace(event_id="FAX-ACCEPT-WT-004", season_week=3)
+    projection = SimpleNamespace(calendar=SimpleNamespace(events=(moved, other)))
+
+    def check(week):
+        guard_current_week_bootstrap(state, package_id, projection, RankingWeek(season_index=0, week=week))
+
+    for week in (1, 2):
+        with pytest.raises(ValueError, match="FAX_PRESTART_EVIDENCE_REQUIRED"):
+            check(week)
+    check(3)
+    plan["draw_year_week"] = 37
+    with pytest.raises(ValueError, match="exact owner-reviewed"):
+        check(1)

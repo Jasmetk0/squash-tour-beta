@@ -18,6 +18,7 @@ from beta_engine.application.authoritative_run_simulation_driver import (
     AuthoritativeSimulationPosition,
 )
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
+from beta_engine.application.pre_alpha_fax_reference_opening import guard_current_week_bootstrap
 from beta_engine.domain.rankings.official import RankingWeek
 from beta_engine.domain.simulation_slots import fingerprint
 from beta_engine.infrastructure.db.run_package_state import get_run_package_state
@@ -112,10 +113,9 @@ class PreAlphaFaxCurrentEntryDecisionService:
                     "Copied-FAX current Entry decision requires Run Package state"
                 )
             season = f"{2000 + week.season_index}/{2001 + week.season_index}"
-            projection = CalendarPackageRunAdapter.project_calendar(
-                state,
-                package_id=CalendarPackageRunAdapter.package_id_for_season(season),
-            )
+            package_id = CalendarPackageRunAdapter.package_id_for_season(season)
+            projection = CalendarPackageRunAdapter.project_calendar(state, package_id=package_id)
+            guard_current_week_bootstrap(state, package_id, projection, week)
             return tuple(
                 sorted(
                     event.event_id

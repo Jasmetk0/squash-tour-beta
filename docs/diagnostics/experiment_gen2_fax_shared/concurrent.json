@@ -1,0 +1,333 @@
+{
+  "cut": "before-publish",
+  "disabled_exception": {
+    "gc_after": [
+      false,
+      [
+        700,
+        10,
+        10
+      ],
+      0,
+      0
+    ],
+    "gc_at_decode_cp": [],
+    "gc_before": [
+      false,
+      [
+        700,
+        10,
+        10
+      ],
+      0,
+      0
+    ],
+    "gc_mutators": [],
+    "open_close": {
+      "cpu": 0.206202,
+      "peak_kib": 1947816,
+      "wall": 0.206201
+    },
+    "rejected": "Blob e48da8a0f205 is missing",
+    "sqlite_identity": [
+      36,
+      170453
+    ],
+    "thread_cpu": 0.206236,
+    "thread_id": 140058372720448,
+    "unchanged_sha256": "a6928cdf23a8a909904516cdd8dc62da445071bcfd6a46ca3bafc5b0bd98b9a5"
+  },
+  "exception": {
+    "gc_after": [
+      true,
+      [
+        700,
+        10,
+        10
+      ],
+      0,
+      0
+    ],
+    "gc_at_decode_cp": [],
+    "gc_before": [
+      true,
+      [
+        700,
+        10,
+        10
+      ],
+      0,
+      0
+    ],
+    "gc_mutators": [],
+    "open_close": {
+      "cpu": 0.210434,
+      "peak_kib": 1947816,
+      "wall": 0.210433
+    },
+    "rejected": "Blob e48da8a0f205 is missing",
+    "sqlite_identity": [
+      36,
+      170449
+    ],
+    "thread_cpu": 0.210467,
+    "thread_id": 140058372720448,
+    "unchanged_sha256": "a6928cdf23a8a909904516cdd8dc62da445071bcfd6a46ca3bafc5b0bd98b9a5"
+  },
+  "initially_disabled": {
+    "gc_after": [
+      false,
+      [
+        700,
+        10,
+        10
+      ],
+      0,
+      0
+    ],
+    "gc_at_decode_cp": [
+      [
+        false,
+        [
+          700,
+          10,
+          10
+        ],
+        0,
+        0
+      ]
+    ],
+    "gc_before": [
+      false,
+      [
+        700,
+        10,
+        10
+      ],
+      0,
+      0
+    ],
+    "gc_mutators": [],
+    "head": {
+      "cp": "57400b9dee784beb52806ac72aaaea21c4ffad2c088368363aab5d6635d0879d",
+      "revision": "g2-drive-000134",
+      "root": "c9918a2ac75de6020db464d4bd20692524387000b70976eb3421a85aa4eb4ea8",
+      "tour": "d2adde57a0e2e1821181770524e16229fb9b936dd9983229a7ecf14727529529",
+      "week": 20
+    },
+    "native_slots": 8,
+    "open_close": {
+      "cpu": 6.638662,
+      "peak_kib": 2074156,
+      "wall": 6.641824
+    },
+    "sqlite_identity": [
+      36,
+      170457
+    ],
+    "thread_cpu": 6.638686,
+    "thread_id": 140058372720448,
+    "unchanged_sha256": "a6928cdf23a8a909904516cdd8dc62da445071bcfd6a46ca3bafc5b0bd98b9a5"
+  },
+  "late_thread": {
+    "observer": {
+      "gc": [
+        true,
+        [
+          700,
+          10,
+          10
+        ],
+        0,
+        0
+      ],
+      "thread_id": 140058279540416
+    },
+    "reader": {
+      "gc_after": [
+        true,
+        [
+          700,
+          10,
+          10
+        ],
+        0,
+        0
+      ],
+      "gc_at_decode_cp": [
+        [
+          true,
+          [
+            700,
+            10,
+            10
+          ],
+          0,
+          0
+        ]
+      ],
+      "gc_before": [
+        true,
+        [
+          700,
+          10,
+          10
+        ],
+        0,
+        0
+      ],
+      "gc_mutators": [],
+      "head": {
+        "cp": "57400b9dee784beb52806ac72aaaea21c4ffad2c088368363aab5d6635d0879d",
+        "revision": "g2-drive-000134",
+        "root": "c9918a2ac75de6020db464d4bd20692524387000b70976eb3421a85aa4eb4ea8",
+        "tour": "d2adde57a0e2e1821181770524e16229fb9b936dd9983229a7ecf14727529529",
+        "week": 20
+      },
+      "native_slots": 8,
+      "open_close": {
+        "cpu": 23.900681,
+        "peak_kib": 1947816,
+        "wall": 23.943173
+      },
+      "sqlite_identity": [
+        36,
+        170406
+      ],
+      "thread_cpu": 23.900459,
+      "thread_id": 140058372720448,
+      "unchanged_sha256": "a6928cdf23a8a909904516cdd8dc62da445071bcfd6a46ca3bafc5b0bd98b9a5",
+      "verified_slots": [
+        "c0de79e6064b4c7c75492aa22ee5f267195aeb348bf48bf65250da244dcfb2a9",
+        "9f9ea7b313d3dffc0ffbdeed59f04283acdaac74fa0345c78f7207241b51c33d",
+        "bb90a8e29eaabb427bc5014c7807bba2a1b31d2aed958c8b7e201baf97d0d482",
+        "0410c71de6e6ee129deb0e74920dee11a47813d32224c710cc7a264a533bda52",
+        "83a7840a44edcc7002c213bb404a1623ed2ec7778b08fa430c6bf522b035ae92",
+        "d59ca827a1691dc9f0d80dca89b71504c2166ee661f49c34bf2785a69eb7ef17",
+        "bfa32fb6f20207755977d6ac61cc9d9c50c7bb9d3c5aca30fa20a21f8cf5c906",
+        "9f952699be90df6325c9d0936d5730c06f5838ecfa68c32fdb4793d69cf3a27b"
+      ]
+    }
+  },
+  "pair": {
+    "pair_including_copies": {
+      "cpu": 29.543159,
+      "peak_kib": 1794500,
+      "wall": 28.766884
+    },
+    "readers": [
+      {
+        "gc_after": [
+          true,
+          [
+            700,
+            10,
+            10
+          ],
+          0,
+          0
+        ],
+        "gc_at_decode_cp": [
+          [
+            true,
+            [
+              700,
+              10,
+              10
+            ],
+            0,
+            0
+          ]
+        ],
+        "gc_before": [
+          true,
+          [
+            700,
+            10,
+            10
+          ],
+          0,
+          0
+        ],
+        "gc_mutators": [],
+        "head": {
+          "cp": "57400b9dee784beb52806ac72aaaea21c4ffad2c088368363aab5d6635d0879d",
+          "revision": "g2-drive-000134",
+          "root": "c9918a2ac75de6020db464d4bd20692524387000b70976eb3421a85aa4eb4ea8",
+          "tour": "d2adde57a0e2e1821181770524e16229fb9b936dd9983229a7ecf14727529529",
+          "week": 20
+        },
+        "native_slots": 8,
+        "open_close": {
+          "cpu": 29.234453,
+          "peak_kib": 1794500,
+          "wall": 28.591464
+        },
+        "sqlite_identity": [
+          36,
+          170332
+        ],
+        "thread_cpu": 14.774664,
+        "thread_id": 140058361145024,
+        "unchanged_sha256": "a6928cdf23a8a909904516cdd8dc62da445071bcfd6a46ca3bafc5b0bd98b9a5"
+      },
+      {
+        "gc_after": [
+          true,
+          [
+            700,
+            10,
+            10
+          ],
+          0,
+          0
+        ],
+        "gc_at_decode_cp": [
+          [
+            true,
+            [
+              700,
+              10,
+              10
+            ],
+            0,
+            0
+          ]
+        ],
+        "gc_before": [
+          true,
+          [
+            700,
+            10,
+            10
+          ],
+          0,
+          0
+        ],
+        "gc_mutators": [],
+        "head": {
+          "cp": "57400b9dee784beb52806ac72aaaea21c4ffad2c088368363aab5d6635d0879d",
+          "revision": "g2-drive-000134",
+          "root": "c9918a2ac75de6020db464d4bd20692524387000b70976eb3421a85aa4eb4ea8",
+          "tour": "d2adde57a0e2e1821181770524e16229fb9b936dd9983229a7ecf14727529529",
+          "week": 20
+        },
+        "native_slots": 8,
+        "open_close": {
+          "cpu": 29.140061,
+          "peak_kib": 1794500,
+          "wall": 28.503286
+        },
+        "sqlite_identity": [
+          36,
+          170333
+        ],
+        "thread_cpu": 14.473179,
+        "thread_id": 140058279540416,
+        "unchanged_sha256": "a6928cdf23a8a909904516cdd8dc62da445071bcfd6a46ca3bafc5b0bd98b9a5"
+      }
+    ]
+  },
+  "pid": 67475,
+  "python": "3.11.16"
+}

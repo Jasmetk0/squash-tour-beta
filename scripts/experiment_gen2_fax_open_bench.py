@@ -78,6 +78,9 @@ def profile_summary(profile):
         "validate_event",
         "validate_sources",
         "canonical_evidence",
+        "canonical_matches",
+        "snapshot_fingerprint",
+        "_check_canonical_evidence",
         "plan",
         "freeze_knockout_feeder_plan",
         "validate_evidence",
@@ -152,10 +155,13 @@ def measure(path, cut, profile=False):
             "accepted": count,
             "open": elapsed(start, opened),
             "runtime_wall": opening["wall"],
+            "native_slots": getattr(rt, "fax_compared", 0),
             "counters": opening["counters"],
             "action": None,
             "save": None,
         }
+        if os.getenv("G2_FAX_NATIVE") == "1":
+            assert rt.fax_compared == {"before-last": 7, "before-publish": 8}.get(cut, 0)
         if profile:
             row["functions"] = profile_summary(profiler)
             row["gc"] = [
@@ -194,7 +200,7 @@ def revision(folder):
     return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=folder, text=True).strip()
 
 
-def launch(folder, cut, arm, n, tmp, profile):
+def launch(folder, cut, arm, n, tmp, profile, flags=None):
     checkout = folder.resolve()
     env = {k: v for k, v in os.environ.items() if not k.startswith("G2_")}
     env.update(
@@ -210,6 +216,7 @@ def launch(folder, cut, arm, n, tmp, profile):
         BETA_ENGINE_MATCH_WORKERS="0",
         BETA_ENGINE_NEW_RUN_SAVED_STORAGE="saved_v2",
     )
+    env.update(flags or {})
     # -c keeps imports on the nominated checkout, including for the unchanged base.
     snippet = "import runpy,sys; runpy.run_path(sys.argv.pop(1),run_name='__main__')"
     command = [sys.executable, "-c", snippet, str(HERE), "child", cut, str(tmp)]
@@ -228,6 +235,7 @@ def launch(folder, cut, arm, n, tmp, profile):
     data = {
         "cut": cut,
         "arm": arm,
+        "flags": flags,
         "order": n,
         "exit": proc.returncode,
         "profile": profile,
@@ -245,16 +253,36 @@ def launch(folder, cut, arm, n, tmp, profile):
     return data
 
 
+# W20 ablations are isolated processes. Shared runs have a second live thread.
+MODES = {
+    "off": {"G2_FAX_OPEN": "0"},
+    "decode": {"G2_FAX_OPEN": "1", "G2_FAX_OPEN_PART": "decode"},
+    "gc": {"G2_FAX_OPEN": "1", "G2_FAX_OPEN_PART": "gc"},
+    "both": {"G2_FAX_OPEN": "1"},
+    "standalone": {"G2_FAX_OPEN": "1", "G2_FAX_PLANS": "1"},
+    "shared": {"G2_FAX_OPEN": "1", "G2_FAX_SHARED": "1"},
+    "native": {"G2_FAX_OPEN": "1", "G2_FAX_SHARED": "1", "G2_FAX_NATIVE": "1"},
+    "solo": {"G2_FAX_OPEN": "1", "G2_FAX_PLANS": "1", "G2_FAX_NATIVE": "1"},
+    "thread": {"G2_FAX_OPEN": "1"},
+    "legacy": {"G2_FAX_OPEN": "0"},
+}
+
+
 def series(args):
     fixtures = json.loads((args.saves / "fixtures.json").read_text())
     roots = {"A": args.control.resolve(), "B": ROOT}
     hashes = {k: revision(v) for k, v in roots.items()}
-    assert hashes["A"] == BASE
+    if not args.pair:
+        assert hashes["A"] == BASE
+    elif args.pair[0] in ("thread", "legacy"):
+        assert hashes["A"] == "2035ec678adc26ca5401f1f84fce1ec18f691803"
+    flags = dict(zip("AB", args.pair or ()))
+    threaded = bool({"thread", "shared", "native"}.intersection(flags.values()))
     for checkout in roots.values():
         subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "src", "scripts"], cwd=checkout, check=True)
     order = "AB" if args.profile else "ABBA"
     with args.output.open("x", buffering=1) as stream:
-        for cut in CUTS:
+        for cut in args.cuts or CUTS:
             source = args.saves / (cut + ".sqlite")
             digest = sha(source)
             assert digest == fixtures[cut]["sha256"]
@@ -265,7 +293,13 @@ def series(args):
                     tmp = Path(work) / "snapshot.sqlite"
                     shutil.copyfile(source, tmp)
                     assert sha(tmp) == digest
-                    row = launch(roots[arm], cut, arm, n, tmp, args.profile)
+                    selected = dict(MODES[flags[arm]]) if flags else {}
+                    if threaded:
+                        selected["G2_BENCH_THREAD"] = "1"
+                        # Keep the older runtime from freezing the other thread's heap.
+                        selected["G2_GC_FREEZE"] = "0"
+                    row = launch(roots[arm], cut, arm, n, tmp, args.profile, selected)
+                    row["mode"] = flags.get(arm)
                     row.update(
                         sha=hashes[arm],
                         input_sha256=digest,
@@ -291,11 +325,24 @@ def main():
     batch = modes.add_parser("series")
     for name in ("control", "saves", "output"):
         batch.add_argument(name, type=Path)
+    batch.add_argument("--pair", nargs=2, choices=MODES)
+    batch.add_argument("--cuts", nargs="+", choices=CUTS)
     for sub in (child, batch):
         sub.add_argument("--profile", action="store_true")
     args = parser.parse_args()
     if args.mode == "child":
-        print(json.dumps(measure(args.store, args.cut, args.profile), sort_keys=True))
+        import threading
+
+        done = threading.Event()
+        peer = threading.Thread(target=done.wait)
+        if os.getenv("G2_BENCH_THREAD") == "1":
+            peer.start()
+        try:
+            print(json.dumps(measure(args.store, args.cut, args.profile), sort_keys=True))
+        finally:
+            done.set()
+            if peer.ident is not None:
+                peer.join()
     else:
         series(args)
 

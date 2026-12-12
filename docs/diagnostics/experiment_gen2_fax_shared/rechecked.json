@@ -1,0 +1,24 @@
+{
+  "checkpoint": {
+    "events": 45,
+    "fingerprint": "08eeef982dfaf36fcfe43e9a74dbd81f3c5f5fad2464f4dbd359d600e76ec8e0",
+    "revision_id": "g2-drive-000135"
+  },
+  "head": {
+    "cp": "08eeef982dfaf36fcfe43e9a74dbd81f3c5f5fad2464f4dbd359d600e76ec8e0",
+    "matches": null,
+    "revision": "g2-drive-000135",
+    "root": "923bdd239f663453d07e4762ebd4b045b204be0b88d70d636475612fa8498efb",
+    "tour": "3e5572b04c16bca740f310e3d69229ffe16184ea1474933615a493ee1cb14855",
+    "week": 21
+  },
+  "matches": {
+    "count": 313,
+    "fingerprint": "8302b3191c9569aacb78849baf2cb99d925389799382f210b4e58aae1f988e1a",
+    "rallies": 17360
+  },
+  "matches_sha256": "e6a5e86589eb20544164c09a97f172aaeb5867dc80c9da944233c80d9eccd1d4",
+  "publication": "b62790142af6e9f21105b1fc4e0241e942cd5aab8f392a66a4c47a7ea693990c",
+  "sha256": "1f0f54bacb17b6c55fd725b6c4ced4d4de212bd51d4538e7318fc80d7a4beacd",
+  "sqlite": "ok"
+}

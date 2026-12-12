@@ -12,7 +12,7 @@ import json
 from types import SimpleNamespace
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, ValidationInfo, model_validator
 from pydantic_core import to_json
 
 from beta_engine.core import DeterministicRng
@@ -566,6 +566,36 @@ class FrozenCanonicalSlotMatch(FrozenSlotMatch):
     index: int = Field(ge=0, le=16383)
 
 
+def _snapshot_player(player, compact):
+    if not compact or type(player) is not PlayerSportingRecord:
+        return player.model_dump(mode="json")
+    # JSON encodes the validated tuple of 57 (str, int) pairs exactly as
+    # arrays. Avoid constructing that many transient lists for every player.
+    data = player.model_dump(mode="json", exclude={"attributes"})
+    data["attributes"] = player.attributes
+    return data
+
+
+# Opt in via validation context only. The marker cannot supply or retain a plan.
+REUSE_SLOT_PLANS = object()
+
+
+def _canonical_node_matches(authority, item, plans):
+    # The slot holds each authority alive throughout this synchronous check.
+    # An Edition ID, Saved head or claimed fingerprint alone is not an identity.
+    key = id(authority)
+    plan = plans.get(key) if plans is not None else None
+    if plan is None:
+        plan = authority.canonical_binding.plan(authority.draw)
+        if plans is not None:
+            plans[key] = plan
+    if item.index >= len(plan.topology.plans):
+        return False
+    if plans is None:
+        return slot_match_id(authority, item.index) == item.match_id and item.seed == match_seed(authority, item.match_id)
+    return plan.topology.plans[item.index].match_id == item.match_id and item.seed == plan.match_seed(item.match_id)
+
+
 class GlobalSlot(FrozenInput):
     schema_version: Literal["calendar_global_slot.v1", "calendar_global_slot.v2", "calendar_global_slot.v3", "calendar_global_slot.v4"] = "calendar_global_slot.v1"
     run_id: str
@@ -590,6 +620,9 @@ class GlobalSlot(FrozenInput):
 
     @property
     def snapshot_fingerprint(self):
+        return self._snapshot_fingerprint(compact=False)
+
+    def _snapshot_fingerprint(self, *, compact):
         scope = _replay_projections.get()
         memo = scope["fingerprints"] if scope is not None else {}
         key = (id(self), "slot_snapshot")
@@ -605,7 +638,7 @@ class GlobalSlot(FrozenInput):
                 "number": self.number,
                 "source_checkpoint": self.source_checkpoint_fingerprint,
                 "health": self.source_health_fingerprint,
-                "players": [p.model_dump(mode="json") for p in self.players],
+                "players": [_snapshot_player(p, compact) for p in self.players],
                 "authorities": [a.execution_fingerprint for a in self.authorities],
             }
         )
@@ -637,7 +670,17 @@ class GlobalSlot(FrozenInput):
         return _replay_fingerprint(self)
 
     @model_validator(mode="after")
+    def _validate_canonical_evidence(self, info: ValidationInfo):
+        # Only private, freshly parsed JSON. Never reuse a plan for a caller's
+        # Python DTO, which may have a mutable nested calendar event.
+        if info.mode == "json" and info.context is REUSE_SLOT_PLANS:
+            return self._check_canonical_evidence({})
+        return self.canonical_evidence()
+
     def canonical_evidence(self):
+        return self._check_canonical_evidence(None)
+
+    def _check_canonical_evidence(self, plans):
         if self.schema_version != "calendar_global_slot.v4" and (
             any(isinstance(m, FrozenCanonicalSlotMatch) for m in self.scheduled)
             or any(is_canonical_edition(a) for a in self.authorities)
@@ -648,10 +691,11 @@ class GlobalSlot(FrozenInput):
             canonical = authority is not None and is_canonical_edition(authority)
             if canonical != isinstance(item, FrozenCanonicalSlotMatch):
                 raise ValueError("Canonical Edition requires its explicitly versioned frozen match type")
-            if canonical:
-                plan = authority.canonical_binding.plan(authority.draw)
-                if item.index >= len(plan.topology.plans) or slot_match_id(authority, item.index) != item.match_id or item.seed != match_seed(authority, item.match_id) or item.source_saved_head != authority.canonical_binding.saved_revision_id:
-                    raise ValueError("Canonical frozen match differs from its exact source node/seed/Saved head")
+            if canonical and (
+                not _canonical_node_matches(authority, item, plans)
+                or item.source_saved_head != authority.canonical_binding.saved_revision_id
+            ):
+                raise ValueError("Canonical frozen match differs from its exact source node/seed/Saved head")
         if self.schema_version not in {'calendar_global_slot.v3', 'calendar_global_slot.v4'} and (self.group_withdrawals or self.walkovers):
             raise ValueError('Historical slot cannot acquire withdrawal or walkover evidence')
         if self.schema_version == "calendar_global_slot.v1" and (self.group_tie_decisions or any(isinstance(m, FrozenGroupSlotMatch) for m in self.scheduled) or any(is_group_edition(a) for a in self.authorities)):
@@ -678,7 +722,7 @@ class GlobalSlot(FrozenInput):
             or not set(done) <= set(ids)
         ):
             raise ValueError("Global slot has noncanonical or foreign match evidence")
-        snapshot = self.snapshot_fingerprint if self.accepted else None
+        snapshot = self._snapshot_fingerprint(compact=plans is not None) if self.accepted else None
         if any(
             (m.run_id, m.branch_id, m.week, m.source_checkpoint_fingerprint)
             != (self.run_id, self.branch_id, self.week, snapshot)

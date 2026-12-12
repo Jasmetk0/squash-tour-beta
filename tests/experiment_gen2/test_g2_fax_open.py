@@ -72,3 +72,13 @@ def test_tag_does_not_authorize_an_invalid_event(text):
 
     with pytest.raises(ValidationError):
         read_event(text)
+
+
+@pytest.mark.pr_critical
+def test_lightweight_replayer_keeps_the_legacy_heap_policy(monkeypatch):
+    from beta_engine.experiment_gen2.audit_l4 import _Replayer
+
+    monkeypatch.setenv("G2_GC_FREEZE", "0")
+    replayer = _Replayer(None, None)
+    assert replayer._manage_heap
+    replayer.close()

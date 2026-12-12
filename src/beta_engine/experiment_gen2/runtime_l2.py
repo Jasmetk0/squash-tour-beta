@@ -366,6 +366,10 @@ def _repoint_prefix_chains(projections, events):
 
 
 class L2Runtime:
+    # L4's lightweight audit replayer also uses close and the step scope
+    # without constructing an L2 runtime. Only a shared L5 host opts out.
+    _manage_heap = True
+
     def __init__(self, store: L2Store, run_id: str, branch_id: str, *, pointer=None):
         # ``branch_id`` is the SPORTING identity bound inside the authenticated
         # content; ``pointer_id`` is the ledger Branch pointer this runtime moves
@@ -432,7 +436,8 @@ class L2Runtime:
         if self.mirror is not None:
             self.mirror.close()
             self.mirror = None
-        _unfreeze_heap()
+        if self._manage_heap:
+            _unfreeze_heap()
 
     def _enter_scope(self):
         """Gen II-L2 uses one private replay scope PER STEP (see ``_step_scope``)."""
@@ -487,7 +492,8 @@ class L2Runtime:
             slots._replay_projections.reset(token)
             replay_scope._memo.reset(token2)
             self._prune_scope()
-            _freeze_heap(collect=True)
+            if self._manage_heap:
+                _freeze_heap(collect=True)
 
     def _prime(self, slots):
         # Only actual authenticated pairs (a cold open in progress has none yet).

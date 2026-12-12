@@ -797,3 +797,38 @@ dokumentu. V osmi variantách bylo celkem 32 zápasů a 1 702 výměn.
 U variant 2 a 4 si dva hráči vyměnili místa mezi přímým postupem do Main
 a kvalifikací. V ostatních se složení nezměnilo. Oba náhledy přechodu
 skončily očekávaným odmítnutím kvůli nedokončené edici.
+
+## Zápis přihlášek do SQLite v transakci s návratem změn
+
+[Kontrola úložiště](../../tests/support/synthetic_squash_submission_probe.py)
+probíhá vždy po restartu v původním týdnu rozhodnutí a před přechodem dál.
+Čte podepsanou revizi před importem návrhu a porovná životní cyklus a Tour
+s aktuální uloženou revizí. Znovu ověří zveřejnění turnaje, otevřené okno,
+hráče a jejich dřívější vstup mezi profesionály podle v87. Jakmile je
+k dispozici pořadí W5, porovná je s přesnou publikací.
+
+Pro každou dávku se nad stejným stavem zkoušejí dvě oddělené transakce.
+
+| Cesta v [úložišti](../../src/beta_engine/infrastructure/db/tournament_application_submissions.py) | Ověřovaná vlastnost |
+| --- | --- |
+| `record_valid_application_submission_batch` | Zda vzniká i záznam prvního vstupu z přihlášky, pokud hráč takový záznam nemá. Již existující záznam musí zůstat přesně stejný. |
+| `TournamentApplicationSubmissionStore.append` | Zda lze uložit samotné přihlášky v obráceném pořadí, načíst je v kanonickém pořadí a stejný zápis zopakovat bez změny záznamů o vstupu. |
+
+U obou cest test načte řádky z databáze a použije produkční zápis a čtení
+komponenty přihlášek nad dočasným objektem v paměti. Otisky načtených
+dávek W4, W5 a W6 předá pouze rodičovskému procesu, který je porovná
+s nezávislou obnovou návrhů pro los ve W7 i po další publikaci ve W8.
+V obou pozdějších týdnech test odmítne pokus znovu zapsat přihlášky
+ještě před otevřením zapisovací transakce.
+
+Samotná tabulka přihlášek nemůže nahradit příkaz v historii Tour.
+[Kontrola Tour](../../src/beta_engine/application/calendar_tour_service.py)
+musí stav s přihláškami navíc v obou případech odmítnout. Transakce
+se vždy vrátí zpět. Po každém pokusu se ověří shoda celého výpisu SQLite.
+Záznam vstupu z přihlášky je jiný údaj než skutečný týden Turn Pro.
+Ani jedna zkouška nemění členství, oficiální přihlášky nebo uložené revize.
+
+Tři kratší kontroly záměrně vyvolají konflikt druhého člena dávky.
+Jde o změněný obsah pod stejným ID, pozdější uložený vstup a jiné
+rozhodnutí ve stejném slotu. Už uvnitř transakce musí být ověřitelné,
+že se neuložil ani první člen nebo jeho záznam vstupu.

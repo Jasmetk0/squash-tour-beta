@@ -56,6 +56,9 @@ from tests.support.synthetic_squash_season import (
     saved_packages, transition,
 )
 from tests.support.synthetic_squash_slots import EVENT, REVIEW, SCOPE, field_rows
+from tests.support.synthetic_squash_submission_probe import (
+    check_batch_conflict, probe_slot,
+)
 from tests.support.synthetic_squash_timing import position, read_windows
 from tests.support.synthetic_squash_transfer import DESTINATION
 from tests.support.synthetic_squash_trial_checks import check_trial
@@ -137,6 +140,18 @@ def _nr_submission(player, token, week, slot=1):
 
 def _batch(*rows):
     return TournamentApplicationSubmissionBatchAuthority.from_submissions(rows)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("conflict", ["changed_id_payload", "later_trigger", "simultaneous"])
+def test_failed_batch_never_writes_its_first_member(tmp_path, conflict):
+    path = tmp_path / "conflict.sqlite"
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        apply_package(server, CATEGORY.document({"discipline": "mens_singles"}), calendar=OFFSET)
+        before = _dump(path)
+        batch = _batch(_nr_submission("a", "a", 5), _nr_submission("b", "b", 5))
+        check_batch_conflict(server, batch, conflict)
+        assert _dump(path) == before
 
 
 def _zero_point_ranking():
@@ -396,6 +411,7 @@ def _start(server, path):
 
 def _main(server, path):
     plan = _restore(server, path, 1)
+    digest = probe_slot(server, path, plan)
     edition(server, FIRST.key, size=4)
     view = transition(server, inspect(server), 0, 5)
     ranking = bind_at_publication(saved_inputs(server, view["saved_head_revision_id"]))
@@ -403,10 +419,12 @@ def _main(server, path):
     assert [r.points for r in rows] == [120, 60, 30, 30, 0, 0]
     assert {r.player_id for r in rows[4:]} == {r.player_id for r in plan.rows}
     _write(server, path, [r.player_id for r in rows[1:4]])
+    return digest
 
 
 def _qualifying(server, path):
     plan = _restore(server, path, 2)
+    digest = probe_slot(server, path, plan)
     snapshot = _dump(path)
     _reject_rewritten_review(server, plan)
     assert _dump(path) == snapshot
@@ -416,16 +434,19 @@ def _qualifying(server, path):
         preview_plan(server, [plan.rows[0].player_id])
     assert _dump(path) == before
     _write(server, path, [plan.ranking.ranking_snapshot.rows[0].player_id])
+    return digest
 
 
 def _draw(server, path):
     plan = _restore(server, path, 3)
+    digest = probe_slot(server, path, plan)
     transition(server, inspect(server), 0, 7)
     before = _dump(path)
     with pytest.raises(ValueError, match="does not accept selections"):
         preview_plan(server, [plan.rows[0].player_id])
     assert _dump(path) == before
     _write(server, path, ())
+    return digest
 
 
 def _reject_changed_draw(server, plan):
@@ -444,6 +465,8 @@ def _verify(server, path):
     proof = _check_draw(plan.ranking, plan.field)
     _check_storage_boundary(server, plan.ranking)
     _reject_changed_draw(server, plan)
+    with pytest.raises(ValueError, match="outside its original week"):
+        probe_slot(server, path, plan)
     with pytest.raises(ValueError, match="already has both"):
         preview_plan(server, ())
     assert _dump(path) == before
@@ -452,13 +475,14 @@ def _verify(server, path):
 
 
 def _play_control(server, path):
-    _verify(server, path)
+    plan = _verify(server, path)
     before = _dump(path)
     with pytest.raises(ValueError, match="exact playing week"):
         rehearse(server, reverse=False)
     assert _dump(path) == before
     edition(server, SECOND.key, size=4)
     transition(server, inspect(server), 0, 8)
+    return tuple(b.fingerprint for b in plan.batches)
 
 
 def _after_publication(server, path):
@@ -466,13 +490,17 @@ def _after_publication(server, path):
     before = _dump(path)
     _reject_newer_snapshot(server, inspect(server), plan.ranking, plan.field)
     assert _dump(path) == before
+    return tuple(b.fingerprint for b in plan.batches)
 
 
-def _phase(path, step):
-    phases = (_start, _main, _qualifying, _draw, _play_control, _after_publication)
-    with ApiServer(database_url=f"sqlite:///{path}") as server:
-        phases[step](server, path)
-    assert not server.thread.is_alive()
+def _check_review_processes(context, path):
+    actions = (_start, _main, _qualifying, _draw, _play_control, _after_publication)
+    runs = [_isolated(context, path, fn, read_only=fn is _after_publication) for fn in actions]
+    pids, proofs = zip(*runs, strict=True)
+    assert len(set(pids)) == 6 and os.getpid() not in pids
+    assert proofs[1:4] == proofs[4] == proofs[5]
+    print("SAMPLE_SQL_REPLAY", *proofs[4], flush=True)
+    print("SAMPLE_PLAN_PASS", list(pids), flush=True)
 
 
 def _check_rehearsal(server, _path, *, reverse):
@@ -561,45 +589,41 @@ def _restore_projection(server, path):
     return _report_projection(stored, "restart"), official
 
 
-def _trial_process(path, action, sender):
-    before = _dump(path)
+def _trial_process(path, action, read_only, sender):
+    before = _dump(path) if read_only else None
     with ApiServer(database_url=f"sqlite:///{path}") as server:
         evidence = action(server, path)
     assert not server.thread.is_alive()
-    if action is not _save_projection:
+    if read_only:
         assert _dump(path) == before
     sender.send(evidence)
     sender.close()
 
 
-def _trial(context, path, action):
+def _isolated(context, path, action, *, read_only):
     # Only the parent receives the short outputs. No child receives the other's proof.
     receiver, sender = context.Pipe(duplex=False)
     with receiver, sender:
-        child = context.Process(target=_trial_process, args=(path, action, sender))
+        child = context.Process(target=_trial_process, args=(path, action, read_only, sender))
         child.start()
         child.join()
         assert child.exitcode == 0, (action, child.exitcode)
+        pid = child.pid
         child.close()
         assert receiver.poll()
-        return receiver.recv()
+        return pid, receiver.recv()
+
+
+def _trial(context, path, action):
+    return _isolated(context, path, action, read_only=action is not _save_projection)[1]
 
 
 @pytest.mark.smoke
 @pytest.mark.long_season
 def test_proposals_and_both_brackets_recover_from_only_the_saved_run(tmp_path):
     context = multiprocessing.get_context("spawn")
-    pids = []
-    for step in range(6):
-        child = context.Process(target=_phase, args=(tmp_path / "review.sqlite", step))
-        child.start()
-        child.join()
-        assert child.exitcode == 0, (step, child.exitcode)
-        pids.append(child.pid)
-        child.close()
-    assert len(set(pids)) == 6 and os.getpid() not in pids
-    print("SAMPLE_PLAN_PASS", pids, flush=True)
     path = tmp_path / "review.sqlite"
+    _check_review_processes(context, path)
     order, proof = _trial(context, path, partial(_check_rehearsal, reverse=False))
     other, replay = _trial(context, path, partial(_check_rehearsal, reverse=True))
     assert order == other[::-1] and proof == replay

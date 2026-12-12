@@ -77,3 +77,32 @@ class AnnouncedOpeningMain(FrozenInput):
             "window": entry_window_at(dates, current),
             "ranking": None,
         }
+
+
+def opening_publication(state):
+    """Allow only public fields from the authenticated W1 opening event.
+
+    Callers provide a verified Tour, never an Admin request or the Calendar.
+    No unconfirmed command, candidate choice or ranking authority is public.
+    """
+    receipts = getattr(state, "receipts", ())
+    if not receipts:
+        return None
+    first = receipts[0]
+    entry = first.result.get("entry")
+    if not isinstance(entry, dict) or entry.get("schema_version") != "fax_opening_week.v1":
+        return None
+    event = entry["opening_public_event"]
+    if (
+        first.request["command"]["action"] != "resolve-live-entry"
+        or first.request["command"].get("data") != {"scope": "fax-opening-week.v1"}
+        or first.result["action"] != "resolve-live-entry"
+        or event["kind"] != "opening_edition_announced"
+        or event["week"] != entry["week"]
+        or (event["week"]["season_index"], event["week"]["week"]) != (0, 1)
+    ):
+        raise ValueError("Invalid opening public event")
+    return {key: event[key] for key in (
+        "kind", "week", "announced_edition_ids", "name", "host_country",
+        "category", "play_week", "main_open",
+    )}

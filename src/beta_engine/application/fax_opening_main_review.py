@@ -60,6 +60,14 @@ def review_opening_mains(repository, *, run_id, branch_id, expected_revision_id)
     scope = {"run_id": run_id, "branch_id": branch_id}
     payload, _, signed = _saved_inputs(repository, scope, expected_revision_id)
     packages = load_saved_run_package_state(payload, **scope)
+    return opening_main_evidence(payload, packages, signed, expected_revision_id)
+
+
+def opening_main_evidence(payload, packages, signed, expected_revision_id):
+    """Read the same immutable ledger at the opening position during full replay."""
+    scope = {"run_id": signed.run_id, "branch_id": signed.branch_id}
+    if signed.week.ordinal or signed.slot_cursor or signed.receipts or signed.editions:
+        raise ValueError("Opening Main requires the original unplayed W1")
     bindings = confirmed_opening_mains(packages, signed.week.calendar)
     slots = load_saved_application_validation_slots(payload, **scope) or ()
     final = [s for s in slots if s.slot.week.ordinal == -1]

@@ -15,6 +15,7 @@ from beta_engine.infrastructure.db.run_restore_inventory_records import (
     blocker, fingerprint, no_check, quote_identifier,
 )
 from beta_engine.infrastructure.db.run_restore_inventory_registry import TABLE_COLUMNS, TABLE_SCOPES
+from beta_engine.infrastructure.db import run_restore_reservations as reservations
 
 # Importing the receipt's declaration registers its table. No engine/session is
 # opened here. The closed column catalogue below still gates every declaration.
@@ -76,7 +77,7 @@ def _plain_catalog(connection) -> list[tuple]:
 def _is_internal(row: tuple) -> bool:
     kind, name, table, sql = row
     if kind == "index" and sql is None:
-        return table in TABLE_COLUMNS and name.startswith(f"sqlite_autoindex_{table}_")
+        return table in {*TABLE_COLUMNS, reservations.TABLE} and name.startswith(f"sqlite_autoindex_{table}_")
     expected = _INTERNAL_TABLES.get(name)
     if kind != "table" or expected is None:
         return False
@@ -124,6 +125,8 @@ def review_schema(connection, check=no_check) -> SchemaReview:
     check()
     catalog = _plain_catalog(connection)
     expected = _declared_objects()
+    if reservations.extension_present(catalog):
+        expected.update(reservations.declared_objects())
     relevant = [row for row in catalog if not _is_internal(row)]
     present = {(row[0], row[1]) for row in relevant}
     issues = _schema_issues(relevant, expected)

@@ -11,6 +11,11 @@ from dataclasses import dataclass
 import json
 import re
 
+from beta_engine.domain.run_branch_archive import ArchiveError
+from beta_engine.domain.run_restore_command_receipt import (
+    RECEIPT_SCHEMA as OPERATION_SCHEMA, validate_operation_result,
+)
+
 COLD_SCHEMA = "run_branch_archive_restore_receipt.v1"
 COPY_SCHEMA = "run_archive_metadata_copy_receipt.v1"
 _COMMON_FIELDS = frozenset({
@@ -151,6 +156,16 @@ def archive_receipt_ownership(row: dict) -> ArchiveReceiptOwnership:
     payload = _payload(row["result_json"])
     schema = payload.get("schema_version")
     _require(type(schema) is str, "Archive receipt schema must be text")
+    if schema == OPERATION_SCHEMA:
+        try:
+            validate_operation_result(payload)
+            _header(row, payload)
+        except (ArchiveError, TypeError, KeyError) as exc:
+            raise ArchiveReceiptOwnershipError("Invalid historical recovery receipt") from exc
+        return ArchiveReceiptOwnership(
+            payload["run_id"], schema, payload["command_id"],
+            (("run", (payload["run_id"],)),),
+        )
     fields = {COLD_SCHEMA: _COLD_FIELDS, COPY_SCHEMA: _COPY_FIELDS}.get(schema)
     _require(fields is not None, "Unknown archive receipt schema")
     _require(set(payload) == fields, "Unknown or missing archive receipt fields")

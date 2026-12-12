@@ -19,8 +19,11 @@ from beta_engine.domain.run_branch_archive import Archive, digest, encode
 from beta_engine.infrastructure.db.models import BranchWorkingDraftModel
 from beta_engine.infrastructure.db.run_branch_archive import (
     conflicts,
+    _spent_identity_conflicts,
     validate_in_isolated_database,
 )
+
+from beta_engine.infrastructure.db.run_restore_reservations import ReservedIdentity
 
 
 @dataclass(frozen=True)
@@ -93,6 +96,9 @@ def target_copy_conflicts(session, plan, *, prepared_archive=None):
                 "identity": target_id,
                 "area": BranchWorkingDraftModel.__tablename__,
             })
+    keys = {ReservedIdentity("branch_working_drafts", identity, inventory.run.run_id)
+            for identity in plan.mapping_for("draft").values()}
+    _spent_identity_conflicts(session, keys, rows)
     unique = {
         (row["code"], row["identity"], row.get("area")) for row in rows
     }

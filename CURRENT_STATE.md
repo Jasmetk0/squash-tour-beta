@@ -1,3 +1,53 @@
+## 12 December 2026 — confirmed metadata Run replacement and selective return
+
+- Unmerged Draft PR #2055 extends verified archive head
+  `9dde966a444d0e90ebfbc618fa0582e9015a14ef` and integrates current
+  `buuk 0c9ef125058b7420446e82f941ac0171b889d916`. The manual-pair
+  diagnostic from #2087 is preserved unchanged; no merge into `buuk` is implied.
+- The internal metadata-only command independently restores the sealed backup,
+  performs replacement and return in scratch, and binds explicit consent to
+  the archive, preparation, original target and reproduced result fingerprints.
+  Preparation alone still grants no write authority.
+- A live `BEGIN IMMEDIATE` rechecks target state, identity/name ownership and
+  current invocation leases. Installation and the durable exact-retry receipt
+  commit together. A first return is allowed only while the target remains in
+  the reviewed replacement state; unrelated Run changes remain preserved.
+- Recorded Saved format, immutable v2 nodes, global consumed commands and
+  allocator floors survive. A closed optional reservation schema prevents
+  ordinary creation/Save/import from recycling removed metadata identifiers.
+  Same-owner reservations never substitute for immutable historical evidence.
+- Replacement preserves local preferences and creates clean Drafts; verified
+  selective return restores the original raw Draft/preferences and history.
+  Source bytes and the portable preparation remain untouched. Sporting,
+  native, Task, checkpoint and legacy states stay explicitly unsupported.
+- New real SQLite/HTTP-generated contracts cover both Saved formats, target/
+  lease races, actual-write rollback, subprocess death after DELETE, independent
+  restart, exact retry, unrelated updates and ordinary identity-reuse guards.
+  These are internal-command tests: a public restoration API/Admin action is
+  still the next slice. New-head execution evidence belongs to its PR checks.
+- Completed prior-head evidence belongs to `9dde966…`: 307 targeted backend
+  cases, 80 preflight and 327 frontend cases passed, as did full/custom,
+  history-v2 and cross-Run Chromium acceptance, CodeQL and CodeScene.
+  Sonar reported advisory Reliability C; broader Draft-skipped gates remained
+  unexecuted. No merge or release approval is inferred.
+- [Command contract, boundaries and next step](docs/RUN_ARCHIVE_METADATA_RESTORE_V1.md).
+
+# Manual-pair browser evidence — 11 December 2026 (unmerged candidate)
+
+The next acceptance slice is stacked on #2078 at
+`286f2aa9e353f84a1fa541a8447f08a3966c625d`, initially over `buuk 3757ea4f`.
+The candidate also integrates `buuk 8d86164` (#2068's fork-player inventory).
+It repeats the original bootstrap at the candidate SHA and captures the actual
+Admin manual-player path using isolated production HTTP/SQLite and Chromium.
+Diagnostic completion remains separate from the blocked browser acceptance row;
+only exact runtime evidence can establish the current route's blocker. Match,
+Save and restart are not inferred from a failed player-adoption path.
+
+Production authoring/application work belongs to the adjacent #2081 owner.
+The current FAX preparation #2075/#2080 still requires shared pre-start evidence.
+See [execution, status semantics and handoff](docs/MANUAL_PAIR_BROWSER_DIAGNOSTIC.md).
+Actual results remain attached to their exact workflow head and artifacts.
+
 ## 12 December 2026 — durable recovery preparation and target ownership inventory
 
 - Unmerged Draft PR #2055 extends verified head

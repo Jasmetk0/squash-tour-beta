@@ -104,7 +104,7 @@ operation. A relocated bundle remains usable after the source database and
 original preparation location have been removed.
 
 This is internal consistency and physical recovery evidence, not an external
-signature or an approval token. A future confirmation must still revalidate
+signature or an approval token. The separate confirmed writer must still revalidate
 source/target support and compare the current target under its write
 transaction.
 
@@ -151,9 +151,10 @@ unrelated copy's exact command retry survive.
 These describe test contracts. Completed execution evidence is attached to the
 exact final-head PR checks; this document does not assert an unexecuted pass.
 
-Next: define a bounded selective replacement/return adapter, preserve global
-spent identities and allocator floors, bind explicit consent to this
-preparation, compare the live target under the writer lock and test stale
-review, interrupted replacement and return from the backup on isolated
-databases. Unsupported legacy/incoming dependencies remain blocked until an
-explicit adapter covers them.
+The separate [confirmed metadata replacement and return contract](RUN_ARCHIVE_METADATA_RESTORE_V1.md)
+now supplies the first bounded internal writer. It preserves spent identities
+and allocator floors, binds explicit consent to this preparation, rechecks the
+live target under its writer lock and exercises interrupted replacement and
+return on isolated databases. The preparation itself still grants no write
+authority and retains its original false capability flags. The Admin action
+and broader sporting/native/legacy adapters remain subsequent work.

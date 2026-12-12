@@ -11,6 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import sqlite3
 
+from beta_engine.domain.run_restore_command_receipt import RECEIPT_SCHEMA as OPERATION_SCHEMA
+from beta_engine.infrastructure.db import run_restore_reservations as reservations
 from beta_engine.infrastructure.db.run_restore_inventory_dependencies import (
     DependencyScan, ordered_evidence,
 )
@@ -73,6 +75,8 @@ class _InventoryBuilder:
         try:
             ownership = archive_receipt_ownership(row)
             validate_archive_receipt_references(ownership, indexes)
+            if ownership.schema_version == OPERATION_SCHEMA:
+                return None
             return ownership.run_id
         except ArchiveReceiptOwnershipError as exc:
             self.issues.append(blocker(
@@ -104,6 +108,7 @@ class _InventoryBuilder:
         tables = []
         if receipts is not None:
             tables.append(receipts.evidence("global_command_namespace", self.reader.check))
+        _global_reservations(self, tables)
         lease = self._lease_state(tables)
         floor = self._allocator_floor(tables)
         state = {
@@ -149,6 +154,22 @@ class _InventoryBuilder:
         return reservations
 
 
+def _reservation_evidence(builder: _InventoryBuilder) -> dict | None:
+    if builder.schema.blockers or not reservations.exists(builder.reader.connection):
+        return None
+    rows = reservations.read_reservations(
+        builder.reader.connection, run_id=builder.run_id, check=builder.reader.check,
+    )
+    return rows.evidence("preserve_target_spent_identities", builder.reader.check)
+
+
+def _global_reservations(builder: _InventoryBuilder, tables: list) -> None:
+    if builder.schema.blockers or not reservations.exists(builder.reader.connection):
+        return
+    rows = reservations.read_reservations(builder.reader.connection, check=builder.reader.check)
+    tables.append(rows.evidence("global_spent_metadata_identities", builder.reader.check))
+
+
 def _explicit_rows(rows: RawTable, check) -> dict:
     values = []
     for row in rows.rows:
@@ -189,6 +210,9 @@ def _document(builder: _InventoryBuilder) -> dict:
     receipts, target_receipts = builder.archive_receipts()
     if target_receipts is not None:
         tables.append(target_receipts)
+    reservation_evidence = _reservation_evidence(builder)
+    if reservation_evidence is not None:
+        tables.append(reservation_evidence)
     dependencies = _dependency_evidence(builder, seeds)
     exists = builder.target_exists()
     if not exists:

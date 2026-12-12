@@ -366,6 +366,10 @@ def _repoint_prefix_chains(projections, events):
 
 
 class L2Runtime:
+    # L4's lightweight audit replayer also uses close and the step scope
+    # without constructing an L2 runtime. Only a shared L5 host opts out.
+    _manage_heap = True
+
     def __init__(self, store: L2Store, run_id: str, branch_id: str, *, pointer=None):
         # ``branch_id`` is the SPORTING identity bound inside the authenticated
         # content; ``pointer_id`` is the ledger Branch pointer this runtime moves
@@ -388,7 +392,6 @@ class L2Runtime:
         self.recovery = None
         self.stats = {}
         self.timers = {}
-        self._manage_heap = True
 
     # ------------------------------------------------------------- open / decode
 

@@ -28,6 +28,8 @@
 
 **Rozhodná osmička.** Pořadí v pondělním vydání z 15. 11. odpovídá všem osmi číslům nasazení [FIN93-9/17]. Odstup osmého Ivaniševiće od devátého Mustera vychází na 55 bodů. Muster sám mluví přibližně o padesáti. Rakouská retrospektiva jej pro tento ročník výslovně uvádí jako nevyužitého náhradníka [FIN93-18]. Ivanišević zmiňuje závislost na Piolinově výsledku [FIN93-19]. Nelze z toho stanovit hodinu uzavření pořadí, úplný počet rezerv ani pravidlo pro pozdější odstoupení. Složení vlastní skupiny znal Sampras už v pondělí [FIN93-11].
 
+**Dva uváděné odstupy.** V rozhovoru s Changem [FIN93-20] zaznělo u dvojice Thomas a Goran číslo 21, které navrhl tazatel a Chang zopakoval. V žebříčku z 15. 11. [FIN93-17] vychází Ivanišević–Muster 2 088 − 2 033 = **55**, kdežto Muster–Pioline 2 033 − 2 012 = **21**. Předchozí tiskový přehled [FIN93-21] má u první dvojice odstup 182. Shoda čísla u sousední dvojice nevysvětluje původ výroku. Zda účastníci rozhovoru vycházeli z jiné nominační listiny, nevíme. Rozdíl ve veřejném žebříčku není ověřenou nominační hranicí.
+
 ### D — Struktura
 - S8, dvě čtyřčlenné skupiny: Arthur Ashe (Sampras, Bruguera, Edberg, Ivanišević), Stan Smith (Courier, Stich, Medvedev, Chang). Každý proti každému jednou, dva nejlepší z každé skupiny do křížových SF (A1–B2, B1–A2); F. Celkem 15 nominálních zápasů, bez BYE, všech osm hráčů dokončilo RR; žádná skutečná náhrada. Klasická Q není součástí tohoto formátu. Přesný předpis tvorby skupin a rozřazení seedů nezískán. [FIN93-2,3,9]
 
@@ -67,6 +69,8 @@
 - FIN93-17 Amigoe [15. 11.](https://ufdcimages.uflib.ufl.edu/UF/00/10/14/47/16840/11-15-1993.pdf#page=8) a [23. 11.](https://ufdcimages.uflib.ufl.edu/UF/00/10/14/47/16847/11-23-1993.pdf#page=6) — textové přepisy dobových žebříčků před a po soutěži. Data jsou dny publikace v novinách.
 - FIN93-18 [Muster 15. 11.](https://www.asapsports.com/show_interview.php?id=20663) a [Tiroler Tageszeitung, přehled rakouských účastí](https://www.tt.com/artikel/14999161/tennis-sieger-der-atp-finals-seit-1990-oesterreicher-beim-masters) — těsný odstup a nevyužitá rezerva.
 - FIN93-19 [Ivanišević 15. 11.](https://www.asapsports.com/show_interview.php?id=18458) — vliv utkání v Antverpách. Viz také FIN93-15.
+- FIN93-20 [Chang 15. 11.](https://www.asapsports.com/show_interview.php?id=22167) — otázka na rozdíl mezi kandidáty a odpověď o čtrnáctém započítaném výsledku.
+- FIN93-21 [Amigoe 9. 11., s. 9](https://ufdcimages.uflib.ufl.edu/UF/00/10/14/47/16836/11-09-1993.pdf#page=9) — předchozí pořadí v průběhu Antverp.
 
 Blokující E/R/B/P: přesná kvalifikační a náhradnická pravidla, originální dobový předpis včetně RR kritérií, bonusů a nominálních odměn, účetní rozdíl 30K USD. Doplňkové: ediční program a draw sheet, digitální otisky.
 

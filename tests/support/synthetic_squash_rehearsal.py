@@ -160,12 +160,12 @@ def _roster(owner):
     return ids
 
 
-def _week_inputs(server, plan, source):
+def _week_inputs(server, plan, source, active_head):
     head, (packages, tour, life) = source
     ticket, draw = _checked_draw(plan, packages, tour)
     entrants = (*plan.field.direct_main_player_ids, *plan.field.qualification_player_ids)
     _check_players(life, entrants)
-    world, health, checkpoint = _saved_context(server, head, tour)
+    world, health, checkpoint = _saved_context(server, active_head, tour)
     owners = tuple(map(_roster, (world, health, checkpoint, life)))
     require_original_roster(owners, set(entrants))
     profiles = {p.player_id: p for p in health.players}
@@ -236,10 +236,14 @@ def _batches(draw, topology, week, reverse):
 
 def rehearse(server, *, reverse):
     plan, source = read_plan(server)
-    inputs, baseline, draw, checkpoint = _week_inputs(server, plan, source)
+    return plan.ranking, trial_series(server, plan, source, active_head=source[0], reverse=reverse)
+
+
+def trial_series(server, plan, source, *, active_head, reverse):
+    # A package-only Save can move the head. Never reseed the baseline from that successor.
+    inputs, baseline, draw, checkpoint = _week_inputs(server, plan, source, active_head)
     fixture = TrialFixture(plan, source[1], checkpoint, draw, baseline)
-    trials = (fixture.play(replace(inputs, stream=i), reverse) for i in range(8))
-    return plan.ranking, trials
+    return (fixture.play(replace(inputs, stream=i), reverse) for i in range(8))
 
 
 @dataclass(frozen=True)

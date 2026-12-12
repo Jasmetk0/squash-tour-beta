@@ -238,18 +238,25 @@ def _reconstruct(server, packages, edges):
     return plan
 
 
-def read_plan(server):
+def saved_history(server):
     view = inspect(server)
     if not view["saved"] or not view["state"]:
         raise ValueError("Expected a Saved native Tour")
-    head = view["saved_head_revision_id"]
-    rows = history_rows(server, head)
+    return history_rows(server, view["saved_head_revision_id"])
+
+
+def plan_from_history(server, rows):
+    head = rows[-1]["revision_id"]
     edges = {row["parent_revision_id"]: row["revision_id"] for row in rows[1:]}
     current = saved_inputs(server, head)
     plan = _reconstruct(server, current[0], edges)
     if plan.field is not None:
         _check_closing(current, plan.ranking)
     return plan, (head, current)
+
+
+def read_plan(server):
+    return plan_from_history(server, saved_history(server))
 
 
 def _check_preview(result, source, document):
@@ -259,7 +266,7 @@ def _check_preview(result, source, document):
         raise ValueError("Proposal source changed before Preview")
     if any(result[key] for key in ("invalid", "conflicts", "updates", "unchanged", "unresolved")):
         raise ValueError("Only one fully linked proposal may be added")
-    if result["additions"] != [f"{PACKAGE}/{document.entities[0].source_entity_id}"]:
+    if result["additions"] != [f"{document.package_id}/{document.entities[0].source_entity_id}"]:
         raise ValueError("Unexpected proposal selection")
 
 

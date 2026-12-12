@@ -4,6 +4,7 @@ import json
 import multiprocessing
 import os
 from dataclasses import replace
+from functools import partial
 
 import pytest
 
@@ -18,13 +19,13 @@ from beta_engine.domain.tournaments.application_submission_authority import (
 )
 from beta_engine.domain.tournaments.calendar_tour import ranking_week
 from beta_engine.domain.tournaments.entry_field import (
-    TournamentEntryApplication, TournamentEntryFieldCapacity, TournamentEntryFieldResolver,
+    TournamentEntryFieldCapacity, TournamentEntryFieldResolver,
 )
 from beta_engine.domain.tournaments.models import CalendarEvent
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
-from tests.api.test_calendar_tour_flow import edition, inspect
+from tests.api.test_calendar_tour_flow import command, edition, inspect, tour_url
 from tests.api.test_player_generation_calendar_gate import _dump
 from tests.api.test_saved_revision_history_api import ApiServer
 from tests.api.test_synthetic_squash_calendar import OFFSET
@@ -43,6 +44,10 @@ from tests.support.synthetic_squash_packages import CATEGORY, CLOCK, SERIES
 from tests.support.synthetic_squash_plan import (
     Plan, _check_delta, _replay_one, preview_plan, read_plan, require_next_week,
 )
+from tests.support.synthetic_squash_projection import (
+    PROJECTION, preview_projection, projection_proof, restore_projection, review_fields,
+    verify_projection,
+)
 from tests.support.synthetic_squash_rehearsal import (
     rehearse, require_original_roster, resolve_pair, slot_pairs,
 )
@@ -53,7 +58,7 @@ from tests.support.synthetic_squash_season import (
 from tests.support.synthetic_squash_slots import EVENT, REVIEW, SCOPE, field_rows
 from tests.support.synthetic_squash_timing import position, read_windows
 from tests.support.synthetic_squash_transfer import DESTINATION
-from tests.support.synthetic_squash_updates import _save
+from tests.support.synthetic_squash_updates import EARLY, _save
 
 
 @pytest.mark.pr_critical
@@ -210,9 +215,7 @@ def test_equal_ordinals_do_not_imply_equal_calendars_within_one_slot():
         field_rows((_batch(a, other),), OFFSET)
 
 
-def _confirm(server, path, players):
-    before = _dump(path)
-    preview = preview_plan(server, players)
+def _confirm(server, path, preview, before):
     request = package_confirmation(
         {"document": preview["document"]}, preview, preview["preview_fingerprint"],
     )
@@ -235,16 +238,23 @@ def _check_retry(server, path, request, applied):
 
 
 def _write(server, path, players):
+    before = _dump(path)
+    preview = preview_plan(server, players)
+    _commit_review(server, path, preview, before)
+
+
+def _commit_review(server, path, preview, before):
     view = inspect(server)
     prior = view["saved_head_revision_id"]
     history = history_rows(server, prior)
-    request, applied = _confirm(server, path, players)
+    request, applied = _confirm(server, path, preview, before)
     assert get(server.base_url + BRANCH + "/saved-revisions")["saved_head_revision_id"] == prior
     head = _save(server, applied["draft_version"])
     assert history_rows(server, head)[:-1] == history
     assert _tour_evidence(inspect(server)) == _tour_evidence(view)
     _check_retry(server, path, request, applied)
     print("SAMPLE_PLAN_SAVE", request["document"]["source_version"], prior, head, flush=True)
+    return head
 
 
 def _check_saved_slots(plan):
@@ -546,34 +556,8 @@ def _check_counted(item, award, prior, event_id):
     assert award.validity_weeks == 52
 
 
-def _next_field(snapshot, applications, capacity):
-    authority = TournamentRankingSnapshotAuthority(
-        **SCOPE, event_id="sample-next-cut", schema_version="tournament_ranking_snapshot_authority.v2",
-        ranking_week=position(OFFSET, 9), ranking_snapshot=snapshot,
-        adopted_by_command_id="synthetic-w9-comparison",
-    )
-    field = TournamentEntryFieldResolver.build_initial(
-        authority=authority, applications=applications, capacity=capacity,
-    )
-    order = tuple(r.player_id for r in snapshot.rows)
-    assert field.direct_main_player_ids == order[:3]
-    assert field.qualification_player_ids == order[3:5]
-    assert field.below_qualification_cut_player_ids == order[5:]
-    return field
-
-
-def _compare_fields(review, capacity):
-    # All six apply for Main in one hypothetical slot. Only the ranking input changes.
-    applications = tuple(
-        TournamentEntryApplication(
-            **SCOPE, event_id="sample-next-cut", player_id=row.player_id,
-            application_id="next-" + row.player_id, entry_window="main",
-            decision_slot_ordinal=1, nr_tie_break_token="test-" + row.player_id,
-        )
-        for row in review.control.rows
-    )
-    prior = _next_field(review.control, applications, capacity)
-    after = _next_field(review.candidate, applications, capacity)
+def _compare_fields(review, plan):
+    prior, after = review_fields(review, plan)
     assert prior.applications_fingerprint == after.applications_fingerprint
     assert prior.ranking_snapshot_fingerprint != after.ranking_snapshot_fingerprint
     before = {r.player_id: r.rank for r in review.control.rows}
@@ -613,12 +597,12 @@ def _check_one_trial(trial, event, stream, reverse):
     reserve, = plan.field.below_qualification_cut_player_ids
     _check_next_week(review, rows, reserve)
     _reject_incomplete_results(plan, review, event, played)
-    cuts = _compare_fields(review, plan.field.capacity)
+    cuts = _compare_fields(review, plan)
     seeds = {game.seed for game in played.values()}
     return order, seeds, (terminal.fingerprint, review.candidate.fingerprint, cuts)
 
 
-def _check_rehearsal(server, reverse):
+def _check_rehearsal(server, _path, *, reverse):
     head = inspect(server)["saved_head_revision_id"]
     event, _ = read_windows(saved_packages(server, head))
     assert event.missing_required_point_stages == ["qualification_winner"]
@@ -638,24 +622,91 @@ def _check_rehearsal(server, reverse):
     return common_order, digest
 
 
-def _trial_process(path, reverse, sender):
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("streams", [
+    list(range(7)), [*range(7), 6], [1, 0, *range(2, 8)], list(range(9)),
+])
+def test_projection_rejects_missing_repeated_reordered_or_extra_streams(streams):
+    with pytest.raises(ValueError, match="complete ordered set"):
+        projection_proof([{"stream": stream} for stream in streams])
+
+
+def _blocked_transition(server):
+    view = inspect(server)
+    cmd = command(view, "transition", name="open-0-9")
+    denial = post(tour_url(server) + "/preview", cmd, 409)
+    reason = "edition_not_terminal:" + EARLY.key
+    message = denial["detail"]["message"]
+    assert reason in message
+    assert view["state"]["week"]["week"] == 8
+    assert sum(r["points"] for r in view["state"]["rankings"][-1]["rows"]) == 480
+    public = get(server.base_url + "/viewer/runs/run/calendar-tour")
+    assert public["official_ranking"]["week"]["week"] == 8
+    assert PROJECTION not in json.dumps(public)
+    print("SAMPLE_W9_BLOCKED", view["saved_head_revision_id"], message, flush=True)
+    return canonical_hash(public["official_ranking"])
+
+
+def _report_projection(doc, operation):
+    payload = doc.entities[0].payload
+    assert projection_proof(payload["cases"]) == payload["proof"]
+    size = len(doc.model_dump_json().encode())
+    print("SAMPLE_W9_PACKAGE", operation, len(payload["cases"]), size,
+          doc.source_fingerprint, payload["proof"], flush=True)
+    return doc.source_fingerprint, payload["proof"]
+
+
+def _save_projection(server, path):
+    before = _dump(path)
+    official = _blocked_transition(server)
+    preview, doc = preview_projection(server)
+    assert _dump(path) == before
+    head = _commit_review(server, path, preview, before)
+    assert head != doc.provenance["source_revision"]
+    return _report_projection(doc, "save"), official
+
+
+def _reject_changes(stored, regenerated):
+    changed = stored.model_copy(deep=True)
+    changed.provenance["source_revision"] = "unrelated-head"
+    with pytest.raises(ValueError, match="independent replay"):
+        verify_projection(changed, regenerated)
+    changed = stored.model_copy(deep=True)
+    payload = changed.entities[0].payload
+    payload["cases"][4]["points"][0]["main_points"] += 1
+    # The summary still matches. The full independently regenerated document must differ.
+    assert projection_proof(payload["cases"]) == payload["proof"]
+    with pytest.raises(ValueError, match="independent replay"):
+        verify_projection(changed, regenerated)
+
+
+def _restore_projection(server, path):
+    stored, regenerated, anchor = restore_projection(server)
+    _reject_changes(stored, regenerated)
+    _check_storage_boundary(server, anchor)
+    official = _blocked_transition(server)
+    return _report_projection(stored, "restart"), official
+
+
+def _trial_process(path, action, sender):
     before = _dump(path)
     with ApiServer(database_url=f"sqlite:///{path}") as server:
-        evidence = _check_rehearsal(server, reverse)
+        evidence = action(server, path)
     assert not server.thread.is_alive()
-    assert _dump(path) == before
+    if action is not _save_projection:
+        assert _dump(path) == before
     sender.send(evidence)
     sender.close()
 
 
-def _trial(context, path, reverse):
-    # Only the parent receives the two short outputs. Neither child sees the other's proof.
+def _trial(context, path, action):
+    # Only the parent receives the short outputs. No child receives the other's proof.
     receiver, sender = context.Pipe(duplex=False)
     with receiver, sender:
-        child = context.Process(target=_trial_process, args=(path, reverse, sender))
+        child = context.Process(target=_trial_process, args=(path, action, sender))
         child.start()
         child.join()
-        assert child.exitcode == 0, (reverse, child.exitcode)
+        assert child.exitcode == 0, (action, child.exitcode)
         child.close()
         assert receiver.poll()
         return receiver.recv()
@@ -676,6 +727,10 @@ def test_proposals_and_both_brackets_recover_from_only_the_saved_run(tmp_path):
     assert len(set(pids)) == 6 and os.getpid() not in pids
     print("SAMPLE_PLAN_PASS", pids, flush=True)
     path = tmp_path / "review.sqlite"
-    order, proof = _trial(context, path, False)
-    other, replay = _trial(context, path, True)
+    order, proof = _trial(context, path, partial(_check_rehearsal, reverse=False))
+    other, replay = _trial(context, path, partial(_check_rehearsal, reverse=True))
     assert order == other[::-1] and proof == replay
+    (saved, archived), original = _trial(context, path, _save_projection)
+    (restored, regenerated), official = _trial(context, path, _restore_projection)
+    assert saved == restored and archived == regenerated == proof
+    assert original == official

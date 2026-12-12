@@ -731,3 +731,34 @@ počet změněných pořadí a počty nově obsazených míst v Main a Q oproti
 kontrolnímu výpočtu. Druhý proces ověřuje stejné varianty s opačným
 pořadím semifinále. Osm průběhů není odhad pravděpodobnosti ani osm
 sezon.
+
+## Uložení návrhu W9 a obnova ze SQLite
+
+Po dvou průchodech beze změny databáze spustí tentýž dlouhý test ještě
+dva samostatné procesy. Každý dostane jen cestu k databázi a svou úlohu.
+[Uložení a přepočet](../../tests/support/synthetic_squash_projection.py)
+používají pro všechny varianty stejný výchozí stav ve W8.
+
+1. První proces přepočítá všechny varianty a předloží jediný částečný
+   dokument Calendar `sample_spring_w9_review` v1. Odkazuje na edici,
+   návrh losů z W7 a samostatný doplněk bodování kvalifikace. Obsahuje
+   kontrolní pořadí a osm oddělených sad výsledků, seedů, počtů výměn,
+   bodů, pořadí a návrhů obsazení. Úplné záznamy výměn kryjí otisky
+   zápasů. Do balíčku se nekopírují.
+2. Admin Preview musí vyhodnotit jediný přírůstek a všechny odkazy.
+   Chybný otisk neprojde. Confirm vytvoří pracovní verzi. Teprve Save
+   přidá jednu revizi a uchová dřívější balíčky i sportovní stav.
+   Opakované potvrzení nesmí přidat další revizi.
+3. Po restartu určí čtečka původní revizi W8 z přímého rodiče v historii
+   větve. Ověří podpisy uložených vstupů a přehraje návrhy W4 až W7.
+   Znovu vypočítá všechny zápasy s opačným pořadím semifinále. Kontroluje
+   celý dokument včetně původu. Záměna revize i změna jediného bodu
+   v kopii musí selhat i při nezměněném souhrnném otisku variant.
+4. Výpis SQLite musí být po kontrole stejný. Před uložením a po restartu
+   musí zůstat oficiální pořadí ve Vieweru shodné, nativní Tour ve W8
+   se součtem 480 bodů a Preview přechodu do W9 musí vrátit HTTP 409
+   s důvodem `edition_not_terminal:sample-spring-01`.
+
+Dokument slouží k porovnání variant uvnitř testovacího Runu. Žádná
+varianta nemůže nahradit chybějící potvrzený výsledek edice. Zůstává
+otevřená vazba živých přihlášek a losu na dřívější publikaci W5.

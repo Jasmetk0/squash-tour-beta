@@ -22,10 +22,22 @@ run_id = "run-02596d56161c458fa248c2c1629dbf95"
 branch_id = "branch-28cd05f062fd4f3f91eba9a9d4e810dd"
 head = "saved-revision-4aa8287322014cf18dafbfca09753a26"
 scope = dict(run_id=run_id, branch_id=branch_id)
-db, = {file.resolve() for file in Path(sys.argv[1]).rglob("pair.db") if file.is_file()}
+root_dir = Path(sys.argv[1]).resolve()
+files = sorted({file.resolve() for file in root_dir.rglob("pair.db") if file.is_file()})
+print("Artifact inventory", [(str(p.relative_to(root_dir)), p.stat().st_size) for p in files], flush=True)
 
-def sha():
-    with db.open("rb") as f:
+def at_head(path):
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as conn:
+        conn.execute("PRAGMA query_only=ON")
+        sql = "SELECT revision_id FROM branch_saved_revisions WHERE run_id=? AND branch_id=? ORDER BY sequence DESC LIMIT 1"
+        return conn.execute(sql, (run_id, branch_id)).fetchone() == (head,)
+
+copies = [p for p in files if at_head(p)]
+assert copies, "No physical artifact at the expected immutable revision"
+db = copies[0]
+
+def sha(path=db):
+    with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 def read():
@@ -46,6 +58,7 @@ def read():
         return row["payload"]
 
 before = sha()
+assert all(sha(p) == before for p in copies[1:]), "Ambiguous database images for the expected head"
 payload = read()
 packages = load_saved_run_package_state(payload, **scope)
 lifecycles = load_saved_lifecycle(payload, **scope)

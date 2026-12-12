@@ -88,6 +88,15 @@ def validate_saved_fax_finals_draw_source(
         if not states or states[-1].fingerprint != draw_input.finals_effective_participant_state_fingerprint:
             raise ValueError("Saved Finals Draw does not reference the latest effective field")
         effective = states[-1]
+        accepted_withdrawals = {item.withdrawn_player_id for item in replacements.values()}
+        if set(effective.withdrawn_player_ids) != accepted_withdrawals or (
+            accepted_withdrawals
+            and not any(
+                item.resulting_effective_state_fingerprint == effective.fingerprint
+                for item in replacements.values()
+            )
+        ):
+            raise ValueError("Saved Finals field lacks accepted replacement evidence")
     elif states and states[-1].withdrawn_player_ids:
         raise ValueError("Saved initial Finals Draw is stale after replacement")
 

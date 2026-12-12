@@ -3456,3 +3456,27 @@ PR head, not presumed by this note.
 - The new cases have not yet executed at this checkpoint. Exact-head results
   belong to the relevant Actions logs. General native and multi-match recovery
   remain outside the closed profile. See [the contract](docs/RUN_ARCHIVE_STANDALONE_RESTORE_V1.md).
+
+
+## 12 December 2026 — native archive physical coverage diagnostic
+
+- Staged after the abrupt-exit proof, still based on integrated `buuk
+  ce1aea32c0be3caa0078559ba9a02e64388adbd5`. No production scope is widened.
+- The new executable diagnostic authors a real Saved v2 native fork, birth,
+  ranked four-player tournament, three actual matches and Official ranking.
+  It independently recovers the complete backup and cold-imports the full
+  archive after the original database is removed, with immutable history and
+  all three replays checked in fresh processes.
+- A typed physical inventory comparison retains counts, row fingerprints,
+  missing scope, dependency evidence and actual ownership blockers. Local
+  preferences and mixed prospect ownership remain visible. The dedicated
+  archive job preserves its evidence and has its own new bounded deadline.
+- This is a staged test/tooling checkpoint, not a new successful execution,
+  in-place native replacement, merge or release approval. See
+  [the diagnostic contract](docs/RUN_ARCHIVE_NATIVE_COVERAGE_DIAGNOSTIC.md).
+
+- Completed previous-head evidence: `6d60d6b7…` passed all 470 selected
+  backend cases (95/94/94/94/93), the aggregate gate, 80 preflight and 456
+  frontend tests/build, all archive and cross-Run Chromium jobs, all twelve
+  focused same-match cases, CodeQL and CodeScene. Sonar remained advisory red.
+  The staged diagnostic also includes four focused inventory-comparison cases.

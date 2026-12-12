@@ -40,6 +40,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 from beta_engine.domain.tournaments.wild_card_authority import (
     TournamentWildCardAuthorityBuilder,
 )
+from beta_engine.experiment_gen2.fax_repair import repair
 from beta_engine.experiment_gen2.fax_rows import SLOT
 
 KEY = "experiment_gen2_fax"
@@ -92,8 +93,14 @@ def materialize(rt, event, applications, commands, rows):
     if first.direct_main_player_ids != field.direct_main_player_ids:
         raise ValueError("Q changed the closed Main cut")
     cmd = commands[qualify]
-    wild = field.below_qualification_cut_player_ids[: field.capacity.wild_card_slots]
     choices = cmd.data["fax-qualification"] if cmd.action == "fax-window" else cmd.data
+    predecessor = None
+    refs = choices.get("withdraw_direct", {}).get(eid)
+    if refs is not None:
+        predecessor = field
+        field, data["repair"] = repair(binding, predecessor, entrants, refs)
+    sequence = 2 if predecessor is not None else 1
+    wild = field.below_qualification_cut_player_ids[: field.capacity.wild_card_slots]
     if list(wild) != choices["wild_cards"][eid] or len(wild) != event.wild_cards:
         raise ValueError("WC decision differs from the reviewed reserve order")
     when = position(rt, qualify)
@@ -105,16 +112,16 @@ def materialize(rt, event, applications, commands, rows):
     # #2124 nomination policy. Q chronology and the operator are signed by
     # the native receipt. No synthetic legacy Simulation Slot is claimed.
     wc = TournamentWildCardAuthorityBuilder.build(
-        field=field, field_sequence=1, command_id="fax-wc-" + eid, original_wild_card_player_ids=wild
+        field=field, field_sequence=sequence, command_id="fax-wc-" + eid, original_wild_card_player_ids=wild
     )
-    rows.add_field(binding, field, entrants, wc)
+    rows.add_field(binding, field, entrants, wc, predecessor=predecessor)
     data.update(field=field.fingerprint, wild_cards=wc.fingerprint, nomination="fax-next-below-cut.v1")
     if draw_week in commands:
         cmd = commands[draw_week]
         inputs = TournamentDrawInputAuthorityBuilder.build(
             authority=binding,
             field=field,
-            field_sequence=1,
+            field_sequence=sequence,
             command_id="fax-input-" + eid,
             draw_seed=cmd.seed,
             main_seed_count=None,

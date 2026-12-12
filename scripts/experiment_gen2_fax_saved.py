@@ -72,7 +72,7 @@ def step(driver, data, eid=None, *, save=True):
     return answer["impact"]
 
 
-def prepare(driver):
+def prepare(driver, *, simultaneous=False):
     rt = driver.rt
     assert (rt.clock.weeks_per_year, rt.clock.season_start_year_week, rt.clock.start_year) == (61, 37, 2000)
     assert rt.cp.week.week == 2 and not rt.fax.submissions and not rt.cp.tournaments
@@ -110,10 +110,13 @@ def prepare(driver):
             if week == 4:
                 first.update(ids[:8])
             else:
-                step(
-                    driver,
-                    {"players": {eid: ids[i * 64 : i * 64 + 32] for i, eid in enumerate(rt.fax.ids(13))}},
-                )
+                groups = {eid: ids[i * 64 : i * 64 + 32] for i, eid in enumerate(rt.fax.ids(13))}
+                if simultaneous:
+                    assert rt.fax.overlap and len(groups) == 2
+                    both = sorted(pid for group in groups.values() for pid in group)
+                    assert len(set(both)) == len(both) == 64
+                    groups = {eid: list(both) for eid in groups}
+                step(driver, {"players": groups})
         advance(driver)
     return {"population": len(rt.health.players), "w7": publication(rt, 7).fingerprint}
 

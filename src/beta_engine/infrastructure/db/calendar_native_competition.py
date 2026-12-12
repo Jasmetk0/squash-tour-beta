@@ -24,14 +24,18 @@ MAX_REPLAY_EVIDENCE = 4096
 MAX_INPUTS_PER_IDENTITY = 4
 
 
-def opening_dependencies(content):
+def opening_dependencies(content) -> list[str]:
     """Extra proof inputs only for the native FAX root and its successors."""
     component = content.get("calendar_player_sporting_checkpoint")
     state = component.get("state") if isinstance(component, dict) else None
     root = state.get("competition_root", state) if isinstance(state, dict) else None
     if isinstance(root, dict) and root.get("schema_version") == "fax_sporting_root.v1":
-        return ("run_package_state", "application_validation_slots", "tournament_application_submissions")
-    return ()
+        return [
+            "run_package_state",
+            "application_validation_slots",
+            "tournament_application_submissions",
+        ]
+    return []
 
 
 def _raw_global_inputs(payload, payload_proof=None):

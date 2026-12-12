@@ -76,6 +76,22 @@ písemný souhlas. Výjimka pro jednotlivou stránku k soukromému osobnímu
 užití nepokrývá tento import. Souhlas nemáme doložený. Datum počátku
 účinnosti znění není ověřeno. Zdroj pro import vyřazen, bez sběru dat.
 
+### Doplňující kontrola PSA-DATA-01 a PSA-PERSON-01 dne 12. 12. 2026
+
+[SquashLevels](https://squashlevels.com/partners/) uvádí spolupráci s PSA
+na profilech a zápasových údajích. [Popis Power Ratings](https://app.squashlevels.com/how)
+datuje začátek této iniciativy do roku 2020 a popisuje model herní úrovně.
+Jeho výstup nelze použít jako doklad oficiálního týdenního pořadí,
+rozhodné publikace pro přihlášky ani jednotlivých hráčských atributů.
+
+[Případová studie z 24. 5. 2023](https://blog.squashlevels.com/case-study-squash-bond-nederland-sbn-the-adoption-of-squashlevels-in-the-netherlands/)
+dokládá zvláštní napojení nizozemského svazu v sezoně 2022/23. Data
+výsledků v tomto příkladu směřují od svazu do SquashLevels.
+Není doloženo, že by projekt směl odebírat archiv PSA, odvozovat
+simulace a šířit uložené kopie. Neověřeny jsou i rozsah historie,
+čas vydání a opravy. Zdroj zůstává mimo import. Žádné získávání
+hráčských záznamů, objednávka nebo žádost poskytovateli neproběhly.
+
 ### Původ geografie a populačních řad
 
 [Manifest world-countries 5.1.0](https://app.unpkg.com/world-countries@5.1.0/files/package.json)
@@ -530,6 +546,15 @@ nezaloží platnou přihlášku, publikaci v registru ani schválený los.
 Zůstávají otevřené stejné překážky jako v testu `entry`. Uložená historie končí
 kontrolou ve W8. Celé W52 se samostatně ověřuje v testech bez kvalifikace.
 
+### Kontrola návaznosti na ostatní větve dne 12. 12. 2026
+
+V `buuk` po #2113 a v pilotu na `f8893635` se shodují celé stromy
+`src` a `config`. Strom původního Real World má v obou případech otisk
+`0af18a3e1f90eee07eb62e9e2797622b1fbdfa20`. Obsahuje 250 adresářů
+zemí a tři geografické registry. [Příprava Player Package v #2081](https://github.com/Jasmetk0/squash-tour-beta/blob/7fa19b9fcff512856b337bd57471959353283590/src/beta_engine/application/player_package_runtime.py)
+vrací `tour_or_week_progression=False`. Tuto větev jsme četli odděleně.
+Všechny zdejší týdenní průchody používají generovanou populaci.
+
 ### Závislosti pro přechod ke hře
 
 Na `buuk` `423242ea` vyžaduje [registr publikací](../../src/beta_engine/infrastructure/db/tournament_ranking_snapshot_authority.py)
@@ -551,8 +576,11 @@ python -m pytest -s -ra tests/api/test_synthetic_squash_plan.py
 
 Druhá část testu `plan` čte stejnou SQLite ve dvou dalších oddělených
 procesech. Každý si obnoví návrh W7, ověří rozhodné pořadí W5 a načte
-aktuální sportovní stav, životní cyklus a zdraví z W8. Pořadí W8 nesmí
-změnit los. Stav hráčů z W5 nesmí nahrazovat stav při hře. Test odmítá
+sportovní stav a životní cyklus z W8. Tato větev stále používá
+uložené výchozí zdraví W1. Neodvozuje průběh zdravotního stavu do W8.
+Kontroluje totožnost původní šestice v populaci, sportovním stavu,
+životním cyklu a zdravotních profilech. Pět účastníků zápasů musí
+patřit do této množiny. Pořadí W8 nesmí změnit los. Test odmítá
 předčasné spuštění ve W7.
 
 [Zkušební výpočet](../../tests/support/synthetic_squash_rehearsal.py)
@@ -560,7 +588,8 @@ přebírá vazby z `project_canonical_draw_nodes` a pořadí kol z
 `plan_knockout_run_matches`. Tři výslovně zvolené testovací sloty
 a samostatné odvození seedu z kořene losu a ID zápasu slouží jen pro
 tento syntetický příklad. Formát zápasu pochází z uloženého pravidla.
-Hráče projektuje `native_projections`, výměny počítá `MatchEngine`.
+Hráče projektuje `continuation_projections` stejně jako při pokračování
+s původní populací. Výměny počítá `MatchEngine`.
 Po každém kole se v paměti přenesou změny formy, rozehranosti a únavy.
 
 | Slot | Očekávaná kontrola |

@@ -19,7 +19,9 @@ from tests.support.synthetic_squash_packages import CATEGORY, SERIES
 from tests.support.synthetic_squash_plan import (
     _check_delta, _replay_one, preview_plan, read_plan, require_next_week,
 )
-from tests.support.synthetic_squash_rehearsal import rehearse, resolve_pair, slot_pairs
+from tests.support.synthetic_squash_rehearsal import (
+    rehearse, require_original_roster, resolve_pair, slot_pairs,
+)
 from tests.support.synthetic_squash_season import (
     BRANCH, PACKAGES, apply_package, get, history_rows, package_confirmation, post,
     saved_packages, transition,
@@ -77,6 +79,18 @@ def test_rehearsal_requires_an_actual_distinct_pair(sources):
 def test_same_slot_cannot_consume_qualifier_twice():
     with pytest.raises(ValueError, match="twice"):
         slot_pairs([("winner:q", "player:b"), ("player:c", "player:a")], {"q": "a"})
+
+
+@pytest.mark.pr_critical
+def test_rehearsal_cannot_add_a_player_or_substitute_their_profile():
+    original = set("abcdef")
+    owners = [original.copy() for _ in range(4)]
+    require_original_roster(owners, set("abcde"))
+    with pytest.raises(ValueError, match="must belong"):
+        require_original_roster(owners, set("abcdx"))
+    owners[1] = set("abcdex")
+    with pytest.raises(ValueError, match="six original"):
+        require_original_roster(owners, set("abcde"))
 
 
 def _confirm(server, path, players):

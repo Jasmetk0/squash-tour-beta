@@ -118,6 +118,33 @@ Oprávnění pro přístup, použití ve hře a další šíření posuzovat odd
 Citlivé podklady patří mimo veřejný repozitář. Před externím vydáním je nutná
 kontrola skutečného obsahu sestavení a samostatný souhlas vlastníka.
 
+#### PSA-GEO-01 · Opravy v rámci jednoho vydání
+
+Ověřeno 12. 12. 2026. Zdrojová metadata [odhadů 1950–2023](https://github.com/owid/etl/blob/95487bf0931b27b0e7fadcd8f67fa854e77f2497/snapshots/un/2024-07-12/un_wpp_population_estimates.csv.dvc)
+a [střední projekce 2024–2100](https://github.com/owid/etl/blob/95487bf0931b27b0e7fadcd8f67fa854e77f2497/snapshots/un/2024-07-12/un_wpp_population_medium.csv.dvc)
+u OWID uvádějí vydání 11. 7. 2024 a CC BY 3.0 IGO. Jde o označení
+konkrétních vstupů u zprostředkovatele. Otisk ani podmínky původního
+souboru použitého pro sestavení Real World tím nejsou ověřené.
+
+- [UNdata, Togo, poznámka b](https://data.un.org/legacy/en/iso/tg.html)
+  uvádí opravu odhadů a střední projekce vydanou 19. 1. 2026 v rámci
+  WPP 2024. Profil aktualizoval některé ukazatele 12. 2. 2026.
+  [Samostatný záznam OWID](https://github.com/owid/etl/blob/95487bf0931b27b0e7fadcd8f67fa854e77f2497/snapshots/un/2024-07-12/un_wpp_interim_20260119_togo.zip.dvc)
+  uvádí přístup 31. 3. 2026 a stejný název licence.
+- [Tabulka UNdata pro Togo](https://data.un.org/Data.aspx?d=PopDiv&f=variableID%3A12%3BcrID%3A768)
+  uvádí poslední aktualizaci 16. 10. 2024. Z novější poznámky na profilu
+  nelze usuzovat na opravu této tabulky. [Podmínky UNdata](https://data.un.org/Host.aspx?Content=UNdataUse)
+  povolují kopírování a další šíření tamních dat a metadat s odkazem na
+  UNdata. Nedokládají podmínky jiného exportu ani oprávnění k celé hře.
+- [Stávající záznam TGO](../../config/world_packages/real_world/countries/TGO/country.json)
+  nerozlišuje obě vydání. U budoucího balíčku uchovat zvlášť rok hodnoty,
+  vydání, opravu, datum dostupnosti, zdrojový soubor a otisk. Při rekonstrukci
+  stavu známého před 19. 1. 2026 opravu nepoužít. Pro pozdější stav doložit,
+  kterou verzi obsahuje konkrétní vstup. Původní verzi neodhadujeme.
+
+Stav zůstává UNKNOWN. Ověřili jsme popisy zdrojů. Pilot nepřebírá
+populační řadu ani nepřepisuje starší balíček.
+
 ## První překážka a přesný rozsah testu
 
 Na uvedeném pinu má `real_world` 250 adresářů zemí a tři geografické registry.
@@ -762,3 +789,11 @@ používají pro všechny varianty stejný výchozí stav ve W8.
 Dokument slouží k porovnání variant uvnitř testovacího Runu. Žádná
 varianta nemůže nahradit chybějící potvrzený výsledek edice. Zůstává
 otevřená vazba živých přihlášek a losu na dřívější publikaci W5.
+
+[První ověření na d9d9c7a0](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49010220987/job/150747319515)
+prošlo za 418,40 s včetně přípravy. JSON dokumentu před uložením
+i po restartu měl 100 477 bajtů a stejný otisk. Jde o velikost samotného
+dokumentu. V osmi variantách bylo celkem 32 zápasů a 1 702 výměn.
+U variant 2 a 4 si dva hráči vyměnili místa mezi přímým postupem do Main
+a kvalifikací. V ostatních se složení nezměnilo. Oba náhledy přechodu
+skončily očekávaným odmítnutím kvůli nedokončené edici.

@@ -116,8 +116,9 @@ def _document(plan, source, trials):
 
 
 def preview_projection(server):
-    plan, source = read_plan(server)
-    trials = trial_series(server, plan, source, active_head=source[0], reverse=False)
+    reviewed = read_plan(server)
+    plan, source = reviewed
+    trials = trial_series(server, reviewed, active_head=source[0], reverse=False)
     doc = _document(plan, source, trials)
     preview = DESTINATION.review(server, doc)
     _check_preview(preview, source, doc)
@@ -137,11 +138,12 @@ def restore_projection(server):
     current = saved_inputs(server, head)
     stored = recover_leaf(current[0], PROJECTION, 1)
     # Choose the parent from branch history. Never follow a revision claimed by the item.
-    plan, source = plan_from_history(server, history[:-1])
+    reviewed = plan_from_history(server, history[:-1])
+    plan, source = reviewed
     if stored.provenance["source_revision"] != source[0]:
         raise ValueError("Projection requires its direct Saved parent")
     _successor(source[1], current, stored)
-    trials = trial_series(server, plan, source, active_head=head, reverse=True)
+    trials = trial_series(server, reviewed, active_head=head, reverse=True)
     regenerated = _document(plan, source, trials)
     verify_projection(stored, regenerated)
     return stored, regenerated, plan.ranking

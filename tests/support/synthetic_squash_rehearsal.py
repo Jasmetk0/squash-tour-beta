@@ -235,12 +235,14 @@ def _batches(draw, topology, week, reverse):
 
 
 def rehearse(server, *, reverse):
-    plan, source = read_plan(server)
-    return plan.ranking, trial_series(server, plan, source, active_head=source[0], reverse=reverse)
+    reviewed = read_plan(server)
+    plan, (head, _) = reviewed
+    return plan.ranking, trial_series(server, reviewed, active_head=head, reverse=reverse)
 
 
-def trial_series(server, plan, source, *, active_head, reverse):
+def trial_series(server, reviewed, *, active_head, reverse):
     # A package-only Save can move the head. Never reseed the baseline from that successor.
+    plan, source = reviewed
     inputs, baseline, draw, checkpoint = _week_inputs(server, plan, source, active_head)
     fixture = TrialFixture(plan, source[1], checkpoint, draw, baseline)
     return (fixture.play(replace(inputs, stream=i), reverse) for i in range(8))

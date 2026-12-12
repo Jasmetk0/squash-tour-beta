@@ -11,6 +11,8 @@ Player's International / Player's Canadian Open, 101. edice dle EN, National Ten
 
 ATP roční archiv 23.–29.7.1990 místně. EN souhrn uvádí 23.–30.7., ale dobový AP/Cayman Compass 31.7. a LA Times 30.7. potvrzují uskutečněné nedělní singlové F 29.7. Datum dokončení všech disciplín vyžaduje samostatný doklad. LA Times 25.7. dokládá úterní R32 24.7.; LA Times 28.7. potvrzuje páteční QF 27.7., dobový AP výslovně sobotní SF 28.7. a nedělní F. Washington Post má rozdíl jednoho dne mezi datací URL a hlavičky, přednost mají explicitní dny v ostatním dobovém tisku. Dílčí skutečné termíny nejsou úplný nominální předturnajový OOP. Úplná plánovaná okna R64/R32/R16/QF/SF/F, kvalifikační termíny, rozpis Q, přestávky a hodiny neověřeny. Neodvozovat automaticky Q 21.–22.7.
 
+**CAN90-H — první zápas po BYE, kontrola 12. 12. 2026.** AP v Los Angeles Times 25. 7. (odkaz v Z, úvodní dva odstavce) potvrzuje úterní R32 Bergera se Shirasem a na den vydání avizuje první vystoupení nejvýše nasazené trojice. Podle [přepisu losu, přispěvatelé anglické Wikipedie, Seeds a Draw](https://en.wikipedia.org/w/index.php?title=1990_Canadian_Open_%E2%80%93_Men%27s_singles&oldid=1134459503) měl také čtvrtý nasazený Berger volné první kolo. U hráčů s BYE tedy máme doklad o odehraném R32 dne 24. 7. a o plánu dalších tří startů v R32 na středu 25. 7. Zpráva neurčuje, kdy končilo R64. Úterní překryv obou kol z ní nelze vyvodit.
+
 ### E/D — Vstup a struktura
 
 | Fáze | Kapacita / struktura | Důkaz |

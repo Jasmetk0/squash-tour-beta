@@ -11,6 +11,13 @@ Sovran Bank Classic, 22. edice, William H.G. FitzGerald Tennis Center v Rock Cre
 
 EN ročník uvádí 16.–22.7.1990 místně, shodně sezonní inventura. Dobový předturnajový Washington Post 16.7. výslovně plánuje zahájení Main v pondělí 16.7. ve 12:00. Reportáž s výsledky z úterý 17.7. dokládá překrytí prvního a druhého kola; zpráva k 18.7. potvrzuje R32 a plán večerního R16 Rostagno–McEnroe v 19:00 následující den podle vnitřní chronologie (URL a datum v hlavičce se liší o den, přesné datum tohoto plánovaného zápasu proto neuzavřeno). Washington Post URL 21.7. uvádí dokončená QF a plán SF, UPI 22.7. a LA Times 23.7. potvrzují nedělní dokončení F 22.7. Úplná nominální okna všech kol, Q termíny, rozpis Q, přestávky a hodiny neověřeny. Neodvozovat automaticky Q 14.–15.7. Zjištěný plán startu je důkazem části programu, nikoli celého OOP.
 
+**WAS90-H — překryv kol, kontrola 12. 12. 2026.** V obou výsledkových přehledech Washington Post (URL 18. a 19. 7., odkazy v Z) končí součet u nadpisu čtyřhry. Rozdělení odstavců nemusí odpovídat konci zápasu.
+
+- První přehled uvádí 13 dvojic R64 a 4 dvojice R32. Všechny čtyři dvojice R32 obsahují jednoho hráče s BYE. Jde o nasazené 2, 3, 4 a 6. Jejich soupeři nejsou mezi třinácti vítězi R64 z téhož přehledu. Následující zpráva výslovně odkazuje na úterní večerní vystoupení McEnroea, což potvrzuje zařazení jeho R32 na 17. 7.
+- Další přehled uvádí zbývajících 12 dvojic R32. Obsahuje všech 13 vítězů prvního kola z předchozího přehledu. Po spojení obou soupisů má R32 celkem 32 různých hráčů, z toho osm po BYE. Oba soupisy dohromady pokrývají celé skutečné druhé kolo. Zbývajících jedenáct dvojic R64 nelze automaticky přiřadit pondělnímu plánu.
+
+Kontrola nasazení podle [přispěvatelů anglické Wikipedie, přepis losu 1990, oddíly Seeds a Draw](https://en.wikipedia.org/w/index.php?title=1990_Sovran_Bank_Classic_%E2%80%93_Singles&oldid=1291309828). V přehledu z 18. 7. a soupisu z 19. 7. se časové odkazy vztahují k průběhu zápasů. Ani úplné R32 v obou vydáních nedokládá původní denní rozpis.
+
 ### E/D — Vstup a struktura
 
 | Fáze | Kapacita / struktura | Důkaz |

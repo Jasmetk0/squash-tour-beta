@@ -566,6 +566,16 @@ class FrozenCanonicalSlotMatch(FrozenSlotMatch):
     index: int = Field(ge=0, le=16383)
 
 
+def _snapshot_player(player, compact):
+    if not compact or type(player) is not PlayerSportingRecord:
+        return player.model_dump(mode="json")
+    # JSON encodes the validated tuple of 57 (str, int) pairs exactly as
+    # arrays. Avoid constructing that many transient lists for every player.
+    data = player.model_dump(mode="json", exclude={"attributes"})
+    data["attributes"] = player.attributes
+    return data
+
+
 # Opt in via validation context only. The marker cannot supply or retain a plan.
 REUSE_SLOT_PLANS = object()
 
@@ -610,6 +620,9 @@ class GlobalSlot(FrozenInput):
 
     @property
     def snapshot_fingerprint(self):
+        return self._snapshot_fingerprint(compact=False)
+
+    def _snapshot_fingerprint(self, *, compact):
         scope = _replay_projections.get()
         memo = scope["fingerprints"] if scope is not None else {}
         key = (id(self), "slot_snapshot")
@@ -625,7 +638,7 @@ class GlobalSlot(FrozenInput):
                 "number": self.number,
                 "source_checkpoint": self.source_checkpoint_fingerprint,
                 "health": self.source_health_fingerprint,
-                "players": [p.model_dump(mode="json") for p in self.players],
+                "players": [_snapshot_player(p, compact) for p in self.players],
                 "authorities": [a.execution_fingerprint for a in self.authorities],
             }
         )
@@ -709,7 +722,7 @@ class GlobalSlot(FrozenInput):
             or not set(done) <= set(ids)
         ):
             raise ValueError("Global slot has noncanonical or foreign match evidence")
-        snapshot = self.snapshot_fingerprint if self.accepted else None
+        snapshot = self._snapshot_fingerprint(compact=plans is not None) if self.accepted else None
         if any(
             (m.run_id, m.branch_id, m.week, m.source_checkpoint_fingerprint)
             != (self.run_id, self.branch_id, self.week, snapshot)

@@ -107,3 +107,37 @@ def test_second_node_checked_against_validated_plan(slot_json, field, bad):
     for marker in (None, REUSE_SLOT_PLANS):
         with pytest.raises(ValueError, match="exact source node/seed/Saved head"):
             GlobalSlot.model_validate_json(json.dumps(data), context=marker)
+
+
+def test_slot_snapshot_tuples_keep_canonical_hash_and_all_attributes(slot_json):
+    from beta_engine.domain.players.sporting import (
+        CANONICAL_PLAYER_ATTRIBUTES,
+        PlayerSportingRecord,
+    )
+
+    player = PlayerSportingRecord(
+        player_id="hráč",
+        attributes=tuple(
+            (name, i) for i, name in enumerate(CANONICAL_PLAYER_ATTRIBUTES)
+        ),
+        potential_ovr=122,
+        potential_identity="id",
+        potential_provenance="saved",
+        development_timing="Standard",
+        current_form=86,
+        long_term_form_norm=77,
+        match_sharpness=75,
+        long_term_fatigue=50,
+    )
+    slot = GlobalSlot.model_validate_json(slot_json).model_copy(
+        update={"players": (player,)}
+    )
+    assert slot.snapshot_fingerprint == slot._snapshot_fingerprint(compact=True)
+    changed = player.model_copy(
+        update={
+            "attributes": (*player.attributes[:-1], (player.attributes[-1][0], 200))
+        }
+    )
+    revised = slot.model_copy(update={"players": (changed,)})
+    assert revised.snapshot_fingerprint == revised._snapshot_fingerprint(compact=True)
+    assert revised.snapshot_fingerprint != slot.snapshot_fingerprint

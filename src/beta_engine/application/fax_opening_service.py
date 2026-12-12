@@ -1,0 +1,230 @@
+"""Saved stages for the disposable FAX opening, using normal Package and Draft commands."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from beta_engine.application.fax_opening_history import CALENDAR, generate_history
+from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
+from beta_engine.application.run_edition_entry_timing import (
+    RunEditionEntryTimingService,
+)
+from beta_engine.application.run_package_service import RunPackageService
+from beta_engine.application.run_working_draft_service import RunWorkingDraftService
+from beta_engine.infrastructure.db import SimulationPersistenceRepository
+from beta_engine.infrastructure.db.initial_world_state import load_saved_initial_world
+from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
+from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+from beta_engine.infrastructure.entry_config import load_entry_tuning_config
+
+
+@dataclass
+class FaxOpeningService:
+    repository: SimulationPersistenceRepository
+    id_factory: Callable[[str], str]
+
+    def _load(self, scope, head):
+        state = self.repository.get_branch_revision_state(branch_id=scope["branch_id"])
+        revision = state.saved_revision
+        if (
+            state.run_id != scope["run_id"]
+            or revision.revision_id != head
+            or revision.branch_id != scope["branch_id"]
+            or state.working_draft.status != "clean"
+        ):
+            raise ValueError("FAX opening requires the exact clean Saved head")
+        payload = revision.payload
+        packages = load_saved_run_package_state(payload, **scope)
+        world = load_saved_initial_world(payload, **scope)
+        lives = load_saved_lifecycle(payload, **scope)
+        if (
+            not packages
+            or not opening_plan_for(packages, CALENDAR)
+            or not world
+            or not lives
+            or len(lives) != 1
+            or not getattr(world, "initial_turn_pro", None)
+            or world.initial_turn_pro.history_branch_id != scope["branch_id"]
+            or world.lifecycle_policy.policy_id != "fax-opening-native.v1"
+        ):
+            raise ValueError("Opening requires a fresh native v87 planned FAX copy")
+        return revision, packages, world, lives[0]
+
+    def _install(self, scope, head, doc, packages):
+        owner = RunPackageService(self.repository)
+        preview = owner.preview(**scope, document=doc)
+        draft = self.repository.get_viewer_branch_working_draft(**scope)
+        if (
+            preview.saved_head_revision_id != head
+            or draft.base_saved_revision_id != head
+            or draft.status != "clean"
+            or preview.current_state_fingerprint != packages.fingerprint
+            or preview.draft_version != draft.draft_version
+        ):
+            raise ValueError("FAX opening changed while preparing source")
+        return owner.confirm(
+            **scope,
+            document=doc,
+            command_id=self.id_factory("fax-stage"),
+            expected_head_revision_id=head,
+            expected_draft_version=preview.draft_version,
+            expected_state_fingerprint=preview.current_state_fingerprint,
+            expected_preview_fingerprint=preview.preview_fingerprint,
+        ).draft_version
+
+    def _save(self, scope, version):
+        return (
+            RunWorkingDraftService(self.repository, self.id_factory)
+            .save(**scope, expected_draft_version=version)
+            .saved_revision
+        )
+
+    def history(self, *, run_id, branch_id, expected_revision_id):
+        scope = {"run_id": run_id, "branch_id": branch_id}
+        _, packages, world, life = self._load(scope, expected_revision_id)
+        if len(packages.package_versions) != 2:
+            raise ValueError("Opening history requires the initial two Packages")
+        doc, timing, publication, counts = generate_history(
+            world, life, packages, load_entry_tuning_config()
+        )
+        ids = opening_plan_for(packages, CALENDAR)["edition_ids"]
+        if any(
+            not counts[(eid, kind)] for eid in ids for kind in ("main", "qualification")
+        ):
+            raise ValueError(
+                "Missing opening applications for one of the reviewed windows"
+            )
+        version = self._install(scope, expected_revision_id, doc, packages)
+        owner = RunEditionEntryTimingService(RunPackageService(self.repository))
+        for eid in ids:
+            args = dict(**scope, event_id=eid, package_id=CALENDAR, timing=timing)
+            preview = owner.preview(**args)
+            if preview["draft_version"] != version:
+                raise ValueError("Stale timing draft")
+            receipt = owner.confirm(
+                **args,
+                command_id=self.id_factory("fax-timing"),
+                expected_preview_fingerprint=preview["preview_fingerprint"],
+                operator_label="FAX opening",
+                audit_reason="Apply the approved dates and exact historical publication",
+            )
+            version = receipt["draft_version"]
+        saved = self._save(scope, version)
+        return {
+            "saved_revision_id": saved.revision_id,
+            "publication": publication.fingerprint,
+            "ranked": len(publication.rows),
+            "applications": {
+                f"{eid}:{kind}": count for (eid, kind), count in counts.items()
+            },
+        }
+
+    def draw(self, *, run_id, branch_id, expected_revision_id):
+        from beta_engine.application.fax_opening_draw import build_draws
+
+        scope = {"run_id": run_id, "branch_id": branch_id}
+        rev, packages, world, life = self._load(scope, expected_revision_id)
+        if len(packages.package_versions) != 3:
+            raise ValueError("Need Saved opening history before Draw")
+        doc = build_draws(rev.payload, packages, world, life)
+        version = self._install(scope, expected_revision_id, doc, packages)
+        saved = self._save(scope, version)
+        return {
+            "saved_revision_id": saved.revision_id,
+            "source_fingerprint": doc.source_fingerprint,
+        }
+
+    def health(self, *, run_id, branch_id, expected_revision_id):
+        from beta_engine.application.calendar_initial_health_service import (
+            CalendarInitialHealthConfirmation,
+            CalendarInitialHealthRequest,
+            CalendarInitialHealthService,
+        )
+
+        scope = {"run_id": run_id, "branch_id": branch_id}
+        _, packages, world, _ = self._load(scope, expected_revision_id)
+        if len(packages.package_versions) != 4:
+            raise ValueError("Save the opening Draws before preparing health")
+        owner = CalendarInitialHealthService(self.repository)
+        request = CalendarInitialHealthRequest(
+            command_id=self.id_factory("fax-health"),
+            expected_saved_head=expected_revision_id,
+            expected_draft_version=self.repository.get_viewer_branch_working_draft(
+                **scope
+            ).draft_version,
+            expected_population_fingerprint=world.fingerprint,
+            audit_label="FAX opening",
+            audit_reason="Explicit fresh health for the test population",
+        )
+        fp = owner.preview(**scope, request=request)["health_fingerprint"]
+        proof = owner.confirm(
+            **scope,
+            confirmation=CalendarInitialHealthConfirmation(
+                review=request, expected_health_fingerprint=fp
+            ),
+        )
+        saved = (
+            RunWorkingDraftService(self.repository, self.id_factory)
+            .save_player_health(
+                **scope,
+                expected_draft_version=proof["draft_version"],
+                expected_player_health_fingerprint=proof[
+                    "health_component_fingerprint"
+                ],
+            )
+            .saved_revision
+        )
+        return {"saved_revision_id": saved.revision_id, "health_fingerprint": fp}
+
+    def play(self, *, run_id, branch_id, expected_revision_id):
+        from beta_engine.application.fax_opening_play import play_opening
+
+        scope = {"run_id": run_id, "branch_id": branch_id}
+        rev, packages, world, life = self._load(scope, expected_revision_id)
+        if len(packages.package_versions) != 4:
+            raise ValueError("Save both Draws before playing the opening pair once")
+        doc, summaries, w2 = play_opening(rev, packages, world, life)
+        version = self._install(scope, expected_revision_id, doc, packages)
+        saved = self._save(scope, version)
+        return {
+            "saved_revision_id": saved.revision_id,
+            "official_fingerprint": w2.fingerprint,
+            "editions": summaries,
+        }
+
+    def publication(self, *, run_id, branch_id, expected_revision_id):
+        """Read the actual Saved publication after verifying deterministic replay against its parent."""
+        from beta_engine.application.fax_opening_draw import require_document
+        from beta_engine.application.fax_opening_play import RESULTS, play_opening
+
+        scope = {"run_id": run_id, "branch_id": branch_id}
+        rev, packages, world, life = self._load(scope, expected_revision_id)
+        if len(packages.package_versions) != 5 or not rev.parent_revision_id:
+            raise ValueError("Missing opening publication")
+        parent = self.repository.get_branch_saved_revision(
+            revision_id=rev.parent_revision_id
+        )
+        if not parent or parent.branch_id != branch_id:
+            raise ValueError("Missing opening source revision")
+        source = load_saved_run_package_state(parent.payload, **scope)
+        if (
+            not source
+            or len(source.package_versions) != 4
+            or (
+                load_saved_initial_world(parent.payload, **scope) != world
+                or load_saved_lifecycle(parent.payload, **scope) != (life,)
+            )
+        ):
+            raise ValueError("Changed opening population")
+        rows = {
+            e.source_entity_id: e.payload
+            for e in packages.entities
+            if e.source_package_id == RESULTS
+        }
+        doc, _, w2 = play_opening(parent, source, world, life, replay=rows)
+        require_document(packages, doc)
+        return dict(
+            saved_revision_id=rev.revision_id,
+            official_fingerprint=w2.fingerprint,
+            provenance=doc.provenance,
+            **rows["official-w2"],
+        )

@@ -191,6 +191,14 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
         raise ValueError(
             "Canonical Draw contains participants absent from the owned sporting checkpoint"
         )
+    return edition_from_saved_plan(plan, binding, week, notice, command.command_id)
+
+
+def edition_from_saved_plan(plan, binding, week, notice, command_id):
+    """Build the same checked native Edition for Tour and W1 opening adoption."""
+    source = plan.source
+    event = source.source_event
+    clock = plan.calendar
     ranked = event.ranking_status == "ranked"
     if ranked:
         validate_ranked_publication_week(week)
@@ -210,7 +218,7 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
     return CalendarEditionAuthority(
         edition=edition,
         canonical_binding=binding,
-        created_command_id=command.command_id,
+        created_command_id=command_id,
         created_saved_head=plan.source_saved_revision_id,
         played_saved_head=plan.source_saved_revision_id,
         draw=source.draw,

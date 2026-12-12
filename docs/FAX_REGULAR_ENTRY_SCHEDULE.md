@@ -1,0 +1,93 @@
+# FAX 005–079 v nové testovací kopii
+
+Rozhodnutí z 12. 12. 2026 vychází z Radimova pověření zvolit postup podle
+[Masteru v90](../SQUASH_ENGINE_MASTER_VISION.md) na `buuk e3bddaf57`.
+Platí jen pro nově vytvořenou testovací kopii sezony 2000/2001 se 61 týdny
+a startem v YW37. Původní 001–004 mají vlastní verze. Pozice 080 zůstává
+mimo tento plán, v kombinaci s #2084 patří Finals. Staré uložené hry a
+obecná pravidla zůstávají beze změny.
+
+## Proč začínáme od nové kopie
+
+[Vstupní SQLite z #2101](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48969981506/artifacts/16615489855)
+je po čtvrtém turnaji na začátku W4. [Kontrola pouze pro čtení](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48975335357/job/150635387065)
+ověřila totožnost Runu a větve, hash revize
+`saved-revision-4aa8287322014cf18dafbfca09753a26` i otisky balíčků a životního cyklu.
+Oba soubory z cest pytest měly shodný obsah. SHA-256 databáze před kontrolou
+i po ní byl `3993336720131542cf62b7fd34440d7bee20f2422b71504bb679f92e85add0f4`.
+
+V uložené historii jsou publikace YW31, YW32 a YW33. U 005 a 006 chybí
+oznámení, termíny, konkrétní žebříček, přihlášky i nominace na volné karty.
+Pro Gold potřebujeme 34 hráčů mimo WC, pro Platinum 50. Obě Edice mají po
+dvou místech WC. Losy patří do W3. Dodatečné vložení událostí do W4 by
+změnilo historii rozhodnutí hráčů. Kontrola ověřila podklady, neodehrála
+další turnaj.
+
+## Termíny a hranice
+
+W je týden sezony, YW je týden kalendářního roku. W1 zde odpovídá YW37.
+Sloupec Q označuje přihlašování do kvalifikace. První zápasy se hrají až
+v týdnu uvedeném v posledním sloupci.
+
+| Edice | Oznámení | Main | Publikace pro turnaj | Q a nominace WC | Los | Hra |
+| --- | --- | --- | --- | --- | --- | --- |
+| 005 Gold a 006 Platinum | YW32 | YW33–34 | YW34 | YW35 | W3 | W4 |
+| 007 Gold | YW33 | YW34–35 | YW35 | YW36 | W4 | W5 |
+| 008 Platinum | YW34 | YW35–36 | YW36 | W1 | W5 | W6 |
+| 009 Gold a 010 Platinum | YW35 | YW36–W1 | W1 | W2 | W6 | W7 |
+| 011 Gold | YW36 | W1–2 | W2 | W3 | W7 | W8 |
+| 012 Platinum | W1 | W2–3 | W3 | W4 | W8 | W9 |
+| 079 Gold | W52 | W53–54 | W54 | W55 | W59 | W60 |
+
+Podle §§13.9, 15.1, 15.10 a 18.1 používáme výchozí dvoutýdenní Main,
+navazující týden Q a společný los na začátku týdne před hrou. Oznámení
+dostane celý týden před otevřením Main. Pro hru v týdnu T tedy volíme
+oznámení T−8, Main T−7 až T−6, Q T−5, los T−1. Přesná délka předstihu
+oznámení i nominace WC při uzávěrce Q jsou volby této kopie.
+
+Po celý proces jedné Edice platí jediný žebříček publikovaný při otevření
+týdne uzávěrky Main. Obsahuje výsledky dokončené do konce předchozího týdne.
+Před W1 pokračuje stejný testovací Best 15 s doloženým Turn Pro, předchozím
+pořadím a uloženými pravidly shody. Žádné fiktivní výsledky. Výchozí
+bodování celého FAX tím neurčujeme (§9.1). Od W1 se používají skutečné
+týdenní publikace Runu. Pro 009/010 je to W1 po YW36. Chybějící publikaci
+nesmí zastoupit jiný žebříček.
+
+- **005–007** mají všechny přihlášky a nominace před W1. Losy vzniknou
+  až za hry. Jedna přihláška z Main platí i při přesunu do kvalifikace.
+- **008–011** přecházejí přes začátek hry. V předhistorii může být jen to,
+  co už skutečně nastalo. Ve W1 se řeší Q a WC pro 008, Main pro 009/010
+  do uzávěrky, otevření Main pro 011 a veřejné oznámení 012. Pro W1 je nutné
+  doložit veřejnou událost při otevření Runu. Kalendář sám ji nedokazuje.
+- **012–079** řeší celý proces v Runu včetně oznámení. Viewer a hráčská AI
+  získají informace až v okamžiku veřejné události. Body z 079 hrané ve W60
+  se publikují ve W61 a nevstoupí zpětně do uzávěrky Finals Race ve W60.
+
+## Přihlášky a způsobilost
+
+Podle §§9.2, 12.1–2, 13.6 a 15.1 posuzujeme Turn Pro k původní přihlášce
+a ke skutečné nominaci WC. V této kopii lze při rozhodování použít známé
+datum narození a účinnou hranici automatického konce kariéry. Budoucí
+výsledky, náhodná zranění ani dosud skryté turnaje nesmějí ovlivnit volbu.
+
+V daném slotu musí všichni vycházet ze stejného veřejného stavu. Souběžné
+možnosti vyhodnotí AI společně. Jedna preferovaná volba podle skóre je
+zjednodušení testovací AI. Engine nesmí zavést limit jedné předběžné
+přihlášky na týden ani odmítnout druhou jen kvůli stejnému týdnu. Při
+kolizi rozhodují konkrétní čas, přesun a fáze závazku. Testovací turnajová
+AI může nominovat dva dostupné profesionály pod čarou Q. Nesmí přidělit
+WC hráči s přímým vstupem, obejít rezervy nebo doplnit chybějící rozhodnutí
+zpětně. Zachovat odlišné fáze oprav a náhrad podle §§15.9–10.
+
+## Rozhraní pro pokračování
+
+`plan_regular_entries(events, clock)` z modulu `fax_reference_entry_schedule`
+čte původní nezměněné Edice 005–079. Vrací termíny pro Admin bez zápisu.
+`operations_due(plans, position)` seskupuje souběžné termíny. Není zdrojem
+veřejného oznámení, přihlášky, rankingu ani losu. Všechny kroky od W1 musí
+projít běžnými autoritami a restartem. Při chybějících podkladech se zastaví
+dotčená operace a zůstane doložena poslední platná revize.
+
+```sh
+python -m pytest tests/application/test_fax_reference_entry_schedule.py
+```

@@ -1,7 +1,7 @@
-<!-- tennis-profile {"anchor":"new-haven-1991","coverage":"| 1991 | [New Haven](#new-haven-1991) | ✓* | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+<!-- tennis-profile {"anchor":"new-haven-1991","coverage":"| 1991 | [New Haven](#new-haven-1991) | ✓* | ✓ | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (3/9; H/E/D/R/B/P) |","summary":null} -->
 ## New Haven 1991
 
-**Stav: ROZPRACOVÁNO** (I/Z doloženy s výhradami; T/H/E/D/R/B/P otevřeny).
+**Stav: ROZPRACOVÁNO** (I s výhradou, T a Z doloženy, H/E/D/R/B/P otevřeny).
 
 ### I — Identita
 
@@ -9,7 +9,11 @@ Volvo International, 19. edice dle EN, ATP Championship Series (nikoli Single We
 
 ### T — Termíny
 
-Dobové předturnajové oznámení AP 6.2.1991 a ATP archiv shodně potvrzují plán Main 12.–18.8.1991 místně. UPI 18.8. potvrzuje skutečné nedělní F; EN uvádí 12.–19.8., proti předturnajovému i skutečnému dokladu. New Haven Register (2009) datuje otevření stálého stadionu a kvalifikační zápas Layendecker–Burke na 10.8.1991. Kandidátní Q okno 10.–11.8. nelze certifikovat bez původního programu potvrzujícího i druhý den. T zůstává otevřeno kvůli úplným nominálním Q termínům.
+Dobové předturnajové oznámení AP 6.2.1991 a ATP archiv shodně potvrzují plán Main 12.–18.8.1991 místně. UPI 18.8. potvrzuje skutečné nedělní F; EN uvádí 12.–19.8., proti předturnajovému i skutečnému dokladu. New Haven Register (2009) datuje otevření stálého stadionu a kvalifikační zápas Layendecker–Burke na 10.8.1991.
+
+**NH91-T, ověřeno 12. 12. 2026.** Plakát pro Yale University v New Havenu rozlišuje dva plánované intervaly. Kvalifikace připadá na sobotu a neděli 10.–11. 8. 1991, hlavní soutěž na pondělí až neděli 12.–18. 8. 1991. Údaje jsou místní. V detailu je čitelný i rok. Termín 19. 8. z druhotného přehledu do plánu dvouhry nepřebírat.
+
+**Rozsah dokladu.** T je doloženo pro obě fáze. Uvedené sobotní utkání podporuje první den Q. K určení nedělního programu či počtu kol by byl potřeba další doklad. [Starší evidence #1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json#L3764) ponechala termíny kvalifikace otevřené, protože nedokázala načíst příslušné stránky ATP. Zde se ověřuje plán z jiného pramene. Původní stav čtení ATP, počet postupových míst i chybějící Q los zůstávají beze změny.
 
 ### H — Harmonogram
 
@@ -48,6 +52,7 @@ Dobové předturnajové AP 6.2. a indexované UPI 18.8. shodně uvádějí 1 000
 
 ### Z — Zdroje (NH91, 2026-12-05)
 
+- NH91-T — [Fotografie plakátu Volvo International, Yale University, New Haven, 1991](https://poshmark.com/listing/Volvo-International-Poster-65b9400a97b5d08e9cf6c355), kontrola obrazu 12. 12. 2026. Snímek 1 z 9 ukazuje celou tiskovinu, na [snímku 8 z 9](https://di2ponv0v5otw.cloudfront.net/posts/2024/01/30/65b9400a97b5d08e9cf6c355/l_65b945d6bd66cd40a414f4af.jpg) jsou oba intervaly přímo pod názvem a nad řádkem s místem. Přelep v dolní části se týká kontaktu. Snímky téže předlohy počítat jako jediný doklad. Inzerát slouží pouze k dohledání předlohy. Fotografie se nepřebírají.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — termín. [ATP Main 420](https://www.atptour.com/en/scores/archive/new-haven/420/1991/draws?matchtype=singles), [ITF](https://www.itftennis.com/en/tournament/new-haven/usa/1991/m-csd-usa-04a-1991/draws-and-results/) — odkazy z EN ročníku, zobrazení selhalo.
 - [AP/Manchester Herald 6.2.1991, PDF str. 10](https://cdn.manchesterhistory.org/News/Manchester%20Evening%20Hearld_1991-02-06.pdf#page=10) — načtený dobový text s plánovaným termínem, areálem a fondem 1M; screenshot index 9 nedostupný.
 - [PCI Journal 1992, str. 22–23](https://www.pci.org/PCI_Docs/Publications/PCI%20Journal/1992/January/Design-Construction%20of%20Connecticut%20Tennis%20Center.pdf#page=1) — načtený text technické zprávy projektantů, dobový název, hostitelská organizace, nová výstavba, 22 kurtů DecoTurf II; screenshot indexy 0 a 1 selhaly. [New Haven Register timeline](https://www.nhregister.com/news/article/New-Haven-Tennis-Timeine-11627617.php) — načtená retrospektiva, otevření a Q zápas 10.8.

@@ -48,9 +48,11 @@ Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991, ř. 169) Wo
 
 ### P — Odměny
 
-EN/FR, SteveGtennis a dobová španělská ročenka uvádějí $450 000. Předturnajové El País 15.2. uvádí $500 000 (cca 46 milionů ESP), El País 5.5. uvádí 50 milionů ESP v cenách. Přesná účetní definice jednotlivých částek, původní měnový rozpis a případný finanční závazek neověřeny; nesčítat, nepřepočítávat bez doloženého kurzu a neztotožňovat se singlovým fondem. Všechny individuální Main/Q sazby včetně W/F neověřeny.
+EN/FR, SteveGtennis a dobová španělská ročenka uvádějí $450 000. Předturnajové El País 15.2. uvádí $500 000 (cca 46 milionů ESP), El País 5.5. uvádí 50 milionů ESP v cenách. Přesná účetní definice jednotlivých částek, původní měnový rozpis a případný finanční závazek neověřeny; nesčítat, nepřepočítávat bez doloženého kurzu a neztotožňovat se singlovým fondem. Článek z 5. 5. obsahuje vedle částky za turnaj i samostatnou avizovanou odměnu vítěze. Ještě neuvádí skutečně vyplacenou částku. Původní sazebník Main a Q včetně odměny poraženého finalisty chybí.
 
 ### Z — Zdroje (MAD91, 2026-12-04)
+
+- MAD91-P, kontrola 12. 12. 2026 — [El País, 5. 5., Vicente Jiménez](https://elpais.com/diario/1991/05/05/deportes/673394405_850215.html), v úvodu zvlášť celkový fond a za oběma výsledky SF příslib pro vítěze. [Los Angeles Times, 6. 5.](https://www.latimes.com/archives/la-xpm-1991-05-06-sp-906-story.html), odstavec o Madridu hned za výsledkem z Tampy, potvrzuje výsledek finále. Nevypovídá o vypořádání ceny. [Kalendář #1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json#L1905) a dobové avízo se v datu konce shodují.
 
 - El País [1.5.](https://elpais.com/diario/1991/05/01/deportes/673048811_850215.html) a [2.5.1991](https://elpais.com/diario/1991/05/02/deportes/673135203_850215.html) — dobové denní programy a kontrola uskutečněného debutu.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ATP Main 309](https://www.atptour.com/en/scores/archive/madrid/309/1991/draws?matchtype=singles) — datum, archivní stránka identifikována, následné hledání obsahu selhalo. [ITF](https://www.itftennis.com/en/tournament/madrid/esp/1991/m-wsf-esp-01a-1991/draws-and-results/) — přímý přístup i alternativa world.tennis selhaly.

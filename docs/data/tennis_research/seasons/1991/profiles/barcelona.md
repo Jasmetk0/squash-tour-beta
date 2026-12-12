@@ -64,9 +64,13 @@ Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991, ř. 162/164
 
 El País 4.4. uvádí celkový rozpočet akce 300 milionů ESP. Jde o rozpočet, nikoli prize money, finanční závazek nebo singlové výplaty; nezaměňovat s ostatními částkami.
 
-EN/FR a SteveGtennis uvádějí prize money $510 000. Oficiální retrospektiva pořadatele uvádí celkovou dotaci $650 000, dobová La Vanguardia 14.4. přibližně 65 milionů ESP. Přesná účetní definice jednotlivých částek a původní měnový rozpis nebyly získány; nesčítat, nepřepočítávat bez doloženého kurzu ani neztotožňovat se singlovým fondem. Všechny individuální Main/Q sazby včetně W/F neověřeny. El País 9.4. uvádí podmíněnou účastnickou odměnu 10 milionů ESP pro Beckera z programu ATP; nejde o odměnu za konkrétní kolo.
+EN/FR a SteveGtennis uvádějí prize money $510 000. Oficiální retrospektiva pořadatele uvádí celkovou dotaci $650 000, dobová La Vanguardia 14.4. přibližně 65 milionů ESP. Přesná účetní definice jednotlivých částek a původní měnový rozpis nebyly získány; nesčítat, nepřepočítávat bez doloženého kurzu ani neztotožňovat se singlovým fondem. Nominální sazebník Main a Q chybí. Pro obě strany finále existuje samostatná dobová zpráva (BCN91-P). El País 9.4. uvádí podmíněnou účastnickou odměnu 10 milionů ESP pro Beckera z programu ATP; nejde o odměnu za konkrétní kolo.
+
+**BCN91-P, kontrola 12. 12. 2026.** Zpráva po finále rozlišuje částku vítěze a částku poraženého finalisty v pesetách. Evidovat je odděleně od podmíněného honoráře za účast a od souhrnné dotace pořadatele. Chybí originální měna sazebníku, jeho rozpis a podmínky výplaty. Zpráva o dvou finalistech neurčuje finanční třídu pro bodování.
 
 ### Z — Zdroje (BCN91, 2026-12-04)
+
+- BCN91-P — [La Vanguardia, Deportes, 15. 4. 1991, s. 13](https://archivo.rctb1899.es/sites/default/files/press-document/document/dep19910415-013.pdf#page=1), vizuálně zkontrolován jediný list PDF. Pod fotografií se údaj pro vítěze nachází na konci prostředního sloupce a údaj pro finalistu na začátku pravého. [El País, 14. 4.](https://elpais.com/diario/1991/04/14/deportes/671580002_850215.html), úvodní odstavec, je ještě avízo finále. Pro ověření dat v [#1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json#L1405) odlišit datum avíza od následujícího vydání s odměnami.
 
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — termín Main. [Pořadatel: 39. edice](https://archivo.rctb1899.es/edicion-bcnopen/xxxix-trofeo-conde-de-godo) — širší termín, areál, výsledky, $650K, seznam seedů s uvedenými rozpory.
 - [Historický Main PDF pořadatele](https://archivo.rctb1899.es/sites/default/files/draws/document/1991_individual.pdf) — text a vizuální screenshot index 0, všech 64 slotů a 8 BYE, výsledky; není předturnajový Q los.

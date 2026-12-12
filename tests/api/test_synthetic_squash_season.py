@@ -14,7 +14,7 @@ from tests.support.synthetic_squash_packages import (
 )
 from tests.support.synthetic_squash_season import (
     GENERATION, apply_package, close_season, closed_evidence, history_rows, play_season,
-    post, saved_packages,
+    PACKAGES, package_confirmation, post, saved_packages,
 )
 
 
@@ -60,6 +60,31 @@ def test_missing_points_remain_unresolved_without_a_default(tmp_path):
         with pytest.raises(ValueError, match="Unresolved sample_awards/table"):
             edition_request(state, CLOCK.to_metadata())
         assert _dump(path) == before
+
+
+@pytest.mark.pr_critical
+def test_conflicting_points_cannot_rewrite_the_saved_season(tmp_path):
+    path = tmp_path / "conflict.sqlite"
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        source = season_setup()
+        head = apply_package(server, source)
+        before = _dump(path)
+        # Same source and version, different bytes. No change to a repository fixture.
+        changed = source.model_dump(mode="json")
+        awards, = (d for d in changed["children"] if d["package_id"] == POINTS.package)
+        awards["entities"][0]["payload"]["point_table"]["champion"] += 1
+        url = server.base_url + PACKAGES
+        candidate = {"document": changed}
+        preview = post(url + "/preview", candidate, 200)
+        assert set(preview["conflicts"]) == {
+            "sample_season@1:source_history_divergence",
+            "sample_awards@1:source_history_divergence",
+        }
+        request = package_confirmation(candidate, preview, "conflicting-source")
+        assert "hard conflict" in post(url + "/confirm", request, 409)["detail"]
+        assert _dump(path) == before
+        plan = edition_request(saved_packages(server, head), CLOCK.to_metadata())
+        assert plan["point_table"]["champion"] == 100
 
 
 def _phase(directory, step):

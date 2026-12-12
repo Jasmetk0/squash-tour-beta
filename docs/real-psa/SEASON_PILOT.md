@@ -103,7 +103,9 @@ python -m pytest -s -ra tests/api/test_synthetic_squash_season.py
   Save a opakovaný náhled. Dočasný adresář zaniká ještě před Preview.
 - Neúplný Setup bez dokumentu bodů lze uložit. Opakované Preview musí stále
   ukázat přesný chybějící odkaz. Převodník z takové kopie turnaj nesestaví.
-  Nepoužívá náhradní bodovou tabulku.
+  Nikde se nedoplní náhradní bodová tabulka. Změna bodů pod stejnou verzí má
+  vyvolat konflikt u zdroje bodů i Setupu. Při zamítnutí se kontroluje zachování
+  obsahu SQLite a původní hodnoty v Saved.
 - W52 s počátečním rokem 2020 a offsetem 1 je umělá časová osa. Druhý rok
   v horizontu umožní ověřit uzavření první sezony a první publikaci bodů.
   Úvodní knockout W1 je samostatná exhibice nutná pro zvolenou cestu.
@@ -121,6 +123,17 @@ python -m pytest -s -ra tests/api/test_synthetic_squash_season.py
   Výsledek běhu dokládá výhradně log
   na příslušném SHA. Test není měřítkem realismu ani rozsahu skutečné Tour.
 
+### První dokončený průchod
+
+[Běh na de00caa9](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48965349469/job/150603752810)
+dokončil 52 týdnů a přechod do S2 W1. Procesy 2509, 2570 a 2645 postupně
+pracovaly nad stejnou SQLite. Před přechodem obsahovala historie 61 revizí,
+po něm 62. Tři bodované zápasy měly rozehry a výsledky 4 účastníků nesly
+celkem 220 bodů. Shoda otisků se vyžaduje při obnovení téhož Runu.
+Nezávisle založené Runy se tímto testem neporovnávají. První pokus
+na `3ab0ce5d` skončil na nesprávném počítání jedné stránky historie.
+Doklad o každé další verzi je v příslušném běhu PR.
+
 Další krok po ověření průchodu je zkontrolovat převod z uložených zdrojů při
-konfliktu dvou verzí nebo místní úpravě, včetně zachování původní identity a časové osy.
+výslovném převzetí nové verze přes místní úpravu, včetně zachování původní identity a časové osy.
 Produkční změny vyžadují zvláštní vymezení. Žádná data PSA se tím neuvolňují.

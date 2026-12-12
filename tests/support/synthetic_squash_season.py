@@ -45,6 +45,16 @@ def saved_packages(server, head):
     return state
 
 
+def package_confirmation(source, preview, command_id):
+    return {
+        **source, "command_id": command_id,
+        "expected_draft_version": preview["draft_version"],
+        "expected_head_revision_id": preview["saved_head_revision_id"],
+        "expected_state_fingerprint": preview["current_state_fingerprint"],
+        "expected_preview_fingerprint": preview["preview_fingerprint"],
+    }
+
+
 def apply_package(server, document, *, unresolved=()):
     repo = server.app.state.runtime.repository
     RunContainerCreationService(repo, _ids("run", "branch", "r0", "draft")).create_empty_run(
@@ -57,13 +67,7 @@ def apply_package(server, document, *, unresolved=()):
     assert tuple(preview["unresolved"]) == unresolved
     assert len(preview["additions"]) == sum(len(d.entities) for d in document.leaf_documents())
     assert get(url)["state"] is None
-    request = {
-        **source, "command_id": "sample-import",
-        "expected_draft_version": preview["draft_version"],
-        "expected_head_revision_id": preview["saved_head_revision_id"],
-        "expected_state_fingerprint": preview["current_state_fingerprint"],
-        "expected_preview_fingerprint": preview["preview_fingerprint"],
-    }
+    request = package_confirmation(source, preview, "sample-import")
     post(url + "/confirm", {**request, "expected_preview_fingerprint": "0" * 64}, 409)
     assert get(url)["state"] is None
     applied = post(url + "/confirm", request, 200)
@@ -179,7 +183,7 @@ def play_season(server):
     return evidence(server)
 
 
-def history_rows(server, head, *, limit=50):
+def _history_pages(server, head, limit):
     url = server.base_url + BRANCH + f"/saved-revisions?limit={limit}"
     page = get(url)
     count = page["total_count"]
@@ -192,8 +196,16 @@ def history_rows(server, head, *, limit=50):
         if not page["has_more_older"]:
             break
         page = get(url + f"&before_sequence={page['next_before_sequence']}")
+    assert len(rows) == count
+    return rows
+
+
+def history_rows(server, head, *, limit=50):
+    rows = _history_pages(server, head, limit)
     ids = [row["revision_id"] for row in rows]
-    assert len(set(ids)) == len(rows) == count and ids[-1] == head
+    assert len(set(ids)) == len(rows)
+    assert ids[-1] == head
+    assert [row["revision_id"] for row in rows if row["is_branch_head"]] == [head]
     assert [row["parent_revision_id"] for row in rows] == [None, *ids[:-1]]
     # The prior head loses its head flag on Save. Compare the immutable data.
     return [{k: v for k, v in row.items() if k != "is_branch_head"} for row in rows]

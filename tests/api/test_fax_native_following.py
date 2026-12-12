@@ -81,6 +81,49 @@ def _history(server, scope, head, history):
     } == set(EVENTS[2:])
 
 
+def _reject_bad_sources(server, scope, head):
+    """Feed isolated missing, changed and premature sources to the real reader."""
+    from beta_engine.application.calendar_package_run_adapter import (
+        CalendarPackageRunAdapter,
+    )
+    from beta_engine.application.fax_native_opening import saved_opening_draw
+    from beta_engine.application.fax_opening_history import CALENDAR
+    from beta_engine.application.saved_fax_knockout_feeders import (
+        SavedFaxKnockoutFeederService,
+    )
+
+    repo = server.app.state.runtime.repository
+    with pytest.raises(ValueError, match="approved week"):
+        SavedFaxKnockoutFeederService(repo).prepare(
+            **scope,
+            season="2000/2001",
+            event_id=EVENTS[3],
+            expected_saved_revision_id=head,
+        )
+    rev = repo.get_branch_saved_revision(revision_id=head)
+    packages = load_saved_run_package_state(rev.payload, **scope)
+    calendar = CalendarPackageRunAdapter.project_calendar(packages, package_id=CALENDAR)
+    event = next(e for e in calendar.calendar.events if e.event_id == EVENTS[2])
+    field = next(
+        e for e in packages.entities if e.source_entity_id == "field-" + event.event_id
+    )
+    tour = rev.payload["content"]["calendar_tour_authority"]["state"]
+    rest = tuple(e for e in packages.entities if e is not field)
+    changed = field.model_copy(
+        update={"payload": dict(field.payload, seed=field.payload["seed"] + 1)}
+    )
+    for entities in (rest, (*rest, changed)):
+        with pytest.raises(ValueError, match="intact Saved field"):
+            saved_opening_draw(
+                packages.model_copy(update={"entities": entities}),
+                calendar,
+                event,
+                tour=tour,
+            )
+    with pytest.raises(ValueError, match="approved week"):
+        saved_opening_draw(packages, calendar, event, tour=dict(tour, slot_cursor=1))
+
+
 def _play_week(url, view, week, due):
     path = url.removesuffix("/calendar-tour") + "/packages/fax-opening/"
     expected = {1: EVENTS[:3], 2: EVENTS[3:], 3: ()}[week]
@@ -243,6 +286,9 @@ def test_native_following_editions(tmp_path):
             assert row["required_publication"]["year_week"] == 30 + n
             assert row["publication_fingerprint"] == history["publications"][EVENTS[n]]
         head = _save(url, stage("native", head))
+        before = _digest(tmp_path)
+        _reject_bad_sources(server, scope, head)
+        assert _digest(tmp_path) == before
         for week, due in enumerate((EVENTS[:2], EVENTS[2:3], EVENTS[3:]), 1):
             view = _http(url)
             assert view["saved"] and view["saved_head_revision_id"] == head

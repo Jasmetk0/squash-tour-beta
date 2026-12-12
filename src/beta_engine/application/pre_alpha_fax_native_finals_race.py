@@ -100,6 +100,7 @@ def project_native_fax_race(*, tour, calendar, plan, lifecycles, week):
         if (
             opening is None or (opening.run_id, opening.branch_id) != scope
             or (opening.cutoff_week.season_index, opening.cutoff_week.week) != (0, 1)
+            or opening.best_n != plan.race_best_n
             or opening.cutoff_official_ranking_fingerprint != official.fingerprint
             or opening.eligible_result_count or any(r.race_points or r.counted_results for r in opening.rows)
             or {r.player_id for r in opening.rows} != {r.player_id for r in official.rows}
@@ -158,6 +159,9 @@ def saved_fax_standings(repository, *, run_id, branch_id, target_season_index, e
         if not version.provenance.get(FINALS_KEY):
             raise ValueError("The Saved FAX Calendar has no reviewed Finals plan")
         plan = FaxReferenceFinalsPlan.model_validate(version.provenance[FINALS_KEY])
+        opening = getattr(tour, "opening_finals_race", None)
+        if opening is None or opening.best_n != plan.race_best_n:
+            raise ValueError("The Saved native opening Race must use the reviewed Best N")
         calendar = CalendarPackageRunAdapter.project_calendar(packages, package_id=package_id)
         snapshot = project_native_fax_race(
             tour=tour, calendar=calendar, plan=plan, week=week,

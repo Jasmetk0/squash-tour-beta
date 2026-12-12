@@ -22,7 +22,10 @@ from beta_engine.domain.finals import (
     WorldTourFinalsParticipantSelectionConfiguration,
     WorldTourFinalsParticipantSelectionSnapshot,
     WorldTourFinalsRaceConfiguration,
+    WorldTourFinalsRaceInput,
+    WorldTourFinalsRacePlayer,
     WorldTourFinalsRaceSnapshot,
+    calculate_world_tour_finals_race,
     select_world_tour_finals_participants,
 )
 from beta_engine.domain.rankings.official import RankingWeek
@@ -594,3 +597,33 @@ def test_native_race_requires_exact_publication_and_professional_roster(tmp_path
     tour.transitions[0].ranking_fingerprint = "b" * 64
     with pytest.raises(ValueError, match="Transition"):
         project_native_fax_race(**data)
+
+
+def test_native_race_w1_is_empty_and_pinned_to_the_reviewed_best_n_and_official(tmp_path):
+    data = dict(_native_inputs(tmp_path), week=1)
+    tour = data["tour"]
+    first = RankingWeek(season_index=0, week=1)
+    opening = calculate_world_tour_finals_race(WorldTourFinalsRaceInput(
+        run_id="run", branch_id="branch", target_season_index=0, cutoff_week=first,
+        cutoff_official_ranking_fingerprint="e" * 64, eligibility_fingerprint="d" * 64,
+        policy_id="fax-opening-empty-race.v1", best_n=15, eligible_results=(),
+        players=tuple(WorldTourFinalsRacePlayer(player_id=p, tie_break_token=p) for p in ("A", "B", "C")),
+    ))
+    publication = SimpleNamespace(
+        run_id="run", branch_id="branch", week=first, fingerprint="e" * 64,
+        rows=tuple(SimpleNamespace(player_id=p) for p in ("C", "B", "A")),
+    )
+    tour.rankings = (publication, *tour.rankings)
+    tour.opening_finals_race = opening
+    # Even on the W61 head with a full season of confirmed results.
+    assert project_native_fax_race(**data) == opening
+    tour.opening_finals_race = opening.model_copy(update={"best_n": 12})
+    with pytest.raises(ValueError, match="opening Race"):
+        project_native_fax_race(**data)
+    tour.opening_finals_race = opening
+    publication.fingerprint = "b" * 64
+    with pytest.raises(ValueError, match="opening Race"):
+        project_native_fax_race(**data)
+    tour.week = data["plan"].planned_announcement().model_copy(update={"week": 1})
+    with pytest.raises(ValueError, match="future"):
+        project_native_fax_race(**dict(data, week=2))

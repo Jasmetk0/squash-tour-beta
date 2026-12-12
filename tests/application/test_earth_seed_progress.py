@@ -3904,9 +3904,9 @@ def test_angola_lesotho_dual_world_batch_is_complete_resolvable_and_time_gated()
     assert "fifa-structural-angola-history-v1#ang-created-1979" in ang_fifa.years[1979].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-angola-history-v1#ang-fifa-caf-1980" not in ang_fifa.years[1979].ratings["competition_quality"].observation_ids
     assert "fifa-structural-angola-history-v1#ang-fifa-caf-1980" in ang_fifa.years[1980].ratings["competition_quality"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#angola" not in ang_fifa.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#angola" not in ang_fifa.years[2006].ratings["squash_popularity"].observation_ids
     assert "fifa-big-count-2006-all-players-v2#angola" in ang_fifa.years[2007].ratings["squash_popularity"].observation_ids
-    assert "fifa-professional-2023-players-v2#angola-p71" not in ang_fifa.years[2024].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-players-v2#angola-p71" not in ang_fifa.years[2023].ratings["competition_quality"].observation_ids
     assert "fifa-professional-2023-players-v2#angola-p71" in ang_fifa.years[2024].ratings["competition_quality"].observation_ids
 
     les_fifa = fifa.research.countries["LSO"]
@@ -4568,9 +4568,9 @@ def test_dza_civ_dual_world_batch_is_complete_resolvable_and_time_gated():
     assert "dza-fifa-1963" not in " ".join(fifa_dza.years[1962].ratings["competition_quality"].observation_ids)
     assert "fifa-structural-algeria-history-v1#dza-fifa-1963" in fifa_dza.years[1963].ratings["competition_quality"].observation_ids
     assert "fifa-structural-algeria-history-v1#dza-caf-1964" in fifa_dza.years[1964].ratings["elite_support"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#algeria" not in fifa_dza.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#algeria" not in fifa_dza.years[2006].ratings["squash_popularity"].observation_ids
     assert "fifa-big-count-2006-all-players-v2#algeria" in fifa_dza.years[2007].ratings["squash_popularity"].observation_ids
-    assert "fifa-professional-2023-players-v2#algeria-p70" not in fifa_dza.years[2024].ratings["competition_quality"].observation_ids
+    assert "fifa-professional-2023-players-v2#algeria-p70" not in fifa_dza.years[2023].ratings["competition_quality"].observation_ids
     assert "fifa-professional-2023-players-v2#algeria-p70" in fifa_dza.years[2024].ratings["competition_quality"].observation_ids
 
     fifa_civ = fifa.research.countries["CIV"]
@@ -4640,7 +4640,7 @@ def test_irq_jor_dual_world_batch_is_complete_resolvable_and_temporal():
     irq = fifa.research.countries["IRQ"]
     assert "fifa-structural-iraq-history-v1#irq-founded-1948" not in irq.years[2020].ratings["squash_tradition"].observation_ids
     assert "fifa-structural-iraq-history-v1#irq-founded-1948" in irq.years[2021].ratings["squash_tradition"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#iraq" not in irq.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#iraq" not in irq.years[2006].ratings["squash_popularity"].observation_ids
     assert "fifa-big-count-2006-all-players-v2#iraq" in irq.years[2007].ratings["squash_popularity"].observation_ids
     assert "fifa-professional-2023-clubs-v2#iraq-p32" in irq.years[2024].ratings["elite_support"].observation_ids
     jor = fifa.research.countries["JOR"]
@@ -4825,7 +4825,7 @@ def test_irn_afg_dual_world_batch_is_complete_resolvable_and_temporal():
     irn = fifa.research.countries["IRN"]
     assert "fifa-iran-history-v1#irn-federation-1946" not in irn.years[2020].ratings["squash_tradition"].observation_ids
     assert "fifa-iran-history-v1#irn-federation-1946" in irn.years[2021].ratings["squash_tradition"].observation_ids
-    assert "fifa-big-count-2006-all-players-v2#iran" not in irn.years[2007].ratings["squash_popularity"].observation_ids
+    assert "fifa-big-count-2006-all-players-v2#iran" not in irn.years[2006].ratings["squash_popularity"].observation_ids
     assert "fifa-big-count-2006-all-players-v2#iran" in irn.years[2007].ratings["squash_popularity"].observation_ids
     assert "fifa-professional-2023-players-v2#ir-iran-p31" in irn.years[2024].ratings["competition_quality"].observation_ids
     assert "fifa-professional-2023-clubs-v2#ir-iran-p31" in irn.years[2024].ratings["elite_support"].observation_ids

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
+from urllib.parse import urlencode
 
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
 from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_KEY, FaxReferenceFinalsPlan
@@ -25,7 +26,7 @@ from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorit
 from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthority
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 from beta_engine.infrastructure.db.simulation_slot_state import load_saved_simulation_slot_component
-from tests.api.test_saved_revision_history_api import ApiServer
+from tests.api.test_saved_revision_history_api import ApiServer, _request
 from tests.support.fax_finals_acceptance import (
     Bracket, EvidenceTour, _authority, play_and_confirm, publish_and_reopen,
 )
@@ -91,7 +92,18 @@ def direct_winners(view, plan):
     return tuple(winners)
 
 
-def read_field(payload, *, run, branch, version, calendar_fingerprint, direct_entry_winners):
+def _standings(tour, view):
+    """Ask the current Saved Tour to replay S1 W60 even after the season rollover."""
+    head = view["saved_head_revision_id"]
+    query = urlencode({"expected_revision_id": head, "week": 60})
+    url = tour.url.removesuffix("/calendar-tour") + "/finals-race/0/fax-standings?" + query
+    code, table = _request("GET", url)
+    assert code == 200, table
+    assert (table["run_id"], table["branch_id"], table["saved_revision_id"]) == (tour.run, tour.branch, head)
+    return table
+
+
+def read_field(payload, *, run, branch, version, calendar_fingerprint, direct_entry_winners, standings=None):
     """Use production restore validation for Race, selection, replacements and Draw."""
     plan = fax_finals_plan()
     event = plan["finals_event_id"]
@@ -129,6 +141,17 @@ def read_field(payload, *, run, branch, version, calendar_fingerprint, direct_en
     assert source.finals_participant_selection_fingerprint == selection["snapshot_fingerprint"]
     assert source.tournament_ranking_authority_fingerprint is source.ranking_snapshot_fingerprint is None
     frozen = WorldTourFinalsRaceSnapshot.model_validate_json(race["payload_json"])
+    assert frozen.fingerprint == race["snapshot_fingerprint"]
+    if standings is not None:
+        # Interim and frozen policies have different IDs. Compare their actual
+        # evidence including the award fingerprints and order of all 15 results.
+        assert standings["as_of_week"] == rules["cutoff_week"] == frozen.cutoff_week.model_dump(mode="json")
+        assert standings["official_fingerprint"] == frozen.cutoff_official_ranking_fingerprint
+        assert standings["best_n"] == frozen.best_n and standings["finals_event_id"] == event
+        assert standings["eligible_result_count"] == frozen.eligible_result_count
+        assert standings["rows"] == [
+            row.model_dump(mode="json", exclude={"tie_break_token"}) for row in frozen.rows
+        ], "Frozen Race rows differ from confirmed native awards"
     initial = WorldTourFinalsParticipantSelectionSnapshot.model_validate_json(selection["payload_json"])
     configuration = WorldTourFinalsParticipantSelectionConfiguration.model_validate_json(entry_plan["payload_json"])
     assert initial == select_world_tour_finals_participants(
@@ -195,7 +218,7 @@ def check_source(tour, view, version):
     assert authority["edition"]["announcement_week"]["week"] == plan.planned_announcement().week
     assert event.event_level_overrides[FINALS_KEY] == fax_finals_plan()
     params = dict(
-        run=tour.run, branch=tour.branch, version=version,
+        run=tour.run, branch=tour.branch, version=version, standings=_standings(tour, view),
         calendar_fingerprint=calendar.content_fingerprint, direct_entry_winners=direct_winners(view, plan),
     )
     source, draw, bracket = read_field(saved.payload, **params)
@@ -240,6 +263,7 @@ def verify(database: Path, *, run: str, branch: str, head: str, version: str):
             tour = EvidenceTour(server, run, branch)
             last = tour.saved(later["saved_head_revision_id"])
             assert last["state"] == later["state"] and last["edition_evidence"] == later["edition_evidence"]
+            assert _standings(tour, last) == dict(params["standings"], saved_revision_id=last["saved_head_revision_id"])
             revisions = [v["saved_head_revision_id"] for v in (view, confirmed, published, last)]
             assert len(set(revisions)) == 4
             for revision in revisions:
@@ -253,6 +277,8 @@ def verify(database: Path, *, run: str, branch: str, head: str, version: str):
             "edition": bracket.event, "variant": version, "draw_revision": source_id,
             "input_fingerprint": inputs.fingerprint, "draw_fingerprint": draw.fingerprint, "start_revision": head,
             "race_fingerprint": inputs.finals_race_snapshot_fingerprint,
+            "replayed_w60_fingerprint": params["standings"]["race_fingerprint"],
+            "w60_eligible_results": params["standings"]["eligible_result_count"],
             "selection_fingerprint": inputs.finals_participant_selection_fingerprint,
             "withdrawn_player_ids": list(inputs.withdrawn_player_ids),
             "field_checked_revisions": revisions,

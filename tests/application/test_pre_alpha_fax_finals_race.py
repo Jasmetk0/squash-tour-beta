@@ -15,7 +15,9 @@ from beta_engine.application.finals_race_replacement import (
     FinalsReplacementPreviewCommand,
     WorldTourFinalsReplacementService,
 )
+from beta_engine.application.pre_alpha_fax_native_finals_race import project_native_fax_race
 from beta_engine.application.pre_alpha_fax_reference_finals import FaxReferenceFinalsPlan
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.finals import (
     WorldTourFinalsParticipantSelectionConfiguration,
     WorldTourFinalsParticipantSelectionSnapshot,
@@ -24,6 +26,7 @@ from beta_engine.domain.finals import (
     select_world_tour_finals_participants,
 )
 from beta_engine.domain.rankings.official import RankingWeek
+from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
 from beta_engine.domain.tournaments.fax_reference_player_draw import FaxReferencePlayerDraw
 from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalRoundSchedule
@@ -301,6 +304,18 @@ def test_fax_finals_race_to_sqlite_knockout_draw(finals_draw, finals_db):
     params = _field_params(projection)
     restored_input, restored_draw, bracket = read_field(payload, version=version, **params)
     assert (restored_input, restored_draw) == (draw_input, draw)
+    component = load_saved_simulation_slot_component(payload, run_id="run", branch_id="branch")
+    snapshot, = component["finals_race_snapshots"]
+    race = json.loads(snapshot["payload_json"])
+    standings = dict(
+        as_of_week=race["cutoff_week"], official_fingerprint=race["cutoff_official_ranking_fingerprint"],
+        best_n=race["best_n"], eligible_result_count=race["eligible_result_count"], finals_event_id=event.event_id,
+        rows=[{k: v for k, v in row.items() if k != "tie_break_token"} for row in race["rows"]],
+    )
+    assert read_field(payload, version=version, standings=standings, **params)[0] == draw_input
+    standings["rows"][0]["counted_results"][0]["source_award_fingerprint"] = "0" * 64
+    with pytest.raises(AssertionError, match="confirmed native awards"):
+        read_field(payload, version=version, standings=standings, **params)
     assert bracket.ids == tuple(node.node_id for node in draw.main.nodes)
     assert bracket.players == tuple(slot.player_id for slot in draw.main.slots)
     assert bracket.width == event.season_week == 61 and bracket.table == event.ranking_points_table
@@ -458,3 +473,124 @@ def test_signed_awards_reconcile_two_editions_and_do_not_mix_in_next_season():
             changed["players"].pop(1)
         with pytest.raises(AssertionError):
             check_season_awards(view, changed)
+
+
+def _native_inputs(tmp_path):
+    """Small in-memory doubles for the read side, on the full planned Calendar."""
+    plan, inputs, _ = _race_inputs(tmp_path)
+    calendar = inputs["calendar"]
+    ns = SimpleNamespace
+    scope = dict(run_id="run", branch_id="branch")
+
+    def position(week):
+        return RunWeekPosition(calendar=plan.planned_announcement().calendar, season_index=0, week=week)
+
+    target = position(60)
+    life = ns(
+        **scope, week=target, policy=ns(requires_turn_pro=True),
+        players=tuple(ns(player_id=p, tie_break_token=p, tour_entry_week=pos)
+                      for p, pos in (("A", position(1)), ("B", position(1)), ("C", position(1)),
+                                     ("same-week", target), ("not-pro", None))),
+    )
+    official = ns(
+        **scope, week=target, fingerprint="a" * 64,
+        rows=tuple(ns(player_id=p, points=9999) for p in ("B", "A", "C")),
+    )
+    draw = ns(direct_main_player_ids=("A",), wild_card_player_ids=("B",), qualification_player_ids=("C",))
+    editions, receipts = [], []
+    for event in calendar.calendar.events:
+        if event.category not in plan.eligible_categories:
+            continue
+        eid = event.event_id
+        week = event.end_season_week
+        fingerprint = canonical_hash({"event": eid})
+        editions.append(ns(
+            edition=ns(edition_id=eid, ranked=True, week=position(week)),
+            result_confirmed=True, tournament_fingerprint=fingerprint,
+            canonical_binding=ns(source_event=event, draw_input=draw),
+        ))
+        awards = []
+        for pid in ("A", "B", "C"):
+            points = 100000 if week == 60 else 160 if pid == "C" and week == 59 else 150
+            awards.append(dict(
+                player_id=pid, reached_stage="quarterfinal", qualifier=pid == "C",
+                qualification_points_awarded=40 if pid == "C" else None,
+                ranking_points_awarded=points, race_points_awarded=points,
+                award_fingerprint=canonical_hash({"event": eid, "pid": pid}),
+                source_player_result_fingerprint="b" * 64,
+            ))
+        receipts.append(ns(result={"completed_editions": {eid: {
+            "fingerprint": fingerprint, "prepared_awards": awards,
+        }}}))
+    tour = ns(
+        **scope, week=position(61), editions=editions, receipts=receipts, rankings=(official,),
+        transitions=(ns(target_week=target, ranking_fingerprint=official.fingerprint),),
+    )
+    return dict(plan=plan, calendar=calendar, tour=tour, lifecycles=(life,), week=60)
+
+
+def test_native_race_at_w60_counts_full_awards_once_without_official_order_or_late_results(tmp_path):
+    data = _native_inputs(tmp_path)
+    tour = data["tour"]
+    expected = [e for e in tour.editions if e.edition.week.week < 60]
+    assert 15 < len(expected) < len(tour.editions)
+    result = project_native_fax_race(**data)
+    assert result.eligible_result_count == len(expected) * 3 and result.best_n == 15
+    assert [(r.player_id, r.race_points) for r in result.rows] == [
+        ("C", 14 * 150 + 160), ("A", 15 * 150), ("B", 15 * 150),
+    ]
+    for row in result.rows:
+        assert len({r.edition_id for r in row.counted_results}) == 15
+        assert max(r.completed_week.week for r in row.counted_results) == 59
+    tour.receipts.reverse()
+    tour.editions.reverse()
+    assert project_native_fax_race(**data) == result
+
+
+def test_native_race_rejects_gaps_duplicate_and_mismatched_player_evidence(tmp_path):
+    data = _native_inputs(tmp_path)
+    tour = data["tour"]
+    index = next(i for i, a in enumerate(tour.editions) if a.edition.week.week == 1)
+    event = tour.editions[index]
+    receipt = tour.receipts[index]
+    played = receipt.result["completed_editions"][event.edition.edition_id]
+    tour.receipts.append(receipt)
+    with pytest.raises(ValueError, match="Duplicate FAX"):
+        project_native_fax_race(**data)
+    tour.receipts.pop()
+    tour.receipts.pop(index)
+    with pytest.raises(ValueError, match="confirmed FAX Race evidence"):
+        project_native_fax_race(**data)
+    tour.receipts.append(receipt)
+    event.result_confirmed = False
+    with pytest.raises(ValueError, match="confirmed FAX Race evidence"):
+        project_native_fax_race(**data)
+    event.result_confirmed = True
+    awards = played["prepared_awards"]
+    qualifier = awards.pop()
+    with pytest.raises(ValueError, match="Saved Draw"):
+        project_native_fax_race(**data)
+    awards.append(awards[0])
+    with pytest.raises(ValueError, match="Saved Draw"):
+        project_native_fax_race(**data)
+    awards[-1] = qualifier
+    qualifier["race_points_awarded"] += qualifier["qualification_points_awarded"]
+    with pytest.raises(ValueError, match="actual ranking award"):
+        project_native_fax_race(**data)
+
+
+def test_native_race_requires_exact_publication_and_professional_roster(tmp_path):
+    data = _native_inputs(tmp_path)
+    tour = data["tour"]
+    with pytest.raises(ValueError, match="window"):
+        project_native_fax_race(**dict(data, week=61))
+    with pytest.raises(ValueError, match="Official publication"):
+        project_native_fax_race(**dict(data, week=59))
+    with pytest.raises(ValueError, match="lifecycle"):
+        project_native_fax_race(**dict(data, lifecycles=()))
+    tour.rankings[0].rows += (SimpleNamespace(player_id="same-week"),)
+    with pytest.raises(ValueError, match="outside"):
+        project_native_fax_race(**data)
+    tour.transitions[0].ranking_fingerprint = "b" * 64
+    with pytest.raises(ValueError, match="Transition"):
+        project_native_fax_race(**data)

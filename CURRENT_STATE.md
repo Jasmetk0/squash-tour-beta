@@ -21,6 +21,10 @@ plays seven matches per Draw and repeats them after restoring the serialized
 component in a separate SQLite database. It checks
 the S2 W1 and W2 ranking candidates against a full synthetic Best 15 history.
 Lab results never enter the Run.
+The [read-only standings](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md#inspect-a-published-race-on-a-saved-native-copy)
+use confirmed native awards and the Saved publication roster. The native
+opening depends on #2098. The W61 verifier compares both the initial
+and reopened W60 standings with the frozen source of the Draw.
 The native Saved FAX path still requires Qualification. The input profile
 reports `FAX_FINALS_MAIN_ONLY_UNSUPPORTED` independently of the W1 restriction.
 The [verification commands](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md#run-exact-w61-verification-after-shared-adoption)

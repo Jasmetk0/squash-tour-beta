@@ -33,6 +33,31 @@ award keys. The V1 Calendar and cutoff dates are specific to this experiment.
 Changing the inputs requires a new Preview. Do not copy the numeric settings
 into the Official World.
 
+## Inspect a published Race on a Saved native copy
+
+The native start for 001 and 002 is a dependency of this check, tracked in
+#2098. The Calendar alone has no native publication. On a combined copy
+with the reviewed Finals plan, request the Saved head and publication week.
+
+```bash
+curl -fsSG "$BRANCH_URL/finals-race/0/fax-standings" \
+  --data-urlencode "expected_revision_id=$SAVED_HEAD" --data-urlencode "week=2"
+```
+
+`BRANCH_URL` ends in `/admin/runs/{run_id}/branches/{branch_id}`. The
+read uses a single SQLite transaction and the authenticated Saved Tour.
+A changed head, unpublished week or incomplete evidence fails the request.
+The response gives the publication and Race fingerprints, Best 15, every
+row and each counted source award. It exposes no tie-break tokens.
+It creates no frozen Race authority, entries, replacement decisions or Draw.
+
+W1 uses the empty opening Race. For W2 through W60, the Tour transition
+identifies the Official publication and professional roster. The projection
+uses full confirmed awards from eligible Editions through the preceding
+week, including results outside Official Best N. Each award already includes
+any Qualification points. The end of W60 is too late for the W60 cutoff.
+Historical reads must still produce the same table after a later Save.
+
 ## Evidence and limits
 
 The HTTP test uses a real server, SQLite and a fresh server on the same
@@ -114,7 +139,9 @@ checkpoint for each field. In the replacement case the offer and acceptance
 must precede the Draw. The Saved view must include confirmed champions
 of 003 and 004 with results made public by W60. The checker uses these
 winners and the frozen Race to reconstruct the initial field before
-applying replacements. W61 must have only the three Finals rounds due.
+applying replacements. The W60 projection from the Saved Tour must match
+the frozen field source, including every counted award fingerprint. The
+runner repeats the historical query after reopening S2 W2. W61 must have only the three Finals rounds due.
 The next season must allow one more transition after publication.
 
 ```bash

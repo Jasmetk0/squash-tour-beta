@@ -156,6 +156,15 @@ def test_fax_finals_copy_binds_the_exact_season_before_race_and_reopens(tmp_path
         _check_exact_schedule(projection, clock, plan)
         url = reopened.base_url + branch
         assert _request("GET", url + "/authoritative-simulation/pre-alpha/fax-acceptance-profile") == (200, profile)
+        before = _dump(path)
+        standings = url + "/finals-race/0/fax-standings"
+        assert _request("GET", standings + "?week=1")[0] == 422
+        params = f"?expected_revision_id={saved_id}&week=1"
+        assert _request("GET", url + "/finals-race/1/fax-standings" + params)[0] == 409
+        # The Calendar alone cannot be used to manufacture a native publication.
+        code, error = _request("GET", standings + params)
+        assert code == 409, error
+        assert _dump(path) == before
         _check_no_early_qualification(url, plan, path)
         assert repo.get_branch_saved_revision(revision_id=saved_id) == saved
     assert compute_source_tree_hash(source.root) == FAX_REFERENCE_V1_SOURCE_TREE_HASH

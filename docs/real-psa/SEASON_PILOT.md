@@ -238,3 +238,50 @@ se musí použít uložená edice a její výsledky. Test páruje každou započ
 položku podle hráče, edice, otisku zdroje, bodů a týdne publikace. Po druhém
 restartu API kontroluje celou evidenci, historii a obsah balíčků. Končí ve W8.
 O změně podmínek existující budoucí edice tento test nerozhoduje.
+
+### Preview přesného výběru před Confirm
+
+Nad původním HTTP náhledem přibyla [kontrola výběru](../../tests/support/synthetic_squash_selection.py).
+Je součástí syntetického pilotu, používá skutečný Run a vyžaduje uložené
+výchozí balíčky. Produkční API a rozhraní Adminu zůstávají beze změny.
+
+1. Získat Preview celého dokumentu a ověřit otisk balíčků proti konkrétnímu
+   Saved HEAD. Zobrazit zvlášť položky mimo dokument a položky, které
+   obsahuje, ale uživatel je nevybral.
+2. Do výpočtu zahrnout pouze vybrané entity. Nevybraný cíl zůstává ve verzi
+   z Runu, pokud existuje. Místní úprava tabulky vyžaduje při konfliktu
+   explicitní volbu. Projít odkazy všech dotčených plánů včetně návaznosti
+   plán → série → kategorie. Shoda vyžaduje obě zdrojová ID, druh entity
+   a podporovanou verzi schématu.
+3. U chybějící vazby ukázat přesnou dvojici zdrojů. Lze doplnit cíl,
+   ponechat neúplný plán nebo zrušit import. Neúplný plán nemá nabídku
+   bodů pro vytvoření turnaje. Nekompatibilní výběr nelze potvrdit.
+4. Porovnat návrh s tabulkou přímo v uložené edici. Návrh pro starší
+   plán nepředstavuje příkaz ke změně edice.
+5. Zahrnout do otisku náhled dokumentu, seřazený výběr, rozhodnutí
+   a vypočtený dopad. Těsně před potvrzením výsledek přepočítat.
+   Změna vyžaduje nový náhled. HTTP Confirm dál kontroluje verzi draftu,
+   HEAD, obsah a Preview uvnitř vlastní transakce. Následuje samostatný Save.
+
+Pro Setup v3 se testuje všech osm podmnožin tří položek. Prázdný výběr
+je pouze pro čtení. U ostatních se předpověď porovnává se skutečným
+uloženým stavem po restartu API. Příklady při výchozích 120 bodech ve v2:
+
+| Vybrané položky | Výsledek pro novou W7 |
+| --- | --- |
+| Pouze plán | Chybí `sample_series/summer`. Lze uložit, nelze založit turnaj. |
+| Plán a série | Vítěz má podle stávající tabulky 120 bodů. |
+| Plán, série i tabulka | Návrh přidělí vítězi 130 bodů. |
+| Libovolný výběr bez plánu | Nový plán W7 nevznikne. |
+
+Ve W5 se zvlášť ověřuje, že W4 a W52 zůstávají na 120 i při návrhu
+130. Následující příkaz spustí pouze rychlé kontroly této části.
+
+```sh
+python -m pytest -s -ra tests/api/test_synthetic_squash_midseason.py -m pr_critical
+```
+
+Hranicí důkazu je pilot. Obecný endpoint pro potvrzení dosud nepřijímá
+otisk konkrétního výběru. Přímý klient může tuto vrstvu pilotu obejít.
+Případné zavedení stejné kontroly na serveru by vyžadovalo samostatně
+ověřit ostatní typy balíčků, kompatibilitu příkazů a souběh s Player Package.

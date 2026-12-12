@@ -9,11 +9,13 @@ from tests.support.synthetic_squash_packages import (
     CATEGORY, CLOCK, EDITION, HOST, PLAN, POINTS, RULES, SERIES, edition_request, season_setup,
 )
 from tests.support.synthetic_squash_season import (
-    BRANCH, PACKAGES, get, historical_packages, history_rows, package_confirmation, post,
-    saved_packages, transition,
+    historical_packages, history_rows, post, saved_packages, transition,
+)
+from tests.support.synthetic_squash_selection import (
+    Selection, confirm_selection, preview_selection,
 )
 from tests.support.synthetic_squash_updates import (
-    EARLY, LABEL, _champion, _save, _successor, award, second_setup,
+    EARLY, LABEL, _champion, _successor, award, second_setup,
 )
 
 SUMMER = replace(SERIES, key="summer")
@@ -41,22 +43,22 @@ def partial_setup():
     ))
 
 
-def review(server, source, name):
-    candidate = {"document": source.model_dump(mode="json")}
-    preview = post(server.base_url + PACKAGES + "/preview", candidate, 200)
+def _review_w5(server, source, choice):
+    review = preview_selection(server, source, choice)
+    preview = review.preview
     assert not preview["conflicts"] and not preview["invalid"] and not preview["unresolved"]
-    return preview, package_confirmation(candidate, preview, name)
-
-
-def confirm_and_save(server, request):
-    applied = post(server.base_url + PACKAGES + "/confirm", request, 200)
-    assert not applied["already_applied"]
-    index = get(server.base_url + BRANCH + "/saved-revisions")
-    assert index["saved_head_revision_id"] == request["expected_head_revision_id"]
-    head = _save(server, applied["draft_version"])
-    state = saved_packages(server, head)
-    assert state.fingerprint == applied["state_fingerprint"]
-    return head, state
+    assert preview["updates"] == [LABEL]
+    assert set(preview["additions"]) == {NEW_SERIES_ID, NEW_PLAN_ID}
+    assert {f"{PLAN.package}/{p.key}" for p in (EARLY, PLAN)} <= set(preview["not_included"])
+    plans = review.impact["plans"]
+    for key in (EARLY.key, EDITION):
+        row = plans[f"{PLAN.package}/{key}"]
+        assert row["registered"]["champion"] == 120
+        assert row["proposal"]["champion"] == 130
+    assert plans[NEW_PLAN_ID]["registered"] is None
+    assert plans[NEW_PLAN_ID]["proposal"]["champion"] == 130
+    print("SAMPLE_SELECTION_W5", plans, flush=True)
+    return review.fingerprint
 
 
 def check_versions(original, current, source):
@@ -116,12 +118,10 @@ def change_at_publication(server, path):
     stale = _preview_transition(server, view)
     source = partial_setup()
     before = _dump(path)
-    preview, request = review(server, source, "midseason-update")
-    assert preview["updates"] == [LABEL]
-    assert set(preview["additions"]) == {NEW_SERIES_ID, NEW_PLAN_ID}
-    assert {f"{PLAN.package}/{p.key}" for p in (EARLY, PLAN)} <= set(preview["not_included"])
+    choice = Selection((NEW_PLAN_ID, LABEL, NEW_SERIES_ID))
+    fingerprint = _review_w5(server, source, choice)
     assert _dump(path) == before
-    head, current = confirm_and_save(server, request)
+    head, current = confirm_selection(server, source, choice, fingerprint)
     assert history_rows(server, head)[:-1] == history
     assert historical_packages(server, old_head).fingerprint == original.fingerprint
     check_versions(original, current, source)

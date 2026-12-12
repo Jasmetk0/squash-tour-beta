@@ -1,4 +1,4 @@
-name: Diagnostic native FAX opening Race
+name: Diagnostic native FAX W2 Race
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   race:
-    name: Signed W1 on the Finals Calendar and incompatible Best N
+    name: W1, unsaved W2 and signed W2 after restart
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -55,8 +55,8 @@ jobs:
           "$test_python" -m pip check
           "$test_python" tools/check_fast_ci_python_lock.py
           echo "$RUNNER_TEMP/finals-venv/bin" >> "$GITHUB_PATH"
-      - name: Verify the Saved opening after restart and reject a different approved Best N
+      - name: Compare all awards and exclude Working W2 until manual Save
         env:
           PYTHONPATH: ${{ github.workspace }}/src
         run: |
-          GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -o addopts="" -v -s --tb=short tests/support/check_native_w2_race.py -k test_native_root --disable-warnings --durations=2
+          GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -o addopts="" -v -s --tb=short tests/api/test_fax_native_opening.py --maxfail=1 --disable-warnings --durations=2

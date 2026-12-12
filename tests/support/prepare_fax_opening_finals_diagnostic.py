@@ -24,9 +24,24 @@ def prepare():
     ):
         assert source.count(anchor) == 1, anchor
         source = source.replace(anchor, anchor + extra)
-    source = source.replace("def _prepared_pair(tmp_path):", "def _prepared_pair(tmp_path, best_n=15):")
-    source = source.replace('"finals_plan": fax_finals_plan(),', '"finals_plan": dict(fax_finals_plan(), race_best_n=best_n),')
     pair.write_text(source, encoding="utf-8")
+
+    native = Path("tests/api/test_fax_native_opening.py")
+    source = native.read_text(encoding="utf-8")
+    for anchor, extra in (
+        ('        request = _review(url, view, "transition", "transition-1")\n',
+         '        from tests.support.check_native_w2_race import before_publication\n'
+         '        before_publication(tmp_path, view, url, _http, _digest)\n'),
+        ('        assert not view["saved"] and view["state"]["week"]["week"] == 2\n',
+         '        from tests.support.check_native_w2_race import during_working_transition\n'
+         '        during_working_transition(tmp_path, view, url, _http, _digest)\n'),
+        ('        _verify_native(server, scope, view, tables)\n',
+         '        from tests.support.check_native_w2_race import after_publication\n'
+         '        after_publication(tmp_path, view, url, _http, _digest)\n'),
+    ):
+        assert source.count(anchor) == 1, anchor
+        source = source.replace(anchor, anchor + extra)
+    native.write_text(source, encoding="utf-8")
 
 
 if __name__ == "__main__":

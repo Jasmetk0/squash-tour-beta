@@ -57,6 +57,7 @@ import heapq
 import json
 import os
 import time
+from contextvars import ContextVar
 from threading import RLock
 from unittest import mock
 
@@ -289,6 +290,10 @@ class _MirrorMemo:
 # module attributes. Serialize those scopes across L5 runtimes in this process.
 _STEP_LOCK = RLock()
 
+# F: one immutable hand-off from the checkpoint encoder to ledger staging.
+# Context-local because Execute crosses several separate _step_scope blocks.
+_SLOT_TEXT = ContextVar("g2_slot_text", default=None)
+
 
 class L5Runtime(L2Runtime):
     """Gen II-L5 runtime (see module docstring)."""
@@ -300,6 +305,7 @@ class L5Runtime(L2Runtime):
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
         self.slot_ranking = os.environ.get("G2_SLOT_RANKING") == "1"
+        self.slot_text = os.environ.get("G2_SLOT_TEXT") == "1"
         self.k27_enabled = os.environ.get("G2_K27") == "1"
         if self.k27_enabled and (not enabled() or LIFE_WINDOW):
             raise G2Unsupported("K-27 needs G2_L5=1 and no G2_L5_LIFE override")
@@ -538,7 +544,12 @@ class L5Runtime(L2Runtime):
                 self.sink.put_blob(known[2], known[1])
                 self._digests[id(obj)] = (obj, known[1], None)
             return known[1]
-        text = u_text(obj.model_dump(mode="json"))
+        pending = _SLOT_TEXT.get() if put and self.slot_text else None
+        if pending is not None and pending[0] is self and pending[1] is obj:
+            text = pending[2]
+            _SLOT_TEXT.set(None)
+        else:
+            text = u_text(obj.model_dump(mode="json"))
         digest = digest_text(text)
         if put:
             self.sink.put_blob(text, digest)
@@ -595,7 +606,14 @@ class L5Runtime(L2Runtime):
         known = self._digests.get(id(event))
         if known is not None and known[0] is event and known[2] is not None:
             return known[2]
-        return u_text(event.model_dump(mode="json"))
+        text = u_text(event.model_dump(mode="json"))
+        pending = _SLOT_TEXT.get() if self.slot_text and known is None else None
+        if pending is not None and pending[0] is self and pending[1] is None:
+            from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+            if type(event) is GlobalSlot:
+                _SLOT_TEXT.set((self, event, text))
+        return text
 
     def list_manifest(self, seq_name, objs):
         seq = self._seq_commit(seq_name, objs)
@@ -884,6 +902,17 @@ class L5Runtime(L2Runtime):
         return any(self.closed[name].contains(self.sink, key) for name in seqs)
 
     # ================================================================ commands
+    def execute(self, request_json, *, journal=True):
+        if not self.slot_text:
+            return super().execute(request_json, journal=journal)
+        # No Preview, Save or cold-open reuse. Keep the new event alive for an
+        # identity check, never look it up by slot number, fingerprint or id().
+        token = _SLOT_TEXT.set((self, None, None))
+        try:
+            return super().execute(request_json, journal=journal)
+        finally:
+            _SLOT_TEXT.reset(token)
+
     def transition_blockers(self, *, season):
         if self.k27_enabled and self.source is not None:
             # The prospect check needs the live lifecycle, just as Preview does.

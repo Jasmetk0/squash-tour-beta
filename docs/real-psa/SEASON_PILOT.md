@@ -388,3 +388,58 @@ syntetického plánu nad obecným API. Přímý klient může kontrolu obejít.
 ```sh
 python -m pytest -s -ra tests/api/test_synthetic_squash_transfer.py tests/api/test_synthetic_squash_calendar.py
 ```
+
+
+## Přihlášky při změně kalendáře
+
+Pilot rozšiřuje test podle Masteru §§6.11, 13.9, 15.1 a 18.1.
+Využívá produkční `EditionEntryTiming`, `resolve_entry_timing`
+a `entry_window_at`. Zdroj obsahuje samostatný plán s odkazy
+a přesné nastavení oken. Volba pro druhý Run obsahuje jeho vlastní
+termíny i časovou osu. Obě strany se ověří ještě před potvrzením.
+
+| Událost v první sezoně | Zdroj W61, začátek v týdnu 37 | Cíl W52, začátek v týdnu 35 |
+| --- | --- | --- |
+| Veřejné oznámení | W51 | W3 |
+| Hlavní přihlašovací okno | W52–W53 | W4–W5 |
+| Poslední dokončený týden pro žebříček | W52 | W4 |
+| Požadovaná publikace žebříčku | W53 | W5 |
+| Kvalifikační přihlašovací okno | W54 | W6 |
+| Konečný závazek | W54 | W6 |
+| Začátek turnaje | W58 | W8 |
+
+Jde o uměle zvolené termíny. Výchozí délky oken jsou ze stávajícího
+modelu enginu. Dřívější ukázka W3 → W4 slouží jen pro hlavní soutěž.
+Po doplnění přihlášek se mezi oznámení a hru nevejdou obě okna.
+Zvolené W8 slouží pouze pro tento test. V opačném směru se záměrně
+zadávají dva týdny kvalifikačních přihlášek a závazek ve W56.
+
+Před potvrzením se porovnají původní i nové termíny, odkazy, úplné vstupy
+a stav cílového Runu. Jediný Setup zahrnuje kopii plánu a standardní
+Calendar s metadaty a událostí `calendar.event.v1`. Záznam odkazuje na
+konkrétní plán a jeho otisk. Nastavení přihlášek je přímo v
+`event_level_overrides.entry_timing`. Při potvrzení se obnoví náhled
+a uloží se celá skupina přes HTTP Confirm a oddělený Save. Samostatně
+se ověřuje i standardní editace přes `entry-timing` a opakování příkazu.
+
+### Rozsah diagnostiky
+
+- Výchozí Earth používá označení sezony `2020`. Služba pro časování
+  vyžaduje zápis dvou sousedních roků. Test zachová skutečné označení
+  a kontroluje odmítnutí čtení i náhledu bez dalšího zápisu.
+- Ve W52 s posunem 35 je platné označení `2020/2021`. Konfiguraci lze
+  uložit, ale služba pro převzetí žebříčku předpokládá původní kalendář
+  FAX. Test odlišuje týden požadované publikace, existenci žebříčku
+  v nativní Tour a vazbu konkrétní edice na jeho otisk.
+- Dlouhý test spustí nativní Tour se čtyřmi vygenerovanými profesionály.
+  Ověří oznámení a nad stejným hráčem porovná okno z uloženého nastavení
+  s odpovědí skutečného náhledu `submit` ve W4 až W8. Při každém pokusu
+  porovná obsah SQLite. Zaznamenává současný nesoulad mezi službami.
+  Změna jejich chování vyžaduje přezkoumat očekávané odpovědi.
+  Pozdní přihlášku neprovede, nevytváří náhradní žebříček ani výsledky.
+  Kvalifikační okno zde označuje dobu pro podání přihlášek. Los, zápasy
+  kvalifikace a postup do hlavní soutěže zůstávají mimo tento důkaz.
+
+```sh
+python -m pytest -s -ra tests/api/test_synthetic_squash_timing.py
+```

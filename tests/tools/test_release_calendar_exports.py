@@ -19,6 +19,7 @@ from tools.release_calendar_archive_checks import (
     COMPACT_FILES, COMPACT_IMAGES, RESTORE_FILES, RESTORE_IMAGES,
     inventory, played_head,
 )
+from tools.release_calendar_checkpoint import check_checkpoint_graph, check_checkpoint_rows
 from tools.release_calendar_checks import PNG_SIGNATURE, check_fields
 from tools.release_calendar_evidence import validate_component
 from tools.release_calendar_exports import BROWSERS, EXPORT_ROWS, browser_root
@@ -30,14 +31,15 @@ from tools.run_internal_acceptance import load_catalog
 pytestmark = pytest.mark.pr_critical
 
 API_IDS = ("export-full-api", "export-custom-api", "export-compact-api")
+CHECKPOINT = "export-checkpoint-api"
 GAPS = ("export_full", "export_custom", "independent_recovery")
 
 
 def test_export_workflow_schedules_each_pinned_component_once():
     workflow = (ROOT / ".github/workflows/calendar-internal-acceptance.yml").read_text()
     assert set(BROWSERS) == {"export-full-browser", "export-custom-browser", "export-compact-browser"}
-    assert {key for key in COMPONENTS if key.startswith("export-")} == {*API_IDS, *BROWSERS}
-    for key in (*API_IDS, *BROWSERS):
+    assert {key for key in COMPONENTS if key.startswith("export-")} == {*API_IDS, CHECKPOINT, *BROWSERS}
+    for key in (*API_IDS, CHECKPOINT, *BROWSERS):
         assert workflow.splitlines().count("          - " + key) == 1
 
 
@@ -51,6 +53,8 @@ def test_export_catalog_uses_the_execution_plan(key, components):
 
 def test_seven_distinct_api_cases_and_no_double_counting():
     assert EXPORT_ROWS["independent_recovery"] == EXPORT_ROWS["export_full"]
+    assert EXPORT_ROWS["export_full"] == ("export-full-api", "export-full-browser", CHECKPOINT)
+    assert len(COMPONENTS[CHECKPOINT]["selectors"]) == 1
     assert EXPORT_ROWS["export_compact"] == ("export-compact-api", "export-compact-browser")
     nodes = [node for key in API_IDS for node in COMPONENTS[key]["selectors"]]
     assert len(set(nodes)) == len(nodes) == 7
@@ -227,6 +231,67 @@ def test_one_exact_restore_receipt_binds_download_and_branches():
             restore_receipt(db, archive)
 
 
+def test_checkpoint_component_cannot_pass_on_junit_and_sqlite_alone(tmp_path):
+    root, _ = semantic_fixture(tmp_path, CHECKPOINT)
+    with pytest.raises(ValueError, match="Checkpoint download missing"):
+        validate_component(root / "result.json", SHA)
+
+
+def test_checkpoint_matches_both_viewers_three_revisions_and_restore_audit():
+    from beta_engine.domain.run_branch_archive import FULL_RUN_SCOPE
+
+    checkpoint = SimpleNamespace(
+        branch_id="owner", viewer_branch_id="fork", saved_revision_id="before",
+        target_saved_revision_id="initial", restore_saved_revision_id="after", checkpoint_id="id",
+    )
+    audit = SimpleNamespace(saved_revision_id="after", event_kind="branch_restored",
+                            payload_json='{"checkpoint_id":"id"}')
+    archive = SimpleNamespace(
+        envelope=SimpleNamespace(scope=FULL_RUN_SCOPE), run=SimpleNamespace(viewer_branch_id="owner"),
+        branches=[SimpleNamespace(branch_id="owner", saved_head_revision_id="after"),
+                  SimpleNamespace(branch_id="fork", saved_head_revision_id="initial")],
+        revisions=[SimpleNamespace(revision_id="initial"),
+                   SimpleNamespace(revision_id="before", parent_revision_id="initial"),
+                   SimpleNamespace(revision_id="after", kind="branch_restore", parent_revision_id="before")],
+        checkpoints=[checkpoint], audits=[audit],
+    )
+    assert check_checkpoint_graph(archive) == {"owner": "after", "fork": "initial"}
+    audit.payload_json = '{"checkpoint_id":"another"}'
+    with pytest.raises(ValueError, match="checkpoint_id"):
+        check_checkpoint_graph(archive)
+    checkpoint.viewer_branch_id = "owner"
+    with pytest.raises(ValueError, match="previous Viewer"):
+        check_checkpoint_graph(archive)
+    archive.checkpoints.clear()
+    with pytest.raises(ValueError, match="exactly one"):
+        check_checkpoint_graph(archive)
+
+
+def test_checkpoint_and_audit_in_target_must_match_every_saved_field():
+    archive = SimpleNamespace(
+        run=SimpleNamespace(run_id="r"),
+        checkpoints=[SimpleNamespace(model_dump=lambda: {"checkpoint_id": "id", "content_hash": "h"})],
+        audits=[SimpleNamespace(model_dump=lambda: {"audit_event_id": "e", "payload_json": "{}"})],
+    )
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.executescript("""
+            CREATE TABLE branch_saved_revision_checkpoints(run_id, checkpoint_id, content_hash);
+            CREATE TABLE branch_revision_audit_events(run_id, audit_event_id, payload_json);
+            INSERT INTO branch_saved_revision_checkpoints VALUES ('r','id','h');
+            INSERT INTO branch_revision_audit_events VALUES ('r','e','{}');
+        """)
+        check_checkpoint_rows(db, archive)
+        db.execute("UPDATE branch_revision_audit_events SET payload_json='changed'")
+        with pytest.raises(ValueError, match="payload_json"):
+            check_checkpoint_rows(db, archive)
+        db.execute("UPDATE branch_saved_revision_checkpoints SET content_hash='changed'")
+        with pytest.raises(ValueError, match="content_hash"):
+            check_checkpoint_rows(db, archive)
+        db.execute("DELETE FROM branch_saved_revision_checkpoints")
+        with pytest.raises(ValueError, match="count"):
+            check_checkpoint_rows(db, archive)
+
+
 def test_selected_success_never_approves_the_missing_full_or_custom_scope(tmp_path, monkeypatch):
     run = make_composition(tmp_path, monkeypatch)
     completed_components(run)
@@ -241,7 +306,7 @@ def test_selected_success_never_approves_the_missing_full_or_custom_scope(tmp_pa
     assert run.report["gate"]["release_approved"] is False
 
 
-@pytest.mark.parametrize("identity", (*API_IDS, *BROWSERS))
+@pytest.mark.parametrize("identity", (*API_IDS, CHECKPOINT, *BROWSERS))
 @pytest.mark.parametrize("state", ["missing", "failed"])
 def test_no_cross_credit_between_scopes(tmp_path, monkeypatch, identity, state):
     run = make_composition(tmp_path, monkeypatch)

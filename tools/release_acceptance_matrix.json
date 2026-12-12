@@ -994,12 +994,24 @@
           "export-full-browser",
           "--output",
           "{evidence}/export-full-browser"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "export-checkpoint-api",
+          "--output",
+          "{evidence}/export-checkpoint-api"
         ]
       ],
       "inputs": [
-        "Saved v2, three active Branches via HTTP. Two active Branches in an independent Chromium import."
+        "Saved v2, three active Branches via HTTP. Two active Branches in an independent Chromium import.",
+        "One pre-restore safety checkpoint on a Saved Viewer change, its audit and both Branch histories after a cold import and restart."
       ],
-      "scope": "Full archive of the active Saved graph, stale and dirty rejection, cold roundtrip. Archived Branches, nonempty checkpoints and broader content remain open.",
+      "scope": "Full archive of the active Saved graph, stale and dirty rejection, cold roundtrip. Archived Branches, legacy checkpoint ownership and broader content remain open.",
       "limitations": [
         "PR #2055 copy/replace changes are owned separately and require their own final-head evidence.",
         "The selected portable manual-match fixture cannot certify coverage of all Package and competition data."
@@ -1124,16 +1136,28 @@
           "export-full-browser",
           "--output",
           "{evidence}/export-full-browser"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "export-checkpoint-api",
+          "--output",
+          "{evidence}/export-checkpoint-api"
         ]
       ],
       "inputs": [
         "Full Saved archive; source database removed; new target database/process; Chromium",
-        "Fresh safe attempt_id; these tools require direct work/<case-name> roots. Copy resulting artifacts into the attempt evidence directory."
+        "Fresh safe attempt_id; these tools require direct work/<case-name> roots. Copy resulting artifacts into the attempt evidence directory.",
+        "One pre-restore safety checkpoint on a Saved Viewer change, its audit and both Branch histories after a cold import and restart."
       ],
       "scope": "Source removed, independent target, retained active Branches and exact sporting replay after restart. Remaining full-archive scope stays open.",
       "limitations": [
         "Evidence must retain target isolation and original source/export identities; source caches are not recovery evidence.",
-        "Shares the two export_full components. No credit for compact validation or unexecuted copy, replacement or return profiles."
+        "Shares the three export_full components. No credit for compact validation or unexecuted copy, replacement or return profiles."
       ],
       "blockers": []
     },

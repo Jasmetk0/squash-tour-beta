@@ -222,6 +222,10 @@ class CalendarEvidence:
             require(counts == expected_counts, "Retained SQLite fixture inventory differs")
             self.observed["retained_sqlite_counts"] = dict(counts)
         self.observed["retained_sqlite"] = databases
+        if self.identity == "export-checkpoint-api":
+            from tools.release_calendar_checkpoint import validate_checkpoint
+
+            self.observed["recovery"] = validate_checkpoint(self.root, self.files, databases[0])
         if self.plan["restart_kind"]:
             self.restart()
 

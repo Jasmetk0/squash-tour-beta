@@ -6,9 +6,10 @@ recorded 13 passed, 13 pending, four blocked and one failed (#2107).
 No prior result transfers to this candidate.
 
 [The export evidence plan](docs/EXPORT_INTERNAL_ACCEPTANCE.md) adds seven
-existing API cases and three real Chromium executions to the same-SHA matrix.
-Full and custom coverage retain explicit gaps for archived Branches, populated
-checkpoints, content and selective history. The independent recovery row shares
+existing API cases, three real Chromium executions and a separate cold transfer
+of a pre-restore Saved safety checkpoint and its audit to the same-SHA matrix.
+Full and custom coverage retain explicit gaps for archived Branches, legacy
+checkpoint ownership, content and selective history. Independent recovery shares
 the full execution. Compact validation never grants a recovery pass. The plan
 changes no production code, existing application tests or #2055 work. Actual
 results and artifact identities belong to the candidate PR. Release approval,

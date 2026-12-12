@@ -182,6 +182,7 @@ jobs:
           - semantic-projection
           - semantic-import-preview
           - export-full-api
+          - export-checkpoint-api
           - export-custom-api
           - export-compact-api
     steps:

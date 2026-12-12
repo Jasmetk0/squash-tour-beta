@@ -7,6 +7,7 @@ from pathlib import PurePath
 FULL = "tests/api/test_full_run_archive_api.py"
 CUSTOM = "tests/api/test_custom_run_archive_api.py"
 COMPACT = "tests/api/test_compact_snapshot_api.py"
+CHECKPOINT = "tests/tools/test_calendar_archive_checkpoint.py"
 IMPORT_DRIVER = "web/acceptance/saved_branch_archive_import_browser.py"
 COMPACT_DRIVER = "web/acceptance/compact_snapshot_export_browser.py"
 
@@ -50,19 +51,19 @@ API_SPECS = {
 }
 # The recovery row consumes the full proofs without re-executing or counting them twice.
 EXPORT_ROWS = {
-    "export_full": ("export-full-api", "export-full-browser"),
+    "export_full": ("export-full-api", "export-full-browser", "export-checkpoint-api"),
     "export_custom": ("export-custom-api", "export-custom-browser"),
     "export_compact": ("export-compact-api", "export-compact-browser"),
-    "independent_recovery": ("export-full-api", "export-full-browser"),
+    "independent_recovery": ("export-full-api", "export-full-browser", "export-checkpoint-api"),
 }
 
-FULL_GAPS = ("archived_branches", "nonempty_restore_checkpoints",
+FULL_GAPS = ("archived_branches", "legacy_checkpoint_ownership",
              "all_required_package_and_competition_content")
 EXPORT_GAPS = {
     "export_full": {
         "remaining_requirements": FULL_GAPS,
-        "reason": "The played fixture covers active Branches. Archived Branches, nonempty "
-                  "checkpoints and full Package and competition content remain unproved.",
+        "reason": "The played fixture covers active Branches. Archived Branches, legacy "
+                  "checkpoint ownership and full Package and competition content remain unproved.",
     },
     "export_custom": {
         "remaining_requirements": ("checkpoint_selection", "history_depth_selection",
@@ -85,10 +86,23 @@ BROWSERS = {
 
 
 def export_components() -> dict:
-    components = {}
+    components = {
+        "export-checkpoint-api": {
+            "row_id": "export_full", "restart_kind": None, "kind": "pytest",
+            "collect_only": True, "timeout_seconds": 600,
+            "source_paths": (*SOURCES, CHECKPOINT),
+            "selectors": (CHECKPOINT + "::test_full_archive_restores_safety_checkpoint_and_audit",),
+            "configuration": {
+                "mode": "full", "data": "synthetic_viewer_change",
+                "scope": "One pre-restore safety checkpoint, audit and two active Branches. "
+                         "Deleted source, cold import, restart and exact retry.",
+                "retained_sqlite_counts": {"checkpoint-target.db": 1},
+            },
+        },
+    }
     for mode, (source, tests, databases, scope) in API_SPECS.items():
         row = "export_" + mode
-        api, browser = EXPORT_ROWS[row]
+        api, browser, *_ = EXPORT_ROWS[row]
         base = {"row_id": row, "restart_kind": None}
         fixture = {"mode": mode, "match_seed": 777, "data": "synthetic_manual_pair"}
         components[api] = {

@@ -5,7 +5,7 @@
 
 ### I — Identita
 
-Campionati Internazionali di Sicilia, Circolo Tennis Palermo (Tc1, viale del Fante), Palermo, Itálie, venkovní antuka, ATP World Series. Stabilní ID palermo, ATP ID 325, ITF M-WSF-ITA-06A-1990. Europe/Rome: CEST UTC+02 do 30.9.1990 03:00 místně, poté CET UTC+01 (historický přechod standardního času). Klubová retrospektiva dokumentuje historii od 1935; EN 12. edice, IT 11., FR 13. a dobový tisk 1991 uvádí 40. edici celé série. Pořadí ročníku závisí na rozsahu historické série, necertifikováno. La Repubblica označuje Cino Marchese za organizátora v letech 1979–2005, přesná právnická osoba pořadatele a titulární sponzor neověřeny. Nezaměnit se dvěma samostatnými ženskými soutěžemi v Palermu 1990.
+Campionati Internazionali di Sicilia, Circolo Tennis Palermo (Tc1, viale del Fante), Palermo, Itálie, venkovní antuka, ATP World Series. Stabilní ID palermo, ATP ID 325, ITF M-WSF-ITA-06A-1990. Europe/Rome: CEST UTC+02 do 30.9.1990 03:00 místně, poté CET UTC+01 (historický přechod standardního času). Klubová retrospektiva dokumentuje historii od roku 1935. Dobové [L’Unità, 1. 10. 1990, s. 27](https://archivio.unita.news/assets/main/1990/10/01/page_027.pdf#page=1) v rubrice Tennis uvádí přímo 39. ročník a výsledek finále Davín–Aguilera. Následující ročník počítá [L’Unità, 30. 9. 1991, s. 27](https://archivio.unita.news/assets/derived/1991/09/29/issue_full.pdf#page=27) jako 40. U zdrojů EN, IT a FR jsou pro rok 1990 pořadová čísla 12, 11 a 13. Při citaci ponechat číslování použité příslušným pramenem. Datum vydání zprávy samo neurčuje den finále. La Repubblica označuje Cino Marchese za organizátora v letech 1979–2005, přesná právnická osoba pořadatele a titulární sponzor neověřeny. Nezaměnit se dvěma samostatnými ženskými soutěžemi v Palermu 1990.
 
 ### T/H — Termíny a program
 
@@ -22,6 +22,17 @@ ATP Main 24.–30.9.1990 místně. Dobový AP/LA Times 26.9. potvrzuje uskutečn
 | Main doubles (kontext) | 16 párů | EN/DE |
 
 Main pozice 1-based: Q 7/15/26/27 (Antonio de Minicis, Miguel Ángel Górriz, Federico Mordegan, Christian Allgårdh), WC 4 (Sergio Casal). Všichni čtyři Q i označená WC skončili R32. Všech osm seedů obsazeno, bez BYE. EN v jedné větvi chybně označuje Skoffa číslem 3; seznam seedů i dobový AP potvrzují č.4, Aguilera č.3. DE uvádí 28E v rozporu s 32 obsazenými pozicemi a nezávislou výsledkovou databází s 31 uzly; upřednostněna explicitní rekonstrukce. Skreče Massó, Pescosolido a Benhabiles nemění nominální kapacitu. Ostatní pozice nejsou automaticky DA, absence LL značky neprokazuje nulové rezervy. Jedna označená WC není nominální kvóta. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, kola, Q WC a seedy, uzávěrky a termíny losování neověřeny. Q32 při čtyřech postupech bez BYE by znamenalo 4×8, tři kola (16+8+4 uzlů), pouze podmíněná geometrie.
+
+### PAL90-S — dvojí číslo 3 v evidenci nasazení, 12. 12. 2026
+
+V [přepisu přispěvatelů anglické Wikipedie](https://en.wikipedia.org/w/index.php?title=1990_Campionati_Internazionali_di_Sicilia_%E2%80%93_Singles&oldid=1311959210) má na seznamu nasazených Aguilera číslo 3 a Skoff číslo 4. První kolo ale označuje trojkou oba hráče na pozicích 9 a 24. [AP v Los Angeles Times, 26. 9. 1990](https://www.latimes.com/archives/la-xpm-1990-09-26-sp-1287-story.html) jmenuje Skoffa přímo jako čtvrtého nasazeného a spojuje jej s porážkou proti Clavetovi. Tím lze rozlišit obě pozice.
+
+| Místo v Main | Hráč | Soupeř v R32 | Číslo v pavouku | Výsledek kontroly |
+|---|---|---|---:|---|
+| 9 | Horst Skoff | Francisco Clavet | 3 | 4 podle AP a seznamu nasazených |
+| 24 | Juan Aguilera | S. Pescosolido | 3 | Ponechat 3 podle seznamu a pavouku |
+
+Stejnou duplicitu obsahuje [souhrn #1891 pro Palermo](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L21499-L21545) v poli `observed_seed_ranks`. Osm položek dává pouze sedm různých čísel, ačkoli kontrola počtu vrací `agrees`. Agregát sám přiřazení ke jménům neobsahuje. Způsob přijetí ani velikost hlavní soutěže se opravou nemění.
 
 ### R — Dobový předpis
 

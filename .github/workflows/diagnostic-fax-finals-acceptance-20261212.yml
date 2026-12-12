@@ -29,19 +29,21 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: 19f53286406a9b32a22e0612c47c13cf6cda9e45 # PR 2084
+          ref: 93cf1df39367698039c2abce27f6866e83771097 # PR 2084
           path: _fixture
           persist-credentials: false
           sparse-checkout: |
             src/beta_engine/application
+            src/beta_engine/api/routers
+            tests/api
             tests/application
             tests/support
       - name: Combine reviewed files on this disposable runner only
         run: |
           set -euo pipefail
           git merge-base --is-ancestor 388ac8d95c98ccca9118fc3702a298410ce0ef4e HEAD
-          test "$(git -C _fixture rev-parse HEAD)" = "19f53286406a9b32a22e0612c47c13cf6cda9e45"
-          git -C _fixture archive HEAD -- src/beta_engine/application/pre_alpha_fax_reference_materialization.py tests/support/verify_saved_fax_finals.py tests/support/fax_finals_acceptance.py tests/application/test_pre_alpha_fax_finals_race.py | tar -xf -
+          test "$(git -C _fixture rev-parse HEAD)" = "93cf1df39367698039c2abce27f6866e83771097"
+          git -C _fixture archive HEAD -- src/beta_engine/api/routers/admin_finals_race.py src/beta_engine/application/pre_alpha_fax_native_finals_race.py tests/api/test_pre_alpha_fax_reference_finals_api.py src/beta_engine/application/pre_alpha_fax_reference_materialization.py tests/support/verify_saved_fax_finals.py tests/support/fax_finals_acceptance.py tests/application/test_pre_alpha_fax_finals_race.py | tar -xf -
           test "$(git -C _feeders rev-parse HEAD)" = "23a072ccc8824de6a987d22a8c7e63386c4ec619"
           git -C _feeders archive HEAD -- src/beta_engine/application/native_canonical_ranked_awards.py src/beta_engine/domain/tournaments/native_canonical_knockout.py src/beta_engine/application/native_canonical_draw_adoption.py src/beta_engine/domain/tournaments/calendar_tour.py tests/domain/test_native_canonical_knockout_contracts.py src/beta_engine/application/saved_fax_finals_draw_source.py src/beta_engine/application/saved_fax_knockout_feeders.py src/beta_engine/domain/tournaments/canonical_knockout_feeders.py src/beta_engine/domain/tournaments/fax_reference_bracket_topology.py src/beta_engine/domain/tournaments/fax_reference_player_draw.py | tar -xf -
           test "$(git -C _summary rev-parse HEAD)" = "c098f3d8e7e761e14d54ec21152ad16d9a977aa9"

@@ -12,7 +12,7 @@ import shutil
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
-from tools.release_evidence import artifact
+from tools.release_evidence import artifact, json_digest
 
 HASH = re.compile(r"[0-9a-f]{64}\Z")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -46,6 +46,12 @@ def sequence(value: object, reason: str) -> list:
 
 def nonempty(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
+
+
+def check_fields(report: dict, expected: dict) -> None:
+    for key, value in expected.items():
+        require(key in report and json_digest(report[key]) == json_digest(value),
+                "Evidence observation differs: " + key)
 
 
 def seconds(value: object, reason: str) -> float:

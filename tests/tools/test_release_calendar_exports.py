@@ -17,12 +17,13 @@ from tests.tools.test_release_calendar_semantics import semantic_fixture
 from tools import run_calendar_acceptance as runner
 from tools.release_calendar_archive_checks import (
     COMPACT_FILES, COMPACT_IMAGES, RESTORE_FILES, RESTORE_IMAGES,
-    check_fields, check_heads, check_revisions, inventory, restore_receipt,
+    inventory, played_head,
 )
-from tools.release_calendar_checks import PNG_SIGNATURE
+from tools.release_calendar_checks import PNG_SIGNATURE, check_fields
 from tools.release_calendar_evidence import validate_component
 from tools.release_calendar_exports import BROWSERS, EXPORT_ROWS, browser_root
 from tools.release_calendar_plan import COMPONENTS, ROW_COMPONENTS, build_argv
+from tools.release_calendar_restored_state import check_heads, check_revisions, restore_receipt
 from tools.release_evidence import ROOT, artifact
 from tools.run_internal_acceptance import load_catalog
 
@@ -32,19 +33,25 @@ API_IDS = ("export-full-api", "export-custom-api", "export-compact-api")
 GAPS = ("export_full", "export_custom", "independent_recovery")
 
 
-def test_catalog_workflow_and_execution_select_exactly_seven_api_cases_and_three_browsers():
-    rows = {r["id"]: r for r in load_catalog()["scenarios"]}
+def test_export_workflow_schedules_each_pinned_component_once():
     workflow = (ROOT / ".github/workflows/calendar-internal-acceptance.yml").read_text()
-    assert EXPORT_ROWS["independent_recovery"] == EXPORT_ROWS["export_full"]
-    assert EXPORT_ROWS["export_compact"] == ("export-compact-api", "export-compact-browser")
     assert set(BROWSERS) == {"export-full-browser", "export-custom-browser", "export-compact-browser"}
     assert {key for key in COMPONENTS if key.startswith("export-")} == {*API_IDS, *BROWSERS}
     for key in (*API_IDS, *BROWSERS):
         assert workflow.splitlines().count("          - " + key) == 1
-    for key, components in EXPORT_ROWS.items():
-        assert ROW_COMPONENTS[key] == components
-        assert rows[key]["default_status"] == "pending"
-        assert [cmd[6] for cmd in rows[key]["argv_templates"]] == list(components)
+
+
+@pytest.mark.parametrize("key,components", tuple(EXPORT_ROWS.items()))
+def test_export_catalog_uses_the_execution_plan(key, components):
+    rows = {r["id"]: r for r in load_catalog()["scenarios"]}
+    assert ROW_COMPONENTS[key] == components
+    assert rows[key]["default_status"] == "pending"
+    assert [cmd[6] for cmd in rows[key]["argv_templates"]] == list(components)
+
+
+def test_seven_distinct_api_cases_and_no_double_counting():
+    assert EXPORT_ROWS["independent_recovery"] == EXPORT_ROWS["export_full"]
+    assert EXPORT_ROWS["export_compact"] == ("export-compact-api", "export-compact-browser")
     nodes = [node for key in API_IDS for node in COMPONENTS[key]["selectors"]]
     assert len(set(nodes)) == len(nodes) == 7
     assert [len(COMPONENTS[key]["selectors"]) for key in API_IDS] == [2, 2, 3]
@@ -145,6 +152,20 @@ def test_browser_inventory_denies_cross_scope_or_unlisted_leftover_database(tmp_
 def test_flags_require_an_actual_boolean(bad):
     with pytest.raises(ValueError, match="restore_performed"):
         check_fields({"restore_performed": bad}, {"restore_performed": True})
+
+
+@pytest.mark.parametrize("missing", ["initial_world", "simulation_slot_match_state", "player_sporting_state"])
+def test_empty_source_cannot_claim_a_played_run(missing):
+    content = dict.fromkeys(["initial_world", "simulation_slot_match_state", "player_sporting_state"], {})
+    revision = SimpleNamespace(revision_id="head")
+    archive = SimpleNamespace(envelope=SimpleNamespace(selected_head_revision_id="head"),
+                              revisions=[revision])
+    revision.payload_json = json.dumps({"content": content})
+    played_head(archive)
+    del content[missing]
+    revision.payload_json = json.dumps({"content": content})
+    with pytest.raises(ValueError, match="played-match components"):
+        played_head(archive)
 
 
 def test_retained_run_cannot_substitute_heads_viewer_or_saved_bytes():

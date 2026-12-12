@@ -247,14 +247,23 @@ def fixture(tmp_path, kind="worker"):
     return root, report
 
 
-def mutate_http(root, report, role, change, *, both=True):
-    for process in report["processes"] if both else report["processes"][:1]:
+def _mutate_http_processes(root, processes, role, change):
+    for process in processes:
         ref = process["http"][role]
         capture = load(root, ref)
         change(capture)
         process["http"][role] = put(root, ref["path"], capture)
         states = {name: load(root, reference)["response"] for name, reference in process["http"].items()}
         process["snapshot_sha256"] = hashed(states)
+
+
+def mutate_http(root, report, role, change):
+    _mutate_http_processes(root, report["processes"], role, change)
+    persist(root, report)
+
+
+def mutate_first_process_http(root, report, role, change):
+    _mutate_http_processes(root, report["processes"][:1], role, change)
     persist(root, report)
 
 
@@ -382,16 +391,16 @@ def test_rehashed_raw_documents_still_need_actual_positive_facts(tmp_path, role,
 
 def test_rehashing_one_phase_does_not_hide_changed_historical_content(tmp_path):
     root, report = fixture(tmp_path)
-    mutate_http(root, report, "revision:branch-alt:source-before",
-                lambda c: c["response"]["payload"]["content"].update(fixture="changed"), both=False)
+    mutate_first_process_http(root, report, "revision:branch-alt:source-before",
+                              lambda c: c["response"]["payload"]["content"].update(fixture="changed"))
     with pytest.raises(ValueError, match="Saved payload hash"):
         validate_restart_report(root / "result.json", SHA, "worker")
 
 
 def test_rehashed_phase_only_response_drift_is_detected(tmp_path):
     root, report = fixture(tmp_path)
-    mutate_http(root, report, "run",
-                lambda c: c["response"].update(display_name="phase-only drift"), both=False)
+    mutate_first_process_http(root, report, "run",
+                              lambda c: c["response"].update(display_name="phase-only drift"))
     with pytest.raises(ValueError, match="changed authenticated"):
         validate_restart_report(root / "result.json", SHA, "worker")
 

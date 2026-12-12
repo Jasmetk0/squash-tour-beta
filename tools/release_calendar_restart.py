@@ -285,14 +285,11 @@ def require_loopback_base_url(value):
         port = parts.port
     except ValueError as exc:
         raise ValueError("Process URL is not loopback") from exc
-    require(
-        parts.scheme == "http" and parts.hostname == "127.0.0.1"
-        and port is not None and 1 <= port <= 65535
-        and parts.netloc == f"127.0.0.1:{port}"
-        and not (parts.path or parts.query or parts.fragment)
-        and parts.geturl() == value,
-        "Process URL is not loopback",
-    )
+    require((parts.scheme, parts.hostname) == ("http", "127.0.0.1"), "Process URL is not loopback")
+    require(port is not None and 1 <= port <= 65535, "Process URL is not loopback")
+    require(parts.netloc == f"127.0.0.1:{port}", "Process URL is not loopback")
+    require((parts.path, parts.query, parts.fragment) == ("", "", ""), "Process URL is not loopback")
+    require(parts.geturl() == value, "Process URL is not loopback")
 
 
 def validate_restart_report(path: Path, expected_sha: str, kind: str) -> dict:

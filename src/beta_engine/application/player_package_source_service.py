@@ -18,7 +18,7 @@ from sqlalchemy import select, text
 from beta_engine.application.player_package_source_input import (
     MAX_INPUT_BYTES, STAGE_SCHEMA, PlayerPackageSourceError,
     _check_json_depth, _json, _parse_json, apply_field_edits,
-    prepare_stage, validate_edit_batch,
+    pending_table_issues, prepare_stage, validate_edit_batch,
 )
 from beta_engine.application.player_package_source_review import (
     _issue, _pydantic_issues, review_stage_rows, source_identity,
@@ -196,6 +196,9 @@ class PlayerPackageSourceService:
         The original cells/issues remain in earlier staging revisions. Semantic
         errors are recomputed by preview and cannot be waived by this operation.
         """
+        return self._save_revision(stage_id, expected_revision, document, issues=None)
+
+    def _save_revision(self, stage_id, expected_revision, document, *, issues):
         if not isinstance(document, dict):
             raise PlayerPackageSourceError("invalid_document", "Candidate must be an object")
         _check_json_depth(document)
@@ -208,8 +211,8 @@ class PlayerPackageSourceService:
             state = {
                 **previous, "revision": expected_revision + 1,
                 "previous_fingerprint": canonical_hash(previous),
-                "document": deepcopy(document), "issues": [],
-                "correction_kind": "explicit_document_revision",
+                "document": deepcopy(document), "issues": issues or [],
+                "correction_kind": "explicit_document_revision" if issues is None else "field_revision",
             }
             self._store_stage(
                 session, state, session.get(PlayerPackageStageModel, stage_id)
@@ -222,7 +225,7 @@ class PlayerPackageSourceService:
         """Patch server-owned JSON values without browser number round-tripping.
 
         Only the explicitly addressed fields change. A second revision check in
-        revise_stage closes the race between the read and the transactional write.
+        _save_revision closes the race between the read and the transactional write.
         """
         validate_edit_batch(edits)
         stage = self.get_stage(stage_id)
@@ -235,7 +238,9 @@ class PlayerPackageSourceService:
             )
         # get_stage already returns a detached copy; no persistence is touched yet.
         apply_field_edits(document, edits)
-        return self.revise_stage(stage_id, expected_revision, document=document)
+        return self._save_revision(
+            stage_id, expected_revision, document, issues=pending_table_issues(stage, edits),
+        )
 
     def revise_stage_json(
         self, stage_id: str, expected_revision: int, *, document_json: str

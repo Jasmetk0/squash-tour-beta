@@ -16,6 +16,7 @@ on:
       - 'docs/HISTORY_INTERNAL_ACCEPTANCE.md'
       - 'docs/CALENDAR_SEMANTICS_ACCEPTANCE.md'
       - 'docs/EXPORT_INTERNAL_ACCEPTANCE.md'
+      - 'docs/SHELL_INTERNAL_ACCEPTANCE.md'
   workflow_dispatch:
 
 permissions:
@@ -57,7 +58,7 @@ jobs:
           echo "$RUNNER_TEMP/calendar-guards-venv/bin" >> "$GITHUB_PATH"
       - name: Test selection, evidence validation and cold-process guards
         run: |
-          GITHUB_EVENT_NAME=internal_calendar_acceptance python -m pytest tests/tools/test_calendar_acceptance.py tests/tools/test_release_calendar_history.py tests/tools/test_release_calendar_semantics.py tests/tools/test_calendar_import_gap.py tests/tools/test_release_calendar_evidence.py tests/tools/test_release_calendar_restart.py tests/tools/test_release_calendar_baseline.py tests/tools/test_release_calendar_exports.py --maxfail=1 --durations=10 --junitxml="$RUNNER_TEMP/calendar-guards/junit.xml"
+          GITHUB_EVENT_NAME=internal_calendar_acceptance python -m pytest tests/tools/test_calendar_acceptance.py tests/tools/test_release_calendar_history.py tests/tools/test_release_calendar_semantics.py tests/tools/test_calendar_import_gap.py tests/tools/test_release_calendar_evidence.py tests/tools/test_release_calendar_restart.py tests/tools/test_release_calendar_baseline.py tests/tools/test_release_calendar_exports.py tests/tools/test_release_calendar_shell.py --maxfail=1 --durations=10 --junitxml="$RUNNER_TEMP/calendar-guards/junit.xml"
       - name: Retain advisory analysis details for this and the preceding candidate
         if: always()
         timeout-minutes: 3
@@ -251,11 +252,12 @@ jobs:
           - export-full-browser
           - export-custom-browser
           - export-compact-browser
+          - shell-1000-browser
     env:
       BROWSER_COMPONENT: ${{ matrix.component }}
     needs: guards
     runs-on: ubuntu-latest
-    # Each script retains its original TERM/kill deadline.
+    # Archive and W80 keep their deadlines. The Shell gets 20 minutes for the driver.
     # This outer budget also includes dependency installation and artifact upload.
     timeout-minutes: 25
     steps:
@@ -293,7 +295,7 @@ jobs:
           fi
       - name: Run the selected unchanged browser driver and validate evidence
         run: |
-          python -m tools.run_calendar_acceptance --expected-sha "$ACCEPTANCE_SHA" --component "$BROWSER_COMPONENT" --output "$RUNNER_TEMP/calendar-$BROWSER_COMPONENT" --environment-note "GitHub hosted Ubuntu, Python 3.11, Node 20, real Chromium. Original per-driver budget; Windows reference remains pending."
+          python -m tools.run_calendar_acceptance --expected-sha "$ACCEPTANCE_SHA" --component "$BROWSER_COMPONENT" --output "$RUNNER_TEMP/calendar-$BROWSER_COMPONENT" --environment-note "GitHub hosted Ubuntu, Python 3.11, Node 20, real Chromium. Component-specific budget. Windows reference remains pending."
       - name: Show browser outcome and failure details
         if: always()
         run: |
@@ -311,6 +313,12 @@ jobs:
           for log in sorted(root.glob("*.log")):
               print(str(log))
               print("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-80:]))
+          if os.environ["BROWSER_COMPONENT"] == "shell-1000-browser":
+              for name in ("api.log", "web.log", "failure.txt"):
+                  log = root / "browser" / name
+                  if log.is_file():
+                      print(name)
+                      print("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-25:]))
           PY
       - name: Preserve browser input, screenshots, logs and SQLite
         if: always()

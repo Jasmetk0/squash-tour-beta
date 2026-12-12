@@ -1,7 +1,7 @@
 {
   "schema_version": "prealpha_release_catalog.v1",
   "audit": {
-    "base_sha": "ce1aea32c0be3caa0078559ba9a02e64388adbd5",
+    "base_sha": "e36f72c001a64e4d2a228dc24ce3b11de9a7958d",
     "master_version": 90,
     "audited_at": "2026-12-12",
     "origin_base_sha": "b23afeb8f98c57fa02907094b2f16fa046cfddc5"
@@ -935,30 +935,30 @@
         "Master §31.3",
         "Master §31.41"
       ],
-      "adapter": "command",
+      "adapter": "calendar",
       "default_status": "pending",
       "argv_templates": [
         [
           "{python}",
-          "web/acceptance/prealpha_shell_browser_smoke.py",
-          "--population-size",
-          "1000",
-          "--base-url",
-          "http://127.0.0.1:5173",
-          "--api-url",
-          "http://127.0.0.1:8001",
-          "--artifacts",
-          "{output}/shell-1000"
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "shell-1000-browser",
+          "--output",
+          "{evidence}/shell-1000-browser"
         ]
       ],
       "inputs": [
         "Production API started with scripts/admin_first_tournament_smoke.py --serve on port 8001; actual Vite app on 5173; Chromium; disposable run root",
         "CHROME_BIN must point to an actual Chromium/Chrome executable as in the existing workflow; Playwright installation alone is not this environment contract."
       ],
-      "scope": "Existing Admin shell contracts at the explicitly required checkpoint population scale.",
+      "scope": "Existing Admin Shell in Chromium with 1,000 players. Verify population, Health and sporting W2 Saved rosters and historical forks in the retained SQLite.",
       "limitations": [
         "Default workflow population 64 is iteration evidence, not this 1,000-player pass.",
-        "Application servers must be started as in prealpha-shell-browser.yml."
+        "Linux and free loopback ports 8001 and 5173 required. The wrapper starts and stops both servers.",
+        "Sporting W2 and browser reloads cannot certify a backend restart, official Week Transition, manual-pair browser, W80, FAX or ATP."
       ],
       "blockers": []
     },

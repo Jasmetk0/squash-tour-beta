@@ -19,6 +19,8 @@ Main R32/R16/QF/SF/F. Dobový LA Times 30.10. potvrzuje dokončený zápas prvn�
 
 Úplný TennisTemple Main eviduje 4 Q (D Nestor, A Võsand, M Ruah, N Pereira), 3 WC (D Marcelino, F Roese, J Daher), 1 SE (F Roig). Zbývajících 24 pozic bez vstupní značky nejsou prokázané DA. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny. Absence LL značky neprokazuje nulovou rezervu.
 
+**Kontrola SE dne 12. 12. 2026.** V předchozím týdnu Roig došel do semifinále druhého letošního [Guarujá](guaruja_1992.md). Dokládá to [El País z 27. 10.](https://elpais.com/diario/1991/10/27/deportes/688518007_850215.html) v odstavci o výsledcích z Brazílie. Status SE v Búzios pochází z přepisu následujícího losu. Z předchozího semifinále nelze vyvodit, že nastala kolize s Q nebo že každý semifinalista měl nárok na SE. Jeden takto označený účastník je započten v poli 32, mimo čtyři označené Q.
+
 ### D — Struktura
 
 | Fáze | Zjištění |

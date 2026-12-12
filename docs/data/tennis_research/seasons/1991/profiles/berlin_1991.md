@@ -17,7 +17,7 @@ R32/R16/QF/SF/F dle úplných sekundárních losů. Dobový AP/Washington Post (
 
 ### E — Vstup
 
-EN a SteveGtennis úplné Main přepisy shodně uvádějí 4 Q (Danie Visser, Udo Riglewski, Arnaud Boetsch, Kelly Jones) a 3 WC (Johan Van Herck, Fabrice Santoro, Michael Zoecke). Dobový LA Times přímo potvrzuje Q status finalisty Boetsche. Zbývajících 25 pozic bez vstupní značky nejsou doložené DA. Pozorované značky nenahrazují nominální kvóty; absence LL značky neznamená nulovou nominální rezervu. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny.
+EN a SteveGtennis úplné Main přepisy shodně uvádějí 4 Q (Danie Visser, Udo Riglewski, Arnaud Boetsch, Kelly Jones) a 3 WC (Johan Van Herck, Fabrice Santoro, Michael Zoecke). Dobový LA Times přímo potvrzuje Q status finalisty Boetsche. Tentýž hráč je v bezprostředně navazujícím [Lyonu](montpellier.md) v sekundárním přepisu označen SE. V Berlíně zůstává kvalifikantem. Pozdější značka se vztahuje pouze na nový los. Zbývajících 25 pozic bez vstupní značky nejsou doložené DA. Pozorované značky nenahrazují nominální kvóty; absence LL značky neznamená nulovou nominální rezervu. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny.
 
 ### D — Struktura
 

@@ -19,6 +19,8 @@ Main R32/R16/QF/SF/F. Dobový Le Monde (vydání 20.10.) potvrzuje dokončená Q
 
 Úplný EN Main eviduje 4 Q (Éric Winogradsky, Steve DeVries, Yahiya Doumbia, Tom Nijssen), 3 WC (Olivier Delaître, Frédéric Fontang, Yannick Noah) a 2 SE (Arnaud Boetsch, Christo van Rensburg). AP přímo potvrzuje WC finalisty Delaîtra. Zbývajících 23 pozic bez vstupní značky nejsou prokázané DA. Pozorované 2 SE nedokládají obecný nominální předpis; nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny.
 
+**Kontrola obou SE dne 12. 12. 2026.** V týdnu od 7. 10. byli oba označení hráči finalisty jiných soutěží. U Boetsche to dokládá [Berlín](berlin_1991.md) včetně dobové zprávy o jeho postupu z Q. U van Rensburga to podporuje [Tel Aviv](tel_aviv_1996.md) s rozporem o datu. Lyon začínal 14. 10. Jde o časově možné návaznosti. Bez výslovného rozhodnutí, data uzávěrky a rozpisu kvalifikace z nich nelze určit, zda kolize splnila předpis pro SE. Oba hráči jsou započteni jednou mezi 32 účastníky, mimo čtyři označené Q.
+
 ### D — Struktura
 
 | Fáze | Zjištění |

@@ -13,7 +13,7 @@ ATP roční archiv 21.–27.10.1991, SteveGtennis kalendář začátek 21.10., E
 
 ### H — Harmonogram
 
-Main R32/R16/QF/SF/F. El Mundo Deportivo 24.10.1991, str. 55, uvádí kompletní výsledky osmi zápasů R16 a další dvojice QF; relativní datum v tisku svědčí pro odehrání R16 nejpozději 23.10., nikoli nutně původní plán nebo přesný místní den každého zápasu. Plánovaná okna jednotlivých kol Main/Q a přestávek neověřena.
+Main R32/R16/QF/SF/F. El Mundo Deportivo 24.10.1991, str. 55, uvádí kompletní výsledky osmi zápasů R16 a další dvojice QF; relativní datum v tisku svědčí pro odehrání R16 nejpozději 23.10., nikoli nutně původní plán nebo přesný místní den každého zápasu. El País 27. 10. (GUAII91-SF) dokládá dokončení obou semifinále před publikací. Jedním z poražených byl Francisco Roig, kterého v následujícím týdnu přepis [Búzios](buzios_1992.md) uvádí se značkou SE. Datum vydání v Evropě neurčuje místní den SF. Plánovaná okna jednotlivých kol Main/Q a přestávek neověřena.
 
 ### E — Vstup
 
@@ -49,5 +49,6 @@ EN ročník, FR historie a SteveGtennis kalendář uvádějí 125000 USD; dobov�
 - [El Mundo Deportivo 24.10.1991, str. 55](https://hemeroteca-paginas.mundodeportivo.com/EMD01/HEM/1991/10/24/MD19911024-055.pdf#page=1) — dobový sken vizuálně zkontrolován; fond 150K, výsledky R16 a dvojice QF. [Diário da Manhã 11.11.1991, PDF str. 14](https://hemeroteca.ihgg.org/publicacoes/DIARIO_DA_MANHA/1991/11/DIARIO_DA_MANHA_1991_11_11.pdf#page=14) — dobový text potvrzuje název Bliss Cup a titul Frany, obrazové vykreslení selhalo. PDF hash nezískán.
 - [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Guaruja), [DE historie](https://de.wikipedia.org/wiki/ATP_Guaruj%C3%A1), [SteveGtennis kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991), [Tennistonic](https://tennistonic.com/tournament/atp/2105/Guaruja/) — sekundární kontrola názvu, výsledků, data, povrchu a fondu.
 - [Timeanddate São Paulo 1991](https://www.timeanddate.com/time/change/brazil/sao-paulo?year=1991) — DST od 20.10. [Open Era Rankings](https://openerarankings.com/RankingRules1990) — kandidátní sekundární rekonstrukce z předchozí rešerše, nikoli originální rulebook.
+- GUAII91-SF [El País, 27. 10. 1991](https://elpais.com/diario/1991/10/27/deportes/688518007_850215.html) — odstavec o mužských semifinále v Guarujá v článku o turnaji na Gran Canarii. Zkontrolován text 12. 12. 2026. Zprávu použít jen pro fázi a účast.
 - Priorita: předturnajový program, Q/Main los, dobový rulebook a kompletní výplatní tabulka.
 

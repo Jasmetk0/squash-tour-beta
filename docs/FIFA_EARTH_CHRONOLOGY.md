@@ -225,9 +225,9 @@ jumps and all other original numeric choices remain estimates.
 ### Cook Islands, Fiji, Papua New Guinea and Solomon Islands
 
 The [second calibration model](../config/earth_research/calibration/fifa_fji_png_slb_cok_model_v1.json)
-uses the same generator. The table compares to `e348c028`. The two Pacific
-models together use 26 new context records and five undated assumptions
-from 14 source sections. The recorded annual estimates are retrospective.
+uses the same generator. The table compares to `e348c028`. These first two Pacific
+models introduced 26 context records and five undated assumptions across
+14 source sections. The recorded annual estimates are retrospective.
 An undated history may establish an event year without demonstrating that
 the account was available at the time. Known publication years apply separately.
 
@@ -291,17 +291,93 @@ only from [March 2024](https://inside.fifa.com/legal/news/fifa-publishes-profess
 for development, competition and support. The national sums still differ
 from the report's global totals. No missing value is imputed.
 
+### Samoa, Tonga and Vanuatu
+
+The [third model](../config/earth_research/calibration/fifa_wsm_ton_vut_model_v1.json)
+preserves a separate anchor calendar per dimension. Relative to `d4b75ca3`,
+144 lists lose 156 premature references. These include three Big Count
+measures for two dimensions in each country. The 2006 numerical anchors
+stay fixed. The survey is first cited in 2007. On professional report
+pages 193, 196 and 197 both national counts are null.
+
+| Identity | Later events | Early survey links | Changed lists | Prior only | Medium to low |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Samoa | 78 | 6 | 183 | 78 | 22 |
+| Tonga | 60 | 6 | 130 | 60 | 8 |
+| Vanuatu | 0 | 6 | 78 | 0 | 17 |
+| Total | 138 | 18 | 391 | 138 | 47 |
+
+Another 196 lists gain context only. For 51 lists the changes include
+restricting an undated site-use statement or replacing a youth competition
+reference. Of 2,804 old links, 2,597 remain. The Pacific seed now has 27
+sections with 39 context records and seven undated assumptions in total.
+Context records stay outside empirical calibration. Dated historical
+accounts with no publication year are retrospective. Their use does not
+demonstrate what a contemporary observer knew.
+
+**Samoa.** Both [FFS](https://www.footballsamoa.ws/about-ffs/) and
+[OFC](https://www.oceaniafootball.com/samoa/) date federation formation to
+1968. No earlier rating uses that event. Keep Western Samoa through 1996
+and Samoa from 1997. The [2005 academy report](https://www.oceaniafootball.com/archives-13351/)
+documents premises. Its anniversary wording cannot establish a different
+foundation year. The [October 2008 suspension](https://www.oceaniafootball.com/archives-6581/)
+affected FIFA participation and assistance. The [award of 5 May 2009, p. 3](https://jurisprudence.tas-cas.org/Shared%20Documents/1695.pdf#page=3)
+records reinstatement on 20 December 2008. This account enters in 2009.
+
+The FFS venue chronology dates local competition resumption to September
+2009, consistent with the [season announcement](https://www.oceaniafootball.com/archives-16609/).
+Its detailed account is more specific than the broad inactivity summary.
+The committee decision and implementation dates also differ across sources.
+Keep 2010 reform context separate from the [March 2011 elective congress](https://www.oceaniafootball.com/archives-8831/).
+The numeric downturn cannot establish an all-year shutdown. [Savai’i](https://www.oceaniafootball.com/archives-2465/)
+adds facility context in 2013. National team qualification alone leaves
+domestic competition depth at low confidence.
+
+**Tonga.** The [OFC profile](https://www.oceaniafootball.com/tonga-2/)
+dates the association to 1965. Its aggregate of five Goal projects enters
+only in 2015, the end of the reported 2002–2015 period. The [2004 notice](https://www.oceaniafootball.com/archives-10755/)
+announced the Atele opening. [OFC's later account](https://www.oceaniafootball.com/cms/wp-content/uploads/2017/02/OFC-Activity-Report-2004-2006.pdf#page=14)
+corroborates it. The [2009 Just Play pilot](https://www.oceaniafootball.com/archives-10173/)
+does not establish the planned programme's reach. [Cyclone damage](https://www.oceaniafootball.com/futsal-court-bears-brunt-of-storm/)
+in 2018 leaves local access and support uncertain. The 2018–19 confidence
+window is a project judgement. No repair date or nationwide stoppage is assumed.
+[FIFA's 2020 report](https://inside.fifa.com/advancing-football/fifa-forward/news/a-new-home-for-football-in-tonga)
+dates the Vava’u opening and distinguishes island popularity from national
+interest. OFC's undated description of both sites in use is retained only
+in the 2026 snapshot. This removes 18 references from 2020–25 without
+assigning a publication date.
+
+**Vanuatu.** Preserve New Hebrides through 1979 and the [1934 lineage](https://www.oceaniafootball.com/vanuatu/)
+as territorial history. The [2005 premises](https://www.oceaniafootball.com/archives-17687/)
+had unfinished accommodation. The [OFC activity report](https://www.oceaniafootball.com/cms/wp-content/uploads/2017/02/OFC-Activity-Report-2008.pdf#page=14)
+distinguishes selection in 2008 from [documented residential training in 2009](https://www.oceaniafootball.com/archives-5749/).
+The later OFC profile calls the 2016 event U-19. Both the
+[semifinal](https://www.oceaniafootball.com/vanuatu-seal-u-20-world-cup-spot-with-late-drama/)
+and [final](https://www.oceaniafootball.com/new-zealand-seal-sixth-title/)
+accounts identify an OFC U-20 Championship qualifying for the following
+year's FIFA U-20 World Cup. Retain the original profile observation for
+traceability. Remove all 33 annual uses of that label. Use the dated
+account for youth development and support only. No senior strength is
+inferred from a youth result or a single club finalist.
+
+The [2022 club announcement](https://ccmariners.com.au/news/mariners-sign-experienced-vanuatu-international-brian-kaltak/)
+establishes one signing without proving national precedence. The
+[2023 FIFA account](https://inside.fifa.com/organisation/president/news/fifa-president-visits-fifa-forward-development-projects-in-vanuatu)
+documents Freshwater investment in millions of USD and an academy pathway.
+The [2024 account](https://inside.fifa.com/advancing-football/fifa-forward/news/milestone-tournament-delivered-in-vanuatu-with-the-help-of-fifa-forward)
+documents tournament use. The repeated USD 4.15 million concerns one project.
+
 ### Combined result
 
-The 22 histories retain all 9,504 numeric values and their interpolation
-endpoints. Across the package there are 332 sources, 335 datasets and
-2,127 records including 85 project assumptions. All 108,000 ratings remain
-estimates (85,406 low and 22,594 medium). Of these, 24,863 have only project
+The 25 histories retain all 10,800 numeric values and their interpolation
+endpoints. Across the package there are 345 sources, 348 datasets and
+2,142 records including 87 project assumptions. All 108,000 ratings remain
+estimates (85,453 low and 22,547 medium). Of these, 25,001 have only project
 assumptions in their annual lists. This includes retrospective models with
 later calibration inputs. It does not imply the complete absence of research.
 
-The original end-year screen still flags 22,115 links with a later observation
-year or period end and 1,514 with a later report year across 23,195 ratings.
+The original end-year screen still flags 21,977 links with a later observation
+year or period end and 1,496 with a later report year across 23,051 ratings.
 These totals include periods that cover the year being rated. They cannot
 be interpreted as a count of historical errors.
 
@@ -360,7 +436,7 @@ The structural tests regenerate each dataset and manifest from the FIFA
 seed via `scripts.normalize_fifa_structural_events`. The package test checks
 the installed seed against its source and compares the rebuilt files byte
 for byte using the existing compact serialization for structural data and
-the original calibration filenames. The Run test selects the 22 reviewed
+the original calibration filenames. The Run test selects the 25 reviewed
 countries from the real document, saves to SQLite and reopens it. The first
 3,024 entries are compared with the original prototype. Only the explanatory
 text on the 1984 prototype anchor changed.
@@ -381,8 +457,15 @@ Unlike the European models, an exact anchor year has one endpoint. The
 first Pacific model reproduces all 56 half-tenths with half-up rounding.
 Use the same five-field procedure for COK, FJI, PNG and SLB on
 `e348c028345ed430dd3946564f0ba2660ce11ae2`. This checks 1,728 more entries,
-including 86 half-tenths. All 49 regenerated Pacific research files are
-checked against the repository. The integration test verifies package
+including 86 half-tenths. Use the same procedure for TON, VUT and WSM at
+`d4b75ca3a91a3181949ea939b3eb795df6ee34c5`. For these 1,296 entries, each
+dimension has its own knots. Binary64 linear interpolation, multiplying the
+delta by the elapsed fraction before adding the start, then rounding to the
+nearest tenth reproduces all 92 mathematical half-tenths. Decimal half-up
+would instead change VUT elite support in 1989 from 5.1 to 5.2 and WSM
+popularity in 2001 from 5.9 to 6.0. The independent digest covers both
+values and the endpoint arrays. All 91 regenerated Pacific research files
+are checked against the repository. The integration test verifies package
 copies against the production builder.
 
 A changed fingerprint can conflict with an older import of the same built-in

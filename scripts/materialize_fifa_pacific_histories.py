@@ -1,4 +1,4 @@
-"""Rebuild seven Pacific histories from reviewed evidence and fixed anchors."""
+"""Rebuild ten Pacific histories from reviewed evidence and fixed anchors."""
 from __future__ import annotations
 
 import argparse
@@ -6,6 +6,7 @@ import hashlib
 import json
 from bisect import bisect_left
 from decimal import Decimal, ROUND_HALF_UP
+from math import floor
 from pathlib import Path
 
 from beta_engine.application.earth_package_builder import (
@@ -24,7 +25,11 @@ from scripts.audit_fifa_history import RESEARCH, citation_timing
 from scripts.build_fifa_observation_identity_resolutions import build_resolution_sets
 
 SEED = RESEARCH.parent / "observations/fifa_pacific_chronology_v1.json"
-MODELS = ("fifa_asm_pyf_ncl_model_v1.json", "fifa_fji_png_slb_cok_model_v1.json")
+MODELS = (
+    "fifa_asm_pyf_ncl_model_v1.json",
+    "fifa_fji_png_slb_cok_model_v1.json",
+    "fifa_wsm_ton_vut_model_v1.json",
+)
 GENERATOR = "scripts/materialize_fifa_pacific_histories.py"
 TERRITORIES = {
     "ASM": "American Samoa",
@@ -34,6 +39,9 @@ TERRITORIES = {
     "FJI": "Fiji",
     "PNG": "Papua New Guinea",
     "SLB": "Solomon Islands",
+    "TON": "Kingdom of Tonga",
+    "VUT": "Vanuatu",
+    "WSM": "Samoa",
 }
 PROFESSIONAL_FIELDS = {"professional_male_players_reported", "professional_clubs_reported"}
 SURVEY_FIELDS = {
@@ -104,37 +112,76 @@ def reviewed_inputs():
         yield source, dataset, manifest
 
 
+# These three histories use all three participation measures for both
+# popularity and access. Keep the narrower survey mappings of earlier batches.
+ISLAND_CODES = {"WSM", "TON", "VUT"}
+ISLAND_CONTEXT = {
+    "federation_foundation", "federation_foundation_lineage", "association_affiliation",
+    "football_popularity_context", "participation_geography_context", "football_facility_use",
+    "regional_technical_centre", "national_stadium_upgrade", "governance_discontinuity",
+    "governance_recovery", "senior_competition_qualification", "national_academy_active",
+    "national_academy_pilot", "talent_pathway_context", "technical_programme_context",
+    "first_professional_player_context", "ofc_champions_league_runner_up",
+    "ofc_nations_cup_runner_up",
+}
+
+
 def _check_input(code, name, obs, direct):
     if obs.source_id in {"fifa-big-count-2006", "fifa-professional-2023"}:
         professional = name in {"development_quality", "competition_quality", "elite_support"}
         source = "fifa-professional-2023" if professional else "fifa-big-count-2006"
+        fields = SURVEY_FIELDS.get(name, ())
+        if code in ISLAND_CODES:
+            fields = (
+                SURVEY_FIELDS["squash_popularity"] | SURVEY_FIELDS["squash_access"]
+                if name in {"squash_popularity", "squash_access"} else ()
+            )
         if (
             direct.get(obs.observation_id) != code
             or obs.earth_country_code not in (None, code)
             or obs.source_id != source
             or obs.observation_year != (2023 if professional else 2006)
-            or obs.measurement_type not in SURVEY_FIELDS.get(name, ())
+            or obs.measurement_type not in fields
             or obs.numeric_value is None
         ):
             raise ValueError(f"{code}: invalid survey identity or measure for {name}")
-    elif (
-        obs.earth_country_code != code
-        or obs.measurement_type not in {
-            "structural_event", "football_structural_event", "football_cultural_context",
-            "football_access_development_context", "football_support_context",
-            "football_access_context",
-        }
-        or obs.observation_year is None
-        or obs.numeric_value is not None
-    ):
+        return
+    if obs.earth_country_code != code:
+        raise ValueError(f"{code}: invalid local context for {name}")
+    if obs.measurement_type == "fifa_goal_projects":
+        if (
+            code != "TON" or name not in {"development_quality", "elite_support"}
+            or obs.observation_year is not None
+            or (obs.period_start_year, obs.period_end_year) != (2002, 2015)
+            or obs.unit != "projects" or obs.numeric_value != 5
+        ):
+            raise ValueError(f"{code}: invalid project period or count")
+        return
+    if obs.measurement_type == "national_stadium_forward_investment":
+        if (
+            code != "VUT" or name not in {"squash_access", "development_quality", "elite_support"}
+            or obs.observation_year != 2023 or obs.unit != "million_usd" or obs.numeric_value != 4.15
+        ):
+            raise ValueError(f"{code}: invalid stadium investment")
+        return
+    if obs.observation_year is None or obs.numeric_value is not None:
+        raise ValueError(f"{code}: invalid local context for {name}")
+    if code in ISLAND_CODES and obs.measurement_type in ISLAND_CONTEXT:
+        return
+    if obs.measurement_type not in {
+        "structural_event", "football_structural_event", "football_cultural_context",
+        "football_access_development_context", "football_support_context", "football_access_context",
+    }:
         raise ValueError(f"{code}: invalid local context for {name}")
 
 
 def _annual_evidence(policy, candidates, prior, year, conflicts):
     # A disputed event can supply context only once both accounts are eligible.
+    snapshot = policy.get("snapshot_only", ())
     eligible = {
         obs.observation_id: obs for obs in candidates
-        if citation_timing(obs, year) in {"dated_context", "report_by_year"}
+        if (year == 2026 or obs.observation_id not in snapshot)
+        and citation_timing(obs, year) in {"dated_context", "report_by_year"}
     }
     for first, second in conflicts:
         if first not in eligible or second not in eligible:
@@ -158,14 +205,40 @@ def _annual_evidence(policy, candidates, prior, year, conflicts):
     return available, "medium" if medium else "low", policy["notes"][str(note_year)]
 
 
-def _interpolate(anchors, endpoints, index, year):
-    left = Decimal(str(anchors[str(endpoints[0])][index]))
-    if len(endpoints) == 1:
-        return float(left)
-    lo, hi = endpoints
-    right = Decimal(str(anchors[str(hi)][index]))
+def _anchor_series(model, spec):
+    # Some batches share dates across all six dimensions. The Samoa, Tonga
+    # and Vanuatu histories have independent years even within one country.
+    series = {}
+    for index, name in enumerate(GAME_ATTRIBUTE_NAMES):
+        if "anchor_values" in spec:
+            raw = {year: row[index] for year, row in spec["anchor_values"].items()}
+        else:
+            raw = spec["ratings"][name]["anchors"]
+        anchors = {int(year): value for year, value in raw.items()}
+        knots = sorted(anchors)
+        if not knots or (knots[0], knots[-1]) != (1955, 2026):
+            raise ValueError(f"{model['model_id']}: incomplete anchors for {name}")
+        series[name] = (anchors, knots)
+    return series
+
+
+def _interpolate(series, year, mode):
+    anchors, knots = series
+    right = bisect_left(knots, year)
+    if knots[right] == year:
+        return float(anchors[year]), [year]
+    lo, hi = knots[right - 1:right + 1]
+    if mode == "binary64_linear_nearest_tenth":
+        # Preserve the order of operations needed to match the old values.
+        # Decimal half-up instead changes VUT 1989 and WSM 2001 by 0.1.
+        left = float(anchors[lo])
+        value = left + (float(anchors[hi]) - left) * ((year - lo) / (hi - lo))
+        return floor(value * 10 + 0.5) / 10, [lo, hi]
+    if mode != "decimal_half_up":
+        raise ValueError(f"Unknown interpolation mode: {mode}")
+    left, right = Decimal(str(anchors[lo])), Decimal(str(anchors[hi]))
     value = (left * (hi - year) + right * (year - lo)) / (hi - lo)
-    return float(value.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+    return float(value.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)), [lo, hi]
 
 
 def build_histories(bundle: EarthResearchBundle) -> dict[str, CountryRatingHistory]:
@@ -213,25 +286,27 @@ def _model_histories(model, observations, direct):
             ids = policy["observation_ids"]
             if any((first in ids) != (second in ids) for first, second in conflicts):
                 raise ValueError(f"{code}: incomplete pair of disputed dates")
+            if not set(policy.get("snapshot_only", ())).issubset(ids):
+                raise ValueError(f"{code}: unknown snapshot observation")
             candidates[name] = [observations[key] for key in ids]
             for obs in candidates[name]:
                 _check_input(code, name, obs, direct)
 
-        anchors = spec["anchor_values"]
-        knots = sorted(map(int, anchors))
-        if (knots[0], knots[-1]) != (1955, 2026):
-            raise ValueError(f"{code}: incomplete Pacific anchor range")
+        series = _anchor_series(model, spec)
+        mode = model.get("interpolation", "decimal_half_up")
+        changes = spec.get("entity_changes", {})
+        frame = spec
         years = {}
         for year in range(1955, 2027):
-            right = bisect_left(knots, year)
-            endpoints = [year] if knots[right] == year else knots[right - 1:right + 1]
+            frame = changes.get(str(year), frame)
             ratings = {}
-            for index, name in enumerate(GAME_ATTRIBUTE_NAMES):
+            for name in GAME_ATTRIBUTE_NAMES:
+                value, endpoints = _interpolate(series[name], year, mode)
                 evidence, confidence, rationale = _annual_evidence(
                     spec["ratings"][name], candidates[name], prior, year, conflicts
                 )
                 ratings[name] = {
-                    "value": _interpolate(anchors, endpoints, index, year),
+                    "value": value,
                     "method": "derived_estimate",
                     "confidence": confidence,
                     "source_ids": list(dict.fromkeys(obs.source_id for obs in evidence)),
@@ -241,8 +316,8 @@ def _model_histories(model, observations, direct):
                     "calibration_model_id": model["model_id"],
                 }
             years[year] = {
-                "historical_entity": spec["entity"],
-                "territory_mapping_note": spec["territory_note"],
+                "historical_entity": frame["entity"],
+                "territory_mapping_note": frame["territory_note"],
                 "ratings": ratings,
             }
         histories[code] = CountryRatingHistory(

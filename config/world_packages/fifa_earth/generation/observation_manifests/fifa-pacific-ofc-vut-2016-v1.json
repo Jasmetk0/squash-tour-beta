@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-pacific-ofc-vut-2016-v1",
+  "source_id": "fifa-pacific-ofc-vut-2016",
+  "relative_path": "observations/normalized/fifa_pacific_ofc_vut_2016_v1.json",
+  "sha256": "02956768aeb60046e75943148b7f309ad65010d6d69b21cd98b365761ea18f7e",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": "7557fc42f22725f1c7786fb32b74014938ef49008fd34f092ab4297472ff47e2",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py"
+}

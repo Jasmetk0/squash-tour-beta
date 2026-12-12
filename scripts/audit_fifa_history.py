@@ -26,6 +26,21 @@ REPORT_YEARS = {
     "ofc-fiji-referees-history": 2014,
     "fifa-pacific-ofc-png-2006": 2006,
     "fifa-pacific-fifa-balance": 2021,
+    "ofc-samoa-savaii-2013": 2013,
+    "fifa-tonga-vavau-2020": 2020,
+    "fifa-vanuatu-forward-2023": 2023,
+    "fifa-pacific-ofc-wsm-2005": 2005,
+    "fifa-pacific-ofc-wsm-2008": 2008,
+    "fifa-pacific-cas-wsm-2009": 2009,
+    "fifa-pacific-ofc-wsm-2011": 2011,
+    "fifa-pacific-ofc-ton-2004": 2004,
+    "fifa-pacific-ofc-ton-2009": 2009,
+    "fifa-pacific-ofc-ton-2018": 2018,
+    "fifa-pacific-ofc-vut-2005": 2005,
+    "fifa-pacific-ofc-vut-2009": 2009,
+    "fifa-pacific-ofc-vut-2016": 2016,
+    "fifa-pacific-mariners-vut-2022": 2022,
+    "fifa-pacific-fifa-vut-2024": 2024,
 }
 # The FTF dates publication of the league's founding act to December 1970.
 OBSERVATION_REPORT_YEARS = {"fifa-pacific-ftf-history-v1#pyf-league-1969": 1970}

@@ -83,6 +83,21 @@ def variant(root, seed, original, archived):
     args = ["--archive-seasons"] if archived else []
     migration = json.loads(run(folder, "migrate", "season", "l5-migrate", src, db, *args)[-1])
     assert migration["revision_id"] == seed["revision"]
+    store = L5Store(db)
+    try:
+        rid = seed["revision"]
+        header = store.read_header("run", rid, migration["root"])
+        source = store.get_json(header["components"]["initial_world"])
+        state = source["state"]
+        assert state["source_fingerprint"] == seed["provenance"]["pool"]
+        official = SavedRankingSource("run", "branch", "branch", rid, migration["root"]).read(store, 1)[0]
+        print(json.dumps({"w2": {"archive": archived, "initial_world": source["fingerprint"],
+                                "bootstrap": state["bootstrap_fingerprint"],
+                                "ranking": official.fingerprint, "tour": header["tour_fingerprint"],
+                                "checkpoint": header["checkpoint_fingerprint"],
+                                "components": header["components"]}}, sort_keys=True), flush=True)
+    finally:
+        store.close()
     reports = {}
     head = migration["root"]
     for phase in ("prepare", "draw", "adopt", "recover", "partial", "play", "publish", "audit"):
@@ -131,7 +146,7 @@ def test_1040_same_input(tmp_path):
     from tests.experiment_gen2.test_g2_fax_saved import run, sha
 
     ref, l2 = tmp_path / "source.sqlite", tmp_path / "l2.sqlite"
-    seed = json.loads(run(tmp_path, "seed", "fax_seed", ref, "--population", 1040, "--pair")[-1])
+    seed = json.loads(run(tmp_path, "seed", "fax_runtime_probe", ref)[-1])
     run(tmp_path, "extract", "season", "l2-replay", ref, l2, "--start-seq", "1000",
         "--compress", "--log", tmp_path / "l2.jsonl")
     # Include any uncheckpointed WAL pages just once. The two migrations
@@ -168,5 +183,12 @@ def test_1040_same_input(tmp_path):
     print(json.dumps(comparison, sort_keys=True), flush=True)
     for mid, diff in list(details.items())[:12]:
         print(json.dumps({"changed_match": mid, "details": diff}), flush=True)
+    # The control run should be repeatable on the exact reference interpreter.
+    # A new runtime is compared separately. Do not equate different HTTP worlds.
+    if seed["provenance"]["python"] == "3.11.16":
+        assert seed["payload"] == "7ae1a7a29730289a720b050ea65fd6fda69c113ee3aec522979f97e950c15bf0"
+        assert a["prepare"]["start"] == "711961eb353f727f937cdb4480a27524813494c60e514ead5943c66996fa8ada"
+        assert a["publish"]["w14"] == "bdc37a5cb27e5b4fb06be19bfc695d29b0d33e0d8c931cfe0c96d0ee8672bc74"
+        assert a["publish"]["end"] == "95be0447148d7e1992202044ae3db2b803945afe3fe6d4d71aa85212c9b97834"
     assert not details, "A storage option changed sporting inputs or play"
     assert rows_a == rows_b and accepts_a == accepts_b

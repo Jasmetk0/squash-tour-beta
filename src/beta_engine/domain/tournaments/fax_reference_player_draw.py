@@ -17,9 +17,16 @@ from beta_engine.domain.tournaments.draw_input_authority import (
 )
 from beta_engine.domain.tournaments.entry_field import TournamentEntryFieldCapacity
 from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
+    build_fax_finals_bracket_topology,
     build_fax_reference_bracket_topology,
 )
 from beta_engine.domain.tournaments.models import SeasonCalendarEvent
+
+
+FINALS_DRAW_INPUT_VERSIONS = frozenset({
+    "tournament_draw_input_authority.v10",
+    "tournament_draw_input_authority.v11",
+})
 
 
 def fax_reference_entry_capacity(
@@ -46,9 +53,9 @@ class FaxReferencePlayerDraw(FrozenInput):
     authorities must be loaded through their normal authenticated stores.
     """
 
-    schema_version: Literal["fax_reference_player_draw.v1"] = (
-        "fax_reference_player_draw.v1"
-    )
+    schema_version: Literal[
+        "fax_reference_player_draw.v1", "fax_reference_player_draw.v2"
+    ] = "fax_reference_player_draw.v1"
     source_binding_scope: Literal["current_copied_calendar_geometry"] = (
         "current_copied_calendar_geometry"
     )
@@ -61,10 +68,24 @@ class FaxReferencePlayerDraw(FrozenInput):
 
     @model_validator(mode="after")
     def validate_source_draw(self) -> FaxReferencePlayerDraw:
-        topology = build_fax_reference_bracket_topology(self.source_event)
+        finals = self.schema_version == "fax_reference_player_draw.v2"
+        if finals and self.draw_input.schema_version not in FINALS_DRAW_INPUT_VERSIONS:
+            raise ValueError("Main-only FAX source requires a Finals Draw Input")
+        topology = (
+            build_fax_finals_bracket_topology(self.source_event)
+            if finals
+            else build_fax_reference_bracket_topology(self.source_event)
+        )
         if self.draw_input.event_id != topology.source_event_id:
             raise ValueError("FAX Draw Input references another source Edition")
-        if self.draw_input.capacity != fax_reference_entry_capacity(self.source_event):
+        capacity = (
+            TournamentEntryFieldCapacity.for_main_entrant_count(
+                main_entrant_count=topology.main.source_main_entrants
+            )
+            if finals
+            else fax_reference_entry_capacity(self.source_event)
+        )
+        if self.draw_input.capacity != capacity:
             raise ValueError(
                 "FAX Draw Input changes source entrant/WC/BYE/Q capacities"
             )
@@ -79,7 +100,9 @@ class FaxReferencePlayerDraw(FrozenInput):
             raise ValueError(
                 "FAX initial Draw requires the complete real source-sized field"
             )
-        if self.draw_input.schema_version not in {
+        if finals and self.draw_input.main_seed_count != self.source_event.seeds_count:
+            raise ValueError("Finals Draw Input changes source seed count")
+        if not finals and self.draw_input.schema_version not in {
             "tournament_draw_input_authority.v3",
             "tournament_draw_input_authority.v12",
         }:

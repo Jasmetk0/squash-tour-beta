@@ -64,10 +64,28 @@ jobs:
           echo "e363c70136c437c02cae3a7f4f955de6e325d54f0e7277a52594d44e216023f9  $zip" | sha256sum --check
           unzip -q "$zip" -d "$RUNNER_TEMP/probe-input"
           rm -- "$zip"
-          db="$RUNNER_TEMP/probe-input/test_native_following_editions0/pair.db"
-          test -f "$db"
-          test ! -s "$db-wal"
-          test ! -s "$db-journal"
+          mapfile -d '' -t databases < <(find "$RUNNER_TEMP/probe-input" -type f -name pair.db -print0)
+          if [[ "${#databases[@]}" != 1 ]]; then
+            find "$RUNNER_TEMP/probe-input" -maxdepth 3 -type f -name '*.db*' -print
+            echo "Expected a unique retained pair.db, found ${#databases[@]}" >&2
+            exit 1
+          fi
+          db="${databases[0]}"
+          ls -l -- "$db"*
+          if [[ -s "$db-wal" || -s "$db-journal" ]]; then
+            python - "$db" <<'PY'
+          from contextlib import closing
+          from pathlib import Path
+          import sqlite3
+          import sys
+
+          source = Path(sys.argv[1])
+          with closing(sqlite3.connect(source.resolve().as_uri() + "?mode=ro", uri=True)) as reader:
+              with closing(sqlite3.connect(source.with_name("sealed-w4.db"))) as snapshot:
+                  reader.backup(snapshot)
+          PY
+            db="$(dirname "$db")/sealed-w4.db"
+          fi
           sha256sum "$db" > "$RUNNER_TEMP/probe-result/source.sha256"
           echo "FAX_W4_DB=$db" >> "$GITHUB_ENV"
       - name: Inspect the Saved input through the production Admin API

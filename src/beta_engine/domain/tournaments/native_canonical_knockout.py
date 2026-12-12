@@ -141,8 +141,8 @@ def saved_ranked_point_table(event):
 
 
 def validate_ranked_publication_week(week):
-    if week.calendar.weeks_per_year != 61 or week.season_index >= 50:
-        raise ValueError("Canonical Ranked awards require the existing 61-week ranking clock")
+    if week.calendar.weeks_per_year not in (52, 61) or week.season_index >= 50:
+        raise ValueError("Canonical Ranked awards require a supported 52- or 61-week ranking clock")
     if week.ordinal + 1 == week.calendar.weeks_per_year * week.calendar.season_count:
         raise ValueError("Canonical Ranked awards require a following publication week")
 

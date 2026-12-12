@@ -156,3 +156,85 @@ def test_w5_player_still_has_turn_pro_date_after_retiring(case, pid):
     assert player.tour_entry_week.ordinal == 0
     with pytest.raises(ValueError, match="active professional"):
         _require_available_draw_players(life, draw)
+
+
+def _other_main(*, eid="other", branch="b", start=0, candidates=None):
+    from beta_engine.application.native_entry_validation import ConcurrentMain
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.domain.tournaments.opening_main import AnnouncedOpeningMain, OpeningMainTiming
+    from beta_engine.domain.tournaments.prestart_entry import ANNOUNCEMENT, PublicAnnouncement
+
+    def at(offset):
+        return entry_position(RunCalendar.fax_default(), offset)
+
+    timing = OpeningMainTiming(announcement=at(-1), main_open=at(start), draw=at(6))
+    notice = PublicAnnouncement(
+        schema_version=ANNOUNCEMENT, event_id=eid, run_id="r", branch_id=branch,
+        record_id="n", effective=at(-1), provenance="test", source_fingerprint="7" * 64,
+        edition_version="8" * 64, timing_fingerprint=canonical_hash(timing.model_dump(mode="json")),
+    )
+    return ConcurrentMain(
+        binding=AnnouncedOpeningMain(timing=timing, announcement=notice),
+        play=at(7), candidates={"Q": "7" * 64, "A": "8" * 64} if candidates is None else candidates,
+        source_fingerprint="f" * 64,
+    )
+
+
+def test_one_player_can_apply_to_two_distinct_play_weeks_in_one_slot(case):
+    resolved, batch, field = close_native_qualification(**case, concurrent_main=_other_main())
+    assert len({v.source_slot_fingerprint for v in resolved.validations}) == 1
+    assert {v.source_slot_fingerprint for v in resolved.validations} == {resolved.slot.fingerprint}
+    assert sorted((s.event_id, s.player_id, s.entry_window) for s in batch.submissions) == [
+        ("event", "Q", "qualification"), ("event", "Y", "qualification"),
+        ("other", "A", "main"), ("other", "Q", "main"),
+    ]
+    assert field.direct_main_player_ids == ("A", "B")
+    assert field.qualification_player_ids == ("Q", "C")
+    assert field.below_qualification_cut_player_ids == ("X", "Y")
+    reversed_main = _other_main(candidates={"A": "8" * 64, "Q": "7" * 64})
+    assert close_native_qualification(**case, concurrent_main=reversed_main) == (resolved, batch, field)
+
+
+@pytest.mark.parametrize("changes", [
+    {"eid": "event"}, {"branch": "other"}, {"start": 1},
+    {"candidates": {"A": "6" * 64}}, {"candidates": {"absent": "7" * 64}},
+])
+def test_bad_concurrent_decision_rejects_complete_slot(case, changes):
+    with pytest.raises(ValueError):
+        close_native_qualification(**case, concurrent_main=_other_main(**changes))
+
+
+def test_opening_notice_is_public_only_from_the_signed_opening_command():
+    from beta_engine.domain.tournaments.opening_main import opening_publication
+    from beta_engine.domain.tournaments.calendar_tour import turn_pro_home_opportunities
+
+    calendar = RunCalendar.fax_default()
+    week = entry_position(calendar, 0).model_dump(mode="json")
+    event = {
+        "kind": "opening_edition_announced", "week": week,
+        "announced_edition_ids": ["FAX-ACCEPT-WT-012"], "name": "Test",
+        "category": "PLATINUM", "host_country": "CZE",
+        "main_open": entry_position(calendar, 1).model_dump(mode="json"),
+        "play_week": entry_position(calendar, 8).model_dump(mode="json"),
+    }
+    receipt = Record(
+        request={"command": {"action": "resolve-live-entry", "data": {"scope": "fax-opening-week.v1"}}},
+        result={"action": "resolve-live-entry", "entry": {
+            "schema_version": "fax_opening_week.v1", "opening_public_event": dict(event, private=True),
+            "week": week, "validation": {"secret": "not public"},
+            "preannounced_hosts": [{"host_country": "SWE", "play_week": entry_position(calendar, 1).model_dump(mode="json")}],
+        }},
+    )
+    state = Record(receipts=(receipt,), editions=())
+    assert opening_publication(state) == event
+    for ordinal in (0, 1, 8, 9):
+        opportunity = turn_pro_home_opportunities(
+            state, entry_position(calendar, ordinal), {"home": "CZE", "earlier": "SWE", "away": "GER"}
+        )
+        expected = {"home": True} if 1 <= ordinal <= 8 else {}
+        if ordinal == 1:
+            expected["earlier"] = True
+        assert opportunity == expected
+    receipt.request["command"]["data"] = {}
+    with pytest.raises(ValueError, match="public event"):
+        opening_publication(state)

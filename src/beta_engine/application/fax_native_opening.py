@@ -320,6 +320,8 @@ def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
         for row in payload["content"]["calendar_tour_authority"]["state"]["editions"]
     }
     week = tour["week"]["week"]
+    if following == ELEVEN_NOTICE and (week == 2 or not tour.get("receipts")):
+        raise ValueError(f"Resolve and Save the complete W{week} Entry slot before Draws")
     ids = list(plan["edition_ids"]) if week == 1 else []
     if following:
         ids.extend(

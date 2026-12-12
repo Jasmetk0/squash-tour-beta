@@ -4,6 +4,8 @@ from beta_engine.application.fax_opening_history import (
     FIRST_LIVE,
     OPENING_MAIN,
     confirmed_opening_mains,
+    following_plan,
+    opening_events,
     regular_entry_sources,
 )
 from beta_engine.application.fax_opening_main_review import (
@@ -12,11 +14,34 @@ from beta_engine.application.fax_opening_main_review import (
 )
 from beta_engine.application.fax_reference_entry_schedule import operations_due
 from beta_engine.application.native_entry_validation import ConcurrentMain
+from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.entries import EntryTarget
 from beta_engine.domain.run_packages import canonical_hash
-from beta_engine.domain.tournaments.prestart_entry import edition_version
+from beta_engine.domain.tournaments.prestart_entry import confirmed_binding, edition_version
 from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+
+
+def _announced_hosts(packages, week, entities, bindings):
+    """Only still-relevant, individually authenticated prestart announcements."""
+    rows = []
+    for event, entity, _ in opening_events(packages, week, following=following_plan(packages)):
+        play = entry_position(week.calendar, event.start_season_week - 1)
+        if play.ordinal <= week.ordinal:
+            continue
+        notice = confirmed_binding(packages, entity, play).announcement
+        rows.append((notice, event, play))
+    for eid, (binding, play) in bindings.items():
+        rows.append((binding.announcement, entities[eid][1], play))
+    return [
+        {
+            "event_id": notice.event_id,
+            "notice_fingerprint": notice.fingerprint,
+            "host_country": event.host_country,
+            "play_week": play.model_dump(mode="json"),
+        }
+        for notice, event, play in sorted(rows, key=lambda row: row[0].event_id)
+    ]
 
 
 def simultaneous_operations(payload, world, state, life, command, *, choices):
@@ -77,6 +102,7 @@ def simultaneous_operations(payload, world, state, life, command, *, choices):
     )
     operations = {
         "opening_public_event": public_event,
+        "preannounced_hosts": _announced_hosts(packages, week, entities, bindings),
         "announcement_edition_version": edition_version(entity),
         "opening_review_fingerprint": proof["review_fingerprint"],
         "historical_slot_fingerprint": proof["historical_slot_fingerprint"],

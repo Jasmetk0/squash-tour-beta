@@ -907,6 +907,8 @@ class L5Runtime(L2Runtime):
         return None
 
     def _preview_slot(self, command, decoder):
+        if self.fax and command.command_id.startswith("fax-"):
+            raise ValueError("Command ID reserved for the FAX calendar")
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
         return super()._preview_slot(command, decoder)
@@ -920,7 +922,8 @@ class L5Runtime(L2Runtime):
         return super().preview(command)
 
     def _preview_general(self, command):
-        if self.fax and command.action == "create-edition" and command.data.get("edition_id") in self.fax.events:
+        if self.fax and (command.command_id.startswith("fax-") or
+                         (command.action == "create-edition" and command.data.get("edition_id") in self.fax.events)):
             raise ValueError("Edition reserved by the Run FAX calendar")
         prepared = super()._preview_general(command)
         if self.fax and command.action in {"transition", "season-transition"}:
@@ -1247,6 +1250,9 @@ class L5Runtime(L2Runtime):
 
     def _save_parts(self):
         """Component manifests, summary and step blobs of the revision Save would write."""
+        if self.fax:
+            from beta_engine.experiment_gen2.fax_entry import check_save
+            check_save(self)
         with self._step_scope():
             tour_manifest = self.tour_manifest(self.state, physical=True)
             cp_manifest = self.cp_manifest(self.cp, physical=True)
@@ -1367,6 +1373,8 @@ class L5Runtime(L2Runtime):
 
     # ================================================================ fork / restore
     def fork(self, new_pointer_id, revision_id, *, display_name=None):
+        if self.fax:
+            raise G2Unsupported("FAX cannot remap a sporting owner onto an inherited pointer")
         if self.pending:
             raise ValueError("Fork requires a clean Working Draft")
         self._check_head()

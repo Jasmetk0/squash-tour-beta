@@ -3,9 +3,11 @@
 Only the marked disposable calendar is supported. Stage the notice in the
 transition being committed. Never edit a prior transition or the v4 Edition.
 """
+
 from __future__ import annotations
 
 import os
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Literal
 
@@ -38,6 +40,7 @@ from beta_engine.experiment_gen2.fax_draw import (
     position,
     saved_plan,
 )
+from beta_engine.experiment_gen2.fax_rows import SLOT, SavedRows
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 from beta_engine.infrastructure.db.tournament_application_submissions import (
@@ -45,8 +48,14 @@ from beta_engine.infrastructure.db.tournament_application_submissions import (
     record_valid_application_submission_batch,
 )
 
-STAGES = {6: "fax-main", 7: "fax-close-main", 8: "fax-qualification", 12: "fax-draw",
-          13: "fax-main", 14: "fax-close-main"}
+STAGES = {
+    6: "fax-main",
+    7: "fax-close-main",
+    8: "fax-qualification",
+    12: "fax-draw",
+    13: "fax-main",
+    14: "fax-close-main",
+}
 ACTIONS = {*STAGES.values(), "adopt-saved-draw"}
 
 
@@ -68,10 +77,16 @@ class Calendar:
         return tuple(eid for eid, event in self.events.items() if event.season_week == target)
 
     def notices(self, week):
-        return [{"edition_id": eid, "name": self.events[eid].event_name,
-                 "event": self.events[eid].model_dump(mode="json"),
-                 "package": self.calendar.run_package_state_fingerprint, "projection": self.calendar.fingerprint}
-                for eid in self.ids(week + 8)]
+        return [
+            {
+                "edition_id": eid,
+                "name": self.events[eid].event_name,
+                "event": self.events[eid].model_dump(mode="json"),
+                "package": self.calendar.run_package_state_fingerprint,
+                "projection": self.calendar.fingerprint,
+            }
+            for eid in self.ids(week + 8)
+        ]
 
     def refresh(self, rt):
         all_rows = load_saved_application_submissions(rt.payload, run_id=rt.run_id, branch_id=rt.branch_id)
@@ -80,20 +95,31 @@ class Calendar:
 
 def load(rt):
     raw = rt.payload["content"].get(PACKAGE) or {}
-    marked = any(p.get("provenance", {}).get("adapter") == "experiment.gen2.fax-w13.v1"
-                 for p in raw.get("state", {}).get("package_versions", []))
+    marked = any(
+        p.get("provenance", {}).get("adapter") == "experiment.gen2.fax-w13.v1"
+        for p in raw.get("state", {}).get("package_versions", [])
+    )
     if not marked and KEY not in rt.payload["content"]:
         return None
-    if (not marked or os.getenv("G2_FAX_V4") != "1" or not rt.k27_enabled
-            or rt.pointer_id != rt.branch_id or rt.clock.start_year != 2000 or rt.clock.weeks_per_year != 61):
+    if (
+        not marked
+        or os.getenv("G2_FAX_V4") != "1"
+        or not rt.k27_enabled
+        or rt.pointer_id != rt.branch_id
+        or rt.clock.start_year != 2000
+        or rt.clock.weeks_per_year != 61
+    ):
         raise ValueError("FAX needs its marked calendar, G2_FAX_V4=1, K-27 and an owned L5 root")
     packages = load_saved_run_package_state(rt.payload, run_id=rt.run_id, branch_id=rt.branch_id)
-    version, = (v for v in packages.package_versions if v.package_id == "calendar-2000-2001")
+    (version,) = (v for v in packages.package_versions if v.package_id == "calendar-2000-2001")
     selected = version.provenance["selected"]
     if selected not in [[f"FAX-ACCEPT-WT-{n:03}" for n in group] for group in ((17, 27), (17, 18, 26, 27))]:
         raise ValueError("Unexpected FAX selection")
-    if any(e.provenance != "package" or e.content_fingerprint != e.source_baseline_fingerprint
-           for e in packages.entities if e.source_package_id == version.package_id):
+    if any(
+        e.provenance != "package" or e.content_fingerprint != e.source_baseline_fingerprint
+        for e in packages.entities
+        if e.source_package_id == version.package_id
+    ):
         raise ValueError("FAX requires unmodified Run package entities")
     calendar = CalendarPackageRunAdapter.project_calendar(packages, package_id="calendar-2000-2001")
     events = {e.event_id: e for e in calendar.calendar.events if e.event_id in selected}
@@ -102,9 +128,12 @@ def load(rt):
     for eid, event in events.items():
         target = 13 if eid.endswith(("017", "018")) else 20
         geometry = ("GOLD", 24, 16) if eid.endswith(("017", "027")) else ("PLATINUM", 32, 24)
-        if ((event.category, event.main_draw_size, event.qualification_draw_size) != geometry
-                or (event.ranking_status, event.season_week, str(event.season)) != ("ranked", target, "2000/2001")
-                or event.event_level_overrides["native_announcement_week"] != position(rt, target - 8).model_dump(mode="json")):
+        if (
+            (event.category, event.main_draw_size, event.qualification_draw_size) != geometry
+            or (event.ranking_status, event.season_week, str(event.season)) != ("ranked", target, "2000/2001")
+            or event.event_level_overrides["native_announcement_week"]
+            != position(rt, target - 8).model_dump(mode="json")
+        ):
             raise ValueError("Unexpected FAX event or timing")
     fax = Calendar(calendar, events)
     fax.refresh(rt)
@@ -117,6 +146,8 @@ def preview_transition(rt, preview, successor):
         raise ValueError("FAX scope ends at W14 and requires a Saved week before transition")
     if week in STAGES and f"fax-w{week}" not in rt.receipt_ids:
         raise ValueError("Missing reviewed FAX stage before transition")
+    if week in STAGES:
+        verify(rt)
     if week == 12 and not all(rt.history_edition(eid) for eid in rt.fax.ids(13)):
         raise ValueError("Each Saved FAX draw must be adopted before W13")
     notices = rt.fax.notices(successor.week.week)
@@ -132,17 +163,64 @@ def stage_notices(rt, tour):
     if not notices:
         return tour
     tr = tour.transitions[-1]
-    if (tr.target_week != tour.week or tr.completed_week != rt.cp.week
-            or tour.receipts[-1].result["impact"]["fax_announcements"] != notices):
+    if (
+        tr.target_week != tour.week
+        or tr.completed_week != rt.cp.week
+        or tour.receipts[-1].result["impact"]["fax_announcements"] != notices
+    ):
         raise ValueError("Unreviewed FAX notice")
-    event = dict(tr.public_event, fax_announcements=notices,
-                 announced_edition_ids=[*tr.public_event["announced_edition_ids"],
-                                        *(n["edition_id"] for n in notices)])
+    event = dict(
+        tr.public_event,
+        fax_announcements=notices,
+        announced_edition_ids=[
+            *tr.public_event["announced_edition_ids"],
+            *(n["edition_id"] for n in notices),
+        ],
+    )
     finished = tr.model_copy(update={"public_event": event})
     return tour.model_copy(update={"transitions": (*tour.transitions[:-1], finished)})
 
 
-def _notice(rt, week):
+def _saved_sources(rt):
+    """Look up the Save immediately after each reviewed HEAD on this exact path."""
+    headers = {}
+    rid, root = rt.head_id, rt.head_root
+    while rid is not None:
+        header = rt.store.read_header(rt.run_id, rid, root)
+        if (
+            header["branch_id"] != rt.branch_id
+            or header["sporting_branch_id"] != rt.branch_id
+            or header["components"][PACKAGE] != rt.manifest_digests[PACKAGE]
+        ):
+            raise G2IntegrityError("Foreign FAX history or changed Run calendar")
+        headers[header["parent_revision_id"]] = header
+        if header["kind"] == "g2_l5_migration":
+            if KEY in header["components"]:
+                raise G2IntegrityError("FAX cannot import a prepared draw")
+            return headers
+        rid, root = header["parent_revision_id"], header["parent_root"]
+    raise G2IntegrityError("FAX requires its original L5 migration")
+
+
+def _committed(rt, headers, receipt):
+    command = receipt.request["command"]
+    header = headers.get(command["expected_saved_head"])
+    if (
+        header is None
+        or len(header["steps"]) != 1
+        or rt.store.get_blob(header["steps"][0]) != u_text(receipt.request)
+    ):
+        raise G2IntegrityError("FAX receipt does not match the reviewed Saved step")
+    parent = rt.store.read_header(rt.run_id, header["parent_revision_id"], header["parent_root"])
+    if (
+        command["expected_tour_fingerprint"] != parent["tour_fingerprint"]
+        or command["expected_checkpoint_fingerprint"] != parent["checkpoint_fingerprint"]
+    ):
+        raise G2IntegrityError("FAX receipt has a different sporting source")
+    return header
+
+
+def _notice(rt, week, headers=None):
     transitions = rt.state.transitions
     found = next((t for t in transitions if t.target_week == position(rt, week)), None)
     if found is None:
@@ -152,16 +230,32 @@ def _notice(rt, week):
                 found = tr
                 break
     notices = rt.fax.notices(week)
-    if (not found or found.public_event.get("fax_announcements") != notices
-            or any(found.public_event["announced_edition_ids"].count(row["edition_id"]) != 1 for row in notices)
-            or rt.receipt_ids.get(found.command_id).result["impact"].get("fax_announcements") != notices):
+    if (
+        not found
+        or found.public_event.get("fax_announcements") != notices
+        or any(found.public_event["announced_edition_ids"].count(row["edition_id"]) != 1 for row in notices)
+        or rt.receipt_ids.get(found.command_id).result["impact"].get("fax_announcements") != notices
+    ):
         raise ValueError("Missing or altered original public FAX announcement")
+    if headers is not None:
+        from beta_engine.experiment_gen2.l2 import TOUR_KEY
+
+        header = _committed(rt, headers, rt.receipt_ids.get(found.command_id))
+        manifest = rt.store.get_json(header["components"][TOUR_KEY])
+        original = manifest["seqs"]["tour.transitions"]["window"][-1]
+        if CalendarTourTransition.model_validate_json(rt.store.get_blob(original)) != found:
+            raise G2IntegrityError("Announcement differs from its original transition Save")
     return canonical_hash(found.public_event)
 
 
 def _batch(rt, week, cmd, notice):
-    if (week not in STAGES or cmd.action != STAGES[week] or cmd.command_id != f"fax-w{week}"
-            or cmd.edition_id is not None or (week == 12 and cmd.data)):
+    if (
+        week not in STAGES
+        or cmd.action != STAGES[week]
+        or cmd.command_id != f"fax-w{week}"
+        or cmd.edition_id is not None
+        or (week == 12 and cmd.data)
+    ):
         raise ValueError("FAX operation is outside its reviewed stage")
     if week == 12:
         return None
@@ -174,7 +268,9 @@ def _batch(rt, week, cmd, notice):
     roster = {p.player_id for p in life.players if p.status == "active" and p.age >= 15}
     if when == rt.cp.week and life.fingerprint != rt.state.lifecycle_fingerprint:
         raise ValueError("FAX applications require the owned current lifecycle")
-    proof = canonical_hash({"notice": notice, "lifecycle": life.fingerprint, "command": cmd.model_dump(mode="json")})
+    proof = canonical_hash(
+        {"notice": notice, "lifecycle": life.fingerprint, "command": cmd.model_dump(mode="json")}
+    )
     seen, submissions = set(), []
     for eid in events:
         players = cmd.data["players"][eid]
@@ -185,30 +281,56 @@ def _batch(rt, week, cmd, notice):
                 raise ValueError("Duplicate or ineligible FAX applicant")
             seen.add(pid)
             require_professional_for_entry(life, pid, when)
-            submissions.append(Submission(
-                schema_version="tournament_application_submission_authority.v2",
-                application_id=f"{eid}:{pid}", run_id=rt.run_id, branch_id=rt.branch_id,
-                event_id=eid, player_id=pid, entry_window="qualification" if week == 8 else "main",
-                submission_week=when, decision_slot_ordinal=2,
-                nr_tie_break_token=canonical_hash({"run": rt.run_id, "branch": rt.branch_id, "player": pid}),
-                validation_authority_id=cmd.command_id, validation_authority_fingerprint=proof,
-                provenance=f"Reviewed FAX entry by {cmd.operator_label}, {cmd.audit_reason}"))
+            submissions.append(
+                Submission(
+                    schema_version="tournament_application_submission_authority.v2",
+                    application_id=f"{eid}:{pid}",
+                    run_id=rt.run_id,
+                    branch_id=rt.branch_id,
+                    event_id=eid,
+                    player_id=pid,
+                    entry_window="qualification" if week == 8 else "main",
+                    submission_week=when,
+                    decision_slot_ordinal=2 if week in (6, 7, 8) else 1,
+                    nr_tie_break_token=canonical_hash(
+                        {"run": rt.run_id, "branch": rt.branch_id, "player": pid}
+                    ),
+                    validation_authority_id=cmd.command_id,
+                    validation_authority_fingerprint=proof,
+                    provenance=f"Reviewed FAX entry by {cmd.operator_label}, {cmd.audit_reason}",
+                )
+            )
     return Batch.from_submissions(tuple(submissions))
 
 
 def _component(rt, commands, submissions):
-    if len({s.application_id for s in submissions}) != len(submissions):
+    if len({(rt.fax.events[s.event_id].season_week, s.player_id) for s in submissions}) != len(submissions):
         raise ValueError("Repeated Main or Q application")
-    events = {eid: materialize(rt, event, submissions, commands)
-              for eid, event in rt.fax.events.items() if event.season_week - 7 in commands}
-    return {"schema_version": "experiment.gen2.fax.v1", "run_id": rt.run_id, "branch_id": rt.branch_id,
-            "package": rt.fax.calendar.run_package_state_fingerprint, "events": events}
+    rows = SavedRows()
+    events = {
+        eid: materialize(rt, event, submissions, commands, rows)
+        for eid, event in rt.fax.events.items()
+        if event.season_week - 7 in commands
+    }
+    slots = rows.component()
+    return (
+        {
+            "schema_version": "experiment.gen2.fax.v1",
+            "run_id": rt.run_id,
+            "branch_id": rt.branch_id,
+            "package": rt.fax.calendar.run_package_state_fingerprint,
+            "events": events,
+            "slots": slots["fingerprint"] if slots else None,
+        },
+        slots,
+    )
 
 
 def verify(rt):
     """Validate all reached cuts, including closed history and the actual W12 source."""
     now = rt.cp.week.week
-    notices = {w: _notice(rt, w) for w in (5, 12) if w <= now}
+    headers = _saved_sources(rt)
+    notices = {w: _notice(rt, w, headers) for w in (5, 12) if w <= now}
     commands, submissions = {}, ()
     for week in STAGES:
         receipt = rt.receipt_ids.get(f"fax-w{week}")
@@ -219,6 +341,21 @@ def verify(rt):
         if week > now:
             raise G2IntegrityError("Future FAX receipt")
         cmd = FaxCommit.model_validate(receipt.request).command
+        header = _committed(rt, headers, receipt)
+        stored = rt.store.get_json(header["components"][KEY])
+        if canonical_hash(stored) != receipt.result["impact"]["component"]:
+            raise G2IntegrityError("Altered FAX component at an earlier cut")
+        if week in (7, 14):
+            from beta_engine.domain.rankings.calendar_official import (
+                CalendarOfficialRankingSnapshot,
+            )
+            from beta_engine.experiment_gen2.l2 import TOUR_KEY
+
+            manifest = rt.store.get_json(header["components"][TOUR_KEY])
+            digest = manifest["seqs"]["tour.rankings"]["window"][-1]
+            original = CalendarOfficialRankingSnapshot.model_validate_json(rt.store.get_blob(digest))
+            if original != rt.ranking_at(position(rt, week).ordinal):
+                raise G2IntegrityError("FAX ranking differs from its Saved opening publication")
         commands[week] = cmd
         batch = _batch(rt, week, cmd, notices[5 if week <= 12 else 12])
         if batch:
@@ -226,23 +363,49 @@ def verify(rt):
     if submissions != rt.fax.submissions:
         raise G2IntegrityError("FAX applications differ from the original decisions")
     if commands:
-        expected = _component(rt, commands, submissions)
-        if (u_text(expected) != rt.comp_texts.get(KEY) or u_text(expected) != u_text(rt.payload["content"].get(KEY))
-                or rt.receipt_ids.get(f"fax-w{max(commands)}").result["impact"]["component"] != canonical_hash(expected)):
+        expected, slots = _component(rt, commands, submissions)
+        if u_text(slots) != u_text(rt.payload["content"].get(SLOT)) or (
+            slots and u_text(slots) != rt.comp_texts.get(SLOT)
+        ):
+            raise G2IntegrityError("Saved tournament rows differ from their validated inputs")
+        if (
+            u_text(expected) != rt.comp_texts.get(KEY)
+            or u_text(expected) != u_text(rt.payload["content"].get(KEY))
+            or rt.receipt_ids.get(f"fax-w{max(commands)}").result["impact"]["component"]
+            != canonical_hash(expected)
+        ):
             raise G2IntegrityError("FAX authority differs from its applications, ranking or draw")
-    elif KEY in rt.comp_texts:
+    elif KEY in rt.comp_texts or SLOT in rt.comp_texts:
         raise G2IntegrityError("FAX authority without receipts")
     for eid in rt.fax.ids(13):
         authority = rt.history_edition(eid)
         receipt = rt.receipt_ids.get("fax-adopt-" + eid)
         if not authority and not receipt and now <= 12:
             continue
-        if not authority or not receipt or not authority.canonical_binding or authority.created_command_id != receipt.command_id:
+        if (
+            not authority
+            or not receipt
+            or not authority.canonical_binding
+            or authority.created_command_id != receipt.command_id
+        ):
             raise G2IntegrityError("Missing FAX adoption evidence")
         binding = authority.canonical_binding
         plan = saved_plan(rt, eid, binding.saved_revision_id, binding.saved_content_hash)
-        if (plan != binding.plan(authority.draw) or receipt.request["command"]["expected_saved_head"] != binding.saved_revision_id
-                or receipt.result["impact"]["source_plan"] != plan.fingerprint):
+        cmd = FaxCommit.model_validate(receipt.request).command
+        expected = {
+            "event_id": eid,
+            "season": str(plan.source.source_event.season),
+            "schedule": binding.schedule.model_dump(mode="json"),
+            "source_plan_fingerprint": plan.fingerprint,
+        }
+        if (
+            plan != binding.plan(authority.draw)
+            or cmd.expected_saved_head != binding.saved_revision_id
+            or cmd.action != "adopt-saved-draw"
+            or u_text(cmd.data) != u_text(expected)
+            or receipt.result["impact"]["source_root"] != binding.saved_content_hash
+            or receipt.result["impact"]["source_plan"] != plan.fingerprint
+        ):
             raise G2IntegrityError("Adoption does not reproduce the Saved draw")
     return commands
 
@@ -250,38 +413,75 @@ def verify(rt):
 def review(rt, command):
     rt._check_head()
     cmd = FaxCommand.model_validate(command.model_dump(mode="json"))
-    if (cmd.expected_saved_head != rt.head_id or cmd.expected_checkpoint_fingerprint != rt.cp_fp
-            or cmd.expected_tour_fingerprint != rt.tour_fingerprint or cmd.edition_id is not None
-            or rt.state.slot_cursor or cmd.command_id in rt.receipt_ids
-            or saved_native_closure(rt.payload, branch_id=rt.branch_id, calendar=rt.clock)):
+    if (
+        cmd.expected_saved_head != rt.head_id
+        or cmd.expected_checkpoint_fingerprint != rt.cp_fp
+        or cmd.expected_tour_fingerprint != rt.tour_fingerprint
+        or cmd.edition_id is not None
+        or rt.state.slot_cursor
+        or cmd.command_id in rt.receipt_ids
+        or saved_native_closure(rt.payload, branch_id=rt.branch_id, calendar=rt.clock)
+    ):
         raise ValueError("Stale, duplicate or closed FAX source")
     if cmd.action != "adopt-saved-draw" and rt.pending:
         raise ValueError("Save the prior FAX step first")
     header = rt.store.read_header(rt.run_id, rt.head_id, rt.head_root)
-    for name in (PACKAGE, SUBS, KEY):
+    for name in (PACKAGE, SUBS, KEY, SLOT):
         if name in header["components"]:
             text = rt.store.get_blob(header["components"][name])
             if text != rt.comp_texts[name] or u_text(rt.payload["content"][name]) != text:
                 raise ValueError("FAX input differs from its Saved revision")
+    if load(rt) != rt.fax:
+        raise G2IntegrityError("Altered in-memory calendar or submissions")
     commands = verify(rt)
-    planned, batch, component = rt.state, None, None
+    planned, batch, component, slots = rt.state, None, None, None
     if cmd.action == "adopt-saved-draw":
         authority = adopt(rt, cmd)
         planned = planned.model_copy(update={"editions": (*planned.editions, authority)})
-        impact = {"edition": authority.edition.model_dump(mode="json"), "source_root": rt.head_root,
-                  "source_plan": authority.canonical_binding.source_plan_fingerprint,
-                  "draw": authority.draw.fingerprint}
+        impact = {
+            "edition": authority.edition.model_dump(mode="json"),
+            "source_root": rt.head_root,
+            "source_plan": authority.canonical_binding.source_plan_fingerprint,
+            "draw": authority.draw.fingerprint,
+        }
     else:
         week = rt.cp.week.week
         batch = _batch(rt, week, cmd, _notice(rt, 5 if week <= 12 else 12))
         commands[week] = cmd
-        component = _component(rt, commands, rt.fax.submissions + (batch.submissions if batch else ()))
-        impact = {"component": canonical_hash(component), "batch": batch.fingerprint if batch else None,
-                  "events": {eid: canonical_hash(data) for eid, data in component["events"].items()}}
-    preview = {"schema_version": "experiment.gen2.fax.preview.v1", "run_id": rt.run_id, "branch_id": rt.branch_id,
-               "command": cmd.model_dump(mode="json"), "week": rt.cp.week.model_dump(mode="json"), "impact": impact}
+        component, slots = _component(rt, commands, rt.fax.submissions + (batch.submissions if batch else ()))
+        impact = {
+            "component": canonical_hash(component),
+            "batch": batch.fingerprint if batch else None,
+            "events": {eid: canonical_hash(data) for eid, data in component["events"].items()},
+        }
+        if week in (7, 14):
+            impact["ranking"] = rt.state.rankings[-1].fingerprint
+            impact["direct"] = {eid: component["events"][eid]["direct"] for eid in rt.fax.ids(week + 6)}
+        if week == 12:
+            impact["draw_inputs"] = {eid: row["draw_input"] for eid, row in component["events"].items()}
+    preview = {
+        "schema_version": "experiment.gen2.fax.preview.v1",
+        "run_id": rt.run_id,
+        "branch_id": rt.branch_id,
+        "command": cmd.model_dump(mode="json"),
+        "week": rt.cp.week.model_dump(mode="json"),
+        "impact": impact,
+    }
     preview["preview_fingerprint"] = canonical_hash(preview)
-    return preview, planned, batch, component
+    return preview, planned, batch, component, slots
+
+
+def check_save(rt):
+    commands = [request["command"] for request, _ in rt.pending]
+    if not any(cmd["action"] in ACTIONS for cmd in commands):
+        return
+    if commands[0]["action"] == "adopt-saved-draw":
+        adopted = [c["data"]["event_id"] for c in commands if c["action"] == "adopt-saved-draw"]
+        if len(adopted) != len(commands) or sorted(adopted) != sorted(rt.fax.ids(13)):
+            raise ValueError("Save the complete set of adoptions together against the draw HEAD")
+        verify(rt)
+    elif len(commands) != 1:
+        raise ValueError("FAX cuts require individual Saves")
 
 
 def execute(rt, raw, journal):
@@ -295,9 +495,9 @@ def execute(rt, raw, journal):
     if found:
         if u_text(found.request) != u_text(raw):
             raise ValueError("FAX command ID collision")
-        return found.result
+        return deepcopy(found.result)
     with rt._step_scope():
-        preview, planned, batch, component = review(rt, cmd)
+        preview, planned, batch, component, slots = review(rt, cmd)
         if preview["preview_fingerprint"] != request.expected_preview_fingerprint:
             raise ValueError("Stale FAX confirmation")
         result = {"command_id": cmd.command_id, "impact": preview["impact"]}
@@ -310,6 +510,8 @@ def execute(rt, raw, journal):
             change = rt._increment(tour, {}, cmd)
             if component:
                 change[KEY] = {"text": u_text(component)}
+            if slots and rt.comp_texts.get(SLOT) != u_text(slots):
+                change[SLOT] = {"text": u_text(slots)}
             if journal:
                 rt._journal(raw, change)
             rt.mirror.session.commit()
@@ -320,4 +522,4 @@ def execute(rt, raw, journal):
     rt._accept(tour, {}, change)
     rt.pending.append((raw, change))
     rt.draft_version += 1
-    return result
+    return deepcopy(result)

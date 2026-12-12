@@ -15,17 +15,17 @@ ATP roční archiv i ITF výslovně 9.–15.7.1990 místně. Dobový LA Times 10
 
 | Fáze | Kapacita / struktura | Důkaz |
 |---|---|---|
-| Main singles | 32 hráčů, 8 seedů, bez BYE | EN úplný los, Stevegtennis, Tennis.esp.br 32 účastníků |
+| Main singles | 32 hráčů, 8 nominálních seedů, bez BYE | EN úplný los, Stevegtennis, Tennis.esp.br 32 účastníků |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
 | Vstupy podle zdroje | 4 Q, 3 WC, 2 LL, 23 ostatních | EN vstupní značky; Stevegtennis potvrzuje Q/WC, LL značky neuvádí |
 | Q singles | kapacita, počet kol a nominální postupy neověřeny | ATP/ITF Q los nezískán |
 | Main doubles (kontext) | 16 párů | EN/DE |
 
-Main pozice 1-based od horního okraje: Q 5/11/21/28 (Apell, Båthman, Henricsson, Kristiansson), WC 2/12/27 (Enqvist, Utgren, Kulti), LL 13/17 (M. Nilsson, J. Carlsson). Q Henricsson, oba LL a WC Utgren/Kulti dosáhli R16. Všech osm seedů obsazeno. Ostatní pozice nejsou automaticky DA. Nominální DA/Q/WC/SE/PR/LL, Q kapacita a kola, Q WC a seedy, uzávěrky a losovací termíny neověřeny. Q32 při čtyřech postupech by znamenalo 4×8, tři kola (16+8+4 uzlů); pouze podmíněná geometrie, nikoli důkaz Q32.
+Main pozice 1-based od horního okraje: Q 5/11/21/28 (Apell, Båthman, Henricsson, Kristiansson), WC 2/12/27 (Enqvist, Utgren, Kulti), LL 13/17 (M. Nilsson, J. Carlsson). Q Henricsson, oba LL a WC Utgren/Kulti dosáhli R16. Sedm identifikovaných čísel nasazení; č. 5 je v citovaném EN seznamu označeno N/A. Nejde o důkaz původního počtu skutečně nasazených ani identity případného náhradníka. Ostatní pozice nejsou automaticky DA. Nominální DA/Q/WC/SE/PR/LL, Q kapacita a kola, Q WC a seedy, uzávěrky a losovací termíny neověřeny. Q32 při čtyřech postupech by znamenalo 4×8, tři kola (16+8+4 uzlů); pouze podmíněná geometrie, nikoli důkaz Q32.
 
 **Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-316 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20383). Součet značek v CSV je 4 Q, 3 WC, 25 bez značky (celkem 32). V přepisu jsou dva LL na pozicích 13 a 17. Obě označení v CSV chybějí, počty Q a WC souhlasí. Absence značky nedokládá přímé přijetí. Počty značek neurčují nominální kvóty.
 
-**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-316](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20384) v poli `observed_seed_ranks` zachycuje 7 z 8 čísel. Chybí č. 5. Přepis uvádí obsazení všech osmi nasazení. Prověřit č. 5 odděleně od dvou chybějících značek LL. Záznamy neprokazují, že se jedna z těchto náhrad týkala právě č. 5.
+**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-316](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20384) v poli `observed_seed_ranks` zachycuje 7 z 8 čísel. Chybí č. 5. [EN seznam nasazených, rev. 1159479902](https://en.wikipedia.org/w/index.php?title=1990_Swedish_Open_%E2%80%93_Singles&oldid=1159479902) (10.6.2023, oddíl Seeds, č. 5) také výslovně uvádí N/A. Předchozí tvrzení o obsazení všech osmi nasazení bylo nesprávným čtením tohoto přepisu; osm zůstává nominální hodnota. Shoda s #1891 není nezávislým primárním důkazem. Prověřit č. 5 odděleně od dvou chybějících značek LL. Záznamy neprokazují, že se jedna z těchto náhrad týkala právě č. 5.
 
 ### R — Dobový předpis
 

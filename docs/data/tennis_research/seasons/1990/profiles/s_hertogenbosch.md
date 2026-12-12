@@ -15,15 +15,15 @@ ATP roční archiv, EN a DE shodně Main 11.–17.6.1990 místně. El Mundo Depo
 
 | Fáze | Kapacita / struktura | Důkaz |
 |---|---|---|
-| Main singles | 32 hráčů, 8 seedů, bez BYE | EN úplný los, 31 zápasů Tennis.esp.br |
+| Main singles | 32 hráčů, 8 nominálních seedů, bez BYE | EN úplný los, 31 zápasů Tennis.esp.br |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
 | Skutečné vstupy | 4 Q, 2 WC, 1 LL, 25 ostatních pozic | přepočet EN vstupních značek |
 | Q singles | DE uvádí Q32 | původní Q los nezískán |
 | Main doubles (kontext) | 16 párů | EN/DE |
 
-Main pozice 1-based od horního okraje: Q 4/18/25/30, WC 26/27, LL 23. Q Holm (QF), Eltingh (R32), Patrick McEnroe (SF), Garnett (R16); WC Kempers (R32), Siemerink (R16); LL Odizor (R32). Ostatní pozice nejsou automaticky DA. Všech osm seedů obsazeno, jediný seed v SF (Reneberg). Q32 a čtyři nominální postupy bez BYE by znamenaly čtyři osmimístné sekce (16+8+4 uzlů), pouze podmíněná geometrie, nikoli potvrzený nominální formát. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, Q skutečné obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+Main pozice 1-based od horního okraje: Q 4/18/25/30, WC 26/27, LL 23. Q Holm (QF), Eltingh (R32), Patrick McEnroe (SF), Garnett (R16); WC Kempers (R32), Siemerink (R16); LL Odizor (R32). Ostatní pozice nejsou automaticky DA. Sedm identifikovaných čísel nasazení; č. 7 je v citovaném EN seznamu označeno N/A. Jediný identifikovaný seed v SF (Reneberg). Q32 a čtyři nominální postupy bez BYE by znamenaly čtyři osmimístné sekce (16+8+4 uzlů), pouze podmíněná geometrie, nikoli potvrzený nominální formát. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, Q skutečné obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
 
-**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-440](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20234) v poli `observed_seed_ranks` zachycuje 7 z 8 čísel. Chybí č. 7. Přepis uvádí všech osm nasazení. Ověřit č. 7 podle původní listiny a losu. Jeden LL na pozici 23 sám nedokládá náhradu sedmičky.
+**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-440](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20234) v poli `observed_seed_ranks` zachycuje 7 z 8 čísel. Chybí č. 7. [EN seznam nasazených, rev. 1276264130](https://en.wikipedia.org/w/index.php?title=1990_Rosmalen_Grass_Court_Championships_%E2%80%93_Singles&oldid=1276264130) (17.2.2025, oddíl Seeds, č. 7) také výslovně uvádí N/A. Oprava předchozího nesprávného čtení; osm zůstává nominální hodnota. Původní stav a případné nahrazení č. 7 nejsou prokázány. Ověřit č. 7 podle původní listiny a losu. Jeden LL na pozici 23 sám nedokládá náhradu sedmičky.
 
 ### R — Dobový předpis
 

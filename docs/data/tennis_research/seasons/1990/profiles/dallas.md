@@ -23,7 +23,7 @@ ATP archiv, EN a DE: 5.–11.2.1990 místní Main okno. LA Times 8.2. výslovně
 
 Jedna skreč v R32 v DE přepisu nemění nominální kapacitu. Nominální DA/Q/WC/SE rezervy, PR/LL, Q seedy a WC, skutečné Q obsazení, přihlašovací uzávěrky a termíny losování NEOVĚŘENO. Moderní označení ATP250 a San Jose na TennisTemple není dobová identita; výsledky lze použít jen jako doplňkovou kontrolu.
 
-**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-424](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L18571) v poli `observed_seed_ranks` zachycuje 7 z 8 čísel. Chybí č. 7. Hlavička uvádí osm nasazení. U č. 7 je třeba porovnat původní seznam a první kolo. Skreč v rozehraném zápase nedokládá změnu nasazení před losem.
+**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-424](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L18571) v poli `observed_seed_ranks` zachycuje 7 z 8 čísel. Chybí č. 7. Hlavička uvádí osm nasazení. Již citovaný EN Main rev. 1272778404 (30.1.2025, oddíl Seeds a dolní část losu) označuje jako č. 7 Richeyho Reneberga a uvádí jeho postup do QF. Tato sekundární identifikace je v rozporu s chybějící značkou #1891, nikoli potvrzením původní listiny. Dobový LA Times 10.2. neposkytuje jednoznačný doklad jeho čísla nasazení. Skreč v rozehraném zápase nedokládá změnu nasazení před losem.
 
 ### R — Dobový předpis
 
@@ -39,7 +39,7 @@ Open Era Rankings, první iterace 1990, World Series 250K/32: W/F/SF/QF/R16/R32 
 
 DE rozlišuje prize money 225 000 USD a finanční závazek 250 000 USD; FR historická tabulka uvádí 225K, EN a dobový UPI uvádějí 250K jako částku podniku. Nesčítat; účetní význam jednotlivých částek vyžaduje originální finanční dokument.
 
-Předturnajová/turnajová reportáž LA Times 8.2. potvrzuje singlovou sazbu vítěze 35 000 USD; potvrzeno také v LA Times 18.2. F/SF/QF/R16/R32 a Q jednotlivé sazby neověřeny.
+LA Times 8.2. a 18.2. uvádí 35 000 USD pro vítěze. Naproti tomu indexovaný text dobové výsledkové zprávy [UPI 11.2.1990](https://www.upi.com/Archives/1990/02/11/Agassi-wins-singles-final-in-San-Francisco-tournament/1393634712400/) (odstavec 2) uvádí skutečně vyplacených 32 400 USD vítězi a 19 090 USD finalistovi; přímé načtení článku se nezdařilo. Již citovaný Washington Post 24.6.1990 (první odstavec) uvádí třetí částku 34 500 USD za vítězství, zvlášť od startovného. Tyto tři dobové hodnoty W jsou v rozporu; žádnou nelze vydávat za ověřený nominální sazebník. Částka F je konkrétní kandidát skutečné výplaty, ne ověřená nominální sazba. SF/QF/R16/R32 a Q sazby neověřeny.
 
 Samostatně evidovat garantované startovné: LA Times 18.2. uvádí 155 000 a 45 000 USD pro dva hráče; článek z 8.2. odhadoval přibližně 100 000 USD pro každého, Washington Post 24.6. uvádí odlišných 175 000 USD pro prvního hráče. Rozpor částek nezaměňovat za soutěžní výplaty ani je přičítat do prize money. Žádné extrapolace do jiných ročníků.
 

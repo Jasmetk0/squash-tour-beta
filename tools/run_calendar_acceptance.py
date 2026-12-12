@@ -11,6 +11,7 @@ import sys
 import subprocess
 import traceback
 
+from tools.release_calendar_exports import BROWSERS, browser_root
 from tools.release_calendar_plan import (
     ACCEPTANCE_EVENT, COLLECT_SECONDS, COMPONENTS, RESTART_SECONDS,
     build_argv, build_collect_argv, build_restart_argv,
@@ -143,13 +144,31 @@ class CalendarComponent:
             self.output, self.output / "collect.log")
         self.persist()
 
+    def execute_main(self) -> bool:
+        argv = build_argv(self.component_id, sys.executable, self.output)
+        if self.component_id not in BROWSERS:
+            return self.command("main", argv, self.plan["timeout_seconds"])
+        # Both archive drivers insist on creating their own direct work/ child.
+        # Keep the new directory inspectable locally, including on failure.
+        stage = ROOT / browser_root(self.component_id, self.output)
+        if stage.parent.is_symlink() or stage.is_symlink() or stage.exists():
+            raise ValueError("Archive browser needs a fresh, unlinked work directory")
+        try:
+            return self.command("main", argv, self.plan["timeout_seconds"])
+        finally:
+            if stage.parent.is_symlink() or stage.is_symlink():
+                raise ValueError("Linked archive browser staging directory")
+            if stage.is_dir():
+                if any(path.is_symlink() for path in stage.rglob("*")):
+                    raise ValueError("Linked archive browser evidence")
+                shutil.copytree(stage, self.output / "browser", symlinks=True)
+
     def run(self) -> int:
         try:
             self.report["input"] = source_input(self.component_id, self.sha, self.output)
             self.persist()
             self.collect()
-            if not self.command("main", build_argv(self.component_id, sys.executable, self.output),
-                                self.plan["timeout_seconds"]):
+            if not self.execute_main():
                 raise ValueError("The existing acceptance command failed; inspect main.log")
             role = "junit" if self.plan["kind"] == "pytest" else "browser"
             relative = "junit.xml" if role == "junit" else "browser/evidence.json"

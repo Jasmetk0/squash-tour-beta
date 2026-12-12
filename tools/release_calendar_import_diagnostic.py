@@ -6,9 +6,7 @@ from contextlib import closing
 import json
 from pathlib import Path
 import re
-import shutil
 import sqlite3
-from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
@@ -19,7 +17,9 @@ from beta_engine.domain.run_packages import PackagePreview, RunPackageState, can
 from beta_engine.domain.run_revisions import saved_revision_content_hash
 from beta_engine.domain.tournaments.models import SeasonCalendarEvent, SeasonCalendarMetadata
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
-from tools.release_calendar_checks import checked_artifact, mapping, require, seconds, sequence, timestamp
+from tools.release_calendar_checks import (
+    checked_artifact, mapping, require, seconds, sequence, sqlite_evidence_copy, timestamp,
+)
 from tools.release_evidence import ROOT, sha256_file, source_identity, validate_sha
 
 SCHEMA = "prealpha_calendar_import_diagnostic.v1"
@@ -124,28 +124,8 @@ def read_signed_rows(database: Path, scope: tuple[str, str]) -> list[dict]:
 
 def read_evidence_signed_rows(root: Path, database: dict, manifest: dict,
                               scope: tuple[str, str]) -> list[dict]:
-    main = checked_artifact(root, database)
-    require(manifest.get(main["path"]) == main, "SQLite database is absent from manifest")
-    references = [main]
-    for suffix in ("-wal", "-shm"):
-        name = main["path"] + suffix
-        if name in manifest:
-            reference = checked_artifact(root, manifest[name])
-            require(reference["path"] == name, "SQLite companion path differs")
-            references.append(reference)
-        else:
-            original = root / name
-            require(not original.exists() and not original.is_symlink(),
-                    "Unmanifested SQLite companion")
-    try:
-        with TemporaryDirectory(prefix="calendar-import-sqlite-") as directory:
-            destination = Path(directory)
-            for reference in references:
-                shutil.copyfile(root / reference["path"], destination / Path(reference["path"]).name)
-            return read_signed_rows(destination / Path(main["path"]).name, scope)
-    finally:
-        for reference in references:
-            checked_artifact(root, reference)
+    with sqlite_evidence_copy(root, database, manifest) as copy:
+        return read_signed_rows(copy, scope)
 
 
 def verified_payload(row: dict, scope: tuple[str, str]) -> dict:

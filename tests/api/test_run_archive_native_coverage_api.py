@@ -9,11 +9,19 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sqlite3
+from contextlib import closing
 
 import pytest
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
-from beta_engine.domain.run_branch_archive import Archive, FULL_RUN_FORMAT, FULL_RUN_SCOPE
+from beta_engine.application.run_restore_preparation_service import (
+    PrepareRunRestoreRequest, load_run_restore_preparation, prepare_run_restore,
+)
+from beta_engine.domain.run_branch_archive import Archive, ArchiveError, FULL_RUN_FORMAT, FULL_RUN_SCOPE
+from beta_engine.infrastructure.db.run_restore_native_prospects import (
+    OWNERSHIP, require_retained_native_prospects,
+)
 from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
 from beta_engine.infrastructure.db.sqlite_safety_backup import (
     DATABASE_FILENAME, create_sqlite_safety_backup, restore_sqlite_safety_backup,
@@ -120,14 +128,37 @@ def _assert_report(report):
     assert owned["run_follows"]["backup"]["row_count"] > 0
     assert owned["run_follows"]["archive_install"]["row_count"] == 0
     assert owned["run_follows"]["status"] == "different"
-    # Mixed prospect ownership must be accounted for as evidence or a blocker;
-    # neither a missing source nor a missing table may be treated as equality.
-    evidence = report["tables"] + report["dependency_evidence"]
-    assert any(
-        row["table"] == "run_prospects" and row["backup"]
-        and row["backup"]["row_count"] > 0 for row in evidence
-    )
+    assert report["backup_inventory"]["coverage_complete"], report["backup_inventory"]["blockers"]
+    assert report["archive_install_inventory"]["coverage_complete"], report["archive_install_inventory"]["blockers"]
+    prospects = owned["run_prospects"]
+    assert prospects["ownership"] == OWNERSHIP
+    assert prospects["backup"]["row_count"] == prospects["archive_install"]["row_count"] > 0
     assert any(row["status"] == "identical_physical_evidence" for row in report["tables"])
+
+
+def _assert_signed_prospect_preparation(directory, raw, database):
+    archive = Archive(raw)
+    before = read_physical_database(database)
+    operation = directory / "native-preparation"
+    prepared = prepare_run_restore(PrepareRunRestoreRequest(raw, archive.run.run_id), database, operation)
+    manifest = prepared.to_dict()
+    assert manifest["preparation_status"] == "prepared"
+    assert manifest["can_replace"] is False
+    assert manifest["target_inventory"]["coverage_complete"]
+    assert load_run_restore_preparation(operation, expected_fingerprint=prepared.fingerprint).to_dict() == manifest
+    assert read_physical_database(database) == before
+    # Deliberately change a raw row only inside a rolled-back test transaction.
+    # It still claims the native type but cannot match the original Signed source.
+    with closing(sqlite3.connect(database)) as connection:
+        connection.execute("BEGIN")
+        evidence = require_retained_native_prospects(connection, archive)
+        assert evidence["row_count"] > 0
+        connection.execute("UPDATE run_prospects SET profile_json='{}' WHERE run_id=?", (archive.run.run_id,))
+        with pytest.raises(ArchiveError) as error:
+            require_retained_native_prospects(connection, archive)
+        assert error.value.code == "native_prospect_source_mismatch"
+        connection.rollback()
+    assert read_physical_database(database) == before
 
 
 def test_native_ranked_fork_full_archive_and_backup_coverage(tmp_path, monkeypatch):
@@ -166,6 +197,7 @@ def test_native_ranked_fork_full_archive_and_backup_coverage(tmp_path, monkeypat
         tmp_path / "coverage.json", restored_database, cold_database, "run", Archive(raw).raw_digest,
     )
     _assert_report(report)
+    _assert_signed_prospect_preparation(tmp_path, raw, restored_database)
     with ColdApiServer(database_url=f"sqlite:///{cold_database}", directory=process_directory) as server:
         assert confirm(server, raw, review, command_id="native-coverage-cold-install") == (201, receipt)
         _assert_read_state(server, branch_id, histories, views, replays, cold_import=True)

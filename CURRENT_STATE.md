@@ -1,3 +1,21 @@
+# Export and independent recovery evidence — 12 December 2026 (candidate)
+
+Integration base `ce1aea32c0be3caa0078559ba9a02e64388adbd5` includes #2104 and
+#2105. The previous calendar run on `704f680b10e041b7b3e5dd7a651419571406149b`
+recorded 13 passed, 13 pending, four blocked and one failed (#2107).
+No prior result transfers to this candidate.
+
+[The export evidence plan](docs/EXPORT_INTERNAL_ACCEPTANCE.md) adds seven
+existing API cases, three real Chromium executions and a separate cold transfer
+of a pre-restore Saved safety checkpoint and its audit to the same-SHA matrix.
+Full and custom coverage retain explicit gaps for archived Branches, legacy
+checkpoint ownership, content and selective history. Independent recovery shares
+the full execution. Compact validation never grants a recovery pass. The plan
+changes no production code, existing application tests or #2055 work. Actual
+results and artifact identities belong to the candidate PR. Release approval,
+reference FAX, real ATP, full regression, the manual-pair browser issue and
+reference Windows measurements remain independent.
+
 # Calendar semantics executable evidence — 12 December 2026 (candidate)
 
 This layer continues the verified history candidate
@@ -3480,3 +3498,21 @@ PR head, not presumed by this note.
   frontend tests/build, all archive and cross-Run Chromium jobs, all twelve
   focused same-match cases, CodeQL and CodeScene. Sonar remained advisory red.
   The staged diagnostic also includes four focused inventory-comparison cases.
+
+
+## 12 December 2026 — native prospect ownership and retention prerequisite
+
+- Integrated buuk `423242eaa1f41991f7365f48de759251e5da34aa` with the upstream export
+  acceptance tooling preserved. Previous head `57d5a3673…` completed Fast CI,
+  both archive Chromium jobs, both focused crash cases, all 12 same-match
+  contracts and the actual native coverage diagnostic. The retained artifact
+  (16624117231) was inspected: 17 revisions, 16 audits, 854 Saved nodes matched;
+  the only physical ownership blocker was the mixed `run_prospects` namespace.
+- Physical inventory resolves only native-exclusive, explicitly scoped local
+  calendar prospect rows after the legacy dependency scan. Whole rows are bound;
+  preparation/reopen checks exact Signed archive catalog equality independently.
+  Unknown source/owner/calendar and legacy overlap remain blocking. No existing
+  replacement writer gains authority to remove native data or prospects.
+- New raw SQLite contracts and the actual ranked native fixture exercise the
+  ownership/retention prerequisite. Exact new-head tests are not yet executed.
+  General native replacement/copy and release approval remain open.

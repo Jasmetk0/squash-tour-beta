@@ -17,7 +17,7 @@ from tools.release_evidence import (
 )
 from tools.run_internal_acceptance import Acceptance, require
 
-LAYER = "bootstrap_browser_w30_and_calendar"
+LAYER = "bootstrap_browser_w30_calendar_and_exports"
 EXIT_SCOPE = "same_sha_evidence_collection_not_release_approval"
 
 

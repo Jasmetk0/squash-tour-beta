@@ -82,7 +82,7 @@ def test_completed_collection_keeps_browser_blocker_and_release_unapproved(tmp_p
     assert run.finish() == 0
     result = json.loads((run.output / "result.json").read_text())
     assert result["status_counts"] == {
-        "passed": 13, "pending": 13, "blocked": 5, "failed": 0, "running": 0}
+        "passed": 14, "pending": 9, "blocked": 8, "failed": 0, "running": 0}
     assert result["layer_status"] == "blocked"
     assert result["gate"]["evidence_status"] == "incomplete"
     assert result["release_approved"] is False

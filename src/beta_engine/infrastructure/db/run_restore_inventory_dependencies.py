@@ -13,6 +13,10 @@ from beta_engine.infrastructure.db.run_restore_inventory_registry import (
     SAVED_REFERENCES, TABLE_SCOPES,
 )
 
+from beta_engine.infrastructure.db.run_restore_native_prospects import (
+    TABLE as PROSPECT_TABLE, native_prospect_ownership,
+)
+
 _REFERENCE_TARGETS = (
     ("run_branches", "branch_id", BRANCH_REFERENCES),
     ("branch_saved_revisions", "revision_id", SAVED_REFERENCES),
@@ -32,6 +36,7 @@ class DependencyScan:
     reader: SnapshotReader
     run_id: str
     owned: dict[str, RawTable]
+    native_prospects: RawTable | None = field(init=False, default=None)
 
     def references(self) -> tuple[list, list]:
         found = Findings()
@@ -88,11 +93,25 @@ class DependencyScan:
         found = Findings()
         self._legacy_reference_issues(found)
         self._legacy_graph_evidence(graph, connected, found)
+        self.native_prospects = None
         for table, scope in sorted(TABLE_SCOPES.items()):
-            if scope in {"legacy", "mixed"} and table in self.reader.columns:
+            if table != PROSPECT_TABLE and scope in {"legacy", "mixed"} and table in self.reader.columns:
                 rows = _selected_ids(self.reader, table, connected)
                 _legacy_evidence(rows, scope, found, self.reader.check)
+        self._prospect_evidence(connected, found)
         return found.evidence, found.issues
+
+    def _prospect_evidence(self, connected: set, found: Findings) -> None:
+        if PROSPECT_TABLE not in self.reader.columns:
+            return
+        rows = _selected_ids(self.reader, PROSPECT_TABLE, connected)
+        if (
+            not found.issues and connected == {self.run_id}
+            and native_prospect_ownership(self.reader, rows, self.run_id)
+        ):
+            self.native_prospects = rows
+            return
+        _legacy_evidence(rows, TABLE_SCOPES[PROSPECT_TABLE], found, self.reader.check)
 
     def _legacy_seeds(self) -> set[str]:
         seeds = {self.run_id}

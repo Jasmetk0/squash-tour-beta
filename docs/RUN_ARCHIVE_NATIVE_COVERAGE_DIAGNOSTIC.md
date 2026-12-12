@@ -59,3 +59,28 @@ preserve, replace, or refuse policy for each populated table.
 The small comparison kernel also has four PR-critical contracts for changed
 physical values, missing vs empty scope, multiple independent reference
 projections within the same table, and duplicate evidence rejection.
+
+## Retained native prospect ownership (next prerequisite)
+
+The actual successful diagnostic on `57d5a3673` retained 17 identical Saved
+revisions, 16 identical audit rows and 854 identical Saved v2 nodes. The sole
+physical ownership blocker in both databases was `run_prospects`. The two
+changed Tour/Package JSON texts had equal decoded values; local follows, Drafts,
+package-application and branch-command receipts differ by design.
+
+The inventory now resolves a nonempty prospect catalog only for explicit
+unprotected local native calendar Runs, exact native source/policy/profile
+markers and consistent birth/calendar positions, and only after the complete
+legacy scan excludes an ambiguous owner. All its raw physical values, including
+the surrogate ID, enter the target fingerprint. The table remains mixed in the
+general registry. Unknown/mixed/legacy rows are still blockers.
+
+Preparation and pinned reopen independently compare every portable field of
+that physical catalog to the complete Signed union of the already validated
+incoming archive. Unknown, changed, extra or missing records fail closed. No
+surrogate ID or sporting row is rewritten. Old blocked native preparations
+must be freshly prepared because their inventory classification changed;
+metadata and standalone inventories without prospect rows are unchanged.
+Physical coverage is not write permission; the existing replacement profiles
+still reject this nonempty runtime. General native restoration and remapped
+native copies remain separate work.

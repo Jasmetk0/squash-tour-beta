@@ -383,8 +383,9 @@ def test_validated_components_cannot_clear_unimplemented_calendar_release_scope(
     assert run.finish() == 0
     assert run.report["gate"]["evidence_status"] == "incomplete"
     assert run.report["gate"]["release_approved"] is False
-    assert all(run.rows[key]["status"] == "pending" for key in (
-        "export_full", "export_custom", "export_compact", "independent_recovery",
+    assert run.rows["export_compact"]["status"] == "passed"
+    assert all(run.rows[key]["status"] == "blocked" for key in (
+        "export_full", "export_custom", "independent_recovery",
     ))
 
 

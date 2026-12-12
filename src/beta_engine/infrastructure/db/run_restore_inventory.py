@@ -31,6 +31,8 @@ from beta_engine.infrastructure.db.run_restore_receipt_ownership import (
     validate_archive_receipt_references,
 )
 
+from beta_engine.infrastructure.db.run_restore_native_prospects import OWNERSHIP as NATIVE_PROSPECT_OWNERSHIP
+
 FORMAT = "run_restore_inventory.v1"
 GLOBAL_FORMAT = "run_restore_global_state.v1"
 _RECEIPTS = "run_branch_archive_receipts"
@@ -196,12 +198,14 @@ def _read_preconditions(connection, run_id: str) -> None:
         raise RunRestoreInventoryError("unsupported_sqlite_connection", "The inventory requires plain SQLite text values")
 
 
-def _dependency_evidence(builder: _InventoryBuilder, seeds: dict) -> list:
+def _dependency_evidence(builder: _InventoryBuilder, seeds: dict, tables: list) -> list:
     scan = DependencyScan(builder.reader, builder.run_id, seeds)
     references, reference_issues = scan.references()
     legacy, legacy_issues = scan.legacy()
     builder.issues.extend(reference_issues)
     builder.issues.extend(legacy_issues)
+    if scan.native_prospects is not None:
+        tables.append(scan.native_prospects.evidence(NATIVE_PROSPECT_OWNERSHIP, builder.reader.check))
     return ordered_evidence(references + legacy, builder.reader.check)
 
 
@@ -213,7 +217,7 @@ def _document(builder: _InventoryBuilder) -> dict:
     reservation_evidence = _reservation_evidence(builder)
     if reservation_evidence is not None:
         tables.append(reservation_evidence)
-    dependencies = _dependency_evidence(builder, seeds)
+    dependencies = _dependency_evidence(builder, seeds, tables)
     exists = builder.target_exists()
     if not exists:
         builder.issues.append(blocker("target_run_missing", "runs", builder.run_id))

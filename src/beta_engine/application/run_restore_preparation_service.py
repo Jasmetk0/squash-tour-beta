@@ -25,6 +25,9 @@ from beta_engine.domain.run_branch_archive import (
 )
 from beta_engine.infrastructure.db.run_branch_archive import validate_in_isolated_database
 from beta_engine.infrastructure.db.run_restore_inventory import read_run_restore_inventory
+from beta_engine.infrastructure.db.run_restore_native_prospects import (
+    OWNERSHIP as NATIVE_PROSPECT_OWNERSHIP, require_retained_native_prospects,
+)
 from beta_engine.infrastructure.db.run_restore_preparation_manifest import (
     BACKUP_DIRECTORY,
     MAX_MANIFEST_BYTES,
@@ -119,7 +122,8 @@ def _validated_source(request: PrepareRunRestoreRequest, budget: BackupBudget) -
     return _ValidatedArchive(request.source_archive, archive)
 
 
-def _read_inventory(path: Path, run_id: str, budget: BackupBudget):
+def _read_inventory(path: Path, archive: Archive, budget: BackupBudget):
+    run_id = archive.run.run_id
     identity = require_source(path, sealed=True)
     with closing(sqlite3.connect(
         path.resolve().as_uri() + "?mode=ro&immutable=1",
@@ -132,6 +136,11 @@ def _read_inventory(path: Path, run_id: str, budget: BackupBudget):
             connection.execute("SELECT rootpage FROM sqlite_master LIMIT 1").fetchone()
             require_identity(identity)
             inventory = read_run_restore_inventory(connection, run_id, check=budget.check)
+            if inventory.coverage_complete and any(
+                row["ownership"] == NATIVE_PROSPECT_OWNERSHIP
+                for row in inventory.to_dict()["tables"]
+            ):
+                require_retained_native_prospects(connection, archive, check=budget.check)
         except sqlite3.Error:
             budget.check()
             raise
@@ -142,7 +151,7 @@ def _read_inventory(path: Path, run_id: str, budget: BackupBudget):
     return inventory
 
 
-def _verified_inventory(snapshot, descriptor, run_id, budget):
+def _verified_inventory(snapshot, descriptor, archive, budget):
     scratch = reserve_verification()
     try:
         destination = scratch.path / "restored"
@@ -153,7 +162,7 @@ def _verified_inventory(snapshot, descriptor, run_id, budget):
         verified_file = remember_snapshot(scratch, destination)
         if not descriptor.content_matches(restored):
             raise RunRestorePreparationError("snapshot_mismatch", "Independent restore content differs.")
-        inventory = _read_inventory(verified_file.path, run_id, budget)
+        inventory = _read_inventory(verified_file.path, archive, budget)
         if digest_file(verified_file, budget) != (descriptor.size_bytes, descriptor.sha256):
             raise RunRestorePreparationError("snapshot_mismatch", "The inventory's verified image changed.")
         return inventory
@@ -205,7 +214,7 @@ def _capture_bundle(owner, raw, database, budget):
 def _prepare_owned(owner, source, database, budget):
     archive = source.archive
     bundle, descriptor = _capture_bundle(owner, source.raw, database, budget)
-    inventory = _verified_inventory(bundle.snapshot, descriptor, archive.run.run_id, budget)
+    inventory = _verified_inventory(bundle.snapshot, descriptor, archive, budget)
     budget.check()
     raw = encode(_manifest_body(archive, inventory, descriptor))
     budget.check()
@@ -284,7 +293,7 @@ def _rebuild_manifest(bundle, data, budget):
         raise RunRestorePreparationError("source_archive_mismatch", "Source bytes differ from the bound archive.")
     source = _validated_source(PrepareRunRestoreRequest(source_raw, run_id), budget)
     archive = source.archive
-    inventory = _verified_inventory(bundle.snapshot, descriptor, run_id, budget)
+    inventory = _verified_inventory(bundle.snapshot, descriptor, archive, budget)
     if encode(inventory.to_dict()) != encode(data.get("target_inventory")):
         raise RunRestorePreparationError("inventory_mismatch", "The derived target inventory differs from the manifest.")
     budget.check()

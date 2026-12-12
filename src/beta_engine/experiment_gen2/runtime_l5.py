@@ -303,6 +303,7 @@ class L5Runtime(L2Runtime):
         self.k27_enabled = os.environ.get("G2_K27") == "1"
         if self.k27_enabled and (not enabled() or LIFE_WINDOW):
             raise G2Unsupported("K-27 needs G2_L5=1 and no G2_L5_LIFE override")
+        self.fax = None
         self._activate_k27 = self.k27_enabled
         self._evict = False
         self._mirror_memo, self._mirror_seen = _MirrorMemo(), {}
@@ -428,6 +429,8 @@ class L5Runtime(L2Runtime):
         self._draft_life, self._draft_health = [], []
         self.cp = self.saved = cp
         self.state = self.signed = state
+        from beta_engine.experiment_gen2 import fax_entry
+        self.fax = fax_entry.load(self)
         if "k27" in summary:
             k27.check_head(self)
         elif self.k27_enabled and any(self.closed[k].base for k in (k27.LIFE, k27.HEALTH)):
@@ -453,6 +456,8 @@ class L5Runtime(L2Runtime):
             k27.mirror_prospects(self)
         self._mirror_seen = {}  # comp_texts were just reloaded: compare the next capture again
         self._verified = False
+        if self.fax:
+            fax_entry.verify(self)
 
     def _strict(self, text, model):
         from pydantic import TypeAdapter
@@ -797,7 +802,10 @@ class L5Runtime(L2Runtime):
     def all_submissions(self, window_submissions):
         if isinstance(window_submissions, AllSubmissions):
             return window_submissions
-        return AllSubmissions((*self.closed_submissions(), *window_submissions))
+        rows = (*self.closed_submissions(), *window_submissions)
+        if self.fax:
+            rows = sorted((*rows, *self.fax.submissions), key=lambda s: s.decision_position)
+        return AllSubmissions(rows)
 
     def calculate_tour_ranking(self, state, checkpoint, *, target, retired=(), lifecycle=None):
         """Production ``calculate_tour_ranking`` with history from the summaries (K-22)."""
@@ -903,7 +911,34 @@ class L5Runtime(L2Runtime):
             raise ValueError("Command ID collides with existing sporting history")
         return super()._preview_slot(command, decoder)
 
+    def preview(self, command):
+        if self.fax:
+            from beta_engine.experiment_gen2 import fax_entry
+            if command.action in fax_entry.ACTIONS:
+                with self._step_scope():
+                    return fax_entry.review(self, command)
+        return super().preview(command)
+
+    def _preview_general(self, command):
+        if self.fax and command.action == "create-edition" and command.data.get("edition_id") in self.fax.events:
+            raise ValueError("Edition reserved by the Run FAX calendar")
+        prepared = super()._preview_general(command)
+        if self.fax and command.action in {"transition", "season-transition"}:
+            from beta_engine.experiment_gen2.fax_entry import preview_transition
+            preview_transition(self, prepared[0], prepared[-1])
+        return prepared
+
+    def execute(self, request_json, *, journal=True):
+        if self.fax:
+            from beta_engine.experiment_gen2 import fax_entry
+            if request_json["command"]["action"] in fax_entry.ACTIONS:
+                return fax_entry.execute(self, request_json, journal)
+        return super().execute(request_json, journal=journal)
+
     def _increment(self, tour, captured, command):
+        if self.fax and command.action == "transition":
+            from beta_engine.experiment_gen2.fax_entry import stage_notices
+            tour = stage_notices(self, tour)
         change = {}
         checkpoints = captured.get("checkpoint", ())
         if checkpoints:
@@ -929,6 +964,8 @@ class L5Runtime(L2Runtime):
             _parse_lifecycle_json,
         )
 
+        if self.fax:
+            tour = change[TOUR_KEY]["model"]
         week_before = self.cp.week.ordinal
         if CP_KEY in change:
             self.cp = change[CP_KEY]["model"]
@@ -936,6 +973,8 @@ class L5Runtime(L2Runtime):
             if "text" in value:
                 self.comp_texts[name] = value["text"]
                 self.payload["content"][name] = json.loads(value["text"])
+        if self.fax and "tournament_application_submissions" in change:
+            self.fax.refresh(self)
         with self._timed("validate"), self._step_scope():
             tour = self._validate_tour(tour, decoder)
             self._validated = _tour_elements(tour)
@@ -1045,6 +1084,8 @@ class L5Runtime(L2Runtime):
             self._close("tour.editions", editions[:n_ed], ["ed:" + a.edition.edition_id for a in editions[:n_ed]])
             record["editions"] = n_ed
         open_ids = {a.edition.edition_id for a in editions[n_ed:]}
+        if self.fax:
+            open_ids.update(eid for eid, event in self.fax.events.items() if event.season_week >= state.week.week)
         transitions = state.transitions
         k = len(transitions) - 1 if transitions else 0
         for i, t in enumerate(transitions):

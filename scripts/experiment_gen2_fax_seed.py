@@ -8,12 +8,18 @@ from tempfile import TemporaryDirectory
 from experiment_gen2_fax_draw import KEYS, Q_POINTS, SEASON
 from experiment_gen2_season import _deterministic_ids, season_plan_edition
 
-from beta_engine.application.pre_alpha_fax_acceptance_calendar_source import PreAlphaFaxAcceptanceCalendarSource
+from beta_engine.application.pre_alpha_fax_acceptance_calendar_source import (
+    PreAlphaFaxAcceptanceCalendarSource,
+)
 from beta_engine.application.run_package_service import RunPackageService
 from beta_engine.application.run_working_draft_service import RunWorkingDraftService
 from beta_engine.application.season_calendar_service import SeasonCalendarService
-from beta_engine.application.season_category_points_service import SeasonCategoryPointsService
-from beta_engine.application.tournament_templates_service import TournamentTemplatesConfigService
+from beta_engine.application.season_category_points_service import (
+    SeasonCategoryPointsService,
+)
+from beta_engine.application.tournament_templates_service import (
+    TournamentTemplatesConfigService,
+)
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.run_packages import canonical_hash
@@ -51,13 +57,19 @@ def document(pair):
 
 
 def bootstrap(path, population, pair):
-    from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour, setup
+    from tests.api.test_calendar_tour_flow import (
+        command,
+        execute,
+        inspect,
+        save_tour,
+        setup,
+    )
     from tests.api.test_saved_revision_history_api import ApiServer
 
     if path.exists():
         raise FileExistsError(path)
     _deterministic_ids("experiment-gen2-fax-entry")
-    scope = dict(run_id="run", branch_id="branch")
+    scope = {"run_id": "run", "branch_id": "branch"}
     doc = document(pair)
     with ApiServer(database_url=f"sqlite:///{path}") as server:
         repo, _ = setup(server, CLOCK, population)
@@ -86,9 +98,9 @@ def bootstrap(path, population, pair):
         rev = repo.get_branch_saved_revision(revision_id=view["saved_head_revision_id"])
         assert rev.payload["content"]["run_package_state"]["fingerprint"] == applied.state.fingerprint
         assert not rev.payload["content"].get("simulation_slot_match_state", {}).get("draw_authorities")
-        print(json.dumps(dict(phase="bootstrap", population=population, calendar=doc.source_fingerprint,
-                              selected=doc.provenance["selected"], package=applied.state.fingerprint,
-                              revision=rev.revision_id, payload=canonical_hash(rev.payload))))
+        print(json.dumps({"phase": "bootstrap", "population": population, "calendar": doc.source_fingerprint,
+                              "selected": doc.provenance["selected"], "package": applied.state.fingerprint,
+                              "revision": rev.revision_id, "payload": canonical_hash(rev.payload)}))
 
 
 if __name__ == "__main__":

@@ -73,6 +73,8 @@ def run(folder, name, program, *args, workers=False, w21=False):
     )
     if w21:
         env["G2_FAX_W21"] = "1"
+        if os.getenv("G2_FAX_OPEN") == "1":
+            env["G2_FAX_OPEN"] = "1"
     if workers:
         env.update(
             G2_PARALLEL="4",

@@ -27,6 +27,7 @@ from beta_engine.infrastructure.db.run_branch_archive import (
     validate_in_isolated_database,
 )
 from beta_engine.infrastructure.db.run_branch_archive_components import validate_components
+from beta_engine.infrastructure.db.run_branch_archive_comparison import compare_same_run
 
 
 def _package_inventory(revisions):
@@ -225,8 +226,11 @@ def validate_compact_snapshot(raw):
     }
 
 
-def reviewed_import(session, archive):
+def reviewed_import(repository, session, archive):
     result = {**inventory(archive), "conflicts": conflicts(session, archive)}
+    comparison = compare_same_run(repository, session, archive)
+    if comparison is not None:
+        result["same_run_comparison"] = comparison
     result["can_restore"] = not result["conflicts"]
     result["preview_fingerprint"] = digest(encode(result))
     return result
@@ -272,8 +276,8 @@ def _prior_result(session, command_id, fingerprint, archive, request):
     return result
 
 
-def _guard_review(session, archive, expected):
-    review = reviewed_import(session, archive)
+def _guard_review(repository, session, archive, expected):
+    review = reviewed_import(repository, session, archive)
     if review["preview_fingerprint"] != expected:
         fail(
             "stale_import_preview",
@@ -354,7 +358,7 @@ class RunBranchArchiveService:
         validate_in_isolated_database(archive)
         with self.repository._session_factory() as session:
             session.execute(text("BEGIN"))
-            return reviewed_import(session, archive)
+            return reviewed_import(self.repository, session, archive)
 
     def confirm(
         self,
@@ -409,7 +413,7 @@ class RunBranchArchiveService:
                 )
                 if prior is not None:
                     return prior
-                _guard_review(session, archive, expected_preview_fingerprint)
+                _guard_review(self.repository, session, archive, expected_preview_fingerprint)
             # Full independent source/owner/replay/activation validation occurs
             # BEFORE the first target write, even for a client that computes a
             # fingerprint itself and skips preview. No preview token is authority.
@@ -421,7 +425,7 @@ class RunBranchArchiveService:
                 )
                 if prior is not None:
                     return prior
-                _guard_review(session, archive, expected_preview_fingerprint)
+                _guard_review(self.repository, session, archive, expected_preview_fingerprint)
                 database = self.repository._engine.url.database
                 if (
                     database

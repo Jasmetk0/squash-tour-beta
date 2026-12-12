@@ -13,6 +13,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from beta_engine.domain.run_revisions import (
+    ARCHIVE_COPY_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION,
     BRANCH_FORK_MATERIALIZED_AUDIT_EVENT_KIND,
     BRANCH_FORK_MATERIALIZED_SAVED_REVISION_KIND,
     branch_fork_materialized_change_summary,
@@ -84,6 +85,7 @@ OMITTED_AREAS = (
     *FULL_RUN_OMITTED_AREAS,
 )
 SUPPORTED_SCHEMAS = {
+    ARCHIVE_COPY_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION,
     "empty_run_saved_revision_v1",
     "run_saved_revision_v1",
     "native_fork_saved_root.v2",
@@ -281,6 +283,11 @@ class RevisionSpec(Closed):
             fail(
                 "invalid_saved_hash", f"Original Saved hash failed: {self.revision_id}"
             )
+        from beta_engine.domain.run_archive_copy_origin import copy_origin_revision_id
+
+        # A new schema without its hash-covered origin, or an origin marker
+        # disguised as an ordinary Saved row, is never a legacy revision.
+        copy_origin_revision_id(self)
         return self
 
 
@@ -543,6 +550,11 @@ class Archive:
                 "Package allocator must be a positive SQLite integer",
             )
         self._graph()
+        from beta_engine.domain.run_archive_copy_origin import validate_archive_copy_origin
+
+        # The complete immutable copy group must survive every transport. An
+        # archive's own hashes do not prove a faithful derivation from its source.
+        validate_archive_copy_origin(self)
 
     def _graph(self):
         def unique(rows, key):
@@ -901,6 +913,14 @@ class CompactSnapshot:
         self.branch = CompactBranchSpec.model_validate(parts["branch"])
         # Schema, closed component set, original owner and original Saved hash.
         self.head = RevisionSpec.model_validate(parts["head"]).original_authority()
+        from beta_engine.domain.run_archive_copy_origin import copy_origin_revision_id
+
+        if copy_origin_revision_id(self.head) is not None:
+            fail(
+                "compact_copy_origin_missing",
+                "Compact snapshots omit the history and audit required to verify "
+                "an archive-copy Saved origin; use a full Run archive",
+            )
         envelope, head = self.envelope, self.head
         if (
             head.revision_id != envelope.selected_head_revision_id

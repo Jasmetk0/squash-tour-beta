@@ -28,7 +28,10 @@ from beta_engine.domain.run_branch_archive import (
     pack,
     pack_compact,
 )
-from beta_engine.domain.run_revisions import RUN_WORKING_DRAFT_SCHEMA_VERSION
+from beta_engine.domain.run_revisions import (
+    ARCHIVE_COPY_AUDIT_EVENT_KIND,
+    RUN_WORKING_DRAFT_SCHEMA_VERSION,
+)
 from beta_engine.infrastructure.db.storage_faults import (
     STORAGE_FULL,
     StorageUnavailableError,
@@ -672,6 +675,7 @@ def conflicts(session, archive):
                         "area": model.__tablename__,
                     }
                 )
+    _spent_archive_conflicts(session, archive, result)
     # Also catch an orphaned draft using a different draft_id for this Branch.
     for bid in [b.branch_id for b in archive.branches]:
         if session.scalar(
@@ -681,6 +685,34 @@ def conflicts(session, archive):
         ):
             result.append({"code": "branch_draft_exists", "identity": bid})
     return result
+
+
+def _spent_archive_conflicts(session, archive, result):
+    from beta_engine.infrastructure.db.run_restore_reservations import ReservedIdentity
+
+    roster = (
+        ("run_branches", [row.branch_id for row in archive.branches]),
+        ("branch_states", [row.branch_id for row in archive.branches]),
+        ("branch_saved_revisions", [row.revision_id for row in archive.revisions]),
+        ("branch_revision_audit_events", [row.audit_event_id for row in archive.audits]),
+        ("branch_saved_revision_checkpoints", [row.checkpoint_id for row in archive.checkpoints]),
+        ("branch_working_drafts", [_draft_id(row.branch_id) for row in archive.branches]),
+    )
+    keys = {ReservedIdentity(table, identity, archive.run.run_id)
+            for table, identities in roster for identity in identities}
+    _spent_identity_conflicts(session, keys, result)
+
+
+def _spent_identity_conflicts(session, keys, result):
+    from beta_engine.infrastructure.db.run_restore_reservations import spent_identities
+
+    connection = session.connection().connection.driver_connection
+    try:
+        spent = spent_identities(connection, keys)
+    except ValueError as exc:
+        fail("invalid_restore_reservation_schema", str(exc))
+    for key in spent:
+        result.append({"code": "original_identity_reserved", "identity": key.identity, "area": key.namespace})
 
 
 def _validate_run_envelope(archive):
@@ -775,23 +807,42 @@ def _validate_run_envelope(archive):
             )
 
 
-def install_archive(repository, session, archive):
-    """Caller owns transaction; every failure, including receipts, rolls back."""
-    _validate_run_envelope(archive)
+def _install_run(session, run, existing_run):
+    values = {
+        "display_name": run.display_name,
+        "timeline_start_season": run.timeline_start_season,
+        "timeline_end_season": run.timeline_end_season,
+        "official_branch_id": run.viewer_branch_id,
+        "status": run.status,
+        "metadata_json": run.metadata_json,
+    }
+    if existing_run is None:
+        session.add(RunContainerModel(
+            run_id=run.run_id, storage_kind="custom_local", read_only=0, **values,
+        ))
+        return
+    if existing_run is not _supported_run(session, run.run_id):
+        fail("foreign_restore_target", "The existing Run must be this transaction's actual target")
+    for name, value in values.items():
+        setattr(existing_run, name, value)
+
+
+def _install_allocator(session, archive, existing_run):
+    current = session.get(RunPackageIdentityAllocatorModel, archive.run.run_id) if existing_run is not None else None
+    if current is None:
+        session.add(RunPackageIdentityAllocatorModel(
+            run_id=archive.run.run_id, next_run_local_id=archive.allocator,
+        ))
+        return
+    if type(current.next_run_local_id) is not int or current.next_run_local_id < 1:
+        fail("invalid_allocator", "The target package allocator floor is invalid")
+    current.next_run_local_id = max(current.next_run_local_id, archive.allocator)
+
+
+def _install_archive_rows(session, archive, existing_run):
+    """Fixed identity/history writer shared by separately checked install paths."""
     run, run_id = archive.run, archive.run.run_id
-    session.add(
-        RunContainerModel(
-            run_id=run_id,
-            display_name=run.display_name,
-            storage_kind="custom_local",
-            read_only=0,
-            timeline_start_season=run.timeline_start_season,
-            timeline_end_season=run.timeline_end_season,
-            official_branch_id=run.viewer_branch_id,
-            status=run.status,
-            metadata_json=run.metadata_json,
-        )
-    )
+    _install_run(session, run, existing_run)
     for b in archive.branches:
         values = b.model_dump(exclude={"role"})
         session.add(RunBranchModel(run_id=run_id, read_only=0, **values))
@@ -817,15 +868,22 @@ def install_archive(repository, session, archive):
         session.add(BranchRevisionAuditEventModel(**a.model_dump()))
     for c in archive.checkpoints:
         session.add(BranchSavedRevisionCheckpointModel(**c.model_dump()))
-    session.add(
-        RunPackageIdentityAllocatorModel(
-            run_id=run_id, next_run_local_id=archive.allocator
-        )
-    )
+    _install_allocator(session, archive, existing_run)
     install_prospects(
         session, run_id=run_id, records=prospect_records(archive.revisions)
     )
     session.flush()
+
+
+def install_archive(repository, session, archive, *, existing_run=None):
+    """Caller owns transaction; every failure, including receipts, rolls back."""
+    _validate_run_envelope(archive)
+    if existing_run is not None:
+        from beta_engine.domain.run_archive_copy_metadata_source import validate_metadata_copy_source
+
+        validate_metadata_copy_source(archive)
+    _install_archive_rows(session, archive, existing_run)
+    run_id = archive.run.run_id
     # Validate ALL actual immutable rows/owners/physical proofs BEFORE activating
     # any live component. Import never invents a new simulation authority.
     for b in archive.branches:
@@ -881,6 +939,39 @@ def install_archive(repository, session, archive):
         repository._validated_branch_revision_lineage_in_session(
             session=session, branch=session.get(RunBranchModel, b.branch_id)
         )
+
+
+def install_same_match_history(repository, session, archive, *, existing_run):
+    """Install only history after proving the retained original standalone runtime.
+
+    The caller has reviewed the complete current/source graph and owns the same
+    writer transaction. The ordinary existing-Run entry remains metadata-only.
+    This entry independently checks every retained physical sporting row and
+    never invokes component installation.
+    """
+    from beta_engine.infrastructure.db.run_restore_projection_writer import validate_installed_history
+    from beta_engine.infrastructure.db.run_restore_standalone_runtime import (
+        read_runtime_tables, require_runtime_unchanged, require_standalone,
+        validate_live_heads, validate_runtime_tables, validate_standalone_source,
+    )
+
+    _validate_run_envelope(archive)
+    validate_standalone_source(archive)
+    require_standalone(existing_run is not None, "runs", "Same-match history requires its existing Run")
+    connection = session.connection().connection.driver_connection
+    retained = read_runtime_tables(connection, archive.run.run_id)
+    validate_runtime_tables(retained, archive)
+    # The caller captured both sets of HEADs before DELETE. Empty Entry stores
+    # require actual Branch rows, so repeat their production capture after the
+    # fixed history writer restores those rows; the raw runtime proof is usable
+    # even inside this transaction's temporary metadata gap.
+    _install_archive_rows(session, archive, existing_run)
+    for revision in archive.revisions:
+        validate_components(decode(revision.payload_json),
+                            run_id=archive.run.run_id, branch_id=revision.branch_id)
+    validate_installed_history(repository, session, archive.run.run_id)
+    validate_live_heads(session, archive)
+    require_runtime_unchanged(retained, read_runtime_tables(connection, archive.run.run_id))
 
 
 def validate_in_isolated_database(archive):
@@ -967,10 +1058,10 @@ class _TransactionHistory:
         ]
 
     def list_branch_revision_audit_events(self, *, branch_id):
-        # The existing recovery validator predates sporting Saves and recognizes
-        # only Viewer-selection and guarded-restore audit semantics. Other audit
-        # kinds are retained byte-for-byte and structurally owner-checked by the
-        # closed archive; do not misclassify sporting Saves as Viewer commands.
+        # The recovery validator checks Viewer-selection, guarded restore and
+        # archive-copy origin pairing. Sporting audit kinds remain byte-for-byte
+        # and structurally owner-checked by the closed archive; they are not
+        # Viewer commands.
         rows = self.session.scalars(
             select(BranchRevisionAuditEventModel).where(
                 BranchRevisionAuditEventModel.branch_id == branch_id
@@ -979,7 +1070,7 @@ class _TransactionHistory:
         supported = []
         for row in rows:
             revision = self.session.get(BranchSavedRevisionModel, row.saved_revision_id)
-            if row.event_kind == "branch_restored" or (
+            if row.event_kind in {"branch_restored", ARCHIVE_COPY_AUDIT_EVENT_KIND} or (
                 row.event_kind == "saved_revision_created"
                 and revision.kind == "viewer_branch_selection"
             ):

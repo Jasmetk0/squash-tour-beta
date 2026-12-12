@@ -24,6 +24,8 @@ from pydantic import Field, model_validator
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session, sessionmaker
 
+from beta_engine.domain.run_archive_copy_receipt import validate_archive_copy_command_receipt
+
 from beta_engine.application.full_simulation_boundary_targets import (
     BoundaryUnavailable,
     FullSimulationBoundaryTarget,
@@ -3233,6 +3235,12 @@ class AuthoritativeRunSimulationDriver:
             session.flush()
             return payload
 
+    @staticmethod
+    def _validate_copied_match_read(session, run_id, branch_id):
+        from beta_engine.infrastructure.db.run_archive_copy_sporting_read import validate_live_archive_copy_sporting
+
+        validate_live_archive_copy_sporting(session, run_id=run_id, branch_id=branch_id)
+
     def list_authoritative_match_replays(
         self,
         *,
@@ -3245,6 +3253,7 @@ class AuthoritativeRunSimulationDriver:
         if limit < 1 or limit > 100:
             raise ValueError("replay list limit must be between 1 and 100")
         with self.factory() as session:
+            self._validate_copied_match_read(session, run_id, branch_id)
             self._require_writable_scope(session, run_id, branch_id)
             rows = session.scalars(
                 select(SimulationEventGroupModel).where(
@@ -3294,6 +3303,7 @@ class AuthoritativeRunSimulationDriver:
         """Return one completed authoritative match log without mutating state."""
 
         with self.factory() as session:
+            self._validate_copied_match_read(session, run_id, branch_id)
             self._require_writable_scope(session, run_id, branch_id)
             rows = session.scalars(
                 select(SimulationEventGroupModel).where(
@@ -3345,6 +3355,7 @@ class AuthoritativeRunSimulationDriver:
         """Project frozen pre-match context/rules without rerunning match simulation."""
 
         with self.factory() as session:
+            self._validate_copied_match_read(session, run_id, branch_id)
             self._require_writable_scope(session, run_id, branch_id)
             rows = session.scalars(
                 select(SimulationEventGroupModel).where(
@@ -8882,6 +8893,9 @@ class AuthoritativeRunSimulationDriver:
             key = (command.run_id, command.branch_id, command.command_id)
             receipt = session.get(AuthoritativeSimulationCommandModel, key)
             if receipt:
+                self._validate_copied_match_read(session, command.run_id, command.branch_id)
+                if validate_archive_copy_command_receipt(receipt) is not None:
+                    raise ValueError("Historical archive-copy simulation command is not retryable")
                 if receipt.status == "historical_fork":
                     return self._historical_simulation_retry_result(
                         receipt,

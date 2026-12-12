@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from beta_engine.domain.run_revisions import (
+    ARCHIVE_COPY_AUDIT_EVENT_KIND,
+    ARCHIVE_COPY_SAVED_REVISION_KIND,
     BRANCH_RESTORE_AUDIT_EVENT_KIND,
     BRANCH_RESTORE_SAVED_REVISION_KIND,
     PRE_RESTORE_CHECKPOINT_KIND,
@@ -145,6 +147,17 @@ class RunSavedRevisionRecoveryActivityService:
                 raise _conflict(
                     f"audit event {audit_event.audit_event_id!r} has a blank kind"
                 )
+            if (
+                audit_event.event_kind == ARCHIVE_COPY_AUDIT_EVENT_KIND
+                or audit_revision.kind == ARCHIVE_COPY_SAVED_REVISION_KIND
+            ):
+                from beta_engine.domain.run_archive_copy_origin import validate_copy_boundary_audit
+
+                try:
+                    validate_copy_boundary_audit(audit_revision, audit_event)
+                except (TypeError, ValueError) as exc:
+                    raise _conflict(str(exc)) from exc
+                continue
             if audit_event.event_kind == SAVED_REVISION_AUDIT_EVENT_KIND:
                 if audit_revision.kind != VIEWER_BRANCH_SELECTION_SAVED_REVISION_KIND:
                     raise _conflict(

@@ -7,6 +7,8 @@ import json
 
 from sqlalchemy import delete, select
 
+from beta_engine.domain.run_archive_copy_receipt import validate_archive_copy_command_receipt
+
 from beta_engine.infrastructure.db.models import (
     AdoptedTournamentAuthorityModel,
     AuthoritativeSimulationCommandModel,
@@ -49,6 +51,8 @@ def _validate_command_rows_shape(rows):
             raise ValueError(
                 "Saved simulation command receipt JSON is corrupt"
             ) from exc
+        if validate_archive_copy_command_receipt(row, payload=payload) is not None:
+            continue
         if isinstance(payload, dict) and payload.get("schema_version") in {
             "authoritative_simulation_historical_fork_receipt.v1",
             "authoritative_simulation_historical_fork_receipt.v2",

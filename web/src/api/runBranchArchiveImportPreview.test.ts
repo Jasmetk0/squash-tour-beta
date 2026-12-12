@@ -25,6 +25,33 @@ const preview: SavedBranchImportPreview = {
   omitted_branch_ids:[],omitted_areas:['working_drafts'],
   preview_fingerprint:'ef'.repeat(32),can_restore:true,conflicts:[]
 }
+const comparison = () => ({
+  schema_version:'run_archive_same_run_comparison.v1' as const,
+  run_id:preview.run_id,archive_display_name:preview.display_name,
+  target_display_name:preview.display_name,status:'unknown' as const,
+  archive_scope_complete:false,
+  branches:[{
+    branch_id:'branch',status:'match' as const,reason:'available_history_matches' as const,
+    archive:{display_name:'Main',status:'active',saved_head_revision_id:'head',revision_count:1,
+      forked_from_branch_id:null,forked_from_saved_revision_id:null},
+    target:{display_name:'Main',status:'active',saved_head_revision_id:'head',revision_count:1,
+      forked_from_branch_id:null,forked_from_saved_revision_id:null},
+    revisions:[{
+      revision_id:'head',status:'match' as const,reason:'revision_matches' as const,
+      archive:{branch_id:'branch',sequence:1,parent_revision_id:null,
+        payload_schema_version:'run_saved_revision_v1',content_hash_algorithm:'sha256',
+        content_hash:'cd'.repeat(32),kind:'run_created',created_at:'2026-12-11T00:00:00Z'},
+      target:{branch_id:'branch',sequence:1,parent_revision_id:null,
+        payload_schema_version:'run_saved_revision_v1',content_hash_algorithm:'sha256',
+        content_hash:'cd'.repeat(32),kind:'run_created',created_at:'2026-12-11T00:00:00Z'}
+    }]
+  }]
+})
+const compared = () => ({
+  ...preview,can_restore:false,
+  conflicts:[{code:'run_identity_exists',identity:'run',area:'runs'}],
+  same_run_comparison:comparison()
+})
 const fetchMock=vi.fn()
 const file=()=>{
   const value=new File(['abc'],'world.sqbranch')
@@ -54,6 +81,106 @@ describe('Saved Branch import read-only preview contract',()=>{
       {...preview,conflicts:[{code:'collision',identity:''}],can_restore:false},
       {...preview,branches:[{...preview.branches[0],saved_head_revision_id:'other'}]}
     ]) expect(()=>assertSavedBranchImportPreview(forged,3,digest)).toThrow()
+  })
+
+  it('accepts a same-identity Saved comparison and preserves previews without it',()=>{
+    expect(assertSavedBranchImportPreview(compared(),3,digest)).toEqual(compared())
+    expect(assertSavedBranchImportPreview({
+      ...compared(),same_run_comparison:{...comparison(),target_display_name:null}
+    },3,digest).same_run_comparison?.target_display_name).toBeNull()
+    expect(assertSavedBranchImportPreview({
+      ...preview,can_restore:false,
+      conflicts:[{code:'run_name_exists',identity:preview.display_name}]
+    },3,digest).same_run_comparison).toBeUndefined()
+  })
+
+  it('keeps target-only revisions distinct from history omitted by a partial archive',()=>{
+    const original = comparison()
+    const branch = original.branches[0]
+    const root = branch.revisions[0]
+    const changed = {
+      ...original,status:'different',
+      branches:[
+        {...branch,status:'different',reason:'saved_history_differs',
+          target:{...branch.target,saved_head_revision_id:'later',revision_count:2},
+          revisions:[root,{revision_id:'later',status:'different',reason:'target_only',
+            archive:null,target:{...root.target,sequence:2,parent_revision_id:'head'}}]},
+        {branch_id:'omitted',status:'unknown',reason:'archive_scope_omits_branch',archive:null,
+          target:{...branch.target,saved_head_revision_id:'omitted-root'},
+          revisions:[{revision_id:'omitted-root',status:'unknown',reason:'archive_scope_omits_revision',
+            archive:null,target:{...root.target,branch_id:'omitted'}}]}
+      ]
+    }
+    const accepted = assertSavedBranchImportPreview({
+      ...compared(),same_run_comparison:changed
+    },3,digest)
+    expect(accepted.same_run_comparison?.branches.map(row => row.status))
+      .toEqual(['different','unknown'])
+  })
+
+  it('rejects foreign, name-only and orphan-only comparison identities',()=>{
+    for (const invalid of [
+      {...compared(),same_run_comparison:{...comparison(),run_id:'foreign'}},
+      {...compared(),conflicts:[{code:'run_name_exists',identity:preview.display_name}]},
+      {...compared(),conflicts:[{code:'run_identity_exists',identity:'run',area:'branch_states'}]},
+      {...compared(),conflicts:[{code:'run_identity_exists',identity:'foreign',area:'runs'}]},
+      {...preview,same_run_comparison:comparison()}
+    ]) expect(()=>assertSavedBranchImportPreview(invalid,3,digest)).toThrow()
+  })
+
+  it('rejects non-string reasons in Branch and revision comparison rows',()=>{
+    const original = comparison()
+    const branch = original.branches[0]
+    const revision = branch.revisions[0]
+    for (const reason of [[branch.reason],{value:branch.reason}]) {
+      expect(()=>assertSavedBranchImportPreview({
+        ...compared(),same_run_comparison:{...original,branches:[{...branch,reason}]}
+      },3,digest)).toThrow()
+    }
+    for (const reason of [[revision.reason],{value:revision.reason}]) {
+      expect(()=>assertSavedBranchImportPreview({
+        ...compared(),same_run_comparison:{
+          ...original,branches:[{...branch,revisions:[{...revision,reason}]}]
+        }
+      },3,digest)).toThrow()
+    }
+  })
+
+  it('rejects incomplete or altered comparison histories instead of rendering partial evidence',()=>{
+    const original = comparison()
+    const branch = original.branches[0]
+    const revision = branch.revisions[0]
+    const invalidComparisons = [
+      {...original,schema_version:'unknown'},
+      {...original,status:'complete'},
+      {...original,status:'match'},
+      {...original,archive_scope_complete:true},
+      {...original,branches:[]},
+      {...original,branches:[branch,branch]},
+      {...original,branches:[{...branch,archive:null}]},
+      {...original,branches:[{...branch,reason:'invented'}]},
+      {...original,branches:[{...branch,archive:{...branch.archive,revision_count:2}}]},
+      {...original,branches:[{...branch,target:{...branch.target,saved_head_revision_id:'foreign'}}]},
+      {...original,branches:[{...branch,revisions:[]}]},
+      {...original,branches:[{...branch,revisions:[revision,revision]}]},
+      {...original,branches:[{...branch,revisions:[{
+        ...revision,archive:{...revision.archive,content_hash:'ab'.repeat(32)}
+      }]}]},
+      {...original,branches:[{...branch,revisions:[{
+        ...revision,target:{...revision.target,parent_revision_id:'head'}
+      }]}]},
+      {...original,branches:[{...branch,target:null}]},
+      {...original,branches:[{...branch,status:'different',reason:'archive_only',target:null,
+        revisions:[{...revision,target:null}]}]},
+      {...original,branches:[{...branch,revisions:[{
+        ...revision,target:{...revision.target,branch_id:'foreign-owner'}
+      }]}]}
+    ]
+    for (const invalid of invalidComparisons) {
+      expect(()=>assertSavedBranchImportPreview({
+        ...compared(),same_run_comparison:invalid
+      },3,digest)).toThrow()
+    }
   })
 
   it('sends only a bounded raw-file preview POST; never calls confirm or Save',async()=>{

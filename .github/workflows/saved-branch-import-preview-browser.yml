@@ -4,14 +4,49 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
+      # Archive backend changes can alter the same real import/restore flow.
+      - 'src/beta_engine/api/routers/admin_run_archives.py'
+      - 'src/beta_engine/api/routers/admin_run_restore.py'
+      - 'src/beta_engine/application/run_restore*.py'
+      - 'src/beta_engine/domain/run_restore*.py'
+      - 'src/beta_engine/infrastructure/db/run_restore*.py'
+      - 'src/beta_engine/application/run_branch_archive*.py'
+      - 'src/beta_engine/application/run_archive*.py'
+      - 'src/beta_engine/application/standalone_match_service.py'
+      - 'src/beta_engine/application/authoritative_run_simulation_driver.py'
+      - 'src/beta_engine/domain/run_branch_archive*.py'
+      - 'src/beta_engine/domain/run_archive*.py'
+      - 'src/beta_engine/infrastructure/db/run_branch_archive*.py'
+      - 'src/beta_engine/infrastructure/db/run_archive_copy*.py'
+      - 'src/beta_engine/infrastructure/db/simulation_slot_state.py'
       - 'web/src/api/runBranchArchiveImportPreview*'
+      - 'web/src/api/runArchiveCopy*'
+      - 'web/src/api/runRestoreOperations*'
+      - 'web/src/pages/SavedRunArchiveCopy*'
+      - 'web/src/pages/SavedRunArchiveRestore*'
       - 'web/src/pages/SavedBranchArchiveImportPage*'
       - 'web/src/App.tsx'
       - 'web/src/navigation/adminNavigation.ts'
       - 'web/src/i18n/LanguageContext.tsx'
       - 'web/acceptance/saved_branch_archive_import_browser.py'
+      - 'web/acceptance/run_archive_copy_browser.py'
+      - 'web/acceptance/run_archive_restore_browser*.py'
+      - 'web/acceptance/run_archive_standalone_copy_browser.py'
+      - 'web/acceptance/run_archive_standalone_history_copy_browser.py'
+      - 'web/acceptance/saved_run_archive_history_copy_browser.py'
+      - 'tests/support/run_archive_standalone_history*.py'
+      - 'tests/api/test_run_archive_standalone_history_copy_api.py'
+      - 'tests/support/run_archive_standalone_copy.py'
+      - 'tests/support/run_restore_standalone.py'
+      - 'tests/support/run_restore_replacement.py'
+      - 'tests/api/test_run_archive_restore_standalone_api.py'
+      - 'tests/api/test_run_archive_restore_standalone_crash_api.py'
+      - 'tests/api/test_run_archive_native_coverage_api.py'
+      - 'tests/api/test_run_archive_native_viewer_restore_api.py'
+      - 'tests/support/run_archive_native_coverage.py'
       - '.github/workflows/saved-branch-import-preview-browser.yml'
       - '.github/requirements/saved-branch-browser.lock.txt'
+      - '.github/requirements/fast-ci-linux.lock.txt'
   workflow_dispatch:
 
 concurrency:
@@ -22,6 +57,48 @@ permissions:
   contents: read
 
 jobs:
+
+  same-match-contracts:
+    name: Same-match recovery / ${{ matrix.scenario }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scenario: focused HTTP SQLite contracts
+            test_path: tests/api/test_run_archive_restore_standalone_api.py
+          - scenario: abrupt process exit
+            test_path: tests/api/test_run_archive_restore_standalone_crash_api.py
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      ARCHIVE_RESTORE_TEST_PATH: ${{ matrix.test_path }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: .github/requirements/fast-ci-linux.lock.txt
+      - name: Install the same locked Python dependencies as Fast CI
+        run: |
+          python -m venv "$RUNNER_TEMP/archive-restore-venv"
+          archive_python="$RUNNER_TEMP/archive-restore-venv/bin/python"
+          "$archive_python" -m pip install --only-binary=:all: --require-hashes \
+            -r .github/requirements/fast-ci-linux.lock.txt
+          "$archive_python" -m pip check
+          echo "$RUNNER_TEMP/archive-restore-venv/bin" >> "$GITHUB_PATH"
+      - name: Verify both Saved formats, original runtime, exact identities and rollback
+        run: |
+          # Fixed contract selection also runs when only production files changed.
+          GITHUB_EVENT_NAME=run_restore_contract_acceptance \
+            timeout --signal=TERM --kill-after=10s 10m \
+            python -m pytest "$ARCHIVE_RESTORE_TEST_PATH" \
+              --maxfail=1 --durations=20
+      - name: Reject test writes to tracked files
+        if: always()
+        run: git diff --exit-code HEAD -- .
+
   reviewed-restore:
     name: Real Chromium / cold SQLite / reviewed restore and restart
     runs-on: ubuntu-latest
@@ -46,7 +123,7 @@ jobs:
             -r .github/requirements/saved-branch-browser.lock.txt
       - run: npm --prefix web ci --ignore-scripts
       - run: python -m playwright install --with-deps chromium
-      - name: Real source Save, collision review, confirmed restore and restart
+      - name: Real source Save, collision review, confirmed restore, independent copy and restart
         run: |
           timeout --signal=TERM --kill-after=10s 10m \
             python web/acceptance/saved_branch_archive_import_browser.py --root work/archive-import-preview-browser
@@ -62,3 +139,139 @@ jobs:
             work/archive-import-preview-browser/*
             work/archive-import-custom-browser/*
           retention-days: 14
+
+  standalone-history-copy:
+    name: Real Chromium / standalone copy, same-match restore and restart
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: .github/requirements/saved-branch-browser.lock.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: |
+          python -m pip install --only-binary=:all: --no-deps --require-hashes \
+            -r .github/requirements/saved-branch-browser.lock.txt
+      - run: npm --prefix web ci --ignore-scripts
+      - run: python -m playwright install --with-deps chromium
+      - name: Actual shared-root copies, same-match recovery and cold replay
+        run: |
+          timeout --signal=TERM --kill-after=10s 10m \
+            python web/acceptance/saved_run_archive_history_copy_browser.py --root work/archive-history-copy-browser
+      - name: Last history-copy server logs on failure
+        if: failure()
+        run: |
+          for archive_log in work/archive-history-copy-browser/backend.log work/archive-history-copy-browser/frontend.log; do
+            if [ -f "$archive_log" ]; then
+              tail -n 80 -v "$archive_log"
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saved-run-history-copy-${{ github.run_id }}
+          path: work/archive-history-copy-browser/*
+          retention-days: 14
+
+  native-coverage:
+    name: Native ranked Run / archive and verified backup coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: .github/requirements/fast-ci-linux.lock.txt
+      - name: Install locked Python dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/native-coverage-venv"
+          archive_python="$RUNNER_TEMP/native-coverage-venv/bin/python"
+          "$archive_python" -m pip install --only-binary=:all: --require-hashes \
+            -r .github/requirements/fast-ci-linux.lock.txt
+          "$archive_python" -m pip check
+          echo "$RUNNER_TEMP/native-coverage-venv/bin" >> "$GITHUB_PATH"
+      - name: Author and independently reopen a real ranked native Run
+        run: |
+          mkdir -p work
+          GITHUB_EVENT_NAME=run_restore_native_coverage_acceptance \
+            timeout --signal=TERM --kill-after=10s 22m \
+            python -m pytest tests/api/test_run_archive_native_coverage_api.py \
+              --basetemp work/native-archive-coverage --maxfail=1 --durations=10
+      - name: Preserve native archive coverage evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-archive-coverage-${{ github.run_id }}
+          path: |
+            work/native-archive-coverage/**/coverage.json
+            work/native-archive-coverage/**/backup-inventory.json
+            work/native-archive-coverage/**/backup-descriptor.json
+            work/native-archive-coverage/**/full-run.sqbranch
+            work/native-archive-coverage/**/backup/engine.db
+            work/native-archive-coverage/**/cold.db*
+            work/native-archive-coverage/**/*.log
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Reject test writes to tracked files
+        if: always()
+        run: git diff --exit-code HEAD -- .
+
+  native-viewer-recovery:
+    name: Native ranked Run / older Viewer recovery and return
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: .github/requirements/fast-ci-linux.lock.txt
+      - name: Install locked Python dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/native-viewer-recovery-venv"
+          archive_python="$RUNNER_TEMP/native-viewer-recovery-venv/bin/python"
+          "$archive_python" -m pip install --only-binary=:all: --require-hashes \
+            -r .github/requirements/fast-ci-linux.lock.txt
+          "$archive_python" -m pip check
+          echo "$RUNNER_TEMP/native-viewer-recovery-venv/bin" >> "$GITHUB_PATH"
+      - name: Restore older Viewer history and return the original native Draft
+        run: |
+          mkdir -p work
+          GITHUB_EVENT_NAME=run_restore_native_viewer_acceptance \
+            timeout --signal=TERM --kill-after=10s 22m \
+            python -m pytest tests/api/test_run_archive_native_viewer_restore_api.py \
+              --basetemp work/native-viewer-recovery --maxfail=1 --durations=10
+      - name: Preserve native recovery evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-viewer-recovery-${{ github.run_id }}
+          path: |
+            work/native-viewer-recovery/**/operation/manifest.json
+            work/native-viewer-recovery/**/operation/backup/engine.db
+            work/native-viewer-recovery/**/native-restore.db*
+            work/native-viewer-recovery/**/*.log
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Reject test writes to tracked files
+        if: always()
+        run: git diff --exit-code HEAD -- .

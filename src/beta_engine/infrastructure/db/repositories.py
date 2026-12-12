@@ -39,6 +39,8 @@ from beta_engine.domain.careers import NextSeasonPlayerState, PlayerSeasonTransi
 from beta_engine.domain.finals import FinalsQualificationResult, FinalsResult
 from beta_engine.domain.rankings import CompletedTournamentPointsInput
 from beta_engine.domain.run_revisions import (
+    ARCHIVE_COPY_SAVED_REVISION_KIND,
+    ARCHIVE_COPY_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION,
     BRANCH_FORK_MATERIALIZED_AUDIT_EVENT_KIND,
     BRANCH_FORK_MATERIALIZED_SAVED_REVISION_KIND,
     branch_fork_materialized_audit_event_id,
@@ -2669,6 +2671,9 @@ class SimulationPersistenceRepository:
 
         from beta_engine.infrastructure.db.native_fork_runtime_state import assert_current_saved_row
         try:
+            # Copy provenance depends on other actual rows and audits, so it
+            # precedes every metadata, projection and snapshot-proof shortcut.
+            self._validate_archive_copy_origin_in_session(session=session, model=model)
             assert_current_saved_row(session, model)
         except (TypeError, ValueError) as exc:
             raise BranchRevisionStateConflictError(str(exc)) from exc
@@ -2832,6 +2837,80 @@ class SimulationPersistenceRepository:
             raise BranchRevisionStateConflictError(str(exc)) from exc
         finally:
             _active_saved_revision_proofs.reset(token)
+
+    @staticmethod
+    def _validate_archive_copy_origin_in_session(*, session, model):
+        """Reconstruct the complete copy group from this read's physical rows."""
+        from beta_engine.domain.run_archive_copy_origin import (
+            copy_origin_revision_id,
+            validate_copy_origin_records,
+        )
+
+        origin_id = copy_origin_revision_id(model)
+        # SQLAlchemy autobegin alone does not open a SQLite read snapshot. Keep
+        # discovery and all group rows/audits in one snapshot, including direct
+        # internal reads; an existing writer's BEGIN IMMEDIATE is preserved.
+        connection = session.connection().connection.driver_connection
+        if not connection.in_transaction:
+            session.execute(text("BEGIN"))
+        if origin_id is None:
+            # Even a row whose copy marker/schema was stripped is still bound by
+            # its Run's surviving origin. Never route solely by that row's flags.
+            from beta_engine.infrastructure.db.native_fork_runtime_state import snapshot_proofs
+
+            # Only discovery is reused, through the existing actual-snapshot
+            # guard (including own writes and savepoint rollback). A normal
+            # N-revision history therefore adds one small lookup, not N scans.
+            memo = snapshot_proofs(session)
+            discovery_key = ("archive_copy_origin_presence", model.run_id)
+            if discovery_key not in memo:
+                marker = session.scalar(
+                    select(BranchSavedRevisionModel.revision_id).where(
+                        BranchSavedRevisionModel.run_id == model.run_id,
+                        (BranchSavedRevisionModel.payload_schema_version
+                         == ARCHIVE_COPY_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION)
+                        | (BranchSavedRevisionModel.kind == ARCHIVE_COPY_SAVED_REVISION_KIND),
+                    ).limit(1)
+                )
+                memo[discovery_key] = marker is not None
+            if not memo[discovery_key]:
+                return
+        # Explicit columns bypass the ORM identity map. SavedPayloadText's SELECT
+        # expression returns logical v1 text or verifies/materializes Saved v2
+        # nodes; raw storage envelopes must never enter the origin verifier.
+        revisions = [
+            dict(row)
+            for row in session.execute(
+                select(*BranchSavedRevisionModel.__table__.c).where(
+                    BranchSavedRevisionModel.run_id == model.run_id
+                )
+            ).mappings()
+        ]
+        audits = [
+            dict(row)
+            for row in session.execute(
+                select(*BranchRevisionAuditEventModel.__table__.c).where(
+                    BranchRevisionAuditEventModel.run_id == model.run_id
+                )
+            ).mappings()
+        ]
+        actual = next(
+            (row for row in revisions if row["revision_id"] == model.revision_id),
+            None,
+        )
+        if actual is None or any(
+            getattr(model, field) != value for field, value in actual.items()
+        ):
+            raise ValueError("Archive-copy Saved row differs from its actual stored bytes")
+        # Fresh actual rows above are compared on every read, including warm
+        # HEADs. Only reconstruction of the expected immutable copy may be
+        # reused inside the existing unchanged SQLite snapshot scope.
+        from beta_engine.infrastructure.db.run_archive_copy_derivations import copy_origin_derivations
+
+        validate_copy_origin_records(
+            revisions=revisions, audits=audits, require_complete=True,
+            derivations=copy_origin_derivations(session),
+        )
 
     def _validate_saved_revision_once(
         self, *, session, model, signature, materialize_payload,
@@ -4744,7 +4823,9 @@ class SimulationPersistenceRepository:
     def list_branch_saved_revisions(
         self, *, branch_id: str
     ) -> list[BranchSavedRevisionRecord]:
-        with self._session_factory() as session:
+        from beta_engine.infrastructure.db.native_fork_runtime_state import native_read_proof_scope
+
+        with self._session_factory() as session, native_read_proof_scope():
             session.execute(text("BEGIN"))
             models = session.execute(
                 select(BranchSavedRevisionModel)

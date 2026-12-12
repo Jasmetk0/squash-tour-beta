@@ -9,6 +9,7 @@ from uuid import uuid4
 from fastapi import Request
 
 from beta_engine.application.api_services import SimulationApiService
+from beta_engine.application.run_restore_operations_service import RunRestoreOperationsService
 from beta_engine.application.config_validation_service import ConfigValidationService
 from beta_engine.application.category_service import CategoryService
 from beta_engine.application.calendar_template_service import CalendarTemplateService
@@ -106,6 +107,13 @@ def build_runtime(*, database_url: str | None = None) -> ApiRuntime:
 
 def get_runtime(request: Request) -> ApiRuntime:
     return request.app.state.runtime
+
+
+def get_run_restore_operations_service(request: Request) -> RunRestoreOperationsService:
+    return RunRestoreOperationsService(
+        repository=get_runtime(request).repository,
+        operations_root=getattr(request.app.state, "run_restore_operations_root", None),
+    )
 
 
 def get_run_package_service(request: Request) -> RunPackageService:

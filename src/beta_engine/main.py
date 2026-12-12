@@ -1,6 +1,7 @@
 """FastAPI application entrypoint for the beta engine."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -42,6 +43,7 @@ def create_app(
     points_config_path: str | None = None,
     entry_tuning_config_path: str | None = None,
     world_packages_root: str | None = None,
+    run_restore_operations_root: Path | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -113,6 +115,8 @@ def create_app(
         app.state.points_config_path = points_config_path
     if world_packages_root is not None:
         app.state.world_packages_root = world_packages_root
+    if run_restore_operations_root is not None:
+        app.state.run_restore_operations_root = run_restore_operations_root
     app.include_router(api_router)
     return app
 

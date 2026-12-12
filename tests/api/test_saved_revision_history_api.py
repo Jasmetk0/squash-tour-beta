@@ -9,7 +9,7 @@ from urllib import error, parse, request
 
 import uvicorn
 import pytest
-from sqlalchemy import text
+from sqlalchemy import event, text
 
 from beta_engine.main import create_app
 
@@ -278,6 +278,7 @@ def test_saved_revision_history_api_is_scoped_and_fail_closed(tmp_path) -> None:
         assert corrupt["detail"]["code"] == "saved_revision_history_conflict"
 
 
+@pytest.mark.pr_critical
 def test_saved_revision_restore_api_requires_confirmation_and_returns_checkpoint(
     tmp_path,
 ) -> None:
@@ -425,6 +426,7 @@ def test_saved_revision_restore_api_requires_confirmation_and_returns_checkpoint
         )
 
 
+@pytest.mark.pr_critical
 def test_saved_revision_recovery_activity_api_is_scoped_and_fail_closed(
     tmp_path,
 ) -> None:
@@ -587,3 +589,86 @@ def test_independent_ranking_save_api(tmp_path) -> None:
         assert repo.get_run_container(run_id=run_id).viewer_branch_id == branch_id
         assert _request('POST', f'{root}/save', body)[0] == 409
         assert _request('GET', f'{root}/save/preview')[1]['can_save'] is False
+
+
+@pytest.mark.pr_critical
+def test_saved_history_copy_discovery_is_snapshot_bound_and_once_per_read(tmp_path) -> None:
+    from beta_engine.domain.run_revisions import ARCHIVE_COPY_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION
+    from beta_engine.infrastructure.db import BranchRevisionStateConflictError
+    from beta_engine.infrastructure.db.models import BranchSavedRevisionModel
+    from beta_engine.infrastructure.db.native_fork_runtime_state import native_read_proof_scope
+
+    with ApiServer(database_url=f"sqlite:///{tmp_path / 'history-copy-discovery.db'}") as server:
+        run_id, branch_id, initial_id = _create_run(server, display_name="History discovery")
+        root = f"{server.base_url}/run-containers/{run_id}/branches"
+        status, fork = _request("POST", root, {
+            "source_branch_id": branch_id, "source_saved_revision_id": initial_id,
+        })
+        assert status == 201
+        draft_url = f"{root}/{branch_id}/working-draft"
+        draft_version = 0
+        revision_ids = [initial_id]
+        for viewer in (fork["branch_id"], branch_id, fork["branch_id"]):
+            status, staged = _request("PUT", f"{draft_url}/viewer-branch", {
+                "viewer_branch_id": viewer, "expected_draft_version": draft_version,
+            })
+            assert status == 200
+            status, saved = _request("POST", f"{draft_url}/save", {
+                "expected_draft_version": staged["draft_version"],
+            })
+            assert status == 201
+            draft_version = saved["working_draft"]["draft_version"]
+            revision_ids.append(saved["saved_revision"]["revision_id"])
+
+        repository = server.app.state.runtime.repository
+        discoveries = []
+
+        def observe_discovery(connection, cursor, statement, parameters, context, executemany):
+            values = parameters.values() if isinstance(parameters, dict) else parameters
+            if (
+                statement.lstrip().upper().startswith("SELECT")
+                and "branch_saved_revisions.payload_schema_version" in statement
+                and ARCHIVE_COPY_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION in values
+            ):
+                discoveries.append(statement)
+
+        event.listen(repository._engine, "before_cursor_execute", observe_discovery)
+        try:
+            status, history = _request("GET", f"{root}/{branch_id}/saved-revisions")
+            assert status == 200
+            assert [row["revision_id"] for row in history["saved_revisions"]] == revision_ids
+            assert len(discoveries) == 1
+
+            discoveries.clear()
+            assert len(repository.list_branch_saved_revisions(branch_id=branch_id)) == 4
+            assert len(discoveries) == 1
+
+            discoveries.clear()
+            with repository._session_factory() as session, native_read_proof_scope():
+                session.execute(text("BEGIN IMMEDIATE"))
+                session.execute(text("SAVEPOINT copy_origin_probe"))
+                initial = session.get(BranchSavedRevisionModel, initial_id)
+                for _ in range(2):
+                    repository._validated_saved_revision_in_session(session=session, model=initial)
+                assert len(discoveries) == 1
+
+                # Change another row while this ordinary row and its hash proof
+                # stay warm. A cached absence must not hide a new broken origin.
+                session.execute(text(
+                    "UPDATE branch_saved_revisions SET payload_schema_version = :schema "
+                    "WHERE revision_id = :revision_id"
+                ), {
+                    "schema": ARCHIVE_COPY_SAVED_REVISION_PAYLOAD_SCHEMA_VERSION,
+                    "revision_id": revision_ids[-1],
+                })
+                with pytest.raises(BranchRevisionStateConflictError):
+                    repository._validated_saved_revision_in_session(session=session, model=initial)
+                assert len(discoveries) == 2
+
+                # SQLite total_changes does not change on ROLLBACK TO. The
+                # existing snapshot generation guard must discard presence too.
+                session.execute(text("ROLLBACK TO copy_origin_probe"))
+                repository._validated_saved_revision_in_session(session=session, model=initial)
+                assert len(discoveries) == 3
+        finally:
+            event.remove(repository._engine, "before_cursor_execute", observe_discovery)

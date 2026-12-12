@@ -3091,3 +3091,443 @@ with all existing scenario assertions parameterized. The separate 1,000-player
 cohort and native W80/1,000-player gates remain unchanged. Internal checkpoint
 Shell scale is explicitly available via `--population-size 1000`; a 64-player
 Shell pass is not represented as a large-population pass.
+## 12 December 2026 — archive recovery integration after the W30 tooling merge
+
+- Draft PR #2055 joins verified archive head
+  `a0a20534ad274cb213b19eb31d0910f9631de1e7` with
+  `buuk 68b5da690a168493edf48e617c9918ead5cf940f` (#2093).
+  The W30 tooling is preserved exactly. The archive production and test blobs
+  are unchanged from the verified archive head.
+- That exact prior head passed all 360 selected backend cases, including all
+  53 new replacement/return cases, 80 preflight and 327 frontend cases plus
+  the build. Full/custom, history-v2 and cross-Run Chromium acceptance, CodeQL
+  and all CodeScene gates passed. Sonar reported advisory Reliability C.
+  These results do not assert that a later integration head already passed.
+- The new cases executed actual SQLite rollback, selective raw return in both
+  Saved formats, live-target/lease races, exact retry, independent process
+  reopen and process termination after the actual DELETE operations.
+- Archive feature notes follow the shared integration history in this file.
+  Every earlier note is retained, avoiding competing additions at its start
+  when another team records a new integration checkpoint.
+- The internal metadata replacement is implemented. Public Admin operation
+  storage/API and CS/EN restoration controls are the next slice; sporting,
+  native, Task and legacy replacement remain outside this closed profile.
+  No merge or release approval is implied.
+
+## 12 December 2026 — confirmed metadata Run replacement and selective return
+
+- Unmerged Draft PR #2055 extends verified archive head
+  `9dde966a444d0e90ebfbc618fa0582e9015a14ef` and integrates current
+  `buuk 0c9ef125058b7420446e82f941ac0171b889d916`. The manual-pair
+  diagnostic from #2087 is preserved unchanged; no merge into `buuk` is implied.
+- The internal metadata-only command independently restores the sealed backup,
+  performs replacement and return in scratch, and binds explicit consent to
+  the archive, preparation, original target and reproduced result fingerprints.
+  Preparation alone still grants no write authority.
+- A live `BEGIN IMMEDIATE` rechecks target state, identity/name ownership and
+  current invocation leases. Installation and the durable exact-retry receipt
+  commit together. A first return is allowed only while the target remains in
+  the reviewed replacement state; unrelated Run changes remain preserved.
+- Recorded Saved format, immutable v2 nodes, global consumed commands and
+  allocator floors survive. A closed optional reservation schema prevents
+  ordinary creation/Save/import from recycling removed metadata identifiers.
+  Same-owner reservations never substitute for immutable historical evidence.
+- Replacement preserves local preferences and creates clean Drafts; verified
+  selective return restores the original raw Draft/preferences and history.
+  Source bytes and the portable preparation remain untouched. Sporting,
+  native, Task, checkpoint and legacy states stay explicitly unsupported.
+- New real SQLite/HTTP-generated contracts cover both Saved formats, target/
+  lease races, actual-write rollback, subprocess death after DELETE, independent
+  restart, exact retry, unrelated updates and ordinary identity-reuse guards.
+  These are internal-command tests: a public restoration API/Admin action is
+  still the next slice. New-head execution evidence belongs to its PR checks.
+- Completed prior-head evidence belongs to `9dde966…`: 307 targeted backend
+  cases, 80 preflight and 327 frontend cases passed, as did full/custom,
+  history-v2 and cross-Run Chromium acceptance, CodeQL and CodeScene.
+  Sonar reported advisory Reliability C; broader Draft-skipped gates remained
+  unexecuted. No merge or release approval is inferred.
+- [Command contract, boundaries and next step](docs/RUN_ARCHIVE_METADATA_RESTORE_V1.md).
+
+## 12 December 2026 — durable recovery preparation and target ownership inventory
+
+- Unmerged Draft PR #2055 extends verified head
+  `81b49e3a688d69fecf9b0f3b5b466517257650ac` over integration base
+  `674e17efc7ad745eba161169dca327fdcbaa6633`. The cumulative feature
+  incorporates the current signed-Edition audit and acceptance-tooling changes
+  without changing their implementations; no merge into `buuk` is implied.
+- The internal recovery preparation binds exact production-validated full-Run
+  archive bytes, the target inventory and a physically verified whole-SQLite
+  backup. The inventory is read from an independent restore of that backup,
+  without bootstrap or target writes.
+- Ownership distinguishes product Run, Branch and legacy simulation namespaces.
+  Supported import/copy receipt schemas identify their actual target owner;
+  a copy's source Run remains inert provenance. Drafts, physical Saved v1/v2,
+  preferences and durable records outside Saved participate in the target
+  fingerprint. Unrelated Run changes remain separate from that fingerprint.
+- Unknown coverage and unsupported incoming/legacy dependencies stay explicit.
+  Global reservations/leases are separate evidence and no allocator or spent
+  identity is rewound. A prepared manifest never grants replacement authority.
+- The private portable bundle publishes its manifest last. Exact reopen requires
+  the original external fingerprint and revalidates source, backup and inventory.
+  Existing destinations are refused; failures after publication report uncertainty.
+  Existing-Run replacement, selective return and an Admin action are still absent.
+- New focused contracts cover real SQLite ownership and publication faults plus
+  actual HTTP export/copy, dirty Draft/preferences, source deletion, portable
+  fresh-process verification and independent application reopen in both Saved
+  formats. New-head execution evidence belongs to final PR checks.
+- Completed prior-head evidence belongs to `81b49e3…`: 230 targeted backend
+  cases, 80 preflight and 327 frontend cases passed, as did full/custom,
+  history-v2 and cross-Run Chromium acceptance, CodeQL and all three CodeScene
+  gates. Sonar reported advisory Reliability C; broader Draft-skipped gates
+  remained unexecuted. No merge or release approval is inferred.
+- [Preparation contract and next recovery step](docs/RUN_ARCHIVE_RESTORE_PREPARATION_V1.md).
+
+## 11 December 2026 — physical SQLite backup prerequisite for Run recovery
+
+- Unmerged PR #2055 extends verified head
+  `f98e9c45781bf457785cf0e25ac5a074089f0031` over integration base
+  `8d86164a658bda191a5a1391fe7c390316a2f3cc`. This remains a cumulative
+  feature candidate; no merge into `buuk` is implied.
+- The internal SQLite safety API captures a complete
+  `whole_sqlite_database` image and restores the exact reviewed image into
+  a new private directory. It preserves physical v1/v2 storage, dirty Drafts,
+  receipts, preferences and unrelated database rows without reconstructing
+  them from Saved exports.
+- Capture reads committed WAL data at one read snapshot. Verification checks
+  physical SQLite integrity and expected bytes before any application
+  bootstrap. Deadlines/cancellation are bounded cooperatively; existing
+  targets are refused and post-publication failures report uncertainty.
+- The descriptor states physical verification only. No automatic backup
+  schedule, existing-Run replacement, selective Run rollback, migration or
+  UI action is enabled by this infrastructure slice. Existing experimental
+  semantic backup and desktop backup remain unchanged.
+- Focused contracts cover real SQLite interruption/path/tamper cases and
+  independent fresh-process recovery of actual application state in both
+  Saved formats. New-head execution evidence belongs to final PR checks.
+- Completed prior-head evidence belongs to `f98e9c4…`: 193 targeted backend
+  cases, 80 preflight and 327 frontend cases passed, as did full/custom,
+  history-v2 and cross-Run Chromium acceptance, CodeQL and three CodeScene
+  gates. Sonar reported advisory Reliability C. Broader Draft-skipped gates
+  remain unexecuted and no merge/release approval is inferred.
+- [Physical backup contract and remaining Run recovery work](docs/RUN_ARCHIVE_SQLITE_SAFETY_BACKUP_V1.md).
+
+## 11 December 2026 — complete shared history around one standalone match
+
+- Unmerged PR #2055 extends verified head
+  `887469b3614c085cf1c6f49a7a595b3a14aee611` over unchanged integration base
+  `b23afeb8f98c57fa02907094b2f16fa046cfddc5`. The cumulative patch supersedes
+  previous feature patches; no merge into `buuk` is implied.
+- New outer adapter `standalone_match_archive_copy.v2` preserves ordinary
+  Branches sharing the original empty root, one actual standalone match Save
+  and genuine Viewer-selection Saved history. Every supported Saved/audit row
+  is retained. Nonempty shared ancestry and materialized forks remain rejected.
+- The copy boundary belongs to the actual current Viewer and uses that
+  Branch's HEAD content. A match-bearing activation revision or selected export
+  Branch never substitutes its content for an empty Viewer. Historical summary
+  and audit references retain their distinct meanings.
+- Metadata v1 and standalone v1 conversion/reconstruction remain unchanged.
+  The v2 history adapter deliberately composes the v1 sporting-record and
+  historical command-receipt transform; its operation identity is separate.
+- Focused contracts cover both Saved storage formats, both Viewer states,
+  source deletion, exact retry, restart and third-database cold import,
+  unrelated-Branch provenance tampering, correct live match ownership,
+  v1 byte compatibility and a separate parallel real CS/EN history browser.
+  The existing full/custom and metadata/standalone v1 browser gate is unchanged.
+- Repeated complete-copy derivation can reuse one bounded immutable expectation
+  within the existing SQLite read scope. Every current Saved/audit row is still
+  read and compared; write/savepoint invalidation and live sporting guards remain
+  active. Focused tests cover fresh corruption despite a reused expectation.
+- Completed prior-head evidence belongs to `887469b…`: Fast CI (153 targeted
+  backend cases, 80 preflight and 325 frontend cases), archive and cross-Run
+  browser acceptance, CodeQL and CodeScene passed. Sonar reported advisory
+  C Reliability. This new entry does not assert final-head checks passed.
+  Draft-skipped broader gates remain unexecuted; no merge/release is authorized.
+- Contract and verification commands:
+  [docs/RUN_ARCHIVE_STANDALONE_COPY_V2.md](docs/RUN_ARCHIVE_STANDALONE_COPY_V2.md).
+  Broader sporting/native copies and backup-protected replacement remain open.
+
+## 11 December 2026 — independent copy of one actual standalone match
+
+- Unmerged PR #2055 extends verified head
+  `5d857bd29ee9e0290b32d7c874f4372194784298` over unchanged integration base
+  `b23afeb8f98c57fa02907094b2f16fa046cfddc5`. The cumulative patch replaces
+  previous feature patches; no application or merge into `buuk` is implied.
+- New `standalone_match_archive_copy.v1` accepts a full archive with one
+  unforked Branch, two manually supplied players and its initial plus one
+  completed match Save. New owners receive the complete supported history,
+  the unchanged engine input/result/replay and rebuilt dependent authority
+  hashes. The metadata v1 adapter and candidate bytes remain unchanged.
+- The copied historical simulation command is non-retryable evidence containing
+  its exact original result text and source request claim. Standalone/replay
+  readers verify actual immutable copied rows against the sealed source;
+  warm corruption and complete deletion fail closed.
+- Targeted tests include both Saved storage formats, source DB deletion,
+  read-only preview, explicit consent, actual sporting-install rollback,
+  exact retry, a new backend process, export/cold import to a third DB and
+  replay. The existing Chromium acceptance adds the CS/EN standalone phase
+  using its original actual match.
+- Last completed prior-head evidence belongs to `5d857bd…`: Fast CI, archive
+  and cross-Run browser acceptance, CodeQL and CodeScene passed; Sonar reported
+  advisory C Reliability. This new entry does not assert final-head checks
+  have passed or authorize a merge. Broader sporting histories and backup-
+  protected existing-Run replacement remain unavailable.
+- Contract, ownership map, limitations and verification commands:
+  [docs/RUN_ARCHIVE_STANDALONE_COPY_V1.md](docs/RUN_ARCHIVE_STANDALONE_COPY_V1.md).
+
+## 11 December 2026 — reviewed independent metadata Run copies
+
+- The combined copy candidate incorporates the exact-run collision comparison
+  from PR #2051 and the independently verifiable metadata archive from PR #2055.
+  Integration base is `b23afeb8f98c57fa02907094b2f16fa046cfddc5`; no merge into
+  `buuk` is implied. The new cumulative diff supersedes the older feature patches.
+- Separate copy preview/confirm HTTP commands and the CS/EN Admin action bind
+  original bytes, deterministic identity plan, stable name/time, exact candidate
+  and reviewed target namespace. First-free names remain editable. Missing
+  consent and stale names/IDs are rejected. Install and operation-specific
+  receipt commit atomically; an uncertain result retries the same command.
+- Real API tests cover both Saved storage formats, original-history advancement,
+  foreign name-only collisions, four concurrent namespace reservations, rollback
+  after activation/at receipt insertion, cross-mode command reuse and cold restart.
+  The existing real Chromium archive acceptance also exercises the copy form,
+  lost-response retry and opening the copy after a backend restart.
+- Supported sources remain full metadata/Viewer-history archives with ordinary
+  shared ancestry and exactly empty supported Entry projections. Sporting/native
+  copies, copied-source archives, restore checkpoints and confirmed existing-Run
+  replacement remain unavailable; no included data is silently discarded.
+- Last completed prior-head evidence: `75cfb5770ed228e247c97665230066f609604ee8`
+  passed Fast CI (104 focused tests plus preflight), both archive/cross-Run browser
+  workflows, CodeQL and CodeScene. Sonar reported advisory C Reliability. New
+  execution evidence belongs to the exact final-head PR checks and handoff;
+  this note does not declare those checks green or authorize merge.
+- Contract and remaining implementation boundaries:
+  [docs/RUN_ARCHIVE_COPY_CONFIRMATION_V1.md](docs/RUN_ARCHIVE_COPY_CONFIRMATION_V1.md).
+
+# Same-Run archive collision preview — 11 December 2026 (unmerged candidate)
+
+Based on `buuk dee78893ad3e060b6481b0d86824b666088b4d93`, the import review now
+compares available Saved Branch/revision histories only for the same `run_id`.
+Partial archive scope is explicitly unknown; a name-only collision never exposes
+another Run's history. Target reads use the existing Saved lineage verifier.
+The CS/EN Admin panel and focused API/UI/browser checks are part of the candidate.
+[Contract and verification commands](docs/RUN_ARCHIVE_COLLISION_PREVIEW_V1.md).
+Execution evidence belongs to final-head checks; this entry is not a green CI,
+merge or release claim. Copy with new identities and confirmed replacement with
+a separately recoverable full backup are the next independent slices.
+
+
+
+## Archive copy identity planning — 11 December 2026 (unmerged candidate)
+
+Independent candidate based on `buuk dee78893ad3e060b6481b0d86824b666088b4d93`.
+The pure kernel plans immutable, source-bound IDs for the full archive's declared
+records and known historical Draft references. The application service validates
+the original archive in an isolated DB, then checks planned target namespaces
+without writes. Its descriptor is explicitly `identity_planning_only` and offers
+no confirmation. This is separate from same-Run comparison and does not depend on
+that unmerged patch. [Contract and next steps](docs/RUN_ARCHIVE_COPY_IDENTITY_PLAN_V1.md).
+
+This boundary does not yet produce or install a remapped copy. A new copy-name
+Saved boundary, component adapters, durable exportable provenance and explicit
+atomic confirmation remain required. Real SQLite tests cover original archive
+v1/v2 input, target restart, name/orphan/Draft collisions and source audit failure;
+execution evidence belongs to final-head CI, not this candidate note.
+
+
+### 2026-12-11 — prepared metadata Run copy (PR #2055 follow-up)
+
+Added the first internal installable copy adapter for full metadata-only Run
+archives: mapped identities, a new current-name Saved boundary and audit, a
+self-contained canonical source witness, full-group validation in archive parsing
+and live reads, and read-only production preparation. Source history is retained;
+unknown component/reference schemas fail closed. Existing cold restore supplies
+actual confirmation/retry/rollback tests for candidate installation, with v1/v2
+exports, source removal, fresh-process reopening and full re-export/re-import.
+No Admin copy confirmation or replacement restore is enabled yet. See
+[docs/RUN_ARCHIVE_METADATA_COPY_V1.md](docs/RUN_ARCHIVE_METADATA_COPY_V1.md) for
+support boundaries and the exact test contracts; CI evidence is attached to the
+PR head, not presumed by this note.
+
+## 12 December 2026 — server-owned Admin metadata recovery API
+
+- Unmerged Draft PR #2055 extends verified feature head
+  `e7e0560f8954f83bca9d9eb235f84a2fd0e2a49f` over integration
+  `buuk 68b5da690a168493edf48e617c9918ead5cf940f`. The candidate also
+  integrates `buuk e3bddaf57ad44ecbe6836d25d87809dd7f4e63f9` with
+  #2099/#2104 calendar/history acceptance tooling unchanged. No merge is implied.
+- Explicit preparation reserves an opaque operation ID and immutable source/
+  target binding, creates the existing full verified backup, then publishes
+  the frozen review last. Same-nonce retries retain original evidence; incomplete
+  operations fail explicitly and retain backups. No HTTP path input is accepted.
+- The strict Admin API exposes preparation, original-pin review, confirmation,
+  return-preview and return. First commands use the original reviewed time and
+  consent; exact committed requests are resolved before any filesystem access.
+  The command-ID prefix binds the operation route without altering core receipts.
+- Human Branch/revision comparison now comes from the same independently
+  recovered original backup. Read-only return eligibility shares the writer's
+  live name, identity and retained-reference checks in addition to original
+  parent receipt, unchanged target, global lease and consumed-return checks.
+- Startup-only operation-root configuration defaults beside the actual opened
+  SQLite file. Read/review does not create directories. There is no automatic
+  retention deletion and no backup download or static mount.
+- The metadata-only profile and both Saved storage formats remain unchanged.
+  CS/EN restoration controls with durable pending consent and their Chromium
+  replacement/return scenario are next. Broader sporting/native recovery remains
+  outside this profile; existing import/copy and comparison flows remain available.
+- Completed prior-head evidence belongs to `e7e0560…`: 360 critical backend
+  cases (including 53 new replacement contracts), 80 preflight, 327 frontend,
+  archive and cross-Run Chromium acceptance, CodeQL and CodeScene passed.
+  Sonar reported advisory Reliability C; Draft-skipped broader gates did not run.
+  New candidate results belong to its exact-head checks, not this prior evidence.
+- [API, storage, retry contract and verification](docs/RUN_ARCHIVE_RESTORE_ADMIN_API_V1.md).
+
+
+## 12 December 2026 — CS/EN Admin metadata recovery controls
+
+- Draft #2055 continues verified feature head
+  `b17c4087b535f9454799883bd2b1a1c0c5cd4a6a`, retaining integrated
+  `buuk e3bddaf57ad44ecbe6836d25d87809dd7f4e63f9`. The prior head passed
+  449 critical backend, 80 preflight, 327 frontend, both archive Chromium jobs,
+  Cross-Run Chromium, CodeQL and CodeScene. Sonar reported advisory Reliability C.
+  These prior results are not a pass claim for this new candidate.
+- The Admin import page now offers explicit preparation for a full archive with
+  the same actual Run ID, pinned comparison, fresh CS/EN consent, replacement,
+  current return-preview and a separate confirmed return.
+- Compact API-scoped browser state retains original preparation bindings and
+  exact commands before any publishing/writing request. A short API-scoped Web
+  Lock serializes storage changes across tabs; a stale second tab cannot overwrite
+  the first pending command. Reload revokes unconfirmed consent; unresolved sent
+  commands retry unchanged without a File or a new review. Completed operation
+  evidence remains available for later explicit return.
+- Shared synchronous guards protect source changes, clear, cold import and copy
+  while recovery is in flight or uncertain. Known preparation rejections retain
+  their evidence and permit a new explicit preparation; publication uncertainty
+  is never interpreted as proof of DB rollback.
+- The existing full archive Chromium case adds genuine metadata replacement and
+  return with dirty Draft/preferences, two actual tabs contending for the native
+  storage lock, lost HTTP 201 responses, page reload, server process restart and
+  exact retry. Original full/custom/shared-history/
+  cross-Run scenarios, simulations and timeouts are retained.
+- Both source and target remain subject to the existing closed metadata profile.
+  This does not enable sporting/native/Task/checkpoint replacement or certify a
+  release. Final-head Actions logs own the new runtime evidence.
+- [Controls, persistence, browser proof and limits](docs/RUN_ARCHIVE_RESTORE_ADMIN_UI_V1.md).
+
+
+## 12 December 2026 — Restore Viewer history around the same original match
+
+- Draft #2055 continues verified feature head
+  `80fc3e637384719baa6bd603a5dbb9729cd235ce` and integrates current
+  `buuk ce1aea32c0be3caa0078559ba9a02e64388adbd5`. All #2105 calendar
+  acceptance changes are preserved. AGENTS, Master §24.2 and the testing policy
+  were rechecked; their upstream contents did not change.
+- The previous exact head completed Fast CI: 449 critical backend, 80 preflight
+  and 443 frontend cases; both archive Chromium jobs, Cross-Run Chromium,
+  CodeQL and CodeScene passed. Sonar remained advisory Reliability D. These
+  results do not certify the new candidate; final Actions logs own its results.
+- New closed profile `standalone_same_match_existing_run_restore.v1` requires
+  the identical original creation, single manual match, match audit and complete
+  ordinary Branch roster. Supported later Viewer Saves may differ. All seven
+  physical sporting tables remain in place with exact raw evidence unchanged.
+  The original metadata profile and non-colliding/copy paths retain their gates.
+- The server binds the chosen adapter/profile into the existing review and
+  original consent pins. The CS/EN panel states that scope from verified stored
+  evidence. Durable request, lease, reservation, stale-target, transaction,
+  independently recoverable backup and receipt-first retry behavior is retained.
+- Real v1/v2 SQLite contracts cover replacement, selective return, cold replay,
+  unrelated changes, dirty Draft restoration, eight physical evidence faults,
+  stale consent and interruption after actual metadata DELETE. The existing
+  standalone Chromium job adds actual same-match recovery and a lost-return
+  response/restart/retry using its already simulated match. No timeout or
+  existing copy assertion is relaxed.
+- Cold-import receipts keep every referenced identity. The positive target is
+  authored by importing an older archive and making a real newer Viewer Save;
+  an imported newer receipt is never silently invalidated by an older archive.
+- [Closed profile, ownership, runtime proof and reproduction commands](docs/RUN_ARCHIVE_STANDALONE_RESTORE_V1.md).
+  General sporting/native/Task/checkpoint replacement remains outside this
+  adapter. Release approval and merge remain Radim's decisions.
+
+- Follow-up to first candidate `788f73e38c6701f20d381dd410ef026734ccb980`:
+  frontend, preflight, all browser flows, CodeQL and CodeScene passed. Critical
+  backend recorded 392 passed, one failed and 77 not executed after fail-fast.
+  The new test oracle omitted original Draft IDs retained only in Save audits;
+  the production writer correctly reserved them. The corrected independent raw
+  oracle requires exact equality including those identities, retains B's prior
+  oracle and adds missing/unexpected diagnostics. No production code is changed.
+  All twelve cases also run in a focused job with the existing Fast CI lock;
+  the full critical selection and earlier browser gates remain intact.
+
+
+## 12 December 2026 — abrupt writer exit proof for same-match recovery
+
+- Follow-up to `6d60d6b7efe4348cb271e80a324163a9dc57d2b1` on integrated
+  `buuk ce1aea32c0be3caa0078559ba9a02e64388adbd5`. That head's focused HTTP/SQLite
+  job passed all 12 new contracts and both archive Chromium jobs passed;
+  its complete Fast CI was still in progress at this source checkpoint.
+- Two additional independently authored v1/v2 process-death scenarios execute
+  actual metadata DELETE then terminate the live writer with no Python cleanup,
+  during both replacement and selective return. Exact raw runtime evidence is
+  pinned in the child and the parent checks all rows/schema before any reopen.
+  Cold replay, exact retries, original Draft/preferences and unrelated changes
+  remain asserted. No production code, existing test assertions or deadline is
+  changed; the dedicated matrix job runs these broader smoke contracts alongside
+  the earlier twelve and both unchanged Chromium flows.
+- The new cases have not yet executed at this checkpoint. Exact-head results
+  belong to the relevant Actions logs. General native and multi-match recovery
+  remain outside the closed profile. See [the contract](docs/RUN_ARCHIVE_STANDALONE_RESTORE_V1.md).
+
+
+## 12 December 2026 — native archive physical coverage diagnostic
+
+- Staged after the abrupt-exit proof, still based on integrated `buuk
+  ce1aea32c0be3caa0078559ba9a02e64388adbd5`. No production scope is widened.
+- The new executable diagnostic authors a real Saved v2 native fork, birth,
+  ranked four-player tournament, three actual matches and Official ranking.
+  It independently recovers the complete backup and cold-imports the full
+  archive after the original database is removed, with immutable history and
+  all three replays checked in fresh processes.
+- A typed physical inventory comparison retains counts, row fingerprints,
+  missing scope, dependency evidence and actual ownership blockers. Local
+  preferences and mixed prospect ownership remain visible. The dedicated
+  archive job preserves its evidence and has its own new bounded deadline.
+- This is a staged test/tooling checkpoint, not a new successful execution,
+  in-place native replacement, merge or release approval. See
+  [the diagnostic contract](docs/RUN_ARCHIVE_NATIVE_COVERAGE_DIAGNOSTIC.md).
+
+- Completed previous-head evidence: `6d60d6b7…` passed all 470 selected
+  backend cases (95/94/94/94/93), the aggregate gate, 80 preflight and 456
+  frontend tests/build, all archive and cross-Run Chromium jobs, all twelve
+  focused same-match cases, CodeQL and CodeScene. Sonar remained advisory red.
+  The staged diagnostic also includes four focused inventory-comparison cases.
+
+
+## 12 December 2026 — native prospect ownership and retention prerequisite
+
+- Integrated buuk `423242eaa1f41991f7365f48de759251e5da34aa` with the upstream export
+  acceptance tooling preserved. Previous head `57d5a3673…` completed Fast CI,
+  both archive Chromium jobs, both focused crash cases, all 12 same-match
+  contracts and the actual native coverage diagnostic. The retained artifact
+  (16624117231) was inspected: 17 revisions, 16 audits, 854 Saved nodes matched;
+  the only physical ownership blocker was the mixed `run_prospects` namespace.
+- Physical inventory resolves only native-exclusive, explicitly scoped local
+  calendar prospect rows after the legacy dependency scan. Whole rows are bound;
+  preparation/reopen checks exact Signed archive catalog equality independently.
+  Unknown source/owner/calendar and legacy overlap remain blocking. No existing
+  replacement writer gains authority to remove native data or prospects.
+- New raw SQLite contracts and the actual ranked native fixture exercise the
+  ownership/retention prerequisite. Exact new-head tests are not yet executed.
+  General native replacement/copy and release approval remain open.
+
+
+## 12 December 2026 — native same-sporting Viewer recovery candidate
+
+- The previous exact `b36f0915` candidate completed Fast CI, all archive jobs
+  and Cross-Run Chromium. The real native diagnostic now reports complete
+  physical ownership for both installations, including identical prospects.
+- The new closed profile uses targeted deletion/return of only an older
+  ordinary-Branch Viewer suffix. It retains all sporting revisions, native
+  aggregate, original signed catalog, Package receipts, and unrelated Runs.
+  The existing explicit consent and exact retry contracts are retained.
+- A dedicated real Saved v2 ranked native test and profile wire contracts
+  are added, with CS/EN scope text. No broader native sporting replacement,
+  native ID remapping, or full-release claim is made. See
+  [native Viewer restore](docs/RUN_ARCHIVE_NATIVE_VIEWER_RESTORE_V1.md).

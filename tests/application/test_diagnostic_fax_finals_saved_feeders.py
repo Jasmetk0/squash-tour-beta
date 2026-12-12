@@ -2,6 +2,7 @@
 
 import pytest
 
+from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
 from beta_engine.application.pre_alpha_fax_reference_finals import FaxReferenceFinalsPlan
 from beta_engine.application.saved_fax_finals_draw_source import validate_saved_fax_finals_draw_source
 from beta_engine.application.saved_fax_knockout_feeders import read_saved_fax_draw
@@ -17,6 +18,7 @@ from beta_engine.infrastructure.db.run_package_state import (
     put_run_package_state,
 )
 from beta_engine.infrastructure.db.simulation_slot_state import load_saved_simulation_slot_component
+from tests.application import test_pre_alpha_fax_finals_race as race_cases
 from tests.application.test_pre_alpha_fax_finals_race import (
     _capture,
     _source,
@@ -25,6 +27,26 @@ from tests.application.test_pre_alpha_fax_finals_race import (
 )
 from tests.infrastructure.test_fax_reference_player_draw import copied_state
 from tests.support.fax_reference import fax_finals_plan
+
+
+@pytest.fixture(autouse=True)
+def bind_synthetic_race_fixture_to_captured_calendar(monkeypatch):
+    make_inputs = race_cases._race_inputs
+
+    def inputs_with_captured_calendar(tmp_path):
+        plan, inputs, sources = make_inputs(tmp_path)
+        document = _source(tmp_path).build_document(plan.season, finals_plan=plan)
+        calendar = CalendarPackageRunAdapter.project_calendar(
+            copied_state(document), package_id=document.package_id,
+        )
+        return plan, inputs | {
+            "calendar": calendar,
+            "configuration": inputs["configuration"].model_copy(update={
+                "calendar_content_fingerprint": calendar.content_fingerprint,
+            }),
+        }, sources
+
+    monkeypatch.setattr(race_cases, "_race_inputs", inputs_with_captured_calendar)
 
 
 def test_captured_finals_source_matches_race_and_effective_draw(tmp_path, finals_db, finals_draw):

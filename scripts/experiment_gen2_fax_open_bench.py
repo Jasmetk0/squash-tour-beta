@@ -78,6 +78,8 @@ def profile_summary(profile):
         "validate_event",
         "validate_sources",
         "canonical_evidence",
+        "canonical_matches",
+        "snapshot_fingerprint",
         "_check_canonical_evidence",
         "plan",
         "freeze_knockout_feeder_plan",
@@ -153,10 +155,13 @@ def measure(path, cut, profile=False):
             "accepted": count,
             "open": elapsed(start, opened),
             "runtime_wall": opening["wall"],
+            "native_slots": getattr(rt, "fax_compared", 0),
             "counters": opening["counters"],
             "action": None,
             "save": None,
         }
+        if os.getenv("G2_FAX_NATIVE") == "1":
+            assert rt.fax_compared == {"before-last": 7, "before-publish": 8}.get(cut, 0)
         if profile:
             row["functions"] = profile_summary(profiler)
             row["gc"] = [
@@ -256,6 +261,8 @@ MODES = {
     "both": {"G2_FAX_OPEN": "1"},
     "standalone": {"G2_FAX_OPEN": "1", "G2_FAX_PLANS": "1"},
     "shared": {"G2_FAX_OPEN": "1", "G2_FAX_SHARED": "1"},
+    "native": {"G2_FAX_OPEN": "1", "G2_FAX_SHARED": "1", "G2_FAX_NATIVE": "1"},
+    "solo": {"G2_FAX_OPEN": "1", "G2_FAX_PLANS": "1", "G2_FAX_NATIVE": "1"},
     "thread": {"G2_FAX_OPEN": "1"},
     "legacy": {"G2_FAX_OPEN": "0"},
 }
@@ -270,7 +277,7 @@ def series(args):
     elif args.pair[0] in ("thread", "legacy"):
         assert hashes["A"] == "2035ec678adc26ca5401f1f84fce1ec18f691803"
     flags = dict(zip("AB", args.pair or ()))
-    threaded = "thread" in flags.values() or "shared" in flags.values()
+    threaded = bool({"thread", "shared", "native"}.intersection(flags.values()))
     for checkout in roots.values():
         subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "src", "scripts"], cwd=checkout, check=True)
     order = "AB" if args.profile else "ABBA"

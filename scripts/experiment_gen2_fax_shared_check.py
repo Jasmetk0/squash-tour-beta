@@ -52,6 +52,21 @@ def missing_event(store):
     return f"Blob {digest[:12]} is missing"
 
 
+def independently_check_slots(rt):
+    """Compare every native success with the legacy serializer and snapshot."""
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+    from beta_engine.experiment_gen2.ledger import u_text
+
+    seq = rt.store.get_json(rt.header["components"][CP_KEY])["seqs"]["cp.events"]
+    result = []
+    for event, digest in zip(rt.cp.events, seq["window"], strict=True):
+        if type(event) is GlobalSlot:
+            assert event.snapshot_fingerprint == event._snapshot_fingerprint(compact=True)
+            assert u_text(event.model_dump(mode="json")) == rt.store.get_blob(digest)
+            result.append(digest)
+    return result
+
+
 def check_open(store, expected, count, rendezvous, failure):
     # Reject even *temporary* changes to the interpreter-wide GC policy.
     # No replacement of functions on the gc module or runtime classes.
@@ -86,6 +101,12 @@ def check_open(store, expected, count, rendezvous, failure):
                 assert identity(rt) == expected
                 assert sum(len(getattr(e, "accepted", ())) for e in rt.cp.events) == count
                 info["head"] = identity(rt)
+                assert rt._fax_texts is None and not rt._fax_open
+                info["native_slots"] = rt.fax_compared
+                if os.getenv("G2_FAX_NATIVE") == "1":
+                    assert rt.fax_compared == (8 if count else 0)
+                if threading.current_thread() is threading.main_thread() and original[0]:
+                    info["verified_slots"] = independently_check_slots(rt)
             finally:
                 rt.close()
     finally:

@@ -309,6 +309,8 @@ class L5Runtime(L2Runtime):
         self._manage_heap = not self._fax_shared
         self._fax_plans = self._fax_shared or os.getenv("G2_FAX_PLANS") == "1"
         self._fax_open = False
+        self._fax_texts = None
+        self.fax_compared = 0
         self._activate_k27 = self.k27_enabled
         self._evict = False
         self._mirror_memo, self._mirror_seen = _MirrorMemo(), {}
@@ -366,6 +368,7 @@ class L5Runtime(L2Runtime):
                     self._decode(rid, root, header)
                 finally:
                     self._fax_open = False
+                    self._fax_texts = None
         else:
             self._decode(rid, root, header)
 
@@ -430,6 +433,9 @@ class L5Runtime(L2Runtime):
         wanted += [manifests[TOUR_KEY]["root_tour"], manifests[CP_KEY]["root_cp"]]
         blobs = store.get_blobs(wanted)
         self.windows = {}
+        if self._fax_open and os.getenv("G2_FAX_NATIVE") == "1":
+            # Keep the already-authenticated source only through K-24.
+            self._fax_texts = blobs
         cp = self._decode_cp(manifests[CP_KEY], windows["cp.events"], blobs)
         state = self._decode_tour(manifests[TOUR_KEY], {f: windows[f"tour.{f}"] for f in TOUR_SEQS}, blobs)
         life = self._decode_list(windows["lifecycle.states"], blobs, "lifecycle.states")
@@ -633,6 +639,13 @@ class L5Runtime(L2Runtime):
         known = self._digests.get(id(event))
         if known is not None and known[0] is event and known[2] is not None:
             return known[2]
+        if self._fax_texts is not None and known is not None and known[0] is event:
+            from beta_engine.experiment_gen2.fax_canonical import canonical_matches
+
+            original = self._fax_texts[known[1]]
+            if canonical_matches(event, original) and digest_text(original) == known[1]:
+                self.fax_compared += 1
+                return original
         text = u_text(event.model_dump(mode="json"))
         # K-24 already re-encodes each event. Also reject ambiguous JSON
         # (e.g. duplicate keys) before any decoded value can escape open.

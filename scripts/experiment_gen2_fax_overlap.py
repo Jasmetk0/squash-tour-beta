@@ -212,7 +212,7 @@ def block(driver, until, denied):
     return {"weeks": weeks}
 
 
-def audit(driver, denied):
+def audit(driver, denied, *, expected_applications=579):
     rt = driver.rt
     assert driver.pool is None and rt.cp.week.week == 28 and not rt.pending
     verify(rt)
@@ -221,7 +221,7 @@ def audit(driver, denied):
     editions = set(OVERLAP_WEEKS)
     assert all(rt.history_edition(e).result_confirmed for e in editions)
     assert set(rt.payload["content"][KEY]["events"]) == editions
-    assert len(rt.fax.submissions) == 579
+    assert len(rt.fax.submissions) == expected_applications
     count, rallies = Counter(), 0
     for digest in rt.closed["cp.events"].element_digests(rt.sink):
         event = rt.store.get_json(digest)

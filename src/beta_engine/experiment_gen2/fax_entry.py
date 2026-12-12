@@ -40,6 +40,7 @@ from beta_engine.experiment_gen2.fax_draw import (
     position,
     saved_plan,
 )
+from beta_engine.experiment_gen2.fax_provisional import active_applications, main_review
 from beta_engine.experiment_gen2.fax_rows import SLOT, SavedRows
 from beta_engine.experiment_gen2.fax_windows import (
     CHAIN,
@@ -321,7 +322,10 @@ def _applications(rt, cmd, target, stage, data, when, roster, life, proof):
     events = rt.fax.ids(target)
     qualification = stage == "fax-qualification"
     keys = {"players", "wild_cards"} if qualification else {"players"}
-    if set(data) != keys or any(type(d) is not dict or set(d) != set(events) for d in data.values()):
+    allowed = keys
+    if rt.fax.overlap and stage == "fax-close-main" and "retract_main" in data:
+        allowed = keys | {"retract_main"}
+    if set(data) != allowed or any(type(data[k]) is not dict or set(data[k]) != set(events) for k in keys):
         raise ValueError("FAX application batch must cover exactly the announced events")
     seen, submissions = set(), []
     for eid in events:
@@ -363,12 +367,19 @@ def _component(rt, commands, submissions):
 
     if len({identity(s) for s in submissions}) != len(submissions):
         raise ValueError("Repeated Main or Q application")
+    active, removed = active_applications(rt.fax, commands, submissions)
     rows = SavedRows()
     events = {
-        eid: materialize(rt, event, submissions, commands, rows)
+        eid: materialize(rt, event, active, commands, rows)
         for eid, event in rt.fax.events.items()
         if event.season_week - 7 in commands
     }
+    for eid, records in removed.items():
+        # Keep the original application history and the effective cut distinct.
+        event = events[eid]
+        event["active_main"] = event["main"]
+        event["main"] = [s.fingerprint for s in submissions if s.event_id == eid and s.entry_window == "main"]
+        event["retracted_main"] = records
     slots = rows.component()
     return (
         {
@@ -416,6 +427,10 @@ def verify(rt):
             original = CalendarOfficialRankingSnapshot.model_validate_json(rt.store.get_blob(digest))
             if original != rt.ranking_at(position(rt, week).ordinal):
                 raise G2IntegrityError("FAX ranking differs from its Saved opening publication")
+            extra = main_review(stored["events"], rt.fax.ids(week + 6))
+            for key in ("multiple_direct", "retracted_main"):
+                if receipt.result["impact"].get(key) != extra.get(key):
+                    raise G2IntegrityError("Main decision differs from the original application review")
             for eid in rt.fax.ids(week + 6):
                 if (
                     receipt.result["impact"]["ranking"] != original.fingerprint
@@ -525,6 +540,7 @@ def review(rt, command):
         if "fax-close-main" in rt.fax.operations(week):
             impact["ranking"] = rt.state.rankings[-1].fingerprint
             impact["direct"] = {eid: component["events"][eid]["direct"] for eid in rt.fax.ids(week + 6)}
+            impact.update(main_review(component["events"], rt.fax.ids(week + 6)))
         if cmd.action == "fax-window":
             impact["operations"] = rt.fax.operations(week)
         if "fax-draw" in rt.fax.operations(week):

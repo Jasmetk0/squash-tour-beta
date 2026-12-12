@@ -96,3 +96,13 @@ V [přepisu singlového losu EN](https://en.wikipedia.org/w/index.php?title=1990
 [SteveG Tennis](https://www.stevegtennis.com/head-to-head/men/Jimmy_Arias/Mark_Woodforde/) uvádí pro Arias–Woodforde 1.1., což je současně datum začátku turnaje. [GameSetPredict](https://www.gamesetpredict.com/tournament/adelaide-1990-atp/) uvádí 1.1. i u pozdějších kol, včetně finále nezávisle doloženého na 7.1. [TennisTemple](https://en.tennistemple.com/match/arias-fleurian-adelaide-1990/416957/) uvádí 4.1. u semifinále Arias–Fleurian, GoTennis uvádí 6.1. a L’Express z 6.1. dokládá předchozí čtvrtfinále Fleurian–Potier bez přesného dne. Pro Arias–Woodforde proto přesný den zůstává nezjištěn. Jde o kontrolu skutečného průběhu, nominální harmonogram je stále otevřený.
 
 [Daily Iowan, 9.1., PDF s. 9](https://dailyiowan.lib.uiowa.edu/DI/1990/di1990-01-09.pdf#page=9) dává v přehledu výdělků ATP do 7.1. finalistovi Ariasovi 10 600 USD a semifinalistům Bruguerovi 6 250 USD a Fleurianovi 7 162 USD. V [přepisu deblového losu EN](https://en.wikipedia.org/w/index.php?title=1990_Australian_Men%27s_Hardcourt_Championships_%E2%80%93_Doubles&oldid=1284187701) Arias ani Bruguera nefigurují. Fleurian skončil s Cédricem Piolinem v prvním kole čtyřhry. Částky 10 600 (F) a 6 250 (SF) proto mají oporu jako kandidáti pro singl. Rozdíl 912 USD je slučitelný s deblovým příjmem Fleuriana, chybí však původní rozpis pro přesné přidělení rozdílu. Kandidáty nezavádět jako sazby do enginu. Stav profilu zůstává 2/9.
+
+Stejný průřez nabízí další kontrolovatelné kandidáty. Předpokládá, že týdenní součty v těchto případech tvoří pouze singl a případná čtyřhra v Adelaide a že v témže kole platila stejná sazba.
+
+| Kolo singlu | Kandidát na hráče | Odvození z přehledu a obou losů |
+|---|---:|---|
+| QF | 3 662 USD | Potier i Kratzmann mají shodnou částku a ve zveřejněném deblovém losu nefigurují. |
+| R16 | 2 150 USD | Dyke, Fitzgerald a Kühnen mají každý 3 062 USD a všichni vypadli v prvním kole deblu. Při kandidátní deblové sazbě 912 USD vychází 3 062 − 912. |
+| R32 | 1 300 USD | Haarhuis, Ivanišević, Korda, Nijssen i Woodforde mají každý 2 875 USD a všichni skončili ve čtvrtfinále deblu. Kandidát na deblový příjem za QF je 5 237 − 3 662 = 1 575 USD na hráče (singloví čtvrtfinalisté Koevermans a Stich oba skončili i ve čtvrtfinále deblu). Singlový zbytek je 2 875 − 1 575. |
+
+Kontrola mimo odvozovací skupinu: singlovému osmifinalistovi a deblovému čtvrtfinalistovi Riglewskému vychází 2 150 + 1 575 = 3 725 USD, stejně jako v přehledu. Tato shoda sama neurčuje, zda kvalifikant dostal samostatnou odměnu. Všechny odvozené částky jsou v přesnosti, jakou tisk uvádí. Rozpis cen pro Main i Q nadále vyžaduje ročníkový doklad.

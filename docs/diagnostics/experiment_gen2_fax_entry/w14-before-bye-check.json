@@ -1,0 +1,200 @@
+{
+  "commit": "5746705e0c91bc7e9dc902b2ddee131409fde0b4",
+  "scope": "Selected metrics and cold audit records before the independent bracket scoring check. W13 feeder and W14 candidate results are stateless.",
+  "runs": [
+    {
+      "job": "https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49004612383/job/150729130261",
+      "population": 144,
+      "promoted": [
+        [
+          "P-2000-GER-0026"
+        ],
+        [
+          "P-2000-POL-0008"
+        ]
+      ],
+      "parallel_checked": 138,
+      "audit": {
+        "checkpoint": {
+          "events": 21,
+          "fingerprint": "19ad24be0bf32fa40cc3ecd7638338f977e3b3e9a63549a35242618b12406af6",
+          "revision_id": "g2-drive-000094"
+        },
+        "end": "4364532d5d594fce893b75e5401a1e3b252cd3700f81540c32a6608fea5f9d35",
+        "later": [
+          "e53d3b1cc0e418f16cef8f86daa0b1ed64278ec33f92677d243c58f2a521381d",
+          "645a8bbd763efc778f95bef63eaba2e94b2248963275fbca89bea98b46560aa3"
+        ],
+        "main": [
+          "8a7a2f769e355eda49efdf0c87c2fc8bdf7e93813ce90c27a6a4e29d62c807d2",
+          "6edb9486870ee1b49c7c31f8fd34e3d95635d3a7ca842ccb0066eecd63ce3e20"
+        ],
+        "phase": "audit",
+        "projected": [
+          {
+            "award_rows": 36,
+            "awards": "81fabdece4a3f21bb235e093c42fe35e600566e9730d7ba62cb3b2d6c538f0c6",
+            "category": "GOLD",
+            "champion": "P-2000-GER-0011",
+            "changed_if_reranked": 3,
+            "direct": 18,
+            "draw": "7e64cda4172dc56d2e759eb8a43d807492418864dddf8f49fd7ecc5f6c4d0c1e",
+            "event": "FAX-ACCEPT-WT-017",
+            "field": "eb4332d163750c848fd105aa9fbf7486342376995282b18899510d4299044a95",
+            "main_byes": 8,
+            "matches": 35,
+            "q": 16,
+            "q_byes": 0,
+            "q_matches": 12,
+            "rallies": 1987,
+            "records": "baabfec3d7907245253c15836913f04960071b85281ef536a28ba871581b3519",
+            "reserves_after_wc": 28,
+            "wc": 2
+          },
+          {
+            "award_rows": 52,
+            "awards": "fdc7cc07586a45b205c3b3bdeb9184f70366f23875dafeb85c5c534cb6611a8e",
+            "category": "PLATINUM",
+            "champion": "P-2000-HUN-0010",
+            "changed_if_reranked": 4,
+            "direct": 26,
+            "draw": "807574fdc3889054e490f3b0a4206f44c1b39d455b4b7f1e6b4f7d772371d113",
+            "event": "FAX-ACCEPT-WT-018",
+            "field": "190f26e46706e6e62d861b2be0ec1e8e389acaa14f760326c6bf675b0129f822",
+            "main_byes": 0,
+            "matches": 51,
+            "q": 24,
+            "q_byes": 8,
+            "q_matches": 20,
+            "rallies": 2721,
+            "records": "e4d81e4569d99093e611a4b9a7ba5f5d1264aef9a6384a2a51615baaab6906d7",
+            "reserves_after_wc": 12,
+            "wc": 2
+          }
+        ],
+        "replay": {
+          "anchor": "not-used",
+          "head": "g2-drive-000094",
+          "revisions": 85,
+          "started_at": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+          "steps": 129
+        },
+        "small": [
+          "e6052c42474380a82b8456ab7c8a8485ac398c6e7865237b3e58308b0693e76e",
+          "9dd7c4c460dbfb41c2731ca7e844d5bbaa047fbdbdccbeedaa1ef089e9d6c0f1"
+        ],
+        "start": "4364532d5d594fce893b75e5401a1e3b252cd3700f81540c32a6608fea5f9d35",
+        "w14": {
+          "changed_direct": {
+            "FAX-ACCEPT-WT-026": 6,
+            "FAX-ACCEPT-WT-027": 7
+          },
+          "control": "1903810116bfee4e54ee7ff37c9b928dc8d99408a596446c17ac327d6575ab22",
+          "points_added": 19658,
+          "scored": 88,
+          "with_w13": "a4bcae73db0306fb6bf1a7d5edb3c20cb4184b0bde8d84575e172f221b1c4822"
+        },
+        "w7": "7d78fc1b6ef3e1789856211c24ffc390ff109c82a73831cc6be23488de165172",
+        "w8": "0f11c80ef29f4c4569f35c310b591e66015cf53f6b978b9ed1a614f0bf05e375"
+      },
+      "reverse_same": true
+    },
+    {
+      "job": "https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49004612383/job/150729129989",
+      "population": 1040,
+      "promoted": [
+        [
+          "P-2000-BOG-0065"
+        ],
+        [
+          "P-2000-BOG-0098"
+        ]
+      ],
+      "parallel_checked": 138,
+      "audit": {
+        "checkpoint": {
+          "events": 21,
+          "fingerprint": "99b27b169bc28dffd8696afe72f57f56c9f997d469360e0abceedae1be119eef",
+          "revision_id": "g2-drive-000094"
+        },
+        "end": "f723fd4ba81246d9801d9d95b3cca5a6536b0090561eee6838fe03283c0900dd",
+        "later": [
+          "d414831bd0280b8888a5fbfe840d3c2f303867d88abee076d8d6f987d6045ce2",
+          "3da004c4d305046d5c089ceeefb50ccd389d945715d5d2d74222356ca83cb7dd"
+        ],
+        "main": [
+          "5c42f9e1e64ba168241142648752fae4459122453af2853228b97dc4fc120c17",
+          "a2734a3a793fc1b97bf51b2f037953c03eb15a3533d75e28543f8d2fbe1e27df"
+        ],
+        "phase": "audit",
+        "projected": [
+          {
+            "award_rows": 36,
+            "awards": "99ccb762cd38916310e7f7933d3d6e12108a1a120a4c6328f65c6cca884cef35",
+            "category": "GOLD",
+            "champion": "P-2000-BOG-0047",
+            "changed_if_reranked": 3,
+            "direct": 18,
+            "draw": "4b6a3d0a08be39dd6f4c5688e9546f3e401af014bab5599ced01ee3ab5ed07a7",
+            "event": "FAX-ACCEPT-WT-017",
+            "field": "c91c808d02cc26a54969249b0dbd95bec884b72d1d6f1d9dd025f605ebe30ecb",
+            "main_byes": 8,
+            "matches": 35,
+            "q": 16,
+            "q_byes": 0,
+            "q_matches": 12,
+            "rallies": 1888,
+            "records": "edb62b087ef9a6c85447204c22b1d59319de25b62a52fa6dee430b16e311531d",
+            "reserves_after_wc": 28,
+            "wc": 2
+          },
+          {
+            "award_rows": 52,
+            "awards": "59224031da52571aff41ae1904224eca996a5a294470dd982759bb7b5ca041bc",
+            "category": "PLATINUM",
+            "champion": "P-2000-BOG-0102",
+            "changed_if_reranked": 4,
+            "direct": 26,
+            "draw": "3fe80f6c211a0a0499f9f5950605cf3cf9624dc291b4cd457c1c4aba7ceab21a",
+            "event": "FAX-ACCEPT-WT-018",
+            "field": "e0c97f7349ae635f6914bb2c9688aa3847774a33becf65eb752b9e69dd6c54c8",
+            "main_byes": 0,
+            "matches": 51,
+            "q": 24,
+            "q_byes": 8,
+            "q_matches": 20,
+            "rallies": 2827,
+            "records": "71234a462a76f60a30684e98102f193021f218b667d169ed7f6c61a680b86874",
+            "reserves_after_wc": 12,
+            "wc": 2
+          }
+        ],
+        "replay": {
+          "anchor": "not-used",
+          "head": "g2-drive-000094",
+          "revisions": 85,
+          "started_at": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+          "steps": 129
+        },
+        "small": [
+          "419ebc3b41abd3245872282a97ef7f2ca60bd37b85938bb5d50ea33eae083bd1",
+          "65f2b445d9f17370704991b0c2b33913435653504f2f73c97774b4852580533f"
+        ],
+        "start": "f723fd4ba81246d9801d9d95b3cca5a6536b0090561eee6838fe03283c0900dd",
+        "w14": {
+          "changed_direct": {
+            "FAX-ACCEPT-WT-026": 5,
+            "FAX-ACCEPT-WT-027": 5
+          },
+          "control": "5c8bff9b4abf5d5ae2e184f01ed7fb056cdeae75a266886906356bbb9fdfee4d",
+          "points_added": 19798,
+          "scored": 88,
+          "with_w13": "b76e0b8107c12f7428e300a44056eb6f9adeed047be17cdb1b9bcb58df336094"
+        },
+        "w7": "43a7091087c883c655e7f6a407cae654d804c1f6f7439fa6d1ded5443985dae9",
+        "w8": "70b921a0ff6e964c694ed53bd16b9d8c5d78dd1db4181a18a1e7e8d6cdffde79"
+      },
+      "reverse_same": true
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "commit": "94fceb4c3dcc14d7d7aa650dd1d6ad748ef497e9",
+  "url": "https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49003924134/job/150726897820",
+  "scope": "Pre-W14 test, 144 players. Authenticated L5 results and separate non-persistent feeder projections.",
+  "phase_reports": [
+    {
+      "end": "77748a934c3c978ce5c49430372374a701f4dc9d9f33280551608c5241e19632",
+      "main": [
+        "8a7a2f769e355eda49efdf0c87c2fc8bdf7e93813ce90c27a6a4e29d62c807d2",
+        "6edb9486870ee1b49c7c31f8fd34e3d95635d3a7ca842ccb0066eecd63ce3e20"
+      ],
+      "parallel_checked": 118,
+      "phase": "prepare",
+      "population": 144,
+      "start": "ef99c831fbcf609fd825f9f283edca9f6a2b351f0c7c5c1f50f0f718ab62d936",
+      "w7": "7d78fc1b6ef3e1789856211c24ffc390ff109c82a73831cc6be23488de165172"
+    },
+    {
+      "draws": [
+        {
+          "category": "GOLD",
+          "changed_if_reranked": 3,
+          "direct": 18,
+          "draw": "7e64cda4172dc56d2e759eb8a43d807492418864dddf8f49fd7ecc5f6c4d0c1e",
+          "event": "FAX-ACCEPT-WT-017",
+          "field": "eb4332d163750c848fd105aa9fbf7486342376995282b18899510d4299044a95",
+          "main_byes": 8,
+          "q": 16,
+          "q_byes": 0,
+          "reserves_after_wc": 28,
+          "wc": 2
+        },
+        {
+          "category": "PLATINUM",
+          "changed_if_reranked": 4,
+          "direct": 26,
+          "draw": "807574fdc3889054e490f3b0a4206f44c1b39d455b4b7f1e6b4f7d772371d113",
+          "event": "FAX-ACCEPT-WT-018",
+          "field": "190f26e46706e6e62d861b2be0ec1e8e389acaa14f760326c6bf675b0129f822",
+          "main_byes": 0,
+          "q": 24,
+          "q_byes": 8,
+          "reserves_after_wc": 12,
+          "wc": 2
+        }
+      ],
+      "end": "4364532d5d594fce893b75e5401a1e3b252cd3700f81540c32a6608fea5f9d35",
+      "later": [
+        "e53d3b1cc0e418f16cef8f86daa0b1ed64278ec33f92677d243c58f2a521381d",
+        "645a8bbd763efc778f95bef63eaba2e94b2248963275fbca89bea98b46560aa3"
+      ],
+      "limits": {
+        "adopt-saved-draw": "Gen II-L2 does not implement adopt-saved-draw",
+        "create-edition": "Current executor supports full Ranked main-only 4/8 fields"
+      },
+      "main": [
+        "8a7a2f769e355eda49efdf0c87c2fc8bdf7e93813ce90c27a6a4e29d62c807d2",
+        "6edb9486870ee1b49c7c31f8fd34e3d95635d3a7ca842ccb0066eecd63ce3e20"
+      ],
+      "parallel_checked": 20,
+      "phase": "play",
+      "promoted": [
+        [
+          "P-2000-GER-0026"
+        ],
+        [
+          "P-2000-POL-0008"
+        ]
+      ],
+      "small": [
+        "e6052c42474380a82b8456ab7c8a8485ac398c6e7865237b3e58308b0693e76e",
+        "9dd7c4c460dbfb41c2731ca7e844d5bbaa047fbdbdccbeedaa1ef089e9d6c0f1"
+      ],
+      "start": "77748a934c3c978ce5c49430372374a701f4dc9d9f33280551608c5241e19632",
+      "w7": "7d78fc1b6ef3e1789856211c24ffc390ff109c82a73831cc6be23488de165172",
+      "w8": "0f11c80ef29f4c4569f35c310b591e66015cf53f6b978b9ed1a614f0bf05e375"
+    },
+    {
+      "checkpoint": {
+        "events": 21,
+        "fingerprint": "19ad24be0bf32fa40cc3ecd7638338f977e3b3e9a63549a35242618b12406af6",
+        "revision_id": "g2-drive-000094"
+      },
+      "end": "4364532d5d594fce893b75e5401a1e3b252cd3700f81540c32a6608fea5f9d35",
+      "later": [
+        "e53d3b1cc0e418f16cef8f86daa0b1ed64278ec33f92677d243c58f2a521381d",
+        "645a8bbd763efc778f95bef63eaba2e94b2248963275fbca89bea98b46560aa3"
+      ],
+      "main": [
+        "8a7a2f769e355eda49efdf0c87c2fc8bdf7e93813ce90c27a6a4e29d62c807d2",
+        "6edb9486870ee1b49c7c31f8fd34e3d95635d3a7ca842ccb0066eecd63ce3e20"
+      ],
+      "phase": "audit",
+      "projected": [
+        {
+          "award_rows": 36,
+          "awards": "81fabdece4a3f21bb235e093c42fe35e600566e9730d7ba62cb3b2d6c538f0c6",
+          "category": "GOLD",
+          "champion": "P-2000-GER-0011",
+          "changed_if_reranked": 3,
+          "direct": 18,
+          "draw": "7e64cda4172dc56d2e759eb8a43d807492418864dddf8f49fd7ecc5f6c4d0c1e",
+          "event": "FAX-ACCEPT-WT-017",
+          "field": "eb4332d163750c848fd105aa9fbf7486342376995282b18899510d4299044a95",
+          "main_byes": 8,
+          "matches": 35,
+          "q": 16,
+          "q_byes": 0,
+          "q_matches": 12,
+          "rallies": 1987,
+          "records": "baabfec3d7907245253c15836913f04960071b85281ef536a28ba871581b3519",
+          "reserves_after_wc": 28,
+          "wc": 2
+        },
+        {
+          "award_rows": 52,
+          "awards": "fdc7cc07586a45b205c3b3bdeb9184f70366f23875dafeb85c5c534cb6611a8e",
+          "category": "PLATINUM",
+          "champion": "P-2000-HUN-0010",
+          "changed_if_reranked": 4,
+          "direct": 26,
+          "draw": "807574fdc3889054e490f3b0a4206f44c1b39d455b4b7f1e6b4f7d772371d113",
+          "event": "FAX-ACCEPT-WT-018",
+          "field": "190f26e46706e6e62d861b2be0ec1e8e389acaa14f760326c6bf675b0129f822",
+          "main_byes": 0,
+          "matches": 51,
+          "q": 24,
+          "q_byes": 8,
+          "q_matches": 20,
+          "rallies": 2721,
+          "records": "e4d81e4569d99093e611a4b9a7ba5f5d1264aef9a6384a2a51615baaab6906d7",
+          "reserves_after_wc": 12,
+          "wc": 2
+        }
+      ],
+      "replay": {
+        "anchor": "not-used",
+        "head": "g2-drive-000094",
+        "revisions": 85,
+        "started_at": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+        "steps": 129
+      },
+      "small": [
+        "e6052c42474380a82b8456ab7c8a8485ac398c6e7865237b3e58308b0693e76e",
+        "9dd7c4c460dbfb41c2731ca7e844d5bbaa047fbdbdccbeedaa1ef089e9d6c0f1"
+      ],
+      "start": "4364532d5d594fce893b75e5401a1e3b252cd3700f81540c32a6608fea5f9d35",
+      "w7": "7d78fc1b6ef3e1789856211c24ffc390ff109c82a73831cc6be23488de165172",
+      "w8": "0f11c80ef29f4c4569f35c310b591e66015cf53f6b978b9ed1a614f0bf05e375"
+    },
+    {
+      "end": "4364532d5d594fce893b75e5401a1e3b252cd3700f81540c32a6608fea5f9d35",
+      "phase": "reverse",
+      "projected": [
+        {
+          "award_rows": 36,
+          "awards": "81fabdece4a3f21bb235e093c42fe35e600566e9730d7ba62cb3b2d6c538f0c6",
+          "category": "GOLD",
+          "champion": "P-2000-GER-0011",
+          "changed_if_reranked": 3,
+          "direct": 18,
+          "draw": "7e64cda4172dc56d2e759eb8a43d807492418864dddf8f49fd7ecc5f6c4d0c1e",
+          "event": "FAX-ACCEPT-WT-017",
+          "field": "eb4332d163750c848fd105aa9fbf7486342376995282b18899510d4299044a95",
+          "main_byes": 8,
+          "matches": 35,
+          "q": 16,
+          "q_byes": 0,
+          "q_matches": 12,
+          "rallies": 1987,
+          "records": "baabfec3d7907245253c15836913f04960071b85281ef536a28ba871581b3519",
+          "reserves_after_wc": 28,
+          "wc": 2
+        },
+        {
+          "award_rows": 52,
+          "awards": "fdc7cc07586a45b205c3b3bdeb9184f70366f23875dafeb85c5c534cb6611a8e",
+          "category": "PLATINUM",
+          "champion": "P-2000-HUN-0010",
+          "changed_if_reranked": 4,
+          "direct": 26,
+          "draw": "807574fdc3889054e490f3b0a4206f44c1b39d455b4b7f1e6b4f7d772371d113",
+          "event": "FAX-ACCEPT-WT-018",
+          "field": "190f26e46706e6e62d861b2be0ec1e8e389acaa14f760326c6bf675b0129f822",
+          "main_byes": 0,
+          "matches": 51,
+          "q": 24,
+          "q_byes": 8,
+          "q_matches": 20,
+          "rallies": 2721,
+          "records": "e4d81e4569d99093e611a4b9a7ba5f5d1264aef9a6384a2a51615baaab6906d7",
+          "reserves_after_wc": 12,
+          "wc": 2
+        }
+      ],
+      "start": "4364532d5d594fce893b75e5401a1e3b252cd3700f81540c32a6608fea5f9d35"
+    }
+  ]
+}

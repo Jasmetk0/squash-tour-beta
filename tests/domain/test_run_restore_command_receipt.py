@@ -16,6 +16,7 @@ from beta_engine.domain.run_branch_archive import ArchiveError, digest, encode
 from beta_engine.domain.run_restore_command_receipt import (
     PROFILE,
     STANDALONE_SAME_MATCH_PROFILE,
+    NATIVE_VIEWER_PROFILE,
     REPLACE_MODE,
     RETURN_MODE,
     REVIEW_SCHEMA,
@@ -80,7 +81,7 @@ def _receipt(review, request):
     )
 
 
-@pytest.mark.parametrize("profile", [PROFILE, STANDALONE_SAME_MATCH_PROFILE])
+@pytest.mark.parametrize("profile", [PROFILE, STANDALONE_SAME_MATCH_PROFILE, NATIVE_VIEWER_PROFILE])
 @pytest.mark.parametrize("mode", [REPLACE_MODE, RETURN_MODE])
 def test_exact_historical_receipt_uses_its_original_review_and_audit(mode, profile):
     review = _review(profile)

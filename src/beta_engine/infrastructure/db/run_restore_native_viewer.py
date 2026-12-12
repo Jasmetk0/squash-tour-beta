@@ -22,9 +22,9 @@ from beta_engine.infrastructure.db.run_restore_native_projection import (
 )
 from beta_engine.infrastructure.db.run_restore_projection import MetadataRestoreError
 from beta_engine.infrastructure.db.run_restore_projection_writer import _insert_raw, raw_connection
-from beta_engine.infrastructure.db.run_restore_replacement import MetadataReplacement, _finish, _review_failure
+from beta_engine.infrastructure.db.run_restore_replacement import MetadataReplacement, _review_failure
 from beta_engine.infrastructure.db.run_restore_replacement_review import (
-    archive_keys, projection_keys, review_candidate, review_external_ids, review_return_keys,
+    projection_keys, review_candidate, review_external_ids, review_return_keys,
 )
 from beta_engine.infrastructure.db.run_restore_reservations import (
     ensure_reservations, release_identities, reserve_identities,
@@ -99,7 +99,7 @@ def _finish_native(repository, session, before, archive, check):
     require_native(current.archive.run.viewer_branch_id == archive.run.viewer_branch_id,
                    "Installed native Viewer differs from the reviewed archive")
     validate_native_heads(repository, session, current, archive, check)
-    return _finish(repository, session, before.run_id, check=check)
+    return current.inventory
 
 
 def apply_native_viewer_replacement(repository, session, replacement, *, check=None):

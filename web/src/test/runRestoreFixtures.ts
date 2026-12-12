@@ -101,8 +101,12 @@ export function restorePreparation(): RunRestorePreparation {
 /** Profile-specific wire evidence; the real matching baseline is exercised by HTTP/SQLite tests. */
 export function restoreProfilePreparation(profile: RunRestoreProfile): RunRestorePreparation {
   const preparation = restorePreparation()
-  const fingerprint = profile === 'metadata_existing_run_restore.v1' ? restorePreviewFingerprint :
-    '6f29776989e981e066df48f747853c8d603f1161f36aebf4be40c6868f9bddea'
+  const fingerprints: Record<RunRestoreProfile, string> = {
+    'metadata_existing_run_restore.v1': restorePreviewFingerprint,
+    'standalone_same_match_existing_run_restore.v1': '6f29776989e981e066df48f747853c8d603f1161f36aebf4be40c6868f9bddea',
+    'native_same_sporting_viewer_restore.v1': 'b0112335285985d939c111378a1335219c928d19ffea52bf27ce811e131c28a0'
+  }
+  const fingerprint = fingerprints[profile]
   return {...preparation, preview: {...preparation.preview, profile, preview_fingerprint: fingerprint}}
 }
 export function restoreConfirmRequest(): RunRestoreConfirmRequest {

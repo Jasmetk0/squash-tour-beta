@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from types import SimpleNamespace
 
-from beta_engine.application.run_package_service import _load_receipt_result
 from beta_engine.domain.run_branch_archive import Archive, ArchiveError, decode, encode
 from beta_engine.domain.run_restore_native_history import require_native, validate_native_history
 from beta_engine.infrastructure.db.run_branch_archive import _validate_run_envelope
@@ -16,7 +15,7 @@ from beta_engine.infrastructure.db.run_restore_inventory_registry import TABLE_C
 from beta_engine.infrastructure.db.run_restore_metadata_archive import archive_from_projection
 from beta_engine.infrastructure.db.run_restore_native_prospects import require_retained_native_prospects
 from beta_engine.infrastructure.db.run_restore_projection import (
-    MetadataRunProjection, _ALLOWED_TABLES, _read_tables, _require_coverage, validate_projection,
+    MetadataRestoreError, MetadataRunProjection, _ALLOWED_TABLES, _read_tables, _require_coverage, validate_projection,
 )
 from beta_engine.infrastructure.db.run_restore_projection_writer import validate_installed_history
 
@@ -51,12 +50,17 @@ def _require_ordinary_owners(retained, original):
 
 
 def _review_package_receipts(projection, archive, original, check):
+    from beta_engine.application.run_package_service import RunPackageConflictError, _load_receipt_result
+
     by_id = {row.revision_id: row for row in archive.revisions}
     table = next(row for row in projection.retained if row.name == "run_package_application_receipts")
     for row in table.dictionaries():
         check()
         require_native(row["branch_id"] == original, "Unexpected Package receipt owner")
-        _load_receipt_result(SimpleNamespace(**row), run_id=archive.run.run_id, branch_id=original)
+        try:
+            _load_receipt_result(SimpleNamespace(**row), run_id=archive.run.run_id, branch_id=original)
+        except RunPackageConflictError as exc:
+            require_native(False, str(exc))
         preview = decode(row["payload_json"]).get("preview")
         require_native(type(preview) is dict and preview.get("run_id") == archive.run.run_id
                        and preview.get("branch_id") == original,
@@ -73,15 +77,20 @@ def read_native_viewer_projection(connection, run_id, *, check=None):
     tables = _read_tables(connection, run_id, checked)
     reader = SnapshotReader(connection, TABLE_COLUMNS, checked)
     retained = tuple(reader.owned(table, "run_id", run_id) for table in RETAINED_NATIVE_TABLES)
-    raw = archive_from_projection(tables, checked)
-    projection = NativeViewerProjection(run_id, inventory, tables, raw, retained)
-    validate_projection(projection, checked)
-    archive = projection.archive
-    original = validate_native_history(archive, check=checked)
-    _require_ordinary_owners(retained, original)
-    require_retained_native_prospects(connection, archive, check=checked)
-    _review_package_receipts(projection, archive, original, checked)
-    return projection
+    try:
+        raw = archive_from_projection(tables, checked)
+        projection = NativeViewerProjection(run_id, inventory, tables, raw, retained)
+        validate_projection(projection, checked)
+        archive = projection.archive
+        original = validate_native_history(archive, check=checked)
+        _require_ordinary_owners(retained, original)
+        require_retained_native_prospects(connection, archive, check=checked)
+        _review_package_receipts(projection, archive, original, checked)
+        return projection
+    except (ArchiveError, MetadataRestoreError):
+        raise
+    except (KeyError, ValueError, TypeError) as exc:
+        require_native(False, "Unsupported native physical projection: " + str(exc))
 
 
 def validate_native_heads(repository, session, projection, archive, check):

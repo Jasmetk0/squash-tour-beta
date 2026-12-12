@@ -41,7 +41,8 @@ describe('closed existing Run recovery contracts', () => {
   })
 
   it.each([
-    'metadata_existing_run_restore.v1', 'standalone_same_match_existing_run_restore.v1'
+    'metadata_existing_run_restore.v1', 'standalone_same_match_existing_run_restore.v1',
+    'native_same_sporting_viewer_restore.v1'
   ] as const)('binds the server-selected %s profile in both historical command receipts', profile => {
     const preparation = restoreProfilePreparation(profile)
     expect(assertRunRestorePreparation(preparation, restorePrepareRequest())).toEqual(preparation)

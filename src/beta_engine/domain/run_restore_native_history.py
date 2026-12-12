@@ -52,7 +52,10 @@ def native_audit_draft(audit, revision):
         require_native(request["revision_id"] == revision.revision_id
                        and request["audit_event_id"] == audit.audit_event_id,
                        "Native baseline audit identity differs from its original root")
-        return request["draft_id"]
+        identity = request["draft_id"]
+        require_native(type(identity) is str and 0 < len(identity) <= 128,
+                       "Native materialized root has no valid original Draft ID")
+        return identity
     require_native(audit.event_kind == SAVE_KIND and revision.kind == SAVE_KIND
                    and revision.payload_schema_version == NATIVE_SCHEMA,
                    "Unknown native Save audit")
@@ -152,9 +155,11 @@ def _records(rows, identity):
     return {getattr(row, identity): row.model_dump() for row in rows}
 
 
-def _require_subset(older, newer, label):
-    require_native(all(key in newer and encode(value) == encode(newer[key])
-                       for key, value in older.items()), "Older archive differs in original " + label)
+def _require_subset(older, newer, label, check):
+    for key, value in older.items():
+        check()
+        require_native(key in newer and encode(value) == encode(newer[key]),
+                       "Older archive differs in original " + label)
 
 
 def require_native_viewer_prefix(older, newer, *, check=lambda: None):
@@ -179,10 +184,10 @@ def require_native_viewer_prefix(older, newer, *, check=lambda: None):
                            "The native fork sporting HEAD must stay unchanged")
     old_revisions = _records(older.revisions, "revision_id")
     new_revisions = _records(newer.revisions, "revision_id")
-    _require_subset(old_revisions, new_revisions, "Saved revisions")
+    _require_subset(old_revisions, new_revisions, "Saved revisions", check)
     old_audits = _records(older.audits, "audit_event_id")
     new_audits = _records(newer.audits, "audit_event_id")
-    _require_subset(old_audits, new_audits, "audits")
+    _require_subset(old_audits, new_audits, "audits", check)
     by_id = {row.revision_id: row for row in newer.revisions}
     audits = {row.saved_revision_id: row for row in newer.audits}
     head = old_branches[original].saved_head_revision_id
@@ -199,5 +204,5 @@ def require_native_viewer_prefix(older, newer, *, check=lambda: None):
                    "The original Branch HEAD differs outside its Viewer suffix")
     require_native(set(new_audits) - set(old_audits) == {audits[key].audit_event_id for key in suffix},
                    "An additional audit is not paired to the reviewed Viewer suffix")
-    require_native(older.allocator <= newer.allocator, "Native recovery cannot lower or invent the target allocator floor")
+    require_native(older.allocator == newer.allocator, "This native profile requires the same allocator floor")
     return tuple(suffix)

@@ -3516,3 +3516,18 @@ PR head, not presumed by this note.
 - New raw SQLite contracts and the actual ranked native fixture exercise the
   ownership/retention prerequisite. Exact new-head tests are not yet executed.
   General native replacement/copy and release approval remain open.
+
+
+## 12 December 2026 — native same-sporting Viewer recovery candidate
+
+- The previous exact `b36f0915` candidate completed Fast CI, all archive jobs
+  and Cross-Run Chromium. The real native diagnostic now reports complete
+  physical ownership for both installations, including identical prospects.
+- The new closed profile uses targeted deletion/return of only an older
+  ordinary-Branch Viewer suffix. It retains all sporting revisions, native
+  aggregate, original signed catalog, Package receipts, and unrelated Runs.
+  The existing explicit consent and exact retry contracts are retained.
+- A dedicated real Saved v2 ranked native test and profile wire contracts
+  are added, with CS/EN scope text. No broader native sporting replacement,
+  native ID remapping, or full-release claim is made. See
+  [native Viewer restore](docs/RUN_ARCHIVE_NATIVE_VIEWER_RESTORE_V1.md).

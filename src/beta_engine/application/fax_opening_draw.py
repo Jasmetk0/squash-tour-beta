@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from beta_engine.application.fax_opening_history import (
     EIGHT_MAIN,
+    ELEVEN_NOTICE,
     FIRST_LIVE,
     HISTORY,
     SEVEN,
@@ -172,7 +173,7 @@ def build_draws(payload, packages, world, life):
         authority = HistoricalCut(binding)
         eid = event.event_id
         apps = [s for s in submissions if s.event_id == eid]
-        if following == EIGHT_MAIN and eid == FIRST_LIVE:
+        if following in (EIGHT_MAIN, ELEVEN_NOTICE) and eid == FIRST_LIVE:
             if not apps or any(s.entry_window != "main" for s in apps):
                 raise ValueError("008 requires historical Main submissions only")
             # Main closes in YW36. No field, WC or bracket exists before live Q.
@@ -186,7 +187,7 @@ def build_draws(payload, packages, world, life):
         nominations = field.below_qualification_cut_player_ids[
             : field.capacity.wild_card_slots
         ]
-        if following in (SEVEN, EIGHT_MAIN) and len(nominations) != field.capacity.wild_card_slots:
+        if following in (SEVEN, EIGHT_MAIN, ELEVEN_NOTICE) and len(nominations) != field.capacity.wild_card_slots:
             raise ValueError(
                 f"{eid} requires enough available applicants below the Q cut"
             )

@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
     EIGHT_MAIN,
+    ELEVEN_NOTICE,
+    OPENING_MAIN,
     FIRST_LIVE,
     FOLLOWING,
     SEVEN,
@@ -95,6 +97,9 @@ class FaxOpeningService:
     def history_four(self, **kwargs):
         return self.history(**kwargs, following=FOLLOWING)
 
+    def history_eleven_notice(self, **kwargs):
+        return self.history(**kwargs, following=ELEVEN_NOTICE)
+
     def history_eight_main(self, **kwargs):
         return self.history(**kwargs, following=EIGHT_MAIN)
 
@@ -109,6 +114,8 @@ class FaxOpeningService:
         doc, publications, counts = generate_history(
             world, life, packages, load_entry_tuning_config(), following=following
         )
+        if following == ELEVEN_NOTICE and any(not counts[(eid, "main")] for eid in OPENING_MAIN[:2]):
+            raise ValueError("Missing simultaneous YW36 Main submissions")
         publication = next(iter(publications.values()))
         if any(
             not counts[(eid, kind)]

@@ -14,6 +14,7 @@ from beta_engine.application.fax_opening_draw import (
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
     EIGHT_MAIN,
+    ELEVEN_NOTICE,
     FIRST_LIVE,
     HISTORY,
     following_plan,
@@ -352,7 +353,10 @@ def pending_live_entry(state, payload):
         return ()
     for version in payload["content"]["run_package_state"]["state"]["package_versions"]:
         if version["package_id"] == HISTORY and "following" in version["provenance"]:
-            if reviewed_plan(version["provenance"]["following"]) == EIGHT_MAIN:
+            plan = reviewed_plan(version["provenance"]["following"])
+            if plan == ELEVEN_NOTICE:
+                return ("opening_entry_required:W1",)
+            if plan == EIGHT_MAIN:
                 receipts = getattr(state, "receipts", ())
                 if receipts:
                     first = receipts[0]

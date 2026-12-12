@@ -236,7 +236,11 @@ def resolve_automatic_slot(session, command):
         if d.event_id not in editions:
             entity, play = _edition(packages, d.event_id, clock)
             if prestart:
-                source = confirmed_binding(packages, entity, play)
+                from beta_engine.application.fax_opening_history import archived_main_binding
+
+                source = archived_main_binding(packages, entity, play)
+                if source is None:
+                    source = confirmed_binding(packages, entity, play)
                 plan = planned_opening(packages, entity, play)
                 if plan is not None and source.timing != plan:
                     raise ValueError(

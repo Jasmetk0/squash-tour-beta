@@ -498,7 +498,7 @@ python -m pytest -s -ra tests/api/test_synthetic_squash_entry.py
 
 ## Obnova návrhu pouze z databáze Runu
 
-Samostatný test `plan` spouští šest procesů Pythonu pomocí `spawn`. Každý
+První část testu `plan` spouští šest procesů Pythonu pomocí `spawn`. Každý
 dostane jen cestu k dočasné SQLite a číslo kroku. Mezi procesy se
 nepředává seznam hráčů, pořadí, obsazení ani los. Test používá stejnou
 syntetickou situaci jako `entry` a vlastní prázdnou databázi.
@@ -527,7 +527,7 @@ probíhá jen v kopii dokumentu.
 
 Formát je interní testovací rozšíření obsahu balíčku. Samotný import
 nezaloží platnou přihlášku, publikaci v registru ani schválený los.
-Zůstávají otevřené stejné překážky jako v testu `entry`. Test končí
+Zůstávají otevřené stejné překážky jako v testu `entry`. Uložená historie končí
 kontrolou ve W8. Celé W52 se samostatně ověřuje v testech bez kvalifikace.
 
 ### Závislosti pro přechod ke hře
@@ -546,3 +546,36 @@ Větve byly posuzovány odděleně.
 ```sh
 python -m pytest -s -ra tests/api/test_synthetic_squash_plan.py
 ```
+
+## Zkušební zápasy podle obnoveného losu ve W8
+
+Druhá část testu `plan` čte stejnou SQLite ve dvou dalších oddělených
+procesech. Každý si obnoví návrh W7, ověří rozhodné pořadí W5 a načte
+aktuální sportovní stav, životní cyklus a zdraví z W8. Pořadí W8 nesmí
+změnit los. Stav hráčů z W5 nesmí nahrazovat stav při hře. Test odmítá
+předčasné spuštění ve W7.
+
+[Zkušební výpočet](../../tests/support/synthetic_squash_rehearsal.py)
+přebírá vazby z `project_canonical_draw_nodes` a pořadí kol z
+`plan_knockout_run_matches`. Tři výslovně zvolené testovací sloty
+a samostatné odvození seedu z kořene losu a ID zápasu slouží jen pro
+tento syntetický příklad. Formát zápasu pochází z uloženého pravidla.
+Hráče projektuje `native_projections`, výměny počítá `MatchEngine`.
+Po každém kole se v paměti přenesou změny formy, rozehranosti a únavy.
+
+| Slot | Očekávaná kontrola |
+| --- | --- |
+| 1 | Kvalifikaci hrají přesně dva hráči z návrhu. Vítěz obsadí vyhrazenou stranu konkrétního semifinále přes Q1. |
+| 2 | Obě semifinále čtou stejný stav po kvalifikaci. Druhý proces je vypočítá v opačném pořadí. Hráč pod čarou nenastoupí. |
+| 3 | Ve finále se potkají oba vítězové semifinále. Navazují na svůj stav po semifinále. |
+
+Rodič porovná skutečné pořadí semifinále a jeden řetězený otisk ze všech
+čtyř zápasů včetně výměn, časové osy, výdrže, změn hráčů a stavu po
+každém kole. Mezi procesy se žádný výsledek nepředává jako vstup. Oba
+porovnají úplný SQL výpis před otevřením a po zavření aplikace.
+
+Jde o izolovanou zkoušku zápasů. Nevzniká schválený los, zápis do
+soutěžní historie, přidělení bodů ani publikace W9. Hodnota
+`qualification_winner` zůstává neznámá. Tento test nepoužívá označení
+kopie FAX ani sportovní profil ATP pro jiný zdroj. Ke zkoušce se
+nepřidávají žádné údaje ze skutečné sezony PSA ani nové závislosti.

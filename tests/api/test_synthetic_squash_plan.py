@@ -19,11 +19,12 @@ from tests.support.synthetic_squash_packages import CATEGORY, SERIES
 from tests.support.synthetic_squash_plan import (
     _check_delta, _replay_one, preview_plan, read_plan, require_next_week,
 )
+from tests.support.synthetic_squash_rehearsal import rehearse, resolve_pair, slot_pairs
 from tests.support.synthetic_squash_season import (
     BRANCH, PACKAGES, apply_package, get, history_rows, package_confirmation, post,
     saved_packages, transition,
 )
-from tests.support.synthetic_squash_timing import position
+from tests.support.synthetic_squash_timing import position, read_windows
 from tests.support.synthetic_squash_transfer import DESTINATION
 from tests.support.synthetic_squash_updates import _save
 
@@ -58,6 +59,24 @@ def test_delta_requires_a_single_new_item_and_exact_saved_version(tmp_path):
         with pytest.raises(ValueError, match="direct successor"):
             _check_delta(prior, saved, changed)
         assert _dump(path) == before
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("sources", [
+    ("winner:missing", "player:b"), ("Q1", "player:b"),
+    ("winner:q", "player:a"), ("bye", "player:b"),
+])
+def test_rehearsal_requires_an_actual_distinct_pair(sources):
+    winners = {"q": "a"}
+    assert resolve_pair(("player:b", "winner:q"), winners) == ("b", "a")
+    with pytest.raises(ValueError, match="Unresolved|different players"):
+        resolve_pair(sources, winners)
+
+
+@pytest.mark.pr_critical
+def test_same_slot_cannot_consume_qualifier_twice():
+    with pytest.raises(ValueError, match="twice"):
+        slot_pairs([("winner:q", "player:b"), ("player:c", "player:a")], {"q": "a"})
 
 
 def _confirm(server, path, players):
@@ -172,6 +191,10 @@ def _verify(server, path):
 
 def _play_control(server, path):
     _verify(server, path)
+    before = _dump(path)
+    with pytest.raises(ValueError, match="exact playing week"):
+        rehearse(server, reverse=False)
+    assert _dump(path) == before
     edition(server, SECOND.key, size=4)
     transition(server, inspect(server), 0, 8)
 
@@ -190,6 +213,84 @@ def _phase(path, step):
     assert not server.thread.is_alive()
 
 
+def _pair(game):
+    return game.result.player_a_id, game.result.player_b_id
+
+
+def _check_promotion(field, topology, played):
+    link, = topology.qualifier_promotions
+    assert link.qualifier_index == 1
+    qualifying = played[link.source_match_id]
+    assert set(_pair(qualifying)) == set(field.qualification_player_ids)
+    winner = qualifying.result.winner_player_id
+    target = played[link.target_match_id]
+    assert _pair(target)[{"top": 0, "bottom": 1}[link.target_side]] == winner
+    final = played[topology.terminal_group_id]
+    semis = [g for g in played.values() if g is not qualifying and g is not final]
+    assert len(semis) == 2 and semis[0].baseline == semis[1].baseline
+    assert len({qualifying.baseline, semis[0].baseline, final.baseline}) == 3
+    assert {pid for game in semis for pid in _pair(game)} == {*field.direct_main_player_ids, winner}
+    assert set(_pair(final)) == {game.result.winner_player_id for game in semis}
+    return tuple(g.result.match_id for g in semis)
+
+
+def _check_effects(played, terminal):
+    latest = {}
+    for game in played.values():
+        for effect in game.effects:
+            if effect.player_id in latest:
+                assert latest[effect.player_id] == (
+                    effect.form_before, effect.sharpness_before, effect.fatigue_before,
+                )
+            latest[effect.player_id] = (
+                effect.form_after, effect.sharpness_after, effect.fatigue_after,
+            )
+    states = {p.player_id: (p.current_form, p.match_sharpness, p.long_term_fatigue)
+              for p in terminal.players if p.player_id in latest}
+    assert len(latest) == 5 and states == latest
+
+
+def _check_rehearsal(server, reverse):
+    plan, topology, played, terminal = rehearse(server, reverse=reverse)
+    assert len(played) == len(topology.plans) == 4 and not topology.bye_match_ids
+    order = _check_promotion(plan.field, topology, played)
+    _check_effects(played, terminal)
+    head = inspect(server)["saved_head_revision_id"]
+    event, _ = read_windows(saved_packages(server, head))
+    assert event.missing_required_point_stages == ["qualification_winner"]
+    assert len({game.seed for game in played.values()}) == 4
+    for game in played.values():
+        assert game.result.timeline_log and game.result.stamina_log
+        assert game.result.rally_log.events and len(game.effects) == 2
+    count = sum(len(game.result.rally_log.events) for game in played.values())
+    _check_storage_boundary(server, plan.ranking)
+    print("SAMPLE_REHEARSAL", reverse, order, count, terminal.fingerprint, flush=True)
+    return order, terminal.fingerprint
+
+
+def _trial_process(path, reverse, sender):
+    before = _dump(path)
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        evidence = _check_rehearsal(server, reverse)
+    assert not server.thread.is_alive()
+    assert _dump(path) == before
+    sender.send(evidence)
+    sender.close()
+
+
+def _trial(context, path, reverse):
+    # Only the parent receives the two short outputs. Neither child sees the other's proof.
+    receiver, sender = context.Pipe(duplex=False)
+    with receiver, sender:
+        child = context.Process(target=_trial_process, args=(path, reverse, sender))
+        child.start()
+        child.join()
+        assert child.exitcode == 0, (reverse, child.exitcode)
+        child.close()
+        assert receiver.poll()
+        return receiver.recv()
+
+
 @pytest.mark.smoke
 @pytest.mark.long_season
 def test_proposals_and_both_brackets_recover_from_only_the_saved_run(tmp_path):
@@ -204,3 +305,7 @@ def test_proposals_and_both_brackets_recover_from_only_the_saved_run(tmp_path):
         child.close()
     assert len(set(pids)) == 6 and os.getpid() not in pids
     print("SAMPLE_PLAN_PASS", pids, flush=True)
+    path = tmp_path / "review.sqlite"
+    order, proof = _trial(context, path, False)
+    other, replay = _trial(context, path, True)
+    assert order == other[::-1] and proof == replay

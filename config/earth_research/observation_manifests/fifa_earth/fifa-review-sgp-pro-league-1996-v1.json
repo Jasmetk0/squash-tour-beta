@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-sgp-pro-league-1996-v1",
+  "source_id": "sgp-pro-league-1996",
+  "relative_path": "observations/normalized/fifa_review_sgp_pro_league_1996_v1.json",
+  "sha256": "59ccac846442ad85323adfec2f10522076b2690b9306577a61983cfe71f7b42d",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-jump-review-2026-12-12"
+}

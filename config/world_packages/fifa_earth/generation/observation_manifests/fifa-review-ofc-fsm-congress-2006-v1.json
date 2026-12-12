@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-ofc-fsm-congress-2006-v1",
+  "source_id": "ofc-fsm-congress-2006",
+  "relative_path": "observations/normalized/fifa_review_ofc_fsm_congress_2006_v1.json",
+  "sha256": "cfa21f24a33c639225406ca8eaeee6298e08159f7ccf10902af7ffa337395e7d",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-jump-review-2026-12-12"
+}

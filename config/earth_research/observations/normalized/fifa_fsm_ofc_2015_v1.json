@@ -5,14 +5,14 @@
   "source_url": "https://www.oceaniafootball.com/archives-9363/",
   "source_document_sha256": null,
   "input_artifact_sha256": null,
-  "generated_by": "reviewed-cog-fsm-batch-2026-10-07",
-  "scope": "Federated States of Micronesia; dated OFC-recorded Pacific Games participation without inferring FIFA membership.",
-  "limitations": "Structural context only; numeric six-attribute ratings remain project-authored low-confidence estimates.",
+  "generated_by": "fifa-jump-review-2026-12-12",
+  "scope": "OFC record of participation by the Federated States of Micronesia in July 2015.",
+  "limitations": "Participation only. The report does not imply FIFA membership, population reach or infrastructure quality.",
   "observations": [
     {
       "observation_id": "fifa-fsm-ofc-2015-v1#fsm-pacific-games-2015",
       "source_id": "cog-fsm-ofc-fsm-2015",
-      "source_entity": "Oceania Football Confederation",
+      "source_entity": "Federated States of Micronesia football",
       "earth_country_code": "FSM",
       "historical_entity": "Federated States of Micronesia",
       "observation_year": 2015,
@@ -23,7 +23,7 @@
       "age_scope": null,
       "competition_scope": null,
       "numeric_value": null,
-      "text_value": "OFC recorded the Federated States of Micronesia team competing against Fiji at the 2015 Pacific Games; this is participation evidence only and does not imply FIFA membership.",
+      "text_value": "The OFC report records a team from the Federated States of Micronesia at the 2015 Pacific Games.",
       "unit": "event",
       "collection_method": "official_narrative",
       "coverage_scope": "territory",
@@ -34,9 +34,12 @@
       "territory_mapping_method": null,
       "territory_weight": null,
       "source_page": null,
-      "source_locator": null,
-      "definition_notes": "Structural sporting context only; not a direct measurement of the six game ratings.",
-      "quality_flags": []
+      "source_locator": "Team listing for 5 July 2015",
+      "definition_notes": "Manually reviewed context only. No game rating is measured by this record.",
+      "quality_flags": [
+        "context_only",
+        "limited_duration"
+      ]
     }
   ]
 }

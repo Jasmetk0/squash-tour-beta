@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-uefa-directory-2005-06-v1",
+  "source_id": "uefa-directory-2005-06",
+  "relative_path": "observations/normalized/fifa_review_uefa_directory_2005_06_v1.json",
+  "sha256": "704ba12b3abca3dc1953b289160719710e163ad6e5751ee1b42e8c1b85072949",
+  "record_count": 5,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-jump-review-2026-12-12"
+}

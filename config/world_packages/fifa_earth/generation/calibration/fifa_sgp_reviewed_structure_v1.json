@@ -67,11 +67,54 @@
       ]
     }
   },
-  "selection": "Piecewise-constant authored periods; no hidden interpolation and no observation enters before its evidence year.",
+  "selection": "Preserve the authored steps at their existing dates. Only reviewed structural events with an eligible report may accompany the local prior in the assigned dimension.",
   "limitations": [
     "All numeric ratings are project estimates with low confidence, not source measurements.",
-    "Current FIFA association evidence is used only from 2026 and does not establish historical membership timing.",
+    "The coaching convention snapshot enters only in 2026. Plans for trainee support are not evidence of payment.",
     "No rankings, titles or match outcomes are used to fit ratings.",
     "2026 is partial through the bundle cutoff, not a forecast."
-  ]
+  ],
+  "annual_evidence": {
+    "prior": "fifa-gap5-project-assumptions-v1#sgp-baseline",
+    "territory_note": "Current Singapore territory across colonial, self-governing, Malaysian and independent periods. No nationwide Malaysian totals are inherited.",
+    "entities": {
+      "1955": "Colony of Singapore",
+      "1959": "State of Singapore",
+      "1963": "Singapore in Malaysia",
+      "1965": "Republic of Singapore"
+    },
+    "ratings": {
+      "squash_access": {
+        "observation_ids": [
+          "fifa-review-sgp-training-1980-v1#sgp-fields",
+          "fifa-review-sgp-academy-2000-v1#sgp-centres"
+        ],
+        "cited_through": {
+          "fifa-review-sgp-training-1980-v1#sgp-fields": 1980,
+          "fifa-review-sgp-academy-2000-v1#sgp-centres": 2000
+        },
+        "rationale": "A dated account of fields or training centres is local context only. National access is unmeasured."
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-review-sgp-training-1980-v1#sgp-training",
+          "fifa-review-sgp-academy-2000-v1#sgp-academy",
+          "fifa-gap5-sgp-association-2026-v1#sgp-association-2026"
+        ],
+        "cited_through": {
+          "fifa-review-sgp-training-1980-v1#sgp-training": 1980
+        },
+        "rationale": "A youth or coach education programme supplies historical context only. Its effectiveness is unmeasured."
+      },
+      "competition_quality": {
+        "observation_ids": [
+          "fifa-review-sgp-national-league-1975-v1#sgp-league",
+          "fifa-review-sgp-pro-league-1996-v1#sgp-pro-league",
+          "fifa-review-sgp-relaunch-2018-v1#sgp-relaunch"
+        ],
+        "cited_through": {},
+        "rationale": "League organisation provides historical context only. There is no measured change in quality."
+      }
+    }
+  }
 }

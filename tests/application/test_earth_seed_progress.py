@@ -98,8 +98,8 @@ def test_fifa_first_reviewed_country_histories_are_complete_and_resolvable():
     assert set(bundle.research.countries) == {"CZE", "SVK", "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF", "BRA", "DEU", "ISL", "SMR", "ARG", "MEX", "AUS", "NZL", "FJI", "PNG", "SLB", "COK", "ASM", "PYF", "NCL", "WSM", "TON", "VUT", "FRA", "ESP", "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE", "NOR", "FIN", "HRV", "SVN", "POL", "ROU", "UKR", "LTU", "LVA", "EST", "CAN", "GRC", "SRB", "CHL", "HUN", "ISR", "BGR", "KAZ", "CHN", "TUR", "KOR", "THA", "COL", "CYP", "ECU", "IRL", "EGY", "MYS", "SAU", "ARE", "QAT", "OMN", "GHA", "NGA", "KEN", "UGA", "TZA", "ZMB", "ZWE", "MWI", "BWA", "NAM", "SWZ", "MOZ", "AGO", "LSO", "CMR", "BEN", "GAB", "MUS", "MDG", "SYC", "RWA", "BDI", "GMB", "CPV", "DJI", "COM", "GNQ", "GNB", "STP", "GIN", "LBR", "SLE", "TGO", "BFA", "MLI", "MRT", "NER", "TCD", "ETH", "ERI", "SDN", "SSD", "DZA", "CIV", "TUN", "LBY", "IRQ", "JOR", "LBN", "SYR", "PSE", "BHR", "KWT", "YEM", "IRN", "AFG", "BGD", "NPL", "LKA", "BTN", "MDV", "MNG", "KHM", "MMR", "LAO", "BRN", "VNM", "UZB", "TJK", "TKM", "KGZ", "GEO", "ARM", "AZE", "ALB", "MDA", "MKD", "BIH", "BLR", "MLT", "LUX", "CRI", "JAM", "TTO", "PAN", "DOM", "GTM", "HND", "SLV", "NIC", "BLZ", "HTI", "PER", "BOL", "PRY", "URY", "VEN", "GUY", "CUB", "SUR", "BHS", "BRB", "GRD", "DMA", "ATG", "LCA", "VCT", "KNA", "VGB", "TCA", "AIA", "BMU", "CYM", "VIR", "ABW", "PRI", "AND", "MNE", "LIE", "GIB", "MCO", "XKX", "HKG", "MAC", "TWN", "PRK", "GUM", "CUW", "TLS", "SOM", "CAF", "COD", "COG", "FSM", "RUS", "KIR", "MHL", "PLW", "ALA", "ATA", "NRU", "TUV", "GBR", "IDN", "PAK", "PHL", "SGP", "MNP", "NFK", "ATF", "BVT", "HMD", "SGS", "PCN", "UMI", "GGY", "JEY", "BLM", "MAF", "GLP", "MTQ", "GUF", "REU", "MYT", "SPM", "CCK", "CXR", "NIU", "TKL", "BES", "SXM", "FLK", "IOT", "SHN", "MSR", "GRL", "SJM", "ESH", "IMN", "VAT", "WLF"}
     assert bundle.research.data_cutoff.isoformat() == "2026-10-03"
     assert len(bundle.research.countries) == 250
-    assert len(bundle.datasets) == 368
-    assert len(bundle.observations) == 2175
+    assert len(bundle.datasets) == 379
+    assert len(bundle.observations) == 2191
 
     for code in ("CZE", "SVK"):
         history = bundle.research.countries[code]
@@ -6266,10 +6266,17 @@ def test_andorra_montenegro_batch_is_complete_and_explicit_about_uncertainty(wor
 
 def test_andorra_montenegro_football_milestones_are_not_backdated():
     bundle = load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
-    for code, year, suffix in [("AND", 1994, "and-federation-1994"), ("AND", 1998, "and-enfaf-1998"), ("AND", 2014, "and-stadium-2014"), ("MNE", 2007, "mne-camp-2007")]:
+    for code, year, name, suffix in (
+        ("AND", 2006, "squash_tradition", "and-directory-founded"),
+        ("AND", 2017, "development_quality", "and-school-report"),
+        ("AND", 2022, "squash_tradition", "and-federation-1994"),
+        ("AND", 2022, "development_quality", "and-enfaf-1998"),
+        ("AND", 2022, "squash_access", "and-stadium-2014"),
+        ("MNE", 2007, "development_quality", "mne-camp-2007"),
+    ):
         h = bundle.research.countries[code]
-        assert not any(ref.endswith(suffix) for ref in h.years[year-1].ratings["development_quality"].observation_ids)
-        assert any(ref.endswith(suffix) for ref in h.years[year].ratings["development_quality"].observation_ids)
+        assert not any(ref.endswith(suffix) for ref in h.years[year - 1].ratings[name].observation_ids)
+        assert any(ref.endswith(suffix) for ref in h.years[year].ratings[name].observation_ids)
 
 
 @pytest.mark.parametrize("world_id", ["fifa_earth", "atp_earth"])
@@ -6678,8 +6685,9 @@ def test_rus_kir_batch_is_complete_and_dated(world_id, code):
 def test_rus_kir_football_status_is_not_backdated():
     b=load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
     rus=b.research.countries["RUS"]
-    assert not any("post-ussr-1992" in x for x in rus.years[1991].ratings["development_quality"].observation_ids)
-    assert any("post-ussr-1992" in x for x in rus.years[1992].ratings["development_quality"].observation_ids)
+    for first, suffix in ((2006, "rus-directory-formation"), (2021, "rus-post-ussr-1992")):
+        assert not any(x.endswith(suffix) for x in rus.years[first - 1].ratings["squash_tradition"].observation_ids)
+        assert any(x.endswith(suffix) for x in rus.years[first].ratings["squash_tradition"].observation_ids)
     assert not any("suspended-2022" in x for x in rus.years[2021].ratings["competition_quality"].observation_ids)
     assert any("suspended-2022" in x for x in rus.years[2022].ratings["competition_quality"].observation_ids)
     kir=b.research.countries["KIR"]

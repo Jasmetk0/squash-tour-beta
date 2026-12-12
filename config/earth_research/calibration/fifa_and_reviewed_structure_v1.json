@@ -83,13 +83,59 @@
       ]
     }
   },
-  "selection": "Piecewise-constant authored periods; no hidden interpolation and no observation enters before its event year.",
+  "selection": "Preserve the authored steps at their existing dates. Only reviewed structural events with an eligible report may accompany the local prior in the assigned dimension.",
   "limitations": [
     "All numbers are project estimates with low confidence, not source measurements.",
     "Structural events establish context but cannot identify all six numeric dimensions; cross-country calibration is outstanding.",
     "Early priors are registered separately from independent federation observations.",
     "No rankings, titles, athlete results or predecessor-wide population/player totals are used.",
-    "2021 grant eligibility is not funding receipt and makes no numerical change.",
+    "The strategy is a statement of intent. It does not establish completed works or alter a numeric level.",
     "2026 is partial through the bundle cutoff, not a forecast."
-  ]
+  ],
+  "annual_evidence": {
+    "prior": "fifa-fifa-and-mne-project-assumptions-v1#and-early-baseline",
+    "territory_note": "Current Andorran territory. Cross-border club participation does not transfer national totals from neighbouring countries.",
+    "entities": {
+      "1955": "Principality of Andorra (before the 1993 constitutional settlement)",
+      "1993": "Principality of Andorra"
+    },
+    "ratings": {
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-review-uefa-directory-2005-06-v1#and-directory-founded",
+          "fifa-review-uefa-directory-2005-06-v1#and-directory-membership",
+          "fifa-uefa-andorra-history-v1#and-federation-1994",
+          "fifa-uefa-andorra-history-v1#and-affiliation-1996"
+        ],
+        "cited_through": {},
+        "rationale": "Only annual institutional milestones are used. Exact dates within the year are not resolved."
+      },
+      "competition_quality": {
+        "observation_ids": [
+          "fifa-review-uefa-and-development-2017-v1#and-club-report",
+          "fifa-uefa-andorra-history-v1#and-european-club-1997"
+        ],
+        "cited_through": {},
+        "rationale": "European club entry supplies historical context only. No competition strength is inferred."
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-review-uefa-and-development-2017-v1#and-school-report",
+          "fifa-uefa-andorra-history-v1#and-enfaf-1998",
+          "fifa-uefa-andorra-history-v1#and-strategy-2021"
+        ],
+        "cited_through": {
+          "fifa-uefa-andorra-history-v1#and-strategy-2021": 2024
+        },
+        "rationale": "Youth institutions provide historical context only. No programme outcome is inferred."
+      },
+      "squash_access": {
+        "observation_ids": [
+          "fifa-uefa-andorra-history-v1#and-stadium-2014"
+        ],
+        "cited_through": {},
+        "rationale": "The historical opening of one venue does not measure nationwide access."
+      }
+    }
+  }
 }

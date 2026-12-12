@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-ofc-fsm-preparation-2015-v1",
+  "source_id": "ofc-fsm-preparation-2015",
+  "relative_path": "observations/normalized/fifa_review_ofc_fsm_preparation_2015_v1.json",
+  "sha256": "6d1f3fec438f025886c832a78e190947cf8711bed7c2ec6506be6c5a9f195465",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-jump-review-2026-12-12"
+}

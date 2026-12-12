@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-sgp-academy-2000-v1",
+  "source_id": "sgp-academy-2000",
+  "relative_path": "observations/normalized/fifa_review_sgp_academy_2000_v1.json",
+  "sha256": "7c8ec739792a67d299c9669f92ce1c66c1dc57b5f593bbdf588b3ce14b479042",
+  "record_count": 2,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-jump-review-2026-12-12"
+}

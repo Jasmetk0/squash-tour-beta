@@ -1,0 +1,44 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-review-sgp-national-league-1975-v1",
+  "source_id": "sgp-national-league-1975",
+  "source_url": "https://www.nas.gov.sg/archivesonline/data/pdfdoc/19750621_0002.pdf",
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-jump-review-2026-12-12",
+  "scope": "Announcement of the team selection for the FAS national league on 21 June 1975.",
+  "limitations": "Selection establishes organisation. It does not show the completion of a season or the strength of the league.",
+  "observations": [
+    {
+      "observation_id": "fifa-review-sgp-national-league-1975-v1#sgp-league",
+      "source_id": "sgp-national-league-1975",
+      "source_entity": "Football Association of Singapore",
+      "earth_country_code": "SGP",
+      "historical_entity": "Republic of Singapore",
+      "observation_year": 1975,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "The announcement identifies the selected first division sides in the new national league.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "territory",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "Opening and team selection paragraphs",
+      "definition_notes": "Manually reviewed context only. No game rating is measured by this record.",
+      "quality_flags": [
+        "context_only"
+      ]
+    }
+  ]
+}

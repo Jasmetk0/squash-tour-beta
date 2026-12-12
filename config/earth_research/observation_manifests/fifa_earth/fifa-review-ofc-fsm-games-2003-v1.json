@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-ofc-fsm-games-2003-v1",
+  "source_id": "ofc-fsm-games-2003",
+  "relative_path": "observations/normalized/fifa_review_ofc_fsm_games_2003_v1.json",
+  "sha256": "73f4843cf30303500a3f4f4b9baaeebcd08c69e927a2efe7b6eb7213f70e866f",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-jump-review-2026-12-12"
+}

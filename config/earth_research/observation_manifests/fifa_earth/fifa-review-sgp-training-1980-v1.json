@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-sgp-training-1980-v1",
+  "source_id": "sgp-training-1980",
+  "relative_path": "observations/normalized/fifa_review_sgp_training_1980_v1.json",
+  "sha256": "39738cab4633df3d3b2f67fd35e241c16a431564859519360582be11e2e26c1e",
+  "record_count": 2,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-jump-review-2026-12-12"
+}

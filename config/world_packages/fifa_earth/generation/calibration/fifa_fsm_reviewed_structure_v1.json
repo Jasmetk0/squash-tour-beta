@@ -43,12 +43,49 @@
       ]
     }
   },
-  "selection": "Piecewise-constant authored periods; no hidden interpolation and no observation enters before its event year.",
+  "selection": "Preserve the authored steps at their existing dates. Only reviewed structural events with an eligible report may accompany the local prior in the assigned dimension.",
   "limitations": [
     "All numbers are project estimates with low confidence, not source measurements.",
     "Structural events establish context but cannot identify all six numeric dimensions; cross-country calibration is outstanding.",
     "Early priors are registered separately from independent federation observations.",
     "No rankings, titles or athlete results are used to fit ratings.",
     "2026 is partial through the bundle cutoff, not a forecast."
-  ]
+  ],
+  "annual_evidence": {
+    "prior": "fifa-cog-fsm-project-assumptions-v1#fsm-early-baseline",
+    "territory_note": "Current Federated States of Micronesia territory with a trust-territory frame through 1985. Participation and associate status do not imply FIFA membership.",
+    "entities": {
+      "1955": "Trust Territory of the Pacific Islands / Micronesian islands",
+      "1986": "Federated States of Micronesia"
+    },
+    "ratings": {
+      "competition_quality": {
+        "observation_ids": [
+          "fifa-review-ofc-fsm-games-2003-v1#fsm-games-2003",
+          "fifa-fsm-ofc-2015-v1#fsm-pacific-games-2015"
+        ],
+        "cited_through": {
+          "fifa-review-ofc-fsm-games-2003-v1#fsm-games-2003": 2003,
+          "fifa-fsm-ofc-2015-v1#fsm-pacific-games-2015": 2015
+        },
+        "rationale": "Participation in this edition gives competition context only. Results are excluded."
+      },
+      "elite_support": {
+        "observation_ids": [
+          "fifa-review-ofc-fsm-preparation-2015-v1#fsm-preparation"
+        ],
+        "cited_through": {
+          "fifa-review-ofc-fsm-preparation-2015-v1#fsm-preparation": 2015
+        },
+        "rationale": "An overseas training camp concerns one delegation only. No recurring support is inferred."
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-review-ofc-fsm-congress-2006-v1#fsm-congress"
+        ],
+        "cited_through": {},
+        "rationale": "The reported associate admission is institutional history only. No continuity or FIFA membership is inferred."
+      }
+    }
+  }
 }

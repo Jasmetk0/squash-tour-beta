@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-sgp-national-league-1975-v1",
+  "source_id": "sgp-national-league-1975",
+  "relative_path": "observations/normalized/fifa_review_sgp_national_league_1975_v1.json",
+  "sha256": "b3e65b6cbda6f5e842c1e4ab9df17d6fa3287c1a96dce998a3ea85edf3894392",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-jump-review-2026-12-12"
+}

@@ -18,6 +18,23 @@ RESEARCH = Path("config/earth_research/fifa_earth.json")
 # Known year-level availability bounds. A retrospective narrative can date
 # an event without establishing first publication of every original fact.
 REPORT_YEARS = {
+    # Report dates for the seven-territory jump review. Use the end of the
+    # directory edition and the revision date for the revised UEFA articles.
+    "and-mne-uefa-andorra-history": 2022,
+    "cog-fsm-ofc-fsm-2015": 2015,
+    "fifa-gap5-sgp-2026": 2026,
+    "ofc-fsm-congress-2006": 2006,
+    "ofc-fsm-games-2003": 2003,
+    "ofc-fsm-preparation-2015": 2015,
+    "rus-kir-uefa-russia-history": 2021,
+    "sgp-academy-2000": 2000,
+    "sgp-national-league-1975": 1975,
+    "sgp-pro-league-1996": 1996,
+    "sgp-relaunch-2018": 2018,
+    "sgp-training-1980": 1980,
+    "uefa-and-development-2017": 2017,
+    "uefa-directory-2005-06": 2006,
+    "uefa-rus-suspension-2022": 2022,
     "ofc-tls-admission-2005": 2005,
     "fifa-tls-profile-2020": 2020,
     "tls-som-fifa-timor-leste-history": 2026,
@@ -182,6 +199,47 @@ def chronology(bundle: EarthResearchBundle) -> dict:
     }
 
 
+def jump_review(bundle: EarthResearchBundle, findings: list[dict]) -> dict:
+    """Expose both sides of every large change, including absent publication bounds."""
+    by_basis = Counter()
+    rows = []
+    for finding in findings:
+        code = finding["country"]
+        years = bundle.research.countries[code].years
+        name = finding["attribute"]
+        before = years[finding["from_year"]].ratings[name]
+        after = years[finding["to_year"]].ratings[name]
+        context = {}
+        for ref in after.observation_ids:
+            obs = bundle.observations[ref]
+            timing = citation_timing(obs, finding["to_year"])
+            if timing != "project_prior":
+                context[ref] = timing
+        if not context:
+            basis = "prior_only"
+        elif any(t not in {"report_by_year", "dated_context"} for t in context.values()):
+            basis = "timing_issue"
+        elif "dated_context" in context.values():
+            # The event date alone cannot establish publication by that date.
+            basis = "no_report_bound"
+        else:
+            basis = "report_bounded"
+        by_basis[basis] += 1
+        rows.append({
+            **finding,
+            "model": after.calibration_model_id,
+            "confidence": after.confidence,
+            "before_anchors": before.anchor_years,
+            "after_anchors": after.anchor_years,
+            "before_observations": before.observation_ids,
+            "after_observations": after.observation_ids,
+            "after_context_timing": context,
+            "new_context": [ref for ref in context if ref not in before.observation_ids],
+            "after_basis": basis,
+        })
+    return {"by_after_basis": dict(by_basis), "changes": rows}
+
+
 def build_audit() -> dict:
     inline = json.loads(RESEARCH.read_text(encoding="utf-8"))
     bundle = load_earth_research_bundle(RESEARCH)
@@ -205,6 +263,7 @@ def build_audit() -> dict:
         "chronology": chronology(bundle),
         "review_signals": {k: v for k, v in world.items() if k.endswith("_count")},
         "largest_jumps": world["large_annual_jumps"][:5],
+        "jump_review": jump_review(bundle, world["large_annual_jumps"]),
     }
 
 

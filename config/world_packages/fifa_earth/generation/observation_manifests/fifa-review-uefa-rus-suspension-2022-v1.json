@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-uefa-rus-suspension-2022-v1",
+  "source_id": "uefa-rus-suspension-2022",
+  "relative_path": "observations/normalized/fifa_review_uefa_rus_suspension_2022_v1.json",
+  "sha256": "de5868cc62fe04f1e1eec6d8f0c185269e21f197cdd9ed2cc040ae8a8c5423ed",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-jump-review-2026-12-12"
+}

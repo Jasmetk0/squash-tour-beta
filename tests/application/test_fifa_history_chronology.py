@@ -22,7 +22,8 @@ from beta_engine.infrastructure.db import (
     create_session_factory,
     create_sqlite_engine,
 )
-from scripts.audit_fifa_history import citation_timing
+from beta_engine.application.earth_realism_audit import audit_earth_world
+from scripts.audit_fifa_history import citation_timing, jump_review
 from scripts.materialize_fifa_africa_asia_surveys import (
     FOUNDING_CLAIMS,
     _check_input as check_africa_asia,
@@ -48,6 +49,11 @@ from scripts.materialize_fifa_europe_surveys import (
     _check_association_input as check_association,
     _inputs,
     build_histories as build_europe,
+)
+from scripts.materialize_fifa_jump_review import (
+    CODES as REVIEWED_STEPS,
+    _validate_event as validate_step,
+    build_histories as build_steps,
 )
 from scripts.materialize_fifa_pacific_histories import _check_input, research_files
 from scripts.materialize_fifa_timor_leste import (
@@ -81,7 +87,7 @@ REPORT_COHORT = (
 )
 CODES = tuple(sorted(
     PROTOTYPE + EUROPE + PACIFIC + OCEANIA + ISLANDS + ("ECU",) + FOUR + AFRICA_ASIA + ASSOCIATIONS
-    + REPORT_COHORT + ENDPOINTS + ("TLS",)
+    + REPORT_COHORT + ENDPOINTS + ("TLS",) + REVIEWED_STEPS
 ))
 
 
@@ -181,6 +187,90 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
     _check_report_cohort(histories)
     _check_endpoints(histories)
     _check_tls(histories["TLS"])
+    _check_reviewed_steps(histories)
+
+
+def _check_reviewed_steps(histories):
+    # All seven series, including those left untouched, pinned to 9a0ab784.
+    numbers = hashlib.sha256()
+    citations = hashlib.sha256()
+    for code in REVIEWED_STEPS + ("TLS", "ARE", "ASM"):
+        for year in range(1955, 2027):
+            entry = histories[code].years[year]
+            for name in GAME_ATTRIBUTE_NAMES:
+                r = entry.ratings[name]
+                row = [
+                    code, year, entry.historical_entity, name, round(r.value * 10),
+                    r.anchor_years, r.method, r.confidence, r.calibration_model_id,
+                ]
+                numbers.update((json.dumps(row, separators=(",", ":")) + "\n").encode())
+                if code in REVIEWED_STEPS:
+                    links = [code, year, name, r.source_ids, r.observation_ids]
+                    citations.update((json.dumps(links, separators=(",", ":")) + "\n").encode())
+    assert numbers.hexdigest() == "e8afeba83ac5bc6c5dd7976f94884b6a0d3c89db7b680ba856db507f0610702d"
+    assert citations.hexdigest() == "4d0c99fc40f478ba1378aaedb4a4ad6d3c64b07b53d36ed80306680e7b57ff83"
+
+
+def test_jump_review_exposes_the_basis_of_all_large_changes():
+    root = Path("config/earth_research")
+    bundle = load_earth_research_bundle(root / "fifa_earth.json")
+    histories = bundle.research.countries
+    _check_reviewed_steps(histories)
+    audit = audit_earth_world(world_id="fifa_earth", countries=histories)
+    review = jump_review(bundle, audit["large_annual_jumps"])
+    assert review["by_after_basis"] == {
+        "report_bounded": 4, "prior_only": 9, "no_report_bound": 7,
+    }
+    assert len(review["changes"]) == audit["large_annual_jump_count"] == 20
+    assert {
+        (row["country"], row["to_year"], row["attribute"])
+        for row in review["changes"] if row["after_basis"] == "report_bounded" and row["new_context"]
+    } == {
+        ("SGP", 2000, "squash_access"), ("SGP", 2000, "development_quality"),
+        ("RUS", 2022, "competition_quality"),
+    }
+    assert {row["country"] for row in review["changes"] if row["after_basis"] == "no_report_bound"} == {
+        "ARE", "ASM",
+    }
+
+    rebuilt = build_steps(bundle)
+    assert set(rebuilt) == set(REVIEWED_STEPS)
+    for code, history in rebuilt.items():
+        assert history == histories[code]
+        payload = json.dumps(history.model_dump(mode="json"), ensure_ascii=False, indent=2)
+        assert (root / f"countries/fifa_earth/{code}.json").read_bytes() == (payload + "\n").encode()
+        for year, entry in history.years.items():
+            for r in entry.ratings.values():
+                prior, *events = [bundle.observations[ref] for ref in r.observation_ids]
+                assert citation_timing(prior, year) == "project_prior"
+                assert all(citation_timing(e, year) == "report_by_year" for e in events)
+                assert all(e.earth_country_code == code for e in [prior, *events])
+
+    # The 2021 Russian profile cannot supply the subsequent suspension.
+    assert "fifa-russia-football-history-v1#rus-suspended-2022" not in bundle.observations
+    ref = "fifa-review-uefa-rus-suspension-2022-v1#rus-suspended-2022"
+    event = bundle.observations[ref]
+    for changes in (
+        {"source_id": "rus-kir-uefa-russia-history"}, {"earth_country_code": "AND"},
+        {"observation_year": 2021}, {"numeric_value": 1.0}, {"is_direct_observation": False},
+    ):
+        with pytest.raises(ValueError, match="invalid event"):
+            validate_step("RUS", "competition_quality", event.model_copy(update=changes), None)
+    with pytest.raises(ValueError, match="invalid event"):
+        validate_step("RUS", "elite_support", event, None)
+    for code, dimension, suffix, start, end in (
+        ("SGP", "squash_access", "sgp-centres", 2000, 2000),
+        ("SGP", "development_quality", "sgp-academy", 2000, 2026),
+        ("FSM", "competition_quality", "fsm-games-2003", 2003, 2003),
+        ("FSM", "squash_tradition", "fsm-congress", 2006, 2026),
+        ("FSM", "elite_support", "fsm-preparation", 2015, 2015),
+        ("AND", "development_quality", "and-strategy-2021", 2022, 2024),
+        ("RUS", "squash_tradition", "rus-directory-uefa", 2006, 2026),
+    ):
+        assert [
+            y for y, row in sorted(histories[code].years.items())
+            if any(k.endswith("#" + suffix) for k in row.ratings[dimension].observation_ids)
+        ] == list(range(start, end + 1))
 
 
 def _check_tls(history):

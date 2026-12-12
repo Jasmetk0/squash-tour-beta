@@ -5,16 +5,16 @@
   "source_url": "https://www.uefa.com/nationalassociations/and/",
   "source_document_sha256": null,
   "input_artifact_sha256": null,
-  "generated_by": "reviewed-and-mne-batch-2026-10-07",
-  "scope": "Andorra and/or Montenegro, explicitly dated sporting structure.",
-  "limitations": "Structural context only; no measured six-attribute ratings, no outcome fitting, no whole-predecessor or male-only participation totals inferred.",
+  "generated_by": "fifa-jump-review-2026-12-12",
+  "scope": "UEFA profile of Andorra, version dated 1 March 2022. Includes milestones and a strategic plan.",
+  "limitations": "Only the year of foundation is resolved. The directory differs on the day in April. Strategies are plans only, and the 2014 stadium is the facility named in this account.",
   "observations": [
     {
       "observation_id": "fifa-uefa-andorra-history-v1#and-federation-1994",
       "source_id": "and-mne-uefa-andorra-history",
-      "source_entity": "UEFA Andorra association history",
+      "source_entity": "Andorran Football Federation",
       "earth_country_code": "AND",
-      "historical_entity": "Current-territory AND",
+      "historical_entity": "Principality of Andorra",
       "observation_year": 1994,
       "period_start_year": null,
       "period_end_year": null,
@@ -23,7 +23,7 @@
       "age_scope": null,
       "competition_scope": null,
       "numeric_value": null,
-      "text_value": "Andorra established its football federation in 1994.",
+      "text_value": "The UEFA profile dates federation foundation to 21 April 1994.",
       "unit": "event",
       "collection_method": "official_narrative",
       "coverage_scope": "territory",
@@ -34,16 +34,19 @@
       "territory_mapping_method": null,
       "territory_weight": null,
       "source_page": null,
-      "source_locator": null,
-      "definition_notes": "Dated organizational context; existence or eligibility does not measure participation, quality, funding receipt or elite success.",
-      "quality_flags": []
+      "source_locator": "Association history, 1994",
+      "definition_notes": "Manually reviewed context only. No game rating is measured by this record.",
+      "quality_flags": [
+        "context_only",
+        "retrospective"
+      ]
     },
     {
       "observation_id": "fifa-uefa-andorra-history-v1#and-affiliation-1996",
       "source_id": "and-mne-uefa-andorra-history",
-      "source_entity": "UEFA Andorra association history",
+      "source_entity": "Andorran Football Federation",
       "earth_country_code": "AND",
-      "historical_entity": "Current-territory AND",
+      "historical_entity": "Principality of Andorra",
       "observation_year": 1996,
       "period_start_year": null,
       "period_end_year": null,
@@ -63,22 +66,25 @@
       "territory_mapping_method": null,
       "territory_weight": null,
       "source_page": null,
-      "source_locator": null,
-      "definition_notes": "Dated organizational context; existence or eligibility does not measure participation, quality, funding receipt or elite success.",
-      "quality_flags": []
+      "source_locator": "Association history, 1996",
+      "definition_notes": "Manually reviewed context only. No game rating is measured by this record.",
+      "quality_flags": [
+        "context_only",
+        "retrospective"
+      ]
     },
     {
       "observation_id": "fifa-uefa-andorra-history-v1#and-european-club-1997",
       "source_id": "and-mne-uefa-andorra-history",
-      "source_entity": "UEFA Andorra association history",
+      "source_entity": "Andorran Football Federation",
       "earth_country_code": "AND",
-      "historical_entity": "Current-territory AND",
+      "historical_entity": "Principality of Andorra",
       "observation_year": 1997,
       "period_start_year": null,
       "period_end_year": null,
       "measurement_type": "structural_event",
-      "sex_scope": "male",
-      "age_scope": "senior",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
       "competition_scope": null,
       "numeric_value": null,
       "text_value": "An Andorran club entered UEFA competition in 1997.",
@@ -92,22 +98,25 @@
       "territory_mapping_method": null,
       "territory_weight": null,
       "source_page": null,
-      "source_locator": null,
-      "definition_notes": "Dated organizational context; existence or eligibility does not measure participation, quality, funding receipt or elite success.",
-      "quality_flags": []
+      "source_locator": "Association history, 1997",
+      "definition_notes": "Manually reviewed context only. No game rating is measured by this record.",
+      "quality_flags": [
+        "context_only",
+        "retrospective"
+      ]
     },
     {
       "observation_id": "fifa-uefa-andorra-history-v1#and-enfaf-1998",
       "source_id": "and-mne-uefa-andorra-history",
-      "source_entity": "UEFA Andorra association history",
+      "source_entity": "Andorran Football Federation",
       "earth_country_code": "AND",
-      "historical_entity": "Current-territory AND",
+      "historical_entity": "Principality of Andorra",
       "observation_year": 1998,
       "period_start_year": null,
       "period_end_year": null,
       "measurement_type": "structural_event",
-      "sex_scope": "unknown",
-      "age_scope": "youth",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
       "competition_scope": null,
       "numeric_value": null,
       "text_value": "The national football school ENFAF began operating in 1998.",
@@ -121,25 +130,28 @@
       "territory_mapping_method": null,
       "territory_weight": null,
       "source_page": null,
-      "source_locator": null,
-      "definition_notes": "Dated organizational context; existence or eligibility does not measure participation, quality, funding receipt or elite success.",
-      "quality_flags": []
+      "source_locator": "Association history, 1998",
+      "definition_notes": "Manually reviewed context only. No game rating is measured by this record.",
+      "quality_flags": [
+        "context_only",
+        "retrospective"
+      ]
     },
     {
       "observation_id": "fifa-uefa-andorra-history-v1#and-stadium-2014",
       "source_id": "and-mne-uefa-andorra-history",
-      "source_entity": "UEFA Andorra association history",
+      "source_entity": "Andorran Football Federation",
       "earth_country_code": "AND",
-      "historical_entity": "Current-territory AND",
+      "historical_entity": "Principality of Andorra",
       "observation_year": 2014,
       "period_start_year": null,
       "period_end_year": null,
       "measurement_type": "structural_event",
-      "sex_scope": "mixed",
+      "sex_scope": "not_applicable",
       "age_scope": null,
       "competition_scope": null,
       "numeric_value": null,
-      "text_value": "The national stadium opened in 2014.",
+      "text_value": "UEFA reports the opening of the Estadi Nacional in 2014.",
       "unit": "event",
       "collection_method": "official_narrative",
       "coverage_scope": "territory",
@@ -150,16 +162,19 @@
       "territory_mapping_method": null,
       "territory_weight": null,
       "source_page": null,
-      "source_locator": null,
-      "definition_notes": "Dated organizational context; existence or eligibility does not measure participation, quality, funding receipt or elite success.",
-      "quality_flags": []
+      "source_locator": "Association history, 2014",
+      "definition_notes": "Manually reviewed context only. No game rating is measured by this record.",
+      "quality_flags": [
+        "context_only",
+        "retrospective"
+      ]
     },
     {
       "observation_id": "fifa-uefa-andorra-history-v1#and-strategy-2021",
       "source_id": "and-mne-uefa-andorra-history",
-      "source_entity": "UEFA Andorra association history",
+      "source_entity": "Andorran Football Federation",
       "earth_country_code": "AND",
-      "historical_entity": "Current-territory AND",
+      "historical_entity": "Principality of Andorra",
       "observation_year": 2021,
       "period_start_year": null,
       "period_end_year": null,
@@ -168,7 +183,7 @@
       "age_scope": null,
       "competition_scope": null,
       "numeric_value": null,
-      "text_value": "The 2021–24 federation strategy included infrastructure and workforce development goals; goals do not establish completed outcomes.",
+      "text_value": "The 2021–24 federation strategy included infrastructure and workforce development goals. Goals do not establish completed outcomes.",
       "unit": "event",
       "collection_method": "official_narrative",
       "coverage_scope": "territory",
@@ -179,9 +194,14 @@
       "territory_mapping_method": null,
       "territory_weight": null,
       "source_page": null,
-      "source_locator": null,
-      "definition_notes": "Dated organizational context; existence or eligibility does not measure participation, quality, funding receipt or elite success.",
-      "quality_flags": []
+      "source_locator": "Overview, strategic plan statement",
+      "definition_notes": "Manually reviewed context only. No game rating is measured by this record.",
+      "quality_flags": [
+        "context_only",
+        "retrospective",
+        "limited_duration",
+        "plan_only"
+      ]
     }
   ]
 }

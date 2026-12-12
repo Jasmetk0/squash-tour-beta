@@ -166,10 +166,15 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
         week=event.season_week,
     )
     notice = canonical_announcement_week(binding)
+    finals = source.schema_version == "fax_reference_player_draw.v2"
+    if finals:
+        from beta_engine.application.fax_finals_notice import require_finals_notice
+
+        require_finals_notice(state, binding, notice, week)
     if (
         clock != plan.calendar
         or week.ordinal < cp.week.ordinal
-        or (not isinstance(notice, PrestartWeek) and notice.ordinal <= cp.week.ordinal)
+        or (not finals and not isinstance(notice, PrestartWeek) and notice.ordinal <= cp.week.ordinal)
         or (
             week.ordinal == cp.week.ordinal
             and binding.schedule.first_slot <= state.slot_cursor

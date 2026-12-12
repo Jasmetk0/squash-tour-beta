@@ -154,6 +154,8 @@ def test_fax_finals_copy_binds_the_exact_season_before_race_and_reopens(tmp_path
         projection = CalendarPackageRunAdapter.project_calendar(state, package_id=package_id)
         clock = RunCalendar.from_metadata(saved.payload["run"]["run_calendar"])
         _check_exact_schedule(projection, clock, plan)
+        if with_opening:
+            _check_notice_source(saved.payload, created, projection.calendar.events)
         url = reopened.base_url + branch
         assert _request("GET", url + "/authoritative-simulation/pre-alpha/fax-acceptance-profile") == (200, profile)
         before = _dump(path)
@@ -168,3 +170,30 @@ def test_fax_finals_copy_binds_the_exact_season_before_race_and_reopens(tmp_path
         _check_no_early_qualification(url, plan, path)
         assert repo.get_branch_saved_revision(revision_id=saved_id) == saved
     assert compute_source_tree_hash(source.root) == FAX_REFERENCE_V1_SOURCE_TREE_HASH
+
+
+def _check_notice_source(payload, created, events):
+    """Project the notice from the reopened Calendar with an isolated target clock."""
+    from beta_engine.application.fax_finals_notice import publish_finals_notice
+    from beta_engine.application.pre_alpha_fax_reference_finals import FaxReferenceFinalsPlan
+
+    target = FaxReferenceFinalsPlan.planned_announcement()
+    tour = SimpleNamespace(
+        run_id=created["run_id"], branch_id=created["branch_id"],
+        opening_finals_race=SimpleNamespace(best_n=15), transitions=(), editions=(),
+    )
+    event = next(e for e in events if e.category == "FINALS")
+    public = {"announced_edition_ids": ["other"]}
+    for week in (59, 61):
+        publish_finals_notice(tour, payload, target.model_copy(update={"week": week}), public)
+        assert public == {"announced_edition_ids": ["other"]}
+    publish_finals_notice(tour, payload, target, public)
+    assert public["announced_edition_ids"] == ["other", event.event_id]
+    assert public["fax_finals_notice"] == {
+        "edition_id": event.event_id, "name": event.event_name,
+        "season_index": 0, "play_week": 61,
+        "source_event_fingerprint": canonical_hash(event.model_dump(mode="json")),
+    }
+    tour.transitions = (SimpleNamespace(public_event=public),)
+    with pytest.raises(ValueError, match="Duplicate"):
+        publish_finals_notice(tour, payload, target, {"announced_edition_ids": []})

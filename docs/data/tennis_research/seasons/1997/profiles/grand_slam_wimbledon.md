@@ -28,7 +28,13 @@
 
 ### E — Vstup
 - Oficiální Main PDF: 16 řádných Q, 8 označených WC, 4 LL (Nicolás Pereira, Stéphane Huet, Ben Ellwood, Steve Bryan), 100 dalších neoznačených míst; všichni LL jsou poražení Q3. Předturnajový los zveřejněn 18.6. v Independentu, přesný čas a datum samotné ceremonie neověřeny. Původní nominální rezervy DA/PR/SE, uzávěrky a termín Q losování NEOVĚŘENY. Číslo 104 zbývajících míst po odečtení Q a WC není nezávisle doložená DA kvóta. Dobový tisk 13.6. potvrzuje postupné přidělování WC.
-- Q PDF: 128 jmen, 8 označených WC (Spinks, Bennett, Maggs, Ward, Hand, Cowan, Lobb, Wall), Pat Cash označen (Y), dobový tisk jeho kvalifikační pozvánku potvrzuje; význam značky Y nelze bez legendy spolehlivě určit. Úplná nominální vstupní kvóta, pre-Q vazba, rezervy a pravidla pozvánek nezískány. [WIM97-1/3/6/9/10]
+- Q PDF: 128 jmen, 8 označených WC (Spinks, Bennett, Maggs, Ward, Hand, Cowan, Lobb, Wall), Pat Cash označen (Y), dobový tisk jeho kvalifikační pozvánku potvrzuje; význam značky Y nelze bez legendy spolehlivě určit. Úplná nominální vstupní kvóta, rezervy a pravidla pozvánek zůstávají otevřené. Vazba na předkvalifikaci je ověřena níže. [WIM97-1/3/6/9/10]
+
+**Dvě různé cesty přes divokou kartu, 12. 12. 2026.** [Soupis kvalifikačních WC v kompendiu AELTC 2018, s. 330](https://www.wimbledon.com/pdf/2018_Wimbledon_Compendium.pdf#page=330) se podle příjmení a první iniciály shoduje s osmi vytištěnými WC i s pozicí 67 označenou Y v [kvalifikaci](https://assets.wimbledon.com/archive/draws/pdfs/draws/1997_QS_A4.pdf#page=1). Všichni čtyři [postupující z předkvalifikace, s. 452](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=452) jsou mezi pozvanými, na místech 22, 42, 85 a 90. Pozvánka na místě 67 je samostatná. Pat Cash ze sekce 9 postoupil na pozici 8 v [Main](https://assets.wimbledon.com/archive/draws/pdfs/draws/1997_MS_A4.pdf#page=1). Pozvánka do Q z něj nedělá držitele WC do hlavního losu.
+
+Poznámka u ročníku 1997 v [soupisu WC pro Main, s. 313](https://www.wimbledon.com/pdf/2018_Wimbledon_Compendium.pdf#page=313) uvádí přidělení karty Nicku Wealovi po přijetí Filipa Dewulfa do hlavní soutěže. Závěrečný Main obsahuje oba hráče. Weal na místě 54 má WC a Dewulf na místě 94 je bez značky. Změnil se příjemce pozvánky. Počet konečných WC zůstává osm a tato změna nevytváří další místo LL.
+
+**Kontrola přechodů.** Všech 16 vítězů Q má v Main pozici se značkou Q. Čtyři poražení z Q3 v sekcích 6, 8, 10 a 12 odpovídají pozicím LL 111, 6, 99 a 105. Celkový průnik Q a Main je tedy 20 jmen.
 
 ### D — Struktura
 - Main128, 16 nominálních seedů, bez BYE, sedm kol 64/32/16/8/4/2/1, 127 nominálních uzlů. Seed 6 Muster odstoupil před Main; nejvýše postavený nenasazený Björkman převzal jeho místo jako seed 17 (explicitní poznámka v oficiálním losu), nikoli 17 současně nasazených hráčů. Walkover Frana–Pioline v R32 není BYE.

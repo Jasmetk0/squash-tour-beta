@@ -1,0 +1,102 @@
+# Real PSA Squash – návrh skladby a syntetická sezona
+
+Interní technický návrh z 12. 12. 2026. Audit vychází z `buuk`
+`0c9ef125058b7420446e82f941ac0171b889d916` po #2087, [Masteru v90](../../SQUASH_ENGINE_MASTER_VISION.md)
+§§4.1–4.12, 5, 6, 9.2, 31.28, 31.41 a 36. Původní FAX, ATP Earth a Real World
+zůstávají samostatné. Pilot nemění kritéria pro vydání pre-alphy. Volba
+historické sezony, sportovních adaptací a oprávnění zůstává otevřená.
+
+## Co se importuje a co lze převzít
+
+Jeden Setup připne konkrétní verze listových dokumentů včetně otisků. Každý
+má vlastní `package_id`, verzi, původ a u dalších verzí odkaz na předchůdce.
+Vazba míří na dvojici zdrojový balíček a entita. Shoda názvů, kódů nebo let
+nestačí. Import může ponechat nevyřešenou vazbu. Operace, která ji potřebuje,
+musí počkat na kontrolu nebo mapování. Převzetí změny vyžaduje nový náhled,
+potvrzení a Save. Hra i restart čtou kopii v Runu.
+
+| Vrstva | Návrh pro budoucí zdroj | Co skutečně používá test |
+| --- | --- | --- |
+| Geografie | Samostatný World v adresářovém formátu v1. Vlastní ID země, územní období, případné nástupnictví, region, cestovní region a časová oblast zvlášť. | Dočasný svět XAA a XBB, oddělené registry, vlastní číselné ID po importu. |
+| Vývoj zemí | Časové řady populace oddělit od šesti odhadů squashových podmínek. Každá řada má období, metodu, pozorování, míru jistoty a datum uzávěrky. Sestavit do stejné verze World až po validaci. | Umělá populace 1955–2050, dva umělé kotevní roky 1955 a 2020, stupnice v2 a odvození lineárním resolverem v3. |
+| Hráči | Samostatný Player s datovaným počátečním stavem, původem a reprezentací. Neznámé údaje nevyplňovat odhadem ani převodem z pořadí. | Generátor InitialWorld se seedem 802, čtyři hráči ve věku 26–30, kontrola stavu profesionála podle v87. Žádné skutečné osoby nebo importované kariéry. |
+| Kategorie | Category pro dlouhodobou sportovní taxonomii bez vazby na konkrétní stát. | Jeden záznam mužské dvouhry. |
+| Série | Stabilní Series s referencí na kategorii. Neměnit její identitu při změně termínu. | Jedna fiktivní série. |
+| Kalendář | Calendar pro konkrétní ročník, hostitele, původní data, oznámení, fáze a schválenou projekci na čas Runu. | Jedna edice, oznámení W51, hra W52. Test odmítá změnu offsetu. |
+| Pravidla | Samostatně verzovaný profil v Category po vzoru oddělených ATP profilů. Doložit účinnost a výjimky pro přihlášky, los, kvalifikaci, formát a zápas. | Testovací profil pro čtyři účastníky podle stávajícího nativního testu. Platí jen pro tuto edici. |
+| Body a ranking | Zvlášť verzovat tabulku odměn, platnost, okamžik publikace a politiku výpočtu pořadí. Uchovat sezonní změny. | Samostatný dokument Category pro odměny. Tabulka 100/60/30 z testu nativního Tour, platnost 52 týdnů. Publikaci určuje engine. |
+| Skladba | Setup připíná listy přímo, bez vnořeného Setupu. Zdroj je po importu odpojitelný. | Šest listů, sedm verzí včetně Setupu. Generování hráčů je oddělená operace po Save. |
+
+Na tomto pinu zná [model](../../src/beta_engine/domain/run_packages.py)
+World, Category, Series, Calendar a Setup. [Player #2081](https://github.com/Jasmetk0/squash-tour-beta/pull/2081)
+byl při auditu otevřený na `f90728c5735415a0607256cd9cb283e2e4312d64`.
+Jeho V0.1 počítá s úplným profilem 57 atributů a opravou CSV/XLSX/JSON
+před vydáním zdroje, použitím před startem a samostatným zápasem. Důkaz
+o pokračování takto vytvořené populace do týdenní Tour musí vzniknout zvlášť.
+
+[ATP Earth](../EARTH_SPORT_HISTORY_V1.md) nabízí vzor pro původ pozorování a
+časový vývoj, [sportovní adaptér](../../src/beta_engine/application/atp_sporting_package_adapter.py)
+pro oddělení profilů. Tenisové odhady, identifikátory a pravidla se nepřenášejí.
+[Proces FAX](../PRE_ALPHA_FAX_REFERENCE_PREPARATION.md) ukazuje kontrolu
+úplnosti bodů před materializací a práci s kopií. Jeho W61, data a výchozí
+sportovní volby nejsou podkladem pro PSA.
+
+## Evidence před použitím skutečných dat
+
+Podklady pro společný registr Work podle [release gate](../PRODUCT_RELEASE_COMPLIANCE_GATE.md).
+Kontrola 12. 12. 2026. Správce Work, zamýšlený účel interní výzkum a případná
+simulace mužské sezony. Území a distribuční kanály nejsou určeny. Pro skutečný
+obsah platí NO-GO. Do tohoto PR patří pouze metadata zdrojů, návrh a umělý test.
+
+| ID a stav | Zdroj a čas | Oprávnění, mezera a další krok |
+| --- | --- | --- |
+| PSA-GEO-01 · UNKNOWN | [Real World v1](../../config/world_packages/real_world/world.json) deklaruje world-countries 5.1.0 a UN WPP 2024 přes OWID, 1955–2050, od 2024 projekce. | Metadata existujícího zdroje nedokládají podmínky převzetí. Ověřit každou vstupní verzi, podmínky úprav, atribuci a územní platnost v daném roce. Nepřebírat hodnoty ani vlajky. |
+| PSA-RULE-01 · BLOCKED | Professional Squash Association, [PSA Squash Tour Rule Book, srpen 2024](https://psa-images.ptsportsuite.media/wp-content/uploads/2024/08/PSA-Squash-Tour-Rule-Book-August-24.25.pdf), titulní strana. | Vydavatel si vyhrazuje práva. Není doloženo oprávnění k vytěžení, transformaci nebo distribuci. Datum vydání samo nevymezuje účinnost. Ověřit dodatky, přesné období a právní základ ještě před převodem pravidel nebo tabulek. |
+| PSA-DATA-01 · BLOCKED | Kalendář, přihlášky, výsledky a týdenní pořadí. Konkrétní licencovaný archiv ani časový rozsah nejsou doloženy. | Chybí zdroj, podmínky přístupu a oprávnění k užití databáze. Žádný systematický sběr. Pro každou edici rozlišit plán, skutečnost a opravu. |
+| PSA-PERSON-01 · EXCLUDED | Skuteční hráči, osobní údaje, podoby, názvy soutěží a loga mimo pilot. | Chybí datované zdroje, rozsah užití, posouzení soukromí, jmen a značek. Zachovat vyloučení i z exportů, logů a ukázek. |
+
+Před převzetím jednotlivé skutečnosti zaznamenat vydavatele, přesný odkaz a
+místo v edici, datum přístupu, období platnosti a známé změny, povolené operace,
+kanál, území, konec licence, podmínky a odkaz na posouzení. Současně zachovat
+jistotu, rozpor a případnou transformaci. Neznámá hodnota zůstává neznámá.
+Oprávnění pro přístup, použití ve hře a další šíření posuzovat odděleně.
+Citlivé podklady patří mimo veřejný repozitář. Před externím vydáním je nutná
+kontrola skutečného obsahu sestavení a samostatný souhlas vlastníka.
+
+## První překážka a přesný rozsah testu
+
+Na uvedeném pinu má `real_world` 250 adresářů zemí a tři geografické registry.
+Chybí registr časových oblastí a hlavně `generation/player_identity.json`.
+[World adaptér](../../src/beta_engine/application/world_package_run_adapter.py)
+umí import bez identity. [Kalendářní generátor](../../src/beta_engine/application/run_calendar_initial_pool_preview_service.py)
+ji při projekci vyžaduje. Záporný test reprodukuje právě tuto mezeru na syntetické
+kopii struktury a kontroluje HTTP 409 a nezměněný obsah SQLite. Neimportuje
+skutečný World. Cílem je nová nezávislá konfigurace generování, nikoli doplnění
+souborů do původního balíčku.
+
+Spuštění z kořene s Pythonem 3.11 a testovacími závislostmi projektu
+
+```sh
+python -m pytest -s -ra tests/api/test_synthetic_squash_season.py
+```
+
+- Prázdný Run vytváří produkční služba s pevnými technickými ID. Import používá
+  HTTP Preview, kontrolu zastaralého otisku, Confirm do Working, samostatný
+  Save a opakovaný náhled. Dočasný adresář zaniká ještě před Preview.
+- W52 s počátečním rokem 2020 a offsetem 1 je umělá časová osa. Druhý rok
+  v horizontu umožní ověřit uzavření první sezony a první publikaci bodů.
+  Úvodní knockout W1 je samostatná exhibice nutná pro zvolenou cestu.
+  Test ověří omezení inicializace Tour před W2.
+- Pouhý import kalendáře nevytvoří nativní turnaj. Malý převodník v testu čte
+  odkazy z uložené kopie a explicitně sestaví příkaz `create-edition`. Je omezený
+  na jedinou testovací skladbu. Produkční převodník, automatická vazba na
+  provenienci edice a uživatelský průchod Adminem jsou otevřené.
+- Po skutečných přechodech až do W52 následují přihlášky, schválení, los,
+  Save, odehrání a potvrzení výsledku. Druhý proces načte stejnou SQLite,
+  zkontroluje shodu a uzavře sezonu. Třetí ověří uložený archiv, zápasy,
+  žebříček, historii a pohled Viewer. Výsledek běhu dokládá výhradně log
+  na příslušném SHA. Test není měřítkem realismu ani rozsahu skutečné Tour.
+
+Další krok po ověření průchodu je zkontrolovat převod z uložených zdrojů při
+neúplné a konfliktní skladbě, včetně zachování původní identity a časové osy.
+Produkční změny vyžadují zvláštní vymezení. Žádná data PSA se tím neuvolňují.

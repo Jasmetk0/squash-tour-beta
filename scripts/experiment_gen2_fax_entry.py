@@ -20,6 +20,7 @@ from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint, replay_audit
 from beta_engine.experiment_gen2.runtime_l2 import G2Unsupported
+from beta_engine.experiment_gen2.saved_rankings import SavedRankingSource
 
 
 def bootstrap(path, population):
@@ -44,7 +45,7 @@ def bootstrap(path, population):
 
 
 def publication(rt, week):
-    snapshot = rt.ranking_at(rt.clock.ordinal(0, week))
+    (snapshot,) = SavedRankingSource.capture(rt).read(rt.store, rt.clock.ordinal(0, week))
     assert snapshot is not None and (snapshot.week.season_index, snapshot.week.week) == (0, week)
     assert (snapshot.run_id, snapshot.branch_id) == (rt.run_id, rt.branch_id)
     assert snapshot.run_calendar == rt.clock.to_metadata()

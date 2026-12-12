@@ -3427,3 +3427,13 @@ PR head, not presumed by this note.
 - [Closed profile, ownership, runtime proof and reproduction commands](docs/RUN_ARCHIVE_STANDALONE_RESTORE_V1.md).
   General sporting/native/Task/checkpoint replacement remains outside this
   adapter. Release approval and merge remain Radim's decisions.
+
+- Follow-up to first candidate `788f73e38c6701f20d381dd410ef026734ccb980`:
+  frontend, preflight, all browser flows, CodeQL and CodeScene passed. Critical
+  backend recorded 392 passed, one failed and 77 not executed after fail-fast.
+  The new test oracle omitted original Draft IDs retained only in Save audits;
+  the production writer correctly reserved them. The corrected independent raw
+  oracle requires exact equality including those identities, retains B's prior
+  oracle and adds missing/unexpected diagnostics. No production code is changed.
+  All twelve cases also run in a focused job with the existing Fast CI lock;
+  the full critical selection and earlier browser gates remain intact.

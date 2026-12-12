@@ -7,6 +7,7 @@ import receipt does not falsely authorize removing one of its declared revisions
 
 from __future__ import annotations
 
+import json
 import re
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -30,6 +31,7 @@ from tests.application.test_run_archive_metadata_copy_service import _full_expor
 from tests.support.run_archive_standalone_copy import assert_standalone_copy_replay
 from tests.support.run_archive_standalone_history_copy import save_current_viewer
 from tests.support.run_restore_replacement import (
+    _physical_identity_keys, _reserved_identity_keys,
     assert_immutable_nodes_retained, assert_only_declared_reservation_schema_added,
     assert_spent_identity_union, command_row, fixture_allocator,
     raise_fixture_allocator, run_rows,
@@ -39,6 +41,10 @@ from tests.support.sqlite_safety_backup import get_json, read_physical_database
 PROFILE = "standalone_same_match_existing_run_restore.v1"
 REVIEWED_AT = "2026-12-12 15:00:00"
 JOURNAL = "run_branch_archive_receipts"
+_SAVED_AUDIT_FIELDS = {
+    "base_saved_revision_id", "draft_id", "previous_viewer_branch_id",
+    "saved_draft_version", "viewer_branch_id",
+}
 RUNTIME_TABLES = (
     "initial_world_states", "player_lifecycle_week_states",
     "player_health_week_states", "player_sporting_week_states",
@@ -131,6 +137,9 @@ def create_standalone_restore_seed(source, directory):
     raise_fixture_allocator(database, seed["other_run_id"], 202)
     physical = read_physical_database(database)
     _assert_saved_storage(physical, seed)
+    assert _historical_draft_keys(physical, seed["run_id"]) - _physical_identity_keys(
+        physical, seed["run_id"],
+    )
     runtime = runtime_rows(physical, seed["run_id"])
     assert all(table["rows"] for table in runtime.values())
     seed.update(database_bytes=database.read_bytes(), physical=physical, seed_path=database)
@@ -253,6 +262,39 @@ def assert_replaced_standalone(server, seed):
     assert_standalone_copy_replay(
         server, installed, seed["replay"], branch_id=seed["match_branch_id"],
     )
+
+
+def _historical_draft_keys(snapshot, run_id):
+    content = snapshot["tables"]["branch_revision_audit_events"]
+    keys = set()
+    for values in content["rows"]:
+        row = dict(zip(content["columns"], values, strict=True))
+        if row["run_id"] != run_id:
+            continue
+        assert row["event_kind"] == "saved_revision_created"
+        payload = json.loads(row["payload_json"])
+        assert isinstance(payload, dict)
+        assert set(payload) == _SAVED_AUDIT_FIELDS
+        draft_id = payload["draft_id"]
+        assert type(draft_id) is str
+        assert draft_id.strip()
+        keys.add(("branch_working_drafts", draft_id, run_id))
+    return keys
+
+
+def assert_standalone_identity_union(before, after, run_id):
+    """Include the original Draft identities retained only by this Run's audits."""
+    expected = _reserved_identity_keys(before, run_id)
+    expected |= _physical_identity_keys(before, run_id)
+    expected |= _physical_identity_keys(after, run_id)
+    expected |= _historical_draft_keys(before, run_id)
+    expected |= _historical_draft_keys(after, run_id)
+    actual = _reserved_identity_keys(after, run_id)
+    assert actual == expected, {
+        "missing": sorted(expected - actual),
+        "unexpected": sorted(actual - expected),
+    }
+    return expected
 
 
 def assert_other_run_unchanged(before, after, seed):

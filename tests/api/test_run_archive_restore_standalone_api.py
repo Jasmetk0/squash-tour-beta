@@ -20,12 +20,13 @@ from tests.api.test_run_restore_preparation_api import _follow, _inventory, _sta
 from tests.support.run_archive_standalone_copy import assert_standalone_copy_replay
 from tests.support.run_branch_archive_http import ColdApiServer
 from tests.support.run_restore_replacement import (
-    assert_spent_identity_union, bundle_bytes, command_in_fresh_process,
+    bundle_bytes, command_in_fresh_process,
     fixture_allocator, raise_fixture_allocator,
 )
 from tests.support.run_restore_standalone import (
     PROFILE, RUNTIME_TABLES, assert_empty_viewer, assert_other_run_unchanged,
     assert_replaced_standalone, assert_returned_standalone, assert_sources_unchanged,
+    assert_standalone_identity_union,
     confirm_arguments, confirm_target, create_standalone_restore_seed,
     recovery_views, return_arguments, return_preview_arguments, return_target,
     reviewed_standalone_target, runtime_rows,
@@ -51,7 +52,7 @@ def _assert_replacement(target, before, replacement):
     after = read_physical_database(target.database)
     assert runtime_rows(after, target.seed["run_id"]) == runtime_rows(before, target.seed["run_id"])
     assert_other_run_unchanged(before, after, target.seed)
-    assert_spent_identity_union(before, after, target.seed["run_id"])
+    assert_standalone_identity_union(before, after, target.seed["run_id"])
     assert confirm_target(target) == replacement
     assert read_physical_database(target.database) == after
     return after
@@ -92,7 +93,7 @@ def _cold_return(target, replacement, before, directory):
     after = read_physical_database(target.database)
     assert_returned_standalone(before, after, target)
     assert_other_run_unchanged(unchanged, after, target.seed)
-    assert_spent_identity_union(unchanged, after, target.seed["run_id"])
+    assert_standalone_identity_union(unchanged, after, target.seed["run_id"])
     assert returned["after_fingerprint"] == _inventory(target.database, target.seed["run_id"]).fingerprint
     with ColdApiServer(database_url=f"sqlite:///{target.database}", directory=directory) as cold:
         assert recovery_views(cold, target.seed) == target.seed["views"]
@@ -277,10 +278,12 @@ def test_same_match_actual_delete_rolls_back_replace_and_return_then_exact_retry
         _assert_delete_rolls_back(
             target, "return_to_backup", return_arguments(target, replacement), monkeypatch,
         )
+        return_before = read_physical_database(target.database)
         returned = return_target(target, replacement)
         assert returned["status"] == "returned"
         after = read_physical_database(target.database)
         assert_returned_standalone(before, after, target)
+        assert_standalone_identity_union(return_before, after, target.seed["run_id"])
         assert recovery_views(target.server, target.seed) == target.seed["views"]
         assert return_target(target, replacement) == returned
         assert confirm_target(target) == replacement

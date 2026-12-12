@@ -55,6 +55,13 @@ every branch's Saved HEAD independently before deletion and after installation.
 The temporary metadata gap is checked with raw rows, because ordinary component
 stores require their Branch rows to exist.
 
+Cold import creates fresh live Draft IDs while retaining the original audited
+Draft IDs. Recovery must reserve both. The independent physical test oracle
+therefore includes raw owned audit Draft references before and after the
+operation, in addition to old reservations and live physical identities. It
+requires exact equality, reports missing and unexpected identities and leaves
+the unrelated Run's reservation oracle unchanged.
+
 The metadata/history writer changes only its existing owned projection. It
 creates clean Drafts at restored HEADs and retains local preferences. Selective
 return restores the original raw Saved/Branch/audit projection, dirty Drafts and
@@ -114,14 +121,18 @@ original dirty Draft/preferences, other-Run preservation and unchanged archive
 and preparation bytes. Original copy assertions and workflow timeouts remain.
 
 ~~~sh
-python -m pytest tests/api/test_run_restore_standalone_api.py tests/domain/test_run_restore_command_receipt.py --maxfail=1 --durations=20
+python -m pytest tests/api/test_run_archive_restore_standalone_api.py tests/domain/test_run_restore_command_receipt.py --maxfail=1 --durations=20
 python -m pytest tests/api/test_full_run_archive_api.py tests/api/test_admin_run_restore_api.py tests/api/test_run_restore_replacement_api.py --maxfail=1 --durations=20
 npm --prefix web run test -- --run src/api/runRestoreOperationsContract.test.ts src/pages/SavedRunArchiveRestoreImport.test.tsx
 python web/acceptance/saved_run_archive_history_copy_browser.py --root work/archive-history-copy-browser
 ~~~
 
-These are reproduction commands, not a local execution claim. Final-head
-Fast CI, both archive Chromium jobs and Cross-Run Chromium supply runtime
-evidence. Broader release and Draft-skipped gates remain separate. This change
+These are reproduction commands, not a local execution claim. A focused job
+in the existing archive browser workflow runs all twelve new API cases with
+the same hash-locked Python dependencies as Fast CI. It gives direct feedback
+on this profile without waiting for older long copy proofs; the full critical
+selection and every previous browser command/timeout remain intact. Final-head
+Fast CI, the focused API job, both archive Chromium jobs and Cross-Run Chromium
+supply runtime evidence. Broader release and Draft-skipped gates remain separate. This change
 adds no dependency, external integration, historical dataset or third-party
 asset. General sporting/native/Task recovery remains a separate future adapter.

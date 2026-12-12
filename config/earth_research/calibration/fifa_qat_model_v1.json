@@ -8,11 +8,11 @@
   ],
   "rating_scale": "country_ratings_1_10.v2",
   "principles": [
-    "The documented rapid 1950s football growth is pre-federation context; QFA identity begins only in 1960.",
-    "FIFA membership (1963) and AFC membership (1967) are separately gated.",
-    "FIFA Big Count 2006 is used only from 2007 and its relatively small participation base is kept distinct from later professional/infrastructure strength.",
-    "FIFA Professional Football Report 2023 is gated to 2024; QFA's 2024–2030 strategy is a current development/governance signal from 2024.",
-    "Hosting, rankings and tournament results are not calibration targets; no dimension exceeds 9.0."
+    "The QFA history and strategy pages lack publication dates. Retain the older records for review only. The 1950s narrative cannot support six annual dimensions.",
+    "The federation gives 1963 for FIFA and 1967 for AFC. Rolim describes provisional FIFA status in 1970 and full membership in 1972. FIFA lists 1972. No verified date is assigned to AFC entry.",
+    "Keep the historical anchors, including those in 1963 and 1967, as model inputs. They do not prove institutional events or their effects.",
+    "Big Count and the professional report are eligible in 2007 and 2024 respectively. Programme and calendar statements apply to 2024 only.",
+    "Hosting, rankings and tournament outcomes do not set these estimates."
   ],
   "anchor_values": {
     "QAT": {
@@ -83,8 +83,11 @@
     }
   },
   "evidence_sources": [
-    "qfa-history",
-    "qfa-strategy-2024",
+    "fifa-audit-qat-baseline",
+    "fifa-audit-qat-rolim-2019",
+    "fifa-audit-qat-development-2024",
+    "fifa-audit-fifa-affiliations-2018",
+    "fifa-audit-fifa-foundations-2021",
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
@@ -92,5 +95,111 @@
   "annual_report_years": {
     "fifa-big-count-2006": 2007,
     "fifa-professional-2023": 2024
+  },
+  "dimensions": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "interpolation": "binary64_linear_nearest_tenth",
+  "annual_evidence": {
+    "entity": "Qatar under British protection / current Qatar territory",
+    "territory_note": "Retrospective estimate for current Qatar territory. No dated evidence establishes annual levels in this period.",
+    "entity_changes": {
+      "1971": {
+        "entity": "Qatar",
+        "territory_note": "Retain the territorial label separately from association membership. Report years determine annual evidence."
+      }
+    },
+    "prior": "fifa-review-bounds-qat-baseline-v1#qat-baseline",
+    "ratings": {
+      "squash_popularity": {
+        "observation_ids": [
+          "fifa-big-count-2006-all-players-v2#qatar"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "2007": "Mixed-sex registration and participation estimates for 2006 provide context only. Later uptake remains uncertain."
+        }
+      },
+      "squash_access": {
+        "observation_ids": [
+          "fifa-big-count-2006-registered-v2#qatar",
+          "fifa-big-count-2006-clubs-v2#qatar"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "2007": "Registration and club counts for 2006 indicate organised activity. Physical access remains uncertain."
+        }
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-big-count-2006-registered-v2#qatar",
+          "fifa-big-count-2006-clubs-v2#qatar",
+          "fifa-review-bounds-qat-development-2024-v1#qat-programmes"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "2007": "Registration and club counts for 2006 give limited context for training pathways. They do not measure coaching quality.",
+          "2024": "Reported coaching cooperation adds 2024 context to the earlier registration survey. It does not measure programme outcomes.",
+          "2025": "Registration and club counts for 2006 give limited context for training pathways. They do not measure coaching quality."
+        },
+        "cited_through": {
+          "fifa-review-bounds-qat-development-2024-v1#qat-programmes": 2024
+        }
+      },
+      "competition_quality": {
+        "observation_ids": [
+          "fifa-professional-2023-players-v2#qatar-p51",
+          "fifa-professional-2023-clubs-v2#qatar-p51",
+          "fifa-review-bounds-qat-development-2024-v1#qat-calendar"
+        ],
+        "medium_from": 2024,
+        "low_years": [],
+        "notes": {
+          "2024": "The 2023 professional counts and a report of a fixed competition calendar provide context. Neither measures playing quality.",
+          "2025": "Professional player and club counts for 2023 give context for domestic depth. Competition quality remains estimated."
+        },
+        "cited_through": {
+          "fifa-review-bounds-qat-development-2024-v1#qat-calendar": 2024
+        }
+      },
+      "elite_support": {
+        "observation_ids": [
+          "fifa-professional-2023-players-v2#qatar-p51",
+          "fifa-professional-2023-clubs-v2#qatar-p51",
+          "fifa-review-bounds-qat-development-2024-v1#qat-programmes"
+        ],
+        "medium_from": 2024,
+        "low_years": [],
+        "notes": {
+          "2024": "The 2023 professional counts and reported Aspire cooperation give elite context. Funding remains unknown.",
+          "2025": "Professional player and club counts for 2023 give context for the professional system. Funding remains unknown."
+        },
+        "cited_through": {
+          "fifa-review-bounds-qat-development-2024-v1#qat-programmes": 2024
+        }
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-review-bounds-qat-rolim-2019-v1#qat-provisional",
+          "fifa-review-bounds-qat-rolim-2019-v1#qat-full",
+          "fifa-review-bounds-fifa-affiliations-2018-v1#qat-fifa-list",
+          "fifa-review-bounds-fifa-foundations-2021-v1#qat-founded"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2019": "A historical study distinguishes provisional status in 1970 and full membership in 1972. FIFA lists 1972. These are institutional milestones only.",
+          "2021": "FIFA lists formation in 1960 and affiliation in 1972. A historical study describes provisional status in 1970. These dates do not measure tradition."
+        }
+      }
+    }
   }
 }

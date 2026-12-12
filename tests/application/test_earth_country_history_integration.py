@@ -404,8 +404,8 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
     assert report["coverage_complete"] is True
     assert report["required_country_count"] == 250
     assert report["authored_rating_count"] == 108_000
-    assert report["observation_dataset_count"] == (386 if world_id == "fifa_earth" else 488)
-    assert report["observation_record_count"] == (2203 if world_id == "fifa_earth" else 1039)
+    assert report["observation_dataset_count"] == (389 if world_id == "fifa_earth" else 488)
+    assert report["observation_record_count"] == (2210 if world_id == "fifa_earth" else 1039)
     assert report["realism_validated"] is False
 
     built_registry = WorldPackageRegistryService(world_packages_root=tmp_path)
@@ -429,6 +429,7 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
             "observations/normalized/fifa_ecuador_history_prior_v1.json",
             "generation/country_histories/ECU.json",
             "generation/country_histories/ARE.json",
+            "generation/country_histories/QAT.json",
             "generation/sources/fifa-australia-history-prior.json",
             "generation/observation_manifests/fifa-australia-history-prior-v1.json",
             "generation/observation_manifests/fifa-australia-asfa-1956-v1.json",
@@ -484,7 +485,7 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
                 distributed_root / "generation/calibration" / filename
             ).read_bytes(), model
         for group in (
-            "are", "ecu", "ang", "bgd", "civ", "cmr", "dza", "eth", "irn", "irq", "jor", "lby", "tun",
+            "are", "qat", "ecu", "ang", "bgd", "civ", "cmr", "dza", "eth", "irn", "irq", "jor", "lby", "tun",
         ):
             model = f"generation/calibration/fifa-earth-{group}-model.v1.json"
             assert (output / model).read_bytes() == (

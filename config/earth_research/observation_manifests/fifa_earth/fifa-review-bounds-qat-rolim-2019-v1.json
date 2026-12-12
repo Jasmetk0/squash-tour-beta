@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-qat-rolim-2019-v1",
+  "source_id": "fifa-audit-qat-rolim-2019",
+  "relative_path": "observations/normalized/fifa_review_bounds_qat_rolim_2019_v1.json",
+  "sha256": "616a70322fdf213820e00ff66d62983b8bd89a3b28493854e9b6ea1b0502cec2",
+  "record_count": 2,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-qatar-bound-review-2026-12-12"
+}

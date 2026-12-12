@@ -58,6 +58,8 @@ from scripts.materialize_fifa_jump_review import (
     build_histories as build_steps,
 )
 from scripts.materialize_fifa_pacific_histories import _check_input, research_files
+from scripts.materialize_fifa_qatar import _check_input as check_qatar_input
+from scripts.materialize_fifa_qatar import build_history as build_qatar
 from scripts.materialize_fifa_timor_leste import (
     ADMISSION, CONFIRMATION, DEBUT, FOUNDATION, PRIOR as TLS_PRIOR,
     _validate_event as validate_tls_event,
@@ -182,6 +184,7 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
     _check_association_histories(histories)
     _check_pacific(histories)
     _check_emirates(histories["ARE"])
+    _check_qatar(histories["QAT"])
     _check_oceania(histories)
     _check_islands(histories)
     _check_ecuador(histories["ECU"])
@@ -519,6 +522,69 @@ def _check_ecuador(history):
     for year in (2022, 2023):
         assert history.years[year].ratings["competition_quality"].confidence == "low"
     assert history.years[2024].ratings["competition_quality"].confidence == "medium"
+
+
+def _check_qatar(history):
+    # Independent parent pin at 7fe74f5c, excluding changing confidence and evidence.
+    digest = hashlib.sha256()
+    for year in range(1955, 2027):
+        entry = history.years[year]
+        for name in GAME_ATTRIBUTE_NAMES:
+            rating = entry.ratings[name]
+            row = [
+                "QAT", year, entry.historical_entity, name, round(rating.value * 10),
+                rating.anchor_years, rating.method, rating.calibration_model_id,
+            ]
+            digest.update((json.dumps(row, separators=(",", ":")) + "\n").encode())
+            assert not {"qfa-history", "qfa-strategy-2024"}.intersection(rating.source_ids)
+            tradition = name == "squash_tradition"
+            professional = name in {"competition_quality", "elite_support"}
+            first = 2019 if tradition else 2024 if professional else 2007
+            medium = year >= first and not tradition
+            assert rating.confidence == ("medium" if medium else "low")
+            if year < first:
+                assert rating.observation_ids == ["fifa-review-bounds-qat-baseline-v1#qat-baseline"]
+            elif tradition:
+                expected = ["qat-provisional", "qat-full", "qat-fifa-list"]
+                if year >= 2021:
+                    expected.append("qat-founded")
+                assert [key.split("#")[1] for key in rating.observation_ids] == expected
+            else:
+                sources = [PRO_REPORT if professional else BIG_COUNT]
+                if year == 2024 and name in {"competition_quality", "elite_support", "development_quality"}:
+                    sources.append("fifa-audit-qat-development-2024")
+                assert rating.source_ids == sources
+    assert digest.hexdigest() == "ec6140fe68953e8bdb63b37faead30f667e150c1c2053bf82f6cdbf7c8da80bb"
+
+
+def test_qatar_report_bounds_institutional_scope_and_single_season_context():
+    root = Path("config/earth_research")
+    bundle = load_earth_research_bundle(root / "fifa_earth.json")
+    history = build_qatar(bundle)
+    assert history == bundle.research.countries["QAT"]
+    _check_qatar(history)
+    payload = json.dumps(history.model_dump(mode="json"), ensure_ascii=False, indent=2)
+    assert (root / "countries/fifa_earth/QAT.json").read_bytes() == (payload + "\n").encode()
+    for year, entry in history.years.items():
+        for rating in entry.ratings.values():
+            for key in rating.observation_ids:
+                obs = bundle.observations[key]
+                assert obs.earth_country_code in (None, "QAT")
+                assert citation_timing(obs, year) in {"report_by_year", "project_prior"}
+    provisional = bundle.observations["fifa-review-bounds-qat-rolim-2019-v1#qat-provisional"]
+    full = bundle.observations["fifa-review-bounds-qat-rolim-2019-v1#qat-full"]
+    assert (provisional.observation_year, full.observation_year) == (1970, 1972)
+    for obs in (provisional, full):
+        assert citation_timing(obs, 2018) == "later_report"
+        with pytest.raises(ValueError, match="invalid Qatar context"):
+            check_qatar_input("QAT", "competition_quality", obs, {})
+    with pytest.raises(ValueError, match="invalid Qatar context"):
+        check_qatar_input("QAT", "squash_tradition", full.model_copy(
+            update={"observation_year": 1963}
+        ), {})
+    calendar = bundle.observations["fifa-review-bounds-qat-development-2024-v1#qat-calendar"]
+    with pytest.raises(ValueError, match="invalid Qatar context"):
+        check_qatar_input("QAT", "squash_access", calendar, {})
 
 
 def _check_emirates(history):
@@ -1137,10 +1203,13 @@ def _check_report_cohort(histories):
                 country.update((json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
         digest = country.hexdigest()
         if code == "ARE":
-            # ARE has a separate current pin. Keep the original aggregate
-            # commitment to the other 131 countries using its old leaf.
+            # Retain the independent aggregate over the 130 unchanged series
+            # and the original leaves for ARE and QAT. Check both new pins.
             assert digest == "a5c3450246141ff187ba180e0c167dc2805335bbdfd3d38282860a469ebaac62"
             digest = "4008ae53b95e103cc5fff0568b61c668392c9485f1d29502af8b070f200cab34"
+        elif code == "QAT":
+            assert digest == "d84e48a855e9bea1718c95b58e8bd36ab77c5960c6553985d3a098f6169b3a86"
+            digest = "748ef83a74434a0e43b933ea18458b3a91193ee9a82adfe68b1ce76a75ea51f3"
         combined.update(digest.encode())
     assert combined.hexdigest() == "e43eb3408c2649c2b8950c434b29ffcf514570c7fcb802509fb7764ca5192d59"
 

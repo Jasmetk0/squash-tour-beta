@@ -8,9 +8,7 @@ from pathlib import Path
 from beta_engine.application.earth_package_builder import EarthResearchBundle, load_earth_research_bundle
 from beta_engine.domain.countries.rating_history import CountryRatingHistory
 from scripts.audit_fifa_history import RESEARCH
-from scripts.build_fifa_observation_identity_resolutions import build_resolution_sets
-from scripts.fifa_history_model import model_histories
-from scripts.migrate_fifa_survey_dates import NOTES as SURVEY_NOTES
+from scripts.fifa_gulf_surveys import build_survey_history, check_survey
 
 GOVERNANCE = {
     "fifa-review-bounds-uaefa-statutes-2018-v1#are-registration": (
@@ -41,15 +39,6 @@ GOVERNANCE = {
         "fifa-audit-uaefa-programme-2024-25", 1974,
     ),
 }
-ORGANISED = {"players_registered_or_association_reported", "clubs_reported"}
-PROFESSIONAL = {"professional_male_players_reported", "professional_clubs_reported"}
-MEASURES = {
-    "squash_popularity": {"players_all_registered_and_unregistered"},
-    "squash_access": ORGANISED,
-    "development_quality": ORGANISED,
-    "competition_quality": PROFESSIONAL,
-    "elite_support": PROFESSIONAL,
-}
 
 
 def _check_input(code, name, obs, direct):
@@ -61,44 +50,11 @@ def _check_input(code, name, obs, direct):
         ):
             raise ValueError(f"{code}: invalid governance event for {name}")
         return
-    professional = name in {"competition_quality", "elite_support"}
-    if (
-        direct.get(obs.observation_id) != code
-        or obs.earth_country_code not in (None, code)
-        or obs.measurement_type not in MEASURES.get(name, ())
-        or obs.source_id != ("fifa-professional-2023" if professional else "fifa-big-count-2006")
-        or obs.observation_year != (2023 if professional else 2006)
-        or obs.numeric_value is None
-        or (professional and obs.source_page != 60)
-    ):
-        raise ValueError(f"{code}: invalid survey identity or measure for {name}")
+    check_survey(code, name, obs, direct)
 
 
 def build_history(bundle: EarthResearchBundle) -> CountryRatingHistory:
-    model = bundle.calibration_models["fifa-earth-are-model.v1"]
-    if model["countries"] != ["ARE"] or model["data_cutoff"] != bundle.research.data_cutoff.isoformat():
-        raise ValueError("Unexpected UAE model territory or cutoff")
-    direct = {
-        row.observation_id: row.earth_country_code
-        for group in build_resolution_sets().values()
-        for row in group.resolutions if row.status == "direct"
-    }
-    # Keep the original ARE model identifier and anchor table in their native format.
-    spec = {**model["annual_evidence"], "anchor_values": model["anchor_values"]["ARE"]}
-    definition = {
-        **model, "model_id": model["calibration_model_id"], "histories": {"ARE": spec},
-    }
-    history = model_histories(definition, bundle.observations, direct, _check_input)["ARE"]
-    # Preserve the survey migration's explicit boundary notes for the five
-    # low-confidence ratings just before their first available reports.
-    raw = history.model_dump()
-    for name in MEASURES:
-        year, note = (2023, 1) if name in {"competition_quality", "elite_support"} else (2006, 2)
-        rating = raw["years"][year]["ratings"][name]
-        if rating["observation_ids"] != [spec["prior"]]:
-            raise ValueError(f"ARE: unexpected survey fallback for {name}")
-        rating["rationale"] = SURVEY_NOTES[note]
-    return CountryRatingHistory.model_validate(raw)
+    return build_survey_history(bundle, "ARE", _check_input)
 
 
 def main() -> None:

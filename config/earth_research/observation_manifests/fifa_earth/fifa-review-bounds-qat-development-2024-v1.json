@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-qat-development-2024-v1",
+  "source_id": "fifa-audit-qat-development-2024",
+  "relative_path": "observations/normalized/fifa_review_bounds_qat_development_2024_v1.json",
+  "sha256": "ac90e1a6167768c75da653017bb69e471a206d4cc8698b8bd04b5cdfd6b027cf",
+  "record_count": 2,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-qatar-bound-review-2026-12-12"
+}

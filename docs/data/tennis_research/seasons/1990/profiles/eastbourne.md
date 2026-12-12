@@ -25,6 +25,8 @@ Main pozice 1-based od horního okraje: Q 5/7/15/30 (Schapers, Galbraith, Nyborg
 
 **Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-741 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20283). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 2. Ze součtu nelze určit, u koho přesně se zdroje liší. CSV navíc postrádá označení SE na pozici 31. Počty značek neurčují nominální kvóty.
 
+**Návaznost Special Exempt, 12. 12. 2026.** [Los Angeles Times, 18. 6. 1990](https://www.latimes.com/archives/la-xpm-1990-06-18-sp-123-story.html) potvrzují finálovou účast Volkova proti Mansdorfovi v Rosmalenu. V přepisu Main v Manchesteru stojí SE Volkov na pozici 31 proti WC a nasazenému č. 2 na pozici 32. Jde o dva různé hráče. Rozdíl dvou neoznačených míst v součtech #1891 je slučitelný s vynecháním obou značek, sám však neidentifikuje chybějící WC. Zpráva o finále nedokládá schválení SE.
+
 ### R — Dobový předpis
 
 Pozorovaný Main včetně F odpovídá BO3. Výsledkový los a GameSetPredict dokládají tiebreaky i v rozhodujících setech (Sampras–Volkov); nelze plošně přebírat výjimku Queen's Clubu ani wimbledonská pravidla. Kricksteinova skreč je konkrétní historická realizace, nikoli definice pravidla. Originální Main/Q předpis setů, entry, nasazení, odstoupení, SE, náhradníků a LL neověřen. Open Era Rankings uvádí reformu 1990 na součet Best 14 za klouzavých 52 týdnů při zachování bonusů. Nepřenášet pravidla předchozího Grand Prix nebo moderní ATP Tour.

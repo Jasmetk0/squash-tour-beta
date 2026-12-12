@@ -24,6 +24,8 @@ Z přepisu DE ř. 173–204: 1-based Main pozice Q 6/15/23/26, WC 12/29/32, SE 2
 
 **Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-338 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L18520). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 2. Ze součtu nelze určit, u koho přesně se zdroje liší. CSV navíc postrádá označení SE na pozici 28. Počty značek neurčují nominální kvóty.
 
+**Návaznost Special Exempt, 12. 12. 2026.** Pozice 28 v lednovém Sydney náleží podle výše uvedených přepisů EN a DE Jeanu-Philippu Fleurianovi. [Amigoe, 9. 1. 1990, s. 5](https://ufdcimages.uflib.ufl.edu/UF/00/10/14/47/15686/01-09-1990.pdf#page=5) uvádí přímo v bloku Adelaide semifinálovou porážku s Ariasem (ověřen text i obraz stránky). Tím je doloženo dosažené kolo. Zpráva neurčuje den semifinále, takže spor 4. vs. 6. 1. v podkladech Adelaide trvá. Neprokazuje ani časový střet se sign-in v Sydney, rozhodnutí o SE či totožnost chybějící WC v #1891.
+
 ### R — Dobový předpis
 
 Pozorovaný Main včetně finále odpovídá BO3; dobová tisková zpráva z 10.1. potvrzuje tiebreak v prvním setu. Nominální pravidla všech setů a kvalifikace, nasazovací a losovací předpis, náhradníci, odstoupení, pravidla WC/SE a LL neověřeny. Značka SE v historickém přepisu není důkazem konkrétního počtu rezerv ani tehdejší způsobilosti. Nový ATP Tour 1990 zavedl Best of 14 za 52 týdnů (oficiální retrospektiva ATP); neaplikovat starý Grand Prix/WCT ani moderní ATP 250.

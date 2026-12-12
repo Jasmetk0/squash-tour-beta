@@ -25,6 +25,8 @@ Main pozice 1-based od horního okraje: Q 2/12/14/21, WC 10/11/15, SE 18 (DE ř�
 
 **Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-456 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19807). Součet značek v CSV je 4 Q, 3 WC, 25 bez značky (celkem 32). Počty Q a WC se shodují. CSV neuvádí SE na pozici 18 podle číslování výše. Původní listina je potřebná i pro určení, zda šlo o využití předem vyhrazeného místa. Počty značek neurčují nominální kvóty.
 
+**Návaznost Special Exempt, 12. 12. 2026.** [Los Angeles Times, 29. 4. 1990](https://www.latimes.com/archives/la-xpm-1990-04-29-sp-426-story.html) v části o Salem Open výslovně dokládají semifinále Jonathana Cantera proti Alexi Antonitschovi v Hongkongu. Osoba odpovídá pozici 18 singapurského přepisu DE. Datum vydání v USA neurčuje místní čas zápasu ani okamžik uzavření Q v Singapuru. Přidělení SE nevyplývá ze samotného dosaženého kola.
+
 ### R — Dobový předpis
 
 Pozorovaný Main včetně F odpovídá BO3; třísetová F s rozhodujícím tiebreakem je doložena výsledkovým losem. Označení SE v DE přepisu je dokladem konkrétního vstupu, nikoli originálního předpisu pro jeho přidělení. Úplné normativní znění Main/Q, pravidla jednotlivých setů, entry, nasazování, losování, odstoupení, SE a LL zůstávají otevřeny. Open Era Rankings uvádí reformu 1990: součet Best of 14 za klouzavých 52 týdnů při zachování bonusů. Nepřenášet pravidla předchozího Grand Prix ani moderního ATP250.

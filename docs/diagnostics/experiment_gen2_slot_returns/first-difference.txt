@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "scripts/experiment_gen2_slot_returns.py", line 260, in <module>
+    play(args)
+  File "scripts/experiment_gen2_slot_returns.py", line 153, in play
+    evidence(args, number, d.rt.cp.events[-1])
+  File "scripts/experiment_gen2_slot_returns.py", line 132, in evidence
+    results.append([mid, *check(f"match-{i}", text)])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "scripts/experiment_gen2_slot_returns.py", line 122, in check
+    raise AssertionError(("First differing bytes", args.label, path.name))
+AssertionError: ('First differing bytes', 'proof-1D', '1-match-1')

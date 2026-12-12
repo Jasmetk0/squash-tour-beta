@@ -1,0 +1,6 @@
+0 s0w6-0:sf1 692110 692110 9c86833fbabe040f98bce57f82754e5296b40d0ef7774854bb9a7b70ce641b44 9c86833fbabe040f98bce57f82754e5296b40d0ef7774854bb9a7b70ce641b44 values equal True
+1 s0w6-0:sf2 1133640 1133640 20cd7ac0d31eacd3b8fe40b97e0a890e86717c11eb45f195a133f06f2b8819b9 e141aad220df3dd96662e9d313cac0139b9a7d5a80ce5de8882d008295d4270f values equal True
+3361 ded_by_retirement":false}],"sets_won":{"P-2030-BOG-0003":3,"P-2030-BOG-0001":2},"termination_reason":"COMPLETED","retired_player_id":null,"retir ded_by_retirement":false}],"sets_won":{"P-2030-BOG-0001":2,"P-2030-BOG-0003":3},"termination_reason":"COMPLETED","retired_player_id":null,"retir
+2 s0w6-1:sf1 529941 529941 e62b26321ce85e311eaebef74f7c4dd16b3bd079c98bd8b664f90af410ce092c 5e6923b1560254aef6542f583e6ab1850e200c6de81308c58b7227c60603f26c values equal True
+3013 lse,"ended_by_retirement":false}],"sets_won":{"P-2030-GER-0001":3,"P-2030-BOG-0004":0},"termination_reason":"COMPLETED","retired_player_id":null lse,"ended_by_retirement":false}],"sets_won":{"P-2030-BOG-0004":0,"P-2030-GER-0001":3},"termination_reason":"COMPLETED","retired_player_id":null
+3 s0w6-1:sf2 1021703 1021703 c33d263957daef638495f0c58d96166fa0413670562ff47c1d63547da9292603 c33d263957daef638495f0c58d96166fa0413670562ff47c1d63547da9292603 values equal True

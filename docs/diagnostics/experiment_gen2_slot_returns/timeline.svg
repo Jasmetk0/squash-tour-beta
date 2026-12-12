@@ -1,0 +1,93 @@
+<svg width="1140" height="680" viewBox="0 0 1140 680" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+<title id="title">S1W6 · Příjem výsledků v rodiči</title>
+<desc id="desc">Rodič v D čeká na všechny dávky a dekóduje jednou. V E dekóduje čtyřikrát, ale potvrzení příjmu další dávky se překrývá s dekódováním předchozí.</desc>
+<rect width="1140" height="680" fill="#ffffff"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#152942">
+<text x="34" y="40" text-anchor="start" font-weight="700" font-size="26">Kdy může rodič začít dekódovat?</text>
+<text x="34" y="68" text-anchor="start" font-weight="400" font-size="15">Pozdní slot S1W6   /   64 zápasů   /   4 dávky   /   čas od vstupu do odesílání v sekundách</text>
+<rect x="35.00" y="89.00" width="16.00" height="14" rx="1" fill="#cfdae8"/>
+<text x="59" y="101" text-anchor="start" font-weight="500" font-size="14">Fronta a načtení</text>
+<rect x="257.00" y="89.00" width="16.00" height="14" rx="1" fill="#147a89"/>
+<text x="281" y="101" text-anchor="start" font-weight="500" font-size="14">Výpočet a zápis JSON</text>
+<rect x="479.00" y="89.00" width="16.00" height="14" rx="1" fill="#d48319"/>
+<text x="503" y="101" text-anchor="start" font-weight="500" font-size="14">Návrat k rodiči</text>
+<rect x="695.00" y="89.00" width="16.00" height="14" rx="1" fill="#e0e5ed"/>
+<text x="719" y="101" text-anchor="start" font-weight="500" font-size="14">Čekání a režie rodiče</text>
+<rect x="921.00" y="89.00" width="16.00" height="14" rx="1" fill="#3b449b"/>
+<text x="945" y="101" text-anchor="start" font-weight="500" font-size="14">Dekódování</text>
+<text x="35" y="145" text-anchor="start" font-weight="700" font-size="17">D    Všechny výsledky najednou</text>
+<rect x="153.00" y="175.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="153" y="167" text-anchor="middle" font-weight="400" font-size="13">0</text>
+<rect x="297.00" y="175.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="297" y="167" text-anchor="middle" font-weight="400" font-size="13">1</text>
+<rect x="441.00" y="175.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="441" y="167" text-anchor="middle" font-weight="400" font-size="13">2</text>
+<rect x="585.00" y="175.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="585" y="167" text-anchor="middle" font-weight="400" font-size="13">3</text>
+<rect x="729.00" y="175.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="729" y="167" text-anchor="middle" font-weight="400" font-size="13">4</text>
+<rect x="873.00" y="175.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="873" y="167" text-anchor="middle" font-weight="400" font-size="13">5</text>
+<rect x="1017.00" y="175.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="1017" y="167" text-anchor="middle" font-weight="400" font-size="13">6</text>
+<text x="35" y="195" text-anchor="start" font-weight="400" font-size="14">Dávka 1</text>
+<rect x="153.38" y="181.00" width="105.50" height="18" rx="1" fill="#cfdae8"/>
+<rect x="258.88" y="181.00" width="167.28" height="18" rx="1" fill="#147a89"/>
+<rect x="426.16" y="181.00" width="10.78" height="18" rx="1" fill="#d48319"/>
+<text x="35" y="226" text-anchor="start" font-weight="400" font-size="14">Dávka 2</text>
+<rect x="228.28" y="212.00" width="35.66" height="18" rx="1" fill="#cfdae8"/>
+<rect x="263.94" y="212.00" width="196.11" height="18" rx="1" fill="#147a89"/>
+<rect x="460.05" y="212.00" width="11.58" height="18" rx="1" fill="#d48319"/>
+<text x="35" y="257" text-anchor="start" font-weight="400" font-size="14">Dávka 3</text>
+<rect x="229.98" y="243.00" width="34.31" height="18" rx="1" fill="#cfdae8"/>
+<rect x="264.28" y="243.00" width="227.35" height="18" rx="1" fill="#147a89"/>
+<rect x="491.63" y="243.00" width="12.22" height="18" rx="1" fill="#d48319"/>
+<text x="35" y="288" text-anchor="start" font-weight="400" font-size="14">Dávka 4</text>
+<rect x="230.29" y="274.00" width="36.46" height="18" rx="1" fill="#cfdae8"/>
+<rect x="266.75" y="274.00" width="235.61" height="18" rx="1" fill="#147a89"/>
+<rect x="502.37" y="274.00" width="11.02" height="18" rx="1" fill="#d48319"/>
+<text x="35" y="325" text-anchor="start" font-weight="700" font-size="14">Rodič</text>
+<rect x="153.00" y="309.00" width="868.52" height="22" rx="1" fill="#e0e5ed"/>
+<rect x="513.45" y="309.00" width="507.74" height="22" rx="1" fill="#3b449b"/>
+<text x="1030.524370848" y="325" text-anchor="start" font-weight="700" font-size="14">6,031 s</text>
+<text x="35" y="391" text-anchor="start" font-weight="700" font-size="17">E    Průběžné přijetí dávek</text>
+<rect x="153.00" y="421.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="153" y="413" text-anchor="middle" font-weight="400" font-size="13">0</text>
+<rect x="297.00" y="421.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="297" y="413" text-anchor="middle" font-weight="400" font-size="13">1</text>
+<rect x="441.00" y="421.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="441" y="413" text-anchor="middle" font-weight="400" font-size="13">2</text>
+<rect x="585.00" y="421.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="585" y="413" text-anchor="middle" font-weight="400" font-size="13">3</text>
+<rect x="729.00" y="421.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="729" y="413" text-anchor="middle" font-weight="400" font-size="13">4</text>
+<rect x="873.00" y="421.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="873" y="413" text-anchor="middle" font-weight="400" font-size="13">5</text>
+<rect x="1017.00" y="421.00" width="1.00" height="166" rx="1" fill="#dfe5eb"/>
+<text x="1017" y="413" text-anchor="middle" font-weight="400" font-size="13">6</text>
+<text x="35" y="441" text-anchor="start" font-weight="400" font-size="14">Dávka 1</text>
+<rect x="153.31" y="427.00" width="107.37" height="18" rx="1" fill="#cfdae8"/>
+<rect x="260.68" y="427.00" width="158.31" height="18" rx="1" fill="#147a89"/>
+<rect x="419.00" y="427.00" width="11.49" height="18" rx="1" fill="#d48319"/>
+<text x="35" y="472" text-anchor="start" font-weight="400" font-size="14">Dávka 2</text>
+<rect x="227.26" y="458.00" width="33.47" height="18" rx="1" fill="#cfdae8"/>
+<rect x="260.73" y="458.00" width="180.39" height="18" rx="1" fill="#147a89"/>
+<rect x="441.12" y="458.00" width="67.12" height="18" rx="1" fill="#d48319"/>
+<text x="35" y="503" text-anchor="start" font-weight="400" font-size="14">Dávka 3</text>
+<rect x="228.14" y="489.00" width="37.78" height="18" rx="1" fill="#cfdae8"/>
+<rect x="265.92" y="489.00" width="201.64" height="18" rx="1" fill="#147a89"/>
+<rect x="467.57" y="489.00" width="150.67" height="18" rx="1" fill="#d48319"/>
+<text x="35" y="534" text-anchor="start" font-weight="400" font-size="14">Dávka 4</text>
+<rect x="228.56" y="520.00" width="38.35" height="18" rx="1" fill="#cfdae8"/>
+<rect x="266.91" y="520.00" width="222.00" height="18" rx="1" fill="#147a89"/>
+<rect x="488.91" y="520.00" width="283.74" height="18" rx="1" fill="#d48319"/>
+<text x="35" y="571" text-anchor="start" font-weight="700" font-size="14">Rodič</text>
+<rect x="153.00" y="555.00" width="822.55" height="22" rx="1" fill="#e0e5ed"/>
+<rect x="430.50" y="555.00" width="74.23" height="22" rx="1" fill="#3b449b"/>
+<rect x="508.25" y="555.00" width="107.80" height="22" rx="1" fill="#3b449b"/>
+<rect x="618.24" y="555.00" width="150.34" height="22" rx="1" fill="#3b449b"/>
+<rect x="772.66" y="555.00" width="202.84" height="22" rx="1" fill="#3b449b"/>
+<text x="984.551143536" y="571" text-anchor="start" font-weight="700" font-size="14">5,712 s</text>
+<text x="35" y="630" text-anchor="start" font-weight="400" font-size="15">Oranžová zahrnuje frontu, IPC a čas do ohlášení hotové dávky. Časy souběžných řádků se nesčítají.</text>
+<text x="35" y="655" text-anchor="start" font-weight="400" font-size="14">Samostatné diagnostické vzorky D a E s měřením životnosti objektů. Čisté párové běhy jsou v tabulce.</text>
+</g></svg>

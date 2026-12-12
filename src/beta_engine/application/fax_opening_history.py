@@ -505,7 +505,7 @@ def _window(
         )
 
 
-def opening_main_dates(packages, clock):
+def regular_entry_sources(packages, clock):
     """Use only the original approved 005–079 sources, even on a later replay."""
     from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 
@@ -523,8 +523,13 @@ def opening_main_dates(packages, clock):
             raise ValueError("Foreign FAX Edition identity")
         events.append(event)
         entities[eid] = (entity, event)
+    return entities, plan_regular_entries(events, clock)
+
+
+def opening_main_dates(packages, clock):
+    entities, plans = regular_entry_sources(packages, clock)
     result = {}
-    for plan in plan_regular_entries(events, clock):
+    for plan in plans:
         if plan.event_id not in OPENING_MAIN:
             continue
         timing = OpeningMainTiming(

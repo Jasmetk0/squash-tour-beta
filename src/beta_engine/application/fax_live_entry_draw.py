@@ -36,8 +36,20 @@ def live_draw_at_cutoff(receipt, *, binding, week, slot_cursor):
     field = TournamentEntryField.model_validate_json(json.dumps(entry["field"]))
     wc = TournamentWildCardAuthority.model_validate_json(json.dumps(entry["wild_cards"]))
     cut = HistoricalCut(binding)
+    joint = command.get("data") == {"scope": "fax-opening-week.v1"}
+    q = [v for v in resolution.validations if v.event_id == FIRST_LIVE]
+    other = [v for v in resolution.validations if v.event_id != FIRST_LIVE]
+    if joint:
+        opening = entry["main_opening"]
+        if (
+            opening["event_id"] != "FAX-ACCEPT-WT-011" or opening["application_count"] != len(other)
+            or any(v.event_id != opening["event_id"] or v.entry_window != "main" for v in other)
+        ):
+            raise ValueError("Invalid concurrent opening decisions")
     if (
-        entry["schema_version"] != "fax_live_qualification.v1"
+        entry["schema_version"] != ("fax_opening_week.v1" if joint else "fax_live_qualification.v1")
+        or (not joint and other)
+        or any(v.entry_window != "qualification" for v in q)
         or entry["event_id"] != FIRST_LIVE
         or entry["draw_week"] != week.model_dump(mode="json")
         or entry["week"] != slot.week.model_dump(mode="json")
@@ -48,7 +60,7 @@ def live_draw_at_cutoff(receipt, *, binding, week, slot_cursor):
         or entry["entry_ranking_fingerprint"] != cut.ranking_snapshot_fingerprint
         or field.tournament_ranking_authority_fingerprint != cut.fingerprint
         or field.ranking_snapshot_fingerprint != cut.ranking_snapshot_fingerprint
-        or entry["qualification_count"] != len(resolution.validations)
+        or entry["qualification_count"] != len(q)
         or entry["submission_batch_fingerprint"] != (batch.fingerprint if batch else None)
         or entry["wc_policy"] != "fax-next-below-cut.v1"
         or wc != TournamentWildCardAuthorityBuilder.build(

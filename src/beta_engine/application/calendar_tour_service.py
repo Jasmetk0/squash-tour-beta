@@ -1525,6 +1525,11 @@ class CalendarTourService:
         if authority is not None and authority.canonical_binding is not None and command.action != "confirm-result":
             raise ValueError("Adopted Saved Draw cannot acquire new Entry or Draw mutations")
         clock, _rev, world, _health, cp, _saved, evidence = ctx
+        if state is not None and state.week.ordinal == 1 and getattr(state, "opening_finals_race", None):
+            from beta_engine.domain.tournaments.opening_main import opening_publication
+
+            if opening_publication(state):
+                raise ValueError("Resolve the simultaneous W2 opening Entry operations first")
         result = {
             "command_id": command.command_id,
             "action": command.action,

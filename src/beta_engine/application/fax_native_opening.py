@@ -207,7 +207,7 @@ def _following_draw(packages, calendar, event, tour, schedule):
     week = RunWeekPosition.model_validate_json(json.dumps(tour["week"]))
     play = entry_position(week.calendar, schedule["play"] - 1)
     binding = confirmed_binding(packages, entity, play)
-    if eid == FIRST_LIVE and following_plan(packages) == EIGHT_MAIN:
+    if eid == FIRST_LIVE and following_plan(packages) in (EIGHT_MAIN, ELEVEN_NOTICE):
         from beta_engine.application.fax_live_entry_draw import live_draw_at_cutoff
 
         if fields or not tour.get("receipts"):
@@ -348,14 +348,18 @@ def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
 
 
 def pending_live_entry(state, payload):
-    """Do not let this opt-in copy skip unresolved W1 Entry while advancing."""
+    """Do not advance past the last supported simultaneous opening position."""
+    from beta_engine.domain.tournaments.opening_main import opening_publication
+
+    if state.week.season_index == 0 and state.week.week == 2 and opening_publication(state):
+        return ("opening_entry_required:W2",)
     if state.week.season_index != 0 or state.week.week != 1:
         return ()
     for version in payload["content"]["run_package_state"]["state"]["package_versions"]:
         if version["package_id"] == HISTORY and "following" in version["provenance"]:
             plan = reviewed_plan(version["provenance"]["following"])
             if plan == ELEVEN_NOTICE:
-                return ("opening_entry_required:W1",)
+                return () if opening_publication(state) else ("opening_entry_required:W1",)
             if plan == EIGHT_MAIN:
                 receipts = getattr(state, "receipts", ())
                 if receipts:

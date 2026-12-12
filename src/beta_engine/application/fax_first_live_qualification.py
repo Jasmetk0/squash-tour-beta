@@ -7,6 +7,7 @@ from beta_engine.application.fax_opening_draw import HistoricalCut
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
     EIGHT_MAIN,
+    ELEVEN_NOTICE,
     FIRST_LIVE,
     HISTORY,
     following_plan,
@@ -34,8 +35,8 @@ from beta_engine.infrastructure.db.tournament_application_submissions import (
 )
 
 
-def _source(packages, week):
-    if not packages or following_plan(packages) != EIGHT_MAIN:
+def _source(packages, week, *, joint=False):
+    if not packages or following_plan(packages) != (ELEVEN_NOTICE if joint else EIGHT_MAIN):
         raise ValueError("This Run has no reviewed transition from historical Main to live Q")
     (entity,) = [
         e for e in packages.entities
@@ -68,7 +69,7 @@ def _main_submissions(payload, scope):
     return tuple(rows), canonical_hash(sorted(item.fingerprint for item in rows))
 
 
-def _choices(world, life, event, packages, main):
+def _choices(world, life, event, packages, main, *, target=EntryTarget.QUALIFICATION):
     (version,) = [v for v in packages.package_versions if v.package_id == HISTORY]
     tuning = EntryTuningConfig.model_validate(version.provenance["tuning"])
     countries = WorldPackageRunAdapter.project_countries(
@@ -80,11 +81,11 @@ def _choices(world, life, event, packages, main):
     proposals = {}
     for player, decision, source in window_choices(
         world, life, pros, {c.code: c for c in countries}, [event], engine, life.week,
-        EntryTarget.QUALIFICATION, main, check_retirement=True,
+        target, main, check_retirement=True,
     ):
         pid = player.player_id
-        if pid in main or pid in proposals or pid not in active or decision.event_id != FIRST_LIVE:
-            raise ValueError("Invalid live Qualification candidate")
+        if pid in main or pid in proposals or pid not in active or decision.event_id != event.event_id:
+            raise ValueError("Invalid live Entry candidate")
         require_professional_for_entry(life, pid, life.week)
         proposals[pid] = canonical_hash(source)
     return dict(sorted(proposals.items()))
@@ -115,10 +116,10 @@ def preview_first_live_qualification(repository, *, run_id, branch_id, expected_
     return _review(payload, world, signed, life, expected_revision_id)[0]
 
 
-def _review(payload, world, signed, life, expected_revision_id):
+def _review(payload, world, signed, life, expected_revision_id, *, joint=False):
     scope = {"run_id": signed.run_id, "branch_id": signed.branch_id}
     packages = load_saved_run_package_state(payload, **scope)
-    event, binding = _source(packages, signed.week)
+    event, binding = _source(packages, signed.week, joint=joint)
     if life.week != signed.week or life.fingerprint != signed.lifecycle_fingerprint:
         raise ValueError("The W1 roster differs from its Saved lifecycle")
     main, main_fp = _main_submissions(payload, scope)
@@ -140,11 +141,12 @@ def _review(payload, world, signed, life, expected_revision_id):
 def resolve_opening_qualification(ctx, state, command, *, native_inputs):
     """Build the same outcome during review, execution and complete native replay."""
     _, revision, world, _, checkpoint, _, _ = ctx
+    joint = command.data == {"scope": "fax-opening-week.v1"}
     if (
         getattr(checkpoint, "schema_version", None) != "fax_sporting_root.v1"
         or state.week.ordinal != 0
         or state.slot_cursor or state.editions or state.receipts
-        or command.edition_id is not None or command.data
+        or command.edition_id is not None or (command.data and not joint)
     ):
         raise ValueError("Live Entry must be the first native operation with no supplied choices")
     payload = revision.saved_revision.payload
@@ -154,13 +156,22 @@ def resolve_opening_qualification(ctx, state, command, *, native_inputs):
         # The final payload can include later weeks. Replay uses only the W1 owner.
         life = native_inputs[0]
     review, event, binding, main = _review(
-        payload, world, state, life, command.expected_saved_head
+        payload, world, state, life, command.expected_saved_head, joint=joint
     )
+    concurrent = None
+    operations = {}
+    if joint:
+        from beta_engine.application.fax_opening_week import simultaneous_operations
+
+        concurrent, operations = simultaneous_operations(
+            payload, world, state, life, command, choices=_choices
+        )
     play = entry_position(life.week.calendar, event.start_season_week - 1)
     resolved, batch, field = close_native_qualification(
         life=life, play=play, binding=binding, authority=HistoricalCut(binding),
         capacity=fax_reference_entry_capacity(event), main=main,
         candidates=review["candidate_fingerprints"], slot_ordinal=1,
+        concurrent_main=concurrent,
     )
     capacity = field.capacity
     nominations = field.below_qualification_cut_player_ids[:capacity.wild_card_slots]
@@ -180,14 +191,15 @@ def resolve_opening_qualification(ctx, state, command, *, native_inputs):
         original_wild_card_player_ids=nominations,
     )
     return {
-        "schema_version": "fax_live_qualification.v1",
+        "schema_version": "fax_opening_week.v1" if joint else "fax_live_qualification.v1",
+        **operations,
         "event_id": event.event_id,
         "review_fingerprint": review["preview_fingerprint"],
         "week": review["week"],
         "main_count": len(main),
         "main_fingerprint": review["main_fingerprint"],
         "entry_ranking_fingerprint": binding.publication.fingerprint,
-        "qualification_count": len(resolved.validations),
+        "qualification_count": len(review["candidate_fingerprints"]),
         "validation": resolved.model_dump(mode="json"),
         "submission_batch_fingerprint": batch.fingerprint if batch else None,
         "field": field.model_dump(mode="json"),

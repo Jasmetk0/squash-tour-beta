@@ -23,9 +23,9 @@ def verify_saved_participation(payload, authority, lifecycle, *, tour=None):
     binding = confirmed_binding(packages, matches[0], play)
     if binding.fingerprint != draw.tournament_ranking_authority_fingerprint:
         raise ValueError("Draw source differs from historical participation authority")
-    from beta_engine.application.fax_opening_history import EIGHT_MAIN, FIRST_LIVE, following_plan
+    from beta_engine.application.fax_opening_history import EIGHT_MAIN, ELEVEN_NOTICE, FIRST_LIVE, following_plan
 
-    if draw.event_id == FIRST_LIVE and following_plan(packages) == EIGHT_MAIN:
+    if draw.event_id == FIRST_LIVE and following_plan(packages) in (EIGHT_MAIN, ELEVEN_NOTICE):
         from beta_engine.application.fax_live_entry_draw import live_draw_at_cutoff
 
         # The W1 replay already checked the complete slot against the original

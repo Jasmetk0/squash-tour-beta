@@ -214,17 +214,17 @@ Kontrolní součet mimo základní vzorek činí **128 pozic**. Dobové texty ro
 
 ## Vstupní značky a možné sazby za postup z Q, 12. 12. 2026
 
-Na [profilech 1990](https://github.com/Jasmetk0/squash-tour-beta/tree/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles) a [profilech 1991](https://github.com/Jasmetk0/squash-tour-beta/tree/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles) zopakovat výběr 71 edic každého roku podle oddílu o společných sériích výše. Ke každé dvojici rok a stabilní ID přiřadit množinu sazeb z [kontroly bodových variant](../1991/points.md). Počet značek Q přičíst za edici jen jednou, i při více sazbách. Počítají se účasti, stejný hráč může být v několika turnajích.
+Na [profilech 1990](https://github.com/Jasmetk0/squash-tour-beta/tree/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles) a [profilech 1991](https://github.com/Jasmetk0/squash-tour-beta/tree/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles) zopakovat výběr 71 edic každého roku podle oddílu o společných sériích výše. Ke každé dvojici rok a stabilní ID přiřadit množinu sazeb z [kontroly bodových variant](../1991/points.md). Počet značek Q přičíst za edici jen jednou, i při více sazbách. Počítají se účasti, stejný hráč může být v několika turnajích.
 
 | Stav pracovních variant | Losy 1990 | Značky Q 1990 | Losy 1991 | Značky Q 1991 |
 | --- | ---: | ---: | ---: | ---: |
-| Jedna varianta | 43 | 194 | 29 | 118 |
+| Jedna varianta | 43 | 194 | 31 | 126 |
 | Více variant se shodnou sazbou za postup | 4 | 24 | 16 | 84 |
 | Více variant s různými sazbami za postup | 24 | 128 | 23 | 133 |
-| Chybí úplná pracovní posloupnost | 0 | 0 | 3 | 12 |
+| Chybí úplná pracovní posloupnost | 0 | 0 | 1 | 4 |
 | Celkem | 71 | 346 | 71 | 347 |
 
-V roce 1991 mají všechny tři edice bez řady po čtyřech označených Q. Při změně Poliakovovy značky v Umagu z Q na LL klesne druhý řádek z 84 na 83 a celkový počet Q z 347 na 346. Tím by se vyrovnaly celoroční součty vzorků, nikoli jejich složení. Sporné kombinace Q s nasazením v Memphisu a Manchesteru se v tomto testu nemění.
+Po doplnění [Vídně](https://github.com/Jasmetk0/squash-tour-beta/blob/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles/vienna.md) a [halového Birminghamu](https://github.com/Jasmetk0/squash-tour-beta/blob/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles/birmingham_indoor_1991.md) přešlo osm značek Q mezi edice s jedinou pracovní variantou. Zbývající [Basilej](https://github.com/Jasmetk0/squash-tour-beta/blob/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles/basel.md) má čtyři označené Q bez přiřazené sazby. Při změně Poliakovovy značky v Umagu z Q na LL klesne druhý řádek z 84 na 83 a celkový počet Q z 347 na 346. Tím by se vyrovnaly celoroční součty vzorků, nikoli jejich složení. Sporné kombinace Q s nasazením v Memphisu a Manchesteru se v tomto testu nemění.
 
 ### Průnik 61 sérií
 
@@ -232,21 +232,45 @@ U každé série porovnat množiny hodnot za postup, bez ohledu na pořadí fina
 
 | Vztah mezi roky | Série | Q 1990 | Q 1991 |
 | --- | ---: | ---: | ---: |
-| Stejné neprázdné množiny | 44 | 218 | 220 |
+| Stejné neprázdné množiny | 45 | 222 | 224 |
 | Část hodnot společná, množiny se liší | 12 | 63 | 63 |
 | Žádná společná hodnota, oba roky mají řadu | 3 | 14 | 14 |
-| Chybí řada pro rok 1991 (Basilej, Vídeň) | 2 | 8 | 8 |
+| Chybí řada pro rok 1991 (Basilej) | 1 | 4 | 4 |
 | Celkem | 61 | 303 | 305 |
 
 **Tři případy bez společné sazby.** Všechny zachovávají v základní variantě počet značek Q i kapacitu losu.
 
 | Série | Značky Q v každém roce | Pracovní sazba 1990 | Pracovní sazba 1991 | Rozhodující kontrola |
 | --- | ---: | ---: | ---: | --- |
-| Memphis (`rio`) | 6 | [3](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/rio.md) | [6](https://github.com/Jasmetk0/squash-tour-beta/blob/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles/rio.md) | Při 48 hráčích na 64 pozicích se mění World na Championship. U Carattiho ověřit souběh nasazení a Q. |
-| Estoril (`estoril`) | 4 | [6](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/estoril.md) | [7](https://github.com/Jasmetk0/squash-tour-beta/blob/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles/estoril.md) | Oba roky World MD32. Ověřit použitelnost tříd 250K a 375K. |
-| Madrid (`madrid_clay_1994`) | 4 | [6 nebo 7](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/madrid_clay_1994.md) | [8](https://github.com/Jasmetk0/squash-tour-beta/blob/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles/madrid_clay_1994.md) | Oba roky World MD32. Oddělit LL v roce 1990 od čtyř Q. U Motty v roce 1991 prověřit také původní los v Estorilu. |
+| Memphis (`rio`) | 6 | [3](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/rio.md) | [6](https://github.com/Jasmetk0/squash-tour-beta/blob/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles/rio.md) | Při 48 hráčích na 64 pozicích se mění World na Championship. U Carattiho ověřit souběh nasazení a Q. |
+| Estoril (`estoril`) | 4 | [6](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/estoril.md) | [7](https://github.com/Jasmetk0/squash-tour-beta/blob/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles/estoril.md) | Oba roky World MD32. Ověřit použitelnost tříd 250K a 375K. |
+| Madrid (`madrid_clay_1994`) | 4 | [6 nebo 7](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/madrid_clay_1994.md) | [8](https://github.com/Jasmetk0/squash-tour-beta/blob/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles/madrid_clay_1994.md) | Oba roky World MD32. Oddělit LL v roce 1990 od čtyř Q. U Motty v roce 1991 prověřit také původní los v Estorilu. |
 
-V 15 ze 44 shodných dvojic mají obě sezony více možných hodnot. Například v Cincinnati je v obou letech množina 7 a 8. Shoda množin nedokazuje stejnou historickou sazbu. Ani tři dvojice bez společné hodnoty nedokládají změnu předpisu bez ověření použitelných tříd. Součty značek nelze násobit kandidátní sazbou a vydávat za přidělené body.
+U Vídně vychází v obou letech podmíněná sazba 6 a po čtyřech Q. Halový Birmingham nemá ve vzorku roku 1990 protějšek se stejným ID. V 15 ze 45 shodných dvojic mají obě sezony více možných hodnot. Například v Cincinnati je v obou letech množina 7 a 8. Shoda množin nedokazuje stejnou historickou sazbu. Ani tři dvojice bez společné hodnoty nedokládají změnu předpisu bez ověření použitelných tříd. Součty značek nelze násobit kandidátní sazbou a vydávat za přidělené body.
+
+## Velikost hlavního losu a skutečné obsazení 1990–1991, 12. 12. 2026
+
+**Rozsah.** Všech 149 vyřazovacích turnajů ATP obou sezon bez GS a Finals. Počet obsazených míst lze zkontrolovat i tam, kde část vstupních značek chybí. Vzorky po 71 turnajích pro srovnání způsobu přijetí proto ponechat beze změny.
+
+| Kapacita | Účastníci | BYE | Dvojice v 1. kole | Postupové uzly celkem | Edice 1990 | Edice 1991 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 32 | 28 | 4 | 12 | 27 | 2 | 0 |
+| 32 | 32 | 0 | 16 | 31 | 50 | 53 |
+| 64 | 48 | 16 | 16 | 47 | 8 | 9 |
+| 64 | 56 | 8 | 24 | 55 | 12 | 11 |
+| 64 | 64 | 0 | 32 | 63 | 1 | 1 |
+| 128 | 96 | 32 | 32 | 95 | 1 | 1 |
+
+Prvních pět sloupců platí pro jeden turnaj. Při volných losech v prvním kole je počet dvojic polovina kapacity minus počet BYE. Dokončený vyřazovací pavouk bez zápasu o třetí místo má o jeden postupový uzel méně než účastníků. Uzel může zahrnovat postup bez hry. Samotných 16 dvojic proto nerozliší plný MD32 od MD64 se 48 účastníky.
+
+- **1990, ověřeno proti výsledkovým řádkům.** V [#1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) spojit přes `occurrence_id` všech 74 běžných edic z `occurrences` s položkami `secondary_match_dataset_reconciliation_2026_11_26.rows`. Porovnat `historical_evidence.main_bracket_slots`, `main_entrants` a `main_byes` s počtem různých hráčů, údajem `round_counts` pro první kolo podle kapacity a `match_rows`. U všech sedí obsazení, první kolo i celkový počet uzlů. Součty jsou 3 136 pozic, 2 872 účastí, 264 BYE, 1 304 dvojic v prvním kole a 2 798 uzlů.
+- **1991, kontrola rozměrů losu.** V [#1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json) je po vyřazení Finals 66 úplných trojic `format_evidence.bracket_capacity`, `main_draw_players` a `byes_derived`. Z řádku Main v [devíti dalších profilech](https://github.com/Jasmetk0/squash-tour-beta/tree/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles) doplnit pro výpočet osm plných MD32 (`dallas`, `maceio_1992`, `chicago_1991`, `houston`, `eastbourne`, `poertschach_2008`, `brisbane_autumn_1992`, `birmingham_indoor_1991`) a [Brasílii](https://github.com/Jasmetk0/squash-tour-beta/blob/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles/brasilia_1991.md) se 48 účastníky na 64 pozicích. Z 3 168 pozic, 2 904 účastí a 264 BYE vychází **výpočtem** 1 320 dvojic v prvním kole a 2 829 uzlů. Samostatná kontrola všech výsledkových řádků za rok 1991 zde neproběhla.
+
+### Co by způsobilo čtení 28E jako počtu účastníků
+
+V [profilech 1990](https://github.com/Jasmetk0/squash-tour-beta/tree/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles) vyhledat doslovné `28E`. Deset profilů takto upozorňuje na nesoulad (Atény, [Basilej](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/basel.md), Berlín, Bordeaux, Ženeva, Lyon, Palermo, São Paulo, Tel Aviv a [Vídeň](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/vienna.md)). Každý z deseti přepisů v #1891 vykazuje 32 účastníků, 16 dvojic v R32 a 31 výsledkových řádků. Celkem tedy 320 účastí, 160 dvojic v R32 a 310 uzlů. Dosazení 28 by vytvořilo **40 nepodložených BYE** a odstranilo 40 dvojic prvního kola. U [Long Islandu](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/winston_salem.md) a [Schenectady](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/schenectady_1994.md) naproti tomu 28 hráčům odpovídají čtyři BYE a 12 dvojic v R32.
+
+Ani odečet kvalifikantů nevysvětluje všech deset případů. V poli `entry_label_counts` je celkem 39 Q a 5 LL. Po odečtu Q zbývá 281, po odečtu Q i LL 276, zatímco desetkrát 28 je 280. [Atény](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/athens_1994.md) mají 3 Q a 1 LL, [Berlín](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/berlin_1991.md) 4 Q a 2 LL. V [São Paulu](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/sao_paulo_1993.md) zůstává sporný LL u vítěze. Tyto rozdíly nevyjadřují počet přímých přijetí. Význam původní zkratky vyžaduje legendu zdroje, způsob přijetí původní seznam a revize losu.
 
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.

@@ -5,6 +5,8 @@ on:
     branches: ['experiment/gen2-fax-season-closing-20261212']
     paths:
       - 'src/beta_engine/experiment_gen2/season_results.py'
+      - 'src/beta_engine/experiment_gen2/l5store.py'
+      - 'scripts/experiment_gen2_season_results.py'
       - 'tests/experiment_gen2/test_g2_season_results.py'
       - '.github/workflows/experiment-gen2-season-results.yml'
 
@@ -40,4 +42,6 @@ jobs:
         env:
           PYTHONPATH: src
           CASE: ${{ matrix.test }}
-        run: python -m pytest -vs --maxfail=1 --durations=2 "tests/experiment_gen2/test_g2_season_results.py::$CASE"
+        run: |
+          TEST=tests/experiment_gen2/test_g2_season_results.py
+          python -m pytest -vs --maxfail=1 --durations=2 "${TEST}::test_sqlite_reader_cannot_change_archive" "${TEST}::$CASE"

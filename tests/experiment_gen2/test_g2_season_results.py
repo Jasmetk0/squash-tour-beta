@@ -2,6 +2,7 @@
 
 from collections import Counter
 import json
+import sqlite3
 import sys
 
 import pytest
@@ -14,6 +15,31 @@ from beta_engine.experiment_gen2.saved_rankings import SavedRankingSource
 from beta_engine.experiment_gen2.season_archive import read_closing
 from beta_engine.experiment_gen2.season_results import read_season_results
 from tests.experiment_gen2.test_g2_fax_entry import run
+
+
+@pytest.mark.pr_critical
+def test_sqlite_reader_cannot_change_archive(tmp_path):
+    path = tmp_path / "store #1 %20.sqlite"
+    with pytest.raises(ValueError):
+        L5Store(path, create=True, read_only=True)
+    assert not path.exists()
+    writer = L5Store(path, create=True)
+    try:
+        writer.move_branch("run", "branch", "seed", "a" * 64)
+    finally:
+        writer.close()
+    store = L5Store(path, read_only=True)
+    try:
+        second = store.fresh_reader()
+        try:
+            for reader in (store, second):
+                assert reader.branch_head("run", "branch") == ("seed", "a" * 64)
+                with pytest.raises(sqlite3.OperationalError, match="readonly"):
+                    reader.move_branch("run", "branch", "unexpected", "b" * 64)
+        finally:
+            second.close()
+    finally:
+        store.close()
 
 
 def saved(store):
@@ -119,6 +145,10 @@ def test_titles_survive_best_one(tmp_path):
         assert previous == read_season_results(store, saved(store), 0)
     finally:
         store.close()
+    assert json.loads(run("season_results", db, "--season", "2", "--json")) == current
+    report = run("season_results", db, "--season", "1")
+    assert previous["fingerprint"] in report and previous["number_one"] in report
+    print(report, flush=True)
 
 
 @pytest.mark.smoke

@@ -19,19 +19,32 @@ from beta_engine.domain.tournaments.calendar_tour import (
     CalendarTourReceipt,
     edition_results,
 )
-from beta_engine.experiment_gen2.l2 import CP_KEY
+from beta_engine.experiment_gen2.l2 import CP_KEY, LIFECYCLE_KEY
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 from beta_engine.experiment_gen2.runtime_l4 import NATIVE_WEEK_SCHEMA
 from beta_engine.experiment_gen2.runtime_l5 import FP_DOMAIN
 from beta_engine.experiment_gen2.saved_rankings import _History, _Sequence
 from beta_engine.experiment_gen2.season_archive import KEY, read_closing
 from beta_engine.infrastructure.db.initial_world_state import INITIAL_WORLD_COMPONENT_KEY, load_saved_initial_world
+from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
 
 
 def _countries(reader, header, summary, final_ordinal):
     key = INITIAL_WORLD_COMPONENT_KEY
     run = reader.get_json(header["top"]["run"])
-    payload = {"run": run, "content": {key: reader.get_json(header["components"][key])}}
+    # Rebuild the same Saved envelope used by L5, pinning the lifecycle
+    # to the outgoing week even if this HEAD already contains a later year.
+    life_key = header["components"][LIFECYCLE_KEY]
+    life_seq = _Sequence(reader, "lifecycle.states", summary, reader.get_json(life_key))
+    digest = life_seq.digest(final_ordinal)
+    text = reader.get_blob(digest)
+    life = _parse_lifecycle_json(text)
+    if life.week.ordinal != final_ordinal or life.fingerprint != digest:
+        raise G2IntegrityError("Season population differs from the outgoing week")
+    payload = {"run": run, "content": {
+        key: reader.get_json(header["components"][key]),
+        LIFECYCLE_KEY: {"fingerprint": life_key, "states": [json.loads(text)]},
+    }}
     world = load_saved_initial_world(payload, run_id=header["run_id"], branch_id=header["sporting_branch_id"])
     countries = {p.player_id: p.country_code for p in world.players}
     for born, (_, players) in summary.get("k27", {}).get("births", {}).items():

@@ -17,6 +17,7 @@ from beta_engine.domain.tournaments.models import (
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 
 
+pytestmark = pytest.mark.pr_critical
 PACKAGE = "calendar-2000-2001"
 EARLY = PACKAGE + "/cup-10"
 LATE = PACKAGE + "/cup-58"

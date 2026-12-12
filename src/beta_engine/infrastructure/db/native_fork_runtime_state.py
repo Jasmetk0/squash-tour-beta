@@ -671,7 +671,10 @@ def _inline_dependency_row(session, connection, fields, where, cache):
         *fields[:9], literal_column("branch_saved_revisions.rowid"), fields[10],
         func.typeof(_raw_payload_column()), literal_column("CAST('x' AS BLOB)"),
     ).where(*where)).first()
-    if row is None or row[11] != "text" or row[12] != b"x":
+    # A before_cursor_execute hook can invalidate the snapshot (e.g. a
+    # storage limit PRAGMA). Discard the rowid and use the ordinary SELECT.
+    if (row is None or row[11] != "text" or row[12] != b"x"
+            or _physical_read_cache(session) is not cache):
         return None
     # The same read transaction pins both the rowid and the column bytes.
     digest = hashlib.sha256()
@@ -688,7 +691,7 @@ def _inline_dependency_row(session, connection, fields, where, cache):
             chunk = blob.read(chunk_size)
         chars += len(decoder.decode(b"", final=True))
     if _physical_read_cache(session) is not cache:
-        raise ValueError("Saved snapshot changed during inline dependency read")
+        return None  # discard the digest, including after a transaction change
     return (*row[:9], StoredTextDigest(digest.digest(), chars), row[10])
 
 

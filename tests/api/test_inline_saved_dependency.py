@@ -167,3 +167,27 @@ def test_v2_envelope_in_inline_run_still_goes_to_verified_reader(inline):
                 physical._physical_read_cache(session),
                 dependency_only=True,
             )
+
+
+def test_snapshot_invalidation_during_metadata_select_discards_rowid(inline):
+    from sqlalchemy import event
+
+    _, repo, parent = inline
+    with repo._session_factory() as session, physical.native_read_proof_scope():
+        session.execute(text("BEGIN"))
+        cache = physical._physical_read_cache(session)
+        connection = session.connection()
+
+        @event.listens_for(connection, "before_cursor_execute")
+        def invalidate(conn, _cursor, statement, *_):
+            if "branch_saved_revisions.rowid" in statement:
+                conn.connection.driver_connection.execute(
+                    "PRAGMA page_count"
+                ).fetchone()
+
+        row = physical.read_physical_row(
+            session, "run", parent, cache, dependency_only=True
+        )
+        assert cache is not physical._physical_read_cache(session)
+        assert isinstance(row[9], str)
+        assert row[9] == session.get(BranchSavedRevisionModel, parent).payload_json

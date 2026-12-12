@@ -1,5 +1,6 @@
 """Opt-in final prestart Main and a clean handoff to W1. No W1 Q emulation."""
 
+import json
 import multiprocessing
 from types import SimpleNamespace
 
@@ -19,7 +20,8 @@ from beta_engine.infrastructure.db.run_package_state import load_saved_run_packa
 from beta_engine.infrastructure.db.tournament_application_submissions import (
     load_saved_application_submissions,
 )
-from tests.api.test_fax_native_opening import _digest, _http, _restart, _save, _tour
+from tests.api.test_calendar_tour_flow import command
+from tests.api.test_fax_native_opening import _digest, _execute, _http, _restart, _save, _tour
 from tests.api.test_fax_opening_competition import _prepared_pair
 
 
@@ -136,7 +138,7 @@ def _reopen(tmp_path, scope, head, ranking, digest):
 
 
 @pytest.mark.smoke
-def test_008_stops_before_live_qualification(tmp_path):
+def test_008_live_qualification_save_and_restart(tmp_path, monkeypatch):
     with _prepared_pair(tmp_path, history_stage="history-eight-main") as context:
         server, scope, history, health, stage, _, _ = context
         assert history["applications"][FIRST_LIVE + ":main"] > 0
@@ -158,3 +160,101 @@ def test_008_stops_before_live_qualification(tmp_path):
     child.start()
     child.join()
     assert child.exitcode == 0
+    with _restart(tmp_path) as server:
+        saved, result = _commit_qualification(server, scope, head, digest, tmp_path, monkeypatch)
+    child = multiprocessing.get_context("spawn").Process(
+        target=_verify_closed, args=(tmp_path, scope, saved, canonical_hash(result), ranking)
+    )
+    child.start()
+    child.join()
+    assert child.exitcode == 0
+
+
+def _commit_qualification(server, scope, head, digest, tmp_path, monkeypatch):
+    from beta_engine.application import calendar_tour_service
+
+    url = _tour(server, scope)
+    view = _http(url)
+    assert view["saved_head_revision_id"] == head
+    before = _digest(tmp_path)
+    cmd = command(view, "resolve-live-entry", name="first-live-entry")
+    _http(url + "/preview", dict(cmd, data={"players": []}), 409)
+    _http(url + "/preview", dict(cmd, expected_saved_head="stale"), 409)
+    _http(url + "/preview", command(view, "adopt-saved-draw"), 409)
+    preview = _http(url + "/preview", cmd)
+    entry = preview["impact"]["entry"]
+    assert entry["review_fingerprint"] == digest
+    request = {
+        "command": cmd,
+        "expected_preview_fingerprint": preview["preview_fingerprint"],
+        "explicit_confirmation": True,
+    }
+    _http(url + "/execute", dict(request, expected_preview_fingerprint="0" * 64), 409)
+    assert _digest(tmp_path) == before
+
+    def stop_after_write(name):
+        if name == "after_tour_write":
+            raise ValueError("injected late fault")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(calendar_tour_service, "_fault_injection_point", stop_after_write)
+        assert "injected late fault" in str(_http(url + "/execute", request, 409))
+    assert _digest(tmp_path) == before
+    reply = _http(url + "/execute?include_inspection=true", request, 201)
+    live = reply["inspection"]
+    assert not live["saved"] and live["saved_head_revision_id"] == head
+    assert reply["result"] == preview["impact"]
+    assert live["state"]["receipts"][0]["result"]["entry"] == entry
+    assert not live["state"]["editions"] and not live["next_slot"]
+    after = _digest(tmp_path)
+    assert _http(url + "/execute", request, 201) == reply["result"]
+    _http(url + "/execute", dict(request, command=dict(cmd, audit_reason="changed")), 409)
+    _http(url + "/preview", command(live, "resolve-live-entry", name="again"), 409)
+    assert _digest(tmp_path) == after
+    saved = _save(url, live)
+    assert saved != head
+    print("008 native entry Saved", saved, "Tour", live["tour_fingerprint"], flush=True)
+    return saved, entry
+
+
+def _verify_closed(tmp_path, scope, head, expected, ranking):
+    from beta_engine.application.native_entry_validation import NativeEntryResolution
+
+    with _restart(tmp_path) as server:
+        url = _tour(server, scope)
+        view = _http(url)
+        assert view["saved"] and view["saved_head_revision_id"] == head
+        assert "live_qualification_required:" + FIRST_LIVE not in view["transition_blockers"]
+        assert _check_saved(server, scope, head) == ranking
+        receipt, = view["state"]["receipts"]
+        entry = receipt["result"]["entry"]
+        assert canonical_hash(entry) == expected
+        assert entry["draw_week"]["week"] == 5 and "draw" not in entry
+        slot = NativeEntryResolution.model_validate_json(json.dumps(entry["validation"]))
+        batch = slot.to_validated_entry_slot().to_submission_batch()
+        assert batch.fingerprint == entry["submission_batch_fingerprint"]
+        revision = server.app.state.runtime.repository.get_branch_saved_revision(revision_id=head)
+        main = {s.player_id for s in load_saved_application_submissions(revision.payload, **scope)
+                if s.event_id == FIRST_LIVE}
+        extra = {s.player_id for s in batch.submissions}
+        assert len(main) == entry["main_count"]
+        assert main.isdisjoint(extra) and len(extra) == entry["qualification_count"] > 0
+        assert all(s.entry_window == "qualification" and s.submission_week.ordinal == 0
+                   for s in batch.submissions)
+        field = entry["field"]
+        direct = set(field["direct_main_player_ids"])
+        q = set(field["qualification_player_ids"])
+        below = field["below_qualification_cut_player_ids"]
+        assert direct <= main and len(direct) == 26 and len(q) == 24
+        assert (direct | q | set(below)) == main | extra
+        assert len(direct) + len(q) + len(below) == len(main) + len(extra)
+        assert entry["wild_cards"]["original_wild_card_player_ids"] == below[:2]
+        print("008 verified", len(main), "Main", len(extra), "Q applications",
+              len(direct), "direct", len(q), "Q", below[:2], "WC", flush=True)
+        _http(url + "/preview", command(view, "resolve-live-entry", name="again"), 409)
+        plans = _http(url.removesuffix("/calendar-tour")
+                      + "/packages/fax-opening/adoptions?expected_revision_id=" + head)
+        assert {p["event_id"] for p in plans} == {FIRST_LIVE[:-1] + str(i) for i in (1, 2, 3)}
+        first = _execute(url, view, "adopt-saved-draw", "first-draw", data=plans[0])
+        assert first["state"]["receipts"][0] == receipt
+        _save(url, first)

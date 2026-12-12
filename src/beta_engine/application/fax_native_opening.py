@@ -344,6 +344,11 @@ def pending_live_entry(state, payload):
     for version in payload["content"]["run_package_state"]["state"]["package_versions"]:
         if version["package_id"] == HISTORY and "following" in version["provenance"]:
             if reviewed_plan(version["provenance"]["following"]) == EIGHT_MAIN:
+                receipts = getattr(state, "receipts", ())
+                if receipts and receipts[0].result.get("action") == "resolve-live-entry":
+                    entry = receipts[0].result.get("entry", {})
+                    if entry.get("event_id") == FIRST_LIVE:
+                        return ()
                 return ("live_qualification_required:" + FIRST_LIVE,)
     return ()
 

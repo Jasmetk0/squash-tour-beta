@@ -1,4 +1,4 @@
-"""Read the real W1 handoff. A preview grants no application, cut, WC or Draw."""
+"""Resolve the first live slot from the exact native W1 opening sources."""
 
 from sqlalchemy import text
 
@@ -11,6 +11,11 @@ from beta_engine.application.fax_opening_history import (
     following_plan,
     window_choices,
 )
+from beta_engine.application.fax_opening_draw import HistoricalCut
+from beta_engine.application.native_entry_validation import (
+    close_native_qualification,
+    require_active_professional,
+)
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
 from beta_engine.core import DeterministicRng
 from beta_engine.domain.calendar.prestart_week import entry_position
@@ -18,6 +23,8 @@ from beta_engine.domain.entries import EntryEngine, EntryTarget, EntryTuningConf
 from beta_engine.domain.players.prestart_turn_pro import historical_professionals
 from beta_engine.domain.players.turn_pro import require_professional_for_entry
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.fax_reference_player_draw import fax_reference_entry_capacity
+from beta_engine.domain.tournaments.wild_card_authority import TournamentWildCardAuthorityBuilder
 from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 from beta_engine.domain.tournaments.prestart_entry import confirmed_binding, unbound_edition
 from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
@@ -58,7 +65,7 @@ def _main_submissions(payload, scope):
         item.entry_window != "main" or item.submission_week.ordinal != -2 for item in rows
     ):
         raise ValueError("Expected distinct original YW35 Main submissions")
-    return ids, canonical_hash(sorted(item.fingerprint for item in rows))
+    return tuple(rows), canonical_hash(sorted(item.fingerprint for item in rows))
 
 
 def _choices(world, life, event, packages, main):
@@ -104,13 +111,18 @@ def preview_first_live_qualification(repository, *, run_id, branch_id, expected_
     """Use only the clean native root at slot zero, before any W1 action."""
     scope = {"run_id": run_id, "branch_id": branch_id}
     payload, world, signed = _saved_inputs(repository, scope, expected_revision_id)
+    (life,) = load_saved_lifecycle(payload, **scope)
+    return _review(payload, world, signed, life, expected_revision_id)[0]
+
+
+def _review(payload, world, signed, life, expected_revision_id):
+    scope = {"run_id": signed.run_id, "branch_id": signed.branch_id}
     packages = load_saved_run_package_state(payload, **scope)
     event, binding = _source(packages, signed.week)
-    (life,) = load_saved_lifecycle(payload, **scope)
     if life.week != signed.week or life.fingerprint != signed.lifecycle_fingerprint:
         raise ValueError("The W1 roster differs from its Saved lifecycle")
     main, main_fp = _main_submissions(payload, scope)
-    proposals = _choices(world, life, event, packages, main)
+    proposals = _choices(world, life, event, packages, {s.player_id for s in main})
     report = {
         "schema_version": "fax_first_live_qualification_preview.v1",
         **scope, "saved_revision_id": expected_revision_id,
@@ -122,4 +134,65 @@ def preview_first_live_qualification(repository, *, run_id, branch_id, expected_
         "main_count": len(main), "main_fingerprint": main_fp,
         "candidate_fingerprints": proposals,
     }
-    return {**report, "preview_fingerprint": canonical_hash(report)}
+    return {**report, "preview_fingerprint": canonical_hash(report)}, event, binding, main
+
+
+def resolve_opening_qualification(ctx, state, command, *, native_inputs):
+    """Build the same outcome during review, execution and complete native replay."""
+    _, revision, world, _, checkpoint, _, _ = ctx
+    if (
+        getattr(checkpoint, "schema_version", None) != "fax_sporting_root.v1"
+        or state.week.ordinal != 0
+        or state.slot_cursor or state.editions or state.receipts
+        or command.edition_id is not None or command.data
+    ):
+        raise ValueError("Live Entry must be the first native operation with no supplied choices")
+    payload = revision.saved_revision.payload
+    if native_inputs is None:
+        (life,) = load_saved_lifecycle(payload, run_id=state.run_id, branch_id=state.branch_id)
+    else:
+        # The final payload can include later weeks. Replay uses only the W1 owner.
+        life = native_inputs[0]
+    review, event, binding, main = _review(
+        payload, world, state, life, command.expected_saved_head
+    )
+    play = entry_position(life.week.calendar, event.start_season_week - 1)
+    resolved, batch, field = close_native_qualification(
+        life=life, play=play, binding=binding, authority=HistoricalCut(binding),
+        capacity=fax_reference_entry_capacity(event), main=main,
+        candidates=review["candidate_fingerprints"], slot_ordinal=1,
+    )
+    capacity = field.capacity
+    nominations = field.below_qualification_cut_player_ids[:capacity.wild_card_slots]
+    if (
+        len(field.direct_main_player_ids) != capacity.direct_main_slots
+        or len(field.qualification_player_ids) != capacity.qualification_draw_size
+        or len(nominations) != capacity.wild_card_slots
+    ):
+        raise ValueError("Incomplete field or WC candidates at Qualification closing")
+    players = {p.player_id: p for p in life.players}
+    for pid in nominations:
+        require_active_professional(life, players, pid)
+    wc = TournamentWildCardAuthorityBuilder.build(
+        field=field,
+        field_sequence=1,
+        command_id="fax-wc-" + event.event_id,
+        original_wild_card_player_ids=nominations,
+    )
+    return {
+        "schema_version": "fax_live_qualification.v1",
+        "event_id": event.event_id,
+        "review_fingerprint": review["preview_fingerprint"],
+        "week": review["week"],
+        "main_count": len(main),
+        "main_fingerprint": review["main_fingerprint"],
+        "entry_ranking_fingerprint": binding.publication.fingerprint,
+        "qualification_count": len(resolved.validations),
+        "validation": resolved.model_dump(mode="json"),
+        "submission_batch_fingerprint": batch.fingerprint if batch else None,
+        "field": field.model_dump(mode="json"),
+        "wc_policy": "fax-next-below-cut.v1",
+        "wild_cards": wc.model_dump(mode="json"),
+        "draw_week": binding.timing.draw.model_dump(mode="json"),
+        "seed": int(canonical_hash([world.bootstrap_seed, event.event_id, "draw"])[:12], 16),
+    }

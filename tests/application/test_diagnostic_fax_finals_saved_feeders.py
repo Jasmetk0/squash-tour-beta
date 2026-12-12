@@ -90,3 +90,9 @@ def test_captured_finals_source_matches_race_and_effective_draw(tmp_path, finals
             component | {"finals_participant_snapshots": []}, row, draw_input,
             event=source.source_event, calendar_content_fingerprint=projection.content_fingerprint,
         )
+    if version == "v11":
+        with pytest.raises(ValueError, match="lacks accepted replacement evidence"):
+            validate_saved_fax_finals_draw_source(
+                component | {"finals_replacement_authorities": []}, row, draw_input,
+                event=source.source_event, calendar_content_fingerprint=projection.content_fingerprint,
+            )

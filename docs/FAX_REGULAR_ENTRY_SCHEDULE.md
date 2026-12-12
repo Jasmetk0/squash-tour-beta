@@ -165,3 +165,9 @@ místenka ani WC. Hráč přihlášený do Main může při sestavení pole sest
 do Q s původní přihláškou. Před nasazením zápisu je třeba propojit jediné
 živé rozhodnutí se skutečnou validací všech operací daného slotu W1.
 Původní validační cesta sama o sobě odmítá historický rozvrh u živého úkonu.
+
+Náhled načte revizi, stav rozehrané hry i životní cyklus v jediné čtecí
+transakci SQLite stejně jako nativní Inspect. Potom transakci uzavře a počítá
+výběr pouze z načteného stavu. Rozpracovaný nativní začátek před Save vrací
+409. Otisk platí výhradně pro uvedenou revizi. Případné potvrzení bude
+muset znovu ověřit aktuální stav před zápisem.

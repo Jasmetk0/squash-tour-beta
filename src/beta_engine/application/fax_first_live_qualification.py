@@ -1,5 +1,7 @@
 """Read the real W1 handoff. A preview grants no application, cut, WC or Draw."""
 
+from sqlalchemy import text
+
 from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
@@ -81,36 +83,43 @@ def _choices(world, life, event, packages, main):
     return dict(sorted(proposals.items()))
 
 
-def preview_first_live_qualification(repository, *, run_id, branch_id, expected_revision_id):
-    """Use only the clean native root at slot zero, before any W1 action."""
-    scope = {"run_id": run_id, "branch_id": branch_id}
+def _saved_inputs(repository, scope, expected_revision_id):
+    """Match native Inspect's single physical SQLite snapshot for every source."""
     with repository._session_factory() as session:
+        session.execute(text("BEGIN"))
         ctx, current, signed = CalendarTourService(repository)._context(session, **scope)
         _, revision, world, _, checkpoint, saved, _ = ctx
         if (
             revision.saved_head_revision_id != expected_revision_id
             or revision.working_draft.status != "clean"
             or signed is None or current != signed or checkpoint != saved
+            or getattr(checkpoint, "schema_version", None) != "fax_sporting_root.v1"
             or signed.week.ordinal != 0 or signed.slot_cursor or signed.editions
         ):
             raise ValueError("Live Q preview requires the clean unplayed native W1 head")
-        payload = revision.saved_revision.payload
-        packages = load_saved_run_package_state(payload, **scope)
-        event, binding = _source(packages, signed.week)
-        (life,) = load_saved_lifecycle(payload, **scope)
-        if life.week != signed.week or life.fingerprint != signed.lifecycle_fingerprint:
-            raise ValueError("The W1 roster differs from its Saved lifecycle")
-        main, main_fp = _main_submissions(payload, scope)
-        proposals = _choices(world, life, event, packages, main)
-        report = {
-            "schema_version": "fax_first_live_qualification_preview.v1",
-            **scope, "saved_revision_id": expected_revision_id,
-            "event_id": event.event_id,
-            "tour_fingerprint": signed.fingerprint,
-            "week": life.week.model_dump(mode="json"),
-            "announcement_fingerprint": binding.announcement.fingerprint,
-            "entry_ranking_fingerprint": binding.publication.fingerprint,
-            "main_count": len(main), "main_fingerprint": main_fp,
-            "candidate_fingerprints": proposals,
-        }
-        return {**report, "preview_fingerprint": canonical_hash(report)}
+        return revision.saved_revision.payload, world, signed
+
+
+def preview_first_live_qualification(repository, *, run_id, branch_id, expected_revision_id):
+    """Use only the clean native root at slot zero, before any W1 action."""
+    scope = {"run_id": run_id, "branch_id": branch_id}
+    payload, world, signed = _saved_inputs(repository, scope, expected_revision_id)
+    packages = load_saved_run_package_state(payload, **scope)
+    event, binding = _source(packages, signed.week)
+    (life,) = load_saved_lifecycle(payload, **scope)
+    if life.week != signed.week or life.fingerprint != signed.lifecycle_fingerprint:
+        raise ValueError("The W1 roster differs from its Saved lifecycle")
+    main, main_fp = _main_submissions(payload, scope)
+    proposals = _choices(world, life, event, packages, main)
+    report = {
+        "schema_version": "fax_first_live_qualification_preview.v1",
+        **scope, "saved_revision_id": expected_revision_id,
+        "event_id": event.event_id,
+        "tour_fingerprint": signed.fingerprint,
+        "week": life.week.model_dump(mode="json"),
+        "announcement_fingerprint": binding.announcement.fingerprint,
+        "entry_ranking_fingerprint": binding.publication.fingerprint,
+        "main_count": len(main), "main_fingerprint": main_fp,
+        "candidate_fingerprints": proposals,
+    }
+    return {**report, "preview_fingerprint": canonical_hash(report)}

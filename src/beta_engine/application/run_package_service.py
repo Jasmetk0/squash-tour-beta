@@ -354,6 +354,9 @@ class RunPackageService:
         calendar_weeks: dict[str, int] | None = None,
     ) -> PackagePreview:
         with self.repository._session_factory() as session:
+            # SQLite SELECT alone may not start a physical transaction. Read
+            # the Saved head, Draft, target dates and entities from one snapshot.
+            session.execute(text("BEGIN"))
             return self._preview(
                 session, run_id=run_id, branch_id=branch_id, document=document,
                 calendar_weeks=calendar_weeks,

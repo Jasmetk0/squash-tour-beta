@@ -241,6 +241,31 @@ Pro zopakování se počítá jedno místo v Main jednou, včetně nasazených W
 
 **Dřívější pořadí kontroly (před doplněním Charlotte).** Po kontrole geometrie všech 41 zbývala v samostatné frontě ATP 1991 podrobná práce s prameny pro 24 edic. V pořadí inventury jsou to Madrid, Hamburk, Bologna, Florencie, Londýn, Rosmalen, Janov, Båstad, Gstaad, Stuttgart Outdoor, Hilversum, Montréal, Kitzbühel, Praha, Indianapolis, Long Island, Brisbane, Palermo, Atény, Sydney Indoor, Tokyo Indoor, Stockholm, Paříž a São Paulo. Nejprve hledat původní Q/Main losy a bulletiny v pěti případech bez rozpisu vstupů a dobové tabulky pro čtyři mezery bodování. U ostatních edic dál vést položky ze souborů `open`.
 
+### Kvalifikace v Los Angeles a kontrola vstupů na US Open a v Římě, 12. 12. 2026
+
+**Nově doložené termíny.** Pro [Los Angeles 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/d0a8986d0f1635d3117990dde1aa566cdb98b8e2/docs/data/tennis_research/seasons/1990/profiles/los_cabos.md) předturnajové zprávy dokládají Q 28.–29. 7. a Main 30. 7.–5. 8. T je splněno. Rozdělení jednotlivých kol mezi dny zůstává otevřené. Počet 32 u předkvalifikace z roku 1990 neurčuje velikost Q. Pro [Los Angeles 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/a484f6d0177d7ea12f72b8c93ee6cce65b529860/docs/data/tennis_research/seasons/1991/profiles/los_cabos.md) je 32 hráčů přímo uvedeno pro kvalifikaci, ze které vedla čtyři místa do Main. Zbývá ověřit nasazení a volné losy.
+
+**Divoké karty.** Na [US Open 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/d0a8986d0f1635d3117990dde1aa566cdb98b8e2/docs/data/tennis_research/seasons/1990/profiles/grand_slam_us_open.md) je u Witta ohlášená WC do Q a ve výsledkovém losu postup Q. V [roce 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/a484f6d0177d7ea12f72b8c93ee6cce65b529860/docs/data/tennis_research/seasons/1991/profiles/grand_slam_us_open.md) se oba seznamy osmi WC do hlavní soutěže shodují v sedmi jménech. Zpráva z 20. 8. uvádí Sheltona, výsledkový přepis Witta. Oba byli v prvním kole. Rozhodnout může původní listina USTA s revizemi.
+
+**Řím.** V [roce 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/d0a8986d0f1635d3117990dde1aa566cdb98b8e2/docs/data/tennis_research/seasons/1990/profiles/rome.md) odpovídá mezeře v nasazení pouze jeden ze dvou náhradníků, na pozici 40. V [roce 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/a484f6d0177d7ea12f72b8c93ee6cce65b529860/docs/data/tennis_research/seasons/1991/profiles/rome.md) zaujímá jediný LL pozici 1. V obou letech má Main osm značek Q. V roce 1991 měl jeden postupující po R32 za sebou pět zápasů, z toho tři v kvalifikaci. To vylučuje prosté převzetí dvoukolového modelu z hlavičky pro rok 1990. [Kontrola vstupů a náhrad](https://github.com/Jasmetk0/squash-tour-beta/blob/11ef5ba4d91c5297f248254fc92aab3ad3b98aae/docs/data/tennis_research/season_rules/1990-2002/entry_acceptance_audit.md) uvádí postup ověření.
+
+**Počet doložených oblastí podle hlaviček profilů**, včetně polí s výhradou. Sloupce odpovídají pořadí [devíti povinných oblastí](https://github.com/Jasmetk0/squash-tour-beta/blob/d0a8986d0f1635d3117990dde1aa566cdb98b8e2/docs/data/tennis_research/method/coverage.md).
+
+| Rok | Edice | I | T | H | E | D | R | B | P | Z | Celkem |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1990 | 79 | 78 | 3 | 1 | 0 | 1 | 0 | 0 | 1 | 79 | 163 / 711 |
+| 1991 | 80 | 78 | 2 | 1 | 0 | 2 | 0 | 0 | 1 | 80 | 164 / 720 |
+
+Celkem **327 z 1 431 (22,85 %)**, z toho 253 bez výhrady a 74 s výhradou. Jedinou změnou stavu je T u Los Angeles 1990. Ani jedna ze 159 edic dosud nemá všech devět oblastí. Součty popisují pouze tyto dvě sezony rešerše. Převody do W52 i distribuční oprávnění zůstávají oddělené.
+
+| Revize | Rozsah | Kontroly |
+| --- | --- | --- |
+| [#2012 `d0a8986d`](https://github.com/Jasmetk0/squash-tour-beta/commit/d0a8986d0f1635d3117990dde1aa566cdb98b8e2) | Los Angeles, US Open a Řím 1990 | [validate](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48994525473/job/150696489071) · [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48994525478) |
+| [#2011 `a484f6d0`](https://github.com/Jasmetk0/squash-tour-beta/commit/a484f6d0177d7ea12f72b8c93ee6cce65b529860) | Stejné tři turnaje 1991 | [validate](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48994527863/job/150696496259) · [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48994527860) |
+| [#2028 `11ef5ba4`](https://github.com/Jasmetk0/squash-tour-beta/commit/11ef5ba4d91c5297f248254fc92aab3ad3b98aae) | Vstupní pravidla, prameny a otevřené položky | [validate](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48994754322/job/150697230440) · [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48994754340) |
+
+U každé z těchto tří revizí prošlo sedm testů a `source_commit` ve výstupu odpovídá uvedenému SHA.
+
 ### První dvě kola u turnajů s 56 hráči, 12. 12. 2026
 
 **Program.** V [Barceloně 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/7fc7ba6d4822ffb7269d687e4815a1b75a293cdf/docs/data/tennis_research/seasons/1990/profiles/barcelona.md) je v denních avízech všech 40 dvojic prvních dvou kol. V pondělí se plánovalo 12 zápasů R64, v úterý 12 R64 a 4 R32, ve středu zbývajících 12 R32. Všechny potřebné předchozí dvojice pro úterní R32 byly v pondělním programu. Pro [rok 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/0361e44095af5782dc64b7e69c96947ce525b4bb/docs/data/tennis_research/seasons/1991/profiles/barcelona.md) dávají průběžné pavouky 10, 18 a 12 nových výsledků v prvních třech vydáních po hracích dnech. Pouze první ročník zde dokládá předem zveřejněné rozdělení. Druhý poskytuje kontrolu průběhu. Zpět do původního plánu nepřenášet ani rozdělení z jiného roku, ani změnu po odstoupení.

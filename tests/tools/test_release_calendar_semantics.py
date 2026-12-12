@@ -20,6 +20,10 @@ from tools.release_calendar_plan import (
     build_collect_argv,
 )
 
+# Keep these evidence contracts in the existing focused PR-critical selection.
+pytestmark = pytest.mark.pr_critical
+
+
 # Independent required counts and inventories: a plan omission cannot make these
 # expectations silently follow it. Pure contracts explicitly retain no database.
 EXPECTED = {

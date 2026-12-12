@@ -13,6 +13,10 @@ from tools.release_calendar_plan import COMPONENTS, ROW_COMPONENTS, build_argv
 from tools.release_evidence import json_digest
 from tools.run_internal_acceptance import Acceptance
 
+# Keep these evidence contracts in the existing focused PR-critical selection.
+pytestmark = pytest.mark.pr_critical
+
+
 SHA = "a" * 40
 
 

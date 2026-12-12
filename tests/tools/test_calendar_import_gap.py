@@ -21,6 +21,10 @@ from tools.release_calendar_import_diagnostic import (
 )
 from tools.release_evidence import artifact, sha256_file
 
+# Keep these evidence contracts in the existing focused PR-critical selection.
+pytestmark = pytest.mark.pr_critical
+
+
 SCOPE = ("run-one", "branch-one")
 
 

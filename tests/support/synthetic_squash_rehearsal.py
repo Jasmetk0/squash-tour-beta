@@ -1,7 +1,7 @@
 """Disposable W8 MatchEngine rehearsal. No live Entry, slot, score or awards."""
 
 from dataclasses import dataclass
-from itertools import groupby
+from itertools import chain, groupby
 
 from sqlalchemy import text
 
@@ -42,6 +42,23 @@ class Baseline:
     players: tuple[PlayerSportingRecord, ...]
     fingerprint: str
 
+    @classmethod
+    def from_saved(cls, checkpoint, health, head, plan):
+        digest = canonical_hash({
+            "scope": "synthetic_rehearsal.v1", "head": head, "plan": plan.parent,
+            "checkpoint": checkpoint.fingerprint, "health": health.fingerprint,
+        })
+        return cls(checkpoint.week, checkpoint.players, digest)
+
+    def after_round(self, games):
+        ordered = tuple(games[key] for key in sorted(games))
+        players = terminal_players(self.players, ordered)
+        digest = canonical_hash({
+            "prior": self.fingerprint, "matches": [g.fingerprint for g in ordered],
+            "players": [p.model_dump(mode="json") for p in players],
+        })
+        return Baseline(self.week, players, digest)
+
 
 @dataclass(frozen=True)
 class TrialMatch:
@@ -66,12 +83,30 @@ class Inputs:
     root: int
     rules: dict[str, int]
 
+    def match_context(self, baseline, match_id, ids):
+        a, b = continuation_projections(baseline, self.world, ids)
+        return MatchContext(
+            match_id=match_id, player_a=canonical_participant(a),
+            player_b=canonical_participant(b), **self.rules,
+        )
+
+    def medical_input(self, ids):
+        health = EffectiveMatchHealthSnapshot.from_profiles(
+            player_a=self.health[ids[0]], player_b=self.health[ids[1]],
+        )
+        if any(p.numeric_calibration_required for p in health.player_profiles):
+            raise ValueError("Unresolved numeric Health effects")
+        return health
+
+    def match_seed(self, match_id):
+        return int(canonical_hash(["synthetic-rehearsal.v1", self.root, match_id])[:15], 16)
+
 
 def require_original_roster(owners, field):
-    original, *others = owners
-    if len(original) != 6 or any(ids != original for ids in others):
+    original, health, sport, life = owners
+    if len(original) != 6 or not (original == health == sport == life):
         raise ValueError("This rehearsal requires the same six original players")
-    if len(field) != 5 or not field <= original:
+    if len(field) != 5 or not field.issubset(original):
         raise ValueError("Five entrants must belong to this population")
 
 
@@ -125,17 +160,13 @@ def _week_inputs(server, plan, source):
     entrants = (*plan.field.direct_main_player_ids, *plan.field.qualification_player_ids)
     _check_players(life, entrants)
     world, health, checkpoint = _saved_context(server, head, tour)
-    owners = [_roster(owner) for owner in (world, health, checkpoint, life)]
+    owners = tuple(map(_roster, (world, health, checkpoint, life)))
     require_original_roster(owners, set(entrants))
     profiles = {p.player_id: p for p in health.players}
     inputs = Inputs(world, profiles, ticket.draw_seed, _reviewed_rules(packages))
     print("SAMPLE_REHEARSAL_SOURCE", checkpoint.schema_version, "sport", checkpoint.week.week,
           "health", health.week.week, "roster", len(owners[0]), flush=True)
-    baseline = Baseline(checkpoint.week, checkpoint.players, canonical_hash({
-        "scope": "synthetic_rehearsal.v1", "head": head, "plan": plan.parent,
-        "checkpoint": checkpoint.fingerprint, "health": health.fingerprint,
-    }))
-    return inputs, baseline, draw
+    return inputs, Baseline.from_saved(checkpoint, health, head, plan), draw
 
 
 def _participant(value, winners):
@@ -148,24 +179,18 @@ def _participant(value, winners):
 
 
 def resolve_pair(sources, winners):
-    pair = tuple(_participant(value, winners) for value in sources)
-    if len(pair) != 2 or len(set(pair)) != 2:
+    top, bottom = sources
+    a = _participant(top, winners)
+    b = _participant(bottom, winners)
+    if a == b:
         raise ValueError("Expected two different players")
-    return pair
+    return a, b
 
 
 def _play(inputs, baseline, node, ids):
-    a, b = continuation_projections(baseline, inputs.world, ids)
-    context = MatchContext(
-        match_id=node.match_id, player_a=canonical_participant(a),
-        player_b=canonical_participant(b), **inputs.rules,
-    )
-    health = EffectiveMatchHealthSnapshot.from_profiles(
-        player_a=inputs.health[ids[0]], player_b=inputs.health[ids[1]],
-    )
-    if any(p.numeric_calibration_required for p in health.player_profiles):
-        raise ValueError("Unresolved numeric Health effects")
-    seed = int(canonical_hash(["synthetic-rehearsal.v1", inputs.root, node.match_id])[:15], 16)
+    context = inputs.match_context(baseline, node.match_id, ids)
+    health = inputs.medical_input(ids)
+    seed = inputs.match_seed(node.match_id)
     anchor = canonical_hash([
         baseline.fingerprint, context.model_dump(mode="json"), health.fingerprint, seed,
     ])
@@ -178,7 +203,7 @@ def _play(inputs, baseline, node, ids):
 
 def slot_pairs(sources, winners):
     pairs = [resolve_pair(pair, winners) for pair in sources]
-    if len({pid for pair in pairs for pid in pair}) != 2 * len(pairs):
+    if len(set(chain.from_iterable(pairs))) != 2 * len(pairs):
         raise ValueError("A player cannot appear twice in a slot")
     return pairs
 
@@ -189,31 +214,26 @@ def _slot(inputs, baseline, nodes, played):
     games = {
         n.match_id: _play(inputs, baseline, n, ids) for n, ids in zip(nodes, pairs, strict=True)
     }
-    return games, _next_baseline(baseline, games)
+    return games, baseline.after_round(games)
 
 
-def _next_baseline(baseline, games):
-    ordered = tuple(games[key] for key in sorted(games))
-    players = terminal_players(baseline.players, ordered)
-    digest = canonical_hash({
-        "prior": baseline.fingerprint, "matches": [g.fingerprint for g in ordered],
-        "players": [p.model_dump(mode="json") for p in players],
-    })
-    return Baseline(baseline.week, players, digest)
+def _batches(draw, topology, week, reverse):
+    schedule = KnockoutRunSchedule.on_one_week(
+        week=week, qualification=(1,), main=(2, 3),
+    )
+    rows = plan_knockout_run_matches(draw=draw, schedule=schedule)["matches"]
+    nodes = {node.match_id: node for node in topology.plans}
+    for _, group in groupby(rows, key=lambda row: row["position"]["slot"]):
+        batch = [nodes[row["match_id"]] for row in group]
+        yield batch[::-1] if reverse else batch
 
 
 def rehearse(server, *, reverse):
     plan, source = read_plan(server)
     inputs, baseline, draw = _week_inputs(server, plan, source)
     topology = project_canonical_draw_nodes(draw=draw)
-    schedule = KnockoutRunSchedule.on_one_week(
-        week=baseline.week, qualification=(1,), main=(2, 3),
-    )
-    rows = plan_knockout_run_matches(draw=draw, schedule=schedule)["matches"]
-    nodes = {node.match_id: node for node in topology.plans}
     played = {}
-    for _, group in groupby(rows, key=lambda row: row["position"]["slot"]):
-        batch = [nodes[row["match_id"]] for row in group]
-        games, baseline = _slot(inputs, baseline, batch[::-1] if reverse else batch, played)
+    for batch in _batches(draw, topology, baseline.week, reverse):
+        games, baseline = _slot(inputs, baseline, batch, played)
         played.update(games)
     return plan, topology, played, baseline

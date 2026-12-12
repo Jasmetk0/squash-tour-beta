@@ -29,5 +29,9 @@
     "DEU": "Near-world-leading access, tradition, development and elite support; pre-reunification evidence is explicitly partial-current-territory.",
     "ISL": "High participation/access and strong small-country pathways, with competition depth bounded by population scale.",
     "SMR": "High local access/tradition and long institutional continuity, but shallow competition depth; professional-report absence is treated as unknown."
+  },
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024
   }
 }

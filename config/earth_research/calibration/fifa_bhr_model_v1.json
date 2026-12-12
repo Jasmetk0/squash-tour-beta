@@ -9,7 +9,7 @@
   "rating_scale": "country_ratings_1_10.v2",
   "evidence_rules": [
     "1955-1956 values are explicit pre-association estimates.",
-    "BFA establishment enters from 1957; Big Count from 2006.",
+    "BFA establishment enters from 1957; Big Count 2006 from 2007.",
     "No rankings or match outcomes are calibration targets."
   ],
   "anchor_values": {
@@ -52,5 +52,8 @@
     "afc-bfa-statutes-2023",
     "fifa-big-count-2006"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007
+  }
 }

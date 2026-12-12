@@ -495,6 +495,30 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
             installed_model = distributed_root / "generation/calibration" / filename
             assert built_model.read_bytes() == installed_model.read_bytes()
 
+        # Legacy histories retain integer spellings (7 vs 7.0) and UTF-8.
+        # Compare parsed files from the actual builder, including all 250 codes.
+        for code in bundle.research.countries:
+            rel = f"generation/country_histories/{code}.json"
+            assert json.loads((output / rel).read_bytes()) == json.loads(
+                (distributed_root / rel).read_bytes()
+            ), code
+        installed = {}
+        for path in (distributed_root / "generation/calibration").glob("*.json"):
+            model = json.loads(path.read_bytes())
+            if "annual_report_years" in model:
+                key = model.get("model_id") or model["calibration_model_id"]
+                assert key not in installed
+                installed[key] = model
+        expected = {
+            key: model for key, model in bundle.calibration_models.items()
+            if "annual_report_years" in model
+        }
+        assert len(expected) == 127
+        assert installed == expected
+        for key, model in expected.items():
+            built = output / "generation/calibration" / f"{key}.json"
+            assert json.loads(built.read_bytes()) == model
+
         # The installed structural observations use compact JSON. Check the
         # exact data plus manifest bytes for every dataset tied to this seed.
         from scripts.normalize_fifa_structural_events import DEFAULT_SEED, build_datasets

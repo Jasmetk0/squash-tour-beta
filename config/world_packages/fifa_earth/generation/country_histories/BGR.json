@@ -6419,19 +6419,17 @@
         "squash_popularity": {
           "value": 7.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-bulgaria-profile",
-            "fifa-big-count-2006"
+            "uefa-bulgaria-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-bulgaria-history-v1#bgr-federation-founded-1923",
             "fifa-structural-uefa-bulgaria-history-v1#bgr-fifa-member-1924",
             "fifa-structural-uefa-bulgaria-history-v1#bgr-national-league-1937",
-            "fifa-structural-uefa-bulgaria-history-v1#bgr-uefa-member-1954",
-            "fifa-big-count-2006-all-players-v2#bulgaria"
+            "fifa-structural-uefa-bulgaria-history-v1#bgr-uefa-member-1954"
           ],
-          "rationale": "FIFA Earth Bulgaria squash_popularity estimate for 2006. Long institutional continuity is separated from measured 2006 participation, 2016 infrastructure and 2023 professional evidence. The rating is project-authored and historic results/rankings are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6440,20 +6438,17 @@
         "squash_access": {
           "value": 7.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-bulgaria-profile",
-            "fifa-big-count-2006"
+            "uefa-bulgaria-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-bulgaria-history-v1#bgr-federation-founded-1923",
             "fifa-structural-uefa-bulgaria-history-v1#bgr-fifa-member-1924",
             "fifa-structural-uefa-bulgaria-history-v1#bgr-national-league-1937",
-            "fifa-structural-uefa-bulgaria-history-v1#bgr-uefa-member-1954",
-            "fifa-big-count-2006-registered-v2#bulgaria",
-            "fifa-big-count-2006-clubs-v2#bulgaria"
+            "fifa-structural-uefa-bulgaria-history-v1#bgr-uefa-member-1954"
           ],
-          "rationale": "FIFA Earth Bulgaria squash_access estimate for 2006. Long institutional continuity is separated from measured 2006 participation, 2016 infrastructure and 2023 professional evidence. The rating is project-authored and historic results/rankings are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6462,20 +6457,17 @@
         "development_quality": {
           "value": 7.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-bulgaria-profile",
-            "fifa-big-count-2006"
+            "uefa-bulgaria-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-bulgaria-history-v1#bgr-federation-founded-1923",
             "fifa-structural-uefa-bulgaria-history-v1#bgr-fifa-member-1924",
             "fifa-structural-uefa-bulgaria-history-v1#bgr-national-league-1937",
-            "fifa-structural-uefa-bulgaria-history-v1#bgr-uefa-member-1954",
-            "fifa-big-count-2006-registered-v2#bulgaria",
-            "fifa-big-count-2006-clubs-v2#bulgaria"
+            "fifa-structural-uefa-bulgaria-history-v1#bgr-uefa-member-1954"
           ],
-          "rationale": "FIFA Earth Bulgaria development_quality estimate for 2006. Long institutional continuity is separated from measured 2006 participation, 2016 infrastructure and 2023 professional evidence. The rating is project-authored and historic results/rankings are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8773,20 +8765,17 @@
         "competition_quality": {
           "value": 7.9,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-bulgaria-profile",
-            "fifa-professional-2023"
+            "uefa-bulgaria-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-bulgaria-history-v1#bgr-federation-founded-1923",
             "fifa-structural-uefa-bulgaria-history-v1#bgr-fifa-member-1924",
             "fifa-structural-uefa-bulgaria-history-v1#bgr-national-league-1937",
-            "fifa-structural-uefa-bulgaria-history-v1#bgr-uefa-member-1954",
-            "fifa-professional-2023-players-v2#bulgaria-p212",
-            "fifa-professional-2023-clubs-v2#bulgaria-p212"
+            "fifa-structural-uefa-bulgaria-history-v1#bgr-uefa-member-1954"
           ],
-          "rationale": "FIFA Earth Bulgaria competition_quality estimate for 2023. Long institutional continuity is separated from measured 2006 participation, 2016 infrastructure and 2023 professional evidence. The rating is project-authored and historic results/rankings are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8795,21 +8784,18 @@
         "elite_support": {
           "value": 7.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "uefa-bulgaria-profile",
-            "fifa-professional-2023"
+            "uefa-bulgaria-profile"
           ],
           "observation_ids": [
             "fifa-structural-uefa-bulgaria-history-v1#bgr-federation-founded-1923",
             "fifa-structural-uefa-bulgaria-history-v1#bgr-fifa-member-1924",
             "fifa-structural-uefa-bulgaria-history-v1#bgr-national-league-1937",
             "fifa-structural-uefa-bulgaria-history-v1#bgr-uefa-member-1954",
-            "fifa-structural-uefa-bulgaria-history-v1#bgr-house-of-football-2016",
-            "fifa-professional-2023-players-v2#bulgaria-p212",
-            "fifa-professional-2023-clubs-v2#bulgaria-p212"
+            "fifa-structural-uefa-bulgaria-history-v1#bgr-house-of-football-2016"
           ],
-          "rationale": "FIFA Earth Bulgaria elite_support estimate for 2023. Long institutional continuity is separated from measured 2006 participation, 2016 infrastructure and 2023 professional evidence. The rating is project-authored and historic results/rankings are not tuning targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

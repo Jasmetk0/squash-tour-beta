@@ -5743,16 +5743,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-guinea-bissau-profile",
-            "fifa-big-count-2006"
+            "caf-guinea-bissau-profile"
           ],
           "observation_ids": [
             "fifa-structural-guinea-bissau-history-v1#gnb-created-1974",
             "fifa-structural-guinea-bissau-history-v1#gnb-fifa-1986",
-            "fifa-structural-guinea-bissau-history-v1#gnb-caf-1986",
-            "fifa-big-count-2006-all-players-v2#guinea-bissau"
+            "fifa-structural-guinea-bissau-history-v1#gnb-caf-1986"
           ],
-          "rationale": "FIFA Earth squash_popularity estimate for 2006. Guinea-Bissau evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5763,16 +5761,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-guinea-bissau-profile",
-            "fifa-big-count-2006"
+            "caf-guinea-bissau-profile"
           ],
           "observation_ids": [
             "fifa-structural-guinea-bissau-history-v1#gnb-created-1974",
             "fifa-structural-guinea-bissau-history-v1#gnb-fifa-1986",
-            "fifa-structural-guinea-bissau-history-v1#gnb-caf-1986",
-            "fifa-big-count-2006-all-players-v2#guinea-bissau"
+            "fifa-structural-guinea-bissau-history-v1#gnb-caf-1986"
           ],
-          "rationale": "FIFA Earth squash_access estimate for 2006. Guinea-Bissau evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5783,16 +5779,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-guinea-bissau-profile",
-            "fifa-big-count-2006"
+            "caf-guinea-bissau-profile"
           ],
           "observation_ids": [
             "fifa-structural-guinea-bissau-history-v1#gnb-created-1974",
             "fifa-structural-guinea-bissau-history-v1#gnb-fifa-1986",
-            "fifa-structural-guinea-bissau-history-v1#gnb-caf-1986",
-            "fifa-big-count-2006-all-players-v2#guinea-bissau"
+            "fifa-structural-guinea-bissau-history-v1#gnb-caf-1986"
           ],
-          "rationale": "FIFA Earth development_quality estimate for 2006. Guinea-Bissau evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5803,16 +5797,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-guinea-bissau-profile",
-            "fifa-big-count-2006"
+            "caf-guinea-bissau-profile"
           ],
           "observation_ids": [
             "fifa-structural-guinea-bissau-history-v1#gnb-created-1974",
             "fifa-structural-guinea-bissau-history-v1#gnb-fifa-1986",
-            "fifa-structural-guinea-bissau-history-v1#gnb-caf-1986",
-            "fifa-big-count-2006-all-players-v2#guinea-bissau"
+            "fifa-structural-guinea-bissau-history-v1#gnb-caf-1986"
           ],
-          "rationale": "FIFA Earth competition_quality estimate for 2006. Guinea-Bissau evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5823,16 +5815,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-guinea-bissau-profile",
-            "fifa-big-count-2006"
+            "caf-guinea-bissau-profile"
           ],
           "observation_ids": [
             "fifa-structural-guinea-bissau-history-v1#gnb-created-1974",
             "fifa-structural-guinea-bissau-history-v1#gnb-fifa-1986",
-            "fifa-structural-guinea-bissau-history-v1#gnb-caf-1986",
-            "fifa-big-count-2006-all-players-v2#guinea-bissau"
+            "fifa-structural-guinea-bissau-history-v1#gnb-caf-1986"
           ],
-          "rationale": "FIFA Earth elite_support estimate for 2006. Guinea-Bissau evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5843,16 +5833,14 @@
           "method": "derived_estimate",
           "confidence": "low",
           "source_ids": [
-            "caf-guinea-bissau-profile",
-            "fifa-big-count-2006"
+            "caf-guinea-bissau-profile"
           ],
           "observation_ids": [
             "fifa-structural-guinea-bissau-history-v1#gnb-created-1974",
             "fifa-structural-guinea-bissau-history-v1#gnb-fifa-1986",
-            "fifa-structural-guinea-bissau-history-v1#gnb-caf-1986",
-            "fifa-big-count-2006-all-players-v2#guinea-bissau"
+            "fifa-structural-guinea-bissau-history-v1#gnb-caf-1986"
           ],
-          "rationale": "FIFA Earth squash_tradition estimate for 2006. Guinea-Bissau evidence is time-gated; numeric ratings are project-authored 1-10 game estimates, not measured sport facts.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],

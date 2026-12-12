@@ -5960,17 +5960,15 @@
         "squash_popularity": {
           "value": 8.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-egypt-profile",
-            "fifa-big-count-2006"
+            "caf-egypt-profile"
           ],
           "observation_ids": [
             "fifa-structural-egypt-history-v1#egy-efa-created-1921",
-            "fifa-structural-egypt-history-v1#egy-fifa-affiliation-1923",
-            "fifa-big-count-2006-all-players-v2#egypt"
+            "fifa-structural-egypt-history-v1#egy-fifa-affiliation-1923"
           ],
-          "rationale": "FIFA Earth Egypt squash_popularity estimate for 2006. Deep EFA/FIFA continuity is separated from CAF membership, measured 2006 participation, 2021 federation infrastructure and 2023 professional depth. The value is project-authored and rankings/titles are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5979,18 +5977,15 @@
         "squash_access": {
           "value": 7.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-egypt-profile",
-            "fifa-big-count-2006"
+            "caf-egypt-profile"
           ],
           "observation_ids": [
             "fifa-structural-egypt-history-v1#egy-efa-created-1921",
-            "fifa-structural-egypt-history-v1#egy-fifa-affiliation-1923",
-            "fifa-big-count-2006-registered-v2#egypt",
-            "fifa-big-count-2006-clubs-v2#egypt"
+            "fifa-structural-egypt-history-v1#egy-fifa-affiliation-1923"
           ],
-          "rationale": "FIFA Earth Egypt squash_access estimate for 2006. Deep EFA/FIFA continuity is separated from CAF membership, measured 2006 participation, 2021 federation infrastructure and 2023 professional depth. The value is project-authored and rankings/titles are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -5999,18 +5994,15 @@
         "development_quality": {
           "value": 8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-egypt-profile",
-            "fifa-big-count-2006"
+            "caf-egypt-profile"
           ],
           "observation_ids": [
             "fifa-structural-egypt-history-v1#egy-efa-created-1921",
-            "fifa-structural-egypt-history-v1#egy-fifa-affiliation-1923",
-            "fifa-big-count-2006-registered-v2#egypt",
-            "fifa-big-count-2006-clubs-v2#egypt"
+            "fifa-structural-egypt-history-v1#egy-fifa-affiliation-1923"
           ],
-          "rationale": "FIFA Earth Egypt development_quality estimate for 2006. Deep EFA/FIFA continuity is separated from CAF membership, measured 2006 participation, 2021 federation infrastructure and 2023 professional depth. The value is project-authored and rankings/titles are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8148,19 +8140,16 @@
         "competition_quality": {
           "value": 8.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "caf-egypt-profile",
-            "fifa-professional-2023"
+            "caf-egypt-profile"
           ],
           "observation_ids": [
             "fifa-structural-egypt-history-v1#egy-efa-created-1921",
             "fifa-structural-egypt-history-v1#egy-fifa-affiliation-1923",
-            "fifa-structural-egypt-history-v1#egy-caf-affiliation-1957",
-            "fifa-professional-2023-players-v2#egypt-p85",
-            "fifa-professional-2023-clubs-v2#egypt-p85"
+            "fifa-structural-egypt-history-v1#egy-caf-affiliation-1957"
           ],
-          "rationale": "FIFA Earth Egypt competition_quality estimate for 2023. Deep EFA/FIFA continuity is separated from CAF membership, measured 2006 participation, 2021 federation infrastructure and 2023 professional depth. The value is project-authored and rankings/titles are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8169,21 +8158,18 @@
         "elite_support": {
           "value": 8.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "caf-egypt-profile",
-            "fifa-egypt-hq-2021",
-            "fifa-professional-2023"
+            "fifa-egypt-hq-2021"
           ],
           "observation_ids": [
             "fifa-structural-egypt-history-v1#egy-efa-created-1921",
             "fifa-structural-egypt-history-v1#egy-fifa-affiliation-1923",
             "fifa-structural-egypt-history-v1#egy-caf-affiliation-1957",
-            "fifa-structural-egypt-hq-2021-v1#egy-new-headquarters-2021",
-            "fifa-professional-2023-players-v2#egypt-p85",
-            "fifa-professional-2023-clubs-v2#egypt-p85"
+            "fifa-structural-egypt-hq-2021-v1#egy-new-headquarters-2021"
           ],
-          "rationale": "FIFA Earth Egypt elite_support estimate for 2023. Deep EFA/FIFA continuity is separated from CAF membership, measured 2006 participation, 2021 federation infrastructure and 2023 professional depth. The value is project-authored and rankings/titles are not targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

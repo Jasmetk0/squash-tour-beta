@@ -5513,16 +5513,14 @@
         "squash_popularity": {
           "value": 5.3,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-afghanistan-member-context-2026",
-            "fifa-big-count-2006"
+            "fifa-afghanistan-member-context-2026"
           ],
           "observation_ids": [
-            "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#afghanistan"
+            "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006.",
+          "rationale": "Low-confidence retrospective estimate for 2006. The earlier project baseline is the only context. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],
@@ -5531,16 +5529,14 @@
         "squash_access": {
           "value": 4.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-afghanistan-member-context-2026",
-            "fifa-big-count-2006"
+            "fifa-afghanistan-member-context-2026"
           ],
           "observation_ids": [
-            "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#afghanistan"
+            "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006.",
+          "rationale": "Low-confidence retrospective estimate for 2006. The earlier project baseline is the only context. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],
@@ -5549,16 +5545,14 @@
         "development_quality": {
           "value": 4.7,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-afghanistan-member-context-2026",
-            "fifa-big-count-2006"
+            "fifa-afghanistan-member-context-2026"
           ],
           "observation_ids": [
-            "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#afghanistan"
+            "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006.",
+          "rationale": "Low-confidence retrospective estimate for 2006. The earlier project baseline is the only context. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],
@@ -5567,16 +5561,14 @@
         "competition_quality": {
           "value": 4.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-afghanistan-member-context-2026",
-            "fifa-big-count-2006"
+            "fifa-afghanistan-member-context-2026"
           ],
           "observation_ids": [
-            "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#afghanistan"
+            "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006.",
+          "rationale": "Low-confidence retrospective estimate for 2006. The earlier project baseline is the only context. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],
@@ -5585,16 +5577,14 @@
         "elite_support": {
           "value": 4.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-afghanistan-member-context-2026",
-            "fifa-big-count-2006"
+            "fifa-afghanistan-member-context-2026"
           ],
           "observation_ids": [
-            "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#afghanistan"
+            "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006.",
+          "rationale": "Low-confidence retrospective estimate for 2006. The earlier project baseline is the only context. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],
@@ -5603,16 +5593,14 @@
         "squash_tradition": {
           "value": 5.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "fifa-afghanistan-member-context-2026",
-            "fifa-big-count-2006"
+            "fifa-afghanistan-member-context-2026"
           ],
           "observation_ids": [
-            "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#afghanistan"
+            "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006.",
+          "rationale": "Low-confidence retrospective estimate for 2006. The earlier project baseline is the only context. Big Count figures enter annual evidence in 2007.",
           "anchor_years": [
             2006
           ],
@@ -7547,18 +7535,16 @@
         "squash_popularity": {
           "value": 5.1,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "fifa-afghanistan-member-context-2026",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#afghanistan",
-            "fifa-professional-2023-clubs-v2#afghanistan-p18"
+            "fifa-big-count-2006-all-players-v2#afghanistan"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006 and the reported 12 professional clubs in FIFA Professional 2023; missing professional-player count remains missing and is never treated as zero.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7567,18 +7553,16 @@
         "squash_access": {
           "value": 4.3,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "fifa-afghanistan-member-context-2026",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#afghanistan",
-            "fifa-professional-2023-clubs-v2#afghanistan-p18"
+            "fifa-big-count-2006-all-players-v2#afghanistan"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006 and the reported 12 professional clubs in FIFA Professional 2023; missing professional-player count remains missing and is never treated as zero.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7587,18 +7571,16 @@
         "development_quality": {
           "value": 4.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "fifa-afghanistan-member-context-2026",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#afghanistan",
-            "fifa-professional-2023-clubs-v2#afghanistan-p18"
+            "fifa-big-count-2006-all-players-v2#afghanistan"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006 and the reported 12 professional clubs in FIFA Professional 2023; missing professional-player count remains missing and is never treated as zero.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7607,18 +7589,16 @@
         "competition_quality": {
           "value": 4.6,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "fifa-afghanistan-member-context-2026",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#afghanistan",
-            "fifa-professional-2023-clubs-v2#afghanistan-p18"
+            "fifa-big-count-2006-all-players-v2#afghanistan"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006 and the reported 12 professional clubs in FIFA Professional 2023; missing professional-player count remains missing and is never treated as zero.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7627,18 +7607,16 @@
         "elite_support": {
           "value": 4.1,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "fifa-afghanistan-member-context-2026",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#afghanistan",
-            "fifa-professional-2023-clubs-v2#afghanistan-p18"
+            "fifa-big-count-2006-all-players-v2#afghanistan"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006 and the reported 12 professional clubs in FIFA Professional 2023; missing professional-player count remains missing and is never treated as zero.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -7647,18 +7625,16 @@
         "squash_tradition": {
           "value": 5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
             "fifa-afghanistan-member-context-2026",
-            "fifa-big-count-2006",
-            "fifa-professional-2023"
+            "fifa-big-count-2006"
           ],
           "observation_ids": [
             "fifa-afghanistan-history-v1#afg-project-baseline-1955-2005",
-            "fifa-big-count-2006-all-players-v2#afghanistan",
-            "fifa-professional-2023-clubs-v2#afghanistan-p18"
+            "fifa-big-count-2006-all-players-v2#afghanistan"
           ],
-          "rationale": "Project-authored trajectory informed by Big Count 2006 and the reported 12 professional clubs in FIFA Professional 2023; missing professional-player count remains missing and is never treated as zero.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

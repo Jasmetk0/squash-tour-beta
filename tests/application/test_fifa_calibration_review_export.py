@@ -52,6 +52,11 @@ def test_fifa_calibration_review_export_is_self_consistent(tmp_path) -> None:
         detail["later_date_or_report_ratings"] + detail["overlapping_period_only_ratings"]
         == timing["rating_counts"].get("later_evidence", 0)
     )
+    # The original 847 survey-year ratings are fixed across all 250 histories.
+    # Keep period overlap visible, and fail if either kind of dated leak returns.
+    assert detail["later_date_or_report_ratings"] == 0
+    assert detail["later_report_by_source"] == {}
+    assert detail["later_observation_year_by_country"] == {}
     assert "ABW" not in detail["later_observation_year_by_country"]
     assert "SSD" not in detail["later_observation_year_by_country"]
     assert set(timing["citations_for_review"]).isdisjoint({

@@ -45,6 +45,7 @@ from scripts.materialize_fifa_europe_surveys import (
     build_histories as build_europe,
 )
 from scripts.materialize_fifa_pacific_histories import _check_input, research_files
+from scripts.migrate_fifa_survey_dates import BIG_COUNT, PRO_REPORT, migrate_history
 
 pytestmark = pytest.mark.pr_critical
 PROTOTYPE = ("FRO", "IND", "JPN", "MAR", "SEN", "USA", "ZAF")
@@ -55,8 +56,22 @@ ISLANDS = ("TON", "VUT", "WSM")
 FOUR = ("ARG", "AUS", "MEX", "NZL")
 AFRICA_ASIA = ("AGO", "BGD", "CIV", "CMR", "DZA", "ETH", "IRN", "IRQ", "JOR", "LBY", "TUN")
 ASSOCIATIONS = ("EST", "FIN", "HRV", "LTU", "LVA", "NOR", "POL", "ROU", "SVN", "UKR")
+REPORT_COHORT = (
+    "ABW", "AFG", "AIA", "ALB", "ARE", "ARM", "ATG", "AZE", "BDI", "BEN", "BFA", "BGR",
+    "BHR", "BHS", "BIH", "BLR", "BLZ", "BMU", "BOL", "BRA", "BRB", "BRN", "BTN", "BWA",
+    "CAN", "CHL", "CHN", "COL", "COM", "CPV", "CRI", "CUB", "CYM", "CYP", "CZE", "DEU",
+    "DJI", "DMA", "DOM", "EGY", "ERI", "ESP", "FRA", "GAB", "GEO", "GHA", "GIN", "GMB",
+    "GNB", "GNQ", "GRC", "GRD", "GTM", "GUY", "HND", "HTI", "HUN", "IRL", "ISL", "ISR",
+    "JAM", "KAZ", "KEN", "KGZ", "KHM", "KNA", "KOR", "KWT", "LAO", "LBN", "LBR", "LCA",
+    "LKA", "LSO", "LUX", "MDA", "MDG", "MDV", "MKD", "MLI", "MLT", "MMR", "MNG", "MOZ",
+    "MRT", "MUS", "MWI", "MYS", "NAM", "NER", "NGA", "NIC", "NPL", "OMN", "PAN", "PER",
+    "PRI", "PRY", "PSE", "QAT", "RWA", "SAU", "SLE", "SLV", "SMR", "SRB", "STP", "SUR",
+    "SVK", "SWZ", "SYC", "SYR", "TCA", "TCD", "TGO", "THA", "TJK", "TKM", "TTO", "TUR",
+    "TZA", "UGA", "URY", "UZB", "VCT", "VEN", "VGB", "VIR", "VNM", "YEM", "ZMB", "ZWE",
+)
 CODES = tuple(sorted(
     PROTOTYPE + EUROPE + PACIFIC + OCEANIA + ISLANDS + ("ECU",) + FOUR + AFRICA_ASIA + ASSOCIATIONS
+    + REPORT_COHORT
 ))
 
 
@@ -153,6 +168,7 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
     _check_ecuador(histories["ECU"])
     _check_four(histories)
     _check_africa_asia(histories)
+    _check_report_cohort(histories)
 
 
 def _check_four(histories):
@@ -778,3 +794,78 @@ def test_association_chronology_rejects_misdated_or_misattributed_context():
     for update in ({"source_page": 232}, {"numeric_value": None}):
         with pytest.raises(ValueError, match="invalid survey"):
             check_association("EST", "competition_quality", players.model_copy(update=update), {key: "EST"})
+
+
+def _check_report_cohort(histories):
+    # Independent d5388bc6 pin after excluding only the unreleased reports.
+    # Include the four Czech and Slovak fallbacks from the 2005 records.
+    combined = hashlib.sha256()
+    for code in REPORT_COHORT:
+        country = hashlib.sha256()
+        years = histories[code].years
+        for year in range(1955, 2027):
+            entry = years[year]
+            for name in GAME_ATTRIBUTE_NAMES:
+                rating = entry.ratings[name]
+                row = [
+                    code, year, entry.historical_entity, name, round(rating.value * 10),
+                    rating.anchor_years, rating.method, rating.calibration_model_id,
+                    rating.confidence, rating.source_ids, rating.observation_ids,
+                ]
+                country.update((json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+        combined.update(country.hexdigest().encode())
+    assert combined.hexdigest() == "e43eb3408c2649c2b8950c434b29ffcf514570c7fcb802509fb7764ca5192d59"
+
+
+def test_survey_boundaries_preserve_the_fields_of_each_association():
+    bundle = load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
+    histories = bundle.research.countries
+    _check_report_cohort(histories)
+    links = {BIG_COUNT: 0, PRO_REPORT: 0}
+    ratings = {BIG_COUNT: 0, PRO_REPORT: 0}
+    distinct = {BIG_COUNT: set(), PRO_REPORT: set()}
+    for code in REPORT_COHORT:
+        history = histories[code]
+        # Independently restore the withheld fields from the first report year.
+        # This leaves other events in the survey year untouched.
+        raw = history.model_dump(mode="json")
+        for source, year in ((BIG_COUNT, 2006), (PRO_REPORT, 2023)):
+            for name, rating in history.years[year + 1].ratings.items():
+                fields = [
+                    key for key in rating.observation_ids if bundle.observations[key].source_id == source
+                ]
+                if not fields:
+                    continue
+                model = bundle.calibration_models[rating.calibration_model_id]
+                assert model["annual_report_years"][source] == year + 1
+                distinct[source].update(fields)
+                ratings[source] += 1
+                earlier = raw["years"][str(year)]["ratings"][name]
+                assert earlier["confidence"] == "low"
+                assert source not in earlier["source_ids"]
+                assert not set(fields).intersection(earlier["observation_ids"])
+                if code in {"CZE", "SVK"}:
+                    assert earlier["observation_ids"] == history.years[2005].ratings[name].observation_ids
+                    earlier["source_ids"] = []
+                    earlier["observation_ids"] = []
+                earlier["source_ids"].append(source)
+                earlier["observation_ids"].extend(fields)
+                earlier.update(confidence="medium", rationale="survey year")
+        for source, count in migrate_history(code, raw).items():
+            links[source] += count
+        assert raw == history.model_dump(mode="json"), code
+        assert migrate_history(code, raw) == {}
+    assert links == {BIG_COUNT: 737, PRO_REPORT: 310}
+    assert ratings == {BIG_COUNT: 660, PRO_REPORT: 187}
+    assert {s: len(ids) for s, ids in distinct.items()} == {BIG_COUNT: 214, PRO_REPORT: 114}
+
+
+def test_migration_rejects_missing_context_and_survey_field_drift():
+    from scripts.migrate_fifa_survey_dates import _withhold
+
+    key = "fifa-big-count-2006-all-players-v2#aruba"
+    raw = {"observation_ids": [key], "source_ids": [BIG_COUNT]}
+    with pytest.raises(ValueError, match="missing reviewed fallback"):
+        _withhold("ABW", "squash_access", raw, BIG_COUNT, raw.copy())
+    with pytest.raises(ValueError, match="differ across report boundary"):
+        _withhold("CZE", "squash_access", raw, BIG_COUNT, {"observation_ids": []})

@@ -6188,18 +6188,16 @@
         "squash_popularity": {
           "value": 8.5,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "kfa-history",
-            "fifa-big-count-2006"
+            "kfa-history"
           ],
           "observation_ids": [
             "fifa-structural-kfa-history-v1#kor-association-founded-1933",
             "fifa-structural-kfa-history-v1#kor-fifa-member-1948",
-            "fifa-structural-kfa-history-v1#kor-afc-member-1954",
-            "fifa-big-count-2006-all-players-v2#korea-republic"
+            "fifa-structural-kfa-history-v1#kor-afc-member-1954"
           ],
-          "rationale": "FIFA Earth Korea Republic squash_popularity estimate for 2006. KFA institutional continuity is separated from the 1983 professional-league step, 2006 participation and 2023 professional-depth evidence. The value is project-authored and rankings/tournament results are not calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6208,19 +6206,16 @@
         "squash_access": {
           "value": 8.2,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "kfa-history",
-            "fifa-big-count-2006"
+            "kfa-history"
           ],
           "observation_ids": [
             "fifa-structural-kfa-history-v1#kor-association-founded-1933",
             "fifa-structural-kfa-history-v1#kor-fifa-member-1948",
-            "fifa-structural-kfa-history-v1#kor-afc-member-1954",
-            "fifa-big-count-2006-registered-v2#korea-republic",
-            "fifa-big-count-2006-clubs-v2#korea-republic"
+            "fifa-structural-kfa-history-v1#kor-afc-member-1954"
           ],
-          "rationale": "FIFA Earth Korea Republic squash_access estimate for 2006. KFA institutional continuity is separated from the 1983 professional-league step, 2006 participation and 2023 professional-depth evidence. The value is project-authored and rankings/tournament results are not calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -6229,20 +6224,17 @@
         "development_quality": {
           "value": 8.4,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "kfa-history",
-            "fifa-big-count-2006"
+            "kfa-history"
           ],
           "observation_ids": [
             "fifa-structural-kfa-history-v1#kor-association-founded-1933",
             "fifa-structural-kfa-history-v1#kor-fifa-member-1948",
             "fifa-structural-kfa-history-v1#kor-afc-member-1954",
-            "fifa-structural-kfa-history-v1#kor-professional-league-1983",
-            "fifa-big-count-2006-registered-v2#korea-republic",
-            "fifa-big-count-2006-clubs-v2#korea-republic"
+            "fifa-structural-kfa-history-v1#kor-professional-league-1983"
           ],
-          "rationale": "FIFA Earth Korea Republic development_quality estimate for 2006. KFA institutional continuity is separated from the 1983 professional-league step, 2006 participation and 2023 professional-depth evidence. The value is project-authored and rankings/tournament results are not calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2006. Big Count figures enter annual evidence in 2007. The retained context does not measure this rating.",
           "anchor_years": [
             2006
           ],
@@ -8472,20 +8464,17 @@
         "competition_quality": {
           "value": 8.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "kfa-history",
-            "fifa-professional-2023"
+            "kfa-history"
           ],
           "observation_ids": [
             "fifa-structural-kfa-history-v1#kor-association-founded-1933",
             "fifa-structural-kfa-history-v1#kor-fifa-member-1948",
             "fifa-structural-kfa-history-v1#kor-afc-member-1954",
-            "fifa-structural-kfa-history-v1#kor-professional-league-1983",
-            "fifa-professional-2023-players-v2#korea-republic-p36",
-            "fifa-professional-2023-clubs-v2#korea-republic-p36"
+            "fifa-structural-kfa-history-v1#kor-professional-league-1983"
           ],
-          "rationale": "FIFA Earth Korea Republic competition_quality estimate for 2023. KFA institutional continuity is separated from the 1983 professional-league step, 2006 participation and 2023 professional-depth evidence. The value is project-authored and rankings/tournament results are not calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],
@@ -8494,20 +8483,17 @@
         "elite_support": {
           "value": 8.8,
           "method": "derived_estimate",
-          "confidence": "medium",
+          "confidence": "low",
           "source_ids": [
-            "kfa-history",
-            "fifa-professional-2023"
+            "kfa-history"
           ],
           "observation_ids": [
             "fifa-structural-kfa-history-v1#kor-association-founded-1933",
             "fifa-structural-kfa-history-v1#kor-fifa-member-1948",
             "fifa-structural-kfa-history-v1#kor-afc-member-1954",
-            "fifa-structural-kfa-history-v1#kor-professional-league-1983",
-            "fifa-professional-2023-players-v2#korea-republic-p36",
-            "fifa-professional-2023-clubs-v2#korea-republic-p36"
+            "fifa-structural-kfa-history-v1#kor-professional-league-1983"
           ],
-          "rationale": "FIFA Earth Korea Republic elite_support estimate for 2023. KFA institutional continuity is separated from the 1983 professional-league step, 2006 participation and 2023 professional-depth evidence. The value is project-authored and rankings/tournament results are not calibration targets.",
+          "rationale": "Low-confidence retrospective estimate for 2023. The FIFA professional report enters annual evidence in 2024. The retained context does not measure this rating.",
           "anchor_years": [
             2023
           ],

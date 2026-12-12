@@ -9,7 +9,7 @@
   "rating_scale": "country_ratings_1_10.v2",
   "evidence_rules": [
     "Federation founding 1936 and FIFA affiliation 1937 predate the Earth window.",
-    "AFC entry is time-gated to 1970; Big Count to 2006.",
+    "AFC entry is time-gated to 1970; Big Count 2006 to 2007.",
     "Conflict effects are deliberately not claimed as independently quantified in this coverage-first baseline.",
     "No rankings or outcomes are calibration targets."
   ],
@@ -53,5 +53,8 @@
     "treccani-syria-football-2002",
     "fifa-big-count-2006"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "annual_report_years": {
+    "fifa-big-count-2006": 2007
+  }
 }

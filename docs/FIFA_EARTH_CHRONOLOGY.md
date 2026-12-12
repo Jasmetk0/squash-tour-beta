@@ -608,12 +608,42 @@ In this batch 507 lists change. There are 596 removals, including 426
 uses of the Ukrainian transition outside 1991, and 218 additions. The
 90 survey-affected ratings overlap with the Ukraine changes.
 
+### Remaining survey citations in 132 histories
+
+At [d5388bc6](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48988825105)
+the report-year check still flagged 847 ratings. All their original survey
+fields appear in exactly the same order the following year. This makes it
+possible to remove premature references without extending or replacing the
+underlying surveys. The date comes from the specific report being cited.
+
+| Report | First eligible year | Countries | Ratings | Removed links | Distinct survey records |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Big Count 2006, dated 31 May 2007](https://rtmag.co.il/images/FIFA_BIG_COUNT.pdf) | 2007 | 132 | 660 | 737 | 214 |
+| [Professional Football Report 2023, published 1 March 2024](https://inside.fifa.com/legal/news/fifa-publishes-professional-football-report-2023) | 2024 | 65 | 187 | 310 | 114 |
+
+In 843 ratings the remaining evidence supplies context. In 366 of these
+only a prior project baseline remains. In four ratings the original list
+would become empty. Use the existing Czech 1901 and Slovak 1938 association
+references already present in 2005 for 2006 popularity and access. Neither
+establishes participation numbers. All 847 estimates have low confidence,
+including 150 already low. The Czech and Slovak histories remain inline.
+The five research keys CHA, EQG, GAM, LES and SEY still map to TCD, GNQ,
+GMB, LSO and SYC respectively.
+
+The 127 affected models identify the first eligible years for the survey
+families they use. The bounds apply only to these survey reports. Serbia's
+2006 transition, Malaysia's 2023 statutes and their dated structural facts
+remain in place. Null fields stay missing. The six cases AFG, BEN, GAB,
+GIN, MLI and MUS also cite professional data for popularity, access and
+tradition from 2024. The relevance of those fields still needs review.
+This migration does not establish historical validity for those proxies.
+
 ### Combined result
 
-The 51 histories retain all 22,032 numeric values and their interpolation
+The 183 histories retain all 79,056 numeric values and their interpolation
 endpoints. Across the package there are 351 sources, 356 datasets and
 2,159 records including 100 project assumptions. All 108,000 ratings remain
-estimates (86,614 low and 21,386 medium). Of these, 27,320 have only project
+estimates (87,311 low and 20,689 medium). Of these, 27,320 have only project
 assumptions in their annual lists. This includes retrospective models with
 later calibration inputs.
 
@@ -623,16 +653,16 @@ The 217 referenced models cover 250 identities. Two source records have
 an access date of 3 October 2026, 311 fall on 4–7 October and 38 on
 12 December. These dates record retrieval. The simulation cutoff remains
 3 October. Publication bounds are checked separately where documented.
-Across the 51 reviewed histories, 11,025 lists changed, 1,568 confidence
+Across the 183 histories, 11,872 lists changed, 2,265 confidence
 labels fell from medium to low and none rose.
 
-The original screen flags 22,117 ratings. Of these, 21,270 have only
-overlapping periods and 847 cite a checked report too early (737 Big Count
-links and 310 professional links). No later point event remains under this
-screen. The ten European histories account for the reduction from 937.
+The original screen flags 21,270 ratings exclusively for overlapping
+periods. No later point event, period starting in the future or premature
+report remains under the documented bounds. Of those overlaps, 18,762 are
+explicit project baselines, 2,394 derived territorial contexts and 114 other
+cases. First publication remains unknown for many retrospective narratives.
 
-The realism audit flags 182 countries, up from 181. Estonia crosses the
-75% low-confidence threshold. The package still has 37 large jumps, 656
+The realism audit still flags 182 countries. The package still has 37 large jumps, 656
 long flat series, eight groups of identical paths within FIFA Earth and 31
 histories that match the comparison world. Correcting evidence dates leaves
 74,039 ratings with a later numerical endpoint. This is retrospective calibration.
@@ -715,7 +745,7 @@ The structural tests regenerate each dataset and manifest from the FIFA
 seed via `scripts.normalize_fifa_structural_events`. The package test checks
 the installed seed against its source and compares the rebuilt files byte
 for byte using the existing compact serialization for structural data and
-the original calibration filenames. The Run test selects the 51 reviewed
+the original calibration filenames. The Run test selects the 183 affected
 countries from the real document, saves to SQLite and reopens it. The first
 3,024 entries are compared with the original prototype. Only the explanatory
 text on the 1984 prototype anchor changed.
@@ -777,6 +807,39 @@ Ukrainian preceding-system ID outside 1991. Exclude the three new IDs
 when checking the rebuilt digest. The test checks their exact windows
 separately. Decimal half-up reproduces all 54 halfway cases. Run the
 European command once to generate the original eight and the new ten.
+
+To reproduce the last migration independently, export the pinned input
+directory into an empty working area. The migration writes 130 country
+files, the inline catalogue and 127 model files. It does not update the
+checkout. With the same `out` and `PYTHONPATH` as above, run
+
+```sh
+mkdir "$out/pre"
+git archive d5388bc6b1d392aca66e277de067d6ea8816216a config/earth_research | tar -x -C "$out/pre"
+python -m scripts.migrate_fifa_survey_dates \
+  --research "$out/pre/config/earth_research" --output "$out/changed"
+python - "$out/changed" <<'PY'
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+for path in root.rglob("*.json"):
+    reference = Path("config/earth_research") / path.relative_to(root)
+    if path.read_bytes() != reference.read_bytes():
+        raise SystemExit(f"Migration differs at {reference}")
+PY
+```
+
+The independent digest in `test_fifa_history_chronology.py` starts with
+the same input commit. In sorted country and year order, walk
+`GAME_ATTRIBUTE_NAMES`. Filter each report in its survey year, retain
+all other IDs in order, apply only the four 2005 fallbacks described above
+and set low confidence on changed ratings. Hash one compact UTF-8 JSON row
+per line containing code, year, historical entity, attribute name, integer
+tenths, anchor years, method, model ID, confidence, source IDs and observation
+IDs. Hash the concatenated hex digests of the 132 countries. The same check
+runs on research and on the reopened Run. Compare builder output as parsed
+JSON for these legacy files because integral floats and Unicode escapes may
+differ in storage. The existing byte checks on earlier batches still apply.
 
 A changed fingerprint can conflict with an older import of the same built-in
 version. No historical replacement or automatic migration is requested.

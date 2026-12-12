@@ -1,0 +1,17 @@
+{"op": "open", "wall": 9.5629, "blocks": 2848468, "VmHWM": 580024, "VmRSS": 573372, "counters": {"blobs_read": 342, "blobs_written": 0, "bloom_positive": 0, "bytes_read": 55575557, "bytes_written": 0, "headers_read": 1, "index_hits": 0, "index_misses": 0, "scans": 0, "segments_loaded": 0}}
+snaps 16 16 1 1612748 391
+{"action": "next-slot", "name": "s1w6-slot-1", "execute": 41.0493, "execute_cpu": 25.7935, "save": 0.8716, "timers": {"preview": 3.5301, "apply": 26.8627, "increment": 0.0002, "journal": 0.0041, "validate": 3.6995, "save": 0.8687}, "week": [1, 6], "events": 208, "receipts": 4229, "window": [2, 50, 32], "evicted": 0, "blocks": 7063691, "VmHWM": 1582196, "VmRSS": 1370380}
+{'slots': 1, 'matches': 64, 'restarts': 0, 'parent_fallback': 0, 'transfer_bytes': 158256734, 'seconds': 19.571675791004964, 'checked': 0, 'worker_hwm_mb': 1785} f867515482a6188e20df741ed07a60f7643d5c7523e04616fe0b579ccd5fcc4a
+experiment_gen2_season.py 393 step 1 1 0.066683956 41.049492579
+calendar_global_slot_service.py 83 prepare_global_slot 3 3 0.002076313 12.019029681000001
+calendar_official.py 23 _hash 64 64 0.0011677220000000002 0.586417697
+calendar_official.py 77 validate_local_consistency 25024 25024 0.303163049 0.456454222
+calendar_official.py 110 validate_snapshot 64 64 0.19013053900000002 1.9536706620000002
+calendar_global_slots.py 1035 freeze_slot 3 3 0.01095663 11.937460445000001
+calendar_tour.py 203 validate_sources 64 64 0.0035264780000000004 2.9213310430000003
+draw_authority.py 1003 _fingerprint 64 64 7.1476e-05 0.001352359
+entry_field.py 356 build_initial 64 64 0.0032051130000000003 2.864094666
+entry_field.py 699 _fingerprint 192 192 0.000861732 0.007097403
+ranking_snapshot_authority.py 67 _fingerprint 80 80 0.033405376 1.279647278
+parallel_slots.py 100 _run_chunks 1 1 6.337500000000001e-05 15.516209906
+runtime_l5.py 818 _validate_tour 1 1 0.007513447 3.401322776

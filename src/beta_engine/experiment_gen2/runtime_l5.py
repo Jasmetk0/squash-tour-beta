@@ -293,6 +293,7 @@ class L5Runtime(L2Runtime):
         if not runtime_l2.INCR or runtime_l2.CHECK:
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
+        self.slot_ranking = os.environ.get("G2_SLOT_RANKING") == "1"
         self.k27_enabled = os.environ.get("G2_K27") == "1"
         if self.k27_enabled and (not enabled() or LIFE_WINDOW):
             raise G2Unsupported("K-27 needs G2_L5=1 and no G2_L5_LIFE override")
@@ -881,6 +882,24 @@ class L5Runtime(L2Runtime):
             with self._patches({}):
                 return super().transition_blockers(season=season)
         return super().transition_blockers(season=season)
+
+    def preview(self, command):
+        if self.slot_ranking and command.action in {"next-slot", "next-match"}:
+            from beta_engine.experiment_gen2.slot_ranking import scope
+
+            with scope():
+                return super().preview(command)
+        return super().preview(command)
+
+    def execute(self, request_json, *, journal=True):
+        if self.slot_ranking and isinstance(request_json, dict):
+            command = request_json.get("command")
+            if isinstance(command, dict) and command.get("action") in ("next-slot", "next-match"):
+                from beta_engine.experiment_gen2.slot_ranking import scope
+
+                with scope():
+                    return super().execute(request_json, journal=journal)
+        return super().execute(request_json, journal=journal)
 
     def _preview_slot(self, command):
         if self.closed_has("cmd:" + command.command_id):

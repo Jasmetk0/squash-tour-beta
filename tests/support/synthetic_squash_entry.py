@@ -89,8 +89,7 @@ def _check_native(tour, event_id, dates):
     actual = native.edition.week, native.edition.announcement_week
     if actual != (dates["play"], dates["announcement"]):
         raise ValueError("The native Edition dates differ from the Calendar")
-    if native.submissions or native.field is not None:
-        raise ValueError("Expected an unfilled native Edition")
+    return native
 
 
 def _announced(tour, week):
@@ -98,13 +97,20 @@ def _announced(tour, week):
             for event_id in t.public_event.get("announced_edition_ids", [])}
 
 
-def saved_schedule(packages, tour):
+def announced_schedule(packages, tour):
     event, timing = read_windows(packages)
     plan = recover_leaf(packages, EARLY.package, 1)
     dates = resolve_plan(plan, timing)
-    _check_native(tour, event.event_id, dates)
+    native = _check_native(tour, event.event_id, dates)
     if event.event_id not in _announced(tour, dates["announcement"]):
         raise ValueError("No matching public announcement")
+    return native, dates
+
+
+def saved_schedule(packages, tour):
+    native, dates = announced_schedule(packages, tour)
+    if native.submissions or native.field is not None:
+        raise ValueError("Expected an unfilled native Edition")
     return dates
 
 
@@ -141,7 +147,7 @@ def propose(server, request):
     return field_rows((_proposal_batch(inputs, request),), inputs[1].week.calendar)
 
 
-def exact_publication(rankings, published):
+def exact_publication(rankings, published, *, command_id="synthetic-window-review"):
     if published is None:
         raise ValueError("A publication must be specified")
     found = [r for r in rankings if r.week == ranking_week(published)]
@@ -150,7 +156,7 @@ def exact_publication(rankings, published):
     return TournamentRankingSnapshotAuthority(
         **EVENT, schema_version="tournament_ranking_snapshot_authority.v2",
         ranking_week=published, ranking_snapshot=found[0],
-        adopted_by_command_id="synthetic-window-review",
+        adopted_by_command_id=command_id,
     )
 
 

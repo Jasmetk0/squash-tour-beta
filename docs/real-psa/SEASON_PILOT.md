@@ -832,3 +832,48 @@ Tři kratší kontroly záměrně vyvolají konflikt druhého člena dávky.
 Jde o změněný obsah pod stejným ID, pozdější uložený vstup a jiné
 rozhodnutí ve stejném slotu. Už uvnitř transakce musí být ověřitelné,
 že se neuložil ani první člen nebo jeho záznam vstupu.
+
+## Přihlášky ve třech týdnech přes testovací Admin
+
+[Scénář live](../../tests/api/test_synthetic_squash_live.py) používá jiný
+dočasný Run než zkouška vracení transakcí. Příkaz `sample-submit-window`
+existuje pouze na dvou [testovacích trasách](../../tests/support/synthetic_squash_live.py)
+přidaných k místnímu serveru v prvních třech procesech. Běžný Admin
+`submit` ve všech třech termínech stále vrací 409. Žádná úprava
+produkčních tras, typů balíčků, schématu SQLite ani dat Real World.
+
+```sh
+python -m pytest -s -ra tests/api/test_synthetic_squash_live.py
+```
+
+| Proces | Operace v samostatném testovacím Runu |
+| --- | --- |
+| 1 | Import a Save kalendáře, šest vygenerovaných hráčů, ohlášení W3, dvě přihlášky do Main ve W4 bez znalosti bodů z W4. |
+| 2 | Obnova W4. Po kontrolním turnaji W4 další tři přihlášky do Main ve W5. Stejný příkaz připne právě vydaný žebříček. |
+| 3 | Obnova W5. Odmítnutí opakované přihlášky hráče Main. Jedna přihláška do kvalifikace ve W6. |
+| 4 | Běžný server bez doplněných tras. Obnova W6 a kontrola uzávěrky. Ve W7 výpočet obsazení i losu, odehrání druhého kontrolního turnaje a přechod do W8. |
+| 5 | Běžný server nad stejným souborem. Po publikaci W8 opětovné sestavení obsazení a losu z W5 bez zápisu. |
+
+Testovací služba odvozuje termíny ze Saved balíčku, kontroluje oznámení,
+hráče a jejich Turn Pro k datu dané přihlášky. Přijímá jeden celý slot
+na týden. Výběr hráčů dělá test. Nejde o rozhodování AI ani o pravidla PSA.
+Pro každou dávku používá kontrolu Preview, transakci Execute, potvrzenku
+a kontrolu výsledné Tour z `CalendarTourService`. Ve stejné transakci
+přidá řádky v2 do úložiště přihlášek a příslušné edice. Nevytváří
+další první vstup na Tour. Po chybě vložené až za zápis Tour se musí
+shodovat celý výpis SQLite. Po úspěchu zůstává Viewer až do běžného
+ručního Save stejný. Opakování potvrzeného požadavku nesmí měnit stav.
+
+[Kontrola historie](../../tests/support/synthetic_squash_live_replay.py)
+projde uložené revize. Z rodiče každého příkazu znovu sestaví náhled
+a porovná otisk, dávku, výsledek, celý následující stav Tour, balíčky,
+životní cyklus a záznamy o vstupu. Přihlášky v edici musí souhlasit
+s komponentou Save a živou tabulkou SQLite. Kontrolu významu testovacího
+příkazu provádí test. Běžný engine zná jeho uložené komponenty.
+
+**Další překážka** nastává u schválení pole. Validátor uložené
+`CalendarEditionAuthority` vyžaduje žebříček z týdne hry W8.
+Vazbu na W5 s připojeným polem odmítne. Nativní kapacita edice navíc
+neobsahuje postupové místo z kvalifikace. Tři přímá místa, dva hráči
+v kvalifikaci, jeden pod čarou a los s Q1 proto zůstávají výpočtem
+v paměti. Test pro tuto edici neukládá los, výsledky ani body.

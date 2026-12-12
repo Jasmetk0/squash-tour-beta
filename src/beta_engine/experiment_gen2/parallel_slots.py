@@ -18,6 +18,8 @@ write order is deterministic and independent of completion order).
 * Input (G2_PARALLEL_INPUT): full (default) or compact. Compact sends only the
   fields used by calculate_match, from the already validated parent slot.
   The parent keeps the full slot and continues to apply the normal checks.
+* Decode (G2_PARALLEL_DECODE): batch (default) or ready (strict JSON only).
+  A raw observer requires the original whole-slot callback before decoding.
 * Retry: a crashed worker (``BrokenProcessPool``) restarts the pool and the
   missing chunks are recomputed (deterministic: same seeds, same inputs);
   after ``MAX_RESTARTS`` the parent computes them itself.
@@ -34,7 +36,7 @@ import multiprocessing
 import os
 import pickle
 import time
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from concurrent.futures.process import BrokenProcessPool
 
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
@@ -108,6 +110,10 @@ class SlotPool:
         self.observer = None
         self.workers = workers
         self.mode = transfer()
+        decode = os.environ.get("G2_PARALLEL_DECODE", "batch")
+        if decode not in ("batch", "ready") or (decode == "ready" and self.mode != "json"):
+            raise ValueError("G2_PARALLEL_DECODE must be batch or ready (JSON only)")
+        self.decode_ready = decode == "ready"
         worker_input = os.environ.get("G2_PARALLEL_INPUT", "full")
         if worker_input not in ("full", "compact"):
             raise ValueError("G2_PARALLEL_INPUT must be full or compact")
@@ -165,6 +171,72 @@ class SlotPool:
                 self.close()
         return texts, missing
 
+    def _decode_chunk(self, chunk, pairs):
+        """Validate one complete JSON reply before publishing any of its matches."""
+        from beta_engine.domain.players.calendar_continuation_match import (
+            CalendarContinuationMatch,
+        )
+
+        if [mid for mid, _ in pairs] != chunk:
+            raise ValueError("Worker reply does not match the ordered chunk IDs")
+        results, size = {}, 0
+        for mid, text in pairs:
+            match = CalendarContinuationMatch.model_validate_json(text)
+            if match.match_id != mid:
+                raise ValueError("Decoded match ID differs from worker reply")
+            results[mid] = match
+            size += len(text.encode("utf-8"))
+        return results, size
+
+    def _decode_ready(self, wire, chunks):
+        """Release completed futures as we go. Publish replies in D's submission/retry order."""
+        pending = list(range(len(chunks)))
+        input_size = len(wire.encode("utf-8"))
+        results, output_size, errors = {}, 0, []
+        for _ in range(MAX_RESTARTS + 1):
+            if not pending:
+                break
+            pool = self._pool()
+            live, done = {}, {}
+            for i in pending:
+                try:
+                    live[pool.submit(_work, wire, chunks[i], self.mode, compact=self.compact_input)] = i
+                except BrokenProcessPool:
+                    break  # Collect already submitted work before retrying the rest.
+            for future in as_completed(live):
+                i = live.pop(future)
+                try:
+                    pairs = future.result()
+                except BrokenProcessPool:
+                    continue
+                finally:
+                    del future
+                self.stats["input_transfer_bytes"] += input_size
+                self.stats["transfer_bytes"] += input_size
+                try:
+                    done[i], size = self._decode_chunk(chunks[i], pairs)
+                    output_size += size
+                except ValueError as exc:
+                    # Complete transport accounting before raising the first invalid
+                    # reply in submission order. Never retry or fall back on bad data.
+                    done[i] = exc
+                finally:
+                    del pairs
+            for i in pending:
+                if i in done:
+                    if isinstance(done[i], ValueError):
+                        errors.append(done[i])
+                    else:
+                        results.update(done[i])
+            pending = [i for i in pending if i not in done]
+            if pending:
+                self.stats["restarts"] += 1
+                self.close()
+        if errors:
+            raise errors[0]
+        self.stats["transfer_bytes"] += output_size
+        return results, [chunks[i] for i in pending]
+
     def _check(self, slot, items, results, sequential):
         for item in items:
             if sequential(slot, item).model_dump_json() != results[item.match_id].model_dump_json():
@@ -186,19 +258,25 @@ class SlotPool:
         ids = [item.match_id for item in items]
         chunks = [ids[i::self.workers] for i in range(self.workers) if ids[i::self.workers]]
         wire = self._slot_json(slot, items)
-        texts, missing = self._run_chunks(wire, chunks)
-        if self.observer is not None:
-            self.observer(slot, items, wire, chunks, texts)
-        del wire
-        if self.mode == "pickle":
-            results = {mid: pickle.loads(data) for mid, data in texts.items()}
-            if any(type(m) is not CalendarContinuationMatch for m in results.values()):
-                raise TypeError("A worker returned something other than a CalendarContinuationMatch")
+        if self.decode_ready and self.observer is None:
+            if len(set(ids)) != len(ids):
+                raise ValueError("Duplicate requested match IDs")
+            results, missing = self._decode_ready(wire, chunks)
+            del wire
         else:
-            results = {mid: CalendarContinuationMatch.model_validate_json(text) for mid, text in texts.items()}
-        self.stats["transfer_bytes"] += sum(
-            len(t.encode("utf-8")) if isinstance(t, str) else len(t) for t in texts.values()
-        )
+            texts, missing = self._run_chunks(wire, chunks)
+            if self.observer is not None:
+                self.observer(slot, items, wire, chunks, texts)
+            del wire
+            if self.mode == "pickle":
+                results = {mid: pickle.loads(data) for mid, data in texts.items()}
+                if any(type(m) is not CalendarContinuationMatch for m in results.values()):
+                    raise TypeError("A worker returned something other than a CalendarContinuationMatch")
+            else:
+                results = {mid: CalendarContinuationMatch.model_validate_json(text) for mid, text in texts.items()}
+            self.stats["transfer_bytes"] += sum(
+                len(t.encode("utf-8")) if isinstance(t, str) else len(t) for t in texts.values()
+            )
         by_id = {item.match_id: item for item in items}
         for mid in (mid for chunk in missing for mid in chunk):  # the pool kept failing: the parent computes
             results[mid] = sequential(slot, by_id[mid])

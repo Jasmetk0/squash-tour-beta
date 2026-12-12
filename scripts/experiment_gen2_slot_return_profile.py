@@ -124,6 +124,19 @@ class Profile(pool.SlotPool):
         self.trace["raw"] = len({id(t) for t in values.values()})
         return texts, missing
 
+    def _decode_ready(self, wire, chunks):
+        self.trace["dispatch"] = stamp()
+        self.trace["decodes"] = []
+        result = super()._decode_ready(wire, chunks)
+        self.trace["collected"] = stamp()
+        return result
+
+    def _decode_chunk(self, chunk, pairs):
+        start = stamp()
+        result = super()._decode_chunk(chunk, pairs)
+        self.trace["decodes"].append({"start": start, "stop": stamp(), "ids": chunk})
+        return result
+
     def compute(self, *args):
         self.trace["compute"] = stamp()
         results = super().compute(*args)

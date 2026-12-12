@@ -1,7 +1,24 @@
 /** Contracts for source-backed, Run/Branch-owned Package preview/confirm. */
 export type RunSourcePackageKind = 'world' | 'calendar'
 
+export type CalendarDateReview = {
+  original_week: number
+  original_end_week: number
+  original_year: number | null
+  original_year_week: number | null
+  target_weeks_per_year: number
+  target_offset: number
+  target_week: number
+  target_end_week: number
+  target_year: number | null
+  target_year_week: number | null
+  explicit: boolean
+  blocker: string | null
+  dependencies: Record<string, { season_index: number; week: number }>
+}
+
 export type RunSourcePackagePreview = {
+  calendar_dates?: Record<string, CalendarDateReview>
   run_id: string
   branch_id: string
   saved_head_revision_id: string
@@ -25,6 +42,8 @@ export type RunSourcePackagePreview = {
 }
 
 export type RunSourcePackageConfirm = {
+  selected_entities?: string[]
+  calendar_weeks?: Record<string, number>
   command_id: string
   expected_head_revision_id: string
   expected_draft_version: number

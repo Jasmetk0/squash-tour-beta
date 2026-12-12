@@ -122,3 +122,29 @@ kontroluje 293 zápasů, 300 přidělení bodů a obnovu ve W6. Očekávaná dal
 překážka je `saved_draw_required:FAX-ACCEPT-WT-008`. Pro 008–010 bude
 potřeba samostatná verze se skutečnou historií přes hranici W1, včetně
 publikace YW36 a rozhodnutí za běhu. Tato verze jejich podklady nevytváří.
+
+## Poslední Main před W1
+
+Pro novou testovací kopii lze místo `history-seven` zvolit `history-eight-main`.
+Oba příkazy vyžadují původní čistý pár balíčků. Při opakování nad již připravenou
+historií systém vrátí 409. Dosavadní plány v1 až v3 zůstávají samostatné.
+V nové verzi `fax_test_following.v4` řídí Main Edice 008 stejný postup jako
+předchozí přihlášky. Oznámení je YW34, zahájení Main YW35 a uzávěrka YW36.
+Publikace YW36 využívá dokončené podklady do YW35 a pořadí předchozího týdne.
+Neobsahuje odhad odehraných výsledků ani bodů do Race.
+
+Předstartovní příkaz končí před první operací ve W1. Ověřená historie obsahuje
+pouze Main 008. Teprve ze skutečného uloženého Runu ve W1 má vzniknout Q a po
+uzávěrce mohou následovat dvě nominace WC. Dokud tato část chybí, přechod týdne
+vrací `live_qualification_required:FAX-ACCEPT-WT-008`. Los 008 patří do W5
+a zápasy do W6. Příprava 009–011 přes počátek hry a oznámení 012 zůstávají
+samostatnou prací. Uloženou v4 nepovažujte za dokončenou sezonu.
+
+Samostatná kontrola ve workflow FAX vytváří 1 000 hráčů, ověřuje původní
+přihlášky, načte všech šest publikací YW31–36, uloží nativní W1 a v novém
+procesu ověří databázi, otisk vstupu pořadí, příznak chybějící Q i absenci
+předčasného losu a WC pro 008. Příkaz lze zopakovat lokálně z kořene repozitáře.
+
+```bash
+PYTHONPATH=src:. GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -sv tests/api/test_fax_native_eight_main.py
+```

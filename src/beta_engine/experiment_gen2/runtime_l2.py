@@ -792,10 +792,13 @@ class L2Runtime:
         stack.enter_context(mock.patch.object(health_module, "put_health", put_health))
         return stack
 
+    def _slot_decoder(self):
+        return None
+
     def preview(self, command):
         with self._step_scope():
             if command.action in {"next-slot", "next-match"}:
-                return self._preview_slot(command)
+                return self._preview_slot(command, self._slot_decoder())
             return self._preview_general(command)
 
     def _preview_general(self, command):
@@ -931,7 +934,7 @@ class L2Runtime:
                 mock.patch.object(health_module, "load_saved_health", saved_health):
             yield
 
-    def _preview_slot(self, command):
+    def _preview_slot(self, command, decoder):
         from beta_engine.application.calendar_global_slot_service import prepare_global_slot
         from beta_engine.application.native_full_simulation_closure import saved_native_closure
         from beta_engine.domain.run_packages import canonical_hash
@@ -948,7 +951,7 @@ class L2Runtime:
         if command.command_id in reserved:
             raise ValueError("Command ID collides with existing sporting history")
         slot, impact = prepare_global_slot(None, self._ctx(), state, command, signed=self.signed,
-                                           native_inputs=self._native_inputs())
+                                           native_inputs=self._native_inputs(), _decoder=decoder)
         preview = {"schema_version": "calendar_tour_command_preview.v1", "run_id": self.run_id,
                    "branch_id": self.branch_id, "command": command.model_dump(mode="json"),
                    "week": cp.week.model_dump(mode="json"), "edition": None, "impact": impact}
@@ -968,17 +971,19 @@ class L2Runtime:
                 raise ValueError("Command ID already has a different payload or confirmation")
             return found.result
         captured = {}
+        decoder = None
         with self._step_scope():
             with self._timed("preview"):
                 if command.action in {"next-slot", "next-match"}:
-                    preview, slot = self._preview_slot(command)
+                    decoder = self._slot_decoder()
+                    preview, slot = self._preview_slot(command, decoder)
                 else:
                     preview, ctx, state, authority, transition_successor = self._preview_general(command)
             if preview["preview_fingerprint"] != request.expected_preview_fingerprint:
                 raise ValueError("Confirmation is stale; review the current inputs again")
             with self._timed("apply"):
                 if command.action in {"next-slot", "next-match"}:
-                    planned, result, successor = self._apply_slot(command, preview, slot)
+                    planned, result, successor = self._apply_slot(command, preview, slot, decoder)
                     captured["checkpoint"] = [successor]
                 else:
                     try:
@@ -999,20 +1004,22 @@ class L2Runtime:
             with self._timed("journal"):
                 self._journal(request.model_dump(mode="json"), change)
         self.mirror.session.commit()
-        self._accept(tour, captured, change)
+        self._accept(tour, captured, change, decoder)
         self.pending.append((request.model_dump(mode="json"), change))
         self.draft_version += 1
         return result
 
-    def _apply_slot(self, command, preview, slot):
+    def _apply_slot(self, command, preview, slot, decoder):
         from beta_engine.application.calendar_global_slot_service import apply_global_slot
         from beta_engine.domain.tournaments.calendar_global_slots import accept_slot
 
         match_id = preview["impact"]["selected_match_ids"][0] if command.action == "next-match" else None
-        successor, _completed = accept_slot(self.cp, slot, match_id=match_id)
+        pool = getattr(self.store, "slot_pool", None)
+        accept = pool.accept_slot if pool is not None else accept_slot
+        successor, _completed = accept(self.cp, slot, match_id=match_id)
         life, source = self._native_inputs()
         planned, result = apply_global_slot(None, self._ctx(), self.state, command, persist=False,
-                                            native_inputs=(life, source, (slot, successor)))
+                                            native_inputs=(life, source, (slot, successor)), _decoder=decoder)
         return planned, result, successor
 
     # ------------------------------------------------------------- increments
@@ -1110,7 +1117,7 @@ class L2Runtime:
             return max(self.lifecycle) if self.lifecycle else -1
         return self.health.week.ordinal if self.health is not None else -1
 
-    def _accept(self, tour, captured, change):
+    def _accept(self, tour, captured, change, decoder=None):
         """Make the computed increment the runtime's draft state."""
         from beta_engine.infrastructure.db.player_health_state import _parse_health_json
 

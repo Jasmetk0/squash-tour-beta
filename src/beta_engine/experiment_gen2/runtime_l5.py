@@ -57,6 +57,7 @@ import heapq
 import json
 import os
 import time
+from threading import RLock
 from unittest import mock
 
 from beta_engine.experiment_gen2 import k27
@@ -282,6 +283,11 @@ class _MirrorMemo:
             self.last[key] = (rows, value)
             out[key] = value
         return out
+
+
+# Older L2/L5 projection and checkpoint adapters still temporarily replace
+# module attributes. Serialize those scopes across L5 runtimes in this process.
+_STEP_LOCK = RLock()
 
 
 class L5Runtime(L2Runtime):
@@ -599,7 +605,7 @@ class L5Runtime(L2Runtime):
     # ================================================================ production patches (one step)
     @contextlib.contextmanager
     def _step_scope(self):
-        with super()._step_scope(), self._l5_patches():
+        with _STEP_LOCK, super()._step_scope(), self._l5_patches():
             yield
 
     @contextlib.contextmanager
@@ -816,7 +822,7 @@ class L5Runtime(L2Runtime):
             results=results, previous=state.rankings[-1])
 
     # ---------------------------------------------------------------- K-23 window validation
-    def _validate_tour(self, planned):
+    def _validate_tour(self, planned, decoder=None):
         cls = type(planned)
         plan = _L5_PLANS.get(cls)
         if plan is None:
@@ -846,7 +852,9 @@ class L5Runtime(L2Runtime):
                 if not isinstance(element, types):
                     raise G2IntegrityError(f"Tour field {name} holds a foreign value")
                 if known.get(id(element)) is not element:
-                    element = type(element).model_validate_json(element.model_dump_json())
+                    text = element.model_dump_json()
+                    element = (type(element).model_validate_json(text) if decoder is None
+                               else decoder(type(element), text))
                     changed = True
                 out.append(element)
             if changed:
@@ -883,28 +891,17 @@ class L5Runtime(L2Runtime):
                 return super().transition_blockers(season=season)
         return super().transition_blockers(season=season)
 
-    def preview(self, command):
-        if self.slot_ranking and command.action in {"next-slot", "next-match"}:
-            from beta_engine.experiment_gen2.slot_ranking import scope
+    def _slot_decoder(self):
+        if self.slot_ranking:
+            from beta_engine.experiment_gen2.slot_ranking import SlotDecoder
 
-            with scope():
-                return super().preview(command)
-        return super().preview(command)
+            return SlotDecoder()
+        return None
 
-    def execute(self, request_json, *, journal=True):
-        if self.slot_ranking and isinstance(request_json, dict):
-            command = request_json.get("command")
-            if isinstance(command, dict) and command.get("action") in ("next-slot", "next-match"):
-                from beta_engine.experiment_gen2.slot_ranking import scope
-
-                with scope():
-                    return super().execute(request_json, journal=journal)
-        return super().execute(request_json, journal=journal)
-
-    def _preview_slot(self, command):
+    def _preview_slot(self, command, decoder):
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
-        return super()._preview_slot(command)
+        return super()._preview_slot(command, decoder)
 
     def _increment(self, tour, captured, command):
         change = {}
@@ -926,7 +923,7 @@ class L5Runtime(L2Runtime):
                 self._mirror_seen[name] = value
         return change
 
-    def _accept(self, tour, captured, change):
+    def _accept(self, tour, captured, change, decoder=None):
         from beta_engine.infrastructure.db.player_health_state import _parse_health_json
         from beta_engine.infrastructure.db.player_lifecycle_state import (
             _parse_lifecycle_json,
@@ -940,7 +937,7 @@ class L5Runtime(L2Runtime):
                 self.comp_texts[name] = value["text"]
                 self.payload["content"][name] = json.loads(value["text"])
         with self._timed("validate"), self._step_scope():
-            tour = self._validate_tour(tour)
+            tour = self._validate_tour(tour, decoder)
             self._validated = _tour_elements(tour)
         self.state = tour
         for state in captured.get("lifecycle", ()):

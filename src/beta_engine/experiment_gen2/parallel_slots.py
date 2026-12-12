@@ -2,9 +2,9 @@
 
 The matches of one slot are independent: production ``calculate_match(slot,
 item)`` is a pure function of the slot's frozen snapshot (players, health,
-projections) and the item's own seed. ``G2_PARALLEL=N`` (N >= 1) replaces
-``accept_slot`` by a wrapper that computes the selected matches in a pool of N
-worker processes and hands the results to the UNCHANGED production
+projections) and the item's own seed. ``G2_PARALLEL=N`` (N >= 1) selects
+a store-local wrapper that computes the selected matches in a pool of N
+worker processes and hands the results to the production
 ``accept_slot`` (which still runs every check and sorts by match id, so the
 write order is deterministic and independent of completion order).
 
@@ -48,7 +48,6 @@ from beta_engine.domain.tournaments.calendar_global_slots import (
 )
 
 MAX_RESTARTS = 2
-_installed = {}
 
 
 def _worker_init():
@@ -106,6 +105,7 @@ def _work(slot_json, ids, mode="json", *, compact=False):
 
 class SlotPool:
     def __init__(self, workers):
+        self.observer = None
         self.workers = workers
         self.mode = transfer()
         worker_input = os.environ.get("G2_PARALLEL_INPUT", "full")
@@ -178,12 +178,18 @@ class SlotPool:
 
     def compute(self, slot, items, sequential):
         """{match_id: CalendarContinuationMatch} of ``items`` (parallel, deterministic)."""
-        from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+        from beta_engine.domain.players.calendar_continuation_match import (
+            CalendarContinuationMatch,
+        )
 
         started = time.perf_counter()
         ids = [item.match_id for item in items]
         chunks = [ids[i::self.workers] for i in range(self.workers) if ids[i::self.workers]]
-        texts, missing = self._run_chunks(self._slot_json(slot, items), chunks)
+        wire = self._slot_json(slot, items)
+        texts, missing = self._run_chunks(wire, chunks)
+        if self.observer is not None:
+            self.observer(slot, items, wire, chunks, texts)
+        del wire
         if self.mode == "pickle":
             results = {mid: pickle.loads(data) for mid, data in texts.items()}
             if any(type(m) is not CalendarContinuationMatch for m in results.values()):
@@ -205,39 +211,24 @@ class SlotPool:
         self.stats["seconds"] += time.perf_counter() - started
         return results
 
+    def accept_slot(self, checkpoint, slot, *, match_id=None):
+        from beta_engine.domain.tournaments import calendar_global_slots as slots
 
-def install(workers):
-    """Route production ``accept_slot`` through a pool of ``workers`` processes."""
-    from beta_engine.domain.tournaments import calendar_global_slots as slots
-
-    if _installed:
-        return _installed["pool"]
-    original, sequential = slots.accept_slot, slots.calculate_match
-    pool = SlotPool(workers)
-
-    def accept_slot(checkpoint, slot, *, match_id=None):
         selected = [s for s in slot.remaining if match_id is None or s.match_id == match_id]
         walkovers = slots.pending_group_walkovers(checkpoint, slot) if selected else {}
         todo = [s for s in selected if s.match_id not in walkovers]
         if len(todo) < 2:
-            return original(checkpoint, slot, match_id=match_id)
-        results = pool.compute(slot, todo, sequential)
+            return slots.accept_slot(checkpoint, slot, match_id=match_id)
+        results = self.compute(slot, todo, slots.calculate_match)
 
-        def calculate_match(slot_, item):
-            found = results.pop(item.match_id, None) if slot_ is slot else None
-            return found if found is not None else sequential(slot_, item)
+        def lookup(source, item):
+            if source is not slot:
+                raise ValueError("Parallel match requested for another slot")
+            return results.pop(item.match_id)
 
-        slots.calculate_match = calculate_match
-        try:
-            return original(checkpoint, slot, match_id=match_id)
-        finally:
-            slots.calculate_match = sequential
-
-    slots.accept_slot = accept_slot
-    _installed.update(pool=pool, original=original)
-    return pool
+        return slots.accept_slot(checkpoint, slot, match_id=match_id, _calculate=lookup)
 
 
 def install_from_env():
     workers = int(os.environ.get("G2_PARALLEL", "0") or 0)
-    return install(workers) if workers >= 1 else None
+    return SlotPool(workers) if workers >= 1 else None

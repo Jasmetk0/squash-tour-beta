@@ -4,9 +4,12 @@ import argparse
 from contextlib import closing
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import sqlite3
+import subprocess
+import sys
 import time
 
 RUN = "run-216ef1fdd0e646678d64f2276fe5721f"
@@ -104,9 +107,9 @@ def production(database, output, source, report):
             (output / "adoption-command.txt").write_text(json.dumps(review), encoding="utf-8")
 
 
-def gen2(database, output, source, report):
+def gen2(database, output, report):
     from beta_engine.experiment_gen2.l2 import L2Store, import_run_l2
-    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store, migrate_from_l2
+    from beta_engine.experiment_gen2.runtime_l5 import migrate_from_l2
 
     l2_path = output / "import-l2.db"
     l5_path = output / "migrated-l5.db"
@@ -124,9 +127,24 @@ def gen2(database, output, source, report):
     report["migration_seconds"] = round(time.perf_counter() - start, 3)
     if migration["revision_id"] != REVISION:
         raise ValueError("L5 migration selected a different Saved HEAD")
+    report["stage"] = "gen2_restart_process"
+    report["process_id"] = os.getpid()
+    completed = subprocess.run(
+        [sys.executable, __file__, "gen2-reopen", str(database), str(output),
+         "--expected-source", str(output / "source.json")],
+        check=False,
+    )
+    if completed.returncode:
+        raise ValueError(f"Gen II reopen process returned {completed.returncode}")
+
+
+def gen2_reopen(output, source, report):
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
     report["stage"] = "gen2_reopen"
+    report["process_id"] = os.getpid()
     start = time.perf_counter()
-    with closing(L5Store(l5_path, run_id=RUN, read_only=True)) as store:
+    with closing(L5Store(output / "migrated-l5.db", run_id=RUN)) as store:
         with closing(L5Runtime.open(store, RUN, BRANCH, semantic=True, recover=False)) as runtime:
             report["reopen_seconds"] = round(time.perf_counter() - start, 3)
             view = runtime.tour_view()
@@ -157,7 +175,7 @@ def gen2(database, output, source, report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("engine", choices=("source", "production", "reference", "gen2"))
+    parser.add_argument("engine", choices=("source", "production", "reference", "gen2", "gen2-reopen"))
     parser.add_argument("database", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--expected-source", type=Path)
@@ -173,7 +191,9 @@ def main():
         if args.engine in ("production", "reference"):
             production(args.database, args.output, source, report)
         elif args.engine == "gen2":
-            gen2(args.database, args.output, source, report)
+            gen2(args.database, args.output, report)
+        elif args.engine == "gen2-reopen":
+            gen2_reopen(args.output, source, report)
         report["passed"] = True
     except Exception as error:
         report["error"] = f"{type(error).__name__}: {error}"

@@ -67,7 +67,7 @@ def measure(args):
                 if rows[0]:
                     assert len({id(r) for r in rows}) == (1 if self.rt.slot_ranking else editions)
             if action.endswith("transition"):
-                self.transition += result["execute"]
+                self.transition_s += result["execute"]
             if action == "confirm-result":
                 self.confirmed += 1
             proof.append(["step", action, name, self.rt.cp_fp, self.rt.tour_fingerprint])
@@ -103,7 +103,7 @@ def measure(args):
 
         def run_one(self, index):
             self.commands = self.saves = self.confirmed = 0
-            self.save_seconds = self.slot_seconds = self.transition = self.observation = 0.0
+            self.save_seconds = self.slot_seconds = self.transition_s = self.observation = 0.0
             self.wire = []
             before = dict(self.pool.stats)
             wall, cpu = time.perf_counter(), time.process_time()
@@ -112,7 +112,7 @@ def measure(args):
             else:
                 if not self.play_week():
                     raise RuntimeError(self.out.getvalue()[-500:])
-                assert self.confirmed == editions and self.transition > 0
+                assert self.confirmed == editions and self.transition_s > 0
                 assert len(self.rt._saved_life) == len(self.rt._saved_health) == 1
             wall, cpu = time.perf_counter() - wall, time.process_time() - cpu
             after = self.pool.stats
@@ -123,7 +123,7 @@ def measure(args):
             saved = state(self.rt)
             proof.append(["end", *saved])
             emit("part", index=index, wall=wall, cpu=cpu, saves=self.saves, save=self.save_seconds,
-                 commands=self.commands, transition=self.transition, slots=self.slot_seconds,
+                 commands=self.commands, transition=self.transition_s, slots=self.slot_seconds,
                  observation=self.observation, wire=self.wire, proof=proof, pool=after,
                  hwm_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
             proof.clear()

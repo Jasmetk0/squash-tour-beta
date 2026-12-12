@@ -13,7 +13,11 @@ Main plánován na 24.6.–7.7.1991 místně; dobový Washington Post 24.6. potv
 
 ### H — Harmonogram
 
-Nominální posloupnost R128/R64/R32/R16/QF/SF/F; Q1/Q2/Q3 dle oficiálních losů. Doložený původní plán: Main začátek 24.6., volno v prostřední neděli 30.6., konec 7.7. Skutečnost: první den zásadně narušen deštěm; pořadatel rozhodl o mimořádném hraní v neděli 30.6., poprvé v historii. LA Times 28.–30.6. potvrzuje změnu; Washington Post 3.7. potvrzuje R16 dne 2.7.; UPI 4.7. potvrzuje QF 4.7. a oznámené SF 5.7.; LA Times 4.7. označuje tento den za dohánění zpoždění. Nezaměňovat posunutý skutečný program s původním plánem. Úplná nominální denní okna každého Main a Q kola nezískána.
+Nominální posloupnost R128/R64/R32/R16/QF/SF/F; Q1/Q2/Q3 dle oficiálních losů. Doložený původní plán: Main začátek 24.6., volno v prostřední neděli 30.6., konec 7.7. Skutečnost: první den 24. 6. byl kvůli dešti zcela zrušen. Pořadatel rozhodl o mimořádném hraní v neděli 30.6., poprvé v historii. LA Times 28.–30.6. potvrzuje změnu; Washington Post 3.7. potvrzuje R16 dne 2.7.; UPI 4.7. potvrzuje QF 4.7. a oznámené SF 5.7.; LA Times 4.7. označuje tento den za dohánění zpoždění. Nezaměňovat posunutý skutečný program s původním plánem. Úplná nominální denní okna každého Main a Q kola nezískána.
+
+**Původní začátek a přeložení, 12. 12. 2026.** [Los Angeles Times 24. 6.](https://www.latimes.com/archives/la-xpm-1991-06-24-sp-877-story.html) potvrzují pro pondělí první mužský zápas na centrálním kurtu. [Pořadatel, s. 363–365, řádek 1991 a poznámka 6](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=364) a [Washington Post, vydání 25. 6.](https://www.washingtonpost.com/archive/sports/1991/06/25/wimbledon-is-all-wet-on-day-1/c185ac48-6bed-4a46-b5d7-5f2ce0203bbb/) vysvětlují přesun. V úterý 25. 6. se toto utkání hrálo jako druhé po úvodním ženském singlu. Úterní pořadí tedy nelze použít jako plán R128 pro pondělí.
+
+Podle [časového plánu pořadatele, s. 367](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=367) měl centrální kurt a kurt č. 1 běžně začínat ve 14:00 místního času. Výjimkami druhého týdne byly 1., 3. a 5. 7. ve 13:00. Kurty 2–17 měly prvních osm dnů začínat ve 12:30. Dřívější začátky ohlášené po pondělním dešti patří k opravám programu. Tyto časy neurčují začátky Q ani úplné rozložení kol mužské dvouhry.
 
 ### E — Vstup
 
@@ -41,6 +45,8 @@ Navíc avízo možného soupeře Johna McEnroea ve druhém kole odpovídá oběm
 | Formát | Main BO5; Q1/Q2 BO3, Q3 BO5 dle výsledků v originálních pavoucích |
 
 Oba oficiální historické losy získány a vizuálně ověřeny, geometrie i počty seedů a postupů přímo doloženy. Skutečné WC/LL a jednotlivé skreče evidovat odděleně od nominální geometrie. Q WC nominální předpis patří do otevřené oblasti E.
+
+**Rozmístění 32 nasazených v Q, 12. 12. 2026.** [Archivní Q, s. 1](https://assets.wimbledon.com/archive/draws/pdfs/draws/1991_QS_A4.pdf#page=1) má na první pozici každé sekce nasazeného s číslem sekce. Poslední místa sousedních sekcí tvoří po dvojicích skupiny 31–32, 29–30 až 17–18. Čtyřikrát je vyšší číslo v první sekci dvojice a čtyřikrát ve druhé. U osmi sekcí proto součet obou čísel není 33. Pevné párování podle tohoto součtu by změnilo obsazení. Z archivu nelze určit, zda se pořadí uvnitř dvojic losovalo.
 
 ### R — Dobový předpis
 

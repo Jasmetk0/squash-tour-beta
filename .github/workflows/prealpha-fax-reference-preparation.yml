@@ -16,6 +16,7 @@ on:
       - 'tests/application/test_fax_reference_entry_schedule.py'
       - '.github/requirements/fast-ci-linux.lock.txt'
       - 'src/beta_engine/application/fax_native_opening.py'
+      - 'src/beta_engine/application/fax_first_live_qualification.py'
       - 'src/beta_engine/domain/players/fax_sporting_root.py'
       - 'src/beta_engine/application/season_category_points_service.py'
       - 'src/beta_engine/application/calendar_package_run_adapter.py'

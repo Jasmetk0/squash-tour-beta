@@ -25,10 +25,12 @@ from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.run_packages import canonical_hash
 
+from beta_engine.experiment_gen2.fax_windows import CHAIN, EVENT_WEEK, LEGACY
+
 CLOCK = RunCalendar(61, 37, 2000, 2)
 
 
-def document(pair):
+def document(pair, *, chain=False):
     templates = TournamentTemplatesConfigService(
         config_path=Path("config/tournament_templates/mvp_templates.json")
     )
@@ -44,6 +46,10 @@ def document(pair):
         original = source.build_document(SEASON)
     selected = {17, 26, 18, 27} if pair else {17, 27}
     ids = {f"FAX-ACCEPT-WT-{i:03d}" for i in selected}
+    if chain:
+        if not pair:
+            raise ValueError("Chain requires the initial pair")
+        ids = set(EVENT_WEEK)
     entities = []
     for entity in original.entities:
         if entity.source_entity_id in ids:
@@ -57,7 +63,7 @@ def document(pair):
         update={
             "entities": tuple(entities),
             "provenance": {
-                "adapter": "experiment.gen2.fax-w13.v1",
+                "adapter": CHAIN if chain else LEGACY,
                 "original": original.source_fingerprint,
                 "non_canonical_release_fixture": True,
                 "selected": sorted(ids),
@@ -66,7 +72,7 @@ def document(pair):
     )
 
 
-def bootstrap(path, population, pair):
+def bootstrap(path, population, pair, *, chain=False):
     from tests.api.test_calendar_tour_flow import (
         command,
         execute,
@@ -80,7 +86,7 @@ def bootstrap(path, population, pair):
         raise FileExistsError(path)
     _deterministic_ids("experiment-gen2-fax-entry")
     scope = {"run_id": "run", "branch_id": "branch"}
-    doc = document(pair)
+    doc = document(pair, chain=chain)
     with ApiServer(database_url=f"sqlite:///{path}") as server:
         repo, _ = setup(server, CLOCK, population)
         service = RunPackageService(repo)
@@ -130,5 +136,6 @@ if __name__ == "__main__":
     parser.add_argument("db", type=Path)
     parser.add_argument("--population", type=int, choices=(144, 1040), default=144)
     parser.add_argument("--pair", action="store_true")
+    parser.add_argument("--chain", action="store_true")
     args = parser.parse_args()
-    bootstrap(args.db, args.population, args.pair)
+    bootstrap(args.db, args.population, args.pair, chain=args.chain)

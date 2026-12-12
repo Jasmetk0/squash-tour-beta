@@ -58,7 +58,7 @@ def sha(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def run(folder, name, program, *args, workers=False, w21=False):
+def run(folder, name, program, *args, workers=False, w21=False, chain=False):
     env = {k: v for k, v in os.environ.items() if not k.startswith("G2_")}
     env.update(
         PYTHONPATH=os.pathsep.join(map(str, (ROOT / "src", ROOT / "scripts", ROOT))),
@@ -71,6 +71,8 @@ def run(folder, name, program, *args, workers=False, w21=False):
         BETA_ENGINE_NEW_RUN_SAVED_STORAGE="saved_v2",
         BETA_ENGINE_MATCH_WORKERS="0",
     )
+    if chain:
+        env["G2_FAX_CHAIN"] = "1"
     if w21:
         env["G2_FAX_W21"] = "1"
     if workers:

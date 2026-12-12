@@ -190,7 +190,7 @@ def _text(data):
 def adoption_input(rt, eid):
     week = rt.cp.week.week
     if (
-        week not in (12, 19)
+        rt.fax.stages.get(week) != "fax-draw"
         or rt.cp.week != position(rt, week)
         or eid not in rt.fax.ids(week + 1)
         or f"fax-w{week}" not in rt.receipt_ids

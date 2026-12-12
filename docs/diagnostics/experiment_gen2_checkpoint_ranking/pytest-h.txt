@@ -1,0 +1,219 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.16, pytest-9.1.1, pluggy-1.6.0
+rootdir: /workspace/work/validation
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collected 51 items
+
+tests/experiment_gen2/test_g2_checkpoint_ranking.py ..                   [  3%]
+tests/experiment_gen2/test_g2_compact_slot_worker.py .GEN2_WORKER_AB {"editions": 2, "match_digest": "d9ee1831b8cf416f8f9849bc960e1575901d4f96b6f6f798dbaf152b603b7b4a", "matches": 4, "median_ms": {"compact": 356.30999999999995, "full": 227.16500000000002}, "parent": {"freeze_ms": 5.0, "prepare_ms": 6.07}, "players": 8, "samples": {"compact": [{"input_bytes": 72456, "wall_ms": 192.06}, {"input_bytes": 72456, "wall_ms": 520.56}], "full": [{"input_bytes": 101654, "wall_ms": 194.34}, {"input_bytes": 101654, "wall_ms": 259.99}]}, "snapshot_fingerprint": "a7cbae9d5b5f31782e4fdd3df48d96bc7a2f52c691d16246f080b018998bd5c8", "workers": 2}
+..GEN2_WORKER_AB {"editions": 8, "match_digest": "51f538eb0e9540f18a01c9a09af34b283f6db51ff85fbf97f4aa5f12f2bc2d39", "matches": 16, "median_ms": {"compact": 1527.96, "full": 1645.225}, "parent": {"freeze_ms": 16.54, "prepare_ms": 19.42}, "players": 32, "samples": {"compact": [{"input_bytes": 286638, "wall_ms": 1355.85}, {"input_bytes": 286638, "wall_ms": 1700.07}], "full": [{"input_bytes": 402872, "wall_ms": 1474.19}, {"input_bytes": 402872, "wall_ms": 1816.26}]}, "snapshot_fingerprint": "8c2d30d6e6d0449c23286777c06513977283fb1adb67d4b188315fe0eafc8c2a", "workers": 2}
+.                [ 11%]
+tests/experiment_gen2/test_g2_k27.py .........................           [ 60%]
+tests/experiment_gen2/test_g2_l2z.py .......                             [ 74%]
+tests/experiment_gen2/test_g2_ledger.py .........                        [ 92%]
+tests/experiment_gen2/test_g2_restore_rules.py ...                       [ 98%]
+tests/experiment_gen2/test_g2_slot_isolation.py .                        [100%]
+
+=============================== warnings summary ===============================
+tests/experiment_gen2/test_g2_compact_slot_worker.py: 106 warnings
+tests/experiment_gen2/test_g2_k27.py: 94 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 64 warnings
+  /workspace/.runtimes/python/cpython-3.11.16-linux-x86_64-gnu/lib/python3.11/contextlib.py:144: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    next(self.gen)
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py: 4 warnings
+tests/experiment_gen2/test_g2_k27.py: 2 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 4 warnings
+  /workspace/work/validation/src/beta_engine/infrastructure/db/repositories.py:12202: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[small]
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[dense]
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+  /workspace/work/validation/src/beta_engine/infrastructure/db/repositories.py:9737: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[small]
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[dense]
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+  /workspace/work/validation/src/beta_engine/infrastructure/db/repositories.py:2454: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[small]
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[dense]
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+  /workspace/work/validation/src/beta_engine/application/run_package_service.py:339: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py: 22 warnings
+tests/experiment_gen2/test_g2_k27.py: 12 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 20 warnings
+  /workspace/work/validation/src/beta_engine/infrastructure/db/repositories.py:4885: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py: 16 warnings
+tests/experiment_gen2/test_g2_k27.py: 9 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 14 warnings
+  /workspace/work/validation/src/beta_engine/infrastructure/db/repositories.py:4597: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[small]
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[dense]
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+  /workspace/work/validation/src/beta_engine/application/run_working_draft_service.py:92: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py: 234 warnings
+tests/experiment_gen2/test_g2_k27.py: 63 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 40 warnings
+  /workspace/work/validation/src/beta_engine/application/native_fork_runtime_service.py:49: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py: 36 warnings
+tests/experiment_gen2/test_g2_k27.py: 13 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 16 warnings
+  /workspace/work/validation/src/beta_engine/infrastructure/db/repositories.py:5008: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[small]
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[dense]
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+  /workspace/work/validation/src/beta_engine/application/run_package_service.py:195: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py: 4 warnings
+tests/experiment_gen2/test_g2_k27.py: 2 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 4 warnings
+  /workspace/work/validation/src/beta_engine/application/calendar_initial_world_adoption_service.py:141: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py: 4 warnings
+tests/experiment_gen2/test_g2_k27.py: 2 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 4 warnings
+  /workspace/work/validation/src/beta_engine/application/run_calendar_initial_pool_preview_service.py:96: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[small]
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[dense]
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+  /workspace/work/validation/src/beta_engine/application/calendar_initial_world_adoption_service.py:329: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[small]
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[dense]
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+  /workspace/work/validation/src/beta_engine/application/calendar_initial_health_service.py:182: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[small]
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[dense]
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+  /workspace/work/validation/src/beta_engine/infrastructure/db/repositories.py:4682: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[small]
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[dense]
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+  /workspace/work/validation/src/beta_engine/api/routers/admin_player_health.py:141: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with runtime.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py: 6 warnings
+tests/experiment_gen2/test_g2_k27.py: 3 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 6 warnings
+  /workspace/work/validation/src/beta_engine/application/calendar_opening_knockout_service.py:174: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py: 4 warnings
+tests/experiment_gen2/test_g2_k27.py: 2 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 4 warnings
+  /workspace/work/validation/src/beta_engine/application/calendar_continuation_service.py:115: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[small]
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[dense]
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+  /workspace/work/validation/src/beta_engine/application/calendar_sporting_week_service.py:168: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[small]
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[dense]
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+  /workspace/work/validation/src/beta_engine/api/routers/admin_authoritative_simulation.py:2726: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with runtime.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py: 102 warnings
+tests/experiment_gen2/test_g2_k27.py: 26 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 12 warnings
+  /workspace/work/validation/src/beta_engine/application/calendar_tour_service.py:572: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py: 46 warnings
+tests/experiment_gen2/test_g2_k27.py: 11 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 6 warnings
+  /workspace/work/validation/src/beta_engine/application/calendar_tour_service.py:1051: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py: 26 warnings
+tests/experiment_gen2/test_g2_k27.py: 7 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 6 warnings
+  /workspace/work/validation/src/beta_engine/api/routers/admin_calendar_tour.py:327: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with service.repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[small]
+tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[dense]
+  /workspace/work/validation/tests/experiment_gen2/test_g2_compact_slot_worker.py:67: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with repository._session_factory() as session:
+
+tests/experiment_gen2/test_g2_k27.py: 56 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 22 warnings
+  /workspace/work/validation/src/beta_engine/experiment_gen2/runtime_l2.py:155: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    self.session.commit()
+
+tests/experiment_gen2/test_g2_k27.py: 179 warnings
+tests/experiment_gen2/test_g2_slot_isolation.py: 42 warnings
+  /workspace/work/validation/src/beta_engine/experiment_gen2/runtime_l2.py:989: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    self.mirror.session.commit()
+
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+  /workspace/work/validation/src/beta_engine/infrastructure/db/repositories.py:1617: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    with self._session_factory() as session:
+
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+  /workspace/work/validation/src/beta_engine/experiment_gen2/k27.py:84: SADeprecationWarning: The argument signature for the "PoolEvents.reset" event listener has changed as of version 2.0, and conversion for the old argument signature will be removed in a future release.  The new signature is "def reset(dbapi_connection, connection_record, reset_state)"
+    session.commit()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 8 durations ==============================
+93.63s setup    tests/experiment_gen2/test_g2_k27.py::test_week_season_restart_fork_restore_continue_and_exact_replay
+92.79s setup    tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[dense]
+83.10s call     tests/experiment_gen2/test_g2_slot_isolation.py::test_two_live_l5_runs_keep_command_decoders_and_rankings_private
+63.15s call     tests/experiment_gen2/test_g2_k27.py::test_signed_birth_against_full_history_with_same_prospect_mirror
+34.61s setup    tests/experiment_gen2/test_g2_compact_slot_worker.py::test_compact_slot_worker_preserves_every_match_byte[small]
+18.52s call     tests/experiment_gen2/test_g2_k27.py::test_tagged_checkpoint_open_strict_rejection_and_continuation[True]
+14.35s call     tests/experiment_gen2/test_g2_k27.py::test_l5_slot_ranking_bytes_and_partial_restart
+12.15s call     tests/experiment_gen2/test_g2_compact_slot_worker.py::test_both_real_worker_pools_produce_the_exact_same_matches[dense]
+================ 51 passed, 1415 warnings in 474.35s (0:07:54) =================

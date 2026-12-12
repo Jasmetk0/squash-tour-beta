@@ -491,8 +491,73 @@ def test_tagged_checkpoint_uses_exactly_the_supported_discriminators():
             adapter.validate_json(text)
 
 
+def _ranking_attacks(store, changed, text):
+    """Authenticated blob changes must fail at domain validation before the K-24 guard."""
+    from pydantic import ValidationError
+
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, _tagged_event_adapter
+
+    valid = json.loads(text)
+    first, second = valid["authorities"]
+    left = first["ranking_authority"]
+    right = second["ranking_authority"]
+    assert left != right and left["ranking_snapshot"] == right["ranking_snapshot"]
+    assert left["ranking_snapshot"]["rows"]
+    for flaw in ("points", "duplicate_rank", "foreign", "branch", "scope", "edition", "field", "extra", "type"):
+        bad = json.loads(text)
+        item = bad["authorities"][1]
+        binding = item["ranking_authority"]
+        ranking = binding["ranking_snapshot"]
+        if flaw == "points":
+            ranking["rows"][0]["points"] += 1
+        elif flaw == "duplicate_rank":
+            ranking["rows"][1]["rank"] = 1
+        elif flaw == "foreign":
+            ranking["run_id"] = "alien"
+        elif flaw == "branch":
+            binding["branch_id"] = "foreign"
+        elif flaw == "scope":
+            binding["ranking_week"]["week"] = 1
+        elif flaw == "edition":
+            # Use a valid binding to the very same snapshot from the other Edition.
+            item["ranking_authority"] = left
+        elif flaw == "field":
+            item["field"]["ranking_snapshot_fingerprint"] = "0" * 64
+        elif flaw == "extra":
+            ranking["extra"] = True
+        else:
+            ranking["rows"][0]["points"] = str(ranking["rows"][0]["points"])
+        assert ranking["input_fingerprint"] == left["ranking_snapshot"]["input_fingerprint"]
+        payload = u_text(bad)
+        with pytest.raises(ValidationError) as original:
+            _tagged_event_adapter().validate_json(payload)
+        with changed(payload), pytest.raises(ValidationError) as tagged:
+            L5Runtime.open(store, "run", "branch")
+        assert original.value.errors(include_input=False, include_context=False) == tagged.value.errors(
+            include_input=False, include_context=False)
+
+
+def _check_detached_calendars(event, text):
+    from beta_engine.experiment_gen2.checkpoint_ranking import validate_event
+    from beta_engine.experiment_gen2.runtime_l5 import _tagged_event_adapter
+
+    first, second = (a.ranking_authority for a in event.authorities)
+    a, b = first.ranking_snapshot, second.ranking_snapshot
+    assert a == b and a is not b and a.run_calendar is not b.run_calendar
+    assert first.fingerprint != second.fingerprint
+    expected = a.fingerprint, first.fingerprint, second.fingerprint
+    a.run_calendar["weeks_per_year"] += 1
+    assert a.fingerprint != expected[0] and first.fingerprint != expected[1]
+    assert (b.fingerprint, second.fingerprint) == (expected[0], expected[2])
+    fresh = validate_event(_tagged_event_adapter(), text)
+    again = fresh.authorities[0].ranking_authority
+    assert (again.ranking_snapshot.fingerprint, again.fingerprint) == expected[:2]
+    assert u_text(fresh.model_dump(mode="json")) == text
+
+
 @pytest.mark.smoke
-def test_tagged_checkpoint_open_strict_rejection_and_continuation(store, monkeypatch):
+@pytest.mark.parametrize("ranking", [False, True])
+def test_tagged_checkpoint_open_strict_rejection_and_continuation(store, monkeypatch, ranking):
     """Resign the complete storage path so rejection must reach the decoder or K-24."""
     from contextlib import closing, contextmanager
     from types import SimpleNamespace
@@ -511,9 +576,10 @@ def test_tagged_checkpoint_open_strict_rejection_and_continuation(store, monkeyp
         d.save(d.step("next-slot", command_id))
 
     monkeypatch.delenv("G2_CP_TAGGED", raising=False)
+    monkeypatch.setenv("G2_CP_RANKING", "1" if ranking else "0")
     monkeypatch.setenv("G2_SLOT_RANKING", "1")
     with closing(L5Runtime.open(store, "run", "branch")) as rt:
-        assert not rt.tagged_events
+        assert not rt.tagged_events and not rt.checkpoint_ranking
         play(rt, "first")
         expected = rt.cp_fp, rt.tour_fingerprint
         key = rt.windows["cp.events"].digests[-1]
@@ -548,6 +614,11 @@ def test_tagged_checkpoint_open_strict_rejection_and_continuation(store, monkeyp
     with changed(duplicate), closing(L5Runtime.open(store, "run", "branch")) as rt:
         assert (rt.cp_fp, rt.tour_fingerprint) == expected
     monkeypatch.setenv("G2_CP_TAGGED", "1")
+    if ranking:
+        _ranking_attacks(store, changed, text)
+        with closing(L5Runtime.open(store, "run", "branch")) as detached:
+            event = detached.cp.events[-1]
+        _check_detached_calendars(event, text)
     no_version = dict(value)
     del no_version["schema_version"]
     damaged = json.loads(text)
@@ -579,6 +650,7 @@ def test_tagged_checkpoint_open_strict_rejection_and_continuation(store, monkeyp
     assert store.branch_head("run", "branch") == (rid, root)
     with closing(L5Runtime.open(store, "run", "branch")) as rt:
         assert rt.tagged_events and (rt.cp_fp, rt.tour_fingerprint) == expected
+        assert rt.checkpoint_ranking is ranking
         assert u_text(rt.cp.events[-1].model_dump(mode="json")) == text
         play(rt, "following")
         saved = rt.head_root, rt.cp_fp, rt.tour_fingerprint

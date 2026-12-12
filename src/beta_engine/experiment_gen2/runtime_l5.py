@@ -321,6 +321,7 @@ class L5Runtime(L2Runtime):
         super().__init__(store, run_id, branch_id, pointer=pointer)
         self.slot_ranking = os.environ.get("G2_SLOT_RANKING") == "1"
         self.tagged_events = os.environ.get("G2_CP_TAGGED") == "1"
+        self.checkpoint_ranking = self.tagged_events and os.environ.get("G2_CP_RANKING") == "1"
         self.k27_enabled = os.environ.get("G2_K27") == "1"
         if self.k27_enabled and (not enabled() or LIFE_WINDOW):
             raise G2Unsupported("K-27 needs G2_L5=1 and no G2_L5_LIFE override")
@@ -492,10 +493,15 @@ class L5Runtime(L2Runtime):
         root = self._strict(blobs[manifest["root_cp"]], cls.model_fields["competition_root"].annotation)
         events = []
         adapter = _tagged_event_adapter() if self.tagged_events else None
+        if self.checkpoint_ranking:
+            from beta_engine.experiment_gen2.checkpoint_ranking import validate_event
+
         for digest in part["window"]:
             text = blobs[digest]
             if adapter is None:
                 event = _event_model(json.loads(text)).model_validate_json(text)
+            elif self.checkpoint_ranking:
+                event = validate_event(adapter, text)
             else:
                 event = adapter.validate_json(text)
             self._remember(event, digest)

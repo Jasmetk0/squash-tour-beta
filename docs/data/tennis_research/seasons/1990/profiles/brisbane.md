@@ -89,7 +89,7 @@ V [přepisu singlového losu EN](https://en.wikipedia.org/w/index.php?title=1990
 | 2 | Per Henricsson | Sergi Bruguera | prohra v R32 |
 | 12 | Xavier Daufresne | John Fitzgerald | prohra v R32 |
 | 18 | Alexander Mronz | Mark Koevermans | prohra v R32 |
-| 31 | Udo Riglewski | Lars Wahlgren | výhra v R32, prohra v R16 s Jeanem-Philippem Fleurianem |
+| 31 | Udo Riglewski | Goran Ivanišević | výhra v R32, prohra v R16 s Jeanem-Philippem Fleurianem |
 
 [Livetenis, profil Daufresna](https://www.livetenis.ro/atp/xavier-daufresne/) výslovně označuje jeho vstup z kvalifikace a u zápasu s Fitzgeraldem uvádí 2.1., ve shodě s GoTennis. Shodný původ obou databází nelze vyloučit. Hráče lze přiřadit k pozicím v odehraném Main, stále chybí čísla kvalifikačních větví, soupeři, výchozí listina a termíny Q. Q32 zůstává sekundární hlavičkový údaj.
 

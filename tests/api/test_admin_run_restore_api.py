@@ -12,9 +12,10 @@ import sqlite3
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
-import httpx
 import pytest
 
 from beta_engine.api.routers import admin_run_restore as router
@@ -86,8 +87,33 @@ def _target(directory, source, root=None):
             server.app.state.runtime.repository._engine.dispose()
 
 
+@dataclass(frozen=True)
+class HttpResponse:
+    status_code: int
+    text: str
+
+    def json(self):
+        return json.loads(self.text)
+
+
+def _open_http(message):
+    try:
+        return urlopen(message, timeout=120)
+    except HTTPError as response:
+        return response
+
+
+def _send(method, url, content=None, headers=None):
+    message = Request(url, data=content, headers=headers or {}, method=method)
+    with _open_http(message) as response:
+        return HttpResponse(response.getcode(), response.read().decode("utf-8"))
+
+
 def _json_post(server, path, payload):
-    return httpx.post(server.base_url + path, json=payload, timeout=120)
+    return _send(
+        "POST", server.base_url + path, json.dumps(payload).encode("utf-8"),
+        {"Content-Type": "application/json"},
+    )
 
 
 def _successful(response, status=200):
@@ -112,10 +138,9 @@ def _upload(target, raw, nonce):
     query = urlencode({
         "target_run_id": target.source["run_id"], "prepare_request_id": nonce,
     })
-    return httpx.post(
-        target.server.base_url + PREFIX + "/prepare?" + query,
-        content=raw, headers={"content-type": "application/vnd.squash.saved-branch+json"},
-        timeout=120,
+    return _send(
+        "POST", target.server.base_url + PREFIX + "/prepare?" + query, raw,
+        {"Content-Type": "application/vnd.squash.saved-branch+json"},
     )
 
 
@@ -222,11 +247,13 @@ def _replace_without_reading_result(target, prepared):
     assert read_physical_database(target.database) == before
     fields = _confirm_fields(prepared)
     # Receive headers, deliberately discard the committed response body.
-    with httpx.stream(
-        "POST", target.server.base_url + _route(prepared, "confirm"),
-        json=fields, timeout=120,
-    ) as response:
-        assert response.status_code == 201, response.read()
+    message = Request(
+        target.server.base_url + _route(prepared, "confirm"),
+        data=json.dumps(fields).encode("utf-8"),
+        headers={"Content-Type": "application/json"}, method="POST",
+    )
+    with _open_http(message) as response:
+        assert response.getcode() == 201, response.read()
     expected = _stored_result(target.database, fields["command_id"])
     assert expected["status"] == "restored"
     assert_incoming_saved_state(target.server, target.source)
@@ -502,9 +529,9 @@ def test_operation_path_is_an_opaque_lowercase_digest(rejected_target, operation
 def test_prepare_query_rejects_duplicate_and_unknown_fields(rejected_target, query_suffix):
     target, before = rejected_target
     query = urlencode({"target_run_id": target.source["run_id"], "prepare_request_id": "strict-query"})
-    response = httpx.post(
-        target.server.base_url + PREFIX + "/prepare?" + query + query_suffix,
-        content=target.source["raw"], timeout=120,
+    response = _send(
+        "POST", target.server.base_url + PREFIX + "/prepare?" + query + query_suffix,
+        target.source["raw"],
     )
     _error(response, "invalid_restore_request", 400)
     _rejected_unchanged(target, before)
@@ -517,9 +544,9 @@ def test_prepare_query_rejects_duplicate_and_unknown_fields(rejected_target, que
 ))
 def test_json_control_parser_rejects_nonfinite_duplicate_and_nonobject_input(rejected_target, raw):
     target, before = rejected_target
-    response = httpx.post(
-        target.server.base_url + PREFIX + "/operations/" + OPERATION_ID + "/review",
-        content=raw, headers={"content-type": "application/json"}, timeout=120,
+    response = _send(
+        "POST", target.server.base_url + PREFIX + "/operations/" + OPERATION_ID + "/review",
+        raw, {"Content-Type": "application/json"},
     )
     _error(response, "invalid_restore_request", 400)
     _rejected_unchanged(target, before)
@@ -530,14 +557,14 @@ def test_control_transport_rejects_query_media_type_and_body_overflow(rejected_t
     path = PREFIX + "/operations/" + OPERATION_ID + "/review"
     _error(_json_post(target.server, path + "?operation_directory=foreign", _template("review")),
            "invalid_restore_request", 400)
-    response = httpx.post(
-        target.server.base_url + path, content=json.dumps(_template("review")),
-        headers={"content-type": "text/plain"}, timeout=120,
+    response = _send(
+        "POST", target.server.base_url + path, json.dumps(_template("review")).encode("utf-8"),
+        {"Content-Type": "text/plain"},
     )
     _error(response, "invalid_restore_content_type", 415)
-    response = httpx.post(
-        target.server.base_url + path, content=b" " * (router.MAX_CONTROL_BYTES + 1),
-        headers={"content-type": "application/json"}, timeout=120,
+    response = _send(
+        "POST", target.server.base_url + path, b" " * (router.MAX_CONTROL_BYTES + 1),
+        {"Content-Type": "application/json"},
     )
     _error(response, "restore_request_too_large", 413)
     _rejected_unchanged(target, before)
@@ -554,7 +581,7 @@ def test_source_upload_budget_is_checked_before_facade_or_storage(rejected_targe
 def test_get_and_missing_operation_never_create_server_directories(rejected_target):
     target, before = rejected_target
     for path in (PREFIX + "/prepare", PREFIX + "/operations/" + OPERATION_ID + "/review"):
-        response = httpx.get(target.server.base_url + path, timeout=120)
+        response = _send("GET", target.server.base_url + path)
         assert response.status_code == 405, response.text
     _error(_json_post(
         target.server, PREFIX + "/operations/" + OPERATION_ID + "/review", _template("review"),
@@ -568,9 +595,9 @@ def test_source_run_id_cannot_be_substituted_with_another_target(rejected_target
         "target_run_id": target.source["copy_receipt"]["run_id"],
         "prepare_request_id": "foreign-run",
     })
-    response = httpx.post(
-        target.server.base_url + PREFIX + "/prepare?" + query,
-        content=target.source["raw"], timeout=120,
+    response = _send(
+        "POST", target.server.base_url + PREFIX + "/prepare?" + query,
+        target.source["raw"],
     )
     _error(response, "source_run_mismatch", 400)
     _rejected_unchanged(target, before)

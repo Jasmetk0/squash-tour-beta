@@ -21,6 +21,7 @@ def digest(value):
 
 
 def read_source(database):
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
     from beta_engine.infrastructure.db.saved_v2_store import read_payload
 
     with closing(sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True)) as db:
@@ -36,12 +37,12 @@ def read_source(database):
             raise ValueError("Pinned FAX W4 Saved HEAD was not found")
         payload = json.loads(read_payload(db, RUN, row[0]))
     content = payload["content"]
-    checkpoint = content[CHECKPOINT]["state"]
+    checkpoint = parse_checkpoint_json(json.dumps(content[CHECKPOINT]["state"]))
     tour = content[TOUR]["state"]
-    week = checkpoint["week"]
+    week = checkpoint.week.model_dump(mode="json")
     if week["season_index"] != 0 or week["week"] != 4 or week["calendar"]["weeks_per_year"] != 61:
         raise ValueError("The Saved HEAD does not identify FAX season 1 week 4")
-    players = checkpoint["players"]
+    players = [player.model_dump(mode="json") for player in checkpoint.players]
     if len(players) != 1000 or len({p["player_id"] for p in players}) != 1000:
         raise ValueError("The Saved HEAD does not contain 1,000 distinct players")
     return {
@@ -50,7 +51,7 @@ def read_source(database):
         "branch_id": BRANCH,
         "saved_content_hash": row[1],
         "week": week,
-        "checkpoint_schema": checkpoint["schema_version"],
+        "checkpoint_schema": checkpoint.schema_version,
         "tour_schema": tour["schema_version"],
         "checkpoint_fingerprint": tour["checkpoint_fingerprint"],
         "players": len(players),

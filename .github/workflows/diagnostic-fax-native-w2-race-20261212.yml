@@ -1,4 +1,4 @@
-name: Diagnostic native FAX W2 Race
+name: Diagnostic native FAX opening Race
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   race:
-    name: Signed W1 and W2 on the Finals Calendar
+    name: Signed W1 on the Finals Calendar and incompatible Best N
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: _finals
-          ref: 19f53286406a9b32a22e0612c47c13cf6cda9e45
+          ref: 93cf1df39367698039c2abce27f6866e83771097
           persist-credentials: false
           sparse-checkout: |
             src/beta_engine/application
@@ -40,6 +40,8 @@ jobs:
           set -euo pipefail
           git merge-base --is-ancestor d477375afe57e6c415dc45959150671f6c1fa200 HEAD
           git -C _finals archive HEAD -- src/beta_engine/application/pre_alpha_fax_acceptance_calendar_source.py src/beta_engine/application/pre_alpha_fax_acceptance_profile.py src/beta_engine/application/pre_alpha_fax_reference_finals.py src/beta_engine/application/pre_alpha_fax_reference_opening.py tests/api/test_pre_alpha_fax_reference_finals_api.py tests/support/fax_reference.py tests/support/fax_reference_finals_editions_v1.json tests/support/fax_reference_finals_v1.json | tar -xf -
+          git -C _finals show HEAD:src/beta_engine/application/pre_alpha_fax_native_finals_race.py | cmp - src/beta_engine/application/pre_alpha_fax_native_finals_race.py
+          git -C _finals show HEAD:src/beta_engine/api/routers/admin_finals_race.py | cmp - src/beta_engine/api/routers/admin_finals_race.py
           python tests/support/prepare_fax_opening_finals_diagnostic.py
           git diff -- src/beta_engine/application/pre_alpha_fax_reference_materialization.py
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -53,8 +55,8 @@ jobs:
           "$test_python" -m pip check
           "$test_python" tools/check_fast_ci_python_lock.py
           echo "$RUNNER_TEMP/finals-venv/bin" >> "$GITHUB_PATH"
-      - name: Real native Tour, signed partial Save, restart, W2 and historical Race
+      - name: Verify the Saved opening after restart and reject a different approved Best N
         env:
           PYTHONPATH: ${{ github.workspace }}/src
         run: |
-          GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -o addopts="" -v -s --tb=short tests/api/test_fax_native_opening.py --maxfail=1 --disable-warnings --durations=2
+          GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -o addopts="" -v -s --tb=short tests/support/check_native_w2_race.py -k test_native_root --disable-warnings --durations=2

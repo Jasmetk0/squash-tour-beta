@@ -1,0 +1,64 @@
+# 1990–2002 — společné zdrojové rodiny a získávání originálů
+Tento katalog deduplikuje cesty, nikoliv všechny jednotlivé lokátory. Autoritativní je konkrétní pramen v přesném rozsahu; žádný zde uvedený souhrn automaticky nenahrazuje sezonní normu. Viz [README.md](README.md).
+
+| Rodina | Přístup / odkaz | Síla a omezení |
+|---|---|---|
+| ATP Player Guide / Media Guide, ročenky | [Tennis Gallery Wimbledon ATP](https://tennisgallerywimbledon.com/collections/atp); konkrétní [1992](../1992/sources.md), [1994](../1994/sources.md), [1997](../1997/sources.md), [2002](../2002/sources.md) | Nejvyšší priorita získání skutečných výtisků a sekce ATP Tour Rules. Katalog nebo dostupná obálka nedokládá vnitřní obsah. |
+| ATP historie rankingu | [The Rankings That Changed Tennis](https://www.atptour.com/en/news/the-rankings-that-changed-tennis) | Oficiální retrospektiva 1990 Best14/52, bonusy do 1999, 2000 Best18. N úplné výjimky a tabulky. |
+| ITF historická poznámka k rankingu | [ATP and WTA points, s.7](https://www.itftennis.com/media/2213/atp-and-wta-points.pdf#page=7) | Year-end od 1991, Race od 2000. Moderní bodové tabulky v téže publikaci nesmí být aplikovány zpětně. |
+| ATP/GS přímé dobové konference | [10.9.1995](https://www.asapsports.com/show_interview.php?id=34721), [17.6.2002](https://www.asapsports.com/show_conference.php?id=21569); další v sezonních sources | Silné primární doklady oznámených pravidel, časové účinnosti a skutečných postupů; stále nejde o úplná znění všech paragrafů. |
+| Dobový tisk | [1997 breakdown](../1997/ranking_case.md), [1999 reforma](../1999/reform_2000_boundary.md), [2002 kontrolní součty](../2002/ranking_case.md) | Nezávislé dobové potvrzení a výpočty; rozlišit zjednodušené vysvětlení, komentář, návrh a účinnou normu. |
+| ATP International Tennis Weekly | [2000](../2000/sources.md), [2001](../2001/sources.md), [2002](../2002/sources.md) | Dobové Race tabulky, leaderboardy, kvalifikace. Reprodukce Yumpu je dostupná indexovaným textem, úplný layout a originální vydání většinou nedostupné. |
+| ATP/ITF turnajové listy | [Lisboa 2000](https://www.protennislive.com/posting/2000/605/mds.pdf), [Sydney 2001](https://www.protennislive.com/posting/2001/605/mds.pdf), [Shanghai 2002](https://www.protennislive.com/posting/2002/605/mds.pdf) | Dobové skutečné výsledky, body, odměny. List 2000 stav po SF, nikoli finální. List 2002 vizuálně potvrzený rozpor 90 vs 130. Výsledek neprokazuje nominální normu. |
+| ATP Finals oficiální retrospektiva | [1970–1999](https://www.nittoatpfinals.com/en/heritage/results-1970-1999), [2000–](https://www.nittoatpfinals.com/en/heritage/results-2000-2023); PDF guides dle sezon | Skupiny, výsledky, skutečné odměny. Chybějící zápasy, chybná bilance a rozdíly fondů vyžadují kontrolu proti dobovým listům. |
+| AELTC archiv losů | https://assets.wimbledon.com/archive/draws/pdfs/draws/YYYY_MS_A4.pdf (YYYY = konkrétní sezona, ověřené odkazy v profilech) | Originální/archivní skutečné losy, WC/Q/LL, seed čísla, poznámky náhrad. Nedokládají nominální kvóty všech turnajů ani celé období. |
+| AELTC kompendium a seeding | [2021 compendium, s.279](https://www.wimbledon.com/pdf/Wimbledon_Compendium_2021v3.pdf#page=279), [2001](../2001/seeding_reform.md), [2002](../2002/seeding.md) | Časové hranice seeding reformy a formule; 2001 a 2002 rozdílné. |
+| ITF kalendář / Olympedia | [ITF](https://www.itftennis.com/), [Olympedia](https://www.olympedia.org/), sezonní odkazy 1992/96/98/2000 | Konkrétní skutečné soutěže, termíny a fondy. Nenahrazuje pravidla bodového statusu; Sydney 2000 vyžaduje dobovou Race tabulku. |
+| Odborná studie | [Clarke & Dyte 2000, DOI 10.1016/S0969-6016(00)00036-8](https://doi.org/10.1016/S0969-6016(00)00036-8), [Sheridan 2002](../2001/sources.md) | Nezávislý historický kontext a konkrétní metodika; dostupné úryvky, ne automaticky úplný předpis. |
+| Open Era Rankings | [1990–92](https://openerarankings.com/RankingRules1990), [1993–95](https://openerarankings.com/RankingRules1993), [1996–99](https://openerarankings.com/RankingRules1996), [2000–08](https://openerarankings.com/RankingRules2000) | Sekundární kandidátní tabulky. Původ jednotlivých sazeb neověřen, duplicity, anachronické pasáže a rozpory. Nelze označit D normativně. |
+| Tennis28 | [ATP Ranking Systems](https://tennis28.com/rankings/systems.html) | Druhá sekundární rekonstrukce; nezávislost původu N. Rozpory zejména Q, sankce, Super9 1999, nižší finanční třídy. |
+| AO retrospektiva | [Looking back at 50 years of rankings](https://ausopen.com/articles/news/looking-back-50-years-rankings) | Užitečná pro kontext Mandatory13, ale tvrzení o konci bonusů 1990 odporuje ATP a dobovým pramenům. Nepřebírat bez kritiky. |
+
+## První dvě sezony: fyzické předpisy a průvodce
+
+| Dokument | Ověřený lokátor | Co doložit z exempláře |
+|---|---|---|
+| 1990 Official Rulebook of the ATP Tour | [Tennis Australia 2012.656](https://victoriancollections.net.au/items/542cc4f39821f5030c91188b) a [1990 ATP Player Guide, 2012.674](https://victoriancollections.net.au/items/542cc4f59821f5030c9118d3). | Titulní stranu, účinnost, soutěžní a rankingový předpis, sazby a dodatky. Jde o dvě samostatné položky. |
+| 1991 ATP Tour Player Guide | [Tennis Australia 2012.665](https://victoriancollections.net.au/items/542cc4f49821f5030c9118af). | Relevantní stránky a účinnost znění. Případný samostatný ATP rulebook 1991 má vlastní stopu v [katalogu pramenů](../1991/sources.md). |
+| ITF Rules of Tennis 1990 a 1991 | Přímé popisy exemplářů u antikvariátu [1990](https://www.boekwinkeltjes.nl/b/242945621/Rules-of-Tennis-1990/) a [1991](https://www.boekwinkeltjes.nl/b/242945633/Rules-of-Tennis-1991/). U obou prodejce uvádí ITF, první vydání, 26 stran a 40 pravidel. U ročníku 1990 uvádí schválení v září 1989, u ročníku 1991 v červenci 1990. | Potvrdit bibliografické údaje a přesný den účinnosti z originálu. Datum schválení a účinnost evidovat samostatně. Základní pravidla hry a soutěžní předpisy ATP či Grand Slamů mají samostatné dokumenty. |
+| Official Grand Slam Rule Book 1991 | [Antikvarium.hu](https://www.antikvarium.hu/temakor/tenisz-4186?oldalcount=3) uvádí rok 1991 v názvu a 1992 v poli roku. Vedle je samostatná položka s 1992 v názvu i v poli roku. | Ověřit obálku, titulní stranu, tiráž a účinnost. Obsah ani správný rok vydání z katalogového rozporu neurčujeme. |
+
+U uvedených fyzických položek máme katalogové údaje. Znění předpisů, konkrétní strany, podmínky reprodukce a práva k dalšímu užití zůstávají otevřené.
+
+## Dobová reprodukce Player Guide 1997
+[rec.sport.tennis FAQ 2/6, 3.5.1998](https://www.cix.co.uk/~wendyg/hostennis/rstfaq2.htm), oddíl 2.1 výslovně odkazuje na ATP Tour Player Guide a rok 1997. Významně zvyšuje evidenční sílu, ale nenahrazuje originál. Shoda formulací s Tennis28 může znamenat společnou zdrojovou rodinu, nikoli nezávislou evidenci. Detail a srovnání s verzí 1996 v [player_guide_1997_evidence.md](player_guide_1997_evidence.md).
+
+## Týdenní rankingové řady a přechod 2000
+[ATP Rankings Database](https://atp-rankings.ishanjha.com/week/2000-01-10), [Tennis28 historické bodové součty](https://tennis28.com/rankings/point_totals_rank_groups.html), [Russia Review 20.12.1999, PDF s.28](https://www.griffincap.com/wp-content/uploads/2020/05/r201299.pdf#page=28). Kombinace dobového potvrzení a sekundárních řad; jejich nezávislost a původní ATP breakdowny N. Rozpory v datech a bodových součtech popsány v [ranking_transition_2000_audit.md](ranking_transition_2000_audit.md).
+
+## Modified Best18: další dobové prameny
+[Irish Times 30.12.1999](https://www.irishtimes.com/sport/new-ranking-system-to-start-1.265626), [Entry snapshot 4.12.2000](https://www.scribd.com/document/628825353/YE2000pdf) (reprodukce reportu vytvořeného 6.2.2002), [Rulebook 2006](https://www.scribd.com/document/868073508/ATP-Rulebook-2006) (pozdější srovnávací znění) a dobové [sazby Copa Ericsson](https://misionesonline.net/2000/10/03/todo-lo-que-hay-que-saber-sobre-la-ericsson/). Přesné lokátory a omezení viz [modified_best18_audit.md](modified_best18_audit.md).
+
+## Finals: dobová evidence tie-breaku a náhradníků
+[AP 15.11.1990](https://www.washingtonpost.com/archive/sports/1990/11/16/becker-lendl-gain-semifinals/688ebd2b-931c-48e6-af69-cd323a9ae90f/), [Rusedski 26.11.1998](https://www.asapsports.com/show_interview.php?id=18099), [Independent 27.11.1998](https://www.the-independent.com/sport/tennis-henman-saving-his-best-for-moya-1187906.html), [ATP Rulebook 2006 §3.01](https://www.scribd.com/document/868073508/ATP-Rulebook-2006) pouze pozdější srovnávací norma. Historické diskriminační výpočty a vizuální kontrola dobových listů v [finals_qualification_audit.md](finals_qualification_audit.md).
+
+## Publikační rytmus a expiry
+[Clarke & Dyte 2000](https://doi.org/10.1111/j.1475-3995.2000.tb00218.x), [ITF historická poznámka s.7](https://www.itftennis.com/media/2213/atp-and-wta-points.pdf#page=7), [Sydney 2001 dobový list](https://www.protennislive.com/posting/2001/605/mds.pdf) a [týdenní snapshot 4.11.2002](https://atp-rankings.ishanjha.com/week/2002-11-04). [Audit kalendáře](ranking_calendar_expiry_audit.md) obsahuje kvantitativní podporu zvláštní expiry TMC a omezení pozdější normy 2006.
+
+## Vstupy a kvalifikace
+[AELTC Compendium 2018 s.259–260](https://www.wimbledon.com/pdf/2018_Wimbledon_Compendium.pdf#page=259), [CS Monitor 19.6.1998](https://www.csmonitor.com/layout/set/amphtml/1998/0619/061998.feat.feat.11.html), [Vienna MD](https://www.protennislive.com/posting/2002/337/mds.pdf) a [Q](https://www.protennislive.com/posting/2002/337/qs.pdf), [Tokyo MD](https://www.protennislive.com/posting/2002/329/mds.pdf). Historický kontext a konkrétní ATP listy, nikoli úplná norma; viz [entry_acceptance_audit.md](entry_acceptance_audit.md).
+
+## Grand Slam formáty a nasazení
+[ITF Coaching & Sport Science Review 49, s.10](https://physics.usyd.edu.au/~cross/GrandSlams.pdf#page=10), [AO Q 2002](https://www.protennislive.com/posting/2002/580/qs.pdf), [Wimbledon Q 2002](https://assets.wimbledon.com/archive/draws/pdfs/draws/2002_QS_A4.pdf) a [IOL, RG seeding 21.5.2002](https://iol.co.za/sport/tennis/2002-05-21-hewitt-capriati-on-top/). [Audit GS formátu](grand_slam_format_audit.md) odděluje primární losy od sekundárních reprodukcí, skutečné formáty od normy a oznámení seeding reformy od její realizace.
+
+## Historické finanční tabulky
+[AELTC Compendium 2019 s.308–310](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=308), [SBJ turnajový adresář 25.8.2002](https://www.sportsbusinessjournal.com/Journal/Issues/2002/08/26/Special-Report/2002-ATP-Usgrand-Slam-Tournament-Directory/), [LA Times 12.3.1997](https://www.latimes.com/archives/la-xpm-1997-03-12-sp-37316-story.html). [Finanční audit](financial_commitment_audit.md) a [Wimbledon sazby](wimbledon_prize_money_1990_2002.md) oddělují nominální odměny, skutečné výplaty, TFC a hospitality; 2006 norma pouze srovnávací.
+
+## Získání originálů (P0)
+Nejprve získat skutečné ATP Player/Media Guide / rulebook pro jednotlivé roky, dodatky a World of Tennis následujícího roku. Sezonní sources mají bibliografické stopy ke konkrétním výtiskům. Prověřit knihovní katalogy a specializované archivy, zejména International Tennis Hall of Fame, AELTC a ITF. Neprohlašovat, že instituce má konkrétní výtisk, dokud není potvrzen signaturou. Hledat také historická ATP vydání Entry/Race breakdowns, dobové fact sheets a Grand Slam rulebooks; doplnit záznam vydání, stranu/paragraf, datum účinnosti, zdrojový URL a stav přístupu. U získaného úplného PDF uchovat kontrolní hash, pokud to umožní pracovní postup a práva; tato rešerše plné soubory nezískala. Žádná licence k redistribuci není předpokládána.
+
+## Turnajová governance a kalendář
+[Mark Miles 19.11.1995](https://www.asapsports.com/show_interview.php?id=34718), [AP 26.10.1990](https://www.latimes.com/archives/la-xpm-1990-10-26-sp-2989-story.html), [DPA 20.12.2001](https://www.emol.com/noticias/deportes/2001/12/20/74392/tenis-masters-series-de-stuttgart-se-muda-a-madrid.html), [Madrid závěrečná konference 20.10.2002](https://www.asapsports.com/show_interview.php?id=35548). Přesné lokátory a omezení viz [tournament_governance_audit.md](tournament_governance_audit.md).
+
+## Satellite a Futures
+[Independent 9.2.1993](https://www.the-independent.com/sport/tennis-climbing-the-foothills-john-roberts-on-the-task-facing-james-baily-the-australian-open-junior-champion-as-he-joins-the-senior-tennis-ranks-today-1472168.html), [Independent 11.10.1995](https://www.the-independent.com/sport/baseliners-try-to-escape-the-breadline-1577215.html), [odborná práce s kalendářem 2002](https://www.academia.edu/8373166/The_relationship_between_professional_tournament_structure_on_the_national_level_and_success_in_men_s_professional_tennis), [Rediff 23.3.2002](https://m.rediff.com/sports/2002/mar/23itf.htm). Detail a omezení v [satellite_futures_audit.md](satellite_futures_audit.md).

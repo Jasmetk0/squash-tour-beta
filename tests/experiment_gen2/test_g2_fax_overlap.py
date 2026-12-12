@@ -63,7 +63,7 @@ def test_simultaneous_windows(tmp_path):
           flush=True)
     for phase in ("window", "recover", "first", "second", "audit"):
         before = sha(db)
-        lines = run(tmp_path, phase, "fax_overlap", phase, db,
+        lines = run(tmp_path, f"overlap-{phase}", "fax_overlap", phase, db,
                     workers=phase in {"first", "second"}, overlap=True)
         row = reports[phase] = json.loads(lines[-1])
         print(json.dumps(row, sort_keys=True), flush=True)

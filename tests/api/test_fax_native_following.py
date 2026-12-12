@@ -263,6 +263,55 @@ def _verify_saved(server, scope, head, view, tables):
     assert len(all_awards) == 176
 
 
+def _check_race(server, scope, head, view):
+    from collections import Counter
+    from beta_engine.application.pre_alpha_fax_reference_finals import FaxReferenceFinalsPlan
+    from tests.support.fax_reference import fax_finals_plan
+    from tests.support.verify_saved_fax_finals import direct_winners
+
+    plan = FaxReferenceFinalsPlan.model_validate(fax_finals_plan())
+    standings = _tour(server, scope).removesuffix("/calendar-tour") + "/finals-race/0/fax-standings"
+    winners = direct_winners(view, plan)
+    assert [eid for eid, _ in winners] == list(EVENTS[2:])
+    print("Confirmed direct winners", winners, flush=True)
+    by_event = {
+        eid: result for r in view["state"]["receipts"]
+        for eid, result in r["result"].get("completed_editions", {}).items()
+    }
+    assert set(by_event) == set(EVENTS)
+    assert len({m for r in by_event.values() for m in r["match_ids"]}) == 172
+    for week, count in ((1, 0), (2, 2), (3, 3), (4, 4)):
+        evidence = _http(f"{standings}?expected_revision_id={head}&week={week}")
+        expected = Counter()
+        awards = [a for eid in EVENTS[:count] for a in by_event[eid]["prepared_awards"]]
+        for a in awards:
+            expected[a["player_id"]] += a["ranking_points_awarded"]
+        actual = {r["player_id"]: r["race_points"] for r in evidence["rows"]}
+        print("Race W", week, head, len(awards), sum(expected.values()), sum(actual.values()), flush=True)
+        assert evidence["eligible_result_count"] == len(awards)
+        expected_awards = {
+            (eid, award["player_id"]): (award["ranking_points_awarded"], award["award_fingerprint"])
+            for eid in EVENTS[:count] for award in by_event[eid]["prepared_awards"]
+        }
+        counted = {
+            (result["edition_id"], row["player_id"]): (result["race_points"], result["source_award_fingerprint"])
+            for row in evidence["rows"] for result in row["counted_results"]
+        }
+        assert len(expected_awards) == len(awards) and counted == expected_awards
+        assert set(expected) <= actual.keys()
+        official = {row["player_id"] for row in view["state"]["rankings"][week - 1]["rows"]}
+        assert official <= actual.keys()
+        print("Race-only roster size", len(actual.keys() - official), flush=True)
+        assert all(points == expected[pid] for pid, points in actual.items())
+        assert evidence["saved_revision_id"] == head
+        if week > 1:
+            assert evidence["official_fingerprint"] == view["state"]["transitions"][week - 2]["ranking_fingerprint"]
+    assert not any(
+        plan.finals_event_id in t["public_event"]["announced_edition_ids"]
+        for t in view["state"]["transitions"]
+    )
+
+
 def _cold(tmp_path, scope, tables, head):
     with _restart(tmp_path) as server:
         view = _http(_tour(server, scope))
@@ -273,6 +322,7 @@ def _cold(tmp_path, scope, tables, head):
             "saved_draw_required:FAX-ACCEPT-WT-006",
         }
         _verify_saved(server, scope, head, view, tables)
+        _check_race(server, scope, head, view)
         print(
             "Saved W4",
             scope,

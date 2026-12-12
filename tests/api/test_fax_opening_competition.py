@@ -26,6 +26,7 @@ from tests.support.fax_reference import (
     compute_source_tree_hash,
     copy_reference_source,
     fax_opening_plan,
+    fax_finals_plan,
 )
 
 pytestmark = pytest.mark.smoke
@@ -295,9 +296,11 @@ def _prepared_pair(tmp_path, *, following=False):
             "target_pool_size": 1000,
             "opening_mode": "native_v87.v1",
             "opening_plan": fax_opening_plan(),
+            "finals_plan": fax_finals_plan(),
         }
         code, view = _request("POST", url + "/preview", request)
         assert code == 200 and view["ready_to_materialize"], str(view)[:300]
+        assert view["request"]["finals_plan"] == fax_finals_plan()
         code, copy = _request(
             "POST",
             url + "/materialize",

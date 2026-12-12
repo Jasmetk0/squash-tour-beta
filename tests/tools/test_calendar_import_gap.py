@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import replace
 import gc
 import json
 import shutil
@@ -35,9 +36,14 @@ def actual_saved_shape(tmp_path_factory, request):
     source.write_bytes(expected_input_bytes())
     database = root / "authority.db"
     repository = _repository(f"sqlite:///{database}")
+    # The reader must still recognize historical out-of-target slots after
+    # production stops creating them. Generate the two-event component on its
+    # legitimate W61 source clock, then inspect its contents against TARGET W52.
+    # The independent real HTTP reproduction continues to use TARGET unchanged.
+    clock = replace(TARGET, weeks_per_year=61) if request.param == "full_unresolved" else TARGET
     RunContainerCreationService(
         repository, _id_factory("run-one", "branch-one", "revision-one", "draft-one"),
-    ).create_empty_run(display_name="Diagnostic guard fixture", calendar=TARGET)
+    ).create_empty_run(display_name="Diagnostic guard fixture", calendar=clock)
     before = {"saved_rows": read_signed_rows(database, SCOPE)}
     packages = RunPackageService(repository)
     document = source_document(source)

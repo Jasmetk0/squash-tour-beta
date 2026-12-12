@@ -122,3 +122,15 @@ kontroluje 293 zápasů, 300 přidělení bodů a obnovu ve W6. Očekávaná dal
 překážka je `saved_draw_required:FAX-ACCEPT-WT-008`. Pro 008–010 bude
 potřeba samostatná verze se skutečnou historií přes hranici W1, včetně
 publikace YW36 a rozhodnutí za běhu. Tato verze jejich podklady nevytváří.
+
+### Měření po chybě času
+
+Volitelný vstup `diagnostic_run` ručního FAX workflow přijímá ID dřívějšího
+ručního běhu téhož workflow, repozitáře a větve. Samostatné úlohy načtou
+kopie artefaktů `following` a `seven`. Zalogují SHA, původní revizi,
+SHA-256 databáze a čas prvního GET včetně vzorků ze zásobníku serveru.
+Časy vnořených volání se překrývají. Při překročení limitu se po skončení
+operace stav znovu načte. Překročení limitu vždy znamená neúspěch úlohy.
+Kopie sedmi Edic může po přerušení pokračovat přes původní HTTP příkazy
+a následně se otevře v dalším procesu. Každý příkaz po timeoutu musí
+být doložen účtenkou nebo uloženou revizí. Zdrojový artefakt se nemění.

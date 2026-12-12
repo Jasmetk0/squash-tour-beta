@@ -3437,3 +3437,22 @@ PR head, not presumed by this note.
   oracle and adds missing/unexpected diagnostics. No production code is changed.
   All twelve cases also run in a focused job with the existing Fast CI lock;
   the full critical selection and earlier browser gates remain intact.
+
+
+## 12 December 2026 — abrupt writer exit proof for same-match recovery
+
+- Follow-up to `6d60d6b7efe4348cb271e80a324163a9dc57d2b1` on integrated
+  `buuk ce1aea32c0be3caa0078559ba9a02e64388adbd5`. That head's focused HTTP/SQLite
+  job passed all 12 new contracts and both archive Chromium jobs passed;
+  its complete Fast CI was still in progress at this source checkpoint.
+- Two additional independently authored v1/v2 process-death scenarios execute
+  actual metadata DELETE then terminate the live writer with no Python cleanup,
+  during both replacement and selective return. Exact raw runtime evidence is
+  pinned in the child and the parent checks all rows/schema before any reopen.
+  Cold replay, exact retries, original Draft/preferences and unrelated changes
+  remain asserted. No production code, existing test assertions or deadline is
+  changed; the dedicated matrix job runs these broader smoke contracts alongside
+  the earlier twelve and both unchanged Chromium flows.
+- The new cases have not yet executed at this checkpoint. Exact-head results
+  belong to the relevant Actions logs. General native and multi-match recovery
+  remain outside the closed profile. See [the contract](docs/RUN_ARCHIVE_STANDALONE_RESTORE_V1.md).

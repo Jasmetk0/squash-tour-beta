@@ -40,6 +40,7 @@ on:
       - 'tests/support/run_restore_standalone.py'
       - 'tests/support/run_restore_replacement.py'
       - 'tests/api/test_run_archive_restore_standalone_api.py'
+      - 'tests/api/test_run_archive_restore_standalone_crash_api.py'
       - '.github/workflows/saved-branch-import-preview-browser.yml'
       - '.github/requirements/saved-branch-browser.lock.txt'
       - '.github/requirements/fast-ci-linux.lock.txt'
@@ -55,11 +56,20 @@ permissions:
 jobs:
 
   same-match-contracts:
-    name: Same-match recovery / focused HTTP SQLite contracts
+    name: Same-match recovery / ${{ matrix.scenario }}
     runs-on: ubuntu-latest
     timeout-minutes: 13
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scenario: focused HTTP SQLite contracts
+            test_path: tests/api/test_run_archive_restore_standalone_api.py
+          - scenario: abrupt process exit
+            test_path: tests/api/test_run_archive_restore_standalone_crash_api.py
     env:
       PYTHONPATH: ${{ github.workspace }}/src
+      ARCHIVE_RESTORE_TEST_PATH: ${{ matrix.test_path }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -80,7 +90,7 @@ jobs:
           # Fixed contract selection also runs when only production files changed.
           GITHUB_EVENT_NAME=run_restore_contract_acceptance \
             timeout --signal=TERM --kill-after=10s 10m \
-            python -m pytest tests/api/test_run_archive_restore_standalone_api.py \
+            python -m pytest "$ARCHIVE_RESTORE_TEST_PATH" \
               --maxfail=1 --durations=20
       - name: Reject test writes to tracked files
         if: always()

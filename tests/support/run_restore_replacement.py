@@ -160,7 +160,7 @@ def command_in_fresh_process(database, operation, call, directory):
     environment = os.environ.copy()
     environment["PYTHONPATH"] = str(root / "src")
     code = """
-import json, os, sys
+import hashlib, json, os, sys
 from pathlib import Path
 from beta_engine.application.run_restore_command_service import RunRestoreCommandService
 from beta_engine.infrastructure.db.engine import DatabaseSettings, create_sqlite_engine, create_session_factory
@@ -182,6 +182,28 @@ if call.get('fault_after_delete'):
         assert connection.execute(
             'SELECT COUNT(*) FROM branch_saved_revisions WHERE run_id=?', (run_id,),
         ).fetchone() == (0,)
+        expected = call.get('fault_runtime_digests')
+        if expected is not None:
+            assert run_id == call['fault_run_id']
+            assert connection.execute(
+                'SELECT COUNT(*) FROM run_branches WHERE run_id=?', (run_id,),
+            ).fetchone() == (0,)
+            tables = (
+                'initial_world_states', 'player_lifecycle_week_states',
+                'player_health_week_states', 'player_sporting_week_states',
+                'simulation_slots', 'simulation_event_groups',
+                'authoritative_simulation_commands',
+            )
+            assert set(expected) == set(tables)
+            for table in tables:
+                cursor = connection.execute(
+                    'SELECT * FROM ' + table + ' WHERE run_id=?', (run_id,),
+                )
+                columns = tuple(item[0] for item in cursor.description)
+                rows = tuple(sorted(cursor.fetchall(), key=repr))
+                assert rows, table
+                actual = hashlib.sha256(repr((columns, rows)).encode('utf-8')).hexdigest()
+                assert actual == expected[table], table
         os._exit(73)
 
     replacement.delete_metadata = delete_then_exit

@@ -136,3 +136,29 @@ Fast CI, the focused API job, both archive Chromium jobs and Cross-Run Chromium
 supply runtime evidence. Broader release and Draft-skipped gates remain separate. This change
 adds no dependency, external integration, historical dataset or third-party
 asset. General sporting/native/Task recovery remains a separate future adapter.
+
+## Abrupt writer-process exit
+
+The dedicated archive acceptance workflow additionally executes two independent
+process-death cases (one per Saved storage format). Each case terminates the
+real live replacement and then the selective-return writer with `os._exit(73)`
+after actual metadata deletion, before Python can unwind the transaction. The
+child first proves the transaction is active, Branch and Saved rows are absent,
+and independently pinned raw rows of all seven sporting tables still match.
+The parent compares every database row and schema object before reopening the
+application, checks the sealed bundle, reopens with a fresh process, retries the
+exact reviewed request and verifies original result/replay, Draft/preferences,
+monotonic reservations and unrelated Run changes. The two faults occur on
+separate transaction attempts; no production fault hook is introduced.
+
+These broader process/replay tests use the `smoke` marker and a separate matrix
+job with the same locked environment and existing 10-minute test deadline;
+the twelve earlier contracts, Fast CI selection and browser jobs are retained.
+Reproduce with:
+
+```sh
+python -m pytest tests/api/test_run_archive_restore_standalone_crash_api.py --maxfail=1 --durations=20
+```
+
+This is an implementation checkpoint, not a passing runtime claim. The actual
+process exit, rollback, cold reopen and retry must pass on the final candidate.

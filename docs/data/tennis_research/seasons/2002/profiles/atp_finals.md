@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"atp-finals-2002","coverage":"| 2002 | [ATP Finals](#atp-finals-2002) | ✓ | ✓ | ✓ | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"atp-finals-2002","coverage":"| 2002 | [ATP Finals](#atp-finals-2002) | ✓ | ✓ | ✓ | ? | ✓ | ? | ✓* | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## ATP Finals 2002
 **Stav: ROZPRACOVÁNO**
 
@@ -21,7 +21,9 @@
 
 ### B — Body
 - Dobová ATP tabulka 11.2. a předturnajový čínský průvodce 6.11. shodně dokládají kumulativní ATP Champions Race: 20 za RR výhru, +40 za SF výhru, +50 za F výhru, maximum 150 za 5–0; za porážku bez dalšího přírůstku. Sekundární německý rozpis Entry System: 100/200/250, maximum 750; úplný primární Entry System předpis a výjimky NEOVĚŘENY.
-- **Rozpor originálního protokolu:** ATP PDF v tabulce Race Points Won skutečně tiskne Hewitt 90, ale podle doloženého nominálního vzorce při bilanci 4–1 (2 RR výhry, SF a F výhra) vychází 130. Neopravovat originál ani nevyvozovat nový předpis. Ferrero 80, Federer/Moyá 60, Novák/Costa 20 souhlasí s nominálním vzorcem; Agassi/Safin/Johansson mají prázdná pole a žádnou výhru. Ověřit oficiální dobový konečný Race a případnou výjimku či tiskovou chybu. (TMC02-1/6/8/10)
+- **Kontrola Race (12. 12. 2026).** Sloupec Race Points Won v originálu TMC02-1 uvádí u Hewitta **90**. Rozdíl zveřejněných stavů je **897 − 767 = 130**. Při dvou výhrách ve skupině a vítězstvích v SF a F dává tarif 2 × 20 + 40 + 50 = 130. Agassi bez vítězství zůstal na 679, takže se náskok zvýšil z 88 na 218. Rozdíl 40 odpovídá hodnotě SF, příčina chyby ve výkazu zůstává neznámá. Prázdná pole Agassiho, Safina a Johanssona v originálu zachovat. [TMC02-1/6/8/12/13]
+- **Kontrola Entry bez přepočtu z Race.** Ze změn mezi 4. a 18. 11. lze při stejných ostatních započtených výsledcích oddělit tři přírůstky. Novák s jednou výhrou ve skupině získal 2335 − 2235 = **100**. Ferrero se dvěma výhrami ve skupině a výhrou v SF získal 2740 − 2340 = 400, na SF tedy připadá **200**. Hewitt se stejnou bilancí do finále získal 4485 − 3835 = 650, rozdíl za titul je **250**. Kontrola mimo výpočet sazeb vychází u Federera a Moyá +300 za tři skupinové výhry, u Agassiho a Safina 0. Maximum 3 × 100 + 200 + 250 = 750 je odvozené. Jde o shodu pozorovaných změn s tarifem TMC02-10. Předpis pro zvláštní situace zůstává otevřený. [TMC02-1/12–15]
+- **Rozpor v přepisu.** TMC02-12 uvádí u Ferrera ve sloupci Entry před turnajem 230. V témže dni shodně uvádějí Nemzeti Sport i Sina 2340. Pro rozdíl použita druhá hodnota. Zprávy ze 4. 11. dokládají zveřejněné pořadí, čas uzavření nominace z nich nevyplývá. [TMC02-12/14/15]
 
 ### P — Odměny
 - ITF, oficiální historie ATP a dobová Xinhua uvádějí prize pool USD 3700000; UPI 12.11. uvádí USD 3750000, sekundární německý text uvádí i rozporných USD 3400000. Rozdílné mediální částky nejsou samostatně potvrzený commitment.
@@ -40,5 +42,9 @@
 - TMC02-9 Sports Illustrated 30.10.2014, retrospektiva kvalifikačního pravidla a Costovy výjimky: https://www.si.com/tennis/2014/10/30/throwback-thursday-2002-paris-masters-atp-finals
 - TMC02-10 Německý sekundární přehled, Entry System a rozporné údaje; přednost originálu u skóre a skupin: https://de.wikipedia.org/wiki/Tennis_Masters_Cup_2002
 - TMC02-11 Dobová UPI 12.11.2002, první hrací den a rozporná dotace: https://www.upi.com/Sports_News/2002/11/12/Hewitt-wins-opener-in-Tennis-Masters-Cup/28631037143250/
+- TMC02-12 [Český rozhlas, 4. 11.](https://www.irozhlas.cz/sport/jiri-novak-klesl-na-sedme-misto_200211041109_sport) a [17. 11. 2002](https://www.irozhlas.cz/sport/hewitt-obhajil-vitezstvi-na-turnaji-mistru_200211171313_sport) — Race před a po, 50 bodů za finále. Pozor na Ferrerův Entry údaj.
+- TMC02-13 [The Independent, konečný stav Race](https://www.the-independent.com/sport/tennis/atp-champions-race-5359307.html) — kontrola vítěze a druhého místa.
+- TMC02-14 Nemzeti Sport, oddělené stavy Race a Entry [4. 11.](https://www.nemzetisport.hu/tenisz/2002/11/20021104-cedric-pioline-befejezte) a [18. 11. 2002](https://www.nemzetisport.hu/tenisz/2002/11/20021118-szerelmesek-evvegeje).
+- TMC02-15 [Sina, Entry 4. 11. 2002](https://sports.sina.com.cn/o/2002-11-04/1905344974.shtml) — kontrola Ferrerova výchozího stavu.
 - Samostatné PDF bajty a SHA-256 nezískány.
 

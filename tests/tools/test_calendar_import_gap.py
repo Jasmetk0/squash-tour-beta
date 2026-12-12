@@ -178,6 +178,14 @@ def test_completed_diagnostic_classifies_behavior_separately_and_never_passes_ga
     ("method", "POST"), ("path", "/foreign"), ("request", {"unreviewed": True}),
     ("status", True), ("application_instance", 2),
     ("base_url", "https://example.invalid"), ("finished_at_utc", "2026-12-12T09:00:00+00:00"),
+    ("base_url", "http://127.0.0.1:12345/path"),
+    ("base_url", "http://127.0.0.1:12345?query=value"),
+    ("base_url", "http://127.0.0.1:12345#fragment"),
+    ("base_url", "http://user@127.0.0.1:12345"),
+    ("base_url", "http://127.0.0.1:012345"),
+    ("base_url", "http://127.0.0.1:0"),
+    ("base_url", "http://127.0.0.1:65536"),
+    ("base_url", "http://127.0.0.1:12345/"),
 ])
 def test_synthetic_http_guard_rejects_scope_transport_and_command_changes(field, value):
     record = {
@@ -232,43 +240,71 @@ def test_signed_row_reader_closes_real_connection_on_success_and_error(tmp_path,
             connection.close()
 
 
-@pytest.mark.parametrize("include_shm", [True, False], ids=["with-shm", "without-shm"])
-def test_sealed_wal_evidence_is_read_from_copy_without_changing_original_bytes(tmp_path, include_shm):
-    live, root = tmp_path / "live", tmp_path / "bundle"
+def _directory_bytes(root):
+    return {path.name: path.read_bytes() for path in root.iterdir()}
+
+
+def _write_wal_only_rows(writer):
+    assert writer.execute("PRAGMA journal_mode=WAL").fetchone()[0] == "wal"
+    writer.execute("PRAGMA wal_autocheckpoint=0")
+    writer.execute("CREATE TABLE branch_saved_revisions (" + ", ".join(ROW_FIELDS) + ")")
+    writer.execute(
+        "INSERT INTO branch_saved_revisions (revision_id, run_id, branch_id, sequence) "
+        "VALUES (?, ?, ?, ?)", ("wal-revision", *SCOPE, 1),
+    )
+    writer.commit()
+
+
+@pytest.fixture
+def actual_wal_source(tmp_path):
+    live = tmp_path / "live"
     live.mkdir()
-    root.mkdir()
     writer = sqlite3.connect(live / "run.db")
     try:
-        assert writer.execute("PRAGMA journal_mode=WAL").fetchone()[0] == "wal"
-        writer.execute("PRAGMA wal_autocheckpoint=0")
-        writer.execute("CREATE TABLE branch_saved_revisions (" + ", ".join(ROW_FIELDS) + ")")
-        writer.execute(
-            "INSERT INTO branch_saved_revisions (revision_id, run_id, branch_id, sequence) "
-            "VALUES (?, ?, ?, ?)", ("wal-revision", *SCOPE, 1),
-        )
-        writer.commit()
-        live_before = {path.name: path.read_bytes() for path in live.iterdir()}
-        assert set(live_before) == {"run.db", "run.db-wal", "run.db-shm"}
-        assert len(live_before["run.db-wal"]) > 32
-        assert b"branch_saved_revisions" not in live_before["run.db"]
-        for path in live.iterdir():
-            if include_shm or path.name != "run.db-shm":
-                shutil.copyfile(path, root / path.name)
-        before = {path.name: path.read_bytes() for path in root.iterdir()}
-        manifest = {path.name: artifact(root, path) for path in root.iterdir()}
-        for _ in range(2):
-            rows = read_evidence_signed_rows(root, manifest["run.db"], manifest, SCOPE)
-            assert len(rows) == 1 and rows[0]["revision_id"] == "wal-revision"
-            gc.collect()
-            assert {path.name: path.read_bytes() for path in root.iterdir()} == before
-        for suffix in ("-wal", "-shm"):
-            if "run.db" + suffix not in manifest:
-                continue
-            incomplete = {name: reference for name, reference in manifest.items()
-                          if name != "run.db" + suffix}
-            with pytest.raises(ValueError, match="Unmanifested SQLite companion"):
-                read_evidence_signed_rows(root, manifest["run.db"], incomplete, SCOPE)
-        assert {path.name: path.read_bytes() for path in root.iterdir()} == before
-        assert {path.name: path.read_bytes() for path in live.iterdir()} == live_before
+        _write_wal_only_rows(writer)
+        before = _directory_bytes(live)
+        assert set(before) == {"run.db", "run.db-wal", "run.db-shm"}
+        assert len(before["run.db-wal"]) > 32
+        assert b"branch_saved_revisions" not in before["run.db"]
+        yield live, before
     finally:
         writer.close()
+
+
+def _copy_frozen_wal_bundle(source, root, include_shm):
+    root.mkdir()
+    for path in source.iterdir():
+        if include_shm or path.name != "run.db-shm":
+            shutil.copyfile(path, root / path.name)
+    return {path.name: artifact(root, path) for path in root.iterdir()}
+
+
+def _assert_repeated_reads_preserve_bundle(root, manifest, before):
+    for _ in range(2):
+        rows = read_evidence_signed_rows(root, manifest["run.db"], manifest, SCOPE)
+        assert len(rows) == 1 and rows[0]["revision_id"] == "wal-revision"
+        gc.collect()
+        assert _directory_bytes(root) == before
+
+
+def _assert_missing_companions_are_rejected(root, manifest):
+    companions = set(manifest) & {"run.db-wal", "run.db-shm"}
+    for name in sorted(companions):
+        incomplete = dict(manifest)
+        incomplete.pop(name)
+        with pytest.raises(ValueError, match="Unmanifested SQLite companion"):
+            read_evidence_signed_rows(root, manifest["run.db"], incomplete, SCOPE)
+
+
+@pytest.mark.parametrize("include_shm", [True, False], ids=["with-shm", "without-shm"])
+def test_sealed_wal_evidence_is_read_from_copy_without_changing_original_bytes(
+    tmp_path, include_shm, actual_wal_source,
+):
+    live, live_before = actual_wal_source
+    root = tmp_path / "bundle"
+    manifest = _copy_frozen_wal_bundle(live, root, include_shm)
+    before = _directory_bytes(root)
+    _assert_repeated_reads_preserve_bundle(root, manifest, before)
+    _assert_missing_companions_are_rejected(root, manifest)
+    assert _directory_bytes(root) == before
+    assert _directory_bytes(live) == live_before

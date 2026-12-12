@@ -384,12 +384,13 @@ def test_validated_components_cannot_clear_unimplemented_calendar_release_scope(
     ))
 
 
-@pytest.mark.parametrize("state,component_status,row_status", [
-    ("missing", "pending", "blocked"),
-    ("failed", "failed", "failed"),
+@pytest.mark.parametrize("case", [
+    pytest.param(("missing", "pending", "blocked"), id="missing"),
+    pytest.param(("failed", "failed", "failed"), id="failed"),
 ])
 def test_missing_or_failed_semantic_evidence_remains_visible_without_approving_other_rows(
-        tmp_path, monkeypatch, state, component_status, row_status):
+        tmp_path, monkeypatch, case):
+    state, component_status, row_status = case
     run = make_composition(tmp_path, monkeypatch)
     completed_components(run)
     run.report["component_results"]["semantic-math"] = {"status": state}

@@ -9,6 +9,7 @@ import re
 import shutil
 import sqlite3
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
 from beta_engine.application.season_calendar_service import SeasonCalendar, SeasonCalendarRegistry, SeasonCalendarService
@@ -196,6 +197,16 @@ def require_preserved(before: dict, after: dict) -> None:
             "Previously Saved rows changed")
 
 
+def require_loopback_origin(value: object) -> None:
+    require(isinstance(value, str), "HTTP origin is not a string")
+    parsed = urlsplit(value)
+    port = parsed.port
+    require(port is not None and 1 <= port <= 65535, "Invalid loopback HTTP port")
+    expected = ("http", "127.0.0.1:" + str(port), "", "", "")
+    require(parsed == expected and parsed.geturl() == value,
+            "HTTP origin is not canonical loopback")
+
+
 class CapturedCase:
     def __init__(self, case: str, capture: dict):
         require(case in CASES, "Unknown import case")
@@ -217,8 +228,7 @@ class CapturedCase:
                 "Unexpected HTTP status")
         instance = 2 if label.startswith("reopened:") else 1
         require(record["application_instance"] == instance, "Wrong application instance")
-        require(re.fullmatch(r"http://127\.0\.0\.1:[0-9]+", record["base_url"]) is not None,
-                "HTTP did not use loopback")
+        require_loopback_origin(record["base_url"])
         started, finished = timestamp(record["started_at_utc"]), timestamp(record["finished_at_utc"])
         require(started <= finished, "HTTP timestamps reversed")
         seconds(record["elapsed_seconds"], "Invalid HTTP duration")

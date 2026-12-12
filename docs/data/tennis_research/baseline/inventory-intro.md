@@ -6,7 +6,7 @@
 
 - 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 293 HOTOVO, 20 ROZPRACOVÁNO, 2240 NEZAHÁJENO; zbývá 2260 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
-- 30 známých nekonaných edic (29 ATP + Wimbledon 2020). Celkem 2649 řádků (2553 historických + 64 budoucích + 2 předběžné + 30 nekonaných). Samostatný audit sezony 2021 z 12. 12. 2026 přidal 5 řádků oproti základu #1919. Při integraci přepočítat souhrn ze sjednocených inventur podle roku a stabilního ID. Nekonané nejsou ve jmenovateli sportovní rešerše.
+- 30 známých nekonaných edic (29 ATP + Wimbledon 2020). Celkem 2649 řádků: 2553 historických + 64 budoucích + 2 předběžné + 30 nekonaných. Samostatný audit sezony 2021 z 12. 12. 2026 přidal 5 řádků oproti základu #1919. Při integraci přepočítat souhrn ze sjednocených inventur podle roku a stabilního ID. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
 
 ## Jak číst inventuru

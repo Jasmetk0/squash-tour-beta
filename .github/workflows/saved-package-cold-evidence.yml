@@ -1,0 +1,41 @@
+name: Saved package cold walk evidence
+on:
+  push:
+    branches: ['diagnostic/saved-package-cold-abba-e7dd41d']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [focused, abba]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e . pytest httpx
+      - name: Check out both exact versions
+        run: |
+          cp cold_compare.py "$RUNNER_TEMP/"
+          git worktree add --detach "$RUNNER_TEMP/A" 674e17efc7ad745eba161169dca327fdcbaa6633
+          git worktree add --detach "$RUNNER_TEMP/B" e7dd41d195b367dadc56624fec27e11cc1089625
+      - if: matrix.suite == 'focused'
+        run: |
+          cd "$RUNNER_TEMP/B"
+          export PYTHONPATH="$PWD/src:$PWD"
+          python -m pytest -vv --tb=short tests/infrastructure/test_saved_package_lineage.py tests/infrastructure/test_canonical_text_proofs.py tests/api/test_saved_revision_history_api.py tests/api/test_calendar_initial_world_adoption.py tests/api/test_cold_lineage_exact_layout_reuse.py tests/api/test_calendar_tour_flow.py
+      - if: matrix.suite == 'abba'
+        run: |
+          for pair in A:prepare A:0 B:1 B:2 A:3 B:check; do
+            side=${pair%:*}
+            cd "$RUNNER_TEMP/$side"
+            export PYTHONPATH="$PWD/src:$PWD"
+            python -u "$RUNNER_TEMP/cold_compare.py" "${pair#*:}" "$side"
+          done

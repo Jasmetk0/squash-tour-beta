@@ -180,10 +180,45 @@ def test_recovery_reexecutes_transition_and_refuses_implicit_downgrade(store, mo
     assert recovered.cp_fp == cp
     assert u_text(recovered.execute(request)) == u_text(result)
     assert len(recovered.pending) == 1
+    _retry_interrupted_save(recovered, monkeypatch)
     recovered.save("resumed")
-    assert recovered.history_at(6)[0].week.season_index == 1
+    with pytest.raises(ValueError, match="Nothing to Save"):
+        recovered.save("duplicate")
     recovered.close()
+    reopened = L5Runtime.open(store, "run", "branch")
+    assert reopened.recovery is None and reopened.cp_fp == cp
+    assert reopened.history_at(6)[0].week.season_index == 1
+    assert k27.audit_history(reopened)["weeks"] == 7
+    reopened.close()
     assert replay_audit(store, "run", "branch")["head"] == "resumed"
+
+
+def _retry_interrupted_save(rt, monkeypatch):
+    """Retry the same draft in-process, including a refused BEGIN and a rolled-back HEAD."""
+    db = rt.store.db
+    before = rt.store.branch_head("run", "branch")
+    index = list(rt.summary["_index"])
+    blobs = set(rt.sink.pending)
+    assert blobs and index
+    lock = sqlite3.connect(rt.store.path)
+    try:
+        lock.execute("BEGIN IMMEDIATE")
+        db.execute("PRAGMA busy_timeout=0")
+        with pytest.raises(sqlite3.OperationalError, match="locked"):
+            rt.save("resumed")
+    finally:
+        lock.close()
+    assert rt.summary["_index"] == index
+    for point in ("save_after_entries", "save_after_revision", "save_before_commit"):
+        with monkeypatch.context() as fault:
+            fault.setenv("G2_FAULT", point)
+            with pytest.raises(RuntimeError, match=point):
+                rt.save("resumed")
+        assert not db.in_transaction and rt.store.branch_head("run", "branch") == before
+        assert not db.execute("SELECT 1 FROM l5_revisions WHERE revision_id='resumed'").fetchone()
+        assert blobs <= rt.sink.pending.keys() and rt.summary["_index"] == index
+        assert len(rt.pending) == 1
+        assert rt.history_at(6)[1] == rt.health
 
 
 @pytest.mark.smoke

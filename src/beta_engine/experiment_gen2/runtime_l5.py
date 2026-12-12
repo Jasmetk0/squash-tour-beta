@@ -1223,9 +1223,15 @@ class L5Runtime(L2Runtime):
             raise G2ConflictError("Base revision is not audited (K-20 write gate); run the replay audit first")
         store, db = self.store, self.store.db
         started = time.perf_counter()
-        components, summary_digest, steps, index_rows = self._save_parts()
-        db.execute("BEGIN IMMEDIATE")
+        # _save_parts pops the index and _Sink.flush replaces its dict before
+        # COMMIT. SQLite can roll back both writes. Keep references (no copy)
+        # so a K-27 retry cannot publish a header pointing at missing segments.
+        staged = (self.sink.pending, self.summary.get("_index", [])) if self.k27_enabled else None
+        began = False
         try:
+            components, summary_digest, steps, index_rows = self._save_parts()
+            db.execute("BEGIN IMMEDIATE")
+            began = True
             store.assert_same_file()
             if tuple(store.branch_head(self.run_id, self.pointer_id)) != (self.head_id, self.head_root):
                 raise G2ConflictError("Branch HEAD changed; reopen and review again")
@@ -1251,8 +1257,13 @@ class L5Runtime(L2Runtime):
             store.assert_same_file()
             db.execute("COMMIT")
         except BaseException:
-            db.execute("ROLLBACK")
-            self.summary["_index"] = index_rows
+            if staged is not None:
+                self.sink.pending, self.summary["_index"] = staged
+                if began and db.in_transaction:
+                    db.execute("ROLLBACK")
+            elif began:
+                db.execute("ROLLBACK")
+                self.summary["_index"] = index_rows
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
         self._after_save(revision_id, root, header, components)

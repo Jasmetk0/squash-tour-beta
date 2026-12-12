@@ -96,5 +96,11 @@ U [Hamburku 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388
 
 Dvojice souhrnných částek tedy sám o sobě neurčuje ani reportovanou odměnu vítěze. Pro původní sazby vyžádat předturnajovou přílohu se samostatnými sloupci pro disciplínu, fázi a měnu. Ani dobová zpráva po F nedokládá účetní vypořádání.
 
+## Nový Zéland a Stuttgart 1991
+
+U [Wellingtonu](https://github.com/Jasmetk0/squash-tour-beta/blob/43ced2b2764fe0660fc493f374b3991acd1fef68/docs/data/tennis_research/seasons/1991/profiles/wellington_1992.md) uvádí [91-S28](../1991/sources.md) 175 000 dolarů za akci, v přehledech je 150 000 prize money. Stejnou číselnou dvojici má [Auckland](https://github.com/Jasmetk0/squash-tour-beta/blob/43ced2b2764fe0660fc493f374b3991acd1fef68/docs/data/tennis_research/seasons/1991/profiles/auckland.md). Města rozlišuje sportovní kontext. Ve Wellingtonu se zpráva týká finále, v následujícím týdnu prohrál jeho vítěz v prvním kole Aucklandu s kvalifikantem podle 91-S29. Částka uvedená pouze u jednoho města by pro druhé nestačila. Rozdíl 25 000 nelze bez účetních podkladů přisoudit jiné disciplíně nebo převodu měny.
+
+V [únorovém Stuttgartu](https://github.com/Jasmetk0/squash-tour-beta/blob/43ced2b2764fe0660fc493f374b3991acd1fef68/docs/data/tennis_research/seasons/1991/profiles/stuttgart_indoor_feb_1995.md) dokládá 91-S26 odměnu 42 430 USD u poraženého semifinalisty, který prošel kvalifikací. Do samostatné sazby za výhry v Q ji nelze rozdělit. K ověření souběhu plateb hledat také výplatu druhého poraženého semifinalisty a pravidlo pro kvalifikanty. Pro součet výdajů není doloženo, že lze uvedenou částku jednoduše vynásobit dvěma.
+
 ## Další otevřené kroky
 Získat originální ATP Player/Media Guide a finanční přílohy 1990–02, zejména povinné rozpisy MD/Q/deblu podle geometrie a finanční třídy, fee a přesný TFC; další GS dobové sazebníky v původních měnách; H a appearance guarantee normy, přepočty měn a withholding/tax; účetní potvrzení skutečných odměn a nevysvětlených rozdílů Finals. R90-15 částečně podloženo, normativně otevřeno; 143 sazeb Wimbledon ověřeno v oficiálním kompendiu, ostatní tabulky nelze doplnit extrapolací. Žádný runtime.

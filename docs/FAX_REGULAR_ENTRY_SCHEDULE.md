@@ -134,3 +134,107 @@ operace stav znovu načte. Překročení limitu vždy znamená neúspěch úlohy
 Kopie sedmi Edic může po přerušení pokračovat přes původní HTTP příkazy
 a následně se otevře v dalším procesu. Každý příkaz po timeoutu musí
 být doložen účtenkou nebo uloženou revizí. Zdrojový artefakt se nemění.
+
+## Poslední Main před W1
+
+Pro novou testovací kopii lze místo `history-seven` zvolit `history-eight-main`.
+Oba příkazy vyžadují původní čistý pár balíčků. Při opakování nad již připravenou
+historií systém vrátí 409. Dosavadní plány v1 až v3 zůstávají samostatné.
+V nové verzi `fax_test_following.v4` řídí Main Edice 008 stejný postup jako
+předchozí přihlášky. Oznámení je YW34, zahájení Main YW35 a uzávěrka YW36.
+Publikace YW36 využívá dokončené podklady do YW35 a pořadí předchozího týdne.
+Neobsahuje odhad odehraných výsledků ani bodů do Race.
+
+Předstartovní příkaz končí před první operací ve W1. Ověřená historie obsahuje
+pouze Main 008. Teprve ze skutečného uloženého Runu ve W1 má vzniknout Q a po
+uzávěrce mohou následovat dvě nominace WC. Dokud tato část chybí, přechod týdne
+vrací `live_qualification_required:FAX-ACCEPT-WT-008`. Los 008 patří do W5
+a zápasy do W6. Příprava 009–011 přes počátek hry a oznámení 012 zůstávají
+samostatnou prací. Uloženou v4 nepovažujte za dokončenou sezonu.
+
+Samostatná kontrola ve workflow FAX vytváří 1 000 hráčů, ověřuje původní
+přihlášky, načte všech šest publikací YW31–36, uloží nativní W1 a v novém
+procesu ověří databázi, otisk vstupu pořadí, příznak chybějící Q i absenci
+předčasného losu a WC pro 008. Příkaz lze zopakovat lokálně z kořene repozitáře.
+
+```bash
+PYTHONPATH=src:. GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -sv tests/api/test_fax_native_eight_main.py
+```
+
+### Náhled kvalifikace v první herní W1
+
+Po Save nativního začátku a před prvním úkonem v týdnu lze v Admin API načíst
+`GET /admin/runs/{run_id}/branches/{branch_id}/packages/fax-opening/live-qualification-preview?expected_revision_id={head}`.
+Uvedená revize musí být aktuální, ověřená a bez rozpracovaných změn.
+Náhled vyžaduje novou variantu v4, veřejné oznámení, právě otevřenou Q a
+žebříček z uzávěrky YW36. Z aktuálního životního cyklu ověří Turn Pro
+a dostupnost. Hráče s původní přihláškou Main vynechá už před novým výběrem.
+Využije schválenou verzi nastavení Entry uloženou u této konkrétní populace.
+
+Výstup obsahuje identifikátory kandidátů, otisky jejich rozhodnutí a zdrojů
+a společný otisk náhledu. Žádnému kandidátovi nevzniká potvrzená přihláška,
+místenka ani WC. Hráč přihlášený do Main může při sestavení pole sestoupit
+do Q s původní přihláškou.
+
+### Potvrzení přihlášek a převzetí losu 008
+
+Na přesném uloženém začátku W1 varianty v4 použij jako první akci
+`resolve-live-entry` v `POST .../calendar-tour/preview`. Pošli standardní
+identitu příkazu, operátora, důvod, uloženou revizi a otisky Tour a checkpointu.
+Pole `data` musí zůstat prázdné a `edition_id` musí být null. Server vybírá
+všechny přihlášky ze stejného stavu. Použije původní seed populace.
+Náhled `impact.entry` obsahuje původní otisk náhledu Q, úplný záznam validace,
+otisk dávky přihlášek, pole, nominované WC a týden losu.
+
+Po kontrole použij `POST .../calendar-tour/execute` se stejným příkazem,
+`expected_preview_fingerprint` z náhledu Tour a `explicit_confirmation=true`.
+Při ztrátě odpovědi identický potvrzený příkaz vrátí již uložený výsledek.
+Změněný požadavek se stejným ID se zamítá. Následuje ruční
+`POST .../calendar-tour/save`. Až poté lze převzít losy splatné ve W1.
+
+První záznam v historii příkazů Tour nese rozhodnutí, validace a jejich
+výsledek. Z `NativeEntryResolution` lze přes `to_validated_entry_slot()`
+a `to_submission_batch()` obnovit přesnou dávku v2 na kalendáři Runu.
+Hráč z Main si ponechá svou přihlášku i při sestupu do Q. Mezi NR se
+porovnává nejdříve týden, poté slot, při shodě uložený token. Dvě WC
+dostávají první dostupní pod čarou Q podle pravidel této testovací kopie.
+Původní přihlášky a balíčky se nemění. Turn Pro nevzniká podáním přihlášky.
+
+Při obnově se opakuje výpočet nad původní W1. Teprve na začátku W5 se ze
+stejného pole a publikace YW36 sestaví los. Převzetí vyžaduje shodu se
+záznamem W1 i aktivní profesionály k datu převzetí. Kontrola výpočtu pro W5
+v testu s uzávěrkou W1 sama nedokládá odehrání čtyř týdnů. Starší varianty
+historie, jiné kalendáře a rozehrané W1 nedostávají nová rozhodnutí zpětně.
+Zpětný návrat vyžaduje kopii před novým příkazem, starší čtečka jej nezná.
+
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/application/test_native_entry_qualification.py tests/api/test_fax_native_eight_main.py
+```
+
+## history-eleven-notice
+
+Volitelná kopie v5 pro stejnou interní testovací sezonu s 1 000 hráči.
+Na nové dvojici balíčků zvolte
+`POST .../packages/fax-opening/history-eleven-notice` se stejnou kontrolou
+aktuální revize a výslovným potvrzením. Uloženou v4 nelze doplnit. Změnily
+by se zdroje, otisky a ID přihlášek společného slotu v YW36.
+
+- V YW35 vznikají oznámení 009 a 010. V YW36 pro ně hráči vybírají
+  z obou možností pro W7. Validace všech rozhodnutí sdílí jeden slot
+  s kvalifikací 007. Při podání Main ještě není k dispozici publikace W1.
+- Pro 011 existuje v YW36 veřejné oznámení. Její Main začíná až ve W1.
+- Přesné uzávěrky a losy se počítají na kalendáři Runu. Ve W1 už lze
+  ověřit společnou publikaci pro 009 a 010 po YW36. Pro 011 musí být
+  publikace W2 zatím nedostupná.
+
+Po validaci všech historických slotů, uložení losů a zdraví a ručním
+uložení nativního začátku přečte Admin
+`GET .../packages/fax-opening/opening-main-review?expected_revision_id={head}`.
+Výstup slouží ke kontrole původu přihlášek a přesné publikace. Nevytváří
+další účast, žebříček ani oprávnění k losu. V5 zde zatím končí na
+`opening_entry_required:W1`. Zjednodušený příkaz pouze pro 008 z v4
+nesmí přeskočit další události ve W1.
+
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/application/test_opening_main.py tests/api/test_fax_native_eleven_notice.py
+```

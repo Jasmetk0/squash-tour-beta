@@ -1,0 +1,62 @@
+"""Consume an authenticated opening receipt only at the reviewed Draw boundary."""
+
+import json
+
+from beta_engine.application.fax_opening_draw import HistoricalCut, draw_from_field
+from beta_engine.application.fax_opening_history import FIRST_LIVE
+from beta_engine.application.native_entry_validation import NativeEntryResolution
+from beta_engine.domain.tournaments.entry_field import TournamentEntryField
+from beta_engine.domain.tournaments.wild_card_authority import (
+    TournamentWildCardAuthority,
+    TournamentWildCardAuthorityBuilder,
+)
+
+
+def live_draw_at_cutoff(receipt, *, binding, week, slot_cursor):
+    """Both the physical Saved origin and chronological replay use this same field.
+
+    The native replay independently regenerates the first receipt from W1. Never
+    select a receipt from a later position or derive a new list from W5 rank.
+    """
+    command = receipt["request"]["command"]
+    result = receipt["result"]
+    if (
+        binding.announcement.event_id != FIRST_LIVE
+        or week != binding.timing.draw or slot_cursor != 0
+        or command["action"] != "resolve-live-entry"
+        or result["action"] != command["action"]
+        or receipt["command_id"] != command["command_id"]
+        or result["command_id"] != command["command_id"]
+    ):
+        raise ValueError("Missing opening Entry receipt or wrong Draw position")
+    entry = result["entry"]
+    resolution = NativeEntryResolution.model_validate_json(json.dumps(entry["validation"]))
+    slot = resolution.slot
+    batch = resolution.to_validated_entry_slot().to_submission_batch()
+    field = TournamentEntryField.model_validate_json(json.dumps(entry["field"]))
+    wc = TournamentWildCardAuthority.model_validate_json(json.dumps(entry["wild_cards"]))
+    cut = HistoricalCut(binding)
+    if (
+        entry["schema_version"] != "fax_live_qualification.v1"
+        or entry["event_id"] != FIRST_LIVE
+        or entry["draw_week"] != week.model_dump(mode="json")
+        or entry["week"] != slot.week.model_dump(mode="json")
+        or slot.week.ordinal != 0 or slot.week.calendar != week.calendar
+        or (slot.run_id, slot.branch_id) != (cut.run_id, cut.branch_id)
+        or (field.run_id, field.branch_id, field.event_id)
+        != (cut.run_id, cut.branch_id, cut.event_id)
+        or entry["entry_ranking_fingerprint"] != cut.ranking_snapshot_fingerprint
+        or field.tournament_ranking_authority_fingerprint != cut.fingerprint
+        or field.ranking_snapshot_fingerprint != cut.ranking_snapshot_fingerprint
+        or entry["qualification_count"] != len(resolution.validations)
+        or entry["submission_batch_fingerprint"] != (batch.fingerprint if batch else None)
+        or entry["wc_policy"] != "fax-next-below-cut.v1"
+        or wc != TournamentWildCardAuthorityBuilder.build(
+            field=field, field_sequence=1, command_id="fax-wc-" + cut.event_id,
+            original_wild_card_player_ids=field.below_qualification_cut_player_ids[
+                :field.capacity.wild_card_slots
+            ],
+        )
+    ):
+        raise ValueError("Live field differs from its opening validation or ranking")
+    return draw_from_field(cut, field, wc, entry["seed"])

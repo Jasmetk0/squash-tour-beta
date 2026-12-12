@@ -346,6 +346,9 @@ def _prepared_pair(tmp_path, *, history_stage="history"):
                 "005": -4,
                 "006": -4,
                 "007": -3,
+                "008": -2,
+                "009": -1,
+                "010": -1,
             }[eid[-3:]] + (0 if window == "main" else 2)
             by_week[ordinal] = by_week.get(ordinal, 0) + count
         for offset, count in sorted(by_week.items()):

@@ -13,6 +13,9 @@ from beta_engine.application.fax_opening_draw import (
 )
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
+    EIGHT_MAIN,
+    ELEVEN_NOTICE,
+    FIRST_LIVE,
     HISTORY,
     following_plan,
     opening_events,
@@ -199,23 +202,32 @@ def _following_draw(packages, calendar, event, tour, schedule):
         and e.provenance == "package"
         and e.content_fingerprint == e.source_baseline_fingerprint
     ]
-    if len(fields) != 1:
-        raise ValueError(f"{eid} requires one intact Saved field")
-    (row,) = fields
     from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 
     week = RunWeekPosition.model_validate_json(json.dumps(tour["week"]))
     play = entry_position(week.calendar, schedule["play"] - 1)
     binding = confirmed_binding(packages, entity, play)
-    if (
-        binding.timing.draw != week
-        or row["draw_week"] != tour["week"]
-        or row["event_id"] != eid
-    ):
-        raise ValueError("Following field differs from its Saved Draw week")
-    field = TournamentEntryField.model_validate_json(json.dumps(row["field"]))
-    wc = TournamentWildCardAuthority.model_validate_json(json.dumps(row["wild_cards"]))
-    inputs, draw = draw_from_field(HistoricalCut(binding), field, wc, row["seed"])
+    if eid == FIRST_LIVE and following_plan(packages) == EIGHT_MAIN:
+        from beta_engine.application.fax_live_entry_draw import live_draw_at_cutoff
+
+        if fields or not tour.get("receipts"):
+            raise ValueError("Live Entry needs its unique W1 source, never a package field")
+        inputs, draw = live_draw_at_cutoff(
+            tour["receipts"][0], binding=binding, week=week, slot_cursor=tour["slot_cursor"]
+        )
+    else:
+        if len(fields) != 1:
+            raise ValueError(f"{eid} requires one intact Saved field")
+        (row,) = fields
+        if (
+            binding.timing.draw != week
+            or row["draw_week"] != tour["week"]
+            or row["event_id"] != eid
+        ):
+            raise ValueError("Following field differs from its Saved Draw week")
+        field = TournamentEntryField.model_validate_json(json.dumps(row["field"]))
+        wc = TournamentWildCardAuthority.model_validate_json(json.dumps(row["wild_cards"]))
+        inputs, draw = draw_from_field(HistoricalCut(binding), field, wc, row["seed"])
     return FaxReferencePlayerDraw(
         run_package_state_fingerprint=packages.fingerprint,
         calendar_projection_fingerprint=calendar.fingerprint,
@@ -333,6 +345,31 @@ def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
             }
         )
     return result
+
+
+def pending_live_entry(state, payload):
+    """Do not let this opt-in copy skip unresolved W1 Entry while advancing."""
+    if state.week.season_index != 0 or state.week.week != 1:
+        return ()
+    for version in payload["content"]["run_package_state"]["state"]["package_versions"]:
+        if version["package_id"] == HISTORY and "following" in version["provenance"]:
+            plan = reviewed_plan(version["provenance"]["following"])
+            if plan == ELEVEN_NOTICE:
+                return ("opening_entry_required:W1",)
+            if plan == EIGHT_MAIN:
+                receipts = getattr(state, "receipts", ())
+                if receipts:
+                    first = receipts[0]
+                    entry = first.result.get("entry", {})
+                    if (
+                        first.request["command"]["action"] == "resolve-live-entry"
+                        and first.result.get("action") == "resolve-live-entry"
+                        and entry.get("schema_version") == "fax_live_qualification.v1"
+                        and entry.get("event_id") == FIRST_LIVE
+                    ):
+                        return ()
+                return ("live_qualification_required:" + FIRST_LIVE,)
+    return ()
 
 
 def missing_opening_editions(state, payload):

@@ -170,6 +170,7 @@ class CalendarTourCommand(FrozenInput):
         "initialize",
         "create-edition",
         "adopt-saved-draw",
+        "resolve-live-entry",
         "submit",
         "approve",
         "draw",
@@ -877,8 +878,20 @@ class CalendarTourService:
             raise ValueError(
                 "Manual Save of the configured Tour authority is required first"
             )
-        if cp.schema_version == "fax_sporting_root.v1" and command.action != "adopt-saved-draw":
-            raise ValueError("Adopt the reviewed W1 Draws before starting the FAX Tour")
+        if command.action == "resolve-live-entry" and (
+            cp.schema_version != "fax_sporting_root.v1" or state != signed
+            or rev.working_draft.status != "clean"
+        ):
+            raise ValueError("Live Entry needs the clean Saved opening Tour")
+        if cp.schema_version == "fax_sporting_root.v1":
+            from beta_engine.application.fax_native_opening import pending_live_entry
+
+            if command.action not in {"adopt-saved-draw", "resolve-live-entry"}:
+                raise ValueError("Adopt the reviewed W1 Draws before starting the FAX Tour")
+            if command.action == "adopt-saved-draw" and pending_live_entry(
+                state, rev.saved_revision.payload
+            ):
+                raise ValueError("Resolve and Save the opening live Entry slot first")
         if command.action != "initialize" and state is None:
             raise ValueError("Initialize the native Tour authority first")
         if command.action == "initialize" and (state is not None or cp.week.week < 2):
@@ -1265,7 +1278,9 @@ class CalendarTourService:
         if getattr(state, "opening_finals_race", None) is not None:
             from beta_engine.application.fax_native_opening import (
                 missing_opening_editions,
+                pending_live_entry,
             )
+            blockers.extend(pending_live_entry(state, _rev.saved_revision.payload))
 
             blockers.extend(
                 "saved_draw_required:" + eid
@@ -1539,13 +1554,32 @@ class CalendarTourService:
                 replace_checkpoint(session, previous=previous_cp, successor=cp, _verified_previous=previous_cp, _repository=self.repository)
             state = state.model_copy(update={"checkpoint_fingerprint": cp.fingerprint})
             ctx = (*ctx[:4], cp, *ctx[5:])
-        if (command.action == "adopt-saved-draw" or (command.action == "create-edition" and command.data.get("schema_version") in {"calendar_tournament_edition.v2", "calendar_tournament_edition.v3", "calendar_tournament_edition.v4"})) and state.schema_version != "native_fork_tour.v1":
+        if command.action == "resolve-live-entry":
+            from beta_engine.application.fax_first_live_qualification import (
+                resolve_opening_qualification,
+            )
+
+            result["entry"] = resolve_opening_qualification(
+                ctx, state, command, native_inputs=_native_inputs
+            )
+        if state is not None and state.schema_version != "native_fork_tour.v1" and (
+            command.action in {"adopt-saved-draw", "resolve-live-entry"}
+            or (
+                command.action == "create-edition"
+                and command.data.get("schema_version") in {
+                    "calendar_tournament_edition.v2", "calendar_tournament_edition.v3",
+                    "calendar_tournament_edition.v4",
+                }
+            )
+        ):
             from beta_engine.domain.tournaments.calendar_global_slots import upgrade
             previous_cp = cp
             state, cp = upgrade(state, cp, command.expected_saved_head)
             if persist and cp != previous_cp:
                 replace_checkpoint(session, previous=previous_cp, successor=cp, _verified_previous=previous_cp, _repository=self.repository)
             ctx = (*ctx[:4], cp, *ctx[5:])
+        if command.action == "resolve-live-entry":
+            return state, result
         if command.action in {"resolve-group-tie", "withdraw-group"}:
             from beta_engine.application.calendar_native_groups import apply_group_tie, apply_group_withdrawal
             apply = apply_group_tie if command.action == 'resolve-group-tie' else apply_group_withdrawal
@@ -1638,7 +1672,9 @@ class CalendarTourService:
                     if prestart:
                         from beta_engine.application.prestart_draw import verify_saved_participation
 
-                        verify_saved_participation(_rev.saved_revision.payload, adopted, lifecycle)
+                        verify_saved_participation(
+                            _rev.saved_revision.payload, adopted, lifecycle, tour=state
+                        )
                 else:
                     require_ranked_draw_tour_entry(adopted, state, lifecycle)
             state = state.model_copy(update={"editions": (*state.editions, adopted)})

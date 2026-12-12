@@ -97,6 +97,8 @@ Dobový Washington Post 24.6. nezávisle publikuje předturnajový rozpis všech
 
 V sekci 16 se o postup utkali dva hráči přijatí do Q na WC z pozic 124 a 125. Vítěz Johan Kriek má v Main na místě 46 značku Q. Značka WC při vstupu do Q tedy sama neurčuje způsob vstupu do Main.
 
+**Kontrola seznamu WC, 12. 12. 2026.** [Wimbledon Compendium 2018, s. 330](https://www.wimbledon.com/pdf/2018_Wimbledon_Compendium.pdf#page=330) uvádí pro mužskou kvalifikaci devět příjemců. Všech devět příjmení odpovídá devíti označeným místům v Q. U osmi souhlasí i první iniciála. Na pozici 125 je v losu Miles MacLagan, zatímco soupis užívá C. M. MacLagan. Shodu zde podporují příjmení, země, druh vstupu a absence dalšího hráče téhož příjmení. Pořadí iniciál není doloženo jmennou přihláškou. Čtyři postupující z předkvalifikace se shodují v obou pramenech. Soupis potvrzuje konkrétní přidělení, pravidlo pro rezervaci míst je stále otevřené.
+
 **Náhradníci.** Všech 16 vítězů sekcí je v Main označeno jako Q. Všech pět hráčů označených v Main jako LL vyhrálo Q2 a prohrálo Q3. Následující pořadí je podle sekce, bez informace o čase nahrazení.
 
 | Sekce Q | Nasazení poraženého v Q3 | Jeho místo LL v Main | Místo vítěze jako Q v Main |

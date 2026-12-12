@@ -1,3 +1,21 @@
+# Internal pre-alpha acceptance tooling — 11 December 2026 (unmerged candidate)
+
+This acceptance track starts from `buuk b23afeb8f98c57fa02907094b2f16fa046cfddc5`.
+`tools/run_internal_acceptance.py` keeps the complete required matrix while
+running a selected bounded layer. The first layer combines the unchanged frozen
+Windows desktop check with a separate real HTTP/SQLite manual-pair, actual-match,
+explicit Save, new-process restart and history/replay chain. Exact candidate SHA,
+input/configuration and hashed evidence are retained per attempt. Its isolated
+workflow repeats the layer twice; source and result validation tests stay focused.
+
+The matrix retains pending/blocked W30, imported ATP/eight Slams, FAX reference
+and 25-season endurance, complete regression including delegated long seasons,
+calendar boundaries, history/export/recovery and reference Windows measurement.
+Source HTTP success does not claim manual-pair Chromium or frozen-match coverage.
+Release approval remains false. Runtime results belong to the exact workflow head
+and artifacts; no pass or merge is asserted by this checkpoint.
+See [execution, evidence and next layers](docs/INTERNAL_PRE_ALPHA_ACCEPTANCE.md).
+
 # Engine resilience V3 — 10 December 2026 (unmerged candidate, stacked on #2041)
 
 Draft branch `claude/serene-johnson-xcgt4s-v3` (PR #2042) on the V2 head `43e11db1`;

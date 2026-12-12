@@ -1,0 +1,79 @@
+name: Diagnostic FAX Finals ordinary W61 control
+
+on:
+  push:
+    branches: [diagnostic/fax-w61-signed-summary-20261212]
+    paths:
+      - 'tests/support/check_fax_w61_calendar_control.py'
+      - '.github/workflows/diagnostic-fax-finals-calendar-control-20261212.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  signed:
+    name: HTTP and SQLite on the 61-week FAX calendar
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 23a072ccc8824de6a987d22a8c7e63386c4ec619 # PR 2091
+          path: _feeders
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: c098f3d8e7e761e14d54ec21152ad16d9a977aa9 # PR 2090
+          path: _summary
+          persist-credentials: false
+      - name: Check final fixture with the shared feeder and summary candidates
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "93cf1df39367698039c2abce27f6866e83771097"
+          test "$(git -C _feeders rev-parse HEAD)" = "23a072ccc8824de6a987d22a8c7e63386c4ec619"
+          git -C _feeders archive HEAD -- src/beta_engine/application/native_canonical_ranked_awards.py src/beta_engine/domain/tournaments/native_canonical_knockout.py src/beta_engine/application/native_canonical_draw_adoption.py src/beta_engine/domain/tournaments/calendar_tour.py tests/domain/test_native_canonical_knockout_contracts.py src/beta_engine/application/saved_fax_finals_draw_source.py src/beta_engine/application/saved_fax_knockout_feeders.py src/beta_engine/domain/tournaments/canonical_knockout_feeders.py src/beta_engine/domain/tournaments/fax_reference_bracket_topology.py src/beta_engine/domain/tournaments/fax_reference_player_draw.py | tar -xf -
+          test "$(git -C _summary rev-parse HEAD)" = "c098f3d8e7e761e14d54ec21152ad16d9a977aa9"
+          git -C _summary archive HEAD -- src/beta_engine/application/calendar_tour_season_summary.py tests/application/test_calendar_tour_season_summary.py | tar -xf -
+          git status --short -- src tests
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - name: Install locked Python dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/finals-venv"
+          test_python="$RUNNER_TEMP/finals-venv/bin/python"
+          "$test_python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          "$test_python" -m pip check
+          "$test_python" tools/check_fast_ci_python_lock.py
+          echo "$RUNNER_TEMP/finals-venv/bin" >> "$GITHUB_PATH"
+      - name: Create and Save ordinary ranked W61 control
+        run: python -m tests.support.check_fax_w61_calendar_control "$RUNNER_TEMP" start
+      - name: Run real signed transitions through W10
+        run: python -m tests.support.check_fax_w61_calendar_control "$RUNNER_TEMP" 10
+      - name: Run real signed transitions through W20
+        run: python -m tests.support.check_fax_w61_calendar_control "$RUNNER_TEMP" 20
+      - name: Run real signed transitions through W30
+        run: python -m tests.support.check_fax_w61_calendar_control "$RUNNER_TEMP" 30
+      - name: Run real signed transitions through W40
+        run: python -m tests.support.check_fax_w61_calendar_control "$RUNNER_TEMP" 40
+      - name: Run real signed transitions through W50
+        run: python -m tests.support.check_fax_w61_calendar_control "$RUNNER_TEMP" 50
+      - name: Run real signed transitions through W59
+        run: python -m tests.support.check_fax_w61_calendar_control "$RUNNER_TEMP" 59
+      - name: Run real signed transitions through W60
+        run: python -m tests.support.check_fax_w61_calendar_control "$RUNNER_TEMP" 60
+      - name: Run real signed transitions through W61
+        run: python -m tests.support.check_fax_w61_calendar_control "$RUNNER_TEMP" 61
+      - name: Play and confirm seven matches
+        run: python -m tests.support.check_fax_w61_calendar_control "$RUNNER_TEMP" play
+      - name: Publish in S2 W1 and replay after reopening
+        run: python -m tests.support.check_fax_w61_calendar_control "$RUNNER_TEMP" publish
+      - name: Check S2 W2 after cold process restart
+        run: python -m tests.support.check_fax_w61_calendar_control "$RUNNER_TEMP" finish

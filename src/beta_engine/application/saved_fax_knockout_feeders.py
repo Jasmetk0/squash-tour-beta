@@ -218,10 +218,21 @@ def read_saved_fax_draw(payload, *, run_id, branch_id, season, event_id):
             validate_saved_fax_finals_draw_source,
         )
 
-        validate_saved_fax_finals_draw_source(
+        frozen, config, selection = validate_saved_fax_finals_draw_source(
             component, inputs, draw_input,
             event=event, calendar_content_fingerprint=calendar.content_fingerprint,
         )
+        if root.get("schema_version") == "fax_sporting_root.v1":
+            from beta_engine.application.pre_alpha_fax_native_finals_race import (
+                require_native_finals_cutoff,
+            )
+
+            if root.get("package_fingerprint") != packages.fingerprint:
+                raise ValueError("Native Finals source differs from its opening packages")
+            require_native_finals_cutoff(
+                payload, calendar=calendar, event=event, frozen=frozen,
+                config=config, selection=selection,
+            )
     source = FaxReferencePlayerDraw(
         schema_version=(
             "fax_reference_player_draw.v2" if finals else "fax_reference_player_draw.v1"

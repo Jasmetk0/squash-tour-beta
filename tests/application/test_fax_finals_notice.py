@@ -123,3 +123,62 @@ def test_reviewed_finals_replay_needs_one_exact_earlier_public_notice(finals_dra
     state.slot_cursor = 1
     with pytest.raises(ValueError, match="future announcement"):
         replay()
+
+
+def test_restored_selection_requires_confirmed_native_winners_and_exact_awards(finals_draw, finals_db):
+    from beta_engine.application.pre_alpha_fax_native_finals_race import _check_native_field
+
+    _, calendar, inputs, _, _ = finals_draw
+    event = calendar.calendar.events[-1]
+    component = load_saved_simulation_slot_component(
+        _capture(finals_db), run_id="run", branch_id="branch",
+    )
+    row, = (r for r in component["draw_inputs"] if r["event_id"] == event.event_id)
+    frozen, config, selection = validate_saved_fax_finals_draw_source(
+        component, row, inputs, event=event,
+        calendar_content_fingerprint=calendar.content_fingerprint,
+    )
+    # The independent SQLite fixture has P12 winning both direct-entry Editions.
+    # A v11 reserve changes the effective field, not the original direct winners.
+    editions, receipts = [], []
+    for week, eid in enumerate(config.direct_entry_event_ids, 2):
+        fingerprint = str(week) * 64
+        editions.append(NS(
+            edition=NS(edition_id=eid, week=NS(season_index=0, week=week)),
+            result_confirmed=True, tournament_fingerprint=fingerprint,
+        ))
+        receipts.append(NS(result={"completed_editions": {eid: {
+            "fingerprint": fingerprint, "winner_player_id": "P12",
+        }}}))
+    tour = NS(editions=editions, receipts=receipts)
+
+    def verify(projected=frozen, *, source=tour):
+        _check_native_field(source, projected, frozen, config, selection)
+
+    verify(frozen.model_copy(update={"policy_id": "fax-native-interim-race.v1"}))
+    first_row = frozen.rows[0]
+    modified_award = first_row.counted_results[0].model_copy(update={"source_award_fingerprint": "0" * 64})
+    changed = first_row.model_copy(update={"counted_results": (modified_award, *first_row.counted_results[1:])})
+    modified = frozen.model_copy(update={"rows": (changed, *frozen.rows[1:])})
+    with pytest.raises(ValueError, match="confirmed native awards"):
+        verify(modified)
+    with pytest.raises(ValueError, match="confirmed native awards"):
+        verify(frozen.model_copy(update={"cutoff_official_ranking_fingerprint": "0" * 64}))
+
+    first = config.direct_entry_event_ids[0]
+    wrong_winner = deepcopy(tour)
+    wrong_winner.receipts[0].result["completed_editions"][first]["winner_player_id"] = "P11"
+    with pytest.raises(ValueError, match="direct winners"):
+        verify(source=wrong_winner)
+    forged = deepcopy(tour)
+    forged.receipts[0].result["completed_editions"][first]["fingerprint"] = "f" * 64
+    pending = deepcopy(tour)
+    pending.editions[0].result_confirmed = False
+    late = deepcopy(tour)
+    late.editions[0].edition.week.week = frozen.cutoff_week.week
+    for invalid in (forged, pending, late):
+        with pytest.raises(ValueError, match="confirmed direct-entry"):
+            verify(source=invalid)
+    for invalid in (receipts[:-1], [*receipts, receipts[0]]):
+        with pytest.raises(ValueError, match="one Saved direct-entry result"):
+            verify(source=NS(editions=editions, receipts=invalid))

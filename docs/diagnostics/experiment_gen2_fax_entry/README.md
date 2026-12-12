@@ -104,7 +104,37 @@ stejnými žadateli. Je to izolovaná zkouška dopadu bodů. Vývoj hráčů
 zůstává v obou výpočtech stejný. Test W14 neotevře a ani jednu verzi
 žebříčku nepublikuje.
 
-## Kontrolní běh před přidáním W14
+## Kontrola bodů při volném postupu
+
+Pouhé sečtení hodnot fyzických kol by dalo 6 760 bodů u Gold a 13 266
+u Platinum. Podle Masteru §§15.4 a 18.1 získá hráč, který po BYE prohraje
+první skutečný zápas, hodnotu prvního kola dané části pavouku.
+Test znovu prochází uzly každého pavouku a skutečné vítěze. Počítadlo
+výher začíná zvlášť pro každou sekci Q a pro Main. V této ukázce se
+všechny skutečné zápasy odehrají. W/O se tím netestuje.
+
+| První prohra po BYE | Hodnota fyzického kola | Připsáno | Rozdíl |
+| --- | ---: | ---: | ---: |
+| Gold, druhé kolo Main | 150 | 80 | 70 |
+| Platinum, semifinále sekce Q | 18 | 9 | 9 |
+
+Kontrola porovnává řádky jednotlivých hráčů, body postupujících z Q
+a celkový přírůstek v kandidátovi W14. Výstup `bye_adjustments` jmenuje
+příslušné hráče, zápasy, fyzické kolo a skutečnou bodovou hodnotu.
+Počet těchto proher závisí na výsledcích. Rozdíl od 20 026 proto není pevný.
+
+## Srovnání s předchozími běhy
+
+[Kontrolní běh W14](w14-before-bye-check.json) na
+[`5746705e`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49004612383)
+předcházel doplnění nezávislého přepočtu po hráčích.
+Při 144 hráčích získalo 88 účastníků 19 658 bodů.
+V kontrolním výpočtu W20 se změnilo 6 přímých míst u 026 a 7 u 027.
+Při 1 040 hráčích vyšlo 19 798 bodů a 5 změn v každé edici.
+Zájemce pro první malé turnaje vybírá test z aktivních hráčů podle ID.
+Nejde o reprezentativní vzorek zemí ani o model poptávky.
+
+### Kontrolní běh před přidáním W14
 
 [Protokol 144 hráčů](pilot-144.json) je výběr čtyř řádků JSON z
 [běhu 94fceb4c](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49003924134/job/150726897820).

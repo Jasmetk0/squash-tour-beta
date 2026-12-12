@@ -149,6 +149,58 @@ def project_draw(copy, event, binding, ranked, newer):
                     "q_byes": sum(len(b.bye_slot_indexes) for b in draw.qualification_brackets)}
 
 
+def score_check(plan, by_id, awards):
+    """Independent §15.4 check on these complete knockouts, all matches played.
+
+    Use the physical round and actual winners, without the award service's
+    stage selector. Restart the win count for Main, even after a Q victory.
+    """
+    table = plan.source.source_event.ranking_points_table
+    main, qualification, adjustments = {}, {}, []
+    bye_nodes = dict(plan.topology.bye_winners)
+    nominal = 0
+    for bracket in (*plan.source.draw.qualification_brackets, plan.source.draw.main):
+        if bracket.draw_type == "main":
+            scores = main
+            stages = ["round_of_32", "round_of_16", "quarterfinal", "semifinal", "finalist"]
+            winner_stage = "champion"
+        else:
+            scores = qualification
+            stages = ["qualification_round", "qualification_semifinal", "qualification_final"]
+            stages = stages[-(bracket.bracket_size.bit_length() - 1):]
+            winner_stage = "qualification_winner"
+        assert 2 ** len(stages) == bracket.bracket_size
+        won, byes = set(), set()
+        for node in sorted(bracket.nodes, key=lambda n: (n.round_number, n.round_sequence)):
+            if node.node_id in bye_nodes:
+                byes.add(bye_nodes[node.node_id])
+                continue
+            result = by_id[node.node_id].result
+            loser, winner = result.loser_player_id, result.winner_player_id
+            stage = stages[node.round_number - 1]
+            earned = stages[0] if loser in byes and loser not in won else stage
+            assert loser not in scores
+            scores[loser] = table[earned]
+            nominal += table[stage]
+            if earned != stage:
+                adjustments.append({"player": loser, "match": node.node_id, "draw": bracket.draw_type,
+                                    "reached": stage, "earned": earned, "difference": table[stage] - table[earned]})
+            won.add(winner)
+            if node.round_number == len(stages):
+                assert winner not in scores
+                scores[winner] = table[winner_stage]
+                nominal += table[winner_stage]
+    assert set(awards) == set(main) | set(qualification)
+    assert len(set(main) & set(qualification)) == 4
+    for pid, row in awards.items():
+        assert row.ranking_points_awarded == main.get(pid, 0) + qualification.get(pid, 0)
+        if pid in main and pid in qualification:
+            assert row.qualification_points_awarded == qualification[pid]
+    total = sum(row.ranking_points_awarded for row in awards.values())
+    assert total == nominal - sum(a["difference"] for a in adjustments)
+    return {"by_physical_round": nominal, "points": total, "bye_adjustments": adjustments}
+
+
 def play_projection(rt, source, *, reverse=False):
     """Use a separate test-only source, never synthesize an L5 Saved Draw."""
     assert source.source_event.season_week == rt.cp.week.week == 13
@@ -208,14 +260,16 @@ def play_projection(rt, source, *, reverse=False):
     for _, winner in progress.qualification_winners:
         row = awards[winner]
         assert row.qualification_points_awarded == table["qualification_winner"]
-        assert row.ranking_points_awarded == table[row.reached_stage] + table["qualification_winner"]
+        assert row.ranking_points_awarded == table[row.point_stage or row.reached_stage] + table["qualification_winner"]
     assert all(m.result.rally_log.events and m.result.timeline_log and m.result.stamina_log for m in matches)
     return projection.awards.awards, {
-            "matches": len(matches), "award_rows": len(awards), "champion": progress.champion_player_id,
-            "q_matches": sum(len(b.nodes) - len(b.bye_slot_indexes) for b in source.draw.qualification_brackets),
-            "rallies": sum(len(m.result.rally_log.events) for m in matches),
-            "records": canonical_hash([m.model_dump(mode="json") for m in matches]),
-            "awards": projection.awards.fingerprint}
+        **score_check(plan, by_id, awards),
+        "matches": len(matches), "award_rows": len(awards), "champion": progress.champion_player_id,
+        "q_matches": sum(len(b.nodes) - len(b.bye_slot_indexes) for b in source.draw.qualification_brackets),
+        "rallies": sum(len(m.result.rally_log.events) for m in matches),
+        "records": canonical_hash([m.model_dump(mode="json") for m in matches]),
+        "awards": projection.awards.fingerprint,
+    }
 
 
 def ranking_inputs(event_id, awards):

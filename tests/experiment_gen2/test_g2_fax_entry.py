@@ -72,7 +72,9 @@ def test_w61_results_change_later_entry_and_preserve_the_old_field(tmp_path):
     assert audit["projected"] == reverse["projected"]
     assert audit["w14"] == reverse["w14"]
     assert audit["replay"]["steps"] == 129 and audit["replay"]["revisions"] == 85
+    assert audit["w14"]["points_added"] == sum(r["points"] for r in audit["projected"])
     for frozen, actual in zip(play["draws"], audit["projected"], strict=True):
+        assert actual["by_physical_round"] == {"GOLD": 6760, "PLATINUM": 13266}[actual["category"]]
         assert frozen.items() <= actual.items()
         assert actual["changed_if_reranked"] > 0 and actual["wc"] == 2
         expected = (18, 16, 8, 0, 12, 35, 36) if actual["category"] == "GOLD" else (26, 24, 0, 8, 20, 51, 52)

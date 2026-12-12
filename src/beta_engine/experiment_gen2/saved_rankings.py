@@ -177,7 +177,7 @@ class _History:
             raise G2IntegrityError("Unknown Saved history format")
         if summary["facts"].get("root_prefix_verified") is not True:
             raise G2IntegrityError("Ranking migration prefix was not verified")
-        tour = reader.get_json(header["components"][TOUR_KEY])
+        self.tour = tour = reader.get_json(header["components"][TOUR_KEY])
         frame = tour["frame"]
         if (tour["kind"] != FP_DOMAIN["tour"] or frame["schema_version"] != "calendar_tour_authority.v5"
                 or (frame["run_id"], frame["branch_id"]) != self.owner

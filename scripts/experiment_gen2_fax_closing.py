@@ -19,7 +19,7 @@ from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint, replay_audit
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
-from beta_engine.experiment_gen2.saved_rankings import SavedRankingSource
+from beta_engine.experiment_gen2.saved_rankings import SavedRankingSource, _History, _Sequence
 from beta_engine.experiment_gen2.season_archive import KEY, read_closing
 
 
@@ -223,7 +223,17 @@ def fork_restore(driver):
         rejected(ValueError, read_closing, store, restored, 1)
         assert read_closing(store, restored, 0) == read_closing(store, source, 0)
         rejected(G2ConflictError, read_closing, store, prior, 1)
-        digest = rt.summary[KEY]["entries"][0]["ranking"]
+        archive = rt.summary[KEY]["entries"][0]
+        history = _History(store, rt.header)
+        receipts = _Sequence(store, "tour.receipts", rt.summary, history.tour)
+        receipt_digest = receipts.digest(archive["marker"]["receipt_index"])
+        original, = store.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (receipt_digest,)).fetchone()
+        try:
+            store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (original[:-1], receipt_digest))
+            rejected(G2IntegrityError, read_closing, store, source, 0)
+        finally:
+            store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (original, receipt_digest))
+        digest = archive["ranking"]
         body, = store.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()
         try:
             store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (body[:-1], digest))

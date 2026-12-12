@@ -86,7 +86,8 @@ def prepare(rt, command_id):
         "schema_version": "g2.l5.season_closure.v1",
         "run_id": rt.run_id, "branch_id": rt.branch_id, "season_index": position.season_index,
         "command_id": command_id, "base_revision_id": rt.head_id, "base_root": rt.head_root,
-        "step": len(rt.pending) + 1, "source_checkpoint": rt.cp_fp, "source_tour": rt.tour_fingerprint,
+        "step": len(rt.pending) + 1, "receipt_index": rt.receipts_total(),
+        "source_checkpoint": rt.cp_fp, "source_tour": rt.tour_fingerprint,
         "outgoing_policy": policy.model_dump(mode="json"),
         "last_official": previous.fingerprint, "closing_fingerprint": ranking["fingerprint"],
         "ranked_editions": len({r.edition_id for r in current}), "awards": len(current),
@@ -142,8 +143,8 @@ def verify_directory(rt, *, verify_bodies=False):
 
 def read_closing(store, source, season_index):
     """Saved-only detail for the season summary, never an Official snapshot."""
-    from beta_engine.domain.tournaments.calendar_tour import CalendarTourTransition
-    from beta_engine.experiment_gen2.saved_rankings import _History
+    from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt, CalendarTourTransition
+    from beta_engine.experiment_gen2.saved_rankings import _History, _Sequence
 
     if type(season_index) is not int or season_index < 0:
         raise ValueError("Invalid season index")
@@ -176,6 +177,16 @@ def read_closing(store, source, season_index):
         outgoing, incoming = history.snapshot(last), history.snapshot(last + 1)
         link = CalendarTourTransition.model_validate_json(
             reader.get_blob(history.transitions.digest(last - history.first)))
+        receipts = _Sequence(reader, "tour.receipts", summary, history.tour)
+        receipt = CalendarTourReceipt.model_validate_json(reader.get_blob(receipts.digest(marker["receipt_index"])))
+        command = receipt.request["command"]
+        impact = receipt.result["impact"]
+        if (receipt.command_id != link.command_id or command["action"] != "season-transition"
+                or command["command_id"] != link.command_id or command["expected_saved_head"] != marker["base_revision_id"]
+                or command["expected_checkpoint_fingerprint"] != marker["source_checkpoint"]
+                or command["expected_tour_fingerprint"] != marker["source_tour"]
+                or impact.get("season_closure") != marker or impact["ranking_fingerprint"] != incoming.fingerprint):
+            raise G2IntegrityError("Archive differs from the accepted Season Transition receipt")
         if (link.command_id != marker["command_id"] or link.public_event["kind"] != "season_transition_completed"
                 or marker["last_official"] != outgoing.fingerprint
                 or marker["outgoing_policy"] != outgoing.policy.model_dump(mode="json")

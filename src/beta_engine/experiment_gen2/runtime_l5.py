@@ -428,8 +428,6 @@ class L5Runtime(L2Runtime):
         self._draft_life, self._draft_health = [], []
         self.cp = self.saved = cp
         self.state = self.signed = state
-        if season_archive.KEY in summary:
-            season_archive.verify_directory(self, verify_bodies=self._replay)
         if "k27" in summary:
             k27.check_head(self)
         elif self.k27_enabled and any(self.closed[k].base for k in (k27.LIFE, k27.HEALTH)):
@@ -444,6 +442,8 @@ class L5Runtime(L2Runtime):
             raise G2IntegrityError("Tour authority does not bind this checkpoint/Run/Branch")
         if self.tour_fingerprint != header["tour_fingerprint"] or self.cp_fp != header["checkpoint_fingerprint"]:
             raise G2IntegrityError("HEAD fingerprints differ from the decoded window")
+        if season_archive.KEY in summary:
+            season_archive.verify_directory(self, verify_bodies=self._replay)
         self.head_id, self.head_root, self.header = rid, root, header
         self.receipt_ids = _Receipts(self)
         self.pending, self.draft_link, self.draft_version = [], GENESIS, 0

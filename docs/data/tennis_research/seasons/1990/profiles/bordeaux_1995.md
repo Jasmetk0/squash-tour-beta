@@ -25,9 +25,19 @@ Main pozice 1-based: Q 3/15/29/31 (Nydahl, Ingaramo, Burillo, Aparisi), WC 7/23/
 
 **Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-323 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L21299). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 2. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
+### BOR90-QF — ohlášené odstoupení a odehrané čtvrtfinále, 12. 12. 2026
+
+| Vydání Los Angeles Times | Co zpráva dokládá | Dopad na výklad losu |
+|---|---|---|
+| [12. 9.](https://www.latimes.com/archives/la-xpm-1990-09-12-sp-421-story.html) | Po vítězstvích Forgeta a Duncana v R16 uvádí zpráva odstoupení Forgeta a oznamuje přímý postup Duncana do SF. | Předběžná zpráva o uvolnění místa po druhém kole. |
+| [13. 9.](https://www.latimes.com/archives/la-xpm-1990-09-13-sp-636-story.html) | Forget své rozhodnutí změnil a má hrát v pátek. Na tentýž den je ohlášeno i čtvrtfinále Ivanišević–Santoro. | Plán pro dvě ze čtyř dvojic na pátek 14. 9. místního času. |
+| [15. 9.](https://www.latimes.com/archives/la-xpm-1990-09-15-sp-274-story.html) | Zpráva uvádí výsledky všech čtyř QF a obě dvojice pro SF. Forget proti Duncanovi vyhrál ve třech setech. | Čtvrtfinále se hrálo. Duncan do SF bez hry nepostoupil. |
+
+Zápas Forget–Duncan je v horní polovině výsledkového losu. Všechny čtyři dvojice a vítězové QF odpovídají zprávě z 15. 9. (přispěvatelé anglické Wikipedie, [přepis obou polovin losu](https://en.wikipedia.org/w/index.php?title=1990_Grand_Prix_Passing_Shot_%E2%80%93_Singles&oldid=1311960973)). Ze tří zpráv lze doložit změnu oznámeného záměru a konečný výsledek. Zda rozhodčí někdy oficiálně přiznal postup bez hry, by doložil jeho záznam nebo datovaná revize losu. Případ není dokladem obecného práva na návrat do turnaje.
+
 ### R — Dobový předpis
 
-Pozorovaný Main včetně F odpovídá BO3: dobový Reuters dokládá třísetové R16 a Le Monde dvousetovou F. Výsledkový los dokládá tiebreaky a skreče; úplný normativní režim rozhodujícího setu, Q formátu, vstupu, nasazení, odstoupení, náhradníků a LL neověřen. Dílčí zpráva o Forgetově změně rozhodnutí odstoupit není důkaz pravidla opětovného přijetí ani důkaz změny zveřejněného losu. Open Era Rankings uvádí reformu na součet Best 14 z klouzavých 52 týdnů při zachování bonusů. Nepřenášet pravidla předchozího Grand Prix ani moderního ATP250.
+Pozorovaný Main včetně F odpovídá BO3: dobový Reuters dokládá třísetové R16 a Le Monde dvousetovou F. Výsledkový los dokládá tiebreaky a skreče; úplný normativní režim rozhodujícího setu, Q formátu, vstupu, nasazení, odstoupení, náhradníků a LL neověřen. K průběhu Forgetova čtvrtfinále viz BOR90-QF. Open Era Rankings uvádí reformu na součet Best 14 z klouzavých 52 týdnů při zachování bonusů. Nepřenášet pravidla předchozího Grand Prix ani moderního ATP250.
 
 ### B — Body
 

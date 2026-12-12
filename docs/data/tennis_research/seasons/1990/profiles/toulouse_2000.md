@@ -21,9 +21,19 @@ ATP roční archiv Main 1.–7.10.1990 místně. Dobový Reuters/Cayman Compass 
 | Q singles | kapacita, počet kol a nominální postupy neověřeny | úplný Q los nezískán |
 | Main doubles (kontext) | 16 párů | EN ročník |
 
-Všech osm seedů obsazeno, bez BYE. Vítězný seed 8 Svensson; nenasazený finalista Santoro. Walkover Noah–Chesnokov v R16 nemění nominální kapacitu. Legenda vstupních kategorií na EN stránce není důkazem jejich použití v losu. Neoznačené hráče nelze automaticky klasifikovat jako DA. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, kola, Q WC a seedy, uzávěrky a termíny losování neověřeny. 
+Všech osm seedů obsazeno, bez BYE. Vítěz Jonas Svensson byl nasazený, jeho číslo je sporné (4 nebo 8). Finalista Fabrice Santoro byl podle přepisu nenasazený. Walkover Noah–Chesnokov v R16 nemění nominální kapacitu. Legenda vstupních kategorií na EN stránce není důkazem jejich použití v losu. Neoznačené hráče nelze automaticky klasifikovat jako DA. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, kola, Q WC a seedy, uzávěrky a termíny losování neověřeny. 
 
 **Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-327 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L21657). Součet značek v CSV je 4 Q, 3 WC, 25 bez značky (celkem 32). Přepis EN neumožňuje přiřadit vstupní kategorie. Samotné CSV nevylučuje LL ani SE. Neoznačené pozice zůstávají bez klasifikace. Počty značek neurčují nominální kvóty.
+
+### TOU90-S — rozpor v čísle nasazení vítěze, 12. 12. 2026
+
+| Pramen | Svensson | Kontrola identity |
+|---|---:|---|
+| [Los Angeles Times, 7. 10.](https://www.latimes.com/archives/la-xpm-1990-10-07-sp-2903-story.html) | 4 | Vítěz semifinále proti Amosu Mansdorfovi a ohlášený soupeř Santora. |
+| [Washington Post, v textu 7. 10.](https://www.washingtonpost.com/archive/sports/1990/10/08/serving-as-revenge-becker-beats-edberg/a08e8e2a-0d11-475a-8c16-4e35330bd176/) a [Reuters v Cayman Compass, 9. 10.](https://www.caymancompass.com/1990/10/09/sports-in-short) | 4 | Vítěz finále proti Santorovi. Reuters podle indexovaného textu. Zprávy mohou vycházet ze stejné agenturní informace. |
+| Přispěvatelé anglické Wikipedie, [přepis losu 1990, oddíly Seeds a Bottom half](https://en.wikipedia.org/w/index.php?title=1990_Grand_Prix_de_Tennis_de_Toulouse_%E2%80%93_Singles&oldid=1269640931) | 8 | Na pozici 23 je Svensson, na pozici 25 Mansdorf s číslem 4. Stejná semifinálová dvojice i vítěz jako v tisku. |
+
+U obou hráčů je třeba ověřit původní seznam nasazených. Pouhé nahrazení osmičky čtyřkou by v přepisu vytvořilo dvě čtyřky. Z dobových zpráv přitom nevyplývá, že osmičkou byl Mansdorf. Agregát #1891 uvádí čísla 1 až 8 bez jmen. Nulový počet rozporů mezi řádky téhož souboru nerozhoduje mezi zdroji.
 
 ### R — Dobový předpis
 

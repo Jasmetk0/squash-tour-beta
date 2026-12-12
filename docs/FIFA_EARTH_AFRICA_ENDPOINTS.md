@@ -136,7 +136,17 @@ Years with only priors and years with at least one report bound need not
 sum to the interval length. Some observations have only event dates.
 Nothing in the screen determines a replacement rating.
 
+The complete bundle contains 1,251 qualifying intervals covering 29,104
+ratings. Subtracting the four revised histories and restoring the four
+parent histories gives 1,246 intervals covering 30,053 ratings in the parent.
+
+Compare each output with its own tracked file. The research writer keeps
+literal UTF-8 characters. The package writer escapes non-ASCII characters
+in country histories, so the two representations of Léopoldville decode
+to the same name but differ in bytes.
+
 ```sh
+set -eu
 export PYTHONPATH=src:.
 out=$(mktemp -d)
 python scripts/materialize_fifa_africa_endpoints.py --output "$out/review"
@@ -144,7 +154,7 @@ python scripts/build_earth_sport_package.py config/earth_research/fifa_earth.jso
 for code in CAF COG COD SOM
 do
   cmp "$out/review/$code.json" "config/earth_research/countries/fifa_earth/$code.json"
-  cmp "$out/review/$code.json" "$out/fifa_earth/generation/country_histories/$code.json"
+  cmp "config/world_packages/fifa_earth/generation/country_histories/$code.json" "$out/fifa_earth/generation/country_histories/$code.json"
 done
 python scripts/audit_fifa_history.py > "$out/audit.json"
 python -m pytest -q tests/application/test_fifa_history_chronology.py tests/application/test_earth_seed_progress.py tests/application/test_earth_country_history_integration.py

@@ -197,3 +197,44 @@ uvnitř služby není doložená. Jen první GET po otevření W52 a S2 W1
 v rozšířeném testu má nyní limit 600 s a výpis měření `SAMPLE_COLD_INSPECT`.
 Bez opakování požadavku, předchozího zahřátí Tour nebo změny produkce.
 Jde o diagnostiku, která neuděluje výkonnostní akceptaci.
+
+[Dokončený běh 0f988abd](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48969848301/job/150617927828)
+změřil 162,218 s ve W52 a 166,467 s v S2 W1. Funkční kontrola dvou edic
+a 68 revizí prošla. Obě načtení překračují běžných 120 s. Výkonnostní
+problém tím zůstává otevřený.
+
+## Změna po publikaci W5
+
+`python -m pytest -s -ra tests/api/test_synthetic_squash_midseason.py`
+
+Samostatná odbočka scénáře používá stejnou syntetickou sezonu do W5.
+Zde končí shoda se scénářem výše. Podle Masteru §§4.7–4.11 může Setup v3
+obsahovat jen tři změny. Přináší novou verzi sdílené bodové tabulky
+s hodnotou 130 pro vítěze, novou sérii a nový plán. Předchozí série,
+plány, svět a pravidla zůstávají mimo rozsah změn. Čísla a termíny slouží
+jen k rozlišení zdrojových verzí při testu.
+
+Krátký test převezme nejdřív pouze nový plán. Bez série ho nelze připravit.
+Po výslovném doplnění série používá stávající Runovou tabulku se 120 body.
+Až další převzetí tabulky má změnit návrh na 130. Mezi kroky se vyžaduje
+čerstvé Preview. Test sleduje původní lokální identity, tři oddělené volby
+a úplnost verzí po jejich uložení.
+
+Dlouhý test přebírá všechny tři změny najednou v aktivním Runu. Těsně před
+tím pořídí Preview přechodu do W6. Po potvrzení a Save balíčku se musí
+změnit Saved HEAD, zatímco sportovní stav včetně žebříčku a výsledků musí
+zůstat shodný. Starý příkaz nesmí projít. Po novém otevření SQLite se
+ověřují tři odlišné situace.
+
+| Stav edice v okamžiku aktualizace | Očekávaná kontrola |
+| --- | --- |
+| Odehraná W4, zveřejněná W5 | Zůstanou původní zápasy, otisky původu i 120 bodů vítěze. Historický termín nelze znovu založit. |
+| Založená W52, oznámení teprve W51 | Uložená edice má stále 120 bodů. Opakované založení téže identity s novou tabulkou se odmítne. |
+| Nový plán W7 | Teprve samostatný příkaz Tour a Save vytvoří edici se 130 body. Oznámení W6, hra W7, první publikace W8. |
+
+Převodník čte aktuální odkazy v Runu. U starého plánu proto může navrhnout
+jiné body, než má už založená edice. Jako důkaz skutečně přidělených bodů
+se musí použít uložená edice a její výsledky. Test páruje každou započtenou
+položku podle hráče, edice, otisku zdroje, bodů a týdne publikace. Po druhém
+restartu API kontroluje celou evidenci, historii a obsah balíčků. Končí ve W8.
+O změně podmínek existující budoucí edice tento test nerozhoduje.

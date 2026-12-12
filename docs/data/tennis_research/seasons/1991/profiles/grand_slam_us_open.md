@@ -17,7 +17,19 @@ R128/R64/R32/R16/QF/SF/F. Main los proběhl ve čtvrtek 22.8. dle dobového LA T
 
 ### E — Vstup
 
-Úplný sekundární EN Main přepis označuje 16 Q (Stafford, Montana, Michibata, Schapers, Williamson, Crow, Castle, Sapsford, Simian, Youl, Madsen, Brown, Ondruska, Engel, Layendecker, Laurendeau) a 8 WC (Pugh, Adams, Connors, Joyce, Witt, Martin, Leach, Palmer). USTA retrospektiva přímo potvrzuje WC Connorse. Zbývajících 104 pozic bez vstupní značky nejsou samy o sobě doložené DA; PR, SE či jiné historické vstupy a nominální rezerva LL neověřeny. Nominální plán 104 DA + 16 Q + 8 WC je kompatibilní s pozorovanými značkami, nikoli nezávisle doložen. Main los 22.8. doložen dobovým tiskem; uzávěrky, nominální Q WC, Q los a pravidla náhrad otevřeny.
+Úplný sekundární EN Main přepis označuje 16 Q (Stafford, Montana, Michibata, Schapers, Williamson, Crow, Castle, Sapsford, Simian, Youl, Madsen, Brown, Ondruska, Engel, Layendecker, Laurendeau) a 8 WC (Pugh, Adams, Connors, Joyce, Witt, Martin, Leach, Palmer). USTA retrospektiva přímo potvrzuje WC Connorse. Zbývajících 104 pozic bez vstupní značky nejsou samy o sobě doložené DA; PR, SE či jiné historické vstupy a nominální rezerva LL neověřeny. Pro osm mužských WC existuje i předturnajové oznámení s odlišným složením. Úplný nominální rozpis 104 DA + 16 Q + 8 WC zůstává neověřený. Main los 22.8. doložen dobovým tiskem; uzávěrky, nominální Q WC, Q los a pravidla náhrad otevřeny.
+
+**USO91-WC — dvě verze seznamu, 12. 12. 2026.** [Los Angeles Times z 20. 8.](https://www.latimes.com/archives/la-xpm-1991-08-20-sp-1153-story.html), rubrika Tennis Notes, ř. 309–310, uvádějí před čtvrtečním losem osm mužských pozvánek. K vítězi z Kalamazoo je třeba přičíst sedm dalších mužů v následujícím odstavci. Výsledkový přepis má také osm WC.
+
+| Kontrola mužské dvouhry | Výsledek |
+|---|---|
+| Shoda u sedmi jmen | Adams, Connors, Joyce, Leach, Martin, Palmer a Pugh |
+| WC pouze ve zprávě z 20. 8. | Bryan Shelton, v přepisu bez značky proti Edbergovi |
+| WC pouze ve výsledkovém přepisu | David Witt proti Sánchezovi |
+
+[The Observer, 29. 8., s. 13](https://archives.nd.edu/observer/1991-08-29_v24_004.pdf#page=13), obrazově ověřená tabulka Top Seeds, uvádí oba hráče u soupeřů č. 2 a 14. Oba se tedy do losu dostali. Přesun WC, přímé přijetí Sheltona ani chybu jednoho pramene nelze bez změnové listiny potvrdit. Devět různých jmen napříč oběma verzemi neznamená devět míst.
+
+Oznámení výslovně spojuje pozvánku Michaela Joyce s vítězstvím v kategorii do 18 let. [Historie Kalamazoo](https://ustaboys.com/about/history/) u roku 1991 odlišuje Joyce ve dvouhře od Witta ve čtyřhře. Z výsledku ve čtyřhře nelze vyvodit Wittův nárok v singlu. [Přehled NCAA](https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/tulsahurricane.com/documents/2015/5/19/_m_tennis__ncaamtchamphistory.pdf#page=3) potvrzuje titul Jareda Palmera, kterého zpráva jmenuje mezi příjemci WC. Obecné pravidlo pro všechny univerzitní vítěze zůstává otevřené.
 
 Dobový Observer na s. 20 popisuje pozvání do mužské kvalifikace. David DiLucia dostal nabídku od výboru turnaje a jeho druhý kvalifikační zápas ukončilo zranění. Nárok na základě výsledku na Panamerických hrách článek nedokládá, jde o úsudek trenéra. Bez původního losu ponechat způsob přijetí jako pozvání do Q s neověřenou úřední značkou. Nezvyšovat počet osmi WC v Main ani počet řádných postupů.
 

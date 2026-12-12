@@ -13,11 +13,13 @@ Main 29.7.–4.8.1991 místně dle ATP a indexovaného ITF; předturnajový LA T
 
 ### H — Harmonogram
 
-R32/R16/QF/SF/F. Předturnajový LA Times 29.7. rozděluje první kolo na pondělí 29.7. (mj. seedy 5 a 6) a úterý 30.7. (seedy 1–4); přesný počet zápasů obou dnů neověřen. Dílčí skutečné doklady: R32 v úterý 30.7. (článek 31.7.), R16 ve středu 31.7. a čtvrtek 1.8. (články 1.–2.8.; článek 2.8. chybně označuje Edberg–Lundgren za třetí kolo, úplný los potvrzuje R16), páteční QF 2.8., sobotní SF 3.8. a nedělní F 4.8. Článek 3.8. předem oznamuje večerní SF; článek 4.8. potvrzuje SF a plán F. Q tři kola v okně 27.–28.7.; přesná denní distribuce Q1/Q2/Q3 a úplný nominální Main rozpis nejsou získány. Plánované termíny a pozorovaný průběh nezaměňovat.
+R32/R16/QF/SF/F. Předturnajový LA Times 29.7. rozděluje první kolo na pondělí 29.7. (mj. seedy 5 a 6) a úterý 30.7. (seedy 1–4); přesný počet zápasů obou dnů neověřen. Dílčí skutečné doklady: R32 v úterý 30.7. (článek 31.7.), R16 ve středu 31.7. a čtvrtek 1.8. (články 1.–2.8.; článek 2.8. chybně označuje Edberg–Lundgren za třetí kolo, úplný los potvrzuje R16), páteční QF 2.8., sobotní SF 3.8. a nedělní F 4.8. Článek 3.8. předem oznamuje večerní SF; článek 4.8. potvrzuje SF a plán F. Podle sobotního profilu Marka Jeffreyho z 27. 7. měl ten den nastoupit k prvnímu ze tří možných kvalifikačních zápasů. V neděli 28. 7. už byli známi čtyři postupující. Den Q2 ani úplný nominální rozpis všech sekcí a Main zatím doložen není.
 
 ### E — Vstup
 
 Dobový předturnajový LA Times 27.7. výslovně potvrzuje plán Main32, 8 seedů, 3 WC (Jim Pugh, Paul Annacone, Jonathan Stark) a 4 řádné Q postupy. Zbývajících 25 pozic nelze bez entry listu automaticky označit za běžné DA; PR/SE a náhradní mechanismy neověřeny. Článek 29.7. potvrzuje čtyři skutečné kvalifikanty (Steve Bryan, Javier Frana, Gianluca Pozzi, Mark Kaplan). EN/TennisTemple/Tennis Abstract s těmito údaji souhlasí. Článek 12.7. potvrzuje dvě rezervovaná místa do Q pro finalisty samostatné místní WC předkvalifikace; článek 27.7. identifikuje skutečné postupující z předkvalifikace. Celkový počet nominálních Q WC, vstupní uzávěrky a termín Q losování nezískány. Main los proběhl v pátek 26.7. v Beverly Hills Hotel dle článku z 27.7.; hodina neověřena.
+
+**Kontrola předkvalifikace 12. 12. 2026.** Zprávy z 20. a 21. 7. dovolují oddělit páteční třetí kolo ve Studio City od sobotního semifinále. Oba finalisté tím získali místa v další fázi. U jednoho z nich noviny uvádějí odstoupení soupeře. Skutečné odehrání finále místního turnaje tedy pro přidělení obou míst nebylo nutné. Článek z 24. 7. zmiňuje osm vítězství u dvojice, profil z 27. 7. čtyři poražené soupeře u Jeffreyho. Osm výher na každého nelze použít jako předepsaný počet kol.
 
 ### D — Struktura
 
@@ -25,11 +27,11 @@ Dobový předturnajový LA Times 27.7. výslovně potvrzuje plán Main32, 8 seed
 |---|---|
 | Main | Nominální 32 hráčů, 8 seedů, 4 Q a 3 WC přímo doloženo předturnajovým tiskem; plný sekundární los 32 pozic, bez BYE |
 | R32/R16/QF/SF/F | 16/8/4/2/1 = 31 nominálních uzlů (odvozeno) |
-| Q | Nominální 4 postupy doloženy; předturnajový článek 24.7. potvrzuje potřebu tří vítězných kvalifikačních zápasů pro účastníky z předkvalifikace. Čtyři osmimístné sekce / 32 pozic jsou odvozená kandidátní geometrie za předpokladu symetrického vyřazovacího losu, nikoli ověřená kapacita či obsazení |
-| Q1/Q2/Q3 | Kandidát 16/8/4 = 28 uzlů při plném Q32, nikoli certifikovaná geometrie; seedy/BYE neověřeny |
+| Q | [LA Times 27. 7., profil Jeffreyho](https://www.latimes.com/archives/la-xpm-1991-07-27-sp-106-story.html) přímo uvádí 32 hráčů a čtyři postupy. Dva finalisté ze Studio City jsou v této dvaatřicítce už zahrnuti. Přes 200 zájemců z předchozí fáze nepatří do velikosti Q. |
+| Q1/Q2/Q3 | Tři nutné výhry pro oba místní postupující doloženy 24. 7. Při čtyřech stejných sekcích bez BYE vychází 4 × 8 pozic, postupně 16, 8 a 4 dvojice. Součet 28 odpovídá rozdílu 32 − 4. |
 | Formát | Main výsledkově BO3 včetně F; formát Q nezískán |
 
-Originální ATP/ITF Main a Q los nezískán. D zůstává otevřeno kvůli neověřené úplné Q geometrii.
+Originální ATP/ITF Main a Q los nezískán. D zůstává otevřeno. Počet nasazených v Q, rozmístění hráčů a případné volné losy vyžadují původní pavouk. Zpráva o 32 hráčích dokládá předem uvedenou velikost pole, nezaručuje skutečný nástup každého z nich.
 
 ### R — Dobový předpis
 
@@ -46,6 +48,7 @@ Dobový předturnajový LA Times 27. a 29.7., indexovaný ITF a sekundární př
 ### Z — Zdroje (LA91, 2026-12-05)
 
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ATP Main 423](https://www.atptour.com/en/scores/archive/los-angeles/423/1991/draws?matchtype=singles), [ITF](https://www.itftennis.com/en/tournament/los-angeles/usa/1991/m-wsf-usa-06a-1991/draws-and-results/) — indexované datum a fond ITF, přímé zobrazení losů selhalo.
+- [LA Times 20. 7.](https://www.latimes.com/archives/la-xpm-1991-07-20-sp-2190-story.html), [21. 7.](https://www.latimes.com/archives/la-xpm-1991-07-21-sp-364-story.html) a [27. 7. 1991](https://www.latimes.com/archives/la-xpm-1991-07-27-sp-106-story.html) — postup ze Studio City na UCLA. Poslední článek uvádí start Jeffreyho v Q (ř. 250) a oba počty pro Q (ř. 257). Ve stejném vydání vyšel samostatný článek o losu Main.
 - [LA Times 12.7.1991](https://www.latimes.com/archives/la-xpm-1991-07-12-sp-2030-story.html) — předturnajové Q 27.–28.7., lokální předkvalifikace 15.–21.7. a dva singlové postupy do Q. [LA Times 24.7.1991](https://www.latimes.com/archives/la-xpm-1991-07-24-sp-46-story.html) — tři nutná Q vítězství. [LA Times 27.7.1991](https://www.latimes.com/archives/la-xpm-1991-07-27-sp-134-story.html) — plán Main32/8 seedů/3WC/4Q, Main los 26.7., povrch Pacific Pave, fond 225K. [LA Times 29.7.1991](https://www.latimes.com/archives/la-xpm-1991-07-29-sp-150-story.html) — program R32 a skutečné Q postupy. [LA Times 23.6.1991](https://www.latimes.com/archives/la-xpm-1991-06-23-sp-1969-story.html) — kontakt SCTA.
 - [LA Times 31.7.1991](https://www.latimes.com/archives/la-xpm-1991-07-31-sp-179-story.html), [1.8.](https://www.latimes.com/archives/la-xpm-1991-08-01-sp-113-story.html), [2.8.](https://www.latimes.com/archives/la-xpm-1991-08-02-sp-36-story.html), [3.8.](https://www.latimes.com/archives/la-xpm-1991-08-03-sp-79-story.html), [4.8.](https://www.latimes.com/archives/la-xpm-1991-08-04-sp-286-story.html), [5.8.](https://www.latimes.com/archives/la-xpm-1991-08-05-sp-163-story.html) — dílčí skutečné termíny a oznámené SF/F, výhra vítěze 32 400 USD.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Volvo_Tennis/Los_Angeles), [EN úplný Main](https://en.wikipedia.org/wiki/1991_Volvo_Tennis/Los_Angeles_%E2%80%93_Singles), [TennisTemple](https://en.tennistemple.com/competitions/los-angeles/1991/draw), [Tennis Abstract](https://www.tennisabstract.com/cgi-bin/tourney.cgi?t=1991-423%2FLos-Angeles) — kontrola geometrie a shoda Q/WC, moderní kategorii ignorovat. EN cituje John Barrett ed., World of Tennis 1992, str. 119, 138, ISBN 9780002184304; kniha nezískána.

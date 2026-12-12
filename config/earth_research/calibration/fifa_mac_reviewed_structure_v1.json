@@ -43,12 +43,96 @@
       ]
     }
   },
-  "selection": "Piecewise-constant authored periods; no hidden interpolation and no observation enters before its event year.",
+  "selection": "Retain each authored level until the next anchor. Annual citations require both the event and the registered report year.",
   "limitations": [
     "All numbers are project estimates with low confidence, not source measurements.",
     "Structural events establish context but cannot identify all six numeric dimensions; cross-country calibration is outstanding.",
     "Early priors are registered separately from independent federation observations.",
     "No rankings, titles or athlete results are used to fit ratings.",
     "2026 is partial through the bundle cutoff, not a forecast."
-  ]
+  ],
+  "interpolation": "carry_forward",
+  "annual_evidence": {
+    "entity": "Portuguese Macau",
+    "territory_note": "Current Earth Macau territory; Portuguese and post-1999 MSAR identity is explicit, with no China PR totals inherited.",
+    "entity_changes": {
+      "1999": {
+        "entity": "Macau Special Administrative Region",
+        "territory_note": "Current Earth Macau territory; Portuguese and post-1999 MSAR identity is explicit, with no China PR totals inherited."
+      }
+    },
+    "prior": "fifa-hkg-mac-project-assumptions-v1#mac-early-baseline",
+    "ratings": {
+      "squash_popularity": {
+        "observation_ids": [
+          "fifa-big-count-2006-all-players-v2#macau"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2007": "The 2006 all-player estimate includes casual participation and both sexes. It cannot track annual popularity."
+        },
+        "cited_through": {}
+      },
+      "squash_access": {
+        "observation_ids": [
+          "fifa-big-count-2006-registered-v2#macau",
+          "fifa-big-count-2006-clubs-v2#macau"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2007": "The 2006 registration and club counts give historical context for organised access. Geographic reach and current capacity are unknown."
+        },
+        "cited_through": {}
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-big-count-2006-registered-v2#macau",
+          "fifa-big-count-2006-clubs-v2#macau",
+          "fifa-review-bounds-afc-grassroots-2024-v1#mac-youth"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2007": "Historical registrations and clubs give organised participation context. No coaching standard or annual delivery is measured.",
+          "2025": "The AFC describes a local youth initiative in 2024. The older survey is separate. Neither establishes the quality or continuation of training.",
+          "2026": "Historical registrations and clubs give organised participation context. No coaching standard or annual delivery is measured."
+        },
+        "cited_through": {
+          "fifa-review-bounds-afc-grassroots-2024-v1#mac-youth": 2025
+        }
+      },
+      "competition_quality": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {},
+        "cited_through": {}
+      },
+      "elite_support": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {},
+        "cited_through": {}
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-review-bounds-fifa-affiliations-2018-v1#mac-fifa-list",
+          "fifa-macau-history-v1#mac-founded-1939",
+          "fifa-macau-history-v1#mac-fifa-afc-1978",
+          "fifa-review-bounds-fifa-foundations-2021-v1#mac-founded"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2019": "The affiliation list supplies institutional context only. It does not show uninterrupted local activity.",
+          "2020": "The retrospective account adds association and confederation history. The affiliation date is a single milestone across the two sources.",
+          "2021": "Association foundation and FIFA affiliation are distinct historical milestones. They cannot establish a numerical tradition score."
+        },
+        "cited_through": {}
+      }
+    }
+  }
 }

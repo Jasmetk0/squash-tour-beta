@@ -66,6 +66,8 @@ def _interpolate(series, year, mode):
     if knots[right] == year:
         return float(anchors[year]), [year]
     lo, hi = knots[right - 1:right + 1]
+    if mode == "carry_forward":
+        return float(anchors[lo]), [lo]
     if mode == "binary64_linear_nearest_tenth":
         # Preserve the order of operations needed to match the old values.
         # Decimal half-up instead changes VUT 1989 and WSM 2001 by 0.1.

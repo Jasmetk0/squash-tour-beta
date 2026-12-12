@@ -42,6 +42,12 @@ from scripts.materialize_fifa_arg_mex_aus_nzl import (
 from scripts.materialize_fifa_arg_mex_aus_nzl import _check_input as check_four_input
 from scripts.materialize_fifa_batch3_histories import build_histories
 from scripts.materialize_fifa_earth_prototype import materialise
+from scripts.materialize_fifa_east_asia import (
+    CODES as EAST_ASIA,
+    _check_input as check_east_asia,
+    _definition as east_asia_definition,
+    build_histories as build_east_asia,
+)
 from scripts.materialize_fifa_ecuador import _check_input as check_ecuador_input
 from scripts.materialize_fifa_ecuador import build_history as build_ecuador
 from scripts.materialize_fifa_emirates import _check_input as check_emirates_input
@@ -97,7 +103,7 @@ REPORT_COHORT = (
 )
 CODES = tuple(sorted(
     PROTOTYPE + EUROPE + PACIFIC + OCEANIA + ISLANDS + ("ECU",) + FOUR + AFRICA_ASIA + ASSOCIATIONS
-    + REPORT_COHORT + ENDPOINTS + AFRICA_ENDPOINTS + ("TLS",) + REVIEWED_STEPS
+    + REPORT_COHORT + ENDPOINTS + AFRICA_ENDPOINTS + EAST_ASIA + ("TLS",) + REVIEWED_STEPS
 ))
 
 
@@ -199,8 +205,118 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
     _check_report_cohort(histories)
     _check_endpoints(histories)
     _check_african_endpoints(histories)
+    _check_east_asia(histories)
     _check_tls(histories["TLS"])
     _check_reviewed_steps(histories)
+
+
+def _check_east_asia(histories):
+    numeric = hashlib.sha256()
+    citations = hashlib.sha256()
+    only_prior = 0
+    for code in EAST_ASIA:
+        history = histories[code]
+        for year in range(1955, 2027):
+            entry = history.years[year]
+            for name in GAME_ATTRIBUTE_NAMES:
+                rating = entry.ratings[name]
+                row = [
+                    code, year, entry.historical_entity, entry.territory_mapping_note,
+                    name, round(rating.value * 10), rating.anchor_years, rating.method,
+                    rating.confidence, rating.calibration_model_id,
+                ]
+                numeric.update((json.dumps(row, separators=(",", ":")) + "\n").encode())
+                refs = [code, year, name, rating.source_ids, rating.observation_ids]
+                citations.update((json.dumps(refs, separators=(",", ":")) + "\n").encode())
+                only_prior += rating.observation_ids[0].endswith("-early-baseline")
+                assert len(rating.anchor_years) == 1 and rating.anchor_years[0] <= year
+                assert rating.confidence == "low"
+                assert (BIG_COUNT in rating.source_ids) == (
+                    year >= 2007 and name in {"squash_popularity", "squash_access", "development_quality"}
+                )
+                assert (PRO_REPORT in rating.source_ids) == (
+                    code == "HKG" and year >= 2024 and name in {"competition_quality", "elite_support"}
+                )
+                assert ("fifa-audit-afc-grassroots-2024" in rating.source_ids) == (
+                    year == 2025 and name == "development_quality"
+                )
+        for name, result in history.resolve_effective(2027).items():
+            assert result.kind == "fallback" and result.source_years == (2026,)
+            assert result.value == history.years[2026].ratings[name].value
+    # The first hash was taken from the unchanged parent 8c066791.
+    assert numeric.hexdigest() == "c79bf1859ab3d7b789aa40356a42b41d42b77b8c05d04f5b8189f8ce138c48af"
+    assert citations.hexdigest() == "547e8bc42998125af1417100089db171e9410e3bc567571db632cab046692221"
+    assert only_prior == 1085
+
+
+def test_east_asia_rebuild_and_publication_bounds():
+    root = Path("config/earth_research")
+    bundle = load_earth_research_bundle(root / "fifa_earth.json")
+    rebuilt = build_east_asia(bundle)
+    assert set(rebuilt) == set(EAST_ASIA)
+    _check_east_asia(rebuilt)
+    for code, history in rebuilt.items():
+        assert history == bundle.research.countries[code]
+        payload = json.dumps(history.model_dump(mode="json"), ensure_ascii=False, indent=2)
+        assert (root / f"countries/fifa_earth/{code}.json").read_bytes() == (payload + "\n").encode()
+        for year, entry in history.years.items():
+            for rating in entry.ratings.values():
+                for ref in rating.observation_ids:
+                    assert citation_timing(bundle.observations[ref], year) in {"report_by_year", "project_prior"}
+    rows = json.loads((root / "observations/fifa_professional_2023.json").read_text(encoding="utf-8"))
+    assert {
+        row["pdf_page"]: (row["association"], row["professional_players"], row["professional_clubs"])
+        for row in rows["observations"] if row["pdf_page"] in {26, 28, 41}
+    } == {
+        26: ("CHINESE TAIPEI", None, None), 28: ("HONG KONG", 288, 11),
+        41: ("MACAU", None, None),
+    }
+    player = bundle.observations["fifa-professional-2023-players-v2#hong-kong-p28"]
+    for change in ({"source_page": 26}, {"numeric_value": None}, {"observation_year": 2024}):
+        with pytest.raises(ValueError):
+            check_east_asia("HKG", "elite_support", player.model_copy(update=change), {
+                player.observation_id: "HKG",
+            })
+    registered = bundle.observations["fifa-big-count-2006-registered-v2#chinese-taipei"]
+    for code, resolved in (("TWN", "CHN"), ("MAC", "MAC"), ("TWN", None)):
+        with pytest.raises(ValueError):
+            check_east_asia(code, "squash_access", registered, {registered.observation_id: resolved})
+    for key, event, report in (
+        ("fifa-macau-history-v1#mac-fifa-afc-1978", 1978, 2020),
+        ("fifa-review-bounds-hkg-league-2021-v1#hkg-league", 2014, 2021),
+        ("fifa-review-bounds-afc-grassroots-2024-v1#twn-youth", 2024, 2025),
+    ):
+        obs = bundle.observations[key]
+        assert obs.observation_year == event
+        assert citation_timing(obs, report - 1) == "later_report"
+        assert citation_timing(obs, report) == "report_by_year"
+    model = json.loads(json.dumps(bundle.calibration_models["fifa-earth-mac-reviewed-structure.v1"]))
+    rule = model["annual_evidence"]["ratings"]["development_quality"]
+    rule["cited_through"]["fifa-review-bounds-afc-grassroots-2024-v1#mac-youth"] = 2026
+    with pytest.raises(ValueError, match="duration"):
+        east_asia_definition("MAC", model, bundle.research.data_cutoff.isoformat())
+
+
+def test_flat_publication_review_deduplicates_sources_and_keeps_mixed_years():
+    from types import SimpleNamespace as Record
+
+    def event(source, key):
+        return Record(source_id=source, measurement_type="structural_event", observation_year=1960,
+                      observation_id=key)
+
+    obs = {"a": event("unknown", "a"), "b": event("unknown", "b"),
+           "c": event("fifa-audit-hkg-reform-2011", "c")}
+    years = {
+        year: Record(ratings={"x": Record(
+            value=4.5, observation_ids=refs, anchor_years=[2010],
+        )}) for year, refs in ((2010, ["a", "b"]), (2011, ["b", "c"]))
+    }
+    bundle = Record(observations=obs, research=Record(countries={"HKG": Record(years=years)}))
+    flag = dict(country="HKG", attribute="x", start_year=2010, end_year=2011, length=2, value=4.5)
+    result = flat_review(bundle, [flag], minimum=2)
+    assert result["publication_review"] == [{"country": "HKG", "source_id": "unknown", "ratings": 2}]
+    assert result["ratings_with_event_but_no_report"] == result["ratings_with_report"] == 1
+    assert result["ratings_with_prior_only"] == 0
 
 
 def _check_reviewed_steps(histories):
@@ -269,6 +385,21 @@ def test_jump_review_exposes_the_basis_of_all_large_changes():
     assert sum(row["length"] for row in local) == 497
     assert max(row["length"] for row in local) == 29
     assert all(row["basis"] == "different_anchor_levels" for row in local)
+    east = [row for row in intervals if row["country"] in EAST_ASIA]
+    assert sum(row["length"] for row in east) == 1224
+    assert sum(row["years_with_report"] for row in east) == 197
+    assert sum(row["prior_only_years"] for row in east) == 1027
+    assert all(not row["ratings_by_source_without_report_year"] for row in east)
+    assert flat["ratings_in_intervals"] == 29104
+    assert flat["ratings_with_report"] == sum(row["years_with_report"] for row in intervals)
+    assert flat["ratings_with_prior_only"] == sum(row["prior_only_years"] for row in intervals)
+    assert flat["ratings_with_event_but_no_report"] == sum(
+        row["years_with_event_but_no_report"] for row in intervals
+    )
+    queue = flat["publication_review"]
+    assert len(queue) == flat["country_source_pairs_without_report_year"]
+    assert queue == sorted(queue, key=lambda x: (-x["ratings"], x["country"], x["source_id"]))
+    assert all(item["country"] not in EAST_ASIA for item in queue)
     review = jump_review(bundle, audit["large_annual_jumps"])
     assert review["by_after_basis"] == {
         "report_bounded": 4, "prior_only": 16,

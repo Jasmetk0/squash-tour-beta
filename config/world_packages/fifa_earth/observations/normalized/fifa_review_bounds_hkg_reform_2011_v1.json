@@ -1,0 +1,44 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-review-bounds-hkg-reform-2011-v1",
+  "source_id": "fifa-audit-hkg-reform-2011",
+  "source_url": "https://www.info.gov.hk/gia/general/201112/21/P201112210341.htm",
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-east-asia-source-review-2026-12-12",
+  "scope": "Reply to part (c), Project Phoenix implementation and district support.",
+  "limitations": "Separate actual district support from future funding and pitches. No implementation rate or sporting gain is inferred.",
+  "observations": [
+    {
+      "observation_id": "fifa-review-bounds-hkg-reform-2011-v1#hkg-district",
+      "source_id": "fifa-audit-hkg-reform-2011",
+      "source_entity": "Hong Kong government",
+      "earth_country_code": "HKG",
+      "historical_entity": "Hong Kong Special Administrative Region",
+      "observation_year": 2011,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "The government described work on Project Phoenix, grants to district teams in November and support for district youth programmes.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "territory",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "Reply (c), additional support and district football",
+      "definition_notes": "Dated structural context only. No game rating is directly measured.",
+      "quality_flags": [
+        "context_only"
+      ]
+    }
+  ]
+}

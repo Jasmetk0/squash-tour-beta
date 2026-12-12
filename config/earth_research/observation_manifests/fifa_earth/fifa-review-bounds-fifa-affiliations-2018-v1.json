@@ -3,9 +3,9 @@
   "dataset_id": "fifa-review-bounds-fifa-affiliations-2018-v1",
   "source_id": "fifa-audit-fifa-affiliations-2018",
   "relative_path": "observations/normalized/fifa_review_bounds_fifa_affiliations_2018_v1.json",
-  "sha256": "4ec84ee5fe1d39b893142bcfda64ce3a14c9ba2782b22b55433a0f3859109267",
-  "record_count": 7,
+  "sha256": "0c50931ce1f35fd936939260b236d44111c7e493a8736eb46f4900d9a945aa5a",
+  "record_count": 10,
   "source_document_sha256": null,
   "input_artifact_sha256": null,
-  "generated_by": "fifa-africa-source-review-2026-12-12"
+  "generated_by": "fifa-east-asia-source-review-2026-12-12"
 }

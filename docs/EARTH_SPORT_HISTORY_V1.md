@@ -1,5 +1,12 @@
 # Earth sport histories — implementation and research boundary
 
+## FIFA Earth publication review — 12 December 2026
+
+[Hong Kong, Macau and Chinese Taipei](FIFA_EARTH_EAST_ASIA.md) retain
+all 1,296 numerical estimates and separate association events from
+publication years. The historical audit now lists unresolved publication
+years by country and source in long flat intervals.
+
 ## FIFA Earth review of long flat intervals — 12 December 2026
 
 The [four African histories](FIFA_EARTH_AFRICA_ENDPOINTS.md) follow the

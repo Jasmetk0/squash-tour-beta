@@ -157,8 +157,10 @@ def main() -> None:
 
     summary = export_review(args.output_dir)
     # Keep every interval in summary.json and in the standalone audit.
-    # The CI log only needs the totals for this section.
-    del summary["history_audit"]["flat_review"]["intervals"]
+    # The CI log shows the totals and the first ten country/source pairs.
+    flat = summary["history_audit"]["flat_review"]
+    del flat["intervals"]
+    flat["publication_review"] = flat["publication_review"][:10]
     print(json.dumps(summary, indent=2, ensure_ascii=False))
 
 

@@ -404,8 +404,8 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
     assert report["coverage_complete"] is True
     assert report["required_country_count"] == 250
     assert report["authored_rating_count"] == 108_000
-    assert report["observation_dataset_count"] == (395 if world_id == "fifa_earth" else 488)
-    assert report["observation_record_count"] == (2224 if world_id == "fifa_earth" else 1039)
+    assert report["observation_dataset_count"] == (399 if world_id == "fifa_earth" else 488)
+    assert report["observation_record_count"] == (2236 if world_id == "fifa_earth" else 1039)
     assert report["realism_validated"] is False
 
     built_registry = WorldPackageRegistryService(world_packages_root=tmp_path)
@@ -443,7 +443,7 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
             *(f"observations/normalized/fifa_batch{i}_history_priors_v1.json" for i in (2, 3)),
             *(f"generation/country_histories/{code}.json"
               for code in (
-                  "KIR", "MNP", "PRK", "TUV", "CAF", "COD", "COG", "SOM", "TLS", "SGP", "FSM", "AND", "RUS",
+                  "HKG", "MAC", "TWN", "KIR", "MNP", "PRK", "TUV", "CAF", "COD", "COG", "SOM", "TLS", "SGP", "FSM", "AND", "RUS",
                   "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF",
                   "ARG", "AUS", "MEX", "NZL",
                   "AGO", "BGD", "CIV", "CMR", "DZA", "ETH", "IRN", "IRQ", "JOR", "LBY", "TUN",
@@ -472,7 +472,7 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
                 manifest.relative_path,
             ):
                 assert (output / relative).read_bytes() == (distributed_root / relative).read_bytes()
-        for group in ("tls", "sgp", "fsm", "and", "rus"):
+        for group in ("tls", "sgp", "fsm", "and", "rus", "hkg", "mac", "twn"):
             model = f"generation/calibration/fifa-earth-{group}-reviewed-structure.v1.json"
             filename = f"fifa_{group}_reviewed_structure_v1.json"
             assert (output / model).read_bytes() == (

@@ -18,6 +18,18 @@ RESEARCH = Path("config/earth_research/fifa_earth.json")
 # Known year-level availability bounds. A retrospective narrative can date
 # an event without establishing first publication of every original fact.
 REPORT_YEARS = {
+    # Use the approval year for the FIFA report and the final year of
+    # the programme edition. The Congress bulletin appeared in 1974.
+    "fifa-audit-conmebol-congress-1974": 1974,
+    "fifa-audit-fifa-affiliations-2018": 2019,
+    "fifa-audit-fifa-foundations-2021": 2021,
+    "fifa-audit-uaefa-programme-2024-25": 2025,
+    "fifa-audit-uaefa-statutes-2018": 2018,
+    "fifa-audit-wam-uaefa-2020": 2020,
+    "fifa-pacific-ofc-asm-2005": 2005,
+    "fifa-pacific-ofc-asm-2009": 2009,
+    "fifa-pacific-ofc-asm-2010": 2010,
+    "fifa-pacific-ofc-asm-2011": 2011,
     # Report dates for the seven-territory jump review. Use the end of the
     # directory edition and the revision date for the revised UEFA articles.
     "and-mne-uefa-andorra-history": 2022,

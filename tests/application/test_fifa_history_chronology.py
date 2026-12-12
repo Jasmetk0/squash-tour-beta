@@ -38,6 +38,8 @@ from scripts.materialize_fifa_batch3_histories import build_histories
 from scripts.materialize_fifa_earth_prototype import materialise
 from scripts.materialize_fifa_ecuador import _check_input as check_ecuador_input
 from scripts.materialize_fifa_ecuador import build_history as build_ecuador
+from scripts.materialize_fifa_emirates import _check_input as check_emirates_input
+from scripts.materialize_fifa_emirates import build_history as build_emirates
 from scripts.materialize_fifa_endpoints import (
     CODES as ENDPOINTS,
     _check_input as check_endpoint_input,
@@ -179,6 +181,7 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
     _check_survey_histories(histories)
     _check_association_histories(histories)
     _check_pacific(histories)
+    _check_emirates(histories["ARE"])
     _check_oceania(histories)
     _check_islands(histories)
     _check_ecuador(histories["ECU"])
@@ -191,7 +194,9 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
 
 
 def _check_reviewed_steps(histories):
-    # All seven series, including those left untouched, pinned to 9a0ab784.
+    # The 8f46ece9 series with 78 medium-to-low corrections in ARE and ASM.
+    # Pin all seven series and the two revised evidence lists separately.
+    revised = hashlib.sha256()
     numbers = hashlib.sha256()
     citations = hashlib.sha256()
     for code in REVIEWED_STEPS + ("TLS", "ARE", "ASM"):
@@ -204,10 +209,14 @@ def _check_reviewed_steps(histories):
                     r.anchor_years, r.method, r.confidence, r.calibration_model_id,
                 ]
                 numbers.update((json.dumps(row, separators=(",", ":")) + "\n").encode())
+                if code in {"ARE", "ASM"}:
+                    part = [code, year, name, r.confidence, r.source_ids, r.observation_ids]
+                    revised.update((json.dumps(part, separators=(",", ":")) + "\n").encode())
                 if code in REVIEWED_STEPS:
                     links = [code, year, name, r.source_ids, r.observation_ids]
                     citations.update((json.dumps(links, separators=(",", ":")) + "\n").encode())
-    assert numbers.hexdigest() == "e8afeba83ac5bc6c5dd7976f94884b6a0d3c89db7b680ba856db507f0610702d"
+    assert numbers.hexdigest() == "8648a9db0f2869e0ff1ee9148f341e455086a94d579b67ecafe00a2834f53632"
+    assert revised.hexdigest() == "9c257a10ae666accbdc86ccb7438f3e387732a45fba6e72ad6b3591f77d5001e"
     assert citations.hexdigest() == "4d0c99fc40f478ba1378aaedb4a4ad6d3c64b07b53d36ed80306680e7b57ff83"
 
 
@@ -219,7 +228,7 @@ def test_jump_review_exposes_the_basis_of_all_large_changes():
     audit = audit_earth_world(world_id="fifa_earth", countries=histories)
     review = jump_review(bundle, audit["large_annual_jumps"])
     assert review["by_after_basis"] == {
-        "report_bounded": 4, "prior_only": 9, "no_report_bound": 7,
+        "report_bounded": 4, "prior_only": 16,
     }
     assert len(review["changes"]) == audit["large_annual_jump_count"] == 20
     assert {
@@ -229,9 +238,9 @@ def test_jump_review_exposes_the_basis_of_all_large_changes():
         ("SGP", 2000, "squash_access"), ("SGP", 2000, "development_quality"),
         ("RUS", 2022, "competition_quality"),
     }
-    assert {row["country"] for row in review["changes"] if row["after_basis"] == "no_report_bound"} == {
-        "ARE", "ASM",
-    }
+    affected = [row for row in review["changes"] if row["country"] in {"ARE", "ASM"}]
+    assert len(affected) == 7
+    assert all(row["after_basis"] == "prior_only" and row["confidence"] == "low" for row in affected)
 
     rebuilt = build_steps(bundle)
     assert set(rebuilt) == set(REVIEWED_STEPS)
@@ -512,6 +521,65 @@ def _check_ecuador(history):
     assert history.years[2024].ratings["competition_quality"].confidence == "medium"
 
 
+def _check_emirates(history):
+    for year, entry in history.years.items():
+        for name, rating in entry.ratings.items():
+            tradition = name == "squash_tradition"
+            professional = name in {"competition_quality", "elite_support"}
+            first = 1974 if tradition else 2024 if professional else 2007
+            medium = year >= first and not tradition
+            assert rating.confidence == ("medium" if medium else "low")
+            assert "uaefa-history" not in rating.source_ids
+            if year < first:
+                assert rating.observation_ids == ["fifa-review-bounds-are-baseline-v1#are-baseline"]
+            elif not tradition:
+                assert rating.source_ids == [PRO_REPORT if professional else BIG_COUNT]
+            else:
+                expected = ["are-ratification"]
+                if year >= 2018:
+                    expected.append("are-registration")
+                if year >= 2019:
+                    expected.append("are-fifa-list")
+                if year >= 2020:
+                    expected.extend(["are-first-term", "are-wam-membership"])
+                if year >= 2025:
+                    expected.extend([
+                        "are-founded-1971", "are-founded-1972", "are-membership-claim",
+                        "are-regional-claim",
+                    ])
+                assert [key.split("#")[1] for key in rating.observation_ids] == expected
+
+
+def test_emirates_and_american_samoa_use_dated_reports_or_local_priors():
+    root = Path("config/earth_research")
+    bundle = load_earth_research_bundle(root / "fifa_earth.json")
+    history = build_emirates(bundle)
+    assert history == bundle.research.countries["ARE"]
+    _check_emirates(history)
+    payload = json.dumps(history.model_dump(mode="json"), ensure_ascii=False, indent=2)
+    assert (root / "countries/fifa_earth/ARE.json").read_bytes() == (payload + "\n").encode()
+    for code in ("ARE", "ASM"):
+        for year, entry in bundle.research.countries[code].years.items():
+            for name, rating in entry.ratings.items():
+                assert "ofc-american-samoa-profile" not in rating.source_ids
+                for ref in rating.observation_ids:
+                    obs = bundle.observations[ref]
+                    assert obs.earth_country_code in (None, code)
+                    assert citation_timing(obs, year) in {"report_by_year", "project_prior"}
+                    if obs.source_id.startswith("fifa-audit-") and obs.observation_year is not None:
+                        assert name == "squash_tradition"
+
+    ratification = bundle.observations["fifa-review-bounds-conmebol-congress-1974-v1#are-ratification"]
+    with pytest.raises(ValueError, match="invalid governance event"):
+        check_emirates_input("ARE", "squash_tradition", ratification.model_copy(
+            update={"observation_year": 1972}
+        ), {})
+    with pytest.raises(ValueError, match="invalid survey"):
+        check_emirates_input("ARE", "competition_quality", ratification, {})
+    with pytest.raises(ValueError, match="invalid local context"):
+        _check_input("ASM", "squash_tradition", ratification, {})
+
+
 def _check_pacific(histories):
     # Original annual numbers and anchor endpoints at 46190cd8, in
     # ascending code, year and attribute order. No dependency on generation.
@@ -524,7 +592,7 @@ def _check_pacific(histories):
                 assert "fifa-professional-2023" not in rating.source_ids
                 has_survey = year >= 2007 and name in {"squash_access", "squash_popularity"}
                 assert ("fifa-big-count-2006" in rating.source_ids) == has_survey
-                if code == "ASM" and year < 1984:
+                if code == "ASM" and year < 2005:
                     assert rating.confidence == "low"
                     assert rating.observation_ids == ["fifa-pacific-priors-v1#asm-backcast"]
                 if code == "PYF" and year < 1989:
@@ -539,7 +607,8 @@ def _check_pacific(histories):
     pyf = histories["PYF"].years
     ncl = histories["NCL"].years
     for series, name, first, key in (
-        (asm, "squash_tradition", 1984, "asm-asfa-foundation-1984"),
+        (asm, "squash_tradition", 2019, "asm-fifa-list"),
+        (asm, "squash_tradition", 2021, "asm-founded-1984"),
         (asm, "elite_support", 2005, "asm-committee-active-2005"),
         (asm, "squash_access", 2009, "asm-pago-damage-2009"),
         (asm, "squash_access", 2010, "asm-pago-works-2010"),
@@ -1066,7 +1135,13 @@ def _check_report_cohort(histories):
                     rating.confidence, rating.source_ids, rating.observation_ids,
                 ]
                 country.update((json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
-        combined.update(country.hexdigest().encode())
+        digest = country.hexdigest()
+        if code == "ARE":
+            # ARE has a separate current pin. Keep the original aggregate
+            # commitment to the other 131 countries using its old leaf.
+            assert digest == "a5c3450246141ff187ba180e0c167dc2805335bbdfd3d38282860a469ebaac62"
+            digest = "4008ae53b95e103cc5fff0568b61c668392c9485f1d29502af8b070f200cab34"
+        combined.update(digest.encode())
     assert combined.hexdigest() == "e43eb3408c2649c2b8950c434b29ffcf514570c7fcb802509fb7764ca5192d59"
 
 

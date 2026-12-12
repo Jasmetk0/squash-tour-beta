@@ -146,6 +146,11 @@ def _check_input(code, name, obs, direct):
         return
     if obs.earth_country_code != code:
         raise ValueError(f"{code}: invalid local context for {name}")
+    if code == "ASM" and (
+        obs.source_id == "ofc-american-samoa-profile"
+        or (obs.source_id.startswith("fifa-audit-") and name != "squash_tradition")
+    ):
+        raise ValueError(f"{code}: invalid local context for {name}")
     if obs.measurement_type == "fifa_goal_projects":
         if (
             code != "TON" or name not in {"development_quality", "elite_support"}

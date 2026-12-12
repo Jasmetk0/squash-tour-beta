@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-are-baseline-v1",
+  "source_id": "fifa-audit-are-baseline",
+  "relative_path": "observations/normalized/fifa_review_bounds_are_baseline_v1.json",
+  "sha256": "b44cfd7d7e7a20c2c593075c8a59ad7df2d810d4ff10353fe466f939712ec98b",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-are-asm-bound-review-2026-12-12"
+}

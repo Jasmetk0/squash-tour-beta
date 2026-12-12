@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-uaefa-programme-2024-25-v1",
+  "source_id": "fifa-audit-uaefa-programme-2024-25",
+  "relative_path": "observations/normalized/fifa_review_bounds_uaefa_programme_2024_25_v1.json",
+  "sha256": "3d96e42ecfa876a00a1209ba0fcf4ff2466f0a5443a24897cba1776db0988428",
+  "record_count": 3,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-are-asm-bound-review-2026-12-12"
+}

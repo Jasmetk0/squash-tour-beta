@@ -8,8 +8,9 @@
   ],
   "rating_scale": "country_ratings_1_10.v2",
   "principles": [
-    "Years 1955–1970 are a deliberately low-confidence pre-national-federation baseline for current UAE territory, derived from the official 1971 federation date.",
-    "Federation formation (1971), FIFA membership (1972) and AFC/Arab membership (1974) are separately time-gated.",
+    "The 1971 territory label and all numerical anchors are inherited project choices. The association founding year is disputed.",
+    "The 1974 Congress ratification is distinct from provisional admission of unknown date. The 1972 membership claim remains a separate, later account.",
+    "Structural evidence informs institutional history alone. A citation never measures the size of the 1971 step.",
     "FIFA Big Count 2006 and Professional Football Report 2023 are eligible from 2007 and 2024 respectively.",
     "Professional-player depth is kept distinct from national club count and mass participation.",
     "No ranking or tournament outcome is used as a calibration target."
@@ -83,13 +84,123 @@
     }
   },
   "evidence_sources": [
-    "uaefa-history",
     "fifa-big-count-2006",
-    "fifa-professional-2023"
+    "fifa-professional-2023",
+    "fifa-audit-are-baseline",
+    "fifa-audit-conmebol-congress-1974",
+    "fifa-audit-fifa-affiliations-2018",
+    "fifa-audit-fifa-foundations-2021",
+    "fifa-audit-uaefa-programme-2024-25",
+    "fifa-audit-uaefa-statutes-2018",
+    "fifa-audit-wam-uaefa-2020"
   ],
   "heldout_ranking_used": false,
   "annual_report_years": {
     "fifa-big-count-2006": 2007,
     "fifa-professional-2023": 2024
+  },
+  "dimensions": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "interpolation": "binary64_linear_nearest_tenth",
+  "annual_evidence": {
+    "entity": "Trucial States / current UAE territory",
+    "territory_note": "Low-confidence pre-national-federation baseline for current UAE territory. The date of the association's formation remains disputed.",
+    "entity_changes": {
+      "1971": {
+        "entity": "United Arab Emirates",
+        "territory_note": "The UAE label is a territorial convention. The founding year and the start of provisional membership remain uncertain."
+      }
+    },
+    "prior": "fifa-review-bounds-are-baseline-v1#are-baseline",
+    "conflicting_dates": [
+      [
+        "fifa-review-bounds-fifa-foundations-2021-v1#are-founded-1971",
+        "fifa-review-bounds-uaefa-programme-2024-25-v1#are-founded-1972"
+      ]
+    ],
+    "ratings": {
+      "squash_popularity": {
+        "observation_ids": [
+          "fifa-big-count-2006-all-players-v2#united-arab-emirates"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "2007": "Mixed-sex registration and participation estimates for 2006 provide context only. Later uptake remains uncertain."
+        }
+      },
+      "squash_access": {
+        "observation_ids": [
+          "fifa-big-count-2006-registered-v2#united-arab-emirates",
+          "fifa-big-count-2006-clubs-v2#united-arab-emirates"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "2007": "Registration and club counts for 2006 indicate organised activity. Physical access remains uncertain."
+        }
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-big-count-2006-registered-v2#united-arab-emirates",
+          "fifa-big-count-2006-clubs-v2#united-arab-emirates"
+        ],
+        "medium_from": 2007,
+        "low_years": [],
+        "notes": {
+          "2007": "Registration and club counts for 2006 give limited context for training pathways. They do not measure coaching quality."
+        }
+      },
+      "competition_quality": {
+        "observation_ids": [
+          "fifa-professional-2023-players-v2#united-arab-emirates-p60",
+          "fifa-professional-2023-clubs-v2#united-arab-emirates-p60"
+        ],
+        "medium_from": 2024,
+        "low_years": [],
+        "notes": {
+          "2024": "Professional player and club counts for 2023 give context for domestic depth. Competition quality remains estimated."
+        }
+      },
+      "elite_support": {
+        "observation_ids": [
+          "fifa-professional-2023-players-v2#united-arab-emirates-p60",
+          "fifa-professional-2023-clubs-v2#united-arab-emirates-p60"
+        ],
+        "medium_from": 2024,
+        "low_years": [],
+        "notes": {
+          "2024": "Professional player and club counts for 2023 give context for the professional system. Funding remains unknown."
+        }
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-review-bounds-conmebol-congress-1974-v1#are-ratification",
+          "fifa-review-bounds-uaefa-statutes-2018-v1#are-registration",
+          "fifa-review-bounds-fifa-affiliations-2018-v1#are-fifa-list",
+          "fifa-review-bounds-wam-uaefa-2020-v1#are-first-term",
+          "fifa-review-bounds-wam-uaefa-2020-v1#are-wam-membership",
+          "fifa-review-bounds-fifa-foundations-2021-v1#are-founded-1971",
+          "fifa-review-bounds-uaefa-programme-2024-25-v1#are-founded-1972",
+          "fifa-review-bounds-uaefa-programme-2024-25-v1#are-membership-claim",
+          "fifa-review-bounds-uaefa-programme-2024-25-v1#are-regional-claim"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "1974": "The 1974 Congress ratified admission after provisional status. Its start date is unknown.",
+          "2018": "The statutes date domestic registration to December 1972. FIFA Congress ratified admission in 1974. The provisional date remains unknown.",
+          "2019": "The FIFA list gives 1974 for affiliation, consistent with ratification. Provisional admission remains undated.",
+          "2020": "An early presidency is reported from 1971. Domestic registration and a membership account date to 1972. The Congress ratification and FIFA list give 1974. The provisional date remains unknown.",
+          "2025": "FIFA and the programme brochure disagree on foundation (1971 or 1972). The first presidency is reported from 1971. Domestic registration and membership accounts date to 1972. The brochure dates regional affiliations to 1974. FIFA ratification in 1974 leaves the provisional date unknown."
+        }
+      }
+    }
   }
 }

@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-conmebol-congress-1974-v1",
+  "source_id": "fifa-audit-conmebol-congress-1974",
+  "relative_path": "observations/normalized/fifa_review_bounds_conmebol_congress_1974_v1.json",
+  "sha256": "3a87f3a0f69ab228bd26aa1c6e0ad9e353e12a5bd693c4ac5fa1f008668ecc23",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-are-asm-bound-review-2026-12-12"
+}

@@ -9,6 +9,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 from beta_engine.domain.tournaments.application_submission_authority import (
     TournamentApplicationSubmissionAuthority,
@@ -139,11 +140,14 @@ class ValidatedEntryDecisionSlot(FrozenInput):
     ) -> TournamentApplicationSubmissionBatchAuthority | None:
         if not self.valid_applications:
             return None
+        version = "tournament_application_submission_authority.v1"
+        if isinstance(self.slot.week, PrestartWeek):
+            version = "tournament_application_submission_authority.v3"
+        elif isinstance(self.slot.week, RunWeekPosition):
+            version = "tournament_application_submission_authority.v2"
         submissions = tuple(
             TournamentApplicationSubmissionAuthority(
-                schema_version=("tournament_application_submission_authority.v3"
-                    if isinstance(self.slot.week, PrestartWeek)
-                    else "tournament_application_submission_authority.v1"),
+                schema_version=version,
                 application_id=item.application_id,
                 run_id=self.slot.run_id,
                 branch_id=self.slot.branch_id,

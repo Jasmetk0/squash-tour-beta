@@ -5,7 +5,7 @@ from beta_engine.domain.tournaments.prestart_participation import require_presta
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 
 
-def verify_saved_participation(payload, authority, lifecycle):
+def verify_saved_participation(payload, authority, lifecycle, *, tour=None):
     packages = load_saved_run_package_state(
         payload, run_id=lifecycle.run_id, branch_id=lifecycle.branch_id
     )
@@ -23,6 +23,23 @@ def verify_saved_participation(payload, authority, lifecycle):
     binding = confirmed_binding(packages, matches[0], play)
     if binding.fingerprint != draw.tournament_ranking_authority_fingerprint:
         raise ValueError("Draw source differs from historical participation authority")
+    from beta_engine.application.fax_opening_history import EIGHT_MAIN, FIRST_LIVE, following_plan
+
+    if draw.event_id == FIRST_LIVE and following_plan(packages) == EIGHT_MAIN:
+        from beta_engine.application.fax_live_entry_draw import live_draw_at_cutoff
+
+        # The W1 replay already checked the complete slot against the original
+        # Main ledger and the live v87 roster. The current roster was checked
+        # again by require_professional_saved_draw at actual adoption.
+        if not tour or not tour.receipts:
+            raise ValueError("Missing earlier live Qualification receipt")
+        expected = live_draw_at_cutoff(
+            tour.receipts[0].model_dump(mode="json"), binding=binding,
+            week=tour.week, slot_cursor=tour.slot_cursor,
+        )
+        if (draw, authority.draw) != expected:
+            raise ValueError("Saved Draw differs from the earlier live Qualification")
+        return
     require_prestart_draw(packages, lifecycle, binding, play, draw)
 
 

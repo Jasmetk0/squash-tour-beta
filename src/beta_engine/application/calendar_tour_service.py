@@ -1663,7 +1663,9 @@ class CalendarTourService:
                     if prestart:
                         from beta_engine.application.prestart_draw import verify_saved_participation
 
-                        verify_saved_participation(_rev.saved_revision.payload, adopted, lifecycle)
+                        verify_saved_participation(
+                            _rev.saved_revision.payload, adopted, lifecycle, tour=state
+                        )
                 else:
                     require_ranked_draw_tour_entry(adopted, state, lifecycle)
             state = state.model_copy(update={"editions": (*state.editions, adopted)})

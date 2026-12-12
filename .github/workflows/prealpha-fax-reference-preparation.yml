@@ -17,6 +17,10 @@ on:
       - '.github/requirements/fast-ci-linux.lock.txt'
       - 'src/beta_engine/application/fax_native_opening.py'
       - 'src/beta_engine/application/fax_first_live_qualification.py'
+      - 'src/beta_engine/application/fax_live_entry_draw.py'
+      - 'src/beta_engine/application/native_entry_validation.py'
+      - 'src/beta_engine/application/prestart_draw.py'
+      - 'tests/application/test_native_entry_qualification.py'
       - 'src/beta_engine/domain/players/fax_sporting_root.py'
       - 'src/beta_engine/application/season_category_points_service.py'
       - 'src/beta_engine/application/calendar_package_run_adapter.py'
@@ -60,6 +64,7 @@ jobs:
           tests/application/test_pre_alpha_fax_current_entry_decisions.py
           tests/application/test_pre_alpha_fax_prestart_review.py
           tests/application/test_fax_reference_entry_schedule.py
+          tests/application/test_native_entry_qualification.py
           tests/application/test_pre_alpha_fax_long_acceptance_probe.py
           --maxfail=1 --durations=10
       - name: Copied reference checks plus opt-in native W1 pair and W2 publication

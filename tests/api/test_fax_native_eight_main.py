@@ -251,10 +251,61 @@ def _verify_closed(tmp_path, scope, head, expected, ranking):
         assert entry["wild_cards"]["original_wild_card_player_ids"] == below[:2]
         print("008 verified", len(main), "Main", len(extra), "Q applications",
               len(direct), "direct", len(q), "Q", below[:2], "WC", flush=True)
+        _check_draw_contract(receipt, revision.payload, scope)
+        _reject_changed_receipt(revision.payload)
         _http(url + "/preview", command(view, "resolve-live-entry", name="again"), 409)
         plans = _http(url.removesuffix("/calendar-tour")
                       + "/packages/fax-opening/adoptions?expected_revision_id=" + head)
-        assert {p["event_id"] for p in plans} == {FIRST_LIVE[:-1] + str(i) for i in (1, 2, 3)}
+        assert [p["event_id"] for p in plans] == [
+            "FAX-ACCEPT-WT-001", "FAX-ACCEPT-WT-002", "FAX-ACCEPT-WT-003",
+        ]
         first = _execute(url, view, "adopt-saved-draw", "first-draw", data=plans[0])
         assert first["state"]["receipts"][0] == receipt
         _save(url, first)
+
+
+def _check_draw_contract(receipt, payload, scope):
+    """Test the cutoff function with actual closed W1 evidence, not a played W5."""
+    from copy import deepcopy
+
+    from beta_engine.application.fax_first_live_qualification import _source
+    from beta_engine.application.fax_live_entry_draw import live_draw_at_cutoff
+
+    state = load_saved_run_package_state(payload, **scope)
+    opening = load_saved_lifecycle(payload, **scope)[0]
+    _, binding = _source(state, opening.week)
+    cutoff = dict(binding=binding, week=binding.timing.draw, slot_cursor=0)
+    with pytest.raises(ValueError, match="Draw position"):
+        live_draw_at_cutoff(receipt, **dict(cutoff, week=opening.week))
+    with pytest.raises(ValueError, match="Draw position"):
+        live_draw_at_cutoff(receipt, **dict(cutoff, slot_cursor=1))
+    inputs, draw = live_draw_at_cutoff(receipt, **cutoff)
+    assert (inputs, draw) == live_draw_at_cutoff(receipt, **cutoff)
+    record = receipt["result"]["entry"]
+    assert inputs.ranking_snapshot_fingerprint == binding.publication.fingerprint
+    assert set(inputs.direct_main_player_ids) == set(record["field"]["direct_main_player_ids"])
+    assert set(inputs.qualification_player_ids) == set(record["field"]["qualification_player_ids"])
+    assert set(inputs.wild_card_player_ids) == set(record["wild_cards"]["original_wild_card_player_ids"])
+    altered = deepcopy(receipt)
+    altered["result"]["entry"]["submission_batch_fingerprint"] = "0" * 64
+    with pytest.raises(ValueError, match="opening validation"):
+        live_draw_at_cutoff(altered, **cutoff)
+    print("008 draw contract", draw.fingerprint, "no live W5 asserted", flush=True)
+
+
+def _reject_changed_receipt(payload):
+    """Rehash the outer Tour on an in-memory copy. Replay must reject a changed cut."""
+    from copy import deepcopy
+
+    from beta_engine.infrastructure.db.calendar_native_competition import verify_competition_payload
+    from beta_engine.infrastructure.db.calendar_sporting_checkpoint import parse_checkpoint_json
+
+    content = payload["content"]
+    checkpoint = parse_checkpoint_json(json.dumps(content["calendar_player_sporting_checkpoint"]["state"]))
+    component = deepcopy(content["calendar_tour_authority"])
+    entry = component["state"]["receipts"][0]["result"]["entry"]
+    entry["field"]["qualification_player_ids"].reverse()
+    component["fingerprint"] = canonical_hash(component["state"])
+    changed = dict(payload, content=dict(content, calendar_tour_authority=component))
+    with pytest.raises(ValueError, match="confirmation/result does not rebuild"):
+        verify_competition_payload(changed, checkpoint)

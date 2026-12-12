@@ -41,6 +41,20 @@ Předaná rešerše rankingových pravidel, tabulky Iteration 1 a 2, vychází z
 
 Jde o kontrolu přepisu. Chybí dobový předpis pro sazby a výjimky včetně porážek v Q a LL. K rozdílu mezi body za turnaj a změnou v žebříčku viz [dvoutýdenní kontrola Memphisu](../1990-2002/ranking_calendar_expiry_audit.md).
 
+### Číselná kontrola 74 vyřazovacích turnajů ATP 1990 proti #1891
+
+**Rozsah 12. 12. 2026.** Proti [profilům #2012](https://github.com/Jasmetk0/squash-tour-beta/tree/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles) porovnány hodnoty `edition_specific_base_points_crosscheck.base_main_points` v [záznamu #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) podle `occurrence_id` a fáze vyřazení. Zdrojem druhé sady je dřívější evidence listu View z 1990.xlsx, blob `ccfdb7120d06f9391dfa4413f6de9c0a8cfc4eb6`. Původní sešit se v této kontrole znovu nestahoval. Ze 110 variant [první kontroly](../1991/points.md) sem patří 103, sedm dalších patří čtyřem GS. Frankfurt nepatří do vyřazovacích tabulek. Q a bonusy se neporovnávaly.
+
+Pro každou edici má právě jedna z jejích variant stejný počet bodů za titul jako přepis v #1891. Tím lze vybrat srovnatelnou řadu, nikoli odvodit její historickou platnost. Kontrola zahrnuje 74 různých řádků View (6 až 79). U 58 edic souhlasí celý Main, z nich 18 má v profilu i druhou variantu. Z 466 dvojic vyplněných hodnot se 450 shoduje a 16 liší. U jednoho dalšího kola chybí protějšek. Výpočet zahrnuje i hodnotu za titul, použitou pro výběr varianty.
+
+| Řádky View | Rozsah rozdílu | Co ověřit |
+| --- | --- | --- |
+| 10–23 | Všech 14 řádků se shoduje s vybranou variantou ve všech kolech kromě R16. Za titul je 230. V #1891 je v R16 30, v profilech 29. | Dobový sazebník a samostatný základ bez bonusů. Rozdíl se vyskytuje i u [Stuttgartu Indoor](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/stuttgart_indoor_feb_1995.md) s MD32, samotný posun na MD64 jej nevysvětluje. |
+| 6 | [Paříž](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/paris_masters.md) s 300 za titul má v #1891 pro R16 naopak 38 proti 39 v profilu. | Neopravovat všechny hodnoty R16 přičtením jediného bodu. |
+| 32 | [Kitzbühel](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/kitzbuhel.md) má v řádku pro 32 hráčů u R32 hodnotu 1 proti 8. R64 v tomto řádku chybí, v profilu je 1. | Při 48 účastnících, 16 BYE a 47 postupových uzlech doložit sazbu v prvním hraném kole. |
+
+Pro zopakování kontroly je pořadí edic v řádcích 10–23 Toronto, Canadian Open, Stockholm, Indianapolis, New Haven, Tokio, Philadelphia, Stuttgart Outdoor, Stuttgart Indoor, Hamburk, Indian Wells, Monte Carlo, Sydney Indoor a Tokyo Indoor. Zvlášť ověřit [Schenectady](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/schenectady_1994.md), kde údaj 32 odpovídá kapacitě při 28 účastnících a čtyřech BYE. Počet fází i všechny srovnatelné hodnoty zde přesto souhlasí. [Finanční rozpory](../1990-2002/financial_commitment_audit.md) a 90-O04 zůstávají otevřené.
+
 ## Bonusy (ATP90-5, Bonus Points)
 
 | Ranking poraženého od | do | body (N) |

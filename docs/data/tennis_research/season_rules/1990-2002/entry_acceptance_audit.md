@@ -108,6 +108,20 @@ Porovnáno 14 sporných případů s profily a záznamy otevřených otázek v #
 
 Pro každou pozici ověřit zvlášť způsob přijetí, nasazení, volný los a případnou náhradu v konkrétní revizi. Vynechaná značka nepotvrzuje DA. Ani souběh několika chybějících značek u nasazených neopravňuje k plošnému doplnění WC. K uzavření nominálních kvót nebo lhůt je třeba dobový předpis či turnajový dokument účinný před změnami losu.
 
+## Porovnání vstupních značek roku 1990 po jednotlivých edicích
+
+Kontrola 12. 12. 2026 navazuje na [profily #2012](https://github.com/Jasmetk0/squash-tour-beta/tree/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles) a pole `secondary_match_dataset_reconciliation_2026_11_26.rows` v [záznamu #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json). U 75 výskytů souhlasí součet značek včetně neoznačených s počtem účastníků. Po vyřazení Frankfurtu se u všech 74 losů počet výsledkových řádků rovná počtu účastníků minus jedna. Pro San Marino, Toulouse a São Paulo není k dispozici srovnatelná úplná varianta profilu. U Queen’s Clubu použita EN varianta se čtyřmi WC a v Monte Carlu jednotlivé pozice.
+
+| 71 porovnatelných losů | Účasti | Q | WC | LL | SE | Bez značky |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Varianty profilů | 2 776 | 346 | 238 | 27 | 5 | 2 160 |
+| Rozpad v #1891 | 2 776 | 346 | 210 | 27 | 0 | 2 193 |
+
+- V 42 edicích se shodují součty všech vstupních typů, ve 29 se liší. Shoda součtu není dokladem totožnosti hráčů. Q souhlasí ve všech 71 případech. U LL se rozdíly +2 v Båstadu a −2 v Tokiu v sezonním součtu vyruší.
+- U 24 profilů je celkem o 29 WC více. U 22 z nich se velikost rozdílu shoduje s počtem nasazených WC v daném profilu (celkem 27). V #1891 je `observed_seeded_wc_ranks` u všech těchto losů prázdné. Florencie a Janov mají rozdíl po třech WC, Memphis dvě a dalších devatenáct turnajů po jedné. Ověřit každého příjemce před případnou opravou.
+- Dvě další odchylky vyžadují zvláštní zacházení. V [Estorilu](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/estoril.md) se mění i totožnost příjemců podle varianty. V [Riu](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/rio_carpet_1990.md) jde o sousední pozice 31 a 32. Opačný rozdíl vykazuje [Monte Carlo](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/monte_carlo.md), kde má #1891 navíc WC na pozici 6. Čistý rozdíl je tedy +28 WC. Alternativní pátá WC v Queen’s Clubu by tento součet zvýšila o jednu.
+- Pět SE v profilech se vztahuje k následujícím turnajům po SF (Sydney, Singapur, Řím) a F (Manchester, Kitzbühel). U tří současně chybí jedna WC v agregátu #1891. SE nepřičítat podruhé jako WC. Bez originálních rozhodnutí nelze určit nominální rezervy, referenční čas ani použitelnou kategorii.
+
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.
 - DA/LL: původní acceptance listy, status všech alternates, priorita a referenční rank; porovnat s reálnými případy.

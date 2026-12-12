@@ -60,5 +60,18 @@ Při revizi 12. 12. 2026 jsme porovnali zprávy před finále a po něm s [profi
 
 Z poměrů nelze určit sazby za kola, připsat rozdíl konkrétní službě nebo použít vyšší částku jako vstup pro bodování. Viz [91-O03 a 91-O09](../1991/open.md).
 
+## Čtyři rozdíly v prize money ATP 1990
+
+Dne 12. 12. 2026 porovnáno 74 vyřazovacích edic v [záznamu #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json). Ve čtyřech případech se liší `reported_prize_money` a `edition_specific_base_points_crosscheck.reported_prize_money_usd`. Obě pole jsou starší podklady. Třetí kontrolu umožňují části P v [profilům #2012](https://github.com/Jasmetk0/squash-tour-beta/tree/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles). Částky v tabulce jsou v USD.
+
+| Edice | Starší údaj #1891 | Přepis View v #1891 | Výsledek podle profilu |
+| --- | ---: | ---: | --- |
+| [Milán](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/sofia.md) | 540 000 | 450 000 | Index ITF podporuje 540 000. Dříve oznámená vítězná odměna se liší od skutečné. Zachovat odděleně závazek 600 000. |
+| [Toronto](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/toronto_indoor_1990.md) | 1 005 000 | 1 050 000 | Přímý záznam ITF podporuje 1 005 000. Bez originálu nepředpokládat překlep. Údaj 1 200 000 je veden zvlášť. |
+| [Moskva](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/moscow.md) | 225 000 | 297 000 | Index ITF a přepisy podporují 297 000. Dobové zprávy uvádějí balík 330 000. |
+| [Wembley](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/wembley_1990.md) | 450 000 | 297 000 | Index ITF podporuje 297 000, EN uvádí 297 500. Ohlášený balík 330 000 neřeší rozdíl ani měnový základ GBP. |
+
+U Wembley se starý nesoulad s kandidátem 500K v #1891 týká jiného srovnání než dnešní shoda všech šesti fází s pracovní variantou 250K. U Moskvy a Wembley vychází stejná dvojice částek 297 000 a 330 000 i stejný pracovní základ za vítězství. Nelze z toho odvodit hranici finanční třídy, skutečnou výplatu za každé kolo ani platnost obecného poměru. Viz [kontrola bodů](../1990/points.md).
+
 ## Další otevřené kroky
 Získat originální ATP Player/Media Guide a finanční přílohy 1990–02, zejména povinné rozpisy MD/Q/deblu podle geometrie a finanční třídy, fee a přesný TFC; další GS dobové sazebníky v původních měnách; H a appearance guarantee normy, přepočty měn a withholding/tax; účetní potvrzení skutečných odměn a nevysvětlených rozdílů Finals. R90-15 částečně podloženo, normativně otevřeno; 143 sazeb Wimbledon ověřeno v oficiálním kompendiu, ostatní tabulky nelze doplnit extrapolací. Žádný runtime.

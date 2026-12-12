@@ -11,6 +11,8 @@ Philips Open São Paulo, pátá edice dle EN, Hotel Transamerica, São Paulo, Br
 
 ATP a ITF index shodně Main 22.–28.10.1990 místně, také EN ročník. Výsledkové databáze potvrzují turnajový týden, nikoli datum jednotlivých kol. Přesná plánovaná okna R32/R16/QF/SF/F, kvalifikační termíny, rozpis Q, přestávky, denní počty a hodiny neověřeny. Dobový program nezískán; neodvozovat Q automaticky z předcházejícího víkendu ani skutečné datum F pouze z konce kalendářního okna.
 
+**Archivní stopa k povrchu a termínu finále.** Retrospektivní přepis programu pro neděli 28. 10. uvádí celé finále ze záznamu u dvou brazilských stanic (SAO90-TV). Časy patří vysílání. Nelze z nich určit den a hodinu utkání, natož původní plán kola. Pro ověření povrchu hledat průvodní komentář a dobovou identifikaci kurtu v archivu stanic. Samotná barva dvorce nestačí.
+
 ### E/D — Vstup a struktura
 
 | Fáze | Kapacita / struktura | Důkaz |
@@ -41,9 +43,10 @@ ITF index explicitně 125 000 USD prize money, shodně EN/FR a Tennislive; DE dv
 ### Z — Zdroje a mezery (SAO90, 2026-12-05)
 
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1990) — index Main 22.–28.10., vítěz. [ATP Main](https://www.atptour.com/en/scores/archive/guaruja/237/1990/draws?matchtype=singles) — přímé načtení selhalo. [ITF](https://www.itftennis.com/en/tournament/sao-paulo/bra/1990/m-wsd-bra-01a-1990/draws-and-results/) — index datum, 125K, Hard - O; přímé načtení selhalo, vlastní los nezískán.
-- [EN ročník](https://en.wikipedia.org/wiki/1990_Philips_Open_S%C3%A3o_Paulo) ř.115–155 — název, hala/areál, povrch, 32/16, vítěz jako LL; citovaná ITF World of Tennis 1991 s.115,137 nezískána. [IT Main](https://it.wikipedia.org/wiki/ATP_San_Paolo_1990_-_Singolare) ř.124–205 — geometrie, 8 seedů, bez značek vstupu; dílčí skóre se liší od TennisPulse, nepoužívat k rekonstrukci předpisu bez ověření.
+- [EN ročník](https://en.wikipedia.org/wiki/1990_Philips_Open_S%C3%A3o_Paulo) ř.115–155 — název, venkovní areál, povrch, 32/16, vítěz jako LL; citovaná ITF World of Tennis 1991 s.115,137 nezískána. [IT Main](https://it.wikipedia.org/wiki/ATP_San_Paolo_1990_-_Singolare) ř.124–205 — geometrie, 8 seedů, bez značek vstupu; dílčí skóre se liší od TennisPulse, nepoužívat k rekonstrukci předpisu bez ověření.
 - [DE sezona](https://www.dewiki.de/Lexikon/ATP_Tour_1990) ř.615–621 — koberec, 28E, finanční dvojice. [Tennislive](https://www.tennislive.net/atp-men/sao-paulo-1990/) ř.14–67 — koberec, 31 zápasů, 125K. [TennisPulse](https://tennispulse.net/es/tournaments/sao-paulo-wct/1990) ř.23–284 — koberec, 32 hráčů a uzly, data zápasů neznámá; sekundární databáze mohou sdílet zdroj.
 - [ATP historie rankingu](https://www.atptour.com/en/news/the-rankings-that-changed-tennis) — oficiální retrospektiva reformy 1990. [Open Era Rankings 1990](https://www.openerarankings.com/RankingRules1990) ř.119–120 — sekundární bodový kandidát. [Historické časové změny](https://www.timeanddate.com/time/change/brazil/sao-paulo?year=1990) — začátek DST 21.10.
+- SAO90-TV — [Êgon Bonfim, ÊHMB De Olho Na TV, 28. 10. 2023](https://ehmbdeolhonatv.blogspot.com/2023/10/programacao-antiga-28-de-outubro-de-1990.html?m=0), přepis programu São Paula z 28. 10. 1990. Rede Bandeirantes, Show do Esporte ve 13.30 a TV Cultura, Cultura Esporte v 15.10 místního času. Identifikace podle dvojice finalistů, v obou případech označení záznamu. Jeden sekundární pramen ke dvěma pořadům, bez ověření samotných nahrávek. Kontrola 12. 12. 2026.
 - [EN Nice Main](https://en.wikipedia.org/wiki/1990_Philips_Open_%E2%80%93_Singles) ř.114–124,217 — negativní identifikační kontrola, není zdrojem tohoto ročníku.
 - Priorita: původní program a povrchový doklad, Main/Q los včetně revize LL, nominální entry a sazebníky, dobový brazilský tisk. Dobový článek k této edici se nepodařilo získat.
 

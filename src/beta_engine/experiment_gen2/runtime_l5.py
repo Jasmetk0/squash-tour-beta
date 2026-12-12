@@ -57,6 +57,7 @@ import heapq
 import json
 import os
 import time
+from functools import cache
 from threading import RLock
 from unittest import mock
 
@@ -290,6 +291,25 @@ class _MirrorMemo:
 _STEP_LOCK = RLock()
 
 
+@cache
+def _tagged_event_adapter():
+    """Compile the discriminator once. No values or validation results are cached."""
+    from typing import Annotated
+
+    from pydantic import Field, TypeAdapter
+
+    from beta_engine.domain.players.calendar_followup_knockout import (
+        CalendarFollowupKnockout,
+    )
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
+        CalendarNativeSportingWeek,
+    )
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+    event = GlobalSlot | CalendarNativeSportingWeek | CalendarFollowupKnockout
+    return TypeAdapter(Annotated[event, Field(discriminator="schema_version")])
+
+
 class L5Runtime(L2Runtime):
     """Gen II-L5 runtime (see module docstring)."""
 
@@ -300,6 +320,7 @@ class L5Runtime(L2Runtime):
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
         self.slot_ranking = os.environ.get("G2_SLOT_RANKING") == "1"
+        self.tagged_events = os.environ.get("G2_CP_TAGGED") == "1"
         self.k27_enabled = os.environ.get("G2_K27") == "1"
         if self.k27_enabled and (not enabled() or LIFE_WINDOW):
             raise G2Unsupported("K-27 needs G2_L5=1 and no G2_L5_LIFE override")
@@ -470,9 +491,13 @@ class L5Runtime(L2Runtime):
         cls = GlobalCompetitionCheckpoint
         root = self._strict(blobs[manifest["root_cp"]], cls.model_fields["competition_root"].annotation)
         events = []
+        adapter = _tagged_event_adapter() if self.tagged_events else None
         for digest in part["window"]:
             text = blobs[digest]
-            event = _event_model(json.loads(text)).model_validate_json(text)
+            if adapter is None:
+                event = _event_model(json.loads(text)).model_validate_json(text)
+            else:
+                event = adapter.validate_json(text)
             self._remember(event, digest)
             events.append(event)
         frame = manifest["frame"]
@@ -595,7 +620,13 @@ class L5Runtime(L2Runtime):
         known = self._digests.get(id(event))
         if known is not None and known[0] is event and known[2] is not None:
             return known[2]
-        return u_text(event.model_dump(mode="json"))
+        text = u_text(event.model_dump(mode="json"))
+        # A JSON validator alone can silently collapse duplicate keys. K-24
+        # already re-encodes every window event on open. Bind that exact
+        # encoding to the authenticated blob before returning a live runtime.
+        if self.tagged_events and known is not None and known[0] is event and digest_text(text) != known[1]:
+            raise G2IntegrityError("Checkpoint event is ambiguous or differs from its canonical bytes")
+        return text
 
     def list_manifest(self, seq_name, objs):
         seq = self._seq_commit(seq_name, objs)

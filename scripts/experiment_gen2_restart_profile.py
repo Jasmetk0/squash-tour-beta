@@ -119,22 +119,31 @@ def observe(args, path):
                 return self.measured(manifest, part, blobs)
 
         def measured(self, manifest, part, blobs):
+            from beta_engine.experiment_gen2.runtime_l5 import _tagged_event_adapter
+
             # Same D calls in order, splitting the chained expression. Release
             # json.loads' temporary tree BEFORE validation as the real call does.
             cls = GlobalCompetitionCheckpoint
             with span("root"):
                 root = self._strict(blobs[manifest["root_cp"]], cls.model_fields["competition_root"].annotation)
             models = []
+            if self.tagged_events:
+                with span("adapter"):
+                    adapter = _tagged_event_adapter()
             for index, key in enumerate(part["window"]):
                 text = blobs[key]
-                with span("loads", index):
-                    tree = json.loads(text)
-                with span("select", index):
-                    model = _event_model(tree)
-                with span("release", index):
-                    del tree
-                with span("strict", index):
-                    event = model.model_validate_json(text)
+                if self.tagged_events:
+                    with span("tagged_strict", index):
+                        event = adapter.validate_json(text)
+                else:
+                    with span("loads", index):
+                        tree = json.loads(text)
+                    with span("select", index):
+                        model = _event_model(tree)
+                    with span("release", index):
+                        del tree
+                    with span("strict", index):
+                        event = model.model_validate_json(text)
                 with span("remember", index):
                     self._remember(event, key)
                     models.append(event)
@@ -194,15 +203,19 @@ if __name__ == "__main__":
     parser.add_argument("db", type=Path)
     parser.add_argument("--target", type=Path, help="Prepare a new post-Save fixture at this path")
     parser.add_argument("--mode", choices=("spans", "calls"), default="spans")
+    parser.add_argument("--tagged", action="store_true")
     args = parser.parse_args()
     if not __debug__ or Path(str(args.db) + "-wal").exists() or os.environ.get("PYTHONHASHSEED") != "0":
         parser.error("Use assertions, PYTHONHASHSEED=0 and checkpointed SQLite")
     for key in list(os.environ):
         if key.startswith(("G2_", "BETA_ENGINE_")):
             del os.environ[key]
-    os.environ.update(BASE)
+    if args.target and args.tagged:
+        parser.error("Use D to prepare fixtures")
+    flags = dict(BASE, G2_CP_TAGGED=str(int(args.tagged)))
+    os.environ.update(flags)
     sha = file_sha(args.db)
-    emit("input", pin=head(), plan=args.plan, sha=sha, flags=BASE, script=file_sha(Path(__file__)),
+    emit("input", pin=head(), plan=args.plan, sha=sha, flags=flags, script=file_sha(Path(__file__)),
          mode="prepare" if args.target else args.mode)
     if args.target:
         prepare(args)

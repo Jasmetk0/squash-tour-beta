@@ -17,11 +17,13 @@ ITF a ATP kalendářní Main 20.–26.8.1990 místně. Dobový AP/LA Times 26.8.
 |---|---|---|
 | Main singles | 28 hráčů, 32 pozic, 8 seedů, 4 BYE pro seedy 1–4 | EN úplný los |
 | Main kola | R32/R16/QF/SF/F = 12/8/4/2/1 uzlů mimo BYE | aritmetika 28 hráčů |
-| Skutečné vstupy | 4 Q, 3 WC, 21 ostatních pozic | přepočet EN vstupních značek |
+| Vstupy podle zdroje | 4 Q, 3 WC, 21 ostatních pozic | přepočet EN vstupních značek |
 | Q singles | kapacita, počet kol a nominální postupy neověřeny | úplný Q los nezískán |
 | Main doubles (kontext) | 14 párů dle EN ročníku, 16 dle sezonního přehledu | skutečné obsazení vs. kapacita vyžaduje kontrolu |
 
 Q Borwick, Pozzi, Ferreira, Montana. Ferreira a Montana dosáhli R16. WC Wheaton, Noah a McEnroe (současně seed 6); první dva dosáhli R16, McEnroe SF. Všech osm seedů obsazeno a dosáhlo nejméně QF. Čtyři nejvýše nasazení dostali BYE. Ostatní pozice nejsou automaticky DA, absence LL značky neprokazuje nulové nominální rezervy. Čtyři Q a tři WC jsou skutečné značky, nikoli nominální kvóty. Nominální DA/Q/WC/SE/PR/LL, Q kapacita a kola, Q WC a seedy, uzávěrky a termíny losování neověřeny. Q32 při čtyřech postupech bez BYE by znamenalo 4×8, tři kola (16+8+4 uzlů), pouze podmíněná geometrie.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-441 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L21249). Součet značek v CSV je 4 Q, 2 WC, 22 bez značky (celkem 28). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 6. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

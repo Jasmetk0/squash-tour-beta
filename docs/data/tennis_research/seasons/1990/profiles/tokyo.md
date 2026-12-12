@@ -17,11 +17,13 @@ ATP roční archiv, ITF, EN/DE: Main 9.–15.4.1990 místně. Dobový AP/LA Time
 |---|---|---|
 | Main singles | 56 hráčů v 64pozicovém pavouku, 16 seedů, 8 BYE pro seedy 1–8 | EN úplný los, DE hlavička a text |
 | Main kola | R64/R32/R16/QF/SF/F = 24/16/8/4/2/1 = 55 zápasových uzlů; 8 volných postupů | aritmetika |
-| Skutečné vstupy | 7 Q, 5 WC, 44 ostatních pozic | přepočet EN vstupních značek; ostatní nejsou automaticky DA |
+| Vstupy podle zdroje | 7 Q, 5 WC, 44 ostatních pozic | přepočet EN vstupních značek; ostatní nejsou automaticky DA |
 | Q singles | Q28 | DE hlavička 56E/28Q/28D; originální Q los nedostupný |
 | Q geometrie | pokud plná Q28 bez BYE a 7 plánovaných postupů: 7×4, 14+7 = 21 uzlů | podmíněná aritmetika |
 
 Všech osm BYE patří nejvyšším seedům; žádné označené SE/LL v Main přepisu, nikoli důkaz nulové nominální rezervy. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-329 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19438). Součet značek v CSV je 7 Q, 5 WC, 2 LL, 42 bez značky (celkem 56). Přepis v profilu označuje shodný počet Q a WC, ale žádného LL. CSV vykazuje dva LL. Při shodné velikosti Main je rozdíl v klasifikaci dvou účastníků. K přiřazení má sloužit revidovaný los. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

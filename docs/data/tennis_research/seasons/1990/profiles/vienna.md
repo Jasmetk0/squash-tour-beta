@@ -18,11 +18,13 @@ ATP a ITF shodně Main 15.–21.10.1990 místně, EN ročník uvádí 15.–22.1
 | Main singles | 32 hráčů, 32 pozic, bez BYE | EN los, Stevegtennis, Tennis.esp.br 31 zápasů |
 | Main nasazení | 8 označených seedů | EN los, Stevegtennis |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | odvozeno |
-| Skutečné vstupy | 4 Q, 3 WC, 25 ostatních pozic | přepočet EN a Stevegtennis |
+| Vstupy podle zdroje | 4 Q, 3 WC, 25 ostatních pozic | přepočet EN a Stevegtennis |
 | Q singles | kapacita, počet kol a nominální postupy neověřeny | úplný Q los nezískán |
 | Main doubles (kontext) | 16 párů | DE sezona |
 
 Main pozice 1-based: Q 5/12/20/21 (Andrei Olhovskiy, Dmitri Poliakov, H. Mair, Jan Siemerink), WC 11/16/22 (R. Wawra, Carl-Uwe Steeb, Patrick McEnroe; plné jméno Wawry neověřeno). Steeb současně seed 5; nasazení není další vstupní typ. Olhovskiy QF, Poliakov a Siemerink R16, Mair R32; Steeb R16, ostatní WC R32. DE uvádí 28E v rozporu s 32 obsazenými sloty EN a Stevegtennis. EN navíc chybně označuje postupujícího McEnroea ve druhém kole jako P. namísto J.; Stevegtennis potvrzuje J. McEnroe. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, kola, Q WC a seedy, uzávěrky a termíny losování neověřeny. Skutečné značky nejsou nominální kvóty, neoznačené pozice nejsou automaticky DA. Q32 při čtyřech postupech bez BYE by znamenalo tři kola, pouze podmíněná geometrie.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-337 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L21918). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 5. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

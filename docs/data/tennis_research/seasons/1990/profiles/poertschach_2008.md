@@ -17,15 +17,17 @@ ATP a ITF shodně kalendářní okno Main 18.–24.6.1990 místně. TenisInfo da
 |---|---|---|
 | Main singles | 32 hráčů, 8 seedů, bez BYE | IT úplný los, EN metadata, GameSetPredict 31 uzlů |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
-| Skutečné vstupy | 4 Q, 3 označené WC, 1 LL, 24 ostatních | TenisInfo, Q a LL potvrzeny TennisTemple |
+| Vstupy podle zdroje | 4 Q, 3 označené WC, 1 LL, 24 ostatních | TenisInfo, Q a LL potvrzeny TennisTemple |
 | Q singles | kapacita, počet kol a nominální postupy neověřeny | originální Q los nezískán |
 | Main doubles (kontext) | 16 párů | EN metadata |
 
 Q Clavet a Furlan dosáhli R16, Báguena a Górriz skončili R32. LL Pioline dosáhl SF. TenisInfo označuje WC Bruguera (seed 4), Čerkasov (seed 6) a Agénor (seed 8, vítěz); EN výslovně potvrzuje Agénorův WC, ostatní dvě značky pouze v sekundární databázi, TennisTemple je neuvádí. Nasazení není další vstupní pozice. Ostatní pozice nejsou automaticky DA. Všech osm seedů obsazeno. Nominální DA/Q/WC/SE/PR/LL, Q kapacita a kola, Q WC/seedy, uzávěrky a losovací termíny neověřeny. Q32 při čtyřech postupech by znamenalo 4×8, tři kola (16+8+4 uzlů), pouze podmíněná geometrie.
 
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-306 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20333). Součet značek v CSV je 4 Q, 1 LL, 27 bez značky (celkem 32). CSV potvrzuje počty Q a LL. Neobsahuje žádnou ze tří WC uvedených v TenisInfo u nasazených č. 4, 6 a 8. Ponechat zvlášť doloženou WC vítěze a dvě slaběji podložené značky. Počty značek neurčují nominální kvóty.
+
 ### R — Dobový předpis
 
-Pozorovaný Main včetně F odpovídá BO3; dobový l'Unità potvrzuje třísetovou F. Výsledky dokládají tiebreaky i v rozhodujících setech (Pioline–Carbonell a Benhabiles–Pistolesi), nikoli úplný předpis. LL a WC jsou doložené skutečné vstupy, nikoli definice nominálního režimu. Původní ATP 1990 pravidla Main/Q setů, vstupu, nasazení, odstoupení, náhradníků a LL neověřeny. Open Era Rankings uvádí reformu 1990 Best of 14 v klouzavých 52 týdnech se zachováním bonusů. Nepřenášet předchozí Grand Prix ani moderní ATP250.
+Pozorovaný Main včetně F odpovídá BO3; dobový l'Unità potvrzuje třísetovou F. Výsledky dokládají tiebreaky i v rozhodujících setech (Pioline–Carbonell a Benhabiles–Pistolesi), nikoli úplný předpis. Značky LL a WC mají různou míru doložení a neurčují nominální režim. Původní ATP 1990 pravidla Main/Q setů, vstupu, nasazení, odstoupení, náhradníků a LL neověřeny. Open Era Rankings uvádí reformu 1990 Best of 14 v klouzavých 52 týdnech se zachováním bonusů. Nepřenášet předchozí Grand Prix ani moderní ATP250.
 
 ### B — Body
 

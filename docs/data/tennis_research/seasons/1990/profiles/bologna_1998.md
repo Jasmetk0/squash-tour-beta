@@ -17,11 +17,13 @@ ATP archiv a EN/DE/IT uvádějí Main 21.–27.5.1990 místně. Dobový deník L
 |---|---|---|
 | Main singles | 32 hráčů, 8 seedů, bez BYE | DE úplný pavouk, IT seznam seedů, EN metadata |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika, 31 výsledků Djokovic.com.br |
-| Skutečné vstupy | 4 Q, 3 WC, 25 ostatních pozic | přepočet DE značek; ostatní nejsou automaticky DA |
+| Vstupy podle zdroje | 4 Q, 3 WC, 25 ostatních pozic | přepočet DE značek; ostatní nejsou automaticky DA |
 | Q singles | Q32 | DE hlavička 32E/32Q/16D; původní Q los nezískán |
 | Q geometrie | pokud plná Q32 bez BYE a 4 plánované postupy: 4×8, 16+8+4 uzlů | podmíněná aritmetika |
 
 Main pozice 1-based od horního okraje: Q 3/6/26/30, WC 5/16/23. Q Daufresne, Pistolesi, Furlan a Mordegan; WC Pescosolido, Arias a Nargiso. Šestý seed současně WC, nasazení není další vstupní pozice. Všech osm seedů obsazeno. Dva Q postoupili do R16; retirement R32 a QF nemění kapacitu. Žádné označené SE/LL v Main přepisu, nikoli důkaz nulové rezervy. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-312 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20074). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 6. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

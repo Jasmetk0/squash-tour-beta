@@ -17,11 +17,13 @@ ATP roční archiv a ITF shodně uvádějí Main 30.7.–5.8.1990 místně. Dobo
 |---|---|---|
 | Main singles | 48 hráčů, 64 pozic, 16 seedů, 16 BYE (všichni seedy) | dobový taz, EN úplný los, DE, TennisMyLife kapacita 64 |
 | Main kola | R64/R32/R16/QF/SF/F = 16/16/8/4/2/1 uzlů mimo BYE | aritmetika 48 hráčů |
-| Skutečné vstupy | 6 Q, 4 WC, 1 SE, 37 ostatních pozic | přepočet EN vstupních značek |
+| Vstupy podle zdroje | 6 Q, 4 WC, 1 SE, 37 ostatních pozic | přepočet EN vstupních značek |
 | Q singles | kapacita, počet kol a nominální postupy neověřeny | originální Q los nezískán |
 | Main doubles (kontext) | 24 párů | EN/DE |
 
 Q Stankovič, Pescariu, Ingaramo, Argüello, G. López a Maciel. WC Mandl, Buchmayer, Fuchs a Gilbert (současně seed 2 a BYE); SE Clavet, vítěz předchozího Hilversumu. Pescariu a G. López dosáhli R32; ostatní Q skončili v R64. Gilbert a SE Clavet prohráli první hrané kolo. Nasazení není další vstupní pozice. Ostatní pozice nejsou automaticky DA. Šest označených Q a čtyři označené WC nejsou důkazem nominálních kvót; absence LL značky neprokazuje nulové rezervy. Nominální DA/Q/WC/SE/PR/LL, Q kapacita a kola, Q WC a seedy, uzávěrky a termíny losování neověřeny.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-319 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20760). Součet značek v CSV je 6 Q, 3 WC, 39 bez značky (celkem 48). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 2. Ze součtu nelze určit, u koho přesně se zdroje liší. CSV navíc postrádá označení SE. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

@@ -17,11 +17,13 @@ ATP roční archiv 18.–24.6.1990 místně; EN retrospektiva 18.–25.6. a Gett
 |---|---|---|
 | Main singles | 32 hráčů, 8 seedů, bez BYE | EN úplný los |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
-| Skutečné vstupy | 4 Q, 3 WC, 1 SE, 24 ostatních | EN vstupní značky |
+| Vstupy podle zdroje | 4 Q, 3 WC, 1 SE, 24 ostatních | EN vstupní značky |
 | Q singles | kapacita a počet kol neověřeny | originální Q los nezískán |
 | Main doubles (kontext) | 16 párů | EN/DE |
 
 Main pozice 1-based od horního okraje: Q 5/7/15/30 (Schapers, Galbraith, Nyborg, Rive), WC 14/20/32 (Brown, Castle, Sampras), SE 31 (Volkov). Rive dosáhl R16, ostatní tři Q skončili v R32. WC Brown dosáhl SF a WC Sampras vyhrál; Sampras byl současně seed 2, nejde o další vstupní místo. SE Volkov hrál v předchozím týdnu F Rosmalenu; označení v Main dokládá konkrétní využití SE, nikoli jeho přesné nominální podmínky nebo počet rezervovaných míst. Ostatní pozice nejsou automaticky DA. Absence označeného LL není důkaz nulové nominální rezervy. Všech osm seedů obsazeno. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny. Q32 při čtyřech postupech by znamenalo 4×8, tři kola (16+8+4 uzlů), pouze podmíněná aritmetika.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-741 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20283). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 2. Ze součtu nelze určit, u koho přesně se zdroje liší. CSV navíc postrádá označení SE na pozici 31. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

@@ -17,11 +17,13 @@ ATP roční archiv Main 1.–7.10.1990 místně. Dobový Reuters/Cayman Compass 
 |---|---|---|
 | Main singles | 32 hráčů, 32 pozic, 8 seedů, bez BYE | úplný sekundární EN los, kontrola 31 uzlů Tennis.esp.br |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
-| Skutečné vstupy | Q/WC/LL/SE NEOVĚŘENO | dostupný los nemá vstupní značky u jednotlivých hráčů |
+| Vstupy podle zdroje | v EN bez přiřazení Q/WC/LL/SE | dostupný los nemá vstupní značky u jednotlivých hráčů |
 | Q singles | kapacita, počet kol a nominální postupy neověřeny | úplný Q los nezískán |
 | Main doubles (kontext) | 16 párů | EN ročník |
 
 Všech osm seedů obsazeno, bez BYE. Vítězný seed 8 Svensson; nenasazený finalista Santoro. Walkover Noah–Chesnokov v R16 nemění nominální kapacitu. Legenda vstupních kategorií na EN stránce není důkazem jejich použití v losu. Neoznačené hráče nelze automaticky klasifikovat jako DA. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, kola, Q WC a seedy, uzávěrky a termíny losování neověřeny. 
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-327 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L21657). Součet značek v CSV je 4 Q, 3 WC, 25 bez značky (celkem 32). Přepis EN neumožňuje přiřadit vstupní kategorie. Samotné CSV nevylučuje LL ani SE. Neoznačené pozice zůstávají bez klasifikace. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

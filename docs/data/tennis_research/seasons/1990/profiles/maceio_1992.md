@@ -5,7 +5,7 @@
 
 ### I — Identita
 
-Chevrolet Classic (Guarujá Open), Hotel Jequitimar, Guarujá, stát São Paulo, Brazílie; venkovní tvrdý povrch podle ITF, ATP World Series. Stabilní ID maceio_1992 není místo konání; ATP ID 201, ITF M-WSF-BRA-01A-1990. IANA America/Sao_Paulo; historický offset nutno samostatně ověřit, dobový tisk na téže straně zmiňuje změnu letního času (nelze bez ověření vztáhnout k přesnému dni a místu turnaje). EN pořadové číslo 5, DE 7, necertifikovat odlišný rozsah počítání. Dobový brazilský tisk potvrzuje titul a Hotel Jequitimar; právnická osoba pořadatele neověřena. Nezaměnit s pozdějším Philips Open nebo říjnovým turnajem v São Paulu. Starý EN mirror uvádí antuku, kterou odmítáme ve prospěch konkrétního ITF ročníku a shodných aktuálních přepisů.
+Chevrolet Classic (Guarujá Open), Hotel Jequitimar, Guarujá, stát São Paulo, Brazílie; venkovní tvrdý povrch podle ITF, ATP World Series. Stabilní ID maceio_1992 není místo konání; ATP ID 201, ITF M-WSF-BRA-01A-1990. IANA America/Sao_Paulo; na začátku Main UTC−02. Dne 11. 2. v 02:00 UTC se místní čas vrátil z půlnoci na 23:00 dne 10. 2. (UTC−03). Hodina od 23:00 se opakovala. Dobový tisk změnu času zmiňuje, konkrétní časy zápasů z ní nelze určit. Výpočet podle [IANA tzdb 2026f, southamerica, pravidla Brazil](https://data.iana.org/time-zones/tzdb/southamerica) (kontrola 12. 12. 2026). EN pořadové číslo 5, DE 7, necertifikovat odlišný rozsah počítání. Dobový brazilský tisk potvrzuje titul a Hotel Jequitimar; právnická osoba pořadatele neověřena. Nezaměnit s pozdějším Philips Open nebo říjnovým turnajem v São Paulu. Starý EN mirror uvádí antuku, kterou odmítáme ve prospěch konkrétního ITF ročníku a shodných aktuálních přepisů.
 
 ### T/H — Termíny a program
 

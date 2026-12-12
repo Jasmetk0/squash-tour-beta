@@ -5,7 +5,7 @@
 
 ### 1. Identita
 
-BP National Championships, ATP World Series, Wellington, Nový Zéland, venkovní tvrdý povrch. ATP archivní URL ID354 ([Main](https://www.atptour.com/en/scores/archive/wellington/354/1990/draws?matchtype=singles), přímé načtení 403); dřívější ID7308 patří Adelaide a bylo chybně připsáno Wellingtonu. ITF M-WSF-NZL-01A-1990. Pásmo Pacific/Auckland, v lednu NZDT UTC+13 (dle lokality). ATP/ITF termín 1.–7.1.1990; nezaměňovat s ženskou únorovou akcí. ITF USD 125 000 prize money, DE ročník 125 000 prize money / 150 000 finanční závazek; AP uvádí 150 000 USD.
+Stabilní ID `wellington_1992` označuje v inventuře i edici 1990. BP National Championships, ATP World Series, Wellington, Nový Zéland, venkovní tvrdý povrch. ATP archivní URL ID354 ([Main](https://www.atptour.com/en/scores/archive/wellington/354/1990/draws?matchtype=singles), přímé načtení 403); dřívější ID7308 patří Adelaide a bylo chybně připsáno Wellingtonu. ITF M-WSF-NZL-01A-1990. Pásmo Pacific/Auckland, v lednu NZDT UTC+13 (dle lokality). ATP/ITF termín 1.–7.1.1990; nezaměňovat s ženskou únorovou akcí. ITF USD 125 000 prize money, DE ročník 125 000 prize money / 150 000 finanční závazek; AP uvádí 150 000 USD.
 
 ### 2. Termíny a vstup
 
@@ -53,3 +53,4 @@ Daily Iowan uvádí 22 550 USD vítěz a 12 175 finalista, ovšem jako souhrnný
 - [National Library of New Zealand, fond programů New Zealand Lawn Tennis Association, Eph-A-TENNIS-1950/1999](https://natlib.govt.nz/records/22800809) je stopa k možnému programu. Přítomnost konkrétního programu Wellington 1990 není potvrzena. Pro plán kvalifikace a denní pořad zápasů prověřit také sportovní rubriky místních novin [*The Evening Post*](https://natlib.govt.nz/records/22367574) a [*The Dominion*](https://natlib.govt.nz/records/38139790) v období konce prosince 1989 a prvního lednového týdne 1990.
 
 Zbývá doložit data R32, termín a rozpis kvalifikace a nominální program všech kol. Výsledková data se nepoužívají jako nominální plán ani jako schválení převodu.
+

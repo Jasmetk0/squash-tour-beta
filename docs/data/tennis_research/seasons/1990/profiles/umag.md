@@ -17,11 +17,13 @@ Borba 11.4.1990 předem oznamuje 14.–20.5.1990, shoda ATP ročního archivu, I
 |---|---|---|
 | Main singles | 32 hráčů, 8 seedů, bez BYE | DE úplný pavouk; UTS a TennisTemple |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
-| Skutečné vstupy | 4 Q, 3 WC, 25 ostatních pozic | přepočet DE prvního kola; ostatní nejsou automaticky DA |
+| Vstupy podle zdroje | 4 Q, 3 WC, 25 ostatních pozic | přepočet DE prvního kola; ostatní nejsou automaticky DA |
 | Q singles | Q32 | DE hlavička 32E/32Q/16D/4DQ; původní Q los nezískán |
 | Q geometrie | pokud plná Q32 bez BYE a 4 plánované postupy: 4×8, 16+8+4 uzlů | podmíněná aritmetika |
 
 Main pozice 1-based od horního okraje: Q 2/6/18/21, WC 7/10/17. Pátý seed současně WC, nasazení není další vstupní pozice. Jeden Q dosáhl R16. Všech osm seedů obsazeno, bez označených LL/SE v přepisu, nikoli důkaz nulové rezervy. Borba 11.4., s.11, uvádí 270 přihlášených a předběžnou hranici přímého vstupu 123. místo ATP žebříčku (níže postavení hráči mají hrát Q). Jde o předturnajovou zprávu, nikoli konečný cutoff ani počet účastníků Q; avizovaný první seed Karl-Uwe Steeb v konečném losu chybí, skutečný první seed Prpić. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přesné datum uzávěrky a losování neověřeny.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-439 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20024). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 5. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

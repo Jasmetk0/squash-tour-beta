@@ -17,11 +17,13 @@ ATP/ITF shodně Main 24.–30.9.1990 místně. LA Times 27.9. potvrzuje skutečn
 |---|---|---|
 | Main singles | 32 hráčů, 32 pozic, 8 seedů, bez BYE | přepočet úplného EN losu |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
-| Skutečné vstupy | 4 Q, 3 WC, 25 ostatních pozic | EN los |
+| Vstupy podle zdroje | 4 Q, 3 WC, 25 ostatních pozic | EN los |
 | Q singles | kapacita, počet kol a nominální postupy neověřeny | úplný Q los nezískán |
 | Main doubles (kontext) | 16 párů | EN/DE |
 
 Main pozice 1-based: Q 3/4/12/19 (Scott Melville, Frank Dennhardt, Christian Bergström, Jan Gunnarsson), WC 7/11/32 (Mansour Bahrami, Nicklas Kulti, Goran Ivanišević). Q Melville dosáhl SF; Bahrami a Kulti R16, Ivanišević jako WC současně seed 2 dosáhl F. Všech osm seedů obsazeno a žádný BYE. DE uvádí 28E v rozporu s 32 obsazenými pozicemi a 16 dvojicemi R32 v EN. Upřednostněna explicitní rekonstrukce, vyžaduje kontrolu originálního losu. Vstupní značky nejsou nominální kvóty, neoznačené pozice nejsou automaticky DA, absence LL značky neprokazuje nulové rezervy. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, kola, Q WC a seedy, uzávěrky a termíny losování neověřeny. Q32 při čtyřech postupech bez BYE by znamenalo 4×8, tři kola (16+8+4 uzlů), pouze podmíněná geometrie.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-328 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L21399). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 2. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

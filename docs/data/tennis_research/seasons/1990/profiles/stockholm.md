@@ -18,11 +18,13 @@ ATP/ITF Main 22.–28.10.1990 místně. Předturnajový tisk Cayman Compass 17.1
 | Main singles | 48 hráčů, 64 pozic, 16 BYE | EN úplný los, DE text |
 | Main nasazení | 16 seedů, všichni s BYE | EN/DE los |
 | Main kola | R64/R32/R16/QF/SF/F = 16/16/8/4/2/1 uzlů bez BYE | odvozeno |
-| Skutečné vstupy | 6 Q, 4 WC, 3 LL, 35 ostatních hráčů | přepočet EN vstupních značek |
+| Vstupy podle zdroje | 6 Q, 4 WC, 3 LL, 35 ostatních hráčů | přepočet EN vstupních značek |
 | Q singles | DE záhlaví uvádí 28Q, nepotvrzeno úplným losem | rozpor v témže záhlaví, nominální struktura otevřena |
 | Main doubles (kontext) | 24 párů, 8 BYE | DE text a los |
 
 Q: Todd Woodbridge, Magnus Larsson, K. Wedenby, Jan Gunnarsson, R. Bergh, Henrik Holm (zkratky podle EN losu). WC: Mats Wilander, Andre Agassi (současně seed 3), Nicklas Kulti, Peter Lundgren. LL: Broderick Dyke, David Engel, Leonardo Lavalle. Larsson a Bergh dosáhli R32; Kulti QF, Wilander a Agassi R32, Lundgren R64; Lavalle R32, Dyke a Engel R64. DE záhlaví uvádí 56E/28Q/28D/8DQ, vlastní text však 48 singlistů a 24 párů; skutečný Main los podporuje 48. Hodnotu 28Q nezaměňovat za doloženou nominální kapacitu. Předturnajová zpráva uvádí 25 přihlášených z top 30, nikoli kompletní entry list. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, kola, Q WC, seedy, uzávěrky a termíny losování neověřeny. Skutečné značky nejsou nominální kvóty, neoznačení hráči nejsou automaticky DA.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-429 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L22018). Součet značek v CSV je 6 Q, 3 WC, 3 LL, 36 bez značky (celkem 48). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 3. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

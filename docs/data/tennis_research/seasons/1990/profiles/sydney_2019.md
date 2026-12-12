@@ -22,6 +22,8 @@ ATP/ITF: 8.–14.1.1990 místní Main okno. Dobový tisk (LA Times 14.–15.1., 
 
 Z přepisu DE ř. 173–204: 1-based Main pozice Q 6/15/23/26, WC 12/29/32, SE 28, ostatních 24 (ne automaticky DA), žádná označená LL. Nasazený č. 2 je současně WC, nikoli dodatečná pozice. EN potvrzuje stejné čtyři Q, tři WC a jedno SE. FR přehled uvádí čtyři Q, ale pouze dva WC, jeho los a tabulku nepovažovat za úplné potvrzení třetí WC ani SE. Dobová LA Times potvrzuje dva z kvalifikantů nezávisle na novodobém přepisu. Původní přihlášky, nominální DA/WC/Q/SE rezervy, PR a LL předpis, Q WC a Q seedování, termíny a hodiny uzávěrek/losu neověřeny.
 
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-338 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L18520). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 2. Ze součtu nelze určit, u koho přesně se zdroje liší. CSV navíc postrádá označení SE na pozici 28. Počty značek neurčují nominální kvóty.
+
 ### R — Dobový předpis
 
 Pozorovaný Main včetně finále odpovídá BO3; dobová tisková zpráva z 10.1. potvrzuje tiebreak v prvním setu. Nominální pravidla všech setů a kvalifikace, nasazovací a losovací předpis, náhradníci, odstoupení, pravidla WC/SE a LL neověřeny. Značka SE v historickém přepisu není důkazem konkrétního počtu rezerv ani tehdejší způsobilosti. Nový ATP Tour 1990 zavedl Best of 14 za 52 týdnů (oficiální retrospektiva ATP); neaplikovat starý Grand Prix/WCT ani moderní ATP 250.

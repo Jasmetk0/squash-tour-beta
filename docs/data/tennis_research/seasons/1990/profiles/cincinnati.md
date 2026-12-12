@@ -17,11 +17,13 @@ ATP roční archiv Main 6.–12.8.1990 místně. Oficiální Compendium 2024, PD
 |---|---|---|
 | Main singles | 56 hráčů, 64 pozic, 16 seedů, 8 BYE pro seedy 1–8 | oficiální Compendium 2025 a EN Main |
 | Main kola | R64/R32/R16/QF/SF/F = 24/16/8/4/2/1 uzlů mimo BYE | aritmetika 56 hráčů |
-| Skutečné vstupy | 7 Q, 5 WC, 44 ostatních pozic | přepočet EN vstupních značek; dílčí kontrola oficiálního přepisu |
+| Vstupy podle zdroje | 7 Q, 5 WC, 44 ostatních pozic | přepočet EN vstupních značek; dílčí kontrola oficiálního přepisu |
 | Q singles | kapacita, počet kol a nominální postupy neověřeny | úplný Q los nezískán |
 | Main doubles (kontext) | 28 párů | oficiální Compendium, DE sezona |
 
 Q Ross, Seguso, Ondruska, Pereira, Pozzi, Carlsson, Woodbridge. WC Pate, Gómez, Stoltenberg, Shiras, Rive; Gómez současně seed 3 a BYE, potvrzen oficiální tabulkou seedů. Ondruska, Pereira a Carlsson dosáhli R32; ostatní Q skončili R64. WC Gómez dosáhl SF, Stoltenberg a Rive R32. Všech 16 seedů obsazeno. Sedm označených Q není důkazem sedmi nominálních Q postupů, neoznačené pozice nejsou automaticky DA, absence LL značky neprokazuje nulové rezervy. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, kola, Q WC a seedy, uzávěrky a losovací termíny neověřeny. Oficiální PDF los dostupný v textové extrakci s chybně spojenými sloupci výsledků; použita kontrola struktury, nikoli bezvýhradné převzetí všech skóre.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-422 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20919). Součet značek v CSV je 7 Q, 4 WC, 45 bez značky (celkem 56). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 3. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

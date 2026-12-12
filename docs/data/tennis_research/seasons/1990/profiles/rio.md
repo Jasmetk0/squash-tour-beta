@@ -17,11 +17,13 @@ ATP roční archiv a přímo otevřená ITF metadata: 26.2.–4.3.1990 místní 
 |---|---|---|
 | Main singles | 48 hráčů, 64pozicový pavouk, 16 seedů a 16 BYE pro všechny seedy | EN úplný los a DE hlavička; 48 hráčů i samostatná výsledková databáze |
 | Main kola | R64/R32/R16/QF/SF/F = 16/16/8/4/2/1 = 47 zápasových uzlů; 16 volných postupů v R64 | aritmetika |
-| Skutečné vstupy | 6 Q, 5 WC, 37 ostatních pozic | přepočet EN vstupních značek; ostatní nejsou automaticky DA |
+| Vstupy podle zdroje | 6 Q, 5 WC, 37 ostatních pozic | přepočet EN vstupních značek; ostatní nejsou automaticky DA |
 | Q singles | Q24 | DE hlavička 48E/24Q/24D, originální Q los nedostupný |
 | Q geometrie | pokud plná Q24 bez BYE a šest plánovaných postupů: 6×4, 12+6 = 18 uzlů | podmíněná aritmetika |
 
 EN sekce 1–4: Q 2/3/1/0, WC 1/1/2/1. Seedy č.4 a 10 současně WC, nasazení není další vstupní pozice. Jeden R64 retirement po zahájení nemění kapacitu. DE souvislý text uvádí 32 hráčů/16 párů v rozporu s vlastní hlavičkou 48E/24D i úplným losem: 32/16 odmítnuto jako chyba. Žádné označené SE/LL v Main přepisu, nikoli důkaz nulové rezervy. Nominální DA/Q/WC/SE/PR/LL, Q seedy a WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-402 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L18935) a [starší rozbor edice](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L2939). Součet značek v CSV je 6 Q, 3 WC, 39 bez značky (celkem 48). V CSV je o dvě WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazených č. 4 a 10. Ze součtu nelze určit, u koho přesně se zdroje liší. Dřívější kontrola TennisTemple uvádí tři WC. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

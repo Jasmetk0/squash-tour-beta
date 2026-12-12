@@ -17,11 +17,13 @@ ATP archiv, index ITF a DE shodně uvádějí Main 14.–20.5.1990 místně. EN 
 |---|---|---|
 | Main singles | 64 hráčů, 16 nominálních seedů, bez BYE | EN/DE úplný pavouk; 63 výsledků Tennis.esp.br |
 | Main kola | R64/R32/R16/QF/SF/F = 32/16/8/4/2/1 uzlů | aritmetika |
-| Skutečné vstupy | 8 Q, 5 WC, 2 LL, 1 SE, 48 ostatních pozic | přepočet EN a DE značek; ostatní nejsou automaticky DA |
+| Vstupy podle zdroje | 8 Q, 5 WC, 2 LL, 1 SE, 48 ostatních pozic | přepočet EN a DE značek; ostatní nejsou automaticky DA |
 | Q singles | Q32 | DE hlavička 64E/32Q/32D/8DQ, nikoli originální Q los |
 | Q geometrie | pokud plná Q32 bez BYE a osm plánovaných postupů: 8×4, 16+8 uzlů | podmíněná aritmetika |
 
 Sekce 1–4: Q 2/3/2/1, WC 0/1/3/1, LL 1/0/1/0, SE 1/0/0/0. LL Miniussi a Casal, SE Leconte. Seed 11 Wilander odstoupil dle DE seznamu; jeho původní místo odpovídá pozici LL Casala, bez originálního revizního losu však nelze certifikovat posloupnost náhrad. V pavouku 15 označených seedů, nominálně 16. Jeden doložený R32 retirement nemění kapacitu. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-416 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19965). Součet značek v CSV je 8 Q, 5 WC, 2 LL, 49 bez značky (celkem 64). Počty Q, WC a LL souhlasí. Značka SE z první sekce v CSV chybí. Tento rozdíl neřeší časový sled náhrady nasazeného č. 11. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

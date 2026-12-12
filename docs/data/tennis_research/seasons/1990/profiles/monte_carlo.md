@@ -17,10 +17,12 @@ ATP, přímo otevřená ITF metadata a EN/DE/FR shodně uvádějí Main 23.–29
 |---|---|---|
 | Main singles | 56 hráčů, 64pozicový pavouk, 16 nominálních seedů, 8 BYE | EN/DE/FR los a DE hlavička |
 | Main kola | R64/R32/R16/QF/SF/F = 24/16/8/4/2/1 = 55 zápasových uzlů; 8 volných postupů | aritmetika |
-| Skutečné vstupy | 7 Q, 4 WC, 1 LL, 44 ostatních pozic | přepočet EN/DE značek, FR samostatný seznam sedmi Q a čtyř WC |
+| Vstupy podle zdroje | 7 Q, 4 WC, 1 LL, 44 ostatních pozic | přepočet EN/DE značek, FR samostatný seznam sedmi Q a čtyř WC |
 | Q singles | Q48 | DE hlavička 56E/48Q/28D, ne originální Q los |
 
 EN sekce 1–4: Q 1/0/4/2, WC 0/2/1/1, LL 0/0/1/0. Sedm Q v pavouku a FR seznamu je v rozporu s EN souhrnnou hlavičkou 6Q. Třetí seed se odhlásil pozdě a nebyl nahrazen na seznamu nasazených (dobový LA Times 23.4.); jeho pozici v R32 s BYE převzal Q Gabriel Markus. LL Daniel Pérez nastoupil v R64. Nominální osmička BYE a 16 seedů se nemění podle skutečného průběhu. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, počet kvalifikačních kol, přihlašovací uzávěrky a losovací termíny neověřeny. Q48 nelze automaticky rozdělit do osmičlenných sekcí podle souhrnné hlavičky 6Q; skutečné vstupy nejsou nominální kvóta.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-410 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19648) a [starší rozbor edice](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L5595). Součet značek v CSV je 7 Q, 5 WC, 1 LL, 43 bez značky (celkem 56). EN a FR se s TennisTemple a CSV shodují na WC na pozicích 27, 30, 43 a 54 při číslování všech 64 míst včetně BYE shora. TennisTemple a CSV navíc označují nenasazeného na pozici 6. Rozdíl ve WC je oddělený od rozporu 6 vs. 7 Q. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

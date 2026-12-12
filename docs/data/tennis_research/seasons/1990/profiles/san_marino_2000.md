@@ -17,11 +17,13 @@ ATP/ITF shodně kalendářní Main 20.–26.8.1990 místně. LA Times 21.8. dokl
 |---|---|---|
 | Main singles | 32 hráčů, 8 seedů, bez BYE | IT úplný los, EN/DE |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
-| Skutečné vstupy | kategorie jednotlivých vstupů NEOVĚŘENO | dostupný IT los neobsahuje značky Q/WC/LL u hráčů |
+| Vstupy podle zdroje | u jednotlivých hráčů bez značek v IT | dostupný IT los neobsahuje značky Q/WC/LL u hráčů |
 | Q singles | kapacita, počet kol a nominální postupy neověřeny | úplný Q los nezískán |
 | Main doubles (kontext) | 16 párů | EN/DE |
 
 Všech osm seedů obsazeno, bez BYE. Skreče Mezzadriho a Pescosolida v R32 dle IT nemění nominální kapacitu. Legenda vstupních kategorií na stránce není důkazem jejich použití v konkrétním losu ani dobové existence všech moderních kategorií. Žádnou neoznačenou pozici neklasifikovat automaticky jako DA. Nominální DA/Q/WC/SE/PR/LL, Q kapacita a kola, Q WC a seedy, uzávěrky a termíny losování neověřeny. Vyhledaný OER tID 21822 s Q32 je edice 1995, nikoli 1990; nepřenášet jeho kapacitu, vstupy ani sazby.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-475 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L21147). Součet značek v CSV je 4 Q, 2 WC, 1 LL, 25 bez značky (celkem 32). IT přepis značky u hráčů vynechává. K dispozici je tak jen jeden použitelný sekundární součet. Zbývající místa nelze označit za DA ani z tohoto součtu odvodit kapacitu Q. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

@@ -18,11 +18,13 @@ ATP i ITF Main 5.–11.11.1990 místně. Livesport uvádí singlovou F 11.11. ja
 | Main singles | 32 hráčů, 32 pozic, bez BYE | EN los, UTS 32/32 |
 | Main nasazení | 8 označených seedů | EN seznam a los |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | odvozeno |
-| Skutečné vstupy | 4 Q, 3 WC, 25 ostatních pozic | přepočet EN vstupních značek |
+| Vstupy podle zdroje | 4 Q, 3 WC, 25 ostatních pozic | přepočet EN vstupních značek |
 | Q singles | kapacita, počet kol a nominální postupy neověřeny | úplný Q los nezískán |
 | Main doubles (kontext) | 16 párů | EN ročník, DE sezona |
 
 Main pozice 1-based: Q 7/14/27/28 (Tomáš Anzari, Fernando Roese, Todd Martin, Maurice Ruah), WC 2/17/26 (Danilo Marcelino, Mats Wilander, Jaime Oncins). Wilander je zároveň seed 5 a vítěz; Ruah QF, Marcelino R16, ostatní označené vstupy R32. UTS neuvádí WC u Wilandera, EN los a ročník shodně ano; nejde o další nezávislou nominální kvótu. Skutečné značky nejsou nominální kvóty, neoznačené pozice nejsou automaticky DA. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, kola, Q WC a seedy, uzávěrky a termíny losování neověřeny. Q32 při čtyřech postupech bez BYE by znamenalo tři kola (16+8+4 uzlů), pouze podmíněná geometrie.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-240 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L22137) a [starší rozbor edice](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L15957). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 5. Ze součtu nelze určit, u koho přesně se zdroje liší. Také dřívější přepočet UTS uvádí dvě WC. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

@@ -17,11 +17,13 @@ ATP archiv, EN a DE shodně uvádějí 2.–8.4.1990 místně. El Mundo Deportiv
 |---|---|---|
 | Main singles | 32 hráčů, 8 seedů, bez BYE | EN úplný los, DE hlavička, 31 výsledků Tennis.esp.br |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
-| Skutečné vstupy | 4 Q, 3 WC, 25 ostatních pozic | přepočet EN vstupních značek; ostatní nejsou automaticky DA |
+| Vstupy podle zdroje | 4 Q, 3 WC, 25 ostatních pozic | přepočet EN vstupních značek; ostatní nejsou automaticky DA |
 | Q singles | Q32 | DE hlavička 32E/32Q/16D, ne originální Q los |
 | Q geometrie | pokud plná Q32 bez BYE a 4 plánované postupy: 4×8, 16+8+4 uzlů | podmíněná aritmetika |
 
 Main pozice 1-based od horního okraje: Q 5/19/20/27, WC 1/2/21. První nasazený současně WC, nasazení není další vstupní pozice. Všech osm seedů obsazeno, dva Q hráli proti sobě v R32. Žádné označené SE/LL v EN přepisu, nikoli důkaz nulové nominální rezervy. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-468 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19229) a [starší rozbor edice](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L3887). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). EN uvádí tři WC. Starší přepočet v projektu a CSV uvádějí po dvou, ale jejich příjemci se liší. Přepočet zahrnuje nasazeného č. 1, kdežto CSV žádnou nasazenou WC neoznačuje. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

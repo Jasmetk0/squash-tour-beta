@@ -17,11 +17,13 @@ ATP a přímo otevřená ITF metadata shodně uvádějí Main 30.4.–6.5.1990 m
 |---|---|---|
 | Main singles | 32 hráčů, 8 seedů, bez BYE | EN/DE kompletní pavouk |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
-| Skutečné vstupy | 4 Q, 3 WC, 25 ostatních pozic | přepočet EN a DE značek; ostatní nejsou automaticky DA |
+| Vstupy podle zdroje | 4 Q, 3 WC, 25 ostatních pozic | přepočet EN a DE značek; ostatní nejsou automaticky DA |
 | Q singles | Q16 | DE hlavička 32E/16Q/16D//4DQ; originální Q los nedostupný |
 | Q geometrie | pokud plná Q16 bez BYE a 4 plánované postupy: 4×4, 8+4 uzlů | podmíněná aritmetika |
 
 Main pozice 1-based od horního okraje: Q 4/11/26/31, WC 9/28/29. Třetí seed současně WC, nasazení není další vstupní pozice. Jeden Q dosáhl QF, potvrzen dobovým AP. Všech osm seedů obsazeno a žádný nedosáhl SF. Dva skreče (R16 a QF) nemění nominální kapacitu. Žádné označené SE/LL v Main přepisu, nikoli důkaz nulové rezervy. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-308 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19757). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 3. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

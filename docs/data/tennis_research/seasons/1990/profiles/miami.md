@@ -18,10 +18,12 @@ ITF a DE shodně uvádějí Main 16.–25.3.1990 místně, stejně sezonní inve
 | Main singles | 96 hráčů, 128pozicový pavouk, 32 seedů a 32 BYE pro všechny seedy | EN Main a DE hlavička a text |
 | Main kola | R128/R64/R32/R16/QF/SF/F = 32/32/16/8/4/2/1 = 95 zápasových uzlů; 32 volných postupů v R128 | aritmetika, shoda s výsledkovou databází |
 | Q singles | Q48 | DE hlavička 96E/48Q/48D/8DQ, nikoli originální Q los |
-| Skutečné vstupy | Q a WC doloženy jednotlivými značkami v EN Main | úplná kvantifikace značek zatím necertifikována |
+| Vstupy podle zdroje | 12 Q, 2 WC, 82 bez značky | osm sekcí EN podle starší kontroly, shoda s počty v CSV |
 | Q geometrie | při plné Q48, dvou kolech a bez BYE by bylo 12 sekcí po 4 a 24+12 uzlů | výhradně podmíněná aritmetika, nikoli potvrzená struktura |
 
-EN los uvádí např. dva kvalifikanty proti sobě v R128 sekce 3 a divokou kartu v sekci 5. Všech 32 seedů má v přepisu BYE. Jeden QF walkover v důsledku odstoupení nasazeného hráče nemění počet nominálních uzlů. Nominální DA/Q/WC/SE/PR/LL, přesné skutečné počty vstupních značek, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny. Nepřebírat současnou strukturu Miami ani ženský Q los.
+EN los uvádí např. dva kvalifikanty proti sobě v R128 sekce 3 a divokou kartu v sekci 5. Všech 32 seedů má v přepisu BYE. Jeden QF walkover v důsledku odstoupení nasazeného hráče nemění počet nominálních uzlů. Nominální DA/Q/WC/SE/PR/LL, úplnost značek proti původnímu losu, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny. Nepřebírat současnou strukturu Miami ani ženský Q los.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-403 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19153) a [starší rozbor edice](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L3655). Součet značek v CSV je 12 Q, 2 WC, 82 bez značky (celkem 96). Součet z osmi sekcí staršího přepisu a kontrola CSV se shodují. Spolu s 32 BYE vychází 128 míst. Neoznačené vstupy nelze přiřadit k DA. Počet Q v Main nestačí k ověření velikosti ani počtu kol kvalifikace. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 
@@ -55,5 +57,5 @@ ITF uvádí mužské prize money 1 200 000 USD, DE odlišuje finanční závazek
 - [DE ročník](https://de.wikipedia.org/wiki/Lipton_International_Players_Championships_1990/Herren) — otevřeno ř.130–159, identita, 96E/48Q/48D/8DQ, závazek a BYE. [EN Main rev.1311953712](https://en.wikipedia.org/w/index.php?title=1990_Lipton_International_Players_Championships_%E2%80%93_Men%27s_singles&oldid=1311953712) — textový přepis, ř.118–168 a jednotlivé sekce. [EN společný ročník](https://en.wikipedia.org/wiki/1990_Lipton_International_Players_Championships), [FR ročník](https://kiwix.maclord.fr/content/wikipedia_fr_all_nopic_2026-02/Tournoi_de_tennis_de_Miami_%28ATP_1990%29) — odlišná data; FR pouze indexováno. [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Miami) a [Tennis.esp.br](https://tennis.esp.br/en/tournaments/key-biscayne) — doplňková kontrola. Jazykové transkripce nejsou nutně nezávislé.
 - [LA Times 24.3.1990](https://www.latimes.com/archives/la-xpm-1990-03-24-sp-621-story.html) — indexovaný dobový text pátečního SF. [UPI 25.3.1990](https://www.upi.com/Archives/1990/03/25/Agassi-wins-Lipton/5456638341200/) — indexovaný dobový text nedělní F, 179K a 2.55M; přímé otevření nedostupné. Další archivní stopy: Observer 23.3.1990, s.18 (čtvrteční QF) a Sanford Herald 22.3.1990 (středeční R16); pouze indexované úryvky, ne pro certifikaci programu.
 - [Open Era Rankings 1990](https://openerarankings.com/RankingRules1990) — otevřeno ř.26–29, 89–93, sekundární kandidátní sazby, nikoli originální pravidla.
-- Priorita: původní Q/Main los, úplný předturnajový program, dobové ATP předpisy a finanční sazebník; ověřit úplné vstupní značky. Bez smyšlených otisků.
+- Priorita: původní Q/Main los, úplný předturnajový program, dobové ATP předpisy a finanční sazebník; porovnat značky s originálem. Bez smyšlených otisků.
 

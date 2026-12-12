@@ -17,11 +17,13 @@ Plánované Main okno 5.–11.3.1990 místně výslovně oznámeno v LA Times 18
 |---|---|---|
 | Main singles | 56 hráčů, 64pozicový pavouk, 16 nominálních seedů, 8 BYE pro seedy 1–8 | EN úplný los, DE hlavička a text |
 | Main kola | R64/R32/R16/QF/SF/F = 24/16/8/4/2/1 = 55 zápasových uzlů; 8 volných postupů | aritmetika |
-| Skutečné vstupy | 7 Q, 5 WC, 1 LL, 43 ostatních | přepočet EN vstupních značek; ostatní nejsou automaticky DA |
+| Vstupy podle zdroje | 7 Q, 5 WC, 1 LL, 43 ostatních | přepočet EN vstupních značek; ostatní nejsou automaticky DA |
 | Q singles | Q28 | DE hlavička 56E/28Q/28D/8DQ, nikoli původní Q los |
 | Q geometrie | pokud plná Q28 bez BYE a 7 plánovaných postupů: 7×4, 14+7 = 21 uzlů | podmíněná aritmetika |
 
 EN sekce 1–4: Q 3/0/2/2; WC 0/2/1/2; LL 0/0/1/0. Druhý seed současně WC, potvrzen předturnajovou zprávou. Pátý seed odstoupil před hrou, LL převzal jeho pozici s BYE a není nasazeným hráčem; osmičku plánovaných BYE ani 16 seedů nepřepisovat podle skutečného průběhu. Nominální DA/Q/WC/SE/PR/LL, Q seedy a WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-404 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19044). Součet značek v CSV je 7 Q, 4 WC, 1 LL, 44 bez značky (celkem 56). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 2. Ze součtu nelze určit, u koho přesně se zdroje liší. Předturnajová zpráva je konkrétním dokladem pro WC druhého nasazeného. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

@@ -5,7 +5,7 @@
 
 ### I — Identita
 
-Banespa Open, druhá edice, Rio de Janeiro, Brazílie, World Series. Stabilní ID rio_carpet_1990, ATP ID 215 dle DE, ITF M-WSF-BRA-02A-1990. Praia de Copacabana, dočasně postavené kurty přímo na pláži, potvrzené dobovým Diário da Manhã 10.4.1990. Přednost má ročníkové ITF označení Carpet - O (venkovní koberec), shodné s EN konkrétním ročníkem, FR a nizozemským historickým přehledem. DE a obecný EN přehled série uvádějí halový koberec, ES antuku; rozpory nepřehlížet, dobový tisk potvrzuje místo, nikoli výslovně druh krytiny či zastřešení. America/Sao_Paulo, historický offset neověřen. Pořadatel právnickou osobou neověřen. Nezaměnit s říjnovým Challengerem ani s Rio Open od 2014 na antuce.
+Banespa Open, druhá edice, Rio de Janeiro, Brazílie, World Series. Stabilní ID rio_carpet_1990, ATP ID 215 dle DE, ITF M-WSF-BRA-02A-1990. Praia de Copacabana, dočasně postavené kurty přímo na pláži, potvrzené dobovým Diário da Manhã 10.4.1990. Přednost má ročníkové ITF označení Carpet - O (venkovní koberec), shodné s EN konkrétním ročníkem, FR a nizozemským historickým přehledem. DE a obecný EN přehled série uvádějí halový koberec, ES antuku; rozpory nepřehlížet, dobový tisk potvrzuje místo, nikoli výslovně druh krytiny či zastřešení. America/Sao_Paulo. Po celý Main 2.–8. 4. platilo UTC−03 mezi únorovým koncem a říjnovým začátkem letního času. Výpočet podle [IANA tzdb 2026f, southamerica, pravidla Brazil](https://data.iana.org/time-zones/tzdb/southamerica) (kontrola 12. 12. 2026). Pořadatel právnickou osobou neověřen. Nezaměnit s říjnovým Challengerem ani s Rio Open od 2014 na antuce.
 
 ### T/H — Termíny a program
 
@@ -17,11 +17,13 @@ ATP roční archiv, ITF, EN a DE shodně uvádějí Main 2.–8.4.1990 místně.
 |---|---|---|
 | Main singles | 32 hráčů, 8 seedů, bez BYE | EN úplný los, DE hlavička |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
-| Skutečné vstupy | 4 Q, 3 WC, 25 ostatních pozic | přepočet EN vstupních značek; ostatní nejsou automaticky DA |
+| Vstupy podle zdroje | 4 Q, 3 WC, 25 ostatních pozic | přepočet EN vstupních značek; ostatní nejsou automaticky DA |
 | Q singles | Q32 | DE hlavička 32E/32Q/16D, ne originální Q los |
 | Q geometrie | pokud plná Q32 bez BYE a 4 plánované postupy: 4×8, 16+8+4 uzlů | podmíněná aritmetika |
 
-Main pozice 1-based od horního okraje: Q 4/11/23/28, WC 2/21/31. Všech osm seedů obsazeno, jeden Q do SF. Žádné označené SE/LL v EN přepisu, nikoli důkaz nulové nominální rezervy. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+EN Main, pozice číslované shora od 1. Q 4/11/23/28, WC 2/21/31. Všech osm seedů obsazeno, jeden Q do SF. Žádné označené SE/LL v EN přepisu, nikoli důkaz nulové nominální rezervy. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-215 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19329) a [starší rozbor edice](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L4263). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). Shodné WC jsou na pozicích 2 a 21. Třetí značku přisuzuje EN pozici 31, DE pozici 32 (nasazený č. 2). CSV neoznačuje ani jednoho z této dvojice. Součet značek v EN a DE nestačí k určení příjemce. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

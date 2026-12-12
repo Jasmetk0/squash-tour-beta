@@ -5,7 +5,7 @@
 
 ### I — Identita
 
-Australian Open, 78. ročník dle EN přehledu, Grand Slam (ITF), National Tennis Centre at Flinders Park, Melbourne, Victoria, Austrálie; venkovní tvrdý povrch Rebound Ace, nikoli pozdější Plexicushion/GreenSet. IANA Australia/Melbourne, lednový AEDT UTC+11. ATP ID 580, ITF M-SL-AUS-01A-1990. Samostatný Grand Slam v první sezoně nového ATP Tour; nepovažovat jej za World Series ani Championship Series. Dobová právní identita pořadatele a případný titulární sponzor neověřeny.
+Stabilní ID `grand_slam_australian_open` patří do samostatné inventury Grand Slamů. Australian Open, 78. ročník dle EN přehledu, Grand Slam (ITF), National Tennis Centre at Flinders Park, Melbourne, Victoria, Austrálie; venkovní tvrdý povrch Rebound Ace, nikoli pozdější Plexicushion/GreenSet. IANA Australia/Melbourne, lednový AEDT UTC+11. ATP ID 580, ITF M-SL-AUS-01A-1990. Samostatný Grand Slam v první sezoně nového ATP Tour; nepovažovat jej za World Series ani Championship Series. Dobová právní identita pořadatele a případný titulární sponzor neověřeny.
 
 ### T/H — Termíny a program
 

@@ -17,10 +17,12 @@ ATP archiv, EN a IT shodně uvádějí Main 11.–17.6.1990 místně. Flashscore
 |---|---|---|
 | Main singles | 32 hráčů, 8 seedů, bez BYE | EN úplný pavouk a 31 výsledků Tennis.esp.br |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
-| Skutečné vstupy | 4 Q, 3 WC, 1 LL, 24 ostatních pozic | přepočet EN vstupních značek; ostatní nejsou automaticky DA |
+| Vstupy podle zdroje | 4 Q, 3 WC, 1 LL, 24 ostatních pozic | přepočet EN vstupních značek; ostatní nejsou automaticky DA |
 | Q singles | kapacita a počet kol neověřeny | originální Q los nezískán |
 
 Main pozice 1-based od horního okraje: Q 7/10/13/29, WC 9/17/25, LL 2. Q Larsson, Górriz, Clavet a de la Peña; WC Mancini, Agénor a Bruguera (současně seedy 3/6/7); LL Pioline. Nasazení není další vstupní pozice. Jeden Q vyhrál turnaj; další dva Q dosáhli R16. Všech osm seedů obsazeno a žádný nedosáhl SF. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny. Pokud by Q32 bez BYE mělo čtyři nominální postupy, geometrie by byla 4×8 (16+8+4 uzlů); pouze podmíněná aritmetika, nikoli doklad skutečné Q32. Nepřenášet Q kapacitu z jiných turnajů.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-310 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20124). Součet značek v CSV je 4 Q, 1 LL, 27 bez značky (celkem 32). V CSV je o tři WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazených č. 3, 6 a 7. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

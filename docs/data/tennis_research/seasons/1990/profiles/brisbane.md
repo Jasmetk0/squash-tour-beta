@@ -5,7 +5,7 @@
 
 ### 1. Identita
 
-Australian Men's Hardcourt Championships; World Series, Memorial Drive Park, Adelaide, Austrálie, venkovní tvrdý povrch; pásmo Australia/Adelaide, v lednu ACDT UTC+10:30 (dle lokality). ITF M-WSF-AUS-01A-1990. ATP a ITF uvádějí 1.–7.1.1990. ITF prize money USD 125 000, německá sezónní tabulka rozlišuje prize money 125 000 / finanční závazek 150 000 USD, AP dobově uvádí 150 000 USD. Částky nesčítat.
+Stabilní ID `brisbane` v inventuře odkazuje v roce 1990 na Adelaide. Australian Men's Hardcourt Championships; World Series, Memorial Drive Park, Adelaide, Austrálie, venkovní tvrdý povrch; pásmo Australia/Adelaide, v lednu ACDT UTC+10:30 (dle lokality). ITF M-WSF-AUS-01A-1990. ATP a ITF uvádějí 1.–7.1.1990. ITF prize money USD 125 000, německá sezónní tabulka rozlišuje prize money 125 000 / finanční závazek 150 000 USD, AP dobově uvádí 150 000 USD. Částky nesčítat.
 
 ### 2. Termíny a vstup
 
@@ -106,3 +106,6 @@ Stejný průřez nabízí další kontrolovatelné kandidáty. Předpokládá, �
 | R32 | 1 300 USD | Haarhuis, Ivanišević, Korda, Nijssen i Woodforde mají každý 2 875 USD a všichni skončili ve čtvrtfinále deblu. Kandidát na deblový příjem za QF je 5 237 − 3 662 = 1 575 USD na hráče (singloví čtvrtfinalisté Koevermans a Stich oba skončili i ve čtvrtfinále deblu). Singlový zbytek je 2 875 − 1 575. |
 
 Kontrola mimo odvozovací skupinu: singlovému osmifinalistovi a deblovému čtvrtfinalistovi Riglewskému vychází 2 150 + 1 575 = 3 725 USD, stejně jako v přehledu. Tato shoda sama neurčuje, zda kvalifikant dostal samostatnou odměnu. Všechny odvozené částky jsou v přesnosti, jakou tisk uvádí. Rozpis cen pro Main i Q nadále vyžaduje ročníkový doklad.
+
+**Kontrolní součet odměn 12. 12. 2026.** Pro 32 míst v Main při jedné výplatě za konečné umístění a výše uvedených kandidátech vychází 18 000 + 10 600 + 2 × 6 250 + 4 × 3 662 + 8 × 2 150 + 16 × 1 300 = 93 748 USD. Vůči částce 125 000 USD uváděné ITF zbývá 31 252 USD. Srovnání předpokládá, že obě částky mají stejný účetní základ. Zbytek nelze bez dokladu rozdělit mezi kvalifikaci, čtyřhru či jiné položky. Kontrolní součet neověřuje samotné sazby.
+

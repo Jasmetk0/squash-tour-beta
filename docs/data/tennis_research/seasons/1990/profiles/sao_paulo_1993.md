@@ -18,11 +18,13 @@ ATP a ITF index shodně Main 22.–28.10.1990 místně, také EN ročník. Výsl
 | Main singles | 32 hráčů, 32 pozic, bez BYE | IT sekundární los, TennisPulse, Tennislive 31 zápasů |
 | Main nasazení | 8 označených seedů | IT los |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | odvozeno |
-| Skutečné vstupy | nejméně jeden hlášený LL, ostatní neověřeny | EN ročník |
+| Vstupy podle zdroje | hlášený LL u vítěze, ostatní značky v EN nedoloženy | EN ročník |
 | Q singles | kapacita, počet kol a nominální postupy neověřeny | úplný Q los nezískán |
 | Main doubles (kontext) | 16 párů | EN ročník, DE sezona |
 
 Seed 7 Robbie Weiss dle EN vstoupil jako lucky loser a vyhrál turnaj; IT los jej uvádí jako nasazeného bez vstupní značky. Není prokázáno, zda získal nasazení při revizi losu nebo jiným postupem; nutný originální los a dobová pravidla. DE uvádí 28E v rozporu s 32 obsazenými sloty IT a výsledkovými uzly. IT los nezachovává vstupní značky, nelze z něj vyvozovat nulové Q/WC ani 31 DA. Anglický článek „1990 Philips Open – Singles“ patří výslovně Nice (Aguilera–Forget, duben), jeho údaje 3 WC/4 Q nelze použít. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, kola, Q WC a seedy, uzávěrky a termíny losování neověřeny.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-237 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L21968). Součet značek v CSV je 4 Q, 3 WC, 25 bez značky (celkem 32). Jde o brazilskou edici. CSV nemá u vítěze značku LL, kterou uvádí EN. Nasazení hráče jeho způsob přijetí neprokazuje. Pro vyřešení je třeba původní i opravený los. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

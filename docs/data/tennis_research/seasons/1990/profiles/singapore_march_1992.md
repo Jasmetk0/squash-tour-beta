@@ -17,11 +17,13 @@ ATP, přímo otevřená ITF metadata a EN/DE shodně uvádějí Main 30.4.–6.5
 |---|---|---|
 | Main singles | 32 hráčů, 8 seedů, bez BYE | DE úplný pavouk, EN sezonní metadata |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
-| Skutečné vstupy | 4 Q, 3 WC, 1 SE, 24 ostatních pozic | přepočet DE prvního kola; ostatní nejsou automaticky DA |
+| Vstupy podle zdroje | 4 Q, 3 WC, 1 SE, 24 ostatních pozic | přepočet DE prvního kola; ostatní nejsou automaticky DA |
 | Q singles | Q32 | DE hlavička 32E/32Q/16D; původní Q los nezískán |
 | Q geometrie | pokud plná Q32 bez BYE a 4 plánované postupy: 4×8, 16+8+4 uzlů | podmíněná aritmetika |
 
 Main pozice 1-based od horního okraje: Q 2/12/14/21, WC 10/11/15, SE 18 (DE řádky #3/#13/#15/#22, #11/#12/#16, #19). Jonathan Canter je označen SE, jeden Q dosáhl SF. Všech osm seedů obsazeno, jeden R32 skreč nemění kapacitu. Žádné označené LL, nikoli důkaz nulové nominální rezervy. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-456 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19807). Součet značek v CSV je 4 Q, 3 WC, 25 bez značky (celkem 32). Počty Q a WC se shodují. CSV neuvádí SE na pozici 18 podle číslování výše. Původní listina je potřebná i pro určení, zda šlo o využití předem vyhrazeného místa. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

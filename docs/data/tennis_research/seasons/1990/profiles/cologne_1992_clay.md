@@ -17,11 +17,13 @@ ATP roční archiv 10.–16.9.1990 místně. EN ročník uvádí 10.–17.9., ob
 |---|---|---|
 | Main singles | 32 hráčů, 32 pozic, 8 seedů, bez BYE | přepočet úplného EN losu |
 | Main kola | R32/R16/QF/SF/F = 16/8/4/2/1 uzlů | aritmetika |
-| Skutečné vstupy | 4 Q, 3 WC, 25 ostatních pozic | EN los |
+| Vstupy podle zdroje | 4 Q, 3 WC, 25 ostatních pozic | EN los |
 | Q singles | kapacita, počet kol a nominální postupy neověřeny | úplný Q los nezískán |
 | Main doubles (kontext) | 16 párů | EN/DE |
 
 Main pozice 1-based: Q 11/21/23/27 (Orsanic, Argüello, Albano, Conde), WC 1/7/12 (Leconte, Mezzadri, de la Peña). Q Conde dosáhl R16; Leconte (současně seed 1) a de la Peña dosáhli QF. Všech osm seedů obsazeno, bez BYE. DE sezona uvádí 28E, což je v rozporu s 32 obsazenými pozicemi a 16 dvojicemi prvního kola v EN losu. Upřednostněna explicitní rekonstrukce, vyžaduje kontrolu originálního losu. Čtyři Q a tři WC jsou skutečné značky, nikoli nominální kvóty; ostatní pozice nejsou automaticky DA, absence LL značky neprokazuje nulové rezervy. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, kola, Q WC a seedy, uzávěrky a termíny losování neověřeny. Q32 při čtyřech postupech bez BYE by znamenalo 4×8, tři kola (16+8+4 uzlů), pouze podmíněná geometrie.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-322 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L21349). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 1. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

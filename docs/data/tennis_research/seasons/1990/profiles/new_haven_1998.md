@@ -17,10 +17,12 @@ ATP/ITF plánované kalendářní Main 13.–19.8.1990 místně. Dobový plakát
 |---|---|---|
 | Main singles | 56 hráčů, 64 pozic, 16 seedů, 8 BYE pro seedy 1–8 | EN úplný los, dobový tisk potvrzuje 16 seedů |
 | Main kola | R64/R32/R16/QF/SF/F = 24/16/8/4/2/1 uzlů mimo BYE | aritmetika 56 hráčů |
-| Skutečné vstupy | 7 Q, 6 WC, 43 ostatních pozic | přepočet EN vstupních značek |
+| Vstupy podle zdroje | 7 Q, 6 WC, 43 ostatních pozic | přepočet EN vstupních značek |
 | Q singles | nejméně tři hraná kola pro jednoho kvalifikanta | dobový AP potvrzuje tři výhry Carattiho; úplný Q los nezískán |
 
 Q P. Johnson, Barr, Cassidy, Claverie, Caratti, Zeile, Herrera. Q Caratti dosáhl QF, Claverie a Herrera R32, ostatní Q skončili R64. WC Fitzgerald, Woodforde, Teltscher, Ho, Adams a Gómez (současně seed 2 a BYE). Woodforde dosáhl SF, Gómez R16, Teltscher R32. Všech 16 seedů obsazeno. Pozor: EN seznam seedů označuje van Rensburga jako poraženého ve třetím kole, ale samotný los a dobový AP potvrzují QF. Sedm Q a šest WC označení není důkazem nominálních kvót, neoznačené pozice nejsou automaticky DA, absence LL značky neprokazuje nulové rezervy. Pokud by Q měla osm postupových sekcí po osmi hráčích, odpovídalo by to Q64 a třem kolům, ale osm postupů ani kapacita Q nejsou doloženy. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, celá kola, Q WC a seedy, uzávěrky a losovací termíny neověřeny.
+
+**Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-420 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L21088). Součet značek v CSV je 7 Q, 5 WC, 44 bez značky (celkem 56). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 2. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
 ### R — Dobový předpis
 

@@ -13,17 +13,21 @@ Dobové předturnajové oznámení AP 6.2.1991 a ATP archiv shodně potvrzují p
 
 ### H — Harmonogram
 
-R64/R32/R16/QF/SF/F dle úplného EN losu. LA Times 13.8. dokládá dokončené R64; LA Times 16.8. potvrzuje čtvrteční R16 15.8. a plán pátečních QF 16.8. LA Times 18.8. potvrzuje dokončená SF a UPI 18.8. nedělní F. Kvalifikační utkání 10.8. doloženo místní retrospektivou. Úplná plánovaná okna Main/Q kol a přestávek neověřena; skutečné zápasy nenahrazují nominální denní program.
+R64/R32/R16/QF/SF/F dle úplného EN losu. LA Times 13.8. dokládá jen část výsledků R64 (NH91-H). LA Times 16.8. potvrzuje čtvrteční R16 15.8. a plán pátečních QF 16.8. LA Times 18.8. potvrzuje dokončená SF a UPI 18.8. nedělní F. Kvalifikační utkání 10.8. doloženo místní retrospektivou. Úplná plánovaná okna Main/Q kol a přestávek neověřena; skutečné zápasy nenahrazují nominální denní program.
+
+**NH91-H — rozsah zpráv z 13. a 14. 8., kontrola 12. 12. 2026.** Vydání z 13. 8. zmiňuje čtyři vítězství v R64 a jedno odstoupení. [AP v Los Angeles Times 14. 8.](https://www.latimes.com/archives/la-xpm-1991-08-14-sp-377-story.html) obsahuje před přechodem k Indianapolis jedenáct dalších dvojic z New Havenu. Podle [přispěvatelů anglické Wikipedie, přepis losu 1991, oddíly Seeds a Draw](https://en.wikipedia.org/w/index.php?title=1991_Volvo_International_%E2%80%93_Singles&oldid=1272778564) jich osm patří do R64 a tři do R32. Dvě z těchto R32 zahrnují hráče po BYE (3 a 5). Třetí je Siemerink–Doseděl mezi dvěma vítězi R64. Zpráva proto nepokrývá jen jedno kolo. Obě vydání dohromady zachycují dvanáct různých výsledků R64 z 24. Neuvedeným zápasům ani celému kolu nepřiřazovat datum vydání.
 
 ### E — Vstup
 
 Úplný EN Main přepis eviduje 7 Q (Alex O'Brien, Tommy Ho, T. Nelson, Paul Annacone, Leander Paes, Mark Kaplan, Mark Petchey), 5 WC (Stefan Edberg, Jimmy Connors, Andrej Česnokov, Goran Ivanišević, Michael Chang) a 2 LL (Andrew Castle, Gianluca Pozzi). Čtyři WC mají současně nasazení 1/5/8/10. Zbývajících 42 účastníků bez entry značky nejsou doložené DA. Místní retrospektiva označuje Glenna Layendeckera za nejvýše nasazeného účastníka Q; jeho porážka v prvním stadionovém utkání není dokladem úplného Q losu. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny.
 
+**NH91-E — nasazená dvanáctka.** Los Angeles Times z 13. 8. výslovně uvádějí odstoupení dvanáctého nasazeného Cristiana Carattiho. V seznamu nasazených v citovaném přepisu je právě u čísla 12 údaj „n/a“. Zbylých patnáct čísel má jméno. Ve druhé sekci jsou při číslování celého pavouku od 1 včetně BYE označeni dva LL na místech 25 a 29. Samotné značky neprokazují pořadí náhrad ani vazbu na Carattiho. WO ve druhém kole je samostatná událost. Hodnotu 16 v [přehledu #1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json) u `atp_1991_new_haven_1998` číst jako počet míst pro nasazené. Pro šestnáct skutečně nastoupivších nasazených není doklad.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
 |---|---|
-| Main | 64 pozic, 56 hráčů, 16 seedů, nejvyšších 8 seedů má BYE do R32 dle úplného EN losu; TennisMyLife potvrzuje 56 hráčů |
+| Main | 64 pozic, 56 hráčů, 16 míst pro nasazené, 15 jmen s nasazením v konečném přepisu, 8 BYE pro nejvyšší nasazené (NH91-E). TennisMyLife potvrzuje 56 hráčů |
 | R64/R32/R16/QF/SF/F | 24/16/8/4/2/1 = 55 nominálních uzlů po vyloučení BYE (odvozeno); zahrnuje i skutečný WO ve R32 |
 | Q | 7 pozorovaných Q a 2 LL, doloženo jedno utkání Q a nejvýše nasazený účastník; kapacita, plánované postupy, seedy, BYE a počet kol neověřeny |
 | Formát | Main výsledkově BO3 včetně F |

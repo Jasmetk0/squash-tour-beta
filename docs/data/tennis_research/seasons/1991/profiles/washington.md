@@ -13,7 +13,11 @@ ATP roční archiv a dobový Washington Post 11.6. (online datum 10.6.) potvrzuj
 
 ### H — Harmonogram
 
-R64/R32/R16/QF/SF/F. Dobový Washington Post 17.7. potvrzuje dokončené úterní zápasy včetně R32 Agassiho; 19.7. výsledky čtvrtečního R16. Článek 20.7. (online metadata 19.7.) výslovně označuje výsledky QF jako páteční a oznamuje sobotní SF. Nedělní F potvrzeno zprávou 22.7. Jde o kombinaci dílčího plánovaného a skutečného programu; úplný předturnajový rozpis všech Main a Q kol a přestávek neověřen.
+R64/R32/R16/QF/SF/F. Washington Post v článku s URL 17.7. potvrzuje část R64 i R32 včetně Agassiho (WAS91-H). Zpráva z 19.7. uvádí výsledky čtvrtečního R16. Článek 20.7. (online metadata 19.7.) výslovně označuje výsledky QF jako páteční a oznamuje sobotní SF. Nedělní F potvrzeno zprávou 22.7. Jde o kombinaci dílčího plánovaného a skutečného programu; úplný předturnajový rozpis všech Main a Q kol a přestávek neověřen.
+
+**WAS91-H — dvě kola v jednom soupisu, kontrola 12. 12. 2026.** V oddílu Singles ve Washington Post (URL 17. 7., datum v záhlaví 16. 7.) je dvanáct jednotlivých výsledků. Mezi výsledky Sznajdera a Rostagna je tečka. Pouhé dělení podle středníků by je spojilo. Podle [přispěvatelů anglické Wikipedie, přepis losu, části 1–4](https://en.wikipedia.org/w/index.php?title=1991_Sovran_Bank_Classic_%E2%80%93_Singles&oldid=1328927411) patří sedm dvojic do R64 a pět do R32. V každé z pěti dvojic R32 byl jeden hráč s volným prvním kolem (nasazení 1, 4, 5, 7 a 8). Zpráva tak spojuje dva stupně soutěže. Z jednoho soupisu nelze vyčíst původní plán ani přesný den všech dvanácti zápasů.
+
+U utkání Zoecke–Krickstein je v textu článku druhý set 6–2, v závěrečném soupisu 2–6 z pohledu Zoeckeho. Pouze druhý zápis odpovídá třem setům při výhře Zoeckeho v prvním a třetím. Souhlasí s přepisem losu. Pro přiřazení ke kolu jsou rozhodující soupeři a BYE, takže oprava směru skóre počet R32 nemění.
 
 ### E — Vstup
 

@@ -9,13 +9,17 @@ GTE U.S. Men's Hard Court Championships, čtvrtá edice dle EN, ATP Championship
 
 ### T — Termíny
 
-ATP roční archiv 12.–18.8.1991 místně. Dobový LA Times 13.8. potvrzuje dokončené R64 a zpráva 19.8. nedělní F 18.8.; UPI 18.8. datum podporuje. Původní předturnajový program Main a plánované Q termíny nezískány.
+ATP roční archiv 12.–18.8.1991 místně. Dobový LA Times 13.8. potvrzuje jednotlivé výsledky R64 a zpráva 19.8. nedělní F 18.8.; UPI 18.8. datum podporuje. Původní předturnajový program Main a plánované Q termíny nezískány.
 
 ### H — Harmonogram
 
-R64/R32/R16/QF/SF/F dle úplných sekundárních losů. LA Times 13.8. dokládá dokončené R64; AP 15.8. středeční R32 14.8. včetně dešťového přerušení. LA Times 16.8. dokládá čtvrteční R16 a dokončení jednoho R32 téhož dne, kdy dotyčný hráč hrál dvakrát. AP 18.8. potvrzuje sobotní SF 17.8. a deštěm zpožděné druhé SF; AP 19.8. potvrzuje nedělní F 18.8. Jde o skutečné dílčí termíny, nikoli celý nominální program. Plánovaná okna všech Main a Q kol a přestávek neověřena.
+R64/R32/R16/QF/SF/F dle úplných sekundárních losů. LA Times 13.8. dokládá část výsledků R64 (IND91-H). AP 15.8. středeční R32 14.8. včetně dešťového přerušení. LA Times 16.8. dokládá čtvrteční R16 a dokončení jednoho R32 téhož dne, kdy dotyčný hráč hrál dvakrát. AP 18.8. potvrzuje sobotní SF 17.8. a deštěm zpožděné druhé SF; AP 19.8. potvrzuje nedělní F 18.8. Jde o skutečné dílčí termíny, nikoli celý nominální program. Plánovaná okna všech Main a Q kol a přestávek neověřena.
 
 LA Times 16.8. konkretizují, že šlo o nasazenou čtrnáctku Santora. Po výhře nad Piolinem v R32 hrál ve stejný den s Agassim v R16. Oba zápasy byly třísetové, podle zprávy v rozmezí kratším než čtyři hodiny. Čtyři hodiny nelze použít jako délku odpočinku. Zpráva neuvádí přesné začátky a konce utkání.
+
+**IND91-H — oddělení zpráv podle turnaje a kola, kontrola 12. 12. 2026.** Vydání z 13. 8. popisuje čtyři postupy v R64. V [přehledu AP v Los Angeles Times ze 14. 8.](https://www.latimes.com/archives/la-xpm-1991-08-14-sp-377-story.html) začíná Indianapolis až odstavcem o Courierovi. Předchozí dvojice včetně utkání Connorse patří do New Havenu.
+
+Z devíti dvojic popsaných pro Indianapolis patří podle [přispěvatelů anglické Wikipedie, přepis losu 1991, oddíly 1–4](https://en.wikipedia.org/w/index.php?title=1991_GTE_U.S._Men%27s_Hard_Court_Championships_%E2%80%93_Singles&oldid=1360316829) sedm do R64 a dvě do R32. Courier po BYE nastoupil proti Pughovi. Bergström naproti tomu postoupil přes Ferreiru, což odpovídá zprávě z 13. 8. o postupu šestnáctého nasazeného. Jeho další výhra nad Marquesem ve vydání ze 14. 8. proto patří až do R32. Obě vydání zachycují 11 různých výsledků R64 z 24. Zbývajícím třinácti dvojicím z nich nelze určit den.
 
 ### E — Vstup
 

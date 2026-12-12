@@ -111,7 +111,17 @@ def native_tour_season_summary(state, world, season_index, *, closure=None):
         if not played or played.get("fingerprint") != authority.tournament_fingerprint:
             raise ValueError("Season Edition lacks authenticated played MatchEngine evidence")
         awards = played["prepared_awards"]
-        if len(awards) != item.main_entrant_count:
+        canonical_ranked = item.schema_version == "calendar_tournament_edition.v4" and item.ranked
+        if canonical_ranked:
+            draw_input = authority.canonical_binding.draw_input
+            expected_players = {
+                *draw_input.direct_main_player_ids,
+                *draw_input.wild_card_player_ids,
+                *draw_input.qualification_player_ids,
+            }
+            if len(awards) != len(expected_players) or {a["player_id"] for a in awards} != expected_players:
+                raise ValueError("Season Edition player awards differ from recorded canonical field")
+        elif len(awards) != item.main_entrant_count:
             raise ValueError("Season Edition player awards differ from recorded field")
         placements = {a["reached_stage"]: a["player_id"] for a in awards if a["reached_stage"] in {"champion", "finalist"}}
         multiple_groups = item.schema_version == 'calendar_tournament_edition.v3' and item.group_configuration.format_kind == 'groups' and item.group_configuration.groups.group_count > 1
@@ -127,14 +137,20 @@ def native_tour_season_summary(state, world, season_index, *, closure=None):
             profile = players.get(player_id)
             if profile is None:
                 raise ValueError("Season results refer to an unknown national identity")
+            if canonical_ranked:
+                awarded_points = award.get("ranking_points_awarded")
+                if type(awarded_points) is not int or awarded_points < 0:
+                    raise ValueError("Season Edition lacks its canonical ranking award")
+            else:
+                awarded_points = award["main_points"]
             country = profile.country_code
             row = per_country[country]
             row["players"].add(player_id)
             row["editions"].add(item.edition_id)
-            row["awarded_points"] += award["main_points"]
+            row["awarded_points"] += awarded_points
             individual = per_player[player_id]
             individual["editions"].add(item.edition_id)
-            individual["awarded_points"] += award["main_points"]
+            individual["awarded_points"] += awarded_points
             stage = award["reached_stage"]
             if stage == "champion":
                 row["titles"] += 1

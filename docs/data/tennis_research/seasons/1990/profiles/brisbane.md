@@ -111,3 +111,13 @@ Kontrola mimo odvozovací skupinu: singlovému osmifinalistovi a deblovému čtv
 
 **Archivní doplnění 12. 12. 2026 (ADE90).** [Victorian Collections, Tennis Australia 2012.219](https://victoriancollections.net.au/items/542cc4979821f5030c911067), katalogová pole Physical description, Date a Rights: předmět z roku 1990 je popsán jako program Foundation South Australian Mens Hardcourt Tennis Championships (Adelaide). Jde o zpřesnění identifikace archiválie, nikoli nově přečtený název na titulní straně. Katalog označuje práva k médiu jako vyhrazená; žádný obraz ani obsah programu se nepřebírá. Pro nominální termíny, rozpis kol a Q/Main výplatní sazebník je nutný přístup k programu a vyjasnění oprávnění k použití. Předchozí kontrolní součet odměn 93 748 USD je aritmeticky správný; sazby ani účetní základ tím potvrzeny nejsou.
 
+### 10. Co lze určit ze čtyř postupů, 12. 12. 2026
+
+[Adelaide](https://de.wikipedia.org/wiki/Australian_Men%E2%80%99s_Hardcourt_Championships_1990) a [Mnichov](https://de.wikipedia.org/wiki/BMW_Open_1990) mají v hlavním losu po 32 hráčích, osmi nasazených a čtyřech značkách Q. Nová kontrola obou záhlaví v poli Auslosung potvrdila rozdíl 32Q proti 16Q. V [#1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) pole `qualification_size_secondary` odkazuje na stejné zdroje, proto je nelze počítat podruhé.
+
+| Při čtyřech plných sekcích bez BYE | Hráčů v sekci | Uzly po kolech Q | Celkem Q | Včetně 31 uzlů Main |
+| --- | ---: | --- | ---: | ---: |
+| Adelaide, uváděno 32Q | 8 | 16 + 8 + 4 | 28 | 59 |
+| [Mnichov](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/munich.md), uváděno 16Q | 4 | 8 + 4 | 12 | 43 |
+
+**Dopad na začátek sezony.** Z počtu postupujících v Main by nebylo možné rozlišit rozdíl jednoho kvalifikačního kola a 16 uzlů. Pro Adelaide zatím není známé ani skutečné obsazení Q, ani den prvního kola. Tři kola neznamenají nutně tři dny. Rok zahájení kvalifikace nelze určit z 1. ledna v kalendáři Main. U programu 2012.219 hledat datum uzávěrky, počet sekcí, BYE a předem oznámené dny všech kol včetně případných dvou kol za den.

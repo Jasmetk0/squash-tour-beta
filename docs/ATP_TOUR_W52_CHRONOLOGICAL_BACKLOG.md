@@ -53,6 +53,30 @@ PYTHONPATH=src python -m scripts.audit_atp_earth_week_mapping_v1 --check
 
 V přehledu a PR dolož zvlášť **inventarizováno**, **zdrojový nominální rozsah doložen**, **převod navržen**, **převod schválen**, **profil importován**, **plán ověřen** a **odehráno a obnoveno**. Uveď přesný commit, běhy kontrol a konkrétní překážky. Zrušenou edici eviduj jako nekonanou. Pokud runtime nepodporuje doložený formát, předej Workovi nejmenší konkrétní případ, zdroj a očekávaný kontrakt.
 
+## Rešerše 1990–1991 po ověření plakátu New Havenu, 12. 12. 2026
+
+**[New Haven 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/daedd75491e590ec2c4b2e7318e9dd10d57cd26f/docs/data/tennis_research/seasons/1991/profiles/new_haven_1998.md).** Detail plakátu na snímku 8 z 9 dokládá oba dříve zaznamenané intervaly. Plán kvalifikace připadal na 10.–11. srpna a hlavní soutěže na 12.–18. srpna. Místní zpráva o zahájení potvrzuje první den kvalifikace. T je splněno. Zbývá rozdělení kol mezi dny a původní los. U [New Havenu 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/19d23395561b1760b73a0811fc5ee7a8deab2a77/docs/data/tennis_research/seasons/1990/profiles/new_haven_1998.md) je k dispozici popis jiného plakátu. Fotografii následujícího ročníku k němu nepřiřazovat.
+
+| Sezona | Edice | Bez výhrady | S výhradou | Otevřeno | Doloženo včetně výhrad |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1990 | 79 | 147 | 16 | 548 | 163 / 711 |
+| 1991 | 80 | 107 | 58 | 555 | 165 / 720 |
+| Celkem | 159 | 254 | 74 | 1 103 | **328 / 1 431 (22,92 %)** |
+
+Součet pochází z devíti polí každé z 159 hlaviček na níže uvedených sezonních revizích. Od kontroly Los Angeles přibylo jediné pole T v roce 1991. V každém roce mají tři profily doložené termíny obou fází nebo doloženou absenci kvalifikace. U žádné edice zatím není uzavřeno všech devět oblastí. Procento vyjadřuje pokrytí povinných oblastí rešerše těchto dvou sezon.
+
+**[Bodové varianty](https://github.com/Jasmetk0/squash-tour-beta/blob/3e2a8569214d76e64d9ba930712f73deb0ee1b77/docs/data/tennis_research/season_rules/1991/points.md#který-údaj-rozliší-bodové-varianty-1990-a-1991).** Ze 157 vyřazovacích edic je 79 s jedinou pracovní řadou, 77 s více možnostmi a Basilej 1991 bez úplné řady. Ve všech 77 sporných případech různé varianty dávají různý základ za čtvrtfinále. Pouze u 50 stačí k jednoznačnému rozlišení výše příplatku za postup z Q. Přednost má tedy dobový rozpis poraženého čtvrtfinalisty s oddělenými bonusy. Porovnání s #1891 po jednotlivých edicích ATP 1990 dává 74 shod u čtvrtfinále a 59 u osmifinále. Oba přepisy zůstávají sekundární.
+
+**Španělské turnaje.** Pro [Madrid 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/19d23395561b1760b73a0811fc5ee7a8deab2a77/docs/data/tennis_research/seasons/1990/profiles/madrid_clay_1994.md) je nyní vedle avíza dohledán také doklad dne odehrání finále. U [Madridu 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/daedd75491e590ec2c4b2e7318e9dd10d57cd26f/docs/data/tennis_research/seasons/1991/profiles/madrid_clay_1994.md) se příslib vítězi a reportáž o výsledku liší rozsahem. Pro [Barcelonu 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/19d23395561b1760b73a0811fc5ee7a8deab2a77/docs/data/tennis_research/seasons/1990/profiles/barcelona.md) ověřit ve vyúčtování šek a kurz odděleně, pro [ročník 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/daedd75491e590ec2c4b2e7318e9dd10d57cd26f/docs/data/tennis_research/seasons/1991/profiles/barcelona.md) obě odměny za finále. Odkazy na tisk nenahrazují dobové nominální sazebníky Main a Q.
+
+| Revize | Rozsah | Kontroly |
+| --- | --- | --- |
+| [#2012 `19d23395`](https://github.com/Jasmetk0/squash-tour-beta/commit/19d23395561b1760b73a0811fc5ee7a8deab2a77) | Barcelona a Madrid 1990 | [validate](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48998376566/job/150708920511) · [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48998376570) |
+| [#2011 `daedd754`](https://github.com/Jasmetk0/squash-tour-beta/commit/daedd75491e590ec2c4b2e7318e9dd10d57cd26f) | New Haven, Barcelona a Madrid 1991 | [validate](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48998260555/job/150708534927) · [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48998260544) |
+| [#2028 `3e2a8569`](https://github.com/Jasmetk0/squash-tour-beta/commit/3e2a8569214d76e64d9ba930712f73deb0ee1b77) | Rozlišení bodových variant, porážky po BYE | [validate](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48999107827/job/150711280881) · [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48999107773) |
+
+Na všech třech revizích odpovídá `source_commit` v logu příslušnému SHA a prošlo sedm testů registru. Každý běh ověřuje svou větev. Zelená kontrola neznamená ověření sportovní správnosti, připravenost balíčku ani souhlas s distribucí. U nových tiskových podkladů k odměnám jsou ve veřejných větvích pouze odkazy a hodnocení rozsahu důkazu. Fotografie, skeny a nové částky z těchto zpráv se nepřebírají. [Kontrola veřejné dostupnosti a oprávnění](TENNIS_DATA_RIGHTS_RELEASE_GATE.md) zůstává otevřená.
+
 ## Výchozí stav z 10. prosince 2026
 
 Audit vychází z [`buuk fbf88d90`](https://github.com/Jasmetk0/squash-tour-beta/commit/fbf88d902d93ddc65d79f5fffc39987cef5f05d0). Stav jednotlivých větví a starších běhů je doložen samostatně.

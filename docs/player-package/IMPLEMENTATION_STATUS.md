@@ -178,3 +178,13 @@ ATP PR #2073 a Work #2063 dostaly vlastnický handoff. Sdílené dotyky slouží
 pouze novému Player typu/version dispatch. Existující FAX/ATP šablony,
 vyhrazená data #2056, import Run archivů #2055, nativní editace atributů a
 hráčská AI zůstávají mimo tento PR. Příklady a testovací obsah jsou syntetické.
+
+## Technical quality follow-up — 12 December 2026
+
+The fully accepted historical functional checkpoint is `44451f2aaefa1b210adfe4733752452d91382f74` on buuk `8d86164a` (15/15 relevant functional workflows, 259 focused tests and a two-process Chromium/SQLite restart). SonarCloud and CodeScene remained red; their findings are not dismissed or suppressed. The Sonar annotation endpoint is unavailable to the connector; Work was asked for the actual issue details.
+
+This follow-up isolates the XLSX transport from the typed table codec, separates archive/relationship validation, worksheet location, cell decoding and row collection, and preserves the existing D1–D5 source/Run contract. No dependency or general Package authority changes.
+
+Independent review found an amplification gap: a small sharedStrings XML part can be referenced many times, so ZIP expanded bytes alone cannot bound the text later serialized into staging. Charge each decoded cell occurrence in UTF-8 bytes against a 64 MiB total (the existing expanded archive ceiling), including headers. Count logical header-width cells in both formats, including sparse data rows, against the existing cell limit. Export enforces the same logical cell and decoded text limits. Corrupt DEFLATE streams become document-level errors rather than escaping the parser. Duplicate-ID/order diagnostics still mark every physical row, but display at most the first 20 row positions plus the omitted count; long invalid IDs are abbreviated only in the message, not in the actual candidate. No source fingerprint or value conversion changes.
+
+The new regressions cover the exact shared-string UTF-8 byte boundary, sparse logical-cell boundary in CSV/XLSX, actual corrupt compressed stream, bounded duplicate group diagnostics and export limit. These are new technical protections, not an assertion that any unread Sonar annotation is fixed. Final-head execution must pass before merge; the old green matrix remains historical.

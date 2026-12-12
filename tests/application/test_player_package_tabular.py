@@ -499,3 +499,101 @@ def test_entity_order_errors_are_localized_without_first_row_wins(document, orde
     assert {issue["row_number"] for issue in found} == affected
     assert all(issue["scope"] == "row" and issue["field"] == "entity_order" for issue in found)
     assert len(result["document"]["entities"]) == 2
+
+
+def test_xlsx_shared_strings_are_charged_for_each_use_in_utf8_bytes(document, monkeypatch):
+    # The compressed archive and sharedStrings part are small, while every
+    # occurrence is expanded into a separate literal when staging is persisted.
+    parts = zip_parts(tabular.export_player_table(document, "xlsx"))
+    header = "payload.nickname"
+    value = "ž" * 32
+    shared = ET.Element(f"{{{MAIN}}}sst")
+    item = ET.SubElement(shared, f"{{{MAIN}}}si")
+    ET.SubElement(item, f"{{{MAIN}}}t").text = value
+    parts["xl/sharedStrings.xml"] = ET.tostring(shared, encoding="utf-8")
+    root = ET.Element(f"{{{MAIN}}}worksheet")
+    sheet = ET.SubElement(root, f"{{{MAIN}}}sheetData")
+    first = ET.SubElement(sheet, f"{{{MAIN}}}row", r="1")
+    cell = ET.SubElement(first, f"{{{MAIN}}}c", r="A1", t="inlineStr")
+    inline = ET.SubElement(cell, f"{{{MAIN}}}is")
+    ET.SubElement(inline, f"{{{MAIN}}}t").text = header
+    for number in (2, 3):
+        row = ET.SubElement(sheet, f"{{{MAIN}}}row", r=str(number))
+        cell = ET.SubElement(row, f"{{{MAIN}}}c", r=f"A{number}", t="s")
+        ET.SubElement(cell, f"{{{MAIN}}}v").text = "0"
+    parts["xl/worksheets/sheet1.xml"] = ET.tostring(root, encoding="utf-8")
+    data = as_zip(parts)
+    boundary = len(header.encode("utf-8")) + 2 * len(value.encode("utf-8"))
+
+    monkeypatch.setattr(tabular, "MAX_DECODED_CELL_BYTES", boundary)
+    accepted = tabular.parse_player_table(data, "xlsx")
+    assert [entity["payload"]["nickname"] for entity in accepted["document"]["entities"]] == [value, value]
+    assert [issue["code"] for issue in accepted["issues"]] == ["missing_metadata"]
+
+    monkeypatch.setattr(tabular, "MAX_DECODED_CELL_BYTES", boundary - 1)
+    rejected = tabular.parse_player_table(data, "xlsx")
+    assert rejected["document"] is None
+    assert rejected["rows"] == []
+    assert rejected["issues"][-1]["code"] == "xlsx_limit"
+    assert rejected["issues"][-1]["scope"] == "document"
+
+
+@pytest.mark.parametrize("format", ["csv", "xlsx"])
+def test_sparse_rows_are_charged_for_the_logical_header_width(format, monkeypatch):
+    from beta_engine.application.player_package_xlsx import write_xlsx
+
+    rows = [["payload.given_name", "payload.family_name", "payload.nickname"], ["Alex"], ["Bea"]]
+    data = csv_bytes(rows) if format == "csv" else write_xlsx(rows, tabular.MAX_XML_BYTES)
+    monkeypatch.setattr(tabular, "MAX_CELLS", 9)
+    accepted = tabular.parse_player_table(data, format)
+    assert len(accepted["document"]["entities"]) == 2
+
+    monkeypatch.setattr(tabular, "MAX_CELLS", 8)
+    rejected = tabular.parse_player_table(data, format)
+    assert rejected["document"] is None
+    assert rejected["rows"] == []
+    assert rejected["issues"][-1]["code"] == "table_limit"
+    assert rejected["issues"][-1]["scope"] == "document"
+
+
+def test_corrupt_deflate_stream_becomes_a_document_issue(document):
+    import struct
+    import zlib
+
+    data = bytearray(as_zip(zip_parts(tabular.export_player_table(document, "xlsx"))))
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        offset = archive.getinfo("xl/workbook.xml").header_offset
+    name_length, extra_length = struct.unpack_from("<HH", data, offset + 26)
+    # Invalid reserved DEFLATE block type; leaves the central directory intact.
+    data[offset + 30 + name_length + extra_length] = 0x07
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        with pytest.raises(zlib.error):
+            archive.read("xl/workbook.xml")
+
+    rejected = tabular.parse_player_table(bytes(data), "xlsx")
+    assert rejected["document"] is None
+    assert rejected["issues"][-1]["code"] == "invalid_xlsx"
+    assert rejected["issues"][-1]["scope"] == "document"
+
+
+def test_large_duplicate_group_has_bounded_messages_for_every_physical_row(document):
+    rows = csv_rows(tabular.export_player_table(document, "csv"))
+    repeated = rows[2].copy()
+    repeated[rows[1].index("source_entity_id")] = "x" * 512
+    data = csv_bytes(rows[:2] + [repeated] * 50)
+    result = tabular.parse_player_table(data, "csv")
+
+    for code in ("duplicate_source_identity", "duplicate_entity_order"):
+        issues = [issue for issue in result["issues"] if issue["code"] == code]
+        assert {issue["row_number"] for issue in issues} == set(range(3, 53))
+        assert all(issue["scope"] == "row" for issue in issues)
+        assert all(len(issue["message"]) < 512 and "(+30 more)" in issue["message"] for issue in issues)
+    assert len(result["document"]["entities"]) == 50
+    assert result["rows"][-1]["entity"]["source_entity_id"] == "x" * 512
+
+
+def test_export_respects_the_same_logical_cell_limit(document, monkeypatch):
+    monkeypatch.setattr(tabular, "MAX_CELLS", 10)
+    for format in ("csv", "xlsx"):
+        with pytest.raises(ValueError, match="logical cell limit"):
+            tabular.export_player_table(document, format)

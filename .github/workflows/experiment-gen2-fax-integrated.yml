@@ -1,0 +1,88 @@
+name: Gen II FAX combined W20 opening and simultaneous decisions
+
+on:
+  pull_request:
+    branches: ['experiment/gen2-fax-published-results-20261212']
+    paths:
+      - 'tests/experiment_gen2/test_g2_fax_integrated.py'
+      - '.github/workflows/experiment-gen2-fax-integrated.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gen2-integrated-windows-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  compatible:
+    if: github.head_ref == 'experiment/gen2-fax-integrated-check-20261212'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - name: Check out this candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: trial
+          persist-credentials: false
+      - name: Read the reviewed snapshot of the sibling FAX experiment
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: edc3d480f2dcf4b3e80bfc06b02a2c87b371e3e6
+          fetch-depth: 20
+          path: peer
+          persist-credentials: false
+      - name: Read the verified opt-in opening code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2035ec678adc26ca5401f1f84fce1ec18f691803
+          fetch-depth: 12
+          path: speed
+          persist-credentials: false
+      - name: Apply only the two pinned experiments to the disposable checkout
+        env:
+          BASE: b03fff5f7b832fc2912e567f84282003a0337d81
+          PEER: edc3d480f2dcf4b3e80bfc06b02a2c87b371e3e6
+          W21: 472c7ce3244f0bc6a4777926fb93e88b60c7a0c9
+          SPEED: 2035ec678adc26ca5401f1f84fce1ec18f691803
+        run: |
+          test "$(git -C peer rev-parse HEAD)" = "$PEER"
+          git -C peer merge-base --is-ancestor "$BASE" "$PEER"
+          git -C peer diff --binary "$BASE" "$PEER" -- \
+            scripts/experiment_gen2_fax_{checks,saved,seed,scores,w21,chain,overlap}.py \
+            src/beta_engine/experiment_gen2/{fax_draw,fax_entry,fax_rows,fax_windows,runtime_l5}.py \
+            tests/experiment_gen2/test_g2_fax_{saved,w21,chain,overlap}.py > "$RUNNER_TEMP/peer.patch"
+          git -C trial apply --check "$RUNNER_TEMP/peer.patch"
+          git -C trial apply "$RUNNER_TEMP/peer.patch"
+          test "$(git -C speed rev-parse HEAD)" = "$SPEED"
+          git -C speed merge-base --is-ancestor "$W21" "$SPEED"
+          git -C speed diff --binary "$W21" "$SPEED" -- \
+            src/beta_engine/experiment_gen2/{fax_open,runtime_l5}.py > "$RUNNER_TEMP/open.patch"
+          git -C trial apply --check "$RUNNER_TEMP/open.patch"
+          git -C trial apply "$RUNNER_TEMP/open.patch"
+          git -C trial status --short
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install existing locked dependencies
+        working-directory: trial
+        run: |
+          python -m venv "$RUNNER_TEMP/g2-fax-venv"
+          echo "$RUNNER_TEMP/g2-fax-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/g2-fax-venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - name: Recover W19 and compare both openings, successor Saves and historical results
+        working-directory: trial
+        env:
+          PYTHONPATH: ${{ github.workspace }}/trial/src:${{ github.workspace }}/trial/scripts:${{ github.workspace }}/trial
+          PYTHONHASHSEED: '0'
+          G2_L5: '1'
+          G2_INCR: '1'
+          G2_SHARE: '1'
+          G2_K27: '1'
+          G2_CHECK_INTEGRATED: '1'
+          G2_FAX_V4: '1'
+          G2_FAX_WINDOWS: '1'
+          G2_FAX_W21: '1'
+          BETA_ENGINE_MATCH_WORKERS: '0'
+          BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+        run: python -m pytest -vs --maxfail=1 --durations=3 tests/experiment_gen2/test_g2_fax_integrated.py

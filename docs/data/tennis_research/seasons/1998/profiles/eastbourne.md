@@ -9,7 +9,7 @@ The Nottingham Open, Nottingham Tennis Centre, Nottingham, Velká Británie, ATP
 
 ### 2. Termíny (T)
 
-ATP a ITF potvrzují kalendářní okno Main 1998-06-15 až 1998-06-21. TenisPortal datuje skutečné singlové F 20.6., nikoli 21.6.; původní plán finále neověřen. Sekundární anglické heslo má v některých verzích konfliktní konec 22.6., nepřevzat proti ATP/ITF. Q začátek a konec NEOVĚŘENO, neodvozovat předchozí víkend. Wimbledon Q je jiná soutěž.
+ATP a ITF potvrzují kalendářní okno Main 1998-06-15 až 1998-06-21. TenisPortal datuje skutečné singlové F 20. 6. Výsledek je už v nedělním vydání z 21. 6. ve dvou amerických denících [NO98-10]. To podporuje sobotní dokončení, původní plán finále zůstává neověřen. Sekundární anglické heslo má v některých verzích konfliktní konec 22.6., nepřevzat proti ATP/ITF. Q začátek a konec NEOVĚŘENO, neodvozovat předchozí víkend. Wimbledon Q je jiná soutěž.
 
 ### 3. Harmonogram (H)
 
@@ -20,7 +20,7 @@ ATP a ITF potvrzují kalendářní okno Main 1998-06-15 až 1998-06-21. TenisPor
 | Main R16 | skutečná datace 17.6. podle TenisPortal, dobově potvrzené utkání Draper–Pioline |
 | Main QF | skutečně 18.6. (databáze, čtyři uzly) |
 | Main SF | skutečně 19.6. (databáze, oba uzly) |
-| Main F | skutečně 20.6. podle databáze; původní plán neověřen |
+| Main F | 20. 6. podle databáze, výsledkově potvrzeno v tisku vydaném 21. 6. [NO98-10]. Původní plán neověřen |
 
 Independent 18.6. potvrzuje skutečný průběh předchozího dne včetně diskvalifikace Piolina. Výsledková data nejsou předstartovní harmonogram. ITF výslovně bez OOP a factsheetu. Úplná nominální okna všech kol, denní bloky, přestávky a souběhy NEOVĚŘENO; pravidla ani program ročníku 1997 nepřevzaty.
 
@@ -55,4 +55,5 @@ Zveřejněný fond $315000 potvrzují Steve G, TenisPortal, anglický sezonní a
 - NO98-7: [Steve G kalendář 1998](https://www.stevegtennis.com/tennis-calendar/atp/1998), historický název a $315K; [sezonní přehled](https://en.wikipedia.org/wiki/1998_ATP_Tour), World Series, 32S a $315000; [francouzská historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Nottingham), fond a lokalita, retrospektivní kategorie nepřevzata.
 - NO98-8: [Německý přehled](https://de.wikipedia.org/wiki/Nottingham_Open_1998), 15.–21.6., povrch; [anglický profil edice](https://en.wikipedia.org/wiki/1998_Nottingham_Open), konfliktní termín v různých indexovaných verzích, nepřevzat proti ATP/ITF.
 - NO98-9: [Open Era Rankings 1996–1999](https://openerarankings.com/RankingRules1996), sekundární kandidátní bodové řádky 325K/32 a 250K/32, bonusový systém.
+- NO98-10: [Los Angeles Times, vydání 21. 6. 1998](https://www.latimes.com/archives/la-xpm-1998-jun-21-sp-62329-story.html) a [Washington Post, vydání 21. 6. 1998](https://www.washingtonpost.com/archive/sports/1998/06/21/novotna-vanquishes-s-vicario/923fc6b9-164d-41ea-8ba9-e5cb01007754/). V obou případech použita zpráva o mužském Nottinghamu uvnitř článku o ženském Eastbourne. Zprávy se obsahově překrývají, mohou vycházet ze stejné agentury. Výslovný sobotní údaj u jiné soutěže na muže nepřenášet. Kontrola 12. 12. 2026.
 

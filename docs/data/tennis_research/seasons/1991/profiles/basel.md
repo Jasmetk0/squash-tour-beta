@@ -11,6 +11,8 @@ Swiss Indoors, 22. edice, ATP World Series, St. Jakobshalle, Basilej, Švýcarsk
 
 ATP roční archiv 23.–29.9.1991 místně; EN a TennisTemple shodně. AP ve Washington Post a LA Times 30.9. přímo potvrzuje skutečné nedělní F 29.9. Původní předturnajový program Main a plánované Q termíny nezískány.
 
+**Předturnajové avízo, 12. 12. 2026.** L’Express už 24. 7. uvádí pro Swiss Indoors 21.–29. 9. 1991, tedy začátek v sobotu o dva dny před archivním pondělním začátkem Main. Článek nevymezuje Q a výslovně nepopisuje náplň víkendu 21.–22. 9. Toto širší okno proto vést samostatně. Pořadí hráčů uváděné v červenci nedokládá nasazení v září. V reportáži Washington Post po finále patří částka 32 400 dolarů vítězi v Brisbane. Pro Basilej ji nepoužít.
+
 ### H — Harmonogram
 
 R32/R16/QF/SF/F dle úplných přepisů. Dobový AP/LA Times 29.9. potvrzuje sobotní SF 28.9. a nadcházející F; AP 30.9. potvrzuje nedělní F. Oficiální ročenka pořadatele eviduje výsledky jednotlivých kol, nikoli jejich nominální denní okna. Úplná plánovaná okna Main/Q kol a přestávek neověřena. Datum změny místního času zachovat odděleně od sportovního harmonogramu.
@@ -49,5 +51,6 @@ Oficiální pořadatelská ročenka Tennis Year Book 2019, historická tabulka u
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Swiss_Indoors), [EN úplný Main](https://en.wikipedia.org/wiki/1991_Swiss_Indoors_%E2%80%93_Singles), [TennisTemple](https://en.tennistemple.com/competitions/basel/1991/draw), [SteveGtennis](https://www.stevegtennis.com/draw-results/atp/Basel/1991) — načtené údaje o 32/8/0 BYE, 4Q/3WC, povrchu a fondu 675K; moderní klasifikaci ignorovat. EN cituje John Barrett ed., World of Tennis 1992, str. 139, ISBN 9780002184304; kniha nezískána.
 - [AP/LA Times 29.9.1991](https://www.latimes.com/archives/la-xpm-1991-09-29-sp-4608-story.html), [AP/LA Times 30.9.1991](https://www.latimes.com/archives/la-xpm-1991-09-30-sp-2318-story.html), [AP/Washington Post 30.9.1991](https://www.washingtonpost.com/archive/sports/1991/09/30/tennis/f2fb514a-e2f9-4ea9-891d-8436aac56530/) — fond 750K, sobotní SF, nedělní F a BO5.
 - [Timeanddate Basel 1991](https://www.timeanddate.com/time/change/%40z-ch-4052?year=1991) — přechod na CET 29.9. [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtená sekundární historická rekonstrukce, nikoli originální rulebook.
+- BAS91-T [L’Express, 24. 7. 1991](https://doc.rero.ch/record/71153/files/1991-07-24.pdf#page=13) — ř. 5489–5498, zpráva z Basileje o termínu a očekávaném poli. Zkontrolován text PDF, snímek stránky se nepodařilo získat. [Historie pořadatele, 1991](https://www.swissindoorsbasel.ch/de/turnier/turniergeschichte/) potvrzuje dvojici finalistů. K finančnímu rozlišení viz oddíl Queensland Open ve Washington Post z 30. 9.
 - Priorita: původní Q/Main los, plánovaný program, dobový rulebook a kompletní finanční tabulka.
 

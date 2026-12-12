@@ -38,6 +38,8 @@ Main BO3 a tiebreaky doloženy oficiálním pavoukem i dobovými zprávami. Mož
 
 Open Era Rankings (sekundární historická rekonstrukce, iterace roku 1991): kandidátní třídy Championship Series Single Week 1M/64 a 1.25M/64; rozhodný band nelze určit ze samotných rozporných reportovaných fondů. Přesný rozpis bodů za všechna Main/Q kola, bonusy podle soupeřova rankingu, BYE/LL/WO výjimky a originální předpis neověřeny; nepřebírat moderních 1000 bodů.
 
+**Rozlišovací kontrola 12. 12. 2026.** Švýcarský dobový tisk označuje vítěze jako šestého a finalistu jako sedmého nasazeného. Le Monde výslovně datuje finále na neděli 11. 8. Oba prameny uvádějí 1,3 milionu dolarů za celý podnik. Nespecifikují složky ani bodový základ. Pro rozlišení již uvedených kandidátů Championship MD64 hledat v dobovém rozpisu základ W 230 proti 250 a postup z Q 7 proti 8 podle pracovní [tabulky 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/7204811e10ba0c72bfbb8e4b6e1ddb374cb6afc0/docs/data/tennis_research/season_rules/1991/points.md). Čistý posun v žebříčku ani shoda s hlášenou částkou toto přiřazení neprokáží.
+
 ### P — Odměny
 
 SteveGtennis uvádí 1 020 000 USD, shodně EN a FR historické přehledy. Dobový LA Times 11.8. a Reuters 13.8. reportují 1,3 milionu dolarů. Bez originální finanční dokumentace nerozhodovat, zda jde o finanční závazek proti prize money či odlišný rozsah fondu. Jednotlivé singlové Main/Q sazby včetně W/F a přesná definice rozhodného finančního závazku neověřeny.
@@ -50,5 +52,6 @@ SteveGtennis uvádí 1 020 000 USD, shodně EN a FR historické přehledy. Dobov
 - [LA Times 9.8.1991](https://www.latimes.com/archives/la-xpm-1991-08-09-sp-272-story.html), [11.8.1991](https://www.latimes.com/archives/la-xpm-1991-08-11-sp-848-story.html), [12.8.1991](https://www.latimes.com/archives/la-xpm-1991-08-12-sp-487-story.html), [Reuters/Cayman Compass 13.8.1991](https://www.caymancompass.com/1991/08/13/forget-outshines-stars) — historický areál, sobotní SF a nedělní F, fond 1.3M.
 - [EN úplný Main](https://en.wikipedia.org/wiki/1991_Thriftway_ATP_Championships_%E2%80%93_Singles), [EN sezona](https://en.wikipedia.org/wiki/1991_ATP_Tour), [FR historie](https://newikis.com/fr/Tournoi_de_tennis_de_Cincinnati), [SteveGtennis](https://www.stevegtennis.com/tennis-calendar/atp/1991) — sekundární kontrola kategorie a fondu 1.02M. [EN ročník](https://en.wikipedia.org/wiki/1991_Thriftway_ATP_Championships) — chybné označení antuky a Super 9, opraveno podle pořadatele.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — kandidátní historická rekonstrukce, nikoli originální rulebook.
+- CIN91-F [L’Express, 12. 8. 1991](https://doc.rero.ch/record/71168/files/1991-08-12.pdf#page=11) — text zprávy z Cincinnati, ř. 4789–4802, nasazení finalistů a částka. [Le Monde, 13. 8.](https://www.lemonde.fr/archives/article/1991/08/13/tennis-guy-forget-vainqueur-a-cincinnati_4001334_1819218.html) — datum, částka a průběh. Nezávislost agenturních podkladů neověřena.
 - Priorita: původní Q los, předturnajový program, dobový rulebook a finanční tabulka. Bez vymyšlených hashů.
 

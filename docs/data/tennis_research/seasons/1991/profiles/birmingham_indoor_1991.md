@@ -15,6 +15,8 @@ ATP archiv a DE ročník shodně 4.–10.11.1991. Dobový snímek Getty datován
 
 Main R32/R16/QF/SF/F. Dobové AP/Washington Post 10.11. potvrzuje obě dokončená sobotní SF 9.11. a sestavu F; UPI potvrzuje skutečné F 10.11. Plánovaná okna všech kol Main/Q a přestávek neověřena; skutečné zápasové dny nejsou automaticky předturnajový plán.
 
+**Kontrola avíza a výsledku, 12. 12. 2026.** Los Angeles Times 10. 11. ohlašují na den vydání finále Changa s Raouxem a dokládají nasazení 1 a 3 ve vzájemném SF a č. 6 v druhé dvojici. Zpráva z 11. 11. potvrzuje tytéž finalisty, halové prostředí, dokončení ve dvou setech za 66 minut a částku 500 000 dolarů za turnaj. Odehraných 66 minut nedokládá plánovanou délku zápasového slotu. Označení halového turnaje samo neurčuje materiál povrchu ani přesné dějiště. Částka za podnik neurčuje bodové pásmo.
+
 ### E — Vstup
 
 Úplný DE Main eviduje 4 Q (D Engel, G Pozzi, R Gilbert, T Nijssen) a 3 WC (C Bailey, J Bates, J McEnroe; poslední současně seed 2). Zbývajících 25 pozic bez vstupní značky nejsou prokázané DA. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny. Absence pozorované LL značky neprokazuje nulovou rezervu.
@@ -49,5 +51,6 @@ DE ročník rozlišuje 450000 USD prize money a 500000 USD finanční závazek. 
 - [UPI 10.11.1991](https://www.upi.com/Archives/1991/11/10/Chang-wins-Birmingham-tennis/4859689749200/) — indexovaný dobový text potvrzuje název, fond 500K, F a návaznost na Wembley, přímé zobrazení selhalo. [AP/Washington Post 10.11.1991](https://www.washingtonpost.com/archive/sports/1991/11/10/chang-rallies-makes-first-final-of-year/c1f48d5d-6a13-4f19-8093-4860363674cd/) — načtený dobový text potvrzuje SF 9.11. [Getty 4.11.1991](https://www.gettyimages.co.uk/detail/news-photo/michael-chang-of-the-united-states-in-action-during-the-news-photo/146375759) — indexovaný datovaný popisek názvu a dějiště.
 - [DE ročník a úplný Main](https://de.wikipedia.org/wiki/Birmingham_Open_1991), [DE zrcadlo](https://www.dewiki.de/Lexikon/Birmingham_Open_1991) — geometrie 32/8/0 BYE/4Q/3WC, BO3/TB a rozlišení prize money a commitment. [EN historie](https://en.wikipedia.org/wiki/Birmingham_Open), [FR kalendář](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP), [SteveGtennis kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991) — sekundární kontrola kategorie, názvu, výsledků a fondu.
 - [Flashscore](https://www.flashscore.com/tennis/atp-singles/birmingham/results/) — alternativní klasifikace povrchu. [Open Era Rankings](https://openerarankings.com/RankingRules1990) — sekundární rekonstrukce z předchozí rešerše sezony, nikoli originální rulebook.
+- BIR91-F [Los Angeles Times, 10. 11. 1991](https://www.latimes.com/archives/la-xpm-1991-11-10-sp-1945-story.html) — ř. 254–255, obě SF a avízo F. [11. 11.](https://www.latimes.com/archives/la-xpm-1991-11-11-sp-829-story.html) — ř. 256–258, halové finále, délka a částka. Číst oddíl o mužích v Birminghamu, nikoli titulní ženský turnaj.
 - Priorita: přesná hala, původní program, Q/Main los, dobový rulebook a kompletní výplatní tabulka.
 

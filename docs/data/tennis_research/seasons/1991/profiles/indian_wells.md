@@ -19,6 +19,12 @@ R64 (redukované první kolo), R32, R16, QF, SF, F. Dobový LA Times 4.3. avizuj
 
 EN a FR výsledkový přepis shodně identifikují 7 Q (Bryan, Ferreira, Goldie, Jones, Furlan, Pearce, Ruah), 1 LL (Clavet) a 4 označené WC (Layendecker, Caratti, Raoux, Black). Dobový LA Times 4.3. navíc výslovně označuje Ivaniševiće (seed 5) jako wild card; jde tedy o pátý doložený skutečný WC, který sekundární přepisy neznačí. 43 zbývajících pozic nelze automaticky označit za DA. Chybějící seed 4 Sampras je v EN seznamu označen jako odstoupivší, LL Clavet obsazuje jeho druhokolový uzel. Nominální kvóty DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a termíny losování neověřeny.
 
+**Přidělení WC před turnajem a skutečný Main, 12. 12. 2026.** Dne 20. 1. byl oznámen termín 4.–10. 3., Main pro 56 hráčů, WC pro vítěze univerzitního Adidas Invitational a vazba dalších WC na Challenger v předchozím týdnu. Řediteli podle zprávy zbývaly dvě volné WC. Ivanišević v lednové skupině oznámených účastníků chyběl, avízo ze 4. 3. jej výslovně označuje jako WC. Nevydávat lednové pořadí ATP za konečné nasazení ani předběžnou úvahu o Connorsovi za potvrzené přijetí.
+
+- **Black.** Vyhrál univerzitní turnaj v neděli 27. 1. Zpráva následujícího dne výslovně potvrzuje WC do Main dvouhry, která je vyznačena také v březnovém losu. V lednu šlo o samostatnou soutěž, nikoli mužskou kvalifikaci ATP v březnu. Zmínku o amatérském statusu nepřevádět na nulovou nominální sazbu.
+- **Caratti.** Dobový italský tisk přímo spojuje jeho vítězství nad Ariasem ve finále Challengeru s místem v navazujícím turnaji. V Main má Caratti označení WC. Jde o druhou odlišnou cestu k WC.
+- **Neuzavřená část lednového plánu.** Pokud by se místo vztahovalo také na poraženého finalistu Challengeru, v přepisu Main u Ariase WC chybí. Raoux, který v přepisu Challengeru skončil v SF, je v Main označen WC. Není doloženo, že se konkrétní místo přesunulo mezi těmito dvěma hráči. Beze změny zůstávají čtyři WC vyznačené v losu a pátá doložená tiskem. K určení původních rezerv a případného uvolnění místa vyžádat schvalovací a revizní listiny.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -50,5 +56,7 @@ ITF a FR uvádějí prize money USD 750 000, FR rozlišuje Total Financial Commi
 - [LA Times 4.3.1991](https://www.latimes.com/archives/la-xpm-1991-03-04-sp-40-story.html) — dobové avízo areálu, Main startu, BYE, WC Ivaniševiće a $1M. [LA Times 7.3.](https://www.latimes.com/archives/la-xpm-1991-03-07-sp-3165-story.html), [8.3.](https://www.latimes.com/archives/la-xpm-1991-03-08-sp-2342-story.html) — dílčí skutečné termíny kol. [LA Times 11.3.](https://www.latimes.com/archives/la-xpm-1991-03-11-sp-66-story.html) — nedělní F, BO5 a W $125K.
 - [UPI 10.3.1991](https://www.upi.com/amp/Archives/1991/03/10/Courier-downs-Forget-in-five-sets-at-Indian-Wells/6514668581200/) — indexovaný dobový text W $125K, $1M akce a výsledek; přímé otevření selhalo.
 - [Ultimate Tennis Statistics](https://www.ultimatetennisstatistics.com/tournamentEvent?tab=results&tournamentEventId=2062) — sekundární kontrola Main56 a výsledku F. [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtená iterace 2, řádky 64, nikoli originální pravidla.
+- IW91-W [Los Angeles Times, 20. 1. 1991](https://www.latimes.com/archives/la-xpm-1991-01-20-sp-671-story.html) — rubriky Wild cards a Edberg back, ř. 254–261. [28. 1.](https://www.latimes.com/archives/la-xpm-1991-01-28-sp-22-story.html) — výsledek univerzitního finále a místo v Main, ř. 242–245. [4. 3.](https://www.latimes.com/archives/la-xpm-1991-03-04-sp-40-story.html) — sedmý muž žebříčku uveden jako WC.
+- IW91-C [l’Unità, 5. 3. 1991](https://archivio.unita.news/assets/derived/1991/03/05/issue_full.pdf#page=29) — text oddílu o Carattim, ř. 4091–4094, snímek PDF nezískán. [Kontrola EN Main](https://en.wikipedia.org/wiki/1991_Newsweek_Champions_Cup_%E2%80%93_Singles) a [DE Challenger](https://de.wikipedia.org/wiki/Indian_Wells_Challenger_1991) — sekundární kontrola sporné vazby, nikoli rozhodnutí o přidělení WC.
 - Priorita: získat původní Main/Q PDF, předturnajový program, dobový rulebook a kompletní finanční rozpis. Bez vymyšlených hashů.
 

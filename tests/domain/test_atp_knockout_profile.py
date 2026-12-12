@@ -1,5 +1,8 @@
 import json
+from datetime import date, timedelta
+
 import pytest
+from beta_engine.application.atp_reference_package_adapter import ATP_SOURCE
 from beta_engine.application.atp_sporting_package_adapter import build_atp_sporting_package, parse_sporting_profile
 from beta_engine.domain.tournaments.atp_knockout_profile import ATPKnockoutProfile
 
@@ -11,6 +14,48 @@ def profile(series_id="rotterdam"):
     entity = next(item for item in build_atp_sporting_package().entities
                   if item.source_entity_id == occurrence_id)
     return parse_sporting_profile(entity.payload)
+
+
+def test_knockout_identity_follows_every_calendar_rollover():
+    # Exercise date validation only. The draw is a synthetic test input.
+    template = profile().model_dump(mode="json")
+    calendar = json.loads((ATP_SOURCE / "calendar.json").read_text(encoding="utf-8"))
+    checked = set()
+    for event in calendar["entities"]:
+        source = event["payload"]
+        if "series_id" not in source or source["start_calendar_year"] == source["atp_season_year"]:
+            continue
+        occurrence_id = event["source_entity_id"]
+        start = date.fromisoformat(source["start_date"])
+        payload = {
+            **template, "occurrence_id": occurrence_id,
+            "category_id": source["category_id"],
+            "qualification_date_evidence": {
+                "start_date": (start - timedelta(days=2)).isoformat(),
+                "end_date": (start - timedelta(days=1)).isoformat(),
+                "source_urls": ["https://example.org/test-qualification"],
+                "published_dates": [(start - timedelta(days=3)).isoformat()],
+            },
+            "source_start_date": source["start_date"], "source_end_date": source["end_date"],
+        }
+        assert parse_sporting_profile(payload).model_dump(mode="json") == payload
+        wrong_id = f"atp_{source['start_calendar_year']}_{source['series_id']}"
+        with pytest.raises(ValueError, match="identity"):
+            parse_sporting_profile({**payload, "occurrence_id": wrong_id})
+        checked.add(occurrence_id)
+    assert len(checked) == 28
+    assert {"atp_1991_brisbane", "atp_1991_wellington_1992"} <= checked
+
+
+@pytest.mark.parametrize(("start", "end"), [
+    ("2024-11-30", "2025-01-05"),
+    ("2024-12-30", "2025-02-01"),
+    ("2025-12-29", "2026-01-02"),
+])
+def test_knockout_rejects_unrelated_or_wrong_season_dates(start, end):
+    payload = {**profile().model_dump(mode="json"), "source_start_date": start, "source_end_date": end}
+    with pytest.raises(ValueError, match="rollover|identity"):
+        parse_sporting_profile(payload)
 
 
 @pytest.mark.parametrize(("series_id", "wild_cards", "q_start", "q_end"), [

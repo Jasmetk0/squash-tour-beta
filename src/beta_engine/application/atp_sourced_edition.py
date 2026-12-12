@@ -1,5 +1,6 @@
 """One data-driven Saved ATP profile -> ordinary native Tour preview path."""
 import json
+from datetime import date
 
 from sqlalchemy import text
 
@@ -44,8 +45,10 @@ def saved_profiles(state, *, occurrence_id=None):
 
 
 def project_profile(calendar, state, mapping, profile):
+    # The Saved Calendar indexes each occurrence by the year it finishes.
+    season_year = date.fromisoformat(profile.source_end_date).year
     projected = preview_atp_earth_weeks_on_run(
-        calendar=calendar, mapping=mapping, years=(int(profile.source_start_date[:4]),),
+        calendar=calendar, mapping=mapping, years=(season_year,),
         occurrence_id=profile.occurrence_id, report_outside_horizon=True,
     )
     # Exact whole-event projection only. Never squeeze a two/three-week source

@@ -992,7 +992,8 @@ class L5Runtime(L2Runtime):
             if self.closed_has("cmd:" + command.command_id):
                 raise ValueError("Command ID collides with existing sporting history")
             return self._general_service(command)._prepare_from_context(
-                None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed
+                None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
+                _validate_planned=self._validate_preview,
             )
         if self.fax and (command.command_id.startswith("fax-") or
                          (command.action == "create-edition" and command.data.get("edition_id") in self.fax.events)):

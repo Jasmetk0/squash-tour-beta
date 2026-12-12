@@ -93,6 +93,19 @@ USD tarif rekonstrukcí rozdílů úplných originálních výsledků a výslovn
 
 Haas ALT bez zápasu 50000 USD potvrzen oficiální retrospektivní ATP ročenkou obrazově. Prázdné Race buňky Kuertena/Raftera v originálu znamenají žádnou výhru, nula vyplývá z explicitního tarifu AP. Celkový deklarovaný singlový fond ITF 3700000 USD; osm výplat dává 3600000, s doloženým ALT 3650000 USD. Zbývajících 50000 USD účetně nevysvětleno; nelze bez dokumentu domýšlet druhého ALT nebo jiné náklady. Kombinovaný 4050000 USD v německém přehledu zahrnuje oddělenou čtyřhru 350000 USD. Matchstat nesprávně zobrazuje AUD; původní USD zachovány. Úplný primární nominální finanční předpis pro částečnou účast/náhrady, rozdíl fondu a Entry bodové výjimky NEOVĚŘENY. [FIN01-1/2/3/4/7/10]
 
+**Proč se týdenní změna liší od bodů za Sydney (12. 12. 2026).** Ve srovnání Entry z 12. a 19. 11. přímo souhlasí Hewitt +750, Kafelnikov +300, Agassi a Ivanišević po +100. U dalších čtyř hráčů nelze od sebe oddělit přírůstek z turnaje a ostatní změny bez rozpisu započtených výsledků. [FIN01-1/10/14/15]
+
+| Hráč | Změna Entry | Za Sydney podle bilance a FIN01-10 | Nevysvětlená část |
+|---|---:|---:|---:|
+| Kuerten | 3855 − 4005 = −150 | 0 | −150 |
+| Ferrero | 3040 − 3005 = +35 | 200 | −165 |
+| Grosjean | 2865 − 2500 = +365 | 400 | −35 |
+| Rafter | 2785 − 2855 = −70 | 0 | −70 |
+
+Terra 12. 11. předpovídala odečet Paříže 2000, u Kuertena 225 bodů. Při prostém odečtu by mu zbylo 3780, o 75 méně než publikovaných 3855. Výsledky Paříže 2000 kladou Kuertena a Ferrera do SF, Grosjeana a Raftera do osmifinále. Ani stejná fáze v Paříži tedy nevysvětluje shodně velký odpočet u dvojice. K přesnému přiřazení je třeba rozpis výsledků vypadlých ze součtu a nově započtených. [FIN01-14 až 16]
+
+**Druhá kontrola přes následující sezonu.** Grosjeanův pokles z 2465 na 1640 mezi 28. 10. a 4. 11. 2002 činí 825. V Paříži obhajoval titul, vypadl v osmifinále. Při sazbách 500 a 75 a za předpokladu, že současně vypršelo Sydney a žádný další výsledek se v součtu nezměnil, zbývá 825 − (500 − 75) = 400 za Sydney. To podporuje +200 za SF po dvou výhrách ve skupině. Z Hewittových +750 po třech výhrách ve skupině a vítězném SF pak zbývá +250 za F. Jde o podmíněnou kontrolu, dobový bodový rozpis stále chybí. [FIN01-10/17]
+
 ### Z — Zdroje
 
 - FIN01-1: [ATP/ITF originální Sydney 2001 singles PDF, str.1](https://www.protennislive.com/posting/2001/605/mds.pdf) — text a obraz celé stránky ověřeny, logo Sydney, RR skupiny, seedy, denní výsledky 12.–18.11., SF/F, skutečné Race a USD všech osmi, účastnická odměna. Indexovaná titulková chyba Shanghai odmítnuta; hash/datum verze nezískány.
@@ -108,6 +121,10 @@ Haas ALT bez zápasu 50000 USD potvrzen oficiální retrospektivní ATP ročenko
 - FIN01-11: [Reuters na Rediff, zpráva po losu](https://im.rediff.com/sports/2001/nov/07master.htm) — čtyři úvodní páry, dva postupující z každé skupiny, Haas v záloze. Stránka uvádí 8. 11., los ve středu 7. 11.
 - FIN01-12: [Terra, 14. 11.](https://www.terra.com.br/esportes/2001/11/14/018.htm) a [Reuters na Rediff, 15. 11.](https://m.rediff.com/sports/2001/nov/15tennis.htm) — čtvrteční zápasy obou skupin. Brazilskou hodinu nelze převzít jako místní.
 - FIN01-13: [Reuters na Rediff, 15. 11.](https://im.rediff.com/sports/2001/nov/15master.htm) — páteční rozhodnutí a sobotní křížení skupin.
+- FIN01-14: [Terra, 12. 11. 2001](https://www.terra.com.br/esportes/2001/11/12/032.htm) — sedm výchozích hodnot, plánovaný odpočet Paříže a změna kalendáře. Předpověď pro Kuertena se liší od čisté změny.
+- FIN01-15: ATP Rankings Database [12. 11.](https://atp-rankings.ishanjha.com/week/2001-11-12) a [19. 11. 2001](https://atp-rankings.ishanjha.com/week/2001-11-19) — sekundární týdenní přepis, nikoli výkaz přírůstků po turnajích.
+- FIN01-16: [ATP Paris 2000, los dvouhry](https://www.protennislive.com/posting/2000/352/mds.pdf) a [kontrola kol](https://en.wikipedia.org/wiki/2000_Paris_Masters_%E2%80%93_Singles) — čteno z textu, kontrola fází, bez dokladu účtování.
+- FIN01-17: ATP Rankings Database [28. 10.](https://atp-rankings.ishanjha.com/week/2002-10-28) a [4. 11. 2002](https://atp-rankings.ishanjha.com/week/2002-11-04), [Paříž 2002](https://en.wikipedia.org/wiki/2002_BNP_Paribas_Masters_%E2%80%93_Singles) — sekundární kontrola Grosjeana při obhajobě.
 
 Blokující brány E/R/B/P evidovány; úplný originál ATP, plán edičního okna, všech 15 zápasových uzlů, dobová kvalifikační podmínka a Race tarif, skutečný payout všech osmi a ALT doloženy. Otevřený zůstává úplný nominální OOP a výjimky dobového předpisu, primární Entry pravidla a účetní zůstatek fondu.
 

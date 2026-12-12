@@ -73,6 +73,29 @@ Porovnány uložené sezonní profily se závěry ENT-02 až ENT-04. Odkazy vedo
 
 **Dopad na R90-13 a R90-14.** V kvalifikaci evidovat odděleně počet sekcí, jejich vítěze, skutečně nastoupivší v Main a vstupní značky. Zvlášť evidovat výměnu po losu, předkvalifikaci LTA a nástup LL. Výběr podle pořadí nelze ověřit ze samotného konečného pavouku bez seznamu dostupných náhradníků. Zjištění platí pro Wimbledon. Vstupní předpisy jiných Grand Slamů a ATP Tour vyžadují vlastní podklady.
 
+## Kontrola předané rešerše přijetí hráčů, 12. 12. 2026
+
+Porovnáno 14 sporných případů s profily a záznamy otevřených otázek v #2012 a #2011. Odkazy vedou na konkrétní revize s prameny. Zpráva částečně přebírá starší stav projektu. Zejména u Båstadu a Rosmalenu nelze převzít tvrzení, že všech osm nasazených je identifikováno.
+
+| Edice | Rozhodnutí pro další ověřování |
+|---|---|
+| [Båstad 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/b0191d96c035740f37ca0810a3390cc1c47ed1eb/docs/data/tennis_research/seasons/1990/profiles/bastad.md) | V #1891 chybí č. 5. EN rev. 1159479902 má u této pozice N/A. Osm vypsaných míst nedokládá osm identifikovaných nasazených. |
+| [Rosmalen 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/b0191d96c035740f37ca0810a3390cc1c47ed1eb/docs/data/tennis_research/seasons/1990/profiles/s_hertogenbosch.md) | U č. 7 se mezera #1891 shoduje s N/A v EN rev. 1276264130. Vyžádat původní a revidovaný los. |
+| [San Francisco 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/b0191d96c035740f37ca0810a3390cc1c47ed1eb/docs/data/tennis_research/seasons/1990/profiles/dallas.md) | U chybějícího č. 7 nabízí EN rev. 1272778404 konkrétního kandidáta. Původní nasazení čeká na ověření. |
+| [Sydney Indoor 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/b0191d96c035740f37ca0810a3390cc1c47ed1eb/docs/data/tennis_research/seasons/1990/profiles/sydney_indoor_1994.md) | EN rev. 1221234085 uvádí č. 11 a 14 chybějící v #1891. Počet BYE tím neklesá. |
+| [Monte Carlo 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/b0191d96c035740f37ca0810a3390cc1c47ed1eb/docs/data/tennis_research/seasons/1990/profiles/monte_carlo.md) | Hlavička má 6 Q, pozice 7 Q. Rozdíl 4 proti 5 WC se týká nenasazeného hráče. Prověřit i změnu po odhlášení č. 3. |
+| [Estoril 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/b0191d96c035740f37ca0810a3390cc1c47ed1eb/docs/data/tennis_research/seasons/1990/profiles/estoril.md) | Dva přepočty s 2 WC se rozcházejí v příjemcích včetně č. 1. EN má 3 WC. Kontrolovat konkrétní pozice i při shodném součtu. |
+| [Queen’s Club 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/b0191d96c035740f37ca0810a3390cc1c47ed1eb/docs/data/tennis_research/seasons/1990/profiles/queens_club.md) | U č. 3 se přepisy rozcházejí ve WC. Rozsah 4–5 označených WC neurčuje kvótu. |
+| [Manchester 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/95a2ff2a8affc3246153e9d7121b678bb65aeb86/docs/data/tennis_research/seasons/1991/profiles/eastbourne.md) | ATP Media Guide dokládá postup z Q, dobová AP nasazení č. 2 téhož hráče. Příčina této kombinace a pravidlo pro další edice zůstávají otevřené. |
+| [Umag 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/95a2ff2a8affc3246153e9d7121b678bb65aeb86/docs/data/tennis_research/seasons/1991/profiles/umag.md) | U vítěze se rozchází Q s LL ve zpravodaji pořadatele. Chybí původní kvalifikační los a záznam náhrady. |
+| [Newport 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/95a2ff2a8affc3246153e9d7121b678bb65aeb86/docs/data/tennis_research/seasons/1991/profiles/newport.md) | Souhrn uvádí 4 WC, 2 Q a 1 LL. Po pozicích jsou 3 WC, 4 Q a žádná výslovná značka LL. Ověřit poslední revizi losu. |
+| [Memphis 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/95a2ff2a8affc3246153e9d7121b678bb65aeb86/docs/data/tennis_research/seasons/1991/profiles/rio.md) | U č. 1 dva přepisy podporují WC. U č. 13 je v jednom přepisu Q, ve druhém jen nasazení. Případ LL v pozici s BYE posuzovat zvlášť. |
+| [Schenectady 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/95a2ff2a8affc3246153e9d7121b678bb65aeb86/docs/data/tennis_research/seasons/1991/profiles/schenectady_1994.md) | Rozdíl 1 proti 3 WC tvoří č. 2 a 6. Obě varianty zachovávají 4 Q a 2 LL. |
+| [San Marino 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/95a2ff2a8affc3246153e9d7121b678bb65aeb86/docs/data/tennis_research/seasons/1991/profiles/san_marino_2000.md) | U č. 3 v jednom přepisu chybí současně nasazení i WC. Rozlišit prázdné pole od výslovně odlišného statusu. |
+| [Washington 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/95a2ff2a8affc3246153e9d7121b678bb65aeb86/docs/data/tennis_research/seasons/1991/profiles/washington.md) | U č. 5 chybí v jednom přepisu WC. Oddělit oznámenou a následně uvolněnou WC od skutečného startu. Křestní jméno kvalifikanta v předané zprávě se liší od profilu, nepoužívat ho jako nový identifikátor. |
+
+Pro každou pozici ověřit zvlášť způsob přijetí, nasazení, volný los a případnou náhradu v konkrétní revizi. Vynechaná značka nepotvrzuje DA. Ani souběh několika chybějících značek u nasazených neopravňuje k plošnému doplnění WC. K uzavření nominálních kvót nebo lhůt je třeba dobový předpis či turnajový dokument účinný před změnami losu.
+
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.
 - DA/LL: původní acceptance listy, status všech alternates, priorita a referenční rank; porovnat s reálnými případy.

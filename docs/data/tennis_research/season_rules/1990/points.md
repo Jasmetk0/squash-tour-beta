@@ -31,6 +31,16 @@
 
 U 64-draw zdroj střídá opakované řádky a v některých řádcích má posunuté buňky (např. Championship 2M), proto je pro tento průchod nepřepisujeme. QR1–QR3 jsou neověřené, prázdná buňka není potvrzená nula. Satellites: existuje samostatná bodovací struktura okruhu; její převod do ATP bodů a sazby pro 1990 zatím neuzavřeny. Viz 90-O04.
 
+### Křížová kontrola sezón 1990 a 1991 (12. 12. 2026)
+
+Předaná rešerše rankingových pravidel, tabulky Iteration 1 a 2, vychází ze stejné sekundární rekonstrukce. Porovnány kategorie, finanční štítek, velikost Main, jednotlivá kola a postup z Q. Při porovnání jsou prázdná kola odlišena od nulových bodů.
+
+- **1990.** Shoda 24 z 24 zde zapsaných řádků MD32/128 a všech deseti bonusových intervalů včetně mezí. Dalších 12 navržených řádků MD64 se shoduje s verzí pro rok 1991. Tato shoda mezi roky neřeší posun sloupců v původním podkladu pro rok 1990. MD64 zůstává otevřeno.
+- **[1991](../1991/points.md).** Shoda 41 z 41 řádků včetně 22 sdílených mimo GS, 12 pro MD64 a 7 pro GS. Samostatná rešerše Grand Slamů zmiňuje deset pásem. V doložené sekundární tabulce je pouze sedm od 2M do 3.5M po 0.25M. Z počtu řádků nelze určit normativní počet tříd ani přiřazení konkrétní edice.
+- **Finále sezony.** Pro neporaženého vítěze vychází podle obou rekonstrukcí 3 × 50 + 100 + 150 = 400 v roce 1990 a 3 × 60 + 125 + 175 = 480 v roce 1991. Zachovat oddělené ročníky. Otevřený zůstává způsob započtení do Best 14.
+
+Jde o kontrolu přepisu. Chybí dobový předpis pro sazby a výjimky včetně porážek v Q a LL. K rozdílu mezi body za turnaj a změnou v žebříčku viz [dvoutýdenní kontrola Memphisu](../1990-2002/ranking_calendar_expiry_audit.md).
+
 ## Bonusy (ATP90-5, Bonus Points)
 
 | Ranking poraženého od | do | body (N) |

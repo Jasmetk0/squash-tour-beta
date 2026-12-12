@@ -124,6 +124,21 @@ U Masura zůstává součet k 25. 2. otevřený. Stejné 47. místo v obou únor
 
 U Sticha [los a vstupní žebříčky](https://tennis-db.com/players/222278/michael-stich/matches?season=1991) dávají čtyři vyhrané zápasy: Antonitsch (68), Wilander (70), Koevermans (50) a Chang (15). Podle stejné pracovní tabulky bonusů je to 6 + 6 + 12 + 24 = 48. [Matice pro 1991](../1991/points.md) dává finalistovi v řádku Championship 750K 164 + 48 = **212** a v řádku Championship 500K 135 + 48 = **183**. Druhý řádek slouží pouze ke srovnání nižšího scénáře. Z údaje 600 000 USD neodvozujeme, že na něj spadá. Proti pozorovanému čistému přírůstku **186** v týdnu 18.–25. 2. je kandidát 750K o 26 bodů vyšší a kontrolní 500K o 3 body nižší. První se může shodovat po vytlačení dříve počítaného výsledku, druhý by vyžadoval další kladnou změnu nebo odlišný sazebník či bonus. Mezivýsledky jsou podmíněné; potvrzení skutečné třídy a sazby vyžaduje dobový předpis nebo bodový rozpad.
 
+#### Společná kontrola obou změn v Best 14 (12. 12. 2026)
+
+**Odvození z výše uvedených součtů, bez nové historické sazby.** Testujeme nejjednodušší variantu. Dne 25. 2. vstupuje pouze výsledek Memphis 1991, dne 4. 3. vypadává pouze započtený výsledek Memphis 1990. Ostatní výsledky, jejich způsobilost a pravidla výběru se nemění. Vybírá se 14 nejvyšších nezáporných výsledků bez dalších omezení. Vytlačená hodnota x se proto po týdnu vrací jako nejlepší dostupná náhrada, i při shodě bodů.
+
+| Kandidát 1991 | x nutné pro +186 | x nutné pro −139 při titulu za 155 | Očekávaná změna za oba týdny proti pozorovaným +47 |
+|---|---:|---:|---:|
+| 212 | 26 | 16 | +57, rozdíl +10 |
+| 183 | −3 (nemožné) | 16 | +28, rozdíl −19 |
+
+Při první variantě by 4. 3. vyšlo 1 098 − 155 + 26 = **969**, pozorováno je **959**. Kontrola bez x dává stejný výsledek, protože za oba týdny zbývá jen rozdíl obou turnajových hodnot. Pro nových 212 by musel starý výsledek činit 165. Pro starých 155 by nový musel činit 202. Obě čísla jsou pouze algebraické podmínky.
+
+**Reprodukovatelný příklad.** Z jedenácti hodnot 60 a jedné 71 je součet 731. Přidejme 155, 26 a 16. Součet nejlepších čtrnácti je 912, po přidání 212 stoupne na 1 098 a po odebrání 155 klesne na 969. Pokud zároveň skončí platnost už nezapočtených 26, vrátí se 16 a vyjde 959. Tento umělý příklad ukazuje význam výsledků pod hranicí výběru. Nedokládá, že k druhé expiraci skutečně došlo.
+
+Nesoulad vylučuje současnou platnost celé sady předpokladů. Samotné Best 14 ani týden expirace tím vyvráceny nejsou. Potřebujeme rozpis počítaných i rezervních výsledků na všech třech vydáních, jejich platnost a omezení výběru, dále potvrzení finanční třídy, rozhodného rankingu a bonusů v obou letech. Do pravidel enginu z tohoto výpočtu nic nepřenášet.
+
 ## Pracovní časový model — hranice jistoty
 - Datum dokončení zápasů, kreditování do rankingu, publikace, expiry a datum year-end držet odděleně. 52 týdnů = 364 dnů od zařazení, nikoli stejný civilní den následujícího roku. Přesné pravidlo pro dřívější/pozdější edice je N; příklad Paris běžné expiry s odstupem 52 týdnů je kompatibilní.
 - N CAL-04: Satellite v některých obdobích komunikovány o 1–2 týdny později, Futures od 1998 kandidátní delay týden, výjimka posledního týdne roku ve zdroji pro 2000–08. CAL-05 potvrzuje druhé pondělí po turnajovém týdnu pouze pro 2006; poslední týden výslovně neřeší. Nevydávat za ověřenou 1998–02 normu. Získat jednotlivé případy Futures debutujících hráčů, původní listiny a ITF normy.

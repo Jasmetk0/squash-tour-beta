@@ -5,6 +5,7 @@ on:
     branches: ['experiment/gen2-fax-season-closing-20261212']
     paths:
       - 'src/beta_engine/experiment_gen2/season_results.py'
+      - 'src/beta_engine/experiment_gen2/season_projection.py'
       - 'src/beta_engine/experiment_gen2/l5store.py'
       - 'scripts/experiment_gen2_season_results.py'
       - 'tests/experiment_gen2/test_g2_season_results.py'

@@ -1,6 +1,7 @@
 """EXPERIMENT — DO NOT MERGE. Real confirmed results, no second sporting authority."""
 
 from collections import Counter
+import hashlib
 import json
 import sqlite3
 import sys
@@ -14,6 +15,7 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from beta_engine.experiment_gen2.saved_rankings import SavedRankingSource
 from beta_engine.experiment_gen2.season_archive import read_closing
 from beta_engine.experiment_gen2.season_results import read_season_results
+from beta_engine.experiment_gen2.season_projection import reconstruct_season_results
 from tests.experiment_gen2.test_g2_fax_entry import run
 
 
@@ -137,6 +139,8 @@ def test_titles_survive_best_one(tmp_path):
             read_season_results(store, old, 0)
         assert previous == evidence(store, 0, 2, 6)
         current = evidence(store, 1, 2, 6)
+        with pytest.raises(ValueError, match="Use the archive reader"):
+            reconstruct_season_results(store, saved(store), 1)
         assert previous["points_awarded"] == current["points_awarded"] == previous["points_counted"] == 440
         assert current["points_counted"] < 440 and current["policy"]["best_n"] == 1
         assert sum(len(r["counted_results"]) for r in current["closing_ranking"]["rows"]) == 4
@@ -150,6 +154,40 @@ def test_titles_survive_best_one(tmp_path):
     assert previous["fingerprint"] in report and previous["number_one"] in report
     assert "Turnaje 2 · Zápasy 6" in report and "Začátek sezony není pokrytý" in report
     print(report, flush=True)
+
+    # Reuse the identical L2 source on a second migration with no opt-in.
+    legacy = tmp_path / "legacy.sqlite"
+    run("season", "l5-migrate", tmp_path / "l2.sqlite", legacy)
+    run("fax_closing", "legacy", legacy)
+    store = L5Store(legacy, read_only=True)
+    try:
+        prior = saved(store)
+        with pytest.raises(ValueError, match="did not opt"):
+            read_season_results(store, prior, 0)
+        with pytest.raises(ValueError, match="No Saved Season Transition"):
+            reconstruct_season_results(store, prior, 1)
+    finally:
+        store.close()
+    checksum = hashlib.sha256(legacy.read_bytes()).hexdigest()
+    explicit = run("season_results", legacy, "--season", "1", "--reconstruct", "--json")
+    derived = json.loads(explicit)
+    assert derived["schema_version"] == "g2.l5.season_projection.v1" and derived["closure"] is None
+    assert derived["reconstruction"]["mode"] == "reconstructed_from_saved_transition"
+    assert derived["reconstruction"]["transition_revision"] == prior.revision_id
+    for field in ("number_one", "players", "closing_ranking", "tournaments", "titles_by_origin",
+                  "points_awarded", "points_counted", "matches", "rallies", "coverage"):
+        assert derived[field] == previous[field], field
+    print(json.dumps({"projected": derived["reconstruction"], "matches": derived["matches"],
+                      "ranking": derived["closing_ranking"]["fingerprint"]}), flush=True)
+    assert "Dopočítaný přehled" in run("season_results", legacy, "--season", "1", "--reconstruct")
+    assert hashlib.sha256(legacy.read_bytes()).hexdigest() == checksum
+    store = L5Store(legacy, read_only=True)
+    try:
+        assert saved(store) == prior and store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+        with pytest.raises(ValueError, match="did not opt"):
+            read_season_results(store, prior, 0)
+    finally:
+        store.close()
 
 
 @pytest.mark.smoke

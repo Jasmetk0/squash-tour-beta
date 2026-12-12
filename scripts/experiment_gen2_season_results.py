@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from beta_engine.experiment_gen2.l5store import L5Store
-from beta_engine.experiment_gen2.saved_rankings import SavedRankingSource
-from beta_engine.experiment_gen2.season_results import read_season_results
 
 
 def main():
@@ -18,20 +17,32 @@ def main():
     parser.add_argument("--run-id", default="run")
     parser.add_argument("--branch", default="branch", help="Saved pointer, including a restored fork")
     parser.add_argument("--json", action="store_true", help="Print complete evidence, including match and result IDs")
+    parser.add_argument("--reconstruct", action="store_true",
+                        help="Explicit analysis of an unarchived, previously Saved season")
     args = parser.parse_args()
     if args.season < 1:
         parser.error("--season starts at 1")
+    if args.reconstruct:
+        for name in ("G2_INCR", "G2_L5", "G2_K27", "G2_SHARE"):
+            os.environ.setdefault(name, "1")
+        from beta_engine.experiment_gen2.season_projection import reconstruct_season_results as inspect_season
+    else:
+        from beta_engine.experiment_gen2.season_results import read_season_results as inspect_season
+    from beta_engine.experiment_gen2.saved_rankings import SavedRankingSource
+
     store = L5Store(args.store, run_id=args.run_id, read_only=True)
     try:
         rid, root = store.branch_head(args.run_id, args.branch)
         header = store.read_header(args.run_id, rid, root)
         pin = SavedRankingSource(args.run_id, args.branch, header["sporting_branch_id"], rid, root)
-        result = read_season_results(store, pin, args.season - 1)
+        result = inspect_season(store, pin, args.season - 1)
     finally:
         store.close()
     if args.json:
         print(json.dumps(result, sort_keys=True, ensure_ascii=False))
         return
+    if "reconstruction" in result:
+        print("Dopočítaný přehled z uložené historie. Při uzávěrce chyběl samostatný archiv.")
     scope = result["coverage"]
     print(f"Sezona {args.season} · {args.branch} · {rid}")
     print(f"Potvrzené turnaje Tour od W{scope['first_tour_week']} do W{scope['last_tour_week']}. "

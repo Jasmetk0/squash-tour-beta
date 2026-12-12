@@ -56,8 +56,8 @@ def _countries(reader, header, summary, final_ordinal):
 def _confirmed(reader, history, summary, marker, start):
     """Use only the receipts up to, but excluding, this Season Transition."""
     receipts = _Sequence(reader, "tour.receipts", summary, history.tour)
-    directory = summary[KEY]
-    offset = marker["season_index"] - directory["start"]
+    directory = summary.get(KEY)
+    offset = marker["season_index"] - directory["start"] if directory is not None else 0
     first = directory["entries"][offset - 1]["marker"]["receipt_index"] + 1 if offset else 0
     confirmed = {}
     for i in range(first, marker["receipt_index"]):
@@ -149,10 +149,9 @@ def _played(reader, history, header, summary, start, stop):
         yield from completed_tournaments(tuple(slots))
 
 
-def _project(reader, header, archive):
+def _project(reader, header, marker, closing, *, reconstruction=None):
     history = _History(reader, header)
     summary = reader.get_json(header["summary"])
-    marker, closing = archive["marker"], archive["closing_ranking"]
     season = marker["season_index"]
     width = history.clock.weeks_per_year
     start = max(history.first, history.clock.ordinal(season, 1))
@@ -216,7 +215,7 @@ def _project(reader, header, archive):
     body = {
         "schema_version": "g2.l5.season_results.v1",
         "run_id": marker["run_id"], "branch_id": marker["branch_id"], "season_index": season,
-        "closure": marker["fingerprint"], "policy": marker["outgoing_policy"],
+        "closure": marker.get("fingerprint"), "policy": marker["outgoing_policy"],
         "coverage": {"scope": "confirmed_global_slots", "first_tour_week": start - season * width + 1,
                      "last_tour_week": width, "missing_start": start != season * width,
                      "opening_fixture": "excluded", "unknown_origin_players": len(players) - sum(countries_seen.values())},
@@ -226,6 +225,8 @@ def _project(reader, header, archive):
         "matches": len(match_ids), "rallies": sum(m["rallies"] for t in tournaments for m in t["matches"]),
         "points_awarded": points, "points_counted": sum(r["points"] for r in closing["rows"]),
     }
+    if reconstruction is not None:
+        body.update(schema_version="g2.l5.season_projection.v1", reconstruction=reconstruction)
     return {**body, "fingerprint": canonical_hash(body)}
 
 
@@ -249,7 +250,7 @@ def read_season_results(store, source, season_index):
                 header["checkpoint_fingerprint"] != marker["source_checkpoint"]
                 or header["tour_fingerprint"] != marker["source_tour"]))):
             raise G2IntegrityError("Season results base differs from the confirmed transition")
-        results = _project(reader, header, archive)
+        results = _project(reader, header, marker, archive["closing_ranking"])
         reader.assert_same_file()
         return results
     finally:

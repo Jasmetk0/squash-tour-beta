@@ -107,7 +107,7 @@ transition. No preview, Save or insertion of earlier decisions occurs.
 
 The [approved v1 plan](../tests/support/fax_reference_opening_v1.json)
 covers only 001/002. On the [Saved W2 from #2098](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48960695535)
-both following Editions lack timing, public notice, applications and WC
+the two following Editions lack timing, public notice, applications and WC
 nominations. Without timing the required publication is unresolved. After timing
 is specified, a missing exact publication is a distinct error. A matching
 publication must come from the historical records and agree with the frozen
@@ -118,7 +118,7 @@ automatically, allocate places or authorize play. Those steps still require
 their respective Saved authorities. The synthetic two-player tests exercise
 the evidence checks only.
 
-### One proposal for Radim, pending approval for a fresh test copy only
+### Approved by Radim on 12 December 2026 for a fresh test copy only
 
 Apply the example lead times in [Master §15.1](../SQUASH_ENGINE_MASTER_VISION.md#151-entry-systém)
 and the [§13.9](../SQUASH_ENGINE_MASTER_VISION.md#139-veřejná-znalost-turnaje-a-announcement) notice interval.
@@ -130,14 +130,14 @@ All YW values below refer to 2000.
 | 003 Gold | YW30 | YW31–32 | YW32 (YW31) | YW33 | W1 / YW37 | W2 / YW38 | W3 |
 | 004 Platinum | YW31 | YW32–33 | YW33 (YW32) | YW34 | W2 / YW38 | W3 / YW39 | W4 |
 
-For this proposal only, continue the test Best 15 from YW31 without invented
+On this opt-in path only, continue the test Best 15 from YW31 without invented
 results. Recompute the eligible roster through each cutoff using dated v87,
 retain NR for everyone else, apply the stored tie-break rules including prior
 order and tokens, and save both distinct publications and their sources.
 Keep Race at zero before play. At Main opening AI may see only publications
 already effective. Record both announcements, decisions and their sources in
-chronological order before W1. Use the existing test Entry selection and,
-subject to the same approval, nominate the next two eligible applicants
+chronological order before W1. Use the existing test Entry selection and
+nominate the next two eligible applicants
 below each Q cut, with separate WC proof. No names or points are preselected.
 A Main applicant may fall into Q without applying again. For a full field,
 003 needs 18 direct and 16 Q players plus two WCs, 004 needs 26 direct and
@@ -148,3 +148,33 @@ each Draw at its own week. The [#2084 Finals plan](https://github.com/Jasmetk0/s
 uses the actual winners. Compare Q + Main with [#2090](https://github.com/Jasmetk0/squash-tour-beta/pull/2090)
 only after results exist. W61 adoption and [#2091](https://github.com/Jasmetk0/squash-tour-beta/pull/2091)
 remain separate. No decision for 005/006 is implied.
+
+
+### HTTP procedure for the four-Edition copy
+
+Use the original v1 materialization and call `history-four` instead of
+`history` at step 2. This explicitly selects `fax_test_following.v1` in
+the new history Package. The original two-Edition command, plan and earlier
+Saved histories retain their own replay inputs. Never run both commands.
+Validate and Save slot 1 in YW30, 31, 32, 33 and 34 in order. YW32 includes
+001/002 Q and 004 Main in the same frozen slot. Main decisions cannot use
+their own later publication. The stored previous publication and tokens
+determine each new zero-point order. W1 carries forward YW33 in this copy.
+
+Run `draw` and `health` as before. Only the fields, WC decisions and draw seeds
+for 003/004 are frozen alongside the opening Draws. Check `prestart-review`
+before `native`. The two rows should have `covered_by_following_plan` true,
+no evidence issues and distinct publication fingerprints. After saving the
+native root, request `adoptions` as in step 6 before each adoption. Generate
+and adopt 001/002/003 in W1, then 004 in W2, each from its own Saved source.
+The canonical builder derives the bracket from the frozen field in the
+scheduled week and the ordinary Tour Save persists the adopted authority.
+A replay returns to that original source week.
+
+Use the native slots, result confirmation and explicit transition Save in
+each week through W4. The next missing histories are 005/006. Run
+`python -m pytest -s tests/api/test_fax_native_following.py` for the
+independent four-Edition HTTP/SQLite and cold restart check. It compares
+the complete participant sets and the canonical `ranking_points_awarded`
+used by #2090 against Q/Main results and Official. The completed-season
+summary itself requires a completed season.

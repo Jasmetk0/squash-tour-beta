@@ -28,6 +28,8 @@ EN úplný výsledkový los: 4 skuteční Q (Markus, Meligeni, Pozzi, Albano), 3
 | Q | 4 skutečné postupy a 1 skutečný LL; kapacita, plánované postupy, seedy, BYE a počet kol neověřeny |
 | Skutečný průběh | Skreče Menezes (R32) a Garner (QF) po zahájení hry; nejde o BYE ani WO |
 
+**Identita podkladu pro los (12. 12. 2026).** [Opravená vazba #1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json#L372). V původním exportu byl u této edice omylem milánský Muratti Time Indoor. Jeho údaje o 32 hráčích a osmi nasazeních nepoužívat jako druhé potvrzení brazilského losu. V opraveném exportu je vazba prázdná. Převázání existujícího zdroje nedokládá nominální kvóty ani formát Q.
+
 ### R — Dobový předpis
 
 Main výsledkově BO3 včetně F (6:2, 6:3), pozorovány tiebreaky. Vstupní statusy doloženy jen přepisem Main. Originální pravidla ATP 1991 pro Q, nasazení, entry, náhradníky/LL, tiebreaky a bodové výjimky nezískána. Nepřenášet současný ATP 250 ani pravidla 1992.

@@ -30,6 +30,8 @@ Oficiální ATP Main archiv přímo potvrzuje 4 Q (D. Perez, M. Schaffl, J. Cond
 
 Původní tisknutelný Main PDF a Q los nezískány; oficiální ATP HTML Main je dostupný. Důvod chybějícího seedu 6, jeho identita a případný vztah k LL nejsou doloženy. Pozorovaná geometrie nenahrazuje úplný nominální předpis.
 
+**Identita podkladu pro los (12. 12. 2026).** [Opravená vazba #1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json#L4303). Campionati Internazionali di Sicilia patří do Palerma. Původní export připojil podklad k Brisbane. Shoda 32 hráčů a osmi nominálních nasazení neprokazuje účast všech osmi nasazených. Převázání existujícího zdroje nedokládá nominální kvóty ani formát Q.
+
 ### R — Dobový předpis
 
 Main BO3 a tiebreaky včetně rozhodujícího setu SF doloženy oficiálním ATP výsledkovým archivem. Chybějící seed 6 nedokládá pravidlo pro jeho náhradu. Původní ATP 1991 pravidla losování, vstupu, nasazení, kvalifikace, náhradníků/LL a bodových výjimek nezískána. Nepřebírat pravidla 1992 ani moderního ATP.

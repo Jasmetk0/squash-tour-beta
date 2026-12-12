@@ -28,6 +28,8 @@ EN výsledkový los uvádí 3 WC, 4 Q, 1 LL; 24 ostatních pozic. WC finalista C
 | Q | 4 skuteční kvalifikanti a 1 skutečný LL; Q kapacita, plánované postupy, seedy, BYE a počet kol neověřeny |
 | Formát | Main výsledkově BO3 včetně F; pozorovány tiebreaky |
 
+**Identita podkladu pro los (12. 12. 2026).** [Opravená vazba #1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json#L414). Muratti Time Indoor patří milánské edici. V původním exportu byl doklad chybně u únorového Guarujá. Po opravě odpovídá počet 32 hráčů, osmi nasazení a žádného BYE. Převázání existujícího zdroje nedokládá nominální kvóty ani formát Q.
+
 ### R — Dobový předpis
 
 Main BO3 a skutečný výsledek F 6:1, 7:5 potvrzen dobovým italským tiskem. Originální pravidla ATP 1991 pro Q, nasazení, vstup, los, náhradníky/LL a bodové výjimky nezískána. Moderní legenda ani moderní kategorie ATP nejsou dobovým pravidlem.

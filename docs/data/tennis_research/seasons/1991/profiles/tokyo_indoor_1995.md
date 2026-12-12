@@ -30,6 +30,8 @@ Main R64/R32/R16/QF/SF/F (48 obsazených míst). LA Times 12.10. potvrzuje odehr
 
 Původní ATP Main odkaz nešel načíst; ITF metadata dostupná, původní Main/Q los nezískán. Pozorovaná geometrie nenahrazuje nominální předpis.
 
+**Identita podkladu pro los (12. 12. 2026).** [Opravená vazba #1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json#L4786). Seiko Super Tennis odpovídá 48 hráčům, 16 nasazením a 16 BYE v 64 pozicích. Původní přiřazení Holsten International se 32 hráči a bez BYE patří Berlínu. Převázání existujícího zdroje nedokládá nominální kvóty ani formát Q.
+
 ### R — Dobový předpis
 
 Main BO3 včetně F, tiebreaky i v rozhodujícím setu doloženy výsledkovým přepisem (např. R32 Matsuoka–Weiss). Dobová pravidla ATP 1991 pro losování, vstup, nasazení, kvalifikaci, náhradníky/LL a bodové výjimky nezískána. Nepřebírat pravidla 1992 ani moderního ATP.

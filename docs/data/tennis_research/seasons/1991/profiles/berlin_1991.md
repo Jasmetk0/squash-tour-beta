@@ -30,6 +30,8 @@ EN a SteveGtennis úplné Main přepisy shodně uvádějí 4 Q (Danie Visser, Ud
 
 Originální ATP Main odkaz nefunguje, úplný původní Main/Q los nezískán. Pozorovaná geometrie nenahrazuje úplný nominální předpis.
 
+**Identita podkladu pro los (12. 12. 2026).** [Opravená vazba #1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json#L4628). Podklad Holsten International odpovídá Berlínu (32 hráčů, osm nasazení, bez BYE). Původní přiřazení Seiko Super Tennis se 48 hráči a 16 BYE patří k Tokyo Indoor. Stejný týden ani halový povrch obě edice nerozlišují. Převázání existujícího zdroje nedokládá nominální kvóty ani formát Q.
+
 ### R — Dobový předpis
 
 Main BO3 a tiebreaky včetně rozhodujícího setu doloženy výsledkovým přepisem (např. R32 Volkov–Saceanu) a dobovým AP. Původní ATP 1991 pravidla losování, vstupu, nasazení, kvalifikace, náhradníků/LL a bodových výjimek nezískána. Nepřebírat pravidla 1992 ani moderního ATP.

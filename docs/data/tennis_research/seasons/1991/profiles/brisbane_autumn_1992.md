@@ -30,6 +30,8 @@ Dobové předturnajové AP 23.9. potvrzuje nominální Main32 a výslovně jmenu
 
 Originální Main/Q los nezískán. Pozorovaná geometrie nenahrazuje úplný nominální předpis.
 
+**Identita podkladu pro los (12. 12. 2026).** [Opravená vazba #1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json#L4261). Původní export připojil k Brisbane souběžné Palermo. Oba losy mají 32 hráčů. Italský podklad k ověření zdejšího nasazení nepoužívat. V opraveném exportu zůstává vazba prázdná. Převázání existujícího zdroje nedokládá nominální kvóty ani formát Q.
+
 ### R — Dobový předpis
 
 Main BO3 a tiebreaky doloženy úplnými přepisy a dobovým AP, včetně rozhodujícího tiebreaku R32. Změna prvního seedu mezi předturnajovým oznámením a skutečným losem nedokládá pravidlo náhrad. Původní ATP 1991 předpis losování, vstupu, nasazení, kvalifikace, náhradníků/LL a bodových výjimek nezískán. Nepřebírat pravidla 1992 ani moderního ATP.

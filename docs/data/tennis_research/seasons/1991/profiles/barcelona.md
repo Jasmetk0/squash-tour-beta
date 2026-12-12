@@ -20,6 +20,20 @@ R64/R32/R16/QF/SF/F. Dobový El País 9.–13.4. a La Vanguardia 9., 11., 14. a 
 
 Jde o dobový plán jednotlivého dne a skutečné termíny, nikoli úplný předturnajový harmonogram. Q plán, přesná okna prvních kol a přestávek otevřeny.
 
+### BCN91-H — kontrola průběžných pavouků, 12. 12. 2026
+
+Porovnání tří vydání La Vanguardie s úplným pavoukem pořadatele dává následující přírůstky. Jde o výsledky známé při vydání, nikoli o původní denní plán. Z každého sloupce se počítá pouze nově rozhodnutá dvojice. Osm BYE se v R64 nepočítá.
+
+| Stav v ranním vydání | Nové výsledky R64 | Nové výsledky R32 | Celkem rozhodnuto z prvních 40 dvojic |
+|---|---:|---:|---:|
+| 9. 4. po pondělí | 10 | 0 | 10 |
+| 10. 4. po úterý | 14 | 4 | 28 |
+| 11. 4. po středě | 0 | 12 | 40 |
+
+**Kontrola rozdílů v tisku.** El País 9. 4. zachycuje devět pondělních výsledků včetně Prpićova vítězství uvedeného před soupisem. V průběžném pavouku La Vanguardie je už navíc Steeb ve druhém kole. Konečný pavouk dokládá jeho postup přes Jelena na pozicích 5–6. Samotný kratší výčet nelze použít jako počet naplánovaných dvouher.
+
+**Překryv kol.** Při číslování 16 dvojic R32 shora od jedné uvádí vydání z 10. 4. výsledky dvojic 4, 8, 14 a 15. V prvních dvou případech nastupoval hráč s volným prvním kolem (nasazení 8 a 6). Další dvě dvojice tvořili čtyři vítězové z pondělního přehledu. Žádná nepotřebovala výsledek z úterního R64. El País 10. 4. jmenovitě potvrzuje úterní porážku šestého nasazeného Gómeze a výsledky obou dvojic bez BYE. Ohlášený středeční nástup nejvyšší osmičky zůstává samostatným dokladem o plánu. Příčinu odchylky zprávy neurčují.
+
 ### E — Vstup
 
 Předturnajové oznámení El País 4.4. počítalo s Forgetem jako seed 1 a Agassim jako seed 2; o Beckerově účasti se ještě jednalo. Dobový los 10.4. již uvádí Beckera 1, Forgeta 2 a Agassiho 3. Předběžné nasazení není finálním losem ani důkazem způsobu vstupu.
@@ -61,5 +75,6 @@ EN/FR a SteveGtennis uvádějí prize money $510 000. Oficiální retrospektiva 
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Torneo_God%C3%B3), [EN Main](https://en.wikipedia.org/wiki/1991_Torneo_God%C3%B3_%E2%80%93_Singles), [FR série](https://storage.googleapis.com/areq.net/lang/fr/Tournoi_de_tennis_de_Barcelone.html), [SteveGtennis kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991), [Tennis.esp.br](https://tennis.esp.br/torneios/barcelona?ano=1991&circuito=ATP) — sekundární kontrola Main56, značek a $510K. Bibliografie John Barrett ed., World of Tennis 1992, str. 118,127, ISBN 9780002184304, kniha nezískána.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtená iterace 2, řádky 64, nikoli originální pravidla.
 - [El País 4.4.1991, Rafael Carbonell, předturnajové oznámení](https://elpais.com/diario/1991/04/04/deportes/670716013_850215.html) — plán celé akce, ředitel, předběžné nasazení, rozpočet. [La Vanguardia 10.4.1991, str. 34, první sloupec a Cuadro de individuales](https://archivo.rctb1899.es/sites/default/files/press-document/document/lvg19910410-034.pdf) — vizuálně zkontrolován screenshot strany 0; explicitní BO3 mimo finále od 1971 a finální čísla nasazení.
+- BCN91-H — Vizuálně porovnány sloupce 1/32, 1/16 a 1/8 ve výše uvedených vydáních z 9., 10. a 11. 4. s [jednostránkovým losem RCTB](https://archivo.rctb1899.es/sites/default/files/draws/document/1991_individual.pdf#page=1). U El País z 9. 4. viz odstavec před oddílem *Resultados de ayer* i samotný soupis, u vydání z 10. 4. úvod a závěrečný soupis. Skóre mezi prameny není předmětem tohoto přepočtu.
 - Priorita: originální Q los, program a entry list, dobový rulebook a kompletní finanční rozpis. Bez vymyšlených hashů.
 

@@ -267,15 +267,15 @@ function nextRevision(
   reached.add(head)
   return revision
 }
-function sideLineage(branch: ArchiveBranchComparison, side: Side): Map<string, ArchiveComparisonRevisionSide> {
+function sideRevisions(branch: ArchiveBranchComparison, side: Side): Map<string, ArchiveComparisonRevisionSide> {
   const revisions = new Map<string, ArchiveComparisonRevisionSide>()
   for (const row of branch.revisions) {
     const value = row[side]
     if (value !== null) revisions.set(row.revision_id, value)
   }
-  const summary = branch[side]
-  if (revisions.size !== (summary?.revision_count ?? 0)) return invalid()
-  let head = summary?.saved_head_revision_id ?? null
+  return revisions
+}
+function requireLineage(head: string | null, revisions: Map<string, ArchiveComparisonRevisionSide>): void {
   let sequence = revisions.get(head ?? '')?.sequence ?? 0
   const reached = new Set<string>()
   while (head !== null) {
@@ -283,7 +283,13 @@ function sideLineage(branch: ArchiveBranchComparison, side: Side): Map<string, A
     head = revision.parent_revision_id
     sequence -= 1
   }
-  if (sequence !== 0 || reached.size !== revisions.size) return invalid()
+  if (sequence !== 0 || reached.size !== revisions.size) invalid()
+}
+function sideLineage(branch: ArchiveBranchComparison, side: Side): Map<string, ArchiveComparisonRevisionSide> {
+  const revisions = sideRevisions(branch, side)
+  const summary = branch[side]
+  if (revisions.size !== (summary?.revision_count ?? 0)) return invalid()
+  requireLineage(summary?.saved_head_revision_id ?? null, revisions)
   return revisions
 }
 function branchStatus(row: ArchiveBranchComparison): {status: string; reason: string} {
@@ -409,12 +415,33 @@ const resultRules: Rules<RunRestoreResult> = {
   preview_fingerprint: hash, before_fingerprint: hash, after_fingerprint: hash,
   replacement_command_id: commandId, review: value => matches(value, reviewRules)
 }
+type ReceiptOutcome = Pick<RunRestoreResult,
+  'mode' | 'status' | 'before_fingerprint' | 'after_fingerprint' | 'replacement_command_id'
+>
+function receiptOutcome(
+  request: RunRestoreConfirmRequest | RunRestoreReturnRequest, binding: RunRestoreBinding
+): ReceiptOutcome {
+  if ('reviewed_at' in request) {
+    assertRunRestoreConfirmRequest(request, binding)
+    const review = binding.review
+    return {
+      mode: 'replace_existing_run', status: 'restored',
+      before_fingerprint: review.target_fingerprint, after_fingerprint: review.candidate_fingerprint,
+      replacement_command_id: request.command_id
+    }
+  }
+  assertRunRestoreReturnRequest(request, binding)
+  const review = binding.review
+  return {
+    mode: 'return_run_backup', status: 'returned',
+    before_fingerprint: review.candidate_fingerprint, after_fingerprint: review.return_fingerprint,
+    replacement_command_id: request.replacement_command_id
+  }
+}
 export function assertRunRestoreReceipt(
   value: unknown, binding: RunRestoreBinding, request: RunRestoreConfirmRequest | RunRestoreReturnRequest
 ): RunRestoreReceipt {
-  const replacing = 'reviewed_at' in request
-  if (replacing) assertRunRestoreConfirmRequest(request, binding)
-  else assertRunRestoreReturnRequest(request, binding)
+  const outcome = receiptOutcome(request, binding)
   const receipt = checked<RunRestoreReceipt>(value, {
     schema_version: literal('admin_run_restore_result.v1'), operation_id: literal(binding.operation_id),
     result: item => matches(item, resultRules)
@@ -422,13 +449,9 @@ export function assertRunRestoreReceipt(
   const review = binding.review
   if (!sameFields(receipt.result.review, review)) invalid()
   const expected = {
-    mode: replacing ? 'replace_existing_run' : 'return_run_backup',
-    status: replacing ? 'restored' : 'returned', command_id: request.command_id,
+    ...outcome, command_id: request.command_id,
     run_id: review.run_id, archive_digest: review.archive_digest,
-    preparation_fingerprint: review.preparation_fingerprint, preview_fingerprint: binding.preview_fingerprint,
-    before_fingerprint: replacing ? review.target_fingerprint : review.candidate_fingerprint,
-    after_fingerprint: replacing ? review.candidate_fingerprint : review.return_fingerprint,
-    replacement_command_id: replacing ? request.command_id : request.replacement_command_id
+    preparation_fingerprint: review.preparation_fingerprint, preview_fingerprint: binding.preview_fingerprint
   }
   if (!sameFields(receipt.result, expected)) invalid()
   return receipt

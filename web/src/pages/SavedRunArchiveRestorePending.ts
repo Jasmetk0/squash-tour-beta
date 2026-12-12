@@ -35,9 +35,10 @@ const commonFields = ['schema_version', 'api_scope', 'stage']
 const pendingStages = new Set(['prepare', 'confirm', 'return'])
 
 function object(value: unknown): Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+  if (typeof value !== 'object' || value === null) {
     throw new Error('Invalid stored recovery control record.')
   }
+  if (Array.isArray(value)) throw new Error('Invalid stored recovery control record.')
   return value as Record<string, unknown>
 }
 function fields(value: Record<string, unknown>, expected: readonly string[]): void {
@@ -74,17 +75,21 @@ function readPrepare(item: Record<string, unknown>): RestoreStoredData {
   fields(item, [...commonFields, 'request'])
   return {stage: 'prepare', request: assertRunRestorePrepareRequest(item.request)}
 }
+function rejectedOperationId(value: unknown): string | null {
+  if (value === null) return null
+  if (typeof value !== 'string') throw new Error('Invalid rejected operation identity.')
+  if (!/^[0-9a-f]{64}$/.test(value)) throw new Error('Invalid rejected operation identity.')
+  return value
+}
 function readRejected(item: Record<string, unknown>): RestoreStoredData {
   fields(item, [...commonFields, 'request', 'code', 'operation_id', 'published'])
   if (typeof item.code !== 'string' || !/^[a-z][a-z0-9_]{0,127}$/.test(item.code)) {
     throw new Error('Invalid stored preparation rejection.')
   }
-  if (item.operation_id !== null && (typeof item.operation_id !== 'string' || !/^[0-9a-f]{64}$/.test(item.operation_id))) {
-    throw new Error('Invalid rejected operation identity.')
-  }
+  const operationId = rejectedOperationId(item.operation_id)
   if (typeof item.published !== 'boolean') throw new Error('Invalid publication observation.')
   return {stage: 'rejected', request: assertRunRestorePrepareRequest(item.request),
-    code: item.code, operation_id: item.operation_id, published: item.published}
+    code: item.code, operation_id: operationId, published: item.published}
 }
 function readReview(item: Record<string, unknown>): RestoreStoredData {
   fields(item, [...commonFields, 'binding'])
@@ -119,12 +124,16 @@ const readers = new Map<string, (item: Record<string, unknown>) => RestoreStored
   ['prepare', readPrepare], ['rejected', readRejected], ['review', readReview],
   ['confirm', readConfirm], ['restored', readRestored], ['return', readReturn], ['returned', readReturned]
 ])
-export function parseRestorePending(serialized: string): RestoreStoredRecord {
+function readStoredEnvelope(serialized: string): Record<string, unknown> {
   if (serialized.length > MAX_RESTORE_PENDING_CHARACTERS) throw new Error('Stored recovery record is too large.')
   const item = object(JSON.parse(serialized) as unknown)
   if (item.schema_version !== 'admin_run_restore_pending.v1' || item.api_scope !== RUN_RESTORE_API_SCOPE) {
     throw new Error('Stored recovery record belongs to a different API or version.')
   }
+  return item
+}
+export function parseRestorePending(serialized: string): RestoreStoredRecord {
+  const item = readStoredEnvelope(serialized)
   const reader = typeof item.stage === 'string' ? readers.get(item.stage) : undefined
   if (!reader) throw new Error('Unknown stored recovery stage.')
   return freeze({...reader(item), schema_version: 'admin_run_restore_pending.v1' as const, api_scope: RUN_RESTORE_API_SCOPE})

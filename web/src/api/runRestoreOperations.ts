@@ -112,22 +112,25 @@ function requireJson(response: Response, operationId: string): void {
   const mediaType = response.headers.get('Content-Type')?.split(';', 1)[0].trim().toLowerCase()
   if (mediaType !== 'application/json') throw new RunRestoreResponseError(operationId, response.status)
 }
-async function readReply(response: Response, request: TransportRequest): Promise<unknown> {
-  requireJson(response, request.operationId)
+async function readReplyValue(response: Response, operationId: string): Promise<unknown> {
   const limit = response.ok ? MAX_IMPORT_ARCHIVE_BYTES : MAX_ERROR_BYTES
-  let value: unknown
   try {
-    value = JSON.parse(await boundedText(response, limit)) as unknown
+    return JSON.parse(await boundedText(response, limit)) as unknown
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new RunRestoreResponseError(request.operationId, response.status)
+    throw new RunRestoreResponseError(operationId, response.status)
   }
-  if (!response.ok) {
-    let detail: RunRestoreErrorDetail
-    try {detail = assertRunRestoreError(value, request.operationId)}
-    catch {throw new RunRestoreResponseError(request.operationId, response.status)}
-    throw new RunRestoreOperationError(response.status, detail)
-  }
+}
+function rejectReply(response: Response, value: unknown, operationId: string): never {
+  let detail: RunRestoreErrorDetail
+  try {detail = assertRunRestoreError(value, operationId)}
+  catch {throw new RunRestoreResponseError(operationId, response.status)}
+  throw new RunRestoreOperationError(response.status, detail)
+}
+async function readReply(response: Response, request: TransportRequest): Promise<unknown> {
+  requireJson(response, request.operationId)
+  const value = await readReplyValue(response, request.operationId)
+  if (!response.ok) rejectReply(response, value, request.operationId)
   if (response.status !== request.expectedStatus) {
     throw new RunRestoreResponseError(request.operationId, response.status)
   }
@@ -202,35 +205,42 @@ export async function reviewRunRestore(
   })
   return checkedPreparation(controlRequest(binding.operation_id, 'review', body), binding, signal)
 }
+type CommandContract<Command extends object, Result> = Readonly<{
+  suffix: 'confirm' | 'return-preview' | 'return'
+  request: (value: unknown, binding: RunRestoreBinding) => Command
+  reply: (value: unknown, binding: RunRestoreBinding, request: Command) => Result
+}>
+async function sendBoundCommand<Command extends object, Result>(
+  original: RunRestoreBinding, originalRequest: Command,
+  contract: CommandContract<Command, Result>, signal?: AbortSignal
+): Promise<Result> {
+  const binding = copyBinding(original)
+  const request = {...contract.request(originalRequest, binding)}
+  const body = commandBody(request)
+  await verifyBinding(binding)
+  return checkedReply(controlRequest(binding.operation_id, contract.suffix, body),
+    value => contract.reply(value, binding, request), signal)
+}
 /** No File or review call: exact receipt-first retry still works after the bundle is gone. */
 export async function confirmRunRestore(
   original: RunRestoreBinding, originalRequest: RunRestoreConfirmRequest, signal?: AbortSignal
 ): Promise<RunRestoreReceipt> {
-  const binding = copyBinding(original)
-  const request = {...assertRunRestoreConfirmRequest(originalRequest, binding)}
-  const body = commandBody(request)
-  await verifyBinding(binding)
-  return checkedReply(controlRequest(binding.operation_id, 'confirm', body),
-    value => assertRunRestoreReceipt(value, binding, request), signal)
+  return sendBoundCommand(original, originalRequest, {
+    suffix: 'confirm', request: assertRunRestoreConfirmRequest, reply: assertRunRestoreReceipt
+  }, signal)
 }
 export async function previewRunRestoreReturn(
   original: RunRestoreBinding, originalRequest: RunRestoreReturnPreviewRequest, signal?: AbortSignal
 ): Promise<RunRestoreReturnPreview> {
-  const binding = copyBinding(original)
-  const request = {...assertRunRestoreReturnPreviewRequest(originalRequest, binding)}
-  const body = commandBody(request)
-  await verifyBinding(binding)
-  return checkedReply(controlRequest(binding.operation_id, 'return-preview', body),
-    value => assertRunRestoreReturnPreview(value, binding, request), signal)
+  return sendBoundCommand(original, originalRequest, {
+    suffix: 'return-preview', request: assertRunRestoreReturnPreviewRequest, reply: assertRunRestoreReturnPreview
+  }, signal)
 }
 /** Return uses the replacement's candidate fingerprint, never a later current-state observation. */
 export async function returnRunRestoreBackup(
   original: RunRestoreBinding, originalRequest: RunRestoreReturnRequest, signal?: AbortSignal
 ): Promise<RunRestoreReceipt> {
-  const binding = copyBinding(original)
-  const request = {...assertRunRestoreReturnRequest(originalRequest, binding)}
-  const body = commandBody(request)
-  await verifyBinding(binding)
-  return checkedReply(controlRequest(binding.operation_id, 'return', body),
-    value => assertRunRestoreReceipt(value, binding, request), signal)
+  return sendBoundCommand(original, originalRequest, {
+    suffix: 'return', request: assertRunRestoreReturnRequest, reply: assertRunRestoreReceipt
+  }, signal)
 }

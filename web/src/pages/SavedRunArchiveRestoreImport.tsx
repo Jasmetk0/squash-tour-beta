@@ -115,21 +115,27 @@ function decisionIncomplete(state: SavedRunArchiveRestoreState): boolean {
   if (!state.operator.trim()) return true
   return !state.reason.trim()
 }
+function recoveryIntent(state: SavedRunArchiveRestoreState, l: RestoreText, returning: boolean) {
+  if (returning) return {
+    action: state.returnToBackup, legend: l.returnAudit, consent: l.returnConsent, submit: l.returnConfirm
+  }
+  return {action: state.confirm, legend: l.audit, consent: l.consent, submit: l.confirm}
+}
 function RecoveryForm({state, l, disabled, returning}: ViewProps & {returning: boolean}): JSX.Element {
-  const action = returning ? state.returnToBackup : state.confirm
-  return <form onSubmit={event => {event.preventDefault(); void action()}}>
+  const intent = recoveryIntent(state, l, returning)
+  return <form onSubmit={event => {event.preventDefault(); void intent.action()}}>
     <fieldset disabled={disabled}>
-      <legend>{returning ? l.returnAudit : l.audit}</legend>
+      <legend>{intent.legend}</legend>
       <label>{l.operator}{' '}<input required maxLength={160} value={state.operator}
         onChange={event => state.changeAudit('operator', event.target.value)}/></label>
       <label>{l.reason}{' '}<textarea required maxLength={1000} value={state.reason}
         onChange={event => state.changeAudit('reason', event.target.value)}/></label>
       <label><input type="checkbox" checked={state.consent}
         onChange={event => state.changeConsent(event.target.checked)}/>{' '}
-        {returning ? l.returnConsent : l.consent}</label>
+        {intent.consent}</label>
     </fieldset>
     <button type="submit" disabled={disabled || decisionIncomplete(state)}>
-      {returning ? l.returnConfirm : l.confirm}</button>
+      {intent.submit}</button>
   </form>
 }
 function PreparedReview(props: ViewProps): JSX.Element | null {
@@ -143,8 +149,10 @@ function PreparedReview(props: ViewProps): JSX.Element | null {
       <RecoveryBlockers items={preview.blockers} l={l}/>
       {preview.same_run_comparison ? <SavedRunArchiveComparison comparison={preview.same_run_comparison}/> :
         <p role="status">{l.comparisonUnavailable}</p>}
-      {preview.can_replace && <p role="status">{l.allowed}</p>}
-      {preview.can_replace && <RecoveryForm {...props} returning={false}/>}
+      {preview.can_replace && <>
+        <p role="status">{l.allowed}</p>
+        <RecoveryForm {...props} returning={false}/>
+      </>}
     </div>}
   </div>
 }
@@ -155,8 +163,10 @@ function ReturnReview(props: ViewProps): JSX.Element {
     <button type="button" disabled={disabled} onClick={() => void state.previewReturn()}>{l.returnPreview}</button>
     {preview && <div>
       <RecoveryBlockers items={preview.blockers} l={l}/>
-      {preview.can_return && <p role="status">{l.returnAllowed}</p>}
-      {preview.can_return && <RecoveryForm {...props} returning/>}
+      {preview.can_return && <>
+        <p role="status">{l.returnAllowed}</p>
+        <RecoveryForm {...props} returning/>
+      </>}
     </div>}
   </div>
 }
@@ -192,6 +202,16 @@ function interactionDisabled(state: SavedRunArchiveRestoreState, disabled: boole
   return state.pending.error !== null
 }
 
+function RecoveryFeedback({state, l}: ViewProps): JSX.Element {
+  return <>
+    {state.busy && <p role="status">{l[state.busy]}</p>}
+    {state.pending.error && <p role="alert" className="error">{l.storage} {state.pending.error}</p>}
+    {state.error && <p role="alert" className="error">{state.error}</p>}
+    {state.pending.record?.stage === 'rejected' && <p role="status">
+      {l.rejected} <code>{state.pending.record.code}</code></p>}
+  </>
+}
+
 export function SavedRunArchiveRestoreImport(props: SavedRunArchiveRestoreProps): JSX.Element | null {
   const {language} = useLanguage()
   const l = restoreTexts[language]
@@ -205,11 +225,7 @@ export function SavedRunArchiveRestoreImport(props: SavedRunArchiveRestoreProps)
     <p>{l.scope}</p><p>{l.backup}</p><p>{l.draft}</p>
     <StoredOperations {...view}/>
     <OperationIdentity {...view}/>
-    {state.busy && <p role="status">{l[state.busy]}</p>}
-    {state.pending.error && <p role="alert" className="error">{l.storage} {state.pending.error}</p>}
-    {state.error && <p role="alert" className="error">{state.error}</p>}
-    {state.pending.record?.stage === 'rejected' && <p role="status">
-      {l.rejected} <code>{state.pending.record.code}</code></p>}
+    <RecoveryFeedback {...view}/>
     <PreparationControls {...view} source={props.source}/>
     <PendingPreparation {...view}/>
     <PendingCommand {...view}/>

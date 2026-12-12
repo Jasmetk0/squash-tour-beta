@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"us-open-1990","coverage":"| 1990 | [US Open](#us-open-1990) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
+<!-- tennis-profile {"anchor":"us-open-1990","coverage":"| 1990 | [US Open](#us-open-1990) | ✓ | ✓ | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (3/9; H/E/D/R/B/P) |","summary":null} -->
 ## US Open 1990
 
 **Stav: ROZPRACOVÁNO**
@@ -7,9 +7,13 @@
 
 110. US Open Tennis Championships, USTA National Tennis Center, Flushing Meadows, Queens, New York, USA. Venkovní tvrdý povrch DecoTurf II (dobový AP/Observer 29.8.1990, vizuálně ověřený dokument). Grand Slam, nikoli ATP Championship Series. Stabilní ID grand_slam_us_open, ATP ID 560, ITF M-SL-USA-01A-1990. America/New_York, EDT UTC−04. Pořadatel USTA doložen dobovým oznámením divokých karet. Nepoužívat pozdější název Billie Jean King National Tennis Center ani tehdy ještě neexistující Arthur Ashe Stadium.
 
-### T/H — Termíny a program
+### T — Plánovaná okna soutěží
 
-ITF a dobový AP shodně Main 27.8.–9.9.1990 místně. Významný přímý dobový doklad: AP/Cayman Compass 21.8. výslovně plánuje kvalifikační zápasy 22.–25.8. v souvislosti s oznámením devíti kvalifikačních WC. LA Times 27.8. a Cayman Compass 28.8. potvrzují skutečný pondělní start Main. Observer 29.8. dokládá již uskutečněné R128; Washington Post 6.9. potvrzuje QF 5.9., LA Times 8.9. plán obou mužských SF na 8.9., Washington Post 9.9. jejich skutečné dokončení 8.9., UPI 9.9. skutečnou nedělní F 9.9. Úplná nominální okna R128/R64/R32/R16/QF/SF/F, jednotlivé Q fáze, přestávky a hodiny neověřeny. Nepřenášet současný program ani ženský Q termín 22.–26.8. z WTA archivu na muže.
+**Doloženo při revizi 12. 12. 2026.** Předturnajové [oznámení AP z 21. srpna](https://www.caymancompass.com/1990/08/21/sports-in-short) uvedené v Z (ř. 57–59) vymezuje mužskou kvalifikaci na 22.–25. 8. a Main na 27. 8.–9. 9. 1990 místního času. Oba intervaly byly oznámeny před zahájením kvalifikace. Tím jsou doloženy čtyři hranice požadované pro T. Nelze z nich vyčíst rozložení kol ani účel dne mezi fázemi.
+
+### H — Harmonogram kol a skutečný průběh
+
+ITF uvádí stejné okno Main. LA Times 27.8. a Cayman Compass 28.8. potvrzují skutečný pondělní start Main. Observer 29.8. dokládá již uskutečněné R128; Washington Post 6.9. potvrzuje QF 5.9., LA Times 8.9. plán obou mužských SF na 8.9., Washington Post 9.9. jejich skutečné dokončení 8.9., UPI 9.9. skutečnou nedělní F 9.9. Úplná nominální okna R128/R64/R32/R16/QF/SF/F, jednotlivé Q fáze, přestávky a hodiny neověřeny. Nepřenášet současný program ani ženský Q termín 22.–26.8. z WTA archivu na muže.
 
 ### E/D — Vstup a struktura
 

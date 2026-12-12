@@ -65,20 +65,24 @@ def test_rank_operator_is_deterministic_and_exclusive(monkeypatch):
         allocate(pool[:64], ("A", "B"))
 
 
-def initial(folder):
+def initial(folder, *, overlap=False):
     ref, l2, db = (folder / f"{label}.sqlite" for label in ("seed", "l2", "l5"))
-    seed = json.loads(run(folder, "seed", "fax_seed", ref, "--population", "1040", "--pair", "--chain")[-1])
-    assert seed["selected"] == sorted(EVENT_WEEK)
+    from beta_engine.experiment_gen2.fax_windows import OVERLAP_WEEKS
+
+    option = "--overlap" if overlap else "--chain"
+    flags = {"overlap": True} if overlap else {"chain": True}
+    seed = json.loads(run(folder, "seed", "fax_seed", ref, "--population", "1040", "--pair", option)[-1])
+    assert seed["selected"] == sorted(OVERLAP_WEEKS if overlap else EVENT_WEEK)
     print(json.dumps({"seed": seed}), flush=True)
     run(folder, "extract", "season", "l2-replay", ref, l2, "--start-seq", "1000",
         "--compress", "--log", folder / "l2.jsonl")
-    migration = json.loads(run(folder, "migrate", "season", "l5-migrate", l2, db, chain=True)[-1])
+    migration = json.loads(run(folder, "migrate", "season", "l5-migrate", l2, db, **flags)[-1])
     assert migration["revision_id"] == seed["revision"]
     root, reports = migration["root"], {}
     for phase in ("prepare", "draw", "reject", "adopt", "recover", "partial", "play", "publish"):
         reports[phase] = item = json.loads(run(
             folder, phase, "fax_saved", phase, db,
-            workers=phase in {"prepare", "draw", "partial", "play"}, chain=True,
+            workers=phase in {"prepare", "draw", "partial", "play"}, **flags,
         )[-1])
         assert item["start"] == root
         root = item["end"]

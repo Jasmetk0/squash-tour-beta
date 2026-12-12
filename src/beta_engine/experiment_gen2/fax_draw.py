@@ -93,7 +93,8 @@ def materialize(rt, event, applications, commands, rows):
         raise ValueError("Q changed the closed Main cut")
     cmd = commands[qualify]
     wild = field.below_qualification_cut_player_ids[: field.capacity.wild_card_slots]
-    if list(wild) != cmd.data["wild_cards"][eid] or len(wild) != event.wild_cards:
+    choices = cmd.data["fax-qualification"] if cmd.action == "fax-window" else cmd.data
+    if list(wild) != choices["wild_cards"][eid] or len(wild) != event.wild_cards:
         raise ValueError("WC decision differs from the reviewed reserve order")
     when = position(rt, qualify)
     life = rt.lifecycle.get(when.ordinal) or rt.history_at(when.ordinal)[0]
@@ -190,7 +191,7 @@ def _text(data):
 def adoption_input(rt, eid):
     week = rt.cp.week.week
     if (
-        rt.fax.stages.get(week) != "fax-draw"
+        "fax-draw" not in rt.fax.operations(week)
         or rt.cp.week != position(rt, week)
         or eid not in rt.fax.ids(week + 1)
         or f"fax-w{week}" not in rt.receipt_ids

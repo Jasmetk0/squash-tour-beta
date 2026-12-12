@@ -40,3 +40,38 @@ def select(adapter, selected, *, enabled):
     if adapter != LEGACY or selected not in legacy:
         raise ValueError("Unexpected FAX selection")
     return False
+
+
+# W19 contains four decisions and the notice for a fifth target. W20 has
+# decisions for three later targets before playing both of its own Editions.
+OVERLAP = {13: (17, 18), 20: (26, 27), 24: (32,), 25: (33,), 26: (34, 35), 27: (36,)}
+OVERLAP_WEEKS = {
+    f"FAX-ACCEPT-WT-{n:03}": target for target, numbers in OVERLAP.items() for n in numbers
+}
+
+
+def concurrent(targets):
+    """At most one target per operation, with any number of Editions for that target."""
+    schedule = {}
+    for target in targets:
+        for week, name in windows((target,)).items():
+            due = schedule.setdefault(week, {})
+            if name in due:
+                raise ValueError("A target may occur only once in the decision calendar")
+            due[name] = target
+    return dict(sorted(schedule.items()))
+
+
+def single_action(group):
+    return next(iter(group)) if len(group) == 1 else "fax-window"
+
+
+def checked_parts(due, action, data):
+    if not due or action != single_action(due):
+        raise ValueError("FAX operation is outside its reviewed stage")
+    parts = data if action == "fax-window" else {action: data}
+    if set(parts) != set(due) or any(type(value) is not dict for value in parts.values()):
+        raise ValueError("A simultaneous FAX decision must include every due operation exactly once")
+    if parts.get("fax-draw"):
+        raise ValueError("A FAX draw cannot provide its own inputs")
+    return parts

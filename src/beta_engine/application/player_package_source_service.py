@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections import Counter
+import math
 from copy import deepcopy
 from typing import Any, Callable
 from uuid import uuid4
@@ -16,10 +16,12 @@ from uuid import uuid4
 from pydantic import ValidationError
 from sqlalchemy import select, text
 
+from beta_engine.application.player_package_source_review import (
+    _issue, _pydantic_issues, review_stage_rows, source_identity,
+)
 from beta_engine.domain.player_packages import inspect_player_entity
 from beta_engine.domain.run_packages import (
     CanonicalPackageDocument,
-    PackageEntity,
     canonical_hash,
 )
 from beta_engine.infrastructure.db.player_package_sources import (
@@ -60,6 +62,8 @@ def _check_json_depth(value: Any) -> None:
                 raise PlayerPackageSourceError(
                     "invalid_unicode", "JSON text contains an unpaired Unicode surrogate"
                 ) from exc
+        elif isinstance(current, float) and not math.isfinite(current):
+            raise PlayerPackageSourceError("invalid_json", "JSON numbers must be finite")
         elif isinstance(current, dict):
             for key, child in current.items():
                 pending.extend(((key, depth + 1), (child, depth + 1)))
@@ -79,14 +83,6 @@ def _json(value: Any) -> str:
         ) from exc
     except (TypeError, ValueError) as exc:
         raise PlayerPackageSourceError("invalid_json", str(exc)) from exc
-
-
-def _issue(code: str, field: str | None, message: str, **location) -> dict:
-    return {
-        "code": code, "field": field, "message": message,
-        "row_number": location.get("row_number"), "sheet": location.get("sheet"),
-        "scope": location.get("scope", "row" if location.get("row_number") is not None else "document"),
-    }
 
 
 def _duplicate_keys(pairs):
@@ -116,46 +112,6 @@ def _parse_json(data: bytes) -> dict:
             "issues": [_issue("invalid_json", None, str(exc))],
             "metadata_present": True,
         }
-
-
-def _raw_entity_issues(value: Any, **location) -> list[dict]:
-    """Reject raw envelope coercions before generic Pydantic parsing."""
-    if not isinstance(value, dict):
-        return []
-    issues = []
-    if type(value.get("entity_schema_version", 1)) is not int:
-        issues.append(_issue(
-            "integer_type", "entity_schema_version",
-            "Entity schema version must be an integer, not boolean or text", **location
-        ))
-    if type(value.get("valid", True)) is not bool:
-        issues.append(_issue(
-            "bool_type", "valid", "The valid flag must be a boolean", **location
-        ))
-    references = value.get("references", [])
-    if isinstance(references, (list, tuple)):
-        for index, reference in enumerate(references):
-            if (
-                isinstance(reference, dict)
-                and type(reference.get("minimum_schema_version", 1)) is not int
-            ):
-                issues.append(_issue(
-                    "integer_type", f"references.{index}.minimum_schema_version",
-                    "Reference schema version must be an integer, not boolean or text",
-                    **location,
-                ))
-    return issues
-
-
-def _pydantic_issues(exc: ValidationError, prefix: str = "", **location) -> list[dict]:
-    return [
-        _issue(
-            "invalid_" + error["type"],
-            ".".join(filter(None, (prefix, ".".join(str(p) for p in error["loc"])))),
-            error["msg"], **location,
-        )
-        for error in exc.errors(include_url=False)
-    ]
 
 
 class PlayerPackageSourceService:
@@ -488,36 +444,6 @@ class PlayerPackageSourceService:
             previous = version
         return versions
 
-    @staticmethod
-    def _location(state: dict, index: int) -> dict:
-        rows = state.get("rows", [])
-        candidate = state.get("document") or {}
-        entities = candidate.get("entities", [])
-        entity = entities[index] if index < len(entities) else None
-        source_id = entity.get("source_entity_id") if isinstance(entity, dict) else None
-        matches = [
-            row for row in rows
-            if source_id is not None
-            and isinstance(row.get("entity"), dict)
-            and row["entity"].get("source_entity_id") == source_id
-        ]
-        if len(matches) == 1:
-            row = matches[0]
-        elif state["revision"] == 1:
-            # Export order metadata may restore a different candidate order
-            # from physical spreadsheet rows. Never confuse those coordinates.
-            indexed = [row for row in rows if row.get("entity_index") == index]
-            if len(indexed) == 1:
-                row = indexed[0]
-            else:
-                entity_rows = [row for row in rows if isinstance(row.get("entity"), dict)]
-                row = entity_rows[index] if index < len(entity_rows) else {}
-        else:
-            # After an explicit JSON replacement, an unmatched/ambiguous name
-            # has no truthful original cell location.
-            row = {}
-        return {"row_number": row.get("row_number"), "sheet": row.get("sheet")}
-
     def _preview_in_session(
         self, session, state: dict, selected_entity_ids, allow_drafts: bool
     ) -> dict:
@@ -525,7 +451,6 @@ class PlayerPackageSourceService:
             raise PlayerPackageSourceError("invalid_selection", "allow_drafts must be boolean")
         raw = state.get("document")
         global_issues = []
-        row_reviews = []
         entities = []
         envelope = None
         if not isinstance(raw, dict):
@@ -553,11 +478,8 @@ class PlayerPackageSourceService:
             except ValueError as exc:
                 global_issues.append(_issue("invalid_manifest", None, str(exc)))
 
-        ids = [
-            entity.get("source_entity_id") if isinstance(entity, dict) else None
-            for entity in entities
-        ]
-        counts = Counter(value for value in ids if isinstance(value, str))
+        ids = [source_identity(entity) for entity in entities]
+        known_ids = {source_id for source_id in ids if source_id is not None}
         if selected_entity_ids is None:
             selected = list(dict.fromkeys(value for value in ids if isinstance(value, str)))
             select_all = True
@@ -572,75 +494,17 @@ class PlayerPackageSourceService:
                 )
             selected = list(selected_entity_ids)
             select_all = False
-        unknown = set(selected) - set(counts)
+        unknown = set(selected) - known_ids
         if unknown:
             global_issues.append(_issue(
                 "unknown_selection", "selected_entity_ids",
                 "Selection contains an unknown source entity",
             ))
-        selected_set = set(selected)
-        selected_models = []
-        selected_blocked = False
-        for index, raw_entity in enumerate(entities):
-            source_id = ids[index]
-            location = self._location(state, index)
-            issues = _raw_entity_issues(raw_entity, **location)
-            missing = []
-            model = None
-            try:
-                model = PackageEntity.model_validate(raw_entity)
-                inspection = inspect_player_entity(model)
-                issues.extend(
-                    _issue(issue.code, issue.path, issue.message, **location)
-                    for issue in inspection.issues
-                )
-                missing = list(inspection.missing_fields)
-                if not model.valid:
-                    issues.append(_issue(
-                        "invalid_bundle", "valid", "This definition is marked invalid", **location
-                    ))
-            except ValidationError as exc:
-                issues.extend(_pydantic_issues(exc, **location))
-            except (TypeError, ValueError) as exc:
-                issues.append(_issue("invalid_entity", None, str(exc), **location))
-            if isinstance(source_id, str) and counts[source_id] > 1:
-                issues.append(_issue(
-                    "duplicate_source_identity", "source_entity_id",
-                    "Every row with this source identity is in conflict", **location
-                ))
-            if state["revision"] == 1:
-                issues.extend(
-                    deepcopy(issue) for issue in state.get("issues", [])
-                    if issue.get("row_number") is not None
-                    and issue.get("row_number") == location["row_number"]
-                    and issue.get("sheet") == location["sheet"]
-                )
-            status = "invalid" if issues else ("draft" if missing else "ready")
-            is_selected = select_all or source_id in selected_set
-            row_reviews.append({
-                "entity_index": index, "source_entity_id": source_id,
-                **location, "selected": is_selected, "status": status,
-                "missing_fields": missing, "issues": issues,
-            })
-            if is_selected:
-                if issues or (missing and not allow_drafts) or model is None:
-                    selected_blocked = True
-                else:
-                    selected_models.append(model)
-
-        # A malformed physical row with no candidate entity cannot silently
-        # disappear when the default "all" selection is used.
-        for issue in state.get("issues", []):
-            covered = any(
-                row["row_number"] == issue.get("row_number")
-                and row["sheet"] == issue.get("sheet")
-                for row in row_reviews
-            )
-            if (
-                issue.get("scope") == "document" or issue.get("row_number") is None
-                or (select_all and not covered)
-            ):
-                global_issues.append(deepcopy(issue))
+        rows = review_stage_rows(state, entities, selected, select_all, allow_drafts)
+        global_issues.extend(rows.global_issues)
+        row_reviews = rows.rows
+        selected_models = rows.selected_models
+        selected_blocked = rows.selected_blocked
         source = None
         source_fingerprint = None
         if envelope is not None and not global_issues and not selected_blocked:

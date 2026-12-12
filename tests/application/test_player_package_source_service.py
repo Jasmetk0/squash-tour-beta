@@ -577,3 +577,85 @@ def test_unpaired_surrogate_field_revision_does_not_write(tmp_path):
         )
     assert counts(service) == before
     assert service.get_stage(stage["stage_id"]) == stage
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("bad_id", [{"malformed": 1}, ["malformed"], 17, True])
+def test_malformed_identity_cannot_break_independent_partial_publication(tmp_path, bad_id):
+    service = service_at(tmp_path / "source.db")
+    source = source_document()
+    source["entities"][1]["source_entity_id"] = bad_id
+    stage = service.create_stage(source, "json")
+    before = counts(service)
+
+    all_rows = service.preview_stage(stage["stage_id"])
+    assert not all_rows["can_publish"]
+    assert all_rows["rows"][1]["status"] == "invalid"
+    assert all_rows["rows"][1]["selected"] is True
+    assert all_rows["rows"][1]["source_entity_id"] is None
+    assert any(issue["field"] == "source_entity_id" for issue in all_rows["rows"][1]["issues"])
+
+    valid_id = source["entities"][0]["source_entity_id"]
+    selected = service.preview_stage(stage["stage_id"], [valid_id])
+    assert selected["can_publish"]
+    assert selected["rows"][1]["selected"] is False
+    assert counts(service) == before
+    published = publish(service, stage["stage_id"], selected=[valid_id])
+    assert [entity["source_entity_id"] for entity in published["document"]["entities"]] == [valid_id]
+    assert service.get_stage(stage["stage_id"])["document"] == source
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("token", ["1e9999", "-1e9999", "NaN", "Infinity"])
+def test_nonfinite_json_upload_is_persisted_as_repairable_document_error(tmp_path, token):
+    service = service_at(tmp_path / "source.db")
+    stage = service.create_stage(('{"provenance":{"value":' + token + '}}').encode("utf-8"), "json")
+    assert stage["document"] is None
+    assert stage["issues"][0]["code"] == "invalid_json"
+    assert stage["issues"][0]["scope"] == "document"
+    assert counts(service) == (1, 1, 0, 0)
+    assert service.get_stage(stage["stage_id"]) == stage
+    assert not service.preview_stage(stage["stage_id"])["can_publish"]
+
+    repaired = service.revise_stage(stage["stage_id"], 1, document=source_document())
+    assert repaired["revision"] == 2
+    assert service.preview_stage(stage["stage_id"])["can_publish"]
+
+
+@pytest.mark.pr_critical
+def test_duplicate_csv_coordinates_follow_entity_order_and_never_guess_after_repair(tmp_path):
+    from beta_engine.application.player_package_tabular import export_player_table
+
+    source = source_document()
+    shared_id = source["entities"][0]["source_entity_id"]
+    source["entities"][1]["source_entity_id"] = shared_id
+    source["entities"][1]["payload"]["height_cm"] = -1
+    independent = deepcopy(source["entities"][0])
+    independent["source_entity_id"] = "independent"
+    source["entities"].append(independent)
+    records = list(csv.reader(io.StringIO(export_player_table(source, "csv").decode("utf-8"), newline="")))
+    records[2:] = reversed(records[2:])
+    stream = io.StringIO(newline="")
+    csv.writer(stream, lineterminator="\r\n").writerows(records)
+    service = service_at(tmp_path / "source.db")
+    stage = service.create_stage(stream.getvalue().encode("utf-8"), "csv")
+
+    preview = service.preview_stage(stage["stage_id"], ["independent"])
+    assert preview["can_publish"]
+    assert [row["row_number"] for row in preview["rows"]] == [5, 4, 3]
+    assert all(
+        any(issue["code"] == "duplicate_source_identity" and issue["row_number"] == row["row_number"]
+            for issue in row["issues"])
+        for row in preview["rows"][:2]
+    )
+    assert any(issue["field"] == "height_cm" and issue["row_number"] == 4 for issue in preview["rows"][1]["issues"])
+    assert preview["rows"][2]["status"] == "ready"
+
+    repaired = deepcopy(stage["document"])
+    repaired["entities"][1]["source_entity_id"] = "repaired"
+    repaired["entities"][1]["payload"]["height_cm"] = 180
+    service.revise_stage(stage["stage_id"], 1, document=repaired)
+    after = service.preview_stage(stage["stage_id"])
+    assert after["can_publish"]
+    assert [row["row_number"] for row in after["rows"]] == [None, None, 3]
+    assert all(row["status"] == "ready" for row in after["rows"])

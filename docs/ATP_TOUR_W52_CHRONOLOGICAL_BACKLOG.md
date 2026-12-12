@@ -174,7 +174,7 @@ U 75 výskytů #1891 souhlasí součet značek včetně neoznačených s počtem
 | Q a WC | Počty Q se shodují v 71 případech. U Monte Carla podle jednotlivých pozic, hlavička se liší. WC se liší v 25 případech, z toho ve 24 je jich v profilu více a v Monte Carlu méně. Starší srovnání uvnitř #1891 uvádí 21 rozdílů WC. Navíc jsou tu Estoril, Itaparica, Janov a Memphis. |
 | LL a SE | LL se liší v Båstadu a Tokiu. SE jsou v pěti profilech navíc (`eastbourne`, `kitzbuhel`, `rome`, `singapore_march_1992`, `sydney_2019`). Tři z těchto rozdílů se překrývají s WC. |
 | Tři neúplné rozpady | San Marino a Toulouse nemají přiřazení u jednotlivých hráčů, São Paulo má rozpor u LL č. 7. Nepřevádět chybějící údaje na nuly. |
-| Nasazení | Ve 13 edicích chybí celkem 16 čísel proti počtu nasazení v #1891. Každý profil a jeho otevřená položka nyní odkazují na kontrolu. Priorita pro revizní losy je Båstad č. 5, San Francisco č. 7, Rosmalen č. 7 a Sydney Indoor č. 11 a 14. Absence čísla v datech sama neprokazuje odstoupení. |
+| Nasazení | Ze 73 porovnatelných seznamů je 13 kratších celkem o 16 položek. V dalším losu, Palermu, se i při plné délce opakuje č. 3 a chybí č. 4. Zbývajících 59 má úplnou číselnou řadu. Priorita pro revizní losy je Båstad č. 5, San Francisco č. 7, Rosmalen č. 7 a Sydney Indoor č. 11 a 14. Absence čísla v datech sama neprokazuje odstoupení. |
 
 ### 1991 — souběžné turnaje a dvojí značení
 
@@ -240,6 +240,22 @@ Pro zopakování se počítá jedno místo v Main jednou, včetně nasazených W
 - Obě SE v Lyonu navazují na finále v Berlíně a Tel Avivu. Třetí v Búzios navazuje na semifinále druhého Guarujá. Ani tyto tři případy neprokazují tehdejší obecné podmínky SE.
 
 **Dřívější pořadí kontroly (před doplněním Charlotte).** Po kontrole geometrie všech 41 zbývala v samostatné frontě ATP 1991 podrobná práce s prameny pro 24 edic. V pořadí inventury jsou to Madrid, Hamburk, Bologna, Florencie, Londýn, Rosmalen, Janov, Båstad, Gstaad, Stuttgart Outdoor, Hilversum, Montréal, Kitzbühel, Praha, Indianapolis, Long Island, Brisbane, Palermo, Atény, Sydney Indoor, Tokyo Indoor, Stockholm, Paříž a São Paulo. Nejprve hledat původní Q/Main losy a bulletiny v pěti případech bez rozpisu vstupů a dobové tabulky pro čtyři mezery bodování. U ostatních edic dál vést položky ze souborů `open`.
+
+### Nasazení, změny programu a odměny ve Francii a Itálii, 12. 12. 2026
+
+**Nasazení 1990.** [Kontrola 73 srovnatelných seznamů v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/fd6beaaad53755404b328a96ff261cffe1a31251/docs/data/tennis_research/season_rules/1990-2002/entry_acceptance_audit.md) rozlišuje 59 úplných řad, 13 kratších seznamů a jeden seznam s duplicitou. Proti srovnávací hodnotě 776 položek obsahuje souhrn 760 záznamů a po odstranění duplicit uvnitř jednotlivých edic 759 různých čísel. V [Palermu](https://github.com/Jasmetk0/squash-tour-beta/blob/1e48afb4ab0565265074cf0df318b06f9777f0fd/docs/data/tennis_research/seasons/1990/profiles/palermo.md) se ve větvi losu i v souhrnu opakuje číslo 3. AP a seznam nasazených potvrzují u Skoffa čtyřku. Obě hodnoty zůstávají dohledatelné. Původní data #1891 se nemění.
+
+**Toulouse.** Úplná řada čísel nevylučuje záměnu hráčů. V [roce 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/1e48afb4ab0565265074cf0df318b06f9777f0fd/docs/data/tennis_research/seasons/1990/profiles/toulouse_2000.md) je u Svenssona rozpor 4 proti 8. V [roce 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/e0c3245e45c91f5bef332789fdf9f74facb1e90c/docs/data/tennis_research/seasons/1991/profiles/toulouse_2000.md) je u Johna McEnroea sporné číslo 6 proti 8. Zkontrolovat v prvním vydání i revizích místa 23 a 25 v roce 1990 a místa 15 a 25 v roce 1991.
+
+**Bordeaux.** V [roce 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/1e48afb4ab0565265074cf0df318b06f9777f0fd/docs/data/tennis_research/seasons/1990/profiles/bordeaux_1995.md) jsou doložena dvě plánovaná čtvrtfinále na pátek 14. 9. Oznámený postup Duncana bez hry se neuskutečnil. V [roce 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/e0c3245e45c91f5bef332789fdf9f74facb1e90c/docs/data/tennis_research/seasons/1991/profiles/bordeaux_1995.md) AP potvrzuje finále v neděli 15. 9. a odměny 38 800 a 22 900 USD. [Finanční srovnání](https://github.com/Jasmetk0/squash-tour-beta/blob/fd6beaaad53755404b328a96ff261cffe1a31251/docs/data/tennis_research/season_rules/1990-2002/financial_commitment_audit.md) zahrnuje i nově dohledaných 300 000 USD za turnaj v Toulouse 1991. K určení třídy pro body chybí účetní definice rozhodné částky.
+
+| Revize | Rozsah | Kontroly |
+| --- | --- | --- |
+| [#2012 `1e48afb4`](https://github.com/Jasmetk0/squash-tour-beta/commit/1e48afb4ab0565265074cf0df318b06f9777f0fd) | Bordeaux, Toulouse a Palermo 1990 | [validate](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48989677651/job/150681095374) · [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48989677690) |
+| [#2011 `e0c3245e`](https://github.com/Jasmetk0/squash-tour-beta/commit/e0c3245e45c91f5bef332789fdf9f74facb1e90c) | Bordeaux a Toulouse 1991 | [validate](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48989280576/job/150679826907) · [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48989280632) |
+| [#2028 `fd6beaaa`](https://github.com/Jasmetk0/squash-tour-beta/commit/fd6beaaad53755404b328a96ff261cffe1a31251) | Nasazení a finanční zdroje | [validate](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48989936974/job/150681913085) · [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48989936979) |
+
+U všech tří revizí sedm testů prošlo a `source_commit` odpovídá uvedenému SHA. Nový přepočet 159 hlaviček potvrzuje 162 z 711 polí pro rok 1990 a 164 ze 720 pro rok 1991. Celkem je doloženo **326 z 1 431 (22,8 %)** včetně 74 polí s výhradou. Na původní doklad povrchu stále čekají São Paulo 1990, Bordeaux 1991 a Toulouse 1991. Pokrytí, práva k distribuci a schválení převodu se posuzují odděleně.
 
 ### Australian Open a Wimbledon, kontrola kvalifikací 12. 12. 2026
 

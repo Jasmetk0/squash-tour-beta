@@ -211,3 +211,160 @@ def test_native_restored_field(finals_draw, finals_db, tmp_path, monkeypatch):
     print("FINALS_COMPONENT", version, "withdrawn", saved_input.withdrawn_player_ids,
           "matches", len(terminal.matches), "winner", terminal.winner_player_id, "points", points,
           "total", sum(points.values()), "replay", terminal.fingerprint)
+
+
+# Second path. Use real global slots and the Tour publication function. Only
+# the population, pre-slot checkpoint envelope and adoption context are fixtures.
+class _TestWeek(Record):
+    def model_copy(self, *, update):
+        return _TestWeek(**{**vars(self), **update})
+
+
+def _profiles(roster, week):
+    from beta_engine.domain.players.calendar_canonical_match import CalendarCanonicalPlayerSource
+    from beta_engine.domain.players.health import PlayerHealthProfile
+    from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
+    from beta_engine.domain.players.sporting_bootstrap import derive_bootstrap_record
+    from tests.domain.test_match_engine import _player
+
+    sources = tuple(CalendarCanonicalPlayerSource(
+        player=_player(player_id=pid, base=55 + i % 25),
+        source_generation_fingerprint=canonical_hash({"diagnostic_player": pid}), potential_ability=90,
+    ) for i, pid in enumerate(sorted(roster)))
+    players = tuple(derive_bootstrap_record(p, PlayerSportingBootstrapPolicy()) for p in sources)
+    world = Record(players=tuple(p.player for p in sources))
+    lifecycle = Record(week=week, players=tuple(Record(
+        player_id=p.player.player_id, age=p.player.age, status="active",
+        source_generation_fingerprint=p.source_generation_fingerprint,
+    ) for p in sources))
+    health = tuple(PlayerHealthProfile(player_id=p.player.player_id) for p in sources)
+    return players, dict(
+        world=world, lifecycle=lifecycle, source=Record(records=()),
+        health=Record(players=health, fingerprint=canonical_hash([p.model_dump(mode="json") for p in health])),
+    )
+
+
+def _freeze_and_play(authority, roster):
+    from beta_engine.domain.players.calendar_native_competition import terminal_players
+    from beta_engine.domain.tournaments.calendar_global_slots import (
+        GlobalSlot, accept_slot, completed_tournaments, freeze_slot, next_schedule,
+    )
+
+    week = authority.edition.week
+    state = Record(run_id="run", branch_id="branch", week=week, editions=(authority,))
+    players, population = _profiles(roster, week)
+    checkpoint = _TestWeek(
+        events=(), players=players, played_continuations=(),
+        fingerprint=canonical_hash({"test_players": [p.model_dump(mode="json") for p in players]}),
+    )
+    for number, count in ((2, 4), (4, 2), (6, 1)):
+        assert not completed_tournaments(checkpoint.events)
+        slot = freeze_slot(state, checkpoint, **population, head=authority.created_saved_head)
+        assert slot.number == number and len(slot.remaining) == count
+        assert slot.schema_version == "calendar_global_slot.v4" and not slot.conflicts
+        assert {m.match_id for m in slot.scheduled}.isdisjoint(
+            m.match_id for m in checkpoint.played_continuations
+        )
+        checkpoint, done = accept_slot(checkpoint, slot)
+        assert len(done.accepted) == count and not done.remaining and not done.walkovers
+        assert GlobalSlot.model_validate_json(done.model_dump_json()) == done
+        checkpoint = checkpoint.model_copy(update={
+            "played_continuations": checkpoint.played_continuations + done.accepted,
+            "players": terminal_players(checkpoint.players, done.accepted),
+            "fingerprint": canonical_hash({"test_slots": [s.fingerprint for s in checkpoint.events]}),
+        })
+    assert next_schedule(state, checkpoint) == (None, (), None)
+    assert len(checkpoint.played_continuations) == 7
+    terminal, = completed_tournaments(checkpoint.events, owner=state.branch_id)
+    return checkpoint.events, terminal
+
+
+def _cold_publication(directory, target_week):
+    from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot, calculate_match, completed_tournaments
+    from beta_engine.domain.tournaments.calendar_tour import CalendarTourPolicy, calculate_tour_ranking
+
+    slots = tuple(GlobalSlot.model_validate_json((directory / f"slot-{n}.json").read_bytes()) for n in (2, 4, 6))
+    assert tuple(s.number for s in slots) == (2, 4, 6)
+    assert tuple(len(s.accepted) for s in slots) == (4, 2, 1)
+    assert not completed_tournaments(slots[:-1])
+    terminal, = completed_tournaments(slots, owner="branch")
+    for slot in slots:
+        assert tuple(calculate_match(slot, m) for m in slot.scheduled) == slot.accepted
+    authority = CalendarEditionAuthority.model_validate_json((directory / "authority.json").read_bytes())
+    assert authority.tournament_fingerprint == terminal.fingerprint and authority.result_confirmed
+    assert all(s.authorities[0].execution_fingerprint == authority.execution_fingerprint for s in slots)
+    previous = CalendarOfficialRankingSnapshot.model_validate_json(
+        (directory / f"ranking-{target_week - 1}.json").read_bytes()
+    )
+    assert (previous.week.season_index, previous.week.week) == ((0, 61) if target_week == 1 else (1, 1))
+    clock = authority.edition.week.calendar
+    start = RunWeekPosition(calendar=clock, season_index=0, week=1)
+    target = RunWeekPosition(calendar=clock, season_index=1, week=target_week)
+    # This isolated Tour has no ordinary submissions. Give the twelve fictional
+    # players explicit test professional status before the publication boundary.
+    lifecycle = Record(policy=Record(requires_turn_pro=True), players=tuple(
+        Record(player_id=p.player_id, tie_break_token=p.player_id, tour_entry_week=start)
+        for p in slots[0].players
+    ))
+    policy = CalendarTourPolicy(effective_week=start, ranking=OfficialRankingPolicy(policy_id="diagnostic", best_n=15))
+    state = Record(run_id="run", branch_id="branch", policies=(policy,), rankings=(previous,), editions=(authority,))
+    checkpoint = Record(tournaments=(terminal,))
+    result = calculate_tour_ranking(state, checkpoint, target=target, lifecycle=lifecycle)
+    expected = {r.player_id: r for r in edition_results(authority, terminal)}
+    assert len(expected) == 8
+    for row in result.rows:
+        award = expected.get(row.player_id)
+        assert row.counted_results == ((award,) if award else ())
+        assert row.points == (award.main_points if award else 0)
+    assert len(result.rows) == 12 and sum(r.points for r in result.rows) == 5600
+    if target_week == 2:
+        assert previous.rows == result.rows
+    (directory / f"ranking-{target_week}.json").write_text(result.model_dump_json(), encoding="utf-8")
+    print("COLD_GLOBAL_SLOT", terminal.binding.draw_input.schema_version,
+          "withdrawn", terminal.binding.draw_input.withdrawn_player_ids, "S2", target_week,
+          "exact_replays", 7, "total", sum(r.points for r in result.rows), "fingerprint", terminal.fingerprint)
+
+
+def test_native_global_slots_in_fresh_processes(finals_draw, finals_db, tmp_path):
+    import subprocess
+    import sys
+
+    from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
+    version, projection, saved_input, draw, roster = finals_draw
+    plan, bracket = _read_component(tmp_path, finals_db, version, projection)
+    assert (plan.source.draw_input, plan.source.draw) == (saved_input, draw)
+    authority = _test_authority(plan)
+    slots, terminal = _freeze_and_play(authority, roster)
+    completed = authority.model_copy(update={
+        "tournament_fingerprint": terminal.fingerprint, "result_confirmed": True,
+    })
+    rankings, points = _check_publication(completed, terminal, bracket, roster)
+    _summary(completed, terminal, roster, rankings, points)
+    for slot in slots:
+        (tmp_path / f"slot-{slot.number}.json").write_text(slot.model_dump_json(), encoding="utf-8")
+    (tmp_path / "authority.json").write_text(completed.model_dump_json(), encoding="utf-8")
+    (tmp_path / "ranking-0.json").write_text(rankings[0].model_dump_json(), encoding="utf-8")
+    for week in (1, 2):
+        subprocess.run(
+            [sys.executable, "-m", "tests.support.check_fax_finals_candidates", str(tmp_path), str(week)],
+            check=True, timeout=100,
+        )
+        restored = CalendarOfficialRankingSnapshot.model_validate_json(
+            (tmp_path / f"ranking-{week}.json").read_bytes()
+        )
+        assert (restored.week.season_index, restored.week.week) == (1, week)
+        assert restored.rows == rankings[1].rows
+        if week == 1:
+            assert restored.fingerprint == rankings[1].fingerprint
+    print("GLOBAL_FIELD", version, "withdrawn", saved_input.withdrawn_player_ids,
+          "winner", terminal.winner_player_id, "awards", points)
+
+
+if __name__ == "__main__":
+    from pathlib import Path
+    import sys
+
+    if not __debug__:
+        raise RuntimeError("The diagnostic requires Python assertions")
+    _cold_publication(Path(sys.argv[1]), int(sys.argv[2]))

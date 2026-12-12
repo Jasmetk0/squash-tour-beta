@@ -965,3 +965,15 @@ def review_fax_opening_draws(
                                expected_revision_id=expected_revision_id)
     except (ValueError, KeyError) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/fax-opening/prestart-review")
+def review_fax_prestart_history(
+    run_id: str, branch_id: str, expected_revision_id: str,
+    draft: RunWorkingDraftService = Depends(get_run_working_draft_service),
+):
+    try:
+        return FaxOpeningService(draft.repository, draft.id_factory).prestart_review(
+            run_id=run_id, branch_id=branch_id, expected_revision_id=expected_revision_id)
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc

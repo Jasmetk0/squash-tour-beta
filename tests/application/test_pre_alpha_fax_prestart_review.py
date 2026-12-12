@@ -1,0 +1,186 @@
+"""Small synthetic history only. No FAX plan, Run or player data is installed."""
+
+import json
+
+import pytest
+
+from beta_engine.application.fax_opening_review import review_evidence
+from beta_engine.domain.calendar.prestart_week import entry_position
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.run_packages import (
+    AppliedPackageVersion,
+    PackageType,
+    RunPackageEntity,
+    RunPackageState,
+    canonical_hash,
+)
+from beta_engine.domain.tournaments.entry_field import TournamentEntryFieldCapacity
+from beta_engine.domain.tournaments.prestart_entry import (
+    BINDING,
+    PrestartBinding,
+    edition_version,
+)
+from beta_engine.domain.tournaments.prestart_participation import PrestartParticipation
+from tests.api.test_prestart_eligibility import action, pro_record
+from tests.api.test_prestart_entry import examples
+from tests.domain.test_turn_pro_opening import opening
+
+pytestmark = pytest.mark.pr_critical
+EVENT = "FAX-ACCEPT-WT-003"
+
+
+def _entity(index, key, kind, payload):
+    item = RunPackageEntity(
+        run_local_id=index,
+        source_package_id="synthetic",
+        source_package_version=1,
+        source_package_fingerprint="e" * 64,
+        source_entity_id=key,
+        entity_kind=kind,
+        scope="entry_history",
+        payload=payload,
+        source_baseline_fingerprint="0" * 64,
+    )
+    return item.model_copy(
+        update={"source_baseline_fingerprint": item.content_fingerprint}
+    )
+
+
+def _review(case=""):
+    clock = RunCalendar(61, 37, 2000, 1)
+
+    def at(offset):
+        return entry_position(clock, offset)
+
+    life = opening(pros=("a", "b"))
+    a, b = [
+        p.model_copy(update={"tour_entry_week": at(0), "birth_year": 1984})
+        for p in life.players
+    ]
+    life = type(life).model_validate_json(
+        life.model_copy(update={"week": at(0), "players": (a, b)}).model_dump_json()
+    )
+    entity = _entity(1, EVENT, "calendar.event.v1", {"event_level_overrides": {}})
+    timing, notice, publication = examples(
+        clock, life.run_id, life.branch_id, edition_version(entity), EVENT
+    )
+    timing.update(
+        announcement=at(-7).model_dump(mode="json"),
+        main_open=at(-6).model_dump(mode="json"),
+        draw=at(0).model_dump(mode="json"),
+    )
+    notice.update(
+        effective=timing["announcement"], timing_fingerprint=canonical_hash(timing)
+    )
+    publication.update(
+        effective=at(-5).model_dump(mode="json"),
+        completed_through=timing["main_open"],
+        rows=[{"player_id": "a", "rank": 1, "points": 0}],
+    )
+    frozen = PrestartBinding.model_validate_json(
+        json.dumps(
+            {"timing": timing, "announcement": notice, "publication": publication}
+        )
+    )
+    overrides = {"entry_timing": timing, BINDING: frozen.model_dump(mode="json")}
+    main = action(a, life, at(-6), notice) | {"event_id": EVENT}
+    wc = action(b, life, at(-4), notice, "definitive_wc", publication) | {
+        "event_id": EVENT
+    }
+    records = [notice, publication]
+    decisions = [main, wc]
+    pros = {
+        "a": pro_record(life, a, at(-5 if case == "late" else -6)),
+        "b": pro_record(life, b, at(-3 if case == "late_wc" else -4)),
+    }
+    if case == "missing_pro":
+        del pros["a"]
+    elif case == "no_wc":
+        decisions.pop()
+    elif case == "other_edition":
+        wc["event_id"] = "FAX-ACCEPT-WT-004"
+    elif case == "foreign":
+        notice["branch_id"] = "elsewhere"
+    elif case == "version":
+        notice["edition_version"] = "a" * 64
+    elif case == "short_notice":
+        timing["announcement"] = timing["main_open"]
+    elif case == "yw31":
+        publication.update(
+            effective=at(-6).model_dump(mode="json"),
+            completed_through=at(-7).model_dump(mode="json"),
+        )
+    elif case == "ambiguous":
+        records.append(dict(publication, record_id="second"))
+    elif case == "rebound":
+        publication["source_fingerprint"] = "c" * 64
+    elif case == "future":
+        main["known_publication_fingerprint"] = canonical_hash(publication)
+    elif case == "policy":
+        wc["policy_fingerprint"] = "c" * 64
+    elif case == "wrong_window":
+        main["action"] = "qualification"
+    elif case == "duplicate":
+        decisions.append(
+            action(a, life, at(-4), notice, "qualification", publication)
+            | {"event_id": EVENT}
+        )
+    entity = entity.model_copy(update={"payload": {"event_level_overrides": overrides}})
+    sources = tuple(
+        _entity(n, r["record_id"], r["schema_version"], r)
+        for n, r in enumerate(records, 2)
+    )
+    state = RunPackageState(
+        run_id=life.run_id,
+        branch_id=life.branch_id,
+        entities=(entity, *sources),
+        package_versions=(
+            AppliedPackageVersion(
+                package_type=PackageType.CALENDAR,
+                package_id="synthetic",
+                source_version=1,
+                source_fingerprint="e" * 64,
+                provenance={},
+            ),
+        ),
+    )
+    return review_evidence(
+        state,
+        entity,
+        at(1),
+        life,
+        TournamentEntryFieldCapacity(main_draw_size=2, wild_card_slots=1),
+        [PrestartParticipation.model_validate_json(json.dumps(d)) for d in decisions],
+        pros,
+    )
+
+
+def test_separate_synthetic_publication_and_dated_decisions():
+    report = _review()
+    assert report["required_publication"]["year_week"] == 32
+    assert report["publication_fingerprint"]
+    assert report["evidence_issues"] == []
+
+
+@pytest.mark.parametrize(
+    ("case", "issue"),
+    [
+        ("late", "turn_pro_invalid_at_action"),
+        ("late_wc", "turn_pro_invalid_at_action"),
+        ("missing_pro", "turn_pro_missing"),
+        ("no_wc", "wc_nominations_missing"),
+        ("foreign", "announcement_missing"),
+        ("version", "announcement_missing"),
+        ("other_edition", "wc_nominations_missing"),
+        ("short_notice", "prestart_timing_invalid"),
+        ("yw31", "ranking_publication_missing"),
+        ("ambiguous", "historical_records_invalid_or_ambiguous"),
+        ("rebound", "historical_binding_mismatch"),
+        ("future", "participation_evidence_mismatch"),
+        ("policy", "participation_evidence_mismatch"),
+        ("wrong_window", "application_outside_window"),
+        ("duplicate", "duplicate_application"),
+    ],
+)
+def test_reject_incomplete_or_substituted_evidence(case, issue):
+    assert _review(case)["evidence_issues"] == [issue]

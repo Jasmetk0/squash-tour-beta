@@ -23,6 +23,12 @@ class FaxOpeningService:
     id_factory: Callable[[str], str]
 
     def _load(self, scope, head):
+        revision, packages, world, lives = self._saved_sources(scope, head)
+        if len(lives) != 1:
+            raise ValueError("Opening requires a fresh native v87 planned FAX copy")
+        return revision, packages, world, lives[0]
+
+    def _saved_sources(self, scope, head):
         state = self.repository.get_branch_revision_state(branch_id=scope["branch_id"])
         revision = state.saved_revision
         if (
@@ -41,13 +47,12 @@ class FaxOpeningService:
             or not opening_plan_for(packages, CALENDAR)
             or not world
             or not lives
-            or len(lives) != 1
             or not getattr(world, "initial_turn_pro", None)
             or world.initial_turn_pro.history_branch_id != scope["branch_id"]
             or world.lifecycle_policy.policy_id != "fax-opening-native.v1"
         ):
             raise ValueError("Opening requires a fresh native v87 planned FAX copy")
-        return revision, packages, world, lives[0]
+        return revision, packages, world, lives
 
     def _install(self, scope, head, doc, packages):
         owner = RunPackageService(self.repository)
@@ -242,3 +247,20 @@ class FaxOpeningService:
             provenance=doc.provenance,
             **rows["official-w2"],
         )
+
+    def prestart_review(self, *, run_id, branch_id, expected_revision_id):
+        from beta_engine.application.fax_opening_review import review_following_editions
+
+        scope = {"run_id": run_id, "branch_id": branch_id}
+        rev, packages, world, lives = self._saved_sources(scope, expected_revision_id)
+        if (
+            lives[0].week.ordinal != 0
+            or lives[0].source_initial_world_fingerprint != world.fingerprint
+        ):
+            raise ValueError("Missing the opening lifecycle for this FAX population")
+        return {
+            "schema_version": "fax_prestart_review.v1",
+            **scope,
+            "saved_revision_id": rev.revision_id,
+            "editions": review_following_editions(packages, lives[0]),
+        }

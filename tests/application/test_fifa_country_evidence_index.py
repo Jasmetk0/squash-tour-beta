@@ -276,6 +276,12 @@ def test_project_assumptions_are_partitioned_out_of_empirical_country_evidence()
     aus_prior = "fifa-australia-history-prior-v1#aus-backcast"
     assert aus_prior in project_ids
     assert aus_prior not in safe_ids
+    survey_priors = {
+        f"fifa-africa-asia-survey-priors-v1#{code}-backcast"
+        for code in ("ago", "bgd", "civ", "cmr", "dza", "irn", "irq", "jor", "lby", "tun")
+    }
+    assert survey_priors <= project_ids
+    assert survey_priors.isdisjoint(safe_ids)
 
 
 def test_territorial_context_is_partitioned_out_of_empirical_country_evidence() -> None:
@@ -306,5 +312,9 @@ def test_territorial_context_is_partitioned_out_of_empirical_country_evidence() 
         "fifa-pacific-ofc-vut-2016-v1#vut-u20-qualification-2016",
         "fifa-australia-asfa-1956-v1#aus-asfa-1956",
     }
+    expected.update({
+        "fifa-iran-founding-context-v1#irn-founded-1920",
+        "fifa-iran-history-v1#irn-federation-1946",
+    })
     assert expected <= context_ids
     assert expected.isdisjoint(safe_ids)

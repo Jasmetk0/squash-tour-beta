@@ -404,8 +404,8 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
     assert report["coverage_complete"] is True
     assert report["required_country_count"] == 250
     assert report["authored_rating_count"] == 108_000
-    assert report["observation_dataset_count"] == (351 if world_id == "fifa_earth" else 488)
-    assert report["observation_record_count"] == (2145 if world_id == "fifa_earth" else 1039)
+    assert report["observation_dataset_count"] == (353 if world_id == "fifa_earth" else 488)
+    assert report["observation_record_count"] == (2156 if world_id == "fifa_earth" else 1039)
     assert report["realism_validated"] is False
 
     built_registry = WorldPackageRegistryService(world_packages_root=tmp_path)
@@ -443,13 +443,17 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
               for code in (
                   "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF",
                   "ARG", "AUS", "MEX", "NZL",
+                  "AGO", "BGD", "CIV", "CMR", "DZA", "ETH", "IRN", "IRQ", "JOR", "LBY", "TUN",
                   "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE",
                   "ASM", "PYF", "NCL", "COK", "FJI", "PNG", "SLB", "WSM", "TON", "VUT",
               )),
         ):
             assert (output / relative).read_bytes() == (distributed_root / relative).read_bytes(), relative
         for dataset_id, manifest in bundle.research.observation_datasets.items():
-            if not dataset_id.startswith("fifa-pacific-"):
+            if not dataset_id.startswith("fifa-pacific-") and dataset_id not in {
+                "fifa-africa-asia-survey-priors-v1", "fifa-iran-founding-context-v1",
+                "fifa-iran-history-v1", "fifa-bangladesh-history-v1",
+            }:
                 continue
             for relative in (
                 f"generation/sources/{manifest.source_id}.json",
@@ -457,9 +461,13 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
                 manifest.relative_path,
             ):
                 assert (output / relative).read_bytes() == (distributed_root / relative).read_bytes()
-        assert (output / "generation/calibration/fifa-earth-ecu-model.v1.json").read_bytes() == (
-            distributed_root / "generation/calibration/fifa_ecu_model_v1.json"
-        ).read_bytes()
+        for group in (
+            "ecu", "ang", "bgd", "civ", "cmr", "dza", "eth", "irn", "irq", "jor", "lby", "tun",
+        ):
+            model = f"generation/calibration/fifa-earth-{group}-model.v1.json"
+            assert (output / model).read_bytes() == (
+                distributed_root / f"generation/calibration/fifa_{group}_model_v1.json"
+            ).read_bytes(), model
         for group in ("arg-mex-aus-nzl", "ita-nld-bel-prt", "aut-dnk-swe-che", "asm-pyf-ncl", "fji-png-slb-cok"):
             model = f"fifa-earth-country-history-{group}.v1.json"
             built_model = output / "generation/calibration" / model

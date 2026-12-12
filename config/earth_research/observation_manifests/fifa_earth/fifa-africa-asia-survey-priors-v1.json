@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-africa-asia-survey-priors-v1",
+  "source_id": "fifa-africa-asia-survey-priors",
+  "relative_path": "observations/normalized/fifa_africa_asia_survey_priors_v1.json",
+  "sha256": "e7a55993e8cf5e8deaec5f0235ca321537c9df4e92e1966d8f51325933f58457",
+  "record_count": 10,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "reviewed-fifa-survey-chronology-2026-12-12"
+}

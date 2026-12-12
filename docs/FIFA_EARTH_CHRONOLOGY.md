@@ -477,43 +477,100 @@ new annual notes avoid such references and retain the retrospective
 explanation separately in the model. The Run test checks the four
 histories after Save and reopening, including both sides of each transition.
 
+### Eleven African and Asian survey histories
+
+The [previous audit](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48983312425)
+showed Algeria with 30 premature survey links. Eleven histories had at least
+18 each. Rechecking the underlying reports exposed two other publication
+bounds that the old audit did not know. Relative to `c80b8cfd`, 1,296
+distinct ratings cited at least one of these four reports too early.
+The counts below refer to links for the first two columns and ratings
+for the last three. A rating can cite several reports.
+
+| Earth | Early survey links | Other early report links | Lists changed | Prior only | Medium to low |
+|---|---:|---:|---:|---:|---:|
+| AGO | 18 | 0 | 254 | 144 | 15 |
+| BGD | 18 | 0 | 432 | 365 | 60 |
+| CIV | 24 | 0 | 156 | 30 | 9 |
+| CMR | 18 | 0 | 134 | 24 | 15 |
+| DZA | 30 | 0 | 168 | 42 | 6 |
+| ETH | 18 | 0 | 110 | 0 | 15 |
+| IRN | 18 | 792 | 432 | 354 | 60 |
+| IRQ | 24 | 396 | 432 | 354 | 63 |
+| JOR | 24 | 396 | 432 | 354 | 63 |
+| LBY | 18 | 0 | 168 | 42 | 66 |
+| TUN | 24 | 0 | 138 | 12 | 63 |
+| Total | 234 | 1,584 | 2,856 | 1,721 | 435 |
+
+- The [Big Count](https://rtmag.co.il/images/FIFA_BIG_COUNT.pdf) dated 31 May 2007
+  removes 138 early links. The [professional report announcement](https://inside.fifa.com/legal/news/fifa-publishes-professional-football-report-2023)
+  dated 1 March 2024 removes 96. Check survey fields against the existing
+  CSV and JSON extracts. Cell-level Big Count directness remains unknown.
+  The latter extract has only clubs for IRQ (page 32), JOR (34), CIV (83)
+  and TUN (120). LBY (98) has neither count. These omissions stay missing.
+  Other pages are BGD 21, IRN 31, DZA 70, AGO 71, CMR 77 and ETH 89.
+- FIFA [announced the balance report](https://inside.fifa.com/en/organisation/news/new-fifa-report-maps-global-competitive-balance)
+  on 2 March 2021. Its [AFC table](https://profootball.fifa.com/pluginfile.php/1760/mod_resource/content/3/CompetitiveBalance_compressed.pdf)
+  lists Iraq 1948, Jordan 1949 and Iran 1920 in the member association
+  founding row. The [Iranian bid book](https://assets.the-afc.com/downloads/asian-cup/AC-2027-BID-BOOK-IR-IRAN.pdf)
+  describes establishment in 1946 and FIFA membership in 1948. The
+  [AFC release](https://www.the-afc.com/en/national/afc_asian_cup/news/afc_publishes_bid_books_for_afc_asian_cup_2027%E2%84%A2.html)
+  supports annual use from 2021. The year 2027 describes the competition.
+  Both founding accounts stay paired as context from 2021. The definitions
+  may differ. Neither enters the empirical evidence index.
+- CAF profiles document association creation in
+  [Angola](https://www.cafonline.com/inside-caf/member-associations/angola/) (1979),
+  [Cameroon](https://www.cafonline.com/en/inside-caf/member-associations/cameroon/) (1959),
+  [Côte d’Ivoire](https://www.cafonline.com/en/inside-caf/member-associations/cote-divoire/) (1960),
+  [Algeria](https://www.cafonline.com/en/inside-caf/member-associations/algeria/) (1962),
+  [Ethiopia](https://www.cafonline.com/inside-caf/member-associations/ethiopia/) (1943),
+  [Libya](https://www.cafonline.com/en/inside-caf/member-associations/libya/) (1962) and
+  [Tunisia](https://www.cafonline.com/en/inside-caf/member-associations/tunisia/) (1957).
+  These event dates provide retrospective context with unknown first publication.
+  For Algeria, the 1961 history carries only the territorial assumption,
+  creation enters in 1962, FIFA in 1963 and CAF in 1964. The loader maps
+  the stored Angola key ANG to AGO. The [Bangladesh profile](https://inside.fifa.com/associations/BAN/organisation)
+  uses BAN for Earth BGD. It applies only to the 2026 snapshot.
+- Annual evidence now uses total participation for popularity, registration
+  and clubs for access and development, professional counts for competition
+  and elite support, and no census for tradition. These are proxies only.
+  Retain the old lower bound for medium confidence and require an eligible
+  count. Clubs alone leave elite support at low confidence. Keep the old
+  modelled territorial intervals for provenance in the research datasets.
+  Where no eligible context remains, use a separate undated local assumption.
+  None of these assumptions measures activity or proves it was absent.
+
 ### Combined result
 
-The 30 histories retain all 12,960 numeric values and their interpolation
-endpoints. Across the package there are 347 sources, 351 datasets and
-2,145 records including 89 project assumptions. All 108,000 ratings remain
-estimates (85,610 low and 22,390 medium). Of these, 25,383 have only project
+The 41 histories retain all 17,712 numeric values and their interpolation
+endpoints. Across the package there are 348 sources, 353 datasets and
+2,156 records including 99 project assumptions. All 108,000 ratings remain
+estimates (86,045 low and 21,955 medium). Of these, 27,104 have only project
 assumptions in their annual lists. This includes retrospective models with
-later calibration inputs. It does not imply the complete absence of research.
+later calibration inputs.
 
 The loader resolves six inline histories and 244 country files, 35 inline
-sources and 312 source files, 40 inline manifests and 311 manifest files.
+sources and 313 source files, 40 inline manifests and 313 manifest files.
 The 217 referenced models cover 250 identities. Two source records have
-an access date of 3 October 2026, 313 fall on 4–7 October and 32 on
+an access date of 3 October 2026, 311 fall on 4–7 October and 35 on
 12 December. These dates record retrieval. The simulation cutoff remains
 3 October. Publication bounds are checked separately where documented.
-Across the 30 reviewed histories, 7,662 lists changed, 564 confidence
+Across the 41 reviewed histories, 10,518 lists changed, 999 confidence
 labels fell from medium to low and none rose.
 
-The original end-year screen still flags 21,828 links with a later observation
-year or period end and 1,451 with a later report year across 22,891 ratings.
-These totals include periods that cover the year being rated. They cannot
-be interpreted as a count of historical errors.
+The original screen flags 22,207 ratings. Of these, 21,270 have only
+overlapping periods and 937 cite a checked report too early (847 Big Count
+links and 370 professional links). No later point event remains under this
+screen. The previous report count of 1,063 omitted the two newly dated
+publication bounds. The removal of 558 overlapping-period flags reflects
+more explicit project assumptions, without additional historical evidence.
 
-The [post-Ecuador calibration export](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48980278981/job/150651367148)
-flagged 1,146 ratings involving a later event or checked report. The four
-histories above reduce this count to 1,063. All remaining cases involve
-a checked report (985 Big Count links and 466 professional links). No
-later point event remains under this screen. The other 21,828 flagged
-ratings have only overlapping periods.
-
-The realism audit flags 176 countries, up from 175. Ecuador crossed the
-existing 75% threshold with 386 of 432 low-confidence ratings, up from 255.
-Its largest annual step remains 0.1 and its longest flat sequence remains
-ten years. The package still has 37 large jumps, 656 long flat series,
-eight groups of identical paths within FIFA Earth and 31 histories that
-match the comparison world. Correcting evidence dates leaves 74,039 ratings
-with a later numerical endpoint. This is retrospective calibration.
+The realism audit flags 181 countries, up from 176. Bangladesh, Iran, Iraq,
+Jordan and Tunisia cross the 75% low-confidence threshold. Libya already
+had a long flat series. The package still has 37 large jumps, 656 long flat
+series, eight groups of identical paths within FIFA Earth and 31 histories
+that match the comparison world. Correcting evidence dates leaves 74,039
+ratings with a later numerical endpoint. This is retrospective calibration.
 
 ### Reading the timing audit
 
@@ -567,10 +624,15 @@ for code in ARG AUS MEX NZL
 do
   cmp "$out/four/$code.json" "config/earth_research/countries/fifa_earth/$code.json" || exit 1
 done
+python -m scripts.materialize_fifa_africa_asia_surveys --output "$out/surveys"
+for code in AGO BGD CIV CMR DZA ETH IRN IRQ JOR LBY TUN
+do
+  cmp "$out/surveys/$code.json" "config/earth_research/countries/fifa_earth/$code.json" || exit 1
+done
 python scripts/audit_fifa_history.py > "$out/fifa.json"
 python scripts/audit_earth_realism.py --output "$out/realism.json" >/dev/null
 python scripts/build_earth_sport_package.py config/earth_research/fifa_earth.json --output "$out/fifa_earth"
-for code in ASM NCL PYF COK FJI PNG SLB TON VUT WSM ECU ARG AUS MEX NZL
+for code in ASM NCL PYF COK FJI PNG SLB TON VUT WSM ECU ARG AUS MEX NZL AGO BGD CIV CMR DZA ETH IRN IRQ JOR LBY TUN
 do
   rel="generation/country_histories/$code.json"
   cmp "$out/fifa_earth/$rel" "config/world_packages/fifa_earth/$rel" || exit 1
@@ -588,7 +650,7 @@ The structural tests regenerate each dataset and manifest from the FIFA
 seed via `scripts.normalize_fifa_structural_events`. The package test checks
 the installed seed against its source and compares the rebuilt files byte
 for byte using the existing compact serialization for structural data and
-the original calibration filenames. The Run test selects the 30 reviewed
+the original calibration filenames. The Run test selects the 41 reviewed
 countries from the real document, saves to SQLite and reopens it. The first
 3,024 entries are compared with the original prototype. Only the explanatory
 text on the 1984 prototype anchor changed.
@@ -633,6 +695,14 @@ of each original structural observation. In the rebuilt history omit the
 two new Australian IDs from the digest. Their exact windows are tested
 separately. Decimal half-up reproduces all 76 half-tenths. The digest
 covers the values, anchor lists and ordered eligible references.
+
+For the eleven African and Asian histories, hash the pre-change package
+at `c80b8cfd35237eb18047af45ab5b8e1b16ca9bf4`. Iterate sorted Earth codes,
+ascending years and `GAME_ATTRIBUTE_NAMES` in order. Append one compact
+JSON array per line with code, integer year, attribute name, integer
+tenths and anchor years. The test checks the SHA-256 after rebuilding and
+after reopening the Run. Binary64 interpolation preserves 12 values that
+would differ under decimal half-up.
 
 A changed fingerprint can conflict with an older import of the same built-in
 version. No historical replacement or automatic migration is requested.

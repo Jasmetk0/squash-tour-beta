@@ -8,10 +8,10 @@
   ],
   "rating_scale": "country_ratings_1_10.v2",
   "evidence_rules": [
-    "Pre-1960 values are explicit territorial estimates; association/CAF evidence is gated to 1960 and FIFA affiliation to 1964.",
-    "Big Count 2006 enters only from 2006.",
-    "Professional 2023 contains a club count for Cote d'Ivoire but no checked-in professional-player count; the missing value is not inferred or zero-filled.",
-    "No ranking, tournament result or match outcome is mechanically converted into a rating."
+    "CAF profile dates are retrospective institutional context from each event year. First publication is unknown.",
+    "Big Count 2006 is eligible from 2007 for popularity, access and development only.",
+    "Professional 2023 is eligible from 2024 for competition and elite context only. Omitted measures stay missing.",
+    "No rankings or outcomes enter calibration. Anchors remain retrospective estimates. Confidence is low without a relevant count."
   ],
   "anchor_values": {
     "CIV": {
@@ -68,7 +68,114 @@
   "evidence_sources": [
     "caf-cote-divoire-profile",
     "fifa-big-count-2006",
-    "fifa-professional-2023"
+    "fifa-professional-2023",
+    "fifa-africa-asia-survey-priors"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "dimensions": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "interpolation": "binary64_linear_nearest_tenth",
+  "annual_evidence": {
+    "entity": "French Cote d'Ivoire / present territory",
+    "territory_note": "Present territory is the mapping target. The annual attributes are retrospective game estimates.",
+    "entity_changes": {
+      "1960": {
+        "entity": "Cote d'Ivoire",
+        "territory_note": "Present territory is the mapping target. The annual attributes are retrospective game estimates."
+      }
+    },
+    "prior": "fifa-africa-asia-survey-priors-v1#civ-backcast",
+    "ratings": {
+      "squash_popularity": {
+        "observation_ids": [
+          "fifa-structural-cote-divoire-history-v1#civ-created-1960",
+          "fifa-structural-cote-divoire-history-v1#civ-caf-1960",
+          "fifa-structural-cote-divoire-history-v1#civ-fifa-1964",
+          "fifa-big-count-2006-all-players-v2#cote-d-ivoire"
+        ],
+        "medium_from": 2023,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "The 2006 participation estimate informs popularity. Its cell-level directness is unknown."
+        }
+      },
+      "squash_access": {
+        "observation_ids": [
+          "fifa-structural-cote-divoire-history-v1#civ-created-1960",
+          "fifa-structural-cote-divoire-history-v1#civ-caf-1960",
+          "fifa-structural-cote-divoire-history-v1#civ-fifa-1964",
+          "fifa-big-count-2006-registered-v2#cote-d-ivoire",
+          "fifa-big-count-2006-clubs-v2#cote-d-ivoire"
+        ],
+        "medium_from": 2023,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "Registration and club counts give context for organised access. Registration definitions vary."
+        }
+      },
+      "development_quality": {
+        "observation_ids": [
+          "fifa-structural-cote-divoire-history-v1#civ-created-1960",
+          "fifa-structural-cote-divoire-history-v1#civ-caf-1960",
+          "fifa-structural-cote-divoire-history-v1#civ-fifa-1964",
+          "fifa-big-count-2006-registered-v2#cote-d-ivoire",
+          "fifa-big-count-2006-clubs-v2#cote-d-ivoire"
+        ],
+        "medium_from": 2023,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2007": "Registration and club counts suggest the scale of organised football. Training quality remains estimated."
+        }
+      },
+      "competition_quality": {
+        "observation_ids": [
+          "fifa-structural-cote-divoire-history-v1#civ-created-1960",
+          "fifa-structural-cote-divoire-history-v1#civ-caf-1960",
+          "fifa-structural-cote-divoire-history-v1#civ-fifa-1964",
+          "fifa-professional-2023-clubs-v2#cote-d-ivoire-p83"
+        ],
+        "medium_from": 2024,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2024": "Only the professional club count is available. Player numbers and competition strength remain uncertain."
+        }
+      },
+      "elite_support": {
+        "observation_ids": [
+          "fifa-structural-cote-divoire-history-v1#civ-created-1960",
+          "fifa-structural-cote-divoire-history-v1#civ-caf-1960",
+          "fifa-structural-cote-divoire-history-v1#civ-fifa-1964",
+          "fifa-professional-2023-clubs-v2#cote-d-ivoire-p83"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors.",
+          "2024": "The club count gives limited context. Player numbers are missing and elite support remains uncertain."
+        }
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-structural-cote-divoire-history-v1#civ-created-1960",
+          "fifa-structural-cote-divoire-history-v1#civ-caf-1960",
+          "fifa-structural-cote-divoire-history-v1#civ-fifa-1964"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "1955": "Institutional chronology provides context only. The attribute follows the project anchors."
+        }
+      }
+    }
+  }
 }

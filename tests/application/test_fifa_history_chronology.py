@@ -15,6 +15,7 @@ from beta_engine.application.run_package_service import RunPackageService
 from beta_engine.application.run_working_draft_service import RunWorkingDraftService
 from beta_engine.application.world_package_registry_service import WorldPackageRegistryService
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
+from beta_engine.domain.countries.rating_history import GAME_ATTRIBUTE_NAMES
 from beta_engine.infrastructure.db import (
     DatabaseSettings,
     SimulationPersistenceRepository,
@@ -22,6 +23,11 @@ from beta_engine.infrastructure.db import (
     create_sqlite_engine,
 )
 from scripts.audit_fifa_history import citation_timing
+from scripts.materialize_fifa_africa_asia_surveys import (
+    FOUNDING_CLAIMS,
+    _check_input as check_africa_asia,
+    build_histories as build_africa_asia,
+)
 from scripts.materialize_fifa_arg_mex_aus_nzl import (
     ASFA, GRANTS, YOUTH, build_histories as build_four,
 )
@@ -40,7 +46,8 @@ PACIFIC = ("ASM", "NCL", "PYF")
 OCEANIA = ("COK", "FJI", "PNG", "SLB")
 ISLANDS = ("TON", "VUT", "WSM")
 FOUR = ("ARG", "AUS", "MEX", "NZL")
-CODES = tuple(sorted(PROTOTYPE + EUROPE + PACIFIC + OCEANIA + ISLANDS + ("ECU",) + FOUR))
+AFRICA_ASIA = ("AGO", "BGD", "CIV", "CMR", "DZA", "ETH", "IRN", "IRQ", "JOR", "LBY", "TUN")
+CODES = tuple(sorted(PROTOTYPE + EUROPE + PACIFIC + OCEANIA + ISLANDS + ("ECU",) + FOUR + AFRICA_ASIA))
 
 
 def _repository(url: str) -> SimulationPersistenceRepository:
@@ -134,6 +141,7 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
     _check_islands(histories)
     _check_ecuador(histories["ECU"])
     _check_four(histories)
+    _check_africa_asia(histories)
 
 
 def _check_four(histories):
@@ -591,3 +599,90 @@ def test_four_association_rebuild_preserves_anchors_and_gates_sources():
         check_four_input("AUS", "elite_support", players, {key: "NZL"})
     with pytest.raises(ValueError, match="invalid survey"):
         check_four_input("AUS", "elite_support", players.model_copy(update={"source_page": 191}), {key: "AUS"})
+
+
+def _check_africa_asia(histories):
+    digest = hashlib.sha256()
+    for code in sorted(AFRICA_ASIA):
+        years = histories[code].years
+        assert set(years) == set(range(1955, 2027))
+        for year in range(1955, 2027):
+            ratings = years[year].ratings
+            assert set(ratings) == set(GAME_ATTRIBUTE_NAMES)
+            for name in GAME_ATTRIBUTE_NAMES:
+                rating = ratings[name]
+                row = [code, year, name, round(rating.value * 10), rating.anchor_years]
+                digest.update((json.dumps(row, separators=(",", ":")) + "\n").encode())
+                assert rating.method == "derived_estimate"
+                ids = rating.observation_ids
+                survey = [k for k in ids if k.startswith("fifa-big-count-2006-")]
+                professional = [k for k in ids if k.startswith("fifa-professional-2023-")]
+                expected = []
+                if year >= 2007:
+                    if name == "squash_popularity":
+                        expected = ["all-players"]
+                    elif name in {"squash_access", "development_quality"}:
+                        expected = ["registered", "clubs"]
+                assert [k.split("2006-")[1].split("-v2#")[0] for k in survey] == expected
+                measures = []
+                if year >= 2024 and name in {"competition_quality", "elite_support"} and code != "LBY":
+                    measures = ["clubs"]
+                    if code not in {"CIV", "IRQ", "JOR", "TUN"}:
+                        measures.insert(0, "players")
+                assert [k.split("2023-")[1].split("-v2#")[0] for k in professional] == measures
+                if not (survey or professional) or (name == "elite_support" and len(measures) == 1):
+                    assert rating.confidence == "low"
+                if code == "IRN":
+                    assert set(ids).intersection(FOUNDING_CLAIMS) == (
+                        set(FOUNDING_CLAIMS) if year >= 2021 else set()
+                    )
+                    assert ("Neither is preferred" in rating.rationale) == (year >= 2021)
+                if code in {"IRQ", "JOR"}:
+                    assert any("-founded-" in key for key in ids) == (year >= 2021)
+                if code == "BGD":
+                    assert ("fifa-bangladesh-member-context-2026" in rating.source_ids) == (year == 2026)
+    # c80b8cfd. Covers all 4,752 pre-change values and interpolation endpoints.
+    assert digest.hexdigest() == "7afb73a438f60cd0ad51d5d8c1efe9eef339b067936bee1849cc1885ae21de85"
+    dza = histories["DZA"].years
+    assert dza[1961].ratings["squash_tradition"].observation_ids == [
+        "fifa-africa-asia-survey-priors-v1#dza-backcast"
+    ]
+    assert dza[1962].ratings["squash_tradition"].observation_ids == [
+        "fifa-structural-algeria-history-v1#dza-created-1962"
+    ]
+    assert dza[2023].ratings["competition_quality"].confidence == "low"
+    assert dza[2024].ratings["competition_quality"].confidence == "medium"
+
+
+def test_africa_asia_rebuild_and_evidence_boundaries():
+    root = Path("config/earth_research")
+    bundle = load_earth_research_bundle(root / "fifa_earth.json")
+    histories = build_africa_asia(bundle)
+    assert set(histories) == set(AFRICA_ASIA)
+    _check_africa_asia(histories)
+    for code, history in histories.items():
+        expected = json.dumps(history.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n"
+        assert (root / f"countries/fifa_earth/{code}.json").read_bytes() == expected.encode()
+        for year, entry in history.years.items():
+            for rating in entry.ratings.values():
+                records = [bundle.observations[key] for key in rating.observation_ids]
+                assert rating.source_ids == list(dict.fromkeys(o.source_id for o in records))
+                for obs in records:
+                    timing = citation_timing(obs, year)
+                    assert timing in {"dated_context", "report_by_year", "project_prior"}
+                    if timing == "project_prior":
+                        assert len(records) == 1 and obs.earth_country_code == code
+                        assert obs.numeric_value is None and not obs.is_direct_observation
+    for key in (*FOUNDING_CLAIMS, "fifa-structural-iraq-history-v1#irq-founded-1948",
+                "fifa-structural-jordan-history-v1#jor-founded-1949"):
+        assert citation_timing(bundle.observations[key], 2020) == "later_report"
+        assert citation_timing(bundle.observations[key], 2021) == "report_by_year"
+    key = "fifa-professional-2023-clubs-v2#algeria-p70"
+    clubs = bundle.observations[key]
+    with pytest.raises(ValueError, match="invalid survey"):
+        check_africa_asia("DZA", "competition_quality", clubs, {key: "AGO"})
+    with pytest.raises(ValueError, match="invalid survey"):
+        check_africa_asia("DZA", "squash_tradition", clubs, {key: "DZA"})
+    for update in ({"source_page": 71}, {"numeric_value": None}):
+        with pytest.raises(ValueError, match="invalid survey"):
+            check_africa_asia("DZA", "elite_support", clubs.model_copy(update=update), {key: "DZA"})

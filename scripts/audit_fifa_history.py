@@ -29,6 +29,9 @@ REPORT_YEARS = {
     "ofc-fiji-referees-history": 2014,
     "fifa-pacific-ofc-png-2006": 2006,
     "fifa-pacific-fifa-balance": 2021,
+    # The same report's AFC table and the separate Iranian bid book.
+    "fifa-competitive-balance-2020-irq-jor": 2021,
+    "afc-iran-bid-2027": 2021,
     "ofc-samoa-savaii-2013": 2013,
     "fifa-tonga-vavau-2020": 2020,
     "fifa-vanuatu-forward-2023": 2023,

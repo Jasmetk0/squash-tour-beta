@@ -1,0 +1,47 @@
+name: Gen II confirmed seasonal results
+
+on:
+  pull_request:
+    branches: ['experiment/gen2-fax-season-closing-20261212']
+    paths:
+      - 'src/beta_engine/experiment_gen2/season_results.py'
+      - 'src/beta_engine/experiment_gen2/l5store.py'
+      - 'scripts/experiment_gen2_season_results.py'
+      - 'tests/experiment_gen2/test_g2_season_results.py'
+      - '.github/workflows/experiment-gen2-season-results.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gen2-season-results-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.head_ref == 'experiment/gen2-saved-season-results-20261212'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        test: ['test_titles_survive_best_one', 'test_23_editions_and_simultaneous_slots']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install existing locked dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/g2-fax-venv"
+          echo "$RUNNER_TEMP/g2-fax-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/g2-fax-venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - name: Check archived results against real draws, winners and rallies
+        env:
+          PYTHONPATH: src
+          CASE: ${{ matrix.test }}
+        run: |
+          TEST=tests/experiment_gen2/test_g2_season_results.py
+          python -m pytest -vs --maxfail=1 --durations=2 "${TEST}::test_sqlite_reader_cannot_change_archive" "${TEST}::$CASE"

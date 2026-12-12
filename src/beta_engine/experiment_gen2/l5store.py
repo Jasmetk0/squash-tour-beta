@@ -26,6 +26,7 @@ import hashlib
 import json
 import lzma
 import os
+from pathlib import Path
 import sqlite3
 import zlib
 
@@ -81,15 +82,20 @@ class Counters:
 
 
 class L5Store:
-    def __init__(self, path, *, create=False, run_id="run"):
+    def __init__(self, path, *, create=False, run_id="run", read_only=False):
+        if read_only and create:
+            raise ValueError("A read-only L5 store cannot be created")
         if not create and not os.path.exists(path):
             raise FileNotFoundError(path)
         self.path, self.run_id = str(path), run_id
-        self.db = sqlite3.connect(self.path, isolation_level=None)
-        self.db.execute("PRAGMA synchronous=FULL")
-        self.db.execute("PRAGMA journal_mode=WAL")
+        if read_only:
+            self.db = self._reader_connection()
+        else:
+            self.db = sqlite3.connect(self.path, isolation_level=None)
+            self.db.execute("PRAGMA synchronous=FULL")
+            self.db.execute("PRAGMA journal_mode=WAL")
         self.counters = Counters()
-        if os.environ.get("G2_L5_MAX_PAGES"):  # resilience test: a disk that is full
+        if not read_only and os.environ.get("G2_L5_MAX_PAGES"):  # resilience test: a disk that is full
             self.db.execute(f"PRAGMA max_page_count={int(os.environ['G2_L5_MAX_PAGES'])}")
         if create:
             self.db.executescript(SCHEMA_L5)
@@ -113,10 +119,15 @@ class L5Store:
         if (stat.st_dev, stat.st_ino) != self.file_identity:
             raise G2ConflictError("Gen II-L5 store file was replaced underneath this runtime; reopen")
 
+    def _reader_connection(self):
+        # Quote URI delimiters in real filesystem paths, including '?' and '#'.
+        uri = Path(self.path).resolve().as_uri() + "?mode=ro"
+        return sqlite3.connect(uri, uri=True, isolation_level=None)
+
     def fresh_reader(self):
         reader = object.__new__(type(self))
         reader.path, reader.run_id = self.path, self.run_id
-        reader.db = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, isolation_level=None)
+        reader.db = self._reader_connection()
         reader.counters = self.counters
         reader.file_identity = self.file_identity
         return reader

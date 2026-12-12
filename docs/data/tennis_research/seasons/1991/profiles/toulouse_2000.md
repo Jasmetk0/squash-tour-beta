@@ -13,7 +13,7 @@ Oficiální ATP roční archiv 30.9.–6.10.1991 místně; EN singlový přepis 
 
 ### H — Harmonogram
 
-R32/R16/QF/SF/F dle úplného sekundárního losu. LA Times 7.10. potvrzuje dokončené F. Plánovaná denní okna všech Main a Q kol a přestávek neověřena. Datum publikace nebo datum edice není přesný termín utkání.
+R32/R16/QF/SF/F dle úplného sekundárního losu. El Mundo Deportivo ve vydání z 5. 10. uvádí výsledky všech čtyř čtvrtfinále, včetně označení nasazených č. 1, 5 a 8 a tiebreaku ve druhém setu jednoho QF (TOU91-QF). Datum vydání nepoužívat jako den QF. LA Times 7.10. potvrzuje dokončené F. Plánovaná denní okna všech Main a Q kol a přestávek neověřena. Datum publikace nebo datum edice není přesný termín utkání.
 
 ### E — Vstup
 
@@ -49,5 +49,6 @@ EN ročník, FR sezona a SteveGtennis kalendář shodně uvádějí 260 000 dola
 - [Tennis Abstract](https://www.tennisabstract.com/cgi-bin/surface-speed.cgi?year=1991), [SteveGtennis](https://www.stevegtennis.com/draw-results/atp/Toulouse/1991), [Tennis.esp.br](https://tennis.esp.br/torneios/toulouse?ano=1991&circuito=ATP) — tvrdý povrch, kontrola Main výsledků a geometrie. [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Toulouse) — tvrdý povrch. [EN historie](https://en.wikipedia.org/wiki/Grand_Prix_de_Tennis_de_Toulouse), [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — koberec a historická identita. [SteveGtennis kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991) — 260K.
 - [LA Times 7.10.1991](https://www.latimes.com/archives/la-xpm-1991-10-07-sp-274-story.html) — načtený dobový doklad F a tiebreaku. [Timeanddate Francie 1991](https://www.timeanddate.com/time/change/france?year=1991) — změna DST 29.9.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — kandidátní sekundární rekonstrukce z předchozí rešerše, nikoli originální rulebook.
+- TOU91-QF [El Mundo Deportivo, 5. 10. 1991, s. 50](https://hemeroteca-paginas.mundodeportivo.com/EMD01/HEM/1991/10/05/MD19911005-050.pdf#page=1) — zpráva z Toulouse o Krajicekovi a McEnroeovi, včetně části Otros resultados. Text PDF zkontrolován 12. 12. 2026, vykreslení stránky se nezdařilo. Nezaměnit se sousedními zprávami z Atén a Milána.
 - Priorita: dobový doklad povrchu a areálu, původní Q/Main los, plánovaný program, dobový rulebook a kompletní finanční tabulka.
 

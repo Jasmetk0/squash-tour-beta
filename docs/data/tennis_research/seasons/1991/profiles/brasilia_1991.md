@@ -13,7 +13,7 @@ ATP roční archiv 9.–15.9.1991 místně. Dobový AP/LA Times 16.9. výslovně
 
 ### H — Harmonogram
 
-R64/R32/R16/QF/SF/F. Retrospektivní přepis brazilského televizního programu na středu 11.9. uvádí plán přímého přenosu R32 Saliola–Emilio Sánchez od 13:00; původní tištěný program nezískán, časové pásmo vysílání necertifikováno. AP 14.9. potvrzuje dokončené dva QF před publikací a AP 16.9. skutečné nedělní F. Úplná plánovaná okna Main/Q kol a přestávek neověřena. Datum edice u výsledků v databázích není den jednotlivých utkání.
+R64/R32/R16/QF/SF/F. Retrospektivní přepis brazilského televizního programu na středu 11.9. uvádí plán přímého přenosu R32 Saliola–Emilio Sánchez od 13:00; původní tištěný program nezískán, časové pásmo vysílání necertifikováno. AP 14.9. potvrzuje dokončené dva QF před publikací, AP 15.9. oba výsledky SF a AP 16.9. skutečné nedělní F. Datum vydání zprávy o SF samo nedokládá hrací den. Úplná plánovaná okna Main/Q kol a přestávek neověřena. Datum edice u výsledků v databázích není den jednotlivých utkání.
 
 ### E — Vstup
 
@@ -49,5 +49,6 @@ EN/FR retrospektivy uvádějí 225 000 USD; dobová AP/LA Times 14.9. uvádí 25
 - [EN ročník](https://en.wikipedia.org/wiki/Bras%C3%ADlia_Open), [EN sezona](https://en.wikipedia.org/wiki/1991_ATP_Tour), [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Brasilia) — identita, jednorázová ATP edice, venkovní koberec a fond 225K. EN cituje John Barrett ed., World of Tennis 1992, str. 119, 139, ISBN 9780002184304; kniha nezískána. [Jornal do Brasil 16.9.1991](https://memoria.bn.gov.br/pdf/030015/per030015_1991_00161.pdf) — dobový pramen citovaný EN, PDF ani alternativní URL nedostupné. [Livesport](https://www.livesport.com/rs/tenis/atp-singl/brasilia/rezultati/) — rozporná klasifikace tvrdého povrchu. [FR sezonní přehled](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — alternativní klasifikace interiéru.
 - [AP/LA Times 14.9.1991](https://www.latimes.com/archives/la-xpm-1991-09-14-sp-1826-story.html), [16.9.1991](https://www.latimes.com/archives/la-xpm-1991-09-16-sp-1595-story.html) — dobový fond 250K, QF, nedělní F a skutečné W/F výplaty. [Retrospektivní TV program 11.9.1991](https://ehmbdeolhonatv.blogspot.com/2020/09/programacao-antiga-11-de-setembro-de_84.html) — podpůrný přepis plánovaného vysílání R32, nikoli originální order of play.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — kandidátní sekundární rekonstrukce z předchozí rešerše sezony, nikoli originální rulebook.
+- [AP v Los Angeles Times, 15. 9. 1991](https://www.latimes.com/archives/la-xpm-1991-09-15-sp-3627-story.html) — odstavec o Philips Open v Brasílii dokládá oba postupy do finále po SF. Ve zprávě z 16. 9. jsou částky za vítězství a finále uvozeny jmény obou finalistů z Brasílie. Ověřeno 12. 12. 2026.
 - Priorita: původní Jornal do Brasil k ověření povrchu, úplný Q/Main los, plánovaný program, dobový rulebook a kompletní finanční tabulka.
 

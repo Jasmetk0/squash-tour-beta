@@ -1,11 +1,11 @@
-<!-- tennis-profile {"anchor":"adelaide-1991","coverage":"| 1991 | [Adelaide](#adelaide-1991) | ? | ? | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO (1/9; I/T/H/E/D/R/B/P) |","summary":null} -->
+<!-- tennis-profile {"anchor":"adelaide-1991","coverage":"| 1991 | [Adelaide](#adelaide-1991) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓* | ROZPRACOVÁNO (2/9; T/H/E/D/R/B/P) |","summary":null} -->
 ## Adelaide 1991
 
-**Stav: ROZPRACOVÁNO** (I/T/H/E/D/R/B/P otevřeny; Z* doloženo).
+**Stav: ROZPRACOVÁNO** (I a Z* doloženy, T/H/E/D/R/B/P otevřeny).
 
 ### I — Identita
 
-Australian Men's Hardcourt Championships, ATP World Series 1991, Adelaide, Austrálie; stabilní ID registru brisbane, ATP archivní ID 7308. Tvrdý syntetický povrch Rebound Ace potvrzuje dobová AP (ADE91-3). Pásmo Australia/Adelaide (v tomto období ACDT UTC+10:30, odvozeno z lokality). Memorial Drive je kandidát podle historie série, konkrétní areál a pořadatel ročníku nejsou ověřeny originálním programem. EN ročník uvádí indoor, FR historická řada outdoor; AP potvrzuje materiál, nikoli zastřešení. Nepřepisovat tento rozpor ani moderním označením ATP 250. EN uvádí rozdílná pořadová čísla edice v hlavičce a textu (47/14); necertifikovat.
+Australian Men's Hardcourt Championships, ATP World Series 1991, Adelaide, Austrálie; stabilní ID registru brisbane, ATP archivní ID 7308. Tvrdý syntetický povrch Rebound Ace potvrzuje dobová AP (ADE91-3). Pásmo Australia/Adelaide (v tomto období ACDT UTC+10:30, odvozeno z lokality). Venkovní kurty Memorial Drive Stadium doloženy přímo pro tento ročník dobovou zprávou o dešti během čtvrtfinále (ADE91-7). Ta řeší rozpor mezi EN ročníkem (hala) a FR historickou řadou (venku) ve prospěch venkovní varianty. Spolu s ADE91-3 je doložen venkovní tvrdý povrch Rebound Ace. Právní pořadatel nadále neověřen. EN uvádí rozdílná pořadová čísla edice v hlavičce a textu (47/14); necertifikovat.
 
 ### T — Termíny
 
@@ -13,7 +13,7 @@ ATP roční archiv: 1990-12-31 až 1991-01-06 místně, řazeno do sezony 1991. 
 
 ### H — Harmonogram
 
-R32, R16, QF, SF, F doloženy výsledkovým pavoukem, nikoli plánovaná denní okna. AP potvrzuje pouze skutečné nedělní F. Q okna, denní program, případné přestávky otevřeny. Nelze použít výsledková data či pravidla jiného ročníku jako nominální program.
+R32, R16, QF, SF, F doloženy výsledkovým pavoukem, nikoli plánovaná denní okna. Před nástupem silného deště bylo podle ADE91-7 odehráno jedno ze čtyř čtvrtfinále. Zpráva neříká, kdy se dohrála zbývající tři. AP potvrzuje skutečné nedělní F. Q okna, denní program, případné přestávky otevřeny. Nelze použít výsledková data či pravidla jiného ročníku jako nominální program.
 
 ### E — Vstup
 
@@ -49,5 +49,6 @@ USD: 150 000 prize money (EN ročník, FR série, SteveGtennis), 175 000 celkov�
 - ADE91-5 [TennisMyLife](https://stats.tennismylife.org/tournaments/adelaide/1991), [SteveGtennis](https://www.stevegtennis.com/draw-results/atp/Adelaide/1991), [GoTennis](https://gotennis.ru/players/tourney/atp_1991/2032) — výsledkové kontroly, rozdíl počátečního data; SteveGtennis nemá dostupné body.
 - ADE91-6 [Open Era Rankings, historické iterace](https://openerarankings.com/RankingRules1990) — načtená sekundární bodová tabulka, nikoli dobový rulebook.
 - ADE91-20261212 [State Library of South Australia, Sunday Mail, katalog b1596153](https://www.catalog.slsa.sa.gov.au/record=b1596153) — katalog eviduje závěrečnou edici 1990–1991 a mikrofilmy. Cílit na neděle 30.12.1990 a 6.1.1991 (pozvánka, plán a areál); obsah těchto vydání nebyl získán. [Podmínky přístupu k novinám](https://guides.slsa.sa.gov.au/newspapersSLSA); nepovažovat za doklad programu ani oprávnění k distribuci.
+- ADE91-7 [Los Angeles Times, 4. 1. 1991, The Sidelines](https://www.latimes.com/archives/la-xpm-1991-01-04-sp-8080-story.html) — odstavec o čtvrtfinále Kulti–Santoro v Adelaide, po zprávě ze Sydney. V textu výslovně uveden otevřený stadion Memorial Drive a déšť. Ověřeno 12. 12. 2026.
 - Priorita: získat World of Tennis 1992, dobový turnajový program, Q/Main los, plánované entry kvóty a sazby. Zdroje bez získaných PDF bajtů a bez vymyšlených hashů.
 

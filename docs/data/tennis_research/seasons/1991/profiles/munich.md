@@ -9,11 +9,11 @@ BMW Open, ATP World Series, MTTC Iphitos, Mnichov, Německo; venkovní antuka dl
 
 ### T — Termíny
 
-ATP roční archiv 29.4.–5.5.1991 místně. EN ročník uvádí 29.4.–6.5.; dobová AP publikovaná 6.5. již reportuje dokončené F. Není prokázáno prodloužení do 6.5.; den publikace není den zápasu. Zachovat referenční plán ATP, skutečný místní den F samostatně necertifikován. Původní předturnajový kompletní program Main a Q termíny nezískány.
+ATP roční archiv 29.4.–5.5.1991 místně. EN ročník uvádí 29. 4.–6. 5. Dobová AP v Manchester Herald (MUN91-F) výslovně uvádí neděli, tedy 5. 5. 1991. U dvouhry proto zachovat nedělní konec podle ATP. Pondělí 6. 5. je datum vydání zprávy. Původní předturnajový kompletní program Main a Q termíny nezískány.
 
 ### H — Harmonogram
 
-R32/R16/QF/SF/F dle úplného losu. AP/LA Times 4.5. potvrzuje, že v pátek 3.5. Lendl nejprve dokončil deštěm přerušené utkání s Prpićem (R16 podle losu, v článku nepřesně označeno jako třetí kolo), poté hrál QF s Witskenem. AP/LA Times 5.5. potvrzuje skutečné sobotní SF 4.5. a vydání 6.5. dokončené F. Jde o skutečný průběh, nikoli plán dvou kol v jeden den. Nominální okna všech Main a Q kol, přestávky, denní počty a časy zápasů neověřeny.
+R32/R16/QF/SF/F dle úplného losu. AP/LA Times 4.5. potvrzuje, že v pátek 3.5. Lendl nejprve dokončil deštěm přerušené utkání s Prpićem (R16 podle losu, v článku nepřesně označeno jako třetí kolo), poté hrál QF s Witskenem. AP/LA Times 5.5. potvrzuje skutečné sobotní SF 4.5. a MUN91-F přímo datuje finále se skrečí na neděli 5. 5. Jde o skutečný průběh, nikoli plán dvou kol v jeden den. Nominální okna všech Main a Q kol, přestávky, denní počty a časy zápasů neověřeny.
 
 ### E — Vstup
 
@@ -51,5 +51,6 @@ EN/FR a SteveGtennis shodně uvádějí prize money $225 000. Původní měnový
 - [Abendzeitung München 23.4.2015](https://www.abendzeitung-muenchen.de/sport/fuer-so-wenig-geld-habe-ich-noch-nie-gespielt-art-283436) — retrospektivní rozhovor o turnajovém vedení 1991–2001.
 - [SteveGtennis Main](https://www.stevegtennis.com/draw-results/atp/Munich/1991), [kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991), [Tennis.esp.br](https://tennis.esp.br/torneios/munich?ano=1991&circuito=ATP) — sekundární kontrola výsledků, značek a financí; moderní štítky nepoužívat.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtená iterace 2, řádek 173, nikoli originální pravidla.
+- MUN91-F [Manchester Herald, 6. 5. 1991, dvoustrana 14–15](https://cdn.manchesterhistory.org/News/Manchester%20Evening%20Hearld_1991-05-06.pdf#page=8) — zpráva AP z Mnichova o prvním titulu Gustafssona uvádí den, nenasazeného vítěze a skreč sedmého nasazeného ve třetím setu. Kontrola textové vrstvy 12. 12. 2026, snímek stránky nezískán.
 - Priorita: původní Q/Main los, předturnajový program, dobový rulebook a úplný finanční rozpis. Bez vymyšlených hashů.
 

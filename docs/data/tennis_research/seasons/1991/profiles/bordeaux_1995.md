@@ -13,7 +13,7 @@ ATP a indexovaný ITF shodně uvádějí 9.–15.9.1991 místně. Retrospektivn�
 
 ### H — Harmonogram
 
-R32/R16/QF/SF/F dle úplného SteveGtennis přepisu. Dobová AP v LA Times 14.9. potvrzuje dokončená všechna čtyři QF před publikací a sestavu SF. Přesná plánovaná denní okna všech Main a Q kol a přestávek neověřena. Datum 9.9. uvedené u jednotlivých zápasů v GameSetPredict je datum edice, nikoli datum každého zápasu.
+R32/R16/QF/SF/F dle úplného SteveGtennis přepisu. Dobová AP v LA Times 14.9. potvrzuje dokončená všechna čtyři QF před publikací a sestavu SF. AP zveřejnila oba výsledky SF ve vydání z 15. 9. a výsledek F 16. 9. (BOR91-AP). Data vydání sama nerozhodují spor o den finále. Přesná plánovaná denní okna všech Main a Q kol a přestávek neověřena. Datum 9.9. uvedené u jednotlivých zápasů v GameSetPredict je datum edice, nikoli datum každého zápasu.
 
 ### E — Vstup
 
@@ -40,7 +40,7 @@ Open Era Rankings (sekundární rekonstrukce z dřívější rešerše sezony): 
 
 ### P — Odměny
 
-Indexovaný oficiální ITF a EN ročník uvádějí 270 000 USD, FR sezonní přehled 275 000 USD, dobová AP/LA Times 14.9. uvádí 300 000 dolarů. Bez originální finanční dokumentace nerozhodovat, zda jde o finanční závazek proti prize money či odlišný rozsah fondu. Původní výplatní měna, rozhodný závazek a jednotlivé singlové Main/Q sazby neověřeny.
+Indexovaný oficiální ITF a EN ročník uvádějí 270 000 USD, FR sezonní přehled 275 000 USD, dobová AP/LA Times 14.9. uvádí 300 000 dolarů. Bez originální finanční dokumentace nerozhodovat, zda jde o finanční závazek proti prize money či odlišný rozsah fondu. Dobová AP uvádí pro vítěze dvouhry v Bordeaux skutečnou odměnu 38 800 USD (BOR91-AP). Částky 32 000 a 18 200 USD v témže článku patří do Brasílie. Původní výplatní měna, rozhodný závazek a nominální singlové Main/Q sazby neověřeny.
 
 ### Z — Zdroje (BOR91, 2026-12-05)
 
@@ -49,5 +49,6 @@ Indexovaný oficiální ITF a EN ročník uvádějí 270 000 USD, FR sezonní p�
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Grand_Prix_Passing_Shot) — název, Villa Primrose, historická kategorie, fond a antuka; odkaz na John Barrett ed., World of Tennis 1992, str. 119, 139, ISBN 9780002184304, kniha nezískána. [EN sezona](https://en.wikipedia.org/wiki/1991_ATP_Tour), [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Bordeaux), [DE historie](https://de.wikipedia.org/wiki/ATP_Bordeaux), [Tennis Abstract](https://www.tennisabstract.com/cgi-bin/surface-speed.cgi?year=1991) — tvrdý povrch. [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — antuka, 275K.
 - [AP/LA Times 14.9.1991](https://www.latimes.com/archives/la-xpm-1991-09-14-sp-1826-story.html) — načtený dobový text potvrzuje fond 300K, dokončená QF a tiebreak.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — sekundární historická rekonstrukce z předchozí rešerše sezony, nikoli originální rulebook.
+- BOR91-AP [AP v Los Angeles Times, 15. 9. 1991](https://www.latimes.com/archives/la-xpm-1991-09-15-sp-3627-story.html) — obě semifinále a první nasazení vítěze. [16. 9. 1991](https://www.latimes.com/archives/la-xpm-1991-09-16-sp-1595-story.html) — odstavec o obhajobě titulu v Bordeaux a následující údaj o odměně. Odlišit souběžné turnaje v Ženevě a Brasílii. Ověřeno 12. 12. 2026.
 - Priorita: dobový doklad povrchu, úplný původní Q/Main los, plánovaný program, dobový rulebook a finanční tabulka.
 

@@ -5,15 +5,15 @@
 
 ### I — Identita
 
-U.S. Men's Clay Court Championships, ATP World Series, Olde Providence Racquet Club, Charlotte, Severní Karolína, USA; venkovní antuka dle EN/FR a dobového tisku. America/New_York, EDT UTC−4 (odvozeno z lokality a období). Stabilní klíč birmingham_1994, zachovat podle inventury. EN ročník uvádí 23. edici Open Era. Nezaměňovat s předchozím USTA Men's Clay Courts of Tampa ani ženským U.S. Clay Court Championships. Právní pořadatelský subjekt konkrétní edice neověřen. Moderní ATP250 nepoužívat.
+U.S. Men's Clay Court Championships, ATP World Series, Olde Providence Racquet Club, Charlotte, Severní Karolína, USA; venkovní zelená antuka (typ doložen AP ve Washington Post, CHA91-F). America/New_York, EDT UTC−4 (odvozeno z lokality a období). Stabilní klíč birmingham_1994, zachovat podle inventury. EN ročník uvádí 23. edici Open Era. Nezaměňovat s předchozím USTA Men's Clay Courts of Tampa ani ženským U.S. Clay Court Championships. Právní pořadatelský subjekt konkrétní edice neověřen. Moderní ATP250 nepoužívat.
 
 ### T — Termíny
 
-ATP roční archiv 6.–12.5.1991 místně; EN ročník shodně. Dobový AP/LA Times 13.5. potvrzuje skutečné nedělní F 12.5. Původní předturnajový kompletní program Main a Q termíny nezískány.
+ATP roční archiv 6.–12. 5. 1991 místně. EN ročník uvádí v hlavičce i textu 6.–13. 5. AP v obou vydáních z 13. 5. již popisuje dokončené finále. V odstavcích o Charlotte neuvádí výslovně den utkání. Zmínka o neděli u ženského finále v Římě není důkaz data mužského finále v Charlotte. Zachovat okno ATP, prodloužení do 13. 5. neprokázáno. Původní předturnajový kompletní program Main a Q termíny nezískány.
 
 ### H — Harmonogram
 
-R32/R16/QF/SF/F dle úplného výsledkového přepisu. Dobový AP potvrzuje skutečné nedělní F 12.5.; ostatní denní okna kol, Q dny, přestávky, denní počty a časy zápasů neověřeny. Datum edice přidělené všem zápasům v některých databázích není denní rozpis. Neodvozovat automaticky Q víkend z moderního harmonogramu.
+R32/R16/QF/SF/F dle úplného výsledkového přepisu. Zpráva ze 7. 5. dokládá zahajovací zápas pátého nasazeného. Vydání z 11. 5. potvrzuje čtvrteční zápas prvního nasazeného s Bryanem Sheltonem (9. 5.) před jeho čtvrtfinálovou porážkou a dvě dokončená QF. Vydání z 13. 5. potvrzuje výsledek F (CHA91-F). Plánovaná okna kol, Q dny, přestávky, denní počty a časy zápasů neověřeny. Datum edice přidělené všem zápasům v některých databázích není denní rozpis. Neodvozovat automaticky Q víkend z moderního harmonogramu.
 
 ### E — Vstup
 
@@ -32,7 +32,7 @@ Originální ATP/ITF Main a Q dokumenty nezískány. Pozorovaná struktura není
 
 ### R — Dobový předpis
 
-Main BO3 a pozorované tiebreaky dle výsledkového přepisu; dobová AP potvrzuje třísetové F. Originální pravidla ATP 1991 pro Q, nasazení, entry, náhradníky/LL a bodové výjimky nezískána. Moderní legenda výsledkového přepisu není dobové pravidlo. Nepřebírat pravidla 1992 ani pozdějších edic U.S. Clay Courts.
+Main BO3 a pozorované tiebreaky dle výsledkového přepisu. V QF č. 7 proti č. 1 dobový tisk potvrzuje tiebreak. Finále dvouhry č. 7 proti č. 5 skončilo ve dvou setech (CHA91-F). Formát BO3 neznamená, že byly odehrány tři sety. Originální pravidla ATP 1991 pro Q, nasazení, entry, náhradníky/LL a bodové výjimky nezískána. Moderní legenda výsledkového přepisu není dobové pravidlo. Nepřebírat pravidla 1992 ani pozdějších edic U.S. Clay Courts.
 
 ### B — Body
 
@@ -47,7 +47,7 @@ EN/FR a SteveGtennis uvádějí prize money $215 000. Původní finanční rozpi
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — referenční termín a vítěz. Originální předturnajový Main/Q dokument nezískán.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_U.S._Men%27s_Clay_Court_Championships), [EN Main](https://en.wikipedia.org/wiki/1991_U.S._Men%27s_Clay_Court_Championships_%E2%80%93_Singles), [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — identita, kategorie, úplný sekundární los, areál, povrch a finance; jazykové mutace nemusejí být nezávislé originály.
 - [SteveGtennis Main](https://www.stevegtennis.com/draw-results/atp/Charlotte/1991), [kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991) — sekundární kontrola výsledků, struktury a financí; moderní štítky nepoužívat.
-- [LA Times archiv 13.5.1991](https://www.latimes.com/archives) — dobové agenturní výsledky; konkrétní článek nutno dohledat a ověřit před certifikací jednotlivých odměn.
+- CHA91-F Los Angeles Times [7. 5.](https://www.latimes.com/archives/la-xpm-1991-05-07-sp-1356-story.html) a [11. 5. 1991](https://www.latimes.com/archives/la-xpm-1991-05-11-sp-1301-story.html) — úvodní zápas, postup přes čtvrteční kolo a QF. AP z 13. 5. 1991 v [Los Angeles Times](https://www.latimes.com/archives/la-xpm-1991-05-13-sp-1186-story.html) a [Washington Post](https://www.washingtonpost.com/archive/sports/1991/05/13/sabatini-brushes-by-seles-for-3rd-italian-open-title/51e039e8-05c3-4178-8c92-fde03bab2d04/) — dva otisky zprávy téže agentury, pasáže o Charlotte. Doloženo finále dvouhry, nasazení obou finalistů a zelená antuka. Kontrola 12. 12. 2026.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — iterace 2, nikoli originální pravidla.
 - Priorita: původní Q/Main los, dobový místní tisk a předturnajový program, dobový rulebook a úplný finanční rozpis. Bez vymyšlených hashů.
 

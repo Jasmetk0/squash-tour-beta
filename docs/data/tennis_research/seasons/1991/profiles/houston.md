@@ -13,7 +13,7 @@ ATP roční archiv 29.4.–5.5.1991 místně. Dobový LA Times 1.5. potvrzuje us
 
 ### H — Harmonogram
 
-R32/R16/QF/SF/F dle úplného výsledkového losu. Dobová zpráva publikovaná 1.5. potvrzuje prvokolový zápas Pernfors–Pate, avšak ne explicitní místní datum. Zpráva AP publikovaná 6.5. potvrzuje výsledek F; data publikace nelze automaticky ztotožnit s hracími daty. Nominální okna všech Main a Q kol, přestávky, denní počty a časy zápasů neověřeny.
+R32/R16/QF/SF/F dle úplného výsledkového losu. Dobová zpráva publikovaná 1.5. potvrzuje prvokolový zápas Pernfors–Pate, avšak ne explicitní místní datum. Sanford Herald přímo datuje obě SF na sobotu 4. 5. Vydání Los Angeles Times z 5. 5. avizuje finále na tentýž den (TPA91-SF). AP z 6. 5. již potvrzuje výsledek F. Jde o dílčí plán známý po SF, původní rozpis celého turnaje ani okamžik dohrání tím nejsou doloženy. Nominální okna všech Main a Q kol, přestávky, denní počty a časy zápasů neověřeny.
 
 ### E — Vstup
 
@@ -41,7 +41,7 @@ Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991, ř. 173), W
 
 ### P — Odměny
 
-EN/FR sezonní přehled a SteveGtennis kalendář shodně uvádějí prize money $225 000 (pravděpodobně USD vzhledem k lokalitě, originální měnový rozpis nezískán). Finanční závazek a jednotlivé singlové/Q sazby včetně W/F neověřeny. Dobová AP zpráva o F neuvádí individuální odměny. Nezaměňovat za Charlotte s $215K, nepřebírat moderní rozdělení odměn.
+EN/FR sezonní přehled a SteveGtennis kalendář shodně uvádějí prize money $225 000 (pravděpodobně USD vzhledem k lokalitě, originální měnový rozpis nezískán). Dobová zpráva před finále (TPA91-SF) označuje akci částkou 250 000 USD. Rozdíl 25 000 USD proti sekundárním 225 000 USD bez účetního dokladu nepřidělovat žádné konkrétní položce. Finanční závazek a jednotlivé singlové/Q sazby včetně W/F neověřeny. Dobová AP zpráva o F neuvádí individuální odměny. Nezaměňovat za Charlotte s $215K, nepřebírat moderní rozdělení odměn.
 
 ### Z — Zdroje (TPA91, 2026-12-04)
 
@@ -50,5 +50,6 @@ EN/FR sezonní přehled a SteveGtennis kalendář shodně uvádějí prize money
 - [EN série](https://en.wikipedia.org/wiki/USTA_Men%27s_Clay_Courts_of_Tampa), [EN sezona](https://en.wikipedia.org/wiki/1991_ATP_Tour), [FR série](https://wikipedia.cloudix.cabillot.eu/content/wikipedia_fr_all_maxi_2024-05/A/Tournoi_de_tennis_de_Tampa_Bay), [DE sezona](https://de.wikipedia.org/wiki/ATP_Tour_1991) — identita, kategorie, antuka, $225K. Jazykové mutace nemusejí být nezávislé originály.
 - [LA Times 1.5.1991](https://www.latimes.com/archives/la-xpm-1991-05-01-sp-800-story.html), [AP/LA Times 6.5.1991](https://www.latimes.com/archives/la-xpm-1991-05-06-sp-906-story.html) — dobové potvrzení prvního kola, nasazení 5 a finalistů 1/4, BO3 F a názvu akce. [Tampa Bay Times 5.5.1991](https://www.tampabay.com/archive/1991/05/05/reneberg-nets-spot-in-finals/) — odkaz z EN série, přímý přístup selhal.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtený řádek iterace 2, nikoli originální pravidla.
+- TPA91-SF [Sanford Herald, 5. 5. 1991, PDF s. 9](https://richesmi.cah.ucf.edu/sanford_herald/files/original/0a7a845921de2f86aed33dbe157e73a5.pdf#page=9) — text výtisku, zpráva z Tampy o sobotních SF, částce turnaje a nasazení finalistů. [Los Angeles Times, 5. 5. 1991](https://www.latimes.com/archives/la-xpm-1991-05-05-sp-1964-story.html) — oznámení nedělního F v odstavci o Tampě. Ověřeno 12. 12. 2026.
 - Priorita: dobový místní tisk, přesný areál a identifikátory ATP/ITF, původní Q/Main los, předturnajový program, dobový rulebook a úplný finanční rozpis. Bez vymyšlených hashů.
 

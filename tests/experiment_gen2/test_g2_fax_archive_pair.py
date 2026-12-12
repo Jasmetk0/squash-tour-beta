@@ -54,9 +54,15 @@ def capture(db, archived):
         assert (KEY in summary) == archived
         cp = store.get_json(header["components"][CP_KEY])
         seq = ClosedSeq("cp.events", **summary["closed"]["cp.events"])
-        records, anchors = {}, {}
+        records, anchors, stages = {}, {}, {}
         for digest in seq.element_digests(store) + cp["seqs"]["cp.events"]["window"]:
             slot = store.get_json(digest)
+            if slot.get("schema_version") == "calendar_native_sporting_week.v1":
+                advance = slot["advance"]
+                n = advance["target_week"]["week"]
+                if n in (13, 14):
+                    assert n not in stages
+                    stages[n] = advance
             if slot.get("week", {}).get("week") != 13:
                 continue
             for m in slot.get("accepted", ()):
@@ -67,7 +73,8 @@ def capture(db, archived):
         pin = SavedRankingSource("run", "branch", "branch", rid, root)
         w14, = pin.read(store, 13)
         ranking = [(p.player_id, p.rank, p.points) for p in w14.rows]
-        return records, anchors, ranking
+        assert set(stages) == {13, 14}
+        return records, anchors, ranking, stages
     finally:
         store.close()
 
@@ -111,7 +118,7 @@ def variant(root, seed, original, archived):
     assert audit["replay"]["started_at"] == migration["revision_id"]
     assert audit["replay"]["head"] == reports["publish"]["revision"]
     assert reports["partial"]["log"] == audit["archived"]
-    records, anchors, ranking = capture(db, archived)
+    records, anchors, ranking, stages = capture(db, archived)
     advances = {k: [v["accepted"], v["displaced"], v["entered"]] for k, v in audit["effect"]["changes"].items()}
     assert len(advances) == 2 and sum(len(v[0]) for v in advances.values()) == 44
     assert [len(v[2]) for v in advances.values()] == [5, 5]
@@ -122,7 +129,42 @@ def variant(root, seed, original, archived):
                       "sports": canonical_hash(records), "ranking": canonical_hash(ranking), "status": status,
                       "draws": {k: v["draw"] for k, v in reports["draw"]["draws"].items()},
                       "head": head, "admissions": canonical_hash(advances)}, sort_keys=True), flush=True)
-    return reports, records, anchors, ranking, advances
+    return reports, records, anchors, ranking, advances, stages
+
+
+def development(a, b):
+    """Report a separate compatibility boundary, beyond score and ranking equality.
+
+    These are the persisted sporting stages, not inferred from match counts.
+    Changing the checkpoint hash also changes the existing development RNG input.
+    """
+    assert a[13]["target_players"] == b[13]["target_players"]
+    left, right = a[14], b[14]
+    static = ("seed", "policy", "played_counts", "completed_week", "target_week", "source_lifecycle_fingerprint")
+    assert all(left[key] == right[key] for key in static)
+    records = {}
+    for key in ("completed_players", "developed_players", "recovered_players", "target_players"):
+        changed, examples, count = 0, [], 0
+        assert len(left[key]) == len(right[key]) >= 1040
+        for x, y in zip(left[key], right[key], strict=True):
+            assert x["player_id"] == y["player_id"]
+            p, q = dict(x["attributes"]), dict(y["attributes"])
+            assert p.keys() == q.keys()
+            changed += int(p != q)
+            for name in p:
+                if p[name] != q[name]:
+                    count += 1
+                    if len(examples) < 3:
+                        examples.append([x["player_id"], name, p[name], q[name]])
+        records[key] = {"total": len(left[key]), "changed_attributes": count,
+                        "changed_players": changed, "examples": examples,
+                        "identical_full_records": left[key] == right[key]}
+    result = {"stages": records, "source_a": left["source_checkpoint_fingerprint"],
+              "source_b": right["source_checkpoint_fingerprint"], "same_seed_policy_counts": True}
+    print(json.dumps(result, sort_keys=True), flush=True)
+    assert left["completed_players"] == right["completed_players"]
+    if result["source_a"] == result["source_b"]:
+        assert left["target_players"] == right["target_players"]
 
 
 def differences(a, b, path=""):
@@ -160,8 +202,8 @@ def test_1040_same_input(tmp_path):
     l2 = tmp_path / "shared.sqlite"
     original = sha(l2)
     print(json.dumps({"source": original, "seed": seed}), flush=True)
-    a, left, anchors_a, rows_a, accepts_a = variant(tmp_path, seed, l2, False)
-    b, right, anchors_b, rows_b, accepts_b = variant(tmp_path, seed, l2, True)
+    a, left, anchors_a, rows_a, accepts_a, stages_a = variant(tmp_path, seed, l2, False)
+    b, right, anchors_b, rows_b, accepts_b, stages_b = variant(tmp_path, seed, l2, True)
     assert sha(l2) == original and a["prepare"]["start"] != b["prepare"]["start"]
     assert left.keys() == right.keys()
     details = {}
@@ -183,6 +225,7 @@ def test_1040_same_input(tmp_path):
     print(json.dumps(comparison, sort_keys=True), flush=True)
     for mid, diff in list(details.items())[:12]:
         print(json.dumps({"changed_match": mid, "details": diff}), flush=True)
+    development(stages_a, stages_b)
     # The control run should be repeatable on the exact reference interpreter.
     # A new runtime is compared separately. Do not equate different HTTP worlds.
     if seed["provenance"]["python"] == "3.11.16":

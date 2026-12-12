@@ -31,6 +31,8 @@ Pozorovaný Main R64–SF odpovídá BO3; finále BO5 doloženo čtyřsetovým v
 
 Open Era Rankings, první iterace 1990, Championship Series MD64, kandidát pásma 1M: W/F/SF/QF/R16/R32/R64 = 230/173/115/58/29/15/1, úspěšný Q +7. Alternativní pásmo 750K = 205/164/103/52/26/13/1, úspěšný Q +6. Dobový tisk a DE eventová částka 1M podporují první kandidáta; originální dobové přiřazení pásma k prize money 825K ani režim MD48 nezískány. Sekundární zdroj uvádí za prohru po BYE v prvním hraném kole jen body za první kolo, nikoli automaticky R32 sazbu; normativní znění neověřeno. Bonusy, podmínky, přesné finanční pásmo, LL a všechny Q body otevřeny. Prázdné Q buňky nejsou doložené nuly.
 
+**Porovnání bodů 12. 12. 2026.** [Přepis v #1891, View ř. 17](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L9460) zachycuje sekundární rekonstrukci z `1990.xlsx`. Při srovnání varianty s 230 body za titul se v základní řadě Main liší pouze R16. V sešitu je 30 bodů, v přepisu Open Era Rankings 29. Shoda ostatních šesti fází nestačí k určení správné sazby. Chybí dobový předpis a rozklad bodů osmifinalisty na základ a bonus.
+
 ### P — Odměny
 
 ITF explicitně 825 000 USD prize money, shodně EN/FR. DE uvádí dvojici 825 000/1 000 000 USD; dobový LA Times 20.7. nezávisle uvádí eventovou částku 1 000 000 USD. Přesná účetní definice druhé veličiny není doložena, nesčítat. Jednotlivé singlové výplaty W/F/SF/QF/R16/R32/R64 a Q v původní měně NEOVĚŘENO. Případná automobilová odměna a nominální DEM sazebník konkrétní edice vyžadují dobový doklad. Nepřebírat výplatní sazby únorového turnaje ani pozdějších ročníků.

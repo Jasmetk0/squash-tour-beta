@@ -31,6 +31,8 @@ Pozorované výsledky Main odpovídají BO3, s výsledky setů 7:6 včetně tře
 
 Přiřazení přesného dobového pásma neověřeno. Open Era Rankings, první iterace 1990, World Series MD32: pásmo 250K W/F/SF/QF/R16/R32 = 103/78/52/26/13/1, Q +6; pásmo 375K = 115/87/58/29/15/1, Q +7. Dobově potvrzený balík 330K USD leží mezi těmito tabulkovými označeními; bez originálního předpisu nelze rozhodnout přiřazení. Přesné bonusy, LL a všechny body Q porážek otevřeny; prázdné Q buňky nejsou doložené nuly.
 
+**Porovnání bodů 12. 12. 2026.** [Přepis v #1891, View ř. 33](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L16271) zachycuje sekundární rekonstrukci z `1990.xlsx`. Všech šest základních hodnot Main souhlasí s variantou 250K (103 za titul). Sešit uvádí prize money 297 000 USD ve shodě s ročníkovými metadaty v P. Starší pole reported_prize_money v témže záznamu #1891 uvádí 225 000 USD. Ani shoda hodnoty 297 000, ani dobově uváděný balík 330 000 nedokládají předpis pro přiřazení pásma nebo body Q.
+
 ### P — Odměny
 
 ITF index uvádí 297 000 USD prize money, shodně EN/FR. Předturnajový Reuters, dobový UPI a ruský archiv pořadatele potvrzují turnajový balík 330 000 USD. Částky nesčítat; přesná účetní definice rozdílu neověřena. Dobový UPI 11.11. potvrzuje skutečné singlové výplaty vítězi 42 800 USD a finalistovi 25 200 USD. Nominální sazebník a výplaty SF/QF/R16/R32 a Q neověřeny; uvedené dvě skutečné výplaty nelze bez předpisu zaměnit za kompletní plán.

@@ -42,6 +42,8 @@ Open Era Rankings, první iterace 1990, Championship Series MD32:
 
 F164 je doslovný údaj tabulky, nikoli vlastní výpočet. Finanční závazek 1M podporuje druhý kandidát, ale bez dobového předpisu není přiřazení certifikováno; prize money 825K nelze mechanicky zaměnit se závazkem. QD a QR1–3 mají prázdné buňky, nikoli doložené nuly. Bonusy, jejich podmínky, přesné finanční pásmo a body všech Q fází otevřeny.
 
+**Porovnání bodů 12. 12. 2026.** [Přepis v #1891, View ř. 18](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L2864) zachycuje sekundární rekonstrukci z `1990.xlsx`. Při srovnání varianty s 230 body za titul se v základní řadě Main liší pouze R16. V sešitu je 30 bodů, v přepisu Open Era Rankings 29. Rozpor se týká i MD32, takže jej nelze vysvětlit pouze nejasnými sloupci MD64. Chybí dobový předpis a rozklad bodů osmifinalisty na základ a bonus.
+
 ### P — Odměny
 
 ITF přímo potvrzuje prize money 825 000 USD, EN/DE a FR shoda; DE rozlišuje celkový finanční závazek 1 000 000 USD, dobová AP 21.2. uvádí 1M jako eventovou částku. Nesčítat a nezaměňovat účetní veličiny. Individuální singlové výplaty W/F/SF/QF/R16/R32 a Q NEOVĚŘENO. Údaje z pozdějších ročníků s vyšším rozpočtem ani z Philadelphie nepřenášet.

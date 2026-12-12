@@ -32,6 +32,8 @@ Pozorované Main R64–SF odpovídají BO3. F ukončena po šesti gemech skreč�
 
 Open Era Rankings, první iterace 1990, Championship Series 2M MD64: kandidát W/F/SF/QF/R16/R32/R64 = 300/225/150/75/39/19/1, úspěšný Q +9. Dobový UPI a LA Times potvrzují turnajový balík 2M USD, sekundární zdroje 1.65M prize money; přiřazení pásma bez originálního předpisu ponecháno jako kandidát. MD64 je geometrie 48 hráčů a 16 BYE, ne 64 účastníků. Body po BYE, bonusy, LL a všechny body Q porážek neověřeny. Prázdné Q buňky nejsou doložené nuly.
 
+**Porovnání bodů 12. 12. 2026.** [Přepis v #1891, View ř. 6](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L15863) zachycuje sekundární rekonstrukci z `1990.xlsx`. Ze sedmi porovnávaných fází Main se u varianty s 300 body za titul liší pouze R16. V sešitu je 38, v přepisu Open Era Rankings 39. V ostatních šesti fázích se čísla shodují. Ověřit základ za prohru po postupu do osmifinále odděleně od bonusu za soupeře a pravidla po BYE. Nevybírat sazbu zaokrouhlením.
+
 ### P — Odměny
 
 EN/FR ročník, FR sezonní přehled a Stevegtennis uvádějí prize money 1 650 000 USD. Dobové UPI 4.11. a LA Times 31.10./1.11. potvrzují částku 2 000 000 USD jako turnajový balík. Přesná účetní definice rozdílu, původní měna jednotlivých výplat a nominální výplatní dokument neověřeny, částky nesčítat. Singlové výplaty W/F/SF/QF/R16/R32/R64 a Q NEOVĚŘENO. Odměna 300K USD v UPI článku z 5.11.1989 se vztahuje k jinému ročníku a nepřebírá se.

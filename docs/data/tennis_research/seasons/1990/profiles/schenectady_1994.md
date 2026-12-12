@@ -31,6 +31,8 @@ Pozorovaný Main včetně F odpovídá BO3; dobový LA Times 27.8. potvrzuje dvo
 
 Open Era Rankings, první iterace 1990, World Series MD32, kandidát pásma 150K: W/F/SF/QF/R16/R32 = 90/68/45/23/12/1, úspěšný Q +6. Sekundární částka 125K sama o sobě neurčuje finanční pásmo; originální dobové přiřazení a režim MD28/32 s BYE nezískány. Bonusy, podmínky, BYE, LL a všechny body Q porážek otevřeny. Prázdné Q buňky nejsou doložené nuly.
 
+**Porovnání bodů 12. 12. 2026.** [Přepis v #1891, View ř. 77](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L12506) zachycuje sekundární rekonstrukci z `1990.xlsx`. V sešitu je údaj 32, v přepisu Main hraje 28 hráčů se čtyřmi BYE. Hodnota 32 odpovídá kapacitě pavouku. Bez definice sloupce ji nelze vykládat jako počet účastníků. Všech šest základních hodnot Main je přitom shodných s variantou 150K. To neověřuje body za postup z Q ani výjimku po BYE.
+
 ### P — Odměny
 
 FR historický přehled a Stevegtennis kalendář shodně uvádějí mužskou dotaci 125 000 USD. ITF konkrétní záznam nebylo možné otevřít. Samostatná eventová částka a účetní definice neověřeny; ženskou dotaci 75 000 USD z FR přehledu nepřičítat bez účetního dokladu. Jednotlivé singlové výplaty W/F/SF/QF/R16/R32 a Q v původní měně NEOVĚŘENO. Nepřebírat výplaty jiných ročníků.

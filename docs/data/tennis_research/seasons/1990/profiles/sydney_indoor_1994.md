@@ -33,6 +33,8 @@ Pozorovaný Main R64–SF odpovídá BO3, F BO5 (tři vítězné sety, doložen�
 
 Open Era Rankings 1990, Championship Series MD64, kandidát pásma 1M: W/F/SF/QF/R16/R32/R64 = 230/173/115/58/29/15/1, úspěšný Q +7. Alternativní pásmo 750K: 205/164/103/52/26/13/1, Q +6. Dobová částka 1M a sekundární prize money 750K podporují první kandidát, ale původní rankingový předpis a přesné použití pásma pro MD48 s BYE nezískány. Bonusy, podmínky, BYE, LL a všechny body Q porážek otevřeny; prázdné Q buňky nejsou doložené nuly.
 
+**Porovnání bodů 12. 12. 2026.** [Přepis v #1891, View ř. 22](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L14005) zachycuje sekundární rekonstrukci z `1990.xlsx`. Při srovnání varianty s 230 body za titul se v základní řadě Main liší pouze R16. V sešitu je 30 bodů, v přepisu Open Era Rankings 29. Shoda ostatních šesti fází nestačí k určení správné sazby. Chybí dobový předpis a rozklad bodů osmifinalisty na základ a bonus.
+
 ### P — Odměny
 
 EN/FR/DE a Stevegtennis shodně uvádějí 750 000 dolarů prize money. Dobový AP/Cayman Compass 8.10. explicitně uvádí celkovou eventovou částku 1 000 000 USD a vítěznou výplatu 130 000 USD, shodně LA Times a Washington Post. Přesná účetní definice rozdílu 750K a 1M neověřena, nesčítat. Původní ITF záznam nedostupný. F/SF/QF/R16/R32/R64 a Q jednotlivé singlové výplaty NEOVĚŘENO. Nepřebírat pozdější ročníky ani lednový NSW Open.

@@ -32,6 +32,8 @@ Pozorované Main odpovídají BO3 včetně ukončené dvousetové F (7:6, 6:3). 
 
 Přiřazení přesného dobového pásma neověřeno. Open Era Rankings, první iterace 1990, World Series MD32: pásmo 250K W/F/SF/QF/R16/R32 = 103/78/52/26/13/1, Q +6; pásmo 375K = 115/87/58/29/15/1, Q +7. Dobově oznámených 330K USD leží mezi těmito tabulkovými označeními; originální pravidlo přiřazení nezískáno. Přesné bonusy, LL, režim walkoveru a všechny body Q porážek otevřeny. Prázdné Q buňky nejsou doložené nuly.
 
+**Porovnání bodů 12. 12. 2026.** [Přepis v #1891, View ř. 34](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L16495) zachycuje sekundární rekonstrukci z `1990.xlsx`. Všech šest základních hodnot Main odpovídá variantě 250K (103 za titul). Sešit uvádí prize money 297 000 USD ve shodě s indexem ITF v P. Rozpor se starším kandidátem 500K v #1891 se týká srovnání s dřívější částkou 450 000 USD. Shoda s jednou z dnešních variant neprokazuje finanční pásmo ani Q sazbu. Také rozdíl proti 297 500 USD v EN vyžaduje původní rozpis.
+
 ### P — Odměny
 
 ITF index uvádí 297 000 USD prize money, shodně FR přehled a Tennislive; EN ročník uvádí 297 500 USD. Dobové předturnajové oznámení LA Times 15.8. uvádí 330 000 USD, Sunday Mercury 11.11. popisuje akci částkou 155 000 GBP (index OCR britského tisku; přesný účetní význam a směnný základ neověřeny). Částky nesčítat, nerozhodovat bez původního sazebníku, zda jde o čisté výplaty nebo finanční závazky. Původní měna jednotlivých výplat a nominální sazebník W/F/SF/QF/R16/R32 a Q neověřeny. Nepřebírat výplaty 1988 ani 1989.

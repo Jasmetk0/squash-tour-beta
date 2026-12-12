@@ -47,6 +47,8 @@ Open Era Rankings, první iterace 1990, Championship Series MD64 (geometrie 56 +
 
 F164 je údaj sekundární tabulky, nikoli vlastní výpočet. Závazek 1M podporuje druhý kandidát, ale bez originálního přiřazení pásma k prize money 750K necertifikovat. Bodová tabulka nerozlišuje Q28. Prázdné buňky Q porážek nejsou ověřené nuly. Bonusy, jejich podmínky, přesné finanční pásmo, výjimky a všechny Q body otevřeny; nepřebírat Super 9 z roku 1996.
 
+**Porovnání bodů 12. 12. 2026.** [Přepis v #1891, View ř. 20](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L3429) zachycuje sekundární rekonstrukci z `1990.xlsx`. Při srovnání varianty s 230 body za titul se v základní řadě Main liší pouze R16. V sešitu je 30 bodů, v přepisu Open Era Rankings 29. Shoda ostatních šesti fází nestačí k určení správné sazby. Chybí dobový předpis a rozklad bodů osmifinalisty na základ a bonus.
+
 ### P — Odměny
 
 ITF přímo potvrzuje 750 000 USD prize money; DE odděluje finanční závazek 1 000 000 USD, dobová LA Times 18.2. a 6.3. uvádí 1M jako eventovou částku. Nesčítat, účetní význam vyžaduje originální finanční dokument. Jednotlivé singlové výplaty W/F/SF/QF/R16/R32/R64 a Q NEOVĚŘENO. Samostatná ženská soutěž a pozdější Key Biscayne nesmějí být použity jako zdroj výplat tohoto mužského ročníku.

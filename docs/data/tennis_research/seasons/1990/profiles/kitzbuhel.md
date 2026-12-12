@@ -35,6 +35,8 @@ Pozorovaný Main R64–SF odpovídá BO3; finále bylo BO5, doloženo čtyřseto
 
 Open Era Rankings, první iterace 1990, World Series MD64, kandidát 375K: W/F/SF/QF/R16/R32/R64 = 115/87/58/29/15/8/1, úspěšný Q +4. Dobové taz a UPI shodně uvádějí 375K jako eventovou částku, což podporuje kandidáta; originální dobové přiřazení pásma k ITF prize money 337500 USD ani konkrétní bodový režim MD48 nezískány. Sekundární zdroj výslovně uvádí za prohru po BYE v prvním hraném kole jen body za první kolo; normativní znění neověřeno. Bonusy, podmínky, LL a všechny body Q porážek otevřeny; prázdné Q buňky nejsou doložené nuly.
 
+**Porovnání bodů 12. 12. 2026.** [Přepis v #1891, View ř. 32](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L10268) zachycuje sekundární rekonstrukci z `1990.xlsx`. V sešitu je 32 účastníků a šest bodovaných fází, v přepisu Main 48 účastníků, 16 BYE a 47 postupových uzlů. Po shodě W až R16 se u R32 liší 1 proti 8. V sešitu chybí R64, kde je v profilu 1. Prázdné pole není nula. Ani shoda prize money 337 500 USD neumožňuje přenést šestifázovou řadu do tohoto losu.
+
 ### P — Odměny
 
 ITF explicitně 337 500 USD prize money, shodně EN/FR/DE. Dobový taz a UPI uvádějí event 375 000 USD. Přesná účetní definice druhé veličiny vyžaduje původní dokument. Taz dále uvádí oddělené startovné 330 000 USD pro čtyři hráče dohromady a celkový rozpočet turnaje 3M USD podle ředitele; nejde o nominální singlové výplaty podle kol, nesčítat uvedené částky bez účetního dokladu. Jednotlivé singlové výplaty W/F/SF/QF/R16/R32/R64 a Q, případný nominální ATS tarif neověřeny. Nepřebírat výplaty jiných ročníků.

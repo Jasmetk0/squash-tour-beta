@@ -46,6 +46,8 @@ Open Era Rankings, první iterace 1990, Championship Series MD64 (geometrie 56 +
 
 F164 je doslovný údaj sekundární tabulky, nikoli vlastní výpočet. Závazek 1M a dobová eventová částka podporují druhý kandidát, ale bez originálního přiřazení pásma k prize money 750K necertifikovat. Prázdné buňky Q porážek nejsou ověřené nuly. Bonusy, podmínky, přesné finanční pásmo, BYE výjimka a všechny Q body včetně LL otevřeny.
 
+**Porovnání bodů 12. 12. 2026.** [Přepis v #1891, View ř. 19](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L6926) zachycuje sekundární rekonstrukci z `1990.xlsx`. Při srovnání varianty s 230 body za titul se v základní řadě Main liší pouze R16. V sešitu je 30 bodů, v přepisu Open Era Rankings 29. Shoda ostatních šesti fází nestačí k určení správné sazby. Chybí dobový předpis a rozklad bodů osmifinalisty na základ a bonus.
+
 ### P — Odměny
 
 EN/DE/FR a SteveG uvádějí prize money 750 000 USD, DE odděluje finanční závazek 1 000 000 USD; dobové UPI/AP/El País potvrzují 1M jako eventovou částku. Dobové taz 15.5. uvádí individuální odměnu vítěze 160 000 dolarů a finalisty 70 000 DM. Před finále El País 13.5. uvádí zajištěnou odměnu 7,1 milionu ESP a v případě výhry dvojnásobek (14,2 milionu ESP). V témže článku je 1M USD přepočten na 103 milionů ESP, takže ani v rámci uvedeného přibližného kurzu nelze obě reportáže sjednotit bez rozporu. Zachovat reportované měny a částky, necertifikovat nominální výplatní tarif. SF/QF/R16/R32/R64 a Q výplaty NEOVĚŘENO. Veličiny nesčítat; odměny Indian Wells nebo Monte Carlo nepřenášet.

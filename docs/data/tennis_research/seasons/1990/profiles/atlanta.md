@@ -31,6 +31,8 @@ Pozorovaný Main včetně F odpovídá BO3; dobový AP potvrzuje dvousetovou F. 
 
 Open Era Rankings, první iterace 1990, Championship Series MD64, kandidát 1M: W/F/SF/QF/R16/R32/R64 = 230/173/115/58/29/15/1, úspěšný Q +7. Dobová částka 1M podporuje kandidáta; originální dobové přiřazení pásma k ITF prize money 825K a režim MD56 nezískány. Sekundární pravidlo bodů při prohře v prvním hraném kole po BYE je doloženo v obecném přehledu, nikoli původním předpisem. Bonusy, podmínky, LL a všechny body Q porážek otevřeny; prázdné Q buňky nejsou doložené nuly. Vyhledaná edice Open Era Rankings tID=25908 je 1989, nikoli 1990: její výplaty, body ani kvalifikační kapacita nepřevzaty.
 
+**Porovnání bodů 12. 12. 2026.** [Přepis v #1891, View ř. 13](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L11596) zachycuje sekundární rekonstrukci z `1990.xlsx`. Při srovnání varianty s 230 body za titul se v základní řadě Main liší pouze R16. V sešitu je 30 bodů, v přepisu Open Era Rankings 29. Shoda ostatních šesti fází nestačí k určení správné sazby. Chybí dobový předpis a rozklad bodů osmifinalisty na základ a bonus.
+
 ### P — Odměny
 
 ITF explicitně 825 000 USD prize money, shodně EN/FR a Stevegtennis. Dobový UPI v lednu 1990 oznamuje zvýšení eventové částky z 425 000 na 1 000 000 USD; srpnový AP nezávisle potvrzuje milionovou částku. Přesná účetní definice rozdílu mezi 825K a 1M nezískána, nesčítat. Dobový AP/LA Times 20.8. uvádí skutečné výplaty W 137 500 USD, F 72 380 USD. SF/QF/R16/R32/R64 a Q jednotlivé singlové výplaty NEOVĚŘENO. Nepřebírat sazebníky jiných ročníků.

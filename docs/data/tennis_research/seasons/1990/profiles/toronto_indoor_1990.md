@@ -43,6 +43,8 @@ Open Era Rankings, první iterace 1990, Championship Series, MD64 (geometrie MD5
 
 Finanční závazek 1.2M a prize money 1.005M samy neurčují pásmo; bez primárního předpisu nepřiřazovat nejbližší band. Tabulka nerozlišuje Q28 v QD sloupci. Prázdné Q porážky nejsou doložené nuly. Zvlášť otevřené bonusové body, přesné přiřazení pásma, výjimky a body všech kvalifikačních fází. Nepřebírat pozdější iterace.
 
+**Porovnání bodů 12. 12. 2026.** [Přepis v #1891, View ř. 10](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L2449) zachycuje sekundární rekonstrukci z `1990.xlsx`. Při srovnání varianty s 230 body za titul se v základní řadě Main liší pouze R16. V sešitu je 30 bodů, v přepisu Open Era Rankings 29. Shoda ostatních šesti fází nestačí k určení správné sazby. Sešit navíc uvádí prize money 1 050 000 USD proti 1 005 000 USD v ITF. Částka 1 200 000 USD má jiný rozsah. Chybí dobový předpis a rozklad bodů osmifinalisty na základ a bonus.
+
 ### P — Odměny
 
 ITF přímo otevřená ročníková metadata: 1 005 000 USD (měnu USD potvrzuje DE). DE odlišuje celkový finanční závazek 1 200 000 USD; dobové UPI a LA Times uvádějí 1.2M jako částku podniku. Nesčítat; účetní význam vyžaduje originální finanční předpis. Individuální singlové výplaty W/F/SF/QF/R16/R32/R64 a Q NEOVĚŘENO. Pozor na záměnu s Milánem o týden dříve, kde hrála stejná dvojice finalistů; jeho výplaty nepatří Torontu.

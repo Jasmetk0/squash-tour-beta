@@ -32,6 +32,8 @@ Pozorovaný Main R64–F odpovídá BO3 s tiebreaky, včetně rozhodujícího se
 
 Open Era Rankings, první iterace 1990, Championship Series 1M MD64: kandidát W/F/SF/QF/R16/R32/R64 = 230/173/115/58/29/15/1, úspěšný Q +7. Dobová zpráva AP potvrzuje částku celkového balíku 1M USD, nezávislý japonský retrospektivní článek výslovně uvádí 230 bodů za titul 1990. MD64 je geometrie 48 hráčů s 16 BYE, ne 64 účastníků. Zůstává neověřen originální sazebník pro tuto edici, bonusy, režim LL, výjimky a body všech Q porážek. Prázdné Q buňky nejsou doložené nuly.
 
+**Porovnání bodů 12. 12. 2026.** [Přepis v #1891, View ř. 23](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L14817) zachycuje sekundární rekonstrukci z `1990.xlsx`. Při srovnání varianty s 230 body za titul se v základní řadě Main liší pouze R16. V sešitu je 30 bodů, v přepisu Open Era Rankings 29. Shoda ostatních šesti fází nestačí k určení správné sazby. Chybí dobový předpis a rozklad bodů osmifinalisty na základ a bonus.
+
 ### P — Odměny
 
 ITF explicitně 750 000 USD prize money; DE sezona dvojice 750 000 / 1 000 000 USD. Dobové AP/LA Times 15.10. potvrzuje celkovou částku 1 000 000 USD, singlového vítěze 122 700 USD, finalistu 66 000 USD, vítězný debl 49 770 USD (kontext, nikoli singlový sazebník). Japonský článek potvrzuje 122 700 USD. Přesná účetní definice rozdílu 750K/1M neověřena, částky nesčítat. Singlové SF/QF/R16/R32/R64 a Q NEOVĚŘENO, nominální výplatní dokument nezískán. Nepřebírat výplaty jiné edice.

@@ -9,7 +9,7 @@ Dutch Open, 34. edice dle EN, ATP World Series, areál 't Melkhuisje, Hilversum,
 
 ### T — Termíny
 
-ATP roční archiv 22.–28.7.1991 místně, EN/FR shodně. Dobový LA Times 27.7. oznamuje sobotní SF. DE historické přehledy datují F 28.7.; IT biografie Gustafssona 29.7. Archiv AVRO eviduje reportáž 28.7., nikoli samostatné potvrzení původního času F. Úplný předturnajový program Main a Q termíny nezískány.
+ATP roční archiv 22.–28.7.1991 místně, EN/FR shodně. Dobový LA Times 27.7. oznamuje sobotní SF. DE historické přehledy datují F 28.7.; IT biografie Gustafssona 29.7. Archiv AVRO eviduje reportáž 28.7. Dobová vydání LA Times už 28.7. uvádějí oba finalisty a 29.7. v 00:00 PT konečný výsledek. Zpráva má tedy časovou značku odpovídající 9:00 SELČ v pondělí 29.7. To podporuje neděli 28.7. jako den finále. Samotné záhlaví archivu ale nemusí být přesným časem zveřejnění a odstavec z Hilversumu den neuvádí. Datum vydání článku neukládat jako datum utkání. Úplný předturnajový program Main a Q termíny nezískány.
 
 ### H — Harmonogram
 
@@ -42,10 +42,11 @@ Open Era Rankings (sekundární rekonstrukce, iterace roku 1991): World Series 2
 
 ### P — Odměny
 
-EN/FR retrospektivy uvádějí $215 000. Dobový LA Times 27.7. uvádí $250 000. Bez originální finanční dokumentace nerozhodovat, zda jde o finanční závazek proti prize money či odlišný rozsah fondu. Původní výplatní měna (NLG/USD), rozhodný závazek a jednotlivé singlové Main/Q sazby neověřeny. Nepřebírat sousední ročníky.
+EN/FR retrospektivy uvádějí $215 000. Vydání LA Times z 27.7. a 28.7. uvádějí $250 000. Jde o dvě zprávy téhož listu. Bez originální finanční dokumentace nerozhodovat, zda jde o finanční závazek proti prize money či odlišný rozsah fondu. Původní výplatní měna (NLG/USD), rozhodný závazek a jednotlivé singlové Main/Q sazby neověřeny. Nepřebírat sousední ročníky.
 
 ### Z — Zdroje (HIL91, 2026-12-05)
 
+- HIL91-F, 12. 12. 2026. LA Times [28. 7., odstavec o obou semifinále](https://www.latimes.com/archives/la-xpm-1991-07-28-sp-354-story.html) a [29. 7., čas v záhlaví a výsledek Dutch Open](https://www.latimes.com/archives/la-xpm-1991-07-29-sp-149-story.html). Nedělní datace v úvodu druhé zprávy patří týmovému utkání v Nottinghamu. Časový přepočet v T je odvozený z rozdílu letních pásem Los Angeles a Nizozemska.
 - [El País 25.7.1991](https://elpais.com/diario/1991/07/25/deportes/680392821_850215.html) — zpráva s vnitřní chybou. [LA Times 25.7.1991](https://www.latimes.com/archives/la-xpm-1991-07-25-sp-148-story.html) — závěrečný oddíl Dutch Open.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — indexované okno 22.–28.7. [ATP Main 317](https://www.atptour.com/en/scores/archive/hilversum/317/1991/draws?matchtype=singles), [ITF](https://www.itftennis.com/en/tournament/hilversum/ned/1991/m-wsd-ned-01a-1991/draws-and-results/), [world.tennis alternativa](https://www.world.tennis/en/tournament/hilversum/ned/1991/m-wsd-ned-01a-1991/draws-and-results/) — originální losy nedostupné.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Dutch_Open_(tennis)), [EN úplný Main](https://en.wikipedia.org/wiki/1991_Dutch_Open_%E2%80%93_Singles), [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_des_Pays-Bas) — kategorie, geometrie, 8 seedů, 5Q/3WC dle jediného přepisu, BO5 F a fond 215K. EN cituje John Barrett ed., World of Tennis 1992, str. 119, 138, ISBN 9780002184304; kniha nezískána.

@@ -1,7 +1,7 @@
-<!-- tennis-profile {"anchor":"atp-finals-1991","coverage":"| 1991 | [ATP Finals](#atp-finals-1991) | ✓ | ? | ? | ? | ✓* | ? | ? | ? | ✓ | ROZPRACOVÁNO (3/9; T/H/E/R/B/P) |","summary":null} -->
+<!-- tennis-profile {"anchor":"atp-finals-1991","coverage":"| 1991 | [ATP Finals](#atp-finals-1991) | ✓ | ✓ | ✓* | ? | ✓* | ? | ? | ? | ✓ | ROZPRACOVÁNO (5/9; E/R/B/P) |","summary":null} -->
 ## ATP Finals 1991
 
-**Stav: ROZPRACOVÁNO** (I/D/Z doloženy s výhradami; T/H/E/R/B/P otevřeny).
+**Stav: ROZPRACOVÁNO** (I/T/H/D/Z doloženy s výhradami, E/R/B/P otevřeny).
 
 ### I — Identita
 
@@ -9,11 +9,17 @@ IBM/ATP Tour World Championship, 22. edice závěrečného singlového šampion�
 
 ### T — Termíny
 
-Oficiální roční archiv ATP, oficiální historie a příručka ATP 2021 shodně 12.–17.11.1991. Klasická turnajová kvalifikace se nekonala: dobové AP potvrzuje výběrové pole osmi předních hráčů, dvě skupiny. TennisDB uvádí 12.–20.11., v rozporu s oficiálním archivem a dobovým výsledkem F 17.11. Dobový německý deník taz (14.11., č. 3560) odděluje pondělní představení osmi účastníků 11.11. od úterních úvodních zápasů 12.11. a avizuje pokračování do neděle 17.11. Nejde o doklad zahájení Main 11.11. ani o úplný předturnajový program; původní plán zůstává otevřený.
+Oficiální roční archiv ATP, oficiální historie a příručka ATP 2021 shodně 12.–17.11.1991. Klasická turnajová kvalifikace se nekonala: dobové AP potvrzuje výběrové pole osmi předních hráčů, dvě skupiny. TennisDB uvádí 12.–20.11., v rozporu s oficiálním archivem a dobovým výsledkem F 17.11. Dobový německý deník taz (14.11., č. 3560) odděluje pondělní představení osmi účastníků 11.11. od úterních úvodních zápasů 12.11. a avizuje pokračování do neděle 17.11. Avízo l’Unità z úterý 12.11. ohlašuje na tentýž den začátek soutěže osmi hráčů, na pátek konec skupin a na neděli rozhodnutí o vítězi. Plán singlu je tedy 12.–17.11. místního času, bez samostatného pavouku Q. Okno potvrzuje též ITF M-CSR-GER-01A-1991. Kvalifikaci na základě sezony nepočítat jako hrací dny.
 
 ### H — Harmonogram
 
-Kalendářní struktura RR 12.–15.11., SF 16.11., F 17.11. rekonstruována z dobových zpráv AP/LA Times a UPI; 12.11. je doložen zápas Agassi–Becker, 13.11. tři RR zápasy, 14.11. další skupinové zápasy a UPI avizuje SF 16.11. UPI 14.11. výslovně předem avizuje poslední skupinové zápasy v pátek 15.11. a SF v sobotu 16.11. taz 14.11. popisuje pořadí prvních dvou středečních utkání. Dobové LA Times 17.11. potvrzují sobotní SF a AP potvrzuje nedělní F. Nezaměňovat rekonstruovaný skutečný průběh za celý původní plán: nominální rozvrh RR dvojic a přestávek neověřen. Q není relevantní.
+| Fáze | Plánované místní dny | Podklad zveřejněný před dohráním fáze |
+|---|---|---|
+| RR | Út 12. až pá 15.11. | L’Unità 12.11. vymezuje celé okno. UPI 13.11. avizuje čtvrteční zápas a 14.11. zbývající páteční duely obou skupin. |
+| SF | So 16.11. | UPI 14.11. avizuje na sobotu zápas vítěze skupiny Nastase proti druhému ze skupiny Newcombe. Obě SF v sobotu potvrzuje LA Times 17.11. |
+| F | Ne 17.11. | Nedělní rozhodnutí o vítězi ohlašuje l’Unità 12.11. a konec v neděli také taz 14.11. Skutečné F potvrzuje AP. |
+
+H* pokrývá okna všech fází bez celodenní přestávky soutěže. Zprávy o úvodním duelu Agassi–Becker a středečním pořadí zápasů dokládají také hru v prvních dvou dnech. Volno jednoho hráče neznamená volno celé skupiny ani soutěže. Původní úplný rozpis dvojic, hodin a počtů zápasů po dnech není k dispozici. Z dvanácti zápasů neodvozovat tři na každý den.
 
 ### E — Vstup
 
@@ -47,11 +53,12 @@ Oficiální ATP history guide, str. 18 (PDF str. 20), uvádí fond 2250000 USD. 
 
 ### Z — Zdroje (FIN91, 2026-12-05)
 
+- FIN91-H, kontrola 12. 12. 2026. [L’Unità, úterý 12.11.1991, Sport, s. 29](https://archivio.unita.news/assets/derived/1991/11/12/issue_full.pdf#page=29) — článek o zahájení ve Frankfurtu, úvod a rozbor Courierovy skupiny. Použit text PDF, obraz stránky se nepodařilo načíst. Kvůli chybám textové vrstvy neodvozovat nasazení z připojených tabulek. [ITF, metadata edice](https://www.itftennis.com/en/tournament/atp-finals/ger/1991/m-csr-ger-01a-1991/draws-and-results/) — kontrola mezí okna. [UPI 13.11.](https://www.upi.com/amp/Archives/1991/11/13/Lendl-beats-Courier-to-reach-ATP-semis/1604690008400/) — indexovaný text, avízo čtvrtečního RR. Sobotní termín vychází z avíza UPI 14.11. níže, ne z data vydání pozdější zprávy o výsledku.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — historická kategorie a termín.
 - [Oficiální ATP Finals heritage](https://www.nittoatpfinals.com/en/heritage/results-1970-1999) — skupiny, všech 15 výsledků a odměny; [ATP Finals 2021 history guide, tištěná str. 18](https://www.atptour.com/-/media/254456cd5274468ea5f4ac3ac7387bb1.pdf#page=20) — vizuálně zkontrolován PDF list 20, fond 2250000 USD, odměny a struktura; automatická extrakce textu je rozporná se skenem, přednost má sken. Hash nezískán.
 - [AP/Washington Post 13.11.1991](https://www.washingtonpost.com/archive/sports/1991/11/14/sampras-drops-stich/305c859d-8fae-4b71-9745-447770f5839c/) — dobový výběr osmi hráčů, postup dvou ze skupiny, Edbergovo zranění a RR. [UPI 14.11.1991](https://www.upi.com/Archives/1991/11/14/Becker-looks-for-the-semifinals-Lendl-remains-undefeated/4848690094800/) — znovu ověřený indexovaný dobový text potvrzuje náhradníka a seed 8, plán pátečních RR a sobotních SF, všechny čtyři běžné výplatní složky a maximální odměnu; přímé zobrazení opět selhalo.
 - [LA Times 15.11.1991](https://www.latimes.com/archives/la-xpm-1991-11-15-sp-1280-story.html) — dobové pravidlo trojité shody. [LA Times 17.11.1991](https://www.latimes.com/archives/la-xpm-1991-11-17-sp-461-story.html) — SF 16.11. [AP/Washington Post 18.11.1991](https://www.washingtonpost.com/archive/sports/1991/11/18/sampras-takes-courier-cool-million-in-atp/66e99227-79a3-4fbd-8ceb-ccf320b0d90a/) — F a bonus 625000 USD.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_ATP_Tour_World_Championships), [EN úplný Main](https://en.wikipedia.org/wiki/1991_ATP_Tour_World_Championships_%E2%80%93_Singles) — Festhalle, nasazení, pořadí skupin a kandidátní úplná kritéria shody. [Open Era Rankings](https://www.openerarankings.com/RankingRules1990) — kandidátní bodová tabulka iterace 2, nikoli originální rulebook. [TennisDB](https://tennis-db.com/tournaments/529/atp-finals?season=1991) — rozporné datum konce, nepřebírat.
 - FIN91-20261212 [Klaus-Peter Klingelschmitt, taz, 14.11.1991, vydání 3560, Dogfight in der Festhalle](https://taz.de/Dogfight-in-der-Festhalle/!1694261/) — přímo načtený dobový článek; odstavce 1–3, 7 a závěr: pondělní prezentace, úterní první hrací den, avizovaný nedělní konec, náhradník a částečný harmonogram. Nejde o získaný předturnajový program.
-- Priorita: původní předturnajový program, dobový rulebook a výběrové podmínky, bodový předpis a kompletní nominální finanční tabulka.
+- Priorita: dobový rulebook a výběrové podmínky, bodový předpis a kompletní nominální finanční tabulka.
 

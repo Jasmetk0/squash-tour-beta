@@ -13,11 +13,11 @@ Referenční ATP inventura 15.–21.4.1991 místně. V dostupném přehledu Phil
 
 ### H — Harmonogram
 
-R32/R16/QF/SF/F dle úplného výsledkového přepisu. Zmínka o televizním avízu bez dohledatelného lokátoru není samostatný důkaz; čas vysílání by ani po ověření nebyl automaticky časem zápasu. Datum edice přidělené všem zápasům v některých databázích není denní rozpis. Finále mužské dvouhry skončilo v neděli 21. 4. 1991. Zpráva o výsledku nedokládá předturnajový rozpis. Chybí plán všech kol, termíny Q, přestávky a skutečná data dřívějších kol.
+R32/R16/QF/SF/F dle úplného výsledkového přepisu. Zmínka o televizním avízu bez dohledatelného lokátoru není samostatný důkaz; čas vysílání by ani po ověření nebyl automaticky časem zápasu. Datum edice přidělené všem zápasům v některých databázích není denní rozpis. Finále mužské dvouhry skončilo v neděli 21. 4. 1991. Zpráva o výsledku nedokládá předturnajový rozpis. L’Unità 17. 4. již uvádí výhru Furlana nad Aguilerou. Podle identifikace dvojice v sekundárním přepisu jde o R32. Zpráva neuvádí místní den tohoto zápasu a nerozhoduje mezi zahájením 15. a 16. 4. Chybí plán všech kol, termíny Q, přestávky a přesná data dřívějších kol.
 
 ### E — Vstup
 
-Dříve uvedený EN odkaz na los Nice International se při revizi 12. 12. 2026 nepodařilo ověřit. Odkaz Singles v hlavičce Philips Open míří na nevytvořenou stránku, v #1904 je pole singles_article prázdné. Z těchto odkazů nyní nelze potvrdit rozpad vstupů. Originální vstupní list a Q los nezískány. Z neoznačených pozic nelze odvodit DA, z pozorovaných značek nominální kvóty. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a termíny losování neověřeny.
+Dříve uvedený EN odkaz na los Nice International se při revizi 12. 12. 2026 nepodařilo ověřit. Odkaz Singles v hlavičce Philips Open míří na nevytvořenou stránku, v #1904 je pole singles_article prázdné. Z těchto odkazů nyní nelze potvrdit rozpad vstupů. U dvojice Pioline–Santoro je v již citovaném výsledkovém přepisu značka WC v samostatném poli Cédrica Piolina. V souvislém výpisu mezi jmény je snadno zaměnitelná. Jde o sekundární stopu pro kontrolu jediné účasti, bez dobového dokladu o udělení karty. Originální vstupní list a Q los nezískány. Z neoznačených pozic nelze odvodit DA, z pozorovaných značek nominální kvóty. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a termíny losování neověřeny.
 
 ### D — Struktura
 
@@ -44,6 +44,7 @@ EN/FR a SteveGtennis uvádějí prize money $225 000. Původní měnový ISO kó
 
 ### Z — Zdroje (NIC91, 2026-12-04)
 
+- NIC91-R32, 12. 12. 2026. [L’Unità 17. 4. 1991, Sport, PDF list 29](https://archivio.unita.news/assets/derived/1991/04/17/issue_full.pdf#page=29) — text PDF, poslední věta rubriky Tennis o Borgově tréninku. Předchozí trénink v Monte Carlu nesouvisí s výsledkem v Nice. U níže citovaného SteveGtennis zkontrolovány jednotlivé lokátory v indexovaném textu oddílu First pro Furlana a Piolina. Článek o Furlanovi nepotvrzuje Piolinovu značku.
 - NIC91-XH — Xinhua, Paříž 21. 4., záznam FBIS v anglickém přehledu z 22. 4. 1991, dokument C00174602. Obrazově ověřeno 12. 12. 2026 na [tištěné s. 65, položka 174–175](https://documents2.theblackvault.com/documents/cia/ufos/C05516588.pdf#page=8) a [s. 70, položky 343–346](https://documents2.theblackvault.com/documents/cia/ufos/C05516588.pdf#page=13). Obě položky zachycují stejnou zprávu. Datum přehledu nelze použít jako datum utkání. Doložen je den finále, bez hodiny začátku a bez původního plánu.
 - [AP ve Washington Post, archiv 22.4.1991](https://www.washingtonpost.com/archive/sports/1991/04/22/seles-turns-back-fernandez-in-houston-final/6c1b6649-12d2-4a46-a682-88db6b33e4ee/) a [AP v LA Times 22.4.1991](https://www.latimes.com/archives/la-xpm-1991-04-22-sp-301-story.html) — oddíly o finále Nice Open, společný agenturní původ. Záhlaví Washington Post zobrazuje 21.4. Částky u ženského finále v Houstonu se na Nice nevztahují.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — referenční inventura. [ATP Nice archiv](https://www.atptour.com/en/scores/archive/nice/6120/1991/draws?matchtype=singles) — přímý přístup selhal.

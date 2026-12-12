@@ -19,9 +19,9 @@ Taz výslovně datuje SF Siemerink–Edberg na sobotní odpoledne 23.2. na centr
 
 ### E — Vstup
 
-IT Main přepis neobsahuje skutečné značky Q/WC/LL, pouze generickou legendu. Není to doklad nulových kvót. IT seznam seedů má pozici 1 neobsazenou, Reuters potvrzuje odstoupení Beckera kvůli poranění stehna. Mechanismus a totožnost náhradníka neověřeny. Nominální vstupní kvóty Main/Q, uzávěrky a termíny losování neověřeny.
+IT Main přepis neobsahuje skutečné značky Q/WC/LL, pouze generickou legendu. Není to doklad nulových kvót. IT seznam seedů má pozici 1 neobsazenou, Reuters potvrzuje odstoupení Beckera kvůli poranění stehna. U první dvojice horní poloviny italského přepisu ukazuje samostatný záznam STU91-LL u Christiana Bergströma LL a u Jana Gunnarssona Q. Pořadí hráčů, soupeř i třísetový výsledek odpovídají prvnímu kolu únorového turnaje. Bergström je proto kandidát na uvolněné místo. Chybí oznámení, které ho přímo spojuje s odhlášením Beckera, a původní los před změnou i po ní. Nominální vstupní kvóty Main/Q, uzávěrky a termíny losování neověřeny.
 
-Dobová reportáž ze Stuttgartu dokládá čtyři místa pro 32 zájemců o postup a tři kvalifikační zápasy Jana Siemerinka. Jeho následný první soupeř v Main byl Horst Skoff. Jeho kvalifikační cesta nedokládá mechanismus náhrady po odstoupení nasazené jedničky.
+Dobová reportáž ze Stuttgartu dokládá čtyři místa pro 32 zájemců o postup a tři kvalifikační zápasy Jana Siemerinka. Jeho následný první soupeř v Main byl Horst Skoff. Siemerink je jiný účastník než Gunnarsson. I kdyby se druhá kvalifikační cesta potvrdila, LL nelze započíst mezi čtyři řádné postupy. K úplnému rozdělení 32 vstupů tyto údaje nestačí.
 
 ### D — Struktura
 
@@ -50,6 +50,7 @@ EN ročník uvádí prize money $865 000, FR série/sezona a SteveGtennis $825 0
 
 ### Z — Zdroje (STU91, 2026-12-04)
 
+- STU91-LL, kontrola 12. 12. 2026. [Livetenis, Jan Gunnarsson](https://www.livetenis.ro/atp/jan-gunnarsson/) — jednotlivý řádek Stuttgart 18.02.91, první kolo, koberec. Značky v samostatných polích soupeřů, porovnáno s IT Main, horní polovina, první dvojice. Sekundární záznam bez ověřené původní listiny o výměně. Datum v databázi není důkazem dne zápasu.
 - [Peter Unfried, taz 25.2.1991, Ein Held für einen Tag](https://taz.de/Ein-Held-fuer-einen-Tag/!1730715/) — reportáž z místa. Druhý odstavec uvádí poměr zájemců a míst a délku konkrétní cesty z Q. Úvod a závěr dokládají sobotní SF a částku v USD.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — Stuttgart-1 a Stuttgart-2. [ATP Main 357](https://www.atptour.com/en/scores/archive/stuttgart/357/1991/draws?matchtype=singles), [ITF](https://www.itftennis.com/en/tournament/stuttgart-indoor/ger/1991/m-csd-ger-01a-1991/draws-and-results/) — přímé načtení selhalo, i alternativní world.tennis.
 - [EN ročník rev.1319817445](https://en.wikipedia.org/w/index.php?title=1991_Eurocard_Classics&oldid=1319817445) — název, areál, kategorie, Main32, $865K; bibliografie John Barrett ed., World of Tennis 1992, str. 117–118,124–125, ISBN 9780002184304; kniha nezískána.

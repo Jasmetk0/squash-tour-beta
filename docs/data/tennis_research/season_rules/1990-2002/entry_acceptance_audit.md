@@ -212,6 +212,42 @@ U všech čtyř turnajů je obsazeno 32 pozic. Pro kontrolu držet odděleně po
 
 Kontrolní součet mimo základní vzorek činí **128 pozic**. Dobové texty rozlišují dvě účasti (jedna Q, jedna WC). Tři další mají konkrétní sekundární stopu (Q, LL, WC). Zbylých **123** je bez individuální klasifikace v tomto dílčím auditu. Pokud se Gunnarssonova Q potvrdí, ze čtyř řádných postupujících ve Stuttgartu budou určeni dva. Případná LL čtyři řádná místa nezvyšuje. Ani pět individuálních zjištění nestačí pro zařazení kteréhokoli z těchto losů do součtu 71 úplně porovnatelných přepisů. Čísla neurčují normu pro 1991 ani obecnou kvótu pro los o 32 hráčích.
 
+## Vstupní značky a možné sazby za postup z Q, 12. 12. 2026
+
+Na [profilech 1990](https://github.com/Jasmetk0/squash-tour-beta/tree/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles) a [profilech 1991](https://github.com/Jasmetk0/squash-tour-beta/tree/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles) zopakovat výběr 71 edic každého roku podle oddílu o společných sériích výše. Ke každé dvojici rok a stabilní ID přiřadit množinu sazeb z [kontroly bodových variant](../1991/points.md). Počet značek Q přičíst za edici jen jednou, i při více sazbách. Počítají se účasti, stejný hráč může být v několika turnajích.
+
+| Stav pracovních variant | Losy 1990 | Značky Q 1990 | Losy 1991 | Značky Q 1991 |
+| --- | ---: | ---: | ---: | ---: |
+| Jedna varianta | 43 | 194 | 29 | 118 |
+| Více variant se shodnou sazbou za postup | 4 | 24 | 16 | 84 |
+| Více variant s různými sazbami za postup | 24 | 128 | 23 | 133 |
+| Chybí úplná pracovní posloupnost | 0 | 0 | 3 | 12 |
+| Celkem | 71 | 346 | 71 | 347 |
+
+V roce 1991 mají všechny tři edice bez řady po čtyřech označených Q. Při změně Poliakovovy značky v Umagu z Q na LL klesne druhý řádek z 84 na 83 a celkový počet Q z 347 na 346. Tím by se vyrovnaly celoroční součty vzorků, nikoli jejich složení. Sporné kombinace Q s nasazením v Memphisu a Manchesteru se v tomto testu nemění.
+
+### Průnik 61 sérií
+
+U každé série porovnat množiny hodnot za postup, bez ohledu na pořadí finančních variant. Prázdná množina znamená chybějící posloupnost. V žádném případě z ní nevytvářet nulovou sazbu.
+
+| Vztah mezi roky | Série | Q 1990 | Q 1991 |
+| --- | ---: | ---: | ---: |
+| Stejné neprázdné množiny | 44 | 218 | 220 |
+| Část hodnot společná, množiny se liší | 12 | 63 | 63 |
+| Žádná společná hodnota, oba roky mají řadu | 3 | 14 | 14 |
+| Chybí řada pro rok 1991 (Basilej, Vídeň) | 2 | 8 | 8 |
+| Celkem | 61 | 303 | 305 |
+
+**Tři případy bez společné sazby.** Všechny zachovávají v základní variantě počet značek Q i kapacitu losu.
+
+| Série | Značky Q v každém roce | Pracovní sazba 1990 | Pracovní sazba 1991 | Rozhodující kontrola |
+| --- | ---: | ---: | ---: | --- |
+| Memphis (`rio`) | 6 | [3](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/rio.md) | [6](https://github.com/Jasmetk0/squash-tour-beta/blob/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles/rio.md) | Při 48 hráčích na 64 pozicích se mění World na Championship. U Carattiho ověřit souběh nasazení a Q. |
+| Estoril (`estoril`) | 4 | [6](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/estoril.md) | [7](https://github.com/Jasmetk0/squash-tour-beta/blob/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles/estoril.md) | Oba roky World MD32. Ověřit použitelnost tříd 250K a 375K. |
+| Madrid (`madrid_clay_1994`) | 4 | [6 nebo 7](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/madrid_clay_1994.md) | [8](https://github.com/Jasmetk0/squash-tour-beta/blob/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles/madrid_clay_1994.md) | Oba roky World MD32. Oddělit LL v roce 1990 od čtyř Q. U Motty v roce 1991 prověřit také původní los v Estorilu. |
+
+V 15 ze 44 shodných dvojic mají obě sezony více možných hodnot. Například v Cincinnati je v obou letech množina 7 a 8. Shoda množin nedokazuje stejnou historickou sazbu. Ani tři dvojice bez společné hodnoty nedokládají změnu předpisu bez ověření použitelných tříd. Součty značek nelze násobit kandidátní sazbou a vydávat za přidělené body.
+
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.
 - DA/LL: původní acceptance listy, status všech alternates, priorita a referenční rank; porovnat s reálnými případy.

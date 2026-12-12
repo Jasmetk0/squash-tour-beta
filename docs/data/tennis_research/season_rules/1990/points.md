@@ -55,6 +55,26 @@ Pro každou edici má právě jedna z jejích variant stejný počet bodů za ti
 
 Pro zopakování kontroly je pořadí edic v řádcích 10–23 Toronto, Canadian Open, Stockholm, Indianapolis, New Haven, Tokio, Philadelphia, Stuttgart Outdoor, Stuttgart Indoor, Hamburk, Indian Wells, Monte Carlo, Sydney Indoor a Tokyo Indoor. Zvlášť ověřit [Schenectady](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/schenectady_1994.md), kde údaj 32 odpovídá kapacitě při 28 účastnících a čtyřech BYE. Počet fází i všechny srovnatelné hodnoty zde přesto souhlasí. [Finanční rozpory](../1990-2002/financial_commitment_audit.md) a 90-O04 zůstávají otevřené.
 
+### Původ sazby za postup z kvalifikace, 12. 12. 2026
+
+**Všech 74 přepisů ze sešitu má prázdné položky `qualifier_award` a `qualifying_loss_points`.** Přepisy v [#1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) tedy neposkytují ani jedinou přímou kontrolu těchto dvou sazeb. Čísla za postup lze porovnat jen mezi rekonstrukcemi.
+
+V [profilech 1990](https://github.com/Jasmetk0/squash-tour-beta/tree/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles) vybrat pro každou z těchto edic stejnou variantu podle hodnoty W jako při kontrole Main výše. V #1891 použít v rámci jednoho `occurrence_id` údaje z `historical_evidence` a příslušný řádek z `historical_points_evidence`. Zachovat kategorii, štítek třídy a kapacitu pavouku. Vždy porovnat poslední hodnotu příslušné posloupnosti v profilu se sloupcem za postup.
+
+| Cesta k sazbě v #1891 | Edice | Shoda s variantou vybranou podle W |
+| --- | ---: | ---: |
+| Přesný štítek závazku v `point_candidate_comparison`, uvedený `stored_candidate_reference` v porovnání se sešitem | 37 | 36 |
+| Stejný způsob výběru třídy, chybí přímý odkaz na řádek. Dohledáno v `champ_series_1990_targeted_secondary_rows.rows` | 13 | 13 |
+| Chybí přesný štítek (13) nebo částka (11). Vzít `alternative_numeric_rule_comparison.secondary_qualifier_award_candidate` | 24 | 24 |
+
+U prostřední skupiny jde o deset edic 1M/64 a po jedné 1M/32, 1.5M/128 a 500K/64. Poslední skupina používá titul k výběru obou porovnávaných řad. Shoda 24 ze 24 tak kontroluje přepis a přiřazení sloupců. Ani u prvních 50 turnajů není zaručeno, že finanční závazek byl rozhodný.
+
+- **Jediný rozdíl.** [Wembley](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/wembley_1990.md) má při starším předpokladu 500K příplatek 8, proti 6 při výběru řádku podle W 103. Druhá pracovní varianta profilu má 7. Původní výpis lze hledat u dvou kvalifikantů a dvou LL vyřazených shodně v R32. Nezaměnit se samostatnou edicí [Birmingham 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles/birmingham_indoor_1991.md), která také uvádí dvojici částek 450K a 500K.
+- **Stejná částka a velikost losu.** U [Milána](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/sofia.md) a [Bruselu](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/brussels_championship_1992.md) je v #1891 závazek 600K. I po výběru stejného kandidátního štítku 500K/32 se liší sazba 8 pro World a 11 pro Championship. Spojení podle částky a počtu míst bez kategorie selže.
+- **Stejný titul a různá geometrie.** [Memphis](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/rio.md) i [Estoril](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/estoril.md) mají W 103, ale při MD64 vychází Q 3 a při MD32 Q 6. U [Kitzbühelu](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/kitzbuhel.md) nelze potvrdit Q 4 shodou rekonstrukcí, když v ř. 32 schází celé R64. U [Cincinnati](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/cincinnati.md) je nejlepší kontrolou rozpis některého ze čtyř Q vyřazených hned v R64. Obě varianty mají stejný základ prvního kola.
+
+Výrok o možném přičtení bodů za postup je sekundární. V #1891 zachycuje `qualification_loss_rule_research` také pozdější popis změny pravidel. Nedokládá nulovou sazbu za porážku v roce 1990. Samostatně zůstává otevřeno bodování LL, bonusy za jednotlivé výhry v Q a prohra v prvním hraném utkání po BYE. Viz [srovnání obou sezon](../1991/points.md) a 90-O04.
+
 ## Bonusy (ATP90-5, Bonus Points)
 
 | Ranking poraženého od | do | body (N) |

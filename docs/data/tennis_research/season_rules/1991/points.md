@@ -49,6 +49,28 @@ Rozsah zahrnuje všech 159 edic [1990](https://github.com/Jasmetk0/squash-tour-b
 
 Kontrola nenašla rozdíl v porovnaných posloupnostech. Zdroje mají společný sekundární původ. Chybí nezávislé dobové tabulky pro 91-O03, včetně porážek v Q a výjimek. B zůstává u všech 159 edic otevřené.
 
+## Kolik variant mění body za postup z Q, 12. 12. 2026
+
+**Aktualizace po doplnění [Cincinnati 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles/cincinnati.md).** V [roce 1990](https://github.com/Jasmetk0/squash-tour-beta/tree/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles) se pracovní řady nezměnily. V [roce 1991](https://github.com/Jasmetk0/squash-tour-beta/tree/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles) přibyly dvě řady Championship MD64 pro již popsané možnosti 1M a 1.25M. Obě odpovídají výše uvedeným řádkům ve všech osmi hodnotách. Počet variant MD64 v roce 1991 stoupl ze 40 na 42. Celkem má alespoň jednu posloupnost **154 ze 157** vyřazovacích edic včetně GS. Bez posloupnosti zůstávají Basilej, Vídeň a halový Birmingham 1991. K žádné z nich nepřiřazovat třídu podle nejbližší částky.
+
+| Rok | Jedna varianta | Více variant, stejná sazba Q | Více variant, rozdílná sazba Q | Bez řady | Řady | Hodnoty Main a Q |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1990 | 46 | 7 | 25 | 0 | 110 | 821 |
+| 1991 | 31 | 18 | 27 | 3 | 123 | 925 |
+| Oba roky | 77 | 25 | 52 | 3 | 233 | 1 746 |
+
+Postup zopakovat podle předchozího oddílu. Pro každou edici nejprve spočítat uvedené varianty a teprve poté různé poslední hodnoty (postup z Q). V roce 1991 mají Paříž a US Open tři varianty, ale pouze dvě různé sazby za postup. Výběr finanční třídy ovlivňuje Q u 52 ze 77 edic s více variantami. Ve zbývajících 25 případech nemůže samotná sazba Q rozhodnout mezi třídami. Jediná popsaná varianta nevylučuje další třídy. Výhrada k MD64 pro rok 1990 nadále platí.
+
+V [#1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json) je u všech 76 výskytů včetně Frankfurtu `points.status = open`. Počet míst v kvalifikaci nebo počet postupů nelze použít jako sazbu. [Kontrola roku 1990](../1990/points.md) ukazuje stejnou mezeru i u přepisu, který jinak nabízí číselné hodnoty za Main.
+
+### Kontroly na konkrétních případech
+
+- [Queen’s Club](https://github.com/Jasmetk0/squash-tour-beta/blob/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles/queens_club.md). U Keila je doložena cesta třemi zápasy Q a výhra nad Samprasem v R32. Obě varianty uvádějí 4 za jeden postup. Dosazení Samprasova nasazení místo světového pořadí by v pracovní tabulce způsobilo rozdíl devíti bonusových bodů. Naproti tomu v [Estorilu](https://github.com/Jasmetk0/squash-tour-beta/blob/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles/estoril.md) jsou oba finalisté ve stejném pásmu. Tam by se záměna soupeře v číselném testu neprojevila. Chybí závazné datum rozhodného žebříčku.
+- [São Paulo](https://github.com/Jasmetk0/squash-tour-beta/blob/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles/sao_paulo_1993.md). U přímých soupeřů v rozhodujícím kole kvalifikace lze ověřovat postup vítěze a pozdější přijetí poraženého jako LL zvlášť. V [Umagu](https://github.com/Jasmetk0/squash-tour-beta/blob/f9f1663d810bd7c5ab9545ee307451889d44f65e/docs/data/tennis_research/seasons/1991/profiles/umag.md) by obě pracovní třídy dávaly za řádný postup šest. Sporný výsledek posledního kola Q ovšem může měnit nárok vítěze na příplatek bez změny třídy.
+- [Srovnání vstupních značek](../1990-2002/entry_acceptance_audit.md) pracuje s užším vzorkem bez GS. Zahrnuje pouze losy s přepočitatelnými vstupy. Změnu počtu Q a změnu pracovní sazby je nutné sledovat odděleně.
+
+U všech edic zůstává B otevřené. Počet zkontrolovaných čísel nevyjadřuje podíl ověřených historických pravidel.
+
 ## ATP World Championship
 O z N tabulky S4: 60 za RR výhru, dalších 125 za výhru SF, dalších 175 za výhru F. Titul při 3/2/1 RR výhrách 480/420/360; finalista 305/245/185; bez výhry SF 180/120/60/0. Hypotéza pro rok 1991; přesné započítání do 14 N.
 

@@ -1,3 +1,19 @@
+# Manual-pair browser evidence — 11 December 2026 (unmerged candidate)
+
+The next acceptance slice is stacked on #2078 at
+`286f2aa9e353f84a1fa541a8447f08a3966c625d`, initially over `buuk 3757ea4f`.
+The candidate also integrates `buuk 8d86164` (#2068's fork-player inventory).
+It repeats the original bootstrap at the candidate SHA and captures the actual
+Admin manual-player path using isolated production HTTP/SQLite and Chromium.
+Diagnostic completion remains separate from the blocked browser acceptance row;
+only exact runtime evidence can establish the current route's blocker. Match,
+Save and restart are not inferred from a failed player-adoption path.
+
+Production authoring/application work belongs to the adjacent #2081 owner.
+The current FAX preparation #2075/#2080 still requires shared pre-start evidence.
+See [execution, status semantics and handoff](docs/MANUAL_PAIR_BROWSER_DIAGNOSTIC.md).
+Actual results remain attached to their exact workflow head and artifacts.
+
 # Internal pre-alpha acceptance tooling — 11 December 2026 (unmerged candidate)
 
 This acceptance track starts from `buuk b23afeb8f98c57fa02907094b2f16fa046cfddc5`.

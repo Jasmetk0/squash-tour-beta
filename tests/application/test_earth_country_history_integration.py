@@ -404,8 +404,8 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
     assert report["coverage_complete"] is True
     assert report["required_country_count"] == 250
     assert report["authored_rating_count"] == 108_000
-    assert report["observation_dataset_count"] == (330 if world_id == "fifa_earth" else 488)
-    assert report["observation_record_count"] == (2109 if world_id == "fifa_earth" else 1039)
+    assert report["observation_dataset_count"] == (335 if world_id == "fifa_earth" else 488)
+    assert report["observation_record_count"] == (2127 if world_id == "fifa_earth" else 1039)
     assert report["realism_validated"] is False
 
     built_registry = WorldPackageRegistryService(world_packages_root=tmp_path)
@@ -434,7 +434,7 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
               for code in (
                   "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF",
                   "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE",
-                  "ASM", "PYF", "NCL",
+                  "ASM", "PYF", "NCL", "COK", "FJI", "PNG", "SLB",
               )),
         ):
             assert (output / relative).read_bytes() == (distributed_root / relative).read_bytes(), relative
@@ -447,7 +447,7 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
                 manifest.relative_path,
             ):
                 assert (output / relative).read_bytes() == (distributed_root / relative).read_bytes()
-        for group in ("ita-nld-bel-prt", "aut-dnk-swe-che", "asm-pyf-ncl"):
+        for group in ("ita-nld-bel-prt", "aut-dnk-swe-che", "asm-pyf-ncl", "fji-png-slb-cok"):
             model = f"fifa-earth-country-history-{group}.v1.json"
             built_model = output / "generation/calibration" / model
             filename = f"fifa_{group.replace('-', '_')}_model_v1.json"

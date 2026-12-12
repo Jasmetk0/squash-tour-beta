@@ -85,8 +85,8 @@ def test_fifa_first_reviewed_country_histories_are_complete_and_resolvable():
     assert set(bundle.research.countries) == {"CZE", "SVK", "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF", "BRA", "DEU", "ISL", "SMR", "ARG", "MEX", "AUS", "NZL", "FJI", "PNG", "SLB", "COK", "ASM", "PYF", "NCL", "WSM", "TON", "VUT", "FRA", "ESP", "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE", "NOR", "FIN", "HRV", "SVN", "POL", "ROU", "UKR", "LTU", "LVA", "EST", "CAN", "GRC", "SRB", "CHL", "HUN", "ISR", "BGR", "KAZ", "CHN", "TUR", "KOR", "THA", "COL", "CYP", "ECU", "IRL", "EGY", "MYS", "SAU", "ARE", "QAT", "OMN", "GHA", "NGA", "KEN", "UGA", "TZA", "ZMB", "ZWE", "MWI", "BWA", "NAM", "SWZ", "MOZ", "AGO", "LSO", "CMR", "BEN", "GAB", "MUS", "MDG", "SYC", "RWA", "BDI", "GMB", "CPV", "DJI", "COM", "GNQ", "GNB", "STP", "GIN", "LBR", "SLE", "TGO", "BFA", "MLI", "MRT", "NER", "TCD", "ETH", "ERI", "SDN", "SSD", "DZA", "CIV", "TUN", "LBY", "IRQ", "JOR", "LBN", "SYR", "PSE", "BHR", "KWT", "YEM", "IRN", "AFG", "BGD", "NPL", "LKA", "BTN", "MDV", "MNG", "KHM", "MMR", "LAO", "BRN", "VNM", "UZB", "TJK", "TKM", "KGZ", "GEO", "ARM", "AZE", "ALB", "MDA", "MKD", "BIH", "BLR", "MLT", "LUX", "CRI", "JAM", "TTO", "PAN", "DOM", "GTM", "HND", "SLV", "NIC", "BLZ", "HTI", "PER", "BOL", "PRY", "URY", "VEN", "GUY", "CUB", "SUR", "BHS", "BRB", "GRD", "DMA", "ATG", "LCA", "VCT", "KNA", "VGB", "TCA", "AIA", "BMU", "CYM", "VIR", "ABW", "PRI", "AND", "MNE", "LIE", "GIB", "MCO", "XKX", "HKG", "MAC", "TWN", "PRK", "GUM", "CUW", "TLS", "SOM", "CAF", "COD", "COG", "FSM", "RUS", "KIR", "MHL", "PLW", "ALA", "ATA", "NRU", "TUV", "GBR", "IDN", "PAK", "PHL", "SGP", "MNP", "NFK", "ATF", "BVT", "HMD", "SGS", "PCN", "UMI", "GGY", "JEY", "BLM", "MAF", "GLP", "MTQ", "GUF", "REU", "MYT", "SPM", "CCK", "CXR", "NIU", "TKL", "BES", "SXM", "FLK", "IOT", "SHN", "MSR", "GRL", "SJM", "ESH", "IMN", "VAT", "WLF"}
     assert bundle.research.data_cutoff.isoformat() == "2026-10-03"
     assert len(bundle.research.countries) == 250
-    assert len(bundle.datasets) == 330
-    assert len(bundle.observations) == 2109
+    assert len(bundle.datasets) == 335
+    assert len(bundle.observations) == 2127
 
     for code in ("CZE", "SVK"):
         history = bundle.research.countries[code]
@@ -379,10 +379,15 @@ def test_fifa_oceania_sparse_batch_preserves_access_scale_and_missingness():
     fji = bundle.research.countries["FJI"]
     assert fji.years[2006].ratings["squash_access"].value >= 8.0
     assert fji.years[2026].ratings["elite_support"].value > fji.years[2023].ratings["elite_support"].value
-    assert {
+    professional = {
         "fifa-professional-2023-players-v2#fiji-p189",
         "fifa-professional-2023-clubs-v2#fiji-p189",
-    }.issubset(set(fji.years[2023].ratings["competition_quality"].observation_ids))
+    }
+    for name in ("development_quality", "competition_quality", "elite_support"):
+        assert professional.isdisjoint(fji.years[2023].ratings[name].observation_ids)
+        assert professional.issubset(fji.years[2024].ratings[name].observation_ids)
+        assert fji.years[2023].ratings[name].confidence == "low"
+        assert fji.years[2024].ratings[name].confidence == "medium"
 
     png = bundle.research.countries["PNG"]
     assert png.years[2006].ratings["squash_access"].value < fji.years[2006].ratings["squash_access"].value

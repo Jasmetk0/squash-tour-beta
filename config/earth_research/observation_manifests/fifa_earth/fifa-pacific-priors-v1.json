@@ -3,9 +3,9 @@
   "dataset_id": "fifa-pacific-priors-v1",
   "source_id": "fifa-pacific-priors",
   "relative_path": "observations/normalized/fifa_pacific_priors_v1.json",
-  "sha256": "9f115f0bf9aa1c371d59c7a500477dcf51457d678aa8587c1c621153d8174c00",
-  "record_count": 2,
+  "sha256": "af00668725145e1ab26c429f405f316a476bd9cedc73d8f934d2ec4d480bb84a",
+  "record_count": 5,
   "source_document_sha256": null,
-  "input_artifact_sha256": "03a2372d6e00b0310058e324a857cc9240a1d52f263e3617665df42f1eb2d760",
+  "input_artifact_sha256": "88ae190ada54b8874ffe0cca5a4c74ecbb00a99ae3388b97734706a849a2c560",
   "generated_by": "scripts/materialize_fifa_pacific_histories.py"
 }

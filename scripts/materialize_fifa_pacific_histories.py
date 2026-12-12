@@ -1,4 +1,4 @@
-"""Rebuild the ASM, PYF and NCL evidence from a reviewed seed and fixed anchors."""
+"""Rebuild seven Pacific histories from reviewed evidence and fixed anchors."""
 from __future__ import annotations
 
 import argparse
@@ -21,15 +21,27 @@ from beta_engine.application.earth_research_observations import (
 )
 from beta_engine.domain.countries.rating_history import CountryRatingHistory, GAME_ATTRIBUTE_NAMES
 from scripts.audit_fifa_history import RESEARCH, citation_timing
-from scripts.build_fifa_observation_identity_resolutions import build_big_count_resolution_set
+from scripts.build_fifa_observation_identity_resolutions import build_resolution_sets
 
 SEED = RESEARCH.parent / "observations/fifa_pacific_chronology_v1.json"
-MODEL = RESEARCH.parent / "calibration/fifa_asm_pyf_ncl_model_v1.json"
+MODELS = ("fifa_asm_pyf_ncl_model_v1.json", "fifa_fji_png_slb_cok_model_v1.json")
 GENERATOR = "scripts/materialize_fifa_pacific_histories.py"
-TERRITORIES = {"ASM": "American Samoa", "PYF": "Tahiti / French Polynesia", "NCL": "New Caledonia"}
+TERRITORIES = {
+    "ASM": "American Samoa",
+    "PYF": "Tahiti / French Polynesia",
+    "NCL": "New Caledonia",
+    "COK": "Cook Islands",
+    "FJI": "Fiji",
+    "PNG": "Papua New Guinea",
+    "SLB": "Solomon Islands",
+}
+PROFESSIONAL_FIELDS = {"professional_male_players_reported", "professional_clubs_reported"}
 SURVEY_FIELDS = {
     "squash_popularity": {"players_all_registered_and_unregistered"},
     "squash_access": {"players_registered_or_association_reported", "clubs_reported"},
+    "development_quality": PROFESSIONAL_FIELDS,
+    "competition_quality": PROFESSIONAL_FIELDS,
+    "elite_support": PROFESSIONAL_FIELDS,
 }
 
 
@@ -93,11 +105,14 @@ def reviewed_inputs():
 
 
 def _check_input(code, name, obs, direct):
-    if obs.source_id == "fifa-big-count-2006":
+    if obs.source_id in {"fifa-big-count-2006", "fifa-professional-2023"}:
+        professional = name in {"development_quality", "competition_quality", "elite_support"}
+        source = "fifa-professional-2023" if professional else "fifa-big-count-2006"
         if (
             direct.get(obs.observation_id) != code
             or obs.earth_country_code not in (None, code)
-            or obs.observation_year != 2006
+            or obs.source_id != source
+            or obs.observation_year != (2023 if professional else 2006)
             or obs.measurement_type not in SURVEY_FIELDS.get(name, ())
             or obs.numeric_value is None
         ):
@@ -107,6 +122,7 @@ def _check_input(code, name, obs, direct):
         or obs.measurement_type not in {
             "structural_event", "football_structural_event", "football_cultural_context",
             "football_access_development_context", "football_support_context",
+            "football_access_context",
         }
         or obs.observation_year is None
         or obs.numeric_value is not None
@@ -114,11 +130,17 @@ def _check_input(code, name, obs, direct):
         raise ValueError(f"{code}: invalid local context for {name}")
 
 
-def _annual_evidence(policy, candidates, prior, year):
-    available = [
-        obs for obs in candidates
+def _annual_evidence(policy, candidates, prior, year, conflicts):
+    # A disputed event can supply context only once both accounts are eligible.
+    eligible = {
+        obs.observation_id: obs for obs in candidates
         if citation_timing(obs, year) in {"dated_context", "report_by_year"}
-    ]
+    }
+    for first, second in conflicts:
+        if first not in eligible or second not in eligible:
+            eligible.pop(first, None)
+            eligible.pop(second, None)
+    available = list(eligible.values())
     if not available:
         if prior is None:
             raise ValueError(f"Missing evidence and project prior for {year}")
@@ -127,7 +149,11 @@ def _annual_evidence(policy, candidates, prior, year):
             "this dimension for this year."
         )
     start = policy["medium_from"]
-    medium = start is not None and year >= start and year not in policy["low_years"]
+    medium = (
+        start is not None
+        and start <= year <= policy.get("medium_until", 2026)
+        and year not in policy["low_years"]
+    )
     note_year = max(int(y) for y in policy["notes"] if int(y) <= year)
     return available, "medium" if medium else "low", policy["notes"][str(note_year)]
 
@@ -143,14 +169,10 @@ def _interpolate(anchors, endpoints, index, year):
 
 
 def build_histories(bundle: EarthResearchBundle) -> dict[str, CountryRatingHistory]:
-    model = json.loads(MODEL.read_text(encoding="utf-8"))
-    if tuple(model["dimensions"]) != GAME_ATTRIBUTE_NAMES:
-        raise ValueError("Unexpected Pacific anchor vector order")
-    if model["data_cutoff"] != bundle.research.data_cutoff.isoformat():
-        raise ValueError("Unexpected Pacific data cutoff")
     direct = {
         row.observation_id: row.earth_country_code
-        for row in build_big_count_resolution_set().resolutions if row.status == "direct"
+        for group in build_resolution_sets().values()
+        for row in group.resolutions if row.status == "direct"
     }
     # Recreate the local context from its reviewed inputs, independently of
     # the installed annual histories and copies of these normalized records.
@@ -158,7 +180,26 @@ def build_histories(bundle: EarthResearchBundle) -> dict[str, CountryRatingHisto
     for _, dataset, _ in reviewed_inputs():
         observations.update({o.observation_id: o for o in dataset.observations})
     histories = {}
+    for filename in MODELS:
+        path = RESEARCH.parent / "calibration" / filename
+        model = json.loads(path.read_text(encoding="utf-8"))
+        if tuple(model["dimensions"]) != GAME_ATTRIBUTE_NAMES:
+            raise ValueError("Unexpected Pacific anchor vector order")
+        if model["data_cutoff"] != bundle.research.data_cutoff.isoformat():
+            raise ValueError("Unexpected Pacific data cutoff")
+        codes = set(model["countries"])
+        if codes != set(model["histories"]) or histories.keys() & codes:
+            raise ValueError("Inconsistent Pacific model membership")
+        histories.update(_model_histories(model, observations, direct))
+    if histories.keys() != TERRITORIES.keys():
+        raise ValueError("Incomplete Pacific history coverage")
+    return histories
+
+
+def _model_histories(model, observations, direct):
+    histories = {}
     for code, spec in model["histories"].items():
+        conflicts = spec.get("conflicting_dates", [])
         prior = observations[spec["prior"]] if spec["prior"] else None
         if prior is not None and (
             prior.earth_country_code != code
@@ -169,7 +210,10 @@ def build_histories(bundle: EarthResearchBundle) -> dict[str, CountryRatingHisto
             raise ValueError(f"{code}: invalid project prior")
         candidates = {}
         for name, policy in spec["ratings"].items():
-            candidates[name] = [observations[key] for key in policy["observation_ids"]]
+            ids = policy["observation_ids"]
+            if any((first in ids) != (second in ids) for first, second in conflicts):
+                raise ValueError(f"{code}: incomplete pair of disputed dates")
+            candidates[name] = [observations[key] for key in ids]
             for obs in candidates[name]:
                 _check_input(code, name, obs, direct)
 
@@ -184,7 +228,7 @@ def build_histories(bundle: EarthResearchBundle) -> dict[str, CountryRatingHisto
             ratings = {}
             for index, name in enumerate(GAME_ATTRIBUTE_NAMES):
                 evidence, confidence, rationale = _annual_evidence(
-                    spec["ratings"][name], candidates[name], prior, year
+                    spec["ratings"][name], candidates[name], prior, year, conflicts
                 )
                 ratings[name] = {
                     "value": _interpolate(anchors, endpoints, index, year),

@@ -3,13 +3,13 @@
 ## FIFA Earth chronology — 12 December 2026
 
 The [FIFA evidence audit](FIFA_EARTH_CHRONOLOGY.md) supersedes the earlier
-FIFA counts below. The package now has 330 datasets and 2,109 records
-including 82 project assumptions. The 18 corrected histories retain their
-numeric estimates and lower 182 confidence labels. The package contains
-85,228 low and 22,772 medium confidence ratings. Eight European survey
-histories now separate retrospective calibration from annual sources. The Pacific model
-separates local institutions, survey dates and dated reports for American
-Samoa, Tahiti and New Caledonia.
+FIFA counts below. The package now has 335 datasets and 2,127 records
+including 85 project assumptions. The 22 corrected histories retain their
+numeric estimates and lower 360 confidence labels. The package contains
+85,406 low and 22,594 medium confidence ratings. Eight European survey
+histories now separate retrospective calibration from annual sources. Two Pacific models
+separate local institutions, survey dates and dated reports in seven histories.
+The Cook Islands and Solomon Islands keep conflicting dates as paired claims.
 
 ## Implementation status — 7 October 2026
 

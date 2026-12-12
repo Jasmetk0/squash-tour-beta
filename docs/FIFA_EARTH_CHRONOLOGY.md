@@ -148,7 +148,7 @@ and no professional counts. From 2024 those counts can support the estimate.
 ### Pacific associations
 
 The [reviewed source records](../config/earth_research/observations/fifa_pacific_chronology_v1.json)
-supply 11 dated context records and two undated local project priors. Each
+supply 11 dated context records and two undated priors for the first three histories. Each
 source section has its own canonical input SHA-256. No original documents
 are redistributed. Context and priors remain outside the empirical evidence
 index. The [calibration model](../config/earth_research/calibration/fifa_asm_pyf_ncl_model_v1.json)
@@ -222,17 +222,86 @@ checked-in 2023 extract are all null. No zero, national transfer or result
 substitutes for them. The 2005–07 governance trajectory, the 2006 access
 jumps and all other original numeric choices remain estimates.
 
+### Cook Islands, Fiji, Papua New Guinea and Solomon Islands
+
+The [second calibration model](../config/earth_research/calibration/fifa_fji_png_slb_cok_model_v1.json)
+uses the same generator. The table compares to `e348c028`. The two Pacific
+models together use 26 new context records and five undated assumptions
+from 14 source sections. The recorded annual estimates are retrospective.
+An undated history may establish an event year without demonstrating that
+the account was available at the time. Known publication years apply separately.
+
+| Identity | Later events | Early survey links | Other early reports | Changed lists | Prior only | Medium to low |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cook Islands | 96 | 3 | 0 | 432 | 216 | 38 |
+| Fiji | 19 | 9 | 354 | 382 | 0 | 56 |
+| Papua New Guinea | 50 | 3 | 0 | 188 | 42 | 2 |
+| Solomon Islands | 6 | 3 | 342 | 432 | 6 | 82 |
+| Total | 171 | 18 | 696 | 1,434 | 264 | 178 |
+
+848 annual lists lose 885 premature links. This includes 696 links to two
+dated retrospectives whose publication years were not previously checked.
+Separately, 129 links to one side of a disputed pair are withheld until
+both claims are eligible. Another 122 Fiji links now use the confederation
+history for its founding members. In total 2,474 original links remain.
+Of the changed lists, 441 gain context only and 145 change only for reasons
+other than premature links or additions alone. All confidence changes are
+conservative project judgements. Organisation alone is weak evidence of
+participation, national league depth or a disputed institutional history.
+
+**Cook Islands.** [OFC](https://www.oceaniafootball.com/cook-islands/)
+reports 1971 and [CIFA](https://www.cookislandsfootball.com/privacy-policy/about-cifa/)
+reports 1991. Keep both institution claims together from 1991 and use a
+local prior for all six dimensions before that. The 1971 numeric knot still
+exists. It is not a verified founding date. The local list documents men's
+competitions in 1992 without establishing a first season. Both accounts
+give 1994 for FIFA membership. Pukapuka's 2003 admission and two pitches
+in 2004 are separate context. The profiles disagree on network size.
+
+**Solomon Islands.** [SIFF](https://www.siff.com.sb/about-siff) places
+local organisation in Honiara in 1956. Its undated retrospective supplies
+local context. [OFC's dated account](https://www.oceaniafootball.com/archives-15569/)
+joins only in 2013. The [OFC profile](https://www.oceaniafootball.com/solomon-islands/)
+gives 1978 for the national body and 1988 for FIFA membership. Its indexed
+excerpt was available on recheck. SIFF gives 1979 and 1989. Show each pair
+only from the later year. The 1999 office and first assistance allocation
+and 2001 stadium upgrade are bounded local evidence.
+
+The [FIFA Global Competitive Balance Report](https://profootball.fifa.com/pluginfile.php/1760/mod_resource/content/3/CompetitiveBalance_compressed.pdf#page=248)
+lists 1971 and 1978 on pp. 248–249. It enters both histories only from
+[2 March 2021](https://inside.fifa.com/en/organisation/news/new-fifa-report-maps-global-competitive-balance).
+No vote across publications resolves the contradictions. Prior source records
+remain attributable to the original publishers. The new narratives are
+excluded from the empirical evidence index. The earlier index entries have
+not been reclassified. This correction concerns annual evidence in the World.
+
+**Fiji and Papua New Guinea.** OFC separates the national associations
+([Fiji](https://www.oceaniafootball.com/fiji/), 1938 and
+[PNG](https://www.oceaniafootball.com/papua-new-guinea/), 1962) from
+FIFA affiliation in 1963 and [regional organisation](https://www.oceaniafootball.com/history/)
+in 1966. The [referees retrospective](https://www.oceaniafootball.com/archives-12245/)
+dates the Fiji body to 1954 but first enters in 2014. The live Forward page
+could not be rechecked. Retain the existing infrastructure snapshot only in
+2026 without inferring completion. The [2006 PNG league announcement](https://www.oceaniafootball.com/archives-4729/)
+is independent of 2006 participation counts first used in 2007.
+
+In the checked-in professional extract, pages 188, 192 and 194 carry two
+nulls each. Fiji's page 189 records 307 players and 10 clubs. Use these
+only from [March 2024](https://inside.fifa.com/legal/news/fifa-publishes-professional-football-report-2023?requester=MediaHub)
+for development, competition and support. The national sums still differ
+from the report's global totals. No missing value is imputed.
+
 ### Combined result
 
-The 18 histories retain all 7,776 numeric values and their interpolation
-endpoints. Across the package there are 327 sources, 330 datasets and
-2,109 records including 82 project assumptions. All 108,000 ratings remain
-estimates (85,228 low and 22,772 medium). Of these, 24,599 have only project
+The 22 histories retain all 9,504 numeric values and their interpolation
+endpoints. Across the package there are 332 sources, 335 datasets and
+2,127 records including 85 project assumptions. All 108,000 ratings remain
+estimates (85,406 low and 22,594 medium). Of these, 24,863 have only project
 assumptions in their annual lists. This includes retrospective models with
 later calibration inputs. It does not imply the complete absence of research.
 
-The original end-year screen still flags 22,286 links with a later observation
-year or period end and 1,532 with a later report year across 23,362 ratings.
+The original end-year screen still flags 22,115 links with a later observation
+year or period end and 1,514 with a later report year across 23,195 ratings.
 These totals include periods that cover the year being rated. They cannot
 be interpreted as a count of historical errors.
 
@@ -291,7 +360,7 @@ The structural tests regenerate each dataset and manifest from the FIFA
 seed via `scripts.normalize_fifa_structural_events`. The package test checks
 the installed seed against its source and compares the rebuilt files byte
 for byte using the existing compact serialization for structural data and
-the original calibration filenames. The Run test selects the 18 reviewed
+the original calibration filenames. The Run test selects the 22 reviewed
 countries from the real document, saves to SQLite and reopens it. The first
 3,024 entries are compared with the original prototype. Only the explanatory
 text on the 1984 prototype anchor changed.
@@ -309,9 +378,12 @@ inputs independently of regeneration.
 For the 1,296 Pacific entries the independent numeric pin uses the first
 five fields of the same array from `46190cd810871a96f2192d10c5d1ec36e061227c`.
 Unlike the European models, an exact anchor year has one endpoint. The
-Pacific model reproduces all 56 half-tenths with half-up rounding. All
-30 regenerated research files are checked against the repository. The
-integration test verifies package copies against the production builder.
+first Pacific model reproduces all 56 half-tenths with half-up rounding.
+Use the same five-field procedure for COK, FJI, PNG and SLB on
+`e348c028345ed430dd3946564f0ba2660ce11ae2`. This checks 1,728 more entries,
+including 86 half-tenths. All 49 regenerated Pacific research files are
+checked against the repository. The integration test verifies package
+copies against the production builder.
 
 A changed fingerprint can conflict with an older import of the same built-in
 version. No historical replacement or automatic migration is requested.

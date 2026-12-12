@@ -262,6 +262,9 @@ def test_project_assumptions_are_partitioned_out_of_empirical_country_evidence()
     pacific = {
         "fifa-pacific-priors-v1#asm-backcast",
         "fifa-pacific-priors-v1#pyf-backcast",
+        "fifa-pacific-priors-v1#cok-backcast",
+        "fifa-pacific-priors-v1#png-backcast",
+        "fifa-pacific-priors-v1#slb-backcast",
     }
     assert pacific <= project_ids
     assert pacific.isdisjoint(safe_ids)
@@ -285,6 +288,11 @@ def test_territorial_context_is_partitioned_out_of_empirical_country_evidence() 
         "fifa-pacific-ftf-history-v1#pyf-league-1969",
         "fifa-pacific-ofc-asm-2009-v1#asm-pago-damage-2009",
         "fifa-pacific-fifa-ncl-2023-v1#ncl-headquarters-2023",
+        "fifa-pacific-cifa-history-v1#cok-cifa-claim-1991",
+        "fifa-pacific-siff-history-v1#slb-affiliation-claim-1989",
+        "fifa-pacific-ofc-png-2006-v1#png-league-2006",
+        "fifa-pacific-ofc-history-v1#fji-regional-1966",
+        "fifa-pacific-fifa-balance-v1#slb-fifa-claim-1978",
     }
     assert expected <= context_ids
     assert expected.isdisjoint(safe_ids)

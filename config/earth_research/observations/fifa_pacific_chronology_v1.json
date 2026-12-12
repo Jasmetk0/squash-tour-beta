@@ -199,6 +199,205 @@
         "entity": "Project-authored calibration assumptions",
         "text": "PYF retains the original low-confidence trajectory for dimensions without eligible evidence.",
         "locator": "PYF.json / years"
+      },
+      {
+        "code": "COK",
+        "key": "cok-backcast",
+        "year": null,
+        "entity": "Project-authored calibration assumptions",
+        "text": "COK retains the original low-confidence trajectory for dimensions without eligible evidence.",
+        "locator": "COK.json / years"
+      },
+      {
+        "code": "PNG",
+        "key": "png-backcast",
+        "year": null,
+        "entity": "Project-authored calibration assumptions",
+        "text": "PNG retains the original low-confidence trajectory for dimensions without eligible evidence.",
+        "locator": "PNG.json / years"
+      },
+      {
+        "code": "SLB",
+        "key": "slb-backcast",
+        "year": null,
+        "entity": "Project-authored calibration assumptions",
+        "text": "SLB retains the original low-confidence trajectory for dimensions without eligible evidence.",
+        "locator": "SLB.json / years"
+      }
+    ]
+  },
+  "fifa-pacific-cifa-history": {
+    "source": {
+      "title": "Cook Islands Football Association — About CIFA",
+      "url": "https://www.cookislandsfootball.com/privacy-policy/about-cifa/",
+      "accessed_on": "2026-12-12",
+      "scope": "Organised football, club competition, island membership and facilities in the Cook Islands.",
+      "limitations": "Undated association retrospective. The foundation date conflicts with OFC and FIFA. The competition list does not establish a first season or participation levels."
+    },
+    "records": [
+      {
+        "code": "COK",
+        "key": "cok-cifa-claim-1991",
+        "year": 1991,
+        "entity": "Cook Islands Football Association",
+        "text": "CIFA dates its foundation to 1991. OFC and FIFA give 1971. The distinction between these dates remains unresolved.",
+        "locator": "About CIFA, opening paragraph"
+      },
+      {
+        "code": "COK",
+        "key": "cok-competition-1992",
+        "year": 1992,
+        "entity": "Cook Islands men's competitions",
+        "text": "The association records both a men's league champion and a cup winner in 1992.",
+        "locator": "Men's League Champions and Men's FA Cup Winners, 1992"
+      },
+      {
+        "code": "COK",
+        "key": "cok-membership-1994",
+        "year": 1994,
+        "entity": "Cook Islands Football Association",
+        "text": "CIFA dates admission to FIFA to June 1994, consistent with the year in the OFC profile.",
+        "locator": "About CIFA, opening paragraph"
+      },
+      {
+        "code": "COK",
+        "key": "cok-pukapuka-2003",
+        "year": 2003,
+        "entity": "Pukapuka Football Association",
+        "text": "CIFA reports admitting Pukapuka as a full member in 2003. This does not demonstrate uniform island access.",
+        "locator": "About CIFA, geographical obstacles"
+      },
+      {
+        "code": "COK",
+        "key": "cok-pitches-2004",
+        "year": 2004,
+        "entity": "CIFA headquarters",
+        "text": "CIFA describes two pitches and headquarters inaugurated in 2004 under the Goal programme.",
+        "locator": "About CIFA, headquarters and pitches"
+      }
+    ]
+  },
+  "fifa-pacific-siff-history": {
+    "source": {
+      "title": "Solomon Islands Football Federation — About SIFF",
+      "url": "https://www.siff.com.sb/about-siff",
+      "accessed_on": "2026-12-12",
+      "scope": "Honiara organisation, national administration, membership and facilities in the Solomon Islands.",
+      "limitations": "Undated retrospective. National formation and membership years differ from OFC. Honiara cannot represent every island. Funding and ground works do not measure results."
+    },
+    "records": [
+      {
+        "code": "SLB",
+        "key": "slb-local-hfa-1956",
+        "year": 1956,
+        "entity": "Honiara Football Association",
+        "text": "SIFF dates Honiara's local association to 1956. It distinguishes this body from the later national organisation.",
+        "locator": "About SIFF, Honiara Football Association"
+      },
+      {
+        "code": "SLB",
+        "key": "slb-siff-claim-1979",
+        "year": 1979,
+        "entity": "Solomon Islands Football Federation",
+        "text": "SIFF reports formation under the earlier SIFA name in 1979. OFC and a FIFA survey give 1978.",
+        "locator": "About SIFF, opening paragraph"
+      },
+      {
+        "code": "SLB",
+        "key": "slb-affiliation-claim-1989",
+        "year": 1989,
+        "entity": "Solomon Islands Football Federation",
+        "text": "SIFF places FIFA membership in 1989. OFC gives 1988. The cause of the one-year difference is unknown.",
+        "locator": "About SIFF, FIFA membership"
+      },
+      {
+        "code": "SLB",
+        "key": "slb-office-1999",
+        "year": 1999,
+        "entity": "Solomon Islands Football Federation",
+        "text": "SIFF reports opening its own office and obtaining its first FIFA Financial Assistance Program allocation in 1999.",
+        "locator": "About SIFF, office and allocation"
+      },
+      {
+        "code": "SLB",
+        "key": "slb-lawson-tama-2001",
+        "year": 2001,
+        "entity": "Lawson Tama Stadium",
+        "text": "SIFF reports completion of the Goal-funded Lawson Tama ground upgrade in 2001.",
+        "locator": "About SIFF, Goal Project I"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-history": {
+    "source": {
+      "title": "Oceania Football Confederation — History",
+      "url": "https://www.oceaniafootball.com/history/",
+      "accessed_on": "2026-12-12",
+      "scope": "Fiji and Papua New Guinea as founding OFC members.",
+      "limitations": "Retrospective confederation account with no checked publication year. Regional membership does not establish a domestic competition standard."
+    },
+    "records": [
+      {
+        "code": "FJI",
+        "key": "fji-regional-1966",
+        "year": 1966,
+        "entity": "Fiji Football Association",
+        "text": "The confederation names Fiji among its original members in 1966.",
+        "locator": "OFC formation, founding members"
+      },
+      {
+        "code": "PNG",
+        "key": "png-regional-1966",
+        "year": 1966,
+        "entity": "Papua New Guinea Football Association",
+        "text": "The confederation names Papua New Guinea among its original members in 1966.",
+        "locator": "OFC formation, founding members"
+      }
+    ]
+  },
+  "fifa-pacific-ofc-png-2006": {
+    "source": {
+      "title": "OFC — Papua New Guinea National Soccer League launch",
+      "url": "https://www.oceaniafootball.com/archives-4729/",
+      "accessed_on": "2026-12-12",
+      "scope": "Contemporary account of the PNG national league.",
+      "limitations": "The opening format and objectives cannot establish player employment, realised development or later league continuity."
+    },
+    "records": [
+      {
+        "code": "PNG",
+        "key": "png-league-2006",
+        "year": 2006,
+        "entity": "Papua New Guinea National Soccer League",
+        "text": "OFC reported a new semi-professional national league with five franchises. Its development objectives were prospective.",
+        "locator": "20 October 2006, opening account of the PNGNSL"
+      }
+    ]
+  },
+  "fifa-pacific-fifa-balance": {
+    "source": {
+      "title": "FIFA — Global Competitive Balance Report 2020",
+      "url": "https://profootball.fifa.com/pluginfile.php/1760/mod_resource/content/3/CompetitiveBalance_compressed.pdf#page=248",
+      "accessed_on": "2026-12-12",
+      "scope": "The two disputed association dates in the OFC section of the 2020 report, released 2 March 2021.",
+      "limitations": "Retrospective table. The formation years agree with OFC but conflict with local accounts. No independence of sources or membership year is inferred."
+    },
+    "records": [
+      {
+        "code": "COK",
+        "key": "cok-fifa-claim-1971",
+        "year": 1971,
+        "entity": "Cook Islands Football Association",
+        "text": "The FIFA table reports 1971 for the Cook Islands association, in conflict with CIFA's 1991 account.",
+        "locator": "OFC, p. 248, Cook Islands, MA founded"
+      },
+      {
+        "code": "SLB",
+        "key": "slb-fifa-claim-1978",
+        "year": 1978,
+        "entity": "Solomon Islands Football Federation",
+        "text": "The FIFA table reports 1978 for the Solomon Islands association, in conflict with SIFF's 1979 account.",
+        "locator": "OFC, p. 249, Solomon Islands, MA founded"
       }
     ]
   }

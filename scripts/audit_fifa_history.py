@@ -22,6 +22,10 @@ REPORT_YEARS = {
     "fifa-professional-2023": 2024,
     "ofc-american-samoa-normalisation-2007": 2007,
     "fifa-tahiti-development-2026": 2026,
+    "ofc-honiara-history": 2013,
+    "ofc-fiji-referees-history": 2014,
+    "fifa-pacific-ofc-png-2006": 2006,
+    "fifa-pacific-fifa-balance": 2021,
 }
 # The FTF dates publication of the league's founding act to December 1970.
 OBSERVATION_REPORT_YEARS = {"fifa-pacific-ftf-history-v1#pyf-league-1969": 1970}

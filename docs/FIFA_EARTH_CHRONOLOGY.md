@@ -625,7 +625,7 @@ do
   cmp "$out/four/$code.json" "config/earth_research/countries/fifa_earth/$code.json" || exit 1
 done
 python -m scripts.materialize_fifa_africa_asia_surveys --output "$out/surveys"
-for code in AGO BGD CIV CMR DZA ETH IRN IRQ JOR LBY TUN
+for code in ANG BGD CIV CMR DZA ETH IRN IRQ JOR LBY TUN
 do
   cmp "$out/surveys/$code.json" "config/earth_research/countries/fifa_earth/$code.json" || exit 1
 done

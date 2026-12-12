@@ -27,6 +27,7 @@ from scripts.materialize_fifa_africa_asia_surveys import (
     FOUNDING_CLAIMS,
     _check_input as check_africa_asia,
     build_histories as build_africa_asia,
+    research_code,
 )
 from scripts.materialize_fifa_arg_mex_aus_nzl import (
     ASFA, GRANTS, YOUTH, build_histories as build_four,
@@ -660,9 +661,12 @@ def test_africa_asia_rebuild_and_evidence_boundaries():
     histories = build_africa_asia(bundle)
     assert set(histories) == set(AFRICA_ASIA)
     _check_africa_asia(histories)
+    assert research_code("AGO") == "ANG"
+    assert not (root / "countries/fifa_earth/AGO.json").exists()
     for code, history in histories.items():
         expected = json.dumps(history.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n"
-        assert (root / f"countries/fifa_earth/{code}.json").read_bytes() == expected.encode()
+        path = root / f"countries/fifa_earth/{research_code(code)}.json"
+        assert path.read_bytes() == expected.encode()
         for year, entry in history.years.items():
             for rating in entry.ratings.values():
                 records = [bundle.observations[key] for key in rating.observation_ids]

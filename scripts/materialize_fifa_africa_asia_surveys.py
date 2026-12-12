@@ -35,6 +35,11 @@ MEASURES = {
 }
 
 
+def research_code(code: str) -> str:
+    """Preserve the original research filename and calibration key."""
+    return "ANG" if code == "AGO" else code
+
+
 def _check_input(code, name, obs, direct):
     key = obs.observation_id
     if obs.source_id in {"fifa-big-count-2006", "fifa-professional-2023"}:
@@ -73,7 +78,7 @@ def build_histories(bundle: EarthResearchBundle) -> dict[str, CountryRatingHisto
     histories = {}
     for code in PAGES:
         # Keep the association's original model ID and anchor key.
-        stored = "ANG" if code == "AGO" else code
+        stored = research_code(code)
         model_id = f"fifa-earth-{stored.lower()}-model.v1"
         model = bundle.calibration_models[model_id]
         if (
@@ -97,7 +102,7 @@ def main() -> None:
     output.mkdir(parents=True, exist_ok=False)
     for code, history in histories.items():
         payload = json.dumps(history.model_dump(mode="json"), ensure_ascii=False, indent=2)
-        (output / f"{code}.json").write_bytes((payload + "\n").encode("utf-8"))
+        (output / f"{research_code(code)}.json").write_bytes((payload + "\n").encode("utf-8"))
 
 
 if __name__ == "__main__":

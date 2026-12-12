@@ -947,8 +947,13 @@ class L2Runtime:
         preview["preview_fingerprint"] = canonical_hash(preview)
         return preview, slot
 
+    def _general_service(self, command):
+        from beta_engine.application.calendar_tour_service import CalendarTourService
+
+        return CalendarTourService(None)
+
     def execute(self, request_json, *, journal=True):
-        from beta_engine.application.calendar_tour_service import CalendarTourCommit, CalendarTourService
+        from beta_engine.application.calendar_tour_service import CalendarTourCommit
         from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
 
         self._check_head()
@@ -977,7 +982,7 @@ class L2Runtime:
                 else:
                     try:
                         with self._patches(captured):
-                            planned, result = CalendarTourService(None)._apply(
+                            planned, result = self._general_service(command)._apply(
                                 self.mirror.session, ctx, state, authority, command,
                                 transition_candidate=(preview["impact"], transition_successor))
                         self.mirror.session.flush()

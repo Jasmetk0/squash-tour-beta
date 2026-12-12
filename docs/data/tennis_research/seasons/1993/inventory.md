@@ -16,7 +16,7 @@
 | `rio` | Memphis | Memphis | Championship Series | 1993-02-08 – 1993-02-14 | @@STATUS:rio@@ |
 | `sofia` | Milan | Milan | Championship Series | 1993-02-08 – 1993-02-14 | @@STATUS:sofia@@ |
 | `philadelphia_1998` | Philadelphia | Philadelphia | Championship Series | 1993-02-15 – 1993-02-21 | @@STATUS:philadelphia_1998@@ |
-| `stuttgart_indoor_feb_1995` | Stuttgart | Stuttgart | Championship Series | 1993-02-15 – 1993-02-21 | @@STATUS:stuttgart_indoor_feb_1995@@ |
+| `stuttgart_indoor_feb_1995` | [Stuttgart Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-indoor-1993) | Stuttgart | Championship Series | 1993-02-15 – 1993-02-21 | @@STATUS:stuttgart_indoor_feb_1995@@ |
 | `acapulco` | Mexico City | Mexico City | World Series | 1993-02-22 – 1993-02-28 | @@STATUS:acapulco@@ |
 | `las_vegas_2008` | Scottsdale | Scottsdale | World Series | 1993-02-22 – 1993-02-28 | @@STATUS:las_vegas_2008@@ |
 | `rotterdam` | Rotterdam | Rotterdam | World Series | 1993-02-22 – 1993-02-28 | @@STATUS:rotterdam@@ |
@@ -70,13 +70,13 @@
 | `bordeaux_1995` | Bordeaux | Bordeaux | World Series | 1993-09-13 – 1993-09-19 | @@STATUS:bordeaux_1995@@ |
 | `basel` | Basel | Basel | World Series | 1993-09-27 – 1993-10-03 | @@STATUS:basel@@ |
 | `palermo` | Palermo | Palermo | World Series | 1993-09-27 – 1993-10-03 | @@STATUS:palermo@@ |
-| `singapore_1999` | Kuala Lumpur | Kuala Lumpur | World Series | 1993-09-27 – 1993-10-03 | @@STATUS:singapore_1999@@ |
+| `singapore_1999` | [Kuala Lumpur-2](REAL_TENNIS_TOURNAMENT_REGISTER.md#kuala-lumpur-2-1993) | Kuala Lumpur | World Series | 1993-09-27 – 1993-10-03 | @@STATUS:singapore_1999@@ |
 | `athens_1994` | Athens | Athens | World Series | 1993-10-04 – 1993-10-10 | @@STATUS:athens_1994@@ |
-| `sydney_indoor_1994` | Sydney | Sydney | Championship Series | 1993-10-04 – 1993-10-10 | @@STATUS:sydney_indoor_1994@@ |
+| `sydney_indoor_1994` | [Sydney Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#sydney-indoor-1993) | Sydney | Championship Series | 1993-10-04 – 1993-10-10 | @@STATUS:sydney_indoor_1994@@ |
 | `toulouse_2000` | Toulouse | Toulouse | World Series | 1993-10-04 – 1993-10-10 | @@STATUS:toulouse_2000@@ |
 | `bolzano_1993` | Bolzano | Bolzano | World Series | 1993-10-11 – 1993-10-17 | @@STATUS:bolzano_1993@@ |
 | `tel_aviv_1996` | Tel Aviv | Tel Aviv | World Series | 1993-10-11 – 1993-10-17 | @@STATUS:tel_aviv_1996@@ |
-| `tokyo_indoor_1995` | Tokyo | Tokyo | Championship Series | 1993-10-11 – 1993-10-17 | @@STATUS:tokyo_indoor_1995@@ |
+| `tokyo_indoor_1995` | [Tokyo Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#tokyo-indoor-1993) | Tokyo | Championship Series | 1993-10-11 – 1993-10-17 | @@STATUS:tokyo_indoor_1995@@ |
 | `beijing_1997` | Beijing | Beijing | World Series | 1993-10-18 – 1993-10-24 | @@STATUS:beijing_1997@@ |
 | `montpellier` | Lyon | Lyon | World Series | 1993-10-18 – 1993-10-24 | @@STATUS:montpellier@@ |
 | `vienna` | Vienna | Vienna | World Series | 1993-10-18 – 1993-10-24 | @@STATUS:vienna@@ |

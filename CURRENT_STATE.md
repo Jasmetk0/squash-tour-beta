@@ -1,3 +1,34 @@
+# Saved-history executable acceptance — 12 December 2026 (unmerged candidate)
+
+This slice continues #2099 at
+`9223fd180fb2ee7d70f9c89209c4a69db0602873`, whose completed same-SHA collection
+48963101212 recorded 12 passed / 14 pending / 5 blocked. The integration base is
+`buuk 68b5da690a168493edf48e617c9918ead5cf940f` (#2093 merged).
+
+The next missing evidence is `history_scope_corruption`. Three existing
+contracts now form its executable plan: seven real HTTP/SQLite history cases,
+15 production service/repository/SQLite cases, and three HTTP source-lineage
+rejection cases, including a correctly rehashed self-cycle. All three are
+required. They retain 26 databases, including 150 actual Saves/151 revisions
+and four isolated long-lineage backup copies. Intentional corruption remains
+negative evidence; collection does not repair it.
+
+The existing calendar workflow reruns its previous nine components and fresh
+Windows bootstrap/browser/W30 baseline at the new SHA. The new guard tests
+protect exact negative selections and retained database multiplicities.
+No production code, existing production test or ordinary Fast CI is changed.
+
+This source checkpoint makes no new runtime PASS claim. If all current evidence
+validates, only the history row advances, yielding 13 passed / 13 pending /
+5 blocked. Whole-gate evidence remains incomplete and release approval false.
+The history components add no browser, process-restart, successful export or
+independent-recovery claim. Final results belong to the exact final PR head.
+
+See [the history execution map and evidence limits](docs/HISTORY_INTERNAL_ACCEPTANCE.md).
+The next unproven layer is complete §31.37 calendar semantics. FAX/ATP inputs,
+archive work #2055, manual-pair browser repair and reference Windows measurement
+remain with their owners. Merge and release approval remain Radim's decisions.
+
 # W80 and horizon executable acceptance — 12 December 2026 (unmerged candidate)
 
 This layer continues #2093 at

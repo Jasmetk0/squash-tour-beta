@@ -1,7 +1,9 @@
-"""Pinned execution contracts for the existing W80 and extension acceptance tools."""
+"""Pinned execution contracts for calendar and Saved-history acceptance."""
 from __future__ import annotations
 
 from pathlib import Path
+
+from tools.release_calendar_history import HISTORY_CONTRACTS
 
 WORKER = "tests/api/test_native_full_simulation_tasks.py"
 FINAL = "tests/api/test_native_final_week_closing.py"
@@ -134,10 +136,18 @@ COMPONENTS["w80-browser"] = {
     # GNU timeout preserves the existing 18m TERM + 10s KILL contract.
     "timeout_seconds": 1100, "restart_kind": None,
 }
+for _identity, _contract in HISTORY_CONTRACTS.items():
+    COMPONENTS[_identity] = _pytest(
+        "history_scope_corruption",
+        tuple(_contract["source"] + "::" + node for node in _contract["tests"]),
+        _contract["configuration"], (_contract["source"], *_contract.get("helpers", ())),
+    )
+    COMPONENTS[_identity]["timeout_seconds"] = 600
+
 API_COMPONENTS = tuple(k for k, v in COMPONENTS.items() if v["kind"] == "pytest")
 ROW_COMPONENTS = {
     row: tuple(k for k, v in COMPONENTS.items() if v["row_id"] == row)
-    for row in ("w80", "calendar_extension")
+    for row in ("w80", "calendar_extension", "history_scope_corruption")
 }
 
 

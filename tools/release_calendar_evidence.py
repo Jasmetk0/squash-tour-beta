@@ -1,6 +1,7 @@
-"""Validate pinned W80 and extension components before promoting matrix rows."""
+"""Validate pinned calendar and Saved-history components before promoting matrix rows."""
 from __future__ import annotations
 
+from collections import Counter
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -194,6 +195,11 @@ class CalendarEvidence:
         require(bool(databases), "Executed API tests did not retain any SQLite fixture")
         for name in databases:
             check_signature(self.root / name, SQLITE_SIGNATURE, "API fixture is not SQLite")
+        expected_counts = self.plan["configuration"].get("retained_sqlite_counts")
+        if expected_counts is not None:
+            counts = Counter(Path(name).name for name in databases)
+            require(counts == expected_counts, "Retained SQLite fixture inventory differs")
+            self.observed["retained_sqlite_counts"] = dict(counts)
         self.observed["retained_sqlite"] = databases
         if self.plan["restart_kind"]:
             self.restart()

@@ -35,6 +35,15 @@ def sqlite_fixture(path: Path) -> None:
         connection.close()
 
 
+def sqlite_inventory(root: Path, counts: dict | None) -> None:
+    if counts is None:
+        sqlite_fixture(root / "pytest/case0/synthetic.sqlite")
+        return
+    for name, count in counts.items():
+        for index in range(count):
+            sqlite_fixture(root / "pytest" / (name + "-" + str(index)) / name)
+
+
 def junit_bytes(selectors: tuple[str, ...] | list[str]) -> bytes:
     root = ElementTree.Element("testsuites")
     suite = ElementTree.SubElement(
@@ -126,7 +135,7 @@ def component_fixture(tmp_path: Path, identity: str = "extension-final-short-ori
         roles = {"browser": {"path": "browser/evidence.json"}}
     else:
         emit(root / "junit.xml", junit_bytes(plan["selectors"]))
-        sqlite_fixture(root / "pytest/case0/synthetic.sqlite")
+        sqlite_inventory(root, plan["configuration"].get("retained_sqlite_counts"))
         roles = {"junit": {"path": "junit.xml"}}
     report = {
         "schema_version": "prealpha_calendar_component.v1",

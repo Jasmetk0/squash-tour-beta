@@ -122,6 +122,18 @@ Kontrola 12. 12. 2026 navazuje na [profily #2012](https://github.com/Jasmetk0/sq
 - Dvě další odchylky vyžadují zvláštní zacházení. V [Estorilu](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/estoril.md) se mění i totožnost příjemců podle varianty. V [Riu](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/rio_carpet_1990.md) jde o sousední pozice 31 a 32. Opačný rozdíl vykazuje [Monte Carlo](https://github.com/Jasmetk0/squash-tour-beta/blob/edde9f5865d60f330aed29b176fc1a733740250c/docs/data/tennis_research/seasons/1990/profiles/monte_carlo.md), kde má #1891 navíc WC na pozici 6. Čistý rozdíl je tedy +28 WC. Alternativní pátá WC v Queen’s Clubu by tento součet zvýšila o jednu.
 - Pět SE v profilech se vztahuje k následujícím turnajům po SF (Sydney, Singapur, Řím) a F (Manchester, Kitzbühel). U tří současně chybí jedna WC v agregátu #1891. SE nepřičítat podruhé jako WC. Bez originálních rozhodnutí nelze určit nominální rezervy, referenční čas ani použitelnou kategorii.
 
+## Indian Wells 1991 — příslib WC a přijetí do Main
+
+Podklady v [profilu #2011](https://github.com/Jasmetk0/squash-tour-beta/blob/e8a7822a03a8993d650cbffb7bce49f0171edaeb/docs/data/tennis_research/seasons/1991/profiles/indian_wells.md), oddíly IW91-W a IW91-C. Případ rozlišuje tři okamžiky potřebné pro kontrolu roku 1991.
+
+| Stav | Důkaz | Meze použití |
+| --- | --- | --- |
+| Předběžný plán 20. 1. | [Los Angeles Times](https://www.latimes.com/archives/la-xpm-1991-01-20-sp-671-story.html) zmiňují vítěze Adidas Invitational, návaznost na Challenger a dvě tehdy volné WC. | Dvě volné WC nejsou celková kvóta. Plánované obsazení lze později změnit. |
+| Získání konkrétního místa | [28. 1.](https://www.latimes.com/archives/la-xpm-1991-01-28-sp-22-story.html) potvrzeno právo vítěze univerzitní soutěže na WC do Main. [l’Unità 5. 3.](https://archivio.unita.news/assets/derived/1991/03/05/issue_full.pdf#page=29) spojuje vítězství v Challengeru se vstupem do následujícího turnaje. | Dva různé turnaje mohou zakládat nárok na WC. Ani jeden nelze počítat jako postupovou větev vlastní Q. |
+| Účast v Main | U obou vítězů má výsledkový přepis WC. [Zpráva ze 4. 3.](https://www.latimes.com/archives/la-xpm-1991-03-04-sp-40-story.html) potvrzuje WC také u nasazeného č. 5. | Samotný přepis bez tisku podhodnocuje počet WC. Poražený finalista Challengeru v přepisu Main označení WC nemá. Chybí důkaz o tom, zda místo potřeboval, odmítl či uvolnil. |
+
+Zachovat zvlášť zdroj příslibu, podmínku, příjemce a skutečné využití. Zprávu o amatérském statusu nepoužívat jako plošný zákaz odměn ani jako doklad nulové sazby v Main. Otevřené zůstávají původní přidělovací listiny, datum rozhodnutí a případná náhrada. Závěr není obecným pravidlem pro další ročníky ani schválením převodu.
+
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.
 - DA/LL: původní acceptance listy, status všech alternates, priorita a referenční rank; porovnat s reálnými případy.

@@ -148,3 +148,20 @@ předčasného losu a WC pro 008. Příkaz lze zopakovat lokálně z kořene rep
 ```bash
 PYTHONPATH=src:. GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -sv tests/api/test_fax_native_eight_main.py
 ```
+
+### Náhled kvalifikace v první herní W1
+
+Po Save nativního začátku a před prvním úkonem v týdnu lze v Admin API načíst
+`GET /admin/runs/{run_id}/branches/{branch_id}/packages/fax-opening/live-qualification-preview?expected_revision_id={head}`.
+Uvedená revize musí být aktuální, ověřená a bez rozpracovaných změn.
+Náhled vyžaduje novou variantu v4, veřejné oznámení, právě otevřenou Q a
+žebříček z uzávěrky YW36. Z aktuálního životního cyklu ověří Turn Pro
+a dostupnost. Hráče s původní přihláškou Main vynechá už před novým výběrem.
+Využije schválenou verzi nastavení Entry uloženou u této konkrétní populace.
+
+Výstup obsahuje identifikátory kandidátů, otisky jejich rozhodnutí a zdrojů
+a společný otisk náhledu. Žádnému kandidátovi nevzniká potvrzená přihláška,
+místenka ani WC. Hráč přihlášený do Main může při sestavení pole sestoupit
+do Q s původní přihláškou. Před nasazením zápisu je třeba propojit jediné
+živé rozhodnutí se skutečnou validací všech operací daného slotu W1.
+Původní validační cesta sama o sobě odmítá historický rozvrh u živého úkonu.

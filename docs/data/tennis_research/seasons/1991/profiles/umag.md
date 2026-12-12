@@ -38,6 +38,8 @@ Main BO3 a tiebreaky pozorovány v úplném losu, dvousetové F potvrzuje retros
 
 Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991, ř. 173/175): World Series 250K/32, W/F/SF/QF/R16/R32 = 103/78/52/26/13/1, Q postup +6; alternativa 150K/32 = 90/68/45/23/12/1, Q +6. Pouze kandidáti; rozporné prize money $215K/$175K a absence dobového finančního závazku neprokazují rozhodný band. Zvláště ověřit, zda vítěz získal Q bonus nebo bodování LL. Prázdné Q porážkové buňky nejsou doložené nuly. Bonusy dle rankingu soupeřů, Q body, výjimky a originální předpis otevřeny.
 
+**Sporná vstupní značka, 12. 12. 2026.** Při obou pracovních finančních variantách činí sazba za řádný postup šest. Rozdíl 103 proti 90 za titul se proto nedá vysvětlit změnou sazby Q. Varianta přepisu má čtyři Q a jednoho LL, varianta po změně jedné značky tři Q a dva LL. V obou zůstává pět vstupů z těchto dvou skupin. Rozhodující pro Poliakovův příplatek je výsledek posledního kvalifikačního zápasu a pravidlo pro LL. Přesun do LL neznamená automaticky nulový příděl.
+
 ### P — Odměny
 
 EN/FR a SteveGtennis uvádějí prize money $215 000, chorvatský Večernji list 1.7.2011 ve své historické tabulce uvádí fond $175 000. Rozdíl nelze automaticky vyložit jako financial commitment versus prize money; původní měnový ISO kód, finanční závazek a jednotlivé singlové/Q sazby včetně W/F neověřeny. Nesčítat a nepřenášet odměny roku 1990 či 1992.

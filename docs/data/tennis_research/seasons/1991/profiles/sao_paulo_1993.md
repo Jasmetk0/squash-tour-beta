@@ -40,6 +40,8 @@ Main BO3 a TB doloženy sekundárním losem (např. R32 Massó–Silberberg); ko
 
 Dobový Diário da Manhã 11.11. výslovně uvádí 103 rankingových bodů pro vítěze Miniussiho a 78 pro finalistu Oncinse. To odpovídá hodnotám W/F v sekundární rekonstrukci Open Era Rankings, iterace 2 pro 1991, World Series 250K/32: W/F/SF/QF/R16/R32 = 103/78/52/26/13/1, Q postup +6. Shoda je silný podpůrný důkaz pro kandidátní tabulku, nikoli náhrada originálního předpisu ani potvrzení rozkladu skutečných bodů na základ a bonus. Rozhodný finanční závazek neověřen. Ostatní kola, Q porážky, bonusy soupeřů, LL/WO výjimky otevřeny; prázdné Q buňky nejsou doložené nuly.
 
+**Kontrola soupeřů z kvalifikace, 12. 12. 2026.** Výsledek přímého souboje s Fernándezem umožňuje odlišit řádný postup od náhrady. U Fernándeze je třeba v rozpisu hledat případný příplatek za postup z kvalifikace. Miniussiho účast v témže kole skončila porážkou. K porovnání jeho 103 bodů s tabulkou chybějí nejméně tři údaje, a to pravidlo pro porážku v Q, postup při následném vstupu LL a oddělené bonusy za soupeře. Shoda s hodnotou W nedokládá nulovou výši žádné z těchto položek.
+
 ### P — Odměny
 
 ITF, EN/FR a SteveGtennis kalendář shodně uvádějí 225000 USD prize money. Dobový Diário da Manhã uvádí skutečnou odměnu vítěze 32400 USD a finalisty 19090 USD. Celkový finanční závazek, nominální výplatní tabulka, jednotlivé ostatní Main/Q sazby a původní výplatní měna neověřeny. Fond nedělit odhadem.

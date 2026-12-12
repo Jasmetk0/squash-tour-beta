@@ -39,6 +39,8 @@ Main včetně F výsledkově BO3 (F 7:5, 6:3; potvrzeno AP a federální ročenk
 
 Open Era Rankings (iterace 2, 1991) Championship Series 750K/64: W/F/SF/QF/R16/R32/R64 = 205/164/103/52/26/13/1, Q postup +6. Alternativa 500K/64: 180/135/90/45/23/12/1, Q +6. Kandidáti, neboť prize money $600K a reportovaná částka $750K nedokládají rozhodný band; geometrie 64 s 48 účastníky vyžaduje ověření použití řádku. Prázdné Q porážkové buňky nejsou doložené nuly. Bonusy, Q body, BYE a LL výjimky otevřeny do získání originálního předpisu 1991.
 
+**Srovnání se sezonou 1990, 12. 12. 2026.** V [Memphisu 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/rio.md) má pracovní řádek World 250K/64 za Q tři body. V roce 1991 mají obě varianty Championship za Q šest, ačkoli se liší v základu R32 (13 nebo 12). Počet 48 účastníků a 16 BYE se nezměnil. U Carattiho ověřit odděleně označení Q a nárok na BYE při nasazení 13. Jestliže by se Q nepotvrdilo, případná změna počtu příjemců nemění sazbu za jeden postup.
+
 ### P — Odměny
 
 USD: ITF uvádí prize money 600 000, AP a Reuters reportují 750 000 jako částku akce; rozdíl může odpovídat finančnímu závazku, originální označení nezískáno. Dobová AP v Deseret News potvrzuje W 99 000 a F 53 000; Reuters nezávisle potvrzuje W 99 000 v indexovaném textu. SF/QF/R16/R32/R64 a Q sazby neověřeny. Nesčítat fondy a neodvozovat další odměny z Philadelphie.

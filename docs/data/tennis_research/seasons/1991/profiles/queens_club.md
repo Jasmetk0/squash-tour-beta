@@ -40,6 +40,10 @@ Main BO3 a tiebreaky doloženy výsledkovým přepisem a AP, osm BYE pro nejvyš
 
 Open Era Rankings (sekundární rekonstrukce, iterace 2 1991, ř. 168/170) uvádí World Series 500K/64: W/F/SF/QF/R16/R32/R64 = 133/100/67/34/17/9/1, Q postup +4; alternativní 375K/64 = 115/87/58/29/15/8/1, Q +4. Kandidátní rozpisy, nikoli prokázaný band edice; ITF $450K a dobová zpráva $500K mohou mít rozdílný rozsah. Zvláště neověřeno bodování porážky po BYE, Q porážek, bonusů podle rankingu soupeřů, LL/WO výjimek. Prázdné Q buňky nejsou doložené nuly.
 
+**Keil a Sampras, 12. 12. 2026.** [Reuter v Cayman Compass, 14. 6., oddíl Champions exit](https://www.caymancompass.com/1991/06/14/sports-in-short) dokládá třetí nasazení Samprase, volné první kolo a vstup Keila z Q. AP v LA Times 13. 6. i zpráva ve Washington Post níže uvádějí Samprase jako osmého na světě a Keila jako 224. Zprávy mají shodnou formulaci. Nepočítat je jako dva nezávislé doklady pořadí.
+
+Keilovy tři zápasy v kvalifikaci představují jediný postup. Obě pracovní třídy uvádějí 4 za postup z Q. Případný bonus za poraženého soupeře je jiná položka. Pokud by rozhodovalo uvedené osmé místo, podle [pracovních bonusových pásem](https://github.com/Jasmetk0/squash-tour-beta/blob/89b5fbace814039e78fd3b6e6f0e862e3291aa11/docs/data/tennis_research/season_rules/1990/points.md) by šlo o 36 v pásmu 6–10. Chybné dosazení čísla nasazení 3 by dalo 45, rozdíl devět bodů. Skutečné rozhodné vydání žebříčku a pravidlo pro bonus chybějí. U Samprase šlo o první hrané utkání až v R32, kde je nutné ověřit výjimku po BYE.
+
 ### P — Odměny
 
 ITF, EN/FR a SteveGtennis uvádějí $450 000, dobový LA Times 17.6. uvádí $500 000. Rozdíl nelze automaticky označit za financial commitment versus prize money bez původního rozpisu. Původní měna (GBP nebo USD), směnný kurz, jednotlivé singlové Main a Q sazby neověřeny. Nepřebírat částky ze sousedních ročníků.

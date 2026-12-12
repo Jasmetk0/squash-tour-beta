@@ -13,7 +13,7 @@ ATP roční archiv 1.–7.4.1991 místně; španělská dobová ročenka Anuario
 
 ### H — Harmonogram
 
-R32/R16/QF/SF/F doloženy výsledkovým losem. Dobový televizní program Avante 28.3.1991 (RTP2) předem avizuje přenosy či pořady k turnaji 1.–3.4., odpoledne v 15:30/15:30/15:00, s dalšími večerními bloky. Jsou to časy vysílání, nikoli začátky zápasů nebo přiřazení kol. GameSetPredict používá u F datum 1.4., zjevně datum edice, nikoli důkaz dne F. Původní rozpis všech Main a Q kol a přestávek neověřen.
+R32/R16/QF/SF/F doloženy výsledkovým losem. Dobový televizní program Avante 28.3.1991 (RTP2) předem avizuje přenosy či pořady k turnaji 1.–3.4., odpoledne v 15:30/15:30/15:00, s dalšími večerními bloky. Jsou to časy vysílání, nikoli začátky zápasů nebo přiřazení kol. GameSetPredict používá u F datum 1.4., zjevně datum edice, nikoli důkaz dne F. AP v přehledu z 8. 4. již uvádí dokončené finále (odkaz v B). Výraz pro předchozí den v úvodu článku patří ženskému finále v Hilton Head. Nelze ho přenést na Estoril a rozhodnout tak spor o 7. nebo 8. 4. Původní rozpis všech Main a Q kol a přestávek neověřen.
 
 ### E — Vstup
 
@@ -38,6 +38,10 @@ Main výsledkově BO3 včetně F 7:6 (9:7), 6:1, potvrzeného dobovou ročenkou.
 ### B — Body
 
 Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991, ř. 171) World Series 375K/32: W/F/SF/QF/R16/R32 = 115/87/58/29/15/1, Q postup +7. Kandidát podpořen dobovým reportovaným 375K a Main32, ale nikoli originálním předpisem potvrzujícím rozhodný band; prize money 337.5K se liší. Prázdné Q porážkové buňky nejsou doložené nuly. Bonusy dle rankingu soupeřů, Q body a originální předpis otevřeny. Nepřebírat iteraci 1992.
+
+**Základ a bonus, 12. 12. 2026.** [AP ve Washington Post, 8. 4., oddíl Estoril Open](https://www.washingtonpost.com/archive/sports/1991/04/08/sabatini-wins-family-circle-surpasses-4-million-mark/9857ccf4-4e16-421d-8954-63b5b5e5433c/) uvádí u vítěze Bruguery 28. a u poraženého finalisty Nováčka 26. místo. Obě hodnoty spadají do stejného pásma 21–30. Při použití [pracovních bonusových pásem](https://github.com/Jasmetk0/squash-tour-beta/blob/89b5fbace814039e78fd3b6e6f0e862e3291aa11/docs/data/tennis_research/season_rules/1990/points.md) by výhra nad č. 26 znamenala 18 navíc. Pouhé srovnání čísel tu neodhalí záměnu vítěze s poraženým. Rozhodné datum žebříčku ani skutečný přípis tím není doložen.
+
+Pro kontrolu Q srovnat [Estoril 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/estoril.md). Oba roky mají 32 účastníků a čtyři označené Q. V roce 1990 je pracovní sazba 6, o rok později 7 při jiné finanční třídě. V přepisech Estorilu a Madridu 1991 je mezi Q uveden Motta. Před propojením jeho bodových výpisů ověřit identitu a každý vstup samostatně.
 
 ### P — Odměny
 

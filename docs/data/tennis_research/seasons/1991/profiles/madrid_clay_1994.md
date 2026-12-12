@@ -44,6 +44,8 @@ Main BO3 a tiebreaky doloženy výsledkovým přepisem a dobovým tiskem; dvouse
 
 Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991, ř. 169) World Series 500K/32: W/F/SF/QF/R16/R32 = 133/100/67/34/17/1, Q postup +8. Kandidát podpořen dobovým předturnajovým avízem $500K; prize money $450K a absence originálního předpisu nedovolují potvrdit rozhodný band. Prázdné Q porážkové buňky nejsou doložené nuly. Bonusy dle rankingu soupeřů, Q body, výjimky a originální předpis otevřeny.
 
+**Meziroční kontrola, 12. 12. 2026.** [Madrid 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/madrid_clay_1994.md) i tento ročník mají 32 pozic a čtyři značky Q. Ani jedna z pracovních sazeb 6 či 7 za postup v roce 1990 se nekryje s variantou 8 pro rok 1991. V obou letech přitom zůstává pracovní základ R32 roven 1. Vstup náhradníka Górrize patří výhradně ročníku 1990. Pro rok 1991 hledat výpis Motty odděleně od Estorilu, kde je také označen Q a kandidátní sazba je 7.
+
 ### P — Odměny
 
 EN/FR, SteveGtennis a dobová španělská ročenka uvádějí $450 000. Předturnajové El País 15.2. uvádí $500 000 (cca 46 milionů ESP), El País 5.5. uvádí 50 milionů ESP v cenách. Přesná účetní definice jednotlivých částek, původní měnový rozpis a případný finanční závazek neověřeny; nesčítat, nepřepočítávat bez doloženého kurzu a neztotožňovat se singlovým fondem. Všechny individuální Main/Q sazby včetně W/F neověřeny.

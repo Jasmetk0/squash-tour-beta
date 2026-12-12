@@ -38,7 +38,14 @@ Main BO3 a tiebreaky doloženy oficiálním pavoukem i dobovými zprávami. Mož
 
 Open Era Rankings (sekundární historická rekonstrukce, iterace roku 1991): kandidátní třídy Championship Series Single Week 1M/64 a 1.25M/64; rozhodný band nelze určit ze samotných rozporných reportovaných fondů. Přesný rozpis bodů za všechna Main/Q kola, bonusy podle soupeřova rankingu, BYE/LL/WO výjimky a originální předpis neověřeny; nepřebírat moderních 1000 bodů.
 
-**Rozlišovací kontrola 12. 12. 2026.** Švýcarský dobový tisk označuje vítěze jako šestého a finalistu jako sedmého nasazeného. Le Monde výslovně datuje finále na neděli 11. 8. Oba prameny uvádějí 1,3 milionu dolarů za celý podnik. Nespecifikují složky ani bodový základ. Pro rozlišení již uvedených kandidátů Championship MD64 hledat v dobovém rozpisu základ W 230 proti 250 a postup z Q 7 proti 8 podle pracovní [tabulky 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/7204811e10ba0c72bfbb8e4b6e1ddb374cb6afc0/docs/data/tennis_research/season_rules/1991/points.md). Čistý posun v žebříčku ani shoda s hlášenou částkou toto přiřazení neprokáží.
+**Rozlišovací kontrola 12. 12. 2026.** Švýcarský dobový tisk označuje vítěze jako šestého a finalistu jako sedmého nasazeného. Le Monde výslovně datuje finále na neděli 11. 8. Oba prameny uvádějí 1,3 milionu dolarů za celý podnik. Nespecifikují složky ani bodový základ. Pro rozlišení již uvedených kandidátů Championship MD64 hledat v dobovém rozpisu základ W 230 proti 250 a postup z Q 7 proti 8 podle pracovní [tabulky 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/89b5fbace814039e78fd3b6e6f0e862e3291aa11/docs/data/tennis_research/season_rules/1991/points.md). Čistý posun v žebříčku ani shoda s hlášenou částkou toto přiřazení neprokáží.
+
+**Kontrola obou variant, 12. 12. 2026.** Pro 56 účastníků a osm BYE porovnáváme dvě již uvedené varianty MD64 z [pracovní tabulky 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/89b5fbace814039e78fd3b6e6f0e862e3291aa11/docs/data/tennis_research/season_rules/1991/points.md). Pořadí hodnot Main je W/F/SF/QF/R16/R32/R64.
+
+- Championship 1M/64 = 230/173/115/58/29/15/1, postup z Q +7.
+- Championship 1.25M/64 = 250/188/125/63/32/16/1, postup z Q +8.
+
+V obou případech má řádný kvalifikant vyřazený v R64 základ 1. Pokud se příplatek sčítal se základem, vyšly by před dalšími bonusy 8 nebo 9. Při vyřazení v R32 po výhře v R64 by stejným postupem vyšlo 22 nebo 24. Jde o výpočet k ověření proti individuálnímu výpisu. [Ročník 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/96ec82eaad1b560358ad3d734d593d7c4eda2144/docs/data/tennis_research/seasons/1990/profiles/cincinnati.md) má stejnou geometrii i počet označení Q, avšak ani shoda jeho základu s jednou variantou nemůže zvolit sazbu pro rok 1991.
 
 ### P — Odměny
 

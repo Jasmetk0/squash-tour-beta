@@ -14,7 +14,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          sha=e53a0d65ef9860b44c18afc17a3e50304e10bc60
+          sha=f90728c5735415a0607256cd9cb283e2e4312d64
           gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?per_page=100" --paginate \
             --jq '.check_runs[] | select(.app.slug == "sonarqubecloud" or (.name | test("codescene";"i"))) | [.id,.name,.conclusion,.output.annotations_count] | @tsv' |
           while read -r id name; do

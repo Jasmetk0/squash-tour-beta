@@ -11,7 +11,7 @@
 | 5. Platnost | Klouzavých 52 týdnů. Přesná data vydání a expirace konkrétních výsledků vyžadují archiv. | D ATP90-1, N okrajové případy |
 | 6. Finals/Race | Frankfurt, 8 hráčů, dvě skupiny po čtyřech, první dva z každé do SF; 9. hráč první náhradník v dobovém příkladu. ATP Champions Race ještě neexistovala. | D ATP90-9/10/11 |
 | 7. Přihlášky | Ranking slouží k akceptaci; konkrétní cutoff, uzávěrky a priority pro rok 1990 N. | D ATP90-1; N detaily |
-| 8. Vstupy | WC/Q/LL doloženy přímo ve wimbledonském losu; DA, SE, PR a pravidla jejich přidělování neodvozovat z dnešních předpisů. | D ATP90-12 pro jediný turnaj; N obecná pravidla |
+| 8. Vstupy | WC/Q/LL ve wimbledonském losu. V Los Angeles dvě místa z předkvalifikace do Q. Na US Open oznámená WC do Q a následně značka Q v Main. V Římě dva LL a jediné chybějící nasazení. | D ATP90-12 a 32–34 v rozsahu konkrétních edic, N obecná pravidla DA/SE/PR a náhrad |
 | 9. Losování | Wimbledon: 16 pozic nasazení, nasazený č. 8 odstoupil a byl nahrazen kvalifikantem podle poznámky losu. Konkrétní realizace, nikoli obecný algoritmus. | D ATP90-12; N ATP seed/BYE/LL priority |
 | 10. Losy | Wimbledon 128 míst; Frankfurt 8. Bodová rekonstrukce uvádí 32/64/128, nejde o úplný seznam povolených nominálních velikostí. | D ATP90-9/12; N ATP90-5 |
 | 11. Formát | ATP oznámila povinný tie-break včetně rozhodující sady (mimo GS); 25 s mezi body, 90 s po setu. Frankfurt skupiny BO3 a finále BO5 doloženým průběhem. Wimbledon main BO5; výsledek 13:11 v páté sadě dokládá absence TB při 6:6 v tomto případě. | D oznámení ATP90-3/4, realizace ATP90-9/10/12 |

@@ -10,6 +10,10 @@ from sqlalchemy import select, text, update
 
 from beta_engine.domain.player_packages import inspect_player_entity
 
+from beta_engine.application.calendar_import_review import (
+    review_calendar_dates,
+    reviewed_entity,
+)
 from beta_engine.domain.run_containers import (
     COMPLETED_RUN_STATUS,
     LEGACY_ACTIVE_RUN_STATUS,
@@ -122,6 +126,8 @@ def _preview_receipt_evidence(
         "not_included": list(preview.not_included),
         "unresolved": list(preview.unresolved),
         "automatically_resolvable": list(preview.automatically_resolvable),
+        **({"calendar_dates": preview.model_dump(mode="json", include={"calendar_dates"})["calendar_dates"]}
+           if preview.calendar_dates else {}),
         "invalid": list(preview.invalid),
         "conflicts": list(preview.conflicts),
         **({"player_review": preview.player_review} if preview.player_review is not None else {}),
@@ -151,6 +157,38 @@ def _compatible(target, reference) -> bool:
         and target.entity_kind == reference.expected_entity_kind
         and target.entity_schema_version >= reference.minimum_schema_version
     )
+
+
+def _reference_targets(document, current, incoming, dates):
+    """Match references once without making blocked dates appear resolvable."""
+    blocked = {label for label, date in dates.items() if date.blocker}
+    available = {**current, **incoming}
+    unresolved = []
+    resolvable = []
+    conflicts = []
+    for entity in current.values():
+        for ref in entity.references:
+            key = (ref.source_package_id, ref.source_entity_id)
+            label = f"{ref.source_package_id}/{ref.source_entity_id}"
+            link = f"{entity.source_package_id}/{entity.source_entity_id}->{label}"
+            target = current.get(key) if label in blocked else available.get(key)
+            if target is None:
+                unresolved.append(link)
+            elif not _compatible(target, ref):
+                conflicts.append(link + ":incompatible_reference")
+            elif key not in current:
+                resolvable.append(link)
+    for leaf in document.leaf_documents():
+        for entity in leaf.entities:
+            for ref in entity.references:
+                label = f"{ref.source_package_id}/{ref.source_entity_id}"
+                link = f"{leaf.package_id}/{entity.source_entity_id}->{label}"
+                target = available.get((ref.source_package_id, ref.source_entity_id))
+                if label in blocked or (target is not None and not _compatible(target, ref)):
+                    conflicts.append(link + ":incompatible_reference")
+                elif target is None:
+                    unresolved.append(link)
+    return unresolved, resolvable, conflicts
 
 
 def _load_receipt_result(
@@ -255,6 +293,7 @@ class RunPackageService:
         run_id: str,
         branch_id: str,
         document: CanonicalPackageDocument,
+        calendar_weeks: dict[str, int] | None = None,
         player_application: dict | None = None,
     ) -> PackagePreview:
         _, branch, draft = self._context(session, run_id, branch_id)
@@ -269,6 +308,10 @@ class RunPackageService:
         additions = []
         unchanged = []
         updates = []
+        dates = review_calendar_dates(
+            session, run_id=run_id, branch_id=branch_id, document=document,
+            calendar_weeks=calendar_weeks,
+        )
         invalid = []
         conflicts = []
         incoming = []
@@ -284,14 +327,15 @@ class RunPackageService:
                 key = (leaf.package_id, entity.source_entity_id)
                 incoming.append(key)
                 label = f"{leaf.package_id}/{entity.source_entity_id}"
-                if not _valid_package_entity(leaf, entity):
+                review = dates.get(label)
+                if not _valid_package_entity(leaf, entity) or (review and review.blocker):
                     invalid.append(label)
                     continue
                 incoming_targets[key] = entity
                 old = current.get(key)
                 if old is None:
                     additions.append(label)
-                elif old.content_fingerprint == _baseline(entity):
+                elif old.content_fingerprint == _baseline(reviewed_entity(entity, review)):
                     unchanged.append(label)
                 else:
                     updates.append(label)
@@ -305,39 +349,10 @@ class RunPackageService:
             for e in entities
             if (e.source_package_id, e.source_entity_id) not in included
         ]
-        available_targets = {**current, **incoming_targets}
-        unresolved = []
-        resolvable = []
-        for e in entities:
-            for ref in e.references:
-                key = (ref.source_package_id, ref.source_entity_id)
-                target = available_targets.get(key)
-                if key not in current and _compatible(target, ref):
-                    resolvable.append(
-                        f"{e.source_package_id}/{e.source_entity_id}->{ref.source_package_id}/{ref.source_entity_id}"
-                    )
-                elif target is None:
-                    unresolved.append(
-                        f"{e.source_package_id}/{e.source_entity_id}->{ref.source_package_id}/{ref.source_entity_id}"
-                    )
-                elif not _compatible(target, ref):
-                    conflicts.append(
-                        f"{e.source_package_id}/{e.source_entity_id}->{ref.source_package_id}/{ref.source_entity_id}:incompatible_reference"
-                    )
-        for leaf in document.leaf_documents():
-            for e in leaf.entities:
-                for ref in e.references:
-                    target = available_targets.get(
-                        (ref.source_package_id, ref.source_entity_id)
-                    )
-                    if target is None:
-                        unresolved.append(
-                            f"{leaf.package_id}/{e.source_entity_id}->{ref.source_package_id}/{ref.source_entity_id}"
-                        )
-                    elif not _compatible(target, ref):
-                        conflicts.append(
-                            f"{leaf.package_id}/{e.source_entity_id}->{ref.source_package_id}/{ref.source_entity_id}:incompatible_reference"
-                        )
+        unresolved, resolvable, reference_conflicts = _reference_targets(
+            document, current, incoming_targets, dates
+        )
+        conflicts.extend(reference_conflicts)
         player_review = None
         if player_application is not None:
             from beta_engine.application.player_package_run_review import (
@@ -368,17 +383,20 @@ class RunPackageService:
             not_included=tuple(sorted(set(not_included))),
             unresolved=tuple(sorted(set(unresolved))),
             automatically_resolvable=tuple(sorted(set(resolvable))),
+            calendar_dates=dates,
             invalid=tuple(sorted(set(invalid))),
             conflicts=tuple(sorted(set(conflicts))),
         )
 
     def preview(
         self, *, run_id: str, branch_id: str, document: CanonicalPackageDocument,
+        calendar_weeks: dict[str, int] | None = None,
         player_application: dict | None = None,
     ) -> PackagePreview:
         with self.repository._session_factory() as session:
             return self._preview(
                 session, run_id=run_id, branch_id=branch_id, document=document,
+                calendar_weeks=calendar_weeks,
                 player_application=player_application,
             )
 
@@ -396,6 +414,7 @@ class RunPackageService:
         conflict_resolutions: dict[str, Literal["keep_run", "use_source"]]
         | None = None,
         selected_entities: tuple[str, ...] | None = None,
+        calendar_weeks: dict[str, int] | None = None,
         fault_at: str | None = None,
         player_application: dict | None = None,
     ) -> PackageApplyResult:
@@ -408,6 +427,7 @@ class RunPackageService:
             "preview": expected_preview_fingerprint,
             "resolutions": resolutions,
             "selected": selected_entities,
+            **({"calendar_weeks": calendar_weeks} if calendar_weeks else {}),
         }
         if player_application is not None:
             request["player_application"] = player_application
@@ -436,6 +456,7 @@ class RunPackageService:
             _require_component_authority(session, branch)
             preview = self._preview(
                 session, run_id=run_id, branch_id=branch_id, document=document,
+                calendar_weeks=calendar_weeks,
                 player_application=player_application,
             )
             actual_preview_fingerprint = preview.preview_fingerprint
@@ -468,6 +489,8 @@ class RunPackageService:
                     raise RunPackageConflictError("Player intent differs from the confirmed selection or command")
                 if not preview.player_review or not preview.player_review["can_apply"]:
                     raise RunPackageConflictError("Player target review is blocked; correct the reviewed target")
+            if (calendar_weeks or {}).keys() - selected:
+                raise RunPackageConflictError("Date correction applied to an excluded entity")
             if selected - reviewed_labels:
                 raise RunPackageConflictError("Selection contains an unknown entity")
             divergence_labels = {
@@ -621,6 +644,7 @@ class RunPackageService:
                             run_id=run_id, next_run_local_id=1
                         )
                         session.add(allocator)
+                    corrected = reviewed_entity(entity, preview.calendar_dates.get(label))
                     candidate = RunPackageEntity(
                         run_local_id=(
                             prior.run_local_id
@@ -634,7 +658,8 @@ class RunPackageService:
                         entity_kind=entity.entity_kind,
                         entity_schema_version=entity.entity_schema_version,
                         scope=entity.scope,
-                        payload=entity.payload,
+                        payload=corrected.payload,
+                        provenance="manual" if corrected.payload != entity.payload else "package",
                         source_baseline_fingerprint=_baseline(entity),
                         references=entity.references,
                     )

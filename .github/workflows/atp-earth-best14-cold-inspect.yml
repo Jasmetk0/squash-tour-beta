@@ -1,0 +1,26 @@
+name: ATP Earth W52 cold Inspect with lineage package validation
+on:
+  push:
+    branches: ['diagnostic/atp-earth-1991-cold-9d378977']
+permissions:
+  contents: read
+jobs:
+  cold-inspect:
+    name: 1991 W01 first Inspect / real HTTP and SQLite
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e . pytest
+      - name: Confirm runtime tree and replay the unchanged rollover test from PR 2074
+        run: |
+          test "$(git rev-parse HEAD^)" = "9d37897799cd5891af2baf410fc3d824aa106a81"
+          git diff --exit-code HEAD^ HEAD -- src
+          git diff --stat HEAD^ HEAD
+          python -m pytest -vv -s --maxfail=1 --durations=5 tests/api/test_atp_earth_best14_cold_inspect.py

@@ -50,25 +50,50 @@ def artifact(root, path, data):
     return {"path": path, "sha256": hashlib.sha256(data).hexdigest()}
 
 
-def fixture(tmp_path, kind="worker"):
-    component = tmp_path / "component"
-    root, pytest_root = component / "restart", component / "pytest"
-    root.mkdir(parents=True)
-    directory = pytest_root / "exact_fixture_w80"
-    directory.mkdir(parents=True)
-    database = directory / ("matrix.db" if kind == "worker" else "final-week.sqlite")
-    clock = {**CONFIG, "season_start_year_week": 80 if kind == "worker" else 79}
-    old_clock = {**clock, "season_count": 2 if kind == "worker" else 1}
-    specifications = [("native-full", "target_reached", 2, 1, 1)] if kind == "worker" else [
-        ("open-last-week", "target_reached", 1, 0, 80),
-        ("finish-original-run", "complete", 1, 0, 80),
-        ("explicit-new-continuation", "target_reached", 2, 1, 1),
-    ]
-    identities = {"run_id": RID, "active_branch_id": ACTIVE,
-                  "branches": [{"branch_id": "branch", "saved_head_revision_id": "original-head"},
-                               {"branch_id": ACTIVE, "saved_head_revision_id": "active-head"}],
-                  "tasks": [], "saved_revision_hashes": {}}
+def fixture_clock(kind):
+    return {**CONFIG, "season_start_year_week": 80 if kind == "worker" else 79}
+
+
+def fixture_identities():
+    return {"run_id": RID, "active_branch_id": ACTIVE,
+            "branches": [{"branch_id": "branch", "saved_head_revision_id": "original-head"},
+                         {"branch_id": ACTIVE, "saved_head_revision_id": "active-head"}],
+            "tasks": [], "saved_revision_hashes": {}}
+
+
+def fixture_task_specifications(kind):
+    if kind == "worker":
+        return [("native-full", "target_reached", 2, 1, 1)]
+    return [("open-last-week", "target_reached", 1, 0, 80),
+            ("finish-original-run", "complete", 1, 0, 80),
+            ("explicit-new-continuation", "target_reached", 2, 1, 1)]
+
+
+def seed_fixture_tasks(db, clock, identities, kind):
     task_views = []
+    for index, (name, state, horizon, season, week) in enumerate(fixture_task_specifications(kind)):
+        task_id = f"task-{index}"
+        source = "extended-source" if name == "explicit-new-continuation" else "source-before"
+        command = {"command_id": name, "run_id": RID, "branch_id": ACTIVE,
+                   "execution_calendar": {**clock, "season_count": horizon},
+                   "target_week": None if name == "finish-original-run" else {"season_index": season, "week": week},
+                   "expected_revision_id": source, "seed": 231}
+        payload = json.dumps({"command": command, "state": state})
+        db.execute("INSERT INTO full_simulation_tasks VALUES (?,?,?,?,?)",
+                   (RID, task_id, ACTIVE, name, payload))
+        identities["tasks"].append({"task_id": task_id, "branch_id": ACTIVE,
+            "parent_command_id": name, "original_command": command, "state": state,
+            "payload_sha256": hashlib.sha256(payload.encode()).hexdigest()})
+        task_views.append({"task_id": task_id, "run_id": RID, "branch_id": ACTIVE,
+                           "state": state, "original_command": command,
+                           "execution_calendar": {**clock, "season_count": horizon},
+                           "current_week": {"season_index": season, "week": week},
+                           "progress_evidence": {"kind": "terminal_frozen"},
+                           "lease_expires_at_unix": None, "needs_operator_action": False})
+    return task_views
+
+
+def seed_fixture_database(database, clock, identities, kind):
     with sqlite3.connect(database) as db:
         db.execute("CREATE TABLE runs (run_id TEXT, metadata_json TEXT)")
         db.execute("CREATE TABLE run_branches (run_id TEXT, branch_id TEXT, saved_head_revision_id TEXT, forked_from_branch_id TEXT)")
@@ -79,107 +104,144 @@ def fixture(tmp_path, kind="worker"):
             bid = branch["branch_id"]
             db.execute("INSERT INTO run_branches VALUES (?,?,?,?)",
                        (RID, bid, branch["saved_head_revision_id"], "branch" if bid == ACTIVE else None))
-        for index, (name, state, horizon, season, week) in enumerate(specifications):
-            task_id = f"task-{index}"
-            source = "extended-source" if name == "explicit-new-continuation" else "source-before"
-            command = {"command_id": name, "run_id": RID, "branch_id": ACTIVE,
-                       "execution_calendar": {**clock, "season_count": horizon},
-                       "target_week": None if name == "finish-original-run" else {"season_index": season, "week": week},
-                       "expected_revision_id": source, "seed": 231}
-            payload = json.dumps({"command": command, "state": state})
-            db.execute("INSERT INTO full_simulation_tasks VALUES (?,?,?,?,?)",
-                       (RID, task_id, ACTIVE, name, payload))
-            identities["tasks"].append({"task_id": task_id, "branch_id": ACTIVE,
-                "parent_command_id": name, "original_command": command, "state": state,
-                "payload_sha256": hashlib.sha256(payload.encode()).hexdigest()})
-            task_views.append({"task_id": task_id, "run_id": RID, "branch_id": ACTIVE,
-                               "state": state, "original_command": command,
-                               "execution_calendar": {**clock, "season_count": horizon},
-                               "current_week": {"season_index": season, "week": week},
-                               "progress_evidence": {"kind": "terminal_frozen"},
-                               "lease_expires_at_unix": None, "needs_operator_action": False})
+        return seed_fixture_tasks(db, clock, identities, kind)
+
+
+def fixture_saved_revision(revision, bid, clock, kind):
+    active_parent = "extended-source" if kind == "extension" else "source-before"
+    active_sequence = 4 if kind == "extension" else 3
+    lineage = {"initial": (1, None, "branch"), "original-head": (2, "initial", "branch"),
+               "source-before": (2, "initial", ACTIVE), "extended-source": (3, "source-before", ACTIVE),
+               "active-head": (active_sequence, active_parent, ACTIVE)}
+    sequence, parent, origin = lineage[revision]
+    old_clock = {**clock, "season_count": 2 if kind == "worker" else 1}
+    fields = {"revision_id": revision, "run_id": RID, "branch_id": origin,
+              "sequence": sequence, "parent_revision_id": parent, "kind": "manual_save",
+              "payload_schema_version": "fixture_saved.v1", "change_summary": {},
+              "payload": {"run": {"run_calendar": old_clock if revision in {"initial", "source-before"} else clock},
+                          "content": {"fixture": "guard-only"}}}
+    content_hash = saved_revision_content_hash(**fields)
+    return {**fields, "branch_id": bid, "revision_branch_id": origin, "content_hash": content_hash}
+
+
+def fixture_branch_history(branch, clock, kind):
+    bid, head = branch["branch_id"], branch["saved_head_revision_id"]
+    history_path = f"/run-containers/run/branches/{bid}/saved-revisions"
+    revisions = ["initial", head] if bid != ACTIVE else ["initial", "source-before", "active-head"]
+    if kind == "extension" and bid == ACTIVE:
+        revisions.insert(2, "extended-source")
+    state = {"history:" + bid: {"saved_head_revision_id": head, "has_more_older": False,
+             "total_count": len(revisions), "saved_revisions": [{"revision_id": r} for r in revisions]}}
+    routes = {"history:" + bid: history_path + "?limit=200"}
+    hashes = {}
+    for revision in revisions:
+        role = f"revision:{bid}:{revision}"
+        routes[role] = history_path + "/" + revision
+        state[role] = fixture_saved_revision(revision, bid, clock, kind)
+        hashes[revision] = state[role]["content_hash"]
+    for item in state["history:" + bid]["saved_revisions"]:
+        item["content_hash"] = hashes[item["revision_id"]]
+    return state, routes, hashes
+
+
+def fixture_branch_tour(branch, clock, task_views):
+    bid, head = branch["branch_id"], branch["saved_head_revision_id"]
+    route = f"/admin/runs/run/branches/{bid}"
+    state = {"tour:" + bid: {"run_id": RID, "branch_id": bid, "saved_head_revision_id": head,
+             "saved": True, "run_calendar": clock,
+             "state": {"week": {"season_index": 1 if bid == ACTIVE else 0, "week": 1 if bid == ACTIVE else 2}},
+             "saved_completed_seasons": [0] if bid == ACTIVE else [],
+             "players": [{"player_id": str(i)} for i in range(4)]},
+             "tasks:" + bid: {"tasks": task_views if bid == ACTIVE else []}}
+    routes = {"tour:" + bid: route + "/calendar-tour",
+              "tasks:" + bid: route + "/authoritative-simulation/full-simulation/tasks"}
+    return state, routes
+
+
+def fixture_signed_season(kind):
+    return {"run_id": RID, "branch_id": ACTIVE, "saved_head_revision_id": "active-head",
+            "selected": {"season_index": 0, "weeks_per_season": 80, "completed_edition_count": 1,
+                         "editions": [{"edition_id": "worker-cup" if kind == "worker" else "terminal-cup",
+                                       "week": 79 if kind == "worker" else 80}],
+                         "players": [{"awarded_points": n} for n in (30, 30, 60, 100)]}}
+
+
+def fixture_snapshot(identities, clock, task_views, kind):
     state = {"run": {"run_id": RID, "metadata_json": {"run_calendar": clock}},
              "branches": {"run_branches": [{"run_id": RID, **b} for b in identities["branches"]]}}
     routes = {"run": "/run-containers/run", "branches": "/run-branches?run_id=run"}
     for branch in identities["branches"]:
-        bid, head = branch["branch_id"], branch["saved_head_revision_id"]
-        route = f"/admin/runs/run/branches/{bid}"
-        history = f"/run-containers/run/branches/{bid}/saved-revisions"
-        roles = {"tour:" + bid: route + "/calendar-tour",
-                 "tasks:" + bid: route + "/authoritative-simulation/full-simulation/tasks",
-                 "history:" + bid: history + "?limit=200"}
-        routes.update(roles)
-        state["tour:" + bid] = {"run_id": RID, "branch_id": bid, "saved_head_revision_id": head,
-            "saved": True, "run_calendar": clock,
-            "state": {"week": {"season_index": 1 if bid == ACTIVE else 0, "week": 1 if bid == ACTIVE else 2}},
-            "saved_completed_seasons": [0] if bid == ACTIVE else [], "players": [{"player_id": str(i)} for i in range(4)]}
-        state["tasks:" + bid] = {"tasks": task_views if bid == ACTIVE else []}
-        revisions = ["initial", head] if bid != ACTIVE else ["initial", "source-before", "active-head"]
-        if kind == "extension" and bid == ACTIVE:
-            revisions.insert(2, "extended-source")
-        state["history:" + bid] = {"saved_head_revision_id": head, "has_more_older": False,
-                                  "total_count": len(revisions), "saved_revisions": [{"revision_id": r} for r in revisions]}
-        for revision in revisions:
-            role = f"revision:{bid}:{revision}"
-            routes[role] = history + "/" + revision
-            origin = "branch" if revision in {"initial", "original-head"} else ACTIVE
-            sequence = {"initial": 1, "original-head": 2, "source-before": 2, "extended-source": 3,
-                        "active-head": 4 if kind == "extension" else 3}[revision]
-            parent = None if revision == "initial" else (
-                "extended-source" if revision == "active-head" and kind == "extension" else
-                "source-before" if revision in {"active-head", "extended-source"} else "initial")
-            fields = {"revision_id": revision, "run_id": RID, "branch_id": origin,
-                      "sequence": sequence, "parent_revision_id": parent, "kind": "manual_save",
-                      "payload_schema_version": "fixture_saved.v1", "change_summary": {},
-                      "payload": {"run": {"run_calendar": old_clock if revision in {"initial", "source-before"} else clock},
-                                  "content": {"fixture": "guard-only"}}}
-            content_hash = saved_revision_content_hash(**fields)
-            state[role] = {**fields, "branch_id": bid, "revision_branch_id": origin, "content_hash": content_hash}
-            identities["saved_revision_hashes"][revision] = content_hash
-        for item in state["history:" + bid]["saved_revisions"]:
-            item["content_hash"] = identities["saved_revision_hashes"][item["revision_id"]]
+        tour, tour_routes = fixture_branch_tour(branch, clock, task_views)
+        history, history_routes, hashes = fixture_branch_history(branch, clock, kind)
+        state.update(tour)
+        state.update(history)
+        routes.update(tour_routes)
+        routes.update(history_routes)
+        identities["saved_revision_hashes"].update(hashes)
     state["seasons"] = {"seasons": [{"season_index": 0}]}
-    state["season"] = {"run_id": RID, "branch_id": ACTIVE, "saved_head_revision_id": "active-head",
-        "selected": {"season_index": 0, "weeks_per_season": 80, "completed_edition_count": 1,
-                     "editions": [{"edition_id": "worker-cup" if kind == "worker" else "terminal-cup",
-                                   "week": 79 if kind == "worker" else 80}],
-                     "players": [{"awarded_points": n} for n in (30, 30, 60, 100)]}}
+    state["season"] = fixture_signed_season(kind)
     routes["seasons"] = f"/admin/runs/run/branches/{ACTIVE}/calendar-tour/seasons"
     routes["season"] = routes["seasons"] + "/0"
+    return state, routes
+
+
+def fixture_report(root, database, identities, kind):
+    database_hash = hashlib.sha256(database.read_bytes()).hexdigest()
+    return {"schema_version": "prealpha_calendar_restart.v1", "tested_sha": SHA,
+            "kind": kind, "status": "passed", "release_approved": False, "error": None,
+            "source_before": SHA, "source_after": SHA,
+            "configuration": {"calendar": fixture_clock(kind), "http_timeout_seconds": 120,
+                              "scope": "post_pytest_read_only_process_reopening"},
+            "database_source": {"path": database.relative_to(root.parent).as_posix(), "sha256": database_hash},
+            "database_before_sha256": database_hash, "database_after_sha256": database_hash,
+            "database_path_at_execution": str(database), "identities": identities, "processes": []}
+
+
+def fixture_process(root, database, index, state):
+    prefix = f"process-{index + 1}"
+    source_name = "config/world_packages/official_fax_world/guard.txt"
+    source_bytes = "synthetic input\n".encode()
+    source_ref = artifact(root, prefix + "/" + source_name, source_bytes)
+    manifest = {"schema_version": "prealpha_w30_source_files.v1",
+                "source_directory": "config/world_packages/official_fax_world",
+                "files": [{"path": source_name, "sha256": source_ref["sha256"], "bytes": len(source_bytes)}]}
+    return {"index": index, "pid": 100 + index, "database_path": str(database), "platform": "linux",
+            "base_url": f"http://127.0.0.1:{8000 + index}", "wait_succeeded": True,
+            "returncode": 0, "termination_method": "SIGTERM",
+            "started_at_utc": f"2026-12-12T10:0{index * 2}:00+00:00",
+            "stopped_at_utc": f"2026-12-12T10:0{index * 2 + 1}:00+00:00",
+            "source_files": put(root, prefix + "-sources.json", manifest),
+            "log": artifact(root, prefix + "/api.log", b"fixture process log\n"),
+            "snapshot_sha256": hashed(state), "http": {}}
+
+
+def fixture_captures(root, process, state, routes):
+    index = process["index"]
+    prefix = f"process-{index + 1}"
+    for number, (role, body) in enumerate(state.items(), 1):
+        capture = {"process_index": index, "method": "GET", "path": routes[role],
+                   "url": process["base_url"] + routes[role], "request": None,
+                   "status_code": 200, "response": body, "elapsed_seconds": 0.1}
+        process["http"][role] = put(root, f"{prefix}/http-{number:04d}.json", capture)
+
+
+def fixture(tmp_path, kind="worker"):
+    component = tmp_path / "component"
+    root, pytest_root = component / "restart", component / "pytest"
+    root.mkdir(parents=True)
+    directory = pytest_root / "exact_fixture_w80"
+    directory.mkdir(parents=True)
+    database = directory / ("matrix.db" if kind == "worker" else "final-week.sqlite")
+    clock, identities = fixture_clock(kind), fixture_identities()
+    task_views = seed_fixture_database(database, clock, identities, kind)
+    state, routes = fixture_snapshot(identities, clock, task_views, kind)
     with sqlite3.connect(database) as db:
         db.executemany("INSERT INTO branch_saved_revisions VALUES (?,?,?)",
                        [(RID, revision, content_hash) for revision, content_hash in identities["saved_revision_hashes"].items()])
-    database_hash = hashlib.sha256(database.read_bytes()).hexdigest()
-    report = {"schema_version": "prealpha_calendar_restart.v1", "tested_sha": SHA,
-              "kind": kind, "status": "passed", "release_approved": False, "error": None,
-              "source_before": SHA, "source_after": SHA,
-              "configuration": {"calendar": clock, "http_timeout_seconds": 120,
-                                "scope": "post_pytest_read_only_process_reopening"},
-              "database_source": {"path": database.relative_to(component).as_posix(), "sha256": database_hash},
-              "database_before_sha256": database_hash, "database_after_sha256": database_hash,
-              "database_path_at_execution": str(database),
-              "identities": identities, "processes": []}
+    report = fixture_report(root, database, identities, kind)
     for index in range(2):
-        prefix = f"process-{index + 1}"
-        source_name = "config/world_packages/official_fax_world/guard.txt"
-        source_bytes = "synthetic input\n".encode()
-        source_ref = artifact(root, prefix + "/" + source_name, source_bytes)
-        manifest = {"schema_version": "prealpha_w30_source_files.v1",
-                    "source_directory": "config/world_packages/official_fax_world",
-                    "files": [{"path": source_name, "sha256": source_ref["sha256"], "bytes": len(source_bytes)}]}
-        process = {"index": index, "pid": 100 + index, "database_path": str(database), "platform": "linux",
-                   "base_url": f"http://127.0.0.1:{8000 + index}", "wait_succeeded": True,
-                   "returncode": 0, "termination_method": "SIGTERM",
-                   "started_at_utc": f"2026-12-12T10:0{index * 2}:00+00:00",
-                   "stopped_at_utc": f"2026-12-12T10:0{index * 2 + 1}:00+00:00",
-                   "source_files": put(root, prefix + "-sources.json", manifest),
-                   "log": artifact(root, prefix + "/api.log", b"fixture process log\n"),
-                   "snapshot_sha256": hashed(state), "http": {}}
-        for number, (role, body) in enumerate(state.items(), 1):
-            capture = {"process_index": index, "method": "GET", "path": routes[role],
-                       "url": process["base_url"] + routes[role], "request": None,
-                       "status_code": 200, "response": body, "elapsed_seconds": 0.1}
-            process["http"][role] = put(root, f"{prefix}/http-{number:04d}.json", capture)
+        process = fixture_process(root, database, index, state)
+        fixture_captures(root, process, state, routes)
         report["processes"].append(process)
     persist(root, report)
     return root, report

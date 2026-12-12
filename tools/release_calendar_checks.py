@@ -95,7 +95,7 @@ def _counter_attribute(suite: ElementTree.Element, key: str, expected: int) -> N
             "JUnit " + key + " counter is inconsistent")
 
 
-def validate_junit(path: Path, selectors: tuple[str, ...] | list[str]) -> dict:
+def _read_junit_document(path: Path) -> ElementTree.Element:
     with path.open("rb") as stream:
         raw = stream.read(8_000_001)
     require(len(raw) <= 8_000_000, "JUnit report exceeds bounded parser size")
@@ -111,29 +111,56 @@ def validate_junit(path: Path, selectors: tuple[str, ...] | list[str]) -> dict:
             "JUnit declarations are not accepted")
     document = ElementTree.fromstring(text, parser=ElementTree.XMLParser(encoding="utf-8"))
     require(document.tag in {"testsuite", "testsuites"}, "Unexpected JUnit root")
-    suites = list(document.iter("testsuite"))
-    require(bool(suites), "JUnit contains no test suite")
-    cases = list(document.iter("testcase"))
-    require(bool(cases), "JUnit contains no executed testcase")
+    return document
+
+
+def _validate_junit_identities(
+    cases: list[ElementTree.Element], selectors: tuple[str, ...] | list[str],
+) -> None:
     actual = [(case.get("classname"), case.get("name")) for case in cases]
     expected = [testcase_identity(node) for node in selectors]
     require(len(set(expected)) == len(expected), "Duplicate planned test nodes")
     require(Counter(actual) == Counter(expected), "JUnit exact executed nodes differ")
     require(len(set(actual)) == len(actual), "JUnit repeats an executed testcase")
-    require(not any(list(document.iter(name)) for name in ("error", "failure", "skipped")),
+
+
+def _require_successful_junit(element: ElementTree.Element) -> None:
+    require(not any(list(element.iter(name)) for name in ("error", "failure", "skipped")),
             "JUnit contains a skipped or unsuccessful testcase")
-    if document.tag == "testsuites":
-        for key, count in (("tests", len(cases)), ("errors", 0), ("failures", 0), ("skipped", 0)):
-            if key in document.attrib:
-                _counter_attribute(document, key, count)
-    for suite in suites:
-        _counter_attribute(suite, "tests", len(list(suite.iter("testcase"))))
-        for key in ("errors", "failures", "skipped"):
-            _counter_attribute(suite, key, 0)
+
+
+def _validate_junit_root_counters(document: ElementTree.Element, tests: int) -> None:
+    if document.tag != "testsuites":
+        return
+    for key, count in (("tests", tests), ("errors", 0), ("failures", 0), ("skipped", 0)):
+        if key in document.attrib:
+            _counter_attribute(document, key, count)
+
+
+def _validate_junit_suite_counters(suite: ElementTree.Element) -> None:
+    _counter_attribute(suite, "tests", len(list(suite.iter("testcase"))))
+    for key in ("errors", "failures", "skipped"):
+        _counter_attribute(suite, key, 0)
+
+
+def _validate_junit_cases(cases: list[ElementTree.Element]) -> None:
     for case in cases:
-        require(not any(list(case.iter(name)) for name in ("error", "failure", "skipped")),
-                "JUnit contains a skipped or unsuccessful testcase")
+        _require_successful_junit(case)
         seconds(float(case.get("time", "0")), "Invalid JUnit duration")
+
+
+def validate_junit(path: Path, selectors: tuple[str, ...] | list[str]) -> dict:
+    document = _read_junit_document(path)
+    suites = list(document.iter("testsuite"))
+    require(bool(suites), "JUnit contains no test suite")
+    cases = list(document.iter("testcase"))
+    require(bool(cases), "JUnit contains no executed testcase")
+    _validate_junit_identities(cases, selectors)
+    _require_successful_junit(document)
+    _validate_junit_root_counters(document, len(cases))
+    for suite in suites:
+        _validate_junit_suite_counters(suite)
+    _validate_junit_cases(cases)
     return {"executed_nodes": list(selectors), "passed": len(cases),
             "failed": 0, "skipped": 0, "errors": 0}
 

@@ -55,6 +55,27 @@ obsah platí NO-GO. Do tohoto PR patří pouze metadata zdrojů, návrh a uměl�
 | PSA-DATA-01 · BLOCKED | Kalendář, přihlášky, výsledky a týdenní pořadí. Konkrétní licencovaný archiv ani časový rozsah nejsou doloženy. | Chybí zdroj, podmínky přístupu a oprávnění k užití databáze. Žádný systematický sběr. Pro každou edici rozlišit plán, skutečnost a opravu. |
 | PSA-PERSON-01 · EXCLUDED | Skuteční hráči, osobní údaje, podoby, názvy soutěží a loga mimo pilot. | Chybí datované zdroje, rozsah užití, posouzení soukromí, jmen a značek. Zachovat vyloučení i z exportů, logů a ukázek. |
 
+### Kontrola verzí pravidel a zdrojů žebříčku
+
+Dne 12. 12. 2026 jsme porovnali údaje o vydání na titulních stranách.
+[Červenec 2024](https://d2h2jicm4ii9y.cloudfront.net/wp-content/uploads/2024/07/PSA-Squash-Tour-Rule-Book-_July_2024-2-1.pdf)
+má 116 stran PDF, výše uvedený srpen 124. Oba dokumenty uvádějí PSA
+a výhradu práv. Vést jako dvě vydání. Přesná účinnost pro daný turnaj
+i oprávnění k převodu zůstávají nedoložené. Měsíc vydání ani jméno
+souboru neurčují použitelnou verzi.
+
+[Zásady PSA Group z 16. 2. 2026, §1.1](https://worldsquashofficiating.com/privacy-policy/)
+označují PSA za vydavatele týdenních žebříčků a Squash Media & Marketing
+Limited za provozovatele webu a aplikace. To dokládá role k datu dokumentu.
+Licence k historickému archivu, čas vydání každého snímku a opravy
+po zveřejnění zůstávají otevřené.
+
+[Podmínky SquashInfo, Use of Content](https://www.squashinfo.com/terms-conditions.php)
+pro projektové vytěžování a předávání odvozených údajů vyžadují předchozí
+písemný souhlas. Výjimka pro jednotlivou stránku k soukromému osobnímu
+užití nepokrývá tento import. Souhlas nemáme doložený. Datum počátku
+účinnosti znění není ověřeno. Zdroj pro import vyřazen, bez sběru dat.
+
 ### Původ geografie a populačních řad
 
 [Manifest world-countries 5.1.0](https://app.unpkg.com/world-countries@5.1.0/files/package.json)
@@ -165,3 +186,14 @@ Jedna databáze pokračuje do W52 a do S2 W1. Kontroly zahrnují obě publikace
 bodů, dvě započítaná umístění každého hráče, archiv zemí a historii. V této
 variantě se restartuje API nad souborem, původní kontrola se třemi nezávislými
 procesy běží dál zvlášť. Žádné body, termíny ani pravidla zde nepopisují PSA.
+
+### Měření po restartu
+
+[Pokus na a460b0e6](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48968139529/job/150612613440)
+ověřil shodu 194 rozeher W4 ve dvou samostatných databázích. Po druhém
+turnaji a Save ve W52 vypršel při prvním GET Tour po restartu limit klienta
+120 s. Kontrolu archivu proto tento pokus nedokončil. Příčina prodlevy
+uvnitř služby není doložená. Jen první GET po otevření W52 a S2 W1
+v rozšířeném testu má nyní limit 600 s a výpis měření `SAMPLE_COLD_INSPECT`.
+Bez opakování požadavku, předchozího zahřátí Tour nebo změny produkce.
+Jde o diagnostiku, která neuděluje výkonnostní akceptaci.

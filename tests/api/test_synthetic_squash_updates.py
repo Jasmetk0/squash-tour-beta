@@ -1,8 +1,14 @@
 """An explicit points conflict, independent W4 replays and a two-Edition season."""
 
+import json
+from contextlib import closing
+from http.client import HTTPConnection
+from time import perf_counter
+
 import pytest
 
-from tests.api.test_calendar_tour_flow import inspect
+from beta_engine.domain.run_packages import canonical_hash
+from tests.api.test_calendar_tour_flow import tour_url
 from tests.api.test_player_generation_calendar_gate import _dump
 from tests.api.test_saved_revision_history_api import ApiServer
 from tests.support.synthetic_squash_packages import CLOCK, PLAN, edition_request, season_setup
@@ -72,6 +78,20 @@ def _independent_replay(path, original):
     assert original["sport"] == replay["sport"]
 
 
+def _cold_inspect(server, phase):
+    # Only the first GET after reopening this two-Edition W52 database needs
+    # a diagnostic budget above the shared HTTP helper's 120 seconds.
+    path = tour_url(server).removeprefix(server.base_url)
+    started = perf_counter()
+    with closing(HTTPConnection("127.0.0.1", server.port, timeout=600)) as client:
+        client.request("GET", path, headers={"Content-Type": "application/json"})
+        response = client.getresponse()
+        view = json.loads(response.read())
+    print("SAMPLE_COLD_INSPECT", phase, round(perf_counter() - started, 3), flush=True)
+    assert response.status == 200, view
+    return view
+
+
 @pytest.mark.smoke
 @pytest.mark.long_season
 def test_two_editions_and_independent_spring_replay(tmp_path):
@@ -83,11 +103,13 @@ def test_two_editions_and_independent_spring_replay(tmp_path):
     with ApiServer(database_url=db) as second:
         evidence = finish_calendar(second, spring)
     with ApiServer(database_url=db) as third:
-        view = inspect(third)
+        view = _cold_inspect(third, "S1-W52")
         assert view["saved"] and view["state"]["week"]["week"] == 52
-        transition(third, view, 1, 1)
-        signed = archive_proof(third, evidence)
+        assert canonical_hash(view["edition_evidence"]) == evidence
+        published = transition(third, view, 1, 1)
+        signed = archive_proof(third, published, evidence)
         assert signed["package"] == spring["setup"]
     with ApiServer(database_url=db) as fourth:
-        assert archive_proof(fourth, evidence) == signed
+        reopened = _cold_inspect(fourth, "S2-W1")
+        assert archive_proof(fourth, reopened, evidence) == signed
     print("SAMPLE_TWO_EDITIONS_PASS", signed, flush=True)

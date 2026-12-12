@@ -221,7 +221,9 @@ def finish_calendar(server, proof):
     completed = inspect(server)
     assert not completed["saved_completed_seasons"]
     assert sum(r["points"] for r in completed["state"]["rankings"][-1]["rows"]) == 240
-    return canonical_hash(completed["edition_evidence"])
+    proof = canonical_hash(completed["edition_evidence"])
+    print("SAMPLE_W52_TWO_SAVED", proof, flush=True)
+    return proof
 
 
 def _rankings(view):
@@ -236,8 +238,7 @@ def _rankings(view):
         assert row["points"] == sum(r["main_points"] for r in results)
 
 
-def archive_proof(server, evidence):
-    view = inspect(server)
+def archive_proof(server, view, evidence):
     assert view["saved"] and view["saved_completed_seasons"] == [0]
     assert canonical_hash(view["edition_evidence"]) == evidence
     for key in (EARLY.key, EDITION):

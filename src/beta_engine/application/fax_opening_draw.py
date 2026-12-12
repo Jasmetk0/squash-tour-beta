@@ -5,10 +5,12 @@ from dataclasses import dataclass
 from beta_engine.application.fax_opening_history import (
     HISTORY,
     document,
+    following_plan,
     generate_history,
     opening_events,
     participation,
 )
+from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.entries import EntryTuningConfig
 from beta_engine.domain.players.prestart_turn_pro import historical_professionals
 from beta_engine.domain.run_packages import canonical_hash
@@ -142,11 +144,13 @@ def _applications(payload, packages, life):
 
 def build_draws(payload, packages, world, life):
     (version,) = [v for v in packages.package_versions if v.package_id == HISTORY]
-    history, _, publication, _ = generate_history(
+    following = bool(following_plan(packages))
+    history, publications, _ = generate_history(
         world,
         life,
         packages,
         EntryTuningConfig.model_validate(version.provenance["tuning"]),
+        following=following,
     )
     require_document(packages, history)
     submissions = _applications(payload, packages, life)
@@ -154,12 +158,14 @@ def build_draws(payload, packages, world, life):
     professionals = historical_professionals(packages)
     records = []
     used = set()
-    for event, entity, timing in opening_events(packages, life.week):
-        binding = confirmed_binding(packages, entity, life.week)
+    for event, entity, timing in opening_events(
+        packages, life.week, following=following
+    ):
+        play = entry_position(life.week.calendar, event.start_season_week - 1)
+        binding = confirmed_binding(packages, entity, play)
+        publication = publications[event.event_id]
         if binding.publication != publication or binding.timing != timing:
-            raise ValueError(
-                "Both Draws require the single reproduced YW31 publication"
-            )
+            raise ValueError("Draw requires the reproduced historical publication")
         authority = HistoricalCut(binding)
         eid = event.event_id
         apps = [s for s in submissions if s.event_id == eid]
@@ -178,7 +184,7 @@ def build_draws(payload, packages, world, life):
             command_id="fax-wc-" + eid,
             original_wild_card_player_ids=nominations,
         )
-        at = resolve_entry_timing(timing, life.week)["qualification_close"]
+        at = resolve_entry_timing(timing, play)["qualification_close"]
         for pid in nominations:
             source = {
                 "policy": "fax-next-below-cut.v1",
@@ -197,29 +203,28 @@ def build_draws(payload, packages, world, life):
             )
             action.verify(
                 binding=binding,
-                play=life.week,
+                play=play,
                 lifecycle=life,
                 professional=professionals.get(pid),
             )
             records.append(action.model_dump(mode="json"))
-        inputs = TournamentDrawInputAuthorityBuilder.build(
-            authority=authority,
-            field=field,
-            field_sequence=1,
-            command_id="fax-input-" + eid,
-            draw_seed=int(canonical_hash([world.bootstrap_seed, eid, "draw"])[:12], 16),
-            main_seed_count=None,
-            qualification_seed_count=None,
-            schema_version=(
-                "tournament_draw_input_authority.v12"
-                if requires_padded_qualification_sections(field.capacity)
-                else "tournament_draw_input_authority.v3"
-            ),
-            wild_card_authority=wc,
-        )
-        draw = TournamentDrawAuthorityBuilder.build(
-            draw_input=inputs, command_id="fax-draw-" + eid
-        )
+        seed = int(canonical_hash([world.bootstrap_seed, eid, "draw"])[:12], 16)
+        if play.ordinal:
+            # Freeze only the committed field and its WC evidence before W1.
+            # The bracket is first built from this Saved source in its Draw week.
+            records.append(
+                {
+                    "schema_version": "fax_following_field.v1",
+                    "record_id": "field-" + eid,
+                    "event_id": eid,
+                    "draw_week": timing.draw.model_dump(mode="json"),
+                    "field": field.model_dump(mode="json"),
+                    "wild_cards": wc.model_dump(mode="json"),
+                    "seed": seed,
+                }
+            )
+            continue
+        inputs, draw = draw_from_field(authority, field, wc, seed)
         ids = {
             *inputs.direct_main_player_ids,
             *inputs.qualification_player_ids,
@@ -244,8 +249,31 @@ def build_draws(payload, packages, world, life):
         DRAWS,
         records,
         {
-            "publication": publication.fingerprint,
+            "publication": next(iter(publications.values())).fingerprint,
             "submissions": canonical_hash(sorted(s.fingerprint for s in submissions)),
             "wc_policy": "fax-next-below-cut.v1",
         },
     )
+
+
+def draw_from_field(authority, field, wc, seed):
+    eid = authority.event_id
+    inputs = TournamentDrawInputAuthorityBuilder.build(
+        authority=authority,
+        field=field,
+        field_sequence=1,
+        command_id="fax-input-" + eid,
+        draw_seed=seed,
+        main_seed_count=None,
+        qualification_seed_count=None,
+        schema_version=(
+            "tournament_draw_input_authority.v12"
+            if requires_padded_qualification_sections(field.capacity)
+            else "tournament_draw_input_authority.v3"
+        ),
+        wild_card_authority=wc,
+    )
+    draw = TournamentDrawAuthorityBuilder.build(
+        draw_input=inputs, command_id="fax-draw-" + eid
+    )
+    return inputs, draw

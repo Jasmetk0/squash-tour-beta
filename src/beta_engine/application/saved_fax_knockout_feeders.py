@@ -201,7 +201,10 @@ def read_saved_fax_draw(payload, *, run_id, branch_id, season, event_id):
             raise ValueError("Ambiguous opening Draw authority")
         from beta_engine.application.fax_native_opening import saved_opening_draw
 
-        return saved_opening_draw(packages, calendar, event)
+        return saved_opening_draw(
+            packages, calendar, event,
+            tour=payload["content"].get("calendar_tour_authority", {}).get("state"),
+        )
     if inputs is None or draw is None:
         raise ValueError("Manual Save of canonical Draw Input and Draw is required")
     draw_input = TournamentDrawInputAuthority.model_validate_json(inputs["payload_json"])

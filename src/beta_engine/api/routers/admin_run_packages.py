@@ -919,13 +919,14 @@ class FaxOpeningCommand(BaseModel):
 def save_fax_opening_stage(
     run_id: str,
     branch_id: str,
-    stage: Literal["history", "draw", "health", "play", "native"],
+    stage: Literal["history", "history-four", "draw", "health", "play", "native"],
     command: FaxOpeningCommand,
     draft: RunWorkingDraftService = Depends(get_run_working_draft_service),
 ):
     owner = FaxOpeningService(draft.repository, draft.id_factory)
     perform = {
         "history": owner.history,
+        "history-four": owner.history_four,
         "draw": owner.draw,
         "health": owner.health,
         "play": owner.play,

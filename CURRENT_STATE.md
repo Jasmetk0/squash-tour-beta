@@ -1,3 +1,29 @@
+# W30 executable acceptance — 12 December 2026 (unmerged candidate)
+
+This slice continues #2087 at
+e599a29b6eefae7521d845b8a8607fd99f2e4746, including
+buuk 8d86164a658bda191a5a1391fe7c390316a2f3cc.
+The candidate also integrates buuk cdf0f832e8b98accaf49d9bae0df9054045fac52 (#2053's exact
+played-Edition auditor). Its command mapping now includes the reviewed plan;
+no FAX execution PASS follows from that merge.
+The previous exact-head matrix is 9 passed / 16 pending / 6 blocked.
+The new isolated W30 driver uses four players, actual sporting work and every
+observed week, explicit Saved W30, a cold process restart before Season
+Transition, Saved S2W1 and a second cold restart with materialized history/replay.
+
+tools.run_w30_acceptance composes that independently validated result with
+fresh execution of the previous Windows bootstrap and browser diagnostic at the
+same SHA. Its own workflow repeats the composition twice. New tooling tests
+remain focused; ordinary Fast CI and production tools stay unchanged. A W30
+PASS cannot certify reference FAX, imported ATP, browser authoring, endurance or
+the four-core/8GB/SSD Windows performance requirement. The whole release gate
+remains unapproved. No runtime PASS is asserted by this source checkpoint;
+actual results belong to the final workflow head and retained artifacts.
+
+See [the W30 contract, commands and evidence boundaries](docs/W30_INTERNAL_ACCEPTANCE.md).
+Production authoring #2081, archive work #2055 and FAX fixture #2084 remain with
+their respective owners.
+
 # Manual-pair browser evidence — 11 December 2026 (unmerged candidate)
 
 The next acceptance slice is stacked on #2078 at
@@ -38,10 +64,11 @@ The [opt-in HTTP path](docs/FAX_OPENING_PAIR.md) produces weekly v87 evidence,
 a shared test-only zero-point YW31 publication and two Saved Draws. The
 `native` path uses the ordinary Tour for W1 Q/Main, confirmations, Week
 Transition and Saved W2. Earlier `play` copies retain package verification.
-The read-only Saved review reports the missing histories for 003/004.
-Their proposed schedules, ranking sources and nominations still need owner
-approval for a fresh test copy. The default
-reference preparation, release ranking policy and season acceptance remain open.
+The read-only Saved review reports missing histories for 003/004 on that copy.
+The separately approved fresh test path uses `history-four` to prepare 003/004
+and their YW32/33 publications, then derives each Draw in its own week.
+005/006, default reference preparation, release ranking policy and season
+acceptance remain open.
 
 # Automatic Entry slot validation — draft for owner review
 

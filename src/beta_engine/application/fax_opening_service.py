@@ -3,7 +3,12 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from beta_engine.application.fax_opening_history import CALENDAR, generate_history
+from beta_engine.application.fax_opening_history import (
+    CALENDAR,
+    following_plan,
+    generate_history,
+    opening_events,
+)
 from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
 from beta_engine.application.run_edition_entry_timing import (
     RunEditionEntryTimingService,
@@ -83,24 +88,32 @@ class FaxOpeningService:
             .saved_revision
         )
 
-    def history(self, *, run_id, branch_id, expected_revision_id):
+    def history_four(self, **kwargs):
+        return self.history(**kwargs, following=True)
+
+    def history(self, *, run_id, branch_id, expected_revision_id, following=False):
         scope = {"run_id": run_id, "branch_id": branch_id}
         _, packages, world, life = self._load(scope, expected_revision_id)
         if len(packages.package_versions) != 2:
             raise ValueError("Opening history requires the initial two Packages")
-        doc, timing, publication, counts = generate_history(
-            world, life, packages, load_entry_tuning_config()
+        doc, publications, counts = generate_history(
+            world, life, packages, load_entry_tuning_config(), following=following
         )
-        ids = opening_plan_for(packages, CALENDAR)["edition_ids"]
+        publication = next(iter(publications.values()))
         if any(
-            not counts[(eid, kind)] for eid in ids for kind in ("main", "qualification")
+            not counts[(eid, kind)]
+            for eid in publications
+            for kind in ("main", "qualification")
         ):
             raise ValueError(
                 "Missing opening applications for one of the reviewed windows"
             )
         version = self._install(scope, expected_revision_id, doc, packages)
         owner = RunEditionEntryTimingService(RunPackageService(self.repository))
-        for eid in ids:
+        for event, _, timing in opening_events(
+            packages, life.week, following=following
+        ):
+            eid = event.event_id
             args = dict(**scope, event_id=eid, package_id=CALENDAR, timing=timing)
             preview = owner.preview(**args)
             if preview["draft_version"] != version:
@@ -118,6 +131,7 @@ class FaxOpeningService:
             "saved_revision_id": saved.revision_id,
             "publication": publication.fingerprint,
             "ranked": len(publication.rows),
+            "publications": {eid: pub.fingerprint for eid, pub in publications.items()},
             "applications": {
                 f"{eid}:{kind}": count for (eid, kind), count in counts.items()
             },
@@ -194,6 +208,8 @@ class FaxOpeningService:
 
         scope = {"run_id": run_id, "branch_id": branch_id}
         rev, packages, world, life = self._load(scope, expected_revision_id)
+        if following_plan(packages):
+            raise ValueError("Continue the four-Edition copy through the native Tour")
         if len(packages.package_versions) != 4:
             raise ValueError("Save both Draws before playing the opening pair once")
         from beta_engine.infrastructure.db.calendar_tour import load_tour

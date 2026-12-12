@@ -13,6 +13,8 @@ ATP 1.–7.4.1991 místně; EN shodně, AP 8.4. potvrzuje skutečné nedělní F
 
 ### H — Harmonogram
 
+Pro ověření rané fáze Main je identifikována archivní položka Sanford Herald z 2.4.1991. Samotný obsah a případný OOP této položky zatím nezískány; nepřebírat termíny z pouhého katalogového záznamu.
+
 R32/R16/QF/SF/F. Dobový Washington Post 4.4. potvrzuje dílčí středeční R16 3.4., Sanford Herald 5.4. čtvrteční R16 4.4. a následující plán závěru (lokální časy):
 - Pá 5.4. QF: dvě utkání v bloku od 12:00, dvě v bloku od 19:00, na Centre Court; pořadí podle avíza.
 - So 6.4.: semifinálové singlové a deblové bloky od 12:00 a 19:00; konkrétní rozdělení mezi disciplíny nedoloženo.
@@ -55,5 +57,6 @@ EN, SteveGtennis a dobový AP uvádějí prize money USD 225 000. Španělský d
 - [AP/Washington Post 4.4.](https://www.washingtonpost.com/archive/sports/1991/04/04/tennis/4738610c-2763-422d-84f5-05aacce71067/), [AP/LA Times 8.4.](https://www.latimes.com/archives/la-xpm-1991-04-08-sp-151-story.html) — dobové R16, nedělní F, BO3, $225K a W $32.4K. [Španělský tisk 8.4., str.9](https://ftp.rctb1899.es/sites/default/files/press-document/document/dep19910408-009.pdf) — text $250K a rychlý povrch; screenshot index 0 selhal. PDF text bez vizuální certifikace.
 - [Tennis Abstract 1991 surface speed](https://www.tennisabstract.com/cgi-bin/surface-speed.cgi?year=1991), [Flashscore](https://www.flashscore.com/tennis/atp-singles/orlando/results/), [SteveGtennis kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991) — sekundární kontrola povrchu a financí, nekonzistentní data Flashscore nepoužívat.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtený řádek iterace 2, nikoli originální pravidla.
+- [UCF RICHES, Sanford Herald 2.4.1991, katalogová položka 22995](https://richesmi.cah.ucf.edu/sanford_herald/items/show/22995) — lokátor vydání pro další povolenou rešerši; nikoli přečtený obsah, opětovné načtení selhalo.
 - Priorita: původní Q/Main los, předturnajový program, dobový rulebook a úplný finanční rozpis. Bez vymyšlených hashů.
 

@@ -17,6 +17,8 @@ Main R32/R16/QF/SF/F. Dobová zpráva LA Times 11.1. popisuje QF včetně dvou w
 
 ### E — Vstup
 
+Kontrola opraveného exportu #1904 (82325457) vrací shodný pozorovaný rozpad 4 Q / 3 WC a Main32/8 seedů. Export je odvozen ze sekundárního přepisu, nikoli nezávislý originální los; nelze z něj odvodit nominální kvótu.
+
 EN výsledkový los uvádí 4 Q (Washington, Adams, Engel, Connell) a 3 WC (Guy, Steven, Evernden), 25 ostatních pozic. Žádné označené LL, avšak skutečný výsledkový stav není důkaz nominální rezervy SE/LL nebo počtu DA. Uzávěrky, losovací termíny, Q vstupní kvóty a nominální rozpis Main vstupů nedoloženy.
 
 ### D — Struktura
@@ -48,5 +50,6 @@ ITF a EN/FR uvádějí prize money $150 000; dobové zprávy LA Times z 11. a 14
 - [LA Times 11.1.1991](https://www.latimes.com/archives/la-xpm-1991-01-11-sp-8562-story.html) — dobová zpráva o QF, dvě odstoupení před zápasem a $175K; [LA Times 14.1.1991](https://www.latimes.com/archives/la-xpm-1991-01-14-sp-77-story.html) — finále, výsledek a $175K.
 - [Flashscore](https://www.flashscore.com/tennis/atp-singles/auckland-1991/) — indexovaný datum F 13.1.; [SteveGtennis](https://www.stevegtennis.com/draw-results/atp/Auckland/1991), [TennisMyLife](https://stats.tennismylife.org/tournaments/auckland) — sekundární kontrola výsledků a Main32. Moderní kategorie těchto databází nepoužívat.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtený řádek iterace 1991 a bonusová tabulka, nikoli originální pravidla.
+- [#1904, audit sezony 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json) — interní kontrola shody Main geometrie a Q/WC, nikoli nový nezávislý pramen.
 - Priorita: získat dobový program, Q/Main originální los, entry a finanční tabulky, předpis ATP 1991. Žádné neověřené hashe.
 

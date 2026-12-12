@@ -5,11 +5,11 @@
 
 ### I — Identita
 
-XXXIX Trofeo Conde de Godó, V Trofeo Winston (sponzor), Campeonatos Internacionales de España, ATP Championship Series, Real Club de Tenis Barcelona-1899, Pedralbes, Barcelona, Španělsko; venkovní antuka. Europe/Madrid, CEST UTC+2 (odvozeno z lokality a období). Stabilní klíč barcelona, pořadatel RCT Barcelona doložen dobovým tiskem, 39. edice Godó. Dobová La Vanguardia 14.4. výslovně potvrzuje Championship Series; moderní ATP500 nepoužívat. Nezaměňovat s ženským turnajem 22.–28.4.
+XXXIX Trofeo Conde de Godó, V Trofeo Winston (sponzor), Campeonatos Internacionales de España, ATP Championship Series, Real Club de Tenis Barcelona-1899, Pedralbes, Barcelona, Španělsko; venkovní antuka. Europe/Madrid, CEST UTC+2 (odvozeno z lokality a období). Stabilní klíč barcelona, pořadatel RCT Barcelona doložen dobovým tiskem, 39. edice Godó. El País 4.4. uvádí ředitele Sixte Cambra. Dobová La Vanguardia 14.4. výslovně potvrzuje Championship Series; moderní ATP500 nepoužívat. Nezaměňovat s ženským turnajem 22.–28.4.
 
 ### T — Termíny
 
-ATP 8.–14.4.1991 místně; El País 9.4. potvrzuje skutečné pondělní zahájení Main 8.4., La Vanguardia 15.4. skutečné nedělní F 14.4. Pořadatel uvádí širší 6.–14.4.; 6.–7.4. jsou kandidátní dny Q, nikoli explicitně potvrzený kvalifikační termín. Původní předturnajový program Main/Q nezískán.
+ATP 8.–14.4.1991 místně; El País 9.4. potvrzuje skutečné pondělní zahájení Main 8.4., La Vanguardia 15.4. skutečné nedělní F 14.4. Širší termín 6.–14.4. je doložen nejen retrospektivou pořadatele, ale již předturnajovým oznámením v El País 4.4.1991. Rozmezí 6.–7.4. zůstává kandidátem Q, protože oznámení neodděluje Main a Q. Původní předturnajový program Main/Q nezískán.
 
 ### H — Harmonogram
 
@@ -22,6 +22,8 @@ Jde o dobový plán jednotlivého dne a skutečné termíny, nikoli úplný pře
 
 ### E — Vstup
 
+Předturnajové oznámení El País 4.4. počítalo s Forgetem jako seed 1 a Agassim jako seed 2; o Beckerově účasti se ještě jednalo. Dobový los 10.4. již uvádí Beckera 1, Forgeta 2 a Agassiho 3. Předběžné nasazení není finálním losem ani důkazem způsobu vstupu.
+
 EN výsledkový přepis označuje 7 Q (Mezzadri, Aparisi, Costa, López, Mancini, Pérez, Solves) a 2 WC (Svensson seed 5 a Forget seed 2), 47 ostatních pozic. Originální historický pavouk pořadatele a dobový novinový los potvrzují účast těchto hráčů, ale nevyznačují vstupní typy; nepovažovat za nezávislé potvrzení všech Q/WC značek. Dobová La Vanguardia 11.4. potvrzuje, že José Clavet neprošel Q. Žádné označené LL, což neprokazuje nulovou nominální rezervu. Nominální entry kvóty Main/Q včetně SE/PR/LL, uzávěrky a termíny losování neověřeny.
 
 ### D — Struktura
@@ -31,7 +33,7 @@ EN výsledkový přepis označuje 7 Q (Mezzadri, Aparisi, Costa, López, Mancini
 | Main | 56 hráčů, 64 slotů, 16 seedů, 8 BYE nejvyšších osmi seedů; vizuálně ověřený historický pavouk pořadatele a dobový novinový los |
 | R64/R32/R16/QF/SF/F | 24/16/8/4/2/1 = 55 nominálních uzlů; BYE nejsou zápasy |
 | Q | 7 skutečně označených Q dle EN; kapacita, plánované postupy, seedy, BYE a počet kol neověřeny |
-| Formát | Main do SF výsledkově BO3, F BO5 |
+| Formát | Main do SF BO3, F BO5; nejen výsledky, ale i dobový explicitní popis v La Vanguardia 10.4. |
 | Skutečný průběh | Rosset skrečoval v R32, nikoli BYE/WO |
 
 Retrospektiva pořadatele zaměňuje čísla seedů 5/6 (Svensson/Gómez), 13/14 (Volkov/Nováček) a 15/16 (Bruguera/Camporese). Dobový novinový los 9. a 15.4. a EN úplný přepis se shodují na posledně uvedeném pořadí; dobový El País 10.4. nezávisle potvrzuje Gómez seed 6. EN hlavička ročníku 64S znamená geometrii, nikoli 64 skutečných účastníků. Q los nezískán.
@@ -46,6 +48,8 @@ Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991, ř. 162/164
 
 ### P — Odměny
 
+El País 4.4. uvádí celkový rozpočet akce 300 milionů ESP. Jde o rozpočet, nikoli prize money, finanční závazek nebo singlové výplaty; nezaměňovat s ostatními částkami.
+
 EN/FR a SteveGtennis uvádějí prize money $510 000. Oficiální retrospektiva pořadatele uvádí celkovou dotaci $650 000, dobová La Vanguardia 14.4. přibližně 65 milionů ESP. Přesná účetní definice jednotlivých částek a původní měnový rozpis nebyly získány; nesčítat, nepřepočítávat bez doloženého kurzu ani neztotožňovat se singlovým fondem. Všechny individuální Main/Q sazby včetně W/F neověřeny. El País 9.4. uvádí podmíněnou účastnickou odměnu 10 milionů ESP pro Beckera z programu ATP; nejde o odměnu za konkrétní kolo.
 
 ### Z — Zdroje (BCN91, 2026-12-04)
@@ -56,5 +60,6 @@ EN/FR a SteveGtennis uvádějí prize money $510 000. Oficiální retrospektiva 
 - [El País 9.4.](https://elpais.com/diario/1991/04/09/deportes/671148012_850215.html), [10.4.](https://elpais.com/diario/1991/04/10/deportes/671234402_850215.html), [12.4.](https://elpais.com/diario/1991/04/12/deportes/671407202_850215.html), [13.4.](https://elpais.com/diario/1991/04/13/deportes/671493613_850215.html) — dobový průběh a avíza, potvrzení nasazení a odlišení účastnické odměny.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Torneo_God%C3%B3), [EN Main](https://en.wikipedia.org/wiki/1991_Torneo_God%C3%B3_%E2%80%93_Singles), [FR série](https://storage.googleapis.com/areq.net/lang/fr/Tournoi_de_tennis_de_Barcelone.html), [SteveGtennis kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991), [Tennis.esp.br](https://tennis.esp.br/torneios/barcelona?ano=1991&circuito=ATP) — sekundární kontrola Main56, značek a $510K. Bibliografie John Barrett ed., World of Tennis 1992, str. 118,127, ISBN 9780002184304, kniha nezískána.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtená iterace 2, řádky 64, nikoli originální pravidla.
+- [El País 4.4.1991, Rafael Carbonell, předturnajové oznámení](https://elpais.com/diario/1991/04/04/deportes/670716013_850215.html) — plán celé akce, ředitel, předběžné nasazení, rozpočet. [La Vanguardia 10.4.1991, str. 34, první sloupec a Cuadro de individuales](https://archivo.rctb1899.es/sites/default/files/press-document/document/lvg19910410-034.pdf) — vizuálně zkontrolován screenshot strany 0; explicitní BO3 mimo finále od 1971 a finální čísla nasazení.
 - Priorita: originální Q los, program a entry list, dobový rulebook a kompletní finanční rozpis. Bez vymyšlených hashů.
 

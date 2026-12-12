@@ -5,7 +5,7 @@
 
 ### I — Identita
 
-U.S. Pro Indoor Championships, ATP Championship Series, Spectrum, Philadelphia, Pennsylvania, USA, krytý koberec dle EN/FR ročníkových přehledů; America/New_York, EST UTC−5 v únoru (odvozeno z lokality). Stabilní klíč philadelphia_1998, ATP ID 401, ITF M-CSD-USA-01A-1991. Dobový Washington Post potvrzuje Spectrum a název. Kategorie odpovídá ITF CSD identifikátoru, nikoli modernímu ATP 500. EN uvádí 24. edici; pořadatelský subjekt neověřen. Nepřenášet sponzorský název Ebel z roku 1990.
+U.S. Pro Indoor Championships, ATP Championship Series, Spectrum, Philadelphia, Pennsylvania, USA, krytý koberec dle EN/FR ročníkových přehledů; America/New_York, EST UTC−5 v únoru (odvozeno z lokality). Stabilní klíč philadelphia_1998, ATP ID 401, ITF M-CSD-USA-01A-1991. Dobový Washington Post potvrzuje Spectrum a název. Kategorie odpovídá ITF CSD identifikátoru, nikoli modernímu ATP 500. EN uvádí 24. edici; pořadatelský subjekt neověřen. Nepřenášet sponzorský název Ebel z roku 1990. Opravený #1904 stále odkazuje na sekundární článek s názvem 1991_Ebel_U.S._Pro_Indoor; jeho shoda Main48/64 slotů a 16 seedů nedokládá sponzorství. Pro identitu preferovat dobové zprávy již citované v Z.
 
 ### T — Termíny
 
@@ -49,5 +49,6 @@ USD: EN ročník a SteveGtennis kalendář uvádějí prize money 825 000, dobov
 - [FR série](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Philadelphie), [SteveGtennis kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991), [SteveGtennis Main](https://www.stevegtennis.com/draw-results/atp/Philadelphia/1991) — sekundární kontrolní zdroje, nikoli originální dokumenty.
 - [Washington Post 17.2.1991](https://www.washingtonpost.com/archive/sports/1991/02/18/lendls-power-stops-sampras/6f112a58-4cab-4ec6-998e-55a9e11fc591/) — dobový text W/F odměn, areálu a nedělního F; [AP/LA Times 18.2.1991](https://www.latimes.com/archives/la-xpm-1991-02-18-sp-1081-story.html) — $1M akce a nedělní F; [AP/LA Times 15.2.1991](https://www.latimes.com/archives/la-xpm-1991-02-15-sp-973-story.html) — skutečné čtvrteční R16.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtená iterace 2, řádky 1M/64 a 750K/64, nikoli originální rulebook.
+- [#1904, sezona 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json) — audit referenčního názvu článku a geometrie, nikoli doklad dobového sponzorství.
 - Priorita: původní turnajový program, Q/Main los, dobový rulebook a úplný finanční rozpis. Bez vymyšlených hashů.
 

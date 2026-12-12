@@ -5,15 +5,15 @@
 
 ### I — Identita
 
-Open de Nice (Nice International), ATP World Series, Nice Lawn Tennis Club (Nice, Francie), venkovní antuka dle EN/FR a historických databází. Europe/Paris, CEST UTC+2 (odvozeno z lokality a období). Stabilní klíč hong_kong (historická interní identita, neměnit; Hong Kong 1991 je samostatný klíč hong_kong_salem_2002), ATP ID 6120 v odkazovaném historickém losu; přímé zobrazení originálu selhalo. Dobový francouzský tisk potvrzuje město a turnajovou sérii; přesný právní pořadatel ročníku a originální ITF identifikátor nezískány. Moderní ATP250 nepoužívat.
+Open de Nice (Nice International), ATP World Series, Nice Lawn Tennis Club (Nice, Francie), venkovní antuka dle EN/FR a historických databází. Europe/Paris, CEST UTC+2 (odvozeno z lokality a období). Stabilní klíč hong_kong (historická interní identita, neměnit; Hong Kong 1991 je samostatný klíč hong_kong_salem_2002), ATP ID 6120 v odkazovaném historickém losu; přímé zobrazení originálu selhalo. Dřívější zmínka o dobovém francouzském tisku nemá v evidenci konkrétní lokátor, proto ji nelze započíst jako nezávislé ověření. Přesný právní pořadatel ročníku a originální ITF identifikátor nezískány. Philips Open je sekundárně uváděný název; dobový sponzorský název ještě ověřit. Moderní ATP250 nepoužívat.
 
 ### T — Termíny
 
-Referenční ATP inventura 15.–21.4.1991 místně; EN ročník uvádí 15.–22.4. Dobový týdenní televizní program uvádí turnaj od pondělí 15.4.; nedokládá celý nominální Main/Q program. AP ve Washington Post 22.4. potvrzuje uskutečněné F, ale bez samostatného předturnajového dokumentu a jednoznačného místního datování všech zápasů nelze případnou dohrávku 22.4. prohlásit za potvrzenou. Inventurní plán ponechán; Q termíny neověřeny.
+Referenční ATP inventura 15.–21.4.1991 místně; EN ročník uvádí 15.–22.4. Dřívější zmínka o týdenním televizním programu postrádá identifikaci vydání, strany a přímý odkaz; nepotvrzuje samostatně začátek Main. AP ve Washington Post 22.4. potvrzuje uskutečněné F, ale bez samostatného předturnajového dokumentu a jednoznačného místního datování všech zápasů nelze případnou dohrávku 22.4. prohlásit za potvrzenou. Inventurní plán ponechán; Q termíny neověřeny.
 
 ### H — Harmonogram
 
-R32/R16/QF/SF/F dle úplného výsledkového přepisu. Dobové televizní avízo potvrzuje plán vysílání během týdne; neztotožňovat jej s časy začátku jednotlivých zápasů. Datum edice přidělené všem zápasům v některých databázích není denní rozpis. Původní plán všech kol, Q dny, přestávky a skutečné termíny jednotlivých kol neověřeny.
+R32/R16/QF/SF/F dle úplného výsledkového přepisu. Zmínka o televizním avízu bez dohledatelného lokátoru není samostatný důkaz; čas vysílání by ani po ověření nebyl automaticky časem zápasu. Datum edice přidělené všem zápasům v některých databázích není denní rozpis. Původní plán všech kol, Q dny, přestávky a skutečné termíny jednotlivých kol neověřeny.
 
 ### E — Vstup
 
@@ -49,5 +49,6 @@ EN/FR a SteveGtennis uvádějí prize money $225 000. Původní měnový ISO kó
 - [Washington Post, sportovní archiv 22.4.1991](https://www.washingtonpost.com/archive/sports/1991/04/22/) — dobové zprávy o závěru týdne, nikoli originální turnajový program.
 - [SteveGtennis kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991), [SteveGtennis Nice](https://www.stevegtennis.com/draw-results/atp/Nice/1991), [TennisMyLife](https://stats.tennismylife.org/tournaments/nice) — sekundární kontrola struktury, výsledků a financí; moderní štítky nepoužívat.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — iterace 2, nikoli originální pravidla.
+- [Philips Open, EN](https://en.wikipedia.org/wiki/1991_Philips_Open) — sekundární název, nikoli dobový doklad; shodný název referenčního článku v [#1904, sezona 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json).
 - Priorita: dobový místní program a tisk z dubna, originální Q/Main los, dobový rulebook a úplný finanční rozpis. Bez vymyšlených hashů.
 

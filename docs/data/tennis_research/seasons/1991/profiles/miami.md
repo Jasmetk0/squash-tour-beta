@@ -13,6 +13,8 @@ ITF a ATP sezonní inventura 15.–24.3.1991 místně; dobový UPI 16.3. potvrzu
 
 ### H — Harmonogram
 
+Dobová zpráva UPI 16.3. rovněž uvádí dešťové komplikace a odložení šesti zápasů v rámci společné akce; jeden rozehraný mužský zápas měl pokračovat v neděli. Šest nelze přiřadit pouze mužské dvouhře ani plánované pokračování vydávat za ověřený skutečný termín. Důkaz o narušení programu, nikoli úplný předturnajový harmonogram.
+
 R128 (redukované první kolo), R64, R32, R16, QF, SF, F. Dobový UPI potvrzuje sobotní vstup seedu 1 do druhého kola 16.3.; Mundo Deportivo 23.3. reportuje první mužské SF předchozího večera a avizuje druhé SF; Washington Post a AP potvrzují nedělní F 24.3. Dílčí skutečné termíny a bezprostřední avíza nejsou úplný předturnajový nominální program. Plánovaná okna ostatních kol, přestávky a Q otevřeny.
 
 ### E — Vstup
@@ -50,5 +52,6 @@ ITF mužské prize money USD 1 200 000; dobový UPI uvádí $2.5M, LA Times $2.5
 - [UPI 16.3.1991](https://www.upi.com/amp/Archives/1991/03/16/Top-seeds-cruise-at-Lipton-tennis/7486669099600/), [LA Times 23.3.](https://www.latimes.com/archives/la-xpm-1991-03-23-sp-397-story.html) — dílčí harmonogram, částka společné akce. [Mundo Deportivo 23.3., str.60](https://hemeroteca-paginas.mundodeportivo.com/EMD01/HEM/1991/03/23/MD19910323-060.pdf) — načtený dobový text SF, screenshot index 0 selhal.
 - [TennisTime](https://tennistime.io/edition/mia-1991/), [UTS](https://www.ultimatetennisstatistics.com/tournamentEvent?tab=results&tournamentEventId=2063) — sekundární kontrola Main96 a F; moderní kategorie nepoužívat.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtená iterace 2, řádky 128, nikoli originální pravidla.
+- [UPI 16.3.1991, Top seeds cruise at Lipton tennis, AMP](https://www.upi.com/amp/Archives/1991/03/16/Top-seeds-cruise-at-Lipton-tennis/7486669099600/) — indexovaný dobový text o dešťových odkladech; opětovné přímé načtení selhalo. Počet odkladů je kombinovaný.
 - Priorita: získat originální Q/Main los, předturnajový program, dobový rulebook a úplné finanční tabulky. Bez vymyšlených hashů.
 

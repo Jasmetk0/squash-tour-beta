@@ -1,3 +1,37 @@
+# Manual-pair browser evidence — 11 December 2026 (unmerged candidate)
+
+The next acceptance slice is stacked on #2078 at
+`286f2aa9e353f84a1fa541a8447f08a3966c625d`, initially over `buuk 3757ea4f`.
+The candidate also integrates `buuk 8d86164` (#2068's fork-player inventory).
+It repeats the original bootstrap at the candidate SHA and captures the actual
+Admin manual-player path using isolated production HTTP/SQLite and Chromium.
+Diagnostic completion remains separate from the blocked browser acceptance row;
+only exact runtime evidence can establish the current route's blocker. Match,
+Save and restart are not inferred from a failed player-adoption path.
+
+Production authoring/application work belongs to the adjacent #2081 owner.
+The current FAX preparation #2075/#2080 still requires shared pre-start evidence.
+See [execution, status semantics and handoff](docs/MANUAL_PAIR_BROWSER_DIAGNOSTIC.md).
+Actual results remain attached to their exact workflow head and artifacts.
+
+# Internal pre-alpha acceptance tooling — 11 December 2026 (unmerged candidate)
+
+This acceptance track starts from `buuk b23afeb8f98c57fa02907094b2f16fa046cfddc5`.
+`tools/run_internal_acceptance.py` keeps the complete required matrix while
+running a selected bounded layer. The first layer combines the unchanged frozen
+Windows desktop check with a separate real HTTP/SQLite manual-pair, actual-match,
+explicit Save, new-process restart and history/replay chain. Exact candidate SHA,
+input/configuration and hashed evidence are retained per attempt. Its isolated
+workflow repeats the layer twice; source and result validation tests stay focused.
+
+The matrix retains pending/blocked W30, imported ATP/eight Slams, FAX reference
+and 25-season endurance, complete regression including delegated long seasons,
+calendar boundaries, history/export/recovery and reference Windows measurement.
+Source HTTP success does not claim manual-pair Chromium or frozen-match coverage.
+Release approval remains false. Runtime results belong to the exact workflow head
+and artifacts; no pass or merge is asserted by this checkpoint.
+See [execution, evidence and next layers](docs/INTERNAL_PRE_ALPHA_ACCEPTANCE.md).
+
 # Engine resilience V3 — 10 December 2026 (unmerged candidate, stacked on #2041)
 
 Draft branch `claude/serene-johnson-xcgt4s-v3` (PR #2042) on the V2 head `43e11db1`;

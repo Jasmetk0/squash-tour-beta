@@ -1,0 +1,1035 @@
+{
+  "schema_version": "prealpha_release_catalog.v1",
+  "audit": {
+    "base_sha": "b23afeb8f98c57fa02907094b2f16fa046cfddc5",
+    "master_version": 90,
+    "audited_at": "2026-12-11"
+  },
+  "rules": {
+    "evidence_is_release_approval": false,
+    "owner": "Radim",
+    "historical_evidence_satisfies_current_candidate": false,
+    "exact_candidate_sha_required": true,
+    "explicit_pytest_event": "prealpha_release_acceptance",
+    "bootstrap_shared_command_emits_six_checks": true
+  },
+  "scenarios": [
+    {
+      "id": "build_frontend",
+      "title": "Build the existing frontend",
+      "required": true,
+      "requirements": [
+        "docs/PRE_ALPHA_TEST_POLICY.md: Internal release / checkpoint"
+      ],
+      "adapter": "bootstrap",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "npm",
+          "--prefix",
+          "web",
+          "ci",
+          "--ignore-scripts"
+        ],
+        [
+          "npm",
+          "--prefix",
+          "web",
+          "run",
+          "build"
+        ]
+      ],
+      "inputs": [
+        "Clean pinned checkout; Node 20; web/package-lock.json"
+      ],
+      "scope": "TypeScript and Vite frontend compilation; retain source and dependency identities.",
+      "limitations": [
+        "A successful build does not execute browser or sporting acceptance."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "build_windows",
+      "title": "Build the frozen Windows preview",
+      "required": true,
+      "requirements": [
+        "docs/PRE_ALPHA_TEST_POLICY.md: Internal release / checkpoint"
+      ],
+      "adapter": "bootstrap",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "tools.desktop.build_preview"
+        ]
+      ],
+      "inputs": [
+        "Windows x64; CPython 3.12; locked Windows wheels; completed frontend build"
+      ],
+      "scope": "Frozen executable, tracked resources and build identity.",
+      "limitations": [
+        "Hosted Windows hardware does not certify the 4-core/8-GB/SSD performance reference."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "desktop_restart",
+      "title": "Frozen Windows empty-Run restart",
+      "required": true,
+      "requirements": [
+        "Master §31.3 PAQ-003/004",
+        "Master §31.41"
+      ],
+      "adapter": "bootstrap",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "tools/desktop/acceptance.py",
+          "--package",
+          "dist/SquashEnginePreview",
+          "--evidence",
+          "{output}/desktop"
+        ]
+      ],
+      "inputs": [
+        "Built Windows package; Chromium; disposable data directory"
+      ],
+      "scope": "Existing frozen executable, actual Chromium/HTTP/SQLite, empty Run and first Saved revision after process restart.",
+      "limitations": [
+        "This unchanged desktop tool does not exercise two players or a match in the frozen executable."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "empty_run",
+      "title": "Create an empty Run",
+      "required": true,
+      "requirements": [
+        "Master §31.3 PAQ-003/004",
+        "Master §31.41"
+      ],
+      "adapter": "bootstrap",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "tools.release_standalone",
+          "--expected-sha",
+          "{sha}",
+          "--output",
+          "{output}"
+        ]
+      ],
+      "inputs": [
+        "Exact synthetic input, seed and configuration emitted by tools.release_standalone; disposable SQLite"
+      ],
+      "scope": "Source production HTTP/SQLite: Unique name, initial parentless Saved revision and clean Working Draft.",
+      "limitations": [
+        "One shared bootstrap execution emits these six checks; it is separate from the frozen desktop check.",
+        "Admin-browser sporting coverage remains a separate requirement."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "manual_players",
+      "title": "Add two manual players",
+      "required": true,
+      "requirements": [
+        "Master §31.3 PAQ-003/004",
+        "Master §31.41"
+      ],
+      "adapter": "bootstrap",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "tools.release_standalone",
+          "--expected-sha",
+          "{sha}",
+          "--output",
+          "{output}"
+        ]
+      ],
+      "inputs": [
+        "Exact synthetic input, seed and configuration emitted by tools.release_standalone; disposable SQLite"
+      ],
+      "scope": "Source production HTTP/SQLite: Two explicitly authored synthetic players in the isolated Run.",
+      "limitations": [
+        "One shared bootstrap execution emits these six checks; it is separate from the frozen desktop check.",
+        "Admin-browser sporting coverage remains a separate requirement."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "standalone_match",
+      "title": "Simulate one standalone match",
+      "required": true,
+      "requirements": [
+        "Master §31.3 PAQ-003/004",
+        "Master §31.41"
+      ],
+      "adapter": "bootstrap",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "tools.release_standalone",
+          "--expected-sha",
+          "{sha}",
+          "--output",
+          "{output}"
+        ]
+      ],
+      "inputs": [
+        "Exact synthetic input, seed and configuration emitted by tools.release_standalone; disposable SQLite"
+      ],
+      "scope": "Source production HTTP/SQLite: Actual production MatchEngine without a tournament calendar.",
+      "limitations": [
+        "One shared bootstrap execution emits these six checks; it is separate from the frozen desktop check.",
+        "Admin-browser sporting coverage remains a separate requirement."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "explicit_save",
+      "title": "Explicitly Save the match",
+      "required": true,
+      "requirements": [
+        "Master §31.3 PAQ-003/004",
+        "Master §31.41"
+      ],
+      "adapter": "bootstrap",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "tools.release_standalone",
+          "--expected-sha",
+          "{sha}",
+          "--output",
+          "{output}"
+        ]
+      ],
+      "inputs": [
+        "Exact synthetic input, seed and configuration emitted by tools.release_standalone; disposable SQLite"
+      ],
+      "scope": "Source production HTTP/SQLite: Distinguish unsaved Working changes from the reviewed Saved result.",
+      "limitations": [
+        "One shared bootstrap execution emits these six checks; it is separate from the frozen desktop check.",
+        "Admin-browser sporting coverage remains a separate requirement."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "process_restart",
+      "title": "Restart the source backend",
+      "required": true,
+      "requirements": [
+        "Master §31.3 PAQ-003/004",
+        "Master §31.41"
+      ],
+      "adapter": "bootstrap",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "tools.release_standalone",
+          "--expected-sha",
+          "{sha}",
+          "--output",
+          "{output}"
+        ]
+      ],
+      "inputs": [
+        "Exact synthetic input, seed and configuration emitted by tools.release_standalone; disposable SQLite"
+      ],
+      "scope": "Source production HTTP/SQLite: New backend process reopens the same isolated SQLite database.",
+      "limitations": [
+        "One shared bootstrap execution emits these six checks; it is separate from the frozen desktop check.",
+        "Admin-browser sporting coverage remains a separate requirement."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "historical_integrity",
+      "title": "Verify Saved history and exact replay",
+      "required": true,
+      "requirements": [
+        "Master §31.3 PAQ-003/004",
+        "Master §31.41"
+      ],
+      "adapter": "bootstrap",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "tools.release_standalone",
+          "--expected-sha",
+          "{sha}",
+          "--output",
+          "{output}"
+        ]
+      ],
+      "inputs": [
+        "Exact synthetic input, seed and configuration emitted by tools.release_standalone; disposable SQLite"
+      ],
+      "scope": "Source production HTTP/SQLite: Original Saved identities, lineage, hashes and stored match replay survive restart.",
+      "limitations": [
+        "One shared bootstrap execution emits these six checks; it is separate from the frozen desktop check.",
+        "Admin-browser sporting coverage remains a separate requirement."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "w30",
+      "title": "W30 simulation, Save/restart and Season 2",
+      "required": true,
+      "requirements": [
+        "Master §31.37",
+        "Master §31.41"
+      ],
+      "adapter": "gap",
+      "default_status": "blocked",
+      "argv_templates": [],
+      "inputs": [
+        "Reviewed valid W30 fixture and deterministic seed"
+      ],
+      "scope": "All 30 weeks, actual sporting work, explicit Save, process restart and Season 2 Week 1.",
+      "limitations": [
+        "Existing short native worker uses W7; wide archive uses W6."
+      ],
+      "blockers": [
+        "No W30 entry exists in the audited native worker or wide-season acceptance matrices."
+      ]
+    },
+    {
+      "id": "atp_w52_eight_slams",
+      "title": "Imported ATP W52: two seasons and eight Slams",
+      "required": true,
+      "requirements": [
+        "Master §31.3",
+        "Master §31.41 ATP v90"
+      ],
+      "adapter": "gap",
+      "default_status": "blocked",
+      "argv_templates": [],
+      "inputs": [
+        "Compatible approved ATP Tour and Grand Slam packages; two consecutive documented years with all four Slams; hashes and Edition plan"
+      ],
+      "scope": "Admin package selection/import; two full W52 seasons; eight exact Slam entry/Q/main/match/points/history proofs; Save/shutdown/reopen after Season 1; Season 3 Week 1.",
+      "limitations": [
+        "Synthetic Best14 or sparse native-calendar fixtures cannot satisfy this scenario."
+      ],
+      "blockers": [
+        "End-to-end imported eight-Slam acceptance is not established by the audited tools.",
+        "PR #2064 stopped at the first reopened cold Inspect; no second-season completion proof."
+      ]
+    },
+    {
+      "id": "fax_w61_reference",
+      "title": "Copied reference FAX W61 Admin season",
+      "required": true,
+      "requirements": [
+        "Master §31.3",
+        "Master §31.28",
+        "Master §31.41"
+      ],
+      "adapter": "gap",
+      "default_status": "blocked",
+      "argv_templates": [],
+      "inputs": [
+        "Functional editable copy of versioned FAX template; reference cohort and exact World Tour Edition plan"
+      ],
+      "scope": "One complete reference season through actual Admin flow, explicit Save/reopen and Season Transition.",
+      "limitations": [
+        "Legacy official-season profiler fixture and sparse W61 scenarios are bounded integration evidence."
+      ],
+      "blockers": [
+        "No verified full reference sporting input and corresponding complete Admin season proof at the audit pin."
+      ]
+    },
+    {
+      "id": "w80",
+      "title": "W80 nonstandard calendar integration",
+      "required": true,
+      "requirements": [
+        "Master §31.37",
+        "Master §31.41"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "pytest",
+          "-vv",
+          "--maxfail=1",
+          "--durations=10",
+          "tests/api/test_native_full_simulation_tasks.py::test_native_task_actual_match_points_all_weeks_and_real_season_rollover[w80]"
+        ],
+        [
+          "{python}",
+          "scripts/native_tour_browser_acceptance.py",
+          "--root",
+          "{output}/w80-browser",
+          "--width",
+          "80",
+          "--offset",
+          "80",
+          "--players",
+          "1000"
+        ]
+      ],
+      "inputs": [
+        "Native synthetic fixed-W80 fixture; Chromium; isolated SQLite",
+        "CHROME_BIN must point to an actual Chromium/Chrome executable as in the existing workflow; Playwright installation alone is not this environment contract."
+      ],
+      "scope": "Real native worker calendar boundary plus 1,000-player W80 Admin browser coverage.",
+      "limitations": [
+        "The worker fixture is sparse sporting coverage; it is not FAX or ATP reference evidence."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "calendar_extension",
+      "title": "Calendar compatibility and Run-wide extension",
+      "required": true,
+      "requirements": [
+        "Master §31.37",
+        "Master §31.41"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "pytest",
+          "-vv",
+          "--maxfail=1",
+          "--durations=10",
+          "tests/api/test_run_calendar_extension_commit_api.py",
+          "tests/api/test_calendar_sporting_horizon_extension.py",
+          "tests/api/test_native_final_week_closing.py"
+        ]
+      ],
+      "inputs": [
+        "Isolated versioned original/fork Runs; exact calendar and Saved fixture identities"
+      ],
+      "scope": "Run-wide extension, existing history/replay, cold restart and terminal-week continuation.",
+      "limitations": [
+        "Map remaining §31.37 conversion, age, W-expiry, legacy-metadata and incompatible-import cases separately before closing the whole requirement."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "history_scope_corruption",
+      "title": "Saved history reachability and corruption rejection",
+      "required": true,
+      "requirements": [
+        "Master §31.3",
+        "Master §31.37"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "pytest",
+          "-vv",
+          "--maxfail=1",
+          "tests/api/test_saved_revision_history_api.py"
+        ]
+      ],
+      "inputs": [
+        "Disposable original and fork Saved fixtures; source identities and immutable hashes"
+      ],
+      "scope": "Historical branch reachability, fail-closed lineage/hash/scope checks and restore; complements positive bootstrap equality.",
+      "limitations": [
+        "The six-stage bootstrap verifies positive persistence only; it does not replace this negative history suite."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "calendar_semantics",
+      "title": "Complete calendar boundary and compatibility mapping",
+      "required": true,
+      "requirements": [
+        "Master §31.37"
+      ],
+      "adapter": "gap",
+      "default_status": "blocked",
+      "argv_templates": [],
+      "inputs": [
+        "Exact W52/W61/W80, offset-1 and cross-year calendar fixtures; reviewed legacy metadata and import cases"
+      ],
+      "scope": "Roundtrip calendar conversions, birthday/year-based growth, W-based result expiry versus fixed weekly terms, absent/corrupt legacy metadata and incompatible import rejection.",
+      "limitations": [
+        "The extension and sparse rollover commands do not close this complete requirement."
+      ],
+      "blockers": [
+        "Precise test-node and evidence adapter mapping for all §31.37 boundaries is pending the next calendar layer."
+      ]
+    },
+    {
+      "id": "manual_pair_browser",
+      "title": "Manual two-player Admin match browser flow",
+      "required": true,
+      "requirements": [
+        "Master §31.3 PAQ-003",
+        "Master §31.41"
+      ],
+      "adapter": "gap",
+      "default_status": "blocked",
+      "argv_templates": [],
+      "inputs": [
+        "Pinned built frontend and production API; same manually authored pair; Chromium"
+      ],
+      "scope": "Admin UI creates two manual players, simulates their match and explicitly saves, with authentic backend evidence.",
+      "limitations": [
+        "Existing frozen browser covers empty Run; source HTTP bootstrap covers actual pair and match. Their union does not claim that the manual pair was authored through Chromium."
+      ],
+      "blockers": [
+        "A combined manual-pair browser adapter is not yet attached to the release matrix."
+      ]
+    },
+    {
+      "id": "full_backend",
+      "title": "Full backend regression except separately listed long seasons",
+      "required": true,
+      "requirements": [
+        "docs/PRE_ALPHA_TEST_POLICY.md: Internal release / checkpoint"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "pytest",
+          "--durations=20",
+          "-m",
+          "not long_season"
+        ]
+      ],
+      "inputs": [
+        "Pinned runtime and test dependencies; explicit acceptance event prevents PR-only filtering"
+      ],
+      "scope": "Exact backend scope of full-test-suite.yml; long-season rows below are independently mandatory.",
+      "limitations": [
+        "A green Full Test Suite workflow alone does not close complete backend regression."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "backend_long_w52",
+      "title": "Full regression: two-season archive W52",
+      "required": true,
+      "requirements": [
+        "docs/PRE_ALPHA_TEST_POLICY.md: Internal release / checkpoint"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "pytest",
+          "-vv",
+          "--maxfail=1",
+          "--durations=10",
+          "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w52]"
+        ]
+      ],
+      "inputs": [
+        "Native global-slot fixture; every actual week and explicit Save; separate isolated SQLite"
+      ],
+      "scope": "Two closed seasons, real matches, rankings, historical archive/comparison, extension and restart; separate 300-minute job.",
+      "limitations": [
+        "Two synthetic Editions per season do not certify real ATP packages or reference FAX."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "backend_long_w61",
+      "title": "Full regression: two-season archive W61",
+      "required": true,
+      "requirements": [
+        "docs/PRE_ALPHA_TEST_POLICY.md: Internal release / checkpoint"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "pytest",
+          "-vv",
+          "--maxfail=1",
+          "--durations=10",
+          "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w61]"
+        ]
+      ],
+      "inputs": [
+        "Native global-slot fixture; every actual week and explicit Save; separate isolated SQLite"
+      ],
+      "scope": "Two closed seasons, real matches, rankings, historical archive/comparison, extension and restart; separate 300-minute job.",
+      "limitations": [
+        "Two synthetic Editions per season do not certify real ATP packages or reference FAX."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "backend_long_w80",
+      "title": "Full regression: two-season archive W80",
+      "required": true,
+      "requirements": [
+        "docs/PRE_ALPHA_TEST_POLICY.md: Internal release / checkpoint"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "pytest",
+          "-vv",
+          "--maxfail=1",
+          "--durations=10",
+          "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w80]"
+        ]
+      ],
+      "inputs": [
+        "Native global-slot fixture; every actual week and explicit Save; separate isolated SQLite"
+      ],
+      "scope": "Two closed seasons, real matches, rankings, historical archive/comparison, extension and restart; separate 300-minute job.",
+      "limitations": [
+        "Two synthetic Editions per season do not certify real ATP packages or reference FAX."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "frontend_full",
+      "title": "Complete frontend tests and build",
+      "required": true,
+      "requirements": [
+        "docs/PRE_ALPHA_TEST_POLICY.md: Internal release / checkpoint"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "npm",
+          "--prefix",
+          "web",
+          "ci",
+          "--ignore-scripts"
+        ],
+        [
+          "npm",
+          "--prefix",
+          "web",
+          "test"
+        ],
+        [
+          "npm",
+          "--prefix",
+          "web",
+          "run",
+          "build"
+        ]
+      ],
+      "inputs": [
+        "Pinned Node runtime and web/package-lock.json; installed version recorded with the attempt"
+      ],
+      "scope": "Complete frontend suite and compilation.",
+      "limitations": [
+        "Component tests do not replace actual production Chromium acceptance."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "shell_1000",
+      "title": "Release Shell browser with 1,000 players",
+      "required": true,
+      "requirements": [
+        "docs/PRE_ALPHA_TEST_POLICY.md: Separate shell contracts from population scale",
+        "Master §31.3",
+        "Master §31.41"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "web/acceptance/prealpha_shell_browser_smoke.py",
+          "--population-size",
+          "1000",
+          "--base-url",
+          "http://127.0.0.1:5173",
+          "--api-url",
+          "http://127.0.0.1:8001",
+          "--artifacts",
+          "{output}/shell-1000"
+        ]
+      ],
+      "inputs": [
+        "Production API started with scripts/admin_first_tournament_smoke.py --serve on port 8001; actual Vite app on 5173; Chromium; disposable run root",
+        "CHROME_BIN must point to an actual Chromium/Chrome executable as in the existing workflow; Playwright installation alone is not this environment contract."
+      ],
+      "scope": "Existing Admin shell contracts at the explicitly required checkpoint population scale.",
+      "limitations": [
+        "Default workflow population 64 is iteration evidence, not this 1,000-player pass.",
+        "Application servers must be started as in prealpha-shell-browser.yml."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "export_full",
+      "title": "Full archive selection and dependencies",
+      "required": true,
+      "requirements": [
+        "Master §24.1",
+        "Master §31.41"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "pytest",
+          "-vv",
+          "--maxfail=1",
+          "--durations=10",
+          "tests/api/test_full_run_archive_api.py"
+        ]
+      ],
+      "inputs": [
+        "Saved-v2 source with every Branch; independent empty target database"
+      ],
+      "scope": "All-Branch full export, dependency history, stale/dirty source rejection and cold roundtrip.",
+      "limitations": [
+        "PR #2055 copy/replace changes are owned separately and require their own final-head evidence."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "export_custom",
+      "title": "Custom export selection and dependencies",
+      "required": true,
+      "requirements": [
+        "Master §24.1",
+        "Master §31.41"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "pytest",
+          "-vv",
+          "--maxfail=1",
+          "--durations=10",
+          "tests/api/test_custom_run_archive_api.py"
+        ],
+        [
+          "{python}",
+          "web/acceptance/saved_branch_archive_import_browser.py",
+          "--custom",
+          "--root",
+          "work/release-custom-{attempt_id}"
+        ]
+      ],
+      "inputs": [
+        "Selected Saved Branches with shared lineage; independent target; Chromium",
+        "Fresh safe attempt_id; these tools require direct work/<case-name> roots. Copy resulting artifacts into the attempt evidence directory."
+      ],
+      "scope": "Selected scope, deduplicated required history, foreign-ID rejection and actual custom browser recovery.",
+      "limitations": [
+        "Broader new copy/replacement profiles are not inferred from this original-identity scope."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "export_compact",
+      "title": "Compact Saved snapshot selection and validation",
+      "required": true,
+      "requirements": [
+        "Master §24.1",
+        "Master §31.41"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "web/acceptance/compact_snapshot_export_browser.py",
+          "--root",
+          "work/release-compact-{attempt_id}"
+        ]
+      ],
+      "inputs": [
+        "Saved Branch fixture; Chromium; isolated source",
+        "Fresh safe attempt_id; these tools require direct work/<case-name> roots. Copy resulting artifacts into the attempt evidence directory."
+      ],
+      "scope": "Actual compact browser download and standalone content/dependency validation.",
+      "limitations": [
+        "A compact snapshot is not the independent full-archive recovery requirement."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "independent_recovery",
+      "title": "Independent full-archive recovery and restart",
+      "required": true,
+      "requirements": [
+        "Master §24.2",
+        "Master §31.41"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "pytest",
+          "-vv",
+          "--maxfail=1",
+          "--durations=10",
+          "tests/api/test_full_run_archive_api.py::test_full_archive_cold_roundtrip_saved_v2_includes_every_branch"
+        ],
+        [
+          "{python}",
+          "web/acceptance/saved_branch_archive_import_browser.py",
+          "--root",
+          "work/release-import-{attempt_id}"
+        ]
+      ],
+      "inputs": [
+        "Full Saved archive; source database removed; new target database/process; Chromium",
+        "Fresh safe attempt_id; these tools require direct work/<case-name> roots. Copy resulting artifacts into the attempt evidence directory."
+      ],
+      "scope": "Cold recovery of all retained Branches and exact sporting replay, followed by restart.",
+      "limitations": [
+        "Evidence must retain target isolation and original source/export identities; source caches are not recovery evidence."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "fax_input_readiness",
+      "title": "Reference FAX input readiness",
+      "required": true,
+      "requirements": [
+        "Master §31.28",
+        "docs/PRE_ALPHA_FAX_ACCEPTANCE_PROFILE.md"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "pytest",
+          "-vv",
+          "--maxfail=1",
+          "--durations=10",
+          "tests/api/test_pre_alpha_fax_reference_preview_api.py",
+          "tests/api/test_pre_alpha_fax_reference_preparation_api.py"
+        ]
+      ],
+      "inputs": [
+        "Editable copied 50-season FAX configuration; >=1,000 initial non-retired players; 80 World Tour Editions; complete points"
+      ],
+      "scope": "Actual reference preparation and explicit readiness/blocker evidence.",
+      "limitations": [
+        "This command validates the preparation contract, not completion of a release Run.",
+        "Expected unresolved-policy rejection in a test does not make the real release input ready."
+      ],
+      "blockers": []
+    },
+    {
+      "id": "fax_signed_season_audit",
+      "title": "Audit already played Signed FAX seasons",
+      "required": true,
+      "requirements": [
+        "Master §31.28",
+        "docs/NATIVE_SIGNED_SEASON_EVIDENCE_GATE_2026_11_01.md"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "tools/audit_native_signed_seasons.py",
+          "--base-url",
+          "{base_url}",
+          "--run",
+          "{run_id}",
+          "--branch",
+          "{branch_id}",
+          "--required-seasons",
+          "25",
+          "--minimum-completed-editions",
+          "80",
+          "--output",
+          "{output}/signed-seasons.json"
+        ]
+      ],
+      "inputs": [
+        "Running production backend with completed Saved Run; reviewed exact 25-season reference Edition plan"
+      ],
+      "scope": "GET-only Signed season/Records reconciliation and stable Saved HEAD; scoped audit only.",
+      "limitations": [
+        "At the audit pin, minimum count is not exact reference Edition identity or World Tour classification."
+      ],
+      "blockers": [
+        "Exact-Edition plan support in PR #2053 is unmerged; classification and initial cohort require independent evidence."
+      ]
+    },
+    {
+      "id": "fax_25_seasons",
+      "title": "Reference FAX endurance: 25 complete seasons",
+      "required": true,
+      "requirements": [
+        "Master §31.3",
+        "Master §31.28",
+        "Master §31.37",
+        "Master §31.41"
+      ],
+      "adapter": "gap",
+      "default_status": "blocked",
+      "argv_templates": [],
+      "inputs": [
+        "Functional reviewed FAX input; >=1,000 non-retired initial players; exact 80 World Tour Editions per season; input/configuration digests"
+      ],
+      "scope": "2000/01 through 2024/25, each 61 weeks, including Season 25 closure; actual Editions, lifecycle/generations, Save/load, history integrity, time, peak RAM and storage growth.",
+      "limitations": [
+        "S25 start, week counters or 80 arbitrary Editions cannot satisfy completion.",
+        "The 50-season configuration remains available for extended validation."
+      ],
+      "blockers": [
+        "Complete release driver and functional reference input are not yet established.",
+        "No automatic repair, sporting approval or policy invention is permitted to force completion."
+      ]
+    },
+    {
+      "id": "windows_reference_comparison",
+      "title": "Windows reference early/late comparable load",
+      "required": true,
+      "requirements": [
+        "Master §31.41",
+        "docs/PRE_ALPHA_PERFORMANCE_MEASUREMENT_V1.md"
+      ],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "scripts/measure_saved_v2_growth.py",
+          "case",
+          "--storage",
+          "saved_v2",
+          "--players",
+          "1000",
+          "--width",
+          "52",
+          "--weeks",
+          "4",
+          "--root",
+          "work/release-ref-early-{attempt_id}"
+        ],
+        [
+          "{python}",
+          "scripts/measure_saved_v2_growth.py",
+          "case",
+          "--storage",
+          "saved_v2",
+          "--players",
+          "1000",
+          "--width",
+          "52",
+          "--root",
+          "work/release-ref-season-{attempt_id}"
+        ],
+        [
+          "{python}",
+          "scripts/measure_saved_v2_growth.py",
+          "compare",
+          "work/release-ref-early-{attempt_id}",
+          "work/release-ref-season-{attempt_id}"
+        ]
+      ],
+      "inputs": [
+        "Windows reference: four CPU cores, 8 GB RAM, SSD; exact hardware/power/runtime/dependencies; repeated matched workload/input identities",
+        "Fresh safe attempt_id; these tools require direct work/<case-name> roots. Copy resulting artifacts into the attempt evidence directory."
+      ],
+      "scope": "Ordinary week, explicit Save, first open after restart, process peak memory and DB/WAL growth at comparable early/later load.",
+      "limitations": [
+        "Run one case at a time and repeat at least twice with fresh output roots.",
+        "Record actual SSD/power details via --hardware-note; keep Python heap separate from process memory.",
+        "Measurements do not invent release thresholds; hosted diagnostics are not reference-machine acceptance."
+      ],
+      "blockers": [
+        "Reference-machine availability and comparable later-history measurement remain pending."
+      ]
+    }
+  ],
+  "historical_evidence": [
+    {
+      "pr": 1942,
+      "source_sha": "ee32fd7f816dbb80b43a8bb799f4f2b7444ea9d2",
+      "status": "open_draft_diagnostic",
+      "scenario_ids": [
+        "windows_reference_comparison",
+        "fax_25_seasons"
+      ],
+      "scope": "Cross-platform giant diagnostic; distinct pins, workload and hardware.",
+      "limitation": "Not release-gate or reference-PC completion evidence."
+    },
+    {
+      "pr": 2053,
+      "source_sha": "fa2249827e78a54428a1e1f45e4515cd856ef0e6",
+      "status": "unmerged_scoped_checks_passed",
+      "scenario_ids": [
+        "fax_signed_season_audit",
+        "fax_25_seasons"
+      ],
+      "scope": "Reviewed exact Edition identity/week plan for already Signed seasons.",
+      "limitation": "No simulation, World Tour category or cohort proof; evidence belongs only to its own head."
+    },
+    {
+      "pr": 2055,
+      "source_sha": "887469b3614c085cf1c6f49a7a595b3a14aee611",
+      "status": "active_draft_final_head_checks_pending_at_audit",
+      "scenario_ids": [
+        "export_full",
+        "export_custom",
+        "independent_recovery"
+      ],
+      "scope": "Active separate archive copy/restore implementation.",
+      "limitation": "No production code imported into this catalog; older passing heads are not current candidate passes."
+    },
+    {
+      "pr": 2064,
+      "source_sha": "3cc1848fefd0217b0a49ccda8a2275bd904db2eb",
+      "status": "failed_cold_inspect_incomplete_second_season",
+      "scenario_ids": [
+        "atp_w52_eight_slams"
+      ],
+      "scope": "Synthetic ATP Best14 two-season continuation; W01 1991 Save/hash steps completed.",
+      "limitation": "First reopened Inspect exceeded 120-second HTTP limit; no W01 1992 or eight-Slam proof."
+    }
+  ]
+}

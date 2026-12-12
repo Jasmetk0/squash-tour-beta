@@ -35,7 +35,7 @@
 | `hamburg` | Hamburg | Hamburg | Masters Series | 2000-05-15 – 2000-05-21 | @@STATUS:hamburg@@ |
 | `poertschach_2008` | St. Pölten | St. Pölten | International Series | 2000-05-22 – 2000-05-28 | @@STATUS:poertschach_2008@@ |
 | `halle` | Halle | Halle | International Series | 2000-06-12 – 2000-06-18 | @@STATUS:halle@@ |
-| `queens_club` | London | London | International Series | 2000-06-12 – 2000-06-18 | @@STATUS:queens_club@@ |
+| `queens_club` | [Queen's Club](REAL_TENNIS_TOURNAMENT_REGISTER.md#queens-club-2000) | London | International Series | 2000-06-12 – 2000-06-18 | @@STATUS:queens_club@@ |
 | `eastbourne` | Nottingham | Nottingham | International Series | 2000-06-19 – 2000-06-25 | @@STATUS:eastbourne@@ |
 | `s_hertogenbosch` | 's-Hertogenbosch | 's-Hertogenbosch | International Series | 2000-06-19 – 2000-06-25 | @@STATUS:s_hertogenbosch@@ |
 | `bastad` | Båstad | Båstad | International Series | 2000-07-10 – 2000-07-16 | @@STATUS:bastad@@ |
@@ -62,7 +62,7 @@
 | `toulouse_2000` | Toulouse | Toulouse | International Series | 2000-10-16 – 2000-10-22 | @@STATUS:toulouse_2000@@ |
 | `basel` | Basel | Basel | International Series | 2000-10-23 – 2000-10-29 | @@STATUS:basel@@ |
 | `moscow` | Moscow | Moscow | International Series | 2000-10-23 – 2000-10-29 | @@STATUS:moscow@@ |
-| `stuttgart_indoor_masters` | Stuttgart | Stuttgart | Masters Series | 2000-10-30 – 2000-11-05 | @@STATUS:stuttgart_indoor_masters@@ |
+| `stuttgart_indoor_masters` | [Stuttgart](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-indoor-masters-2000) | Stuttgart | Masters Series | 2000-10-30 – 2000-11-05 | @@STATUS:stuttgart_indoor_masters@@ |
 | `montpellier` | Lyon | Lyon | International Series | 2000-11-06 – 2000-11-12 | @@STATUS:montpellier@@ |
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | International Series | 2000-11-06 – 2000-11-12 | @@STATUS:st_petersburg@@ |
 | `paris_masters` | Paris | Paris | Masters Series | 2000-11-13 – 2000-11-19 | @@STATUS:paris_masters@@ |

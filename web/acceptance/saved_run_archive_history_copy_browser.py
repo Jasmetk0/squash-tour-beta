@@ -22,7 +22,9 @@ from scripts.native_tour_browser_acceptance import stop_process, wait_http
 from tests.api.test_player_generation_calendar_gate import _dump
 from tests.api.test_run_archive_copy_api import _install_original
 from tests.api.test_saved_revision_history_api import ApiServer
-from tests.support.run_archive_standalone_history_copy import create_standalone_history_sources
+from tests.support.run_archive_standalone_history_copy import (
+    create_standalone_history_sources, save_current_viewer,
+)
 from web.acceptance.run_archive_copy_browser import CopyBrowserContext
 from web.acceptance.run_archive_standalone_history_copy_browser import (
     exercise_standalone_history_copy, report_history_phase, write_history_archives,
@@ -165,9 +167,15 @@ def _exercise_browser(browser, source, paths, target):
 def _run_acceptance(root):
     source, paths = _create_source(root)
     with _running_apps(root) as target:
-        report_history_phase("cold-import original shared-viewer Run through real HTTP")
-        _install_original(SimpleNamespace(base_url=target.api), source["archives"]["shared_viewer"])
-        report_history_phase("original Run restored; start actual Chromium copy review")
+        report_history_phase("cold-import older history, then create its genuine newer Viewer Save")
+        server = SimpleNamespace(base_url=target.api)
+        _install_original(server, source["archives"]["owned_viewer"])
+        # The old cold-import receipt keeps its full original roster. A later
+        # real Save can then be removed without deleting receipt-owned history.
+        save_current_viewer(
+            server, source["run_id"], source["match_branch_id"], source["empty_branch_id"],
+        )
+        report_history_phase("original Run advanced by Save; start actual Chromium copy review")
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
             try:

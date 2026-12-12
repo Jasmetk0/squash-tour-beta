@@ -2,7 +2,7 @@
 import type {
   RunRestoreBinding, RunRestoreConfirmRequest, RunRestorePreparation, RunRestorePrepareRequest,
   RunRestoreReceipt, RunRestoreReturnPreview, RunRestoreReturnPreviewRequest, RunRestoreReturnRequest,
-  RunRestoreReview
+  RunRestoreProfile, RunRestoreReview
 } from '../api/runRestoreOperationsContract'
 import {RUN_RESTORE_PRESERVED_AREAS} from '../api/runRestoreOperationsContract'
 import type {ArchiveComparisonRevisionSide, SameRunArchiveComparison} from '../api/runBranchArchiveComparisonContract'
@@ -97,6 +97,13 @@ export function restorePreparation(): RunRestorePreparation {
       preserved_areas: [...RUN_RESTORE_PRESERVED_AREAS], working_draft: 'reset_to_clean_archive_heads',
       same_run_comparison: restoreComparison()}
   }
+}
+/** Profile-specific wire evidence; the real matching baseline is exercised by HTTP/SQLite tests. */
+export function restoreProfilePreparation(profile: RunRestoreProfile): RunRestorePreparation {
+  const preparation = restorePreparation()
+  const fingerprint = profile === 'metadata_existing_run_restore.v1' ? restorePreviewFingerprint :
+    '6f29776989e981e066df48f747853c8d603f1161f36aebf4be40c6868f9bddea'
+  return {...preparation, preview: {...preparation.preview, profile, preview_fingerprint: fingerprint}}
 }
 export function restoreConfirmRequest(): RunRestoreConfirmRequest {
   return {

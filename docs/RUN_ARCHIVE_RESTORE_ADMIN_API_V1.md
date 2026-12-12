@@ -10,11 +10,19 @@ PR checks; an earlier green head does not establish this candidate's result.
 ## Implemented boundary
 
 The Admin HTTP API composes the existing complete SQLite backup preparation,
-independent restore verification and explicit metadata Run replacement/return.
-The [closed metadata profile](RUN_ARCHIVE_METADATA_RESTORE_V1.md) is unchanged:
-ordinary custom-local Runs with empty initial content and genuine supported
-Viewer-selection Saved history. Both recorded Saved storage formats are retained.
-Sporting, native, Task, legacy, checkpoint and unknown state remain blocked.
+independent restore verification and explicitly confirmed Run replacement/return.
+The [closed metadata profile](RUN_ARCHIVE_METADATA_RESTORE_V1.md) is unchanged.
+A separate [same-original-match profile](RUN_ARCHIVE_STANDALONE_RESTORE_V1.md)
+retains the identical original standalone match and complete ordinary Branch
+roster while allowing supported later Viewer Saved history to differ. Both
+recorded Saved storage formats are retained. General sporting replacement,
+native, Task, legacy, checkpoint and unknown state remain blocked.
+
+The server selects the profile from the verified archive and binds it into the
+existing closed review and external consent hash. No request accepts a profile
+selector; original metadata hashes, routes, operation records and request schemas
+remain unchanged. The CS/EN panel displays the verified scope after preparation
+and reload. See the same-match contract for physical runtime and restart proof.
 
 The existing archive import/copy preview is unchanged. Preparing recovery is a
 separate explicit action because it writes evidence to the server's filesystem.
@@ -199,4 +207,6 @@ The [UI acceptance contract](RUN_ARCHIVE_RESTORE_ADMIN_UI_V1.md) extends the
 existing full archive Chromium flow with actual metadata replacement/return,
 reload, exact retry and cold process restart. Existing custom, shared-history
 and cross-Run acceptance remain compatibility evidence. The closed metadata
-profile and broader release gates are unchanged.
+profile and broader release gates are unchanged. The independent standalone
+history job now exercises same-match replacement and return over its existing
+source, copies and real original replay.

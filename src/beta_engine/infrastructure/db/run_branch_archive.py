@@ -839,13 +839,8 @@ def _install_allocator(session, archive, existing_run):
     current.next_run_local_id = max(current.next_run_local_id, archive.allocator)
 
 
-def install_archive(repository, session, archive, *, existing_run=None):
-    """Caller owns transaction; every failure, including receipts, rolls back."""
-    _validate_run_envelope(archive)
-    if existing_run is not None:
-        from beta_engine.domain.run_archive_copy_metadata_source import validate_metadata_copy_source
-
-        validate_metadata_copy_source(archive)
+def _install_archive_rows(session, archive, existing_run):
+    """Fixed identity/history writer shared by separately checked install paths."""
     run, run_id = archive.run, archive.run.run_id
     _install_run(session, run, existing_run)
     for b in archive.branches:
@@ -878,6 +873,17 @@ def install_archive(repository, session, archive, *, existing_run=None):
         session, run_id=run_id, records=prospect_records(archive.revisions)
     )
     session.flush()
+
+
+def install_archive(repository, session, archive, *, existing_run=None):
+    """Caller owns transaction; every failure, including receipts, rolls back."""
+    _validate_run_envelope(archive)
+    if existing_run is not None:
+        from beta_engine.domain.run_archive_copy_metadata_source import validate_metadata_copy_source
+
+        validate_metadata_copy_source(archive)
+    _install_archive_rows(session, archive, existing_run)
+    run_id = archive.run.run_id
     # Validate ALL actual immutable rows/owners/physical proofs BEFORE activating
     # any live component. Import never invents a new simulation authority.
     for b in archive.branches:
@@ -933,6 +939,39 @@ def install_archive(repository, session, archive, *, existing_run=None):
         repository._validated_branch_revision_lineage_in_session(
             session=session, branch=session.get(RunBranchModel, b.branch_id)
         )
+
+
+def install_same_match_history(repository, session, archive, *, existing_run):
+    """Install only history after proving the retained original standalone runtime.
+
+    The caller has reviewed the complete current/source graph and owns the same
+    writer transaction. The ordinary existing-Run entry remains metadata-only.
+    This entry independently checks every retained physical sporting row and
+    never invokes component installation.
+    """
+    from beta_engine.infrastructure.db.run_restore_projection_writer import validate_installed_history
+    from beta_engine.infrastructure.db.run_restore_standalone_runtime import (
+        read_runtime_tables, require_runtime_unchanged, require_standalone,
+        validate_live_heads, validate_runtime_tables, validate_standalone_source,
+    )
+
+    _validate_run_envelope(archive)
+    validate_standalone_source(archive)
+    require_standalone(existing_run is not None, "runs", "Same-match history requires its existing Run")
+    connection = session.connection().connection.driver_connection
+    retained = read_runtime_tables(connection, archive.run.run_id)
+    validate_runtime_tables(retained, archive)
+    # The caller captured both sets of HEADs before DELETE. Empty Entry stores
+    # require actual Branch rows, so repeat their production capture after the
+    # fixed history writer restores those rows; the raw runtime proof is usable
+    # even inside this transaction's temporary metadata gap.
+    _install_archive_rows(session, archive, existing_run)
+    for revision in archive.revisions:
+        validate_components(decode(revision.payload_json),
+                            run_id=archive.run.run_id, branch_id=revision.branch_id)
+    validate_installed_history(repository, session, archive.run.run_id)
+    validate_live_heads(session, archive)
+    require_runtime_unchanged(retained, read_runtime_tables(connection, archive.run.run_id))
 
 
 def validate_in_isolated_database(archive):

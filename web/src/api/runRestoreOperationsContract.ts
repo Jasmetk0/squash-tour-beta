@@ -7,9 +7,12 @@ import type {
   ArchiveComparisonRevisionSide
 } from './runBranchArchiveComparisonContract'
 
+export type RunRestoreProfile =
+  | 'metadata_existing_run_restore.v1'
+  | 'standalone_same_match_existing_run_restore.v1'
 export type RunRestoreReview = Readonly<{
   schema_version: 'run_existing_restore_review.v1'
-  profile: 'metadata_existing_run_restore.v1'
+  profile: RunRestoreProfile
   run_id: string
   preparation_fingerprint: string
   archive_digest: string
@@ -151,7 +154,8 @@ const timestamp: Predicate = value => {
 }
 const reviewRules: Rules<RunRestoreReview> = {
   schema_version: literal('run_existing_restore_review.v1'),
-  profile: literal('metadata_existing_run_restore.v1'),
+  profile: value => value === 'metadata_existing_run_restore.v1' ||
+    value === 'standalone_same_match_existing_run_restore.v1',
   run_id: identity, preparation_fingerprint: hash, archive_digest: hash, backup_sha256: hash,
   target_fingerprint: hash, candidate_fingerprint: hash, return_fingerprint: hash, reviewed_at: timestamp
 }

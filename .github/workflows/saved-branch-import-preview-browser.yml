@@ -37,6 +37,8 @@ on:
       - 'tests/support/run_archive_standalone_history*.py'
       - 'tests/api/test_run_archive_standalone_history_copy_api.py'
       - 'tests/support/run_archive_standalone_copy.py'
+      - 'tests/support/run_restore_standalone.py'
+      - 'tests/api/test_run_restore_standalone_api.py'
       - '.github/workflows/saved-branch-import-preview-browser.yml'
       - '.github/requirements/saved-branch-browser.lock.txt'
   workflow_dispatch:
@@ -91,7 +93,7 @@ jobs:
           retention-days: 14
 
   standalone-history-copy:
-    name: Real Chromium / standalone history copy v2 and restart
+    name: Real Chromium / standalone copy, same-match restore and restart
     runs-on: ubuntu-latest
     timeout-minutes: 13
     env:
@@ -114,7 +116,7 @@ jobs:
             -r .github/requirements/saved-branch-browser.lock.txt
       - run: npm --prefix web ci --ignore-scripts
       - run: python -m playwright install --with-deps chromium
-      - name: Actual shared-root and Viewer-Save copies, both histories and cold replay
+      - name: Actual shared-root copies, same-match recovery and cold replay
         run: |
           timeout --signal=TERM --kill-after=10s 10m \
             python web/acceptance/saved_run_archive_history_copy_browser.py --root work/archive-history-copy-browser

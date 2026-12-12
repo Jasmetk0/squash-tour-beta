@@ -6,8 +6,11 @@ from dataclasses import dataclass
 
 from sqlalchemy import text
 
+from beta_engine.application.run_restore_command_profile import (
+    METADATA_RESTORE_ADAPTER, RunRestoreAdapter, RunRestoreReplacement, select_run_restore_adapter,
+)
 from beta_engine.domain.run_branch_archive import fail
-from beta_engine.domain.run_restore_command_receipt import PROFILE, REVIEW_SCHEMA
+from beta_engine.domain.run_restore_command_receipt import REVIEW_SCHEMA
 from beta_engine.infrastructure.db.commit_tracking import exclude_from_request_tracking
 from beta_engine.infrastructure.db.engine import (
     DatabaseSettings, create_session_factory, create_sqlite_engine,
@@ -15,19 +18,15 @@ from beta_engine.infrastructure.db.engine import (
 from beta_engine.infrastructure.db.repositories import SimulationPersistenceRepository
 from beta_engine.infrastructure.db.run_branch_archive_comparison import compare_same_run
 from beta_engine.infrastructure.db.run_restore_inventory import read_run_restore_inventory
-from beta_engine.infrastructure.db.run_restore_projection import read_metadata_projection
-from beta_engine.infrastructure.db.run_restore_replacement import (
-    MetadataReplacement, apply_metadata_replacement, return_metadata_projection,
-    review_metadata_replacement,
-)
 
 
 @dataclass(frozen=True)
 class CompiledRunRestoreReview:
     review: dict
-    replacement: MetadataReplacement
+    replacement: RunRestoreReplacement
     projection: object
     same_run_comparison: dict | None = None
+    adapter: RunRestoreAdapter = METADATA_RESTORE_ADAPTER
 
     @property
     def run_id(self):
@@ -58,23 +57,24 @@ def _require_captured_inventory(bundle, session):
 def _compile_in_session(bundle, repository, session, reviewed_at):
     check = bundle.budget.check
     before = _require_captured_inventory(bundle, session)
-    projection = read_metadata_projection(
+    adapter = select_run_restore_adapter(bundle.archive)
+    projection = adapter.read_projection(
         plain_connection(session), bundle.archive.run.run_id, check=check,
     )
-    replacement = MetadataReplacement(bundle.archive, reviewed_at)
-    scope = review_metadata_replacement(repository, session, replacement, check=check)
+    replacement = adapter.replacement_type(bundle.archive, reviewed_at)
+    scope = adapter.review_replacement(repository, session, replacement, check=check)
     if not scope["can_replace"]:
-        fail("unsupported_restore_profile", "This source/target pair is outside metadata recovery: " + str(scope["blockers"]))
+        fail("unsupported_restore_profile", f"This source/target pair is outside {adapter.scope_label}: " + str(scope["blockers"]))
     comparison = compare_same_run(repository, session, bundle.archive)
     check()
-    candidate = apply_metadata_replacement(repository, session, replacement, check=check)
+    candidate = adapter.apply_replacement(repository, session, replacement, check=check)
     check()
-    returned = return_metadata_projection(repository, session, projection, check=check)
+    returned = adapter.return_projection(repository, session, projection, check=check)
     check()
     manifest = bundle.manifest
     review = {
         "schema_version": REVIEW_SCHEMA,
-        "profile": PROFILE,
+        "profile": adapter.profile,
         "run_id": bundle.archive.run.run_id,
         "preparation_fingerprint": bundle.preparation.fingerprint,
         "archive_digest": bundle.archive.raw_digest,
@@ -84,11 +84,11 @@ def _compile_in_session(bundle, repository, session, reviewed_at):
         "return_fingerprint": returned.fingerprint,
         "reviewed_at": reviewed_at,
     }
-    return CompiledRunRestoreReview(review, replacement, projection, comparison)
+    return CompiledRunRestoreReview(review, replacement, projection, comparison, adapter=adapter)
 
 
 def compile_run_restore_review(bundle, *, reviewed_at):
-    """The actual production metadata writer runs only against the private clone.
+    """The selected production writer runs only against the private clone.
 
     The caller already independently restored and verified this file. No
     bootstrap or create_all may change the captured schema before comparison.

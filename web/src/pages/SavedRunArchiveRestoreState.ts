@@ -49,7 +49,7 @@ const definitivePreparationRejections = new Map([
 ])
 const definitiveCommandRejections = new Map([
   ['stale_restore_preview', 409], ['stale_restore_target', 409], ['operation_review_mismatch', 409],
-  ['confirmation_required', 400], ['invalid_restore_audit', 400],
+  ['confirmation_required', 400], ['invalid_restore_audit', 400], ['unsupported_restore_profile', 409],
   ['unsupported_metadata_restore', 409], ['restore_identity_conflict', 409],
   ['retired_restore_identity', 409], ['restore_already_returned', 409]
 ])

@@ -1,4 +1,4 @@
-# Admin controls for confirmed metadata Run recovery
+# Admin controls for confirmed Run recovery
 
 This slice continues Draft PR #2055 at
 `b17c4087b535f9454799883bd2b1a1c0c5cd4a6a`, with integration base
@@ -17,11 +17,14 @@ actual target conflict for that same Run ID. A matching display name alone
 does not offer replacement or reveal the other Run's Saved history.
 
 The existing [closed metadata profile](RUN_ARCHIVE_METADATA_RESTORE_V1.md)
-still governs both archive and target. Ordinary custom-local Runs with empty
-initial Saved content, ordinary shared ancestry and supported Viewer-selection
-Saves are supported. Sporting, native, Task, legacy, checkpoint and unknown
-state remain blocked. The UI does not widen that profile or infer eligibility
-from an archive name.
+remains unchanged. The separate
+[same-original-match profile](RUN_ARCHIVE_STANDALONE_RESTORE_V1.md) accepts
+supported Viewer Saved differences around an identical original standalone
+match and unchanged ordinary Branch roster. The verified review supplies the
+profile and its CS/EN scope text, including after reload without a File. Before
+preparation the UI describes both available boundaries without claiming either
+has passed. General sporting replacement, native, Task, legacy, checkpoint and
+unknown state remain blocked. Eligibility never follows from an archive name.
 
 The CS/EN controls provide:
 
@@ -115,7 +118,7 @@ reading, with no automatic command retry.
 
 Definitive rejection handling uses the backend's known status/code combinations.
 A preparation can fail after its backup has been published, for example when
-the source is outside the metadata profile. Its compact rejected record retains
+the source is outside both closed profiles. Its compact rejected record retains
 the original binding and publication observation. The UI can then offer another
 explicit preparation without claiming that the old backup was deleted.
 
@@ -123,8 +126,10 @@ A verified incomplete-preparation conflict likewise retains its original
 evidence. The server cannot complete that nonce by recapturing a different
 target; a new preparation requires an explicit user action and a new nonce.
 Network errors and uncertain publication do not automatically take that path.
-This distinction applies to preparation; it never releases an unresolved
-replacement/return as if a database rollback had been proven.
+For commands, only the existing known exact status/code/operation-ID combinations
+release a definitively rejected request. This includes a verified HTTP 409
+unsupported-profile rejection. A 503, another operation ID or malformed response
+retains the same pending request; publication evidence is never DB rollback proof.
 
 A historical successful receipt is evidence of that command. It does not assert
 that the target has stayed unchanged since then. Return-preview obtains the
@@ -160,6 +165,13 @@ The returned dirty Draft is checked through real history readers and original
 raw rows. It is not cleaned or saved merely to pass the full-export clean-Draft
 gate. Monotonic immutable nodes, spent identities and the allocator retain their
 existing recovery contract.
+
+The standalone-history job also reuses its original match and copies for the
+same-match prepare/confirm/restart/return flow. It checks unchanged raw sporting
+rows, actual stored replay under an empty global Viewer, the original dirty
+Draft and unrelated post-review changes. A lost actual return response is
+resolved by exact retry after process restart. See the dedicated profile
+contract for the complete scenario.
 
 The browser workflow watches the new owned API, client, panel and helper paths.
 Its previous commands, timeouts, custom archive scenario and independent

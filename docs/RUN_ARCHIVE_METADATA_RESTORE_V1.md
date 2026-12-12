@@ -9,7 +9,10 @@ Fast CI (80 preflight, 360 critical backend and 327 frontend cases), archive and
 cross-Run Chromium acceptance, CodeQL and CodeScene. API head
 `b17c4087b535f9454799883bd2b1a1c0c5cd4a6a` subsequently passed 449 critical
 backend, 80 preflight and 327 frontend cases and the same browser/code gates.
-The current UI iteration's execution evidence belongs to its own exact head.
+The CS/EN UI head `80fc3e637384719baa6bd603a5dbb9729cd235ce` then passed
+449 critical backend, 80 preflight and 443 frontend cases, both archive Chromium
+jobs, Cross-Run Chromium, CodeQL and CodeScene. Sonar reported advisory
+Reliability D. New candidate evidence belongs to its own exact head.
 Product authority: Master §24.2. The manual-pair diagnostic from #2087 and
 W30 tooling from #2093 are integrated unchanged; this feature does not
 implement their player or sporting flows.
@@ -28,7 +31,11 @@ return. The [CS/EN Admin controls](RUN_ARCHIVE_RESTORE_ADMIN_UI_V1.md) retain
 pending requests across reload and consume these endpoints. Existing archive
 comparison, independent copy and non-colliding import remain available. Sporting, native, Task, legacy,
 checkpoint and unrecognized state are outside this replacement profile.
-The production profile is `metadata_existing_run_restore.v1`.
+The production profile is `metadata_existing_run_restore.v1`. Its validator,
+writer and review bytes remain unchanged. The separate
+[same-original-match adapter](RUN_ARCHIVE_STANDALONE_RESTORE_V1.md) adds a closed
+scope for identical original standalone runtime; it does not broaden this
+metadata profile.
 
 Both incoming archive and current target must pass the closed metadata adapter:
 an ordinary custom-local Run, empty initial Saved content, ordinary Branches

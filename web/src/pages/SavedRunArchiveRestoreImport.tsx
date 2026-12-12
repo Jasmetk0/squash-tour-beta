@@ -55,6 +55,13 @@ function StoredOperations({state, l, disabled}: ViewProps): JSX.Element | null {
     </select></label>
   </section>
 }
+function RecoveryScope({state, l}: ViewProps): JSX.Element {
+  const record = state.pending.record
+  if (!record) return <p>{l.scope}</p>
+  if (!('binding' in record)) return <p>{l.scope}</p>
+  const profile = record.binding.review.profile
+  return <p data-restore-profile={profile}>{l.scopes[profile]}</p>
+}
 function OperationIdentity({state, l}: ViewProps): JSX.Element | null {
   const record = state.pending.record
   if (!record) return null
@@ -222,7 +229,7 @@ export function SavedRunArchiveRestoreImport(props: SavedRunArchiveRestoreProps)
   return <section className="run-home-status-block" aria-label={l.title}
     data-restore-state={viewState(state)} data-operation-id={recordIdentity(state.pending.record)}>
     <h3>{l.title}</h3>
-    <p>{l.scope}</p><p>{l.backup}</p><p>{l.draft}</p>
+    <RecoveryScope {...view}/><p>{l.backup}</p><p>{l.draft}</p>
     <StoredOperations {...view}/>
     <OperationIdentity {...view}/>
     <RecoveryFeedback {...view}/>

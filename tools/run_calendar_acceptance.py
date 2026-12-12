@@ -12,7 +12,8 @@ import subprocess
 import traceback
 
 from tools.release_calendar_plan import (
-    ACCEPTANCE_EVENT, COMPONENTS, RESTART_SECONDS, build_argv, build_restart_argv,
+    ACCEPTANCE_EVENT, COLLECT_SECONDS, COMPONENTS, RESTART_SECONDS,
+    build_argv, build_collect_argv, build_restart_argv,
 )
 from tools.release_evidence import (
     ROOT, CommandSpec, artifact, environment, prepare_output, run_command,
@@ -129,10 +130,24 @@ class CalendarComponent:
         self.persist()
         return entry["status"] == "passed"
 
+    def collect(self) -> None:
+        if not self.plan.get("collect_only"):
+            return
+        from tools.release_calendar_collection import validate_collection
+
+        argv = build_collect_argv(self.component_id, sys.executable, self.output)
+        if not self.command("collect", argv, COLLECT_SECONDS):
+            raise ValueError("Calendar collection failed; inspect collect.log")
+        validate_collection(self.output / "collect.log", self.plan["selectors"])
+        self.report["evidence"]["collection"] = artifact(
+            self.output, self.output / "collect.log")
+        self.persist()
+
     def run(self) -> int:
         try:
             self.report["input"] = source_input(self.component_id, self.sha, self.output)
             self.persist()
+            self.collect()
             if not self.command("main", build_argv(self.component_id, sys.executable, self.output),
                                 self.plan["timeout_seconds"]):
                 raise ValueError("The existing acceptance command failed; inspect main.log")

@@ -1,9 +1,13 @@
-/** Product wording for the currently supported metadata-only replacement profile. */
+/** Product wording for server-verified existing-Run recovery profiles. */
 export const restoreTexts = {
   en: {
     title: 'Restore existing Run',
     savedOperations: 'Retained recovery operations', selectOperation: 'Select a retained operation',
-    scope: 'Replace the same Run from a complete, verified Saved Run archive. This profile supports metadata, ordinary Branches and Viewer selection history. Sporting and Task history are not supported.',
+    scope: 'Restore the same Run from a complete, verified Saved Run archive. The server checks either metadata history or the same original manual standalone match with unchanged ordinary Branches and later Viewer selection Saves. Different matches, native forks and Task history are not supported.',
+    scopes: {
+      'metadata_existing_run_restore.v1': 'Replace the same Run from a complete, verified Saved Run archive. This profile supports metadata, ordinary Branches and Viewer selection history. Sporting and Task history are not supported.',
+      'standalone_same_match_existing_run_restore.v1': 'Restore Saved history around the same original manual standalone match and the same ordinary Branch roster. Only later Viewer selection Saves may differ. The verified match input, result, logs and sporting state stay unchanged. Different matches, native forks and Task history are not supported.'
+    },
     backup: 'Preparation creates and independently checks a complete database safety backup. The confirmed operation replaces only this Run. Local follow and notification preferences, consumed identities and other Runs are preserved.',
     draft: 'Replacement resets this Run’s Working Draft to the archived Saved heads. A confirmed return restores its original history and Working Draft, provided this Run has not changed since replacement.',
     prepare: 'Prepare backup and restore review', refresh: 'Refresh restore review',
@@ -34,7 +38,11 @@ export const restoreTexts = {
   cs: {
     title: 'Obnova existujícího Runu',
     savedOperations: 'Uchované operace obnovy', selectOperation: 'Vybrat uchovanou operaci',
-    scope: 'Nahrazení stejného Runu z úplného ověřeného archivu Saved Run. Tento profil podporuje metadata, běžné Branche a historii výběru Vieweru. Sportovní historie a historie Tasků nejsou podporované.',
+    scope: 'Obnova stejného Runu z úplného ověřeného archivu Saved Run. Server ověří historii metadat, nebo tentýž původní ruční standalone zápas se stejnými běžnými větvemi a pozdějšími Saved výběry Vieweru. Jiné zápasy, nativní forky a historie Tasků nejsou podporované.',
+    scopes: {
+      'metadata_existing_run_restore.v1': 'Nahrazení stejného Runu z úplného ověřeného archivu Saved Run. Tento profil podporuje metadata, běžné Branche a historii výběru Vieweru. Sportovní historie a historie Tasků nejsou podporované.',
+      'standalone_same_match_existing_run_restore.v1': 'Obnova Saved historie kolem téhož původního ručního standalone zápasu se stejnou sadou běžných větví. Lišit se mohou jen pozdější Saved výběry Vieweru. Ověřený vstup zápasu, výsledek, logy a sportovní stav zůstanou beze změny. Jiné zápasy, nativní forky a historie Tasků nejsou podporované.'
+    },
     backup: 'Příprava vytvoří a samostatně ověří úplnou bezpečnostní zálohu databáze. Potvrzená operace nahradí jen tento Run. Místní sledování a nastavení oznámení, spotřebované identity i ostatní Runy zůstanou zachované.',
     draft: 'Nahrazení nastaví Working Draft tohoto Runu na archivované Saved HEADy. Potvrzený návrat obnoví původní historii a Working Draft, pokud se tento Run od nahrazení nezměnil.',
     prepare: 'Připravit zálohu a náhled obnovy', refresh: 'Znovu ověřit náhled obnovy',

@@ -1,4 +1,4 @@
-"""Explicit, archive-bound metadata Run replacement and selective return.
+"""Explicit, archive-bound Run replacement and selective return.
 
 Production writes use one BEGIN IMMEDIATE transaction. A successful historical
 receipt answers exact retry before live-state, lease or source-file checks.
@@ -26,10 +26,7 @@ from beta_engine.domain.run_restore_command_receipt import (
 )
 from beta_engine.infrastructure.db.models import FullSimulationExecutionLeaseModel
 from beta_engine.infrastructure.db.run_branch_archive import RunBranchArchiveReceiptModel
-from beta_engine.infrastructure.db.run_restore_replacement import (
-    MetadataRestoreError, apply_metadata_replacement, return_metadata_projection,
-    review_metadata_replacement, review_metadata_return,
-)
+from beta_engine.infrastructure.db.run_restore_replacement import MetadataRestoreError
 
 _PRESERVED_AREAS = (
     "local_follow_and_notification_preferences", "append_only_saved_storage",
@@ -67,7 +64,7 @@ def _raise_blocker(blockers):
 
 
 def _live_review(repository, session, compiled, check):
-    scope = review_metadata_replacement(
+    scope = compiled.adapter.review_replacement(
         repository, session, compiled.replacement, check=check,
     )
     blockers = list(scope["blockers"])
@@ -196,7 +193,7 @@ def _return_preview(session, compiled, request, check):
     if parent["review"] != compiled.review:
         fail("invalid_restore_receipt", "The replacement differs from independently recovered evidence.")
     current = current_inventory(session, compiled.run_id, check=check)
-    scope = review_metadata_return(session, compiled.projection, check=check)
+    scope = compiled.adapter.review_return(session, compiled.projection, check=check)
     blockers = list(scope["blockers"])
     if (
         not current.coverage_complete
@@ -285,7 +282,7 @@ class RunRestoreCommandService:
             if prior is not None:
                 return prior
             _raise_blocker(_live_review(self.repository, session, compiled, budget.check))
-            actual = apply_metadata_replacement(
+            actual = compiled.adapter.apply_replacement(
                 self.repository, session, compiled.replacement, check=budget.check,
             )
             _require_result(actual, compiled.review["candidate_fingerprint"])
@@ -326,7 +323,7 @@ class RunRestoreCommandService:
                 fail("invalid_restore_receipt", "The replacement differs from independently recovered evidence.")
             _require_not_returned(session, request["replacement_command_id"])
             _require_return_target(session, compiled, budget.check)
-            actual = return_metadata_projection(
+            actual = compiled.adapter.return_projection(
                 self.repository, session, compiled.projection, check=budget.check,
             )
             _require_result(actual, compiled.review["return_fingerprint"])

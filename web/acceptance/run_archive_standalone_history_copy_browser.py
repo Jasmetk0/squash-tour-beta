@@ -15,6 +15,9 @@ from tests.application.test_run_archive_metadata_copy_service import _full_expor
 from tests.support.run_archive_standalone_history_assertions import assert_standalone_history_copy_archive
 from tests.support.run_archive_standalone_history_copy import HISTORY_ADAPTER
 from web.acceptance.run_archive_copy_browser import _copy_preview
+from web.acceptance.run_archive_restore_browser_standalone import (
+    StandaloneRestoreCase, exercise_standalone_restore,
+)
 from web.acceptance.run_archive_standalone_copy_browser import _confirm_standalone
 
 
@@ -120,8 +123,14 @@ def exercise_standalone_history_copy(page, archive_files, replay, context):
     report_history_phase("open both copied Runs in Admin after restart")
     _open_history_copies(page, copies, context)
     report_history_phase("both copied Runs opened; all history copy checks passed")
+    recovery = exercise_standalone_restore(
+        page, StandaloneRestoreCase(
+            archive_files["owned_viewer"], replay, copies["owned_viewer"]["raw"],
+        ), context,
+    )
     assert not (context.root / "source.sqlite").exists()
     return {
+        "confirmed_standalone_history_restore": recovery,
         "copy_adapter": HISTORY_ADAPTER,
         "source_archive_sha256": {
             variant: hashlib.sha256(path.read_bytes()).hexdigest()

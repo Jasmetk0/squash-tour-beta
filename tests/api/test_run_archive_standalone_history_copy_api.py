@@ -65,7 +65,7 @@ def standalone_history_source(tmp_path_factory, request):
     for suffix in ("", "-wal", "-shm"):
         path.with_name(path.name + suffix).unlink(missing_ok=True)
     assert not path.exists()
-    return {**source, "archive_files": files, "source_path": path}
+    return {**source, "archive_files": files, "source_path": path, "storage": request.param}
 
 
 def _review_history_copy(server, raw, target, variant):

@@ -7,10 +7,10 @@ import {stubRestoreStorageLocks} from '../test/runRestoreStorageLocks'
 import {
   RESTORE_PENDING_KEY, readRestorePending, readRetainedRestores, saveRestorePending
 } from './SavedRunArchiveRestorePending'
-import {RunRestoreOperationError, type RunRestoreConfirmRequest, type RunRestoreReturnRequest} from '../api/runRestoreOperations'
+import {RunRestoreOperationError, restoreBinding, type RunRestoreConfirmRequest, type RunRestoreReturnRequest} from '../api/runRestoreOperations'
 import {
   restoreBindingFixture, restoreConfirmRequest, restoreFile, restoreNonce,
-  restoreOperationId, restorePreparation, restorePrepareRequest, restoreReceipt,
+  restoreOperationId, restorePreparation, restorePrepareRequest, restoreProfilePreparation, restoreReceipt,
   restoreReturnPreview, restoreReturnRequest, restoreSourcePreview
 } from '../test/runRestoreFixtures'
 
@@ -120,6 +120,8 @@ describe('existing Run recovery decisions', () => {
     expect(mocks.prepare).not.toHaveBeenCalled()
     await prepare()
     expect(panel()).toHaveAttribute('data-restore-state', 'reviewed')
+    expect(panel().querySelector('[data-restore-profile]')).toHaveAttribute(
+      'data-restore-profile', 'metadata_existing_run_restore.v1')
     expect(controls().getByRole('button', {name: l().confirm})).toBeDisabled()
     fillConsent()
     fireEvent.click(controls().getByRole('button', {name: l().confirm}))
@@ -135,6 +137,33 @@ describe('existing Run recovery decisions', () => {
     expect(await controls().findByRole('link', {name: l().returned})).toHaveAttribute('href', '/admin/runs/run')
     expect(mocks.returnBackup.mock.calls[0][1]).toEqual(restoreReturnRequest())
     expect(readRestorePending().record?.stage).toBe('returned')
+  })
+
+  it.each(['en', 'cs'] as const)('retains the verified same-match scope and its original consent pins in %s', async language => {
+    mocks.language = language
+    const preparation = restoreProfilePreparation('standalone_same_match_existing_run_restore.v1')
+    mocks.prepare.mockResolvedValue(preparation)
+    const first = mount()
+    expect(panel().querySelector('[data-restore-profile]')).toBeNull()
+    await prepare()
+    const scope = panel().querySelector('[data-restore-profile]')
+    expect(scope).toHaveAttribute('data-restore-profile', preparation.preview.profile)
+    expect(scope).toHaveTextContent(language === 'en' ?
+      'same original manual standalone match' : 'téhož původního ručního standalone zápasu')
+    expect(controls().getByRole('checkbox', {name: l().consent})).not.toBeChecked()
+    fillConsent()
+    fireEvent.click(controls().getByRole('button', {name: l().confirm}))
+    await controls().findByRole('link', {name: l().open})
+    await waitFor(() => expect(panel()).toHaveAttribute('data-restore-state', 'restored'))
+    expect(mocks.confirm.mock.calls[0][1]).toEqual({...restoreConfirmRequest(),
+      expected_preview_fingerprint: preparation.preview.preview_fingerprint})
+    expect(readRestorePending().record).toMatchObject({stage: 'restored', binding: restoreBinding(preparation)})
+    first.unmount()
+    mount({source: null})
+    expect(panel().querySelector('[data-restore-profile]')).toHaveAttribute(
+      'data-restore-profile', preparation.preview.profile)
+    expect(controls().getByRole('link', {name: l().open})).toBeInTheDocument()
+    expect(mocks.confirm).toHaveBeenCalledTimes(1)
   })
 
   it('reloads a prepared operation without retaining consent or audit text and refreshes the same pins', async () => {
@@ -266,14 +295,17 @@ describe('uncertain recovery and storage failures', () => {
   })
 
   it.each([
-    [409, restoreOperationId, 'review'],
-    [503, restoreOperationId, 'confirm'],
-    [409, '99'.repeat(32), 'confirm']
-  ] as const)('handles stale code with status %s and exact operation %s conservatively', async (status, operationId, stage) => {
+    ['stale_restore_preview', 409, restoreOperationId, 'review'],
+    ['stale_restore_preview', 503, restoreOperationId, 'confirm'],
+    ['stale_restore_preview', 409, '99'.repeat(32), 'confirm'],
+    ['unsupported_restore_profile', 409, restoreOperationId, 'review'],
+    ['unsupported_restore_profile', 503, restoreOperationId, 'confirm'],
+    ['unsupported_restore_profile', 409, '99'.repeat(32), 'confirm']
+  ] as const)('handles %s with status %s and exact operation %s conservatively', async (code, status, operationId, stage) => {
     mount()
     await prepare()
     fillConsent()
-    mocks.confirm.mockRejectedValueOnce(error(status, 'stale_restore_preview', operationId))
+    mocks.confirm.mockRejectedValueOnce(error(status, code, operationId))
     fireEvent.click(controls().getByRole('button', {name: l().confirm}))
     await waitFor(() => expect(readRestorePending().record?.stage).toBe(stage))
     await controls().findByText('A verified server rejection')

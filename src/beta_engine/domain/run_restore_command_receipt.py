@@ -1,4 +1,4 @@
-"""Closed reviewed metadata replacement commands and historical receipts.
+"""Closed reviewed Run replacement commands and historical receipts.
 
 A receipt is an operation journal, not a claim that its old roster is current.
 The externally reviewed fingerprint binds both replacement and return state.
@@ -16,6 +16,8 @@ REVIEW_SCHEMA = "run_existing_restore_review.v1"
 RECEIPT_SCHEMA = "run_existing_restore_operation_receipt.v1"
 REQUEST_SCHEMA = "run_existing_restore_request.v1"
 PROFILE = "metadata_existing_run_restore.v1"
+STANDALONE_SAME_MATCH_PROFILE = "standalone_same_match_existing_run_restore.v1"
+_SUPPORTED_PROFILES = frozenset({PROFILE, STANDALONE_SAME_MATCH_PROFILE})
 REPLACE_MODE = "replace_existing_run"
 RETURN_MODE = "return_run_backup"
 
@@ -112,7 +114,11 @@ def validate_review(review):
     code = "invalid_restore_receipt"
     if type(review) is not dict or set(review) != _REVIEW_FIELDS:
         fail(code, "Unknown or missing recovery review fields.")
-    if review["schema_version"] != REVIEW_SCHEMA or review["profile"] != PROFILE:
+    if review["schema_version"] != REVIEW_SCHEMA:
+        fail(code, "Unsupported recovery review profile.")
+    if type(review["profile"]) is not str:
+        fail(code, "Unsupported recovery review profile.")
+    if review["profile"] not in _SUPPORTED_PROFILES:
         fail(code, "Unsupported recovery review profile.")
     _text(review["run_id"], "Run ID", 128, code)
     require_reviewed_at(review["reviewed_at"], code=code)

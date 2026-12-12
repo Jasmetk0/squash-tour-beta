@@ -9,7 +9,7 @@ import {
 import type {SameRunArchiveComparison} from './runBranchArchiveComparisonContract'
 import {
   restoreBindingFixture, restoreComparison, restoreConfirmRequest, restorePreparation,
-  restorePrepareRequest, restoreReceipt, restoreReturnPreview, restoreReturnPreviewRequest,
+  restorePrepareRequest, restoreProfilePreparation, restoreReceipt, restoreReturnPreview, restoreReturnPreviewRequest,
   restoreReturnRequest, restoreReview, restoreOperationId, restoreNonce
 } from '../test/runRestoreFixtures'
 
@@ -18,6 +18,8 @@ const blocker = {code: 'stale_restore_preview', table: 'runs', detail: 'The targ
 type PreparationChange = (value: RunRestorePreparation) => unknown
 const changedCore: [string, PreparationChange][] = [
   ['source digest', value => ({...value, preview: {...value.preview, archive_digest: wrongHash}})],
+  ['profile', value => ({...value, preview: {...value.preview,
+    profile: 'standalone_same_match_existing_run_restore.v1'}})],
   ['backup digest', value => ({...value, preview: {...value.preview, backup_sha256: wrongHash}})],
   ['target state', value => ({...value, preview: {...value.preview, target_fingerprint: wrongHash}})],
   ['candidate state', value => ({...value, preview: {...value.preview, candidate_fingerprint: wrongHash}})],
@@ -36,6 +38,33 @@ describe('closed existing Run recovery contracts', () => {
     expect(Object.keys(compact.review)).toHaveLength(10)
     expect(JSON.stringify(compact)).not.toContain('same_run_comparison')
     expect(JSON.stringify(compact)).not.toContain('can_replace')
+  })
+
+  it.each([
+    'metadata_existing_run_restore.v1', 'standalone_same_match_existing_run_restore.v1'
+  ] as const)('binds the server-selected %s profile in both historical command receipts', profile => {
+    const preparation = restoreProfilePreparation(profile)
+    expect(assertRunRestorePreparation(preparation, restorePrepareRequest())).toEqual(preparation)
+    const binding = restoreBinding(preparation)
+    expect(assertRunRestoreBinding(JSON.parse(JSON.stringify(binding)))).toEqual(binding)
+    const confirm = {...restoreConfirmRequest(), expected_preview_fingerprint: binding.preview_fingerprint}
+    const returned = {...restoreReturnRequest(), expected_preview_fingerprint: binding.preview_fingerprint}
+    expect(assertRunRestoreConfirmRequest(confirm, binding)).toEqual(confirm)
+    expect(assertRunRestoreReturnRequest(returned, binding)).toEqual(returned)
+    expect(assertRunRestoreReceipt(restoreReceipt(confirm, binding), binding, confirm).result.review.profile).toBe(profile)
+    expect(assertRunRestoreReceipt(restoreReceipt(returned, binding), binding, returned).result.review.profile).toBe(profile)
+    expect(canonicalRunRestoreReview(binding.review)).toContain('"profile":"' + profile + '"')
+  })
+
+  it.each([
+    {profile: 'standalone_same_match_existing_run_restore.v2'}, {profile: 'full_run_restore.v1'},
+    {profile: null}, {profile: ['standalone_same_match_existing_run_restore.v1']}
+  ])('rejects unknown or coerced recovery profile %j', ({profile}) => {
+    const binding = restoreBindingFixture()
+    expect(() => assertRunRestoreBinding({...binding, review: {...binding.review, profile}})).toThrow()
+    const preparation = restorePreparation()
+    expect(() => assertRunRestorePreparation({...preparation, preview: {...preparation.preview, profile}},
+      restorePrepareRequest())).toThrow()
   })
 
   it.each([
@@ -107,7 +136,8 @@ describe('closed existing Run recovery contracts', () => {
     ['new time', {reviewed_at: '2026-12-12 12:00:00'}],
     ['blank operator', {operator_label: '   '}],
     ['oversized audit', {audit_reason: 'a'.repeat(1001)}],
-    ['mode override', {mode: 'return_run_backup'}]
+    ['mode override', {mode: 'return_run_backup'}],
+    ['client profile permission', {profile: 'standalone_same_match_existing_run_restore.v1'}]
   ]
   it.each(badConsent)('refuses %s before confirmation', (_label, change) => {
     expect(() => assertRunRestoreConfirmRequest({...restoreConfirmRequest(), ...change}, restoreBindingFixture())).toThrow()

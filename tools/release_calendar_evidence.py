@@ -11,8 +11,10 @@ from tools.release_calendar_checks import (
     read_json, relative_path, require, seconds, sequence, timestamp,
     validate_browser, validate_junit,
 )
+from tools.release_calendar_collection import validate_collection
 from tools.release_calendar_plan import (
-    ACCEPTANCE_EVENT, COMPONENTS, RESTART_SECONDS, build_argv, build_restart_argv,
+    ACCEPTANCE_EVENT, COLLECT_SECONDS, COMPONENTS, RESTART_SECONDS,
+    build_argv, build_collect_argv, build_restart_argv,
 )
 from tools.release_evidence import ROOT, artifact, json_digest, sha256_file, validate_sha
 
@@ -109,6 +111,8 @@ class CalendarEvidence:
         expected_roles = {"browser"} if self.plan["kind"] == "browser" else {"junit"}
         if self.plan["restart_kind"]:
             expected_roles.add("restart")
+        if self.plan.get("collect_only"):
+            expected_roles.add("collection")
         require(set(evidence) == expected_roles, "Calendar evidence roles differ from the plan")
         for value in evidence.values():
             self.reference(value)
@@ -143,13 +147,17 @@ class CalendarEvidence:
     def commands(self) -> None:
         commands = sequence(self.report.get("commands"), "Missing actual commands")
         needs_restart = self.plan["restart_kind"] is not None
-        require(len(commands) == (2 if needs_restart else 1), "Executed command set is incomplete")
-        expected = [("main", build_argv(self.identity, self.python, self.execution_root),
-                     self.plan["timeout_seconds"])]
+        expected = []
+        if self.plan.get("collect_only"):
+            expected.append(("collect", build_collect_argv(
+                self.identity, self.python, self.execution_root), COLLECT_SECONDS))
+        expected.append(("main", build_argv(self.identity, self.python, self.execution_root),
+                         self.plan["timeout_seconds"]))
         if needs_restart:
             expected.append(("restart", build_restart_argv(
                 self.identity, self.python, self.execution_root, self.sha,
             ), RESTART_SECONDS))
+        require(len(commands) == len(expected), "Executed command set is incomplete")
         previous = self.start
         for record, (label, argv, bound) in zip(commands, expected, strict=True):
             record = mapping(record, "Malformed execution record")
@@ -186,16 +194,21 @@ class CalendarEvidence:
                     <= self.report["commands"][0]["elapsed_seconds"] + 1,
                     "Browser duration exceeds its parent command")
             return
+        if self.plan.get("collect_only"):
+            require(roles["collection"]["path"] == "collect.log", "Wrong collection evidence role")
+            self.observed["collection"] = validate_collection(
+                self.root / "collect.log", self.plan["selectors"])
         require(roles["junit"]["path"] == "junit.xml", "Wrong JUnit evidence role")
         self.observed["junit"] = validate_junit(
             self.root / "junit.xml", self.plan["selectors"],
         )
         databases = [name for name in self.files
                      if name.startswith("pytest/") and Path(name).suffix in {".db", ".sqlite"}]
-        require(bool(databases), "Executed API tests did not retain any SQLite fixture")
+        expected_counts = self.plan["configuration"].get("retained_sqlite_counts")
+        require(bool(databases) or expected_counts == {},
+                "Executed API tests did not retain any SQLite fixture")
         for name in databases:
             check_signature(self.root / name, SQLITE_SIGNATURE, "API fixture is not SQLite")
-        expected_counts = self.plan["configuration"].get("retained_sqlite_counts")
         if expected_counts is not None:
             counts = Counter(Path(name).name for name in databases)
             require(counts == expected_counts, "Retained SQLite fixture inventory differs")

@@ -103,7 +103,7 @@ def _allocator(tables: dict) -> int:
     return rows[0]["next_run_local_id"] if rows else 1
 
 
-def metadata_archive(raw_tables: tuple[RawTable, ...], check) -> bytes:
+def archive_from_projection(raw_tables: tuple[RawTable, ...], check) -> bytes:
     """No clean-Draft export shortcut: all raw Saved rows enter the closed DAG."""
     tables = {table.name: table for table in raw_tables}
     run = next(tables["runs"].dictionaries())
@@ -120,6 +120,11 @@ def metadata_archive(raw_tables: tuple[RawTable, ...], check) -> bytes:
         selected_head_revision_id=selected["saved_head_revision_id"],
         omitted_branch_ids=[], full_run=True,
     )
+    return raw
+
+
+def metadata_archive(raw_tables: tuple[RawTable, ...], check) -> bytes:
+    raw = archive_from_projection(raw_tables, check)
     validate_metadata_copy_source(Archive(raw))
     check()
     return raw

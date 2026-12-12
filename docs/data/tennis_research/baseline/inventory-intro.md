@@ -6,7 +6,7 @@
 
 - 2553 historických edic k rešerši podle dosavadního soupisu (2406 ATP + 147 Grand Slamů; 2026 stále předběžný snapshot). 293 HOTOVO, 20 ROZPRACOVÁNO, 2240 NEZAHÁJENO; zbývá 2260 historických profilů.
 - 64 identifikovaných budoucích edic: 1 v roce 2026, 60 v roce 2027, 3 ATP Finals 2028–2030. Dále 2 předběžné záznamy mimo jmenovatel: ATP 250 TBD 2027 a nový saúdský Masters nejdříve 2028. Budoucí záznamy nezhoršují historickou dokončenost. Soupis po roce 2027 je otevřený a neúplný.
-- 25 známých nekonaných edic (24 ATP + Wimbledon 2020). Celkem 2644 řádků: 2553 historických + 64 budoucích + 2 předběžné + 25 nekonaných. Nekonané nejsou ve jmenovateli sportovní rešerše.
+- 50 známých nekonaných edic (49 ATP + Wimbledon 2020). Celkem 2669 řádků: 2553 historických + 64 budoucích + 2 předběžné + 50 nekonaných. Navýšení o 25 doložených nekonaných edic je výsledkem samostatného auditu sezony 2020 z 2026-12-01; viz její inventura. Při souběžných auditech jiných sezon přepočítat souhrn při integraci. Nekonané nejsou ve jmenovateli sportovní rešerše.
 - 37 historických sezon a otevřený horizont budoucích edic do 2030, jedna řádka na zdrojový rok + stabilní ID; nejisté sloty mají pouze referenční klíč, nikoli produkční ID. Týmové soutěže, OH, Grand Slam Cup, Challenger, ITF a čtyřhra mimo rozsah. Next Gen Finals zůstávají výslovnou výjimkou.
 
 ## Jak číst inventuru
@@ -15,7 +15,7 @@ Stav rešerše je **výhradně stav hlavního registru v tomto PR**, nikoli stav
 
 **BUDOUCÍ** = identifikovaná oficiálně oznámená edice, která ještě neproběhla; datum nebo město mohou být TBD. **PŘEDBĚŽNÉ** = nepojmenovaný slot nebo podmíněný záměr, který dosud nezakládá definitivní edici. U budoucích lze sbírat publikované plány, ale nezapočítávat je do historické míry dokončení. Po konání ověřit skutečný stav, převést do historické fronty bez duplikace a zachovat již získané plánované podklady. Při každém novém oficiálním kalendáři rozšířit horizont; nevytvářet automaticky opakované turnaje pro dosud nepublikované roky.
 
-Sloupec označení slouží k identifikaci: přednost má název profilu nebo doložené město daného roku; [alias] je název ze zdrojového registru sérií, **nikoli tvrzení o dobovém sponzorovi nebo místě**. Pomlčka ve městě značí, že tento export nepoužívá neověřený hostitelský údaj z jiného roku. Samotné stabilní ID není dobový název. Kalendářní okno je původní ATP archive event window, nikoli termíny kvalifikace ani jednotlivých kol. Grand Slam termíny zde záměrně nedoplňujeme; předmětem tohoto kroku je pouze identifikace edic. Datum známých nekonaných edic se nevymýšlí. Řádky ATP se řadí podle zdrojového začátku, Grand Slamy jsou zvlášť na konci každé sezony, ne jako tvrzení o chronologii vůči ATP.
+Sloupec označení slouží k identifikaci: přednost má název profilu nebo doložené město daného roku; [alias] je název ze zdrojového registru sérií, **nikoli tvrzení o dobovém sponzorovi nebo místě**. Pomlčka ve městě značí, že tento export nepoužívá neověřený hostitelský údaj z jiného roku. Samotné stabilní ID není dobový název. Kalendářní okno je původní ATP archive event window, nikoli termíny kvalifikace ani jednotlivých kol. Grand Slam termíny se v původním exportu záměrně nedoplňovaly; samostatný audit sezony může doplnit doložené termíny. Datum známých nekonaných edic se nevymýšlí. Řádky ATP se řadí podle zdrojového začátku, Grand Slamy jsou zvlášť na konci každé sezony, ne jako tvrzení o chronologii vůči ATP.
 
 ## Provenience a hranice
 

@@ -40,28 +40,28 @@
 | `delray_beach` | Coral Springs | Coral Springs | World Series | 1995-05-15 – 1995-05-21 | @@STATUS:delray_beach@@ |
 | `rome` | Rome | Rome | Championship Series Single Week | 1995-05-15 – 1995-05-21 | @@STATUS:rome@@ |
 | `bologna_1998` | Bologna | Bologna | World Series | 1995-05-22 – 1995-05-28 | @@STATUS:bologna_1998@@ |
-| `porto_1996` | Porto | Porto | World Series | 1995-06-12 – 1995-06-18 | @@STATUS:porto_1996@@ |
+| `porto_1996` | [Maia Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#maia-open-1995) | Maia (ATP: Porto) | World Series | 1995-06-12 – 1995-06-18 | @@STATUS:porto_1996@@ |
 | `queens_club` | London | London | World Series | 1995-06-12 – 1995-06-18 | @@STATUS:queens_club@@ |
-| `s_hertogenbosch` | 's-Hertogenbosch | 's-Hertogenbosch | World Series | 1995-06-12 – 1995-06-18 | @@STATUS:s_hertogenbosch@@ |
+| `s_hertogenbosch` | [Ordina Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#ordina-open-1995) | Rosmalen (ATP: 's-Hertogenbosch) | World Series | 1995-06-12 – 1995-06-18 | @@STATUS:s_hertogenbosch@@ |
 | `eastbourne` | Nottingham | Nottingham | World Series | 1995-06-19 – 1995-06-25 | @@STATUS:eastbourne@@ |
 | `halle` | Halle | Halle | World Series | 1995-06-19 – 1995-06-25 | @@STATUS:halle@@ |
 | `poertschach_2008` | St. Pölten | St. Pölten | World Series | 1995-06-19 – 1995-06-25 | @@STATUS:poertschach_2008@@ |
 | `bastad` | Båstad | Båstad | World Series | 1995-07-10 – 1995-07-16 | @@STATUS:bastad@@ |
 | `gstaad` | Gstaad | Gstaad | World Series | 1995-07-10 – 1995-07-16 | @@STATUS:gstaad@@ |
 | `newport` | Newport | Newport | World Series | 1995-07-10 – 1995-07-16 | @@STATUS:newport@@ |
-| `stuttgart` | Stuttgart | Stuttgart | Championship Series | 1995-07-17 – 1995-07-23 | @@STATUS:stuttgart@@ |
+| `stuttgart` | [Mercedes Cup](REAL_TENNIS_TOURNAMENT_REGISTER.md#mercedes-cup-1995) | Stuttgart | Championship Series | 1995-07-17 – 1995-07-23 | @@STATUS:stuttgart@@ |
 | `washington` | Washington | Washington | Championship Series | 1995-07-17 – 1995-07-23 | @@STATUS:washington@@ |
 | `belgrade_2012` | Amsterdam | Amsterdam | World Series | 1995-07-24 – 1995-07-30 | @@STATUS:belgrade_2012@@ |
 | `canadian_open` | Montreal | Montreal | Championship Series Single Week | 1995-07-24 – 1995-07-30 | @@STATUS:canadian_open@@ |
 | `kitzbuhel` | Kitzbühel | Kitzbühel | World Series | 1995-07-31 – 1995-08-06 | @@STATUS:kitzbuhel@@ |
 | `los_cabos` | Los Angeles | Los Angeles | World Series | 1995-07-31 – 1995-08-06 | @@STATUS:los_cabos@@ |
 | `prague_1999` | Prague | Prague | World Series | 1995-07-31 – 1995-08-06 | @@STATUS:prague_1999@@ |
-| `cincinnati` | Cincinnati | Cincinnati | Championship Series Single Week | 1995-08-07 – 1995-08-13 | @@STATUS:cincinnati@@ |
+| `cincinnati` | Cincinnati | Mason (ATP: Cincinnati) | Championship Series Single Week | 1995-08-07 – 1995-08-13 | @@STATUS:cincinnati@@ |
 | `san_marino_2000` | San Marino | San Marino | World Series | 1995-08-07 – 1995-08-13 | @@STATUS:san_marino_2000@@ |
 | `atlanta` | Indianapolis | Indianapolis | Championship Series | 1995-08-14 – 1995-08-20 | @@STATUS:atlanta@@ |
 | `new_haven_1998` | New Haven | New Haven | Championship Series | 1995-08-14 – 1995-08-20 | @@STATUS:new_haven_1998@@ |
 | `umag` | Umag | Umag | World Series | 1995-08-21 – 1995-08-27 | @@STATUS:umag@@ |
-| `winston_salem` | Long Island | Long Island | World Series | 1995-08-21 – 1995-08-27 | @@STATUS:winston_salem@@ |
+| `winston_salem` | Long Island | Commack (Long Island) | World Series | 1995-08-21 – 1995-08-27 | @@STATUS:winston_salem@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | World Series | 1995-09-11 – 1995-09-17 | @@STATUS:belgrade_clay_2021@@ |
 | `bogota_colombia_2001` | Bogotá | Bogotá | World Series | 1995-09-11 – 1995-09-17 | @@STATUS:bogota_colombia_2001@@ |
 | `bordeaux_1995` | Bordeaux | Bordeaux | World Series | 1995-09-11 – 1995-09-17 | @@STATUS:bordeaux_1995@@ |
@@ -72,14 +72,14 @@
 | `toulouse_2000` | Toulouse | Toulouse | World Series | 1995-10-02 – 1995-10-08 | @@STATUS:toulouse_2000@@ |
 | `ostrava_1998` | Ostrava | Ostrava | World Series | 1995-10-09 – 1995-10-15 | @@STATUS:ostrava_1998@@ |
 | `tel_aviv_1996` | Tel Aviv | Tel Aviv | World Series | 1995-10-09 – 1995-10-15 | @@STATUS:tel_aviv_1996@@ |
-| `tokyo_indoor_1995` | Tokyo | Tokyo | Championship Series | 1995-10-09 – 1995-10-15 | @@STATUS:tokyo_indoor_1995@@ |
+| `tokyo_indoor_1995` | [Tokyo Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#tokyo-indoor-1995) | Tokyo | Championship Series | 1995-10-09 – 1995-10-15 | @@STATUS:tokyo_indoor_1995@@ |
 | `beijing_1997` | Beijing | Beijing | World Series | 1995-10-16 – 1995-10-22 | @@STATUS:beijing_1997@@ |
 | `montpellier` | Lyon | Lyon | World Series | 1995-10-16 – 1995-10-22 | @@STATUS:montpellier@@ |
 | `vienna` | Vienna | Vienna | World Series | 1995-10-16 – 1995-10-22 | @@STATUS:vienna@@ |
 | `essen_masters` | Essen | Essen | Championship Series Single Week | 1995-10-23 – 1995-10-29 | @@STATUS:essen_masters@@ |
 | `santiago_1998` | Santiago | Santiago | World Series | 1995-10-23 – 1995-10-29 | @@STATUS:santiago_1998@@ |
 | `montevideo_1995` | Montevideo | Montevideo | World Series | 1995-10-30 – 1995-11-05 | @@STATUS:montevideo_1995@@ |
-| `paris_masters` | Paris | Paris | Championship Series Single Week | 1995-10-30 – 1995-11-05 | @@STATUS:paris_masters@@ |
+| `paris_masters` | [Open de Paris-Bercy](REAL_TENNIS_TOURNAMENT_REGISTER.md#open-de-paris-bercy-1995) | Paris | Championship Series Single Week | 1995-10-30 – 1995-11-05 | @@STATUS:paris_masters@@ |
 | `buenos_aires_1995` | Buenos Aires | Buenos Aires | World Series | 1995-11-06 – 1995-11-12 | @@STATUS:buenos_aires_1995@@ |
 | `moscow` | Moscow | Moscow | World Series | 1995-11-06 – 1995-11-12 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm | Stockholm | World Series | 1995-11-06 – 1995-11-12 | @@STATUS:stockholm@@ |

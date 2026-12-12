@@ -1,0 +1,30 @@
+<!-- tennis-profile {"anchor":"los-angeles-1995","coverage":"| 1995 | [Los Angeles](#los-angeles-1995) | ✓ | ✓ | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO (3/9; H/E/D/R/B/P) |","summary":null} -->
+## Los Angeles 1995
+
+**Stav: ROZPRACOVÁNO** (I/T/Z doloženy; H/E/D/R/B/P otevřeny).
+
+### I — Identita
+Infiniti Open (historická Pacific Southwest série), ATP World Series, Los Angeles Tennis Center, UCLA, Los Angeles, Kalifornie, USA, venkovní tvrdý povrch. ATP ID 423, ITF M-WS-USA-07A-1995, stabilní ID los_cabos. America/Los_Angeles, červenec/srpen PDT UTC−07:00 (odvozeno). Dobový LA Times potvrzuje název a dějiště; FR historie uvádí 73. edici, EN 25. edici, metodika číslování neověřena. Přesná právní osoba pořadatele neověřena. Nezaměňovat za moderní Los Cabos ani přenášet ATP 250.
+
+### T/H — Termíny a program
+ATP/ITF Main 1995-07-31–1995-08-06, potvrzeno předturnajovým LA Times 25.6. Q plán 1995-07-29–1995-07-30, denní okno 09:00–17:00 v Sunset Canyon Courts a Los Angeles Tennis Center, doloženo LA Times 27.7. (sobota a neděle). Nejde o přesné rozdělení Q kol. Dobový LA Times 31.7. uvádí plán R32 Connors–Caratti 1.8. v 19:30, potvrzen skutečným průběhem v článku 2.8.; 4.8. popisuje skutečné R16 2.–3.8., 5.8. skutečné QF 4.8. a plán SF 5.8.; 6.8. potvrzuje skutečné SF 5.8. a plán F 6.8.; 7.8. potvrzuje dokončené nedělní F. EN konec 7.8. není podložen proti ATP/ITF a dobovému singlovému programu. Úplná nominální okna R32/R16/QF a Q1/Q2/Q3, přestávky NEOVĚŘENO. Skutečné dny nepřepisovat na původní plán bez důkazu.
+
+### E/D — Vstup a struktura
+EN Main: MD32, 32 obsazených pozic, bez BYE, 8 nominálních seedů, sedm skutečně číslovaných seedů po odstoupení č.4. LA Times 31.7. potvrzuje původní seed 4 Richard Krajicek, 2.8. potvrzuje jeho úterní odstoupení a přímé nahrazení LL Ignacio Martínez. Main 4 Q (Jim Pugh, Alejandro Hernández, Luis Herrera, Kent Kinnear; 2+2), 3 WC (Jim Courier, Jimmy Connors, Derrick Rostagno; 2+1), 1 LL (Martínez), 24 neoznačených pozic. WC Courier zároveň seed 3, doloženo dobovým předturnajovým tiskem 29.7. Ostatní pozice nelze certifikovat jako DA. Main R32/R16/QF/SF/F = 16/8/4/2/1 uzlů; IT Main potvrzuje strukturu a chybějící seed 4, bez úplných vstupních značek; některá skóre v IT a EN se rozcházejí, nepřebírat jako pravidla.
+Dobový LA Times 27.7. výslovně plánuje Q32 a čtyři řádné postupy. Z plné binární struktury lze odvodit tři kola a 16/8/4 zápasových uzlů (předpoklad bez BYE), nikoli certifikovat skutečné obsazení, BYE ani seedy bez Q losu. LA Times 20.7. a 26.7. potvrzuje místní předkvalifikaci hranou od 20.7. a s finále 23.7.; vítěz Boris Bosnjakovic získal vstup do Q, ne Main. Nejde o úplnou Q WC kvótu. Nominální Main DA/WC/rezervy SE/LL, Q seedy/WC/BYE, originální Q los, uzávěrky a termíny losování NEOVĚŘENO.
+
+### R — Dobová pravidla
+Main výsledky prokazují BO3 včetně F, tiebreaky i v rozhodujícím setu (QF Hlasek–Rafter dle LA Times 5.8.). Dobový tisk dokumentuje skutečné LL nahrazení seedu 4 bez přesunu dalších seedů; nejde o úplný předpis. Pravidla předkvalifikace oddělit od standardního ATP vstupu. Dobový rulebook 1995, formát Q zápasů, pravidla vstupu, nasazení, losování a náhrad, bodové výjimky NEOVĚŘENO.
+
+### B — Body
+Finanční bodový band, W/F/SF/QF/R16/R32, Q body včetně porážek a bonusová tabulka NEOVĚŘENO. ITF grade 3.11 není bodová tabulka ATP. Samotné prize money neurčuje bodový band. Nepřenášet pravidla jiných sezon.
+
+### P — Odměny
+ITF prize money $303000, shodně EN/FR a SteveG/Matchstat. LA Times 6.8. uvádí částku turnaje $328000. Rozdíl $25000 může souviset s finančním závazkem, ale bez originální finanční listiny definice NEOVĚŘENA. Původní finanční listina, měnový kód jednotlivých výplat a odměny všech jednotlivých fází W/F/SF/QF/R16/R32/Q NEOVĚŘENO. Údaje z 1994 nebo 1996/1997 nepřenášet.
+
+### Z — Zdroje a rozpory (LA95)
+- [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1995), [ATP Main 423](https://www.atptour.com/en/scores/archive/los-angeles/423/1995/draws?matchType=singles), [ITF](https://www.itftennis.com/en/tournament/los-angeles/usa/1995/m-ws-usa-07a-1995/draws-and-results/) — kalendář, povrch a prize money; ITF detail metadat dostupný, úplný Main/Q los se nepodařilo získat.
+- LA Times dobové předturnajové články: [25.6.](https://www.latimes.com/archives/la-xpm-1995-06-25-sp-17064-story.html), [27.7.](https://www.latimes.com/archives/la-xpm-1995-07-27-sp-28536-story.html), [29.7.](https://www.latimes.com/archives/la-xpm-1995-07-29-sp-29133-story.html), [31.7.](https://www.latimes.com/archives/la-xpm-1995-07-31-sp-29812-story.html) — plán Main/Q, Q32 a 4 postupy, WC, původní seed 4, část R32 programu. [20.7.](https://www.latimes.com/archives/la-xpm-1995-07-20-sp-25858-story.html), [26.7.](https://www.latimes.com/archives/la-xpm-1995-07-26-sp-27939-story.html) — místní předkvalifikace a vstup vítěze do Q.
+- LA Times dobové výsledky: [2.8.](https://www.latimes.com/archives/la-xpm-1995-08-02-sp-30676-story.html), [4.8. R16](https://www.latimes.com/archives/la-xpm-1995-08-04-sp-31510-story.html), [4.8. středeční zápas](https://www.latimes.com/archives/la-xpm-1995-08-04-sp-31503-story.html), [5.8.](https://www.latimes.com/archives/la-xpm-1995-08-05-sp-31652-story.html), [6.8.](https://www.latimes.com/archives/la-xpm-1995-08-06-sp-32110-story.html), [7.8.](https://www.latimes.com/archives/la-xpm-1995-08-07-sp-32364-story.html) — skutečný průběh, LL, BO3, plán SF/F a dotace $328000.
+- [EN edice](https://en.wikipedia.org/wiki/1995_Infiniti_Open), [EN Main](https://en.wikipedia.org/wiki/1995_Infiniti_Open_%E2%80%93_Singles), [IT Main](https://it.wikipedia.org/wiki/Countrywide_Classic_1995_-_Singolare), [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Los_Angeles), [SteveG kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1995), [Matchstat](https://matchstat.com/tennis/tournaments/m/Los%20Angeles/1995/) — sekundární kontrola kapacity, výsledků, kategorie a částky. Anachronické kategorie a rozporný konec 7.8. nepřevzaty.
+

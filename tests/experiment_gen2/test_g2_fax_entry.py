@@ -35,6 +35,10 @@ def test_original_80_event_geometry_and_copy_only_q_points():
     assert [e.category for e in events(copy)] == ["GOLD", "PLATINUM"]
     assert sum(e.qualification_draw_size - e.qualifier_spots for e in calendar.events) == 1280
     assert sum(e.main_draw_size - 1 for e in calendar.events) == 2160
+    assert calendar.events[-1].event_id == "FAX-ACCEPT-WT-080"
+    assert calendar.events[-1].category == "PLATINUM"
+    assert all("native_announcement_week" not in e.event_level_overrides for e in calendar.events)
+    assert sum(e.qualification_draw_size - e.qualifier_spots + e.main_draw_size for e in calendar.events) == 3520
     for event in calendar.events:
         table = saved_ranked_point_table(event)
         assert table["qualification_winner"] == (40 if event.category == "GOLD" else 70)
@@ -45,7 +49,8 @@ def test_original_80_event_geometry_and_copy_only_q_points():
 @pytest.mark.skipif(sys.platform != "linux", reason="Gen II driver reads /proc/self/status")
 def test_w61_results_change_later_entry_and_preserve_the_old_field(tmp_path):
     ref, l2, db = (tmp_path / f"{label}.sqlite" for label in ("seed", "l2", "l5"))
-    run("fax_entry", "bootstrap", ref)
+    population = os.getenv("FAX_ENTRY_POPULATION", "144")
+    run("fax_entry", "bootstrap", ref, "--population", population)
     run("season", "l2-replay", ref, l2, "--start-seq", "1000", "--compress", "--log", tmp_path / "l2.jsonl")
     run("season", "l5-migrate", l2, db)
     rows = []
@@ -54,7 +59,7 @@ def test_w61_results_change_later_entry_and_preserve_the_old_field(tmp_path):
         print(line, flush=True)
         rows.append(json.loads(line))
     seed, play, audit, reverse = rows
-    assert seed["population"] == 144
+    assert seed["population"] == int(population)
     assert seed["end"] == play["start"]
     assert play["end"] == audit["start"] == audit["end"] == reverse["start"] == reverse["end"]
     assert seed["w7"] == play["w7"] != play["w8"]
@@ -65,6 +70,8 @@ def test_w61_results_change_later_entry_and_preserve_the_old_field(tmp_path):
     for key in ("w7", "w8", "small", "later"):
         assert play[key] == audit[key]
     assert audit["projected"] == reverse["projected"]
+    assert audit["w14"] == reverse["w14"]
+    assert audit["replay"]["steps"] == 129 and audit["replay"]["revisions"] == 85
     for frozen, actual in zip(play["draws"], audit["projected"], strict=True):
         assert frozen.items() <= actual.items()
         assert actual["changed_if_reranked"] > 0 and actual["wc"] == 2

@@ -20,7 +20,10 @@ jobs:
   verify:
     if: github.head_ref == 'experiment/gen2-fax-ranking-entry-20261212'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        population: [144, 1040]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -36,5 +39,6 @@ jobs:
       - name: Replay from real HTTP seed on disposable SQLite
         env:
           PYTHONPATH: src
+          FAX_ENTRY_POPULATION: ${{ matrix.population }}
         run: |
           python -m pytest -vs --maxfail=1 --durations=5 tests/experiment_gen2/test_g2_fax_entry.py

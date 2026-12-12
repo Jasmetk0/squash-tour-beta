@@ -12,18 +12,17 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from experiment_gen2_fax_draw import (
-    applications, bind, calendar_copy, events, play_projection, project_draw, resolve,
+    applications, bind, calendar_copy, events, next_entry, play_projection, project_draw, resolve, ranking_inputs,
 )
 from experiment_gen2_season import _Driver, _deterministic_ids, season_plan_edition
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import canonical_hash
-
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint, replay_audit
 from beta_engine.experiment_gen2.runtime_l2 import G2Unsupported
 
 
-def bootstrap(path):
+def bootstrap(path, population):
     """Stop the HTTP seed at W2. Not a single tournament has a draw yet."""
     from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour, setup
     from tests.api.test_saved_revision_history_api import ApiServer
@@ -32,7 +31,7 @@ def bootstrap(path):
         raise FileExistsError(path)
     _deterministic_ids("experiment-gen2-fax-entry")
     with ApiServer(database_url=f"sqlite:///{path}") as server:
-        setup(server, RunCalendar(61, 37, 2000, 2), 144)
+        setup(server, RunCalendar(61, 37, 2000, 2), population)
         for index in range(2):
             view = inspect(server)
             week = {**view["state"]["week"], "week": 4}
@@ -180,7 +179,7 @@ def play(driver):
         later.append(a.execution_fingerprint)
     while rt.cp.week.week < 12:
         advance(driver)
-    draws = draw_review(rt)
+    draws = draw_review(rt)["draws"]
     assert [row["field"] for row in draws] == fields
     advance(driver)
     return {"w7": w7.fingerprint, "w8": w8.fingerprint, "main": previous,
@@ -190,14 +189,21 @@ def play(driver):
 def draw_review(rt, *, simulate=False, reverse=False):
     w7, w8 = publication(rt, 7), publication(rt, 8)
     copy = calendar_copy()
-    out = []
-    for event, group in zip(events(copy), cohorts(rt, w7), strict=True):
+    groups = cohorts(rt, w7)
+    out, extra = [], []
+    for event, group in zip(events(copy), groups, strict=True):
         source, row = project_draw(copy, event, bind(event, w7, rt.clock), group, bind(event, w8, rt.clock))
         row.update(event=event.event_id, category=event.category)
         if simulate:
-            row.update(play_projection(rt, source, reverse=reverse))
+            awards, evidence = play_projection(rt, source, reverse=reverse)
+            row.update(evidence)
+            extra.extend(ranking_inputs(event.event_id, awards))
         out.append(row)
-    return out
+    if simulate:
+        if reverse:
+            extra.reverse()
+        return {"projected": out, "w14": next_entry(rt, copy, groups, extra)}
+    return {"draws": out}
 
 
 def audit(driver):
@@ -214,7 +220,7 @@ def audit(driver):
         early.append(a.execution_fingerprint)
         late.append(b.execution_fingerprint)
     before = rt.tour_view()
-    projected = draw_review(rt, simulate=True)
+    projections = draw_review(rt, simulate=True)
     assert rt.tour_view() == before
     proof = audit_checkpoint(rt.store, rt.run_id, rt.head_id, rt.head_root)
     assert proof["fingerprint"] == rt.cp_fp
@@ -222,22 +228,23 @@ def audit(driver):
     assert replay["head"] == rt.head_id and replay["steps"] > 0
     assert [row[0] for row in rt.store.db.execute("PRAGMA integrity_check")] == ["ok"]
     return {"w7": w7.fingerprint, "w8": w8.fingerprint, "main": main_review(rt, w7), "small": early,
-            "later": late, "replay": replay, "checkpoint": proof, "projected": projected}
+            "later": late, "replay": replay, "checkpoint": proof, **projections}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("bootstrap", "prepare", "play", "audit", "reverse"))
     parser.add_argument("store", type=Path)
+    parser.add_argument("--population", type=int, choices=(144, 1040), default=144)
     args = parser.parse_args()
     if args.phase == "bootstrap":
-        bootstrap(args.store)
+        bootstrap(args.store, args.population)
         return
     driver = _Driver(SimpleNamespace(store=args.store), io.StringIO())
     try:
         start = driver.rt.head_root
         if args.phase == "reverse":
-            result = {"projected": draw_review(driver.rt, simulate=True, reverse=True)}
+            result = draw_review(driver.rt, simulate=True, reverse=True)
         else:
             result = {"prepare": prepare, "play": play, "audit": audit}[args.phase](driver)
         result.update(phase=args.phase, start=start, end=driver.rt.head_root)

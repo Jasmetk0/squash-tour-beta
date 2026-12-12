@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
 from beta_engine.application.calendar_package_run_adapter import CalendarPackageRunAdapter
+from beta_engine.application.calendar_tour_service import CalendarTourCommand
 from beta_engine.application.native_canonical_ranked_awards import prepare_native_canonical_ranked_awards
 from beta_engine.application.pre_alpha_fax_acceptance_calendar_source import PreAlphaFaxAcceptanceCalendarSource
 from beta_engine.application.season_calendar_service import SeasonCalendarService
@@ -15,6 +17,8 @@ from beta_engine.application.tournament_templates_service import TournamentTempl
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.matches.health import EffectiveMatchHealthSnapshot, project_player_health
 from beta_engine.domain.players.calendar_native_competition import native_projections, terminal_players
+from beta_engine.domain.players.calendar_native_ranking_bridge import calculate_native_ranking_from_signed_lifecycle
+from beta_engine.domain.rankings.calendar_official import CalendarRankingResult, CalendarRankingWeek
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.calendar_global_slots import calculate_match
 from beta_engine.domain.tournaments.canonical_knockout_feeders import (
@@ -30,6 +34,8 @@ from beta_engine.domain.tournaments.entry_field import TournamentEntryApplicatio
 from beta_engine.domain.tournaments.fax_reference_player_draw import FaxReferencePlayerDraw, fax_reference_entry_capacity
 from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
 from beta_engine.domain.tournaments.wild_card_authority import TournamentWildCardAuthorityBuilder
+from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
+from beta_engine.infrastructure.db.run_prospect_source_state import RunProspectSourceSnapshot
 
 # #2075, 066b4fc8, tests/api/fax_reference_points.py. Disposable fixture only.
 Q_POINTS = {
@@ -72,14 +78,14 @@ def bind(event, snapshot, clock):
     )
 
 
-def applications(event, ranked):
+def applications(event, ranked, *, main_only=False):
     # Synthetic eligibility, no AI/Turn Pro claim. The highest-ranked applicant
-    # only enters during Q. All others apply exactly once, in Main.
+    # only enters during Q for W13. The W20 control has Main applications only.
     return tuple(TournamentEntryApplication(
         run_id="run", branch_id="branch", event_id=event.event_id,
         application_id=f"{event.event_id}:{pid}", player_id=pid,
-        entry_window="qualification" if index == 0 else "main",
-        decision_slot_ordinal=8 if index == 0 else 7, nr_tie_break_token="test-" + pid,
+        entry_window="qualification" if not main_only and index == 0 else "main",
+        decision_slot_ordinal=14 if main_only else (8 if index == 0 else 7), nr_tie_break_token="test-" + pid,
     ) for index, pid in enumerate(ranked))
 
 
@@ -204,8 +210,68 @@ def play_projection(rt, source, *, reverse=False):
         assert row.qualification_points_awarded == table["qualification_winner"]
         assert row.ranking_points_awarded == table[row.reached_stage] + table["qualification_winner"]
     assert all(m.result.rally_log.events and m.result.timeline_log and m.result.stamina_log for m in matches)
-    return {"matches": len(matches), "award_rows": len(awards), "champion": progress.champion_player_id,
+    return projection.awards.awards, {
+            "matches": len(matches), "award_rows": len(awards), "champion": progress.champion_player_id,
             "q_matches": sum(len(b.nodes) - len(b.bye_slot_indexes) for b in source.draw.qualification_brackets),
             "rallies": sum(len(m.result.rally_log.events) for m in matches),
             "records": canonical_hash([m.model_dump(mode="json") for m in matches]),
             "awards": projection.awards.fingerprint}
+
+
+def ranking_inputs(event_id, awards):
+    """Test candidates only. Preserve both point components and the award's source."""
+    for award in awards:
+        total = award.ranking_points_awarded
+        q = total if award.reached_stage.startswith("qualification_") else (award.qualification_points_awarded or 0)
+        yield CalendarRankingResult(
+            edition_id=event_id, player_id=award.player_id,
+            source_fingerprint=canonical_hash({"diagnostic_award": award.award_fingerprint}),
+            completed_week=CalendarRankingWeek(season_index=0, week=13),
+            first_publication_week=CalendarRankingWeek(season_index=0, week=14),
+            qualification_points=q, main_points=total - q, validity_weeks=61,
+        )
+
+
+def next_entry(rt, copy, groups, extra):
+    """Pair a real W14 Preview with a read-only candidate changing only 88 result inputs."""
+    from tests.api.test_calendar_tour_flow import command
+
+    assert len(extra) == len({row.player_id for row in extra}) == 88
+    before = rt.tour_view()
+    cmd = command(before, "transition", name="diagnostic-w14")
+    impact = rt.preview(CalendarTourCommand.model_validate(cmd))[0]["impact"]
+    current = _parse_lifecycle_json(json.dumps(impact["lifecycle"]))
+    assert current.week.week == 14 and current.fingerprint == impact["lifecycle_fingerprint"]
+    states = tuple(rt.history_at(i)[0] for i in range(current.week.ordinal)) + (current,)
+    source = rt.source or RunProspectSourceSnapshot("run_prospect_source.v1", rt.run_id, (), canonical_hash([]))
+    previous = rt.state.rankings[-1]
+    assert previous.week.week == 13 and previous.policy.best_n == 15
+    prior = rt.ranking_results(rt.state, rt.cp, current.week, rt.clock)
+    args = dict(states=states, source=source, world_package_id=rt.world.world_package_id,
+                submissions=rt.all_submissions(()), previous=previous, policy=previous.policy)
+    # Verify the full history reconstruction, including K-27's closed weeks,
+    # against the actual transition preview before introducing any test points.
+    control, proof = calculate_native_ranking_from_signed_lifecycle(**args, results=prior)
+    assert control.fingerprint == impact["ranking_fingerprint"]
+    assert proof.fingerprint == impact["ranking_adoption_fingerprint"]
+    trial, _ = calculate_native_ranking_from_signed_lifecycle(**args, results=prior + tuple(extra))
+    prior_points = {r.player_id: r.points for r in control.rows}
+    gains = {r.player_id: r.points for r in extra}
+    assert {r.player_id: r.points for r in trial.rows} == {
+        pid: value + gains.get(pid, 0) for pid, value in prior_points.items()}
+    assert gains.keys() <= prior_points.keys() and all(v > 0 for v in gains.values())
+    assert trial.previous_fingerprint == control.previous_fingerprint == previous.fingerprint
+    # Hold eligibility, participation, WC reservations and all other inputs fixed.
+    later = {e.category: e for e in copy.calendar.events if e.season_week == 20}
+    changes = {}
+    for original, group in zip(events(copy), groups, strict=True):
+        event = later[original.category]
+        apps = applications(event, group, main_only=True)
+        a, b = [field_for(event, bind(event, ranking, rt.clock), apps) for ranking in (control, trial)]
+        new = set(b.direct_main_player_ids) - set(a.direct_main_player_ids)
+        assert new <= gains.keys()
+        changes[event.event_id] = len(new)
+    assert len(changes) == 2 and sum(changes.values()) > 0
+    assert rt.tour_view() == before and rt.ranking_at(current.week.ordinal) is None
+    return {"control": control.fingerprint, "with_w13": trial.fingerprint, "changed_direct": changes,
+            "scored": len(gains), "points_added": sum(gains.values())}

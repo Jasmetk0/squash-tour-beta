@@ -337,3 +337,111 @@ def test_signed_birth_against_full_history_with_same_prospect_mirror(tmp_path, m
             driver.store.close()
         traces.append(log.getvalue())
     assert traces[0] == traces[1]
+
+
+@pytest.mark.smoke
+def test_l5_slot_ranking_bytes_and_partial_restart(store, tmp_path, monkeypatch):
+    """Reuse the real W6 fixture. Change match order only in the third run."""
+    from types import SimpleNamespace
+
+    from pydantic import ValidationError
+
+    from beta_engine.application.calendar_global_slot_service import slot_inspection
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+    from beta_engine.experiment_gen2 import slot_ranking
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+    from scripts.experiment_gen2_season import _Driver
+    from tests.api.test_calendar_tour_flow import command
+
+    monkeypatch.delenv("G2_SLOT_RANKING", raising=False)
+    setup = _Driver.__new__(_Driver)
+    setup.rt = L5Runtime.open(store, "run", "branch")
+    assert not setup.rt.slot_ranking
+    setup.counter, setup.args, setup.sport = store.revision_numbering(), SimpleNamespace(size=4), False
+    setup.write = lambda rec: None
+    setup.enter_due_editions(setup.rt.cp.week.model_dump(mode="json"))
+    setup.rt.close()
+    original = GlobalSlot.model_validate_json
+
+    def play(label, enabled, first):
+        monkeypatch.setenv("G2_SLOT_RANKING", "1" if enabled else "0")
+        db = L5Store(tmp_path / f"{label}.sqlite", create=True)
+        store.db.backup(db.db)
+        trace = []
+        try:
+            rt = L5Runtime.open(db, "run", "branch")
+            assert rt.slot_ranking is enabled
+            for i, action in enumerate(("next-match", "next-slot")):
+                options = {}
+                if not i:
+                    options = {"match_id": slot_inspection(rt.state, rt.cp)["matches"][first]["match_id"]}
+                cmd = CalendarTourCommand.model_validate(command(rt.tour_view(), action, data=options))
+                preview, slot = rt.preview(cmd)
+                trace.append((preview, slot.model_dump_json()))
+                if not i:
+                    a, b = [item.ranking_authority.ranking_snapshot for item in slot.authorities]
+                    assert a.rows and a == b and a.run_calendar is not b.run_calendar
+                    assert (a.rows is b.rows) is enabled
+                    if label == "opt":
+                        reject_bad_slot(slot)
+                    # Preview is caller-owned. Never reuse its mutable metadata at Execute.
+                    a.run_calendar["weeks_per_year"] = 101
+                    assert b.run_calendar["weeks_per_year"] == 6
+                request = {"command": cmd.model_dump(mode="json"), "explicit_confirmation": True,
+                           "expected_preview_fingerprint": preview["preview_fingerprint"]}
+                with pytest.raises(ValueError, match="stale"):
+                    rt.execute({**request, "expected_preview_fingerprint": "0" * 64})
+                assert GlobalSlot.model_validate_json == original
+                result = rt.execute(request)
+                assert rt.execute(request) == result
+                rt.save(f"slot-{i}")
+                trace.append((result, rt.cp_fp, rt.tour_fingerprint, rt.head_root))
+                rt.close()
+                rt = L5Runtime.open(db, "run", "branch")
+                assert (rt.cp_fp, rt.tour_fingerprint, rt.head_root) == trace[-1][1:]
+            assert not rt.cp.events[-1].remaining
+            rt.close()
+            return trace
+        finally:
+            db.close()
+
+    def reject_bad_slot(slot):
+        raw = slot.model_dump_json()
+        with slot_ranking.scope():
+            decoded = GlobalSlot.model_validate_json(raw)
+            assert decoded == slot
+            for kind in ("points", "scope", "field", "order", "unknown", "null"):
+                damaged = json.loads(raw)
+                edition = damaged["authorities"][1]
+                binding = edition["ranking_authority"]
+                snapshot = binding["ranking_snapshot"]
+                if kind == "points":
+                    snapshot["rows"][0]["points"] += 1  # same declared input_fingerprint
+                elif kind == "scope":
+                    binding["branch_id"] = "alien"
+                elif kind == "field":
+                    edition["field"]["ranking_snapshot_fingerprint"] = "0" * 64
+                elif kind == "order":
+                    damaged["scheduled"].reverse()
+                elif kind == "unknown":
+                    snapshot["unknown"] = True
+                else:
+                    binding["ranking_snapshot"] = None
+                for decode in (original, GlobalSlot.model_validate_json):
+                    with pytest.raises(ValidationError):
+                        decode(json.dumps(damaged, separators=(",", ":")))
+            assert GlobalSlot.model_validate_json(raw).model_dump_json() == raw
+            assert GlobalSlot.model_validate_json(raw.encode()) == slot
+        assert GlobalSlot.model_validate_json == original
+        independent = original(raw).authorities
+        assert independent[0].ranking_authority.ranking_snapshot.rows is not (
+            independent[1].ranking_authority.ranking_snapshot.rows
+        )
+
+    control = play("control", False, 0)
+    assert play("opt", True, 0) == control
+    # Receipts and Save differ when selecting another first match. The complete
+    # slot must still bind the same sporting results in the same canonical order.
+    assert play("reverse", True, -1)[-1][1] == control[-1][1]

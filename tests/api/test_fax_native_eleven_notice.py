@@ -1,6 +1,7 @@
 """009/010 start together in YW36. Only a new, explicit fixture owns this evidence."""
 
 import multiprocessing
+import os
 
 import pytest
 
@@ -73,7 +74,7 @@ def test_eleven_notice_slot_and_live_publication(tmp_path):
     with pytest.raises(ValueError, match="Unreviewed"):
         reviewed_plan(dict(ELEVEN_NOTICE, notice_only=OPENING_MAIN[0]))
     with _prepared_pair(tmp_path, history_stage="history-eleven-notice") as context:
-        server, scope, history, health, stage, _, _ = context
+        server, scope, history, health, stage, tables, _ = context
         assert not any(eid in history["publications"] for eid in OPENING_MAIN)
         assert not any(k.startswith(OPENING_MAIN[2]) for k in history["applications"])
         old = health["saved_revision_id"]
@@ -95,6 +96,42 @@ def test_eleven_notice_slot_and_live_publication(tmp_path):
     child.start()
     child.join()
     assert child.exitcode == 0
+    if os.environ.get("FAX_VERIFY_OPENING_W2") == "1":
+        from tests.api.test_fax_native_following import EVENTS, _play_week
+
+        with _restart(tmp_path) as server:
+            url = _tour(server, scope)
+            head = _play_week(url, _http(url), 1, EVENTS[:2], expected=EVENTS[1:3])
+        child = multiprocessing.get_context("spawn").Process(
+            target=_verify_w2, args=(tmp_path, scope, head, digest, tables)
+        )
+        child.start()
+        child.join()
+        assert child.exitcode == 0
+
+
+def _verify_w2(tmp_path, scope, head, digest, tables):
+    from tests.api.test_fax_native_opening import _verify_native
+
+    with _restart(tmp_path) as server:
+        url = _tour(server, scope)
+        view = _http(url)
+        assert view["saved"] and view["saved_head_revision_id"] == head
+        receipt = view["state"]["receipts"][0]
+        assert canonical_hash(receipt) == digest
+        _verify_native(server, scope, view, tables, opening_event=receipt["result"]["entry"]["opening_public_event"])
+        assert "opening_entry_required:W2" in view["transition_blockers"]
+        first, second = view["state"]["rankings"]
+        pending = view["pending_opening_entry"]
+        assert pending["week"] == 2 and pending["requires_live_decisions"]
+        assert pending["operations"]["qualification"] == list(OPENING_MAIN[:2])
+        assert pending["operations"]["main_close"] == [OPENING_MAIN[2]]
+        assert pending["operations"]["main_open"] == ["FAX-ACCEPT-WT-012"]
+        assert pending["qualification_rankings"] == {eid: canonical_hash(first) for eid in OPENING_MAIN[:2]}
+        assert pending["main_closing_ranking"] == canonical_hash(second) != canonical_hash(first)
+        path = url.removesuffix("/calendar-tour") + "/packages/fax-opening/"
+        _http(path + "adoptions?expected_revision_id=" + head, expected=409)
+        print("Verified W2", head, view["tour_fingerprint"], pending, flush=True)
 
 
 def _verify_joint(tmp_path, scope, head, digest):

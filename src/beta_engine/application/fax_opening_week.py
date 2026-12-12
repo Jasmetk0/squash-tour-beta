@@ -118,3 +118,58 @@ def simultaneous_operations(payload, world, state, life, command, *, choices):
         binding=opening, play=play, candidates=candidates,
         source_fingerprint=canonical_hash(operations),
     ), operations
+
+
+def restore_main_cuts(signed):
+    """Recover the two W1 authorities from their signed command and publication."""
+    first = signed.receipts[0]
+    entry = first.result["entry"]
+    rows = entry["main_closures"]
+    if tuple(row["event_id"] for row in rows) != OPENING_MAIN[:2]:
+        raise ValueError("Missing or repeated opening Main closure")
+    position = entry_position(signed.week.calendar, 0)
+    snapshot = exact_entry_publication(signed, position)
+    cuts = {}
+    for row in rows:
+        eid = row["event_id"]
+        authority = TournamentRankingSnapshotAuthority(
+            schema_version="tournament_ranking_snapshot_authority.v2",
+            run_id=signed.run_id, branch_id=signed.branch_id, event_id=eid,
+            ranking_week=position, ranking_snapshot=snapshot,
+            adopted_by_command_id=first.command_id,
+        )
+        if (
+            row["ranking_publication_week"] != position.model_dump(mode="json")
+            or row["adopted_by_command_id"] != first.command_id
+            or row["ranking_fingerprint"] != snapshot.fingerprint
+            or row["ranking_authority_fingerprint"] != authority.fingerprint
+        ):
+            raise ValueError("Opening Main lost its original W1 ranking authority")
+        cuts[eid] = authority
+    return cuts
+
+
+def pending_operations(signed, payload):
+    """Admin readiness at W2, without publishing any future Edition to the Viewer."""
+    from beta_engine.domain.tournaments.opening_main import opening_publication
+
+    if signed.week.ordinal != 1 or opening_publication(signed) is None:
+        return {}
+    packages = load_saved_run_package_state(payload, run_id=signed.run_id, branch_id=signed.branch_id)
+    _, plans = regular_entry_sources(packages, signed.week.calendar)
+    due = operations_due(plans, signed.week)
+    cuts = restore_main_cuts(signed)
+    if due["qualification"] != tuple(cuts) or due["main_close"] != OPENING_MAIN[2:]:
+        raise ValueError("W2 schedule differs from the original opening Entry")
+    current = exact_entry_publication(signed, signed.week)
+    return {
+        "pending_opening_entry": {
+            "week": signed.week.week,
+            "operations": due,
+            "qualification_rankings": {
+                eid: cut.ranking_snapshot_fingerprint for eid, cut in cuts.items()
+            },
+            "main_closing_ranking": current.fingerprint,
+            "requires_live_decisions": True,
+        }
+    }

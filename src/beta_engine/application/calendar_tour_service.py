@@ -717,7 +717,16 @@ class CalendarTourService:
             slot_inspection,
         )
         from beta_engine.application.calendar_native_groups import inspect_groups
+        entry = {}
+        if (
+            state is not None and state.week.ordinal == 1
+            and getattr(state, "opening_finals_race", None) is not None
+            and rev.working_draft.status == "clean" and signed == state and cp == saved
+        ):
+            from beta_engine.application.fax_opening_week import pending_operations
+            entry = pending_operations(signed, rev.saved_revision.payload)
         return {
+            **entry,
             "groups": inspect_groups(state, cp),
             "schema_version": "calendar_tour_inspection.v1",
             "run_id": run_id,

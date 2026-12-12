@@ -145,3 +145,47 @@ def test_same_application_id_does_not_authorize_another_submission(changed):
     assert _verified_main_submissions(slot, [row]) == [row]
     with pytest.raises(ValueError, match="original simultaneous"):
         _verified_main_submissions(slot, [SimpleNamespace(**{**vars(row), **changed})])
+
+
+@pytest.mark.parametrize("change", ["order", "command", "publication", "authority", "week"])
+def test_w2_restores_distinct_w1_authorities_and_detects_replacement(change):
+    from beta_engine.application.fax_opening_week import restore_main_cuts
+    from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
+    from beta_engine.domain.rankings.official import OfficialRankingPolicy
+    from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
+
+    shared = dict(
+        run_id="r", branch_id="b", run_calendar=CLOCK.to_metadata(),
+        policy=OfficialRankingPolicy(policy_id="test", best_n=15), rows=(),
+    )
+    first = CalendarOfficialRankingSnapshot(**shared, week=ranking_week(at(0)), input_fingerprint="a" * 64)
+    second = CalendarOfficialRankingSnapshot(**shared, week=ranking_week(at(1)), input_fingerprint="b" * 64,
+                                             previous_fingerprint=first.fingerprint)
+    rows = []
+    for eid in OPENING_MAIN[:2]:
+        auth = TournamentRankingSnapshotAuthority(
+            schema_version="tournament_ranking_snapshot_authority.v2",
+            run_id="r", branch_id="b", event_id=eid, ranking_week=at(0),
+            ranking_snapshot=first, adopted_by_command_id="opening",
+        )
+        rows.append(dict(
+            event_id=eid, adopted_by_command_id="opening", ranking_fingerprint=first.fingerprint,
+            ranking_authority_fingerprint=auth.fingerprint, ranking_publication_week=at(0).model_dump(mode="json"),
+        ))
+    receipt = SimpleNamespace(command_id="opening", result={"entry": {"main_closures": rows}})
+    signed = SimpleNamespace(run_id="r", branch_id="b", week=at(1), receipts=(receipt,), rankings=(first, second))
+    a, b = restore_main_cuts(signed).values()
+    assert a.fingerprint != b.fingerprint
+    assert a.ranking_snapshot == b.ranking_snapshot == first
+    if change == "order":
+        rows.reverse()
+    elif change == "command":
+        receipt.command_id = "other"
+    elif change == "publication":
+        rows[1]["ranking_fingerprint"] = second.fingerprint
+    elif change == "authority":
+        rows[1]["ranking_authority_fingerprint"] = a.fingerprint
+    else:
+        rows[1]["ranking_publication_week"] = at(1).model_dump(mode="json")
+    with pytest.raises(ValueError):
+        restore_main_cuts(signed)

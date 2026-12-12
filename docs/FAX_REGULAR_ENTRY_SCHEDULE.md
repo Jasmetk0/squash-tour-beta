@@ -219,10 +219,42 @@ Po validaci všech historických slotů, uložení losů a zdraví a ručním
 uložení nativního začátku přečte Admin
 `GET .../packages/fax-opening/opening-main-review?expected_revision_id={head}`.
 Výstup slouží ke kontrole původu přihlášek a přesné publikace. Nevytváří
-další účast, žebříček ani oprávnění k losu. V5 zde zatím končí na
-`opening_entry_required:W1`. Zjednodušený příkaz pouze pro 008 z v4
-nesmí přeskočit další události ve W1.
+další účast, žebříček ani oprávnění k losu. Zjednodušený příkaz pouze pro
+008 z v4 nesmí přeskočit další události ve W1.
 
 ```bash
 PYTHONPATH=src:. python -m pytest -v tests/application/test_opening_main.py tests/api/test_fax_native_eleven_notice.py
+```
+
+### Společný příkaz ve W1 na kopii v5
+
+V čisté uložené W1 zvolte v běžném příkazu Tour
+`action="resolve-live-entry"` a `data={"scope":"fax-opening-week.v1"}`.
+Prázdný vstup patří výhradně v4. Příkaz nepřijímá seznamy hráčů, pořadí,
+volné karty ani události od klienta. Před losy projděte Preview, potvrzený
+Execute a samostatný Save. Nový záznam `fax_opening_week.v1` vyžaduje
+kompatibilní čtečku. Pro návrat použijte kopii před tímto příkazem.
+
+- Oznámení 012 platí při otevření W1. Ve Vieweru se objeví po Save.
+  Pro hráče se 012 může stát domácí příležitostí při přechodu do W2.
+  Známé pořadatele 003–011 ověřujeme podle dřívějších oznámení, včetně
+  turnajů, které zatím nemají převzatý los. Další skryté turnaje do této
+  volby nevstupují.
+- Rozhodnutí Q pro 008 a Main pro 011 sdílejí jeden otisk slotu a jednu
+  dávku. Hráč smí podat obě přihlášky. Pole 008 čerpá jen z původních
+  Main 008 a z nových Q 008. Žebříček 008 zůstává z YW36.
+- Uzávěrky 009 a 010 používají společnou publikaci W1. Každá Edice má
+  vlastní ověřitelnou vazbu. Po přechodu do W2 je Admin obnoví podle
+  původního příkazu a přesného žebříčku W1. Pro 011 je rozhodná W2.
+- Uložená W2 nabízí v Adminu `pending_opening_entry`. Živá rozhodnutí
+  W2 zatím čekají na implementaci. Značka `opening_entry_required:W2`
+  brání přeskočení tohoto kroku i předčasnému převzetí losu 004.
+
+Pro rozšířený průchod se skutečnými zápasy a dalším restartem nastavte
+při spuštění testu `FAX_VERIFY_OPENING_W2=1`. Běžný test končí po
+kontrole první adopce losu ve W1. Platí původní limit jednotlivých
+požadavků HTTP.
+
+```bash
+PYTHONPATH=src:. FAX_VERIFY_OPENING_W2=1 python -m pytest -sv tests/api/test_fax_native_eleven_notice.py
 ```

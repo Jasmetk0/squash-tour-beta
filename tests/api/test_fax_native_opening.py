@@ -231,7 +231,7 @@ def _resume(tmp_path, scope, tables, final, fingerprint):
         _continue(url, view)
 
 
-def _verify_native(server, scope, view, tables):
+def _verify_native(server, scope, view, tables, *, opening_event=None):
     from collections import Counter
 
     from beta_engine.infrastructure.db.player_health_state import load_saved_health
@@ -348,8 +348,10 @@ def _verify_native(server, scope, view, tables):
         )
         assert (
             public["official_ranking"] == ranking
-            and len(public["public_events"]) == ordinal
+            and len(public["public_events"]) == ordinal + int(opening_event is not None)
         )
+        if opening_event is not None:
+            assert public["public_events"][0] == opening_event
         assert [e["edition_id"] for e in public["editions"] if e["completed"]] == EVENTS
 
 

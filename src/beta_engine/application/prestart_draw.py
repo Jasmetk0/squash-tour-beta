@@ -5,7 +5,7 @@ from beta_engine.domain.tournaments.prestart_participation import require_presta
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 
 
-def verify_saved_participation(payload, authority, lifecycle):
+def verify_saved_participation(payload, authority, lifecycle, *, tour=None):
     packages = load_saved_run_package_state(
         payload, run_id=lifecycle.run_id, branch_id=lifecycle.branch_id
     )
@@ -23,7 +23,39 @@ def verify_saved_participation(payload, authority, lifecycle):
     binding = confirmed_binding(packages, matches[0], play)
     if binding.fingerprint != draw.tournament_ranking_authority_fingerprint:
         raise ValueError("Draw source differs from historical participation authority")
+    from beta_engine.application.fax_opening_history import EIGHT_MAIN, ELEVEN_NOTICE, FIRST_LIVE, following_plan
+
+    if draw.event_id == FIRST_LIVE and following_plan(packages) in (EIGHT_MAIN, ELEVEN_NOTICE):
+        from beta_engine.application.fax_live_entry_draw import live_draw_at_cutoff
+
+        # The W1 replay already checked the complete slot against the original
+        # Main ledger and the live v87 roster. The current roster was checked
+        # again by require_professional_saved_draw at actual adoption.
+        if not tour or not tour.receipts:
+            raise ValueError("Missing earlier live Qualification receipt")
+        _require_available_draw_players(lifecycle, draw)
+        expected = live_draw_at_cutoff(
+            tour.receipts[0].model_dump(mode="json"), binding=binding,
+            week=tour.week, slot_cursor=tour.slot_cursor,
+        )
+        if (draw, authority.draw) != expected:
+            raise ValueError("Saved Draw differs from the earlier live Qualification")
+        return
     require_prestart_draw(packages, lifecycle, binding, play, draw)
+
+
+def _require_available_draw_players(lifecycle, draw):
+    """Retirement does not erase the earlier Tour entry date."""
+    from beta_engine.application.native_entry_validation import require_active_professional
+
+    players = {p.player_id: p for p in lifecycle.players}
+    for group in (
+        draw.direct_main_player_ids,
+        draw.qualification_player_ids,
+        draw.wild_card_player_ids,
+    ):
+        for pid in group:
+            require_active_professional(lifecycle, players, pid)
 
 
 def inspect_saved_action(

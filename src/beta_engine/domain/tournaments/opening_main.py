@@ -1,0 +1,108 @@
+"""An announced Edition whose Main closes on or after the first Run week.
+
+The archived action sees the notice and its window. Only the live Tour can
+supply the Official snapshot. These dates are never a PrestartBinding.
+"""
+
+from typing import Literal
+
+from beta_engine.domain.calendar.prestart_week import PrestartWeek, entry_position
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at
+from beta_engine.domain.tournaments.prestart_entry import PublicAnnouncement
+
+
+class OpeningMainTiming(FrozenInput):
+    """The two-week Main and one-week Qualification with no publication override."""
+
+    schema_version: Literal["opening_main_timing.v1"] = "opening_main_timing.v1"
+    announcement: PrestartWeek
+    main_open: PrestartWeek | RunWeekPosition
+    draw: RunWeekPosition
+
+    def resolve(self, play: RunWeekPosition) -> dict:
+        if not isinstance(play, RunWeekPosition) or any(
+            p.calendar != play.calendar for p in (self.announcement, self.main_open, self.draw)
+        ):
+            raise ValueError("Opening Entry must use one Run calendar")
+        start = self.main_open.ordinal
+        if start < self.announcement.ordinal + 1:
+            raise ValueError("Opening Main requires one full week of public notice")
+        if start + 1 < 0:
+            raise ValueError("Use historical Entry for a prestart publication")
+        if not start + 2 < self.draw.ordinal < play.ordinal:
+            raise ValueError("Opening Draw must follow Qualification and precede play")
+        close = entry_position(play.calendar, start + 1)
+        qualification = entry_position(play.calendar, start + 2)
+        return {
+            "announcement": self.announcement,
+            "main_open": self.main_open,
+            "main_close": close,
+            "qualification_open": qualification,
+            "qualification_close": qualification,
+            "final_commitment": qualification,
+            "draw": self.draw,
+            "default_ranking_completed_week": self.main_open,
+            "ranking_publication_week": close,
+            "ranking_source": "after_main_closing_minus_one",
+        }
+
+
+class AnnouncedOpeningMain(FrozenInput):
+    timing: OpeningMainTiming
+    announcement: PublicAnnouncement
+
+    def verify(self, *, run_id, branch_id, event_id, version, play):
+        self.timing.resolve(play)
+        notice = self.announcement
+        if (
+            (notice.run_id, notice.branch_id, notice.event_id) != (run_id, branch_id, event_id)
+            or notice.edition_version != version
+            or notice.timing_fingerprint != canonical_hash(self.timing.model_dump(mode="json"))
+            or notice.effective != self.timing.announcement
+        ):
+            raise ValueError("Opening notice differs from the exact Edition or schedule")
+        return self
+
+    def public_at(self, current: PrestartWeek, *, play: RunWeekPosition):
+        if not isinstance(current, PrestartWeek) or current.calendar != play.calendar:
+            raise ValueError("Archived Main accepts only historical dates on this clock")
+        dates = self.timing.resolve(play)
+        if current.ordinal < self.announcement.effective.ordinal:
+            return None
+        return {
+            "event_id": self.announcement.event_id,
+            "window": entry_window_at(dates, current),
+            "ranking": None,
+        }
+
+
+def opening_publication(state):
+    """Allow only public fields from the authenticated W1 opening event.
+
+    Callers provide a verified Tour, never an Admin request or the Calendar.
+    No unconfirmed command, candidate choice or ranking authority is public.
+    """
+    receipts = getattr(state, "receipts", ())
+    if not receipts:
+        return None
+    first = receipts[0]
+    entry = first.result.get("entry")
+    if not isinstance(entry, dict) or entry.get("schema_version") != "fax_opening_week.v1":
+        return None
+    event = entry["opening_public_event"]
+    if (
+        first.request["command"]["action"] != "resolve-live-entry"
+        or first.request["command"].get("data") != {"scope": "fax-opening-week.v1"}
+        or first.result["action"] != "resolve-live-entry"
+        or event["kind"] != "opening_edition_announced"
+        or event["week"] != entry["week"]
+        or (event["week"]["season_index"], event["week"]["week"]) != (0, 1)
+    ):
+        raise ValueError("Invalid opening public event")
+    return {key: event[key] for key in (
+        "kind", "week", "announced_edition_ids", "name", "host_country",
+        "category", "play_week", "main_open",
+    )}

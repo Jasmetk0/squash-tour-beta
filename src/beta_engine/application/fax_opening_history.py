@@ -16,6 +16,7 @@ from beta_engine.application.season_entry_list_service import SeasonEntryListSer
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
 from beta_engine.core import DeterministicRng, SeedScope
 from beta_engine.domain.calendar.prestart_week import entry_position
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.calendar.season_weeks import age_at_calendar_position
 from beta_engine.domain.entries import EntryEngine, EntryTarget
 from beta_engine.domain.players.calendar_lifecycle import (
@@ -26,6 +27,7 @@ from beta_engine.domain.rankings.official import (
     OfficialRankingPolicy,
     ranking_order_key,
 )
+from beta_engine.domain.prestart_history import historical_records
 from beta_engine.domain.run_packages import (
     CanonicalPackageDocument,
     PackageEntity,
@@ -36,6 +38,7 @@ from beta_engine.domain.tournaments.edition_entry_timing import (
     PrestartEntryTiming,
     resolve_entry_timing,
 )
+from beta_engine.domain.tournaments.opening_main import AnnouncedOpeningMain, OpeningMainTiming
 from beta_engine.domain.tournaments.prestart_entry import (
     ANNOUNCEMENT,
     PUBLICATION,
@@ -100,9 +103,31 @@ SEVEN = {
 }
 
 
+# Edition 008 closes Main in YW36. Its Q and WC are live W1 operations.
+FIRST_LIVE = "FAX-ACCEPT-WT-008"
+EIGHT_MAIN = {
+    **SEVEN,
+    "schema_version": "fax_test_following.v4",
+    "approval": "Work 2026-12-12, #2108, fresh copy through the last prestart Main",
+    "editions": {**SEVEN["editions"], FIRST_LIVE: {"draw": 5, "play": 6}},
+    "live_qualification": FIRST_LIVE,
+}
+
+
+# v5 freezes only what actually happened before the opening of W1.
+OPENING_MAIN = ("FAX-ACCEPT-WT-009", "FAX-ACCEPT-WT-010", "FAX-ACCEPT-WT-011")
+ELEVEN_NOTICE = {
+    **EIGHT_MAIN,
+    "schema_version": "fax_test_following.v5",
+    "approval": "Work 2026-12-12, fresh #2108 copy through the last prestart notice",
+    "archived_main": list(OPENING_MAIN[:2]),
+    "notice_only": OPENING_MAIN[2],
+}
+
+
 def reviewed_plan(value):
     stored = canonical_hash(value)
-    for plan in (SEVEN, FOLLOWING, _FOLLOWING_V1):
+    for plan in (ELEVEN_NOTICE, EIGHT_MAIN, SEVEN, FOLLOWING, _FOLLOWING_V1):
         if stored == canonical_hash(plan):
             return plan
     raise ValueError("Unreviewed following FAX schedule")
@@ -163,7 +188,17 @@ def _regular_timings(packages, events, clock, scope):
                 "play": dates.play.week,
             }:
                 raise ValueError("Changed approved FAX Draw or play week")
-            timings[dates.event_id] = dates.prestart_timing()
+            if dates.event_id == FIRST_LIVE:
+                if dates.main_close.ordinal != -1 or dates.qualification.ordinal != 0:
+                    raise ValueError("Expected the last prestart Main and live W1 Qualification")
+                timings[FIRST_LIVE] = PrestartEntryTiming(
+                    schema_version="prestart_entry_timing.v1",
+                    announcement=dates.announcement,
+                    main_open=dates.main_open,
+                    draw=dates.draw,
+                )
+            else:
+                timings[dates.event_id] = dates.prestart_timing()
     return timings
 
 
@@ -177,7 +212,7 @@ def opening_events(packages, play, *, following=None):
     extra = following["editions"] if following else {}
     regular = (
         _regular_timings(packages, calendar.events, play.calendar, extra)
-        if following == SEVEN
+        if following in (SEVEN, EIGHT_MAIN, ELEVEN_NOTICE)
         else {}
     )
     for eid in [*plan["edition_ids"], *extra]:
@@ -342,7 +377,7 @@ def participation(life, player, notice, at, kind, source, publication_fingerprin
         branch_id=life.branch_id,
         record_id=(
             f"{notice.event_id}-{kind}-{player.player_id}"
-            if notice.event_id in SEVEN["editions"]
+            if notice.event_id in EIGHT_MAIN["editions"] or notice.event_id in OPENING_MAIN
             else f"{kind}-{player.player_id}"
         ),
         event_id=notice.event_id,
@@ -371,30 +406,28 @@ def _active_at_play(player, event, calendar, policy):
     return age < policy.automatic_retirement_age
 
 
-def _window(
+def window_choices(
     world,
     life,
     pros,
     countries,
     events,
-    notices,
     engine,
     at,
     target,
     already,
-    publication,
     *,
     check_retirement,
 ):
     """One commitment at most. Break simultaneous choices by Entry score then event ID."""
     if check_retirement:
         events = sorted(events, key=lambda event: event.event_id)
-    publication_fingerprint = publication.fingerprint if publication else None
+    date = at.calendar_position if isinstance(at, RunWeekPosition) else at
     adapter = SeasonEntryListService
     templates = {e.event_id: adapter._template_from_event_snapshot(e) for e in events}
     generators = {
         e.event_id: engine.rng.branch(
-            SeedScope.WEEK, at.calendar_year, at.year_week, e.event_id
+            SeedScope.WEEK, date.calendar_year, date.year_week, e.event_id
         )
         for e in events
     }
@@ -409,8 +442,8 @@ def _window(
         age = age_at_calendar_position(
             birth_year=player.birth_year,
             birth_year_week=player.birth_year_week,
-            calendar_year=at.calendar_year,
-            year_week=at.year_week,
+            calendar_year=date.calendar_year,
+            year_week=date.year_week,
             weeks_per_calendar_year=at.calendar.weeks_per_year,
         )
         profile = adapter._adapt_player(player).model_copy(update={"age": age})
@@ -443,15 +476,131 @@ def _window(
                 "selected": decision.event_id,
                 "turn_pro": pros[pid].fingerprint,
             }
-            yield participation(
-                life,
-                player,
-                notices[decision.event_id],
-                at,
-                target.value.lower(),
-                source,
-                publication_fingerprint,
-            )
+            yield player, decision, source
+
+
+def _window(
+    world,
+    life,
+    pros,
+    countries,
+    events,
+    notices,
+    engine,
+    at,
+    target,
+    already,
+    publication,
+    *,
+    check_retirement,
+):
+    publication_fingerprint = publication.fingerprint if publication else None
+    for player, decision, source in window_choices(
+        world, life, pros, countries, events, engine, at, target, already,
+        check_retirement=check_retirement,
+    ):
+        yield participation(
+            life, player, notices[decision.event_id], at, target.value.lower(),
+            source, publication_fingerprint,
+        )
+
+
+def regular_entry_sources(packages, clock):
+    """Use only the original approved 005–079 sources, even on a later replay."""
+    from beta_engine.domain.tournaments.models import SeasonCalendarEvent
+
+    entities = {}
+    events = []
+    for entity in packages.entities:
+        eid = entity.source_entity_id
+        if entity.source_package_id != CALENDAR or eid not in REGULAR_IDS:
+            continue
+        original = unbound_edition(entity) if eid in EIGHT_MAIN["editions"] else entity
+        if eid in entities or original.content_fingerprint != entity.source_baseline_fingerprint:
+            raise ValueError("Duplicate or edited FAX Edition at the opening boundary")
+        event = SeasonCalendarEvent.model_validate(original.payload)
+        if eid != event.event_id:
+            raise ValueError("Foreign FAX Edition identity")
+        events.append(event)
+        entities[eid] = (entity, event)
+    return entities, plan_regular_entries(events, clock)
+
+
+def opening_main_dates(packages, clock):
+    entities, plans = regular_entry_sources(packages, clock)
+    result = {}
+    for plan in plans:
+        if plan.event_id not in OPENING_MAIN:
+            continue
+        timing = OpeningMainTiming(
+            announcement=plan.announcement, main_open=plan.main_open, draw=plan.draw
+        )
+        dates = timing.resolve(plan.play)
+        if (
+            dates["ranking_publication_week"] != plan.ranking_publication_week
+            or dates["qualification_close"] != plan.qualification
+        ):
+            raise ValueError("Opening Main differs from the reviewed Calendar")
+        result[plan.event_id] = (*entities[plan.event_id], timing, plan.play)
+    return result
+
+
+def confirmed_opening_mains(packages, clock):
+    if following_plan(packages) != ELEVEN_NOTICE or not opening_plan_for(packages, CALENDAR):
+        raise ValueError("Requires the reviewed opening notices and approved FAX Calendar")
+    notices = tuple(historical_records(packages, ANNOUNCEMENT, PublicAnnouncement))
+    result = {}
+    for eid, (entity, _, timing, play) in opening_main_dates(packages, clock).items():
+        matches = [r for r in notices if r.event_id == eid]
+        if len(matches) != 1:
+            raise ValueError("Expected one archived opening notice per Edition")
+        binding = AnnouncedOpeningMain(announcement=matches[0], timing=timing)
+        result[eid] = binding.verify(
+            run_id=packages.run_id, branch_id=packages.branch_id, event_id=eid,
+            version=edition_version(entity), play=play,
+        ), play
+    return result
+
+
+def archived_main_binding(packages, entity, play, lifecycle):
+    """Only v5 can validate an original Main with a future publication."""
+    eid = entity.source_entity_id
+    if (
+        entity.source_package_id != CALENDAR or eid not in OPENING_MAIN
+        or following_plan(packages) != ELEVEN_NOTICE
+    ):
+        return None
+    if lifecycle.policy.policy_id != "fax-opening-native.v1" or not lifecycle.policy.requires_turn_pro:
+        raise ValueError("Archived opening Main requires the reviewed FAX lifecycle")
+    binding, expected = confirmed_opening_mains(packages, play.calendar)[eid]
+    if play != expected or eid == OPENING_MAIN[2]:
+        raise ValueError("No historical Main for this opening Edition")
+    return binding
+
+
+def _notice(world, life, entity, timing):
+    version = edition_version(entity)
+    schedule = canonical_hash(timing.model_dump(mode="json"))
+    eid = entity.source_entity_id
+    source = {
+        "command": world.adopted_by_command_id,
+        "publication": "fax-simulated-public-notice.v1",
+        "event": eid,
+        "edition_version": version,
+        "schedule": schedule,
+    }
+    return PublicAnnouncement(
+        schema_version=ANNOUNCEMENT,
+        record_id="notice-" + eid,
+        run_id=life.run_id,
+        branch_id=life.branch_id,
+        effective=timing.announcement,
+        provenance="Public FAX opening bulletin on the simulated calendar",
+        source_fingerprint=canonical_hash(source),
+        event_id=eid,
+        edition_version=version,
+        timing_fingerprint=schedule,
+    )
 
 
 def generate_history(world, life, packages, tuning, *, following=None):
@@ -466,28 +615,8 @@ def generate_history(world, life, packages, tuning, *, following=None):
         play = entry_position(life.week.calendar, event.start_season_week - 1)
         dates = resolve_entry_timing(timing, play)
         _, events = groups.setdefault(timing.main_open.ordinal, (dates, []))
-        version = edition_version(entity)
-        schedule = canonical_hash(timing.model_dump(mode="json"))
         eid = event.event_id
-        source = {
-            "command": world.adopted_by_command_id,
-            "publication": "fax-simulated-public-notice.v1",
-            "event": eid,
-            "edition_version": version,
-            "schedule": schedule,
-        }
-        notices[eid] = PublicAnnouncement(
-            schema_version=ANNOUNCEMENT,
-            record_id="notice-" + eid,
-            run_id=life.run_id,
-            branch_id=life.branch_id,
-            effective=timing.announcement,
-            provenance="Public FAX opening bulletin on the simulated calendar",
-            source_fingerprint=canonical_hash(source),
-            event_id=eid,
-            edition_version=version,
-            timing_fingerprint=schedule,
-        )
+        notices[eid] = _notice(world, life, entity, timing)
         # On replay the Saved event also carries the binding. Entry AI must
         # only see the approved unbound event even when recomputing YW30.
         original = unbound_edition(entity)
@@ -521,6 +650,12 @@ def generate_history(world, life, packages, tuning, *, following=None):
         }
     )
     for ordinal in windows:
+        if ordinal >= 0:
+            # There is no live Run in this generator. No action, RNG draw or
+            # publication at W1 may be manufactured during this command.
+            if plan not in (EIGHT_MAIN, ELEVEN_NOTICE) or ordinal != 0:
+                raise ValueError("Opening history reached a live operation")
+            continue
         for key, (dates, events) in groups.items():
             if dates["ranking_publication_week"].ordinal == ordinal:
                 source, previous = initial_publication(life, pros, dates, previous)
@@ -556,12 +691,28 @@ def generate_history(world, life, packages, tuning, *, following=None):
                     check_retirement=bool(plan and "entry_availability" in plan),
                 )
             )
-    actions = [item for group in decisions.values() for item in group]
+    crossing_main = []
+    if plan == ELEVEN_NOTICE:
+        # Only the two concurrent W7 Editions were already open in YW36.
+        # 011 was announced then, but its Main cannot be sampled before W1.
+        openings = opening_main_dates(packages, life.week.calendar)
+        for eid, (entity, _, timing, _) in openings.items():
+            notices[eid] = _notice(world, life, entity, timing)
+        at = entry_position(life.week.calendar, -1)
+        if tuple(eid for eid, (_, _, timing, _) in openings.items()
+                 if timing.main_open == at) != OPENING_MAIN[:2]:
+            raise ValueError("Expected two simultaneous opening Main decisions in YW36")
+        crossing_main = list(_window(
+            world, life, pros, countries, [openings[eid][1] for eid in OPENING_MAIN[:2]],
+            notices, engine, at, EntryTarget.MAIN, set(), None, check_retirement=True,
+        ))
+    actions = [item for group in decisions.values() for item in group] + crossing_main
     records = [*pros.values(), *notices.values()]
     for key, group in decisions.items():
         records.extend(a for a in group if a.action == "main")
         records.append(publications[key])
         records.extend(a for a in group if a.action == "qualification")
+    records.extend(crossing_main)
     provenance = {
         "population": world.fingerprint,
         "tuning": tuning.model_dump(mode="json"),

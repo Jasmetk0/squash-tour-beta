@@ -52,6 +52,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 
 
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.tournaments.opening_main import opening_publication
 from beta_engine.domain.tournaments.prestart_entry import canonical_announcement_week
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding, is_canonical_edition,
@@ -901,6 +902,13 @@ def turn_pro_home_opportunities(state, target, country_by_player):
         and a.edition.announcement_week.ordinal < target.ordinal
         and a.edition.week.ordinal >= target.ordinal
     }
+    opening = opening_publication(state)
+    if opening and target.ordinal > 0:
+        historical = state.receipts[0].result["entry"]["preannounced_hosts"]
+        for notice in (*historical, opening):
+            play = notice["play_week"]
+            if target.calendar.ordinal(play["season_index"], play["week"]) >= target.ordinal:
+                hosts.add(notice["host_country"])
     return {
         pid: True for pid, country in sorted(country_by_player.items()) if country in hosts
     }

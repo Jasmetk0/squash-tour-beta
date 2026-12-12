@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from beta_engine.api.deps import ApiRuntime, get_runtime
+from beta_engine.domain.tournaments.opening_main import opening_publication
 from beta_engine.domain.tournaments.prestart_entry import has_prestart_notice
 from beta_engine.application.calendar_tour_season_summary import saved_final_closure
 from beta_engine.infrastructure.db import (
@@ -132,6 +133,7 @@ def read_saved_tour(
             raise ValueError(
                 "No generated native ranking exists at this historical week"
             )
+        opening = opening_publication(state)
         return {
             "schema_version": "viewer_calendar_tour.v1",
             "run_id": run_id,
@@ -161,7 +163,7 @@ def read_saved_tour(
                     )
                 )
             ],
-            "public_events": [
+            "public_events": ([opening] if opening else []) + [
                 t.public_event
                 for t in state.transitions
                 if t.target_week.ordinal <= ordinal

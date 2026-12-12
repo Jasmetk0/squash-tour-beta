@@ -384,7 +384,7 @@ def _verify_competition_payload(payload, checkpoint, evidence=None, *, verified_
             cp,
             evidence,
         )
-        if command.action not in {"create-edition", "adopt-saved-draw", "transition", "season-transition", "next-slot", "next-match"}:
+        if command.action not in {"create-edition", "adopt-saved-draw", "resolve-live-entry", "transition", "season-transition", "next-slot", "next-match"}:
             if authority is None:
                 raise ValueError("Native command lacks Edition")
             offsets = {

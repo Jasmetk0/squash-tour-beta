@@ -17,7 +17,10 @@ def capture_migration_plans(source, events):
         **source.payload,
         "content": {
             **source.payload["content"],
-            "calendar_player_sporting_checkpoint": source._cp_component,
+            "calendar_player_sporting_checkpoint": {
+                "fingerprint": source.cp_fp,
+                "state": source.cp.model_dump(mode="json"),
+            },
         },
     }
     content_hash = source.compat_content_hash()

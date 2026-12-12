@@ -16,7 +16,7 @@ from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourTransition
 from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
-from beta_engine.experiment_gen2 import k27
+from beta_engine.experiment_gen2 import k27, season_archive
 from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store, digest_text
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
@@ -173,7 +173,7 @@ class _History:
         self.owner = (header["run_id"], header["sporting_branch_id"])
         summary = reader.get_json(header["summary"])
         policy = k27.POLICY if "k27" in summary else CLOSING_POLICY
-        if summary["kind"] != "g2.l5.summary.v1" or summary["closing_policy"] != policy:
+        if summary["kind"] != season_archive.summary_kind(summary) or summary["closing_policy"] != policy:
             raise G2IntegrityError("Unknown Saved history format")
         if summary["facts"].get("root_prefix_verified") is not True:
             raise G2IntegrityError("Ranking migration prefix was not verified")

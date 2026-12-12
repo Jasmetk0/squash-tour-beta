@@ -1,0 +1,52 @@
+name: Gen II outgoing Season Closing Ranking
+
+on:
+  pull_request:
+    branches: ['experiment/gen2-fax-saved-rankings-20261212']
+    paths:
+      - 'src/beta_engine/experiment_gen2/season_archive.py'
+      - 'src/beta_engine/experiment_gen2/runtime_l5.py'
+      - 'src/beta_engine/experiment_gen2/saved_rankings.py'
+      - 'scripts/experiment_gen2_season.py'
+      - 'scripts/experiment_gen2_fax_closing.py'
+      - 'tests/experiment_gen2/test_g2_season_archive.py'
+      - '.github/workflows/experiment-gen2-fax-closing.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gen2-season-closing-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.head_ref == 'experiment/gen2-fax-season-closing-20261212'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ['30', '61', 'legacy']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install existing locked dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/g2-fax-venv"
+          echo "$RUNNER_TEMP/g2-fax-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/g2-fax-venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - name: Replay isolated season boundaries and verify SQLite
+        env:
+          PYTHONPATH: src
+          CASE: ${{ matrix.case }}
+        run: |
+          if [ "$CASE" = legacy ]; then
+            python -m pytest -vs --maxfail=1 --durations=5 tests/experiment_gen2/test_g2_season_archive.py -k 'not separate_closing'
+          else
+            python -m pytest -vs --maxfail=1 --durations=5 "tests/experiment_gen2/test_g2_season_archive.py::test_separate_closing_and_publication[$CASE]"
+          fi

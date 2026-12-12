@@ -8,6 +8,8 @@ from typing import Literal
 
 from sqlalchemy import select, text, update
 
+from beta_engine.domain.player_packages import inspect_player_entity
+
 from beta_engine.domain.run_containers import (
     COMPLETED_RUN_STATUS,
     LEGACY_ACTIVE_RUN_STATUS,
@@ -47,6 +49,19 @@ class RunPackageConflictError(ValueError):
 
 class RunPackageNotFoundError(ValueError):
     pass
+
+
+def _valid_package_entity(leaf, entity) -> bool:
+    """Only Player extends semantic dispatch; legacy Package hashes stay exact."""
+    is_player = leaf.package_type.value == "Player"
+    player_shape = entity.entity_kind.startswith("player.") or entity.scope == "players"
+    if not is_player and not player_shape:
+        return entity.valid
+    return (
+        is_player
+        and leaf.explicit_scope == ("players",)
+        and not inspect_player_entity(entity).issues
+    )
 
 
 def _baseline(entity: PackageEntity) -> str:
@@ -109,6 +124,7 @@ def _preview_receipt_evidence(
         "automatically_resolvable": list(preview.automatically_resolvable),
         "invalid": list(preview.invalid),
         "conflicts": list(preview.conflicts),
+        **({"player_review": preview.player_review} if preview.player_review is not None else {}),
     }
 
 
@@ -174,6 +190,42 @@ class PackageApplyResult:
     command_id: str
 
 
+def _materialized_player_keys(session, run_id, branch_id, document) -> set[tuple[str, str]]:
+    """Only Player inputs need the immutable authored runtime."""
+    if not any(leaf.package_type.value == "Player" for leaf in document.leaf_documents()):
+        return set()
+    from beta_engine.domain.players.player_package_runtime import PlayerPackageInitialWorldState
+    from beta_engine.infrastructure.db.initial_world_state import get_initial_world
+
+    world = get_initial_world(session, run_id=run_id, branch_id=branch_id)
+    if not isinstance(world, PlayerPackageInitialWorldState):
+        return set()
+    return {
+        (player.source_entity.source_package_id, player.source_entity.source_entity_id)
+        for player in world.players
+    }
+
+
+def _version_conflicts(
+    leaf: CanonicalPackageDocument, history: dict[int, AppliedPackageVersion],
+) -> list[str]:
+    if not history:
+        return []
+    conflicts = []
+    label = f"{leaf.package_id}@{leaf.source_version}"
+    prior = history.get(leaf.source_version)
+    if prior and prior.source_fingerprint != leaf.source_fingerprint:
+        conflicts.append(f"{label}:source_history_divergence")
+    if leaf.package_type not in {version.package_type for version in history.values()}:
+        conflicts.append(f"{leaf.package_id}:package_type_changed")
+    latest = history[max(history)]
+    if leaf.source_version > latest.source_version and leaf.parent_source_fingerprint != latest.source_fingerprint:
+        conflicts.append(f"{label}:divergent_ancestry")
+    if leaf.package_type.value == "Player" and leaf.source_version < latest.source_version:
+        conflicts.append(f"{label}:source_version_downgrade")
+    return conflicts
+
+
 @dataclass(slots=True)
 class RunPackageService:
     repository: object
@@ -203,65 +255,39 @@ class RunPackageService:
         run_id: str,
         branch_id: str,
         document: CanonicalPackageDocument,
+        player_application: dict | None = None,
     ) -> PackagePreview:
         _, branch, draft = self._context(session, run_id, branch_id)
         _require_component_authority(session, branch)
         state = get_run_package_state(session, run_id=run_id, branch_id=branch_id)
         entities = state.entities if state else ()
         current = {(e.source_package_id, e.source_entity_id): e for e in entities}
-        versions = {
-            (v.package_id, v.source_version): v
-            for v in (state.package_versions if state else ())
-        }
+        history = {}
+        for version in (state.package_versions if state else ()):
+            history.setdefault(version.package_id, {})[version.source_version] = version
+        materialized_players = _materialized_player_keys(session, run_id, branch_id, document)
         additions = []
         unchanged = []
         updates = []
         invalid = []
         conflicts = []
         incoming = []
+        incoming_targets = {}
         reviewed_documents = (
             (document, *document.leaf_documents())
             if document.package_type.value == "Setup"
             else document.leaf_documents()
         )
         for leaf in reviewed_documents:
-            leaf_source_fingerprint = leaf.source_fingerprint
-            prior_same = versions.get((leaf.package_id, leaf.source_version))
-            if prior_same and prior_same.source_fingerprint != leaf_source_fingerprint:
-                conflicts.append(
-                    f"{leaf.package_id}@{leaf.source_version}:source_history_divergence"
-                )
-            prior_types = {
-                v.package_type
-                for v in (state.package_versions if state else ())
-                if v.package_id == leaf.package_id
-            }
-            if prior_types and leaf.package_type not in prior_types:
-                conflicts.append(f"{leaf.package_id}:package_type_changed")
-            latest = max(
-                (
-                    v
-                    for v in (state.package_versions if state else ())
-                    if v.package_id == leaf.package_id
-                ),
-                key=lambda v: v.source_version,
-                default=None,
-            )
-            if (
-                latest
-                and leaf.source_version > latest.source_version
-                and leaf.parent_source_fingerprint != latest.source_fingerprint
-            ):
-                conflicts.append(
-                    f"{leaf.package_id}@{leaf.source_version}:divergent_ancestry"
-                )
+            conflicts.extend(_version_conflicts(leaf, history.get(leaf.package_id, {})))
             for entity in leaf.entities:
                 key = (leaf.package_id, entity.source_entity_id)
                 incoming.append(key)
                 label = f"{leaf.package_id}/{entity.source_entity_id}"
-                if not entity.valid:
+                if not _valid_package_entity(leaf, entity):
                     invalid.append(label)
                     continue
+                incoming_targets[key] = entity
                 old = current.get(key)
                 if old is None:
                     additions.append(label)
@@ -269,6 +295,8 @@ class RunPackageService:
                     unchanged.append(label)
                 else:
                     updates.append(label)
+                    if key in materialized_players:
+                        conflicts.append(label + ":materialized_definition")
                     if old.content_fingerprint != old.source_baseline_fingerprint:
                         conflicts.append(label + ":local_divergence")
         included = set(incoming)
@@ -277,12 +305,6 @@ class RunPackageService:
             for e in entities
             if (e.source_package_id, e.source_entity_id) not in included
         ]
-        incoming_targets = {
-            (leaf.package_id, entity.source_entity_id): entity
-            for leaf in document.leaf_documents()
-            for entity in leaf.entities
-            if entity.valid
-        }
         available_targets = {**current, **incoming_targets}
         unresolved = []
         resolvable = []
@@ -316,7 +338,24 @@ class RunPackageService:
                         conflicts.append(
                             f"{leaf.package_id}/{e.source_entity_id}->{ref.source_package_id}/{ref.source_entity_id}:incompatible_reference"
                         )
+        player_review = None
+        if player_application is not None:
+            from beta_engine.application.player_package_run_review import (
+                prepare_player_application_review, package_application_blockers,
+            )
+            player_review, _ = prepare_player_application_review(
+                session, self.repository, run_id=run_id, branch_id=branch_id,
+                document=document, old=state, application=player_application,
+            )
+            blockers = package_application_blockers(
+                document=document, application=player_application,
+                invalid=invalid, conflicts=conflicts,
+            )
+            if blockers:
+                player_review["can_apply"] = False
+                player_review["errors"] = sorted(set(player_review["errors"] + blockers))
         return PackagePreview(
+            player_review=player_review,
             document=document,
             run_id=run_id,
             branch_id=branch_id,
@@ -334,11 +373,13 @@ class RunPackageService:
         )
 
     def preview(
-        self, *, run_id: str, branch_id: str, document: CanonicalPackageDocument
+        self, *, run_id: str, branch_id: str, document: CanonicalPackageDocument,
+        player_application: dict | None = None,
     ) -> PackagePreview:
         with self.repository._session_factory() as session:
             return self._preview(
-                session, run_id=run_id, branch_id=branch_id, document=document
+                session, run_id=run_id, branch_id=branch_id, document=document,
+                player_application=player_application,
             )
 
     def confirm(
@@ -356,6 +397,7 @@ class RunPackageService:
         | None = None,
         selected_entities: tuple[str, ...] | None = None,
         fault_at: str | None = None,
+        player_application: dict | None = None,
     ) -> PackageApplyResult:
         resolutions = conflict_resolutions or {}
         request = {
@@ -367,6 +409,8 @@ class RunPackageService:
             "resolutions": resolutions,
             "selected": selected_entities,
         }
+        if player_application is not None:
+            request["player_application"] = player_application
         request_fp = canonical_hash(request)
         with self.repository._session_factory.begin() as session:
             session.execute(text("BEGIN IMMEDIATE"))
@@ -391,7 +435,8 @@ class RunPackageService:
             _require_writable(run, branch)
             _require_component_authority(session, branch)
             preview = self._preview(
-                session, run_id=run_id, branch_id=branch_id, document=document
+                session, run_id=run_id, branch_id=branch_id, document=document,
+                player_application=player_application,
             )
             actual_preview_fingerprint = preview.preview_fingerprint
             if (
@@ -415,6 +460,14 @@ class RunPackageService:
                 if selected_entities is None
                 else selected_entities
             )
+            if player_application is not None:
+                from beta_engine.application.player_package_run_review import PlayerApplicationIntent
+                intent = PlayerApplicationIntent.model_validate(player_application)
+                if (intent.command_id != command_id or set(intent.selected_entities) != selected
+                        or intent.conflict_resolutions != resolutions):
+                    raise RunPackageConflictError("Player intent differs from the confirmed selection or command")
+                if not preview.player_review or not preview.player_review["can_apply"]:
+                    raise RunPackageConflictError("Player target review is blocked; correct the reviewed target")
             if selected - reviewed_labels:
                 raise RunPackageConflictError("Selection contains an unknown entity")
             divergence_labels = {
@@ -422,7 +475,14 @@ class RunPackageService:
                 for conflict in preview.conflicts
                 if conflict.endswith(":local_divergence")
             }
-            if set(resolutions) - divergence_labels:
+            materialized_labels = {
+                conflict.removesuffix(":materialized_definition")
+                for conflict in preview.conflicts
+                if conflict.endswith(":materialized_definition")
+            }
+            if any(resolutions.get(label) != "keep_run" for label in materialized_labels & selected):
+                raise RunPackageConflictError("Materialized Player updates require the reviewed keep_run resolution")
+            if set(resolutions) - (divergence_labels | materialized_labels):
                 raise RunPackageConflictError("Conflict resolution is not reviewed")
             if any(item in selected for item in preview.invalid):
                 raise RunPackageConflictError("Selected logical bundle is invalid")
@@ -436,7 +496,7 @@ class RunPackageService:
                         hard.append(conflict)
                     continue
                 if not (
-                    conflict.endswith(("source_history_divergence", "divergent_ancestry", "package_type_changed"))
+                    conflict.endswith(("source_history_divergence", "divergent_ancestry", "package_type_changed", "source_version_downgrade"))
                 ):
                     continue
                 package_id = conflict.split("@", 1)[0].split(":", 1)[0]
@@ -550,7 +610,7 @@ class RunPackageService:
                     label = f"{leaf.package_id}/{entity.source_entity_id}"
                     if (
                         label not in selected
-                        or not entity.valid
+                        or not _valid_package_entity(leaf, entity)
                         or resolutions.get(label) == "keep_run"
                     ):
                         continue
@@ -593,6 +653,25 @@ class RunPackageService:
                 elif existing_version != version:
                     versions[versions.index(existing_version)] = version
                     changed = True
+            prepared_player = None
+            if player_application is not None and player_application.get("materialize"):
+                from beta_engine.application.player_package_runtime import prepare_player_runtime
+                # Runtime preparation reads only the projected immutable entities;
+                # the complete Package state is validated immediately below.
+                candidate_state = RunPackageState.model_construct(
+                    run_id=run_id, branch_id=branch_id,
+                    entities=tuple(sorted(entity_map.values(), key=lambda e: e.run_local_id)),
+                    package_versions=tuple(versions),
+                )
+                prepared_player = prepare_player_runtime(
+                    session, self.repository, run_id=run_id, branch_id=branch_id,
+                    document=document, selected_entities=tuple(sorted(selected)),
+                    candidate_state=candidate_state, command_id=command_id,
+                    request_fingerprint=None,
+                    date_mappings=player_application.get("date_mappings", {}),
+                )
+                if prepared_player is not None and not prepared_player.already_materialized:
+                    changed = True
             if not changed:
                 old_fingerprint = old.fingerprint if old else canonical_hash(None)
                 evidence = {
@@ -631,8 +710,18 @@ class RunPackageService:
                     sorted(versions, key=lambda v: (v.package_id, v.source_version))
                 ),
             )
+            if any(entity.entity_kind == "player.definition.v1" for entity in state.entities):
+                from beta_engine.application.player_package_runtime import reject_replacement_of_materialized_players
+                reject_replacement_of_materialized_players(
+                    session, run_id=run_id, branch_id=branch_id, old=old, new=state,
+                )
             state_fingerprint = state.fingerprint
             put_run_package_state(session, state, expected_fingerprint=state_fingerprint)
+            if prepared_player is not None:
+                from beta_engine.application.player_package_runtime import apply_player_runtime
+                apply_player_runtime(session, prepared_player)
+                if fault_at == "after_player_runtime":
+                    raise RuntimeError("injected failure after Player runtime installation")
             claimed = session.execute(
                 update(BranchWorkingDraftModel)
                 .where(
@@ -745,6 +834,20 @@ class RunPackageService:
         if not found:
             raise RunPackageNotFoundError("Run-local Package entity was not found")
         updated = state.model_copy(update={"entities": tuple(entities)})
+        player = next((e for e in updated.entities if e.run_local_id == run_local_id
+                       and e.entity_kind == "player.definition.v1"), None)
+        if player is not None:
+            inspected = inspect_player_entity(PackageEntity(
+                source_entity_id=player.source_entity_id, entity_kind=player.entity_kind,
+                entity_schema_version=player.entity_schema_version, scope=player.scope,
+                payload=player.payload, references=player.references,
+            ))
+            if inspected.issues:
+                raise RunPackageConflictError("Edited Player definition is invalid")
+            from beta_engine.application.player_package_runtime import reject_replacement_of_materialized_players
+            reject_replacement_of_materialized_players(
+                session, run_id=run_id, branch_id=branch_id, old=state, new=updated,
+            )
         put_run_package_state(session, updated)
         session.execute(
             update(BranchWorkingDraftModel)

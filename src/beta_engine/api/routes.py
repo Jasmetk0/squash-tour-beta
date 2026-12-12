@@ -1,6 +1,7 @@
 """API route registration."""
 
 from fastapi import APIRouter
+from beta_engine.api.routers.admin_player_packages import router as admin_player_packages_router, run_router as admin_player_run_packages_router
 from beta_engine.api.routers.admin_saved_cross_compare import router as admin_saved_cross_compare_router
 from beta_engine.api.routers.admin_run_archives import router as admin_run_archives_router
 from beta_engine.api.routers.admin_calendar_tour import router as admin_calendar_tour_router
@@ -74,6 +75,8 @@ from beta_engine.api.routers.viewer_tournament_history import router as viewer_t
 from beta_engine.api.routers.prospects import router as prospects_router
 
 router = APIRouter()
+router.include_router(admin_player_packages_router)
+router.include_router(admin_player_run_packages_router)
 router.include_router(admin_saved_cross_compare_router)
 router.include_router(admin_run_archives_router)
 router.include_router(admin_calendar_tour_router)

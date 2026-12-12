@@ -294,7 +294,7 @@ def main() -> None:
             # The fork still points to shared pre-fork ancestry. Until its own
             # materialized Saved HEAD exists, current Branch-owned sporting
             # reads fail closed (never borrow another Branch's authority).
-            expect(page.get_by_role("alert").filter(has_text="Saved Players HEAD belongs to another Run / Branch")).to_be_visible()
+            expect(page.get_by_role("alert").filter(has_text="Saved player HEAD belongs to another Run/Branch")).to_be_visible()
             # The original owned empty Branch is a genuine empty inventory.
             owned = page.request.get(
                 args.api_url + "/admin/runs/" + run_id + "/branches/"

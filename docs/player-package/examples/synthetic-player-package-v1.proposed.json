@@ -1,0 +1,630 @@
+{
+  "schema_version": 1,
+  "package_type": "Player",
+  "package_id": "synthetic-players-demo",
+  "source_version": 1,
+  "provenance": {
+    "synthetic": true,
+    "contract_status": "APPROVED_V0_1",
+    "description": "Dva smyšlení hráči se shodným jménem a odlišnými zdrojovými identitami."
+  },
+  "explicit_scope": [
+    "players"
+  ],
+  "entities": [
+    {
+      "source_entity_id": "demo-player-001",
+      "entity_kind": "player.definition.v1",
+      "entity_schema_version": 1,
+      "scope": "players",
+      "payload": {
+        "time_basis": {
+          "schema_version": "player_time_basis.v1",
+          "weeks_per_year": 61,
+          "season_start_year_week": 37
+        },
+        "given_name": "Alex",
+        "family_name": "Ukázkový",
+        "nickname": null,
+        "birth_year": 1980,
+        "birth_year_week": 17,
+        "origin_country_ref": {
+          "source_package_id": "synthetic-world-demo",
+          "source_entity_id": "TST",
+          "expected_entity_kind": "world.country.v1",
+          "minimum_schema_version": 1
+        },
+        "sporting_representation": {
+          "kind": "Country",
+          "country_ref": {
+            "source_package_id": "synthetic-world-demo",
+            "source_entity_id": "TST",
+            "expected_entity_kind": "world.country.v1",
+            "minimum_schema_version": 1
+          },
+          "reason_code": null
+        },
+        "handedness": "right",
+        "height_cm": 180,
+        "weight_kg": 73,
+        "play_style": "balanced",
+        "archetype": "all_rounder",
+        "baseline": {
+          "as_of": {
+            "year": 2000,
+            "year_week": 37
+          },
+          "attributes": [
+            [
+              "Forehand",
+              100
+            ],
+            [
+              "Backhand",
+              101
+            ],
+            [
+              "Volley",
+              102
+            ],
+            [
+              "Drop Shot",
+              103
+            ],
+            [
+              "Lob",
+              104
+            ],
+            [
+              "Boast",
+              100
+            ],
+            [
+              "Precision",
+              101
+            ],
+            [
+              "Variability",
+              102
+            ],
+            [
+              "Power",
+              103
+            ],
+            [
+              "Control",
+              104
+            ],
+            [
+              "Footwork",
+              100
+            ],
+            [
+              "Range",
+              101
+            ],
+            [
+              "Positioning",
+              102
+            ],
+            [
+              "Efficiency",
+              103
+            ],
+            [
+              "Balance",
+              104
+            ],
+            [
+              "Explosiveness",
+              100
+            ],
+            [
+              "Hustle",
+              101
+            ],
+            [
+              "Court Dominance",
+              102
+            ],
+            [
+              "Blocking",
+              103
+            ],
+            [
+              "Anticipation",
+              104
+            ],
+            [
+              "Shot Selection",
+              100
+            ],
+            [
+              "Pace",
+              101
+            ],
+            [
+              "Adaptability",
+              102
+            ],
+            [
+              "Analysis",
+              103
+            ],
+            [
+              "Offense",
+              104
+            ],
+            [
+              "Defense",
+              100
+            ],
+            [
+              "Listening",
+              101
+            ],
+            [
+              "Vision",
+              102
+            ],
+            [
+              "Focus",
+              103
+            ],
+            [
+              "Composure",
+              104
+            ],
+            [
+              "Consistency",
+              100
+            ],
+            [
+              "Patience",
+              101
+            ],
+            [
+              "Aggressiveness",
+              102
+            ],
+            [
+              "Confidence",
+              103
+            ],
+            [
+              "Self Control",
+              104
+            ],
+            [
+              "Discipline",
+              100
+            ],
+            [
+              "Motivation",
+              101
+            ],
+            [
+              "Toughness",
+              102
+            ],
+            [
+              "Speed",
+              103
+            ],
+            [
+              "Stamina",
+              104
+            ],
+            [
+              "Endurance",
+              100
+            ],
+            [
+              "Strength",
+              101
+            ],
+            [
+              "Flexibility",
+              102
+            ],
+            [
+              "Reflexes",
+              103
+            ],
+            [
+              "Coordination",
+              104
+            ],
+            [
+              "Agility",
+              100
+            ],
+            [
+              "Durability",
+              101
+            ],
+            [
+              "Improvisation",
+              102
+            ],
+            [
+              "Risk Taking",
+              103
+            ],
+            [
+              "Unpredictability",
+              104
+            ],
+            [
+              "Flair",
+              100
+            ],
+            [
+              "Winner",
+              101
+            ],
+            [
+              "Deception",
+              102
+            ],
+            [
+              "Trick shots",
+              103
+            ],
+            [
+              "Racket skill",
+              104
+            ],
+            [
+              "Spin",
+              100
+            ],
+            [
+              "Touch",
+              101
+            ]
+          ],
+          "potential_label": "C-",
+          "potential_ovr": 180,
+          "development_timing": "Standard",
+          "current_form": 100,
+          "long_term_form_norm": 100,
+          "match_sharpness": 100,
+          "long_term_fatigue": 0,
+          "lifecycle_status": "prospect",
+          "behaviour_traits": {
+            "professionalism": 0.5,
+            "ambition": 0.5,
+            "travel_tolerance": 0.5,
+            "schedule_aggression": 0.5,
+            "injury_proneness": 0.5,
+            "resilience": 0.5
+          },
+          "health_initialization": "fresh_without_imported_history"
+        },
+        "definition_provenance": {
+          "origin": "manual",
+          "synthetic": true,
+          "description": "Syntetický profil pouze pro návrh kontraktu; nejde o FAX/ATP data."
+        }
+      },
+      "references": [
+        {
+          "source_package_id": "synthetic-world-demo",
+          "source_entity_id": "TST",
+          "expected_entity_kind": "world.country.v1",
+          "minimum_schema_version": 1
+        }
+      ],
+      "valid": true
+    },
+    {
+      "source_entity_id": "demo-player-002",
+      "entity_kind": "player.definition.v1",
+      "entity_schema_version": 1,
+      "scope": "players",
+      "payload": {
+        "time_basis": {
+          "schema_version": "player_time_basis.v1",
+          "weeks_per_year": 61,
+          "season_start_year_week": 37
+        },
+        "given_name": "Alex",
+        "family_name": "Ukázkový",
+        "nickname": null,
+        "birth_year": 1982,
+        "birth_year_week": 42,
+        "origin_country_ref": {
+          "source_package_id": "synthetic-world-demo",
+          "source_entity_id": "TST",
+          "expected_entity_kind": "world.country.v1",
+          "minimum_schema_version": 1
+        },
+        "sporting_representation": {
+          "kind": "Country",
+          "country_ref": {
+            "source_package_id": "synthetic-world-demo",
+            "source_entity_id": "TST",
+            "expected_entity_kind": "world.country.v1",
+            "minimum_schema_version": 1
+          },
+          "reason_code": null
+        },
+        "handedness": "right",
+        "height_cm": 180,
+        "weight_kg": 73,
+        "play_style": "balanced",
+        "archetype": "all_rounder",
+        "baseline": {
+          "as_of": {
+            "year": 2000,
+            "year_week": 37
+          },
+          "attributes": [
+            [
+              "Forehand",
+              110
+            ],
+            [
+              "Backhand",
+              111
+            ],
+            [
+              "Volley",
+              112
+            ],
+            [
+              "Drop Shot",
+              113
+            ],
+            [
+              "Lob",
+              114
+            ],
+            [
+              "Boast",
+              110
+            ],
+            [
+              "Precision",
+              111
+            ],
+            [
+              "Variability",
+              112
+            ],
+            [
+              "Power",
+              113
+            ],
+            [
+              "Control",
+              114
+            ],
+            [
+              "Footwork",
+              110
+            ],
+            [
+              "Range",
+              111
+            ],
+            [
+              "Positioning",
+              112
+            ],
+            [
+              "Efficiency",
+              113
+            ],
+            [
+              "Balance",
+              114
+            ],
+            [
+              "Explosiveness",
+              110
+            ],
+            [
+              "Hustle",
+              111
+            ],
+            [
+              "Court Dominance",
+              112
+            ],
+            [
+              "Blocking",
+              113
+            ],
+            [
+              "Anticipation",
+              114
+            ],
+            [
+              "Shot Selection",
+              110
+            ],
+            [
+              "Pace",
+              111
+            ],
+            [
+              "Adaptability",
+              112
+            ],
+            [
+              "Analysis",
+              113
+            ],
+            [
+              "Offense",
+              114
+            ],
+            [
+              "Defense",
+              110
+            ],
+            [
+              "Listening",
+              111
+            ],
+            [
+              "Vision",
+              112
+            ],
+            [
+              "Focus",
+              113
+            ],
+            [
+              "Composure",
+              114
+            ],
+            [
+              "Consistency",
+              110
+            ],
+            [
+              "Patience",
+              111
+            ],
+            [
+              "Aggressiveness",
+              112
+            ],
+            [
+              "Confidence",
+              113
+            ],
+            [
+              "Self Control",
+              114
+            ],
+            [
+              "Discipline",
+              110
+            ],
+            [
+              "Motivation",
+              111
+            ],
+            [
+              "Toughness",
+              112
+            ],
+            [
+              "Speed",
+              113
+            ],
+            [
+              "Stamina",
+              114
+            ],
+            [
+              "Endurance",
+              110
+            ],
+            [
+              "Strength",
+              111
+            ],
+            [
+              "Flexibility",
+              112
+            ],
+            [
+              "Reflexes",
+              113
+            ],
+            [
+              "Coordination",
+              114
+            ],
+            [
+              "Agility",
+              110
+            ],
+            [
+              "Durability",
+              111
+            ],
+            [
+              "Improvisation",
+              112
+            ],
+            [
+              "Risk Taking",
+              113
+            ],
+            [
+              "Unpredictability",
+              114
+            ],
+            [
+              "Flair",
+              110
+            ],
+            [
+              "Winner",
+              111
+            ],
+            [
+              "Deception",
+              112
+            ],
+            [
+              "Trick shots",
+              113
+            ],
+            [
+              "Racket skill",
+              114
+            ],
+            [
+              "Spin",
+              110
+            ],
+            [
+              "Touch",
+              111
+            ]
+          ],
+          "potential_label": "D+",
+          "potential_ovr": 179,
+          "development_timing": "Standard",
+          "current_form": 100,
+          "long_term_form_norm": 100,
+          "match_sharpness": 100,
+          "long_term_fatigue": 0,
+          "lifecycle_status": "prospect",
+          "behaviour_traits": {
+            "professionalism": 0.5,
+            "ambition": 0.5,
+            "travel_tolerance": 0.5,
+            "schedule_aggression": 0.5,
+            "injury_proneness": 0.5,
+            "resilience": 0.5
+          },
+          "health_initialization": "fresh_without_imported_history"
+        },
+        "definition_provenance": {
+          "origin": "manual",
+          "synthetic": true,
+          "description": "Syntetický profil pouze pro návrh kontraktu; nejde o FAX/ATP data."
+        }
+      },
+      "references": [
+        {
+          "source_package_id": "synthetic-world-demo",
+          "source_entity_id": "TST",
+          "expected_entity_kind": "world.country.v1",
+          "minimum_schema_version": 1
+        }
+      ],
+      "valid": true
+    }
+  ],
+  "children": [],
+  "parent_source_fingerprint": null
+}

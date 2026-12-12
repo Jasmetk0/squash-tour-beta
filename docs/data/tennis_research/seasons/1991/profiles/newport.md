@@ -19,6 +19,10 @@ R32/R16/QF/SF/F dle úplného sekundárního losu. Dobové zprávy LA Times z 14
 
 Zásadní vnitřní rozpor EN singlového přepisu: hlavička uvádí 4 WC / 2 Q / 1 LL, avšak všech 16 párů R32 obsahuje 4 značky Q (Andrew Nizet, Brett Garnett, Keith Evans, Trevor Mercer), 3 WC (Jonathan Stark, Bruce Steel, Jared Palmer) a žádnou explicitní LL značku. TennisTemple úplný Main přepis potvrzuje stejné čtyři Q a tři WC v totožných zápasech; nezávislost datových zdrojů není jistá. Audit již evidovaného SteveGtennis rovněž podporuje variantu podle jednotlivých pozic, nikoli odlišnou hlavičku; třetí přepis není originální ani nezávisle doložený los. Zbývajících 25 pozic bez značky nelze vydávat za ověřené DA. Žádná varianta není certifikovaným nominálním předpisem; nepřevádět chybějící LL značku na nominální nulu ani neidentifikovat dodatečného WC/LL odhadem. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a termín losování otevřeny.
 
+**NEW91-E — kontrola bez souhrnné hlavičky, 12. 12. 2026.** V [indexovaném EN přepisu](https://en.wikipedia.org/wiki/1991_Miller_Lite_Hall_of_Fame_Tennis_Championships_%E2%80%93_Singles) a v [přehledu prvních dvou kol](https://sv.tennistemple.com/competitions/newport/1991/draw) mají čtyři hráči s Q čtyři různé soupeře a všichni končí v R32. Naproti tomu ze tří WC se dvě utkaly už v prvním kole (Stark a Steel). Počet tří WC tedy plyne ze dvou dvojic. V R16 se opakují dva vítězové s WC, žádný nový vstup. Při kontrole počítat hráče při prvním nástupu, nikoli utkání se značkou ani všechny výskyty v pavouku.
+
+Podle hlavičky i jednotlivých řádků má některou ze značek Q, WC či LL právě sedm hráčů. Součet do 32 i počet 25 ostatních míst tak projde v obou případech. Samotné složení následujícího kola neobnoví typ přijetí čtyř poražených.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -37,6 +41,8 @@ Main BO3 potvrzují dobové výsledky SF a F, tiebreaky doloženy sekundárním 
 ### B — Body
 
 Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991, ř. 175): World Series 150K/32 je vzhledem k doloženému fondu kandidátní třída; W/F/SF/QF/R16/R32 = 90/68/45/23/12/1, Q postup +6. Bez originální definice rozhodného finančního závazku a dobového rulebooku necertifikovat band jako definitivní. Bonusy dle rankingu soupeřů, Q body včetně porážek a LL/WO výjimky otevřeny. Prázdné Q porážkové buňky nejsou doložené nuly.
+
+**NEW91-B.** Při pracovní sazbě +6 by za samotné řádné postupy z Q vyšlo 12 bodů podle hlavičky a 24 podle označených hráčů. Rozdíl 12 nelze považovat za rozdíl konečných přídělů. Hlavička navíc uvádí LL, jehož identita a bodový režim nejsou ověřeny.
 
 ### P — Odměny
 

@@ -21,6 +21,10 @@ Dobová hlášení potvrzují ve středu 23.10. druhé kolo Krickstein–Stich a
 
 Úplný EN Main obsahuje 6 Q (Libor Pimek, Ronnie Bergh, Henrik Holm, Thomas Högstedt, David Engel, Rick Leach) a 4 WC (Peter Lundgren, Jan Gunnarsson, Thomas Enqvist, Jimmy Connors). Zbývajících 38 obsazených pozic bez vstupní značky nejsou prokázané DA. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny. Absence LL značky neprokazuje nulovou rezervu.
 
+**STO91-E — rezervace, přijetí a start, 12. 12. 2026.** [Reuters v Cayman Compass 16. 9.](https://www.caymancompass.com/1991/09/16/sports-in-short), indexovaný oddíl *Big stars together*, odlišuje Agassiho rezervovanou WC od zájmu pořadatele o účast Connorse na WC. [Los Angeles Times 24. 10.](https://www.latimes.com/archives/la-xpm-1991-10-24-sp-183-story.html), odstavce o večerních zápasech a o Wheatonovi, již výslovně potvrzují Connorsovu WC proti Prpićovi i Engelův vstup z kvalifikace. Tisk tedy přímo podporuje dvě jednotlivé značky v [přepisu Main, sekce 4](https://en.wikipedia.org/w/index.php?title=1991_Stockholm_Open_%E2%80%93_Singles&oldid=1276264954).
+
+Agassi v konečném přepisu není. Jeho rezervaci nelze přičíst jako pátou WC ani ji bez změnového listu přiřadit Connorsovi. V zářijovém avízu figuruje také John McEnroe. V říjnové zprávě o utkání s Gilbertem je výslovně Patrick, stejně jako v přepisu v první sekci proti Skoffovi. Pouhá shoda příjmení by chybně potvrdila Johnův start. Tato kontrola se týká mužské dvouhry.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -31,6 +35,8 @@ Dobová hlášení potvrzují ve středu 23.10. druhé kolo Krickstein–Stich a
 | Formát | Výsledkově BO3 do SF, F BO5 potvrzeno pořadatelem a dobovým tiskem |
 
 Původní ATP a ITF Main/Q los nezískán. Skreče Järryda a Ivaniševiće nemění nominální kapacitu. Pozorovaná geometrie nenahrazuje nominální předpis.
+
+**STO91-D — různé cesty do druhého kola.** Podle stejného losu šel Connors po výhře nad Jaitem na nasazeného Prpiće a Engel po výhře nad Kultim na nasazeného Wheatona. V obou případech měl soupeř BYE. Zpráva o R32 potvrzuje nástup hráče s WC i hráče z Q. Neposkytuje termín ani počet předchozích kol Q. Engelova značka LL ve Stockholmu 1990 nepřechází do tohoto ročníku.
 
 ### R — Dobový předpis
 

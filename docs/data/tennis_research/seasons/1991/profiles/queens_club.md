@@ -32,6 +32,10 @@ EN hlavička ročníku 64S znamená geometrii, EN singlový přepis 56 a UTS 56/
 
 Kontrola dvou různých cest losem. Washington Post potvrzuje druhé kolo kvalifikanta Keila proti Samprasovi. LA Times po F uvádějí u vítěze Edberga pět utkání bez ztraceného setu. To odpovídá dráze R32 až F po BYE, nikoli šesti odehraným kolům. Tři kvalifikační zápasy Keila nedokládají délku každé větve Q.
 
+**LON91-D — jak oddělit kvalifikaci od Main, 12. 12. 2026.** [Přepis losu, horní polovina, druhá sekce](https://en.wikipedia.org/w/index.php?title=1991_Stella_Artois_Championships_%E2%80%93_Singles&oldid=1306919294), [UTS](https://www.ultimatetennisstatistics.com/tournamentEvent?tournamentEventId=2084) a [TennisTemple](https://sv.tennistemple.com/competitions/queens/1991/draw) se shodují v pořadí soupeřů Keila v Main. Baur v R64, po něm Sampras s BYE v R32, poté Washington v R16. V [kartě Keil–Baur](https://tennis.esp.br/partidas/123636) je u stejné dvojice druhé kolo. Podle návaznosti losu ji řadit do R64. Datum u karty označuje začátek turnaje a neurčuje den utkání.
+
+V přepisu EN je u prvních dvou Keilových výher stejný výsledek včetně tiebreaku. [Dobová AP 13. 6.](https://www.latimes.com/archives/la-xpm-1991-06-13-sp-611-story.html) ho potvrzuje proti Samprasovi. U dvojice s Baurem se UTS, TennisTemple a uvedená karta shodují na třech setech. Přepisy mohou mít společný původ. Výsledek R64 zůstává k ověření proti původnímu losu. V obou variantách jde před nástupem proti Samprasovi o jednu výhru v Main vedle kvalifikace. Počet kol Q nelze určit z čísla kola na kartě utkání.
+
 ### R — Dobový předpis
 
 Main BO3 a tiebreaky doloženy výsledkovým přepisem a AP, osm BYE pro nejvyšší seedy pozorováno. AP potvrzuje tři kvalifikační zápasy jednoho konkrétního kvalifikanta, nikoli celý Q předpis. Originální ATP 1991 pravidla losování, vstupu, náhradníků/LL, kvalifikačního formátu a bodových výjimek nezískána. Nepřebírat současná pravidla ATP ani pravidla 1992.
@@ -43,6 +47,8 @@ Open Era Rankings (sekundární rekonstrukce, iterace 2 1991, ř. 168/170) uvád
 **Keil a Sampras, 12. 12. 2026.** [Reuter v Cayman Compass, 14. 6., oddíl Champions exit](https://www.caymancompass.com/1991/06/14/sports-in-short) dokládá třetí nasazení Samprase, volné první kolo a vstup Keila z Q. AP v LA Times 13. 6. i zpráva ve Washington Post níže uvádějí Samprase jako osmého na světě a Keila jako 224. Zprávy mají shodnou formulaci. Nepočítat je jako dva nezávislé doklady pořadí.
 
 Keilovy tři zápasy v kvalifikaci představují jediný postup. Obě pracovní třídy uvádějí 4 za postup z Q. Případný bonus za poraženého soupeře je jiná položka. Pokud by rozhodovalo uvedené osmé místo, podle [pracovních bonusových pásem](https://github.com/Jasmetk0/squash-tour-beta/blob/89b5fbace814039e78fd3b6e6f0e862e3291aa11/docs/data/tennis_research/season_rules/1990/points.md) by šlo o 36 v pásmu 6–10. Chybné dosazení čísla nasazení 3 by dalo 45, rozdíl devět bodů. Skutečné rozhodné vydání žebříčku a pravidlo pro bonus chybějí. U Samprase šlo o první hrané utkání až v R32, kde je nutné ověřit výjimku po BYE.
+
+**LON91-B — kontrolní rozklad.** Keil prohrál v R16. V obou pracovních řadách je příplatek za postup z Q stejný. Pokud se použijí pořadí uváděná u obou soupeřů z Main, Baur spadá podle výše odkazované karty do pásma 76–100 a Sampras podle dobového tisku do pásma 6–10. Jen za Main a postup z Q, bez dalších výjimek a bonusů z Q, by pak vycházelo 15 + 4 + 3 + 36 = 58 nebo 17 + 4 + 3 + 36 = 60. Počet setů ani záměna názvu kola v jednom přepisu nesmějí samy vytvořit další postup či zápas. Ověřit rozhodné žebříčky a případné bonusy z kvalifikace před porovnáním s týdenním součtem.
 
 ### P — Odměny
 

@@ -19,6 +19,10 @@ R32/R16/QF/SF/F doloženy výsledkovým losem. AP potvrzuje nedělní F. Oficiá
 
 SteveGtennis Main: 4 skutečně označení Q (Nijssen, Saceanu, Doseděl, Pimek), 3 WC (Cash, Krajicek, Schapers), 25 ostatních pozic. EN přepis značku Q u Nijssena a Saceanua neuvádí; uvádí jen 2 Q a 3 WC. Oficiální historie pořadatele výslovně potvrzuje Krajicekovu WC. Bez originálního losu nepovažovat rozdíl za definitivně vyřešený; chybějící značka není důkaz DA. Žádné označené LL, nikoli doklad nulové plánované rezervy. Nominální kvóty Main/Q včetně SE/PR/LL, uzávěrky a termíny losování neověřeny.
 
+**ROT91-E — kde se liší dvě a čtyři Q, 12. 12. 2026.** V [EN, horní polovina, první kolo](https://en.wikipedia.org/w/index.php?title=1991_ABN_AMRO_World_Tennis_Tournament_%E2%80%93_Singles&oldid=1221579708) číslovat pouze 32 míst R32 shora. Značky Q jsou u pozic 5 a 10. [TennisTemple](https://de.tennistemple.com/competitions/rotterdam/1991/draw) se po spojení podle dvojic shoduje se SteveGtennis také na pozicích 2 (Nijssen proti Lendlovi) a 4 (Saceanu proti Kultimu). [Soupis pořadatele](https://www.abnamro-open.nl/tennis/spelers/1991) obsahuje všechny čtyři hráče. [Karta Saceanua](https://www.abnamro-open.nl/tennis/spelers/christian-saceanu) potvrzuje soupeře a první kolo, bez způsobu přijetí. Zdroje výsledků mohou sdílet původ.
+
+Oba sporní hráči vypadli hned v R32. Ani ověření všech účastníků R16 by jejich vstup nerozlišilo. V obou variantách je v R16 z hráčů označených Q pouze Doseděl. Čtyři značky v jedné polovině Main samy o sobě nedokládají počet ani pořadí sekcí Q.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -36,6 +40,8 @@ Main BO3 potvrzuje i třísetové F se dvěma tiebreaky dle dobové AP a l'Unit�
 ### B — Body
 
 Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991, ř. 169) uvádí World Series 500K/32: W/F/SF/QF/R16/R32 = 133/100/67/34/17/1, Q postup +8. Pouze kandidát: pořadatel reportuje $500K, ITF $450K; rozhodný finanční band je nutné potvrdit originálním dobovým předpisem. Prázdné Q porážkové buňky nejsou doložené nuly. Bonusy dle rankingu soupeřů, Q body a jejich výjimky neověřeny.
+
+**ROT91-B.** Při podmíněné sazbě +8 jde u dvou sporných míst o rozdíl 2 × 8 = 16 bodů za postup v součtu, i když se v Main nezmění jediný výsledek. Každý z obou poražených by měl na testovaném řádku základ 1. K rozlišení variant hledat přímo rozpis za kvalifikaci u obou jmen. Z absence značky nevyvozovat, že hráč získal pouze základ.
 
 ### P — Odměny
 

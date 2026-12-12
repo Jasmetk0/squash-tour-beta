@@ -300,7 +300,8 @@ class NativeCanonicalTournamentResult(FrozenInput):
 
     @property
     def fingerprint(self):
-        return canonical_hash(self.model_dump(mode="json"))
+        from probe_canonical import measured
+        return measured(self)
 
     @property
     def sporting_fingerprint(self):

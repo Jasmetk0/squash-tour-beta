@@ -17,7 +17,17 @@ Nominální posloupnost R128/R64/R32/R16/QF/SF/F; Q1/Q2/Q3 dle oficiálních los
 
 ### E — Vstup
 
-Oficiální Main pavouk, str. 1: 16 označených Q (pozice 13,14,20,31,37,39,40,42,43,46,59,77,82,90,114,117), 8 WC (18,19,24,25,51,105,106,109), 5 LL (52,56,61,71,123), 99 dalších pozic bez vstupní značky. Q pavouk, str. 1: 9 skutečných WC (pozice 4,6,38,42,52,85,108,124,125). Všech 16 vítězů Q odpovídá Q v Main. Dobová AP 24.6. potvrzuje nahrazení odstoupivšího Wilandera lucky loserem Laurendeauem; LL neznamená další řádný Q postup. Nominální plán 104 DA + 8 WC + 16 Q je kompatibilní s pozorovaným losem (104 = 99 neznačených + 5 LL), ale není nezávisle doložen jako vstupní předpis; PR a další speciální vstupy nelze vyloučit. Nominální Q WC, entry deadline, losovací termíny a pravidla náhrad zůstávají neověřeny.
+Oficiální Main pavouk, str. 1: 16 označených Q (pozice 13,14,20,31,37,39,40,42,43,46,59,77,82,90,114,117), 8 WC (18,19,24,25,51,105,106,109), 5 LL (52,56,61,71,123), 99 dalších pozic bez vstupní značky. Q pavouk, str. 1: 9 skutečných WC (pozice 4,6,38,42,52,85,108,124,125). Všech 16 vítězů Q odpovídá Q v Main. Dobová AP 24.6. potvrzuje nahrazení odstoupivšího Wilandera lucky loserem Laurendeauem; LL neznamená další řádný Q postup. Nominální plán 104 DA + 8 WC + 16 Q je kompatibilní s pozorovaným losem (104 = 99 neznačených + 5 LL), ale není nezávisle doložen jako vstupní předpis; PR a další speciální vstupy nelze vyloučit. Nominální Q WC, entry deadline, datum losu Q, předepsané lhůty a pravidla náhrad zůstávají neověřeny.
+
+**WIM91-E. Nasazení, los a doplnění jmen z Q, 12. 12. 2026.** [AP v Los Angeles Times 18. 6.](https://www.latimes.com/archives/la-xpm-1991-06-18-sp-816-story.html) uvádí pondělní oznámení nasazení a pořadí mužů. [Zpráva z 19. 6.](https://www.latimes.com/archives/la-xpm-1991-06-19-sp-891-story.html) výslovně datuje los na úterý. Pro Main tedy odlišit **17. 6. 1991** (oznámení nasazení), **18. 6.** (los v Londýně) a **24. 6.** (začátek hry). Nejde o doklad uzávěrky přihlášek nebo data losování Q.
+
+Tabulka mužů u zprávy AP v [The Daily Iowan z 19. 6., Wimbledon ’91](https://dailyiowan.lib.uiowa.edu/DI/1991/di1991-06-19.pdf#page=10) uvádí všech 16 nasazených. Jejich čísla a příjmení odpovídají [kompendiu AELTC 2018, ročník 1991](https://www.wimbledon.com/pdf/2018_Wimbledon_Compendium.pdf#page=193) i [archivnímu Main](https://assets.wimbledon.com/archive/draws/pdfs/draws/1991_MS_A4.pdf#page=1). Při porovnání soupeřů v R128 podle příjmení vycházejí tři odlišné situace.
+
+- **13 jmen souhlasí.** Kritériem je příjmení v dané dvojici, nikoli shoda každého písmene křestního jména v textovém přepisu.
+- **2 místa jsou předem uvedena jen jako Q.** Proti nasazeným 13 a 15 jsou v konečném losu na pozicích 82 a 114 skutečně vítězové sekcí 7 a 14 [kvalifikace](https://assets.wimbledon.com/archive/draws/pdfs/draws/1991_QS_A4.pdf#page=1). Doplnění jména na vyhrazené místo není změna jmenovaného soupeře.
+- **1 příjmení se liší.** U nasazené osmičky Samprase je v přepisu tabulky Martín Jaite. V Main na místě 31 je Danilo Marcelino, vítěz sekce 9 z místa 65 v Q. Značka Q a výsledek Q3 vylučují jeho započtení mezi pět LL. Zda šlo o odhlášení, přesun nebo chybu zprávy či přepisu, musí rozhodnout původní verze losu a oznámení o změnách.
+
+Navíc avízo možného soupeře Johna McEnroea ve druhém kole odpovídá oběma místům 13 a 14 se značkou Q. Jde o dva jiné účastníky mimo výše porovnávané soupeře nasazených v R128. Použit indexovaný text novin, snímek tabulky se nepodařilo načíst.
 
 ### D — Struktura
 

@@ -1,6 +1,6 @@
 ### 2022
 
-[ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=2022) · 69 edic k rešerši; 4 známých nekonaných.
+[ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=2022) · 69 edic k rešerši; 5 známých nekonaných.
 
 | Stabilní ID série | Označení | Doložené město | Kategorie | ATP okno | Stav v PR #1919 |
 |---|---|---|---|---|---|
@@ -69,12 +69,17 @@
 | `paris_masters` | Rolex Paris Masters [alias] | — | Masters 1000 | 2022-10-31 – 2022-11-06 | @@STATUS:paris_masters@@ |
 | `next_gen_atp_finals` | Next Gen ATP Finals | — | Next Gen Finals | 2022-11-08 – 2022-11-12 | @@STATUS:next_gen_atp_finals@@ |
 | `atp_finals` | ATP Finals | — | ATP Finals | 2022-11-13 – 2022-11-20 | @@STATUS:atp_finals@@ |
+| `auckland` | ASB Classic | Auckland | ATP 250 | — | NEKONÁNO |
 | `beijing` | China Open [alias] | — | ATP 500 | — | NEKONÁNO |
 | `chengdu` | Chengdu Open [alias] | — | ATP 250 | — | NEKONÁNO |
-| `hangzhou` | Hangzhou Open [alias] | — | ATP 250 | — | NEKONÁNO |
+| `hangzhou` | Zhuhai | Zhuhai | ATP 250 | — | NEKONÁNO |
 | `shanghai` | Rolex Shanghai Masters [alias] | — | Masters 1000 | — | NEKONÁNO |
 | `grand_slam_australian_open` | [Australian Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#australian-open-2022) | Melbourne | Grand Slam | — | @@STATUS:grand_slam_australian_open@@ |
 | `grand_slam_roland_garros` | [Roland Garros](REAL_TENNIS_TOURNAMENT_REGISTER.md#roland-garros-2022) | Paris | Grand Slam | — | @@STATUS:grand_slam_roland_garros@@ |
 | `grand_slam_us_open` | [US Open](REAL_TENNIS_TOURNAMENT_REGISTER.md#us-open-2022) | New York | Grand Slam | — | @@STATUS:grand_slam_us_open@@ |
 | `grand_slam_wimbledon` | [Wimbledon](REAL_TENNIS_TOURNAMENT_REGISTER.md#wimbledon-2022) | London (Wimbledon) | Grand Slam | — | @@STATUS:grand_slam_wimbledon@@ |
+
+**Kontrola návaznosti ročníků 12. 12. 2026.** [Auckland 2023, AUK23-1](https://github.com/Jasmetk0/squash-tour-beta/blob/c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8/docs/data/tennis_research/seasons/2023/profiles/auckland.md) uvádí podle historické řady ATP Day 1 po roce 2020 další konaný ročník až 2023. Z této řady plyne také nekonání v roce 2022. Zpráva z října 2020 v [profilu Auckland 2020](https://github.com/Jasmetk0/squash-tour-beta/blob/bab814eecb8d4c58b2ab57f85cc6dc0d8eef38e2/docs/data/tennis_research/seasons/2020/profiles/auckland.md) se vztahuje pouze k roku 2021. Oznámení, příčina a původní okno pro rok 2022 zbývají k doložení. Statický řádek nevytváří další profil.
+
+U nekonané série `hangzhou` je v [historii série pro rok 2022](https://github.com/Jasmetk0/squash-tour-beta/blob/674e17efc7ad745eba161169dca327fdcbaa6633/config/reference_packages/atp_tour_1990_2026/series.json) evidováno Zhuhai. [Profil 2023](https://github.com/Jasmetk0/squash-tour-beta/blob/c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8/docs/data/tennis_research/seasons/2023/profiles/hangzhou.md) rozlišuje číselné ID před přesunem a [Hangzhou od roku 2024](https://github.com/Jasmetk0/squash-tour-beta/blob/c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8/docs/data/tennis_research/seasons/2024/profiles/hangzhou.md). Dobový sponzorský název pro rok 2022 zůstává nedoložený.
 

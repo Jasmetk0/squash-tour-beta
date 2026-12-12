@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-endpoints-ofc-tuv-agreement-2009-v1",
+  "source_id": "ofc-tuv-agreement-2009",
+  "relative_path": "observations/normalized/fifa_endpoints_ofc_tuv_agreement_2009_v1.json",
+  "sha256": "3b646dca98677766076b328a4ac740ff51454d5b3463ed9a6ca3b21e1e7cb887",
+  "record_count": 2,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-endpoints-manual-review-2026-12-12"
+}

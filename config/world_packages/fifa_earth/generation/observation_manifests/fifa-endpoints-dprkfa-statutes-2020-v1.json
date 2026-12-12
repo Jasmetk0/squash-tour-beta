@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-endpoints-dprkfa-statutes-2020-v1",
+  "source_id": "dprkfa-statutes-2020",
+  "relative_path": "observations/normalized/fifa_endpoints_dprkfa_statutes_2020_v1.json",
+  "sha256": "ff0afc2b452f55395901beb93d3c2260a40be62e241395f16fbbaeed08e6ff1b",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-endpoints-manual-review-2026-12-12"
+}

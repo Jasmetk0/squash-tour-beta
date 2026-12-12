@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-endpoints-ofc-tuv-congress-2006-v1",
+  "source_id": "ofc-tuv-congress-2006",
+  "relative_path": "observations/normalized/fifa_endpoints_ofc_tuv_congress_2006_v1.json",
+  "sha256": "cf0b14443a4a953b8bb5db95008236319954d0750e938eb3bdde008eee8c95ff",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-endpoints-manual-review-2026-12-12"
+}

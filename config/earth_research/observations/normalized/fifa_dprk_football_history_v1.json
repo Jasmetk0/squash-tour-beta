@@ -2,12 +2,12 @@
   "schema_version": "earth_source_observations.v2",
   "dataset_id": "fifa-dprk-football-history-v1",
   "source_id": "twn-prk-fifa-dprk-history",
-  "source_url": "https://inside.fifa.com/news/enigmatic-north-korea-and-their-distinctive-football-achievements",
+  "source_url": "https://inside.fifa.com/en/news/enigmatic-north-korea-and-their-distinctive-football-achievements",
   "source_document_sha256": null,
   "input_artifact_sha256": null,
-  "generated_by": "reviewed-twn-prk-batch-2026-10-07",
-  "scope": "DPR Korea; federation foundation plus current FIFA/AFC member-association context.",
-  "limitations": "Structural context only; numeric six-attribute ratings remain project-authored low-confidence estimates.",
+  "generated_by": "fifa-endpoints-manual-review-2026-12-12",
+  "scope": "Federation foundation, national technical centre and league structure as reported in 2020.",
+  "limitations": "The publication gives historical and structural context. It cannot certify a membership snapshot in 2026 or measure the six attributes.",
   "observations": [
     {
       "observation_id": "fifa-dprk-football-history-v1#prk-founded-1945",
@@ -23,7 +23,7 @@
       "age_scope": null,
       "competition_scope": null,
       "numeric_value": null,
-      "text_value": "FIFA states that the DPR Korea Football Association was founded in 1945.",
+      "text_value": "FIFA dates the foundation of the DPR Korea Football Association to 1945.",
       "unit": "event",
       "collection_method": "official_narrative",
       "coverage_scope": "territory",
@@ -34,17 +34,20 @@
       "territory_mapping_method": null,
       "territory_weight": null,
       "source_page": null,
-      "source_locator": null,
-      "definition_notes": "Structural sporting context only; not a direct measurement of the six game ratings.",
-      "quality_flags": []
+      "source_locator": "Association facts block",
+      "definition_notes": "Manual structural context only. No direct measurement of any game rating.",
+      "quality_flags": [
+        "context_only",
+        "retrospective"
+      ]
     },
     {
-      "observation_id": "fifa-dprk-football-history-v1#prk-fifa-current-2026",
+      "observation_id": "fifa-dprk-football-history-v1#prk-centre",
       "source_id": "twn-prk-fifa-dprk-history",
       "source_entity": "DPR Korea Football Association",
       "earth_country_code": "PRK",
       "historical_entity": "DPR Korea",
-      "observation_year": 2026,
+      "observation_year": 2020,
       "period_start_year": null,
       "period_end_year": null,
       "measurement_type": "structural_event",
@@ -52,7 +55,7 @@
       "age_scope": null,
       "competition_scope": null,
       "numeric_value": null,
-      "text_value": "FIFA currently lists DPR Korea as a member association in the AFC confederation.",
+      "text_value": "FIFA describes a national technical centre in Pyongyang.",
       "unit": "event",
       "collection_method": "official_narrative",
       "coverage_scope": "territory",
@@ -63,9 +66,42 @@
       "territory_mapping_method": null,
       "territory_weight": null,
       "source_page": null,
-      "source_locator": null,
-      "definition_notes": "Structural sporting context only; not a direct measurement of the six game ratings.",
-      "quality_flags": []
+      "source_locator": "Description of facilities in the capital",
+      "definition_notes": "Manual structural context only. No direct measurement of any game rating.",
+      "quality_flags": [
+        "context_only"
+      ]
+    },
+    {
+      "observation_id": "fifa-dprk-football-history-v1#prk-divisions",
+      "source_id": "twn-prk-fifa-dprk-history",
+      "source_entity": "DPR Korea Football Association",
+      "earth_country_code": "PRK",
+      "historical_entity": "DPR Korea",
+      "observation_year": 2020,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "FIFA describes a domestic league structure with multiple divisions.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "territory",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "Association facts block",
+      "definition_notes": "Manual structural context only. No direct measurement of any game rating.",
+      "quality_flags": [
+        "context_only"
+      ]
     }
   ]
 }

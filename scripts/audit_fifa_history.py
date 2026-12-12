@@ -18,6 +18,18 @@ RESEARCH = Path("config/earth_research/fifa_earth.json")
 # Known year-level availability bounds. A retrospective narrative can date
 # an event without establishing first publication of every original fact.
 REPORT_YEARS = {
+    # Four retrospective models. The NMIFA vote predates the web date used here.
+    "ofc-kir-clinic-2010": 2010,
+    "ofc-kir-referees-2020": 2020,
+    "afc-mnp-congress-2020": 2021,
+    "nmifa-mnp-pitches-2022": 2022,
+    "fifa-prk-school-2019": 2019,
+    "dprkfa-statutes-2020": 2020,
+    "twn-prk-fifa-dprk-history": 2020,
+    "ofc-tuv-congress-2006": 2006,
+    "ofc-tuv-fiji-2007": 2007,
+    "ofc-tuv-agreement-2009": 2009,
+    "ofc-tuv-course-2024": 2024,
     "fifa-big-count-2006": 2007,
     "fifa-professional-2023": 2024,
     # Agreement 0255 of 23 September 2022 recounts two much older milestones.

@@ -37,6 +37,11 @@ from scripts.materialize_fifa_batch3_histories import build_histories
 from scripts.materialize_fifa_earth_prototype import materialise
 from scripts.materialize_fifa_ecuador import _check_input as check_ecuador_input
 from scripts.materialize_fifa_ecuador import build_history as build_ecuador
+from scripts.materialize_fifa_endpoints import (
+    CODES as ENDPOINTS,
+    _check_input as check_endpoint_input,
+    build_histories as build_endpoints,
+)
 from scripts.materialize_fifa_europe_surveys import (
     TRANSITION,
     UPL_EVENTS,
@@ -71,7 +76,7 @@ REPORT_COHORT = (
 )
 CODES = tuple(sorted(
     PROTOTYPE + EUROPE + PACIFIC + OCEANIA + ISLANDS + ("ECU",) + FOUR + AFRICA_ASIA + ASSOCIATIONS
-    + REPORT_COHORT
+    + REPORT_COHORT + ENDPOINTS
 ))
 
 
@@ -169,6 +174,106 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
     _check_four(histories)
     _check_africa_asia(histories)
     _check_report_cohort(histories)
+    _check_endpoints(histories)
+
+
+# All 60 original anchor values in integer tenths at ed26f3a9.
+ORIGINAL_ENDPOINTS = {
+    "KIR": {
+        1955: (20, 18, 17, 15, 15, 19),
+        2026: (42, 36, 34, 30, 31, 40),
+    },
+    "MNP": {
+        1955: (15, 14, 13, 12, 12, 14),
+        2000: (28, 25, 23, 20, 21, 26),
+        2026: (45, 40, 38, 35, 36, 42),
+    },
+    "PRK": {
+        1955: (62, 50, 51, 47, 48, 60),
+        2026: (74, 63, 67, 68, 71, 72),
+    },
+    "TUV": {
+        1955: (18, 16, 15, 13, 13, 17),
+        1978: (25, 21, 20, 18, 18, 23),
+        2026: (40, 35, 33, 29, 30, 38),
+    },
+}
+
+
+def _check_endpoints(histories):
+    changed = 0
+    contextual = 0
+    for code, anchors in ORIGINAL_ENDPOINTS.items():
+        years = histories[code].years
+        assert set(years) == set(range(1955, 2027))
+        for year in range(1955, 2027):
+            left = max(y for y in anchors if y <= year)
+            right = min(y for y in anchors if y >= year)
+            for i, name in enumerate(GAME_ATTRIBUTE_NAMES):
+                r = years[year].ratings[name]
+                assert r.calibration_model_id == f"fifa-earth-{code.lower()}-reviewed-structure.v2"
+                assert r.confidence == "low" and r.method == "derived_estimate"
+                assert r.anchor_years == ([year] if left == right else [left, right])
+                expected = anchors[left][i]
+                if left != right:
+                    # Independent integer calculation, including ties at half a tenth.
+                    span = right - left
+                    delta = (anchors[right][i] - expected) * (year - left)
+                    expected += (2 * delta + span) // (2 * span)
+                assert r.value == expected / 10
+                changed += expected != anchors[left][i]
+                if year > 1955:
+                    assert abs(expected - round(years[year - 1].ratings[name].value * 10)) <= 1
+                ids = [ref.split("#")[1] for ref in r.observation_ids]
+                assert ids
+                contextual += not ids[0].endswith("baseline")
+                if name in ("squash_popularity", "elite_support"):
+                    assert len(ids) == 1 and ids[0].endswith("baseline")
+                if code == "TUV" and name == "squash_tradition":
+                    assert ("tuv-claim-2006" in ids) == ("tuv-claim-2007" in ids) == (year >= 2009)
+                    assert ("tuv-status" in ids) == (year >= 2007)
+                if code == "TUV" and name == "squash_access":
+                    assert ("tuv-flood" in ids) == (year == 2024)
+                if code == "KIR" and name == "development_quality":
+                    assert ("kir-clinic" in ids) == (year == 2010)
+                    assert ("kir-online" in ids) == (year == 2020)
+                if code == "MNP":
+                    assert ("mnp-associate" in ids) == (year >= 2021 and name == "squash_tradition")
+                    assert ("mnp-first-pitch" in ids) == (year >= 2022 and name == "squash_access")
+                if code == "PRK":
+                    assert ("prk-founded-1945" in ids) == (year >= 2020 and name == "squash_tradition")
+                    assert ("prk-school" in ids) == (year >= 2019 and name == "development_quality")
+    assert (changed, contextual) == (1622, 60)
+
+
+def test_endpoint_reconstruction_and_structural_context():
+    root = Path("config/earth_research")
+    bundle = load_earth_research_bundle(root / "fifa_earth.json")
+    rebuilt = build_endpoints(bundle)
+    assert set(rebuilt) == set(ORIGINAL_ENDPOINTS)
+    _check_endpoints(rebuilt)
+    for code, history in rebuilt.items():
+        assert history == bundle.research.countries[code]
+        payload = json.dumps(history.model_dump(mode="json"), ensure_ascii=False, indent=2)
+        assert (root / f"countries/fifa_earth/{code}.json").read_bytes() == (payload + "\n").encode()
+        for year, entry in history.years.items():
+            for rating in entry.ratings.values():
+                for ref in rating.observation_ids:
+                    obs = bundle.observations[ref]
+                    assert obs.earth_country_code == code
+                    assert citation_timing(obs, year) in {"project_prior", "report_by_year", "dated_context"}
+
+    claim = bundle.observations["fifa-endpoints-ofc-tuv-agreement-2009-v1#tuv-claim-2007"]
+    assert citation_timing(claim, 2007) == "later_report"
+    assert citation_timing(claim, 2009) == "report_by_year"
+    for change in (
+        {"source_id": "ofc-tuv-congress-2006"}, {"observation_year": 2006},
+        {"earth_country_code": "KIR"}, {"numeric_value": 1.0}, {"is_direct_observation": False},
+    ):
+        with pytest.raises(ValueError, match="invalid structural context"):
+            check_endpoint_input("TUV", "squash_tradition", claim.model_copy(update=change), {})
+    with pytest.raises(ValueError, match="invalid structural context"):
+        check_endpoint_input("TUV", "elite_support", claim, {})
 
 
 def _check_four(histories):

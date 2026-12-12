@@ -1,0 +1,112 @@
+{
+  "schema_version": "earth_country_calibration_model.v1",
+  "calibration_model_id": "fifa-earth-mnp-reviewed-structure.v2",
+  "world_id": "fifa_earth",
+  "countries": [
+    "MNP"
+  ],
+  "data_cutoff": "2026-10-03",
+  "rating_scale": "country_ratings_1_10.v2",
+  "attribute_order": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "anchor_values": {
+    "MNP": {
+      "1955": [
+        1.5,
+        1.4,
+        1.3,
+        1.2,
+        1.2,
+        1.4
+      ],
+      "2000": [
+        2.8,
+        2.5,
+        2.3,
+        2,
+        2.1,
+        2.6
+      ],
+      "2026": [
+        4.5,
+        4,
+        3.8,
+        3.5,
+        3.6,
+        4.2
+      ]
+    }
+  },
+  "selection": "Retrospective linear interpolation between unchanged v1 project anchors, rounded half up to tenths. Dated structural evidence supplies context only and never determines numeric levels.",
+  "limitations": [
+    "All numeric ratings are project estimates with low confidence, not source measurements.",
+    "Current AFC context is used only from 2026 and does not imply FIFA membership.",
+    "No rankings, titles or athlete results are used to fit ratings.",
+    "2026 is partial through the bundle cutoff, not a forecast.",
+    "The annual estimates use later numeric endpoints. These are not estimates of what an observer knew at the time."
+  ],
+  "interpolation": "decimal_half_up",
+  "annual_evidence": {
+    "entity": "Northern Mariana Islands (current-territory aggregate)",
+    "territory_note": "Current Earth Northern Mariana Islands territory aggregate; historical sovereignty changes are not used as sporting evidence. Current AFC structural evidence is not backdated and does not imply FIFA membership.",
+    "prior": "fifa-mnp-nfk-project-assumptions-v1#mnp-baseline",
+    "ratings": {
+      "squash_popularity": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {}
+      },
+      "squash_access": {
+        "observation_ids": [
+          "fifa-endpoints-nmifa-mnp-pitches-2022-v1#mnp-first-pitch",
+          "fifa-endpoints-nmifa-mnp-pitches-2022-v1#mnp-second-pitch"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2022": "Historical context from the Koblerville pitches. Local facilities do not measure territory-wide access."
+        }
+      },
+      "development_quality": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {}
+      },
+      "competition_quality": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {}
+      },
+      "elite_support": {
+        "observation_ids": [],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {}
+      },
+      "squash_tradition": {
+        "observation_ids": [
+          "fifa-endpoints-afc-mnp-congress-2020-v1#mnp-associate",
+          "fifa-endpoints-afc-mnp-congress-2020-v1#mnp-member",
+          "fifa-mnp-afc-current-2026-v1#mnp-afc-member-2026"
+        ],
+        "medium_from": null,
+        "low_years": [],
+        "notes": {
+          "2021": "AFC status history is institutional context only. It does not imply FIFA membership."
+        },
+        "snapshot_only": [
+          "fifa-mnp-afc-current-2026-v1#mnp-afc-member-2026"
+        ]
+      }
+    }
+  }
+}

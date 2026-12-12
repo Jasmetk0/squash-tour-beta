@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-endpoints-ofc-tuv-fiji-2007-v1",
+  "source_id": "ofc-tuv-fiji-2007",
+  "relative_path": "observations/normalized/fifa_endpoints_ofc_tuv_fiji_2007_v1.json",
+  "sha256": "c7a53ee8942ae20e9b6f5be39bd29ed7d04e0079c1756a2b3e3d91f460e5343c",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-endpoints-manual-review-2026-12-12"
+}

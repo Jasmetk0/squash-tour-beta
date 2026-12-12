@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: _finals
-          ref: 388ac8d95c98ccca9118fc3702a298410ce0ef4e
+          ref: 19f53286406a9b32a22e0612c47c13cf6cda9e45
           persist-credentials: false
           sparse-checkout: |
             src/beta_engine/application

@@ -1,4 +1,4 @@
-"""Join the two test branches in a disposable checkout, with a single field insertion conflict."""
+"""Join the two test branches in a disposable checkout, requiring a clean three-way merge."""
 from pathlib import Path
 import subprocess
 
@@ -11,13 +11,8 @@ def prepare():
         capture_output=True, text=True,
     )
     text = merged.stdout
-    if merged.returncode:
-        # Keep both independent optional fields. Do not mask any other overlap.
-        mode = '    opening_mode: Literal["native_v87.v1"] | None = Field(\n        default=None, exclude_if=lambda value: value is None\n    )\n'
-        finals = '    finals_plan: FaxReferenceFinalsPlan | None = None\n'
-        hunk = '<<<<<<< opening\n' + mode + '=======\n' + finals + '>>>>>>> finals\n'
-        assert merged.returncode == 1 and text.count(hunk) == 1, (merged.stderr, text[:4700])
-        text = text.replace(hunk, mode + finals)
+    assert merged.returncode == 0, (merged.stderr, text[:4700])
+    print("CLEAN_REQUEST_MERGE", path, flush=True)
     assert '<<<<<<<' not in text and 'opening_mode: Literal' in text and 'finals_plan: FaxReferenceFinalsPlan' in text
     path.write_text(text, encoding="utf-8")
 

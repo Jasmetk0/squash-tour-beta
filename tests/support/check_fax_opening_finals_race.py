@@ -135,6 +135,13 @@ def check_opening_race(revision, scope, saved):
         r.player_id for r in sorted(race.rows, key=lambda x: (-x.race_points, x.tie_break_token))
     ]
     assert plan.cutoff_week == 60 and initial.eligible_result_count == 0
+    assert len({pid for _, pid in awards}) == 88
+    assert sum(a.qualification_points_awarded or 0 for a in awards.values()) == 4 * (40 + 70)
+    for category in sorted(counts):
+        group = [a for (event, _), a in awards.items() if calendar[event].category == category]
+        print("W2_CATEGORY", category, "awards", len(group),
+              "points", sum(a.race_points_awarded for a in group),
+              "qualification_bonuses", sum(a.qualification_points_awarded or 0 for a in group), flush=True)
     print("OPENING_RACE_W2", "revision", revision.revision_id, "roster", len(race.rows),
           "W1", initial.eligible_result_count, "W2", race.eligible_result_count, dict(counts),
           "qualification_bonuses", qualifiers, "total", sum(r.race_points for r in race.rows),

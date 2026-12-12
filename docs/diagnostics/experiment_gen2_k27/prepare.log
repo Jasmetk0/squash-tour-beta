@@ -1,0 +1,58 @@
+256 ref 2026-12-11T22:27:40Z
+
+real	2m5.718s
+user	2m3.090s
+sys	0m2.494s
+(0, 0, 0)
+256 import 2026-12-11T22:29:46Z
+
+real	0m14.427s
+user	0m13.825s
+sys	0m0.580s
+256 prefix 2026-12-11T22:30:00Z
+
+real	1m13.663s
+user	1m11.097s
+sys	0m1.606s
+(0, -1, -1)
+256 migrate 2026-12-11T22:31:14Z
+{"op": "migrate", "wall": 113.918, "revision_id": "g2-drive-000156", "root": "27be572ecd1f787f29b7f3726046dd14efcaf15cfe43b5a10f22828a558662e9", "closings": [{"week": 10, "editions": 36, "transitions": 7, "receipts": 221, "events": 24}], "blocks": 9064507, "VmHWM": 3460248, "VmRSS": 2434936, "store_bytes": 25120768}
+
+real	1m59.252s
+user	1m53.754s
+sys	0m5.343s
+(0, 0, 0)
+c10ce4391ebcdd24a57e51c51ed6a17674906ebe13035709eb2e699af172d778  p256/ref.db
+51efe7bd551b2b6510de923c88dc6f88eb8dbdf02e36e8994883d9e0f672aca1  p256/orig.l2
+8086f2b2a561223a87cea96a2df9acf28d36284c7f610fa189a41d67219759b6  p256/prefix.l2
+7f0ada96e412348fd4c895ff7881a080f382859ac6beb47c048453278505bd6d  p256/base.l5
+256 done 2026-12-11T22:33:13Z
+1040 ref 2026-12-11T22:33:13Z
+
+real	4m26.640s
+user	4m18.573s
+sys	0m7.773s
+(0, 0, 0)
+1040 import 2026-12-11T22:37:40Z
+
+real	0m36.472s
+user	0m34.905s
+sys	0m1.491s
+1040 prefix 2026-12-11T22:38:16Z
+
+real	3m45.850s
+user	3m38.448s
+sys	0m6.127s
+(0, -1, -1)
+1040 migrate 2026-12-11T22:42:02Z
+{"op": "migrate", "wall": 327.856, "revision_id": "g2-drive-000268", "root": "17c72c716cdbbc8411ace92e36203c6e000c53fdd1538648900b3becd6e5d656", "closings": [{"week": 10, "editions": 68, "transitions": 7, "receipts": 397, "events": 24}], "blocks": 18238668, "VmHWM": 7934648, "VmRSS": 4601512, "store_bytes": 60538880}
+
+real	5m42.023s
+user	5m25.211s
+sys	0m16.211s
+(0, 0, 0)
+3c7cd116e8772758df11724174da213c6cc73b77eeae805c852f9831ab49522b  p1040/ref.db
+7fb3ffd0e74039cbe57c2df0984346084dc43da9012ce22ccaf6808f52297dc7  p1040/orig.l2
+b6bd48176ede4ba1ffb10348e812165037952680dcf3380258066cc7d67a70d2  p1040/prefix.l2
+c4939b8538841f65e53650adfea32e67e45b9c390c8f01ea737be709589c7c73  p1040/base.l5
+1040 done 2026-12-11T22:47:44Z

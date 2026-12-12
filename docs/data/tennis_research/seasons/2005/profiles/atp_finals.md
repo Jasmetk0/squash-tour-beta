@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"tennis-masters-cup-2005","coverage":"| 2005 | [Tennis Masters Cup](#tennis-masters-cup-2005) | ✓ | ✓ | ? | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"tennis-masters-cup-2005","coverage":"| 2005 | [Tennis Masters Cup](#tennis-masters-cup-2005) | ✓ | ✓ | ✓ | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## Tennis Masters Cup 2005
 
 **Stav: ROZPRACOVÁNO**
@@ -21,7 +21,9 @@
 | SF | 2005-11-19 | dva skutečné zápasy |
 | F | 2005-11-20 | nominální konec a skutečné finále |
 
-- Rekonstrukce z originálního pořadí a výsledkových zdrojů, nikoli úplný předturnajový rozpis sessions a přestávek. Tennis Explorer datuje úvodní Federer–Nalbandian na 12.11. 23:50; dobový nominální program a další výsledkový zdroj potvrzují místní neděli 13.11. Databázové hodiny nepřebírat jako místní. [TMC05-7/9/10]
+- **Plán oznámený před turnajem (kontrola 12. 12. 2026).** Pořadatel počítal s osmi soutěžními dny bez volného dne. V místním čase 13.–18. 11. každý den dvě dvouhry ve skupinách (6 × 2 = 12), v sobotu 19. 11. dvě semifinále a v neděli 20. 11. jedno finále. Čtyři zápasy za den uváděné v únoru zahrnují i obě čtyřhry. Listopadový prodej vstupenek potvrzuje hranice fází. Střídání barev v tabulce výše je rekonstrukcí průběhu. [TMC05-16/17]
+- **Změna časů.** Únorový předpoklad začátku dvouher v 19:00 zpřesnil listopadový program. V neděli 13. 11. byl na 13:00 připraven Federer–Nalbandian, po něm Coria–Ljubičić. V pondělí 14. 11. měly po čtyřhrách následovat nejdříve v 19:00 Agassi–Davyděnko a pak Nadal–Gaudio. Poslední pár dokládá stav před výměnou Nadala za Puertu. Dne 20. 11. se ve 13:00 mělo začít finále čtyřhry, dvouhra až po něm. Přesné hodiny všech dalších zápasů a délky pauz zůstávají nedoloženy. [TMC05-1/17/18]
+- Tennis Explorer datuje úvodní Federer–Nalbandian na 12.11. 23:50; dobový nominální program a další výsledkový zdroj potvrzují místní neděli 13.11. Databázové hodiny nepřebírat jako místní. [TMC05-7/9/10]
 
 ### E/D — Vstup a struktura (mužská dvouhra)
 | Fáze | Kapacita | Nasazení / postup |
@@ -57,7 +59,7 @@
 
 - Kontrola originálu: Federer 100 Race, USD 820 000 = 90 000 + 360 000 + 370 000; Nalbandian 130 Race, USD 1 310 000 = 90 000 + 240 000 + 980 000; Davydenko 60 Race / USD 450 000, Gaudio 40 / 330 000, Ljubicic 20 / 210 000, Gonzalez 20 / 190 000, Coria a Puerta 0 / 90 000 každý, Agassi 0 / 45 000. Součet devíti částek v protokolu USD 3 535 000. [TMC05-1]
 - Z pozorovaných Race komponent plyne teoretický strop 150 bodů; sekundární tabulka uvádí maximum 750 Entry. Nejde o ověření všech bodových výjimek. Retrospektivní tabulka výslovně uvádí 100 Entry za RR výhru, 200 za SF výhru a 450 celkem za SF+F. [TMC05-3]
-- Rozpory: moderní heritage a dobové Reuters uvádějí vítěznou odměnu USD 1 400 000, zatímco původní protokol USD 1 310 000. Heritage uvádí Gonzalez USD 170 000 proti originálním USD 190 000; sekundární tabulka uvádí nedoložené maximum USD 1 520 000 a v jeho rozpisu odlišný účastnický poplatek i bonus za finále. Pro skutečný vykázaný payout evidovat originál a nezávislé rozporné reporty odděleně; bez normativního sazebníku nevolit definitivní simulovanou hodnotu. [TMC05-1/3/4/14]
+- Rozpory: moderní heritage a dobové Reuters uvádějí vítěznou odměnu USD 1 400 000, zatímco původní protokol USD 1 310 000. Heritage uvádí Gonzalez USD 170 000 proti originálním USD 190 000; částku 1 520 000 USD za titul bez porážky zmiňuje již dobový tisk 16. 11. [TMC05-19]. Po odečtení jedné skupinové výhry za 120 000 USD vychází 1 400 000 USD, tedy o 90 000 více než ve výkazu. Shoda rozdílu s účastnickou částkou sama nevysvětluje rozpor. Sekundární rozpis má odlišný účastnický poplatek i bonus za finále. Pro skutečný vykázaný payout evidovat originál a nezávislé rozporné reporty odděleně; bez normativního sazebníku nevolit definitivní simulovanou hodnotu. [TMC05-1/3/4/14]
 - Q body a odměny N/A. Úplná nominální tabulka, bonusy náhradníků, finanční definice a dobový předpis Entry Ranking otevřeny.
 
 ### Z — Zdroje
@@ -76,5 +78,9 @@
 - TMC05-13: [Sports Illustrated retrospektiva 2014](https://www.si.com/tennis/2014/10/09/throwback-thursday-2005-shanghai-masters-cup) — odstoupení před turnajem i v jeho průběhu.
 - TMC05-14: [Reuters 20.11.2005](https://in.rediff.com/sports/report/masters/20051120.htm) — nedělní BO5 finále a rozporný šek USD 1 400 000; [Tennis-X 21.11.2005](https://www.tennis-x.com/story/2005-11-21/h.php) — kontrola výsledku.
 - TMC05-15: [retrospektiva singlové soutěže](https://en.wikipedia.org/wiki/2005_Tennis_Masters_Cup_%E2%80%93_Singles) — struktura, výsledky a sekundární kritéria rovnosti.
-- Blokující H/E/R/B/P; doplňkově přesná technická specifikace povrchu, vizuální kontrola ATP průvodce, PDF bajty/SHA-256.
+- TMC05-16: [Oriental Morning Post, 21. 2.](https://sports.sina.com.cn/s/2005-02-21/0826498398s.shtml) a [Shanghai Youth Daily, 28. 2. 2005](https://sports.sina.com.cn/s/2005-02-28/0933504459s.shtml) na Sina — vyjádření pořadatelské společnosti o délce, počtech dvouher a čtyřher a rozdělení fází.
+- TMC05-17: [Sina, 1. 11.](https://sports.sina.com.cn/t/2005-11-01/20511856034.shtml) a [China Sports Daily na Sohu, 3. 11.](https://sports.sohu.com/20051103/n227381100.shtml) — lístky na konkrétní fáze a listopadová úprava programu.
+- TMC05-18: [Sohu, 12. 11.](https://sports.sohu.com/20051112/n227473404.shtml) — ohlášené pořadí a časy prvních dvou dnů včetně původního nasazení Nadala do pondělního programu.
+- TMC05-19: [Sina, 16. 11.](https://sports.sina.com.cn/t/2005-11-16/16141883782.shtml) — dobově uváděná možnost výdělku neporaženého vítěze.
+- Blokující E/R/B/P; doplňkově přesná technická specifikace povrchu, vizuální kontrola ATP průvodce, PDF bajty/SHA-256.
 

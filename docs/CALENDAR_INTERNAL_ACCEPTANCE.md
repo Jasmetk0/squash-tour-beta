@@ -221,3 +221,9 @@ These are dated diagnostic observations. Previous-head checks and Sonar's latest
 PR advisory response cannot satisfy the current candidate's CI requirements;
 final-head check completion is still reviewed separately. The snapshot itself
 never changes any acceptance row or grants release approval.
+
+The process-origin validator parses the recorded URL and requires the canonical
+HTTP origin at exactly 127.0.0.1 with a port from 1 through 65535. Userinfo,
+paths, queries, fragments, external hosts and noncanonical spellings are rejected.
+This describes the unchanged isolated local HTTP server; it grants no permission
+for remote cleartext connections.

@@ -240,6 +240,54 @@ def test_report_claims_cannot_override_actual_scope(tmp_path, change, message):
         validate_restart_report(persist(root, report), SHA, "worker")
 
 
+@pytest.mark.parametrize("base_url", [
+    "http://example.invalid:8000",
+    "http://127.0.0.1.example.invalid:8000",
+    "http://localhost:8000",
+    "http://user@127.0.0.1:8000",
+    "http://user:secret@127.0.0.1:8000",
+    "http://127.0.0.1",
+    "http://127.0.0.1:not-a-port",
+    "http://127.0.0.1:0",
+    "http://127.0.0.1:65536",
+    "http://127.0.0.1:-1",
+    "http://127.0.0.1:08000",
+    "http://127.0.0.1:8000:",
+    "http://127.0.0.1:8000/",
+    "http://127.0.0.1:8000/path",
+    "http://127.0.0.1:8000?",
+    "http://127.0.0.1:8000?query=1",
+    "http://127.0.0.1:8000#",
+    "http://127.0.0.1:8000#fragment",
+    " http://127.0.0.1:8000",
+    "\x00http://127.0.0.1:8000",
+    "http://127.\t0.0.1:8000",
+    "http://127.0.0.1:8000\n",
+    "http://127.0.0.1:8000\r",
+    "HTTP://127.0.0.1:8000",
+    "https://127.0.0.1:8000",
+    "http://[127.0.0.1:8000",
+    None,
+])
+def test_rejects_noncanonical_or_nonlocal_process_origin(tmp_path, base_url):
+    root, report = fixture(tmp_path)
+    report["processes"][0]["base_url"] = base_url
+    with pytest.raises(ValueError, match="Process URL is not loopback"):
+        validate_restart_report(persist(root, report), SHA, "worker")
+
+
+@pytest.mark.parametrize("port", [1, 65535])
+def test_accepts_canonical_loopback_port_boundaries(tmp_path, port):
+    root, report = fixture(tmp_path)
+    for process in report["processes"]:
+        process["base_url"] = f"http://127.0.0.1:{port}"
+        for role, ref in process["http"].items():
+            capture = load(root, ref)
+            capture["url"] = process["base_url"] + capture["path"]
+            process["http"][role] = put(root, ref["path"], capture)
+    assert validate_restart_report(persist(root, report), SHA, "worker") == report
+
+
 @pytest.mark.parametrize("role, change, message", [
     ("run", lambda c: c["response"]["metadata_json"]["run_calendar"].update(season_count=3), "calendar"),
     ("branches", lambda c: c["response"]["run_branches"].pop(), "HEADs"),

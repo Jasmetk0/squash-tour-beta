@@ -16,7 +16,7 @@ import sqlite3
 import sys
 import time
 import traceback
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from beta_engine.domain.run_revisions import saved_revision_content_hash
 from tools.release_standalone import ROOT, _json_bytes, _verify_source, require
@@ -237,6 +237,24 @@ def check_snapshot(value, identity, kind):
     require(sum(p["awarded_points"] for p in selected["players"]) == 220, "Closed season points differ")
 
 
+def require_loopback_base_url(value):
+    """Require the canonical local origin of the HTTP acceptance server."""
+    require(isinstance(value, str), "Process URL is not loopback")
+    try:
+        parts = urlsplit(value)
+        port = parts.port
+    except ValueError as exc:
+        raise ValueError("Process URL is not loopback") from exc
+    require(
+        parts.scheme == "http" and parts.hostname == "127.0.0.1"
+        and port is not None and 1 <= port <= 65535
+        and parts.netloc == f"127.0.0.1:{port}"
+        and not (parts.path or parts.query or parts.fragment)
+        and parts.geturl() == value,
+        "Process URL is not loopback",
+    )
+
+
 def validate_restart_report(path: Path, expected_sha: str, kind: str) -> dict:
     try:
         return _validate_report(Path(path), expected_sha, kind)
@@ -277,7 +295,7 @@ def _validate_report(path, expected_sha, kind):
         require(type(process["returncode"]) is int, "Missing process completion")
         expected_codes = (1,) if process["platform"] == "win32" else (0, -15)
         require(process["returncode"] in expected_codes, "Unexpected process termination")
-        require(re.fullmatch(r"http://127\.0\.0\.1:[0-9]+", process["base_url"]) is not None, "Process URL is not loopback")
+        require_loopback_base_url(process["base_url"])
         method = "TerminateProcess" if process["platform"] == "win32" else "SIGTERM"
         require(process["termination_method"] == method, "Wrong process termination method")
         start, stop = (datetime.fromisoformat(process[k]) for k in ("started_at_utc", "stopped_at_utc"))

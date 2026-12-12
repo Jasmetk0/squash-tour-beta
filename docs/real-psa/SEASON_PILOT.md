@@ -285,3 +285,50 @@ Hranicí důkazu je pilot. Obecný endpoint pro potvrzení dosud nepřijímá
 otisk konkrétního výběru. Přímý klient může tuto vrstvu pilotu obejít.
 Případné zavedení stejné kontroly na serveru by vyžadovalo samostatně
 ověřit ostatní typy balíčků, kompatibilitu příkazů a souběh s Player Package.
+
+
+## Přenos mezi dvěma Runy podle §§4.10, 4.11 a 24.3
+
+Příkaz pro samostatné spuštění v testovacím prostředí repozitáře:
+
+```sh
+python -m pytest -s -ra tests/api/test_synthetic_squash_transfer.py
+```
+
+Pilot rozlišuje dvě operace. Obě probíhají jen v dočasných souborech.
+
+- **Přenos původní verze.** Z ověřené revize Saved sestavit přesně jeden
+  `CanonicalPackageDocument` se stejnou identitou, verzí, předchůdcem,
+  rozsahem, původem, entitami a externími odkazy. Vyžadovat shodu výsledného
+  otisku s uloženým zdrojem. Chybějící obsah, místní změna nebo neshoda
+  pořadí vyžadují původní soubor či jinou revizi. Samotný záznam o aplikaci
+  může být jen částečný, ačkoli obsahuje otisk celého zdroje.
+- **Nová kopie po místní úpravě.** Pouze výslovně vybraná tabulka bodů
+  má novou identitu `synthetic_local_points/opening-awards` a verzi 1.
+  Původní číslo entity, Run, větev, revize a zdroj jsou v údajích o původu.
+  Po návratu původního Runu na 120 bodů zůstává kopie na 110. V druhém
+  Runu se po přidání kopie oba plány dál odkazují na původní tabulku.
+
+Zdrojový Run načte Setup v1 a pak v2. Cílový Run v jiné databázi dostane
+šest souborů samostatně přes HTTP Preview, Confirm a Save. Nepřenáší se
+Setup, historie revizí ani lokální číslování. Soubor s kalendářem obsahuje
+jen dva plány. Při načtení kalendáře, sérií, kategorie, pravidel, bodů
+a světa má být postupně otevřeno 8, 8, 6, 4, 2 a 0 vazeb. Ve druhém kroku
+přibudou dvě vazby na kategorii a vyřeší se dvě vazby na série. Test
+porovnává přesná ID na obou koncích a blokuje použití neúplného plánu.
+
+Po restartu se opakování beze změny zastaví po Preview a porovnání zdroje
+se Saved. Porovná se úplný SQL výpis. Samostatný test měří také přímý
+Confirm s novým ID příkazu a opakování stejného příkazu. Při místní změně
+se vyžaduje rozhodnutí i pro shodné číslo verze. Před generováním hráčů
+se smažou dočasné soubory včetně zdrojové databáze. Kontrolní Run sestavený
+ze Setup a přenesený Run potom nezávisle odehrají W4. Test porovná herní
+vstupy, výměny bez řetězových otisků, skóre a body, publikaci ve W5
+a obnovení stavu cílového Runu.
+
+**Hranice ověření.** Skript používá důvěryhodné lokální cesty a odděleně
+uchovaný otisk souboru i dokumentu. SHA-256 kontroluje integritu, původce
+neověřuje. Obecný export ze Saved a distribuce balíčků zůstávají otevřené.
+`WorldPackageService.export_package_text` pracuje s konfigurací světa.
+V tomto testu zajišťuje exportní krok pouze pomocný kód pilotu. Produkční
+API a knihovna balíčků se nemění.

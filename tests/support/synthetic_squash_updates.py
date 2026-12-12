@@ -189,7 +189,10 @@ def early_proof(server, view):
 
 
 def play_spring(server, path):
-    updated = upgrade(server, path, "use_source")
+    return play_imported_spring(server, upgrade(server, path, "use_source"))
+
+
+def play_imported_spring(server, updated):
     view = start_tour(server, prepare_players(server, updated), plans=(EARLY, PLAN))
     view = transition(server, view, 0, 3)
     assert view["state"]["transitions"][-1]["public_event"]["announced_edition_ids"] == [EARLY.key]

@@ -17,14 +17,13 @@ from beta_engine.domain.tournaments.edition_entry_timing import (
     EditionEntryTiming, resolve_entry_timing,
 )
 from beta_engine.domain.tournaments.models import CalendarEvent
-from tests.support.synthetic_squash_calendar import Dates
+from tests.support.synthetic_squash_calendar import Dates, target_clock
 from tests.support.synthetic_squash_packages import HOST
 from tests.support.synthetic_squash_season import PACKAGES, saved_packages
 from tests.support.synthetic_squash_selection import Review, _correction
 from tests.support.synthetic_squash_transfer import DESTINATION
 from tests.support.synthetic_squash_updates import EARLY, SPRING
 
-TIMED = "synthetic_calendar_windows"
 PLAN_ID = f"{EARLY.package}/{EARLY.key}"
 
 
@@ -41,6 +40,7 @@ class EntrySource(FrozenInput):
 class Decision:
     dates: Dates
     timing: EditionEntryTiming
+    with_qualification: bool = False
 
 
 def position(clock, week, season=0):
@@ -83,6 +83,8 @@ def _calendar_event(plan, decision, points):
         season=clock.label(dates.season_index), season_week=dates.week,
         calendar_year=start.calendar_year, year_week=start.year_week,
         host_country=HOST.source_entity_id, region="REG", main_draw_size=4,
+        qualification_draw_size=2 if decision.with_qualification else 0,
+        qualifier_spots=1 if decision.with_qualification else 0,
         ranking_points_table=points, ranking_configuration_legacy=False,
         event_level_overrides={
             "entry_timing": decision.timing.model_dump(mode="json"),
@@ -93,7 +95,8 @@ def _calendar_event(plan, decision, points):
 
 def _event_document(event, provenance):
     return CanonicalPackageDocument(
-        package_type=PackageType.CALENDAR, package_id=TIMED, source_version=1,
+        package_type=PackageType.CALENDAR, source_version=1,
+        package_id=CalendarPackageRunAdapter.package_id_for_season(str(event.season)),
         explicit_scope=(CALENDAR_SCOPE,), provenance=provenance,
         entities=(
             PackageEntity(
@@ -160,9 +163,11 @@ def _check_anchor(event, plan):
 
 
 def read_windows(state):
-    projection = CalendarPackageRunAdapter.project_calendar(state, package_id=TIMED)
-    event, = projection.calendar.events
     plan, = (e for e in state.entities if e.source_package_id == EARLY.package)
+    clock = RunCalendar.from_metadata(plan.payload["clock"])
+    package = CalendarPackageRunAdapter.package_id_for_season(clock.label(plan.payload["season_index"]))
+    projection = CalendarPackageRunAdapter.project_calendar(state, package_id=package)
+    event, = projection.calendar.events
     _check_anchor(event, plan)
     if event.event_level_overrides["synthetic_plan_digest"] != plan.source_package_fingerprint:
         raise ValueError("Calendar no longer refers to the reviewed plan")
@@ -175,4 +180,5 @@ def read_windows(state):
 
 
 def entry_url(server):
-    return server.base_url + PACKAGES + f"/calendar/{TIMED}/editions/{EARLY.key}/entry-timing"
+    package = CalendarPackageRunAdapter.package_id_for_season(target_clock(server).label(0))
+    return server.base_url + PACKAGES + f"/calendar/{package}/editions/{EARLY.key}/entry-timing"

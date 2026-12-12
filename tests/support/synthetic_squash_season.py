@@ -98,12 +98,13 @@ def apply_package(server, document, *, unresolved=(), calendar=CLOCK):
     return head
 
 
-def prepare_players(server, head):
+def prepare_players(server, head, *, generation=GENERATION):
+    size = generation["target_pool_size"]
     request = population.request(
-        server, expected_saved_head=head, generation=GENERATION, lifecycle_policy=V87,
+        server, expected_saved_head=head, generation=generation, lifecycle_policy=V87,
     )
     review = population.review(server, request)
-    assert review["player_count_after"] == review["opening_professional_count"] == 4
+    assert review["player_count_after"] == review["opening_professional_count"] == size
     sources = review["pool_preview"]["country_rating_sources"]
     assert {c["country_code"] for c in sources} == {"XAA", "XBB"}
     assert all(any(y["kind"] == "interpolated" and y["source_years"] == [1955, 2020]
@@ -115,7 +116,7 @@ def prepare_players(server, head):
         "expected_initial_world_fingerprint": adopted["fingerprint"],
     })
     pros, everyone = _opening_pros(server.app.state.runtime.repository)
-    assert pros == everyone and len(pros) == 4
+    assert pros == everyone and len(pros) == size
     health = {
         "command_id": "sample-health", "audit_label": "Admin",
         "audit_reason": "Start with a fresh synthetic health baseline",

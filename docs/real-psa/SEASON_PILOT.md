@@ -443,3 +443,55 @@ se ověřuje i standardní editace přes `entry-timing` a opakování příkazu.
 ```sh
 python -m pytest -s -ra tests/api/test_synthetic_squash_timing.py
 ```
+
+## Výběr účastníků podle uloženého pořadí a společný los
+
+Další samostatná kontrola používá šest vygenerovaných profesionálů v87.
+Termíny a kapacity jsou vstupy pilotu podle Masteru v90 §§13.9, 15.1,
+15.2, 15.6, 15.10 a 18.1. Neurčují skutečnou sezonu PSA.
+
+### Co jde přes API a co se pouze počítá
+
+Import, Preview, Confirm, explicitní Save, nativní Tour, týdenní přechody
+a oba kontrolní turnaje běží nad produkčním HTTP a dočasnou SQLite.
+Standardní Calendar má ID z `CalendarPackageRunAdapter.package_id_for_season`.
+Dřívější vlastní ID lze importovat a číst, ale služba pro přípravu turnaje
+u něho nedokáže převzít kapacitu. Záporný test zachovává původní případ.
+U nové kopie se ověřuje verze i otisk balíčku a samotné události.
+Přidání kvalifikace vyžaduje nový náhled před potvrzením.
+
+Pro zkoumanou W8 existují dva odlišné záznamy. Standardní událost nese
+nastavení přihlášek a kvalifikace. Běžná nativní edice se stejným ID
+slouží k ověření skutečného oznámení a termínu. Umí zde pouze hlavní
+soutěž. Návrhy přihlášek, výběr účastníků a los W8 vznikají vedle ní
+v paměti testu. Výpočet používá existující doménové třídy enginu.
+Do Runu se tyto návrhy nezapisují. Každý návrh má odkaz na revizi
+příslušného týdne. Při opakování se kontroluje návaznost historie,
+otisk revize a balíčků, oznámení, přihlašovací okno a stav profesionála
+k okamžiku přihlášky. Výběr hráčů je testovací vstup bez simulace jejich AI.
+
+| Týden | Kontrola |
+| --- | --- |
+| W2–W3 | Před oznámením ani před otevřením nelze zařadit návrh přihlášky. |
+| W4 | Dva hráči mimo první kontrolní turnaj vstupují do Main. Zbývající čtyři skutečně odehrají turnaj. Žebříček W5 dosud nelze použít. |
+| W5 | Uložený žebříček po W4 určí pořadí. Hráči na místech 2 až 4 doplní Main. |
+| W6 | Vedoucí hráč využije až okno kvalifikace. Původní přihlášky platí dál. |
+| W7 | Po uzavření oken se rozdělí tři přímá místa, dvě místa v kvalifikaci a jedno místo pod čarou. Oba losy vzniknou společně s odkazem Q1. Samostatná varianta ověří posun při odhlášení. Poté se skutečně odehraje druhý kontrolní turnaj. |
+| W8 | Po novém vydání pořadí a restartu se znovu spočítá původní návrh z uložených podkladů. Musí souhlasit otisky výběru, vstupu losu i losu samotného. Záměna pořadí za W8 musí selhat. |
+
+### Hranice ověření
+
+Nativní pořadí je součástí ověřené historie Tour. Samostatná služba
+pro uložení rozhodného pořadí vyžaduje záznam ve svém registru publikací.
+Test zkouší převzetí uvnitř vrácené databázové transakce. Sleduje také
+kontrolu týdne v běžné nativní edici. Nezakládá chybějící publikaci,
+nepřepisuje historii a porovnává výpisy SQLite před kontrolou a po ní.
+
+Tabulka pro hlavní soutěž nemá hodnotu `qualification_winner`. Pilot
+tuto mezeru výslovně kontroluje. Q1 zůstává volným místem pro vítěze.
+Neprobíhá zápas kvalifikace, přidělení chybějících bodů ani start W8.
+Uložené výsledky a body pocházejí výhradně z kontrolních turnajů.
+
+```sh
+python -m pytest -s -ra tests/api/test_synthetic_squash_entry.py
+```

@@ -57,17 +57,12 @@ def check_selection(choice, previous, week):
         raise ValueError("A prior application already covers this player")
 
 
-def _binding(tour, edition, dates, command):
-    publication = dates["ranking_publication_week"]
-    frozen = edition.ranking_authority
-    if tour.week == publication:
-        if frozen is not None:
-            raise ValueError("Publication already adopted")
-        return exact_publication(tour.rankings, publication, command_id=command.command_id)
-    if tour.week.ordinal < publication.ordinal:
-        if frozen is not None:
-            raise ValueError("Cannot use a future publication")
-        return None
+def _require_unbound(frozen):
+    if frozen is not None:
+        raise ValueError("Unexpected ranking before adoption")
+
+
+def _original_publication(tour, publication, frozen):
     if frozen is None:
         raise ValueError("Missing binding at Main closing")
     expected = exact_publication(tour.rankings, publication, command_id=frozen.adopted_by_command_id)
@@ -76,20 +71,38 @@ def _binding(tour, edition, dates, command):
     return frozen
 
 
-def _validate(source, command, choice):
-    packages, tour, life = source
+def _binding(tour, frozen, publication, command_id):
+    if tour.week.ordinal > publication.ordinal:
+        return _original_publication(tour, publication, frozen)
+    _require_unbound(frozen)
+    if tour.week == publication:
+        return exact_publication(tour.rankings, publication, command_id=command_id)
+    if tour.week.ordinal == publication.ordinal:
+        raise ValueError("Publication belongs to another clock")
+    return None
+
+
+def _require_scope(tour, command, life):
     if command.edition_id != EARLY.key or tour.schema_version != "calendar_tour_authority.v1":
         raise ValueError("Only the synthetic first-season Edition is supported")
     if (life.week, life.fingerprint) != (tour.week, tour.lifecycle_fingerprint):
         raise ValueError("Lifecycle is not current")
+
+
+def _validate(source, command, choice):
+    packages, tour, life = source
+    _require_scope(tour, command, life)
     edition, dates = announced_schedule(packages, tour)
-    if edition.field or edition.draw or edition.canonical_binding:
+    if any((edition.field, edition.draw, edition.canonical_binding)):
         raise ValueError("Edition is already committed")
     if choice.window != entry_window_at(dates, tour.week):
         raise ValueError("Outside requested Entry window")
     check_selection(choice, edition.submissions, tour.week)
     _check_players(life, choice.player_ids)
-    return edition, _binding(tour, edition, dates, command)
+    binding = _binding(
+        tour, edition.ranking_authority, dates["ranking_publication_week"], command.command_id,
+    )
+    return edition, binding
 
 
 def _batch(source, choice, binding, command):
@@ -139,6 +152,17 @@ def _source(session, revision, state):
     return packages, signed, life
 
 
+def _append(session, batch):
+    store = TournamentApplicationSubmissionStore(session)
+    for item in batch.submissions:
+        store.append(item)
+
+
+def _replace_edition(state, authority, updated):
+    editions = tuple(updated if item == authority else item for item in state.editions)
+    return state.model_copy(update={"editions": editions})
+
+
 class WindowService(CalendarTourService):
     """Reuse the service's authentication, Preview, receipt and transaction boundaries."""
 
@@ -148,30 +172,27 @@ class WindowService(CalendarTourService):
             raise ValueError("Unexpected pilot command")
         source = _source(session, ctx[1], state)
         updated, batch, result = resolve_entry(source, command)
-        editions = tuple(updated if item == authority else item for item in state.editions)
-        successor = state.model_copy(update={"editions": editions})
+        successor = _replace_edition(state, authority, updated)
         if options.get("persist", True):
-            store = TournamentApplicationSubmissionStore(session)
-            for item in batch.submissions:
-                store.append(item)
+            _append(session, batch)
         return successor, result
+
+
+def _call(server, operation, **arguments):
+    service = WindowService(server.app.state.runtime.repository)
+    try:
+        return operation(service, **SCOPE, **arguments)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise conflict(exc) from exc
 
 
 def mount_entry(server):
     """Register two extra endpoints on this loopback test application only."""
     @server.app.post(URL + "/preview")
     def preview(payload: EntryCommand):
-        service = WindowService(server.app.state.runtime.repository)
-        try:
-            return service.preview(**SCOPE, command=payload)
-        except (ValueError, KeyError, TypeError) as exc:
-            raise conflict(exc) from exc
+        return _call(server, WindowService.preview, command=payload)
 
     @server.app.post(URL + "/execute", status_code=201)
     def execute(payload: Confirmation):
-        service = WindowService(server.app.state.runtime.repository)
-        try:
-            # Always re-read both SQL and Tour owners inside the Execute transaction.
-            return service.execute(**SCOPE, request=payload, include_inspection=True)
-        except (ValueError, KeyError, TypeError) as exc:
-            raise conflict(exc) from exc
+        # Re-read both SQL and Tour owners inside the Execute transaction.
+        return _call(server, WindowService.execute, request=payload, include_inspection=True)

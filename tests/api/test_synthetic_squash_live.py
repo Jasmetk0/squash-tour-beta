@@ -2,6 +2,8 @@
 
 import json
 import multiprocessing
+from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -14,11 +16,13 @@ from tests.api.test_synthetic_squash_calendar import OFFSET
 from tests.api.test_synthetic_squash_entry import (
     FIRST, SECOND, _check_cut, _check_draw, _opening, _reject_newer_snapshot,
 )
-from tests.api.test_synthetic_squash_plan import _nr_submission
+from tests.api.test_synthetic_squash_plan import _nr_submission, _zero_point_ranking
 from tests.support.synthetic_squash_live import (
-    ACTION, URL, Selection, check_selection, mount_entry,
+    ACTION, URL, Selection, _binding, check_selection, mount_entry,
 )
-from tests.support.synthetic_squash_live_replay import field_after_closing, replay_saved
+from tests.support.synthetic_squash_live_replay import (
+    compare_approval, field_after_closing, replay_saved,
+)
 from tests.support.synthetic_squash_season import get, post, transition
 from tests.support.synthetic_squash_timing import position
 from tests.support.synthetic_squash_updates import EARLY
@@ -44,6 +48,28 @@ def test_synthetic_slot_is_atomic_and_main_also_covers_qualification(week, playe
     choice = Selection(window="main" if week == 5 else "qualification", player_ids=players)
     with pytest.raises(ValueError, match=error):
         check_selection(choice, (prior,), position(OFFSET, week))
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("week,has_binding,message", [
+    (4, True, "before adoption"),
+    (5, True, "before adoption"),
+    (6, False, "Missing binding"),
+])
+def test_future_repeated_and_skipped_adoption_are_rejected(week, has_binding, message):
+    publication = _zero_point_ranking()
+    tour = SimpleNamespace(week=position(OFFSET, week), rankings=(publication.ranking_snapshot,))
+    with pytest.raises(ValueError, match=message):
+        _binding(tour, publication if has_binding else None, publication.ranking_week, "apply")
+
+
+@pytest.mark.pr_critical
+def test_same_week_number_on_a_different_clock_is_not_a_publication():
+    publication = _zero_point_ranking()
+    clock = replace(OFFSET, start_year=OFFSET.start_year + 1)
+    tour = SimpleNamespace(week=position(clock, 5), rankings=(publication.ranking_snapshot,))
+    with pytest.raises(ValueError, match="another clock"):
+        _binding(tour, None, publication.ranking_week, "apply")
 
 
 def _fail_after_write(stage):
@@ -139,6 +165,7 @@ def _review_field(server, path, week):
     anchor = target.ranking_authority
     _check_cut(rows, field, anchor)
     proof = _check_draw(anchor, field)
+    compare_approval(server, view, target, field)
     if week == 8:
         _reject_newer_snapshot(server, view, anchor, field)
     assert not target.edition.capacity.qualifier_spots

@@ -877,3 +877,15 @@ Vazbu na W5 s připojeným polem odmítne. Nativní kapacita edice navíc
 neobsahuje postupové místo z kvalifikace. Tři přímá místa, dva hráči
 v kvalifikaci, jeden pod čarou a los s Q1 proto zůstávají výpočtem
 v paměti. Test pro tuto edici neukládá los, výsledky ani body.
+
+### Náhled běžného schválení
+
+Na stejných šesti přihláškách test posílá pouze `approve` Preview.
+Ve W7 očekává odmítnutí kvůli týdnu hry. Ve W8 porovná celou odpověď
+`approved_field` se samostatným výpočtem pro W8 a nativní kapacitu.
+K oddělení obou vlivů opakuje výběr se stejnými řádky pro každou kombinaci
+žebříčku W5 nebo W8 a kapacity kalendáře nebo nativní edice. Všech šest
+hráčů má pořadí, takže výsledek nezávisí na řešení shod u nezařazených.
+Řádky `SAMPLE_APPROVAL` obsahují pozice ve W5 ve třech skupinách
+(Main, kvalifikace, pod čarou). Uložené přihlášky ani žebříček se
+po těchto náhledech nesmějí změnit.

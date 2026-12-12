@@ -42,7 +42,7 @@
 | `bastad` | Båstad | Båstad | International Series | 2001-07-09 – 2001-07-15 | @@STATUS:bastad@@ |
 | `gstaad` | Gstaad | Gstaad | International Series | 2001-07-09 – 2001-07-15 | @@STATUS:gstaad@@ |
 | `newport` | Newport | Newport | International Series | 2001-07-09 – 2001-07-15 | @@STATUS:newport@@ |
-| `belgrade_2012` | Amersfoort | Amersfoort | International Series | 2001-07-16 – 2001-07-22 | @@STATUS:belgrade_2012@@ |
+| `belgrade_2012` | [Amsterdam](REAL_TENNIS_TOURNAMENT_REGISTER.md#amsterdam-2001) | Amsterdam | International Series | 2001-07-16 – 2001-07-22 | @@STATUS:belgrade_2012@@ |
 | `stuttgart` | Stuttgart | Stuttgart | International Series Gold | 2001-07-16 – 2001-07-22 | @@STATUS:stuttgart@@ |
 | `umag` | Umag | Umag | International Series | 2001-07-16 – 2001-07-22 | @@STATUS:umag@@ |
 | `kitzbuhel` | Kitzbühel | Kitzbühel | International Series Gold | 2001-07-23 – 2001-07-29 | @@STATUS:kitzbuhel@@ |
@@ -50,8 +50,8 @@
 | `warsaw_2008` | Sopot | Sopot | International Series | 2001-07-23 – 2001-07-29 | @@STATUS:warsaw_2008@@ |
 | `canadian_open` | Montreal | Montreal | Masters Series | 2001-07-30 – 2001-08-05 | @@STATUS:canadian_open@@ |
 | `cincinnati` | Cincinnati | Cincinnati | Masters Series | 2001-08-06 – 2001-08-12 | @@STATUS:cincinnati@@ |
-| `atlanta` | Indianapolis | Indianapolis | International Series | 2001-08-13 – 2001-08-19 | @@STATUS:atlanta@@ |
-| `washington` | Washington | Washington | International Series | 2001-08-13 – 2001-08-19 | @@STATUS:washington@@ |
+| `atlanta` | Indianapolis | Indianapolis | International Series Gold | 2001-08-13 – 2001-08-19 | @@STATUS:atlanta@@ |
+| `washington` | Washington | Washington | International Series Gold | 2001-08-13 – 2001-08-19 | @@STATUS:washington@@ |
 | `winston_salem` | Long Island | Long Island | International Series | 2001-08-20 – 2001-08-26 | @@STATUS:winston_salem@@ |
 | `bangkok_2013` | Tashkent | Tashkent | International Series | 2001-09-10 – 2001-09-16 | @@STATUS:bangkok_2013@@ |
 | `belgrade_clay_2021` | Bucharest | Bucharest | International Series | 2001-09-10 – 2001-09-16 | @@STATUS:belgrade_clay_2021@@ |
@@ -63,7 +63,7 @@
 | `tokyo` | Tokyo | Tokyo | International Series Gold | 2001-10-01 – 2001-10-07 | @@STATUS:tokyo@@ |
 | `montpellier` | Lyon | Lyon | International Series | 2001-10-08 – 2001-10-14 | @@STATUS:montpellier@@ |
 | `vienna` | Vienna | Vienna | International Series Gold | 2001-10-08 – 2001-10-14 | @@STATUS:vienna@@ |
-| `stuttgart_indoor_masters` | Stuttgart | Stuttgart | Masters Series | 2001-10-15 – 2001-10-21 | @@STATUS:stuttgart_indoor_masters@@ |
+| `stuttgart_indoor_masters` | [Stuttgart Indoor Masters](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-indoor-masters-2001) | Stuttgart | Masters Series | 2001-10-15 – 2001-10-21 | @@STATUS:stuttgart_indoor_masters@@ |
 | `basel` | Basel | Basel | International Series | 2001-10-22 – 2001-10-28 | @@STATUS:basel@@ |
 | `st_petersburg` | Saint Petersburg | Saint Petersburg | International Series | 2001-10-22 – 2001-10-28 | @@STATUS:st_petersburg@@ |
 | `stockholm` | Stockholm | Stockholm | International Series | 2001-10-22 – 2001-10-28 | @@STATUS:stockholm@@ |

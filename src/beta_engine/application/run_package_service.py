@@ -8,6 +8,10 @@ from typing import Literal
 
 from sqlalchemy import select, text, update
 
+from beta_engine.application.calendar_import_review import (
+    review_calendar_dates,
+    reviewed_entity,
+)
 from beta_engine.domain.run_containers import (
     COMPLETED_RUN_STATUS,
     LEGACY_ACTIVE_RUN_STATUS,
@@ -107,6 +111,8 @@ def _preview_receipt_evidence(
         "not_included": list(preview.not_included),
         "unresolved": list(preview.unresolved),
         "automatically_resolvable": list(preview.automatically_resolvable),
+        **({"calendar_dates": preview.model_dump(mode="json", include={"calendar_dates"})["calendar_dates"]}
+           if preview.calendar_dates else {}),
         "invalid": list(preview.invalid),
         "conflicts": list(preview.conflicts),
     }
@@ -203,6 +209,7 @@ class RunPackageService:
         run_id: str,
         branch_id: str,
         document: CanonicalPackageDocument,
+        calendar_weeks: dict[str, int] | None = None,
     ) -> PackagePreview:
         _, branch, draft = self._context(session, run_id, branch_id)
         _require_component_authority(session, branch)
@@ -216,6 +223,10 @@ class RunPackageService:
         additions = []
         unchanged = []
         updates = []
+        dates = review_calendar_dates(
+            session, run_id=run_id, branch_id=branch_id, document=document,
+            calendar_weeks=calendar_weeks,
+        )
         invalid = []
         conflicts = []
         incoming = []
@@ -259,13 +270,14 @@ class RunPackageService:
                 key = (leaf.package_id, entity.source_entity_id)
                 incoming.append(key)
                 label = f"{leaf.package_id}/{entity.source_entity_id}"
-                if not entity.valid:
+                review = dates.get(label)
+                if not entity.valid or (review and review.blocker):
                     invalid.append(label)
                     continue
                 old = current.get(key)
                 if old is None:
                     additions.append(label)
-                elif old.content_fingerprint == _baseline(entity):
+                elif old.content_fingerprint == _baseline(reviewed_entity(entity, review)):
                     unchanged.append(label)
                 else:
                     updates.append(label)
@@ -329,16 +341,19 @@ class RunPackageService:
             not_included=tuple(sorted(set(not_included))),
             unresolved=tuple(sorted(set(unresolved))),
             automatically_resolvable=tuple(sorted(set(resolvable))),
+            calendar_dates=dates,
             invalid=tuple(sorted(set(invalid))),
             conflicts=tuple(sorted(set(conflicts))),
         )
 
     def preview(
-        self, *, run_id: str, branch_id: str, document: CanonicalPackageDocument
+        self, *, run_id: str, branch_id: str, document: CanonicalPackageDocument,
+        calendar_weeks: dict[str, int] | None = None,
     ) -> PackagePreview:
         with self.repository._session_factory() as session:
             return self._preview(
-                session, run_id=run_id, branch_id=branch_id, document=document
+                session, run_id=run_id, branch_id=branch_id, document=document,
+                calendar_weeks=calendar_weeks,
             )
 
     def confirm(
@@ -355,6 +370,7 @@ class RunPackageService:
         conflict_resolutions: dict[str, Literal["keep_run", "use_source"]]
         | None = None,
         selected_entities: tuple[str, ...] | None = None,
+        calendar_weeks: dict[str, int] | None = None,
         fault_at: str | None = None,
     ) -> PackageApplyResult:
         resolutions = conflict_resolutions or {}
@@ -366,6 +382,7 @@ class RunPackageService:
             "preview": expected_preview_fingerprint,
             "resolutions": resolutions,
             "selected": selected_entities,
+            **({"calendar_weeks": calendar_weeks} if calendar_weeks else {}),
         }
         request_fp = canonical_hash(request)
         with self.repository._session_factory.begin() as session:
@@ -391,7 +408,8 @@ class RunPackageService:
             _require_writable(run, branch)
             _require_component_authority(session, branch)
             preview = self._preview(
-                session, run_id=run_id, branch_id=branch_id, document=document
+                session, run_id=run_id, branch_id=branch_id, document=document,
+                calendar_weeks=calendar_weeks,
             )
             actual_preview_fingerprint = preview.preview_fingerprint
             if (
@@ -415,6 +433,8 @@ class RunPackageService:
                 if selected_entities is None
                 else selected_entities
             )
+            if (calendar_weeks or {}).keys() - selected:
+                raise RunPackageConflictError("Date correction applied to an excluded entity")
             if selected - reviewed_labels:
                 raise RunPackageConflictError("Selection contains an unknown entity")
             divergence_labels = {
@@ -574,7 +594,7 @@ class RunPackageService:
                         entity_kind=entity.entity_kind,
                         entity_schema_version=entity.entity_schema_version,
                         scope=entity.scope,
-                        payload=entity.payload,
+                        payload=reviewed_entity(entity, preview.calendar_dates.get(label)).payload,
                         source_baseline_fingerprint=_baseline(entity),
                         references=entity.references,
                     )

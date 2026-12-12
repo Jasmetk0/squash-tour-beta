@@ -11,10 +11,12 @@ on:
       - 'tests/api/test_fax_native_opening.py'
       - 'tests/api/test_fax_native_following.py'
       - 'tests/api/test_fax_native_seven.py'
+      - 'tests/api/test_fax_native_eight_main.py'
       - 'src/beta_engine/application/fax_reference_entry_schedule.py'
       - 'tests/application/test_fax_reference_entry_schedule.py'
       - '.github/requirements/fast-ci-linux.lock.txt'
       - 'src/beta_engine/application/fax_native_opening.py'
+      - 'src/beta_engine/application/fax_first_live_qualification.py'
       - 'src/beta_engine/domain/players/fax_sporting_root.py'
       - 'src/beta_engine/application/season_category_points_service.py'
       - 'src/beta_engine/application/calendar_package_run_adapter.py'
@@ -92,6 +94,9 @@ jobs:
           - scenario: seven
             resume: W6
             minutes: 180
+          - scenario: eight_main
+            resume: W1
+            minutes: 22
     name: Native FAX ${{ matrix.scenario }} / Week Transition / ${{ matrix.resume }} cold resume
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.minutes }}

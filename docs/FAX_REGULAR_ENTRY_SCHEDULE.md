@@ -122,3 +122,46 @@ kontroluje 293 zápasů, 300 přidělení bodů a obnovu ve W6. Očekávaná dal
 překážka je `saved_draw_required:FAX-ACCEPT-WT-008`. Pro 008–010 bude
 potřeba samostatná verze se skutečnou historií přes hranici W1, včetně
 publikace YW36 a rozhodnutí za běhu. Tato verze jejich podklady nevytváří.
+
+## Poslední Main před W1
+
+Pro novou testovací kopii lze místo `history-seven` zvolit `history-eight-main`.
+Oba příkazy vyžadují původní čistý pár balíčků. Při opakování nad již připravenou
+historií systém vrátí 409. Dosavadní plány v1 až v3 zůstávají samostatné.
+V nové verzi `fax_test_following.v4` řídí Main Edice 008 stejný postup jako
+předchozí přihlášky. Oznámení je YW34, zahájení Main YW35 a uzávěrka YW36.
+Publikace YW36 využívá dokončené podklady do YW35 a pořadí předchozího týdne.
+Neobsahuje odhad odehraných výsledků ani bodů do Race.
+
+Předstartovní příkaz končí před první operací ve W1. Ověřená historie obsahuje
+pouze Main 008. Teprve ze skutečného uloženého Runu ve W1 má vzniknout Q a po
+uzávěrce mohou následovat dvě nominace WC. Dokud tato část chybí, přechod týdne
+vrací `live_qualification_required:FAX-ACCEPT-WT-008`. Los 008 patří do W5
+a zápasy do W6. Příprava 009–011 přes počátek hry a oznámení 012 zůstávají
+samostatnou prací. Uloženou v4 nepovažujte za dokončenou sezonu.
+
+Samostatná kontrola ve workflow FAX vytváří 1 000 hráčů, ověřuje původní
+přihlášky, načte všech šest publikací YW31–36, uloží nativní W1 a v novém
+procesu ověří databázi, otisk vstupu pořadí, příznak chybějící Q i absenci
+předčasného losu a WC pro 008. Příkaz lze zopakovat lokálně z kořene repozitáře.
+
+```bash
+PYTHONPATH=src:. GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -sv tests/api/test_fax_native_eight_main.py
+```
+
+### Náhled kvalifikace v první herní W1
+
+Po Save nativního začátku a před prvním úkonem v týdnu lze v Admin API načíst
+`GET /admin/runs/{run_id}/branches/{branch_id}/packages/fax-opening/live-qualification-preview?expected_revision_id={head}`.
+Uvedená revize musí být aktuální, ověřená a bez rozpracovaných změn.
+Náhled vyžaduje novou variantu v4, veřejné oznámení, právě otevřenou Q a
+žebříček z uzávěrky YW36. Z aktuálního životního cyklu ověří Turn Pro
+a dostupnost. Hráče s původní přihláškou Main vynechá už před novým výběrem.
+Využije schválenou verzi nastavení Entry uloženou u této konkrétní populace.
+
+Výstup obsahuje identifikátory kandidátů, otisky jejich rozhodnutí a zdrojů
+a společný otisk náhledu. Žádnému kandidátovi nevzniká potvrzená přihláška,
+místenka ani WC. Hráč přihlášený do Main může při sestavení pole sestoupit
+do Q s původní přihláškou. Před nasazením zápisu je třeba propojit jediné
+živé rozhodnutí se skutečnou validací všech operací daného slotu W1.
+Původní validační cesta sama o sobě odmítá historický rozvrh u živého úkonu.

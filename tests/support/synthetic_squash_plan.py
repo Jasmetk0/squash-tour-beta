@@ -1,5 +1,6 @@
 """An internal partial Calendar plan for one synthetic Edition, never live Entry state."""
 
+import json
 from dataclasses import dataclass
 
 from beta_engine.application.calendar_package_run_adapter import (
@@ -8,25 +9,29 @@ from beta_engine.application.calendar_package_run_adapter import (
 from beta_engine.domain.run_packages import (
     CanonicalPackageDocument, PackageEntity, PackageType, SourceReference,
 )
+from beta_engine.domain.tournaments.application_submission_authority import (
+    TournamentApplicationSubmissionBatchAuthority,
+)
 from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at
 from beta_engine.domain.tournaments.entry_field import (
-    TournamentEntryApplication, TournamentEntryField, TournamentEntryFieldResolver,
+    TournamentEntryField, TournamentEntryFieldResolver,
 )
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
 from tests.api.test_calendar_tour_flow import inspect
 from tests.support.synthetic_squash_entry import (
-    EVENT, Proposal, _check_closing, _proposal_rows, bind_at_publication, capacity_for,
+    EVENT, Proposal, _check_closing, _proposal_batch, bind_at_publication, capacity_for,
     draw_proposal, exact_publication, saved_inputs, saved_schedule,
 )
 from tests.support.synthetic_squash_season import history_rows
+from tests.support.synthetic_squash_slots import field_rows
 from tests.support.synthetic_squash_transfer import DESTINATION, recover_leaf
 from tests.support.synthetic_squash_updates import EARLY
 
 
 PACKAGE = "sample_spring_review"
-KIND = "sample.calendar.entry_proposal.v1"
+KIND = "sample.calendar.entry_proposal.v2"
 SCOPE = "synthetic-entry-planning"
 WEEKS = (4, 5, 6, 7)
 
@@ -34,9 +39,15 @@ WEEKS = (4, 5, 6, 7)
 @dataclass(frozen=True)
 class Plan:
     documents: tuple[CanonicalPackageDocument, ...] = ()
-    rows: tuple[TournamentEntryApplication, ...] = ()
+    batches: tuple[TournamentApplicationSubmissionBatchAuthority, ...] = ()
     ranking: TournamentRankingSnapshotAuthority | None = None
     field: TournamentEntryField | None = None
+
+    @property
+    def rows(self):
+        if not self.batches:
+            return ()
+        return field_rows(self.batches, self.batches[0].submission_week.calendar)
 
     @property
     def parent(self):
@@ -92,9 +103,8 @@ def _selection(plan, inputs, request):
     seen = {row.player_id for row in plan.rows}
     if seen.intersection(request.players):
         raise ValueError("Player already proposed for this Edition")
-    rows = _proposal_rows(inputs, request)
-    payload = {"window": request.window, "players": list(request.players)}
-    return plan.rows + rows, payload
+    batch = _proposal_batch(inputs, request)
+    return (*plan.batches, batch), {"batch": batch.model_dump(mode="json")}
 
 
 def _brackets(server, plan, inputs):
@@ -119,15 +129,23 @@ def _next_plan(server, plan, source, players):
         if players:
             raise ValueError("Draw week does not accept selections")
         field, payload = _brackets(server, plan, inputs)
-        rows = plan.rows
+        batches = plan.batches
     else:
         request = Proposal(head, entry_window_at(dates, tour.week), tuple(sorted(players)))
-        rows, payload = _selection(plan, inputs, request)
+        batches, payload = _selection(plan, inputs, request)
         field = None
-    if ranking is not None:
-        payload["publication"] = ranking.ranking_snapshot_fingerprint
+    _link_publication(payload, ranking, tour.week)
     doc = _document(plan, head, inputs, payload)
-    return Plan((*plan.documents, doc), rows, ranking, field)
+    return Plan((*plan.documents, doc), batches, ranking, field)
+
+
+def _link_publication(payload, ranking, week):
+    if ranking is None:
+        return
+    if ranking.ranking_week == week:
+        payload["ranking_binding"] = ranking.model_dump(mode="json")
+    else:
+        payload["binding_fingerprint"] = ranking.fingerprint
 
 
 def _versions(packages):
@@ -177,10 +195,19 @@ def _check_step(plan, before, previous):
         raise ValueError("Other packages changed between reviews")
 
 
+def _selections(payload):
+    if "batch" not in payload:
+        return ()
+    batch = TournamentApplicationSubmissionBatchAuthority.model_validate_json(
+        json.dumps(payload["batch"])
+    )
+    return tuple(s.player_id for s in batch.submissions)
+
+
 def _replay_one(server, plan, doc, inputs):
     item, = doc.entities
     head = doc.provenance["source_revision"]
-    rebuilt = _next_plan(server, plan, (head, inputs), item.payload.get("players", ()))
+    rebuilt = _next_plan(server, plan, (head, inputs), _selections(item.payload))
     if rebuilt.parent != doc.source_fingerprint:
         raise ValueError("Plan differs from the original Saved inputs")
     return rebuilt

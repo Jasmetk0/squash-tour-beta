@@ -10,13 +10,12 @@ from beta_engine.application.canonical_tournament_preparation import (
     CanonicalTournamentPreparationService,
 )
 from beta_engine.domain.players.turn_pro import require_professional_for_entry
-from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.calendar_tour import parse_tour_json, ranking_week
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
 from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthorityBuilder
 from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at
 from beta_engine.domain.tournaments.entry_field import (
-    TournamentEntryApplication, TournamentEntryFieldCapacity, TournamentEntryFieldResolver,
+    TournamentEntryFieldCapacity, TournamentEntryFieldResolver,
 )
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
@@ -24,12 +23,10 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 from tests.support.synthetic_squash_season import history_rows
+from tests.support.synthetic_squash_slots import EVENT, SCOPE, field_rows, review_batch
 from tests.support.synthetic_squash_timing import read_windows, resolve_plan
 from tests.support.synthetic_squash_transfer import recover_leaf
 from tests.support.synthetic_squash_updates import EARLY
-
-SCOPE = {"run_id": "run", "branch_id": "branch"}
-EVENT = {**SCOPE, "event_id": EARLY.key}
 
 
 def preparation(server):
@@ -131,25 +128,17 @@ def _check_request(request, window):
         raise ValueError("Select distinct players")
 
 
-def _row(request, player):
-    # Test selections at slot one. Preserve the actual Saved week in the review identity.
-    return TournamentEntryApplication(
-        **EVENT, application_id=canonical_hash([request.head, EARLY.key, request.window, player]),
-        player_id=player, entry_window=request.window, decision_slot_ordinal=1,
-        nr_tie_break_token=canonical_hash({"run": "run", "branch": "branch", "player": player}),
-    )
-
-
-def _proposal_rows(inputs, request):
+def _proposal_batch(inputs, request):
     packages, tour, life = inputs
     dates = saved_schedule(packages, tour)
     _check_request(request, entry_window_at(dates, tour.week))
     _check_players(life, request.players)
-    return tuple(_row(request, player) for player in request.players)
+    return review_batch(request, inputs)
 
 
 def propose(server, request):
-    return _proposal_rows(saved_inputs(server, request.head), request)
+    inputs = saved_inputs(server, request.head)
+    return field_rows((_proposal_batch(inputs, request),), inputs[1].week.calendar)
 
 
 def exact_publication(rankings, published):
@@ -184,14 +173,15 @@ def _check_closing(current, anchor):
         raise ValueError("Publication changed after review")
 
 
-def _review_rows(server, requests, packages):
-    rows = []
+def _review_rows(server, requests, current):
+    packages, tour, _ = current
+    batches = []
     for request in requests:
         past = saved_inputs(server, request.head)
         if past[0].fingerprint != packages.fingerprint:
             raise ValueError("Package changed during Entry")
-        rows.extend(_proposal_rows(past, request))
-    return tuple(rows)
+        batches.append(_proposal_batch(past, request))
+    return field_rows(batches, tour.week.calendar)
 
 
 def _check_lineage(server, view, requests):
@@ -208,7 +198,7 @@ def review_field(server, view, requests, anchor):
     head = _check_lineage(server, view, requests)
     current = saved_inputs(server, head)
     _check_closing(current, anchor)
-    rows = _review_rows(server, requests, current[0])
+    rows = _review_rows(server, requests, current)
     field = TournamentEntryFieldResolver.build_initial(
         authority=anchor, applications=rows, capacity=capacity_for(server, current[0]),
     )

@@ -1,11 +1,27 @@
 """Persist proposals as partial Calendar documents, then recover with only the Run DB."""
 
+import json
 import multiprocessing
 import os
 from dataclasses import replace
 
 import pytest
 
+from beta_engine.domain.rankings.calendar_official import (
+    CalendarRankingPlayer, calculate_calendar_official_ranking,
+    load_calendar_official_ranking_candidate,
+)
+from beta_engine.domain.rankings.official import OfficialRankingPolicy
+from beta_engine.domain.tournaments.application_submission_authority import (
+    TournamentApplicationSubmissionAuthority, TournamentApplicationSubmissionBatchAuthority,
+)
+from beta_engine.domain.tournaments.calendar_tour import ranking_week
+from beta_engine.domain.tournaments.entry_field import (
+    TournamentEntryFieldCapacity, TournamentEntryFieldResolver,
+)
+from beta_engine.domain.tournaments.ranking_snapshot_authority import (
+    TournamentRankingSnapshotAuthority,
+)
 from tests.api.test_calendar_tour_flow import edition, inspect
 from tests.api.test_player_generation_calendar_gate import _dump
 from tests.api.test_saved_revision_history_api import ApiServer
@@ -13,11 +29,11 @@ from tests.api.test_synthetic_squash_calendar import OFFSET
 from tests.api.test_synthetic_squash_entry import (
     FIRST, SECOND, _check_cut, _check_draw, _check_storage_boundary, _opening, _reject_newer_snapshot,
 )
-from tests.support.synthetic_squash_entry import bind_at_publication, saved_inputs
+from tests.support.synthetic_squash_entry import bind_at_publication, exact_publication, saved_inputs
 from tests.support.synthetic_squash_midseason import _tour_evidence
-from tests.support.synthetic_squash_packages import CATEGORY, SERIES
+from tests.support.synthetic_squash_packages import CATEGORY, CLOCK, SERIES
 from tests.support.synthetic_squash_plan import (
-    _check_delta, _replay_one, preview_plan, read_plan, require_next_week,
+    Plan, _check_delta, _replay_one, preview_plan, read_plan, require_next_week,
 )
 from tests.support.synthetic_squash_rehearsal import (
     rehearse, require_original_roster, resolve_pair, slot_pairs,
@@ -26,6 +42,7 @@ from tests.support.synthetic_squash_season import (
     BRANCH, PACKAGES, apply_package, get, history_rows, package_confirmation, post,
     saved_packages, transition,
 )
+from tests.support.synthetic_squash_slots import EVENT, REVIEW, SCOPE, field_rows
 from tests.support.synthetic_squash_timing import position, read_windows
 from tests.support.synthetic_squash_transfer import DESTINATION
 from tests.support.synthetic_squash_updates import _save
@@ -93,6 +110,98 @@ def test_rehearsal_cannot_add_a_player_or_substitute_their_profile():
         require_original_roster(owners, set("abcde"))
 
 
+def _nr_submission(player, token, week, slot=1):
+    return TournamentApplicationSubmissionAuthority(
+        **EVENT, schema_version="tournament_application_submission_authority.v2",
+        player_id=player, application_id="test-" + player, nr_tie_break_token=token,
+        entry_window="main" if week == 5 else "qualification",
+        submission_week=position(OFFSET, week), decision_slot_ordinal=slot,
+        validation_authority_id=REVIEW, validation_authority_fingerprint="a" * 64,
+        provenance="Pure chronology regression. Never a Saved application.",
+    )
+
+
+def _batch(*rows):
+    return TournamentApplicationSubmissionBatchAuthority.from_submissions(rows)
+
+
+def _zero_point_ranking():
+    at = position(OFFSET, 5)
+    players = tuple(
+        CalendarRankingPlayer(
+            player_id=player, tie_break_token=player,
+            tour_entry_week=ranking_week(position(OFFSET, week)),
+        )
+        for player, week in (("classified", 4), ("early", 5))
+    )
+    ranking = calculate_calendar_official_ranking(
+        **SCOPE, run_calendar=OFFSET, week=ranking_week(at), players=players,
+        results=(), policy=OfficialRankingPolicy(policy_id="synthetic-nr"),
+    )
+    assert [(row.player_id, row.points) for row in ranking.rows] == [("classified", 0)]
+    return exact_publication((ranking,), at)
+
+
+def _nr_cut(rows):
+    return TournamentEntryFieldResolver.build_initial(
+        authority=_zero_point_ranking(), applications=rows,
+        capacity=TournamentEntryFieldCapacity(
+            main_draw_size=2, qualification_draw_size=2, qualifier_spots=1,
+        ),
+    )
+
+
+@pytest.mark.pr_critical
+def test_nr_uses_week_then_slot_then_token_and_zero_points_need_not_mean_nr():
+    main = _batch(_nr_submission("classified", "zz", 5), _nr_submission("early", "z", 5))
+    first = _batch(_nr_submission("alpha", "b", 6), _nr_submission("beta", "a", 6))
+    second = _batch(_nr_submission("last", "0", 6, 2))
+    batches = (main, first, second)
+    before = [b.fingerprint for b in batches]
+    rows = field_rows(batches, OFFSET)
+    assert rows == field_rows(reversed(batches), OFFSET)
+    assert [b.fingerprint for b in batches] == before
+    result = _nr_cut(rows)
+    assert result.direct_main_player_ids == ("classified",)
+    assert result.qualification_player_ids == ("early", "beta")
+    assert result.below_qualification_cut_player_ids == ("alpha", "last")
+    flat = _nr_cut([r.model_copy(update={"decision_slot_ordinal": 1}) for r in rows])
+    assert flat.qualification_player_ids == ("last", "beta")
+    print("SAMPLE_NR_CUT", flat.qualification_player_ids, result.qualification_player_ids, flush=True)
+
+
+@pytest.mark.pr_critical
+def test_same_slot_cannot_be_submitted_from_two_separate_previews():
+    a, b = _nr_submission("a", "a", 5), _nr_submission("b", "b", 5)
+    with pytest.raises(ValueError, match="two proposals"):
+        field_rows((_batch(a), _batch(b)), OFFSET)
+    other = b.model_copy(update={"validation_authority_fingerprint": "b" * 64})
+    with pytest.raises(ValueError, match="single source"):
+        field_rows((_batch(a, other),), OFFSET)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("changes,reason", [
+    ({"branch_id": "foreign"}, "another Run or Branch"),
+    ({"event_id": "other-edition"}, "synthetic proposal"),
+    ({"submission_week": position(CLOCK, 5)}, "same native clock"),
+    ({"validation_authority_id": "other"}, "synthetic proposal"),
+])
+def test_review_does_not_mix_scopes(changes, reason):
+    row = _nr_submission("a", "a", 5).model_copy(update=changes)
+    with pytest.raises(ValueError, match=reason):
+        field_rows((_batch(row),), OFFSET)
+
+
+@pytest.mark.pr_critical
+def test_equal_ordinals_do_not_imply_equal_calendars_within_one_slot():
+    a, b = _nr_submission("a", "a", 5), _nr_submission("b", "b", 5)
+    other = b.model_copy(update={"submission_week": position(CLOCK, 5)})
+    assert other.decision_position == a.decision_position
+    with pytest.raises(ValueError, match="equal ordinal"):
+        field_rows((_batch(a, other),), OFFSET)
+
+
 def _confirm(server, path, players):
     before = _dump(path)
     preview = preview_plan(server, players)
@@ -130,6 +239,53 @@ def _write(server, path, players):
     print("SAMPLE_PLAN_SAVE", request["document"]["source_version"], prior, head, flush=True)
 
 
+def _check_saved_slots(plan):
+    data = [doc.entities[0].payload for doc in plan.documents]
+    assert set(data[0]) == {"batch"}
+    n = min(len(data), 3)
+    assert [b.submission_week.week for b in plan.batches] == [4, 5, 6][:n]
+    assert [b.decision_slot_ordinal for b in plan.batches] == [1] * n
+    assert [b.model_dump(mode="json") for b in plan.batches] == [d["batch"] for d in data[:n]]
+    slots = [r.decision_slot_ordinal for r in plan.rows]
+    assert slots == [1, 1, 2, 2, 2, 3][:len(plan.rows)]
+    if plan.ranking is not None:
+        _check_saved_binding(data, plan.ranking)
+    print("SAMPLE_SLOTS", n, slots, flush=True)
+
+
+def _check_saved_binding(data, anchor):
+    payload = data[1]["ranking_binding"]
+    binding = TournamentRankingSnapshotAuthority.model_validate_json(json.dumps(payload))
+    assert binding == anchor and anchor.ranking_week == position(OFFSET, 5)
+    copy = load_calendar_official_ranking_candidate(
+        json.dumps(payload["ranking_snapshot"]),
+        expected_fingerprint=anchor.ranking_snapshot_fingerprint,
+        **SCOPE, week=ranking_week(anchor.ranking_week), run_calendar=OFFSET,
+    )
+    assert binding.ranking_snapshot == copy
+    for later in data[2:]:
+        assert "ranking_binding" not in later
+        assert later["binding_fingerprint"] == binding.fingerprint
+    print("SAMPLE_W5_BINDING", len(data), binding.fingerprint, flush=True)
+
+
+def _reject_rewritten_review(server, plan):
+    prior = Plan(plan.documents[:1], plan.batches[:1])
+    doc = plan.documents[1]
+    inputs = saved_inputs(server, doc.provenance["source_revision"])
+    changed = doc.model_copy(deep=True)
+    batch = changed.entities[0].payload["batch"]
+    batch["decision_slot_ordinal"] = 2
+    for item in batch["submissions"]:
+        item["decision_slot_ordinal"] = 2
+    with pytest.raises(ValueError, match="Plan differs"):
+        _replay_one(server, prior, changed, inputs)
+    changed = doc.model_copy(deep=True)
+    changed.entities[0].payload["ranking_binding"]["adopted_by_command_id"] = "other-command"
+    with pytest.raises(ValueError, match="Plan differs"):
+        _replay_one(server, prior, changed, inputs)
+
+
 def _restore(server, path, count):
     before = _dump(path)
     plan, (head, inputs) = read_plan(server)
@@ -137,8 +293,7 @@ def _restore(server, path, count):
     assert len(plan.rows) == (2, 5, 6, 6)[count - 1]
     assert (plan.ranking is None) == (count == 1)
     assert (plan.field is not None) == (count == 4)
-    opening = plan.documents[0].entities[0].payload
-    assert set(opening) == {"window", "players"} and opening["window"] == "main"
+    _check_saved_slots(plan)
     assert _dump(path) == before
     print("SAMPLE_PLAN_RESTORE", inputs[1].week.week, head, plan.parent, flush=True)
     return plan
@@ -162,6 +317,9 @@ def _main(server, path):
 
 def _qualifying(server, path):
     plan = _restore(server, path, 2)
+    snapshot = _dump(path)
+    _reject_rewritten_review(server, plan)
+    assert _dump(path) == snapshot
     transition(server, inspect(server), 0, 6)
     before = _dump(path)
     with pytest.raises(ValueError, match="already proposed"):

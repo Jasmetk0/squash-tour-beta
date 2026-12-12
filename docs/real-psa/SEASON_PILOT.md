@@ -521,9 +521,9 @@ syntetickou situaci jako `entry` a vlastní prázdnou databázi.
 
 | Verze dílčího balíčku Calendar | Obsah nového záznamu |
 | --- | --- |
-| 1 ve W4 | Dva návrhy do Main bez přístupu k budoucímu pořadí |
-| 2 ve W5 | Tři další návrhy do Main a otisk právě vydaného pořadí |
-| 3 ve W6 | Jeden návrh do kvalifikace se stejným rozhodným pořadím |
+| 1 ve W4 | Dva návrhy do Main z jednoho společného okamžiku bez budoucího pořadí |
+| 2 ve W5 | Tři návrhy do Main a celá vazba edice na právě vydané pořadí W5 |
+| 3 ve W6 | Jeden návrh do kvalifikace s otiskem vazby z W5 |
 | 4 ve W7 | Obsazení, vstup losování a návrhy obou losů včetně Q1 |
 
 Každá verze `sample_spring_review` přidává jedinou entitu s vazbami na
@@ -545,6 +545,50 @@ Formát je interní testovací rozšíření obsahu balíčku. Samotný import
 nezaloží platnou přihlášku, publikaci v registru ani schválený los.
 Zůstávají otevřené stejné překážky jako v testu `entry`. Uložená historie končí
 kontrolou ve W8. Celé W52 se samostatně ověřuje v testech bez kvalifikace.
+
+### Čas přihlášek a vazba na W5
+
+V původní zkoušce měl každý návrh pro výběr hráčů pořadové číslo 1.
+Všech šest hráčů už mělo v žebříčku pozici, takže tento případ nebyl
+schopen zachytit chybu v pořadí hráčů bez klasifikace (NR). I hráč
+s nulou bodů může mít pořadí. Master §9.2 ponechává pod v87 režim NR
+do příští publikace jako předběžné pravidlo.
+
+[Projekce do výběru](../../tests/support/synthetic_squash_slots.py)
+přebírá datový formát `TournamentApplicationSubmissionBatchAuthority.v2`
+s původním kalendářem Runu. V pilotu jde o model návrhu po kontrole
+oznámení, termínu, identity a přechodu mezi profesionály. V každém z týdnů
+W4, W5 a W6 se pro tuto edici používá jeden společný okamžik. Žádné
+rozhodnutí nezakládá nové členství na Tour. Ukládají se jen dílčí
+dokumenty s typem entity `sample.calendar.entry_proposal.v2` do nového
+testovacího Runu. Staré testovací databáze se nepřevádějí.
+
+Při výběru účastníků se dvojice týden a pořadí uvnitř týdne seřadí
+chronologicky. Výsledný vstup pro šest hráčů má pořadová čísla
+`1, 1, 2, 2, 2, 3`. Původní čísla uvnitř týdnů se nemění. Shodu v čase
+u NR rozhodne stabilní klíč svázaný s edicí a hráčem. Odmítnou se dvě
+oddělené dávky na stejný okamžik, nesouhlas zdroje, cizí větev, jiná edice
+i odlišný začátek sezony se stejným číslem týdne.
+
+Samostatná výpočetní zkouška nechává nativní žebříček zařadit jednoho
+hráče s nulou bodů. Další vstupuje mezi profesionály právě v týdnu
+publikace, a proto mu ještě pozice chybí. Pro dvě kvalifikační místa
+se porovná dřívější žádost z Main s pozdějšími žádostmi z kvalifikace.
+Druhý slot v jednom týdnu je zde zvolený pouze pro kontrolu řazení.
+
+| Vstup do stejného výběru | Postup do kvalifikace | Co se ověřuje |
+| --- | --- | --- |
+| Všechny časy sloučené | `last`, `beta` | Záměrně vadná kontrola přidělí místo pozdějšímu hráči s výhodnějším klíčem. |
+| Zachované týdny a sloty | `early`, `beta` | Starší žádost si zachová přednost. Ve společném slotu předčí `beta` hráče `alpha` podle klíče. |
+
+W5 obsahuje úplný `TournamentRankingSnapshotAuthority.v2`. Při obnově
+se dokument přepočte z původní revize a obsah pořadí se ověří ještě
+samostatným načtením proti otisku nativní publikace. W6 a W7 uvádějí
+pouze otisk celé vazby. Změna okamžiku u všech členů skupiny i změna
+ID příkazu při ponechání všech bodů musí selhat. Kopie v návrhu
+nenahrazuje publikaci v registru. Předstartovní řešení pro kopii FAX
+v [#2124](https://github.com/Jasmetk0/squash-tour-beta/pull/2124)
+bylo posouzeno odděleně na `ad8646d6`.
 
 ### Kontrola návaznosti na ostatní větve dne 12. 12. 2026
 

@@ -43,10 +43,15 @@ def _label(item):
 
 
 def _validate_scope(preview, available, selected):
-    if len(set(selected)) != len(selected) or set(selected) - available:
+    keys = set(selected)
+    if len(keys) != len(selected) or not keys.issubset(available):
         raise ValueError("Unknown or duplicate package selection")
-    if set(selected).intersection(preview["invalid"]):
+    if keys.intersection(preview["invalid"]):
         raise ValueError("Invalid selected entity")
+    _validate_conflicts(preview, keys)
+
+
+def _validate_conflicts(preview, selected):
     packages = {key.split("/")[0] for key in selected}
     packages.add(preview["document"]["package_id"])
     for problem in preview["conflicts"]:
@@ -59,15 +64,19 @@ def _blocks_selection(problem, selected, packages):
         return False  # Selection.resolutions handles this fixture's manual edit.
     if problem.endswith(":incompatible_reference"):
         ends = problem.removesuffix(":incompatible_reference").split("->")
-        return bool(set(selected).intersection(ends))
+        return not selected.isdisjoint(ends)
     return problem.split("@")[0].split(":")[0] in packages
 
 
-def _overlay(source, choice, preview, current):
-    offered = {
+def _offered_entities(source):
+    return {
         f"{leaf.package_id}/{item.source_entity_id}": item
         for leaf in source.leaf_documents() for item in leaf.entities
     }
+
+
+def _overlay(source, choice, preview, current):
+    offered = _offered_entities(source)
     selected = choice.entities
     _validate_scope(preview, set(offered), selected)
     resolutions = choice.resolutions(preview["conflicts"])
@@ -79,72 +88,77 @@ def _overlay(source, choice, preview, current):
     return {**current, **accepted}, impact
 
 
-def _status(target, ref):
+def _is_resolved(index, owner, ref):
+    key = _label(ref)
+    target = index.get(key)
     if target is None:
-        return "unresolved"
+        return False
     if target.entity_kind != ref.expected_entity_kind:
-        return "wrong kind"
+        raise ValueError(f"{owner}->{key}: wrong kind")
     if target.entity_schema_version < ref.minimum_schema_version:
-        return "wrong schema"
-    return "resolved"
+        raise ValueError(f"{owner}->{key}: wrong schema")
+    return True
 
 
-def _edges(index):
-    return {
-        f"{key}->{_label(ref)}": _status(index.get(_label(ref)), ref)
-        for key, item in index.items() for ref in item.references
-    }
+@dataclass(frozen=True)
+class Dependencies:
+    links: frozenset[str]
+    missing: frozenset[str]
+
+    def changes_from(self, previous):
+        return {
+            "unresolved": sorted(self.missing),
+            "resolved": sorted(self.links & previous.missing),
+            "links": sorted(self.links),
+        }
+
+
+def _dependencies(index):
+    links, missing = set(), set()
+    for owner, item in index.items():
+        for ref in item.references:
+            group = links if _is_resolved(index, owner, ref) else missing
+            group.add(f"{owner}->{_label(ref)}")
+    return Dependencies(frozenset(links), frozenset(missing))
+
+
+def _targets(item):
+    return {_label(ref) for ref in item.references}
 
 
 def _missing_for_plan(index, key):
-    pending, visited, missing = [key], set(), set()
+    pending, visited, missing = {key}, set(), set()
     while pending:
         owner = pending.pop()
-        if owner in visited:
-            continue
         visited.add(owner)
-        for ref in index[owner].references:
-            target = _label(ref)
-            if target in index:
-                pending.append(target)
-            else:
-                missing.add(f"{owner}->{target}")
+        targets = _targets(index[owner])
+        pending.update(targets.intersection(index) - visited)
+        missing.update(f"{owner}->{k}" for k in targets.difference(index))
     return sorted(missing)
 
 
-def _plan_effects(index, registered):
-    effects = {}
-    for key, plan in index.items():
-        if plan.entity_kind != PLAN.reference.expected_entity_kind:
-            continue
-        required = (LABEL, POINTS.reference.expected_entity_kind)
-        if required not in {(_label(r), r.expected_entity_kind) for r in plan.references}:
-            raise ValueError(f"Unrecognized synthetic points reference in {key}")
-        missing = _missing_for_plan(index, key)
-        effects[key] = {
-            "missing": missing,
-            "proposal": None if missing else index[LABEL].payload["point_table"],
-            "registered": registered.get(plan.source_entity_id),
-        }
-    return effects
-
-
-def _checked_edges(effective):
-    after = _edges(effective)
-    bad = {k: v for k, v in after.items() if v not in ("resolved", "unresolved")}
-    if bad:
-        raise ValueError(f"Incompatible selected dependencies: {bad}")
-    return after
+def _plan_effect(index, key, registered):
+    plan = index[key]
+    required = (LABEL, POINTS.reference.expected_entity_kind)
+    if required not in {(_label(r), r.expected_entity_kind) for r in plan.references}:
+        raise ValueError(f"Unrecognized synthetic points reference in {key}")
+    missing = _missing_for_plan(index, key)
+    return {
+        "missing": missing,
+        "proposal": None if missing else index[LABEL].payload["point_table"],
+        "registered": registered.get(plan.source_entity_id),
+    }
 
 
 def _impact(current, effective, registered):
-    before, after = _edges(current), _checked_edges(effective)
-    links = sorted(k for k, v in after.items() if v == "resolved")
+    changes = _dependencies(effective).changes_from(_dependencies(current))
     return {
-        "unresolved": sorted(k for k, v in after.items() if v == "unresolved"),
-        "resolved": [k for k in links if before.get(k) == "unresolved"],
-        "links": links,
-        "plans": _plan_effects(effective, registered),
+        **changes,
+        "plans": {
+            key: _plan_effect(effective, key, registered)
+            for key, item in effective.items()
+            if item.entity_kind == PLAN.reference.expected_entity_kind
+        },
         "points_before": current[LABEL].payload,
         "points_after": effective[LABEL].payload,
     }
@@ -183,6 +197,10 @@ def confirm_selection(server, source, choice, expected_fingerprint):
         raise ValueError("Selection preview is stale")
     if not fresh.impact["selected"]:
         raise ValueError("Empty selection has nothing to save")
+    return _apply_review(server, fresh)
+
+
+def _apply_review(server, fresh):
     preview = fresh.preview
     request = package_confirmation(
         {"document": preview["document"]}, preview, "sample-" + fresh.fingerprint,

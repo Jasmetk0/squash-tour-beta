@@ -213,6 +213,31 @@ def test_transitive_missing_category_is_not_a_ready_plan(tmp_path):
         assert _dump(path) == before
 
 
+@pytest.mark.pr_critical
+@pytest.mark.parametrize(("field", "value", "reason"), [
+    ("entity_kind", "sample.other.v1", "Incompatible selection"),
+    ("valid", False, "Invalid selected entity"),
+])
+def test_bad_series_does_not_block_independent_points(tmp_path, field, value, reason):
+    path = tmp_path / "isolation.sqlite"
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        upgrade(server, path, "use_source")
+        data = partial_setup().model_dump(mode="json")
+        data["children"][1]["entities"][0][field] = value
+        source = CanonicalPackageDocument.model_validate(data)
+        before = _dump(path)
+        with pytest.raises(ValueError, match=reason):
+            preview_selection(server, source, Selection(ITEMS))
+        points = Selection((LABEL,))
+        review = preview_selection(server, source, points)
+        assert _dump(path) == before
+        head, saved = confirm_selection(server, source, points, review.fingerprint)
+        _compare_saved(review, saved)
+        repeated = preview_selection(server, source, points)
+        same, unchanged = confirm_selection(server, source, points, repeated.fingerprint)
+        assert same == head and unchanged.fingerprint == saved.fingerprint
+
+
 @pytest.mark.smoke
 @pytest.mark.long_season
 def test_published_results_and_registered_edition_survive_source_change(tmp_path):

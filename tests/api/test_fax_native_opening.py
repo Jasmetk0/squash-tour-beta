@@ -82,6 +82,30 @@ def _restart(tmp_path):
     )
 
 
+def _check_opening_owner(revision, scope):
+    import json
+
+    from beta_engine.domain.players.calendar_native_ranking_bridge import (
+        validate_previous_ranking_owner,
+    )
+    from beta_engine.domain.tournaments.calendar_tour import parse_tour_json
+    from beta_engine.infrastructure.db.player_lifecycle_state import (
+        load_saved_lifecycle,
+    )
+
+    root = parse_tour_json(
+        json.dumps(revision.payload["content"]["calendar_tour_authority"]["state"])
+    )
+    (life,) = load_saved_lifecycle(revision.payload, **scope)
+    (prior,) = root.rankings
+    with pytest.raises(ValueError, match="without prior Tour Entry"):
+        validate_previous_ranking_owner(prior, life, root)
+    validate_previous_ranking_owner(prior, life, root, opening=root)
+    altered = prior.model_copy(update={"rows": prior.rows[1:]})
+    with pytest.raises(ValueError, match="verified FAX opening"):
+        validate_previous_ranking_owner(altered, life, root, opening=root)
+
+
 def test_fax_native_opening(tmp_path, monkeypatch):
     with _prepared_pair(tmp_path) as (
         server,
@@ -111,9 +135,9 @@ def test_fax_native_opening(tmp_path, monkeypatch):
         view = _http(url)
         assert view["saved"] and view["saved_head_revision_id"] == root
         repo = server.app.state.runtime.repository
-        _verify_prestart(
-            repo.get_branch_saved_revision(revision_id=root), scope, history
-        )
+        revision = repo.get_branch_saved_revision(revision_id=root)
+        _verify_prestart(revision, scope, history)
+        _check_opening_owner(revision, scope)
         for i, eid in enumerate(EVENTS):
             plans = _http(
                 url.removesuffix("/calendar-tour")

@@ -348,8 +348,13 @@ def verify_checkpoint(state, world, evidence, *, _prefix_proofs=None,
         verify_native_sporting_checkpoint,
     )
     from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot
-    if isinstance(state,FaxSportingRoot):
-        if evidence is not None or not world or state.source_initial_world_fingerprint!=world.fingerprint:
+
+    if isinstance(state, FaxSportingRoot):
+        if (
+            evidence is not None
+            or not world
+            or state.source_initial_world_fingerprint != world.fingerprint
+        ):
             raise ValueError("FAX opening cannot inherit standalone match evidence")
         # Full root reproduction requires the coupled Tour and its Saved sources.
         return

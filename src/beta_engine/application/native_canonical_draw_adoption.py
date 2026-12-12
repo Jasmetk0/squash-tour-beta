@@ -150,7 +150,7 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
         data.source_plan_fingerprint,
     ):
         raise ValueError("Saved Draw adoption differs from its authenticated source")
-    if state.opening_finals_race is not None and state.week.ordinal == 0:
+    if getattr(state, "opening_finals_race", None) is not None and state.week.ordinal == 0:
         from beta_engine.application.fax_opening_play import opening_schedule
 
         if data.schedule != opening_schedule(source):

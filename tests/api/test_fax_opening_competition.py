@@ -347,6 +347,7 @@ def test_fax_opening_competition(tmp_path):
         before = hashlib.sha256(path.read_bytes()).digest()
         stage("play", health["saved_revision_id"], 409)
         stage("play", final, 409)
+        stage("native", final, 409)
         assert hashlib.sha256(path.read_bytes()).digest() == before
     _first_success.cache_clear()
     with _configured_server(db, source.root.parent, points) as restarted:

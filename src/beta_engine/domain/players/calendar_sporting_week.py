@@ -142,7 +142,10 @@ def age_in_run_years(profile, week):
 def played_counts(checkpoint, knockout):
     counts = {p.player_id: 0 for p in checkpoint.players}
     from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot
-    if checkpoint.week.ordinal == 0 and not isinstance(getattr(checkpoint,"competition_root",None),FaxSportingRoot):
+
+    if checkpoint.week.ordinal == 0 and not isinstance(
+        getattr(checkpoint, "competition_root", None), FaxSportingRoot
+    ):
         for match in knockout.matches:
             for pid in (match.result.player_a_id, match.result.player_b_id):
                 counts[pid] += 1

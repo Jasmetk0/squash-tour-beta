@@ -151,12 +151,15 @@ def read_saved_tour(
                 }
                 for a in state.editions
                 if a.edition.announcement_week.ordinal <= ordinal
-                and (has_prestart_notice(a) or any(
-                    a.edition.edition_id
-                    in t.public_event.get("announced_edition_ids", [])
-                    for t in state.transitions
-                    if t.target_week.ordinal <= ordinal
-                ))
+                and (
+                    has_prestart_notice(a)
+                    or any(
+                        a.edition.edition_id
+                        in t.public_event.get("announced_edition_ids", [])
+                        for t in state.transitions
+                        if t.target_week.ordinal <= ordinal
+                    )
+                )
             ],
             "public_events": [
                 t.public_event

@@ -67,7 +67,7 @@ class CalendarNativeRankingAdoptionProof(FrozenInput):
         return canonical_hash(self.model_dump(mode="json"))
 
 
-def validate_previous_ranking_owner(previous, previous_life, replay) -> None:
+def validate_previous_ranking_owner(previous, previous_life, replay, *, opening=None) -> None:
     """The previous Ranking is owned by the immediate prior lifecycle week.
 
     One exact index of that lifecycle snapshot replaces a per-row linear search
@@ -87,6 +87,26 @@ def validate_previous_ranking_owner(previous, previous_life, replay) -> None:
         by_id.setdefault(person.player_id, person)
     if any(row.player_id not in by_id for row in previous.rows):
         raise ValueError("Previous ranking contains an athlete not born at its publication")
+    if opening is not None:
+        # The authenticated FAX root rebuilt this exact W1 snapshot from
+        # YW31 and v87 opening membership. Those identities use ordinal 0
+        # as the Run boundary, even when their decision predates the Run.
+        from beta_engine.domain.players.calendar_lifecycle import CalendarInitialProfessionalIdentity
+
+        professionals = {
+            p.player_id for p in previous_life.players
+            if isinstance(p, CalendarInitialProfessionalIdentity)
+        }
+        if (
+            previous_life.week.ordinal != 0
+            or previous_life.policy.policy_id != "fax-opening-native.v1"
+            or opening.opening_finals_race is None
+            or opening.lifecycle_fingerprint != previous_life.fingerprint
+            or opening.rankings != (previous,)
+            or {row.player_id for row in previous.rows} != professionals
+        ):
+            raise ValueError("Previous ranking differs from the verified FAX opening")
+        return
     # Any athlete listed in the prior ranking must have an actual first Entry
     # strictly BEFORE that ranking publication. The first v2 population snapshot
     # never invents such an Entry.
@@ -112,6 +132,7 @@ def calculate_native_ranking_from_signed_lifecycle(
     results: tuple[CalendarRankingResult, ...] = (),
     disciplinary_zeros: tuple[CalendarDisciplinaryZero, ...] = (),
     expected: CalendarOfficialRankingSnapshot | None = None,
+    opening=None,
 ) -> tuple[CalendarOfficialRankingSnapshot, CalendarNativeRankingAdoptionProof]:
     """Read-only genuine Best N/NR/tie-break projection from v2/v3/v4 history.
 
@@ -130,7 +151,7 @@ def calculate_native_ranking_from_signed_lifecycle(
     current = states[-1]
     previous_life = states[-2]
     clock = current.week.calendar
-    validate_previous_ranking_owner(previous, previous_life, replay)
+    validate_previous_ranking_owner(previous, previous_life, replay, opening=opening)
 
     players = tuple(
         CalendarRankingPlayer(

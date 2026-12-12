@@ -876,7 +876,7 @@ class CalendarTourService:
             raise ValueError(
                 "Manual Save of the configured Tour authority is required first"
             )
-        if cp.schema_version=="fax_sporting_root.v1" and command.action!="adopt-saved-draw":
+        if cp.schema_version == "fax_sporting_root.v1" and command.action != "adopt-saved-draw":
             raise ValueError("Adopt the reviewed W1 Draws before starting the FAX Tour")
         if command.action != "initialize" and state is None:
             raise ValueError("Initialize the native Tour authority first")
@@ -1262,9 +1262,14 @@ class CalendarTourService:
         clock, _rev, _world, health, cp, _saved, _evidence = ctx
         blockers = []
         if getattr(state, "opening_finals_race", None) is not None:
-            from beta_engine.application.fax_native_opening import missing_opening_editions
-            blockers.extend("saved_draw_required:"+eid for eid in
-                missing_opening_editions(state, _rev.saved_revision.payload))
+            from beta_engine.application.fax_native_opening import (
+                missing_opening_editions,
+            )
+
+            blockers.extend(
+                "saved_draw_required:" + eid
+                for eid in missing_opening_editions(state, _rev.saved_revision.payload)
+            )
         if season:
             if cp.week.week != clock.weeks_per_year:
                 blockers.append("season_transition_requires_last_week")
@@ -1682,7 +1687,7 @@ class CalendarTourService:
                     "Edition global slots overlap; shared simultaneous cross-Edition authority is unsupported"
                 )
             if edition.edition_id in {
-                getattr(getattr(evidence, "knockout", evidence),"match_id",None),
+                getattr(getattr(evidence, "knockout", evidence), "match_id", None),
                 *(t.tournament_id for t in cp.tournaments),
             }:
                 raise ValueError(

@@ -13,7 +13,7 @@ Oficiální ATP roční archiv 30.9.–6.10.1991 místně; EN singlový přepis 
 
 ### H — Harmonogram
 
-R32/R16/QF/SF/F dle úplného sekundárního losu. El Mundo Deportivo ve vydání z 5. 10. uvádí výsledky všech čtyř čtvrtfinále, včetně označení nasazených č. 1, 5 a 8 a tiebreaku ve druhém setu jednoho QF (TOU91-QF). Datum vydání nepoužívat jako den QF. LA Times 7.10. potvrzuje dokončené F. Plánovaná denní okna všech Main a Q kol a přestávek neověřena. Datum publikace nebo datum edice není přesný termín utkání.
+R32/R16/QF/SF/F dle úplného sekundárního losu. El Mundo Deportivo ve vydání z 5. 10. uvádí výsledky všech čtyř čtvrtfinále, včetně tiebreaku ve druhém setu jednoho QF. U čísel 1 a 5 se zpráva shoduje s přepisem losu, u čísla 8 je rozpor (TOU91-S). Datum vydání nepoužívat jako den QF. LA Times 7.10. potvrzuje dokončené F. Plánovaná denní okna všech Main a Q kol a přestávek neověřena. Datum publikace nebo datum edice není přesný termín utkání.
 
 ### E — Vstup
 
@@ -30,17 +30,28 @@ R32/R16/QF/SF/F dle úplného sekundárního losu. El Mundo Deportivo ve vydán�
 
 Originální ATP/ITF Main a Q los nezískán. Pozorovaná geometrie nenahrazuje úplný nominální předpis.
 
+### TOU91-S — stejné příjmení, dvě různé části losu, 12. 12. 2026
+
+[Washington Post, v textu 2. 10. 1991](https://www.washingtonpost.com/archive/sports/1991/10/03/tennis/4ea89b84-f5ae-4c27-9911-b88c07a5576c/) rozlišuje Johna McEnroea proti Arnaudu Boetschovi a Patricka McEnroea proti Christianu Bergströmovi. Zdrojem pozic a kol jsou přispěvatelé anglické Wikipedie ([přepis losu 1991, oddíly Seeds, Top half a Bottom half](https://en.wikipedia.org/w/index.php?title=1991_Grand_Prix_de_Tennis_de_Toulouse_%E2%80%93_Singles&oldid=1311958429)). Pozice se počítají od 1 do 32 napříč oběma polovinami.
+
+| Hráč | Místo v Main | Nasazení v přepisu | Kontrola průběhu |
+|---|---:|---:|---|
+| John McEnroe | 15 | 6 | Postup přes Boetsche v R32, vyřazení Krajicekem v QF. |
+| Patrick McEnroe | 25 | 8 | Vyřazení Bergströmem v R16. V QF této části pavouku hrál Bergström proti Mansdorfovi. |
+
+El Mundo Deportivo označuje v textu o čtvrtfinále Johna za osmého favorita. V přepisu má osmičku Patrick, který už v té době vypadl. Vítězové a soupeři ve všech čtyřech QF souhlasí. Číslo u Johna zůstává sporné. Bez oficiálního losu nepřehazovat čísla mezi bratry. Samotný počet osmi nasazených tím dotčen není.
+
 ### R — Dobový předpis
 
 Main BO3 a tiebreaky doloženy výsledkovými přepisy a dobovou zprávou LA Times o F; SteveGtennis dokládá také rozhodující tiebreak R16. Původní ATP 1991 předpis losování, vstupu, nasazení, kvalifikace, náhradníků/LL a bodových výjimek nezískán. Nepřebírat pravidla 1992 ani moderního ATP.
 
 ### B — Body
 
-Open Era Rankings (sekundární rekonstrukce z předchozí rešerše sezony): World Series 250K/32 kandidát W/F/SF/QF/R16/R32 = 103/78/52/26/13/1, Q postup +6. Reportovaný fond 260K nedokládá sám rozhodný finanční band. Bonusy dle rankingu soupeřů, Q body včetně porážek a LL/WO výjimky otevřeny; prázdné Q porážkové buňky nejsou doložené nuly.
+Open Era Rankings (sekundární rekonstrukce z předchozí rešerše sezony): World Series 250K/32 kandidát W/F/SF/QF/R16/R32 = 103/78/52/26/13/1, Q postup +6. Částka 260K v přehledech a 300K ve zprávě AP samy neurčují rozhodnou třídu. Bonusy dle rankingu soupeřů, Q body včetně porážek a LL/WO výjimky otevřeny; prázdné Q porážkové buňky nejsou doložené nuly.
 
 ### P — Odměny
 
-EN ročník, FR sezona a SteveGtennis kalendář shodně uvádějí 260 000 dolarů. Dobový LA Times 7.10. potvrzuje finále, nikoli finanční částku. Původní výplatní měna, finanční závazek a jednotlivé singlové Main/Q sazby neověřeny. Nepřebírat fond roku 1992.
+EN ročník, FR sezona a SteveGtennis kalendář shodně uvádějí 260 000 dolarů. Vydání Los Angeles Times z 5. 10. uvádí v odstavci o čtvrtfinále v Toulouse částku 300 000 dolarů za turnaj (TOU91-AP). Rozdíl 40 000 dolarů není doloženou položkou rozpočtu. Vydání ze 7. 10. potvrzuje finále bez uvedení částky. Původní výplatní měna, finanční závazek a jednotlivé singlové Main/Q sazby neověřeny. Nepřebírat fond roku 1992.
 
 ### Z — Zdroje (TOU91, 2026-12-05)
 
@@ -49,6 +60,7 @@ EN ročník, FR sezona a SteveGtennis kalendář shodně uvádějí 260 000 dola
 - [Tennis Abstract](https://www.tennisabstract.com/cgi-bin/surface-speed.cgi?year=1991), [SteveGtennis](https://www.stevegtennis.com/draw-results/atp/Toulouse/1991), [Tennis.esp.br](https://tennis.esp.br/torneios/toulouse?ano=1991&circuito=ATP) — tvrdý povrch, kontrola Main výsledků a geometrie. [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Toulouse) — tvrdý povrch. [EN historie](https://en.wikipedia.org/wiki/Grand_Prix_de_Tennis_de_Toulouse), [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — koberec a historická identita. [SteveGtennis kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991) — 260K.
 - [LA Times 7.10.1991](https://www.latimes.com/archives/la-xpm-1991-10-07-sp-274-story.html) — načtený dobový doklad F a tiebreaku. [Timeanddate Francie 1991](https://www.timeanddate.com/time/change/france?year=1991) — změna DST 29.9.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — kandidátní sekundární rekonstrukce z předchozí rešerše, nikoli originální rulebook.
+- TOU91-AP [AP v Los Angeles Times, 5. 10. 1991](https://www.latimes.com/archives/la-xpm-1991-10-05-sp-3058-story.html) — odstavec o Krajicekovi a Johnu McEnroeovi potvrzuje čtvrtfinálovou dvojici a částku za turnaj. Nadpis přehledu se týká jiného turnaje.
 - TOU91-QF [El Mundo Deportivo, 5. 10. 1991, s. 50](https://hemeroteca-paginas.mundodeportivo.com/EMD01/HEM/1991/10/05/MD19911005-050.pdf#page=1) — zpráva z Toulouse o Krajicekovi a McEnroeovi, včetně části Otros resultados. Text PDF zkontrolován 12. 12. 2026, vykreslení stránky se nezdařilo. Nezaměnit se sousedními zprávami z Atén a Milána.
 - Priorita: dobový doklad povrchu a areálu, původní Q/Main los, plánovaný program, dobový rulebook a kompletní finanční tabulka.
 

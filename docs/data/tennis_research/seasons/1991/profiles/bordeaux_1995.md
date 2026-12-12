@@ -9,11 +9,11 @@ Grand Prix Passing Shot, ATP World Series, Villa Primrose, Bordeaux, Francie, ve
 
 ### T — Termíny
 
-ATP a indexovaný ITF shodně uvádějí 9.–15.9.1991 místně. Retrospektivní přehledy finalistů se rozcházejí v konkrétním datu F 15./16.9.; bez dobového výsledkového dokladu nepotvrzovat změnu nominálního termínu. Úplný původní předturnajový program Main a plánované Q termíny nezískány.
+ATP a indexovaný ITF shodně uvádějí 9.–15.9.1991 místně. Rozpor 15. a 16. 9. u skutečného finále řeší dobová AP ve prospěch neděle 15. 9. (BOR91-F). Úplný původní předturnajový program Main a plánované Q termíny nezískány.
 
 ### H — Harmonogram
 
-R32/R16/QF/SF/F dle úplného SteveGtennis přepisu. Dobová AP v LA Times 14.9. potvrzuje dokončená všechna čtyři QF před publikací a sestavu SF. AP zveřejnila oba výsledky SF ve vydání z 15. 9. a výsledek F 16. 9. (BOR91-AP). Data vydání sama nerozhodují spor o den finále. Přesná plánovaná denní okna všech Main a Q kol a přestávek neověřena. Datum 9.9. uvedené u jednotlivých zápasů v GameSetPredict je datum edice, nikoli datum každého zápasu.
+R32/R16/QF/SF/F dle úplného SteveGtennis přepisu. Dobová AP v LA Times 14.9. potvrzuje dokončená všechna čtyři QF před publikací a sestavu SF. AP zveřejnila oba výsledky SF ve vydání z 15. 9. a výsledek F 16. 9. (BOR91-AP). Rozhodující je výslovný den v agenturní zprávě z Bordeaux (BOR91-F). Přesná plánovaná denní okna všech Main a Q kol a přestávek neověřena. Datum 9.9. uvedené u jednotlivých zápasů v GameSetPredict je datum edice, nikoli datum každého zápasu.
 
 ### E — Vstup
 
@@ -40,7 +40,7 @@ Open Era Rankings (sekundární rekonstrukce z dřívější rešerše sezony): 
 
 ### P — Odměny
 
-Indexovaný oficiální ITF a EN ročník uvádějí 270 000 USD, FR sezonní přehled 275 000 USD, dobová AP/LA Times 14.9. uvádí 300 000 dolarů. Bez originální finanční dokumentace nerozhodovat, zda jde o finanční závazek proti prize money či odlišný rozsah fondu. Dobová AP uvádí pro vítěze dvouhry v Bordeaux skutečnou odměnu 38 800 USD (BOR91-AP). Částky 32 000 a 18 200 USD v témže článku patří do Brasílie. Původní výplatní měna, rozhodný závazek a nominální singlové Main/Q sazby neověřeny.
+Indexovaný oficiální ITF a EN ročník uvádějí 270 000 USD, FR sezonní přehled 275 000 USD, dobová AP/LA Times 14.9. uvádí 300 000 dolarů. Bez originální finanční dokumentace nerozhodovat, zda jde o finanční závazek proti prize money či odlišný rozsah fondu. Dobová AP uvádí za vítězství Guye Forgeta 38 800 USD a za finále Oliviera Delaîtra 22 900 USD (BOR91-F). Součet obou singlových odměn činí 61 700 USD. Částky 32 000 a 18 200 USD v přehledu BOR91-AP patří do Brasílie. Původní výplatní měna, rozhodný závazek a nominální singlové Main/Q sazby neověřeny.
 
 ### Z — Zdroje (BOR91, 2026-12-05)
 
@@ -51,4 +51,11 @@ Indexovaný oficiální ITF a EN ročník uvádějí 270 000 USD, FR sezonní p�
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — sekundární historická rekonstrukce z předchozí rešerše sezony, nikoli originální rulebook.
 - BOR91-AP [AP v Los Angeles Times, 15. 9. 1991](https://www.latimes.com/archives/la-xpm-1991-09-15-sp-3627-story.html) — obě semifinále a první nasazení vítěze. [16. 9. 1991](https://www.latimes.com/archives/la-xpm-1991-09-16-sp-1595-story.html) — odstavec o obhajobě titulu v Bordeaux a následující údaj o odměně. Odlišit souběžné turnaje v Ženevě a Brasílii. Ověřeno 12. 12. 2026.
 - Priorita: dobový doklad povrchu, úplný původní Q/Main los, plánovaný program, dobový rulebook a finanční tabulka.
+
+### BOR91-F — datum finále a výplaty, 12. 12. 2026
+
+**Finále.** AP v Cayman Compass ze 17. 9. v oddílu *Forget wins in Bordeaux* výslovně uvádí neděli, dvojici Forget–Delaître a obě odměny. V týdnu 9.–15. 9. byla neděle 15. 9. Datum 16. 9. připadlo na pondělí a je také datem vydání výsledku v Los Angeles Times. Přesun na pondělí z těchto zpráv nevyplývá. Jde o doklad skutečného dne utkání. Původní plán všech kol ani úplný tarif zpráva neobsahuje.
+
+- [AP, Cayman Compass, zpráva v přehledu Galloway holds on to title](https://caymancompass.com/1991/09/17/galloway-holds-on-to-title) a [Sports in short](https://www.caymancompass.com/1991/09/17/sports-in-short). Dohledáno v indexovaném textu, přímé zobrazení se nezdařilo. Obě podoby stejné agenturní zprávy počítat jako jediný pramen. Uvádí i částku 300 000 USD za turnaj.
+- **Mez důkazu o povrchu.** [Villa Primrose, historie klubu, část 1979–2000](https://www.villaprimrose.com/un-club-centenaire/) spojuje Passing Shot s areálem a uvádí Forgeta mezi účastníky. V [rozhovoru Emmanuela Commissaira s Henrim Lecontem, Sud Ouest, PDF s. 1](https://hlandco.net/pdf/bordeaux.pdf#page=1) zmiňuje popisek fotografie září 1991, ale výrok o antuce je odpovědí na otázku k prvním účastem od roku 1980. Podklad nerozhoduje mezi antukou a tvrdým povrchem v roce 1991.
 

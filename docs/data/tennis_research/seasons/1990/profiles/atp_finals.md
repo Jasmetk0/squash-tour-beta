@@ -1,7 +1,7 @@
-<!-- tennis-profile {"anchor":"atp-finals-1990","coverage":"| 1990 | [ATP Finals](#atp-finals-1990) | ✓ | ✓ | ? | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO (4/9; H/E/R/B/P) |","summary":null} -->
+<!-- tennis-profile {"anchor":"atp-finals-1990","coverage":"| 1990 | [ATP Finals](#atp-finals-1990) | ✓ | ✓ | ✓* | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO (5/9; E/R/B/P) |","summary":null} -->
 ## ATP Finals 1990
 
-**Stav: ROZPRACOVÁNO**
+**Stav: ROZPRACOVÁNO** (I/T/H/D/Z doloženy s výhradami, E/R/B/P otevřeny).
 
 ### I — Identita
 
@@ -13,11 +13,11 @@ ATP roční archiv označuje kalendářní týden 12.–18.11.1990. Oficiální 
 
 | Fáze | Místní datum / okno | Evidence |
 |---|---|---|
-| RR | 13.–16.11. | odvozené okno ze začátku a skutečných SF; dobový tisk potvrzuje RR 14. a 15.11. |
-| SF | 17.11. | dobový Washington Post, hlavička 17.11., skutečné SF |
-| F | 18.11. | ATP historie a Washington Post, hlavička 18.11., skutečná F |
+| RR | 13.–16.11. | AP 12.11. avizuje úterní začátek. El País 14. a 15.11. avizuje vždy další duel Sáncheze pro daný den. AP z Frankfurtu 15.11. uvádí páteční rozhodující zápas ve skupině. |
+| SF | 17.11. | Zpráva z Frankfurtu 16.11. uvádí obě dvojice pro sobotní SF. Zpráva ze 17.11. potvrzuje odehrání. |
+| F | 18.11. | Zpráva z Frankfurtu 17.11. ohlašuje rozhodnutí o titulu v neděli. Skutečné finále potvrzuje zpráva z 18.11. i historie ATP. |
 
-Předturnajový AP uvádí také plán prvního zápasu Beckera až ve středu 14.11. (zdravotní důvod). Zápas Edberg–Agassi naplánovaný na středu 14.11. dle dobového tisku skončil po půlnoci, nikoli změna nominálního hracího dne. Přesná původní denní distribuce RR, plánovaný termín losu, hodiny, případná volná okna a originální předturnajový OOP SF/F neověřeny. Čtyři dny RR neznamenají automaticky tři zápasy každý den.
+Předturnajový AP uvádí také plán prvního zápasu Beckera až ve středu 14.11. (zdravotní důvod). Zápas Edberg–Agassi naplánovaný na středu 14.11. dle dobového tisku skončil po půlnoci, nikoli změna nominálního hracího dne. Avíza FIN90-H pokrývají šest po sobě jdoucích místních dnů bez celodenní přestávky soutěže. H* hodnotí plánovaná okna fází. Úplný původní rozpis pořadatele, počty zápasů v jednotlivých dnech RR, čas losu a hodiny hry nebyly získány. Z dvanácti zápasů neodvozovat rovnoměrné rozdělení.
 
 ### E/D — Vstup a struktura
 
@@ -36,6 +36,8 @@ Skutečné skupiny dle ATP: Arthur Ashe — Edberg (1), Agassi (4), Sampras (5),
 ### R — Dobový předpis
 
 Pozorované RR a SF odpovídají BO3, F BO5 (čtyřsetová F, Agassi–Edberg, dobový tisk a ATP). Tiebreak v rozhodujícím třetím setu RR doložen zápasem Edberg–Agassi; normativní režim rozhodujícího pátého setu F neověřen. Počet RR postupujících potvrzen předturnajovým AP. Podíl vyhraných setů při konkrétní třístranné rovnosti je dobově doložen (viz doplnění níže); úplné pořadí kritérií, vzájemný zápas, gemy, vstup náhradníka během RR, přenos výsledků, odstoupení, losování a úplný dobový předpis neověřeny. V roce 1990 ATP zavedla Best of 14 v klouzavých 52 týdnech, zachovala bonusové body a nové finančně odstupňované kategorie (oficiální retrospektiva). Nepřenášet pravidla předchozího Masters ani moderních Finals.
+
+Kontrola FIN90-H k 12. 12. 2026. Před posledním zápasem skupiny měl Edberg poměr setů 4:2 a Sampras 2:2, Agassi dohrál s 5:2. Kdyby Sampras vyhrál ve třech setech, dosáhl by 4/7 proti Edbergovým 5/9. Oba by měli rozdíl setů +1. Podíl setů je tedy pro tuto variantu rozliší i při shodném rozdílu. Jde o výpočet k dobovému výkladu, ve skutečnosti vyhrál Edberg.
 
 ### B — Body
 
@@ -68,10 +70,11 @@ Model přesně reprodukuje všech osm doložených výplat a turnajový součet 
 
 ### Z — Zdroje a mezery (FIN90, 2026-12-05)
 
+- FIN90-H, kontrola 12. 12. 2026. [El País 14.11.](https://elpais.com/diario/1990/11/14/deportes/658537209_850215.html) a [15.11.](https://elpais.com/diario/1990/11/15/deportes/658623609_850215.html) — zprávy z Frankfurtu, v obou případech výhled na tentýž den. [Washington Post, zpráva 16.11.](https://www.washingtonpost.com/archive/sports/1990/11/17/edberg-clinches-no-1-spot/29ea38ae-268c-418b-b034-19edb3bc8173/) — konec RR a avízo obou SF. U níže citovaných článků ve Washington Post používat místní dataci v těle zprávy, URL je vždy o den pozdější. Zprávy 15. a 17.11. obsahují i výhled na následující den. Podíly v R odvozeny z výsledků v článcích El País 14.11. a Washington Post z 14. a 15.11.
 - [ATP Finals oficiální historie](https://www.nittoatpfinals.com/en/heritage/results-1970-1999) ř.104–110 — přesné dny, povrch, skupiny, výsledky a výplaty. [ATP media guide 2021](https://www.atptour.com/-/media/254456cd5274468ea5f4ac3ac7387bb1.pdf#page=20), tištěná str.18 — vizuálně ověřený obraz; textová extrakce obsahuje chybná dílčí skóre, použita kontrola obrazu. Celé bajty/hash nezískány. [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1990) — kalendářní týden 12.–18.11. a samostatný Grand Slam Cup.
 - [AP/LA Times 12.11.1990](https://www.latimes.com/archives/la-xpm-1990-11-12-sp-3456-story.html) ř.235–259 — předturnajový start, osm hráčů, ranking, náhradník, skupiny a postup, 2M/600K, Best 14. [Washington Post 15.11.](https://www.washingtonpost.com/archive/sports/1990/11/15/its-edberg-over-agassi-in-thriller/bd794149-54b5-4c06-9dd7-c38df8d95157/) — středeční RR a dokončení po půlnoci. [Washington Post 16.11.](https://www.washingtonpost.com/archive/sports/1990/11/16/becker-lendl-gain-semifinals/688ebd2b-931c-48e6-af69-cd323a9ae90f/) — RR a dobový kontext ATP. [Washington Post 18.11.](https://www.washingtonpost.com/archive/sports/1990/11/18/agassi-edberg-to-meet-in-atp-finale/d5fccd05-0eb0-4b69-89c5-c6305acb067c/) — skutečné SF 17.11. [Washington Post 19.11.](https://www.washingtonpost.com/archive/sports/1990/11/19/agassi-overwhelms-edberg-for-atp-title/9b9d3dd5-a4ba-4d46-bac3-6939b98640ee/) a [LA Times 19.11.](https://www.latimes.com/archives/la-xpm-1990-11-19-sp-3670-story.html) — skutečná F a rozlišení výplat 600K/950K.
 - [ATP historie německých Finals](https://www.atptour.com/en/news/becker-stitch-sampras-nitto-atp-finals-50-years-germany) — Festhalle, přesun a vztah ke Grand Slam Cupu. [ATP historie rankingu](https://www.atptour.com/en/news/the-rankings-that-changed-tennis) — reforma 1990. [Open Era Rankings 1990](https://openerarankings.com/RankingRules1990) ř.43–45,80–81 — sekundární bodový kandidát. [EN ročník](https://en.wikipedia.org/wiki/1990_ATP_Tour_World_Championships) — číslování a odlišná klasifikace povrchu. [DE sezona](https://de.wikipedia.org/wiki/ATP_Tour_1990) — odlišný finanční součet 2.02M.
-- Priorita: dobový ATP předpis a rankingový cutoff, pravidla náhradníků a rovnosti ve skupinách, původní program RR/SF/F, úplný nominální sazebník a bonusové body.
+- Priorita: dobový ATP předpis a rankingový cutoff, pravidla náhradníků a rovnosti ve skupinách, úplný nominální sazebník a bonusové body.
 
 **Dobové pravidlo rovnosti ve skupině — doplnění 12. 12. 2026.** [AP / Washington Post, 16.11.1990](https://www.washingtonpost.com/archive/sports/1990/11/16/becker-lendl-gain-semifinals/688ebd2b-931c-48e6-af69-cd323a9ae90f/), odstavec o hypotetické třístranné rovnosti při bilanci 2–1 (rovněž FIN-01 v [#2028, finals_qualification_audit.md](https://github.com/Jasmetk0/squash-tour-beta/blob/c33a162fa71dbf8ee829e929ca1c459911296130/docs/data/tennis_research/season_rules/1990-2002/finals_qualification_audit.md)): představitelé ATP vysvětlili použití podílu vyhraných setů; v uvedeném scénáři by tato podmínka zvýhodnila Samprase. Jde o konkrétní dobové doložení použití setového kritéria při třístranné rovnosti, nikoli o odhad podle současných ATP Finals. Zpráva nedokládá celý sled kritérií, výpočet při odstoupení, pravidla náhradníků ani pravidlo při rovnosti dvou hráčů. Ve stejné zprávě oznámené snížení turnajových závazků osmi účastníků z 11 na 10 se týká sezony 1991, nikoli způsobu započtení bodů ve Frankfurtu 1990. R/E/B ponechány otevřené.
 

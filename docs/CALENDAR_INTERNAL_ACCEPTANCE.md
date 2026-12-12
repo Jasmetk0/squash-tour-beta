@@ -206,3 +206,18 @@ At handoff, record the exact final SHA, component and matrix/input hashes, actua
 test counts, workflow/artifact links, tested hosts and remaining blockers in the
 PR. Report a partial pass honestly if a production component fails; do not
 weaken the validator or modify production to manufacture acceptance.
+
+## Validator and advisory diagnostics
+
+JUnit evidence is bounded to 8,000,000 bytes and decoded strictly as UTF-8 before
+checking declarations and parsing. NUL-bearing UTF-16/32 layouts cannot bypass
+the declaration rejection by using a different parser-detected encoding.
+Focused guard cases cover rehashed alternate-encoding inputs and an actual
+pytest-produced UTF-8 report.
+
+The guards artifact also retains a read-only snapshot of GitHub analysis checks
+and available annotations for this candidate and its immediate predecessor.
+These are dated diagnostic observations. Previous-head checks and Sonar's latest
+PR advisory response cannot satisfy the current candidate's CI requirements;
+final-head check completion is still reviewed separately. The snapshot itself
+never changes any acceptance row or grants release approval.

@@ -29,6 +29,9 @@ jobs:
   guards:
     name: Calendar evidence guards
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -51,6 +54,87 @@ jobs:
       - name: Test selection, evidence validation and cold-process guards
         run: |
           GITHUB_EVENT_NAME=internal_calendar_acceptance python -m pytest tests/tools/test_calendar_acceptance.py tests/tools/test_release_calendar_evidence.py tests/tools/test_release_calendar_restart.py tests/tools/test_release_calendar_baseline.py --maxfail=1 --durations=10 --junitxml="$RUNNER_TEMP/calendar-guards/junit.xml"
+      - name: Retain advisory analysis details for this and the preceding candidate
+        if: always()
+        timeout-minutes: 3
+        continue-on-error: true
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+          ACCEPTANCE_PR: ${{ github.event.pull_request.number || '' }}
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlencode
+
+          repository = os.environ["GITHUB_REPOSITORY"]
+          sha = os.environ["ACCEPTANCE_SHA"]
+          if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+              raise ValueError("Invalid repository identity")
+          if not re.fullmatch(r"[0-9a-f]{40}", sha):
+              raise ValueError("Invalid candidate SHA")
+          base = "https://api.github.com/repos/" + repository
+          headers = {"Accept": "application/vnd.github+json",
+                     "Authorization": "Bearer " + os.environ["GH_READ_TOKEN"],
+                     "User-Agent": "squash-internal-acceptance",
+                     "X-GitHub-Api-Version": "2022-11-28"}
+
+          def read(path):
+              with urlopen(Request(base + path, headers=headers), timeout=30) as response:
+                  return json.load(response)
+
+          report = {"schema_version": "prealpha_advisory_ci_snapshot.v1",
+                    "candidate_sha": sha, "release_approved": False,
+                    "scope": "Diagnostic snapshot; parent results never satisfy this candidate",
+                    "observed_at_utc": datetime.now(timezone.utc).isoformat(),
+                    "snapshots": [], "errors": []}
+          identities = [sha]
+          try:
+              parent = read("/commits/" + sha).get("parents", [])
+              if parent:
+                  identities.append(parent[0]["sha"])
+          except Exception as exc:
+              report["errors"].append(type(exc).__name__ + ": " + str(exc))
+          for identity in identities:
+              try:
+                  checks = read("/commits/" + identity + "/check-runs?per_page=100")
+                  snapshot = {"head_sha": identity, "checks": [],
+                              "check_page_complete": len(checks.get("check_runs", [])) == checks.get("total_count")}
+                  report["snapshots"].append(snapshot)
+                  for check in checks.get("check_runs", []):
+                      item = {key: check.get(key) for key in
+                              ("id", "name", "status", "conclusion", "details_url", "output")}
+                      snapshot["checks"].append(item)
+                      if check.get("output", {}).get("annotations_count", 0):
+                          item["annotations"] = read("/check-runs/" + str(int(check["id"]))
+                                                     + "/annotations?per_page=100")
+                          item["annotations_complete"] = (
+                              len(item["annotations"]) == check["output"]["annotations_count"])
+              except Exception as exc:
+                  report["errors"].append(identity + ": " + type(exc).__name__ + ": " + str(exc))
+          pr = os.environ.get("ACCEPTANCE_PR", "")
+          if pr.isdigit():
+              query = urlencode({"componentKeys": repository.replace("/", "_"),
+                                 "pullRequest": pr, "types": "VULNERABILITY",
+                                 "resolved": "false", "ps": "100"})
+              sonar_url = "https://sonarcloud.io/api/issues/search?" + query
+              try:
+                  # Public advisory metadata only. Never send the GitHub token to Sonar.
+                  request = Request(sonar_url, headers={"Accept": "application/json",
+                                                       "User-Agent": "squash-internal-acceptance"})
+                  with urlopen(request, timeout=30) as response:
+                      report["sonar_pr_advisory"] = {
+                          "url": sonar_url, "exact_analysis_sha_verified": False,
+                          "response": json.load(response)}
+              except Exception as exc:
+                  report["errors"].append("Sonar advisory: " + type(exc).__name__ + ": " + str(exc))
+          output = Path(os.environ["RUNNER_TEMP"]) / "calendar-guards"
+          output.mkdir(parents=True, exist_ok=True)
+          (output / "advisory-checks.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+          print(json.dumps(report, indent=2).replace("##[", "\\u0023\\u0023["))
+          PY
       - name: Preserve guard results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

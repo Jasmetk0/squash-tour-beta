@@ -2,8 +2,12 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import codecs
 import json
+import os
 import shutil
+import subprocess
+import sys
 from xml.etree import ElementTree
 
 import pytest
@@ -202,6 +206,64 @@ def test_junit_rejects_entity_declarations_before_xml_parsing(tmp_path):
     path.write_bytes(b'<!DOCTYPE testsuite [<!ENTITY x "x">]><testsuite/>')
     with pytest.raises(ValueError, match="declarations"):
         validate_junit(path, ["tests/api/example.py::test_case"])
+
+
+@pytest.mark.parametrize(("encoding", "bom"), [
+    ("utf-16-le", codecs.BOM_UTF16_LE),
+    ("utf-16-be", codecs.BOM_UTF16_BE),
+    ("utf-32-le", codecs.BOM_UTF32_LE),
+    ("utf-32-be", codecs.BOM_UTF32_BE),
+])
+@pytest.mark.parametrize("with_bom", [False, True])
+def test_rehashed_alternate_encoding_cannot_hide_junit_declarations(
+        tmp_path, encoding, bom, with_bom):
+    root, report = component_fixture(tmp_path, "extension-saved")
+    path = root / "junit.xml"
+    body = path.read_text(encoding="utf-8").split("?>", 1)[1]
+    body = body.replace("</testsuite>", "<system-out>&fixture;</system-out></testsuite>")
+    label = "UTF-16" if encoding.startswith("utf-16") else "UTF-32"
+    document = (
+        f'<?xml version="1.0" encoding="{label}"?>\n'
+        '<!DOCTYPE testsuites [<!ENTITY fixture "harmless validator fixture">]>\n'
+        + body
+    )
+    raw = (bom if with_bom else b"") + document.encode(encoding)
+    assert b"<!DOCTYPE" not in raw and b"<!ENTITY" not in raw
+    path.write_bytes(raw)
+    save_report(root, report)
+    with pytest.raises(ValueError, match="UTF-8"):
+        validate_component(root / "result.json", SHA)
+
+
+def test_genuine_pytest_utf8_junit_is_accepted(tmp_path):
+    case = tmp_path / "test_junit_source.py"
+    case.write_text(
+        'def test_pass():\n'
+        '    print("běžný UTF-8 výstup")\n'
+        '    assert 2 + 2 == 4\n',
+        encoding="utf-8",
+    )
+    config = tmp_path / "pytest.ini"
+    config.write_text("[pytest]\n", encoding="utf-8")
+    path = tmp_path / "genuine-pytest.xml"
+    environment = os.environ.copy()
+    for variable in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
+        environment.pop(variable, None)
+    environment["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+    environment["PYTHONIOENCODING"] = "utf-8"
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-c", str(config),
+         "--rootdir", str(tmp_path), "--confcutdir", str(tmp_path),
+         "-o", "junit_logging=all", "--junitxml", str(path), str(case)],
+        cwd=tmp_path, env=environment, capture_output=True, encoding="utf-8", timeout=30,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "běžný UTF-8 výstup" in path.read_text(encoding="utf-8")
+    assert validate_junit(path, ["test_junit_source.py::test_pass"]) == {
+        "executed_nodes": ["test_junit_source.py::test_pass"],
+        "passed": 1, "failed": 0, "skipped": 0, "errors": 0,
+    }
 
 
 @pytest.mark.parametrize("change", [

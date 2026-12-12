@@ -96,11 +96,20 @@ def _counter_attribute(suite: ElementTree.Element, key: str, expected: int) -> N
 
 
 def validate_junit(path: Path, selectors: tuple[str, ...] | list[str]) -> dict:
-    raw = path.read_bytes()
+    with path.open("rb") as stream:
+        raw = stream.read(8_000_001)
     require(len(raw) <= 8_000_000, "JUnit report exceeds bounded parser size")
-    require(b"<!DOCTYPE" not in raw.upper() and b"<!ENTITY" not in raw.upper(),
+    # pytest emits UTF-8. Match declarations in the same representation we parse;
+    # BOM-less UTF-16/32 can otherwise hide them behind NUL bytes.
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise ValueError("JUnit report must be UTF-8") from error
+    require("\x00" not in text, "JUnit report must be UTF-8")
+    upper = text.upper()
+    require("<!DOCTYPE" not in upper and "<!ENTITY" not in upper,
             "JUnit declarations are not accepted")
-    document = ElementTree.fromstring(raw)
+    document = ElementTree.fromstring(text, parser=ElementTree.XMLParser(encoding="utf-8"))
     require(document.tag in {"testsuite", "testsuites"}, "Unexpected JUnit root")
     suites = list(document.iter("testsuite"))
     require(bool(suites), "JUnit contains no test suite")

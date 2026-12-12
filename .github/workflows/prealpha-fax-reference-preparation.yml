@@ -28,6 +28,15 @@ on:
       - '.github/workflows/prealpha-fax-reference-preparation.yml'
   workflow_dispatch:
     inputs:
+      timing:
+        description: Additional isolated FAX measurements
+        type: choice
+        options: [none, profile, compare]
+        default: none
+      capture_run:
+        description: Earlier same-branch profile run for slot comparisons
+        type: string
+        required: false
       diagnostic_run:
         description: Optional same-branch manual FAX run ID for a separate checkpoint diagnosis
         required: false
@@ -90,7 +99,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [opening, following, seven]
+        scenario: >-
+          ${{ fromJSON(inputs.timing == 'profile' && '["opening","following","seven","W6","audit","package","capture"]'
+            || inputs.timing == 'compare' && '["opening","following","seven","W6","slot-4-8","slot-5-8","finish"]'
+            || '["opening","following","seven"]') }}
         probe: ${{ fromJSON(inputs.diagnostic_run && '[false, true]' || '[false]') }}
         exclude:
           - scenario: opening
@@ -107,7 +119,7 @@ jobs:
             minutes: 180
     name: Native FAX ${{ matrix.scenario }} / ${{ matrix.probe && 'checkpoint diagnosis' || 'Week Transition' }} / ${{ matrix.resume }} cold resume
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ matrix.minutes }}
+    timeout-minutes: ${{ matrix.minutes || 180 }}
     env:
       PYTHONPATH: ${{ github.workspace }}/src
     steps:
@@ -126,14 +138,14 @@ jobs:
           "$ci_python" -m pip check
           echo "$RUNNER_TEMP/fast-ci-venv/bin" >> "$GITHUB_PATH"
       - name: Real opening calendar and persisted native continuation
-        if: "!matrix.probe"
+        if: matrix.minutes && !matrix.probe
         run: >-
           GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -s
           tests/api/test_fax_native_${{ matrix.scenario }}.py
           --basetemp "${{ runner.temp }}/fax-native-${{ matrix.scenario }}"
           --maxfail=1 --disable-warnings --durations=2
       - name: Preserve actual reference and SQLite evidence
-        if: always() && !matrix.probe
+        if: always() && matrix.minutes && !matrix.probe
         uses: actions/upload-artifact@v4
         with:
           name: fax-native-${{ matrix.scenario }}-${{ github.run_id }}
@@ -141,7 +153,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Fetch a separate copy of the previous SQLite checkpoint
-        if: matrix.probe
+        if: matrix.minutes && matrix.probe
         id: download
         env:
           GH_TOKEN: ${{ github.token }}
@@ -160,16 +172,40 @@ jobs:
           gh run download "$PRIOR" --name "fax-native-$SCENARIO-$PRIOR" --dir "$RUNNER_TEMP/probe"
           sha256sum "$RUNNER_TEMP"/probe/test_native_*0/pair.db
       - name: Measure previous checkpoint or continue its interrupted seven-Edition copy
-        if: matrix.probe
+        if: matrix.minutes && matrix.probe
         run: python -u -m tests.api.fax_checkpoint_probe "$RUNNER_TEMP/probe" "${{ matrix.scenario }}" continue
+      - name: Time pinned FAX copies in separate processes
+        if: "!matrix.minutes && matrix.scenario != 'capture'"
+        id: timing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CAPTURE_RUN: ${{ inputs.capture_run }}
+          CASE: ${{ matrix.scenario }}
+          STUDY: ${{ inputs.timing }}
+        run: python -u -m tests.api.fax_timing_run "$CASE" "$STUDY"
+      - name: Continue the separate W5 timing input through Saved W6
+        if: matrix.scenario == 'finish'
+        run: python -u -m tests.api.fax_checkpoint_probe "$RUNNER_TEMP/probe" seven continue
       - name: Verify the resulting W6 copy in another process
-        if: always() && steps.download.outcome == 'success' && matrix.scenario == 'seven'
+        if: always() && ((steps.download.outcome == 'success' && matrix.scenario == 'seven') || (matrix.scenario == 'finish' && steps.timing.outcome == 'success'))
         run: python -u -m tests.api.fax_checkpoint_probe "$RUNNER_TEMP/probe" seven inspect
       - name: Preserve the diagnostic copy separately
-        if: always() && steps.download.outcome == 'success'
+        if: always() && (steps.download.outcome == 'success' || (matrix.scenario == 'finish' && steps.timing.outcome == 'success'))
         uses: actions/upload-artifact@v4
         with:
           name: fax-probe-${{ matrix.scenario }}-${{ github.run_id }}
           path: ${{ runner.temp }}/probe/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Capture the paused SQLite inputs before Execute in a separate fresh Run
+        if: matrix.scenario == 'capture'
+        run: python -u -m tests.api.fax_timing "$RUNNER_TEMP/live" capture "$RUNNER_TEMP/slots"
+      - name: Keep pre-command copies even on a missed deadline
+        if: always() && matrix.scenario == 'capture'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fax-before-slot-${{ github.run_id }}
+          path: ${{ runner.temp }}/slots/
           if-no-files-found: error
           retention-days: 7

@@ -1,5 +1,6 @@
 """Actual-row authority and suffix replay for independent native fork aggregates."""
 
+import codecs
 import hashlib
 import json
 from contextlib import contextmanager
@@ -337,9 +338,13 @@ def _remember_snapshot_refreshed_text(target, context, attrs):
 
 
 def load_unloaded_saved_v2_text(session, model):
-    """Load an unloaded Saved v2 ``payload_json`` without a SQLite value copy.
+    """Load a deferred Saved payload without a second SQLite value copy.
 
-    The ORM load of the column runs the SAME verified reader inside SQLite
+    For inline v1, only share the immutable string actually selected for the
+    physical signature of this very row in the same unchanged snapshot.
+    Never borrow the value of an ORM attribute or an earlier transaction.
+
+    For v2 the ORM load runs the SAME verified reader inside SQLite
     (``saved_v2_payload`` -> ``saved_v2_store.read_payload``) and then passes
     the complete text through SQLite as a value: encoded to UTF-8, copied by
     SQLite and decoded into a second Python string. A cold lineage walk loads
@@ -353,11 +358,9 @@ def load_unloaded_saved_v2_text(session, model):
     ``_remember_snapshot_refreshed_text``). Nothing is retained beyond what the
     ORM refresh retains, and no proof, digest or decoded value is granted.
 
-    Only a persistent, clean row whose text is not loaded, of a v2 Run, whose
-    actual stored value is a v2 envelope, inside a native read scope with a
-    clean unchanged snapshot. Everything else (v1, an inline/downgraded row, a
-    loaded or modified column, a pending writer, no scope) returns False and the
-    caller's ordinary ORM access decides. A reader failure invalidates the
+    Both paths require an unloaded column on a clean persistent row, inside
+    a native read scope with a clean unchanged snapshot. Otherwise the
+    ordinary ORM access decides. A v2 reader failure invalidates the
     snapshot and raises ``SavedV2IntegrityError`` as the SQL function does.
     """
     from sqlalchemy import select
@@ -381,6 +384,18 @@ def load_unloaded_saved_v2_text(session, model):
     if cache is None:
         return False
     revision_id = state_of.identity[0]
+    key = state_of.dict.get("run_id"), revision_id
+    if type(key[0]) is not str or state_of.dict.get("revision_id") != revision_id:
+        return False
+    connection, state = _connection_and_state(session)
+    if not saved_v2_store.run_is_v2(connection, key[0], saved_v2_store.snapshot_cache(connection, state)):
+        row = cache.get("physical_rows", {}).get(key)
+        if (row is None or (row[1], row[0]) != key or type(row[9]) is not str
+                or _physical_read_cache(session) is not cache):
+            return False
+        set_committed_value(model, "payload_json", row[9])
+        cache.setdefault("refreshed_texts", {})[key] = row[9]
+        return True
     actual = session.execute(select(BranchSavedRevisionModel.run_id, _raw_payload_column()).where(
         BranchSavedRevisionModel.revision_id == revision_id,
     )).first()
@@ -580,9 +595,11 @@ def assert_current_saved_row(session, revision):
 
 
 class StoredTextDigest:
-    """An actual Saved v2 text authenticated by its digest, not materialized.
+    """An actual Saved text authenticated by its digest, not materialized.
 
-    Stands in a physical row tuple for the exact ``payload_json`` text whose
+    Inline v1 uses the digest of every UTF-8 byte in this SQLite snapshot.
+
+    For v2 it stands in a physical row tuple for the ``payload_json`` text whose
     SHA-256 ``saved_v2_store.stored_text_sha256`` just bound to this row's actual
     envelope and the actual, re-hashed node bodies of the current snapshot. It is
     never equal to any string: a consumer that needs the characters must
@@ -634,14 +651,58 @@ def _remember_stored_text(read_cache, row, stored):
         saved_v2_store.remember_text_sha256(row[1], stored, row[9], digest)
 
 
-def read_physical_row(session, run_id, revision_id, read_cache):
+def _inline_dependency_row(session, connection, fields, where, cache):
+    """Hash the actual inline TEXT without retaining the lineage as strings.
+
+    Only used to compute dependency signatures. The ordinary reader still
+    supplies the exact text to a parser on any reference-hint miss. Its
+    length, digest and every metadata field must match (_materialized_row).
+    SQLite casts a TEXT literal to BLOB in the database encoding. This
+    checks for UTF-8 without a PRAGMA that would invalidate the snapshot.
+    """
+    from sqlalchemy import func, literal_column, select
+
+    from beta_engine.infrastructure.db.saved_v2_store import ENVELOPE_PREFIX
+
+    if (not hasattr(connection, "blobopen") or connection.text_factory is not str
+            or _physical_read_cache(session) is not cache):
+        return None
+    row = session.execute(select(
+        *fields[:9], literal_column("branch_saved_revisions.rowid"), fields[10],
+        func.typeof(_raw_payload_column()), literal_column("CAST('x' AS BLOB)"),
+    ).where(*where)).first()
+    # A before_cursor_execute hook can invalidate the snapshot (e.g. a
+    # storage limit PRAGMA). Discard the rowid and use the ordinary SELECT.
+    if (row is None or row[11] != "text" or row[12] != b"x"
+            or _physical_read_cache(session) is not cache):
+        return None
+    # The same read transaction pins both the rowid and the column bytes.
+    digest = hashlib.sha256()
+    decoder = codecs.getincrementaldecoder("utf-8")()
+    chars = 0
+    with connection.blobopen("branch_saved_revisions", "payload_json", row[9], readonly=True) as blob:
+        chunk_size = 1024 * 1024
+        chunk = blob.read(chunk_size)
+        if chunk.startswith(ENVELOPE_PREFIX.encode()):
+            return None  # the verified SQL reader rejects a v2 envelope here
+        while chunk:
+            digest.update(chunk)
+            chars += len(decoder.decode(chunk))
+            chunk = blob.read(chunk_size)
+        chars += len(decoder.decode(b"", final=True))
+    if _physical_read_cache(session) is not cache:
+        return None  # discard the digest, including after a transaction change
+    return (*row[:9], StoredTextDigest(digest.digest(), chars), row[10])
+
+
+def read_physical_row(session, run_id, revision_id, read_cache, *, dependency_only=False):
     """Actual physical fields of one Saved row in the current snapshot.
 
     For a Saved v2 row whose text digest this process already knows, the stored
     envelope is read and every node it reaches is re-fetched and re-hashed; the
     text itself is NOT materialized again and ``payload_json`` is represented by
-    a ``StoredTextDigest``. Every other row (unknown digest, v1) returns its
-    exactly materialized text, as before.
+    a ``StoredTextDigest``. A v1 dependency-only walk can compute that same
+    representation directly. All other cases materialize the full text.
     """
     from sqlalchemy import select
 
@@ -652,6 +713,10 @@ def read_physical_row(session, run_id, revision_id, read_cache):
              BranchSavedRevisionModel.revision_id == revision_id)
     connection, state = _connection_and_state(session)
     if not saved_v2_store.run_is_v2(connection, run_id, saved_v2_store.snapshot_cache(connection, state)):
+        if dependency_only and read_cache is not None:
+            row = _inline_dependency_row(session, connection, fields, where, read_cache)
+            if row is not None:
+                return row
         # v1: the stored value IS the text (the reader still rejects an envelope).
         actual = session.execute(select(*fields).where(*where)).first()
         return tuple(actual[:len(fields)]) if actual is not None else None
@@ -699,6 +764,8 @@ def _materialized_row(session, row, read_cache):
     from beta_engine.infrastructure.db import saved_v2_store
 
     connection, state = _connection_and_state(session)
+    if not saved_v2_store.run_is_v2(connection, row[1], saved_v2_store.snapshot_cache(connection, state)):
+        return (*row[:9], text, row[10])
     stored = session.execute(select(_raw_payload_column()).select_from(BranchSavedRevisionModel).where(
         BranchSavedRevisionModel.run_id == row[1],
         BranchSavedRevisionModel.revision_id == row[0],
@@ -1232,7 +1299,8 @@ def actual_dependency_signature(session, revision, *, repository=None):
         if row is None and read_cache is not None and key in read_cache.get("physical_rows", {}):
             row = read_cache["physical_rows"][key]
         if row is None:
-            row = read_physical_row(session, revision.run_id, revision_id, read_cache)
+            row = read_physical_row(session, revision.run_id, revision_id, read_cache,
+                                    dependency_only=repository is not None)
         if row is None:
             unreferenced[key] = (None, None)
         else:

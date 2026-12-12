@@ -12,6 +12,13 @@ extends the disposable history through 007. The W6 acceptance checks the
 remaining 008 block. Default preparation, release ranking and full-season
 acceptance remain open.
 
+The W4–W6 performance follow-up measures first and repeated GETs separately
+from Execute with inspection. Inline Saved dependencies now hash the actual
+SQLite text in chunks during dependency walks. Cold validation can share the
+same snapshot's physical text with the deferred ORM read. Every new snapshot
+still reads all ancestors. A recovered result after an HTTP timeout is only
+diagnostic evidence. The 120-second clean-run gate remains open.
+
 # Automatic Entry slot validation — draft for owner review
 
 The authoritative driver resolves all Saved prestart decisions at a selected

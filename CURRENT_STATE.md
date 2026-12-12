@@ -3323,3 +3323,35 @@ PR head, not presumed by this note.
   Sonar reported advisory Reliability C; Draft-skipped broader gates did not run.
   New candidate results belong to its exact-head checks, not this prior evidence.
 - [API, storage, retry contract and verification](docs/RUN_ARCHIVE_RESTORE_ADMIN_API_V1.md).
+
+
+## 12 December 2026 — CS/EN Admin metadata recovery controls
+
+- Draft #2055 continues verified feature head
+  `b17c4087b535f9454799883bd2b1a1c0c5cd4a6a`, retaining integrated
+  `buuk e3bddaf57ad44ecbe6836d25d87809dd7f4e63f9`. The prior head passed
+  449 critical backend, 80 preflight, 327 frontend, both archive Chromium jobs,
+  Cross-Run Chromium, CodeQL and CodeScene. Sonar reported advisory Reliability C.
+  These prior results are not a pass claim for this new candidate.
+- The Admin import page now offers explicit preparation for a full archive with
+  the same actual Run ID, pinned comparison, fresh CS/EN consent, replacement,
+  current return-preview and a separate confirmed return.
+- Compact API-scoped browser state retains original preparation bindings and
+  exact commands before any publishing/writing request. A short API-scoped Web
+  Lock serializes storage changes across tabs; a stale second tab cannot overwrite
+  the first pending command. Reload revokes unconfirmed consent; unresolved sent
+  commands retry unchanged without a File or a new review. Completed operation
+  evidence remains available for later explicit return.
+- Shared synchronous guards protect source changes, clear, cold import and copy
+  while recovery is in flight or uncertain. Known preparation rejections retain
+  their evidence and permit a new explicit preparation; publication uncertainty
+  is never interpreted as proof of DB rollback.
+- The existing full archive Chromium case adds genuine metadata replacement and
+  return with dirty Draft/preferences, two actual tabs contending for the native
+  storage lock, lost HTTP 201 responses, page reload, server process restart and
+  exact retry. Original full/custom/shared-history/
+  cross-Run scenarios, simulations and timeouts are retained.
+- Both source and target remain subject to the existing closed metadata profile.
+  This does not enable sporting/native/Task/checkpoint replacement or certify a
+  release. Final-head Actions logs own the new runtime evidence.
+- [Controls, persistence, browser proof and limits](docs/RUN_ARCHIVE_RESTORE_ADMIN_UI_V1.md).

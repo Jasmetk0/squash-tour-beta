@@ -22,9 +22,10 @@ Preparation, review and return-preview never write to the target database.
 First replacement and return retain their original transaction, immutable-ID
 reservation, global-lease, stale-target, audit and receipt guarantees.
 
-The CS/EN restoration controls are the next slice. Existing CS/EN comparison,
-copy and non-colliding cold import remain available. No Admin restoration browser
-flow is claimed by this API implementation.
+The [CS/EN restoration controls](RUN_ARCHIVE_RESTORE_ADMIN_UI_V1.md) now consume
+this API with durable pending commands and a real replacement/return browser
+scenario. Existing comparison, copy and non-colliding cold import remain
+available. Runtime PASS belongs to the exact final candidate's checks.
 
 ## Opaque operation storage
 
@@ -162,7 +163,7 @@ can therefore be resolved after restart, after later target changes, after retur
 or even after operation files are no longer available. A different audit, pin,
 mode or time under the same command ID is rejected.
 
-Before a future UI sends its first confirmation, it must durably retain the exact
+Before the Admin UI sends its first confirmation, it durably retains the exact
 operation ID and complete immutable request. A retry sends those same bytes and
 does not invent a new ID, audit label, reason or timestamp. Reopening an
 unconfirmed review starts with unchecked consent. Discovery metadata and a
@@ -194,7 +195,8 @@ python -m pytest tests/infrastructure/test_run_restore_operation_store.py tests/
 python -m pytest tests/infrastructure/test_run_restore_replacement.py tests/api/test_run_restore_replacement_api.py tests/domain/test_run_restore_command_receipt.py --maxfail=1 --durations=20
 ~~~
 
-Existing archive and cross-Run Chromium acceptance remain compatibility evidence
-for the available comparison/import/copy UI. The next step is explicit CS/EN
-metadata restoration controls with durable pending requests and real Chromium
-replacement/return/restart coverage on isolated databases.
+The [UI acceptance contract](RUN_ARCHIVE_RESTORE_ADMIN_UI_V1.md) extends the
+existing full archive Chromium flow with actual metadata replacement/return,
+reload, exact retry and cold process restart. Existing custom, shared-history
+and cross-Run acceptance remain compatibility evidence. The closed metadata
+profile and broader release gates are unchanged.

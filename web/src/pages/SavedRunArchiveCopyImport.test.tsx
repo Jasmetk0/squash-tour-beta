@@ -15,7 +15,10 @@ const mocks = vi.hoisted(()=>({
     constructor(message: string,readonly status: number,readonly code: string) {super(message)}
   }
 }))
-vi.mock('../api/runBranchArchiveImportPreview',()=>({...mocks,MAX_IMPORT_ARCHIVE_BYTES:128*1024*1024}))
+vi.mock('../api/runBranchArchiveImportPreview',async importOriginal=>({
+  ...await importOriginal<typeof import('../api/runBranchArchiveImportPreview')>(),
+  ...mocks,MAX_IMPORT_ARCHIVE_BYTES:128*1024*1024
+}))
 vi.mock('../api/runArchiveCopyImport',()=>({
   previewArchiveCopy:mocks.previewArchiveCopy,confirmArchiveCopy:mocks.confirmArchiveCopy
 }))

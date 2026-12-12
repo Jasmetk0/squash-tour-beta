@@ -60,6 +60,7 @@ def main() -> None:
     from tests.api.test_saved_revision_history_api import ApiServer, _request
     from tests.application.test_run_archive_metadata_copy_service import _full_export
     from web.acceptance.run_archive_standalone_copy_browser import exercise_standalone_copy
+    from web.acceptance.run_archive_restore_browser import exercise_metadata_restore
     from web.acceptance.run_archive_copy_browser import (
         CopyBrowserContext, create_copy_source, exercise_copy,
     )
@@ -439,6 +440,7 @@ def main() -> None:
 
             copy_evidence = None
             standalone_evidence = None
+            restore_evidence = None
             if not args.custom:
                 copy_evidence = exercise_copy(
                     page, copy_file, CopyBrowserContext(
@@ -452,12 +454,19 @@ def main() -> None:
                         restart=restart_backend,
                     ),
                 )
+                restore_evidence = exercise_metadata_restore(
+                    page, copy_file, copy_evidence["copied_run_id"], CopyBrowserContext(
+                        api=api, web=web, root=root, target=target_path,
+                        restart=restart_backend,
+                    ),
+                )
                 assert not errors, errors
                 assert not external, external
 
             (root / "evidence.json").write_text(json.dumps({
                 **({"independent_metadata_copy": copy_evidence} if copy_evidence else {}),
                 **({"independent_standalone_copy": standalone_evidence} if standalone_evidence else {}),
+                **({"confirmed_metadata_restore": restore_evidence} if restore_evidence else {}),
                 "source_run": run_id, "source_saved_head": saved_head,
                 "archive_sha256": hashlib.sha256(raw).hexdigest(),
                 "bytes": len(raw), "source_real_match": True,

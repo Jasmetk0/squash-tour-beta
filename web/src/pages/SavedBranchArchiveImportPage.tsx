@@ -10,6 +10,9 @@ import { formatApiError } from '../utils/apiErrors'
 import { SavedRunArchiveComparison } from './SavedRunArchiveComparison'
 import { SavedRunArchiveCopyImport } from './SavedRunArchiveCopyImport'
 import type { ArchiveCopyActivity } from './SavedRunArchiveCopyState'
+import {SavedRunArchiveRestoreImport} from './SavedRunArchiveRestoreImport'
+import {readRestorePending, restoreSnapshotLocksSource} from './SavedRunArchiveRestorePending'
+import {restoreActivityLocksSource, type RestoreActivity} from './SavedRunArchiveRestoreState'
 
 const texts = {
   cs: {
@@ -80,6 +83,10 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
   const [restoredRun,setRestoredRun] = useState<string | null>(null)
   const [copyActivity,setCopyActivity] = useState<ArchiveCopyActivity>('idle')
   const copyActivityRef = useRef<ArchiveCopyActivity>('idle')
+  const [restoreInitial] = useState(readRestorePending)
+  const [restoreActivity,setRestoreActivity] = useState<RestoreActivity>(() =>
+    restoreSnapshotLocksSource(restoreInitial) ? 'uncertain' : 'idle')
+  const restoreActivityRef = useRef<RestoreActivity>(restoreActivity)
   const pendingRestoreRef = useRef<ArchiveRestoreCommand | null>(null)
   const generation = useRef(0)
   const inFlight = useRef<AbortController | null>(null)
@@ -88,12 +95,31 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
     if (sourceGeneration !== undefined && sourceGeneration !== generation.current) return false
     if ((activity === 'preview' || activity === 'confirm') &&
         (sourceGeneration === undefined || inFlight.current || pendingRestoreRef.current ||
-          copyActivityRef.current === 'complete')) return false
+          copyActivityRef.current === 'complete' || restoreActivityLocksSource(restoreActivityRef.current))) return false
+    if (activity === 'complete') {
+      generation.current += 1
+      setConsent(false)
+    }
     copyActivityRef.current = activity
     setCopyActivity(activity)
     return true
   }, [])
+  const onRestoreActivity = useCallback((activity: RestoreActivity, sourceGeneration?: number): boolean => {
+    if (sourceGeneration !== undefined && sourceGeneration !== generation.current) return false
+    if (activity === 'read' || activity === 'write') {
+      if (inFlight.current || pendingRestoreRef.current) return false
+      if (['preview','confirm','uncertain'].includes(copyActivityRef.current)) return false
+    }
+    if (activity === 'complete') {
+      generation.current += 1
+      setConsent(false)
+    }
+    restoreActivityRef.current = activity
+    setRestoreActivity(activity)
+    return true
+  }, [])
   const copyLocksSource = ['preview','confirm','uncertain'].includes(copyActivity)
+  const restoreLocksSource = restoreActivityLocksSource(restoreActivity)
 
   useEffect(() => () => {
     generation.current += 1
@@ -102,6 +128,7 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
 
   const invalidate = (): boolean => {
     if (pendingRestoreRef.current || ['confirm','uncertain'].includes(copyActivityRef.current)) return false
+    if (restoreActivityLocksSource(restoreActivityRef.current)) return false
     generation.current += 1
     inFlight.current?.abort()
     inFlight.current = null
@@ -113,6 +140,7 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
     setPendingCommand(null)
     pendingRestoreRef.current = null
     onCopyActivity('idle')
+    onRestoreActivity('idle')
     setRestoredRun(null)
     return true
   }
@@ -124,7 +152,9 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
   const preview = async () => {
     if (!fileAllowed(file) || inFlight.current || pendingRestoreRef.current ||
         ['preview','confirm','uncertain'].includes(copyActivityRef.current)) return
+    if (restoreActivityLocksSource(restoreActivityRef.current)) return
     onCopyActivity('idle')
+    onRestoreActivity('idle')
     const exactFile = file!
     const current = ++generation.current
     const controller = new AbortController()
@@ -149,10 +179,12 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
     }
   }
   const data = reviewed?.file === file ? reviewed.preview : null
+  const sourceFresh = reviewed?.generation === generation.current
   const restore = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!file || !data?.can_restore || !consent || !operator.trim() || !reason.trim() ||
         inFlight.current || restoredRun || copyActivityRef.current !== 'idle' ||
+        restoreActivityRef.current !== 'idle' ||
         (!pendingRestoreRef.current && reviewed?.generation !== generation.current)) return
     const command = pendingRestoreRef.current ?? {
       commandId: crypto.randomUUID(), operatorLabel: operator.trim(), auditReason: reason.trim()
@@ -197,7 +229,7 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
     <div className="run-home-status-block">
       <label htmlFor="saved-branch-import-file">{l.file}</label>
       <input id="saved-branch-import-file" type="file" accept=".sqbranch"
-        aria-label={l.choose} disabled={busy !== null || pendingCommand !== null || copyLocksSource}
+        aria-label={l.choose} disabled={busy !== null || pendingCommand !== null || copyLocksSource || restoreLocksSource}
         onChange={event => {
           const picked = event.currentTarget.files?.[0] ?? null
           choose(picked)
@@ -205,10 +237,10 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
         }} />
       {file && <p className="status">{file.name} · {file.size.toLocaleString()} B</p>}
       <div className="actions">
-        <button type="button" disabled={!fileAllowed(file) || busy !== null || pendingCommand !== null || copyLocksSource}
+        <button type="button" disabled={!fileAllowed(file) || busy !== null || pendingCommand !== null || copyLocksSource || restoreLocksSource}
           onClick={() => void preview()}>{busy === 'preview' ? l.reviewing : l.review}</button>
         {(file || data || error || busy) && !pendingCommand &&
-          copyActivity !== 'confirm' && copyActivity !== 'uncertain' && <button type="button" onClick={() => {
+          copyActivity !== 'confirm' && copyActivity !== 'uncertain' && !restoreLocksSource && <button type="button" onClick={() => {
           if (invalidate()) setFile(null)
         }}>{l.clear}</button>}
       </div>
@@ -216,7 +248,7 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
     {busy === 'preview' && <p role="status">{l.loading}</p>}
     {error && <p role="alert" className="error">{error}</p>}
     {data && <section aria-label={l.title + ' result'}>
-      {!restoredRun && copyActivity !== 'complete' && <p role={data.can_restore ? 'status' : 'alert'}>
+      {sourceFresh && !restoredRun && <p role={data.can_restore ? 'status' : 'alert'}>
         {data.can_restore ? l.ready : l.blocked}</p>}
       <dl>
         <dt>{l.name}</dt><dd>{data.display_name} · <code>{data.run_id}</code></dd>
@@ -250,8 +282,8 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
       {restoredRun && <p role="status">
         {l.restored}{' '}<Link to={'/admin/runs/' + encodeURIComponent(restoredRun)}>{l.openRun}</Link>
       </p>}
-      {data.can_restore && !restoredRun && copyActivity !== 'complete' && <form onSubmit={restore}>
-        <fieldset disabled={busy !== null || pendingCommand !== null || copyActivity !== 'idle'}>
+      {data.can_restore && !restoredRun && copyActivity !== 'complete' && (sourceFresh || pendingCommand !== null) && <form onSubmit={restore}>
+        <fieldset disabled={busy !== null || pendingCommand !== null || copyActivity !== 'idle' || restoreActivity !== 'idle'}>
           <legend>{l.confirmHeading}</legend>
           <label>{l.operator}{' '}<input value={operator} required maxLength={160}
             onChange={event => setOperator(event.target.value)} /></label>
@@ -261,14 +293,19 @@ export function SavedBranchArchiveImportPage(): JSX.Element {
             onChange={event => setConsent(event.target.checked)} /> {l.consent}</label>
         </fieldset>
         {pendingCommand && busy === null && <p className="status">{l.retryHint}</p>}
-        <button type="submit" disabled={busy !== null || copyActivity !== 'idle' || !consent || !operator.trim() || !reason.trim()}>
+        <button type="submit" disabled={busy !== null || copyActivity !== 'idle' || restoreActivity !== 'idle' || !consent || !operator.trim() || !reason.trim()}>
           {busy === 'restore' ? l.restoring : pendingCommand ? l.retry : l.restore}
         </button>
       </form>}
       {file && !restoredRun && <SavedRunArchiveCopyImport
         key={data.archive_digest + ':' + data.preview_fingerprint + ':' + reviewed?.generation}
-        file={file} source={data} disabled={busy !== null || pendingCommand !== null}
+        file={file} source={data} disabled={busy !== null || pendingCommand !== null || restoreLocksSource || !sourceFresh}
         onActivity={activity => onCopyActivity(activity,reviewed?.generation)}/>}
     </section>}
+    <SavedRunArchiveRestoreImport
+      initial={restoreInitial} sourceEpoch={generation.current}
+      source={sourceFresh && file && data ? {file, preview: data, generation: reviewed!.generation} : null}
+      disabled={busy !== null || pendingCommand !== null || copyLocksSource}
+      onActivity={onRestoreActivity}/>
   </section>
 }

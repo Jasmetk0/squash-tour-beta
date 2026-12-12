@@ -6,8 +6,10 @@ The implementation was verified on archive head
 `a0a20534ad274cb213b19eb31d0910f9631de1e7` over `buuk 0c9ef125`.
 Integrated head `e7e0560f8954f83bca9d9eb235f84a2fd0e2a49f` also passed
 Fast CI (80 preflight, 360 critical backend and 327 frontend cases), archive and
-cross-Run Chromium acceptance, CodeQL and CodeScene. The next iteration adds
-the server-owned Admin API; its own execution results belong to its exact head.
+cross-Run Chromium acceptance, CodeQL and CodeScene. API head
+`b17c4087b535f9454799883bd2b1a1c0c5cd4a6a` subsequently passed 449 critical
+backend, 80 preflight and 327 frontend cases and the same browser/code gates.
+The current UI iteration's execution evidence belongs to its own exact head.
 Product authority: Master §24.2. The manual-pair diagnostic from #2087 and
 W30 tooling from #2093 are integrated unchanged; this feature does not
 implement their player or sporting flows.
@@ -22,7 +24,8 @@ The preparation remains read-only and its own `can_replace=false` and
 
 The [server-owned Admin HTTP API](RUN_ARCHIVE_RESTORE_ADMIN_API_V1.md) now
 exposes explicit preparation, pinned review, confirmation, return-preview and
-return. CS/EN restoration controls remain the next slice. Existing CS/EN archive
+return. The [CS/EN Admin controls](RUN_ARCHIVE_RESTORE_ADMIN_UI_V1.md) retain
+pending requests across reload and consume these endpoints. Existing archive
 comparison, independent copy and non-colliding import remain available. Sporting, native, Task, legacy,
 checkpoint and unrecognized state are outside this replacement profile.
 The production profile is `metadata_existing_run_restore.v1`.
@@ -174,11 +177,12 @@ Saved/audit guards. These contracts are not simulated power-loss guarantees.
 python -m pytest tests/infrastructure/test_run_restore_replacement.py tests/api/test_run_restore_replacement_api.py tests/domain/test_run_restore_command_receipt.py --maxfail=1 --durations=20
 ~~~
 
-Execution evidence belongs to the exact final-head Actions logs. Existing full/
-custom, shared-history and cross-Run Chromium acceptance remain regression
-checks; they do not establish the still-pending CS/EN restoration flow.
+Execution evidence belongs to the exact final-head Actions logs. The full
+archive Chromium case now also exercises the CS/EN metadata replacement and
+return controls, including reload and real server process restart; existing
+custom, shared-history and cross-Run scenarios remain regression evidence.
+The [UI contract](RUN_ARCHIVE_RESTORE_ADMIN_UI_V1.md) distinguishes those real
+flows from mocked client/component tests.
 
-Next: connect the implemented Admin API to CS/EN controls, retaining the exact
-pending consent request across reload and adding real browser replacement/return
-acceptance. Broader sporting/native histories require their own faithful adapter
+Broader sporting/native histories still require their own faithful adapter
 and recovery evidence before this profile may accept them.

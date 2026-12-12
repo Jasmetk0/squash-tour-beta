@@ -1,8 +1,20 @@
-import {act,fireEvent,render,screen,within} from '@testing-library/react'
+import {act,fireEvent,render,screen,waitFor,within} from '@testing-library/react'
 import {MemoryRouter} from 'react-router-dom'
-import {beforeEach,describe,expect,it,vi} from 'vitest'
+import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest'
 import {SavedBranchArchiveImportPage} from './SavedBranchArchiveImportPage'
 import type {SameRunArchiveComparison} from '../api/runBranchArchiveComparison'
+import {previewArchiveCopy} from '../api/runArchiveCopyImport'
+import type {ArchiveCopyPreview} from '../api/runArchiveCopyContract'
+import {RESTORE_PENDING_KEY, parseRestorePending} from './SavedRunArchiveRestorePending'
+import {stubRestoreStorageLocks} from '../test/runRestoreStorageLocks'
+import type {
+  RunRestoreBinding, RunRestoreConfirmRequest, RunRestorePreparation, RunRestoreReturnRequest
+} from '../api/runRestoreOperationsContract'
+import {
+  restoreBindingFixture, restoreConfirmRequest, restoreFile, restoreNonce,
+  restorePreparation, restorePrepareRequest, restoreReceipt, restoreReturnPreview,
+  restoreSourcePreview
+} from '../test/runRestoreFixtures'
 
 const mocks=vi.hoisted(()=>({
   language:'en' as 'en' | 'cs',
@@ -11,8 +23,16 @@ const mocks=vi.hoisted(()=>({
     constructor(message:string,readonly status:number,readonly code:string) { super(message) }
   }
 }))
-vi.mock('../api/runBranchArchiveImportPreview',()=>({
+vi.mock('../api/runBranchArchiveImportPreview',async importOriginal=>({
+  ...await importOriginal<typeof import('../api/runBranchArchiveImportPreview')>(),
   ...mocks,MAX_IMPORT_ARCHIVE_BYTES:128*1024*1024
+}))
+const restoreMocks=vi.hoisted(()=>({
+  prepareRunRestore:vi.fn(),reviewRunRestore:vi.fn(),confirmRunRestore:vi.fn(),
+  previewRunRestoreReturn:vi.fn(),returnRunRestoreBackup:vi.fn(),newRunRestoreCommandId:vi.fn()
+}))
+vi.mock('../api/runRestoreOperations',async importOriginal=>({
+  ...await importOriginal<typeof import('../api/runRestoreOperations')>(),...restoreMocks
 }))
 vi.mock('../api/runArchiveCopyImport',()=>({previewArchiveCopy:vi.fn(),confirmArchiveCopy:vi.fn()}))
 vi.mock('../i18n/LanguageContext',()=>({useLanguage:()=>({language:mocks.language})}))
@@ -67,9 +87,24 @@ const select=(name='world.sqbranch')=>{
 describe('Admin archive preview and restore',()=>{
   beforeEach(()=>{
     vi.resetAllMocks()
+    localStorage.clear()
+    stubRestoreStorageLocks()
+    vi.spyOn(crypto,'randomUUID').mockReturnValue(restoreNonce as ReturnType<Crypto['randomUUID']>)
+    restoreMocks.newRunRestoreCommandId.mockReturnValue(restoreConfirmRequest().command_id)
+    restoreMocks.prepareRunRestore.mockResolvedValue(restorePreparation())
+    restoreMocks.reviewRunRestore.mockResolvedValue(restorePreparation())
+    restoreMocks.confirmRunRestore.mockImplementation(async (binding:RunRestoreBinding,request:RunRestoreConfirmRequest)=>
+      restoreReceipt(request,binding))
+    restoreMocks.previewRunRestoreReturn.mockResolvedValue(restoreReturnPreview())
+    restoreMocks.returnRunRestoreBackup.mockImplementation(async (binding:RunRestoreBinding,request:RunRestoreReturnRequest)=>
+      restoreReceipt(request,binding))
     mocks.language = 'en'
     mocks.previewSavedBranchImport.mockResolvedValue(answer)
     mocks.confirmSavedBranchImport.mockResolvedValue(undefined)
+  })
+  afterEach(()=>{
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
   it('never contacts the backend before explicit preview or restores before consent',async()=>{
     mount()
@@ -230,4 +265,193 @@ describe('Admin archive preview and restore',()=>{
     expect(await screen.findByRole('button',{name:'Restore Run'})).toBeDisabled()
     expect(mocks.confirmSavedBranchImport).toHaveBeenCalledTimes(1)
   })
+
+  const restorePanel = () => screen.getByRole('region',{name:'Restore existing Run'})
+  const restorePrepareLabel = 'Prepare backup and restore review'
+  const restoreConsentLabel = 'I confirm replacing this Run from the reviewed archive.'
+  function delayed<T>() {
+    let resolve!: (value:T)=>void
+    let reject!: (reason:Error)=>void
+    const promise = new Promise<T>((accept,decline)=>{resolve=accept;reject=decline})
+    return {promise,resolve,reject}
+  }
+  function selectRestoreFile(file=restoreFile()) {
+    fireEvent.change(screen.getByLabelText('Select an archive up to 128 MiB'),{target:{files:[file]}})
+    return file
+  }
+  async function reviewSameRunSource() {
+    mocks.previewSavedBranchImport.mockResolvedValueOnce(restoreSourcePreview())
+    const view = mount()
+    const file = selectRestoreFile()
+    fireEvent.click(screen.getByRole('button',{name:'Validate archive and conflicts'}))
+    const panel = await screen.findByRole('region',{name:'Restore existing Run'})
+    return {view,file,panel}
+  }
+  async function prepareExistingRun() {
+    const source = await reviewSameRunSource()
+    fireEvent.click(within(source.panel).getByRole('button',{name:restorePrepareLabel}))
+    const consent = await within(source.panel).findByRole('checkbox',{name:restoreConsentLabel})
+    await waitFor(()=>expect(consent).toBeEnabled())
+    return source
+  }
+  function consentToExistingRestore(panel:HTMLElement) {
+    const request = restoreConfirmRequest()
+    fireEvent.change(within(panel).getByLabelText('Restore operator name'),{target:{value:request.operator_label}})
+    fireEvent.change(within(panel).getByLabelText('Restore reason'),{target:{value:request.audit_reason}})
+    fireEvent.click(within(panel).getByRole('checkbox',{name:restoreConsentLabel}))
+  }
+
+  it.each(['en','cs'] as const)('never offers full-Run replacement or foreign history for a name-only collision in %s',async language=>{
+    mocks.language = language
+    const source = restoreSourcePreview()
+    mocks.previewSavedBranchImport.mockResolvedValueOnce({
+      ...source, conflicts:[{code:'run_name_exists',identity:source.display_name,area:'runs'}],
+      same_run_comparison:{...source.same_run_comparison,run_id:'foreign-run'}
+    })
+    mount()
+    select()
+    const labels = language === 'cs' ? {
+      validate:'Ověřit archiv a konflikty',panel:'Obnova existujícího Runu',
+      prepare:'Připravit zálohu a náhled obnovy',comparison:'Porovnání uložených větví stejného Runu',
+      copy:'Zkontrolovat kopii'
+    } : {
+      validate:'Validate archive and conflicts',panel:'Restore existing Run',
+      prepare:restorePrepareLabel,comparison:'Saved Branch comparison for the same Run',copy:'Preview copy'
+    }
+    fireEvent.click(screen.getByRole('button',{name:labels.validate}))
+    await screen.findByText(/run_name_exists/)
+    expect(screen.queryByRole('region',{name:labels.panel})).not.toBeInTheDocument()
+    expect(screen.queryByRole('button',{name:labels.prepare})).not.toBeInTheDocument()
+    expect(screen.queryByRole('region',{name:labels.comparison})).not.toBeInTheDocument()
+    expect(screen.queryByText('newer')).not.toBeInTheDocument()
+    expect(screen.getByRole('button',{name:labels.copy})).toBeEnabled()
+    expect(restoreMocks.prepareRunRestore).not.toHaveBeenCalled()
+    expect(restoreMocks.reviewRunRestore).not.toHaveBeenCalled()
+    expect(restoreMocks.confirmRunRestore).not.toHaveBeenCalled()
+  })
+
+  it('prepares an existing same-ID full Run only after explicit action and still requires fresh consent',async()=>{
+    const {file,panel} = await reviewSameRunSource()
+    expect(restoreMocks.prepareRunRestore).not.toHaveBeenCalled()
+    expect(restoreMocks.confirmRunRestore).not.toHaveBeenCalled()
+    fireEvent.click(within(panel).getByRole('button',{name:restorePrepareLabel}))
+    const consent = await within(panel).findByRole('checkbox',{name:restoreConsentLabel})
+    expect(consent).not.toBeChecked()
+    expect(within(panel).getByRole('button',{name:'Restore existing Run'})).toBeDisabled()
+    expect(restoreMocks.prepareRunRestore).toHaveBeenCalledTimes(1)
+    expect(restoreMocks.prepareRunRestore.mock.calls[0].slice(0,2)).toEqual([file,restorePrepareRequest()])
+    expect(parseRestorePending(localStorage.getItem(RESTORE_PENDING_KEY)!)).toMatchObject({
+      stage:'review',binding:restoreBindingFixture()
+    })
+    expect(restoreMocks.confirmRunRestore).not.toHaveBeenCalled()
+    expect(previewArchiveCopy).not.toHaveBeenCalled()
+    expect(mocks.confirmSavedBranchImport).not.toHaveBeenCalled()
+  })
+
+  it('blocks stale Copy and file handlers synchronously when preparation starts in the same act',async()=>{
+    const pending = delayed<RunRestorePreparation>()
+    restoreMocks.prepareRunRestore.mockReturnValueOnce(pending.promise)
+    const {file,panel} = await reviewSameRunSource()
+    const prepare = within(panel).getByRole('button',{name:restorePrepareLabel})
+    const copy = screen.getByRole('button',{name:'Preview copy'})
+    const picker = screen.getByLabelText('Select an archive up to 128 MiB')
+    act(()=>{
+      fireEvent.click(prepare)
+      fireEvent.click(copy)
+      fireEvent.change(picker,{target:{files:[restoreFile('replacement.sqbranch')]}})
+    })
+    await waitFor(()=>expect(restoreMocks.prepareRunRestore).toHaveBeenCalledTimes(1))
+    expect(restoreMocks.prepareRunRestore.mock.calls[0][0]).toBe(file)
+    expect(previewArchiveCopy).not.toHaveBeenCalled()
+    expect(picker).toBeDisabled()
+    expect(copy).toBeDisabled()
+    expect(screen.queryByRole('button',{name:'Clear review'})).not.toBeInTheDocument()
+    expect(screen.queryByText(/replacement\.sqbranch/)).not.toBeInTheDocument()
+    await act(async()=>{pending.resolve(restorePreparation())})
+    await within(panel).findByRole('checkbox',{name:restoreConsentLabel})
+    expect(previewArchiveCopy).not.toHaveBeenCalled()
+    expect(mocks.previewSavedBranchImport).toHaveBeenCalledTimes(1)
+  })
+
+  it('blocks stale restore preparation synchronously while a Copy preview owns the parent lock',async()=>{
+    const pending = delayed<ArchiveCopyPreview>()
+    vi.mocked(previewArchiveCopy).mockReturnValueOnce(pending.promise)
+    const {panel} = await reviewSameRunSource()
+    const prepare = within(panel).getByRole('button',{name:restorePrepareLabel})
+    const copy = screen.getByRole('button',{name:'Preview copy'})
+    act(()=>{
+      fireEvent.click(copy)
+      fireEvent.click(prepare)
+    })
+    expect(previewArchiveCopy).toHaveBeenCalledTimes(1)
+    expect(restoreMocks.prepareRunRestore).not.toHaveBeenCalled()
+    expect(prepare).toBeDisabled()
+    expect(screen.getByLabelText('Select an archive up to 128 MiB')).toBeDisabled()
+    await act(async()=>{pending.reject(new Error('Copy review stopped'))})
+    await within(screen.getByRole('region',{name:'Import as copy'})).findByText('Copy review stopped')
+    expect(within(panel).getByRole('button',{name:restorePrepareLabel})).toBeEnabled()
+    expect(restoreMocks.prepareRunRestore).not.toHaveBeenCalled()
+  })
+
+  it('keeps lost-confirm source controls locked and replays persisted JSON after remount without a File',async()=>{
+    let retainedAtPost:string|null = null
+    restoreMocks.confirmRunRestore.mockImplementationOnce(async()=>{
+      retainedAtPost = localStorage.getItem(RESTORE_PENDING_KEY)
+      throw new Error('Connection lost after commit')
+    })
+    const {view,panel} = await prepareExistingRun()
+    consentToExistingRestore(panel)
+    fireEvent.click(within(panel).getByRole('button',{name:'Restore existing Run'}))
+    await waitFor(()=>expect(within(panel).getByRole('button',{name:'Retry the original command'})).toBeEnabled())
+    expect(retainedAtPost).not.toBeNull()
+    const retained = parseRestorePending(retainedAtPost!)
+    if (retained.stage !== 'confirm') throw new Error('Confirmation must be durable before its POST.')
+    const exactBody = JSON.stringify(retained.request)
+    expect(retained.binding).toEqual(restoreBindingFixture())
+    expect(JSON.stringify(restoreMocks.confirmRunRestore.mock.calls[0][1])).toBe(exactBody)
+    expect(screen.getByLabelText('Select an archive up to 128 MiB')).toBeDisabled()
+    expect(screen.queryByRole('button',{name:'Clear review'})).not.toBeInTheDocument()
+    expect(screen.getByRole('button',{name:'Preview copy'})).toBeDisabled()
+    expect(screen.queryByRole('link',{name:'Open restored Run'})).not.toBeInTheDocument()
+    view.unmount()
+    mount()
+    const resumed = restorePanel()
+    const retry = within(resumed).getByRole('button',{name:'Retry the original command'})
+    expect(screen.getByLabelText('Select an archive up to 128 MiB')).toBeDisabled()
+    expect(within(resumed).queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.queryByText(/world\.sqbranch/)).not.toBeInTheDocument()
+    expect(restoreMocks.prepareRunRestore).toHaveBeenCalledTimes(1)
+    expect(restoreMocks.reviewRunRestore).not.toHaveBeenCalled()
+    expect(restoreMocks.confirmRunRestore).toHaveBeenCalledTimes(1)
+    fireEvent.click(retry)
+    expect(await within(resumed).findByRole('link',{name:'Open restored Run'})).toHaveAttribute('href','/admin/runs/run')
+    expect(restoreMocks.confirmRunRestore).toHaveBeenCalledTimes(2)
+    expect(restoreMocks.confirmRunRestore.mock.calls[1][0]).toEqual(retained.binding)
+    expect(JSON.stringify(restoreMocks.confirmRunRestore.mock.calls[1][1])).toBe(exactBody)
+    expect(restoreMocks.prepareRunRestore).toHaveBeenCalledTimes(1)
+    expect(restoreMocks.reviewRunRestore).not.toHaveBeenCalled()
+  })
+
+  it('revokes an unconfirmed restore when the source changes, including its stale submit handler',async()=>{
+    const {panel} = await prepareExistingRun()
+    consentToExistingRestore(panel)
+    const confirm = within(panel).getByRole('button',{name:'Restore existing Run'})
+    expect(confirm).toBeEnabled()
+    const form = confirm.closest('form')
+    if (!form) throw new Error('Expected the actual recovery confirmation form.')
+    const picker = screen.getByLabelText('Select an archive up to 128 MiB')
+    act(()=>{
+      fireEvent.change(picker,{target:{files:[restoreFile('different-source.sqbranch')]}})
+      fireEvent.submit(form)
+    })
+    await waitFor(()=>expect(within(panel).queryByRole('checkbox',{name:restoreConsentLabel})).not.toBeInTheDocument())
+    expect(screen.getByText(/different-source\.sqbranch/)).toBeInTheDocument()
+    expect(within(panel).queryByRole('button',{name:'Restore existing Run'})).not.toBeInTheDocument()
+    expect(within(panel).getByRole('button',{name:'Refresh restore review'})).toBeEnabled()
+    expect(restoreMocks.prepareRunRestore).toHaveBeenCalledTimes(1)
+    expect(restoreMocks.reviewRunRestore).not.toHaveBeenCalled()
+    expect(restoreMocks.confirmRunRestore).not.toHaveBeenCalled()
+    expect(mocks.confirmSavedBranchImport).not.toHaveBeenCalled()
+  })
+
 })

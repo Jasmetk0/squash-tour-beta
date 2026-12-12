@@ -3,6 +3,9 @@
 This slice continues the last verified acceptance head
 e599a29b6eefae7521d845b8a8607fd99f2e4746 (#2087), which includes
 buuk 8d86164a658bda191a5a1391fe7c390316a2f3cc.
+The candidate also integrates buuk cdf0f832e8b98accaf49d9bae0df9054045fac52, the merge
+of #2053's exact played-Edition auditor. The FAX audit command now requires the
+reviewed Edition plan; its execution remains pending.
 The previous artifact proves 9 passed / 16 pending / 6 blocked at that head.
 It does not prove execution of this new layer.
 

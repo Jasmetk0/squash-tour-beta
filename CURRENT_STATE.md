@@ -3,6 +3,9 @@
 This slice continues #2087 at
 e599a29b6eefae7521d845b8a8607fd99f2e4746, including
 buuk 8d86164a658bda191a5a1391fe7c390316a2f3cc.
+The candidate also integrates buuk cdf0f832e8b98accaf49d9bae0df9054045fac52 (#2053's exact
+played-Edition auditor). Its command mapping now includes the reviewed plan;
+no FAX execution PASS follows from that merge.
 The previous exact-head matrix is 9 passed / 16 pending / 6 blocked.
 The new isolated W30 driver uses four players, actual sporting work and every
 observed week, explicit Saved W30, a cold process restart before Season

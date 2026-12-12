@@ -1,0 +1,63 @@
+name: fax-regular-and-cutoff-eeb0e0c7
+on:
+  push:
+    branches: ['diagnostic/fax-regular-and-cutoff-eeb0e0c7']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: .github/requirements/fast-ci-linux.lock.txt
+      - name: Install locked test environment
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Verify
+        run: |
+          GITHUB_EVENT_NAME=fax_reference_preparation python -m pytest -v --disable-warnings --durations=6 \
+            tests/application/test_fax_finals_notice.py tests/application/test_pre_alpha_fax_finals_race.py \
+            tests/application/test_pre_alpha_fax_reference_finals.py \
+            tests/api/test_pre_alpha_fax_reference_finals_api.py \
+            tests/api/test_prestart_draw_adoption.py \
+            tests/domain/test_native_canonical_knockout_contracts.py \
+            tests/application/test_calendar_tour_season_summary.py \
+            tests/application/test_pre_alpha_fax_prestart_review.py \
+            tests/application/test_pre_alpha_fax_reference_materialization.py \
+            tests/domain/test_fax_opening_slot_plans.py tests/infrastructure/test_fax_saved_draw_origin.py \
+            tests/application/test_fax_reference_entry_schedule.py tests/application/test_pre_alpha_fax_acceptance_calendar_source.py
+  audit-w4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    env:
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: .github/requirements/fast-ci-linux.lock.txt
+      - name: Install locked test environment
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Read the synthetic 004 acceptance artifact on c454f401a
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: fax-native-following-48969981506
+          run-id: 48969981506
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/approved004
+      - name: Verify
+        run: |
+          python -m read_fax_w4 "$RUNNER_TEMP/approved004"

@@ -11,6 +11,7 @@ from beta_engine.application.prestart_entry_timing import planned_opening
 from beta_engine.application.season_entry_list_service import SeasonEntryListService
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
 from beta_engine.core import DeterministicRng, SeedScope
+from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.calendar.season_weeks import age_at_calendar_position
 from beta_engine.domain.entries import EntryEngine, EntryTarget
 from beta_engine.domain.players.calendar_lifecycle import (
@@ -27,7 +28,10 @@ from beta_engine.domain.run_packages import (
     PackageType,
     canonical_hash,
 )
-from beta_engine.domain.tournaments.edition_entry_timing import resolve_entry_timing
+from beta_engine.domain.tournaments.edition_entry_timing import (
+    PrestartEntryTiming,
+    resolve_entry_timing,
+)
 from beta_engine.domain.tournaments.prestart_entry import (
     ANNOUNCEMENT,
     PUBLICATION,
@@ -44,6 +48,48 @@ from beta_engine.domain.tournaments.prestart_participation import (
 
 CALENDAR = "calendar-2000-2001"
 HISTORY = "fax-opening-history-v1"
+
+
+# Separate, owner-approved opt-in for a fresh test Run. Never extend the v1
+# fixture or infer this plan merely from an Edition's place on the calendar.
+_FOLLOWING_V1 = {
+    "schema_version": "fax_test_following.v1",
+    "approval": "Radim 2026-12-12, fresh disposable copy only",
+    "editions": {
+        "FAX-ACCEPT-WT-003": {
+            "notice": 30,
+            "main": 31,
+            "draw": 1,
+            "play": 2,
+            "category": "GOLD",
+        },
+        "FAX-ACCEPT-WT-004": {
+            "notice": 31,
+            "main": 32,
+            "draw": 2,
+            "play": 3,
+            "category": "PLATINUM",
+        },
+    },
+}
+
+
+FOLLOWING = {
+    **_FOLLOWING_V1,
+    "schema_version": "fax_test_following.v2",
+    "entry_availability": "automatic_retirement_at_play.v1",
+}
+
+
+def following_plan(packages):
+    for version in packages.package_versions:
+        if version.package_id == HISTORY and "following" in version.provenance:
+            stored = canonical_hash(version.provenance["following"])
+            for plan in (FOLLOWING, _FOLLOWING_V1):
+                if stored == canonical_hash(plan):
+                    return plan
+            raise ValueError("Unreviewed following FAX schedule")
+    return None
 
 
 def document(name, records, provenance, *, scope="entry_history"):
@@ -65,21 +111,53 @@ def document(name, records, provenance, *, scope="entry_history"):
     )
 
 
-def opening_events(packages, play):
+def opening_events(packages, play, *, following=False):
     plan = opening_plan_for(packages, CALENDAR)
     if not plan or play.ordinal != 0:
         raise ValueError("Missing reviewed FAX opening")
     calendar = CalendarPackageRunAdapter.project_calendar(
         packages, package_id=CALENDAR
     ).calendar
-    for eid in plan["edition_ids"]:
+    extra = FOLLOWING["editions"] if following else {}
+    for eid in [*plan["edition_ids"], *extra]:
         (entity,) = [
             e
             for e in packages.entities
             if e.source_package_id == CALENDAR and e.source_entity_id == eid
         ]
         (event,) = [e for e in calendar.events if e.event_id == eid]
-        yield event, entity, planned_opening(packages, entity, play)
+        if eid not in extra:
+            yield event, entity, planned_opening(packages, entity, play)
+            continue
+        row = extra[eid]
+        if (
+            event.season != plan["season"]
+            or event.category != row["category"]
+            or event.start_season_week != row["play"]
+            or event.end_season_week != row["play"]
+            or event.calendar_year != plan["calendar_year"]
+            or event.year_week != plan["play_year_week"] + row["play"] - 1
+            or event.wild_cards != 2
+            or event.qualifier_spots != 4
+            or event.ranking_status != "ranked"
+            or (event.main_draw_size, event.qualification_draw_size)
+            != ((24, 16) if row["category"] == "GOLD" else (32, 24))
+        ):
+            raise ValueError("Changed following test Edition")
+        yield (
+            event,
+            entity,
+            PrestartEntryTiming(
+                schema_version="prestart_entry_timing.v1",
+                announcement=entry_position(
+                    play.calendar, row["notice"] - plan["play_year_week"]
+                ),
+                main_open=entry_position(
+                    play.calendar, row["main"] - plan["play_year_week"]
+                ),
+                draw=entry_position(play.calendar, row["draw"] - 1),
+            ),
+        )
 
 
 def _professionals(world, life):
@@ -134,8 +212,8 @@ def _professionals(world, life):
     return pros
 
 
-def initial_publication(life, pros, dates):
-    """No played results or previous rank. NR is the complement of the eligible roster."""
+def initial_publication(life, pros, dates, previous=None):
+    """No played results. Preserve prior positions for the next weekly tie-break. NR is the complement of the eligible roster."""
     cutoff = dates["default_ranking_completed_week"]
     policy = OfficialRankingPolicy(policy_id="fax-opening-zero-best15.v1", best_n=15)
     eligible = [
@@ -147,16 +225,26 @@ def initial_publication(life, pros, dates):
         raise ValueError(
             "Opening classification needs distinct Saved professional tokens"
         )
-    ranked = sorted(eligible, key=lambda p: ranking_order_key(p, (), {}, policy.best_n))
+    ranks = {}
+    if previous:
+        if previous.effective != cutoff or previous.policy != policy:
+            raise ValueError("Missing immediately preceding test publication")
+        ranks = {r.player_id: r.rank for r in previous.rows}
+    label = dates["ranking_publication_week"].year_week
+    ranked = sorted(
+        eligible, key=lambda p: ranking_order_key(p, (), ranks, policy.best_n)
+    )
     source = {
         "schema_version": "fax_official_zero_source.v1",
-        "record_id": "fax-official-source",
+        "record_id": f"fax-official-source-{label}"
+        if previous
+        else "fax-official-source",
         "run_id": life.run_id,
         "branch_id": life.branch_id,
         "completed_through": cutoff.model_dump(mode="json"),
         "policy": policy.model_dump(mode="json"),
         "results": [],
-        "previous": None,
+        "previous": previous.fingerprint if previous else None,
         "roster": [
             {
                 "player_id": p.player_id,
@@ -168,7 +256,7 @@ def initial_publication(life, pros, dates):
     }
     return source, OfficialPublication(
         schema_version=PUBLICATION,
-        record_id="fax-official-yw31",
+        record_id=f"fax-official-yw{label}",
         run_id=life.run_id,
         branch_id=life.branch_id,
         provenance="Approved disposable FAX zero baseline, Official ordering, no results or Race points",
@@ -183,12 +271,16 @@ def initial_publication(life, pros, dates):
     )
 
 
-def participation(life, player, notice, at, kind, source, publication):
+def participation(life, player, notice, at, kind, source, publication_fingerprint):
     return PrestartParticipation(
         schema_version=PARTICIPATION,
         run_id=life.run_id,
         branch_id=life.branch_id,
-        record_id=f"{kind}-{player.player_id}",
+        record_id=(
+            f"{notice.event_id}-{kind}-{player.player_id}"
+            if notice.event_id in FOLLOWING["editions"]
+            else f"{kind}-{player.player_id}"
+        ),
         event_id=notice.event_id,
         player_id=player.player_id,
         action=kind,
@@ -197,10 +289,22 @@ def participation(life, player, notice, at, kind, source, publication):
         provenance="Disposable FAX opening " + kind,
         source_fingerprint=canonical_hash(source),
         announcement_fingerprint=notice.fingerprint,
-        known_publication_fingerprint=publication.fingerprint if publication else None,
+        known_publication_fingerprint=publication_fingerprint,
         policy_fingerprint=canonical_hash(life.policy.model_dump(mode="json")),
         generation_fingerprint=player.source_generation_fingerprint,
     )
+
+
+def _active_at_play(player, event, calendar, policy):
+    """Master §12. Use only the known birthday, event date and policy."""
+    age = age_at_calendar_position(
+        birth_year=player.birth_year,
+        birth_year_week=player.birth_year_week,
+        calendar_year=event.calendar_year,
+        year_week=event.year_week,
+        weeks_per_calendar_year=calendar.weeks_per_year,
+    )
+    return age < policy.automatic_retirement_age
 
 
 def _window(
@@ -215,8 +319,11 @@ def _window(
     target,
     already,
     publication,
+    *,
+    check_retirement,
 ):
     """One commitment at most. Break simultaneous choices by Entry score then event ID."""
+    publication_fingerprint = publication.fingerprint if publication else None
     adapter = SeasonEntryListService
     templates = {e.event_id: adapter._template_from_event_snapshot(e) for e in events}
     generators = {
@@ -251,7 +358,17 @@ def _window(
             )
             for e in events
         ]
-        interested = [d for d in choices if d.target == target]
+        # Keep the original draws from the Entry RNG for the rest of the
+        # population. Filter before committing, including the pool for WCs.
+        interested = [
+            decision
+            for event, decision in zip(events, choices, strict=True)
+            if decision.target == target
+            and (
+                not check_retirement
+                or _active_at_play(player, event, at.calendar, life.policy)
+            )
+        ]
         if interested:
             decision = min(interested, key=lambda d: (-d.entry_score, d.event_id))
             source = {
@@ -267,15 +384,22 @@ def _window(
                 at,
                 target.value.lower(),
                 source,
-                publication,
+                publication_fingerprint,
             )
 
 
-def generate_history(world, life, packages, tuning):
+def generate_history(world, life, packages, tuning, *, following=False):
+    # Existing disposable Saves must replay the exact selection they used.
+    plan = (following_plan(packages) or FOLLOWING) if following else None
     pros = _professionals(world, life)
     notices = {}
-    events = []
-    for event, entity, timing in opening_events(packages, life.week):
+    groups = {}
+    for event, entity, timing in opening_events(
+        packages, life.week, following=following
+    ):
+        play = entry_position(life.week.calendar, event.start_season_week - 1)
+        dates = resolve_entry_timing(timing, play)
+        _, events = groups.setdefault(timing.main_open.ordinal, (dates, []))
         version = edition_version(entity)
         schedule = canonical_hash(timing.model_dump(mode="json"))
         eid = event.event_id
@@ -310,7 +434,6 @@ def generate_history(world, life, packages, tuning):
                 }
             )
         )
-    dates = resolve_entry_timing(timing, life.week)
     countries = {
         c.code: c
         for c in WorldPackageRunAdapter.project_countries(
@@ -318,54 +441,82 @@ def generate_history(world, life, packages, tuning):
         ).countries
     }
     engine = EntryEngine(rng=DeterministicRng(world.bootstrap_seed), tuning=tuning)
-    # No publication object even exists when the first decisions are taken.
-    main = list(
-        _window(
-            world,
-            life,
-            pros,
-            countries,
-            events,
-            notices,
-            engine,
-            dates["main_open"],
-            EntryTarget.MAIN,
-            set(),
-            None,
-        )
+    # Resolve each slot against its own immutable window. Different play
+    # weeks can overlap in Entry without competing for the same commitment.
+    publications = {}
+    decisions = {}
+    previous = None
+    sources = []
+    windows = sorted(
+        {
+            dates[k].ordinal
+            for dates, _ in groups.values()
+            for k in ("main_open", "ranking_publication_week", "qualification_open")
+        }
     )
-    source, publication = initial_publication(life, pros, dates)
-    late = list(
-        _window(
-            world,
-            life,
-            pros,
-            countries,
-            events,
-            notices,
-            engine,
-            dates["qualification_open"],
-            EntryTarget.QUALIFICATION,
-            {a.player_id for a in main},
-            publication,
+    for ordinal in windows:
+        for key, (dates, events) in groups.items():
+            if dates["ranking_publication_week"].ordinal == ordinal:
+                source, previous = initial_publication(life, pros, dates, previous)
+                sources.append(source)
+                publications[key] = previous
+        for key, (dates, events) in groups.items():
+            if key == ordinal:
+                target, at, already, known = (
+                    EntryTarget.MAIN,
+                    dates["main_open"],
+                    set(),
+                    None,
+                )
+            elif dates["qualification_open"].ordinal == ordinal:
+                target, at = EntryTarget.QUALIFICATION, dates["qualification_open"]
+                already = {a.player_id for a in decisions[key]}
+                known = publications[key]
+            else:
+                continue
+            decisions.setdefault(key, []).extend(
+                _window(
+                    world,
+                    life,
+                    pros,
+                    countries,
+                    events,
+                    notices,
+                    engine,
+                    at,
+                    target,
+                    already,
+                    known,
+                    check_retirement=bool(plan and "entry_availability" in plan),
+                )
+            )
+    actions = [item for group in decisions.values() for item in group]
+    records = [*pros.values(), *notices.values()]
+    for key, group in decisions.items():
+        records.extend(a for a in group if a.action == "main")
+        records.append(publications[key])
+        records.extend(a for a in group if a.action == "qualification")
+    provenance = {
+        "population": world.fingerprint,
+        "tuning": tuning.model_dump(mode="json"),
+        "seed": world.bootstrap_seed,
+        "schedule": "Main at YW30, qualification at YW32, best Entry score then event ID",
+    }
+    if following:
+        provenance["following"] = plan
+        provenance["schedule"] = (
+            "At each Main and Q opening, best Entry score then event ID per play week"
         )
-    )
-    records = [
-        r.model_dump(mode="json")
-        for r in (*pros.values(), *notices.values(), *main, publication, *late)
-    ]
     return (
         document(
             HISTORY,
-            [source, *records],
-            {
-                "population": world.fingerprint,
-                "tuning": tuning.model_dump(mode="json"),
-                "seed": world.bootstrap_seed,
-                "schedule": "Main at YW30, qualification at YW32, best Entry score then event ID",
-            },
+            [*sources, *(r.model_dump(mode="json") for r in records)],
+            provenance,
         ),
-        timing,
-        publication,
-        Counter((a.event_id, a.action) for a in main + late),
+        {
+            eid: publications[key]
+            for key, (_, events) in groups.items()
+            for eid in [e.event_id for e in events]
+        },
+        Counter((a.event_id, a.action) for a in actions),
     )

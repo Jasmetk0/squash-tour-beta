@@ -919,13 +919,14 @@ class FaxOpeningCommand(BaseModel):
 def save_fax_opening_stage(
     run_id: str,
     branch_id: str,
-    stage: Literal["history", "draw", "health", "play", "native"],
+    stage: Literal["history", "history-four", "draw", "health", "play", "native"],
     command: FaxOpeningCommand,
     draft: RunWorkingDraftService = Depends(get_run_working_draft_service),
 ):
     owner = FaxOpeningService(draft.repository, draft.id_factory)
     perform = {
         "history": owner.history,
+        "history-four": owner.history_four,
         "draw": owner.draw,
         "health": owner.health,
         "play": owner.play,
@@ -963,5 +964,17 @@ def review_fax_opening_draws(
     try:
         return adoption_inputs(runtime.repository, run_id=run_id, branch_id=branch_id,
                                expected_revision_id=expected_revision_id)
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/fax-opening/prestart-review")
+def review_fax_prestart_history(
+    run_id: str, branch_id: str, expected_revision_id: str,
+    draft: RunWorkingDraftService = Depends(get_run_working_draft_service),
+):
+    try:
+        return FaxOpeningService(draft.repository, draft.id_factory).prestart_review(
+            run_id=run_id, branch_id=branch_id, expected_revision_id=expected_revision_id)
     except (ValueError, KeyError) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc

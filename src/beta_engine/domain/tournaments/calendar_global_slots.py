@@ -568,9 +568,19 @@ def edition_plan(authority, matches, slots=()):
                  for i, suffix in enumerate(bracket(authority)))
 
 
+def _slot_feeders(authority):
+    """Reuse the verified plan for node and seed lookups within one private replay."""
+    from beta_engine.domain.replay_scope import identity_values
+
+    binding, draw = authority.canonical_binding, authority.draw
+    return identity_values(
+        "global_slot_feeders", (binding, draw), lambda: binding.plan(draw)
+    )
+
+
 def slot_match_id(authority, index):
     if is_canonical_edition(authority):
-        return authority.canonical_binding.plan(authority.draw).topology.plans[index].match_id
+        return _slot_feeders(authority).topology.plans[index].match_id
     if is_group_edition(authority):
         if authority.draw is None:
             return authority.edition.edition_id + ":group:pending-draw"
@@ -593,7 +603,7 @@ def slot_match_id(authority, index):
 
 def match_seed(authority, match_id):
     if is_canonical_edition(authority):
-        return authority.canonical_binding.plan(authority.draw).match_seed(match_id)
+        return _slot_feeders(authority).match_seed(match_id)
     return int(
         canonical_hash(
             {
@@ -728,7 +738,7 @@ class GlobalSlot(FrozenInput):
                 raise ValueError("Canonical Edition requires its explicitly versioned frozen match type")
             if canonical:
                 if item.edition_id not in plans:
-                    plans[item.edition_id] = authority.canonical_binding.plan(authority.draw)
+                    plans[item.edition_id] = _slot_feeders(authority)
                 plan = plans[item.edition_id]
                 if (
                     item.index >= len(plan.topology.plans)
@@ -972,6 +982,24 @@ def participants(ids, matches, index):
     return tuple(matches[i].result.winner_player_id for i in feeders)
 
 
+def _canonical_slot_result(authority, slots, owner):
+    """Later Editions do not change this Edition's frozen slot ledger."""
+    from beta_engine.domain.replay_scope import identity_values
+
+    eid = authority.edition.edition_id
+    relevant = tuple(
+        slot for slot in slots
+        if any(match.edition_id == eid for match in slot.scheduled)
+    )
+    # Keep every selected slot, in order, even a repeated one. A new match
+    # or reassignment must pass the canonical feeder validator again.
+    return identity_values(
+        "canonical_slot_result", (authority, *relevant),
+        lambda: completed_canonical_result(authority, relevant, owner=owner),
+        key=(owner,),
+    )
+
+
 def completed_tournaments(events, *, owner=None):
     slots = tuple(e for e in events if isinstance(e, GlobalSlot))
     scope = _replay_projections.get()
@@ -983,7 +1011,7 @@ def completed_tournaments(events, *, owner=None):
     result = []
     for eid, a in sorted(authorities.items()):
         if is_canonical_edition(a):
-            event = completed_canonical_result(a, slots, owner=owner)
+            event = _canonical_slot_result(a, slots, owner)
             if event is not None:
                 result.append(event)
             continue

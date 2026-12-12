@@ -1,10 +1,11 @@
 # Copied FAX opening 001 and 002 — draft
 
 The [opt-in HTTP path](docs/FAX_OPENING_PAIR.md) produces weekly v87 evidence,
-a shared zero-point YW31 publication, Saved Draws, actual W1 Q/Main and a
-copy-scoped W2 Official publication with replay. The default reference path
-and the ordinary Tour cursor are unchanged. Final initial ranking policy and
-multi-season acceptance remain open.
+a shared test-only zero-point YW31 publication and two Saved Draws. The
+`native` path uses the ordinary Tour for W1 Q/Main, confirmations, Week
+Transition and Saved W2. Earlier `play` copies retain package verification.
+The next required input is the earlier Entry schedule for 003. The default
+reference preparation, release ranking policy and season acceptance remain open.
 
 # Automatic Entry slot validation — draft for owner review
 

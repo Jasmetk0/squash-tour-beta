@@ -19,7 +19,7 @@ ATP kalendářní Main 29.10.–4.11.1990 místně, shodně TennisTemple. EN a F
 | Main nasazení | 16 označených seedů, všichni s BYE | EN los |
 | Main kola | R64/R32/R16/QF/SF/F = 16/16/8/4/2/1 uzlů bez BYE | odvozeno |
 | Skutečné vstupy | 6 Q, 4 WC, 38 ostatních hráčů | přepočet EN vstupních značek |
-| Q singles | kapacita, počet kol a nominální postupy neověřeny | úplný Q los nezískán |
+| Q singles | 24 míst podle DE (48E/24Q/24D/4DQ), skutečné obsazení neověřeno | pouze při plném losu bez BYE, stejně velkých sekcích a šesti postupech 6 sekcí po 4 a 12 + 6 uzlů |
 | Main doubles (kontext) | 24 párů | EN ročník |
 
 Q: Guillaume Raoux, Patrick McEnroe, Kevin Curren, Michael Stich, Jim Grabb, Éric Winogradsky. WC: Fabrice Santoro, Yannick Noah, Mats Wilander, Thierry Champion. Raoux a Stich dosáhli QF, McEnroe a Curren R32, Grabb a Winogradsky R64; Noah a Champion R32, Santoro a Wilander R64. Skutečné značky nejsou nominální kvóty, neoznačení hráči nejsou automaticky DA. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, kola, Q WC, seedy, uzávěrky a termíny losování neověřeny. Žádné LL označení v tomto sekundárním losu není důkaz nulové nominální rezervy LL.
@@ -38,8 +38,11 @@ Open Era Rankings, první iterace 1990, Championship Series 2M MD64: kandidát W
 
 EN/FR ročník, FR sezonní přehled a Stevegtennis uvádějí prize money 1 650 000 USD. Dobové UPI 4.11. a LA Times 31.10./1.11. potvrzují částku 2 000 000 USD jako turnajový balík. Přesná účetní definice rozdílu, původní měna jednotlivých výplat a nominální výplatní dokument neověřeny, částky nesčítat. Singlové výplaty W/F/SF/QF/R16/R32/R64 a Q NEOVĚŘENO. Odměna 300K USD v UPI článku z 5.11.1989 se vztahuje k jinému ročníku a nepřebírá se.
 
+[Německá ročníková hlavička](https://de.wikipedia.org/wiki/Paris_Open_1990) rozlišuje prize money 1 650 000 USD a finanční závazek 2 000 000 USD. Jde o sekundární výklad, původní účetní doklad chybí.
+
 ### Z — Zdroje a mezery (PAR90, 2026-12-05)
 
+- Kontrola 12. 12. 2026 — údaj 24Q z pole Auslosung odpovídá [záznamu #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L15781). Oba odkazy vedou ke stejnému podkladu. Počet značek Q v Main je jen předpokladem výpočtu, původní Q los a rezervované postupy chybějí.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1990) — Main 29.10.–4.11., moderní kategorizaci nepřebírat. Originální ITF mužský pavouk nezískán; zářijový ženský ITF záznam není zdrojem tohoto ročníku.
 - [UPI 4.11.1990](https://www.upi.com/amp/Archives/1990/11/04/Leg-injury-forces-Becker-to-retire-Paris-final/3155657694800/) — index dobového článku, F v neděli a 2M, přímé načtení nedostupné. [LA Times 31.10.](https://www.latimes.com/archives/la-xpm-1990-10-31-sp-3470-story.html), [1.11.](https://www.latimes.com/archives/la-xpm-1990-11-01-sp-5080-story.html) — skutečné zápasy a 2M, nikoli kompletní plán. [Historie pořadatele](https://www.rolexparismasters.com/fr/actualites/article/40-ans-rolex-paris-masters-anniversaire-celebration-serie-decennie-1986-1995-boris-becker-attaquants) — kontext historických finále. [L'Équipe retrospektiva](https://www.lequipe.fr/Tennis/Actualites/Bras-d-honneur-de-pioline-exploit-de-tsonga-et-sept-titres-pour-djokovic-retour-sur-20-moments-marquants-du-tournoi-de-bercy/1516381) — F 1990 ukončena po šesti gemech.
 - [EN ročník](https://en.wikipedia.org/wiki/1990_Paris_Open) — identita, koberec, 1.65M a rozpor konce. [EN Main](https://en.wikipedia.org/wiki/1990_Paris_Open_%E2%80%93_Singles) ř.124–150,203–278 — geometrie, seedy, vstupní značky. [FR ročník](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Paris-Bercy_%28ATP_1990%29) a [FR sezona](https://fr.wikipedia.org/wiki/Saison_1990_de_l%27ATP) — dobová kategorie, koberec a 1.65M. Jazykové transkripce nejsou nutně nezávislé.

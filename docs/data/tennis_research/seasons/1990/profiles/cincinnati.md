@@ -18,7 +18,7 @@ ATP roční archiv Main 6.–12.8.1990 místně. Oficiální Compendium 2024, PD
 | Main singles | 56 hráčů, 64 pozic, 16 seedů, 8 BYE pro seedy 1–8 | oficiální Compendium 2025 a EN Main |
 | Main kola | R64/R32/R16/QF/SF/F = 24/16/8/4/2/1 uzlů mimo BYE | aritmetika 56 hráčů |
 | Vstupy podle zdroje | 7 Q, 5 WC, 44 ostatních pozic | přepočet EN vstupních značek; dílčí kontrola oficiálního přepisu |
-| Q singles | kapacita, počet kol a nominální postupy neověřeny | úplný Q los nezískán |
+| Q singles | 28 míst podle DE (56E/28Q/28D/8DQ), skutečné obsazení neověřeno | pouze při plném losu bez BYE, stejně velkých sekcích a sedmi postupech 7 sekcí po 4 a 14 + 7 uzlů |
 | Main doubles (kontext) | 28 párů | oficiální Compendium, DE sezona |
 
 Q Ross, Seguso, Ondruska, Pereira, Pozzi, Carlsson, Woodbridge. WC Pate, Gómez, Stoltenberg, Shiras, Rive; Gómez současně seed 3 a BYE, potvrzen oficiální tabulkou seedů. Ondruska, Pereira a Carlsson dosáhli R32; ostatní Q skončili R64. WC Gómez dosáhl SF, Stoltenberg a Rive R32. Všech 16 seedů obsazeno. Sedm označených Q není důkazem sedmi nominálních Q postupů, neoznačené pozice nejsou automaticky DA, absence LL značky neprokazuje nulové rezervy. Nominální DA/Q/WC/SE/PR/LL, Q kapacita, kola, Q WC a seedy, uzávěrky a losovací termíny neověřeny. Oficiální PDF los dostupný v textové extrakci s chybně spojenými sloupci výsledků; použita kontrola struktury, nikoli bezvýhradné převzetí všech skóre.
@@ -37,8 +37,11 @@ Open Era Rankings, první iterace 1990, Championship Series MD64: možný kandid
 
 Oficiální Compendium 2025 uvádí 1 300 000 USD v historické finanční tabulce a popisuje nárůst z 602 500 USD v roce 1989. EN/FR/DE a Stevegtennis uvádějí 1 020 000 USD. Přesné účetní vymezení rozdílu vyžaduje původní dokument, nesčítat a nepředstírat doloženou definici celkových závazků. Dobový AP/Manchester Herald 13.8. potvrzuje výplaty W 170 200 USD a F 89 600 USD; W potvrzuje také finanční tabulka pořadatele. SF/QF/R16/R32/R64 a Q jednotlivé singlové výplaty NEOVĚŘENO. Nepřebírat sazebníky jiných ročníků.
 
+[Německá ročníková hlavička](https://de.wikipedia.org/wiki/Thriftway_ATP_Championships_1990) rozlišuje prize money 1 020 000 USD a finanční závazek 1 300 000 USD. Jde o sekundární výklad, původní účetní doklad chybí.
+
 ### Z — Zdroje a mezery (CIN90, 2026-12-05)
 
+- Kontrola 12. 12. 2026 — údaj 28Q z pole Auslosung odpovídá [záznamu #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L10976). Oba odkazy vedou ke stejnému podkladu. Počet značek Q v Main je jen předpokladem výpočtu, původní Q los a rezervované postupy chybějí.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1990) — index Main 6.–12.8.; [ATP historie reformy](https://www.atptour.com/en/news/edberg-number-one-club-rise) — index, přechod z WCT/Grand Prix v 1990. Moderní označení Masters v archivu nepřevzato. Původní ATP/ITF los a konkrétní ITF ID nezískány.
 - [Oficiální Compendium 2024, PDF str.6](https://cincinnatiopen.com/wp-content/uploads/2024/08/Compendium-2024-FINAL-Web-Version_compressed.pdf#page=6) ř.291–296 — edice, název, Mason, 4.–12.8. [Oficiální Compendium 2025](https://cincinnatiopen.com/wp-content/uploads/2025/08/Compendium-2025-FINAL-Draft-Web-Version.pdf) ř.1909–1920 (historie a finance),3834–3839 (finanční tabulka),16237–16253 (16 seedů a MD56),39951–40023 (Main los, chyby extrakce sloupců),69219–69275 (debl). Vizuální vykreslení obou PDF selhalo, použita textová extrakce, hash nezískán.
 - [EN ročník](https://en.wikipedia.org/wiki/1990_Thriftway_ATP_Championship), [EN Main](https://en.wikipedia.org/wiki/1990_Thriftway_ATP_Championships_%E2%80%93_Singles) ř.115–126,192–265 — struktura, seedy a vstupy; [DE sezona](https://de.wikipedia.org/wiki/ATP_Tour_1990), [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Cincinnati) — kategorie, úplný dobový název a sekundární částka. Jazykové transkripce nejsou nutně nezávislé.

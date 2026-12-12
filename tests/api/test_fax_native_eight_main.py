@@ -77,7 +77,32 @@ def _check_saved(server, scope, head):
     return canonical_hash({"publication": last.fingerprint, "life": life.fingerprint})
 
 
-def _reopen(tmp_path, scope, head, ranking):
+def _live_review(server, scope, head, tmp_path):
+    url = _tour(server, scope).removesuffix("/calendar-tour")
+    url += "/packages/fax-opening/live-qualification-preview?expected_revision_id="
+    before = _digest(tmp_path)
+    _http(url + "stale", expected=409)
+    report = _http(url + head)
+    assert _digest(tmp_path) == before
+    digest = report.pop("preview_fingerprint")
+    assert digest == canonical_hash(report)
+    revision = server.app.state.runtime.repository.get_branch_saved_revision(revision_id=head)
+    signed = load_saved_run_package_state(revision.payload, **scope)
+    (last,) = [p for p in historical_records(signed, PUBLICATION, OfficialPublication)
+               if p.effective.year_week == 36]
+    assert report["entry_ranking_fingerprint"] == last.fingerprint
+    assert report["saved_revision_id"] == head and report["week"]["week"] == 1
+    assert report["event_id"] == FIRST_LIVE
+    main = {s.player_id for s in load_saved_application_submissions(revision.payload, **scope)
+            if s.event_id == FIRST_LIVE}
+    proposed = set(report["candidate_fingerprints"])
+    assert report["main_count"] == len(main) and proposed and main.isdisjoint(proposed)
+    assert proposed <= set(historical_professionals(signed))
+    print("008 live W1 Q preview", len(proposed), "Main excluded", len(main), digest, flush=True)
+    return digest
+
+
+def _reopen(tmp_path, scope, head, ranking, digest):
     with _restart(tmp_path) as server:
         view = _http(_tour(server, scope))
         assert view["saved"] and view["saved_head_revision_id"] == head
@@ -85,6 +110,7 @@ def _reopen(tmp_path, scope, head, ranking):
         assert view["state"]["rankings"][0]["input_fingerprint"] == ranking
         assert "live_qualification_required:" + FIRST_LIVE in view["transition_blockers"]
         assert _check_saved(server, scope, head) == ranking
+        assert _live_review(server, scope, head, tmp_path) == digest
         print("W1 restart", view["transition_blockers"], flush=True)
 
 
@@ -100,8 +126,9 @@ def test_008_stops_before_live_qualification(tmp_path):
         stage("history-eight-main", head, 409)
         assert _digest(tmp_path) == before
         head = _save(_tour(server, scope), stage("native", head))
+        digest = _live_review(server, scope, head, tmp_path)
     child = multiprocessing.get_context("spawn").Process(
-        target=_reopen, args=(tmp_path, scope, head, ranking)
+        target=_reopen, args=(tmp_path, scope, head, ranking, digest)
     )
     child.start()
     child.join()

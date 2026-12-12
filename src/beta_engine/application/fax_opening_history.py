@@ -16,6 +16,7 @@ from beta_engine.application.season_entry_list_service import SeasonEntryListSer
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
 from beta_engine.core import DeterministicRng, SeedScope
 from beta_engine.domain.calendar.prestart_week import entry_position
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.calendar.season_weeks import age_at_calendar_position
 from beta_engine.domain.entries import EntryEngine, EntryTarget
 from beta_engine.domain.players.calendar_lifecycle import (
@@ -392,30 +393,28 @@ def _active_at_play(player, event, calendar, policy):
     return age < policy.automatic_retirement_age
 
 
-def _window(
+def window_choices(
     world,
     life,
     pros,
     countries,
     events,
-    notices,
     engine,
     at,
     target,
     already,
-    publication,
     *,
     check_retirement,
 ):
     """One commitment at most. Break simultaneous choices by Entry score then event ID."""
     if check_retirement:
         events = sorted(events, key=lambda event: event.event_id)
-    publication_fingerprint = publication.fingerprint if publication else None
+    date = at.calendar_position if isinstance(at, RunWeekPosition) else at
     adapter = SeasonEntryListService
     templates = {e.event_id: adapter._template_from_event_snapshot(e) for e in events}
     generators = {
         e.event_id: engine.rng.branch(
-            SeedScope.WEEK, at.calendar_year, at.year_week, e.event_id
+            SeedScope.WEEK, date.calendar_year, date.year_week, e.event_id
         )
         for e in events
     }
@@ -430,8 +429,8 @@ def _window(
         age = age_at_calendar_position(
             birth_year=player.birth_year,
             birth_year_week=player.birth_year_week,
-            calendar_year=at.calendar_year,
-            year_week=at.year_week,
+            calendar_year=date.calendar_year,
+            year_week=date.year_week,
             weeks_per_calendar_year=at.calendar.weeks_per_year,
         )
         profile = adapter._adapt_player(player).model_copy(update={"age": age})
@@ -464,15 +463,33 @@ def _window(
                 "selected": decision.event_id,
                 "turn_pro": pros[pid].fingerprint,
             }
-            yield participation(
-                life,
-                player,
-                notices[decision.event_id],
-                at,
-                target.value.lower(),
-                source,
-                publication_fingerprint,
-            )
+            yield player, decision, source
+
+
+def _window(
+    world,
+    life,
+    pros,
+    countries,
+    events,
+    notices,
+    engine,
+    at,
+    target,
+    already,
+    publication,
+    *,
+    check_retirement,
+):
+    publication_fingerprint = publication.fingerprint if publication else None
+    for player, decision, source in window_choices(
+        world, life, pros, countries, events, engine, at, target, already,
+        check_retirement=check_retirement,
+    ):
+        yield participation(
+            life, player, notices[decision.event_id], at, target.value.lower(),
+            source, publication_fingerprint,
+        )
 
 
 def generate_history(world, life, packages, tuning, *, following=None):

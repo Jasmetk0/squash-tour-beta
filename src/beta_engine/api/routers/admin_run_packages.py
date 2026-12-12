@@ -980,3 +980,19 @@ def review_fax_prestart_history(
             run_id=run_id, branch_id=branch_id, expected_revision_id=expected_revision_id)
     except (ValueError, KeyError) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/fax-opening/live-qualification-preview")
+def preview_fax_live_qualification(
+    run_id: str, branch_id: str, expected_revision_id: str,
+    runtime: ApiRuntime = Depends(get_runtime),
+):
+    from beta_engine.application.fax_first_live_qualification import preview_first_live_qualification
+
+    try:
+        return preview_first_live_qualification(
+            runtime.repository, run_id=run_id, branch_id=branch_id,
+            expected_revision_id=expected_revision_id,
+        )
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc

@@ -34,7 +34,7 @@ Open Era Rankings, první iterace 1990, Grand Slam MD128, kandidát pásma 2M: W
 
 ### P — Odměny
 
-Oficiální Wimbledon Compendium 2019 str.308 a 313, vizuálně zkontrolovány, nominální singlový sazebník v GBP:
+Oficiální Wimbledon Compendium 2019, s. 308. Nominální sazby mužské dvouhry v GBP.
 
 | Fáze | GBP na hráče |
 |---|---:|
@@ -46,16 +46,18 @@ Oficiální Wimbledon Compendium 2019 str.308 a 313, vizuálně zkontrolovány, 
 | R32 | 9310 |
 | R64 | 5635 |
 | R128 | 3450 |
-| Q3 porážka | 1785 |
-| Q2 porážka | 890 |
-| Q1 porážka | 445 |
+| Q3 porážka | 2300 |
+| Q2 porážka | 1150 |
+| Q1 porážka | 575 |
+
+Kontrola 12. 12. 2026. U mužské dvouhry patří Main i kvalifikace na [s. 308](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=308). Na [s. 313](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=313) je ženská dvouhra. Původní tři sazby za prohru v Q byly převzaty právě odtud. Opravený model pro 16, 32 a 64 poražených dává 16 × 2 300 + 32 × 1 150 + 64 × 575 = 110 400 GBP. Rozdíl proti chybnému výpočtu činí 24 880 GBP. Skutečné vyúčtování z něj nelze určit.
 
 Úspěšný Q postupuje do Main sazebníku; samostatný kumulativní Q bonus za postup v tabulce neuveden, neprohlašovat jej za doloženou nulu. Doplňkově ověřit účetní pravidla výplat LL, odstoupení, walkover a případné kumulace. EN sekundární přepis uvádí SF 57550 a QF 29990; rozhodující je vizuálně zkontrolovaná oficiální tabulka 57500 a 29900. Celková eventová dotace 3819730 GBP podle oficiálního pořadatele, nezaměňovat za mužský singlový fond. Dobový Reuters/Cayman Compass 20.4. potvrzuje plánovanou výplatu W 230000 GBP. USD údaje nepřepočítávat na domnělý GBP tarif.
 
 ### Z — Zdroje a mezery (WIM90, 2026-12-05)
 
 - [Oficiální Main los 1990](https://assets.wimbledon.com/archive/draws/pdfs/draws/1990_MS_A4.pdf#page=1) a [oficiální Q los 1990](https://assets.wimbledon.com/archive/draws/pdfs/draws/1990_QS_A4.pdf#page=1) — vizuálně zkontrolována str.1 obou PDF, kapacity, vstupní značky, seedy, kola, výsledkové formáty a odstoupení. Archivní rekonstrukce pořadatele, nikoli doložené originální datum vydání losu. Automatická textová extrakce má chybné přiřazení některých výsledků a opomíjí vstupní značky; použita vizuální kontrola.
-- [Wimbledon Compendium 2019](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf) — vizuálně ověřeny tištěné/PDF str.308 (Main GBP), 313 (Q GBP), 361 (plán a skutečné konce). [Oficiální prize money](https://www.wimbledon.com/en_GB/about_wimbledon/prize_money_and_finance.html) — indexovaný souhrn, [historie 1990s](https://www.wimbledon.com/en_GB/about/history/1990s.html) — prostřední neděle a průběh. Hash PDF nezískán.
+- [Wimbledon Compendium 2019](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf) — vizuálně ověřeny s. 308 (mužský Main i Q v GBP) a 361 (plán a skutečné konce). [Oficiální prize money](https://www.wimbledon.com/en_GB/about_wimbledon/prize_money_and_finance.html) — indexovaný souhrn, [historie 1990s](https://www.wimbledon.com/en_GB/about/history/1990s.html) — prostřední neděle a průběh. Hash PDF nezískán.
 - [ITF](https://www.itftennis.com/en/tournament/wimbledon/gbr/1990/m-sl-gbr-01a-1990/champions/) — indexované datum a identifikátor; [EN Main](https://en.wikipedia.org/wiki/1990_Wimbledon_Championships_%E2%80%93_Men%27s_singles), [EN Q](https://en.wikipedia.org/wiki/1990_Wimbledon_Championships_%E2%80%93_Men%27s_singles_qualifying) ř.132–190, [DE Q](https://de.wikipedia.org/wiki/Wimbledon_Championships_1990/Herreneinzel/Qualifikation), [EN ročník](https://en.wikipedia.org/wiki/1990_Wimbledon_Championships) — sekundární kontrola a výše uvedené rozpory.
 - [Reuters/Cayman Compass 20.4.1990](https://www.caymancompass.com/1990/04/20/world-sports-wimbledon-breaches-six-million-dollars/) — plánovaná odměna W; [UPI 25.6.1990](https://www.upi.com/Archives/1990/06/25/Becker-Lendl-open-Wimbledon-with-victories/8089646286400/), [Washington Post 27.6.](https://www.washingtonpost.com/archive/sports/1990/06/27/first-round-is-last-for-no-4-mcenroe/50610efe-0bd3-406e-8161-71eaad8a9996/), [Cayman Compass 28.6.](https://www.caymancompass.com/1990/06/28/wimbledon-90-wimbledon-returns-to-normal-after-black-monday/), [LA Times 2.7.](https://www.latimes.com/archives/la-xpm-1990-07-02-sp-495-story.html), [Washington Post 5.7.](https://www.washingtonpost.com/archive/sports/1990/07/05/semifinally-lendl-outlasts-pearce-ivanisevic-advances-to-becker-edberg-coasts/baddae7c-b373-4ce2-aac4-6199180221ea/), [LA Times 6.7.](https://www.latimes.com/archives/la-xpm-1990-07-06-sp-259-story.html), [UPI 9.7.](https://www.upi.com/amp/Archives/1990/07/09/Wimbledon-1990-Preview-for-a-decade/8417647496000/) — indexovaný dobový průběh a dílčí program, nikoli úplný předturnajový rozpis.
 - [Open Era Rankings 1990](https://openerarankings.com/RankingRules1990) ř.43–54, 73–84 — sekundární kandidát bodů. Priorita: dobový Q program, úplný nominální Main program, původní seed/entry list, Grand Slam/ATP rulebook 1990 a bodové přiřazení.

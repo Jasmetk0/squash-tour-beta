@@ -47,6 +47,8 @@ Rekonstrukce uvádí W 400 základních +92 bonusových, F 300 +70 bonusových; 
 
 ### P — Odměny
 
+Bibliografická stopa z předané rešerše Grand Slamů (12. 12. 2026) k ověření sazeb Main a měny výplat. John Barrett (ed.), *World of Tennis 1991*, Queen Anne Press, s. 75. Stranu jsme dosud neviděli. Při kontrole rozlišit tarif pro jednotlivá kola a rozsah agregátu. Rozdíl 7 600 USD zůstává nevysvětlený.
+
 Sekundární EN ročníkový přehled uvádí (USD) W/F/SF/QF/R16/R32/R64/R128 = 370000/185000/95500/48000/26000/15000/9250/5500. Open Era Rankings potvrzuje například W/F/SF/R64; nominální součet tohoto singlového sazebníku při plném Main činí 2 034 000 USD (370000 + 185000 + 2×95500 + 4×48000 + 8×26000 + 16×15000 + 32×9250 + 64×5500), což je o 7 600 USD více než jeho agregát 2 026 400 USD; příčina rozdílu neověřena. Dobový NY Times/Roanoke Times 11.6. potvrzuje W 370 000 USD. ITF index uvádí 2 700 000 USD, EN celý event 5 350 000 USD, dobový Le Monde 12.6. celkem 33,9 milionu FRF; odlišný rozsah těchto údajů vyžaduje původní finanční dokument, nesčítat. Původní nominální měna jednotlivých výplat (FRF tarif nezískán), Q výplaty, případné výjimky walkover/LL a úplný primární sazebník neověřeny. Nepřepočítávat USD na domnělý původní frankový tarif.
 
 ### Z — Zdroje a mezery (RG90, 2026-12-04)

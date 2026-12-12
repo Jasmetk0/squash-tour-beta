@@ -9,7 +9,11 @@ Madrid Tennis Grand Prix (Torneo Villa de Madrid), 19. edice dle EN/DE/IT, Club 
 
 ### T/H — Termíny a program
 
-ATP roční archiv, ITF a EN/DE/IT shodně uvádějí Main 30.4.–6.5.1990 místně. Dobový El País 2.5. potvrzuje skutečné R32 v úterý 1.5. a uvádí všech osm následných dvojic R16. EFE/El País 5.5. potvrzuje skutečné páteční QF 4.5. a plán obou sobotních SF 5.5. Dílčí plán SF a skutečné termíny nejsou kompletní původní předturnajový OOP. Skutečné datum F nezískáno z dobové reportáže; 6.5. je archivní konec. Úplná nominální okna všech kol, kvalifikační termíny, rozpis Q, přestávky a hodiny NEOVĚŘENO. Neodvozovat automaticky Q 28.–29.4.
+ATP roční archiv, ITF a EN/DE/IT shodně uvádějí Main 30.4.–6.5.1990 místně. Dobový El País 2.5. potvrzuje skutečné R32 v úterý 1.5. a uvádí všech osm následných dvojic R16. EFE/El País 5.5. potvrzuje skutečné páteční QF 4.5. a plán obou sobotních SF 5.5.
+
+**MAD90-T, kontrola 12. 12. 2026.** Článek z 1. 5. dokládá zahájení v pondělí 30. 4. a ohlašuje tři úterní dvojice. Los Angeles Times 6. 5. potvrzují výsledky obou SF a avizují finále na tutéž neděli. AP v pondělí 7. 5. uvádí již výsledek. Neděli jako den odehrání výslovně potvrzuje úvod zprávy v The Business Times z úterý 8. 5. Plánované i skutečné finále mužské dvouhry tedy spadá na 6. 5. Pondělní vydání samo by k určení dne nestačilo.
+
+Úplná nominální okna všech kol, kvalifikační termíny, rozpis Q, přestávky a hodiny NEOVĚŘENO. Neodvozovat automaticky Q 28.–29.4.
 
 ### E/D — Vstup a struktura
 
@@ -49,13 +53,15 @@ Prize money 279K a sekundární závazek 310K neumožňují bez originálního p
 
 ### P — Odměny
 
-ITF indexovaná ročníková metadata uvádějí prize money 279 000 USD, shoda EN/DE/FR a SteveG; DE odděluje finanční závazek 310 000 USD. Přesný účetní význam vyžaduje původní finanční dokument, veličiny nesčítat. Jednotlivé singlové výplaty W/F/SF/QF/R16/R32 a Q NEOVĚŘENO; žádné extrapolace z jiných ročníků nebo souběžných turnajů. Finanční údaje z Barcelony, Hamburku a madridského turnaje 1991 se na tuto edici nevztahují.
+ITF indexovaná ročníková metadata uvádějí prize money 279 000 USD, shoda EN/DE/FR a SteveG; DE odděluje finanční závazek 310 000 USD. Přesný účetní význam vyžaduje původní finanční dokument, veličiny nesčítat. AP po finále rozlišuje částku za turnaj a výhru vítěze (MAD90-P). Zpráva podporuje dříve uvedený fond, neurčuje nominální výplatní tabulku ani klasifikaci pro body. Chybí originální sazebník W/F/SF/QF/R16/R32 a Q. Finanční údaje z Barcelony, Hamburku a madridského turnaje 1991 se na tuto edici nevztahují.
 
 ### Z — Zdroje a mezery (MAD90, 2026-12-04)
 
+- MAD90-T — [El País, 1. 5. 1990](https://elpais.com/diario/1990/05/01/deportes/641512807_850215.html), závěr o Club de Campo, viz i [#1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L6131). [Los Angeles Times, 6. 5.](https://www.latimes.com/archives/la-xpm-1990-05-06-sp-419-story.html), odstavce o obou semifinalistech v Madridu. [The Business Times, 8. 5., rubrika sport, Gomez completes sweep](https://eresources.nlb.gov.sg/newspapers/digitised/issue/biztimes19900508-1), veřejný úvod v obsahu čísla. Pro ověření dne použit jen tento úvod. Plný článek nezískán.
+- MAD90-P — [Associated Press v Deseret News, 7. 5. 1990](https://www.deseret.com/1990/5/7/18860409/injured-agassi-muscles-to-win-at-at-t/), poslední dva odstavce o Madridu. Nezaměnit s částkami za jiné turnaje v úvodu a v předcházejícím odstavci o Mnichově.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1990) — indexované okno; [ITF](https://www.itftennis.com/en/tournament/madrid/esp/1990/m-wsf-esp-01a-1990/draws-and-results/) — indexovaný termín a 279K, přímé otevření nedostupné, úplný los neověřen.
 - [DE ročník](https://de.wikipedia.org/wiki/Madrid_Tennis_Grand_Prix_1990) — otevřeno ř.113–155 a 174–205, metadata, Q32, finanční rozlišení, seedy a kompletní Main. [EN ročník](https://en.wikipedia.org/wiki/1990_Madrid_Grand_Prix), [IT ročník](https://it.wikipedia.org/wiki/Madrid_Tennis_Grand_Prix_1990), [IT Main](https://it.wikipedia.org/wiki/Madrid_Tennis_Grand_Prix_1990_-_Singolare), [FR sezona](https://fr.wikipedia.org/wiki/Saison_1990_de_l%27ATP) — indexované doplňkové kontroly. Jazykové transkripce nejsou nutně nezávislé.
 - [El País 2.5.1990](https://elpais.com/diario/1990/05/02/deportes/641599208_850215.html) — otevřeno ř.52–60, dobový Club de Campo, R32, tiebreak, náhrada a dvojice R16. [EFE/El País 5.5.1990](https://elpais.com/diario/1990/05/05/deportes/641858408_850215.html) — otevřeno ř.52–54, páteční QF, sobotní plán SF a náhradník z kvalifikace; textově rozporné dílčí skóre třetího setu QF nepoužito.
 - [SteveG](https://www.stevegtennis.com/draw-results/atp/Madrid/1990), [TennisMyLife](https://stats.tennismylife.org/tournaments/madrid/1990) — indexované kontroly výsledků a velikosti Main. [Open Era Rankings 1990](https://openerarankings.com/RankingRules1990) — otevřeno ř.116/118, sekundární kandidáty první iterace, nikoli originální pravidla.
-- Priorita: původní Q/Main los, úplný předturnajový program, dobové ATP předpisy, výplatní sazebník a dobová reportáž z finále. Bez smyšlených otisků.
+- Priorita: původní Q/Main los, úplný předturnajový program, dobové ATP předpisy a výplatní sazebník včetně Q. Bez smyšlených otisků.
 

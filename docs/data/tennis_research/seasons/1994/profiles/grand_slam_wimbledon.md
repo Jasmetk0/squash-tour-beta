@@ -15,6 +15,10 @@ Předturnajové oznámení 13 hracích dnů, prostřední neděle 1994-06-26 bez
 ### E — Vstup
 Vizuální přepočet oficiálního archivního Main: 16 Q (pozice 4,7,15,19,23,25,28,34,47,59,79,85,92,94,99,127), 8 WC (6,21,31,43,78,88,93,102), 1 skutečný LL Doug Flach (68), 103 neoznačených pozic. Q obsahuje 3 výslovně označené WC (pozice 4,20,51). Zbývající neoznačené pozice nejsou automaticky DA. Jde o skutečná označení, nikoli kompletní nominální kvóty, zejména LL není rezervované místo. Původní předpis DA/WC/Q, rezervy, protected ranking, entry deadline, losovací termíny a případné další vstupní kategorie neověřeny.
 
+**Kontrola WC do Q, 12. 12. 2026.** [Soupis AELTC 2018, s. 330](https://www.wimbledon.com/pdf/2018_Wimbledon_Compendium.pdf#page=330) uvádí devět příjemců. [Archivní Q](https://assets.wimbledon.com/archive/draws/pdfs/draws/1994_QS_A4.pdf#page=1) tiskne pouze tři WC. Všechna tři označená místa se shodují se soupisem. Dalších pět hráčů dohledáme podle příjmení a první iniciály na pozicích 42, 43, 53, 98 a 102. Z nich hráč na pozici 98 vyhrál sekci 13. Deváté jméno má v soupisu tvar G. Saffrey. Na místě 37 je Gregg Saffery. Prohozená písmena a shoda první iniciály i země ukazují na možné spojení, pro jistotu jsou oddělené od osmi přímých shod.
+
+Ze [čtyř postupujících z předkvalifikace, s. 452](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=452) má WC podle soupisu i losu pouze hráč na pozici 20. Zbývající tři jsou na místech 31, 35 a 83 bez této značky. Ani seznam všech pozvaných, ani samotné značky proto nelze zaměnit se seznamem postupujících z předkvalifikace.
+
 ### D — Struktura
 | Fáze | Zjištění |
 |---|---|

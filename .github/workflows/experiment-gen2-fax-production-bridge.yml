@@ -1,0 +1,111 @@
+name: Gen II production FAX W4 migration probe
+
+on:
+  push:
+    branches:
+      - 'experiment/gen2-fax-w4-production-bridge-20261212'
+    paths:
+      - '.github/workflows/experiment-gen2-fax-production-bridge.yml'
+      - 'scripts/experiment_gen2_fax_production_bridge.py'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: gen2-fax-production-bridge
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BASE: 423242eaa1f41991f7365f48de759251e5da34aa
+      GEN2: 027f9b99031254e52e7393850b82c8fc0facb607
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: probe
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.BASE }}
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.GEN2 }}
+          path: gen2
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Verify source revisions and install locked dependencies
+        run: |
+          set -euo pipefail
+          test "$(git -C production rev-parse HEAD)" = "$BASE"
+          test "$(git -C gen2 rev-parse HEAD)" = "$GEN2"
+          cmp production/.github/requirements/fast-ci-linux.lock.txt gen2/.github/requirements/fast-ci-linux.lock.txt
+          python -m venv "$RUNNER_TEMP/probe-venv"
+          "$RUNNER_TEMP/probe-venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r production/.github/requirements/fast-ci-linux.lock.txt
+          "$RUNNER_TEMP/probe-venv/bin/python" -m pip check
+          echo "$RUNNER_TEMP/probe-venv/bin" >> "$GITHUB_PATH"
+      - name: Verify and extract the retained clean FAX W4 copy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/probe-input" "$RUNNER_TEMP/probe-result"
+          zip="$RUNNER_TEMP/w4.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16637608364/zip" > "$zip"
+          echo "e363c70136c437c02cae3a7f4f955de6e325d54f0e7277a52594d44e216023f9  $zip" | sha256sum --check
+          unzip -q "$zip" -d "$RUNNER_TEMP/probe-input"
+          rm -- "$zip"
+          db="$RUNNER_TEMP/probe-input/test_native_following_editions0/pair.db"
+          test -f "$db"
+          test ! -s "$db-wal"
+          test ! -s "$db-journal"
+          sha256sum "$db" > "$RUNNER_TEMP/probe-result/source.sha256"
+          echo "FAX_W4_DB=$db" >> "$GITHUB_ENV"
+      - name: Inspect the Saved input through the production Admin API
+        id: production
+        continue-on-error: true
+        working-directory: production
+        run: |
+          PYTHONPATH="$PWD/src:$PWD" python "$GITHUB_WORKSPACE/probe/scripts/experiment_gen2_fax_production_bridge.py" \
+            production "$FAX_W4_DB" "$RUNNER_TEMP/probe-result"
+      - name: Authenticate, migrate and reopen the same Saved input in Gen II
+        id: gen2
+        continue-on-error: true
+        working-directory: gen2
+        env:
+          G2_L5: '1'
+          G2_INCR: '1'
+          G2_SHARE: '1'
+          G2_K27: '1'
+          G2_FAX_V4: '1'
+        run: |
+          PYTHONPATH="$PWD/src:$PWD" python "$GITHUB_WORKSPACE/probe/scripts/experiment_gen2_fax_production_bridge.py" \
+            gen2 "$FAX_W4_DB" "$RUNNER_TEMP/probe-result"
+      - name: Check that the input was preserved
+        if: always() && env.FAX_W4_DB != ''
+        run: sha256sum --check "$RUNNER_TEMP/probe-result/source.sha256"
+      - name: Keep source proof and observed diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen2-fax-production-bridge
+          path: |
+            ${{ runner.temp }}/probe-result/*.json
+            ${{ runner.temp }}/probe-result/source.sha256
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Require both probes to complete
+        if: always()
+        env:
+          PRODUCTION: ${{ steps.production.outcome }}
+          GEN2_PROBE: ${{ steps.gen2.outcome }}
+        run: test "$PRODUCTION" = success && test "$GEN2_PROBE" = success

@@ -36,11 +36,11 @@ def check_notice(view, bracket):
     assert publications == [announced], "Missing, duplicate or stale tournament announcement"
 
 
-def check_played(bracket, evidence):
+def finishing_stages(bracket, records, *, id_key, order_key):
     """Derive each finish from actual opponents and winners, independently of awards."""
     assert len(set(bracket.players)) == len(bracket.players) == 8 and all(bracket.players)
-    matches = {m["match_id"]: m for m in evidence["matches"]}
-    assert len(evidence["matches"]) == len(matches) == len(bracket.ids) == 7
+    matches = {m[id_key]: m for m in records}
+    assert len(records) == len(matches) == len(bracket.ids) == 7
     assert set(matches) == set(bracket.ids)
     field = bracket.players
     stages = {}
@@ -53,19 +53,24 @@ def check_played(bracket, evidence):
             match = matches[bracket.ids[offset]]
             offset += 1
             pair = {match["player_a_id"], match["player_b_id"]}
-            assert pair == set(field[i:i + 2]) and len(pair) == 2, match["match_id"]
+            assert pair == set(field[i:i + 2]) and len(pair) == 2, match[id_key]
             assert type(match["rally_count"]) is int and match["rally_count"] > 0
             assert match["winner_player_id"] in pair
             winner = match["winner_player_id"]
             (loser,) = pair - {winner}
             stages[loser] = stage
             winners.append(winner)
-            slots.add(match["slot"])
+            slots.add(match[order_key])
         assert len(slots) == 1 and min(slots) > last_slot
         last_slot = min(slots)
         field = winners
     (champion,) = field
     stages[champion] = "champion"
+    return stages
+
+
+def check_played(bracket, evidence):
+    stages = finishing_stages(bracket, evidence["matches"], id_key="match_id", order_key="slot")
     results = {r["player_id"]: r for r in evidence["results"]}
     assert len(evidence["results"]) == len(results) == 8 and results.keys() == stages.keys()
     assert len({r["source_fingerprint"] for r in results.values()}) == 8
@@ -79,12 +84,7 @@ def check_played(bracket, evidence):
     return {pid: {k: v for k, v in row.items() if k != "stage"} for pid, row in results.items()}
 
 
-def check_publication(view, bracket, expected, *, week):
-    """Check all rows, including nonparticipants, and all unfiltered contributions."""
-    position = {"season_index": 1, "week": week} if week else {"season_index": 0, "week": bracket.width}
-    ranking = view["state"]["rankings"][-1]
-    assert ranking["week"] == position
-    assert all(view["state"]["week"][key] == value for key, value in position.items())
+def check_counted(ranking, bracket, expected):
     counted = {}
     rows = ranking["rows"]
     assert len(rows) == len({row["player_id"] for row in rows})
@@ -96,7 +96,16 @@ def check_publication(view, bracket, expected, *, week):
             if result["edition_id"] == bracket.event:
                 assert result["player_id"] == pid and pid not in counted
                 counted[pid] = result
-    assert counted == (expected if week else {})
+    assert counted == expected
+
+
+def check_publication(view, bracket, expected, *, week):
+    """Check all rows, including nonparticipants, and all unfiltered contributions."""
+    position = {"season_index": 1, "week": week} if week else {"season_index": 0, "week": bracket.width}
+    ranking = view["state"]["rankings"][-1]
+    assert ranking["week"] == position
+    assert all(view["state"]["week"][key] == value for key, value in position.items())
+    check_counted(ranking, bracket, expected if week else {})
     actual = {}
     for pid, contributions in view["contributions"].items():
         for result in contributions:

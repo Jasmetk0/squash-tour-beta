@@ -50,6 +50,30 @@ exercises the Finals selection, withdrawal, declining and accepting a place,
 Entry Field, Draw and topology. It checks replay and the seven bracket nodes.
 No test results or future ranking are installed in the HTTP copy.
 
+## Both restored Draws in Tournament Lab
+
+The [component tests](../tests/application/test_pre_alpha_fax_finals_race.py)
+pass the exact restored v10 and v11 Draw authorities to the existing
+[Tournament Lab MatchEngine consumer](../tests/support/fax_finals_lab.py).
+Using the consumer directly preserves the saved slots and seeds. A new Lab
+draw would have tested a different bracket. Player attributes are test inputs.
+In v10 P12 plays. In v11 P12 withdraws, P08 declines and P09 plays.
+
+For each Draw the test checks seven distinct played match fingerprints,
+positive rally counts, all feeders, final placements and eight awards totalling
+5,600. It closes the SQLite connections, loads the field again and repeats
+play from scratch. The Lab output and awards must be identical. Only the
+original field and Draw are persisted. No Lab results enter the Run.
+
+The Run-calendar ranking calculator then gets a separate synthetic prior
+history for all 12 players. Each has 15 results worth 10 through 24 points.
+At S2 W1 each actual entrant must retain all but the 10-point result and add
+one Finals award. The other four players retain their entire profiles.
+S2 W2 must have the same rows. The calculator must reject early inclusion
+at S1 W61 and duplicate inputs, and preserve the result under reversed input
+order. These are ranking candidates. Native publication, Saved results and
+restart on a real W61 Run still require the two commands below.
+
 ## Next integration boundary
 
 - `FAX_PRESTART_EVIDENCE_REQUIRED` remains on copies with the W1 plan.

@@ -34,6 +34,7 @@ from beta_engine.infrastructure.db.tournament_topology_authority import Tourname
 from tests.application.test_pre_alpha_fax_acceptance_calendar_source import _source
 from tests.application.test_world_tour_finals_race_projection import cutoff_publication, source, transition
 from tests.infrastructure.test_finals_entry_field_authority_bridge import database as finals_db
+from tests.support.fax_finals_lab import check_best_15, play_restored_draw
 from tests.support.fax_reference import fax_finals_plan
 from tests.support.verify_saved_fax_finals import read_field
 
@@ -149,8 +150,9 @@ def _replace_double_winner(factory):
     assert [p.seed for p in field.participants] == list(range(1, 9))
 
 
-@pytest.mark.parametrize("replace", [False, True])
-def test_fax_finals_race_to_sqlite_knockout_draw(tmp_path, finals_db, replace):
+@pytest.fixture(params=["v10", "v11"])
+def finals_draw(tmp_path, finals_db, request):
+    replace = request.param == "v11"
     plan, inputs, sources = _race_inputs(tmp_path)
     race = build_canonical_world_tour_finals_race_snapshot(**inputs, tournament_sources=sources)
     config, selected = _selection(plan, inputs, race, sources)
@@ -211,24 +213,33 @@ def test_fax_finals_race_to_sqlite_knockout_draw(tmp_path, finals_db, replace):
     state = CanonicalTournamentPreparationService(finals_db).inspect(**scope)
     assert state.phase == "draw_ready" and state.ready_for_match_schedule
 
+    return request.param, inputs["calendar"], draw_input, draw, tuple(r.player_id for r in race.rows)
+
+
+def _capture(factory):
     payload = {"content": {}}
-    with finals_db.begin() as session:
+    with factory.begin() as session:
         capture_saved_simulation_slots(session, payload, run_id="run", branch_id="branch")
-    params = dict(run="run", branch="branch", calendar_fingerprint=inputs["calendar"].content_fingerprint)
-    version = "v11" if replace else "v10"
+    return payload
+
+
+def test_fax_finals_race_to_sqlite_knockout_draw(finals_draw, finals_db):
+    version, projection, draw_input, draw, _ = finals_draw
+    event = projection.calendar.events[-1]
+    payload = _capture(finals_db)
+    params = dict(run="run", branch="branch", calendar_fingerprint=projection.content_fingerprint)
     restored_input, restored_draw, bracket = read_field(payload, version=version, **params)
     assert (restored_input, restored_draw) == (draw_input, draw)
     assert bracket.ids == tuple(node.node_id for node in draw.main.nodes)
     assert bracket.players == tuple(slot.player_id for slot in draw.main.slots)
     assert bracket.width == event.season_week == 61 and bracket.table == event.ranking_points_table
     with pytest.raises(AssertionError):
-        read_field(payload, version="v10" if replace else "v11", **params)
+        read_field(payload, version="v10" if version == "v11" else "v11", **params)
     with pytest.raises(AssertionError):
         read_field(payload, version=version, **{**params, "calendar_fingerprint": "0" * 64})
 
     # A generic Finals Draw is still unplayable on the Saved FAX Q/Main path.
     # Pin both concrete refusals so the future Main-only integration must update this evidence.
-    projection = inputs["calendar"]
     with pytest.raises(ValueError, match="actual Q spots"):
         FaxReferencePlayerDraw(
             run_package_state_fingerprint=projection.run_package_state_fingerprint,
@@ -237,6 +248,29 @@ def test_fax_finals_race_to_sqlite_knockout_draw(tmp_path, finals_db, replace):
         )
     with pytest.raises(ValueError, match="Explicit Q/Main round slots"):
         NativeCanonicalRoundSchedule(qualification=(), main=(1, 2, 3))
+
+
+def test_restored_finals_draw_plays_seven_lab_matches_and_displaces_one_best15_result(finals_draw, finals_db):
+    version, projection, source, draw, roster = finals_draw
+    params = dict(run="run", branch="branch", version=version, calendar_fingerprint=projection.content_fingerprint)
+    before = _capture(finals_db)
+    restored = read_field(before, **params)
+    assert restored[:2] == (source, draw)
+    played, awards = play_restored_draw(*restored)
+    expected = {"P01", "P02", "P03", "P04", "P05", "P06", "P07", "P09" if version == "v11" else "P12"}
+    assert {a.player_id for a in awards} == expected
+
+    # Drop every pooled connection to the file-backed fixture. Only the Race,
+    # selection and Draw are persisted. Lab output stays outside the database.
+    with finals_db.begin() as session:
+        engine = session.get_bind()
+    engine.dispose()
+    after = _capture(finals_db)
+    assert after == before
+    reopened = read_field(after, **params)
+    assert reopened == restored
+    assert play_restored_draw(*reopened) == (played, awards)
+    check_best_15(reopened[2], awards, roster=roster)
 
 
 def test_rejects_missing_late_or_wrong_branch_direct_evidence(tmp_path):

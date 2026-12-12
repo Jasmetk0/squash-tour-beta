@@ -7,20 +7,24 @@ in the FAX adapters. The historical unplanned copy below has a different
 evidence boundary. Shared pre-start publication, Turn Pro and Entry remain
 open. Neither copy has completed a reference Edition or a season.
 
-# FAX test Finals — 11 December 2026 (Draft #2084 over #2080)
+# FAX test Finals — 12 December 2026 (Draft #2084 over #2080)
 
 The [optional Calendar](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md) keeps 001–079
 and replaces 080 with W61 Finals. The Saved copy checks every planned ID and
 week, including the planned Finals announcement in W60. Its actual publication
-still needs the shared native path. With synthetic Race inputs the field reaches a persisted
-eight-player Draw with two seeds, including a replacement after a decline.
+still needs the shared native path. Synthetic Race inputs produce both v10
+and v11 SQLite Draws, including a replacement after a decline. The isolated
+[Tournament Lab check](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md#both-restored-draws-in-tournament-lab)
+plays and repeats seven matches per Draw after reopening its source. It checks
+the S2 W1 and W2 ranking candidates against a full synthetic Best 15 history.
+Lab results never enter the Run.
 The native Saved FAX path still requires Qualification. The input profile
 reports `FAX_FINALS_MAIN_ONLY_UNSUPPORTED` independently of the W1 restriction.
 The [verification commands](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md#run-exact-w61-verification-after-shared-adoption)
 require an already adopted v10 or v11 checkpoint. A separate W4 HTTP control
 plays seven matches, confirms once under retry, saves, restarts, checks eight
 S2 W1 awards, replays all matches and checks S2 W2 for duplicates.
-The W61 Finals and the full reference season remain unplayed.
+Native W61 Finals and the full reference season remain unplayed.
 
 # FAX reference point coverage and W1 Save — 11 December 2026 (Draft #2075)
 

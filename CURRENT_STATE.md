@@ -4,7 +4,9 @@ The [opt-in HTTP path](docs/FAX_OPENING_PAIR.md) produces weekly v87 evidence,
 a shared test-only zero-point YW31 publication and two Saved Draws. The
 `native` path uses the ordinary Tour for W1 Q/Main, confirmations, Week
 Transition and Saved W2. Earlier `play` copies retain package verification.
-The next required input is the earlier Entry schedule for 003. The default
+The read-only Saved review reports the missing histories for 003/004.
+Their proposed schedules, ranking sources and nominations still need owner
+approval for a fresh test copy. The default
 reference preparation, release ranking policy and season acceptance remain open.
 
 # Automatic Entry slot validation — draft for owner review

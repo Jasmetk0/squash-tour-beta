@@ -227,6 +227,7 @@ def _resume(tmp_path, scope, tables, final, fingerprint):
             and view["tour_fingerprint"] == fingerprint
         )
         _verify_native(server, scope, view, tables)
+        _review_history(tmp_path, url, final)
         _continue(url, view)
 
 
@@ -350,6 +351,35 @@ def _verify_native(server, scope, view, tables):
             and len(public["public_events"]) == ordinal
         )
         assert [e["edition_id"] for e in public["editions"] if e["completed"]] == EVENTS
+
+
+def _review_history(tmp_path, url, head):
+    path = (
+        url.removesuffix("/calendar-tour")
+        + "/packages/fax-opening/prestart-review?expected_revision_id="
+    )
+    before = _digest(tmp_path)
+    assert "exact clean Saved head" in _http(path + "stale", expected=409)["detail"]
+    report = _http(path + head)
+    assert report["saved_revision_id"] == head
+    assert report == _http(path + head)
+    assert _digest(tmp_path) == before
+    assert len(report["editions"]) == 2
+    for row, number, minimum in zip(report["editions"], (3, 4), (34, 50), strict=True):
+        assert row["event_id"] == f"FAX-ACCEPT-WT-{number:03}"
+        assert (row["play_week"], row["play_year_week"]) == (number - 1, number + 35)
+        assert not row["covered_by_opening_plan"]
+        assert row["required_publication"] is row["publication_fingerprint"] is None
+        assert row["applicants"] == row["wc_nominations"] == 0
+        assert row["minimum_non_wc_applicants"] == minimum and row["wc_slots"] == 2
+        assert row["evidence_issues"] == [
+            "announcement_missing",
+            "applications_missing",
+            "entry_timing_missing",
+            "ranking_publication_unresolved",
+            "wc_nominations_missing",
+        ]
+    print("Saved prestart review", report, flush=True)
 
 
 def _continue(url, view):

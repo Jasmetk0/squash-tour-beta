@@ -96,3 +96,55 @@ original input, then use the following legacy operation only for that test.
   BYEs without competitive wins use first-round values within that draw.
 - This acceptance covers the opening pair through W2 on the copied calendar. The initial FAX ranking policy for release remains
   OPEN. Other Editions receive no dates from this plan.
+
+## Saved follow-up review for 003 and 004
+
+[Work's follow-up](https://github.com/Jasmetk0/squash-tour-beta/pull/2098#issuecomment-7649957860)
+concerns the same W61 test copy. After step 8, read
+`GET /admin/runs/{run_id}/branches/{branch_id}/packages/fax-opening/prestart-review?expected_revision_id={saved_head}`.
+It requires a clean, matching head and reads the opening lifecycle even after
+transition. No preview, Save or insertion of earlier decisions occurs.
+
+The [approved v1 plan](../tests/support/fax_reference_opening_v1.json)
+covers only 001/002. On the [Saved W2 from #2098](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48960695535)
+both following Editions lack timing, public notice, applications and WC
+nominations. Without timing the required publication is unresolved. After timing
+is specified, a missing exact publication is a distinct error. A matching
+publication must come from the historical records and agree with the frozen
+binding. A schedule or an embedded ranking alone cannot supply history.
+The review checks individual dated decisions and source capacity. It does
+not approve a plan, certify a ranking calculation, validate submissions
+automatically, allocate places or authorize play. Those steps still require
+their respective Saved authorities. The synthetic two-player tests exercise
+the evidence checks only.
+
+### One proposal for Radim, pending approval for a fresh test copy only
+
+Apply the example lead times in [Master §15.1](../SQUASH_ENGINE_MASTER_VISION.md#151-entry-systém)
+and the [§13.9](../SQUASH_ENGINE_MASTER_VISION.md#139-veřejná-znalost-turnaje-a-announcement) notice interval.
+Use separate publications per [§18.1](../SQUASH_ENGINE_MASTER_VISION.md#181-msa-official-ranking).
+All YW values below refer to 2000.
+
+| Edition | Notice | Main | Official (through) | Q and definitive WC | Draw | Play | Result publication |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 003 Gold | YW30 | YW31–32 | YW32 (YW31) | YW33 | W1 / YW37 | W2 / YW38 | W3 |
+| 004 Platinum | YW31 | YW32–33 | YW33 (YW32) | YW34 | W2 / YW38 | W3 / YW39 | W4 |
+
+For this proposal only, continue the test Best 15 from YW31 without invented
+results. Recompute the eligible roster through each cutoff using dated v87,
+retain NR for everyone else, apply the stored tie-break rules including prior
+order and tokens, and save both distinct publications and their sources.
+Keep Race at zero before play. At Main opening AI may see only publications
+already effective. Record both announcements, decisions and their sources in
+chronological order before W1. Use the existing test Entry selection and,
+subject to the same approval, nominate the next two eligible applicants
+below each Q cut, with separate WC proof. No names or points are preselected.
+A Main applicant may fall into Q without applying again. For a full field,
+003 needs 18 direct and 16 Q players plus two WCs, 004 needs 26 direct and
+24 Q players plus two WCs. Four qualifiers feed each Main.
+
+Prepare both histories together so the W2 Draw for 004 is possible. Keep
+each Draw at its own week. The [#2084 Finals plan](https://github.com/Jasmetk0/squash-tour-beta/pull/2084)
+uses the actual winners. Compare Q + Main with [#2090](https://github.com/Jasmetk0/squash-tour-beta/pull/2090)
+only after results exist. W61 adoption and [#2091](https://github.com/Jasmetk0/squash-tour-beta/pull/2091)
+remain separate. No decision for 005/006 is implied.

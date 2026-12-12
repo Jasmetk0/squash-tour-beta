@@ -52,6 +52,7 @@ jobs:
           tests/application/test_pre_alpha_fax_acceptance_profile.py
           tests/application/test_pre_alpha_fax_reference_materialization.py
           tests/application/test_pre_alpha_fax_current_entry_decisions.py
+          tests/application/test_pre_alpha_fax_prestart_review.py
           tests/application/test_pre_alpha_fax_long_acceptance_probe.py
           --maxfail=1 --durations=10
       - name: Copied reference checks plus opt-in native W1 pair and W2 publication

@@ -342,6 +342,30 @@ Podle [jmenné tabulky na s. 458](https://www.wimbledon.com/pdf/Wimbledon_Compen
 
 [Kontrola výsledků všech čtyř kvalifikací](grand_slam_format_audit.md) rozlišuje skutečně obsazené dvojice a plnou kapacitu. Tato čtyři pozorování nestačí k určení nominální kvóty LL ani pravidel dalších turnajů.
 
+## Co neodhalí kontrola počtu nasazených, 12. 12. 2026
+
+**Souhrn ATP 1990.** V [původním souboru #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) vybrat `secondary_match_dataset_reconciliation_2026_11_26.rows`. Ze 75 záznamů vynechat skupinový Frankfurt a São Paulo, kde pro srovnání v `previous_evidence.main_seeds` není počet. Zbylých 73 losů má v tomto poli srovnávací hodnotu N. N pochází ze starší evidence a samo nepotvrzuje původní plán.
+
+Pro každý výskyt zvlášť porovnat délku seznamu `observed_seed_ranks` s N, pak jeho množinu s čísly od 1 do N. Žádné číslo neleží mimo tento rozsah. Sloupec různých čísel je součtem po edicích, takže se každá jednička počítá jednou za turnaj.
+
+| N | Losů | Očekáváno | Položek | Různých čísel | Úplná řada | Kratší seznam | Plná délka s duplicitou |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 51 | 408 | 399 | 398 | 42 | 8 | 1 |
+| 16 | 21 | 336 | 329 | 329 | 16 | 5 | 0 |
+| 32 | 1 | 32 | 32 | 32 | 1 | 0 | 0 |
+| Celkem | 73 | 776 | 760 | 759 | 59 | 13 | 1 |
+
+**Výsledek.** V 13 kratších seznamech chybí 16 položek. V [Palermu](https://github.com/Jasmetk0/squash-tour-beta/blob/1e48afb4ab0565265074cf0df318b06f9777f0fd/docs/data/tennis_research/seasons/1990/profiles/palermo.md) se při plné délce objevila ještě jedna chybějící hodnota, čtyřku zakrývá druhá trojka. Proto pouze 59 ze 60 seznamů se správnou délkou obsahuje všechna očekávaná čísla. Pole `seed_conflicts_across_rows` je ve všech 73 případech nulové. Samotná nula v tomto poli tedy nevylučuje přiřazení stejného čísla dvěma různým hráčům.
+
+| Kontrolní případ | Co lze uzavřít | Co uchovat zvlášť |
+|---|---|---|
+| [Palermo 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/1e48afb4ab0565265074cf0df318b06f9777f0fd/docs/data/tennis_research/seasons/1990/profiles/palermo.md), ATP90-29 | Skoff má podle AP i seznamu nasazených číslo 4. Aguilera má číslo 3. | Původní souhrn zachovává dvě trojky. Chybná značka v pavouku a shodný problém v souhrnu nedokládají dva nezávislé prameny. |
+| [Toulouse 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/1e48afb4ab0565265074cf0df318b06f9777f0fd/docs/data/tennis_research/seasons/1990/profiles/toulouse_2000.md), ATP90-28 | Čísla 1–8 se v souhrnu vyskytují po jednom. Svensson v SF porazil Mansdorfa. | Čtvrté nasazení Svenssona v tisku proti osmému v přepisu. V přepisu má čtyřku právě Mansdorf. |
+| [Toulouse 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/e0c3245e45c91f5bef332789fdf9f74facb1e90c/docs/data/tennis_research/seasons/1991/profiles/toulouse_2000.md), 91-S41 | Zprávy odlišují soupeře obou McEnroeů. Do QF se dostal jen John. | Přepis má u Johna 6 a u Patricka 8, španělský tisk u Johna 8. Před rozhodnutím vyžádat oficiální seznam. |
+| [Palermo 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/e0c3245e45c91f5bef332789fdf9f74facb1e90c/docs/data/tennis_research/seasons/1991/profiles/palermo.md) | V hlavní soutěži je sedm hráčů označených nasazením a chybí číslo 6. | Jde o jinou otázku než v roce 1990. Přítomnost LL neukazuje, kdo chyběl ani za koho náhradník nastoupil. |
+
+**Změna po prvním kole.** V [Bordeaux 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/1e48afb4ab0565265074cf0df318b06f9777f0fd/docs/data/tennis_research/seasons/1990/profiles/bordeaux_1995.md) už oba soupeři vyhráli R16. Zprávu ze 12. 9. o postupu Duncana bez hry změnilo oznámení z 13. 9. a výsledky ze 15. 9. prokazují odehrané čtvrtfinále (ATP90-27). Do záznamů o přijetí náhradníků do prvního kola tento případ nepatří. Z vývoje zpráv nelze stanovit obecnou lhůtu pro odvolání odstoupení.
+
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.
 - DA/LL: původní acceptance listy, status všech alternates, priorita a referenční rank; porovnat s reálnými případy.

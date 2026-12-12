@@ -144,5 +144,27 @@ Prameny a jejich omezení uvádí [seznam 91-S30 až S33](../1991/sources.md). �
 
 **Nezávislost důkazů.** [Metodika TennisMyLife](https://github.com/Tennismylife/ATP-Rankings-Tables/blob/5db7baadf060f34491092f6f6709da694b94e9ae/README.md) v části Data Sources & Methodology popisuje rekonstrukci základních bodů s oddělením bonusů a kontrolou podle prize money. Při porovnání s přepisem v [#1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) proto nelze shodu rekonstruovaných bodů s částkou vydávat za nezávislé potvrzení pravidla pro výběr finanční třídy. Metodika popisuje postup autorů. Pro konkrétní edici stále chybí dobový předpis nebo rozpis ATP, který určí závaznou veličinu, pásmo a sazby. [Srovnání bodů](../1991/points.md) tyto případy vede jako podmíněné.
 
+## Stejná částka v tisku a různá výše odměn v přehledech, 12. 12. 2026
+
+Ve zprávách o mužských turnajích World Series v Bordeaux a Toulouse se ve dvou po sobě jdoucích sezonách objevuje částka 300 000 USD. Přehledy ročníků uvádějí částky od 260 000 do 275 000 USD. Sloupce v tabulce rozlišují zdroje, jejich účetní význam stále vyžaduje finanční přílohu.
+
+| Edice | Částka v přehledech (USD) | Dobová zpráva o 300 000 USD | Aritmetický rozdíl (USD) |
+|---|---:|---|---:|
+| [Bordeaux 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/1e48afb4ab0565265074cf0df318b06f9777f0fd/docs/data/tennis_research/seasons/1990/profiles/bordeaux_1995.md) | 270 000 | [Los Angeles Times, 15. 9., odstavec o čtvrtfinále Ivaniševiće](https://www.latimes.com/archives/la-xpm-1990-09-15-sp-274-story.html) | 30 000 |
+| [Bordeaux 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/e0c3245e45c91f5bef332789fdf9f74facb1e90c/docs/data/tennis_research/seasons/1991/profiles/bordeaux_1995.md) | ITF 270 000, FR sezonní přehled 275 000 | [AP, Cayman Compass, 17. 9., Forget wins in Bordeaux](https://caymancompass.com/1991/09/17/galloway-holds-on-to-title) | 30 000 nebo 25 000 |
+| [Toulouse 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/1e48afb4ab0565265074cf0df318b06f9777f0fd/docs/data/tennis_research/seasons/1990/profiles/toulouse_2000.md) | 260 000 | [Los Angeles Times, 7. 10., semifinále Santoro–Agénor](https://www.latimes.com/archives/la-xpm-1990-10-07-sp-2903-story.html) | 40 000 |
+| [Toulouse 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/e0c3245e45c91f5bef332789fdf9f74facb1e90c/docs/data/tennis_research/seasons/1991/profiles/toulouse_2000.md) | 260 000 | [AP, Los Angeles Times, 5. 10., čtvrtfinále Krajicek–McEnroe](https://www.latimes.com/archives/la-xpm-1991-10-05-sp-3058-story.html) | 40 000 |
+
+**Bordeaux 1991.** AP popisuje nedělní finále a kromě 38 800 USD pro vítěze uvádí 22 900 USD pro finalistu. Součet za tuto dvojici je 61 700 USD. U souběžného turnaje v Brasílii dává [32 000 a 18 200 USD](https://www.latimes.com/archives/la-xpm-1991-09-16-sp-1595-story.html) za oba hráče celkem 50 200 USD. Ani jeden součet nelze odečíst od částky za turnaj a výsledek připsat předchozím kolům dvouhry. Rozdělení mezi disciplíny chybí.
+
+**Kontrola bodového dopadu.** U všech čtyř edic rozlišovat počet čtyř značek Q a nominální kvótu postupů. V Toulouse 1990 jde pouze o agregát #1891. Pro společný příklad s plným MD32 a čtyřmi postupujícími použít [pracovní sazby World MD32](../1990/points.md) a u druhé sezony jejich [odkaz v iteraci 1991](../1991/points.md). Vektor počtů od vítěze po poražené v prvním kole je 1, 1, 2, 4, 8, 16. Každý hráč dostane základ jednou, případný postup z Q se přičte jen postupujícím.
+
+| Pracovní řada | Základy Main | Příplatek pro čtyři Q | Součet bez dalších bonusů |
+|---|---:|---:|---:|
+| World 250K | 103 + 78 + 2 × 52 + 4 × 26 + 8 × 13 + 16 × 1 = 509 | 4 × 6 = 24 | 533 |
+| World 375K | 115 + 87 + 2 × 58 + 4 × 29 + 8 × 15 + 16 × 1 = 570 | 4 × 7 = 28 | 598 |
+
+Rozdíl 65 bodů tvoří 61 za hlavní soutěž a 4 za postupy. Jde o podmíněné srovnání dvou existujících řad. U Toulouse 1991 má profil nadále jedinou pracovní řadu 250K. Zpráva o 300 000 USD nedokládá zařazení do 375K ani zaokrouhlování dolů. Součty nezahrnují bonusy za soupeře, body za prohry v Q, úpravy po WO ani zvláštní zacházení s LL. Skutečné příděly ani počet pracovních variant v profilech se tím nemění.
+
 ## Další otevřené kroky
 Získat originální ATP Player/Media Guide a finanční přílohy 1990–02, zejména povinné rozpisy MD/Q/deblu podle geometrie a finanční třídy, fee a přesný TFC; další GS dobové sazebníky v původních měnách; H a appearance guarantee normy, přepočty měn a withholding/tax; účetní potvrzení skutečných odměn a nevysvětlených rozdílů Finals. R90-15 částečně podloženo, normativně otevřeno; 143 sazeb Wimbledon ověřeno v oficiálním kompendiu, ostatní tabulky nelze doplnit extrapolací. Žádný runtime.

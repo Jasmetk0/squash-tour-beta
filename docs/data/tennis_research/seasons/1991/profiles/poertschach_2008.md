@@ -19,6 +19,8 @@ R32/R16/QF/SF/F dle úplného IT losu. AP 23.6. potvrzuje obě dokončená SF (A
 
 Sekundární úplný Main přepis TenisInfo označuje 4 Q (Massimo Cierro, Frédéric Fontang, Andres Võsand, Gabriel Markus), 3 WC (Andrea Gaudenzi, Andrei Medvedev, Francesco Cancellotti), 1 LL (Markus Naewie). Zbývajících 24 pozic bez vstupní značky; nejde o doložené DA. IT los vstupní značky neobsahuje, ač je uvádí v legendě. TenisInfo má i chybné národnosti a problematická data, proto vyžaduje ověření originálním losem. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a losování neověřeny.
 
+Dobová AP při zprávě o SF odlišuje třetího nasazeného Arreseho a sedmého Steeba od nenasazeného Massa. Stejné rozlišení je potřeba u jmen opakovaných ve Florencii o týden dříve. Tamní i janovský přepis uvádějí u Gaudenziho a Medveděva WC, u Võsanda Q. Každé místo vyžaduje doklad pro vlastní edici. Masso ze SF není Massimo Cierro z výčtu Q.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -44,6 +46,7 @@ Dobové předturnajové l'Unità 16.6. uvádí fond 200 000 dolarů. FR sezonní
 
 ### Z — Zdroje (GEN91, 2026-12-05)
 
+- Kontrola 12. 12. 2026 — AP/LA Times 23.6. níže, pasáž o semifinále v Janově. Pro srovnání vstupů viz [Florencie](REAL_TENNIS_TOURNAMENT_REGISTER.md#florence-1991). Přepisy TenisInfo v obou týdnech jsou jeden zdroj.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — indexovaný termín a identita Genoa, přímé zobrazení selhalo. [ITF pokus](https://www.world.tennis/en/tournament/genoa/ita/1991/m-wsf-ita-04a-1991/draws-and-results/) — kandidátní kód, stránka nedostupná, identifikátor necertifikován.
 - [l'Unità 16.6.1991, PDF str. 32](https://archivio.unita.news/assets/derived/1991/06/16/issue_full.pdf#page=32) — načtený text předturnajové zprávy, IP Cup, pátá edice IP Cup a fond 200K; screenshot index 31 nedostupný, bez vizuální certifikace. [AP/LA Times 23.6.1991](https://www.latimes.com/archives/la-xpm-1991-06-23-sp-1928-story.html) — dokončená SF, nasazení finalistů a povrch.
 - [IT ročník](https://it.wikipedia.org/wiki/ATP_Genova_1991), [IT úplný Main](https://it.wikipedia.org/wiki/ATP_Genova_1991_-_Singolare), [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_G%C3%AAnes), [EN sezona](https://newikis.com/en/1991_ATP_Tour) — identita, areál, kategorie, 32S, 8 seedů, úplný Main přepis a alternativní fond 225K.

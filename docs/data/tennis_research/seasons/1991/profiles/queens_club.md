@@ -30,6 +30,8 @@ EN Main přepis označuje 7 Q (Pozzi, Barrientos, Keil, Black, Frana, Michibata,
 
 EN hlavička ročníku 64S znamená geometrii, EN singlový přepis 56 a UTS 56/56 potvrzují počet hráčů. Dobový AP potvrzuje konkrétní BYE Lendla. Originální ATP/ITF Main a Q los nezískán, proto D zůstává otevřeno.
 
+Kontrola dvou různých cest losem. Washington Post potvrzuje druhé kolo kvalifikanta Keila proti Samprasovi. LA Times po F uvádějí u vítěze Edberga pět utkání bez ztraceného setu. To odpovídá dráze R32 až F po BYE, nikoli šesti odehraným kolům. Tři kvalifikační zápasy Keila nedokládají délku každé větve Q.
+
 ### R — Dobový předpis
 
 Main BO3 a tiebreaky doloženy výsledkovým přepisem a AP, osm BYE pro nejvyšší seedy pozorováno. AP potvrzuje tři kvalifikační zápasy jednoho konkrétního kvalifikanta, nikoli celý Q předpis. Originální ATP 1991 pravidla losování, vstupu, náhradníků/LL, kvalifikačního formátu a bodových výjimek nezískána. Nepřebírat současná pravidla ATP ani pravidla 1992.
@@ -44,6 +46,7 @@ ITF, EN/FR a SteveGtennis uvádějí $450 000, dobový LA Times 17.6. uvádí $5
 
 ### Z — Zdroje (LON91, 2026-12-05)
 
+- [Washington Post, archiv 13.6.1991](https://www.washingtonpost.com/archive/sports/1991/06/13/lendl-sampras-bow-out-early-as-keil-enjoys-unqualified-success/d22d8cb1-4f46-4185-a836-3bf1d36af904/) — výslovné označení Keila a druhého kola (adresa 13.6., záhlaví 12.6.). LA Times 17.6. níže — skutečný počet utkání vítěze.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ATP Main 311](https://www.atptour.com/en/scores/archive/london/311/1991/draws?matchtype=singles) — kalendář; odkaz na los nalezen, obsah nedostupný. [ITF](https://www.world.tennis/en/tournament/queens/gbr/1991/m-wsf-gbr-01a-1991/draws-and-results/) — načtený termín, povrch a $450K, los se nezobrazil.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Stella_Artois_Championships), [EN úplný Main](https://en.wikipedia.org/wiki/1991_Stella_Artois_Championships_%E2%80%93_Singles), [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_du_Queen%27s) — identita, kategorie, geometrie, seedy, BYE, entry značky a rozpor data konce. EN cituje John Barrett ed., World of Tennis 1992, str. 118, 134, ISBN 9780002184304; kniha nezískána.
 - [AP/LA Times 13.6.1991](https://www.latimes.com/archives/la-xpm-1991-06-13-sp-611-story.html) — středeční R32, BYE Lendla, tři kvalifikační zápasy Keila, déšť. [LA Times 14.6.1991](https://www.latimes.com/archives/la-xpm-1991-06-14-sp-400-story.html), [16.6.1991](https://www.latimes.com/archives/la-xpm-1991-06-16-sp-1512-story.html), [17.6.1991](https://www.latimes.com/archives/la-xpm-1991-06-17-sp-673-story.html) — dílčí R16/SF/F, nedělní F a alternativní fond $500K.

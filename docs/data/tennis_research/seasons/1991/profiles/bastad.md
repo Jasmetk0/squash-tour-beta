@@ -19,6 +19,8 @@ R32/R16/QF/SF/F dle úplného výsledkového přepisu. Dobový LA Times 12.7. po
 
 EN a TennisTemple úplné Main přepisy shodně uvádějí 4 Q (Marcos Aurelio Górriz, Lars-Anders Wahlgren, Jonas Björkman, Johan Anderson), 3 WC (Thomas Enqvist, David Engel, Nicklas Kroon). SteveGtennis nezávisle zobrazuje stejné čtyři Q značky, společný původ dat nelze vyloučit. Zbývajících 25 pozic bez vstupní značky nejsou doložené DA; nelze z toho dovodit nulové LL/PR. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a losování neověřeny.
 
+Washington Post před finále potvrzuje vítěze obou SF. LA Times po F uvádějí u Gustafssona nasazení 2 a u Manciniho 8. Oba finalisté tedy hráli jako nasazení. Jejich přijetí jako DA tím není doloženo.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -44,6 +46,7 @@ ITF uvádí $225 000; FR historická tabulka, SteveGtennis a TennisPrediction so
 
 ### Z — Zdroje (BAS91, 2026-12-05)
 
+- [Washington Post, 14.7.1991](https://www.washingtonpost.com/archive/sports/1991/07/14/hall-of-fame-inducts-vilas-nastase-cooper/e7ca8c34-36d8-4d8d-a1ee-64d0dd0e8b10/) — oddíl Swedish Open, sestava F. LA Times 15.7. níže — nasazení obou finalistů.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ATP Main 316](https://www.atptour.com/en/scores/archive/bastad/316/1991/draws?matchtype=singles) — kalendář, odkaz na los; jeho obsah nepodařilo ověřit. [ITF](https://www.world.tennis/en/tournament/bastad/swe/1991/m-wsf-swe-01a-1991/draws-and-results/) — načtený oficiální přehled, termín, povrch a fond $225K.
 - [Historie pořadatele](https://nordeaopen.se/this-is-bastad/about-nordea-open/our-history/), [turnajové informace](https://nordeaopen.se/this-is-bastad/tournament-information/), [historie Båstad TS](https://bastadts.se/historia) — historická kontinuita, areál a zakladatelé, nikoli úplný předpis konkrétní edice.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Swedish_Open), [EN úplný Main](https://en.wikipedia.org/wiki/1991_Swedish_Open_%E2%80%93_Singles), [TennisTemple](https://da.tennistemple.com/competitions/bastad/1991/draw) — identita, kategorie, úplná geometrie a shodné 4Q/3WC. EN cituje John Barrett ed., World of Tennis 1992, str. 119, 138, ISBN 9780002184304; kniha nezískána.

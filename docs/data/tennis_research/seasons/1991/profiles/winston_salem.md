@@ -19,6 +19,8 @@ R32/R16/QF/SF/F dle úplného sekundárního losu. AP/LA Times 20.8. potvrzuje, 
 
 Úplný EN Main přepis označuje čtyři Q (Chris Garner, Todd Martin, Olivier Delaître, Patricio Arnold) a tři WC (Jimmy Connors, David Wheaton, Ivan Lendl). Wheaton a Lendl zároveň seedy 3 a 2. Dobový indexovaný Baltimore Sun 24.8. nezávisle označuje Delaîtra za kvalifikanta. Zbývajících 25 pozic bez vstupní značky nejsou doložené DA. Pozorované značky nenahrazují nominální kvóty; absence explicitní LL značky není důkaz nulové nominální rezervy. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny.
 
+Dobový tisk podporuje obě nasazení, která přepis uvádí současně s WC. LA Times 20.8. uvádějí Lendla jako dvojku, 21.8. Wheatona jako trojku. První zpráva popisuje pondělí, druhá úterý. Samotné WC zatím dokládá přepis losu.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -44,6 +46,7 @@ EN ročník, FR historie a SteveGtennis shodně uvádějí 225 000 USD. Dobový 
 
 ### Z — Zdroje (LIS91, 2026-12-05)
 
+- Kontrola 12. 12. 2026 — LA Times 20. a 21.8. níže, zprávy o R32 Lendl–Steeb a Larsson–Wheaton.
 - [ATP Main 441](https://www.atptour.com/en/scores/archive/long-island/441/1991/draws?matchtype=singles), [ITF](https://www.itftennis.com/en/tournament/long-island/usa/1991/m-wsf-usa-07a-1991/draws-and-results/) — odkazy z EN ročníku, přímé zobrazení obsahu selhalo.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Norstar_Bank_Hamlet_Challenge_Cup), [EN úplný Main](https://en.wikipedia.org/wiki/1991_Norstar_Bank_Hamlet_Challenge_Cup_%E2%80%93_Singles) — načtené termíny, název, areál, kategorie, fond a geometrie 32/8/0 BYE, 4Q/3WC. EN cituje John Barrett ed., World of Tennis 1992, str. 119, 139, ISBN 9780002184304; kniha nezískána.
 - [AP/LA Times 20.8.1991](https://www.latimes.com/archives/la-xpm-1991-08-20-sp-1220-story.html), [21.8.1991](https://www.latimes.com/archives/la-xpm-1991-08-21-sp-711-story.html), [26.8.1991](https://www.latimes.com/archives/la-xpm-1991-08-26-sp-783-story.html) — dobové zprávy o R32, odkladu kvůli hurikánu, nedělním F a W 32400. [Baltimore Sun 24.8.1991, archivovaný tematický index](https://custcareportal.kobo.com/https/web.archive.org/web/20130622104152/http%3A/articles.baltimoresun.com/keyword/edberg) — indexovaný text pátečních QF a Q statusu Delaîtra; plný článek nezískán.

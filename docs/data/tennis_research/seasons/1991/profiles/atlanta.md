@@ -15,6 +15,8 @@ ATP roční archiv 12.–18.8.1991 místně. Dobový LA Times 13.8. potvrzuje do
 
 R64/R32/R16/QF/SF/F dle úplných sekundárních losů. LA Times 13.8. dokládá dokončené R64; AP 15.8. středeční R32 14.8. včetně dešťového přerušení. LA Times 16.8. dokládá čtvrteční R16 a dokončení jednoho R32 téhož dne, kdy dotyčný hráč hrál dvakrát. AP 18.8. potvrzuje sobotní SF 17.8. a deštěm zpožděné druhé SF; AP 19.8. potvrzuje nedělní F 18.8. Jde o skutečné dílčí termíny, nikoli celý nominální program. Plánovaná okna všech Main a Q kol a přestávek neověřena.
 
+LA Times 16.8. konkretizují, že šlo o nasazenou čtrnáctku Santora. Po výhře nad Piolinem v R32 hrál ve stejný den s Agassim v R16. Oba zápasy byly třísetové, podle zprávy v rozmezí kratším než čtyři hodiny. Čtyři hodiny nelze použít jako délku odpočinku. Zpráva neuvádí přesné začátky a konce utkání.
+
 ### E — Vstup
 
 EN a TennisTemple úplné Main přepisy shodně uvádějí 7 Q (B. Farrow, Byron Black, Kent Kinnear, C. N'Goran, Jonathan Stark, Grant Stafford, Brett Steven) a 5 WC (Steve Bryan, Rick Leach, David Witt, Todd Martin, Jim Pugh). AP 15.8. nezávisle potvrzuje Q status Kinneara. Dalších 44 účastníků bez entry značky nelze vydávat za ověřené DA. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny; pozorované vstupní značky nejsou nominální kvóty.
@@ -44,6 +46,7 @@ EN/FR retrospektivy a SteveGtennis uvádějí $825 000. Dobová AP/Cayman Compas
 
 ### Z — Zdroje (IND91, 2026-12-05)
 
+- Kontrola 12. 12. 2026 — v LA Times 16.8. níže oddíl U.S. Men’s Hardcourts po úvodním New Havenu. Nezaměnit čtrnácté nasazení s osmi BYE.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — termín. [ATP Main 419](https://www.atptour.com/en/scores/archive/indianapolis/419/1991/draws?matchtype=singles) — archivní odkaz, vyhledání obsahu selhalo. [ITF](https://www.itftennis.com/en/tournament/indianapolis/usa/1991/m-csd-usa-05a-1991/draws-and-results/) — odkaz z EN ročníku, zobrazení selhalo.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_GTE_U.S._Men%27s_Hard_Court_Championships), [EN úplný Main](https://en.wikipedia.org/wiki/1991_GTE_U.S._Men%27s_Hard_Court_Championships_%E2%80%93_Singles), [TennisTemple](https://zh.tennistemple.com/competitions/%E5%8D%B0%E7%AC%AC%E5%AE%89%E7%BA%B3%E6%B3%A2%E5%88%A9%E6%96%AF-1991/3007/draw) — historická kategorie, geometrie a shoda Q/WC, moderní klasifikaci ignorovat. EN cituje John Barrett ed., World of Tennis 1992, str. 119, 131, ISBN 9780002184304; kniha nezískána.
 - [LA Times 13.8.1991](https://www.latimes.com/archives/la-xpm-1991-08-13-sp-774-story.html), [15.8.](https://www.latimes.com/archives/la-xpm-1991-08-15-sp-580-story.html), [16.8.](https://www.latimes.com/archives/la-xpm-1991-08-16-sp-424-story.html), [18.8.](https://www.latimes.com/archives/la-xpm-1991-08-18-sp-1325-story.html), [19.8.](https://www.latimes.com/archives/la-xpm-1991-08-19-sp-718-story.html) — načtené dobové zprávy o dílčích kolech, Q Kinnear, zpoždění deštěm a nedělním F.

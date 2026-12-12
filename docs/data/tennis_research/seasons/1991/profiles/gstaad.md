@@ -15,6 +15,8 @@ ATP roční archiv 8.–14.7.1991 místně; španělská ročenka Anuario 92 Dep
 
 R32/R16/QF/SF/F. Švýcarský dobový tisk 10.7. potvrzuje R32 Forget–Vajda dne 9.7. a oznamuje následující zápasy. AP 11.7. dokládá středeční R32 Stich–Suk 10.7. a další dokončené zápasy. AP 14.7. dokládá páteční QF 12.7., jeho přerušení deštěm a dokončení v sobotu 13.7., sobotní SF a oznámené nedělní F 14.7. Skutečné přeložení QF nepovažovat za nominální rozpis. Úplná plánovaná okna Main kol, Q dny a přestávky neověřeny.
 
+El País při ohlášení F na 14.7. uvádí, že Nováček dohrál QF se Stichem jen krátce před sobotním SF proti Sánchezovi. Washington Post uvádí v těchto SF nasazení Ivaniševiće (4), Sáncheze (5) a Nováčka (7). K časovému odstupu chybějí hodiny, nejde o doklad povolené minimální pauzy.
+
 ### E — Vstup
 
 EN a TennisTemple úplné Main přepisy evidují 4 Q (Saša Hiršzon, Daniel Vacek, Roberto Jabali, Cyril Suk) a 3 WC (Carl-Uwe Steeb, David Wheaton, Claudio Mezzadri). Dobová AP 11.7. nezávisle potvrzuje Q status Suka. Zbývajících 25 pozic bez vstupní značky nejsou doložené DA; nelze z toho dovozovat nulové LL/PR. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny.
@@ -44,6 +46,7 @@ EN/FR sezonní přehledy, TennisTemple a SteveGtennis uvádějí $275 000. Špan
 
 ### Z — Zdroje (GST91, 2026-12-05)
 
+- [El País 14.7.1991](https://elpais.com/diario/1991/07/14/deportes/679442402_850215.html) — sled zápasů po odkladu. [Washington Post, archiv 14.7.1991](https://www.washingtonpost.com/archive/sports/1991/07/14/hall-of-fame-inducts-vilas-nastase-cooper/e7ca8c34-36d8-4d8d-a1ee-64d0dd0e8b10/) — oddíl Swiss Open před souběžným Swedish Open.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ATP přehled série 314](https://www.atptour.com/En/Tournaments/Gstaad/314/Overview) — indexovaný termín a identifikátor.
 - [Oficiální historie pořadatele](https://swissopengstaad.ch/tournament/about-the-tournament/?lang=en/) — načtený historický výsledek F, přímo potvrzuje tři vítězné sety. [EN ročník](https://newikis.com/en/1991_Rado_Swiss_Open) — kopie retrospektivy, název, areál, kategorie, fond a 46. edice; [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — historická kategorie a fond.
 - [EN úplný Main](https://en.wikipedia.org/wiki/1991_Rado_Swiss_Open_%E2%80%93_Singles), [TennisTemple](https://da.tennistemple.com/competitions/gstaad/1991/draw) — načtené losy, 32/8/4Q/3WC a odlišný formát F. [Tennis.esp.br](https://www.tennis.esp.br/en/tournaments/gstaad?tour=ATP&year=1991) — sekundární kontrola 31 zápasů.

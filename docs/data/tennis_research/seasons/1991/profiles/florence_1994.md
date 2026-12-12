@@ -19,6 +19,8 @@ R32/R16/QF/SF/F dle úplného výsledkového přepisu. Dobový LA Times 14.6. po
 
 Sekundární úplný Main přepis TenisInfo v R32 označuje 4 Q (Silvio Moine, Andres Võsand, Carlos Costa, Francisco Roig) a 3 WC (Omar Camporese, Andrei Medvedev, Andrea Gaudenzi). Camporese je zároveň seed č. 2, nasazení není další vstupní kvóta. Zbývajících 25 pozic bez entry značky; nelze je prohlásit za doložené DA ani vyvodit nulové LL/PR. Identitu Carlose Costy jako Španěla a Võsanda jako tehdejšího sovětského hráče podporuje IT přepis; TenisInfo obsahuje chybné národnosti a další nepřesnosti, vstupní značky proto vyžadují originální potvrzení. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a losování otevřeny.
 
+Washington Post v oddílu o Florencii výslovně označuje Carlose Costu jako kvalifikanta při vítězství nad pětkou Richardem Frombergem. Značka Q u Costy má tedy i dobovou oporu. Vítězství Jimmyho Ariase nad soupeřem zapsaným jako Wysand v téže zprávě nepotvrzuje jeho způsob přijetí.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -44,6 +46,7 @@ FR sezona, IT sezona, SteveGtennis a TenisInfo uvádějí $225 000 (TenisInfo v�
 
 ### Z — Zdroje (FLO91, 2026-12-05)
 
+- [Washington Post, archiv 13.6.1991](https://www.washingtonpost.com/archive/sports/1991/06/13/lendl-sampras-bow-out-early-as-keil-enjoys-unqualified-success/d22d8cb1-4f46-4185-a836-3bf1d36af904/) a [AP/LA Times 13.6.1991](https://www.latimes.com/archives/la-xpm-1991-06-13-sp-611-story.html) — odstavec Florence, kvalifikant Costa a nasazení Fromberga. Možný společný agenturní původ. U Washington Post adresa archivu uvádí 13.6., zobrazené záhlaví 12.6. Není z toho odvozován den zápasu.
 - [Archiv ITF, zachyceno 27.3.2016](https://web.archive.org/web/20160327054605/http://www.itftennis.com/procircuit/tournaments/men%27s-tournament/info.aspx?tournamentid=1010004763) — načtený oficiální přehled, přesný podtyp World Series Free Week, místo, povrch, termín, kapacita Main. Factsheet a order of play nedostupné. [Aktuální ITF](https://www.itftennis.com/en/tournament/florence/ita/1991/m-wsf-ita-03a-1991/draws-and-results/), [ATP Main 310](https://www.atptour.com/en/scores/archive/florence/310/1991/draws?matchtype=singles) — zobrazení selhalo; [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — indexovaný termín.
 - [SuperTennis 2022](https://www.supertennis.tv/News/Eventi-internazionali/ATP-Firenze-storia-albo-oro-campioni-presentazione) — areál CT Firenze, skutečné F 16.6.; [EN ročník](https://en.wikipedia.org/wiki/1991_Torneo_Internazionale_Citt%C3%A0_di_Firenze), [IT Main](https://it.wikipedia.org/wiki/ATP_Firenze_1991_-_Singolare) — kategorie, osmička seedů a úplný Main přepis. Doplňkový rozpor výsledku F: EN a IT úvod uvádějí poslední set 6:4, IT tabulka, SuperTennis a LA Times 17.6. 6:2; nepodstatné pro nominální strukturu.
 - [TenisInfo](https://www.tenisinfo.pl/?a=tournament&tid=12580) — načtené všechny R32 entry značky 4Q/3WC; rozpory v datech, národnostech a skóre snižují jistotu. [Tennis.esp.br](https://tennis.esp.br/en/tournaments/florence?tour=ATP&year=1991) — 31 zápasů.

@@ -19,6 +19,8 @@ R32/R16/QF/SF/F dle úplného EN losu. Dobový LA Times 27.7. potvrzuje střede�
 
 Úplný EN přepis v R32 obsahuje pět Q (D. Pérez, Renzo Furlan, Olivier Delaître, Karsten Braasch, Francisco Roig) a tři WC (Jacco Eltingh, Thomas Muster, Thierry Champion). Zbývajících 24 pozic bez vstupní značky nejsou doložené DA. Pozorovaných pět Q značek není důkaz pěti nominálních postupů; bez originálního Q/Main losu nelze vyloučit nesprávnou značku či náhradu LL. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a losování neověřeny.
 
+El País 25.7. uvádí výsledky Arrese–Skoff a Koevermans–Bruguera. V další dvojici text omylem uvádí Mustera na obou stranách. Z této věty nelze určit soupeře ani ověřit WC. LA Times 25.7. v oddílu o Hilversumu dokládají postup Furlana přes osmičku Camporeseho. Furlanovu značku Q nezmiňují.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -44,6 +46,7 @@ EN/FR retrospektivy uvádějí $215 000. Dobový LA Times 27.7. uvádí $250 000
 
 ### Z — Zdroje (HIL91, 2026-12-05)
 
+- [El País 25.7.1991](https://elpais.com/diario/1991/07/25/deportes/680392821_850215.html) — zpráva s vnitřní chybou. [LA Times 25.7.1991](https://www.latimes.com/archives/la-xpm-1991-07-25-sp-148-story.html) — závěrečný oddíl Dutch Open.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — indexované okno 22.–28.7. [ATP Main 317](https://www.atptour.com/en/scores/archive/hilversum/317/1991/draws?matchtype=singles), [ITF](https://www.itftennis.com/en/tournament/hilversum/ned/1991/m-wsd-ned-01a-1991/draws-and-results/), [world.tennis alternativa](https://www.world.tennis/en/tournament/hilversum/ned/1991/m-wsd-ned-01a-1991/draws-and-results/) — originální losy nedostupné.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Dutch_Open_(tennis)), [EN úplný Main](https://en.wikipedia.org/wiki/1991_Dutch_Open_%E2%80%93_Singles), [FR historie](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_des_Pays-Bas) — kategorie, geometrie, 8 seedů, 5Q/3WC dle jediného přepisu, BO5 F a fond 215K. EN cituje John Barrett ed., World of Tennis 1992, str. 119, 138, ISBN 9780002184304; kniha nezískána.
 - [LA Times 27.7.1991](https://www.latimes.com/archives/la-xpm-1991-07-27-sp-32-story.html) — dobový fond 250K, středeční R16, dokončené QF a plán sobotních SF.

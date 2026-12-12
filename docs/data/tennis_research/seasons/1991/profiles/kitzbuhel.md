@@ -19,6 +19,8 @@ R64/R32/R16/QF/SF/F dle úplných přepisů. Dobový LA Times 3.8. potvrzuje dok
 
 EN hlavička a úplný TennisTemple Main přepis shodně uvádějí 6 Q (M. Zillner, W. Kowalski, M. Geserer, R. Vogel, E. Winogradsky a T. Guardiola) a 4 WC (R. Wawra, Thomas Buchmayer, Eric Jelen, G. Mandl). Zbývajících 38 pozic bez vstupní značky nejsou doložené DA. Pozorované značky nenahrazují nominální kvóty; nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a losování neověřeny.
 
+AP před přesunutým F udává nasazení Nováčka 3 a Gustafssona 4. O týden později uvádějí LA Times v Praze u stejné finálové dvojice 2 a 1. Seznam nasazení musí patřit konkrétní edici, stejně jako BYE. Datum pražského článku nedokládá přesný den dohrání rakouského F.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -44,6 +46,7 @@ Indexovaný oficiální ITF, EN/FR retrospektivy uvádějí $337 500. Dobový LA
 
 ### Z — Zdroje (KIT91, 2026-12-05)
 
+- AP/LA Times 5.8. níže — nasazení v obou SF. [LA Times 11.8.1991](https://www.latimes.com/archives/la-xpm-1991-08-11-sp-848-story.html) — pražská odveta.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ITF](https://www.itftennis.com/en/tournament/kitzbuhel/aut/1991/m-wsf-aut-01a-1991/draws-and-results/) — indexované okno, ITF fond 337500; přímé zobrazení ITF selhalo.
 - [Oficiální historie KTC](https://www.generaliopen.com/de/geschichte/), [seznam vítězů](https://www.generaliopen.com/de/Sieger/), [Kitzbüheler Anzeiger](https://www.kitzanzeiger.at/de/sind-70-jahren-mittendrin-statt-dabei.html) — historické označení, organizace, dobová změna stadionu a identita.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Philips_Austrian_Open), [EN úplný Main](https://en.wikipedia.org/wiki/1991_Philips_Austrian_Open_%E2%80%93_Singles), [TennisTemple](https://tr.tennistemple.com/competitions/kitzbuhel-atp/1991/draw) — geometrie 48/16/16 BYE, 6Q/4WC a BO5 F; moderní klasifikaci ignorovat. EN cituje John Barrett ed., World of Tennis 1992, str. 119, 138, ISBN 9780002184304; kniha nezískána.

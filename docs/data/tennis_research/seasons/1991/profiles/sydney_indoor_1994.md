@@ -15,6 +15,8 @@ ATP roční archiv 30.9.–6.10.1991 místně. Dobová UPI 6.10. přímo potvrzu
 
 R64/R32/R16/QF/SF/F dle úplného sekundárního losu. Dobový LA Times 5.10. výslovně potvrzuje páteční QF 4.10. a oznamuje sestavu SF; UPI 6.10. potvrzuje nedělní F. Úplná plánovaná denní okna všech Main a Q kol a přestávek neověřena. V katalogu Victorian Collections nalezen dochovaný program Pro Tennis 1991 pro Queensland Open a Australian Indoor Championships, jeho obsah nezískán. Skutečné výsledky nepovažovat za úplný nominální harmonogram.
 
+U Edberga uvádějí LA Times po SF s Ivaniševićem jen 12 hodin odpočinku do F. Jde o hlášenou skutečnou přestávku jednoho hráče. Neurčuje předepsané minimum ani přesné hodiny. UPI označuje poraženého finalistu Gilberta jako devátého nasazeného.
+
 ### E — Vstup
 
 Úplný EN Main přepis eviduje šest Q (Nicklas Kroon, Sandon Stolle, Simon Youl, Chris Wilkinson, Todd Nelson, Daniel Orsanic) a čtyři WC (G. Doyle, Jamie Morgan, Neil Borwick, John Fitzgerald). Zbývajících 38 účastníků bez entry značky nejsou doložené DA; absence LL značky neznamená nulovou nominální rezervu. Dobové AP 27.9. potvrzuje předturnajové odstoupení obhájce titulu Beckera, nikoli konkrétní pravidlo či identitu náhradníka. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny.
@@ -44,6 +46,7 @@ EN ročník výslovně rozlišuje prize money $750 000 a total financial commitm
 
 ### Z — Zdroje (SYI91, 2026-12-05)
 
+- [LA Times 7.10.1991](https://www.latimes.com/archives/la-xpm-1991-10-07-sp-274-story.html) — odstup SF/F v Sydney. UPI 6.10. níže — nasazení finalisty.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — Sydney-2 a termín 30.9.–6.10. [ATP Main 427](https://www.atptour.com/en/scores/archive/sydney/427/1991/draws?matchtype=singles) — historická stránka identifikována, vyhledání konkrétních finančních a výsledkových pasáží selhalo. [ITF](https://www.itftennis.com/en/tournament/sydney-indoor/aus/1991/m-css-aus-01a-1991/draws-and-results/) — odkaz z EN ročníku, zobrazení selhalo.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Australian_Indoor_Championships), [EN úplný Main](https://en.wikipedia.org/wiki/1991_Australian_Indoor_Championships_%E2%80%93_Singles) — načtené údaje o identitě, kategorii, 48/16/16 BYE, 6Q/4WC, BO5 F a rozlišení 750K/1M; EN cituje John Barrett ed., World of Tennis 1992, str. 119, 132, ISBN 9780002184304; kniha nezískána.
 - [AP/Cayman Compass 27.9.1991](https://www.caymancompass.com/1991/09/27/sports-in-short-2) — indexovaný předturnajový text: fond 1M, ředitel Lovett a odstoupení Beckera. [LA Times 5.10.1991](https://www.latimes.com/archives/la-xpm-1991-10-05-sp-3058-story.html) — páteční QF a plán SF. [UPI 6.10.1991](https://www.upi.com/Archives/1991/10/06/Edberg-wins-title-in-straight-sets/8375686721600/) — indexovaný text potvrzuje nedělní F, BO5, areál a fond 1M; přímé zobrazení selhalo.

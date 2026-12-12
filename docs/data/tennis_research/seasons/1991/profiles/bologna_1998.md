@@ -11,6 +11,8 @@ Internazionali Cassa di Risparmio (Bologna Open; FR přehled Internazionali di C
 
 ATP a ITF evidují 20.–26.5.1991 místně, skutečné F v neděli 26.5. potvrzeno dobovým l'Unità 27.5. Původní předturnajový kompletní Main program a termín Q nezískány; datum kalendářního okna nenahrazuje plán Q.
 
+Plán na týden od pondělí 20.5. v l’Unità řadí ATP v Boloni k položkám pondělí s trváním do 26.5. Tím je doloženo avizované okno podniku i mimo pozdější přehledy. Záznam nerozlišuje fáze ani disciplíny. Souběžný týmový podnik v Düsseldorfu je uveden zvlášť.
+
 ### H — Harmonogram
 
 R32/R16/QF/SF/F dle úplného IT přepisu. Dílčí skutečné údaje: LA Times 23.5. potvrzuje středeční R16 (22.5.); l'Unità 26.5. potvrzuje obě sobotní SF (25.5.) a oznamuje F; l'Unità 27.5. potvrzuje nedělní F (26.5.). Nelze z toho dovodit úplná plánovaná okna R32/R16/QF/SF/F, Q kol ani přestávky. Databázové datum 20.5. není datum všech zápasů.
@@ -44,6 +46,7 @@ ITF a dobové l'Unità 26. i 27.5. uvádějí celkový fond 225 000 dolarů. Dob
 
 ### Z — Zdroje (BOL91, 2026-12-05)
 
+- [l’Unità 20.5.1991, PDF s. 19](https://archivio.unita.news/assets/derived/1991/05/20/issue_full.pdf#page=19) — text sportovního kalendáře, položky na pondělí 20.5., bez vizuálního ověření sazby.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ATP Main 312](https://www.atptour.com/en/scores/archive/bologna/312/1991/draws?matchtype=singles) — kalendář; přímé zobrazení Main selhalo. [ITF](https://www.world.tennis/en/tournament/bologna-outdoor/ita/1991/m-wsf-ita-02a-1991/draws-and-results/) — načtený termín, antuka, fond; los se nezobrazil.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Internazionali_Cassa_di_Risparmio), [IT úplný Main](https://it.wikipedia.org/wiki/ATP_Bologna_Outdoor_1991_-_Singolare), [FR sezona](https://kiwix.maclord.fr/content/wikipedia_fr_all_nopic_2026-02/Saison_1991_de_l%27ATP) — název, kategorie, areál, výsledky, geometrie a seedy, bez entry značek v IT přepisu. EN cituje John Barrett ed., World of Tennis 1992, str. 118, 137, ISBN 9780002184304; kniha nezískána.
 - [l'Unità 26.5.1991, PDF str. 31](https://archivio.unita.news/assets/derived/1991/05/26/issue_full.pdf#page=31) — načtený text potvrzuje sobotní SF, fond a oznámenou W odměnu; screenshot index 30 a samostatná stránka nedostupné. [l'Unità 27.5.1991, tištěná str. 28](https://archivio.unita.news/assets/main/1991/05/27/page_028.pdf#page=1) — načtený text a screenshot index 0 potvrzují datum vydání, nedělní F, WC vítěze, fond a W odměnu. Samostatná stránka zpřesňuje chybný automatický přepis celého vydání týkající se rankingu; tento údaj není potřebný pro nominální profil.

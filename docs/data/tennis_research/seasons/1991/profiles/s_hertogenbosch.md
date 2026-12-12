@@ -15,6 +15,8 @@ ATP roční archiv 10.–16.6.1991 místně, EN shodně. NL historický přehled
 
 R32/R16/QF/SF/F dle úplného výsledkového přepisu. Dobový LA Times 16.6. potvrzuje odložení obou SF kvůli dešti; 17.6. potvrzuje dokončené F. Doložený skutečný posun neznamená změnu nominálního okna. Přesná plánovaná okna všech Main a Q kol, přestávky a původní plán SF/F nezískány. Databázové datum 10.6. nelze použít jako datum všech zápasů.
 
+Po odkladu LA Times avizují pro Rosmalen nejprve SF Stich–Schapers a Hlasek–Saceanu a poté F vítězů. Vydání 17.6. potvrzuje právě finálovou dvojici Saceanu–Schapers. Věta o rozhodnutí odehrát obě SF i F v jediném dni v předchozí pasáži zprávy patří ženskému turnaji v Birminghamu. Pro Rosmalen nelze z této věty stanovit pevné přestávky ani datum obou SF.
+
 ### E — Vstup
 
 Sekundární úplný Main přepis TennisTemple uvádí 4 Q (Todd Nelson, Joey Rive, Arne Thoms, Simon Youl), 3 WC (Johan Kriek, Nicklas Kulti, Michiel Schapers), 1 LL (Glenn Layendecker). Dalších 24 pozic bez vstupní značky; nejde o doložené DA. Pozorované značky nenahrazují nominální kvóty; LL není dodatečný řádný kvalifikační postup. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a losování neověřeny.
@@ -44,6 +46,7 @@ EN, NL, ES sezonní přehled a GoTennis uvádějí fond $225 000. Původní měn
 
 ### Z — Zdroje (ROS91, 2026-12-05)
 
+- Kontrola 12. 12. 2026 — níže uvedená vydání LA Times z 16. a 17.6., v každém zvlášť oddíl o mužské dvouhře v Rosmalenu.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — načtený termín a identita Rosmalen. [ATP Main 440](https://www.atptour.com/en/scores/archive/rosmalen/440/1991/draws?matchtype=singles), [ITF](https://www.itftennis.com/en/tournament/rosmalen/ned/1991/m-wsf-ned-02a-1991/draws-and-results/), [world.tennis alternativa](https://www.world.tennis/en/tournament/rosmalen/ned/1991/m-wsf-ned-02a-1991/draws-and-results/) — přímé zobrazení losu selhalo.
 - [Historie pořadatele](https://libema-open.nl/en/history/) — Rosmalen u 's-Hertogenbosch, historie areálu Autotron a roční vítěz. [EN ročník](https://en.wikipedia.org/wiki/1991_Rosmalen_Grass_Court_Championships), [NL historická tabulka](https://kiwix.tader.nl/content/wikipedia_nl_all_maxi_2024-04/A/ATP-toernooi_van_Rosmalen), [ES sezona](https://canaima.bibliofelia.org/wiki/content/wikipedia_es/Torneos_ATP_en_1991) — kategorie, fond a skutečné F. EN cituje John Barrett ed., World of Tennis 1992, str. 118, 137, ISBN 9780002184304; kniha nezískána.
 - [TennisTemple úplný Main](https://pt.tennistemple.com/competitions/libema/1991/draw) — všech 32 pozic, 8 seedů, 4Q/3WC/1LL, bez BYE. [Tennis.esp.br](https://tennis.esp.br/torneios/s-hertogenbosch?ano=1991&circuito=ATP), [TennisPulse](https://tennispulse.net/es/tournaments/rosmalen/1991), [GoTennis](https://gotennis.ru/players/tourney/atp_1991/2070) — kontrola geometrie, výsledků a fondu; moderní klasifikaci ignorovat.

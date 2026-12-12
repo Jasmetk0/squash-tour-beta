@@ -19,6 +19,8 @@ R32/R16/QF/SF/F dle úplných přepisů. Dobový AP 23.9. potvrzuje plánovaný 
 
 Dobové předturnajové AP 23.9. potvrzuje nominální Main32 a výslovně jmenuje přímé účastníky Chesnokova, Woodbridge, Ferreiru a Matsuoku. AP uvádí Ivaniševiće jako původně prvního nasazeného; v úplném skutečném losu chybí a seed 1 je Gilbert. Důvod změny a původní los neověřeny. Tennis Abstract a SteveGtennis shodně uvádějí 4 Q (Nicklas Kroon, Patrick Rafter, Bret Richardson, Lars Anders Wahlgren) a 3 WC (Jason Cask, Mark Kratzmann, Sandon Stolle). Zbývajících 25 pozic bez vstupní značky nejsou všechny doložené DA; nelze z toho dovozovat nulové LL/PR. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny.
 
+Ze čtveřice účastníků jmenovaných před začátkem lze v dobovém tisku ověřit dvě konkrétní nasazení. LA Times 26.9. při zprávě o postupu Grabba a Pozziho do QF uvádějí Matsuoku jako č. 6 a Woodbridge jako č. 4. Výsledky dokládají jejich účast v R16. Typ přijetí ani okamžik změny na čele seznamu z nasazení určit nelze.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -46,6 +48,7 @@ Dobové předturnajové AP 23.9. výslovně uvádí fond 250 000 USD; FR sezonn�
 
 ### Z — Zdroje (BRI91, 2026-12-05)
 
+- [LA Times 26.9.1991](https://www.latimes.com/archives/la-xpm-1991-09-26-sp-3797-story.html) — pasáž Queensland Open po zprávě z Palerma, dvě nasazení a dosažené kolo.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — termín. [Dobové AP/Cayman Compass 23.9.1991](https://www.caymancompass.com/1991/09/23/sports-in-short) — indexovaný text potvrzuje Milton Tennis Center, plánovaný start, 32 hráčů, fond 250K USD, původní seeding a vybrané DA; přímé otevření selhalo.
 - [Tennis Abstract](https://www.tennisabstract.com/cgi-bin/tourney.cgi?t=1991-326/Brisbane), [SteveGtennis](https://www.stevegtennis.com/draw-results/atp/Brisbane/1991) — načtené úplné výsledkové přepisy, 32/8/0 BYE/4Q/3WC, povrch a skutečný seeding.
 - [AP/LA Times 30.9.1991](https://www.latimes.com/archives/la-xpm-1991-09-30-sp-2318-story.html) — načtený dobový text potvrzuje dokončené F a výhru 32400 dolarů.

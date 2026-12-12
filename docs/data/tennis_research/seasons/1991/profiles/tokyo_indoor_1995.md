@@ -15,6 +15,8 @@ ATP indexovaný roční archiv a ITF shodně 7.–13.10.1991. Dobové UPI 13.10.
 
 Main R64/R32/R16/QF/SF/F (48 obsazených míst). LA Times 12.10. potvrzuje odehraná páteční QF 11.10. a výslovně plánuje SF na sobotu 12.10.; UPI 13.10. potvrzuje skutečné F. Původní nominální okna R64/R32/R16, Q kol, přestávky a předturnajový plán QF/F neověřeny. Nepovažovat skutečné výsledkové dny automaticky za předem plánované.
 
+Vydání LA Times z 11.10. uvádí tokijské výsledky Edberg–Fontang (nasazení 1 a 15) a Becker–Matsuoka. V kombinaci s losem a postupem obou vítězů do QF jde o kontrolu R16. Výslovný čtvrteční údaj v úvodu článku patří zápasu v Berlíně, nelze ho automaticky použít pro Tokio.
+
 ### E — Vstup
 
 Úplný sekundární Main uvádí 6 Q (Sobel, Kroon, Kim, Leach, Michibata, Orsanic) a 3 WC (Tanizawa, Tsujino, Yamamoto). Zbývajících 39 obsazených pozic bez vstupní značky nejsou prokázané DA. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny; absence LL značky neprokazuje nulovou rezervu.
@@ -46,6 +48,7 @@ ITF uvádí 750000 USD prize money; dobové UPI a LA Times uvádějí turnaj 1 m
 
 ### Z — Zdroje (TKI91, 2026-12-05)
 
+- [LA Times 11.10.1991](https://www.latimes.com/archives/la-xpm-1991-10-11-sp-58-story.html) — oddíl Seiko Super, dvojice před QF a nasazení.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — indexovaný termín Tokyo-2 7.–13.10.; přímé zobrazení selhalo. [ATP Main 428](https://www.atptour.com/en/scores/archive/tokyo/428/1991/draws?matchtype=singles) — historický odkaz z EN ročníku, načtení selhalo.
 - [ITF Tokyo Indoor 1991](https://www.world.tennis/en/tournament/tokyo-indoor/jpn/1991/m-css-jpn-01a-1991/draws-and-results/) — načtená federální metadata (termín, Carpet-I, 750K).
 - [Seiko Museum, The History of Seiko Super Tennis](https://museum.seiko.co.jp/en/information/uploads/1d625868e632d79ffc257b4ddeb4dfc7cabc9da1.pdf#page=2) — PDF str. 2 ověřena vizuálně; 14. ročník, historické názvy hal, vítěz a výsledek F. Retrospektiva sponzora, nikoli dobový rulebook; hash nezískán.

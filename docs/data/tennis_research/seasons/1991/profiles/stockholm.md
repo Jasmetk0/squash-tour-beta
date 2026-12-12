@@ -15,6 +15,8 @@ ATP roční archiv 21.–27.10.1991; předturnajová zpráva Reuters zveřejněn
 
 Main R64/R32/R16/QF/SF/F. F odehráno nejpozději před vydáním L'Unità 28.10., výsledkově 27.10. Plánovaná okna jednotlivých kol, přestávky a Q harmonogram neověřeny; samotné potvrzené týdenní okno není kompletní program.
 
+Dobová hlášení potvrzují ve středu 23.10. druhé kolo Krickstein–Stich a ve čtvrtek 24.10. třetí kolo Edberg–Gilbert. Při kapacitě 64 s 16 BYE jde o R32 a R16. Pro nasazeného s BYE může být druhé kolo prvním hraným zápasem.
+
 ### E — Vstup
 
 Úplný EN Main obsahuje 6 Q (Libor Pimek, Ronnie Bergh, Henrik Holm, Thomas Högstedt, David Engel, Rick Leach) a 4 WC (Peter Lundgren, Jan Gunnarsson, Thomas Enqvist, Jimmy Connors). Zbývajících 38 obsazených pozic bez vstupní značky nejsou prokázané DA. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny. Absence LL značky neprokazuje nulovou rezervu.
@@ -44,6 +46,7 @@ EN ročník uvádí 840000 USD prize money a 1100000 USD total financial commitm
 
 ### Z — Zdroje (STO91, 2026-12-05)
 
+- LA Times [24.10.](https://www.latimes.com/archives/la-xpm-1991-10-24-sp-183-story.html) a [25.10.1991](https://www.latimes.com/archives/la-xpm-1991-10-25-sp-136-story.html) — výslovný den v týdnu a kolo, první zpráva označuje turnaj částkou milion dolarů.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — termín 21.–27.10., moderní retrospektivní kategorie. [ATP Main 429](https://www.atptour.com/en/scores/archive/stockholm/429/1991/draws?matchtype=singles) — načtení selhalo. [ITF](https://www.itftennis.com/en/tournament/stockholm/swe/1991/m-css-swe-01a-1991/draws-and-results/) — identifikátor dostupný, los a metadata nezískány.
 - [Oficiální pořadatel, výsledky finále](https://www.stockholmopen.se/sv-se/event-info/finalresultat) — potvrzeno pětisetové F. [Reuters/Cayman Compass 16.9.1991](https://www.caymancompass.com/1991/09/16/sports-in-short) — indexovaný dobový text s výslovným plánovaným termínem, ředitelem a fondem; přímé zobrazení selhalo.
 - [L'Unità 28.10.1991, str. 23](https://archivio.unita.news/assets/main/1991/10/28/page_023.pdf#page=1) — dobový sken vizuálně zkontrolován, pětisetové F a fond přes 1M; PDF hash nezískán.

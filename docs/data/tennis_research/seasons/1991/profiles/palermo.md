@@ -15,6 +15,8 @@ Oficiální ATP Main archiv i roční kalendář shodně uvádějí 23.–29.9.1
 
 R32/R16/QF/SF/F dle oficiálního ATP archivu. Dobová AP/LA Times 26.9. přímo potvrzuje středeční R16 25.9. a postupy do QF. l'Unità 30.9. potvrzuje dokončené F. Plánovaná denní okna všech Main a Q kol a přestávek neověřena; skutečné výsledky nepovažovat za úplný nominální harmonogram.
 
+Vydání LA Times z 29.9. uvádí oba výsledky SF a označuje Sáncheze za nasazenou jedničku. Zpráva z 30.9. potvrzuje jeho prohru ve třísetovém F s Fontangem. Doplňuje tím kontrolu obtížně čitelného přepisu l’Unità. Samotná data vydání neurčují hodinu ani přesný den F.
+
 ### E — Vstup
 
 Oficiální ATP Main archiv přímo potvrzuje 4 Q (D. Perez, M. Schaffl, J. Conde, A. Medvedev), 3 WC (Y. Noah, C. Costa, M. Cierro) a 1 LL (A. Vysand). SteveGtennis potvrzuje značky v přepisu. Zbývajících 24 pozic bez vstupní značky nejsou doložené DA. Pozorované značky nenahrazují nominální kvóty; LL není další řádný Q postup. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny.
@@ -46,6 +48,7 @@ EN ročník a SteveGtennis uvádějí 270 000 USD. Dobové AP/LA Times 26.9. a i
 
 ### Z — Zdroje (PAL91, 2026-12-05)
 
+- LA Times [29.9.](https://www.latimes.com/archives/la-xpm-1991-09-29-sp-4608-story.html) a [30.9.1991](https://www.latimes.com/archives/la-xpm-1991-09-30-sp-2318-story.html) — indexované pasáže o SF a F v Palermu, kontrola prvního nasazeného.
 - [Oficiální ATP Main 325](https://www.atptour.com/en/scores/archive/palermo/325/1991/draws?matchtype=singles) — načtený úplný HTML Main, termín, 32/7 skutečných seedů/0 BYE/4Q/3WC/1LL, BO3. [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — termín. [Top seeds](https://www.atptour.com/en/scores/archive/palermo/325/1991/top-seeds), [Main PDF](https://www.protennislive.com/posting/1991/325/mds.pdf), [ITF mužská edice](https://www.itftennis.com/en/tournament/palermo/ita/1991/m-wsf-ita-05a-1991/draws-and-results/) — přímé zobrazení selhalo.
 - [Oficiální klubová historie, PDF str. 7](https://old.circolotennis.palermo.it/ita/internazionali.pdf#page=7) — načtený text i screenshot index 6 potvrzují BO3 F a historickou kontinuitu. [La Repubblica 2011](https://www.repubblica.it/rubriche/la-storia/2011/10/04/news/quando_i_re_del_tennis_sceglievano_palermo-22707220/) — historický areál a antuka; obecný rozsah včetně Q, nikoli nominální data 1991.
 - [AP/LA Times 26.9.1991](https://www.latimes.com/archives/la-xpm-1991-09-26-sp-3797-story.html) — načtený dobový text potvrzuje středeční R16 a fond 300K. [l'Unità 30.9.1991, tištěná str. 27](https://archivio.unita.news/assets/derived/1991/09/29/issue_full.pdf#page=27) — načtený text potvrzuje fond 300K a 40. ročník; OCR výsledku chybný, screenshot index 26 selhal; finálové skóre ověřeno klubovým PDF.

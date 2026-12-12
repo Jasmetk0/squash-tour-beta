@@ -15,6 +15,8 @@ ATP archiv a přehled Championship Series Single Week shodně 6.–12.5.1991 mí
 
 R64 (redukované první kolo), R32, R16, QF, SF, F. Dobový LA Times 11.5. potvrzuje skutečné páteční QF 10.5., UPI 12.5. potvrzuje dokončené F. TennisTemple uvádí SF 10.5. a F 11.5.; datum SF je v rozporu s dobovým reportem QF a nelze je použít jako plánovaný termín. Původní rozpis všech Main a Q kol, přestávky, denní počty a časy zápasů neověřeny.
 
+El País 9.5. dokládá výsledek druhého kola Clavet–Sánchez a avizuje R16 Clavet–Stich. Taz datuje QF Gustafsson–Noah na pátek a popisuje následné SF Stich–Nováček včetně rozhodujícího třetího setu. Přesný čas SF tím nezískáváme.
+
 ### E — Vstup
 
 Přepočet prvokolových pozic EN úplného Main: 6 skutečně označených Q (Nijssen, Clavet, Haas, Boetsch, Pistolesi, Furlan), 5 WC (Mronz, Kühnen, Steeb, Riglewski, Noah), 1 LL (Ferreira), 44 jinak neoznačených pozic. Dva WC proti sobě v R64. Seed 15 Pérez Roldán je v seznamu označen jako odstoupivší; LL Ferreira je v nenasazené prvokolové pozici, přesný mechanismus náhrady nezískán. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a termíny losování neověřeny.
@@ -42,10 +44,11 @@ Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991, ř. 149/150
 
 ### P — Odměny
 
-EN/FR a SteveGtennis uvádějí prize money $750 000. Dobové LA Times 11.5. a UPI 12.5. uvádějí $1 000 000 jako částku akce. Rozdíl evidovat; přesná účetní definice jednotlivých částek, původní měnový ISO kód a financial commitment neověřeny. Nesčítat a nepovažovat za singlový fond. Všechny individuální Main/Q sazby včetně W/F neověřeny. Nepřebírat odměny z Indian Wells nebo Monte Carla.
+EN/FR a SteveGtennis uvádějí prize money $750 000. Dobové LA Times 11.5. a UPI 12.5. uvádějí $1 000 000 jako částku akce. Rozdíl evidovat; přesná účetní definice jednotlivých částek, původní měnový ISO kód a financial commitment neověřeny. Nesčítat a nepovažovat za singlový fond. UPI po finále uvádí 125 000 dolarů za vítězství Karla Nováčka. Taz uvádí u Yannicka Noaha po vyřazení ve čtvrtfinále 18 225 dolarů. První údaj je zpráva o výhře W, druhý částka u konkrétního čtvrtfinalisty bez položkového rozpisu. Nominální tabulka všech kol Main/Q včetně F zůstává otevřená. Nepřebírat odměny z Indian Wells nebo Monte Carla.
 
 ### Z — Zdroje (HAM91, 2026-12-04)
 
+- [El País 9.5.1991](https://elpais.com/diario/1991/05/09/deportes/673740009_850215.html) — druhé kolo a návaznost na R16. [taz 13.5.1991](https://taz.de/Schluss-mit-lustig/!1720165/) — páteční QF, částka u Noaha a průběh SF. Částka W je přímo v indexované pasáži UPI 12.5. uvedené níže.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — indexované datum 6.–12.5., současná kategorie nerelevantní. [ATP Main 414](https://www.atptour.com/en/scores/archive/hamburg/414/1991/draws?matchType=singles), [ITF](https://www.itftennis.com/en/tournament/hamburg/ger/1991/m-css-ger-01a-1991/draws-and-results/) — identifikované odkazy z EN, přímé zobrazení obou i alternativy world.tennis selhalo.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_ATP_German_Open), [EN úplný Main rev.1311956801](https://en.wikipedia.org/w/index.php?title=1991_ATP_German_Open_%E2%80%93_Singles&oldid=1311956801), [FR série](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Hambourg), [EN Championship Series Single Week](https://en.wikipedia.org/wiki/1991_ATP_Championship_Series%2C_Single_Week) — načtený úplný los, 56/16/8BYE/6Q/5WC/1LL, rozdíly dat a označení seedu, kategorie, povrch a finance. Bibliografie John Barrett ed., World of Tennis 1992, str. 118,128, ISBN 9780002184304; kniha nezískána.
 - [LA Times 11.5.1991](https://www.latimes.com/archives/la-xpm-1991-05-11-sp-1301-story.html) — indexovaný dobový text pátečních QF a $1M. [UPI 12.5.1991](https://www.upi.com/Archives/1991/05/12/Sports-Digest/4318674020800/) — indexovaný dobový text sponzorského názvu, $1M a dokončeného pětisetového F; přímé otevření selhalo.

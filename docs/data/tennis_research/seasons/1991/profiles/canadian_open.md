@@ -19,6 +19,8 @@ R64/R32/R16/QF/SF/F dle úplného sekundárního losu. AP v Daily Iowan 26.7. v�
 
 Úplný EN Main přepis označuje 7 Q (Jamie Morgan, Chris Garner, Ian Aler, Neil Borwick, Simon Youl, Gianluca Pozzi, Sláva Doseděl), 4 WC (Andrew Sznajder, Sébastien Lareau, Chris Pridham, Martin Laurendeau), 1 LL (Jimmy Brown). Zbývajících 44 účastníků bez entry značky nejsou doložené DA. Pozorované značky nenahrazují nominální kvóty; LL není dodatečný řádný Q postup. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a losování neověřeny.
 
+Kontrolní případ pro osm BYE. LA Times 28.7. rozlišují dvanáctého nasazeného Česnokova a nenasazeného Kordu. Podle přepisu s volným kolem jen pro osmičku proto ani jeden finalista nemá BYE. Naopak oba poražení semifinalisté (Lendl 1, Courier 2) do této osmičky patří. Číslo nasazení a způsob přijetí vést odděleně.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -44,6 +46,7 @@ FR retrospektivy uvádějí 930 000 dolarů, SteveGtennis výslovně CAN$930K. D
 
 ### Z — Zdroje (MON91, 2026-12-05)
 
+- Kontrola 12. 12. 2026 — LA Times 28.7. níže, v textu uvedena nasazení obou poražených semifinalistů i rozdílné postavení finalistů. Zpráva 29.7. opakuje číslo vítěze.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — termín a lokalita Montréal; moderní klasifikace pouze retrospektivní. [ATP Main 421](https://www.atptour.com/en/scores/archive/toronto/421/1991/draws?matchtype=singles) — odkaz na mužskou edici, přímé ověření obsahu selhalo.
 - [Tennis Canada, historie areálu](https://www.tenniscanada.com/about-tennis-canada/iga-stadium-montreal/about-iga-stadium) — historická kontinuita Jarry Park a pozdější přestavba. [Washington Post 28.7.1991](https://www.washingtonpost.com/archive/sports/1991/07/28/us-secures-spot-in-federation-cup-final/cb436306-98bb-4738-81c1-3c4ccfd301a2/) — dobový název Jarry Stadium a povrch.
 - [EN úplný Main](https://en.wikipedia.org/wiki/1991_Canadian_Open_%E2%80%93_Men%27s_singles) — geometrie, 16 seedů, 8 BYE a 7Q/4WC/1LL. [EN ročník](https://en.wikipedia.org/wiki/1991_Canadian_Open_(tennis)), [EN Championship Series Single Week](https://en.wikipedia.org/wiki/1991_ATP_Championship_Series,_Single_Week), [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — název, historická kategorie a oddělení mužské a ženské akce; EN ročník nesprávně používá modernější Super 9 a Uniprix Stadium. [WTA](https://www.wtatennis.com/tournaments/806/montreal/1991) — srpnové ženské datum, nikoli mužský termín.

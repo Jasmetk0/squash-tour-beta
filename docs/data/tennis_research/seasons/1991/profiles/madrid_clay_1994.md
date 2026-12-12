@@ -18,6 +18,8 @@ R32/R16/QF/SF/F. LA Times 1.5. potvrzuje skutečné R32 v úterý 30.4. El País
 - kurt 1 od 13:00: Filippini–Eltingh.
 El País 4.5. potvrzuje QF a avizuje sobotní SF; vydání 5.5. potvrzuje sobotní SF a avizuje nedělní F (televizní přenos La 2 v 13:45; ne nutně přesný čas prvního podání). Jde o dobový denní plán a skutečné termíny, nikoli celý předturnajový OOP. Q dny, úplná okna prvních kol a přestávek neověřeny.
 
+Na středu 1.5. avizoval El País tři dvouhry na centrálním kurtu od 12:00 a dvě na kurtu 1. Čtvrteční vydání potvrzuje středeční první zápas Bruguery a pro 2.5. řadí na centr dvě dvouhry mezi dvě čtyřhry. Poledne je začátek programu kurtu, nikoli pevný začátek první čtvrteční dvouhry.
+
 ### E — Vstup
 
 Úplný EN přepis dostupný v Newikis: 4 skutečně označení Q (Altur, Conde, Motta, Davids), 3 WC (Rodríguez, Connors, López), 25 jinak neoznačených pozic. Žádné označené LL, což neprokazuje nulovou nominální rezervu ani 25 doložených DA. Dobový tisk potvrzuje účast Motty, Connorse a Lópeze, nikoli nezávisle jejich vstupní typy. Nominální entry kvóty Main/Q včetně SE/PR/LL, uzávěrky a termíny losování neověřeny.
@@ -48,6 +50,7 @@ EN/FR, SteveGtennis a dobová španělská ročenka uvádějí $450 000. Předtu
 
 ### Z — Zdroje (MAD91, 2026-12-04)
 
+- El País [1.5.](https://elpais.com/diario/1991/05/01/deportes/673048811_850215.html) a [2.5.1991](https://elpais.com/diario/1991/05/02/deportes/673135203_850215.html) — dobové denní programy a kontrola uskutečněného debutu.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ATP Main 309](https://www.atptour.com/en/scores/archive/madrid/309/1991/draws?matchtype=singles) — datum, archivní stránka identifikována, následné hledání obsahu selhalo. [ITF](https://www.itftennis.com/en/tournament/madrid/esp/1991/m-wsf-esp-01a-1991/draws-and-results/) — přímý přístup i alternativa world.tennis selhaly.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Trofeo_Villa_de_Madrid), [EN Main kopie Newikis](https://newikis.com/en/1991_Trofeo_Villa_de_Madrid_%E2%80%93_Singles), [IT ročník](https://it.wikipedia.org/wiki/Madrid_Tennis_Grand_Prix_1991), [ES série](https://es.wikipedia.org/wiki/Torneo_de_Madrid_(tenis)), [FR série](https://infokontak.com/fr/Tournoi_de_tennis_de_Madrid) — identita, úplný sekundární los, značky, povrch a finance. Jazykové mutace nemusejí být nezávislé originály.
 - [El País 15.2.1991](https://elpais.com/diario/1991/02/15/deportes/666572412_850215.html) — explicitní předturnajové datum a areál, $500K a cca 46M ESP. [El País 3.5.](https://elpais.com/diario/1991/05/03/deportes/673221603_850215.html?outputType=amp) — skutečné R16, kompletní denní QF avízo a kurty; [4.5.](https://elpais.com/diario/1991/05/04/deportes/673308003_850215.html), [5.5.](https://elpais.com/diario/1991/05/05/deportes/673394405_850215.html) — QF/SF/F a 50M ESP.

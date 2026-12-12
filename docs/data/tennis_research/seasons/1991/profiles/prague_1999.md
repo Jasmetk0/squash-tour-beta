@@ -19,6 +19,8 @@ R32/R16/QF/SF/F dle úplných přepisů. Dobový LA Times 8.8. potvrzuje dokonč
 
 EN a TennisTemple úplné Main přepisy shodně uvádějí čtyři Q (Lukas Thomas, Libor Pimek, Martin Trněný, Pavel Vojtíšek; jména dle přepisů) a tři WC (Radomír Vašek, Karol Kučera, Jan Kodeš junior). Zbývajících 25 pozic bez vstupní značky nejsou doložené DA. Klubový bulletin 2020 dokládá předcházející samostatný ATP Challenger Prague Open, jehož vítěz zpravidla obdržel WC pro následující ATP podnik; v roce 1991 zvítězil Jan Kodeš junior, jehož skutečnou WC potvrzují oba Main přepisy. Jde o doloženou historickou souvislost, nikoli úplný dobový předpis automatické WC. Challenger nepovažovat za Q ani za povinnou předkvalifikaci. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny.
 
+Zpráva před pražským F označuje Gustafssona jako č. 1 a Nováčka jako č. 2, Pérez-Roldána v SF jako č. 6. Podle téhož deníku byli finalisté v předchozím Kitzbühelu č. 4 a 3. Pražský los pro 32 hráčů jim nedával volné první kolo. Ani po ohlášeném přesunu rakouského F na pondělí z toho nelze určit den jejich pražského R32.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -44,6 +46,7 @@ Načtený oficiální ITF a EN/FR retrospektivy uvádějí $305 000; dobové LA 
 
 ### Z — Zdroje (PRA91, 2026-12-05)
 
+- [LA Times 11.8.1991](https://www.latimes.com/archives/la-xpm-1991-08-11-sp-848-story.html) — obě semifinále, nasazení a částka akce. [AP/LA Times 5.8.1991](https://www.latimes.com/archives/la-xpm-1991-08-05-sp-170-story.html) — změna termínu v Kitzbühelu.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ATP Main 379](https://www.atptour.com/en/scores/archive/prague/379/1991/draws?matchtype=singles) — indexované okno, přímé zobrazení losu selhalo. [ITF](https://www.world.tennis/en/tournament/prague/tch/1991/m-wsd-tch-01a-1991/draws-and-results/) — načtený oficiální termín, stát, povrch a fond; los nezobrazen.
 - [Klubový bulletin ČLTK, Prague Open 2020, PDF str. 7](https://files.cltk.cz/88tp9h9lz426/PO_bulletin_2020_web.pdf#page=7) — načtený text potvrzuje organizaci série, souvislost předcházejícího challengeru s WC a vítěze 1991; screenshot index 6 selhal, bez vizuální certifikace. [Škoda Storyboard](https://www.skoda-storyboard.com/cs/130let/1993-slavne-tvare-na-tenise/) — partnerství od 1991.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Czechoslovak_Open), [EN úplný Main](https://en.wikipedia.org/wiki/1991_Czechoslovak_Open_%E2%80%93_Singles), [TennisTemple](https://it.tennistemple.com/competitions/prague-1989/draw) — edice, historická kategorie, geometrie a shoda Q/WC. URL TennisTemple je zavádějící, zobrazený obsah výslovně 1991. Moderní klasifikaci a stát v singlovém přepisu nepoužívat. EN odkazuje na John Barrett ed., World of Tennis 1992, str. 119, 139, ISBN 9780002184304; kniha nezískána.

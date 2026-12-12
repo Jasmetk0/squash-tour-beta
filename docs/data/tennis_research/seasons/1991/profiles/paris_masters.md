@@ -30,6 +30,8 @@ Main R64/R32/R16/QF/SF/F. Dobové AP 2.11. potvrzuje čtvrteční R16 Edberg–C
 
 Beckerův walkover v R16 nemění nominální kapacitu. Původní ATP/ITF Main a Q los nezískán. Pozorovaná geometrie nenahrazuje nominální předpis.
 
+El País potvrzuje, že Becker proti Svenssonovi nenastoupil. V R16 jde o postup bez odehraného zápasu, oddělený od dřívějšího vstupu LL Ferreiry do pozice s BYE. Po tomto jediném doloženém WO je z 47 nominálních uzlů možné zahájení nejvýše 46 utkání. Ani jeden z těchto dvou případů nevytváří další postupové místo z Q.
+
 ### R — Dobový předpis
 
 BO3 do SF, BO5 F; TB i v rozhodujícím třetím setu doložen např. R64 Grabb–Högstedt. F trvalo pět setů, TB prvního setu potvrzuje pořadatel. Pozorovaný LL Ferreira převzal pozici s BYE po odstoupení seeda; přesné dobové podmínky výběru a přidělení LL neověřeny. Původní ATP rulebook 1991, pravidla vstupu, nasazení, losování, Q a bodových výjimek neověřeny. Nepřebírat pravidla 1992 ani moderního ATP.
@@ -44,6 +46,7 @@ EN/FR ročníky uvádějí 1650000 USD prize money; dobový Times-News 4.11.1991
 
 ### Z — Zdroje (PAR91, 2026-12-05)
 
+- [El País 1.11.1991](https://elpais.com/diario/1991/11/01/deportes/688950006_850215.html) — nenastoupení Beckera a výsledek Edberg–Chang. Doklad se nevztahuje na důvod nebo pořadí přijetí LL.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — indexované okno 28.10.–3.11.; moderní retrospektivní kategorie.
 - [Oficiální pořadatel FFT, historie 1986–1995](https://www.rolexparismasters.com/en/news/article/40-years-rolex-paris-masters-anniversary-celebration-series-decade-1986-1995-boris-becker-attackers) — výsledky F a kontinuita Bercy; retrospektiva, nikoli dobový rulebook.
 - [AP/Washington Post 2.11.1991](https://www.washingtonpost.com/archive/sports/1991/11/03/tennis/0a3bd029-6541-47aa-94b9-b8eb2bed5988/) — dobové R16, SF a plán F. [Times-News 4.11.1991, str. A-8](https://tfpl.sfo2.digitaloceanspaces.com/Newspapers/Times-News_TN504/PDF/1991_11_04.pdf#page=7) — vizuálně zkontrolován PDF sken str. 7, skutečné F 3.11., fond 2M a odměna W 270K USD; hash nezískán.

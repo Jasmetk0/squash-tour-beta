@@ -15,6 +15,8 @@ ATP a ITF shodně uvádějí 30.9.–6.10.1991 místně. EN retrospektiva konč�
 
 R32/R16/QF/SF/F dle úplného sekundárního losu. Mundo Deportivo 5.10.1991 (tištěná str. 50) potvrzuje dokončená všechna čtyři QF a oznamuje sestavu SF. Přesná plánovaná denní okna všech Main a Q kol a přestávek neověřena. Datum vydání zprávy nepovažovat za datum zápasu. Dobový tisk se v dílčích výsledkových údajích a nasazení Claveta rozchází s losy (viz E/R).
 
+Mezi výsledky druhého kola zveřejněnými 4.10. jsou vítězství Claveta a Arreseho. Dne 6.10. El País už hlásí výsledek jejich vzájemného SF. V kombinaci s QF z 5.10. je doložena posloupnost R16 → QF → SF. Zprávy neurčují přesnou hodinu hry ani sporné nasazení Claveta.
+
 ### E — Vstup
 
 Úplný EN Main přepis uvádí čtyři Q (M. Velev, W. Kowalski, A. Gaudenzi, T. Theine) a dvě WC (G. Kalovelonis, A. Bavelas). Zbývajících 26 pozic bez vstupní značky nejsou doložené DA; nelze z toho dovozovat nulovou nominální rezervu LL/PR. Osm čísel nasazení 1–8 dle EN a SteveGtennis; Mundo Deportivo uvádí Claveta jako seed 7, zatímco oba úplné přepisy jako seed 5. Důvod rozporu neověřen. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny.
@@ -44,6 +46,7 @@ Oficiální indexovaný ITF uvádí 125 000 USD, shodně EN/FR a SteveGtennis. D
 
 ### Z — Zdroje (ATH91, 2026-12-05)
 
+- El País [4.10.](https://elpais.com/diario/1991/10/04/deportes/686530804_850215.html) a [6.10.1991](https://elpais.com/diario/1991/10/06/deportes/686703613_850215.html) — aténské pasáže ve zprávách o několika turnajích.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ITF](https://www.itftennis.com/en/tournament/athens/gre/1991/m-wsd-gre-01a-1991/draws-and-results/) — indexované datum, ITF povrch a fond; los ITF se nenačetl. [ATP Main 367](https://www.atptour.com/en/scores/archive/athens/367/1991/draws?matchtype=singles) — přímé zobrazení selhalo.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Athens_Open), [EN úplný Main](https://en.wikipedia.org/wiki/1991_Athens_Open_%E2%80%93_Singles), [SteveGtennis](https://www.stevegtennis.com/draw-results/atp/Athens/1991) — načtené přepisy, kategorie, geometrie a vstupní značky; EN odkazuje na John Barrett ed., World of Tennis 1992, str. 119, 140, ISBN 9780002184304; kniha nezískána.
 - [Mundo Deportivo 5.10.1991, tištěná str. 50](https://hemeroteca-paginas.mundodeportivo.com/EMD01/HEM/1991/10/05/MD19911005-050.pdf#page=1) — načtený dobový text potvrzuje antuku, cca 20 milionů peset, dokončená QF a sestavu SF; screenshot index 0 selhal. Rozpor seedu Claveta a dílčího skóre proti úplnému losu zachován.

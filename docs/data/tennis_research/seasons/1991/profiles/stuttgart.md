@@ -15,6 +15,8 @@ ATP roční archiv 15.–21.7.1991 místně; EN shodně, NDR retrospektiva datuj
 
 R64/R32/R16/QF/SF/F. Dobová AP 18.7. potvrzuje středeční zápasy R32 (17.7.), včetně porážek několika nasazených po BYE. AP 21.7. potvrzuje dokončená obě SF; NDR datuje F 21.7. Jde o dílčí skutečné údaje, nikoli celý plán. Plánovaná okna všech kol Main/Q, přestávky a původní denní program otevřeny.
 
+LA Times 16.7. už hlásí výsledek de la Peña–Curren v prvním kole milionového turnaje ve Stuttgartu. To doplňuje část R64 před středečním nástupem hráčů s BYE. Výslovný den tohoto R64 v pasáži není. Nezaměnit červencovou a únorovou edici.
+
 ### E — Vstup
 
 EN a TennisTemple úplné Main přepisy shodně uvádějí 6 Q (Jens Wöhrmann, Cédric Pioline, Carlos Costa, Markus Naewie, Germán López, Lars Koslowski), 4 WC (Udo Riglewski, Yannick Noah, Thierry Champion, Carl-Uwe Steeb), 1 LL (Francisco Roig). Dalších 37 účastníků bez entry značky nelze vydávat za ověřené DA. Nasazení a BYE nejsou další způsob vstupu. Nominální DA/PR/SE/LL/WC/Q, Q WC, vstupní uzávěrky a losování neověřeny; pozorované vstupní značky nejsou nominální kvóty.
@@ -44,6 +46,7 @@ EN/FR retrospektivy a SteveGtennis uvádějí $825 000. Dobová AP/LA Times 21.7
 
 ### Z — Zdroje (STO91, 2026-12-05)
 
+- [LA Times 16.7.1991](https://www.latimes.com/archives/la-xpm-1991-07-16-sp-2410-story.html) — indexovaný text, první kolo a označení částky turnaje.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — termín Stuttgart-2. [ATP Main 321](https://www.atptour.com/en/scores/archive/stuttgart/321/1991/draws?matchType=singles), [ITF](https://www.itftennis.com/en/tournament/stuttgart-outdoor/ger/1991/m-csd-ger-02a-1991/draws-and-results/), [world.tennis alternativa](https://www.world.tennis/en/tournament/stuttgart-outdoor/ger/1991/m-csd-ger-02a-1991/draws-and-results/) — odkazy na historickou edici, zobrazení selhalo.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Mercedes_Cup), [EN úplný Main](https://en.wikipedia.org/wiki/1991_Mercedes_Cup_%E2%80%93_Singles), [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — název, areál, kategorie, fond, kapacita, seedy a entry značky. EN cituje John Barrett ed., World of Tennis 1992, str. 119, 129, ISBN 9780002184304; kniha nezískána.
 - [TennisTemple](https://da.tennistemple.com/competitions/stuttgart/1991/draw) — úplný přepis se 16 BYE, 6Q/4WC/1LL, finále BO5. [Tennis.esp.br](https://www.tennis.esp.br/en/tournaments/stuttgart?tour=ATP&year=1991), [Tennis GOAT](https://goatstats.tennis/tournament/1991-321) — kontrola 47 zápasů a 48 hráčů, moderní kategorie nepoužívat.

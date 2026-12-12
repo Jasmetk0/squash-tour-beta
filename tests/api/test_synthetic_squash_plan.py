@@ -12,6 +12,7 @@ from beta_engine.domain.rankings.calendar_official import (
     load_calendar_official_ranking_candidate,
 )
 from beta_engine.domain.rankings.official import OfficialRankingPolicy
+from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.application_submission_authority import (
     TournamentApplicationSubmissionAuthority, TournamentApplicationSubmissionBatchAuthority,
 )
@@ -598,27 +599,43 @@ def _reject_incomplete_results(plan, review, event, played):
         trial_facts(draw, {**played, a: played[b]}, plan.parent)
 
 
-def _check_rehearsal(server, reverse):
-    plan, topology, played, terminal, review = rehearse(server, reverse=reverse)
+def _check_one_trial(trial, event, stream, reverse):
+    plan, topology, played, terminal, review = trial
     assert len(played) == len(topology.plans) == 4 and not topology.bye_match_ids
     order = _check_promotion(plan.field, topology, played)
     _check_effects(played, terminal)
-    head = inspect(server)["saved_head_revision_id"]
-    event, _ = read_windows(saved_packages(server, head))
-    assert event.missing_required_point_stages == ["qualification_winner"]
-    assert len({game.seed for game in played.values()}) == 4
     for game in played.values():
         assert game.result.timeline_log and game.result.stamina_log
         assert game.result.rally_log.events and len(game.effects) == 2
     count = sum(len(game.result.rally_log.events) for game in played.values())
-    _check_storage_boundary(server, plan.ranking)
-    print("SAMPLE_REHEARSAL", reverse, order, count, terminal.fingerprint, flush=True)
+    print("SAMPLE_REHEARSAL", reverse, stream, order, count, terminal.fingerprint, flush=True)
     rows = _check_trial_awards(review, played)
     reserve, = plan.field.below_qualification_cut_player_ids
     _check_next_week(review, rows, reserve)
     _reject_incomplete_results(plan, review, event, played)
     cuts = _compare_fields(review, plan.field.capacity)
-    return order, (terminal.fingerprint, review.candidate.fingerprint, cuts)
+    seeds = {game.seed for game in played.values()}
+    return order, seeds, (terminal.fingerprint, review.candidate.fingerprint, cuts)
+
+
+def _check_rehearsal(server, reverse):
+    head = inspect(server)["saved_head_revision_id"]
+    event, _ = read_windows(saved_packages(server, head))
+    assert event.missing_required_point_stages == ["qualification_winner"]
+    anchor, trials = rehearse(server, reverse=reverse)
+    proofs, orders, seeds = [], set(), set()
+    for stream, trial in enumerate(trials):
+        order, current, proof = _check_one_trial(trial, event, stream, reverse)
+        orders.add(order)
+        proofs.append(proof)
+        seeds.update(current)
+    assert len(proofs) == 8 and len(seeds) == 32
+    assert len({cuts[0] for _, _, cuts in proofs}) == 1
+    common_order, = orders
+    _check_storage_boundary(server, anchor)
+    digest = canonical_hash(proofs)
+    print("SAMPLE_W9_SET", reverse, len(proofs), digest, flush=True)
+    return common_order, digest
 
 
 def _trial_process(path, reverse, sender):

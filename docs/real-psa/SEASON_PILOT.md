@@ -642,10 +642,12 @@ Po každém kole se v paměti přenesou změny formy, rozehranosti a únavy.
 | 2 | Obě semifinále čtou stejný stav po kvalifikaci. Druhý proces je vypočítá v opačném pořadí. Hráč pod čarou nenastoupí. |
 | 3 | Ve finále se potkají oba vítězové semifinále. Navazují na svůj stav po semifinále. |
 
-Rodič porovná skutečné pořadí semifinále a jeden řetězený otisk ze všech
-čtyř zápasů včetně výměn, časové osy, výdrže, změn hráčů a stavu po
-každém kole. Mezi procesy se žádný výsledek nepředává jako vstup. Oba
-porovnají úplný SQL výpis před otevřením a po zavření aplikace.
+Každý průběh má řetězený otisk všech čtyř zápasů včetně výměn, časové
+osy, výdrže, změn hráčů a stavu po každém kole. Rodič ověří opačné
+pořadí semifinále a shodu souhrnného otisku přes všechny průběhy,
+výpočty W9 a oba navazující výběry. Mezi procesy se žádný výsledek
+nepředává jako vstup. Oba porovnají úplný SQL výpis před otevřením
+a po zavření aplikace.
 
 Jde o izolovanou zkoušku zápasů. Nevzniká schválený los, zápis do
 soutěžní historie, přidělení bodů do Runu ani publikace W9. Hodnoty
@@ -712,3 +714,20 @@ Výpočet ponechává populaci z W8. Neprovádí týdenní změny v životním
 cyklu, simulaci dalších rozhodnutí, oficiální přechod do W9 ani zápis
 výsledků do historie. Otevřené zůstávají živé přihlášky ve W4–W6,
 převzetí pořadí W5 pro jiný týden hry a schválený los.
+
+### Citlivost na průběh zápasů
+
+V [prvním průchodu](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49006165660/job/150734244852)
+změnily výsledky W8 součet bodů, ale žádný ze šesti hráčů nezměnil
+pozici. Tento případ zůstává jako varianta 0. Před dalším spuštěním
+jsme stanovili sedm dalších variant číslovaných 1 až 7. Při odvození
+seedu zápasu připojují k původním vstupům značku `sensitivity` a číslo
+varianty. Test spustí celou sadu v obou procesech bez ohledu na výsledky.
+
+Každá varianta vychází ze stejného výchozího stavu W8. Nemění se hráči,
+zdraví, los, formát, tabulka odměn, jejich platnost ani přihlášky.
+Výsledky různých variant se nesčítají. Řádky `SAMPLE_W9_CUT` uvádějí
+počet změněných pořadí a počty nově obsazených míst v Main a Q oproti
+kontrolnímu výpočtu. Druhý proces ověřuje stejné varianty s opačným
+pořadím semifinále. Osm průběhů není odhad pravděpodobnosti ani osm
+sezon.

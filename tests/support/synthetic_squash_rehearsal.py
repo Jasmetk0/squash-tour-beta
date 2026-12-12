@@ -1,6 +1,6 @@
 """Disposable W8 MatchEngine rehearsal. No live Entry, slot, score or awards."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import chain, groupby
 
 from sqlalchemy import text
@@ -25,6 +25,7 @@ from beta_engine.domain.players.health import PlayerHealthProfile
 from beta_engine.domain.players.sporting import PlayerSportingRecord
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.canonical_knockout_topology import project_canonical_draw_nodes
+from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
 from beta_engine.domain.tournaments.knockout_run_schedule import (
     KnockoutRunSchedule, plan_knockout_run_matches,
 )
@@ -33,7 +34,7 @@ from tests.support.synthetic_squash_entry import (
     SCOPE, _check_players, draw_proposal, saved_schedule,
 )
 from tests.support.synthetic_squash_packages import RULES, _resolve
-from tests.support.synthetic_squash_plan import read_plan
+from tests.support.synthetic_squash_plan import Plan, read_plan
 from tests.support.synthetic_squash_updates import EARLY
 
 
@@ -83,6 +84,7 @@ class Inputs:
     health: dict[str, PlayerHealthProfile]
     root: int
     rules: dict[str, int]
+    stream: int = 0
 
     def match_context(self, baseline, match_id, ids):
         a, b = continuation_projections(baseline, self.world, ids)
@@ -100,7 +102,10 @@ class Inputs:
         return health
 
     def match_seed(self, match_id):
-        return int(canonical_hash(["synthetic-rehearsal.v1", self.root, match_id])[:15], 16)
+        key = ["synthetic-rehearsal.v1", self.root, match_id]
+        if self.stream:
+            key.extend(["sensitivity", self.stream])
+        return int(canonical_hash(key)[:15], 16)
 
 
 def require_original_roster(owners, field):
@@ -232,10 +237,25 @@ def _batches(draw, topology, week, reverse):
 def rehearse(server, *, reverse):
     plan, source = read_plan(server)
     inputs, baseline, draw, checkpoint = _week_inputs(server, plan, source)
-    topology = project_canonical_draw_nodes(draw=draw)
-    played = {}
-    for batch in _batches(draw, topology, baseline.week, reverse):
-        games, baseline = _slot(inputs, baseline, batch, played)
-        played.update(games)
-    review = preview_scoring(source[1], checkpoint, plan, played)
-    return plan, topology, played, baseline, review
+    fixture = TrialFixture(plan, source[1], checkpoint, draw, baseline)
+    trials = (fixture.play(replace(inputs, stream=i), reverse) for i in range(8))
+    return plan.ranking, trials
+
+
+@dataclass(frozen=True)
+class TrialFixture:
+    plan: Plan
+    saved: tuple
+    checkpoint: CalendarSportingCheckpoint
+    draw: TournamentDrawAuthority
+    opening: Baseline
+
+    def play(self, inputs, reverse):
+        topology = project_canonical_draw_nodes(draw=self.draw)
+        baseline = self.opening
+        played = {}
+        for batch in _batches(self.draw, topology, baseline.week, reverse):
+            games, baseline = _slot(inputs, baseline, batch, played)
+            played.update(games)
+        review = preview_scoring(self.saved, self.checkpoint, self.plan, played)
+        return self.plan, topology, played, baseline, review

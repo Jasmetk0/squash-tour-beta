@@ -34,6 +34,22 @@ def _history(server, scope, head, history):
     )
     packages = load_saved_run_package_state(rev.payload, **scope)
     (life,) = load_saved_lifecycle(rev.payload, **scope)
+    from beta_engine.application.fax_opening_history import following_plan
+
+    assert (
+        following_plan(packages)["entry_availability"]
+        == "automatic_retirement_at_play.v1"
+    )
+    by_id = {p.player_id: p for p in life.players}
+    for entity in packages.entities:
+        if entity.entity_kind == "prestart_participation.v1":
+            action = entity.payload
+            player = by_id[action["player_id"]]
+            play_yw = 37 + max(0, EVENTS.index(action["event_id"]) - 1)
+            assert (
+                player.birth_year + life.policy.automatic_retirement_age,
+                player.birth_year_week,
+            ) > (2000, play_yw)
     pros = historical_professionals(packages)
     sources = {
         canonical_hash(e.payload): e.payload
@@ -79,6 +95,49 @@ def _history(server, scope, head, history):
         for e in packages.entities
         if e.entity_kind == "fax_following_field.v1"
     } == set(EVENTS[2:])
+
+
+def _reject_bad_sources(server, scope, head):
+    """Feed isolated missing, changed and premature sources to the real reader."""
+    from beta_engine.application.calendar_package_run_adapter import (
+        CalendarPackageRunAdapter,
+    )
+    from beta_engine.application.fax_native_opening import saved_opening_draw
+    from beta_engine.application.fax_opening_history import CALENDAR
+    from beta_engine.application.saved_fax_knockout_feeders import (
+        SavedFaxKnockoutFeederService,
+    )
+
+    repo = server.app.state.runtime.repository
+    with pytest.raises(ValueError, match="approved week"):
+        SavedFaxKnockoutFeederService(repo).prepare(
+            **scope,
+            season="2000/2001",
+            event_id=EVENTS[3],
+            expected_saved_revision_id=head,
+        )
+    rev = repo.get_branch_saved_revision(revision_id=head)
+    packages = load_saved_run_package_state(rev.payload, **scope)
+    calendar = CalendarPackageRunAdapter.project_calendar(packages, package_id=CALENDAR)
+    event = next(e for e in calendar.calendar.events if e.event_id == EVENTS[2])
+    field = next(
+        e for e in packages.entities if e.source_entity_id == "field-" + event.event_id
+    )
+    tour = rev.payload["content"]["calendar_tour_authority"]["state"]
+    rest = tuple(e for e in packages.entities if e is not field)
+    changed = field.model_copy(
+        update={"payload": dict(field.payload, seed=field.payload["seed"] + 1)}
+    )
+    for entities in (rest, (*rest, changed)):
+        with pytest.raises(ValueError, match="intact Saved field"):
+            saved_opening_draw(
+                packages.model_copy(update={"entities": entities}),
+                calendar,
+                event,
+                tour=tour,
+            )
+    with pytest.raises(ValueError, match="approved week"):
+        saved_opening_draw(packages, calendar, event, tour=dict(tour, slot_cursor=1))
 
 
 def _play_week(url, view, week, due):
@@ -137,6 +196,7 @@ def _verify_saved(server, scope, head, view, tables):
         m["rally_log"]["events"] for m in matches.values()
     )
     previous = {}
+    all_awards = set()
     for week, due in enumerate((EVENTS[:2], EVENTS[2:3], EVENTS[3:]), 1):
         editions = []
         for eid in due:
@@ -179,8 +239,14 @@ def _verify_saved(server, scope, head, view, tables):
             for r in official["rows"]
             for x in r["counted_results"]
         }
-        assert all(current[k] == v for k, v in previous.items())
-        assert len(current) == len(previous) + sum(e["awards"] for e in editions)
+        life = content["player_lifecycle"]["states"][week]
+        retired = {p["player_id"] for p in life["players"] if p["status"] == "retired"}
+        assert not retired.intersection(r["player_id"] for r in official["rows"])
+        all_awards.update(
+            (a["player_id"], e["event_id"]) for e in editions for a in e["stages"]
+        )
+        assert set(current) == {k for k in all_awards if k[0] not in retired}
+        assert all(current[k] == v for k, v in previous.items() if k[0] not in retired)
         previous = current
         _verify_points(
             {
@@ -192,8 +258,9 @@ def _verify_saved(server, scope, head, view, tables):
             tables,
             matches,
             week=week,
+            retired=retired,
         )
-    assert len(previous) == 176
+    assert len(all_awards) == 176
 
 
 def _cold(tmp_path, scope, tables, head):
@@ -243,6 +310,9 @@ def test_native_following_editions(tmp_path):
             assert row["required_publication"]["year_week"] == 30 + n
             assert row["publication_fingerprint"] == history["publications"][EVENTS[n]]
         head = _save(url, stage("native", head))
+        before = _digest(tmp_path)
+        _reject_bad_sources(server, scope, head)
+        assert _digest(tmp_path) == before
         for week, due in enumerate((EVENTS[:2], EVENTS[2:3], EVENTS[3:]), 1):
             view = _http(url)
             assert view["saved"] and view["saved_head_revision_id"] == head

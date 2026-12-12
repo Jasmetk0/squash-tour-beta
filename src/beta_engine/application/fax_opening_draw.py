@@ -199,7 +199,7 @@ def build_draws(payload, packages, world, life):
                 at,
                 "definitive_wc",
                 source,
-                publication,
+                publication.fingerprint,
             )
             action.verify(
                 binding=binding,

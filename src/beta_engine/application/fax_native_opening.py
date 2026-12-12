@@ -169,7 +169,7 @@ def _following_draw(packages, calendar, event, tour, schedule):
         for e in packages.entities
         if e.source_package_id == CALENDAR and e.source_entity_id == eid
     ]
-    (row,) = [
+    fields = [
         e.payload
         for e in packages.entities
         if e.source_package_id == DRAWS
@@ -178,6 +178,9 @@ def _following_draw(packages, calendar, event, tour, schedule):
         and e.provenance == "package"
         and e.content_fingerprint == e.source_baseline_fingerprint
     ]
+    if len(fields) != 1:
+        raise ValueError(f"{eid} requires one intact Saved field")
+    (row,) = fields
     from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 
     week = RunWeekPosition.model_validate_json(json.dumps(tour["week"]))

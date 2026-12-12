@@ -156,7 +156,7 @@ def _verify_history(revision, scope, history):
     return matches
 
 
-def _verify_points(saved, tables, matches, *, week=1):
+def _verify_points(saved, tables, matches, *, week=1, retired=frozenset()):
     race = saved["opening_finals_race"]
     assert race["eligible_result_count"] == 0 and len(race["rows"]) == len(
         saved["week_one"]["rows"]
@@ -185,7 +185,9 @@ def _verify_points(saved, tables, matches, *, week=1):
         2: (("GOLD", 35),),
         3: (("PLATINUM", 51),),
     }
-    assert len(rows) == sum(n + 1 for _, n in shape[week])
+    participants = {a["player_id"] for e in saved["editions"] for a in e["stages"]}
+    assert len(participants) == sum(n + 1 for _, n in shape[week])
+    assert set(rows) == participants - retired
     for event, (category, n) in zip(saved["editions"], shape[week], strict=True):
         table = tables[category]
         assert (
@@ -239,8 +241,12 @@ def _verify_points(saved, tables, matches, *, week=1):
                 counts["qualification_winner"] += int(award["qualifier"])
             pid = award["player_id"]
             assert (pid == event["winner"]) == (stage == "champion")
-            result = rows.pop(pid)
             assert award["ranking_points_awarded"] == q + main
+            if pid in retired:
+                # The award stays in the ledger after automatic retirement.
+                assert pid not in rows
+                continue
+            result = rows.pop(pid)
             assert result["edition_id"] == event["event_id"]
             assert (
                 result["completed_week"]["week"] == week
@@ -349,7 +355,7 @@ def test_fax_opening_competition(tmp_path):
     db = f"sqlite:///{path}"
     points = tmp_path / "fax-test-points-v1.json"
     with _prepared_pair(tmp_path) as (
-        server,
+        _server,
         scope,
         history,
         health,

@@ -663,11 +663,12 @@ class CalendarTourService:
                     native_match_slot,
                 )
 
+                results = edition_results(a, event)
                 evidence[a.edition.edition_id] = {
                     "results": [
                         {**r.model_dump(mode="json"), "stage": award.reached_stage}
                         for r, award in zip(
-                            edition_results(a, event),
+                            results,
                             event.ranking_awards
                             if event.schema_version == "native_canonical_tournament_result.v2"
                             else event.prepared_awards,
@@ -695,7 +696,7 @@ class CalendarTourService:
                         for row in state.rankings[-1].rows
                         for r in row.counted_results
                     }
-                    for r in edition_results(a, event):
+                    for r in results:
                         age = state.week.ordinal - result_activation_ordinal(r, state.week.calendar)
                         status = (
                             "closing_only"

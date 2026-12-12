@@ -52,7 +52,7 @@ HISTORY = "fax-opening-history-v1"
 
 # Separate, owner-approved opt-in for a fresh test Run. Never extend the v1
 # fixture or infer this plan merely from an Edition's place on the calendar.
-FOLLOWING = {
+_FOLLOWING_V1 = {
     "schema_version": "fax_test_following.v1",
     "approval": "Radim 2026-12-12, fresh disposable copy only",
     "editions": {
@@ -74,14 +74,21 @@ FOLLOWING = {
 }
 
 
+FOLLOWING = {
+    **_FOLLOWING_V1,
+    "schema_version": "fax_test_following.v2",
+    "entry_availability": "automatic_retirement_at_play.v1",
+}
+
+
 def following_plan(packages):
     for version in packages.package_versions:
         if version.package_id == HISTORY and "following" in version.provenance:
-            if canonical_hash(version.provenance["following"]) != canonical_hash(
-                FOLLOWING
-            ):
-                raise ValueError("Unreviewed following FAX schedule")
-            return FOLLOWING
+            stored = canonical_hash(version.provenance["following"])
+            for plan in (FOLLOWING, _FOLLOWING_V1):
+                if stored == canonical_hash(plan):
+                    return plan
+            raise ValueError("Unreviewed following FAX schedule")
     return None
 
 
@@ -264,7 +271,7 @@ def initial_publication(life, pros, dates, previous=None):
     )
 
 
-def participation(life, player, notice, at, kind, source, publication):
+def participation(life, player, notice, at, kind, source, publication_fingerprint):
     return PrestartParticipation(
         schema_version=PARTICIPATION,
         run_id=life.run_id,
@@ -282,10 +289,22 @@ def participation(life, player, notice, at, kind, source, publication):
         provenance="Disposable FAX opening " + kind,
         source_fingerprint=canonical_hash(source),
         announcement_fingerprint=notice.fingerprint,
-        known_publication_fingerprint=publication.fingerprint if publication else None,
+        known_publication_fingerprint=publication_fingerprint,
         policy_fingerprint=canonical_hash(life.policy.model_dump(mode="json")),
         generation_fingerprint=player.source_generation_fingerprint,
     )
+
+
+def _active_at_play(player, event, calendar, policy):
+    """Master §12. Use only the known birthday, event date and policy."""
+    age = age_at_calendar_position(
+        birth_year=player.birth_year,
+        birth_year_week=player.birth_year_week,
+        calendar_year=event.calendar_year,
+        year_week=event.year_week,
+        weeks_per_calendar_year=calendar.weeks_per_year,
+    )
+    return age < policy.automatic_retirement_age
 
 
 def _window(
@@ -300,8 +319,11 @@ def _window(
     target,
     already,
     publication,
+    *,
+    check_retirement,
 ):
     """One commitment at most. Break simultaneous choices by Entry score then event ID."""
+    publication_fingerprint = publication.fingerprint if publication else None
     adapter = SeasonEntryListService
     templates = {e.event_id: adapter._template_from_event_snapshot(e) for e in events}
     generators = {
@@ -336,7 +358,17 @@ def _window(
             )
             for e in events
         ]
-        interested = [d for d in choices if d.target == target]
+        # Keep the original draws from the Entry RNG for the rest of the
+        # population. Filter before committing, including the pool for WCs.
+        interested = [
+            decision
+            for event, decision in zip(events, choices, strict=True)
+            if decision.target == target
+            and (
+                not check_retirement
+                or _active_at_play(player, event, at.calendar, life.policy)
+            )
+        ]
         if interested:
             decision = min(interested, key=lambda d: (-d.entry_score, d.event_id))
             source = {
@@ -352,11 +384,13 @@ def _window(
                 at,
                 target.value.lower(),
                 source,
-                publication,
+                publication_fingerprint,
             )
 
 
 def generate_history(world, life, packages, tuning, *, following=False):
+    # Existing disposable Saves must replay the exact selection they used.
+    plan = (following_plan(packages) or FOLLOWING) if following else None
     pros = _professionals(world, life)
     notices = {}
     groups = {}
@@ -453,6 +487,7 @@ def generate_history(world, life, packages, tuning, *, following=False):
                     target,
                     already,
                     known,
+                    check_retirement=bool(plan and "entry_availability" in plan),
                 )
             )
     actions = [item for group in decisions.values() for item in group]
@@ -468,7 +503,7 @@ def generate_history(world, life, packages, tuning, *, following=False):
         "schedule": "Main at YW30, qualification at YW32, best Entry score then event ID",
     }
     if following:
-        provenance["following"] = FOLLOWING
+        provenance["following"] = plan
         provenance["schedule"] = (
             "At each Main and Q opening, best Entry score then event ID per play week"
         )

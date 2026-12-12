@@ -495,3 +495,41 @@ Uložené výsledky a body pocházejí výhradně z kontrolních turnajů.
 ```sh
 python -m pytest -s -ra tests/api/test_synthetic_squash_entry.py
 ```
+
+## Obnova návrhu pouze z databáze Runu
+
+Samostatný test `plan` spouští šest procesů Pythonu pomocí `spawn`. Každý
+dostane jen cestu k dočasné SQLite a číslo kroku. Mezi procesy se
+nepředává seznam hráčů, pořadí, obsazení ani los. Test používá stejnou
+syntetickou situaci jako `entry` a vlastní prázdnou databázi.
+
+| Verze dílčího balíčku Calendar | Obsah nového záznamu |
+| --- | --- |
+| 1 ve W4 | Dva návrhy do Main bez přístupu k budoucímu pořadí |
+| 2 ve W5 | Tři další návrhy do Main a otisk právě vydaného pořadí |
+| 3 ve W6 | Jeden návrh do kvalifikace se stejným rozhodným pořadím |
+| 4 ve W7 | Obsazení, vstup losování a návrhy obou losů včetně Q1 |
+
+Každá verze `sample_spring_review` přidává jedinou entitu s vazbami na
+plán a edici kalendáře. Nese účel `proposal_only`, předchozí otisk,
+zdrojovou revizi, čas a otisky Tour a balíčků. Preview a Confirm proběhnou
+přes Admin API. Teprve samostatný Save připojí revizi. Původní historie,
+stav Tour, sportovní checkpoint a důkazy edic musejí zůstat stejné.
+Opakované potvrzení stejného příkazu nesmí přidat další revizi.
+
+Obnova projde ověřenou historii aktuální větve. Pro každou verzi znovu
+použije tehdejší životní cyklus hráčů, kalendář i dostupné pořadí.
+Zkontroluje otisk celého dokumentu a přesný přírůstek v bezprostředně
+následující revizi. Tento úzký scénář odmítá změny jiných balíčků mezi
+kroky. Po obnovení ve W7 i po další publikaci ve W8 ověří oba losy
+proti uloženému návrhu. Kontrolní změna pořadí míst v hlavním losu
+probíhá jen v kopii dokumentu.
+
+Formát je interní testovací rozšíření obsahu balíčku. Samotný import
+nezaloží platnou přihlášku, publikaci v registru ani schválený los.
+Zůstávají otevřené stejné překážky jako v testu `entry`. Test končí
+kontrolou ve W8. Celé W52 se samostatně ověřuje v testech bez kvalifikace.
+
+```sh
+python -m pytest -s -ra tests/api/test_synthetic_squash_plan.py
+```

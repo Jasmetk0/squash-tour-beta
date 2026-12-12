@@ -18,6 +18,10 @@
 
 **Překryv míst z předkvalifikace a WC.** V roce 1993 pořadatel výslovně dokládá limit 48 mužů v předkvalifikaci, 48 přihlášek a čtyři postupující. Podmínkou byla způsobilost reprezentovat Británii podle pravidla 35 LTA [WIM93-17]. Podle příjmení a první iniciály odpovídají tyto čtyři osoby pozicím 52, 66, 71 a 107 v Roehamptonu. Jen u 66 a 71 je v archivním výtisku značka WC. Oba tito hráči skončili v Q1. Zbývající dva došli do Q2 a Q3 [WIM93-4]. Čtyři postupující a pět WC tedy označují dohromady sedm různých míst v Q128. U pozic 52 a 107 nelze odvodit druh vstupu jen z chybějící značky. Poštovní směrovací číslo u Chiswicku se v WIM93-2 a WIM93-17 liší. Areál a městská část se shodují.
 
+**Dvě různé evidence WC, 12. 12. 2026.** Předešlý výpočet sedmi míst platí pouze pro vytištěné značky. [Samostatný seznam WC v kompendiu AELTC 2018, s. 330](https://www.wimbledon.com/pdf/2018_Wimbledon_Compendium.pdf#page=330) má osm příjemců. S [pěti značkami v Q](https://assets.wimbledon.com/archive/draws/pdfs/draws/1993_QS_A4.pdf#page=1) se shoduje na místech 18, 66, 94 a 109. Dvě osoby stejného příjmení na pozicích 4 a 94 rozlišuje iniciála. Čtyřem dalším příjemcům ze seznamu odpovídají pozice 54, 100, 107 a 122 bez značky. Naopak u místa 71 je v losu WC, ale hráč v seznamu chybí.
+
+Z předkvalifikace se tak s oběma prameny shoduje jako WC pozice 66. Pro 107 je dokladem soupis, pro 71 značka v losu. Místo 52 nedokládá jako WC ani jeden z nich. Souhrn osmi jmen a pěti značek pokrývá devět různých pozic, protože čtyři se překrývají. Rozpor nelze vyřešit prohlášením tohoto sjednocení za počet přidělených WC. Vyžádat původní seznam a pozdější změny.
+
 ### D — Struktura
 - Main S128, 16 seedů, bez BYE, sedm kol, 127 uzlů. Q128, 32 seedů, 16 osmičlenných sekcí bez BYE, tři kola, 16 řádných postupů, 112 uzlů. Obě úplné struktury potvrzeny vizuálně na pořadatelských PDF; počty uzlů odvozeny z losu. Všechny kvalifikační postupy lze spárovat s Main; žádný označený LL v Main. [WIM93-3,4]
 

@@ -248,8 +248,17 @@ def _reject_native_binding(server, view, anchor, field):
         CalendarEditionAuthority.model_validate_json(json.dumps(payload))
 
 
-def _draw_week(server, path, view, requests, anchor):
-    before = _dump(path)
+def _reject_changed_requests(server, view, requests, anchor):
+    opening, closing, qualifying = requests
+    foreign = replace(opening, head="unrelated-revision")
+    with pytest.raises(ValueError, match="outside the current Saved lineage"):
+        review_field(server, view, (foreign, closing, qualifying), anchor)
+    repeated = replace(qualifying, players=(opening.players[0],))
+    with pytest.raises(ValueError, match="More than one active application"):
+        review_field(server, view, (opening, closing, repeated), anchor)
+
+
+def _draw_week(server, view, requests, anchor):
     with pytest.raises(ValueError, match="Outside requested"):
         propose(server, replace(requests[-1], head=view["saved_head_revision_id"]))
     rows, field = review_field(server, view, requests, anchor)
@@ -257,7 +266,7 @@ def _draw_week(server, path, view, requests, anchor):
     proof = _check_draw(anchor, field)
     _check_storage_boundary(server, anchor)
     _reject_native_binding(server, view, anchor, field)
-    assert _dump(path) == before
+    _reject_changed_requests(server, view, requests, anchor)
     print("SAMPLE_ENTRY_DRAW", anchor.ranking_snapshot_fingerprint, proof, flush=True)
     return proof
 
@@ -272,14 +281,18 @@ def test_saved_publication_drives_read_only_entry_cut_and_both_draws(tmp_path):
     anchor = checkpoint[1]
     with ApiServer(database_url=url) as server:
         view, requests = _qualification(server, checkpoint)
-        proof = _draw_week(server, path, view, requests, anchor)
+        before = _dump(path)
+        proof = _draw_week(server, view, requests, anchor)
+        assert _dump(path) == before
         edition(server, SECOND.key, size=4)
         transition(server, inspect(server), 0, 8)
     with ApiServer(database_url=url) as server:
         view = inspect(server)
         before = _dump(path)
         # Reconstruct the W7 proposal from its earlier signed inputs. No late entry.
-        rows, field = review_field(server, view, tuple(reversed(requests)), anchor)
+        replay = bind_at_publication(saved_inputs(server, requests[1].head))
+        assert replay == anchor
+        rows, field = review_field(server, view, tuple(reversed(requests)), replay)
         _check_cut(rows, field, anchor)
         assert _check_draw(anchor, field) == proof
         _reject_newer_snapshot(server, view, anchor, field)

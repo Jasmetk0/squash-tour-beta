@@ -61,9 +61,10 @@ def read_source(database):
 
 
 def production(database, output, source, report):
+    from tests.api.test_calendar_tour_flow import command
     from tests.api.test_pre_alpha_fax_reference_preparation_api import _configured_server, _request
 
-    target = output / "production.db"
+    target = output / f"{report['engine']}.db"
     shutil.copyfile(database, target)
     report["stage"] = "production_inspect"
     with _configured_server(
@@ -93,6 +94,14 @@ def production(database, output, source, report):
         report["adoption_ready"] = status == 200 and report["adoption_plans"] == [
             "FAX-ACCEPT-WT-005", "FAX-ACCEPT-WT-006",
         ]
+        if report["engine"] == "reference" and report["adoption_ready"]:
+            review = command(view, "adopt-saved-draw", name="adopt-FAX-ACCEPT-WT-005", data=plans[0])
+            report["stage"] = "reference_adoption_preview"
+            status, preview = _request("POST", url + "/calendar-tour/preview", review)
+            report["preview_status"] = status
+            if status != 200:
+                raise ValueError(str(preview)[:1000])
+            (output / "adoption-command.txt").write_text(json.dumps(review), encoding="utf-8")
 
 
 def gen2(database, output, source, report):
@@ -130,25 +139,40 @@ def gen2(database, output, source, report):
                 players_sha=digest(players),
                 ranking_sha=digest(ranking),
             )
-    for key in ("saved_revision", "week", "checkpoint_fingerprint", "players_sha", "ranking_sha"):
-        if report[key] != source[key]:
-            raise ValueError(f"L5 reopened W4 differs in {key}")
+            for key in ("saved_revision", "week", "checkpoint_fingerprint", "players_sha", "ranking_sha"):
+                if report[key] != source[key]:
+                    raise ValueError(f"L5 reopened W4 differs in {key}")
+            review_path = output / "adoption-command.txt"
+            if review_path.exists():
+                from beta_engine.application.calendar_tour_service import CalendarTourCommand
+
+                review = json.loads(review_path.read_text(encoding="utf-8"))
+                for key in ("saved_head_revision_id", "checkpoint_fingerprint", "tour_fingerprint"):
+                    field = "expected_saved_head" if key == "saved_head_revision_id" else f"expected_{key}"
+                    review[field] = view[key]
+                report["stage"] = "gen2_adoption_preview"
+                runtime.preview(CalendarTourCommand.model_validate(review))
+                report["preview_passed"] = True
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("engine", choices=("production", "gen2"))
+    parser.add_argument("engine", choices=("source", "production", "reference", "gen2"))
     parser.add_argument("database", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--expected-source", type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     report = {"engine": args.engine, "stage": "source", "passed": False}
     try:
-        source = read_source(args.database)
+        source = (
+            json.loads(args.expected_source.read_text(encoding="utf-8"))["source"]
+            if args.expected_source else read_source(args.database)
+        )
         report["source"] = source
-        if args.engine == "production":
+        if args.engine in ("production", "reference"):
             production(args.database, args.output, source, report)
-        else:
+        elif args.engine == "gen2":
             gen2(args.database, args.output, source, report)
         report["passed"] = True
     except Exception as error:

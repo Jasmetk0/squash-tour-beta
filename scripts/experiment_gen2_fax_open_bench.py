@@ -78,6 +78,7 @@ def profile_summary(profile):
         "validate_event",
         "validate_sources",
         "canonical_evidence",
+        "_check_canonical_evidence",
         "plan",
         "freeze_knockout_feeder_plan",
         "validate_evidence",
@@ -256,6 +257,7 @@ MODES = {
     "standalone": {"G2_FAX_OPEN": "1", "G2_FAX_PLANS": "1"},
     "shared": {"G2_FAX_OPEN": "1", "G2_FAX_SHARED": "1"},
     "thread": {"G2_FAX_OPEN": "1"},
+    "legacy": {"G2_FAX_OPEN": "0"},
 }
 
 
@@ -265,6 +267,8 @@ def series(args):
     hashes = {k: revision(v) for k, v in roots.items()}
     if not args.pair:
         assert hashes["A"] == BASE
+    elif args.pair[0] in ("thread", "legacy"):
+        assert hashes["A"] == "2035ec678adc26ca5401f1f84fce1ec18f691803"
     flags = dict(zip("AB", args.pair or ()))
     threaded = "thread" in flags.values() or "shared" in flags.values()
     for checkout in roots.values():
@@ -285,6 +289,8 @@ def series(args):
                     selected = dict(MODES[flags[arm]]) if flags else {}
                     if threaded:
                         selected["G2_BENCH_THREAD"] = "1"
+                        # Keep the older runtime from freezing the other thread's heap.
+                        selected["G2_GC_FREEZE"] = "0"
                     row = launch(roots[arm], cut, arm, n, tmp, args.profile, selected)
                     row["mode"] = flags.get(arm)
                     row.update(

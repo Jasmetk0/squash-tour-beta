@@ -154,10 +154,12 @@ this document.
 
 ## Remaining recovery work
 
-Persist the reviewed snapshot descriptor with the future operation receipt.
-Define complete Run-owned closure including JSON-linked records and global
-namespace collisions. Bind replacement consent to the source archive, reviewed
-target state and verified backup; then test concurrent target change,
-interruption and selective return from backup on isolated databases.
+The [recovery preparation layer](RUN_ARCHIVE_RESTORE_PREPARATION_V1.md) now
+persists the reviewed source archive, typed target inventory and this descriptor
+outside Run rows. It derives inventory from an independently verified restore
+of the captured image and explicitly reports unsupported ownership coverage.
+The live replacement/return adapter, archive/target/backup-bound consent,
+writer-transaction target recheck, interruption handling and selective return
+from backup on isolated databases are still separate implementation work.
 A whole-database restore also restores other Runs and global state, so it
 cannot be used as selective Run rollback while retaining their later changes.

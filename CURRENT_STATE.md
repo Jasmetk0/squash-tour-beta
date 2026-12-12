@@ -1,3 +1,37 @@
+## 12 December 2026 — durable recovery preparation and target ownership inventory
+
+- Unmerged Draft PR #2055 extends verified head
+  `81b49e3a688d69fecf9b0f3b5b466517257650ac` over integration base
+  `674e17efc7ad745eba161169dca327fdcbaa6633`. The cumulative feature
+  incorporates the current signed-Edition audit and acceptance-tooling changes
+  without changing their implementations; no merge into `buuk` is implied.
+- The internal recovery preparation binds exact production-validated full-Run
+  archive bytes, the target inventory and a physically verified whole-SQLite
+  backup. The inventory is read from an independent restore of that backup,
+  without bootstrap or target writes.
+- Ownership distinguishes product Run, Branch and legacy simulation namespaces.
+  Supported import/copy receipt schemas identify their actual target owner;
+  a copy's source Run remains inert provenance. Drafts, physical Saved v1/v2,
+  preferences and durable records outside Saved participate in the target
+  fingerprint. Unrelated Run changes remain separate from that fingerprint.
+- Unknown coverage and unsupported incoming/legacy dependencies stay explicit.
+  Global reservations/leases are separate evidence and no allocator or spent
+  identity is rewound. A prepared manifest never grants replacement authority.
+- The private portable bundle publishes its manifest last. Exact reopen requires
+  the original external fingerprint and revalidates source, backup and inventory.
+  Existing destinations are refused; failures after publication report uncertainty.
+  Existing-Run replacement, selective return and an Admin action are still absent.
+- New focused contracts cover real SQLite ownership and publication faults plus
+  actual HTTP export/copy, dirty Draft/preferences, source deletion, portable
+  fresh-process verification and independent application reopen in both Saved
+  formats. New-head execution evidence belongs to final PR checks.
+- Completed prior-head evidence belongs to `81b49e3…`: 230 targeted backend
+  cases, 80 preflight and 327 frontend cases passed, as did full/custom,
+  history-v2 and cross-Run Chromium acceptance, CodeQL and all three CodeScene
+  gates. Sonar reported advisory Reliability C; broader Draft-skipped gates
+  remained unexecuted. No merge or release approval is inferred.
+- [Preparation contract and next recovery step](docs/RUN_ARCHIVE_RESTORE_PREPARATION_V1.md).
+
 ## 11 December 2026 — physical SQLite backup prerequisite for Run recovery
 
 - Unmerged PR #2055 extends verified head
@@ -129,6 +163,24 @@ The CS/EN Admin panel and focused API/UI/browser checks are part of the candidat
 Execution evidence belongs to final-head checks; this entry is not a green CI,
 merge or release claim. Copy with new identities and confirmed replacement with
 a separately recoverable full backup are the next independent slices.
+
+# Internal pre-alpha acceptance tooling — 11 December 2026 (unmerged candidate)
+
+This acceptance track starts from `buuk b23afeb8f98c57fa02907094b2f16fa046cfddc5`.
+`tools/run_internal_acceptance.py` keeps the complete required matrix while
+running a selected bounded layer. The first layer combines the unchanged frozen
+Windows desktop check with a separate real HTTP/SQLite manual-pair, actual-match,
+explicit Save, new-process restart and history/replay chain. Exact candidate SHA,
+input/configuration and hashed evidence are retained per attempt. Its isolated
+workflow repeats the layer twice; source and result validation tests stay focused.
+
+The matrix retains pending/blocked W30, imported ATP/eight Slams, FAX reference
+and 25-season endurance, complete regression including delegated long seasons,
+calendar boundaries, history/export/recovery and reference Windows measurement.
+Source HTTP success does not claim manual-pair Chromium or frozen-match coverage.
+Release approval remains false. Runtime results belong to the exact workflow head
+and artifacts; no pass or merge is asserted by this checkpoint.
+See [execution, evidence and next layers](docs/INTERNAL_PRE_ALPHA_ACCEPTANCE.md).
 
 # Engine resilience V3 — 10 December 2026 (unmerged candidate, stacked on #2041)
 

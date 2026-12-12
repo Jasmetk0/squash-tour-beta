@@ -34,7 +34,29 @@ requirements. To inspect a small real two-season scenario use
 - The 80 minimum is **80 confirmed played Editions of any Tour category**,
   not a category-verified roster of 80 FAX World Tour tournaments. The
   separately audited full FAX calendar/#1717 and actual eligibility/fields
-  must still be verified; no sporting threshold is changed by this tool.
+  must still be verified. For the first pre-alpha use `--required-seasons 25`
+  and pass `--expected-editions` with the reviewed native Edition IDs and weeks
+  from each required season. Each entry in `seasons` corresponds to one season,
+  starting at index 0. For a minimal one-season example, run with
+  `--required-seasons 1 --minimum-completed-editions 1` and this JSON plan:
+
+  ```json
+  {
+    "weeks_per_season": 61,
+    "seasons": [
+      {
+        "season_label": "2000/2001",
+        "editions": [{"edition_id": "reviewed-native-edition-id", "week": 4}]
+      }
+    ]
+  }
+  ```
+
+  Each required season must match the plan's label and calendar width and have
+  all of its expected Editions actually confirmed in the listed weeks. Other played
+  Editions may coexist and cannot substitute for a missing expected ID.
+  The tool checks the results against the plan supplied by the operator.
+  Derive the plan from independently reviewed FAX calendar authority.
 - The `GET /admin/runs/{run}/branches/{branch}/calendar-tour/records`
   source is authenticated by the existing backend Saved Tour and complete
   immutable Saved Revision lineage. The script first reads this cumulative

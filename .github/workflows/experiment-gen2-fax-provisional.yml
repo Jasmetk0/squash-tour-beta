@@ -1,0 +1,43 @@
+name: Gen II FAX provisional choice before Main close
+
+on:
+  pull_request:
+    branches: ['experiment/gen2-fax-simultaneous-decisions-20261212']
+    paths:
+      - 'src/beta_engine/experiment_gen2/fax_entry.py'
+      - 'src/beta_engine/experiment_gen2/fax_provisional.py'
+      - 'scripts/experiment_gen2_fax_chain.py'
+      - 'scripts/experiment_gen2_fax_provisional.py'
+      - 'tests/experiment_gen2/test_g2_fax_provisional.py'
+      - '.github/workflows/experiment-gen2-fax-provisional.yml'
+      - 'scripts/experiment_gen2_fax_overlap.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gen2-fax-provisional-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.head_ref == 'experiment/gen2-fax-provisional-retractions-20261212'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install existing locked dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/g2-fax-venv"
+          echo "$RUNNER_TEMP/g2-fax-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/g2-fax-venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - name: Two simultaneous applications, one signed retraction, W26 play and serial replay
+        env:
+          PYTHONPATH: src
+          G2_CHECK_PROVISIONAL: '1'
+        run: python -m pytest -vs --maxfail=1 --durations=3 tests/experiment_gen2/test_g2_fax_provisional.py

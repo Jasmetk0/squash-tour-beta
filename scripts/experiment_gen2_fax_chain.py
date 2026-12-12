@@ -54,7 +54,10 @@ def choices(rt, target):
 
 
 def submitted(rt, eid, window):
-    return [s.player_id for s in rt.fax.submissions if s.event_id == eid and s.entry_window == window]
+    cut = rt.payload["content"].get(KEY, {}).get("events", {}).get(eid, {})
+    removed = {row["application_id"] for row in cut.get("retracted_main", ())}
+    return [s.player_id for s in rt.fax.submissions if s.event_id == eid and s.entry_window == window
+            and s.application_id not in removed]
 
 
 def close_main(driver, target):

@@ -21,6 +21,8 @@ Kontrola opraveného exportu #1904 (82325457) vrací shodný pozorovaný rozpad 
 
 EN výsledkový los uvádí 4 Q (Washington, Adams, Engel, Connell) a 3 WC (Guy, Steven, Evernden), 25 ostatních pozic. Žádné označené LL, avšak skutečný výsledkový stav není důkaz nominální rezervy SE/LL nebo počtu DA. Uzávěrky, losovací termíny, Q vstupní kvóty a nominální rozpis Main vstupů nedoloženy.
 
+Vydání LA Times z 8. a 9.1. výslovně označují Chucka Adamse za kvalifikanta při vítězství nad třetím nasazeným Frombergem v prvním kole. Jde o jeden doložený vstup Q, nikoli o dvě místa. Druhá zpráva přímo uvádí Auckland. Předchozí účast Fromberga ve finále Wellingtonu představuje jinou edici.
+
 ### D — Struktura
 
 | Fáze | Zjištění |
@@ -44,6 +46,7 @@ ITF a EN/FR uvádějí prize money $150 000; dobové zprávy LA Times z 11. a 14
 
 ### Z — Zdroje (AKL91, 2026-12-04)
 
+- LA Times [8.1.](https://www.latimes.com/archives/la-xpm-1991-01-08-sp-8073-story.html) a [9.1.1991](https://www.latimes.com/archives/la-xpm-1991-01-09-sp-7157-story.html) — tentýž zápas R32, dobová opora jedné značky Q. Nevyvozovat z dat publikace dvě odlišná data zápasu.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991), [ATP Main 301](https://www.atptour.com/en/scores/archive/auckland/301/1991/draws?matchType=singles) — archivní okno, přímý Main nepřístupný.
 - [ITF](https://www.itftennis.com/en/tournament/auckland/nzl/1991/m-wsf-nzl-02a-1991/draws-and-results/) — metadata 7.–13.1., venkovní tvrdý povrch, $150K; originální pavouky nezískány.
 - [EN Main](https://en.wikipedia.org/wiki/1991_Benson_and_Hedges_Open_%E2%80%93_Singles) — načtený úplný los, kontrola geometrie, seedů a Q/WC značek; [EN ročník](https://en.wikipedia.org/wiki/1991_Benson_and_Hedges_Open) a [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — název, kategorie, částky; EN konec 14.1. v rozporu s ATP/ITF. EN bibliografie: World of Tennis 1992, John Barrett ed., str. 118,134, ISBN 9780002184304, kniha nezískána.

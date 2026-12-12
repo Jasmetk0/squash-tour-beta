@@ -15,9 +15,13 @@ ATP a ITF shodně 1990-12-31 až 1991-01-06 místně; ITF potvrzuje datum 31.12.
 
 R32/R16/QF/SF/F doloženy výsledkovým losem. GoTennis neuvádí ve výsledkové tabulce rozlišené kalendářní dny kol; nepřevádět datum začátku na datum všech zápasů. Předturnajový denní program Main/Q, přestávky a skutečné termíny jednotlivých kol nezískány.
 
+Dobová zpráva uvádí u finále 1 h 44 min a výsledek po třech vítězných setech. Potvrzuje tak formát F, nikoli datum dohrání nebo plánovaný časový blok.
+
 ### E — Vstup
 
 IT přepis Main neoznačuje u hráčů Q/WC/LL/SE/PR; legenda není důkaz nulových kvót. Nominální ani skutečné počty podle vstupního typu, Q entry, termíny přihlášek a losování neověřeny. Žádné automatické doplnění z Adelaide.
+
+Dobový tisk uvádí Fromberga jako třetího nasazeného a Jönssona jako nenasazeného finalistu. Z těchto dvou údajů nelze dovodit způsob jejich přijetí ani rozdělení míst.
 
 ### D — Struktura
 
@@ -40,8 +44,11 @@ Open Era Rankings, iterace 2 (1991), World Series 150K/32 uvádí W/F/SF/QF/R16/
 
 ITF a EN uvádějí prize money $150 000 (ITF bez ISO měny v zobrazení; USD pravděpodobné podle ATP mezinárodní konvence, originální měnový rozpis nezískán). SteveGtennis zobrazuje NZL jako kód země u $150K, nikoli jednoznačný doklad měny NZD. Finanční závazek, samostatné singlové sazby všech kol a Q neověřeny; nevymýšlet částky podle Adelaide.
 
+The Pulse 12.1. uvádí u finále ve Wellingtonu 175 000 dolarů za akci. Rozlišit od 150 000 v přehledech prize money. Z částek nelze určit měnu, účetní rozsah rozdílu, sazbu vítěze ani bodový band. Vydání zmiňuje výslovně Wellington, nejde o pouhé přenesení podobné částky z Aucklandu.
+
 ### Z — Zdroje (WEL91, 2026-12-04)
 
+- [USNS Mercy, The Pulse, roč. 2 č. 20, 12.1.1991, s. 4](https://upload.wikimedia.org/wikipedia/commons/c/cf/USNS_Mercy_The_Pulse_2-20_%28IA_USNSMercyThePulse220%29.pdf#page=4) — vizuálně ověřena titulní strana i sportovní rubrika Tennis dole na straně 4. Dobová zpráva o finále, účastnících, délce a částce akce. Místní datum zápasu v ní není.
 - [ATP archiv 1991](https://www.atptour.com/en/scores/results-archive?year=1991), [ATP Main 354](https://www.atptour.com/en/scores/archive/wellington/354/1991/draws?matchtype=singles) — archivní okno potvrzeno, přímý Main nepřístupný.
 - [ITF](https://www.world.tennis/en/tournament/wellington/nzl/1991/m-wsf-nzl-01a-1991/draws-and-results/) — načtena metadata; los se nenačetl.
 - [Tennis New Zealand Roll of Honour](https://www.tennis.kiwi/assets/Resources/Tennis-NZ-Roll-of-Honour_v3.pdf#page=19), PDF str. 19 — text federace potvrzuje název a vítěze; screenshot index 18 selhal, bez vizuální certifikace.

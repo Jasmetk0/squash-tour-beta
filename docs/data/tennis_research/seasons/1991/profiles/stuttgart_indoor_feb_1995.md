@@ -15,9 +15,13 @@ ATP 18.–24.2.1991 místně, EN shodně. Nedělní F 24.2. potvrzuje dobová AP
 
 R32/R16/QF/SF/F. Skutečné F 24.2. doloženo, ostatní nominální okna kol, Q dny a přestávky neověřeny. Brazilská výsledková databáze obsahuje všech 31 uzlů podle kol, nikoli plánovaný den každého kola. Datum začátku turnaje v Tennis Abstract není datum jednotlivých zápasů.
 
+Taz výslovně datuje SF Siemerink–Edberg na sobotní odpoledne 23.2. na centrálním kurtu. Jde o čas odehrání. Zmínka o brzkých hodinách kvalifikací obecně neudává den ani čas tohoto konkrétního Q turnaje.
+
 ### E — Vstup
 
 IT Main přepis neobsahuje skutečné značky Q/WC/LL, pouze generickou legendu. Není to doklad nulových kvót. IT seznam seedů má pozici 1 neobsazenou, Reuters potvrzuje odstoupení Beckera kvůli poranění stehna. Mechanismus a totožnost náhradníka neověřeny. Nominální vstupní kvóty Main/Q, uzávěrky a termíny losování neověřeny.
+
+Dobová reportáž ze Stuttgartu dokládá čtyři místa pro 32 zájemců o postup a tři kvalifikační zápasy Jana Siemerinka. Jeho následný první soupeř v Main byl Horst Skoff. Jeho kvalifikační cesta nedokládá mechanismus náhrady po odstoupení nasazené jedničky.
 
 ### D — Struktura
 
@@ -25,7 +29,7 @@ IT Main přepis neobsahuje skutečné značky Q/WC/LL, pouze generickou legendu.
 |---|---|
 | Main | 32 obsazených pozic, nominálně 8 seedů, 7 skutečně očíslovaných seedů v IT přepisu, bez BYE |
 | R32/R16/QF/SF/F | 16/8/4/2/1 = 31 nominálních uzlů (odvozeno) |
-| Q | Kapacita, plánované i skutečné postupy, seedy, BYE a počet kol neověřeny |
+| Q | 32 zájemců o 4 místa, 3 zápasy jednoho postupujícího dle taz. Při plném obsazení ve čtyřech stejných sekcích bez BYE vychází 16 + 8 + 4 uzlů. Přesná kapacita, úplné obsazení, nasazení a BYE vyžadují původní los. |
 | Formát | Výsledkově BO3 do SF, F BO5 (čtyřsetové finále) |
 
 Main32 a 31 výsledkových uzlů potvrzuje brazilská databáze; původní Q/Main los nezískán. Z odstoupení seedu 1 neodvozovat plán 7 nasazených ani BYE.
@@ -38,12 +42,15 @@ Main R32–SF výsledkově BO3, F BO5 potvrzeno dobovou AP/Reuters (6:2, 3:6, 7:
 
 Open Era Rankings (sekundární rekonstrukce, iterace 2 z roku 1991) Championship Series 1M/32 uvádí W/F/SF/QF/R16/R32 = 230/173/115/58/29/1, Q postup +14; alternativa 750K/32 = 205/164/103/52/26/1, Q +13. Pouze kandidáti: přiřazení finančního bandu nelze potvrdit z reportované částky a rozporného prize money bez dobového předpisu. Q porážkové buňky jsou prázdné, nikoli doložené nuly. Bonusy dle rankingu soupeřů, Q body a případné výjimky neověřeny.
 
+U postupujícího z Q do SF lze samostatně kontrolovat dvě hypotézy. Při sčítání základní sazby a Q postupu by šlo o 115 + 14 = 129 nebo 103 + 13 = 116 bodů před případnými bonusy. Ani zpráva o finanční odměně, ani dobový odhad posunu v žebříčku toto přiřazení nepotvrzují.
+
 ### P — Odměny
 
-EN ročník uvádí prize money $865 000, FR série/sezona a SteveGtennis $825 000. Reuters dobově reportuje $1 000 000 jako částku akce. Rozpor ponechat; neztotožňovat reportovanou celkovou částku s prize money či singlovým fondem, financial commitment neověřen. AP v Manchester Evening Herald 25.2. uvádí W $137 000, F $76 400 (americký tisk; pravděpodobně USD, původní měnový rozpis nezískán). SF/QF/R16/R32 a všechny Q sazby neověřeny.
+EN ročník uvádí prize money $865 000, FR série/sezona a SteveGtennis $825 000. Reuters dobově reportuje $1 000 000 jako částku akce. Rozpor ponechat; neztotožňovat reportovanou celkovou částku s prize money či singlovým fondem, financial commitment neověřen. AP v Manchester Evening Herald 25.2. uvádí W $137 000, F $76 400 (americký tisk; pravděpodobně USD, původní měnový rozpis nezískán). Taz u poraženého semifinalisty Siemerinka uvádí 42 430 USD. Pramen částku nerozkládá mezi Q a Main. Předem vyhlášená sazba SF, QF/R16/R32 a všechny Q sazby zůstávají neověřené.
 
 ### Z — Zdroje (STU91, 2026-12-04)
 
+- [Peter Unfried, taz 25.2.1991, Ein Held für einen Tag](https://taz.de/Ein-Held-fuer-einen-Tag/!1730715/) — reportáž z místa. Druhý odstavec uvádí poměr zájemců a míst a délku konkrétní cesty z Q. Úvod a závěr dokládají sobotní SF a částku v USD.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — Stuttgart-1 a Stuttgart-2. [ATP Main 357](https://www.atptour.com/en/scores/archive/stuttgart/357/1991/draws?matchtype=singles), [ITF](https://www.itftennis.com/en/tournament/stuttgart-indoor/ger/1991/m-csd-ger-01a-1991/draws-and-results/) — přímé načtení selhalo, i alternativní world.tennis.
 - [EN ročník rev.1319817445](https://en.wikipedia.org/w/index.php?title=1991_Eurocard_Classics&oldid=1319817445) — název, areál, kategorie, Main32, $865K; bibliografie John Barrett ed., World of Tennis 1992, str. 117–118,124–125, ISBN 9780002184304; kniha nezískána.
 - [IT Main](https://it.wikipedia.org/wiki/Stuttgart_Championship_Series_1991_-_Singolare), [IT ročník](https://it.wikipedia.org/wiki/Stuttgart_Championship_Series_1991), [FR série](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_Stuttgart_Indoors) — výsledkový los, 7 očíslovaných seedů + absentující seed 1, rozdíl pořadového čísla a $825K. Mutace nejsou nezávislé originály.

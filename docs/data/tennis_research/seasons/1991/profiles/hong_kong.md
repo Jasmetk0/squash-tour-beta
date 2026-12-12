@@ -9,7 +9,7 @@ Open de Nice (Nice International), ATP World Series, Nice Lawn Tennis Club (Nice
 
 ### T — Termíny
 
-Referenční ATP inventura 15.–21.4.1991 místně; EN ročník uvádí 15.–22.4. Dřívější zmínka o týdenním televizním programu postrádá identifikaci vydání, strany a přímý odkaz; nepotvrzuje samostatně začátek Main. AP ve Washington Post 22.4. potvrzuje uskutečněné F, ale bez samostatného předturnajového dokumentu a jednoznačného místního datování všech zápasů nelze případnou dohrávku 22.4. prohlásit za potvrzenou. Inventurní plán ponechán; Q termíny neověřeny.
+Referenční ATP inventura 15.–21.4.1991 místně; V dostupném přehledu Philips Open je vnitřní rozpor. Hlavička uvádí 15.–21.4. (shoda s hlavičkou zachycenou v #1904), úvodní text 16.–22.4. Dříve citovanou kombinaci 15.–22.4. se v odkazu Nice International nepodařilo ověřit. Dřívější zmínka o týdenním televizním programu postrádá identifikaci vydání, strany a přímý odkaz; nepotvrzuje samostatně začátek Main. AP ve Washington Post 22.4. potvrzuje uskutečněné F, ale bez samostatného předturnajového dokumentu a jednoznačného místního datování všech zápasů nelze případnou dohrávku 22.4. prohlásit za potvrzenou. Inventurní plán ponechán; Q termíny neověřeny.
 
 ### H — Harmonogram
 
@@ -17,7 +17,7 @@ R32/R16/QF/SF/F dle úplného výsledkového přepisu. Zmínka o televizním av�
 
 ### E — Vstup
 
-EN kompletní výsledkový los umožňuje kontrolu skutečných vstupních značek; originální vstupní list a Q los nezískány. Z neoznačených pozic nelze odvodit DA, z pozorovaných značek nominální kvóty. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a termíny losování neověřeny.
+Dříve uvedený EN odkaz na los Nice International se při revizi 12. 12. 2026 nepodařilo ověřit. Odkaz Singles v hlavičce Philips Open míří na nevytvořenou stránku, v #1904 je pole singles_article prázdné. Z těchto odkazů nyní nelze potvrdit rozpad vstupů. Originální vstupní list a Q los nezískány. Z neoznačených pozic nelze odvodit DA, z pozorovaných značek nominální kvóty. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a termíny losování neověřeny.
 
 ### D — Struktura
 
@@ -44,11 +44,12 @@ EN/FR a SteveGtennis uvádějí prize money $225 000. Původní měnový ISO kó
 
 ### Z — Zdroje (NIC91, 2026-12-04)
 
+- [AP ve Washington Post, archiv 22.4.1991](https://www.washingtonpost.com/archive/sports/1991/04/22/seles-turns-back-fernandez-in-houston-final/6c1b6649-12d2-4a46-a682-88db6b33e4ee/) a [AP v LA Times 22.4.1991](https://www.latimes.com/archives/la-xpm-1991-04-22-sp-301-story.html) — oddíly o finále Nice Open, společný agenturní původ. Záhlaví Washington Post zobrazuje 21.4. Částky u ženského finále v Houstonu se na Nice nevztahují.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — referenční inventura. [ATP Nice archiv](https://www.atptour.com/en/scores/archive/nice/6120/1991/draws?matchtype=singles) — přímý přístup selhal.
-- [EN ročník](https://en.wikipedia.org/wiki/1991_Nice_International), [EN Main](https://en.wikipedia.org/wiki/1991_Nice_International_%E2%80%93_Singles), [FR série](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Nice), [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — identita, kategorie, úplný Main, povrch a finance; jazykové mutace nemusejí být nezávislé originály. Bibliografie John Barrett ed., World of Tennis 1992, kniha nezískána.
+- [EN ročník](https://en.wikipedia.org/wiki/1991_Nice_International), [EN Main](https://en.wikipedia.org/wiki/1991_Nice_International_%E2%80%93_Singles), [FR série](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Nice), [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — starší odkazy k identitě, kategorii, povrchu a financím. Odkaz EN Main při revizi nepočítat jako doklad losu. Jazykové mutace nemusejí být nezávislé originály. Bibliografie John Barrett ed., World of Tennis 1992, kniha nezískána.
 - [Washington Post, sportovní archiv 22.4.1991](https://www.washingtonpost.com/archive/sports/1991/04/22/) — dobové zprávy o závěru týdne, nikoli originální turnajový program.
 - [SteveGtennis kalendář](https://www.stevegtennis.com/tennis-calendar/atp/1991), [SteveGtennis Nice](https://www.stevegtennis.com/draw-results/atp/Nice/1991), [TennisMyLife](https://stats.tennismylife.org/tournaments/nice) — sekundární kontrola struktury, výsledků a financí; moderní štítky nepoužívat.
 - [Open Era Rankings](https://openerarankings.com/RankingRules1990) — iterace 2, nikoli originální pravidla.
-- [Philips Open, EN](https://en.wikipedia.org/wiki/1991_Philips_Open) — sekundární název, nikoli dobový doklad; shodný název referenčního článku v [#1904, sezona 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json).
+- [Philips Open, EN](https://en.wikipedia.org/wiki/1991_Philips_Open) — sekundární název, rozporné vlastní termíny, rozměr 32S/16D. Shodný název referenčního článku v [#1904, sezona 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json).
 - Priorita: dobový místní program a tisk z dubna, originální Q/Main los, dobový rulebook a úplný finanční rozpis. Bez vymyšlených hashů.
 

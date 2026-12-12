@@ -465,3 +465,143 @@ def test_l5_slot_ranking_bytes_and_partial_restart(store, tmp_path, monkeypatch)
     # Receipts and Save differ when selecting another first match. The complete
     # slot must still bind the same sporting results in the same canonical order.
     assert play("reverse", True, -1)[-1][1] == control[-1][1]
+
+
+@pytest.mark.pr_critical
+def test_tagged_checkpoint_uses_exactly_the_supported_discriminators():
+    from pydantic import ValidationError
+
+    from beta_engine.domain.players.calendar_followup_knockout import (
+        CalendarFollowupKnockout,
+    )
+    from beta_engine.experiment_gen2.runtime_l4 import (
+        GLOBAL_SLOT_SCHEMAS,
+        NATIVE_WEEK_SCHEMA,
+    )
+    from beta_engine.experiment_gen2.runtime_l5 import _tagged_event_adapter
+
+    adapter = _tagged_event_adapter()
+    tags = adapter.json_schema()["discriminator"]
+    assert tags["propertyName"] == "schema_version"
+    knockouts = CalendarFollowupKnockout.model_fields["schema_version"].annotation.__args__
+    assert set(tags["mapping"]) == GLOBAL_SLOT_SCHEMAS.union(knockouts, (NATIVE_WEEK_SCHEMA,))
+    for text in ('[]', 'null', '{}', '{"nested":{"schema_version":"calendar_global_slot.v1"}}',
+                 '{"schema_version":"unknown"}', '{"schema_version":false}', '{"schema_version":["v1"]}'):
+        with pytest.raises(ValidationError):
+            adapter.validate_json(text)
+
+
+@pytest.mark.smoke
+def test_tagged_checkpoint_open_strict_rejection_and_continuation(store, monkeypatch):
+    """Resign the complete storage path so rejection must reach the decoder or K-24."""
+    from contextlib import closing, contextmanager
+    from types import SimpleNamespace
+
+    from pydantic import ValidationError
+
+    from beta_engine.experiment_gen2.l2 import CP_KEY
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, acc_fold
+    from scripts.experiment_gen2_season import _Driver
+
+    def play(rt, command_id):
+        d = _Driver.__new__(_Driver)
+        d.rt, d.counter, d.sport = rt, store.revision_numbering(), False
+        d.args, d.write = SimpleNamespace(size=4), lambda rec: None
+        d.enter_due_editions(rt.cp.week.model_dump(mode="json"))
+        d.save(d.step("next-slot", command_id))
+
+    monkeypatch.delenv("G2_CP_TAGGED", raising=False)
+    monkeypatch.setenv("G2_SLOT_RANKING", "1")
+    with closing(L5Runtime.open(store, "run", "branch")) as rt:
+        assert not rt.tagged_events
+        play(rt, "first")
+        expected = rt.cp_fp, rt.tour_fingerprint
+        key = rt.windows["cp.events"].digests[-1]
+    text = store.get_blob(key)
+    value = json.loads(text)
+    rid, root = store.branch_head("run", "branch")
+
+    @contextmanager
+    def changed(payload):
+        db = store.db
+        db.execute("SAVEPOINT edit")
+        try:
+            header = store.read_header("run", rid, root)
+            manifest = store.get_json(header["components"][CP_KEY])
+            seq = manifest["seqs"]["cp.events"]
+            assert seq["window"][-1] == key
+            seq["window"][-1] = store.put_blob(payload)
+            seq["acc"] = acc_fold(seq["closed_acc"], seq["window"])
+            header["components"][CP_KEY] = store.put_blob(u_text(manifest))
+            raw = u_text(header).encode()
+            forged = hashlib.sha256(raw).hexdigest()
+            db.execute("UPDATE l5_revisions SET root=?,header=? WHERE revision_id=?", (forged, raw, rid))
+            db.execute("UPDATE l5_branches SET head_root=? WHERE branch_id='branch'", (forged,))
+            yield
+        finally:
+            db.execute("ROLLBACK TO edit")
+            db.execute("RELEASE edit")
+
+    version = json.dumps(value["schema_version"])
+    duplicate = '{"schema_version":' + version + ',' + text[1:]
+    # D accepts this identical duplicate after both JSON readers collapse the key.
+    with changed(duplicate), closing(L5Runtime.open(store, "run", "branch")) as rt:
+        assert (rt.cp_fp, rt.tour_fingerprint) == expected
+    monkeypatch.setenv("G2_CP_TAGGED", "1")
+    no_version = dict(value)
+    del no_version["schema_version"]
+    damaged = json.loads(text)
+    del damaged["accepted"][0]["result"]["rally_log"]
+    for payload in (text[:-1], "[]", u_text(no_version), u_text(dict(value, schema_version="unknown")),
+                    u_text(dict(value, number="1")), u_text(damaged)):
+        with changed(payload), pytest.raises(ValidationError):
+            L5Runtime.open(store, "run", "branch")
+    nested = text.replace('"rally_log":', '"rally_log":null,"rally_log":', 1)
+    assert nested != text
+    for payload in (duplicate, duplicate.replace("schema_version", r"schema_\u0076ersion", 1), nested,
+                    '{"schema_version":"calendar_native_sporting_week.v1",' + text[1:]):
+        with changed(payload), pytest.raises((G2IntegrityError, ValidationError)):
+            L5Runtime.open(store, "run", "branch")
+    with changed(duplicate), pytest.raises(G2IntegrityError, match="ambiguous"):
+        L5Runtime.open(store, "run", "branch")
+    # Unique, valid JSON with an unchanged event must still authenticate its stored bytes.
+    store.db.execute("SAVEPOINT corrupt")
+    try:
+        store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (b"damaged", key))
+        with pytest.raises(G2IntegrityError, match="inflate"):
+            L5Runtime.open(store, "run", "branch")
+        store.db.execute("DELETE FROM l5_blobs WHERE digest=?", (key,))
+        with pytest.raises(G2IntegrityError, match="missing"):
+            L5Runtime.open(store, "run", "branch")
+    finally:
+        store.db.execute("ROLLBACK TO corrupt")
+        store.db.execute("RELEASE corrupt")
+    assert store.branch_head("run", "branch") == (rid, root)
+    with closing(L5Runtime.open(store, "run", "branch")) as rt:
+        assert rt.tagged_events and (rt.cp_fp, rt.tour_fingerprint) == expected
+        assert u_text(rt.cp.events[-1].model_dump(mode="json")) == text
+        play(rt, "following")
+        saved = rt.head_root, rt.cp_fp, rt.tour_fingerprint
+    monkeypatch.delenv("G2_CP_TAGGED")
+    with closing(L5Runtime.open(store, "run", "branch")) as control:
+        assert (control.head_root, control.cp_fp, control.tour_fingerprint) == saved
+
+
+@pytest.mark.smoke
+def test_tagged_checkpoint_keeps_native_followup_knockout_bytes():
+    from beta_engine.domain.players.calendar_native_competition import (
+        play_native_tournament,
+    )
+    from beta_engine.experiment_gen2.runtime_l4 import _event_model
+    from beta_engine.experiment_gen2.runtime_l5 import _tagged_event_adapter
+    from tests.domain.test_calendar_native_competition import fixture
+
+    _, inputs = fixture()
+    event, _ = play_native_tournament(**inputs)
+    assert event.schema_version == "calendar_followup_knockout.v6"
+    text = u_text(event.model_dump(mode="json"))
+    original = _event_model(json.loads(text)).model_validate_json(text)
+    tagged = _tagged_event_adapter().validate_json(text)
+    assert type(original) is type(tagged) and len(tagged.matches) == 3
+    assert original.model_dump_json() == tagged.model_dump_json()
+    assert u_text(tagged.model_dump(mode="json")) == text

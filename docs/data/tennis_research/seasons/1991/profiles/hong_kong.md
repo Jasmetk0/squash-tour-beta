@@ -9,11 +9,11 @@ Open de Nice (Nice International), ATP World Series, Nice Lawn Tennis Club (Nice
 
 ### T — Termíny
 
-Referenční ATP inventura 15.–21.4.1991 místně; V dostupném přehledu Philips Open je vnitřní rozpor. Hlavička uvádí 15.–21.4. (shoda s hlavičkou zachycenou v #1904), úvodní text 16.–22.4. Dříve citovanou kombinaci 15.–22.4. se v odkazu Nice International nepodařilo ověřit. Dřívější zmínka o týdenním televizním programu postrádá identifikaci vydání, strany a přímý odkaz; nepotvrzuje samostatně začátek Main. AP ve Washington Post 22.4. potvrzuje uskutečněné F, ale bez samostatného předturnajového dokumentu a jednoznačného místního datování všech zápasů nelze případnou dohrávku 22.4. prohlásit za potvrzenou. Inventurní plán ponechán; Q termíny neověřeny.
+Referenční ATP inventura 15.–21.4.1991 místně. V dostupném přehledu Philips Open je vnitřní rozpor. Hlavička uvádí 15.–21.4. (shoda s hlavičkou zachycenou v #1904), úvodní text 16.–22.4. Dříve citovanou kombinaci 15.–22.4. se v odkazu Nice International nepodařilo ověřit. Dřívější zmínka o týdenním televizním programu postrádá identifikaci vydání, strany a přímý odkaz; nepotvrzuje samostatně začátek Main. Dobová zpráva Xinhua z Paříže z neděle 21. 4. výslovně přiřazuje finále mužské dvouhry k neděli (NIC91-XH). Výsledek souhlasí s AP. Údaj 22. 4. v sekundárním přehledu tedy nepopisuje dokončení tohoto finále. Původní program Main a termíny Q zůstávají neověřené.
 
 ### H — Harmonogram
 
-R32/R16/QF/SF/F dle úplného výsledkového přepisu. Zmínka o televizním avízu bez dohledatelného lokátoru není samostatný důkaz; čas vysílání by ani po ověření nebyl automaticky časem zápasu. Datum edice přidělené všem zápasům v některých databázích není denní rozpis. Původní plán všech kol, Q dny, přestávky a skutečné termíny jednotlivých kol neověřeny.
+R32/R16/QF/SF/F dle úplného výsledkového přepisu. Zmínka o televizním avízu bez dohledatelného lokátoru není samostatný důkaz; čas vysílání by ani po ověření nebyl automaticky časem zápasu. Datum edice přidělené všem zápasům v některých databázích není denní rozpis. Finále mužské dvouhry skončilo v neděli 21. 4. 1991. Zpráva o výsledku nedokládá předturnajový rozpis. Chybí plán všech kol, termíny Q, přestávky a skutečná data dřívějších kol.
 
 ### E — Vstup
 
@@ -44,6 +44,7 @@ EN/FR a SteveGtennis uvádějí prize money $225 000. Původní měnový ISO kó
 
 ### Z — Zdroje (NIC91, 2026-12-04)
 
+- NIC91-XH — Xinhua, Paříž 21. 4., záznam FBIS v anglickém přehledu z 22. 4. 1991, dokument C00174602. Obrazově ověřeno 12. 12. 2026 na [tištěné s. 65, položka 174–175](https://documents2.theblackvault.com/documents/cia/ufos/C05516588.pdf#page=8) a [s. 70, položky 343–346](https://documents2.theblackvault.com/documents/cia/ufos/C05516588.pdf#page=13). Obě položky zachycují stejnou zprávu. Datum přehledu nelze použít jako datum utkání. Doložen je den finále, bez hodiny začátku a bez původního plánu.
 - [AP ve Washington Post, archiv 22.4.1991](https://www.washingtonpost.com/archive/sports/1991/04/22/seles-turns-back-fernandez-in-houston-final/6c1b6649-12d2-4a46-a682-88db6b33e4ee/) a [AP v LA Times 22.4.1991](https://www.latimes.com/archives/la-xpm-1991-04-22-sp-301-story.html) — oddíly o finále Nice Open, společný agenturní původ. Záhlaví Washington Post zobrazuje 21.4. Částky u ženského finále v Houstonu se na Nice nevztahují.
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1991) — referenční inventura. [ATP Nice archiv](https://www.atptour.com/en/scores/archive/nice/6120/1991/draws?matchtype=singles) — přímý přístup selhal.
 - [EN ročník](https://en.wikipedia.org/wiki/1991_Nice_International), [EN Main](https://en.wikipedia.org/wiki/1991_Nice_International_%E2%80%93_Singles), [FR série](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_de_Nice), [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP) — starší odkazy k identitě, kategorii, povrchu a financím. Odkaz EN Main při revizi nepočítat jako doklad losu. Jazykové mutace nemusejí být nezávislé originály. Bibliografie John Barrett ed., World of Tennis 1992, kniha nezískána.

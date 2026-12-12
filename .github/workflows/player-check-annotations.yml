@@ -1,0 +1,24 @@
+name: Read Player Package check annotations
+on:
+  push:
+    branches: ['diagnostic/player-2081-check-annotations']
+permissions:
+  checks: read
+jobs:
+  annotations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read only the published check annotations on PR 2081
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha=e53a0d65ef9860b44c18afc17a3e50304e10bc60
+          gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?per_page=100" --paginate \
+            --jq '.check_runs[] | select(.app.slug == "sonarqubecloud" or (.name | test("codescene";"i"))) | [.id,.name,.conclusion,.output.annotations_count] | @tsv' |
+          while read -r id name; do
+            echo "Check $id $name"
+            gh api "repos/$GITHUB_REPOSITORY/check-runs/$id/annotations?per_page=100" --paginate \
+              --jq '.[] | {path,start_line,end_line,title,message,annotation_level} | @json'
+          done

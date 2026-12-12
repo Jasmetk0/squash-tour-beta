@@ -1,3 +1,41 @@
+# Calendar semantics executable evidence — 12 December 2026 (candidate)
+
+This layer continues the verified history candidate
+`c7568a19dcfb52cab3d3615b17aca047d2ab1570` (#2104), now merged into
+`buuk e3bddaf57ad44ecbe6836d25d87809dd7f4e63f9`. Its actual same-SHA collection
+48968282422 recorded 13 passed / 13 pending / 5 blocked. Prior artifacts
+do not certify the new candidate.
+
+Twelve new components select 94 existing calendar cases: pure roundtrips,
+year-based age/development, W-based result expiry and fixed weekly terms;
+actual creation/Save/application reopen; Saved calendar identity and malformed
+legacy metadata; real exhibition weeks, Signed expiry and seeded native
+birthday transitions; and existing ATP read-only projection/rejection cases.
+The plan retains 27 primary SQLite files. An independent exact-node collection
+precedes execution; JUnit, source/config/input identities and database counts
+are validated separately.
+
+A disposable actual-HTTP diagnostic observes a synthetic W61 week58 import into
+a W52 Run, alongside explicit exclusion of that event. It preserves preview,
+confirmation, Save/reopen, raw HTTP and Saved rows. Successful collection does
+not imply acceptable import behavior. A reproduced unresolved incompatible
+Saved event makes `calendar_semantics` failed; otherwise the row remains
+blocked until reviewed date/dependency conflict resolution is evidenced.
+Production repair belongs to its owner with the retained reproduction.
+
+This source checkpoint makes no new runtime PASS claim. Final same-head results
+and exact artifact identities belong to the candidate PR. Existing Windows/W30,
+W80/browser, extension and history proofs rerun at that same SHA. Ordinary Fast CI,
+production code and existing production tests remain unchanged.
+
+See [the semantic execution map and remaining scope](docs/CALENDAR_SEMANTICS_ACCEPTANCE.md).
+The next evidence boundary is the full incompatible-import flow. Pre-start edits
+and post-start calendar lock, fixed application deadlines across W and mapped-Year
+world inputs also remain explicitly unproved by this selection. Reference FAX,
+ATP/eight Slams, full regression, three export scopes, independent recovery and
+Windows four-core/8GB/SSD measurements remain independent obligations. The
+release gate stays unapproved; Radim owns merge and release decisions.
+
 # Saved-history executable acceptance — 12 December 2026 (unmerged candidate)
 
 This slice continues #2099 at

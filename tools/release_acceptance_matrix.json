@@ -1,7 +1,7 @@
 {
   "schema_version": "prealpha_release_catalog.v1",
   "audit": {
-    "base_sha": "68b5da690a168493edf48e617c9918ead5cf940f",
+    "base_sha": "e3bddaf57ad44ecbe6836d25d87809dd7f4e63f9",
     "master_version": 90,
     "audited_at": "2026-12-12",
     "origin_base_sha": "b23afeb8f98c57fa02907094b2f16fa046cfddc5"
@@ -590,20 +590,163 @@
       "title": "Complete calendar boundary and compatibility mapping",
       "required": true,
       "requirements": [
-        "Master §31.37"
+        "Master §31.37",
+        "Master §§3.2, 6.9, 6.11, 6.12"
       ],
-      "adapter": "gap",
+      "adapter": "calendar",
       "default_status": "blocked",
-      "argv_templates": [],
-      "inputs": [
-        "Exact W52/W61/W80, offset-1 and cross-year calendar fixtures; reviewed legacy metadata and import cases"
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "semantic-math",
+          "--output",
+          "{evidence}/semantic-math"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "semantic-age",
+          "--output",
+          "{evidence}/semantic-age"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "semantic-development",
+          "--output",
+          "{evidence}/semantic-development"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "semantic-ranking",
+          "--output",
+          "{evidence}/semantic-ranking"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "semantic-creation",
+          "--output",
+          "{evidence}/semantic-creation"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "semantic-target-preview",
+          "--output",
+          "{evidence}/semantic-target-preview"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "semantic-authority",
+          "--output",
+          "{evidence}/semantic-authority"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "semantic-weekly",
+          "--output",
+          "{evidence}/semantic-weekly"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "semantic-expiry",
+          "--output",
+          "{evidence}/semantic-expiry"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "semantic-birth",
+          "--output",
+          "{evidence}/semantic-birth"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "semantic-projection",
+          "--output",
+          "{evidence}/semantic-projection"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "semantic-import-preview",
+          "--output",
+          "{evidence}/semantic-import-preview"
+        ]
       ],
-      "scope": "Roundtrip calendar conversions, birthday/year-based growth, W-based result expiry versus fixed weekly terms, absent/corrupt legacy metadata and incompatible import rejection.",
+      "inputs": [
+        "Exact pinned source/test/helper bytes; independent pytest collection and actual execution on one SHA",
+        "85 synthetic pure/domain/service/HTTP cases plus nine existing ATP source-projection/rejection cases",
+        "27 retained primary SQLite files across seven SQLite components; five pure/projection components require exactly zero",
+        "Disposable W61 calendar import diagnostic is separate observational evidence; no reference FAX source is modified"
+      ],
+      "scope": "Calendar roundtrips and boundaries; birthday/year-based development; W-result expiry versus fixed weekly terms; Saved calendar identity, absent/corrupt legacy metadata, Save/application reopen/restore. General incompatible-import completion remains blocked.",
       "limitations": [
-        "The extension and sparse rollover commands do not close this complete requirement."
+        "Component PASS validates only its exact selected contract; calendar_semantics remains blocked while the pinned remaining scope is nonempty.",
+        "Development domain cases use controlled RNG rolls; rewritten legacy Signed fixtures and synthetic prospect intake are disclosed separately.",
+        "Application/repository reopen in selected tests is not OS-process restart or browser evidence; separate existing components retain their own process proofs.",
+        "Signed standings expiry is not Official ranking publication without a Week Transition.",
+        "ATP source projections and negative read-only HTTP preview are not a complete reviewed source-to-target import diff/correction/exclusion/confirm workflow."
       ],
       "blockers": [
-        "Precise test-node and evidence adapter mapping for all §31.37 boundaries is pending the next calendar layer."
+        "Pre-start calendar edit/dependency review and post-start W/offset/start-basis lock still lack an explicit executed contract in this selection.",
+        "Fixed Tournament application deadlines across W and annual world inputs using the mapped calendar Year still need targeted evidence.",
+        "Master §6.11: reviewed incompatible-calendar import, dependent entry/qualification revalidation and compatible partial confirmation still require owner runtime evidence."
       ]
     },
     {

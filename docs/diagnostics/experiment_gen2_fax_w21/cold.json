@@ -1,0 +1,12 @@
+{
+  "rejected": {
+    "disabled": "FAX continuation past W14 requires G2_FAX_W21=1",
+    "w14-cut": "Blob 7073013033be is truncated or has trailing bytes",
+    "w14-snapshot": "Blob bdc37a5cb27e is missing",
+    "w15-field-binding": "Blob 45b11681032a is missing",
+    "w15-reviewed-step": "Blob f033a970b51d is truncated or has trailing bytes",
+    "w19-draw": "Blob 0866371a896d is truncated or has trailing bytes",
+    "w19-source-step": "Blob 20e32954d286 is missing"
+  },
+  "unchanged_sqlite": "1f0f54bacb17b6c55fd725b6c4ced4d4de212bd51d4538e7318fc80d7a4beacd"
+}

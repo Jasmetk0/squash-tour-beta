@@ -1,0 +1,74 @@
+{
+  "base": "92e9e357cc9e06441c84734430d40eb0226e329b",
+  "matches": {
+    "count": 313,
+    "fingerprint": "8302b3191c9569aacb78849baf2cb99d925389799382f210b4e58aae1f988e1a",
+    "rallies": 17360
+  },
+  "measured": "4385f4a8881fa0efbe4ee9b76a8e183145ca3fa7",
+  "next_slot_calls": 8,
+  "next_slot_execute_total": 53.1267,
+  "parallel_checks": 85,
+  "pilot_root": "923bdd239f663453d07e4762ebd4b045b204be0b88d70d636475612fa8498efb",
+  "pilot_same_match_bytes": "e6a5e86589eb20544164c09a97f172aaeb5867dc80c9da944233c80d9eccd1d4",
+  "python": "3.11.16",
+  "rejected": 42,
+  "replay": {
+    "anchor": "not-used",
+    "head": "g2-drive-000135",
+    "revisions": 125,
+    "started_at": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+    "steps": 171
+  },
+  "replay_seconds": 138.83749,
+  "save_median": 0.1338,
+  "save_total": 2.6696,
+  "saves": 21,
+  "seconds": {
+    "all": {
+      "cpu_s": 552.438382,
+      "maxrss_kib": 1188048,
+      "wall_s": 568.134523
+    },
+    "audit": {
+      "cpu_s": 165.90137,
+      "maxrss_kib": 994624,
+      "wall_s": 166.257273
+    },
+    "first_slot1_to_confirmed": {
+      "cpu_s": 265.779204,
+      "maxrss_kib": 1188048,
+      "wall_s": 280.845594
+    },
+    "rebuild": {
+      "cpu_s": 378.11374,
+      "maxrss_kib": 1036428,
+      "wall_s": 392.494729
+    },
+    "w15_to_publish": {
+      "cpu_s": 381.557636,
+      "maxrss_kib": 1188048,
+      "wall_s": 396.881788
+    }
+  },
+  "seed": {
+    "calendar": "2bb9e5be340913d424cad774fadcde562b482d6421011aa113d11c6cd33bb185",
+    "package": "9c6a3751d981ccacfca0e27df0e8c288ffcc4789b5a2edf93ff4872264383501",
+    "payload": "7ae1a7a29730289a720b050ea65fd6fda69c113ee3aec522979f97e950c15bf0",
+    "phase": "bootstrap",
+    "population": 1040,
+    "revision": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+    "selected": [
+      "FAX-ACCEPT-WT-017",
+      "FAX-ACCEPT-WT-018",
+      "FAX-ACCEPT-WT-026",
+      "FAX-ACCEPT-WT-027"
+    ]
+  },
+  "sqlite": "3.53.1",
+  "sqlite_bytes": 65916928,
+  "w14": "9d237cd0a393362bbdf221416310273744a2d5cb66a23bb050944e45808a210a",
+  "w21": "1f0f54bacb17b6c55fd725b6c4ced4d4de212bd51d4538e7318fc80d7a4beacd",
+  "w21_checkpoint": "08eeef982dfaf36fcfe43e9a74dbd81f3c5f5fad2464f4dbd359d600e76ec8e0",
+  "w21_snapshot": "b62790142af6e9f21105b1fc4e0241e942cd5aab8f392a66a4c47a7ea693990c"
+}

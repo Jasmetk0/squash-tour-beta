@@ -19,6 +19,7 @@ from beta_engine.domain.tournaments.calendar_tour import ranking_week
 from beta_engine.domain.tournaments.entry_field import (
     TournamentEntryFieldCapacity, TournamentEntryFieldResolver,
 )
+from beta_engine.domain.tournaments.models import CalendarEvent
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
@@ -27,9 +28,15 @@ from tests.api.test_player_generation_calendar_gate import _dump
 from tests.api.test_saved_revision_history_api import ApiServer
 from tests.api.test_synthetic_squash_calendar import OFFSET
 from tests.api.test_synthetic_squash_entry import (
-    FIRST, SECOND, _check_cut, _check_draw, _check_storage_boundary, _opening, _reject_newer_snapshot,
+    FIRST, SECOND, _check_cut, _check_draw, _check_storage_boundary, _open_tour,
+    _reject_newer_snapshot, _setup,
 )
-from tests.support.synthetic_squash_entry import bind_at_publication, exact_publication, saved_inputs
+from tests.support.synthetic_squash_awards import (
+    combined_table, physical_stages, saved_profile, supplement_document, trial_awards, trial_facts,
+)
+from tests.support.synthetic_squash_entry import (
+    bind_at_publication, draw_proposal, exact_publication, saved_inputs,
+)
 from tests.support.synthetic_squash_midseason import _tour_evidence
 from tests.support.synthetic_squash_packages import CATEGORY, CLOCK, SERIES
 from tests.support.synthetic_squash_plan import (
@@ -299,8 +306,79 @@ def _restore(server, path, count):
     return plan
 
 
+def _small_event():
+    return CalendarEvent(
+        event_id="test-q", template_id="test-template", season="2020/2021",
+        season_week=8, host_country="XAA", region="REG",
+        main_draw_size=4, qualification_draw_size=2, qualifier_spots=1,
+        ranking_configuration_legacy=False,
+        ranking_points_table={"champion": 120, "finalist": 60, "semifinal": 30},
+    )
+
+
+@pytest.mark.pr_critical
+def test_the_qualification_loser_still_needs_an_explicit_value():
+    event = _small_event()
+    assert event.missing_required_point_stages == ["qualification_winner"]
+    required = physical_stages(event)
+    assert required - event.ranking_points_table.keys() == {
+        "qualification_winner", "qualification_final",
+    }
+    event.ranking_points_table["qualification_winner"] = 17
+    assert event.points_table_complete
+    with pytest.raises(ValueError, match="qualification_final"):
+        combined_table(event, {})
+    # A missing award and an explicitly authored zero are distinct.
+    assert combined_table(event, {"qualification_final": 0})["qualification_final"] == 0
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("change", [
+    {"qualification_winner": True}, {"qualification_final": -1},
+    {"qualification_final": "11"}, {"qualification_round": 3},
+    {"champion": 999}, {"qualification_winner": None},
+])
+def test_supplement_cannot_override_or_coerce_a_stage(change):
+    extra = {"qualification_winner": 17, "qualification_final": 11, **change}
+    with pytest.raises(ValueError, match="integer|physical stages|Only missing"):
+        combined_table(_small_event(), extra)
+
+
+@pytest.mark.pr_critical
+def test_reject_supplement_for_another_source_after_regular_save(tmp_path):
+    path = tmp_path / "foreign.sqlite"
+    url = f"sqlite:///{path}"
+    with ApiServer(database_url=url) as server:
+        _, prior = _setup(server)
+        doc = supplement_document(prior)
+        doc.entities[0].payload["binding"]["main"] = "0" * 64
+        head = DESTINATION.save(server, DESTINATION.review(server, doc))
+    with ApiServer(database_url=url) as server:
+        before = _dump(path)
+        with pytest.raises(ValueError, match="different source"):
+            saved_profile(saved_packages(server, head))
+        assert _dump(path) == before
+
+
+def _with_supplement(server, path):
+    head, prior = _setup(server)
+    doc = supplement_document(prior)
+    before = _dump(path)
+    preview = DESTINATION.review(server, doc)
+    assert preview["saved_head_revision_id"] == head
+    assert not any(preview[k] for k in ("invalid", "conflicts", "unresolved", "updates", "unchanged"))
+    assert preview["additions"] == [f"{doc.package_id}/{doc.entities[0].source_entity_id}"]
+    assert _dump(path) == before
+    saved = DESTINATION.save(server, preview)
+    packages = saved_packages(server, saved)
+    _check_delta(prior, packages, doc)
+    assert saved_profile(packages).fingerprint == doc.source_fingerprint
+    print("SAMPLE_Q_PROFILE", saved, doc.source_fingerprint, flush=True)
+    return saved
+
+
 def _start(server, path):
-    view = _opening(server)
+    view = _open_tour(server, _with_supplement(server, path))
     _write(server, path, [p["player_id"] for p in view["players"][4:]])
 
 
@@ -422,8 +500,62 @@ def _check_effects(played, terminal):
     assert len(latest) == 5 and states == latest
 
 
+def _check_trial_awards(review, played):
+    result = review.result
+    qualifying, = (m for m in result.matches if m.draw_type == "qualification")
+    winner, = result.qualification_winner_ids
+    assert qualifying.winner_player_id == winner
+    assert len(result.matches) == len(played) == 4
+    for m in result.matches:
+        assert m.result_fingerprint == played[m.match_id].fingerprint
+    rows = {r.player_id: r for r in review.rows}
+    assert len(rows) == len(review.rows) == 5
+    assert rows[winner].qualification_points == 17 and rows[winner].main_points > 0
+    loser = rows[qualifying.loser_player_id]
+    assert (loser.qualification_points, loser.main_points) == (11, 0)
+    assert sorted(r.main_points for r in rows.values()) == [0, 30, 30, 60, 120]
+    assert sorted(r.qualification_points for r in rows.values()) == [0, 0, 0, 11, 17]
+    assert rows[result.champion_player_id].main_points == 120
+    assert rows[result.finalist_player_id].main_points == 60
+    return rows
+
+
+def _check_next_week(review, rows, reserve):
+    assert review.previous.week.week == 8
+    projected = review.candidate
+    assert projected.week == review.control.week == ranking_week(position(OFFSET, 9))
+    assert projected.previous_fingerprint == review.previous.fingerprint
+    control = {r.player_id: r.points for r in review.control.rows}
+    assert set(control) == set(rows) | {reserve} and reserve not in rows
+    assert len(projected.rows) == len(control) == 6 and sum(control.values()) == 480
+    for item in projected.rows:
+        added = tuple(r for r in item.counted_results if r.edition_id == review.result.event_id)
+        award = rows.get(item.player_id)
+        assert added == (() if award is None else (award,))
+        assert item.points == control[item.player_id] + sum(r.points for r in added)
+    assert sum(r.points for r in projected.rows) == 748
+    for r in review.rows:
+        assert r.completed_week == review.previous.week and r.first_publication_week == projected.week
+        assert r.validity_weeks == 52
+    print("SAMPLE_W9_TRIAL", "480 + 240 + 28 = 748", projected.fingerprint, flush=True)
+
+
+def _reject_incomplete_results(plan, review, event, played):
+    ticket, draw = draw_proposal(plan.ranking, plan.field)
+    winner_only = {**event.ranking_points_table, "qualification_winner": 17}
+    with pytest.raises(ValueError, match="no frozen point mapping"):
+        trial_awards(review.result, winner_only, ticket.draw_seed)
+    few = dict(played)
+    a, b = tuple(few)[:2]
+    few.pop(a)
+    with pytest.raises(ValueError, match="four trial matches"):
+        trial_facts(draw, few, plan.parent)
+    with pytest.raises(ValueError, match="draw node"):
+        trial_facts(draw, {**played, a: played[b]}, plan.parent)
+
+
 def _check_rehearsal(server, reverse):
-    plan, topology, played, terminal = rehearse(server, reverse=reverse)
+    plan, topology, played, terminal, review = rehearse(server, reverse=reverse)
     assert len(played) == len(topology.plans) == 4 and not topology.bye_match_ids
     order = _check_promotion(plan.field, topology, played)
     _check_effects(played, terminal)
@@ -437,7 +569,11 @@ def _check_rehearsal(server, reverse):
     count = sum(len(game.result.rally_log.events) for game in played.values())
     _check_storage_boundary(server, plan.ranking)
     print("SAMPLE_REHEARSAL", reverse, order, count, terminal.fingerprint, flush=True)
-    return order, terminal.fingerprint
+    rows = _check_trial_awards(review, played)
+    reserve, = plan.field.below_qualification_cut_player_ids
+    _check_next_week(review, rows, reserve)
+    _reject_incomplete_results(plan, review, event, played)
+    return order, (terminal.fingerprint, review.candidate.fingerprint)
 
 
 def _trial_process(path, reverse, sender):

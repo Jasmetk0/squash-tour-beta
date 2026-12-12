@@ -28,6 +28,7 @@ from beta_engine.domain.tournaments.canonical_knockout_topology import project_c
 from beta_engine.domain.tournaments.knockout_run_schedule import (
     KnockoutRunSchedule, plan_knockout_run_matches,
 )
+from tests.support.synthetic_squash_awards import preview_scoring
 from tests.support.synthetic_squash_entry import (
     SCOPE, _check_players, draw_proposal, saved_schedule,
 )
@@ -166,7 +167,7 @@ def _week_inputs(server, plan, source):
     inputs = Inputs(world, profiles, ticket.draw_seed, _reviewed_rules(packages))
     print("SAMPLE_REHEARSAL_SOURCE", checkpoint.schema_version, "sport", checkpoint.week.week,
           "health", health.week.week, "roster", len(owners[0]), flush=True)
-    return inputs, Baseline.from_saved(checkpoint, health, head, plan), draw
+    return inputs, Baseline.from_saved(checkpoint, health, head, plan), draw, checkpoint
 
 
 def _participant(value, winners):
@@ -230,10 +231,11 @@ def _batches(draw, topology, week, reverse):
 
 def rehearse(server, *, reverse):
     plan, source = read_plan(server)
-    inputs, baseline, draw = _week_inputs(server, plan, source)
+    inputs, baseline, draw, checkpoint = _week_inputs(server, plan, source)
     topology = project_canonical_draw_nodes(draw=draw)
     played = {}
     for batch in _batches(draw, topology, baseline.week, reverse):
         games, baseline = _slot(inputs, baseline, batch, played)
         played.update(games)
-    return plan, topology, played, baseline
+    review = preview_scoring(source[1], checkpoint, plan, played)
+    return plan, topology, played, baseline, review

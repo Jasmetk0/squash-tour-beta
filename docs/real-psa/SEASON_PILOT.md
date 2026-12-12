@@ -648,7 +648,61 @@ každém kole. Mezi procesy se žádný výsledek nepředává jako vstup. Oba
 porovnají úplný SQL výpis před otevřením a po zavření aplikace.
 
 Jde o izolovanou zkoušku zápasů. Nevzniká schválený los, zápis do
-soutěžní historie, přidělení bodů ani publikace W9. Hodnota
-`qualification_winner` zůstává neznámá. Tento test nepoužívá označení
+soutěžní historie, přidělení bodů do Runu ani publikace W9. Hodnoty
+pro skutečnou kvalifikaci PSA zůstávají neznámé. Tento test nepoužívá označení
 kopie FAX ani sportovní profil ATP pro jiný zdroj. Ke zkoušce se
 nepřidávají žádné údaje ze skutečné sezony PSA ani nové závislosti.
+
+
+## Kontrola bodování kvalifikace a výpočet W9
+
+V pilotu má kvalifikace dva účastníky a jedno postupové místo. Její jediný
+zápas je zároveň finále. Na `buuk` `423242ea` uvádí
+[CalendarEvent](../../src/beta_engine/domain/tournaments/models.py)
+při této velikosti ze složky Q jen `qualification_winner`. Po zadání
+samotného vítěze proto může vrátit `points_table_complete=True`.
+[Výpočet bodů](../../src/beta_engine/application/canonical_tournament_points.py)
+pro skutečně odehraný pavouk ale vyžaduje také `qualification_final` pro
+poraženého. Test reprodukuje oba kroky. Změnu sdíleného formátu Calendar
+neprovádí. Jeho dopočítaná pole mohou být součástí dříve uložených dat.
+
+### Samostatný vstup
+
+V testu `plan` se před generováním hráčů přes Preview, Confirm a Save
+přidá samostatná verze 1 balíčku Category `sample_spring_q_points`.
+Odkazuje na plán edice a bodování Main. Kontroluje se otisk události
+Calendar i obsah bodové tabulky. Původní Calendar, kontrolní turnaje
+a jejich tabulky se nemění. Test `entry` dál běží bez doplňku.
+
+Čísla 17 a 11 pocházejí výhradně z umělého příkladu
+[`authored_source` na daném pinu](https://github.com/Jasmetk0/squash-tour-beta/blob/423242eaa1f41991f7365f48de759251e5da34aa/tests/api/test_native_canonical_knockout.py).
+Používáme jen hodnoty pro vítěze kvalifikace a poraženého ve finále Q.
+Pro jiné fáze zde v pavouku není žádný zápas. Tyto hodnoty nemají
+platnost pro skutečnou sezonu PSA. Změna testovacího zdroje, cizí edice,
+překrytí Main, neplatná čísla, chybějící nebo nadbytečné fáze se odmítají.
+Výslovná nula je odlišná od chybějícího údaje.
+
+### Dva výpočty nad stejným stavem W8
+
+[Kontrola](../../tests/support/synthetic_squash_awards.py) čte skutečné
+výsledky zkušebních zápasů v paměti. Používá společné funkce pro sestavení
+pavouka, určení fáze prohry, souhrn výsledků a výpočet bodů. Při chybějícím
+zápasu nebo záměně jeho ID výpočet skončí. Ve shodě s Masterem se obě
+složky kvalifikanta sčítají v jediné položce turnaje pro Best N.
+
+| Výpočet | Očekávaná kontrola |
+| --- | --- |
+| W9 pouze z výsledků W4 a W7 | Přesná shoda se společnou funkcí `calculate_tour_ranking` na stejných vstupech. Součet 480. |
+| W9 s návrhem W8 | Main 120 + 60 + 30 + 30, Q 17 + 11. Pět nových výsledků pro šest profesionálů, součet 748. |
+| Pořadí operací | Opačné pořadí semifinále ve druhém procesu musí dát totožný otisk zápasů i celého návrhu W9. |
+
+Do výpočtu vstupují všechny potvrzené události z kontrolního sportovního
+stavu, politika pro W9, původní publikace W8 a stejných šest profesionálů.
+Hráč pod čarou nezíská žádný nový výsledek. Každý nový výsledek nese
+dokončení ve W8, první možnou publikaci W9 a platnost z balíčku Main.
+Oba procesy porovnávají výpisy SQLite před otevřením a po zavření.
+
+Výpočet ponechává populaci z W8. Neprovádí týdenní změny v životním
+cyklu, simulaci dalších rozhodnutí, oficiální přechod do W9 ani zápis
+výsledků do historie. Otevřené zůstávají živé přihlášky ve W4–W6,
+převzetí pořadí W5 pro jiný týden hry a schválený los.

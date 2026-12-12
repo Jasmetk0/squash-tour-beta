@@ -115,6 +115,10 @@ def _at(view, window, players):
 
 def _opening(server):
     head, _ = _setup(server)
+    return _open_tour(server, head)
+
+
+def _open_tour(server, head):
     generation = {
         **GENERATION, "target_pool_size": 6,
         "country_quotas": [{"country_code": code, "count": 3} for code in ("XAA", "XBB")],

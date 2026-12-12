@@ -23,6 +23,8 @@ ATP/ITF a DE: 5.–11.2.1990 místní archivní okno Main; EN uvádí 5.–12.2.
 
 EN uvádí odstoupení pátého nasazeného a osmého nasazeného skutečně v R16 (skreč); DE ř.145–155 uvádí u č.8 odstoupení, v samotném DE losu ale příslušného hráče bez označení nasazení s výsledkem R16. Rozpor zachovat, neztotožnit skutečně hrající seedy s osmi plánovanými. V EN přepisu jeden LL dosáhl QF; jeho skutečný vstup nemění plánovanou kapacitu Q. Nominální kvóty DA/WC/Q/SE, Q WC a seedy, rezervy a pravidla PR/LL, původní přihlášky, uzávěrky a losovací termíny neověřeny.
 
+**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-201](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L18620) v poli `observed_seed_ranks` zachycuje 6 z 8 čísel. Chybí č. 5 a 8. U č. 5 jde o soulad s hlášeným odstoupením. U č. 8 výsledek v R16 dokládá účast, přepisy se rozcházejí v označení nasazení. Z chybějícího čísla nelze vyvodit neúčast.
+
 ### R — Dobový předpis
 
 Pozorovaná Main dvouhra včetně finále odpovídá BO3; výsledky obsahují tiebreaky. Úplný nominální zápasový a losovací předpis, formát Q, náhradníci a pravidla LL neověřeny. ATP retrospektiva potvrzuje zavedení Best of 14 za 52 týdnů v roce 1990; nepřenášet pravidla dřívějšího Grand Prix/WCT ani moderních ATP 250. Existence skutečného LL nedokládá celý dobový postup výběru náhradníků.

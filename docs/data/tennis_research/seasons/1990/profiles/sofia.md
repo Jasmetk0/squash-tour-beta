@@ -25,6 +25,8 @@ Main pozice počítané shora 1–32: Q 4/15/19/26, WC 2/11/24. Čtvrtý seed so
 
 **Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-408 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L18668). Součet značek v CSV je 4 Q, 2 WC, 26 bez značky (celkem 32). V CSV je o jednu WC méně a žádná WC není spojena s nasazením. Počet chybějících značek odpovídá počtu WC u nasazeného č. 4. Ze součtu nelze určit, u koho přesně se zdroje liší. Počty značek neurčují nominální kvóty.
 
+**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-408](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L18669) v poli `observed_seed_ranks` zachycuje 7 z 8 čísel. Chybí č. 7. Sedm čísel je ve shodě s přepisem po odstoupení č. 7. Případná chybějící WC u č. 4 představuje jiný údaj.
+
 ### R — Dobový předpis
 
 Pozorovaný Main BO3, včetně SF a F; výsledkový přepis potvrzuje tiebreaky i v rozhodujícím setu R32. Nominální dobový předpis Q, vstupu, seedování, losování, odstoupení a náhradníků neověřen. UPI 10.2. uvádí smluvní závazek jednoho hráče vůči sponzorovi odehrát alespoň jeden italský turnaj v roce 1990; nejde o obecnou ATP povinnost ani automatický důkaz garantovaného startovného. Open Era Rankings popisuje reformu ATP z průměru na Best of 14 za 52 týdnů a nové kategorie; nepřebírat Grand Prix/WCT ani moderní ATP 250.

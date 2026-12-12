@@ -23,6 +23,8 @@ ATP roční archiv, ITF a EN/DE/IT shodně uvádějí Main 30.4.–6.5.1990 mís
 
 Main pozice 1-based od horního okraje: Q 3/10/27/30, WC 4/6/22, LL 16 (DE řádky #4/#11/#28/#31, #5/#7/#23, #17). Šestý seed odstoupil; El País 2.5. a 5.5. potvrzuje, že jeho náhradník Marcos Górriz postoupil z kvalifikace jako náhradník Sergiho Bruguery a došel do QF. DE jej výslovně označuje LL. Nominální osmice seedů se nemění podle skutečného obsazení sedmi seedů. Jeden R16 retirement nemění kapacitu. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
 
+**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-309](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19708) v poli `observed_seed_ranks` zachycuje 7 z 8 čísel. Chybí č. 6. Mezera odpovídá odstoupení č. 6 v dobovém tisku a převzetí místa hráčem označeným LL. Původní osmice nasazení se tím nemění.
+
 ### R — Dobový předpis
 
 Pozorovaný Main včetně F odpovídá BO3; finále skončilo 2:0 dle EN/DE a výsledkových databází. El País 2.5. přímo dokládá rozhodující tiebreak R32 a náhradu odstoupivšího hráče. Nejde o úplný normativní předpis. Úplné znění pravidel jednotlivých setů, Main/Q, entry, nasazování, losování, odstoupení, pořadí náhradníků a LL neověřeno. Open Era Rankings uvádí reformu 1990: součet Best of 14 za klouzavých 52 týdnů při zachování bonusů. Nepřenášet pravidla předchozího Grand Prix ani moderního Masters 1000.

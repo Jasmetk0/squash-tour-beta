@@ -25,6 +25,8 @@ Sekce 1–4: Q 2/3/2/1, WC 0/1/3/1, LL 1/0/1/0, SE 1/0/0/0. LL Miniussi a Casal,
 
 **Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-416 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19965). Součet značek v CSV je 8 Q, 5 WC, 2 LL, 49 bez značky (celkem 64). Počty Q, WC a LL souhlasí. Značka SE z první sekce v CSV chybí. Tento rozdíl neřeší časový sled náhrady nasazeného č. 11. Počty značek neurčují nominální kvóty.
 
+**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-416](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19966) v poli `observed_seed_ranks` zachycuje 15 z 16 čísel. Chybí č. 11. Mezera je slučitelná s odstoupením č. 11. Ani počet dvou LL a jednoho chybějícího nasazení neurčuje časové pořadí změn.
+
 ### R — Dobový předpis
 
 Pozorovaný Main R64–SF odpovídá BO3 a F BO5 (tři vítězné sety potvrzuje dobový LA Times a L'Unità). Rozhodující tiebreaky obou SF potvrzuje dobový AP v Times-News 20.5. Označení LL a SE v přepisu jsou doklady konkrétních vstupů, nikoli úplný normativní předpis. Originální pravidla Main/Q, jednotlivých setů, entry, nasazování, odstoupení, pořadí náhradníků a SE neověřena. Open Era Rankings uvádí Best of 14 za klouzavých 52 týdnů při zachování bonusů. Nepřenášet pravidla předchozího Grand Prix ani moderního Masters 1000.

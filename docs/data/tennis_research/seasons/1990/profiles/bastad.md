@@ -25,6 +25,8 @@ Main pozice 1-based od horního okraje: Q 5/11/21/28 (Apell, Båthman, Henricsso
 
 **Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-316 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20383). Součet značek v CSV je 4 Q, 3 WC, 25 bez značky (celkem 32). V přepisu jsou dva LL na pozicích 13 a 17. Obě označení v CSV chybějí, počty Q a WC souhlasí. Absence značky nedokládá přímé přijetí. Počty značek neurčují nominální kvóty.
 
+**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-316](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20384) v poli `observed_seed_ranks` zachycuje 7 z 8 čísel. Chybí č. 5. Přepis uvádí obsazení všech osmi nasazení. Prověřit č. 5 odděleně od dvou chybějících značek LL. Záznamy neprokazují, že se jedna z těchto náhrad týkala právě č. 5.
+
 ### R — Dobový předpis
 
 Pozorovaný Main včetně F odpovídá BO3. Dobový AP 13.7. dokládá rozhodující set s tiebreakem ve druhém kole; výsledkový los potvrzuje další příklady (Nilsson–Altur). Vstupy LL jsou skutečné realizace, nikoli doklad nominálního pořadí náhradníků. Originální ATP 1990 pravidla Main/Q setů, vstupu, nasazení, odstoupení, náhradníků a LL neověřeny. Open Era Rankings uvádí reformu 1990 Best 14 v klouzavých 52 týdnech se zachováním bonusů. Nepřenášet Grand Prix ani moderní ATP250.

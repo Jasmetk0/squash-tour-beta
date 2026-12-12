@@ -23,6 +23,8 @@ ATP kalendářní Main 1.–7.10.1990 místně. Dobový LA Times 3.10. dokládá
 
 Q Simon Youl, Sandon Stolle, Shuzo Matsuoka, Todd Nelson, Chris Eagle a David Engel. Youl a Stolle dosáhli R32; ostatní Q skončili R64. WC Lars-Anders Wahlgren, John Fitzgerald, Johan Anderson a Mats Wilander; Wilander dosáhl R16. Všech 16 seedů obsazeno a dostalo BYE. Skutečné značky nejsou nominální kvóty, neoznačené pozice nejsou automaticky DA, absence LL značky neprokazuje nulové rezervy. Nominální DA/Q/WC/SE/PR/LL, Q kapacita a kola, Q WC a seedy, uzávěrky a termíny losování neověřeny. OER tID 22922 je pozdější edice, její Q32 ani výplatní údaje nepřevzaty.
 
+**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-427](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L21601) v poli `observed_seed_ranks` zachycuje 14 z 16 čísel. Chybí č. 11 a 14. Přepis připisuje všech šestnáct BYE nasazeným. Ověřit č. 11 a 14 na seznamu i ve druhém kole. Dvě chybějící čísla nesnižují počet šestnácti volných míst v R64.
+
 ### R — Dobový předpis
 
 Pozorovaný Main R64–SF odpovídá BO3, F BO5 (tři vítězné sety, doložené skutečné skóre ve třech setech v dobovém AP). Výsledkový los dokládá tiebreaky; přesný normativní režim rozhodujícího setu, výjimka finále, Q formát, vstup, nasazení, odstoupení, náhradníci a LL neověřeny. Open Era Rankings uvádí reformu 1990 na součet Best 14 z klouzavých 52 týdnů při zachování bonusů. Nepřenášet pravidla předchozího Grand Prix ani moderního ATP500.

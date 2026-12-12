@@ -23,6 +23,8 @@ ATP archiv, EN a DE: 5.–11.2.1990 místní Main okno. LA Times 8.2. výslovně
 
 Jedna skreč v R32 v DE přepisu nemění nominální kapacitu. Nominální DA/Q/WC/SE rezervy, PR/LL, Q seedy a WC, skutečné Q obsazení, přihlašovací uzávěrky a termíny losování NEOVĚŘENO. Moderní označení ATP250 a San Jose na TennisTemple není dobová identita; výsledky lze použít jen jako doplňkovou kontrolu.
 
+**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-424](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L18571) v poli `observed_seed_ranks` zachycuje 7 z 8 čísel. Chybí č. 7. Hlavička uvádí osm nasazení. U č. 7 je třeba porovnat původní seznam a první kolo. Skreč v rozehraném zápase nedokládá změnu nasazení před losem.
+
 ### R — Dobový předpis
 
 Pozorovaný Main včetně F odpovídá BO3; LA Times 7.2. dokládá tiebreak v druhém setu R32. Úplný nominální zápasový a losovací předpis, Q formát, entry, náhradníci a LL zůstávají otevřeny.

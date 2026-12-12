@@ -23,6 +23,8 @@ ATP roční archiv, EN a DE shodně Main 11.–17.6.1990 místně. El Mundo Depo
 
 Main pozice 1-based od horního okraje: Q 4/18/25/30, WC 26/27, LL 23. Q Holm (QF), Eltingh (R32), Patrick McEnroe (SF), Garnett (R16); WC Kempers (R32), Siemerink (R16); LL Odizor (R32). Ostatní pozice nejsou automaticky DA. Všech osm seedů obsazeno, jediný seed v SF (Reneberg). Q32 a čtyři nominální postupy bez BYE by znamenaly čtyři osmimístné sekce (16+8+4 uzlů), pouze podmíněná geometrie, nikoli potvrzený nominální formát. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, Q skutečné obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
 
+**Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-440](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L20234) v poli `observed_seed_ranks` zachycuje 7 z 8 čísel. Chybí č. 7. Přepis uvádí všech osm nasazení. Ověřit č. 7 podle původní listiny a losu. Jeden LL na pozici 23 sám nedokládá náhradu sedmičky.
+
 ### R — Dobový předpis
 
 Pozorovaný Main včetně F odpovídá BO3. Los dokládá tiebreaky i v rozhodujících setech (např. Mansdorf–Goldie 7–6 v rozhodujícím setu dle Tennis.esp.br / GameSetPredict). Pozorovaný LL vstup nedokládá celý předpis náhradníků. Originální Main/Q pravidla setů, vstupu, nasazení, odstoupení, pořadí náhradníků a LL neověřeny. Oficiální ATP retrospektiva 2023 potvrzuje reformu 1990 na součet Best of 14 za klouzavých 52 týdnů a bodové kategorie s finančními pásmy; Open Era Rankings uvádí zachování bonusů. Nepřenášet předchozí Grand Prix ani současné ATP250 předpisy.

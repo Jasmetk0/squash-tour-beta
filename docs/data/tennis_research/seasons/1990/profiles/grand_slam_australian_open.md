@@ -18,9 +18,9 @@ ATP archiv, EN ročník a výsledkové databáze shodně uvádějí 15.–28.1.1
 | Main singles | 128 pozic, 16 nasazených | EN los, sekce a seznam nasazených; výsledková databáze |
 | Main kola | R128/R64/R32/R16/QF/SF/F = 64/32/16/8/4/2/1, celkem 127 uzlů | odvozeno z plného pavouka |
 | Q singles | 16 postupových sekcí, každá tři kola; 16 nasazených uvedeno v přepisu, 16 úspěšných postupů | EN Q los, výslovný seznam 1–16 |
-| Q geometrie | 16 sekcí po 8 = nominální geometrie Q128, 64/32/16 = 112 postupových uzlů | odvozeno ze tříkolových sekcí; původní plán/úplnost skutečného obsazení a absence BYE neověřeny |
+| Q kapacita | 16 × 8 pozic, z toho 116 jmen v přepisu | 64/32/16 by při plném obsazení dalo 112 dvojic. V přepisu je 52/32/16, tedy 100 dvojic. Původní plán BYE chybí. |
 
-Pozorované 16 úspěšných Q, z nich např. 1. a 2. nasazený skutečně postoupili. Main přepis označuje kvalifikanty a WC; např. dva WC se potkali ve druhém kole a jeden dosáhl R16 (potvrzeno i retrospektivním ITF přehledem). Přesný kompletní počet WC/LL/PR a Q WC, nominální DA a rezervy, původní přihlášky, entry deadline, nasazovací ranking a losovací termíny necertifikovány. Nezaměňovat 16 historických nasazených v Main a Q za dnešních 32. Není doložen moderní rozpis 104 DA / 8 WC / 16 Q.
+Všech 16 vítězů Q je v prvním kole Main označeno jako Q. Main přepis označuje kvalifikanty a WC; např. dva WC se potkali ve druhém kole a jeden dosáhl R16 (potvrzeno i retrospektivním ITF přehledem). Přesný kompletní počet WC/LL/PR a Q WC, nominální DA a rezervy, původní přihlášky, entry deadline, nasazovací ranking a losovací termíny necertifikovány. Nezaměňovat 16 historických nasazených v Main a Q za dnešních 32. Není doložen moderní rozpis 104 DA / 8 WC / 16 Q.
 
 ### R — Dobový předpis
 
@@ -101,4 +101,18 @@ Při W52 offsetu 1 spadají doložené dny 15.–21.1. do W03 a 24.1. do W04. Ta
 - **Přesná stopa pro dobový tisk.** [State Library Victoria](https://guides.slv.vic.gov.au/newspapers/victorian) eviduje melbournský deník *The Age* z roku 1990 v obrazové kolekci ProQuest i na mikrofilmu. Cíleně prověřit sport a denní program v melbournských číslech z 8.–15.1.1990. Jde o rozsah hledání před otevřením Main. [National Library of Australia](https://www.library.gov.au/news-media/explore-canberra-librarys-collections) potvrzuje také pokrytí roku 1990 v novinách *The Canberra Times* na Trove. Konkrétní stránky s mužským rozpisem nebyly dostupné v tomto průchodu. Při archivním ověření lze použít kterýkoli ze čtyř katalogizovaných exemplářů příručky. Zvlášť vyžádat mužský kvalifikační los, originální denní rozpis a případná oznámení změn.
 
 T/H/E/D zůstávají otevřené. Mužské QR1–QR3 zatím nedostávají konkrétní den ani přiřazení do W52.
+
+### AO90-Q — obsazení jednotlivých sekcí, 12. 12. 2026
+
+Pramenem jsou dva výsledkové přepisy přispěvatelů anglické Wikipedie, [Q, sekce 1–16](https://en.wikipedia.org/w/index.php?title=1990_Australian_Open_%E2%80%93_Men%27s_singles_qualifying&oldid=1357973555) a [Main, první kolo sekcí 1–8](https://en.wikipedia.org/w/index.php?title=1990_Australian_Open_%E2%80%93_Men%27s_singles&oldid=1367151742). Počty vycházejí z dvojic se zapsaným výsledkem a z kontroly postupu do dalšího kola. Opakované jméno v dalších kolech se započítává jen jednou.
+
+| Sekce | Hráčů na sekci | Dvojic Q1 na sekci | Hráčů celkem | Dvojic Q1 / Q2 / Q3 |
+|---|---:|---:|---:|---:|
+| 1–12 | 7 | 3 | 84 | 36 / 24 / 12 |
+| 13–16 | 8 | 4 | 32 | 16 / 8 / 4 |
+| Celkem | | | 116 | 52 / 32 / 16 |
+
+- **Volné losy.** Nasazení 1–12 se poprvé objeví v Q2 proti vítězi Q1. Nasazení 13–16 mají výsledek už v Q1. Chybějících dvanáct dvojic odpovídá dvanácti volným losům v Q1. Přepis nemá výslovné značky BYE. Původní listina má potvrdit, které pozice byly volné už při losování.
+- **Průběh.** V Q1 jsou zahrnuty tři skreče po zahájení hry. Součet 100 odpovídá rozdílu 116 hráčů a 16 vítězů. V Q1 i Q2 dvakrát skončil třetí set 8:6. V pěti ze šestnácti utkání Q3 se hrál třetí set. Úplný předpis pro rozhodující set chybí.
+- **Přechod do Main.** Pět vítězů sekcí má v Q dvě výhry, jedenáct má tři. Všech 16 se shoduje s různými místy Q v Main. U dvou hráčů se shodným příjmením Brown je rozlišuje iniciála na pozicích 6 a 62. Ze 128 míst je dále osm označeno WC a žádné LL. Zbývajících 104 zahrnuje i 16 nasazených. Bez přihlášek a seznamu náhrad nelze všech 104 přiřadit k přímému přijetí.
 

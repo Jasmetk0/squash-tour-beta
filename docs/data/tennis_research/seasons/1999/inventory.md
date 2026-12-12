@@ -36,7 +36,7 @@
 | `poertschach_2008` | St. Pölten | St. Pölten | World Series | 1999-05-17 – 1999-05-23 | @@STATUS:poertschach_2008@@ |
 | `halle` | Halle | Halle | World Series | 1999-06-07 – 1999-06-13 | @@STATUS:halle@@ |
 | `merano_1999` | Merano | Merano | World Series | 1999-06-07 – 1999-06-13 | @@STATUS:merano_1999@@ |
-| `queens_club` | London | London | World Series | 1999-06-07 – 1999-06-13 | @@STATUS:queens_club@@ |
+| `queens_club` | London (Queen's Club) | London | World Series | 1999-06-07 – 1999-06-13 | @@STATUS:queens_club@@ |
 | `eastbourne` | Nottingham | Nottingham | World Series | 1999-06-14 – 1999-06-20 | @@STATUS:eastbourne@@ |
 | `s_hertogenbosch` | 's-Hertogenbosch | 's-Hertogenbosch | World Series | 1999-06-14 – 1999-06-20 | @@STATUS:s_hertogenbosch@@ |
 | `bastad` | Båstad | Båstad | World Series | 1999-07-05 – 1999-07-11 | @@STATUS:bastad@@ |
@@ -65,7 +65,7 @@
 | `singapore_1999` | Singapore | Singapore | Championship Series | 1999-10-11 – 1999-10-17 | @@STATUS:singapore_1999@@ |
 | `vienna` | Vienna | Vienna | Championship Series | 1999-10-11 – 1999-10-17 | @@STATUS:vienna@@ |
 | `montpellier` | Lyon | Lyon | World Series | 1999-10-18 – 1999-10-24 | @@STATUS:montpellier@@ |
-| `stuttgart_indoor_masters` | Stuttgart | Stuttgart | Championship Series Single Week | 1999-10-25 – 1999-10-31 | @@STATUS:stuttgart_indoor_masters@@ |
+| `stuttgart_indoor_masters` | Stuttgart Indoor | Stuttgart | Championship Series Single Week | 1999-10-25 – 1999-10-31 | @@STATUS:stuttgart_indoor_masters@@ |
 | `paris_masters` | Paris | Paris | Championship Series Single Week | 1999-11-01 – 1999-11-07 | @@STATUS:paris_masters@@ |
 | `moscow` | Moscow | Moscow | World Series | 1999-11-08 – 1999-11-14 | @@STATUS:moscow@@ |
 | `stockholm` | Stockholm | Stockholm | World Series | 1999-11-08 – 1999-11-14 | @@STATUS:stockholm@@ |

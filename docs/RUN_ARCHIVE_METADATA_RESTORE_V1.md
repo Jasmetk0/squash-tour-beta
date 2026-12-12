@@ -1,10 +1,13 @@
 # Confirmed metadata Run replacement and selective return
 
-Integration base: `buuk 0c9ef125058b7420446e82f941ac0171b889d916`.
-This extends verified archive head
-`9dde966a444d0e90ebfbc618fa0582e9015a14ef` in unmerged Draft PR #2055.
-Product authority: Master §24.2. The current manual-pair diagnostic from
-#2087 is integrated unchanged; this feature does not implement its player flow.
+Integration base: `buuk 68b5da690a168493edf48e617c9918ead5cf940f`.
+The implementation was verified on archive head
+`a0a20534ad274cb213b19eb31d0910f9631de1e7` over `buuk 0c9ef125`.
+The later integration preserves those production/test blobs in unmerged
+Draft PR #2055; new-head execution results belong to its own checks.
+Product authority: Master §24.2. The manual-pair diagnostic from #2087 and
+W30 tooling from #2093 are integrated unchanged; this feature does not
+implement their player or sporting flows.
 
 ## Implemented boundary
 

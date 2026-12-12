@@ -296,19 +296,38 @@
         "Master §31.37",
         "Master §31.41"
       ],
-      "adapter": "gap",
-      "default_status": "blocked",
-      "argv_templates": [],
+      "adapter": "command",
+      "default_status": "pending",
+      "argv_templates": [
+        [
+          "{python}",
+          "-m",
+          "tools.release_w30",
+          "--expected-sha",
+          "{sha}",
+          "--output",
+          "{output}/w30"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_w30_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--output",
+          "{output}/composition"
+        ]
+      ],
       "inputs": [
-        "Reviewed valid W30 fixture and deterministic seed"
+        "Versioned synthetic W30 fixture: four generated players, fixed seeds, copied read-only FAX World source; effective calendar/configuration/input SHA-256; disposable SQLite"
       ],
-      "scope": "All 30 weeks, actual sporting work, explicit Save, process restart and Season 2 Week 1.",
+      "scope": "Every observed S1 week, actual opening and late-season matches, explicit Saved W30, real process restart, Season Transition to Saved S2W1, second process restart and immutable materialized history/replay.",
       "limitations": [
-        "Existing short native worker uses W7; wide archive uses W6."
+        "Small synthetic W30 HTTP/SQLite scenario; no imported ATP, reference FAX season, Full Simulation worker, manual-player browser or endurance claim.",
+        "Hosted Windows evidence does not satisfy the separate four-core/8GB/SSD reference performance measurement.",
+        "Composed collection may complete with W30 passed while the separately validated manual-pair browser row remains blocked."
       ],
-      "blockers": [
-        "No W30 entry exists in the audited native worker or wide-season acceptance matrices."
-      ]
+      "blockers": []
     },
     {
       "id": "atp_w52_eight_slams",
@@ -883,6 +902,8 @@
           "25",
           "--minimum-completed-editions",
           "80",
+          "--expected-editions",
+          "{edition_plan}",
           "--output",
           "{output}/signed-seasons.json"
         ]
@@ -890,13 +911,14 @@
       "inputs": [
         "Running production backend with completed Saved Run; reviewed exact 25-season reference Edition plan"
       ],
-      "scope": "GET-only Signed season/Records reconciliation and stable Saved HEAD; scoped audit only.",
+      "scope": "GET-only exact reviewed Edition IDs, weeks, season labels and width; Signed season/Records reconciliation and stable Saved HEAD; scoped audit only.",
       "limitations": [
-        "At the audit pin, minimum count is not exact reference Edition identity or World Tour classification."
+        "The caller supplies the independently reviewed reference plan; the audit does not establish World Tour classification or the initial cohort."
       ],
       "blockers": [
-        "Exact-Edition plan support in PR #2053 is unmerged; classification and initial cohort require independent evidence."
-      ]
+        "A reviewed reference plan and completed 25-season Saved Run are still required; their execution is not established by merging the auditor."
+      ],
+      "adapter_source_sha": "cdf0f832e8b98accaf49d9bae0df9054045fac52"
     },
     {
       "id": "fax_25_seasons",

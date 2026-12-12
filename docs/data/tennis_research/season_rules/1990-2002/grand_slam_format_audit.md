@@ -83,6 +83,36 @@ O skutečné rozmístění odpovídá oddělení #1/#2 do polovin, #3/#4 do zbý
 
 Nominální los má stále 127 zápasových pozic. Ze zprávy o WO nelze přidělit body za odehraný zápas ani určit výplatu odhlášeného hráče. Pro ověření těchto výjimek hledat v předpisu druhé kolo.
 
+## Obsazení a délka kvalifikace v Melbourne a ve Wimbledonu, 12. 12. 2026
+
+**Čtyři pavouky se stejnou geometrií.** Každý obsahuje 16 sekcí po osmi možných místech. Počet dvojic závisí na obsazení. U Melbourne jsou k dispozici výsledkové přepisy, u Wimbledonu archivní losy pořadatele. Výpočty níže vycházejí z těchto verzí. Zpětně neurčují, kolik účastníků organizátor plánoval při uzávěrce.
+
+| Mužská dvouhra | Jmen v Q | Nasazených podle zdroje | Dvojic Q1 / Q2 / Q3 | Celkem | Skreče v Q1 |
+|---|---:|---|---|---:|---:|
+| [Australian Open 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/3f129768ff1dd729a8eb286bff0dc13bd64a3a65/docs/data/tennis_research/seasons/1990/profiles/grand_slam_australian_open.md) | 116 | 16 | 52 / 32 / 16 | 100 | 3 |
+| [Australian Open 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/946c5d52d0e4a7c987ee84e5ab66d38391c06135/docs/data/tennis_research/seasons/1991/profiles/grand_slam_australian_open.md) | 112 | 32 | 48 / 32 / 16 | 96 | 0 |
+| [Wimbledon 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/3f129768ff1dd729a8eb286bff0dc13bd64a3a65/docs/data/tennis_research/seasons/1990/profiles/grand_slam_wimbledon.md) | 128 | 16 v archivu, 32 v přepisu | 64 / 32 / 16 | 112 | 1 |
+| [Wimbledon 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/946c5d52d0e4a7c987ee84e5ab66d38391c06135/docs/data/tennis_research/seasons/1991/profiles/grand_slam_wimbledon.md) | 128 | 32 | 64 / 32 / 16 | 112 | 1 |
+
+**Kontrola po sekcích.** V úplné sekci mají čtyři dvojice Q1 čtyři vítěze. V neúplné sekci v Melbourne tři vítěze doplní v Q2 nejvýše nasazený hráč sekce. V roce 1990 to platí pro prvních dvanáct sekcí, v roce 1991 pro všech šestnáct. Postup zahrnuje i výhru po skreči soupeře. Vítězové Q2 vytvoří dvojici Q3. U obou roků ověřit původní plán BYE.
+
+**Kontrola součtů.** Ze 484 účastí v Q bylo 64 řádných postupů. Zbývá 420 vyřazení, stejně jako 228 dvojic v Q1, 128 v Q2 a 64 v Q3 dohromady. Dosazení čtyř plných Q128 by dalo 448 dvojic. Celý rozdíl 28 připadá na první kolo v Melbourne.
+
+### Rozhodující sety
+
+U každého dokončeného zápasu spočítat vítězné sety a ověřit, že vítěz získal potřebný druhý nebo třetí set až v posledním zapsaném setu. V obou letech jde v Melbourne o dva vítězné sety ve všech třech kolech. Ve Wimbledonu se v Q3 hraje na tři vítězné sety podle [historie pořadatele](https://www.wimbledon.com/pdf/2020_Compendium.pdf#page=296). Do sloupce dlouhých setů se počítá rozhodující set s alespoň osmi hrami vítěze. Číslice tiebreaku se jako hry nesčítají.
+
+| Turnaj | Dokončeno bez skreče | Skutečně hraný rozhodující set Q1 / Q2 / Q3 | Z toho dlouhý Q1 / Q2 / Q3 | Setů v dokončených zápasech |
+|---|---:|---|---|---:|
+| Australian Open 1990 | 97 | 11 / 12 / 5 | 2 / 2 / 0 | 222 |
+| Australian Open 1991 | 96 | 12 / 10 / 3 | 1 / 0 / 1 | 217 |
+| Wimbledon 1990 | 111 | 20 / 13 / 3 | 8 / 5 / 1 | 284 |
+| Wimbledon 1991 | 111 | 22 / 12 / 3 | 7 / 3 / 0 | 284 |
+
+Z 415 dokončených zápasů dospělo 126 do rozhodujícího setu a 30 z nich překročilo v tomto setu stav 6:6. Po vyloučení pěti zápasů ukončených skrečí vychází celkem 1 007 setů. Například v Melbourne 1991 se hrálo v Q3 do 12:10, zatímco ve Wimbledonu 1991 žádný z pětisetových zápasů Q3 dlouhý pátý set nepotřeboval. Nula v tomto sloupci nedokládá povinný tiebreak.
+
+**Prameny a meze.** [Katalog 1990](../1990/sources.md), ATP90-24 až ATP90-26, a [katalog 1991](../1991/sources.md), 91-S11, 91-S22 a 91-S37 až 91-S39. Odkazy v první tabulce vedou na přesné verze profilů. [Kontrola vstupů](entry_acceptance_audit.md) sleduje zvlášť vítěze, náhradníky a předkvalifikaci. Pro Melbourne stále chybí originální předpis a vydání losů před případnými změnami.
+
 ## Otevřené kroky
 - Získat originální GS rulebooky a skutečné kvalifikační losy zejména 1990–94 a RG/US Open 2002; oddělit nominální a actual.
 - Ověřit přesný normativní algoritmus seed placement pro 16 i 32, replacement cutoff, PR a přihlášky; zpracovat změny jednotlivých GS samostatně.

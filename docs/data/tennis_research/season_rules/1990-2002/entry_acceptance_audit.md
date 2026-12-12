@@ -316,6 +316,32 @@ Kontrola přes počet vyřazených hráčů dává 1 100 − 183 = 917. Zbývaj�
 
 **Důsledek pro první týden.** [Adelaide](https://github.com/Jasmetk0/squash-tour-beta/blob/4b42917d7fe19401c8cc0b22c660ace4c0a69aea/docs/data/tennis_research/seasons/1990/profiles/brisbane.md) i [Wellington](https://github.com/Jasmetk0/squash-tour-beta/blob/4b42917d7fe19401c8cc0b22c660ace4c0a69aea/docs/data/tennis_research/seasons/1990/profiles/wellington_1992.md) by při výchozích předpokladech potřebovaly po 28 uzlech Q a 31 v Main. U [Mnichova](https://github.com/Jasmetk0/squash-tour-beta/blob/4b42917d7fe19401c8cc0b22c660ace4c0a69aea/docs/data/tennis_research/seasons/1990/profiles/munich.md) se stejnou velikostí Main a počtem značek Q by jich bylo 12 a 31. Před přiřazením dnů je potřeba ověřit obsazení, BYE a předturnajový rozpis. Ani tři kola kvalifikace nedokládají její začátek v prosinci.
 
+## Účast ve více fázích téhož Grand Slamu, 12. 12. 2026
+
+**Jak ověřit přechod z Q do Main.** Začít u všech účastníků Q a všech 128 míst prvního kola Main. U shody příjmení ověřit křestní jméno či iniciálu a cestu sekcí. U každého vítěze Q3 ověřit právě jednu pozici Q. U každé značky LL vyhledat prohru ve stejné kvalifikaci a zjistit kolo. Nakonec zkontrolovat i zbývající místa Main. Samotné příjmení dává falešné shody například u Johna a Patricka McEnroeových ve Wimbledonu 1990. Samotná iniciála naopak nestačí u Doseděla v Melbourne 1991, kde se liší zkrácená podoba jména.
+
+| Edice | Hráčů v Q | Vítězové Q3 v Main | Poražení Q3 v Main jako LL | Různých účastníků v obou fázích dohromady |
+|---|---:|---:|---:|---:|
+| [Melbourne 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/3f129768ff1dd729a8eb286bff0dc13bd64a3a65/docs/data/tennis_research/seasons/1990/profiles/grand_slam_australian_open.md) | 116 | 16 | 0 označených | 228 |
+| [Melbourne 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/946c5d52d0e4a7c987ee84e5ab66d38391c06135/docs/data/tennis_research/seasons/1991/profiles/grand_slam_australian_open.md) | 112 | 16 | 3 | 221 |
+| [Wimbledon 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/3f129768ff1dd729a8eb286bff0dc13bd64a3a65/docs/data/tennis_research/seasons/1990/profiles/grand_slam_wimbledon.md) | 128 | 16 | 3 | 237 |
+| [Wimbledon 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/946c5d52d0e4a7c987ee84e5ab66d38391c06135/docs/data/tennis_research/seasons/1991/profiles/grand_slam_wimbledon.md) | 128 | 16 | 5 | 235 |
+
+**Výpočet pro každou edici.** Od součtu účastníků Q a Main odečíst průnik obou skupin. V těchto čtyřech podkladech představuje 64 vítězů a 11 náhradníků celkem 75 shod. Ze 484 účastí v Q a 512 v Main tak vychází 921 účastí počítaných jednou na hráče a edici. Stejný hráč ve dvou turnajích se počítá dvakrát. Mimo tuto kontrolu zůstávají účastníci samotné předkvalifikace. Úplnost značek v Melbourne čeká na originál.
+
+### Co závisí na vydání losu
+
+- **Melbourne 1991.** Dobová zpráva 91-S38 uvádí po odhlášení Samprase jako soupeře Péreze v prvním kole Lundgrena. Výsledek potvrzuje dvojici Pérez–Bloom. Předpověď nelze použít jako konečné párování ani jako jednoznačný doklad přímé náhrady.
+- **Wimbledon 1990.** Poznámka pořadatele v Main výslovně přiděluje místo odstoupivšího Kricksteina vítězi sekce Q. Tři skuteční LL prohráli Q3 v jiných sekcích. V roce 1991 rovněž všech pět LL pochází z Q3. [Pořadatel](https://www.wimbledon.com/pdf/2020_Compendium.pdf#page=296) pro roky 1977–2005 uvádí prioritu podle žebříčku. Pořadí nasazení ani čísla pozic v Main neurčují čas ani pořadí náhrad.
+
+### Kdy přičtení předkvalifikace zdvojí vstup
+
+[Kompendium AELTC 2021, s. 457](https://www.wimbledon.com/pdf/Wimbledon_Compendium_2021v3.pdf#page=457) umisťuje předkvalifikaci LTA přibližně dva týdny před zahájení Wimbledonu. Zmiňuje způsobilost reprezentovat Británii podle pravidla 35 LTA. Omezení na 48 mužů uvádí pro roky 1993–1998. Stejný počet přihlášených v obou starších ročnících neprokazuje stejný strop. Pro hledání zpráv z Richmondu vycházejí odečtením čtrnácti dnů od zahájení Main orientačně 11. 6. 1990 a 10. 6. 1991. Přesná data předkvalifikace i samostatné Q v Roehamptonu zůstávají otevřená.
+
+Podle [jmenné tabulky na s. 458](https://www.wimbledon.com/pdf/Wimbledon_Compendium_2021v3.pdf#page=458) jsou v roce 1991 všichni čtyři postupující z Richmondu již mezi devíti WC kvalifikace. Přidání čtyř dalších míst by je započetlo podruhé. Vítěz 16. sekce vstoupil na WC do Q a jako Q do Main. V roce 1990 se podařilo spojit pět ze šesti jmen. U místa 84 se rozchází iniciála v tabulce předkvalifikace a v pavouku. Bez dalšího dokladu nepotvrzovat šestou identitu ani devět WC podle sekundárního přepisu.
+
+[Kontrola výsledků všech čtyř kvalifikací](grand_slam_format_audit.md) rozlišuje skutečně obsazené dvojice a plnou kapacitu. Tato čtyři pozorování nestačí k určení nominální kvóty LL ani pravidel dalších turnajů.
+
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.
 - DA/LL: původní acceptance listy, status všech alternates, priorita a referenční rank; porovnat s reálnými případy.

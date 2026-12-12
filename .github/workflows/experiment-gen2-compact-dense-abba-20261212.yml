@@ -2,7 +2,7 @@ name: Experiment Gen II dense compact transport ABBA
 
 on:
   push:
-    branches: [experiment/gen2-compact-abba-20261211]
+    branches: [experiment/gen2-compact-dense-abba-20261212]
     paths:
       - '.github/workflows/experiment-gen2-compact-dense-abba-20261212.yml'
       - 'scripts/experiment_gen2_compact_abba.py'

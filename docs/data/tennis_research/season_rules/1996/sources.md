@@ -1,0 +1,31 @@
+# 1996 — katalog pramenů
+Rešerše 2026-12-06. S = 96-S. Úplný ATP rulebook nebyl získán. Bez stažení kompletních PDF bajtů/hashů.
+
+| ID | Pramen / konkrétní lokátor | Evidence a omezení |
+|---|---|---|
+| 96-S1 | [ASAP Sports, společná konference ATP/Grand Slam Committee, 10.9.1995](https://www.asapsports.com/show_interview.php?id=34721), vyjádření Mark Miles a Les Snyder | Primární dohoda, výslovná účinnost leden 1996, průměr odměn, násobení bonusů, Grand Slam Cup. Ne úplný text dohody. |
+| 96-S2 | [ATP, The Rankings That Changed Tennis](https://www.atptour.com/en/news/the-rankings-that-changed-tennis), 2023 | Indexovaná oficiální retrospektiva, Best 14 a bonusy do 1999. |
+| 96-S3 | [Open Era Rankings, Ranking Rules 1996–1999](https://www.openerarankings.com/RankingRules1996), Base Rules, Ties, Points, ř. 76–137, Bonus Points, Satellite Circuits | Sekundární rekonstrukce, konkrétní sezonní štítky; 1997- a 1998/99 údaje neaplikovat na 1996. Původ normativních sazeb N. |
+| 96-S4 | [ATP Results Archive 1996](https://www.atptour.com/en/scores/results-archive?year=1996); [filtr vrcholných podniků](https://www.atptour.com/en/scores/results-archive?tournamentType=1000&year=1996) | Indexovaný oficiální kalendář (moderní štítky); otevření filtru selhalo. |
+| 96-S5 | [1996 ATP Super 9](https://en.wikipedia.org/wiki/1996_ATP_Super_9); [1996 ATP Tour](https://en.wikipedia.org/wiki/1996_ATP_Tour) | Sekundární seznam akcí a výsledků, doplnění kalendáře. |
+| 96-S6 | [ASAP Sports, Andre Agassi, US Open, 26.8.1996](https://www.asapsports.com/show_interview.php?id=1117), Q&A o seeding a Best 14 | Dobový hráčský pramen potvrzuje Best 14, nikoli úplný algoritmus. |
+| 96-S7 | [AO, Looking back at 50 years of rankings](https://ausopen.com/articles/news/looking-back-50-years-rankings), 2023 | Retrospektiva v rozporu s primární dohodou S1 a sekundární S3; nepoužívat jako důkaz absence bonusů. |
+| 96-S8 | [ATP Finals Heritage, Results 1970–1999](https://www.nittoatpfinals.com/en/heritage/results-1970-1999), 1996 Hanover | Oficiální skupiny, náhradník, výsledky, odměny. Seznam RR obsahuje jen 11 zápasů, chybí druhý zápas náhradníka, jeho bilance 1–1 je uvedena. |
+| 96-S9 | [ATP Finals 2020 History Guide, PDF s. 19](https://www.atptour.com/-/media/83956b6ae89248d3a2a632428df04269.pdf#page=19), 1996 | Fond 3.3M USD a termíny, shodné odměny se S8. Textová extrakce zápasů výrazně chybná, screenshot selhal. Pro výsledky preferovat S8. |
+| 96-S10 | [LA Times, Agassi Blasted by Sampras, Drops Out of Rich Event, 21.11.1996](https://www.latimes.com/archives/la-xpm-1996-11-21-sp-1455-story.html) | Dobová potvrzená náhrada během RR, ne normativní algoritmus. |
+| 96-S11 | [AELTC, Wimbledon 1996 Gentlemen's Singles, PDF s. 1](https://assets.wimbledon.com/archive/draws/pdfs/draws/1996_MS_A4.pdf#page=1) | Vizuálně ověřený skutečný los, poznámka dole explicitně potvrzuje nečíslovaného seedu po odstoupení č. 7. |
+| 96-S12 | [ASAP Sports, Les Snyder, US Open, 22.8.1996](https://www.asapsports.com/show_interview.php?id=50559), úvodní prohlášení a Q&A | Primární popis původního a veřejně opakovaného losu, zachování seedů. |
+| 96-S13 | [Washington Post, Seedings disputed at Open, 25.8.1996](https://www.washingtonpost.com/archive/sports/1996/08/26/seedings-disputed-at-open/4e75c570-6c52-43b4-bbb2-4831e158d594/); [Deseret News, U.S. Open holds new draw, 23.8.1996](https://www.deseret.com/1996/8/23/19261660/u-s-open-holds-new-draw-after-players-complain/) | Dobový kontext sporu, rozdílné rank a seed; obvinění z manipulace nejsou prokázaný fakt. |
+| 96-S14 | [ATP Finals Heritage, doubles results](https://www.nittoatpfinals.com/en/heritage/doubles-results), 1996 Hartford; [1996 ATP Tour World Championships](https://en.wikipedia.org/wiki/1996_ATP_Tour_World_Championships) | Potvrzení jiné lokality a pořadí šampionátů; termín deblu 13.–17.11. |
+| 96-S15 | [ASAP Sports, Mark Miles, 19.11.1995](https://www.asapsports.com/show_interview.php?id=34718), attendance, television, pořadí Finals | Dobová oznámení 1996: přechodné minimum 15K návštěv pro menší podniky, cílově 17.5K; skutečný prováděcí předpis N. |
+| 96-S16 | [Independent, Tennis stars at full stretch, 14.6.1996](https://www.the-independent.com/news/tennis-stars-at-full-stretch-to-serve-faster-than-ever-1337078.html) | Dobové rozlišení návrhu 29 palců a tehdejšího limitu 32. |
+| 96-S17 | [All India Tennis Association, Rules of Tennis](https://www.aitatennis.com/rules-of-tennis), racket rule | Reprodukce předpisu s výslovnou hranicí 1.1.1997 pro profesionální hru, verze dokumentu N. |
+| 96-S18 | [Miller, Modern tennis rackets, balls, and surfaces, 2006](https://pmc.ncbi.nlm.nih.gov/articles/PMC2577483/) | ITF autor, retrospektivní kontext omezení rozměru; není primární text účinnosti. |
+| 96-S19 | [ITF, Grand Slam Cup 1996](https://www.itftennis.com/en/tournament/grand-slam-cup/ger/1996/m-gsc-ger-01a-1996/draws-and-results/) | 3.–8.12., 6M USD. |
+| 96-S20 | [Washington Post, Tennis, 4.12.1996](https://www.washingtonpost.com/archive/sports/1996/12/05/tennis/f150ae3b-68ab-4d81-a10e-6ee2921bfa99/) | Dobové potvrzení 16 pozvaných podle GS výsledků. |
+| 96-S21 | [Olympedia, Tennis at the 1996 Summer Olympics](https://www.olympedia.org/editions/24/sports/TEN/); [LA Times, 14.7.1996](https://www.latimes.com/archives/la-xpm-1996-07-14-ss-25529-story.html) | Samostatná olympijská soutěž, dobový mediální popis kvalifikace podle rankingu; přesná pravidla N. |
+| 96-S22 | [Tennis at Summer Olympics, point distribution](https://en.wikipedia.org/wiki/Tennis_at_the_Summer_Olympics#Point_distribution) | Sekundární tvrzení bodů 2004–2012; pro 1996 přímý dobový důkaz N. |
+| 96-S23 | [Jeanne Cherry Tennis Collection, Lot L](https://auctions.morphyauctions.com/userfiles/pdf/tennisbooks/JCtennisbooksLotL.pdf#page=1), indexovaný katalog ATP Player Guide 1996 | Bibliografická stopa, nikoli získaný rulebook. |
+| 96-S24 | [Washington Post, Sampras, Hingis top seeds for U.S. Open, 19.8.1997](https://www.washingtonpost.com/archive/sports/1997/08/20/sampras-hingis-top-seeds-for-us-open/dba7702f-8fab-40c3-a315-53066b866fa1/) | Důkaz praxe následujícího roku, pouze předávací stopa. |
+
+Další cíle: ATP Player Guide 1996 (S23), rulebook, World of Tennis 1997, plná dohoda ATP/GS, fact sheets a dobové rankingové breakdowny.

@@ -1,6 +1,7 @@
-"""FIFA Earth batches 2 and 3: provenance must survive a real, scoped Run import."""
+"""FIFA Earth histories: provenance must survive a real, scoped Run import."""
 from __future__ import annotations
 
+import hashlib
 import json
 from itertools import count
 from pathlib import Path
@@ -21,9 +22,12 @@ from beta_engine.infrastructure.db import (
 )
 from scripts.materialize_fifa_batch3_histories import build_histories
 from scripts.materialize_fifa_earth_prototype import materialise
+from scripts.materialize_fifa_europe_surveys import _inputs, build_histories as build_europe
 
 pytestmark = pytest.mark.pr_critical
-CODES = ("FRO", "IND", "JPN", "MAR", "SEN", "USA", "ZAF")
+PROTOTYPE = ("FRO", "IND", "JPN", "MAR", "SEN", "USA", "ZAF")
+EUROPE = ("AUT", "BEL", "CHE", "DNK", "ITA", "NLD", "PRT", "SWE")
+CODES = tuple(sorted(PROTOTYPE + EUROPE))
 
 
 def _repository(url: str) -> SimulationPersistenceRepository:
@@ -101,7 +105,8 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
         )
     )
     prototype = materialise(anchors, earth_country_codes=set(anchors["countries"]))
-    for code, history in histories.items():
+    for code in PROTOTYPE:
+        history = histories[code]
         expected = prototype["countries"][code]["years"]
         assert set(history.years) == set(expected) == set(range(1955, 2027))
         for year, entry in history.years.items():
@@ -109,6 +114,40 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
                 reference = expected[year]["ratings"][name]
                 assert rating.value == reference["value"]
                 assert rating.anchor_years == reference["anchor_years"]
+
+    _check_survey_histories(histories)
+
+
+def _check_survey_histories(histories):
+    # Pre-change 945b1ae5. Hash year, attribute, value in tenths, both endpoints
+    # and every original survey ID eligible at the two documented report dates.
+    baseline = hashlib.sha256()
+    for code in EUROPE:
+        history = histories[code]
+        assert set(history.years) == set(range(1955, 2027))
+        for year, entry in sorted(history.years.items()):
+            for name, rating in sorted(entry.ratings.items()):
+                assert rating.method == "derived_estimate"
+                pro = name in {"development_quality", "competition_quality", "elite_support"}
+                if year < 2007:
+                    assert rating.confidence == "low"
+                    assert rating.source_ids == ["fifa-europe-survey-priors"]
+                    assert rating.observation_ids == [
+                        f"fifa-europe-survey-priors-v1#{code.lower()}-backcast"
+                    ]
+                    assert "2006" in rating.rationale
+                    survey_ids = []
+                else:
+                    sources = ["fifa-big-count-2006"]
+                    if year >= 2024 and pro:
+                        sources.append("fifa-professional-2023")
+                    assert rating.source_ids == sources
+                    if name in {"competition_quality", "elite_support"}:
+                        assert rating.confidence == ("low" if year < 2024 else "medium")
+                    survey_ids = rating.observation_ids
+                row = [code, year, name, round(rating.value * 10), rating.anchor_years, survey_ids]
+                baseline.update((json.dumps(row, separators=(",", ":")) + "\n").encode())
+    assert baseline.hexdigest() == "0318b5622d5df122f14a8e06abf64db684b683ae2ee7b0ca7b8450bbcb3347a5"
 
 
 def test_fifa_batch3_histories_are_reproducible_from_reviewed_inputs():
@@ -120,3 +159,29 @@ def test_fifa_batch3_histories_are_reproducible_from_reviewed_inputs():
         assert history == bundle.research.countries[code]
         expected = json.dumps(history.model_dump(mode="json"), indent=2) + "\n"
         assert (root / f"countries/fifa_earth/{code}.json").read_bytes() == expected.encode()
+
+
+def test_survey_histories_rebuild_without_reading_values_from_output():
+    root = Path("config/earth_research")
+    bundle = load_earth_research_bundle(root / "fifa_earth.json")
+    histories = build_europe(bundle)
+    assert sorted(histories) == list(EUROPE)
+    _check_survey_histories(histories)
+    for code, history in histories.items():
+        expected = json.dumps(history.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n"
+        assert (root / f"countries/fifa_earth/{code}.json").read_bytes() == expected.encode()
+
+    # Equal survey year and metric do not permit transferring another association's count.
+    model = bundle.calibration_models["fifa-earth-country-history-ita-nld-bel-prt.v1"]
+    specs = model["survey_inputs"]
+    direct = {
+        spec[key]: code
+        for code, spec in specs.items()
+        for key in ("all_players", "registered", "clubs", "pro_players", "pro_clubs")
+    }
+    swapped = {**specs["ITA"], "clubs": specs["BEL"]["clubs"]}
+    with pytest.raises(ValueError, match="ITA: invalid survey input for clubs"):
+        _inputs("ITA", swapped, bundle.observations, direct)
+    wrong_metric = {**specs["ITA"], "clubs": specs["ITA"]["registered"]}
+    with pytest.raises(ValueError, match="ITA: invalid survey input for clubs"):
+        _inputs("ITA", wrong_metric, bundle.observations, direct)

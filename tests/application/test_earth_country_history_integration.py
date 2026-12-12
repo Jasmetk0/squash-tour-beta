@@ -404,8 +404,8 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
     assert report["coverage_complete"] is True
     assert report["required_country_count"] == 250
     assert report["authored_rating_count"] == 108_000
-    assert report["observation_dataset_count"] == (320 if world_id == "fifa_earth" else 488)
-    assert report["observation_record_count"] == (2088 if world_id == "fifa_earth" else 1039)
+    assert report["observation_dataset_count"] == (321 if world_id == "fifa_earth" else 488)
+    assert report["observation_record_count"] == (2096 if world_id == "fifa_earth" else 1039)
     assert report["realism_validated"] is False
 
     built_registry = WorldPackageRegistryService(world_packages_root=tmp_path)
@@ -424,13 +424,26 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
         # The installed model uses its original filename; the builder uses model_id.
         for relative in (
             "generation/country_rating_coverage.json",
+            "generation/sources/fifa-europe-survey-priors.json",
+            "generation/observation_manifests/fifa-europe-survey-priors-v1.json",
+            "observations/normalized/fifa_europe_survey_priors_v1.json",
             *(f"generation/sources/fifa-batch{i}-history-priors.json" for i in (2, 3)),
             *(f"generation/observation_manifests/fifa-batch{i}-history-priors-v1.json" for i in (2, 3)),
             *(f"observations/normalized/fifa_batch{i}_history_priors_v1.json" for i in (2, 3)),
             *(f"generation/country_histories/{code}.json"
-              for code in ("JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF")),
+              for code in (
+                  "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF",
+                  "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE",
+              )),
         ):
             assert (output / relative).read_bytes() == (distributed_root / relative).read_bytes(), relative
+        for group in ("ita-nld-bel-prt", "aut-dnk-swe-che"):
+            model = f"fifa-earth-country-history-{group}.v1.json"
+            built_model = output / "generation/calibration" / model
+            filename = f"fifa_{group.replace('-', '_')}_model_v1.json"
+            assert built_model.read_bytes() == (
+                distributed_root / "generation/calibration" / filename
+            ).read_bytes()
         for group in ("jpn-ind-mar-sen", "fro-usa-zaf"):
             model = f"fifa-earth-reviewed-country-history-{group}.v1.json"
             built_model = output / "generation/calibration" / model

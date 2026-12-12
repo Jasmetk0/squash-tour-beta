@@ -14,8 +14,10 @@
     "Use population-normalised interpretation of the same canonical 2006 and 2023 FIFA source families to preserve cross-country comparability.",
     "High club density can raise organised access without automatically raising competition quality.",
     "High professional-player density can strengthen competition/elite ecosystem context without becoming a direct quality or ranking score.",
-    "Every pre-2006 annual value remains low-confidence because the first direct checkpoint is 2006.",
-    "No held-out rankings, title counts or tournament outcomes are used for tuning."
+    "Through 2006 use only a low-confidence project estimate in the annual evidence. The first survey describes 2006 and its statistical summary is dated 2007.",
+    "No held-out rankings, title counts or tournament outcomes are used for tuning.",
+    "The survey inputs below identify retrospective calibration context. Only cite Big Count from 2007 and the professional report from 2024. The source years and numeric anchors stay unchanged.",
+    "A resolved association establishes identity only. The Big Count extract does not preserve the survey or estimation status of individual cells."
   ],
   "observed_context": {
     "AUT": {
@@ -196,5 +198,43 @@
     "fifa-big-count-2006",
     "fifa-professional-2023"
   ],
-  "heldout_ranking_used": false
+  "heldout_ranking_used": false,
+  "survey_inputs": {
+    "AUT": {
+      "entity": "Austria",
+      "prior": "fifa-europe-survey-priors-v1#aut-backcast",
+      "all_players": "fifa-big-count-2006-all-players-v2#austria",
+      "registered": "fifa-big-count-2006-registered-v2#austria",
+      "clubs": "fifa-big-count-2006-clubs-v2#austria",
+      "pro_players": "fifa-professional-2023-players-v2#austria-p207",
+      "pro_clubs": "fifa-professional-2023-clubs-v2#austria-p207"
+    },
+    "DNK": {
+      "entity": "Denmark",
+      "prior": "fifa-europe-survey-priors-v1#dnk-backcast",
+      "all_players": "fifa-big-count-2006-all-players-v2#denmark",
+      "registered": "fifa-big-count-2006-registered-v2#denmark",
+      "clubs": "fifa-big-count-2006-clubs-v2#denmark",
+      "pro_players": "fifa-professional-2023-players-v2#denmark-p216",
+      "pro_clubs": "fifa-professional-2023-clubs-v2#denmark-p216"
+    },
+    "SWE": {
+      "entity": "Sweden",
+      "prior": "fifa-europe-survey-priors-v1#swe-backcast",
+      "all_players": "fifa-big-count-2006-all-players-v2#sweden",
+      "registered": "fifa-big-count-2006-registered-v2#sweden",
+      "clubs": "fifa-big-count-2006-clubs-v2#sweden",
+      "pro_players": "fifa-professional-2023-players-v2#sweden-p254",
+      "pro_clubs": "fifa-professional-2023-clubs-v2#sweden-p254"
+    },
+    "CHE": {
+      "entity": "Switzerland",
+      "prior": "fifa-europe-survey-priors-v1#che-backcast",
+      "all_players": "fifa-big-count-2006-all-players-v2#switzerland",
+      "registered": "fifa-big-count-2006-registered-v2#switzerland",
+      "clubs": "fifa-big-count-2006-clubs-v2#switzerland",
+      "pro_players": "fifa-professional-2023-players-v2#switzerland-p255",
+      "pro_clubs": "fifa-professional-2023-clubs-v2#switzerland-p255"
+    }
+  }
 }

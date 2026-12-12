@@ -39,9 +39,9 @@ The other 2,138 lists lost at least one premature reference.
 
 The seven new records across two datasets are explicit project priors.
 They add no measured facts. The evidence index excludes them from empirical
-calibration. The revised totals are 317 sources, 320 datasets and 2,088
+calibration. The seven-country checkpoint had 317 sources, 320 datasets and 2,088
 records including 72 project assumptions. All 108,000 authored values
-remain `derived_estimate` (85,115 low, 22,885 medium). The sporting cutoff is
+remained `derived_estimate` (85,115 low, 22,885 medium). The sporting cutoff is
 2026-10-03. Subsequent research access dates do not extend that cutoff.
 
 ## Chronology and limitations
@@ -105,11 +105,59 @@ AI knowledge follows from a model anchor or a retrospective account.
   Faroese club to 1892, championship to 1942, independent association to 1979
   and artificial turf to 1986. No Danish totals enter the estimates.
 
-Only the seven histories above have been corrected. The audit distinguishes
-dated context, later observations, later reports, unknown dates, project
-priors and numeric anchors. It cannot certify all publication dates. The
-remaining 27,152 later observation citations include retrospective backcasts
-and need review by model. No automatic changes follow from the counts.
+### Eight European survey histories
+
+The [Italy, Netherlands, Belgium and Portugal model](../config/earth_research/calibration/fifa_ita_nld_bel_prt_model_v1.json)
+and [Austria, Denmark, Sweden and Switzerland model](../config/earth_research/calibration/fifa_aut_dnk_swe_che_model_v1.json)
+share two survey dates and the same six evidence rules. The 1955–2005
+ratings already disclosed that they were backcasts. Their annual observation
+lists nonetheless contained 4,488 links to the later survey, making those
+lists indistinguishable from evidence available for the simulated year.
+
+The [FIFA Communications summary](https://rtmag.co.il/images/FIFA_BIG_COUNT.pdf)
+is dated 31 May 2007 on page 1. FIFA's [announcement](https://inside.fifa.com/legal/news/fifa-publishes-professional-football-report-2023?requester=MediaHub)
+and [2024 annual report](https://inside.fifa.com/official-documents/annual-report/2024/around-fifa/professional-football)
+place publication of the professional report in March 2024. The statistical
+summary is a mirrored copy. This dates the summary only. The first publication
+date and survey versus estimation status of each Big Count cell remain unknown.
+The dates are annual lower bounds for using these reports in this review.
+
+| Rating years | Annual sources for the eight countries | Changed ratings |
+| --- | --- | ---: |
+| 1955–2005 | Local project assumption. Retain the 2006 calibration inputs in the model. | 2,448 |
+| 2006 | Local project assumption pending the dated summary. | 48 |
+| 2007–2022 | Big Count 2006. | 0 |
+| 2023 | Big Count only. Defer the professional component for three dimensions. | 24 |
+| 2024–2026 | Keep professional counts for development, competition and elite support only. | 0 |
+
+The table counts changes to observation lists. Rationale and territory notes
+are regenerated throughout. All 40 country-specific survey inputs stay
+traceable in the two models. The generator verifies each association and
+metric against the normalized observations and the two identity resolution
+sets. A direct identity match does not establish a directly measured count.
+The 2023 national sums still disagree with the global headline. The review
+does not validate the population denominators or tune the rating anchors.
+
+The generator retains 1,904 annual links, moves the 4,488 later-observation
+links out of annual evidence and excludes 136 references in the report
+gaps (88 in 2006 and 48 in 2023). It reduces 48 confidence labels to low.
+The 2,496 early ratings use eight new undated project assumptions. For
+example, Italy's competition estimate remains 8.9 in 2023 with low confidence
+and no professional counts. From 2024 those counts can support the estimate.
+
+### Combined result
+
+The 15 histories retain all 6,480 numeric values and their interpolation
+endpoints. Across the package there are 318 sources, 321 datasets and
+2,096 records including 80 project assumptions. All 108,000 ratings remain
+estimates (85,163 low and 22,837 medium). Of these, 24,341 have only project
+assumptions in their annual lists. This includes retrospective models with
+later calibration inputs. It does not imply the complete absence of research.
+
+The audit still flags 22,664 later-observation references and 1,541
+later-report references in 23,746 ratings. The remaining flags can include
+explicit retrospective estimates. The audit cannot certify all publication
+dates. No automatic changes follow from the counts.
 
 ## Reproduction
 
@@ -120,6 +168,11 @@ PR selector. The cross-world audit reads the comparison world without edits.
 export PYTHONPATH=src:.
 out=$(mktemp -d)
 python -m scripts.materialize_fifa_batch3_histories --output "$out/histories"
+python -m scripts.materialize_fifa_europe_surveys --output "$out/europe"
+for code in ITA NLD BEL PRT AUT DNK SWE CHE
+do
+  cmp "$out/europe/$code.json" "config/earth_research/countries/fifa_earth/$code.json" || exit 1
+done
 python scripts/audit_fifa_history.py > "$out/fifa.json"
 python scripts/audit_earth_realism.py --output "$out/realism.json" >/dev/null
 python scripts/build_earth_sport_package.py config/earth_research/fifa_earth.json --output "$out/fifa_earth"
@@ -130,10 +183,21 @@ The structural tests regenerate each dataset and manifest from the FIFA
 seed via `scripts.normalize_fifa_structural_events`. The package test checks
 the installed seed against its source and compares the rebuilt files byte
 for byte using the existing compact serialization for structural data and
-the original calibration filenames. The Run test selects only the seven
-countries from the real document, saves to SQLite, reopens and compares all
-3,024 numeric values and their anchor years with the original prototype
-values. Only the explanatory text on the 1984 prototype anchor changed.
+the original calibration filenames. The Run test selects the 15 reviewed
+countries from the real document, saves to SQLite and reopens it. The first
+3,024 entries are compared with the original prototype. Only the explanatory
+text on the 1984 prototype anchor changed.
+
+For the other 3,456 entries the test pins a SHA-256 from the eight histories
+at `945b1ae56c1aeef3b45894f0f42353cfa78b57e2`. To reproduce the pin,
+iterate in ascending country, year and attribute order. For each old rating
+retain the original observation IDs in order, filtering Big Count until
+2007 and the professional report until 2024. Hash the concatenated compact
+JSON arrays `[code, year, name, value_in_tenths, anchor_years, retained_ids]`
+with a single LF after each. The new local assumption IDs are checked
+separately. This verifies year-by-year date filtering and preserves numeric
+inputs independently of regeneration.
+
 A changed fingerprint can conflict with an older import of the same built-in
 version. No historical replacement or automatic migration is requested.
 

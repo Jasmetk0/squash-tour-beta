@@ -3,10 +3,11 @@
 ## FIFA Earth chronology — 12 December 2026
 
 The [FIFA evidence audit](FIFA_EARTH_CHRONOLOGY.md) supersedes the earlier
-FIFA counts below. The package now has 320 datasets and 2,088 records
-including 72 project assumptions. Changes to JPN, IND, MAR, SEN, USA, FRO and ZAF keep
-all 108,000 estimates intact and reduce 69 confidence labels to low. The
-remaining confidence distribution is 85,115 low and 22,885 medium.
+FIFA counts below. The package now has 321 datasets and 2,096 records
+including 80 project assumptions. The 15 corrected histories retain their
+numeric estimates and lower 117 confidence labels. The package contains
+85,163 low and 22,837 medium confidence ratings. Eight European survey
+histories now separate retrospective calibration from annual sources.
 
 ## Implementation status — 7 October 2026
 

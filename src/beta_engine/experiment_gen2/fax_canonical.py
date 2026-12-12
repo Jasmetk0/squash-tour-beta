@@ -44,9 +44,12 @@ def _load():
 
 def canonical_matches(event, text):
     """Only for an unexposed JSON-validated slot, before any user mutation."""
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
+        CalendarNativeSportingWeek,
+    )
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
-    if (
+    if type(event) is not CalendarNativeSportingWeek and (
         type(event) is not GlobalSlot
         or event.schema_version != "calendar_global_slot.v4"
     ):
@@ -60,6 +63,8 @@ def canonical_matches(event, text):
         # The small authority templates contain untyped dictionaries whose
         # nulls survive exclude_none. Check them with CPython directly.
         if "null" in direct:
+            if type(event) is not GlobalSlot:
+                return False
             for authority in event.authorities:
                 json.dumps(authority.model_dump(mode="python"), allow_nan=False)
             # On the rest of the slot every null must disappear after

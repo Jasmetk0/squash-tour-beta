@@ -60,9 +60,9 @@ def independently_check_slots(rt):
     seq = rt.store.get_json(rt.header["components"][CP_KEY])["seqs"]["cp.events"]
     result = []
     for event, digest in zip(rt.cp.events, seq["window"], strict=True):
+        assert u_text(event.model_dump(mode="json")) == rt.store.get_blob(digest)
         if type(event) is GlobalSlot:
             assert event.snapshot_fingerprint == event._snapshot_fingerprint(compact=True)
-            assert u_text(event.model_dump(mode="json")) == rt.store.get_blob(digest)
             result.append(digest)
     return result
 

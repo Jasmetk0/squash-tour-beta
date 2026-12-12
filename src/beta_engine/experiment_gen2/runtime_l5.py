@@ -309,6 +309,7 @@ class L5Runtime(L2Runtime):
         self._manage_heap = not self._fax_shared
         self._fax_plans = self._fax_shared or os.getenv("G2_FAX_PLANS") == "1"
         self._fax_open = False
+        self._fax_decode = False
         self._fax_texts = None
         self.fax_compared = 0
         self._activate_k27 = self.k27_enabled
@@ -363,11 +364,13 @@ class L5Runtime(L2Runtime):
             part = os.getenv("G2_FAX_OPEN_PART")
             batch = not self._fax_shared and part != "decode"
             with batch_collections() if batch else contextlib.nullcontext():
-                self._fax_open = part != "gc"
+                # Even the GC-only diagnostic checks canonical input bytes.
+                self._fax_open = True
+                self._fax_decode = self._fax_shared or part != "gc"
                 try:
                     self._decode(rid, root, header)
                 finally:
-                    self._fax_open = False
+                    self._fax_open = self._fax_decode = False
                     self._fax_texts = None
         else:
             self._decode(rid, root, header)
@@ -511,7 +514,7 @@ class L5Runtime(L2Runtime):
         events = []
         for digest in part["window"]:
             text = blobs[digest]
-            if self._fax_open:
+            if self._fax_decode:
                 from beta_engine.experiment_gen2.fax_open import read_event
 
                 event = read_event(text, reuse=self._fax_plans)
@@ -644,7 +647,9 @@ class L5Runtime(L2Runtime):
 
             original = self._fax_texts[known[1]]
             if canonical_matches(event, original) and digest_text(original) == known[1]:
-                self.fax_compared += 1
+                from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+                self.fax_compared += int(type(event) is GlobalSlot)
                 return original
         text = u_text(event.model_dump(mode="json"))
         # K-24 already re-encodes each event. Also reject ambiguous JSON

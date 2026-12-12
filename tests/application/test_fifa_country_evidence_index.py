@@ -273,6 +273,9 @@ def test_project_assumptions_are_partitioned_out_of_empirical_country_evidence()
     ecu_prior = "fifa-ecuador-history-prior-v1#ecu-backcast"
     assert ecu_prior in project_ids
     assert ecu_prior not in safe_ids
+    aus_prior = "fifa-australia-history-prior-v1#aus-backcast"
+    assert aus_prior in project_ids
+    assert aus_prior not in safe_ids
 
 
 def test_territorial_context_is_partitioned_out_of_empirical_country_evidence() -> None:
@@ -301,6 +304,7 @@ def test_territorial_context_is_partitioned_out_of_empirical_country_evidence() 
         "fifa-pacific-cas-wsm-2009-v1#wsm-reinstatement-2008",
         "fifa-pacific-ofc-ton-2018-v1#ton-gita-2018",
         "fifa-pacific-ofc-vut-2016-v1#vut-u20-qualification-2016",
+        "fifa-australia-asfa-1956-v1#aus-asfa-1956",
     }
     assert expected <= context_ids
     assert expected.isdisjoint(safe_ids)

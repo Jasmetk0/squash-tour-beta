@@ -22,6 +22,7 @@ REPORT_YEARS = {
     "fifa-professional-2023": 2024,
     # Agreement 0255 of 23 September 2022 recounts two much older milestones.
     "fef-ecuador-statutes-2022": 2022,
+    "ofc-new-zealand-grassroots-2011": 2011,
     "ofc-american-samoa-normalisation-2007": 2007,
     "fifa-tahiti-development-2026": 2026,
     "ofc-honiara-history": 2013,

@@ -12,9 +12,13 @@ from scripts.audit_fifa_history import citation_timing
 def _annual_evidence(policy, candidates, prior, year, conflicts):
     # A disputed event can supply context only once both accounts are eligible.
     snapshot = policy.get("snapshot_only", ())
+    # A model can retire a predecessor as annual context before a successor
+    # takes over. The last citation year is not a legal dissolution date.
+    through = policy.get("cited_through", {})
     eligible = {
         obs.observation_id: obs for obs in candidates
         if (year == 2026 or obs.observation_id not in snapshot)
+        and year <= through.get(obs.observation_id, 2026)
         and citation_timing(obs, year) in {"dated_context", "report_by_year"}
     }
     for first, second in conflicts:
@@ -99,6 +103,9 @@ def model_histories(model, observations, direct, check_input):
                 raise ValueError(f"{code}: incomplete pair of disputed dates")
             if not set(policy.get("snapshot_only", ())).issubset(ids):
                 raise ValueError(f"{code}: unknown snapshot observation")
+            for key, end in policy.get("cited_through", {}).items():
+                if key not in ids or not isinstance(end, int) or not 1955 <= end <= 2026:
+                    raise ValueError(f"{code}: invalid final citation for {name}")
             candidates[name] = [observations[key] for key in ids]
             for obs in candidates[name]:
                 check_input(code, name, obs, direct)

@@ -405,36 +405,107 @@ These are review judgements. The original 1967 tradition estimate remains
 7.6 with its single numerical anchor and low confidence. A new Run sees
 the prior at that date and first sees the statutes in 2022.
 
+### Argentina, Australia, Mexico and New Zealand
+
+The [previous audit](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48981257039/job/150654485121)
+isolated all 77 remaining later point-event citations in Australia and
+New Zealand. They affected 63 ratings. Argentina and Mexico share the
+[same anchor model](../config/earth_research/calibration/fifa_arg_mex_aus_nzl_model_v1.json).
+All four also cited the surveys in their observation years.
+
+| History | Later events | Early survey links | Lists changed | Prior only | Medium to low |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Argentina | 0 | 9 | 5 | 0 | 4 |
+| Australia | 55 | 9 | 46 | 25 | 5 |
+| Mexico | 0 | 9 | 5 | 0 | 3 |
+| New Zealand | 22 | 9 | 27 | 0 | 14 |
+| Total | 77 | 36 | 83 | 25 | 26 |
+
+**Australia.** [Football Australia](https://footballaustralia.com.au/history)
+distinguishes ASFA membership in June 1956 from formation of the successor
+ASF in 1961 and its admission in 1963. Of the 55 early links, 36 predated
+ASF formation, eight predated admission and eleven predated OFC founding
+in 1966. [Roy Hay's account](https://www.sesasport.com/australia-and-fifa/)
+distinguishes provisional admission in 1954 from full admission in 1956,
+citing Executive Committee minutes and the Lisbon Congress. The original
+minutes were not independently inspected. Keep 1955 as a low-confidence
+prior. Nine later entries use ASFA as retrospective context only. For
+support, the 1960 disruption replaces it. For tradition, the 1961 successor
+replaces it. These citation windows do not assign legal expiry dates.
+
+The national history mentions a ban starting in 1959. Hay describes
+a formal suspension decision in April 1960 and a later notice giving a
+different start. Use 1960 for the reported disbandment only. The precise
+start of the suspension remains open. The [league chronology](https://footballaustralia.com.au/history/aleague-men)
+separates the end of the NSL and announcement of eight teams in 2004
+from first play on 26 August 2005. [AFC](https://www.the-afc.com/en/national/afc_asian_cup/news/australia_at_the_afc_asian_cup_a_look_back_1.html)
+distinguishes acceptance in 2005 from entry in 2006. The [31 December 2020
+announcement](https://footballaustralia.com.au/news/australian-professional-leagues-be-unbundled-football-australia)
+documents the change in league management. It does not measure funding.
+
+**New Zealand.** [OFC](https://www.oceaniafootball.com/new-zealand/)
+distinguishes the national body in 1891 and FIFA affiliation in 1948 from
+OFC formation in 1966. Remove the 1966 event from competition and tradition for
+1955–1965. The [2 November 2011 report](https://www.oceaniafootball.com/archives-12647/)
+describes foundation awards and approximately 85,000 organised players
+under 19. Keep the age restriction, approximation and one-time observation.
+Never add that number to the mixed-age survey or infer subsequent outcomes.
+
+**Argentina and Mexico.** [AFA](https://www.afa.com.ar/i/pages/historia)
+separates the 1891 Buenos Aires championship, the 1893 association lineage,
+1912 affiliation and professional play in 1931. [FMF](https://fmf.mx/historia)
+distinguishes its predecessor, the 1927 foundation, the first eight-team
+1927–28 season and regulation in 1929. Hosting in 1970 and 1986 gives
+historical context only. Undated federation histories are retrospective
+and cannot prove when an account was first available.
+
+**Shared boundaries.** The [2007 summary](https://rtmag.co.il/images/FIFA_BIG_COUNT.pdf)
+and [March 2024 announcement](https://inside.fifa.com/legal/news/fifa-publishes-professional-football-report-2023)
+supply conservative report years. Per country, three links first enter in
+2007 and six in 2024. The checked-in professional extract uses pages
+171, 19, 152 and 191 respectively. No original cell or discrepancy flag
+changed. The original PDF could not be rechecked. The 2006 and 2023
+numerical knots stay in place. Confidence never increases. Lower the 2006
+popularity and access labels, tradition before the cited OFC founding,
+and medium labels first supported solely by the withheld professional
+counts. Other pre-existing confidence windows remain upper bounds.
+
+The 1,728 lists retain all 4,114 eligible old references in order. In the
+old rationales 635 entries mentioned a later four-digit year. Text can
+describe a later calibration choice without being a false citation. The
+new annual notes avoid such references and retain the retrospective
+explanation separately in the model. The Run test checks the four
+histories after Save and reopening, including both sides of each transition.
+
 ### Combined result
 
-The 26 histories retain all 11,232 numeric values and their interpolation
-endpoints. Across the package there are 346 sources, 349 datasets and
-2,143 records including 88 project assumptions. All 108,000 ratings remain
-estimates (85,584 low and 22,416 medium). Of these, 25,358 have only project
+The 30 histories retain all 12,960 numeric values and their interpolation
+endpoints. Across the package there are 347 sources, 351 datasets and
+2,145 records including 89 project assumptions. All 108,000 ratings remain
+estimates (85,610 low and 22,390 medium). Of these, 25,383 have only project
 assumptions in their annual lists. This includes retrospective models with
 later calibration inputs. It does not imply the complete absence of research.
 
 The loader resolves six inline histories and 244 country files, 35 inline
-sources and 311 source files, 40 inline manifests and 309 manifest files.
+sources and 312 source files, 40 inline manifests and 311 manifest files.
 The 217 referenced models cover 250 identities. Two source records have
-an access date of 3 October 2026, 313 fall on 4–7 October and 31 on
+an access date of 3 October 2026, 313 fall on 4–7 October and 32 on
 12 December. These dates record retrieval. The simulation cutoff remains
 3 October. Publication bounds are checked separately where documented.
-Across the 26 reviewed histories, 7,579 lists changed, 538 confidence
+Across the 30 reviewed histories, 7,662 lists changed, 564 confidence
 labels fell from medium to low and none rose.
 
-The original end-year screen still flags 21,905 links with a later observation
-year or period end and 1,487 with a later report year across 22,974 ratings.
+The original end-year screen still flags 21,828 links with a later observation
+year or period end and 1,451 with a later report year across 22,891 ratings.
 These totals include periods that cover the year being rated. They cannot
 be interpreted as a count of historical errors.
 
 The [post-Ecuador calibration export](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48980278981/job/150651367148)
-flags 1,146 ratings involving a later event or checked report, down from
-1,223. Applying the newly established 2022 bound to the old data would
-have brought the old count to 1,550. The other 21,828 flagged ratings
-have only overlapping periods. The remaining 77 links to later point
-events occur in Australia (55) and New Zealand (22). The report-year
-gaps cover 997 Big Count links and 490 professional links.
+flagged 1,146 ratings involving a later event or checked report. The four
+histories above reduce this count to 1,063. All remaining cases involve
+a checked report (985 Big Count links and 466 professional links). No
+later point event remains under this screen. The other 21,828 flagged
+ratings have only overlapping periods.
 
 The realism audit flags 176 countries, up from 175. Ecuador crossed the
 existing 75% threshold with 386 of 432 low-confidence ratings, up from 255.
@@ -491,10 +562,15 @@ for path in out.rglob("*.json"):
 PY
 python -m scripts.materialize_fifa_ecuador --output "$out/ecuador"
 cmp "$out/ecuador/ECU.json" config/earth_research/countries/fifa_earth/ECU.json || exit 1
+python -m scripts.materialize_fifa_arg_mex_aus_nzl --output "$out/four"
+for code in ARG AUS MEX NZL
+do
+  cmp "$out/four/$code.json" "config/earth_research/countries/fifa_earth/$code.json" || exit 1
+done
 python scripts/audit_fifa_history.py > "$out/fifa.json"
 python scripts/audit_earth_realism.py --output "$out/realism.json" >/dev/null
 python scripts/build_earth_sport_package.py config/earth_research/fifa_earth.json --output "$out/fifa_earth"
-for code in ASM NCL PYF COK FJI PNG SLB TON VUT WSM ECU
+for code in ASM NCL PYF COK FJI PNG SLB TON VUT WSM ECU ARG AUS MEX NZL
 do
   rel="generation/country_histories/$code.json"
   cmp "$out/fifa_earth/$rel" "config/world_packages/fifa_earth/$rel" || exit 1
@@ -512,7 +588,7 @@ The structural tests regenerate each dataset and manifest from the FIFA
 seed via `scripts.normalize_fifa_structural_events`. The package test checks
 the installed seed against its source and compares the rebuilt files byte
 for byte using the existing compact serialization for structural data and
-the original calibration filenames. The Run test selects the 26 reviewed
+the original calibration filenames. The Run test selects the 30 reviewed
 countries from the real document, saves to SQLite and reopens it. The first
 3,024 entries are compared with the original prototype. Only the explanatory
 text on the 1984 prototype anchor changed.
@@ -549,6 +625,14 @@ For Ecuador, use the same five-field digest for all 432 entries at
 reproduces the original binary64 values. Decimal half-up would raise
 development in 1957 and access in 1961 by 0.1. The test verifies the
 digest on both the generated history and the reopened SQLite selection.
+
+For ARG, AUS, MEX and NZL use the six-field procedure at
+`44d9c468e4b9db24d335e1625499798be3e9592e`. In addition to both survey
+bounds, exclude events after the rating year using the four-digit suffix
+of each original structural observation. In the rebuilt history omit the
+two new Australian IDs from the digest. Their exact windows are tested
+separately. Decimal half-up reproduces all 76 half-tenths. The digest
+covers the values, anchor lists and ordered eligible references.
 
 A changed fingerprint can conflict with an older import of the same built-in
 version. No historical replacement or automatic migration is requested.

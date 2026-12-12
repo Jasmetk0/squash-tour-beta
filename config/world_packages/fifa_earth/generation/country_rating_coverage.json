@@ -15,11 +15,11 @@
     "derived_estimate": 108000
   },
   "confidence": {
-    "low": 85584,
-    "medium": 22416
+    "low": 85610,
+    "medium": 22390
   },
-  "observation_dataset_count": 349,
-  "observation_record_count": 2143,
+  "observation_dataset_count": 351,
+  "observation_record_count": 2145,
   "data_cutoff": "2026-10-03",
   "realism_validated": false
 }

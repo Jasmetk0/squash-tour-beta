@@ -404,8 +404,8 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
     assert report["coverage_complete"] is True
     assert report["required_country_count"] == 250
     assert report["authored_rating_count"] == 108_000
-    assert report["observation_dataset_count"] == (349 if world_id == "fifa_earth" else 488)
-    assert report["observation_record_count"] == (2143 if world_id == "fifa_earth" else 1039)
+    assert report["observation_dataset_count"] == (351 if world_id == "fifa_earth" else 488)
+    assert report["observation_record_count"] == (2145 if world_id == "fifa_earth" else 1039)
     assert report["realism_validated"] is False
 
     built_registry = WorldPackageRegistryService(world_packages_root=tmp_path)
@@ -428,6 +428,11 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
             "generation/observation_manifests/fifa-ecuador-history-prior-v1.json",
             "observations/normalized/fifa_ecuador_history_prior_v1.json",
             "generation/country_histories/ECU.json",
+            "generation/sources/fifa-australia-history-prior.json",
+            "generation/observation_manifests/fifa-australia-history-prior-v1.json",
+            "generation/observation_manifests/fifa-australia-asfa-1956-v1.json",
+            "observations/normalized/fifa_australia_history_prior_v1.json",
+            "observations/normalized/fifa_australia_asfa_1956_v1.json",
             "generation/sources/fifa-europe-survey-priors.json",
             "generation/observation_manifests/fifa-europe-survey-priors-v1.json",
             "observations/normalized/fifa_europe_survey_priors_v1.json",
@@ -437,6 +442,7 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
             *(f"generation/country_histories/{code}.json"
               for code in (
                   "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF",
+                  "ARG", "AUS", "MEX", "NZL",
                   "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE",
                   "ASM", "PYF", "NCL", "COK", "FJI", "PNG", "SLB", "WSM", "TON", "VUT",
               )),
@@ -454,7 +460,7 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
         assert (output / "generation/calibration/fifa-earth-ecu-model.v1.json").read_bytes() == (
             distributed_root / "generation/calibration/fifa_ecu_model_v1.json"
         ).read_bytes()
-        for group in ("ita-nld-bel-prt", "aut-dnk-swe-che", "asm-pyf-ncl", "fji-png-slb-cok"):
+        for group in ("arg-mex-aus-nzl", "ita-nld-bel-prt", "aut-dnk-swe-che", "asm-pyf-ncl", "fji-png-slb-cok"):
             model = f"fifa-earth-country-history-{group}.v1.json"
             built_model = output / "generation/calibration" / model
             filename = f"fifa_{group.replace('-', '_')}_model_v1.json"

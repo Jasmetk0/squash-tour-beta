@@ -13,8 +13,10 @@ sources. Pacific models distinguish local institutions, survey dates and dated
 reports. The Cook Islands and Solomon Islands keep conflicting dates as paired
 claims. Samoa, Tonga and Vanuatu retain dimension-specific interpolation years.
 Ecuador distinguishes the 1925 and 1967 milestones from the 2022 document
-recounting them. A missing annual source leaves a low-confidence project
-estimate. No engine rule or existing Run changes.
+recounting them. The next four histories distinguish the Australian
+predecessor from its successor, separate OFC formation from national history
+and date both surveys by report year. A missing annual source leaves a
+low-confidence project estimate. No engine rule or existing Run changes.
 
 ## Implementation status — 7 October 2026
 

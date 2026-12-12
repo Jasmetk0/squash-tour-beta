@@ -271,3 +271,73 @@ def apply_field_edits(document: dict, edits: list[dict]) -> None:
     """Apply ordered edits only to a detached candidate; never write history."""
     for edit in edits:
         _apply_edit(document, edit)
+
+
+def _edited_column(entity: Any, path: list) -> str | None:
+    if path[:3] != ["payload", "baseline", "attributes"]:
+        return ".".join(path) if all(type(part) is str and "." not in part for part in path) else None
+    if len(path) != 5 or type(path[3]) is not int or path[4] != 1:
+        return None
+    try:
+        name = entity["payload"]["baseline"]["attributes"][path[3]][0]
+    except (TypeError, KeyError, IndexError):
+        return None
+    return f"attr.{name}" if isinstance(name, str) else None
+
+
+def _cell_snapshot(value, path):
+    for key in path:
+        if not (_array_index(value, key) or (_object_key(value, key) and key in value)):
+            return None
+        value = value[key]
+    return _json(value)
+
+
+def _repaired_cells(stage, edits, pending):
+    paths = {tuple(edit["path"]) for edit in edits if edit["path"][0] == "entities"}
+    if any(len(path) < 3 for path in paths):
+        raise PlayerPackageSourceError(
+            "invalid_edit_path", "Use full JSON repair to restructure a table with errors"
+        )
+    originals = {row["entity_index"]: row["entity"] for row in stage["rows"] if "entity_index" in row}
+    repaired = set()
+    for _, index, *path in paths:
+        entity = stage["document"]["entities"][index]
+        column = _edited_column(entity, path)
+        if (index, column) not in pending or index not in originals:
+            continue
+        if _cell_snapshot(originals[index], path) != _cell_snapshot(entity, path):
+            repaired.add((index, column))
+    return repaired
+
+
+def pending_table_issues(stage: dict, edits: list[dict]) -> list[dict]:
+    """Only explicit cell repairs supersede their parser diagnostics.
+
+    Structural conflicts (including data outside the header) have no single
+    JSON field to repair. They require the existing full-document review.
+    Physical positions use the parser's restored entity order, not file order.
+    """
+    if not stage["issues"]:
+        return []
+    positions = {
+        (row["sheet"], row["row_number"]): row["entity_index"]
+        for row in stage["rows"] if "entity_index" in row
+    }
+    cell_codes = {"invalid_cell", "formula_not_allowed", "unsupported_cell_type", "date_cell_not_supported"}
+    pending = {
+        (positions.get((issue.get("sheet"), issue.get("row_number"))), issue.get("field"))
+        for issue in stage["issues"] if issue["code"] in cell_codes
+    }
+    repaired = _repaired_cells(stage, edits, pending)
+    remaining = []
+    for issue in stage["issues"]:
+        # Duplicate IDs are checked again against the entire edited document.
+        if issue["code"] == "duplicate_source_identity":
+            continue
+        index = positions.get((issue.get("sheet"), issue.get("row_number")))
+        key = (index, issue.get("field"))
+        if issue["code"] in cell_codes and key in repaired:
+            continue
+        remaining.append(issue)
+    return remaining

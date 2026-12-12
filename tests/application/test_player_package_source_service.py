@@ -716,3 +716,69 @@ def test_receipt_replay_fails_closed_on_inconsistent_rehashed_metadata(tmp_path,
     assert error.value.code == "receipt_corrupt"
     assert counts(service) == before
     assert service.get_version(result["package_id"], result["source_version"])["document"] == result["document"]
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("kind", ["extra_cells", "formula_not_allowed"])
+def test_unrelated_field_edits_preserve_unresolved_sheet_errors(tmp_path, kind):
+    from xml.etree import ElementTree as ET
+
+    from beta_engine.application.player_package_tabular import (
+        PLAYER_TABLE_COLUMNS, export_player_table,
+    )
+    from tests.application.test_player_package_tabular import (
+        MAIN, csv_bytes, csv_rows, label, mutate_sheet,
+    )
+
+    source = source_document()
+    good_id, bad_id = [row["source_entity_id"] for row in source["entities"]]
+    if kind == "extra_cells":
+        records = csv_rows(export_player_table(source, "csv"))
+        records[3].append("not represented in JSON")
+        records[2:] = reversed(records[2:])
+        data, fmt, physical = csv_bytes(records), "csv", 3
+    else:
+        def formula(sheet):
+            address = label(PLAYER_TABLE_COLUMNS.index("payload.given_name") + 1) + "4"
+            cell = sheet.find(f".//{{{MAIN}}}c[@r='{address}']")
+            cell.clear()
+            cell.set("r", address)
+            ET.SubElement(cell, f"{{{MAIN}}}f").text = "1+1"
+
+        data = mutate_sheet(export_player_table(source, "xlsx"), formula)
+        fmt, physical = "xlsx", 4
+
+    service = service_at(tmp_path / "source.db")
+    stage = service.create_stage(data, fmt)
+    sid = stage["stage_id"]
+    assert not service.preview_stage(sid)["can_publish"]
+    for revision, index in enumerate((0, 1), start=1):
+        edits = [{"path": ["entities", index, "payload", "height_cm"], "value": 181}]
+        if index == 1 and kind == "formula_not_allowed":
+            # Re-submitting the same formula text is not a correction.
+            edits.append({"path": ["entities", 1, "payload", "given_name"], "value": "=1+1"})
+        stage = service.revise_stage_fields(sid, revision, edits=edits)
+        preview = service.preview_stage(sid, [bad_id], allow_drafts=True)
+        assert not preview["can_publish"]
+        bad = preview["rows"][1]
+        assert bad["row_number"] == physical
+        assert any(issue["code"] == kind for issue in bad["issues"])
+        assert service.preview_stage(sid, [good_id])["can_publish"]
+        with pytest.raises(PlayerPackageSourceError) as error:
+            publish(service, sid, selected=[bad_id], allow_drafts=True)
+        assert error.value.code == "publication_blocked"
+        assert counts(service)[2:] == (0, 0)
+
+    if kind == "extra_cells":
+        with pytest.raises(PlayerPackageSourceError, match="full JSON"):
+            service.revise_stage_fields(sid, 3, edits=[
+                {"path": ["entities", 1, "payload", "height_cm"], "value": 183},
+                {"path": ["entities", 1], "remove": True},
+            ])
+        assert service.get_stage(sid) == stage
+        service.revise_stage_json(sid, 3, document_json=stage["document_json"])
+    else:
+        service.revise_stage_fields(sid, 3, edits=[
+            {"path": ["entities", 1, "payload", "given_name"], "value": "Repaired"},
+        ])
+    assert publish(service, sid)["created"]

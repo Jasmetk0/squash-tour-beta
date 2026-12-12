@@ -6,7 +6,7 @@ Platí [kontrakt V0.1, D1–D5](PLAYER_PACKAGE_V1_PROPOSAL.md), schválený Radi
 11. 12. 2026. Větev `feat/player-package-import-20261211`, jeden
 [PR #2081](https://github.com/Jasmetk0/squash-tour-beta/pull/2081).
 Výchozí audit `b23afeb8f98c57fa02907094b2f16fa046cfddc5`; integrovaný buuk
-`8d86164a658bda191a5a1391fe7c390316a2f3cc` včetně Saved identity #2065 a rosteru #2068.
+`0c9ef125058b7420446e82f941ac0171b889d916` včetně interní akceptace #2078 a diagnostiky #2087.
 PR vznikl jako Draft. Implementační změny se připravují v Draftu; stabilní
 kandidát přechází do Ready pro finální gates podle testovací politiky.
 Merge zůstává Radimovi.
@@ -161,11 +161,12 @@ nového Player Package importu.
 
 ## Pokračovací řez
 
-Nejbližší řez: dokončit skutečný UI průchod od tabulkového zdroje do obou
-Runů včetně nového OS procesu a ověřit všechny relevantní review gates na
-témže finálním headu. Samotný nový ApiServer ve stejném Python procesu není
-procesní restart. Historické checkpointy výše tento nový důkaz nenahrazují.
-Teprve kompletní finální-head kontroly umožní handoff Radimovi k merge.
+[Průchod přes Chromium po úpravě spouštění](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48958909135/job/150583297361)
+na kódu `ba115680` ověřil přenos zdroje, oba Runy a osm uložených revizí
+ve dvou procesech (PID 3315 a 3697). [Doplňující testy](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48959111483/job/150583923821)
+zahrnují opětovné odeslání stejného vzorce a odmítnutí změny struktury tabulky
+s nevyřešenými chybami bez zápisu. Před sloučením je nutné ověřit výsledky
+na konečné verzi PR.
 
 Navazující funkční řez: explicitně ověřené zapojení authored populací do
 Runových týdenních/sportovních služeb a přidávání do běžícího Runu.
@@ -204,3 +205,23 @@ New actual SQLite regressions cover a late invalid edit in a multi-edit batch wi
 ### Tabular responsibility review
 
 The remaining table-result and literal-cell hotspots are now organized by data responsibility: typed scalar encode/decode dispatch, manifest/header validation, physical-row collection, duplicate diagnostics, canonical entity ordering and coordinate localization. The leading blank-row scan no longer repeatedly copies the remaining record list. The data format, literal escapes, error codes/order and canonical source fingerprint are intended to remain identical. A mixed CSV/XLSX regression exercises blank positions, duplicate identities, invalid order and canonical/physical ordering simultaneously. No product contract, parser limits or quality threshold changes in this slice.
+
+
+### Předání V0.1 a kontrola importu
+
+Na `e53a0d65` po změně libovolného pole zmizely i nevyřešené chyby ostatních řádků.
+Dva případy reprodukuje [původní běh](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48958458008/job/150581864517).
+Samostatný [běh po opravě](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48958587455/job/150582269719)
+ověřil zachování chyby, odmítnutí publikace bez zápisu, samostatný výběr platného hráče
+a následnou opravu. Dílčí editace opravuje chybu dané buňky. Hodnota mimo hlavičku
+nebo jiný strukturální rozpor vyžaduje kontrolu celého dokumentu v editoru JSON
+nebo opravenou tabulku. Pozice vychází z indexu při načtení tabulky včetně změny pořadí.
+D1–D5, původní uložené verze a pravidla aplikace do Runu zůstávají stejné.
+
+Při lokálním spuštění testu prohlížeče použijte Vite na `http://127.0.0.1:5173`
+a API na `127.0.0.1:8000`. Volitelné porty musí být odlišné v rozsahu 1024–65535.
+Kontrola dostupnosti Vite nepřijímá přesměrování. Obě fáze běží přes Python
+`spawn` v samostatných procesech nad stejným souborem SQLite. Rodič ověřuje
+ukončení a původ obou procesů, historii a obsah všech osmi revizí. CI pro
+prohlížeč používá sdílený seznam ověřených hashů linuxových Python wheels.
+Výsledky pro konkrétní commit a stav externích kontrol jsou v PR #2081.

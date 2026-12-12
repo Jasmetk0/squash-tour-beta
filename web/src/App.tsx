@@ -136,6 +136,21 @@ function LegacyWorldRedirect(): JSX.Element {
   return <Navigate to={`/admin/world${suffix ? `/${suffix}` : ''}`} replace />
 }
 
+const packageRoutes = (
+  <>
+    <Route path="admin/packages" element={<PackagesHomePage />} />
+    <Route path="admin/packages/players/:packageId/versions/:sourceVersion/apply" element={<PlayerPackageApplyPage />} />
+    <Route path="admin/packages/players" element={<PlayerPackagesPage />} />
+    <Route path="admin/packages/category/players" element={<PlayerPackagesPage />} />
+    <Route path="admin/packages/all" element={<PackagesListPage />} />
+    <Route path="admin/packages/category/:categoryId" element={<PackagesListPage />} />
+    <Route path="admin/packages/world/:worldId" element={<PackageWorldDetailPage />} />
+    <Route path="admin/packages/world/:worldId/apply" element={<WorldPackageApplyPage />} />
+    <Route path="admin/packages/atp-tour-reference" element={<ATPReferenceApplyPage />} />
+    <Route path="admin/packages/atp-tour-calendar-reference" element={<ATPCalendarReferenceApplyPage />} />
+  </>
+)
+
 export default function App(): JSX.Element {
   return (
     <Routes>
@@ -143,16 +158,7 @@ export default function App(): JSX.Element {
         <Route index element={<Navigate to="/admin" replace />} />
 
         <Route path="admin" element={<AdminHomePage />} />
-        <Route path="admin/packages" element={<PackagesHomePage />} />
-        <Route path="admin/packages/players/:packageId/versions/:sourceVersion/apply" element={<PlayerPackageApplyPage />} />
-        <Route path="admin/packages/players" element={<PlayerPackagesPage />} />
-        <Route path="admin/packages/category/players" element={<PlayerPackagesPage />} />
-        <Route path="admin/packages/all" element={<PackagesListPage />} />
-        <Route path="admin/packages/category/:categoryId" element={<PackagesListPage />} />
-        <Route path="admin/packages/world/:worldId" element={<PackageWorldDetailPage />} />
-        <Route path="admin/packages/world/:worldId/apply" element={<WorldPackageApplyPage />} />
-        <Route path="admin/packages/atp-tour-reference" element={<ATPReferenceApplyPage />} />
-        <Route path="admin/packages/atp-tour-calendar-reference" element={<ATPCalendarReferenceApplyPage />} />
+        {packageRoutes}
         <Route path="admin/labs" element={<TestLabHomePage />} />
         <Route path="admin/world" element={<AdminWorldPage />} />
         <Route path="admin/world/library" element={<WorldLibraryPage />} />

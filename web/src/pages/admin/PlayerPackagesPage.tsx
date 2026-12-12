@@ -90,6 +90,7 @@ export function playerIssueText(issue:PlayerIssue,cs:boolean):string {
     date_cell_not_supported:'Použijte samostatný rok a týden podle uvedeného kalendáře; datum Excelu se nepřevádí.',
     invalid_cell:'Buňka má chybný datový typ nebo formát. Opravte její hodnotu.',
     duplicate_source_identity:'Zdrojová identita je v tabulce opakovaná.',
+    extra_cells:'Za posledním sloupcem jsou další hodnoty. Zkontrolujte původní řádek a opravte celý dokument nebo tabulku.',
     source_version_divergence:'Tato verze již existuje s jiným obsahem. Připravte novou verzi.',
     source_ancestry_conflict:'Nová verze musí navazovat na poslední uloženou verzi a její otisk.',
     formula_forbidden:'Vzorce nejsou povoleny; vložte pouze hodnoty.',
@@ -275,7 +276,7 @@ export function PlayerPackagesPage():JSX.Element {
     {source&&<section aria-label="Player source version">
       <h3>{source.package_id} · v{source.source_version}</h3>
       <p>{cs?'Definice hráčů: ':'Player definitions: '}{source.document.entities.length}</p>
-      <p>{['json','csv','xlsx'].map(format=><span key={format}><a href={playerExportUrl(source.package_id,source.source_version,format)}>{cs?'Export ':'Export '}{format.toUpperCase()}</a>{' · '}</span>)}</p>
+      <p>{['json','csv','xlsx'].map(format=><span key={format}><a href={playerExportUrl(source.package_id,source.source_version,format)}>Export {format.toUpperCase()}</a>{' · '}</span>)}</p>
       <p>{cs?'Verze: ':'Versions: '}{versions.map(v=><button key={String(v.source_version)} disabled={busy} type="button"
         onClick={()=>void act(async()=>setSource(await getPlayerSource(source.package_id,Number(v.source_version))))}>v{String(v.source_version)}</button>)}</p>
       <p><Link to={'/admin/packages/players/'+encodeURIComponent(source.package_id)+'/versions/'+source.source_version+'/apply'}>

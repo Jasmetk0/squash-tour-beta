@@ -19,18 +19,20 @@ import hashlib
 import io
 import json
 import os
-import socket
 import sqlite3
-import subprocess
 import sys
 import time
 import zipfile
 from copy import deepcopy
 from pathlib import Path
-from urllib import parse, request
+from urllib import parse
 from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.player_package_browser_process import (  # noqa: E402
+    assert_port_closed, local_port, run_process_phase, wait_web, web_origin,
+)
 
 API = "/admin/player-packages"
 WEB = "/admin/packages/players"
@@ -119,19 +121,6 @@ def _api_server(database, port):
     server.base_url = f"http://127.0.0.1:{port}"
     server.server.config.port = port
     return server
-
-
-def _wait_web(url):
-    deadline = time.monotonic() + 30
-    while time.monotonic() < deadline:
-        try:
-            with request.urlopen(url, timeout=2) as response:
-                if response.status == 200:
-                    return
-        except OSError:
-            pass
-        time.sleep(0.1)
-    raise RuntimeError(f"Vite did not become available at {url}")
 
 
 def _fixture(case):
@@ -496,15 +485,6 @@ def _new_evidence():
     }
 
 
-def _assert_port_closed(port):
-    try:
-        connection = socket.create_connection(("127.0.0.1", port), timeout=2)
-    except ConnectionRefusedError:
-        return
-    connection.close()
-    raise AssertionError(f"API port {port} still has a listener")
-
-
 def _saved_history_snapshot(database, runtime):
     run_ids = sorted({case["run_id"] for case in runtime["cases"]})
     assert len(run_ids) == 2, run_ids
@@ -578,7 +558,7 @@ def _run_browser_phase(args):
                     assert server.server.started and server.thread.is_alive()
                     assert server.server.config.port == args.api_port
                     phase["api_started"] = True
-                    _wait_web(args.web_url)
+                    wait_web(args.web_url)
                     if args.phase == "before":
                         for language, format in (("cs", "csv"), ("en", "xlsx")):
                             result = _case(
@@ -636,82 +616,6 @@ def _run_browser_phase(args):
         _write_json(root / f"phase-{args.phase}.json", phase)
 
 
-def _run_process_phase(args, name, process_records):
-    """Wait for this actual child to exit before the caller starts another."""
-    root = args.root
-    script = Path(__file__).resolve()
-    log_path = root / f"process-{name}.log"
-    record = {
-        "phase": name,
-        "pid": None,
-        "started_at_unix": time.time(),
-        "exited_at_unix": None,
-        "started_monotonic": time.monotonic(),
-        "exited_monotonic": None,
-        "exit_code": None,
-        "process_exited": False,
-        "timed_out": False,
-        "stdout_stderr_log": log_path.name,
-        "phase_file": f"phase-{name}.json",
-    }
-    process_records.append(record)
-    command = [
-        sys.executable, "-u", str(script),
-        "--root", str(root), "--web-url", args.web_url,
-        "--api-port", str(args.api_port), "--phase", name,
-    ]
-    if args.chromium:
-        command.extend(["--chromium", args.chromium])
-    child = None
-    try:
-        with log_path.open("w", encoding="utf-8") as log:
-            child = subprocess.Popen(
-                command, cwd=script.parents[1], stdout=log,
-                stderr=subprocess.STDOUT,
-            )
-            record["pid"] = child.pid
-            try:
-                # Never shrink the existing 15-minute browser job budget.
-                record["exit_code"] = child.wait(timeout=15 * 60)
-            except subprocess.TimeoutExpired:
-                record["timed_out"] = True
-                raise RuntimeError(f"{name} process exceeded 15 minutes; see {log_path}")
-            finally:
-                if child.poll() is None:
-                    child.kill()
-                    child.wait(timeout=30)
-                record["exit_code"] = child.returncode
-                record["process_exited"] = child.poll() is not None
-                record["exited_at_unix"] = time.time()
-                record["exited_monotonic"] = time.monotonic()
-        if record["exit_code"] != 0:
-            raise RuntimeError(
-                f"{name} process {child.pid} exited {record['exit_code']}; see {log_path}"
-            )
-        phase = json.loads((root / record["phase_file"]).read_text(encoding="utf-8"))
-        assert phase["schema_version"] == "player_package_browser_process_phase.v1"
-        assert phase["phase"] == name and phase["passed"] is True
-        assert phase["backend_pid"] == child.pid
-        assert phase["parent_pid"] == os.getpid()
-        assert phase["api_started"] is True and phase["api_thread_stopped"] is True
-        assert phase["database_path"] == str(root / "player-packages.sqlite")
-        assert phase["api_port"] == args.api_port
-        print(
-            f"Player browser {name} process {child.pid} completed with exit 0",
-            flush=True,
-        )
-        # Keep the familiar source-case results visible in the CI job log too.
-        for line in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
-            if line.startswith("Player source browser passed:"):
-                print(line, flush=True)
-        return phase
-    except BaseException:
-        if log_path.exists():
-            print(log_path.read_text(encoding="utf-8", errors="replace")[-12000:],
-                  file=sys.stderr, flush=True)
-        raise
-
-
 def _run_acceptance(args):
     root = args.root
     database = root / "player-packages.sqlite"
@@ -727,25 +631,25 @@ def _run_acceptance(args):
     try:
         if database.exists():
             raise ValueError("Use a fresh disposable acceptance directory")
-        _assert_port_closed(args.api_port)
-        before = _run_process_phase(args, "before", process_proof["phases"])
+        assert_port_closed(args.api_port)
+        before = run_process_phase(args, "before", process_proof["phases"])
         evidence.update(before["evidence"])
         first = process_proof["phases"][0]
         assert first["exit_code"] == 0 and first["process_exited"]
-        _assert_port_closed(args.api_port)
+        assert_port_closed(args.api_port)
         process_proof["listener_closed_between_processes"] = True
         snapshot_before = _saved_history_snapshot(database, evidence["runtime"])
         _write_json(root / "saved-history-before.json", snapshot_before)
 
         # BEFORE has been reaped, its API port is closed and only disk evidence
         # is transferred. AFTER creates a new app and browser in another PID.
-        after = _run_process_phase(args, "after", process_proof["phases"])
+        after = run_process_phase(args, "after", process_proof["phases"])
         second = process_proof["phases"][1]
         assert first["pid"] != second["pid"]
         assert os.getpid() not in (first["pid"], second["pid"])
         assert first["exited_monotonic"] <= second["started_monotonic"]
         assert second["exit_code"] == 0 and second["process_exited"]
-        _assert_port_closed(args.api_port)
+        assert_port_closed(args.api_port)
         evidence.update(after["evidence"])
         snapshot_after = _saved_history_snapshot(database, evidence["runtime"])
         _write_json(root / "saved-history-after.json", snapshot_after)
@@ -815,17 +719,15 @@ def _run_acceptance(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
-    parser.add_argument("--web-url", default=os.environ.get("PLAYER_PACKAGE_WEB_URL", "http://127.0.0.1:5173"))
-    parser.add_argument("--api-port", type=int, default=int(os.environ.get("PLAYER_PACKAGE_API_PORT", "8000")))
+    parser.add_argument("--web-url", type=web_origin, default=os.environ.get("PLAYER_PACKAGE_WEB_URL", "http://127.0.0.1:5173"))
+    parser.add_argument("--api-port", type=local_port, default=os.environ.get("PLAYER_PACKAGE_API_PORT", "8000"))
     parser.add_argument("--chromium", default=os.environ.get("CHROME_BIN"))
-    parser.add_argument("--phase", choices=("before", "after"), help=argparse.SUPPRESS)
     args = parser.parse_args()
     args.root = args.root.resolve()
     args.root.mkdir(parents=True, exist_ok=True)
-    if args.phase is not None:
-        _run_browser_phase(args)
-    else:
-        _run_acceptance(args)
+    if args.api_port == int(args.web_url.rsplit(":", 1)[1]):
+        parser.error("Use separate local ports for the API and Vite")
+    _run_acceptance(args)
 
 
 if __name__ == "__main__":

@@ -1,3 +1,92 @@
+# Saved-history executable acceptance — 12 December 2026 (unmerged candidate)
+
+This slice continues #2099 at
+`9223fd180fb2ee7d70f9c89209c4a69db0602873`, whose completed same-SHA collection
+48963101212 recorded 12 passed / 14 pending / 5 blocked. The integration base is
+`buuk 68b5da690a168493edf48e617c9918ead5cf940f` (#2093 merged).
+
+The next missing evidence is `history_scope_corruption`. Three existing
+contracts now form its executable plan: seven real HTTP/SQLite history cases,
+15 production service/repository/SQLite cases, and three HTTP source-lineage
+rejection cases, including a correctly rehashed self-cycle. All three are
+required. They retain 26 databases, including 150 actual Saves/151 revisions
+and four isolated long-lineage backup copies. Intentional corruption remains
+negative evidence; collection does not repair it.
+
+The existing calendar workflow reruns its previous nine components and fresh
+Windows bootstrap/browser/W30 baseline at the new SHA. The new guard tests
+protect exact negative selections and retained database multiplicities.
+No production code, existing production test or ordinary Fast CI is changed.
+
+This source checkpoint makes no new runtime PASS claim. If all current evidence
+validates, only the history row advances, yielding 13 passed / 13 pending /
+5 blocked. Whole-gate evidence remains incomplete and release approval false.
+The history components add no browser, process-restart, successful export or
+independent-recovery claim. Final results belong to the exact final PR head.
+
+See [the history execution map and evidence limits](docs/HISTORY_INTERNAL_ACCEPTANCE.md).
+The next unproven layer is complete §31.37 calendar semantics. FAX/ATP inputs,
+archive work #2055, manual-pair browser repair and reference Windows measurement
+remain with their owners. Merge and release approval remain Radim's decisions.
+
+# W80 and horizon executable acceptance — 12 December 2026 (unmerged candidate)
+
+This layer continues #2093 at
+`4178ef1f229bd039aa600a32c8e557fc63445804`, whose verified matrix is
+10 passed / 16 pending / 5 blocked. It integrates
+`buuk 674e17efc7ad745eba161169dca327fdcbaa6633` (#2078 merged).
+It adds exact command/input/artifact binding for the existing W80 worker,
+the independent 1,000-player Chromium scenario, and all 12 existing extension
+cases. The worker and final-week W80 SQLite artifacts are each reopened in two
+additional actual OS processes; the existing API fixtures' thread/app restarts
+remain identified separately.
+
+A dedicated workflow repeats the previous Windows bootstrap/browser/W30
+composition on the same candidate SHA, runs the nine Linux calendar components,
+and validates all raw evidence before composing a fresh matrix. It preserves
+ordinary Fast CI and all existing partial tools. Source/test contracts use
+synthetic inputs; the browser reaches S1W6, while the independent native worker
+covers the full remaining W80 year and rollover. Neither fixture is reference
+FAX or an imported ATP package.
+
+This source checkpoint makes no new runtime PASS claim. If all component proofs
+validate, only `w80` and `calendar_extension` can advance from the previous
+matrix; the complete calendar-semantics row and release gate remain incomplete.
+Failures retain their exact commands, inputs, logs and partial evidence. The
+known manual-pair browser blocker, reference Windows 4-core/8GB/SSD measurement,
+25 reference FAX seasons, two ATP seasons/eight Slams, full regression, export
+and independent recovery obligations are not cleared by this slice.
+
+See [the exact component map, execution and limitations](docs/CALENDAR_INTERNAL_ACCEPTANCE.md).
+Production authoring #2081, archive work #2055, FAX fixture #2084 and ATP #2064
+remain with their owners. Merge and release approval remain Radim's decisions.
+
+# W30 executable acceptance — 12 December 2026 (unmerged candidate)
+
+This slice continues #2087 at
+e599a29b6eefae7521d845b8a8607fd99f2e4746, including
+buuk 8d86164a658bda191a5a1391fe7c390316a2f3cc.
+The candidate also integrates buuk cdf0f832e8b98accaf49d9bae0df9054045fac52 (#2053's exact
+played-Edition auditor). Its command mapping now includes the reviewed plan;
+no FAX execution PASS follows from that merge.
+The previous exact-head matrix is 9 passed / 16 pending / 6 blocked.
+The new isolated W30 driver uses four players, actual sporting work and every
+observed week, explicit Saved W30, a cold process restart before Season
+Transition, Saved S2W1 and a second cold restart with materialized history/replay.
+
+tools.run_w30_acceptance composes that independently validated result with
+fresh execution of the previous Windows bootstrap and browser diagnostic at the
+same SHA. Its own workflow repeats the composition twice. New tooling tests
+remain focused; ordinary Fast CI and production tools stay unchanged. A W30
+PASS cannot certify reference FAX, imported ATP, browser authoring, endurance or
+the four-core/8GB/SSD Windows performance requirement. The whole release gate
+remains unapproved. No runtime PASS is asserted by this source checkpoint;
+actual results belong to the final workflow head and retained artifacts.
+
+See [the W30 contract, commands and evidence boundaries](docs/W30_INTERNAL_ACCEPTANCE.md).
+Production authoring #2081, archive work #2055 and FAX fixture #2084 remain with
+their respective owners.
+
 # Manual-pair browser evidence — 11 December 2026 (unmerged candidate)
 
 The next acceptance slice is stacked on #2078 at

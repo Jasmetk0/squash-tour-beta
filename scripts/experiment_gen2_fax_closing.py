@@ -23,16 +23,16 @@ from beta_engine.experiment_gen2.saved_rankings import SavedRankingSource, _Hist
 from beta_engine.experiment_gen2.season_archive import KEY, read_closing
 
 
-def seed(path, width):
+def seed(path, width, *, horizon=3, population=32):
     from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour, setup
     from tests.api.test_saved_revision_history_api import ApiServer
 
     if path.exists():
         raise FileExistsError(path)
     _deterministic_ids(f"experiment-gen2-closing-{width}")
-    clock = RunCalendar(width, 37 if width == 61 else 7, 2000, 3)
+    clock = RunCalendar(width, 37 if width == 61 else 7, 2000, horizon)
     with ApiServer(database_url=f"sqlite:///{path}") as server:
-        setup(server, clock, 32)
+        setup(server, clock, population)
         # Existing prospective Admin policy command, before switching to slots.
         for season, best in ((1, 1), (2, 2)):
             view = inspect(server)

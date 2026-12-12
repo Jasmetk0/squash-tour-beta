@@ -12,6 +12,7 @@ on:
       - 'tools/release_acceptance_matrix.json'
       - 'tests/tools/*calendar*.py'
       - 'docs/CALENDAR_INTERNAL_ACCEPTANCE.md'
+      - 'docs/HISTORY_INTERNAL_ACCEPTANCE.md'
   workflow_dispatch:
 
 permissions:
@@ -53,7 +54,7 @@ jobs:
           echo "$RUNNER_TEMP/calendar-guards-venv/bin" >> "$GITHUB_PATH"
       - name: Test selection, evidence validation and cold-process guards
         run: |
-          GITHUB_EVENT_NAME=internal_calendar_acceptance python -m pytest tests/tools/test_calendar_acceptance.py tests/tools/test_release_calendar_evidence.py tests/tools/test_release_calendar_restart.py tests/tools/test_release_calendar_baseline.py --maxfail=1 --durations=10 --junitxml="$RUNNER_TEMP/calendar-guards/junit.xml"
+          GITHUB_EVENT_NAME=internal_calendar_acceptance python -m pytest tests/tools/test_calendar_acceptance.py tests/tools/test_release_calendar_history.py tests/tools/test_release_calendar_evidence.py tests/tools/test_release_calendar_restart.py tests/tools/test_release_calendar_baseline.py --maxfail=1 --durations=10 --junitxml="$RUNNER_TEMP/calendar-guards/junit.xml"
       - name: Retain advisory analysis details for this and the preceding candidate
         if: always()
         timeout-minutes: 3
@@ -146,7 +147,7 @@ jobs:
           retention-days: 30
 
   calendar-api:
-    name: Calendar API / ${{ matrix.component }}
+    name: Calendar and history / ${{ matrix.component }}
     needs: guards
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -162,6 +163,9 @@ jobs:
           - extension-final-w61
           - extension-final-w80
           - extension-final-best-one
+          - history-api
+          - history-service
+          - history-source-guards
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

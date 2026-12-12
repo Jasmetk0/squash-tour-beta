@@ -13,6 +13,14 @@ matrix contracts with exact source/input/command evidence. Master §§6.10,
 31.37 and 31.41 and `PRE_ALPHA_TEST_POLICY.md` define the requirements.
 The complete calendar-semantics row and the whole release gate remain separate.
 
+## Saved-history continuation
+
+The next layer adds three separate history components and requires all 25
+existing cases before closing the history row. The original calendar contracts
+below remain unchanged. The shared workflow now executes 12 components:
+11 pytest jobs (38 cases) and one Chromium job, alongside the fresh Windows
+baseline. See [the exact history scope and evidence boundary](HISTORY_INTERNAL_ACCEPTANCE.md).
+
 ## Commands and immutable inputs
 
 Use a clean checkout at the exact full candidate SHA. Install the existing
@@ -41,7 +49,7 @@ test is not product execution evidence.
 
 ## Component map
 
-There are **13 existing production API test cases**: one W80 worker case and
+The calendar portion contains **13 existing production API test cases**: one W80 worker case and
 12 extension cases. Eight independent API jobs retain their existing original
 test assertions. The browser is a ninth component.
 
@@ -147,7 +155,7 @@ directory contains its `result.json` directly; the baseline contains its
 | --- | --- |
 | `w80: passed` | Both the exact worker/probe and 1,000-player browser contracts validated. |
 | `calendar_extension: passed` | All twelve extension cases and the W80 cold-process probe validated. |
-| Successful complete composition | 12 passed / 14 pending / 5 blocked at the new SHA. |
+| Successful complete composition, including the three history components | 13 passed / 13 pending / 5 blocked at the new SHA; runtime completion is required. |
 | Known manual-pair browser blocker | Still blocked until that production user flow is repaired and reaccepted. |
 | Layer and whole gate | Layer remains blocked; `gate.evidence_status=incomplete`; `release_approved=false`. |
 

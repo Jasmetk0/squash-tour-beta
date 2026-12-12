@@ -1,7 +1,7 @@
 {
   "schema_version": "prealpha_release_catalog.v1",
   "audit": {
-    "base_sha": "674e17efc7ad745eba161169dca327fdcbaa6633",
+    "base_sha": "68b5da690a168493edf48e617c9918ead5cf940f",
     "master_version": 90,
     "audited_at": "2026-12-12",
     "origin_base_sha": "b23afeb8f98c57fa02907094b2f16fa046cfddc5"
@@ -539,18 +539,49 @@
         [
           "{python}",
           "-m",
-          "pytest",
-          "-vv",
-          "--maxfail=1",
-          "tests/api/test_saved_revision_history_api.py"
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "history-api",
+          "--output",
+          "{output}/history-api"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "history-service",
+          "--output",
+          "{output}/history-service"
+        ],
+        [
+          "{python}",
+          "-m",
+          "tools.run_calendar_acceptance",
+          "--expected-sha",
+          "{sha}",
+          "--component",
+          "history-source-guards",
+          "--output",
+          "{output}/history-source-guards"
         ]
       ],
       "inputs": [
-        "Disposable original and fork Saved fixtures; source identities and immutable hashes"
+        "Exact pinned source/helper copies for 7 HTTP history, 15 production application/SQLite and 3 HTTP source-lineage rejection cases; immutable input.json identity and configuration.",
+        "26 retained disposable SQLite files: 7 history API fixtures, 15 service-case fixtures plus one 151-revision source, and 3 corrupt source fixtures. Intentional negative corruption is preserved.",
+        "Exact selected node IDs and zero-skip JUnit, command logs, SHA, actual environment, elapsed time and hashed artifact inventory."
       ],
-      "scope": "Historical branch reachability, fail-closed lineage/hash/scope checks and restore; complements positive bootstrap equality.",
+      "scope": "Historical Branch reachability; fail-closed lineage/hash/scope checks; non-mutating reads; explicit restore and ranking guards. Source-cycle rejection is exercised through export preview without writes.",
       "limitations": [
-        "The six-stage bootstrap verifies positive persistence only; it does not replace this negative history suite."
+        "All three independently validated components must pass on the same SHA. Seven history API cases alone do not satisfy the lineage/identity/read-only scope.",
+        "Service/repository integration is distinct from HTTP. These history components add no OS-process restart, Chromium or independent archive recovery claim.",
+        "HTTP codes and state assertions are evidenced by exact executed pytest cases and retained source/JUnit, not a separately captured HTTP response transcript.",
+        "Correctly rehashed source cycles are rejected by export preview; this does not certify every endpoint, successful export scope or the whole calendar/release gate.",
+        "The complete required SQLite inventory includes intentionally corrupted post-test states. Evidence collection must not repair or normalize them."
       ],
       "blockers": []
     },

@@ -17,7 +17,8 @@ SHA = "a" * 40
 
 
 def test_plan_preserves_exact_worker_browser_and_extension_obligations():
-    api = [node for part in COMPONENTS.values() for node in part["selectors"]]
+    api = [node for part in COMPONENTS.values()
+           if part["row_id"] in {"w80", "calendar_extension"} for node in part["selectors"]]
     assert len(api) == len(set(api)) == 13
     assert len(ROW_COMPONENTS["w80"]) == 2
     assert sum(len(COMPONENTS[key]["selectors"])
@@ -74,7 +75,7 @@ def test_completed_collection_keeps_browser_blocker_and_release_unapproved(tmp_p
     assert run.finish() == 0
     result = json.loads((run.output / "result.json").read_text())
     assert result["status_counts"] == {
-        "passed": 12, "pending": 14, "blocked": 5, "failed": 0, "running": 0}
+        "passed": 13, "pending": 13, "blocked": 5, "failed": 0, "running": 0}
     assert result["layer_status"] == "blocked"
     assert result["gate"]["evidence_status"] == "incomplete"
     assert result["release_approved"] is False

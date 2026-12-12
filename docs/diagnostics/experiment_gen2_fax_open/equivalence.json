@@ -1,0 +1,407 @@
+{
+  "matches": {
+    "count": 313,
+    "fingerprint": "8302b3191c9569aacb78849baf2cb99d925389799382f210b4e58aae1f988e1a",
+    "rallies": 17360
+  },
+  "matches_sha256": "e6a5e86589eb20544164c09a97f172aaeb5867dc80c9da944233c80d9eccd1d4",
+  "phases": [
+    {
+      "end": {
+        "cp": "f68cc5f68d3ce1373bfeb8c6154972f16083b31dbb4147c7e9aaf67e3f593e72",
+        "matches": null,
+        "revision": "g2-drive-000114",
+        "root": "95be0447148d7e1992202044ae3db2b803945afe3fe6d4d71aa85212c9b97834",
+        "tour": "50751ff878810dacb9c23dc77ea34600c605d09333f7f97e243df89a0fa42400",
+        "week": 14
+      },
+      "open": 2.66769,
+      "phase": "guard",
+      "rejected": {
+        "opt-out": "FAX scope ends at W14 and requires a Saved week before transition",
+        "stale-source": "Stale, duplicate or closed FAX source"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "0e26301ff7358e1718bfaeb6eef439f58cffb057ab81b5c66b0704e493962a86",
+        "matches": null,
+        "revision": "g2-drive-000115",
+        "root": "51b2ef800789cef2845847e02b8c1a4ce60228dd6b64f00e8ef51b66b01f0e5f",
+        "tour": "fa286cb3a30dbb0ab48e72947eb9ef889cb6ae16bae0fc6af4d2d0d4b6226424",
+        "week": 15
+      },
+      "open": 1.79287,
+      "phase": "w15",
+      "rejected": {
+        "stale-source": "Stale, duplicate or closed FAX source"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "0e26301ff7358e1718bfaeb6eef439f58cffb057ab81b5c66b0704e493962a86",
+        "matches": null,
+        "revision": "g2-drive-000116",
+        "root": "6d41bd22879e578c10f7d00514aa661f00c8746056291b1026592d9dbc01361e",
+        "tour": "b78f80c3baf3d5c593abb389fedc44a2180c29ee9d16ea77dc48a33e631238e0",
+        "week": 15
+      },
+      "open": 1.44404,
+      "phase": "qualify",
+      "rejected": {
+        "changed-w14": "FAX Direct differs from the original Main close",
+        "duplicate-main": "Repeated Main or Q application",
+        "expected_checkpoint_fingerprint": "Stale, duplicate or closed FAX source",
+        "expected_tour_fingerprint": "Stale, duplicate or closed FAX source",
+        "skip-qualification": "Missing reviewed FAX stage before transition",
+        "stale-preview": "Stale FAX confirmation",
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again",
+        "wrong-wc": "WC decision differs from the reviewed reserve order"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "bed6e163cc1f1b43e4a1a82dfa7683dfedd2eba7fbd1ad6ec476180df615c7d5",
+        "matches": null,
+        "revision": "g2-drive-000117",
+        "root": "ff162609f6ef460ffe753f7cb50c125dabd16be8a5aa6e1062ee6d4fbb82be95",
+        "tour": "520708844add832212a476201dba0701bbb11dab22c8d55a9849c2097054ca24",
+        "week": 16
+      },
+      "open": 1.37708,
+      "phase": "w16",
+      "rejected": {
+        "stale-source": "Stale, duplicate or closed FAX source"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "cbae0884d8b347b6781ab057ac386c4fc22d48141b53a17d5efbeb99894c9825",
+        "matches": null,
+        "revision": "g2-drive-000118",
+        "root": "9c91568a6719393976a24465617e5823ba5e94d351755bc079528a011c636bb4",
+        "tour": "667f6db272592de1a2b824dd3066311bee84c45c53648ec7a6e32de3dc69e66f",
+        "week": 17
+      },
+      "open": 1.34796,
+      "phase": "w17",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "7318cd341d015c982ed1e409a5617532fd7518876eedd24f3334ad1f645a36c9",
+        "matches": null,
+        "revision": "g2-drive-000119",
+        "root": "7fafb0aa9039ab3fb18391f06c9bf6bad64f100a7821ac2de108de9730ba60b9",
+        "tour": "8af222a52e7eeaef26ead659277f8e49925a9687c052fef8dd084a60c6a67ccf",
+        "week": 18
+      },
+      "open": 1.39527,
+      "phase": "w18",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "2782184b9fb56cc2a30698d52ac0d1de4f29606c817a867adefa01b06463bc10",
+        "matches": null,
+        "revision": "g2-drive-000120",
+        "root": "4ee6d18154469247b56a7f21dff6ce4a065637f0765af80d1d80c0fe7ae4c5ca",
+        "tour": "8b04ed42d1b158154c4f8255d852dda9095fbf72465f08596e4cbe022b7a97f6",
+        "week": 19
+      },
+      "open": 1.47575,
+      "phase": "w19",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "2782184b9fb56cc2a30698d52ac0d1de4f29606c817a867adefa01b06463bc10",
+        "matches": null,
+        "revision": "g2-drive-000121",
+        "root": "03694648a406d2645457b3af6ed2df288e69baa28cbab2fecb83e35c1a6850ad",
+        "tour": "b598bab5867e870b01d092cdcf6fa5d5e5c336841d5ec838cfc87734c5f26922",
+        "week": 19
+      },
+      "open": 1.50253,
+      "phase": "draw",
+      "rejected": {
+        "before-draw": "Adoption requires the committed W19 draw revision",
+        "stale-preview": "Stale FAX confirmation",
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "2782184b9fb56cc2a30698d52ac0d1de4f29606c817a867adefa01b06463bc10",
+        "matches": null,
+        "revision": "g2-drive-000122",
+        "root": "5aca343dab8cc681d1ed93f44dc230777e9c9b509b85d60b332add4c17a7ca95",
+        "tour": "420766ee7a98c698a949230f751b7fdf57436d48a9c8ea4bfe9ed94c11b20d89",
+        "week": 19
+      },
+      "open": 1.49472,
+      "phase": "adopt",
+      "rejected": {
+        "altered-direct": "FAX input differs from its Saved revision",
+        "changed-wc": "FAX input differs from its Saved revision",
+        "partial-save": "Save the complete set of adoptions together against the draw HEAD",
+        "skip-adoption": "Each Saved FAX draw must be adopted before W20",
+        "stale-preview": "Stale FAX confirmation",
+        "stale-source": "Stale, duplicate or closed FAX source",
+        "w12-as-w19": "FAX source must be the exact draw Save",
+        "wrong-plan": "Saved Draw adoption differs from its authenticated source or schedule",
+        "wrong-ranking": "FAX input differs from its Saved revision"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "e9db160877b386353b493e76725b79e10441c2749da118b543a3332c64fade36",
+        "matches": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "revision": "g2-drive-000123",
+        "root": "d4676f468b74f64d52991b79aecca6a9844d2bf68299c655e439bccd8a2bff83",
+        "tour": "468c702890e8b827053bb5cff1f6306744c9a171c402c8f8033e8ceeab9e6ab0",
+        "week": 20
+      },
+      "open": 1.66034,
+      "phase": "w20",
+      "rejected": {
+        "stale-source": "Stale, duplicate or closed FAX source"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "08bec929818ad45784294241e6a2b7e770235aa8115bd923401fd9cd0eb5b6e4",
+        "matches": "78cabe25f8828efe77a76ff17cbb7419f7022bf8af708efb171a2c7d18178776",
+        "revision": "g2-drive-000124",
+        "root": "c0371d49faebca26d25f575a00523c59af3d0eb7f9bd92ebad0183c7f535aad7",
+        "tour": "fcb2b41fa5e0b1272a8c38a9b3ef1bf752908bf156e01e9217c1c05a847009a7",
+        "week": 20
+      },
+      "open": 1.52941,
+      "phase": "first",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "87e54cd01f219586ef779a804c4dd9bb1b2d7957537ddd4831705c17c91d20b0",
+        "matches": "751e0720e21b5f985a670dc12452a9c8ad1790eeca3725db906aa8a56597c9ab",
+        "revision": "g2-drive-000125",
+        "root": "229792be66c6433d58a6c9c7e49861747fa21d0a3ee852ca7366e0fea7ffbb8a",
+        "tour": "1de435dec15a24f608e4c7b7b2665cb1737c8cc18edff555fe2280e1e4c2b08a",
+        "week": 20
+      },
+      "open": 1.95707,
+      "phase": "slot-1",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "778e745351f785d5d70895cd7ac3ae305e115c48528b59b2105e5aab1c3081b4",
+        "matches": "938a5a36248fdfb721f0a375ea4aed76ea919f8f924486be27d9d4ec22b29ddb",
+        "revision": "g2-drive-000126",
+        "root": "da865f3c7034c858dd164d1dcf217fae470ac8190454b53885b195323a4bfb1d",
+        "tour": "5d98c5ede4b9c63ac2bfe416b601940b36eb074d1df6227cc74af12048083006",
+        "week": 20
+      },
+      "open": 2.28395,
+      "phase": "slot-2",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "5b9d18d1d07c1d77e25fd2e23d510870941474b0f70e87ef4c7bfe3c6dbeadc6",
+        "matches": "99944866003e94604554f821e0bc9c8dccdcce2aa946ccd9ea61859aa7ebecab",
+        "revision": "g2-drive-000127",
+        "root": "cb4142fbb0df44f6dbdd2190a744ac26500c6033a6a79bce1b86a24cb1f81f31",
+        "tour": "ff1fc794fd831cb4b02f59943eb652a8ffea197411d0b4fcba21b904d9fd71a6",
+        "week": 20
+      },
+      "open": 3.44807,
+      "phase": "slot-3",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "ff43ea046b418be89bf8df8a3535ddb30bcfc9feba1ba7a6fa579756a4375884",
+        "matches": "9c79117322b06257e1edecc0cee1f5fb1e2fc837bc94fa424114a9c9f81d3a69",
+        "revision": "g2-drive-000128",
+        "root": "f53900d8bd1f3026654155cb49b8b72c01413a2a036a2c8bc3956e15f80e1ef0",
+        "tour": "e2c9cd54ff2105dcb5abc3437f24df05227cb7d1165bb040dd8aa44df62eb00a",
+        "week": 20
+      },
+      "open": 4.21292,
+      "phase": "slot-4",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "cd8c598c2830e1ad03bbe2811b68bd0a927b1bda70b4969d6d2053bcc4ddd079",
+        "matches": "d8828efcdb5fbd1183b655c4332495e5c2d543e1b5eb753c523b799772543e32",
+        "revision": "g2-drive-000129",
+        "root": "b2b84818cb840ae5fa2a532c1da907cce4a11356375e72654fbebd2ff8b55e77",
+        "tour": "cf4ab64e453b20c36c85e40d0e6c5a10e4ac30de82f083b980fd81212c43dfee",
+        "week": 20
+      },
+      "open": 6.06437,
+      "phase": "slot-5",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "0c8d95c080b9362d1f89ff1e06f9a0781b20b3694fa3c3cce6a8f81fc3fdc373",
+        "matches": "76b14624090d2407a84c67378b6f3048025e8d2c6f6d63315e446ea783ad6f85",
+        "revision": "g2-drive-000130",
+        "root": "e55984d4a7126e0bb0b9e2ba6eba101d55091920b6995cf6a56e4e8458e32976",
+        "tour": "0bcb5011b5d1845126116c0bf274b2b7d35d8a30256e15aa9cd5026f94c6aad4",
+        "week": 20
+      },
+      "open": 7.81635,
+      "phase": "slot-6",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "861072ead093179bdf86159a39f8d8d0ccf56ea96a799400aca478e89ce78e78",
+        "matches": "c49301e6db6d765af7c17914ee86004b62339e2fcaf4918a96093e34879b262b",
+        "revision": "g2-drive-000131",
+        "root": "9a4d70291534321f558d6aa2e61e9959d2278a2b96cb47ed531f8dccca83958c",
+        "tour": "198ed218eb9cfcb2dda27edd8b6ed41c8b215e8fd2f7e20c133063cd01eaaa37",
+        "week": 20
+      },
+      "open": 7.75946,
+      "phase": "slot-7",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "57400b9dee784beb52806ac72aaaea21c4ffad2c088368363aab5d6635d0879d",
+        "matches": "6ef7b4a0f224a2bea123bc6323507403c5815da7d84e22d60a7336dad3d5056b",
+        "revision": "g2-drive-000132",
+        "root": "b4bad780c0be84ba9c4c3188b331f6c6b11ba5aabd133f1e2bda9d1b13420cfe",
+        "tour": "dfd645e1b1ef883ce6141d28e4c5e2bc507e63afbb2e64294b3cfd4d1c7fde5f",
+        "week": 20
+      },
+      "open": 8.03877,
+      "phase": "slot-8",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "57400b9dee784beb52806ac72aaaea21c4ffad2c088368363aab5d6635d0879d",
+        "matches": "6ef7b4a0f224a2bea123bc6323507403c5815da7d84e22d60a7336dad3d5056b",
+        "revision": "g2-drive-000133",
+        "root": "c4bffdd4e19499631335f6ee9d6bb8c51a3eaaa9f1c9948561ecccf81fd62103",
+        "tour": "e8ef2e53b13bef539a5271afa36d80a6bf74dc986f9e72d335ea1732df9a411e",
+        "week": 20
+      },
+      "open": 8.24539,
+      "phase": "confirm-026",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "57400b9dee784beb52806ac72aaaea21c4ffad2c088368363aab5d6635d0879d",
+        "matches": "6ef7b4a0f224a2bea123bc6323507403c5815da7d84e22d60a7336dad3d5056b",
+        "revision": "g2-drive-000134",
+        "root": "c9918a2ac75de6020db464d4bd20692524387000b70976eb3421a85aa4eb4ea8",
+        "tour": "d2adde57a0e2e1821181770524e16229fb9b936dd9983229a7ecf14727529529",
+        "week": 20
+      },
+      "open": 8.30469,
+      "phase": "confirm-027",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "08eeef982dfaf36fcfe43e9a74dbd81f3c5f5fad2464f4dbd359d600e76ec8e0",
+        "matches": null,
+        "revision": "g2-drive-000135",
+        "root": "923bdd239f663453d07e4762ebd4b045b204be0b88d70d636475612fa8498efb",
+        "tour": "3e5572b04c16bca740f310e3d69229ffe16184ea1474933615a493ee1cb14855",
+        "week": 21
+      },
+      "open": 8.37643,
+      "phase": "publish",
+      "rejected": {
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    },
+    {
+      "end": {
+        "cp": "08eeef982dfaf36fcfe43e9a74dbd81f3c5f5fad2464f4dbd359d600e76ec8e0",
+        "matches": null,
+        "revision": "g2-drive-000135",
+        "root": "923bdd239f663453d07e4762ebd4b045b204be0b88d70d636475612fa8498efb",
+        "tour": "3e5572b04c16bca740f310e3d69229ffe16184ea1474933615a493ee1cb14855",
+        "week": 21
+      },
+      "open": 1.59796,
+      "phase": "audit",
+      "rejected": {
+        "overrun": "FAX scope ends at W21 and requires a Saved week before transition",
+        "stale-source": "Source HEAD or sporting/Tour input changed; Save and review again"
+      },
+      "same_as_2136_excluding_measurements": true
+    }
+  ],
+  "replay": {
+    "anchor": "not-used",
+    "head": "g2-drive-000135",
+    "revisions": 125,
+    "started_at": "saved-revision-b767d57f43ed5675a911b787a4541d5f",
+    "steps": 171
+  },
+  "replay_seconds": 117.15392,
+  "w14_sqlite_sha256": "9d237cd0a393362bbdf221416310273744a2d5cb66a23bb050944e45808a210a",
+  "w21_sqlite_sha256": "1f0f54bacb17b6c55fd725b6c4ced4d4de212bd51d4538e7318fc80d7a4beacd"
+}

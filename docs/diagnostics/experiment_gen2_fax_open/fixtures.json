@@ -1,0 +1,34 @@
+{
+  "before-last": {
+    "bytes": 63926272,
+    "checkpoint": "861072ead093179bdf86159a39f8d8d0ccf56ea96a799400aca478e89ce78e78",
+    "revision": "g2-drive-000131",
+    "root": "9a4d70291534321f558d6aa2e61e9959d2278a2b96cb47ed531f8dccca83958c",
+    "sha256": "a9476d70f1c6957ae442bd60c882dc372301bf5979662b027d094ce266849c41",
+    "tour": "198ed218eb9cfcb2dda27edd8b6ed41c8b215e8fd2f7e20c133063cd01eaaa37"
+  },
+  "before-publish": {
+    "bytes": 64430080,
+    "checkpoint": "57400b9dee784beb52806ac72aaaea21c4ffad2c088368363aab5d6635d0879d",
+    "revision": "g2-drive-000134",
+    "root": "c9918a2ac75de6020db464d4bd20692524387000b70976eb3421a85aa4eb4ea8",
+    "sha256": "a6928cdf23a8a909904516cdd8dc62da445071bcfd6a46ca3bafc5b0bd98b9a5",
+    "tour": "d2adde57a0e2e1821181770524e16229fb9b936dd9983229a7ecf14727529529"
+  },
+  "start": {
+    "bytes": 53858304,
+    "checkpoint": "e9db160877b386353b493e76725b79e10441c2749da118b543a3332c64fade36",
+    "revision": "g2-drive-000123",
+    "root": "d4676f468b74f64d52991b79aecca6a9844d2bf68299c655e439bccd8a2bff83",
+    "sha256": "372a18edbb34b6455850583fd79020aeb3936e4d0dd8b35bfa97e77322cdd992",
+    "tour": "468c702890e8b827053bb5cff1f6306744c9a171c402c8f8033e8ceeab9e6ab0"
+  },
+  "w21": {
+    "bytes": 65916928,
+    "checkpoint": "08eeef982dfaf36fcfe43e9a74dbd81f3c5f5fad2464f4dbd359d600e76ec8e0",
+    "revision": "g2-drive-000135",
+    "root": "923bdd239f663453d07e4762ebd4b045b204be0b88d70d636475612fa8498efb",
+    "sha256": "fbb478190799e0c396aca0e0692a7a5552b8ce6a4238eb13b9be524a19bbd7fc",
+    "tour": "3e5572b04c16bca740f310e3d69229ffe16184ea1474933615a493ee1cb14855"
+  }
+}

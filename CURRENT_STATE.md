@@ -24,7 +24,10 @@ Lab results never enter the Run.
 The native Saved FAX path still requires Qualification. The input profile
 reports `FAX_FINALS_MAIN_ONLY_UNSUPPORTED` independently of the W1 restriction.
 The [verification commands](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md#run-exact-w61-verification-after-shared-adoption)
-require an already adopted v10 or v11 checkpoint. A separate W4 HTTP control
+require an already adopted v10 or v11 checkpoint. After the S2 W2 restart
+the verifier rechecks the frozen field in four Saved revisions and compares
+the signed season's player awards, appearances and closing ranking with the
+Tour evidence. A separate W4 HTTP control
 plays seven matches, confirms once under retry, saves, restarts, checks eight
 S2 W1 awards, replays all matches and checks S2 W2 for duplicates.
 Native W61 Finals and the full reference season remain unplayed.

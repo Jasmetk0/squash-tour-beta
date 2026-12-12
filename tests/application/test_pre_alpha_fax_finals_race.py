@@ -44,9 +44,12 @@ from beta_engine.infrastructure.db.tournament_topology_authority import Tourname
 from tests.application.test_pre_alpha_fax_acceptance_calendar_source import _source
 from tests.application.test_world_tour_finals_race_projection import cutoff_publication, source, transition
 from tests.infrastructure.test_finals_entry_field_authority_bridge import database as finals_db
+from tests.support.fax_finals_acceptance import check_season_awards
 from tests.support.fax_finals_lab import check_best_15, play_restored_draw
 from tests.support.fax_reference import fax_finals_plan
-from tests.support.verify_saved_fax_finals import direct_winners, read_field, replay_replacements
+from tests.support.verify_saved_fax_finals import (
+    check_preserved_field, direct_winners, read_field, replay_replacements,
+)
 
 pytestmark = pytest.mark.pr_critical
 
@@ -365,8 +368,10 @@ def test_restored_finals_draw_plays_seven_lab_matches_and_displaces_one_best15_r
     # second physical SQLite file restored solely from the serialized component.
     after = _restore_in_empty_database(tmp_path, before)
     assert after == before == _capture(finals_db)
-    reopened = read_field(after, **params)
-    assert reopened == restored
+    reopened = check_preserved_field(after, restored, **params)
+    different = (source.model_copy(update={"finals_race_snapshot_fingerprint": "0" * 64}), draw, restored[2])
+    with pytest.raises(AssertionError, match="differs from the frozen source"):
+        check_preserved_field(after, different, **params)
     assert play_restored_draw(*reopened) == (played, awards)
     check_best_15(reopened[2], awards, roster=roster)
 
@@ -404,3 +409,52 @@ def test_rejects_missing_late_or_wrong_branch_direct_evidence(tmp_path):
     sources[0].binding.branch_id = "unrelated"
     with pytest.raises(ValueError, match="scope mismatch"):
         _selection(plan, inputs, race, sources)
+
+
+def test_signed_awards_reconcile_two_editions_and_do_not_mix_in_next_season():
+    def edition(event, season):
+        return {
+            "edition": {"edition_id": event, "week": {"season_index": season}},
+            "tournament_fingerprint": event + "-hash", "result_confirmed": True,
+        }
+
+    def result(event, pid, main, qualification=0):
+        return {"edition_id": event, "player_id": pid, "main_points": main,
+                "qualification_points": qualification}
+
+    view = {
+        "state": {"editions": [edition("gold", 0), edition("finals", 0), edition("next", 1)]},
+        "edition_evidence": {
+            "gold": {"results": [result("gold", "A", 80, 40), result("gold", "B", 0, 20)]},
+            "finals": {"results": [result("finals", "A", 1800), result("finals", "C", 1100)]},
+            "next": {"results": [result("next", "A", 900)]},
+        },
+    }
+    signed = {
+        "completed_edition_count": 2,
+        "editions": [{"edition_id": eid, "source_tournament_fingerprint": eid + "-hash"}
+                     for eid in ("gold", "finals")],
+        "players": [
+            {"player_id": "A", "awarded_points": 1920, "edition_appearances": 2},
+            {"player_id": "B", "awarded_points": 20, "edition_appearances": 1},
+            {"player_id": "C", "awarded_points": 1100, "edition_appearances": 1},
+        ],
+    }
+    check_season_awards(view, signed)
+    shifted = deepcopy(signed)
+    shifted["players"][0]["awarded_points"] -= 40
+    shifted["players"][1]["awarded_points"] += 40
+    with pytest.raises(AssertionError):
+        check_season_awards(view, shifted)
+    for damage in ("extra", "stale", "appearance", "missing"):
+        changed = deepcopy(signed)
+        if damage == "extra":
+            changed["players"].append(changed["players"][0])
+        elif damage == "stale":
+            changed["editions"][1]["source_tournament_fingerprint"] = "previous-draw"
+        elif damage == "appearance":
+            changed["players"][0]["edition_appearances"] = 1
+        else:
+            changed["players"].pop(1)
+        with pytest.raises(AssertionError):
+            check_season_awards(view, changed)

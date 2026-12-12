@@ -194,10 +194,11 @@ def check_source(tour, view, version):
     assert event.model_dump(mode="json") == binding["source_event"]
     assert authority["edition"]["announcement_week"]["week"] == plan.planned_announcement().week
     assert event.event_level_overrides[FINALS_KEY] == fax_finals_plan()
-    source, draw, bracket = read_field(
-        saved.payload, run=tour.run, branch=tour.branch, version=version,
+    params = dict(
+        run=tour.run, branch=tour.branch, version=version,
         calendar_fingerprint=calendar.content_fingerprint, direct_entry_winners=direct_winners(view, plan),
     )
+    source, draw, bracket = read_field(saved.payload, **params)
     assert binding["draw_input"] == source.model_dump(mode="json")
     assert authority["draw"] == draw.model_dump(mode="json")
     assert authority["edition"]["point_table"] == bracket.table
@@ -206,7 +207,14 @@ def check_source(tour, view, version):
     assert authority["edition"]["ranked"] is True and not schedule["qualification"]
     assert len(schedule["main"]) == 3 and sorted(set(schedule["main"])) == schedule["main"]
     assert authority["edition"]["start_slot"] == schedule["main"][0]
-    return bracket, revision, source.fingerprint, draw.fingerprint
+    return (source, draw, bracket), revision, params
+
+
+def check_preserved_field(payload, expected, **params):
+    """Later revisions must still carry the same cut, selections, reserve history and Draw."""
+    actual = read_field(payload, **params)
+    assert actual == expected, "Saved Finals field differs from the frozen source"
+    return actual
 
 
 def verify(database: Path, *, run: str, branch: str, head: str, version: str):
@@ -222,14 +230,32 @@ def verify(database: Path, *, run: str, branch: str, head: str, version: str):
         with ApiServer(database_url=db) as server:
             tour = EvidenceTour(server, run, branch)
             view = tour.saved(head)
-            bracket, source_id, inputs, draw = check_source(tour, view, version)
+            frozen, source_id, params = check_source(tour, view, version)
+            inputs, draw, bracket = frozen
             confirmed = play_and_confirm(tour, view, bracket)
         published, later = publish_and_reopen(db, bracket, confirmed)
+        # Reopen the last Save and read historical revisions from SQLite, not the
+        # objects retained by a previous server. A later result must not alter Race.
+        with ApiServer(database_url=db) as server:
+            tour = EvidenceTour(server, run, branch)
+            last = tour.saved(later["saved_head_revision_id"])
+            assert last["state"] == later["state"] and last["edition_evidence"] == later["edition_evidence"]
+            revisions = [v["saved_head_revision_id"] for v in (view, confirmed, published, last)]
+            assert len(set(revisions)) == 4
+            for revision in revisions:
+                assert tour.repo.verify_branch_saved_revision_hash(revision_id=revision)
+                saved = tour.repo.get_branch_saved_revision(revision_id=revision)
+                assert saved.branch_id == branch
+                check_preserved_field(saved.payload, frozen, **params)
         evidence = published["edition_evidence"][bracket.event]
         return {
             "schema_version": "fax_finals_acceptance.v1", "run_id": run, "branch_id": branch,
             "edition": bracket.event, "variant": version, "draw_revision": source_id,
-            "input_fingerprint": inputs, "draw_fingerprint": draw, "start_revision": head,
+            "input_fingerprint": inputs.fingerprint, "draw_fingerprint": draw.fingerprint, "start_revision": head,
+            "race_fingerprint": inputs.finals_race_snapshot_fingerprint,
+            "selection_fingerprint": inputs.finals_participant_selection_fingerprint,
+            "withdrawn_player_ids": list(inputs.withdrawn_player_ids),
+            "field_checked_revisions": revisions,
             "confirmed_revision": confirmed["saved_head_revision_id"],
             "publication_revision": published["saved_head_revision_id"],
             "follow_up_revision": later["saved_head_revision_id"],

@@ -1,9 +1,12 @@
 """Shared inspection of an eight-player knockout. The Saved FAX entry point is stricter."""
 
+from collections import Counter
 from dataclasses import dataclass
+import json
 from urllib.parse import quote
 
 from beta_engine.application.calendar_continuation_service import CalendarContinuationService
+from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
 from tests.api.test_native_fork_public_continuation import Tour
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 
@@ -139,11 +142,48 @@ class EvidenceTour(Tour):
         return self.saved(self.save()["revision_id"])
 
 
+def check_season_awards(view, signed):
+    """Season awards include uncounted results and Q points. Reconcile each player separately."""
+    expected = Counter()
+    appearances = Counter()
+    confirmed = {}
+    for authority in view["state"]["editions"]:
+        edition = authority["edition"]
+        if edition["week"]["season_index"] != 0 or not authority["result_confirmed"]:
+            continue
+        event = edition["edition_id"]
+        assert event not in confirmed and authority["tournament_fingerprint"]
+        confirmed[event] = authority["tournament_fingerprint"]
+        seen = set()
+        for result in view["edition_evidence"][event]["results"]:
+            pid = result["player_id"]
+            assert result["edition_id"] == event and pid not in seen
+            seen.add(pid)
+            expected[pid] += result["main_points"] + result["qualification_points"]
+            appearances[pid] += 1
+    assert len(signed["editions"]) == signed["completed_edition_count"] == len(confirmed)
+    assert {e["edition_id"]: e["source_tournament_fingerprint"] for e in signed["editions"]} == confirmed
+    players = signed["players"]
+    assert len(players) == len(expected)
+    assert {p["player_id"]: p["awarded_points"] for p in players} == dict(expected)
+    assert {p["player_id"]: p["edition_appearances"] for p in players} == dict(appearances)
+
+
 def _signed(tour, view, event, width):
     status, summary = _request("GET", tour.url + "/seasons/0")
     assert status == 200 and summary["saved_head_revision_id"] == view["saved_head_revision_id"]
     signed = summary["selected"]
-    assert signed["weeks_per_season"] == width
+    assert signed["weeks_per_season"] == width and signed["season_index"] == 0
+    assert signed["source_tour_fingerprint"] == view["tour_fingerprint"]
+    check_season_awards(view, signed)
+    closing, = (r for r in view["state"]["rankings"] if r["week"] == {"season_index": 0, "week": width})
+    snapshot = CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(closing))
+    assert signed["last_week_published_ranking"] == {
+        "week": width, "source_fingerprint": snapshot.fingerprint,
+        "top_players": [
+            {"player_id": r.player_id, "rank": r.rank, "points": r.points} for r in snapshot.rows[:10]
+        ],
+    }
     (record,) = (row for row in signed["editions"] if row["edition_id"] == event)
     assert record["week"] == width
     assert record["source_tournament_fingerprint"] == _authority(view, event)["tournament_fingerprint"]

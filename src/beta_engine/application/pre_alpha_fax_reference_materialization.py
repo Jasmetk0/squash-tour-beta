@@ -71,8 +71,8 @@ class PreAlphaFaxReferenceRequest(BaseModel):
     best_n: int = Field(default=15, ge=1)
     automatic_retirement_age: int = Field(default=46, ge=16, le=120)
 
-    opening_plan: dict[str, JsonValue] | None = None
     finals_plan: FaxReferenceFinalsPlan | None = None
+    opening_plan: dict[str, JsonValue] | None = None
 
     @model_serializer(mode="wrap")
     def serialize_request(self, handler):

@@ -147,18 +147,28 @@ review the source check with its owner.
    all eight Finals results inside Best N. Exclusion fails this check.
 4. Reopen SQLite in a fresh API server. Verify the Saved revision, tournament
    fingerprint, entire ranking history and seven exact MatchEngine replays.
-   Advance to S2 W2 to detect a repeated publication. Finally compare the
-   signed S1 champion and finalist to the verified match results.
+   Advance to S2 W2 to detect a repeated publication. Compare the signed
+   S1 champion and finalist to the verified matches. Reconcile all signed
+   Edition fingerprints, appearances and player award totals with confirmed
+   S1 results, including the Qualification share exactly once. Check that
+   the closing ranking still refers to W61 after the rollover.
+5. Restart again after the S2 W2 Save. Reopen the four distinct revisions
+   for the adopted Draw, confirmation, S2 W1 and S2 W2. Verify each hash
+   and reconstruct the selection and Draw using the original W60 Race and
+   direct winners. A missing or changed source fails acceptance even if
+   the champion, point totals and latest ranking all agree.
 
 **Integration risk for Work.** On the reviewed tree,
 `calendar_global_slot_service.py` serializes canonical v2 ranking awards
 with `ranking_points_awarded`. The season summary reads `main_points`
-from each prepared award. Verify this projection on the first real v10/v11
-receipt. The W4 control uses the ordinary award format. The final signed
-summary assertion remains separate from the earlier ranking checks.
+from each prepared award. #2090 addresses this difference in a separate
+branch. The W4 control uses the ordinary award format. Keep the final signed
+summary assertions separate from the earlier ranking checks.
 
 Only a successful invocation prints a JSON receipt for its own variant.
-Derived revision IDs describe the temporary run. Keep receipts with the
+The receipt identifies the Race, selection, withdrawals and four revisions
+checked for the same field. Derived revision IDs describe the temporary
+run. Keep receipts with the
 input heads and tested code SHA. A missing bridge or input is an outstanding
 test. The profile blocker stays in place until the integration is proven.
 

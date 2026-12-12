@@ -404,8 +404,8 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
     assert report["coverage_complete"] is True
     assert report["required_country_count"] == 250
     assert report["authored_rating_count"] == 108_000
-    assert report["observation_dataset_count"] == (318 if world_id == "fifa_earth" else 488)
-    assert report["observation_record_count"] == (2081 if world_id == "fifa_earth" else 1039)
+    assert report["observation_dataset_count"] == (319 if world_id == "fifa_earth" else 488)
+    assert report["observation_record_count"] == (2085 if world_id == "fifa_earth" else 1039)
     assert report["realism_validated"] is False
 
     built_registry = WorldPackageRegistryService(world_packages_root=tmp_path)
@@ -419,6 +419,20 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
     ]
 
     distributed_root = Path("config/world_packages") / world_id
+    if world_id == "fifa_earth":
+        # Rebuild the touched package files, including the project-prior manifest.
+        # The installed model uses its original filename; the builder uses model_id.
+        for relative in (
+            "generation/country_rating_coverage.json",
+            "generation/sources/fifa-batch2-history-priors.json",
+            "generation/observation_manifests/fifa-batch2-history-priors-v1.json",
+            "observations/normalized/fifa_batch2_history_priors_v1.json",
+            *(f"generation/country_histories/{code}.json" for code in ("JPN", "IND", "MAR", "SEN")),
+        ):
+            assert (output / relative).read_bytes() == (distributed_root / relative).read_bytes(), relative
+        built_model = "generation/calibration/fifa-earth-reviewed-country-history-jpn-ind-mar-sen.v1.json"
+        installed_model = "generation/calibration/fifa_jpn_ind_mar_sen_review_model_v1.json"
+        assert (output / built_model).read_bytes() == (distributed_root / installed_model).read_bytes()
     assert WorldPackageCountryStore(output).semantic_payload() == (
         WorldPackageCountryStore(distributed_root).semantic_payload()
     )

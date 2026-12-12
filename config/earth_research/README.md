@@ -1,6 +1,14 @@
 # Earth source research and portable package inputs
 
-## Current status — 7 October 2026
+## FIFA Earth evidence update — 12 December 2026
+
+[Chronology audit and regeneration](../../docs/FIFA_EARTH_CHRONOLOGY.md)
+cover the first four corrected histories. The merged source catalogue and
+shards now contain 319 datasets and 2,085 records including 69 project
+assumptions. All 108,000 FIFA ratings remain estimates. The earlier FIFA
+counts below are dated baseline evidence.
+
+## Status — 7 October 2026
 
 The research layer is now **structurally complete**, not historically validated.
 Both FIFA Earth and ATP Earth resolve all 250 Earth identities for every year

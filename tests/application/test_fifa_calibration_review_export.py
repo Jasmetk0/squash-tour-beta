@@ -18,6 +18,19 @@ def test_fifa_calibration_review_export_is_self_consistent(tmp_path) -> None:
     assert summary["country_count"] == 250
     assert summary["evidence_model_id"] == "fifa-dimension-evidence-v2"
 
+    history = summary["history_audit"]
+    coverage = history["coverage"]
+    assert coverage["coverage_complete"] is True
+    assert coverage["realism_validated"] is False
+    assert coverage["methods"] == {"derived_estimate": 250 * 72 * 6}
+    assert coverage["required_rating_count"] == coverage["authored_rating_count"]
+    assert coverage["observation_dataset_count"] == history["verified_datasets"]
+    assert coverage["observation_record_count"] == history["observations"]
+    assert history["inline"]["countries"] < coverage["required_country_count"]
+    assert history["inline"]["observation_datasets"] < history["verified_datasets"]
+    assert history["chronology"]["citation_counts"]["project_prior"] > 0
+    assert history["chronology"]["rating_counts"]["prior_only"] > 0
+
     expected_files = {
         "fifa_dimension_evidence_scores.json",
         "fifa_prototype_signal_audit.json",

@@ -85,8 +85,8 @@ def test_fifa_first_reviewed_country_histories_are_complete_and_resolvable():
     assert set(bundle.research.countries) == {"CZE", "SVK", "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF", "BRA", "DEU", "ISL", "SMR", "ARG", "MEX", "AUS", "NZL", "FJI", "PNG", "SLB", "COK", "ASM", "PYF", "NCL", "WSM", "TON", "VUT", "FRA", "ESP", "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE", "NOR", "FIN", "HRV", "SVN", "POL", "ROU", "UKR", "LTU", "LVA", "EST", "CAN", "GRC", "SRB", "CHL", "HUN", "ISR", "BGR", "KAZ", "CHN", "TUR", "KOR", "THA", "COL", "CYP", "ECU", "IRL", "EGY", "MYS", "SAU", "ARE", "QAT", "OMN", "GHA", "NGA", "KEN", "UGA", "TZA", "ZMB", "ZWE", "MWI", "BWA", "NAM", "SWZ", "MOZ", "AGO", "LSO", "CMR", "BEN", "GAB", "MUS", "MDG", "SYC", "RWA", "BDI", "GMB", "CPV", "DJI", "COM", "GNQ", "GNB", "STP", "GIN", "LBR", "SLE", "TGO", "BFA", "MLI", "MRT", "NER", "TCD", "ETH", "ERI", "SDN", "SSD", "DZA", "CIV", "TUN", "LBY", "IRQ", "JOR", "LBN", "SYR", "PSE", "BHR", "KWT", "YEM", "IRN", "AFG", "BGD", "NPL", "LKA", "BTN", "MDV", "MNG", "KHM", "MMR", "LAO", "BRN", "VNM", "UZB", "TJK", "TKM", "KGZ", "GEO", "ARM", "AZE", "ALB", "MDA", "MKD", "BIH", "BLR", "MLT", "LUX", "CRI", "JAM", "TTO", "PAN", "DOM", "GTM", "HND", "SLV", "NIC", "BLZ", "HTI", "PER", "BOL", "PRY", "URY", "VEN", "GUY", "CUB", "SUR", "BHS", "BRB", "GRD", "DMA", "ATG", "LCA", "VCT", "KNA", "VGB", "TCA", "AIA", "BMU", "CYM", "VIR", "ABW", "PRI", "AND", "MNE", "LIE", "GIB", "MCO", "XKX", "HKG", "MAC", "TWN", "PRK", "GUM", "CUW", "TLS", "SOM", "CAF", "COD", "COG", "FSM", "RUS", "KIR", "MHL", "PLW", "ALA", "ATA", "NRU", "TUV", "GBR", "IDN", "PAK", "PHL", "SGP", "MNP", "NFK", "ATF", "BVT", "HMD", "SGS", "PCN", "UMI", "GGY", "JEY", "BLM", "MAF", "GLP", "MTQ", "GUF", "REU", "MYT", "SPM", "CCK", "CXR", "NIU", "TKL", "BES", "SXM", "FLK", "IOT", "SHN", "MSR", "GRL", "SJM", "ESH", "IMN", "VAT", "WLF"}
     assert bundle.research.data_cutoff.isoformat() == "2026-10-03"
     assert len(bundle.research.countries) == 250
-    assert len(bundle.datasets) == 318
-    assert len(bundle.observations) == 2081
+    assert len(bundle.datasets) == 319
+    assert len(bundle.observations) == 2085
 
     for code in ("CZE", "SVK"):
         history = bundle.research.countries[code]
@@ -144,6 +144,56 @@ def test_fifa_second_reviewed_batch_is_complete_resolvable_and_preserves_conflic
     sen = bundle.research.countries["SEN"]
     assert sen.years[1955].ratings["squash_popularity"].confidence == "low"
     assert sen.years[2020].ratings["development_quality"].confidence == "medium"
+
+
+def test_fifa_second_batch_separates_later_evidence_and_unobserved_priors():
+    from scripts.audit_fifa_history import chronology
+
+    bundle = load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
+    review = chronology(bundle)["citations_for_review"]
+    for code in ("JPN", "IND", "MAR", "SEN"):
+        history = bundle.research.countries[code]
+        assert code not in review
+        for year, entry in history.years.items():
+            for name, rating in entry.ratings.items():
+                # The last year contains the reviewed candidates for this dimension.
+                # Independently check both early exclusion and on-time inclusion.
+                candidates = history.years[2026].ratings[name].observation_ids
+                eligible = []
+                for key in candidates:
+                    observation = bundle.observations[key]
+                    assert observation.observation_year is not None
+                    if observation.observation_year > year:
+                        continue
+                    if observation.source_id == "fifa-professional-2023" and year < 2024:
+                        continue
+                    if observation.source_id == "fifa-big-count-2006" and year < 2007:
+                        continue
+                    eligible.append(key)
+                if not eligible:
+                    eligible = [f"fifa-batch2-history-priors-v1#{code.lower()}-baseline"]
+                    prior = bundle.observations[eligible[0]]
+                    assert prior.measurement_type == "project_authored_assumption"
+                    assert prior.earth_country_code == code
+                    assert prior.observation_year is None
+                    assert prior.numeric_value is None
+                    assert rating.confidence == "low"
+                assert rating.observation_ids == eligible
+                assert set(rating.source_ids) == {
+                    bundle.observations[key].source_id for key in eligible
+                }
+
+    jpn = bundle.research.countries["JPN"].years
+    assert "fifa-structural-jfa-history-v1#jpn-jleague-launch-1993" in (
+        jpn[1993].ratings["competition_quality"].observation_ids
+    )
+    assert "fifa-professional-2023" in jpn[2024].ratings["competition_quality"].source_ids
+    assert "fifa-big-count-2006" in jpn[2007].ratings["squash_access"].source_ids
+    mar = bundle.research.countries["MAR"].years
+    assert mar[2009].ratings["development_quality"].source_ids == ["fifa-morocco-academy-2009"]
+    assert mar[2009].ratings["development_quality"].confidence == "low"
+    assert "disputed" in mar[2009].ratings["development_quality"].rationale
+    assert len(mar[2019].ratings["development_quality"].observation_ids) == 2
 
 
 def test_fifa_third_reviewed_batch_uses_shards_and_preserves_structural_breaks():

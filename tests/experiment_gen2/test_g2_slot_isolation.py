@@ -221,11 +221,26 @@ def _prepare(path, run, seed):
 
 
 def _play(path, run, enabled, barrier=None):
+    from beta_engine.experiment_gen2.runtime_l5 import _SLOT_TEXT
+
+    class Overlap(L5Runtime):
+        def _journal(self, request, change):
+            # Outside the step lock, both Executes can have pending text at once.
+            if barrier:
+                barrier.wait(timeout=60)
+            if enabled:
+                owner, event, text = _SLOT_TEXT.get()
+                assert owner is self and event.run_id == run and json.loads(text)["run_id"] == run
+            else:
+                assert _SLOT_TEXT.get() is None
+            return super()._journal(request, change)
+
     original = GlobalSlot.model_validate_json, CalendarEditionAuthority.model_validate_json
     with closing(L5Store(path, run_id=run)) as store:
-        with closing(L5Runtime.open(store, run, "branch")) as rt:
+        with closing(Overlap.open(store, run, "branch")) as rt:
             _watch_validation(rt)
             rt.slot_ranking = enabled
+            rt.slot_text = enabled
             cmd = CalendarTourCommand.model_validate(command(rt.tour_view(), "next-slot"))
             if barrier:
                 barrier.wait(timeout=60)
@@ -260,6 +275,7 @@ def _play(path, run, enabled, barrier=None):
                 rt.execute({**request, "expected_preview_fingerprint": "0" * 64})
             result = rt.execute(request)
             assert rt.execute(request) == result
+            assert _SLOT_TEXT.get() is None
             rt.save("after-slot")
             expected = rt.cp_fp, rt.tour_fingerprint, rt.head_root
         with closing(L5Runtime.open(store, run, "branch")) as reopened:

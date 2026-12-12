@@ -465,3 +465,103 @@ def test_l5_slot_ranking_bytes_and_partial_restart(store, tmp_path, monkeypatch)
     # Receipts and Save differ when selecting another first match. The complete
     # slot must still bind the same sporting results in the same canonical order.
     assert play("reverse", True, -1)[-1][1] == control[-1][1]
+
+
+@pytest.mark.smoke
+def test_l5_slot_text_is_one_shot_even_on_failure_and_recovery(store, monkeypatch):
+    """Real compact JSON workers, failed input, journal rollback, retry and draft replay."""
+    import zlib
+    from contextlib import closing
+    from types import SimpleNamespace
+
+    from pydantic import ValidationError
+
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+    from beta_engine.experiment_gen2.parallel_slots import SlotPool
+    from beta_engine.experiment_gen2.runtime_l5 import _SLOT_TEXT, L5Runtime
+    from scripts.experiment_gen2_season import _Driver
+    from tests.api.test_calendar_tour_flow import command
+
+    monkeypatch.delenv("G2_SLOT_TEXT", raising=False)
+    monkeypatch.setenv("G2_SLOT_RANKING", "1")
+    monkeypatch.setenv("G2_PARALLEL_INPUT", "compact")
+    monkeypatch.setenv("G2_PARALLEL_TRANSFER", "json")
+    with closing(L5Runtime.open(store, "run", "branch")) as rt:
+        assert not rt.slot_text
+        setup = _Driver.__new__(_Driver)
+        setup.rt, setup.counter, setup.sport = rt, store.revision_numbering(), False
+        setup.args, setup.write = SimpleNamespace(size=4), lambda rec: None
+        setup.enter_due_editions(rt.cp.week.model_dump(mode="json"))
+
+    class Damaged(SlotPool):
+        damage = True
+
+        def _run_chunks(self, wire, chunks):
+            replies, missing = super()._run_chunks(wire, chunks)
+            if self.damage:
+                mid = chunks[0][0]
+                body = json.loads(replies[mid])
+                del body["result"]["rally_log"]
+                replies[mid] = json.dumps(body)
+            return replies, missing
+
+    captured = []
+
+    class Watched(L5Runtime):
+        def _event_text(self, event):
+            text = super()._event_text(event)
+            if type(event) is GlobalSlot and _SLOT_TEXT.get() is not None:
+                owner, actual, value = _SLOT_TEXT.get()
+                assert owner is self and event is actual and value is text
+                captured.append((event, text))
+            return text
+
+        def _sync_lists(self):
+            super()._sync_lists()
+            if captured and self.cp.events[-1] is captured[-1][0]:
+                assert _SLOT_TEXT.get() is None
+                staged = self.sink.pending[self.windows["cp.events"].digests[-1]]
+                assert staged is captured[-1][1]
+                assert staged == u_text(self.cp.events[-1].model_dump(mode="json"))
+
+    monkeypatch.setenv("G2_SLOT_TEXT", "1")
+    with closing(Damaged(2)) as pool:
+        store.slot_pool = pool
+        with closing(Watched.open(store, "run", "branch")) as rt:
+            cmd = CalendarTourCommand.model_validate(command(rt.tour_view(), "next-slot"))
+            preview, caller_slot = rt.preview(cmd)
+            request = {"command": cmd.model_dump(mode="json"), "explicit_confirmation": True,
+                       "expected_preview_fingerprint": preview["preview_fingerprint"]}
+            caller_slot.authorities[0].ranking_authority.ranking_snapshot.run_calendar.clear()
+            before = rt.cp_fp, rt.tour_fingerprint, dict(rt.sink.pending)
+            with pytest.raises(ValueError, match="stale"):
+                rt.execute({**request, "expected_preview_fingerprint": "0" * 64})
+            with pytest.raises(ValidationError, match="rally_log|log"):
+                rt.execute(request)
+            assert not captured and _SLOT_TEXT.get() is None
+            pool.damage = False
+            with monkeypatch.context() as fault:
+                fault.setenv("G2_FAULT", "draft_before_commit")
+                with pytest.raises(RuntimeError, match="draft_before_commit"):
+                    rt.execute(request)
+            assert len(captured) == 1 and _SLOT_TEXT.get() is None
+            assert not store.db.in_transaction and (rt.cp_fp, rt.tour_fingerprint, rt.sink.pending) == before
+            result = rt.execute(request)
+            assert rt.execute(request) == result
+            assert len(captured) == 2 and _SLOT_TEXT.get() is None
+            assert captured[0][0] is not captured[1][0] and captured[0][1] == captured[1][1]
+            assert captured[0][1] is not captured[1][1]
+            expected = rt.cp_fp, rt.tour_fingerprint
+        with closing(Watched.open(store, "run", "branch")) as recovered:
+            assert recovered.recovery == {"status": "recovered", "entries": 1}
+            assert len(captured) == 3 and captured[1][1] == captured[2][1]
+            assert captured[1][1] is not captured[2][1] and _SLOT_TEXT.get() is None
+            assert (recovered.cp_fp, recovered.tour_fingerprint) == expected
+            recovered.save("accepted")
+            key = recovered.windows["cp.events"].digests[-1]
+    assert store.get_blob(key) == captured[-1][1]
+    store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (zlib.compress(b"{}"), key))
+    with pytest.raises(G2IntegrityError, match="digest"):
+        L5Runtime.open(store, "run", "branch")
+    assert _SLOT_TEXT.get() is None

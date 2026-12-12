@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+import weakref
 from pathlib import Path
 from types import FunctionType, SimpleNamespace
 
@@ -83,6 +84,7 @@ class Dispatch:
         def received(future):
             arrived = stamp()
             values = future.result()
+            weakref.finalize(values, lambda: batch.update(list_freed=stamp()))
             batch.update(received=arrived, worker=values.probe,
                          size=sum(len(t) if t.isascii() else len(t.encode()) for _, t in values))
 
@@ -121,6 +123,7 @@ class Profile(pool.SlotPool):
         # Shallow dict copy for diagnostics only. Strings remain the original references.
         texts = Texts(values)
         texts.trace = self.trace
+        weakref.finalize(texts, lambda: self.trace.update(texts_freed=stamp()))
         self.trace["raw"] = len({id(t) for t in values.values()})
         return texts, missing
 

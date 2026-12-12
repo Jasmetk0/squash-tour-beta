@@ -90,7 +90,9 @@
     "fifa-audit-conmebol-congress-1974",
     "fifa-audit-fifa-affiliations-2018",
     "fifa-audit-fifa-foundations-2021",
-    "fifa-audit-uaefa-programme-2024-25"
+    "fifa-audit-uaefa-programme-2024-25",
+    "fifa-audit-uaefa-statutes-2018",
+    "fifa-audit-wam-uaefa-2020"
   ],
   "heldout_ranking_used": false,
   "annual_report_years": {
@@ -180,7 +182,10 @@
       "squash_tradition": {
         "observation_ids": [
           "fifa-review-bounds-conmebol-congress-1974-v1#are-ratification",
+          "fifa-review-bounds-uaefa-statutes-2018-v1#are-registration",
           "fifa-review-bounds-fifa-affiliations-2018-v1#are-fifa-list",
+          "fifa-review-bounds-wam-uaefa-2020-v1#are-first-term",
+          "fifa-review-bounds-wam-uaefa-2020-v1#are-wam-membership",
           "fifa-review-bounds-fifa-foundations-2021-v1#are-founded-1971",
           "fifa-review-bounds-uaefa-programme-2024-25-v1#are-founded-1972",
           "fifa-review-bounds-uaefa-programme-2024-25-v1#are-membership-claim",
@@ -190,8 +195,10 @@
         "low_years": [],
         "notes": {
           "1974": "The 1974 Congress ratified admission after provisional status. Its start date is unknown.",
+          "2018": "The statutes date domestic registration to December 1972. FIFA Congress ratified admission in 1974. The provisional date remains unknown.",
           "2019": "The FIFA list gives 1974 for affiliation, consistent with ratification. Provisional admission remains undated.",
-          "2025": "FIFA and the programme brochure disagree on foundation (1971 or 1972). The brochure reports membership in 1972 and regional affiliations in 1974. Congress ratified admission in 1974. The provisional start remains unknown."
+          "2020": "An early presidency is reported from 1971. Domestic registration and a membership account date to 1972. The Congress ratification and FIFA list give 1974. The provisional date remains unknown.",
+          "2025": "FIFA and the programme brochure disagree on foundation (1971 or 1972). The first presidency is reported from 1971. Domestic registration and membership accounts date to 1972. The brochure dates regional affiliations to 1974. FIFA ratification in 1974 leaves the provisional date unknown."
         }
       }
     }

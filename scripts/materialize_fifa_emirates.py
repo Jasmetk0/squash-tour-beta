@@ -13,6 +13,15 @@ from scripts.fifa_history_model import model_histories
 from scripts.migrate_fifa_survey_dates import NOTES as SURVEY_NOTES
 
 GOVERNANCE = {
+    "fifa-review-bounds-uaefa-statutes-2018-v1#are-registration": (
+        "fifa-audit-uaefa-statutes-2018", 1972,
+    ),
+    "fifa-review-bounds-wam-uaefa-2020-v1#are-first-term": (
+        "fifa-audit-wam-uaefa-2020", 1971,
+    ),
+    "fifa-review-bounds-wam-uaefa-2020-v1#are-wam-membership": (
+        "fifa-audit-wam-uaefa-2020", 1972,
+    ),
     "fifa-review-bounds-conmebol-congress-1974-v1#are-ratification": (
         "fifa-audit-conmebol-congress-1974", 1974,
     ),

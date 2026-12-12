@@ -18,8 +18,8 @@
     "low": 87389,
     "medium": 20611
   },
-  "observation_dataset_count": 384,
-  "observation_record_count": 2200,
+  "observation_dataset_count": 386,
+  "observation_record_count": 2203,
   "data_cutoff": "2026-10-03",
   "realism_validated": false
 }

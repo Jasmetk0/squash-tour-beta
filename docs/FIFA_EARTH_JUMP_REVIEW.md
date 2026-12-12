@@ -63,8 +63,10 @@ levels, labels, methods, model identifiers and anchor endpoints survive.
 
 - ARE keeps its territorial label from 1971. The contemporary bulletin
   distinguishes provisional status and ratification. FIFA also records 1974.
-  Neither dates the provisional start. Keep the 1972 membership claim
-  separately attributed. The two founding years enter together in 2025,
+  Neither dates the provisional start. The association statutes document
+  domestic registration on 16 December 1972. WAM describes a presidency
+  from 1971 and reports membership in 1972. These are distinct claims.
+  The conflicting FIFA and brochure founding years enter together in 2025,
   when both accounts are available under the chosen annual bounds.
   The average club founding year is a different field. Only institutional
   history receives this context. The five other dimensions use the project
@@ -90,6 +92,8 @@ edition. It can differ from the event year or original article dateline.
 | ARE, ASM | 2019 | [FIFA 2018 report, member associations and affiliation years](https://resources.fifa.com/image/upload/xzshsoe2ayttyquuxhq0.pdf) | Two association entries in the FIFA affiliation list in the 2018 report approved in 2019. The legend defines the year of affiliation. No day of admission, provisional start or participation level is inferred. |
 | ARE, ASM | 2021 | [FIFA study of competitive balance, association founding years](https://profootball.fifa.com/pluginfile.php/1760/mod_resource/content/3/CompetitiveBalance_compressed.pdf) | Individual association foundation years in the AFC and OFC tables. The association founding row is distinct from the average club founding row. No association counts, competition metrics or results are used. |
 | ARE | 2025 | [Sorbonne University Abu Dhabi sports management programme, 2024/25 edition](https://www.sorbonne.ae/wp-content/uploads/2024/03/SUAD-2024-2025-%E2%94%82-Brochure_v3.pdf) | UAEFA history in the programme brochure. Annual context starts at the end of the edition period. Retrospective secondary account. Its founding and FIFA membership years differ from FIFA publications. It does not identify a provisional admission decision. |
+| ARE | 2018 | [UAE FA statutes, Arabic edition approved on 12 September 2018](https://www.uaefa.ae/api/public/img/content/c400954dbb098648b23b25b87a3a0b9b.pdf) | Preamble item 1, article 2 on registration and article 156 on the 2018 revision. The instrument identifies domestic registration. It does not date FIFA admission, provisional status or the beginning of football activity. |
+| ARE | 2020 | [Emirates News Agency retrospective on the UAE football association, 10 March 2020](https://www.wam.ae/ar/article/hszra1v9-%D8%A7%D8%AA%D8%AD%D8%A7%D8%AF-%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA-%D9%84%D9%83%D8%B1%D8%A9-%D8%A7%D9%84%D9%82%D8%AF%D9%85-%D8%AE%D9%85%D8%B3%D9%88%D9%86-%D8%B9%D8%A7%D9%85%D8%A7-%D8%A7%D9%84%D8%B9%D8%B7%D8%A7%D8%A1) | Dated Arabic account of the early association and FIFA membership. The article also dates foundation to 1971. It does not specify the admission procedure. Neither claim establishes a numerical level. |
 | SGP | 1975 | [Singapore government press conference on the national league](https://www.nas.gov.sg/archivesonline/data/pdfdoc/19750621_0002.pdf) | Announcement of the team selection for the FAS national league on 21 June 1975. Selection establishes organisation. It does not show the completion of a season or the strength of the league. |
 | SGP | 1980 | [Singapore government football training address](https://www.nas.gov.sg/archivesonline/data/pdfdoc/tel19800308s.pdf) | An account of public fields and organised youth coaching in March 1980. Contemporaneous assessment by a speaker, without a representative inventory. No continuity is assumed. |
 | SGP | 1996 | [Singapore government address at the S.League awards](https://www.nas.gov.sg/archivesonline/data/pdfdoc/1996111501/mbt19961115s.pdf) | First professional league season in Singapore, November 1996. The awards address documents league operation. No results or attendances are used. |
@@ -115,8 +119,8 @@ remains open.
 ## Reproduction and Run impact
 
 The first four histories changed 797 citation lists. Another 432 in ARE
-and 258 in ASM changed in the follow-up. The bundle now has 379 source
-records, 384 datasets, 2,200 observations and 217 models. Source records can
+and 258 in ASM changed in the follow-up. The bundle now has 381 source
+records, 386 datasets, 2,203 observations and 217 models. Source records can
 share a URL when their review scopes differ. The 108,000 estimates include
 87,389 low and 20,611 medium confidence ratings. Overlapping periods remain
 a separate audit issue.

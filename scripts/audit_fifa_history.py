@@ -24,6 +24,8 @@ REPORT_YEARS = {
     "fifa-audit-fifa-affiliations-2018": 2019,
     "fifa-audit-fifa-foundations-2021": 2021,
     "fifa-audit-uaefa-programme-2024-25": 2025,
+    "fifa-audit-uaefa-statutes-2018": 2018,
+    "fifa-audit-wam-uaefa-2020": 2020,
     "fifa-pacific-ofc-asm-2005": 2005,
     "fifa-pacific-ofc-asm-2009": 2009,
     "fifa-pacific-ofc-asm-2010": 2010,

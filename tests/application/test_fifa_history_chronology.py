@@ -216,7 +216,7 @@ def _check_reviewed_steps(histories):
                     links = [code, year, name, r.source_ids, r.observation_ids]
                     citations.update((json.dumps(links, separators=(",", ":")) + "\n").encode())
     assert numbers.hexdigest() == "8648a9db0f2869e0ff1ee9148f341e455086a94d579b67ecafe00a2834f53632"
-    assert revised.hexdigest() == "ba7abb77103531fde1bb05b701f10a435ba7af36ccac98ccf6640b85f5e55efd"
+    assert revised.hexdigest() == "9c257a10ae666accbdc86ccb7438f3e387732a45fba6e72ad6b3591f77d5001e"
     assert citations.hexdigest() == "4d0c99fc40f478ba1378aaedb4a4ad6d3c64b07b53d36ed80306680e7b57ff83"
 
 
@@ -536,8 +536,12 @@ def _check_emirates(history):
                 assert rating.source_ids == [PRO_REPORT if professional else BIG_COUNT]
             else:
                 expected = ["are-ratification"]
+                if year >= 2018:
+                    expected.append("are-registration")
                 if year >= 2019:
                     expected.append("are-fifa-list")
+                if year >= 2020:
+                    expected.extend(["are-first-term", "are-wam-membership"])
                 if year >= 2025:
                     expected.extend([
                         "are-founded-1971", "are-founded-1972", "are-membership-claim",
@@ -1135,7 +1139,7 @@ def _check_report_cohort(histories):
         if code == "ARE":
             # ARE has a separate current pin. Keep the original aggregate
             # commitment to the other 131 countries using its old leaf.
-            assert digest == "62f93e4a90b26f70f5c3f181736678e357c3d126393b3622b796558ccfac77a2"
+            assert digest == "a5c3450246141ff187ba180e0c167dc2805335bbdfd3d38282860a469ebaac62"
             digest = "4008ae53b95e103cc5fff0568b61c668392c9485f1d29502af8b070f200cab34"
         combined.update(digest.encode())
     assert combined.hexdigest() == "e43eb3408c2649c2b8950c434b29ffcf514570c7fcb802509fb7764ca5192d59"

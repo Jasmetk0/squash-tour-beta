@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-review-bounds-wam-uaefa-2020-v1",
+  "source_id": "fifa-audit-wam-uaefa-2020",
+  "relative_path": "observations/normalized/fifa_review_bounds_wam_uaefa_2020_v1.json",
+  "sha256": "5956dfffb760819ae5560e2d97f3921ebb6c31b900738eb0fb8d3796fe6e0ebf",
+  "record_count": 2,
+  "source_document_sha256": null,
+  "input_artifact_sha256": null,
+  "generated_by": "fifa-are-asm-bound-review-2026-12-12"
+}

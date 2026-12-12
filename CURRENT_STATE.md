@@ -1,3 +1,35 @@
+# W80 and horizon executable acceptance — 12 December 2026 (unmerged candidate)
+
+This layer continues #2093 at
+`4178ef1f229bd039aa600a32c8e557fc63445804`, whose verified matrix is
+10 passed / 16 pending / 5 blocked. It integrates
+`buuk 674e17efc7ad745eba161169dca327fdcbaa6633` (#2078 merged).
+It adds exact command/input/artifact binding for the existing W80 worker,
+the independent 1,000-player Chromium scenario, and all 12 existing extension
+cases. The worker and final-week W80 SQLite artifacts are each reopened in two
+additional actual OS processes; the existing API fixtures' thread/app restarts
+remain identified separately.
+
+A dedicated workflow repeats the previous Windows bootstrap/browser/W30
+composition on the same candidate SHA, runs the nine Linux calendar components,
+and validates all raw evidence before composing a fresh matrix. It preserves
+ordinary Fast CI and all existing partial tools. Source/test contracts use
+synthetic inputs; the browser reaches S1W6, while the independent native worker
+covers the full remaining W80 year and rollover. Neither fixture is reference
+FAX or an imported ATP package.
+
+This source checkpoint makes no new runtime PASS claim. If all component proofs
+validate, only `w80` and `calendar_extension` can advance from the previous
+matrix; the complete calendar-semantics row and release gate remain incomplete.
+Failures retain their exact commands, inputs, logs and partial evidence. The
+known manual-pair browser blocker, reference Windows 4-core/8GB/SSD measurement,
+25 reference FAX seasons, two ATP seasons/eight Slams, full regression, export
+and independent recovery obligations are not cleared by this slice.
+
+See [the exact component map, execution and limitations](docs/CALENDAR_INTERNAL_ACCEPTANCE.md).
+Production authoring #2081, archive work #2055, FAX fixture #2084 and ATP #2064
+remain with their owners. Merge and release approval remain Radim's decisions.
+
 # W30 executable acceptance — 12 December 2026 (unmerged candidate)
 
 This slice continues #2087 at

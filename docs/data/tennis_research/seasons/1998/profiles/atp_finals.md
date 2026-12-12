@@ -44,6 +44,8 @@ Sečtení Agassiho porážky s Rusedského výhrami by uměle vytvořilo třetí
 ### B — Body
 - Jednotný ATP ranking před Champions Race; dobový El País 28.11. potvrzuje 180 bodů za dvě skupinové výhry obou pozdějších finalistů. Retrospektivní Open Era Rankings uvádí specifickou tabulku 1998, shodnou s 90 body za RR výhru. Odvozené přírůstky z retrospektivní tabulky: RR výhra +90, RR porážka 0, SF výhra +180, F výhra +270, maximum 720 za 5–0; vítěz 4–1 má 630 základních, finalista 3–2 má 360, nepovažovat za skutečný hrubý zisk včetně případných bonusů. Úplný dobový rulebook 1998, potvrzení SF/F sazeb, aplikace bonusů za soupeře, náhradnické/skrečové výjimky a rankingové započtení NEOVĚŘENY. Retrospektivní 1999 tabulka odlišná; nepřenášet. [HAN98-7/16/17]
 
+**Kontrola u náhradníka.** Závěrečný report [HAN98-25] přímo uvádí 180 bodů pro Rusedského bez účasti v SF. Na dvou výhrách tak vychází stejná sazba jako u obou finalistů po skupině [HAN98-16]. V první sadě proti Henmanovi se v textu článku objevuje 6–1, kdežto výsledkový přehled [HAN98-23] uvádí 6–2. Spor nemění vítěze ani počet výher, pro součet gemů používat doložený výsledek z HAN98-1/3/23. Tato kontrola nerozhoduje o krácení při skreči ani o dalších kolech.
+
 ### P — Odměny
 - USD. ATP uvádí dotaci 3300000 USD, dobový LA Times 3500000 USD; účetní definice rozdílu nezískána. Dobový El País potvrzuje 85000 účast, 110000 za RR výhru (220000 za dvě) a +355000 za SF výhru; z doložených konečných odměn W/F při stejných dvou RR výhrách odvozeno +700000 za F výhru. Účast 85000 odpovídá plným třem RR, nelze ji automaticky přidělit hráči odstoupivšímu či náhradníkovi. [HAN98-1/3/16/18/19]
 
@@ -86,5 +88,6 @@ Sečtení Agassiho porážky s Rusedského výhrami by uměle vytvořilo třetí
 - HAN98-22 Rusedski [26. 11.](https://www.asapsports.com/show_interview.php?id=18099) a [27. 11.](https://www.asapsports.com/show_interview.php?id=18100) — změna soupeře a podmínka postupu před posledním zápasem.
 - HAN98-23 [El País 28. 11.](https://elpais.com/diario/1998/11/28/deportes/912207608_850215.html) — výsledky posledního dne a konečné pořadí obou skupin.
 - HAN98-24 [The Independent 23. 11.](https://www.independent.co.uk/sport/tennis-eccentric-rios-out-to-cage-sampras-1186870.html) — 3,5 milionu USD uváděno už před soutěží.
+- HAN98-25 [The Independent 27. 11. večer EST, 28. 11. v Hannoveru](https://www.the-independent.com/sport/tennis-henman-saving-his-best-for-moya-1187906.html) — bodový zisk náhradníka a rozpor v zápisu první sady.
 - Původní úplný rulebook, ediční losovací dokument, PDF bajty/hash a kompletní výplatní předpis náhradníků nezískány.
 

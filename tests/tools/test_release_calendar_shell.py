@@ -47,7 +47,11 @@ def test_other_large_population_evidence_cannot_cover_shell_failure(tmp_path, mo
     assert run.rows["shell_1000"]["status"] == "failed"
     assert run.rows["w80"]["status"] == "passed"
     assert run.rows["manual_pair_browser"]["status"] == "blocked"
-    assert run.finish() == 1 and run.report["release_approved"] is False
+    assert run.finish() == 1
+    result = json.loads((run.output / "result.json").read_text())
+    assert result["release_approved"] is False
+    assert result["gate"]["release_approved"] is False
+    assert result["gate"]["evidence_status"] == "incomplete"
 
 
 def test_services_use_disposable_root_bound_to_execution():

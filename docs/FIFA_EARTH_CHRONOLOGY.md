@@ -429,8 +429,19 @@ PY
 python scripts/audit_fifa_history.py > "$out/fifa.json"
 python scripts/audit_earth_realism.py --output "$out/realism.json" >/dev/null
 python scripts/build_earth_sport_package.py config/earth_research/fifa_earth.json --output "$out/fifa_earth"
+for code in ASM NCL PYF COK FJI PNG SLB TON VUT WSM
+do
+  rel="generation/country_histories/$code.json"
+  cmp "$out/fifa_earth/$rel" "config/world_packages/fifa_earth/$rel" || exit 1
+done
 python -m pytest -q tests/application/test_fifa_history_chronology.py tests/application/test_earth_seed_progress.py tests/application/test_earth_country_history_integration.py tests/application/test_fifa_calibration_review_export.py tests/application/test_fifa_structural_features.py tests/application/test_fifa_structural_event_normalization.py tests/application/test_fifa_country_evidence_index.py
 ```
+
+Use the builder output for distributed country histories. The research
+generator writes non-ASCII characters directly in UTF-8. The package country
+store escapes them in JSON. Copying a research file directly into the package
+therefore changes the expected bytes for Samoa and Tonga, even when both
+files decode to the same history.
 
 The structural tests regenerate each dataset and manifest from the FIFA
 seed via `scripts.normalize_fifa_structural_events`. The package test checks

@@ -31,9 +31,17 @@ _BRANCH_RESULT_FIELDS = frozenset({
 
 
 def _historical_drafts(archive) -> set[ReservedIdentity]:
+    from beta_engine.domain.run_restore_native_history import native_audit_draft
+
     result = set()
+    revisions = {row.revision_id: row for row in archive.revisions}
     for row in archive.audits:
-        identity = decode(row.payload_json)["draft_id"]
+        if row.event_kind in {"native_fork_baseline_installed", "native_fork_save"}:
+            identity = native_audit_draft(row, revisions[row.saved_revision_id])
+            if identity is None:
+                continue
+        else:
+            identity = decode(row.payload_json)["draft_id"]
         require_metadata(type(identity) is str, "branch_revision_audit_events", "Historical Draft ID must be text")
         require_metadata(0 < len(identity) <= 128, "branch_revision_audit_events", "Historical Draft ID is invalid")
         result.add(ReservedIdentity("branch_working_drafts", identity, archive.run.run_id))

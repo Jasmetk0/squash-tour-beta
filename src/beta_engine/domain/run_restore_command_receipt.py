@@ -17,7 +17,8 @@ RECEIPT_SCHEMA = "run_existing_restore_operation_receipt.v1"
 REQUEST_SCHEMA = "run_existing_restore_request.v1"
 PROFILE = "metadata_existing_run_restore.v1"
 STANDALONE_SAME_MATCH_PROFILE = "standalone_same_match_existing_run_restore.v1"
-_SUPPORTED_PROFILES = frozenset({PROFILE, STANDALONE_SAME_MATCH_PROFILE})
+NATIVE_VIEWER_PROFILE = "native_same_sporting_viewer_restore.v1"
+_SUPPORTED_PROFILES = frozenset({PROFILE, STANDALONE_SAME_MATCH_PROFILE, NATIVE_VIEWER_PROFILE})
 REPLACE_MODE = "replace_existing_run"
 RETURN_MODE = "return_run_backup"
 

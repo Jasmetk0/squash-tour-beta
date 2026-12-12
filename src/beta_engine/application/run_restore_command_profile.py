@@ -15,7 +15,14 @@ from beta_engine.domain.run_archive_copy_standalone_history_source import (
 )
 from beta_engine.domain.run_archive_copy_standalone_source import STANDALONE_SAVED_KIND
 from beta_engine.domain.run_branch_archive import Archive, ArchiveError, fail
-from beta_engine.domain.run_restore_command_receipt import PROFILE, STANDALONE_SAME_MATCH_PROFILE
+from beta_engine.domain.run_restore_command_receipt import (
+    NATIVE_VIEWER_PROFILE, PROFILE, STANDALONE_SAME_MATCH_PROFILE,
+)
+from beta_engine.domain.run_restore_native_history import NATIVE_SCHEMA, validate_native_history
+from beta_engine.infrastructure.db.run_restore_native_viewer import (
+    NativeViewerReplacement, apply_native_viewer_replacement, read_native_viewer_projection,
+    return_native_viewer_projection, review_native_viewer_replacement, review_native_viewer_return,
+)
 from beta_engine.infrastructure.db.run_restore_projection import read_metadata_projection
 from beta_engine.infrastructure.db.run_restore_replacement import (
     MetadataReplacement, apply_metadata_replacement, return_metadata_projection,
@@ -26,7 +33,7 @@ from beta_engine.infrastructure.db.run_restore_standalone import (
     return_standalone_projection, review_standalone_replacement, review_standalone_return,
 )
 
-RunRestoreReplacement = MetadataReplacement | StandaloneSameMatchReplacement
+RunRestoreReplacement = MetadataReplacement | StandaloneSameMatchReplacement | NativeViewerReplacement
 
 
 @dataclass(frozen=True)
@@ -63,8 +70,23 @@ _STANDALONE_RESTORE_ADAPTER = RunRestoreAdapter(
 )
 
 
+_NATIVE_VIEWER_ADAPTER = RunRestoreAdapter(
+    profile=NATIVE_VIEWER_PROFILE,
+    scope_label="same-sporting native Viewer recovery",
+    replacement_type=NativeViewerReplacement,
+    read_projection=read_native_viewer_projection,
+    review_replacement=review_native_viewer_replacement,
+    apply_replacement=apply_native_viewer_replacement,
+    review_return=review_native_viewer_return,
+    return_projection=return_native_viewer_projection,
+)
+
+
 def select_run_restore_adapter(archive: Archive) -> RunRestoreAdapter:
     """No client selector or fallback may turn an invalid history into permission."""
+    if any(row.payload_schema_version == NATIVE_SCHEMA for row in archive.revisions):
+        validate_native_history(archive)
+        return _NATIVE_VIEWER_ADAPTER
     if not any(row.kind == STANDALONE_SAVED_KIND for row in archive.revisions):
         return METADATA_RESTORE_ADAPTER
     try:

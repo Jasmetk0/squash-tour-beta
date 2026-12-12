@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"manchester-1994","coverage":"| 1994 | [Manchester](#manchester-1994) | ✓ | ? | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"manchester-1994","coverage":"| 1994 | [Manchester](#manchester-1994) | ✓ | ✓* | ? | ? | ? | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## Manchester 1994
 
 **Stav: ROZPRACOVÁNO**
@@ -7,10 +7,14 @@
 Direct Line Insurance Manchester Open, ATP World Series 1994, Northern Lawn Tennis Club, Palatine Road, West Didsbury, Manchester, Spojené království, venkovní tráva. IANA Europe/London, BST UTC+01:00. Stabilní ID eastbourne; ATP 7310, ITF M-WS-GBR-02A-1994 (odkaz z EN ročníku, cílový záznam nedostupný). Pátá a poslední edice ATP Manchester Open 1990–1994 podle ročníkové retrospektivy, nikoli pátý ročník celé starší historie klubu. Nezaměňovat s ženským Eastbourne ani současnými challengery. Právní pořadatel neověřen.
 
 ### T — Termíny
-Předturnajové oznámení Independent 18.3.1994 přímo dokládá Q 1994-06-11–1994-06-12 a původně oznámený Main 1994-06-13–1994-06-18. Oficiální ATP archiv a overview uvádějí 13.–19.6. Dobový Independent vydaný 20.6. 00:02 BST (19.6. 19:02 EDT na americké verzi) již uvádí výsledky obou F; sekundární Livesport indexuje 19.6. EN retrospektiva uvádí 13.–20.6., ale zpráva dokládá dokončení již před publikací 20.6. Rozlišit březnový plán konce 18.6., oficiální archivní týden do 19.6. a skutečný průběh. Příčina rozdílu, případný oficiálně revidovaný plán a přesný skutečný den F dosud nedoloženy přímou datovanou zprávou. T zůstává otevřeno kvůli nevyřešenému nominálnímu konci Main, nikoli kvůli neznámému Q oknu.
+Předturnajové oznámení Independent 18.3.1994 přímo dokládá Q 1994-06-11–1994-06-12 a původně oznámený Main 1994-06-13–1994-06-18. Oficiální ATP archiv a overview uvádějí 13.–19.6. Dobový Independent vydaný 20.6. 00:02 BST (19.6. 19:02 EDT na americké verzi) již uvádí výsledky obou F; sekundární Livesport indexuje 19.6. EN retrospektiva uvádí 13.–20.6., ale zpráva dokládá dokončení již před publikací 20.6. Rozdíl mezi plánem a archivním týdnem řeší předfinálové avízo níže.
+
+**T ✓* po kontrole 12. 12. 2026.** Pro mužskou dvouhru je doložený plán kvalifikace 11.–12. 6. a hlavní soutěže 13.–18. 6. místního času. V sobotním vydání 18. 6. popisuje Midland Reporter-Telegram páteční postup do finále a ohlašuje finále stejných dvou hráčů na den vydání. To potvrzuje sobotní termín i po semifinále. Los Angeles Times ve vydání z 19. 6. již přinášejí výsledek [MAN94-6/7]. Výsledek souhlasí s MAN94-4.
+
+Neděle 19. 6. v týdenním přehledu ATP nedokládá změnu plánu ani další kolo. Inventář ponecháváme s původním rozsahem zdrojového týdne. Hvězdička označuje rozpor s archivním koncem a textové čtení sobotního tisku. Datum vydání nedělního přehledu samo neurčuje skutečný čas dohrání.
 
 ### H — Plán kol
-Předturnajová zpráva stanoví dvoudenní Q a původně šestidenní Main, nikoli jednotlivá kola. Independent 17.6. 00:02 BST uvádí všechny čtyři výsledky QF, což dokládá dokončené QF před publikací, nikoli jejich původní plánovaný den. Vydání 20.6. dokládá výsledky F. Nominální R32/R16/QF/SF/F, Q kola, přestávky a případná změna programu neověřeny.
+Předturnajová zpráva stanoví dvoudenní Q a původně šestidenní Main, nikoli jednotlivá kola. Independent 17.6. 00:02 BST uvádí všechny čtyři výsledky QF, což dokládá dokončené QF před publikací, nikoli jejich původní plánovaný den. Páteční semifinále dokládá dobový popis postupu jednoho z finalistů. Pro sobotu 18. 6. je doložen plán singlového finále [MAN94-6]. Zůstává otevřen původní den či interval R32, R16, QF a SF, rozložení obou dnů Q a přestávky.
 
 ### E — Vstup
 Sekundární Main přepis MAN94-3: 4 Q (Frana, O'Brien, Kronemann, Carlsen), 3 WC (Henman, Petchey, Bailey), 25 ostatních pozic. Neoznačené neznamená automaticky DA, absence označení LL neprokazuje nulové nominální rezervy. Úplnost značek vyžaduje originální los. Nominální DA/Q/WC/SE, Q WC, entry deadline a losovací termíny neověřeny.
@@ -39,6 +43,8 @@ EN/FR retrospektivy a Steve G uvádějí 290000 USD. Původní finanční defini
 - MAN94-3 [EN Main pavouk](https://en.wikipedia.org/wiki/1994_Manchester_Open_%E2%80%93_Singles), ř. 115–139, 175–211; [TennisTemple Main](https://en.tennistemple.com/competitions/manchester-atp/draw); [Steve G Tennis](https://www.stevegtennis.com/draw-results/atp/Manchester/1994) — struktura, seedy, vstupní značky (EN), finance (Steve G). Sekundární transkripce nemusejí být nezávislé.
 - MAN94-4 [Independent 17.6.1994](https://www.independent.co.uk/sport/sporting-digest-tennis-1423223.html) — dobové QF výsledky, čas vydání. [Independent, vydání 20.6. místně](https://www.the-independent.com/sport/sporting-digest-tennis-5437453.html), ř. 53 — výsledky obou F; americký čas vydání 19.6. 19:02 EDT. [Livesport](https://www.livesport.com/nl/tennis/atp-enkelspel/manchester/uitslagen/) — indexovaný údaj 19.6., úplný seznam dat nebyl vykreslen.
 - MAN94-5 [Open Era Rankings 1993–1995](https://openerarankings.com/RankingRules1993), ř. 236–237 a 246–264 — druhá iterace, sekundární tabulka, nikoli originální pravidla.
+- MAN94-6 [Midland Reporter-Telegram, sobota 18. 6. 1994, roč. 67, č. 101, sport, Manchester Open](https://newspapers.swco.ttu.edu/server/api/core/bitstreams/3dc6b53d-1037-45ff-aebd-3862b2df52f9/content#page=22). Datum a číslo ověřeny v záhlaví vydání, avízo finále v odstavci s oběma finalisty. Použit indexovaný text. U dalších odstavců se prolínají sloupce zpráv z Halle a Eastbourne, snímek stránky se nepodařilo načíst.
+- MAN94-7 [Los Angeles Times, 19. 6. 1994, Huffman Vaults to U.S. Record](https://www.latimes.com/archives/la-xpm-1994-06-19-sp-6060-story.html), výsledková zpráva v tenisové části.
 
-Blokující T/H/E/D/R/B/P. Doplňkově právní pořadatel, přesné hodiny, jména náhradníků a otisky. Priorita: původní Main/Q los, předturnajový denní program a případná revize konce Main, dobová ročenka, bodový a finanční předpis.
+Blokující H/E/D/R/B/P. Doplňkově právní pořadatel, přesné hodiny, jména náhradníků a otisky. Priorita: původní Main/Q los, předturnajový denní program pro zbývající kola, dobová ročenka, bodový a finanční předpis.
 

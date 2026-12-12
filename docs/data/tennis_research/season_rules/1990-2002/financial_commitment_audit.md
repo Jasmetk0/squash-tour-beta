@@ -73,5 +73,28 @@ Dne 12. 12. 2026 porovnáno 74 vyřazovacích edic v [záznamu #1891](https://gi
 
 U Wembley se starý nesoulad s kandidátem 500K v #1891 týká jiného srovnání než dnešní shoda všech šesti fází s pracovní variantou 250K. U Moskvy a Wembley vychází stejná dvojice částek 297 000 a 330 000 i stejný pracovní základ za vítězství. Nelze z toho odvodit hranici finanční třídy, skutečnou výplatu za každé kolo ani platnost obecného poměru. Viz [kontrola bodů](../1990/points.md).
 
+## Čtyři finanční dvojice 1990 a srovnání odměn 1991
+
+Při kontrole velikosti Q dne 12. 12. 2026 jsme v ročníkových hlavičkách odkazovaných v profilech porovnali i samostatné řádky Preisgeld a Finanz. Verpflichtung. Oba sloupce níže zachycují sekundární výklad v USD. Uvedená procenta jsou vypočtený poměr první částky ke druhé. [Starší záznamy #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) mají u všech čtyř stejné prize money, ale jen u Casablancy též hodnotu `reported_financial_commitment_usd`.
+
+| Edice | Prize money | Finanční závazek | Poměr | Kontrola významu |
+| --- | ---: | ---: | ---: | --- |
+| [Casablanca](https://github.com/Jasmetk0/squash-tour-beta/blob/4d6d5fc2c813cf03be0a5f2100d37295f107709a/docs/data/tennis_research/seasons/1990/profiles/marrakech.md) | 125 000 | 150 000 | 83,33 % | Obě částky mají oporu také v dřívějším profilu. |
+| [Canadian Open, Toronto](https://github.com/Jasmetk0/squash-tour-beta/blob/4d6d5fc2c813cf03be0a5f2100d37295f107709a/docs/data/tennis_research/seasons/1990/profiles/canadian_open.md) | 930 000 | 1 200 000 | 77,50 % | V dobovém tisku je ještě 1,5 mil. dolarů bez bezpečného určení měny a rozsahu. Nepřepočítávat, nezaměňovat s únorovým Torontem. |
+| [Cincinnati](https://github.com/Jasmetk0/squash-tour-beta/blob/4d6d5fc2c813cf03be0a5f2100d37295f107709a/docs/data/tennis_research/seasons/1990/profiles/cincinnati.md) | 1 020 000 | 1 300 000 | 78,46 % | Pořadatelská retrospektiva podporuje vyšší částku. Chybí přesná účetní definice z roku 1990. |
+| [Paříž](https://github.com/Jasmetk0/squash-tour-beta/blob/4d6d5fc2c813cf03be0a5f2100d37295f107709a/docs/data/tennis_research/seasons/1990/profiles/paris_masters.md) | 1 650 000 | 2 000 000 | 82,50 % | Dobové zprávy podporují výši turnajové částky. Rozpis rozdílu 350 000 chybí. |
+
+Tabulku nepoužívat jako převodník bodových pásem. Pro oblast B je ještě nutné určit, který ukazatel předpis používal a jak zacházel s částkou mezi dvěma tabulkovými pásmy.
+
+U [Hamburku 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/hamburg.md) uvádí indexovaná [zpráva UPI 12. 5.](https://www.upi.com/Archives/1991/05/12/Sports-Digest/4318674020800/) výhru 125 000 dolarů. [Taz 13. 5.](https://taz.de/Schluss-mit-lustig/!1720165/) uvádí 18 225 dolarů u Noaha po QF bez rozpisu. Z toho neodvozovat sazbu pro ostatní čtvrtfinalisty. Následující tři případy mají v podkladech stejnou dvojici 750 000 a 1 000 000, ale rozdílné důkazy o výplatách.
+
+| Edice 1991 | Vítěz mužské dvouhry, reportované dolary | Omezení srovnání |
+| --- | ---: | --- |
+| [Indian Wells](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/indian_wells.md) | 125 000 | Samostatná singlová odměna, nezapočítávat debl. |
+| [Hamburk](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/hamburg.md) | 125 000 | Shoda W nedokládá shodu ostatních kol ani měnu původního rozpočtu. |
+| [Tokyo Indoor](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/tokyo_indoor_1995.md) | 122 700 | O 2 300 méně, doložen i finalista 66 000. Nepřenášet na jiné halové turnaje. |
+
+Dvojice souhrnných částek tedy sám o sobě neurčuje ani reportovanou odměnu vítěze. Pro původní sazby vyžádat předturnajovou přílohu se samostatnými sloupci pro disciplínu, fázi a měnu. Ani dobová zpráva po F nedokládá účetní vypořádání.
+
 ## Další otevřené kroky
 Získat originální ATP Player/Media Guide a finanční přílohy 1990–02, zejména povinné rozpisy MD/Q/deblu podle geometrie a finanční třídy, fee a přesný TFC; další GS dobové sazebníky v původních měnách; H a appearance guarantee normy, přepočty měn a withholding/tax; účetní potvrzení skutečných odměn a nevysvětlených rozdílů Finals. R90-15 částečně podloženo, normativně otevřeno; 143 sazeb Wimbledon ověřeno v oficiálním kompendiu, ostatní tabulky nelze doplnit extrapolací. Žádný runtime.

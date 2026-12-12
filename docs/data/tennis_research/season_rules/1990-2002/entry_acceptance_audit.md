@@ -134,6 +134,35 @@ Podklady v [profilu #2011](https://github.com/Jasmetk0/squash-tour-beta/blob/e8a
 
 Zachovat zvlášť zdroj příslibu, podmínku, příjemce a skutečné využití. Zprávu o amatérském statusu nepoužívat jako plošný zákaz odměn ani jako doklad nulové sazby v Main. Otevřené zůstávají původní přidělovací listiny, datum rozhodnutí a případná náhrada. Závěr není obecným pravidlem pro další ročníky ani schválením převodu.
 
+## Velikost kvalifikace a skutečné značky Q v roce 1990
+
+Kontrola 12. 12. 2026 proběhla nad [#1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) a [profily #2012](https://github.com/Jasmetk0/squash-tour-beta/tree/4d6d5fc2c813cf03be0a5f2100d37295f107709a/docs/data/tennis_research/seasons/1990/profiles). Z 74 vyřazovacích turnajů ATP má 39 vyplněno `qualification_size_secondary`, 35 je bez tohoto čísla. Finals posuzovat zvlášť. Ve všech 39 případech je stejný údaj i v profilu po doplnění Casablancy, Canadian Open, Cincinnati a Paříže. Často jde o jedinou společnou ročníkovou hlavičku.
+
+Pro zopakování spojit obě části souboru #1891 přes `occurrence_id`. V `occurrences[].historical_evidence` sečíst uvedené velikosti Q a zvlášť `reported_main_qualifiers`. V `secondary_match_dataset_reconciliation_2026_11_26.rows[]` pro stejné edice sečíst `entry_label_counts.Q`. Na 1 624 účastníků Main vychází 1 208 uváděných míst v Q, 202 postupujících podle prvního pole a 203 značek Q podle druhého. Dalších 14 značek LL zůstává mimo oba součty Q. Skutečné obsazení Q, termíny, rozdělení hráčů do sekcí a nominální postupy v těchto polích chybějí.
+
+| Uváděná velikost Q | Značek Q podle pozic Main | Edic | Pokud by za každou značkou byla jedna stejně velká plná sekce bez BYE |
+| ---: | ---: | ---: | --- |
+| 32 | 4 | 23 | 8 míst, 3 kola |
+| 28 | 7 | 7 | 4 místa, 2 kola |
+| 24 | 6 | 3 | 4 místa, 2 kola |
+| 16 | 4 | 1 | 4 místa, 2 kola |
+| 32 | 8 | 1 | 4 místa, 2 kola |
+| 48 | 12 | 1 | 4 místa, 2 kola |
+| 48 | 7 | 1 | [Monte Carlo](https://github.com/Jasmetk0/squash-tour-beta/blob/4d6d5fc2c813cf03be0a5f2100d37295f107709a/docs/data/tennis_research/seasons/1990/profiles/monte_carlo.md) — při dělení sedmi zbytek 6. Hlavička místo toho uvádí 6 postupujících. Odtud celá odchylka 202 proti 203. |
+| 32 | 7 | 1 | [Queen’s Club](https://github.com/Jasmetk0/squash-tour-beta/blob/4d6d5fc2c813cf03be0a5f2100d37295f107709a/docs/data/tennis_research/seasons/1990/profiles/queens_club.md) — při dělení sedmi zbytek 4. Sedm označených hráčů není rezervace sedmi míst. |
+| 28 | 6 | 1 | [Stockholm](https://github.com/Jasmetk0/squash-tour-beta/blob/4d6d5fc2c813cf03be0a5f2100d37295f107709a/docs/data/tennis_research/seasons/1990/profiles/stockholm.md) — při dělení šesti zbytek 4. Tři LL nelze započíst jako další vítěze kvalifikace. |
+
+Ve 36 případech je takový model aritmeticky možný. U tří zbývajících nestačí pro rekonstrukci. Nepřidávat chybějícího kvalifikanta, neškrtat přebytečného a nepřepisovat Q na LL jen kvůli dělitelnosti. U všech tří vyžádat původní Q los včetně BYE, finální kola Q a časově odpovídající verzi Main před náhradami i po nich.
+
+## Posledních 24 edic ve frontě ATP 1991
+
+Podklad tvoří [změněné dvojice #2011](https://github.com/Jasmetk0/squash-tour-beta/commit/56c76f691388204d3a47e4bc440d00f1b67e07d8). Kontrola 12. 12. 2026 zahrnuje oddíly E/D. U 23 edic s rozpadem je 928 obsazených pozic, z toho 116 označení Q, 80 WC, 8 LL a 724 bez značky. Součet nezahrnuje 128 BYE. Ověřitelný postup je sečíst po jedné vstupní značce na účastníka v E, porovnat s obsazením v D a teprve poté zvlášť přidat volné pozice do kapacity pavouku. [Bologna](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/bologna_1998.md) má 32 účastníků, ale chybí srovnatelný rozpad. Dobový doklad jediné WC vítěze nestačí k zahrnutí do součtu.
+
+- [Florencie](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/florence_1994.md) má dobové potvrzení jedné ze čtyř Q značek. Tisk identifikuje Carlose Costu jako kvalifikanta. Společný článek o Florencii a [Queen’s Clubu](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/queens_club.md) neumožňuje přenést počet zápasů Marka Keila na italský los.
+- [Indianapolis](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/atlanta.md) → [Long Island](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/winston_salem.md) ukazuje změnu u Todda Martina z WC na Q podle přepisů. Stejné jméno ve dvou týdnech nezakládá trvalou vstupní značku. U Lendla a Wheatona tisk potvrzuje nasazení 2 a 3, WC je doložena jen přepisem.
+- [Montréal](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/canadian_open.md) má mezi 16 nasazenými pouze 8 BYE. Vítěz s číslem 12 mezi osmi hráči s BYE není. [Paříž](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/paris_masters.md) má v jedné z 16 pozic s BYE náhradníka LL. Pozdější WO v R16 není nová náhrada hráče ani další BYE.
+- [Kitzbühel](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/kitzbuhel.md) → [Praha](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/prague_1999.md) má avizované přesunuté F na den otevření následujícího Main. Oba finalisté jsou v obou losech nasazení, v Praze bez BYE. Chybí přesné dokončení prvního F a časy následujících R32. Bez dobových podkladů nevyvozovat zvláštní výjimku či SE.
+
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.
 - DA/LL: původní acceptance listy, status všech alternates, priorita a referenční rank; porovnat s reálnými případy.

@@ -13,7 +13,9 @@ from tests.api.test_calendar_tour_flow import command, edition, execute, inspect
 from tests.api.test_calendar_tour_turn_pro_v87_flow import V87, _opening_pros
 from tests.api.test_saved_revision_history_api import _request
 from tests.application.test_run_package_review_acceptance import _ids
-from tests.support.synthetic_squash_packages import CLOCK, EDITION, WORLD, edition_request, season_setup
+from tests.support.synthetic_squash_packages import (
+    CLOCK, EDITION, PLAN, WORLD, edition_request, season_setup,
+)
 
 BRANCH = "/run-containers/run/branches/branch"
 PACKAGES = "/admin/runs/run/branches/branch/packages"
@@ -36,12 +38,18 @@ def post(url, payload, expected=201):
     return data
 
 
-def saved_packages(server, head):
+def historical_packages(server, head):
     repo = server.app.state.runtime.repository
     revision = repo.get_branch_saved_revision(revision_id=head)
     assert repo.verify_branch_saved_revision_hash(revision_id=head)
     state = load_saved_run_package_state(revision.payload, run_id="run", branch_id="branch")
-    assert state and state.fingerprint == get(server.base_url + PACKAGES)["fingerprint"]
+    assert state
+    return state
+
+
+def saved_packages(server, head):
+    state = historical_packages(server, head)
+    assert state.fingerprint == get(server.base_url + PACKAGES)["fingerprint"]
     return state
 
 
@@ -117,7 +125,7 @@ def prepare_players(server, head):
     return save_health(server)["saved_revision"]["revision_id"]
 
 
-def start_tour(server, head):
+def start_tour(server, head, *, plans=(PLAN,)):
     # The existing native Tour begins at Week 2. Week 1 is an actual opening
     # exhibition, outside the Series and its ranked Edition totals.
     knockout, _ = opening.play(server, head)
@@ -136,10 +144,13 @@ def start_tour(server, head):
     current = inspect(server)
     assert current["state"]["week"]["week"] == 2 and not current["state"]["editions"]
     state = saved_packages(server, current["saved_head_revision_id"])
-    data = edition_request(state, current["run_calendar"])
-    execute(server, command(current, "create-edition", name="sample-plan", data=data))
-    save_tour(server)
-    return inspect(server)
+    for plan in plans:
+        data = edition_request(state, current["run_calendar"], plan_key=plan)
+        name = "sample-plan" if plan == PLAN else plan.key + ":create"
+        execute(server, command(current, "create-edition", name=name, data=data))
+        save_tour(server)
+        current = inspect(server)
+    return current
 
 
 def transition(server, view, season, week):

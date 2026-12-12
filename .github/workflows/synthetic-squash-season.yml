@@ -7,6 +7,7 @@ on:
       - '.github/workflows/synthetic-squash-season.yml'
       - 'tests/support/synthetic_squash_*.py'
       - 'tests/api/test_synthetic_squash_season.py'
+      - 'tests/api/test_synthetic_squash_updates.py'
 
 permissions:
   contents: read
@@ -17,9 +18,14 @@ concurrency:
 
 jobs:
   season:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [season, updates]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
+      TEST_FILE: tests/api/test_synthetic_squash_${{ matrix.suite }}.py
       PYTHONPATH: ${{ github.workspace }}/src
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -37,8 +43,8 @@ jobs:
       - name: Verify isolated import and calendar guards
         run: |
           GITHUB_EVENT_NAME=synthetic_squash python -m pytest -s -ra --tb=short \
-            tests/api/test_synthetic_squash_season.py -m pr_critical
-      - name: Play W52 and verify both restarts
+            "$TEST_FILE" -m pr_critical
+      - name: Play W52 and verify saved evidence
         run: |
           GITHUB_EVENT_NAME=synthetic_squash python -m pytest -s -ra --tb=short \
-            tests/api/test_synthetic_squash_season.py -m long_season
+            "$TEST_FILE" -m long_season

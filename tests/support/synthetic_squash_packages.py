@@ -133,7 +133,7 @@ def season_setup():
     )
 
 
-def _resolve(state, ref, owner=None):
+def _resolve(state, ref, owner=None, *, reviewed=None):
     if owner is not None and ref not in owner.references:
         raise ValueError(f"Unexpected reference in {owner.source_entity_id}")
     key = ref.source_package_id, ref.source_entity_id
@@ -142,21 +142,26 @@ def _resolve(state, ref, owner=None):
     if entity is None:
         raise ValueError(f"Unresolved {ref.source_package_id}/{ref.source_entity_id}")
     assert entity.entity_kind == ref.expected_entity_kind
-    assert entity.content_fingerprint == entity.source_baseline_fingerprint
+    if entity.content_fingerprint != entity.source_baseline_fingerprint:
+        if ref != POINTS.reference or reviewed != entity.content_fingerprint:
+            raise ValueError(f"Unreviewed local content in {ref.source_package_id}")
     return entity
 
 
-def edition_request(state, clock):
-    """Test-only bridge for ONE pinned fixture. Never a general Package interpreter."""
-    plan = _resolve(state, PLAN.reference)
+def edition_request(state, clock, *, plan_key=PLAN, reviewed_points=None):
+    """Test-only mapping for an explicitly selected synthetic plan in Saved."""
+    plan = _resolve(state, plan_key.reference)
     calendar = plan.payload
     if calendar["clock"] != clock:
         raise ValueError("Calendar mismatch requires explicit review")
-    series = _resolve(state, SERIES.reference, plan)
+    series_ref, = (r for r in plan.references
+                   if r.source_package_id == SERIES.package
+                   and r.expected_entity_kind == SERIES.reference.expected_entity_kind)
+    series = _resolve(state, series_ref, plan)
     category = _resolve(state, CATEGORY.reference, series)
     assert category.payload["discipline"] == "mens_singles"
     rules = _resolve(state, RULES.reference, plan)
-    points = _resolve(state, POINTS.reference, plan)
+    points = _resolve(state, POINTS.reference, plan, reviewed=reviewed_points)
     host = _resolve(state, HOST, plan)
     position = {"calendar": clock, "season_index": calendar["season_index"]}
     return {

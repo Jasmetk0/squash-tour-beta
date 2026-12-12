@@ -134,6 +134,34 @@ Nezávisle založené Runy se tímto testem neporovnávají. První pokus
 na `3ab0ce5d` skončil na nesprávném počítání jedné stránky historie.
 Doklad o každé další verzi je v příslušném běhu PR.
 
-Další krok po ověření průchodu je zkontrolovat převod z uložených zdrojů při
-výslovném převzetí nové verze přes místní úpravu, včetně zachování původní identity a časové osy.
-Produkční změny vyžadují zvláštní vymezení. Žádná data PSA se tím neuvolňují.
+## Druhá verze a místní úprava
+
+`python -m pytest -s -ra tests/api/test_synthetic_squash_updates.py`
+
+V samostatné syntetické variantě je vítězství původně za 100 bodů. Před
+zahájením Tour se přes `RunPackageService.edit_entity` upraví na 110 a uloží.
+Setup v2 odkazuje na otisk verze 1. Přidává novou sérii a edici ve W4 vedle
+původní W52. Vítězství ve zdrojovém balíčku bodů v2 má hodnotu 120. Ostatní
+profily se nezmění. Důkaz používá skutečnou službu pro místní editaci,
+HTTP pro Preview, Confirm a Save a fyzickou SQLite.
+
+| Rozhodnutí | Co test ověřuje |
+| --- | --- |
+| Chybný předek Setupu nebo chybějící rozhodnutí | HTTP 409, shodný obsah databáze včetně historie. |
+| `keep_run` | Zůstane 110 a původní zdrojová základna. Pro sestavení příkazu vyžaduje test přesný otisk zkontrolované místní hodnoty. |
+| `use_source` | 120 se stane novou základnou. Obě edice používají stejný profil. |
+
+Obě volby musí zachovat Run-local ID, původní Saved včetně mezikroku se 110,
+záznam rozhodnutí a verze vnořených zdrojů. Opakování potvrzeného požadavku
+po Save nesmí vytvořit změnu. Teprve poté test znovu otevře databázi.
+
+Dlouhá varianta používá `use_source`. Dvě samostatné databáze se stejnými
+vstupy projdou do W5. U W4 porovnáváme vstupy zápasů, seed, skóre, každou
+rozehru bez dvou polí hashového řetězce, pořadí a body bez otisků jejich
+zdroje. Celý otisk evidence zůstává samostatný. `continuation_anchor`
+zahrnuje výchozí Saved a `edition_results` používá otisk odehraného turnaje.
+Při obnově stejného Runu vyžadujeme shodu úplné evidence včetně původu.
+Jedna databáze pokračuje do W52 a do S2 W1. Kontroly zahrnují obě publikace
+bodů, dvě započítaná umístění každého hráče, archiv zemí a historii. V této
+variantě se restartuje API nad souborem, původní kontrola se třemi nezávislými
+procesy běží dál zvlášť. Žádné body, termíny ani pravidla zde nepopisují PSA.

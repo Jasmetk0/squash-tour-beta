@@ -48,6 +48,8 @@ Jde o sousední kandidátní pásma, ne certifikaci Bruselu; tabulka má pro 750
 
 ITF indexovaná ročníková metadata uvádějí prize money 465 000 USD, shodně EN/FR/DE. DE současně uvádí finanční závazek 600 000 USD. Irish Independent 19.2.1990 uvádí eventovou částku 600 000 dolarů v indexovaném textu (nikoli kompletní vizuálně ověřený článek). Částky nesčítat a nepředpokládat totožný účetní význam. Jednotlivé singlové výplaty W/F/SF/QF/R16/R32 a Q NEOVĚŘENO; žádné odhady rozdělení.
 
+**BRU90-P2 — platby za účast, 12. 12. 2026.** [Sally Jenkinsová, The Washington Post, 24. 6. 1990](https://www.washingtonpost.com/archive/sports/1990/06/25/player-guarantees-aboveboard-but-under-suspicion/9a4762c1-3d95-4458-9f1a-856af776da7a/) uvádí Emilia Sáncheze v Bruselu mezi čtyřmi případy, kdy podle Hamiltona Jordana hradila ATP dodatečnou účast z vlastního rozpočtu. V EN a DE přepisu dvouhry je Sánchez nasazený č. 3 s porážkou v R32. Zpráva o platbě nedokládá WC ani sazbu pro poražené v R32. DE uvádí také titul ve čtyřhře, takže k ověření singlové výplaty nestačí ani souhrn příjmů hráče za týden.
+
 ### Z — Zdroje a mezery (BRU90, 2026-12-04)
 
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1990) — indexované okno; [ITF](https://www.itftennis.com/en/tournament/brussels/bel/1990/m-csd-bel-01a-1990/draws-and-results/) — indexovaný termín a 465K, přímé otevření nedostupné, zdroj uvádí nedostupný los.

@@ -53,6 +53,8 @@ Sekundární EN ročníkový přehled uvádí (USD) W/F/SF/QF/R16/R32/R64/R128 =
 
 **Kontrola rozdílu 12. 12. 2026.** Jediné vynechání celé odměny za prohru ve výše uvedené tabulce nevysvětluje rozdíl 7 600. Neodpovídá mu ani rozdíl žádných dvou sousedních sazeb. Konkrétně při R16 bez hry dne 4. 6. by nahrazení sazby R16 sazbou R32 ubralo 26 000 − 15 000 = 11 000 USD. Tento výpočet pouze vylučuje jedno jednoduché vysvětlení. Žádné pravidlo pro odměnu při odstoupení z něj neplyne a nominální počty zůstávají beze změny.
 
+**RG90-P — test všech celočíselných počtů výplat, 12. 12. 2026.** Největší společný dělitel osmi uvedených dolarových sazeb je 250 USD. Jakýkoli součet celých sazeb proto musí být dělitelný 250, i kdyby se libovolně změnily počty příjemců v jednotlivých kolech. Agregát 2 026 400 USD dává při dělení 250 zbytek 150. Rozdíl 7 600 USD tedy nelze odstranit ani kombinací více vynechaných nebo přesunutých celých výplat. Důkaz platí pro uvedené dolarové hodnoty. Neřeší přesnost převodu z franků, krácené platby ani případný odlišný rozsah agregátu.
+
 ### Z — Zdroje a mezery (RG90, 2026-12-04)
 
 - [ITF](https://www.itftennis.com/en/tournament/french-open/fra/1990/m-sl-fra-01a-1990/draws-and-results/) — indexovaný termín a 2.7M, přímé načtení selhalo. [Oficiální pořadatel](https://www.rolandgarros.com/en-us/page/roland-garros-past-editions-french-open-1990-andres-gomez-monica-seles/) — indexovaný historický výsledek, přímé otevření vrací šablonu.

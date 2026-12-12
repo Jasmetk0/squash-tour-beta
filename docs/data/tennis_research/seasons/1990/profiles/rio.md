@@ -39,6 +39,8 @@ Open Era Rankings, první iterace 1990, World Series MD64 (geometrie 48 hráčů
 
 ITF přímo potvrzuje prize money 225 000 USD; DE rozlišuje celkový finanční závazek 250 000 USD. Dobová AP zpráva 4.3. uvádí 250 000 USD jako eventovou částku. Nesčítat, účetní význam vyžaduje originální finanční dokument. Jednotlivé singlové výplaty W/F/SF/QF/R16/R32/R64 a Q NEOVĚŘENO; odměny z jiných ročníků či San Francisca nepřenášet. Vítěz zde získal první titul a současně hrál finále čtyřhry; agregované týdenní příjmy by bez oddělení disciplín nebyly singlovým sazebníkem.
 
+**MEM90-P2 — platby za účast, 12. 12. 2026.** [Sally Jenkinsová, The Washington Post, 24. 6. 1990](https://www.washingtonpost.com/archive/sports/1990/06/25/player-guarantees-aboveboard-but-under-suspicion/9a4762c1-3d95-4458-9f1a-856af776da7a/) připisuje řediteli Tommymu Bufordovi souhrn 280 000 USD za účast tří hráčů. Převyšuje obě výše uvedené veličiny o 55 000 a 30 000 USD. Nemůže tedy jít o prostý rozpis žádné z nich při stejném rozsahu. V EN přepisu jsou Edberg, Chang a Pernfors nasazení č. 1, 2 a 8. Po BYE všichni prohráli první hrané kolo R32. Souhrn nedává sazbu R32 ani rovné podíly. WC nasazených č. 4 a 10 je jiná otázka. Tento doklad platí pro ročník 1990 ve World Series, nepřenášet jej do Championship Series 1991.
+
 ### Z — Zdroje a mezery (MEM90, 2026-12-04)
 
 - [ATP roční archiv](https://www.atptour.com/en/scores/results-archive?year=1990), [ATP Main 402](https://www.atptour.com/en/scores/archive/memphis/402/1990/draws?matchtype=singles) — archivní termín, přímé načtení Main selhalo. [ITF](https://www.itftennis.com/en/tournament/memphis/usa/1990/m-wsf-usa-02a-1990/draws-and-results/) — otevřeno ř.11–27, termín, Hard - I, 225K; původní los v dostupném HTML chybí.

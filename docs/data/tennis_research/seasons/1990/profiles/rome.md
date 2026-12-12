@@ -21,15 +21,17 @@ ATP archiv, index ITF a DE shodně uvádějí Main 14.–20.5.1990 místně. EN 
 | Q singles | Q32 | DE hlavička 64E/32Q/32D/8DQ, nikoli originální Q los |
 | Q geometrie | pokud plná Q32 bez BYE a osm plánovaných postupů: 8×4, 16+8 uzlů | podmíněná aritmetika |
 
-Sekce 1–4: Q 2/3/2/1, WC 0/1/3/1, LL 1/0/1/0, SE 1/0/0/0. LL Miniussi a Casal, SE Leconte. Seed 11 Wilander odstoupil dle DE seznamu; umístění LL Casala odpovídá mezeře mezi nasazenými. První verze losu není k dispozici. V pavouku 15 označených seedů, nominálně 16. Jeden doložený R32 retirement nemění kapacitu. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
+Sekce 1–4: Q 2/3/2/1, WC 0/1/3/1, LL 1/0/1/0, SE 1/0/0/0. LL Miniussi a Casal, SE Leconte. Jméno u chybějícího č. 11 je sporné (ROM90-E). Pozice LL Casala odpovídá mezeře mezi nasazenými. První verze losu není k dispozici. V pavouku 15 označených seedů, nominálně 16. Jeden doložený R32 retirement nemění kapacitu. Nominální DA/Q/WC/SE/PR/LL, Q seedy/WC, skutečné Q obsazení, přihlašovací uzávěrky a losovací termíny neověřeny.
 
 **Srovnání vstupů 12. 12. 2026.** Sekundární [kontrola CSV 1990-416 v #1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19965). Součet značek v CSV je 8 Q, 5 WC, 2 LL, 49 bez značky (celkem 64). Počty Q, WC a LL souhlasí. Značka SE z první sekce v CSV chybí. Tento rozdíl neřeší časový sled náhrady nasazeného č. 11. Počty značek neurčují nominální kvóty.
 
-**Návaznost Special Exempt, 12. 12. 2026.** [El País, 13. 5. 1990](https://elpais.com/diario/1990/05/13/deportes/642549614_850215.html) spojuje Henriho Leconta se semifinále v Hamburku proti Beckerovi před začátkem římského Main 14. 5. Stejné jméno nese SE v první sekci římského přepisu. Předchozí účast v semifinále je doložena odděleně od žádosti o SE. Neřeší ani samostatnou otázku nahrazení Wilandera.
+**Návaznost Special Exempt, 12. 12. 2026.** [El País, 13. 5. 1990](https://elpais.com/diario/1990/05/13/deportes/642549614_850215.html) spojuje Henriho Leconta se semifinále v Hamburku proti Beckerovi před začátkem římského Main 14. 5. Stejné jméno nese SE v první sekci římského přepisu. Předchozí účast v semifinále je doložena odděleně od žádosti o SE. Identitu hráče nahrazeného na pozici 40 tím nelze určit.
 
 **Kontrola nasazení 12. 12. 2026.** [Přehled #1891, 1990-416](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L19966) v poli `observed_seed_ranks` zachycuje 15 z 16 čísel. Chybí č. 11. Mezera je slučitelná s odstoupením č. 11. Ani počet dvou LL a jednoho chybějícího nasazení neurčuje časové pořadí změn.
 
 **ROM90-LL — kontrola konkrétní pozice, 12. 12. 2026.** V [přepisu Main, sekce 1 a 3](https://en.wikipedia.org/wiki/1990_Italian_Open_%E2%80%93_Men%27s_singles) číslovat pouze první kolo od 1 do 64. V každé osmici je na prvním a posledním místě nasazený hráč s jedinou výjimkou. V páté osmici na pozici 40 je Casal (LL) proti Haarhuisovi. Druhý LL Miniussi je uvnitř první osmice na pozici 7 proti nasazenému č. 16. Jen pozice 40 tedy odpovídá chybějícímu nasazení, pokud se ostatní pozice po odhlášení neposouvaly. Pořadí povolání obou náhradníků z pozic 7 a 40 nevyplývá.
+
+**ROM90-E — rozpor u č. 11, 12. 12. 2026.** [AP v Los Angeles Times 15. 5.](https://www.latimes.com/archives/la-xpm-1990-05-15-sp-421-story.html) v odstavci po utkání Mancini–Miniussi výslovně přiřazuje č. 11 Carlu-Uwemu Steebovi a oznamuje jeho odstoupení. [Navazující zpráva AP 16. 5.](https://www.latimes.com/archives/la-xpm-1990-05-16-sp-51-story.html) znovu uvádí Steeba, tentokrát bez čísla. Jde o tutéž agenturu. [Anglický](https://en.wikipedia.org/wiki/1990_Italian_Open_%E2%80%93_Men%27s_singles) a [německý](https://de.wikipedia.org/wiki/Italian_Open_1990/Herren) přehled nasazených uvádějí pod č. 11 Matse Wilandera. Pro samotné odstoupení Steeba má větší váhu dobová zpráva. Bez datovaných verzí losu nelze vyloučit změny v různých fázích ani chybu v přiřazení čísla. Geometrie ROM90-LL nedokazuje, koho Casal nahradil. Počet LL ani zápasů se nemění.
 
 ### R — Dobový předpis
 
@@ -55,6 +57,8 @@ Prize money 1.002M/1.005M a sekundární závazek 1.28M podporují různé kandi
 ### P — Odměny
 
 Index ITF a EN uvádějí prize money 1 002 000 USD, DE a FR 1 005 000 USD. DE odděluje finanční závazek 1 280 000 USD. Dobový LA Times 21.5. potvrzuje individuální odměnu vítěze 161 000 USD. F/SF/QF/R16/R32/R64 a Q jednotlivé singlové výplaty neověřeny. Rozdíl 3 000 USD mezi agregáty vyžaduje původní finanční dokument, veličiny nesčítat a nepřenášet odměny jiných turnajů.
+
+**ROM90-P — dodatečná účast, 12. 12. 2026.** [Sally Jenkinsová, The Washington Post, 24. 6. 1990](https://www.washingtonpost.com/archive/sports/1990/06/25/player-guarantees-aboveboard-but-under-suspicion/9a4762c1-3d95-4458-9f1a-856af776da7a/) uvádí Steeba pro Řím mezi případy, kdy podle vedení ATP náklady na dodatečnou účast převzala Tour. Zpráva nedokládá odehraný zápas, číslo nasazení ani konečné vypořádání po odstoupení. Tuto položku nepřičítat k odměnám za kola a nepoužívat k vysvětlení rozdílu mezi agregáty.
 
 ### Z — Zdroje a mezery (ROM90, 2026-12-04)
 

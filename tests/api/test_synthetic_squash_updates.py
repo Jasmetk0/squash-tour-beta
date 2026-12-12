@@ -62,8 +62,10 @@ def test_unknown_setup_parent_blocks_the_whole_update(tmp_path):
 def _independent_replay(path, original):
     with ApiServer(database_url=f"sqlite:///{path}") as other:
         replay = play_spring(other, path)
+    assert original["setup"] == replay["setup"]
     assert original["source"] != replay["source"]
     assert original["event"] != replay["event"]
+    assert set(original["anchors"]).isdisjoint(replay["anchors"])
     assert original["evidence"] != replay["evidence"]
     assert len(original["sources"]) == len(replay["sources"]) == 4
     assert set(original["sources"]).isdisjoint(replay["sources"])
@@ -85,6 +87,7 @@ def test_two_editions_and_independent_spring_replay(tmp_path):
         assert view["saved"] and view["state"]["week"]["week"] == 52
         transition(third, view, 1, 1)
         signed = archive_proof(third, evidence)
+        assert signed["package"] == spring["setup"]
     with ApiServer(database_url=db) as fourth:
         assert archive_proof(fourth, evidence) == signed
     print("SAMPLE_TWO_EDITIONS_PASS", signed, flush=True)

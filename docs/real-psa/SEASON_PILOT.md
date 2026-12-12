@@ -21,11 +21,11 @@ potvrzení a Save. Hra i restart čtou kopii v Runu.
 | Vývoj zemí | Časové řady populace oddělit od šesti odhadů squashových podmínek. Každá řada má období, metodu, pozorování, míru jistoty a datum uzávěrky. Sestavit do stejné verze World až po validaci. | Umělá populace 1955–2050, dva umělé kotevní roky 1955 a 2020, stupnice v2 a odvození lineárním resolverem v3. |
 | Hráči | Samostatný Player s datovaným počátečním stavem, původem a reprezentací. Neznámé údaje nevyplňovat odhadem ani převodem z pořadí. | Generátor InitialWorld se seedem 802, čtyři hráči ve věku 26–30, kontrola stavu profesionála podle v87. Žádné skutečné osoby nebo importované kariéry. |
 | Kategorie | Category pro dlouhodobou sportovní taxonomii bez vazby na konkrétní stát. | Jeden záznam mužské dvouhry. |
-| Série | Stabilní Series s referencí na kategorii. Neměnit její identitu při změně termínu. | Jedna fiktivní série. |
-| Kalendář | Calendar pro konkrétní ročník, hostitele, původní data, oznámení, fáze a schválenou projekci na čas Runu. | Jedna edice, oznámení W51, hra W52. Test odmítá změnu offsetu. |
-| Pravidla | Samostatně verzovaný profil v Category po vzoru oddělených ATP profilů. Doložit účinnost a výjimky pro přihlášky, los, kvalifikaci, formát a zápas. | Testovací profil pro čtyři účastníky podle stávajícího nativního testu. Platí jen pro tuto edici. |
-| Body a ranking | Zvlášť verzovat tabulku odměn, platnost, okamžik publikace a politiku výpočtu pořadí. Uchovat sezonní změny. | Samostatný dokument Category pro odměny. Tabulka 100/60/30 z testu nativního Tour, platnost 52 týdnů. Publikaci určuje engine. |
-| Skladba | Setup připíná listy přímo, bez vnořeného Setupu. Zdroj je po importu odpojitelný. | Šest listů, sedm verzí včetně Setupu. Generování hráčů je oddělená operace po Save. |
+| Série | Stabilní Series s referencí na kategorii. Neměnit její identitu při změně termínu. | Jedna fiktivní série ve v1, druhá přibude ve v2. |
+| Kalendář | Calendar pro konkrétní ročník, hostitele, původní data, oznámení, fáze a schválenou projekci na čas Runu. | První plán má oznámení W51 a hru W52. Druhý přidává W3 a W4. Test odmítá změnu offsetu. |
+| Pravidla | Samostatně verzovaný profil v Category po vzoru oddělených ATP profilů. Doložit účinnost a výjimky pro přihlášky, los, kvalifikaci, formát a zápas. | Testovací profil pro čtyři účastníky podle stávajícího nativního testu. Obě umělé edice sdílejí stejnou verzi. |
+| Body a ranking | Zvlášť verzovat tabulku odměn, platnost, okamžik publikace a politiku výpočtu pořadí. Uchovat sezonní změny. | Samostatný dokument Category pro odměny. Výchozí tabulka 100/60/30 z testu nativního Tour, platnost 52 týdnů. Publikaci určuje engine. |
+| Skladba | Setup připíná listy přímo, bez vnořeného Setupu. Zdroj je po importu odpojitelný. | Šest listů, sedm původních verzí včetně Setupu, čtyři nové při aktualizaci. Generování hráčů je oddělená operace po Save. |
 
 Na tomto pinu zná [model](../../src/beta_engine/domain/run_packages.py)
 World, Category, Series, Calendar a Setup. [Player #2081](https://github.com/Jasmetk0/squash-tour-beta/pull/2081)
@@ -112,7 +112,7 @@ python -m pytest -s -ra tests/api/test_synthetic_squash_season.py
   Test ověří omezení inicializace Tour před W2.
 - Pouhý import kalendáře nevytvoří nativní turnaj. Malý převodník v testu čte
   odkazy z uložené kopie a explicitně sestaví příkaz `create-edition`. Je omezený
-  na jedinou testovací skladbu. Produkční převodník, automatická vazba na
+  na obě verze testovací skladby. Produkční převodník, automatická vazba na
   provenienci edice a uživatelský průchod Adminem jsou otevřené.
 - Po skutečných přechodech až do W52 následují přihlášky, schválení, los,
   Save, odehrání a potvrzení výsledku. Druhý proces načte stejnou SQLite,
@@ -157,7 +157,7 @@ po Save nesmí vytvořit změnu. Teprve poté test znovu otevře databázi.
 
 Dlouhá varianta používá `use_source`. Dvě samostatné databáze se stejnými
 vstupy projdou do W5. U W4 porovnáváme vstupy zápasů, seed, skóre, každou
-rozehru bez dvou polí hashového řetězce, pořadí a body bez otisků jejich
+rozehru bez dvou polí hashového řetězce, účastníky a body bez otisků jejich
 zdroje. Celý otisk evidence zůstává samostatný. `continuation_anchor`
 zahrnuje výchozí Saved a `edition_results` používá otisk odehraného turnaje.
 Při obnově stejného Runu vyžadujeme shodu úplné evidence včetně původu.

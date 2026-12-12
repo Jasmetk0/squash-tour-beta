@@ -133,18 +133,26 @@ def season_setup():
     )
 
 
-def _resolve(state, ref, owner=None, *, reviewed=None):
-    if owner is not None and ref not in owner.references:
-        raise ValueError(f"Unexpected reference in {owner.source_entity_id}")
+def _entity(state, ref):
     key = ref.source_package_id, ref.source_entity_id
     entity = next((e for e in state.entities
                    if (e.source_package_id, e.source_entity_id) == key), None)
     if entity is None:
         raise ValueError(f"Unresolved {ref.source_package_id}/{ref.source_entity_id}")
-    assert entity.entity_kind == ref.expected_entity_kind
-    if entity.content_fingerprint != entity.source_baseline_fingerprint:
-        if ref != POINTS.reference or reviewed != entity.content_fingerprint:
-            raise ValueError(f"Unreviewed local content in {ref.source_package_id}")
+    if entity.entity_kind != ref.expected_entity_kind:
+        raise ValueError(f"Unexpected kind for {ref.source_package_id}/{ref.source_entity_id}")
+    return entity
+
+
+def _resolve(state, ref, owner=None, *, reviewed=None):
+    if owner is not None and ref not in owner.references:
+        raise ValueError(f"Unexpected reference in {owner.source_entity_id}")
+    entity = _entity(state, ref)
+    expected = entity.source_baseline_fingerprint
+    if ref == POINTS.reference and reviewed is not None:
+        expected = reviewed
+    if entity.content_fingerprint != expected:
+        raise ValueError(f"Unreviewed local content in {ref.source_package_id}")
     return entity
 
 

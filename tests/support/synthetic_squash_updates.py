@@ -147,26 +147,39 @@ def _match_proof(match):
     rallies = [r.model_dump(mode="json", exclude={"event_hash", "previous_event_hash"})
                for r in match.result.rally_log.events]
     assert rallies
+    assert match.result.rally_log.events[0].previous_event_hash == match.log_anchor_hash
     return {
         "seed": match.seed, "input": canonical_hash(match.input_context.model_dump(mode="json")),
         "score": score, "rallies": canonical_hash(rallies), "count": len(rallies),
     }
 
 
-def early_proof(server, view):
+def _spring_event(server):
     repo = server.app.state.runtime.repository
     with repo._session_factory() as session:
         checkpoint = load_checkpoint(session, run_id="run", branch_id="branch")
     event, = (e for e in checkpoint.tournaments if e.tournament_id == EARLY.key)
-    evidence = view["edition_evidence"][EARLY.key]
+    return event
+
+
+def _match_summaries(event, evidence):
     matches = [_match_proof(m) for m in event.matches]
     assert len(matches) == len(evidence["matches"]) == 3
     assert [m["count"] for m in matches] == [m["rally_count"] for m in evidence["matches"]]
+    return matches
+
+
+def early_proof(server, view):
+    event = _spring_event(server)
+    evidence = view["edition_evidence"][EARLY.key]
+    matches = _match_summaries(event, evidence)
     awards = [{k: v for k, v in r.items() if k != "source_fingerprint"}
               for r in evidence["results"]]
     proof = {
         "sport": {"played": matches, "summary": evidence["matches"], "awards": awards},
+        "setup": saved_packages(server, view["saved_head_revision_id"]).fingerprint,
         "source": event.source_saved_head, "event": event.fingerprint,
+        "anchors": [m.log_anchor_hash for m in event.matches],
         "evidence": canonical_hash(evidence),
         "sources": [r["source_fingerprint"] for r in evidence["results"]],
     }
@@ -196,6 +209,7 @@ def play_spring(server, path):
 
 def finish_calendar(server, proof):
     view = inspect(server)
+    assert saved_packages(server, view["saved_head_revision_id"]).fingerprint == proof["setup"]
     assert canonical_hash(view["edition_evidence"][EARLY.key]) == proof["evidence"]
     for week in range(6, 53):
         view = transition(server, view, 0, week)

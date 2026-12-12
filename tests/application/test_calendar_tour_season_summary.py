@@ -188,9 +188,9 @@ def test_signed_canonical_editions_report_every_frozen_players_total_award(quali
 
 
 @pytest.mark.parametrize("damage,error", [
-    ("missing", "differs from recorded canonical field"),
-    ("duplicate", "differs from recorded canonical field"),
-    ("foreign", "differs from recorded canonical field"),
+    ("missing", "differ from recorded canonical field"),
+    ("duplicate", "differ from recorded canonical field"),
+    ("foreign", "differ from recorded canonical field"),
     ("wrong_amount_field", "lacks its canonical ranking award"),
 ])
 def test_signed_canonical_editions_refuse_incomplete_or_incompatible_awards(damage, error):

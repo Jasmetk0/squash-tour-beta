@@ -139,8 +139,40 @@ Všech 16 vítězů Q3 v roce 1993 získalo právě dva sety. Dvanáct zápasů 
 
 [Pořadatel, s. 363–365 a 367](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=363) odděluje seznam zahajovacích zápasů a [plán prvních zápasů podle kurtů](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=367). V letech 1990–1991 se na kurtech 2–17 začínalo podle plánu o půl hodiny později než v roce 1992. V roce 1993 přibyla výjimka pro první sobotu na dvou hlavních kurtech. Po dešti 24. 6. 1991 se [změnilo i pořadí](https://www.washingtonpost.com/archive/sports/1991/06/25/wimbledon-is-all-wet-on-day-1/c185ac48-6bed-4a46-b5d7-5f2ce0203bbb/). První mužský zápas na centrálním kurtu se stal druhým utkáním následujícího dne. Časy těchto kurtů neurčují dny kvalifikace 1990–1992.
 
+## Wimbledon 1994–1998. Kdy se ze 112 míst pro zápasy skutečně hraje, 12. 12. 2026
+
+**V roce 1995 začalo v kvalifikaci 105 zápasů.** Ze 112 uzlů šest připadlo na BYE a jeden na postup bez hry po sestavení dvojice. Ze 105 zahájených zápasů skončily čtyři skrečí. Proto mají počty dvojic, zahájených zápasů a dokončených zápasů tři různé hodnoty.
+
+U každé sekce sledovat postup od osmi pozic po vítěze. U BYE chybí protihráč. U postupu bez hry jsou uvedeni oba hráči. Skreč po zahájení patří do počtu rozehraných zápasů. Pro součet setů se ponechávají pouze zápasy dokončené bez skreče stejně jako v předchozí kontrole. Použitá verze [historie pořadatele, s. 294](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=294) stanoví pro Q3 v letech 1994–1996 tři vítězné sety. V letech 1997 a 1998 stačily kvůli dešti dva.
+
+| Profil a archiv | Dvojice | Zahájeno | Skreče | Dohráno | Sety v dohraných | Z toho v Q3 |
+|---|---:|---:|---:|---:|---:|---:|
+| [1994](https://github.com/Jasmetk0/squash-tour-beta/blob/a1dcfc7275ec02a4a1b69573a85ae8e8917ae1ad/docs/data/tennis_research/seasons/1994/profiles/grand_slam_wimbledon.md) · [Q 1994](https://assets.wimbledon.com/archive/draws/pdfs/draws/1994_QS_A4.pdf#page=1) | 112 | 112 | 2 | 110 | 275 | 55 |
+| [1995](https://github.com/Jasmetk0/squash-tour-beta/blob/473d8a6702f310dd6eff5c295f4ce15659719e18/docs/data/tennis_research/seasons/1995/profiles/grand_slam_wimbledon.md) · [Q 1995](https://assets.wimbledon.com/archive/draws/pdfs/draws/1995_QS_A4.pdf#page=1) | 106 | 105 | 4 | 101 | 246 | 54 |
+| [1996](https://github.com/Jasmetk0/squash-tour-beta/blob/e00bdfdc0103fa9bb5fe3c04274445e75e2cd1bf/docs/data/tennis_research/seasons/1996/profiles/grand_slam_wimbledon.md) · [Q 1996](https://assets.wimbledon.com/archive/draws/pdfs/draws/1996_QS_A4.pdf#page=1) | 112 | 112 | 2 | 110 | 283 | 64 |
+| [1997](https://github.com/Jasmetk0/squash-tour-beta/blob/84c98cf58573216932fe0a26aec06416f1524c55/docs/data/tennis_research/seasons/1997/profiles/grand_slam_wimbledon.md) · [Q 1997](https://assets.wimbledon.com/archive/draws/pdfs/draws/1997_QS_A4.pdf#page=1) | 112 | 112 | 1 | 111 | 258 | 36 |
+| [1998](https://github.com/Jasmetk0/squash-tour-beta/blob/17cd1e1a920dcd5faf429918c098e816b85d6f9d/docs/data/tennis_research/seasons/1998/profiles/grand_slam_wimbledon.md) · [Q 1998](https://assets.wimbledon.com/archive/draws/pdfs/draws/1998_QS_A4.pdf#page=1) | 112 | 112 | 2 | 110 | 253 | 39 |
+| **Součet** | **554** | **553** | **11** | **542** | **1 315** | **248** |
+
+**Dvě nezávislé početní kontroly.** V kvalifikacích je 634 jmen včetně opakovaných účastí v jiném roce. Po odečtení 5 × 16 vítězů sekcí zbývá 554 vyřazení. Totéž vychází jako 542 dohraných + 11 skrečí + jeden postup bez hry. Šest volných polí nikoho nevyřadilo.
+
+Ve všech 542 dohraných zápasech vítěz získal potřebný počet setů poprvé v posledním setu. Tiebreakové body v závorkách se do počtu gamů nezahrnují. V každém řádku níže je poslední sloupec podmnožinou rozhodujících setů.
+
+| Rok | Rozhodující set Q1 / Q2 / Q3 | Vítěz rozhodujícího setu získal nejméně osm gamů Q1 / Q2 / Q3 |
+|---|---|---|
+| 1994 | 22 / 10 / 1 | 4 / 2 / 0 |
+| 1995 | 11 / 9 / 2 | 1 / 0 / 1 |
+| 1996 | 18 / 13 / 6 | 3 / 2 / 0 |
+| 1997 | 18 / 14 / 4 | 3 / 4 / 1 |
+| 1998 | 12 / 14 / 7 | 0 / 2 / 2 |
+| **Součet** | **81 / 60 / 20** | **11 / 10 / 4** |
+
+V posledních dvou ročnících zde tedy byly i dlouhé rozhodující třetí sety v Q3. Zkrácení na dva vítězné sety samo o sobě nezavádí tiebreak v rozhodujícím setu.
+
+**Wimbledon 1990–1998 dohromady.** Se čtyřmi ročníky z předchozí části je to 1 008 uzlů, 1 002 dvojic, 1 001 zahájených a 986 dohraných zápasů. Z 2 438 setů v dokončených zápasech bylo 318 rozhodujících, z nich 74 dlouhých podle uvedené definice. Jde o výsledkovou kontrolu. U šesti volných postupů v roce 1995 není doloženo, kdy se o nich rozhodlo.
+
 ## Otevřené kroky
-- Získat originální GS rulebooky a skutečné kvalifikační losy zejména 1990–94 a RG/US Open 2002; oddělit nominální a actual.
+- Získat originální GS rulebooky, chybějící kvalifikační losy ostatních GS zejména 1990–94 a RG/US Open 2002. Pro Wimbledon 1990–1998 ověřit předturnajová vydání a změny proti archivním výsledkovým losům.
 - Ověřit přesný normativní algoritmus seed placement pro 16 i 32, replacement cutoff, PR a přihlášky; zpracovat změny jednotlivých GS samostatně.
 - Zjistit případné výjimky rozhodujícího setu v Q mimo Wimbledon a sezonní dešťové zkrácení. Bez kompletního historického předpisu nepřepisovat všechny profily obecnou hodnotou.
 - Ověřit pravidla samotného TB, WO, retirement, default, heat/rain a odklad finále, oddělit zápasový formát od výsledku.

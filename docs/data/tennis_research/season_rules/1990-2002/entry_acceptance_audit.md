@@ -487,9 +487,54 @@ Na prvním místě každé z 16 osmimístných sekcí je v každém ze čtyř ar
 
 Výsledek omezuje možné způsoby rozmisťování. Neurčuje, jak se rozhodovalo o pořadí uvnitř dvojice. Shoda přepisu z roku 1990 s pozdějším vzorem není nezávislý dobový doklad 32 nasazených. Pro rok 1990 zůstává D otevřené.
 
+## Wimbledon 1990–1998. Rozdíl mezi soupisem WC a značkou v losu, 12. 12. 2026
+
+**U všech šesti zkoumaných pozic označených Y je samostatně doložená divoká karta do kvalifikace.** Rozhodující je jméno v [soupisu AELTC 2018, s. 330](https://www.wimbledon.com/pdf/2018_Wimbledon_Compendium.pdf#page=330) a odpovídající pozice v archivním Q daného roku. Toto zjištění platí pro konkrétní příjemce. Obecný význam písmene Y bez legendy zůstává otevřený. [Pozvánky do Main](https://www.wimbledon.com/pdf/2018_Wimbledon_Compendium.pdf#page=313) a [předkvalifikace LTA](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=452) jsou odlišné seznamy.
+
+### Kdy přepočet značek selže
+
+Každý odkaz na ročník vede na profil s odkazy na ověřené losy. U neoznačených míst je vyžadována shoda jména, při stejném příjmení také iniciály. Nejasný pravopis je vyčleněn.
+
+| Profil | Nález při porovnání |
+|---|---|
+| [1990](https://github.com/Jasmetk0/squash-tour-beta/blob/e92c35398c69ef6d48e349948f327bf0a42e1042/docs/data/tennis_research/seasons/1990/profiles/grand_slam_wimbledon.md) | Osm WC v Main souhlasí. Pro Q uvádí kompendium mezeru. Z ní nelze odvodit počet WC. |
+| [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/35e1610c4bf7e4130e1670232a416fea2a63f3ec/docs/data/tennis_research/seasons/1991/profiles/grand_slam_wimbledon.md) | Devět značek WC i devět příjmení v seznamu. Na místě 125 se liší podoba iniciál. |
+| [1992](https://github.com/Jasmetk0/squash-tour-beta/blob/2ca761b1f5e34c76f2a83510c84a2574b0b633a0/docs/data/tennis_research/seasons/1992/profiles/grand_slam_wimbledon.md) | Žádná značka WC v Q. Samostatný seznam ovšem potvrzuje všech šest postupujících z předkvalifikace mezi pozvanými. U místa 55 stejná výhrada k iniciálám jako v roce 1991. |
+| [1993](https://github.com/Jasmetk0/squash-tour-beta/blob/e53ae6ae9c0a3f9d9869d049ba0e9b4be7cb609d/docs/data/tennis_research/seasons/1993/profiles/grand_slam_wimbledon.md) | Pět značek, osm jmen v seznamu a jen čtyři shody. Na místě 71 chybí protějšek v soupisu. Čtyři jiné pozice postrádají značku v losu. |
+| [1994](https://github.com/Jasmetk0/squash-tour-beta/blob/a1dcfc7275ec02a4a1b69573a85ae8e8917ae1ad/docs/data/tennis_research/seasons/1994/profiles/grand_slam_wimbledon.md) | Tři vytištěné značky souhlasí. Dalších pět přímých shod je bez značky. Na místě 37 je prohozená dvojice písmen v příjmení. |
+| [1995](https://github.com/Jasmetk0/squash-tour-beta/blob/473d8a6702f310dd6eff5c295f4ce15659719e18/docs/data/tennis_research/seasons/1995/profiles/grand_slam_wimbledon.md) | Sedm příjemců bylo dohledáno v Q přes absenci značek. Tři mají doloženou také cestu z předkvalifikace. |
+| [1996](https://github.com/Jasmetk0/squash-tour-beta/blob/e00bdfdc0103fa9bb5fe3c04274445e75e2cd1bf/docs/data/tennis_research/seasons/1996/profiles/grand_slam_wimbledon.md) | Sedm WC a dvě Y odpovídají devíti příjemcům. Místa 22 a 78 patří dvěma různým hráčům téhož příjmení. |
+| [1997](https://github.com/Jasmetk0/squash-tour-beta/blob/84c98cf58573216932fe0a26aec06416f1524c55/docs/data/tennis_research/seasons/1997/profiles/grand_slam_wimbledon.md) | Osm WC a jedna Y. Pozvání do Q na místě 67 vedlo k řádnému postupu. Změna příjemce WC do Main se týkala jiných osob a žádné další místo nevytvořila. |
+| [1998](https://github.com/Jasmetk0/squash-tour-beta/blob/17cd1e1a920dcd5faf429918c098e816b85d6f9d/docs/data/tennis_research/seasons/1998/profiles/grand_slam_wimbledon.md) | Šest WC a tři Y. Pozice 51 v Q má následně značku Q na místě 99 v Main. Stejné číslo pozice napříč losy samo o sobě nespojuje osoby. |
+
+V posledních třech ročnících tedy soupis potvrzuje všech 21 míst označených WC a šest míst označených Y. Přičtení šesti Y k 27 příjemcům ze soupisu by znamenalo dvojí započtení. U ročníku 1993 by naopak ani znalost obou počtů bez porovnání pozic neodhalila rozpor u místa 71. Sjednocení dvou rozporných soupisů proto neurčuje nominální kvótu.
+
+### Vítěz sekce, náhradník a účastník Main
+
+Kontrola párování vychází z obou losů v jednotlivých profilech. U každé sekce sledovat vítěze i poraženého Q3 k celému jménu z prvního kola Q a odtud do prvního kola Main. Překryv níže obsahuje jen skutečnou shodu, ne volné pozice ani pouhý shodný řetězec příjmení.
+
+| Ročník | Osob v Q | Vítězů Q3 | Vítězů Q3 v Main | Poražených Q3 jako LL | Různých osob v Q a Main |
+|---|---:|---:|---:|---:|---:|
+| 1994 | 128 | 16 | 16 | 1 | 239 |
+| 1995 | 122 | 16 | 16 | 6 | 228 |
+| 1996 | 128 | 16 | 15 | 4 | 237 |
+| 1997 | 128 | 16 | 16 | 4 | 236 |
+| 1998 | 128 | 16 | 16 | 1 | 239 |
+| **Součet po ročnících** | **634** | **80** | **79** | **16** | **1 179** |
+
+Počítáno jako 634 + 5 × 128 − 79 − 16. V roce 1996 chybí v Main jeden vítěz Q3, přesto je v Q všech 16 vítězů sekcí. Přítomnost poraženého ze stejné sekce mezi LL nedokládá přímou náhradu. Pro roky 1990–1998 vychází po přičtení dříve ověřených 948 účastí celkem **2 127 účastí**. Tentýž hráč v různých ročnících se počítá opakovaně.
+
+### Zkouška předpokladu o párování nasazených
+
+Uplatněna stejná kontrola dvojic sousedních sekcí jako v části 1990–1993. Z osmi kvalifikačních losů 1991–1998 má sedm úplné očíslování. Pouze v roce 1994 je součet krajních čísel nasazení roven 33 ve všech sekcích. V sedmi úplných losech dohromady to platí v 68 ze 112 sekcí. Odvození pevného pravidla z ročníku 1994 by tedy jinde chybovalo ve 44 případech.
+
+Pro dvojice sousedních sekcí odpovídá očekávaná neuspořádaná dvojice čísel na dolních místech ve všech 56 případech v úplných losech. V roce 1996 je možné zkontrolovat ještě sedm z osmi dvojic. Jediná neúplná dvojice je ve třetí a čtvrté sekci. Na pozici 24 je nasazený č. 30, na pozici 32 není číslo vytištěno. Hodnota 29 vychází ze vzoru a je také v sekundárním přepisu. V archivu zůstává pozice 32 bez čísla. Na horním místě 17 chybí ve stejné dvojici číslo 3. Z této kontroly nelze určit, komu bylo původně určeno ani co se stalo před zveřejněním.
+
+Jde o kontrolu archivních losů. Nepotvrzuje žádný algoritmus losování a neodstraňuje chybějící dobový seznam druhé poloviny nasazených pro rok 1990.
+
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.
 - DA/LL: původní acceptance listy, status všech alternates, priorita a referenční rank; porovnat s reálnými případy.
 - SE: přesná způsobilá kategorie, timing a rezervovaná místa; PR: minimální absence, lhůta žádosti, výpočet ranku, limit času a použití, vztah k seeding a mandatory slotům; WC: sezónní limity a výjimky, pravidla WC v Q. Nepřenášet 2006 ani aktuální normy.
-- U Wimbledonu 1993, 1997 a 1998 jsou páry Main/Q již zachyceny v sezonních profilech. Dohledat předturnajový rozpis a změnová oznámení. U ostatních Grand Slamů ověřovat vlastní původní páry losů a předpisy.
+- U Wimbledonu 1990–1998 jsou páry Main/Q již zachyceny v sezonních profilech. Dohledat předturnajový rozpis a změnová oznámení. U ostatních Grand Slamů ověřovat vlastní původní páry losů a předpisy.
 R90-13 a R90-14 zůstávají otevřené pro úplnou normu. Zjištění je doplněk k sezonním profilům; bez jejich přepisování či zásahu do turnajového registru.

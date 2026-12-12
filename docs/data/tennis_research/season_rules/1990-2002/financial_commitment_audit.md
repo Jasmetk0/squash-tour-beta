@@ -199,5 +199,20 @@ Rozdíl 65 bodů tvoří 61 za hlavní soutěž a 4 za postupy. Jde o podmíněn
 
 Za předpokladu stejného rozsahu by s dvojí sazbou za mužské Q3 vycházelo 251 920 GBP. Jedna platba na zápas odpovídá uvedenému úhrnu. Částka se ale nezmění výměnou poraženého za vítěze. Pro rozhodnutí o příjemci potřebujeme dobové vymezení výplat. Může se lišit i rozsah novinového součtu. V jiném ročníku nelze z této shody vyvozovat zacházení s postupujícími ani LL.
 
+## Wimbledon 1995. Které případy mění kontrolní součet, 12. 12. 2026
+
+V [profilu ročníku 1995](https://github.com/Jasmetk0/squash-tour-beta/blob/473d8a6702f310dd6eff5c295f4ce15659719e18/docs/data/tennis_research/seasons/1995/profiles/grand_slam_wimbledon.md) je opraven počet náhradníků v hlavní soutěži. [Výsledkový los Q](https://assets.wimbledon.com/archive/draws/pdfs/draws/1995_QS_A4.pdf#page=1) navíc rozlišuje šest volných postupů bez soupeře, jeden postup bez hry a čtyři skreče po rozehrání. Citlivost výpočtu níže používá [nominální sazby, s. 308](https://www.wimbledon.com/pdf/TheWimbledon_Compendium_2019.pdf#page=308) z již uloženého profilu. Předpokládá jednu částku na poraženého podle fáze. Každý řádek představuje jiný výběr započítaných pozic.
+
+| Základ výpočtu | Počty Q1 / Q2 / Q3 | Výsledek v GBP |
+|---|---|---:|
+| Všechna možná párování v plném Q128 | 64 / 32 / 16 | 175 040 |
+| Jen dvojice s oběma jmény | 58 / 32 / 16 | 169 580 |
+| Pouze skutečně zahájené zápasy | 57 / 32 / 16 | 168 670 |
+| Pouze dohrané zápasy | 55 / 31 / 15 | 161 375 |
+
+Šest prázdných pozic nemá příjemce. Při mechanickém započtení všech míst by na ně připadlo 5 460 GBP. Odpočty pro zápas bez hry a pro skreče jsou jen scénáře. O nároku při odstoupení musí rozhodnout dobový výplatní předpis.
+
+**Překryv výjimek.** Všech šest LL v [Main](https://assets.wimbledon.com/archive/draws/pdfs/draws/1995_MS_A4.pdf#page=1) patří mezi 16 poražených v Q3. Jejich šest sazeb za Q3 činí v modelu 21 900 GBP. Jeden z nich, na pozici 34 v Main, je zároveň jediný poražený po skreči v Q3. Kdyby hypotéza vylučovala jak skreče, tak odměny pro LL v Q3, odečetla by se sazba tohoto hráče jen jednou. Od posledního řádku by pak zbývalo odečíst pět sazeb, tedy 18 250 GBP. Výsledek 143 125 GBP je test průniku podmínek, skutečná výplata není doložena.
+
 ## Další otevřené kroky
 Získat originální ATP Player/Media Guide a finanční přílohy 1990–02, zejména povinné rozpisy MD/Q/deblu podle geometrie a finanční třídy, fee a přesný TFC; další GS dobové sazebníky v původních měnách; H a appearance guarantee normy, přepočty měn a withholding/tax; účetní potvrzení skutečných odměn a nevysvětlených rozdílů Finals. R90-15 částečně podloženo, normativně otevřeno; 143 sazeb Wimbledon ověřeno v oficiálním kompendiu, ostatní tabulky nelze doplnit extrapolací. Žádný runtime.

@@ -135,6 +135,6 @@ def test_console_exposes_the_acceptance_and_diagnostic_scopes(diagnostic, capsys
     assert result["diagnostic_status"] == "completed"
     assert result["layer_status"] == "blocked"
     assert result["status_counts"] == {
-        "passed": 9, "pending": 16, "blocked": 6, "failed": 0, "running": 0,
+        "passed": 9, "pending": 17, "blocked": 5, "failed": 0, "running": 0,
     }
     assert len(result["matrix_sha256"]) == 64

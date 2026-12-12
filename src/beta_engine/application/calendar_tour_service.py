@@ -1774,6 +1774,10 @@ class CalendarTourService:
                     if a.edition.announcement_week.ordinal == successor.week.ordinal
                 ],
             }
+            if getattr(state, "opening_finals_race", None) is not None:
+                from beta_engine.application.fax_finals_notice import publish_finals_notice
+
+                publish_finals_notice(state, _rev.saved_revision.payload, successor.week, event)
             # Master v87 public World Event fields; omitted when empty.
             event.update(
                 turn_pro_public_fields(

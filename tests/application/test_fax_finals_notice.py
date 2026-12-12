@@ -1,0 +1,104 @@
+"""Component replay with SQLite v10/v11 fixtures. No season history is manufactured."""
+
+from copy import deepcopy
+from types import SimpleNamespace as NS
+
+import pytest
+
+from beta_engine.application.fax_finals_notice import _public_notice
+from beta_engine.application.native_canonical_draw_adoption import adopt_saved_draw
+from beta_engine.application.pre_alpha_fax_reference_finals import FaxReferenceFinalsPlan
+from beta_engine.application.saved_fax_finals_draw_source import validate_saved_fax_finals_draw_source
+from beta_engine.domain.tournaments.canonical_knockout_feeders import freeze_knockout_feeder_plan
+from beta_engine.domain.tournaments.fax_reference_player_draw import FaxReferencePlayerDraw
+from beta_engine.domain.tournaments.native_canonical_knockout import canonical_edition_plan
+from beta_engine.infrastructure.db.simulation_slot_state import load_saved_simulation_slot_component
+from tests.application.test_pre_alpha_fax_finals_race import _capture, finals_db, finals_draw
+
+pytestmark = pytest.mark.pr_critical
+
+
+def _plan(factory, fixture):
+    _, calendar, inputs, draw, _ = fixture
+    event = calendar.calendar.events[-1]
+    component = load_saved_simulation_slot_component(
+        _capture(factory), run_id="run", branch_id="branch",
+    )
+    row, = (r for r in component["draw_inputs"] if r["event_id"] == event.event_id)
+    validate_saved_fax_finals_draw_source(
+        component, row, inputs, event=event,
+        calendar_content_fingerprint=calendar.content_fingerprint,
+    )
+    source = FaxReferencePlayerDraw(
+        schema_version="fax_reference_player_draw.v2",
+        run_package_state_fingerprint=calendar.run_package_state_fingerprint,
+        calendar_projection_fingerprint=calendar.fingerprint,
+        source_event=event, draw_input=inputs, draw=draw,
+    )
+    return freeze_knockout_feeder_plan(
+        source=source, source_saved_revision_id="fixture-head",
+        source_saved_content_hash="a" * 64,
+        calendar=FaxReferenceFinalsPlan.planned_announcement().calendar,
+    )
+
+
+def test_reviewed_finals_replay_needs_one_exact_earlier_public_notice(finals_draw, finals_db):
+    plan = _plan(finals_db, finals_draw)
+    event = plan.source.source_event
+    notice = FaxReferenceFinalsPlan.planned_announcement()
+    play = notice.model_copy(update={"week": 61})
+    public = {
+        "kind": "week_transition_completed", "week": notice.model_dump(mode="json"),
+        "source_command_id": "w60", "ranking_fingerprint": "a" * 64,
+        "announced_edition_ids": [event.event_id], "fax_finals_notice": _public_notice(event),
+    }
+    receipt = NS(
+        target_week=notice, public_event=public, command_id="w60", ranking_fingerprint="a" * 64,
+    )
+    state = NS(
+        run_id="run", branch_id="branch", schema_version="calendar_tour_authority.v5",
+        week=play, slot_cursor=0, editions=(), transitions=(receipt,), opening_finals_race=NS(best_n=15),
+    )
+    cp = NS(
+        week=play, tournaments=(),
+        players=[NS(player_id=p) for p in plan.source.draw_input.direct_main_player_ids],
+    )
+    ctx = (plan.calendar, None, None, None, cp, None, None)
+    command = NS(
+        data={
+            "event_id": event.event_id, "season": str(event.season),
+            "source_plan_fingerprint": plan.fingerprint,
+            "schedule": {"schema_version": "native_canonical_round_schedule.v2",
+                         "qualification": [], "main": [1, 2, 3]},
+        },
+        command_id="adopt-finals", edition_id=None, expected_saved_head="fixture-head",
+    )
+
+    def replay():
+        return adopt_saved_draw(None, ctx, state, command, replay_plan=plan)
+
+    adopted = replay()
+    assert adopted.draw == plan.source.draw
+    assert adopted.edition.announcement_week == notice
+    assert adopted.edition.start_slot == 1
+    slots = canonical_edition_plan(adopted, {})
+    assert sorted(s[1] for s in slots) == [1, 1, 1, 1, 2, 2, 3]
+    assert sum(bool(s[2]) for s in slots) == 4
+    for invalid in [(), (receipt, receipt)]:
+        state.transitions = invalid
+        with pytest.raises(ValueError, match="single public"):
+            replay()
+    for key in ("week", "source_command_id", "ranking_fingerprint", "fax_finals_notice"):
+        broken = deepcopy(receipt)
+        del broken.public_event[key]
+        state.transitions = (broken,)
+        with pytest.raises(ValueError, match="W60 announcement"):
+            replay()
+    state.transitions = (receipt,)
+    state.week = cp.week = notice
+    with pytest.raises(ValueError, match="W61"):
+        replay()
+    state.week = cp.week = play
+    state.slot_cursor = 1
+    with pytest.raises(ValueError, match="future announcement"):
+        replay()

@@ -17,15 +17,26 @@ def main():
     parser.add_argument("--run-id", default="run")
     parser.add_argument("--branch", default="branch", help="Saved pointer, including a restored fork")
     parser.add_argument("--json", action="store_true", help="Print complete evidence, including match and result IDs")
-    parser.add_argument("--reconstruct", action="store_true",
-                        help="Explicit analysis of an unarchived, previously Saved season")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reconstruct", action="store_true",
+                      help="Explicit analysis of an unarchived, previously Saved season")
+    mode.add_argument("--publication-week", type=int,
+                      help="Show a Saved opening ranking and confirmed results through the prior week")
     args = parser.parse_args()
     if args.season < 1:
         parser.error("--season starts at 1")
-    if args.reconstruct:
+    weekly = args.publication_week is not None
+    if args.reconstruct or weekly:
         for name in ("G2_INCR", "G2_L5", "G2_K27", "G2_SHARE"):
             os.environ.setdefault(name, "1")
-        from beta_engine.experiment_gen2.season_projection import reconstruct_season_results as inspect_season
+        if weekly:
+            from functools import partial
+
+            from beta_engine.experiment_gen2.season_projection import read_published_results
+
+            inspect_season = partial(read_published_results, publication_week=args.publication_week)
+        else:
+            from beta_engine.experiment_gen2.season_projection import reconstruct_season_results as inspect_season
     else:
         from beta_engine.experiment_gen2.season_results import read_season_results as inspect_season
     from beta_engine.experiment_gen2.saved_rankings import SavedRankingSource
@@ -41,7 +52,9 @@ def main():
     if args.json:
         print(json.dumps(result, sort_keys=True, ensure_ascii=False))
         return
-    if "reconstruction" in result:
+    if weekly:
+        print(f"Oficiální pořadí při otevření W{args.publication_week}. Výsledky pouze do předchozího týdne.")
+    elif "reconstruction" in result:
         print("Dopočítaný přehled z uložené historie. Při uzávěrce chyběl samostatný archiv.")
     scope = result["coverage"]
     print(f"Sezona {args.season} · {args.branch} · {rid}")
@@ -49,10 +62,11 @@ def main():
           "Úvodní zápasy před Tour jsou mimo přehled.")
     if scope["missing_start"]:
         print("Začátek sezony není pokrytý.")
-    print(f"Světová jednička při uzávěrce · {result['number_one'] or 'neurčena'}")
+    when = f"ve W{args.publication_week}" if weekly else "při uzávěrce"
+    print(f"Světová jednička {when} · {result['number_one'] or 'neurčena'}")
     print(f"Turnaje {len(result['tournaments'])} · Zápasy {result['matches']} · Výměny {result['rallies']}")
     print(f"Přidělené body v sezoně · {result['points_awarded']}")
-    print(f"Body započtené při uzávěrce · {result['points_counted']} (Best {result['policy']['best_n']})")
+    print(f"Body započtené {when} · {result['points_counted']} (Best {result['policy']['best_n']})")
     for event in result["tournaments"]:
         print(f"W{event['week']:02}  {event['edition_id']}  {event['name']}  ·  {event['winner'] or 'bez vítěze'}")
     print("Tituly podle země původu")

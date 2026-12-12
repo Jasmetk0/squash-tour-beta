@@ -1,4 +1,4 @@
-"""FIFA Earth batch 2: provenance must survive a real, scoped Run import."""
+"""FIFA Earth batches 2 and 3: provenance must survive a real, scoped Run import."""
 from __future__ import annotations
 
 import json
@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from beta_engine.application.earth_package_builder import load_earth_research_bundle
 from beta_engine.application.run_container_creation_service import RunContainerCreationService
 from beta_engine.application.run_package_service import RunPackageService
 from beta_engine.application.run_working_draft_service import RunWorkingDraftService
@@ -18,10 +19,11 @@ from beta_engine.infrastructure.db import (
     create_session_factory,
     create_sqlite_engine,
 )
+from scripts.materialize_fifa_batch3_histories import build_histories
 from scripts.materialize_fifa_earth_prototype import materialise
 
 pytestmark = pytest.mark.pr_critical
-CODES = ("IND", "JPN", "MAR", "SEN")
+CODES = ("FRO", "IND", "JPN", "MAR", "SEN", "USA", "ZAF")
 
 
 def _repository(url: str) -> SimulationPersistenceRepository:
@@ -81,7 +83,18 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
     ]
     assert histories["JPN"].years[1993].ratings["squash_popularity"].confidence == "low"
 
-    # Independently regenerate all 1,728 numeric inputs from the untouched prototype.
+    usa = histories["USA"].years
+    end = "fifa-structural-ussoccer-timeline-v1#usa-nasl-cessation-1985"
+    assert end not in usa[1984].ratings["competition_quality"].observation_ids
+    assert end in usa[1985].ratings["competition_quality"].observation_ids
+    assert usa[1984].ratings["competition_quality"].anchor_years == [1984]
+    assert usa[1984].ratings["competition_quality"].value == 3.4
+    assert histories["FRO"].years[1985].ratings["squash_access"].confidence == "low"
+    readmission = "fifa-structural-caf-south-africa-v1#zaf-readmission-1992"
+    assert readmission not in histories["ZAF"].years[1991].ratings["elite_support"].observation_ids
+    assert readmission in histories["ZAF"].years[1992].ratings["elite_support"].observation_ids
+
+    # Independently regenerate all 3,024 numeric inputs from the original anchor values.
     anchors = json.loads(
         Path("config/earth_research/fifa_earth_prototype_anchors_v2.json").read_text(
             encoding="utf-8"
@@ -96,3 +109,14 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
                 reference = expected[year]["ratings"][name]
                 assert rating.value == reference["value"]
                 assert rating.anchor_years == reference["anchor_years"]
+
+
+def test_fifa_batch3_histories_are_reproducible_from_reviewed_inputs():
+    root = Path("config/earth_research")
+    bundle = load_earth_research_bundle(root / "fifa_earth.json")
+    rebuilt = build_histories(bundle)
+    assert set(rebuilt) == {"USA", "FRO", "ZAF"}
+    for code, history in rebuilt.items():
+        assert history == bundle.research.countries[code]
+        expected = json.dumps(history.model_dump(mode="json"), indent=2) + "\n"
+        assert (root / f"countries/fifa_earth/{code}.json").read_bytes() == expected.encode()

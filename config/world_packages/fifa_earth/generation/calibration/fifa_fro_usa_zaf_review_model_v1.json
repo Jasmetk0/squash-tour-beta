@@ -21,11 +21,365 @@
     "Infrastructure/project starts are not treated as completed outcomes.",
     "International exclusion is not interpreted as disappearance of domestic football culture.",
     "Court count remains outside pre-alpha.",
-    "Every annual value remains a project-authored derived estimate."
+    "Every annual value remains a project-authored derived estimate.",
+    "Annual estimates retain the original prototype anchors. Only dated events through the target year are eligible. Big Count 2006 is cited from the 2007 report year.",
+    "With no eligible context use only the local undated project prior. Confidence is low outside the listed inclusive medium intervals. These intervals are reviewed judgements, not empirical probabilities."
   ],
   "country_notes": {
     "FRO": "Artificial turf is a major access/development breakpoint against an already deep football culture; tiny population constrains elite depth.",
-    "USA": "NASL creation and collapse plus MLS relaunch are explicit competition/elite-support discontinuities; development centres and academy structures are separate evidence.",
-    "ZAF": "Apartheid-era exclusion is modelled as governance/international-access disruption, while 1991 unification and 1992 readmission are explicit recovery anchors."
+    "USA": "The 1984 numeric anchor represents the last season played. U.S. Soccer dates cessation of operations to 1985 and the MLS launch to 1996. Development facilities and project starts remain distinct.",
+    "ZAF": "The 1961 suspension is an event, not an assertion of continuous exclusion. Unification in 1991 is distinct from international affiliations in 1992."
+  },
+  "annual_evidence": {
+    "FRO": {
+      "prior_id": "fifa-batch3-history-priors-v1#fro-baseline",
+      "dimensions": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-uefa-faroe-history-v1#fro-first-club-1892",
+            "fifa-structural-uefa-faroe-history-v1#fro-official-championship-1942",
+            "fifa-big-count-2006-all-players-v2#faroe-islands"
+          ],
+          "medium_years": [],
+          "context_from": {
+            "1942": "Club and championship history indicate organised football. They do not establish participation rates.",
+            "2007": "Local club history and the mixed-sex 2006 participation count inform the estimate. No annual series is assumed."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-uefa-faroe-history-v1#fro-artificial-turf-1986",
+            "fifa-big-count-2006-registered-v2#faroe-islands",
+            "fifa-big-count-2006-clubs-v2#faroe-islands"
+          ],
+          "medium_years": [
+            [
+              1986,
+              2006
+            ]
+          ],
+          "context_from": {
+            "1986": "Artificial turf is a documented change to playing conditions. It does not measure individual access.",
+            "2007": "The 2006 club and registration counts complement the earlier change in playing surfaces. They are not annual figures."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-faroe-history-v1#fro-association-1979",
+            "fifa-structural-uefa-faroe-history-v1#fro-artificial-turf-1986"
+          ],
+          "medium_years": [
+            [
+              1986,
+              2006
+            ]
+          ],
+          "context_from": {
+            "1979": "An independent association provides organisational context. Training outcomes remain unknown.",
+            "1986": "Artificial turf and local governance support training opportunities. Player outcomes remain unknown."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-uefa-faroe-history-v1#fro-official-championship-1942",
+            "fifa-structural-uefa-faroe-history-v1#fro-association-1979",
+            "fifa-structural-uefa-faroe-history-v1#fro-artificial-turf-1986"
+          ],
+          "medium_years": [
+            [
+              1979,
+              2006
+            ]
+          ],
+          "context_from": {
+            "1942": "The official championship establishes local competition. No international status is inferred.",
+            "1979": "The association took over organisation of national competition. This does not measure competitive depth.",
+            "1986": "Artificial turf supplements local competition infrastructure. Tournament results are not used."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-uefa-faroe-history-v1#fro-association-1979",
+            "fifa-structural-uefa-faroe-history-v1#fro-artificial-turf-1986"
+          ],
+          "medium_years": [
+            [
+              1979,
+              2006
+            ]
+          ],
+          "context_from": {
+            "1979": "The association provides governance context only. Support budgets are unknown.",
+            "1986": "Association governance and training surfaces are indirect context only. No level of player funding is inferred."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-uefa-faroe-history-v1#fro-first-club-1892",
+            "fifa-structural-uefa-faroe-history-v1#fro-official-championship-1942",
+            "fifa-structural-uefa-faroe-history-v1#fro-association-1979"
+          ],
+          "medium_years": [
+            [
+              1955,
+              1955
+            ],
+            [
+              1979,
+              2006
+            ]
+          ],
+          "context_from": {
+            "1942": "The first club and official championship document early local continuity.",
+            "1979": "Independent association governance adds to a pre-existing club and championship tradition."
+          }
+        }
+      }
+    },
+    "USA": {
+      "prior_id": "fifa-batch3-history-priors-v1#usa-baseline",
+      "dimensions": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-ussoccer-timeline-v1#usa-federation-1913",
+            "fifa-big-count-2006-all-players-v2#usa"
+          ],
+          "medium_years": [
+            [
+              2007,
+              2026
+            ]
+          ],
+          "context_from": {
+            "1913": "Federation history does not quantify participation or cultural reach.",
+            "2007": "The mixed-sex Big Count describes participation in 2006. It cannot establish cultural dominance or a current headcount."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-big-count-2006-registered-v2#usa",
+            "fifa-big-count-2006-clubs-v2#usa",
+            "fifa-structural-ussoccer-timeline-v1#usa-federation-1913"
+          ],
+          "medium_years": [
+            [
+              2007,
+              2026
+            ]
+          ],
+          "context_from": {
+            "1913": "A national federation does not establish practical club access.",
+            "2007": "The 2006 club and registration figures indicate an organised footprint. Affordability and regional access remain unknown."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-ussoccer-history-framework-v1#usa-national-training-center-2003",
+            "fifa-structural-ussoccer-development-academy-2007-v1#usa-development-academy-2007",
+            "fifa-structural-ussoccer-national-development-center-2018-v1#usa-national-development-center-2018",
+            "fifa-structural-ussoccer-training-center-v1#usa-training-center-groundbreaking-2024"
+          ],
+          "medium_years": [
+            [
+              2003,
+              2026
+            ]
+          ],
+          "context_from": {
+            "2003": "The Carson training centre documents a national training site. It does not measure development outcomes.",
+            "2007": "The academy launch adds a youth pathway to the earlier training infrastructure. Results are not measured.",
+            "2018": "The development centre adds coaching education and sports medicine context. It does not establish nationwide reach.",
+            "2024": "The new training centre record documents groundbreaking only. The older training sites and academy launch remain historical context."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-ussoccer-timeline-v1#usa-nasl-1968",
+            "fifa-structural-ussoccer-timeline-v1#usa-nasl-cessation-1985",
+            "fifa-structural-ussoccer-timeline-v1#usa-mls-1996"
+          ],
+          "medium_years": [
+            [
+              1988,
+              2026
+            ]
+          ],
+          "context_from": {
+            "1968": "The original NASL provides national professional competition. The estimate does not measure playing strength.",
+            "1984": "The numeric anchor describes the final season played by the original NASL. It is not a date of dissolution.",
+            "1985": "The original NASL ceased operations. Loss of that league does not imply the absence of all domestic competition.",
+            "1996": "MLS began play after the original NASL ended. The estimate preserves the interruption between national top-flight leagues."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-ussoccer-timeline-v1#usa-federation-1913",
+            "fifa-structural-ussoccer-timeline-v1#usa-nasl-1968",
+            "fifa-structural-ussoccer-timeline-v1#usa-nasl-cessation-1985",
+            "fifa-structural-ussoccer-timeline-v1#usa-mls-1996",
+            "fifa-structural-ussoccer-history-framework-v1#usa-national-training-center-2003",
+            "fifa-structural-ussoccer-development-academy-2007-v1#usa-development-academy-2007",
+            "fifa-structural-ussoccer-national-development-center-2018-v1#usa-national-development-center-2018",
+            "fifa-structural-ussoccer-training-center-v1#usa-training-center-groundbreaking-2024"
+          ],
+          "medium_years": [
+            [
+              1996,
+              2026
+            ]
+          ],
+          "context_from": {
+            "1913": "Federation continuity supplies limited institutional context. Funding and player services are unknown.",
+            "1968": "The original NASL offered a professional pathway. No player funding is inferred.",
+            "1985": "The loss of the original NASL interrupted a professional pathway. It did not erase local football.",
+            "1996": "MLS restored a national professional pathway. No specific player funding is inferred.",
+            "2003": "Competition and development infrastructure provide elite-system context. The evidence does not measure funding.",
+            "2024": "The new training centre record establishes a project start only. It adds no measured support outcome."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-ussoccer-timeline-v1#usa-federation-1913",
+            "fifa-structural-ussoccer-timeline-v1#usa-nasl-1968",
+            "fifa-structural-ussoccer-timeline-v1#usa-nasl-cessation-1985",
+            "fifa-structural-ussoccer-timeline-v1#usa-mls-1996"
+          ],
+          "medium_years": [
+            [
+              1988,
+              2026
+            ]
+          ],
+          "context_from": {
+            "1913": "The federation provides institutional history. Its age does not quantify the strength of the football culture.",
+            "1968": "The professional league adds to federation history. Institutional continuity and league continuity are distinct.",
+            "1985": "The end of the original NASL did not erase earlier football tradition.",
+            "1996": "Federation history and distinct professional league eras provide continuity despite the interruption."
+          }
+        }
+      }
+    },
+    "ZAF": {
+      "prior_id": "fifa-batch3-history-priors-v1#zaf-baseline",
+      "dimensions": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-fifa-south-africa-history-v1#zaf-international-exclusion-1961",
+            "fifa-structural-caf-south-africa-v1#zaf-safa-1991",
+            "fifa-big-count-2006-all-players-v2#south-africa"
+          ],
+          "medium_years": [
+            [
+              2007,
+              2010
+            ]
+          ],
+          "context_from": {
+            "1961": "The exclusion milestone does not quantify domestic participation or imply the disappearance of local football.",
+            "1991": "Unification supplies institutional context only. It does not quantify participation.",
+            "2007": "The mixed-sex Big Count reflects 2006 participation. It cannot quantify participation during earlier segregation."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-fifa-south-africa-history-v1#zaf-international-exclusion-1961",
+            "fifa-structural-caf-south-africa-v1#zaf-safa-1991",
+            "fifa-big-count-2006-registered-v2#south-africa",
+            "fifa-big-count-2006-clubs-v2#south-africa"
+          ],
+          "medium_years": [
+            [
+              2007,
+              2010
+            ]
+          ],
+          "context_from": {
+            "1961": "International restrictions do not measure domestic club access under apartheid.",
+            "1991": "Unification does not establish equal access to local football.",
+            "2007": "The 2006 club and registration counts describe organised football. They do not measure equality of access."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-fifa-south-africa-history-v1#zaf-international-exclusion-1961",
+            "fifa-structural-caf-south-africa-v1#zaf-safa-1991",
+            "fifa-structural-caf-south-africa-v1#zaf-readmission-1992"
+          ],
+          "medium_years": [
+            [
+              1991,
+              2010
+            ]
+          ],
+          "context_from": {
+            "1961": "International restrictions provide limited institutional context. Domestic training quality remains unknown.",
+            "1991": "Unification documents a governance change. Its effect on development is uncertain.",
+            "1992": "International affiliation and unification are institutional context only. Academy outcomes remain unknown."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-fifa-south-africa-history-v1#zaf-international-exclusion-1961",
+            "fifa-structural-caf-south-africa-v1#zaf-safa-1991",
+            "fifa-structural-caf-south-africa-v1#zaf-readmission-1992"
+          ],
+          "medium_years": [
+            [
+              1961,
+              1961
+            ],
+            [
+              1991,
+              2010
+            ]
+          ],
+          "context_from": {
+            "1961": "The 1961 suspension marks a disruption to international access. No uninterrupted ban or loss of domestic competition is inferred.",
+            "1991": "National unification does not by itself establish international readmission.",
+            "1992": "The 1992 affiliations document restored international access. They do not measure domestic competition strength."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-fifa-south-africa-history-v1#zaf-international-exclusion-1961",
+            "fifa-structural-caf-south-africa-v1#zaf-safa-1991",
+            "fifa-structural-caf-south-africa-v1#zaf-readmission-1992"
+          ],
+          "medium_years": [
+            [
+              1991,
+              2010
+            ]
+          ],
+          "context_from": {
+            "1961": "International disruption is relevant to opportunity. Domestic funding and services remain unknown.",
+            "1991": "Unification is institutional context only. Its effect on elite support is uncertain.",
+            "1992": "International affiliation restores opportunities. It does not establish funding or player services."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-fifa-south-africa-history-v1#zaf-international-exclusion-1961",
+            "fifa-structural-caf-south-africa-v1#zaf-safa-1991",
+            "fifa-structural-caf-south-africa-v1#zaf-readmission-1992"
+          ],
+          "medium_years": [
+            [
+              1961,
+              1961
+            ],
+            [
+              1991,
+              2010
+            ]
+          ],
+          "context_from": {
+            "1961": "International exclusion did not erase domestic football history.",
+            "1991": "Institutional unification is separate from the long-standing domestic football culture.",
+            "1992": "Reintegration adds institutional context. Domestic tradition predates it."
+          }
+        }
+      }
+    }
   }
 }

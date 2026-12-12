@@ -404,8 +404,8 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
     assert report["coverage_complete"] is True
     assert report["required_country_count"] == 250
     assert report["authored_rating_count"] == 108_000
-    assert report["observation_dataset_count"] == (319 if world_id == "fifa_earth" else 488)
-    assert report["observation_record_count"] == (2085 if world_id == "fifa_earth" else 1039)
+    assert report["observation_dataset_count"] == (320 if world_id == "fifa_earth" else 488)
+    assert report["observation_record_count"] == (2088 if world_id == "fifa_earth" else 1039)
     assert report["realism_validated"] is False
 
     built_registry = WorldPackageRegistryService(world_packages_root=tmp_path)
@@ -424,15 +424,33 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
         # The installed model uses its original filename; the builder uses model_id.
         for relative in (
             "generation/country_rating_coverage.json",
-            "generation/sources/fifa-batch2-history-priors.json",
-            "generation/observation_manifests/fifa-batch2-history-priors-v1.json",
-            "observations/normalized/fifa_batch2_history_priors_v1.json",
-            *(f"generation/country_histories/{code}.json" for code in ("JPN", "IND", "MAR", "SEN")),
+            *(f"generation/sources/fifa-batch{i}-history-priors.json" for i in (2, 3)),
+            *(f"generation/observation_manifests/fifa-batch{i}-history-priors-v1.json" for i in (2, 3)),
+            *(f"observations/normalized/fifa_batch{i}_history_priors_v1.json" for i in (2, 3)),
+            *(f"generation/country_histories/{code}.json"
+              for code in ("JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF")),
         ):
             assert (output / relative).read_bytes() == (distributed_root / relative).read_bytes(), relative
-        built_model = "generation/calibration/fifa-earth-reviewed-country-history-jpn-ind-mar-sen.v1.json"
-        installed_model = "generation/calibration/fifa_jpn_ind_mar_sen_review_model_v1.json"
-        assert (output / built_model).read_bytes() == (distributed_root / installed_model).read_bytes()
+        for group in ("jpn-ind-mar-sen", "fro-usa-zaf"):
+            model = f"fifa-earth-reviewed-country-history-{group}.v1.json"
+            built_model = output / "generation/calibration" / model
+            filename = f"fifa_{group.replace('-', '_')}_review_model_v1.json"
+            installed_model = distributed_root / "generation/calibration" / filename
+            assert built_model.read_bytes() == installed_model.read_bytes()
+
+        # The installed structural observations use compact JSON. Check the
+        # exact data plus manifest bytes for every dataset tied to this seed.
+        from scripts.normalize_fifa_structural_events import DEFAULT_SEED, build_datasets
+
+        seed_copy = distributed_root / DEFAULT_SEED.relative_to(research_path.parent)
+        assert seed_copy.read_bytes() == DEFAULT_SEED.read_bytes()
+        for dataset_id in build_datasets():
+            path = bundle.research.observation_datasets[dataset_id].relative_path
+            built = json.loads((output / path).read_text(encoding="utf-8"))
+            compact = json.dumps(built, ensure_ascii=False, separators=(",", ":")) + "\n"
+            assert (distributed_root / path).read_bytes() == compact.encode(), path
+            manifest = f"generation/observation_manifests/{dataset_id}.json"
+            assert (output / manifest).read_bytes() == (distributed_root / manifest).read_bytes()
     assert WorldPackageCountryStore(output).semantic_payload() == (
         WorldPackageCountryStore(distributed_root).semantic_payload()
     )

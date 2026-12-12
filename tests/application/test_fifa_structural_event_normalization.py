@@ -64,6 +64,15 @@ def test_structural_event_datasets_are_reproducible_and_registered() -> None:
         )
 
 
+def test_nasl_cessation_uses_the_timeline_year_instead_of_the_last_played_season():
+    timeline = build_datasets()["fifa-structural-ussoccer-timeline-v1"]
+    breaks = [o for o in timeline.observations if "negative_structural_break" in o.quality_flags]
+    assert len(breaks) == 1
+    assert breaks[0].observation_year == 1985
+    assert breaks[0].observation_id == timeline.dataset_id + "#usa-nasl-cessation-1985"
+    assert "last season in 1984" in breaks[0].text_value
+
+
 def test_structural_seed_preserves_pre_1955_history_without_rewriting_event_years() -> None:
     datasets = build_datasets()
     observations = [

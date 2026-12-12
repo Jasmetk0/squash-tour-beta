@@ -209,7 +209,7 @@ class CalendarTourService:
     repository: object
 
     def _context(self, session, run_id, branch_id, *, _fingerprints=None, _save_values=None,
-                 _saved_sources=None):
+                 _saved_sources=None, _inspect_transaction=None):
         from beta_engine.application.calendar_standalone_match_service import (
             CalendarStandaloneMatchService,
         )
@@ -232,7 +232,7 @@ class CalendarTourService:
         with global_replay_projection_scope():
             result = self._context_from_saved(
                 session, run_id, branch_id, proofs, clock, revision, world,
-                _save_values=_save_values, _saved_sources=_saved_sources,
+                _save_values=_save_values, _saved_sources=_saved_sources, _inspect_transaction=_inspect_transaction,
             )
             if _fingerprints is not None:
                 # Carry only this operation's already computed canonical hashes
@@ -246,10 +246,10 @@ class CalendarTourService:
             return result
 
     def _context_from_saved(self, session, run_id, branch_id, proofs, clock, revision, world, *, _save_values=None,
-                            _saved_sources=None):
+                            _saved_sources=None, _inspect_transaction=None):
         from beta_engine.application.calendar_knockout_health import saved_knockout_health
         from beta_engine.infrastructure.db.calendar_sporting_checkpoint import (
-            load_checkpoint, verify_checkpoint,
+            InspectSavedPrefix, load_checkpoint, verify_checkpoint,
         )
         from beta_engine.infrastructure.db.calendar_standalone_match_state import (
             decode_prevalidated_calendar_sources, load_match_rows,
@@ -312,6 +312,10 @@ class CalendarTourService:
         checkpoint = load_checkpoint(
             session, run_id=run_id, branch_id=branch_id, _verified_source=saved,
             _repository=self.repository,
+            _inspect_prefix=InspectSavedPrefix(
+                _inspect_transaction, saved, global_components['calendar_player_sporting_checkpoint']['state'],
+            )
+            if current_global and _inspect_transaction is not None else None,
         )
         if saved and (
             checkpoint is None
@@ -573,7 +577,8 @@ class CalendarTourService:
             session.execute(text("BEGIN"))
             fingerprints = {}
             save_values = {}
-            loaded = self._context(session, run_id, branch_id, _fingerprints=fingerprints, _save_values=save_values)
+            loaded = self._context(session, run_id, branch_id, _fingerprints=fingerprints,
+                                   _save_values=save_values, _inspect_transaction=session.get_transaction())
             return self._project_inspection(session, run_id, branch_id, loaded, fingerprints, save_values)
 
     def _project_inspection(self, session, run_id, branch_id, loaded, fingerprints, save_values=None):

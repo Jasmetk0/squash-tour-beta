@@ -3053,54 +3053,68 @@ class SimulationPersistenceRepository:
         Each proof reuses its parent's proof as a reference, so the previous
         proof (and only it) is kept alive until the next one is made.
         """
-        previous_proof = None
-        for revision_id in (*reversed(unproven), head_model.revision_id):
-            proof = self._prove_cold_lineage_text(
-                session, revision_id, is_head=revision_id == head_model.revision_id)
-            previous_proof = proof
-        del previous_proof
+        from beta_engine.infrastructure.db.native_fork_runtime_state import snapshot_proofs
 
-    def _prove_cold_lineage_text(self, session, revision_id, *, is_head):
+        snapshot = snapshot_proofs(session)
+        guarded = snapshot is snapshot_proofs(session)
+        pending = None
+        previous_proof = None
+        for revision_id in reversed(unproven):
+            # Hash these immutable characters while finishing the preceding row.
+            # Only the main thread touches SQLite, the scope and the proof memo.
+            current = self._start_cold_lineage_text(session, revision_id)
+            if pending is not None:
+                previous_proof = pending(snapshot)
+            if not guarded and current is not None:
+                previous_proof = current(None)  # original sequential read
+                current = None
+            pending = current
+        if pending is not None:
+            previous_proof = pending(snapshot)
+        from beta_engine.infrastructure.db.canonical_text import PROOFS
+        from beta_engine.infrastructure.db.native_fork_runtime_state import load_unloaded_saved_v2_text
+
+        load_unloaded_saved_v2_text(session, head_model)
+        if type(head_model.payload_json) is str:
+            PROOFS.prove(head_model.payload_json, scope=head_model.run_id)
+        del previous_proof  # keep the reference alive through the following proof
+
+    def _start_cold_lineage_text(self, session, revision_id):
         from beta_engine.infrastructure.db.canonical_text import PROOFS, bind_exact_text_sha256
         from beta_engine.infrastructure.db.exact_text_digest import remember_framed_sha256, sha256_in_background
         from beta_engine.infrastructure.db.native_fork_runtime_state import (
-            load_unloaded_saved_v2_text,
-            release_snapshot_saved_text,
-            remember_snapshot_text_sha256,
+            load_unloaded_saved_v2_text, release_snapshot_saved_text,
+            remember_snapshot_text_sha256, snapshot_proofs,
         )
 
         model = session.get(BranchSavedRevisionModel, revision_id)
         if model is None:
             return None
-        # The same verified reader, without copying the whole text through a
-        # SQLite value (a v1 or loaded row: no-op).
         load_unloaded_saved_v2_text(session, model)
         text = model.payload_json
         if type(text) is not str:
             return None
-        if is_head:
-            return PROOFS.prove(text, scope=model.run_id)
-        # The release below needs SHA-256 of exactly this text. Hash it in a
-        # helper thread while this one proves it; the same chunks also feed this
-        # revision's content hash frame, which its validation would otherwise
-        # compute in a second pass over the re-read text (see
-        # _saved_revision_model_content_hash: reused only for the same text
-        # digest and the same frame bytes).
         frame = _declared_content_hash_frame(model)
         pending_digest = sha256_in_background(text, framed=frame)
-        proof = PROOFS.prove(text, scope=model.run_id)
-        if frame is not None:
-            digest, framed_hexdigest = pending_digest()
-        else:
-            digest, framed_hexdigest = pending_digest(), None
-        if proof is not None:
-            bind_exact_text_sha256(proof, digest, scope=model.run_id)
-            if framed_hexdigest is not None:
-                # Only a proven-canonical text is hashed in this frame by validation.
-                remember_framed_sha256(digest, len(text), *frame, framed_hexdigest)
-        remember_snapshot_text_sha256(session, model, text, digest)
-        release_snapshot_saved_text(session, model.run_id, revision_id, repository=self)
-        return proof
+
+        def finish(snapshot):
+            # Reuse of the layout and frame is optional. Only publish them if
+            # this is still the exact read snapshot that supplied the inputs.
+            if snapshot is not None and snapshot_proofs(session) is not snapshot:
+                pending_digest()
+                return None
+            proof = PROOFS.prove(text, scope=model.run_id)
+            result = pending_digest()
+            digest, framed_hexdigest = result if frame is not None else (result, None)
+            if proof is not None:
+                bind_exact_text_sha256(proof, digest, scope=model.run_id)
+                if framed_hexdigest is not None:
+                    remember_framed_sha256(digest, len(text), *frame, framed_hexdigest)
+            remember_snapshot_text_sha256(session, model, text, digest)
+            release_snapshot_saved_text(session, model.run_id, revision_id, repository=self)
+            return proof
+
+        return finish
 
     def _prevalidate_oldest_first(self, session, head_model, unproven, sporting_component_proofs,
                                   replay_first=(), _head_decoded=None):

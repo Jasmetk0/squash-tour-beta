@@ -45,7 +45,7 @@ def saved_packages(server, head):
     return state
 
 
-def apply_package(server, document):
+def apply_package(server, document, *, unresolved=()):
     repo = server.app.state.runtime.repository
     RunContainerCreationService(repo, _ids("run", "branch", "r0", "draft")).create_empty_run(
         display_name="Synthetic professional singles", calendar=CLOCK,
@@ -53,7 +53,8 @@ def apply_package(server, document):
     url = server.base_url + PACKAGES
     source = {"document": document.model_dump(mode="json")}
     preview = post(url + "/preview", source, 200)
-    assert not (preview["unresolved"] or preview["invalid"] or preview["conflicts"])
+    assert not (preview["invalid"] or preview["conflicts"])
+    assert tuple(preview["unresolved"]) == unresolved
     assert len(preview["additions"]) == sum(len(d.entities) for d in document.leaf_documents())
     assert get(url)["state"] is None
     request = {
@@ -77,6 +78,7 @@ def apply_package(server, document):
         d.package_id: d.source_fingerprint for d in (document, *document.children)
     }
     again = post(url + "/preview", source, 200)
+    assert tuple(again["unresolved"]) == unresolved
     assert sorted(again["unchanged"]) == sorted(preview["additions"])
     print("SAMPLE_IMPORT", document.source_fingerprint, state.fingerprint, flush=True)
     return head
@@ -177,6 +179,26 @@ def play_season(server):
     return evidence(server)
 
 
+def history_rows(server, head, *, limit=50):
+    url = server.base_url + BRANCH + f"/saved-revisions?limit={limit}"
+    page = get(url)
+    count = page["total_count"]
+    rows = []
+    while True:
+        assert page["saved_head_revision_id"] == head and page["total_count"] == count
+        batch = page["saved_revisions"]
+        assert batch and len(rows) + len(batch) <= count
+        rows[:0] = batch
+        if not page["has_more_older"]:
+            break
+        page = get(url + f"&before_sequence={page['next_before_sequence']}")
+    ids = [row["revision_id"] for row in rows]
+    assert len(set(ids)) == len(rows) == count and ids[-1] == head
+    assert [row["parent_revision_id"] for row in rows] == [None, *ids[:-1]]
+    # The prior head loses its head flag on Save. Compare the immutable data.
+    return [{k: v for k, v in row.items() if k != "is_branch_head"} for row in rows]
+
+
 def evidence(server):
     view = inspect(server)
     assert view["saved"] and view["run_calendar"] == CLOCK.to_metadata()
@@ -185,12 +207,11 @@ def evidence(server):
     event = view["edition_evidence"][EDITION]
     assert len(event["matches"]) == 3 and all(m["rally_count"] > 0 for m in event["matches"])
     assert sorted(r["main_points"] for r in event["results"]) == [30, 30, 60, 100]
-    history = get(server.base_url + BRANCH + "/saved-revisions")
-    assert history["saved_head_revision_id"] == head
+    history = history_rows(server, head)
     return {
         "head": head, "package": packages.fingerprint, "tour": view["tour_fingerprint"],
         "matches_and_awards": canonical_hash(event), "history": canonical_hash(history),
-        "revisions": len(history["saved_revisions"]),
+        "revisions": len(history), "parent_history": canonical_hash(history[:-1]),
         "viewer": canonical_hash(get(server.base_url + "/viewer/runs/run/calendar-tour")),
     }
 
@@ -210,6 +231,7 @@ def close_season(server, before):
     assert after["package"] == before["package"]
     assert after["matches_and_awards"] == before["matches_and_awards"]
     assert after["revisions"] == before["revisions"] + 1
+    assert after["parent_history"] == before["history"]
     return after
 
 

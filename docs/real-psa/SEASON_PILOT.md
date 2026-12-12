@@ -55,6 +55,24 @@ obsah platí NO-GO. Do tohoto PR patří pouze metadata zdrojů, návrh a uměl�
 | PSA-DATA-01 · BLOCKED | Kalendář, přihlášky, výsledky a týdenní pořadí. Konkrétní licencovaný archiv ani časový rozsah nejsou doloženy. | Chybí zdroj, podmínky přístupu a oprávnění k užití databáze. Žádný systematický sběr. Pro každou edici rozlišit plán, skutečnost a opravu. |
 | PSA-PERSON-01 · EXCLUDED | Skuteční hráči, osobní údaje, podoby, názvy soutěží a loga mimo pilot. | Chybí datované zdroje, rozsah užití, posouzení soukromí, jmen a značek. Zachovat vyloučení i z exportů, logů a ukázek. |
 
+### Původ geografie a populačních řad
+
+[Manifest world-countries 5.1.0](https://app.unpkg.com/world-countries@5.1.0/files/package.json)
+uvádí [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). U konkrétního
+výstupu včetně exportu a Saved kopie posoudit zejména §§2.4 a 4.2–4.6
+(oznámení, označení původu, sdílení za stejných podmínek a zpřístupnění
+odvozené databáze podle povahy užití). Ověřit shodu vstupu s uvedenou verzí.
+
+[Generátor Real World](../../scripts/generate_real_world_package.py) očekává
+[populační řady s projekcí](https://ourworldindata.org/grapher/population-with-un-projections).
+[OWID](https://ourworldindata.org/faqs) odkazuje u cizích dat na původní
+poskytovatele. Poznámku CC BY 3.0 IGO pro tabulky a grafy v
+[UN WPP 2024 Data Sources](https://population.un.org/wpp/assets/Excel%20Files/4_Metadata/WPP2024_Data_Sources.pdf)
+nelze bez ověření vztáhnout na konkrétní vstupní CSV. Dohledat původní otisk
+a podmínky souboru. Generátor rozlišuje odhady do roku 2023 a výhled od roku 2024.
+Definuje také 13 náhradních postupů pro území včetně umělého minima populace.
+Jednotné výchozí herní hodnoty v generátoru nedokládají squashovou historii.
+
 Před převzetím jednotlivé skutečnosti zaznamenat vydavatele, přesný odkaz a
 místo v edici, datum přístupu, období platnosti a známé změny, povolené operace,
 kanál, území, konec licence, podmínky a odkaz na posouzení. Současně zachovat
@@ -69,8 +87,8 @@ Na uvedeném pinu má `real_world` 250 adresářů zemí a tři geografické reg
 Chybí registr časových oblastí a hlavně `generation/player_identity.json`.
 [World adaptér](../../src/beta_engine/application/world_package_run_adapter.py)
 umí import bez identity. [Kalendářní generátor](../../src/beta_engine/application/run_calendar_initial_pool_preview_service.py)
-ji při projekci vyžaduje. Záporný test reprodukuje právě tuto mezeru na syntetické
-kopii struktury a kontroluje HTTP 409 a nezměněný obsah SQLite. Neimportuje
+ji při projekci vyžaduje. Záporný test reprodukuje právě tuto mezeru na syntetickém
+světě a kontroluje HTTP 409 a nezměněný obsah SQLite. Neimportuje
 skutečný World. Cílem je nová nezávislá konfigurace generování, nikoli doplnění
 souborů do původního balíčku.
 
@@ -83,6 +101,9 @@ python -m pytest -s -ra tests/api/test_synthetic_squash_season.py
 - Prázdný Run vytváří produkční služba s pevnými technickými ID. Import používá
   HTTP Preview, kontrolu zastaralého otisku, Confirm do Working, samostatný
   Save a opakovaný náhled. Dočasný adresář zaniká ještě před Preview.
+- Neúplný Setup bez dokumentu bodů lze uložit. Opakované Preview musí stále
+  ukázat přesný chybějící odkaz. Převodník z takové kopie turnaj nesestaví.
+  Nepoužívá náhradní bodovou tabulku.
 - W52 s počátečním rokem 2020 a offsetem 1 je umělá časová osa. Druhý rok
   v horizontu umožní ověřit uzavření první sezony a první publikaci bodů.
   Úvodní knockout W1 je samostatná exhibice nutná pro zvolenou cestu.
@@ -94,9 +115,12 @@ python -m pytest -s -ra tests/api/test_synthetic_squash_season.py
 - Po skutečných přechodech až do W52 následují přihlášky, schválení, los,
   Save, odehrání a potvrzení výsledku. Druhý proces načte stejnou SQLite,
   zkontroluje shodu a uzavře sezonu. Třetí ověří uložený archiv, zápasy,
-  žebříček, historii a pohled Viewer. Výsledek běhu dokládá výhradně log
+  žebříček, historii a pohled Viewer. Kontrola historie projde všechny stránky,
+  ověří každý rodičovský odkaz a shodu předchozí historie po přidání jedné revize.
+  Po druhém restartu navíc ověří hash každé revize v úložišti.
+  Výsledek běhu dokládá výhradně log
   na příslušném SHA. Test není měřítkem realismu ani rozsahu skutečné Tour.
 
 Další krok po ověření průchodu je zkontrolovat převod z uložených zdrojů při
-neúplné a konfliktní skladbě, včetně zachování původní identity a časové osy.
+konfliktu dvou verzí nebo místní úpravě, včetně zachování původní identity a časové osy.
 Produkční změny vyžadují zvláštní vymezení. Žádná data PSA se tím neuvolňují.

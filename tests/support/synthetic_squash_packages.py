@@ -1,6 +1,7 @@
 """Disposable content for a men's singles season. No historical inputs or results."""
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -55,6 +56,7 @@ def _country(code):
 
 
 def world_document(*, with_identity):
+    """The entire disposable source is gone before Package Preview."""
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         package = materialize_test_world_package(
@@ -73,42 +75,56 @@ def world_document(*, with_identity):
             }), encoding="utf-8")
         registry = WorldPackageRegistryService(world_packages_root=root)
         return WorldPackageRunAdapter(registry).build_document(WORLD)
-    # The entire disposable source is gone before Package Preview.
 
 
-def _leaf(kind, package_id, entity_id, scope, payload, *targets):
-    return CanonicalPackageDocument(
-        package_type=kind, package_id=package_id, source_version=1,
-        provenance=PROVENANCE, explicit_scope=(scope,),
-        entities=(PackageEntity(
-            source_entity_id=entity_id, entity_kind=f"sample.{scope}.v1",
-            scope=scope, payload=payload,
-            references=tuple(SourceReference(
-                source_package_id=package, source_entity_id=key, expected_entity_kind=expected,
-            ) for package, key, expected in targets),
-        ),),
-    )
+@dataclass(frozen=True)
+class _Leaf:
+    kind: PackageType
+    package: str
+    key: str
+    scope: str
+
+    @property
+    def reference(self):
+        return SourceReference(
+            source_package_id=self.package, source_entity_id=self.key,
+            expected_entity_kind=f"sample.{self.scope}.v1",
+        )
+
+    def document(self, payload, *references):
+        entity = PackageEntity(
+            source_entity_id=self.key, entity_kind=self.reference.expected_entity_kind,
+            scope=self.scope, payload=payload, references=references,
+        )
+        return CanonicalPackageDocument(
+            package_type=self.kind, package_id=self.package, source_version=1,
+            provenance=PROVENANCE, explicit_scope=(self.scope,), entities=(entity,),
+        )
+
+
+CATEGORY = _Leaf(PackageType.CATEGORY, "sample_classes", "open", "class")
+RULES = _Leaf(PackageType.CATEGORY, "sample_rules", "main", "rules")
+POINTS = _Leaf(PackageType.CATEGORY, "sample_awards", "table", "points")
+SERIES = _Leaf(PackageType.SERIES, "sample_series", "cup", "series")
+PLAN = _Leaf(PackageType.CALENDAR, "sample_calendar", EDITION, "plan")
+HOST = SourceReference(
+    source_package_id=WORLD, source_entity_id="XAA", expected_entity_kind=WORLD_COUNTRY_ENTITY_KIND,
+)
 
 
 def season_setup():
-    category = _leaf(PackageType.CATEGORY, "sample_classes", "open", "class",
-                     {"discipline": "mens_singles"})
-    rules = _leaf(PackageType.CATEGORY, "sample_rules", "main", "rules", {
+    category = CATEGORY.document({"discipline": "mens_singles"})
+    rules = RULES.document({
         "main_entrant_count": 4, "ranked": True, "best_of": 5, "games_to": 11, "win_by": 2,
     })
-    points = _leaf(PackageType.CATEGORY, "sample_awards", "table", "points", {
+    points = POINTS.document({
         "validity_weeks": 52, "point_table": {"champion": 100, "finalist": 60, "semifinal": 30},
     })
-    series = _leaf(PackageType.SERIES, "sample_series", "cup", "series",
-                   {"name": "Synthetic Cup"}, ("sample_classes", "open", "sample.class.v1"))
-    calendar = _leaf(
-        PackageType.CALENDAR, "sample_calendar", EDITION, "plan",
+    series = SERIES.document({"name": "Synthetic Cup"}, CATEGORY.reference)
+    calendar = PLAN.document(
         {"clock": CLOCK.to_metadata(), "season_index": 0, "week": 52,
          "announcement_week": 51, "start_slot": 1},
-        ("sample_series", "cup", "sample.series.v1"),
-        ("sample_rules", "main", "sample.rules.v1"),
-        ("sample_awards", "table", "sample.points.v1"),
-        (WORLD, "XAA", WORLD_COUNTRY_ENTITY_KIND),
+        SERIES.reference, RULES.reference, POINTS.reference, HOST,
     )
     return CanonicalPackageDocument(
         package_type=PackageType.SETUP, package_id="sample_season", source_version=1,
@@ -117,29 +133,31 @@ def season_setup():
     )
 
 
-def _resolve(state, source, kind):
-    ref, = (r for r in source.references if r.expected_entity_kind == kind)
-    entity, = (e for e in state.entities
-               if (e.source_package_id, e.source_entity_id) ==
-               (ref.source_package_id, ref.source_entity_id))
-    assert entity.entity_kind == kind and entity.content_fingerprint == entity.source_baseline_fingerprint
+def _resolve(state, ref, owner=None):
+    if owner is not None and ref not in owner.references:
+        raise ValueError(f"Unexpected reference in {owner.source_entity_id}")
+    key = ref.source_package_id, ref.source_entity_id
+    entity = next((e for e in state.entities
+                   if (e.source_package_id, e.source_entity_id) == key), None)
+    if entity is None:
+        raise ValueError(f"Unresolved {ref.source_package_id}/{ref.source_entity_id}")
+    assert entity.entity_kind == ref.expected_entity_kind
+    assert entity.content_fingerprint == entity.source_baseline_fingerprint
     return entity
 
 
 def edition_request(state, clock):
     """Test-only bridge for ONE pinned fixture. Never a general Package interpreter."""
-    plan, = (e for e in state.entities
-             if (e.source_package_id, e.source_entity_id) == ("sample_calendar", EDITION))
-    assert plan.content_fingerprint == plan.source_baseline_fingerprint
+    plan = _resolve(state, PLAN.reference)
     calendar = plan.payload
     if calendar["clock"] != clock:
         raise ValueError("Calendar mismatch requires explicit review")
-    series = _resolve(state, plan, "sample.series.v1")
-    category = _resolve(state, series, "sample.class.v1")
+    series = _resolve(state, SERIES.reference, plan)
+    category = _resolve(state, CATEGORY.reference, series)
     assert category.payload["discipline"] == "mens_singles"
-    rules = _resolve(state, plan, "sample.rules.v1")
-    points = _resolve(state, plan, "sample.points.v1")
-    host = _resolve(state, plan, WORLD_COUNTRY_ENTITY_KIND)
+    rules = _resolve(state, RULES.reference, plan)
+    points = _resolve(state, POINTS.reference, plan)
+    host = _resolve(state, HOST, plan)
     position = {"calendar": clock, "season_index": calendar["season_index"]}
     return {
         "edition_id": plan.source_entity_id, "name": series.payload["name"],

@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import os
 from pathlib import Path
 from statistics import median
 import time
@@ -181,11 +182,84 @@ def audit(driver):
             "w61": timings, "checkpoint": checkpoint, "pages": len(rt.closed["tour.rankings"].pages)}
 
 
+def probe(driver):
+    """Same Saved HEAD, warmed paths, A/B/B/A. Trace SQL outside the timings."""
+    from beta_engine.application.calendar_tour_service import CalendarTourCommand
+    from beta_engine.experiment_gen2 import k27
+
+    rt = driver.rt
+    db = rt.store.db
+    start = db.total_changes
+    pin = SavedRankingSource.capture(rt)
+    assert rt.cp.week.week == 1 and not rt.pending
+    command = CalendarTourCommand.model_validate({
+        "action": "transition", "command_id": f"probe-{rt.cp.week.ordinal}",
+        "expected_saved_head": rt.head_id, "expected_checkpoint_fingerprint": rt.cp_fp,
+        "expected_tour_fingerprint": rt.tour_fingerprint, "operator_label": "Admin", "seed": 231,
+        "audit_reason": "Compare directory reads for the same ordinary weekly preview", "data": {},
+    })
+    previous = os.environ.get("G2_K27_BATCH")
+    rows = {k: {"directory_ms": [], "preview_ms": [], "proof_ms": []} for k in ("A", "B")}
+    reference, expected = None, None
+    try:
+        # Count actual statements in a separate untimed pass. No trace
+        # callback or logging inside the timed interval.
+        for mode in ("A", "B"):
+            os.environ["G2_K27_BATCH"] = "1" if mode == "B" else "0"
+            queries = []
+
+            def trace(statement):
+                if "FROM l5_blobs" in statement:
+                    queries.append(1)
+
+            db.set_trace_callback(trace)
+            try:
+                values = k27._ids(rt, k27.LIFE)
+            finally:
+                db.set_trace_callback(None)
+            rows[mode]["selects"] = len(queries)
+            value = rt.preview(command)[0]
+            if reference is None:
+                reference, expected = values, value
+            assert values == reference and value == expected
+
+        for mode in ("A", "B", "B", "A") * 3:
+            os.environ["G2_K27_BATCH"] = "1" if mode == "B" else "0"
+            before = time.perf_counter_ns()
+            values = k27._ids(rt, k27.LIFE)
+            elapsed = time.perf_counter_ns() - before
+            assert values == reference
+            rows[mode]["directory_ms"].append(round(elapsed / 1e6, 4))
+            rt.timers.clear()
+            before = time.perf_counter_ns()
+            value = rt.preview(command)[0]
+            elapsed = time.perf_counter_ns() - before
+            assert value == expected
+            rows[mode]["preview_ms"].append(round(elapsed / 1e6, 4))
+            rows[mode]["proof_ms"].append(round(rt.timers.get("life_history", 0.0) * 1000, 4))
+    finally:
+        if previous is None:
+            os.environ.pop("G2_K27_BATCH", None)
+        else:
+            os.environ["G2_K27_BATCH"] = previous
+
+    assert start == db.total_changes and not rt.pending and SavedRankingSource.capture(rt) == pin
+    assert 0 < rows["B"]["selects"] < rows["A"]["selects"]
+    return {"season": rt.cp.week.season_index, "length": len(reference), "samples": rows,
+            "medians": {m: {k: median(v) if isinstance(v, list) else v for k, v in data.items()}
+                        for m, data in rows.items()}}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("seed", "batch", "audit"))
     parser.add_argument("store", type=Path)
+    parser.add_argument("--batch-directories", action="store_true")
     args = parser.parse_args()
+    if args.batch_directories:
+        if args.phase != "batch":
+            parser.error("Use --batch-directories only for a five-season batch")
+        os.environ["G2_K27_BATCH"] = "1"
     if args.phase == "seed":
         seed(args.store, WIDTH, horizon=YEARS + 1, population=POPULATION)
         return
@@ -195,6 +269,9 @@ def main():
         assert rt.clock.weeks_per_year == WIDTH and rt.clock.season_count == YEARS + 1
         root = rt.head_root
         report = batch(driver) if args.phase == "batch" else audit(driver)
+        if args.batch_directories:
+            report["probe"] = probe(driver)
+        report["directory_mode"] = os.environ.get("G2_K27_BATCH", "0")
         report.update(start=root, end=rt.head_root, phase=args.phase)
     finally:
         driver.rt.close()

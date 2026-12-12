@@ -1,0 +1,43 @@
+name: Gen II K27 batched directory reads
+
+on:
+  pull_request:
+    branches: ['experiment/gen2-season-archive-endurance-20261212']
+    paths:
+      - 'src/beta_engine/experiment_gen2/k27.py'
+      - 'scripts/experiment_gen2_archive_history.py'
+      - 'tests/experiment_gen2/test_g2_archive_history.py'
+      - '.github/workflows/experiment-gen2-k27-batched.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gen2-k27-batched-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.head_ref == 'experiment/gen2-k27-directory-batches-20261212'
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install existing locked dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/g2-fax-venv"
+          echo "$RUNNER_TEMP/g2-fax-venv/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/g2-fax-venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - name: Drive batched lookups, compare same-HEAD previews, replay on original path
+        env:
+          PYTHONPATH: src
+          G2_ARCHIVE_ENDURANCE: '1'
+          G2_BENCHMARK_DIRECTORIES: '1'
+        run: |
+          TEST=tests/experiment_gen2/test_g2_archive_history.py
+          python -m pytest -vs --maxfail=1 --durations=2 "${TEST}::test_directory_uses_ordered_verified_rows_and_respects_pending" "${TEST}::test_25_rollovers_on_61_week_clock"

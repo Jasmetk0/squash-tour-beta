@@ -108,7 +108,7 @@ U každé větve ověřen `source_commit` z výstupu `TENNIS_RESEARCH_STATE` ús
 | 1999 | [#2000 `bdc5d1ff`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47390088525) | 0 | 70 |
 | 2000 | [#1998 `c658625a`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47388578823) | 0 | 69 |
 | 2001 | [#1997 `8da65a7d`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47387360009) | 0 | 69 |
-| 2002 | [#2007 `05a528b0`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47539881035) | 0 | 66 |
+| 2002 | [#2007 `65d37f80`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48958300188) | 0 | 66 |
 | 2003 | [#1995 `824219cc`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47504853439) | 0 | 67 |
 | 2004 | [#1993 `6f0fd2e4`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47383818238) | 0 | 67 |
 | 2005 | [#1994 `25e538c5`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47384473938) | 0 | 67 |
@@ -175,6 +175,12 @@ Kontrola všech 1 943 řádků z let 1991–2019 proti sezonním inventurám odh
 [#2059 `c3ec2828`](https://github.com/Jasmetk0/squash-tour-beta/commit/c3ec2828c1424247ee28c60c01062e37b7ccee70) prošel [prvním přechodem](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48838266561). [#2064 `3cc1848f`](https://github.com/Jasmetk0/squash-tour-beta/commit/3cc1848fefd0217b0a49ccda8a2275bd904db2eb) a [#2074 `a21abd06`](https://github.com/Jasmetk0/squash-tour-beta/commit/a21abd063af5848e1d7f5993bd12841c1f58d041) nadále končí při prvním Inspectu po obnovení W01 1991 ([dvě sezony](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48853148904), [diagnostika](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48868833855)). Diagnostika uvádí 120,122 s do timeoutu a zachytila ověřování historie a výpočet otisku balíčků. Výkon a vícetýdenní návaznost Q/Main v [#2079 `8b50026f`](https://github.com/Jasmetk0/squash-tour-beta/commit/8b50026fe7c785cd5e1c5200420206530de4bfe8) a [#2089 `0851a240`](https://github.com/Jasmetk0/squash-tour-beta/commit/0851a2407ee50b101ee6daf1fa0944df79518362) koordinuje hlavní Work. W01 1992 a úplné odehrání obou sezon zůstávají bez důkazu.
 
 **Další postup.** Začít čtyřmi spornými seznamy nasazení 1990 výše. V roce 1991 prioritně dohledat původní nebo revidované losy pro Umag, Newport a souběhy WC a nasazení. Současně zachovat odděleně I/T/H/E/D/R/B/P/Z a právní stav. Ke schválení ani importu produkční edice tento krok nevede.
+
+### Wimbledon 1990–2002 a další hledání dobových dokumentů
+
+Revize 12. 12. 2026 navazuje na výše uvedený stav. [Pravidla #2028](https://github.com/Jasmetk0/squash-tour-beta/blob/c33a162fa71dbf8ee829e929ca1c459911296130/docs/data/tennis_research/season_rules/1990-2002/entry_acceptance_audit.md) propojují podklady všech 13 edic s přesnými sezonními profily. V [roce 2002 #2007](https://github.com/Jasmetk0/squash-tour-beta/blob/65d37f80127e306d460850382a2e34c8a5e6e0e3/docs/data/tennis_research/seasons/2002/profiles/grand_slam_wimbledon.md) byla opravena klasifikace Q3. Zápas na tři vítězné sety odpovídal standardu. Výjimky při dešti 1993, 1997 a 1998 jsou uložené odděleně od nominálu. Tři kontroly pozic Q/WC/LL (1990, 1991, 1994) neukázaly duplicitní pozici. Souběh postupu a chybějící či sporné značky v letech 1995 a 1996 dál vyžaduje revidované losy. Žádné nově uzavřené oblasti ani schválené převody.
+
+Další pátrání má cílit na konkrétní dokumenty. Pro Adelaide 1990 ověřit, zda existuje přístupná stránka programu s původními termíny a strukturou kvalifikace. Pro ATP 1990 a 1991 získat přesné vydání a strany předpisu pro bonusy, nahrazení výsledku v Best 14 a rozhodný žebříček. Katalogový záznam identifikuje dokument, bez jeho obsahu nelze převzít pravidlo. Před systematickým získáváním obsahu ověřit oprávnění podle licenční brány.
 
 ### Přepočet oblastí všech edic 1990–1991
 

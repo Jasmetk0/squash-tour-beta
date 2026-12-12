@@ -259,6 +259,12 @@ def test_project_assumptions_are_partitioned_out_of_empirical_country_evidence()
         for fact in facts
     }
     assert "fifa-ala-ata-project-assumptions-v1#ala-baseline" not in safe_ids
+    pacific = {
+        "fifa-pacific-priors-v1#asm-backcast",
+        "fifa-pacific-priors-v1#pyf-backcast",
+    }
+    assert pacific <= project_ids
+    assert pacific.isdisjoint(safe_ids)
 
 
 def test_territorial_context_is_partitioned_out_of_empirical_country_evidence() -> None:
@@ -276,6 +282,9 @@ def test_territorial_context_is_partitioned_out_of_empirical_country_evidence() 
         "fifa-bes-sxm-status-2010-v1#bes-public-bodies-2010",
         "fifa-bes-sxm-status-2010-v1#sxm-country-2010",
         "fifa-caf-profile-v1#caf-caf-1965",
+        "fifa-pacific-ftf-history-v1#pyf-league-1969",
+        "fifa-pacific-ofc-asm-2009-v1#asm-pago-damage-2009",
+        "fifa-pacific-fifa-ncl-2023-v1#ncl-headquarters-2023",
     }
     assert expected <= context_ids
     assert expected.isdisjoint(safe_ids)

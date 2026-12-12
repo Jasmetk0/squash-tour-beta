@@ -1,0 +1,45 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-pacific-fifa-pyf-2025-v1",
+  "source_id": "fifa-pacific-fifa-pyf-2025",
+  "source_url": "https://inside.fifa.com/talent-development/news/tahiti-talent-academy-gianni-infantino-oceania-1st",
+  "source_document_sha256": null,
+  "input_artifact_sha256": "2adfafe641e3fe98cf41ae06373c20c0f5c30bd8fe33c18a9165bb99f44fe8cf",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py",
+  "scope": "FIFA Talent Academy programme milestone in Tahiti.",
+  "limitations": "Recognition under the FIFA programme does not date the start of all local training or establish player outcomes.",
+  "observations": [
+    {
+      "observation_id": "fifa-pacific-fifa-pyf-2025-v1#pyf-talent-academy-2025",
+      "source_id": "fifa-pacific-fifa-pyf-2025",
+      "source_entity": "Fédération Tahitienne de Football",
+      "earth_country_code": "PYF",
+      "historical_entity": "Tahiti / French Polynesia",
+      "observation_year": 2025,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "FIFA announced the Tahiti academy milestone in November 2025, the first such recognition in Oceania.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "association",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "27 November 2025, milestone ceremony",
+      "definition_notes": "Recognition under the FIFA programme does not date the start of all local training or establish player outcomes.",
+      "quality_flags": [
+        "context_only",
+        "association_specific_territory"
+      ]
+    }
+  ]
+}

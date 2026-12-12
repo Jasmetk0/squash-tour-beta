@@ -18,13 +18,518 @@
     "Tahiti football observations map to Earth code PYF and never inherit metropolitan France evidence.",
     "New Caledonia football observations map to NCL and never inherit metropolitan France evidence.",
     "American Samoa football governance is independent of United States political sovereignty in the sporting evidence layer.",
-    "American Samoa's 2005–07 normalisation is a real governance discontinuity, not smooth interpolation.",
-    "Big Count 2006 primarily anchors popularity/access; no Professional 2023 rows means modern competition/support remain conservative rather than zero.",
-    "Tahiti's 2023 pitch and 2025 Talent Academy, and New Caledonia's current Forward support, are modern anchors only and are never backcast."
+    "American Samoa had a normalisation committee by October 2005 and a founding congress in 2007. Published descriptions of the committee's exact term differ.",
+    "Use the 2006 Big Count from its 2007 report year for participation and access. All six professional counts are missing across the three 2023 pages.",
+    "Tahiti's 2023 pitch and 2025 Talent Academy, and New Caledonia's current Forward support, are modern anchors only and are never backcast.",
+    "Annual evidence is retrospective. A dated event can contextualise a year without establishing contemporary publication. Apply known publication floors separately.",
+    "The original vectors are preserved in game attribute order. Interpolate between adjacent anchors, rounding half up to tenths. Context-only events do not change the numerical model."
   ],
   "country_notes": {
-    "ASM": "Youth-focused football with meaningful participation access, but limited elite/competition depth and an explicit 2005–07 governance break.",
-    "PYF": "Tahiti/French Polynesia has high participation and cultural popularity with strong recent development investment; all football evidence remains association-specific to PYF.",
-    "NCL": "New Caledonia has federation and league history from 1928, later FIFA/OFC membership in 2004, and strong modern support investment without importing France-level evidence."
+    "ASM": "A documented committee, the period of disruption at Pago Park and the league return do not measure changes in participation or coaching.",
+    "PYF": "Separate local clubs, the 1932 organisation, the predecessor league formed in 1969 and its transformation into the FTF in 1989. Use the league from the reported 1970 publication.",
+    "NCL": "Keep the 1928 federation and competition context separate from membership in 2004, headquarters in 2023 and the later funding snapshot."
+  },
+  "reviewed_on": "2026-12-12",
+  "data_cutoff": "2026-10-03",
+  "dimensions": [
+    "squash_popularity",
+    "squash_access",
+    "development_quality",
+    "competition_quality",
+    "elite_support",
+    "squash_tradition"
+  ],
+  "histories": {
+    "ASM": {
+      "entity": "American Samoa",
+      "territory_note": "American Samoa is a distinct sporting territory. United States observations do not enter these estimates.",
+      "anchor_values": {
+        "1955": [
+          2.5,
+          1.8,
+          1.5,
+          1.7,
+          1.5,
+          2
+        ],
+        "1984": [
+          3.5,
+          2.7,
+          2.4,
+          2.5,
+          2.7,
+          3.3
+        ],
+        "1998": [
+          4.2,
+          3.7,
+          3.2,
+          3.2,
+          3.6,
+          4.3
+        ],
+        "2005": [
+          4.5,
+          4.1,
+          3.2,
+          3,
+          2.7,
+          4.6
+        ],
+        "2006": [
+          4.8,
+          6.2,
+          3.7,
+          3.1,
+          3,
+          4.7
+        ],
+        "2007": [
+          5,
+          6.6,
+          4.5,
+          3.3,
+          4.4,
+          4.9
+        ],
+        "2026": [
+          6.2,
+          7,
+          5.5,
+          3.8,
+          4.8,
+          5.8
+        ]
+      },
+      "prior": "fifa-pacific-priors-v1#asm-backcast",
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-asfa-foundation-1984",
+            "fifa-big-count-2006-all-players-v2#american-samoa",
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-youth-school-football-context"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1984": "Local association history alone gives little evidence of participation.",
+            "2007": "Big Count is a mixed-sex snapshot of participation in 2006. Later participation is uncertain.",
+            "2026": "The OFC profile describes school football. Youth uptake cannot measure all-age popularity."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-asfa-foundation-1984",
+            "fifa-big-count-2006-registered-v2#american-samoa",
+            "fifa-big-count-2006-clubs-v2#american-samoa",
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-goal-project-2007",
+            "fifa-pacific-ofc-asm-2009-v1#asm-pago-damage-2009",
+            "fifa-pacific-ofc-asm-2010-v1#asm-pago-works-2010",
+            "fifa-pacific-ofc-asm-2011-v1#asm-pago-league-return-2011",
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-youth-school-football-context"
+          ],
+          "medium_from": 2007,
+          "low_years": [
+            2009,
+            2010
+          ],
+          "notes": {
+            "1984": "The association is institutional context only. Access before the survey remains uncertain.",
+            "2007": "The 2006 club and registration snapshot and the completed Goal site give local access context.",
+            "2009": "The tsunami damaged Pago Park. A youth squad resumed training there that year. Wider availability is uncertain.",
+            "2010": "OFC reported preparations for further works at Pago Park. Capacity during reconstruction remains uncertain.",
+            "2011": "The league returned to Pago Park after a season at another venue. This is facility context only.",
+            "2026": "OFC reports school competitions. Their reach across the territory is unknown."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-asfa-foundation-1984",
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-fifa-affiliation-1998",
+            "fifa-pacific-ofc-asm-2005-v1#asm-committee-active-2005",
+            "fifa-structural-ofc-american-samoa-normalisation-v1#asm-normalisation-start-2005",
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-goal-project-2007",
+            "fifa-structural-ofc-american-samoa-normalisation-v1#asm-ffas-founding-congress-2007",
+            "fifa-pacific-ofc-asm-2009-v1#asm-pago-damage-2009",
+            "fifa-pacific-ofc-asm-2010-v1#asm-pago-works-2010",
+            "fifa-pacific-ofc-asm-2011-v1#asm-pago-league-return-2011",
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-youth-school-football-context"
+          ],
+          "medium_from": 2007,
+          "low_years": [
+            2009,
+            2010
+          ],
+          "notes": {
+            "1984": "The association provides governance context only. Training quality remains uncertain.",
+            "2005": "The committee was active by October 2005. Its exact term is disputed. This institutional change does not measure programme quality.",
+            "2007": "A founding congress and the new site support training capacity. Outcomes remain unknown.",
+            "2009": "The tsunami damaged Pago Park. A youth squad resumed training there that year. Wider availability is uncertain.",
+            "2010": "OFC reported preparations for further works at Pago Park. Capacity during reconstruction remains uncertain.",
+            "2011": "The league returned to Pago Park after a season at another venue. This is facility context only.",
+            "2026": "OFC describes school competition pathways. They do not measure adult professional depth."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-asfa-foundation-1984",
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-fifa-affiliation-1998",
+            "fifa-pacific-ofc-asm-2005-v1#asm-committee-active-2005",
+            "fifa-structural-ofc-american-samoa-normalisation-v1#asm-normalisation-start-2005",
+            "fifa-structural-ofc-american-samoa-normalisation-v1#asm-ffas-founding-congress-2007",
+            "fifa-pacific-ofc-asm-2011-v1#asm-pago-league-return-2011"
+          ],
+          "medium_from": null,
+          "low_years": [],
+          "notes": {
+            "1984": "Organisation alone cannot establish competition depth.",
+            "2005": "The committee was active by October 2005. Its exact term is disputed. This institutional change does not measure programme quality.",
+            "2007": "The FFAS congress documents governance recovery. Competition depth remains uncertain.",
+            "2011": "OFC documents the league returning to Pago Park. Professional depth remains unknown."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-asfa-foundation-1984",
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-fifa-affiliation-1998",
+            "fifa-pacific-ofc-asm-2005-v1#asm-committee-active-2005",
+            "fifa-structural-ofc-american-samoa-normalisation-v1#asm-normalisation-start-2005",
+            "fifa-structural-ofc-american-samoa-normalisation-v1#asm-ffas-founding-congress-2007",
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-goal-project-2007",
+            "fifa-pacific-ofc-asm-2009-v1#asm-pago-damage-2009",
+            "fifa-pacific-ofc-asm-2010-v1#asm-pago-works-2010",
+            "fifa-pacific-ofc-asm-2011-v1#asm-pago-league-return-2011"
+          ],
+          "medium_from": 2005,
+          "low_years": [
+            2009,
+            2010
+          ],
+          "notes": {
+            "1984": "The association provides limited institutional context for elite support.",
+            "2005": "The committee was active by October 2005. Its exact term is disputed. This institutional change does not measure programme quality.",
+            "2007": "The FFAS congress and Goal site document institutional capacity. Spending and outcomes are unknown.",
+            "2009": "The tsunami damaged Pago Park. A youth squad resumed training there that year. Wider availability is uncertain.",
+            "2010": "OFC reported preparations for further works at Pago Park. Capacity during reconstruction remains uncertain.",
+            "2011": "The league returned to Pago Park after a season at another venue. This is facility context only."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-asfa-foundation-1984",
+            "fifa-structural-ofc-american-samoa-profile-v1#asm-fifa-affiliation-1998",
+            "fifa-structural-ofc-american-samoa-normalisation-v1#asm-ffas-founding-congress-2007"
+          ],
+          "medium_from": 1984,
+          "low_years": [],
+          "notes": {
+            "1984": "The ASFA foundation is a local institutional milestone.",
+            "1998": "FIFA affiliation adds a distinct milestone to the ASFA history.",
+            "2007": "The FFAS founding congress marks reorganisation. Uninterrupted governance is not assumed."
+          }
+        }
+      }
+    },
+    "PYF": {
+      "entity": "Tahiti (present-day French Polynesia)",
+      "territory_note": "Tahiti football context maps to PYF. Its historical affiliations supply no observations or ratings from metropolitan France.",
+      "anchor_values": {
+        "1955": [
+          4.3,
+          3,
+          2.8,
+          3.2,
+          2.6,
+          4.2
+        ],
+        "1989": [
+          5.8,
+          4.7,
+          4,
+          4.4,
+          4.4,
+          5.6
+        ],
+        "1990": [
+          6,
+          5,
+          4.2,
+          4.7,
+          4.8,
+          5.8
+        ],
+        "2006": [
+          7.6,
+          8,
+          5.5,
+          5.4,
+          5.2,
+          6.5
+        ],
+        "2023": [
+          8.2,
+          8.2,
+          6.3,
+          5.8,
+          6.2,
+          7
+        ],
+        "2025": [
+          8.5,
+          8.3,
+          7.2,
+          6,
+          7,
+          7.2
+        ],
+        "2026": [
+          8.7,
+          8.2,
+          7.4,
+          6,
+          7.2,
+          7.3
+        ]
+      },
+      "prior": "fifa-pacific-priors-v1#pyf-backcast",
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-ofc-tahiti-profile-v1#pyf-ftf-foundation-1989",
+            "fifa-big-count-2006-all-players-v2#tahiti",
+            "fifa-structural-ofc-tahiti-profile-v1#pyf-football-most-popular-profile"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1989": "Association history alone provides weak popularity context.",
+            "2007": "The 2006 mixed-sex participation snapshot includes casual play. It measures no annual trend.",
+            "2026": "The undated OFC popularity description is restricted to this profile snapshot."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-pacific-ftf-history-v1#pyf-clubs-1923",
+            "fifa-pacific-ftf-history-v1#pyf-organisation-1932",
+            "fifa-pacific-ftf-history-v1#pyf-league-1969",
+            "fifa-structural-ofc-tahiti-profile-v1#pyf-ftf-foundation-1989",
+            "fifa-structural-ofc-tahiti-profile-v1#pyf-fifa-ofc-affiliation-1990",
+            "fifa-big-count-2006-registered-v2#tahiti",
+            "fifa-big-count-2006-clubs-v2#tahiti",
+            "fifa-pacific-fifa-pyf-2023-v1#pyf-artificial-pitch-2023",
+            "fifa-structural-fifa-tahiti-development-2026-v1#pyf-artificial-pitch-2023",
+            "fifa-structural-fifa-tahiti-development-2026-v1#pyf-geography-topography-constraint"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Low-confidence backcast. Local clubs and their common organisation give historical context only.",
+            "1970": "Low-confidence backcast. The predecessor league formed in 1969. The FTF reports publication in 1970.",
+            "1989": "The predecessor league became the FTF in 1989. This dates a governance change only.",
+            "2007": "Registrations and club counts give organised access context. Island coverage is uncertain.",
+            "2023": "The pitch opening at Pirae is a local facility milestone. Outcomes are unknown.",
+            "2026": "The Pirae site and geographic constraints cannot establish equal access across islands."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-pacific-ftf-history-v1#pyf-fff-affiliation-1971",
+            "fifa-structural-ofc-tahiti-profile-v1#pyf-ftf-foundation-1989",
+            "fifa-structural-ofc-tahiti-profile-v1#pyf-fifa-ofc-affiliation-1990",
+            "fifa-pacific-fifa-pyf-2023-v1#pyf-artificial-pitch-2023",
+            "fifa-structural-fifa-tahiti-development-2026-v1#pyf-artificial-pitch-2023",
+            "fifa-pacific-fifa-pyf-2025-v1#pyf-talent-academy-2025",
+            "fifa-structural-fifa-tahiti-development-2026-v1#pyf-talent-academy-2025",
+            "fifa-structural-fifa-tahiti-development-2026-v1#pyf-geography-topography-constraint"
+          ],
+          "medium_from": 2023,
+          "low_years": [],
+          "notes": {
+            "1971": "Low-confidence backcast. The 1971 affiliation provides local pathway context without transferring national ratings.",
+            "1989": "Institutional development gives limited context for training provision.",
+            "2023": "The pitch opening at Pirae is a local facility milestone. Outcomes are unknown.",
+            "2025": "The FIFA programme launch recognises the local academy. It gives no measure of player outcomes."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-pacific-ftf-history-v1#pyf-clubs-1923",
+            "fifa-pacific-ftf-history-v1#pyf-organisation-1932",
+            "fifa-pacific-ftf-history-v1#pyf-league-1969",
+            "fifa-pacific-ftf-history-v1#pyf-fff-affiliation-1971",
+            "fifa-structural-ofc-tahiti-profile-v1#pyf-ftf-foundation-1989",
+            "fifa-structural-ofc-tahiti-profile-v1#pyf-fifa-ofc-affiliation-1990"
+          ],
+          "medium_from": null,
+          "low_years": [],
+          "notes": {
+            "1955": "Low-confidence backcast. Local clubs and their common organisation give historical context only.",
+            "1970": "Low-confidence backcast. The predecessor league formed in 1969. The FTF reports publication in 1970.",
+            "1971": "Low-confidence backcast. The 1971 affiliation provides local pathway context without transferring national ratings.",
+            "1989": "The FTF transition provides institutional context only. Professional depth remains unknown."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-ofc-tahiti-profile-v1#pyf-ftf-foundation-1989",
+            "fifa-structural-ofc-tahiti-profile-v1#pyf-fifa-ofc-affiliation-1990",
+            "fifa-pacific-fifa-pyf-2023-v1#pyf-artificial-pitch-2023",
+            "fifa-structural-fifa-tahiti-development-2026-v1#pyf-artificial-pitch-2023",
+            "fifa-pacific-fifa-pyf-2025-v1#pyf-talent-academy-2025",
+            "fifa-structural-fifa-tahiti-development-2026-v1#pyf-talent-academy-2025"
+          ],
+          "medium_from": 2023,
+          "low_years": [],
+          "notes": {
+            "1989": "Federation history does not directly document elite services.",
+            "2023": "The pitch opening at Pirae is a local facility milestone. Outcomes are unknown.",
+            "2025": "The FIFA programme launch recognises the local academy. It gives no measure of player outcomes."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-pacific-ftf-history-v1#pyf-clubs-1923",
+            "fifa-pacific-ftf-history-v1#pyf-organisation-1932",
+            "fifa-pacific-ftf-history-v1#pyf-league-1969",
+            "fifa-pacific-ftf-history-v1#pyf-fff-affiliation-1971",
+            "fifa-structural-ofc-tahiti-profile-v1#pyf-ftf-foundation-1989",
+            "fifa-structural-ofc-tahiti-profile-v1#pyf-fifa-ofc-affiliation-1990"
+          ],
+          "medium_from": 1989,
+          "low_years": [],
+          "notes": {
+            "1955": "Low-confidence backcast. Local clubs and their common organisation give historical context only.",
+            "1970": "Low-confidence backcast. The predecessor league formed in 1969. The FTF reports publication in 1970.",
+            "1971": "Low-confidence backcast. The 1971 affiliation provides local pathway context without transferring national ratings.",
+            "1989": "The predecessor league became the FTF in 1989. This dates a governance change only.",
+            "1990": "Local clubs and the predecessor league predate FTF formation and international affiliation."
+          }
+        }
+      }
+    },
+    "NCL": {
+      "entity": "New Caledonia",
+      "territory_note": "NCL uses the local federation and league history. No ratings are imported from metropolitan France.",
+      "anchor_values": {
+        "1955": [
+          6,
+          4.5,
+          4.2,
+          5,
+          4.4,
+          6.5
+        ],
+        "2004": [
+          6.6,
+          5.8,
+          5.1,
+          5.8,
+          5.6,
+          7.4
+        ],
+        "2006": [
+          6.8,
+          7.2,
+          5.4,
+          6,
+          5.7,
+          7.5
+        ],
+        "2026": [
+          7.2,
+          7.4,
+          7,
+          6.8,
+          7.4,
+          8
+        ]
+      },
+      "prior": null,
+      "ratings": {
+        "squash_popularity": {
+          "observation_ids": [
+            "fifa-structural-ofc-new-caledonia-profile-v1#ncl-fcf-foundation-1928",
+            "fifa-big-count-2006-all-players-v2#new-caledonia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "Federation history alone cannot measure popularity.",
+            "2007": "Mixed-sex participation in the 2006 survey provides context only. The series is estimated."
+          }
+        },
+        "squash_access": {
+          "observation_ids": [
+            "fifa-structural-ofc-new-caledonia-profile-v1#ncl-fcf-foundation-1928",
+            "fifa-big-count-2006-registered-v2#new-caledonia",
+            "fifa-big-count-2006-clubs-v2#new-caledonia"
+          ],
+          "medium_from": 2007,
+          "low_years": [],
+          "notes": {
+            "1955": "The federation predates the series. The extent of organised access is uncertain.",
+            "2007": "The 2006 club and registration snapshot gives indirect access context."
+          }
+        },
+        "development_quality": {
+          "observation_ids": [
+            "fifa-structural-ofc-new-caledonia-profile-v1#ncl-fcf-foundation-1928",
+            "fifa-structural-ofc-new-caledonia-profile-v1#ncl-fifa-ofc-membership-2004",
+            "fifa-structural-fifa-forward-new-caledonia-v1#ncl-forward-support-2026"
+          ],
+          "medium_from": 2026,
+          "low_years": [],
+          "notes": {
+            "1955": "The local federation provides institutional context. Training outcomes are unknown.",
+            "2004": "International membership is institutional context only. Coaching quality is uncertain.",
+            "2026": "Forward support is a snapshot of capacity. It does not establish development outcomes."
+          }
+        },
+        "competition_quality": {
+          "observation_ids": [
+            "fifa-structural-ofc-new-caledonia-profile-v1#ncl-fcf-foundation-1928",
+            "fifa-structural-fifa-new-caledonia-history-v1#ncl-league-launch-1928",
+            "fifa-structural-ofc-new-caledonia-profile-v1#ncl-fifa-ofc-membership-2004",
+            "fifa-structural-fifa-forward-new-caledonia-v1#ncl-forward-support-2026"
+          ],
+          "medium_from": 1955,
+          "low_years": [],
+          "notes": {
+            "1955": "A league and federation dating to 1928 establish organised competition history. Playing depth is estimated.",
+            "2004": "Membership adds institutional context to the earlier league. Professional depth is uncertain.",
+            "2026": "Forward support for competitions gives context only. Professional counts remain unknown."
+          }
+        },
+        "elite_support": {
+          "observation_ids": [
+            "fifa-structural-ofc-new-caledonia-profile-v1#ncl-fcf-foundation-1928",
+            "fifa-structural-ofc-new-caledonia-profile-v1#ncl-fifa-ofc-membership-2004",
+            "fifa-pacific-fifa-ncl-2023-v1#ncl-headquarters-2023",
+            "fifa-structural-fifa-forward-new-caledonia-v1#ncl-forward-support-2026"
+          ],
+          "medium_from": 2026,
+          "low_years": [],
+          "notes": {
+            "1955": "Federation history alone provides limited context for elite resources.",
+            "2004": "Membership is an institutional milestone. Support levels remain uncertain.",
+            "2023": "The new headquarters documents administrative facilities only.",
+            "2026": "The funding snapshot includes ongoing projects. A commitment does not establish completed facilities."
+          }
+        },
+        "squash_tradition": {
+          "observation_ids": [
+            "fifa-structural-ofc-new-caledonia-profile-v1#ncl-fcf-foundation-1928",
+            "fifa-structural-fifa-new-caledonia-history-v1#ncl-league-launch-1928",
+            "fifa-structural-ofc-new-caledonia-profile-v1#ncl-fifa-ofc-membership-2004"
+          ],
+          "medium_from": 1955,
+          "low_years": [],
+          "notes": {
+            "1955": "The federation and local league date to 1928. The estimate concerns local institutional history.",
+            "2004": "The federation and league predate full international membership in 2004."
+          }
+        }
+      }
+    }
   }
 }

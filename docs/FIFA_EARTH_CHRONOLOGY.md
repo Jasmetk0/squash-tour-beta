@@ -145,17 +145,94 @@ The 2,496 early ratings use eight new undated project assumptions. For
 example, Italy's competition estimate remains 8.9 in 2023 with low confidence
 and no professional counts. From 2024 those counts can support the estimate.
 
+### Pacific associations
+
+The [reviewed source records](../config/earth_research/observations/fifa_pacific_chronology_v1.json)
+supply 11 dated context records and two undated local project priors. Each
+source section has its own canonical input SHA-256. No original documents
+are redistributed. Context and priors remain outside the empirical evidence
+index. The [calibration model](../config/earth_research/calibration/fifa_asm_pyf_ncl_model_v1.json)
+contains the original anchor vectors, source lists, confidence windows and
+dated explanations. Annual links are retroactively reviewed context. Where a
+publication floor can be established, the annual list must also respect it.
+
+| Territory | Later events | Early survey links | Other early reports | Changed lists | Prior only | Medium to low |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| American Samoa | 174 | 3 | 6 | 260 | 174 | 10 |
+| French Polynesia / Tahiti | 204 | 3 | 11 | 361 | 84 | 2 |
+| New Caledonia | 0 | 3 | 0 | 6 | 0 | 53 |
+| Total | 378 | 9 | 17 | 627 | 258 | 65 |
+
+Of 627 changed lists, 399 lost at least one early link. Another 228 gained
+context only. All 1,849 original links eligible at the reviewed dates remain.
+The additional 17 links came from two retrospective articles whose publication
+years were previously unchecked. The chronology audit now applies these
+floors as well as the reported gazette date below. A later account of a
+milestone can corroborate an earlier account without adding another score.
+
+**American Samoa.** The [OFC profile](https://www.oceaniafootball.com/american-samoa/)
+dates ASFA to 1984 and affiliation to 1998. The 1955–1983 estimates retain
+only a local prior. This makes no claim that football was absent. The
+[2005 lease](https://www.oceaniafootball.com/archives-13705/) establishes
+committee activity by October. The [2007 account](https://www.oceaniafootball.com/archives-13441/)
+dates installation to 2005 while a [2012 article](https://www.oceaniafootball.com/archives-6255/)
+describes 2006–08. The exact mandate remains uncertain. The
+[founding congress](https://www.oceaniafootball.com/archives-11301/) took
+place in November 2007. References to its account enter only from 2007.
+
+[Damage and a squad's return in 2009](https://www.oceaniafootball.com/archives-7443/),
+[preparations in 2010](https://www.oceaniafootball.com/archives-15065/) and
+[the league's return in 2011](https://www.oceaniafootball.com/archives-2453/)
+are distinct. OFC reports that the 2010 season used another field. The model
+lowers confidence in access, development and support during 2009–10 without
+assuming a national stoppage or inventing a numerical damage penalty.
+
+**Tahiti.** The [FTF history](https://www.ftf.pf/la-federation/presentation-generale-3/)
+describes club organisation in 1923 and a common body in 1932.
+[Article 1 of the statutes](https://www.ftf.pf/cms/wp-content/uploads/2025/11/17.11.25_Statuts-consolides-FTF-Congres-du-15-novembre-2025.pdf#page=7)
+and the [federation account](https://www.ftf.pf/organisation-du-football/)
+distinguish the league formed on 15 November 1969 from the FTF formed by
+transformation on 26 May 1989. The league first enters the evidence in
+1970, the reported publication year of its formation act. Its 1971 affiliation
+informs local pathways only. No French ratings enter PYF. The
+[OFC profile](https://www.oceaniafootball.com/tahiti/) dates international
+membership to 1990. The profile's undated popularity claim is confined to 2026.
+
+Use the [2023 pitch inauguration](https://inside.fifa.com/organisation/president/news/fifa-president-visits-tahiti-and-takes-part-in-spectacular-inauguration-of-festival-des-iles)
+and [2025 FIFA programme milestone](https://inside.fifa.com/talent-development/news/tahiti-talent-academy-gianni-infantino-oceania-1st)
+from their original announcements. The [local account](https://www.ftf.pf/lacademie-de-la-ftf-officiellement-reconnue-par-la-fifa/)
+identifies recognition of a national academy. Neither its first training
+session nor player outcomes can be inferred. Add the
+[2026 retrospective](https://inside.fifa.com/advancing-football/fifa-forward/news/tahiti-football-development-thierry-ariiotima-infantino)
+only in 2026.
+
+**New Caledonia.** The [federation](https://www.oceaniafootball.com/new-caledonia/)
+and [league](https://inside.fifa.com/tournaments/mens/clubworldcup/qatar2019/news/hienghene-wave-the-flag-for-new-caledonia-s-rich-football-history)
+date to 1928, before [full membership in 2004](https://www.oceaniafootball.com/tavergeux-elected-president-in-new-cal/).
+Federation age alone leaves popularity at low confidence until the survey
+report. The [2023 headquarters opening](https://inside.fifa.com/fr/organisation/president/news/gianni-nfantino-inaugure-nouveau-siege-federation-caledonienne)
+documents an administrative facility. The current Forward snapshot combines
+ongoing and completed projects and remains restricted to 2026. Its live
+dashboard was only partially accessible on recheck. Funding figures were
+not refreshed.
+
+In all three territories the 2006 participation and club survey enters from
+2007. Professional player and club fields on pages 187, 190 and 195 of the
+checked-in 2023 extract are all null. No zero, national transfer or result
+substitutes for them. The 2005–07 governance trajectory, the 2006 access
+jumps and all other original numeric choices remain estimates.
+
 ### Combined result
 
-The 15 histories retain all 6,480 numeric values and their interpolation
-endpoints. Across the package there are 318 sources, 321 datasets and
-2,096 records including 80 project assumptions. All 108,000 ratings remain
-estimates (85,163 low and 22,837 medium). Of these, 24,341 have only project
+The 18 histories retain all 7,776 numeric values and their interpolation
+endpoints. Across the package there are 327 sources, 330 datasets and
+2,109 records including 82 project assumptions. All 108,000 ratings remain
+estimates (85,228 low and 22,772 medium). Of these, 24,599 have only project
 assumptions in their annual lists. This includes retrospective models with
 later calibration inputs. It does not imply the complete absence of research.
 
-The original end-year screen still flags 22,664 links with a later observation
-year or period end and 1,541 with a later report year across 23,746 ratings.
+The original end-year screen still flags 22,286 links with a later observation
+year or period end and 1,532 with a later report year across 23,362 ratings.
 These totals include periods that cover the year being rated. They cannot
 be interpreted as a count of historical errors.
 
@@ -178,7 +255,7 @@ the raw flags without changing the source filter used to build histories.
   intervals stay visible under `other_overlapping_period`.
 - Reasons partition flagged links. A rating may appear under several reasons.
   No dates, historical estimates or confidence labels change as a result of
-  this diagnostic. Publication dates outside the two reports remain open.
+  this diagnostic. Undocumented publication dates remain open.
 
 ## Reproduction
 
@@ -194,22 +271,32 @@ for code in ITA NLD BEL PRT AUT DNK SWE CHE
 do
   cmp "$out/europe/$code.json" "config/earth_research/countries/fifa_earth/$code.json" || exit 1
 done
+python -m scripts.materialize_fifa_pacific_histories --output "$out/pacific"
+python - "$out/pacific" <<'PY'
+from pathlib import Path
+import sys
+out = Path(sys.argv[1])
+for path in out.rglob("*.json"):
+    reference = Path("config/earth_research") / path.relative_to(out)
+    if path.read_bytes() != reference.read_bytes():
+        raise SystemExit(f"Pacific reconstruction differs at {reference}")
+PY
 python scripts/audit_fifa_history.py > "$out/fifa.json"
 python scripts/audit_earth_realism.py --output "$out/realism.json" >/dev/null
 python scripts/build_earth_sport_package.py config/earth_research/fifa_earth.json --output "$out/fifa_earth"
-python -m pytest -q tests/application/test_fifa_history_chronology.py tests/application/test_earth_seed_progress.py tests/application/test_earth_country_history_integration.py tests/application/test_fifa_calibration_review_export.py tests/application/test_fifa_structural_features.py tests/application/test_fifa_structural_event_normalization.py
+python -m pytest -q tests/application/test_fifa_history_chronology.py tests/application/test_earth_seed_progress.py tests/application/test_earth_country_history_integration.py tests/application/test_fifa_calibration_review_export.py tests/application/test_fifa_structural_features.py tests/application/test_fifa_structural_event_normalization.py tests/application/test_fifa_country_evidence_index.py
 ```
 
 The structural tests regenerate each dataset and manifest from the FIFA
 seed via `scripts.normalize_fifa_structural_events`. The package test checks
 the installed seed against its source and compares the rebuilt files byte
 for byte using the existing compact serialization for structural data and
-the original calibration filenames. The Run test selects the 15 reviewed
+the original calibration filenames. The Run test selects the 18 reviewed
 countries from the real document, saves to SQLite and reopens it. The first
 3,024 entries are compared with the original prototype. Only the explanatory
 text on the 1984 prototype anchor changed.
 
-For the other 3,456 entries the test pins a SHA-256 from the eight histories
+For the next 3,456 European entries the test pins a SHA-256 from the eight histories
 at `945b1ae56c1aeef3b45894f0f42353cfa78b57e2`. To reproduce the pin,
 iterate in ascending country, year and attribute order. For each old rating
 retain the original observation IDs in order, filtering Big Count until
@@ -218,6 +305,13 @@ JSON arrays `[code, year, name, value_in_tenths, anchor_years, retained_ids]`
 with a single LF after each. The new local assumption IDs are checked
 separately. This verifies year-by-year date filtering and preserves numeric
 inputs independently of regeneration.
+
+For the 1,296 Pacific entries the independent numeric pin uses the first
+five fields of the same array from `46190cd810871a96f2192d10c5d1ec36e061227c`.
+Unlike the European models, an exact anchor year has one endpoint. The
+Pacific model reproduces all 56 half-tenths with half-up rounding. All
+30 regenerated research files are checked against the repository. The
+integration test verifies package copies against the production builder.
 
 A changed fingerprint can conflict with an older import of the same built-in
 version. No historical replacement or automatic migration is requested.

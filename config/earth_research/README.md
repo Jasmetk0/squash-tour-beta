@@ -3,8 +3,8 @@
 ## FIFA Earth evidence update — 12 December 2026
 
 [Chronology audit and regeneration](../../docs/FIFA_EARTH_CHRONOLOGY.md)
-cover the 15 corrected histories. The merged source catalogue and
-shards now contain 321 datasets and 2,096 records including 80 project
+cover the 18 corrected histories. The merged source catalogue and
+shards now contain 330 datasets and 2,109 records including 82 project
 assumptions. All 108,000 FIFA ratings remain estimates. The earlier FIFA
 counts below are dated baseline evidence.
 

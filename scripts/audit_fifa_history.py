@@ -15,10 +15,16 @@ from beta_engine.application.earth_research_observations import EarthObservation
 from beta_engine.infrastructure.world_package_storage import WorldPackageCountryStore
 
 RESEARCH = Path("config/earth_research/fifa_earth.json")
-# Conservative year-level publication bounds for the two surveys. See the
-# evidence links in docs/FIFA_EARTH_CHRONOLOGY.md. A federation's historical
-# timeline dates the event, not the first publication of the web page.
-REPORT_YEARS = {"fifa-big-count-2006": 2007, "fifa-professional-2023": 2024}
+# Known year-level availability bounds. A retrospective narrative can date
+# an event without establishing first publication of every original fact.
+REPORT_YEARS = {
+    "fifa-big-count-2006": 2007,
+    "fifa-professional-2023": 2024,
+    "ofc-american-samoa-normalisation-2007": 2007,
+    "fifa-tahiti-development-2026": 2026,
+}
+# The FTF dates publication of the league's founding act to December 1970.
+OBSERVATION_REPORT_YEARS = {"fifa-pacific-ftf-history-v1#pyf-league-1969": 1970}
 
 
 def citation_timing(observation: EarthObservation, year: int) -> str:
@@ -29,8 +35,12 @@ def citation_timing(observation: EarthObservation, year: int) -> str:
         return "unknown_date"
     if end > year:
         return "later_observation"
-    if observation.source_id in REPORT_YEARS:
-        return "later_report" if REPORT_YEARS[observation.source_id] > year else "report_by_year"
+    report_year = max(
+        REPORT_YEARS.get(observation.source_id, 0),
+        OBSERVATION_REPORT_YEARS.get(observation.observation_id, 0),
+    )
+    if report_year:
+        return "later_report" if report_year > year else "report_by_year"
     return "dated_context"
 
 

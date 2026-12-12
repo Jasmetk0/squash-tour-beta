@@ -1,0 +1,11 @@
+{
+  "schema_version": "earth_source_observations_manifest.v1",
+  "dataset_id": "fifa-pacific-fifa-ncl-2023-v1",
+  "source_id": "fifa-pacific-fifa-ncl-2023",
+  "relative_path": "observations/normalized/fifa_pacific_fifa_ncl_2023_v1.json",
+  "sha256": "5a08c31bd9b13c8e60e60a586b8a159062d4396e1211b43363907cea6da0f057",
+  "record_count": 1,
+  "source_document_sha256": null,
+  "input_artifact_sha256": "89baa0c2df999a7c4bc8dce97e12f11cdc0af37790895adf8e320bda8387f8c6",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py"
+}

@@ -56,7 +56,7 @@ def test_fifa_calibration_review_export_is_self_consistent(tmp_path) -> None:
     assert "SSD" not in detail["later_observation_year_by_country"]
     assert set(timing["citations_for_review"]).isdisjoint({
         "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE",
-        "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF",
+        "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF", "ASM", "PYF", "NCL",
     })
 
     expected_files = {

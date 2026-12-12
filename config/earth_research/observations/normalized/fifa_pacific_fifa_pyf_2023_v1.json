@@ -1,0 +1,45 @@
+{
+  "schema_version": "earth_source_observations.v2",
+  "dataset_id": "fifa-pacific-fifa-pyf-2023-v1",
+  "source_id": "fifa-pacific-fifa-pyf-2023",
+  "source_url": "https://inside.fifa.com/organisation/president/news/fifa-president-visits-tahiti-and-takes-part-in-spectacular-inauguration-of-festival-des-iles",
+  "source_document_sha256": null,
+  "input_artifact_sha256": "b00f54c3b2604b366c521cfa0b185976e04e2a92defeb1193fb7802442724361",
+  "generated_by": "scripts/materialize_fifa_pacific_histories.py",
+  "scope": "Contemporary account of the opening at FTF headquarters.",
+  "limitations": "One site, with no measured participation or programme effect.",
+  "observations": [
+    {
+      "observation_id": "fifa-pacific-fifa-pyf-2023-v1#pyf-artificial-pitch-2023",
+      "source_id": "fifa-pacific-fifa-pyf-2023",
+      "source_entity": "Fédération Tahitienne de Football",
+      "earth_country_code": "PYF",
+      "historical_entity": "Tahiti / French Polynesia",
+      "observation_year": 2023,
+      "period_start_year": null,
+      "period_end_year": null,
+      "measurement_type": "structural_event",
+      "sex_scope": "not_applicable",
+      "age_scope": null,
+      "competition_scope": null,
+      "numeric_value": null,
+      "text_value": "FIFA reported the opening of a Forward-supported artificial pitch at the headquarters in Pirae.",
+      "unit": "event",
+      "collection_method": "official_narrative",
+      "coverage_scope": "association",
+      "comparability_group": null,
+      "cross_country_comparable": false,
+      "is_direct_observation": true,
+      "is_statistically_modelled": false,
+      "territory_mapping_method": null,
+      "territory_weight": null,
+      "source_page": null,
+      "source_locator": "18 July 2023, pitch inauguration",
+      "definition_notes": "One site, with no measured participation or programme effect.",
+      "quality_flags": [
+        "context_only",
+        "association_specific_territory"
+      ]
+    }
+  ]
+}

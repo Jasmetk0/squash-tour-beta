@@ -96,6 +96,48 @@ Pokud by dobový výpis ATP zahrnoval jen základ za dosažené kolo a tyto př�
 
 Pokud by pouze hráči se značkou Q získali bonus za postup, přechod od obou přepisů EN k oběma přepisům TennisTemple by připsal Engelovi 6 nebo 7 a ubral Furlanovi 6. Součet by zůstal shodný nebo se zvýšil o bod. V obou případech by se změnil výpis **obou hráčů**. Podobně v [Palermu](https://github.com/Jasmetk0/squash-tour-beta/blob/63830ef04b4468e40c52012d2d9abf3cb0bb23aa/docs/data/tennis_research/seasons/1991/profiles/palermo.md) u Diega Péreze je značka Q doložená v archivu, ale pracovní třídy se liší v sazbě za jeho postup.
 
+## Který údaj rozliší bodové varianty 1990 a 1991
+
+**Kontrola 12. 12. 2026.** Pro ověření sporné třídy hledat především **samostatný bodový základ poraženého čtvrtfinalisty**. Mezi variantami téže edice je různý ve všech 77 případech. V přepisu sezony 1990 se navíc tato položka shoduje s pracovním výběrem podle vítěze ve všech 74 vyřazovacích turnajích ATP. U osmifinále se oba přepisy rozcházejí v 15 případech. Výběr podkladu pro archivní kontrolu sám o sobě nepotvrzuje dobový předpis.
+
+### Jak přepočet zopakovat
+
+1. Vzít [profily 1990](https://github.com/Jasmetk0/squash-tour-beta/tree/19d23395561b1760b73a0811fc5ee7a8deab2a77/docs/data/tennis_research/seasons/1990/profiles) a [profily 1991](https://github.com/Jasmetk0/squash-tour-beta/tree/daedd75491e590ec2c4b2e7318e9dd10d57cd26f/docs/data/tennis_research/seasons/1991/profiles). Vynechat obě Finals. V 157 profilech přečíst oddíl B, u dvou nejstarších zápisů oddíl 4. Zachovat vazbu na rok a stabilní ID. Jeden sloupec s hodnotami nebo jedna řada od W po postup z Q je jedna varianta. Příklady z roku 1992 včetně 225K v Sydney 1991 vyloučit. Kontrolní součet je 235 řad a 1 760 hodnot. Basilej 1991 zůstává bez úplné řady.
+2. Vybrat 75 edic se dvěma a dvě se třemi variantami. Pro každou edici a položku zvlášť porovnat počet různých hodnot s počtem variant. Shoda obou počtů znamená, že daná položka stačí k rozlišení **všech uvedených** variant této edice. Stačí-li k vyloučení jedné ze tří, do součtu ji nezahrnout.
+3. Pro první a druhé kolo číst od konce. Poslední položka je postup z Q, předposlední je vyřazení v prvním kole Main, třetí od konce vyřazení ve druhém. Při kapacitě 32, 64 a 128 to pro druhé kolo znamená R16, R32 a R64. R16 je vždy pátá a QF čtvrtá položka od W včetně. V každé edici mají všechny její řady stejnou délku.
+
+| Rok | Edice s více variantami | Postup z Q | První kolo | Druhé kolo | R16 | QF |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1990 | 32 | 25 | 0 | 32 | 32 | 32 |
+| 1991 | 45 | 25 | 0 | 44 | 45 | 45 |
+| Oba roky | 77 | 50 | 0 | 76 | 77 | 77 |
+
+**Proč se liší počty 52 a 50.** Sazba Q se u 52 edic alespoň jednou změní. U [Paříže 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/daedd75491e590ec2c4b2e7318e9dd10d57cd26f/docs/data/tennis_research/seasons/1991/profiles/paris_masters.md) a [US Open 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/daedd75491e590ec2c4b2e7318e9dd10d57cd26f/docs/data/tennis_research/seasons/1991/profiles/grand_slam_us_open.md) dávají vždy dvě ze tří možností shodný příplatek. Na US Open se tytéž dvě možnosti shodují i v R64. Rozliší je až R32. V Paříži už stačí R32 jako druhé kolo. Ve všech 235 řadách má porážka v prvním kole před příplatky stejnou hodnotu.
+
+### Kontrola proti druhému přepisu
+
+V [#1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) podle `series_id` spojit 74 vyřazovacích turnajů ATP 1990 s příslušnými profily. Pod `historical_evidence.edition_specific_base_points_crosscheck.base_main_points` nejprve vybrat řadu podle `champion`. Poté nezávisle na tomto výběru vyhledat všechny řady odpovídající samotné hodnotě `quarterfinal`. Stejně postupovat pro `round_of_16`. Počítat pouze přesnou rovnost bez zaokrouhlování.
+
+| Porovnání s řadou zvolenou podle W | QF | R16 |
+| --- | ---: | ---: |
+| Jediná shodná řada, stejná jako podle W | 74 | 59 |
+| Žádná shoda | 0 | 15 |
+| Výběr jiné řady nebo více shod | 0 | 0 |
+
+Pouze u 29 ze 74 turnajů bylo možné mezi více řadami skutečně volit. U zbývajících 45 jde jen o kontrolu jediné dostupné řady. Z uvedených 29 vede kontrola podle druhého kola ve 28 případech ke stejnému výběru. Výjimkou je [Stuttgart Indoor v únoru 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/19d23395561b1760b73a0811fc5ee7a8deab2a77/docs/data/tennis_research/seasons/1990/profiles/stuttgart_indoor_feb_1995.md). V [řádku 18](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json#L2864) je pro R16 30, v obou možnostech profilu 26 a 29. Vybrat bližší číslo by skrylo rozpor. Výše uvedené výsledky jsou kontrolou dvou přepisů. K jejich společným zdrojům a dalším rozdílům viz [kontrola roku 1990](../1990/points.md).
+
+### Kdy výpis druhého kola nestačí
+
+Ve [23 edicích s 56 účastníky](../1990-2002/entry_acceptance_audit.md#volné-první-kolo-a-skutečný-nástup-hráče-12-12-2026) má každý pavouk osm BYE. V roce 1990 je pro 12 edic 19 pracovních řad a v roce 1991 pro 11 edic 22 řad. U všech 18 edic s dvojicí variant se liší základ R32. U tří z nich, Barcelony, Washingtonu a Queen’s Clubu 1991, je přitom příplatek za postup z Q v obou variantách shodný.
+
+[Pracovní pravidlo č. 9](rules.md) předpokládá při prohře v prvním hraném zápase po BYE pouze body prvního kola. Pokud platilo, výpis takového hráče ověří zacházení s BYE, ale nerozliší zde třídu. Zdroj pro rok 1990 je zvlášť v [#1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) v položce `historical_points_evidence.bye_loss_rule_secondary`. Původní znění a rozsah použití v obou letech chybějí.
+
+- **[Barcelona 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/19d23395561b1760b73a0811fc5ee7a8deab2a77/docs/data/tennis_research/seasons/1990/profiles/barcelona.md).** Zkontrolovat nasazenou osmičku na pozici 49. [La Vanguardia z 11. 4.](https://archivo.rctb1899.es/sites/default/files/press-document/document/1990_la_vanguardia_114.pdf#page=1) uvádí porážku v článku o úterním programu. Ve [čtvrtečním pavouku z 12. 4., s. 22](https://archivo.rctb1899.es/sites/default/files/press-document/document/1990_la_vanguardia_124.pdf#page=1) sledovat místa 49–52 do sloupce R16. Automatický přepis pozdější tabulky může posunout jméno do nesprávného sloupce. Při uplatnění výjimky by byl rozdíl mezi základem R32 a prvního kola 11 bodů. Srovnání ověřuje výjimku, protože v profilu je jediná řada.
+- **[Barcelona 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/daedd75491e590ec2c4b2e7318e9dd10d57cd26f/docs/data/tennis_research/seasons/1991/profiles/barcelona.md).** Porážku šestého nasazeného při prvním startu potvrzuje [El País z 10. 4.](https://elpais.com/diario/1991/04/10/deportes/671234402_850215.html). V [pavouku pořadatele](https://archivo.rctb1899.es/sites/default/files/draws/document/1991_individual.pdf#page=1) porovnat osmou dvojici R32 s dvojicemi 14 a 15, číslováno odshora od jedné. Poraženému z osmé dvojice by po BYE vyšel v obou řadách základ 1. Poražení ze čtrnácté a patnácté dvojice již vyhráli v R64. Jejich základ R32 by byl 12 nebo 13.
+- **[Queen’s Club 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/daedd75491e590ec2c4b2e7318e9dd10d57cd26f/docs/data/tennis_research/seasons/1991/profiles/queens_club.md).** Porážka třetího nasazeného po BYE a předchozí kvalifikace jeho soupeře se vztahují ke dvěma různým hráčům. Prvnímu by po uplatnění výjimky vyšel základ 1. Příplatek za postup soupeře je v obou variantách 4. Pro rozlišení hledat základ 8 nebo 9 u poraženého v R32, který předtím vyhrál v R64.
+
+**Podmínky ověření.** Hledat rozpis jedné konkrétní edice, odděleně základ za dosažené kolo, body za kvalifikaci, bonusy za jednotlivé soupeře a důvod výjimky. Při kontrole běžného základu vybrat odehranou dvojici bez WO a bez zvláštní náhrady. Samotný týdenní rozdíl žebříčku ani celkový příděl s bonusy nestačí. Ani přesná shoda neprokazuje, že mimo soubor pracovních řad neexistovala další možnost.
+
 ## ATP World Championship
 O z N tabulky S4: 60 za RR výhru, dalších 125 za výhru SF, dalších 175 za výhru F. Titul při 3/2/1 RR výhrách 480/420/360; finalista 305/245/185; bez výhry SF 180/120/60/0. Hypotéza pro rok 1991; přesné započítání do 14 N.
 

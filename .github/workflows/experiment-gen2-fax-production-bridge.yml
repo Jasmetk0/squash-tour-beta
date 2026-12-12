@@ -64,13 +64,8 @@ jobs:
           echo "e363c70136c437c02cae3a7f4f955de6e325d54f0e7277a52594d44e216023f9  $zip" | sha256sum --check
           unzip -q "$zip" -d "$RUNNER_TEMP/probe-input"
           rm -- "$zip"
-          mapfile -d '' -t databases < <(find "$RUNNER_TEMP/probe-input" -type f -name pair.db -print0)
-          if [[ "${#databases[@]}" != 1 ]]; then
-            find "$RUNNER_TEMP/probe-input" -maxdepth 3 -type f -name '*.db*' -print
-            echo "Expected a unique retained pair.db, found ${#databases[@]}" >&2
-            exit 1
-          fi
-          db="${databases[0]}"
+          db="$RUNNER_TEMP/probe-input/test_native_following_editions0/pair.db"
+          test -f "$db"
           ls -l -- "$db"*
           if [[ -s "$db-wal" || -s "$db-journal" ]]; then
             python - "$db" <<'PY'

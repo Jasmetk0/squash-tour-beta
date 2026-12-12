@@ -889,3 +889,21 @@ hráčů má pořadí, takže výsledek nezávisí na řešení shod u nezařaze
 Řádky `SAMPLE_APPROVAL` obsahují pozice ve W5 ve třech skupinách
 (Main, kvalifikace, pod čarou). Uložené přihlášky ani žebříček se
 po těchto náhledech nesmějí změnit.
+
+[Výsledek čtyř variant](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49018331514/job/150773768390)
+se vztahuje pouze k tomuto syntetickému obsazení. V tabulce jsou čísla
+hráčů podle W5, nikoli počty míst.
+
+| Zdroj kapacity | Žebříček | Přímo v Main | Kvalifikace | Pod čarou |
+| --- | --- | --- | --- | --- |
+| Kalendář | W5 | 2, 3, 4 | 1, 5 | 6 |
+| Nativní edice | W5 | 2, 3, 4, 5 | nikdo | 1, 6 |
+| Kalendář | W8 | 2, 3, 4 | 1, 5 | 6 |
+| Nativní edice, běžný Preview | W8 | 2, 3, 4, 5 | nikdo | 1, 6 |
+
+Hráč č. 1 se přihlásil jen v kvalifikačním termínu. Bez kvalifikace
+nemá kudy postoupit. Hráč č. 5 má přihlášku do Main a získal by čtvrté
+přímé místo. Rozdíl ve výběru v této zkoušce vysvětluje kapacita.
+Ke změně žebříčku v běžném náhledu skutečně došlo, jak dokládá jiný
+otisk zdrojové publikace. Shoda jmen při stejné kapacitě proto sama
+o sobě nestačí jako kontrola správnosti výběru.

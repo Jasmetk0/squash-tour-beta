@@ -48,12 +48,17 @@ class Selection(FrozenInput):
     player_ids: tuple[str, ...] = Field(min_length=1)
 
 
-def check_selection(choice, previous, week):
-    if len(set(choice.player_ids)) != len(choice.player_ids):
-        raise ValueError("Duplicate player in selection")
+def _require_free_slot(previous, week):
     if any(item.submission_week == week for item in previous):
         raise ValueError("This pilot slot was already recorded")
-    if set(choice.player_ids).intersection(row.player_id for row in previous):
+
+
+def check_selection(choice, previous, week):
+    selected = set(choice.player_ids)
+    if len(selected) != len(choice.player_ids):
+        raise ValueError("Duplicate player in selection")
+    _require_free_slot(previous, week)
+    if selected.intersection(row.player_id for row in previous):
         raise ValueError("A prior application already covers this player")
 
 

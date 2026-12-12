@@ -157,8 +157,11 @@ def _compare_fields(target, later, field, proposed):
         )
     assert _positions(comparison[5, "calendar"], order) == _positions(field, order)
     assert comparison[8, "native"].model_dump(mode="json") == proposed
+    # Fixture-specific counterfactuals, positions numbered by the W5 ranking.
+    expected = {"calendar": ((2, 3, 4), (1, 5), (6,)), "native": ((2, 3, 4, 5), (), (1, 6))}
     for (week, label), candidate in comparison.items():
         positions = _positions(candidate, order)
+        assert positions == expected[label], (week, label, positions)
         print("SAMPLE_APPROVAL", week, label, positions, flush=True)
 
 

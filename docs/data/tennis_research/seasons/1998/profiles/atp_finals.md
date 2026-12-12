@@ -1,10 +1,10 @@
-<!-- tennis-profile {"anchor":"atp-tour-world-championship-1998","coverage":"| 1998 | [ATP Tour World Championship](#atp-tour-world-championship-1998) | ✓* | ✓ | ✓* | ? | ✓ | ? | ? | ✓* | ✓* | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"atp-tour-world-championship-1998","coverage":"| 1998 | [ATP Tour World Championship](#atp-tour-world-championship-1998) | ✓ | ✓ | ✓* | ? | ✓ | ? | ? | ✓* | ✓* | ROZPRACOVÁNO |","summary":null} -->
 ## ATP Tour World Championship 1998
 
 **Stav: ROZPRACOVÁNO**
 
 ### I — Identita
-- ATP Tour World Championship, závěrečný turnaj mužské dvouhry ATP, EXPO 2000 Tennis Dome, Hannover, Německo; halový hard dle oficiálního ATP historického přehledu a vizuálně ověřeného media guide 2022. Sekundární EN edice uvádí carpet; přednost pořadatelskému zdroji, technický ediční předpis nezískán. ATP ID 605, stabilní ID `atp_finals`, IANA Europe/Berlin CET UTC+01:00. Samostatný turnaj čtyřhry v Hartfordu 18.–22.11. není zahrnut. [HAN98-1/2/3/4/5]
+- ATP Tour World Championship, závěrečný turnaj mužské dvouhry ATP, EXPO 2000 Tennis Dome, Hannover, Německo; halový hard dle oficiálního ATP historického přehledu a vizuálně ověřeného media guide 2022. Sekundární EN edice uvádí carpet; přednost pořadatelskému zdroji, technický ediční předpis nezískán. Podklad popisuje Sampras před začátkem v roce 1998 [HAN98-20]. John Roberts v Hannoveru o rok později výslovně datuje zavedení systému GreenSet On Wood do ročníku 1998 a rozlišuje syntetickou hrací vrstvu a dřevěný podklad [HAN98-26]. Pro evidenci tak lze zachovat kategorii hard podle ATP a uvést konstrukci zvlášť. ATP ID 605, stabilní ID `atp_finals`, IANA Europe/Berlin CET UTC+01:00. Samostatný turnaj čtyřhry v Hartfordu 18.–22.11. není zahrnut. [HAN98-1/2/3/4/5]
 
 ### T — Termíny
 - ATP kalendářní týden 1998-11-23–29, vlastní soutěž 1998-11-24–29 dle oficiální historie a dobového denního programu. Dne 23.11. probíhaly předturnajové rozhovory, nikoli doložené singlové zápasy. Bez hrané kvalifikace; kvalifikace na základě sezonního rankingu není Q pavouk. [HAN98-1/2/3/6/7]
@@ -89,5 +89,6 @@ Sečtení Agassiho porážky s Rusedského výhrami by uměle vytvořilo třetí
 - HAN98-23 [El País 28. 11.](https://elpais.com/diario/1998/11/28/deportes/912207608_850215.html) — výsledky posledního dne a konečné pořadí obou skupin.
 - HAN98-24 [The Independent 23. 11.](https://www.independent.co.uk/sport/tennis-eccentric-rios-out-to-cage-sampras-1186870.html) — 3,5 milionu USD uváděno už před soutěží.
 - HAN98-25 [The Independent 27. 11. večer EST, 28. 11. v Hannoveru](https://www.the-independent.com/sport/tennis-henman-saving-his-best-for-moya-1187906.html) — bodový zisk náhradníka a rozpor v zápisu první sady.
+- HAN98-26 [The Independent, 27. 11. 1999](https://www.independent.co.uk/sport/tennis/wooden-courts-to-encourage-fairer-contests-741906.html) — zpráva z následujícího ročníku výslovně popisuje zavedení povrchu při finále Corretja–Moyá v roce 1998. Zkontrolováno 12. 12. 2026.
 - Původní úplný rulebook, ediční losovací dokument, PDF bajty/hash a kompletní výplatní předpis náhradníků nezískány.
 

@@ -1,4 +1,4 @@
-<!-- tennis-profile {"anchor":"tennis-masters-cup-2005","coverage":"| 2005 | [Tennis Masters Cup](#tennis-masters-cup-2005) | ✓ | ✓ | ✓ | ? | ✓ | ? | ? | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
+<!-- tennis-profile {"anchor":"tennis-masters-cup-2005","coverage":"| 2005 | [Tennis Masters Cup](#tennis-masters-cup-2005) | ✓ | ✓ | ✓ | ? | ✓ | ? | ✓* | ? | ✓ | ROZPRACOVÁNO |","summary":null} -->
 ## Tennis Masters Cup 2005
 
 **Stav: ROZPRACOVÁNO**
@@ -45,7 +45,7 @@
 
 ### B/P — Body a odměny
 - Originální konečný protokol obsahuje Race body, účastnický poplatek, součet RR prize money a celkovou odměnu. Následující tabulka je rekonstrukcí komponent z konkrétních výsledků, nikoli úplným předturnajovým normativním rozpisem.
-| Komponenta | Race (odvozeno z originálu) | Entry Ranking (sekundárně) | USD (odvozeno z originálu) |
+| Komponenta | Race (odvozeno z originálu) | Entry Ranking (odvozeno) | USD (odvozeno z originálu) |
 |---|---:|---:|---:|
 | RR výhra | 20 | 100 | 120 000 |
 | RR porážka | 0 | 0 | 0 |
@@ -59,6 +59,8 @@
 
 - Kontrola originálu: Federer 100 Race, USD 820 000 = 90 000 + 360 000 + 370 000; Nalbandian 130 Race, USD 1 310 000 = 90 000 + 240 000 + 980 000; Davydenko 60 Race / USD 450 000, Gaudio 40 / 330 000, Ljubicic 20 / 210 000, Gonzalez 20 / 190 000, Coria a Puerta 0 / 90 000 každý, Agassi 0 / 45 000. Součet devíti částek v protokolu USD 3 535 000. [TMC05-1]
 - Z pozorovaných Race komponent plyne teoretický strop 150 bodů; sekundární tabulka uvádí maximum 750 Entry. Nejde o ověření všech bodových výjimek. Retrospektivní tabulka výslovně uvádí 100 Entry za RR výhru, 200 za SF výhru a 450 celkem za SF+F. [TMC05-3]
+- **Entry podle dobových žebříčků (12. 12. 2026).** Porovnání hodnot zveřejněných 10. a 21. 11. pro každou fázi zvlášť. Ljubičić získal za jednu výhru 2180 − 2080 = **100**. Federer se třemi skupinovými výhrami získal 6725 − 6225 = 500, takže za SF zbývá **200**. Nalbandian se dvěma skupinovými výhrami získal 2370 − 1720 = 650, takže za finále zbývá **250**. Kontrola mimo tuto trojici vychází u Davyděnka +300, Gaudia +200 a náhradníka Gonzáleze +100 za jedinou výhru ve dvou zápasech. Agassi a Coria 0. U Agassiho po výměně není připočten výsledek jeho náhradníka. [TMC05-1/20/21]
+- **Výjimka v celkovém účtu.** Puerta s bilancí 0–3 má v Entry 1799 ještě 14. 11. a 1779 dne 21. 11. Součet čistých rozdílů všech devíti hráčů +1830 se proto o 20 liší od bodů za 15 výher (12 × 100 + 2 × 200 + 250 = 1850). Turnajový protokol dokládá nulu v Race. Z rozdílu celkového Entry nelze vyvodit trest za porážky. Přesně 52 týdnů před 21. 11. 2005 bylo pondělí 22. 11. 2004 po Puertově titulu v Santa Cruz. Jde o možnou stopu k expiraci. Zda tehdejší body skutečně vypadly a jaký výsledek by je nahradil, může potvrdit až rozpis započtených výsledků. [TMC05-1/20–22]
 - Rozpory: moderní heritage a dobové Reuters uvádějí vítěznou odměnu USD 1 400 000, zatímco původní protokol USD 1 310 000. Heritage uvádí Gonzalez USD 170 000 proti originálním USD 190 000; částku 1 520 000 USD za titul bez porážky zmiňuje již dobový tisk 16. 11. [TMC05-19]. Po odečtení jedné skupinové výhry za 120 000 USD vychází 1 400 000 USD, tedy o 90 000 více než ve výkazu. Shoda rozdílu s účastnickou částkou sama nevysvětluje rozpor. Sekundární rozpis má odlišný účastnický poplatek i bonus za finále. Pro skutečný vykázaný payout evidovat originál a nezávislé rozporné reporty odděleně; bez normativního sazebníku nevolit definitivní simulovanou hodnotu. [TMC05-1/3/4/14]
 - Q body a odměny N/A. Úplná nominální tabulka, bonusy náhradníků, finanční definice a dobový předpis Entry Ranking otevřeny.
 
@@ -82,5 +84,8 @@
 - TMC05-17: [Sina, 1. 11.](https://sports.sina.com.cn/t/2005-11-01/20511856034.shtml) a [China Sports Daily na Sohu, 3. 11.](https://sports.sohu.com/20051103/n227381100.shtml) — lístky na konkrétní fáze a listopadová úprava programu.
 - TMC05-18: [Sohu, 12. 11.](https://sports.sohu.com/20051112/n227473404.shtml) — ohlášené pořadí a časy prvních dvou dnů včetně původního nasazení Nadala do pondělního programu.
 - TMC05-19: [Sina, 16. 11.](https://sports.sina.com.cn/t/2005-11-16/16141883782.shtml) — dobově uváděná možnost výdělku neporaženého vítěze.
-- Blokující E/R/B/P; doplňkově přesná technická specifikace povrchu, vizuální kontrola ATP průvodce, PDF bajty/SHA-256.
+- TMC05-20: [Cape Argus na IOL, 10. 11.](https://iol.co.za/capeargus/sport/2005-11-10-latest-results-november-10-20052/) — Entry před prvním hracím dnem včetně obou pozdějších náhradníků Puerty a Gonzáleze.
+- TMC05-21: Pravda, [14. 11.](https://www.pravda.sk/sportweb/tenis/clanok/103662-v-atp-entry-hrbaty-19-v-champions-race-20) a [21. 11. 2005](https://www.pravda.sk/sportweb/tenis/clanok/103668-hrbaty-ukonci-rok-2005-v-prvej-dvadsiatke) — pondělní stavy obou účtů. První datum už je druhý hrací den.
+- TMC05-22: [Santa Cruz 2004](https://de.wikipedia.org/wiki/Copa_Petrobras_Santa_Cruz_2004) a [Tennis Explorer, Puerta, 21. 11. 2004](https://www.tennisexplorer.com/player/puerta/?annual=2004&surface=2) — dvě sekundární kontroly turnaje a vítěze. Neobsahují bodový rozpad k 21. 11. 2005.
+- Blokující E/R/P, B* s otevřeným rozpisem Puertova účtu; doplňkově přesná technická specifikace povrchu, vizuální kontrola ATP průvodce, PDF bajty/SHA-256.
 

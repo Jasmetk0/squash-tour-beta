@@ -45,8 +45,13 @@ from beta_engine.experiment_gen2.fax_windows import (
     CHAIN,
     EVENT_WEEK,
     LEGACY,
+    OVERLAP,
+    OVERLAP_WEEKS,
     TARGETS,
+    checked_parts,
+    concurrent,
     select,
+    single_action,
     target_week,
     windows,
 )
@@ -59,11 +64,15 @@ from beta_engine.infrastructure.db.tournament_application_submissions import (
 
 STAGES = windows((13, 20))
 CHAIN_STAGES = windows(TARGETS)
-ACTIONS = {*STAGES.values(), "adopt-saved-draw"}
+DUE = concurrent(OVERLAP)
+DUE_STAGES = {week: single_action(group) for week, group in DUE.items()}
+ACTIONS = {*STAGES.values(), "fax-window", "adopt-saved-draw"}
 
 
 class FaxCommand(CalendarTourCommand):
-    action: Literal["fax-main", "fax-close-main", "fax-qualification", "fax-draw", "adopt-saved-draw"]
+    action: Literal[
+        "fax-main", "fax-close-main", "fax-qualification", "fax-draw", "fax-window", "adopt-saved-draw"
+    ]
 
 
 class FaxCommit(CalendarTourCommit):
@@ -77,13 +86,20 @@ class Calendar:
     submissions: tuple = ()
     last_week: int = 14
     chain: bool = False
+    overlap: bool = False
 
     @property
     def stages(self):
+        if self.overlap:
+            return DUE_STAGES
         return CHAIN_STAGES if self.chain else STAGES
 
-    def notice_week(self, week):
-        return target_week(self.stages, week) - 8
+    def operations(self, week):
+        if self.overlap:
+            return DUE.get(week, {})
+        if week not in self.stages:
+            return {}
+        return {self.stages[week]: target_week(self.stages, week)}
 
     def ids(self, target):
         return tuple(eid for eid, event in self.events.items() if event.season_week == target)
@@ -125,7 +141,11 @@ def load(rt):
     packages = load_saved_run_package_state(rt.payload, run_id=rt.run_id, branch_id=rt.branch_id)
     (version,) = (v for v in packages.package_versions if v.package_id == "calendar-2000-2001")
     selected = version.provenance["selected"]
-    chain = select(version.provenance["adapter"], selected, enabled=os.getenv("G2_FAX_CHAIN") == "1")
+    adapter = version.provenance["adapter"]
+    overlap = adapter == CHAIN and selected == sorted(OVERLAP_WEEKS)
+    if overlap and os.getenv("G2_FAX_WINDOWS") != "1":
+        raise ValueError("Simultaneous FAX decisions require G2_FAX_WINDOWS=1")
+    chain = not overlap and select(adapter, selected, enabled=os.getenv("G2_FAX_CHAIN") == "1")
     if any(
         e.provenance != "package" or e.content_fingerprint != e.source_baseline_fingerprint
         for e in packages.entities
@@ -137,7 +157,7 @@ def load(rt):
     if set(events) != set(selected):
         raise ValueError("Incomplete FAX calendar")
     for eid, event in events.items():
-        target = EVENT_WEEK[eid]
+        target = (OVERLAP_WEEKS if overlap else EVENT_WEEK)[eid]
         geometry = ("GOLD", 24, 16) if int(eid[-3:]) % 2 else ("PLATINUM", 32, 24)
         if (
             (event.category, event.main_draw_size, event.qualification_draw_size) != geometry
@@ -147,7 +167,7 @@ def load(rt):
         ):
             raise ValueError("Unexpected FAX event or timing")
     last = 61 if chain else (21 if os.getenv("G2_FAX_W21") == "1" else 14)
-    fax = Calendar(calendar, events, last_week=last, chain=chain)
+    fax = Calendar(calendar, events, last_week=28 if overlap else last, chain=chain, overlap=overlap)
     if rt.cp.week.season_index and not (chain and (rt.cp.week.season_index, rt.cp.week.week) == (1, 1)):
         raise ValueError("FAX continuation ends at the first season boundary")
     if rt.cp.week.week > fax.last_week:
@@ -170,7 +190,7 @@ def preview_transition(rt, preview, successor):
         raise ValueError("Missing reviewed FAX stage before transition")
     if week in rt.fax.stages:
         verify(rt)
-    if rt.fax.stages.get(week) == "fax-draw" and not all(rt.history_edition(eid) for eid in rt.fax.ids(week + 1)):
+    if "fax-draw" in rt.fax.operations(week) and not all(rt.history_edition(eid) for eid in rt.fax.ids(week + 1)):
         raise ValueError(f"Each Saved FAX draw must be adopted before W{week + 1}")
     notices = rt.fax.notices(successor.week.week)
     if notices:
@@ -270,22 +290,17 @@ def _notice(rt, week, headers=None):
     return canonical_hash(found.public_event)
 
 
-def _batch(rt, week, cmd, notice):
-    if (
-        week not in rt.fax.stages
-        or cmd.action != rt.fax.stages[week]
-        or cmd.command_id != f"fax-w{week}"
-        or cmd.edition_id is not None
-        or (cmd.action == "fax-draw" and cmd.data)
-    ):
+def _batch(rt, week, cmd, notices=None):
+    if cmd.command_id != f"fax-w{week}" or cmd.edition_id is not None:
         raise ValueError("FAX operation is outside its reviewed stage")
+    due = rt.fax.operations(week)
+    parts = checked_parts(due, cmd.action, cmd.data)
+    proofs = {stage: notices[t - 8] if notices is not None else _notice(rt, t - 8)
+              for stage, t in due.items()}
     if cmd.action == "fax-draw":
         return None
-    events = rt.fax.ids(target_week(rt.fax.stages, week))
-    qualification = cmd.action == "fax-qualification"
-    keys = {"players", "wild_cards"} if qualification else {"players"}
-    if set(cmd.data) != keys or any(type(d) is not dict or set(d) != set(events) for d in cmd.data.values()):
-        raise ValueError("FAX application batch must cover exactly the announced events")
+    # Retain exactly the original authority for a single operation.
+    notice = proofs if cmd.action == "fax-window" else proofs[cmd.action]
     when = position(rt, week)
     life = rt.lifecycle.get(when.ordinal) or rt.history_at(when.ordinal)[0]
     roster = {p.player_id for p in life.players if p.status == "active" and p.age >= 15}
@@ -294,15 +309,30 @@ def _batch(rt, week, cmd, notice):
     proof = canonical_hash(
         {"notice": notice, "lifecycle": life.fingerprint, "command": cmd.model_dump(mode="json")}
     )
+    submissions = []
+    for stage, target in due.items():
+        if stage != "fax-draw":
+            submissions.extend(_applications(rt, cmd, target, stage, parts[stage], when, roster, life, proof))
+    # One sorted authority, one mirror write, one receipt and one Save.
+    return Batch.from_submissions(tuple(submissions))
+
+
+def _applications(rt, cmd, target, stage, data, when, roster, life, proof):
+    events = rt.fax.ids(target)
+    qualification = stage == "fax-qualification"
+    keys = {"players", "wild_cards"} if qualification else {"players"}
+    if set(data) != keys or any(type(d) is not dict or set(d) != set(events) for d in data.values()):
+        raise ValueError("FAX application batch must cover exactly the announced events")
     seen, submissions = set(), []
     for eid in events:
-        players = cmd.data["players"][eid]
+        players = data["players"][eid]
         if type(players) is not list or not players:
             raise ValueError("FAX requires explicit nonempty player lists")
         for pid in players:
-            if type(pid) is not str or pid not in roster or pid in seen:
+            key = (eid, pid) if rt.fax.overlap else pid
+            if type(pid) is not str or pid not in roster or key in seen:
                 raise ValueError("Duplicate or ineligible FAX applicant")
-            seen.add(pid)
+            seen.add(key)
             require_professional_for_entry(life, pid, when)
             submissions.append(
                 Submission(
@@ -314,7 +344,7 @@ def _batch(rt, week, cmd, notice):
                     player_id=pid,
                     entry_window="qualification" if qualification else "main",
                     submission_week=when,
-                    decision_slot_ordinal=2 if week in (6, 7, 8) else 1,
+                    decision_slot_ordinal=2 if when.week in (6, 7, 8) else 1,
                     nr_tie_break_token=canonical_hash(
                         {"run": rt.run_id, "branch": rt.branch_id, "player": pid}
                     ),
@@ -323,11 +353,15 @@ def _batch(rt, week, cmd, notice):
                     provenance=f"Reviewed FAX entry by {cmd.operator_label}, {cmd.audit_reason}",
                 )
             )
-    return Batch.from_submissions(tuple(submissions))
+    return submissions
 
 
 def _component(rt, commands, submissions):
-    if len({(rt.fax.events[s.event_id].season_week, s.player_id) for s in submissions}) != len(submissions):
+    def identity(submission):
+        eid = submission.event_id
+        return (eid if rt.fax.overlap else rt.fax.events[eid].season_week, submission.player_id)
+
+    if len({identity(s) for s in submissions}) != len(submissions):
         raise ValueError("Repeated Main or Q application")
     rows = SavedRows()
     events = {
@@ -367,9 +401,11 @@ def verify(rt):
         cmd = FaxCommit.model_validate(receipt.request).command
         header = _committed(rt, headers, receipt)
         stored = rt.store.get_json(header["components"][KEY])
+        if cmd.action == "fax-window" and receipt.result["impact"].get("operations") != rt.fax.operations(week):
+            raise G2IntegrityError("Simultaneous FAX operations differ from the calendar")
         if canonical_hash(stored) != receipt.result["impact"]["component"]:
             raise G2IntegrityError("Altered FAX component at an earlier cut")
-        if rt.fax.stages.get(week) == "fax-close-main":
+        if "fax-close-main" in rt.fax.operations(week):
             from beta_engine.domain.rankings.calendar_official import (
                 CalendarOfficialRankingSnapshot,
             )
@@ -388,7 +424,7 @@ def verify(rt):
                 ):
                     raise G2IntegrityError("FAX Direct differs from the original Main close")
         commands[week] = cmd
-        batch = _batch(rt, week, cmd, notices[rt.fax.notice_week(week)])
+        batch = _batch(rt, week, cmd, notices)
         if batch:
             submissions += batch.submissions
     if submissions != rt.fax.submissions:
@@ -478,7 +514,7 @@ def review(rt, command):
         }
     else:
         week = rt.cp.week.week
-        batch = _batch(rt, week, cmd, _notice(rt, rt.fax.notice_week(week)))
+        batch = _batch(rt, week, cmd)
         commands[week] = cmd
         component, slots = _component(rt, commands, rt.fax.submissions + (batch.submissions if batch else ()))
         impact = {
@@ -486,10 +522,12 @@ def review(rt, command):
             "batch": batch.fingerprint if batch else None,
             "events": {eid: canonical_hash(data) for eid, data in component["events"].items()},
         }
-        if rt.fax.stages.get(week) == "fax-close-main":
+        if "fax-close-main" in rt.fax.operations(week):
             impact["ranking"] = rt.state.rankings[-1].fingerprint
             impact["direct"] = {eid: component["events"][eid]["direct"] for eid in rt.fax.ids(week + 6)}
-        if cmd.action == "fax-draw":
+        if cmd.action == "fax-window":
+            impact["operations"] = rt.fax.operations(week)
+        if "fax-draw" in rt.fax.operations(week):
             impact["draw_inputs"] = {
                 eid: component["events"][eid]["draw_input"] for eid in rt.fax.ids(week + 1)
             }

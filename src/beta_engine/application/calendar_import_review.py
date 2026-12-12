@@ -56,6 +56,37 @@ def _source_clock(leaf: CanonicalPackageDocument) -> RunCalendar | None:
                        meta.season_start_calendar_year, 1)
 
 
+def _source_date(event, source):
+    end = event.season_week + event.duration_in_season_weeks - 1
+    if event.start_season_week != event.season_week or event.end_season_week != end:
+        raise ValueError("Source event has an inconsistent start, end or duration")
+    year = int(str(event.season).split("/", 1)[0])
+    if source is None:
+        return year, event.calendar_year, event.year_week
+    original = source.season_to_calendar(year - source.start_year, event.season_week)
+    source.season_to_calendar(0, end)
+    if (event.calendar_year not in (None, original.calendar_year)
+            or event.year_week not in (None, original.year_week)):
+        raise ValueError("Source event and source Calendar metadata disagree")
+    return year, original.calendar_year, original.year_week
+
+
+def _check_destination(event, play, dates):
+    position = play.calendar_position
+    shifted = (
+        dates["original_year"] not in (None, position.calendar_year)
+        or dates["original_year_week"] not in (None, position.year_week)
+    )
+    if shifted and not dates["explicit"]:
+        raise ValueError("Year or Year Week differs, explicitly review a new date")
+    moved = shifted or play.week != event.season_week
+    if moved and event.event_level_overrides.get("pre_alpha_release_fixture"):
+        raise ValueError("Reference fixtures require their own source-bound date review")
+    if moved and event.status != "planned":
+        raise ValueError("Only a planned Edition can be moved")
+    return _check_dependencies(event, play, moved)
+
+
 def _review_event(
     event: SeasonCalendarEvent, clock: RunCalendar, week: int | None, source: RunCalendar | None,
 ) -> CalendarDateReview:
@@ -68,39 +99,35 @@ def _review_event(
         target_week=start, target_end_week=end, explicit=week is not None,
     )
     try:
-        if (event.start_season_week != event.season_week or
-                event.end_season_week != event.season_week + event.duration_in_season_weeks - 1):
-            raise ValueError("Source event has an inconsistent start, end or duration")
-        year = int(str(event.season).split("/", 1)[0])
-        if source is not None:
-            original = source.season_to_calendar(year - source.start_year, event.season_week)
-            source.season_to_calendar(0, event.end_season_week)
-            if (event.calendar_year not in (None, original.calendar_year)
-                    or event.year_week not in (None, original.year_week)):
-                raise ValueError("Source event and source Calendar metadata disagree")
-            dates.update(original_year=original.calendar_year, original_year_week=original.year_week)
+        year, original_year, original_yw = _source_date(event, source)
+        dates.update(original_year=original_year, original_year_week=original_yw)
         index = year - clock.start_year
         position = clock.season_to_calendar(index, start)
         clock.season_to_calendar(index, end)
         if end > 61 or not 1900 <= position.calendar_year <= 2100:
             raise ValueError("Date is outside the supported Season Calendar range")
         dates.update(target_year=position.calendar_year, target_year_week=position.year_week)
-        shifted = (
-            dates["original_year"] not in (None, position.calendar_year)
-            or dates["original_year_week"] not in (None, position.year_week)
-        )
-        if shifted and week is None:
-            raise ValueError("Year or Year Week differs, explicitly review a new date")
-        moved = shifted or start != event.season_week
-        if moved and event.event_level_overrides.get("pre_alpha_release_fixture"):
-            raise ValueError("Reference fixtures require their own source-bound date review")
-        if moved and event.status != "planned":
-            raise ValueError("Only a planned Edition can be moved")
         play = RunWeekPosition(calendar=clock, season_index=index, week=start)
-        dates["dependencies"] = _check_dependencies(event, play, moved)
+        dates["dependencies"] = _check_destination(event, play, dates)
     except ValueError as error:
         return CalendarDateReview(**dates, blocker=str(error))
     return CalendarDateReview(**dates)
+
+
+def _calendar_events(document):
+    for leaf in document.leaf_documents():
+        if leaf.package_type != PackageType.CALENDAR:
+            continue
+        items = [item for item in leaf.entities
+                 if item.entity_kind == CALENDAR_EVENT_ENTITY_KIND and item.valid]
+        if not items:
+            continue
+        source = _source_clock(leaf)
+        for item in items:
+            event = SeasonCalendarEvent.model_validate(item.payload)
+            if event.event_id != item.source_entity_id or item.payload.get("week", event.week) != event.week:
+                raise ValueError("Source Calendar event identity or week differs")
+            yield f"{leaf.package_id}/{item.source_entity_id}", (event, source)
 
 
 def review_calendar_dates(
@@ -108,28 +135,16 @@ def review_calendar_dates(
     calendar_weeks: dict[str, int] | None,
 ) -> dict[str, CalendarDateReview]:
     choices = calendar_weeks or {}
-    events = {}
-    for leaf in document.leaf_documents():
-        if leaf.package_type != PackageType.CALENDAR:
-            continue
-        items = [item for item in leaf.entities
-                 if item.entity_kind == CALENDAR_EVENT_ENTITY_KIND and item.valid]
-        if items:
-            source = _source_clock(leaf)
-            for item in items:
-                events[f"{leaf.package_id}/{item.source_entity_id}"] = (item, source)
+    events = dict(_calendar_events(document))
     if choices.keys() - events.keys() or any(type(w) is not int for w in choices.values()):
         raise ValueError("Date correction must name an imported Calendar event and integer week")
     if not events:
         return {}
     clock = resolve_saved_run_calendar(session, run_id=run_id, branch_id=branch_id)
-    reviews = {}
-    for label, (item, source) in events.items():
-        event = SeasonCalendarEvent.model_validate(item.payload)
-        if event.event_id != item.source_entity_id or item.payload.get("week", event.week) != event.week:
-            raise ValueError("Source Calendar event identity or week differs")
-        reviews[label] = _review_event(event, clock, choices.get(label), source)
-    return reviews
+    return {
+        label: _review_event(event, clock, choices.get(label), source)
+        for label, (event, source) in events.items()
+    }
 
 
 def reviewed_entity(entity: PackageEntity, review: CalendarDateReview | None) -> PackageEntity:

@@ -143,6 +143,38 @@ def _compatible(target, reference) -> bool:
     )
 
 
+def _reference_targets(document, current, incoming, dates):
+    """Match references once without making blocked dates appear resolvable."""
+    blocked = {label for label, date in dates.items() if date.blocker}
+    available = {**current, **incoming}
+    unresolved = []
+    resolvable = []
+    conflicts = []
+    for entity in current.values():
+        for ref in entity.references:
+            key = (ref.source_package_id, ref.source_entity_id)
+            label = f"{ref.source_package_id}/{ref.source_entity_id}"
+            link = f"{entity.source_package_id}/{entity.source_entity_id}->{label}"
+            target = current.get(key) if label in blocked else available.get(key)
+            if target is None:
+                unresolved.append(link)
+            elif not _compatible(target, ref):
+                conflicts.append(link + ":incompatible_reference")
+            elif key not in current:
+                resolvable.append(link)
+    for leaf in document.leaf_documents():
+        for entity in leaf.entities:
+            for ref in entity.references:
+                label = f"{ref.source_package_id}/{ref.source_entity_id}"
+                link = f"{leaf.package_id}/{entity.source_entity_id}->{label}"
+                target = available.get((ref.source_package_id, ref.source_entity_id))
+                if label in blocked or (target is not None and not _compatible(target, ref)):
+                    conflicts.append(link + ":incompatible_reference")
+                elif target is None:
+                    unresolved.append(link)
+    return unresolved, resolvable, conflicts
+
+
 def _load_receipt_result(
     receipt, *, run_id: str, branch_id: str
 ) -> tuple[RunPackageState | None, int]:
@@ -295,45 +327,10 @@ class RunPackageService:
             for entity in leaf.entities
             if entity.valid
         }
-        available_targets = {**current, **incoming_targets}
-        unresolved = []
-        resolvable = []
-        for e in entities:
-            for ref in e.references:
-                key = (ref.source_package_id, ref.source_entity_id)
-                target = available_targets.get(key)
-                if key not in current and _compatible(target, ref):
-                    resolvable.append(
-                        f"{e.source_package_id}/{e.source_entity_id}->{ref.source_package_id}/{ref.source_entity_id}"
-                    )
-                elif target is None:
-                    unresolved.append(
-                        f"{e.source_package_id}/{e.source_entity_id}->{ref.source_package_id}/{ref.source_entity_id}"
-                    )
-                elif not _compatible(target, ref):
-                    conflicts.append(
-                        f"{e.source_package_id}/{e.source_entity_id}->{ref.source_package_id}/{ref.source_entity_id}:incompatible_reference"
-                    )
-        for leaf in document.leaf_documents():
-            for e in leaf.entities:
-                for ref in e.references:
-                    target = available_targets.get(
-                        (ref.source_package_id, ref.source_entity_id)
-                    )
-                    target_label = f"{ref.source_package_id}/{ref.source_entity_id}"
-                    blocked_date = dates.get(target_label)
-                    if blocked_date and blocked_date.blocker:
-                        conflicts.append(
-                            f"{leaf.package_id}/{e.source_entity_id}->{target_label}:incompatible_reference"
-                        )
-                    elif target is None:
-                        unresolved.append(
-                            f"{leaf.package_id}/{e.source_entity_id}->{ref.source_package_id}/{ref.source_entity_id}"
-                        )
-                    elif not _compatible(target, ref):
-                        conflicts.append(
-                            f"{leaf.package_id}/{e.source_entity_id}->{ref.source_package_id}/{ref.source_entity_id}:incompatible_reference"
-                        )
+        unresolved, resolvable, reference_conflicts = _reference_targets(
+            document, current, incoming_targets, dates
+        )
+        conflicts.extend(reference_conflicts)
         return PackagePreview(
             document=document,
             run_id=run_id,

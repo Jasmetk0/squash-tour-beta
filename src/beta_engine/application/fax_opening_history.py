@@ -6,6 +6,10 @@ from beta_engine.application.calendar_package_run_adapter import (
     CalendarPackageRunAdapter,
 )
 from beta_engine.application.fax_preseason import preseason_decisions
+from beta_engine.application.fax_reference_entry_schedule import (
+    REGULAR_IDS,
+    plan_regular_entries,
+)
 from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
 from beta_engine.application.prestart_entry_timing import planned_opening
 from beta_engine.application.season_entry_list_service import SeasonEntryListService
@@ -81,14 +85,44 @@ FOLLOWING = {
 }
 
 
+# Pin the approved Draw and play scope. All Entry dates come from the
+# planner against the unbound calendar, on both creation and replay.
+SEVEN = {
+    **FOLLOWING,
+    "schema_version": "fax_test_following.v3",
+    "approval": "Work 2026-12-12, fresh disposable copy only, #2108",
+    "editions": {
+        **FOLLOWING["editions"],
+        "FAX-ACCEPT-WT-005": {"draw": 3, "play": 4},
+        "FAX-ACCEPT-WT-006": {"draw": 3, "play": 4},
+        "FAX-ACCEPT-WT-007": {"draw": 4, "play": 5},
+    },
+}
+
+
+# Edition 008 closes Main in YW36. Its Q and WC are live W1 operations.
+FIRST_LIVE = "FAX-ACCEPT-WT-008"
+EIGHT_MAIN = {
+    **SEVEN,
+    "schema_version": "fax_test_following.v4",
+    "approval": "Work 2026-12-12, #2108, fresh copy through the last prestart Main",
+    "editions": {**SEVEN["editions"], FIRST_LIVE: {"draw": 5, "play": 6}},
+    "live_qualification": FIRST_LIVE,
+}
+
+
+def reviewed_plan(value):
+    stored = canonical_hash(value)
+    for plan in (EIGHT_MAIN, SEVEN, FOLLOWING, _FOLLOWING_V1):
+        if stored == canonical_hash(plan):
+            return plan
+    raise ValueError("Unreviewed following FAX schedule")
+
+
 def following_plan(packages):
     for version in packages.package_versions:
         if version.package_id == HISTORY and "following" in version.provenance:
-            stored = canonical_hash(version.provenance["following"])
-            for plan in (FOLLOWING, _FOLLOWING_V1):
-                if stored == canonical_hash(plan):
-                    return plan
-            raise ValueError("Unreviewed following FAX schedule")
+            return reviewed_plan(version.provenance["following"])
     return None
 
 
@@ -111,14 +145,62 @@ def document(name, records, provenance, *, scope="entry_history"):
     )
 
 
-def opening_events(packages, play, *, following=False):
+def _regular_timings(packages, events, clock, scope):
+    entities = {
+        e.source_entity_id: e
+        for e in packages.entities
+        if e.source_package_id == CALENDAR and e.source_entity_id in REGULAR_IDS
+    }
+    originals = []
+    for event in events:
+        if event.event_id not in REGULAR_IDS:
+            continue
+        entity = entities[event.event_id]
+        original = unbound_edition(entity) if event.event_id in scope else entity
+        if original.content_fingerprint != entity.source_baseline_fingerprint:
+            raise ValueError("Edited regular FAX Edition")
+        originals.append(
+            event.model_copy(
+                update={
+                    "event_level_overrides": original.payload["event_level_overrides"]
+                }
+            )
+        )
+    timings = {}
+    for dates in plan_regular_entries(originals, clock):
+        if dates.event_id in scope:
+            if scope[dates.event_id] != {
+                "draw": dates.draw.week,
+                "play": dates.play.week,
+            }:
+                raise ValueError("Changed approved FAX Draw or play week")
+            if dates.event_id == FIRST_LIVE:
+                if dates.main_close.ordinal != -1 or dates.qualification.ordinal != 0:
+                    raise ValueError("Expected the last prestart Main and live W1 Qualification")
+                timings[FIRST_LIVE] = PrestartEntryTiming(
+                    schema_version="prestart_entry_timing.v1",
+                    announcement=dates.announcement,
+                    main_open=dates.main_open,
+                    draw=dates.draw,
+                )
+            else:
+                timings[dates.event_id] = dates.prestart_timing()
+    return timings
+
+
+def opening_events(packages, play, *, following=None):
     plan = opening_plan_for(packages, CALENDAR)
     if not plan or play.ordinal != 0:
         raise ValueError("Missing reviewed FAX opening")
     calendar = CalendarPackageRunAdapter.project_calendar(
         packages, package_id=CALENDAR
     ).calendar
-    extra = FOLLOWING["editions"] if following else {}
+    extra = following["editions"] if following else {}
+    regular = (
+        _regular_timings(packages, calendar.events, play.calendar, extra)
+        if following in (SEVEN, EIGHT_MAIN)
+        else {}
+    )
     for eid in [*plan["edition_ids"], *extra]:
         (entity,) = [
             e
@@ -128,6 +210,9 @@ def opening_events(packages, play, *, following=False):
         (event,) = [e for e in calendar.events if e.event_id == eid]
         if eid not in extra:
             yield event, entity, planned_opening(packages, entity, play)
+            continue
+        if eid in regular:
+            yield event, entity, regular[eid]
             continue
         row = extra[eid]
         if (
@@ -278,7 +363,7 @@ def participation(life, player, notice, at, kind, source, publication_fingerprin
         branch_id=life.branch_id,
         record_id=(
             f"{notice.event_id}-{kind}-{player.player_id}"
-            if notice.event_id in FOLLOWING["editions"]
+            if notice.event_id in EIGHT_MAIN["editions"]
             else f"{kind}-{player.player_id}"
         ),
         event_id=notice.event_id,
@@ -323,6 +408,8 @@ def _window(
     check_retirement,
 ):
     """One commitment at most. Break simultaneous choices by Entry score then event ID."""
+    if check_retirement:
+        events = sorted(events, key=lambda event: event.event_id)
     publication_fingerprint = publication.fingerprint if publication else None
     adapter = SeasonEntryListService
     templates = {e.event_id: adapter._template_from_event_snapshot(e) for e in events}
@@ -388,9 +475,9 @@ def _window(
             )
 
 
-def generate_history(world, life, packages, tuning, *, following=False):
+def generate_history(world, life, packages, tuning, *, following=None):
     # Existing disposable Saves must replay the exact selection they used.
-    plan = (following_plan(packages) or FOLLOWING) if following else None
+    plan = reviewed_plan(following) if following else None
     pros = _professionals(world, life)
     notices = {}
     groups = {}
@@ -455,6 +542,12 @@ def generate_history(world, life, packages, tuning, *, following=False):
         }
     )
     for ordinal in windows:
+        if ordinal >= 0:
+            # There is no live Run in this generator. No action, RNG draw or
+            # publication at W1 may be manufactured during this command.
+            if plan != EIGHT_MAIN or ordinal != 0:
+                raise ValueError("Opening history reached a live operation")
+            continue
         for key, (dates, events) in groups.items():
             if dates["ranking_publication_week"].ordinal == ordinal:
                 source, previous = initial_publication(life, pros, dates, previous)

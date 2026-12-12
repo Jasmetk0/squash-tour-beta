@@ -13,10 +13,12 @@ from beta_engine.application.fax_opening_draw import (
 )
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
-    FOLLOWING,
+    EIGHT_MAIN,
+    FIRST_LIVE,
     HISTORY,
     following_plan,
     opening_events,
+    reviewed_plan,
 )
 from beta_engine.application.fax_opening_play import (
     _initial_race,
@@ -45,6 +47,25 @@ from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_life
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 
 
+def _latest_publication(publications):
+    by_week = {}
+    for publication in publications:
+        first = by_week.setdefault(publication.effective.ordinal, publication)
+        if first != publication or first.fingerprint != publication.fingerprint:
+            raise ValueError("Conflicting Official publications in the same week")
+    weeks = sorted(by_week)
+    previous = by_week[weeks[0]]
+    for week in weeks[1:]:
+        current = by_week[week]
+        if (
+            week != previous.effective.ordinal + 1
+            or current.completed_through != previous.effective
+        ):
+            raise ValueError("Missing weekly test publication")
+        previous = current
+    return previous
+
+
 def initial_root(head, world, packages, life, health):
     if (
         not packages
@@ -66,15 +87,17 @@ def initial_root(head, world, packages, life, health):
     ]
     if len(publications) != 2 or publications[0] != publications[1]:
         raise ValueError("Both opening Draws require the same YW31")
-    publication = publications[0]
-    if following_plan(packages):
-        for event, entity, _ in opening_events(packages, life.week, following=True):
+    following = following_plan(packages)
+    if following:
+        for event, entity, _ in opening_events(
+            packages, life.week, following=following
+        ):
             if event.start_season_week > 1:
                 play = entry_position(life.week.calendar, event.start_season_week - 1)
-                next_publication = confirmed_binding(packages, entity, play).publication
-                if next_publication.completed_through != publication.effective:
-                    raise ValueError("Missing weekly test publication")
-                publication = next_publication
+                publications.append(
+                    confirmed_binding(packages, entity, play).publication
+                )
+    publication = _latest_publication(publications)
     bootstrap = PlayerSportingBootstrapPolicy.model_validate(
         world.initial_turn_pro.sporting_bootstrap_policy
     )
@@ -314,6 +337,17 @@ def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
     return result
 
 
+def pending_live_entry(state, payload):
+    """Do not let this opt-in copy skip unresolved W1 Entry while advancing."""
+    if state.week.season_index != 0 or state.week.week != 1:
+        return ()
+    for version in payload["content"]["run_package_state"]["state"]["package_versions"]:
+        if version["package_id"] == HISTORY and "following" in version["provenance"]:
+            if reviewed_plan(version["provenance"]["following"]) == EIGHT_MAIN:
+                return ("live_qualification_required:" + FIRST_LIVE,)
+    return ()
+
+
 def missing_opening_editions(state, payload):
     """Do not silently skip a mandatory Edition missing from the Tour."""
     if state.week.season_index != 0:
@@ -329,9 +363,10 @@ def missing_opening_editions(state, payload):
     }
     for version in calendar["package_versions"]:
         if version["package_id"] == HISTORY and "following" in version["provenance"]:
+            following = reviewed_plan(version["provenance"]["following"])
             due.update(
                 eid
-                for eid, row in FOLLOWING["editions"].items()
+                for eid, row in following["editions"].items()
                 if row["draw"] == state.week.week
             )
     return sorted(

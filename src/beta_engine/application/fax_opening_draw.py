@@ -3,7 +3,10 @@
 from dataclasses import dataclass
 
 from beta_engine.application.fax_opening_history import (
+    EIGHT_MAIN,
+    FIRST_LIVE,
     HISTORY,
+    SEVEN,
     document,
     following_plan,
     generate_history,
@@ -144,7 +147,7 @@ def _applications(payload, packages, life):
 
 def build_draws(payload, packages, world, life):
     (version,) = [v for v in packages.package_versions if v.package_id == HISTORY]
-    following = bool(following_plan(packages))
+    following = following_plan(packages)
     history, publications, _ = generate_history(
         world,
         life,
@@ -169,6 +172,11 @@ def build_draws(payload, packages, world, life):
         authority = HistoricalCut(binding)
         eid = event.event_id
         apps = [s for s in submissions if s.event_id == eid]
+        if following == EIGHT_MAIN and eid == FIRST_LIVE:
+            if not apps or any(s.entry_window != "main" for s in apps):
+                raise ValueError("008 requires historical Main submissions only")
+            # Main closes in YW36. No field, WC or bracket exists before live Q.
+            continue
         field = TournamentEntryFieldResolver.build_initial(
             authority=authority,
             applications=[s.to_entry_field_application() for s in apps],
@@ -178,6 +186,10 @@ def build_draws(payload, packages, world, life):
         nominations = field.below_qualification_cut_player_ids[
             : field.capacity.wild_card_slots
         ]
+        if following in (SEVEN, EIGHT_MAIN) and len(nominations) != field.capacity.wild_card_slots:
+            raise ValueError(
+                f"{eid} requires enough available applicants below the Q cut"
+            )
         wc = TournamentWildCardAuthorityBuilder.build(
             field=field,
             field_sequence=1,

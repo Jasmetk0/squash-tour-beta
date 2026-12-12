@@ -5,6 +5,10 @@ from dataclasses import dataclass
 
 from beta_engine.application.fax_opening_history import (
     CALENDAR,
+    EIGHT_MAIN,
+    FIRST_LIVE,
+    FOLLOWING,
+    SEVEN,
     following_plan,
     generate_history,
     opening_events,
@@ -89,9 +93,15 @@ class FaxOpeningService:
         )
 
     def history_four(self, **kwargs):
-        return self.history(**kwargs, following=True)
+        return self.history(**kwargs, following=FOLLOWING)
 
-    def history(self, *, run_id, branch_id, expected_revision_id, following=False):
+    def history_eight_main(self, **kwargs):
+        return self.history(**kwargs, following=EIGHT_MAIN)
+
+    def history_seven(self, **kwargs):
+        return self.history(**kwargs, following=SEVEN)
+
+    def history(self, *, run_id, branch_id, expected_revision_id, following=None):
         scope = {"run_id": run_id, "branch_id": branch_id}
         _, packages, world, life = self._load(scope, expected_revision_id)
         if len(packages.package_versions) != 2:
@@ -103,7 +113,7 @@ class FaxOpeningService:
         if any(
             not counts[(eid, kind)]
             for eid in publications
-            for kind in ("main", "qualification")
+            for kind in (("main",) if eid == FIRST_LIVE else ("main", "qualification"))
         ):
             raise ValueError(
                 "Missing opening applications for one of the reviewed windows"

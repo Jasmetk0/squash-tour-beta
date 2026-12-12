@@ -1265,7 +1265,9 @@ class CalendarTourService:
         if getattr(state, "opening_finals_race", None) is not None:
             from beta_engine.application.fax_native_opening import (
                 missing_opening_editions,
+                pending_live_entry,
             )
+            blockers.extend(pending_live_entry(state, _rev.saved_revision.payload))
 
             blockers.extend(
                 "saved_draw_required:" + eid

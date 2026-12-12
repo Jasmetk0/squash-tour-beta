@@ -402,6 +402,23 @@ Při srovnání napříč roky mají tři z osmi jmen ohlášených pro Q v roce
 
 Obě edice mají osm značek Q. V roce 1990 dává sekundární hlavička 32Q při osmi plných stejných sekcích dvě kola. V roce 1991 postupující Mancini po R32 uvádí už pět odehraných zápasů. Po odečtení dvou v Main zbývají tři v Q, což souhlasí s popisem předchozího víkendu ve stejné zprávě. Dvoukolový model tedy nelze na rok 1991 přenést. Ani tři zápasy jednoho hráče samy nestačí k určení počtu účastníků celé kvalifikace.
 
+## Wimbledon 1990 a 1991 od zveřejnění nasazení po první kolo
+
+**Kontrola 12. 12. 2026.** V obou ročnících oznámil pořadatel nasazení před losováním Main. V místním čase připadá oznámení na pondělí, los na úterý a zahájení Main na následující pondělí. Rozestupy 7 a 6 kalendářních dnů jsou pozorováním pro dva ročníky. Chybí důkaz o závazné lhůtě i datu losu Q.
+
+| Ročník | Nasazení | Los Main | Start Main | Shoda obou příjmení | Předem jen Q, nakonec Q | Rozdíl ve jménu |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| [1990](https://github.com/Jasmetk0/squash-tour-beta/blob/13fb2bca94455ef5047e3c5b7643df0bb2671a58/docs/data/tennis_research/seasons/1990/profiles/grand_slam_wimbledon.md) | 18. 6. | 19. 6. | 25. 6. | 14 | 0 | 2 |
+| [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/df101bc06420dc9fdd8c1b9b0bfa10c8b093a75f/docs/data/tennis_research/seasons/1991/profiles/grand_slam_wimbledon.md) | 17. 6. | 18. 6. | 24. 6. | 13 | 2 | 1 |
+
+**Jak kontrolu zopakovat.** V [ATP90-35 a 36](../1990/sources.md) a [91-S49](../1991/sources.md) oddělit články datující losování od tabulek určených k porovnání dvojic. V roce 1990 vybrat z textu z 25. 6. pouze mužské dvojice s číslem nasazení, v roce 1991 vzít mužskou tabulku z 19. 6. Jde o výpisy z různých fází před prvním kolem. Číslo 0 v prostředním sloupci roku 1990 tedy neznamená, že už při losování byla všechna jména z Q známá.
+
+1. V obou ročnících souhlasí všech 16 spojení čísla nasazení s příjmením v tisku proti historickému seznamu pořadatele. V prvním kole přiřadit k nasazenému hráči sousední místo v jeho dvojici. Chybějící nasazenou osmičku 1990 dohledat podle poznámky pořadatele a nezměněného soupeře.
+2. U 27 dvojic odpovídají obě příjmení. Jde o srovnání uvnitř dvojice, bez záruky totožného přepisu křestních jmen. Ve dvou dalších případech z roku 1991 tisk uvádí jen kvalifikanta. Oba jsou v příslušných sekcích Q vítězi a v Main mají značku Q.
+3. Ze tří rozdílů jen jeden výslovně vysvětluje pořadatel. V roce 1990 obsadil místo 32 po odstoupení nasazeného vítěz sekce Q. Na místě 34 uvádí tisk jiného soupeře než archiv, kde je označen LL. V roce 1991 je na místě 31 proti osmičce vítěz sekce Q místo jiného jmenovaného hráče. U posledních dvou případů samotné porovnání neprokazuje odstoupení ani přímou náhradu.
+
+**Důsledek pro další kontrolu.** Ze tří odlišných míst mají dvě ve výsledném losu příznak Q a jedno LL. Při hledání změn jen mezi LL by unikla i jediná výslovně doložená změna z této trojice. Ukládat zvlášť datum zveřejnění, vydání losu, účastníka před změnou, účastníka po ní a doklad o důvodu. Původní přidělení místa nelze zpětně určit jen podle způsobu vstupu posledního hráče.
+
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.
 - DA/LL: původní acceptance listy, status všech alternates, priorita a referenční rank; porovnat s reálnými případy.

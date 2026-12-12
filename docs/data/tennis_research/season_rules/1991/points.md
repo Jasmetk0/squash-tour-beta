@@ -32,6 +32,32 @@ S4 uvádí shodné hodnoty vybraných 32/128-draw řádků s iterací 1990. Pro 
 
 Bonusová tabulka S4 je společná pro 1990–1992, viz [1990/points.md](../1990/points.md), bez nezávislé verifikace sazeb. Existence bonusů D podle S1, žádné bonusy ve Finals N podle S4.
 
+## Basilej 1991 a přepočet obou sezon po doplnění poslední srovnávací řady
+
+**Stav 12. 12. 2026.** [Basilej 1991](https://github.com/Jasmetk0/squash-tour-beta/blob/df101bc06420dc9fdd8c1b9b0bfa10c8b093a75f/docs/data/tennis_research/seasons/1991/profiles/basel.md) umožňuje porovnat poslední chybějící profil s konkrétní řadou. Rozhodující je shoda bodových základů z rekonstrukcí, nikoli výše fondu. Oficiální sazba za žádné kolo ani finanční strop World tím nejsou ověřeny.
+
+### Proč součet finalisty nerozhodne
+
+1. Pro 32 míst porovnat pět řádků World a sedm Championship z [pracovní tabulky](../1990/points.md) s šesti položkami Main v `View!D27:I27` [91-S48](sources.md). Použít přesnou rovnost bez zaokrouhlení. Řádek World 625K se liší pouze u finalisty. Ostatních jedenáct řádků se shoduje jen v základní sazbě R32.
+2. U vítěze vycházejí po odečtení pěti příplatků z [91-S34](sources.md) stejné body jako v pracovní řadě. U finalisty číst dvojice pořadí a bonusu na listu Basel, sloupce C a D od semifinále zpět k R32. Jediný rozdíl je v D5 u soupeře z pásma 151–200. Buňka obsahuje přímo zadanou hodnotu. Výsledek v D7 je rozdíl mezi B2 a součtem D2 až D6. Kontrola nepoukazuje na chybu odečítání.
+3. Proti původnímu výpočtu snížit jen D5 o bod podle pracovního pásma. Základ F vzroste o bod. Protože `112 + 32 = 113 + 31`, je absolutní součet při obou rozkladech stejný. Rozhodne až nezávislý údaj o základu F nebo bonusu za konkrétní zápas. Body za postup z Q se tímto výpočtem vůbec nekontrolují.
+
+**Druhý test stejného pásma.** Podle pavouku TennisTemple v 91-S34 porazil Bruguera v prvním kole kvalifikanta a v dalším kole prohrál. Soupeř z R32 podle pořadí v Tennis.esp.br spadá do téhož pásma jako Guardiola. Na rozdíl od finalisty má v Main jedinou výhru. Pokud by samostatně doložený základ za R16 činil 19 a přičítal se jen příplatek za tuto výhru, vycházelo by 20 nebo 21. Hledat rozpis za utkání proti Engelovi. U obou poražených je značka Q, takže ani shoda obou příplatků sama neodliší obecné pravidlo pro pásmo od případné zvláštní úpravy pro kvalifikanty.
+
+### Co přesně pokrývá 157 pracovních profilů
+
+Přepočet z [roku 1990](https://github.com/Jasmetk0/squash-tour-beta/tree/13fb2bca94455ef5047e3c5b7643df0bb2671a58/docs/data/tennis_research/seasons/1990/profiles) a [roku 1991](https://github.com/Jasmetk0/squash-tour-beta/tree/df101bc06420dc9fdd8c1b9b0bfa10c8b093a75f/docs/data/tennis_research/seasons/1991/profiles) zachovává postup popsaný níže v oddílu „Který údaj rozliší bodové varianty 1990 a 1991“. Jedna varianta zahrnuje Main od vítěze po první kolo a jednu hodnotu za postup z Q. Nepokrývá Q porážky, násobitele ani výjimky pro LL. Samostatný sporný údaj F není druhou úplnou variantou s doloženým příplatkem za postup.
+
+| Sezona | Edice bez Finals | Jedna řada | Dvě | Tři | Řad celkem | Počet hodnot |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1990 | 78 | 46 | 32 | 0 | 110 | 821 |
+| 1991 | 79 | 34 | 43 | 2 | 126 | 946 |
+| Obě | 157 | 80 | 75 | 2 | 236 | 1 767 |
+
+Pro rok 1991 vychází 73 řad MD32, 42 MD64 a 11 MD128. Kontrolní součet je `73 × 7 + 42 × 8 + 11 × 9 = 946`. Oproti minulému přepočtu přibyla jediná podmíněná řada MD32 se sedmi položkami. Z 77 edic s více řadami se příplatek za postup z Q mezi variantami nemění u 25, mění se u 52 a rozliší všechny možnosti jen u 50. Základ za QF nadále rozliší všechny zde zaznamenané úplné řady u 77 ze 77. Otevřený rozdíl pouze v základu F v Basileji pomocí QF rozlišit nelze.
+
+**Rozsah.** Počet variant měří úplnost srovnání. Oblast B zůstává otevřená u všech 159 edic včetně obou Finals. Následující tři kontroly uvádějí dřívější počty k jednotlivým revizím.
+
 ## Kontrola přepisu v sezonních profilech 12. 12. 2026
 
 Rozsah zahrnuje všech 159 edic [1990](https://github.com/Jasmetk0/squash-tour-beta/tree/a706c708118035f713a5ff8aef96fca8410e767c/docs/data/tennis_research/seasons/1990/profiles) a [1991](https://github.com/Jasmetk0/squash-tour-beta/tree/3eba8a6024931e5efb971a539fb2d81428e92873/docs/data/tennis_research/seasons/1991/profiles). Obě Finals mají vlastní skupinové schéma. Ze zbývajících 157 edic je u 153 uvedena alespoň jedna úplná pracovní posloupnost pro hlavní soutěž a postup z Q. Některé profily uvádějí alternativy. Výslovné příklady z roku 1992 v Adelaide a Aucklandu 1990 a v Adelaide a Sydney 1991 se nepočítají.
@@ -51,7 +77,7 @@ Kontrola nenašla rozdíl v porovnaných posloupnostech. Zdroje mají společný
 
 ## Kolik variant mění body za postup z Q, 12. 12. 2026
 
-**Aktuální přepočet.** V [roce 1990](https://github.com/Jasmetk0/squash-tour-beta/tree/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles) je popsána nejméně jedna pracovní řada pro 78 z 78 vyřazovacích edic, v [roce 1991](https://github.com/Jasmetk0/squash-tour-beta/tree/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles) pro 78 ze 79. Celkem **156 ze 157** včetně GS, bez obou Finals. Proti původním 153 edicím přibylo [Cincinnati](https://github.com/Jasmetk0/squash-tour-beta/blob/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles/cincinnati.md) se dvěma variantami Championship MD64 (1M a 1.25M), poté dvě edice World MD32. V roce 1991 je nyní 72 řad MD32, 42 MD64 a 11 MD128.
+**Přepočet před kontrolou BAS91-B.** V [roce 1990](https://github.com/Jasmetk0/squash-tour-beta/tree/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles) je popsána nejméně jedna pracovní řada pro 78 z 78 vyřazovacích edic, v [roce 1991](https://github.com/Jasmetk0/squash-tour-beta/tree/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles) pro 78 ze 79. Celkem **156 ze 157** včetně GS, bez obou Finals. Proti původním 153 edicím přibylo [Cincinnati](https://github.com/Jasmetk0/squash-tour-beta/blob/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles/cincinnati.md) se dvěma variantami Championship MD64 (1M a 1.25M), poté dvě edice World MD32. V tehdejším průřezu roku 1991 bylo 72 řad MD32, 42 MD64 a 11 MD128.
 
 - [Vídeň](https://github.com/Jasmetk0/squash-tour-beta/blob/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles/vienna.md). Při použití dobově hlášených 250K odpovídá řádek World 250K/32, včetně 6 za postup z Q. Údaje 125K a 225K samostatný řádek nemají. Stejná dvojice 225K a 250K se objevuje u [San Francisca](https://github.com/Jasmetk0/squash-tour-beta/blob/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles/dallas.md).
 - [Halový Birmingham](https://github.com/Jasmetk0/squash-tour-beta/blob/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles/birmingham_indoor_1991.md). Jestliže rozhodoval celkový závazek 500K, odpovídá World 500K/32 včetně 8 za postup. Samotných 450K v odměnách řádek neurčuje. Srovnání nabízí [Madrid](https://github.com/Jasmetk0/squash-tour-beta/blob/d047865c1a7f0101f3d50485f5bfb00b58662f3a/docs/data/tennis_research/seasons/1991/profiles/madrid_clay_1994.md).
@@ -98,7 +124,7 @@ Pokud by pouze hráči se značkou Q získali bonus za postup, přechod od obou 
 
 ## Který údaj rozliší bodové varianty 1990 a 1991
 
-**Kontrola 12. 12. 2026.** Pro ověření sporné třídy hledat především **samostatný bodový základ poraženého čtvrtfinalisty**. Mezi variantami téže edice je různý ve všech 77 případech. V přepisu sezony 1990 se navíc tato položka shoduje s pracovním výběrem podle vítěze ve všech 74 vyřazovacích turnajích ATP. U osmifinále se oba přepisy rozcházejí v 15 případech. Výběr podkladu pro archivní kontrolu sám o sobě nepotvrzuje dobový předpis.
+**Kontrola 12. 12. 2026 před doplněním Basileje.** Pro ověření sporné třídy hledat především **samostatný bodový základ poraženého čtvrtfinalisty**. Mezi variantami téže edice je různý ve všech 77 případech. V přepisu sezony 1990 se navíc tato položka shoduje s pracovním výběrem podle vítěze ve všech 74 vyřazovacích turnajích ATP. U osmifinále se oba přepisy rozcházejí v 15 případech. Výběr podkladu pro archivní kontrolu sám o sobě nepotvrzuje dobový předpis.
 
 ### Jak přepočet zopakovat
 

@@ -26,6 +26,7 @@ import math
 import re
 import zipfile
 import zlib
+from dataclasses import dataclass
 from typing import Any, Literal, TypedDict
 
 from beta_engine.application.player_package_table_types import (
@@ -162,40 +163,107 @@ def _load_json(text: str) -> Any:
     return result
 
 
+def _encode_text(value: Any) -> str:
+    if not isinstance(value, str):
+        raise ValueError("Expected text")
+    # Keep the existing reversible formula/literal protection.
+    suspicious = (
+        not value or value.startswith(("\\", "'"))
+        or value.lstrip().startswith(("=", "+", "-", "@"))
+        or value[:1] in "\t\r\n"
+        or bool(re.match(r"\s*[0-9]", value))
+        or value.lower() in ("true", "false")
+    )
+    return _TEXT + value if suspicious else value
+
+
+def _encode_integer(value: Any) -> str:
+    if type(value) is not int:
+        raise ValueError("Expected an integer")
+    return str(value)
+
+
+def _require_number(value: Any) -> Any:
+    if type(value) not in (int, float):
+        raise ValueError("Expected a finite number")
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("Expected a finite number")
+    return value
+
+
+def _encode_number(value: Any) -> str:
+    return _json(_require_number(value))
+
+
+def _encode_boolean(value: Any) -> str:
+    if type(value) is not bool:
+        raise ValueError("Expected true or false")
+    return "true" if value else "false"
+
+
+def _encode_object(value: Any) -> str:
+    if not isinstance(value, dict):
+        raise ValueError("Expected an object or null")
+    return "{}"
+
+
+_CELL_ENCODERS = {
+    "text": _encode_text, "integer": _encode_integer,
+    "number": _encode_number, "boolean": _encode_boolean,
+    "object": _encode_object,
+}
+
+
 def _encode_cell(value: Any, kind: str) -> str:
     if value is _MISSING:
         return ""
     if value is None:
         return _NULL
-    if kind == "text":
-        if not isinstance(value, str):
-            raise ValueError("Expected text")
-        # Prefixing all suspicious text is reversible; no formula is exported.
-        suspicious = (
-            not value or value.startswith(("\\", "'"))
-            or value.lstrip().startswith(("=", "+", "-", "@"))
-            or value[:1] in "\t\r\n"
-            or bool(re.match(r"\s*[0-9]", value))
-            or value.lower() in ("true", "false")
-        )
-        return _TEXT + value if suspicious else value
-    if kind == "integer":
-        if type(value) is not int:
-            raise ValueError("Expected an integer")
-        return str(value)
-    if kind == "number":
-        if type(value) not in (int, float) or (isinstance(value, float) and not math.isfinite(value)):
-            raise ValueError("Expected a finite number")
-        return _json(value)
-    if kind == "boolean":
-        if type(value) is not bool:
-            raise ValueError("Expected true or false")
-        return "true" if value else "false"
-    if kind == "object":
-        if not isinstance(value, dict):
-            raise ValueError("Expected an object or null")
-        return "{}"
-    return _json(value)
+    return _CELL_ENCODERS.get(kind, _json)(value)
+
+
+def _decode_text(text: str) -> str:
+    return text[len(_TEXT):] if text.startswith(_TEXT) else text
+
+
+def _decode_integer(text: str) -> int:
+    if not re.fullmatch(r"[+-]?[0-9]+", text.strip()):
+        raise ValueError("Expected an integer")
+    return int(text)
+
+
+def _decode_number(text: str) -> Any:
+    return _require_number(_load_json(text))
+
+
+def _decode_boolean(text: str) -> bool:
+    value = text.lower()
+    if value not in ("true", "false"):
+        raise ValueError("Expected true or false")
+    return value == "true"
+
+
+def _decode_object(text: str) -> Any:
+    value = _load_json(text)
+    if value not in ({}, None):
+        raise ValueError("An object marker may contain only {}; edit its field columns")
+    return value
+
+
+def _decode_attribute_order(text: str) -> Any:
+    value = _load_json(text)
+    if value is None:
+        return value
+    if not isinstance(value, list) or any(not isinstance(name, str) for name in value):
+        raise ValueError("Attribute order must be a JSON array of names or null")
+    return value
+
+
+_CELL_DECODERS = {
+    "text": _decode_text, "integer": _decode_integer,
+    "number": _decode_number, "boolean": _decode_boolean,
+    "object": _decode_object, "attribute_order": _decode_attribute_order,
+}
 
 
 def _decode_cell(text: str, kind: str) -> Any:
@@ -203,28 +271,7 @@ def _decode_cell(text: str, kind: str) -> Any:
         return _MISSING
     if text == _NULL:
         return None
-    if kind == "text":
-        return text[len(_TEXT):] if text.startswith(_TEXT) else text
-    if kind == "integer":
-        if not re.fullmatch(r"[+-]?[0-9]+", text.strip()):
-            raise ValueError("Expected an integer")
-        return int(text)
-    if kind == "number":
-        value = _load_json(text)
-        if type(value) not in (int, float) or (isinstance(value, float) and not math.isfinite(value)):
-            raise ValueError("Expected a finite number")
-        return value
-    if kind == "boolean":
-        if text.lower() not in ("true", "false"):
-            raise ValueError("Expected true or false")
-        return text.lower() == "true"
-    value = _load_json(text)
-    if kind == "object" and value not in ({}, None):
-        raise ValueError("An object marker may contain only {}; edit its field columns")
-    if kind == "attribute_order":
-        if value is not None and (not isinstance(value, list) or any(not isinstance(name, str) for name in value)):
-            raise ValueError("Attribute order must be a JSON array of names or null")
-    return value
+    return _CELL_DECODERS.get(kind, _load_json)(text)
 
 
 def _put(
@@ -328,6 +375,137 @@ def _check_table_cells(records: list[tuple[int, list[str]]], header_index: int) 
         raise _FormatError("table_limit", "The table exceeds the logical cell limit")
 
 
+def _nonempty_records(records: list[tuple[int, list[str]]]) -> list[tuple[int, list[str]]]:
+    first = next((index for index, (_, values) in enumerate(records) if any(values)), len(records))
+    return records[first:]
+
+
+def _manifest(first: list[str]) -> dict[str, Any]:
+    if len(first) < 2 or any(first[2:]):
+        raise ValueError("The manifest must have exactly two non-empty cells")
+    metadata = _load_json(first[1])
+    if not isinstance(metadata, dict) or set(metadata) - _MANIFEST_KEYS:
+        raise ValueError("The manifest contains unsupported fields or a duplicate entities payload")
+    if metadata.get("package_type") != "Player" or metadata.get("children") not in (None, []):
+        raise ValueError("The table must describe a leaf Player Package")
+    return metadata
+
+
+def _validated_header(header: list[str], row: int, sheet: str, issues: list[PlayerTableIssue]) -> list[str] | None:
+    seen: set[str] = set()
+    invalid = False
+    for field in header:
+        if field in seen or field not in FIELD_TYPES:
+            invalid = True
+            issues.append(_issue(
+                "duplicate_column" if field in seen else "unsupported_column",
+                "Columns must be unique supported Player table fields",
+                row=row, sheet=sheet, field=field,
+            ))
+        seen.add(field)
+    return None if invalid else header
+
+
+def _entity_order(cells: dict[str, str]) -> Any:
+    raw = cells.get("entity_order", "")
+    try:
+        return _decode_cell(raw, "integer")
+    except (ValueError, TypeError, RecursionError):
+        return raw
+
+
+def _duplicate_id_issues(identities: dict[str, list[int]], sheet: str, issues: list[PlayerTableIssue]) -> None:
+    for source_id, rows in identities.items():
+        if len(rows) < 2:
+            continue
+        shown_id = source_id if len(source_id) <= 128 else source_id[:128] + "..."
+        message = f"Source identity {shown_id!r} occurs on rows {_duplicate_row_summary(rows)}; resolve the whole group"
+        issues.extend(
+            _issue("duplicate_source_identity", message,
+                   row=row, sheet=sheet, field="source_entity_id", scope="row")
+            for row in rows
+        )
+
+
+def _valid_order(value: Any) -> bool:
+    return type(value) is int and value >= 0
+
+
+def _entity_order_issues(orders: list[Any], rows: list[dict], sheet: str,
+                         issues: list[PlayerTableIssue]) -> None:
+    by_order: dict[int, list[int]] = {}
+    for order, row in zip(orders, rows, strict=True):
+        row_number = row["row_number"]
+        if _valid_order(order):
+            by_order.setdefault(order, []).append(row_number)
+            continue
+        issues.append(_issue(
+            "missing_entity_order" if order is _MISSING else "invalid_entity_order",
+            "Entity order must be a non-negative integer for every player row, or omitted for every row",
+            row=row_number, sheet=sheet, field="entity_order", scope="row",
+        ))
+    for order, numbers in by_order.items():
+        if len(numbers) < 2:
+            continue
+        message = f"Entity order {order} occurs on rows {_duplicate_row_summary(numbers)}; resolve the whole group"
+        issues.extend(
+            _issue("duplicate_entity_order", message,
+                   row=row, sheet=sheet, field="entity_order", scope="row")
+            for row in numbers
+        )
+
+
+@dataclass(slots=True)
+class _ParsedRows:
+    physical: list[dict[str, Any]]
+    players: list[dict[str, Any]]
+    orders: list[Any]
+    identities: dict[str, list[int]]
+
+    def entities(self, sheet: str, issues: list[PlayerTableIssue]) -> list[dict]:
+        _duplicate_id_issues(self.identities, sheet, issues)
+        if not any(order is not _MISSING for order in self.orders):
+            return [row["entity"] for row in self.players]
+        _entity_order_issues(self.orders, self.players, sheet, issues)
+        permutation = sorted(range(len(self.players)), key=self._sort_key)
+        for entity_index, original_index in enumerate(permutation):
+            self.players[original_index]["entity_index"] = entity_index
+        return [self.players[index]["entity"] for index in permutation]
+
+    def _sort_key(self, index: int) -> tuple:
+        order = self.orders[index]
+        return (0, order, index) if _valid_order(order) else (1, index, index)
+
+
+def _parse_rows(records: list[tuple[int, list[str]]], header: list[str], sheet: str,
+                issues: list[PlayerTableIssue]) -> _ParsedRows:
+    result = _ParsedRows([], [], [], {})
+    for row_number, values in records:
+        if not any(values):
+            result.physical.append({"row_number": row_number, "sheet": sheet, "cells": {}, "entity": None})
+            continue
+        extra = values[len(header):]
+        if any(extra):
+            issues.append(_issue(
+                "extra_cells", "The row has data outside the declared columns",
+                row=row_number, sheet=sheet, field=None, scope="row",
+            ))
+        cells = {field: values[index] if index < len(values) else "" for index, field in enumerate(header)}
+        entity = _parse_entity(cells, row=row_number, sheet=sheet, issues=issues)
+        record = {
+            "row_number": row_number, "sheet": sheet, "cells": cells,
+            "extra_cells": extra, "entity": entity,
+            "entity_index": len(result.players),
+        }
+        result.physical.append(record)
+        result.players.append(record)
+        result.orders.append(_entity_order(cells))
+        source_id = entity.get("source_entity_id")
+        if isinstance(source_id, str) and source_id:
+            result.identities.setdefault(source_id, []).append(row_number)
+    return result
+
+
 def _table_result(
     records: list[tuple[int, list[str]]], sheet: str,
     issues: list[PlayerTableIssue],
@@ -335,9 +513,7 @@ def _table_result(
     result: PlayerTableParseResult = {
         "document": None, "rows": [], "issues": issues, "metadata_present": False,
     }
-    # Empty physical rows carry no entity, but retain their positions in rows.
-    while records and not any(records[0][1]):
-        records = records[1:]
+    records = _nonempty_records(records)
     if not records:
         issues.append(_issue("empty_table", "The table has no header", sheet=sheet))
         return result
@@ -347,13 +523,7 @@ def _table_result(
     if first and first[0] == TABLE_MARKER:
         result["metadata_present"] = True
         try:
-            if len(first) < 2 or any(first[2:]):
-                raise ValueError("The manifest must have exactly two non-empty cells")
-            metadata = _load_json(first[1])
-            if not isinstance(metadata, dict) or set(metadata) - _MANIFEST_KEYS:
-                raise ValueError("The manifest contains unsupported fields or a duplicate entities payload")
-            if metadata.get("package_type") != "Player" or metadata.get("children") not in (None, []):
-                raise ValueError("The table must describe a leaf Player Package")
+            metadata = _manifest(first)
         except (ValueError, TypeError, RecursionError) as exc:
             issues.append(_issue("invalid_manifest", str(exc), row=manifest_row, sheet=sheet, field="manifest"))
             return result
@@ -369,100 +539,20 @@ def _table_result(
         issues.append(_issue("missing_header", "The field header is missing", sheet=sheet))
         return result
     header_row, header = records[0]
-    # XLSX can include trailing empty styled cells; they do not name a column.
     while header and header[-1] == "":
         header = header[:-1]
     if not header or len(header) > MAX_COLUMNS:
         issues.append(_issue("invalid_header", "The field header is empty or too wide", row=header_row, sheet=sheet))
         return result
-    invalid_header = False
-    seen_headers: set[str] = set()
-    for field in header:
-        if field in seen_headers or field not in FIELD_TYPES:
-            invalid_header = True
-            issues.append(_issue(
-                "duplicate_column" if field in seen_headers else "unsupported_column",
-                "Columns must be unique supported Player table fields",
-                row=header_row, sheet=sheet, field=field,
-            ))
-        seen_headers.add(field)
-    if invalid_header:
+    if _validated_header(header, header_row, sheet, issues) is None:
         result["rows"] = [
             {"row_number": n, "sheet": sheet, "cells": list(values), "entity": None}
             for n, values in records[1:]
         ]
         return result
-
-    entities: list[dict[str, Any]] = []
-    orders: list[Any] = []
-    player_rows: list[dict[str, Any]] = []
-    identities: dict[str, list[int]] = {}
-    for row_number, values in records[1:]:
-        if not any(values):
-            result["rows"].append({"row_number": row_number, "sheet": sheet, "cells": {}, "entity": None})
-            continue
-        if any(values[len(header):]):
-            issues.append(_issue(
-                "extra_cells", "The row has data outside the declared columns",
-                row=row_number, sheet=sheet, field=None, scope="row",
-            ))
-        cells = {field: values[index] if index < len(values) else "" for index, field in enumerate(header)}
-        entity = _parse_entity(cells, row=row_number, sheet=sheet, issues=issues)
-        try:
-            entity_order = _decode_cell(cells.get("entity_order", ""), "integer")
-        except (ValueError, TypeError, RecursionError):
-            entity_order = cells.get("entity_order", "")
-        orders.append(entity_order)
-        row_record = {
-            "row_number": row_number, "sheet": sheet, "cells": cells,
-            "extra_cells": values[len(header):], "entity": entity,
-            "entity_index": len(entities),
-        }
-        result["rows"].append(row_record)
-        player_rows.append(row_record)
-        entities.append(entity)
-        source_id = entity.get("source_entity_id")
-        if isinstance(source_id, str) and source_id:
-            identities.setdefault(source_id, []).append(row_number)
-    for source_id, rows in identities.items():
-        if len(rows) > 1:
-            shown_id = source_id if len(source_id) <= 128 else source_id[:128] + "..."
-            message = f"Source identity {shown_id!r} occurs on rows {_duplicate_row_summary(rows)}; resolve the whole group"
-            for row in rows:
-                issues.append(_issue(
-                    "duplicate_source_identity",
-                    message,
-                    row=row, sheet=sheet, field="source_entity_id", scope="row",
-                ))
-    if any(order is not _MISSING for order in orders):
-        by_order: dict[int, list[int]] = {}
-        for index, order in enumerate(orders):
-            row_number = player_rows[index]["row_number"]
-            if type(order) is not int or order < 0:
-                issues.append(_issue(
-                    "missing_entity_order" if order is _MISSING else "invalid_entity_order",
-                    "Entity order must be a non-negative integer for every player row, or omitted for every row",
-                    row=row_number, sheet=sheet, field="entity_order", scope="row",
-                ))
-            else:
-                by_order.setdefault(order, []).append(row_number)
-        for order, rows in by_order.items():
-            if len(rows) > 1:
-                message = f"Entity order {order} occurs on rows {_duplicate_row_summary(rows)}; resolve the whole group"
-                for row_number in rows:
-                    issues.append(_issue(
-                        "duplicate_entity_order",
-                        message,
-                        row=row_number, sheet=sheet, field="entity_order", scope="row",
-                    ))
-        permutation = sorted(range(len(entities)), key=lambda index: (
-            (0, orders[index], index) if type(orders[index]) is int and orders[index] >= 0
-            else (1, index, index)
-        ))
-        entities = [entities[index] for index in permutation]
-        for entity_index, original_index in enumerate(permutation):
-            player_rows[original_index]["entity_index"] = entity_index
-    result["document"] = {**metadata, "entities": entities}
+    parsed = _parse_rows(records[1:], header, sheet, issues)
+    result["rows"] = parsed.physical
+    result["document"] = {**metadata, "entities": parsed.entities(sheet, issues)}
     return result
 
 
@@ -499,6 +589,23 @@ def _xlsx_limits() -> XlsxLimits:
     )
 
 
+def _localize_table_issues(records: list[tuple[int, list[str]]], issues: list[PlayerTableIssue]) -> None:
+    header_index = 1 if records and records[0][1] and records[0][1][0] == TABLE_MARKER else 0
+    _check_table_cells(records, header_index)
+    if not records:
+        return
+    header_number, headers = records[min(header_index, len(records) - 1)]
+    for issue in issues:
+        if issue["row_number"] is not None and issue["row_number"] <= header_number:
+            issue["scope"] = "document"
+        field = issue["field"]
+        if not field or not re.fullmatch(r"[A-Z]{1,3}", field):
+            continue
+        index = _column_number(field) - 1
+        if index < len(headers):
+            issue["field"] = headers[index]
+
+
 def parse_player_table(data: bytes, format: Literal["csv", "xlsx"]) -> PlayerTableParseResult:
     """Parse without writing state. An issue-free result is not sporting approval."""
     issues: list[PlayerTableIssue] = []
@@ -520,20 +627,8 @@ def parse_player_table(data: bytes, format: Literal["csv", "xlsx"]) -> PlayerTab
             raise _FormatError("unsupported_format", "Only CSV and XLSX are supported")
         # Translate worksheet coordinates to actual field names and correctly
         # classify formula/header errors before partial row selection is possible.
-        while records and not any(records[0][1]):
-            records = records[1:]
-        header_index = 1 if records and records[0][1] and records[0][1][0] == TABLE_MARKER else 0
-        _check_table_cells(records, header_index)
-        if records:
-            header_number, headers = records[min(header_index, len(records) - 1)]
-            for issue in issues:
-                if issue["row_number"] is not None and issue["row_number"] <= header_number:
-                    issue["scope"] = "document"
-                field = issue["field"]
-                if field and re.fullmatch(r"[A-Z]{1,3}", field):
-                    index = _column_number(field) - 1
-                    if index < len(headers):
-                        issue["field"] = headers[index]
+        records = _nonempty_records(records)
+        _localize_table_issues(records, issues)
         return _table_result(records, sheet, issues)
     except _FormatError as exc:
         issues.append(_issue(exc.code, str(exc)))

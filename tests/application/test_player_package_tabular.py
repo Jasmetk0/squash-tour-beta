@@ -597,3 +597,33 @@ def test_export_respects_the_same_logical_cell_limit(document, monkeypatch):
     for format in ("csv", "xlsx"):
         with pytest.raises(ValueError, match="logical cell limit"):
             tabular.export_player_table(document, format)
+
+
+@pytest.mark.parametrize("format", ["csv", "xlsx"])
+def test_mixed_row_diagnostics_and_blank_positions_preserve_canonical_order(document, format):
+    from beta_engine.application.player_package_xlsx import write_xlsx
+
+    rows = csv_rows(tabular.export_player_table(document, "csv"))
+    first, second = rows[2:]
+    order_column = rows[1].index("entity_order")
+    id_column = rows[1].index("source_entity_id")
+    bad = first.copy()
+    bad[order_column] = "not-an-order"
+    second[id_column] = first[id_column]
+    # Leading blanks, a blank inside data, two duplicated IDs, one malformed
+    # order, and a distinct physical/canonical ordering in the same fixture.
+    records = [[], rows[0], rows[1], second, [], bad, first]
+    data = csv_bytes(records) if format == "csv" else write_xlsx(records, tabular.MAX_XML_BYTES)
+
+    parsed = tabular.parse_player_table(data, format)
+
+    assert parsed["metadata_present"] is True
+    assert [row["row_number"] for row in parsed["rows"]] == [4, 5, 6, 7]
+    assert parsed["rows"][1]["entity"] is None
+    assert [row["entity_index"] for row in parsed["rows"] if row["entity"] is not None] == [1, 2, 0]
+    assert [issue["row_number"] for issue in parsed["issues"] if issue["code"] == "duplicate_source_identity"] == [4, 6, 7]
+    assert [issue["row_number"] for issue in parsed["issues"] if issue["code"] == "invalid_entity_order"] == [6]
+    assert all(issue["scope"] == "row" for issue in parsed["issues"])
+    assert parsed["document"]["entities"] == [
+        parsed["rows"][3]["entity"], parsed["rows"][0]["entity"], parsed["rows"][2]["entity"],
+    ]

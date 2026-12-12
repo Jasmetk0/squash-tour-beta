@@ -74,7 +74,7 @@ class _StageRowIndex:
     """Resolve physical coordinates once, without trusting malformed IDs."""
 
     def __init__(self, state: dict):
-        self.revision = state["revision"]
+        self.indexed = state["revision"] == 1 or bool(state.get("issues"))
         self.by_source: dict[str, list[dict]] = {}
         self.by_index: dict[int, list[dict]] = {}
         self.entity_rows: list[dict] = []
@@ -97,9 +97,7 @@ class _StageRowIndex:
 
     def location(self, source_id: str | None, index: int) -> dict:
         matches = self.by_source.get(source_id, []) if source_id is not None else []
-        if len(matches) == 1:
-            row = matches[0]
-        elif self.revision == 1:
+        if self.indexed:
             # The restored canonical entity order need not match physical
             # spreadsheet order. Duplicate IDs use the parser's exact index.
             indexed = self.by_index.get(index, [])
@@ -107,6 +105,8 @@ class _StageRowIndex:
                 row = indexed[0]
             else:
                 row = self.entity_rows[index] if index < len(self.entity_rows) else {}
+        elif len(matches) == 1:
+            row = matches[0]
         else:
             # After editing, an absent, malformed or ambiguous identity cannot
             # truthfully claim the position of an original physical row.
@@ -114,8 +114,6 @@ class _StageRowIndex:
         return {"row_number": row.get("row_number"), "sheet": row.get("sheet")}
 
     def row_issues(self, location: dict) -> list[dict]:
-        if self.revision != 1:
-            return []
         return deepcopy(self.by_location.get(
             (location["row_number"], location["sheet"]), []
         ))

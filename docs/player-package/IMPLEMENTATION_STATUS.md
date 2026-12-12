@@ -204,3 +204,23 @@ New actual SQLite regressions cover a late invalid edit in a multi-edit batch wi
 ### Tabular responsibility review
 
 The remaining table-result and literal-cell hotspots are now organized by data responsibility: typed scalar encode/decode dispatch, manifest/header validation, physical-row collection, duplicate diagnostics, canonical entity ordering and coordinate localization. The leading blank-row scan no longer repeatedly copies the remaining record list. The data format, literal escapes, error codes/order and canonical source fingerprint are intended to remain identical. A mixed CSV/XLSX regression exercises blank positions, duplicate identities, invalid order and canonical/physical ordering simultaneously. No product contract, parser limits or quality threshold changes in this slice.
+
+
+### Předání V0.1 a kontrola importu
+
+Na `e53a0d65` po změně libovolného pole zmizely i nevyřešené chyby ostatních řádků.
+Dva případy reprodukuje [původní běh](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48958458008/job/150581864517).
+Samostatný [běh po opravě](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48958587455/job/150582269719)
+ověřil zachování chyby, odmítnutí publikace bez zápisu, samostatný výběr platného hráče
+a následnou opravu. Dílčí editace opravuje chybu dané buňky. Hodnota mimo hlavičku
+nebo jiný strukturální rozpor vyžaduje kontrolu celého dokumentu v editoru JSON
+nebo opravenou tabulku. Pozice vychází z indexu při načtení tabulky včetně změny pořadí.
+D1–D5, původní uložené verze a pravidla aplikace do Runu zůstávají stejné.
+
+Při lokálním spuštění testu prohlížeče použijte Vite na `http://127.0.0.1:5173`
+a API na `127.0.0.1:8000`. Volitelné porty musí být odlišné v rozsahu 1024–65535.
+Kontrola dostupnosti Vite nepřijímá přesměrování. Obě fáze běží přes Python
+`spawn` v samostatných procesech nad stejným souborem SQLite. Rodič ověřuje
+ukončení a původ obou procesů, historii a obsah všech osmi revizí. CI pro
+prohlížeč používá sdílený seznam ověřených hashů linuxových Python wheels.
+Výsledky pro konkrétní commit a stav externích kontrol jsou v PR #2081.

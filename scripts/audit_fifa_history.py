@@ -34,17 +34,48 @@ def citation_timing(observation: EarthObservation, year: int) -> str:
     return "dated_context"
 
 
+def _later_reason(observation: EarthObservation, year: int, code: str, confidence: str) -> str:
+    """Explain a raw later_observation flag without changing generation eligibility."""
+    if observation.observation_year is not None:
+        return "later_observation_year"
+    if observation.period_start_year is None or year < observation.period_start_year:
+        return "period_not_started"
+    # The rating year lies inside the interval. Its end may simply delimit
+    # a project backcast. Require explicit provenance before separating it.
+    if (
+        observation.earth_country_code == code
+        and confidence == "low"
+        and observation.collection_method == "modelled_source_estimate"
+        and observation.is_direct_observation is False
+        and observation.numeric_value is None
+        and observation.measurement_type in {"football_structural_event", "sport_structural_event"}
+    ):
+        flags = set(observation.quality_flags)
+        if "project_authored_baseline" in flags:
+            return "local_project_baseline"
+        if flags.intersection({"derived_pre_foundation_context", "derived_pre_evidence_context"}):
+            return "derived_territorial_context"
+    return "other_overlapping_period"
+
+
 def chronology(bundle: EarthResearchBundle) -> dict:
     cited = set()
     timing = Counter()
     rating_flags = Counter()
     later_types = Counter()
     review = {}
+    link_reasons = Counter()
+    rating_reasons = Counter()
+    dated_by_country = Counter()
+    reports_by_source = Counter()
+    dated_ratings = 0
+    baseline_only = 0
     for code, history in sorted(bundle.research.countries.items()):
         issues = Counter()
         for year, entry in sorted(history.years.items()):
             for rating in entry.ratings.values():
                 categories = set()
+                reasons = Counter()
                 for key in rating.observation_ids:
                     cited.add(key)
                     observation = bundle.observations[key]
@@ -53,14 +84,27 @@ def chronology(bundle: EarthResearchBundle) -> dict:
                     categories.add(category)
                     if category == "later_observation":
                         later_types[observation.measurement_type] += 1
+                        reason = _later_reason(observation, year, code, rating.confidence)
+                        reasons[reason] += 1
+                        if reason == "later_observation_year":
+                            dated_by_country[code] += 1
+                    elif category == "later_report":
+                        reasons[category] += 1
+                        reports_by_source[observation.source_id] += 1
                     if category in {"later_observation", "later_report", "unknown_date"}:
                         issues[category] += 1
                     if observation.earth_country_code not in (None, code):
                         issues["different_territory"] += 1
                 if categories == {"project_prior"}:
                     rating_flags["prior_only"] += 1
-                if categories.intersection({"later_observation", "later_report"}):
+                if reasons:
                     rating_flags["later_evidence"] += 1
+                    link_reasons.update(reasons)
+                    rating_reasons.update(reasons.keys())
+                    if reasons.keys() & {"later_observation_year", "period_not_started", "later_report"}:
+                        dated_ratings += 1
+                    if reasons["local_project_baseline"] == len(rating.observation_ids):
+                        baseline_only += 1
                 if max(rating.anchor_years) > year:
                     rating_flags["later_numeric_anchor"] += 1
         if issues:
@@ -71,6 +115,15 @@ def chronology(bundle: EarthResearchBundle) -> dict:
         "rating_counts": dict(rating_flags),
         "later_observations_by_type": dict(later_types),
         "citations_for_review": review,
+        "review_detail": {
+            "flagged_citations": dict(link_reasons),
+            "flagged_ratings": dict(rating_reasons),
+            "local_baseline_only_ratings": baseline_only,
+            "later_date_or_report_ratings": dated_ratings,
+            "overlapping_period_only_ratings": rating_flags["later_evidence"] - dated_ratings,
+            "later_report_by_source": dict(reports_by_source),
+            "later_observation_year_by_country": dict(dated_by_country),
+        },
     }
 
 

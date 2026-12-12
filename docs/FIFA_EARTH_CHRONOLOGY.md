@@ -154,10 +154,31 @@ estimates (85,163 low and 22,837 medium). Of these, 24,341 have only project
 assumptions in their annual lists. This includes retrospective models with
 later calibration inputs. It does not imply the complete absence of research.
 
-The audit still flags 22,664 later-observation references and 1,541
-later-report references in 23,746 ratings. The remaining flags can include
-explicit retrospective estimates. The audit cannot certify all publication
-dates. No automatic changes follow from the counts.
+The original end-year screen still flags 22,664 links with a later observation
+year or period end and 1,541 with a later report year across 23,746 ratings.
+These totals include periods that cover the year being rated. They cannot
+be interpreted as a count of historical errors.
+
+### Reading the timing audit
+
+The calibration export's `history_audit.chronology.review_detail` partitions
+the raw flags without changing the source filter used to build histories.
+
+- `later_date_or_report_ratings` counts each rating once if a point observation,
+  the start of a period or a checked report year comes later. The export lists
+  individual observation-year links by country and report gaps by source.
+- `overlapping_period_only_ratings` counts the rest. The only timing flags
+  here come from periods containing the rating year. For example, Aruba's
+  explicit 1955–2005 baseline triggers the old end-year check in 1955–2004.
+  A period endpoint alone establishes no new information in 2005.
+- `local_baseline_only_ratings` is a strict subset. Every cited record must be
+  a local, non-numeric, explicitly marked project baseline with a modelled
+  collection method and low rating confidence. South Sudan's derived
+  pre-association context has its own category. Unflagged or ambiguous
+  intervals stay visible under `other_overlapping_period`.
+- Reasons partition flagged links. A rating may appear under several reasons.
+  No dates, historical estimates or confidence labels change as a result of
+  this diagnostic. Publication dates outside the two reports remain open.
 
 ## Reproduction
 

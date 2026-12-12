@@ -243,3 +243,39 @@ def test_w61_revision_to_reviewed_w52_edition_survives_restart_and_play(tmp_path
         assert early_proof(server, reopened) == proof
         assert target_clock(server) == CLOCK
         print("SAMPLE_DATE_PASS", fingerprint, canonical_hash(proof["sport"]), flush=True)
+
+
+@pytest.mark.pr_critical
+def test_correction_rejects_missing_or_repeated_links_and_wrong_scope(tmp_path):
+    path = tmp_path / "references.sqlite"
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        apply_package(server, _basis())
+        before = _dump(path)
+        source = _foreign()
+        plan, = source.entities
+        refs = plan.references
+        for wrong in (refs[:-1], (*refs[:-1], refs[0]), (*refs, CATEGORY.reference)):
+            changed = plan.model_copy(update={"references": wrong})
+            with pytest.raises(ValueError, match="complete set of spring references"):
+                review_correction(server, source.model_copy(update={"entities": (changed,)}), CHOSEN)
+        with pytest.raises(ValueError, match="same plan scope"):
+            review_correction(server, source.model_copy(update={"explicit_scope": ("rules",)}), CHOSEN)
+        assert before == _dump(path)
+
+
+@pytest.mark.pr_critical
+def test_new_saved_head_invalidates_the_previously_reviewed_dates(tmp_path):
+    path = tmp_path / "concurrent.sqlite"
+    with ApiServer(database_url=f"sqlite:///{path}") as server:
+        apply_package(server, _basis())
+        source = _foreign()
+        preview = review_correction(server, source, CHOSEN)
+        other = _mixed(source)
+        selection = Selection((EXTRA_ID,))
+        independent = preview_selection(server, other, selection)
+        head, state = confirm_selection(server, other, selection, independent.fingerprint)
+        before = _dump(path)
+        with pytest.raises(ValueError, match="Calendar review is stale"):
+            confirm_correction(server, source, CHOSEN, preview.fingerprint)
+        assert saved_packages(server, head) == state
+        assert _dump(path) == before

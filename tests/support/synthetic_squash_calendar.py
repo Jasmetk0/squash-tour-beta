@@ -33,12 +33,17 @@ def target_clock(server):
 
 
 def _check_shape(plan):
-    if plan.entity_kind != PLAN.reference.expected_entity_kind or plan.entity_schema_version != 1:
+    expected = (PLAN.reference.expected_entity_kind, 1)
+    if (plan.entity_kind, plan.entity_schema_version) != expected:
         raise ValueError("Unsupported calendar entity")
     required = {"season_index", "announcement_week", "week", "clock", "start_slot"}
     if set(plan.payload) != required:
         raise ValueError("Unreviewed scheduling fields")
-    if type(plan.payload["start_slot"]) is not int or plan.payload["start_slot"] != 1:
+    _check_slot(plan.payload["start_slot"])
+
+
+def _check_slot(slot):
+    if type(slot) is not int or slot != 1:
         raise ValueError("Only the synthetic first slot is supported")
 
 
@@ -92,20 +97,26 @@ def require_compatible(dates):
             raise ValueError(f"{key} requires explicit rescheduling or exclusion")
 
 
-def _single_plan(document, destination):
-    if document.package_type != PackageType.CALENDAR or len(document.entities) != 1:
+def _single_plan(document):
+    if (document.package_type, len(document.entities)) != (PackageType.CALENDAR, 1):
         raise ValueError("Select exactly one synthetic calendar entry")
     plan, = document.entities
-    if not plan.valid or document.package_id == destination.package:
-        raise ValueError("Expected an independent valid source")
-    if plan.scope != destination.scope or plan.source_entity_id == destination.key:
-        raise ValueError("Expected a new plan identity in the same scope")
+    if not plan.valid:
+        raise ValueError("Expected a valid source")
     return plan
+
+
+def _check_destination(document, plan, destination):
+    if document.package_id == destination.package or plan.source_entity_id == destination.key:
+        raise ValueError("Expected a new plan identity")
+    if (plan.scope, document.explicit_scope) != (destination.scope, (destination.scope,)):
+        raise ValueError("Expected the same plan scope")
 
 
 def reschedule(server, document, dates, destination):
     """Create one independent version. Preserve the source and all external references."""
-    original = _single_plan(document, destination)
+    original = _single_plan(document)
+    _check_destination(document, original, destination)
     target = target_clock(server)
     comparison = _diff(original, target)
     decision = dates.positions(target)

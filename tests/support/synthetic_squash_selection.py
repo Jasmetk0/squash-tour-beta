@@ -4,11 +4,11 @@ from dataclasses import dataclass
 
 from beta_engine.domain.run_packages import canonical_hash
 from tests.support.synthetic_squash_calendar import calendar_impact, require_compatible, reschedule
-from tests.support.synthetic_squash_packages import PLAN, POINTS
+from tests.support.synthetic_squash_packages import HOST, PLAN, POINTS, RULES
 from tests.support.synthetic_squash_season import (
     BRANCH, PACKAGES, get, package_confirmation, post, saved_packages,
 )
-from tests.support.synthetic_squash_updates import EARLY, LABEL, _save
+from tests.support.synthetic_squash_updates import EARLY, LABEL, SPRING, _save
 
 
 @dataclass(frozen=True)
@@ -222,8 +222,15 @@ def _apply_review(server, fresh):
     return head, state
 
 
+def _check_spring_links(plan):
+    expected = (SPRING.reference, RULES.reference, POINTS.reference, HOST)
+    if len(plan.references) != len(expected) or not all(r in plan.references for r in expected):
+        raise ValueError("Expected the complete set of spring references")
+
+
 def _correction(server, source, dates):
     proposal = reschedule(server, source, dates, EARLY)
+    _check_spring_links(proposal.entities[0])
     key = f"{EARLY.package}/{EARLY.key}"
     choice = Selection((key,))
     review = preview_selection(server, proposal, choice)

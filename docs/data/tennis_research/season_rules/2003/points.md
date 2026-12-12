@@ -32,4 +32,16 @@ Níže normalizovaný průřez retrospektivními tabulkami [S3,S4] a dobovým sr
 H = hospitality. Hodnota R64 v rozšířeném Masters losu není rozhodnutá. Q sloupce s neznámou strukturou neinterpretovat jako počet kvalifikačních kol. Satellite: samostatný vícetýdenní okruh s circuit points a jejich převodem; výpočet a bonusy 2003 N.
 
 ## Race
-Pracovní hypotéza pro hlavní ATP/GS stupnice: Entry / 5; neaplikovat na Challenger/Futures/Satellite, ani na konfliktní či neznámé položky. [S8] přímo uvádí 2002 Race vítěze GS 200, TMS 100, Gold 60/50, IS 50/45/40/35; stejné hodnoty podporuje retrospektiva 2000–08 [S3,S4]. Pro sezonu 2003 zatím nepovažovat každý řádek za doložený. Masters Cup Race 20/40/50 a max 150 ověřen ze skutečného dobového výsledkového listu [S9]; Entry 100/200/250 max 750 z retrospektivních zdrojů. Peněžité bonusy a bodové bonusy musí zůstat oddělené.
+Pracovní hypotéza pro hlavní ATP/GS stupnice: Entry / 5; neaplikovat na Challenger/Futures/Satellite, ani na konfliktní či neznámé položky. [S8] přímo uvádí 2002 Race vítěze GS 200, TMS 100, Gold 60/50, IS 50/45/40/35; stejné hodnoty podporuje retrospektiva 2000–08 [S3,S4]. Pro sezonu 2003 zatím nepovažovat každý řádek za doložený. Masters Cup Race 20/40/50 a max 150 ověřen ze skutečného dobového výsledkového listu [S9]; Entry 100/200/250 max 750 doloženo výpočtem níže. Peněžité bonusy a bodové bonusy musí zůstat oddělené.
+
+## Houston 2003. Oddělená kontrola obou žebříčků, 12. 12. 2026
+
+D [S9,S34,S35] výsledky dvouhry a celkové stavy 3. a 17. 11. O pro každého hráče odečíst starší stav od novějšího v každém žebříčku samostatně. Pak odečíst body za výhry z již vyřešených fází.
+
+| Kontrolní případ | Rozdíl Race | Rozdíl Entry | Odvozená sazba Race / Entry |
+|---|---:|---:|---:|
+| Moyá, jedna výhra ve skupině | 456 − 436 = 20 | 2280 − 2180 = 100 | skupina 20 / 100 |
+| Agassi, dvě ve skupině a jedna v SF | 685 − 605 = 80 | 3425 − 3025 = 400 | SF 40 / 200 |
+| Federer, tři ve skupině a obě v play-off | 875 − 725 = 150 | 4375 − 3625 = 750 | F 50 / 250 |
+
+O pět dalších kontrol v [profilu ročníku](https://github.com/Jasmetk0/squash-tour-beta/blob/e2d327f00e73dde6f6d72b8d0999e09be047ed66/docs/data/tennis_research/seasons/2003/profiles/atp_finals.md) vychází bez odchylky v obou žebříčcích. Rozdíly osmi účastníků dávají +370 Race a +1850 Entry. Stejné výsledky dává 12 skupinových výher, dvě semifinálové a jedna finálová. Test vychází z předpokladu, že čistý vliv ostatních výsledků na účty těchto hráčů je nulový. N předpis expirace, neúplné účasti a ostatních soutěží. Poměr v tomto turnaji nelze bez dalšího použít u Q ani u nižších okruhů.

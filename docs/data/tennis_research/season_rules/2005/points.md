@@ -8,7 +8,15 @@ D = doloženo, O = odvozeno, N = neověřeno, R = rozpor. Klíče 05-Sxx v sourc
 | SF výhra |40|200|Race O; Entry O|
 | F výhra |50|250|Race O; Entry O|
 | Maximum |150|750|O|
-Odvození ze skutečných bodových součtů [05-S8]; Entry [05-S4,S12] bez primárního předpisu 2005.
+D/O Race podle výsledkového listu [05-S8]. O Entry podle [05-S43,S44] v [profilu ročníku](https://github.com/Jasmetk0/squash-tour-beta/blob/5900bb7f5f3a07750235d0a691303fa8e6b414f7/docs/data/tennis_research/seasons/2005/profiles/atp_finals.md). Srovnání s retrospektivou [05-S4,S12] nenahrazuje originální předpis.
+
+### Šanghaj 2005. Kontrola přírůstků po výměně hráče, 12. 12. 2026
+
+Předturnajový výtisk Entry z 10. 11. zahrnuje i hráče mimo první desítku. Pondělí 14. 11. připadlo až na druhý hrací den. Srovnání s 21. 11. ukazuje následující změny.
+
+- O Ljubičić s jednou výhrou +100. Federer se třemi skupinovými výhrami a vítězstvím v SF +500, tedy SF 500 − 3 × 100 = 200. Nalbandian se dvěma výhrami ve skupině a titulem +650, tedy F 650 − 2 × 100 − 200 = 250. Maximum 750 je odvozeno, v tomto ročníku nikdo nevyhrál všech pět zápasů.
+- D/O první hráč společné pozice Agassi beze změny, jeho náhradník González 1690 → 1790. Součet výher hráčů, kteří nastoupili na téže pozici, se nepřiděluje oběma. Davyděnko +300, Gaudio +200 a Coria 0, bez odchylky při porovnání s jejich vlastními výhrami.
+- R Puerta při 0–3 ve skupině a 0 v Race změnil Entry z 1799 na 1779. Tento rozdíl vysvětluje, proč má devět startujících v součtu +1830, přestože model za výhry dává +1850. Po titulu v Santa Cruz 21. 11. 2004 následovalo pondělí 22. 11., přesně 364 dní před konečnou listinou 21. 11. 2005 [05-S45]. N zda tehdy odpadl tento výsledek, jaký byl jeho bodový kredit a zda se nějaký další výsledek nově započetl. Pokles nelze použít jako sazbu za porážku.
 
 ## US Open Series Bonus Points System (nikoli ATP ranking)
 D [05-S5, §2a–e, str.1–2, obraz ověřen]. Počítá se pouze nejdále dosažená bodovaná fáze v každém turnaji; součet napříč sérií, aktualizace po každé akci; bez minimálního počtu turnajů pro TOP3. Za pouhou účast se body nedávají.

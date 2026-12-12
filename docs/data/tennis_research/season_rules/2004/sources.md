@@ -61,5 +61,8 @@ Nedostupné: Rotterdam Q (407/qs.pdf), Marseille M (496/mds.pdf), pokusy 404/mds
 |04-S45|[Sports Business Journal, ATP close to moving Masters Cup to Shanghai](https://www.sportsbusinessjournal.com/Journal/Issues/2004/05/24/This-Weeks-Issue/ATP-Close-To-Moving-Masters-Cup-To-Shanghai/), 24.5.2004|reportované smluvní hodnoty, nedokončené vyjednávání|
 |04-S46|[CAS 2004/A/690, H. v ATP](https://jurisprudence.tas-cas.org/Shared%20Documents/690.pdf), nález 24.3.2005, §1,5,14,47,55–67, výrok str.16|primární arbitrážní nález citující předpis účinný 1.1.2004; screenshot selhal, text dostupný|
 |04-S47|[CAS 2004/A/690 textové zrcadlo](https://lexipedia.io/en/corpus/int/cas-tas/2004-a-690/en/h-v-atp-tour)|kontrola textu S46, není nezávislý druhý nález|
+|04-S48|[Športky, 8. 11. 2004](https://sportky.zoznam.sk/c/10748/hrbaty-v-oboch-rebrickoch-na-14-mieste)|Pořadí i bodové stavy před Houstonem, zvlášť Race a Entry.|
+|04-S49|[Pravda, 22. 11. 2004](https://www.pravda.sk/sportweb/tenis/clanok/103326-v-zaverecnom-hodnoteni-hrbaty-na-14-mieste)|Závěrečné stavy obou žebříčků. Oba výtisky vycházejí ze zpráv SITA.|
+|04-S50|[ATP Finals Heritage, řádek 2004](https://www.nittoatpfinals.com/en/heritage/results-2000-2023)|Web potvrzuje výhru Henmana nad Coriou, v tomto bodě se liší od ročenky S9. U Hewittovy částky na webu chybí číslice. Údaje o povrchu vyžadují zvláštní kontrolu.|
 
 Plný ATP/GS rulebook 2004 a původní olympijská bodová tabulka stále nezískány. PDF bajty/hash nezískány.

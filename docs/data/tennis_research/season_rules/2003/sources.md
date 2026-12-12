@@ -53,5 +53,7 @@ Nedostupné při pokusu: ATP 2003 Queen's main (311/mds.pdf), Cincinnati (410/md
 | S31 | [Sports Business Journal, ATP close to moving Masters Cup to Shanghai](https://www.sportsbusinessjournal.com/Journal/Issues/2004/05/24/This-Weeks-Issue/ATP-Close-To-Moving-Masters-Cup-To-Shanghai/), 24.5.2004 | dobová odborná zpráva o Houston 2003–04, reportovaný sanction fee |
 | S32 | [ATP Media Conference](https://www.asapsports.com/show_conference.php?id=39798), 9.7.2003, Mark Young, pasáž Review Board a tribunal | primární dobový přepis, proces a zrušení původního rozhodnutí |
 | S33 | [Guardian, ATP confesses to dispensing drugs](https://www.theguardian.com/sport/2003/jul/10/tennis), 10.7.2003 | dobová zpráva o původních sankcích a jejich zrušení |
+| S34 | [Nemzeti Sport, 3. 11. 2003](https://www.nemzetisport.hu/tenisz/2003/11/20031103-atp-roddick-atvette-a-vezetest) | Dobové výchozí hodnoty Champions Race a Entry po Paříži. |
+| S35 | [Český rozhlas, 17. 11.](https://www.irozhlas.cz/sport/roddick-tenisovou-jednickou-novak-konci-rok-za-branami-desitky_200311171713_sport) a [ABC, 17. 11. 2003](https://www.abc.net.au/news/2003-11-17/roddick-tops-final-2003-atp-rankings/1510934?pfmredir=sm) | Konečné stavy obou žebříčků po Houstonu. |
 
 Věkové limity: vyhledány pozdější rulebooky 2006 §1.12 a 2007; nepoužity jako důkaz 2003. Plný dobový ATP/Grand Slam/ITF rulebook 2003 nebyl získán. PDF hash nezískán.

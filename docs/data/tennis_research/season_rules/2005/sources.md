@@ -56,5 +56,11 @@ N: plný ATP/GS Rulebook 2005 a autentické rozhodnutí zavádějící LL losov�
 |05-S40|[US Open Series standings](https://en.wikipedia.org/wiki/US_Open_Series), tabulka 2005 a pozn. eligibility 2006|sekundární kandidátní výsledné pořadí, nikoli účetní doklad ani primární pravidlo|
 |05-S41|[Docsports US Open 2005 preview](https://www.docsports.com/us-open-odds-2005.html), pasáž Roddick 120|dobový neoficiální text, pouze podpůrná kontrola 1. místa a bodů|
 |05-S42|[Guardian Men's doubles set for radical change](https://www.theguardian.com/sport/2005/jul/01/wimbledon2005.wimbledon4), 30.6.2005 EDT|dobový plán čtyřhry, nikoli singlová norma ani důkaz definitivní podoby reformy|
+|05-S43|[Cape Argus na IOL, 10. 11.](https://iol.co.za/capeargus/sport/2005-11-10-latest-results-november-10-20052/)|Předturnajové Entry také pro Nalbandiana a Gonzáleze.|
+|05-S44|Pravda [14. 11.](https://www.pravda.sk/sportweb/tenis/clanok/103662-v-atp-entry-hrbaty-19-v-champions-race-20) a [21. 11. 2005](https://www.pravda.sk/sportweb/tenis/clanok/103668-hrbaty-ukonci-rok-2005-v-prvej-dvadsiatke)|Pondělní stavy, kontrola Puerty a závěrečné žebříčky.|
+|05-S45|[Santa Cruz 2004](https://de.wikipedia.org/wiki/Copa_Petrobras_Santa_Cruz_2004) a [Tennis Explorer, Puerta 2004](https://www.tennisexplorer.com/player/puerta/?annual=2004&surface=2)|Sekundárně potvrzen singlový titul a datum, bez dokladu účtování.|
+|05-S46|Sina [21. 2.](https://sports.sina.com.cn/s/2005-02-21/0826498398s.shtml) a [28. 2. 2005](https://sports.sina.com.cn/s/2005-02-28/0933504459s.shtml)|Pořadatelský plán osmi dnů a rozdělení mezi disciplínami.|
+|05-S47|[Sohu, 3. 11.](https://sports.sohu.com/20051103/n227381100.shtml) a [12. 11. 2005](https://sports.sohu.com/20051112/n227473404.shtml)|Listopadový rozpis, první dva dny a pořadí finále.|
+|05-S48|[Sina, 16. 11. 2005](https://sports.sina.com.cn/t/2005-11-16/16141883782.shtml)|Zpráva před zápasy o titul uvádí výši prémie při bilanci 5–0.|
 
 Úplný originální ATP/GS Rulebook 2005, přesný commitment a věkové normy nezískány. PDF bajty/hash nezískány.

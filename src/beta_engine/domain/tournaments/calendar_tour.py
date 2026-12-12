@@ -223,7 +223,7 @@ class CalendarEditionAuthority(FrozenInput):
                     raise ValueError("Canonical Edition changes its Saved point table")
             if event.duration_in_season_weeks != 1 or event.start_season_week != event.season_week or event.end_season_week != event.season_week:
                 raise ValueError("Canonical native v4 requires an explicit same-week source; multi-week execution is not yet supported")
-            if (self.edition.name, self.edition.start_slot, self.edition.simulation_seed, self.edition.validity_weeks) != (event.event_name, binding.schedule.qualification[0], binding.draw_input.draw_seed, binding.calendar.weeks_per_year):
+            if (self.edition.name, self.edition.start_slot, self.edition.simulation_seed, self.edition.validity_weeks) != (event.event_name, binding.schedule.first_slot, binding.draw_input.draw_seed, binding.calendar.weeks_per_year):
                 raise ValueError("Canonical Edition changes its frozen name/schedule/seed/validity")
             if (self.edition.edition_id, self.edition.main_entrant_count, self.edition.week.calendar,
                 self.edition.week.week, self.created_saved_head, self.played_saved_head,

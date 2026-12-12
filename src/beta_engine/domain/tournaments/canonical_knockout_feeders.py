@@ -49,9 +49,13 @@ class CanonicalKnockoutFeederPlan(FrozenInput):
         if self.topology != project_canonical_draw_nodes(draw=source.draw):
             raise ValueError("Frozen feeder topology differs from its canonical Draw")
         year = int(str(source.source_event.season).split("/")[0])
-        self.calendar.ordinal(
-            year - self.calendar.start_year, source.source_event.season_week
-        )
+        season_index = year - self.calendar.start_year
+        self.calendar.ordinal(season_index, source.source_event.season_week)
+        if (
+            source.schema_version == "fax_reference_player_draw.v2"
+            and source.draw_input.finals_target_season_index != season_index
+        ):
+            raise ValueError("Finals Draw Input targets another Run season")
         return self
 
     @property

@@ -7,9 +7,10 @@ Usage:
      --base-url http://127.0.0.1:8000 --run RUN --branch BRANCH \
      --required-seasons 50 --minimum-completed-editions 80
 
-The 80 threshold counts *all* confirmed Editions, NOT specifically the
-80 World Tour calendar identities. The separate FAX category/roster,
-50-season scientific validity, and internal release gates remain mandatory.
+The threshold counts confirmed Editions of any category. Add
+--expected-editions PATH to also check reviewed Edition identities and weeks
+in each required season. The plan is supplied by the caller and does not
+replace the separate FAX category, roster or release gates.
 """
 from __future__ import annotations
 
@@ -54,7 +55,44 @@ def nonnegative(row: dict, key: str) -> int:
     return value
 
 
-def inspect_season(row: dict, index: int, fingerprint: str) -> dict:
+def expected_edition_weeks(
+    plan: dict, required_seasons: int, minimum_editions: int,
+) -> list[tuple[int, str, dict[str, int]]]:
+    require(type(plan) is dict and set(plan) == {"weeks_per_season", "seasons"},
+            "Expected Edition plan must contain weeks_per_season and seasons")
+    width = plan["weeks_per_season"]
+    require(positive_integer(width, allow_zero=False),
+            "Expected season width must be positive")
+    seasons = items(plan["seasons"], "Expected Edition plan seasons")
+    require(len(seasons) == required_seasons,
+            "Expected Edition plan must cover every required season")
+    by_season = []
+    for index, season in enumerate(seasons):
+        label = f"S{index + 1}"
+        require(type(season) is dict and set(season) == {"season_label", "editions"},
+                f"{label} expected season must contain season_label and editions")
+        season_label = record_identity(season, "season_label")
+        editions = items(season["editions"], f"{label} expected Editions")
+        require(len(editions) >= max(minimum_editions, 1),
+                f"{label} has too few expected Editions")
+        weeks = {}
+        for edition in editions:
+            require(type(edition) is dict and set(edition) == {"edition_id", "week"},
+                    f"{label} expected Edition must contain edition_id and week")
+            edition_id = record_identity(edition, "edition_id")
+            week = edition["week"]
+            require(edition_id not in weeks, f"{label} repeats expected Edition {edition_id}")
+            require(positive_integer(week, allow_zero=False) and week <= width,
+                    f"{label} expected Edition {edition_id} has an invalid week")
+            weeks[edition_id] = week
+        by_season.append((width, season_label, weeks))
+    return by_season
+
+
+def inspect_season(
+    row: dict, index: int, fingerprint: str, *,
+    expected: tuple[int, str, dict[str, int]] | None = None,
+) -> dict:
     require(type(row) is dict, "Season response is not an object")
     require(row.get("schema_version") in {
         "native_tour_signed_season_summary.v1",
@@ -81,16 +119,16 @@ def inspect_season(row: dict, index: int, fingerprint: str) -> dict:
     editions = items(row.get("editions"), "Signed played Editions")
     require(nonnegative(row, "completed_edition_count") == len(editions),
             "Completed Edition count differs from actual signed edition records")
-    identities: set[str] = set()
+    edition_weeks: dict[str, int] = {}
     champion_count = finalist_count = 0
     for event in editions:
         require(type(event) is dict, "Completed Edition item is not an object")
         eid = record_identity(event, "edition_id")
-        require(eid not in identities, "Repeated Edition ID in Signed season")
-        identities.add(eid)
+        require(eid not in edition_weeks, "Repeated Edition ID in Signed season")
         require(positive_integer(event.get("week"), allow_zero=False)
                 and event["week"] <= row["weeks_per_season"],
                 "Completed Edition has no valid season week")
+        edition_weeks[eid] = event["week"]
         record_identity(event, "source_tournament_fingerprint")
         winner, runner = event.get("champion_player_id"), event.get("finalist_player_id")
         # v2 multi-group events legitimately have no single champion/finalist.
@@ -102,6 +140,22 @@ def inspect_season(row: dict, index: int, fingerprint: str) -> dict:
                     and winner != runner, "Signed Edition has invalid final identities")
             champion_count += 1
             finalist_count += 1
+
+    edition_evidence = {}
+    if expected is not None:
+        width, season_label, expected_weeks = expected
+        label = f"S{index + 1}"
+        require(row.get("season_label") == season_label,
+                f"{label} Signed season label differs from the expected Edition plan")
+        require(row["weeks_per_season"] == width,
+                f"{label} Signed season width differs from the expected Edition plan")
+        missing = sorted(expected_weeks.keys() - edition_weeks.keys())
+        require(not missing, f"{label} missing expected confirmed Editions: {', '.join(missing)}")
+        for edition_id, week in expected_weeks.items():
+            require(edition_weeks[edition_id] == week,
+                    f"{label} Edition {edition_id} confirmed at Week {edition_weeks[edition_id]}, "
+                    f"expected Week {week}")
+        edition_evidence["expected_editions_verified"] = len(expected_weeks)
 
     countries = items(row.get("countries"), "Signed country totals")
     players = items(row.get("players"), "Signed player totals")
@@ -137,12 +191,14 @@ def inspect_season(row: dict, index: int, fingerprint: str) -> dict:
                                       for c in summary["country"].values()),
         "last_week_ranking_fingerprint": last["source_fingerprint"],
         "aggregates": summary,
+        **edition_evidence,
     }
 
 
 def audit_signed_seasons(
     read: Callable[[str], dict], *, run_id: str, branch_id: str,
     required_seasons: int = 50, minimum_completed_editions: int = 80,
+    expected_editions: dict | None = None,
 ) -> dict:
     """Read-only acceptance facts; source/HEAD must remain identical throughout.
 
@@ -156,6 +212,11 @@ def audit_signed_seasons(
             "Required completed season count must be positive")
     require(positive_integer(minimum_completed_editions),
             "Minimum completed Editions must be nonnegative")
+    expected_plan = []
+    if expected_editions is not None:
+        expected_plan = expected_edition_weeks(
+            expected_editions, required_seasons, minimum_completed_editions,
+        )
     root = ("/admin/runs/" + quote(run_id, safe="")
             + "/branches/" + quote(branch_id, safe="") + "/calendar-tour")
     records_path = root + "/records"
@@ -199,7 +260,10 @@ def audit_signed_seasons(
                 and report.get("saved_head_revision_id") == head
                 and report.get("comparison") is None,
                 "Season comparison comes from another Saved Run/Branch/HEAD")
-        data = inspect_season(report.get("selected"), index, fingerprint)
+        data = inspect_season(
+            report.get("selected"), index, fingerprint,
+            expected=expected_plan[index] if index < len(expected_plan) else None,
+        )
         require(source.get("boundary_command_id") == data["signed_boundary_command_id"]
                 and source.get("completed_edition_count") == data["completed_edition_count"]
                 and source.get("published_ranking_fingerprint")
@@ -256,7 +320,8 @@ def audit_signed_seasons(
         "observed_completed_editions_all_seasons": records["completed_edition_count"],
         "season_evidence": evidence,
         "limitations": [
-            "All completed Editions, not necessarily 80 World Tour Editions by category",
+            "Expected Edition plan is caller-supplied. Tour category needs independent verification"
+            if expected_plan else "All completed Editions, not necessarily 80 World Tour Editions by category",
             "No 1000-player initial historical cohort verification",
             "No scientific realism validation or 50-season numerical stability proof",
             "No Windows/browser, archive recovery, full suite or security clearance",
@@ -298,22 +363,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--branch", required=True, help="Exact signed Branch ID")
     parser.add_argument("--required-seasons", type=int, default=50)
     parser.add_argument("--minimum-completed-editions", type=int, default=80)
+    parser.add_argument("--expected-editions", type=Path,
+                        help="JSON plan of expected Edition identities and weeks by season")
     parser.add_argument("--timeout", type=float, default=30.0)
     parser.add_argument("--output", type=Path, default=None,
                         help="Optional path for machine-readable evidence JSON")
     args = parser.parse_args(argv)
     try:
+        expected = None
+        if args.expected_editions is not None:
+            expected = json.loads(args.expected_editions.read_text(encoding="utf-8"))
+            require(type(expected) is dict, "Expected Edition plan must be a JSON object")
         result = audit_signed_seasons(
             http_reader(args.base_url, args.timeout), run_id=args.run,
             branch_id=args.branch, required_seasons=args.required_seasons,
-            minimum_completed_editions=args.minimum_completed_editions,
+            minimum_completed_editions=args.minimum_completed_editions, expected_editions=expected,
         )
         data = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
         if args.output is not None:
             args.output.write_text(data, encoding="utf-8")
         print(data, end="")
         return 0
-    except (EvidenceFailure, ValueError) as exc:
+    except (OSError, ValueError) as exc:
         print(json.dumps({
             "schema_version": "native_signed_season_evidence.v1",
             "status": "FAIL",

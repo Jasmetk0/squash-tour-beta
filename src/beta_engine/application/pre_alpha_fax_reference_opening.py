@@ -7,6 +7,7 @@ from beta_engine.application.calendar_package_run_adapter import (
     CalendarPackageRunAdapter,
     RunCalendarProjection,
 )
+from beta_engine.application.pre_alpha_fax_reference_finals import guard_finals_bootstrap
 from beta_engine.domain.rankings.official import RankingWeek
 from beta_engine.domain.run_packages import (
     CanonicalPackageDocument,
@@ -94,6 +95,7 @@ def guard_current_week_bootstrap(
     state: RunPackageState, package_id: str, projection: RunCalendarProjection, week: RankingWeek,
 ) -> None:
     """A current-week bulk operation cannot authenticate pre-start history."""
+    guard_finals_bootstrap(projection.calendar.events, week)
     plan = opening_plan_for(state, package_id)
     if plan is None:
         return

@@ -172,7 +172,7 @@ def adopt_saved_draw(repository, ctx, state, command, *, replay_plan=None):
         or (not isinstance(notice, PrestartWeek) and notice.ordinal <= cp.week.ordinal)
         or (
             week.ordinal == cp.week.ordinal
-            and binding.schedule.qualification[0] <= state.slot_cursor
+            and binding.schedule.first_slot <= state.slot_cursor
         )
     ):
         raise ValueError(
@@ -213,7 +213,7 @@ def edition_from_saved_plan(plan, binding, week, notice, command_id):
         name=event.event_name,
         week=week,
         announcement_week=notice,
-        start_slot=binding.schedule.qualification[0],
+        start_slot=binding.schedule.first_slot,
         main_entrant_count=event.main_draw_size,
         ranked=ranked,
         point_table=saved_ranked_point_table(event) if ranked else {},

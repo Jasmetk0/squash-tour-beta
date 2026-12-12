@@ -268,6 +268,52 @@ def build_fax_reference_bracket_topology(
     )
 
 
+def build_fax_finals_bracket_topology(event: SeasonCalendarEvent) -> FaxReferenceBracketTopology:
+    """Structural Main bracket for the reviewed, ranked FAX Finals fixture."""
+    plan = event.event_level_overrides.get("fax_reference_finals")
+    if (
+        not isinstance(plan, dict)
+        or plan.get("schema_version") != "fax_reference_finals.v1"
+        or plan.get("format") != "knockout"
+        or plan.get("finals_event_id") != event.event_id
+        or plan.get("season") != event.season
+        or plan.get("play_week") != event.season_week
+        or plan.get("capacity") != event.main_draw_size
+        or plan.get("ranking_points_table") != event.ranking_points_table
+        or event.template_id != "fax_reference_finals_v1"
+        or event.category != "FINALS"
+        or event.tour_level != "WORLD_TOUR"
+        or event.is_world_tour is not True
+        or event.is_elite_tour
+        or event.ranking_status != "ranked"
+        or event.ranking_configuration_legacy
+        or event.event_level_overrides.get("pre_alpha_release_fixture") is not True
+        or not event.calendar_fingerprint
+        or event.main_draw_size not in (4, 8, 16, 32)
+        or any((event.qualification_draw_size, event.qualifier_spots, event.wild_cards, event.byes))
+    ):
+        raise ValueError("Main-only geometry requires the exact reviewed FAX Finals source")
+
+    capacity = event.main_draw_size
+    main = FaxMainBracketGeometry(
+        source_main_entrants=capacity,
+        bracket_capacity=capacity,
+        direct_main_slots=capacity,
+        wild_card_slots=0,
+        qualifier_placeholder_ids=(),
+        unplaced_byes=0,
+        nodes=_build_nodes(event.event_id, "main", capacity),
+    )
+    return FaxReferenceBracketTopology(
+        source_event_id=event.event_id,
+        source_template_id=event.template_id,
+        source_calendar_fingerprint=event.calendar_fingerprint,
+        source_event_fingerprint=canonical_hash(event.model_dump(mode="json")),
+        main=main,
+        qualification_sections=(),
+    )
+
+
 def summarise_fax_reference_geometries(
     events: tuple[SeasonCalendarEvent, ...] | list[SeasonCalendarEvent],
 ) -> dict:

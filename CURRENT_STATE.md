@@ -1,3 +1,37 @@
+# Manual-pair browser evidence — 11 December 2026 (unmerged candidate)
+
+The next acceptance slice is stacked on #2078 at
+`286f2aa9e353f84a1fa541a8447f08a3966c625d`, initially over `buuk 3757ea4f`.
+The candidate also integrates `buuk 8d86164` (#2068's fork-player inventory).
+It repeats the original bootstrap at the candidate SHA and captures the actual
+Admin manual-player path using isolated production HTTP/SQLite and Chromium.
+Diagnostic completion remains separate from the blocked browser acceptance row;
+only exact runtime evidence can establish the current route's blocker. Match,
+Save and restart are not inferred from a failed player-adoption path.
+
+Production authoring/application work belongs to the adjacent #2081 owner.
+The current FAX preparation #2075/#2080 still requires shared pre-start evidence.
+See [execution, status semantics and handoff](docs/MANUAL_PAIR_BROWSER_DIAGNOSTIC.md).
+Actual results remain attached to their exact workflow head and artifacts.
+
+# Internal pre-alpha acceptance tooling — 11 December 2026 (unmerged candidate)
+
+This acceptance track starts from `buuk b23afeb8f98c57fa02907094b2f16fa046cfddc5`.
+`tools/run_internal_acceptance.py` keeps the complete required matrix while
+running a selected bounded layer. The first layer combines the unchanged frozen
+Windows desktop check with a separate real HTTP/SQLite manual-pair, actual-match,
+explicit Save, new-process restart and history/replay chain. Exact candidate SHA,
+input/configuration and hashed evidence are retained per attempt. Its isolated
+workflow repeats the layer twice; source and result validation tests stay focused.
+
+The matrix retains pending/blocked W30, imported ATP/eight Slams, FAX reference
+and 25-season endurance, complete regression including delegated long seasons,
+calendar boundaries, history/export/recovery and reference Windows measurement.
+Source HTTP success does not claim manual-pair Chromium or frozen-match coverage.
+Release approval remains false. Runtime results belong to the exact workflow head
+and artifacts; no pass or merge is asserted by this checkpoint.
+See [execution, evidence and next layers](docs/INTERNAL_PRE_ALPHA_ACCEPTANCE.md).
+
 # Copied FAX opening 001 and 002 — draft
 
 The [opt-in HTTP path](docs/FAX_OPENING_PAIR.md) produces weekly v87 evidence,
@@ -63,6 +97,35 @@ The owner approved [pre-start timing](tests/support/fax_reference_opening_v1.jso
 for both test Editions. Historical publication, Turn Pro and automated Entry
 validation still need shared implementation.
 The copy has no played Editions or signed season yet.
+
+# FAX test Finals — 12 December 2026 (Draft #2084 over #2080)
+
+The [optional Calendar](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md) keeps 001–079
+and replaces 080 with W61 Finals. The Saved copy checks every planned ID and
+week, including the planned Finals announcement in W60. Its actual publication
+still needs the shared native path. Synthetic Race inputs produce both v10
+and v11 SQLite Draws, covering both a decline and successive withdrawals of
+the top seed and his replacement. The verifier reconstructs selection from
+the Race and direct winners, then replays every offer and decision. The isolated
+[Tournament Lab check](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md#both-restored-draws-in-tournament-lab)
+plays seven matches per Draw and repeats them after restoring the serialized
+component in a separate SQLite database. It checks
+the S2 W1 and W2 ranking candidates against a full synthetic Best 15 history.
+Lab results never enter the Run.
+The [read-only standings](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md#inspect-a-published-race-on-a-saved-native-copy)
+use confirmed native awards and the Saved publication roster. The native
+opening depends on #2098. The W61 verifier compares both the initial
+and reopened W60 standings with the frozen source of the Draw.
+The native Saved FAX path still requires Qualification. The input profile
+reports `FAX_FINALS_MAIN_ONLY_UNSUPPORTED` independently of the W1 restriction.
+The [verification commands](docs/PRE_ALPHA_FAX_REFERENCE_FINALS.md#run-exact-w61-verification-after-shared-adoption)
+require an already adopted v10 or v11 checkpoint. After the S2 W2 restart
+the verifier rechecks the frozen field in four Saved revisions and compares
+the signed season's player awards, appearances and closing ranking with the
+Tour evidence. A separate W4 HTTP control
+plays seven matches, confirms once under retry, saves, restarts, checks eight
+S2 W1 awards, replays all matches and checks S2 W2 for duplicates.
+Native W61 Finals and the full reference season remain unplayed.
 
 # Engine resilience V3 — 10 December 2026 (unmerged candidate, stacked on #2041)
 

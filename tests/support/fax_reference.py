@@ -37,6 +37,11 @@ def fax_opening_plan() -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def fax_finals_plan() -> dict:
+    path = Path(__file__).with_name("fax_reference_finals_v1.json")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def _canonical_bytes(root: Path) -> bytes:
     normalized: dict[str, object] = {
         name: json.loads((root / name).read_text(encoding="utf-8"))

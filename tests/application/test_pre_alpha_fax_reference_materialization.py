@@ -463,7 +463,8 @@ def test_opening_history_guard_follows_the_pair_without_blocking_other_weeks():
     state = SimpleNamespace(package_versions=(original, edited))
     moved = SimpleNamespace(event_id=plan["edition_ids"][0], season_week=2)
     other = SimpleNamespace(event_id="FAX-ACCEPT-WT-004", season_week=3)
-    projection = SimpleNamespace(calendar=SimpleNamespace(events=(moved, other)))
+    finals = SimpleNamespace(event_id="FAX-ACCEPT-WT-FINALS", season_week=61)
+    projection = SimpleNamespace(calendar=SimpleNamespace(events=(moved, other, finals)))
 
     def check(week):
         guard_current_week_bootstrap(state, package_id, projection, RankingWeek(season_index=0, week=week))
@@ -472,6 +473,8 @@ def test_opening_history_guard_follows_the_pair_without_blocking_other_weeks():
         with pytest.raises(ValueError, match="FAX_PRESTART_EVIDENCE_REQUIRED"):
             check(week)
     check(3)
+    with pytest.raises(ValueError, match="FAX_FINALS_RACE_REQUIRED"):
+        check(61)
     plan["draw_year_week"] = 37
     with pytest.raises(ValueError, match="exact owner-reviewed"):
         check(1)

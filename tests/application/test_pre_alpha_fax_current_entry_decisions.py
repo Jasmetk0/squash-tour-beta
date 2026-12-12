@@ -149,3 +149,34 @@ def test_current_entry_bootstrap_refuses_non_entry_position() -> None:
 
     with pytest.raises(ValueError, match="current authoritative slot to be Entry"):
         service.preview(run_id="run", branch_id="branch")
+
+
+@pytest.mark.parametrize("event_id", ["FAX-ACCEPT-WT-FINALS", "renamed-finals"])
+def test_w61_finals_never_reach_ordinary_entry_preview_or_commit(monkeypatch, event_id):
+    import beta_engine.application.pre_alpha_fax_current_entry_decisions as module
+
+    event = SimpleNamespace(
+        season_week=61, event_id=event_id, category="FINALS", tour_level="WORLD_TOUR",
+    )
+    projection = SimpleNamespace(calendar=SimpleNamespace(events=(event,)))
+    monkeypatch.setattr(module, "get_run_package_state", lambda *a, **kw: SimpleNamespace(package_versions=()))
+    monkeypatch.setattr(
+        module.CalendarPackageRunAdapter, "project_calendar",
+        staticmethod(lambda *a, **kw: projection),
+    )
+    driver = _Driver()
+    position = driver.position(run_id="run", branch_id="branch")
+    position.current_week = RankingWeek(season_index=0, week=61)
+    driver.position = lambda **kwargs: position
+    service = PreAlphaFaxCurrentEntryDecisionService(driver)
+    with pytest.raises(ValueError, match="FAX_FINALS_RACE_REQUIRED"):
+        service.preview(run_id="run", branch_id="branch")
+    with pytest.raises(ValueError, match="FAX_FINALS_RACE_REQUIRED"):
+        service.apply(
+            run_id="run", branch_id="branch",
+            request=PreAlphaFaxCurrentEntryDecisionApplyRequest(
+                command_id="ordinary-entry-denied", expected_preview_fingerprint="e" * 64,
+            ),
+        )
+    assert driver.preview_calls == driver.commit_calls == []
+    assert not driver.persisted

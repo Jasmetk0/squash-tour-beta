@@ -106,12 +106,13 @@ def fixture():
     }
 
 
-def run(table, *, read=None, required=2, minimum=1):
+def run(table, *, read=None, required=2, minimum=1, expected_editions=None):
     def fetch(path):
         return deepcopy(table[path])
     return audit_signed_seasons(
         read or fetch, run_id="run", branch_id="branch",
         required_seasons=required, minimum_completed_editions=minimum,
+        expected_editions=expected_editions,
     )
 
 
@@ -142,6 +143,77 @@ def test_in_progress_season_cannot_be_fabricated_from_two_closed_seasons():
 def test_80_planned_is_not_80_confirmed_and_minimum_is_a_real_gate():
     with pytest.raises(EvidenceFailure, match="actually confirmed Editions"):
         run(fixture(), minimum=80)
+
+
+def edition_plan():
+    return {
+        "weeks_per_season": 4,
+        "seasons": [
+            {"season_label": f"S{index + 1}", "editions": [{"edition_id": f"cup-{index}", "week": 3}]}
+            for index in range(2)
+        ],
+    }
+
+
+def test_expected_editions_must_be_confirmed_in_their_planned_weeks():
+    table = fixture()
+    plan = edition_plan()
+    result = run(table, expected_editions=plan)
+    assert [row["expected_editions_verified"] for row in result["season_evidence"]] == [1, 1]
+
+    played = table[ROOT + "/seasons/0"]["selected"]["editions"][0]
+    played["edition_id"] = "unrelated-cup"
+    assert run(table)["observed_completed_editions_all_seasons"] == 2
+    with pytest.raises(EvidenceFailure, match="missing expected confirmed Editions: cup-0"):
+        run(table, expected_editions=plan)
+
+    played.update(edition_id="cup-0", week=2)
+    with pytest.raises(EvidenceFailure, match="cup-0 confirmed at Week 2, expected Week 3"):
+        run(table, expected_editions=plan)
+
+
+@pytest.mark.parametrize("change,reason", [
+    (lambda plan: plan["seasons"].pop(), "cover every required season"),
+    (lambda plan: plan["seasons"][0]["editions"].clear(), "too few expected Editions"),
+    (lambda plan: plan["seasons"][0]["editions"].extend([{"edition_id": "cup-0", "week": 3}]),
+     "repeats expected Edition"),
+    (lambda plan: plan["seasons"][0]["editions"][0].update(week=True), "invalid week"),
+    (lambda plan: plan["seasons"][0].update(season_label="wrong year"), "Signed season label differs"),
+    (lambda plan: plan.update(weeks_per_season=5), "Signed season width differs"),
+])
+def test_invalid_or_incompatible_edition_plan_cannot_pass(change, reason):
+    plan = edition_plan()
+    change(plan)
+    with pytest.raises(EvidenceFailure, match=reason):
+        run(fixture(), expected_editions=plan)
+
+
+def test_cli_checks_edition_plan_before_writing_evidence(tmp_path, monkeypatch):
+    plan = tmp_path / "edition-plan.json"
+    output = tmp_path / "evidence.json"
+    plan.write_text(json.dumps(edition_plan()), encoding="utf-8")
+    table = fixture()
+    monkeypatch.setattr("tools.audit_native_signed_seasons.http_reader", lambda *_: table.__getitem__)
+    command = [
+        "--run", "run", "--branch", "branch", "--required-seasons", "2",
+        "--minimum-completed-editions", "1", "--expected-editions", str(plan),
+        "--output", str(output),
+    ]
+    assert main(command) == 0
+    evidence = json.loads(output.read_text(encoding="utf-8"))
+    assert [row["expected_editions_verified"] for row in evidence["season_evidence"]] == [1, 1]
+
+    output.unlink()
+    table[ROOT + "/seasons/0"]["selected"]["editions"][0]["edition_id"] = "unrelated-cup"
+    assert main(command) == 1
+    assert not output.exists()
+
+
+def test_cli_rejects_an_explicit_null_edition_plan(tmp_path, capsys):
+    plan = tmp_path / "edition-plan.json"
+    plan.write_text("null", encoding="utf-8")
+    assert main(["--run", "r", "--branch", "b", "--expected-editions", str(plan)]) == 1
+    assert "Expected Edition plan must be a JSON object" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("change,reason", [

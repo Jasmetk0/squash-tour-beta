@@ -158,3 +158,26 @@ def build_world_tour_finals_race_snapshot(
                 "message": str(exc),
             },
         ) from exc
+
+
+@router.get("/{target_season_index}/fax-standings")
+def inspect_saved_fax_standings(
+    run_id: str,
+    branch_id: str,
+    target_season_index: int,
+    expected_revision_id: str,
+    week: int,
+    runtime: Annotated[ApiRuntime, Depends(get_runtime)],
+) -> dict:
+    """Read the FAX test copy at a Saved publication. Never create Race or field authority."""
+    from beta_engine.application.pre_alpha_fax_native_finals_race import saved_fax_standings
+
+    try:
+        return saved_fax_standings(
+            runtime.repository, run_id=run_id, branch_id=branch_id, target_season_index=target_season_index,
+            expected_revision_id=expected_revision_id, week=week,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Saved FAX Tour source not found") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc

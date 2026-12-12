@@ -23,6 +23,7 @@ from beta_engine.domain.tournaments.draw_input_authority import (
     TournamentDrawInputAuthority,
 )
 from beta_engine.domain.tournaments.fax_reference_player_draw import (
+    FINALS_DRAW_INPUT_VERSIONS,
     FaxReferencePlayerDraw,
 )
 from beta_engine.infrastructure.db.repositories import (
@@ -203,13 +204,25 @@ def read_saved_fax_draw(payload, *, run_id, branch_id, season, event_id):
         return saved_opening_draw(packages, calendar, event)
     if inputs is None or draw is None:
         raise ValueError("Manual Save of canonical Draw Input and Draw is required")
+    draw_input = TournamentDrawInputAuthority.model_validate_json(inputs["payload_json"])
+    finals = draw_input.schema_version in FINALS_DRAW_INPUT_VERSIONS
+    if finals:
+        from beta_engine.application.saved_fax_finals_draw_source import (
+            validate_saved_fax_finals_draw_source,
+        )
+
+        validate_saved_fax_finals_draw_source(
+            component, inputs, draw_input,
+            event=event, calendar_content_fingerprint=calendar.content_fingerprint,
+        )
     source = FaxReferencePlayerDraw(
+        schema_version=(
+            "fax_reference_player_draw.v2" if finals else "fax_reference_player_draw.v1"
+        ),
         run_package_state_fingerprint=packages.fingerprint,
         calendar_projection_fingerprint=calendar.fingerprint,
         source_event=event,
-        draw_input=TournamentDrawInputAuthority.model_validate_json(
-            inputs["payload_json"]
-        ),
+        draw_input=draw_input,
         draw=TournamentDrawAuthority.model_validate_json(draw["payload_json"]),
     )
     return source

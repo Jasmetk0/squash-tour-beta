@@ -25,6 +25,10 @@ from beta_engine.application.pre_alpha_fax_acceptance_profile import (
     PreAlphaFaxAcceptanceProfile,
     PreAlphaFaxAcceptanceProfileService,
 )
+from beta_engine.application.pre_alpha_fax_reference_finals import (
+    FINALS_NATIVE_BLOCKER,
+    FaxReferenceFinalsPlan,
+)
 from beta_engine.application.pre_alpha_fax_reference_opening import (
     OPENING_BLOCKER,
     with_opening_plan,
@@ -51,7 +55,8 @@ from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 
 class CalendarDocumentSource(Protocol):
     def build_document(
-        self, season: str, *, source_version: int = 1
+        self, season: str, *, source_version: int = 1,
+        finals_plan: FaxReferenceFinalsPlan | None = None,
     ) -> CanonicalPackageDocument: ...
 
 
@@ -69,6 +74,7 @@ class PreAlphaFaxReferenceRequest(BaseModel):
     best_n: int = Field(default=15, ge=1)
     automatic_retirement_age: int = Field(default=46, ge=16, le=120)
 
+    finals_plan: FaxReferenceFinalsPlan | None = None
     opening_plan: dict[str, JsonValue] | None = None
     opening_mode: Literal["native_v87.v1"] | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -80,6 +86,8 @@ class PreAlphaFaxReferenceRequest(BaseModel):
         result = handler(self)
         if self.opening_plan is None:
             result.pop("opening_plan", None)
+        if self.finals_plan is None:
+            result.pop("finals_plan", None)
         return result
 
     @model_validator(mode="after")
@@ -164,7 +172,14 @@ class PreAlphaFaxReferenceMaterializationService:
         self, request: PreAlphaFaxReferenceRequest
     ) -> tuple[CanonicalPackageDocument, CanonicalPackageDocument]:
         world = self.world_adapter.build_document(request.world_package_id)
-        calendar = self.calendar_adapter.build_document(request.season)
+        if request.finals_plan is None:
+            calendar = self.calendar_adapter.build_document(request.season)
+        else:
+            if world.package_id != "official_fax_world" or world.source_version != 1:
+                raise ValueError("The test Finals plan requires the copied FAX V1 World")
+            calendar = self.calendar_adapter.build_document(
+                request.season, finals_plan=request.finals_plan,
+            )
         return world, with_opening_plan(world, calendar, request.opening_plan)
 
     @staticmethod
@@ -398,12 +413,14 @@ class PreAlphaFaxReferenceMaterializationService:
         acceptance = PreAlphaFaxAcceptanceProfileService(
             self.repository._session_factory
         ).inspect(run_id=run.run_id, branch_id=branch_id)
-        # Storing an approved schedule is allowed before its sporting history
-        # exists. Only this exact, expected blocker permits a blocked copy.
+        # A reviewed test schedule can be saved before it is playable.
+        # Require exactly the expected blockers for the selected plans.
         errors = [issue.code for issue in acceptance.issues if issue.severity == "error"]
         expected = [OPENING_BLOCKER] if command.request.opening_plan is not None else []
+        if command.request.finals_plan is not None:
+            expected.append(FINALS_NATIVE_BLOCKER)
         if errors != expected:
-            blockers = ", ".join(errors) or "missing opening plan restriction"
+            blockers = ", ".join(errors) or "missing plan restriction"
             raise ValueError(
                 "Materialized copied-FAX Run failed its own long-acceptance input gate: "
                 + blockers

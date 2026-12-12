@@ -46,7 +46,7 @@
 | `bastad` | Båstad | Båstad | World Series | 1992-07-06 – 1992-07-12 | @@STATUS:bastad@@ |
 | `gstaad` | Gstaad | Gstaad | World Series | 1992-07-06 – 1992-07-12 | @@STATUS:gstaad@@ |
 | `newport` | Newport | Newport | World Series | 1992-07-06 – 1992-07-12 | @@STATUS:newport@@ |
-| `stuttgart` | Stuttgart | Stuttgart | Championship Series | 1992-07-13 – 1992-07-19 | @@STATUS:stuttgart@@ |
+| `stuttgart` | [Stuttgart Outdoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#stuttgart-outdoor-1992) | Stuttgart | Championship Series | 1992-07-13 – 1992-07-19 | @@STATUS:stuttgart@@ |
 | `washington` | Washington | Washington | Championship Series | 1992-07-13 – 1992-07-19 | @@STATUS:washington@@ |
 | `belgrade_2012` | Hilversum | Hilversum | World Series | 1992-07-20 – 1992-07-26 | @@STATUS:belgrade_2012@@ |
 | `canadian_open` | Toronto | Toronto | Championship Series Single Week | 1992-07-20 – 1992-07-26 | @@STATUS:canadian_open@@ |
@@ -66,11 +66,11 @@
 | `brisbane_autumn_1992` | Brisbane | Brisbane | World Series | 1992-09-28 – 1992-10-04 | @@STATUS:brisbane_autumn_1992@@ |
 | `palermo` | Palermo | Palermo | World Series | 1992-09-28 – 1992-10-04 | @@STATUS:palermo@@ |
 | `athens_1994` | Athens | Athens | World Series | 1992-10-05 – 1992-10-11 | @@STATUS:athens_1994@@ |
-| `sydney_indoor_1994` | Sydney | Sydney | Championship Series | 1992-10-05 – 1992-10-11 | @@STATUS:sydney_indoor_1994@@ |
+| `sydney_indoor_1994` | [Sydney Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#sydney-indoor-1992) | Sydney | Championship Series | 1992-10-05 – 1992-10-11 | @@STATUS:sydney_indoor_1994@@ |
 | `toulouse_2000` | Toulouse | Toulouse | World Series | 1992-10-05 – 1992-10-11 | @@STATUS:toulouse_2000@@ |
 | `bolzano_1993` | Bolzano | Bolzano | World Series | 1992-10-12 – 1992-10-18 | @@STATUS:bolzano_1993@@ |
 | `tel_aviv_1996` | Tel Aviv | Tel Aviv | World Series | 1992-10-12 – 1992-10-18 | @@STATUS:tel_aviv_1996@@ |
-| `tokyo_indoor_1995` | Tokyo | Tokyo | Championship Series | 1992-10-12 – 1992-10-18 | @@STATUS:tokyo_indoor_1995@@ |
+| `tokyo_indoor_1995` | [Tokyo Indoor](REAL_TENNIS_TOURNAMENT_REGISTER.md#tokyo-indoor-1992) | Tokyo | Championship Series | 1992-10-12 – 1992-10-18 | @@STATUS:tokyo_indoor_1995@@ |
 | `montpellier` | Lyon | Lyon | World Series | 1992-10-19 – 1992-10-25 | @@STATUS:montpellier@@ |
 | `taipei_1992` | Taipei | Taipei | World Series | 1992-10-19 – 1992-10-25 | @@STATUS:taipei_1992@@ |
 | `vienna` | Vienna | Vienna | World Series | 1992-10-19 – 1992-10-25 | @@STATUS:vienna@@ |

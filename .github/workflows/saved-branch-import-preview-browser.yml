@@ -206,6 +206,7 @@ jobs:
           echo "$RUNNER_TEMP/native-coverage-venv/bin" >> "$GITHUB_PATH"
       - name: Author and independently reopen a real ranked native Run
         run: |
+          mkdir -p work
           GITHUB_EVENT_NAME=run_restore_native_coverage_acceptance \
             timeout --signal=TERM --kill-after=10s 22m \
             python -m pytest tests/api/test_run_archive_native_coverage_api.py \

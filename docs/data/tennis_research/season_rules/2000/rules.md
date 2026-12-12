@@ -8,7 +8,7 @@
 | 3. Body | Nové kategorické sazby, GS W 200 Race / 1000 Entry, TMS 100/500; viz [points.md](points.md). | D Race S5/S9, N Entry S7/S8 |
 | 4. Bonusy a povinné výsledky | Konec bonusu za porážku soupeře; 4 GS + 9 TMS pro způsobilé hráče, dalších 5 výsledků. Q bonus je odlišný od zrušeného bonusu za soupeře. | D S1/S2/S9, N podmínky S7 |
 | 5. Platnost | Race kalendářní rok, Entry 52 týdnů. Převod starých bodů na 80 % podle S7, nikoli primárně ověřen. | D S1/S2/S6; N S7/S8 |
-| 6. Finals/Race | Lisabon 28.11.–3.12., 8 slotů, dvě skupiny, SF/F. Top 7 Race k 27.11., GS výjimka oznámena 8.9.; přesné pořadí při více GS vítězích a případný top20 limit N. | D S5/S10/S11/S12; N výjimky |
+| 6. Finals/Race | Lisabon 28.11.–3.12., 8 slotů, dvě skupiny, SF/F. Top 7 Race k 27.11., GS výjimka oznámena 8. 9. V listopadu byli všichni čtyři různí vítězové v první osmičce [S22,S23]. Postup při více vítězích mimo ni a případný limit Top 20 zůstávají N. | D S5/S10/S11/S12; N výjimky |
 | 7. Entry | Rolling Entry je určující pro přijetí a nasazení; Race není jejich univerzální náhradou. Uzávěrky, cutoff a seznam priorit N. | D S2/S6, N detail |
 | 8. Vstupy | WC/Q/LL v archivním Wimbledon lose; DA/SE/PR normativní kvóty, lhůty a výjimky N. | D S13, N detail |
 | 9. Losování | Wimbledon MD128, 16 seedů. Kandidátní BYE bodová výjimka: při první hrané prohře body prvního kola. | D S13; N S7/S8, D Race příklad pravidla S5 |

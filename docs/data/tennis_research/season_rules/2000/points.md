@@ -54,7 +54,7 @@ OH bronz +50 (205), ne samostatné SF body navíc bez medaile. N S7/S8. Tabulkov
 N S7/S8; S8 dodává 37.5K+H 55/38/24/13/5/1 Q2, S7 55-point třídu datuje až 2007, R účinnost. S7 uvádí neslučitelný obecný štítek minimum $25K vedle Futures $10K/$15K; detail matice zachován, minimum neaplikovat. Futures Q a QR=0 dle S7. Satellite circuit 32-draw CP 21/15/10/6/3/1, Masters 31/23/16/10/5/1, Q bonus 1 a Q prohra 0.5. N S7. Pořadí 1./2. bonusy 25K 6/3, 25K+H/50K 8/4, 50K+H/75K 10/5. S8 uvádí plný bonus pro každého při shodě, N. Převod CP→ATP nová matice v S7 ř.125+, není totožná s 1993–99; úplná extrakce a zaokrouhlení N. Nižší okruhy v Race tabulce S5 nejsou; O vyloučení, N přesná norma.
 
 ## TMC
-D S5/S11/S12: Race 20/RR výhru, +40 SF, +50 F, maximum 150. Entry 100/+200/+250, maximum 750 (N S7/S8, kontrola S17). D skutečné prize money, 90K účast výslovně v S11:
+D S5/S11/S12: Race 20/RR výhru, +40 SF, +50 F, maximum 150. O Entry 100/+200/+250, maximum 750. Rekonstrukce S7/S8 souhlasí s [kontrolou výpisu k 4. 12.](ranking_algorithm.md) proti průběžným stavům S17 [S18,S24]. Podmínky bodování při výměně a původní normativní tabulka zůstávají N. D skutečné prize money, 90K účast výslovně v S11:
 | Výsledek | RR výhry | Race body | USD |
 |---|---:|---:|---:|
 | W | 2 | 130 | 1400000 |

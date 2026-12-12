@@ -60,7 +60,7 @@ Audit vychází z [`buuk fbf88d90`](https://github.com/Jasmetk0/squash-tour-beta
 | Vrstva | Doložený výsledek |
 | --- | --- |
 | Rešeršní registr | [#1919](https://github.com/Jasmetk0/squash-tour-beta/pull/1919) na `c1e8a67f` obsahuje 313 profilů, z toho 293 HOTOVO a 20 ROZPRACOVÁNO ([validace](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46645001656)). Větev #1919 čeká na merge do `buuk`. Součet s 33 sezonními Drafty je 2 553 různých klíčů (ročník, série). Drafty přidávají 2 240 klíčů a mění dva stávající profily roku 2022. |
-| Ročníky pro pre-alphu | [1990](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47556529746) (#2012, `4a6a5e18`) má 79/79 profilů a [1991](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47557036202) (#2011, `95afb276`) 80/80. V obou je každý profil ROZPRACOVÁNO. U všech osmi Grand Slamů zůstávají otevřené nominální termíny a okna kol, vstup, dobová pravidla i body (T/H/E/R/B). Pro ročníky 1990–1991 audit nedoložil schválený produkční převod. |
+| Ročníky pro pre-alphu | [1990](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47556529746) (#2012, `4a6a5e18`) má 79/79 profilů a [1991](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47557036202) (#2011, `95afb276`) 80/80. V obou je každý profil ROZPRACOVÁNO. V tomto starším snímku byly u všech osmi Grand Slamů otevřené T/H/E/R/B. Pro US Open 1990 viz pozdější revizi níže. Pro ročníky 1990–1991 audit nedoložil schválený produkční převod. |
 | Podpůrné podklady | [#1891](https://github.com/Jasmetk0/squash-tour-beta/pull/1891) pokrývá 75 výskytů ATP Tour 1990 a má testovací průchod Frankfurtu. [#1904](https://github.com/Jasmetk0/squash-tour-beta/pull/1904) a [#1906](https://github.com/Jasmetk0/squash-tour-beta/pull/1906) pokrývají plošně roky 1991–2019 a samostatně detail roku 2019. [#1903](https://github.com/Jasmetk0/squash-tour-beta/pull/1903) drží oddělenou inventuru Grand Slamů a výzkumný kandidát AO 2025. Pravidla v #2027, #2028 a #2030 jsou podpůrné. ITF a další okruhy (#2026) a Challenger (#2029) jsou mimo produkční rozsah Masteru v90. |
 | Uložené zdroje a plán | Na `buuk` funguje práce s historickým ATP Tour zdrojem, uloženým náhledem kalendáře a moderními sportovními profily (#1763, #1888, #1926). [Průvodce #1877](https://github.com/Jasmetk0/squash-tour-beta/pull/1877) je otevřený. [Chromium](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46050413638) na `6da569c5` proti `29784d51` prošlo od vytvoření ATP Earth Runu přes explicitní Save Earth a Tour po W52 náhled Dallasu. Společný setup ATP Tour + Grand Slamy a ověření proti aktuálnímu základu zůstávají otevřené. |
 | Skutečná hra a obnova | Sloučený [#1763](https://github.com/Jasmetk0/squash-tour-beta/pull/1763) (`948d7306`) uvádí reálné HTTP/SQLite průchody ATP Finals a Next Gen 2025, každý s 15 zápasy, body podle formátu, Save a restartem. [Draft #1894](https://github.com/Jasmetk0/squash-tour-beta/pull/1894) uvádí na `09255b76` skutečných 12 Q a 31 Main zápasů Dallasu, publikaci bodů W07, Save a obnovení. Nativní knockout z tohoto Draftu čeká na integraci sdíleného runtime, Fast CI na tomto commitu skončilo chybou. Otevřená zůstává celá akceptační cesta 1990 → 1991 → W01 1992. |
@@ -73,7 +73,7 @@ Tennis Australia eviduje [program Adelaide 1990, 2012.219](https://victoriancoll
 
 ## Kontrola vazeb a vstupů 12. prosince 2026
 
-Výchozí [buuk `674e17ef`](https://github.com/Jasmetk0/squash-tour-beta/commit/674e17efc7ad745eba161169dca327fdcbaa6633). Ověřeno proti souborům v [#2012 `008f0fa8`](https://github.com/Jasmetk0/squash-tour-beta/commit/008f0fa885954f0f958cbad9d6996fc55b775cbf), [#2011 `30d3ac05`](https://github.com/Jasmetk0/squash-tour-beta/commit/30d3ac0566b5adaee4bbcdfe769518279d105aa8), [#1891 `e9a90f3e`](https://github.com/Jasmetk0/squash-tour-beta/commit/e9a90f3ed344ee3321c181ab42a29214c957f14d), [#1904 `82325457`](https://github.com/Jasmetk0/squash-tour-beta/commit/82325457c2398796fd8cbdf65f49357d6a3ddf8d) a [#2028 `664de24f`](https://github.com/Jasmetk0/squash-tour-beta/commit/664de24f6d9d1d42d5b520db828746203df88e4d). Vycházíme z uložených podkladů. Kontrola nepřidává nový sběr z externích databází ani nové ověření bajtů originálů.
+Výchozí [buuk `674e17ef`](https://github.com/Jasmetk0/squash-tour-beta/commit/674e17efc7ad745eba161169dca327fdcbaa6633). Ověřeno proti souborům v [#2012 `8898c834`](https://github.com/Jasmetk0/squash-tour-beta/commit/8898c83474ef5fac3ac2c5f6d1ed578b0d92a02b), [#2011 `30d3ac05`](https://github.com/Jasmetk0/squash-tour-beta/commit/30d3ac0566b5adaee4bbcdfe769518279d105aa8), [#1891 `e9a90f3e`](https://github.com/Jasmetk0/squash-tour-beta/commit/e9a90f3ed344ee3321c181ab42a29214c957f14d), [#1904 `82325457`](https://github.com/Jasmetk0/squash-tour-beta/commit/82325457c2398796fd8cbdf65f49357d6a3ddf8d) a [#2028 `664de24f`](https://github.com/Jasmetk0/squash-tour-beta/commit/664de24f6d9d1d42d5b520db828746203df88e4d). Vycházíme z uložených podkladů. Kontrola nepřidává nový sběr z externích databází ani nové ověření bajtů originálů.
 
 **Přístup a oprávnění.** GitHub hlásí veřejný repozitář. Work a vlastník musí prověřit stávající veřejnou dostupnost historických dat včetně větví a artefaktů podle [licenční brány](TENNIS_DATA_RIGHTS_RELEASE_GATE.md). Oprávnění k distribuci zůstává nevyřešené. Nastavení přístupu zůstalo beze změny.
 
@@ -81,11 +81,71 @@ Výchozí [buuk `674e17ef`](https://github.com/Jasmetk0/squash-tour-beta/commit/
 
 - Sjednocení cest profilů z #1919 a 33 sezonních PR pro 1990–2022 po odstranění duplicit dává 2 553 klíčů. Roky 2023–2026 jsou v #1919. Pro #1972 a #1973 je doložena validace na push ([2012](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46931959931), [2013](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46929884356)), na těchto hlavách chybí výsledek události pull_request. Seznam cest neprokazuje správnost každého profilu.
 - Inventury 2020 a 2021 mají 32 a 62 zkoumaných edic a odděleně 13 a 7 nekonaných. Mezi nekonané patří Wimbledon 2020. U Next Gen 2026 je statický štítek BUDOUCÍ vzhledem k uloženému oknu 9.–13. 12. už zastaralý. Ověřit aktuální stav z povoleného podkladu před změnou klasifikace.
-- Všechny položky 1990 a 1991 mají profil a záznam mezer. Devět sloupců po přepočtu odpovídá tabulce níže. Zůstává 159 rozpracovaných profilů, žádná nově uzavřená oblast. Oblast E zůstává otevřená u všech 159 edic.
+- Všechny položky 1990 a 1991 mají profil a záznam mezer. Devět sloupců po přepočtu odpovídá tabulce níže. Zůstává 159 rozpracovaných profilů. Doloženo včetně položek s výhradou (✓*) je 160 ze 711 oblastí ročníku 1990 a 161 ze 720 v roce 1991. Oblast E zůstává otevřená u všech 159 edic.
 - Pro všech 151 výskytů ATP souhlasí stabilní ID, kategorie a začátek i konec kalendářního okna mezi sezonní inventurou, podklady #1891/#1904 a zdroji [adaptéru](https://github.com/Jasmetk0/squash-tour-beta/blob/674e17efc7ad745eba161169dca327fdcbaa6633/src/beta_engine/application/atp_historical_calendar_adapter.py). Kontrola zahrnula `series.json`, `category.json`, `seasons_1990_2026.json`, `calendar_dates_v1.json` a `calendar.json`. Katalog `squash_sporting_profiles_v1.json` verze 6 má 23 profilů pro 2024–2025 a žádný pro 1990–1991.
 - Osm oken Main Grand Slamů odpovídá [testovacím datům #2073](https://github.com/Jasmetk0/squash-tour-beta/blob/386882e4699ecad9178f9f0f5c4bea88a38a313d/tests/api/test_atp_1990_reference_run_setup.py). Tento test používá samostatný zdroj. Není dokladem produkčního převodu, kvalifikace ani odehrání osmi edic.
 
-Úspěšné běhy [1990](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48957071261) a [1991](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48957064327) zahrnují po sedmi testech registru a validaci. Fast CI obou sezon prošlo. [CI opravy #1904](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48956837456) má vlastní sadu testů vazeb.
+Úspěšné běhy [1990](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48957670451) a [1991](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48957064327) zahrnují po sedmi testech registru a validaci. Fast CI obou sezon prošlo. [CI opravy #1904](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48956837456) zahrnuje [čtyři úspěšné regresní případy](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48956837456/job/150577009302) pro vazby, pořadí vstupů a ročníky bodových podkladů.
+
+### Stav sezon podle validace profilů
+
+U každé větve ověřen `source_commit` z výstupu `TENNIS_RESEARCH_STATE` úspěšného jobu `validate`. Pro roky 1990–2022 se započítává pouze příslušný rok z jeho sezonní větve. Roky 2023–2026 pocházejí z #1919. Celkem je **584 z 2 553 profilů (22,9 %) označeno HOTOVO**, zbylých **1 969** je rozpracovaných. Jde o součet stavů na oddělených větvích. Validátor ověřuje formát a konzistenci evidence. Správnost každého historického tvrzení, oprávnění k použití, schválení převodu i hratelnost se ověřují samostatně.
+
+<details>
+<summary>Jednotlivé ročníky a přesné běhy validace</summary>
+
+| Ročník | PR a ověřený commit | HOTOVO | ROZPRACOVÁNO |
+| --- | --- | ---: | ---: |
+| 1990 | [#2012 `8898c834`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48957670451) | 0 | 79 |
+| 1991 | [#2011 `30d3ac05`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48957064327) | 0 | 80 |
+| 1992 | [#2009 `6163fedb`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47556224693) | 0 | 82 |
+| 1993 | [#2010 `fde5bc55`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47560762812) | 0 | 88 |
+| 1994 | [#2008 `c64706da`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47561399334) | 0 | 89 |
+| 1995 | [#2001 `52ab5523`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47515737977) | 0 | 84 |
+| 1996 | [#1999 `1ae1e871`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47505332722) | 0 | 82 |
+| 1997 | [#2003 `c934c792`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47515677236) | 0 | 79 |
+| 1998 | [#2002 `6476ab9e`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47509901561) | 0 | 78 |
+| 1999 | [#2000 `bdc5d1ff`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47390088525) | 0 | 70 |
+| 2000 | [#1998 `c658625a`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47388578823) | 0 | 69 |
+| 2001 | [#1997 `8da65a7d`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47387360009) | 0 | 69 |
+| 2002 | [#2007 `05a528b0`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47539881035) | 0 | 66 |
+| 2003 | [#1995 `824219cc`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47504853439) | 0 | 67 |
+| 2004 | [#1993 `6f0fd2e4`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47383818238) | 0 | 67 |
+| 2005 | [#1994 `25e538c5`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47384473938) | 0 | 67 |
+| 2006 | [#1996 `14cd6071`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47408352555) | 17 | 50 |
+| 2007 | [#1978 `ef0248c8`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47350699583) | 1 | 65 |
+| 2008 | [#1977 `45be11d0`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47350371542) | 2 | 63 |
+| 2009 | [#1976 `69a7e280`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/47349275459) | 0 | 65 |
+| 2010 | [#1974 `a80c53ea`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46931332071) | 0 | 65 |
+| 2011 | [#1975 `9fe02d83`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46933335838) | 0 | 65 |
+| 2012 | [#1972 `3a1393bb`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46931959931) | 7 | 58 |
+| 2013 | [#1973 `5e097612`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46929884356) | 17 | 48 |
+| 2014 | [#1971 `93027ce7`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46928435741) | 0 | 64 |
+| 2015 | [#1968 `2fc98f29`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46934053155) | 15 | 51 |
+| 2016 | [#1969 `8dee98dd`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46940422107) | 54 | 12 |
+| 2017 | [#1965 `dc39fe67`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46713354028) | 27 | 41 |
+| 2018 | [#1964 `dbf9c045`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46711036094) | 42 | 26 |
+| 2019 | [#1966 `2cd28e4c`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46711974829) | 60 | 7 |
+| 2020 | [#1963 `e2a7cd7f`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46681135184) | 31 | 1 |
+| 2021 | [#1962 `d3d5fdf7`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46710136123) | 7 | 55 |
+| 2022 | [#1961 `cc9c23bb`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46653552094) | 68 | 1 |
+| 2023 | [#1919 `c1e8a67f`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46645001656) | 62 | 4 |
+| 2024 | [#1919 `c1e8a67f`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46645001656) | 65 | 1 |
+| 2025 | [#1919 `c1e8a67f`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46645001656) | 60 | 1 |
+| 2026 | [#1919 `c1e8a67f`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/46645001656) | 49 | 10 |
+| Celkem | 37 sezon | 584 | 1 969 |
+
+</details>
+
+### Termíny a návaznost na další sezony
+
+U [US Open 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/8898c83474ef5fac3ac2c5f6d1ed578b0d92a02b/docs/data/tennis_research/seasons/1990/profiles/grand_slam_us_open.md) se uzavírá jen T. Dobový předturnajový záznam AP z 21. 8. uvedený v Z vymezuje mužskou kvalifikaci 22.–25. 8. a Main 27. 8.–9. 9. Přesná okna kol a přestávek patří do H a zůstávají otevřená. Změna vychází z již evidovaného dokladu. U New Havenu 1990 zkontrolovat položku 82 katalogu Dockery proti samotnému plakátu. U Finals 1991 odlišit skutečné výsledkové okno od předturnajového plánu.
+
+Rozšířená kontrola párovala podle ročníku a stabilní série všech 2 407 datovaných výskytů kalendáře ATP s inventurami. Všechny mají shodné datum začátku a konce. U 2 338 lze porovnat i ID výskytu, kategorii a obě data s #1891, #1904 a [#1898](https://github.com/Jasmetk0/squash-tour-beta/commit/50824dd4c47e713f24a54da14f86d91c190bfd2b). V porovnatelných polích nebyl nalezen rozdíl. Tato kontrola odhalí nesoulad mezi soubory, historická správnost vyžaduje samostatný důkaz.
+
+- V #1898 je pro 2020 jen 16 z 29 výskytů ATP. Zbývajících 13 má vlastní profily v [#1963](https://github.com/Jasmetk0/squash-tour-beta/commit/e2a7cd7f4b954df68b8333841e8c698a1a07e273). Nezaměnit s jinými 13 nekonanými edicemi v inventuře. U těch jde o 12 ATP a Wimbledon. Pro 2021 má #1898 všech 58 výskytů ATP a inventura vede sedm nekonaných zvlášť. Rok 2026 s 56 kalendářními výskyty ATP je mimo rozsah tohoto srovnání fází.
+- V [#1903](https://github.com/Jasmetk0/squash-tour-beta/commit/4174cc9993f155c5f30178fb9b1e6f4de219004c) obsahuje pole `inventory` všech osm ročníků Grand Slamů 1990–1991 se shodnými okny Main a počátečními týdny pro offset 1. Data Q v těchto osmi položkách chybějí. Převody neprovádět automaticky.
+- Pro kontrolu nekonaných ročníků souhlasí 24 identit ATP v `known_not_held_series_ids` s inventurami (2008, 2020, 2021 a 2022). Wimbledon 2020 je samostatný záznam Grand Slamu. Přesuny, změny místa a náhradní turnaje vyžadují zvláštní ověření.
 
 ### 1990 — pozorované vstupy a nasazení
 
@@ -118,12 +178,12 @@ Kontrola všech 1 943 řádků z let 1991–2019 proti sezonním inventurám odh
 
 ### Přepočet oblastí všech edic 1990–1991
 
-Spárováno všech 159 stabilních ID z inventur s profily a samostatnými záznamy otevřených položek. Rozsah je připnutý na [1990 `008f0fa8`](https://github.com/Jasmetk0/squash-tour-beta/tree/008f0fa885954f0f958cbad9d6996fc55b775cbf/docs/data/tennis_research/seasons/1990) a [1991 `30d3ac05`](https://github.com/Jasmetk0/squash-tour-beta/tree/30d3ac0566b5adaee4bbcdfe769518279d105aa8/docs/data/tennis_research/seasons/1991). Všech 159 profilů má alespoň jeden odkaz na zdroj a u každého jsou evidovány mezery. Sedm součtů výslovně zapsaných jako sčítání celých čísel se aritmeticky shoduje. Historická správnost jednotlivých hodnot vyžaduje kontrolu proti příslušnému zdroji.
+Spárováno všech 159 stabilních ID z inventur s profily a samostatnými záznamy otevřených položek. Rozsah je připnutý na [1990 `8898c834`](https://github.com/Jasmetk0/squash-tour-beta/tree/8898c83474ef5fac3ac2c5f6d1ed578b0d92a02b/docs/data/tennis_research/seasons/1990) a [1991 `30d3ac05`](https://github.com/Jasmetk0/squash-tour-beta/tree/30d3ac0566b5adaee4bbcdfe769518279d105aa8/docs/data/tennis_research/seasons/1991). Všech 159 profilů má alespoň jeden odkaz na zdroj a u každého jsou evidovány mezery. Sedm součtů výslovně zapsaných jako sčítání celých čísel se aritmeticky shoduje. Historická správnost jednotlivých hodnot vyžaduje kontrolu proti příslušnému zdroji.
 
 | Povinná oblast s otevřenou položkou | 1990 (79) | 1991 (80) |
 | --- | ---: | ---: |
 | I — identita a místo/povrch | 1 | 3 |
-| T — nominální termíny Main a Q | 78 | 79 |
+| T — nominální termíny Main a Q | 77 | 79 |
 | H — předturnajová okna kol a přestávky | 79 | 80 |
 | E — vstupní kvóty, uzávěrky a losování | 79 | 80 |
 | D — geometrie losu Main a Q, nasazení a postupy | 78 | 78 |

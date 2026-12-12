@@ -163,6 +163,42 @@ Podklad tvoří [změněné dvojice #2011](https://github.com/Jasmetk0/squash-to
 - [Montréal](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/canadian_open.md) má mezi 16 nasazenými pouze 8 BYE. Vítěz s číslem 12 mezi osmi hráči s BYE není. [Paříž](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/paris_masters.md) má v jedné z 16 pozic s BYE náhradníka LL. Pozdější WO v R16 není nová náhrada hráče ani další BYE.
 - [Kitzbühel](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/kitzbuhel.md) → [Praha](https://github.com/Jasmetk0/squash-tour-beta/blob/56c76f691388204d3a47e4bc440d00f1b67e07d8/docs/data/tennis_research/seasons/1991/profiles/prague_1999.md) má avizované přesunuté F na den otevření následujícího Main. Oba finalisté jsou v obou losech nasazení, v Praze bez BYE. Chybí přesné dokončení prvního F a časy následujících R32. Bez dobových podkladů nevyvozovat zvláštní výjimku či SE.
 
+## Srovnání hlavních losů 1990 a 1991 podle stabilních ID
+
+Kontrola z 12. 12. 2026 vychází z [profilů 1990](https://github.com/Jasmetk0/squash-tour-beta/tree/c9ed29912a709d941813d5979b92027be0759a06/docs/data/tennis_research/seasons/1990) a [profilů 1991](https://github.com/Jasmetk0/squash-tour-beta/tree/0073f95a7efa3b5573a1650c1b1ef9c9e515373e/docs/data/tennis_research/seasons/1991). V každé sezoně lze v 71 losech rozlišit značky u celkem 2 776 účastí včetně míst bez značky. Při spojení obou výběrů přes stabilní ID série zbývá **61 společných sérií**. Pro posouzení změny mezi roky je nutné použít právě jejich průnik.
+
+### Kontrolní součty
+
+| Rozsah bez GS a skupinových Finals | Edice 1990 | Edice 1991 | Účasti 1990 | Účasti 1991 | BYE 1990 | BYE 1991 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Všechny vyřazovací edice | 74 | 75 | 2 872 | 2 904 | 264 | 264 |
+| Série přítomné v obou sezonách | 68 | 68 | 2 656 | 2 664 | 256 | 248 |
+| Edice s vyčíslitelným rozpadem v příslušném roce | 71 | 71 | 2 776 | 2 776 | 264 | 264 |
+| Série s vyčíslitelným rozpadem v obou letech | 61 | 61 | 2 432 | 2 440 | 256 | 248 |
+
+Všech 68 společných sérií zachovává kapacitu pavouku. Pouze Long Island ([1990](https://github.com/Jasmetk0/squash-tour-beta/blob/c9ed29912a709d941813d5979b92027be0759a06/docs/data/tennis_research/seasons/1990/profiles/winston_salem.md), [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/0073f95a7efa3b5573a1650c1b1ef9c9e515373e/docs/data/tennis_research/seasons/1991/profiles/winston_salem.md)) a Schenectady ([1990](https://github.com/Jasmetk0/squash-tour-beta/blob/c9ed29912a709d941813d5979b92027be0759a06/docs/data/tennis_research/seasons/1990/profiles/schenectady_1994.md), [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/0073f95a7efa3b5573a1650c1b1ef9c9e515373e/docs/data/tennis_research/seasons/1991/profiles/schenectady_1994.md)) mění obsazení. U každé z těchto sérií připadá na 32 pozic roku 1990 celkem 28 účastníků a čtyři BYE pro nasazené 1–4. V roce 1991 je obsazeno všech 32 míst. V obou letech je osm nasazených. V prvním kole každé z těchto edic se počet dvojic zvýšil z 12 na 16. Rozdíl osmi účastí v průniku neznamená osm nových míst pro kvalifikanty.
+
+Memphis ([1990](https://github.com/Jasmetk0/squash-tour-beta/blob/c9ed29912a709d941813d5979b92027be0759a06/docs/data/tennis_research/seasons/1990/profiles/rio.md), [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/0073f95a7efa3b5573a1650c1b1ef9c9e515373e/docs/data/tennis_research/seasons/1991/profiles/rio.md)) má v obou letech 48 hráčů, 64 pozic a 16 BYE. Přesto se pod klíčem `rio` mění World Series na Championship Series. Jde o jedinou změnu kategorie mezi 68 společnými ID v těchto inventurách. Pravidla ani odměny proto nelze přiřazovat jen podle geometrie a klíče série.
+
+### Značky Q ve společných sériích
+
+Podle pracovních variant v profilech je v průniku 303 označení Q v roce 1990 a 305 v roce 1991. V 57 z 61 dvojic je počet shodný. Zbývající čtyři dvojice mají shodnou kapacitu i počet účastníků, ale jiný počet označení Q. Zdroje zachycují obsazení s různou úplností.
+
+| Edice | Q 1990 | Q 1991 | Co má rozhodnout původní nebo revidovaný los |
+| --- | ---: | ---: | --- |
+| Hamburk ([1990](https://github.com/Jasmetk0/squash-tour-beta/blob/c9ed29912a709d941813d5979b92027be0759a06/docs/data/tennis_research/seasons/1990/profiles/hamburg.md), [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/0073f95a7efa3b5573a1650c1b1ef9c9e515373e/docs/data/tennis_research/seasons/1991/profiles/hamburg.md)) | 7 | 6 | Rozlišit postupová místa od náhrad po změnách nasazení. LL evidovat zvlášť. |
+| Stuttgart Outdoor ([1990](https://github.com/Jasmetk0/squash-tour-beta/blob/c9ed29912a709d941813d5979b92027be0759a06/docs/data/tennis_research/seasons/1990/profiles/stuttgart.md), [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/0073f95a7efa3b5573a1650c1b1ef9c9e515373e/docs/data/tennis_research/seasons/1991/profiles/stuttgart.md)) | 5 | 6 | Ověřit počet sekcí Q v obou letech. Únorový halový turnaj má vlastní ID. |
+| Hilversum ([1990](https://github.com/Jasmetk0/squash-tour-beta/blob/c9ed29912a709d941813d5979b92027be0759a06/docs/data/tennis_research/seasons/1990/profiles/belgrade_2012.md), [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/0073f95a7efa3b5573a1650c1b1ef9c9e515373e/docs/data/tennis_research/seasons/1991/profiles/belgrade_2012.md)) | 4 | 5 | Zjistit, zda všech pět značek v roce 1991 patří řádným postupům. Vítěz 1990 měl podle dobové zprávy vstup LL. |
+| Atény ([1990](https://github.com/Jasmetk0/squash-tour-beta/blob/c9ed29912a709d941813d5979b92027be0759a06/docs/data/tennis_research/seasons/1990/profiles/athens_1994.md), [1991](https://github.com/Jasmetk0/squash-tour-beta/blob/0073f95a7efa3b5573a1650c1b1ef9c9e515373e/docs/data/tennis_research/seasons/1991/profiles/athens_1994.md)) | 3 | 4 | V R32 roku 1990 figurují tři Q a jeden LL. Nelze ho automaticky překlasifikovat na Q. |
+
+**Citlivost.** Při přijetí varianty pořadatele v Umagu se v roce 1991 jedna Q přesune do LL, součet Q v průniku klesne na 304 a shoda na 56 dvojic. Sporný souběh nasazení a Q v Memphisu a Manchesteru se při této jediné záměně nemění. Z počtů označení nelze doložit změnu nominálních kvót.
+
+### Jak srovnání zopakovat
+
+1. V obou inventurách spojit rok a ID s profilem. Vynechat čtyři Grand Slamy a `atp_finals` v každém roce. Kapacitu, účastníky a BYE odečíst z popisu losu v profilu (D, E/D či D/E). V každém losu ověřit rovnost kapacity a součtu účastníků s BYE. Rok 1990 lze porovnat s [#1891](https://github.com/Jasmetk0/squash-tour-beta/blob/e9a90f3ed344ee3321c181ab42a29214c957f14d/config/reference_packages/atp_tour_1990_2026/historical_evidence/1990_batch_01.json) v poli `occurrences[].historical_evidence`, rok 1991 u 66 dostupných trojic s [#1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json) v poli `format_evidence`.
+2. Pro rozpad roku 1990 vyřadit San Marino, Toulouse a São Paulo. Pro rok 1991 vyřadit Wellington, únorový Stuttgart, Nice a Bolognu. Charlotte nyní zahrnout podle [kontroly prvního kola](https://github.com/Jasmetk0/squash-tour-beta/blob/0073f95a7efa3b5573a1650c1b1ef9c9e515373e/docs/data/tennis_research/seasons/1991/profiles/birmingham_1994.md). Jedna doložená WC v Boloni ani čtyři oznámené postupy ve Stuttgartu nestačí pro celý rozpad.
+3. Propojit roky podle ID série. Z každého losu sečíst označení Q u vstupů do Main pouze jednou, včetně nasazených. Použít jednotlivé pozice v Monte Carlu 1990 a Newportu 1991, pro rok 1991 čtyři Q v Rotterdamu, šest v Memphisu, čtyři v Manchesteru a v základní variantě čtyři v Umagu. Pro rok 1990 ověřit shodu Q s `entry_label_counts.Q` v #1891. Nevyplněné značky ponechat oddělené od DA.
+
 ## Další otevřené kroky
 - Získat ATP/GS předpisy 1990–02, přesný entry/withdrawal deadline, rankingové datum, freeze, sign-in a čas náhrady před/po začátku kvalifikace.
 - DA/LL: původní acceptance listy, status všech alternates, priorita a referenční rank; porovnat s reálnými případy.

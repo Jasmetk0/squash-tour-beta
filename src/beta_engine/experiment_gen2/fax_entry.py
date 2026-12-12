@@ -41,6 +41,15 @@ from beta_engine.experiment_gen2.fax_draw import (
     saved_plan,
 )
 from beta_engine.experiment_gen2.fax_rows import SLOT, SavedRows
+from beta_engine.experiment_gen2.fax_windows import (
+    CHAIN,
+    EVENT_WEEK,
+    LEGACY,
+    TARGETS,
+    select,
+    target_week,
+    windows,
+)
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 from beta_engine.infrastructure.db.tournament_application_submissions import (
@@ -48,16 +57,8 @@ from beta_engine.infrastructure.db.tournament_application_submissions import (
     record_valid_application_submission_batch,
 )
 
-STAGES = {
-    6: "fax-main",
-    7: "fax-close-main",
-    8: "fax-qualification",
-    12: "fax-draw",
-    13: "fax-main",
-    14: "fax-close-main",
-    15: "fax-qualification",
-    19: "fax-draw",
-}
+STAGES = windows((13, 20))
+CHAIN_STAGES = windows(TARGETS)
 ACTIONS = {*STAGES.values(), "adopt-saved-draw"}
 
 
@@ -75,6 +76,14 @@ class Calendar:
     events: dict
     submissions: tuple = ()
     last_week: int = 14
+    chain: bool = False
+
+    @property
+    def stages(self):
+        return CHAIN_STAGES if self.chain else STAGES
+
+    def notice_week(self, week):
+        return target_week(self.stages, week) - 8
 
     def ids(self, target):
         return tuple(eid for eid, event in self.events.items() if event.season_week == target)
@@ -99,7 +108,7 @@ class Calendar:
 def load(rt):
     raw = rt.payload["content"].get(PACKAGE) or {}
     marked = any(
-        p.get("provenance", {}).get("adapter") == "experiment.gen2.fax-w13.v1"
+        p.get("provenance", {}).get("adapter") in (LEGACY, CHAIN)
         for p in raw.get("state", {}).get("package_versions", [])
     )
     if not marked and KEY not in rt.payload["content"]:
@@ -116,8 +125,7 @@ def load(rt):
     packages = load_saved_run_package_state(rt.payload, run_id=rt.run_id, branch_id=rt.branch_id)
     (version,) = (v for v in packages.package_versions if v.package_id == "calendar-2000-2001")
     selected = version.provenance["selected"]
-    if selected not in [[f"FAX-ACCEPT-WT-{n:03}" for n in group] for group in ((17, 27), (17, 18, 26, 27))]:
-        raise ValueError("Unexpected FAX selection")
+    chain = select(version.provenance["adapter"], selected, enabled=os.getenv("G2_FAX_CHAIN") == "1")
     if any(
         e.provenance != "package" or e.content_fingerprint != e.source_baseline_fingerprint
         for e in packages.entities
@@ -129,8 +137,8 @@ def load(rt):
     if set(events) != set(selected):
         raise ValueError("Incomplete FAX calendar")
     for eid, event in events.items():
-        target = 13 if eid.endswith(("017", "018")) else 20
-        geometry = ("GOLD", 24, 16) if eid.endswith(("017", "027")) else ("PLATINUM", 32, 24)
+        target = EVENT_WEEK[eid]
+        geometry = ("GOLD", 24, 16) if int(eid[-3:]) % 2 else ("PLATINUM", 32, 24)
         if (
             (event.category, event.main_draw_size, event.qualification_draw_size) != geometry
             or (event.ranking_status, event.season_week, str(event.season)) != ("ranked", target, "2000/2001")
@@ -138,7 +146,10 @@ def load(rt):
             != position(rt, target - 8).model_dump(mode="json")
         ):
             raise ValueError("Unexpected FAX event or timing")
-    fax = Calendar(calendar, events, last_week=21 if os.getenv("G2_FAX_W21") == "1" else 14)
+    last = 61 if chain else (21 if os.getenv("G2_FAX_W21") == "1" else 14)
+    fax = Calendar(calendar, events, last_week=last, chain=chain)
+    if rt.cp.week.season_index and not (chain and (rt.cp.week.season_index, rt.cp.week.week) == (1, 1)):
+        raise ValueError("FAX continuation ends at the first season boundary")
     if rt.cp.week.week > fax.last_week:
         raise ValueError("FAX continuation past W14 requires G2_FAX_W21=1")
     fax.refresh(rt)
@@ -147,13 +158,19 @@ def load(rt):
 
 def preview_transition(rt, preview, successor):
     week = rt.cp.week.week
+    if rt.fax.chain:
+        if rt.cp.week.season_index:
+            raise ValueError("FAX chain ends at S1W1")
+        if week == 61 and not rt.pending:
+            verify(rt)
+            return
     if week >= rt.fax.last_week or rt.pending:
         raise ValueError(f"FAX scope ends at W{rt.fax.last_week} and requires a Saved week before transition")
-    if week in STAGES and f"fax-w{week}" not in rt.receipt_ids:
+    if week in rt.fax.stages and f"fax-w{week}" not in rt.receipt_ids:
         raise ValueError("Missing reviewed FAX stage before transition")
-    if week in STAGES:
+    if week in rt.fax.stages:
         verify(rt)
-    if STAGES.get(week) == "fax-draw" and not all(rt.history_edition(eid) for eid in rt.fax.ids(week + 1)):
+    if rt.fax.stages.get(week) == "fax-draw" and not all(rt.history_edition(eid) for eid in rt.fax.ids(week + 1)):
         raise ValueError(f"Each Saved FAX draw must be adopted before W{week + 1}")
     notices = rt.fax.notices(successor.week.week)
     if notices:
@@ -255,8 +272,8 @@ def _notice(rt, week, headers=None):
 
 def _batch(rt, week, cmd, notice):
     if (
-        week not in STAGES
-        or cmd.action != STAGES[week]
+        week not in rt.fax.stages
+        or cmd.action != rt.fax.stages[week]
         or cmd.command_id != f"fax-w{week}"
         or cmd.edition_id is not None
         or (cmd.action == "fax-draw" and cmd.data)
@@ -264,7 +281,7 @@ def _batch(rt, week, cmd, notice):
         raise ValueError("FAX operation is outside its reviewed stage")
     if cmd.action == "fax-draw":
         return None
-    events = rt.fax.ids(13 if week < 13 else 20)
+    events = rt.fax.ids(target_week(rt.fax.stages, week))
     qualification = cmd.action == "fax-qualification"
     keys = {"players", "wild_cards"} if qualification else {"players"}
     if set(cmd.data) != keys or any(type(d) is not dict or set(d) != set(events) for d in cmd.data.values()):
@@ -334,11 +351,12 @@ def _component(rt, commands, submissions):
 
 def verify(rt):
     """Validate all reached cuts, including closed history and each draw Save."""
-    now = rt.cp.week.week
+    now = rt.cp.week.ordinal - rt.clock.ordinal(0, 1) + 1
     headers = _saved_sources(rt)
-    notices = {w: _notice(rt, w, headers) for w in (5, 12) if w <= now}
+    weeks = sorted({event.season_week - 8 for event in rt.fax.events.values()})
+    notices = {w: _notice(rt, w, headers) for w in weeks if w <= now}
     commands, submissions = {}, ()
-    for week in STAGES:
+    for week in rt.fax.stages:
         receipt = rt.receipt_ids.get(f"fax-w{week}")
         if receipt is None:
             if now > week:
@@ -351,7 +369,7 @@ def verify(rt):
         stored = rt.store.get_json(header["components"][KEY])
         if canonical_hash(stored) != receipt.result["impact"]["component"]:
             raise G2IntegrityError("Altered FAX component at an earlier cut")
-        if week in (7, 14):
+        if rt.fax.stages.get(week) == "fax-close-main":
             from beta_engine.domain.rankings.calendar_official import (
                 CalendarOfficialRankingSnapshot,
             )
@@ -370,7 +388,7 @@ def verify(rt):
                 ):
                     raise G2IntegrityError("FAX Direct differs from the original Main close")
         commands[week] = cmd
-        batch = _batch(rt, week, cmd, notices[5 if week <= 12 else 12])
+        batch = _batch(rt, week, cmd, notices[rt.fax.notice_week(week)])
         if batch:
             submissions += batch.submissions
     if submissions != rt.fax.submissions:
@@ -431,6 +449,7 @@ def review(rt, command):
         or cmd.expected_checkpoint_fingerprint != rt.cp_fp
         or cmd.expected_tour_fingerprint != rt.tour_fingerprint
         or cmd.edition_id is not None
+        or rt.cp.week.season_index
         or rt.state.slot_cursor
         or cmd.command_id in rt.receipt_ids
         or saved_native_closure(rt.payload, branch_id=rt.branch_id, calendar=rt.clock)
@@ -459,7 +478,7 @@ def review(rt, command):
         }
     else:
         week = rt.cp.week.week
-        batch = _batch(rt, week, cmd, _notice(rt, 5 if week <= 12 else 12))
+        batch = _batch(rt, week, cmd, _notice(rt, rt.fax.notice_week(week)))
         commands[week] = cmd
         component, slots = _component(rt, commands, rt.fax.submissions + (batch.submissions if batch else ()))
         impact = {
@@ -467,7 +486,7 @@ def review(rt, command):
             "batch": batch.fingerprint if batch else None,
             "events": {eid: canonical_hash(data) for eid, data in component["events"].items()},
         }
-        if week in (7, 14):
+        if rt.fax.stages.get(week) == "fax-close-main":
             impact["ranking"] = rt.state.rankings[-1].fingerprint
             impact["direct"] = {eid: component["events"][eid]["direct"] for eid in rt.fax.ids(week + 6)}
         if cmd.action == "fax-draw":

@@ -19,13 +19,13 @@ from experiment_gen2_season import _Driver, _rss
 
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.fax_draw import KEY, adoption_input
-from beta_engine.experiment_gen2.fax_entry import STAGES, FaxCommand, verify
+from beta_engine.experiment_gen2.fax_entry import FaxCommand, verify
 
 
 def command(rt, data, eid=None):
     week = rt.cp.week.week
     return FaxCommand(
-        action="adopt-saved-draw" if eid else STAGES[week],
+        action="adopt-saved-draw" if eid else rt.fax.stages[week],
         command_id="fax-adopt-" + eid if eid else f"fax-w{week}",
         expected_saved_head=rt.head_id,
         expected_checkpoint_fingerprint=rt.cp_fp,
@@ -346,7 +346,11 @@ def published_results(rt, week):
     results = [r for r in all_results if r.edition_id in ids]
     assert all(r.first_publication_week == actual.week and r.completed_week == previous.week for r in results)
     assert all(r.edition_id not in ids for row in previous.rows for r in row.counted_results)
-    assert len({r.player_id for r in results}) == len(results) == (36 if len(ids) == 1 else 88)
+    expected = sum(
+        rt.fax.events[e].main_draw_size + rt.fax.events[e].qualification_draw_size
+        - rt.fax.events[e].qualifier_spots for e in ids
+    )
+    assert expected and len({r.player_id for r in results}) == len(results) == expected
     without, _ = calculate_native_ranking_from_signed_lifecycle(
         **args, results=tuple(r for r in all_results if r.edition_id not in ids)
     )

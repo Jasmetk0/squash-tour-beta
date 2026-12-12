@@ -9,7 +9,7 @@ Australian Men's Hardcourt Championships, ATP World Series 1991, Adelaide, Austr
 
 ### T — Termíny
 
-ATP roční archiv: 1990-12-31 až 1991-01-06 místně, řazeno do sezony 1991. EN a FR podporují začátek 31.12.; SteveGtennis a GoTennis uvádějí 1.1.1991. Nedělní večerní skutečné finále 6.1. potvrzeno dobovou AP; žádný samostatný předturnajový plán Main ani data Q nebyly získány. Nepředpokládat automaticky víkend před Main.
+ATP roční archiv: 1990-12-31 až 1991-01-06 místně, řazeno do sezony 1991. EN a FR podporují začátek 31.12.; SteveGtennis a GoTennis uvádějí 1.1.1991. Nedělní večerní skutečné finále 6.1. potvrzeno dobovou AP; žádný samostatný předturnajový plán Main ani data Q nebyly získány. Nepředpokládat automaticky víkend před Main. Audit 12.12.2026: opravený podklad [#1904, 82325457](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json) zachovává identitu atp_1991_brisbane a ISO 1991/W01; [#2094, 5c3952ad](https://github.com/Jasmetk0/squash-tour-beta/pull/2094) dokládá technickou kontrolu hranice roku, nikoli nový historický předturnajový doklad. Civilní datum a sezonní rok nelze ztotožnit.
 
 ### H — Harmonogram
 
@@ -48,5 +48,6 @@ USD: 150 000 prize money (EN ročník, FR série, SteveGtennis), 175 000 celkov�
 - ADE91-4 [FR historická řada](https://fr.wikipedia.org/wiki/Tournoi_de_tennis_d%27Ad%C3%A9la%C3%AFde), [FR sezona](https://fr.wikipedia.org/wiki/Saison_1991_de_l%27ATP), [DE sezona](https://de.wikipedia.org/wiki/ATP_Tour_1991) — kategorie, termín, tvrdý povrch; FR outdoor v rozporu s EN. Jazykové mutace nemusejí být nezávislé.
 - ADE91-5 [TennisMyLife](https://stats.tennismylife.org/tournaments/adelaide/1991), [SteveGtennis](https://www.stevegtennis.com/draw-results/atp/Adelaide/1991), [GoTennis](https://gotennis.ru/players/tourney/atp_1991/2032) — výsledkové kontroly, rozdíl počátečního data; SteveGtennis nemá dostupné body.
 - ADE91-6 [Open Era Rankings, historické iterace](https://openerarankings.com/RankingRules1990) — načtená sekundární bodová tabulka, nikoli dobový rulebook.
+- ADE91-20261212 [State Library of South Australia, Sunday Mail, katalog b1596153](https://www.catalog.slsa.sa.gov.au/record=b1596153) — katalog eviduje závěrečnou edici 1990–1991 a mikrofilmy. Cílit na neděle 30.12.1990 a 6.1.1991 (pozvánka, plán a areál); obsah těchto vydání nebyl získán. [Podmínky přístupu k novinám](https://guides.slsa.sa.gov.au/newspapersSLSA); nepovažovat za doklad programu ani oprávnění k distribuci.
 - Priorita: získat World of Tennis 1992, dobový turnajový program, Q/Main los, plánované entry kvóty a sazby. Zdroje bez získaných PDF bajtů a bez vymyšlených hashů.
 

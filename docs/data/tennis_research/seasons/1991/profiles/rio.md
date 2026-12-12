@@ -17,7 +17,7 @@ R64 (redukované první kolo), R32, R16, QF, SF, F. Dobové LA Times 23.2. potvr
 
 ### E — Vstup
 
-EN výsledkový los: 6 skutečných Q (Ferreira, Herrera, Caratti, Connell, Ondruska, Garner), 4 WC (Lendl, Patrick McEnroe, Goldie, Schmidt), 2 LL (Garrow, Tarango), 36 jinak neoznačených pozic. WC Lendl je současně seed 1 a Q Caratti seed 13 v přepisu; k ověření proti originálnímu losu. Tarango obsazuje volnou druhokolovou pozici odpovídající chybějícímu seed 4; příčina a postup výměny nejsou doloženy. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a termíny losování neověřeny.
+EN výsledkový los: 6 skutečných Q (Ferreira, Herrera, Caratti, Connell, Ondruska, Garner), 4 WC (Lendl, Patrick McEnroe, Goldie, Schmidt), 2 LL (Garrow, Tarango), 36 jinak neoznačených pozic. WC Lendl je současně seed 1 a Q Caratti seed 13 v EN přepisu. Audit 12.12. již evidovaného SteveGtennis potvrzuje kombinaci seed 1/WC u Lendla, ale u Carattiho uvádí jen seed 13 bez Q značky. Pro Carattiho tedy nelze šestý Q pokládat za nezávisle potvrzený; vynechaná značka nedokládá DA. Obě překryvné klasifikace vyžadují původní los. Tarango obsazuje volnou druhokolovou pozici odpovídající chybějícímu seed 4; příčina a postup výměny nejsou doloženy. Nominální DA/PR/SE/LL/WC/Q, Q WC, uzávěrky a termíny losování neověřeny.
 
 ### D — Struktura
 
@@ -26,7 +26,7 @@ EN výsledkový los: 6 skutečných Q (Ferreira, Herrera, Caratti, Connell, Ondr
 | Main | 48 hráčů, geometrie 64 slotů; nominálně 16 seedů a 16 prvokolových BYE; EN hlavička a úplný pavouk |
 | Skutečné nasazení | seznam má seed 4 n/a, jeho druhokolový uzel obsadil LL; 15 jmen s číslem seedu |
 | R64/R32/R16/QF/SF/F | 16/16/8/4/2/1 = 47 zápasových uzlů (odvozeno); BYE nejsou zápasy |
-| Q | 6 skutečných postupů, 2 LL; kapacita, plánované postupy, seedy, BYE a počet kol neověřeny |
+| Q | 6 označených Q dle EN (jeden status sporný), 2 LL; kapacita, plánované postupy, seedy, BYE a počet kol neověřeny |
 | Skutečný průběh | Sampras v R16 skrečoval po zahájení hry; nominální formát nemění |
 
 SteveGtennis a TennisMyLife potvrzují výsledky a Main48, ale originální Q los nebyl získán. Nominální struktura Q a vstupní statusy vyžadují další doklad.

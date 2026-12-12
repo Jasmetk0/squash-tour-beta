@@ -21,6 +21,9 @@ pytestmark = pytest.mark.pr_critical
     "http://example.invalid:5173", "http://127.0.0.1:5173/path",
     "http://127.0.0.1:5173?next=x", "http://127.0.0.1:5173#fragment",
     "file:///tmp/index.html", "http://localhost:65536",
+    "http://local\thost:5173", "http://localhost:5173\r\n",
+    "http://localhost:05173", "http://localhost:5173?", "http://localhost:5173#",
+    "http://localhost:", "http://[localhost:5173",
 ])
 def test_browser_rejects_nonlocal_or_ambiguous_origins(value):
     with pytest.raises(argparse.ArgumentTypeError):

@@ -6,7 +6,7 @@ Platí [kontrakt V0.1, D1–D5](PLAYER_PACKAGE_V1_PROPOSAL.md), schválený Radi
 11. 12. 2026. Větev `feat/player-package-import-20261211`, jeden
 [PR #2081](https://github.com/Jasmetk0/squash-tour-beta/pull/2081).
 Výchozí audit `b23afeb8f98c57fa02907094b2f16fa046cfddc5`; integrovaný buuk
-`0c9ef125058b7420446e82f941ac0171b889d916` včetně interní akceptace #2078 a diagnostiky #2087.
+`e3bddaf57ad44ecbe6836d25d87809dd7f4e63f9` včetně #2093, #2099 a #2104.
 PR vznikl jako Draft. Implementační změny se připravují v Draftu; stabilní
 kandidát přechází do Ready pro finální gates podle testovací politiky.
 Merge zůstává Radimovi.
@@ -225,3 +225,8 @@ Kontrola dostupnosti Vite nepřijímá přesměrování. Obě fáze běží pře
 ukončení a původ obou procesů, historii a obsah všech osmi revizí. CI pro
 prohlížeč používá sdílený seznam ověřených hashů linuxových Python wheels.
 Výsledky pro konkrétní commit a stav externích kontrol jsou v PR #2081.
+
+V jednom náhledu se otisk vstupního balíčku pro návrh identit počítá až při
+prvním použití jeho obsahu. Sdílejí ho vybrané řádky stejného zdroje. Mezi
+požadavky se otisk nepřenáší. Další náhled znovu načte obsah a ověří jeho
+verzi. Pouhé zobrazení nespotřebuje identifikátory Runu.

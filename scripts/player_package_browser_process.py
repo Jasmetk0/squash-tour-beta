@@ -12,6 +12,7 @@ import socket
 import sys
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 def local_port(value: int | str) -> int:
@@ -21,10 +22,19 @@ def local_port(value: int | str) -> int:
 
 
 def web_origin(value: str) -> str:
-    match = re.fullmatch(r"http://(?:127\.0\.0\.1|localhost):([0-9]+)/?", value)
-    if not match:
-        raise argparse.ArgumentTypeError("Use http://127.0.0.1:<port> for local Vite")
-    return f"http://127.0.0.1:{local_port(match[1])}"
+    error = "Use http://127.0.0.1:<port> for local Vite"
+    try:
+        origin = urlsplit(value)
+        port = origin.port
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(error) from exc
+    if origin.scheme != "http" or origin.hostname not in {"127.0.0.1", "localhost"} or port is None:
+        raise argparse.ArgumentTypeError(error)
+    # Reject credentials, control characters stripped by urlsplit and empty delimiters.
+    canonical = f"{origin.scheme}://{origin.hostname}:{local_port(port)}"
+    if value not in (canonical, canonical + "/"):
+        raise argparse.ArgumentTypeError(error)
+    return f"http://127.0.0.1:{port}"
 
 
 def wait_web(origin: str) -> None:

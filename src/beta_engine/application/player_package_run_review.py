@@ -51,17 +51,20 @@ def candidate_player_state(session, *, run_id, branch_id, document, old, intent)
     allocator = session.get(RunPackageIdentityAllocatorModel, run_id)
     next_id = allocator.next_run_local_id if allocator is not None else 1
     for leaf in document.leaf_documents():
+        leaf_fingerprint = None
         for entity in leaf.entities:
             label = f"{leaf.package_id}/{entity.source_entity_id}"
             if label not in selected or intent.conflict_resolutions.get(label) == "keep_run":
                 continue
+            if leaf_fingerprint is None:
+                leaf_fingerprint = leaf.source_fingerprint
             key = (leaf.package_id, entity.source_entity_id)
             prior = entities.get(key)
             entities[key] = RunPackageEntity(
                 run_local_id=prior.run_local_id if prior is not None else next_id,
                 source_package_id=leaf.package_id,
                 source_package_version=leaf.source_version,
-                source_package_fingerprint=leaf.source_fingerprint,
+                source_package_fingerprint=leaf_fingerprint,
                 source_entity_id=entity.source_entity_id,
                 entity_kind=entity.entity_kind, entity_schema_version=entity.entity_schema_version,
                 scope=entity.scope, payload=entity.payload, references=entity.references,

@@ -432,3 +432,46 @@ def test_player_preview_blocks_same_version_source_divergence_before_save(tmp_pa
         assert saved_bytes(repo, original_head) == original_saved
         assert live_world(server, run, branch) is None
         assert _request("GET", base["roster"])[1]["total"] == 0
+
+
+def test_player_candidate_hashes_each_selected_source_once_per_preview(tmp_path):
+    from beta_engine.application.player_package_run_review import (
+        PlayerApplicationIntent, candidate_player_state,
+    )
+    from beta_engine.infrastructure.db.models import RunPackageIdentityAllocatorModel
+
+    calls = []
+
+    class CountedDocument(CanonicalPackageDocument):
+        @property
+        def source_fingerprint(self):
+            calls.append(self.package_id)
+            return super().source_fingerprint
+
+    _, source = sources()
+    assert len(source.entities) > 1
+    document = CountedDocument.model_validate(source.model_dump())
+    intent = PlayerApplicationIntent.model_validate(application("preview-only", document))
+    with ApiServer(database_url=f"sqlite:///{tmp_path / 'preview.db'}") as server:
+        run, branch = new_run(server, width=52, name="Synthetic preview")
+        with server.app.state.runtime.repository._session_factory() as session:
+            def preview():
+                return candidate_player_state(
+                    session, run_id=run, branch_id=branch, document=document, old=None, intent=intent,
+                )
+
+            first = preview()
+            assert calls == [source.package_id]
+            assert len(first.entities) == len(source.entities)
+            assert {e.source_package_fingerprint for e in first.entities} == {source.source_fingerprint}
+            document.provenance["review"] = "changed"
+            changed = CanonicalPackageDocument.model_validate(document.model_dump())
+            second = preview()
+            assert calls == [source.package_id] * 2
+            assert changed.source_fingerprint != source.source_fingerprint
+            assert {e.source_package_fingerprint for e in second.entities} == {changed.source_fingerprint}
+            assert [e.run_local_id for e in second.entities] == [e.run_local_id for e in first.entities]
+            assert session.get(RunPackageIdentityAllocatorModel, run) is None
+            intent = intent.model_copy(update={"selected_entities": []})
+            assert not preview().entities
+            assert calls == [source.package_id] * 2

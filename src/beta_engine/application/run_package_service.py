@@ -190,6 +190,42 @@ class PackageApplyResult:
     command_id: str
 
 
+def _materialized_player_keys(session, run_id, branch_id, document) -> set[tuple[str, str]]:
+    """Only Player inputs need the immutable authored runtime."""
+    if not any(leaf.package_type.value == "Player" for leaf in document.leaf_documents()):
+        return set()
+    from beta_engine.domain.players.player_package_runtime import PlayerPackageInitialWorldState
+    from beta_engine.infrastructure.db.initial_world_state import get_initial_world
+
+    world = get_initial_world(session, run_id=run_id, branch_id=branch_id)
+    if not isinstance(world, PlayerPackageInitialWorldState):
+        return set()
+    return {
+        (player.source_entity.source_package_id, player.source_entity.source_entity_id)
+        for player in world.players
+    }
+
+
+def _version_conflicts(
+    leaf: CanonicalPackageDocument, history: dict[int, AppliedPackageVersion],
+) -> list[str]:
+    if not history:
+        return []
+    conflicts = []
+    label = f"{leaf.package_id}@{leaf.source_version}"
+    prior = history.get(leaf.source_version)
+    if prior and prior.source_fingerprint != leaf.source_fingerprint:
+        conflicts.append(f"{label}:source_history_divergence")
+    if leaf.package_type not in {version.package_type for version in history.values()}:
+        conflicts.append(f"{leaf.package_id}:package_type_changed")
+    latest = history[max(history)]
+    if leaf.source_version > latest.source_version and leaf.parent_source_fingerprint != latest.source_fingerprint:
+        conflicts.append(f"{label}:divergent_ancestry")
+    if leaf.package_type.value == "Player" and leaf.source_version < latest.source_version:
+        conflicts.append(f"{label}:source_version_downgrade")
+    return conflicts
+
+
 @dataclass(slots=True)
 class RunPackageService:
     repository: object
@@ -226,71 +262,24 @@ class RunPackageService:
         state = get_run_package_state(session, run_id=run_id, branch_id=branch_id)
         entities = state.entities if state else ()
         current = {(e.source_package_id, e.source_entity_id): e for e in entities}
-        versions = {
-            (v.package_id, v.source_version): v
-            for v in (state.package_versions if state else ())
-        }
-        # Only the new Player type consults its immutable authored runtime.
-        materialized_players = {}
-        if any(leaf.package_type.value == "Player" for leaf in document.leaf_documents()):
-            from beta_engine.domain.players.player_package_runtime import PlayerPackageInitialWorldState
-            from beta_engine.infrastructure.db.initial_world_state import get_initial_world
-            player_world = get_initial_world(session, run_id=run_id, branch_id=branch_id)
-            if isinstance(player_world, PlayerPackageInitialWorldState):
-                materialized_players = {
-                    (player.source_entity.source_package_id, player.source_entity.source_entity_id): player.source_entity
-                    for player in player_world.players
-                }
+        history = {}
+        for version in (state.package_versions if state else ()):
+            history.setdefault(version.package_id, {})[version.source_version] = version
+        materialized_players = _materialized_player_keys(session, run_id, branch_id, document)
         additions = []
         unchanged = []
         updates = []
         invalid = []
         conflicts = []
         incoming = []
+        incoming_targets = {}
         reviewed_documents = (
             (document, *document.leaf_documents())
             if document.package_type.value == "Setup"
             else document.leaf_documents()
         )
         for leaf in reviewed_documents:
-            leaf_source_fingerprint = leaf.source_fingerprint
-            prior_same = versions.get((leaf.package_id, leaf.source_version))
-            if prior_same and prior_same.source_fingerprint != leaf_source_fingerprint:
-                conflicts.append(
-                    f"{leaf.package_id}@{leaf.source_version}:source_history_divergence"
-                )
-            prior_types = {
-                v.package_type
-                for v in (state.package_versions if state else ())
-                if v.package_id == leaf.package_id
-            }
-            if prior_types and leaf.package_type not in prior_types:
-                conflicts.append(f"{leaf.package_id}:package_type_changed")
-            latest = max(
-                (
-                    v
-                    for v in (state.package_versions if state else ())
-                    if v.package_id == leaf.package_id
-                ),
-                key=lambda v: v.source_version,
-                default=None,
-            )
-            if (
-                latest
-                and leaf.source_version > latest.source_version
-                and leaf.parent_source_fingerprint != latest.source_fingerprint
-            ):
-                conflicts.append(
-                    f"{leaf.package_id}@{leaf.source_version}:divergent_ancestry"
-                )
-            if (
-                latest
-                and leaf.package_type.value == "Player"
-                and leaf.source_version < latest.source_version
-            ):
-                conflicts.append(
-                    f"{leaf.package_id}@{leaf.source_version}:source_version_downgrade"
-                )
+            conflicts.extend(_version_conflicts(leaf, history.get(leaf.package_id, {})))
             for entity in leaf.entities:
                 key = (leaf.package_id, entity.source_entity_id)
                 incoming.append(key)
@@ -298,6 +287,7 @@ class RunPackageService:
                 if not _valid_package_entity(leaf, entity):
                     invalid.append(label)
                     continue
+                incoming_targets[key] = entity
                 old = current.get(key)
                 if old is None:
                     additions.append(label)
@@ -315,12 +305,6 @@ class RunPackageService:
             for e in entities
             if (e.source_package_id, e.source_entity_id) not in included
         ]
-        incoming_targets = {
-            (leaf.package_id, entity.source_entity_id): entity
-            for leaf in document.leaf_documents()
-            for entity in leaf.entities
-            if _valid_package_entity(leaf, entity)
-        }
         available_targets = {**current, **incoming_targets}
         unresolved = []
         resolvable = []

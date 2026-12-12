@@ -80,6 +80,18 @@ class PackageEntity(BaseModel):
         )
 
 
+def _check_player_entity_types(entity: dict) -> None:
+    if "entity_schema_version" in entity and type(entity["entity_schema_version"]) is not int:
+        raise ValueError("Player entity_schema_version must be an integer")
+    if "valid" in entity and type(entity["valid"]) is not bool:
+        raise ValueError("Player valid must be a boolean")
+    refs = entity.get("references", ())
+    if isinstance(refs, (list, tuple)):
+        for ref in refs:
+            if isinstance(ref, dict) and type(ref.get("minimum_schema_version", 1)) is not int:
+                raise ValueError("Player reference minimum_schema_version must be an integer")
+
+
 class CanonicalPackageDocument(BaseModel):
     """Immutable reviewed input. Setup children are frozen full documents."""
 
@@ -109,18 +121,8 @@ class CanonicalPackageDocument(BaseModel):
         if not isinstance(raw_entities, (list, tuple)):
             return value
         for entity in raw_entities:
-            if not isinstance(entity, dict):
-                continue
-            if "entity_schema_version" in entity and type(entity["entity_schema_version"]) is not int:
-                raise ValueError("Player entity_schema_version must be an integer")
-            if "valid" in entity and type(entity["valid"]) is not bool:
-                raise ValueError("Player valid must be a boolean")
-            refs = entity.get("references", ())
-            if not isinstance(refs, (list, tuple)):
-                continue
-            for ref in refs:
-                if isinstance(ref, dict) and "minimum_schema_version" in ref and type(ref["minimum_schema_version"]) is not int:
-                    raise ValueError("Player reference minimum_schema_version must be an integer")
+            if isinstance(entity, dict):
+                _check_player_entity_types(entity)
         return value
 
     @model_validator(mode="after")

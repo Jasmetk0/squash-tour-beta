@@ -198,3 +198,31 @@ Zpětný návrat vyžaduje kopii před novým příkazem, starší čtečka jej 
 ```bash
 PYTHONPATH=src:. python -m pytest -v tests/application/test_native_entry_qualification.py tests/api/test_fax_native_eight_main.py
 ```
+
+## history-eleven-notice
+
+Volitelná kopie v5 pro stejnou interní testovací sezonu s 1 000 hráči.
+Na nové dvojici balíčků zvolte
+`POST .../packages/fax-opening/history-eleven-notice` se stejnou kontrolou
+aktuální revize a výslovným potvrzením. Uloženou v4 nelze doplnit. Změnily
+by se zdroje, otisky a ID přihlášek společného slotu v YW36.
+
+- V YW35 vznikají oznámení 009 a 010. V YW36 pro ně hráči vybírají
+  z obou možností pro W7. Validace všech rozhodnutí sdílí jeden slot
+  s kvalifikací 007. Při podání Main ještě není k dispozici publikace W1.
+- Pro 011 existuje v YW36 veřejné oznámení. Její Main začíná až ve W1.
+- Přesné uzávěrky a losy se počítají na kalendáři Runu. Ve W1 už lze
+  ověřit společnou publikaci pro 009 a 010 po YW36. Pro 011 musí být
+  publikace W2 zatím nedostupná.
+
+Po validaci všech historických slotů, uložení losů a zdraví a ručním
+uložení nativního začátku přečte Admin
+`GET .../packages/fax-opening/opening-main-review?expected_revision_id={head}`.
+Výstup slouží ke kontrole původu přihlášek a přesné publikace. Nevytváří
+další účast, žebříček ani oprávnění k losu. V5 zde zatím končí na
+`opening_entry_required:W1`. Zjednodušený příkaz pouze pro 008 z v4
+nesmí přeskočit další události ve W1.
+
+```bash
+PYTHONPATH=src:. python -m pytest -v tests/application/test_opening_main.py tests/api/test_fax_native_eleven_notice.py
+```

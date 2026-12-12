@@ -11,6 +11,7 @@ from beta_engine.application.canonical_knockout_feeders import (
     CanonicalKnockoutFeederPlan,
     freeze_knockout_feeder_plan,
 )
+from beta_engine.application.pre_alpha_fax_reference_finals import FINALS_ID
 from beta_engine.application.run_calendar_read_authority import (
     resolve_revision_run_calendar,
 )
@@ -196,6 +197,7 @@ def read_saved_fax_draw(payload, *, run_id, branch_id, season, event_id):
     if (
         root.get("schema_version") == "fax_sporting_root.v1"
         and root.get("package_fingerprint") == packages.fingerprint
+        and event.event_id != FINALS_ID
     ):
         if inputs or draw:
             raise ValueError("Ambiguous opening Draw authority")
@@ -209,15 +211,28 @@ def read_saved_fax_draw(payload, *, run_id, branch_id, season, event_id):
         raise ValueError("Manual Save of canonical Draw Input and Draw is required")
     draw_input = TournamentDrawInputAuthority.model_validate_json(inputs["payload_json"])
     finals = draw_input.schema_version in FINALS_DRAW_INPUT_VERSIONS
+    if event.event_id == FINALS_ID and not finals:
+        raise ValueError("The reviewed FAX Finals require a v10 or v11 Draw Input")
     if finals:
         from beta_engine.application.saved_fax_finals_draw_source import (
             validate_saved_fax_finals_draw_source,
         )
 
-        validate_saved_fax_finals_draw_source(
+        frozen, config, selection = validate_saved_fax_finals_draw_source(
             component, inputs, draw_input,
             event=event, calendar_content_fingerprint=calendar.content_fingerprint,
         )
+        if root.get("schema_version") == "fax_sporting_root.v1":
+            from beta_engine.application.pre_alpha_fax_native_finals_race import (
+                require_native_finals_cutoff,
+            )
+
+            if root.get("package_fingerprint") != packages.fingerprint:
+                raise ValueError("Native Finals source differs from its opening packages")
+            require_native_finals_cutoff(
+                payload, calendar=calendar, event=event, frozen=frozen,
+                config=config, selection=selection,
+            )
     source = FaxReferencePlayerDraw(
         schema_version=(
             "fax_reference_player_draw.v2" if finals else "fax_reference_player_draw.v1"

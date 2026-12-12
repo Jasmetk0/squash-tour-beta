@@ -627,3 +627,21 @@ def test_native_race_w1_is_empty_and_pinned_to_the_reviewed_best_n_and_official(
     tour.week = data["plan"].planned_announcement().model_copy(update={"week": 1})
     with pytest.raises(ValueError, match="future"):
         project_native_fax_race(**dict(data, week=2))
+
+
+def test_native_race_keeps_retired_pro_history_separate_from_finals_availability(tmp_path):
+    data = _native_inputs(tmp_path)
+    life, = data["lifecycles"]
+    publication, = data["tour"].rankings
+    publication.rows = tuple(row for row in publication.rows if row.player_id != "B")
+    life.players[1].status = "retired"
+    life.players += (SimpleNamespace(
+        player_id="retired-zero", tie_break_token="retired-zero",
+        tour_entry_week=life.players[0].tour_entry_week, status="retired",
+    ),)
+
+    rows = {r.player_id: r for r in project_native_fax_race(**data).rows}
+    assert rows["B"].race_points == 15 * 150
+    assert len(rows["B"].counted_results) == 15
+    assert rows["retired-zero"].race_points == 0
+    assert not rows["retired-zero"].counted_results

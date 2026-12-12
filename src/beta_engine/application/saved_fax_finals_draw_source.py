@@ -5,6 +5,7 @@ from beta_engine.domain.finals import (
     WorldTourFinalsParticipantSelectionConfiguration,
     WorldTourFinalsParticipantSelectionSnapshot,
     WorldTourFinalsRaceConfiguration,
+    WorldTourFinalsRaceSnapshot,
     WorldTourFinalsReplacementAuthority,
 )
 from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
@@ -44,6 +45,12 @@ def validate_saved_fax_finals_draw_source(
         season_rows("finals_race_configurations"), "Race configuration",
         WorldTourFinalsRaceConfiguration,
     )
+    frozen = one(
+        season_rows("finals_race_snapshots"), "Race snapshot",
+        WorldTourFinalsRaceSnapshot,
+    )
+    if frozen.fingerprint != draw_input.finals_race_snapshot_fingerprint:
+        raise ValueError("Saved Finals Draw differs from its frozen Race")
     participant_config = one(
         season_rows("finals_participant_configurations"), "participant configuration",
         WorldTourFinalsParticipantSelectionConfiguration,
@@ -115,3 +122,4 @@ def validate_saved_fax_finals_draw_source(
         field_sequence=len(fields), finals_selection=selection,
         finals_effective_state=effective, format_authority=format_authority,
     )
+    return frozen, participant_config, selection

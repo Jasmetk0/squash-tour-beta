@@ -1,4 +1,4 @@
-"""Rebuild two FIFA Earth survey models from reviewed anchors and dated sources."""
+"""Rebuild European FIFA Earth histories from reviewed anchors and dated sources."""
 from __future__ import annotations
 
 import argparse
@@ -13,6 +13,7 @@ from beta_engine.application.earth_package_builder import (
 from beta_engine.domain.countries.rating_history import CountryRatingHistory, GAME_ATTRIBUTE_NAMES
 from scripts.audit_fifa_history import RESEARCH, citation_timing
 from scripts.build_fifa_observation_identity_resolutions import build_resolution_sets
+from scripts.fifa_history_model import model_histories
 
 MODELS = ("fifa_ita_nld_bel_prt_model_v1.json", "fifa_aut_dnk_swe_che_model_v1.json")
 BIG_COUNT = "fifa-big-count-2006"
@@ -43,6 +44,78 @@ CONTEXT = {
     "elite_support": "The organised game gives indirect context for elite support. Budgets remain unknown.",
     "squash_tradition": "Participation and clubs provide limited context for continuity. They cannot date its origins.",
 }
+
+
+ASSOCIATION_MODELS = (
+    "fifa-earth-country-history-nor-fin-hrv-svn.v1",
+    "fifa-earth-country-history-pol-rou-ukr-ltu.v1",
+    "fifa-earth-lva-est-model.v1",
+)
+PRO_PAGES = {
+    "EST": 218, "FIN": 220, "HRV": 213, "LTU": 234, "LVA": 232,
+    "NOR": 242, "POL": 243, "ROU": 246, "SVN": 252, "UKR": 257,
+}
+TRANSITION = "fifa-structural-uefa-ukraine-profile-v1#ukr-soviet-governance-pre1991"
+UPL_EVENTS = {
+    "fifa-uaf-upl-end-2022-v1#ukr-upl-end-2022": "fifa-uaf-upl-end-2022",
+    "fifa-uaf-upl-restart-2022-v1#ukr-upl-restart-2022": "fifa-uaf-upl-restart-2022",
+}
+
+
+def _check_association_input(code, name, obs, direct):
+    key = obs.observation_id
+    if obs.source_id in {BIG_COUNT, PROFESSIONAL}:
+        measure = (obs.source_id, obs.observation_year, obs.measurement_type)
+        if (
+            direct.get(key) != code or obs.earth_country_code not in (None, code)
+            or measure not in {SURVEYS[field] for field in INPUTS[name]}
+            or obs.numeric_value is None
+            or (obs.source_id == PROFESSIONAL and obs.source_page != PRO_PAGES[code])
+        ):
+            raise ValueError(f"{code}: invalid survey identity or measure for {name}")
+        return
+    if (
+        obs.earth_country_code != code or obs.numeric_value is not None
+        or obs.observation_year is None or obs.is_direct_observation is not True
+    ):
+        raise ValueError(f"{code}: invalid association context")
+    if key in UPL_EVENTS or key == TRANSITION:
+        if (
+            code != "UKR" or obs.measurement_type != "structural_event"
+            or obs.source_id != UPL_EVENTS.get(key, "uefa-ukraine-profile")
+            or obs.observation_year != (1991 if key == TRANSITION else 2022)
+            or "context_only" not in obs.quality_flags
+            or (key in UPL_EVENTS and name != "competition_quality")
+        ):
+            raise ValueError("Invalid Ukrainian chronology")
+    elif (
+        obs.measurement_type != "football_structural_event"
+        or not obs.source_id.startswith("uefa-")
+    ):
+        raise ValueError(f"{code}: unreviewed structural measure")
+
+
+def _association_histories(bundle, direct):
+    # These three models have independent structural dates and single-year
+    # endpoints at knots. The original survey-only models use adjacent pairs.
+    result = {}
+    for model_id in ASSOCIATION_MODELS:
+        model = bundle.calibration_models[model_id]
+        if (
+            model["data_cutoff"] != bundle.research.data_cutoff.isoformat()
+            or set(model["countries"]) != model["annual_evidence"].keys()
+            or set(model["countries"]).intersection(result)
+        ):
+            raise ValueError(f"{model_id}: inconsistent survey coverage")
+        specs = {
+            code: {**policy, "anchor_values": model["anchor_values"][code]}
+            for code, policy in model["annual_evidence"].items()
+        }
+        definition = {**model, "model_id": model_id, "histories": specs}
+        result.update(model_histories(definition, bundle.observations, direct, _check_association_input))
+    if result.keys() != PRO_PAGES.keys():
+        raise ValueError("Incomplete association coverage")
+    return result
 
 
 def _inputs(code, spec, observations, direct):
@@ -135,7 +208,7 @@ def build_histories(bundle: EarthResearchBundle) -> dict[str, CountryRatingHisto
         for group in build_resolution_sets().values()
         for row in group.resolutions if row.status == "direct"
     }
-    histories = {}
+    histories = _association_histories(bundle, direct)
     for filename in MODELS:
         path = RESEARCH.parent / "calibration" / filename
         model = json.loads(path.read_text(encoding="utf-8"))

@@ -404,8 +404,8 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
     assert report["coverage_complete"] is True
     assert report["required_country_count"] == 250
     assert report["authored_rating_count"] == 108_000
-    assert report["observation_dataset_count"] == (353 if world_id == "fifa_earth" else 488)
-    assert report["observation_record_count"] == (2156 if world_id == "fifa_earth" else 1039)
+    assert report["observation_dataset_count"] == (356 if world_id == "fifa_earth" else 488)
+    assert report["observation_record_count"] == (2159 if world_id == "fifa_earth" else 1039)
     assert report["realism_validated"] is False
 
     built_registry = WorldPackageRegistryService(world_packages_root=tmp_path)
@@ -444,6 +444,7 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
                   "JPN", "IND", "MAR", "SEN", "FRO", "USA", "ZAF",
                   "ARG", "AUS", "MEX", "NZL",
                   "AGO", "BGD", "CIV", "CMR", "DZA", "ETH", "IRN", "IRQ", "JOR", "LBY", "TUN",
+                  "EST", "FIN", "HRV", "LTU", "LVA", "NOR", "POL", "ROU", "SVN", "UKR",
                   "ITA", "NLD", "BEL", "PRT", "AUT", "DNK", "SWE", "CHE",
                   "ASM", "PYF", "NCL", "COK", "FJI", "PNG", "SLB", "WSM", "TON", "VUT",
               )),
@@ -453,6 +454,9 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
             if not dataset_id.startswith("fifa-pacific-") and dataset_id not in {
                 "fifa-africa-asia-survey-priors-v1", "fifa-iran-founding-context-v1",
                 "fifa-iran-history-v1", "fifa-bangladesh-history-v1",
+                "fifa-structural-uefa-finland-profile-v1", "fifa-structural-uefa-latvia-profile-v1",
+                "fifa-structural-uefa-ukraine-profile-v1", "fifa-ukraine-history-prior-v1",
+                "fifa-uaf-upl-end-2022-v1", "fifa-uaf-upl-restart-2022-v1",
             }:
                 continue
             for relative in (
@@ -468,16 +472,22 @@ def test_full_earth_research_builds_to_valid_distributed_semantics(tmp_path, wor
             assert (output / model).read_bytes() == (
                 distributed_root / f"generation/calibration/fifa_{group}_model_v1.json"
             ).read_bytes(), model
-        for group in ("arg-mex-aus-nzl", "ita-nld-bel-prt", "aut-dnk-swe-che", "asm-pyf-ncl", "fji-png-slb-cok"):
+        for group in (
+            "arg-mex-aus-nzl", "ita-nld-bel-prt", "aut-dnk-swe-che", "asm-pyf-ncl",
+            "fji-png-slb-cok", "nor-fin-hrv-svn", "pol-rou-ukr-ltu",
+        ):
             model = f"fifa-earth-country-history-{group}.v1.json"
             built_model = output / "generation/calibration" / model
             filename = f"fifa_{group.replace('-', '_')}_model_v1.json"
             assert built_model.read_bytes() == (
                 distributed_root / "generation/calibration" / filename
             ).read_bytes()
-        assert (output / "generation/calibration/fifa-earth-wsm-ton-vut-model.v1.json").read_bytes() == (
-            distributed_root / "generation/calibration/fifa_wsm_ton_vut_model_v1.json"
-        ).read_bytes()
+        for group in ("wsm-ton-vut", "lva-est"):
+            model = f"generation/calibration/fifa-earth-{group}-model.v1.json"
+            filename = f"fifa_{group.replace('-', '_')}_model_v1.json"
+            assert (output / model).read_bytes() == (
+                distributed_root / "generation/calibration" / filename
+            ).read_bytes(), model
         for group in ("jpn-ind-mar-sen", "fro-usa-zaf"):
             model = f"fifa-earth-reviewed-country-history-{group}.v1.json"
             built_model = output / "generation/calibration" / model

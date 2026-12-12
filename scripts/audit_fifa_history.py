@@ -32,6 +32,8 @@ REPORT_YEARS = {
     # The same report's AFC table and the separate Iranian bid book.
     "fifa-competitive-balance-2020-irq-jor": 2021,
     "afc-iran-bid-2027": 2021,
+    "fifa-uaf-upl-end-2022": 2022,
+    "fifa-uaf-upl-restart-2022": 2022,
     "ofc-samoa-savaii-2013": 2013,
     "fifa-tonga-vavau-2020": 2020,
     "fifa-vanuatu-forward-2023": 2023,

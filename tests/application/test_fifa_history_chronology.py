@@ -37,7 +37,13 @@ from scripts.materialize_fifa_batch3_histories import build_histories
 from scripts.materialize_fifa_earth_prototype import materialise
 from scripts.materialize_fifa_ecuador import _check_input as check_ecuador_input
 from scripts.materialize_fifa_ecuador import build_history as build_ecuador
-from scripts.materialize_fifa_europe_surveys import _inputs, build_histories as build_europe
+from scripts.materialize_fifa_europe_surveys import (
+    TRANSITION,
+    UPL_EVENTS,
+    _check_association_input as check_association,
+    _inputs,
+    build_histories as build_europe,
+)
 from scripts.materialize_fifa_pacific_histories import _check_input, research_files
 
 pytestmark = pytest.mark.pr_critical
@@ -48,7 +54,10 @@ OCEANIA = ("COK", "FJI", "PNG", "SLB")
 ISLANDS = ("TON", "VUT", "WSM")
 FOUR = ("ARG", "AUS", "MEX", "NZL")
 AFRICA_ASIA = ("AGO", "BGD", "CIV", "CMR", "DZA", "ETH", "IRN", "IRQ", "JOR", "LBY", "TUN")
-CODES = tuple(sorted(PROTOTYPE + EUROPE + PACIFIC + OCEANIA + ISLANDS + ("ECU",) + FOUR + AFRICA_ASIA))
+ASSOCIATIONS = ("EST", "FIN", "HRV", "LTU", "LVA", "NOR", "POL", "ROU", "SVN", "UKR")
+CODES = tuple(sorted(
+    PROTOTYPE + EUROPE + PACIFIC + OCEANIA + ISLANDS + ("ECU",) + FOUR + AFRICA_ASIA + ASSOCIATIONS
+))
 
 
 def _repository(url: str) -> SimulationPersistenceRepository:
@@ -137,6 +146,7 @@ def test_fifa_history_selection_survives_sqlite_save_and_reopen(tmp_path):
                 assert rating.anchor_years == reference["anchor_years"]
 
     _check_survey_histories(histories)
+    _check_association_histories(histories)
     _check_pacific(histories)
     _check_oceania(histories)
     _check_islands(histories)
@@ -454,8 +464,18 @@ def test_survey_histories_rebuild_without_reading_values_from_output():
     root = Path("config/earth_research")
     bundle = load_earth_research_bundle(root / "fifa_earth.json")
     histories = build_europe(bundle)
-    assert sorted(histories) == list(EUROPE)
+    assert sorted(histories) == sorted(EUROPE + ASSOCIATIONS)
     _check_survey_histories(histories)
+    _check_association_histories(histories)
+    for code in ASSOCIATIONS:
+        for year, entry in histories[code].years.items():
+            for rating in entry.ratings.values():
+                records = [bundle.observations[key] for key in rating.observation_ids]
+                assert rating.source_ids == list(dict.fromkeys(o.source_id for o in records))
+                assert all(
+                    citation_timing(o, year) in {"dated_context", "report_by_year", "project_prior"}
+                    for o in records
+                )
     for code, history in histories.items():
         expected = json.dumps(history.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n"
         assert (root / f"countries/fifa_earth/{code}.json").read_bytes() == expected.encode()
@@ -690,3 +710,71 @@ def test_africa_asia_rebuild_and_evidence_boundaries():
     for update in ({"source_page": 71}, {"numeric_value": None}):
         with pytest.raises(ValueError, match="invalid survey"):
             check_africa_asia("DZA", "elite_support", clubs.model_copy(update=update), {key: "DZA"})
+
+
+def _check_association_histories(histories):
+    # 7e3dd375. Include every original ID still eligible after the two report
+    # gates and limiting the Ukraine transition context to 1991.
+    digest = hashlib.sha256()
+    prior = "fifa-ukraine-history-prior-v1#ukr-backcast"
+    boundaries = {
+        "EST": (1991, "Estonia"), "LVA": (1991, "Latvia"), "LTU": (1990, "Lithuania"),
+        "UKR": (1991, "Ukraine"), "HRV": (1991, "Croatia"), "SVN": (1991, "Slovenia"),
+    }
+    for code in ASSOCIATIONS:
+        years = histories[code].years
+        assert set(years) == set(range(1955, 2027))
+        if code in boundaries:
+            first, entity = boundaries[code]
+            predecessor = "Yugoslavia" if code in {"HRV", "SVN"} else "Soviet Union"
+            assert predecessor in years[first - 1].historical_entity
+            assert years[first].historical_entity == entity
+        for year in range(1955, 2027):
+            ratings = years[year].ratings
+            assert set(ratings) == set(GAME_ATTRIBUTE_NAMES)
+            for name in GAME_ATTRIBUTE_NAMES:
+                rating = ratings[name]
+                assert rating.method == "derived_estimate"
+                ids = rating.observation_ids
+                assert ("fifa-big-count-2006" in rating.source_ids) == (year >= 2007)
+                professional = name in {"development_quality", "competition_quality", "elite_support"}
+                assert ("fifa-professional-2023" in rating.source_ids) == (professional and year >= 2024)
+                low = (
+                    year < 2007 or (year < 2024 and name in {"competition_quality", "elite_support"})
+                    or (code == "UKR" and name == "squash_access")
+                )
+                assert rating.confidence == ("low" if low else "medium")
+                assert (TRANSITION in ids) == (code == "UKR" and year == 1991)
+                if code == "UKR" and year < 1991:
+                    assert ids == [prior]
+                else:
+                    assert prior not in ids
+                calendar = code == "UKR" and year == 2022 and name == "competition_quality"
+                assert set(ids).intersection(UPL_EVENTS) == (set(UPL_EVENTS) if calendar else set())
+                original = [key for key in ids if key != prior and key not in UPL_EVENTS]
+                row = [code, year, name, round(rating.value * 10), rating.anchor_years, original]
+                digest.update((json.dumps(row, separators=(",", ":")) + "\n").encode())
+    assert digest.hexdigest() == "a1f96bd4f68630ff5193c71c3dc5eced9202698483104be353d3ed92f5b1a638"
+
+
+def test_association_chronology_rejects_misdated_or_misattributed_context():
+    bundle = load_earth_research_bundle(Path("config/earth_research/fifa_earth.json"))
+    before = bundle.observations[TRANSITION]
+    assert before.observation_year == 1991
+    with pytest.raises(ValueError, match="Ukrainian chronology"):
+        check_association("UKR", "squash_tradition", before.model_copy(update={"observation_year": 1955}), {})
+    for key in UPL_EVENTS:
+        event = bundle.observations[key]
+        assert citation_timing(event, 2021) == "later_observation"
+        assert citation_timing(event, 2022) == "report_by_year"
+        with pytest.raises(ValueError, match="Ukrainian chronology"):
+            check_association("UKR", "elite_support", event, {})
+    key = "fifa-professional-2023-players-v2#estonia-p218"
+    players = bundle.observations[key]
+    with pytest.raises(ValueError, match="invalid survey"):
+        check_association("EST", "competition_quality", players, {key: "LVA"})
+    with pytest.raises(ValueError, match="invalid survey"):
+        check_association("EST", "squash_tradition", players, {key: "EST"})
+    for update in ({"source_page": 232}, {"numeric_value": None}):
+        with pytest.raises(ValueError, match="invalid survey"):
+            check_association("EST", "competition_quality", players.model_copy(update=update), {key: "EST"})

@@ -5,7 +5,7 @@
   "source_url": "https://www.uefa.com/nationalassociations/lva/",
   "source_document_sha256": null,
   "input_artifact_sha256": null,
-  "generated_by": "manual-normalization-2026-10-05",
+  "generated_by": "reviewed-fifa-europe-chronology-2026-12-12",
   "scope": "Reviewed UEFA structural milestones for Latvian football across independence, Soviet rule and restored international competition.",
   "limitations": "Chronology only; not direct annual quality or participation measurement.",
   "observations": [
@@ -89,7 +89,7 @@
       "age_scope": null,
       "competition_scope": "national_sport_system",
       "numeric_value": null,
-      "text_value": "The Soviet Latvian championship was introduced in 1945 and continued until 1991.",
+      "text_value": "The post-war Latvian championship was contested under Soviet governance in 1945.",
       "unit": "event",
       "collection_method": "official_narrative",
       "coverage_scope": "association",
@@ -100,8 +100,8 @@
       "territory_mapping_method": "explicit_reviewed_event_to_earth",
       "territory_weight": null,
       "source_page": null,
-      "source_locator": "Official source milestone — 1945",
-      "definition_notes": "Structural/context evidence; event existence is not a direct 1–10 rating.",
+      "source_locator": "UEFA national association timeline, 1940 and 1945 entries",
+      "definition_notes": "The profile also mentions an interrupted 1941 competition. The year 1945 refers to post-war play only.",
       "quality_flags": [
         "pre_game_start_history",
         "historical_governance_context",

@@ -540,37 +540,102 @@ for the last three. A rating can cite several reports.
   Where no eligible context remains, use a separate undated local assumption.
   None of these assumptions measures activity or proves it was absent.
 
+### Ten European association histories
+
+The [previous audit](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48986402623)
+found 17 premature references in each of EST, FIN, HRV, LTU, LVA, NOR,
+POL, ROU, SVN and UKR. Their three calibration models have institutional
+inputs as well as surveys. Each original list now retains the same eligible
+survey fields, in order. Compare all 30 Big Count and 20 professional
+records with the existing extracts. The [2007 Big Count report](https://rtmag.co.il/images/FIFA_BIG_COUNT.pdf)
+and [2024 professional publication](https://inside.fifa.com/legal/news/fifa-publishes-professional-football-report-2023)
+supply year-level lower bounds. The former cells have unknown directness.
+
+| Corrected year | Affected dimensions | Ratings | Early links removed |
+|---|---|---:|---:|
+| 2006 | All six | 60 | 110 |
+| 2023 | Development, competition and elite support | 30 | 60 |
+
+The same confidence rule as in the earlier European survey histories
+reduces 569 labels. Of these, 520 concern tradition through 2006. A dated
+institution or league supplies chronology but cannot measure tradition.
+The other changes are 29 survey-dependent labels in 2006 and 20 in 2023.
+The Ukrainian access estimate remains low throughout. The stored 2006
+extract pairs 692,317 registered players with just 70 clubs and gives no
+basis for reconciling the two scopes.
+
+For the six successor territories, preserve the existing transition knots
+and distinguish them from international admission. Reviewed UEFA profiles
+provide retrospective event dates with unknown first publication.
+
+- [Estonia](https://www.uefa.com/nationalassociations/EST/) re-formed its
+  association in 1988, resumed FIFA activity in 1991 and joined UEFA in
+  1992. [Lithuania](https://www.uefa.com/nationalassociations/LTU/) has a
+  separate 1990 transition, 1991 FIFA readmission and 1992 UEFA entry.
+- [Latvia](https://www.uefa.com/nationalassociations/lva/) separates
+  1991 independence and 1992 competition reorganisation. The profile also
+  mentions an interrupted 1941 competition. Its 1945 entry is restricted
+  to post-war play, consistent with the [Latvian federation](https://lff.lv/lff/vesture/).
+- [Croatia](https://www.uefa.com/nationalassociations/cro/) and
+  [Slovenia](https://www.uefa.com/nationalassociations/SVN/) each have a
+  1991 transition, 1992 FIFA membership or renewal and 1993 UEFA admission.
+  No Yugoslavia-wide data are allocated to their territories.
+- [UEFA's Ukraine profile](https://www.uefa.com/nationalassociations/UKR/)
+  places the preceding Soviet system in the 1991 transition narrative.
+  Its former 1955 locator was the start of the game horizon. The correction
+  limits that reference to 1991 and uses an undated local assumption for
+  all 216 ratings in 1955–1990. The [UAF retrospective](https://uaf.ua/en/article/55202)
+  distinguishes the 24 August 1991 state declaration from the 13 December
+  football separation. It is a 2025 editorial cross-check only. No club
+  withdrawal day is inferred. The first independent league and cup enter
+  in 1992. No USSR-wide counts or outcomes enter any successor history.
+- Two contemporary UAF reports document the [early end of 2021/22](https://uaf.ua/article/44960)
+  on 2 May 2022 and the [opening of 2022/23](https://uaf.ua/en/article/46042)
+  on 23 August. Both records appear only in 2022 competition context.
+  They do not quantify changes to later ratings or imply a missing season.
+  The two reports and the 1991 transition record remain outside the
+  empirical evidence index.
+
+[Finland](https://www.uefa.com/nationalassociations/FIN/) describes a
+regional development programme without establishing a start year. Its
+2026 research snapshot stays in that year. [Norway](https://www.uefa.com/nationalassociations/nor/)
+distinguishes formation and international debut. [Poland](https://www.uefa.com/nationalassociations/pol/)
+dates the co-hosting context to 2012. [Romania](https://www.uefa.com/nationalassociations/rou/)
+distinguishes the 1930 federation and the 1957 FRF. These are institutional
+and competition facts. All six game attributes remain authored estimates.
+
+In this batch 507 lists change. There are 596 removals, including 426
+uses of the Ukrainian transition outside 1991, and 218 additions. The
+90 survey-affected ratings overlap with the Ukraine changes.
+
 ### Combined result
 
-The 41 histories retain all 17,712 numeric values and their interpolation
-endpoints. Across the package there are 348 sources, 353 datasets and
-2,156 records including 99 project assumptions. All 108,000 ratings remain
-estimates (86,045 low and 21,955 medium). Of these, 27,104 have only project
+The 51 histories retain all 22,032 numeric values and their interpolation
+endpoints. Across the package there are 351 sources, 356 datasets and
+2,159 records including 100 project assumptions. All 108,000 ratings remain
+estimates (86,614 low and 21,386 medium). Of these, 27,320 have only project
 assumptions in their annual lists. This includes retrospective models with
 later calibration inputs.
 
 The loader resolves six inline histories and 244 country files, 35 inline
-sources and 313 source files, 40 inline manifests and 313 manifest files.
+sources and 316 source files, 40 inline manifests and 316 manifest files.
 The 217 referenced models cover 250 identities. Two source records have
-an access date of 3 October 2026, 311 fall on 4–7 October and 35 on
+an access date of 3 October 2026, 311 fall on 4–7 October and 38 on
 12 December. These dates record retrieval. The simulation cutoff remains
 3 October. Publication bounds are checked separately where documented.
-Across the 41 reviewed histories, 10,518 lists changed, 999 confidence
+Across the 51 reviewed histories, 11,025 lists changed, 1,568 confidence
 labels fell from medium to low and none rose.
 
-The original screen flags 22,207 ratings. Of these, 21,270 have only
-overlapping periods and 937 cite a checked report too early (847 Big Count
-links and 370 professional links). No later point event remains under this
-screen. The previous report count of 1,063 omitted the two newly dated
-publication bounds. The removal of 558 overlapping-period flags reflects
-more explicit project assumptions, without additional historical evidence.
+The original screen flags 22,117 ratings. Of these, 21,270 have only
+overlapping periods and 847 cite a checked report too early (737 Big Count
+links and 310 professional links). No later point event remains under this
+screen. The ten European histories account for the reduction from 937.
 
-The realism audit flags 181 countries, up from 176. Bangladesh, Iran, Iraq,
-Jordan and Tunisia cross the 75% low-confidence threshold. Libya already
-had a long flat series. The package still has 37 large jumps, 656 long flat
-series, eight groups of identical paths within FIFA Earth and 31 histories
-that match the comparison world. Correcting evidence dates leaves 74,039
-ratings with a later numerical endpoint. This is retrospective calibration.
+The realism audit flags 182 countries, up from 181. Estonia crosses the
+75% low-confidence threshold. The package still has 37 large jumps, 656
+long flat series, eight groups of identical paths within FIFA Earth and 31
+histories that match the comparison world. Correcting evidence dates leaves
+74,039 ratings with a later numerical endpoint. This is retrospective calibration.
 
 ### Reading the timing audit
 
@@ -603,7 +668,7 @@ export PYTHONPATH=src:.
 out=$(mktemp -d)
 python -m scripts.materialize_fifa_batch3_histories --output "$out/histories"
 python -m scripts.materialize_fifa_europe_surveys --output "$out/europe"
-for code in ITA NLD BEL PRT AUT DNK SWE CHE
+for code in ITA NLD BEL PRT AUT DNK SWE CHE EST FIN HRV LTU LVA NOR POL ROU SVN UKR
 do
   cmp "$out/europe/$code.json" "config/earth_research/countries/fifa_earth/$code.json" || exit 1
 done
@@ -632,7 +697,7 @@ done
 python scripts/audit_fifa_history.py > "$out/fifa.json"
 python scripts/audit_earth_realism.py --output "$out/realism.json" >/dev/null
 python scripts/build_earth_sport_package.py config/earth_research/fifa_earth.json --output "$out/fifa_earth"
-for code in ASM NCL PYF COK FJI PNG SLB TON VUT WSM ECU ARG AUS MEX NZL AGO BGD CIV CMR DZA ETH IRN IRQ JOR LBY TUN
+for code in ASM NCL PYF COK FJI PNG SLB TON VUT WSM ECU ARG AUS MEX NZL AGO BGD CIV CMR DZA ETH IRN IRQ JOR LBY TUN EST FIN HRV LTU LVA NOR POL ROU SVN UKR
 do
   rel="generation/country_histories/$code.json"
   cmp "$out/fifa_earth/$rel" "config/world_packages/fifa_earth/$rel" || exit 1
@@ -650,7 +715,7 @@ The structural tests regenerate each dataset and manifest from the FIFA
 seed via `scripts.normalize_fifa_structural_events`. The package test checks
 the installed seed against its source and compares the rebuilt files byte
 for byte using the existing compact serialization for structural data and
-the original calibration filenames. The Run test selects the 41 reviewed
+the original calibration filenames. The Run test selects the 51 reviewed
 countries from the real document, saves to SQLite and reopens it. The first
 3,024 entries are compared with the original prototype. Only the explanatory
 text on the 1984 prototype anchor changed.
@@ -703,6 +768,15 @@ JSON array per line with code, integer year, attribute name, integer
 tenths and anchor years. The test checks the SHA-256 after rebuilding and
 after reopening the Run. Binary64 interpolation preserves 12 values that
 would differ under decimal half-up.
+
+For the ten European association histories use the package at
+`7e3dd375ef79fd28a1689de4aa47d083cb9e64a4`. Append the original ordered
+observation IDs as a sixth field to the five-field procedure above.
+Exclude Big Count before 2007, professional counts before 2024 and the
+Ukrainian preceding-system ID outside 1991. Exclude the three new IDs
+when checking the rebuilt digest. The test checks their exact windows
+separately. Decimal half-up reproduces all 54 halfway cases. Run the
+European command once to generate the original eight and the new ten.
 
 A changed fingerprint can conflict with an older import of the same built-in
 version. No historical replacement or automatic migration is requested.

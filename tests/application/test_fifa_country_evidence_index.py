@@ -280,6 +280,7 @@ def test_project_assumptions_are_partitioned_out_of_empirical_country_evidence()
         f"fifa-africa-asia-survey-priors-v1#{code}-backcast"
         for code in ("ago", "bgd", "civ", "cmr", "dza", "irn", "irq", "jor", "lby", "tun")
     }
+    survey_priors.add("fifa-ukraine-history-prior-v1#ukr-backcast")
     assert survey_priors <= project_ids
     assert survey_priors.isdisjoint(safe_ids)
 
@@ -313,6 +314,9 @@ def test_territorial_context_is_partitioned_out_of_empirical_country_evidence() 
         "fifa-australia-asfa-1956-v1#aus-asfa-1956",
     }
     expected.update({
+        "fifa-structural-uefa-ukraine-profile-v1#ukr-soviet-governance-pre1991",
+        "fifa-uaf-upl-end-2022-v1#ukr-upl-end-2022",
+        "fifa-uaf-upl-restart-2022-v1#ukr-upl-restart-2022",
         "fifa-iran-founding-context-v1#irn-founded-1920",
         "fifa-iran-history-v1#irn-federation-1946",
     })

@@ -60,6 +60,7 @@ def test_fifa_calibration_review_export_is_self_consistent(tmp_path) -> None:
         "COK", "FJI", "PNG", "SLB", "TON", "VUT", "WSM", "ECU",
         "ARG", "AUS", "MEX", "NZL",
         "AGO", "BGD", "CIV", "CMR", "DZA", "ETH", "IRN", "IRQ", "JOR", "LBY", "TUN",
+        "EST", "FIN", "HRV", "LTU", "LVA", "NOR", "POL", "ROU", "SVN", "UKR",
     })
 
     expected_files = {

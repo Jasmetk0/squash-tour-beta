@@ -264,7 +264,7 @@ def initial_publication(life, pros, dates, previous=None):
     )
 
 
-def participation(life, player, notice, at, kind, source, publication):
+def participation(life, player, notice, at, kind, source, publication_fingerprint):
     return PrestartParticipation(
         schema_version=PARTICIPATION,
         run_id=life.run_id,
@@ -282,7 +282,7 @@ def participation(life, player, notice, at, kind, source, publication):
         provenance="Disposable FAX opening " + kind,
         source_fingerprint=canonical_hash(source),
         announcement_fingerprint=notice.fingerprint,
-        known_publication_fingerprint=publication.fingerprint if publication else None,
+        known_publication_fingerprint=publication_fingerprint,
         policy_fingerprint=canonical_hash(life.policy.model_dump(mode="json")),
         generation_fingerprint=player.source_generation_fingerprint,
     )
@@ -302,6 +302,7 @@ def _window(
     publication,
 ):
     """One commitment at most. Break simultaneous choices by Entry score then event ID."""
+    publication_fingerprint = publication.fingerprint if publication else None
     adapter = SeasonEntryListService
     templates = {e.event_id: adapter._template_from_event_snapshot(e) for e in events}
     generators = {
@@ -352,7 +353,7 @@ def _window(
                 at,
                 target.value.lower(),
                 source,
-                publication,
+                publication_fingerprint,
             )
 
 

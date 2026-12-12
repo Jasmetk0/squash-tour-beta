@@ -353,8 +353,10 @@ class L5Runtime(L2Runtime):
                 and self.k27_enabled and "experiment_gen2_fax" in header["components"]):
             from beta_engine.experiment_gen2.fax_open import batch_collections
 
-            with batch_collections():
-                self._fax_open = True
+            # Standalone diagnostics can isolate the two parts of #2139.
+            part = os.getenv("G2_FAX_OPEN_PART")
+            with batch_collections() if part != "decode" else contextlib.nullcontext():
+                self._fax_open = part != "gc"
                 try:
                     self._decode(rid, root, header)
                 finally:

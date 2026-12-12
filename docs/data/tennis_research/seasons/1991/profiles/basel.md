@@ -7,6 +7,8 @@
 
 Swiss Indoors, 22. edice, ATP World Series, St. Jakobshalle, Basilej, Švýcarsko, halový tvrdý povrch dle shodných EN/TennisTemple/SteveGtennis přehledů. Oficiální historie pořadatele datuje titulní sponzorství Davidoff až od roku 1994; nepoužívat anachronický název Davidoff Swiss Indoors pro rok 1991. Stabilní klíč basel. Europe/Zurich: CEST UTC+2 do 29.9.1991 03:00 místního letního času, poté CET UTC+1 (historická tabulka Timeanddate); nedělní F tedy probíhalo již po přechodu na standardní čas. Přesná značka povrchu, právní pořadatel edice a dobový podtyp kategorie neověřeny.
 
+**BAS91-I.** NL pro rok 1991 naopak uvádí koberec a jméno Davidoff. Druhý údaj je v rozporu s historií pořadatele. U povrchu podporují tvrdý kurt také časová řada DE pro období 1978–1996 a sezonní záznam `atp_1991_basel` v [#1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json). Shoda jazykových verzí není nezávislé ověření. Přednostně zachovat halový tvrdý povrch s výhradou do získání technického listu. Spor o název sám nerozhoduje o povrchu.
+
 ### T — Termíny
 
 ATP roční archiv 23.–29.9.1991 místně; EN a TennisTemple shodně. AP ve Washington Post a LA Times 30.9. přímo potvrzuje skutečné nedělní F 29.9. Původní předturnajový program Main a plánované Q termíny nezískány.
@@ -40,9 +42,15 @@ Main BO3 před F, tiebreaky pozorovány včetně rozhodujícího setu SF. F BO5 
 
 Open Era Rankings (sekundární historická rekonstrukce, iterace roku 1991) uvádí bodové třídy podle kategorie, fondu a velikosti losu. Pro Basel je potřeba ověřit finanční třídu World Series/32; samotné reportované fondy 675K/750K ji necertifikují. Přesný Main/Q rozpis, bonusy dle rankingu soupeřů, Q body včetně porážek a LL/WO výjimky otevřeny. Nepřebírat moderních 500 bodů; prázdné Q porážkové buňky nejsou doložené nuly.
 
+**Kontrola kategorie, 12. 12. 2026.** Při 32 obsazených pozicích končí dostupná [rekonstrukce 1991, 91-S4](https://github.com/Jasmetk0/squash-tour-beta/blob/993357f2f95bb2ddb6f46161e596a336487d1058/docs/data/tennis_research/season_rules/1991/points.md) u World 625K. Obě hlášené částky překračují tento štítek, o 50 000 a 125 000 USD. Číselná shoda 750K s řádkem Championship není důvodem pro změnu kategorie. Chybí doklad o horní hranici World, případném stropu nebo dalším řádku pro Basilej. Nepoužít automaticky ani 625K, ani sazby [Basileje 1990](https://github.com/Jasmetk0/squash-tour-beta/blob/438d94128f08c4eb80ff6f0eed7b016c6a3bf4a7/docs/data/tennis_research/seasons/1990/profiles/basel.md). Proto zde nezapisujeme žádnou úplnou bodovou řadu.
+
+Dobová AP ve Washington Post uvádí u Hlaska nasazení 6 a světové pořadí 18. Obojí se týká vítěze. K určení případného bonusu za finále je potřeba ověřit rozhodné pořadí poraženého Johna McEnroea.
+
 ### P — Odměny
 
 Oficiální pořadatelská ročenka Tennis Year Book 2019, historická tabulka u ročníku 1991, uvádí $750 000; shodně dobové AP/LA Times 29.9. EN, TennisTemple a SteveGtennis uvádějí $675 000. Bez originální finanční dokumentace nerozhodovat, zda jde o finanční závazek proti prize money či odlišný rozsah fondu. Původní výplatní měna CHF/USD a jednotlivé singlové Main/Q sazby neověřeny. Částka 32 400 USD v AP 30.9. patří souběžnému turnaji Brisbane, nikoli Basileji.
+
+**BAS91-P.** Ročenka 2019 uvádí 750 000 ve sloupci Preisgeld u společného přehledu finále dvouhry a čtyřhry. Rozsah této částky z popisku nelze rozložit. NL a uložený řádek kalendáře v [#1904](https://github.com/Jasmetk0/squash-tour-beta/blob/82325457c2398796fd8cbdf65f49357d6a3ddf8d/config/reference_packages/atp_tour_1990_2026/phase_calendar_evidence/1991.json) uvádějí 675 000. V témže ročníku vyhrál Hlasek vedle dvouhry také čtyřhru s Patrickem McEnroem a poražený singlový finalista John McEnroe byl i ve finále čtyřhry. Při kontrole týdenních příjmů obou singlových finalistů proto oddělit čtyřhru a rozlišit oba bratry. Prostý týdenní součet nemůže potvrdit jednotlivé singlové výplaty.
 
 ### Z — Zdroje (BAS91, 2026-12-05)
 
@@ -52,5 +60,7 @@ Oficiální pořadatelská ročenka Tennis Year Book 2019, historická tabulka u
 - [AP/LA Times 29.9.1991](https://www.latimes.com/archives/la-xpm-1991-09-29-sp-4608-story.html), [AP/LA Times 30.9.1991](https://www.latimes.com/archives/la-xpm-1991-09-30-sp-2318-story.html), [AP/Washington Post 30.9.1991](https://www.washingtonpost.com/archive/sports/1991/09/30/tennis/f2fb514a-e2f9-4ea9-891d-8436aac56530/) — fond 750K, sobotní SF, nedělní F a BO5.
 - [Timeanddate Basel 1991](https://www.timeanddate.com/time/change/%40z-ch-4052?year=1991) — přechod na CET 29.9. [Open Era Rankings](https://openerarankings.com/RankingRules1990) — načtená sekundární historická rekonstrukce, nikoli originální rulebook.
 - BAS91-T [L’Express, 24. 7. 1991](https://doc.rero.ch/record/71153/files/1991-07-24.pdf#page=13) — ř. 5489–5498, zpráva z Basileje o termínu a očekávaném poli. Zkontrolován text PDF, snímek stránky se nepodařilo získat. [Historie pořadatele, 1991](https://www.swissindoorsbasel.ch/de/turnier/turniergeschichte/) potvrzuje dvojici finalistů. K finančnímu rozlišení viz oddíl Queensland Open ve Washington Post z 30. 9.
+- BAS91-I [NL ročník](https://nl.wikipedia.org/wiki/ATP-toernooi_van_Bazel_1991), záhlaví, částka, povrch a úvod. [DE historie](https://de.wikipedia.org/wiki/ATP_Basel), Geschichte, období tvrdého povrchu. Kontrola 12. 12. 2026.
+- BAS91-P [Swiss Indoors, Tennis Year Book 2019](https://www.swissindoorsbasel.ch/assets/img/yearbook/TYB_2019.pdf#page=123), Statistiken, tištěná str. 121. V textu zkontrolovány hlavička a řádek obou finále 1991. Druhý výskyt částky v extrakci stejné tabulky nepočítat znovu. Obrázek strany se nepodařilo ověřit. AP ve Washington Post 30. 9. výše, odstavec o Basileji, uvádí nasazení a pořadí vítěze.
 - Priorita: původní Q/Main los, plánovaný program, dobový rulebook a kompletní finanční tabulka.
 

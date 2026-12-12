@@ -269,7 +269,8 @@ def inspect_results(rt):
         assert {a.player_id: a.ranking_points_awarded for a in tournament.ranking_awards} == {
             k: v.ranking_points_awarded for k, v in awards.items()
         }
-        count = 35 if eid.endswith("017") else 51
+        event = rt.fax.events[eid]
+        count = event.main_draw_size - 1 + event.qualification_draw_size - event.qualifier_spots
         assert len(awards) == len(matches) + 1 == count + 1
         assert all(
             m.result.rally_log.events and m.result.timeline_log and m.result.stamina_log for m in matches
@@ -284,7 +285,7 @@ def inspect_results(rt):
             "records": canonical_hash([m.model_dump(mode="json") for m in matches]),
             "awards": projected.awards.fingerprint,
         }
-    assert set(played) == set(rt.fax.ids(13))
+    assert set(played) == set(rt.fax.ids(rt.cp.week.week))
     return played
 
 

@@ -55,6 +55,8 @@ STAGES = {
     12: "fax-draw",
     13: "fax-main",
     14: "fax-close-main",
+    15: "fax-qualification",
+    19: "fax-draw",
 }
 ACTIONS = {*STAGES.values(), "adopt-saved-draw"}
 
@@ -72,6 +74,7 @@ class Calendar:
     calendar: object
     events: dict
     submissions: tuple = ()
+    last_week: int = 14
 
     def ids(self, target):
         return tuple(eid for eid, event in self.events.items() if event.season_week == target)
@@ -135,21 +138,23 @@ def load(rt):
             != position(rt, target - 8).model_dump(mode="json")
         ):
             raise ValueError("Unexpected FAX event or timing")
-    fax = Calendar(calendar, events)
+    fax = Calendar(calendar, events, last_week=21 if os.getenv("G2_FAX_W21") == "1" else 14)
+    if rt.cp.week.week > fax.last_week:
+        raise ValueError("FAX continuation past W14 requires G2_FAX_W21=1")
     fax.refresh(rt)
     return fax
 
 
 def preview_transition(rt, preview, successor):
     week = rt.cp.week.week
-    if week >= 14 or rt.pending:
-        raise ValueError("FAX scope ends at W14 and requires a Saved week before transition")
+    if week >= rt.fax.last_week or rt.pending:
+        raise ValueError(f"FAX scope ends at W{rt.fax.last_week} and requires a Saved week before transition")
     if week in STAGES and f"fax-w{week}" not in rt.receipt_ids:
         raise ValueError("Missing reviewed FAX stage before transition")
     if week in STAGES:
         verify(rt)
-    if week == 12 and not all(rt.history_edition(eid) for eid in rt.fax.ids(13)):
-        raise ValueError("Each Saved FAX draw must be adopted before W13")
+    if STAGES.get(week) == "fax-draw" and not all(rt.history_edition(eid) for eid in rt.fax.ids(week + 1)):
+        raise ValueError(f"Each Saved FAX draw must be adopted before W{week + 1}")
     notices = rt.fax.notices(successor.week.week)
     if notices:
         preview["impact"]["fax_announcements"] = notices
@@ -254,13 +259,14 @@ def _batch(rt, week, cmd, notice):
         or cmd.action != STAGES[week]
         or cmd.command_id != f"fax-w{week}"
         or cmd.edition_id is not None
-        or (week == 12 and cmd.data)
+        or (cmd.action == "fax-draw" and cmd.data)
     ):
         raise ValueError("FAX operation is outside its reviewed stage")
-    if week == 12:
+    if cmd.action == "fax-draw":
         return None
     events = rt.fax.ids(13 if week < 13 else 20)
-    keys = {"players", "wild_cards"} if week == 8 else {"players"}
+    qualification = cmd.action == "fax-qualification"
+    keys = {"players", "wild_cards"} if qualification else {"players"}
     if set(cmd.data) != keys or any(type(d) is not dict or set(d) != set(events) for d in cmd.data.values()):
         raise ValueError("FAX application batch must cover exactly the announced events")
     when = position(rt, week)
@@ -289,7 +295,7 @@ def _batch(rt, week, cmd, notice):
                     branch_id=rt.branch_id,
                     event_id=eid,
                     player_id=pid,
-                    entry_window="qualification" if week == 8 else "main",
+                    entry_window="qualification" if qualification else "main",
                     submission_week=when,
                     decision_slot_ordinal=2 if week in (6, 7, 8) else 1,
                     nr_tie_break_token=canonical_hash(
@@ -327,7 +333,7 @@ def _component(rt, commands, submissions):
 
 
 def verify(rt):
-    """Validate all reached cuts, including closed history and the actual W12 source."""
+    """Validate all reached cuts, including closed history and each draw Save."""
     now = rt.cp.week.week
     headers = _saved_sources(rt)
     notices = {w: _notice(rt, w, headers) for w in (5, 12) if w <= now}
@@ -356,6 +362,13 @@ def verify(rt):
             original = CalendarOfficialRankingSnapshot.model_validate_json(rt.store.get_blob(digest))
             if original != rt.ranking_at(position(rt, week).ordinal):
                 raise G2IntegrityError("FAX ranking differs from its Saved opening publication")
+            for eid in rt.fax.ids(week + 6):
+                if (
+                    receipt.result["impact"]["ranking"] != original.fingerprint
+                    or stored["events"][eid]["direct"] != receipt.result["impact"]["direct"][eid]
+                    or rt.payload["content"][KEY]["events"][eid]["direct"] != stored["events"][eid]["direct"]
+                ):
+                    raise G2IntegrityError("FAX Direct differs from the original Main close")
         commands[week] = cmd
         batch = _batch(rt, week, cmd, notices[5 if week <= 12 else 12])
         if batch:
@@ -377,10 +390,10 @@ def verify(rt):
             raise G2IntegrityError("FAX authority differs from its applications, ranking or draw")
     elif KEY in rt.comp_texts or SLOT in rt.comp_texts:
         raise G2IntegrityError("FAX authority without receipts")
-    for eid in rt.fax.ids(13):
+    for eid, event in rt.fax.events.items():
         authority = rt.history_edition(eid)
         receipt = rt.receipt_ids.get("fax-adopt-" + eid)
-        if not authority and not receipt and now <= 12:
+        if not authority and not receipt and now < event.season_week:
             continue
         if (
             not authority
@@ -457,8 +470,10 @@ def review(rt, command):
         if week in (7, 14):
             impact["ranking"] = rt.state.rankings[-1].fingerprint
             impact["direct"] = {eid: component["events"][eid]["direct"] for eid in rt.fax.ids(week + 6)}
-        if week == 12:
-            impact["draw_inputs"] = {eid: row["draw_input"] for eid, row in component["events"].items()}
+        if cmd.action == "fax-draw":
+            impact["draw_inputs"] = {
+                eid: component["events"][eid]["draw_input"] for eid in rt.fax.ids(week + 1)
+            }
     preview = {
         "schema_version": "experiment.gen2.fax.preview.v1",
         "run_id": rt.run_id,
@@ -477,7 +492,7 @@ def check_save(rt):
         return
     if commands[0]["action"] == "adopt-saved-draw":
         adopted = [c["data"]["event_id"] for c in commands if c["action"] == "adopt-saved-draw"]
-        if len(adopted) != len(commands) or sorted(adopted) != sorted(rt.fax.ids(13)):
+        if len(adopted) != len(commands) or sorted(adopted) != sorted(rt.fax.ids(rt.cp.week.week + 1)):
             raise ValueError("Save the complete set of adoptions together against the draw HEAD")
         verify(rt)
     elif len(commands) != 1:

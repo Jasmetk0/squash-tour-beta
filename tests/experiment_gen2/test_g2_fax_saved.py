@@ -58,7 +58,7 @@ def sha(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def run(folder, name, program, *args, workers=False):
+def run(folder, name, program, *args, workers=False, w21=False):
     env = {k: v for k, v in os.environ.items() if not k.startswith("G2_")}
     env.update(
         PYTHONPATH=os.pathsep.join(map(str, (ROOT / "src", ROOT / "scripts", ROOT))),
@@ -71,6 +71,8 @@ def run(folder, name, program, *args, workers=False):
         BETA_ENGINE_NEW_RUN_SAVED_STORAGE="saved_v2",
         BETA_ENGINE_MATCH_WORKERS="0",
     )
+    if w21:
+        env["G2_FAX_W21"] = "1"
     if workers:
         env.update(
             G2_PARALLEL="4",
@@ -109,8 +111,12 @@ def run(folder, name, program, *args, workers=False):
 @pytest.mark.skipif(sys.platform != "linux", reason="Gen II driver needs Linux /proc and wait4")
 def test_saved_draw_after_migration(tmp_path):
     pair = os.getenv("FAX_V4_PAIR") == "1"
-    population = 1040 if pair else 144
     folder = Path(os.environ.get("FAX_V4_EVIDENCE", tmp_path / "fax")).resolve()
+    run_to_w14(folder, pair)
+
+
+def run_to_w14(folder, pair):
+    population = 1040 if pair else 144
     folder.mkdir(exist_ok=False)
     ref, l2, db = (folder / f"{label}.sqlite" for label in ("seed", "l2", "l5"))
     seed = json.loads(

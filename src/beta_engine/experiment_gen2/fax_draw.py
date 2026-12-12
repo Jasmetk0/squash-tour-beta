@@ -84,31 +84,32 @@ def materialize(rt, event, applications, commands, rows):
     snapshot = rt.ranking_at(position(rt, cut).ordinal)
     binding, first = resolve(rt, event, mains, commands[cut].command_id, snapshot)
     data.update(binding=binding.model_dump(mode="json"), direct=list(first.direct_main_player_ids))
-    if target != 13 or 8 not in commands:
+    qualify, draw_week = target - 5, target - 1
+    if qualify not in commands:
         return data
     entrants = tuple(s for s in applications if s.event_id == eid)
     _, field = resolve(rt, event, entrants, commands[cut].command_id, snapshot)
     if first.direct_main_player_ids != field.direct_main_player_ids:
         raise ValueError("Q changed the closed Main cut")
-    cmd = commands[8]
+    cmd = commands[qualify]
     wild = field.below_qualification_cut_player_ids[: field.capacity.wild_card_slots]
     if list(wild) != cmd.data["wild_cards"][eid] or len(wild) != event.wild_cards:
         raise ValueError("WC decision differs from the reviewed reserve order")
-    when = position(rt, 8)
+    when = position(rt, qualify)
     life = rt.lifecycle.get(when.ordinal) or rt.history_at(when.ordinal)[0]
     for pid in wild:
         if not any(p.player_id == pid and p.status == "active" and p.age >= 15 for p in life.players):
             raise ValueError("Ineligible FAX wild card")
         require_professional_for_entry(life, pid, when)
-    # #2124 nomination policy. W8 chronology and the operator are signed by
+    # #2124 nomination policy. Q chronology and the operator are signed by
     # the native receipt. No synthetic legacy Simulation Slot is claimed.
     wc = TournamentWildCardAuthorityBuilder.build(
         field=field, field_sequence=1, command_id="fax-wc-" + eid, original_wild_card_player_ids=wild
     )
     rows.add_field(binding, field, entrants, wc)
     data.update(field=field.fingerprint, wild_cards=wc.fingerprint, nomination="fax-next-below-cut.v1")
-    if 12 in commands:
-        cmd = commands[12]
+    if draw_week in commands:
+        cmd = commands[draw_week]
         inputs = TournamentDrawInputAuthorityBuilder.build(
             authority=binding,
             field=field,
@@ -139,12 +140,15 @@ def materialize(rt, event, applications, commands, rows):
 
 def saved_plan(rt, eid, rid, root):
     """Read actual L5 revision bytes, including during replay with a historical HEAD."""
+    draw_week = rt.fax.events[eid].season_week - 1
+    receipt = rt.receipt_ids.get(f"fax-w{draw_week}")
     header = rt.store.read_header(rt.run_id, rid, root)
     if (header["branch_id"], header["sporting_branch_id"]) != (rt.branch_id, rt.branch_id):
         raise ValueError("FAX source has another owning Branch")
     if (
         len(header["steps"]) != 1
-        or rt.store.get_json(header["steps"][0]) != rt.receipt_ids.get("fax-w12").request
+        or not receipt
+        or rt.store.get_json(header["steps"][0]) != receipt.request
         or (rid, root) not in rt.ancestors()
     ):
         raise ValueError("FAX source must be the exact draw Save")
@@ -184,13 +188,15 @@ def _text(data):
 
 
 def adoption_input(rt, eid):
+    week = rt.cp.week.week
     if (
-        rt.cp.week != position(rt, 12)
-        or eid not in rt.fax.ids(13)
-        or "fax-w12" not in rt.receipt_ids
+        week not in (12, 19)
+        or rt.cp.week != position(rt, week)
+        or eid not in rt.fax.ids(week + 1)
+        or f"fax-w{week}" not in rt.receipt_ids
         or any(request["command"]["action"] != "adopt-saved-draw" for request, _ in rt.pending)
     ):
-        raise ValueError("Adoption requires the committed W12 draw revision")
+        raise ValueError(f"Adoption requires the committed W{week} draw revision")
     plan = saved_plan(rt, eid, rt.head_id, rt.head_root)
     event = plan.source.source_event
     schedule = NativeCanonicalRoundSchedule(
@@ -202,7 +208,7 @@ def adoption_input(rt, eid):
 
 
 def adopt(rt, command):
-    """Use the W5 notice already authenticated by the Tour, never create one at W12."""
+    """Consume the T-8 notice already authenticated by the Tour."""
     data = SavedDrawAdoptionInput.model_validate_json(_text(command.data))
     eid = data.event_id
     plan, expected = adoption_input(rt, eid)
@@ -226,7 +232,7 @@ def adopt(rt, command):
     event = source.source_event
     week = position(rt, event.season_week)
     announcement = canonical_announcement_week(binding)
-    if week.ordinal != rt.cp.week.ordinal + 1 or announcement != position(rt, 5):
+    if week.ordinal != rt.cp.week.ordinal + 1 or announcement != position(rt, event.season_week - 8):
         raise ValueError("FAX edition requires its original announcement and T-1 draw")
     validate_ranked_publication_week(week)
     edition = CalendarTourEdition(

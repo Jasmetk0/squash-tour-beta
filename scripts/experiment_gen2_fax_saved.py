@@ -269,7 +269,8 @@ def inspect_results(rt):
         assert {a.player_id: a.ranking_points_awarded for a in tournament.ranking_awards} == {
             k: v.ranking_points_awarded for k, v in awards.items()
         }
-        count = 35 if eid.endswith("017") else 51
+        event = rt.fax.events[eid]
+        count = event.main_draw_size - 1 + event.qualification_draw_size - event.qualifier_spots
         assert len(awards) == len(matches) + 1 == count + 1
         assert all(
             m.result.rally_log.events and m.result.timeline_log and m.result.stamina_log for m in matches
@@ -284,7 +285,7 @@ def inspect_results(rt):
             "records": canonical_hash([m.model_dump(mode="json") for m in matches]),
             "awards": projected.awards.fingerprint,
         }
-    assert set(played) == set(rt.fax.ids(13))
+    assert set(played) == set(rt.fax.ids(rt.cp.week.week))
     return played
 
 
@@ -314,17 +315,17 @@ def publish(driver):
     return {"played": played, "w14": ranking.fingerprint}
 
 
-def effect(rt):
-    """Keep actual players, history, clock, policy and applications. Remove W13 results alone."""
+def published_results(rt, week):
+    """Rebuild the publication, then remove only the preceding pair's results."""
     from beta_engine.domain.players.calendar_native_ranking_bridge import (
         calculate_native_ranking_from_signed_lifecycle,
     )
-    from beta_engine.experiment_gen2.fax_draw import resolve
     from beta_engine.infrastructure.db.run_prospect_source_state import (
         RunProspectSourceSnapshot,
     )
 
-    previous, actual = publication(rt, 13), publication(rt, 14)
+    previous, actual = publication(rt, week - 1), publication(rt, week)
+    assert rt.cp.week.week == week
     ordinal = rt.cp.week.ordinal
     all_results = rt.ranking_results(rt.state, rt.cp, rt.cp.week, rt.clock)
     args = {
@@ -338,8 +339,10 @@ def effect(rt):
     }
     reproduced, proof = calculate_native_ranking_from_signed_lifecycle(**args, results=all_results)
     assert reproduced == actual
-    assert proof.fingerprint == rt.receipt_ids.get("s0w14").result["impact"]["ranking_adoption_fingerprint"]
-    ids = rt.fax.ids(13)
+    assert (
+        proof.fingerprint == rt.receipt_ids.get(f"s0w{week}").result["impact"]["ranking_adoption_fingerprint"]
+    )
+    ids = rt.fax.ids(week - 1)
     results = [r for r in all_results if r.edition_id in ids]
     assert all(r.first_publication_week == actual.week and r.completed_week == previous.week for r in results)
     assert all(r.edition_id not in ids for row in previous.rows for r in row.counted_results)
@@ -351,6 +354,16 @@ def effect(rt):
     gained = {r.player_id: r.points for r in results}
     assert {r.player_id: r.points for r in actual.rows} == {p: v + gained.get(p, 0) for p, v in prior.items()}
     assert actual.previous_fingerprint == without.previous_fingerprint == previous.fingerprint
+    return actual, proof, results, without
+
+
+def effect(rt):
+    """Keep actual players, history, clock, policy and applications. Remove W13 results alone."""
+    from beta_engine.experiment_gen2.fax_draw import resolve
+
+    actual, proof, results, without = published_results(rt, 14)
+    ids = rt.fax.ids(13)
+    gained = {r.player_id: r.points for r in results}
     changes = {}
     for eid, group in following(rt).items():
         event = rt.fax.events[eid]

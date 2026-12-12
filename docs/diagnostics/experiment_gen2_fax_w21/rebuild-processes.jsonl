@@ -1,0 +1,12 @@
+{"bytes": null, "exit": 0, "maxrss_kib": 729140, "phase": "seed", "system": 2.614346, "user": 85.984845, "wall": 88.746313, "workers": 0}
+{"bytes": null, "exit": 0, "maxrss_kib": 297092, "phase": "extract", "system": 0.224689, "user": 7.440439, "wall": 7.677204, "workers": 0}
+{"bytes": 950272, "exit": 0, "maxrss_kib": 278280, "phase": "migration", "system": 0.190272, "user": 6.127465, "wall": 6.330025, "workers": 0}
+{"bytes": 20586496, "exit": 0, "maxrss_kib": 947132, "phase": "prepare", "system": 2.6634789999999997, "user": 41.646855, "wall": 49.988354, "workers": 4}
+{"bytes": 31698944, "exit": 0, "maxrss_kib": 444928, "phase": "draw", "system": 0.491025, "user": 19.837098, "wall": 22.852131, "workers": 4}
+{"bytes": 31698944, "exit": 0, "maxrss_kib": 359164, "phase": "reject", "system": 0.403365, "user": 14.787837, "wall": 15.243216, "workers": 0}
+{"bytes": 31698944, "exit": 0, "maxrss_kib": 331764, "phase": "adopt", "system": 0.394746, "user": 4.429725, "wall": 4.84065, "workers": 0}
+{"bytes": 33112064, "exit": 0, "maxrss_kib": 359040, "phase": "recover", "system": 0.611807, "user": 6.136856, "wall": 6.76677, "workers": 0}
+{"bytes": 33607680, "exit": 0, "maxrss_kib": 349848, "phase": "partial", "system": 0.18126799999999998, "user": 5.929947, "wall": 6.115699, "workers": 4}
+{"bytes": 43646976, "exit": 0, "maxrss_kib": 953676, "phase": "play", "system": 2.054836, "user": 54.063268, "wall": 61.745142, "workers": 4}
+{"bytes": 45219840, "exit": 0, "maxrss_kib": 1036428, "phase": "publish", "system": 1.5606740000000001, "user": 32.559452, "wall": 34.179858, "workers": 0}
+{"bytes": 45219840, "exit": 0, "maxrss_kib": 979660, "phase": "audit", "system": 2.779283, "user": 85.000163, "wall": 88.009367, "workers": 0}

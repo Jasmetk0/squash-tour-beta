@@ -12,6 +12,7 @@ on:
       - 'src/beta_engine/application/calendar_tour_service.py'
       - 'tests/api/test_gen2_internal.py'
       - 'tests/api/test_gen2_closed_editions.py'
+      - 'tests/api/test_gen2_edition_proof.py'
       - 'src/beta_engine/application/calendar_tour_evidence.py'
       - 'tests/infrastructure/test_gen2_history_directory.py'
       - '.github/workflows/gen2-internal.yml'
@@ -42,4 +43,4 @@ jobs:
       - name: Verify the native Admin and both storage paths
         run: |
           python -m pytest -sv --maxfail=1 tests/api/test_gen2_internal.py \
-            tests/api/test_gen2_closed_editions.py
+            tests/api/test_gen2_closed_editions.py tests/api/test_gen2_edition_proof.py

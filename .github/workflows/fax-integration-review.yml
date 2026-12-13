@@ -1,0 +1,22 @@
+name: Review FAX integration annotations
+
+on:
+  push:
+    branches:
+      - 'diagnostic/fax-phase2-review-20261213'
+
+permissions:
+  checks: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Show review findings on FAX integration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/check-runs/151204702164/annotations" \
+            --jq '.[] | {path,start_line,title,message}'

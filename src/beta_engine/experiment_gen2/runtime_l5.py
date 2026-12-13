@@ -1720,8 +1720,8 @@ def l5_validate_state(self, runtime):
                 raise ValueError("Native transition kind disagrees with Run calendar")
     if self.schema_version == "calendar_tour_authority.v2":
         raise G2Unsupported("Tour v2 under L5")
-    if closed_r == 0 and (self.rankings[0].rows or self.rankings[0].previous_fingerprint is not None):
-        raise ValueError("Native Tour must start with its empty initial ranking")
+    if closed_r == 0:
+        self._validate_initial_ranking()
     if self.rankings[-1].week != ranking_week(self.week):
         raise ValueError("Official ranking and global native clock differ")
     return self

@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../utils/compareCodeUnits'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -446,7 +447,7 @@ export function ViewerRunPlayersPage(): JSX.Element {
   const invalid = invalidSelection || page === null
   const offset = invalid ? 0 : ((page ?? 1) - 1) * PLAYER_DIRECTORY_PAGE_SIZE
   const rows = invalid ? [] : filtered.slice(offset, offset + PLAYER_DIRECTORY_PAGE_SIZE)
-  const countries = useMemo(() => source ? [...new Set(source.players.map(player => player.country_code))].sort() : [], [source])
+  const countries = useMemo(() => source ? [...new Set(source.players.map(player => player.country_code))].sort(compareCodeUnits) : [], [source])
   function change(key: string, value: string, fallback: string, replace = false) {
     setParams(previous => {
       const next = new URLSearchParams(previous)

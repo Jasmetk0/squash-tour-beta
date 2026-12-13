@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../../../utils/compareCodeUnits'
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -103,7 +104,7 @@ function VerifiedPlayerDirectory({ source, runId, kind, t }: {
   const status: PlayerStatusFilter = kind === 'all' ? 'all' : kind
   const countries = useMemo(() => [...new Set(source.players
     .filter(player => status === 'all' || player.status === status)
-    .map(player => player.country_code))].sort(), [source, status])
+    .map(player => player.country_code))].sort(compareCodeUnits), [source, status])
   const filtered = useMemo(() => filteredPlayerDirectory(source, {
     status, search, country, origin, sort,
   }), [source, status, search, country, origin, sort])

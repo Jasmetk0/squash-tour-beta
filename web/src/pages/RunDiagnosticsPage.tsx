@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../utils/compareCodeUnits'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 
@@ -48,8 +49,8 @@ import { useHistoryText } from './runHistoryText'
 // mistake a repeated ID for another completed event in a racing response.
 function sameCompletedEventIds(left: readonly string[], right: readonly string[]): boolean {
   if (left.length !== right.length) return false
-  const sortedLeft = [...left].sort()
-  const sortedRight = [...right].sort()
+  const sortedLeft = [...left].sort(compareCodeUnits)
+  const sortedRight = [...right].sort(compareCodeUnits)
   return sortedLeft.every((id, index) => id === sortedRight[index])
 }
 export function RunDiagnosticsPage(): JSX.Element {

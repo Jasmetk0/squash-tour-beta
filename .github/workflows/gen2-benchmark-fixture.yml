@@ -1,0 +1,87 @@
+name: Gen II benchmark SQLite lifetime
+on:
+  pull_request:
+    paths:
+      - 'tools/gen2_controlled_bench/native_fixture.py'
+      - 'tools/gen2_controlled_bench/check_native_fixture.py'
+      - 'tools/gen2_controlled_bench/segment.py'
+      - '.github/workflows/gen2-benchmark-fixture.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.16'
+            lock: fast-ci-linux
+            paths: 'src:.'
+          - os: windows-2022
+            python: '3.12.10'
+            lock: windows-preview-win-amd64
+            paths: 'src;.'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install existing locked environment
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/${{ matrix.lock }}.lock.txt
+          python -m pip check
+      - name: Check HTTP shutdown and pool disposal in both exit paths
+        env:
+          PYTHONPATH: ${{ matrix.paths }}
+          BETA_ENGINE_MATCH_WORKERS: '0'
+          PYTHONUTF8: '1'
+        run: python -u tools/gen2_controlled_bench/check_native_fixture.py
+      - name: Get the benchmark setup runtime
+        if: runner.os == 'Linux'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 580e8ffb6d095c5f932e9aa7b209dce547338a6f
+          path: integrated
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            config
+            scripts
+            tools
+            data
+      - name: Get the unchanged simulation schedule
+        if: runner.os == 'Linux'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db
+          path: schedule
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/experiment_gen2_season.py
+          sparse-checkout-cone-mode: false
+      - name: Prepare one real Saved input without running a benchmark
+        if: runner.os == 'Linux'
+        working-directory: integrated
+        env:
+          PYTHONPATH: src:.:../schedule/scripts
+          PYTHONHASHSEED: '0'
+          BETA_ENGINE_MATCH_WORKERS: '0'
+          BETA_ENGINE_NEW_RUN_SAVED_STORAGE: saved_v2
+          G2_L5: '1'
+          G2_SHARE: '1'
+          G2_INCR: '1'
+          G2_K27: '1'
+        run: |
+          python -u ../tools/gen2_controlled_bench/segment.py prepare "$RUNNER_TEMP/fixture.sqlite" \
+            --population 32 --width 8 --editions 2 --size 8 --offset 0 --weeks 0
+          test -s "$RUNNER_TEMP/fixture.sqlite"
+          test ! -e "$RUNNER_TEMP/fixture.sqlite-wal"

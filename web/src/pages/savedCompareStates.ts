@@ -1,5 +1,6 @@
 /** Exact Saved Revision A/B comparison presentation. This NEVER reconstructs
  * players, matches or rankings from opaque component hashes. */
+import { compareCodeUnits } from '../utils/compareCodeUnits'
 import type {
   SavedRevisionHistoryEntry,SavedRevisionComparison,SavedRevisionHistoryPageResponse
 } from '../api/types'
@@ -103,7 +104,7 @@ export function projectSavedComparisonRows(
   for(const [section,map] of [
     ['run',data.run_changes],['branch',data.branch_changes]
   ] as const){
-    for(const key of Object.keys(map).sort()){
+    for(const key of Object.keys(map).sort(compareCodeUnits)){
       if(!key)return null
       rows.push({id:section+':'+key,section,key,status:'changed',
         before:map[key].before,after:map[key].after})

@@ -1,4 +1,4 @@
-"""EXPERIMENT — DO NOT MERGE. Opt-in L5 Lifecycle and Health closing policy.
+"""Internal L5 Lifecycle and Health closing policy.
 
 The first transition still runs the complete production verifiers. Save closes
 the verified prefix, leaving exactly the current pair in the window. Subsequent
@@ -11,6 +11,7 @@ the trusted migration base proves that the stored facts were derived correctly.
 from __future__ import annotations
 
 import base64
+import json
 import struct
 from unittest.mock import patch
 
@@ -100,17 +101,63 @@ def _countries(births):
     return {pid: country for _, players in births.values() for pid, country in players.items()}
 
 
+def _directory_record(text):
+    try:
+        record = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise G2IntegrityError("Invalid K-27 directory JSON") from exc
+    if not isinstance(record, dict):
+        raise G2IntegrityError("Invalid K-27 directory record")
+    return record
+
+
+def _directory_records(reader, keys):
+    """Authenticate in bounded groups, then restore the committed order."""
+    if not all(isinstance(key, str) for key in keys):
+        raise G2IntegrityError("K-27 directory contains an invalid digest")
+    for start in range(0, len(keys), 500):
+        batch = keys[start:start + 500]
+        records = reader.get_blobs(batch)
+        for key in batch:
+            yield _directory_record(records[key])
+
+
+def _segment_keys(seq, reader):
+    """Authenticate each frozen page once and append the current tail."""
+    keys = []
+    for page in _directory_records(reader, seq.pages):
+        if page.get("kind") != "g2.l5.page.v1" or page.get("seq") != seq.name:
+            raise G2IntegrityError(f"K-27 {seq.name} has a foreign page")
+        if not isinstance(page.get("segments"), list) or not page["segments"]:
+            raise G2IntegrityError("Empty or invalid K-27 page")
+        keys.extend(page["segments"])
+    keys.extend(seq.tail)
+    return keys
+
+
+def _directory_digests(seq, reader):
+    """Verify each segment anew on every command, including after a prior good read."""
+    digests = []
+    for segment in _directory_records(reader, _segment_keys(seq, reader)):
+        seq._check_segment(segment)
+        if type(segment.get("start")) is not int or segment["start"] != len(digests):
+            raise G2IntegrityError("Closed segments are not contiguous")
+        elements = segment.get("elements")
+        if not isinstance(elements, list) or not elements:
+            raise G2IntegrityError("Empty or invalid K-27 segment")
+        digests.extend(elements)
+    if len(digests) != seq.base:
+        raise G2IntegrityError("Closed segments do not add up to their base")
+    return digests
+
+
 def _ids(rt, name, *, persisted=False):
     """Read authenticated segment directories only. Never fetch the old rosters."""
     from beta_engine.experiment_gen2.runtime_l5 import acc_fold
 
     seq = rt.closed[name]
     reader = rt.store if persisted else rt.sink
-    for digest in seq.pages:
-        page = reader.get_json(digest)
-        if page.get("kind") != "g2.l5.page.v1" or page.get("seq") != name:
-            raise G2IntegrityError(f"K-27 {name} has a foreign page")
-    digests = seq.element_digests(reader)
+    digests = _directory_digests(seq, reader)
     if acc_fold(GENESIS, digests) != rt.windows[name].acc:
         raise G2IntegrityError(f"K-27 {name} directory differs from its accumulator")
     return digests

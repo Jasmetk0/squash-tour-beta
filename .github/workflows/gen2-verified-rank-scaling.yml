@@ -1,0 +1,51 @@
+name: Gen II ranking history input verification
+
+on:
+  push:
+    branches:
+      - diagnostic/gen2-phase3-ranked-history-20261213
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      PYTHONPATH: src:.
+      G2_L5: '1'
+      G2_K27: '1'
+      G2_INCR: '1'
+      G2_SHARE: '1'
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Prepare one synthetic history and independent official snapshots
+        run: |
+          mkdir -m 700 rank-results
+          python -u tools/phase3_rank.py prepare
+      - name: Measure isolated input fingerprints on identical SQLite in fresh processes
+        run: |
+          for count in 80 400 2000; do
+            for arm in C1 D1 D2 C2; do
+              python -u tools/phase3_rank.py "$arm" "$count"
+            done
+          done
+          python -u tools/phase3_rank.py negative
+      - name: Keep only timing summaries
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-ranking-history
+          path: rank-results/*.json
+          if-no-files-found: error
+          retention-days: 30

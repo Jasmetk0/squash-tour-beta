@@ -741,6 +741,10 @@ class L5Runtime(L2Runtime):
         closed Editions' encoded results come from ``tour.results``."""
         if kwargs.get("disciplinary_zeros"):
             raise G2Unsupported("Gen II-L5 does not reproduce disciplinary-zero ranking inputs yet")
+        if os.environ.get("G2_RANK_PAGES") == "1":
+            from beta_engine.experiment_gen2.rank_pages import ranking_digest
+
+            return ranking_digest(self, kwargs, _official_bytes)
         meta = kwargs["run_calendar"].to_metadata()
         closed = self.closed_result_texts(meta)
         window = sorted((r.edition_id, r.player_id, _official_bytes(r.model_dump(mode="json")))

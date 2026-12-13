@@ -82,7 +82,7 @@ def boundary_http(driver):
                 and after["checkpoint_fingerprint"] == expected_checkpoint
                 and after["state"]["rankings"][-1] == expected_ranking
                 and after["players"] == view["players"], "Restart changed the new season")
-    rt._check_head()
+    rt._load_head(semantic=True)
     require(rt.head_id == saved["revision_id"] and rt.cp_fp == expected_checkpoint, "Wrong reopened driver")
     report.update(
         target=rt.head_id, checkpoint=rt.cp_fp,

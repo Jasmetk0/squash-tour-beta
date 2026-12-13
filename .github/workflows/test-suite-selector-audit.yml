@@ -27,6 +27,11 @@ jobs:
           python -m pip install --only-binary=:all: --require-hashes \
             -r probe/.github/requirements/fast-ci-linux.lock.txt
           python -m pip check
+      - name: Verify ordinary discovery and explicit acceptance contracts
+        working-directory: probe
+        run: |
+          GITHUB_EVENT_NAME=selector_acceptance PYTHONPATH=src:. python -m pytest \
+            tests/application/test_pr_critical_collection_fallback.py --maxfail=1
       - name: Exercise the actual pytest collection hook on a disposable mixed change
         working-directory: probe
         shell: bash

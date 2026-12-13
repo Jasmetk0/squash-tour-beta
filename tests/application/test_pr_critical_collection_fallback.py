@@ -13,8 +13,12 @@ def item(path, critical=False):
                            get_closest_marker=lambda name: critical if name == 'pr_critical' else None)
 
 
-def config(expr):
-    return SimpleNamespace(option=SimpleNamespace(markexpr=expr), hook=SimpleNamespace(pytest_deselected=Mock()))
+def config(expr, args_source=pytest.Config.ArgsSource.TESTPATHS):
+    return SimpleNamespace(
+        option=SimpleNamespace(markexpr=expr),
+        hook=SimpleNamespace(pytest_deselected=Mock()),
+        args_source=args_source,
+    )
 
 
 @pytest.mark.parametrize('changed', [set(), {'tests/api/test_smoke.py'}])
@@ -47,3 +51,16 @@ def test_ordinary_changed_test_selection_keeps_its_existing_contract(monkeypatch
     cfg = config('')
     collection.pytest_collection_modifyitems(cfg, checks)
     assert checks == [smoke]
+
+
+@pytest.mark.parametrize("expr", ["", "pr_critical"])
+def test_explicit_file_selection_keeps_requested_modules(monkeypatch, expr):
+    monkeypatch.setattr(collection, "_pull_request_changed_test_paths", lambda: {"tests/api/test_changed.py"})
+    checks = [item("tests/api/test_changed.py", True), item("tests/domain/test_protected.py", True)]
+    original = list(checks)
+    cfg = config(expr, args_source=pytest.Config.ArgsSource.ARGS)
+
+    collection.pytest_collection_modifyitems(cfg, checks)
+
+    assert checks == original
+    cfg.hook.pytest_deselected.assert_not_called()

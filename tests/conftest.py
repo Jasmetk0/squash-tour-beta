@@ -94,7 +94,7 @@ def _test_only_change_paths(changed: str) -> set[str] | None:
 
 def pytest_collection_modifyitems(config, items):
     # Explicit acceptance invocations retain exactly the selection they request.
-    if config.option.markexpr != "pr_critical":
+    if config.args_source == pytest.Config.ArgsSource.ARGS:
         return
     changed_tests = _pull_request_changed_test_paths()
     if changed_tests is None:
@@ -113,7 +113,8 @@ def pytest_collection_modifyitems(config, items):
     # A source/browser-only PR (or smoke-only module) can have no changed
     # pr_critical tests. Keep the real critical baseline in that case rather
     # than turning a healthy PR into pytest's "no tests selected" exit 5.
-    if not any(item.get_closest_marker("pr_critical") for item in selected):
+    if (config.option.markexpr == "pr_critical"
+            and not any(item.get_closest_marker("pr_critical") for item in selected)):
         return
 
     if deselected:

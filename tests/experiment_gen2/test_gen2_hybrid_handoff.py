@@ -32,8 +32,10 @@ def _child(database, mode, action):
     print("HANDOFF", action, mode, counts, proof)
     if action not in {"damaged_draft", "damaged_head"}:
         assert bool(counts.get("calls")) == (mode in {"verify", "on"})
+        assert bool(counts.get("segment_draws")) == (mode in {"verify", "on"})
         if mode == "verify":
             assert counts["verified"] == counts["calls"]
+            assert counts["segment_verified"] == counts["segment_draws"]
     return proof
 
 
@@ -163,6 +165,7 @@ def _main(database, action):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
+    os.environ["G2_CPP_SEGMENT_DRAWS"] = os.environ["SQUASH_GEN2_CPP_CANONICAL"]
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.domain.canonical_records import scoped_writer
 

@@ -1,4 +1,48 @@
-# Gen II · Phase 3 · předání 13. 12. 2026
+# Gen II · předání nočního bloku 13.–14. 12. 2026
+
+**Začni zde.** Souhrn níže nahrazuje starší průběžné stavy v tomto souboru. `buuk` zůstal na `e8fb488147ea606d6083334c53c3f381c972e970`. Bez merge, změny výchozího enginu, pravidel nebo bezpečnostních prahů. Produktové rozhodnutí a merge patří Radimovi. [Kontrola všech stránek na konkrétních SHA](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49181315963/job/151294632647) k 14. 12. 00:52 v Praze.
+
+## Pořadí pro Radima
+
+Před každým začleněním ověřit aktuální SHA, konflikty a povinné kontroly po posunu základu. Zachovat historii větví. Společný strom prvních šesti kandidátů bez FAX prošel [cíleným ověřením](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49176392570/job/151278788674), 5 112 shromážděných případů a 40 spuštěných testů. Při spojení zachovat oba dodatky v GEN2_INTERNAL.md.
+
+| Pořadí | PR a plný SHA | Stav na tomto základu |
+| --- | --- | --- |
+| 1 | #2183 `d1e69b0c134e0ed6404a05cb63a7ed8e5f36d7a3` | Test Suite 2.1, fixtures a spolehlivost testů. 29 úspěchů, 4 přeskočení. [Dvě sezony Saved v2 W52/W61/W80](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49175587764) všechny prošly se Save, restartem a Restore. |
+| 2 | #2178 `eec38a03a5da7c6d764979cfd44bcfb3007477e9` | Uvolnění spojení při benchmarku. 10 úspěchů, 6 přeskočení. |
+| 3 | #2179 `2e894eb5c949fa9db20ac05cc29c8393f2fc035f` | Web, 18 hlášení spolehlivosti. 16 úspěchů, 6 přeskočení. |
+| 4 | #2182 `b6e33a6ac5d0a6085847bcee2ed360119f617e1c` | Uzamčené závislosti a akce FAX a MatchEngine. 11 úspěchů, 7 přeskočení. |
+| 5 | #2174 `6c25b8b53279f75753b8b87efe826b9e59451675` | Volitelný C++17 writer D. 77 úspěchů, 29 přeskočení, dvě zrušení nahrazena úspěšnými 49164683328 a 49164682842. |
+| 6 | #2171 `2047d7b91530b10b4ef10f92072ae915ba5bf60c` | Historická inspekce, 90 úspěchů a 4 přeskočení. W52 a W61 prošly. Vyčkat na [W80](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49164769904/job/151241716566), test_native_season_archive_wide, dvě skutečné sezony a restart. |
+| Pozastavit | #2169 `e38b0e289964cceb4a1f144d88d46d041fc3daee` | Draft s historií #2171, #2174 a #2182. CodeScene červený, 33 nových souborů pod 10, 32 úspěšných / 43 přeskočených kontrol. Po opravě vyžaduje i běhy mimo Draft. |
+
+#2183 obsahuje #2168 `a48bf3de`, #2180 `3a158a05` a #2181 `df8bdef2`. Nezačleňovat znovu. Dále nezdvojit #2172 ani zdroje předchozí fáze. U #2169 [Fast CI 49177445326](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49177445326/job/151291383879) prošla za 28:05, 5 263 jedinečných ID, 5 258 úspěchů, 5 přeskočení, žádný překryv. Ze 28 workflow prošlo 10 a 18 se přeskočilo. Zelený SonarCloud na PR nepotvrzuje odstranění konkrétních hlášení na buuk. Po začlenění porovnat klíče a pravidla. Externí vydání nepovoleno.
+
+## FAX v5 · rozhodující důkaz
+
+[49176427473](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49176427473/job/151278897897) na `6131593d058247e7975b2cf8edf7ebc50a537109` skončil červeně, [artefakt 16703389678](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49176427473/artifacts/16703389678). **W13 odehraná a přehraná, W14 otevřená.** Ověření nového Adminu po restartu na W14 narazilo na časový limit. Při čtení výsledků rozlišovat tyto tři části.
+
+- Prošlo 125 cílených testů. Na stejné W3 a stejných skutečně použitých ID prošlo všech 11 týdnů proti Pythonu včetně příkazů a kořenů. W3–W13 při 1 000 hráčích znamenaly 15 potvrzených edic 004–018, 653 zápasů, 37 523 výměn, 6 785 validací a 8 rozhodnutí Turn Pro. Hybrid verify/on 642,978 s proti Python off bez reuse 687,781 s (−6,51 %), špička 1 063 072 proti 1 023 420 KiB (+3,87 %). Jedna dvojice v různých režimech. Příspěvek samotného writeru tím nelze oddělit.
+- První GET /calendar-tour za zdravým serverem v novém procesu překročil 120 s. Diagnostický plný Python replay po selhání ověřil 148 příkazů přes 68 revizí bez kotvy, 413,612 s. Head `gen2-saved-df219a66099644f4a0f7a16af075d26a`, kořen `a8ec370bf591e1ee54545f501a27bafdfca303f6aa74e9c6485f57ea66efc9fe`. Samotný shodný head nestačí.
+- Samostatná přísná kontrola proti neúplnému archivu 49170904575 selhala od W4. Dvě dřívější W2 ID chybí. Pokus V5_ONE_ID změnil pouze zdrojové ID losu 004. Při stejných hráčích před vývojem, 51 zápasech a 2 769 výměnách se změnily checkpoint a úplné otisky výsledků, po vývoji otisk hráčů `dabf4b81` → `4deb0dfe`. Úplná shoda na identických vstupech platí, citlivost na identitu archivního zdroje zůstává k řešení. Neodstraňovat otisky z kontroly ani nepřepočítávat starší historii.
+
+### Přesný další krok
+
+Vyhodnotit [49181250025 / 151294422772](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49181250025/job/151294422772) na `91a0d79e3863424b7a30bc9ca1b4381595c98148` z `diagnostic/fax-v5-regular-restart-20261213`. Při předání už prošla kompilace, cílené testy a ověření zdroje W2. Před opakováním stáhnout existující reporty. Zdroj 16627639243, soubor `test_eleven_notice_slot_and_li0/pair.db`, SHA-256 `da7f46973544fa257e1fcbc4b4fa5207c1669ddcccce30053cae6bc225e6ba1c`. Python 3.11.16, seed 231, PYTHONHASHSEED=0, pracovní procesy zápasů 0, ID podle `tools/gen2_fax_reviewed_ids.json` a fixed_opening/fixed_ids na tomto SHA. Produkční UUID zůstávají beze změny. V4 pouze číst.
+
+1. Zkontrolovat dřívější kontrolní bod W5 a JSON `gen2-fax-v5-early-restart-w5`, následně `gen2-fax-v5-early-inputs-w13`. Porovnat kořeny z W5 a W13, V5_PAIRED do 13, V5_ONE_ID a důkazy předchozí hranice. DB je interní pouze po dobu práce runneru.
+2. U každé V5_BOUNDARY / V5_SEALED ověřit počet potvrzených edic, oba GET a vazbu head, root, stavu a otisků. Delší odečet až 1 800 s je pouze diagnostický. Původní 120s limit má samostatnou povinnou kontrolu. Zpoždění vykázat i při úspěšném replayi. Ověřit zvlášť přísné porovnání s archivem.
+3. Pro poslední úplně ověřený týden vyžadovat V5_VERIFIED se stejnou hlavou a anchor not-used. Zvlášť zapsat nejvyšší dohraný týden a nejvyšší přehrané Saved. Cíl tohoto běhu je W60 a otevření W61. Finals 080 a sezonní přechod nejsou součástí tohoto důkazu.
+
+**Další blok doporučený pro Work** má vyřešit první studené otevření FAX po W13. Změřit odděleně načtení historie, ověření edic a sestavení odpovědi. Porovnat na totožných ID a kořenech, trvat na limitu 120 s, shodném Adminu po restartu a plném replayi. Bez automatického vydávání #2176. Případnou změnu vlivu Saved ID na vývoj řešit odděleně s verzováním a ochranou staré historie.
+
+### Technologická rozhodnutí
+
+Samostatný opt-in F `6e3d44e768e0f4ae8932de39d0ee641b2bb5dfc2` pouze pro interní hodnocení. Výchozí Python. Původní #2175 nezaměňovat za čistého kandidáta. #2176, ranking 25068a8 a G 99d337e ponechat mimo integraci. Časy vztahovat ke konkrétním stromům v měřeních níže. Dřívější výsledek 1,408× se na finální D nepřenáší.
+
+---
+
+## Původní a průběžné záznamy z 13. 12. 2026
 
 Pracovní stav, rozhodnutí o merge má Radim. Při pokračování ověřit aktuální `buuk`, SHA větví, výsledky všech stránek kontrol a rozpracované běhy. Čísla běhů odkazují na GitHub Actions tohoto repozitáře. Před novým během zkontrolovat artefakty a přesné vstupy.
 

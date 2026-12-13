@@ -1,0 +1,28 @@
+name: Gen II isolated canonical encoding portability
+on:
+  push:
+    branches:
+      - diagnostic/phase2-canonical-portability-20261213
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, windows-2022]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /src/beta_engine/experiment_gen2/canonical_writer.cpp
+            /tools/gen2_portability_probe.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Check byte equality against CPython for four deterministic streams
+        run: python -I tools/gen2_portability_probe.py

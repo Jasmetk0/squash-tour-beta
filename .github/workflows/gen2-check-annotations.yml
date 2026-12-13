@@ -1,0 +1,18 @@
+name: Read Gen II integration check annotations
+on:
+  push:
+    branches:
+      - diagnostic/gen2-integration-checks-20261213
+permissions:
+  checks: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Print existing Sonar findings on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/check-runs/151023850216/annotations" --jq '.[] | {path, start_line, annotation_level, title, message}'

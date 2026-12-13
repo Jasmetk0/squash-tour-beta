@@ -319,7 +319,10 @@ class L5Runtime(L2Runtime):
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
         self.slot_ranking = os.environ.get("G2_SLOT_RANKING") == "1"
-        self.reuse_result_bytes = os.environ.get("G2_RESULT_BYTES") == "1"
+        if store.slot_pool is None:
+            self.reuse_result_bytes = os.environ.get("G2_SERIAL_RESULT_BYTES") == "1"
+        else:
+            self.reuse_result_bytes = os.environ.get("G2_RESULT_BYTES") == "1"
         self.k27_enabled = os.environ.get("G2_K27") == "1"
         if self.k27_enabled and (not enabled() or LIFE_WINDOW):
             raise G2Unsupported("K-27 needs G2_L5=1 and no G2_L5_LIFE override")
@@ -931,7 +934,7 @@ class L5Runtime(L2Runtime):
         return super().transition_blockers(season=season)
 
     def execute(self, request_json, *, journal=True):
-        if not self.reuse_result_bytes or self.store.slot_pool is None:
+        if not self.reuse_result_bytes:
             return super().execute(request_json, journal=journal)
 
         from beta_engine.experiment_gen2.slot_encoding import SlotEncoding
@@ -939,7 +942,9 @@ class L5Runtime(L2Runtime):
         # No Preview, cold-open or cross-command retention, including on failure.
         with _STEP_LOCK:
             previous = self._slot_encoding
-            encoding = SlotEncoding(self, self.store.slot_pool.stats)
+            pool = self.store.slot_pool
+            stats = pool.stats if pool is not None else self.store.serial_encoding_stats
+            encoding = SlotEncoding(self, stats)
             self._slot_encoding = encoding
             try:
                 return super().execute(request_json, journal=journal)

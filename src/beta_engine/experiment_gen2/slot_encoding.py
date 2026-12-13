@@ -54,6 +54,19 @@ class SlotEncoding:
         self.remaining = _MAX_BYTES
         self.entries = {}
 
+    def compute_serial(self, slot, items):
+        """Use the ordinary simulator and observe the snapshot hashed for effects."""
+        from beta_engine.domain.tournaments.calendar_global_slots import calculate_match
+
+        matches = []
+        for item in items:
+            observed = []
+            match = calculate_match(slot, item, _observe_result=observed.append)
+            if len(observed) == 1:
+                self.capture(match, observed[0])
+            matches.append(match)
+        return tuple(matches)
+
     def capture(self, match, observed):
         # The detached dump is the same snapshot used to hash the effects.
         # Reading the live result here could pair an intervening mutation

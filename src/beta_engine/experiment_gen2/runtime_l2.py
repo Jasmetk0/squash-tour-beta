@@ -1003,6 +1003,8 @@ class L2Runtime:
         match_id = preview["impact"]["selected_match_ids"][0] if command.action == "next-match" else None
         pool = getattr(self.store, "slot_pool", None)
         compute = partial(pool.compute, encoding=self._slot_encoding) if pool else None
+        if pool is None and self._slot_encoding is not None:
+            compute = self._slot_encoding.compute_serial
         successor, _completed = accept_slot(
             self.cp, slot, match_id=match_id, _compute_matches=compute,
         )

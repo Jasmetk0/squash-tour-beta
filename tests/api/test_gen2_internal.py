@@ -362,7 +362,8 @@ def test_verified_result_composition_rejects_mutation_and_wrong_ownership(native
 
 
 @pytest.mark.pr_critical
-def test_result_encoding_lifetime_covers_execute_and_cleans_up_on_error():
+@pytest.mark.parametrize("workers", [False, True])
+def test_result_encoding_lifetime_covers_execute_and_cleans_up_on_error(workers):
     from concurrent.futures import ThreadPoolExecutor
     from types import SimpleNamespace
 
@@ -371,7 +372,8 @@ def test_result_encoding_lifetime_covers_execute_and_cleans_up_on_error():
     # Exercise Execute's early conflict path before it reaches any database I/O.
     rt = object.__new__(L5Runtime)
     rt.reuse_result_bytes = True
-    rt.store = SimpleNamespace(slot_pool=SimpleNamespace(stats={}))
+    rt.store = SimpleNamespace(slot_pool=SimpleNamespace(stats={}) if workers else None,
+                               serial_encoding_stats={})
     rt._slot_encoding = None
     observed = []
 
@@ -397,3 +399,29 @@ def test_result_encoding_lifetime_covers_execute_and_cleans_up_on_error():
             assert rt._slot_encoding is None and not observed[-1].entries
             assert threads.submit(competing_step).result(timeout=10)
     assert observed[0] is not observed[1]
+
+
+@pytest.mark.pr_critical
+def test_serial_encoding_preserves_order_and_requires_complete_evidence(native_slot):
+    from types import SimpleNamespace
+
+    from beta_engine.domain.tournaments.calendar_global_slots import calculate_match
+    from beta_engine.experiment_gen2.ledger import u_text
+    from beta_engine.experiment_gen2.slot_encoding import SlotEncoding
+
+    slot = native_slot
+    owner = SimpleNamespace(run_id=slot.run_id, branch_id=slot.branch_id)
+    evidence = SlotEncoding(owner, {})
+    items = tuple(reversed(slot.remaining))
+    expected = tuple(calculate_match(slot, item) for item in items)
+    observed = evidence.compute_serial(slot, items)
+    assert [m.model_dump_json() for m in observed] == [m.model_dump_json() for m in expected]
+    event = slot.model_copy(update={"accepted": observed})
+    assert evidence.compose(owner, event) == u_text(event.model_dump(mode="json"))
+    assert evidence.stats == {"composed_slots": 1, "reused_results": len(items)}
+    # Previously accepted matches must never borrow a same-ID entry.
+    partial = event.model_copy(update={"accepted": (expected[0], *observed[1:])})
+    assert evidence.compose(owner, partial) is None
+    observed[-1].result.sets[0].winner_games += 1
+    assert evidence.compose(owner, event) is None
+    assert evidence.stats["composed_slots"] == 1

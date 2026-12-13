@@ -63,9 +63,14 @@ class PytestTelemetry:
         self.selected = len(nodes)
         self.event("selection", node_ids=nodes)
 
-    @pytest.hookimpl(wrapper=True, tryfirst=True)
-    def pytest_runtest_makereport(self):
-        report = yield
+    def pytest_runtest_logreport(self, report):
+        # pytest creates the outer report first, then labels unittest subtests
+        # before logreport. Their durations are already in the enclosing call.
+        if isinstance(report, getattr(pytest, "SubtestReport", ())):
+            self.event("subtest", node_id=report.nodeid, outcome=report.outcome, seconds=report.duration)
+            if report.failed:
+                self.failure()
+            return
         self.phase_seconds[report.when] += report.duration
         self.node_seconds[report.nodeid] += report.duration
         self.outcomes[f"{report.when}:{report.outcome}"] += 1
@@ -78,7 +83,6 @@ class PytestTelemetry:
             seconds=report.duration, outcome=report.outcome,
             xfail=hasattr(report, "wasxfail"),
         )
-        return report
 
     @pytest.hookimpl(wrapper=True, tryfirst=True)
     def pytest_fixture_setup(self, fixturedef, request):

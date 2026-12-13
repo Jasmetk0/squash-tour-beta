@@ -10,7 +10,8 @@ The default is nine partitions. Use the five-partition commands below for the hi
   time to first failure, phase totals and the ten slowest tests and fixtures.
 - `events.jsonl` contains the ordered selection of pytest node IDs, individual
   setup, call and teardown reports, and each actual fixture setup with source,
-  scope, requesting scope owner and elapsed time. Fixture reuse does not emit a
+  scope, requesting scope owner and elapsed time. Nested subtests have separate
+  events under the parent node ID. Their time is included in the outer call. Fixture reuse does not emit a
   setup event. Fixture times can overlap nested fixture work and test phases.
   Helpers called directly inside a test, including database copies, are included
   in that phase. Measure those helpers separately before attributing their cost.

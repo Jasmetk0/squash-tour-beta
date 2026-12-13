@@ -1,6 +1,10 @@
 """Exercise the matrix verifier with pytest's telemetry event format."""
 
 import json
+import os
+from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
@@ -58,3 +62,45 @@ def test_incomplete_or_foreign_evidence_fails(tmp_path, nodes, options):
         artifact(tmp_path, 1, nodes, **options)
     with pytest.raises(ValueError):
         verify(tmp_path, "123", "head", [0, 1])
+
+
+def test_real_subtests_share_one_parent_outcome(tmp_path):
+    (tmp_path / "test_nested.py").write_text("""
+import unittest
+import pytest
+
+
+class Nested(unittest.TestCase):
+    def test_examples(self):
+        for number in range(3):
+            with self.subTest(value=number):
+                self.assertGreaterEqual(number, 0)
+
+
+def test_skipped():
+    pytest.skip("platform-specific test")
+""", encoding="utf-8")
+    script = """
+import sys
+from pathlib import Path
+from tools.pytest_telemetry import PytestTelemetry
+
+audit = sys.argv[1] == "collection"
+args = ["-q", "test_nested.py"]
+if audit:
+    args.append("--collect-only")
+path = Path("pytest-" + sys.argv[1] + "-attempt-1")
+sys.exit(PytestTelemetry(path, partition=0, partitions=1, audit=audit).run(args, plugins=[]))
+"""
+    env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[2]),
+               PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", GITHUB_RUN_ID="123", TEST_TELEMETRY_PR_HEAD="head")
+    for label in ("collection", "shard-0"):
+        subprocess.run([sys.executable, "-c", script, label], cwd=tmp_path, env=env, check=True, timeout=30)
+    assert verify(tmp_path, "123", "head", [0]) == {
+        "test_nested.py::Nested::test_examples": "passed",
+        "test_nested.py::test_skipped": "skipped",
+    }
+    if hasattr(pytest, "SubtestReport"):
+        path = tmp_path / "pytest-shard-0-attempt-1" / "events.jsonl"
+        events = [json.loads(line) for line in path.read_text().splitlines()]
+        assert sum(event["kind"] == "subtest" for event in events) == 3

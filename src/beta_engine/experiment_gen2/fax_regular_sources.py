@@ -1,0 +1,174 @@
+"""Reconstruct prior signed FAX Entry inputs without changing L5 history."""
+
+from types import SimpleNamespace
+import json
+
+from beta_engine.application.fax_opening_history import ELEVEN_NOTICE, following_plan, regular_entry_sources
+from beta_engine.application.fax_reference_entry_schedule import operations_due
+from beta_engine.application.native_entry_validation import NativeEntryResolution, require_active_professional
+from beta_engine.domain.calendar.prestart_week import entry_position
+from beta_engine.domain.players.prestart_turn_pro import historical_professionals
+from beta_engine.domain.players.turn_pro import require_professional_for_entry, turn_pro_decisions_by_player
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt, CalendarTourTransition
+from beta_engine.domain.tournaments.opening_main import (
+    opening_publication, regular_command, regular_receipt, second_week_receipt,
+)
+from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
+
+
+def sources(runtime):
+    packages = load_saved_run_package_state(
+        runtime.payload, run_id=runtime.run_id, branch_id=runtime.branch_id,
+    )
+    if not packages or following_plan(packages) != ELEVEN_NOTICE:
+        return None
+    if runtime.saved.competition_root.package_fingerprint != packages.fingerprint:
+        raise G2IntegrityError("Saved FAX packages changed since the opening")
+    entities, plans = regular_entry_sources(packages, runtime.state.week.calendar)
+    return packages, entities, plans
+
+
+def pending(runtime):
+    state = runtime.state
+    if state.week.season_index != 0 or state.week.week < 3 or state.opening_finals_race is None:
+        return {}
+    if regular_receipt(state, state.week) is not None:
+        if regular_receipt(runtime.signed, state.week) is None:
+            raise ValueError("Save the regular FAX Entry before continuing")
+        return {}
+    source = sources(runtime)
+    if source is None:
+        return {}
+    operations = operations_due(source[2], state.week)
+    return {
+        "pending_opening_entry": {
+            "week": state.week.week,
+            "operations": operations,
+            "requires_live_decisions": True,
+            "supported": state.week.week <= 5,
+            "command_id": regular_command(state.week),
+        }
+    }
+
+
+def _second(runtime):
+    # W2 predates deterministic regular command identities. Resolve its
+    # actual signed receipt from the original prefix, including after closure.
+    for digest in runtime.closed["tour.receipts"].element_digests(runtime.sink):
+        receipt = CalendarTourReceipt.model_validate_json(runtime.sink.get_blob(digest))
+        if receipt.result.get("entry", {}).get("schema_version") == "fax_second_week.v1":
+            return receipt
+    raise G2IntegrityError("Missing simultaneous W2 receipt")
+
+
+def previous(runtime, week):
+    from beta_engine.experiment_gen2.saved_draw import first_receipt
+
+    state = runtime.signed
+    if week.ordinal >= state.week.ordinal or week.calendar != state.week.calendar:
+        raise ValueError("Prior FAX entry evidence must predate the current slot")
+    if week.ordinal == 0:
+        receipt = first_receipt(runtime)
+        if not opening_publication(state.model_copy(update={"receipts": (receipt,)})):
+            raise ValueError("Missing the W1 notice")
+    elif week.ordinal == 1:
+        receipt = _second(runtime)
+        second_week_receipt(state.model_copy(update={"receipts": (receipt,)}))
+    else:
+        receipt = runtime.history_receipt(regular_command(week))
+        if receipt is None or regular_receipt(state.model_copy(update={"receipts": (receipt,)}), week) is None:
+            raise G2IntegrityError("Missing signed FAX Entry receipt")
+    return receipt
+
+
+def _transitions(runtime):
+    for digest in runtime.closed["tour.transitions"].element_digests(runtime.sink):
+        yield CalendarTourTransition.model_validate_json(runtime.sink.get_blob(digest))
+    yield from runtime.signed.transitions
+
+
+def active_roster(runtime, packages, life):
+    """Retain Turn Pro evidence even when its transition has left the live window."""
+    active = {p.player_id: p for p in life.players if p.status == "active" and p.tour_entry_week is not None}
+    roster = {pid: p for pid, p in historical_professionals(packages).items() if pid in active}
+    transitions = tuple(_transitions(runtime))
+    if [t.target_week.ordinal for t in transitions] != list(range(1, life.week.ordinal + 1)):
+        raise G2IntegrityError("Nonconsecutive FAX transition history")
+    entered = turn_pro_decisions_by_player(
+        (d for t in transitions for d in t.turn_pro_decisions), run_id=life.run_id, branch_id=life.branch_id,
+    )
+    for pid, decision in entered.items():
+        if pid not in active:
+            continue
+        if pid in roster or decision.effective_week != active[pid].tour_entry_week:
+            raise ValueError("Duplicate or mistimed live Turn Pro")
+        roster[pid] = SimpleNamespace(effective=decision.effective_week, fingerprint=decision.fingerprint)
+    if set(roster) != set(active) or set(active).difference(p.player_id for p in runtime.world.players):
+        raise ValueError("The live roster needs a complete source for each active professional")
+    return roster
+
+
+def batch_from(receipt, week, run_id, branch_id):
+    entry = receipt.result["entry"]
+    resolution = NativeEntryResolution.model_validate_json(json.dumps(entry["validation"]))
+    batch = resolution.to_validated_entry_slot().to_submission_batch()
+    slot = resolution.slot
+    if (
+        (slot.run_id, slot.branch_id, slot.week) != (run_id, branch_id, week)
+        or batch is None or batch.fingerprint != entry["submission_batch_fingerprint"]
+    ):
+        raise G2IntegrityError("Prior native decisions differ from their submission batch")
+    return batch
+
+
+def mains_from(life, receipt, ids):
+    week = entry_position(life.week.calendar, life.week.ordinal - 2)
+    batch = batch_from(receipt, week, life.run_id, life.branch_id)
+    main = {eid: [] for eid in ids}
+    players = {p.player_id: p for p in life.players}
+    occupied = set()
+    for row in batch.submissions:
+        if row.entry_window != "main":
+            continue
+        player = require_active_professional(life, players, row.player_id)
+        require_professional_for_entry(life, row.player_id, week)
+        if (row.event_id not in main or row.submission_week != week or row.player_id in occupied
+                or row.nr_tie_break_token != player.tie_break_token):
+            raise G2IntegrityError("Foreign, late or repeated Main application")
+        main[row.event_id].append(row)
+        occupied.add(row.player_id)
+    if not all(main.values()):
+        raise ValueError("Missing original Main decisions")
+    return main
+
+
+def authority_at(runtime, week, eid, command_id):
+    snapshot = runtime.ranking_at(week.ordinal)
+    if snapshot is None or week.ordinal > runtime.signed.week.ordinal:
+        raise ValueError("The official Main publication is unavailable")
+    return TournamentRankingSnapshotAuthority(
+        schema_version="tournament_ranking_snapshot_authority.v2",
+        run_id=runtime.run_id, branch_id=runtime.branch_id, event_id=eid,
+        ranking_week=week, ranking_snapshot=snapshot, adopted_by_command_id=command_id,
+    )
+
+
+def closure(authority, rows):
+    return {
+        "event_id": authority.event_id, "count": len(rows),
+        "ranking": authority.ranking_snapshot_fingerprint,
+        "applications": canonical_hash(sorted(s.fingerprint for s in rows)),
+        "authority": authority.fingerprint,
+    }
+
+
+def restore_cuts(runtime, previous_week, receipt, mains):
+    record = receipt.result["entry"]["main_closed"]
+    records = [record] if previous_week.ordinal == 1 else record
+    cuts = {eid: authority_at(runtime, previous_week, eid, receipt.command_id) for eid in mains}
+    if records != [closure(cuts[eid], rows) for eid, rows in mains.items()]:
+        raise G2IntegrityError("Main closure differs from the original publication or applications")
+    return cuts

@@ -89,16 +89,20 @@ def live_roster(pros, state, life):
 
 
 def decisions(world, life, entities, packages, roster, mains):
+    occupied = {s.player_id for rows in mains.values() for s in rows}
+    windows = ((EntryTarget.QUALIFICATION, OPENING_MAIN[:2], occupied),
+               (EntryTarget.MAIN, (NEW_MAIN,), set()))
+    return window_decisions(world, life, entities, packages, roster, windows)
+
+
+def window_decisions(world, life, entities, packages, roster, windows):
     version, = [v for v in packages.package_versions if v.package_id == HISTORY]
     tuning = EntryTuningConfig.model_validate(version.provenance["tuning"])
     countries = WorldPackageRunAdapter.project_countries(
         packages, package_id=world.world_package_id
     ).countries
     country = {c.code: c for c in countries}
-    occupied = {s.player_id for rows in mains.values() for s in rows}
     choices = []
-    windows = ((EntryTarget.QUALIFICATION, OPENING_MAIN[:2], occupied),
-               (EntryTarget.MAIN, (NEW_MAIN,), set()))
     for target, ids, excluded in windows:
         events = [entities[eid][1] for eid in ids]
         engine = EntryEngine(rng=DeterministicRng(world.bootstrap_seed), tuning=tuning)
@@ -141,11 +145,11 @@ def close_pair(cuts, mains, batch, life, entities):
     for eid, authority in cuts.items():
         new = [s for s in batch.submissions if s.event_id == eid]
         if any(s.entry_window != "qualification" for s in new):
-            raise ValueError("Foreign Entry window in W2 Qualification")
+            raise ValueError("Foreign Entry window in Qualification")
         applications = (*mains[eid], *new)
         ids = {s.player_id for s in applications}
         if committed.intersection(ids):
-            raise ValueError("Simultaneous W7 commitment conflict")
+            raise ValueError("Simultaneous FAX commitment conflict")
         committed.update(ids)
         field = TournamentEntryFieldResolver.build_initial(
             authority=authority, applications=field_applications(applications),

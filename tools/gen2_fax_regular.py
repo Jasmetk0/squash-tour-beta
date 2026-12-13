@@ -1,0 +1,251 @@
+"""Resume the original v5 from the confirmed W3 entry boundary, never the older v4 W7."""
+
+import argparse
+from contextlib import closing
+import json
+from pathlib import Path
+import resource
+import subprocess
+import sys
+import time
+from uuid import uuid4
+
+from tools.gen2_fax_w2 import sha, source_identity
+from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+configure_internal_runtime()
+
+from beta_engine.application.calendar_tour_service import CalendarTourCommand
+from beta_engine.domain.calendar.prestart_week import entry_position
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.tournaments.calendar_global_slots import next_schedule
+from beta_engine.domain.tournaments.calendar_tour import turn_pro_home_opportunities
+from beta_engine.domain.tournaments.opening_main import REGULAR_SCOPE
+from beta_engine.experiment_gen2.fax_regular_sources import batch_from, previous
+from beta_engine.experiment_gen2.l5audit import replay_audit
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+from beta_engine.experiment_gen2.saved_draw import adoption_inputs, pending_entry
+
+ROOT = Path("fax-verification")
+SOURCE = ROOT / "seed.db"
+STORE = ROOT / "migrated.db"
+REPORT = ROOT / "weeks.json"
+
+
+def log(key, value):
+    print("V5_" + key, json.dumps(value, ensure_ascii=True), flush=True)
+
+
+def state_hashes(rt):
+    life, _ = rt._native_inputs()
+    return {
+        "head": rt.head_id, "root": rt.head_root, "checkpoint": rt.cp_fp, "tour": rt.tour_fingerprint,
+        "ranking": rt.state.rankings[-1].fingerprint,
+        "players": canonical_hash([p.model_dump(mode="json") for p in rt.cp.players]),
+        "lifecycle": life.fingerprint, "health": rt.state.transitions[-1].health_fingerprint,
+        "turn_pro": canonical_hash([d.model_dump(mode="json") for d in rt.state.transitions[-1].turn_pro_decisions]),
+    }
+
+
+def proposal(rt, action, name, data=None, edition=None):
+    return CalendarTourCommand(
+        action=action, command_id=name, edition_id=edition, data=data or {}, seed=231,
+        expected_saved_head=rt.head_id, expected_checkpoint_fingerprint=rt.cp_fp,
+        expected_tour_fingerprint=rt.tour_fingerprint, operator_label="Admin",
+        audit_reason="Continue reviewed internal v5 calendar after the real W2 slot",
+    )
+
+
+def reject(rt, cmd):
+    before = rt.tour_view()
+    try:
+        rt.preview(cmd)
+    except ValueError:
+        assert before == rt.tour_view()
+    else:
+        raise AssertionError(f"Unexpectedly permitted {cmd.action}")
+
+
+def apply(rt, cmd):
+    preview = rt.preview(cmd)[0]
+    request = dict(command=cmd.model_dump(mode="json"),
+                   expected_preview_fingerprint=preview["preview_fingerprint"], explicit_confirmation=True)
+    if cmd.action == "resolve-live-entry":
+        assert preview == rt.preview(cmd)[0]
+        before = rt.tour_view()
+        try:
+            rt.execute(dict(request, expected_preview_fingerprint="0" * 64))
+        except ValueError:
+            assert rt.tour_view() == before and not rt.pending
+        else:
+            raise AssertionError("Unexpected stale confirmation success")
+    result = rt.execute(request)
+    assert rt.execute(request) == result
+    return result
+
+
+def save(rt):
+    before = rt.head_id
+    receipt = rt.save("gen2-saved-" + uuid4().hex)
+    assert rt.head_id == receipt["revision_id"] != before and not rt.pending
+
+
+def resolve(rt, due):
+    ready = pending_entry(rt)["pending_opening_entry"]
+    reject(rt, proposal(rt, "transition", "before-entry"))
+    reject(rt, proposal(rt, "next-slot", "slot-before-entry"))
+    reject(rt, proposal(rt, "resolve-live-entry", ready["command_id"], dict(REGULAR_SCOPE, players=[])))
+    result = apply(rt, proposal(rt, "resolve-live-entry", ready["command_id"], REGULAR_SCOPE))
+    entry = result["entry"]
+    assert entry["main_opened"] == list(due["main_open"])
+    assert [r["event_id"] for r in entry["main_closed"]] == list(due["main_close"])
+    assert [r["event_id"] for r in entry["announcements"]] == list(due["announcement"])
+    assert set(entry["fields"]) == set(due["qualification"])
+    assert all(r["ranking"] == rt.state.rankings[-1].fingerprint for r in entry["main_closed"])
+    assert all(r["ranking"] == rt.ranking_at(rt.state.week.ordinal - 1).fingerprint
+               for r in entry["fields"].values())
+    batch = batch_from(rt.state.receipts[-1], rt.state.week, rt.run_id, rt.branch_id)
+    summary = {
+        "validated": len(batch.submissions), "main_closed": {r["event_id"]: r["count"] for r in entry["main_closed"]},
+        "fields": {eid: (v["main"], v["qualification"]) for eid, v in entry["fields"].items()},
+        "notices": list(due["announcement"]), "entry": canonical_hash(entry),
+    }
+    save(rt)
+    assert not pending_entry(rt)
+    log("ENTRY", summary)
+    return summary
+
+
+def adopt(rt, required):
+    for eid in required:
+        plans = adoption_inputs(rt)
+        assert eid in {p["event_id"] for p in plans}, (eid, plans)
+        plan, = [p for p in plans if p["event_id"] == eid]
+        reject(rt, proposal(rt, "adopt-saved-draw", f"wrong-{eid}", dict(plan, source_plan_fingerprint="0"*64)))
+        result = apply(rt, proposal(rt, "adopt-saved-draw", f"v5-draw-{eid}", plan))
+        assert result["adopted_source_plan_fingerprint"] == plan["source_plan_fingerprint"]
+        save(rt)
+        assert rt.history_edition(eid).draw is not None
+        log("DRAW", eid)
+
+
+def play(rt, due):
+    current = rt.state.week
+    ids, slots = set(), []
+    mandatory = {a.edition.edition_id for a in rt.state.editions if a.edition.week == current}
+    if current.week == 3:
+        assert mandatory == {"FAX-ACCEPT-WT-004"}
+    else:
+        assert mandatory == set(due["play"])
+    while True:
+        number, rows, _ = next_schedule(rt.state, rt.cp)
+        if not rows:
+            break
+        assert number not in slots and len(slots) < 10
+        assert {a.edition.edition_id for a, _, _ in rows} <= mandatory
+        slots.append(number)
+        result = apply(rt, proposal(rt, "next-slot", f"v5-w{current.week}-slot-{number}"))
+        selected = result["impact"]["selected_match_ids"]
+        assert selected and not ids.intersection(selected)
+        ids.update(selected)
+    assert len(ids) == sum(35 if int(eid[-3:]) % 2 else 51 for eid in mandatory)
+    save(rt)
+    results = {}
+    for eid in sorted(mandatory):
+        played = rt.history_edition(eid)
+        assert played.tournament_fingerprint and not played.result_confirmed
+        results[eid] = played.tournament_fingerprint
+        apply(rt, proposal(rt, "confirm-result", f"v5-confirm-{eid}", edition=eid))
+        assert rt.history_edition(eid).result_confirmed
+    save(rt)
+    assert not rt.transition_blockers(season=False)
+    return dict(matches=len(ids), slots=slots, results=results)
+
+
+def home_check(rt):
+    """Regression #2134. Compare the archived and retained-receipt views against all notices."""
+    week = rt.state.week
+    target = entry_position(week.calendar, week.ordinal + 1)
+    countries = {p.player_id: p.country_code for p in rt.world.players}
+    prior = tuple(previous(rt, entry_position(week.calendar, o)) for o in range(week.ordinal))
+    full = rt.state.model_copy(update={"receipts": (*prior, *rt.state.receipts)})
+    visible = turn_pro_home_opportunities(rt.state, target, countries)
+    assert turn_pro_home_opportunities(full, target, countries) == visible
+    public = [*prior[0].result["entry"]["preannounced_hosts"], prior[0].result["entry"]["opening_public_event"]]
+    for r in full.receipts:
+        public.extend(r.result.get("entry", {}).get("announcements", []))
+    hosts = {n["host_country"] for n in public if n["play_week"]["week"] >= target.week}
+    assert visible == {pid: True for pid, c in countries.items() if c in hosts}
+    return visible
+
+
+def week(rt):
+    started = time.perf_counter()
+    pos = rt.state.week
+    ready = pending_entry(rt)["pending_opening_entry"]
+    assert ready["supported"] and ready["week"] == pos.week
+    due = ready["operations"]
+    log("DUE", [pos.week, due])
+    entry = resolve(rt, due)
+    adopt(rt, due["draw"])
+    played = play(rt, due)
+    opportunities = home_check(rt)
+    apply(rt, proposal(rt, "transition", f"v5-transition-w{pos.week}"))
+    save(rt)
+    transition = rt.state.transitions[-1]
+    assert transition.target_week == rt.state.week and transition.completed_week == pos
+    assert rt.state.rankings[-1].fingerprint == transition.ranking_fingerprint
+    for decision in transition.turn_pro_decisions:
+        if decision.evidence is not None:
+            assert decision.evidence.home_opportunity == (decision.player_id in opportunities)
+    summary = {
+        "week": pos.week, "entry": entry, "draws": list(due["draw"]), **played,
+        "opportunities": len(opportunities), "opportunity_hash": canonical_hash(opportunities),
+        "new_pros": len(transition.turn_pro_decisions),
+        "new_state": state_hashes(rt), "elapsed": time.perf_counter() - started,
+        "rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+    }
+    log("WEEK", summary)
+    return summary
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--until", type=int, default=5)
+    parser.add_argument("--replay", action="store_true")
+    args = parser.parse_args()
+    prior = json.loads((ROOT / "verified.json").read_text())
+    assert prior["history"] == "v5" and prior["input"] == sha(SOURCE)
+    run, branch, _, _ = source_identity(SOURCE, "v5")
+    if args.replay:
+        report = json.loads(REPORT.read_text())
+        with closing(L5Store(STORE, run_id=run)) as store:
+            with closing(L5Runtime.open(store, run, branch, semantic=True)) as rt:
+                assert state_hashes(rt) == report["weeks"][-1]["new_state"] and not rt.pending
+                expected = rt.receipts_total() - report["base_receipts"] + prior["replay"]["steps"]
+                final = rt.head_id
+                assert rt.cp.week.week == args.until + 1
+                log("RESTART", [rt.cp.week.week, expected, final])
+            replay = replay_audit(store, run, branch, from_anchor=False)
+            assert replay["head"] == final and replay["steps"] == expected
+            assert store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+            assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+        report["replay"] = replay
+        report["db_bytes"] = STORE.stat().st_size
+        REPORT.write_text(json.dumps(report, indent=2))
+        log("VERIFIED", replay)
+        return
+    with closing(L5Store(STORE, run_id=run)) as store:
+        with closing(L5Runtime.open(store, run, branch, semantic=True)) as rt:
+            assert rt.head_id == prior["replay"]["head"] and rt.cp_fp == prior["play"]["checkpoint"]
+            assert rt.tour_fingerprint == prior["play"]["tour"] and rt.cp.week.week == 3
+            report = {"base_receipts": rt.receipts_total(), "weeks": []}
+            for number in range(3, args.until + 1):
+                assert rt.state.week.week == number
+                report["weeks"].append(week(rt))
+                REPORT.write_text(json.dumps(report, indent=2))
+    subprocess.run([sys.executable, "-u", __file__, "--until", str(args.until), "--replay"], check=True)
+
+
+if __name__ == "__main__":
+    main()

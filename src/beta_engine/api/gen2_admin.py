@@ -20,7 +20,7 @@ def _with_pending_entry(runtime, view):
     """Expose the closed opening receipt to Admin only after its explicit Save."""
     if not view["saved"] or "pending_opening_entry" in view:
         return view
-    if runtime.state.week.ordinal not in (1, 2):
+    if runtime.state.week.ordinal < 1:
         return view
     from beta_engine.experiment_gen2.saved_draw import pending_entry
 

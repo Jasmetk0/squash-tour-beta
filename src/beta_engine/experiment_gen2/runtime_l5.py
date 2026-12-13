@@ -920,13 +920,18 @@ class L5Runtime(L2Runtime):
             raise G2ConflictError("Gen II Branch HEAD changed; restart on the current Saved revision")
 
     def _require_entry(self):
-        if self.state.week.ordinal in (1, 2) and getattr(self.state, "opening_finals_race", None) is not None:
+        if self.state.week.ordinal >= 1 and getattr(self.state, "opening_finals_race", None) is not None:
             from beta_engine.experiment_gen2.saved_draw import require_resolved_entry
 
             require_resolved_entry(self)
 
     def _general_service(self, command):
         from beta_engine.experiment_gen2 import saved_draw
+
+        if command.action == "resolve-live-entry" and self.state.week.ordinal >= 2:
+            from beta_engine.experiment_gen2.fax_regular_entry import RegularEntry
+
+            return RegularEntry(self)
 
         if command.action == "resolve-live-entry" and self.state.week.ordinal == 1:
             from beta_engine.experiment_gen2.fax_week_two import SecondWeekEntry
@@ -940,7 +945,7 @@ class L5Runtime(L2Runtime):
     def _preview_general(self, command):
         if self.closed_has("cmd:" + command.command_id):
             raise ValueError("Command ID collides with existing sporting history")
-        if command.action == "resolve-live-entry" and self.state.week.ordinal == 1:
+        if command.action == "resolve-live-entry" and self.state.week.ordinal >= 1:
             self._check_head()
             return self._general_service(command)._prepare_from_context(
                 None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,

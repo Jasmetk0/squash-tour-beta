@@ -76,12 +76,14 @@ jobs:
           mkdir -m 700 fax-verification
           cp "$RUNNER_TEMP/source.db" fax-verification/seed.db
           python -u tools/gen2_fax_w2.py "$HISTORY"
+      - name: Advance v5 from W3 through W5 and audit in a new interpreter
+        run: python -u tools/gen2_fax_regular.py --until 5
       - name: Verify source and tracked files
         if: always()
         run: |
           sha256sum --check "$RUNNER_TEMP/results/input.sha256"
           git diff --exit-code HEAD
-      - name: Keep only W2 verification reports
+      - name: Keep only calendar verification reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: gen2-fax-joint-entry-${{ matrix.version }}

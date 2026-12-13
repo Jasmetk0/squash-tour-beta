@@ -260,7 +260,7 @@ def play_three(base, view):
 def check_week_three(base, view):
     """A real W3 boundary. No inferred applications, no prematurely playable slots."""
     pending = view["pending_opening_entry"]
-    assert pending["requires_live_decisions"] and not pending["supported"]
+    assert pending["requires_live_decisions"] and pending["supported"]
     due = pending["operations"]
     assert due["qualification"] == ["FAX-ACCEPT-WT-011"]
     assert due["main_close"] == ["FAX-ACCEPT-WT-012"]
@@ -273,7 +273,7 @@ def check_week_three(base, view):
     for action in ("adopt-saved-draw", "transition", "next-slot", "resolve-live-entry"):
         cmd = dict(command(view, {}), action=action, command_id="blocked-w3-" + action)
         response = request(url + "/preview", 409, cmd)
-        assert "W3" in str(response), response
+        assert "W3" in str(response) or action == "resolve-live-entry" and "clean Saved" in str(response), response
     assert request(url, 200) == view
     return pending
 

@@ -66,28 +66,6 @@ def first_receipt(runtime):
     return CalendarTourReceipt.model_validate_json(runtime.sink.get_blob(segment["elements"][0]))
 
 
-def _week_three_pending(runtime):
-    """Stop the v5 trial before playing or drawing without the next decisions."""
-    from beta_engine.application.fax_opening_history import ELEVEN_NOTICE, regular_entry_sources
-    from beta_engine.application.fax_reference_entry_schedule import operations_due
-
-    packages = load_saved_run_package_state(
-        runtime.payload, run_id=runtime.run_id, branch_id=runtime.branch_id,
-    )
-    if not packages or following_plan(packages) != ELEVEN_NOTICE:
-        return {}
-    week = runtime.state.week
-    _, plans = regular_entry_sources(packages, week.calendar)
-    return {
-        "pending_opening_entry": {
-            "week": week.week,
-            "operations": operations_due(plans, week),
-            "requires_live_decisions": True,
-            "supported": False,
-        }
-    }
-
-
 def pending_entry(runtime):
     """Read the v5 W1 receipt even after the L5 window has closed it.
 
@@ -97,8 +75,10 @@ def pending_entry(runtime):
     state = runtime.state
     if getattr(state, "opening_finals_race", None) is None:
         return {}
-    if state.week.ordinal == 2:
-        return _week_three_pending(runtime)
+    if state.week.ordinal >= 2:
+        from beta_engine.experiment_gen2.fax_regular_sources import pending
+
+        return pending(runtime)
     if state.week.ordinal != 1:
         return {}
     from beta_engine.application.fax_opening_week import pending_operations
@@ -116,6 +96,10 @@ def pending_entry(runtime):
 def has_saved_draw_sources(runtime):
     if KEY in runtime.summary["facts"]:
         return True
+    if runtime.signed.week.ordinal >= 2 and not runtime.pending:
+        from beta_engine.domain.tournaments.opening_main import regular_receipt
+
+        return regular_receipt(runtime.signed, runtime.signed.week) is not None
     if runtime.signed.week.ordinal != 1 or runtime.pending:
         return False
     return second_week_receipt(runtime.signed) is not None

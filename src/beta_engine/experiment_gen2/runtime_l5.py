@@ -393,6 +393,7 @@ class L5Runtime(L2Runtime):
         self.summary = summary
         self.cp_hash = CheckpointHash.from_json(summary["cp_hash"], self._event_text)
         self.closed = {}
+        self._rank_fragments = None
         self._closed_subs = None
         for name in SEQ_NAMES + CLOSED_ONLY:
             data = summary["closed"][name]

@@ -12,6 +12,8 @@ import hashlib
 import heapq
 import itertools
 import json
+import os
+from types import MappingProxyType
 
 from beta_engine.experiment_gen2.l5store import digest_text
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
@@ -31,9 +33,10 @@ class _Archive:
     root: str
     version: tuple
     calendar: bytes
-    entries: dict
+    entries: MappingProxyType
     pages: tuple
     ids: frozenset
+    durable: bool
 
 
 class _DirectoryReader:
@@ -41,7 +44,10 @@ class _DirectoryReader:
         self.sink = sink
 
     def get_json(self, digest):
-        return json.loads(_verified_text(self.sink, digest))
+        part = json.loads(_verified_text(self.sink, digest))
+        if part.get("seq") != "tour.results" or part.get("kind") not in {"g2.l5.page.v1", "g2.l5.segment.v1"}:
+            raise G2IntegrityError("Foreign ranking segment or page")
+        return part
 
 
 def _verified_text(sink, digest):
@@ -79,7 +85,9 @@ def _load(runtime, digest, old, meta, encode):
 
 def _version(store):
     store.assert_same_file()
-    return store.db.execute("PRAGMA data_version").fetchone()[0], store.db.total_changes
+    stat = os.stat(store.path)
+    return (store.db.execute("PRAGMA data_version").fetchone()[0], store.db.total_changes,
+            stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size)
 
 
 def _refresh(runtime, seq, old, meta, encode, version):
@@ -91,7 +99,8 @@ def _refresh(runtime, seq, old, meta, encode, version):
         raise G2IntegrityError("Repeated closed ranking Edition")
     ordered = tuple(sorted((page.edition, page.encoded) for page in entries.values()))
     runtime.store.counters.segments_loaded += 1
-    return _Archive(seq, seq.root, version, encode(meta), entries, ordered, ids)
+    return _Archive(seq, seq.root, version, encode(meta), MappingProxyType(entries), ordered, ids,
+                    not runtime.sink.pending)
 
 
 def _pages(runtime, meta, encode):
@@ -102,7 +111,7 @@ def _pages(runtime, meta, encode):
         old = None  # Restore, newly decoded directory or an external SQLite write.
     if old and old.calendar != encode(meta):
         raise G2Unsupported("Run calendar changed after an Edition closed")
-    if old and not runtime.sink.pending and old.root == seq.root and version == old.version:
+    if old and old.durable and not runtime.sink.pending and old.root == seq.root and version == old.version:
         return old
     return _refresh(runtime, seq, old, meta, encode, version)
 

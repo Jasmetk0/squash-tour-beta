@@ -1,0 +1,143 @@
+name: Test Suite 2.0 selector audit
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/test-suite-selector-audit.yml'
+      - 'docs/TEST_SUITE_SELECTOR_AND_OVERLAP.md'
+      - 'tests/conftest.py'
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: probe
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes \
+            -r probe/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Compare critical and explicit node IDs on disposable PR changes
+        working-directory: probe
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/selector-audit"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          output = Path(os.environ["RUNNER_TEMP"]) / "selector-audit"
+          base = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          event = output / "event.json"
+          event.write_text(json.dumps({"pull_request": {"base": {"sha": base}}}), encoding="utf-8")
+
+          changed = "tests/domain/test_match_result_outcome_integrity.py"
+          unchanged = "tests/domain/test_tournament_config.py"
+          production = "src/beta_engine/application/calendar_tour_service.py"
+          provider = "tests/api/test_storage_fault_resilience_http.py"
+          consumers = (
+              "tests/api/test_crash_phase_recovery_http.py",
+              "tests/api/test_resilience_v2_commit_boundary_http.py",
+              "tests/api/test_resilience_v2_crash_operations_http.py",
+          )
+
+          def collect(label, event_name, *selectors):
+              proc = subprocess.run(
+                  [sys.executable, "-m", "pytest", "-o", "addopts=", "--collect-only", "-q", *selectors],
+                  env={**os.environ, "PYTHONPATH": "src:.", "GITHUB_EVENT_PATH": str(event),
+                       "GITHUB_EVENT_NAME": event_name},
+                  check=True, capture_output=True, text=True,
+              )
+              nodes = [line for line in proc.stdout.splitlines() if line.startswith("tests/") and "::" in line]
+              if not nodes or len(set(nodes)) != len(nodes):
+                  raise SystemExit(f"Unexpected collection in {label}")
+              (output / f"{label}.json").write_text(json.dumps(nodes), encoding="utf-8")
+              return set(nodes)
+
+          def edit(*paths):
+              for path in paths:
+                  with Path(path).open("a", encoding="utf-8") as file:
+                      file.write("\n# Disposable selector audit edit.\n")
+
+          def commit(*paths):
+              subprocess.run(["git", "add", "--", *paths], check=True)
+              subprocess.run(
+                  ["git", "-c", "user.name=Selector audit", "-c", "user.email=audit@example.invalid",
+                   "commit", "-m", "Build the disposable PR change"],
+                  check=True,
+              )
+
+          def require_same(label, reference, candidate):
+              if reference != candidate:
+                  missing = sorted(reference - candidate)
+                  unexpected = sorted(candidate - reference)
+                  raise SystemExit(
+                      f"{label}: missing {len(missing)} cases {missing[:5]}, "
+                      f"unexpected {len(unexpected)} cases {unexpected[:5]}"
+                  )
+
+          all_critical = collect("critical-reference", "selector_reference", "-m", "pr_critical")
+          edit(changed, production)
+          commit(changed, production)
+          mixed = collect("critical-mixed-pr", "pull_request", "-m", "pr_critical")
+          require_same("Mixed PR", all_critical, mixed)
+
+          explicit = collect("explicit-reference", "selector_reference", changed, unchanged)
+          explicit_pr = collect("explicit-mixed-pr", "pull_request", changed, unchanged)
+          require_same("Explicit acceptance on mixed PR", explicit, explicit_pr)
+
+          subprocess.run(["git", "restore", "--source", base, "--", changed, production], check=True)
+          edit(provider)
+          commit(changed, production, provider)
+          diff = subprocess.check_output(["git", "diff", "--name-only", base, "HEAD"], text=True)
+          if diff.strip() != provider:
+              raise SystemExit(f"Expected a test-only edit to the shared fixture provider, found {diff!r}")
+
+          test_only = collect("critical-test-only-pr", "pull_request", "-m", "pr_critical")
+          require_same("Shared fixture edit", all_critical, test_only)
+          for path in consumers:
+              if not any(node.startswith(path + "::") for node in test_only):
+                  raise SystemExit(f"No critical cases collected for fixture consumer {path}")
+
+          explicit_critical = collect(
+              "explicit-critical-reference", "selector_reference", "-m", "pr_critical", provider, *consumers
+          )
+          explicit_critical_pr = collect(
+              "explicit-critical-test-only-pr", "pull_request", "-m", "pr_critical", provider, *consumers
+          )
+          require_same("Explicit critical acceptance on test-only PR", explicit_critical, explicit_critical_pr)
+
+          summary = {
+              "critical_reference": len(all_critical),
+              "critical_mixed_pr": len(mixed),
+              "critical_test_only_pr": len(test_only),
+              "shared_fixture_consumers": len(consumers),
+              "explicit_reference": len(explicit),
+              "explicit_mixed_pr": len(explicit_pr),
+              "explicit_critical_reference": len(explicit_critical),
+              "explicit_critical_test_only_pr": len(explicit_critical_pr),
+          }
+          payload = json.dumps(summary)
+          (output / "summary.json").write_text(payload + "\n", encoding="utf-8")
+          print("SELECTOR_AUDIT " + payload)
+          PY
+      - name: Upload the exact node IDs and counts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: selector-collection-audit
+          path: ${{ runner.temp }}/selector-audit/
+          if-no-files-found: error
+          retention-days: 30

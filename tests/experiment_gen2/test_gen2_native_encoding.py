@@ -79,3 +79,44 @@ def test_native_no_shared_layout_or_statistics(native):
         a, b = pool.map(exercise, ["a", "š"])
     assert a["calls"] == b["calls"] == a["verified"] == b["verified"] == 50
     assert a["bytes"] != b["bytes"]
+
+
+def test_copied_context_does_not_keep_evidence_or_writer_alive():
+    from contextvars import copy_context
+    import weakref
+
+    stats = {}
+    writer = LocalWriter(reference, True, stats)
+    identity = weakref.ref(writer)
+    with active_writer(writer):
+        context = copy_context()
+        assert context.run(canonical_bytes, [12]) == b"[12]"
+    del writer
+    assert identity() is None
+    assert context.run(canonical_bytes, [14]) == b"[14]"
+    assert stats["verified"] == stats["calls"] == 1
+
+
+def test_verification_cannot_silently_run_without_an_extension(monkeypatch):
+    from beta_engine.experiment_gen2 import native_encoding
+
+    def missing():
+        raise ImportError("unavailable in this test")
+
+    monkeypatch.setattr(native_encoding, "_load", missing)
+    monkeypatch.setenv("G2_CPP_CANONICAL", "on")
+    assert native_encoding.configured_writer(None) is None
+    monkeypatch.setenv("G2_CPP_CANONICAL", "verify")
+    with pytest.raises(RuntimeError, match="requires the compiled"):
+        native_encoding.configured_writer(None)
+
+
+def test_native_recursion_limit_and_unicode_errors(native):
+    value = 0
+    for _ in range(63):
+        value = [value]
+    assert native(value) == reference(value)
+    assert native([value]) is None
+    for encode in (reference, native):
+        with pytest.raises(UnicodeEncodeError):
+            encode({"s": "\ud800"})

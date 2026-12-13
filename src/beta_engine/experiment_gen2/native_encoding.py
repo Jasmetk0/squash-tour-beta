@@ -28,23 +28,37 @@ class LocalWriter:
         return raw
 
 
+def _load():
+    from beta_engine.experiment_gen2 import _g2_canonical
+
+    return _g2_canonical.encode
+
+
 def configured_writer(store):
     mode = os.environ.get("G2_CPP_CANONICAL")
     if mode not in {"on", "verify"}:
         return None
     try:
-        from beta_engine.experiment_gen2 import _g2_canonical
-    except ImportError:
+        encoder = _load()
+    except (ImportError, AttributeError) as error:
+        if mode == "verify":
+            raise RuntimeError("Requested verification requires the compiled canonical writer") from error
         return None
-    return LocalWriter(_g2_canonical.encode, mode == "verify", store.serial_encoding_stats)
+    return LocalWriter(encoder, mode == "verify", store.serial_encoding_stats)
 
 
 @contextmanager
 def _activate(writer):
-    token = scoped_writer.set(writer)
+    # Context copies retain the bound function. Invalidate the captured
+    # reference on exit as well as resetting this caller's ContextVar.
+    def current(value):
+        return writer(value) if writer is not None else None
+
+    token = scoped_writer.set(current if writer is not None else None)
     try:
         yield
     finally:
+        writer = None
         scoped_writer.reset(token)
 
 

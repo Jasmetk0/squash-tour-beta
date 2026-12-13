@@ -103,7 +103,13 @@ jobs:
 
           adapt("matrix.py", "580e8ffb6d095c5f932e9aa7b209dce547338a6f", "94ef50525058667ecd36d4afae1e8b2686dff354")
           adapt("matrix.py", '"C": ("candidate", 4, "compact", 1),',
-                '"C": ("candidate", 0, "full", 0),\n    "V": ("candidate", 0, "full", 0),')
+                '"C": ("candidate", 0, "full", 0),\n    "V": ("candidate", 0, "full", 0),\n'
+                '    "X": ("candidate", 0, "full", 0),\n    "Y": ("candidate", 0, "full", 0),')
+          adapt("matrix.py", "    tree, env = environment(args, segment.arm)",
+                '    tree, env = environment(args, segment.arm)\n'
+                '    if segment.arm in {"X", "Y"}:\n'
+                '        use_native = (segment.arm == "X") == bool(segment.weeks)\n'
+                '        env["G2_CPP_CANONICAL"] = "on" if use_native else "off"')
           adapt("matrix.py", "G2_SLOT_RANKING=str(ranking))",
                 'G2_SLOT_RANKING=str(ranking), G2_SERIAL_RESULT_BYTES="1", '
                 'G2_CPP_CANONICAL={"C": "on", "V": "verify"}.get(arm, "off"))')
@@ -112,16 +118,16 @@ jobs:
           adapt("segment.py", "pool=dict(pool.stats) if pool else {})",
                 "pool=dict(store.serial_encoding_stats))")
           adapt("matrix.py", "    result = dict(trial=trial,",
-                '    for stats in (pool, replay["pool"]):\n'
-                '        if not stats.get("reused_results") or bool(stats.get("calls")) != (arm in ("C", "V")):\n'
+                '    for stats, modes in ((pool, "CVX"), (replay["pool"], "CVY")):\n'
+                '        if not stats.get("reused_results") or bool(stats.get("calls")) != (arm in modes):\n'
                 '            raise RuntimeError("Unexpected serialization mode or missing use")\n'
                 '        if arm == "V" and stats["calls"] != stats["verified"]:\n'
                 '            raise RuntimeError("An encoding escaped reference verification")\n'
                 '    result = dict(trial=trial,')
           PY
           case "$SCENARIO" in
-            boundary) set -- --population 32 --width 8 --editions 2 --size 8 --weeks 8 --block 4 --order BVCSCB ;;
-            dense) set -- --population 1040 --width 52 --editions 16 --size 8 --weeks 5 --block 5 --order BCCBV ;;
+            boundary) set -- --population 32 --width 8 --editions 2 --size 8 --weeks 8 --block 4 --order BVCSCBXY ;;
+            dense) set -- --population 1040 --width 52 --editions 16 --size 8 --weeks 5 --block 5 --order BSCCSBV ;;
             *) exit 2 ;;
           esac
           python harness/tools/gen2_controlled_bench/matrix.py \

@@ -67,14 +67,20 @@ def _work(wire, ids, compact):
     return results, os.getpid(), time.process_time(), peak
 
 
-def _validated_match(slot, item, text):
+def _validated_match(slot, item, text, encoding=None):
     match = CalendarContinuationMatch.model_validate_json(text)
     expected = slot_match_inputs(slot, item)
     if any(getattr(match, field) != value for field, value in expected.items()):
         raise ValueError("Worker result differs from the frozen slot inputs")
-    _, effects = continuation_effects(slot, match.input_context, match.result, match.state_policy)
+    encoded = []
+    _, effects = continuation_effects(
+        slot, match.input_context, match.result, match.state_policy,
+        _observe_result=encoded.append if encoding is not None else None,
+    )
     if match.effects != effects:
         raise ValueError("Worker result differs from the parent match effects")
+    if encoded:
+        encoding.capture(match, encoded[0])
     return match
 
 
@@ -122,13 +128,13 @@ class SlotPool:
             self.stats["transfer_bytes"] += sum(len(text.encode("utf-8")) for text in texts)
             yield from zip(items, texts, strict=True)
 
-    def _compute(self, slot, items, batches):
+    def _compute(self, slot, items, batches, encoding):
         # No writes or accepted matches until every chunk has been checked.
         # A broken pool can replay the same immutable input once, then use the parent.
         for attempt in range(2):
             try:
                 results = {
-                    item.match_id: _validated_match(slot, item, text)
+                    item.match_id: _validated_match(slot, item, text, encoding)
                     for item, text in self._dispatch(batches)
                 }
                 return tuple(results[item.match_id] for item in items)
@@ -139,7 +145,7 @@ class SlotPool:
         self.stats["parent_fallback"] += len(items)
         return tuple(calculate_match(slot, item) for item in items)
 
-    def compute(self, slot, items):
+    def compute(self, slot, items, *, encoding=None):
         started = time.perf_counter()
         full = None if self.compact_input else slot.model_dump_json().encode("utf-8")
         batches = []
@@ -149,7 +155,7 @@ class SlotPool:
             if self.compact_input:
                 wire = SlotWorkerInput.from_slot(slot, chunk).model_dump_json().encode("utf-8")
             batches.append((chunk, wire))
-        matches = self._compute(slot, items, batches)
+        matches = self._compute(slot, items, batches, encoding)
         if self.check:
             for item, match in zip(items, matches, strict=True):
                 if calculate_match(slot, item).model_dump_json() != match.model_dump_json():

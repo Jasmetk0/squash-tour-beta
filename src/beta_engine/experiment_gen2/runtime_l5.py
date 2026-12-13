@@ -319,6 +319,7 @@ class L5Runtime(L2Runtime):
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
         self.slot_ranking = os.environ.get("G2_SLOT_RANKING") == "1"
+        self.reuse_result_bytes = os.environ.get("G2_RESULT_BYTES") == "1"
         self.k27_enabled = os.environ.get("G2_K27") == "1"
         if self.k27_enabled and (not enabled() or LIFE_WINDOW):
             raise G2Unsupported("K-27 needs G2_L5=1 and no G2_L5_LIFE override")
@@ -556,7 +557,7 @@ class L5Runtime(L2Runtime):
                 self.sink.put_blob(known[2], known[1])
                 self._digests[id(obj)] = (obj, known[1], None)
             return known[1]
-        text = u_text(obj.model_dump(mode="json"))
+        text = self._canonical_text(obj)
         digest = digest_text(text)
         if put:
             self.sink.put_blob(text, digest)
@@ -613,7 +614,14 @@ class L5Runtime(L2Runtime):
         known = self._digests.get(id(event))
         if known is not None and known[0] is event and known[2] is not None:
             return known[2]
-        return u_text(event.model_dump(mode="json"))
+        return self._canonical_text(event)
+
+    def _canonical_text(self, obj):
+        if self._slot_encoding is not None:
+            text = self._slot_encoding.compose(self, obj)
+            if text is not None:
+                return text
+        return u_text(obj.model_dump(mode="json"))
 
     def list_manifest(self, seq_name, objs):
         seq = self._seq_commit(seq_name, objs)
@@ -921,6 +929,20 @@ class L5Runtime(L2Runtime):
             with _STEP_LOCK, self._patches({}):
                 return super().transition_blockers(season=season)
         return super().transition_blockers(season=season)
+
+    def execute(self, request_json, *, journal=True):
+        if not self.reuse_result_bytes or self.store.slot_pool is None:
+            return super().execute(request_json, journal=journal)
+
+        from beta_engine.experiment_gen2.slot_encoding import SlotEncoding
+
+        # No Preview, cold-open or cross-command retention, including on failure.
+        previous = self._slot_encoding
+        self._slot_encoding = SlotEncoding(self, self.store.slot_pool.stats)
+        try:
+            return super().execute(request_json, journal=journal)
+        finally:
+            self._slot_encoding = previous
 
     def _slot_decoder(self):
         if not self.slot_ranking:

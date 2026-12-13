@@ -6,10 +6,12 @@ entry. Population attributes remain the explicit seven-value compatibility input
 """
 from __future__ import annotations
 
+import hashlib
 from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.matches.models import MatchParticipantContext
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
@@ -91,7 +93,17 @@ def checkpoint_fingerprint(states):
     return canonical_hash([s.model_dump(mode='json') for s in states])
 
 
-def advance_played_slot(states, matches, policy):
+def _result_fingerprint(result, observe):
+    body = result.model_dump(mode="json")
+    if observe is None:
+        return canonical_hash(body)
+    encoded = canonical_bytes(body)
+    digest = hashlib.sha256(encoded).hexdigest()
+    observe(encoded)
+    return digest
+
+
+def advance_played_slot(states, matches, policy, *, _observe_result=None):
     """All matches read one frozen input; install effects only after the slot.
 
     Sorting output and rejecting duplicate participants makes accumulation
@@ -125,7 +137,7 @@ def advance_played_slot(states, matches, policy):
             # Identical values as before, hashed once per match (not once per
             # player): one result dump is a complete rally/timeline/stamina log.
             input_fingerprint = canonical_hash(match.input_context.model_dump(mode='json'))
-            result_fingerprint = canonical_hash(match.result.model_dump(mode='json'))
+            result_fingerprint = _result_fingerprint(match.result, _observe_result)
             if source_fingerprint is None:
                 source_fingerprint = checkpoint_fingerprint(states)
         for values in derived:

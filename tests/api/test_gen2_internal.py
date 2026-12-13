@@ -306,3 +306,51 @@ def _compare_independent_stores(source, tmp_path):
         with ThreadPoolExecutor(max_workers=2) as threads:
             jobs = {action: threads.submit(play, "parallel", action, True, barrier) for action in actions}
             assert {action: job.result() for action, job in jobs.items()} == serial
+
+
+@pytest.mark.pr_critical
+def test_verified_result_composition_rejects_mutation_and_wrong_ownership(native_slot):
+    from types import SimpleNamespace
+
+    from beta_engine.domain.tournaments.calendar_global_slots import calculate_match
+    from beta_engine.experiment_gen2.ledger import u_text
+    from beta_engine.experiment_gen2.parallel_slots import _validated_match
+    from beta_engine.experiment_gen2.slot_encoding import SlotEncoding
+
+    slot = native_slot
+    owner = SimpleNamespace(run_id=slot.run_id, branch_id=slot.branch_id)
+    stats = {}
+    encoding = SlotEncoding(owner, stats)
+    played = []
+    for item in slot.remaining:
+        wire = calculate_match(slot, item).model_dump_json()
+        played.append(_validated_match(slot, item, wire, encoding))
+    event = slot.model_copy(update={"accepted": tuple(played)})
+    reference = u_text(event.model_dump(mode="json"))
+    assert encoding.compose(owner, event) == reference
+    assert encoding.compose(owner, event) == reference
+    assert stats == {"composed_slots": 2, "reused_results": 2 * len(played)}
+
+    # Matching Run/Branch names cannot transfer ownership across executions.
+    assert encoding.compose(SimpleNamespace(**vars(owner)), event) is None
+    assert SlotEncoding(owner, {}).compose(owner, event) is None
+    for field in ("run_id", "branch_id"):
+        assert encoding.compose(owner, event.model_copy(update={field: "foreign"})) is None
+    assert encoding.compose(owner, event.model_copy(update={"accepted": (played[0].model_copy(),)})) is None
+    bad = SlotEncoding(owner, {})
+    bad.capture(played[0], b"{}")
+    assert bad.compose(owner, event.model_copy(update={"accepted": (played[0],)})) is None
+    bounded = SlotEncoding(owner, {})
+    bounded.remaining = 1
+    bounded.capture(played[0], u_text(played[0].result.model_dump(mode="json")).encode())
+    assert not bounded.entries
+
+    # The outer Pydantic model is frozen, its nested set scores are mutable.
+    target = played[0].result.sets[0]
+    target.winner_games += 1
+    assert u_text(event.model_dump(mode="json")) != reference
+    assert encoding.compose(owner, event) is None
+    target.winner_games -= 1
+    assert encoding.compose(owner, event) == reference
+    changed = event.model_copy(update={"number": event.number + 1})
+    assert encoding.compose(owner, changed) == u_text(changed.model_dump(mode="json"))

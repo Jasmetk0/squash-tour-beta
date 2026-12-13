@@ -16,6 +16,22 @@ from beta_engine.application.calendar_tour_service import (
 )
 
 
+def _with_pending_entry(runtime, view):
+    """Expose the closed opening receipt to Admin only after its explicit Save."""
+    if not view["saved"] or "pending_opening_entry" in view:
+        return view
+    if runtime.state.week.ordinal != 1:
+        return view
+    from beta_engine.experiment_gen2.saved_draw import pending_entry
+
+    entry = pending_entry(runtime)
+    if entry:
+        view.update(entry)
+        for key in ("transition_blockers", "season_transition_blockers"):
+            view[key] = list(dict.fromkeys(["opening_entry_required:W2", *view[key]]))
+    return view
+
+
 def create_gen2_admin_app(database, run_id, branch_id):
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
@@ -45,16 +61,7 @@ def create_gen2_admin_app(database, run_id, branch_id):
                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},
             )
 
-        if view["saved"] and runtime.state.week.ordinal == 1 and "pending_opening_entry" not in view:
-            from beta_engine.experiment_gen2.saved_draw import pending_entry
-
-            entry = pending_entry(runtime)
-            if entry:
-                view.update(entry)
-                for key in ("transition_blockers", "season_transition_blockers"):
-                    if "opening_entry_required:W2" not in view[key]:
-                        view[key] = ["opening_entry_required:W2", *view[key]]
-        return view
+        return _with_pending_entry(runtime, view)
 
     @app.get("/health")
     async def health():

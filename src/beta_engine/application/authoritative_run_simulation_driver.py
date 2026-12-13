@@ -2141,8 +2141,8 @@ class AuthoritativeRunSimulationDriver:
                 week=slot.week, validations=resolved.validations)
             position = self._position(session, slot.run_id, slot.branch_id, allow_missing_schedule=True)
             position_fp = position.position_fingerprint
-            if existing is None and (position.current_slot_kind != "entry"
-                                     or position.slot_ordinal != slot.decision_slot_ordinal):
+            current_slot = (position.current_slot_kind, position.slot_ordinal)
+            if existing is None and current_slot != ("entry", slot.decision_slot_ordinal):
                 raise ValueError("Automatic validation requires the current frozen Entry slot")
         result = {
             **scope, "week": slot.week.model_dump(mode="json"),
@@ -2155,9 +2155,11 @@ class AuthoritativeRunSimulationDriver:
         }
         if not writing:
             return result
-        if (command.expected_entry_slot_fingerprint != slot.fingerprint
-                or command.expected_validation_fingerprint != resolved.fingerprint
-                or ((historical or existing is None) and command.expected_position_fingerprint != position_fp)):
+        expected = (command.expected_entry_slot_fingerprint, command.expected_validation_fingerprint)
+        if expected != (slot.fingerprint, resolved.fingerprint):
+            raise ValueError("Automatic validation preview is stale")
+        require_position = historical or existing is None
+        if require_position and command.expected_position_fingerprint != position_fp:
             raise ValueError("Automatic validation preview is stale")
         if historical:
             RunEntryDecisionSlotStore(session).append(slot)

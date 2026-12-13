@@ -4,11 +4,11 @@ This candidate joins the native Entry stack through #2124 and the later #2109 di
 
 ## Replay the retained W7
 
-The [checkpoint workflow](../.github/workflows/gen2-fax-w7.yml) checks the original artifact hashes and uses disposable copies. The W7 input is the internal fixture from run 49094498281, artifact 16667838283. Only JSON reports are published. Retain the original internally if a repeat after artifact expiry is needed. A private copy of that exact SQLite file can also be used locally.
+The [checkpoint workflow](../.github/workflows/gen2-fax-w7.yml) checks the original artifact hashes and uses disposable copies. The W7 input is the internal fixture from run 49094498281, artifact 16667838283. Only JSON reports are published. Retain the original internally if a repeat after artifact expiry is needed. To repeat locally, create a private empty directory named `fax-verification` at the repository root and place a copy of that exact SQLite file there as `seed.db`. The scripts use only fixed filenames and refuse to replace previous reports.
 
 ```bash
 PYTHONPATH=src:. PYTHONHASHSEED=0 BETA_ENGINE_MATCH_WORKERS=0 G2_L5=1 G2_SHARE=1 G2_INCR=1 G2_K27=1 \
-  python tools/gen2_fax_w7.py /tmp/w7-copy.db /tmp/w7-report.json
+  python tools/gen2_fax_w7.py
 ```
 
 The check requires the recorded source SHA-256, native Run and Branch, W2 migration parent, sporting root, Tour, checkpoint, all player states, exact last ranking, 80 planned editions, confirmation through 008 and no Working Draft. It verifies all 54 committed commands across 21 revisions without an anchor, opens the same file in a new interpreter and checks the final bytes. This v4 history stops at 009 and 010. Their YW36 Main history belongs to v5. It must never be invented on an old W7.
@@ -21,7 +21,7 @@ The [v5 fixture](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/48999
 
 ```bash
 PYTHONPATH=src:. PYTHONHASHSEED=0 BETA_ENGINE_MATCH_WORKERS=0 \
-  python tools/gen2_fax_w2.py /tmp/native-copy.db v5 /tmp/report-v5.json
+  python tools/gen2_fax_w2.py v5
 ```
 
-Use a fresh output directory for each run. Migration refuses an existing target. For rollback use the unmodified native SQLite or a compatible earlier Saved copy. The L5 file is independent of its input. Earlier readers may reject the FAX sporting root or the historical announcement clock. The restrictions from #2134 remain in force. No additional archive is generated during migration. The tests use internal fictional fixtures and existing locked dependencies. Public release and full-season acceptance remain separate.
+Use a fresh `fax-verification` directory for each run, with its native `seed.db` as the only input. Migration refuses an existing target. For rollback use the unmodified native SQLite or a compatible earlier Saved copy. The L5 file is independent of its input. Earlier readers may reject the FAX sporting root or the historical announcement clock. The restrictions from #2134 remain in force. No additional archive is generated during migration. The tests use internal fictional fixtures and existing locked dependencies. Public release and full-season acceptance remain separate.

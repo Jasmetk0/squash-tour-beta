@@ -142,9 +142,9 @@ def adopt(url, view, plans):
     return receipt["saved_revision"]["revision_id"]
 
 
-def verify(source, version, out):
+def verify(source, version):
     run, branch, head, first = source_identity(source, version)
-    database = out.with_suffix(".db")
+    database = Path("fax-verification/migrated.db")
     print("W2_SOURCE", version, head, flush=True)
     evidence = migrate(source, database, run_id=run, branch_id=branch, expected_head=head,
                        saved_draw_events=(("2000/2001", EDITION),) if version == "v4" else ())
@@ -181,13 +181,13 @@ def verify(source, version, out):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("database", type=Path)
     parser.add_argument("version", choices=("v4", "v5"))
-    parser.add_argument("out", type=Path)
     args = parser.parse_args()
-    digest = sha(args.database)
-    report = verify(args.database, args.version, args.out)
-    assert sha(args.database) == digest
+    source = Path("fax-verification/seed.db")
+    digest = sha(source)
+    report = verify(source, args.version)
+    assert sha(source) == digest
     report["input"] = digest
-    args.out.write_text(json.dumps(report, indent=2) + "\n")
+    with Path("fax-verification/verified.json").open("x", encoding="utf-8") as output:
+        json.dump(report, output, indent=2)
     print("W2_VERIFIED", json.dumps(report), flush=True)

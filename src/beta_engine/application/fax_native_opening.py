@@ -351,17 +351,22 @@ def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
 
 def pending_live_entry(state, payload):
     """Do not advance past the last supported simultaneous opening position."""
+    reason = _live_entry_blocker(state, payload)
+    return () if reason is None else (reason,)
+
+
+def _live_entry_blocker(state, payload) -> str | None:
     from beta_engine.domain.tournaments.opening_main import opening_publication
 
     if state.week.season_index == 0 and state.week.week == 2 and opening_publication(state):
-        return ("opening_entry_required:W2",)
+        return "opening_entry_required:W2"
     if state.week.season_index != 0 or state.week.week != 1:
-        return ()
+        return None
     for version in payload["content"]["run_package_state"]["state"]["package_versions"]:
         if version["package_id"] == HISTORY and "following" in version["provenance"]:
             plan = reviewed_plan(version["provenance"]["following"])
             if plan == ELEVEN_NOTICE:
-                return () if opening_publication(state) else ("opening_entry_required:W1",)
+                return None if opening_publication(state) else "opening_entry_required:W1"
             if plan == EIGHT_MAIN:
                 receipts = getattr(state, "receipts", ())
                 if receipts:
@@ -373,9 +378,9 @@ def pending_live_entry(state, payload):
                         and entry.get("schema_version") == "fax_live_qualification.v1"
                         and entry.get("event_id") == FIRST_LIVE
                     ):
-                        return ()
-                return ("live_qualification_required:" + FIRST_LIVE,)
-    return ()
+                        return None
+                return "live_qualification_required:" + FIRST_LIVE
+    return None
 
 
 def missing_opening_editions(state, payload):

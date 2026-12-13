@@ -98,12 +98,15 @@ def eligible_sources(runtime):
         raise ValueError("Saved Draw review requires an authenticated migration")
     if runtime.head_id == facts["migrated_from"]["revision_id"]:
         return facts[KEY], None
+    return _following_sources(runtime)
+
+
+def _following_sources(runtime):
     if runtime.header["branch_id"] != runtime.branch_id:
         raise ValueError("Saved Draw review requires a Branch-owned Saved revision")
-    if (
-        runtime.saved.competition_root.schema_version != "fax_sporting_root.v1"
-        or runtime.signed.week.season_index or runtime.signed.slot_cursor
-    ):
+    position = (runtime.saved.competition_root.schema_version,
+                runtime.signed.week.season_index, runtime.signed.slot_cursor)
+    if position != ("fax_sporting_root.v1", 0, 0):
         raise ValueError("Saved Draw review requires the start of the approved FAX week")
     packages = load_saved_run_package_state(
         runtime.payload, run_id=runtime.run_id, branch_id=runtime.branch_id,
@@ -121,9 +124,9 @@ def eligible_sources(runtime):
 def plan_for(runtime, event_id, value, packages):
     if packages is None:
         plan = CanonicalKnockoutFeederPlan.model_validate_json(u_text(value))
-        if (plan.source_saved_revision_id != runtime.head_id or plan.calendar != runtime.clock
-                or (plan.source.draw.run_id, plan.source.draw.branch_id, plan.source.draw.event_id)
-                != (runtime.run_id, runtime.branch_id, event_id)):
+        draw = plan.source.draw
+        actual = (plan.source_saved_revision_id, plan.calendar, draw.run_id, draw.branch_id, draw.event_id)
+        if actual != (runtime.head_id, runtime.clock, runtime.run_id, runtime.branch_id, event_id):
             raise G2IntegrityError("Migrated Saved Draw plan names a foreign source")
         return plan
 

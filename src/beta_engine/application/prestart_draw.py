@@ -26,26 +26,31 @@ def verify_saved_participation(payload, authority, lifecycle, *, tour=None, open
     from beta_engine.application.fax_opening_history import EIGHT_MAIN, ELEVEN_NOTICE, FIRST_LIVE, following_plan
 
     if draw.event_id == FIRST_LIVE and following_plan(packages) in (EIGHT_MAIN, ELEVEN_NOTICE):
-        from beta_engine.application.fax_live_entry_draw import live_draw_at_cutoff
-
-        # The W1 replay already checked the complete slot against the original
-        # Main ledger and the live v87 roster. The current roster was checked
-        # again by require_professional_saved_draw at actual adoption.
-        if tour is None:
-            raise ValueError("Missing Tour position for the live Qualification receipt")
-        if opening_receipt is None:
-            if not tour.receipts:
-                raise ValueError("Missing earlier live Qualification receipt")
-            opening_receipt = tour.receipts[0]
-        _require_available_draw_players(lifecycle, draw)
-        expected = live_draw_at_cutoff(
-            opening_receipt.model_dump(mode="json"), binding=binding,
-            week=tour.week, slot_cursor=tour.slot_cursor,
-        )
-        if (draw, authority.draw) != expected:
-            raise ValueError("Saved Draw differs from the earlier live Qualification")
+        _verify_live_draw(authority, lifecycle, tour, binding, opening_receipt)
         return
     require_prestart_draw(packages, lifecycle, binding, play, draw)
+
+
+def _verify_live_draw(authority, lifecycle, tour, binding, opening_receipt):
+    draw = authority.canonical_binding.draw_input
+    from beta_engine.application.fax_live_entry_draw import live_draw_at_cutoff
+
+    # The W1 replay already checked the complete slot against the original
+    # Main ledger and the live v87 roster. The current roster was checked
+    # again by require_professional_saved_draw at actual adoption.
+    if tour is None:
+        raise ValueError("Missing Tour position for the live Qualification receipt")
+    if opening_receipt is None:
+        if not tour.receipts:
+            raise ValueError("Missing earlier live Qualification receipt")
+        opening_receipt = tour.receipts[0]
+    _require_available_draw_players(lifecycle, draw)
+    expected = live_draw_at_cutoff(
+        opening_receipt.model_dump(mode="json"), binding=binding,
+        week=tour.week, slot_cursor=tour.slot_cursor,
+    )
+    if (draw, authority.draw) != expected:
+        raise ValueError("Saved Draw differs from the earlier live Qualification")
 
 
 def _require_available_draw_players(lifecycle, draw):

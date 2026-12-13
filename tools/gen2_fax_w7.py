@@ -114,24 +114,26 @@ def verify(database, resume):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("database", type=Path)
-    parser.add_argument("out", type=Path)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
-    digest = sha(args.database)
+    directory = Path("fax-verification")
+    database = directory / "seed.db"
+    digest = sha(database)
     assert digest == "c4b251085ad4ef7f1122a7a9282cbcb941501e181037676784f542998d4bbfb3"
     started = time.monotonic()
-    report = verify(args.database, args.resume)
+    report = verify(database, args.resume)
     report["input"] = digest
+    restart = directory / "restart.json"
     if not args.resume:
-        restart = args.out.with_name("restart.json")
-        subprocess.run([sys.executable, __file__, args.database, restart, "--resume"], check=True, timeout=300)
+        subprocess.run([sys.executable, __file__, "--resume"], check=True, timeout=300)
         second = json.loads(restart.read_text())
         assert all(report[k] == second[k] for k in ("input", "head", "lineage", "commands", "facts"))
         report["process_restart"] = True
-    assert sha(args.database) == digest
+    assert sha(database) == digest
     report["seconds"] = round(time.monotonic() - started, 3)
-    args.out.write_text(json.dumps(report, indent=2) + "\n")
+    destination = restart if args.resume else directory / "verified.json"
+    with destination.open("x", encoding="utf-8") as output:
+        json.dump(report, output, indent=2)
     print("W7_VERIFIED", json.dumps(report), flush=True)
 
 

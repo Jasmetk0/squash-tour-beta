@@ -21,7 +21,7 @@ jobs:
             artifact: '16627639243'
             digest: '50e2aa2ae8639a60577007c04a4a02e31dde59e0a9908b588e355b8c08dc5ac7'
     runs-on: ubuntu-latest
-    timeout-minutes: 265
+    timeout-minutes: 340
     env:
       PYTHONHASHSEED: '0'
       BETA_ENGINE_MATCH_WORKERS: '0'
@@ -89,12 +89,30 @@ jobs:
         env:
           SQUASH_GEN2_CPP_CANONICAL: verify
         run: python -u tools/gen2_fax_regular.py --until 5
+      - name: Check copied W5 and independent Admin before the longer pair
+        run: python -u tools/gen2_fax_boundary.py 5
+      - name: Retain early W5 inputs and observations
+        if: always() && hashFiles('fax-verification/weeks.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-fax-v5-early-restart-w5
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Play through W7 with both original 009 and 010 sources
         run: python -u tools/gen2_fax_regular.py --until 7
       - name: Play W8 to W13 on the fixed Saved inputs
         run: |
           python -u tools/gen2_fax_regular.py --until 13
           cp fax-verification/weeks.json fax-verification/w13-window.json
+      - name: Retain fixed inputs and unpaired observations before the Python control
+        if: always() && hashFiles('fax-verification/w13-window.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-fax-v5-early-inputs-w13
+          path: fax-verification/*.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Compare W3 through W13 against Python and original result serialization
         env:
           SQUASH_GEN2_CPP_CANONICAL: 'off'
@@ -119,7 +137,8 @@ jobs:
           PY
       - name: Authenticate the W13 end state in an independent Admin process
         run: python -u tools/gen2_fax_boundary.py 13
-      - name: Retain W13 verification inputs and seals if a later segment is interrupted
+      - name: Retain W13 inputs and available verification seals
+        if: always() && hashFiles('fax-verification/restart-inputs-13.json') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: gen2-fax-v5-verified-inputs-w13
@@ -134,7 +153,8 @@ jobs:
         run: python -u tools/gen2_fax_regular.py --until 26
       - name: Verify W26 and reopen W27 on a copied database
         run: python -u tools/gen2_fax_boundary.py 26
-      - name: Retain W26 verification inputs and seals if a later segment is interrupted
+      - name: Retain W26 inputs and available verification seals
+        if: always() && hashFiles('fax-verification/restart-inputs-26.json') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: gen2-fax-v5-verified-inputs-w26
@@ -194,6 +214,17 @@ jobs:
           for row, fields in zip(weeks, expected, strict=True):
               assert [row["matches"], row["rallies"], row["entry"]["validated"], row["new_state"]["players"], row["opportunity_hash"]] == fields, row["week"]
           print("MATCHED_W3_W13_PLAYER_AND_OPPORTUNITY_HISTORY")
+          PY
+      - name: Enforce the original 120 second Admin GET deadline independently of replay
+        if: always() && hashFiles('fax-verification/admin-get-*.json') != ''
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          timings = [json.loads(p.read_text()) for p in sorted(Path("fax-verification").glob("admin-get-*.json"))]
+          for item in timings:
+              print("ADMIN_DEADLINE", item)
+          assert timings and all(row["seconds"] <= 120 and not row["over_120"] for row in timings)
           PY
       - name: Verify source and tracked files
         if: always()

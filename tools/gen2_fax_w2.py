@@ -49,11 +49,11 @@ def source_identity(source, version):
     return run, branch, head, receipt
 
 
-def request(url, expected, body=None):
+def request(url, expected, body=None, *, timeout=120):
     req = Request(url, data=json.dumps(body).encode() if body is not None else None,
                   headers={"Content-Type": "application/json"})
     try:
-        with urlopen(req, timeout=120) as response:
+        with urlopen(req, timeout=timeout) as response:
             status, data = response.status, response.read()
     except HTTPError as exc:
         status, data = exc.code, exc.read()

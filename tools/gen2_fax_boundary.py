@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import sys
 import time
+from threading import Timer
 
 from tools.gen2_fax_regular import (
     REPORT, ROOT, SOURCE, STORE, L5Runtime, L5Store, canonical_hash, fixed_ids, log, sha,
@@ -34,6 +35,10 @@ def validate_sport(rt, through, report):
     assert [row["week"] for row in weeks] == list(range(3, through + 1))
     assert rt.cp.week.week == through + 1 and not rt.pending
     assert state_hashes(rt) == weeks[-1]["new_state"]
+    # Independent fixed-input trial 49176427473, verified by Python and replay.
+    assert weeks[2]["new_state"]["root"] == "1461bab8d1d139861d91a821568a97138ff9c67aa363f3ce0bdedca1a681224a"
+    if through >= 13:
+        assert weeks[10]["new_state"]["root"] == "a8ec370bf591e1ee54545f501a27bafdfca303f6aa74e9c6485f57ea66efc9fe"
     planned = [f"FAX-ACCEPT-WT-{n:03}" for n in range(1, 80) if (n - 1) * 61 // 80 < through]
     results = [(eid, digest) for row in weeks for eid, digest in row["results"].items()]
     assert [eid for eid, _ in results] == planned[3:]
@@ -46,13 +51,31 @@ def validate_sport(rt, through, report):
     return planned
 
 
+def measured_get(url, through, label):
+    """Keep the original 120 s deadline observable even if the request eventually succeeds."""
+    alarm = Timer(120, log, args=("ADMIN_OVER_120", [through, label]))
+    started = time.perf_counter()
+    alarm.start()
+    try:
+        # Only the private diagnostic client waits beyond the original deadline.
+        # The independent workflow gate still fails any GET above that deadline.
+        return request(url + "/calendar-tour", 200, timeout=1800)
+    finally:
+        alarm.cancel()
+        elapsed = time.perf_counter() - started
+        log("ADMIN_GET", [through, label, elapsed])
+        (ROOT / f"admin-get-{through:02}-{label}.json").write_text(json.dumps({
+            "through": through, "request": label, "seconds": elapsed, "over_120": elapsed > 120,
+        }))
+
+
 def admin_check(run, branch, final, planned, through):
     started = time.perf_counter()
     with serve(STORE, run, branch) as url:
         ready = time.perf_counter()
-        first = request(url + "/calendar-tour", 200)
+        first = measured_get(url, through, "cold")
         after = time.perf_counter()
-        second = request(url + "/calendar-tour", 200)
+        second = measured_get(url, through, "warm")
         end = time.perf_counter()
         assert first == second and first["saved"]
         assert first["saved_head_revision_id"] == final["head"]
@@ -70,7 +93,12 @@ def checkpoint(through):
     report = json.loads(REPORT.read_text())
     opening = json.loads((ROOT / "verified.json").read_text())
     assert opening["input"] == sha(SOURCE) and opening["independent_trial"]
-    assert report["paired_through"] == 13
+    if through == 5:
+        # Probe the first restart. Its W3 control is consumed at W13.
+        assert "paired_through" not in report
+        assert sha(ROOT / "control.db") == report["input_w3"]
+    else:
+        assert report["paired_through"] == 13
     with closing(L5Store(STORE, run_id=run)) as store:
         with closing(L5Runtime.open(store, run, branch, semantic=True)) as rt:
             planned = validate_sport(rt, through, report)
@@ -89,6 +117,14 @@ def checkpoint(through):
     STORE.rename(snapshot)
     shutil.copyfile(snapshot, STORE)
     assert sha(STORE) == digest
+    inputs = {
+        "completed": through, "open": through + 1, "original": opening["input"],
+        "ids": sha(Path("tools/gen2_fax_reviewed_ids.json")), "report": sha(REPORT),
+        "database": digest, "history": history, "paired_through": report.get("paired_through"),
+    }
+    manifest = ROOT / f"restart-inputs-{through:02}.json"
+    manifest.write_text(json.dumps(inputs, indent=2))
+    log("RESTART_INPUTS", [through, sha(manifest)])
     admin = admin_check(run, branch, report["weeks"][-1]["new_state"], planned, through)
     assert sha(snapshot) == digest
     evidence = {

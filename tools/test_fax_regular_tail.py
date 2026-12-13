@@ -105,3 +105,24 @@ def test_fixed_trial_inputs_are_distinct_and_bounded():
     assert all(UUID(rid.removeprefix("gen2-saved-")).version in (4, 5) for rid in source)
     with pytest.raises(AssertionError):
         list(fixed_ids(61))
+
+
+@pytest.mark.parametrize(("seconds", "late"), [(10, False), (120, False), (121, True)])
+def test_private_admin_measurement_retains_the_original_deadline(monkeypatch, tmp_path, seconds, late):
+    import json
+    from inspect import signature
+    from tools import gen2_fax_boundary as boundary
+
+    assert signature(boundary.request).parameters["timeout"].default == 120
+    ticks = iter((0, seconds))
+    monkeypatch.setattr(boundary, "ROOT", tmp_path)
+    monkeypatch.setattr(boundary, "time", SimpleNamespace(perf_counter=lambda: next(ticks)))
+
+    def response(url, expected, *, timeout):
+        assert url == "http://127.0.0.1/calendar-tour" and expected == 200 and timeout == 1800
+        return {"saved": True}
+
+    monkeypatch.setattr(boundary, "request", response)
+    assert boundary.measured_get("http://127.0.0.1", 5, "cold") == {"saved": True}
+    result = json.loads((tmp_path / "admin-get-05-cold.json").read_text())
+    assert result == {"through": 5, "request": "cold", "seconds": seconds, "over_120": late}

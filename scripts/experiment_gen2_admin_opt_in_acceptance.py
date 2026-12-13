@@ -17,14 +17,14 @@ from tests.api.test_saved_revision_history_api import ApiServer, _free_port
 
 
 @contextmanager
-def serve_migrated_store(database):
+def serve_migrated_store(database, *, run_id=RUN, branch_id=BRANCH):
     port = _free_port()
     base_url = f"http://127.0.0.1:{port}"
     env = {
         **os.environ,
         "SQUASH_GEN2_ADMIN_SQLITE": str(database),
-        "SQUASH_GEN2_ADMIN_RUN_ID": RUN,
-        "SQUASH_GEN2_ADMIN_BRANCH_ID": BRANCH,
+        "SQUASH_GEN2_ADMIN_RUN_ID": run_id,
+        "SQUASH_GEN2_ADMIN_BRANCH_ID": branch_id,
     }
     child = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "beta_engine.main:app", "--host", "127.0.0.1",

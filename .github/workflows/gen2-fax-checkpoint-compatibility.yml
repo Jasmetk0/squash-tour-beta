@@ -94,31 +94,24 @@ jobs:
         run: |
           PYTHONPATH=src:. python "$GITHUB_WORKSPACE/probe/tools/gen2_fax_checkpoint_probe.py" \
             "$RUNNER_TEMP/source.db" "$RUNNER_TEMP/results/engine.json" --week "$WEEK" --engine "$PIN" --check-rejection
-      - name: Replay W7 on the archived FAX domain and compare candidate slot components
+      - name: Export frozen inputs from an authenticated replay on the compatible FAX domain
         if: matrix.week == 7
         working-directory: reference
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/adapters"
-          for name in parallel_slots slot_ranking; do
-            cp "$GITHUB_WORKSPACE/engine/src/beta_engine/experiment_gen2/$name.py" "$RUNNER_TEMP/adapters/"
-          done
-          python - <<'PY'
-          import ast
-          import os
-          from pathlib import Path
-          path = Path("src/beta_engine/domain/tournaments/calendar_global_slots.py")
-          source = (Path(os.environ["GITHUB_WORKSPACE"]) / "engine" / path).read_text()
-          helper, = [node for node in ast.parse(source).body
-                     if isinstance(node, ast.FunctionDef) and node.name == "slot_match_inputs"]
-          original = path.read_text()
-          assert "def slot_match_inputs(" not in original
-          with path.open("a") as out:
-              out.write("\n\n" + ast.get_source_segment(source, helper) + "\n")
-          assert path.read_text().startswith(original)
-          PY
+          cp "$GITHUB_WORKSPACE/engine/src/beta_engine/experiment_gen2/slot_ranking.py" "$RUNNER_TEMP/adapters/"
           PYTHONPATH="src:.:$RUNNER_TEMP/adapters" python "$GITHUB_WORKSPACE/probe/tools/gen2_fax_checkpoint_probe.py" \
-            "$RUNNER_TEMP/source.db" "$RUNNER_TEMP/results/reference.json" --week "$WEEK" --engine "$REFERENCE" --compare-workers
+            "$RUNNER_TEMP/source.db" "$RUNNER_TEMP/results/reference.json" --week "$WEEK" --engine "$REFERENCE" \
+            --export-slots "$RUNNER_TEMP/slots.jsonl"
+      - name: Replay every frozen match using only the candidate and its compact workers
+        if: matrix.week == 7
+        working-directory: engine
+        run: |
+          PYTHONPATH=src:. python "$GITHUB_WORKSPACE/probe/tools/gen2_fax_worker_comparison.py" \
+            "$RUNNER_TEMP/slots.jsonl" "$RUNNER_TEMP/results/worker-comparison.json"
+          git diff --exit-code HEAD
+          git -C "$GITHUB_WORKSPACE/reference" diff --exit-code HEAD
       - name: Bind the two reads to the same archived W7 authority
         if: matrix.week == 7
         run: |
@@ -131,6 +124,8 @@ jobs:
           for key in ("input", "head", "root", "lineage", "actions", "commands"):
               assert reference[key] == engine[key], key
           assert reference["stage"] == "complete" and engine["stage"] == "incompatible"
+          workers = json.loads((root / "worker-comparison.json").read_text())
+          assert workers["workers"]["slots"] == reference["export"]["slots"]
           PY
       - name: Verify the original SQLite was preserved
         if: always() && steps.probe.outcome != 'skipped'

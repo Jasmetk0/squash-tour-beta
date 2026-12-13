@@ -33,6 +33,7 @@ import json
 import os
 import sqlite3
 import time
+from functools import partial
 from types import SimpleNamespace
 from unittest import mock
 
@@ -373,6 +374,7 @@ class L2Runtime:
         self.store, self.run_id, self.branch_id = store, run_id, branch_id
         self.pointer_id = pointer or branch_id
         self._scope = None
+        self._slot_encoding = None
         self._persist = None
         self._result_fps = {}  # id(result) -> (result, {sporting: fingerprint})
         self._evict = os.environ.get("G2_EVICT") == "1"
@@ -1000,8 +1002,9 @@ class L2Runtime:
 
         match_id = preview["impact"]["selected_match_ids"][0] if command.action == "next-match" else None
         pool = getattr(self.store, "slot_pool", None)
+        compute = partial(pool.compute, encoding=self._slot_encoding) if pool else None
         successor, _completed = accept_slot(
-            self.cp, slot, match_id=match_id, _compute_matches=pool.compute if pool else None,
+            self.cp, slot, match_id=match_id, _compute_matches=compute,
         )
         life, source = self._native_inputs()
         planned, result = apply_global_slot(None, self._ctx(), self.state, command, persist=False,

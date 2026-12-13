@@ -156,7 +156,7 @@ def _verify_history(revision, scope, history):
     return matches
 
 
-def _verify_points(saved, tables, matches, *, week=1, retired=frozenset()):
+def _zero_baseline(saved):
     race = saved["opening_finals_race"]
     assert race["eligible_result_count"] == 0 and len(race["rows"]) == len(
         saved["week_one"]["rows"]
@@ -166,7 +166,9 @@ def _verify_points(saved, tables, matches, *, week=1, retired=frozenset()):
     assert all(
         r["points"] == 0 and not r["counted_results"] for r in saved["week_one"]["rows"]
     )
-    official = saved["official"]
+
+
+def _published_results(official, week):
     assert official["week"] == {"season_index": 0, "week": week + 1}
     rows = {}
     for row in official["rows"]:
@@ -175,11 +177,127 @@ def _verify_points(saved, tables, matches, *, week=1, retired=frozenset()):
             r["qualification_points"] + r["main_points"] for r in counted
         )
         assert len({r["edition_id"] for r in counted}) == len(counted)
-        for result in counted:
-            assert result["completed_week"]["week"] <= week
-            if result["completed_week"]["week"] == week:
-                assert row["player_id"] not in rows
-                rows[row["player_id"]] = result
+        _collect_results(rows, row, counted, week)
+    return rows
+
+
+def _collect_results(rows, row, counted, week):
+    for result in counted:
+        assert result["completed_week"]["week"] <= week
+        if result["completed_week"]["week"] == week:
+            assert row["player_id"] not in rows
+            rows[row["player_id"]] = result
+
+
+def _qualification_results(actual, event, n):
+    q_wins = {
+        m["winner_player_id"] for k, m in actual.items() if ":qualification:" in k
+    }
+    main_wins = {m["winner_player_id"] for k, m in actual.items() if ":main:" in k}
+    q_players = {
+        pid
+        for k, m in actual.items()
+        if ":qualification:" in k
+        for pid in (m["player_a_id"], m["player_b_id"])
+    }
+    q_losers = {
+        m["loser_player_id"] for k, m in actual.items() if ":qualification:" in k
+    }
+    assert len(q_losers) == n - (23 if n == 35 else 31)
+    assert len(q_players - q_losers) == 4
+    assert {a["player_id"] for a in event["stages"] if a["qualifier"]} == q_players
+    assert {
+        a["player_id"]
+        for a in event["stages"]
+        if a.get("qualification_points_awarded")
+    } == q_players - q_losers
+    assert {a["player_id"] for a in event["stages"]} == {
+        event["winner"],
+        *(m["loser_player_id"] for m in actual.values()),
+    }
+    return q_wins, main_wins, q_losers
+
+
+def _payable_stage(award, n, outcome):
+    q_wins, main_wins, q_losers = outcome
+    # Master §15.4. A BYE without a competitive win only pays round one.
+    pid = award["player_id"]
+    stage = award["reached_stage"]
+    if pid in q_losers and pid not in q_wins:
+        stage = "qualification_semifinal" if n == 35 else "qualification_round"
+    if pid not in q_losers and pid not in main_wins:
+        stage = "round_of_32"
+    assert award.get("point_stage", award["reached_stage"]) == stage
+    return stage
+
+
+def _check_award(event, award, stage, table, counts):
+    if stage.startswith("qualification_"):
+        q, main = table[stage], 0
+    else:
+        q = table["qualification_winner"] if award["qualifier"] else 0
+        main = table[stage]
+        counts["qualification_winner"] += int(award["qualifier"])
+    pid = award["player_id"]
+    assert (pid == event["winner"]) == (stage == "champion")
+    assert award["ranking_points_awarded"] == q + main
+    return q, main
+
+
+def _check_publication(result, event, week, points):
+    assert result["edition_id"] == event["event_id"]
+    assert (
+        result["completed_week"]["week"] == week
+        and result["first_publication_week"]["week"] == week + 1
+    )
+    assert (result["qualification_points"], result["main_points"]) == points
+
+
+def _event_awards(event, n, table, matches, rows, week, retired):
+    assert (
+        event["matches"] == n and event["awards"] == len(event["stages"]) == n + 1
+    )
+    counts = Counter()
+    actual = {
+        k: v for k, v in matches.items() if k.startswith(event["event_id"] + ":")
+    }
+    assert len(actual) == n
+    outcome = _qualification_results(actual, event, n)
+    for award in event["stages"]:
+        counts[award["reached_stage"]] += 1
+        stage = _payable_stage(award, n, outcome)
+        points = _check_award(event, award, stage, table, counts)
+        pid = award["player_id"]
+        if pid in retired:
+            # The award stays in the ledger after automatic retirement.
+            assert pid not in rows
+            continue
+        _check_publication(rows.pop(pid), event, week, points)
+    assert counts == Counter(
+        champion=1,
+        finalist=1,
+        semifinal=2,
+        quarterfinal=4,
+        round_of_16=8,
+        round_of_32=8 if n == 35 else 16,
+        qualification_winner=4,
+        qualification_final=4,
+        qualification_semifinal=8,
+        qualification_round=0 if n == 35 else 8,
+    )
+    print(
+        event["event_id"],
+        event["winner"],
+        event["matches"],
+        counts,
+        sum(a["ranking_points_awarded"] for a in event["stages"]),
+        event["result_fingerprint"],
+    )
+
+
+def _verify_points(saved, tables, matches, *, week=1, retired=frozenset()):
+    _zero_baseline(saved)
+    rows = _published_results(saved["official"], week)
     shape = {
         1: (("GOLD", 35), ("PLATINUM", 51)),
         2: (("GOLD", 35),),
@@ -192,89 +310,7 @@ def _verify_points(saved, tables, matches, *, week=1, retired=frozenset()):
     assert set(rows) == participants - retired
     for event, (category, n) in zip(saved["editions"], shape[week], strict=True):
         table = tables[category]
-        assert (
-            event["matches"] == n and event["awards"] == len(event["stages"]) == n + 1
-        )
-        counts = Counter()
-        actual = {
-            k: v for k, v in matches.items() if k.startswith(event["event_id"] + ":")
-        }
-        assert len(actual) == n
-        q_wins = {
-            m["winner_player_id"] for k, m in actual.items() if ":qualification:" in k
-        }
-        main_wins = {m["winner_player_id"] for k, m in actual.items() if ":main:" in k}
-        q_players = {
-            pid
-            for k, m in actual.items()
-            if ":qualification:" in k
-            for pid in (m["player_a_id"], m["player_b_id"])
-        }
-        q_losers = {
-            m["loser_player_id"] for k, m in actual.items() if ":qualification:" in k
-        }
-        assert len(q_losers) == n - (23 if n == 35 else 31)
-        assert len(q_players - q_losers) == 4
-        assert {a["player_id"] for a in event["stages"] if a["qualifier"]} == q_players
-        assert {
-            a["player_id"]
-            for a in event["stages"]
-            if a.get("qualification_points_awarded")
-        } == q_players - q_losers
-        assert {a["player_id"] for a in event["stages"]} == {
-            event["winner"],
-            *(m["loser_player_id"] for m in actual.values()),
-        }
-        for award in event["stages"]:
-            # Master §15.4. A BYE without a competitive win only pays round one.
-            pid = award["player_id"]
-            stage = award["reached_stage"]
-            counts[stage] += 1
-            if pid in q_losers and pid not in q_wins:
-                stage = "qualification_semifinal" if n == 35 else "qualification_round"
-            if pid not in q_losers and pid not in main_wins:
-                stage = "round_of_32"
-            assert award.get("point_stage", award["reached_stage"]) == stage
-            if stage.startswith("qualification_"):
-                q, main = table[stage], 0
-            else:
-                q = table["qualification_winner"] if award["qualifier"] else 0
-                main = table[stage]
-                counts["qualification_winner"] += int(award["qualifier"])
-            pid = award["player_id"]
-            assert (pid == event["winner"]) == (stage == "champion")
-            assert award["ranking_points_awarded"] == q + main
-            if pid in retired:
-                # The award stays in the ledger after automatic retirement.
-                assert pid not in rows
-                continue
-            result = rows.pop(pid)
-            assert result["edition_id"] == event["event_id"]
-            assert (
-                result["completed_week"]["week"] == week
-                and result["first_publication_week"]["week"] == week + 1
-            )
-            assert (result["qualification_points"], result["main_points"]) == (q, main)
-        assert counts == Counter(
-            champion=1,
-            finalist=1,
-            semifinal=2,
-            quarterfinal=4,
-            round_of_16=8,
-            round_of_32=8 if n == 35 else 16,
-            qualification_winner=4,
-            qualification_final=4,
-            qualification_semifinal=8,
-            qualification_round=0 if n == 35 else 8,
-        )
-        print(
-            event["event_id"],
-            event["winner"],
-            event["matches"],
-            counts,
-            sum(a["ranking_points_awarded"] for a in event["stages"]),
-            event["result_fingerprint"],
-        )
+        _event_awards(event, n, table, matches, rows, week, retired)
     assert not rows
 
 

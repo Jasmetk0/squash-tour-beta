@@ -100,72 +100,10 @@ class ConcurrentMain:
         )
 
 
-def close_native_qualification(
-    *, life, play, binding, authority, capacity, main, candidates, slot_ordinal,
-    concurrent_main: ConcurrentMain | None = None,
-):
-    """Main keeps its original eligibility date. Only new Q decisions are submitted."""
+def validate_native_decisions(life, decisions, *, slot_ordinal, batch_fp, context, policy_id):
+    """Use one frozen position and the native v87 validator for every Edition."""
     week = life.week
-    scope = (life.run_id, life.branch_id, binding.announcement.event_id)
-    dates = resolve_entry_timing(binding.timing, play)
-    if (
-        not isinstance(week, RunWeekPosition)
-        or not life.policy.requires_turn_pro
-        or week != dates["qualification_close"]
-        or entry_window_at(dates, week) != "qualification"
-        or binding.publication.effective != dates["ranking_publication_week"]
-        or binding.publication.effective.ordinal > week.ordinal
-        or (authority.run_id, authority.branch_id, authority.event_id) != scope
-        or authority.fingerprint != binding.fingerprint
-        or authority.ranking_snapshot_fingerprint != binding.publication.fingerprint
-    ):
-        raise ValueError("Qualification requires its actual live close and frozen ranking")
     players = {p.player_id: p for p in life.players}
-    original_ids = set()
-    for row in main:
-        player = players.get(row.player_id)
-        if (
-            (row.run_id, row.branch_id, row.event_id) != scope
-            or row.entry_window != "main"
-            or not isinstance(row.submission_week, (PrestartWeek, RunWeekPosition))
-            or entry_window_at(dates, row.submission_week) != "main"
-            or not player or player.status != "active"
-            or row.nr_tie_break_token != player.tie_break_token
-            or row.player_id in original_ids
-        ):
-            raise ValueError("Invalid Main identity, eligibility or application date")
-        original_ids.add(row.player_id)
-    if original_ids.intersection(candidates):
-        raise ValueError("Main already covers qualification")
-    decisions = tuple(
-        EntryDecisionEvidence(
-            event_id=scope[2],
-            player_id=pid,
-            target="QUALIFICATION",
-            source_decision_fingerprint=digest,
-        )
-        for pid, digest in sorted(candidates.items())
-    )
-    if len(set(candidates.values())) != len(decisions):
-        raise ValueError("Duplicate Qualification decision evidence")
-    context = canonical_hash({
-        "binding": binding.fingerprint,
-        "main": sorted(s.fingerprint for s in main),
-        "capacity": capacity.model_dump(mode="json"),
-    })
-    batch_fp = canonical_hash(candidates)
-    if concurrent_main is not None:
-        other = concurrent_main.decisions_at(life)
-        if concurrent_main.binding.announcement.event_id == scope[2]:
-            raise ValueError("Concurrent Main must be for another Edition")
-        decisions = tuple(sorted((*decisions, *other), key=lambda d: (d.event_id, d.player_id)))
-        if len({d.source_decision_fingerprint for d in decisions}) != len(decisions):
-            raise ValueError("Duplicate concurrent decision evidence")
-        batch_fp = canonical_hash([batch_fp, concurrent_main.candidates])
-        context = canonical_hash([
-            context, concurrent_main.binding.announcement.fingerprint,
-            concurrent_main.source_fingerprint,
-        ])
     slot = NativeEntrySlot(
         run_id=life.run_id,
         branch_id=life.branch_id,
@@ -180,10 +118,6 @@ def close_native_qualification(
         decisions=decisions,
     )
     slot_fp = slot.fingerprint
-    policy_id = (
-        "native_entry_concurrent.v1" if concurrent_main is not None
-        else "native_entry_qualification.v1"
-    )
     policy_fp = canonical_hash([policy_id, life.policy.model_dump(mode="json")])
     verdicts = []
     for decision in decisions:
@@ -209,6 +143,116 @@ def close_native_qualification(
         ))
     resolved = NativeEntryResolution(slot=slot, validations=tuple(verdicts))
     batch = resolved.to_validated_entry_slot().to_submission_batch()
+    return resolved, batch
+
+
+def _qualification_authority(life, play, binding, authority):
+    week = life.week
+    scope = (life.run_id, life.branch_id, binding.announcement.event_id)
+    dates = resolve_entry_timing(binding.timing, play)
+    error = "Qualification requires its actual live close and frozen ranking"
+    if (
+        not isinstance(week, RunWeekPosition)
+        or not life.policy.requires_turn_pro
+        or week != dates["qualification_close"]
+        or entry_window_at(dates, week) != "qualification"
+    ):
+        raise ValueError(error)
+    if (
+        binding.publication.effective != dates["ranking_publication_week"]
+        or binding.publication.effective.ordinal > week.ordinal
+        or (authority.run_id, authority.branch_id, authority.event_id) != scope
+        or authority.fingerprint != binding.fingerprint
+        or authority.ranking_snapshot_fingerprint != binding.publication.fingerprint
+    ):
+        raise ValueError(error)
+    return scope, dates
+
+
+def _check_main_submission(row, player, scope, dates, original_ids):
+    error = "Invalid Main identity, eligibility or application date"
+    if (
+        (row.run_id, row.branch_id, row.event_id) != scope
+        or row.entry_window != "main"
+        or not isinstance(row.submission_week, (PrestartWeek, RunWeekPosition))
+        or entry_window_at(dates, row.submission_week) != "main"
+    ):
+        raise ValueError(error)
+    if (
+        not player or player.status != "active"
+        or row.nr_tie_break_token != player.tie_break_token
+        or row.player_id in original_ids
+    ):
+        raise ValueError(error)
+
+
+def _require_disjoint_applications(life, main, candidates, scope, dates):
+    players = {p.player_id: p for p in life.players}
+    original_ids = set()
+    for row in main:
+        player = players.get(row.player_id)
+        _check_main_submission(row, player, scope, dates, original_ids)
+        original_ids.add(row.player_id)
+    if original_ids.intersection(candidates):
+        raise ValueError("Main already covers qualification")
+
+
+def _qualification_decisions(scope, candidates):
+    decisions = tuple(
+        EntryDecisionEvidence(
+            event_id=scope[2],
+            player_id=pid,
+            target="QUALIFICATION",
+            source_decision_fingerprint=digest,
+        )
+        for pid, digest in sorted(candidates.items())
+    )
+    if len(set(candidates.values())) != len(decisions):
+        raise ValueError("Duplicate Qualification decision evidence")
+    return decisions
+
+
+def _concurrent_decisions(life, scope, concurrent_main, decisions, batch_fp, context):
+    other = concurrent_main.decisions_at(life)
+    if concurrent_main.binding.announcement.event_id == scope[2]:
+        raise ValueError("Concurrent Main must be for another Edition")
+    decisions = tuple(sorted((*decisions, *other), key=lambda d: (d.event_id, d.player_id)))
+    if len({d.source_decision_fingerprint for d in decisions}) != len(decisions):
+        raise ValueError("Duplicate concurrent decision evidence")
+    batch_fp = canonical_hash([batch_fp, concurrent_main.candidates])
+    context = canonical_hash([
+        context, concurrent_main.binding.announcement.fingerprint,
+        concurrent_main.source_fingerprint,
+    ])
+    return decisions, batch_fp, context
+
+
+def close_native_qualification(
+    *, life, play, binding, authority, capacity, main, candidates, slot_ordinal,
+    concurrent_main: ConcurrentMain | None = None,
+):
+    """Main keeps its original eligibility date. Only new Q decisions are submitted."""
+    scope, dates = _qualification_authority(life, play, binding, authority)
+    _require_disjoint_applications(life, main, candidates, scope, dates)
+    decisions = _qualification_decisions(scope, candidates)
+    context = canonical_hash({
+        "binding": binding.fingerprint,
+        "main": sorted(s.fingerprint for s in main),
+        "capacity": capacity.model_dump(mode="json"),
+    })
+    batch_fp = canonical_hash(candidates)
+    if concurrent_main is not None:
+        decisions, batch_fp, context = _concurrent_decisions(
+            life, scope, concurrent_main, decisions, batch_fp, context
+        )
+    policy_id = (
+        "native_entry_concurrent.v1" if concurrent_main is not None
+        else "native_entry_qualification.v1"
+    )
+    resolved, batch = validate_native_decisions(
+        life, decisions, slot_ordinal=slot_ordinal, batch_fp=batch_fp,
+        context=context, policy_id=policy_id,
+    )
     # A player may enter another play week in this same decision slot.
     # No foreign submission may enter the qualification field.
     extra = tuple(s for s in batch.submissions if s.event_id == scope[2]) if batch else ()

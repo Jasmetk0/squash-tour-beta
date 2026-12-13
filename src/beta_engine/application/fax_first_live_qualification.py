@@ -91,6 +91,15 @@ def _choices(world, life, event, packages, main, *, target=EntryTarget.QUALIFICA
     return dict(sorted(proposals.items()))
 
 
+def _is_unplayed(checkpoint, state):
+    return (
+        getattr(checkpoint, "schema_version", None) == "fax_sporting_root.v1"
+        and state.week.ordinal == 0
+        and not state.slot_cursor
+        and not state.editions
+    )
+
+
 def _saved_inputs(repository, scope, expected_revision_id):
     """Match native Inspect's single physical SQLite snapshot for every source."""
     with repository._session_factory() as session:
@@ -101,8 +110,7 @@ def _saved_inputs(repository, scope, expected_revision_id):
             revision.saved_head_revision_id != expected_revision_id
             or revision.working_draft.status != "clean"
             or signed is None or current != signed or checkpoint != saved
-            or getattr(checkpoint, "schema_version", None) != "fax_sporting_root.v1"
-            or signed.week.ordinal != 0 or signed.slot_cursor or signed.editions
+            or not _is_unplayed(checkpoint, signed)
         ):
             raise ValueError("Live Q preview requires the clean unplayed native W1 head")
         return revision.saved_revision.payload, world, signed
@@ -138,17 +146,42 @@ def _review(payload, world, signed, life, expected_revision_id, *, joint=False):
     return {**report, "preview_fingerprint": canonical_hash(report)}, event, binding, main
 
 
+def nominate_next_below_cut(life, field):
+    """Apply the approved test-world WC rule after the whole field is frozen."""
+    capacity = field.capacity
+    nominations = field.below_qualification_cut_player_ids[:capacity.wild_card_slots]
+    if (
+        len(field.direct_main_player_ids) != capacity.direct_main_slots
+        or len(field.qualification_player_ids) != capacity.qualification_draw_size
+        or len(nominations) != capacity.wild_card_slots
+    ):
+        raise ValueError("Incomplete field or WC candidates at Qualification closing")
+    players = {p.player_id: p for p in life.players}
+    for pid in nominations:
+        require_active_professional(life, players, pid)
+    return TournamentWildCardAuthorityBuilder.build(
+        field=field,
+        field_sequence=1,
+        command_id="fax-wc-" + field.event_id,
+        original_wild_card_player_ids=nominations,
+    )
+
+
+def _require_first_operation(checkpoint, state, command, joint):
+    if (
+        not _is_unplayed(checkpoint, state)
+        or state.receipts
+        or command.edition_id is not None
+        or (command.data and not joint)
+    ):
+        raise ValueError("Live Entry must be the first native operation with no supplied choices")
+
+
 def resolve_opening_qualification(ctx, state, command, *, native_inputs):
     """Build the same outcome during review, execution and complete native replay."""
     _, revision, world, _, checkpoint, _, _ = ctx
     joint = command.data == {"scope": "fax-opening-week.v1"}
-    if (
-        getattr(checkpoint, "schema_version", None) != "fax_sporting_root.v1"
-        or state.week.ordinal != 0
-        or state.slot_cursor or state.editions or state.receipts
-        or command.edition_id is not None or (command.data and not joint)
-    ):
-        raise ValueError("Live Entry must be the first native operation with no supplied choices")
+    _require_first_operation(checkpoint, state, command, joint)
     payload = revision.saved_revision.payload
     if native_inputs is None:
         (life,) = load_saved_lifecycle(payload, run_id=state.run_id, branch_id=state.branch_id)
@@ -173,23 +206,7 @@ def resolve_opening_qualification(ctx, state, command, *, native_inputs):
         candidates=review["candidate_fingerprints"], slot_ordinal=1,
         concurrent_main=concurrent,
     )
-    capacity = field.capacity
-    nominations = field.below_qualification_cut_player_ids[:capacity.wild_card_slots]
-    if (
-        len(field.direct_main_player_ids) != capacity.direct_main_slots
-        or len(field.qualification_player_ids) != capacity.qualification_draw_size
-        or len(nominations) != capacity.wild_card_slots
-    ):
-        raise ValueError("Incomplete field or WC candidates at Qualification closing")
-    players = {p.player_id: p for p in life.players}
-    for pid in nominations:
-        require_active_professional(life, players, pid)
-    wc = TournamentWildCardAuthorityBuilder.build(
-        field=field,
-        field_sequence=1,
-        command_id="fax-wc-" + event.event_id,
-        original_wild_card_player_ids=nominations,
-    )
+    wc = nominate_next_below_cut(life, field)
     return {
         "schema_version": "fax_opening_week.v1" if joint else "fax_live_qualification.v1",
         **operations,

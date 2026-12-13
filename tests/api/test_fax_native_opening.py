@@ -231,21 +231,9 @@ def _resume(tmp_path, scope, tables, final, fingerprint):
         _continue(url, view)
 
 
-def _verify_native(server, scope, view, tables, *, opening_event=None):
+def _checked_matches(checkpoint):
     from collections import Counter
 
-    from beta_engine.infrastructure.db.player_health_state import load_saved_health
-    from beta_engine.infrastructure.db.player_lifecycle_state import (
-        load_saved_lifecycle,
-    )
-
-    state = view["state"]
-    repo = server.app.state.runtime.repository
-    rev = repo.get_branch_saved_revision(revision_id=view["saved_head_revision_id"])
-    content = rev.payload["content"]
-    assert content["calendar_tour_authority"]["state"] == state
-    checkpoint = content["calendar_player_sporting_checkpoint"]["state"]
-    assert "calendar_standalone_match" not in content
     slots = checkpoint["events"][:-1]
     assert [s["number"] for s in slots] == list(range(1, 9))
     matches = {}
@@ -262,6 +250,18 @@ def _verify_native(server, scope, view, tables, *, opening_event=None):
     week = checkpoint["events"][-1]
     advance = week["advance"]
     assert Counter(dict(advance["played_counts"])) == played
+    return matches
+
+
+def _check_sporting_sources(scope, view, rev, checkpoint):
+    from beta_engine.infrastructure.db.player_health_state import load_saved_health
+    from beta_engine.infrastructure.db.player_lifecycle_state import (
+        load_saved_lifecycle,
+    )
+
+    state = view["state"]
+    week = checkpoint["events"][-1]
+    advance = week["advance"]
     prior, life = load_saved_lifecycle(rev.payload, **scope)
     initial, health = load_saved_health(rev.payload, **scope)
     (transition,) = state["transitions"]
@@ -290,6 +290,40 @@ def _verify_native(server, scope, view, tables, *, opening_event=None):
             sport["match_sharpness"],
             sport["long_term_fatigue"],
         )
+    return transition
+
+
+def _checked_edition(eid, state, evidence, matches, counted):
+    (event,) = [
+        r["result"]["completed_editions"][eid]
+        for r in state["receipts"]
+        if eid in r["result"].get("completed_editions", {})
+    ]
+    for m in evidence["matches"]:
+        actual = matches[m["match_id"]]
+        assert m["rally_count"] == len(actual["rally_log"]["events"])
+        assert all(
+            m[key] == actual[key]
+            for key in ("player_a_id", "player_b_id", "winner_player_id")
+        )
+    for row in evidence["results"]:
+        assert counted[row["player_id"]] == {
+            k: v for k, v in row.items() if k != "stage"
+        }
+    assert set(event["match_ids"]) == {m["match_id"] for m in evidence["matches"]}
+    awards = event["prepared_awards"]
+    return {
+            "event_id": eid,
+            "stages": awards,
+            "awards": len(awards),
+            "matches": len(event["match_ids"]),
+            "winner": event["winner_player_id"],
+            "result_fingerprint": event["fingerprint"],
+    }
+
+
+def _verified_results(view, matches, tables):
+    state = view["state"]
     editions = []
     one, two = state["rankings"]
     counted = {
@@ -301,35 +335,8 @@ def _verify_native(server, scope, view, tables, *, opening_event=None):
         pid: [dict(row, status="counted")] for pid, row in counted.items()
     }
     for eid in EVENTS:
-        (event,) = [
-            r["result"]["completed_editions"][eid]
-            for r in state["receipts"]
-            if eid in r["result"].get("completed_editions", {})
-        ]
         evidence = view["edition_evidence"][eid]
-        for m in evidence["matches"]:
-            actual = matches[m["match_id"]]
-            assert m["rally_count"] == len(actual["rally_log"]["events"])
-            assert all(
-                m[key] == actual[key]
-                for key in ("player_a_id", "player_b_id", "winner_player_id")
-            )
-        for row in evidence["results"]:
-            assert counted[row["player_id"]] == {
-                k: v for k, v in row.items() if k != "stage"
-            }
-        assert set(event["match_ids"]) == {m["match_id"] for m in evidence["matches"]}
-        awards = event["prepared_awards"]
-        editions.append(
-            {
-                "event_id": eid,
-                "stages": awards,
-                "awards": len(awards),
-                "matches": len(event["match_ids"]),
-                "winner": event["winner_player_id"],
-                "result_fingerprint": event["fingerprint"],
-            }
-        )
+        editions.append(_checked_edition(eid, state, evidence, matches, counted))
     _verify_points(
         {
             "week_one": one,
@@ -340,8 +347,11 @@ def _verify_native(server, scope, view, tables, *, opening_event=None):
         tables,
         matches,
     )
-    print("Saved W2", rev.revision_id, transition["ranking_fingerprint"], flush=True)
-    for ordinal, ranking in enumerate((one, two)):
+    return one, two
+
+
+def _verify_publications(server, scope, rankings, opening_event):
+    for ordinal, ranking in enumerate(rankings):
         public = _http(
             server.base_url
             + f"/viewer/runs/{scope['run_id']}/calendar-tour?week_ordinal={ordinal}"
@@ -353,6 +363,21 @@ def _verify_native(server, scope, view, tables, *, opening_event=None):
         if opening_event is not None:
             assert public["public_events"][0] == opening_event
         assert [e["edition_id"] for e in public["editions"] if e["completed"]] == EVENTS
+
+
+def _verify_native(server, scope, view, tables, *, opening_event=None):
+    state = view["state"]
+    repo = server.app.state.runtime.repository
+    rev = repo.get_branch_saved_revision(revision_id=view["saved_head_revision_id"])
+    content = rev.payload["content"]
+    assert content["calendar_tour_authority"]["state"] == state
+    checkpoint = content["calendar_player_sporting_checkpoint"]["state"]
+    assert "calendar_standalone_match" not in content
+    matches = _checked_matches(checkpoint)
+    transition = _check_sporting_sources(scope, view, rev, checkpoint)
+    rankings = _verified_results(view, matches, tables)
+    print("Saved W2", rev.revision_id, transition["ranking_fingerprint"], flush=True)
+    _verify_publications(server, scope, rankings, opening_event)
 
 
 def _review_history(tmp_path, url, head):

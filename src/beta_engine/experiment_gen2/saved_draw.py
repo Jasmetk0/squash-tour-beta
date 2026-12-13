@@ -45,14 +45,7 @@ def capture_migration_plans(source, events):
     return plans
 
 
-def first_receipt(runtime):
-    """Read the first receipt by sequence position, including after L5 closes it."""
-    sequence = runtime.closed["tour.receipts"]
-    if not sequence.base:
-        if not runtime.signed.receipts:
-            raise ValueError("Missing earlier live Qualification receipt")
-        return runtime.signed.receipts[0]
-
+def _closed_first_receipt(runtime, sequence):
     if sequence.pages:
         page = runtime.sink.get_json(sequence.pages[0])
         digest = page["segments"][0]
@@ -63,6 +56,16 @@ def first_receipt(runtime):
     if segment["start"] != 0 or not segment["elements"]:
         raise G2IntegrityError("Closed opening receipt has a foreign position")
     return CalendarTourReceipt.model_validate_json(runtime.sink.get_blob(segment["elements"][0]))
+
+
+def first_receipt(runtime):
+    """Read the first receipt by sequence position, including after L5 closes it."""
+    sequence = runtime.closed["tour.receipts"]
+    if not sequence.base:
+        if not runtime.signed.receipts:
+            raise ValueError("Missing earlier live Qualification receipt")
+        return runtime.signed.receipts[0]
+    return _closed_first_receipt(runtime, sequence)
 
 
 def pending_entry(runtime):
@@ -86,8 +89,7 @@ def require_resolved_entry(runtime):
         raise ValueError("Resolve the simultaneous W2 opening Entry operations first")
 
 
-def eligible_sources(runtime):
-    """Select reviewed Draws due at this clean, authenticated Saved position."""
+def _require_clean_review(runtime):
     if runtime.pointer_id != runtime.branch_id:
         raise ValueError("Saved Draw review requires the original sporting Branch")
     if runtime.pending or runtime.state != runtime.signed:
@@ -96,18 +98,28 @@ def eligible_sources(runtime):
     facts = runtime.summary["facts"]
     if KEY not in facts or not facts["root_prefix_verified"]:
         raise ValueError("Saved Draw review requires an authenticated migration")
+
+
+def eligible_sources(runtime):
+    """Select reviewed Draws due at this clean, authenticated Saved position."""
+    _require_clean_review(runtime)
+    facts = runtime.summary["facts"]
     if runtime.head_id == facts["migrated_from"]["revision_id"]:
         return facts[KEY], None
     return _following_sources(runtime)
 
 
-def _following_sources(runtime):
+def _require_draw_position(runtime):
     if runtime.header["branch_id"] != runtime.branch_id:
         raise ValueError("Saved Draw review requires a Branch-owned Saved revision")
     position = (runtime.saved.competition_root.schema_version,
                 runtime.signed.week.season_index, runtime.signed.slot_cursor)
     if position != ("fax_sporting_root.v1", 0, 0):
         raise ValueError("Saved Draw review requires the start of the approved FAX week")
+
+
+def _following_sources(runtime):
+    _require_draw_position(runtime)
     packages = load_saved_run_package_state(
         runtime.payload, run_id=runtime.run_id, branch_id=runtime.branch_id,
     )
@@ -121,14 +133,18 @@ def _following_sources(runtime):
     }, packages
 
 
+def _migrated_plan(runtime, event_id, value):
+    plan = CanonicalKnockoutFeederPlan.model_validate_json(u_text(value))
+    draw = plan.source.draw
+    actual = (plan.source_saved_revision_id, plan.calendar, draw.run_id, draw.branch_id, draw.event_id)
+    if actual != (runtime.head_id, runtime.clock, runtime.run_id, runtime.branch_id, event_id):
+        raise G2IntegrityError("Migrated Saved Draw plan names a foreign source")
+    return plan
+
+
 def plan_for(runtime, event_id, value, packages):
     if packages is None:
-        plan = CanonicalKnockoutFeederPlan.model_validate_json(u_text(value))
-        draw = plan.source.draw
-        actual = (plan.source_saved_revision_id, plan.calendar, draw.run_id, draw.branch_id, draw.event_id)
-        if actual != (runtime.head_id, runtime.clock, runtime.run_id, runtime.branch_id, event_id):
-            raise G2IntegrityError("Migrated Saved Draw plan names a foreign source")
-        return plan
+        return _migrated_plan(runtime, event_id, value)
 
     root = runtime.saved.competition_root
     if root.package_fingerprint != packages.fingerprint:

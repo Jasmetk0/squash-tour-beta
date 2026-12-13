@@ -67,6 +67,41 @@ class CalendarNativeRankingAdoptionProof(FrozenInput):
         return canonical_hash(self.model_dump(mode="json"))
 
 
+def _require_opening_ranking(previous, previous_life, opening):
+    # The authenticated FAX root rebuilt this exact W1 snapshot from
+    # YW31 and v87 opening membership. Those identities use ordinal 0
+    # as the Run boundary, even when their decision predates the Run.
+    from beta_engine.domain.players.calendar_lifecycle import CalendarInitialProfessionalIdentity
+
+    professionals = {
+        p.player_id for p in previous_life.players
+        if isinstance(p, CalendarInitialProfessionalIdentity)
+    }
+    if (
+        previous_life.week.ordinal != 0
+        or previous_life.policy.policy_id != "fax-opening-native.v1"
+        or opening.opening_finals_race is None
+        or opening.lifecycle_fingerprint != previous_life.fingerprint
+        or opening.rankings != (previous,)
+        or {row.player_id for row in previous.rows} != professionals
+    ):
+        raise ValueError("Previous ranking differs from the verified FAX opening")
+
+
+def _prior_entries(rows, by_id, week):
+    # Any athlete listed in the prior ranking must have an actual first Entry
+    # strictly BEFORE that ranking publication. The first v2 population snapshot
+    # never invents such an Entry.
+    for row in rows:
+        prior = by_id[row.player_id]
+        if (
+            prior.tour_entry_week is None
+            or prior.tour_entry_week.ordinal >= week.ordinal
+            or prior.status == "retired"
+        ):
+            raise ValueError("Previous ranking contains an athlete without prior Tour Entry")
+
+
 def validate_previous_ranking_owner(previous, previous_life, replay, *, opening=None) -> None:
     """The previous Ranking is owned by the immediate prior lifecycle week.
 
@@ -88,36 +123,9 @@ def validate_previous_ranking_owner(previous, previous_life, replay, *, opening=
     if any(row.player_id not in by_id for row in previous.rows):
         raise ValueError("Previous ranking contains an athlete not born at its publication")
     if opening is not None:
-        # The authenticated FAX root rebuilt this exact W1 snapshot from
-        # YW31 and v87 opening membership. Those identities use ordinal 0
-        # as the Run boundary, even when their decision predates the Run.
-        from beta_engine.domain.players.calendar_lifecycle import CalendarInitialProfessionalIdentity
-
-        professionals = {
-            p.player_id for p in previous_life.players
-            if isinstance(p, CalendarInitialProfessionalIdentity)
-        }
-        if (
-            previous_life.week.ordinal != 0
-            or previous_life.policy.policy_id != "fax-opening-native.v1"
-            or opening.opening_finals_race is None
-            or opening.lifecycle_fingerprint != previous_life.fingerprint
-            or opening.rankings != (previous,)
-            or {row.player_id for row in previous.rows} != professionals
-        ):
-            raise ValueError("Previous ranking differs from the verified FAX opening")
+        _require_opening_ranking(previous, previous_life, opening)
         return
-    # Any athlete listed in the prior ranking must have an actual first Entry
-    # strictly BEFORE that ranking publication. The first v2 population snapshot
-    # never invents such an Entry.
-    for row in previous.rows:
-        prior = by_id[row.player_id]
-        if (
-            prior.tour_entry_week is None
-            or prior.tour_entry_week.ordinal >= previous_life.week.ordinal
-            or prior.status == "retired"
-        ):
-            raise ValueError("Previous ranking contains an athlete without prior Tour Entry")
+    _prior_entries(previous.rows, by_id, previous_life.week)
 
 
 def result_source_fingerprints(results) -> tuple[str, ...]:

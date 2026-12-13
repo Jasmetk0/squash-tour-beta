@@ -100,6 +100,33 @@ def require_document(packages, doc):
         raise ValueError(f"Saved {doc.package_id} differs from its reproduced source")
 
 
+def _require_matching_submission(s, verdicts, actions):
+    verdict = verdicts.get(s.application_id)
+    if (
+        not verdict
+        or verdict.outcome != "valid"
+        or s.validation_authority_fingerprint != verdict.fingerprint
+    ):
+        raise ValueError("Missing or invalid Saved submission verdict")
+    a = actions[verdict.source_decision_fingerprint]
+    if (
+        s.event_id,
+        s.player_id,
+        s.entry_window,
+        s.submission_week,
+        s.decision_slot_ordinal,
+        s.nr_tie_break_token,
+    ) != (
+        a.event_id,
+        a.player_id,
+        a.action,
+        a.effective,
+        a.decision_slot_ordinal,
+        verdict.nr_tie_break_token,
+    ):
+        raise ValueError("Saved submission differs from the original application")
+
+
 def _applications(payload, packages, life):
     scope = {"run_id": life.run_id, "branch_id": life.branch_id}
     slots = load_saved_application_validation_slots(payload, **scope) or ()
@@ -119,31 +146,109 @@ def _applications(payload, packages, life):
             "Validate and Save both complete historical application windows before drawing"
         )
     for s in submissions:
-        verdict = verdicts.get(s.application_id)
-        if (
-            not verdict
-            or verdict.outcome != "valid"
-            or s.validation_authority_fingerprint != verdict.fingerprint
-        ):
-            raise ValueError("Missing or invalid Saved submission verdict")
-        a = actions[verdict.source_decision_fingerprint]
-        if (
-            s.event_id,
-            s.player_id,
-            s.entry_window,
-            s.submission_week,
-            s.decision_slot_ordinal,
-            s.nr_tie_break_token,
-        ) != (
-            a.event_id,
-            a.player_id,
-            a.action,
-            a.effective,
-            a.decision_slot_ordinal,
-            verdict.nr_tie_break_token,
-        ):
-            raise ValueError("Saved submission differs from the original application")
+        _require_matching_submission(s, verdicts, actions)
     return submissions
+
+
+def _opening_field(event, authority, apps, following):
+    eid = event.event_id
+    field = TournamentEntryFieldResolver.build_initial(
+        authority=authority,
+        applications=[s.to_entry_field_application() for s in apps],
+        capacity=fax_reference_entry_capacity(event),
+    )
+    # Test-only nomination policy: best remaining committed applicants after the Q cut.
+    nominations = field.below_qualification_cut_player_ids[
+        : field.capacity.wild_card_slots
+    ]
+    if following in (SEVEN, EIGHT_MAIN, ELEVEN_NOTICE) and len(nominations) != field.capacity.wild_card_slots:
+        raise ValueError(
+            f"{eid} requires enough available applicants below the Q cut"
+        )
+    wc = TournamentWildCardAuthorityBuilder.build(
+        field=field,
+        field_sequence=1,
+        command_id="fax-wc-" + eid,
+        original_wild_card_player_ids=nominations,
+    )
+    return field, wc, nominations
+
+
+@dataclass(frozen=True)
+class _OpeningRoster:
+    life: object
+    players: dict
+    professionals: dict
+
+    def awards(self, play, binding, field, wc, nominations):
+        at = resolve_entry_timing(binding.timing, play)["qualification_close"]
+        for pid in nominations:
+            source = {
+                "policy": "fax-next-below-cut.v1",
+                "player": pid,
+                "field": field.fingerprint,
+                "wc": wc.fingerprint,
+            }
+            action = participation(
+                self.life,
+                self.players[pid],
+                binding.announcement,
+                at,
+                "definitive_wc",
+                source,
+                binding.publication.fingerprint,
+            )
+            action.verify(
+                binding=binding,
+                play=play,
+                lifecycle=self.life,
+                professional=self.professionals.get(pid),
+            )
+            yield action.model_dump(mode="json")
+
+
+def _draw_record(authority, field, wc, seed, play, used):
+    eid = authority.event_id
+    timing = authority.binding.timing
+    source = {
+        "event_id": eid,
+        "draw_week": timing.draw.model_dump(mode="json"),
+        "field": field.model_dump(mode="json"),
+        "wild_cards": wc.model_dump(mode="json"),
+    }
+    if play.ordinal:
+        # Keep the bracket unassigned until the approved Draw week.
+        return {
+            "schema_version": "fax_following_field.v1",
+            "record_id": "field-" + eid,
+            **source,
+            "seed": seed,
+        }
+    inputs, draw = draw_from_field(authority, field, wc, seed)
+    ids = {
+        *inputs.direct_main_player_ids,
+        *inputs.qualification_player_ids,
+        *inputs.wild_card_player_ids,
+    }
+    if used.intersection(ids):
+        raise ValueError("Conflicting opening commitments")
+    used.update(ids)
+    return {
+        "schema_version": "fax_opening_draw.v1",
+        "record_id": "draw-" + eid,
+        **source,
+        "draw_input": inputs.model_dump(mode="json"),
+        "draw": draw.model_dump(mode="json"),
+    }
+
+
+def _requires_live_qualification(following, eid, apps):
+    if following not in (EIGHT_MAIN, ELEVEN_NOTICE) or eid != FIRST_LIVE:
+        return False
+    if not apps or any(s.entry_window != "main" for s in apps):
+        raise ValueError("008 requires historical Main submissions only")
+    # Main closes in YW36. No field, WC or bracket exists before live Q.
+    return True
 
 
 def build_draws(payload, packages, world, life):
@@ -160,6 +265,7 @@ def build_draws(payload, packages, world, life):
     submissions = _applications(payload, packages, life)
     players = {p.player_id: p for p in life.players}
     professionals = historical_professionals(packages)
+    roster = _OpeningRoster(life, players, professionals)
     records = []
     used = set()
     for event, entity, timing in opening_events(
@@ -173,91 +279,12 @@ def build_draws(payload, packages, world, life):
         authority = HistoricalCut(binding)
         eid = event.event_id
         apps = [s for s in submissions if s.event_id == eid]
-        if following in (EIGHT_MAIN, ELEVEN_NOTICE) and eid == FIRST_LIVE:
-            if not apps or any(s.entry_window != "main" for s in apps):
-                raise ValueError("008 requires historical Main submissions only")
-            # Main closes in YW36. No field, WC or bracket exists before live Q.
+        if _requires_live_qualification(following, eid, apps):
             continue
-        field = TournamentEntryFieldResolver.build_initial(
-            authority=authority,
-            applications=[s.to_entry_field_application() for s in apps],
-            capacity=fax_reference_entry_capacity(event),
-        )
-        # Test-only nomination policy: best remaining committed applicants after the Q cut.
-        nominations = field.below_qualification_cut_player_ids[
-            : field.capacity.wild_card_slots
-        ]
-        if following in (SEVEN, EIGHT_MAIN, ELEVEN_NOTICE) and len(nominations) != field.capacity.wild_card_slots:
-            raise ValueError(
-                f"{eid} requires enough available applicants below the Q cut"
-            )
-        wc = TournamentWildCardAuthorityBuilder.build(
-            field=field,
-            field_sequence=1,
-            command_id="fax-wc-" + eid,
-            original_wild_card_player_ids=nominations,
-        )
-        at = resolve_entry_timing(timing, play)["qualification_close"]
-        for pid in nominations:
-            source = {
-                "policy": "fax-next-below-cut.v1",
-                "player": pid,
-                "field": field.fingerprint,
-                "wc": wc.fingerprint,
-            }
-            action = participation(
-                life,
-                players[pid],
-                binding.announcement,
-                at,
-                "definitive_wc",
-                source,
-                publication.fingerprint,
-            )
-            action.verify(
-                binding=binding,
-                play=play,
-                lifecycle=life,
-                professional=professionals.get(pid),
-            )
-            records.append(action.model_dump(mode="json"))
+        field, wc, nominations = _opening_field(event, authority, apps, following)
+        records.extend(roster.awards(play, binding, field, wc, nominations))
         seed = int(canonical_hash([world.bootstrap_seed, eid, "draw"])[:12], 16)
-        if play.ordinal:
-            # Freeze only the committed field and its WC evidence before W1.
-            # The bracket is first built from this Saved source in its Draw week.
-            records.append(
-                {
-                    "schema_version": "fax_following_field.v1",
-                    "record_id": "field-" + eid,
-                    "event_id": eid,
-                    "draw_week": timing.draw.model_dump(mode="json"),
-                    "field": field.model_dump(mode="json"),
-                    "wild_cards": wc.model_dump(mode="json"),
-                    "seed": seed,
-                }
-            )
-            continue
-        inputs, draw = draw_from_field(authority, field, wc, seed)
-        ids = {
-            *inputs.direct_main_player_ids,
-            *inputs.qualification_player_ids,
-            *inputs.wild_card_player_ids,
-        }
-        if used.intersection(ids):
-            raise ValueError("Conflicting opening commitments")
-        used.update(ids)
-        records.append(
-            {
-                "schema_version": "fax_opening_draw.v1",
-                "record_id": "draw-" + eid,
-                "event_id": eid,
-                "draw_week": timing.draw.model_dump(mode="json"),
-                "field": field.model_dump(mode="json"),
-                "wild_cards": wc.model_dump(mode="json"),
-                "draw_input": inputs.model_dump(mode="json"),
-                "draw": draw.model_dump(mode="json"),
-            }
-        )
+        records.append(_draw_record(authority, field, wc, seed, play, used))
     return document(
         DRAWS,
         records,

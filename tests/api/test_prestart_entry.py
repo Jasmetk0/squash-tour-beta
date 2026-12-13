@@ -284,8 +284,110 @@ PLAN = {
 }
 
 
+def _opening_fixture():
+    from tests.api.test_run_edition_entry_timing_api import document
+
+    doc = document()
+    doc["provenance"]["fax_reference_opening"] = PLAN
+    template = doc["entities"].pop()
+    for index, week in enumerate([1, 1, 2, 3, 4, 4, 5], 1):
+        event_id = f"FAX-ACCEPT-WT-{index:03d}"
+        payload = template["payload"] | {
+            "event_id": event_id,
+            "season_week": week,
+            "start_season_week": week,
+            "end_season_week": week,
+            "calendar_year": 2000,
+            "year_week": 36 + week,
+            "tour_level": "WORLD_TOUR",
+            "main_draw_size": 24 if index == 1 else 32,
+            "qualification_draw_size": 16 if index == 1 else 24,
+            "category": "GOLD" if index == 1 else "PLATINUM",
+            "qualifier_spots": 4,
+        }
+        doc["entities"].append(
+            template | {"source_entity_id": event_id, "payload": payload}
+        )
+    return doc
+
+
+def _confirm_fixture(root, doc):
+    code, preview = _request("POST", root + "/preview", {"document": doc})
+    assert code == 200, preview
+    code, result = _request(
+        "POST",
+        root + "/confirm",
+        {
+            "document": doc,
+            "command_id": "pair",
+            "expected_head_revision_id": preview["saved_head_revision_id"],
+            "expected_draft_version": preview["draft_version"],
+            "expected_state_fingerprint": preview["current_state_fingerprint"],
+            "expected_preview_fingerprint": preview["preview_fingerprint"],
+        },
+    )
+    assert code == 200, result
+
+
+def _check_approved_pair(server, entry, view):
+    config = view["planned_timing"]
+    assert [
+        config[k]["year_week"]
+        for k in ("announcement", "main_open", "draw")
+    ] == [29, 30, 36]
+    example, _ = reviewed(server, entry, config)
+    assert [
+        example["resolved"][k]["year_week"]
+        for k in (
+            "main_close",
+            "qualification_close",
+            "ranking_publication_week",
+        )
+    ] == [31, 32, 31]
+    assert not example["can_confirm_configuration"]
+    assert (
+        _request(
+            "POST",
+            entry + "/preview",
+            {"timing": config | {"main_duration_weeks": 1}},
+        )[0]
+        == 409
+    )
+
+
+def _check_future_timing(clock, entry, view, i):
+    assert "planned_timing" not in view
+    code, diagnostic = _request(
+        "POST",
+        entry + "/preview",
+        {
+            "timing": {
+                "main_open": entry_position(clock, 1).model_dump(
+                    mode="json"
+                )
+            }
+        },
+    )
+    if i < 7:
+        assert (
+            code == 409
+            and view["blockers"][1]["code"]
+            == "earlier_preparation_required"
+        )
+    else:
+        assert (
+            code == 200
+            and diagnostic["resolved"]["ranking_publication_week"]["week"]
+            == 3
+        )
+        assert (
+            diagnostic["blockers"][0]["code"]
+            == "ranking_publication_missing"
+        )
+
+
 def test_only_the_reviewed_pair_has_dates_and_w5_demands_w3(tmp_path):
-    from tests.api.test_run_edition_entry_timing_api import PACKAGE, document
+    from tests.api.test_run_edition_entry_timing_api import PACKAGE
     from tests.api.test_saved_revision_history_api import _create_run
 
     clock = RunCalendar.fax_default()
@@ -293,42 +395,7 @@ def test_only_the_reviewed_pair_has_dates_and_w5_demands_w3(tmp_path):
     with ApiServer(database_url=f"sqlite:///{path}") as server:
         rid, bid, _ = _create_run(server, display_name="Diagnostic Run")
         root = f"{server.base_url}/admin/runs/{rid}/branches/{bid}/packages"
-        doc = document()
-        doc["provenance"]["fax_reference_opening"] = PLAN
-        template = doc["entities"].pop()
-        for index, week in enumerate([1, 1, 2, 3, 4, 4, 5], 1):
-            event_id = f"FAX-ACCEPT-WT-{index:03d}"
-            payload = template["payload"] | {
-                "event_id": event_id,
-                "season_week": week,
-                "start_season_week": week,
-                "end_season_week": week,
-                "calendar_year": 2000,
-                "year_week": 36 + week,
-                "tour_level": "WORLD_TOUR",
-                "main_draw_size": 24 if index == 1 else 32,
-                "qualification_draw_size": 16 if index == 1 else 24,
-                "category": "GOLD" if index == 1 else "PLATINUM",
-                "qualifier_spots": 4,
-            }
-            doc["entities"].append(
-                template | {"source_entity_id": event_id, "payload": payload}
-            )
-        code, preview = _request("POST", root + "/preview", {"document": doc})
-        assert code == 200, preview
-        code, result = _request(
-            "POST",
-            root + "/confirm",
-            {
-                "document": doc,
-                "command_id": "pair",
-                "expected_head_revision_id": preview["saved_head_revision_id"],
-                "expected_draft_version": preview["draft_version"],
-                "expected_state_fingerprint": preview["current_state_fingerprint"],
-                "expected_preview_fingerprint": preview["preview_fingerprint"],
-            },
-        )
-        assert code == 200, result
+        _confirm_fixture(root, _opening_fixture())
         before = dump(path)
         for i in range(1, 8):
             entry = (
@@ -338,56 +405,7 @@ def test_only_the_reviewed_pair_has_dates_and_w5_demands_w3(tmp_path):
             code, view = _request("GET", entry)
             assert code == 200, view
             if i < 3:
-                config = view["planned_timing"]
-                assert [
-                    config[k]["year_week"]
-                    for k in ("announcement", "main_open", "draw")
-                ] == [29, 30, 36]
-                example, _ = reviewed(server, entry, config)
-                assert [
-                    example["resolved"][k]["year_week"]
-                    for k in (
-                        "main_close",
-                        "qualification_close",
-                        "ranking_publication_week",
-                    )
-                ] == [31, 32, 31]
-                assert not example["can_confirm_configuration"]
-                assert (
-                    _request(
-                        "POST",
-                        entry + "/preview",
-                        {"timing": config | {"main_duration_weeks": 1}},
-                    )[0]
-                    == 409
-                )
+                _check_approved_pair(server, entry, view)
             else:
-                assert "planned_timing" not in view
-                code, diagnostic = _request(
-                    "POST",
-                    entry + "/preview",
-                    {
-                        "timing": {
-                            "main_open": entry_position(clock, 1).model_dump(
-                                mode="json"
-                            )
-                        }
-                    },
-                )
-                if i < 7:
-                    assert (
-                        code == 409
-                        and view["blockers"][1]["code"]
-                        == "earlier_preparation_required"
-                    )
-                else:
-                    assert (
-                        code == 200
-                        and diagnostic["resolved"]["ranking_publication_week"]["week"]
-                        == 3
-                    )
-                    assert (
-                        diagnostic["blockers"][0]["code"]
-                        == "ranking_publication_missing"
-                    )
+                _check_future_timing(clock, entry, view, i)
         assert dump(path) == before

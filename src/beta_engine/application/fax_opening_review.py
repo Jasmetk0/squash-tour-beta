@@ -92,6 +92,28 @@ def _check_action(record, binding, play, life, professional):
     return None
 
 
+def _register(record, applications, nominations, issues):
+    if record.action == "definitive_wc":
+        nominations.add(record.player_id)
+        return
+    if record.player_id in applications:
+        issues.append("duplicate_application")
+    applications.add(record.player_id)
+
+
+def _check_counts(capacity, applications, nominations, issues):
+    if not applications:
+        issues.append("applications_missing")
+    if len(nominations) < capacity.wild_card_slots:
+        issues.append("wc_nominations_missing")
+    elif len(nominations) > capacity.wild_card_slots:
+        issues.append("wc_capacity_exceeded")
+    minimum = capacity.direct_main_slots + capacity.qualification_draw_size
+    if applications and len(applications - nominations) < minimum:
+        issues.append("insufficient_distinct_applicants")
+    return minimum
+
+
 def review_evidence(packages, entity, play, life, capacity, actions, professionals):
     """Check every raw decision, including applicants below the eventual cut.
 
@@ -106,28 +128,16 @@ def review_evidence(packages, entity, play, life, capacity, actions, professiona
     for record in actions:
         if record.event_id != entity.source_entity_id:
             continue
-        if record.action == "definitive_wc":
-            nominations.add(record.player_id)
-        else:
-            if record.player_id in applications:
-                issues.append("duplicate_application")
-            applications.add(record.player_id)
-        if binding:
-            error = _check_action(
-                record, binding, play, life, professionals.get(record.player_id)
-            )
-            if error:
-                issues.append(error)
-                invalid.append({"record_id": record.record_id, "code": error})
-    if not applications:
-        issues.append("applications_missing")
-    if len(nominations) < capacity.wild_card_slots:
-        issues.append("wc_nominations_missing")
-    elif len(nominations) > capacity.wild_card_slots:
-        issues.append("wc_capacity_exceeded")
-    minimum = capacity.direct_main_slots + capacity.qualification_draw_size
-    if applications and len(applications - nominations) < minimum:
-        issues.append("insufficient_distinct_applicants")
+        _register(record, applications, nominations, issues)
+        if not binding:
+            continue
+        error = _check_action(
+            record, binding, play, life, professionals.get(record.player_id)
+        )
+        if error:
+            issues.append(error)
+            invalid.append({"record_id": record.record_id, "code": error})
+    minimum = _check_counts(capacity, applications, nominations, issues)
     return {
         "event_id": entity.source_entity_id,
         "edition_version": edition_version(entity),
@@ -142,6 +152,26 @@ def review_evidence(packages, entity, play, life, capacity, actions, professiona
         "invalid_decisions": sorted(invalid, key=lambda row: row["record_id"]),
         "evidence_issues": sorted(set(issues)),
     }
+
+
+def _following_sources(packages, calendar, eid, week, plan, clock):
+    (event,) = [e for e in calendar.events if e.event_id == eid]
+    (entity,) = [
+        e
+        for e in packages.entities
+        if e.source_package_id == CALENDAR and e.source_entity_id == eid
+    ]
+    play = entry_position(clock, week - 1)
+    if (
+        event.season != plan["season"]
+        or event.start_season_week != week
+        or event.end_season_week != week
+        or event.year_week != play.calendar_position.year_week
+        or unbound_edition(entity).content_fingerprint
+        != entity.source_baseline_fingerprint
+    ):
+        raise ValueError("Changed following FAX Edition")
+    return event, entity, play
 
 
 def review_following_editions(packages, life):
@@ -161,22 +191,7 @@ def review_following_editions(packages, life):
     following = following_plan(packages)
     reviews = []
     for eid, week in (("FAX-ACCEPT-WT-003", 2), ("FAX-ACCEPT-WT-004", 3)):
-        (event,) = [e for e in calendar.events if e.event_id == eid]
-        (entity,) = [
-            e
-            for e in packages.entities
-            if e.source_package_id == CALENDAR and e.source_entity_id == eid
-        ]
-        play = entry_position(clock, week - 1)
-        if (
-            event.season != plan["season"]
-            or event.start_season_week != week
-            or event.end_season_week != week
-            or event.year_week != play.calendar_position.year_week
-            or unbound_edition(entity).content_fingerprint
-            != entity.source_baseline_fingerprint
-        ):
-            raise ValueError("Changed following FAX Edition")
+        event, entity, play = _following_sources(packages, calendar, eid, week, plan, clock)
         review = review_evidence(
             packages,
             entity,

@@ -38,21 +38,64 @@ class _Measure:
             self.done.set()
 
 
+def _active_modules():
+    active = set()
+    for frame in sys._current_frames().values():
+        while frame:
+            filename = frame.f_code.co_filename
+            if "/beta_engine/" in filename:
+                active.add(Path(filename).stem)
+            frame = frame.f_back
+    return active
+
+
 def _sample(stop, samples):
     """Estimate inclusive module times. Nested times must not be added."""
     last = time.monotonic()
     while not stop.wait(0.05):
         now = time.monotonic()
-        active = set()
-        for frame in sys._current_frames().values():
-            while frame:
-                filename = frame.f_code.co_filename
-                if "/beta_engine/" in filename:
-                    active.add(Path(filename).stem)
-                frame = frame.f_back
-        for name in active:
+        for name in _active_modules():
             samples[name] += now - last
         last = now
+
+
+def _adopt_draws(url, view, week, save, execute):
+    adopted = {a["edition"]["edition_id"] for a in view["state"]["editions"]}
+    for eid in DRAW[week - 1]:
+        if eid not in adopted:
+            path = url.removesuffix("/calendar-tour") + "/packages/fax-opening/"
+            plans = _http(
+                path
+                + "adoptions?expected_revision_id="
+                + view["saved_head_revision_id"]
+            )
+            assert plans[0]["event_id"] == eid
+            view = save(
+                execute(view, "adopt-saved-draw", "adopt-" + eid, data=plans[0])
+            )
+    return view
+
+
+def _play_slots(view, week, execute):
+    while view["next_slot"]:
+        n = view["next_slot"]["number"]
+        view = execute(view, "next-slot", f"slot-{week}-{n}")
+        ids = view["state"]["receipts"][-1]["result"]["match_ids"]
+        assert ids and all(mid.split(":")[0] in PLAY[week - 1] for mid in ids)
+    return view
+
+
+def _confirm_editions(view, week, save, execute):
+    for eid in PLAY[week - 1]:
+        if not next(
+            a
+            for a in view["state"]["editions"]
+            if a["edition"]["edition_id"] == eid
+        )["result_confirmed"]:
+            view = save(
+                execute(view, "confirm-result", "confirm-" + eid, edition_id=eid)
+            )
+    return view
 
 
 def _continue(url, view, read, done, failed):
@@ -92,38 +135,31 @@ def _continue(url, view, read, done, failed):
         view = save(view)
     for week in range(view["state"]["week"]["week"], 6):
         assert view["state"]["week"]["week"] == week
-        adopted = {a["edition"]["edition_id"] for a in view["state"]["editions"]}
-        for eid in DRAW[week - 1]:
-            if eid not in adopted:
-                path = url.removesuffix("/calendar-tour") + "/packages/fax-opening/"
-                plans = _http(
-                    path
-                    + "adoptions?expected_revision_id="
-                    + view["saved_head_revision_id"]
-                )
-                assert plans[0]["event_id"] == eid
-                view = save(
-                    execute(view, "adopt-saved-draw", "adopt-" + eid, data=plans[0])
-                )
-        while view["next_slot"]:
-            n = view["next_slot"]["number"]
-            view = execute(view, "next-slot", f"slot-{week}-{n}")
-            ids = view["state"]["receipts"][-1]["result"]["match_ids"]
-            assert ids and all(mid.split(":")[0] in PLAY[week - 1] for mid in ids)
+        view = _adopt_draws(url, view, week, save, execute)
+        view = _play_slots(view, week, execute)
         if not view["saved"]:
             view = save(view)
-        for eid in PLAY[week - 1]:
-            if not next(
-                a
-                for a in view["state"]["editions"]
-                if a["edition"]["edition_id"] == eid
-            )["result_confirmed"]:
-                view = save(
-                    execute(view, "confirm-result", "confirm-" + eid, edition_id=eid)
-                )
+        view = _confirm_editions(view, week, save, execute)
         assert not view["transition_blockers"]
         view = save(execute(view, "transition", f"transition-{week}"))
     return view
+
+
+def _print_points(publications):
+    for publication in publications:
+        totals = Counter()
+        for row in publication["rows"]:
+            for result in row["counted_results"]:
+                totals[result["edition_id"]] += (
+                    result["qualification_points"] + result["main_points"]
+                )
+        print(
+            "Official",
+            publication["week"],
+            sum(totals.values()),
+            totals,
+            flush=True,
+        )
 
 
 def probe(root, scenario, resume):
@@ -193,20 +229,7 @@ def probe(root, scenario, resume):
         ]
         head = view["saved_head_revision_id"]
         _verify_saved(server, scope, head, view, tables, weeks)
-        for publication in view["state"]["rankings"]:
-            totals = Counter()
-            for row in publication["rows"]:
-                for result in row["counted_results"]:
-                    totals[result["edition_id"]] += (
-                        result["qualification_points"] + result["main_points"]
-                    )
-            print(
-                "Official",
-                publication["week"],
-                sum(totals.values()),
-                totals,
-                flush=True,
-            )
+        _print_points(view["state"]["rankings"])
         print("Verified", head, view["tour_fingerprint"], flush=True)
     assert not errors, errors
 

@@ -31,48 +31,45 @@ EVENTS = tuple(f"FAX-ACCEPT-WT-{n:03}" for n in range(1, 5))
 FOUR_WEEKS = (EVENTS[:2], EVENTS[2:3], EVENTS[3:])
 
 
-def _history(server, scope, head, history, weeks=FOUR_WEEKS):
-    ids = {eid: week for week, due in enumerate(weeks, 1) for eid in due}
-    rev = server.app.state.runtime.repository.get_branch_saved_revision(
-        revision_id=head
+def _verify_participation(action, player, life, ids, pros, history):
+    pid, eid = player.player_id, action["event_id"]
+    play_yw = 36 + ids[eid]
+    at = action["effective"]["year_week"]
+    assert pros[pid].effective.ordinal <= at - 37
+    assert at == 29 + ids[eid] + (0 if action["action"] == "main" else 2)
+    assert action["known_publication_fingerprint"] == (
+        None if action["action"] == "main" else history["publications"][eid]
     )
-    packages = load_saved_run_package_state(rev.payload, **scope)
-    (life,) = load_saved_lifecycle(rev.payload, **scope)
-    from beta_engine.application.fax_opening_history import following_plan
-
     assert (
-        following_plan(packages)["entry_availability"]
-        == "automatic_retirement_at_play.v1"
-    )
+        player.birth_year + life.policy.automatic_retirement_age,
+        player.birth_year_week,
+    ) > (2000, play_yw)
+
+
+def _historical_nominations(packages, ids, life, pros, history):
     by_id = {p.player_id: p for p in life.players}
-    pros = historical_professionals(packages)
     applications = {}
     nominations = {eid: set() for eid in ids}
     for entity in packages.entities:
-        if entity.entity_kind == "prestart_participation.v1":
-            action = entity.payload
-            player = by_id[action["player_id"]]
-            pid, eid = player.player_id, action["event_id"]
-            play_yw = 36 + ids[eid]
-            at = action["effective"]["year_week"]
-            assert pros[pid].effective.ordinal <= at - 37
-            assert at == 29 + ids[eid] + (0 if action["action"] == "main" else 2)
-            assert action["known_publication_fingerprint"] == (
-                None if action["action"] == "main" else history["publications"][eid]
-            )
-            if action["action"] == "definitive_wc":
-                nominations[eid].add(pid)
-            else:
-                # The test AI chooses a single preference per play week.
-                assert (pid, ids[eid]) not in applications
-                applications[pid, ids[eid]] = eid
-            assert (
-                player.birth_year + life.policy.automatic_retirement_age,
-                player.birth_year_week,
-            ) > (2000, play_yw)
+        if entity.entity_kind != "prestart_participation.v1":
+            continue
+        action = entity.payload
+        player = by_id[action["player_id"]]
+        pid, eid = player.player_id, action["event_id"]
+        _verify_participation(action, player, life, ids, pros, history)
+        if action["action"] == "definitive_wc":
+            nominations[eid].add(pid)
+        else:
+            # The test AI chooses a single preference per play week.
+            assert (pid, ids[eid]) not in applications
+            applications[pid, ids[eid]] = eid
     for eid, players in nominations.items():
         assert len(players) == 2
         assert all(applications[pid, ids[eid]] == eid for pid in players)
+    return nominations
+
+
+def _verify_archived_fields(packages, nominations):
     for entity in packages.entities:
         if entity.entity_kind in {"fax_opening_draw.v1", "fax_following_field.v1"}:
             field = entity.payload["field"]
@@ -83,6 +80,26 @@ def _history(server, scope, head, history, weeks=FOUR_WEEKS):
                 assert (
                     "draw" not in entity.payload and "draw_input" not in entity.payload
                 )
+
+
+def _verify_roster(pub, source, life, pros, order):
+    eligible = {
+        pid
+        for pid, p in pros.items()
+        if p.effective.ordinal <= pub.completed_through.ordinal
+    }
+    assert len(eligible) < len(life.players) == 1000
+    assert {p["player_id"] for p in source["roster"]} == eligible
+    tokens = {
+        p.player_id: p.tie_break_token
+        for p in life.players
+        if p.player_id in eligible
+    }
+    order.extend(sorted(eligible - set(order), key=tokens.get))
+    assert [(r.player_id, r.points) for r in pub.rows] == [(p, 0) for p in order]
+
+
+def _verify_publication_history(packages, life, history, ids, weeks, pros):
     sources = {
         canonical_hash(e.payload): e.payload
         for e in packages.entities
@@ -103,21 +120,28 @@ def _history(server, scope, head, history, weeks=FOUR_WEEKS):
         source = sources[pub.source_fingerprint]
         assert source["previous"] == last and not source["results"]
         assert source["policy"] == pub.policy.model_dump(mode="json")
-        eligible = {
-            pid
-            for pid, p in pros.items()
-            if p.effective.ordinal <= pub.completed_through.ordinal
-        }
-        assert len(eligible) < len(life.players) == 1000
-        assert {p["player_id"] for p in source["roster"]} == eligible
-        tokens = {
-            p.player_id: p.tie_break_token
-            for p in life.players
-            if p.player_id in eligible
-        }
-        order.extend(sorted(eligible - set(order), key=tokens.get))
-        assert [(r.player_id, r.points) for r in pub.rows] == [(p, 0) for p in order]
+        _verify_roster(pub, source, life, pros, order)
         last = pub.fingerprint
+    return last
+
+
+def _history(server, scope, head, history, weeks=FOUR_WEEKS):
+    ids = {eid: week for week, due in enumerate(weeks, 1) for eid in due}
+    rev = server.app.state.runtime.repository.get_branch_saved_revision(
+        revision_id=head
+    )
+    packages = load_saved_run_package_state(rev.payload, **scope)
+    (life,) = load_saved_lifecycle(rev.payload, **scope)
+    from beta_engine.application.fax_opening_history import following_plan
+
+    assert (
+        following_plan(packages)["entry_availability"]
+        == "automatic_retirement_at_play.v1"
+    )
+    pros = historical_professionals(packages)
+    nominations = _historical_nominations(packages, ids, life, pros, history)
+    _verify_archived_fields(packages, nominations)
+    last = _verify_publication_history(packages, life, history, ids, weeks, pros)
     assert {
         e.payload["event_id"]
         for e in packages.entities

@@ -1,8 +1,8 @@
-name: Gen II isolated match segment replay
+name: Gen II D E F integrated draw packing
 on:
   push:
     branches:
-      - diagnostic/phase3-match-segment-replay-20261213
+      - diagnostic/phase3-match-packed-replay-20261213
 permissions:
   contents: read
 jobs:
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [boundary, dense]
+        scenario: [dense]
     env:
       SCENARIO: ${{ matrix.scenario }}
     steps:
@@ -33,7 +33,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 7692fbb336c1ffcc3de65eb4d0784f37f6663db2
+          ref: 6c25b8b53279f75753b8b87efe826b9e59451675
           path: engines/control
           persist-credentials: false
           sparse-checkout: |
@@ -46,8 +46,21 @@ jobs:
             .github/requirements
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 5e719817e4905073b22b2e4ec53c7effcb441ecc
+          ref: 352affb74c0e40efb1f5d571436caf1e8f698c5f
           path: engines/trial
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            scripts
+            tools
+            config
+            data
+            .github/requirements
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9fa869a74aa682ba0c4028554565f24546822c10
+          path: engines/packed
           persist-credentials: false
           sparse-checkout: |
             src
@@ -64,35 +77,23 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r benchmark/.github/requirements/fast-ci-linux.lock.txt
           python -m pip check
-      - name: Build D and E
+      - name: Build D, E and F
         run: |
           python -I engines/control/tools/build_gen2_canonical.py
           python -I engines/trial/tools/build_gen2_canonical.py
           python -I engines/trial/tools/build_gen2_segment.py
-      - name: Check final integrated source with both modules available
-        if: matrix.scenario == 'boundary'
-        working-directory: engines/trial
-        env:
-          PYTHONPATH: src:.
-        run: |
-          python -m pytest -o addopts= -q --maxfail=1 tests/core/test_rng.py \
-            tests/experiment_gen2/test_gen2_segment_draws.py tests/experiment_gen2/test_gen2_native_encoding.py \
-            tests/domain/test_match_engine_performance_equivalence.py tests/domain/test_rally_control.py \
-            tests/domain/test_match_stamina.py tests/domain/test_match_health.py tests/domain/test_match_gameplans.py
+          python -I engines/packed/tools/build_gen2_canonical.py
+          python -I engines/packed/tools/build_gen2_segment.py
       - name: Compare exact input and output roots, restart and full replay
         run: |
-          case "$SCENARIO" in
-            boundary) set -- --population 32 --editions 2 --width 8 --weeks 8 --block 4 --order DXYVE ;;
-            dense) set -- --population 1040 --editions 16 --width 52 --weeks 5 --block 5 --order DSEESD ;;
-            *) exit 2 ;;
-          esac
+          set -- --population 1040 --editions 16 --width 52 --weeks 5 --block 5 --order DEFFED
           python benchmark/tools/match_segment_matrix.py \
             --trees engines --out evidence --work "$RUNNER_TEMP/controlled-benchmark" --size 8 "$@"
       - name: Keep timings and full comparison proofs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: gen2-match-segment-${{ env.SCENARIO }}-${{ github.run_attempt }}
+          name: gen2-match-packed-${{ env.SCENARIO }}-${{ github.run_attempt }}
           path: evidence/
           if-no-files-found: warn
           retention-days: 30

@@ -7,21 +7,19 @@ import sys
 
 from gen2_controlled_bench import matrix as m
 
-EXPECTED_D = "7692fbb336c1ffcc3de65eb4d0784f37f6663db2"
-EXPECTED_E = "5e719817e4905073b22b2e4ec53c7effcb441ecc"
-MODES = {"D": "control", "E": "trial", "S": "trial", "V": "trial", "X": "trial", "Y": "trial"}
+EXPECTED_D = "6c25b8b53279f75753b8b87efe826b9e59451675"
+EXPECTED_E = "352affb74c0e40efb1f5d571436caf1e8f698c5f"
+EXPECTED_F = "9fa869a74aa682ba0c4028554565f24546822c10"
+MODES = {"D": "control", "E": "trial", "F": "packed"}
 SOURCE_ENV = m.environment
 SOURCE_LAUNCH = m.launch
 
 
 def launch(args, database, segment):
-    # X used the batch in the game and only Python during the replay, Y is the reverse.
     def environment(settings, arm):
         tree, env = SOURCE_ENV(settings, arm)
         env.update(G2_CPP_CANONICAL="on", G2_SERIAL_RESULT_BYTES="1", G2_CPP_SEGMENT_DRAWS="off")
-        if arm == "V":
-            env["G2_CPP_SEGMENT_DRAWS"] = "verify"
-        if arm == "E" or (arm == "X" and segment.weeks) or (arm == "Y" and not segment.weeks):
+        if arm in ("E", "F"):
             env["G2_CPP_SEGMENT_DRAWS"] = "on"
         return tree, env
 
@@ -47,13 +45,13 @@ def settings():
     args.out.mkdir(exist_ok=False, parents=True)
     m.MODES = {key: (folder, 0, "full", 0) for key, folder in MODES.items()}
     m.launch = launch
-    if not args.order.startswith("D") or set(args.order) - set(MODES):
+    if args.order != "DEFFED":
         raise ValueError("Unexpected arm order")
     return args
 
 
 def prepare(args):
-    pins = {"control": EXPECTED_D, "trial": EXPECTED_E, "schedule": m.SCHEDULE}
+    pins = {"control": EXPECTED_D, "trial": EXPECTED_E, "packed": EXPECTED_F, "schedule": m.SCHEDULE}
     for path, digest in pins.items():
         if m.commit(args.trees / path) != digest:
             raise RuntimeError(f"Incorrect source {path}")
@@ -74,18 +72,17 @@ def check_counter(report, arm, phase):
     stats = report[phase]
     if min(stats.get("reused_results", 0), stats.get("calls", 0)) <= 0:
         raise RuntimeError(f"Missing byte reuse or compiled writer {stats}")
-    active = arm in ("E", "V") or arm == ("X" if phase == "pool" else "Y")
+    active = arm in ("E", "F")
     samples = stats.get("segment_draws", 0)
     if active != bool(samples) or samples % 7:
         raise RuntimeError(f"Unexpected segment sample count {stats}")
-    if arm == "V" and samples != stats.get("segment_verified", 0):
-        raise RuntimeError("At least one sample was not verified")
 
 
 def main():
     args = settings()
     source = prepare(args)
     baseline = None
+    samples = {}
     for index, arm in enumerate(args.order, start=1):
         trial = f"{index}{arm}"
         weeks = m.run_trial(args, source, arm, trial)
@@ -96,6 +93,10 @@ def main():
         report = json.loads((args.out / f"{trial}.json").read_text())
         for phase in ("pool", "replay_pool"):
             check_counter(report, arm, phase)
+            if arm in ("E", "F"):
+                total = report[phase]["segment_draws"]
+                if samples.setdefault(phase, total) != total:
+                    raise RuntimeError(f"Different draw count for {phase}")
         print("PROOF", trial, "exact commands matches Saved roots and restart", flush=True)
     if m.sha(source) != args.input_hash:
         raise RuntimeError("Input mutated")

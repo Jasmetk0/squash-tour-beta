@@ -178,6 +178,9 @@ def _compare_independent_stores(source, tmp_path):
                 if barrier:
                     barrier.wait(timeout=60)
                 assert rt._slot_encoding is None and not store.serial_encoding_stats
+                if label == "corrupt":
+                    _reject_changed_slot_before_journal(rt, request)
+                    return None
                 result = rt.execute(request)
                 assert rt._slot_encoding is None
                 seen = store.serial_encoding_stats.copy()
@@ -198,10 +201,37 @@ def _compare_independent_stores(source, tmp_path):
         actions = ("next-match", "next-slot")
         serial = {action: play("serial", action, False) for action in actions}
         assert serial["next-match"][2] != serial["next-slot"][2]
-        barrier = Barrier(2)
-        with ThreadPoolExecutor(max_workers=2) as threads:
+        play("corrupt", "next-slot", True)
+        barrier = Barrier(3)
+        with ThreadPoolExecutor(max_workers=3) as threads:
             jobs = {action: threads.submit(play, "parallel", action, True, barrier) for action in actions}
+            twin = threads.submit(play, "independent", "next-slot", True, barrier)
             assert {action: job.result() for action, job in jobs.items()} == serial
+            assert twin.result() == serial["next-slot"]
+
+
+def _reject_changed_slot_before_journal(rt, request):
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+    original = rt._apply_slot
+    before = rt.head_id, rt.head_root
+    observed = []
+
+    def corrupt(*args, **kwargs):
+        planned, result, successor = original(*args, **kwargs)
+        event = successor.events[-1]
+        assert event is rt._slot_encoding.checkpoint_event
+        observed.append(id(event))
+        event.accepted[0].result.sets[0].winner_games += 1
+        return planned, result, successor
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(rt, "_apply_slot", corrupt)
+        with pytest.raises(G2IntegrityError, match="Slot content changed"):
+            rt.execute(request)
+    assert rt._slot_encoding is None and not rt.pending and observed[0] not in rt._digests
+    assert tuple(rt.store.branch_head("run", "branch")) == before
+    assert rt.store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
 
 
 @pytest.fixture(scope="module")
@@ -291,6 +321,7 @@ def test_serial_evidence_is_cleared_after_rejected_execution(monkeypatch):
     rt = object.__new__(L5Runtime)
     rt.reuse_result_bytes = True
     rt.store = SimpleNamespace(serial_encoding_stats={})
+    rt._digests = {}
     rt._slot_encoding = None
     seen = []
 

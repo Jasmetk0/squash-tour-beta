@@ -70,22 +70,42 @@ class SlotEncoding:
         self.stats = stats
         self.remaining = _MAX_BYTES
         self.entries = {}
+        self.checkpoint_event = None
+        self.checkpoint_digest = None
 
     def clear(self):
         self.entries.clear()
+        self.checkpoint_event = None
+        self.checkpoint_digest = None
         self.owner = None
         self.remaining = 0
+
+    def _owns(self, item):
+        return self.owner is not None and (
+            item.run_id, item.branch_id
+        ) == (self.owner.run_id, self.owner.branch_id)
+
+    def note_checkpoint(self, event, text):
+        # The complete event, including all non-result fields, has to agree
+        # with the independently produced ledger bytes before journalling.
+        if self.checkpoint_event is not None or type(event) is not GlobalSlot:
+            return
+        if any(id(m) in self.entries for m in event.accepted):
+            self.checkpoint_event = event
+            self.checkpoint_digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
 
     def capture(self, match, observed):
         # The detached dump is the same snapshot used to hash the effects.
         # Reading the live result here could pair an intervening mutation
         # with an earlier canonical text.
         body, encoded = observed
-        if self.owner is None or type(match) is not CalendarContinuationMatch or type(match.result) is not MatchResult:
+        if type(match) is not CalendarContinuationMatch or type(match.result) is not MatchResult:
             return
-        if (match.run_id, match.branch_id) != (self.owner.run_id, self.owner.branch_id):
+        if not self._owns(match):
             return
-        if type(encoded) is not bytes or len(encoded) > self.remaining or not _authenticates(match, encoded):
+        if type(encoded) is not bytes or len(encoded) > self.remaining:
+            return
+        if not _authenticates(match, encoded):
             return
         try:
             guard = _current(body)
@@ -100,7 +120,7 @@ class SlotEncoding:
         entry = self.entries.get(id(match))
         if entry is None or entry.match is not match:
             return None
-        if (match.run_id, match.branch_id) != (self.owner.run_id, self.owner.branch_id):
+        if not self._owns(match):
             return None
         if type(match.result) is not MatchResult or _current(match.result) != entry.guard:
             return None
@@ -108,16 +128,19 @@ class SlotEncoding:
             return None
         return _compose(match, "result", entry.encoded)
 
-    def compose(self, owner, event):
-        if owner is not self.owner or type(event) is not GlobalSlot or not self.entries:
-            return None
-        if (event.run_id, event.branch_id) != (owner.run_id, owner.branch_id):
-            return None
+    def _supports(self, event):
+        if type(event) is not GlobalSlot or not self._owns(event):
+            return False
         if type(event.accepted) is not tuple or not event.accepted:
+            return False
+        return _plain_field(GlobalSlot, "accepted", tuple[CalendarContinuationMatch, ...]) and _plain_field(
+            CalendarContinuationMatch, "result", MatchResult
+        )
+
+    def compose(self, owner, event):
+        if owner is not self.owner or not self.entries:
             return None
-        if not _plain_field(GlobalSlot, "accepted", tuple[CalendarContinuationMatch, ...]):
-            return None
-        if not _plain_field(CalendarContinuationMatch, "result", MatchResult):
+        if not self._supports(event):
             return None
         try:
             return self._slot(event)

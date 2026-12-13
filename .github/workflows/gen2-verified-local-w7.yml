@@ -74,6 +74,8 @@ jobs:
           assert len(rows) == 4 and len({r["view_hash"] for r in rows}) == 1
           print("VERIFIED", rows[0]["view_hash"])
           PY
+      - name: Corrupt the disposable copy without moving HEAD and reject cold and warm reads
+        run: python -u tools/phase3_w7.py damage
       - name: Verify unchanged source and tracked files
         if: always() && !cancelled()
         run: |

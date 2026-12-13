@@ -84,6 +84,14 @@ def _field(digest, value):
     digest.update(raw)
 
 
+def _stream_blob(db, digest, rowid, size):
+    with db.blobopen("l5_blobs", "body", rowid, readonly=True) as blob:
+        if len(blob) != size:
+            raise G2IntegrityError("Invalid SQLite blob size")
+        while chunk := blob.read(1 << 20):
+            digest.update(chunk)
+
+
 def _ledger(db, *, verify):
     digest = hashlib.sha256()
     for sql in _QUERIES:
@@ -99,11 +107,7 @@ def _ledger(db, *, verify):
         _field(digest, size)
         if verify is not None:
             verify(key)  # Inflate and authenticate every stored body once on issuance.
-        with db.blobopen("l5_blobs", "body", rowid, readonly=True) as blob:
-            if len(blob) != size:
-                raise G2IntegrityError("Invalid SQLite blob size")
-            while chunk := blob.read(1 << 20):
-                digest.update(chunk)
+        _stream_blob(db, digest, rowid, size)
     return digest.hexdigest()
 
 

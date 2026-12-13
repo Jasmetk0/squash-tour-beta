@@ -5,6 +5,7 @@ from pathlib import Path
 import resource
 import secrets
 import socket
+import sqlite3
 import subprocess
 import sys
 import time
@@ -114,8 +115,37 @@ def inspect(verified):
                 view_hash=canonical_hash(view), **total)
 
 
+def damage():
+    from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
+
+    with closing(L5Store(SOURCE, run_id=RUN)) as store:
+        with PROOF.open(store, RUN, BRANCH) as (runtime, reader):
+            head = store.branch_head(RUN, BRANCH)
+            view = reader.attach(runtime, {"edition_evidence": {}, "contributions": {}})
+            assert (canonical_hash(view["edition_evidence"]), canonical_hash(view["contributions"])) == EXPECTED
+            with closing(sqlite3.connect(SOURCE)) as writer, writer:
+                for name in ("tour.editions", "tour.results", "cp.events"):
+                    digest = runtime.closed[name].element_digests(runtime.sink)[0]
+                    assert writer.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (b"tamper", digest)).rowcount == 1
+            assert store.branch_head(RUN, BRANCH) == head
+            try:
+                reader.attach(runtime, {"edition_evidence": {}, "contributions": {}})
+            except G2ConflictError as exc:
+                print("REFUSED external writes at the same head", str(exc))
+            else:
+                raise AssertionError("Warm inspection accepted a corrupt source")
+    with closing(L5Store(SOURCE, run_id=RUN)) as store:
+        try:
+            with PROOF.open(store, RUN, BRANCH):
+                raise AssertionError("Cold inspection accepted a corrupt source")
+        except (G2IntegrityError, G2ConflictError) as exc:
+            print("REFUSED cold read at the same head", str(exc))
+
+
 def main(mode):
     assert sha(SOURCE) == INPUT
+    if mode == "damage":
+        return damage()
     if mode == "issue":
         issue()
     else:

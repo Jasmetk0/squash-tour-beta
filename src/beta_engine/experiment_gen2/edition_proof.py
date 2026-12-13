@@ -59,6 +59,14 @@ def _project(runtime):
     return EditionInspection().attach(runtime, blank)
 
 
+def _identity(runtime):
+    return (
+        runtime.tour_fingerprint, runtime.cp_fp, runtime.state.week.ordinal,
+        runtime.state.rankings[-1].fingerprint,
+        tuple(runtime.closed[name].root for name in ("tour.editions", "tour.results", "cp.events")),
+    )
+
+
 def _certify(store, run, branch):
     with snapshot(store), closing(L5Runtime.open(store, run, branch, semantic=True)) as runtime:
         if store.db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
@@ -110,7 +118,10 @@ class LocalProof:
         return json.loads(payload)
 
     def stamps(self):
-        return stamp(self.key), stamp(self.proof)
+        try:
+            return stamp(self.key), stamp(self.proof)
+        except OSError as exc:
+            raise G2ConflictError("Required local Edition proof file is unavailable") from exc
 
     @contextmanager
     def open(self, store, run, branch):
@@ -135,6 +146,7 @@ class _VerifiedView:
         self.runtime, self.proof, self.files = runtime, proof, files
         self.generation, self.head = generation, (runtime.head_id, runtime.head_root)
         self.directory = runtime.closed
+        self.identity = _identity(runtime)
         self.payload = _encode(closed)
         self.strict = EditionInspection()
 
@@ -149,10 +161,15 @@ class _VerifiedView:
             runtime._check_head()
             if current != self.generation or self.files != self.proof.stamps():
                 raise G2ConflictError("Edition proof invalidated by an external change")
-            closed = json.loads(self.payload)
-            if closed["edition_evidence"].keys() & view["edition_evidence"].keys():
-                raise G2IntegrityError("Edition is present in both closed and live history")
-            closed["edition_evidence"].update(view["edition_evidence"])
-            for player, results in view["contributions"].items():
-                closed["contributions"].setdefault(player, []).extend(results)
+            if _identity(runtime) != self.identity:
+                raise G2IntegrityError("Edition proof no longer matches the loaded sporting state")
+            return self._combine(view)
+
+    def _combine(self, view):
+        closed = json.loads(self.payload)
+        if closed["edition_evidence"].keys() & view["edition_evidence"].keys():
+            raise G2IntegrityError("Edition is present in both closed and live history")
+        closed["edition_evidence"].update(view["edition_evidence"])
+        for player, results in view["contributions"].items():
+            closed["contributions"].setdefault(player, []).extend(results)
         return {**view, **closed}

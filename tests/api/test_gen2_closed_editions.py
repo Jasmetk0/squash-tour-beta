@@ -12,8 +12,11 @@ from tests.api.test_gen2_internal import TOUR, call, gen2_save, invoke, serve
 from tests.api.test_saved_revision_history_api import ApiServer
 
 
-def _step(url, view, action, name, **options):
-    payload = command(view, action, name=name, **options)
+def _step(url, view, action, name):
+    return _commit(url, command(view, action, name=name))
+
+
+def _commit(url, payload):
     preview = call("POST", url + "/preview", 200, payload)
     result = call("POST", url + "/execute?include_inspection=true", 201, {
         "command": payload,
@@ -38,7 +41,8 @@ def _publish(database):
             view = _step(url, view, "next-slot", f"closed-slot-{index}")
         assert view["next_slot"] is None
         for eid in ("parallel-a", "parallel-b"):
-            view = _step(url, view, "confirm-result", f"confirm-{eid}", edition_id=eid)
+            payload = command(view, "confirm-result", name=f"confirm-{eid}", edition_id=eid)
+            view = _commit(url, payload)
         evidence = view["edition_evidence"]
         assert {k: len(v["matches"]) for k, v in evidence.items()} == {"parallel-a": 3, "parallel-b": 3}
         assert len(view["contributions"]) == 8

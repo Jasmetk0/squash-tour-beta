@@ -78,6 +78,16 @@ def pending_entry(runtime):
 
     if runtime.closed["tour.receipts"].base:
         state = state.model_copy(update={"receipts": (first_receipt(runtime), *state.receipts)})
+    completed = [r for r in state.receipts if r.result.get("entry", {}).get("schema_version") == "fax_second_week.v1"]
+    if completed:
+        receipt, = completed
+        if (receipt.request["command"]["action"] != "resolve-live-entry"
+                or receipt.request["command"]["data"] != {"scope": "fax-second-week.v1"}
+                or receipt.result["entry"]["week"] != state.week.model_dump(mode="json")):
+            raise ValueError("Invalid W2 closure")
+        if runtime.pending or runtime.state != runtime.signed:
+            raise ValueError("Save the W2 Entry before adopting Draws")
+        return {}
     return pending_operations(state, runtime.payload)
 
 

@@ -142,6 +142,58 @@ def adopt(url, view, plans):
     return receipt["saved_revision"]["revision_id"]
 
 
+def week_two(url, view, plans):
+    from beta_engine.application.native_entry_validation import NativeEntryResolution
+
+    ctx = pending_entry(url, view, plans)
+    cmd = dict(command(view, {"scope": "fax-second-week.v1"}), action="resolve-live-entry",
+               command_id="resolve-simultaneous-week-two",
+               audit_reason="Resolve the approved W2 v5 slot on the original Saved sources")
+    wrong = dict(cmd, data=dict(cmd["data"], players=[]))
+    request(url + "/preview", 409, wrong)
+    preview = request(url + "/preview", 200, cmd)
+    assert preview == request(url + "/preview", 200, cmd)
+    assert request(url, 200) == view
+    submission = {"command": cmd, "expected_preview_fingerprint": preview["preview_fingerprint"],
+                  "explicit_confirmation": True}
+    request(url + "/execute", 409, dict(submission, expected_preview_fingerprint="0" * 64))
+    assert request(url, 200) == view
+    result = request(url + "/execute", 201, submission)
+    assert result == request(url + "/execute", 201, submission) == preview["impact"]
+    entry = result["entry"]
+    assert entry["main_closed"]["ranking"] == ctx["main_closing_ranking"]
+    assert entry["main_closed"]["count"] == 428
+    assert [a["event_id"] for a in entry["announcements"]] == ctx["operations"]["announcement"]
+    validation = NativeEntryResolution.model_validate_json(json.dumps(entry["validation"]))
+    batch = validation.to_validated_entry_slot().to_submission_batch()
+    assert batch.fingerprint == entry["submission_batch_fingerprint"]
+    assert set(entry["fields"]) == set(ctx["qualification_rankings"])
+    occupied = set()
+    for eid, row in entry["fields"].items():
+        assert row["ranking"] == ctx["qualification_rankings"][eid]
+        field = row["field"]
+        entrants = [*field["direct_main_player_ids"], *field["qualification_player_ids"],
+                    *row["wild_cards"]["original_wild_card_player_ids"]]
+        assert len(entrants) == len(set(entrants)) == (36 if eid.endswith("009") else 52)
+        assert not occupied.intersection(entrants)
+        occupied.update(entrants)
+    live = request(url, 200)
+    assert not live["saved"] and live["saved_head_revision_id"] == view["saved_head_revision_id"]
+    request(plans, 409)
+    saved = request(url + "/save", 201, {
+        "expected_draft_version": live["draft_version"],
+        "expected_calendar_tour_fingerprint": live["tour_fingerprint"],
+    })
+    summary = {"fields": {eid: (field["main"], field["qualification"])
+                          for eid, field in entry["fields"].items()},
+               "main_close": entry["main_closed"], "main_opened": entry["main_count"],
+               "announced": [a["event_id"] for a in entry["announcements"]],
+               "applications": len(batch.submissions), "players": len(occupied),
+               "entry_hash": canonical_hash(entry)}
+    print("W2_SLOT", json.dumps(summary), flush=True)
+    return saved["saved_revision"]["revision_id"], summary, submission, result
+
+
 def verify(source, version):
     run, branch, head, first = source_identity(source, version)
     database = Path("fax-verification/migrated.db")
@@ -160,19 +212,24 @@ def verify(source, version):
             assert "pending_opening_entry" not in view
             head = adopt(url, view, plans)
         else:
-            result["pending"] = pending_entry(url, view, plans)
+            head, result["slot"], submission, outcome = week_two(url, view, plans)
     with serve(database, run, branch) as base:
         view = request(base + "/calendar-tour", 200)
         assert view["saved"] and view["saved_head_revision_id"] == head
         if version == "v5":
-            assert result["pending"] == view["pending_opening_entry"]
+            assert "pending_opening_entry" not in view
+            assert "opening_entry_required:W2" not in view["transition_blockers"]
+            assert request(base + "/calendar-tour/execute", 201, submission) == outcome
+            new = dict(submission["command"], command_id="repeat-w2",
+                       expected_saved_head=head, expected_tour_fingerprint=view["tour_fingerprint"])
+            request(base + "/calendar-tour/preview", 409, new)
         else:
             assert "saved_draw_required:" + EDITION not in view["transition_blockers"]
     from beta_engine.experiment_gen2.l5audit import replay_audit
     from beta_engine.experiment_gen2.l5store import L5Store
     with closing(L5Store(database, run_id=run)) as store:
         report = replay_audit(store, run, branch, from_anchor=False)
-        assert report["head"] == head and report["steps"] == int(version == "v4")
+        assert report["head"] == head and report["steps"] == 1
         assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
         assert store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
     result["replay"] = report

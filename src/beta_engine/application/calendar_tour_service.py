@@ -856,6 +856,9 @@ class CalendarTourService:
                 _prime_private_fingerprint(value, fingerprint)
             return self._prepare_from_context(session, run_id, branch_id, command, ctx, state, signed)
 
+    def _entry_checkpoint_allowed(self, checkpoint, command):
+        return checkpoint.schema_version == "fax_sporting_root.v1"
+
     def _prepare_from_context(self, session, run_id, branch_id, command, ctx, state, signed, *, _validate_planned=None):
         _clock, rev, _world, _health, cp, saved, evidence = ctx
         from beta_engine.application.native_full_simulation_closure import (
@@ -888,7 +891,7 @@ class CalendarTourService:
                 "Manual Save of the configured Tour authority is required first"
             )
         if command.action == "resolve-live-entry" and (
-            cp.schema_version != "fax_sporting_root.v1" or state != signed
+            not self._entry_checkpoint_allowed(cp, command) or state != signed
             or rev.working_draft.status != "clean"
         ):
             raise ValueError("Live Entry needs the clean Saved opening Tour")

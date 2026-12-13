@@ -100,6 +100,52 @@ class ConcurrentMain:
         )
 
 
+def validate_native_decisions(life, decisions, *, slot_ordinal, batch_fp, context, policy_id):
+    """Use one frozen position and the native v87 validator for every Edition."""
+    week = life.week
+    players = {p.player_id: p for p in life.players}
+    slot = NativeEntrySlot(
+        run_id=life.run_id,
+        branch_id=life.branch_id,
+        week=week,
+        decision_slot_ordinal=slot_ordinal,
+        source_entry_batch_fingerprint=batch_fp,
+        source_application_decisions_fingerprint=canonical_hash(
+            [d.model_dump(mode="json") for d in decisions]
+        ),
+        source_active_players_fingerprint=life.fingerprint,
+        validation_context_fingerprint=context,
+        decisions=decisions,
+    )
+    slot_fp = slot.fingerprint
+    policy_fp = canonical_hash([policy_id, life.policy.model_dump(mode="json")])
+    verdicts = []
+    for decision in decisions:
+        player = require_active_professional(life, players, decision.player_id)
+        identity = stable_application_identity(slot, decision, slot_fingerprint=slot_fp)
+        verdicts.append(NativeEntryVerdict(
+            validation_id="automatic:" + identity,
+            application_id="application:" + identity,
+            run_id=slot.run_id,
+            branch_id=slot.branch_id,
+            week=week,
+            decision_slot_ordinal=slot_ordinal,
+            source_slot_fingerprint=slot_fp,
+            event_id=decision.event_id,
+            player_id=decision.player_id,
+            entry_window=decision.target.lower(),
+            source_decision_fingerprint=decision.source_decision_fingerprint,
+            outcome="valid",
+            nr_tie_break_token=player.tie_break_token,
+            validation_policy_id=policy_id,
+            validation_policy_fingerprint=policy_fp,
+            provenance=f"{policy_id} evidence={slot_fp}",
+        ))
+    resolved = NativeEntryResolution(slot=slot, validations=tuple(verdicts))
+    batch = resolved.to_validated_entry_slot().to_submission_batch()
+    return resolved, batch
+
+
 def close_native_qualification(
     *, life, play, binding, authority, capacity, main, candidates, slot_ordinal,
     concurrent_main: ConcurrentMain | None = None,
@@ -166,49 +212,14 @@ def close_native_qualification(
             context, concurrent_main.binding.announcement.fingerprint,
             concurrent_main.source_fingerprint,
         ])
-    slot = NativeEntrySlot(
-        run_id=life.run_id,
-        branch_id=life.branch_id,
-        week=week,
-        decision_slot_ordinal=slot_ordinal,
-        source_entry_batch_fingerprint=batch_fp,
-        source_application_decisions_fingerprint=canonical_hash(
-            [d.model_dump(mode="json") for d in decisions]
-        ),
-        source_active_players_fingerprint=life.fingerprint,
-        validation_context_fingerprint=context,
-        decisions=decisions,
-    )
-    slot_fp = slot.fingerprint
     policy_id = (
         "native_entry_concurrent.v1" if concurrent_main is not None
         else "native_entry_qualification.v1"
     )
-    policy_fp = canonical_hash([policy_id, life.policy.model_dump(mode="json")])
-    verdicts = []
-    for decision in decisions:
-        player = require_active_professional(life, players, decision.player_id)
-        identity = stable_application_identity(slot, decision, slot_fingerprint=slot_fp)
-        verdicts.append(NativeEntryVerdict(
-            validation_id="automatic:" + identity,
-            application_id="application:" + identity,
-            run_id=slot.run_id,
-            branch_id=slot.branch_id,
-            week=week,
-            decision_slot_ordinal=slot_ordinal,
-            source_slot_fingerprint=slot_fp,
-            event_id=decision.event_id,
-            player_id=decision.player_id,
-            entry_window=decision.target.lower(),
-            source_decision_fingerprint=decision.source_decision_fingerprint,
-            outcome="valid",
-            nr_tie_break_token=player.tie_break_token,
-            validation_policy_id=policy_id,
-            validation_policy_fingerprint=policy_fp,
-            provenance=f"{policy_id} evidence={slot_fp}",
-        ))
-    resolved = NativeEntryResolution(slot=slot, validations=tuple(verdicts))
-    batch = resolved.to_validated_entry_slot().to_submission_batch()
+    resolved, batch = validate_native_decisions(
+        life, decisions, slot_ordinal=slot_ordinal, batch_fp=batch_fp,
+        context=context, policy_id=policy_id,
+    )
     # A player may enter another play week in this same decision slot.
     # No foreign submission may enter the qualification field.
     extra = tuple(s for s in batch.submissions if s.event_id == scope[2]) if batch else ()

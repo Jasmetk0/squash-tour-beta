@@ -138,6 +138,27 @@ def _review(payload, world, signed, life, expected_revision_id, *, joint=False):
     return {**report, "preview_fingerprint": canonical_hash(report)}, event, binding, main
 
 
+def nominate_next_below_cut(life, field):
+    """Apply the approved test-world WC rule after the whole field is frozen."""
+    capacity = field.capacity
+    nominations = field.below_qualification_cut_player_ids[:capacity.wild_card_slots]
+    if (
+        len(field.direct_main_player_ids) != capacity.direct_main_slots
+        or len(field.qualification_player_ids) != capacity.qualification_draw_size
+        or len(nominations) != capacity.wild_card_slots
+    ):
+        raise ValueError("Incomplete field or WC candidates at Qualification closing")
+    players = {p.player_id: p for p in life.players}
+    for pid in nominations:
+        require_active_professional(life, players, pid)
+    return TournamentWildCardAuthorityBuilder.build(
+        field=field,
+        field_sequence=1,
+        command_id="fax-wc-" + field.event_id,
+        original_wild_card_player_ids=nominations,
+    )
+
+
 def resolve_opening_qualification(ctx, state, command, *, native_inputs):
     """Build the same outcome during review, execution and complete native replay."""
     _, revision, world, _, checkpoint, _, _ = ctx
@@ -173,23 +194,7 @@ def resolve_opening_qualification(ctx, state, command, *, native_inputs):
         candidates=review["candidate_fingerprints"], slot_ordinal=1,
         concurrent_main=concurrent,
     )
-    capacity = field.capacity
-    nominations = field.below_qualification_cut_player_ids[:capacity.wild_card_slots]
-    if (
-        len(field.direct_main_player_ids) != capacity.direct_main_slots
-        or len(field.qualification_player_ids) != capacity.qualification_draw_size
-        or len(nominations) != capacity.wild_card_slots
-    ):
-        raise ValueError("Incomplete field or WC candidates at Qualification closing")
-    players = {p.player_id: p for p in life.players}
-    for pid in nominations:
-        require_active_professional(life, players, pid)
-    wc = TournamentWildCardAuthorityBuilder.build(
-        field=field,
-        field_sequence=1,
-        command_id="fax-wc-" + event.event_id,
-        original_wild_card_player_ids=nominations,
-    )
+    wc = nominate_next_below_cut(life, field)
     return {
         "schema_version": "fax_opening_week.v1" if joint else "fax_live_qualification.v1",
         **operations,

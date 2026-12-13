@@ -30,7 +30,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 260
     env:
-      SCENARIO: ${{ inputs.scenario || (startsWith(github.event.head_commit.message, 'Measure sequential rankings') && 'ranking') || 'verified-short' }}
+      SCENARIO: >-
+        ${{ inputs.scenario ||
+            (startsWith(github.event.head_commit.message, 'Measure sequential rankings') && 'ranking') ||
+            (startsWith(github.event.head_commit.message, 'Confirm validated W52 season') && 'season') ||
+            'verified-short' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

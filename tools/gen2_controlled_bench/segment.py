@@ -26,6 +26,25 @@ def emit(operation, **fields):
     print(json.dumps({"op": operation, **fields}, separators=(",", ":")), flush=True)
 
 
+def player_attributes(runtime):
+    return {p.player_id: p.attributes for p in runtime.cp.players}
+
+
+def player_proofs(runtime):
+    """Direct evidence for career progression independently of Saved roots."""
+    life = runtime.lifecycle[runtime.cp.week.ordinal]
+    players = runtime.cp.players
+    return dict(
+        players=digest([player.model_dump(mode="json") for player in players]),
+        attributes=digest({player.player_id: player.attributes for player in players}),
+        health=digest(runtime.health.model_dump(mode="json")),
+        lifecycle=digest(life.model_dump(mode="json")),
+        ranking=digest(runtime.state.rankings[-1].model_dump(mode="json")),
+        active=sum(p.status == "active" for p in life.players),
+        entered=sum(getattr(p, "tour_entry_week", None) is not None for p in life.players),
+    )
+
+
 def state(runtime):
     from beta_engine.experiment_gen2.runtime_l5 import acc_fold
 
@@ -34,7 +53,7 @@ def state(runtime):
         window = runtime.windows[key]
         history[key] = [window.count, acc_fold(window.acc, window.digests)]
     return dict(head=runtime.head_id, cp=runtime.cp_fp, tour=runtime.tour_fingerprint,
-                week=[runtime.cp.week.season_index, runtime.cp.week.week],
+                week=[runtime.cp.week.season_index, runtime.cp.week.week], career=player_proofs(runtime),
                 events=runtime.events_total(), receipts=runtime.receipts_total(), history=history)
 
 
@@ -96,6 +115,8 @@ class Driver(_Driver):
         emit("open", wall=perf_counter() - started, logical=state(self.rt), root=self.rt.head_root)
 
     def check_mode(self):
+        if bool(getattr(self.rt, "reuse_result_bytes", False)) != (os.environ["G2_SERIAL_RESULT_BYTES"] == "1"):
+            raise RuntimeError("Unexpected serial result byte option")
         if bool(self.pool) != bool(int(os.environ["G2_PARALLEL"])):
             raise RuntimeError("Requested worker configuration was not installed")
         if self.pool and self.pool.compact_input != (os.environ["G2_PARALLEL_INPUT"] == "compact"):
@@ -162,6 +183,7 @@ class Driver(_Driver):
         self.saved.append([self.rt.head_id, self.rt.head_root])
 
     def measure(self, index):
+        prior_attributes = player_attributes(self.rt)
         self.timing, self.phases = Counter(), Counter()
         self.commands, self.matches, self.saved, self.rankings = [], [], [], []
         started, cpu = perf_counter(), process_time()
@@ -174,13 +196,18 @@ class Driver(_Driver):
             raise RuntimeError("Unexpected population change")
         if len({match[0] for match in self.matches}) != len(self.matches):
             raise RuntimeError("Duplicate accepted match")
+        now = player_attributes(self.rt)
+        if prior_attributes.keys() != now.keys():
+            raise RuntimeError("Unexpected change to the synthetic fixed population")
+        developed = sum(now[key] != prior_attributes[key] for key in now)
         path = self.args.database
         disk = sum(file.stat().st_size for file in (path, Path(str(path) + "-wal")) if file.exists())
         emit("week", n=index, logical=state(self.rt), root=self.rt.head_root,
-             inspected=inspected["checkpoint_fingerprint"], wall=wall, cpu=cpu,
+             inspected=inspected["checkpoint_fingerprint"], inspection_sha256=digest(inspected),
+             developed=developed, wall=wall, cpu=cpu,
              times=self.timing, runtime_phases=self.phases, commands=self.commands, matches=self.matches,
              saved=self.saved, rankings=self.rankings, db_wal_bytes=disk, parent_hwm_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-             pool=dict(self.pool.stats) if self.pool else {})
+             pool=dict(getattr(self.store, "serial_encoding_stats", {})))
 
     def close(self):
         self.rt.close()
@@ -232,7 +259,7 @@ def replay_history(database):
         pool = getattr(store, "slot_pool", None)
         if pool:
             pool.close()
-        emit("replay", wall=perf_counter() - started, report=replay, pool=dict(pool.stats) if pool else {})
+        emit("replay", wall=perf_counter() - started, report=replay, pool=dict(getattr(store, "serial_encoding_stats", {})))
     finally:
         store.close()
 
@@ -251,8 +278,8 @@ def segment(args):
                 driver.measure(index)
         if not args.weeks:
             started = perf_counter()
-            driver.inspection()
-            emit("restart_inspect", wall=perf_counter() - started)
+            final_view = driver.inspection()
+            emit("restart_inspect", wall=perf_counter() - started, inspection_sha256=digest(final_view))
     finally:
         driver.close()
 

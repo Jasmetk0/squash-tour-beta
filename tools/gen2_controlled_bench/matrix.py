@@ -25,11 +25,8 @@ SEGMENT = Path(__file__).with_name("segment.py").resolve()
 MODES = {
     "A": ("original", 0, "full", 0),
     "B": ("integrated", 0, "full", 0),
-    "S": ("candidate", 0, "full", 0),
-    "R": ("candidate", 0, "full", 1),
-    "P": ("candidate", 4, "full", 0),
-    "K": ("candidate", 4, "compact", 0),
-    "C": ("candidate", 4, "compact", 1),
+    "C": ("sequential", 0, "full", 0),
+    "D": ("candidate", 0, "full", 0),
 }
 
 
@@ -79,7 +76,8 @@ def environment(args, arm):
                PYTHONPATH=os.pathsep.join(map(str, (tree / "src", tree, args.trees / "schedule/scripts"))),
                G2_L5="1", G2_SHARE="1", G2_INCR="1", G2_K27=str(int(arm != "A")),
                G2_PARALLEL=str(workers), G2_PARALLEL_INPUT=transport, G2_PARALLEL_TRANSFER="json",
-               G2_SLOT_RANKING=str(ranking))
+               G2_SLOT_RANKING=str(ranking), G2_SERIAL_RESULT_BYTES=str(int(arm in {"C", "D"})),
+               G2_CPP_CANONICAL="on" if arm == "D" else "off")
     return tree, env
 
 
@@ -195,6 +193,11 @@ def ranking_evidence(weeks, arm):
     return samples
 
 
+def fingerprint(value):
+    canonical = json.dumps(value, sort_keys=True, allow_nan=False, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
 def summarize(args, trial, trace, processes):
     arm = trial[-1]
     weeks = records(trace, "week")
@@ -205,13 +208,33 @@ def summarize(args, trial, trace, processes):
         raise RuntimeError("Season transition missing")
     check_pool(pool, MODES[arm][1])
     check_pool(replay["pool"], MODES[arm][1])
+    for stats in (pool, replay["pool"]):
+        if stats.get("reused_results", 0) != (2 * counts["matches"] if arm in {"C", "D"} else 0):
+            raise RuntimeError("Unexpected count of reused results")
+        if bool(stats.get("calls")) != (arm == "D"):
+            raise RuntimeError("Candidate writer was not used as requested")
+    if args.weeks >= args.width and not sum(row["developed"] for row in weeks):
+        raise RuntimeError("No player attributes changed during the season")
+    restart, = records(trace, "restart_inspect")
+    boundaries = [row["n"] + 1 for row in weeks if row["times"].get("season-transition")]
+    if len(boundaries) != (trace[0]["logical"]["week"][1] - 1 + args.weeks) // args.width:
+        raise RuntimeError("Unexpected season transition count")
     result = dict(trial=trial, arm=arm, sha256=args.input_hash, times=timings,
                   rankings=ranking_evidence(weeks, arm),
+                  restart_inspect=restart["wall"], boundaries=boundaries,
+                  initial_career=trace[0]["logical"]["career"],
+                  final_career=weeks[-1]["logical"]["career"],
+                  changed_player_weeks=sum(row["developed"] for row in weeks),
+                  career_proof=fingerprint([row["logical"]["career"] for row in weeks]),
+                  inspect_proof=fingerprint([row["inspection_sha256"] for row in weeks] + [restart["inspection_sha256"]]),
+                  logical_proof=fingerprint([proof(row, False) for row in weeks]),
+                  saved_proof=fingerprint([row["saved"] for row in weeks]),
+                  history=weeks[-1]["logical"]["history"],
                   runtime_phases=phases, replay=replay["wall"], pool=pool, replay_pool=replay["pool"],
                   first=trace[0]["logical"]["week"], **counts, **resource_totals(processes, trace),
                   **week_totals(weeks))
     (args.out / f"{trial}.json").write_text(json.dumps(result, indent=2) + "\n")
-    print("TRIAL", json.dumps(result), flush=True)
+    print("TRIAL", json.dumps({k: v for k, v in result.items() if k != "rankings"}), flush=True)
     return weeks
 
 
@@ -243,7 +266,8 @@ def saved_ids(row):
 
 
 def proof(row, roots):
-    return dict(logical=row["logical"], inspected=row["inspected"], commands=row["commands"],
+    return dict(logical=row["logical"], inspected=row["inspected"], developed=row["developed"],
+                commands=row["commands"],
                 matches=row["matches"], saved=row["saved"] if roots else saved_ids(row))
 
 
@@ -294,6 +318,7 @@ def parse_settings():
 
 def verified_pins(args):
     pins = {"original": ORIGINAL, "integrated": INTEGRATED, "schedule": SCHEDULE}
+    pins["sequential"] = "e8fb488147ea606d6083334c53c3f381c972e970"
     if args.candidate:
         pins["candidate"] = args.candidate
     for name, pin in pins.items():
@@ -332,6 +357,13 @@ def main():
         trial = f"{index}{arm}"
         rows = run_trial(args, source, arm, trial)
         compare(reference, rows, roots=arm != "A")
+        baseline = json.loads((args.out / "1B.json").read_text())
+        observed = json.loads((args.out / (trial + ".json")).read_text())
+        for field in ("initial_career", "final_career", "career_proof", "logical_proof", "boundaries", "matches"):
+            if baseline[field] != observed[field]:
+                raise RuntimeError(f"Different {field} in {trial}")
+        if arm != "A" and baseline["inspect_proof"] != observed["inspect_proof"]:
+            raise RuntimeError(f"Admin view digest changed in {trial}")
         print("PROOF", trial, "logical agreement with B, roots compared:", arm != "A", flush=True)
     if args.profile_next:
         profile_next(args)

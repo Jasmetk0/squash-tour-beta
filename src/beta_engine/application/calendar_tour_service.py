@@ -802,6 +802,9 @@ class CalendarTourService:
                 _prime_private_fingerprint(value, fingerprint)
             return self._prepare_from_context(session, run_id, branch_id, command, ctx, state, signed)
 
+    def _entry_checkpoint_allowed(self, checkpoint, command):
+        return checkpoint.schema_version == "fax_sporting_root.v1"
+
     def _prepare_from_context(self, session, run_id, branch_id, command, ctx, state, signed, *, _validate_planned=None):
         _clock, rev, _world, _health, cp, saved, evidence = ctx
         from beta_engine.application.native_full_simulation_closure import (
@@ -834,7 +837,7 @@ class CalendarTourService:
                 "Manual Save of the configured Tour authority is required first"
             )
         if command.action == "resolve-live-entry" and (
-            cp.schema_version != "fax_sporting_root.v1" or state != signed
+            not self._entry_checkpoint_allowed(cp, command) or state != signed
             or rev.working_draft.status != "clean"
         ):
             raise ValueError("Live Entry needs the clean Saved opening Tour")
@@ -1862,7 +1865,10 @@ class CalendarTourService:
                 )
             from beta_engine.domain.tournaments.prestart_entry import has_prestart_notice
 
-            if not has_prestart_notice(authority) and not any(
+            live = getattr(authority.canonical_binding, "live_qualification", None)
+            if live is not None:
+                live.verify(authority.canonical_binding)
+            elif not has_prestart_notice(authority) and not any(
                 authority.edition.edition_id
                 in t.public_event.get("announced_edition_ids", [])
                 for t in state.transitions

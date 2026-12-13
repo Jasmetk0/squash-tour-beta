@@ -70,7 +70,7 @@ def read_source(database):
 def expected_values(event, receipt):
     return {
         "event_sha": canonical_hash(event),
-        "snapshot": event["snapshot_fingerprint"],
+        "snapshot": receipt["result"]["snapshot_fingerprint"],
         "ids": receipt["result"]["match_ids"],
         "checkpoint": receipt["result"]["checkpoint_fingerprint"],
         "matches": len(event["accepted"]),

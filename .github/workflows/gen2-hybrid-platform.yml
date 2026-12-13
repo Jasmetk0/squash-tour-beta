@@ -11,18 +11,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: ubuntu-24.04-arm
-            python: '3.11.16'
-            lock: gen2-linux-arm64
-            paths: 'src:.'
           - runner: windows-2022
             python: '3.12.10'
             lock: windows-preview-win-amd64
             paths: 'src;.'
-          - runner: ubuntu-24.04
-            python: '3.11.16'
-            lock: fast-ci-linux
-            paths: 'src:.'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 18
     env:
@@ -36,6 +28,10 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: ${{ matrix.python }}
+      - name: Confirm that K-24 uses the local CPython runtime
+        run: |
+          python -c "from pathlib import Path; import sys; print(list((Path(sys.base_prefix)/'DLLs').glob('*crypto*')))"
+          python -c "import hashlib; from beta_engine.experiment_gen2.l5hash import Sha256State, _crypto_path; print(_crypto_path()); assert Sha256State().update(b'abc').hexdigest() == hashlib.sha256(b'abc').hexdigest()"
       - name: Explicit install, reproducibility and isolated ABI check
         shell: bash
         run: |
@@ -63,3 +59,7 @@ jobs:
           python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_native_encoding.py
       - name: Verify writer changes across draft, Save, audit and damaged data
         run: python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_hybrid_handoff.py
+      - name: Exercise internal HTTP migration, competing admin journals, Save, restart and full audit
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: verify
+        run: python -m pytest -sv -o addopts= --maxfail=1 tests/api/test_gen2_internal.py

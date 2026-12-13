@@ -172,16 +172,40 @@ def play(rt, due, persist):
         logs.append(slot.fingerprint)
     assert len(ids) == sum(35 if int(eid[-3:]) % 2 else 51 for eid in mandatory)
     persist()
+    results = confirm_results(rt, sorted(mandatory), persist)
+    assert not rt.transition_blockers(season=False)
+    return dict(matches=len(ids), slots=slots, results=results, rallies=rallies, slot_hash=canonical_hash(logs))
+
+
+def confirm_results(rt, editions, persist):
+    """Each result needs its own Saved Tour authority, including co-scheduled editions."""
     results = {}
-    for eid in sorted(mandatory):
+    for index, eid in enumerate(editions):
+        assert not rt.pending and rt.signed == rt.state
         played = rt.history_edition(eid)
         assert played.tournament_fingerprint and not played.result_confirmed
         results[eid] = played.tournament_fingerprint
         apply(rt, proposal(rt, "confirm-result", f"v5-confirm-{eid}", edition=eid))
         assert rt.history_edition(eid).result_confirmed
-    persist()
-    assert not rt.transition_blockers(season=False)
-    return dict(matches=len(ids), slots=slots, results=results, rallies=rallies, slot_hash=canonical_hash(logs))
+        if index + 1 < len(editions):
+            check_unsaved_confirmation(rt, editions[index + 1])
+        persist()
+        assert rt.history_edition(eid).result_confirmed
+    return results
+
+
+def check_unsaved_confirmation(rt, eid):
+    """Regression for W4: previewing 006 before saving 005 must leave its draft intact."""
+    assert len(rt.pending) == 1 and not rt.history_edition(eid).result_confirmed
+    before = rt.tour_view(), rt.draft_link, len(rt.pending)
+    try:
+        rt.preview(proposal(rt, "confirm-result", f"v5-confirm-{eid}", edition=eid))
+    except ValueError as exc:
+        assert str(exc) == "Manual Save of the configured Tour authority is required first"
+    else:
+        raise AssertionError(f"Confirmation of {eid} did not require a separate Save")
+    assert before == (rt.tour_view(), rt.draft_link, len(rt.pending))
+    log("SAVE_REQUIRED", eid)
 
 
 def home_check(rt):

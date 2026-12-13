@@ -165,8 +165,6 @@ def resolve(rt, command):
         raise ValueError("Expected the clean v5 W2 Saved opening")
     if command.data != SCOPE or command.edition_id is not None:
         raise ValueError("The opening slot accepts no client-supplied decisions")
-    if any(r.result.get("entry", {}).get("schema_version") == "fax_second_week.v1" for r in state.receipts):
-        raise ValueError("W2 was already resolved")
     first = first_receipt(rt)
     full = state.model_copy(update={"receipts": (first,)})
     opening = first.result["entry"]
@@ -222,7 +220,8 @@ class SecondWeekEntry(CalendarTourService):
         self.runtime = runtime
 
     def _entry_checkpoint_allowed(self, checkpoint, command):
-        return (checkpoint.competition_root.schema_version == "fax_sporting_root.v1"
+        root = getattr(checkpoint, "competition_root", None)
+        return (getattr(root, "schema_version", None) == "fax_sporting_root.v1"
                 and command.data == SCOPE and checkpoint.week.ordinal == 1)
 
     def _apply(self, _session, _ctx, state, _authority, command, **kwargs):

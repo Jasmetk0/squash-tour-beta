@@ -191,6 +191,7 @@ def week_two(url, view, plans):
                "applications": len(batch.submissions), "players": len(occupied),
                "entry_hash": canonical_hash(entry)}
     print("W2_SLOT", json.dumps(summary), flush=True)
+    assert summary["entry_hash"] == "d13906bd5c48087fda99bc323dd7fd23c7e0c76828f0eb15c358525698fe66f1"
     return saved["saved_revision"]["revision_id"], summary, submission, result
 
 
@@ -234,7 +235,7 @@ def play_three(base, view):
         matches = result["impact"]["selected_match_ids"]
         assert matches and not ids.intersection(matches)
         ids.update(matches)
-    assert ids
+    assert len(ids) == 35, (len(ids), slots)
     view = publish(url, view)
     authority, = [a for a in view["state"]["editions"] if a["edition"]["edition_id"] == current]
     assert authority["tournament_fingerprint"] and not authority["result_confirmed"]
@@ -248,9 +249,33 @@ def play_three(base, view):
     result = {"matches": len(ids), "slots": slots, "draw_004": adopted,
               "result_003": authority["tournament_fingerprint"],
               "checkpoint": view["checkpoint_fingerprint"],
-              "tour": view["tour_fingerprint"], "w3_blockers": view["transition_blockers"]}
+              "tour": view["tour_fingerprint"], "players": canonical_hash(view["players"]),
+              "ranking": canonical_hash(view["state"]["rankings"][-1]),
+              "w3_blockers": view["transition_blockers"]}
     print("W3_REACHED", json.dumps(result), flush=True)
+    assert result["result_003"] == "7fe6821c756c7e254e87bac80ae5cf33a4b9a21f8d1673065dc4468b621e3996"
     return view["saved_head_revision_id"], result
+
+
+def check_week_three(base, view):
+    """A real W3 boundary. No inferred applications, no prematurely playable slots."""
+    pending = view["pending_opening_entry"]
+    assert pending["requires_live_decisions"] and not pending["supported"]
+    due = pending["operations"]
+    assert due["qualification"] == ["FAX-ACCEPT-WT-011"]
+    assert due["main_close"] == ["FAX-ACCEPT-WT-012"]
+    assert due["main_open"] == ["FAX-ACCEPT-WT-013", "FAX-ACCEPT-WT-014"]
+    assert due["draw"] == ["FAX-ACCEPT-WT-005", "FAX-ACCEPT-WT-006"]
+    assert "opening_entry_required:W3" in view["transition_blockers"]
+    url = base + "/calendar-tour"
+    plans = base + "/packages/fax-opening/adoptions?expected_revision_id=" + view["saved_head_revision_id"]
+    request(plans, 409)
+    for action in ("adopt-saved-draw", "transition", "next-slot", "resolve-live-entry"):
+        cmd = dict(command(view, {}), action=action, command_id="blocked-w3-" + action)
+        response = request(url + "/preview", 409, cmd)
+        assert "W3" in str(response), response
+    assert request(url, 200) == view
+    return pending
 
 
 def verify(source, version):
@@ -291,6 +316,9 @@ def verify(source, version):
             assert view["saved"] and view["saved_head_revision_id"] == head
             assert view["checkpoint_fingerprint"] == result["play"]["checkpoint"]
             assert view["tour_fingerprint"] == result["play"]["tour"]
+            assert canonical_hash(view["players"]) == result["play"]["players"]
+            assert canonical_hash(view["state"]["rankings"][-1]) == result["play"]["ranking"]
+            result["next"] = check_week_three(base, view)
             assert request(base + "/calendar-tour/execute", 201, submission) == outcome
     from beta_engine.experiment_gen2.l5audit import replay_audit
     from beta_engine.experiment_gen2.l5store import L5Store

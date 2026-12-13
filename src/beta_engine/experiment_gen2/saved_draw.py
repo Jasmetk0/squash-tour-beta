@@ -10,6 +10,7 @@ from beta_engine.application.fax_opening_play import opening_schedule
 from beta_engine.application.pre_alpha_fax_reference_opening import opening_plan_for
 from beta_engine.application.saved_fax_knockout_feeders import read_saved_fax_draw
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
+from beta_engine.domain.tournaments.opening_main import second_week_receipt
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 
@@ -65,6 +66,28 @@ def first_receipt(runtime):
     return CalendarTourReceipt.model_validate_json(runtime.sink.get_blob(segment["elements"][0]))
 
 
+def _week_three_pending(runtime):
+    """Stop the v5 trial before playing or drawing without the next decisions."""
+    from beta_engine.application.fax_opening_history import ELEVEN_NOTICE, regular_entry_sources
+    from beta_engine.application.fax_reference_entry_schedule import operations_due
+
+    packages = load_saved_run_package_state(
+        runtime.payload, run_id=runtime.run_id, branch_id=runtime.branch_id,
+    )
+    if not packages or following_plan(packages) != ELEVEN_NOTICE:
+        return {}
+    week = runtime.state.week
+    _, plans = regular_entry_sources(packages, week.calendar)
+    return {
+        "pending_opening_entry": {
+            "week": week.week,
+            "operations": operations_due(plans, week),
+            "requires_live_decisions": True,
+            "supported": False,
+        }
+    }
+
+
 def pending_entry(runtime):
     """Read the v5 W1 receipt even after the L5 window has closed it.
 
@@ -72,47 +95,52 @@ def pending_entry(runtime):
     used by the native resolver, preserving the original physical sequences.
     """
     state = runtime.state
-    if state.week.ordinal != 1 or getattr(state, "opening_finals_race", None) is None:
+    if getattr(state, "opening_finals_race", None) is None:
+        return {}
+    if state.week.ordinal == 2:
+        return _week_three_pending(runtime)
+    if state.week.ordinal != 1:
         return {}
     from beta_engine.application.fax_opening_week import pending_operations
 
-    if runtime.closed["tour.receipts"].base:
-        state = state.model_copy(update={"receipts": (first_receipt(runtime), *state.receipts)})
-    completed = [r for r in state.receipts if r.result.get("entry", {}).get("schema_version") == "fax_second_week.v1"]
-    if completed:
-        receipt, = completed
-        if (receipt.request["command"]["action"] != "resolve-live-entry"
-                or receipt.request["command"]["data"] != {"scope": "fax-second-week.v1"}
-                or receipt.result["entry"]["week"] != state.week.model_dump(mode="json")):
-            raise ValueError("Invalid W2 closure")
+    receipt = second_week_receipt(state)
+    if receipt is not None:
         if receipt not in runtime.signed.receipts:
             raise ValueError("Save the W2 Entry before adopting Draws")
         return {}
+    if runtime.closed["tour.receipts"].base:
+        state = state.model_copy(update={"receipts": (first_receipt(runtime), *state.receipts)})
     return pending_operations(state, runtime.payload)
 
 
-def confirmed_second_week(runtime):
+def has_saved_draw_sources(runtime):
+    if KEY in runtime.summary["facts"]:
+        return True
     if runtime.signed.week.ordinal != 1 or runtime.pending:
         return False
-    return any(r.result.get("entry", {}).get("schema_version") == "fax_second_week.v1"
-               for r in runtime.signed.receipts)
+    return second_week_receipt(runtime.signed) is not None
 
 
 def require_resolved_entry(runtime):
     if pending_entry(runtime):
-        raise ValueError("Resolve the simultaneous W2 opening Entry operations first")
+        raise ValueError(f"Resolve the simultaneous W{runtime.state.week.week} opening Entry operations first")
 
 
-def eligible_sources(runtime):
-    """Select reviewed Draws due at this clean, authenticated Saved position."""
+def _require_clean_review(runtime):
     if runtime.pointer_id != runtime.branch_id:
         raise ValueError("Saved Draw review requires the original sporting Branch")
     if runtime.pending or runtime.state != runtime.signed:
         raise ValueError("Saved Draw review requires a clean Saved Tour")
     require_resolved_entry(runtime)
     facts = runtime.summary["facts"]
-    if not facts["root_prefix_verified"] or (KEY not in facts and not confirmed_second_week(runtime)):
+    if not facts["root_prefix_verified"] or not has_saved_draw_sources(runtime):
         raise ValueError("Saved Draw review requires an authenticated migration")
+
+
+def eligible_sources(runtime):
+    """Select reviewed Draws due at this clean, authenticated Saved position."""
+    _require_clean_review(runtime)
+    facts = runtime.summary["facts"]
     if runtime.head_id == facts["migrated_from"]["revision_id"]:
         return facts[KEY], None
     return _following_sources(runtime)

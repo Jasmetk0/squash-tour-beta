@@ -902,7 +902,7 @@ class L5Runtime(L2Runtime):
             raise G2ConflictError("Gen II Branch HEAD changed; restart on the current Saved revision")
 
     def _require_entry(self):
-        if self.state.week.ordinal == 1 and getattr(self.state, "opening_finals_race", None) is not None:
+        if self.state.week.ordinal in (1, 2) and getattr(self.state, "opening_finals_race", None) is not None:
             from beta_engine.experiment_gen2.saved_draw import require_resolved_entry
 
             require_resolved_entry(self)
@@ -915,7 +915,7 @@ class L5Runtime(L2Runtime):
 
             return SecondWeekEntry(self)
 
-        if command.action == "adopt-saved-draw" and (saved_draw.KEY in self.summary["facts"] or saved_draw.confirmed_second_week(self)):
+        if command.action == "adopt-saved-draw" and saved_draw.has_saved_draw_sources(self):
             return saved_draw.SavedDrawService(self, command)
         return super()._general_service(command)
 
@@ -932,7 +932,7 @@ class L5Runtime(L2Runtime):
         if command.action == "adopt-saved-draw":
             from beta_engine.experiment_gen2 import saved_draw
 
-            if (saved_draw.KEY in self.summary["facts"] or saved_draw.confirmed_second_week(self)):
+            if saved_draw.has_saved_draw_sources(self):
                 self._check_head()
                 return self._general_service(command)._prepare_from_context(
                     None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,

@@ -1,0 +1,53 @@
+name: Earth test module reports paired measurement
+on:
+  push:
+    branches:
+      - measure/suite3-earth-reports-20261213
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: diagnostics
+          persist-credentials: false
+          sparse-checkout: tools/suite3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a48bf3de92e222b2eb9b15216d466e8362c0e60c
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: bd6870396e1857e326672d283ced3855a4ab639c
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.18'
+      - name: Require identical data and locked Python dependencies
+        run: |
+          cmp baseline/.github/requirements/fast-ci-linux.lock.txt candidate/.github/requirements/fast-ci-linux.lock.txt
+          for p in config src scripts tools pyproject.toml; do
+            test "$(git -C baseline rev-parse "HEAD:$p")" = "$(git -C candidate rev-parse "HEAD:$p")"
+          done
+          python -m pip install --only-binary=:all: --require-hashes -r candidate/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Check every test body and outcome along with the exact report hashes
+        env:
+          GITHUB_EVENT_NAME: pull_request
+        run: python diagnostics/tools/suite3/compare_earth.py
+      - name: Reject writes to tracked files
+        if: always()
+        run: |
+          git -C baseline diff --exit-code HEAD -- .
+          git -C candidate diff --exit-code HEAD -- .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          path: ${{ runner.temp }}/results
+          name: phase3-earth
+          if-no-files-found: error
+          retention-days: 30

@@ -1,4 +1,4 @@
-name: Record aggregate SonarCloud measures for buuk
+name: Compare published buuk reliability totals
 on:
   push:
     branches: ['diagnostic/phase3-quality-summary-20261213']
@@ -8,13 +8,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - name: Read public branch totals and the effective analysis revision
+      - name: Confirm baseline and group unresolved reliability reports
         run: |
           python3 -I - <<'PY'
+          from collections import Counter
           import json
           import urllib.parse
           import urllib.request
-          from urllib.error import HTTPError
 
           project = "Jasmetk0_squash-tour-beta"
           scope = {"branch": "buuk"}
@@ -24,28 +24,17 @@ jobs:
               with urllib.request.urlopen(url, timeout=20) as response:
                   return json.load(response)
 
-          def analysis():
-              latest = read("project_analyses/search", project=project, ps=1)["analyses"][0]
-              return {k: latest.get(k) for k in ("date", "revision", "key")}
-
-          try:
-              before = analysis()
-              print("ANALYSIS", json.dumps(before))
-          except HTTPError as exc:
-              print("ANALYSIS unavailable", exc.code)
-              before = None
-          names = ("bugs", "vulnerabilities", "code_smells", "security_hotspots", "reliability_rating", "security_rating")
-          keys = (*names, *("new_" + name for name in names))
-          result = read("measures/component", component=project, metricKeys=",".join(keys))
-          component = result["component"]
-          assert component["key"] == project
-          for item in component["measures"]:
-              if item["metric"] in keys:
-                  print("METRIC", json.dumps({k: item[k] for k in ("metric", "value", "period", "periods") if k in item}))
-          status = read("qualitygates/project_status", projectKey=project)["projectStatus"]
-          print("GATE", status["status"])
-          for condition in status.get("conditions", []):
-              print("CONDITION", json.dumps(condition))
-          if before:
-              assert analysis() == before, "Analysis changed while reading totals"
+          history = read("project_analyses/search", project=project, ps=20)["analyses"]
+          assert history[0]["revision"] == "e8fb488147ea606d6083334c53c3f381c972e970"
+          reports = read("issues/search", componentKeys=project, types="BUG", resolved="false", ps=100, sinceLeakPeriod="true")
+          rows = reports["issues"]
+          print("COUNT", reports["paging"])
+          print("RULES", sorted(Counter(item["rule"] for item in rows).items()))
+          for i in rows:
+              if i["type"] == "BUG":
+                  print("RELIABILITY", json.dumps([i["rule"], i["severity"], i["component"].split(":",1)[-1], i.get("line")]))
+          data = read("measures/search_history", component=project, metrics="bugs,vulnerabilities,new_bugs,new_vulnerabilities", **{"from": "2026-12-12"}, ps=100)
+          stamps = {item["date"]: item.get("revision", "")[:10] for item in history}
+          for metric in data["measures"]:
+              print("TOTALS", metric["metric"], [(stamps.get(row["date"], row["date"]), row.get("value")) for row in metric["history"][-8:]])
           PY

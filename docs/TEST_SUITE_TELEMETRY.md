@@ -51,3 +51,21 @@ product runs with Save, reopen and fork took 439.21 s. The largest setup
 reported in the top-ten lists was Saved v2 history equivalence at 129.56 s.
 The logs only retain the top ten phases per shard. Use complete telemetry for
 fixture attribution and for weight calibration on the merged Gen II baseline.
+
+
+## Measured allocation experiment
+
+Measured weights come from the completed historical run above. Each module
+weight sums intervals between consecutive final pytest outcomes, at millisecond
+resolution. Log transport, startup, collection and end-of-session reporting can
+affect the intervals. The intervals are historical wall-time observations and
+should not be used as fixture timings.
+
+The replay recovered all 5,098 node IDs, including outcomes printed on a
+separate line. Both historical and proposed assignments have the same disjoint
+selection. The offline result reduces the peak summed test interval from
+3,201.75 s to 2,294.38 s (28.3% modeled). Use the actual workflow to measure the
+trial. Avoid attributing runner-image, scheduling and dependency-installation
+differences to module placement. A module retains the legacy estimate if the
+recorded case count differs from the current collection. For a comparable local
+run add `--legacy-weights` to both audit and execution commands.

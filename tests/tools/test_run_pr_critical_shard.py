@@ -28,3 +28,18 @@ def test_each_pytest_partition_emits_only_its_original_items():
         combined.extend(item.nodeid for item in session.items)
         assert sorted(item.nodeid for item in [*session.items, *deselected]) == sorted(nodeids)
     assert sorted(combined) == sorted(nodeids)
+
+
+def test_measured_cost_balances_modules_and_preserves_every_case():
+    modules = Counter({"tests/a.py": 10, "tests/b.py": 1, "tests/c.py": 1, "tests/d.py": 1})
+    measured = {"tests/a.py": (10, 0.1), "tests/b.py": (1, 8.0), "tests/c.py": (1, 7.0)}
+    plan = assign_modules(modules, 2, measured=measured)
+    assert plan == ({"tests/b.py", "tests/a.py"}, {"tests/c.py", "tests/d.py"})
+    assert set().union(*plan) == set(modules)
+    assert sum(map(len, plan)) == len(modules)
+
+    # A prior measurement for fewer cases must not hide a changed module.
+    modules["tests/a.py"] = 11
+    assert assign_modules(modules, 2, measured=measured) == (
+        {"tests/a.py", "tests/d.py"}, {"tests/b.py", "tests/c.py"},
+    )

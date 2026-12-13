@@ -228,14 +228,31 @@ def _frozen_draw(fields, eid, binding, week, tour):
     return draw_from_field(HistoricalCut(binding), field, wc, row["seed"])
 
 
-def _following_draw(packages, calendar, event, tour, schedule):
-    """Build only in the approved Draw week from the immutable opening field."""
+def _require_draw_start(tour, schedule):
     if not tour or (
         tour["week"]["season_index"],
         tour["week"]["week"],
         tour["slot_cursor"],
     ) != (0, schedule["draw"], 0):
         raise ValueError("Following FAX Draw requires the start of its approved week")
+
+
+def _following_source(packages, eid, fields, binding, week, tour):
+    if eid != FIRST_LIVE or following_plan(packages) not in (EIGHT_MAIN, ELEVEN_NOTICE):
+        return _frozen_draw(fields, eid, binding, week, tour)
+
+    from beta_engine.application.fax_live_entry_draw import live_draw_at_cutoff
+
+    if fields or not tour.get("receipts"):
+        raise ValueError("Live Entry needs its unique W1 source, never a package field")
+    return live_draw_at_cutoff(
+        tour["receipts"][0], binding=binding, week=week, slot_cursor=tour["slot_cursor"]
+    )
+
+
+def _following_draw(packages, calendar, event, tour, schedule):
+    """Build only in the approved Draw week from the immutable opening field."""
+    _require_draw_start(tour, schedule)
     eid = event.event_id
     (entity,) = [
         e
@@ -248,16 +265,7 @@ def _following_draw(packages, calendar, event, tour, schedule):
     week = RunWeekPosition.model_validate_json(json.dumps(tour["week"]))
     play = entry_position(week.calendar, schedule["play"] - 1)
     binding = confirmed_binding(packages, entity, play)
-    if eid == FIRST_LIVE and following_plan(packages) in (EIGHT_MAIN, ELEVEN_NOTICE):
-        from beta_engine.application.fax_live_entry_draw import live_draw_at_cutoff
-
-        if fields or not tour.get("receipts"):
-            raise ValueError("Live Entry needs its unique W1 source, never a package field")
-        inputs, draw = live_draw_at_cutoff(
-            tour["receipts"][0], binding=binding, week=week, slot_cursor=tour["slot_cursor"]
-        )
-    else:
-        inputs, draw = _frozen_draw(fields, eid, binding, week, tour)
+    inputs, draw = _following_source(packages, eid, fields, binding, week, tour)
     return FaxReferencePlayerDraw(
         run_package_state_fingerprint=packages.fingerprint,
         calendar_projection_fingerprint=calendar.fingerprint,
@@ -265,6 +273,24 @@ def _following_draw(packages, calendar, event, tour, schedule):
         draw_input=inputs,
         draw=draw,
     )
+
+
+def _require_clean_head(revision, head, existing):
+    if revision.saved_head_revision_id != head or revision.working_draft.status != "clean":
+        raise ValueError("Native opening requires the exact unplayed clean Saved head")
+    if any(value is not None for value in existing):
+        raise ValueError("Native opening requires the exact unplayed clean Saved head")
+
+
+def _saved_pair(payload, scope):
+    packages = load_saved_run_package_state(payload, **scope)
+    lives = load_saved_lifecycle(payload, **scope)
+    error = "Save the reviewed pair of opening Draws first"
+    if not packages or len(packages.package_versions) != 4:
+        raise ValueError(error)
+    if not lives or len(lives) != 1:
+        raise ValueError(error)
+    return packages, lives[0]
 
 
 def stage_native_root(repository, scope, head):
@@ -279,25 +305,8 @@ def stage_native_root(repository, scope, head):
         session.execute(text("BEGIN IMMEDIATE"))
         ctx, current, signed = service._context(session, **scope)
         _, revision, world, health, cp, saved, evidence = ctx
-        if (
-            revision.saved_head_revision_id != head
-            or revision.working_draft.status != "clean"
-            or any(v is not None for v in (cp, saved, current, signed, evidence))
-        ):
-            raise ValueError(
-                "Native opening requires the exact unplayed clean Saved head"
-            )
-        payload = revision.saved_revision.payload
-        packages = load_saved_run_package_state(payload, **scope)
-        lives = load_saved_lifecycle(payload, **scope)
-        if (
-            not packages
-            or len(packages.package_versions) != 4
-            or not lives
-            or len(lives) != 1
-        ):
-            raise ValueError("Save the reviewed pair of opening Draws first")
-        life = lives[0]
+        _require_clean_head(revision, head, (cp, saved, current, signed, evidence))
+        packages, life = _saved_pair(revision.saved_revision.payload, scope)
         cp, tour = initial_root(head, world, packages, life, health)
         put_checkpoint(session, cp)
         put_tour(session, tour)
@@ -340,12 +349,28 @@ def _due_draws(plan, following, tour):
     return ids
 
 
-def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
-    """Derive exact source fingerprints for the regular adopt-saved-draw command."""
+def _adoption_source(repository, revision, season, eid):
     from beta_engine.application.saved_fax_knockout_feeders import (
         SavedFaxKnockoutFeederService,
     )
 
+    frozen = SavedFaxKnockoutFeederService(repository).prepare(
+        run_id=revision.run_id,
+        branch_id=revision.branch_id,
+        season=season,
+        event_id=eid,
+        expected_saved_revision_id=revision.revision_id,
+    )
+    return {
+        "season": season,
+        "event_id": eid,
+        "source_plan_fingerprint": frozen.fingerprint,
+        "schedule": opening_schedule(frozen.source).model_dump(mode="json"),
+    }
+
+
+def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
+    """Derive exact source fingerprints for the regular adopt-saved-draw command."""
     rev = repository.get_branch_revision_state(branch_id=branch_id).saved_revision
     if (rev.run_id, rev.branch_id, rev.revision_id) != (
         run_id,
@@ -364,22 +389,7 @@ def adoption_inputs(repository, *, run_id, branch_id, expected_revision_id):
     for eid in ids:
         if eid in adopted:
             continue
-        frozen = SavedFaxKnockoutFeederService(repository).prepare(
-            run_id=run_id,
-            branch_id=branch_id,
-            season=plan["season"],
-            event_id=eid,
-            expected_saved_revision_id=expected_revision_id,
-        )
-        source = frozen.source
-        result.append(
-            {
-                "season": plan["season"],
-                "event_id": eid,
-                "source_plan_fingerprint": frozen.fingerprint,
-                "schedule": opening_schedule(source).model_dump(mode="json"),
-            }
-        )
+        result.append(_adoption_source(repository, rev, plan["season"], eid))
     return result
 
 

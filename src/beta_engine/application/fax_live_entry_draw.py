@@ -4,12 +4,9 @@ import json
 
 from beta_engine.application.fax_opening_draw import HistoricalCut, draw_from_field
 from beta_engine.application.fax_opening_history import FIRST_LIVE
-from beta_engine.application.native_entry_validation import NativeEntryResolution
+from beta_engine.application.native_entry_validation import NativeEntryResolution, opening_wild_cards
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
-from beta_engine.domain.tournaments.wild_card_authority import (
-    TournamentWildCardAuthority,
-    TournamentWildCardAuthorityBuilder,
-)
+from beta_engine.domain.tournaments.wild_card_authority import TournamentWildCardAuthority
 
 
 _INVALID_FIELD = "Live field differs from its opening validation or ranking"
@@ -18,25 +15,30 @@ _INVALID_FIELD = "Live field differs from its opening validation or ranking"
 def _opening_receipt(receipt, binding, week, slot_cursor):
     command = receipt["request"]["command"]
     result = receipt["result"]
-    if (
-        binding.announcement.event_id != FIRST_LIVE
-        or week != binding.timing.draw or slot_cursor != 0
-        or command["action"] != "resolve-live-entry"
-        or result["action"] != command["action"]
-        or receipt["command_id"] != command["command_id"]
-        or result["command_id"] != command["command_id"]
-    ):
-        raise ValueError("Missing opening Entry receipt or wrong Draw position")
+    error = "Missing opening Entry receipt or wrong Draw position"
+    if binding.announcement.event_id != FIRST_LIVE:
+        raise ValueError(error)
+    if week != binding.timing.draw or slot_cursor != 0:
+        raise ValueError(error)
+    if command["action"] != "resolve-live-entry" or result["action"] != command["action"]:
+        raise ValueError(error)
+    if receipt["command_id"] != command["command_id"]:
+        raise ValueError(error)
+    if result["command_id"] != command["command_id"]:
+        raise ValueError(error)
     return command, result["entry"]
 
 
 def _check_concurrent_main(entry, other):
     opening = entry["main_opening"]
-    if (
-        opening["event_id"] != "FAX-ACCEPT-WT-011" or opening["application_count"] != len(other)
-        or any(v.event_id != opening["event_id"] or v.entry_window != "main" for v in other)
-    ):
-        raise ValueError("Invalid concurrent opening decisions")
+    error = "Invalid concurrent opening decisions"
+    if opening["event_id"] != "FAX-ACCEPT-WT-011":
+        raise ValueError(error)
+    if opening["application_count"] != len(other):
+        raise ValueError(error)
+    for verdict in other:
+        if verdict.event_id != opening["event_id"] or verdict.entry_window != "main":
+            raise ValueError(error)
 
 
 def _qualification_count(command, entry, resolution):
@@ -45,25 +47,26 @@ def _qualification_count(command, entry, resolution):
     other = [v for v in resolution.validations if v.event_id != FIRST_LIVE]
     if joint:
         _check_concurrent_main(entry, other)
-    if (
-        entry["schema_version"] != ("fax_opening_week.v1" if joint else "fax_live_qualification.v1")
-        or (not joint and other)
-        or any(v.entry_window != "qualification" for v in q)
-        or entry["event_id"] != FIRST_LIVE
-    ):
+    schema = "fax_opening_week.v1" if joint else "fax_live_qualification.v1"
+    if entry["schema_version"] != schema or (not joint and other):
+        raise ValueError(_INVALID_FIELD)
+    if any(v.entry_window != "qualification" for v in q):
+        raise ValueError(_INVALID_FIELD)
+    if entry["event_id"] != FIRST_LIVE:
         raise ValueError(_INVALID_FIELD)
     return len(q)
 
 
 def _require_draw_owner(entry, slot, week, field, cut):
-    if (
-        entry["draw_week"] != week.model_dump(mode="json")
-        or entry["week"] != slot.week.model_dump(mode="json")
-        or slot.week.ordinal != 0 or slot.week.calendar != week.calendar
-        or (slot.run_id, slot.branch_id) != (cut.run_id, cut.branch_id)
-        or (field.run_id, field.branch_id, field.event_id)
-        != (cut.run_id, cut.branch_id, cut.event_id)
-    ):
+    if entry["draw_week"] != week.model_dump(mode="json"):
+        raise ValueError(_INVALID_FIELD)
+    if entry["week"] != slot.week.model_dump(mode="json"):
+        raise ValueError(_INVALID_FIELD)
+    if slot.week.ordinal != 0 or slot.week.calendar != week.calendar:
+        raise ValueError(_INVALID_FIELD)
+    if (slot.run_id, slot.branch_id) != (cut.run_id, cut.branch_id):
+        raise ValueError(_INVALID_FIELD)
+    if (field.run_id, field.branch_id, field.event_id) != (cut.run_id, cut.branch_id, cut.event_id):
         raise ValueError(_INVALID_FIELD)
 
 
@@ -77,17 +80,13 @@ def _check_frozen_ranking(entry, cut, field):
 
 
 def _check_cut(entry, count, batch, wc, field, cut):
-    if (
-        entry["qualification_count"] != count
-        or entry["submission_batch_fingerprint"] != (batch.fingerprint if batch else None)
-        or entry["wc_policy"] != "fax-next-below-cut.v1"
-        or wc != TournamentWildCardAuthorityBuilder.build(
-            field=field, field_sequence=1, command_id="fax-wc-" + cut.event_id,
-            original_wild_card_player_ids=field.below_qualification_cut_player_ids[
-                :field.capacity.wild_card_slots
-            ],
-        )
-    ):
+    if entry["qualification_count"] != count:
+        raise ValueError(_INVALID_FIELD)
+    if entry["submission_batch_fingerprint"] != (batch.fingerprint if batch else None):
+        raise ValueError(_INVALID_FIELD)
+    if entry["wc_policy"] != "fax-next-below-cut.v1":
+        raise ValueError(_INVALID_FIELD)
+    if wc != opening_wild_cards(field, cut.event_id):
         raise ValueError(_INVALID_FIELD)
 
 

@@ -27,6 +27,19 @@ from beta_engine.domain.tournaments.run_entry_decision_slot import (
     EntryDecisionEvidence,
     RunEntryDecisionSlotAuthority,
 )
+from beta_engine.domain.tournaments.wild_card_authority import TournamentWildCardAuthorityBuilder
+
+
+def opening_wild_cards(field, event_id):
+    """Build the same frozen WC evidence at nomination and at Draw verification."""
+    return TournamentWildCardAuthorityBuilder.build(
+        field=field,
+        field_sequence=1,
+        command_id="fax-wc-" + event_id,
+        original_wild_card_player_ids=field.below_qualification_cut_player_ids[
+            :field.capacity.wild_card_slots
+        ],
+    )
 
 
 # Keep the legacy loader's accepted calendar versions unchanged.
@@ -100,6 +113,34 @@ class ConcurrentMain:
         )
 
 
+def _entry_verdicts(life, players, decisions, slot, policy_id):
+    slot_fp = slot.fingerprint
+    policy_fp = canonical_hash([policy_id, life.policy.model_dump(mode="json")])
+    verdicts = []
+    for decision in decisions:
+        player = require_active_professional(life, players, decision.player_id)
+        identity = stable_application_identity(slot, decision, slot_fingerprint=slot_fp)
+        verdicts.append(NativeEntryVerdict(
+            validation_id="automatic:" + identity,
+            application_id="application:" + identity,
+            run_id=slot.run_id,
+            branch_id=slot.branch_id,
+            week=slot.week,
+            decision_slot_ordinal=slot.decision_slot_ordinal,
+            source_slot_fingerprint=slot_fp,
+            event_id=decision.event_id,
+            player_id=decision.player_id,
+            entry_window=decision.target.lower(),
+            source_decision_fingerprint=decision.source_decision_fingerprint,
+            outcome="valid",
+            nr_tie_break_token=player.tie_break_token,
+            validation_policy_id=policy_id,
+            validation_policy_fingerprint=policy_fp,
+            provenance=f"{policy_id} evidence={slot_fp}",
+        ))
+    return tuple(verdicts)
+
+
 def validate_native_decisions(life, decisions, *, slot_ordinal, batch_fp, context, policy_id):
     """Use one frozen position and the native v87 validator for every Edition."""
     week = life.week
@@ -117,31 +158,8 @@ def validate_native_decisions(life, decisions, *, slot_ordinal, batch_fp, contex
         validation_context_fingerprint=context,
         decisions=decisions,
     )
-    slot_fp = slot.fingerprint
-    policy_fp = canonical_hash([policy_id, life.policy.model_dump(mode="json")])
-    verdicts = []
-    for decision in decisions:
-        player = require_active_professional(life, players, decision.player_id)
-        identity = stable_application_identity(slot, decision, slot_fingerprint=slot_fp)
-        verdicts.append(NativeEntryVerdict(
-            validation_id="automatic:" + identity,
-            application_id="application:" + identity,
-            run_id=slot.run_id,
-            branch_id=slot.branch_id,
-            week=week,
-            decision_slot_ordinal=slot_ordinal,
-            source_slot_fingerprint=slot_fp,
-            event_id=decision.event_id,
-            player_id=decision.player_id,
-            entry_window=decision.target.lower(),
-            source_decision_fingerprint=decision.source_decision_fingerprint,
-            outcome="valid",
-            nr_tie_break_token=player.tie_break_token,
-            validation_policy_id=policy_id,
-            validation_policy_fingerprint=policy_fp,
-            provenance=f"{policy_id} evidence={slot_fp}",
-        ))
-    resolved = NativeEntryResolution(slot=slot, validations=tuple(verdicts))
+    verdicts = _entry_verdicts(life, players, decisions, slot, policy_id)
+    resolved = NativeEntryResolution(slot=slot, validations=verdicts)
     batch = resolved.to_validated_entry_slot().to_submission_batch()
     return resolved, batch
 

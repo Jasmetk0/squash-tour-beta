@@ -15,6 +15,7 @@ from beta_engine.application.fax_opening_history import (
 )
 from beta_engine.application.native_entry_validation import (
     close_native_qualification,
+    opening_wild_cards,
     require_active_professional,
 )
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
@@ -25,7 +26,6 @@ from beta_engine.domain.players.prestart_turn_pro import historical_professional
 from beta_engine.domain.players.turn_pro import require_professional_for_entry
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.fax_reference_player_draw import fax_reference_entry_capacity
-from beta_engine.domain.tournaments.wild_card_authority import TournamentWildCardAuthorityBuilder
 from beta_engine.domain.tournaments.models import SeasonCalendarEvent
 from beta_engine.domain.tournaments.prestart_entry import confirmed_binding, unbound_edition
 from beta_engine.infrastructure.db.player_lifecycle_state import load_saved_lifecycle
@@ -163,12 +163,7 @@ def nominate_next_below_cut(life, field):
     players = {p.player_id: p for p in life.players}
     for pid in nominations:
         require_active_professional(life, players, pid)
-    return TournamentWildCardAuthorityBuilder.build(
-        field=field,
-        field_sequence=1,
-        command_id="fax-wc-" + field.event_id,
-        original_wild_card_player_ids=nominations,
-    )
+    return opening_wild_cards(field, field.event_id)
 
 
 def _require_first_operation(checkpoint, state, command, joint):
@@ -179,6 +174,14 @@ def _require_first_operation(checkpoint, state, command, joint):
         or (command.data and not joint)
     ):
         raise ValueError("Live Entry must be the first native operation with no supplied choices")
+
+
+def _concurrent_operations(joint, payload, world, state, life, command):
+    if not joint:
+        return None, {}
+    from beta_engine.application.fax_opening_week import simultaneous_operations
+
+    return simultaneous_operations(payload, world, state, life, command, choices=_choices)
 
 
 def resolve_opening_qualification(ctx, state, command, *, native_inputs):
@@ -195,14 +198,7 @@ def resolve_opening_qualification(ctx, state, command, *, native_inputs):
     review, event, binding, main = _review(
         payload, world, state, life, command.expected_saved_head, joint=joint
     )
-    concurrent = None
-    operations = {}
-    if joint:
-        from beta_engine.application.fax_opening_week import simultaneous_operations
-
-        concurrent, operations = simultaneous_operations(
-            payload, world, state, life, command, choices=_choices
-        )
+    concurrent, operations = _concurrent_operations(joint, payload, world, state, life, command)
     play = entry_position(life.week.calendar, event.start_season_week - 1)
     resolved, batch, field = close_native_qualification(
         life=life, play=play, binding=binding, authority=HistoricalCut(binding),

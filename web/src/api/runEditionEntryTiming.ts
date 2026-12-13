@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../utils/compareCodeUnits'
 import type { RunCalendarMetadata } from './runCalendarCreation'
 import type { RunContainer } from './types'
 
@@ -90,8 +91,8 @@ export const isHash = (value: unknown): value is string =>
 function isValidRunCalendarMetadata(value: unknown): value is RunCalendarMetadata {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const c = value as Record<string, unknown>
-  return Object.keys(c).sort().join(',') ===
-    ['schema_version', 'weeks_per_year', 'season_start_year_week', 'start_year', 'season_count'].sort().join(',') &&
+  return Object.keys(c).sort(compareCodeUnits).join(',') ===
+    ['schema_version', 'weeks_per_year', 'season_start_year_week', 'start_year', 'season_count'].sort(compareCodeUnits).join(',') &&
     c.schema_version === 'run_calendar.v1' &&
     Number.isSafeInteger(c.weeks_per_year) && (c.weeks_per_year as number) >= 1 &&
     Number.isSafeInteger(c.season_start_year_week) &&

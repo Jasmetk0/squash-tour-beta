@@ -1,3 +1,4 @@
+import { compareCodeUnits } from '../../../utils/compareCodeUnits'
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -122,7 +123,7 @@ function Leaderboard({ catalog, runId, branchId, t }: {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const seasons = useMemo(() => catalogSeasonsNewestFirst(catalog), [catalog])
-  const categories = useMemo(() => [...new Set(catalog.entries.map(x => x.event.category))].sort(), [catalog])
+  const categories = useMemo(() => [...new Set(catalog.entries.map(x => x.event.category))].sort(compareCodeUnits), [catalog])
   const leaders = useMemo(() =>
     publishedTitleLeaders(catalog, season, category, search),
     [catalog, season, category, search]

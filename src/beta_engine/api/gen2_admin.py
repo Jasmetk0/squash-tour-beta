@@ -33,6 +33,7 @@ def _with_pending_entry(runtime, view):
 
 
 def create_gen2_admin_app(database, run_id, branch_id):
+    from beta_engine.experiment_gen2.edition_inspection import EditionInspection
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
     if not all(re.fullmatch(r"[A-Za-z0-9._-]{1,128}", value or "") for value in (run_id, branch_id)):
@@ -45,6 +46,7 @@ def create_gen2_admin_app(database, run_id, branch_id):
         with closing(L5Store(path, run_id=run_id)) as store:
             with closing(L5Runtime.open(store, run_id, branch_id, semantic=True)) as runtime:
                 app.state.gen2 = runtime
+                app.state.edition_history = EditionInspection()
                 yield
 
     # The runtime and its SQLite connection belong to the event-loop thread.
@@ -83,7 +85,8 @@ def create_gen2_admin_app(database, run_id, branch_id):
     @app.get(prefix)
     async def inspect():
         try:
-            return inspection(app.state.gen2)
+            runtime = app.state.gen2
+            return app.state.edition_history.attach(runtime, inspection(runtime))
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc
 
@@ -106,7 +109,7 @@ def create_gen2_admin_app(database, run_id, branch_id):
             return {
                 "schema_version": "calendar_tour_execution_inspection.v1",
                 "result": result,
-                "inspection": inspection(runtime),
+                "inspection": app.state.edition_history.attach(runtime, inspection(runtime)),
             }
         except (KeyError, ValueError, TypeError) as exc:
             raise conflict(exc) from exc

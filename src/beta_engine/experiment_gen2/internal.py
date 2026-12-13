@@ -15,6 +15,10 @@ def configure_internal_runtime():
         if name.startswith("G2_"):
             del os.environ[name]
     os.environ.update(G2_L5="1", G2_INCR="1", G2_SHARE="1", G2_K27="1")
+    # Internal Gen II only. An explicit rollback applies to serve, audit and
+    # migration. Unrecognized values conservatively use the full serializer.
+    if os.environ.get("SQUASH_GEN2_SERIAL_RESULT_BYTES", "1") == "1":
+        os.environ["G2_SERIAL_RESULT_BYTES"] = "1"
 
 
 def _read_only(path):

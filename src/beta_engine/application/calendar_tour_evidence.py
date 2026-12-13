@@ -1,0 +1,65 @@
+"""Read-only projection shared by the live Tour and authenticated closed editions."""
+
+from beta_engine.domain.rankings.calendar_terminal_result import (
+    CalendarTerminalRankingResult,
+    result_activation_ordinal,
+)
+from beta_engine.domain.tournaments.calendar_tour import edition_results
+
+
+def _match_slot(authority, event, index, slots):
+    if authority.edition.schema_version in {"calendar_tournament_edition.v3", "calendar_tournament_edition.v4"}:
+        match_id = event.matches[index].match_id
+        return next((slot.number for slot in slots
+                     if any(match.match_id == match_id for match in getattr(slot, "accepted", ()))), None)
+    if event.schema_version in {
+        "calendar_followup_knockout.v6", "calendar_followup_knockout.v7", "calendar_followup_knockout.v8",
+    }:
+        from beta_engine.domain.players.calendar_native_competition import native_match_slot
+
+        return native_match_slot(authority, index)
+    return authority.edition.start_slot + 3 + index
+
+
+def project_edition(authority, event, slots):
+    """Check the played fingerprint and the original draw before exposing either projection."""
+    results = edition_results(authority, event)
+    awards = (event.ranking_awards if event.schema_version == "native_canonical_tournament_result.v2"
+              else event.prepared_awards)
+    return {
+        "results": [
+            {**result.model_dump(mode="json"), "stage": award.reached_stage}
+            for result, award in zip(results, awards, strict=True)
+        ],
+        "matches": [
+            {
+                "match_id": match.match_id,
+                "slot": _match_slot(authority, event, index, slots),
+                "player_a_id": match.result.player_a_id,
+                "player_b_id": match.result.player_b_id,
+                "winner_player_id": match.result.winner_player_id,
+                "rally_count": len(match.result.rally_log.events),
+            }
+            for index, match in enumerate(event.matches)
+        ],
+    }, results
+
+
+def counted_sources(state):
+    return {r.source_fingerprint for row in state.rankings[-1].rows for r in row.counted_results}
+
+
+def _status(result, week, counted):
+    age = week.ordinal - result_activation_ordinal(result, week.calendar)
+    if age < 0:
+        return "closing_only" if isinstance(result, CalendarTerminalRankingResult) else "awaiting_activation"
+    if age >= result.validity_weeks:
+        return "expired"
+    return "counted" if result.source_fingerprint in counted else "excluded_best_n"
+
+
+def append_contributions(contributions, results, week, counted):
+    for result in results:
+        contributions.setdefault(result.player_id, []).append(
+            {**result.model_dump(mode="json"), "status": _status(result, week, counted)}
+        )

@@ -1,8 +1,8 @@
-name: Gen II isolated canonical writer trial
+name: A B serial and native 53-week L5 paired benchmark
 on:
   push:
     branches:
-      - experiment/phase2-native-encoding-20261213
+      - diagnostic/phase2-native-encoding-season-20261213
 permissions:
   contents: read
 jobs:
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [boundary, dense]
+        scenario: [season]
     env:
       SCENARIO: ${{ matrix.scenario }}
     steps:
@@ -23,8 +23,21 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 94ef50525058667ecd36d4afae1e8b2686dff354
+          ref: 580e8ffb6d095c5f932e9aa7b209dce547338a6f
           path: engines/integrated
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            config
+            .github/requirements
+            scripts
+            tools
+            data
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 94ef50525058667ecd36d4afae1e8b2686dff354
+          path: engines/sequential
           persist-credentials: false
           sparse-checkout: |
             src
@@ -57,6 +70,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: 82f811ec08cf7402b40f068f603b1d2c0de4b542
           path: engines/candidate
           persist-credentials: false
           sparse-checkout: |
@@ -101,32 +115,29 @@ jobs:
                   raise RuntimeError(f"Unexpected benchmark revision in {name}")
               path.write_text(text.replace(old, new))
 
-          adapt("matrix.py", "580e8ffb6d095c5f932e9aa7b209dce547338a6f", "94ef50525058667ecd36d4afae1e8b2686dff354")
+          adapt("matrix.py", '"S": ("candidate", 0, "full", 0),', '"S": ("sequential", 0, "full", 0),')
+          adapt("matrix.py", '    if args.candidate:', '    pins["sequential"] = "94ef50525058667ecd36d4afae1e8b2686dff354"\n    if args.candidate:')
           adapt("matrix.py", '"C": ("candidate", 4, "compact", 1),',
                 '"C": ("candidate", 0, "full", 0),\n    "V": ("candidate", 0, "full", 0),')
           adapt("matrix.py", "G2_SLOT_RANKING=str(ranking))",
                 'G2_SLOT_RANKING=str(ranking), G2_SERIAL_RESULT_BYTES="1", '
                 'G2_CPP_CANONICAL={"C": "on", "V": "verify"}.get(arm, "off"))')
           adapt("segment.py", "pool=dict(self.pool.stats) if self.pool else {})",
-                "pool=dict(self.store.serial_encoding_stats))")
+                "pool=dict(getattr(self.store, 'serial_encoding_stats', {})))")
           adapt("segment.py", "pool=dict(pool.stats) if pool else {})",
-                "pool=dict(store.serial_encoding_stats))")
+                "pool=dict(getattr(store, 'serial_encoding_stats', {})))")
           adapt("matrix.py", "    result = dict(trial=trial,",
                 '    for stats in (pool, replay["pool"]):\n'
-                '        if not stats.get("reused_results") or bool(stats.get("calls")) != (arm in ("C", "V")):\n'
+                '        if bool(stats.get("reused_results")) != (arm in ("C", "S")) or bool(stats.get("calls")) != (arm == "C"):\n'
                 '            raise RuntimeError("Unexpected serialization mode or missing use")\n'
                 '        if arm == "V" and stats["calls"] != stats["verified"]:\n'
                 '            raise RuntimeError("An encoding escaped reference verification")\n'
                 '    result = dict(trial=trial,')
           PY
-          case "$SCENARIO" in
-            boundary) set -- --population 32 --width 8 --editions 2 --size 8 --weeks 8 --block 4 --order BVCSCB ;;
-            dense) set -- --population 1040 --width 52 --editions 16 --size 8 --weeks 5 --block 5 --order BCCBV ;;
-            *) exit 2 ;;
-          esac
+          set -- --population 256 --width 52 --editions 2 --size 8 --weeks 53 --block 13 --order BSCA
           python harness/tools/gen2_controlled_bench/matrix.py \
             --trees engines --out evidence --work "$RUNNER_TEMP/controlled-benchmark" \
-            --candidate "$GITHUB_SHA" "$@"
+            --candidate 82f811ec08cf7402b40f068f603b1d2c0de4b542 "$@"
       - name: Retain timings, identities and proofs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

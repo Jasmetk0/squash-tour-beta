@@ -198,6 +198,32 @@ def fingerprint(value):
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
+def matched_history_windows(weeks, width):
+    """Compare two complete middle-of-season workloads at the same calendar positions."""
+    if len(weeks) < 2 * width or width < 12:
+        return []
+    windows = []
+    for season in range(2):
+        sample = [row for row in weeks if row["logical"]["week"][0] == season
+                  and 7 <= row["logical"]["week"][1] <= width - 1]
+        if len(sample) != width - 7:
+            raise RuntimeError("Missing a regular history week")
+        counts = {op: sum(len(row[op]) for row in sample) for op in ("matches", "commands", "saved")}
+        windows.append(dict(season=season, first_week=6, last_week=width - 2,
+                            wall=sum(row["wall"] for row in sample),
+                            cpu=sum(row["cpu"] for row in sample),
+                            slot=sum(row["times"]["next-slot"] for row in sample),
+                            save=sum(row["times"]["save"] for row in sample),
+                            transition=sum(row["times"]["transition"] for row in sample),
+                            inspect=sum(row["times"]["inspect"] for row in sample),
+                            db_wal_bytes_at_end=sample[-1]["db_wal_bytes"],
+                            max_parent_hwm_kib=max(row["parent_hwm_kib"] for row in sample),
+                            counts=counts))
+    if windows[0]["counts"] != windows[1]["counts"]:
+        raise RuntimeError("History windows have different workloads")
+    return windows
+
+
 def summarize(args, trial, trace, processes):
     arm = trial[-1]
     weeks = records(trace, "week")
@@ -222,6 +248,7 @@ def summarize(args, trial, trace, processes):
     result = dict(trial=trial, arm=arm, sha256=args.input_hash, times=timings,
                   rankings=ranking_evidence(weeks, arm),
                   restart_inspect=restart["wall"], boundaries=boundaries,
+                  matched_windows=matched_history_windows(weeks, args.width),
                   initial_career=trace[0]["logical"]["career"],
                   final_career=weeks[-1]["logical"]["career"],
                   changed_player_weeks=sum(row["developed"] for row in weeks),

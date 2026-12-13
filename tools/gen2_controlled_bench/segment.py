@@ -180,7 +180,7 @@ class Driver(_Driver):
              inspected=inspected["checkpoint_fingerprint"], wall=wall, cpu=cpu,
              times=self.timing, runtime_phases=self.phases, commands=self.commands, matches=self.matches,
              saved=self.saved, rankings=self.rankings, db_wal_bytes=disk, parent_hwm_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-             pool=dict(self.pool.stats) if self.pool else {})
+             pool=dict(getattr(self.store, "serial_encoding_stats", {})))
 
     def close(self):
         self.rt.close()
@@ -192,33 +192,58 @@ class Driver(_Driver):
 
 
 def profile_week(driver, index):
-    """Report parent CPU hotspots separately, outside the timed trial."""
     import cProfile
     import pstats
 
+    def name(key):
+        path, line, function = key
+        path = path.split("/src/")[-1]
+        return f"{Path(path).name}:{line}:{function}"
+
     driver.profile_matches = []
-    profiler = cProfile.Profile(timer=process_time)
+    profiler = cProfile.Profile()
     profiler.runcall(driver.measure, index)
-    results = []
-    for (filename, line, function), values in pstats.Stats(profiler).stats.items():
-        _, calls, own, cumulative, _ = values
-        module = filename.split("/src/")[-1]
-        if module == filename:
-            module = Path(filename).name
-        results.append(dict(location=f"{module}:{line}:{function}", calls=calls,
-                            own=own, cumulative=cumulative))
-    results.sort(key=lambda row: row["own"], reverse=True)
-    exclusive = results[:20]
-    results.sort(key=lambda row: row["cumulative"], reverse=True)
-    emit("profile", exclusive=exclusive, cumulative=results[:30], **reply_sizes(driver))
+    results, edges = [], []
+    for key, (_, calls, own, cumulative, sources) in pstats.Stats(profiler).stats.items():
+        results.append([name(key), calls, round(own, 5), round(cumulative, 5)])
+        for parent, (cc, nc, tt, ct) in sources.items():
+            edges.append([name(parent), name(key), nc, round(tt, 5), round(ct, 5)])
+    emit("profile", own=sorted(results, key=lambda x: -x[2])[:45],
+         total=sorted(results, key=lambda x: -x[3])[:100],
+         callers=sorted(edges, key=lambda x: -x[4])[:170])
 
 
-def reply_sizes(driver):
-    replies = sum(len(match.model_dump_json().encode()) for match in driver.profile_matches)
-    result_bytes = sum(len(match.result.model_dump_json().encode()) for match in driver.profile_matches)
-    stats = driver.pool.stats
-    wire_bytes = stats["transfer_bytes"] - stats["input_transfer_bytes"]
-    return dict(accepted_bytes=replies, result_bytes=result_bytes, worker_reply_bytes=wire_bytes)
+def profile_models(driver, index):
+    from contextlib import ExitStack
+    from unittest.mock import patch
+    from pydantic import BaseModel
+
+    counts, spent, sizes = Counter(), Counter(), Counter()
+
+    def wrap(original, label):
+        def measured(model, *args, **kwargs):
+            cls = model if isinstance(model, type) else type(model)
+            key = (cls.__name__, label)
+            start = perf_counter()
+            result = original(model, *args, **kwargs)
+            spent[key] += perf_counter() - start
+            counts[key] += 1
+            if label == "model_validate_json" and args:
+                sizes[key] += len(args[0])
+            return result
+        return measured
+
+    with ExitStack() as stack:
+        for label in ("model_dump", "model_dump_json", "model_validate_json", "model_validate", "model_copy"):
+            value = vars(BaseModel)[label]
+            if isinstance(value, classmethod):
+                wrapper = classmethod(wrap(value.__func__, label))
+            else:
+                wrapper = wrap(value, label)
+            stack.enter_context(patch.object(BaseModel, label, wrapper))
+        driver.measure(index)
+    emit("profile", types=[[*key, counts[key], round(seconds, 5), sizes[key]]
+                           for key, seconds in spent.most_common(60)])
 
 
 def replay_history(database):
@@ -247,6 +272,8 @@ def segment(args):
         for index in range(args.offset, args.offset + args.weeks):
             if args.mode == "profile":
                 profile_week(driver, index)
+            elif args.mode == "models":
+                profile_models(driver, index)
             else:
                 driver.measure(index)
         if not args.weeks:
@@ -265,7 +292,7 @@ def segment(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("prepare", "segment", "profile"))
+    parser.add_argument("mode", choices=("prepare", "segment", "profile", "models"))
     parser.add_argument("database", type=Path)
     for name in ("population", "width", "editions", "size", "offset", "weeks"):
         parser.add_argument("--" + name, type=int, required=True)

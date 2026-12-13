@@ -1,40 +1,20 @@
-name: Gen II controlled runtime matrix
-
+name: Gen II serial CPU and model profile
 on:
-  workflow_dispatch:
-    inputs:
-      scenario:
-        description: Workload to run on one host
-        type: choice
-        default: verified-short
-        options:
-          - verified-short
-          - compatibility
-          - season
-          - dense
-          - validated
-          - dense-validated
-          - ranking
   push:
     branches:
-      - work/gen2-controlled-bench-20261213
-    paths:
-      - '.github/workflows/gen2-controlled-bench.yml'
-      - 'tools/gen2_controlled_bench/**'
-
+      - diagnostic/phase2-hotspots-20261213
 permissions:
   contents: read
-
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 260
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [dense, medium, history]
     env:
-      SCENARIO: >-
-        ${{ inputs.scenario ||
-            (startsWith(github.event.head_commit.message, 'Measure sequential rankings') && 'ranking') ||
-            (startsWith(github.event.head_commit.message, 'Confirm validated W52 season') && 'season') ||
-            'verified-short' }}
+      SCENARIO: ${{ matrix.scenario }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -76,7 +56,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ec7732f5d7f527d85648fe8fa580d45c57d0dc08
+          ref: edbc6223bd145aadecb066fd8ca1351b3f5105e2
           path: engines/candidate
           persist-credentials: false
           sparse-checkout: |
@@ -94,29 +74,22 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r harness/.github/requirements/fast-ci-linux.lock.txt
           python -m pip check
-      - name: Measure and compare exact commands and stored history
+      - name: Verify identical week on isolated copies before interpreting costs
         run: |
           case "$SCENARIO" in
-            verified-short) set -- --population 32 --width 8 --editions 2 --size 8 --weeks 8 --block 4 --order BC --profile-next ;;
-            compatibility) set -- --population 32 --width 8 --editions 2 --size 4 --weeks 8 --block 4 --order BA ;;
-            season) set -- --population 256 --width 52 --editions 2 --size 8 --weeks 53 --block 13 --order BCA ;;
-            dense) set -- --population 1040 --width 52 --editions 16 --size 8 --weeks 5 --block 5 --order BCSPKKPSCB ;;
-            validated) set -- --population 256 --width 8 --editions 8 --size 8 --weeks 8 --block 4 --order BCCB --profile-next ;;
-            dense-validated) set -- --population 1040 --width 52 --editions 16 --size 8 --weeks 4 --block 4 --order BC ;;
-            ranking) set -- --population 1040 --width 52 --editions 16 --size 8 --weeks 5 --block 5 --order BSRRSB ;;
+            medium) set -- --population 256 --editions 8 --weeks 5 ;;
+            dense) set -- --population 1040 --editions 16 --weeks 5 ;;
+            history) set -- --population 256 --editions 2 --weeks 31 ;;
             *) exit 2 ;;
           esac
           python harness/tools/gen2_controlled_bench/matrix.py \
             --trees engines --out evidence --work "$RUNNER_TEMP/controlled-benchmark" \
-            --candidate ec7732f5d7f527d85648fe8fa580d45c57d0dc08 "$@"
-      - name: Reject edited or incomplete benchmark evidence
-        if: env.SCENARIO == 'verified-short'
-        run: python harness/tools/gen2_controlled_bench/verify_evidence.py
+            --candidate edbc6223bd145aadecb066fd8ca1351b3f5105e2 --width 52 --size 8 --block 13 --order BC "$@"
       - name: Retain timings, identities and proofs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: gen2-controlled-${{ env.SCENARIO }}-${{ github.run_attempt }}
+          name: gen2-serial-prof-${{ env.SCENARIO }}-${{ github.run_attempt }}
           path: evidence/
           if-no-files-found: warn
           retention-days: 30

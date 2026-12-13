@@ -29,7 +29,7 @@ MODES = {
     "R": ("candidate", 0, "full", 1),
     "P": ("candidate", 4, "full", 0),
     "K": ("candidate", 4, "compact", 0),
-    "C": ("candidate", 4, "compact", 1),
+    "C": ("candidate", 0, "full", 0),
 }
 
 
@@ -79,7 +79,7 @@ def environment(args, arm):
                PYTHONPATH=os.pathsep.join(map(str, (tree / "src", tree, args.trees / "schedule/scripts"))),
                G2_L5="1", G2_SHARE="1", G2_INCR="1", G2_K27=str(int(arm != "A")),
                G2_PARALLEL=str(workers), G2_PARALLEL_INPUT=transport, G2_PARALLEL_TRANSFER="json",
-               G2_SLOT_RANKING=str(ranking))
+               G2_SLOT_RANKING=str(ranking), G2_SERIAL_RESULT_BYTES=str(int(arm == "C")))
     return tree, env
 
 
@@ -326,18 +326,34 @@ def prepare(args):
 
 def main():
     args = parse_settings()
-    source = prepare(args)
-    reference = run_trial(args, source, "B", "1B")
-    for index, arm in enumerate(args.order[1:], start=2):
-        trial = f"{index}{arm}"
-        rows = run_trial(args, source, arm, trial)
-        compare(reference, rows, roots=arm != "A")
-        print("PROOF", trial, "logical agreement with B, roots compared:", arm != "A", flush=True)
-    if args.profile_next:
-        profile_next(args)
-    if sha(source) != args.input_hash:
-        raise RuntimeError("Source changed during measurement")
-    print("VERIFIED", args.order, args.input_hash)
+    initial = prepare(args)
+    source = args.work / "preprofile.sqlite"
+    verified_copy(initial, source, args.input_hash)
+    trace, _ = launch(args, source, Segment("C", "history", 0, args.weeks))
+    validate_segment(trace, [], args.weeks)
+    checkpoint = sha(source)
+    reference = None
+    for label, arm, mode in (("normal", "B", "segment"), ("serial", "C", "segment"),
+                             ("cost", "C", "profile"), ("models", "C", "models")):
+        database = args.work / f"{label}.sqlite"
+        verified_copy(source, database, checkpoint)
+        rows, _ = launch(args, database, Segment(arm, label, args.weeks, 1, mode))
+        validate_segment([row for row in rows if row["op"] != "profile"], trace, 1)
+        weeks = records(rows, "week")
+        if reference is None:
+            reference = weeks
+        else:
+            compare(reference, weeks, roots=True)
+        for row in records(rows, "profile"):
+            for name in ("own", "total", "types", "callers"):
+                if name in row:
+                    print("PROFILE", name, json.dumps(row[name]), flush=True)
+        w = weeks[0]
+        print("WEEK", label, w["logical"]["week"], len(w["matches"]), json.dumps(w["times"]),
+              json.dumps(w["runtime_phases"]), json.dumps(w["pool"]), flush=True)
+    if sha(source) != checkpoint:
+        raise RuntimeError("The profiling source changed")
+    print("VERIFIED PROFILE", checkpoint)
 
 
 if __name__ == "__main__":

@@ -1,20 +1,17 @@
-name: Test Suite 2.0 paired Gen II slots pilot
+name: Test Suite 2.1 paired native receipt replay after restart
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/test-suite-gen2-slots-pilot.yml'
-      - 'tools/gen2_portable_slots_pilot.py'
-  workflow_dispatch:
+  push:
+    branches: ['diagnostic/phase2-suite21-replay-20261213']
 
 permissions:
   contents: read
 
 jobs:
   paired-slots:
-    name: Identically prepared Gen I and Gen II native slots
+    name: Two published weeks and cold receipt replay against identical sources
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 24
     env:
       PYTHONPATH: src:.
       BETA_ENGINE_MATCH_WORKERS: '0'

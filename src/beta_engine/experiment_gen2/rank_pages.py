@@ -67,7 +67,9 @@ def _build(text, body_hash, meta, encode):
     ordered = sorted(rows, key=lambda row: row["player_id"])
     if len({r["player_id"] for r in ordered}) != len(rows):
         raise G2IntegrityError("Duplicated player in closed Edition")
-    return _Fragment(eid, body_hash, b",".join(map(encode, ordered)))
+    # One official JSON call per Edition. Keep the inner bytes exactly as they
+    # occur in the canonical results array, including escaped Unicode.
+    return _Fragment(eid, body_hash, encode(ordered)[1:-1])
 
 
 def _load(runtime, digest, old, meta, encode):
@@ -83,11 +85,19 @@ def _load(runtime, digest, old, meta, encode):
     return _build(store._inflate(digest, row[0]), body_hash, meta, encode)
 
 
+def _wal_identity(path):
+    try:
+        wal = os.stat(path + "-wal")
+    except FileNotFoundError:
+        return None
+    return wal.st_dev, wal.st_ino, wal.st_mtime_ns, wal.st_ctime_ns, wal.st_size
+
+
 def _version(store):
     store.assert_same_file()
     stat = os.stat(store.path)
     return (store.db.execute("PRAGMA data_version").fetchone()[0], store.db.total_changes,
-            stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size)
+            stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size, _wal_identity(store.path))
 
 
 def _refresh(runtime, seq, old, meta, encode, version):
@@ -117,10 +127,11 @@ def _pages(runtime, meta, encode):
 
 
 def _window(results, excluded, encode):
-    items = sorted((r.edition_id, r.player_id, encode(r.model_dump(mode="json")))
-                   for r in results if r.edition_id not in excluded)
-    for eid, group in itertools.groupby(items, key=lambda item: item[0]):
-        yield eid, b",".join(item[2] for item in group)
+    items = sorted((row for row in results if row.edition_id not in excluded),
+                   key=lambda row: (row.edition_id, row.player_id))
+    for eid, group in itertools.groupby(items, key=lambda row: row.edition_id):
+        rows = [row.model_dump(mode="json") for row in group]
+        yield eid, encode(rows)[1:-1]
 
 
 def ranking_digest(runtime, kwargs, encode):
@@ -134,7 +145,9 @@ def ranking_digest(runtime, kwargs, encode):
             digest.update(b",")
         digest.update(chunk)
     digest.update(b'],"run_calendar":' + encode(meta) + b"}")
-    if archive.version != _version(runtime.store):
+    sequence = runtime.closed["tour.results"]
+    if (archive.version != _version(runtime.store) or sequence is not archive.sequence
+            or sequence.root != archive.root):
         raise G2ConflictError("Ranking history changed while computing its fingerprint")
     runtime._rank_fragments = archive
     return digest.hexdigest()

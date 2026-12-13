@@ -1,0 +1,197 @@
+name: Gen II paired weekly ranking and local proof costs
+on:
+  push:
+    branches:
+      - diagnostic/gen2-phase3-ranked-publications-20261213
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e8fb488147ea606d6083334c53c3f381c972e970
+          path: engines/integrated
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            config
+            .github/requirements
+            scripts
+            tools
+            data
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 79ef97c76053802d26b40d47947f39cd785b2e17
+          path: engines/archive
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            config
+            .github/requirements
+            scripts
+            tools
+            data
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 3e626dc58176fc1de673341bdad5722cbd56446e
+          path: engines/proof
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            config
+            .github/requirements
+            scripts
+            tools
+            data
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 02d8173b95afd7415e0ea51ad31add79e69d1a00
+          path: engines/original
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            config
+            .github/requirements
+            scripts
+            tools
+            data
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db
+          path: engines/schedule
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/experiment_gen2_season.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: engines/candidate
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            tests
+            config
+            .github/requirements
+            scripts
+            tools
+            data
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11.16'
+      - name: Install locked dependencies
+        id: deps
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r harness/.github/requirements/fast-ci-linux.lock.txt
+          python -m pip check
+      - name: Verify ranking input equality and corruption rejection
+        working-directory: engines/candidate
+        env:
+          PYTHONPATH: src:.
+          G2_L5: '1'
+          G2_INCR: '1'
+          G2_K27: '1'
+          G2_SHARE: '1'
+          BETA_ENGINE_MATCH_WORKERS: '0'
+          PYTHONHASHSEED: '0'
+        run: python -m pytest -sv --maxfail=1 tests/infrastructure/test_gen2_rank_pages.py
+      - name: Compare full ranking snapshots with new closed results every week
+        id: dense
+        env:
+          G2_L5: '1'
+          G2_INCR: '1'
+          G2_K27: '1'
+          G2_SHARE: '1'
+          BETA_ENGINE_MATCH_WORKERS: '0'
+          PYTHONHASHSEED: '0'
+        run: |
+          mkdir -m 700 rank-evidence
+          export PYTHONPATH=engines/integrated/src:engines/integrated
+          python -u harness/tools/phase3_rank_publications.py prepare
+          for label in C1 H1 R1 R2 H2 C2; do
+            case "$label" in
+              C*) tree=integrated; export G2_RANK_PAGES=0 ;;
+              H*) tree=archive; export G2_RANK_PAGES=1 ;;
+              R*) tree=candidate; export G2_RANK_PAGES=1 ;;
+            esac
+            export PYTHONPATH="engines/$tree/src:engines/$tree"
+            python -u harness/tools/phase3_rank_publications.py "$label"
+          done
+      - name: Measure proof issuance, repeated open, active play, Save and strict restart on pinned PR 2176
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        working-directory: engines/proof
+        env:
+          PYTHONPATH: src:.
+          BETA_ENGINE_MATCH_WORKERS: '0'
+          PYTHONHASHSEED: '0'
+        run: |
+          umask 077
+          python -u ../../harness/tools/phase3_proof_play.py
+      - name: Compare exact input and replay over two season transitions
+        if: ${{ !cancelled() && steps.dense.outcome == 'success' }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          folder = Path("harness/tools/gen2_controlled_bench")
+
+          def adapt(name, old, new):
+              path = folder / name
+              text = path.read_text()
+              if text.count(old) != 1:
+                  raise RuntimeError(f"Unexpected benchmark revision in {name}")
+              path.write_text(text.replace(old, new))
+
+          adapt("matrix.py", "580e8ffb6d095c5f932e9aa7b209dce547338a6f", "e8fb488147ea606d6083334c53c3f381c972e970")
+          adapt("matrix.py", '"C": ("candidate", 4, "compact", 1),', '"C": ("candidate", 0, "full", 0),')
+          adapt("matrix.py", "G2_SLOT_RANKING=str(ranking))",
+                'G2_SLOT_RANKING=str(ranking), G2_SERIAL_RESULT_BYTES="1", G2_RANK_PAGES=str(int(arm=="C")))')
+          adapt("segment.py", "    driver = Driver(args)", """    ranking = runtime_l5.L5Runtime.ranking_input
+              timer = [0, 0.0]
+              def timed(self, kwargs):
+                  then = perf_counter()
+                  value = ranking(self, kwargs)
+                  timer[0] += 1
+                  timer[1] += perf_counter() - then
+                  return value
+              runtime_l5.L5Runtime.ranking_input = timed
+              driver = Driver(args)""")
+          adapt("segment.py", "    children = resource.getrusage(resource.RUSAGE_CHILDREN)",
+                '    print("RANK_TIMER", os.environ["G2_RANK_PAGES"], *timer, flush=True)\n'
+                '    children = resource.getrusage(resource.RUSAGE_CHILDREN)')
+          PY
+          python harness/tools/gen2_controlled_bench/matrix.py \
+            --trees engines --out evidence --work "$RUNNER_TEMP/controlled-benchmark" \
+            --candidate "$GITHUB_SHA" --population 256 --width 8 --editions 2 --size 8 \
+            --weeks 17 --block 6 --order BCCB
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for item in sorted(Path("evidence").glob("[1234]?.json")):
+              arm = json.loads(item.read_bytes())["arm"]
+              values = [line.split()[1:] for path in item.parent.glob(item.stem+"-*.jsonl")
+                        for line in path.read_text().splitlines() if line.startswith("RANK_TIMER")]
+              assert len(values)==4 and all(int(row[0])==int(arm=="C") for row in values)
+              count = sum(int(row[1]) for row in values)
+              assert count > 0
+              print("RANK_TOTAL", item.stem, count, sum(float(row[2]) for row in values))
+          PY
+      - name: Keep only measurement evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gen2-ranking-publications
+          path: |
+            evidence/
+            rank-evidence/
+          if-no-files-found: warn
+          retention-days: 30

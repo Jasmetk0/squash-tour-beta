@@ -144,3 +144,62 @@ def test_duplicate_player_cannot_authorize_an_ambiguous_result(tmp_path, monkeyp
         _append(store, rt, (one, one))
         with pytest.raises(G2IntegrityError, match="Duplicated player"):
             _digest(rt)
+
+
+def test_batch_uses_one_encoder_call_per_edition(tmp_path, monkeypatch):
+    from beta_engine.experiment_gen2 import runtime_l5
+    from beta_engine.experiment_gen2.l5store import L5Store
+
+    monkeypatch.setenv("G2_RANK_PAGES", "1")
+    old, live = _results('S-]"\\Ž'), _results("live☃", 1)
+    batches = []
+    encode = runtime_l5._official_bytes
+
+    def counted(value):
+        if isinstance(value, list) and value and "edition_id" in value[0]:
+            batches.append(len(value))
+        return encode(value)
+
+    with closing(L5Store(tmp_path / "rank.sqlite", create=True)) as store:
+        rt = _runtime(store)
+        _append(store, rt, old)
+        monkeypatch.setattr(runtime_l5, "_official_bytes", counted)
+        assert _digest(rt, live) == _expected(old + live)
+        assert batches == [len(old), len(live)]
+
+
+def test_same_connection_rewrite_does_not_authorize_an_old_fragment(tmp_path, monkeypatch):
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+    monkeypatch.setenv("G2_RANK_PAGES", "1")
+    with closing(L5Store(tmp_path / "rank.sqlite", create=True)) as store:
+        rt = _runtime(store)
+        old = _results("old")
+        key = _append(store, rt, old)
+        assert _digest(rt) == _expected(old)
+        store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (b"tamper", key))
+        with pytest.raises(G2IntegrityError, match="does not inflate"):
+            _digest(rt)
+
+
+def test_mid_hash_directory_replacement_cannot_publish(tmp_path, monkeypatch):
+    from beta_engine.experiment_gen2 import runtime_l5
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    monkeypatch.setenv("G2_RANK_PAGES", "1")
+    with closing(L5Store(tmp_path / "rank.sqlite", create=True)) as store:
+        rt = _runtime(store)
+        _append(store, rt, _results("old"))
+        encode = runtime_l5._official_bytes
+
+        def swapped(value):
+            if isinstance(value, list) and value and "tie_break_token" in value[0]:
+                rt.closed["tour.results"] = rt.closed["tour.results"].copy()
+            return encode(value)
+
+        monkeypatch.setattr(runtime_l5, "_official_bytes", swapped)
+        with pytest.raises(G2ConflictError, match="changed"):
+            _digest(rt)
+        assert not hasattr(rt, "_rank_fragments")

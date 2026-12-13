@@ -63,6 +63,7 @@ from unittest import mock
 from beta_engine.experiment_gen2 import k27
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
+from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
     HEADER_L5,
     ClosedSeq,
@@ -319,6 +320,7 @@ class L5Runtime(L2Runtime):
             raise G2Unsupported("Gen II-L5 needs G2_INCR=1 and not G2_CHECK (use G2_L5_CHECK)")
         super().__init__(store, run_id, branch_id, pointer=pointer)
         self._slot_encoding = None
+        self._native_writer = configured_writer(store)
         self.reuse_result_bytes = os.environ.get("G2_SERIAL_RESULT_BYTES") == "1"
         self.k27_enabled = os.environ.get("G2_K27") == "1"
         if self.k27_enabled and (not enabled() or LIFE_WINDOW):
@@ -634,7 +636,7 @@ class L5Runtime(L2Runtime):
     # ================================================================ production patches (one step)
     @contextlib.contextmanager
     def _step_scope(self):
-        with _STEP_LOCK, super()._step_scope(), self._l5_patches():
+        with _STEP_LOCK, active_writer(self._native_writer), super()._step_scope(), self._l5_patches():
             yield
 
     @contextlib.contextmanager

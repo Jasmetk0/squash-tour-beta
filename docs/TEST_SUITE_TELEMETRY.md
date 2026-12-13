@@ -2,7 +2,8 @@
 
 Fast CI publishes a collection artifact and one execution artifact per existing
 backend critical shard. Names contain the shard number and GitHub run attempt.
-Use the same workflow run and attempt for comparisons.
+Use the same workflow run and attempt for timing comparisons.
+The default is nine partitions. Use the five-partition commands below for the historical control.
 
 - `summary.json` records the tested checkout and PR head, runtime and runner
   image, selection size, exit code, collection and pytest process wall time,
@@ -69,3 +70,13 @@ trial. Avoid attributing runner-image, scheduling and dependency-installation
 differences to module placement. A module retains the legacy estimate if the
 recorded case count differs from the current collection. For a comparable local
 run add `--legacy-weights` to both audit and execution commands.
+
+## Execution coverage
+
+Backend PR critical checks that the disjoint union of executed test IDs equals
+the unpartitioned collection and verifies each phase sequence, including setup
+skips. It publishes the sorted node-to-outcome mapping as `results.json` and
+records its SHA-256 in the log. When retrying failed jobs the verifier takes
+the latest available attempt of each partition from this run and checks the PR
+head. Incomplete evidence fails the aggregation. For a fresh measurement use a
+single attempt with all shards running together.

@@ -40,6 +40,10 @@ jobs:
           filters: |
             backend:
               - 'tools/run_pr_critical_shard.py'
+              - 'tools/pytest_telemetry.py'
+              - 'tools/verify_critical_matrix.py'
+              - 'tools/fast_ci_observed_module_seconds.json'
+              - '.github/workflows/test-suite-preflight.yml'
               - '.github/requirements/fast-ci-linux.lock.txt'
               - 'tools/check_fast_ci_python_lock.py'
               - '.github/workflows/ci.yml'
@@ -92,6 +96,10 @@ jobs:
               - 'pyproject.toml'
             backend_core:
               - 'tools/run_pr_critical_shard.py'
+              - 'tools/pytest_telemetry.py'
+              - 'tools/verify_critical_matrix.py'
+              - 'tools/fast_ci_observed_module_seconds.json'
+              - '.github/workflows/test-suite-preflight.yml'
               - 'config/world_packages/**'
               - 'config/player_generation/**'
               - 'scripts/**'
@@ -209,6 +217,7 @@ jobs:
           GITHUB_EVENT_NAME=critical_partition_acceptance python -m pytest \
             tests/tools/test_run_pr_critical_shard.py \
             tests/tools/test_pytest_telemetry.py \
+            tests/tools/test_verify_critical_matrix.py \
             tests/application/test_ci_acceptance_phase_policy.py --maxfail=1
       - name: Plan runner partitions from the existing critical selection
         id: critical-plan
@@ -226,8 +235,7 @@ jobs:
           path: ${{ runner.temp }}/pytest-collection/
           if-no-files-found: warn
           retention-days: 30
-      # A dependency-only PR need not change any test modules. Bypass the
-      # changed-test selector only for this explicit environment baseline.
+      # Keep the explicit environment baseline for dependency changes.
       - name: Verify the locked environment against the backend
         if: needs.changes.outputs.python_environment == 'true'
         run: |
@@ -380,6 +388,34 @@ jobs:
             test "$FOCUSED_RESULT" = success
             test "$CRITICAL_RESULT" = success
           fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: env.CRITICAL_NEEDED == 'true'
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/verify_critical_matrix.py
+          sparse-checkout-cone-mode: false
+      - name: Collect telemetry for this workflow run
+        if: env.CRITICAL_NEEDED == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: pytest-*-attempt-*
+          path: ${{ runner.temp }}/matrix
+      - name: Verify the exact critical node IDs and completed phases
+        if: env.CRITICAL_NEEDED == 'true'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PARTITIONS: ${{ needs.backend-preflight.outputs.partitions }}
+        run: |
+          python3 tools/verify_critical_matrix.py "$RUNNER_TEMP/matrix" \
+            --run "$GITHUB_RUN_ID" --head "$HEAD_SHA" --partitions "$PARTITIONS"
+      - name: Publish per-case outcomes
+        if: env.CRITICAL_NEEDED == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: critical-results-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/matrix/results.json
+          if-no-files-found: error
+          retention-days: 30
 
   frontend-checks:
     name: Frontend build + critical tests

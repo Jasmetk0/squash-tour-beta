@@ -1,0 +1,95 @@
+{
+  "input": 16627639243,
+  "run": 49170904575,
+  "sha": "b97ebca980266ab6d596937da1aaf1eaa5de1f18",
+  "w2_first": "gen2-saved-49533f5672cd456793d68afe3111c6b7",
+  "weeks": {
+    "3": [
+      "gen2-saved-68fecdbfb3f744cbba053bc4425ee059",
+      "gen2-saved-3b5243a16e204098a59893003f3c064c",
+      "gen2-saved-6ba87de510664392b07b7505d7891358",
+      "gen2-saved-ef2823142e084e5988ee5c6b8f52fc43",
+      "gen2-saved-da7541c7cf3147f9a46c7652d3e15dc6",
+      "gen2-saved-a6bb5dc861d34d389741d29e3b0c5e78"
+    ],
+    "4": [
+      "gen2-saved-10dd517c0fa54c94aece12a06f86e456",
+      "gen2-saved-939d304756864cef9ad0722f4dc92aca",
+      "gen2-saved-fc09751411d9460ebec0838b54e8675b",
+      "gen2-saved-993917152d51492db0a4a227ef025ffe",
+      "gen2-saved-0fb4fc40a59841c793d8d56424006824",
+      "gen2-saved-de35a0dbf2a3489ea13bf83fd7718942"
+    ],
+    "5": [
+      "gen2-saved-79764cf11ae44cbfac14a01683155e8d",
+      "gen2-saved-ce27362a2d8c4b3daa64f3e6240427eb",
+      "gen2-saved-b167a6fac2e740bda0d528d85b6f80c0",
+      "gen2-saved-d211621341af47a6b1e6aea7571c1793",
+      "gen2-saved-0cdc8108baa14428bdfe4ad4d5c21f59"
+    ],
+    "6": [
+      "gen2-saved-d9b4d1dbdaf04df7904df7279451a765",
+      "gen2-saved-486bbbd627e34ee3983c51dbe1efee31",
+      "gen2-saved-d985c3cd484f4d68ad2bc7be8855a124",
+      "gen2-saved-cb6830bdae624e3f8b29eccc104abea1",
+      "gen2-saved-37a7c1505cac4d899eb6d1a1102ef688",
+      "gen2-saved-26eca3fce2104f28809dac0478375b27"
+    ],
+    "7": [
+      "gen2-saved-53e4e853d23b4015a6ab431f0fc08a4b",
+      "gen2-saved-c22302c414f4439fa845d77f45e314f6",
+      "gen2-saved-a916307ec93c4fd3bcb67c607d3dc4dd",
+      "gen2-saved-a1b7ede795664c8c942b40e06cde2c9b",
+      "gen2-saved-308059eb85a1484380f93d4b15445344",
+      "gen2-saved-44b4ae43407a4525bc39eeb0040edc74"
+    ],
+    "8": [
+      "gen2-saved-acc0965cda9e40dc9f40749fffcc28cb",
+      "gen2-saved-888811ced19543b5a066b27b15c37def",
+      "gen2-saved-c4e8b7c6f6064c12af4d3986f49d53d4",
+      "gen2-saved-33d6233892a949ec91e6396ea34b8a7e",
+      "gen2-saved-6d3f94d675fc44a79f3b112467fd25e5"
+    ],
+    "9": [
+      "gen2-saved-e1a8873cd3f0403c811cf58b271653fe",
+      "gen2-saved-bc0cd24386064a0f8be6f7fd92451dd7",
+      "gen2-saved-93d627bb55cb43f0b97e545d428f3b3a",
+      "gen2-saved-a26d7f52b31f40e78d19f5c8eee4e668",
+      "gen2-saved-49b80bf0b9a141e28651633594f64d6e",
+      "gen2-saved-8d8abde7f0044dea920c41859bebca90"
+    ],
+    "10": [
+      "gen2-saved-9cacdc6d1ec14cbda7a35f991789bb1e",
+      "gen2-saved-70c5a38ec0f84f53a98b424b93fc3a82",
+      "gen2-saved-39dc3509f9124481853ff2f8a4dd0683",
+      "gen2-saved-37b4e523fd0b41fda453b484d51aeab4",
+      "gen2-saved-37192e73224e40138619f981fc4a8b32",
+      "gen2-saved-480c847474684715aed7548928ad7f1a"
+    ],
+    "11": [
+      "gen2-saved-a1be9073a10b42c295da7c01192d335b",
+      "gen2-saved-f734fa9e1038417f8b8e0a0387da6d2a",
+      "gen2-saved-ddf8bace2aca47baa406a522bc4b0d1a",
+      "gen2-saved-c57e27d9bf3540b28fca0690f51c0040",
+      "gen2-saved-0d9888dd6f444166912fcc1afeedd873"
+    ],
+    "12": [
+      "gen2-saved-919f9a7378af4fa387bd1b1090a7372a",
+      "gen2-saved-3bfad5705ff2493cbe3202d67aef0eaf",
+      "gen2-saved-59e0a193faa7454a99158035a903a758",
+      "gen2-saved-9d900684da90453e85b3bc29d88dc1a6",
+      "gen2-saved-67f08ea303cc4e0092b6c4d96cdd4d94",
+      "gen2-saved-df2c4e6c658148afa539ada4c3b9b6ac"
+    ],
+    "13": [
+      "gen2-saved-e0d2e421f17643a691ef308bda3ef1e4",
+      "gen2-saved-dc2a9a0f46444694a2900853dfd0d494",
+      "gen2-saved-9b03bc31e8d4456e990e01cae375ee43",
+      "gen2-saved-570379c8cc16489385ee2b26c111edf2",
+      "gen2-saved-6eca974aac3344c590f50aa36d23f903",
+      "gen2-saved-df219a66099644f4a0f7a16af075d26a"
+    ]
+  },
+  "w2_draw": "gen2-saved-d5c250621e38434784e3b33162d6a2e3",
+  "w3_head": "gen2-saved-5a08c522f2b54f879ebc0e2d0cbca6ed"
+}

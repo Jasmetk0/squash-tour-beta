@@ -1,7 +1,6 @@
 """Confirm regular FAX Entry against the two preceding weeks' saved receipts."""
 
 from beta_engine.application.calendar_tour_service import CalendarTourService
-from beta_engine.application.fax_reference_entry_schedule import operations_due
 from beta_engine.application.native_entry_validation import validate_native_decisions
 from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.entries import EntryTarget
@@ -9,7 +8,8 @@ from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.opening_main import REGULAR_SCOPE, regular_command
 from beta_engine.domain.tournaments.prestart_entry import edition_version
 from beta_engine.experiment_gen2.fax_regular_sources import (
-    active_roster, authority_at, batch_from, closure, mains_from, pending, previous, restore_cuts, sources,
+    active_roster, authority_at, batch_from, closure, mains_from, no_application_slot, pending,
+    previous, restore_cuts, reviewed_week, sources,
 )
 from beta_engine.experiment_gen2.fax_week_two import close_pair, window_decisions
 
@@ -56,34 +56,55 @@ def _position(runtime, command):
     return life
 
 
+def _review_no_windows(life, plans, prior, last):
+    """Continue signed public notices and Draws after all regular applications closed."""
+    if prior == plans[-1].qualification:
+        batch = batch_from(last, prior, life.run_id, life.branch_id)
+        due = reviewed_week(plans, prior)
+        if (set(last.result["entry"]["fields"]) != set(due["qualification"])
+                or any(row.entry_window != "qualification" or row.event_id not in due["qualification"]
+                       for row in batch.submissions)):
+            raise ValueError("Invalid final regular Qualification")
+    else:
+        no_application_slot(last, prior, life.run_id, life.branch_id, plans)
+    if last.result["entry"]["main_opened"] or last.result["entry"]["main_closed"]:
+        raise ValueError("Unresolved Main before a Draw-only FAX week")
+
+
 def resolve(runtime, command):
     life = _position(runtime, command)
     week = life.week
     packages, entities, plans = sources(runtime)
-    due = operations_due(plans, week)
+    due = reviewed_week(plans, week)
     prior = entry_position(week.calendar, week.ordinal - 1)
     earlier = entry_position(week.calendar, week.ordinal - 2)
     last = previous(runtime, prior)
     bulletin = last.result["entry"]
     if bulletin["announcements"] != notices(entities, plans, prior):
         raise ValueError("Missing, late or changed FAX public notice")
-    mains = mains_from(life, previous(runtime, earlier), due["qualification"])
-    cuts = restore_cuts(runtime, prior, last, mains)
-    closed = _close_mains(runtime, life, prior, last, due["main_close"], command.command_id)
+    applications = week.ordinal <= plans[-1].qualification.ordinal
+    if applications:
+        mains = mains_from(life, previous(runtime, earlier), due["qualification"])
+        cuts = restore_cuts(runtime, prior, last, mains)
+        closed = _close_mains(runtime, life, prior, last, due["main_close"], command.command_id)
+    else:
+        _review_no_windows(life, plans, prior, last)
+        mains, cuts, closed = {}, {}, []
     occupied = {s.player_id for rows in mains.values() for s in rows}
     windows = ((EntryTarget.QUALIFICATION, due["qualification"], occupied),
                (EntryTarget.MAIN, due["main_open"], set()))
     roster = active_roster(runtime, packages, life)
-    choices = window_decisions(runtime.world, life, entities, packages, roster, windows)
+    choices = window_decisions(runtime.world, life, entities, packages, roster,
+                               tuple(window for window in windows if window[1]))
     resolved, batch = validate_native_decisions(
         life, choices, slot_ordinal=1,
         batch_fp=canonical_hash([d.model_dump(mode="json") for d in choices]),
         context=canonical_hash([due, closed, canonical_hash(bulletin), life.fingerprint]),
         policy_id="native_entry_concurrent.v1",
     )
-    if batch is None:
-        raise ValueError("Missing live FAX Entry decisions")
-    fields = close_pair(cuts, mains, batch, life, entities)
+    if applications != (batch is not None):
+        raise ValueError("Missing or unexpected live FAX Entry decisions")
+    fields = close_pair(cuts, mains, batch, life, entities) if applications else {}
     # Carry forward only still-live public host notices. Entry AI consumed
     # last week's announcements; this week's are for the next transition.
     known = [
@@ -95,7 +116,8 @@ def resolve(runtime, command):
         draws=list(due["draw"]), fields=fields, main_closed=closed, main_opened=list(due["main_open"]),
         announcements=notices(entities, plans, week), prior_notices=known,
         previous_entry=canonical_hash(bulletin),
-        validation=resolved.model_dump(mode="json"), submission_batch_fingerprint=batch.fingerprint,
+        validation=resolved.model_dump(mode="json"),
+        submission_batch_fingerprint=batch.fingerprint if applications else None,
     )
 
 

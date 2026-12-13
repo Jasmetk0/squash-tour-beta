@@ -284,6 +284,16 @@ def verify(source, version):
     print("W2_SOURCE", version, head, flush=True)
     evidence = migrate(source, database, run_id=run, branch_id=branch, expected_head=head,
                        saved_draw_events=(("2000/2001", EDITION),) if version == "v4" else ())
+    if version == "v5":
+        # Save an isolated, authenticated migration for the independent fixed-input trial.
+        import shutil
+
+        journal = Path(str(database) + "-wal")
+        assert not journal.exists() or journal.stat().st_size == 0
+        target = database.with_name("before-http.db")
+        assert not target.exists()
+        shutil.copyfile(database, target)
+        assert sha(target) == sha(database)
     result = {"migration": evidence, "history": version}
     print("W2_MIGRATED", json.dumps(result), flush=True)
     with serve(database, run, branch) as base:

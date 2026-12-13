@@ -8,7 +8,7 @@ from pathlib import Path
 import resource
 import shutil
 import time
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid5
 
 from tools.gen2_fax_w2 import sha, source_identity
 from beta_engine.experiment_gen2.internal import configure_internal_runtime
@@ -21,7 +21,7 @@ from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.calendar_global_slots import next_schedule
 from beta_engine.domain.tournaments.calendar_tour import turn_pro_home_opportunities
 from beta_engine.domain.tournaments.opening_main import REGULAR_SCOPE
-from beta_engine.experiment_gen2.fax_regular_sources import batch_from, previous
+from beta_engine.experiment_gen2.fax_regular_sources import batch_from, no_application_slot, previous, sources
 from beta_engine.experiment_gen2.l5audit import replay_audit
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 from beta_engine.experiment_gen2.saved_draw import adoption_inputs, pending_entry
@@ -94,7 +94,7 @@ def apply(rt, cmd):
 
 def save(rt, ids):
     before = rt.head_id
-    receipt = rt.save("gen2-saved-" + uuid4().hex if ids is None else next(ids))
+    receipt = rt.save(next(ids))
     assert rt.head_id == receipt["revision_id"] != before and not rt.pending
 
 
@@ -112,9 +112,15 @@ def resolve(rt, due, persist):
     assert all(r["ranking"] == rt.state.rankings[-1].fingerprint for r in entry["main_closed"])
     assert all(r["ranking"] == rt.ranking_at(rt.state.week.ordinal - 1).fingerprint
                for r in entry["fields"].values())
-    batch = batch_from(rt.state.receipts[-1], rt.state.week, rt.run_id, rt.branch_id)
+    if due["main_open"] or due["qualification"]:
+        batch = batch_from(rt.state.receipts[-1], rt.state.week, rt.run_id, rt.branch_id)
+        validated = len(batch.submissions)
+        assert validated
+    else:
+        no_application_slot(rt.state.receipts[-1], rt.state.week, rt.run_id, rt.branch_id, sources(rt)[2])
+        validated = 0
     summary = {
-        "validated": len(batch.submissions), "main_closed": {r["event_id"]: r["count"] for r in entry["main_closed"]},
+        "validated": validated, "main_closed": {r["event_id"]: r["count"] for r in entry["main_closed"]},
         "fields": {eid: [v["main"], v["qualification"]] for eid, v in entry["fields"].items()},
         "notices": list(due["announcement"]), "entry": canonical_hash(entry),
     }
@@ -228,11 +234,26 @@ def home_check(rt):
     return visible
 
 
+def fixed_ids(number):
+    """Reuse recorded Save inputs, then allocate distinct IDs for the new trial only."""
+    recorded = json.loads(Path("tools/gen2_fax_reviewed_ids.json").read_text())["weeks"]
+    if str(number) in recorded:
+        yield from recorded[str(number)]
+        return
+    assert 14 <= number <= 60
+    for index in range(10):
+        key = f"squash-tour-beta/fax-v5/overnight-20261213/{number}/{index}"
+        yield "gen2-saved-" + uuid5(NAMESPACE_URL, key).hex
+
+
 def week(rt, ids=None):
     revisions = []
+    save_durations = []
 
     def persist():
+        before = time.perf_counter()
         save(rt, ids)
+        save_durations.append(time.perf_counter() - before)
         revisions.append(rt.head_id)
 
     started = time.perf_counter()
@@ -245,21 +266,41 @@ def week(rt, ids=None):
     adopt(rt, due["draw"], persist)
     played = play(rt, due, persist)
     opportunities = home_check(rt)
+    if pos.week == 3:
+        played["before_development"] = {
+            "checkpoint": rt.cp_fp,
+            "source": rt.history_edition("FAX-ACCEPT-WT-004").canonical_binding.saved_revision_id,
+            "players": canonical_hash([p.model_dump(mode="json") for p in rt.cp.players]),
+            "matches": canonical_hash([
+                match.result.model_dump(mode="json") for slot in rt.cp.events
+                for match in getattr(slot, "accepted", ())
+            ]),
+        }
     apply(rt, proposal(rt, "transition", f"v5-transition-w{pos.week}"))
     persist()
     transition = rt.state.transitions[-1]
+    absolute = 36 + pos.week
+    calendar_position = pos.calendar_position
+    assert (calendar_position.calendar_year, calendar_position.year_week) == (
+        2000 + (absolute - 1) // 61, (absolute - 1) % 61 + 1
+    )
+    assert len({p.player_id for p in rt.cp.players}) == len(rt.cp.players) > 0
+    if pos.week == 60:
+        assert rt.state.week.week == 61
+        assert not pending_entry(rt)["pending_opening_entry"]["supported"]
     assert transition.target_week == rt.state.week and transition.completed_week == pos
     assert rt.state.rankings[-1].fingerprint == transition.ranking_fingerprint
     for decision in transition.turn_pro_decisions:
         if decision.evidence is not None:
             assert decision.evidence.home_opportunity == (decision.player_id in opportunities)
     summary = {
-        "week": pos.week, "entry": entry, "revision_ids": revisions, "draws": list(due["draw"]), **played,
+        "week": pos.week, "population": len(rt.cp.players), "entry": entry, "revision_ids": revisions, "draws": list(due["draw"]), **played,
         "opportunities": len(opportunities), "opportunity_hash": canonical_hash(opportunities),
         "new_pros": len(transition.turn_pro_decisions),
         "new_state": state_hashes(rt), "elapsed": time.perf_counter() - started,
         "rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
     }
+    log("SAVE_SECONDS", [pos.week, save_durations])
     log("WEEK", summary)
     return summary
 
@@ -282,8 +323,14 @@ def main():
                 final = rt.head_id
                 assert rt.cp.week.week == args.until + 1
                 log("RESTART", [rt.cp.week.week, expected, final])
+            before = time.perf_counter()
             replay = replay_audit(store, run, branch, from_anchor=False)
+            log("REPLAY_SECONDS", time.perf_counter() - before)
             assert replay["head"] == final and replay["steps"] == expected
+            assert replay["anchor"] == "not-used" and replay["started_at"] == prior["migration"]["revision_id"]
+            assert replay["revisions"] == prior["replay"]["revisions"] + sum(
+                len(row["revision_ids"]) for row in report["weeks"]
+            )
             assert store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
             assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
         report["replay"] = replay
@@ -296,7 +343,9 @@ def main():
 
 def play_segment(database, run, branch, *, prior, report, until, control=False):
     with closing(L5Store(database, run_id=run)) as store:
+        before = time.perf_counter()
         with closing(L5Runtime.open(store, run, branch, semantic=True)) as rt:
+            log("COLD_OPEN", [rt.cp.week.week, time.perf_counter() - before])
             if control:
                 rt.reuse_result_bytes = False
             assert rt.k27_enabled and rt.reuse_result_bytes != control
@@ -321,7 +370,11 @@ def play_segment(database, run, branch, *, prior, report, until, control=False):
                         observations(expected), sort_keys=True, allow_nan=False
                     ), number
                 else:
-                    report["weeks"].append(week(rt))
+                    trial_ids = fixed_ids(number)
+                    measured = week(rt, ids=trial_ids)
+                    if number <= 13:
+                        assert next(trial_ids, None) is None
+                    report["weeks"].append(measured)
                     REPORT.write_text(json.dumps(report, indent=2))
             assert rt.state.week.week == until + 1
             if control:

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import json
 
 from beta_engine.application.fax_opening_history import ELEVEN_NOTICE, following_plan, regular_entry_sources
-from beta_engine.application.fax_reference_entry_schedule import operations_due
+from beta_engine.application.fax_reference_entry_schedule import REGULAR_IDS, operations_due
 from beta_engine.application.native_entry_validation import NativeEntryResolution, require_active_professional
 from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.players.prestart_turn_pro import historical_professionals
@@ -31,6 +31,26 @@ def sources(runtime):
     return packages, entities, plans
 
 
+_WINDOWS = ("announcement", "main_open", "main_close", "qualification", "draw")
+
+
+def reviewed_week(plans, week):
+    """Allow a window to end only at its actual boundary in the complete v5 plan."""
+    if tuple(item.event_id for item in plans) != REGULAR_IDS:
+        raise G2IntegrityError("Expected the complete regular FAX calendar")
+    due = operations_due(plans, week)
+    if week.season_index != 0 or not plans[0].draw.ordinal <= week.ordinal <= plans[-1].play.ordinal:
+        raise ValueError("This week needs a separate FAX authority")
+    for action in (*_WINDOWS, "play"):
+        first, last = getattr(plans[0], action), getattr(plans[-1], action)
+        expected = first.ordinal <= week.ordinal <= last.ordinal
+        if bool(due.get(action)) != expected:
+            raise G2IntegrityError(f"Unexpected {action} gap or excess in the regular FAX calendar")
+    # Keep the original payload through the last announcement. The W3 play
+    # authority still comes from 004, outside this schedule.
+    return {**dict.fromkeys(_WINDOWS, ()), **due}
+
+
 def pending(runtime):
     state = runtime.state
     if state.week.season_index != 0 or state.week.week < 3 or state.opening_finals_race is None:
@@ -42,13 +62,15 @@ def pending(runtime):
     source = sources(runtime)
     if source is None:
         return {}
-    operations = operations_due(source[2], state.week)
+    plans = source[2]
+    supported = state.week.ordinal <= plans[-1].play.ordinal
+    operations = reviewed_week(plans, state.week) if supported else operations_due(plans, state.week)
     return {
         "pending_opening_entry": {
             "week": state.week.week,
             "operations": operations,
-            "requires_live_decisions": True,
-            "supported": all(key in operations for key in ("draw", "qualification", "main_close", "main_open", "announcement")),
+            "requires_live_decisions": not supported or bool(operations["main_open"] or operations["qualification"]),
+            "supported": supported,
             "command_id": regular_command(state.week),
         }
     }
@@ -122,6 +144,25 @@ def batch_from(receipt, week, run_id, branch_id):
     ):
         raise G2IntegrityError("Prior native decisions differ from their submission batch")
     return batch
+
+
+def no_application_slot(receipt, week, run_id, branch_id, plans):
+    """Validate a post-Qualification bulletin. It has no application batch to consume."""
+    due = reviewed_week(plans, week)
+    entry = receipt.result["entry"]
+    if week.ordinal <= plans[-1].qualification.ordinal or due["main_open"] or due["qualification"]:
+        raise G2IntegrityError("A live FAX application window cannot be empty")
+    if (entry["main_opened"] or entry["main_closed"] or entry["fields"] or entry["announcements"]
+            or entry["draws"] != list(due["draw"]) or entry["submission_batch_fingerprint"] is not None):
+        raise G2IntegrityError("Unexpected post-Qualification application evidence")
+    resolved = NativeEntryResolution.model_validate_json(json.dumps(entry["validation"]))
+    slot = resolved.slot
+    if ((slot.run_id, slot.branch_id, slot.week) != (run_id, branch_id, week)
+            or slot.decision_slot_ordinal != 1 or slot.decisions or resolved.validations
+            or slot.source_entry_batch_fingerprint != canonical_hash([])
+            or slot.source_application_decisions_fingerprint != canonical_hash([])
+            or resolved.to_validated_entry_slot().to_submission_batch() is not None):
+        raise G2IntegrityError("Unexpected post-Qualification decision")
 
 
 def mains_from(life, receipt, ids):

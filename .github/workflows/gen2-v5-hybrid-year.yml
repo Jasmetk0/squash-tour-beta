@@ -1,9 +1,9 @@
-name: Gen II combined v5 FAX through the calendar year boundary
+name: FAX v5 fixed-input regular calendar through W60 with restart and full Python replay
 
 on:
   push:
     branches:
-      - 'diagnostic/phase3-v5-hybrid-year-20261213'
+      - 'diagnostic/fax-v5-regular-restart-20261213'
   workflow_dispatch:
 
 permissions: {}
@@ -21,7 +21,7 @@ jobs:
             artifact: '16627639243'
             digest: '50e2aa2ae8639a60577007c04a4a02e31dde59e0a9908b588e355b8c08dc5ac7'
     runs-on: ubuntu-latest
-    timeout-minutes: 125
+    timeout-minutes: 265
     env:
       PYTHONHASHSEED: '0'
       BETA_ENGINE_MATCH_WORKERS: '0'
@@ -47,7 +47,9 @@ jobs:
         run: |
           python -m pytest -o addopts= -q --maxfail=1 \
             tests/domain/test_edition_entry_timing.py tests/application/test_opening_main.py \
-            tests/application/test_native_entry_qualification.py tests/application/test_fax_opening_windows.py tools/test_migration_ownership.py
+            tests/application/test_native_entry_qualification.py tests/application/test_fax_opening_windows.py tools/test_migration_ownership.py \
+            tests/application/test_fax_reference_entry_schedule.py tools/test_fax_regular_tail.py
+          python -m pytest -o addopts= -q --maxfail=1 tests/api/test_gen2_closed_editions.py
       - name: Authenticate the archived native W2 database
         env:
           GH_TOKEN: ${{ github.token }}
@@ -81,6 +83,8 @@ jobs:
           mkdir -m 700 fax-verification
           cp "$RUNNER_TEMP/source.db" fax-verification/seed.db
           python -u tools/gen2_fax_w2.py "$HISTORY"
+      - name: Reproduce the verified opening on its own copy with declared Save identifiers
+        run: python -u tools/gen2_fax_fixed_trial.py
       - name: Verify every accelerated byte across W3 through W5
         env:
           SQUASH_GEN2_CPP_CANONICAL: verify
@@ -89,6 +93,8 @@ jobs:
         env:
           SQUASH_GEN2_CPP_CANONICAL: 'off'
         run: python -u tools/gen2_fax_regular.py --until 5 --control
+      - name: Isolate the effect of only the original 004 source revision ID
+        run: python -u tools/gen2_fax_one_id.py
       - name: Play through W7 with both original 009 and 010 sources
         run: python -u tools/gen2_fax_regular.py --until 7
       - name: Play W8 to W13 and check the previous v5 sporting results
@@ -109,16 +115,44 @@ jobs:
               assert [row["matches"], row["rallies"], row["entry"]["validated"], row["new_state"]["players"], row["opportunity_hash"]] == fields, row["week"]
           print("MATCHED_W3_W13_PLAYER_AND_OPPORTUNITY_HISTORY")
           PY
+      - name: Authenticate the W13 end state in an independent Admin process
+        run: python -u tools/gen2_fax_boundary.py 13
       - name: Continue the same history through W18
         run: python -u tools/gen2_fax_regular.py --until 18
       - name: W19 to W25 including the last Year Week 61
         run: python -u tools/gen2_fax_regular.py --until 25
       - name: W26 in the new calendar year and open W27
         run: python -u tools/gen2_fax_regular.py --until 26
+      - name: Verify W26 and reopen W27 on a copied database
+        run: python -u tools/gen2_fax_boundary.py 26
+      - name: Complete W27 through W39 with fresh processes and an Admin check
+        run: |
+          python -u tools/gen2_fax_regular.py --until 32
+          python -u tools/gen2_fax_regular.py --until 39
+          python -u tools/gen2_fax_boundary.py 39
+      - name: Complete W40 through W52 and verify the last regular announcement
+        run: |
+          python -u tools/gen2_fax_regular.py --until 46
+          python -u tools/gen2_fax_regular.py --until 52
+          python -u tools/gen2_fax_boundary.py 52
+      - name: Complete the last regular Main and Qualification
+        run: python -u tools/gen2_fax_regular.py --until 55
+      - name: Complete the remaining regular Draws and 079 without inventing 080
+        run: |
+          python -u tools/gen2_fax_regular.py --until 59
+          python -u tools/gen2_fax_regular.py --until 60
+          python -u tools/gen2_fax_boundary.py 60
       - name: Reopen and replay every command from migration using Python
         env:
           SQUASH_GEN2_CPP_CANONICAL: 'off'
-        run: python -u tools/gen2_fax_regular.py --until 26 --replay
+        run: python -u tools/gen2_fax_regular.py --until 60 --replay
+      - name: Audit the last completed segment if a later check failed
+        if: failure() && hashFiles('fax-verification/weeks.json') != ''
+        env:
+          SQUASH_GEN2_CPP_CANONICAL: 'off'
+        run: |
+          last=$(python -c 'import json; print(json.load(open("fax-verification/weeks.json"))["weeks"][-1]["week"])')
+          python -u tools/gen2_fax_regular.py --until "$last" --replay
       - name: Verify source and tracked files
         if: always()
         run: |
@@ -128,7 +162,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: gen2-fax-year-boundary-${{ matrix.version }}
+          name: gen2-fax-regular-restart-${{ matrix.version }}
           path: fax-verification/*.json
           if-no-files-found: error
           retention-days: 30

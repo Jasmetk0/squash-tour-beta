@@ -67,11 +67,46 @@ MODULE_SECONDS = {
 }
 
 
+# Runs 49136437274 and 49137787578 were measured before the storage seed
+# became session-scoped. Each contributing module paid for one setup then.
+# Estimates only affect placement. Pytest owns fixture lifetime and isolation.
+SHARED_SETUP_SECONDS = {
+    "prepared_slots": 41.855,
+    "storage_fault_seed": 42.441,
+}
+
+
+def shared_consumers(items) -> dict[str, set[str]]:
+    """Use pytest's resolved dependencies, including transitive fixtures."""
+    groups = {name: set() for name in SHARED_SETUP_SECONDS}
+    for item in items:
+        for name in groups.keys() & set(getattr(item, "fixturenames", ())):
+            groups[name].add(item.nodeid.split("::", 1)[0])
+    return groups
+
+
+def measured_batches(costs, consumers, partitions, calibrated):
+    """Keep profitable SQLite consumers together if they fit a balanced shard."""
+    remaining = set(costs)
+    target = sum(costs.values()) / partitions
+    for fixture, setup in SHARED_SETUP_SECONDS.items():
+        modules = tuple(sorted(remaining.intersection(consumers.get(fixture, ()), calibrated)))
+        if len(modules) < 2 or any(costs[path] <= setup for path in modules):
+            continue
+        seconds = sum(costs[path] for path in modules) - (len(modules) - 1) * setup
+        if seconds <= target:
+            remaining.difference_update(modules)
+            yield seconds, modules
+    for path in remaining:
+        yield costs[path], (path,)
+
+
 def assign_modules(
     test_modules: Counter[str],
     partitions: int,
     *,
     measured: dict[str, tuple[int, float]] | None = None,
+    consumers: dict[str, set[str]] | None = None,
 ) -> tuple[set[str], ...]:
     """Place complete modules on independent runners, largest estimated cost first."""
     if partitions < 1:
@@ -86,10 +121,13 @@ def assign_modules(
 
     allocated: tuple[set[str], ...] = tuple(set() for _ in range(partitions))
     load = [0] * partitions
-    for module in sorted(test_modules, key=lambda path: (-estimated_seconds(path), path)):
+    costs = {path: estimated_seconds(path) for path in sorted(test_modules)}
+    calibrated = {path for path, (cases, _) in (measured or {}).items() if test_modules.get(path) == cases}
+    batches = measured_batches(costs, consumers or {}, partitions, calibrated)
+    for seconds, modules in sorted(batches, key=lambda batch: (-batch[0], batch[1])):
         target = min(range(partitions), key=lambda index: (load[index], index))
-        allocated[target].add(module)
-        load[target] += estimated_seconds(module)
+        allocated[target].update(modules)
+        load[target] += seconds
     return allocated
 
 
@@ -109,7 +147,8 @@ class CriticalPartition:
     def pytest_collection_finish(self, session: pytest.Session) -> None:
         # Collection and the existing PR/marker selectors have finished here.
         modules = Counter(item.nodeid.split("::", 1)[0] for item in session.items)
-        allocation = assign_modules(modules, self.partitions, measured=self.measured)
+        consumers = shared_consumers(session.items) if self.measured is not None else None
+        allocation = assign_modules(modules, self.partitions, measured=self.measured, consumers=consumers)
         totals = [sum(modules[module] for module in group) for group in allocation]
         if sum(totals) != len(session.items) or set().union(*allocation) != set(modules):
             raise RuntimeError("The partition plan does not cover the critical selection")
@@ -132,7 +171,7 @@ def apply_partition(session: pytest.Session, modules: set[str]) -> None:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--partition", type=int, default=0)
-    parser.add_argument("--partitions", type=int, default=9, help="number of critical partitions (default: 9)")
+    parser.add_argument("--partitions", type=int, default=13, help="number of critical partitions (default: 13)")
     parser.add_argument("--audit", action="store_true", help="collect unpartitioned and print the plan")
     parser.add_argument("--github-output", type=Path, help="write the non-empty matrix in audit mode")
     parser.add_argument("--telemetry-dir", type=Path, help="write pytest timing JSON and JSONL")
@@ -160,7 +199,7 @@ def main() -> int:
         if weights["schema_version"] != 1:
             raise ValueError(f"Unsupported shard timing schema in {weights_path}")
         measured = {module: (cases, seconds) for module, (cases, seconds) in weights["measurements"].items()}
-        print(f"Critical weights: {len(measured)} observed modules from run {weights['source_run']}")
+        print(f"Critical weights: {len(measured)} observed modules through run {weights['source_run']}")
     plugin = CriticalPartition(
         partition=args.partition, partitions=args.partitions, audit=args.audit, measured=measured,
     )

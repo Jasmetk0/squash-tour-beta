@@ -26,3 +26,20 @@ python -m beta_engine.experiment_gen2.internal serve run.sqlite --engine gen1
 ~~~
 
 The integration starts with L5/K-27 and an isolated process. The internal check covers a native Run built through the real Admin, exact first-slot comparison, explicit Save, process restart, migration refusal with a dirty draft, and replay from the migration root. Release acceptance for full FAX and ATP seasons is tracked separately.
+
+## Closed Edition evidence in the internal Admin
+
+The Calendar Tour inspection and Execute with `include_inspection=true` also
+return completed matches, stage results and point contributions after the
+Edition leaves the live window. The `state` object remains the working L5
+window. Use `edition_evidence` to look up played editions and `contributions`
+for the current status of published points. No extra history is inserted into
+Preview, simulation, Save or replay.
+
+On the first inspection of a closed prefix the Admin reads authenticated
+competition records by week. It retains only the small display summaries
+and point results. The next inspection can reuse them when the directory
+is unchanged, and an append loads the new payloads. A restore, process restart
+or external SQLite write forces a fresh read. Contribution status is evaluated
+against the inspected week and ranking every time. The response itself grows
+with the number of played editions. There is no new database format.

@@ -1234,7 +1234,7 @@ def _validated_slot_json(text):
     return slot
 
 
-def calculate_match(slot, item):
+def calculate_match(slot, item, *, _observe_match=None):
     snapshot = slot.snapshot_fingerprint
     ctx = MatchContext(
         match_id=item.match_id,
@@ -1281,12 +1281,17 @@ def calculate_match(slot, item):
     }
     anchor = continuation_anchor(SimpleNamespace(**inputs))
     result = _simulate_slot_match(ctx, seed=item.seed, anchor=anchor, health=item.health)
+    snapshots = [] if _observe_match is not None else None
     _, effects = continuation_effects(
-        SimpleNamespace(players=slot.players), ctx, result, inputs["state_policy"]
+        SimpleNamespace(players=slot.players), ctx, result, inputs["state_policy"],
+        _observe_result=snapshots.append if snapshots is not None else None,
     )
-    return CalendarContinuationMatch(
+    match = CalendarContinuationMatch(
         **inputs, result=result, effects=effects, log_anchor_hash=anchor
     )
+    if snapshots is not None and len(snapshots) == 1:
+        _observe_match(match, snapshots[0])
+    return match
 
 
 def _simulate_slot_match(context, *, seed, anchor, health):
@@ -1317,7 +1322,7 @@ def _simulate_slot_match(context, *, seed, anchor, health):
     return result
 
 
-def accept_slot(checkpoint, slot, *, match_id=None):
+def accept_slot(checkpoint, slot, *, match_id=None, _observe_match=None):
     selected = tuple(
         s for s in slot.remaining if match_id is None or s.match_id == match_id
     )
@@ -1337,12 +1342,12 @@ def accept_slot(checkpoint, slot, *, match_id=None):
             raise ValueError(
                 f"Global slot {slot.number}: player {pid} collides in {', '.join(ids)}"
             )
-    accepted = tuple(
-        sorted(
-            (*slot.accepted, *(calculate_match(slot, s) for s in selected if s.match_id not in walkovers)),
-            key=lambda m: m.match_id,
-        )
-    )
+    playable = tuple(s for s in selected if s.match_id not in walkovers)
+    if _observe_match is None or slot.accepted or len(playable) < 2:
+        played = tuple(calculate_match(slot, item) for item in playable)
+    else:
+        played = tuple(calculate_match(slot, item, _observe_match=_observe_match) for item in playable)
+    accepted = tuple(sorted((*slot.accepted, *played), key=lambda m: m.match_id))
     nonplayed = tuple(sorted((*slot.walkovers, *(walkovers[s.match_id] for s in selected
         if s.match_id in walkovers)), key=lambda m: m.match_id))
     successor = slot.model_copy(update={"accepted": accepted, 'walkovers': nonplayed,

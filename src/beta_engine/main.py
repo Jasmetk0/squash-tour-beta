@@ -1,6 +1,7 @@
 """FastAPI application entrypoint for the beta engine."""
 
 from contextlib import asynccontextmanager
+import os
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -42,7 +43,19 @@ def create_app(
     points_config_path: str | None = None,
     entry_tuning_config_path: str | None = None,
     world_packages_root: str | None = None,
+    gen2_admin_store: str | None = None,
+    gen2_admin_run_id: str | None = None,
+    gen2_admin_branch_id: str | None = None,
 ) -> FastAPI:
+    gen2_options = (gen2_admin_store, gen2_admin_run_id, gen2_admin_branch_id)
+    if any(value is not None for value in gen2_options):
+        if not all(gen2_options) or database_url is not None:
+            raise ValueError("Gen II Admin needs a store, Run and Branch, without a stock database")
+        from beta_engine.api.gen2_admin import create_gen2_admin_app
+
+        pilot = create_gen2_admin_app(*gen2_options)
+        return pilot
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.runtime = build_runtime(database_url=database_url)
@@ -117,4 +130,8 @@ def create_app(
     return app
 
 
-app = create_app()
+app = create_app(
+    gen2_admin_store=os.environ.get("SQUASH_GEN2_ADMIN_SQLITE"),
+    gen2_admin_run_id=os.environ.get("SQUASH_GEN2_ADMIN_RUN_ID"),
+    gen2_admin_branch_id=os.environ.get("SQUASH_GEN2_ADMIN_BRANCH_ID"),
+)

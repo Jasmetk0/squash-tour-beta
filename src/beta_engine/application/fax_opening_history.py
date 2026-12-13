@@ -208,24 +208,24 @@ def _regular_timings(packages, events, clock, scope):
     }
 
 
+def _following_week(event, plan, play):
+    return (
+        event.season == plan["season"]
+        and event.start_season_week == play
+        and event.end_season_week == play
+        and event.calendar_year == plan["calendar_year"]
+        and event.year_week == plan["play_year_week"] + play - 1
+    )
+
+
 def _validate_following_event(event, plan, row):
     error = "Changed following test Edition"
-    if (
-        event.season != plan["season"]
-        or event.category != row["category"]
-        or event.start_season_week != row["play"]
-        or event.end_season_week != row["play"]
-        or event.calendar_year != plan["calendar_year"]
-        or event.year_week != plan["play_year_week"] + row["play"] - 1
-    ):
+    if event.category != row["category"] or not _following_week(event, plan, row["play"]):
         raise ValueError(error)
     expected_sizes = (24, 16) if row["category"] == "GOLD" else (32, 24)
-    if (
-        event.wild_cards != 2
-        or event.qualifier_spots != 4
-        or event.ranking_status != "ranked"
-        or (event.main_draw_size, event.qualification_draw_size) != expected_sizes
-    ):
+    if (event.wild_cards, event.qualifier_spots, event.ranking_status) != (2, 4, "ranked"):
+        raise ValueError(error)
+    if (event.main_draw_size, event.qualification_draw_size) != expected_sizes:
         raise ValueError(error)
 
 
@@ -707,26 +707,44 @@ def _window_parameters(key, ordinal, dates, decisions, publications):
     return None
 
 
-def _resolve_windows(simulation, groups, plan):
-    # Resolve each slot against its own immutable window. Different play
-    # weeks can overlap in Entry without competing for the same commitment.
-    publications = {}
-    decisions = {}
-    previous = None
-    sources = []
-    for ordinal in _prestart_windows(groups, plan):
+class _OpeningWindows:
+    """Track one sequence of publications and independent play-week decisions."""
+
+    def __init__(self, simulation):
+        self.simulation = simulation
+        self.previous = None
+        self.sources = []
+        self.publications = {}
+        self.decisions = {}
+
+    def publish(self, ordinal, groups):
         for key, (dates, _) in groups.items():
-            if dates["ranking_publication_week"].ordinal == ordinal:
-                source, previous = initial_publication(
-                    simulation.life, simulation.pros, dates, previous
-                )
-                sources.append(source)
-                publications[key] = previous
+            if dates["ranking_publication_week"].ordinal != ordinal:
+                continue
+            source, self.previous = initial_publication(
+                self.simulation.life, self.simulation.pros, dates, self.previous
+            )
+            self.sources.append(source)
+            self.publications[key] = self.previous
+
+    def decide(self, ordinal, groups):
         for key, (dates, events) in groups.items():
-            params = _window_parameters(key, ordinal, dates, decisions, publications)
+            params = _window_parameters(
+                key, ordinal, dates, self.decisions, self.publications
+            )
             if params is not None:
-                decisions.setdefault(key, []).extend(simulation.window(events, *params))
-    return sources, publications, decisions
+                rows = self.decisions.setdefault(key, [])
+                rows.extend(self.simulation.window(events, *params))
+
+
+def _resolve_windows(simulation, groups, plan):
+    # Publish every due ranking before the first choice at that position.
+    # Preserve group order because the windows share a deterministic RNG.
+    windows = _OpeningWindows(simulation)
+    for ordinal in _prestart_windows(groups, plan):
+        windows.publish(ordinal, groups)
+        windows.decide(ordinal, groups)
+    return windows.sources, windows.publications, windows.decisions
 
 
 def _recorded_actions(pros, notices, publications, decisions, crossing_main):

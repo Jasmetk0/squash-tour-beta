@@ -72,21 +72,29 @@ def _latest_publication(publications):
     return previous
 
 
+def _owns_opening_population(world, life):
+    return (
+        world.lifecycle_policy.policy_id == "fax-opening-native.v1"
+        and bool(getattr(world, "initial_turn_pro", None))
+        and world.initial_turn_pro.history_branch_id == life.branch_id
+    )
+
+
+def _same_opening_snapshot(world, life, health):
+    return (
+        world.fingerprint == life.source_initial_world_fingerprint
+        and health.source_initial_world_fingerprint == world.fingerprint
+        and health.week == life.week
+    )
+
+
 def _require_opening_sources(world, packages, life, health):
     error = "Opening requires the reviewed unplayed native copy and fresh Saved health"
     if not packages or len(packages.package_versions) != 4 or not health:
         raise ValueError(error)
-    if (
-        world.lifecycle_policy.policy_id != "fax-opening-native.v1"
-        or not getattr(world, "initial_turn_pro", None)
-        or world.initial_turn_pro.history_branch_id != life.branch_id
-    ):
+    if not _owns_opening_population(world, life):
         raise ValueError(error)
-    if (
-        world.fingerprint != life.source_initial_world_fingerprint
-        or health.source_initial_world_fingerprint != world.fingerprint
-        or health.week != life.week
-    ):
+    if not _same_opening_snapshot(world, life, health):
         raise ValueError(error)
 
 
@@ -409,13 +417,18 @@ def _live_entry_blocker(state, payload) -> str | None:
     if state.week.season_index != 0 or state.week.week != 1:
         return None
     calendar = payload["content"]["run_package_state"]["state"]
-    for plan in _reviewed_following(calendar):
-        if plan == ELEVEN_NOTICE:
-            return None if opening_publication(state) else "opening_entry_required:W1"
-        if plan == EIGHT_MAIN:
-            if _first_qualification_complete(state):
-                return None
-            return "live_qualification_required:" + FIRST_LIVE
+    return _first_week_blocker(state, calendar)
+
+
+def _first_week_blocker(state, calendar):
+    from beta_engine.domain.tournaments.opening_main import opening_publication
+
+    plans = _reviewed_following(calendar)
+    plan = next((p for p in plans if p in (ELEVEN_NOTICE, EIGHT_MAIN)), None)
+    if plan == ELEVEN_NOTICE and not opening_publication(state):
+        return "opening_entry_required:W1"
+    if plan == EIGHT_MAIN and not _first_qualification_complete(state):
+        return "live_qualification_required:" + FIRST_LIVE
     return None
 
 

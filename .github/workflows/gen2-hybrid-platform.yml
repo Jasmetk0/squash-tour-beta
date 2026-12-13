@@ -20,6 +20,9 @@ on:
       - 'tests/experiment_gen2/test_gen2_native_encoding.py'
 permissions:
   contents: read
+concurrency:
+  group: gen2-hybrid-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
     strategy:

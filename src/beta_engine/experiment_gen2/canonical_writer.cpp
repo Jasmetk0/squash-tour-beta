@@ -64,20 +64,28 @@ class Encoder {
         out += ']';
     }
 
-    void scalar(PyObject* value) {
-        if (PyUnicode_CheckExact(value)) quoted(out, utf8(value));
-        else if (PyLong_CheckExact(value)) integer(value);
-        else if (PyFloat_CheckExact(value)) floating(PyFloat_AS_DOUBLE(value));
-        else if (value == Py_None) out += "null";
+    void literal(PyObject* value) {
+        if (value == Py_None) out += "null";
         else if (value == Py_True) out += "true";
         else if (value == Py_False) out += "false";
         else throw Unsupported{};
     }
 
+    void scalar(PyObject* value) {
+        if (PyUnicode_CheckExact(value)) quoted(out, utf8(value));
+        else if (PyLong_CheckExact(value)) integer(value);
+        else if (PyFloat_CheckExact(value)) floating(PyFloat_AS_DOUBLE(value));
+        else literal(value);
+    }
+
+    static bool is_array(PyObject* value) {
+        return PyList_CheckExact(value) || PyTuple_CheckExact(value);
+    }
+
     void write(PyObject* value, unsigned depth) {
         if (depth >= max_depth) throw Unsupported{};
         if (PyDict_CheckExact(value)) dict(value, depth);
-        else if (PyList_CheckExact(value) || PyTuple_CheckExact(value)) array(value, depth);
+        else if (is_array(value)) array(value, depth);
         else scalar(value);
     }
 

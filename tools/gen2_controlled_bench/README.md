@@ -67,3 +67,10 @@ than the dense weeks. Use the per-week match counts and command hashes to
 identify like-for-like early and late windows. These synthetic calendars
 exercise season boundaries and ranking history. Full FAX acceptance has
 separate population, scheduling, authority and release requirements.
+
+With `--profile-next`, the harness copies C's final checkpointed SQLite
+after replay, then starts independent B and C processes from these same
+bytes. One additional week runs in both. C's parent uses cProfile with
+process CPU time, including instrumentation overhead. Cumulative profiling
+times overlap. No profile time contributes to the paired measurements.
+The two additional weeks must also agree on ordered results and Saved roots.

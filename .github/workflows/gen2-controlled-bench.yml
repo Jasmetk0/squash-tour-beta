@@ -19,12 +19,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - scenario: smoke
-            settings: --population 32 --width 8 --editions 2 --size 4 --weeks 8 --block 4 --order BC
-          - scenario: season
-            settings: --population 256 --width 52 --editions 2 --size 8 --weeks 53 --block 13 --order BCA
-          - scenario: dense
-            settings: --population 1040 --width 52 --editions 16 --size 8 --weeks 5 --block 5 --order BCSPKKPSCB
+          - scenario: validated
+            settings: --population 256 --width 8 --editions 8 --size 8 --weeks 8 --block 4 --order BCCB --profile-next
+          - scenario: dense-validated
+            settings: --population 1040 --width 52 --editions 16 --size 8 --weeks 4 --block 4 --order BC
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -66,7 +64,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 6cd4dfe0599b6772bf0bd619ded60b398bffc442
+          ref: ec7732f5d7f527d85648fe8fa580d45c57d0dc08
           path: engines/candidate
           persist-credentials: false
           sparse-checkout: |
@@ -91,7 +89,7 @@ jobs:
           read -ra flags <<< "$SETTINGS"
           python harness/tools/gen2_controlled_bench/matrix.py \
             --trees engines --out evidence --work "$RUNNER_TEMP/controlled-benchmark" \
-            --candidate 6cd4dfe0599b6772bf0bd619ded60b398bffc442 "${flags[@]}"
+            --candidate ec7732f5d7f527d85648fe8fa580d45c57d0dc08 "${flags[@]}"
       - name: Retain timings, identities and proofs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

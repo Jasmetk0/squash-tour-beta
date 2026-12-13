@@ -70,13 +70,16 @@ class Driver(_Driver):
         if self.rt.recovery is not None or len(self.rt.health.players) != args.population:
             raise RuntimeError("Dirty or incompatible benchmark input")
         self.pool = getattr(self.store, "slot_pool", None)
+        self.check_mode()
+        emit("open", wall=perf_counter() - started, logical=state(self.rt), root=self.rt.head_root)
+
+    def check_mode(self):
         if bool(self.pool) != bool(int(os.environ["G2_PARALLEL"])):
             raise RuntimeError("Requested worker configuration was not installed")
         if self.pool and self.pool.compact_input != (os.environ["G2_PARALLEL_INPUT"] == "compact"):
             raise RuntimeError("Requested transport mode was not installed")
         if bool(getattr(self.rt, "slot_ranking", False)) != (os.environ["G2_SLOT_RANKING"] == "1"):
             raise RuntimeError("Requested ranking mode was not installed")
-        emit("open", wall=perf_counter() - started, logical=state(self.rt), root=self.rt.head_root)
 
     def write(self, record):
         if record.get("op") == "stop":
@@ -162,16 +165,55 @@ class Driver(_Driver):
         self.store.close()
 
 
+def profile_week(driver, index):
+    """Report parent CPU hotspots separately, outside the timed trial."""
+    import cProfile
+    import pstats
+
+    profiler = cProfile.Profile(timer=process_time)
+    profiler.runcall(driver.measure, index)
+    results = []
+    for (filename, line, function), values in pstats.Stats(profiler).stats.items():
+        _, calls, own, cumulative, _ = values
+        module = filename.split("/src/")[-1]
+        if module == filename:
+            module = Path(filename).name
+        results.append(dict(location=f"{module}:{line}:{function}", calls=calls,
+                            own=own, cumulative=cumulative))
+    results.sort(key=lambda row: row["own"], reverse=True)
+    exclusive = results[:20]
+    results.sort(key=lambda row: row["cumulative"], reverse=True)
+    emit("profile", exclusive=exclusive, cumulative=results[:30])
+
+
+def replay_history(database):
+    from beta_engine.experiment_gen2.l5audit import replay_audit
+    from beta_engine.experiment_gen2.runtime_l5 import L5Store
+
+    started = perf_counter()
+    store = L5Store(database)
+    try:
+        replay = replay_audit(store, "run", "branch", from_anchor=False)
+        pool = getattr(store, "slot_pool", None)
+        if pool:
+            pool.close()
+        emit("replay", wall=perf_counter() - started, report=replay, pool=dict(pool.stats) if pool else {})
+    finally:
+        store.close()
+
+
 def segment(args):
     from beta_engine.experiment_gen2 import runtime_l5
-    from beta_engine.experiment_gen2.l5audit import replay_audit
 
     if Path(runtime_l5.__file__).resolve() != Path.cwd() / "src/beta_engine/experiment_gen2/runtime_l5.py":
         raise RuntimeError("Imported the wrong runtime")
     driver = Driver(args)
     try:
         for index in range(args.offset, args.offset + args.weeks):
-            driver.measure(index)
+            if args.mode == "profile":
+                profile_week(driver, index)
+            else:
+                driver.measure(index)
         if not args.weeks:
             started = perf_counter()
             driver.inspection()
@@ -180,16 +222,7 @@ def segment(args):
         driver.close()
 
     if not args.weeks:
-        started = perf_counter()
-        store = runtime_l5.L5Store(args.database)
-        try:
-            replay = replay_audit(store, "run", "branch", from_anchor=False)
-            pool = getattr(store, "slot_pool", None)
-            if pool:
-                pool.close()
-            emit("replay", wall=perf_counter() - started, report=replay, pool=dict(pool.stats) if pool else {})
-        finally:
-            store.close()
+        replay_history(args.database)
     children = resource.getrusage(resource.RUSAGE_CHILDREN)
     emit("closed", parent_cpu=process_time(), child_cpu=children.ru_utime + children.ru_stime,
          parent_hwm_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, db_bytes=args.database.stat().st_size)
@@ -197,7 +230,7 @@ def segment(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("prepare", "segment"))
+    parser.add_argument("mode", choices=("prepare", "segment", "profile"))
     parser.add_argument("database", type=Path)
     for name in ("population", "width", "editions", "size", "offset", "weeks"):
         parser.add_argument("--" + name, type=int, required=True)

@@ -1,0 +1,226 @@
+{
+  "group": "native-season",
+  "job_url": "https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49154349289/job/151208277978",
+  "artifact_url": "https://github.com/Jasmetk0/squash-tour-beta/actions/runs/49154349289/artifacts/16694466674",
+  "workflow_commit": "16830c75a59d6ac93ea2dc0b8b1c5d3888850776",
+  "pins": {
+    "original": "02d8173b95afd7415e0ea51ad31add79e69d1a00",
+    "integrated": "580e8ffb6d095c5f932e9aa7b209dce547338a6f",
+    "schedule": "77ea3b7d5ae828e5d92f04505ee96d4d04e3b2db",
+    "sequential": "94ef50525058667ecd36d4afae1e8b2686dff354",
+    "candidate": "82f811ec08cf7402b40f068f603b1d2c0de4b542"
+  },
+  "settings": {
+    "population": 256,
+    "width": 52,
+    "editions": 2,
+    "size": 8,
+    "weeks": 53,
+    "block": 13,
+    "order": "BSCA",
+    "python": "3.11.16",
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+    "sqlite": "3.46.1",
+    "cpus": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cpu_model": "model name\t: Intel(R) Xeon(R) 6975P-C",
+    "deps": {
+      "sqlalchemy": "2.1.6",
+      "pydantic": "2.14.2",
+      "pydantic-core": "2.50.2",
+      "fastapi": "0.162.0",
+      "pytest": "9.2.0"
+    }
+  },
+  "input_sha256": "3809614eada40dc8cc4c51c717d64b69a58b776e7e29fda8dd760c85e978a857",
+  "input_bytes": 1146880,
+  "matrix_sha256": "6015c13f7d98340ea10feb46b70712612d0a70d85b3ab11eb426d9c53cb91dd4",
+  "segment_sha256": "2b74f6d2fe41644c3a970a153d3a02867e17a0b5f0c8746c7ea04982350fc053",
+  "equal_logical_history": true,
+  "verified_root_arms": [
+    "B",
+    "S",
+    "C"
+  ],
+  "counts": {
+    "commands": 698,
+    "matches": 692,
+    "saves": 502
+  },
+  "trials": [
+    {
+      "trial": "1B",
+      "arm": "B",
+      "total_wall": 366.59300390100003,
+      "play_wall": 182.6082303639999,
+      "initial_open": 0.8788100210000493,
+      "times": {
+        "inspect": 1.1669840909999607,
+        "preview": 23.830427349001525,
+        "execute": 141.20159335099964,
+        "next-slot": 123.04473252000065,
+        "save": 12.588196423999818,
+        "confirm-result": 8.362966931000699,
+        "create-edition": 0.5628205849999404,
+        "transition": 19.220545093000112,
+        "submit": 2.9539735989990845,
+        "approve": 5.025552436000737,
+        "draw": 5.387048774999926,
+        "season-transition": 0.47438076100002036
+      },
+      "replay": 157.67516207200003,
+      "cold_reopen": [
+        0.9240348040000299,
+        1.01866726500009,
+        1.0473608099999865,
+        1.0685642359999292,
+        1.0374832920000472
+      ],
+      "parent_cpu": 362.95304492,
+      "child_cpu": 0.0045249999999999995,
+      "tree_peak_kib": 468508,
+      "parent_hwm_kib": 475076,
+      "db_bytes": 117653504,
+      "peak_db_wal_bytes": 118757632,
+      "pool": {
+        "worker_hwm_mb": 0
+      },
+      "replay_pool": {}
+    },
+    {
+      "trial": "2S",
+      "arm": "S",
+      "total_wall": 355.58632359399996,
+      "play_wall": 173.47069678299977,
+      "initial_open": 0.7224411600000167,
+      "times": {
+        "inspect": 1.1125222749999466,
+        "preview": 23.569565700998737,
+        "execute": 132.53430171400248,
+        "next-slot": 114.41911302600022,
+        "save": 12.617213983001307,
+        "confirm-result": 8.219776870000373,
+        "create-edition": 0.5590732680001338,
+        "transition": 19.08135307400005,
+        "submit": 2.9299535549998836,
+        "approve": 5.028936891000399,
+        "draw": 5.396502479000105,
+        "season-transition": 0.46915825200005656
+      },
+      "replay": 155.02678981400004,
+      "cold_reopen": [
+        0.9059927289999905,
+        0.9608650359999729,
+        1.0141402750000452,
+        1.09299425100005,
+        1.0742224680000163
+      ],
+      "parent_cpu": 351.89811453000004,
+      "child_cpu": 0.004113,
+      "tree_peak_kib": 485952,
+      "parent_hwm_kib": 485808,
+      "db_bytes": 117653504,
+      "peak_db_wal_bytes": 118757632,
+      "pool": {
+        "worker_hwm_mb": 0,
+        "composed_slots": 298,
+        "reused_results": 1384
+      },
+      "replay_pool": {
+        "composed_slots": 298,
+        "reused_results": 1384
+      }
+    },
+    {
+      "trial": "3C",
+      "arm": "C",
+      "total_wall": 313.293000464,
+      "play_wall": 155.60269841900117,
+      "initial_open": 0.9155024589999812,
+      "times": {
+        "inspect": 1.0834173620003185,
+        "preview": 22.47975304199963,
+        "execute": 115.82480131700163,
+        "next-slot": 97.63454452099836,
+        "save": 12.587348617000998,
+        "confirm-result": 8.227406872003485,
+        "create-edition": 0.5570185439999022,
+        "transition": 18.209858297998153,
+        "submit": 2.916606535000483,
+        "approve": 4.98304132799899,
+        "draw": 5.334626450001679,
+        "season-transition": 0.44145181100020636
+      },
+      "replay": 131.02235322499996,
+      "cold_reopen": [
+        0.9609965360000388,
+        0.93977454700007,
+        0.9956003500001316,
+        1.0403735890001826,
+        1.0528596910000942
+      ],
+      "parent_cpu": 309.90535113299995,
+      "child_cpu": 0.004654999999999999,
+      "tree_peak_kib": 482796,
+      "parent_hwm_kib": 488432,
+      "db_bytes": 117653504,
+      "peak_db_wal_bytes": 118757632,
+      "pool": {
+        "worker_hwm_mb": 0,
+        "calls": 586864,
+        "bytes": 2524051029,
+        "composed_slots": 298,
+        "reused_results": 1384
+      },
+      "replay_pool": {
+        "calls": 514088,
+        "bytes": 2402236875,
+        "composed_slots": 298,
+        "reused_results": 1384
+      }
+    },
+    {
+      "trial": "4A",
+      "arm": "A",
+      "total_wall": 413.45725186999994,
+      "play_wall": 210.35342468299973,
+      "initial_open": 0.7857207900001413,
+      "times": {
+        "inspect": 1.0802920729988728,
+        "preview": 33.361890502999586,
+        "execute": 159.8277966139999,
+        "next-slot": 132.98887266999895,
+        "save": 12.565192689996593,
+        "confirm-result": 8.020574416001182,
+        "create-edition": 0.5313667159998658,
+        "transition": 37.42222738099963,
+        "submit": 2.8744511739994323,
+        "approve": 4.940600566000285,
+        "draw": 5.260318302000087,
+        "season-transition": 1.1512758920000579
+      },
+      "replay": 175.49819147400012,
+      "cold_reopen": [
+        0.8885861759999898,
+        1.0042907880001621,
+        1.2595493409999108,
+        1.4257277219999196,
+        1.4634364290000121
+      ],
+      "parent_cpu": 409.75280833700003,
+      "child_cpu": 0.004579,
+      "tree_peak_kib": 527548,
+      "parent_hwm_kib": 537016,
+      "db_bytes": 117661696,
+      "peak_db_wal_bytes": 118770016,
+      "pool": {
+        "worker_hwm_mb": 0
+      },
+      "replay_pool": {}
+    }
+  ]
+}
